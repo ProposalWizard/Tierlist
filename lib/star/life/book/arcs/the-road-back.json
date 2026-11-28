@@ -758,7 +758,7 @@
         "cutscene": "cs-quiet-moment"
        },
        {
-        "if": "!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+        "if": "!injured && arc.back=='yes'",
         "text": "Your name has walked all the way along the road to THE RUN-IN. She won't wipe it. \"That one stays.\"",
         "effects": {
          "matchFitness": 10,
@@ -790,7 +790,7 @@
         "cutscene": "cs-hand-over"
        },
        {
-        "text": "Not quite there. She wipes the road off and writes JULY, and underlines it twice.",
+        "text": "Not quite there. {if arc.back=='week'}You asked for one more week, and the weeks ran out.{/if} She wipes the road off and writes JULY, and underlines it twice.",
         "effects": {
          "matchFitness": 5
         },
@@ -848,7 +848,7 @@
         "cutscene": "cs-drive-past"
        },
        {
-        "if": "!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+        "if": "!injured && arc.back=='yes'",
         "text": "You wipe all of it except your name at the far end. She laughs.",
         "effects": {
          "matchFitness": 10,

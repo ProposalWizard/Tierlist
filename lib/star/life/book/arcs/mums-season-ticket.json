@@ -866,7 +866,7 @@
         "cutscene": "cs-quiet-moment"
        },
        {
-        "if": "fan.bond>=45",
+        "if": "fan.bond>=45 || mem(fan,'sits-next-to-your-mum')",
         "text": "Row G have a group chat now. She's the admin. {fan.short} has sent forty messages about next season.",
         "effects": {
          "fans": 6

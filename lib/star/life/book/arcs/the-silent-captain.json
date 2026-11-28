@@ -713,7 +713,7 @@
       "tone": "calm",
       "outcomes": [
        {
-        "if": "capt.bond>=45",
+        "if": "capt.bond>=45 || arc.santa=='photo' && arc.talk=='shook' || arc.santa=='photo' && arc.talk=='sorry'",
         "text": "He takes the armband off and puts it on your arm. Says nothing. Walks out ahead of you.",
         "effects": {
          "team": 6,

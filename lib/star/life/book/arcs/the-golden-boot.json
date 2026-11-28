@@ -825,7 +825,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "if": "outscored(mate) && seasonGoals>=6",
+        "if": "outscored(mate) && !arc.xmas=='missed' && !arc.pen=='missed'",
         "text": "Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.",
         "effects": {
          "fame": 2,
@@ -857,7 +857,7 @@
         "cutscene": "cs-dressing-room"
        },
        {
-        "if": "outscored(mate)",
+        "if": "outscored(mate) && arc.xmas=='missed'",
         "text": "Too close to call. Nobody can agree on the count, and somebody gets a coin out. You both say no, and split it.",
         "effects": {
          "team": 3
@@ -880,7 +880,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "if": "!outscored(mate) && arc.bet=='ten' || !outscored(mate) && arc.bet=='twenty'",
+        "if": "!outscored(mate) && !arc.bet=='none' || arc.pen=='missed' && !arc.bet=='none'",
         "text": "His number's bigger. You pay up on the bench in front of everyone, {if arc.bet=='twenty'}twenty quid and a pizza menu{/if}{if arc.bet=='ten'}a tenner in coins{/if}. The lads film it.",
         "effects": {
          "fame": -1,
@@ -977,7 +977,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "if": "outscored(mate) && seasonGoals>=6",
+        "if": "outscored(mate) && !arc.xmas=='missed' && !arc.pen=='missed'",
         "text": "You hear it through the shower door. Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.",
         "effects": {
          "fame": 2,
@@ -1009,7 +1009,7 @@
         "cutscene": "cs-dressing-room"
        },
        {
-        "if": "outscored(mate)",
+        "if": "outscored(mate) && arc.xmas=='missed'",
         "text": "You hear it through the shower door. Too close to call. Nobody can agree on the count, and somebody gets a coin out. You both say no, and split it.",
         "effects": {
          "team": 3
@@ -1032,7 +1032,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "if": "!outscored(mate) && arc.bet=='ten' || !outscored(mate) && arc.bet=='twenty'",
+        "if": "!outscored(mate) && !arc.bet=='none' || arc.pen=='missed' && !arc.bet=='none'",
         "text": "You hear it through the shower door. His number's bigger. You pay up on the bench in front of everyone, {if arc.bet=='twenty'}twenty quid and a pizza menu{/if}{if arc.bet=='ten'}a tenner in coins{/if}. The lads film it.",
         "effects": {
          "fame": -1,

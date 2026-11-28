@@ -279,11 +279,11 @@ def GB_END(lead):
     return [
               O(lead + "He took your last penalty and finished ahead. \"I'll never forget that,\" he says, quietly, and means it.", iff="arc.pen=='gave'",
                 fx={"team": 4}, npc=[("mate", 6, 6)], mem=[("mate", "let-me-win-the-boot", 3)], arc={"end": "you-gave-it"}, book=tag("gave-away-the-golden-boot", "gbgv", "Gave your strike partner the last-day penalty that won him the golden boot."), cs="cs-handshake"),
-              O(lead + "Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.", iff="outscored(mate) && seasonGoals>=6",
+              O(lead + "Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.", iff="outscored(mate) && !arc.xmas=='missed' && !arc.pen=='missed'",
                 fx={"fame": 2, "team": 2}, npc=[("mate", 2, 4)], mem=[("mate", "beat-me-to-the-boot", 2)], arc={"end": "your-boot"}, book=tag("club-golden-boot", "gbcl", "Finished a season as the club's top scorer."), cs="cs-dressing-room"),
-              O(lead + "Too close to call. Nobody can agree on the count, and somebody gets a coin out. You both say no, and split it.", iff="outscored(mate)",
+              O(lead + "Too close to call. Nobody can agree on the count, and somebody gets a coin out. You both say no, and split it.", iff="outscored(mate) && arc.xmas=='missed'",
                 fx={"team": 3}, npc=[("mate", 4, 2)], arc={"end": "shared"}, cs="cs-handshake"),
-              O(lead + "His number's bigger. You pay up on the bench in front of everyone, {if arc.bet=='twenty'}twenty quid and a pizza menu{/if}{if arc.bet=='ten'}a tenner in coins{/if}. The lads film it.", iff="!outscored(mate) && arc.bet=='ten' || !outscored(mate) && arc.bet=='twenty'",
+              O(lead + "His number's bigger. You pay up on the bench in front of everyone, {if arc.bet=='twenty'}twenty quid and a pizza menu{/if}{if arc.bet=='ten'}a tenner in coins{/if}. The lads film it.", iff="!outscored(mate) && !arc.bet=='none' || arc.pen=='missed' && !arc.bet=='none'",
                 fx={"fame": -1, "team": 3}, npc=[("mate", 4, 2)], mem=[("mate", "beat-me-to-the-boot", 2)], arc={"end": "his-boot"}, cs="cs-dressing-room"),
               O(lead + "His number's bigger. He frames the tenner in the dressing room, next to the fire exit sign.",
                 fx={"team": 2}, npc=[("mate", 3)], mem=[("mate", "beat-me-to-the-boot", 2)], arc={"end": "his-boot"}, cs="cs-dressing-room")]
@@ -911,7 +911,7 @@ STORIES.append(story(
           setup=["The last day. You're {season.position}. In the tunnel {capt.short} is pulling at his armband."],
           choices=[
               C("look", "Catch his eye.", "calm", [
-                  O("He takes the armband off and puts it on your arm. Says nothing. Walks out ahead of you.", iff="capt.bond>=45",
+                  O("He takes the armband off and puts it on your arm. Says nothing. Walks out ahead of you.", iff="capt.bond>=45 || arc.santa=='photo' && arc.talk=='shook' || arc.santa=='photo' && arc.talk=='sorry'",
                     fx={"team": 6, "fame": 2}, npc=[("capt", 6, 6)], mem=[("capt", "gave-you-the-armband", 3)], arc={"end": "the-armband"}, book=tag("the-silent-captains-armband", "scar", "The captain who wouldn't speak to you gave you his armband on the last day."), cs="cs-guard-of-honour"),
                   O("A nod. Just a nod. You nod back.", iff="arc.talk=='shook' || arc.talk=='sorry' || arc.talk=='salt'",
                     fx={"team": 3}, npc=[("capt", 4)], arc={"end": "a-nod"}, cs="cs-tunnel"),
@@ -1089,14 +1089,14 @@ STORIES.append(story(
               C("look", "Look at the board.", "calm", [
                   O("It went again in the spring, the week you said you were ready too soon. She doesn't say anything. She writes JULY.", iff="arc.plan=='fast' && arc.pool=='no'",
                     fx={"matchFitness": -10, "boss": -2}, npc=[("physio", -2, -2)], mem=[("physio", "rushed-it-back", 2)], arc={"end": "too-soon"}, cs="cs-quiet-moment"),
-                  O("Your name has walked all the way along the road to THE RUN-IN. She won't wipe it. \"That one stays.\"", iff="!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+                  O("Your name has walked all the way along the road to THE RUN-IN. She won't wipe it. \"That one stays.\"", iff="!injured && arc.back=='yes'",
                     fx={"matchFitness": 10, "team": 3}, npc=[("physio", 8, 6)], mem=[("physio", "my-road-on-the-wall", 3)], arc={"end": "back-for-the-run-in"}, book=tag("the-road-on-the-wall", "lwrw", "Came back from a long injury in time for the run-in; the physio kept the whiteboard."), cs="cs-hand-over"),
-                  O("Not quite there. She wipes the road off and writes JULY, and underlines it twice.",
+                  O("Not quite there. {if arc.back=='week'}You asked for one more week, and the weeks ran out.{/if} She wipes the road off and writes JULY, and underlines it twice.",
                     fx={"matchFitness": 5}, npc=[("physio", 4, 2)], mem=[("physio", "the-july-board", 2)], arc={"end": "next-season"}, cs="cs-physio-room")]),
               C("cloth", "Take the cloth off her and wipe it yourself.", "brave", [
                   O("You wipe it. It went again in the spring. You both know why. She takes the cloth back.", iff="arc.plan=='fast' && arc.pool=='no'",
                     fx={"matchFitness": -10}, npc=[("physio", -4)], arc={"end": "too-soon"}, cs="cs-drive-past"),
-                  O("You wipe all of it except your name at the far end. She laughs.", iff="!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+                  O("You wipe all of it except your name at the far end. She laughs.", iff="!injured && arc.back=='yes'",
                     fx={"matchFitness": 10, "team": 2}, npc=[("physio", 6, 6)], arc={"end": "back-for-the-run-in"}, cs="cs-handshake"),
                   O("You wipe it and write JULY yourself. She corrects your spelling of nothing; she just nods.",
                     fx={"matchFitness": 5}, npc=[("physio", 4, 4)], arc={"end": "next-season"}, cs="cs-handshake")])]),
@@ -1185,7 +1185,7 @@ STORIES.append(story(
               C("ask", "\"Are you going again?\"", "kind", [
                   O("\"The steps are bad for my knee.\" She doesn't look at you. It wasn't the steps.", iff="arc.drive=='taxi' && arc.xmas=='pay' || mum.bond<30",
                     fx={"fans": -1}, npc=[("mum", -4)], mem=[("mum", "gave-up-my-season-ticket", 2)], arc={"end": "she-gave-it-up"}, cs="cs-quiet-moment"),
-                  O("Row G have a group chat now. She's the admin. {fan.short} has sent forty messages about next season.", iff="fan.bond>=45",
+                  O("Row G have a group chat now. She's the admin. {fan.short} has sent forty messages about next season.", iff="fan.bond>=45 || mem(fan,'sits-next-to-your-mum')",
                     fx={"fans": 6}, npc=[("mum", 6), ("fan", 6)], mem=[("mum", "row-g-group-chat", 3)], arc={"end": "row-g"}, book=tag("mum-in-row-g", "mrg1", "Your mum's first season ticket: Row G, and the row adopted her."), cs="cs-sofa-text"),
                   O("\"Already done it.\" She shows you: Row G, same seat. \"{fan.short} would be lost without me.\"",
                     fx={"fans": 4}, npc=[("mum", 6, 2)], mem=[("mum", "renewed-row-g", 2)], arc={"end": "renewed"}, book=tag("mums-first-season-ticket", "mrg2", "Your mum renewed her first season ticket."), cs="cs-hand-over")]),
