@@ -120,7 +120,7 @@ export interface Kart {
 }
 
 /** The squad's corner speed against the grip (tuned so a clean line beats the fastest of them by a second or so: tests/star/karting.mts). */
-export const AI = { corner: 1.25 };
+export const AI = { corner: 1.2 };
 export const KART = { vmax: 14.5, accel: 5.2, grip: 11.5, steer: 1.9, grass: 6.5, scrub: 7.0 };
 
 export interface Race {

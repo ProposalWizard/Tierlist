@@ -49,6 +49,11 @@ export interface PlacePerson {
   spot: string;
   /** What he says when you walk up to him (no story talk on). */
   lines?: string[];
+  /** Staff clothes: the club's tracksuit (the kit man, the physio; the default for staff), a steward's
+   *  hi-vis, or the preset's own (a suit). */
+  wear?: "tracksuit" | "hivis" | "casual" | "own";
+  /** A people preset by id (lib/star/people/presets.ts), e.g. "trk-kit-man": his own look and clothes. */
+  preset?: string;
 }
 
 export interface StoryPlaceOptions {
@@ -67,6 +72,8 @@ export interface StoryPlaceOptions {
   atSpot?: boolean;
   /** A moment to play at once (filmed stills: ?moment=). */
   moment?: StoryMoment | null;
+  /** Filming: nothing moves until window.__frameStep seeks (stills of a moment at an exact second). */
+  film?: boolean;
 }
 
 export interface PlaceCallbacks {
@@ -158,7 +165,12 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const loader = new GLTFLoader();
   await withMeshopt(loader);
   const PR = await import("../../people/presets");
-  const looks = PR.castScene(opts.people.map((m) => ({ id: `story-${m.id}`, role: m.role === "staff" ? "staff" : m.role === "fan" ? "fan" : "player", club: opts.club })));
+  const roleOfP = (m: PlacePerson) => (m.role === "staff" ? "staff" : m.role === "fan" ? "fan" : "player") as "staff" | "fan" | "player";
+  // a named preset wins (the kit man is the "Kit Man" preset in his tracksuit, not a random staff suit)
+  const looks = PR.castScene(opts.people.map((m) => ({ id: `story-${m.id}`, role: roleOfP(m), club: opts.club }))).map((l, i) => {
+    const m = opts.people[i], pre = m.preset ? PR.presetById(m.preset) : undefined;
+    return pre ? PR.presetLook(pre, `story-${m.id}`, roleOfP(m), { club: opts.club, exact: true }) : l;
+  });
   const heads = Array.from(new Set([...toonHeadsFor([{ you: true }]), ...looks.map((l) => l.head)]));
   const [charG, animG, footG] = await Promise.all([
     loadPeople3d(loader, "player", people3dLook(), heads),
@@ -178,10 +190,20 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     const me = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: blobT, transparent: true, depthWrite: false, opacity }));
     me.rotation.x = -Math.PI / 2; me.renderOrder = 1; scene.add(me); return me;
   };
-  const makeOne = async (id: string, o: { you?: boolean; staff?: boolean; number: number; look?: (typeof looks)[number] }) => {
+  // staff wear the club's tracksuit (a kit man in a suit read wrong, 28 Nov still) or a steward's hi-vis:
+  // the preset's smart-clothes mode with tracksuit colours (people3d.ts PersonLook.suit: "a tracksuit … on a kit body")
+  const dark = (h: string) => { const n = parseInt(h.replace("#", ""), 16); const f = (v: number) => Math.round(v * 0.55).toString(16).padStart(2, "0"); return `#${f((n >> 16) & 255)}${f((n >> 8) & 255)}${f(n & 255)}`; };
+  const STAFF_WEAR = {
+    hivis: { coat: "#d9ef2a", trousers: "#22262d", shirt: "#d9ef2a", tie: "#d9ef2a", shoes: "#1b1c1f" },
+    casual: { coat: "#3b4a5e", trousers: "#2b2f36", shirt: "#3b4a5e", tie: "#3b4a5e", shoes: "#d8d4cb" },
+  };
+  const makeOne = async (id: string, o: { you?: boolean; staff?: boolean; wear?: PlacePerson["wear"]; preset?: string; number: number; look?: (typeof looks)[number] }) => {
     const Lk = o.look;
-    const p = makePerson3d(THREE, SK, charG, animG, { outline, castShadow: true, ...(o.you ? { you: true } : Lk ? { who: Lk.id, toonHead: Lk.head, toonBody: Lk.build } : { who: id }) });
-    if (Lk) dressPerson3d(THREE, p, { ...Lk.dress, ...(o.staff && (Lk.dress as any).suit ? {} : o.staff ? {} : { kit: { ...(Lk.kit ?? {}), ...opts.kit } }), number: o.staff ? null : tex(numberCanvas(o.number, "#ffffff")) } as any);
+    // staff: the tracksuit unless told; a team-mate or pal: the place's clothes (match kit at the club); you: your kit
+    const wear = o.you ? null : o.wear ?? (o.staff ? (o.preset ? "own" : "tracksuit") : pl.wear === "kit" ? null : pl.wear);
+    const suitMode = wear === "hivis" || wear === "casual";
+    const p = makePerson3d(THREE, SK, charG, animG, { outline, castShadow: true, ...(suitMode ? { suit: true } : wear === "tracksuit" ? { suit: false } : {}), ...(o.you ? { you: true } : Lk ? { who: Lk.id, toonHead: Lk.head, toonBody: Lk.build } : { who: id }) });
+    if (Lk) dressPerson3d(THREE, p, { ...Lk.dress, ...(suitMode ? { suit: STAFF_WEAR[wear as "hivis" | "casual"] } : wear === "tracksuit" ? { suit: undefined, kit: { shirt: dark(opts.kit.shirt), trim: opts.kit.shirt, shorts: "#1d2330", socks: "#1d2330" } } : o.staff ? {} : { kit: { ...(Lk.kit ?? {}), ...opts.kit } }), number: o.staff || wear ? null : tex(numberCanvas(o.number, "#ffffff")) } as any);
     else dressPerson3d(THREE, p, { skin: o.you ? "#c68642" : toonSkinFor(id), hair: o.you ? "#2b1b12" : toonHairFor(id), kit: opts.kit, number: tex(numberCanvas(o.number, "#ffffff")) });
     let rig: any = null;
     if (Lk) {
@@ -211,7 +233,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const info = new Map<Npc, PlacePerson>();
   for (let i = 0; i < opts.people.length; i++) {
     const m = opts.people[i];
-    const n = await makeOne(m.id, { staff: m.role === "staff", number: m.number ?? [8, 14, 21, 4][i % 4], look: looks[i] });
+    const n = await makeOne(m.id, { staff: m.role === "staff", wear: m.wear, preset: m.preset, number: m.number ?? [8, 14, 21, 4][i % 4], look: looks[i] });
     n.name = m.name;
     npcs.push(n); info.set(n, m);
   }
@@ -230,7 +252,12 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     else n.place(s.at[0], s.at[1], s.yaw);
   };
   for (const n of npcs) toSpot(n, info.get(n)!.spot);
-  if (opts.atSpot && pl.spots.you) toSpot(you, "you"); else you.place(built.you.x, built.you.z, built.you.yaw);
+  if (opts.atSpot && pl.spots.you) toSpot(you, "you");
+  else {
+    // in at the door, turned to the place's main person (else the way in): he is the first thing you see
+    const lead = npcs[0];
+    you.place(built.you.x, built.you.z, lead ? yawTo([built.you.x, built.you.z], lead.bodyXZ()) : built.you.yaw);
+  }
 
   // ── the card, the tap ──
   let card: InteractCard | null = null;
@@ -339,8 +366,10 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     const l = talk.lines[talk.i];
     const kind = shotForLine(talk.i, l.who, talk.last);
     talk.last = kind;
-    held = kind === "ots-you" ? shotOf("ots-you", talk.with, you) : shotOf(kind, talk.with, you);
-    if (kind === "ots-you") held = talkShot("ots-you", talk.with.bodyXZ(), you.bodyXZ(), { box: built.camBox, ceil: built.ceil, himSat: talk.with.seated, youSat: you.seated, portrait: portrait() });
+    held = pl.talkCam ? { cam: pl.talkCam.cam, look: pl.talkCam.look, fov: pl.talkCam.fov } : shotOf(kind, talk.with, you);
+    // never a camera inside someone (the coach's seats, a tight corner): the wide, else the place's own
+    const inside = (c: number[]) => people.some((p) => { const [x, z] = p.bodyXZ(); return Math.hypot(c[0] - x, c[2] - z) < 0.42 && c[1] < (p.seated ? 1.45 : 1.95); });
+    if (inside(held.cam)) { const w = shotOf("wide", talk.with, you); held = inside(w.cam) ? shotOf("two", talk.with, you) : w; }
     cb.onLine?.({ who: l.who === "you" ? "you" : talk.with.id, name: l.who === "you" ? "You" : l.who === "none" ? "" : talk.with.name, text: l.text });
   };
   const startTalk = (withId: string, lines: { who: "him" | "you" | "none"; text: string }[]) => {
@@ -399,7 +428,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const play = (m: StoryMoment) => { endTalk(); show(null); moment = { m, t: 0, k: 0 }; };
 
   // ── camera D behind you; a held talk / moment shot when one is on ──
-  const zoom = new FollowZoom(0.15);
+  const zoom = new FollowZoom(pl.indoor ? 0.45 : 0.6);
   const detachZoom = attachFollowZoom(container, zoom);
   const boom = new FollowBoom();
   let CS = zoomedFollowCam(zoom.now);
@@ -475,7 +504,8 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     step(dt);
     renderer.render(scene, camera);
   };
-  if (isOwner()) renderer.setAnimationLoop(loop);
+  if (opts.film) { stepCam(0); renderer.render(scene, camera); }
+  else if (isOwner()) renderer.setAnimationLoop(loop);
   const FIX = 1 / 30;
   const unpublish = publishFrameStep({
     duration: opts.moment?.duration ?? 10,

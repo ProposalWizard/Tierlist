@@ -1,7 +1,7 @@
 /**
  * THE STORY WORLD'S ENGINE HOOKS (job B, 28 Nov 2026; docs/plans/STORY_WORLD_PLAN.md part 5b).
  *
- *  1. The unlocks registry: 43 ids, unique codes, life.ul never trimmed, the old 4 words mapped.
+ *  1. The unlocks registry: 44 ids (43 + the kart track, job N), unique codes, life.ul never trimmed, the old 4 words mapped.
  *  2. Every new start condition, true and false, read from a real career.
  *  3. The parser fails an unknown club, unlock, competition, milestone or scrapbook tag.
  *  4. Milestones: just(...) for 3 weeks after each one, never from before the first snapshot.
@@ -48,16 +48,16 @@ const on = (c: CareerState, cond: string, life: LifeState = c.life ?? freshLife(
 
 // ── 1. The registry ──
 {
-  check(UL.UNLOCKS.length === 43, `43 unlocks (${UL.UNLOCKS.length})`);
+  check(UL.UNLOCKS.length === 44, `44 unlocks (${UL.UNLOCKS.length})`);
   const kinds = (k: string) => UL.UNLOCKS.filter((u) => u.kind === k).length;
-  check(kinds("place") === 12 && kinds("cutscene") === 7 && kinds("skill") === 6 && kinds("item") === 8 && kinds("mode") === 10, "12 places, 7 cut scenes, 6 skills, 8 items, 10 modes");
-  check(new Set(UL.UNLOCKS.map((u) => u.id)).size === 43 && new Set(UL.UNLOCKS.map((u) => u.code)).size === 43 && UL.UNLOCKS.every((u) => /^[a-z0-9]{3}$/.test(u.code)), "ids and 3-letter codes all different");
+  check(kinds("place") === 13 && kinds("cutscene") === 7 && kinds("skill") === 6 && kinds("item") === 8 && kinds("mode") === 10, "13 places, 7 cut scenes, 6 skills, 8 items, 10 modes");
+  check(new Set(UL.UNLOCKS.map((u) => u.id)).size === 44 && new Set(UL.UNLOCKS.map((u) => u.code)).size === 44 && UL.UNLOCKS.every((u) => /^[a-z0-9]{3}$/.test(u.code)), "ids and 3-letter codes all different");
   check(UL.UNLOCKS.filter((u) => u.kind === "item").every((u) => !!UL.ITEM_WORDS[u.id]), "every item has its card words (ITEM_WORDS)");
   const life = freshLife();
   life.got = Array.from({ length: 30 }, (_, i) => `item:junk-${i}`);
   UL.grantUnlocks(life, UL.UNLOCKS.map((u) => u.id));
-  check(UL.unlocksOf(life).size === 43 && (life.ul ?? "").split(" ").length === 43, "all 43 kept in life.ul, never trimmed");
-  check(JSON.stringify(life.ul).length <= 200, `life.ul with all 43 is ${JSON.stringify(life.ul).length} bytes (≤ 200)`);
+  check(UL.unlocksOf(life).size === 44 && (life.ul ?? "").split(" ").length === 44, "all 44 kept in life.ul, never trimmed");
+  check(JSON.stringify(life.ul).length <= 200, `life.ul with all 44 is ${JSON.stringify(life.ul).length} bytes (≤ 200)`);
   check(UL.grantUnlocks(life, ["heritage-room"]).length === 0, "an unlock already held is not added twice");
   const old = freshLife();
   old.got = ["item:dens-ball-bag", "garden:hundred-balls-corner", "garden:den-visits", "trophy:the-kit-room-door", "item:legends-boots"];

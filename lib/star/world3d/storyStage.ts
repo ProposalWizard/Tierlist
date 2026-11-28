@@ -10,7 +10,7 @@
  *    camera box and off the line between them. A story's talk cuts between them line by line
  *    (`shotForLine`): never the same shot twice running, his lines on him, yours on you.
  *  - A STORY MOMENT: a small cut scene in the place, as a list of timed steps (walk to a spot, turn, a
- *    line, a shot, a clip). ./storyPlaces/scene.ts plays it; the director (lib/star/cutscene) can take the
+ *    shot, a clip, at most ONE line: job I's rule, a cut scene is never a conversation; the talk is live 3D). ./storyPlaces/scene.ts plays it; the director (lib/star/cutscene) can take the
  *    same place later as a set (its build returns the same group, solids and marks).
  */
 import type { XZ } from "../tapWalk";
@@ -34,7 +34,9 @@ export function insideBox(cam: V3, look: V3, box: [number, number, number, numbe
   if (cam[2] > z1 && dz > 0) t = Math.min(t, (z1 - look[2]) / dz);
   if (cam[1] > ceil && dy > 0) t = Math.min(t, (ceil - look[1]) / dy);
   t = Math.max(0.25, t);
-  return [look[0] + dx * t, look[1] + dy * t, look[2] + dz * t];
+  // a narrow room (the tunnel, the coach): even a quarter of the way out can be past a wall; hold it inside
+  const cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+  return [cl(look[0] + dx * t, x0, x1), Math.min(ceil, look[1] + dy * t), cl(look[2] + dz * t, z0, z1)];
 }
 
 /**
@@ -60,9 +62,10 @@ export function talkShot(kind: ShotKind, him: XZ, you: XZ, o: { box: [number, nu
     look = [you[0], yy - 0.05, you[1]];
     fov = tall ? 50 : 40;
   } else if (kind === "close-him") {
-    cam = [him[0] - fx * 1.15 + rx * 0.2, hy, him[1] - fz * 1.15 + rz * 0.2];
-    look = [him[0], hy - 0.02, him[1]];
-    fov = tall ? 42 : 32;
+    // head and shoulders, not the face filling the phone (28 Nov still: 1.15 m was a nose)
+    cam = [him[0] - fx * 1.75 + rx * 0.3, hy - 0.05, him[1] - fz * 1.75 + rz * 0.3];
+    look = [him[0], hy - 0.22, him[1]];
+    fov = tall ? 50 : 38;
   } else if (kind === "two") {
     // side-on: both in, the camera off the middle of the line
     const mx = (him[0] + you[0]) / 2, mz = (him[1] + you[1]) / 2;
@@ -80,11 +83,12 @@ export function talkShot(kind: ShotKind, him: XZ, you: XZ, o: { box: [number, nu
   return { kind, cam: insideBox(cam, look, o.box, o.ceil), look, fov };
 }
 
-/** Which shot a talk line gets: his lines on him, yours on you, the first a wide or a two-shot, never one shot twice running. */
+/** Which shot a talk line gets: his lines on him (the first over your shoulder: a small room has no room for
+ *  a side-on two-shot, 28 Nov still), yours on you, never one shot twice running. */
 export function shotForLine(i: number, who: "him" | "you" | "none", last: ShotKind | null): ShotKind {
-  const want: ShotKind = i === 0 ? "two" : who === "you" ? "ots-you" : who === "none" ? "wide" : i % 4 === 3 ? "close-him" : "ots-him";
+  const want: ShotKind = i === 0 ? "ots-him" : who === "you" ? "ots-you" : who === "none" ? "wide" : i % 4 === 3 ? "close-him" : "ots-him";
   if (want !== last) return want;
-  return want === "ots-him" ? "close-him" : want === "two" ? "wide" : "two";
+  return want === "ots-him" ? "close-him" : "ots-him";
 }
 
 // ── A story moment (a small cut scene in the place) ────────────────────────
@@ -101,7 +105,7 @@ export interface StoryMoment {
   id: string;
   place: StoryPlaceId;
   /** Who is in it besides you (an id the scene casts), and where each starts (a spot name). */
-  cast: { id: string; name: string; title: string; spot: string; role?: "player" | "staff" }[];
+  cast: { id: string; name: string; title: string; spot: string; role?: "player" | "staff" | "fan"; preset?: string }[];
   duration: number;
   steps: MomentStep[];
   /** The line under it on the test page. */
@@ -115,33 +119,30 @@ export interface StoryMoment {
 export const MOMENTS: StoryMoment[] = [
   {
     id: "the-chalk", place: "kit-room", line: "hundred-balls b4: a hundred out of a hundred, and he goes for the chalk.",
-    cast: [{ id: "kitman", name: "{kitman}", title: "Kit man", spot: "hook", role: "staff" }],
-    duration: 11,
+    cast: [{ id: "kitman", name: "{kitman}", title: "Kit man", spot: "hook", role: "staff", preset: "trk-kit-man" }],
+    duration: 10,
     steps: [
       { at: 0, do: "shot", shot: "wide", a: "kitman", b: "you" },
-      { at: 0.4, do: "line", who: "kitman", text: "A hundred. Out of a hundred." },
-      { at: 2.6, do: "walk", who: "kitman", to: "door" },
-      { at: 2.7, do: "shot", shot: "fixed", cam: [1.0, 1.55, 0.9], look: [3.4, 1.2, -0.6], fov: 52 },
-      { at: 4.6, do: "face", who: "you", to: "kitman" },
-      { at: 5.2, do: "show", what: "name-on-door" },
-      { at: 5.3, do: "act", who: "kitman", clip: "idle", secs: 2.2 },
-      { at: 5.6, do: "line", who: "kitman", text: "Forty years that door's been waiting. Don't let it go to your head." },
-      { at: 8.4, do: "shot", shot: "close-him", a: "kitman", b: "you" },
-      { at: 8.6, do: "face", who: "kitman", to: "you" },
-      { at: 8.8, do: "line", who: "kitman", text: "Now go and get changed." },
+      { at: 0.8, do: "walk", who: "kitman", to: "door" },
+      { at: 1.0, do: "shot", shot: "fixed", cam: [1.0, 1.55, 0.9], look: [3.4, 1.2, -0.6], fov: 52 },
+      { at: 3.4, do: "face", who: "you", to: "kitman" },
+      { at: 4.0, do: "show", what: "name-on-door" },
+      { at: 4.1, do: "act", who: "kitman", clip: "idle", secs: 2.2 },
+      { at: 4.2, do: "shot", shot: "fixed", cam: [2.2, 1.35, -0.55], look: [3.6, 1.1, -0.6], fov: 46 },
+      { at: 7.2, do: "shot", shot: "close-him", a: "kitman", b: "you" },
+      { at: 7.4, do: "face", who: "kitman", to: "you" },
+      { at: 7.8, do: "line", who: "kitman", text: "Don't let it go to your head." },
     ],
   },
   {
-    id: "two-am", place: "hotel-room", line: "Away trip, two in the morning: your room-mate can't sleep.",
+    id: "two-am", place: "hotel-room", line: "Away trip, two in the morning: you can't sleep either, and go to the window.",
     cast: [{ id: "mate", name: "{mate}", title: "Room-mate", spot: "bed" }],
-    duration: 9,
+    duration: 8,
     steps: [
       { at: 0, do: "shot", shot: "wide", a: "mate", b: "you" },
-      { at: 0.5, do: "line", who: "mate", text: "You awake? I can't sleep before these." },
-      { at: 3.4, do: "shot", shot: "ots-him", a: "mate", b: "you" },
-      { at: 3.6, do: "line", who: "mate", text: "Forty thousand of them, and they all hate us." },
-      { at: 6.6, do: "shot", shot: "two", a: "mate", b: "you" },
-      { at: 6.8, do: "line", who: "you", text: "Good. Means we're worth hating." },
+      { at: 1.0, do: "walk", who: "you", to: "window" },
+      { at: 1.2, do: "shot", shot: "fixed", cam: [1.6, 1.5, 0.9], look: [-0.4, 1.4, -3.6], fov: 54 },
+      { at: 5.4, do: "shot", shot: "fixed", cam: [-0.3, 1.62, -1.6], look: [-0.3, 1.5, -3.6], fov: 58 },
     ],
   },
   {
@@ -156,14 +157,14 @@ export const MOMENTS: StoryMoment[] = [
     ],
   },
   {
-    id: "the-reveal", place: "town-mural", line: "The-wall: the sheet comes down off the gable end.",
-    cast: [{ id: "fan", name: "{fan}", title: "Painted it", spot: "wall", role: "player" }],
-    duration: 9,
+    id: "the-reveal", place: "town-mural", line: "The-wall: you see it for the first time, from the pavement.",
+    cast: [{ id: "fan", name: "{fan}", title: "Painted it", spot: "wall", role: "fan" }],
+    duration: 8,
     steps: [
       { at: 0, do: "shot", shot: "fixed", cam: [1.5, 1.6, 6.4], look: [0, 1.5, -4.5], fov: 56 },
-      { at: 0.6, do: "line", who: "fan", text: "Three weeks on a ladder. Go on, look up." },
+      { at: 0.8, do: "walk", who: "you", to: "you" },
       { at: 3.0, do: "shot", shot: "fixed", cam: [0.8, 1.2, 4.2], look: [0, 6.2, -4.5], fov: 62 },
-      { at: 6.2, do: "line", who: "fan", text: "Every kid on this estate walks past that on the way to school." },
+      { at: 5.6, do: "line", who: "fan", text: "Three weeks on a ladder. Go on, look up." },
     ],
   },
 ];
@@ -183,6 +184,9 @@ export function momentProblems(m: StoryMoment, spots: readonly string[]): string
     if (s.do === "walk" && typeof s.to === "string" && !spots.includes(s.to)) out.push(`${m.id}: no spot ${s.to}`);
     if (s.do === "face" && !who.has(s.to)) out.push(`${m.id}: faces nobody (${s.to})`);
   }
+  // job I's rule: a cut scene is never a conversation (one line at most; the talk itself is live 3D)
+  const lines = m.steps.filter((s) => s.do === "line").length;
+  if (lines > 1) out.push(`${m.id}: ${lines} lines (a cut scene has one at most)`);
   for (const c of m.cast) if (!spots.includes(c.spot)) out.push(`${m.id}: ${c.id} starts on no spot (${c.spot})`);
   return out;
 }

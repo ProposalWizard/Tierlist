@@ -54,6 +54,11 @@ export interface StoryPlace {
   unlock?: string;
   /** Where it would sit in the world (the 3D world chat joins it to a door: docs/handoffs/world3d-for-stories.md). */
   joins: string;
+  /** What team-mates and pals wear here (staff wear the club's tracksuit): match kit at the club, their
+   *  own clothes off it (a room-mate at 2 am in a match shirt read wrong, 28 Nov still). */
+  wear: "kit" | "casual" | "tracksuit";
+  /** A fixed camera for its talks, where the over-the-shoulder shot has no room (the coach's seats). */
+  talkCam?: { cam: [number, number, number]; look: [number, number, number]; fov: number };
 }
 
 const PI = Math.PI;
@@ -85,7 +90,7 @@ export const PHYSIO = {
 
 // ── CAFÉ ────────────────────────────────────────────────────────────────────
 export const CAFE = {
-  counter: [-3.7, 0.7, -3.4, -2.6] as Solid, counterTop: 1.0,
+  counter: [-3.7, 0.7, -2.75, -2.0] as Solid, counterTop: 1.0,
   /** Round tables (middle, radius); two chairs each, east and west of it. */
   tables: [[1.7, -1.3], [3.1, 0.9], [-2.6, 0.5], [0.4, 1.2]] as XZ[], tableR: 0.42,
   chairOff: 0.85,
@@ -149,7 +154,7 @@ export const MURAL = {
 
 export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
   "kit-room": {
-    id: "kit-room", name: "The kit room", line: "Shelves of kit, the boot rack, his kettle, and his door with the chalk on it.",
+    id: "kit-room", wear: "kit", name: "The kit room", line: "Shelves of kit, the boot rack, his kettle, and his door with the chalk on it.",
     indoor: true, W2: 3.6, D2: 3.2, H: 2.7, door: { x: 0, w2: 0.6 }, you: { x: 0.2, z: 2.0, yaw: PI },
     solids: [KIT_ROOM.rack, KIT_ROOM.shelves, KIT_ROOM.washers, KIT_ROOM.hamper, KIT_ROOM.table],
     spots: {
@@ -162,7 +167,7 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     time: "morning", joins: "the compound's reception (a door off it), or the dressing room",
   },
   "physio-room": {
-    id: "physio-room", name: "The physio room", line: "The treatment bed, the ice bath, the wall bars and the tape.",
+    id: "physio-room", wear: "kit", name: "The physio room", line: "The treatment bed, the ice bath, the wall bars and the tape.",
     indoor: true, W2: 3.6, D2: 3.2, H: 2.8, door: { x: 0.8, w2: 0.6 }, you: { x: 0.8, z: 2.0, yaw: PI },
     solids: [PHYSIO.bed, PHYSIO.bed2, PHYSIO.ice, PHYSIO.bars, PHYSIO.sink],
     spots: {
@@ -174,29 +179,29 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     time: "morning", joins: "the compound's reception (a door off it)",
   },
   cafe: {
-    id: "cafe", name: "The café", line: "A corner café: the counter, the coffee machine, four little tables, the street outside.",
+    id: "cafe", wear: "casual", name: "The café", line: "A corner café: the counter, the coffee machine, four little tables, the street outside.",
     indoor: true, W2: 4.2, D2: 3.4, H: 3.0, door: { x: -2.6, w2: 0.55 }, you: { x: -2.6, z: 2.3, yaw: PI },
     solids: [CAFE.counter, ...CAFE.tables.map(([x, z]): Solid => [x - CAFE.tableR, x + CAFE.tableR, z - CAFE.tableR, z + CAFE.tableR])],
     spots: {
       table: { at: [CAFE.tables[0][0] + CAFE.chairOff, CAFE.tables[0][1]], yaw: W, sit: "chair-0-e", what: "at a table by the window" },
-      counter: { at: [-1.4, -3.05], yaw: 0, what: "behind the counter" },
+      counter: { at: [-1.4, -3.08], yaw: 0, what: "behind the counter" },
       you: { at: [CAFE.tables[0][0] - CAFE.chairOff, CAFE.tables[0][1]], yaw: E, sit: "chair-0-w", what: "across the table" },
     },
     time: "day", joins: "the street (Street3D): a shop front",
   },
   "hotel-room": {
-    id: "hotel-room", name: "The team hotel", line: "Two single beds, the city through the window, the kettle on the desk. Two in the morning.",
+    id: "hotel-room", wear: "casual", name: "The team hotel", line: "Two single beds, the city through the window, the kettle on the desk. Two in the morning.",
     indoor: true, W2: 3.0, D2: 3.6, H: 2.6, door: { x: 1.6, w2: 0.5 }, you: { x: 1.6, z: 2.4, yaw: PI },
     solids: [HOTEL.bedA, HOTEL.bedB, HOTEL.bedside, HOTEL.desk, HOTEL.chair, HOTEL.case],
     spots: {
       bed: { at: [0.72, -2.3], yaw: W, sit: "bed-b", what: "sat on the other bed" },
-      window: { at: [-0.3, -2.75], yaw: PI, what: "at the window" },
+      window: { at: [-0.3, -2.55], yaw: PI, what: "at the window" },
       you: { at: [-1.32, -2.3], yaw: E, sit: "bed-a", what: "sat on your bed" },
     },
     time: "night", joins: "an away trip (the coach, then the hotel)",
   },
   "team-coach": {
-    id: "team-coach", name: "The team coach", line: "The aisle, the seats in pairs, the card school at the table, the motorway going past.",
+    id: "team-coach", wear: "tracksuit", name: "The team coach", line: "The aisle, the seats in pairs, the card school at the table, the motorway going past.",
     indoor: true, W2: 1.3, D2: 5.6, H: 2.25, door: null, you: { x: 0, z: 4.4, yaw: PI },
     solids: [...coachRowSolids(), [-1.3, -1.25, 3.7, 5.6], [0.9, 1.3, 3.7, 5.6]],
     spots: {
@@ -206,9 +211,11 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
       you: { at: [COACH.seatX[0], COACH.rows[3]], yaw: 0, sit: "row-3-e", what: "in your seat" },
     },
     time: "day", joins: "the drive to an away game (the coach in the car park)",
+    // from the aisle two rows in front, high over the seat backs, looking back down at the two of you
+    talkCam: { cam: [0, 1.85, COACH.rows[3] + 1.75], look: [0, 0.95, COACH.rows[3]], fov: 62 },
   },
   "park-pitch": {
-    id: "park-pitch", name: "The park pitch", line: "The rec: a council pitch, goals with no nets, the hedge and the bench.",
+    id: "park-pitch", wear: "casual", name: "The park pitch", line: "The rec: a council pitch, goals with no nets, the hedge and the bench.",
     indoor: false, W2: 23, D2: 17, H: 0, door: null, you: { x: -2, z: 12.6, yaw: PI },
     solids: [[PARK.bench[0] - 0.9, PARK.bench[0] + 0.9, PARK.bench[1] - 0.3, PARK.bench[1] + 0.35], [PARK.bin[0] - 0.25, PARK.bin[0] + 0.25, PARK.bin[1] - 0.25, PARK.bin[1] + 0.25], ...PARK.trees.map(([x, z]): Solid => [x - 0.4, x + 0.4, z - 0.4, z + 0.4]), [-23, 23, -17, -16], [-23, -22, -17, 17], [22, 23, -17, 17]],
     spots: {
@@ -220,7 +227,7 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     time: "evening", unlock: undefined, joins: "the drive (a stop in town), or the street",
   },
   "away-tunnel": {
-    id: "away-tunnel", name: "The away tunnel", line: "Their tunnel: the away dressing room, the painted walls, the steps up into the noise.",
+    id: "away-tunnel", wear: "kit", name: "The away tunnel", line: "Their tunnel: the away dressing room, the painted walls, the steps up into the noise.",
     indoor: true, W2: 1.6, D2: 6.6, H: 2.6, door: null, you: { x: -0.3, z: 5.4, yaw: PI },
     solids: [],
     spots: {
@@ -231,7 +238,7 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     time: "evening", joins: "an away match day (after the coach)",
   },
   "den-corner": {
-    id: "den-corner", name: "The hundred-balls corner", line: "His ball bag, a cone, a goal with a tyre on the bar, and the chalk on your shed.",
+    id: "den-corner", wear: "casual", name: "The hundred-balls corner", line: "His ball bag, a cone, a goal with a tyre on the bar, and the chalk on your shed.",
     indoor: false, W2: 7, D2: 7, H: 0, door: null, you: { x: 0.5, z: 4.4, yaw: PI },
     solids: [CORNER.shed, [CORNER.goal.x - CORNER.goal.w2 - 0.15, CORNER.goal.x + CORNER.goal.w2 + 0.15, CORNER.goal.z - 0.9, CORNER.goal.z + 0.1], [CORNER.bag[0] - 0.3, CORNER.bag[0] + 0.3, CORNER.bag[1] - 0.3, CORNER.bag[1] + 0.3], [CORNER.bench[0] - 0.3, CORNER.bench[0] + 0.35, CORNER.bench[1] - 0.95, CORNER.bench[1] + 0.95]],
     spots: {
@@ -242,7 +249,7 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     time: "evening", unlock: "hundred-balls-corner", joins: "your garden (Garden3D): its far corner",
   },
   "cage-pitch": {
-    id: "cage-pitch", name: "The cage pitch", line: "A town cage: the fence, the turf, two goals, the floodlights, your name on the plaque.",
+    id: "cage-pitch", wear: "casual", name: "The cage pitch", line: "A town cage: the fence, the turf, two goals, the floodlights, your name on the plaque.",
     indoor: false, W2: 15, D2: 11, H: 0, door: null, you: { x: 0, z: 8.6, yaw: PI },
     // the fence round the cage, its gate's gap on the south side (x -0.8..0.8)
     solids: [[-CAGE.C2[0] - 0.1, CAGE.C2[0] + 0.1, -CAGE.C2[1] - 0.1, -CAGE.C2[1] + 0.1], [-CAGE.C2[0] - 0.1, -CAGE.C2[0] + 0.1, -CAGE.C2[1], CAGE.C2[1]], [CAGE.C2[0] - 0.1, CAGE.C2[0] + 0.1, -CAGE.C2[1], CAGE.C2[1]],
@@ -255,7 +262,7 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     time: "evening", unlock: "cage-pitch", joins: "the street / the drive into town: a turning onto the estate",
   },
   "town-mural": {
-    id: "town-mural", name: "Your mural", line: "Your face on the gable end of the last house before the training ground.",
+    id: "town-mural", wear: "casual", name: "Your mural", line: "Your face on the gable end of the last house before the training ground.",
     indoor: false, W2: 14, D2: 9, H: 0, door: null, you: { x: 1.5, z: 5.4, yaw: PI + 0.15 },
     solids: [[-MURAL.wallW2, MURAL.wallW2, MURAL.wallZ - 3.5, MURAL.wallZ], [-14, -MURAL.wallW2 - 1.2, MURAL.wallZ - 3.5, MURAL.wallZ - 0.6], [MURAL.wallW2 + 1.2, 14, MURAL.wallZ - 3.5, MURAL.wallZ - 0.6]],
     spots: {

@@ -41,14 +41,14 @@ export function placePeople(c: CareerState, place: StoryPlaceId, cast?: Record<s
   const mate = (i: number) => c.squad[i] ?? null;
   const pp = (id: string, name: string, title: string, spot: string, o: Partial<PlacePerson> = {}): PlacePerson => ({ id, name, title, spot, ...o });
   switch (place) {
-    case "kit-room": return [pp(role("kitman"), nm(role("kitman"), "Den"), "Kit man", "hook", { role: "staff", lines: ["Boots on the rack, not the floor.", "Kettle's on if you want one."] })];
-    case "physio-room": return [pp(role("physio"), nm(role("physio"), "Physio"), "Physio", "bed", { role: "staff", lines: ["Up on the bed. Let's have a look.", "Ice after. Ten minutes, not five."] })];
-    case "cafe": return [pp(role("pal"), nm(role("pal"), "Your pal"), "Your pal", "table", { lines: ["Got you a tea. It's gone cold."] })];
+    case "kit-room": return [pp(role("kitman"), nm(role("kitman"), "Den"), "Kit man", "hook", { role: "staff", preset: "trk-kit-man", lines: ["Boots on the rack, not the floor.", "Kettle's on if you want one."] })];
+    case "physio-room": return [pp(role("physio"), nm(role("physio"), "Physio"), "Physio", "bed", { role: "staff", preset: "trk-physio", lines: ["Up on the bed. Let's have a look.", "Ice after. Ten minutes, not five."] })];
+    case "cafe": return [pp(role("pal"), nm(role("pal"), "Your pal"), "Your pal", "table", { role: "fan", lines: ["Got you a tea. It's gone cold."] })];
     case "hotel-room": { const m = mate(0); return m ? [pp(m.id, m.name.split(" ").slice(-1)[0], "Room-mate", "bed", { number: 6, lines: ["Can't sleep. You?"] })] : []; }
     case "team-coach": return [mate(1), mate(2)].filter(Boolean).map((m, i) => pp(m!.id, m!.name.split(" ").slice(-1)[0], "Team-mate", i ? "back" : "seat", { number: [9, 4][i], lines: ["Two hours of this. Cards?"] }));
     case "park-pitch": return [pp(role("pal"), nm(role("pal"), "Your pal"), "Your pal", "bench", { role: "fan", lines: ["Same as when we were twelve. Jumpers for posts."] })];
-    case "away-tunnel": return [pp("steward", "Steward", "Steward", "steward", { role: "staff", lines: ["Two minutes, lads."] })];
-    case "den-corner": return unlocksOf(c.life).has("den-visits") || !c.life ? [pp(role("kitman"), nm(role("kitman"), "Den"), "Kit man (visiting)", "bag", { role: "staff", lines: ["Thursday. Ten balls. Go on."] })] : [];
+    case "away-tunnel": return [pp("steward", "Steward", "Steward", "steward", { role: "staff", wear: "hivis", lines: ["Two minutes, lads."] })];
+    case "den-corner": return unlocksOf(c.life).has("den-visits") || !c.life ? [pp(role("kitman"), nm(role("kitman"), "Den"), "Kit man (visiting)", "bag", { role: "staff", preset: "trk-kit-man", lines: ["Thursday. Ten balls. Go on."] })] : [];
     case "cage-pitch": return [pp(role("legend"), nm(role("legend"), "The legend"), "Club legend", "gate", { role: "staff", lines: ["Never had one of these when I was a kid. We had a wall."] })];
     case "town-mural": return [pp(role("fan"), nm(role("fan"), "A fan"), "Painted it", "wall", { role: "fan", lines: ["Three weeks on a ladder, that."] })];
   }
@@ -92,9 +92,9 @@ export default function StoryWorldPanel({ career, setCareer, storyView, toast }:
     if (pl && STORY_PLACES[pl]) {
       const m = q.get("moment") ? momentById(q.get("moment")!) : null;
       const base = placeOptions(career, pl, { time: (q.get("time") as PlaceTime) || undefined, atSpot: q.get("spot") === "1" });
-      const opts = m ? { ...base, people: m.cast.map((x) => base.people.find((p) => p.spot === x.spot) ?? { id: x.id, name: x.name.replace(/[{}]/g, ""), title: x.title, spot: x.spot, role: x.role }) } : base;
+      const opts = m ? { ...base, people: m.cast.map((x) => base.people.find((p) => p.spot === x.spot) ?? { id: x.id, name: x.name.replace(/[{}]/g, ""), title: x.title, spot: x.spot, role: x.role, wear: x.id === "steward" ? "hivis" as const : undefined }) } : base;
       const talk = q.get("talk") === "1" && opts.people[0] ? { with: opts.people[0].id, lines: [...(opts.people[0].lines ?? []).map((t) => ({ who: "him" as "him" | "you", text: t })), { who: "you" as "him" | "you", text: "Go on then." }] } : null;
-      setOpen({ k: "place", opts, moment: m, talk, bare: q.get("bare") === "1" });
+      setOpen({ k: "place", opts: { ...opts, film: q.get("film") === "1" }, moment: m, talk, bare: q.get("bare") === "1" });
     }
     const kt = q.get("kart");
     if (kt) {
@@ -137,7 +137,7 @@ export default function StoryWorldPanel({ career, setCareer, storyView, toast }:
         </div>
         <Label>Story moments (small cut scenes in them)</Label>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {MOMENTS.map((m) => <Btn key={m.id} onClick={() => { const base = placeOptions(career, m.place); setOpen({ k: "place", opts: { ...base, people: m.cast.map((x) => base.people.find((p) => p.spot === x.spot) ?? { id: x.id, name: x.name.replace(/[{}]/g, ""), title: x.title, spot: x.spot, role: x.role }) }, moment: m }); }}>{m.line.split(":")[0]}</Btn>)}
+          {MOMENTS.map((m) => <Btn key={m.id} onClick={() => { const base = placeOptions(career, m.place); setOpen({ k: "place", opts: { ...base, people: m.cast.map((x) => base.people.find((p) => p.spot === x.spot) ?? { id: x.id, name: x.name.replace(/[{}]/g, ""), title: x.title, spot: x.spot, role: x.role, wear: x.id === "steward" ? "hivis" as const : undefined }) }, moment: m }); }}>{m.line.split(":")[0]}</Btn>)}
         </div>
         <Label>Built by stories</Label>
         <div style={{ display: "grid", gap: 6 }}>
