@@ -362,7 +362,7 @@
     "id": "arc-glt-3-party",
     "title": "The Christmas do",
     "category": "story",
-    "place": "town:function-room",
+    "place": "town:hotel",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",

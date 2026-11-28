@@ -336,7 +336,7 @@
     "id": "arc-sc-3-santa",
     "title": "Secret Santa",
     "category": "story",
-    "place": "training:dressing-room",
+    "place": "club:kit-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -889,7 +889,7 @@
     "id": "arc-sc-6-summer",
     "title": "His do",
     "category": "story",
-    "place": "town:pub",
+    "place": "town:hotel",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -901,7 +901,7 @@
      ]
     },
     "setup": [
-     "A season on. {if ended(arc-the-silent-captain:never-again)}{capt.short}'s leaving do is at the pub. You weren't asked. You hear about it the day after.{/if}",
+     "A season on. {if ended(arc-the-silent-captain:never-again)}{capt.short}'s leaving do is in the hotel bar. You weren't asked. You hear about it the day after.{/if}",
      "{if !ended(arc-the-silent-captain:never-again)}{capt.short} is at the bar, buying, and he waves you over.{/if}"
     ],
     "choices": [
