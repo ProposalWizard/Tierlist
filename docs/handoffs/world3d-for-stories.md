@@ -35,3 +35,14 @@ Each place is under 100 draws and has no files to download, so it adds nothing t
 you want them in `placeList.ts` for preloading, they have nothing to preload. If (a) your sweep changes
 `npc.ts`, `interact.ts`, `smartObject.ts`, `gymPlace.ts painter`, `followCam.ts`, `people3d.ts` or
 `people/presets.ts`, please note it here: `storyPlaces/scene.ts` and `build.ts` import them.
+
+## From job M (28 Nov 2026): women in 3D, in new files
+
+Three women's bodies (woman, fuller and older, girl) on the SAME skeleton and clip names as every
+Style A person, so `Npc`, the gym poses, `measureSit` and the cut-scene clips work on her unchanged.
+Build one with `makeWoman3d(T, SK, loader, anims, womanLook(id, role, { age, club }))`
+(`lib/star/people/women3d.ts`, `women.ts`); hand `woman.person` to an `Npc` and call `woman.update(dt)`
+each frame for her hair. Roles: mum, nan, partner, sister, physio, canteen, reporter, broadsheet, kidfan,
+neighbour, fan, doctor. Job N's physio room and café can cast her today. The one-line hooks for the
+cut-scene casting and the story talks (not made, the owners' call): `docs/plans/story-world-shots/M-hooks.md`.
+Nothing in world3d, people3d or presets was edited.
