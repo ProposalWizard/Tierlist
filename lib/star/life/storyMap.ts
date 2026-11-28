@@ -112,6 +112,7 @@ export function outcomeChips(o: ArcOutcome, arc: LifeArc): string[] {
   const ul = (id: string) => UNLOCKS.find((u) => u.id === id)?.name ?? id;
   if (o.unlock) for (const id of o.unlock.split("+")) out.push(`🔓 ${ul(id)}`);
   if (o.give) out.push(`🎁 ${o.giveWords?.[0] ?? ul(o.give)}`);
+  if (o.useKey) out.push(`🗝 Uses ${ul(o.useKey)}`);
   if (o.book) out.push(`📒 ${typeof o.book === "string" ? o.book : o.book.tag}`);
   if (o.promise) out.push("🤝 A promise");
   if (o.objective) out.push(`🎯 ${cut(o.objective.text, 26)}`);
