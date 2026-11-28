@@ -332,7 +332,8 @@
          "set": {
           "late": 0
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "You run the last bit with your wash bag. The doors are shutting. The gaffer holds them, and says nothing, which is worse.",
@@ -349,7 +350,8 @@
          "set": {
           "late": 1
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -368,7 +370,8 @@
          "set": {
           "late": 1
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -403,7 +406,8 @@
         },
         "promiseBroken": [
          "p-early"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }

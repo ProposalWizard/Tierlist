@@ -193,7 +193,8 @@
           "line": "dad"
          }
         },
-        "unlock": "europe-night-hotel"
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-quiet-moment"
        },
        {
         "text": "You write \"For Dad.\" It's all you can think of. He blots it with his handkerchief and says it is the best line on the page.",
@@ -220,7 +221,8 @@
           "line": "dad"
          }
         },
-        "unlock": "europe-night-hotel"
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-quiet-moment"
        }
       ],
       "score": [
@@ -248,7 +250,8 @@
           "line": "score"
          }
         },
-        "unlock": "europe-night-hotel"
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-dressing-room"
        }
       ],
       "name": [
@@ -266,7 +269,8 @@
           "line": "name"
          }
         },
-        "unlock": "europe-night-hotel"
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-handshake"
        }
       ],
       "refused": [

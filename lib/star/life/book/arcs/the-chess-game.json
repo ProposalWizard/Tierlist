@@ -226,7 +226,8 @@
           "result": "won"
          }
         },
-        "unlock": "europe-night-hotel"
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-kit-room"
        }
       ],
       "lost": [
@@ -251,7 +252,8 @@
           "result": "lost"
          }
         },
-        "unlock": "europe-night-hotel"
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-hand-over"
        }
       ],
       "draw": [
@@ -276,7 +278,8 @@
           "result": "draw"
          }
         },
-        "unlock": "europe-night-hotel"
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-handshake"
        }
       ],
       "declined": [

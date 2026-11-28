@@ -423,7 +423,8 @@
          "set": {
           "mum": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -455,7 +456,8 @@
          "set": {
           "mum": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      },
@@ -476,7 +478,8 @@
          "set": {
           "mum": 0
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
