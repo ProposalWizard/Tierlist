@@ -605,7 +605,7 @@ export const ADMIN_GUIDES = {
         ["Den walks up (training ground)", "The kit man's first beat: he walks over the training ground to you, then talks."],
         ["The canteen", "The compound's own 3D canteen; you walk up to him."],
         ["At home", "Your real 3D house; your dad is round and you walk up to him."],
-        ["Video call while driving", "Him in 3D in his office filling the phone; you small in the corner in your 3D car."],
+        ["Video call while driving", "It rings over you in your 3D car on the road; then him in 3D in his office filling the phone, your camera's tile in the corner."],
         ["The gaffer's office", "The manager's office stage that already existed, inside a story."],
         ["The tunnel", "Their centre half walks up to you, over your shoulder."],
         ["Phone, then meet", "A call first; Continue opens the next beat of the same story, in person."],

@@ -60,9 +60,18 @@ stadium stills are no longer used as stand-ins). The place word picks the real 3
 
 - **Calls, texts, letters, posts** show you in the 3D place you are in when it reaches you (the
   house, the car, the compound…) with the words over it.
-- **Video calls** (20): the caller as a real 3D person in his own place (the director's set: an office
-  for the agent, the training ground for the club's people, outside his house for family) filling
-  the phone; you small in the corner in your 3D house or 3D car.
+- **Video calls** (20): it rings over YOU in the 3D place you are in (your car on the drive's road,
+  or your house), then the caller fills the phone as a real 3D person in his own place (the
+  director's set: an office for the agent, the training ground for the club's people, outside his
+  house for family), your camera's tile in the corner ("You, in the car"). One 3D picture at a time:
+  the game shares one 3D renderer, and a second live 3D view in the corner stole his picture (seen
+  28 Nov: him tiny in the corner, black behind the words). Stills: `H-video-call-ringing-in-the-car.png`,
+  `H-video-call-driving.png`.
+- **At the house**, the house's own camera sits high behind you, and on an upright phone a seated
+  guest landed at the frame's edge, under the words. The talk now swings that camera round, lower
+  and wider, through the house's own view hook (the 3D Scene Editor's `setEdit`; Home3D untouched),
+  and raises the picture so the middle sits above the words. Seen working (`H-home-talk.png`: your dad
+  over your shoulder), but 1 of 4 runs framed nobody: the camera eases while it is measured.
 - **Women** (mum, partner, sister, the physio, the reporter, the kid fan, the neighbour) have no 3D
   body yet: their scenes show the real 3D place with you in it, without her (70 in-person scenes),
   and their calls stay voice calls.
@@ -111,18 +120,37 @@ that beat, or a fade: the office stage is not the director.
 
 | Gap | Today | Needs | From |
 |---|---|---|---|
-| Women have no 3D body | Her place in 3D with you in it, not her (70 scenes) | A woman's body and heads on the people layer | the 3D / people chat |
+| Women have no 3D body | Her place in 3D with you in it, not her (70 scenes) | A woman's body: SAME skeleton and clip names (so Npc and the gym poses work), RUL-3D-005 | us, new files (the 3D world chat, 28 Nov: "go ahead") |
 | His own look | Cast from his role's presets by his id (the same man every time; Sol reads younger than 60) | `castAll` (`cutscene/casting.ts`) keeping a `look.people` the script passes | the cut-scene owner |
-| Talking at the house | The visitor is asked for by the test page's `?visit=crowd1` (the house's own switch) | A day-plan visit a story can ask for ("he's round tonight") | the visitors chat (dayPlan.ts) |
-| The rooms above | No picture | A 3D room each (table above) | the compound chat, the drive chat, new places |
+| Talking at the house | The visitor is asked for by the test page's `?visit=crowd1` (the house's own switch); in a real career he is not there | Our own talk stage (below) placing him, or a day-plan visit a story can ask for | us: `lib/star/world3d/storyStage.ts` (new) |
+| The rooms above | No picture | A 3D room each (table above) | us, new files (recipe below) |
 | Talk lines wait for the walk | The words show while he is still walking | Telltale's "asking" delay set from `talk.intro` | job H, next |
 | Office framing | Office3D's own shot puts his face mid-screen, under the words | A phone shot in Office3D (not edited here) | the Office3D owner |
 
+### The 3D world chat's answer (28 Nov): we build these, in new files
+
+It is not building a talk stage, people at spots, new rooms, rain, a family house or a woman's body.
+- **Talk stage / a person at a spot**: start from `world3d/interact.ts` (`talkSpot(him, hisYaw, you)`,
+  `personCard()`), `world3d/npc.ts` (`Npc`, `NPC_WALK`, `BODY_R`), `houseLife.ts startLife()` (named people
+  in rooms); WRAP Office3D's two-shot camera, don't edit it. The camera hand-off to the cut-scene
+  director goes in our own `lib/star/world3d/storyStage.ts`.
+- **New rooms off reception** (kit room 14 scenes, physio room 8): copy the reception/canteen shape.
+  ONE small additive commit may widen `RoomId` in `world3d/roomsPlan.ts` and add a door in
+  `receptionSolids`; each room's build goes in a NEW file (`roomsPlace.ts buildRoom()` is the model).
+  Keep it under its budget in `lib/star/places/placeBudgets.json` (`node scripts/size-guard.mjs`) and
+  add it to `lib/star/places/placeList.ts` so it loads only when unlocked.
+- **Rain**: an on/off overlay in its own file. **A family house**: a small-tier look in a NEW file
+  in `lib/star/home3d`.
+- Hands off (being edited now): the all-unlocked test career and its sweep of every place (small
+  fixes across world3d, transitions and places), and the start screen / main menu (`lib/star/loading/`,
+  the boot intro). If the sweep changes a file we use, it notes it in `docs/handoffs/world3d-for-stories.md`.
+
 ## 6. The newest 3D world, merged (28 Nov, last merge of origin/Harry and origin/main)
 
-Used, read-only: the compound's walk-in canteen and reception rooms (fuller canteen, real ceilings,
+Merged last at the end of job H (origin/Harry: the start screen and main menu; nothing of ours
+changed). Used, read-only: the compound's walk-in canteen and reception rooms (fuller canteen, real ceilings,
 the reception sofa), the house's lobbies and real front door with its living visitors, the drive
-(now with real English neighbourhood streets) and the people's new walks and faces. The transition
+(now with real English neighbourhood streets: the video call rings over them) and the people's new walks and faces. The transition
 clips' three new sets (your drive, your bay at the training ground, your front door) have talk spots
 in `talk3d.ts`, but no story place points at them yet: the car park and the front door stay in the
 bigger compound and house areas.
