@@ -391,7 +391,7 @@ export function layoutWorld(map: WorldMap, chunks: Record<string, ChunkFile>, R:
       const free = (o: (typeof info)[number]) => !taken.some((t) => t.side === o.side && o.s0 < t.s1 - 0.5 && o.s1 > t.s0 + 0.5);
       for (const o of info) {
         if (o.dmin <= corridor + 0.4) { taken.push(o); continue; }
-        if (o.dmin > 28 || o.s1 - o.s0 > 40 || !free(o)) continue;
+        if (o.dmin > 48 || o.s1 - o.s0 > 40 || !free(o)) continue;
         const sh = o.dmin - corridor - 0.15;
         const moved = o.b.ring.map((v, i) => v - (i % 2 ? o.nz : o.nx) * sh);
         let ok = true;

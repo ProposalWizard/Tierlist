@@ -2709,7 +2709,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved from this page. No career is touched. The steer choice and the 'In my career' switch are remembered on this device only (localStorage kib-drive-to-training)."],
     inGame: ["Off by default. With 'In my career: On', the career's garden training gate opens it (components/star/DriveToTraining.tsx, phase drive-3d); the events' effects are saved on the career through dilemmas.ts applyEffects. DRIVE_IN_GAME in lib/star/drive3d/careerFlag.ts turns it on for everyone."],
-    dev: "components/star/Drive3D.tsx · app/star-drive3d-dev/page.tsx · lib/star/drive3d/{route,car,drive,calls,events,cars,scene,rig,arrival}.ts · the arrival is drawn by lib/star/world3d/testScene.ts (opts.arrive) · stills: scripts/drive3d/arrival-shots.mjs · the cut cars: tools/cars/ (public/star/drive3d/) · stills: scripts/drive3d/event-shots.mjs · tests: tests/star/drive.mts, tests/star/driveArrival.mts, tests/star/driveEvents.mts",
+    dev: "components/star/Drive3D.tsx · app/star-drive3d-dev/page.tsx · lib/star/drive3d/{route,car,drive,calls,events,cars,scene,rig,arrival}.ts · the arrival is drawn by lib/star/world3d/testScene.ts (opts.arrive) · stills: scripts/drive3d/arrival-shots.mjs · the cut cars: tools/cars/ (public/star/drive3d/) · stills: scripts/drive3d/event-shots.mjs · tests: tests/star/drive.mts, tests/star/driveArrival.mts, tests/star/driveEvents.mts · the neighbourhood round the road: lib/star/neighbourhood/ (?nb=0 the old open fields, ?area=city-suburb|lower-league-town|leafy-suburb, ?mapseed=N), stills scripts/drive3d/neighbourhood-shots.mjs, test tests/star/neighbourhood.mts",
   },
 
   "/star-world3d-dev": {

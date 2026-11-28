@@ -29,7 +29,7 @@ const FLOOR_COLOUR: Record<string, string> = { carpet: "#8e8478", boards: "#a076
  * your house's tier, and the style kit for materials. Return something with dispose() to be cleaned up.
  */
 export interface SurroundingsInfo { id: "driveway" | "car-bay" | "front-door"; car: DriveCarId; tier: HomeTier; kit: StyleKit }
-export type SurroundingsBuilder = (T: any, group: any, info: SurroundingsInfo) => { dispose?: () => void } | void;
+export type SurroundingsBuilder = (T: any, group: any, info: SurroundingsInfo) => { dispose?: () => void; /** the set waits for it (with its trees) */ ready?: Promise<void> } | void;
 let surroundingsHook: SurroundingsBuilder | null = null;
 /** Plug the neighbourhood in (null: none, the set as it is). */
 export function setTransitionSurroundings(fn: SurroundingsBuilder | null) { surroundingsHook = fn; }
@@ -189,7 +189,7 @@ export function buildTransitionSet(T: any, kit: StyleKit, id: "driveway" | "car-
   // (roads, streets, the houses round yours) is another builder's module; it plugs in here, once, for every set.
   const around = surroundingsHook?.(T, G, { id, car: (opt.car as DriveCarId) ?? "hatch", tier, kit });
   if (around?.dispose) disp.push(around);
-  const ready = trees.length ? (async () => {
+  const treesReady = trees.length ? (async () => {
     const C = await import("../garden3d/cardTrees");
     const atlas = await C.loadCardAtlas(T, null).catch(() => null);
     if (!atlas) return;
@@ -199,6 +199,7 @@ export function buildTransitionSet(T: any, kit: StyleKit, id: "driveway" | "car-
     disp.push(tm.geometry, tm.material);
     G.add(tm);
   })() : undefined;
+  const ready = around?.ready ? Promise.all([treesReady, around.ready]).then(() => undefined) : treesReady;
   return { group: G, ready, dispose() { for (const d of disp) d.dispose?.(); } };
 }
 

@@ -210,9 +210,10 @@ def bake(area, preview=False):
         # prefer long and near the middle (more of the chunk round it)
         if not a or L < 90: continue
         # houses along it (within 28 m of the stretch) count most: the drive's street should be lined
-        lined = sum(1 for t2, P2 in builds if point_seg(P2[0], a, b) < 28)
+        lined = sum(1 for t2, P2 in builds if min(point_seg(p, a, b) for p in P2) < 18)
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        score = min(L, 220) + 5 * lined - 0.2 * math.hypot(*mid)
+        edge = min(half[0] - abs(mid[0]), half[1] - abs(mid[1]))
+        score = min(L, 200) + 6 * lined - 0.15 * math.hypot(*mid) - (0 if edge > 90 else (90 - edge) * 3)
         if best[1] is None or score > best[4]:
             best = (L, a, b, h, score); anchor_src = pts
     L, A, B, H, _ = best

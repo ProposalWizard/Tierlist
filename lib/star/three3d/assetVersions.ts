@@ -196,7 +196,7 @@ export const ASSET_VERSIONS: Record<string, string> = {
   "/star/neighbourhood/leafy.json": "f2e7eedb",
   "/star/neighbourhood/rural.json": "70592901",
   "/star/neighbourhood/suburb-parade.json": "9a9a6e72",
-  "/star/neighbourhood/suburb.json": "76c739e7",
+  "/star/neighbourhood/suburb.json": "e610f09b",
   "/star/neighbourhood/town-terraces.json": "c0d3ecb0",
   "/star/neighbourhood/town.json": "5214c3f8",
   "/star/onebody/manager.glb": "18582381",

@@ -55,6 +55,8 @@ export interface SurroundingsOpts {
   shadows?: boolean;
   /** Already fetched chunks. */
   chunks?: Record<string, ChunkFile>;
+  /** The tree atlas, already loaded (else from `renderer`; neither: no trees). */
+  atlas?: { map: any; nrm: any } | null;
 }
 
 /** The neighbourhood round a set, in the set's frame; null for a set that has none (or if it cannot load). */
@@ -74,9 +76,31 @@ export async function buildSurroundings(T: any, kind: SurroundingsKind, opts: Su
     // only your street's district (the backdrop has no junction or lane)
     map.districts = map.districts.filter((d) => d.zone === "home");
     const L = W.layoutWorld(map, chunks, R, { reach: W.REACH[tier], maxTrees: B.TREES_PER_ZONE[tier], maxBldg: B.BLDG_PER_ZONE[tier], homeCorridor: 0, keepRoads: true, clear: spec.clear });
-    return await B.drawLayout(T, L, { tier, area, renderer: opts.renderer, shadows: opts.shadows, drawDistance: 400 });
+    return await B.drawLayout(T, L, { tier, area, renderer: opts.renderer, atlas: opts.atlas, shadows: opts.shadows, drawDistance: 400 });
   } catch (e) {
     console.warn("neighbourhood surroundings: left out", e);
     return null;
   }
+}
+
+/**
+ * Plug the neighbourhood into the transition clips (lib/star/cutscene/transitionSets.ts setTransitionSurroundings):
+ * every clip set built after this gets the street beyond, in the given area and seed (a career's: ./forCareer.ts).
+ * The set waits for it (`ready`) like it waits for its trees; if it cannot load, the set is as it was.
+ */
+export async function installClipSurroundings(area: AreaTypeId, seed: number): Promise<void> {
+  const [{ setTransitionSurroundings }, { quality3dTier }, { loadCardAtlas }] = await Promise.all([
+    import("../cutscene/transitionSets"), import("../three3d/quality"), import("../garden3d/cardTrees"),
+  ]);
+  setTransitionSurroundings((T, group, info) => {
+    if (!SURROUNDINGS[info.id]) return;
+    let gone = false, built: NeighbourhoodBuild | null = null;
+    const ready = (async () => {
+      const atlas = await loadCardAtlas(T, null).catch(() => null);
+      built = await buildSurroundings(T, info.id, { area, seed, tier: quality3dTier(), atlas });
+      if (gone) { built?.dispose(); return; }
+      if (built) { built.update({ getWorldPosition: (v: any) => v.set(0, 2, 0) }); group.add(built.group); }
+    })().catch(() => undefined);
+    return { ready, dispose: () => { gone = true; built?.dispose(); } };
+  });
 }

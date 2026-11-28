@@ -29,6 +29,7 @@ import { carFromShop, DRIVE_CARS } from "@/lib/star/drive3d/cars";
 import { driveSeed } from "@/lib/star/drive3d/careerFlag";
 import { clockOf } from "@/lib/star/life/clock";
 import type { DriveSceneOptions } from "@/lib/star/drive3d/scene";
+import { mapForCareer } from "@/lib/star/neighbourhood/forCareer";
 import type { ForkChoice } from "@/lib/star/drive3d/drive";
 import type { SteerMode } from "@/lib/star/drive3d/car";
 import type { WorldOptions } from "@/lib/star/world3d/testScene";
@@ -89,6 +90,9 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
     seed: driveSeed(career.season, career.week, dress.day, leg),
     names: { mate: dress.mate, mate2: dress.mate2, car: DRIVE_CARS[dress.car].name.toLowerCase(), club: career.player.club },
     kit: dress.kit, wage: career.contract.wage,
+    // the world map's area: the club's size and division (lib/star/neighbourhood/areaTypes.ts); the same map every drive
+    area: mapForCareer(career).area,
+    mapSeed: mapForCareer(career).seed,
   });
   const inOpts = useMemo(() => driveOpts("in"), []); // eslint-disable-line react-hooks/exhaustive-deps
   const backOpts = useMemo(() => driveOpts("back"), []); // eslint-disable-line react-hooks/exhaustive-deps

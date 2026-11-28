@@ -49,6 +49,12 @@ export default function TransitionClip({ career, kind, onDone, holdAt, noPlace }
   const done = useRef(false);
   const cb = useRef(onDone); cb.current = onDone;
   const native = useMemo(() => nativeFor(career, kind), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // the street round the set (lib/star/neighbourhood): this career's own world map, before the set is built
+  // (?nb=0 on a test page: the set alone, for before/after stills)
+  const around = useMemo(() => (typeof window === "undefined" || /[?&]nb=0/.test(window.location.search) ? Promise.resolve() : import("@/lib/star/neighbourhood/forCareer").then(({ mapForCareer }) => {
+    const m = mapForCareer(career);
+    return import("@/lib/star/neighbourhood/surroundings").then((s) => s.installClipSurroundings(m.area, m.seed));
+  }).catch(() => undefined)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const script = useMemo(() => transitionScript(native), [native]);
 
   const finish = (skipped: boolean) => {
@@ -70,6 +76,7 @@ export default function TransitionClip({ career, kind, onDone, holdAt, noPlace }
     // a tick late, so React's test-mode double mount never builds two scenes
     const go = window.setTimeout(async () => {
       try {
+        await around;
         const { createDirector } = await import("@/lib/star/cutscene/director");
         const c = career;
         const d = await createDirector(el, script, {
