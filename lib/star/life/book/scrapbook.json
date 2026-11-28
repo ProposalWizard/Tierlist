@@ -149,5 +149,12 @@
   "saved-the-gaffer": { "code": "glts", "line": "Spoke up for the gaffer on his last day, and he got another deal." },
   "the-loan-lads-room": { "code": "srlr", "line": "A loan lad lived in your spare room for a season, and the club kept him." },
   "the-card-on-the-fridge": { "code": "srcf", "line": "A loan lad's thank-you card is still on your fridge." },
-  "the-silent-captains-armband": { "code": "scar", "line": "The captain who wouldn't speak to you gave you his armband on the last day." }
+  "the-silent-captains-armband": { "code": "scar", "line": "The captain who wouldn't speak to you gave you his armband on the last day." },
+  "won-the-title-race": { "code": "trwn", "line": "Won the title race against your old academy mate." },
+  "academy-mates-again": { "code": "trmt", "line": "Ended a title race back on the phone to your old academy mate." },
+  "the-road-on-the-wall": { "code": "lwrw", "line": "Came back from a long injury in time for the run-in; the physio kept the whiteboard." },
+  "mum-in-row-g": { "code": "mrg1", "line": "Your mum's first season ticket: Row G, and the row adopted her." },
+  "mums-first-season-ticket": { "code": "mrg2", "line": "Your mum renewed her first season ticket." },
+  "the-125th-season": { "code": "a125", "line": "Won something in the club's 125th season; your name went up last on the anniversary board." },
+  "shirt-in-the-125th-case": { "code": "a12s", "line": "Your shirt from the 125th season is in the museum case next to the legend's." }
 }

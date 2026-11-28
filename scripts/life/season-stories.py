@@ -28,8 +28,9 @@ EARLY = "phase:pre-season || phase:opening-day || phase:autumn"
 # ── Small builders ──────────────────────────────────────────────────────────
 
 def O(text, fx=None, npc=None, mem=None, arc=None, iff=None, cs=None, book=None, unlock=None, give=None,
-      giveWords=None, promise=None, snub=None, contract=None, pick=None, train=None, pb=None):
+      giveWords=None, promise=None, snub=None, contract=None, pick=None, train=None, pb=None, chance=None):
     o = {}
+    if chance is not None: o["chance"] = chance
     if iff: o["if"] = iff
     o["text"] = text
     if fx: o["effects"] = fx
@@ -174,7 +175,7 @@ STORIES.append(story(
      ("the-van-is-gone", "The van is gone", "The club went down and the kit room went to one part-timer. {kitman.short}'s van isn't in the car park any more."),
      ("a-rise", "A rise", "A good season, and the chairman found the money. {kitman.short} has a rise and a new washing machine he talks to.")],
     [
-        B("kmj-1-pegs", "The new shirts", "The kit man is quiet", "training:dressing-room", ["arrive:training"], "kitman", n=1,
+        B("kmj-1-pegs", "The new shirts", "The kit man is quiet", "club:kit-room", ["arrive:training"], "kitman", n=1,
           setup=["Pre-season. The new shirts are on the pegs. {kitman.name} is hanging the last few, slower than usual, and he hasn't put the radio on."],
           talk={"start": "k1", "nodes": {
               "k1": N("kitman", ["\"Chairman had the staff in yesterday. If we go down, the kit room goes to one man, part-time. I'm the oldest, son. You do the sums.\"",
@@ -199,7 +200,7 @@ STORIES.append(story(
                   "asked": [O("\"I'll see,\" he says, which from him is nearly a yes. He writes {kitman.short}'s name on a pad.", npc=[("chairman", 0, 4), ("kitman", 2)], arc={"set": {"deal": "asked"}}, cs="cs-handshake")],
                   "bonus": [O("He looks at you for a long time. \"Fine. If we go down, it's your money. Not a word to him.\"", fx={"boss": 2}, npc=[("chairman", 2, 6)], mem=[("chairman", "offered-my-bonus-for-the-kit-man", 3)], arc={"set": {"deal": "bonus"}}, cs="cs-hand-over")],
                   "leave": [O("He goes back to his crossword. \"Seven across. 'Sacrifice'. Nine letters.\"", npc=[("chairman", -2)], arc={"set": {"deal": "none"}}, cs="cs-drive-past")]}}),
-        B("kmj-3-tree", "The kit room Christmas", "Tinsel in the kit room", "compound:canteen", ["arrive:training"], "kitman", n=3,
+        B("kmj-3-tree", "The kit room Christmas", "Tinsel in the kit room", "club:kit-room", ["arrive:training"], "kitman", n=3,
           after=AFTER1("kmj-1-pegs", (3, 5)), requires=ph("christmas"),
           setup=["Christmas week. {kitman.short} has put a tree in the kit room, between the dryers.",
                  "{if inDropZone}There's a cardboard box under it. He says it's for the decorations. It's full of his mugs.{/if}{if !inDropZone}He's in a paper hat. \"{season.position}! I'll take it.\"{/if}"],
@@ -237,7 +238,7 @@ STORIES.append(story(
                  "{if inDropZone}{season.gapSafety} points from safety. It's not in your hands.{/if}{if !inDropZone}{if clearOfDrop<=3}{season.clearOfDrop} clear. Lose and it could still go.{/if}{/if}"],
           choices=[
               C("nod", "Give him a nod on the way out.", "calm", [O("He nods back. He always nods back.", npc=[("kitman", 3)])]),
-              C("hug", "Stop and give him a hug in front of everyone.", "kind", [O("The lads behind you start clapping. He tells you all to get out there, and he means it.", fx={"team": 2}, npc=[("kitman", 5)], cs="cs-guard-of-honour")])]),
+              C("hug", "Stop and give him a hug in front of everyone.", "kind", [O("The lads behind you start clapping. He tells you all to get out there, and he means it.", fx={"team": 2}, npc=[("kitman", 5)], cs="cs-handshake")])]),
         B("kmj-6-morning", "The last morning", "The morning after the season", "compound:car-park", ["season-end"], "kitman", n=6,
           after=AFTER1("kmj-1-pegs", (4, 6)),
           setup=["The season's over. You finished {season.position}. You drive in to clear your locker."],
@@ -258,7 +259,7 @@ STORIES.append(story(
                     fx={"moneyWeeks": -4}, npc=[("chairman", 2, 4)], mem=[("kitman", "kept-me-in-a-job", 3)], arc={"end": "on-your-money"}, cs="cs-drive-call"),
                   O("You drive out. His van's in its spot, a sticker in the back window: SEE YOU IN JULY.",
                     fx={"team": 1}, npc=[("kitman", 2)], arc={"end": "he-stays"}, cs="cs-drive-past")])]),
-        B("kmj-7-july", "July", "Pre-season again", "training:dressing-room", ["arrive:training"], "kitman", n=7,
+        B("kmj-7-july", "July", "Pre-season again", "club:kit-room", ["arrive:training"], "kitman", n=7,
           after={"beat": "kmj-6-morning", "seasons": [1, 1]}, size="small",
           setup=["A new season, new shirts on the pegs.",
                  "{if ended(arc-the-kit-mans-job:the-van-is-gone)}The man hanging them is twenty-five and wears headphones. On your peg there's a postcard from the seaside: \"Caravan's lovely. Win something. D\"{/if}",
@@ -278,9 +279,9 @@ def GB_END(lead):
     return [
               O(lead + "He took your last penalty and finished ahead. \"I'll never forget that,\" he says, quietly, and means it.", iff="arc.pen=='gave'",
                 fx={"team": 4}, npc=[("mate", 6, 6)], mem=[("mate", "let-me-win-the-boot", 3)], arc={"end": "you-gave-it"}, book=tag("gave-away-the-golden-boot", "gbgv", "Gave your strike partner the last-day penalty that won him the golden boot."), cs="cs-handshake"),
-              O(lead + "Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.", iff="outscored(mate) && roll<0.85",
+              O(lead + "Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.", iff="outscored(mate) && seasonGoals>=6",
                 fx={"fame": 2, "team": 2}, npc=[("mate", 2, 4)], mem=[("mate", "beat-me-to-the-boot", 2)], arc={"end": "your-boot"}, book=tag("club-golden-boot", "gbcl", "Finished a season as the club's top scorer."), cs="cs-dressing-room"),
-              O(lead + "Level. Dead level. Somebody gets a coin out. You both say no, and split it.", iff="outscored(mate)",
+              O(lead + "Too close to call. Nobody can agree on the count, and somebody gets a coin out. You both say no, and split it.", iff="outscored(mate)",
                 fx={"team": 3}, npc=[("mate", 4, 2)], arc={"end": "shared"}, cs="cs-handshake"),
               O(lead + "His number's bigger. You pay up on the bench in front of everyone, {if arc.bet=='twenty'}twenty quid and a pizza menu{/if}{if arc.bet=='ten'}a tenner in coins{/if}. The lads film it.", iff="!outscored(mate) && arc.bet=='ten' || !outscored(mate) && arc.bet=='twenty'",
                 fx={"fame": -1, "team": 3}, npc=[("mate", 4, 2)], mem=[("mate", "beat-me-to-the-boot", 2)], arc={"end": "his-boot"}, cs="cs-dressing-room"),
@@ -329,7 +330,7 @@ STORIES.append(story(
           setup=["Christmas. Two-nil up, a penalty, and you're on the spot with {mate.short} next to you. He's on the board one behind you, or one ahead, depending which of you is lying."],
           choices=[
               C("take", "Take it yourself.", "confident", [
-                  O("Bottom corner. You run past him to the fans. He claps, a bit slower than everyone else.", iff="roll<0.75", fx={"fans": 2}, npc=[("mate", -2)], arc={"set": {"xmas": "scored"}}),
+                  O("Bottom corner. You run past him to the fans. He claps, a bit slower than everyone else.", chance=0.75, fx={"fans": 2}, npc=[("mate", -2)], arc={"set": {"xmas": "scored"}}),
                   O("The keeper saves it. {mate.short} puts the rebound in and points at the board in the stand you can't see.", npc=[("mate", 3)], arc={"set": {"xmas": "missed"}})]),
               C("give", "Hand him the ball.", "kind", [O("He looks at you like you've given him a car. Top corner. He comes and finds you first.", fx={"team": 3}, npc=[("mate", 8, 4)], mem=[("mate", "gave-me-the-boxing-day-pen", 2)], arc={"set": {"xmas": "gave"}})])]),
         B("gb-cs-board", "Your name in red", "The tally in January", "training:dressing-room", ["arrive:training"], "mate",
@@ -352,7 +353,7 @@ STORIES.append(story(
           setup=["The last day. Late on, a penalty. You're on {season.goals}. {if outscored(mate)}You're ahead of him or level. Score and it's yours.{/if}{if !outscored(mate)}He's one ahead. Score and you draw level.{/if}"],
           choices=[
               C("take", "Take it.", "confident", [
-                  O("You put it in. You don't look at the board. You look at him, and he's smiling anyway.", iff="roll<0.78", fx={"fans": 2}, arc={"set": {"pen": "scored"}}, cs="cs-guard-of-honour"),
+                  O("You put it in. You don't look at the board. You look at him, and he's smiling anyway.", chance=0.78, fx={"fans": 2}, arc={"set": {"pen": "scored"}}, cs="cs-handshake"),
                   O("You hit the post. The ground goes quiet. {mate.short} puts his arm round you before anyone else does.", npc=[("mate", 4)], arc={"set": {"pen": "missed"}}, cs="cs-quiet-moment")]),
               C("give", "Give him the ball. He's had a season too.", "kind", [O("He takes it, puts it in, and doesn't celebrate. He just walks back to you with the ball and gives it you.", fx={"team": 4}, npc=[("mate", 10, 6)], mem=[("mate", "gave-me-the-golden-boot", 3)], arc={"set": {"pen": "gave"}}, cs="cs-hand-over")])]),
         B("gb-6-count", "The count", "Who won it", "training:dressing-room", ["season-end"], "mate", n=6,
@@ -471,7 +472,7 @@ STORIES.append(story(
     {"chance": 0.08, "tier": "common", "stage": "any", "when": ["phase:opening-day || phase:autumn"]},
     {"kind": "big-day"},
     CAST, {"helped": "none", "xmas": "none", "last": "none"},
-    [("your-face", "Your face", "The last banner of the season was your face, eight feet high, in slightly the wrong colour. It's in the club bar now."),
+    [("your-face", "Your face", "The last banner of the season was your face, eight feet high, in slightly the wrong colour. It's on the café wall now."),
      ("thank-you", "Thank you", "The last banner said THANK YOU in letters a yard high. You kept a corner of it."),
      ("we-go-again", "We go again", "The last banner said WE GO AGAIN. It was a bad season. They still made it."),
      ("banned-banner", "The banned banner", "The chairman had the banner taken down. The fans made a smaller one that said WHY.")],
@@ -479,12 +480,12 @@ STORIES.append(story(
         B("ban-1-unfurl", "Opening day", "Something behind the goal", "stadium:tunnel", ["walkout"], "fan", n=1, rarity="common", cutscene="cs-tunnel",
           setup=["The opening day. You walk out and there it is behind the goal: two bedsheets sewn together, painted in the club colours. THIS IS OUR YEAR. Underneath, smaller: {you.short} {you.number}."],
           choices=[
-              C("clap", "Go over at the end and clap them.", "kind", [O("{fan.name} is holding one corner. He shouts something about the paint taking three nights. {kidfan.short} is holding the other.", fx={"fans": 3}, npc=[("fan", 4), ("kidfan", 4)], arc={"set": {"helped": "clapped"}}, cs="cs-guard-of-honour")]),
+              C("clap", "Go over at the end and clap them.", "kind", [O("{fan.name} is holding one corner. He shouts something about the paint taking three nights. {kidfan.short} is holding the other.", fx={"fans": 3}, npc=[("fan", 4), ("kidfan", 4)], arc={"set": {"helped": "clapped"}}, cs="cs-handshake")]),
               C("point", "Point at your name and laugh.", "confident", [O("The whole end laughs with you. Somebody starts a song about the bedsheets.", fx={"fans": 2, "fame": 1}, npc=[("fan", 3)], arc={"set": {"helped": "pointed"}})]),
               C("ignore", "Keep your head down. It's a game.", "calm", [O("You don't look. After the game {fan.short} says on the forum that you didn't look.", npc=[("fan", -2)], arc={"set": {"helped": "ignored"}}, cs="cs-drive-past")])]),
         B("ban-2-paint", "The paint", "The fans need a hand", "home:door", ["home:evening"], "fan", n=2,
           after=AFTER1("ban-1-unfurl", (3, 6)), requires=ph("autumn"),
-          setup=["Autumn. You're {season.position}. {fan.name} turns up at your door with {kidfan.short} and three tins of paint. \"New banner. We need someone who can spell. Come and help us at the social club Thursday?\""],
+          setup=["Autumn. You're {season.position}. {fan.name} turns up at your door with {kidfan.short} and three tins of paint. \"New banner. We need someone who can spell. Come and help us at the café Thursday night?\""],
           talk={"start": "f1", "nodes": {
               "f1": N("fan", ["\"{if position<=6}We're thinking BELIEVE. In capitals.{/if}{if inDropZone}We're thinking KEEP THE FAITH. Small letters. Don't want to jinx it.{/if}{if !inDropZone && position>6}We're thinking something. We haven't decided what.{/if}\""], [
                   R("yes", "\"I'll be there Thursday. Bring brushes.\"", "kind", end="yes", promise="p-ban-thursday"),
@@ -494,12 +495,12 @@ STORIES.append(story(
                   "yes": [O("{kidfan.short} does a little run round your front garden.", npc=[("fan", 4), ("kidfan", 6)], arc={"set": {"helped": "promised"}}, cs="cs-doorstep")],
                   "money": [O("You give him two twenties. He says it's too much and takes it.", fx={"moneyWeeks": -1, "fans": 1}, npc=[("fan", 2)], arc={"set": {"helped": "paid"}}, snub="fan")],
                   "no": [O("\"Right you are.\" He picks up the tins and walks off. {kidfan.short} looks back twice.", npc=[("fan", -4, 0, 2), ("kidfan", -4)], arc={"set": {"helped": "refused"}}, snub="fan", cs="cs-drive-past")]}}),
-        B("ban-3-social", "The social club", "Thursday at the social club", "town:social-club", ["home:evening"], "fan",
+        B("ban-3-social", "The café", "Thursday at the café", "town:cafe", ["home:evening"], "fan",
           after=AFTER1("ban-2-paint", (0, 1)), requires=["arc.helped=='promised'"],
-          setup=["Thursday. The social club, the tables pushed back, the banner on the floor. {fan.short} hands you a brush."],
+          setup=["Thursday. The café on the corner, after closing, tables pushed back, the banner on the floor. {fan.short} hands you a brush."],
           choices=[
-              C("letters", "Do the big letters.", "brave", [O("You get paint on your good trainers. It's the best night you've had all month.", fx={"fans": 4}, npc=[("fan", 6, 4), ("kidfan", 6)], mem=[("fan", "painted-the-banner-with-us", 3)], cs="cs-pub-corner")]),
-              C("kid", "Let {kidfan.short} do the letters. You hold the sheet.", "kind", [O("The letters go up and down like a heartbeat. {kidfan.short} says it's the best thing he's ever done.", fx={"fans": 3}, npc=[("kidfan", 10, 4), ("fan", 4)], mem=[("kidfan", "painted-the-banner-with-me", 3)], cs="cs-pub-corner")])]),
+              C("letters", "Do the big letters.", "brave", [O("You get paint on your good trainers. It's the best night you've had all month.", fx={"fans": 4}, npc=[("fan", 6, 4), ("kidfan", 6)], mem=[("fan", "painted-the-banner-with-us", 3)], cs="cs-canteen")]),
+              C("kid", "Let {kidfan.short} do the letters. You hold the sheet.", "kind", [O("The letters go up and down like a heartbeat. {kidfan.short} says it's the best thing she's ever done.", fx={"fans": 3}, npc=[("kidfan", 10, 4), ("fan", 4)], mem=[("kidfan", "painted-the-banner-with-me", 3)], cs="cs-hand-over")])]),
         B("ban-cs-repaint", "The banner, repainted", "The banner's been repainted", "stadium:tunnel", ["walkout"], "fan",
           after=AFTER1("ban-1-unfurl", (2, 5)), requires=ph("autumn"), cutscene="cs-tunnel", size="small",
           setup=["Autumn. You walk out, and the banner behind the goal has been painted over since last week."],
@@ -523,7 +524,7 @@ STORIES.append(story(
               "ends": {
                   "fans": [O("He stares at you. The banner goes back up on Saturday, bin-bag creases and all.", iff="inDropZone", fx={"fans": 4, "boss": -2}, npc=[("chairman", -6, 0, 4), ("fan", 6)], arc={"set": {"last": "kept"}}, cs="cs-drive-past"),
                            O("\"Of course,\" he says, slightly hurt you thought he'd touch it.", npc=[("fan", 2)], arc={"set": {"last": "kept"}}, cs="cs-handshake")],
-                  "him": [O("You say \"the club is bigger than any banner\" to the paper. {fan.short} cuts it out and pins it to the social club door with a question mark.", iff="inDropZone", fx={"fans": -4}, npc=[("chairman", 4), ("fan", -6, -4, 4)], mem=[("fan", "sided-with-the-chairman", 3)], arc={"set": {"last": "banned"}}, cs="cs-sofa-text"),
+                  "him": [O("You say \"the club is bigger than any banner\" to the paper. {fan.short} cuts it out and pins it to the café door with a question mark.", iff="inDropZone", fx={"fans": -4}, npc=[("chairman", 4), ("fan", -6, -4, 4)], mem=[("fan", "sided-with-the-chairman", 3)], arc={"set": {"last": "banned"}}, cs="cs-sofa-text"),
                           O("You pass it on. {fan.short} is thrilled and asks for it in writing.", npc=[("fan", 2), ("chairman", 2)], arc={"set": {"last": "kept"}})],
                   "quiet": [O("He takes the silence as a yes.", iff="inDropZone", npc=[("fan", -2)], arc={"set": {"last": "banned"}}),
                             O("He takes the silence as a yes, and buys the paint.", npc=[("chairman", 1)])]}}),
@@ -535,7 +536,7 @@ STORIES.append(story(
                 fx={"fans": -2}, npc=[("fan", -2), ("chairman", -2)], arc={"end": "banned-banner"}, cs="cs-quiet-moment"),
               O("Your face. Eight feet high, slightly the wrong colour. {if mem(fan,'painted-the-banner-with-us')}In the corner, in your own letters from that Thursday: OURS.{/if}", iff="arc.helped=='promised' && !inDropZone || arc.helped=='clapped' && !inDropZone",
                 fx={"fans": 6, "fame": 2}, npc=[("fan", 6, 4), ("kidfan", 6)], mem=[("fan", "put-my-face-on-the-banner", 3)], arc={"end": "your-face"}, book=tag("your-face-on-the-banner", "banf", "The fans painted your face on the last-day banner."), cs="cs-guard-of-honour"),
-              O("THANK YOU. A yard high. After the game {kidfan.short} cuts you off a corner of it with his mum's scissors.", iff="!inDropZone",
+              O("THANK YOU. A yard high. After the game {kidfan.short} cuts you off a corner of it with her mum's scissors.", iff="!inDropZone",
                 fx={"fans": 5}, npc=[("kidfan", 6), ("fan", 4)], give="item-old-scarf", giveWords=["A corner of the banner", "Cut off for you by {kidfan.short}. Paint still on it."], arc={"end": "thank-you"}, cs="cs-hand-over"),
               O("WE GO AGAIN. In the drop, and they still painted it. {fan.short} is crying behind it, and pretending he's not.",
                 fx={"fans": 4}, npc=[("fan", 6, 2)], mem=[("fan", "stood-with-us-going-down", 2)], arc={"end": "we-go-again"}, cs="cs-quiet-moment")]),
@@ -543,7 +544,7 @@ STORIES.append(story(
               O("You wave first. Then you look, and it's a small sheet on {fan.short}'s seat: WHY. He waves back anyway.", iff="arc.last=='banned'",
                 fx={"fans": -1}, npc=[("fan", 1), ("chairman", -2)], arc={"end": "banned-banner"}, cs="cs-drive-past"),
               O("You wave, then look. THANK YOU, a yard high. {kidfan.short} is waving the corner of it at you.",
-                fx={"fans": 4}, npc=[("kidfan", 4), ("fan", 4)], arc={"end": "thank-you"}, cs="cs-guard-of-honour")])]),
+                fx={"fans": 4}, npc=[("kidfan", 4), ("fan", 4)], arc={"end": "thank-you"}, cs="cs-hand-over")])]),
         B("ban-7-attic", "A season on", "A new banner", "home:door", ["home:evening"], "fan", n=6,
           after={"beat": "ban-6-last", "seasons": [1, 1]}, size="small",
           setup=["A new season. {fan.short} is at your door with a roll of bedsheets under his arm.",
@@ -552,11 +553,11 @@ STORIES.append(story(
                    C("later", "\"Not tonight, mate.\"", "calm", [O("\"Opening day, then,\" he says, and goes.", npc=[("fan", -1)])])]),
     ],
     epilogue=("ban-7-attic", (5, 8)),
-    promises={"p-ban-thursday": P("p-ban-thursday", "fan", "Help paint the banner at the social club on Thursday",
+    promises={"p-ban-thursday": P("p-ban-thursday", "fan", "Help paint the banner at the café on Thursday",
                                   {"weeks": [0, 1]}, {"beat": "ban-3-social", "ends": ["letters", "kid"]}, "Thursday",
                                   O("You said Thursday, and you came.", npc=[("fan", 6, 4)]),
                                   O("You said you'd come Thursday. They waited for you with a brush.", fx={"fans": -3}, npc=[("fan", -8, -4, 4), ("kidfan", -6)], mem=[("fan", "never-came-to-paint", 3)]),
-                                  remind="\"Thursday, 7. Social club. Bring old clothes.\"")},
+                                  remind="\"Thursday, 7. The café. Bring old clothes.\"")},
 ))
 
 
@@ -692,7 +693,7 @@ STORIES.append(story(
               "ends": {
                   "yes": [O("You get the young lads in the canteen at lunch. You talk about one game at a time. One of them writes it on his hand.", fx={"team": 4, "boss": 2}, npc=[("manager", 4, 4)], cs="cs-canteen")],
                   "you": [O("\"It is,\" he says. \"Thanks for reminding me.\"", fx={"boss": -3}, npc=[("manager", -4, -2)], cs="cs-drive-past")]}}),
-        B("glt-3-party", "The Christmas do", "The chairman has a question", "town:function-room", ["home:evening"], "chairman", n=3,
+        B("glt-3-party", "The Christmas do", "The chairman has a question", "town:hotel", ["home:evening"], "chairman", n=3,
           after=AFTER1("glt-1-meeting", (3, 7)), requires=ph("christmas"),
           setup=["The Christmas do, a hotel function room. You're {season.position}. The chairman steers you into a corner by the buffet, paper hat on."],
           talk={"start": "c1", "nodes": {
@@ -880,7 +881,7 @@ STORIES.append(story(
           choices=[
               C("pass", "Pass it to him yourself.", "kind", [O("He takes it without looking at you. But he takes it.", npc=[("capt", 3)], arc={"set": {"talk": "salt"}}, cs="cs-canteen")]),
               C("leave", "Leave it. Let the lad do it.", "cold", [O("The lad passes it. Everyone at the table pretends this is normal.", fx={"team": -1}, npc=[("capt", -2)], arc={"set": {"talk": "none"}})])]),
-        B("sc-3-santa", "Secret Santa", "Secret Santa", "training:dressing-room", ["arrive:training"], "kitman", n=3,
+        B("sc-3-santa", "Secret Santa", "Secret Santa", "club:kit-room", ["arrive:training"], "kitman", n=3,
           after=AFTER1("sc-1-row", (3, 7)), requires=ph("christmas"),
           setup=["Christmas. {kitman.name} runs the Secret Santa out of a shoebox. You open your slip. You've got {capt.short}.",
                  "{if mem(kitman,'put-my-mugs-back')}{kitman.short} winks at you. He might have fixed it.{/if}"],
@@ -919,13 +920,393 @@ STORIES.append(story(
                   O("\"And you,\" he says. Then, after the anthem music: \"Talk Monday.\" He does.", iff="capt.bond>=35",
                     fx={"team": 4}, npc=[("capt", 6, 2)], mem=[("capt", "talking-again", 2)], arc={"end": "talking-again"}, cs="cs-handshake"),
                   O("He hears you. He doesn't answer. You go out anyway.", fx={"team": -1}, npc=[("capt", -1)], arc={"end": "never-again"}, cs="cs-drive-past")])]),
-        B("sc-6-summer", "His do", "The captain's leaving do", "town:pub", ["home:evening"], "capt", n=6,
+        B("sc-6-summer", "His do", "The captain's leaving do", "town:hotel", ["home:evening"], "capt", n=6,
           after={"beat": "sc-5-last", "seasons": [1, 1]}, size="small",
-          setup=["A season on. {if ended(arc-the-silent-captain:never-again)}{capt.short}'s leaving do is at the pub. You weren't asked. You hear about it the day after.{/if}{if !ended(arc-the-silent-captain:never-again)}{capt.short} is at the bar, buying, and he waves you over.{/if}"],
+          setup=["A season on. {if ended(arc-the-silent-captain:never-again)}{capt.short}'s leaving do is in the hotel bar. You weren't asked. You hear about it the day after.{/if}{if !ended(arc-the-silent-captain:never-again)}{capt.short} is at the bar, buying, and he waves you over.{/if}"],
           choices=[C("go", "Go over.", "kind", [O("{if ended(arc-the-silent-captain:never-again)}You send him a text instead. He reads it.{/if}{if !ended(arc-the-silent-captain:never-again)}He buys you a pint and talks about the weather for twenty minutes.{/if}", npc=[("capt", 3)])]),
                    C("stay", "Stay where you are.", "calm", [O("You leave it. Some things are what they are.", npc=[("capt", -1)])])]),
     ],
     epilogue=("sc-6-summer", (5, 8)),
+))
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# 9. THE TITLE RACE (rare): a rival's star texts you all season.
+# ════════════════════════════════════════════════════════════════════════════
+CAST = [{"slot": "rival", "pick": "rival"}, {"slot": "manager", "pick": "manager"}]
+STORIES.append(story(
+    "the-title-race.json", "arc-the-title-race", "The title race", "rival",
+    "{rival.name} came through the academy with you and plays for the other lot now. In pre-season he texts: \"Our year.\" Then he texts all season, the table in every message, until the last day says who was right.",
+    "medium", ["rival", "manager"], ["competitive", "funny", "tense"],
+    {"chance": 0.05, "careers": 0.25, "tier": "rare", "stage": "any", "when": [EARLY, "age>=19"]},
+    {"kind": "phone", "ignored": "back-worse"},
+    CAST, {"bet": "none", "feel": "none", "night": "none"},
+    [("you-won-it", "You won it", "Top on the last day. {rival.short} sent one word, \"Fair\", and a week later a parcel: his shirt, signed, \"to the champion, unfortunately\"."),
+     ("his-shirt", "His shirt", "You finished below him and wore his shirt to training, as agreed. The lads took a hundred photos."),
+     ("mates-again", "Mates again", "Neither of you won it. You ended the season on the phone for an hour, like you were sixteen."),
+     ("blocked", "Blocked", "By the end you'd stopped answering. He stopped texting. Somewhere in there you lost a mate.")],
+    [
+        B("tr-1-text", "Our year", "A text from an old mate", "home:sofa", ["home:evening"], "rival", n=1, template="text-thread", stage="phone", rarity="common", cutscene="cs-sofa-text",
+          setup=["Pre-season. {rival.name}, from the academy days, plays for the other lot now: \"Our year. Just so you know. 🏆\""],
+          talk={"start": "r1", "nodes": {
+              "r1": N("rival", ["\"Loser wears the other one's shirt to training. Deal?\""], [
+                  R("deal", "\"Deal. Start ironing mine.\"", "confident", end="deal"),
+                  R("laugh", "\"You said that at fifteen.\"", "calm", end="laugh"),
+                  R("no", "\"Not doing this all season, mate.\"", "cold", end="no")])},
+              "ends": {
+                  "deal": [O("\"Ha. Size medium, I'm guessing.\" He sends a photo of a shirt on a hanger. Yours.", npc=[("rival", 4)], arc={"set": {"bet": "shirt"}}, cs="cs-handshake")],
+                  "laugh": [O("\"And I was right at fifteen.\" He wasn't. You both know he wasn't.", npc=[("rival", 3, 2)], arc={"set": {"bet": "none"}})],
+                  "no": [O("Two blue ticks. Nothing. Then: \"Boring.\"", npc=[("rival", -3)], arc={"set": {"bet": "none", "feel": "cold"}}, cs="cs-drive-past")]}}),
+        B("tr-2-table", "The table", "He's seen the table", "home:sofa", ["after-match"], "rival", n=2, template="text-thread", stage="phone",
+          after=AFTER1("tr-1-text", (2, 5)), requires=ph("autumn"),
+          setup=["Autumn. You're {season.position}. A text from {rival.short}.",
+                 "{if position<=3}\"Saw the table. Enjoy it while it lasts.\"{/if}{if position>=4 && position<=10}\"Mid-table suits you. Cosy.\"{/if}{if position>=11}\"Rough start, mate. Chin up. Genuinely.\"{/if}"],
+          choices=[
+              C("fire", "Send him the table with your club circled.", "fiery", [O("He sends back a clown. Then a heart. Then the clown again.", npc=[("rival", 3)], arc={"set": {"feel": "fire"}})]),
+              C("kind", "\"How's your knee, anyway?\"", "kind", [O("\"Rubbish. Don't tell anyone.\" It's the first real thing he's said in years.", npc=[("rival", 6, 2)], mem=[("rival", "asked-about-my-knee", 2)], arc={"set": {"feel": "kind"}})]),
+              C("read", "Leave it on read.", "cold", [O("He sends a question mark at midnight.", npc=[("rival", -3)], arc={"set": {"feel": "cold"}})])]),
+        B("tr-3-xmas", "Christmas Day", "He rings on Christmas Day", "home:sofa", ["home:evening"], "rival", n=3, template="phone-call", stage="phone",
+          after=AFTER1("tr-1-text", (3, 7)), requires=ph("christmas"), cutscene="cs-drive-call",
+          setup=["Christmas. {rival.short} rings, from his mum's, a paper hat on by the sound of it. You're {season.position}, {season.gapTop} off the top."],
+          talk={"start": "c1", "nodes": {
+              "c1": N("rival", ["\"{if topOfLeague}Top at Christmas never wins it. Fact.{/if}{if !topOfLeague}Christmas table means nothing. Remember that when you're crying.{/if} Anyway. Merry Christmas. Your mum still do the sprouts with bacon?\""], [
+                  R("mum", "\"Come round Boxing Night. She'll do you a plate.\"", "kind", end="mum"),
+                  R("fact", "\"Top at Christmas wins it more than you think.\"", "confident", end="fact"),
+                  R("bye", "\"Got to go, mate.\"", "cold", end="bye")])},
+              "ends": {
+                  "mum": [O("He goes quiet. \"Can't, we're playing. Tell her I said hello.\" You can hear he means it.", npc=[("rival", 6, 2)], arc={"set": {"feel": "kind"}}, cs="cs-sofa-text")],
+                  "fact": [O("\"Look it up and send me nothing,\" he says, laughing.", npc=[("rival", 3)], cs="cs-drive-call")],
+                  "bye": [O("\"Right,\" he says. \"Merry Christmas, then.\"", npc=[("rival", -3)], arc={"set": {"feel": "cold"}}, cs="cs-drive-past")]}}),
+        B("tr-cs-jan", "His new signing", "A photo in January", "home:sofa", ["home:evening"], "rival",
+          after=AFTER1("tr-1-text", (5, 9)), requires=ph("january"), cutscene="cs-sofa-text", size="small", template="text-thread", stage="phone",
+          setup=["January. {rival.short} sends a photo: his club's new striker holding up a shirt, and a crying face. \"They've bought my place.\""],
+          choices=[C("on", "Carry on.", "calm", [O("You stare at it for a while. You're {season.position}. He's worried. So are you, a bit.", npc=[("rival", 1)])])]),
+        B("tr-4-night", "Midnight", "Can't sleep", "home:sofa", ["home:evening"], "rival", n=4, template="text-thread", stage="phone",
+          after=AFTER1("tr-1-text", (6, 11)), requires=ph("run-in") + ["!phase:last-day"],
+          setup=["{season.gamesLeft} to go. You're {season.position}, {season.gapTop} off the top. 00:41, {rival.short}: \"Can't sleep. You?\""],
+          talk={"start": "n1", "nodes": {
+              "n1": N("rival", ["\"Do you ever think about when it was just us on the cage pitch?\""], [
+                  R("ring", "Ring him.", "kind", end="ring"),
+                  R("sleep", "\"Go to sleep, you muppet.\"", "calm", end="sleep"),
+                  R("mind", "\"Nice try. Not getting in my head.\"", "cold", end="mind")])},
+              "ends": {
+                  "ring": [O("You talk till two about the cage pitch and the coach who called you both lazy. Neither of you mentions the table.", fx={"energy": -6}, npc=[("rival", 8, 4)], mem=[("rival", "rang-me-at-midnight", 3)], arc={"set": {"night": "rang"}}, cs="cs-park-walk")],
+                  "sleep": [O("\"You go to sleep.\" Then a moon. Then nothing.", npc=[("rival", 3)], arc={"set": {"night": "slept"}}, cs="cs-sofa-text")],
+                  "mind": [O("\"That's not what this was,\" he sends. Then nothing.", npc=[("rival", -6, 0, 4)], arc={"set": {"night": "cold", "feel": "cold"}}, cs="cs-drive-past")]}}),
+        B("tr-5-last", "The last day", "The last day", "stadium:tunnel", ["walkout"], "manager", n=5,
+          after=AFTER1("tr-1-text", (8, 12)), requires=ph("last-day"), cutscene="cs-tunnel", size="small",
+          setup=["The last day. You're {season.position}. {if topOfLeague}Win and it's yours.{/if}{if !topOfLeague}{season.gapTop} off the top.{/if} The gaffer has taken everyone's phones off them. Yours buzzes in his pocket."],
+          choices=[
+              C("phone", "Ask for your phone back for one second.", "reckless", [O("\"Good luck. Genuinely. Not really.\" The gaffer takes it back off you.", fx={"boss": -1}, npc=[("rival", 2), ("manager", -1)])]),
+              C("leave", "Leave it with the gaffer.", "calm", [O("The gaffer nods. You go out.", npc=[("manager", 2)])])]),
+        B("tr-6-final", "The final table", "Who was right", "home:sofa", ["season-end"], "rival", n=6,
+          after=AFTER1("tr-1-text", (4, 6)),
+          setup=["The league is done. You finished {season.position}. Your phone has one message from {rival.short}."],
+          choices=[
+              C("open", "Open it.", "calm", [
+                  O("\"Fair.\" That's all. A week later a parcel: his shirt, signed, TO THE CHAMPION, UNFORTUNATELY.", iff="topOfLeague",
+                    fx={"fame": 3, "fans": 2}, npc=[("rival", 4, 6)], mem=[("rival", "sent-me-his-shirt", 3)], arc={"end": "you-won-it"}, book=tag("won-the-title-race", "trwn", "Won the title race against your old academy mate."), cs="cs-trophy-parade"),
+                  O("\"Shirt. Monday.\" You wear his shirt to training as agreed. The lads take a hundred photos.", iff="arc.bet=='shirt'",
+                    fx={"fame": -2, "team": 3}, npc=[("rival", 4)], mem=[("rival", "wore-my-shirt", 2)], arc={"end": "his-shirt"}, cs="cs-dressing-room"),
+                  O("He's sent nothing at all. Neither have you. You both meant to.", iff="arc.feel=='cold'",
+                    fx={"team": -1}, npc=[("rival", -6, 0, 4)], mem=[("rival", "stopped-texting", 2)], arc={"end": "blocked"}, cs="cs-drive-past"),
+                  O("\"Neither of us. Ring me.\" You ring him. An hour, like you were sixteen.",
+                    fx={"team": 1}, npc=[("rival", 8, 4)], mem=[("rival", "mates-again", 3)], arc={"end": "mates-again"}, book=tag("academy-mates-again", "trmt", "Ended a title race back on the phone to your old academy mate."), cs="cs-park-walk")]),
+              C("ring", "Don't read it. Ring him.", "kind", [
+                  O("He answers on the first ring and says \"FAIR\" really loudly, and then he laughs.", iff="topOfLeague",
+                    fx={"fame": 3}, npc=[("rival", 6, 6)], mem=[("rival", "sent-me-his-shirt", 3)], arc={"end": "you-won-it"}, cs="cs-drive-call"),
+                  O("\"Medium, I said,\" he says. \"Monday. Photos.\"", iff="arc.bet=='shirt'",
+                    fx={"fame": -2, "team": 2}, npc=[("rival", 5)], arc={"end": "his-shirt"}, cs="cs-drive-call"),
+                  O("He answers. You talk for an hour about nothing. Neither of you won it.",
+                    fx={"team": 1}, npc=[("rival", 8, 4)], mem=[("rival", "mates-again", 3)], arc={"end": "mates-again"}, cs="cs-drive-call")])]),
+        B("tr-7-again", "A season on", "Our year (again)", "home:sofa", ["home:evening"], "rival", n=7, template="text-thread", stage="phone",
+          after={"beat": "tr-6-final", "seasons": [1, 1]}, size="small",
+          setup=["A new season. {rival.short}: {if ended(arc-the-title-race:blocked)}\"Saw you scored Saturday. Good goal.\" The first text in a year.{/if}{if !ended(arc-the-title-race:blocked)}\"Our year. Again. Just so you know.\"{/if}"],
+          choices=[C("reply", "\"Not a chance.\"", "confident", [O("He sends a trophy and a clown.", npc=[("rival", 3)])]),
+                   C("nice", "\"Good luck, mate. Mean it.\"", "kind", [O("\"Mean it too.\"", npc=[("rival", 4)])])]),
+    ],
+    epilogue=("tr-7-again", (5, 8)),
+))
+
+# ════════════════════════════════════════════════════════════════════════════
+# 10. THE ROAD BACK (rare): hurt in pre-season, back for the run-in, or not.
+# ════════════════════════════════════════════════════════════════════════════
+CAST = [{"slot": "physio", "pick": "physio"}, {"slot": "manager", "pick": "manager"}, {"slot": "kitman", "pick": "kitman"}]
+STORIES.append(story(
+    "the-road-back.json", "arc-the-road-back", "The road back", "physio",
+    "Hurt early, and it's months, not weeks. {physio.short} draws the road back on a whiteboard: the gym, the pool at six, the first day on grass, and if you do it all, the bench for the run-in.",
+    "medium", ["physio", "manager", "kitman"], ["hope", "grit"],
+    {"chance": 0.1, "careers": 0.25, "tier": "rare", "stage": "any", "when": [EARLY, "injured"]},
+    {"kind": "walk-up"},
+    CAST, {"plan": "none", "pool": "none", "back": "no"},
+    [("back-for-the-run-in", "Back for the run-in", "You were back for the run-in. {physio.short} keeps your whiteboard, the road back, on the physio-room wall."),
+     ("next-season", "Next season", "You didn't make it back in time. {physio.short} wiped the board and wrote one word: JULY."),
+     ("too-soon", "Too soon", "You rushed it, and it went again. {physio.short} doesn't say she told you so. She doesn't have to.")],
+    [
+        B("rb-1-board", "The whiteboard", "The physio has a plan", "club:physio-room", ["arrive:training"], "physio", n=1, rarity="common", cutscene="cs-physio-room",
+          setup=["Early in the season, and you're in the physio room again. {physio.name} draws a long road on the whiteboard. At the far end: THE RUN-IN."],
+          talk={"start": "p1", "nodes": {
+              "p1": N("physio", ["\"Months, not weeks. Gym, then the pool, then grass. Do every bit of it and you're on the bench for the run-in. Skip bits and you're not.\""], [
+                  R("all", "\"I'll do every bit. Pool at six, whatever.\"", "brave", end="all", promise="p-rb-pool"),
+                  R("fast", "\"Get me back for Christmas.\"", "reckless", end="fast"),
+                  R("quiet", "Look at the road on the board for a long time.", silent=True, end="quiet")])},
+              "ends": {
+                  "all": [O("She writes your name at the start of the road and a six o'clock next to the pool.", npc=[("physio", 6, 4)], arc={"set": {"plan": "all"}}, cs="cs-handshake")],
+                  "fast": [O("\"No.\" She rubs out nothing. \"Christmas is how you end up back here in March.\"", npc=[("physio", -2, -2)], arc={"set": {"plan": "fast"}}, cs="cs-drive-past")],
+                  "quiet": [O("She sits down next to you. \"It's a long road. It's also just a Tuesday, then a Wednesday.\"", npc=[("physio", 4)], arc={"set": {"plan": "quiet"}})]}}),
+        B("rb-2-stand", "In the stand", "Watching from the stand", "stadium:stand", ["walkout"], "kitman", n=2,
+          after=AFTER1("rb-1-board", (2, 5)), requires=ph("autumn"),
+          setup=["Autumn. You're watching from the stand in your club coat. You're {season.position}. {kitman.short} brings you a tea at half-time without being asked."],
+          choices=[
+              C("fans", "Sit with the fans, not the directors.", "kind", [O("They're delighted. A man tells you exactly what you'd have done differently, for forty-five minutes.", fx={"fans": 4}, npc=[("kitman", 2)])]),
+              C("box", "Watch from the box. Take notes.", "calm", [O("You fill three pages. The gaffer asks to see them.", fx={"boss": 3}, npc=[("manager", 2, 3)])]),
+              C("home", "Go home at half-time. You can't watch.", "cold", [O("You listen to the second half on the radio in the car park.", fx={"team": -1}, npc=[("kitman", -1)], cs="cs-drive-past")])]),
+        B("rb-3-pool", "The pool at six", "Christmas Eve, six o'clock", "compound:gym", ["arrive:training"], "physio", n=3,
+          after=AFTER1("rb-1-board", (3, 7)), requires=ph("christmas"),
+          setup=["Christmas Eve. Six in the morning. The pool. {physio.short} is there in a woolly hat with two coffees."],
+          choices=[
+              C("swim", "Get in.", "brave", [O("Forty lengths. The water's freezing. She counts every one out loud and gives you the coffee after.", fx={"energy": -8, "matchFitness": 4}, npc=[("physio", 6, 6)], mem=[("physio", "came-to-the-pool-on-christmas-eve", 3)], arc={"set": {"pool": "yes"}}, cs="cs-physio-room")]),
+              C("skip", "Text her at five: \"It's Christmas. Tomorrow?\"", "cold", [O("\"No such thing as tomorrow on the road,\" she sends. She drinks both coffees.", npc=[("physio", -6, -4)], arc={"set": {"pool": "no"}}, pb=["p-rb-pool"], cs="cs-sofa-text")])]),
+        B("rb-cs-grass", "Grass", "The first day on grass", "training:pitch", ["arrive:training"], "physio",
+          after=AFTER1("rb-1-board", (5, 10)), requires=ph("january", "run-in") + ["!injured"], cutscene="cs-car-park", size="small",
+          setup=["You walk out onto the training pitch in boots for the first time in months. The lads stop the drill and clap."],
+          choices=[C("on", "Carry on.", "calm", [O("{physio.short} watches you jog one lap from the touchline with her arms folded, smiling at the grass.", npc=[("physio", 2)], arc={"set": {"back": "grass"}})])]),
+        B("rb-4-bench", "The bench", "Back on the bench", "stadium:pitch", ["walkout"], "manager", n=4,
+          after=AFTER1("rb-1-board", (6, 11)), requires=ph("run-in") + ["!phase:last-day"], stage="screen", gs="team-sheet",
+          setup=["{season.gamesLeft} to go. You're {season.position}. {if injured && thisSeason}You're still in the gym. The gaffer asks anyway.{/if}{if !injured && thisSeason}You're on the team sheet for the first time since the summer. Sub.{/if}"],
+          talk={"start": "m1", "nodes": {
+              "m1": N("manager", ["\"If I need you today, are you ready?\""], [
+                  R("ready", "\"Ready.\"", "brave", end="ready"),
+                  R("week", "\"Give me one more week.\"", "honest", end="week")])},
+              "ends": {
+                  "ready": [O("{physio.short} steps in front of you both. \"No.\" The gaffer doesn't argue with her.", iff="injured", npc=[("physio", 2, 4), ("manager", 1)], cs="cs-physio-room"),
+                            O("Seventy minutes in, he sends you on. The ground stands up before you've touched it.", fx={"fans": 6, "team": 4}, npc=[("manager", 4, 4)], arc={"set": {"back": "yes"}}, pick={"as": "bench", "matches": 2}, cs="cs-bench")],
+                  "week": [O("\"One week,\" he says. {physio.short} gives you a look across the dressing room. A good one.", npc=[("physio", 4, 4), ("manager", 2)], arc={"set": {"back": "week"}}, cs="cs-physio-room")]}}),
+        B("rb-5-end", "The end of the road", "The physio's board", "club:physio-room", ["season-end"], "physio", n=5,
+          after=AFTER1("rb-1-board", (4, 6)),
+          setup=["The season's over: {season.position}. {physio.short} is standing at the whiteboard with a cloth."],
+          choices=[
+              C("look", "Look at the board.", "calm", [
+                  O("It went again in the spring, the week you said you were ready too soon. She doesn't say anything. She writes JULY.", iff="arc.plan=='fast' && arc.pool=='no'",
+                    fx={"matchFitness": -10, "boss": -2}, npc=[("physio", -2, -2)], mem=[("physio", "rushed-it-back", 2)], arc={"end": "too-soon"}, cs="cs-quiet-moment"),
+                  O("Your name has walked all the way along the road to THE RUN-IN. She won't wipe it. \"That one stays.\"", iff="!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+                    fx={"matchFitness": 10, "team": 3}, npc=[("physio", 8, 6)], mem=[("physio", "my-road-on-the-wall", 3)], arc={"end": "back-for-the-run-in"}, book=tag("the-road-on-the-wall", "lwrw", "Came back from a long injury in time for the run-in; the physio kept the whiteboard."), cs="cs-hand-over"),
+                  O("Not quite there. She wipes the road off and writes JULY, and underlines it twice.",
+                    fx={"matchFitness": 5}, npc=[("physio", 4, 2)], mem=[("physio", "the-july-board", 2)], arc={"end": "next-season"}, cs="cs-physio-room")]),
+              C("cloth", "Take the cloth off her and wipe it yourself.", "brave", [
+                  O("You wipe it. It went again in the spring. You both know why. She takes the cloth back.", iff="arc.plan=='fast' && arc.pool=='no'",
+                    fx={"matchFitness": -10}, npc=[("physio", -4)], arc={"end": "too-soon"}, cs="cs-drive-past"),
+                  O("You wipe all of it except your name at the far end. She laughs.", iff="!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+                    fx={"matchFitness": 10, "team": 2}, npc=[("physio", 6, 6)], arc={"end": "back-for-the-run-in"}, cs="cs-handshake"),
+                  O("You wipe it and write JULY yourself. She corrects your spelling of nothing; she just nods.",
+                    fx={"matchFitness": 5}, npc=[("physio", 4, 4)], arc={"end": "next-season"}, cs="cs-handshake")])]),
+        B("rb-6-july", "July", "Pre-season", "club:physio-room", ["arrive:training"], "physio", n=6,
+          after={"beat": "rb-5-end", "seasons": [1, 1]}, size="small",
+          setup=["A new season. {physio.short} has a new whiteboard. {if ended(arc-the-road-back:back-for-the-run-in)}Yours is framed above the door.{/if}{if !ended(arc-the-road-back:back-for-the-run-in)}It says JULY at the top, in your writing, ticked.{/if}"],
+          choices=[C("thanks", "\"Thanks for last year.\"", "kind", [O("\"Don't come back,\" she says, which is a physio's way of saying you're welcome.", npc=[("physio", 3)])]),
+                   C("train", "Go straight out and train.", "calm", [O("She watches from the window. You can feel it.", npc=[("physio", 1)])])]),
+    ],
+    epilogue=("rb-6-july", (5, 8)),
+    promises={"p-rb-pool": P("p-rb-pool", "physio", "Do every bit of the road back, the pool at six too",
+                             {"beat": "rb-3-pool"}, {"beat": "rb-3-pool", "ends": ["swim"]}, "Every morning, till the run-in",
+                             O("You said every bit, and you did the pool on Christmas Eve.", npc=[("physio", 6, 6)]),
+                             O("You said every bit. You texted her at five on Christmas Eve instead.", npc=[("physio", -8, -6, 4)], mem=[("physio", "skipped-the-pool", 3)]))},
+))
+
+# ════════════════════════════════════════════════════════════════════════════
+# 11. MUM'S SEASON TICKET (very rare): her first season going.
+# ════════════════════════════════════════════════════════════════════════════
+CAST = [{"slot": "mum", "pick": "mum"}, {"slot": "fan", "pick": "fan"}]
+STORIES.append(story(
+    "mums-season-ticket.json", "arc-mums-season-ticket", "Mum's season ticket", "mum",
+    "Mum has bought a season ticket. Row G. She has never been to a match that wasn't yours as a kid. A season of flasks, texted match reports, the man in the next seat, and getting her there on the last day.",
+    "medium", ["mum", "fan"], ["warm", "funny", "family"],
+    {"chance": 0.06, "careers": 0.1, "tier": "very-rare", "stage": "any", "when": [EARLY]},
+    {"kind": "phone", "ignored": "back-worse"},
+    CAST, {"said": "none", "xmas": "none", "drive": "none"},
+    [("renewed", "Renewed", "Mum renewed her season ticket the day the form came out. Row G, same seat, next to {fan.short}."),
+     ("row-g", "Row G", "Row G adopted Mum. They have a group chat now. She's the admin."),
+     ("she-gave-it-up", "She gave it up", "Mum didn't renew. She says the steps are bad for her knee. It wasn't the steps.")],
+    [
+        B("mst-1-text", "Guess what", "A text from Mum", "home:sofa", ["home:evening"], "mum", n=1, template="text-thread", stage="phone", rarity="common", cutscene="cs-sofa-text",
+          setup=["Pre-season. Mum: \"Guess what I've done!!! Season ticket!!! Row G. Is that a good row? Don't tell your dad yet x\""],
+          talk={"start": "m1", "nodes": {
+              "m1": N("mum", ["\"Is it a good row?? x\""], [
+                  R("best", "\"Best row in the ground, Mum.\"", "kind", end="best"),
+                  R("hate", "\"Mum. You hate football.\"", "honest", end="hate"),
+                  R("lounge", "\"Come in the players' lounge instead. It's warm.\"", "calm", end="lounge")])},
+              "ends": {
+                  "best": [O("She sends a photo of the ticket stuck to the fridge with the magnet from the seaside.", npc=[("mum", 6)], arc={"set": {"said": "best"}}, cs="cs-doorstep")],
+                  "hate": [O("\"I hate football. I love you. Row G x\"", npc=[("mum", 4, 2)], arc={"set": {"said": "honest"}}, cs="cs-park-walk")],
+                  "lounge": [O("\"I want to be with the PEOPLE.\" Three angry faces and a heart.", npc=[("mum", -1)], arc={"set": {"said": "lounge"}})]}}),
+        B("mst-cs-rowg", "Row G", "Mum in her seat", "stadium:tunnel", ["walkout"], "mum",
+          after=AFTER1("mst-1-text", (1, 4)), requires=ph("opening-day", "autumn"), cutscene="cs-tunnel", size="small",
+          setup=["You walk out and look up at Row G. She's there: bobble hat, flask, waving at the wrong player."],
+          choices=[C("on", "Carry on.", "calm", [O("She spots you at last and waves both arms. The man next to her waves too.", npc=[("mum", 2)])])]),
+        B("mst-2-report", "Mum's match report", "Mum's match report", "home:sofa", ["after-match"], "mum", n=2, template="text-thread", stage="phone",
+          after=AFTER1("mst-1-text", (2, 5)), requires=ph("autumn"),
+          setup=["Autumn. After the game, Mum's report arrives in four texts. {if lastWon}\"WE WON!!!\"{/if}{if lastLost}\"The referee is a disgrace. {fan.name} said so.\"{/if}",
+                 "\"The man next to me is called {fan.short}. He says we're {season.position}. He swears a lot but he's very kind. He's had a flask from me x\""],
+          choices=[
+              C("love", "\"Tell {fan.short} I said hello.\"", "kind", [O("\"He went red. He says hello. He says your first touch is improving x\"", npc=[("mum", 3), ("fan", 4)], mem=[("fan", "sits-next-to-your-mum", 2)])]),
+              C("swear", "\"Don't learn his words, Mum.\"", "calm", [O("\"Too late,\" she sends, and then a word she's never used before.", npc=[("mum", 3)])])]),
+        B("mst-3-scarves", "The scarves", "Mum's knitting", "home:kitchen", ["home:evening"], "mum", n=3,
+          after=AFTER1("mst-1-text", (3, 7)), requires=ph("christmas"),
+          setup=["Christmas. You go round. Mum's kitchen table is covered in wool in the club colours. She's knitting scarves for the whole of Row G. Eleven done. Nine to go."],
+          choices=[
+              C("help", "Sit down and do the tassels.", "kind", [O("You do the tassels all evening. She tells you who sits where and what they shout.", npc=[("mum", 8, 2)], mem=[("mum", "did-the-tassels-with-me", 3)], arc={"set": {"xmas": "tassels"}}, cs="cs-canteen")]),
+              C("pay", "\"Mum, let me just buy them some.\"", "cold", [O("\"It's not the same,\" she says, and keeps knitting.", npc=[("mum", -3)], arc={"set": {"xmas": "pay"}})])]),
+        B("mst-4-radio", "The phone-in", "Mum on the radio", "driving", ["driving", "arrive:training"], "mum", n=4, template="phone-call", stage="phone",
+          after=AFTER1("mst-1-text", (5, 9)), requires=ph("january"), cutscene="cs-drive-call",
+          setup=["January. You're driving in with the local radio on and you hear a voice you know. \"Hello, it's Row G. I'd like to talk about the manager.\""],
+          choices=[
+              C("listen", "Turn it up.", "brave", [O("{if inDropZone}She defends the gaffer for three minutes. The presenter can't get a word in. The gaffer hears it.{/if}{if !inDropZone}She says we're {season.position} and anyone moaning should try knitting twenty scarves.{/if}", fx={"fans": 3, "boss": 2}, npc=[("mum", 3)])]),
+              C("ring", "Ring her at once.", "calm", [O("She doesn't answer. She's on the radio.", npc=[("mum", 1)])])]),
+        B("mst-5-lift", "The last bus", "Mum needs a lift", "home:kitchen", ["home:evening"], "mum", n=5,
+          after=AFTER1("mst-1-text", (7, 11)), requires=ph("run-in") + ["!phase:last-day"],
+          setup=["{season.gamesLeft} to go. You're {season.position}. Mum, at her kitchen table: the bus company has stopped the Saturday 14 and she's never driven to the ground."],
+          talk={"start": "m1", "nodes": {
+              "m1": N("mum", ["\"I'll get a taxi for the last one. It's fine. It's forty pounds, but it's fine.\""], [
+                  R("drive", "\"I'll take you myself. Be ready at twelve.\"", "kind", end="drive", promise="p-mst-lift"),
+                  R("taxi", "\"I'll pay for the taxi.\"", "humble", end="taxi")])},
+              "ends": {
+                  "drive": [O("\"You can't, you're playing!\" She's delighted.", npc=[("mum", 6)], arc={"set": {"drive": "promised"}}, cs="cs-handshake")],
+                  "taxi": [O("You leave forty pounds under the fruit bowl. She finds it and rings you to tell you off.", fx={"moneyWeeks": -1}, npc=[("mum", 2)], arc={"set": {"drive": "taxi"}})]}}),
+        B("mst-6-last", "The last day", "Mum on the last day", "home:door", ["walkout"], "mum", n=6,
+          after=AFTER1("mst-1-text", (8, 12)), requires=ph("last-day"),
+          setup=["The last day. {if arc.drive=='promised'}You said you'd drive her. It's half eleven, and the gaffer wants everyone in by one.{/if}{if !arc.drive=='promised'}Mum's taxi is booked. You're {season.position}.{/if}"],
+          choices=[
+              C("pick", "Pick her up on the way in.", "kind", [O("She's waiting at the gate at quarter to, flask in her bag. You get her to Row G with ten minutes to spare.", npc=[("mum", 6, 2)], mem=[("mum", "drove-me-to-the-last-game", 3)], arc={"set": {"drive": "drove"}}, cs="cs-car-park")]),
+              C("focus", "\"Get a taxi, Mum. I need to focus.\"", "cold", [O("\"Course, love.\" The taxi is late. She misses the first half.", npc=[("mum", -6, -2)], arc={"set": {"drive": "taxi"}}, pb=["p-mst-lift"], cs="cs-drive-past")])]),
+        B("mst-7-form", "The renewal form", "The renewal form", "home:kitchen", ["season-end"], "mum", n=7,
+          after=AFTER1("mst-1-text", (4, 6)),
+          setup=["The season's done: {season.position}. The renewal form is on Mum's fridge, next to last year's ticket."],
+          choices=[
+              C("ask", "\"Are you going again?\"", "kind", [
+                  O("\"The steps are bad for my knee.\" She doesn't look at you. It wasn't the steps.", iff="arc.drive=='taxi' && arc.xmas=='pay' || mum.bond<30",
+                    fx={"fans": -1}, npc=[("mum", -4)], mem=[("mum", "gave-up-my-season-ticket", 2)], arc={"end": "she-gave-it-up"}, cs="cs-quiet-moment"),
+                  O("Row G have a group chat now. She's the admin. {fan.short} has sent forty messages about next season.", iff="fan.bond>=45",
+                    fx={"fans": 6}, npc=[("mum", 6), ("fan", 6)], mem=[("mum", "row-g-group-chat", 3)], arc={"end": "row-g"}, book=tag("mum-in-row-g", "mrg1", "Your mum's first season ticket: Row G, and the row adopted her."), cs="cs-sofa-text"),
+                  O("\"Already done it.\" She shows you: Row G, same seat. \"{fan.short} would be lost without me.\"",
+                    fx={"fans": 4}, npc=[("mum", 6, 2)], mem=[("mum", "renewed-row-g", 2)], arc={"end": "renewed"}, book=tag("mums-first-season-ticket", "mrg2", "Your mum renewed her first season ticket."), cs="cs-hand-over")]),
+              C("pay", "Fill it in and pay it yourself.", "humble", [
+                  O("She tears it up. \"I'll pay for my own, thank you. If I go.\" She doesn't go.", iff="arc.drive=='taxi' && arc.xmas=='pay' || mum.bond<30",
+                    fx={"moneyWeeks": -1}, npc=[("mum", -4)], arc={"end": "she-gave-it-up"}, cs="cs-drive-past"),
+                  O("She lets you, this once. Row G, same seat.",
+                    fx={"fans": 3, "moneyWeeks": -1}, npc=[("mum", 4)], arc={"end": "renewed"}, cs="cs-hand-over")])]),
+        B("mst-8-new", "A season on", "Mum's new season", "home:sofa", ["home:evening"], "mum", n=8, template="text-thread", stage="phone",
+          after={"beat": "mst-7-form", "seasons": [1, 1]}, size="small",
+          setup=["A new season. Mum: {if ended(arc-mums-season-ticket:she-gave-it-up)}\"Listening on the radio. You were good. x\"{/if}{if !ended(arc-mums-season-ticket:she-gave-it-up)}\"Row G is BACK. {fan.short} has a new flask. x\"{/if}"],
+          choices=[C("heart", "Send a heart.", "kind", [O("She sends eleven back.", npc=[("mum", 3)])]),
+                   C("ring", "Ring her.", "kind", [O("She talks about Row G for half an hour. You don't mind at all.", npc=[("mum", 4)])])]),
+    ],
+    epilogue=("mst-8-new", (5, 8)),
+    promises={"p-mst-lift": P("p-mst-lift", "mum", "Drive Mum to the last game yourself",
+                              {"beat": "mst-6-last"}, {"beat": "mst-6-last", "ends": ["pick"]}, "The last day",
+                              O("You said you'd take her yourself, and you did.", npc=[("mum", 6, 4)]),
+                              O("You said you'd drive her. You sent her a taxi, and it was late.", npc=[("mum", -8, -4, 3)], mem=[("mum", "sent-me-a-taxi", 3)]))},
+))
+
+# ════════════════════════════════════════════════════════════════════════════
+# 12. THE ANNIVERSARY SEASON (legendary): the club's 125th year.
+# ════════════════════════════════════════════════════════════════════════════
+CAST = [{"slot": "legend", "pick": "legend"}, {"slot": "chairman", "pick": "chairman"}, {"slot": "kitman", "pick": "kitman"}]
+STORIES.append(story(
+    "the-anniversary-season.json", "arc-the-anniversary-season", "The anniversary season", "legend",
+    "The club's 125th season. {legend.name} is back for the opening day in the old kit. The chairman wants a speech at the anniversary dinner, the kit man has the replica shirts for the last day, and the whole town wants a present.",
+    "big", ["legend", "chairman", "kitman"], ["history", "pride", "hope"],
+    {"chance": 0.3, "careers": 0.03, "tier": "legendary", "stage": "established", "when": ["phase:opening-day", "seasonsAtClub>=3"]},
+    {"kind": "big-day"},
+    CAST, {"said": "none", "speech": "none", "kit": "none"},
+    [("the-125th-title", "The 125th", "A trophy in the 125th season. Your name is the last one on the anniversary board, in gold, under a hundred and twenty-four years of other names."),
+     ("the-shirt-in-the-case", "The shirt in the case", "No trophy, but your last-day shirt from the 125th season is in the museum case, next to {legend.short}'s from the old days."),
+     ("the-hard-birthday", "A hard birthday", "The 125th season went down. {legend.short} came to the dressing room after and said the club had been down before. It had. It came back.")],
+    [
+        B("an-1-tunnel", "A hundred and twenty-five", "The legend in the tunnel", "stadium:tunnel", ["walkout"], "legend", n=1, rarity="common", cutscene="cs-tunnel",
+          setup=["The opening day of the club's 125th season. In the tunnel, in the old heavy kit with the laces at the neck, is {legend.name}."],
+          talk={"start": "l1", "nodes": {
+              "l1": N("legend", ["\"A hundred and twenty-five years. Everyone wants a trophy for its birthday. I want you to enjoy it. Can you do both?\""], [
+                  R("both", "\"Both.\"", "confident", end="both"),
+                  R("honour", "\"It's an honour to be here for it.\"", "humble", end="honour"),
+                  R("just", "\"It's just another season.\"", "cold", end="just")])},
+              "ends": {
+                  "both": [O("He shakes your hand, slow, the old way, looking you in the eye.", fx={"fans": 4}, npc=[("legend", 6, 4)], arc={"set": {"said": "both"}}, cs="cs-legend-handshake")],
+                  "honour": [O("\"It is,\" he says. \"Don't forget it in February.\"", npc=[("legend", 4, 4)], arc={"set": {"said": "honour"}}, cs="cs-handshake")],
+                  "just": [O("\"It isn't,\" he says, and walks out ahead of you to the noise.", npc=[("legend", -4, -2)], arc={"set": {"said": "just"}}, cs="cs-tunnel")]}}),
+        B("an-2-ask", "The speech", "The chairman needs a speaker", "club:boardroom", ["arrive:training"], "chairman", n=2,
+          after=AFTER1("an-1-tunnel", (2, 6)), requires=ph("autumn"),
+          setup=["Autumn. You're {season.position}. The boardroom walls are covered in old photos for the anniversary. The chairman wants a player to speak at the dinner in December."],
+          talk={"start": "c1", "nodes": {
+              "c1": N("chairman", ["\"Five minutes. Three hundred people. The legends' table at the front. Will you do it?\""], [
+                  R("yes", "\"I'll do the speech.\"", "brave", end="yes", promise="p-an-speech"),
+                  R("capt", "\"Ask the captain. It's his job.\"", "humble", end="capt")])},
+              "ends": {
+                  "yes": [O("He gives you a folder of the club's history. It's very heavy.", npc=[("chairman", 4, 4), ("legend", 2)], arc={"set": {"speech": "yes"}}, cs="cs-hand-over")],
+                  "capt": [O("\"He said ask you,\" says the chairman, unhappily.", npc=[("chairman", -2)], arc={"set": {"speech": "no"}}, cs="cs-drive-past")]}}),
+        B("an-3-dinner", "The anniversary dinner", "The 125th dinner", "town:hotel", ["home:evening"], "legend", n=3, screen="dial",
+          after=AFTER1("an-1-tunnel", (3, 8)), requires=ph("christmas"),
+          setup=["December. The hotel ballroom, three hundred people, the old players at the front table. You're {season.position}."],
+          talk={"start": "s1", "nodes": {
+              "s1": N("legend", ["{if arc.speech=='yes'}The chairman taps a glass and says your name. You stand up with your folder.{/if}{if !arc.speech=='yes'}The captain speaks. Then the chairman says, \"And a few words from…\" and looks at you.{/if}"], [
+                  R("humble", "\"We're just looking after it for the next lot.\"", "humble", end="humble"),
+                  R("calm", "Read three names from the first team sheet, 125 years ago.", "calm", end="calm"),
+                  R("confident", "\"We'll give this club a present it remembers.\"", "confident", end="confident"),
+                  R("fiery", "\"125 years, and we're {season.position}. Not good enough.\"", "fiery", end="fiery")], screen="dial")},
+              "ends": {
+                  "humble": [O("The old players at the front table bang it with their fists. {legend.short} nods once.", fx={"fans": 6}, npc=[("legend", 6, 6)], mem=[("legend", "looked-after-it-for-the-next-lot", 3)], arc={"set": {"speech": "done"}}, cs="cs-handshake")],
+                  "calm": [O("Nobody in the room knew the names. Now three hundred people do. A great-granddaughter of one of them comes to find you after.", fx={"fans": 7, "reputation": 3}, npc=[("legend", 6, 6)], mem=[("legend", "read-the-first-names", 3)], arc={"set": {"speech": "done"}}, cs="cs-quiet-moment")],
+                  "confident": [O("The room goes up. The chairman writes 'PRESENT' on his napkin and circles it.", fx={"fans": 5, "fame": 3}, npc=[("chairman", 4), ("legend", 3)], arc={"set": {"speech": "done"}}, cs="cs-handshake")],
+                  "fiery": [O("Silence, then a slow clap from the old players' table. The lads at your table look at their plates.", fx={"fans": 3, "team": -3}, npc=[("legend", 4, 6)], arc={"set": {"speech": "done"}}, cs="cs-drive-past")]}}),
+        B("an-cs-shirts", "The old shirts", "The replica shirts", "club:kit-room", ["arrive:training"], "kitman",
+          after=AFTER1("an-1-tunnel", (5, 10)), requires=ph("january"), cutscene="cs-kit-room", size="small",
+          setup=["January. {kitman.name} has the shirts for the last day on the kit room table: the heavy old kit, laces at the neck, numbers sewn on by hand."],
+          choices=[C("on", "Carry on.", "calm", [O("He holds yours up. Your number, his stitching. \"Took me all of Christmas,\" he says.", npc=[("kitman", 3)], arc={"set": {"kit": "seen"}})])]),
+        B("an-4-runin", "The legend at training", "The legend watches training", "training:pitch", ["arrive:training"], "legend", n=4,
+          after=AFTER1("an-1-tunnel", (6, 12)), requires=ph("run-in") + ["!phase:last-day"],
+          setup=["{season.gamesLeft} to go. You're {season.position}. {legend.short} is leaning on the fence at training, in his coat.",
+                 "{if topOfLeague || inPromotion}\"Win it for the old lot,\" he says.{/if}{if inDropZone}\"Keep us up. That's a present too.\"{/if}{if !topOfLeague && !inPromotion && !inDropZone}\"Finish strong. They remember how a season ends.\"{/if}"],
+          talk={"start": "l1", "nodes": {
+              "l1": N("legend", ["\"What do you need from me?\""], [
+                  R("talk", "\"Talk to the lads before Saturday.\"", "humble", end="talk"),
+                  R("watch", "\"Just be there.\"", "kind", end="watch")])},
+              "ends": {
+                  "talk": [O("He talks to the squad for two minutes about the year the floodlights failed. Nobody moves.", fx={"team": 6}, npc=[("legend", 4, 4)], cs="cs-dressing-room")],
+                  "watch": [O("\"I'm always there,\" he says. He is. Row A, by the halfway line.", npc=[("legend", 4)], cs="cs-handshake")]}}),
+        B("an-5-last", "The old kit", "The last day, in the old kit", "stadium:tunnel", ["walkout"], "legend", n=5,
+          after=AFTER1("an-1-tunnel", (8, 14)), requires=ph("last-day"), cutscene="cs-tunnel",
+          setup=["The last day of the 125th season. You walk out in the heavy old kit. You're {season.position}."],
+          choices=[
+              C("lace", "Do the laces at your neck the way he showed you.", "humble", [O("{legend.short} sees it from Row A and stands up.", fx={"fans": 4}, npc=[("legend", 4)], cs="cs-handshake")]),
+              C("crowd", "Lift the old shirt to the crowd.", "confident", [O("Twenty thousand people in the old colours make a noise that's a hundred and twenty-five years deep.", fx={"fans": 5, "fame": 2}, cs="cs-tunnel")])]),
+        B("an-6-end", "The present", "What the 125th season gave", "stadium:pitch", ["season-end"], "legend", n=6,
+          after=AFTER1("an-1-tunnel", (4, 6)), size="big",
+          setup=["The 125th season is over. You finished {season.position}. {legend.short} is waiting for you by the dressing-room door."],
+          choices=[
+              C("go", "Go to him.", "kind", [
+                  O("Top. A trophy for the birthday. He walks you out to the pitch to the anniversary board, where your name goes up last, in gold.", iff="topOfLeague || inPromotion",
+                    fx={"fans": 10, "fame": 6, "boss": 4}, npc=[("legend", 12, 10)], mem=[("legend", "won-it-in-the-125th", 3)], arc={"end": "the-125th-title"}, unlock="museum-case", book=tag("the-125th-season", "a125", "Won something in the club's 125th season; your name went up last on the anniversary board."), cs="cs-trophy-parade"),
+                  O("Down, in the 125th season. He puts his hand on your shoulder in the doorway. \"We've been down before. We came back.\"", iff="inDropZone",
+                    fx={"fans": -4, "team": 3}, npc=[("legend", 6, 4)], mem=[("legend", "stood-with-me-going-down", 3)], arc={"end": "the-hard-birthday"}, cs="cs-quiet-moment"),
+                  O("No trophy. He asks for your shirt, the old heavy one. It goes in the museum case, next to his.",
+                    fx={"fans": 6}, npc=[("legend", 8, 6)], mem=[("legend", "my-shirt-next-to-his", 3)], arc={"end": "the-shirt-in-the-case"}, give="item-framed-shirt", book=tag("shirt-in-the-125th-case", "a12s", "Your shirt from the 125th season is in the museum case next to the legend's."), cs="cs-hand-over")]),
+              C("crowd", "Go back out to the fans first.", "brave", [
+                  O("A trophy for the birthday. You carry it to Row A before anyone else. {legend.short} holds it like a baby.", iff="topOfLeague || inPromotion",
+                    fx={"fans": 12, "fame": 5}, npc=[("legend", 10, 8)], mem=[("legend", "won-it-in-the-125th", 3)], arc={"end": "the-125th-title"}, unlock="museum-case", cs="cs-trophy-parade"),
+                  O("Down. The fans stay anyway, singing the old song. {legend.short} sings it too, every word.", iff="inDropZone",
+                    fx={"fans": 2, "team": 2}, npc=[("legend", 6, 4)], arc={"end": "the-hard-birthday"}, cs="cs-quiet-moment"),
+                  O("You throw nothing. You wave the old shirt. Later {legend.short} asks for it for the case.",
+                    fx={"fans": 6}, npc=[("legend", 6, 4)], arc={"end": "the-shirt-in-the-case"}, give="item-framed-shirt", cs="cs-hand-over")])]),
+        B("an-7-case", "A season on", "The museum case", "club:boardroom", ["arrive:training"], "legend", n=7,
+          after={"beat": "an-6-end", "seasons": [1, 1]}, size="small",
+          setup=["The 126th season. The anniversary board is in reception now. {if ended(arc-the-anniversary-season:the-125th-title)}Your name is the last one in gold.{/if}{if ended(arc-the-anniversary-season:the-shirt-in-the-case)}Your old shirt is in the case.{/if}{if ended(arc-the-anniversary-season:the-hard-birthday)}Someone has written UNDER CONSTRUCTION on a sticky note.{/if}"],
+          choices=[C("touch", "Touch the glass on the way past.", "humble", [O("It becomes a habit. The young lads copy you.", fx={"team": 2}, npc=[("legend", 2)])]),
+                   C("walk", "Walk on. New season.", "calm", [O("{legend.short} would say the same.", npc=[("legend", 1)])])]),
+    ],
+    epilogue=("an-7-case", (5, 8)),
+    promises={"p-an-speech": P("p-an-speech", "chairman", "Give the speech at the 125th dinner",
+                               {"weeks": [4, 14]}, {"beat": "an-3-dinner", "ends": ["humble", "calm", "confident", "fiery"]}, "December",
+                               O("You said you'd do the speech, and you stood up and did it.", npc=[("chairman", 6, 4)]),
+                               O("You said you'd do the speech. On the night, someone else did.", npc=[("chairman", -8, -6, 4)], mem=[("chairman", "dodged-the-125th-speech", 3)]))},
 ))
 
 

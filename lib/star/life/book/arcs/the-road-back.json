@@ -1,0 +1,1000 @@
+{
+ "id": "arc-the-road-back",
+ "title": "The road back",
+ "owner": "physio",
+ "summary": "Hurt early, and it's months, not weeks. {physio.short} draws the road back on a whiteboard: the gym, the pool at six, the first day on grass, and if you do it all, the bench for the run-in.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "physio",
+   "manager",
+   "kitman"
+  ],
+  "tone": [
+   "hope",
+   "grit"
+  ]
+ },
+ "start": {
+  "chance": 0.1,
+  "careers": 0.25,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "phase:pre-season || phase:opening-day || phase:autumn",
+   "injured"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "physio",
+   "pick": "physio"
+  },
+  {
+   "slot": "manager",
+   "pick": "manager"
+  },
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  }
+ ],
+ "vars": {
+  "plan": "none",
+  "pool": "none",
+  "back": "no"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "back-for-the-run-in",
+   "title": "Back for the run-in",
+   "text": "You were back for the run-in. {physio.short} keeps your whiteboard, the road back, on the physio-room wall."
+  },
+  {
+   "id": "next-season",
+   "title": "Next season",
+   "text": "You didn't make it back in time. {physio.short} wiped the board and wrote one word: JULY."
+  },
+  {
+   "id": "too-soon",
+   "title": "Too soon",
+   "text": "You rushed it, and it went again. {physio.short} doesn't say she told you so. She doesn't have to."
+  }
+ ],
+ "promises": {
+  "p-rb-pool": {
+   "id": "p-rb-pool",
+   "to": "physio",
+   "text": "Do every bit of the road back, the pool at six too",
+   "due": {
+    "beat": "rb-3-pool"
+   },
+   "keptBy": {
+    "beat": "rb-3-pool",
+    "ends": [
+     "swim"
+    ]
+   },
+   "dueText": "Every morning, till the run-in",
+   "kept": {
+    "text": "You said every bit, and you did the pool on Christmas Eve.",
+    "npc": [
+     {
+      "slot": "physio",
+      "bond": 6,
+      "respect": 6
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said every bit. You texted her at five on Christmas Eve instead.",
+    "npc": [
+     {
+      "slot": "physio",
+      "bond": -8,
+      "respect": -6,
+      "grudge": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "physio",
+      "tag": "skipped-the-pool",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "rb-1-board",
+   "title": "The whiteboard",
+   "stage": "3d",
+   "hint": "The physio has a plan",
+   "n": 1,
+   "cutscene": "cs-physio-room",
+   "event": {
+    "id": "arc-rb-1-board",
+    "title": "The whiteboard",
+    "category": "story",
+    "place": "club:physio-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Early in the season, and you're in the physio room again. {physio.name} draws a long road on the whiteboard. At the far end: THE RUN-IN."
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "physio",
+       "say": [
+        "\"Months, not weeks. Gym, then the pool, then grass. Do every bit of it and you're on the bench for the run-in. Skip bits and you're not.\""
+       ],
+       "replies": [
+        {
+         "id": "all",
+         "label": "\"I'll do every bit. Pool at six, whatever.\"",
+         "tone": "brave",
+         "end": "all",
+         "promise": "p-rb-pool"
+        },
+        {
+         "id": "fast",
+         "label": "\"Get me back for Christmas.\"",
+         "tone": "reckless",
+         "end": "fast"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at the road on the board for a long time.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "all": [
+       {
+        "text": "She writes your name at the start of the road and a six o'clock next to the pool.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "plan": "all"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "fast": [
+       {
+        "text": "\"No.\" She rubs out nothing. \"Christmas is how you end up back here in March.\"",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": -2,
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "plan": "fast"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ],
+      "quiet": [
+       {
+        "text": "She sits down next to you. \"It's a long road. It's also just a Tuesday, then a Wednesday.\"",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "plan": "quiet"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rb-2-stand",
+   "title": "In the stand",
+   "stage": "3d",
+   "hint": "Watching from the stand",
+   "n": 2,
+   "after": {
+    "beat": "rb-1-board",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-rb-2-stand",
+    "title": "In the stand",
+    "category": "story",
+    "place": "stadium:stand",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "Autumn. You're watching from the stand in your club coat. You're {season.position}. {kitman.short} brings you a tea at half-time without being asked."
+    ],
+    "choices": [
+     {
+      "id": "fans",
+      "label": "Sit with the fans, not the directors.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "They're delighted. A man tells you exactly what you'd have done differently, for forty-five minutes.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "label": "Watch from the box. Take notes.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You fill three pages. The gaffer asks to see them.",
+        "effects": {
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "home",
+      "label": "Go home at half-time. You can't watch.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You listen to the second half on the radio in the car park.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -1
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rb-3-pool",
+   "title": "The pool at six",
+   "stage": "3d",
+   "hint": "Christmas Eve, six o'clock",
+   "n": 3,
+   "after": {
+    "beat": "rb-1-board",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "event": {
+    "id": "arc-rb-3-pool",
+    "title": "The pool at six",
+    "category": "story",
+    "place": "compound:gym",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Christmas Eve. Six in the morning. The pool. {physio.short} is there in a woolly hat with two coffees."
+    ],
+    "choices": [
+     {
+      "id": "swim",
+      "label": "Get in.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "Forty lengths. The water's freezing. She counts every one out loud and gives you the coffee after.",
+        "effects": {
+         "energy": -8,
+         "matchFitness": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "came-to-the-pool-on-christmas-eve",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pool": "yes"
+         }
+        },
+        "cutscene": "cs-physio-room"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Text her at five: \"It's Christmas. Tomorrow?\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "\"No such thing as tomorrow on the road,\" she sends. She drinks both coffees.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": -6,
+          "respect": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "pool": "no"
+         }
+        },
+        "promiseBroken": [
+         "p-rb-pool"
+        ],
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rb-cs-grass",
+   "title": "Grass",
+   "stage": "3d",
+   "hint": "The first day on grass",
+   "after": {
+    "beat": "rb-1-board",
+    "weeks": [
+     5,
+     10
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january || phase:run-in",
+    "!injured"
+   ],
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-rb-cs-grass",
+    "title": "Grass",
+    "category": "story",
+    "place": "training:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You walk out onto the training pitch in boots for the first time in months. The lads stop the drill and clap."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "{physio.short} watches you jog one lap from the touchline with her arms folded, smiling at the grass.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "grass"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rb-4-bench",
+   "title": "The bench",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
+   "hint": "Back on the bench",
+   "n": 4,
+   "after": {
+    "beat": "rb-1-board",
+    "weeks": [
+     6,
+     11
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-rb-4-bench",
+    "title": "The bench",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "{season.gamesLeft} to go. You're {season.position}. {if injured && thisSeason}You're still in the gym. The gaffer asks anyway.{/if}{if !injured && thisSeason}You're on the team sheet for the first time since the summer. Sub.{/if}"
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "manager",
+       "say": [
+        "\"If I need you today, are you ready?\""
+       ],
+       "replies": [
+        {
+         "id": "ready",
+         "label": "\"Ready.\"",
+         "tone": "brave",
+         "end": "ready"
+        },
+        {
+         "id": "week",
+         "label": "\"Give me one more week.\"",
+         "tone": "honest",
+         "end": "week"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ready": [
+       {
+        "if": "injured",
+        "text": "{physio.short} steps in front of you both. \"No.\" The gaffer doesn't argue with her.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 4
+         },
+         {
+          "slot": "manager",
+          "bond": 1
+         }
+        ],
+        "cutscene": "cs-physio-room"
+       },
+       {
+        "text": "Seventy minutes in, he sends you on. The ground stands up before you've touched it.",
+        "effects": {
+         "fans": 6,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "yes"
+         }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 2
+        },
+        "cutscene": "cs-bench"
+       }
+      ],
+      "week": [
+       {
+        "text": "\"One week,\" he says. {physio.short} gives you a look across the dressing room. A good one.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 4
+         },
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "back": "week"
+         }
+        },
+        "cutscene": "cs-physio-room"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rb-5-end",
+   "title": "The end of the road",
+   "stage": "3d",
+   "hint": "The physio's board",
+   "n": 5,
+   "after": {
+    "beat": "rb-1-board",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-rb-5-end",
+    "title": "The end of the road",
+    "category": "story",
+    "place": "club:physio-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The season's over: {season.position}. {physio.short} is standing at the whiteboard with a cloth."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Look at the board.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.plan=='fast' && arc.pool=='no'",
+        "text": "It went again in the spring, the week you said you were ready too soon. She doesn't say anything. She writes JULY.",
+        "effects": {
+         "matchFitness": -10,
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": -2,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "rushed-it-back",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "too-soon",
+         "next": "rb-6-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "if": "!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+        "text": "Your name has walked all the way along the road to THE RUN-IN. She won't wipe it. \"That one stays.\"",
+        "effects": {
+         "matchFitness": 10,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "my-road-on-the-wall",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "back-for-the-run-in",
+         "next": "rb-6-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "the-road-on-the-wall",
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "Not quite there. She wipes the road off and writes JULY, and underlines it twice.",
+        "effects": {
+         "matchFitness": 5
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "the-july-board",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "next-season",
+         "next": "rb-6-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-physio-room"
+       }
+      ]
+     },
+     {
+      "id": "cloth",
+      "label": "Take the cloth off her and wipe it yourself.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.plan=='fast' && arc.pool=='no'",
+        "text": "You wipe it. It went again in the spring. You both know why. She takes the cloth back.",
+        "effects": {
+         "matchFitness": -10
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "end": "too-soon",
+         "next": "rb-6-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "if": "!injured && arc.back=='yes' || !injured && arc.back=='week' || !injured && arc.back=='grass'",
+        "text": "You wipe all of it except your name at the far end. She laughs.",
+        "effects": {
+         "matchFitness": 10,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "end": "back-for-the-run-in",
+         "next": "rb-6-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "You wipe it and write JULY yourself. She corrects your spelling of nothing; she just nods.",
+        "effects": {
+         "matchFitness": 5
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "next-season",
+         "next": "rb-6-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "rb-6-july",
+   "title": "July",
+   "stage": "3d",
+   "hint": "Pre-season",
+   "n": 6,
+   "after": {
+    "beat": "rb-5-end",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-rb-6-july",
+    "title": "July",
+    "category": "story",
+    "place": "club:physio-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A new season. {physio.short} has a new whiteboard. {if ended(arc-the-road-back:back-for-the-run-in)}Yours is framed above the door.{/if}",
+     "{if !ended(arc-the-road-back:back-for-the-run-in)}It says JULY at the top, in your writing, ticked.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "thanks",
+      "label": "\"Thanks for last year.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"Don't come back,\" she says, which is a physio's way of saying you're welcome.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "train",
+      "label": "Go straight out and train.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "She watches from the window. You can feel it.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  }
+ ]
+}

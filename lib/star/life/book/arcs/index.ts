@@ -35,6 +35,7 @@ import a_keep_ups from "./keep-ups.json";
 import a_kid_in_digs from "./kid-in-digs.json";
 import a_left_back from "./left-back.json";
 import a_legends_boots from "./legends-boots.json";
+import a_mums_season_ticket from "./mums-season-ticket.json";
 import a_next_door from "./next-door.json";
 import a_number_nine from "./number-nine.json";
 import a_on_commentary from "./on-commentary.json";
@@ -53,6 +54,7 @@ import a_the_agents_party from "./the-agents-party.json";
 import a_the_alibi from "./the-alibi.json";
 import a_the_ambassador from "./the-ambassador.json";
 import a_the_ankle from "./the-ankle.json";
+import a_the_anniversary_season from "./the-anniversary-season.json";
 import a_the_aria from "./the-aria.json";
 import a_the_armband from "./the-armband.json";
 import a_the_assembly from "./the-assembly.json";
@@ -211,6 +213,7 @@ import a_the_reporter_and_the_agent from "./the-reporter-and-the-agent.json";
 import a_the_reporters_book from "./the-reporters-book.json";
 import a_the_reporters_patch from "./the-reporters-patch.json";
 import a_the_reunion from "./the-reunion.json";
+import a_the_road_back from "./the-road-back.json";
 import a_the_scarf_man from "./the-scarf-man.json";
 import a_the_scout from "./the-scout.json";
 import a_the_scout_who_said_no from "./the-scout-who-said-no.json";
@@ -244,6 +247,7 @@ import a_the_team_photo from "./the-team-photo.json";
 import a_the_team_sheet from "./the-team-sheet.json";
 import a_the_team_sheet_poem from "./the-team-sheet-poem.json";
 import a_the_testimonial from "./the-testimonial.json";
+import a_the_title_race from "./the-title-race.json";
 import a_the_tunnel from "./the-tunnel.json";
 import a_the_under_nines from "./the-under-nines.json";
 import a_the_van from "./the-van.json";
@@ -307,6 +311,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_kid_in_digs as unknown as LifeArc,
   a_left_back as unknown as LifeArc,
   a_legends_boots as unknown as LifeArc,
+  a_mums_season_ticket as unknown as LifeArc,
   a_next_door as unknown as LifeArc,
   a_number_nine as unknown as LifeArc,
   a_on_commentary as unknown as LifeArc,
@@ -325,6 +330,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_alibi as unknown as LifeArc,
   a_the_ambassador as unknown as LifeArc,
   a_the_ankle as unknown as LifeArc,
+  a_the_anniversary_season as unknown as LifeArc,
   a_the_aria as unknown as LifeArc,
   a_the_armband as unknown as LifeArc,
   a_the_assembly as unknown as LifeArc,
@@ -483,6 +489,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_reporters_book as unknown as LifeArc,
   a_the_reporters_patch as unknown as LifeArc,
   a_the_reunion as unknown as LifeArc,
+  a_the_road_back as unknown as LifeArc,
   a_the_scarf_man as unknown as LifeArc,
   a_the_scout as unknown as LifeArc,
   a_the_scout_who_said_no as unknown as LifeArc,
@@ -516,6 +523,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_team_sheet as unknown as LifeArc,
   a_the_team_sheet_poem as unknown as LifeArc,
   a_the_testimonial as unknown as LifeArc,
+  a_the_title_race as unknown as LifeArc,
   a_the_tunnel as unknown as LifeArc,
   a_the_under_nines as unknown as LifeArc,
   a_the_van as unknown as LifeArc,
