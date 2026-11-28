@@ -348,3 +348,24 @@ exactly as before.
 from 16). The soak's careers start at 17 to 20 and play 15 seasons, so the reach pass gives a career
 holding a `last-seasons` story one more season (to 35). A club in Europe in the soak meets two of the
 six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can start there too.
+
+## The story player: `/star-stories-dev` (job Q, 28 Nov 2026)
+
+Harry: "Make it SUPER EASY. We need to be able to play through every story and see every option."
+A grid of every story; one tap plays it start to finish on the real story screens (`StoryScreen`),
+with the story's map under it (`StoryTree`): every element a node, every answer a line, lit as you play.
+
+- `storyPlay.ts`: the test career a story needs (`setupFor` reads its start window and first beat:
+  age, league, club, season, Europe, captain, caps, partner, injury, a derby or an opponent; the story
+  it follows is played first by the dice), what comes next (`nextSteps`: the world's conditions forced,
+  the story's own kept: its values, promises, memories, the scrapbook), and time passing at once
+  (`jumpTo`: season ends tick the clocks, promises come due, no other story starts).
+- `storyMap.ts`: one story → nodes (beat, 3D talk, phone, game screen, mini-game, cut scene, card,
+  invitation, offer, objective, result, ending with its effects as chips) and lines (answers, game
+  results, time). A new kind of element needs a node kind here and a look in `StoryTree.tsx`.
+- `tests/star/storyPlayer.mts`: every playable story reaches an ending by the dice (first and last
+  answers) and its map has an ending. Keep it green when you add a story.
+- `scripts/life/story-play-all.mjs`: the same in a headless browser, on the real screens, 3D on;
+  `scripts/life/story-play-report.mjs` writes `docs/plans/story-play-report.md`.
+- `scripts/life/story-new-list.mjs` writes `storyNew.json` ("New tonight"): re-run after a batch lands.
+- What the page saves: only on the device (endings and parts seen, stories that broke). Nothing in a career.
