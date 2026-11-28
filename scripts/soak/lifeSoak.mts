@@ -42,6 +42,7 @@
  *
  *   SOAK_JSON=out.json npx tsx scripts/soak/lifeSoak.mts 200 15   also write the report as data
  *   REACH=0 ...                                                     skip the reach pass
+ *   REACH_ONLY=arc-x,arc-y npx tsx scripts/soak/lifeSoak.mts 1 15     reach pass for these stories only
  */
 import { makeInitialCareer } from "../../lib/star/careerFlow";
 import * as C from "../../lib/star/clubs";
@@ -424,6 +425,9 @@ function chainOf(a: LifeArc): LifeArc[] {
 // 28 Nov 2026: a very-rare story's narrow ending, the-flood "the-bucket-night", fell just past 60
 // when unrelated ending effects moved the dice). Costs nothing once every ending is seen.
 const REACH_TRIES = 150;
+// REACH_ONLY=arc-a,arc-b: the reach pass plays only for these stories (a quick look at one story's
+// endings while writing it; the full soak is still the check).
+const REACH_ONLY = process.env.REACH_ONLY?.split(",").map((x) => x.trim()).filter(Boolean);
 let reachCareers = 0;
 const reachTries = new Map<string, number>(), reachFor = new Map<string, number>();
 if (process.env.REACH !== "0") {
@@ -433,7 +437,7 @@ if (process.env.REACH !== "0") {
   const MAX = Number(process.env.REACH_MAX ?? 700);
   let k = 0;
   while (reachCareers < MAX) {
-    const need = ARCS.filter((a) => a.start && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !reached(`${a.id}:${e.id}`)));
+    const need = ARCS.filter((a) => a.start && (!REACH_ONLY || REACH_ONLY.includes(a.id)) && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !reached(`${a.id}:${e.id}`)));
     if (!need.length) break;
     need.sort((a, b) => (reachTries.get(a.id) ?? 0) - (reachTries.get(b.id) ?? 0));
     const target = need[0];
