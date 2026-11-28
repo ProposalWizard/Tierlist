@@ -30,19 +30,12 @@ import ActivityHost from "./ActivityHost";
 import { AfterCards, InviteScreen, NoticeScreen, PhoneLog, StoryCardScreen, StoryFace } from "./StoryCards";
 import { placeStill, pointOn, useStageSize, type DecisionBackdrop } from "./DecisionParts";
 import { speak, stopVoice, voiceCast } from "@/lib/star/life/voice";
-import dynamic from "next/dynamic";
 import { gameScreenFor } from "./GameScreens";
-import { demoHandshake, talk3dFor, withCutScene } from "@/lib/star/life/talk3d";
-import { isVideoCall, placeFor, type PlaceKind } from "@/lib/star/life/places";
-import PlaceScene, { drawnLook } from "./PlaceScene";
+import { isVideoCall, placeFor, whereYouAre, type PlaceKind } from "@/lib/star/life/places";
 import VideoCall from "./VideoCall";
-import { kitsOf } from "@/lib/star/kits";
-import { skinToneHex, hairColourHex } from "@/lib/star/playerIdentity";
+import LivePlace3D from "./LivePlace3D";
 
-// The 3D talk (job H): loaded only when a beat plays in 3D (three.js stays out of the page otherwise).
-const TalkWorld3D = dynamic(() => import("./TalkWorld3D"), { ssr: false });
-// The live 3D talk that already existed (Harry, 28 Nov: "build on THAT"): the manager's office.
-const Office3DCareer = dynamic(() => import("../Office3D").then((m) => m.Office3DCareer), { ssr: false });
+
 
 const K = "/star/life/kitman/";
 /** The stills behind the story's talks (the 3D compound goes here later): him and you drawn in one
@@ -395,7 +388,12 @@ export function StoryScreen({ story, career, facts, setCareer, allowDice, stages
   if (v.k === "phone") return <PhoneLog career={career} tab={v.tab} onTab={(t) => story.setView({ k: "phone", tab: t })} onClose={story.act.close} />;
   if (v.k === "notices") return <NoticeScreen career={career} notices={v.list} onContinue={story.next} />;
   if (v.k === "invite") return <InviteScreen career={career} b={v.b} onAnswer={story.inviteChoose} />;
-  if (v.k === "card") return <StoryCardScreen career={career} b={v.b} live={v.live} picked={v.picked} extras={v.extras} post={v.post} onChoose={story.cardChoose} onContinue={story.next} />;
+  if (v.k === "card") {
+    // a letter, a text, a post: you in the 3D place you are in when it reaches you (job H: full 3D)
+    const where = world3d && !fail3d && !v.post ? whereYouAre(v.live.event.place) : null;
+    const cardWorld = where ? <LivePlace3D career={career} area={where} place={v.live.event.place} personId={null} speaker="them" onFail={() => setFail3d(true)} /> : undefined;
+    return <StoryCardScreen career={career} b={v.b} live={v.live} picked={v.picked} extras={v.extras} post={v.post} onChoose={story.cardChoose} onContinue={story.next} world={cardWorld} />;
+  }
   if (v.k === "activity") {
     return <ActivityHost key={`${v.b.beat}-${v.b.round}`} career={career} live={v.b} activity={v.activity} callerLines={callerLines(v.b.arc, v.activity)} onDone={story.activityResult}
       allowDice={allowDice} onDice={() => story.activityResult(diceActivity(career, v.b, v.activity, Math.random))} />;
@@ -412,31 +410,29 @@ export function StoryScreen({ story, career, facts, setCareer, allowDice, stages
   const speakerPerson = v.b.cast[v.live.event.speaker ?? ""] ?? "";
   const speakerRole = speakerPerson ? roleOf(speakerPerson) : "teammate";
   const place = placeFor(v.live.event.place);
-  const club = kitsOf(career.player.club, career.clubKits?.[career.player.club]).home;
-  const hisLook = speakerPerson && !speakerPerson.startsWith("oneoff:") ? drawnLook(speakerPerson, speakerRole, club) : drawnLook(`oneoff:${v.b.beat}`, "fan", club);
   const placeNote = (extra?: string) => [storyProps.note, extra].filter(Boolean).join(" · ") || undefined;
   // On a game screen the scene's words sit on the screen, over the paper, and the talk keeps only what is said.
   const split = splitLines(v.live);
   const onScreen = stages && stage === "screen" && beatDef?.gameScreen && beatDef.gameScreen !== "game";
   const screenWorld = onScreen && beatDef ? gameScreenFor(beatDef.gameScreen, v.picked ? career : v.before, beatDef, v.before, v.live.lines.join(" ") + " " + v.b.event.setup.join(" "), split.said ? split.narration.join(" ") : "", !!v.picked) : null;
-  const live3d = world3d && !fail3d && stage !== "phone" && stage !== "screen" && v.live.event.template === "talk-scene";
-  // The manager in his office: the office stage itself (Office3D: the camera follows whoever talks).
-  const office = live3d && place.def.kind === "office" && speakerRole === "manager" && !demoCut;
-  const plainTalk = live3d && !office ? talk3dFor(career, speakerPerson, v.live.event.place) : null;
-  const talk3d = plainTalk && demoCut ? withCutScene(plainTalk, demoHandshake(plainTalk)) ?? plainTalk : plainTalk;
-  const video = v.live.event.template === "phone-call" && isVideoCall("phone-call", v.live.event.place, speakerRole, v.b.event.setup.join(" "));
+  // FULL 3D (Harry, 28 Nov): a talk in person happens in the real 3D place (places.ts area), the person in it;
+  // a call or a text shows you in the 3D place you are in, with your phone; a video call is two 3D places.
+  const inPerson = v.live.event.template === "talk-scene" && stage !== "phone" && stage !== "screen";
+  const onPhone = !inPerson && stage !== "screen";
+  const video = world3d && !fail3d && v.live.event.template === "phone-call" && isVideoCall("phone-call", v.live.event.place, speakerRole, v.b.event.setup.join(" "));
+  const area = inPerson ? place.def.area : whereYouAre(v.live.event.place);
+  const live3d = world3d && !fail3d && !screenWorld && !video && !!area && (inPerson || onPhone);
   const phoneTalk = stages && stage === "phone" && v.live.event.template === "talk-scene";
-  if (screenWorld || talk3d || office || video || phoneTalk) {
+  if (screenWorld || live3d || video || phoneTalk) {
     const said = screenWorld && split.said ? { ...v.live, lines: [split.said] } : v.live;
     const live = phoneTalk ? { ...said, event: { ...said.event, template: "text-thread" as const } } : said;
-    const you = { ...drawnLook("you", "teammate", club), skin: skinToneHex(career.player.skinTone), hair: hairColourHex(career.player.hairColour) };
     const world = screenWorld
-      ?? (office ? <Office3DCareer career={career} speaker={v.picked ? "you" : "boss"} onFail={() => setFail3d(true)} style={{ position: "absolute", inset: 0 }} />
-      : talk3d ? <TalkWorld3D talk={talk3d} speaker={v.picked ? "you" : "them"} cutScene={!!demoCut && !!v.picked} onFail={() => setFail3d(true)} />
-      : video ? <VideoCall name={personInfo(career, speakerPerson)?.short ?? "Unknown"} him={hisLook} you={you} youAt={place.def.kind} hisAt={/\bin a car\b|\bhis car\b|driving/i.test(v.live.lines.join(" ") + v.b.event.setup.join(" ")) ? "car" : "living-room"} /> : undefined);
+      ?? (video ? <VideoCall career={career} personId={speakerPerson} name={personInfo(career, speakerPerson)?.short ?? "Unknown"} youAt={whereYouAre(v.live.event.place) ?? { kind: "home" }} youPlace={v.live.event.place} />
+      : live3d && area ? <LivePlace3D career={career} area={area} place={inPerson ? v.live.event.place : v.live.event.place} personId={inPerson ? speakerPerson : null} speaker={v.picked ? "you" : "them"} demoCut={demoCut} onFail={() => setFail3d(true)} />
+      : undefined);
     return <Telltale key={v.live.id} career={v.picked ? career : v.before} live={live} clock="off" backdropZoom={1} keepColour face={<StoryFace career={career} id={speakerPerson} size={124} />}
       world={world}
-      story={{ ...storyProps, note: placeNote(talk3d || office ? place.def.label : video ? "Video call" : phoneTalk ? "On your phone" : undefined) }} afterExtra={after} onChoose={story.talkChoose} picked={v.picked} onContinue={story.next} />;
+      story={{ ...storyProps, note: placeNote(video ? "Video call" : inPerson ? place.def.label : onPhone ? "On your phone" : undefined) }} afterExtra={after} onChoose={story.talkChoose} picked={v.picked} onContinue={story.next} />;
   }
   if (screenFor(v.live.event) === "dial") {
     return <ToneDial key={v.live.id} career={v.picked ? career : v.before} live={v.live} story={storyProps} afterExtra={after}
@@ -445,10 +441,9 @@ export function StoryScreen({ story, career, facts, setCareer, allowDice, stages
   }
   const door = v.b.beat === "b4-the-door" ? <ChalkDoor career={career} best={Number(arcsOf(career)[v.b.arc]?.v.best ?? 0)} nights={Number(arcsOf(career)[v.b.arc]?.v.nights ?? 0)} cut={personInfo(career, v.b.cast.kitman ?? "")?.pool?.stills?.cut} /> : undefined;
   void node; void setCareer;
-  // A talk in person: his drawn still where one is of this place (the kit man on pitch two), else the
-  // place itself, drawn, with him in it (walking up, or already behind the counter).
+  // No 3D here (3D off on this page, or the place has none yet: places.ts `need`): the kit man's own
+  // still where it is of this place, else no picture at all. Never a flat drawn stand-in.
   const still = door || v.live.event.template !== "talk-scene" ? undefined : stillFor(v.b, career, place.def.kind);
-  const drawn = !door && !still && v.live.event.template === "talk-scene" ? <PlaceScene kind={place.def.kind} look={hisLook} walk={!place.def.seated} /> : undefined;
-  return <Telltale key={v.live.id} career={v.picked ? career : v.before} live={v.live} clock="off" backdropZoom={1} keepColour face={<StoryFace career={career} id={v.b.cast[v.live.event.speaker ?? ""] ?? ""} size={124} />} backdrop={still} world={door ?? drawn}
-    story={{ ...storyProps, note: v.live.event.template === "talk-scene" ? placeNote(place.def.label) : storyProps.note }} afterExtra={after} onChoose={story.talkChoose} picked={v.picked} onContinue={story.next} />;
+  return <Telltale key={v.live.id} career={v.picked ? career : v.before} live={v.live} clock="off" backdropZoom={1} keepColour face={<StoryFace career={career} id={v.b.cast[v.live.event.speaker ?? ""] ?? ""} size={124} />} backdrop={still} world={door}
+    story={{ ...storyProps, note: v.live.event.template === "talk-scene" ? placeNote(place.def.area ? place.def.label : `${place.def.label} (no 3D yet)`) : storyProps.note }} afterExtra={after} onChoose={story.talkChoose} picked={v.picked} onContinue={story.next} />;
 }

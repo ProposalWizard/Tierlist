@@ -18,7 +18,7 @@ async function shot(name) {
   console.log("saved", name);
 }
 const open = async (n) => {
-  await page.goto(`${B}/star-talk3d-dev?play=${n}&shot=1`, { waitUntil: "domcontentloaded", timeout: 240000 });
+  await page.goto(`${B}/star-talk3d-dev?play=${n}&shot=1&visit=crowd1`, { waitUntil: "domcontentloaded", timeout: 240000 });
   await page.waitForSelector("[data-telltale]", { timeout: 180000 });
 };
 const at3d = (t) => page.waitForFunction((tt) => window.__talk3dReady === true && (window.__talk3dT ?? 0) >= tt, t, { timeout: 240000 }).catch(() => console.log("3D not ready by", t));
@@ -44,9 +44,11 @@ if (want("den")) {
   await hold(6); await at3d(6); await page.waitForTimeout(1500); await shot("den-on-the-training-ground");
   await hold(null);
 }
-if (want("canteen")) { await open(1); await page.waitForTimeout(3200); await shot("canteen-talk"); }
-if (want("home")) { await open(2); await page.waitForTimeout(3200); await shot("home-talk"); }
-if (want("video")) { await open(3); await page.waitForTimeout(1500); await shot("video-call-driving"); }
+const place3d = (k, extra = 8000) => page.waitForFunction((kk) => window.__place3dReady === kk || window[kk] === true, k, { timeout: 300000 }).then(() => page.waitForTimeout(extra)).catch(() => console.log(k, "not ready"));
+if (want("canteen")) { await open(1); await place3d("__world3dTalkReady", 9000); await shot("canteen-talk"); }
+if (want("home")) { await open(2); await place3d("__home3dTalkTo", 7000); await shot("home-talk"); }
+if (want("video")) { await open(3); await at3d(1); await page.waitForTimeout(12000); await shot("video-call-driving"); }
+if (want("text")) { await open(9); await page.waitForSelector("[data-telltale], [data-story-card]", { timeout: 120000 }); await place3d("__home3dTalkReady", 9000); await shot("text-at-home"); }
 if (want("office")) { await open(4); await page.waitForFunction(() => window.__office3dReady === true, null, { timeout: 240000 }).catch(() => console.log("office not ready")); await page.waitForTimeout(3000); await shot("office-3d"); }
 if (want("tunnel")) { await open(5); await at3d(5); await shot("3d-beat"); }
 if (want("transition")) {

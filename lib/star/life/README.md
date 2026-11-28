@@ -245,9 +245,9 @@ Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It
 - An ending on a board, sheet or contract screen can carry a real effect: `playAs: { pos, matches }`
   (career.playAs, then back), `pick: { as: "start" | "bench", matches }` (selection.ts), `contract:
   { years, wagePct }` (career.contract). Screens: `components/star/life/GameScreens.tsx`.
-- The place word picks the picture (`places.ts`): a 3D set where one IS that place, else a drawn place
-  with the person in it. `tests/star/lifePlaces.mts` fails if more than 5 beats show the wrong place.
-  A new place word needs a row there.
+- The place word picks the real 3D area (`places.ts`): a cut-scene set, Office3D, your house (Home3D),
+  the compound's grounds / canteen / reception / gym, or your car (Drive3D). Never a flat drawn scene:
+  `tests/star/lifePlaces.mts` fails on one, and on a place word with no row. A new place word needs a row.
 - A cut scene can follow a 3D talk in the same scene: `talk3d.ts withCutScene` (job I writes the cut scenes).
 ### 6. The story world's words (job B, 28 Nov 2026; `docs/plans/STORY_WORLD_PLAN.md` parts 1-4)
 

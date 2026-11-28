@@ -59,11 +59,11 @@ export const PLACES: PlaceDef[] = [
   { kind: "reception", label: "Reception", depicts: /^(compound|club|training):(corridor|reception|stairs)$/, area: { kind: "world", place: "reception" } },
   { kind: "compound-outside", label: "The training ground car park", depicts: /^(compound|club|training):(car-park|gate|bus-stop)$/, area: { kind: "world", place: "compound" } },
   { kind: "stadium", label: "The ground", depicts: /^(stadium|ground|away):(pitch|stand|main-stand|corner|directors-box|stadium|ground)$/, area: dir("pitch", "floodlit-night") },
-  { kind: "training-ground", label: "The training ground", depicts: /^training:|^compound:(pitch-\d|hill)|^club:(pitch-two|academy)$/, area: dir("training-ground", "golden-hour") },
+  { kind: "training-ground", label: "The training ground", depicts: /^training(:|$)|^compound:(pitch-\d|hill)|^club:(pitch-two|academy)$/, area: dir("training-ground", "golden-hour") },
   { kind: "park-pitch", label: "The pitch at the park", depicts: /^town:(rec|cage-pitch)|^park:/, area: dir("training-ground", "overcast") },
   { kind: "garden", label: "The garden", depicts: /^home:garden$/, area: dir("garden", "golden-hour") },
   { kind: "house", label: "Your house", depicts: /^home(:(sofa|kitchen|mums|dads|mums-kitchen|bed|door|driveway|hall))?$|pals-house|bungalow/, area: { kind: "home" } },
-  { kind: "car", label: "In the car", depicts: /^driving(:motorway)?$|^town:(car|carwash)$/, area: { kind: "drive" } },
+  { kind: "car", label: "In the car", depicts: /^driving(:motorway)?$|^road$|^town:(car|carwash)$/, area: { kind: "drive" } },
   // no 3D area yet
   { kind: "kit-room", label: "The kit room", depicts: /kit-room|boot-room|:shed|mower-shed/, area: null, need: "a kit room / boot room in the compound building (the compound chat: lib/star/world3d/roomsPlan.ts has reception and canteen only)" },
   { kind: "physio-room", label: "The physio room", depicts: /physio-room/, area: null, need: "a physio room in the compound building (the compound chat)" },

@@ -82,10 +82,19 @@ function HomeTalk3D({ career, personId }: { career: CareerState; personId: strin
       <Home3D career={guestCareer} onBack={() => {}} embedded chrome={false} living house="new"
         onReady={(c) => {
           ready("__home3dTalkReady");
-          // the guest's room: the living house puts its first guest in the studio, else the lounge
+          (window as unknown as { __home3dCtrl?: unknown }).__home3dCtrl = c; // test pages: the stills driver reads it
+          // the house's own visitors (lib/star/life/dayPlan.ts): he is round, in the lounge (the test page asks
+          // for it with ?visit=crowd1, the house's own switch); you go in and walk up to him (houseLife's talk shot)
           const ids = c.rooms().map((r) => r.id);
-          const room = ids.includes("studio") ? "studio" : ids.includes("lounge") ? "lounge" : ids[0];
-          if (room && c.room() !== room) void c.goToRoom(room);
+          const room = ids.includes("lounge") ? "lounge" : ids[0];
+          void (async () => {
+            if (room && c.room() !== room) await c.goToRoom(room);
+            if (!personId) return;
+            for (let i = 0; i < 24; i++) {
+              if (c.tapThing?.(`guest-mate:${personId}`)) { (window as unknown as { __home3dTalkTo?: boolean }).__home3dTalkTo = true; return; }
+              await new Promise((r) => window.setTimeout(r, 700));
+            }
+          })();
         }} />
     </div>
   );

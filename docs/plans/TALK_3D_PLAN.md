@@ -44,37 +44,46 @@ effects; each can take an effect the same way.
 Playable: `/star-life-dev` → "How each talk is shown" (four buttons, any beat, the line showing
 what really changed; "Saturday" plays a match and counts the board and the sheet down).
 
-## 3. Where each talk happens (Harry, 28 Nov: "I don't know why there's just this image of a tree on 95% of the stories")
+## 3. Every scene in FULL 3D (Harry, 28 Nov: "just needs everything to be in FULL 3D")
 
-The tree came from `stillFor()` in StoryPlayer.tsx: every beat not in a stadium fell back to
-`bg-garden-dusk.webp`. Now every talk is shown in the place its words name (`lib/star/life/places.ts`):
+No flat drawn scenes anywhere (the drawn places of the morning are deleted; the empty garden and
+stadium stills are no longer used as stand-ins). The place word picks the real 3D AREA
+(`lib/star/life/places.ts`), each an existing 3D system imported read-only:
 
-| Shown as | Talk beats | How |
+| 3D area | Places | What it is |
 |---|---|---|
-| The training ground | 219 | 3D set (the cut-scene director's), else drawn |
-| Your living room | 44 | drawn |
-| The car park | 41 | drawn |
-| The ground (stadium) | 39 | 3D set |
-| The dressing room | 30 | 3D set |
-| The office | 28 | Office3D (the manager) / 3D set |
-| The tunnel | 21 | 3D set |
-| Inside the club 17 · kit room 17 · physio room 15 · kitchen 13 · canteen 12 · café 11 · hotel 10 · street 9 · park pitch 9 · pub 6 · front door 6 · yard 5 · team coach 5 · car 4 · hall 3 · ward 2 · bedroom 1 · studio 1 · garden 1 | | drawn (the park pitch: 3D set) |
+| The cut-scene director's sets (`talk3d.ts` + `TalkWorld3D.tsx`) | training ground, park pitch, dressing room, tunnel, the stadium, the office (not the manager), the garden | he walks up to you, the talk camera, the hand-over to a cut scene |
+| `Office3D.tsx` | the manager in an office | the live talk stage that already existed |
+| `Home3D.tsx` (+ its living house `houseLife`, visitors from `dayPlan`) | your house (living room, kitchen, bedroom, front door, hall, a mate's house) | the person comes in as the house's own visitor; you walk up to him (`tapThing`) |
+| The world kit (`world3d/testScene.ts`): the compound grounds, its canteen and reception rooms, the gym | training-ground car park and gate, canteen, reception / corridor / stairs, the gym | the person is one of the place's people; you walk up to him (`tapId`) |
+| `Drive3D.tsx` | in the car, the road | you in your car on the road |
 
-`tests/star/lifePlaces.mts` fails if more than 5 beats show a place their words do not name (today: 0)
-or the garden for anything but the garden, and prints the table above. `training:corridor` (176
-beats, the writers' word for "at training") is shown as the training ground.
+- **Calls, texts, letters, posts** show you in the 3D place you are in when it reaches you (the
+  house, the car, the compound…) with the words over it.
+- **Video calls** (20): the caller as a real 3D person in his own place (the director's set: an office
+  for the agent, the training ground for the club's people, outside his house for family) filling
+  the phone; you small in the corner in your 3D house or 3D car.
+- **Women** (mum, partner, sister, the physio, the reporter, the kid fan, the neighbour) have no 3D
+  body yet: their scenes show the real 3D place with you in it, without her (70 in-person scenes),
+  and their calls stay voice calls.
 
-- **3d beats**: 162 get a real 3D person in a real 3D set; 212 are drawn (no 3D set for that place,
-  or a woman: no woman's 3D body yet). Drawn places (`PlaceScene.tsx`) have the person in them,
-  walking up to you, or already behind the canteen hatch.
-- **The manager in his office** plays on the existing live talk stage, `components/star/Office3D.tsx`
-  (Harry: "build on THAT"), read-only: the camera follows whoever talks.
-- **Everywhere else in 3D** (`talk3d.ts` + `TalkWorld3D.tsx`): the same stage pattern and camera rule
-  (over your shoulder at him while he talks, over his at you when you answer), on the cut-scene
-  director's sets. He walks up to you first (Den: across the training ground, from 5 m away).
-- **Video calls** (`VideoCall.tsx`): a call from someone close when you are driving or at home: his
-  face fills the top, you small in the corner with the car or your living room behind you. 33 of 82
-  calls; plain voice calls and texts for the rest.
+`tests/star/lifePlaces.mts` fails if any scene would show a flat drawn backdrop, if a place word
+has no row, or if the garden shows for anything but the garden; it prints the scenes per 3D area
+and every place with no 3D area yet (shown with no picture, never drawn):
+
+| No 3D area yet | Scenes | Needs |
+|---|---|---|
+| Outside the stadium (its car park, turnstiles) | 16 | the stadium from outside |
+| The kit room / boot room | 14 | a room in the compound building (the compound chat) |
+| A café / shop | 9 | a high-street café |
+| A street | 8 | a town street (the drive's road could stop in one) |
+| The physio room | 8 | a room in the compound building |
+| The team hotel | 7 | a hotel room and lobby |
+| A pub / social club | 6 | a pub room (the one casino beat could use Casino3D) |
+| The team coach | 4 | the coach's inside |
+| The players' lounge | 3 | the stadium's lounge |
+| A yard / kart track | 3 | an outdoor yard |
+| A ward | 2 · a studio 1 · a hall 1 | those rooms |
 
 ## 4. The hand-over to a cut scene (Harry: "the 3D scenes can transition into cut scenes")
 
@@ -102,10 +111,10 @@ that beat, or a fade: the office stage is not the director.
 
 | Gap | Today | Needs | From |
 |---|---|---|---|
-| Women have no 3D body | Their beats are drawn (88 of the 3d beats) | A woman's body and heads on the people layer | the 3D / people chat |
+| Women have no 3D body | Her place in 3D with you in it, not her (70 scenes) | A woman's body and heads on the people layer | the 3D / people chat |
 | His own look | Cast from his role's presets by his id (the same man every time; Sol reads younger than 60) | `castAll` (`cutscene/casting.ts`) keeping a `look.people` the script passes | the cut-scene owner |
-| The house, the canteen, the car, the pub in 3D | Drawn | 3D places (the house is Home3D/houseLife: another chat's) exposing "two people talk here" | the Home3D chat; a new place for the rest |
-| The compound | The director's training ground | The compound place (not on this branch yet) | the compound chat |
+| Talking at the house | The visitor is asked for by the test page's `?visit=crowd1` (the house's own switch) | A day-plan visit a story can ask for ("he's round tonight") | the visitors chat (dayPlan.ts) |
+| The rooms above | No picture | A 3D room each (table above) | the compound chat, the drive chat, new places |
 | Talk lines wait for the walk | The words show while he is still walking | Telltale's "asking" delay set from `talk.intro` | job H, next |
 | Office framing | Office3D's own shot puts his face mid-screen, under the words | A phone shot in Office3D (not edited here) | the Office3D owner |
 

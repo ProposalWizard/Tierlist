@@ -188,9 +188,9 @@ export default function LifeTestPage() {
   plainRef.current = plainCards;
   const rng = useRef(mulberry32(20261120));
   const [diceOk, setDiceOk] = useState(true);
-  // How each talk is shown (job H): game screens and phone beats on by default here; 3D talks on ask.
+  // How each talk is shown (job H): game screens, phone beats and full 3D on by default here (?talk3d=0 turns 3D off).
   const [stages, setStages] = useState(true);
-  const [talk3d, setTalk3d] = useState(false);
+  const [talk3d, setTalk3d] = useState(true);
   const [stageArc, setStageArc] = useState("arc-left-back");
   const [stageBeat, setStageBeat] = useState("oop-1-ask");
   const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => toast(t), allowDice: diceOk });
@@ -330,7 +330,7 @@ export default function LifeTestPage() {
     const ck = q.get("clock"); if (ck === "normal" || ck === "long" || ck === "off") { writeClock(ck); setClock(ck); } else setClock(readClock());
     if (q.get("screens") === "card") setPlainCards(true);
     if (q.get("stages") === "0") setStages(false);
-    if (q.get("talk3d") === "1") setTalk3d(true);
+    if (q.get("talk3d") === "0") setTalk3d(false);
     const bt = q.get("beat"); if (bt && bt.includes(":")) { const [a, b] = bt.split(":"); setStageArc(a); setStageBeat(b); const k = c; setTimeout(() => story.act.openAt(a, b, k), 0); }
     // ?story=<arc id> starts a story now; &beat=<beat id> opens that beat (the games' screens).
     const st = q.get("story");

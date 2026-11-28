@@ -599,17 +599,19 @@ export const ADMIN_GUIDES = {
   },
   "/star-talk3d-dev": {
     title: "Story talks in 3D",
-    what: "Story beats in their real places: the person walks up to you in 3D, the canteen, your living room, a video call in the car, a phone call leading to a meeting, a talk that turns into a cut scene, and the gaffer's tactics board. Stories stay off in the real game.",
+    what: "Story beats in their real 3D places: the person walks up to you on the training ground, in the compound's canteen, in your house; a video call with you in your car; a text in your house; a phone call leading to a meeting; a talk that turns into a cut scene; the gaffer's tactics board. Stories stay off in the real game.",
     buttons: [
       { group: "The list (right)", items: [
-        ["Den walks up (3D, training ground)", "The kit man's first beat: he walks over the training ground to you, then talks."],
-        ["The canteen / At home", "Drawn places (no 3D place there yet) with the person in them."],
-        ["Video call while driving", "His face full screen, you small in the corner in your car."],
-        ["The gaffer's office (3D)", "The manager's office stage that already existed, inside a story."],
-        ["The tunnel (3D)", "Their centre half, over your shoulder."],
+        ["Den walks up (training ground)", "The kit man's first beat: he walks over the training ground to you, then talks."],
+        ["The canteen", "The compound's own 3D canteen; you walk up to him."],
+        ["At home", "Your real 3D house; your dad is round and you walk up to him."],
+        ["Video call while driving", "Him in 3D in his office filling the phone; you small in the corner in your 3D car."],
+        ["The gaffer's office", "The manager's office stage that already existed, inside a story."],
+        ["The tunnel", "Their centre half walks up to you, over your shoulder."],
         ["Phone, then meet", "A call first; Continue opens the next beat of the same story, in person."],
         ["Talk → cut scene (hand-over)", "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves. A stand-in handshake until the real cut scenes are in."],
         ["Left back: the tactics board", "Say yes and you really play left back next match."],
+        ["A text, at home", "A letter / text reaching you: you in your 3D house with it."],
       ] },
       { group: "The phone (left)", items: [
         ["An answer", "Your reply. In 3D the camera turns to you once you answer."],
@@ -618,8 +620,8 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. A sample career, new each time the page loads."],
     inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
-    needs: ["A phone that runs 3D; without it a beat shows its drawn place. Women have no 3D body yet, so their beats are drawn (docs/plans/TALK_3D_PLAN.md)."],
-    dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); drawn places PlaceScene.tsx; video calls VideoCall.tsx; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
+    needs: ["A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
+    dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
   },
   "/star-life-dev": {
     title: "Living world",
@@ -684,7 +686,7 @@ export const ADMIN_GUIDES = {
         ["A moment in a match", "A beat in the middle of a match, over the scoreboard and the minute."],
         ["Any beat / Open this beat", "Pick any story and beat (each says 3d, phone or screen) and open it now, starting the story if needed."],
         ["Screens and phone", "On: screen beats show their game screen and phone beats show as messages. Off: everything on the old stills."],
-        ["3D talks", "On: a 3d beat shows you and the person face to face in 3D (men only for now). Off by default here; the 3D page is /star-talk3d-dev."],
+        ["3D talks", "On: every scene in its real 3D place (the person in it, or you with your phone). Off: no picture (never a drawn one). The 3D page is /star-talk3d-dev."],
         ["The line under it", "What the screens really changed: the position you play, next match's pick and your contract. 'Saturday' plays a match and counts them down."],
       ] },
       { group: "Stories with a game", items: [

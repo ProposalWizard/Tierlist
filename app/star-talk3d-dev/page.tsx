@@ -32,15 +32,16 @@ import type { FactOverride } from "@/lib/star/life/facts";
 
 /** What the page plays: a beat, or a beat and then the next one (the phone leading to a meeting). */
 const PLAYS: { label: string; arc: string; beat: string; then?: string; note: string; cut?: boolean }[] = [
-  { label: "Den walks up (3D, training ground)", arc: "arc-hundred-balls", beat: "b1-the-offer", note: "The kit man's first beat: he walks over to you on the training ground." },
-  { label: "The canteen", arc: "arc-the-crumble", beat: "cru-1-bowl", note: "Behind the hatch (drawn: there is no 3D canteen yet)." },
-  { label: "At home", arc: "arc-dads-last-note", beat: "dln-1-book", note: "Your dad in your living room (drawn: the house is another chat's 3D place)." },
-  { label: "Video call while driving", arc: "arc-unsettled", beat: "agl-1-call", note: "His face full screen, you small in the corner, in your car." },
-  { label: "The gaffer's office (3D)", arc: "arc-brothers-trial", beat: "bro-2-gaffer", note: "Asking the gaffer for your brother's trial, in his office." },
-  { label: "The tunnel (3D)", arc: "arc-the-tunnel", beat: "tun-1-tunnel", note: "Their captain walks up to you in the tunnel." },
-  { label: "Phone, then meet (phone → 3D)", arc: "arc-brothers-trial", beat: "bro-1-ask", then: "bro-2-gaffer", note: "Your brother rings at ten at night; then you go and see the gaffer." },
+  { label: "Den walks up (training ground)", arc: "arc-hundred-balls", beat: "b1-the-offer", note: "The kit man's first beat: he walks over the training ground to you, then talks." },
+  { label: "The canteen", arc: "arc-bar-for-breakfast", beat: "brk-1d-deep", note: "The compound's own 3D canteen; you walk up to him." },
+  { label: "At home", arc: "arc-dads-last-note", beat: "dln-1-book", note: "Your real 3D house; your dad is round." },
+  { label: "Video call while driving", arc: "arc-unsettled", beat: "agl-1-call", note: "Him in 3D in his office; you small in the corner, in your 3D car." },
+  { label: "The gaffer's office", arc: "arc-brothers-trial", beat: "bro-2-gaffer", note: "The manager's office stage, inside a story." },
+  { label: "The tunnel", arc: "arc-the-tunnel", beat: "tun-1-tunnel", note: "Their centre half walks up to you in the tunnel." },
+  { label: "Phone, then meet", arc: "arc-brothers-trial", beat: "bro-1-ask", then: "bro-2-gaffer", note: "Your brother video-calls you at home; then you go and see the gaffer." },
   { label: "Talk → cut scene (hand-over)", arc: "arc-the-tunnel", beat: "tun-1-tunnel", cut: true, note: "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves, no black. (A stand-in handshake until job I's cut scenes are in.)" },
   { label: "Left back: the tactics board", arc: "arc-left-back", beat: "oop-1-ask", note: "Say yes and you really play left back next match." },
+  { label: "A text, at home", arc: "arc-hundred-balls", beat: "b6b-letter", note: "You in your 3D house with your phone." },
 ];
 
 function sample(): CareerState {
