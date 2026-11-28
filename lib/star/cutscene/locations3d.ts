@@ -13,9 +13,10 @@ import type { Quality3d } from "../three3d/quality";
 import { buildStadium, type Stadium } from "../style3d/stadium";
 import { DESK, PRESS_DESK_TOP, PRESS_SEATS, PRESS_SEAT_TOP, PRESS_SEAT_LIFT } from "./presets/locations";
 import { rng } from "./math";
+import { buildTransitionSet } from "./transitionSets";
 
-export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean }
-export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void }
+export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean; /** The script's set.options (the transition sets: car, tier). */ options?: Record<string, string | number | boolean> }
+export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void; /** Pieces still loading (the transition sets' trees): the director waits for them. */ ready?: Promise<void> }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 
@@ -38,6 +39,7 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
   const light = (l: any, x: number, y: number, z: number) => { l.position.set(x, y, z); G.add(l); return l; };
   const L = o.lamps;
   let stadium: Stadium | null = null;
+  let setReady: Promise<void> | undefined;
   const R = rng(o.seed + 7);
   void cyl;
 
@@ -278,6 +280,11 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
       for (const s of [-1, 1]) box(0.8, 1.4, 14, s * 7, 0.7, 4, mat("#2f5d34"));
       box(1.6, 0.06, 0.45, -2.5, 0.45, 2, mat("#7a5230"));
     }
+  } else if (id === "driveway" || id === "car-bay" || id === "front-door") {
+    // the transition clips' sets (lib/star/transitions): your drive, your bay at training, your front door
+    const ts = buildTransitionSet(T, kit, id, o);
+    G.add(ts.group); disp.push(ts);
+    setReady = ts.ready;
   } else if (id === "airport") {
     plane(20, 20, 0, 0, 0, -Math.PI / 2, 0, mat("#c9c6bf", { rough: 0.35 }));
     plane(20, 6, 0, 3, -7, 0, 0, mat("#9fb8c8", { transparent: true, opacity: 0.55 }));
@@ -293,7 +300,7 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
     light(new T.PointLight("#fff4e0", 2.4 * L.intensity, 14, 1.2), 0, 4.5, 0);
   }
   return {
-    group: G, stadium,
+    group: G, stadium, ready: setReady,
     update(t, dt) { for (const u of updaters) u(t); stadium?.update(dt, t); },
     dispose() { for (const d of disp) d.dispose?.(); },
   };

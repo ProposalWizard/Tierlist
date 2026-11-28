@@ -16,6 +16,9 @@ import type { Signature } from "./signature";
 import { signatureAt } from "./signature";
 import { rng, hashStr } from "./math";
 import { realBallCanvas } from "../three3d/realBall";
+import * as transitionPlan from "../transitions/plan";
+
+const require_plan = () => transitionPlan;
 
 export interface PropObj {
   spec: PropSpec;
@@ -31,14 +34,19 @@ export interface PropObj {
   setInk?: (u: number, stamped?: boolean) => void;
   /** Animate (a flag waving, a bottle's spray) from t. */
   update?: (t: number) => void;
+  /** A prop built from a file (your car): resolves once its pieces are in its group. The director waits for it. */
+  ready?: Promise<void>;
   dispose(): void;
 }
+
+/** What a prop built from a file needs (your car: the scene's loader, a key its parts are shared under, Low's light copy). */
+export interface PropEnv { loader: unknown; key: string; low: boolean }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 
 export interface PropText { club: string; player: string; surname: string; manager: string; number: number; rows: [string, string][]; shirt: string; trim: string }
 
-export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, sig?: Signature): PropObj {
+export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, sig?: Signature, env?: PropEnv): PropObj {
   const g = new T.Group();
   g.name = `prop:${spec.id}`;
   const disp: any[] = [];
@@ -122,9 +130,12 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
       mesh(new T.CylinderGeometry(0.05, 0.06, 0.08, 24), mat("#1b1b1f", { rough: 0.3 }), 0, -0.02, 0);
       mesh(new T.CylinderGeometry(0.018, 0.03, 0.12, 16), m, 0, 0.08, 0);
       mesh(new T.SphereGeometry(0.075, 24, 16), m, 0, 0.21, 0);
+      // (spec.scale: the main menu's Golden Ball, held at the real one's size; the hold reads the scale)
+      if (spec.scale) g.scale.setScalar(spec.scale);
       return { ...base, grip: "grip", handles: { L: [0.05, -0.02, 0], R: [-0.05, -0.02, 0], grip: [0, 0, 0] } };
     }
-    const m = k === "trophy-league" ? silver() : silver();
+    // (color "gold": the game's opening, the app icon's gold cup)
+    const m = spec.color === "gold" ? gold() : silver();
     const accent = gold();
     const prof = k === "trophy-cup"
       ? [[0.001, -0.17], [0.075, -0.17], [0.075, -0.14], [0.05, -0.12], [0.03, -0.06], [0.03, 0.0], [0.06, 0.04], [0.12, 0.12], [0.15, 0.24], [0.155, 0.31], [0.14, 0.33], [0.001, 0.33]]
@@ -234,6 +245,38 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
         pa.needsUpdate = true;
       },
     };
+  }
+
+  // ── the transition clips (lib/star/transitions/plan.ts) ──
+  if (k === "car" || k === "car-door") {
+    // your real car, and its driver's door on its hinge (carProp.ts): one load shared by the two
+    const id = (spec.label ?? "hatch") as import("../drive3d/cars").DriveCarId;
+    const { CAR_FIT, doorHandle } = require_plan();
+    const f = CAR_FIT[id] ?? CAR_FIT.hatch;
+    const L = f.door.z0 - f.door.z1;
+    const handles: Record<string, [number, number, number]> = k === "car-door"
+      ? { grip: [0, 0, 0], handle: doorHandle(f) as [number, number, number], inner: [0.12, f.height * 0.55, -L + 0.3], edge: [0.2, f.height * 0.6, -L + 0.06] }
+      : { grip: [0, 0, 0] };
+    const ready = env
+      ? import("./carProp").then(({ carParts }) => carParts(T, env.loader, id, env.low, env.key)).then((parts) => { g.add(k === "car" ? parts.body : parts.door); })
+      : Promise.resolve();
+    return { ...base, handles, ready, dispose() { base.dispose(); g.traverse((o: any) => { if (o.isMesh && o.geometry && o.name !== "keep") o.geometry.dispose?.(); }); } };
+  }
+  if (k === "house-door") {
+    // your house's front door (plan.ts FRONT_DOORS by tier): origin the hinge on the wall's inside face, the door along +x
+    const { FRONT_DOORS, frontHandle, DOOR_T } = require_plan();
+    const d = FRONT_DOORS[(spec.label ?? "starter") as keyof typeof FRONT_DOORS] ?? FRONT_DOORS.starter;
+    const paint = mat(d.door, { rough: 0.55 }), frame = mat(d.frame, { rough: 0.5 }), metal = mat("#c9a14a", { metal: 0.7, rough: 0.3 });
+    const w = d.width - 0.02, h = d.height - 0.02;
+    mesh(new T.BoxGeometry(w, h, DOOR_T), paint, w / 2 + 0.01, h / 2 + 0.005, -DOOR_T / 2);
+    // four raised panels on the outside, and a glass light at the top on the bigger houses
+    for (const [px, py] of [[0.27, 0.27], [0.73, 0.27], [0.27, 0.7], [0.73, 0.7]]) mesh(new T.BoxGeometry(w * 0.36, h * 0.3, 0.012), frame, w * px + 0.01, h * py, -DOOR_T - 0.006);
+    const hd = frontHandle(d);
+    mesh(new T.BoxGeometry(0.13, 0.025, 0.03), metal, hd[0] - 0.03, hd[1], hd[2] + 0.035);
+    mesh(new T.CylinderGeometry(0.012, 0.012, 0.05, 10), metal, hd[0] + 0.03, hd[1], hd[2] + 0.06).rotation.x = Math.PI / 2;
+    // a letterbox
+    mesh(new T.BoxGeometry(0.26, 0.05, 0.01), metal, w / 2, 0.95 * h * 0.55, -DOOR_T - 0.008);
+    return { ...base, handles: { grip: [0, 0, 0], handle: hd as [number, number, number] } };
   }
 
   if (k === "chair") {

@@ -2588,6 +2588,18 @@ export const ADMIN_GUIDES = {
           ["A first-load name", "Opens the game's first-load opening full screen and holds it (it is drawn by the server in the game, so it opens as its own page here). Use the browser's back to return."],
           ["Tap as it lands (keepie-uppies, after 4 s)", "Optional: tap when the ball lands on your boot. Perfect / Good / Early / Late, and a run of good taps is counted. Nothing is needed to enjoy it."],
           ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id."],
+          ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH the crowd's cheer (a tap is what lets a browser make a sound; Settings → Sound effects off = no cheer). v=boot-trophy-roar starts on the roar. Nothing is saved."],
+          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Which one the game plays is one line in lib/star/loading/pick.ts (FIRST_LOAD_LOOK: the icon since 28 Nov 2026, 14:05); the one marked (game) is the one playing."],
+        ],
+      },
+      {
+        group: "Main menu (after the opening's Tap to start)",
+        items: [
+          ["No save yet / Non-league, season 1 / Championship, an FA Cup / Premier League, a League Cup / Premier League, Golden Ball", "Opens the game's main menu full screen for that made-up career, so each look can be seen: the app icon's cup (no save), a floodlit ground at dusk (non-league or on trial), a stadium at golden hour (Championship, League One, League Two), the packed golden stadium (Premier League), the stadium at night with gold light (a Golden Ball won). Your club's colours light the stands, hang on two banners and are on the scarves; what you have won stands on a lit plinth. Use the browser's back to return."],
+          ["Continue / Load / New career / Settings / Hall of Fame / Tutorial (on the menu)", "Here they only show a note at the top saying where they would go (nothing is saved). Load opens the real saves list, with a pretend save 3 on another device. Credits opens the credits."],
+          ["?bare=1&menu=legend&sheet=load (in the address)", "That menu with Load already open, for stills. menu is one of none, nonleague, championship, premier, legend."],
+          ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
+          ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
         ],
       },
     ],
@@ -2597,11 +2609,12 @@ export const ADMIN_GUIDES = {
     inGame: [
       "Yes. Each 3D place (garden, house, shop, casino) shows its keepie-uppies while it is built; the 3D drills and the Crossbar Challenge show the drill board in the pitch box; the Golden Ball night and the season awards show the gala; a match with Match view 3D on shows the matchday programme or the tunnel while its 3D is built; and the first load of the game shows the opening while the game downloads. Each also covers the moment a screen's own file is still downloading the first time.",
       "The screen goes the moment the place is ready (a 0.2 s fade). A place that is ready at once never shows one.",
+      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (components/star/menu/MainMenu.tsx). Continue is one more tap into Home. The Old UI keeps its own start.",
     ],
     needs: [
       "The backdrops are real stills of the game's 3D places (public/star/loading/*.webp). After a place's look changes, take them again: node scripts/loading-stills/shoot.mjs (dev server running), then commit them.",
     ],
-    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts",
+    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers; menuPlayer.ts what your player holds and the light per tier; menuPlayerLook.ts his look and the picture's key; menuPlayerRender.ts the picture, made once by the cut-scene director cut out; menuPlayerStore.ts where it is kept on the device), components/star/menu/MenuPlayer.tsx, tests/star/mainMenu.mts",
   },
   "/star-home3d-dev": {
     title: "3D Home",
@@ -2657,6 +2670,31 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Home3D.tsx (the screen, shared with the game's phase \"home-3d\") · app/star-home3d-dev/page.tsx · lib/star/home3d/{homes,rooms,roomBuild,look,trophies,outfits,wear,textures,scene}.ts · the cars and boots: public/star/home3d/*-lod.glb (light copies of the shop's generated models, tools/home3d/make_lods.mjs) · the body: lib/star/home3d/wear.ts (the Style A hook: setWearerBody)",
   },
 
+  "/star-transitions-dev": {
+    title: "Transition clips",
+    what: "Tiny cut scenes for the walk between 3D places, played while the next place loads (Harry, 28 Nov 2026). Garden → your car: you walk to your car on the drive, open the door, get in, it shuts. Your bay → out of the car: at the training compound the door opens, you get out and push it shut. Garden → your front door: up the path, the door opens, you step into your hallway. Each is your own player in what you wear there, with your barber's cut, cap and shades, in your own car (the one the drive loads) or at your own house's front door. Here they run on two made-up careers that differ in all of that.",
+    buttons: [
+      {
+        items: [
+          ["Career A / Career B", "Two made-up careers. A: a hoodie, a fade, a cap and sunglasses, no car bought (the Hatchback), the starter home. B: a shirt, cornrows and a beard, gold and silver chains, the Supercar, the Beach Villa."],
+          ["Transition clips: On | Off", "The same switch as Settings → \"Transition clips\" on this device. On by default here; in the career it is Off until switched on."],
+          ["Play ▶", "Plays that clip full screen, as the game would."],
+          ["Skip › (top right, during a clip)", "Ends the clip at once, from its first frame."],
+          ["?kind=…&career=a|b&play=1 (in the address)", "Plays one clip at once (for stills and films). &t=1.8 holds it at that second."],
+        ],
+      },
+    ],
+    saving: [
+      "Nothing is saved. The On | Off switch is kept on this device only (localStorage), never in the save.",
+      "Nothing here commits to the repo.",
+    ],
+    inGame: [
+      "Only while Settings → \"Transition clips\" is On (Off by default). Then: the garden's training gate plays Garden → your car before the drive (when the drive is on), the compound's door moment plays Your bay → out of the car, and the garden's house door plays Garden → your front door before the house.",
+    ],
+    needs: ["A phone or browser that runs 3D (WebGL)."],
+    dev: "lib/star/transitions/{plan,flag}.ts (the one builder and its per-clip data) · components/star/TransitionClip.tsx · lib/star/cutscene/{carProp,transitionSets}.ts (your car with its door on a hinge; the sets) · app/star-transitions-dev/page.tsx · tests/star/transitions.mts",
+  },
+
   "/star-drive3d-dev": {
     title: "The drive",
     what: "Driving, phases 1 and 2. You leave your garden gate, get in your car and drive to training: your street, a roundabout, a country lane, then the compound road. There it fades and the REAL training compound opens (the same as /star-world3d-dev?place=compound): the camera is low by the car park's barrier, the arm lifts, you swing into your bay in front of the crest board, the gate and the building, two team-mates by the gate turn to look, and on the door moment you are standing at your car's door. Walk to the gym door from there. A call may ring on the phone on the dash (a team-mate wants to borrow something, or your agent). The drive back ends at a fork: Home, Casino or Shop. Not in the career yet.",
@@ -2683,7 +2721,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved from this page. No career is touched. The steer choice and the 'In my career' switch are remembered on this device only (localStorage kib-drive-to-training)."],
     inGame: ["Off by default. With 'In my career: On', the career's garden training gate opens it (components/star/DriveToTraining.tsx, phase drive-3d); the events' effects are saved on the career through dilemmas.ts applyEffects. DRIVE_IN_GAME in lib/star/drive3d/careerFlag.ts turns it on for everyone."],
-    dev: "components/star/Drive3D.tsx · app/star-drive3d-dev/page.tsx · lib/star/drive3d/{route,car,drive,calls,events,cars,scene,rig,arrival}.ts · the arrival is drawn by lib/star/world3d/testScene.ts (opts.arrive) · stills: scripts/drive3d/arrival-shots.mjs · the cut cars: tools/cars/ (public/star/drive3d/) · stills: scripts/drive3d/event-shots.mjs · tests: tests/star/drive.mts, tests/star/driveArrival.mts, tests/star/driveEvents.mts",
+    dev: "components/star/Drive3D.tsx · app/star-drive3d-dev/page.tsx · lib/star/drive3d/{route,car,drive,calls,events,cars,scene,rig,arrival}.ts · the arrival is drawn by lib/star/world3d/testScene.ts (opts.arrive) · stills: scripts/drive3d/arrival-shots.mjs · the cut cars: tools/cars/ (public/star/drive3d/) · stills: scripts/drive3d/event-shots.mjs · tests: tests/star/drive.mts, tests/star/driveArrival.mts, tests/star/driveEvents.mts · the neighbourhood round the road: lib/star/neighbourhood/ (?nb=0 the old open fields, ?area=city-suburb|lower-league-town|leafy-suburb, ?mapseed=N), stills scripts/drive3d/neighbourhood-shots.mjs, test tests/star/neighbourhood.mts",
   },
 
   "/star-world3d-dev": {

@@ -55,6 +55,19 @@ export interface DirectorOptions {
   def?: StyleDef;
   /** Settings → Look → "Cut-scene camera": New runs the film pass (cinema.ts) over the script; Old plays it as written. Default: the phone's setting. */
   camera?: CutsceneCameraLook;
+  /**
+   * Its own WebGL renderer, not the one every place shares (three3d/perf.ts acquireRenderer): the transition
+   * clips play OVER a place that is loading, and that place takes the shared one. Dropped on dispose.
+   */
+  ownRenderer?: boolean;
+  /** You, dressed by the places' own wearer (home3d/wear.ts WearInput, less outline/shadow): the transition clips. */
+  youWear?: unknown;
+  /**
+   * A CUT-OUT (the main menu's player, lib/star/menu/menuPlayerRender.ts; 28 Nov 2026): draw only these cast
+   * members and props on a clear background, on its own see-through renderer, with the low tier's direct draw
+   * (no post pass). The set, the sky and everyone else are still built (the light is theirs) but not drawn.
+   */
+  cutout?: { keep: string[] };
 }
 
 export interface Director {
@@ -130,6 +143,21 @@ export const GROUND = { knee: 0.055, toe: 0.018 } as const;
 export const CUT_LIGHT = { key: 0.82, fill: 1.3, rim: 0.6, flatten: 0.04, exposure: 0.93, poster: 0.75, lift: 0.025 } as const;
 const IN_PLACE = new Set(["sitdown", "sitidle", "boss-sit", "slump_walk", "jog", "sprint", "dribble_run", "celebrate_safe"]);
 
+let directorSeq = 0;
+/** A renderer of its own (DirectorOptions.ownRenderer): the same settings as the shared one, dropped with the scene. */
+function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean; maxPixelRatio: number }, alpha = false) {
+  const r = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: alpha ? "low-power" : "high-performance", alpha });
+  r.outputColorSpace = T.SRGBColorSpace;
+  r.setPixelRatio(Math.min(prof.maxPixelRatio, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1));
+  const c = r.domElement;
+  c.style.display = "block"; c.style.width = "100%"; c.style.height = "100%"; c.style.touchAction = "none";
+  container.appendChild(c);
+  return {
+    renderer: r,
+    release: () => { r.setAnimationLoop(null); r.dispose(); r.forceContextLoss?.(); c.remove(); },
+  };
+}
+
 export async function createDirector(container: HTMLElement, written: CutsceneScript, o: DirectorOptions = {}): Promise<Director> {
   const newCam = (o.camera ?? cutsceneCameraLook()) === "new";
   const script: CutsceneScript = newCam ? filmPass(written) : written;
@@ -143,7 +171,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const C: Compiled = compileScript(script, career, script.source?.event);
   const club = career?.club ?? DEFAULT_CLUB;
 
-  const { renderer, release } = acquireRenderer(T, container, prof);
+  const { renderer, release } = o.ownRenderer || o.cutout ? ownRenderer(T, container, prof, !!o.cutout) : acquireRenderer(T, container, prof);
   const scene = new T.Scene();
   const root = new T.Group();
   scene.add(root);
@@ -176,7 +204,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   let mood = MOODS[script.set.mood];
 
   // ── the set ──
-  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night") });
+  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night"), options: script.set.options });
   root.add(set.group);
   /**
    * THE CAMERA-CLEAR RULE'S VIEW OF THE SET (20 Nov 2026: the signing's handshake insert sat inside the
@@ -211,6 +239,8 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const cast = new Map<string, Cast>();
   // everyone but you is cast from the people presets (casting.ts castAll): same id, same look
   const looks = castAll(C.cast, career);
+  // you as the place draws you (the transition clips): the places' own wearer, given by the screen
+  if (o.youWear && looks.has("you")) looks.get("you")!.wear = o.youWear;
   await Promise.all(C.cast.map(async (m) => {
     const look = looks.get(m.id)!;
     const actor = await people.create({ id: m.id, role: m.role, look, outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows });
@@ -257,12 +287,16 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if (!h) { h = heldPropOf(T, props.get(id)!); heldOf.set(id, h); }
     return h;
   };
+  // a prop built from a file (your car) shares its load under this scene's key (carProp.ts)
+  const propKey = `d${++directorSeq}`;
+  const propEnv = { loader, key: propKey, low: tier === "low" };
   const buildProps = () => {
     for (const p of Array.from(props.values())) { root.remove(p.group); p.dispose(); }
     props.clear(); heldOf.clear();
-    for (const s of script.props ?? []) { const p = buildProp(T, kit, s, txt, sig); props.set(s.id, p); root.add(p.group); }
+    for (const s of script.props ?? []) { const p = buildProp(T, kit, s, txt, sig, propEnv); props.set(s.id, p); root.add(p.group); }
   };
   buildProps();
+  await Promise.all([...Array.from(props.values()).map((p) => p.ready?.catch((e) => console.error("cut-scene prop failed", e))), set.ready?.catch(() => {})]);
 
   const fx = createFx(T, root, tier, script.seed ?? 1);
   const spot = new T.SpotLight("#fff1dc", 0, 18, 0.3, 0.6, 1.2); root.add(spot, spot.target);
@@ -1150,7 +1184,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     kit.apply(def);
     keyBase.clear(); keyCol.clear(); baseSun = null;
     root.remove(set.group); set.dispose();
-    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night") });
+    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night"), options: script.set.options });
     measureSolids();
     root.add(set.group);
     buildProps();
@@ -1183,12 +1217,29 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if (cs) { const an = anchors.get(cs.cur); if (an) { focus.x = an.a.pos[0]; focus.z = an.a.pos[2]; } }
     kit.update(1 / 30, camera, focus);
     set.update(tt, 1 / 30);
+    if (o.cutout) { drawCutout(o.cutout.keep); return; }
     kit.render(scene, camera);
     if (barTop.visible || fadeQ.visible) {
       const ac = renderer.autoClear; renderer.autoClear = false;
       renderer.render(ovScene, ovCam);
       renderer.autoClear = ac;
     }
+  };
+  /** DirectorOptions.cutout: only the kept people and props, on a clear background (the low tier's direct draw). */
+  const drawCutout = (keep: string[]) => {
+    const kept = new Set<any>();
+    for (const id of keep) (cast.get(id)?.actor.root ?? props.get(id)?.group)?.traverse((x: any) => kept.add(x));
+    const hidden: any[] = [];
+    scene.traverse((x: any) => { if ((x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.visible && !kept.has(x)) { x.visible = false; hidden.push(x); } });
+    const fog = scene.fog, bg = scene.background;
+    scene.fog = null; scene.background = null;
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = def.post.exposure;
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+    scene.fog = fog; scene.background = bg;
+    for (const x of hidden) x.visible = true;
   };
   const frame = () => {
     const now = performance.now();
@@ -1241,6 +1292,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       blobGeo.dispose(); blobMat.dispose(); blobTex.dispose();
       for (const p of Array.from(props.values())) p.dispose();
       set.dispose(); kit.dispose();
+      if (propKey) void import("./carProp").then((m) => m.dropCarParts(propKey));
       release(root);
       const w = window as any;
       if (w.__frameStep?.owner === api) delete w.__frameStep;
@@ -1251,7 +1303,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   (window as any).__cutscene = api;
   let dbgGrid: any = null;
   (window as any).__cutsceneDebug = {
-    camera, cast, props, rootAt: (id: string, t: number) => rootAt(C, id, t), pose: (s: number) => poseActors(clamp(s, 0, duration)),
+    camera, cast, props, T, renderer, rootAt: (id: string, t: number) => rootAt(C, id, t), pose: (s: number) => poseActors(clamp(s, 0, duration)),
     // a still from any camera at second s (the bench's close-ups: front / side / back of one actor); the script's own camera is not changed
     shoot(s: number, pos: Vec3, look: Vec3, fov = 30, hide: string[] = []) {
       renderer.setAnimationLoop(null); held = clamp(s, 0, duration);

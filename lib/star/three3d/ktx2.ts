@@ -14,6 +14,7 @@
  * The transcoder (three's own) is served from /star/three/basis/.
  */
 import type * as THREE from "three";
+import { deviceKind, currentDeviceInfo } from "./quality";
 
 /** The pictures that have a .ktx2 copy (paths under /star/; scripts/perf3d/ktx2-textures.mjs makes them). */
 export const KTX2_FILES = new Set([
@@ -132,9 +133,23 @@ export const KTX2_MODELS = new Set([
   "human3d/human.glb",
 ]);
 
+/**
+ * Packed twins of MODELS go to phones and tablets only (lag plan item E, 28 Nov 2026). A packed
+ * model is about 66% bigger to download but holds about a quarter of the graphics memory: on a
+ * phone memory runs out first, on a computer the download is the cost. So a computer loads the
+ * plain file (the original pictures). ?ktx2desktop=1: computers take the twins too, as before.
+ */
+export function packedModelsForThisDevice(): boolean {
+  try {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("ktx2desktop") === "1") return true;
+    return deviceKind(currentDeviceInfo()) !== "desktop";
+  } catch { return true; }
+}
+
 /** The packed twin's address for a model with one, when this phone can read it; else null. */
 export function ktx2ModelUrl(url: string): string | null {
   if (ktx2Off()) return null;
+  if (!packedModelsForThisDevice()) return null;
   const i = url.indexOf("/star/");
   if (i < 0) return null;
   const rel = url.slice(i + 6).split("?")[0];
