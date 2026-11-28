@@ -1,0 +1,97 @@
+{
+  "_about": "Byte budgets per 3D place and for the career's first download (lag plan item A, 28 Nov 2026). Read by scripts/size-guard.mjs inside npm run build: the build fails if a place's files or the first load go over. Ceilings only go DOWN: lower one when a place shrinks; raising one needs Harry, Mikey or Leo to say so (name who and why in the place's note). KB = 1024 bytes. A file and its packed twin (x.glb and x.ktx2.glb) count once, the bigger of the two: a phone downloads one of them.",
+  "measured": "2026-11-28",
+  "places": {
+    "garden": {
+      "files": [
+        "star/garden3d/"
+      ],
+      "budgetKB": 2800,
+      "note": "garden props, trees, horse, bird (its people and the shop character are counted under people)",
+      "measuredKB": 2644
+    },
+    "shop": {
+      "files": [
+        "star/shop3d/"
+      ],
+      "budgetKB": 18500,
+      "note": "45 shop items, the character, its clips, the Draco decoder",
+      "measuredKB": 17584
+    },
+    "casino": {
+      "files": [
+        "star/casino3d/",
+        "star/anims3d/casino.glb",
+        "star/anims3d/casino-ual.glb"
+      ],
+      "budgetKB": 250,
+      "note": "the room and the casino clips",
+      "measuredKB": 201
+    },
+    "house": {
+      "files": [
+        "star/home3d/"
+      ],
+      "budgetKB": 2200,
+      "note": "furniture, homes by level, home gyms",
+      "measuredKB": 2051
+    },
+    "drive": {
+      "files": [
+        "star/drive3d/"
+      ],
+      "budgetKB": 3950,
+      "note": "cars, road, roadside",
+      "measuredKB": 3719
+    },
+    "phone": {
+      "files": [
+        "star/phone3d/"
+      ],
+      "budgetKB": 350,
+      "note": "the 3D phone",
+      "measuredKB": 328
+    },
+    "signing": {
+      "files": [
+        "star/signing3d/"
+      ],
+      "budgetKB": 1500,
+      "note": "the signing scene",
+      "measuredKB": 1393
+    },
+    "people": {
+      "files": [
+        "star/people3d/",
+        "star/human3d/",
+        "star/onebody/",
+        "star/h3d/"
+      ],
+      "budgetKB": 28400,
+      "note": "every place's people: bodies, heads, clips (shared; fetched once)",
+      "measuredKB": 27039
+    },
+    "star-pass": {
+      "files": [
+        "star/star-pass/"
+      ],
+      "budgetKB": 16600,
+      "note": "the reward models and pictures",
+      "measuredKB": 15807
+    },
+    "decoders": {
+      "files": [
+        "star/three/"
+      ],
+      "budgetKB": 600,
+      "note": "the KTX2 (Basis) decoder",
+      "measuredKB": 571
+    }
+  },
+  "firstLoad": {
+    "route": "/star-dev/page",
+    "budgetGzKB": 1600,
+    "note": "The JavaScript a phone downloads before /road-to-the-golden-ball (= /star-dev) can start, gzipped, from the real next build (.next/app-build-manifest.json). Real build 28 Nov 2026 before the lag plan: 1,587 KB (61 files, 5,299 KB raw). After items 1-3: about 1,330 KB (esbuild estimate: the real build did not fit in memory next to the other builders). Lower this to the first real number + 5% once a build prints it.",
+    "measuredGzKB": 1587
+  }
+}
