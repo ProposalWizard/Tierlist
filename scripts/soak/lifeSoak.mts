@@ -67,6 +67,7 @@ import { openPromises, MAX_OPEN_PROMISES } from "../../lib/star/life/promises";
 import { ARCS, arcById } from "../../lib/star/life/arcBook";
 import { POOL } from "../../lib/star/life/pool";
 import { endedIn } from "../../lib/star/life/cond";
+import { clubSlug } from "../../lib/star/life/unlocks";
 import { writeFileSync } from "node:fs";
 import { UNLOCKS, grantUnlocks } from "../../lib/star/life/unlocks";
 import { SCRAPBOOK, MAX_SCRAPBOOK, MAX_ECHOES } from "../../lib/star/life/scrapbook";
@@ -161,12 +162,27 @@ function fired(arc: string, beat: string) {
 /** The six European clubs with their own legends (unlocks.ts TOP26_EUROPEAN), by name in clubs.ts. */
 const EURO_SIX = ["Real Madrid", "FC Barcelona", "FC Bayern München", "Juventus", "AC Milan", "Paris Saint-Germain"];
 
-function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { events: number; lifeBytes: number } {
+/** A club slug (unlocks.ts clubSlug) → its level (1-6) and its name, for the reach pass's routes. */
+function clubAt(slug: string): [number, string] | null {
+  for (let i = 0; i < LEVELS.length; i++) for (const name of LEVELS[i][1]) if (clubSlug(name) === slug) return [i + 1, name];
+  return null;
+}
+
+/**
+ * CLUB STORIES (job C1, 28 Nov 2026). `route`: club slugs the career plays for, in order (the reach
+ * pass gives one when a story's chain names clubs: club:/everClub:). The career starts at the first
+ * and moves to the next after every third season, instead of the random moves; with no route a
+ * career runs exactly as before. Every career now writes a season history row at each season's end
+ * (club, division), as the real game does, so everClub:, seasonsAtClub and the new-club milestone
+ * read true facts.
+ */
+function runCareer(n: number, lastName = `Life${n}`, route: string[] = [], seasons = SEASONS): { events: number; lifeBytes: number } {
   const rng = mulberry32(9001 + n * 7919);
   // A second generator for the career's moves, so the weekly dice stay as they were.
   const life2 = mulberry32(424242 + n * 104729);
-  const [div, clubs] = DIVS[n % DIVS.length];
-  const club = clubs[(n * 3) % clubs.length];
+  const stops = route.map(clubAt).filter((x): x is [number, string] => !!x);
+  const [div, clubs] = stops.length ? LEVELS[stops[0][0] - 1] : DIVS[n % DIVS.length];
+  const club = stops.length ? stops[0][1] : clubs[(n * 3) % clubs.length];
   const startAge = 17 + (n % 4);
   const player = { firstName: "Soak", lastName, age: startAge, skinTone: "light", club, clubBadge: null, position: POS[n % POS.length], nationality: "England", startYear: 2027 } as StarPlayer;
   let c: CareerState = makeInitialCareer(player, [...clubs], div);
@@ -332,7 +348,13 @@ function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { event
     // The career moves (story stages): about one season in four ends in a move, a good player tends
     // up and a poor one down; the armband from 24; caps for the good ones; Europe some seasons.
     const age = c.player.age;
-    if (life2() < 0.26) {
+    c = { ...c, seasonHistory: [...(c.seasonHistory ?? []), { season: s, age: c.player.age, club: c.player.club, division: c.division } as NonNullable<CareerState["seasonHistory"]>[number]] };
+    const stop = stops.length ? (s % 3 === 0 ? stops[s / 3] : undefined) : null;
+    if (stop) {
+      level = stop[0];
+      const squad2 = generateSquad(n * 977 + s * 31).map((p) => ({ ...p, id: `${p.id}-m${s}-${n}`, age: 17 + Math.floor(life2() * 16), overall: 55 + Math.floor(life2() * 25) }));
+      c = { ...c, player: { ...c.player, club: stop[1] }, division: LEVELS[level - 1][0], clubAppearances: 0, squad: squad2, captain: false };
+    } else if (stop === null && life2() < 0.26) {
       const up = life2() < 0.3 + talent * 0.4 - (age >= 31 ? 0.3 : 0);
       level = Math.max(1, Math.min(6, level + (up ? -1 : life2() < 0.5 ? 0 : 1)));
       const [d2, cl2] = LEVELS[level - 1];
@@ -425,6 +447,16 @@ function chainOf(a: LifeArc): LifeArc[] {
   }
   return out;
 }
+/** The clubs a story's chain plays at (club:/everClub: in each start.when), for runCareer's route:
+ *  the stories it waits on first, the story's own club: last. */
+function routeOf(a: LifeArc): string[] {
+  const out: string[] = [], own: string[] = [];
+  const words = (x: LifeArc, kinds: string[]) => (x.start?.when ?? []).flatMap((w) => Array.from(w.matchAll(/(?:^|[^A-Za-z])(club|everClub):([a-z0-9-]+)/g)).filter((m) => kinds.includes(m[1])).map((m) => m[2]));
+  for (const x of chainOf(a).slice(1).reverse()) for (const sl of words(x, ["club", "everClub"])) if (!out.includes(sl)) out.push(sl);
+  for (const sl of words(a, ["everClub"])) if (!out.includes(sl)) out.push(sl);
+  for (const sl of words(a, ["club"])) { const i = out.indexOf(sl); if (i >= 0) out.splice(i, 1); own.push(sl); }
+  return [...out, ...own];
+}
 // Careers holding a story before the reach pass gives up on its unseen endings (was 60; 150 since
 // 28 Nov 2026: a very-rare story's narrow ending, the-flood "the-bucket-night", fell just past 60
 // when unrelated ending effects moved the dice). Costs nothing once every ending is seen.
@@ -470,7 +502,7 @@ if (process.env.REACH !== "0") {
     // A last-seasons story (job C2) gets one more season: the game's last season is played at 35
     // (retirement.ts, 20 seasons from 16), and these careers start at 20.
     const last = chainOf(target).some((x) => x.start?.stage === "last-seasons");
-    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best, last ? SEASONS + 1 : SEASONS);
+    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best, routeOf(target), last ? SEASONS + 1 : SEASONS);
     check(r.lifeBytes < LIFE_BLOCK_LIMIT, `the life block passed ${LIFE_BLOCK_LIMIT / 1000} KB (reach pass)`);
     maxLife = Math.max(maxLife, r.lifeBytes);
     for (const key of reachEnds.keys()) if (!before.has(key) && !arcEnds.has(key)) reachFor.set(key.split(":")[0], (reachFor.get(key.split(":")[0]) ?? 0) + 1);
