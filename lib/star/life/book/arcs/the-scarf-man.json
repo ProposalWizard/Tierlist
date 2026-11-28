@@ -402,6 +402,62 @@
     ]
    },
    "hint": "A season on, outside the ground"
+  },
+  {
+   "id": "the-scarf-man-cs-seen",
+   "title": "The pram",
+   "hint": "The pram",
+   "after": {
+    "beat": "scm-1-pram",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-scarf-man-cs-seen",
+    "title": "The pram",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "On the way to the ground you pass the old man with his pram of scarves on the corner, in the rain, where he's stood for thirty years."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He's got a plastic bag over the scarves. Not over himself.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
   }
  ]
 }

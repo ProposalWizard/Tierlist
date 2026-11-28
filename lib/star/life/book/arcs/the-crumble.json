@@ -729,6 +729,62 @@
     ]
    },
    "hint": "Someone at the canteen is retiring"
+  },
+  {
+   "id": "the-crumble-cs-seen",
+   "title": "The last bowl",
+   "hint": "The last bowl",
+   "after": {
+    "beat": "cru-1-bowl",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-canteen",
+   "event": {
+    "id": "arc-the-crumble-cs-seen",
+    "title": "The last bowl",
+    "category": "story",
+    "place": "compound:canteen",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "canteen",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Monday dinner. On the counter, one bowl of crumble with a tea towel over it and your name on a bit of paper."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "{canteen.short} pushes it across without a word.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "canteen",
+      "pick": "canteen"
+     }
+    ]
+   }
   }
  ]
 }

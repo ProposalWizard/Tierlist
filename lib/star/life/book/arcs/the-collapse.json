@@ -805,6 +805,63 @@
     ]
    },
    "hint": "Years on, your old team-mate"
+  },
+  {
+   "id": "the-collapse-cs-seen",
+   "title": "The empty peg",
+   "hint": "The empty peg",
+   "after": {
+    "beat": "col-1-down",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-the-collapse-cs-seen",
+    "title": "The empty peg",
+    "category": "story",
+    "place": "club:pitch-two",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The dressing room in the morning. {mate.short}'s peg, his boots under it, and nobody sits next to it."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Somebody puts his shirt on the hook. Training starts late.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "order": "bond-desc"
+     }
+    ]
+   }
   }
  ]
 }

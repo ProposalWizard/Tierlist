@@ -417,6 +417,62 @@
     ]
    },
    "hint": "A season on, the playground"
+  },
+  {
+   "id": "the-wall-cs-seen",
+   "title": "The playground wall",
+   "hint": "The playground wall",
+   "after": {
+    "beat": "wal-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-wall-cs-seen",
+    "title": "The playground wall",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive past your old school. Through the railings, a painter on a ladder is filling in your shirt on the playground wall."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Your mum is standing under the ladder pointing at things.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
   }
  ]
 }

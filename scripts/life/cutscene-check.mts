@@ -3,7 +3,9 @@
  *   1. every story has at least 2 cut scenes (a beat's, a reply's or an outcome's "cutscene");
  *   2. every story with real choices has at least one decision where 2 or more different answers each
  *      lead to a DIFFERENT cut scene ("sometimes the options you pick will lead to different cut scenes").
- * Prints both counts (each must be 0), any unknown id, and how many moments use each cut scene.
+ *   3. at least 1 story in 4 has a STANDALONE cut-scene beat: no talk, the scene is the beat, fired by a game
+ *      moment ("cut scenes can also start outside of conversations, relating to certain stories").
+ * Prints the counts (the first two must be 0), any unknown id, and how many moments use each cut scene.
  *
  *   npx tsx scripts/life/cutscene-check.mts          (exit 1 if a count is not 0 or an id is unknown)
  */
@@ -41,12 +43,14 @@ function decisions(arc: LifeArc): Set<string>[][] {
   return out;
 }
 
-let under2 = 0, noBranch = 0, withChoices = 0, total = 0;
+let under2 = 0, noBranch = 0, withChoices = 0, total = 0, standalone = 0, standaloneBeats = 0;
 const under: string[] = [], flat: string[] = [];
 for (const arc of ALL_ARCS) {
   let n = 0;
+  let alone = 0;
   for (const b of arc.beats) {
     n += note(b.cutscene, `${arc.id}/${b.id}`);
+    if (b.cutscene && !b.event.talk && b.event.choices.length === 1) alone++;
     const e = b.event;
     for (const [nid, node] of Object.entries(e.talk?.nodes ?? {})) for (const r of node.replies ?? []) n += note(r.cutscene, `${arc.id}/${b.id}/${nid}/${r.id}`);
     for (const [eid, outs] of Object.entries(e.talk?.ends ?? {})) {
@@ -58,6 +62,7 @@ for (const arc of ALL_ARCS) {
   }
   for (const [pid, p] of Object.entries(arc.promises)) for (const o of [p.kept, p.broken]) if (o) n += note(o.cutscene, `${arc.id}/promise ${pid}`);
   total += n;
+  if (alone) { standalone++; standaloneBeats += alone; }
   if (n < 2) { under2++; under.push(`${arc.id} (${n})`); }
   const ds = decisions(arc);
   if (ds.length) {
@@ -74,7 +79,9 @@ for (const arc of ALL_ARCS) {
 console.log(`Stories: ${ALL_ARCS.length} · cut-scene moments tagged: ${total}`);
 console.log(`Stories with fewer than 2 cut scenes: ${under2}${under.length ? ` (${under.slice(0, 12).join(", ")})` : ""}`);
 console.log(`Stories with choices but no decision that branches into different cut scenes: ${noBranch} of ${withChoices}${flat.length ? ` (${flat.slice(0, 12).join(", ")})` : ""}`);
+const quarter = Math.ceil(ALL_ARCS.length / 4);
+console.log(`Stories with a standalone cut-scene beat (no talk): ${standalone} (${standaloneBeats} beats; need at least ${quarter}, 1 in 4)`);
 console.log(`Unknown cut-scene ids: ${unknown.length}${unknown.length ? `\n  ${unknown.slice(0, 20).join("\n  ")}` : ""}`);
-console.log("Moments per cut scene:");
+console.log("Uses per cut scene (beats, replies and outcomes; an ending's \"if\" variants each count):");
 for (const s of STORY_SCENES_INFO) console.log(`  ${String(uses.get(s.id)).padStart(4)}  ${s.id.padEnd(24)} ${s.size === "big" ? "(big) " : ""}${s.name}`);
-if (under2 || noBranch || unknown.length) process.exit(1);
+if (under2 || noBranch || unknown.length || standalone < quarter) process.exit(1);

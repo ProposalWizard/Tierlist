@@ -1004,6 +1004,66 @@
     ]
    },
    "hint": "A season on, he's got a new job"
+  },
+  {
+   "id": "his-last-season-cs-seen",
+   "title": "The last tunnel",
+   "hint": "The last tunnel",
+   "after": {
+    "beat": "hls-1-told",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-his-last-season-cs-seen",
+    "title": "The last tunnel",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "vet",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "{vet.short} stops at the mouth of the tunnel, longer than he needs to, and touches the sign above it."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Then he runs out like it's any other Saturday.",
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "vet",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     }
+    ]
+   }
   }
  ]
 }

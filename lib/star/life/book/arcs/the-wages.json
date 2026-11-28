@@ -893,6 +893,62 @@
     ]
    },
    "hint": "A season on, the club's new owner"
+  },
+  {
+   "id": "the-wages-cs-seen",
+   "title": "The canteen shutter",
+   "hint": "The canteen shutter",
+   "after": {
+    "beat": "wag-1-late",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-wages-cs-seen",
+    "title": "The canteen shutter",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "canteen",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You pull in. The canteen shutter is down, and there's a handwritten sign on it about the wages."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The lads stand round the sign in their coats.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "canteen",
+      "pick": "canteen"
+     }
+    ]
+   }
   }
  ]
 }

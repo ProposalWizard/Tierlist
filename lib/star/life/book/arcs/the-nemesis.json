@@ -902,6 +902,62 @@
     ]
    },
    "hint": "Derby day: the last word"
+  },
+  {
+   "id": "the-nemesis-cs-seen",
+   "title": "The tunnel again",
+   "hint": "The tunnel again",
+   "after": {
+    "beat": "nem-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-nemesis-cs-seen",
+    "title": "The tunnel again",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The tunnel. {rival.short} is in the other line, a yard away, staring straight ahead like you're not there."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You both know you're there.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   }
   }
  ]
 }

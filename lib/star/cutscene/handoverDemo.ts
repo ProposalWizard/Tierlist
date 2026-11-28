@@ -57,4 +57,7 @@ export const HANDOVER_DEMOS: Record<string, () => CutsceneScript> = {
   "moment-hundred-balls-b": moment("cs-sofa-text", { otherRole: "mentor", lines: [{ who: "Letter from the kit man", text: "No hard feelings, I know how the last week goes." }] }),
   "moment-the-call-up-swap": moment("cs-kit-room", { otherRole: "rival" }),
   "moment-legends-boots": moment("cs-car-park", { otherRole: "mentor", where: "Saturday · the cage pitch, nine" }),
+  // two standalone cut-scene beats (no talk: the scene is the beat)
+  "standalone-hundred-balls": moment("cs-car-park", { otherRole: "mentor", where: "Half seven · the van" }),
+  "standalone-the-last-number": moment("cs-tunnel", { where: "His first game · your old number" }),
 };

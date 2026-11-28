@@ -1048,6 +1048,62 @@
    "look": {
     "chip": "Seasons later"
    }
+  },
+  {
+   "id": "the-lantern-cs-seen",
+   "title": "The car park lights",
+   "hint": "The car park lights",
+   "after": {
+    "beat": "lan-1-carpark",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-lantern-cs-seen",
+    "title": "The car park lights",
+    "category": "story",
+    "place": "stadium:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "reporter",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "After the defeat. The car park lights, the reporter by your car with her notebook shut, and you drive past her."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "In the mirror she writes something down.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   }
   }
  ]
 }

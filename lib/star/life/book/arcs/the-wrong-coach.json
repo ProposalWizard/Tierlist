@@ -275,6 +275,62 @@
     ]
    },
    "hint": "A season on, the supporters' club"
+  },
+  {
+   "id": "the-wrong-coach-cs-seen",
+   "title": "The coach park",
+   "hint": "The coach park",
+   "after": {
+    "beat": "wcc-1-bus",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-wrong-coach-cs-seen",
+    "title": "The coach park",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kidfan",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You come out of the signing and the coach park is empty. Just the supporters' bus, engine running, faces at every window."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Forty people start banging on the glass.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ]
+   }
   }
  ]
 }

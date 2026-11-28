@@ -40,6 +40,13 @@ export function choiceCutscene(b: BeatLive, replyId: string | null, outcome?: Ar
   return known(b.event.talk?.nodes[b.node]?.replies?.find((r) => r.id === replyId)?.cutscene);
 }
 
+/** A standalone cut-scene beat (Harry, 28 Nov 2026: "cut scenes can also start outside of conversations"):
+ *  a beat with a cutscene, no talk and one choice. The scene is the beat; its one outcome lands after it. */
+export function isStandalone(b: Pick<BeatLive, "arc" | "beat" | "event">): boolean {
+  const beat = beatOf(arcById(b.arc)!, b.beat);
+  return !!known(beat?.cutscene) && !b.event.talk && b.event.choices.length === 1;
+}
+
 /** The cut scene a beat opens with (once, on its first round). */
 export function beatCutscene(b: BeatLive): string | null {
   if (b.round > 1) return null;

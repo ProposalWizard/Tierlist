@@ -807,6 +807,62 @@
     ]
    },
    "hint": "Two seasons on, the new lights go on"
+  },
+  {
+   "id": "the-lights-cs-seen",
+   "title": "The floodlights",
+   "hint": "The floodlights",
+   "after": {
+    "beat": "lgt-1-dark",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-lights-cs-seen",
+    "title": "The floodlights",
+    "category": "story",
+    "place": "ground:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The replay. As you come out the floodlights come on one bank at a time, and the crowd cheers each one."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "{groundsman.short} is by the generator with his thumbs up.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

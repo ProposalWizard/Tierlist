@@ -452,6 +452,62 @@
     ]
    },
    "hint": "A season on, your sister's shop"
+  },
+  {
+   "id": "her-shop-cs-seen",
+   "title": "The high street",
+   "hint": "The high street",
+   "after": {
+    "beat": "shp-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-her-shop-cs-seen",
+    "title": "The high street",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "sister",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The high street on the way in. Your sister's shop front with the shutter half up, the sign still in bubble wrap."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "She sees your car and holds up the scissors.",
+        "npc": [
+         {
+          "slot": "sister",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "sister",
+      "pick": "sister"
+     }
+    ]
+   }
   }
  ]
 }

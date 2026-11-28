@@ -347,7 +347,10 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (a?.caller && !slots.has(a.caller.slot)) bad(`${w}/${id}`, `the caller "${a.caller.slot}" is not in the cast`);
         }
       }
-      if (!e.talk && e.choices.length < 2) bad(w, "a card needs at least two choices");
+      // A standalone cut-scene beat (job I): no talk, the cut scene IS the beat, then its one outcome lands
+      const standalone = !!b.cutscene && !e.talk && e.choices.length === 1;
+      if (standalone && e.choices[0].requires?.length) bad(w, "a standalone cut-scene beat's one outcome can't have a condition");
+      if (!e.talk && e.choices.length < 2 && !standalone) bad(w, b.cutscene && !e.talk ? "a standalone cut-scene beat has exactly one choice (what happens after it)" : "a card needs at least two choices");
       for (const c of e.choices) for (const r of c.requires ?? []) checkCond(w, r);
       if (!e.talk && e.choices.length && e.choices.every((c) => c.requires?.length)) bad(w, "every card choice has a condition: a player could be left with none");
       // Lines: every placeholder resolves, no real names, phone length.

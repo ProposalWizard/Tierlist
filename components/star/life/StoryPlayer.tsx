@@ -30,7 +30,7 @@ import ActivityHost from "./ActivityHost";
 import { AfterCards, InviteScreen, NoticeScreen, PhoneLog, StoryCardScreen, StoryFace } from "./StoryCards";
 import { placeStill, pointOn, useStageSize, type DecisionBackdrop } from "./DecisionParts";
 import { speak, stopVoice, voiceCast } from "@/lib/star/life/voice";
-import { beatCutscene, careerLook, choiceCutscene, sceneCtxFor } from "@/lib/star/life/storyCutscenes";
+import { beatCutscene, careerLook, choiceCutscene, isStandalone, sceneCtxFor } from "@/lib/star/life/storyCutscenes";
 import type { StorySceneCtx } from "@/lib/star/cutscene/storyScenes";
 import type { TalkFrame } from "@/lib/star/cutscene/handover";
 import StoryCutscene from "./StoryCutscene";
@@ -86,7 +86,8 @@ export type StoryView =
   | { k: "notices"; list: ArcNotice[] }
   | { k: "phone"; tab: "promises" | "stories" }
   /** A short cut scene a choice (or a beat's opening) leads to, then `then` (job I, 28 Nov 2026). */
-  | { k: "cutscene"; id: string; ctx: StorySceneCtx; then: StoryView | null; /** The live 3D talk's frame to hand over from (job H's TalkWorld3D). */ from?: TalkFrame | null };
+  | { k: "cutscene"; id: string; ctx: StorySceneCtx; then: StoryView | null; /** The live 3D talk's frame to hand over from (job H's TalkWorld3D). */ from?: TalkFrame | null;
+      /** A standalone cut-scene beat: after the scene its one outcome lands (playCard), then its result shows. */ play?: BeatLive };
 
 export interface StoryOpts {
   career: CareerState | null;
@@ -116,7 +117,10 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
     const v: StoryView = b.stage === "invite" ? { k: "invite", b } : b.stage === "card" ? { k: "card", b, live: cardLive(c, b, facts) } : { k: "talk", b, live: nodeLive(c, b, facts), before: c };
     // a beat that opens on a cut scene plays it first (once)
     const cs = beatCutscene(b);
-    return cs ? { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs), then: v } : v;
+    if (!cs) return v;
+    // a standalone cut-scene beat (no talk, one choice): the scene is the beat; its outcome lands after it
+    if (isStandalone(b)) return { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs), then: null, play: b };
+    return { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs), then: v };
   }, [facts]);
   /** The screen after a choice, behind its cut scene if the choice leads to one. */
   const behindCut = (c: CareerState, b: BeatLive, cs: string | null, then: StoryView, text?: string): StoryView => (cs ? { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs, text), then } : then);
@@ -304,6 +308,15 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
   /** The cut scene ended or was skipped: on to what it was in front of. */
   const cutsceneDone = () => {
     if (view?.k !== "cutscene") return;
+    if (view.play && career) {
+      const b = view.play;
+      const r = playCard(career, b, b.event.choices[0].id, { rng, facts });
+      if (r) {
+        setCareer(r.career);
+        setView({ k: "card", b, live: cardLive(r.career, b, facts), picked: { choiceId: b.event.choices[0].id, result: r.result }, extras: r.extras });
+        return;
+      }
+    }
     if (view.then) setView(view.then); else next();
   };
 

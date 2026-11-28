@@ -299,6 +299,62 @@
     ]
    },
    "hint": "A season on, the academy lad"
+  },
+  {
+   "id": "the-other-knee-cs-seen",
+   "title": "His room",
+   "hint": "His room",
+   "after": {
+    "beat": "okn-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-physio-room",
+   "event": {
+    "id": "arc-the-other-knee-cs-seen",
+    "title": "His room",
+    "category": "story",
+    "place": "home",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The academy's physio room. The lad with your knee is on the bench with his hood up, looking at the brace."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You sit down on the other bench. Neither of you says anything yet.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     }
+    ]
+   }
   }
  ]
 }

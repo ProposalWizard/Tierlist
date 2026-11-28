@@ -749,6 +749,62 @@
     ]
    },
    "hint": "A season on, the Rec"
+  },
+  {
+   "id": "the-rec-cs-seen",
+   "title": "The Rec",
+   "hint": "The Rec",
+   "after": {
+    "beat": "rec-1-news",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-park-walk",
+   "event": {
+    "id": "arc-the-rec-cs-seen",
+    "title": "The Rec",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The Rec, on a Sunday, in the rain. The goalposts you scored your first goals in, and a sign on the fence about flats."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Your dad pulls the sign straight, like that helps.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   }
   }
  ]
 }

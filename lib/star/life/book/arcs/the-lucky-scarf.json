@@ -675,6 +675,62 @@
     ]
    },
    "hint": "Someone new in the seat by the tunnel"
+  },
+  {
+   "id": "the-lucky-scarf-cs-seen",
+   "title": "The seat by the tunnel",
+   "hint": "The seat by the tunnel",
+   "after": {
+    "beat": "scf-1-scarf",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-lucky-scarf-cs-seen",
+    "title": "The seat by the tunnel",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The walk-out. In the seat by the tunnel the old man has the scarf he gave you round his own neck again, a different one, just as old."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He taps it twice. You tap your chest.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   }
   }
  ]
 }

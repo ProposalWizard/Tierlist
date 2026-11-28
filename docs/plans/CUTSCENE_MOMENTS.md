@@ -16,11 +16,20 @@ Harry, 28 Nov 2026:
 3. **Different answers lead to different cut scenes.** "Take the watch" plays him pressing it into your
    hand; "Don't turn up" plays you driving past the ground.
 
-## The rule (checked by `npx tsx scripts/life/cutscene-check.mts`, both counts must print 0)
+4. **Cut scenes also start outside conversations** (Harry: "cut scenes can also start outside of
+   conversations, relating to certain stories"): a **standalone cut-scene beat** has no talk at all. It
+   fires on a game moment like any beat (`arrive:training`, `after-match`, `walkout`, `home:evening`,
+   `season-end`; for the drive in use `arrive:training`: the story checker's careers never fire
+   `driving`), the scene plays, then its one outcome lands (its effects) and the story
+   carries on or ends. For moments better seen than talked about: the kit man's van in the car park, the
+   fans' banner at the walk-out, your mum in her seat, the academy lad in your old number.
 
-- Every story has **at least 2** cut scenes.
+## The rule (checked by `npx tsx scripts/life/cutscene-check.mts`)
+
+- Every story has **at least 2** cut scenes (prints "fewer than 2": must be 0).
 - Every story with real choices has **at least one decision where 2 or more different answers each lead
-  to a DIFFERENT cut scene.**
+  to a DIFFERENT cut scene** (prints "no decision that branches": must be 0).
+- **At least 1 story in 4 has a standalone cut-scene beat** (prints the count; today 57 of 216).
 - Never change story text to fit a cut scene. Tag the moment instead.
 
 ## Where the field goes
@@ -34,6 +43,24 @@ Harry, 28 Nov 2026:
 | a **beat** (`beats[i].cutscene`) | as the beat opens, before its talk | the opening of a story (a phone call: the drive; a text: the sofa) |
 
 Every answer of a decision that has an ending with `"if"` variants: tag each variant the same.
+
+**A standalone cut-scene beat** (the checker accepts it; the story player plays it, then lands its outcome
+and shows the line after it):
+
+```json
+{ "id": "lnm-cs-seen", "title": "Your number on his back", "hint": "Your number on his back",
+  "after": { "beat": "lnm-1-offer", "weeks": [1, 3] }, "cutscene": "cs-tunnel",
+  "event": { "id": "arc-lnm-cs-seen", "title": "…", "category": "story", "place": "stadium:tunnel",
+    "size": "small", "rarity": "follow-up", "template": "talk-scene", "screen": "card", "speaker": "kid",
+    "trigger": { "when": ["walkout"] },
+    "setup": ["What you see, one line."],
+    "choices": [{ "id": "on", "label": "Carry on.", "outcomes": [{ "text": "The line after it.", "npc": [{ "slot": "kid", "bond": 2 }] }] }],
+    "callbacks": [], "cast": [{ "slot": "kid", "pick": "squad" }] } }
+```
+
+Exactly one choice, no talk, no condition on it. A side beat (no `"n"`), a week or more after an early
+beat so it plays while the story is open. `python3 scripts/life/cutscene-standalone.py` holds the 57
+written so far (add a line there for a new one).
 
 ## Which scene fits which moment
 

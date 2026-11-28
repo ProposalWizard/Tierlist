@@ -436,6 +436,66 @@
     ]
    },
    "hint": "A season on, the young lad"
+  },
+  {
+   "id": "the-young-lad-cs-seen",
+   "title": "Your peg",
+   "hint": "Your peg",
+   "after": {
+    "beat": "ylb-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-the-young-lad-cs-seen",
+    "title": "Your peg",
+    "category": "story",
+    "place": "compound:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You walk in and {kid.short} has set his boots out under his peg the way you set yours: left one first, laces tucked."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He looks up to see if you noticed. You did.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "best"
+     }
+    ]
+   }
   }
  ]
 }

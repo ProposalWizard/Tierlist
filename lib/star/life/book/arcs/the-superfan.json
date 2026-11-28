@@ -485,6 +485,62 @@
     ]
    },
    "hint": "A season on, the fan"
+  },
+  {
+   "id": "the-superfan-cs-seen",
+   "title": "The calf",
+   "hint": "The calf",
+   "after": {
+    "beat": "fan-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-superfan-cs-seen",
+    "title": "The calf",
+    "category": "story",
+    "place": "stadium:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "Out of the tunnel. The man in the season ticket by the tunnel has his trouser leg rolled up, showing everyone your face on his calf."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The lad next to you nearly falls over laughing.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   }
   }
  ]
 }

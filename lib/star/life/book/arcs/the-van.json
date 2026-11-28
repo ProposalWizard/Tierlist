@@ -601,6 +601,62 @@
     ]
    },
    "hint": "A season on, you'll see what he did with it"
+  },
+  {
+   "id": "the-van-cs-seen",
+   "title": "The van",
+   "hint": "The van",
+   "after": {
+    "beat": "van-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-van-cs-seen",
+    "title": "The van",
+    "category": "story",
+    "place": "town:cafe",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "pal",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A white van pulls out in front of you at the lights. On the side, in big letters, your mate's name and a phone number."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He beeps twice and waves out of the window.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ]
+   }
   }
  ]
 }
