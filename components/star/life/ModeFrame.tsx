@@ -113,15 +113,15 @@ export default function ModeFrame(p: ModeFrameProps) {
 /** A score chip pair for the HUD: "YOU 2 · 1 HIM". */
 export function ScoreBoard({ left, right, a, b, note }: { left: string; right: string; a: number | string; b: number | string; note?: string }) {
   return (
-    <div data-scoreboard style={{ display: "flex", justifyContent: "center" }}>
+    <div data-scoreboard style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "5px 12px", borderRadius: 10, background: "rgba(0,0,0,.6)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.18)" }}>
-        <span className="dd-kick" style={{ fontSize: 10, color: "#fde68a", maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{left}</span>
+        <span className="dd-kick" style={{ fontSize: 10, color: "#fde68a", maxWidth: 130, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{left}</span>
         <span className="dd-anton" data-score-a style={{ fontSize: 24, lineHeight: 1 }}>{a}</span>
         <span style={{ opacity: 0.6 }}>–</span>
         <span className="dd-anton" data-score-b style={{ fontSize: 24, lineHeight: 1 }}>{b}</span>
-        <span className="dd-kick" style={{ fontSize: 10, color: "#bfdbfe", maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{right}</span>
-        {note && <span className="dd-kick" style={{ fontSize: 9, color: "rgba(255,255,255,.7)", marginLeft: 4 }}>{note}</span>}
+        <span className="dd-kick" style={{ fontSize: 10, color: "#bfdbfe", maxWidth: 130, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{right}</span>
       </div>
+      {note && <div className="dd-kick" style={{ marginTop: 3, fontSize: 9, color: "rgba(255,255,255,.8)", textShadow: "0 1px 3px #000" }}>{note}</div>}
     </div>
   );
 }

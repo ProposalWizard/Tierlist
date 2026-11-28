@@ -22,7 +22,7 @@ async function open(arc, beat) {
   const errors = [];
   pg.on("pageerror", (e) => errors.push(`PAGEERROR: ${e.message.slice(0, 200)}`));
   pg.on("console", (m) => { if (m.type() === "error" && !/supabase|Failed to load resource|ERR_|favicon|posthog|sentry/i.test(m.text())) errors.push(`CONSOLE: ${m.text().slice(0, 200)}`); });
-  await pg.goto(`${BASE}/star-life-dev?prep=fresh&full=1&shot=1&clock=off&story=${arc}&beat=${beat}`, { waitUntil: "domcontentloaded", timeout: 300000 });
+  await pg.goto(`${BASE}/star-life-dev?prep=fresh&full=1&shot=1&clock=off&talk3d=0&story=${arc}&beat=${beat}`, { waitUntil: "domcontentloaded", timeout: 300000 });
   await pg.locator("button:visible", { hasText: /No thanks/ }).first().click({ timeout: 60000 }).catch(() => {});
   return { ctx, pg, errors };
 }
@@ -30,6 +30,9 @@ async function until(pg, re, ms = 90000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     if (await pg.locator("button:visible").filter({ hasText: re }).count()) return true;
+    // a cut scene: skip it (the software renderer here is slow and can run out of memory)
+    const skip = pg.locator("button:visible").filter({ hasText: /^Skip/ }).first();
+    if (await skip.count()) { await skip.click({ force: true }).catch(() => {}); await pg.waitForTimeout(700); continue; }
     // a story that starts as a call or a text (job L's shapes): answer it
     const ans = pg.locator("[data-choice=answer]:visible").first();
     if (await ans.count()) { await ans.click({ force: true }).catch(() => {}); await pg.waitForTimeout(900); continue; }
@@ -43,7 +46,9 @@ async function until(pg, re, ms = 90000) {
 async function reply(pg, re) {
   if (!(await until(pg, re))) { await pg.screenshot({ path: `${OUT}/../D2-debug-noreply.png` }).catch(() => {}); throw new Error(`no reply ${re} · on screen: ${(await pg.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200)}`); }
   // the element's own click: a reply on the tilted 3D phone is a real button, but a pointer lands off it
-  await pg.locator("button:visible").filter({ hasText: re }).first().evaluate((el) => el.click());
+  const onPhone = pg.locator("[data-story-phone] button[data-choice]").filter({ hasText: re }).first();
+  const target = (await onPhone.count()) ? onPhone : pg.locator("button:visible").filter({ hasText: re }).first();
+  await target.evaluate((el) => el.click());
   await pg.waitForTimeout(900);
 }
 async function shot(pg, mode, n) { const p = `${OUT}/D2-${mode}-${n}.png`; try { await pg.screenshot({ path: p, timeout: 120000 }); console.log("saved", p); } catch (e) { console.log("NO STILL", p, String(e).slice(0, 80)); } }
@@ -103,7 +108,12 @@ async function kick(pg, mode, aimX = 0) {
 async function ballGame(name, mode, arc, beat, re, maxKicks, midAt = 2) {
   const { ctx, pg, errors } = await open(arc, beat);
   for (const r of [].concat(re)) await reply(pg, r);
-  try { await pg.locator(`[data-activity=${mode}] canvas`).first().waitFor({ timeout: 180000 }); }
+  for (let i = 0; i < 60 && !(await pg.locator(`[data-activity=${mode}] canvas`).count()); i++) {
+    const skip = pg.locator("button:visible").filter({ hasText: /^Skip/ }).first();
+    if (await skip.count()) await skip.click({ force: true }).catch(() => {});
+    await pg.waitForTimeout(1000);
+  }
+  try { await pg.locator(`[data-activity=${mode}] canvas`).first().waitFor({ timeout: 120000 }); }
   catch (e) { await pg.screenshot({ path: `${OUT}/../D2-debug-nocanvas.png` }).catch(() => {}); throw new Error(`no pitch · on screen: ${(await pg.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 300)}`); }
   await pg.waitForTimeout(2500);
   let kicks = 0;
