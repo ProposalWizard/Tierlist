@@ -115,6 +115,8 @@
   {
    "id": "tsh-1-dropped",
    "title": "Dropped",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "n": 1,
    "event": {
     "id": "arc-tsh-1-dropped",
@@ -191,6 +193,10 @@
          "set": {
           "path": "humble"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ],
@@ -204,6 +210,10 @@
          "set": {
           "path": "calm"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ],
@@ -217,6 +227,10 @@
          "set": {
           "path": "confident"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ],
@@ -244,6 +258,10 @@
          "set": {
           "path": "fiery"
          }
+        },
+        "pick": {
+         "as": "bench",
+         "matches": 1
         }
        }
       ]
@@ -267,6 +285,8 @@
   {
    "id": "tsh-2-tuesday",
    "title": "Tuesday night",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "tsh-1-dropped",
     "weeks": [
@@ -322,7 +342,8 @@
          "set": {
           "tuesday": "led"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -337,7 +358,8 @@
          "set": {
           "tuesday": "fine"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -363,7 +385,8 @@
          "set": {
           "tuesday": "sulked"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -385,6 +408,8 @@
   {
    "id": "tsh-3-three",
    "title": "Three games",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "tsh-1-dropped",
     "weeks": [
@@ -479,6 +504,8 @@
   {
    "id": "tsh-4-back",
    "title": "Back in",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "objective": "tsh-obj"
    },
@@ -523,6 +550,10 @@
          "set": {
           "back": "back"
          }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ]
@@ -541,6 +572,10 @@
          "set": {
           "back": "back"
          }
+        },
+        "pick": {
+         "as": "start",
+         "matches": 1
         }
        }
       ]
@@ -563,6 +598,8 @@
   {
    "id": "tsh-4b-miss",
    "title": "Still out",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "objective": "tsh-obj"
    },
@@ -683,6 +720,8 @@
   {
    "id": "tsh-5-kid",
    "title": "The kid",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "tsh-3-three",
     "seasons": [

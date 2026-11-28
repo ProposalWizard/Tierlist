@@ -71,6 +71,7 @@
   {
    "id": "fix-1-ask",
    "title": "In his car",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fix-1-ask",
@@ -312,6 +313,8 @@
   {
    "id": "fix-2-penalty",
    "title": "The penalty",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "fix-1-ask",
     "weeks": [
@@ -552,6 +555,7 @@
   {
    "id": "fix-3-more",
    "title": "They want more",
+   "stage": "3d",
    "after": {
     "beat": "fix-2-penalty",
     "weeks": [
@@ -703,6 +707,7 @@
   {
    "id": "fix-4-league",
    "title": "The league's questions",
+   "stage": "3d",
    "after": {
     "beat": "fix-1-ask",
     "seasons": [
@@ -791,7 +796,8 @@
          "set": {
           "told": 2
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You tell them. A six-month ban, and a fine, and your name in every paper. {reporter.short} from the {reporter.outlet} writes the only kind piece.",
@@ -819,7 +825,8 @@
          "set": {
           "told": 3
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "lie": [
@@ -847,7 +854,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You scored that penalty. They look confused, then move on to the next clip.",
@@ -855,7 +863,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "lawyer": [
@@ -868,7 +877,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -899,6 +909,7 @@
   {
    "id": "fix-5-years",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "fix-4-league",
     "seasons": [
@@ -979,7 +990,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      },
@@ -1033,7 +1045,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      }

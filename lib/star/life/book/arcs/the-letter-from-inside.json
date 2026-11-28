@@ -50,6 +50,7 @@
   {
    "id": "lfi-1-letter",
    "title": "A letter",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lfi-1-letter",
@@ -122,7 +123,8 @@
          "set": {
           "path": "wrote"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "photo": [
@@ -139,7 +141,8 @@
          "set": {
           "path": "photo"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -149,7 +152,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -168,6 +172,7 @@
   {
    "id": "lfi-2-out",
    "title": "Out",
+   "stage": "3d",
    "after": {
     "beat": "lfi-1-letter",
     "seasons": [

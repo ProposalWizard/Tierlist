@@ -55,6 +55,7 @@
   {
    "id": "ddy-1",
    "title": "Eleven o'clock",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-ddy-1",
@@ -215,11 +216,13 @@
      }
     ]
    },
-   "hint": "Your agent keeps ringing"
+   "hint": "Your agent keeps ringing",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "ddy-2",
    "title": "The lad in Belgium",
+   "stage": "3d",
    "after": {
     "beat": "ddy-1",
     "seasons": [
@@ -263,7 +266,8 @@
         ],
         "arc": {
          "end": "the-other-one"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -283,7 +287,8 @@
         ],
         "arc": {
          "end": "the-other-one"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"Happy?\" he asks. You say yes and ask him about his holiday.",
@@ -295,7 +300,8 @@
         ],
         "arc": {
          "end": "stayed-put"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

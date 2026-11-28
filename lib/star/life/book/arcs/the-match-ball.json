@@ -47,6 +47,8 @@
   {
    "id": "mbl-1-ball",
    "title": "Three",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-mbl-1-ball",
@@ -181,6 +183,7 @@
   {
    "id": "mbl-1d-deep",
    "title": "The shed",
+   "stage": "phone",
    "after": {
     "beat": "mbl-1-ball",
     "weeks": [
@@ -257,7 +260,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "ball": [
@@ -273,7 +277,8 @@
          "set": {
           "deep": "ball"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "ignore": [
@@ -284,7 +289,8 @@
           "deep": "ignore"
          }
         },
-        "snub": "referee"
+        "snub": "referee",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -303,6 +309,7 @@
   {
    "id": "mbl-2-again",
    "title": "The same ref",
+   "stage": "3d",
    "after": {
     "beat": "mbl-1-ball",
     "seasons": [
@@ -356,7 +363,8 @@
         ],
         "arc": {
          "end": "the-ball"
-        }
+        },
+        "give": "item-match-ball"
        },
        {
         "text": "He shows you a photo on his phone: your ball, in the shed, on its own shelf, with a little label.",
@@ -375,6 +383,10 @@
         ],
         "arc": {
          "end": "his-shed"
+        },
+        "book": {
+         "tag": "ball-on-his-shelf",
+         "strength": 2
         }
        }
       ]
@@ -403,6 +415,10 @@
         ],
         "arc": {
          "end": "his-shed"
+        },
+        "book": {
+         "tag": "ball-on-his-shelf",
+         "strength": 2
         }
        },
        {
@@ -416,7 +432,8 @@
         ],
         "arc": {
          "end": "the-ball"
-        }
+        },
+        "give": "item-match-ball"
        }
       ]
      }

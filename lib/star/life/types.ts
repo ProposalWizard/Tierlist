@@ -45,6 +45,11 @@ export interface CastSlot {
   tags?: string[];
   /** The event still fires without this slot (the hit piece's source). */
   optional?: boolean;
+  /** A club person (legend, kit man …) at THIS club, not yours: a club slug (unlocks.ts clubSlug).
+   *  The other side's legend on a European night (`"pick": "legend", "club": "real-madrid"`). Job C2,
+   *  28 Nov 2026. "first" = your first club's person, wherever you are now. Optional; a slot without
+   *  it is cast exactly as before. */
+  club?: string;
 }
 
 export interface LifeCost {
@@ -240,6 +245,11 @@ export interface LifeState {
    *  first met him: "kitman@ab12" → pool id. */
   home?: string;
   cpool?: Record<string, string>;
+  /** The tactics board (job H): [your position before, club matches left]; after the last one
+   *  career.playAs goes back ("" = your real position). */
+  pa?: [string, number];
+  /** The team sheet (job H): ["start" | "bench", club matches left] (selection.ts). */
+  pick?: ["start" | "bench", number];
   // ── The story world (job B, 28 Nov 2026; docs/plans/STORY_WORLD_PLAN.md parts 1, 2c, 4). All optional:
   //    an old save has none of them and loads byte for byte. ──
   /** Unlocks (unlocks.ts): 3-letter codes joined by spaces, never trimmed. Read with unlocksOf / has(). */
@@ -283,6 +293,9 @@ export interface TalkReply {
   /** Makes this promise (an id in the arc's promises). */
   promise?: string;
   cost?: LifeCost;
+  /** A short cut scene this answer leads to (lib/star/cutscene/storySceneIds.ts), played after the
+   *  reply and before what comes next. An outcome's own `cutscene` wins over it. */
+  cutscene?: string;
 }
 
 /** A value that depends on the arc: {"if": cond, "then": a, "else": b}. */
@@ -367,6 +380,19 @@ export interface ArcOutcome extends LifeOutcome {
   noteSquad?: string;
   train?: Partial<Record<"pace" | "power" | "technique" | "vision", number>>;
   startArc?: { id: string; with: Record<string, string> };
+  /** The tactics board (job H): you play here for the next `matches` club matches (career.playAs),
+   *  then back where you were. */
+  playAs?: { pos: "GK" | "CB" | "LB" | "RB" | "CDM" | "CM" | "CAM" | "LW" | "RW" | "ST"; matches: number };
+  /** The team sheet (job H): the gaffer starts you, or leaves you on the bench, for the next
+   *  `matches` club matches (selection.ts reads life.pick). */
+  pick?: { as: "start" | "bench"; matches: number };
+  /** The contract sheet (job H): career.contract changes. `years` sets the seasons left; `wagePct`
+   *  moves the wage by that share (-25 = a quarter less). */
+  contract?: { years?: number; wagePct?: number };
+  /** A short cut scene this outcome plays after the choice and before its text (job I, 28 Nov 2026:
+   *  "sometimes the options you pick will lead to different cut scenes"). An id from
+   *  lib/star/cutscene/storySceneIds.ts; the checker fails an unknown one. Nothing goes in the save. */
+  cutscene?: string;
   /** This ending turns that cast slot down (an invite, an offer, a visit): a memory the first
    *  time, a bigger cost the second time across any story (snubs.ts). */
   snub?: string;
@@ -408,9 +434,26 @@ export interface ArcEvent extends Omit<LifeEvent, "choices"> {
   variants?: { if: string; template?: LifeTemplate; place?: string; setupSwap?: string }[];
 }
 
+/** How a beat is shown (job H, Harry 28 Nov 2026: "every convo (or a lot of them) should be in 3D with
+ *  a real person"): "3d" face to face with the real person in a 3D place; "phone" a text thread, a
+ *  call or a post you find while scrolling (it can lead into a 3D meeting); "screen" a game screen
+ *  (`gameScreen`). Optional: a beat without one plays as before. Counts: scripts/life/stage-tags.mjs. */
+export type TalkStage = "3d" | "phone" | "screen";
+export const TALK_STAGES: TalkStage[] = ["3d", "phone", "screen"];
+/** The game screens a "screen" beat can use (components/star/life/GameScreens.tsx): the tactics
+ *  board, the team sheet and the contract sheet (each with a real effect an ending can carry:
+ *  `playAs`, `pick`, `contract`), a game (the beat opens an activity) and a moment in a match
+ *  (shown over the match's scoreboard). */
+export type GameScreenKind = "tactics" | "team-sheet" | "contract" | "game" | "match";
+export const GAME_SCREENS: GameScreenKind[] = ["tactics", "team-sheet", "contract", "game", "match"];
+
 export interface ArcBeat {
   id: string;
   title: string;
+  /** How it is shown (TalkStage). */
+  stage?: TalkStage;
+  /** A "screen" beat's game screen. */
+  gameScreen?: GameScreenKind;
   /** The quest log's line for this beat while it is the next thing (BotW's quest log). */
   hint: string;
   after?: { beat?: string; weeks?: [number, number]; seasons?: [number, number]; objective?: string; clock?: string };
@@ -420,6 +463,8 @@ export interface ArcBeat {
   look?: { chip?: string; art?: string; big?: string; bigSub?: string; note?: { line: number; sign?: string; foot?: string } };
   /** Its number on the main line ("Beat 3 of 7"); none for a side beat. */
   n?: number;
+  /** A short cut scene played as the beat opens, before its talk (an id from storySceneIds.ts). */
+  cutscene?: string;
   event: ArcEvent;
 }
 

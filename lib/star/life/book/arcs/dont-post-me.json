@@ -55,6 +55,7 @@
   {
    "id": "sis-1-ask",
    "title": "Take me out of it",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-sis-1-ask",
@@ -207,11 +208,13 @@
      }
     ]
    },
-   "hint": "Your sister has a problem"
+   "hint": "Your sister has a problem",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "sis-1b-account",
    "title": "The account",
+   "stage": "phone",
    "after": {
     "beat": "sis-1-ask",
     "weeks": [
@@ -317,7 +320,8 @@
          "set": {
           "mid": "club"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "post": [
@@ -343,7 +347,8 @@
          "set": {
           "mid": "post"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sorry": [
@@ -393,7 +398,8 @@
          "set": {
           "mid": "ignored"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -412,6 +418,7 @@
   {
    "id": "sis-2-later",
    "title": "Please post this",
+   "stage": "phone",
    "after": {
     "beat": "sis-1-ask",
     "seasons": [
@@ -560,6 +567,7 @@
   {
    "id": "sis-3-10k",
    "title": "The 10k",
+   "stage": "phone",
    "after": {
     "beat": "sis-2-later",
     "seasons": [

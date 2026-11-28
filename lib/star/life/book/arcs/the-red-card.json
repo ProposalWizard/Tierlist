@@ -64,6 +64,7 @@
   {
    "id": "red-1-office",
    "title": "Talk to him",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-red-1-office",
@@ -284,6 +285,7 @@
   {
    "id": "red-1b-messages",
    "title": "The messages",
+   "stage": "phone",
    "after": {
     "beat": "red-1-office",
     "weeks": [
@@ -383,7 +385,8 @@
          "set": {
           "mid": "rang"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "club": [
@@ -407,7 +410,8 @@
          "set": {
           "mid": "club"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "read": [
@@ -424,7 +428,8 @@
          "set": {
           "mid": "read"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -451,6 +456,8 @@
   {
    "id": "red-2-derby",
    "title": "The big one",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "red-1-office",
     "seasons": [
@@ -610,6 +617,7 @@
   {
    "id": "red-3-histurn",
    "title": "His turn",
+   "stage": "3d",
    "after": {
     "beat": "red-2-derby",
     "seasons": [

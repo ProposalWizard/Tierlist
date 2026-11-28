@@ -49,6 +49,7 @@
   {
    "id": "chp-1-special",
    "title": "The special",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-chp-1-special",
@@ -169,6 +170,7 @@
   {
    "id": "chp-1d-deep",
    "title": "The queue",
+   "stage": "phone",
    "after": {
     "beat": "chp-1-special",
     "weeks": [
@@ -245,7 +247,8 @@
          "set": {
           "deep": "serve"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sign": [
@@ -255,7 +258,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -265,7 +269,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -284,6 +289,7 @@
   {
    "id": "chp-2-board",
    "title": "The board",
+   "stage": "3d",
    "after": {
     "beat": "chp-1-special",
     "seasons": [
@@ -332,6 +338,10 @@
         ],
         "arc": {
          "end": "on-the-board"
+        },
+        "book": {
+         "tag": "top-of-the-chip-shop-board",
+         "strength": 2
         }
        },
        {
@@ -364,6 +374,10 @@
         },
         "arc": {
          "end": "on-the-board"
+        },
+        "book": {
+         "tag": "top-of-the-chip-shop-board",
+         "strength": 2
         }
        },
        {
@@ -393,6 +407,62 @@
     ]
    },
    "hint": "A season on, the chip shop"
+  },
+  {
+   "id": "the-chip-shop-special-cs-seen",
+   "title": "The board",
+   "hint": "The board",
+   "after": {
+    "beat": "chp-1-special",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-chip-shop-special-cs-seen",
+    "title": "The board",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "reporter",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive past the chip shop by the ground. On the board outside, in chalk: your name, and a battered sausage."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "There's a queue.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   }
   }
  ]
 }

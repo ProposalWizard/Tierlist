@@ -57,6 +57,7 @@
   {
    "id": "pet-1-text",
    "title": "A text from school",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pet-1-text",
@@ -279,11 +280,13 @@
      }
     ]
    },
-   "hint": "An old school mate has a favour to ask"
+   "hint": "An old school mate has a favour to ask",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "pet-1b-scrapbook",
    "title": "The scrapbook",
+   "stage": "phone",
    "after": {
     "beat": "pet-1-text",
     "weeks": [
@@ -403,6 +406,7 @@
   {
    "id": "pet-2-assembly",
    "title": "Prize-giving",
+   "stage": "phone",
    "after": {
     "beat": "pet-1-text",
     "seasons": [
@@ -469,7 +473,8 @@
           40,
           60
          ]
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -497,7 +502,8 @@
           60
          ]
         },
-        "snub": "pal"
+        "snub": "pal",
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "{pal.short} doesn't reply. The school asks a weather man off local telly instead.",
@@ -518,7 +524,8 @@
           60
          ]
         },
-        "snub": "pal"
+        "snub": "pal",
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -553,7 +560,8 @@
           40,
           60
          ]
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -571,6 +579,7 @@
   {
    "id": "pet-3-leaving",
    "title": "Sir's leaving do",
+   "stage": "3d",
    "after": {
     "beat": "pet-2-assembly",
     "seasons": [

@@ -57,6 +57,7 @@
   {
    "id": "fnb-1",
    "title": "Fined",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fnb-1",
@@ -204,6 +205,7 @@
   {
    "id": "fnb-1d-deep",
    "title": "The real culprit",
+   "stage": "3d",
    "after": {
     "beat": "fnb-1",
     "weeks": [
@@ -280,7 +282,8 @@
          "set": {
           "deep": "cover"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "tell": [
@@ -296,7 +299,8 @@
          "set": {
           "deep": "tell"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "make": [
@@ -312,7 +316,8 @@
          "set": {
           "deep": "make"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -335,6 +340,7 @@
   {
    "id": "fnb-2",
    "title": "The red notebook",
+   "stage": "3d",
    "after": {
     "beat": "fnb-1",
     "seasons": [

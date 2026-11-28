@@ -56,6 +56,7 @@
   {
    "id": "dad-1-notes",
    "title": "Eleven notes",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-dad-1-notes",
@@ -233,11 +234,14 @@
      }
     ]
    },
-   "hint": "Dad's on the phone after the game"
+   "hint": "Dad's on the phone after the game",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "dad-1b-park",
    "title": "The park",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "dad-1-notes",
     "weeks": [
@@ -516,6 +520,7 @@
   {
    "id": "dad-2-later",
    "title": "A different call",
+   "stage": "phone",
    "after": {
     "beat": "dad-1-notes",
     "seasons": [
@@ -578,7 +583,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "\"I wasn't going to ring,\" he says. \"I just wanted to say well played.\" He doesn't mention the notes.",
@@ -607,7 +613,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "he-said-he-was-proud"
        }
       ]
      },
@@ -635,7 +642,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "He doesn't leave a message. When you ring back he says it was nothing.",
@@ -673,6 +681,7 @@
   {
    "id": "dad-3-notebooks",
    "title": "The notebooks",
+   "stage": "3d",
    "after": {
     "beat": "dad-2-later",
     "seasons": [
@@ -724,7 +733,9 @@
         ],
         "arc": {
          "end": "the-notebooks"
-        }
+        },
+        "cutscene": "cs-hand-over",
+        "book": "dads-notebooks"
        },
        {
         "if": "arc.path=='listened'",
@@ -745,7 +756,9 @@
         ],
         "arc": {
          "end": "he-said-it"
-        }
+        },
+        "cutscene": "cs-hand-over",
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "You open it, and close it again. \"Thanks, Dad.\" He nods and goes.",
@@ -757,7 +770,8 @@
         ],
         "arc": {
          "end": "the-calls-stopped"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -785,7 +799,9 @@
         ],
         "arc": {
          "end": "he-said-it"
-        }
+        },
+        "cutscene": "cs-kit-room",
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "It goes in the loft. You go up there once, in the summer, and sit for an hour.",
@@ -804,7 +820,8 @@
         ],
         "arc": {
          "end": "the-calls-stopped"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

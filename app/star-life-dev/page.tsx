@@ -55,6 +55,8 @@ import type { FactOverride } from "@/lib/star/life/facts";
 import { actionsLeft } from "@/lib/star/week";
 import { LIFE_IN_CAREER } from "@/lib/star/life/flag";
 import { StoryScreen, useStory } from "@/components/star/life/StoryPlayer";
+import { ARCS } from "@/lib/star/life/arcBook";
+import { selectionFor } from "@/lib/star/selection";
 import { StoryFace } from "@/components/star/life/StoryCards";
 import { questLog, arcsOf, arcMoment, openBeat } from "@/lib/star/life/arcs";
 import { arcById } from "@/lib/star/life/arcBook";
@@ -191,6 +193,11 @@ export default function LifeTestPage() {
   plainRef.current = plainCards;
   const rng = useRef(mulberry32(20261120));
   const [diceOk, setDiceOk] = useState(true);
+  // How each talk is shown (job H): game screens, phone beats and full 3D on by default here (?talk3d=0 turns 3D off).
+  const [stages, setStages] = useState(true);
+  const [talk3d, setTalk3d] = useState(true);
+  const [stageArc, setStageArc] = useState("arc-left-back");
+  const [stageBeat, setStageBeat] = useState("oop-1-ask");
   const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => toast(t), allowDice: diceOk });
   // A new story screen starts at the top of the phone (the drill scrolls it).
   const storyKey = story.view ? `${story.view.k}:${"b" in story.view ? `${story.view.b.beat}:${story.view.b.node}` : ""}` : "";
@@ -327,6 +334,9 @@ export default function LifeTestPage() {
     if (prep === "followup" && !ev) setTimeout(() => runMoments(c, ["arrive:training"]), 0);
     const ck = q.get("clock"); if (ck === "normal" || ck === "long" || ck === "off") { writeClock(ck); setClock(ck); } else setClock(readClock());
     if (q.get("screens") === "card") setPlainCards(true);
+    if (q.get("stages") === "0") setStages(false);
+    if (q.get("talk3d") === "0") setTalk3d(false);
+    const bt = q.get("beat"); if (bt && bt.includes(":")) { const [a, b] = bt.split(":"); setStageArc(a); setStageBeat(b); const k = c; setTimeout(() => story.act.openAt(a, b, k), 0); }
     // ?story=<arc id> starts a story now; &beat=<beat id> opens that beat (the games' screens).
     const st = q.get("story");
     if (st) { const k = c; setTimeout(() => story.act.story(st, q.get("beat") ?? undefined, k), 0); }
@@ -431,7 +441,7 @@ export default function LifeTestPage() {
   const thisWeek = life && life.wk[0] === now ? life.wk[1] : 0;
   const bytes = useMemo(() => (career?.life ? JSON.stringify(career.life).length : 0), [career]);
 
-  const storyScreen = career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} allowDice={diceOk} /> : null;
+  const storyScreen = career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} allowDice={diceOk} stages={stages} world3d={talk3d} /> : null;
   const screen = !career ? null
     : castSheet ? <CastSheet career={career} />
     : storyScreen ? storyScreen
@@ -511,6 +521,27 @@ export default function LifeTestPage() {
                 <Note>{career.player.club} · age {career.player.age} · season {career.season} week {career.week}. {(() => { const r = arcsOf(career)["arc-hundred-balls"]; return r ? `Best ${r.v.best}, nights ${r.v.nights}, clock ${r.k["den-retires"] ?? "-"}/3${r.done ? `, ended: ${r.done}` : ""}.` : "Not started."; })()}</Note>
               </Panel>
               <StoryWorldPanel career={career} setCareer={(c) => setCareer(c)} storyView={story.view} toast={toast} />
+              <Panel title="How each talk is shown" note="3D · phone · game screens (job H)">
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <Btn main onClick={() => story.act.openAt("arc-left-back", "oop-1-ask")}>Left back: the tactics board</Btn>
+                  <Btn onClick={() => story.act.openAt("arc-the-team-sheet", "tsh-1-dropped")}>Dropped: the team sheet</Btn>
+                  <Btn onClick={() => story.act.openAt("arc-the-last-contract", "lct-1")}>The last contract</Btn>
+                  <Btn onClick={() => story.act.openAt("arc-the-own-goal", "own-1-og")}>A moment in a match</Btn>
+                </div>
+                <Label>Any beat</Label>
+                <select value={stageArc} onChange={(e) => { setStageArc(e.target.value); setStageBeat(arcById(e.target.value)?.beats[0]?.id ?? ""); }} style={{ width: "100%", padding: 8, borderRadius: 6, color: "#111" }}>
+                  {ARCS.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+                </select>
+                <select value={stageBeat} onChange={(e) => setStageBeat(e.target.value)} style={{ width: "100%", padding: 8, borderRadius: 6, color: "#111", marginTop: 6 }}>
+                  {(arcById(stageArc)?.beats ?? []).map((b) => <option key={b.id} value={b.id}>{b.title} · {b.stage ?? "?"}{b.gameScreen ? ` (${b.gameScreen})` : ""}</option>)}
+                </select>
+                <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <Btn main onClick={() => story.act.openAt(stageArc, stageBeat)}>Open this beat</Btn>
+                  <Pill on={stages} onClick={() => setStages(!stages)}>Screens and phone</Pill>
+                  <Pill on={talk3d} onClick={() => setTalk3d(!talk3d)}>3D talks</Pill>
+                </div>
+                <Note>What the screens really changed: you play {career.playAs ?? career.player.position}{career.life?.pa ? ` (${career.life.pa[1]} more, then ${career.life.pa[0] || career.player.position})` : ""} · next match: {selectionFor(career).status}{career.life?.pick ? ` (the gaffer's sheet, ${career.life.pick[1]} more)` : ""} · contract {MONEY_SIGN}{formatMoney(career.contract.wage)} a week, {career.contract.seasonsRemaining} season{career.contract.seasonsRemaining === 1 ? "" : "s"} left. &quot;Saturday&quot; above plays a match: the board and the sheet count down.</Note>
+              </Panel>
               <Panel title="Stories with a game" note="Penalties, the gym board, keep-ups, the sprint, karting">
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {GAME_STORIES.map((g) => <Btn key={g.arc} onClick={() => story.act.story(g.arc)}>▶ {g.label}</Btn>)}

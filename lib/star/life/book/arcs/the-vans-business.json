@@ -51,6 +51,7 @@
   {
    "id": "vbz-1-polo",
    "title": "The polo shirt",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-vbz-1-polo",
@@ -114,7 +115,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "maybe": [
@@ -130,7 +132,8 @@
          "set": {
           "path": "maybe"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "no": [
@@ -147,7 +150,8 @@
           "path": "no"
          }
         },
-        "snub": "pal"
+        "snub": "pal",
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -166,6 +170,7 @@
   {
    "id": "vbz-2-later",
    "title": "The new office",
+   "stage": "3d",
    "after": {
     "beat": "vbz-1-polo",
     "seasons": [
@@ -218,6 +223,10 @@
         ],
         "arc": {
          "end": "the-polo-shirt"
+        },
+        "book": {
+         "tag": "polo-shirt-job",
+         "strength": 2
         }
        },
        {
@@ -238,6 +247,10 @@
         ],
         "arc": {
          "end": "the-office"
+        },
+        "book": {
+         "tag": "the-strikers-room",
+         "strength": 2
         }
        }
       ]
@@ -266,6 +279,10 @@
         ],
         "arc": {
          "end": "the-polo-shirt"
+        },
+        "book": {
+         "tag": "polo-shirt-job",
+         "strength": 2
         }
        },
        {
@@ -286,6 +303,10 @@
         ],
         "arc": {
          "end": "the-office"
+        },
+        "book": {
+         "tag": "the-strikers-room",
+         "strength": 2
         }
        }
       ]

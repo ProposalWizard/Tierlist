@@ -1,0 +1,773 @@
+{
+ "id": "arc-your-last-derby",
+ "title": "Your last derby",
+ "owner": "rival",
+ "summary": "Your last seasons, and probably your last derby. Their centre half has kicked you in this fixture for years and he's near the end too. The paper wants a photo. He wants your shirt at the final whistle, whatever happens. A season on, a parcel in their carrier bag.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "rival",
+   "reporter"
+  ],
+  "tone": [
+   "tense",
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.2,
+  "careers": 0.5,
+  "tier": "uncommon",
+  "stage": "last-seasons",
+  "when": [
+   "age>=33",
+   "age<=34",
+   "derby"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "rival",
+   "pick": "rival"
+  },
+  {
+   "slot": "reporter",
+   "pick": "reporter"
+  }
+ ],
+ "vars": {
+  "deal": 0,
+  "swap": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-swap",
+   "title": "The swap",
+   "text": "You swapped shirts with their centre half after your last derby. Yours is on his wall, fading."
+  },
+  {
+   "id": "the-boy-in-their-end",
+   "title": "The boy in their end",
+   "text": "You gave your last derby shirt to a boy in their end. He wears it to five-a-side to annoy his mates."
+  },
+  {
+   "id": "no-swap",
+   "title": "Still got my shirt",
+   "text": "You kept your shirt after your last derby. He kept his. Deal was a deal."
+  }
+ ],
+ "promises": {
+  "p-swap": {
+   "id": "p-swap",
+   "to": "rival",
+   "text": "Swap shirts with {rival.short} after your last derby, whatever happens",
+   "due": {
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "keptBy": {
+    "beat": "ld-2-whistle",
+    "ends": [
+     "swap"
+    ]
+   },
+   "dueText": "The final whistle",
+   "kept": {
+    "text": "You said whatever happens, and you swapped on the halfway line.",
+    "npc": [
+     {
+      "slot": "rival",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You shook on swapping shirts after your last derby.",
+    "npc": [
+     {
+      "slot": "rival",
+      "bond": -6,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "rival",
+      "tag": "broke-the-shirt-deal",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "ld-1-photo",
+   "title": "Derby week, the last one",
+   "n": 1,
+   "event": {
+    "id": "arc-ld-1-photo",
+    "title": "Derby week, the last one",
+    "category": "club",
+    "place": "training:corridor",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "reporter",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Derby week. You've done enough of them to know it's probably your last. So has {rival.name}, their centre half, who has been kicking you in this fixture for years.",
+     "{if mem(rival,'shook-on-derby-day')}You shook hands after one once, and you've shaken hands after every one since.{/if}",
+     "{reporter.name} wants a photo of the two of you for Saturday's paper. Last derby, both of you."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "reporter",
+       "say": [
+        "\"Just the two of you on the halfway line at the old ground. Ten minutes. He's said yes, if you say yes.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on. Ten minutes.\"",
+         "tone": "calm",
+         "goto": "n2"
+        },
+        {
+         "id": "after",
+         "label": "\"After the game. Not before.\"",
+         "tone": "honest",
+         "end": "after"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not standing next to him in derby week.\"",
+         "tone": "fiery",
+         "end": "no"
+        }
+       ]
+      },
+      "n2": {
+       "who": "rival",
+       "say": [
+        "On the halfway line he stands a bit too close, out of habit. \"Last one, then.\" The photographer wants you to shake hands. {rival.short} wants something else. \"Swap shirts at the end. Whatever happens. Deal?\""
+       ],
+       "replies": [
+        {
+         "id": "deal",
+         "label": "\"Deal. Whatever happens.\"",
+         "tone": "kind",
+         "end": "deal",
+         "promise": "p-swap"
+        },
+        {
+         "id": "win",
+         "label": "\"If we win.\"",
+         "tone": "confident",
+         "end": "if-win"
+        },
+        {
+         "id": "never",
+         "label": "\"I'd rather burn it.\"",
+         "tone": "fiery",
+         "end": "no-deal"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "deal": [
+       {
+        "text": "You shake on it. The photo on Saturday is the two of you shaking hands and both trying not to laugh.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "promised-me-his-last-derby-shirt",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": 1
+         }
+        }
+       }
+      ],
+      "if-win": [
+       {
+        "text": "\"Ha. Then I'll keep mine.\" The photo is the two of you not quite looking at each other. It sells papers.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": 2
+         }
+        }
+       }
+      ],
+      "no-deal": [
+       {
+        "text": "He shrugs. \"Suit yourself.\" The photo is you looking at the camera and him looking at you.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "said-hed-rather-burn-it",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": 0
+         }
+        }
+       }
+      ],
+      "after": [
+       {
+        "text": "\"After.\" {reporter.short} writes it down. They use an old photo of the two of you in a tangle in the box instead.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": 0
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "{reporter.short} uses the tangle in the box. Their fans love it. So do yours, in a different way.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -4
+         },
+         {
+          "slot": "reporter",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "wouldnt-do-the-photo",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": 0
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "The paper wants you and their centre half together"
+  },
+  {
+   "id": "ld-2-whistle",
+   "title": "The final whistle",
+   "after": {
+    "beat": "ld-1-photo",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-ld-2-whistle",
+    "title": "The final whistle",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The final whistle. Ninety minutes of him on your back, and the last few with both of you blowing.",
+     "{if arc.deal==1}He's already pulling his shirt over his head and walking towards you.{/if}",
+     "{if !arc.deal==1}He looks over at you, hands on his hips, and waits to see what you'll do.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "swap",
+      "label": "Swap shirts on the halfway line.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You swap on the halfway line. Both ends clap, which never happens. His shirt smells of liniment and grass and the last ten years.",
+        "effects": {
+         "fans": 3,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "swapped-shirts-on-my-last-derby",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "swap": 1
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "hand",
+      "label": "Shake his hand and keep your shirt.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.deal==1",
+        "text": "A handshake, the long sort. He holds onto his shirt and you hold onto yours. \"Deal was a deal,\" he says, quietly.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "swap": 0
+         }
+        },
+        "promiseBroken": [
+         "p-swap"
+        ],
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "A handshake, the long sort. He holds onto his shirt and you hold onto yours. Some things you keep.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "swap": 0
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "kid",
+      "label": "Give your shirt to a kid in their end.",
+      "tone": "reckless",
+      "outcomes": [
+       {
+        "if": "arc.deal==1",
+        "text": "You walk to their end and give your shirt to a boy in their colours. Half the end boos. The boy doesn't. {rival.short} laughs, and then remembers the deal.",
+        "effects": {
+         "fans": -2,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "gave-his-shirt-to-our-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "swap": 2
+         }
+        },
+        "promiseBroken": [
+         "p-swap"
+        ],
+        "cutscene": "cs-guard-of-honour"
+       },
+       {
+        "text": "You walk to their end and give your shirt to a boy in their colours. Half the end boos. The boy doesn't. {rival.short} laughs and shakes his head.",
+        "effects": {
+         "fans": -2,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "gave-his-shirt-to-our-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "swap": 2
+         }
+        },
+        "cutscene": "cs-guard-of-honour"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "After the derby"
+  },
+  {
+   "id": "ld-3-parcel",
+   "title": "His shirt",
+   "after": {
+    "beat": "ld-2-whistle",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-ld-3-parcel",
+    "title": "His shirt",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. A parcel from across town, wrapped in their club's carrier bag on purpose.",
+     "{if arc.swap==1}Inside, your shirt from that day, framed, signed by their whole dressing room. His note: \"Thought you'd want to see what losing looks like. Or winning. Can't remember.\"{/if}",
+     "{if !arc.swap==1}Inside, a programme from your last derby, and a note in capitals: \"STILL GOT MY SHIRT.\"{/if}",
+     "{if mem(rival,'asked-me-to-his-testimonial')}He played in your testimonial. He still talks about the nutmeg he got that day.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "hang",
+      "label": "Hang it in the downstairs loo, where all the best things go.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.swap==1",
+        "text": "Every guest who uses your downstairs loo now gets a lecture about the shirt. {rival.short} rings to say his is in his hall, above the radiator, where it'll fade.",
+        "effects": {
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "framed-our-shirts",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-swap"
+        },
+        "book": {
+         "tag": "last-derby-shirt",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "rival",
+          "line": "\"Your shirt's faded on my wall. Like you. Pint? {rival.signoff}\""
+         }
+        }
+       },
+       {
+        "if": "arc.swap==2",
+        "text": "The programme goes in the loo. It's a good programme. He's still got his shirt.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "the-boy-in-their-end"
+        },
+        "book": {
+         "tag": "last-derby-shirt",
+         "strength": 2
+        }
+       },
+       {
+        "text": "The programme goes in the loo. Underneath it you write, small: \"Deal was a deal.\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "kept-his-shirt-on-the-last-day",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-swap"
+        }
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Ring him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.swap==1",
+        "text": "Forty minutes about one free kick years ago that you both still think was a penalty, for opposite reasons. You agree on nothing. It's lovely.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "framed-our-shirts",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-swap"
+        },
+        "book": "last-derby-shirt"
+       },
+       {
+        "if": "arc.swap==2",
+        "text": "He tells you the boy you gave your shirt to wears it to five-a-side, in their end, to annoy his mates. It works.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-boy-in-their-end"
+        },
+        "book": {
+         "tag": "last-derby-shirt",
+         "strength": 2
+        }
+       },
+       {
+        "text": "\"Deal was a deal,\" he says, as hello. It takes ten minutes to get past it. You get past it.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "kept-his-shirt-on-the-last-day",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-swap"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "A season on, a parcel from the other lot",
+   "look": {
+    "chip": "A season on"
+   }
+  },
+  {
+   "id": "your-last-derby-cs-seen",
+   "title": "Their colours",
+   "hint": "Their colours",
+   "after": {
+    "beat": "ld-1-photo",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-your-last-derby-cs-seen",
+    "title": "Their colours",
+    "category": "story",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Derby week. A car in their colours is parked across two spaces at the gate. On the dash: a programme from your first derby, his face and yours on the front."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Security says he left it for you. He didn't leave a note. He didn't need to.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   }
+  }
+ ]
+}

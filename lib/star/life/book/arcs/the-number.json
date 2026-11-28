@@ -50,6 +50,7 @@
   {
    "id": "num-1-ask",
    "title": "The number",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-num-1-ask",
@@ -174,6 +175,7 @@
   {
    "id": "num-1d-deep",
    "title": "The watch",
+   "stage": "3d",
    "after": {
     "beat": "num-1-ask",
     "weeks": [
@@ -250,7 +252,8 @@
          "set": {
           "deep": "back"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "keep": [
@@ -266,7 +269,8 @@
          "set": {
           "deep": "keep"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "swap": [
@@ -282,7 +286,8 @@
          "set": {
           "deep": "swap"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ]
      }
@@ -301,6 +306,7 @@
   {
    "id": "num-2-kid",
    "title": "On his back",
+   "stage": "3d",
    "after": {
     "beat": "num-1-ask",
     "seasons": [

@@ -51,6 +51,7 @@
   {
    "id": "pod-1",
    "title": "The spare room",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pod-1",
@@ -221,11 +222,13 @@
      }
     ]
    },
-   "hint": "Your old friend wants you on his podcast"
+   "hint": "Your old friend wants you on his podcast",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "pod-2",
    "title": "Episode sixty",
+   "stage": "phone",
    "after": {
     "beat": "pod-1",
     "seasons": [
@@ -271,7 +274,8 @@
         ],
         "arc": {
          "end": "on-the-pod"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -290,7 +294,8 @@
         ],
         "arc": {
          "end": "a-listener"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }

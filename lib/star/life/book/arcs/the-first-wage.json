@@ -51,6 +51,7 @@
   {
    "id": "fwg-1",
    "title": "Payday",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fwg-1",
@@ -202,11 +203,13 @@
      }
     ]
    },
-   "hint": "Your first proper wage has gone in"
+   "hint": "Your first proper wage has gone in",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "fwg-2",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "fwg-1",
     "seasons": [
@@ -252,7 +255,8 @@
         ],
         "arc": {
          "end": "the-boiler"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"It's fine. It's always been fine.\" You book the boiler man on the way home. She tells you off for a week.",
@@ -274,7 +278,8 @@
         ],
         "arc": {
          "end": "the-boiler"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -301,7 +306,8 @@
         ],
         "arc": {
          "end": "the-watch"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You check the time on your phone. The watch is in a drawer at home.",
@@ -313,7 +319,8 @@
         ],
         "arc": {
          "end": "the-watch"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -327,6 +334,62 @@
     ]
    },
    "hint": "A season on, your mum's house"
+  },
+  {
+   "id": "the-first-wage-cs-seen",
+   "title": "The payslip",
+   "hint": "The payslip",
+   "after": {
+    "beat": "fwg-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-sofa-text",
+   "event": {
+    "id": "arc-the-first-wage-cs-seen",
+    "title": "The payslip",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Your first proper wage, on your phone. You read the number four times."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Then you ring your mum.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
   }
  ]
 }

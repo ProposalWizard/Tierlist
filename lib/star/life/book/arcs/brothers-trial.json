@@ -120,6 +120,7 @@
   {
    "id": "bro-1-ask",
    "title": "One session",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bro-1-ask",
@@ -301,11 +302,13 @@
      }
     ]
    },
-   "hint": "Your brother has a favour to ask"
+   "hint": "Your brother has a favour to ask",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "bro-1d-deep",
    "title": "Mum's kitchen",
+   "stage": "3d",
    "after": {
     "beat": "bro-3-trial",
     "weeks": [
@@ -447,6 +450,7 @@
   {
    "id": "bro-2-gaffer",
    "title": "The gaffer's door",
+   "stage": "3d",
    "after": {
     "beat": "bro-1-ask",
     "weeks": [
@@ -602,6 +606,8 @@
   {
    "id": "bro-3-trial",
    "title": "Thursday",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "bro-2-gaffer",
     "weeks": [
@@ -905,6 +911,7 @@
   {
    "id": "bro-4-money",
    "title": "The car",
+   "stage": "3d",
    "after": {
     "beat": "bro-1-ask",
     "seasons": [
@@ -1089,6 +1096,7 @@
   {
    "id": "bro-5-trophy",
    "title": "The end-of-season do",
+   "stage": "phone",
    "after": {
     "beat": "bro-4-money",
     "seasons": [
@@ -1150,7 +1158,8 @@
         ],
         "arc": {
          "end": "brothers"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "Everyone wants a photo with you. {brother.short} ends up holding the coats. He says it's fine.",
@@ -1166,7 +1175,8 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -1187,7 +1197,8 @@
         ],
         "arc": {
          "end": "his-own-man"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "The raffle is all anyone talks about, and the cup is on the end of the bar.",
@@ -1200,7 +1211,8 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -1228,7 +1240,8 @@
         ],
         "arc": {
          "end": "his-own-man"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"You can come if you want.\" He means don't.",
@@ -1241,7 +1254,8 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -106,6 +106,7 @@
   {
    "id": "gdf-1-ask",
    "title": "The baby",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gdf-1-ask",
@@ -175,7 +176,8 @@
           2
          ]
         },
-        "promise": "p-christening"
+        "promise": "p-christening",
+        "cutscene": "cs-car-park"
        }
       ],
       "try": [
@@ -197,7 +199,8 @@
           2
          ]
         },
-        "promise": "p-christening"
+        "promise": "p-christening",
+        "cutscene": "cs-tunnel"
        }
       ],
       "speech": [
@@ -213,7 +216,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -232,6 +236,7 @@
   {
    "id": "gdf-1b-sunday",
    "title": "Five hours up the motorway",
+   "stage": "3d",
    "event": {
     "id": "arc-gdf-1b-sunday",
     "title": "Five hours up the motorway",
@@ -322,6 +327,7 @@
   {
    "id": "gdf-2-later",
    "title": "Her first birthday",
+   "stage": "3d",
    "after": {
     "beat": "gdf-1-ask",
     "seasons": [
@@ -373,7 +379,8 @@
         ],
         "arc": {
          "end": "her-godfather"
-        }
+        },
+        "book": "godfather"
        },
        {
         "text": "You weren't at the christening. You're at this. She sits on your knee for the photo.",
@@ -412,7 +419,8 @@
         ],
         "arc": {
          "end": "her-godfather"
-        }
+        },
+        "book": "godfather"
        },
        {
         "text": "A ball and a card. Same as the christening.",

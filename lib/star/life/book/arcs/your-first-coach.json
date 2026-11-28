@@ -167,6 +167,7 @@
   {
    "id": "yfc-1-call",
    "title": "Eighty",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-yfc-1-call",
@@ -276,11 +277,13 @@
      }
     ]
    },
-   "hint": "Dad has news about an old face"
+   "hint": "Dad has news about an old face",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "yfc-2-game",
    "title": "Saturday",
+   "stage": "3d",
    "after": {
     "beat": "yfc-1-call",
     "weeks": [
@@ -402,6 +405,7 @@
   {
    "id": "yfc-3-parcel",
    "title": "A parcel",
+   "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
     "weeks": [
@@ -442,7 +446,8 @@
          "set": {
           "whistle": "peg"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -457,7 +462,8 @@
          "set": {
           "whistle": "back"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -472,7 +478,8 @@
          "set": {
           "whistle": "drawer"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -490,6 +497,7 @@
   {
    "id": "yfc-4-awards",
    "title": "The awards",
+   "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
     "seasons": [
@@ -559,7 +567,8 @@
         ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "You go. He waves at you from his son's car, with a programme, the way he did in the stand.",
@@ -594,7 +603,8 @@
         ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "Your dad goes instead. He sends a photo of the old man in a folding chair, waving.",
@@ -620,6 +630,62 @@
     ]
    },
    "hint": "A season on, your first club asks a favour"
+  },
+  {
+   "id": "your-first-coach-cs-seen",
+   "title": "The whistle",
+   "hint": "The whistle",
+   "after": {
+    "beat": "yfc-1-call",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-your-first-coach-cs-seen",
+    "title": "The whistle",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The walk-out. In the front row an old man in a flat cap with a whistle on a bootlace round his neck, stood up for you."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Your dad is next to him, holding his arm.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   }
   }
  ]
 }

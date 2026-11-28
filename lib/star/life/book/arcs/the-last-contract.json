@@ -104,6 +104,8 @@
   {
    "id": "lct-1",
    "title": "One more year",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-lct-1",
@@ -222,6 +224,10 @@
          "set": {
           "path": "signed"
          }
+        },
+        "contract": {
+         "years": 1,
+         "wagePct": -25
         }
        }
       ],
@@ -238,6 +244,10 @@
          "set": {
           "path": "play"
          }
+        },
+        "contract": {
+         "years": 1,
+         "wagePct": -25
         }
        }
       ],
@@ -254,6 +264,10 @@
          "set": {
           "path": "play"
          }
+        },
+        "contract": {
+         "years": 1,
+         "wagePct": -25
         }
        }
       ]
@@ -277,6 +291,7 @@
   {
    "id": "lct-2",
    "title": "Tuesday at four",
+   "stage": "3d",
    "after": {
     "beat": "lct-1",
     "weeks": [
@@ -386,6 +401,8 @@
   {
    "id": "lct-3",
    "title": "The last day",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lct-1",
     "seasons": [
@@ -442,7 +459,8 @@
         ],
         "arc": {
          "end": "the-tuesdays"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "text": "You sign another year, as a player. Your knees have a word about it.",
@@ -454,7 +472,8 @@
         ],
         "arc": {
          "end": "one-more"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -474,7 +493,8 @@
         ],
         "arc": {
          "end": "the-tuesdays"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You think about it for a fortnight and sign.",
@@ -486,7 +506,8 @@
         ],
         "arc": {
          "end": "one-more"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

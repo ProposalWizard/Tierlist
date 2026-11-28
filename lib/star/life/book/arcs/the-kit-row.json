@@ -70,6 +70,7 @@
   {
    "id": "kit-1-sponsor",
    "title": "The sponsor",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-kit-1-sponsor",
@@ -205,6 +206,7 @@
   {
    "id": "kit-2-launch",
    "title": "The launch",
+   "stage": "phone",
    "after": {
     "beat": "kit-1-sponsor",
     "weeks": [
@@ -340,6 +342,7 @@
   {
    "id": "kit-3-fans",
    "title": "The other shirt",
+   "stage": "3d",
    "after": {
     "beat": "kit-1-sponsor",
     "weeks": [
@@ -401,7 +404,8 @@
          "set": {
           "fanshirt": "wore"
          }
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -423,7 +427,8 @@
          "set": {
           "fanshirt": "home"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -446,7 +451,8 @@
           "fanshirt": "back"
          }
         },
-        "snub": "kidfan"
+        "snub": "kidfan",
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -475,6 +481,7 @@
   {
    "id": "kit-4-next",
    "title": "The new shirt",
+   "stage": "3d",
    "after": {
     "beat": "kit-3-fans",
     "seasons": [
@@ -515,7 +522,8 @@
         },
         "arc": {
          "end": "the-food-bank-shirt"
-        }
+        },
+        "book": "the-food-bank-shirt"
        },
        {
         "if": "arc.photo=='zipped'",
@@ -599,7 +607,8 @@
         ],
         "arc": {
          "end": "the-food-bank-shirt"
-        }
+        },
+        "book": "the-food-bank-shirt"
        },
        {
         "text": "It has. You don't use it. It's still QUIDNOW.",
@@ -639,6 +648,65 @@
     ]
    },
    "hint": "A season on, the new shirt"
+  },
+  {
+   "id": "the-kit-row-cs-seen",
+   "title": "The new shirt",
+   "hint": "The new shirt",
+   "after": {
+    "beat": "kit-1-sponsor",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-kit-room",
+   "event": {
+    "id": "arc-the-kit-row-cs-seen",
+    "title": "The new shirt",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "capt",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The kit room. The new shirts on the pegs, the sponsor's name across every chest, and the kit man won't look at it."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Somebody turns one round so the number faces out.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

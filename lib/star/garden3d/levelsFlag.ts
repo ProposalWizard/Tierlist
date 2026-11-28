@@ -9,11 +9,13 @@
  * Switched on from the test page (/star-garden-levels-dev → "In my garden: On"), or ?gardenlevels=1 on any page.
  * GARDEN_LEVELS_IN_GAME = true later turns it on for everyone.
  */
+import { testCareerOn } from "../testCareerFlag";
+
 export const GARDEN_LEVELS_IN_GAME = false;
 export const GARDEN_LEVELS_KEY = "kib-garden-levels";
 
 export function gardenLevelsOn(): boolean {
-  if (GARDEN_LEVELS_IN_GAME) return true;
+  if (GARDEN_LEVELS_IN_GAME || testCareerOn()) return true;
   try {
     if (typeof window === "undefined") return false;
     const q = new URLSearchParams(window.location.search).get("gardenlevels");

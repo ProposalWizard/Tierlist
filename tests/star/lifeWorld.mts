@@ -1,7 +1,7 @@
 /**
  * THE STORY WORLD'S ENGINE HOOKS (job B, 28 Nov 2026; docs/plans/STORY_WORLD_PLAN.md part 5b).
  *
- *  1. The unlocks registry: 44 ids (43 + the kart track, job N), unique codes, life.ul never trimmed, the old 4 words mapped.
+ *  1. The unlocks registry: 43 ids, unique codes, life.ul never trimmed, the old 4 words mapped.
  *  2. Every new start condition, true and false, read from a real career.
  *  3. The parser fails an unknown club, unlock, competition, milestone or scrapbook tag.
  *  4. Milestones: just(...) for 3 weeks after each one, never from before the first snapshot.
@@ -48,16 +48,18 @@ const on = (c: CareerState, cond: string, life: LifeState = c.life ?? freshLife(
 
 // ── 1. The registry ──
 {
-  check(UL.UNLOCKS.length === 44, `44 unlocks (${UL.UNLOCKS.length})`);
+  // 43 from job B; later jobs add (job C2: the coach's drill), so count what is there.
+  const N = UL.UNLOCKS.length;
+  check(N >= 43, `at least the 43 unlocks of job B (${N})`);
   const kinds = (k: string) => UL.UNLOCKS.filter((u) => u.kind === k).length;
-  check(kinds("place") === 13 && kinds("cutscene") === 7 && kinds("skill") === 6 && kinds("item") === 8 && kinds("mode") === 10, "13 places, 7 cut scenes, 6 skills, 8 items, 10 modes");
-  check(new Set(UL.UNLOCKS.map((u) => u.id)).size === 44 && new Set(UL.UNLOCKS.map((u) => u.code)).size === 44 && UL.UNLOCKS.every((u) => /^[a-z0-9]{3}$/.test(u.code)), "ids and 3-letter codes all different");
+  check(kinds("place") >= 12 && kinds("cutscene") >= 7 && kinds("skill") >= 6 && kinds("item") >= 8 && kinds("mode") >= 10, "at least 12 places, 7 cut scenes, 6 skills, 8 items, 10 modes");
+  check(new Set(UL.UNLOCKS.map((u) => u.id)).size === N && new Set(UL.UNLOCKS.map((u) => u.code)).size === N && UL.UNLOCKS.every((u) => /^[a-z0-9]{3}$/.test(u.code)), "ids and 3-letter codes all different");
   check(UL.UNLOCKS.filter((u) => u.kind === "item").every((u) => !!UL.ITEM_WORDS[u.id]), "every item has its card words (ITEM_WORDS)");
   const life = freshLife();
   life.got = Array.from({ length: 30 }, (_, i) => `item:junk-${i}`);
   UL.grantUnlocks(life, UL.UNLOCKS.map((u) => u.id));
-  check(UL.unlocksOf(life).size === 44 && (life.ul ?? "").split(" ").length === 44, "all 44 kept in life.ul, never trimmed");
-  check(JSON.stringify(life.ul).length <= 200, `life.ul with all 44 is ${JSON.stringify(life.ul).length} bytes (≤ 200)`);
+  check(UL.unlocksOf(life).size === N && (life.ul ?? "").split(" ").length === N, `all ${N} kept in life.ul, never trimmed`);
+  check(JSON.stringify(life.ul).length <= 200, `life.ul with all ${N} is ${JSON.stringify(life.ul).length} bytes (≤ 200)`);
   check(UL.grantUnlocks(life, ["heritage-room"]).length === 0, "an unlock already held is not added twice");
   const old = freshLife();
   old.got = ["item:dens-ball-bag", "garden:hundred-balls-corner", "garden:den-visits", "trophy:the-kit-room-door", "item:legends-boots"];
@@ -254,8 +256,11 @@ const on = (c: CareerState, cond: string, life: LifeState = c.life ?? freshLife(
   broken("an old unlock word", (b) => { out0(b).unlock = "garden:hundred-balls-corner"; }, /old word/);
   broken("giving a place as an item", (b) => { out0(b).give = "heritage-room"; }, /not an item/);
   broken("an item whose card names someone not in the story", (b) => { out0(b).give = "item-dens-ball-bag"; }, /not in the cast/);
-  broken("a scrapbook tag read but never written", (b) => { by(b, "arc-the-bins").start!.when = ["book('white-rose')"]; }, /no story writes/);
-  broken("since() on a tag never written", (b) => { by(b, "arc-the-bins").beats[0].requires = ["since('white-rose')>=2"]; }, /no story writes/);
+  // A tag no story writes (was white-rose; job C2's Madrid story writes that now): taken out of the book's writers.
+  const UNW = "white-rose";
+  const unwrite = (b: Arc[]) => { for (const a of b) for (const bt of a.beats) { for (const l of Object.values(bt.event.talk?.ends ?? {})) for (const x of l) if (x.book === UNW || (typeof x.book === "object" && x.book?.tag === UNW)) delete x.book; for (const c of bt.event.choices) for (const x of c.outcomes) if (x.book === UNW || (typeof x.book === "object" && x.book?.tag === UNW)) delete x.book; } };
+  broken("a scrapbook tag read but never written", (b) => { unwrite(b); by(b, "arc-the-bins").start!.when = [`book('${UNW}')`]; }, /no story writes/);
+  broken("since() on a tag never written", (b) => { unwrite(b); by(b, "arc-the-bins").beats[0].requires = [`since('${UNW}')>=2`]; }, /no story writes/);
   broken("a scrapbook tag not in scrapbook.json", (b) => { out0(b).book = "made-up-tag"; }, /not in lib\/star\/life\/book\/scrapbook.json/);
   broken("an echo from someone not in the story", (b) => { out0(b).book = { tag: "white-rose", echo: { seasons: [1, 2], who: "kitman", line: "x" } }; }, /not in the cast/);
   broken("an echo line naming another person", (b) => { out0(b).book = { tag: "white-rose", echo: { seasons: [1, 2], who: "tabloid", line: "{kitman.short} says hi" } }; }, /an echo knows only/);
