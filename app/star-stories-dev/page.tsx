@@ -704,7 +704,7 @@ export default function StoriesPage() {
         </div>
       </div>
       {/* the controls: small, always there */}
-      <div className="sp-ctl" data-controls>
+      <div className="sp-ctl" data-controls data-bubble-clear>
         <button type="button" onClick={backOne} disabled={!choiceStack.current.length} data-back-one title="Pick a different answer at the last choice">↶<small>Back one</small></button>
         <button type="button" onClick={() => setPanel(panel === "others" ? null : "others")} data-others title="See the other answers">⑂<small>Others</small></button>
         <button type="button" onClick={() => setWalk(walk === "walk" ? null : "walk")} data-on={walk === "walk" ? 1 : 0} data-walk title="Play it for me (first answers)">{walk === "walk" ? "❚❚" : "▶"}<small>{walk === "walk" ? "Stop" : "Walk"}</small></button>
@@ -738,7 +738,7 @@ export default function StoriesPage() {
       )}
       </div>
       {toastText && <div className="sp-toast">{toastText}</div>}
-      <PageGuide page="/star-stories-dev" corner="bottom-left" />
+      <PageGuide page="/star-stories-dev" corner="top-right" />
     </div>
   );
 }
@@ -875,7 +875,7 @@ function OtherRow({ id, label, to, map, onPlay, arc }: { id: string; label: stri
     <div className="sp-other" data-other={id}>
       <div className="say">“{label.replace(/^"|"$/g, "")}”</div>
       {cut && <div className="cs">🎬 Cut scene: {cut.title}</div>}
-      {target && <div className="to">{kindLook(target.kind).icon} {target.kind === "result" ? target.line || target.title : target.line && target.kind !== "beat" ? `${kindLook(target.kind).word}: “${target.line}”` : `${kindLook(target.kind).word}: ${target.title}`}</div>}
+      {target && <div className="to">{kindLook(target.kind).icon} {target.kind === "result" ? target.line || target.title : target.line && target.kind !== "beat" ? `${kindLook(target.kind).word}: “${target.line.replace(/^"+|"+$/g, "")}”` : `${kindLook(target.kind).word}: ${target.title}`}</div>}
       {target && target.chips.length > 0 && <div className="chips">{target.chips.map((c) => <span key={c}>{c}</span>)}</div>}
       {after.length > 0 && <div className="nx">Then: {after.map((n) => (n.kind === "ending" ? `🏁 ${n.title}` : n.title)).join(" · ")}</div>}
       <button type="button" className="dd-ghost" onClick={() => onPlay(id)} data-play-other={id}>Play this one →</button>
@@ -948,7 +948,7 @@ const GRID_CSS = `
 `;
 
 const PLAYER_CSS = `
-.sp-root { position: fixed; inset: 0; z-index: 70; background: #05070d; color: #fff; display: grid; grid-template-rows: 40px minmax(0, 66fr) 46px minmax(0, 34fr); }
+.sp-root { position: fixed; inset: 0; z-index: 70; background: #05070d; color: #fff; display: grid; grid-template-rows: 40px minmax(0, 72fr) 46px minmax(0, 28fr); }
 .sp-root[data-layout="scene"] { grid-template-rows: 40px minmax(0, 1fr) 46px 0; }
 .sp-root[data-layout="map"] { grid-template-rows: 40px 0 46px minmax(0, 1fr); }
 @media (min-width: 900px) {
@@ -967,7 +967,8 @@ const PLAYER_CSS = `
 .sp-top .ttl b { font-size: 13.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-top .ttl small { margin-left: auto; font-size: 11px; font-weight: 800; color: rgba(255,255,255,.65); flex: none; }
 .sp-scene { position: relative; overflow: hidden; min-height: 0; }
-.sp-root[data-layout="split"] .dd-sub { font-size: 16px; }
+.sp-root[data-layout="split"] .dd-sub { font-size: 15px; line-height: 1.25; }
+.sp-root[data-layout="split"] .dd-tt-col { gap: 6px; }
 .sp-root[data-layout="split"] .dd-narr { font-size: 12px; }
 .sp-root[data-layout="split"] .dd-tt-bottom { padding-bottom: 12px; }
 .sp-phone { position: relative; height: 100%; transform: translateZ(0); overflow: hidden; }
