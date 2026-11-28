@@ -24,15 +24,23 @@ export interface StoryPlace3DProps {
   onClose: () => void;
   /** Stills: hide the chrome. */
   bare?: boolean;
+  /** Inside a story screen (LivePlace3D): fills its box instead of the whole screen, no chrome, no caption. */
+  embedded?: boolean;
+  /** Hold the talk camera on him or on you (the story's own words are shown by the story screen). */
+  hold?: { with: string; who: "him" | "you" } | null;
 }
 
-export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onClose, bare }: StoryPlace3DProps) {
+export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onClose, bare, embedded, hold }: StoryPlace3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<StoryPlaceController | null>(null);
   const [card, setCard] = useState<InteractCard | null>(null);
   const [line, setLine] = useState<{ who: string; name: string; text: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
+  // the story's speaker changed: the camera cuts to him or to you
+  useEffect(() => { if (ready && hold) ctrl.current?.talk(hold.with, [{ who: hold.who, text: "" }]); }, [ready, hold?.with, hold?.who]); // eslint-disable-line react-hooks/exhaustive-deps
   const talkRef = useRef(talk);
   talkRef.current = talk;
   const endRef = useRef(onTalkEnd);
@@ -57,6 +65,7 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
       setReady(true);
       const t = talkRef.current;
       if (t && !moment) c.talk(t.with, t.lines);
+      else if (holdRef.current) c.talk(holdRef.current.with, [{ who: holdRef.current.who, text: "" }]);
     }).catch((e) => { if (!dead) setErr(String(e?.message ?? e)); });
     return () => { dead = true; ctrl.current?.dispose(); ctrl.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -65,7 +74,7 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
   const nextLine = () => { const c = ctrl.current; if (!c) return; if (!c.next()) endRef.current?.(); };
   const place = STORY_PLACES[opts.place];
   return (
-    <div className="dd" data-story-place={opts.place} style={{ position: "fixed", inset: 0, zIndex: 80, background: "#0b0d10", overflow: "hidden" }}>
+    <div className="dd" data-story-place={opts.place} style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? undefined : 80, background: "#0b0d10", overflow: "hidden" }}>
       <div ref={host} style={{ position: "absolute", inset: 0, touchAction: "none" }} />
       {!bare && (
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, padding: "max(10px, env(safe-area-inset-top)) 12px 8px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, background: "linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0))", pointerEvents: "none" }}>
@@ -78,14 +87,14 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
       )}
       {!ready && !err && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "rgba(255,255,255,.7)", fontWeight: 700 }}>Loading {place.name.toLowerCase()}…</div>}
       {err && <div style={{ position: "absolute", left: 16, right: 16, top: "40%", padding: 14, borderRadius: 12, background: "rgba(127,29,29,.85)", color: "#fff", fontWeight: 700 }}>{err}</div>}
-      {line && line.text && (
+      {line && line.text && !embedded && (
         <div data-line onClick={talk ? nextLine : undefined} style={{ position: "absolute", left: 12, right: 12, bottom: "max(18px, env(safe-area-inset-bottom))", padding: "12px 14px", borderRadius: 14, background: "rgba(8,10,14,.78)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.12)", backdropFilter: "blur(6px)" }}>
           {line.name && <div className="dd-kick" style={{ color: line.who === "you" ? "#86efac" : "#f5b942", fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase" }}>{line.name}</div>}
           <div style={{ marginTop: line.name ? 4 : 0, fontSize: 16, fontWeight: 700, color: "#fff", lineHeight: 1.3, fontStyle: line.name ? "normal" : "italic" }}>{line.text}</div>
           {talk && <div style={{ marginTop: 6, fontSize: 11, color: "rgba(255,255,255,.55)", textAlign: "right" }}>Tap ▸</div>}
         </div>
       )}
-      {card && !line && (
+      {card && !line && !embedded && (
         <div data-card style={{ position: "absolute", left: 12, right: 12, bottom: "max(18px, env(safe-area-inset-bottom))", padding: "12px 14px", borderRadius: 14, background: "rgba(8,10,14,.86)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.14)" }}>
           {card.sub && <div className="dd-kick" style={{ color: "#f5b942", fontSize: 9, letterSpacing: ".14em" }}>{card.sub}</div>}
           <div style={{ fontSize: 17, fontWeight: 900, color: "#fff" }}>{card.title}</div>

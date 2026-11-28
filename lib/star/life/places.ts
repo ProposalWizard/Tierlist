@@ -12,18 +12,21 @@
  *  - home: your real 3D house (components/star/Home3D.tsx), the person round as its guest;
  *  - world: the world kit's places (lib/star/world3d/testScene.ts): the compound grounds and car park,
  *    the canteen, the reception, the gym;
- *  - drive: your car on the road (components/star/Drive3D.tsx).
+ *  - drive: your car on the road (components/star/Drive3D.tsx);
+ *  - story: job N's walk-around story places (lib/star/world3d/storyPlaces): the kit room, the physio room,
+ *    the café, the team hotel, the team coach, the park pitch and the cage pitch.
  * A place with no 3D area yet has none: `need` says what would make it (the talk shows no picture,
  * never a drawn stand-in). tests/star/lifePlaces.mts fails on any flat scene and prints the count of
  * scenes per 3D area, and the list of places still missing.
  */
 import type { LocationId, MoodId } from "../cutscene/types";
+import type { StoryPlaceId } from "../world3d/storyPlaces/plan";
 
 export type PlaceKind =
-  | "training-ground" | "park-pitch" | "dressing-room" | "office" | "tunnel" | "stadium" | "garden"
+  | "training-ground" | "park-pitch" | "cage" | "dressing-room" | "office" | "tunnel" | "stadium" | "garden"
   | "canteen" | "reception" | "gym" | "compound-outside"
   | "house" | "car"
-  | "kit-room" | "physio-room" | "stadium-lounge" | "stadium-outside" | "coach" | "hotel" | "pub" | "cafe" | "hall" | "ward" | "studio" | "yard" | "street";
+  | "kit-room" | "physio-room" | "stadium-lounge" | "stadium-outside" | "coach" | "hotel" | "pub" | "cafe" | "shop" | "hall" | "ward" | "studio" | "yard" | "street";
 
 export type WorldArea = "compound" | "canteen" | "reception" | "gym";
 
@@ -33,7 +36,10 @@ export type Area3D =
   | { kind: "office" }
   | { kind: "home" }
   | { kind: "world"; place: WorldArea }
-  | { kind: "drive" };
+  | { kind: "drive" }
+  /** Job N's story places (lib/star/world3d/storyPlaces): the kit room, the physio room, the café, the team
+   *  hotel, the team coach, the park pitch, the cage pitch … built for the stories, the person at his spot. */
+  | { kind: "story"; place: StoryPlaceId };
 
 export interface PlaceDef {
   kind: PlaceKind;
@@ -60,19 +66,22 @@ export const PLACES: PlaceDef[] = [
   { kind: "compound-outside", label: "The training ground car park", depicts: /^(compound|club|training):(car-park|gate|bus-stop)$/, area: { kind: "world", place: "compound" } },
   { kind: "stadium", label: "The ground", depicts: /^(stadium|ground|away):(pitch|stand|main-stand|corner|directors-box|stadium|ground)$/, area: dir("pitch", "floodlit-night") },
   { kind: "training-ground", label: "The training ground", depicts: /^training(:|$)|^compound:(pitch-\d|hill)|^club:(pitch-two|academy)$/, area: dir("training-ground", "golden-hour") },
-  { kind: "park-pitch", label: "The pitch at the park", depicts: /^town:(rec|cage-pitch)|^park:/, area: dir("training-ground", "overcast") },
+  { kind: "park-pitch", label: "The pitch at the park", depicts: /^town:rec|^park:/, area: { kind: "story", place: "park-pitch" } },
+  { kind: "cage", label: "The cage pitch", depicts: /^town:cage-pitch$/, area: { kind: "story", place: "cage-pitch" } },
   { kind: "garden", label: "The garden", depicts: /^home:garden$/, area: dir("garden", "golden-hour") },
   { kind: "house", label: "Your house", depicts: /^home(:(sofa|kitchen|mums|dads|mums-kitchen|bed|door|driveway|hall))?$|pals-house|bungalow/, area: { kind: "home" } },
   { kind: "car", label: "In the car", depicts: /^driving(:motorway)?$|^road$|^town:(car|carwash)$/, area: { kind: "drive" } },
+  // job N's story places (28 Nov 2026)
+  { kind: "kit-room", label: "The kit room", depicts: /kit-room|boot-room|:shed|mower-shed/, area: { kind: "story", place: "kit-room" } },
+  { kind: "physio-room", label: "The physio room", depicts: /physio-room/, area: { kind: "story", place: "physio-room" } },
+  { kind: "coach", label: "The team coach", depicts: /^(away|driving):coach$/, area: { kind: "story", place: "team-coach" } },
+  { kind: "hotel", label: "The team hotel", depicts: /hotel/, area: { kind: "story", place: "hotel-room" } },
+  { kind: "cafe", label: "The café", depicts: /:cafe$/, area: { kind: "story", place: "cafe" } },
   // no 3D area yet
-  { kind: "kit-room", label: "The kit room", depicts: /kit-room|boot-room|:shed|mower-shed/, area: null, need: "a kit room / boot room in the compound building (the compound chat: lib/star/world3d/roomsPlan.ts has reception and canteen only)" },
-  { kind: "physio-room", label: "The physio room", depicts: /physio-room/, area: null, need: "a physio room in the compound building (the compound chat)" },
   { kind: "stadium-lounge", label: "The players' lounge", depicts: /lounge/, area: null, need: "the stadium's players' lounge (a director set or a world-kit room)" },
   { kind: "stadium-outside", label: "Outside the ground", depicts: /car-park|forecourt|barrier|turnstiles|:gate$/, area: null, need: "the stadium from outside: its car park, turnstiles and forecourt (the stadium set has only the pitch side)" },
-  { kind: "coach", label: "The team coach", depicts: /^(away|driving):coach$/, area: null, need: "the team coach's inside (the drive could carry it: the drive chat)" },
-  { kind: "hotel", label: "The team hotel", depicts: /hotel/, area: null, need: "a hotel room and lobby" },
   { kind: "pub", label: "The pub", depicts: /:pub$|function-room|social-club|casino/, area: null, need: "a pub / social club room (the casino has its own 3D: Casino3D, for the one casino beat)" },
-  { kind: "cafe", label: "The café", depicts: /:cafe$|chip-shop|empty-shop|bookshop/, area: null, need: "a café / shop on the high street" },
+  { kind: "shop", label: "The shop", depicts: /chip-shop|empty-shop|bookshop/, area: null, need: "a shop on the high street (the café, job N's storyPlaces, could be dressed as one)" },
   { kind: "hall", label: "The hall", depicts: /:school$|:church$|sports-hall/, area: null, need: "a school or church hall" },
   { kind: "ward", label: "The ward", depicts: /hospital|care-home/, area: null, need: "a hospital ward / care home room" },
   { kind: "studio", label: "The studio", depicts: /studio/, area: null, need: "a radio / TV studio" },
@@ -114,5 +123,6 @@ export function areaName(a: Area3D | null): string {
   if (!a) return "none yet";
   if (a.kind === "director") return `cut-scene set: ${a.set.location}`;
   if (a.kind === "world") return `world kit: ${a.place}`;
+  if (a.kind === "story") return `story place: ${a.place}`;
   return a.kind === "office" ? "Office3D" : a.kind === "home" ? "Home3D (your house)" : "Drive3D (your car)";
 }

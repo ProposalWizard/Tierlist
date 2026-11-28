@@ -18,13 +18,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Panel, Btn, Label, Note } from "@/components/admin/broadcast/BroadcastPage";
 import type { CareerState } from "@/lib/star/types";
-import { personInfo, ROLE_ID } from "@/lib/star/life/people";
+
 import { BUILDS, BUILD_BY_ID, buildIt, builtThings, openOffers, type StoryBuild } from "@/lib/star/life/builds";
 import { unlocksOf } from "@/lib/star/life/unlocks";
 import { STORY_PLACES, STORY_PLACE_IDS, storyPlaceFor, spotFor, type StoryPlaceId, type PlaceTime } from "@/lib/star/world3d/storyPlaces/plan";
 import { MOMENTS, momentById, type StoryMoment } from "@/lib/star/world3d/storyStage";
-import type { PlacePerson, StoryPlaceOptions } from "@/lib/star/world3d/storyPlaces/scene";
-import { kitsOf } from "@/lib/star/kits";
+import type { StoryPlaceOptions } from "@/lib/star/world3d/storyPlaces/scene";
+import { placeOptions, personFor } from "@/lib/star/world3d/storyPlaces/cast";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import { kartDrivers } from "@/lib/star/karting/drivers";
 import StoryPlace3D from "./StoryPlace3D";
@@ -34,35 +34,7 @@ type Open =
   | { k: "place"; opts: StoryPlaceOptions; talk?: { with: string; lines: { who: "him" | "you" | "none"; text: string }[] } | null; moment?: StoryMoment | null; bare?: boolean }
   | { k: "kart"; bot: number | null };
 
-/** The people a place has on the test page: the story's roles at their spots (their names from this career). */
-export function placePeople(c: CareerState, place: StoryPlaceId, cast?: Record<string, string>): PlacePerson[] {
-  const nm = (id: string, fall: string) => personInfo(c, id)?.short ?? fall;
-  const role = (r: keyof typeof ROLE_ID) => cast?.[r] ?? ROLE_ID[r];
-  const mate = (i: number) => c.squad[i] ?? null;
-  const pp = (id: string, name: string, title: string, spot: string, o: Partial<PlacePerson> = {}): PlacePerson => ({ id, name, title, spot, ...o });
-  switch (place) {
-    case "kit-room": return [pp(role("kitman"), nm(role("kitman"), "Den"), "Kit man", "hook", { role: "staff", preset: "trk-kit-man", lines: ["Boots on the rack, not the floor.", "Kettle's on if you want one."] })];
-    case "physio-room": return [pp(role("physio"), nm(role("physio"), "Physio"), "Physio", "bed", { role: "staff", preset: "trk-physio", lines: ["Up on the bed. Let's have a look.", "Ice after. Ten minutes, not five."] })];
-    case "cafe": return [pp(role("pal"), nm(role("pal"), "Your pal"), "Your pal", "table", { role: "fan", lines: ["Got you a tea. It's gone cold."] })];
-    case "hotel-room": { const m = mate(0); return m ? [pp(m.id, m.name.split(" ").slice(-1)[0], "Room-mate", "bed", { number: 6, lines: ["Can't sleep. You?"] })] : []; }
-    case "team-coach": return [mate(1), mate(2)].filter(Boolean).map((m, i) => pp(m!.id, m!.name.split(" ").slice(-1)[0], "Team-mate", i ? "back" : "seat", { number: [9, 4][i], lines: ["Two hours of this. Cards?"] }));
-    case "park-pitch": return [pp(role("pal"), nm(role("pal"), "Your pal"), "Your pal", "bench", { role: "fan", lines: ["Same as when we were twelve. Jumpers for posts."] })];
-    case "away-tunnel": return [pp("steward", "Steward", "Steward", "steward", { role: "staff", wear: "hivis", lines: ["Two minutes, lads."] })];
-    case "den-corner": return unlocksOf(c.life).has("den-visits") || !c.life ? [pp(role("kitman"), nm(role("kitman"), "Den"), "Kit man (visiting)", "bag", { role: "staff", preset: "trk-kit-man", lines: ["Thursday. Ten balls. Go on."] })] : [];
-    case "cage-pitch": return [pp(role("legend"), nm(role("legend"), "The legend"), "Club legend", "gate", { role: "staff", lines: ["Never had one of these when I was a kid. We had a wall."] })];
-    case "town-mural": return [pp(role("fan"), nm(role("fan"), "A fan"), "Painted it", "wall", { role: "fan", lines: ["Three weeks on a ladder, that."] })];
-  }
-}
-
-export function placeOptions(c: CareerState, place: StoryPlaceId, o: { time?: PlaceTime; cast?: Record<string, string>; atSpot?: boolean } = {}): StoryPlaceOptions {
-  const k = kitsOf(c.player.club, c.clubKits?.[c.player.club]).home;
-  return {
-    place, kit: { shirt: k.shirt, trim: k.trim }, club: c.player.club,
-    away: { club: "Rovers", shirt: "#1d4ea0", trim: "#f4f4f0" },
-    you: { name: `${c.player.firstName} ${c.player.lastName}`.trim(), number: c.squadNumber ?? 9 },
-    people: placePeople(c, place, o.cast), has: unlocksOf(c.life), time: o.time, atSpot: o.atSpot, town: c.player.club,
-  };
-}
+export { placePeople, placeOptions } from "@/lib/star/world3d/storyPlaces/cast";
 
 /** A talk's lines for the 3D place: his quoted words are his, the rest narration. */
 function talkLines(lines: string[]): { who: "him" | "you" | "none"; text: string }[] {
@@ -125,8 +97,7 @@ export default function StoryWorldPanel({ career, setCareer, storyView, toast }:
             <Btn main onClick={() => {
               const opts = placeOptions(career, talkPlace, { cast: v?.b?.cast, atSpot: true });
               const speaker = v?.b?.event?.speaker ? v.b?.cast?.[v.b.event.speaker] : undefined;
-              const lead = opts.people[0];
-              const people = speaker && lead ? [{ ...lead, id: speaker, name: personInfo(career, speaker)?.short ?? lead.name }] : opts.people;
+              const people = speaker ? [personFor(career, talkPlace, speaker)] : opts.people;
               setOpen({ k: "place", opts: { ...opts, people }, talk: { with: people[0]?.id ?? "", lines: talkLines(v?.live?.lines ?? []) } });
             }}>▶ Hold this talk in 3D: {STORY_PLACES[talkPlace].name}</Btn>
           </div>
