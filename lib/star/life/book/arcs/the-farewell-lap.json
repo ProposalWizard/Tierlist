@@ -320,7 +320,8 @@
          "set": {
           "walked": 2
          }
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "text": "You wave them down from the stand. They come, in their good coats, slowly, and you go round together. Your dad waves like he's the one retiring.",
@@ -349,7 +350,8 @@
          "set": {
           "walked": 2
          }
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        }
       ]
      },
@@ -388,7 +390,8 @@
         },
         "promiseBroken": [
          "p-lap"
-        ]
+        ],
+        "cutscene": "cs-tunnel"
        },
        {
         "text": "You go round at a jog, clapping. It's done in four minutes, and the ground stays for every second of it.",
@@ -399,7 +402,8 @@
          "set": {
           "walked": 1
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -438,7 +442,8 @@
         },
         "promiseBroken": [
          "p-lap"
-        ]
+        ],
+        "cutscene": "cs-quiet-moment"
        },
        {
         "text": "You clap from the centre circle and go in. They keep singing for ten minutes after the tunnel door shuts.",
@@ -449,7 +454,8 @@
          "set": {
           "walked": 0
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }

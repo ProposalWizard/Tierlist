@@ -364,7 +364,8 @@
          "set": {
           "rose": "bench"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        },
        {
         "text": "You lay it on the bench. {host.short} takes his hat off. The lads go quiet for a second without knowing why.",
@@ -390,7 +391,8 @@
          "set": {
           "rose": "bench"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      },
@@ -424,7 +426,8 @@
         },
         "promiseBroken": [
          "p-bench"
-        ]
+        ],
+        "cutscene": "cs-dressing-room"
        },
        {
         "if": "arc.rose=='refused'",
@@ -441,7 +444,8 @@
           "tag": "left-the-bench-bare",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-dressing-room"
        },
        {
         "text": "He sees the bench is bare and says nothing. Your rose stays in the bag with your shin pads.",
@@ -455,7 +459,8 @@
          "set": {
           "rose": "kept"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -475,7 +480,8 @@
           "slot": "host",
           "respect": -2
          }
-        ]
+        ],
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "The lad is nineteen and terrified. He puts it down like it might go off. {host.short} shakes his hand, not yours.",
@@ -500,7 +506,8 @@
          "set": {
           "rose": "gave"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

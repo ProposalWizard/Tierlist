@@ -416,7 +416,8 @@
          "set": {
           "pen": "scored"
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -447,7 +448,8 @@
          "set": {
           "pen": "missed"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      },
@@ -481,7 +483,8 @@
          "set": {
           "pen": "his"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You hand it back. He scores it, his own way, and points at you on the way back. The ground claps both of you.",
@@ -507,7 +510,8 @@
          "set": {
           "pen": "his"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

@@ -479,7 +479,8 @@
           "walk": "dad"
          }
         },
-        "unlock": "cs-testimonial-walkout"
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-testimonial-walkout"
        },
        {
         "text": "You'd asked him. He said no fuss. He's in the tunnel anyway, in his suit, and he takes your arm without being asked.",
@@ -505,7 +506,8 @@
           "walk": "dad"
          }
         },
-        "unlock": "cs-testimonial-walkout"
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-testimonial-walkout"
        }
       ]
      },
@@ -530,7 +532,8 @@
           "walk": "kids"
          }
         },
-        "unlock": "cs-testimonial-walkout"
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -566,7 +569,8 @@
         "unlock": "cs-testimonial-walkout",
         "promiseBroken": [
          "p-pickup"
-        ]
+        ],
+        "cutscene": "cs-quiet-moment"
        },
        {
         "text": "On your own, the way you came in at sixteen. The ground stands up anyway.",
@@ -578,7 +582,8 @@
           "walk": "alone"
          }
         },
-        "unlock": "cs-testimonial-walkout"
+        "unlock": "cs-testimonial-walkout",
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }
