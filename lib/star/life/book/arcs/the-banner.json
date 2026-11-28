@@ -51,7 +51,7 @@
   {
    "id": "your-face",
    "title": "Your face",
-   "text": "The last banner of the season was your face, eight feet high, in slightly the wrong colour. It's in the club bar now."
+   "text": "The last banner of the season was your face, eight feet high, in slightly the wrong colour. It's on the café wall now."
   },
   {
    "id": "thank-you",
@@ -73,7 +73,7 @@
   "p-ban-thursday": {
    "id": "p-ban-thursday",
    "to": "fan",
-   "text": "Help paint the banner at the social club on Thursday",
+   "text": "Help paint the banner at the café on Thursday",
    "due": {
     "weeks": [
      0,
@@ -88,7 +88,7 @@
     ]
    },
    "dueText": "Thursday",
-   "remind": "\"Thursday, 7. Social club. Bring old clothes.\"",
+   "remind": "\"Thursday, 7. The café. Bring old clothes.\"",
    "kept": {
     "text": "You said Thursday, and you came.",
     "npc": [
@@ -178,7 +178,7 @@
           "helped": "clapped"
          }
         },
-        "cutscene": "cs-guard-of-honour"
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -280,7 +280,7 @@
      ]
     },
     "setup": [
-     "Autumn. You're {season.position}. {fan.name} turns up at your door with {kidfan.short} and three tins of paint. \"New banner. We need someone who can spell. Come and help us at the social club Thursday?\""
+     "Autumn. You're {season.position}. {fan.name} turns up at your door with {kidfan.short} and three tins of paint. \"New banner. We need someone who can spell. Come and help us at the café Thursday night?\""
     ],
     "talk": {
      "start": "f1",
@@ -401,9 +401,9 @@
   },
   {
    "id": "ban-3-social",
-   "title": "The social club",
+   "title": "The café",
    "stage": "3d",
-   "hint": "Thursday at the social club",
+   "hint": "Thursday at the café",
    "after": {
     "beat": "ban-2-paint",
     "weeks": [
@@ -416,9 +416,9 @@
    ],
    "event": {
     "id": "arc-ban-3-social",
-    "title": "The social club",
+    "title": "The café",
     "category": "story",
-    "place": "town:social-club",
+    "place": "town:cafe",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -430,7 +430,7 @@
      ]
     },
     "setup": [
-     "Thursday. The social club, the tables pushed back, the banner on the floor. {fan.short} hands you a brush."
+     "Thursday. The café on the corner, after closing, tables pushed back, the banner on the floor. {fan.short} hands you a brush."
     ],
     "choices": [
      {
@@ -461,7 +461,7 @@
           "strength": 3
          }
         ],
-        "cutscene": "cs-pub-corner"
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -471,7 +471,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "text": "The letters go up and down like a heartbeat. {kidfan.short} says it's the best thing he's ever done.",
+        "text": "The letters go up and down like a heartbeat. {kidfan.short} says it's the best thing she's ever done.",
         "effects": {
          "fans": 3
         },
@@ -493,7 +493,7 @@
           "strength": 3
          }
         ],
-        "cutscene": "cs-pub-corner"
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -800,7 +800,7 @@
       "him": [
        {
         "if": "inDropZone",
-        "text": "You say \"the club is bigger than any banner\" to the paper. {fan.short} cuts it out and pins it to the social club door with a question mark.",
+        "text": "You say \"the club is bigger than any banner\" to the paper. {fan.short} cuts it out and pins it to the café door with a question mark.",
         "effects": {
          "fans": -4
         },
@@ -1000,7 +1000,7 @@
        },
        {
         "if": "!inDropZone",
-        "text": "THANK YOU. A yard high. After the game {kidfan.short} cuts you off a corner of it with his mum's scissors.",
+        "text": "THANK YOU. A yard high. After the game {kidfan.short} cuts you off a corner of it with her mum's scissors.",
         "effects": {
          "fans": 5
         },
@@ -1114,7 +1114,7 @@
           8
          ]
         },
-        "cutscene": "cs-guard-of-honour"
+        "cutscene": "cs-hand-over"
        }
       ]
      }

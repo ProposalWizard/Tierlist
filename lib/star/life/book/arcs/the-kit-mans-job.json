@@ -131,7 +131,7 @@
     "id": "arc-kmj-1-pegs",
     "title": "The new shirts",
     "category": "story",
-    "place": "training:dressing-room",
+    "place": "club:kit-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -417,7 +417,7 @@
     "id": "arc-kmj-3-tree",
     "title": "The kit room Christmas",
     "category": "story",
-    "place": "compound:canteen",
+    "place": "club:kit-room",
     "size": "medium",
     "rarity": "follow-up",
     "template": "talk-scene",
@@ -828,7 +828,7 @@
           "bond": 5
          }
         ],
-        "cutscene": "cs-guard-of-honour"
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -1126,7 +1126,7 @@
     "id": "arc-kmj-7-july",
     "title": "July",
     "category": "story",
-    "place": "training:dressing-room",
+    "place": "club:kit-room",
     "size": "small",
     "rarity": "follow-up",
     "template": "talk-scene",

@@ -358,7 +358,7 @@
       "tone": "confident",
       "outcomes": [
        {
-        "if": "roll<0.75",
+        "chance": 0.75,
         "text": "Bottom corner. You run past him to the fans. He claps, a bit slower than everyone else.",
         "effects": {
          "fans": 2
@@ -676,7 +676,7 @@
       "tone": "confident",
       "outcomes": [
        {
-        "if": "roll<0.78",
+        "chance": 0.78,
         "text": "You put it in. You don't look at the board. You look at him, and he's smiling anyway.",
         "effects": {
          "fans": 2
@@ -686,7 +686,7 @@
           "pen": "scored"
          }
         },
-        "cutscene": "cs-guard-of-honour"
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You hit the post. The ground goes quiet. {mate.short} puts his arm round you before anyone else does.",
@@ -825,7 +825,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "if": "outscored(mate) && roll<0.85",
+        "if": "outscored(mate) && seasonGoals>=6",
         "text": "Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.",
         "effects": {
          "fame": 2,
@@ -858,7 +858,7 @@
        },
        {
         "if": "outscored(mate)",
-        "text": "Level. Dead level. Somebody gets a coin out. You both say no, and split it.",
+        "text": "Too close to call. Nobody can agree on the count, and somebody gets a coin out. You both say no, and split it.",
         "effects": {
          "team": 3
         },
@@ -977,7 +977,7 @@
         "cutscene": "cs-handshake"
        },
        {
-        "if": "outscored(mate) && roll<0.85",
+        "if": "outscored(mate) && seasonGoals>=6",
         "text": "You hear it through the shower door. Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.",
         "effects": {
          "fame": 2,
@@ -1010,7 +1010,7 @@
        },
        {
         "if": "outscored(mate)",
-        "text": "You hear it through the shower door. Level. Dead level. Somebody gets a coin out. You both say no, and split it.",
+        "text": "You hear it through the shower door. Too close to call. Nobody can agree on the count, and somebody gets a coin out. You both say no, and split it.",
         "effects": {
          "team": 3
         },
