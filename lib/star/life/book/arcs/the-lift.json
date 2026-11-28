@@ -24,7 +24,7 @@
   ]
  },
  "shape": {
-  "kind": "slow-burn"
+  "kind": "walk-up"
  },
  "needsActivity": "drive",
  "cast": [
@@ -409,6 +409,7 @@
      3
     ]
    },
+   "cutscene": "cs-drive-call",
    "event": {
     "id": "arc-the-lift-cs-seen",
     "title": "The early start",

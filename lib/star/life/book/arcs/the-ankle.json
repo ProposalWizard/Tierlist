@@ -19,7 +19,7 @@
   "stage": "any"
  },
  "shape": {
-  "kind": "slow-burn"
+  "kind": "walk-up"
  },
  "cast": [
   {
@@ -292,6 +292,7 @@
      3
     ]
    },
+   "cutscene": "cs-physio-room",
    "event": {
     "id": "arc-the-ankle-cs-seen",
     "title": "The ice",

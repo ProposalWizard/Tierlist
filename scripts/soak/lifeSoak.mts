@@ -185,7 +185,10 @@ function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeByte
       weeksTotal++;
       const won = rng() < 0.45, lost = !won && rng() < 0.6;
       const rating = Math.round((5 + rng() * 4) * 10) / 10;
-      const facts = { lastRating: rating, lastWon: won, lastLost: lost, lastGoals: rng() < 0.3 ? 1 : 0 };
+      // Story shapes (job L): derby weeks and the odd hat-trick, on fixed weeks so no other dice move.
+      const goals = rng() < 0.3 ? 1 : 0;
+      const hatTrick = goals > 0 && (w * 7 + s * 3) % 23 === 0;
+      const facts = { lastRating: rating, lastWon: won, lastLost: lost, lastGoals: hatTrick ? 3 : goals, derby: w % 19 === 7 };
       // The career moves on around the events.
       const wage = weekOfMoney(c);
       wageMoney += wage; // the whole wage; the soak keeps 30% of it (the rest is spent on living)
@@ -422,7 +425,8 @@ if (process.env.REACH !== "0") {
   const MAX = Number(process.env.REACH_MAX ?? 260);
   let k = 0;
   while (reachCareers < MAX) {
-    const need = ARCS.filter((a) => a.start && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !reached(`${a.id}:${e.id}`)));
+    // (The let-it-ring ending a phone story gets is checked across the book, not chased per story here.)
+    const need = ARCS.filter((a) => a.start && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !SHAPE_END_IDS.has(e.id) && !reached(`${a.id}:${e.id}`)));
     if (!need.length) break;
     need.sort((a, b) => (reachTries.get(a.id) ?? 0) - (reachTries.get(b.id) ?? 0));
     const target = need[0];

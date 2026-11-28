@@ -23,34 +23,7 @@
   ]
  },
  "shape": {
-  "kind": "earned",
-  "gate": {
-   "beat": "stu-2",
-   "needs": [
-    "legend.known>=2",
-    "legend.bond>=32"
-   ],
-   "waitSeasons": 2,
-   "else": {
-    "text": "{legend.short} stopped ringing after the unveiling. You see him on the plinth every matchday, and that's all.",
-    "npc": [
-     {
-      "slot": "legend",
-      "bond": -3
-     }
-    ],
-    "remember": [
-     {
-      "slot": "legend",
-      "tag": "never-got-close",
-      "strength": 1
-     }
-    ],
-    "arc": {
-     "end": "the-crowd"
-    }
-   }
-  }
+  "kind": "walk-up"
  },
  "cast": [
   {

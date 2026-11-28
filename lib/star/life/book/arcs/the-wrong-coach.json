@@ -21,7 +21,7 @@
   "stage": "any"
  },
  "shape": {
-  "kind": "slow-burn"
+  "kind": "after-match"
  },
  "cast": [
   {
@@ -295,6 +295,7 @@
      3
     ]
    },
+   "cutscene": "cs-drive-past",
    "event": {
     "id": "arc-the-wrong-coach-cs-seen",
     "title": "The coach park",

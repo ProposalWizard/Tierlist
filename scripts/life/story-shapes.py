@@ -71,14 +71,16 @@ MID = {
 SLOW = [
     "grandads-teammate", "number-nine", "on-commentary", "her-job", "the-documentary", "the-armband", "the-caretaker",
     "the-head-shave", "bar-for-breakfast", "the-last-contract", "the-standby-list", "the-under-nines", "the-referees-son",
-    "the-flood", "the-lift", "the-loan-lad", "the-scout", "the-groundsmans-dog", "the-ankle", "the-superfan",
-    "the-wrong-coach", "the-phone-in", "unknown-number", "the-long-way-back",
+    "the-phone-in", "unknown-number",
 ]
+# Not slow burns: their one early cut scene is a whole stand-alone cut-scene beat (job I's "-cs-seen"), so
+# they keep it. the-flood, the-lift, the-loan-lad, the-scout, the-groundsmans-dog and the-ankle are walk-ups;
+# the-superfan, the-wrong-coach and the-long-way-back open straight after the game (AFTER below).
 # A slow burn whose only cut scenes were early ones: keep one, on the last beat's endings.
 SLOW_END_CUT = {"the-phone-in": "cs-drive-call"}
 
 # ── earned: the big beat (and its cut scenes) waits until the people memory says you earned it.
-#    Each level was set from the dice (scripts/life/.probe, 24 careers a story, 28 Nov): about what the warm
+#    Each level was set from the dice (measured by a throwaway probe: 24 dice careers a story with the gate open, 28 Nov): about what the warm
 #    path through the story reaches by the big beat, so the cold path misses it. The big beat usually comes
 #    a season in, so known>=2 makes it wait another year: that wait is the point.
 #    (beat, needs, else-ending, the one new line). The else is only reached when the gate failed, so each
@@ -94,11 +96,10 @@ EARNED = {
         "{canteen.short} finished on a Friday you were away. You signed the card on the Monday."),
     "released": ("rel-2-years", ["lad.known>=2", "lad.bond>=44"], "one-more-kid",
         "You never heard from {lad.short} again."),
-    "the-statue": ("stu-2", ["legend.known>=2", "legend.bond>=32"], "the-crowd",
-        "{legend.short} stopped ringing after the unveiling. You see him on the plinth every matchday, and that's all."),
     "her-song": ("hsg-2", ["kitman.known>=2", "kitman.bond>=50"], "the-kit-room",
         "Nobody asked {kitman.short} for a song in the end. He still hums it, in the kit room."),
-    "the-gaffers-word": ("gwd-4-pressure", ["manager.known>=2", "manager.bond>=25"], "his-word",
+    # he comes to you when it goes wrong because you are close, or because you went to the paper
+    "the-gaffers-word": ("gwd-4-pressure", ["manager.known>=2", "manager.bond>=25 || arc.paper=='truth'"], "his-word",
         "{manager.short} got through the bad run without asking you. He's never mentioned the cup game since."),
     "the-quiet-lad": ("qlad-3-nextlad", ["lad.known>=2", "lad.bond>=45"], "still-a-stranger",
         "{lad.short} left in the summer. You meant to ask him round, and you never did."),
@@ -121,12 +122,14 @@ EARNED = {
     "the-van": ("van-3-later", ["pal.known>=2", "pal.bond>=65"], "the-money-went",
         "You don't hear much from {pal.short} after that. Somebody saw the van in another town."),
 }
+# Not earned: the-statue is a last-seasons story (age 32+); a year's wait would push its big moment past
+# the end of most careers, so it is a walk-up.
 EARNED_WAIT = 2
 
 # ── after-match: opens the moment the whistle goes, and only because of the game. ──
 AFTER = ["the-ball-girl", "the-car-park", "the-coin", "the-heckler", "the-lantern", "the-lights", "the-match-ball",
          "the-nemesis", "the-other-agent", "the-own-goal", "the-penalty-taker", "the-pile-on", "the-shirt-swap",
-         "the-sign", "the-tackle"]
+         "the-sign", "the-tackle", "the-superfan", "the-wrong-coach", "the-long-way-back"]
 
 # ── big-day: opens on a football day: the walk-out, the season's end, derby week. ──
 BIG = ["the-mascot", "the-ref-remembers", "the-tunnel", "the-scarf-man", "the-stowaway", "players-player", "derby-week"]

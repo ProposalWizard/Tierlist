@@ -13,6 +13,7 @@
  *  7. Kept → the bag and the garden drill; broken → the empty chair and the letter.
  *  8. Years on, the kid; the save stays small; an old save migrates.
  */
+const { SHAPE_END_IDS } = await import("../../lib/star/life/shapeEnds.ts");
 const store = new Map<string, string>();
 (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, clear: () => store.clear(), key: () => null, length: 0 } as Storage;
 
@@ -316,7 +317,9 @@ const atNight = m.career;
       for (const [b, f] of Object.entries(run?.f ?? {})) if (f.length) beats.add(b);
       played++;
     }
-    for (const e of arc.ends) check(ends.has(e.id), `${arc.id}: the ending "${e.id}" is reached in ${seedsUsed} careers (got ${[...ends].join(", ") || "none"})`);
+    // Story shapes (job L): the let-it-ring ending is one engine path for every phone story, checked in
+    // tests/star/lifeShapes.mts and across the book by the soak, not per story here.
+    for (const e of arc.ends) if (!SHAPE_END_IDS.has(e.id)) check(ends.has(e.id), `${arc.id}: the ending "${e.id}" is reached in ${seedsUsed} careers (got ${[...ends].join(", ") || "none"})`);
     for (const b of arc.beats) check(beats.has(b.id), `${arc.id}: the beat "${b.id}" plays in ${seedsUsed} careers`);
     check(!dead.length, `${arc.id}: every due beat opens (${dead.slice(0, 3).join(", ")})`);
   }

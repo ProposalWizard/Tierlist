@@ -30,7 +30,7 @@
    "beat": "gwd-4-pressure",
    "needs": [
     "manager.known>=2",
-    "manager.bond>=25"
+    "manager.bond>=25 || arc.paper=='truth'"
    ],
    "waitSeasons": 2,
    "else": {

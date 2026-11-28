@@ -22,7 +22,7 @@
   ]
  },
  "shape": {
-  "kind": "slow-burn"
+  "kind": "walk-up"
  },
  "cast": [
   {
@@ -310,6 +310,7 @@
      3
     ]
    },
+   "cutscene": "cs-drive-call",
    "event": {
     "id": "arc-the-loan-lad-cs-seen",
     "title": "The score",

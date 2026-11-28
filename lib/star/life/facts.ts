@@ -55,7 +55,9 @@ export function lastMatch(c: CareerState): Fixture | null {
 }
 
 /** A test page or the soak can say what the last match was without playing it. */
-export interface FactOverride { lastRating?: number; lastLost?: boolean; lastWon?: boolean; lastGoals?: number }
+export interface FactOverride { lastRating?: number; lastLost?: boolean; lastWon?: boolean; lastGoals?: number;
+  /** The soak and the test page: this week's match is a derby (story shapes, job L). */
+  derby?: boolean }
 
 export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
   const lm = lastMatch(c);
@@ -83,7 +85,7 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
       europe: !!c.europeanQualification,
       // The story world (job B): the last or next match is a derby; in this summer's tournament squad;
       // at one of the 26 clubs with their own hooks (unlocks.ts TOP26).
-      derby: opps.some((f) => !!f.derby || isDerby(c.player.club, f.opponent)),
+      derby: o.derby ?? opps.some((f) => !!f.derby || isDerby(c.player.club, f.opponent)),
       inTournament: !!c.tournament?.selected && c.tournament.season === c.season,
       clubTop26: TOP26.includes(club),
     },

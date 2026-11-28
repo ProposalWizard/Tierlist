@@ -26,7 +26,7 @@
   ]
  },
  "shape": {
-  "kind": "slow-burn"
+  "kind": "walk-up"
  },
  "cast": [
   {
@@ -769,6 +769,7 @@
      3
     ]
    },
+   "cutscene": "cs-quiet-moment",
    "event": {
     "id": "arc-the-flood-cs-seen",
     "title": "The brown water",

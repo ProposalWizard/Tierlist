@@ -28,7 +28,7 @@
   ]
  },
  "shape": {
-  "kind": "slow-burn"
+  "kind": "after-match"
  },
  "cast": [
   {
@@ -1039,6 +1039,7 @@
      3
     ]
    },
+   "cutscene": "cs-physio-room",
    "event": {
     "id": "arc-the-long-way-back-cs-seen",
     "title": "Six in the morning",
