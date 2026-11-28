@@ -366,7 +366,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       const plan = homeGymOf(opts.homeGym);
       home = { plan, floor: plan.look?.floor ?? R.floor, wall: plan.look?.wall ?? R.wall, trim: R.trim, view: R.view, h: R.h };
       if (!demo) introShot = (await import("../gym/homeGym")).homeGymIntro(opts.homeGym, R.h);
-    }
+    } else if (!demo) introShot = (await import("../gym/homeGym")).clubGymIntro(); // the club gym's too: its door is at your back
     gymRoom = buildGymRoom({ THREE, scene, prof, kit: opts.kit, club: opts.club, mergeGeometries, Reflector, mirrorPx: MIRROR_PX[tier] * 4, mirrorScale: GYM_MIRROR_SCALE[tier], home });
     sun = gymRoom.sun;
     const n = shadowSizeFor(prof, 1024) || 1024;

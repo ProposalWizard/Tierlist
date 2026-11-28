@@ -138,6 +138,45 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   }
   // still loading: stays on, nothing scheduled until news
   check(curtainView({ t0: 0, shownAt: 400, readyAt: null }, 60_000) === "on" && nextChange({ t0: 0, shownAt: 400, readyAt: null }, 500) === null, "still loading: stays up");
+  // THE STUCK SCREEN (sweep fix, 28 Nov 2026: house -> home gym -> back left an invisible screen up 60 s+, holding
+  // tips, pop-ups and the match). The screen's own loop, as LoadingCurtain.tsx runs it (curtainStep on each tick,
+  // a timer to `next`), with the page blocked: the place builds for `block` ms in one go, so no timer runs until
+  // it is ready. Every case must end with nothing on the phone and nothing left to wait for.
+  const { curtainStep } = await import("../../lib/star/loading/noFlash");
+  // the old code: a never-shown screen first looked at when already ready said "fading", with no next look
+  check(curtainView({ t0: 0, shownAt: null, readyAt: 5300 }, 5300) === "fading", "(the trap: the view alone says fading here)");
+  // `free`: timers run until then; then the place blocks the page for `block` ms and the first thing after is "ready"
+  const run = (free: number, block: number, covered: (t: number) => boolean) => {
+    const c = { t0: 0, shownAt: null as number | null, readyAt: null as number | null };
+    let t = 0, next: number | null = 0, view = "none", guard = 0;
+    const look = (now: number) => { const st = curtainStep(c, now, covered(now)); c.shownAt = st.shownAt; view = st.view; next = st.next; };
+    look(0);
+    while (next !== null && next <= free && guard++ < 1000) { t = next; look(t); }
+    t = free + block; c.readyAt = t; look(t);
+    while (next !== null && guard++ < 1000) { t = next; look(t); }
+    return { view, next, shownAt: c.shownAt };
+  };
+  const clips = [["no clip", () => false], ["under a clip", () => true], ["a clip that left at 3 s", (t: number) => t < 3000]] as const;
+  for (const free of [0, 100, 399, 400, 2000])
+    for (const block of [0, 200, 401, 1000, 1700, 5300, 60_000])
+      for (const [name, cov] of clips) {
+        const r = run(free, block, cov);
+        check(r.view === "none" && r.next === null, `${name}, free ${free} ms then blocked ${block} ms: the screen ends (${r.view}, next ${r.next})`);
+        // never looked at while still loading and uncovered: it never comes up at all
+        if (free < N.delay && name !== "a clip that left at 3 s") check(r.shownAt === null, `${name}, free ${free} then blocked ${block}: never came up (came up at ${r.shownAt})`);
+      }
+  // a screen that did come up (the page free): unchanged, at least minShown + fade
+  {
+    const c = { t0: 0, shownAt: null as number | null, readyAt: null as number | null };
+    let st = curtainStep(c, 400, false); c.shownAt = st.shownAt;
+    check(st.view === "on" && c.shownAt === 400, "free page: comes up at 400 ms");
+    c.readyAt = 900; st = curtainStep(c, 900, false);
+    check(st.view === "on" && st.next === 1600, `free page: held to 1.6 s (${st.next})`);
+    st = curtainStep(c, 1600, false); check(st.view === "fading" && st.next === 1900, "then fades");
+    st = curtainStep(c, 1900, false); check(st.view === "none" && st.next === null, "then gone");
+  }
+  // the screen runs on curtainStep, not on curtainView alone
+  check(/curtainStep\(s, now, covered\)/.test(fs.readFileSync(path.join(root, "components/star/loading/LoadingCurtain.tsx"), "utf8")), "LoadingCurtain uses curtainStep");
   // a transition clip over the phone (lib/star/transitions): the place's screen waits under it
   const { transitionUp, transitionShowing, placeLoading, placeStillLoading } = await import("../../lib/star/loading/state");
   const up = transitionUp(); check(transitionShowing(), "a clip says it is up"); up(); up(); check(!transitionShowing(), "a clip lifted (twice): none up");

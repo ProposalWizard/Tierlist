@@ -20,8 +20,12 @@ import { placeStillLoading, transitionUp } from "@/lib/star/loading/state";
 import { kitsOf } from "@/lib/star/kits";
 import { skinToneHex, hairColourHex, resolveHairStyle } from "@/lib/star/playerIdentity";
 
-/** Longest it waits for the place after the clip ends, and for the clip to be built (ms). */
-export const HANDOVER_WAIT = 6000;
+/**
+ * Longest it waits for the place after the clip ends, and for the clip to be built (ms). ONE WAIT, NOT TWO (sweep
+ * fix, 28 Nov 2026: garden -> house was the clip, then the house's loading screen): the clip holds its last frame
+ * until the place is ready, so the loading screen only comes for a place still not ready after HANDOVER_WAIT.
+ */
+export const HANDOVER_WAIT = 20000;
 export const BUILD_WAIT = 3500;
 export const OUT_FADE = 260;
 
@@ -80,7 +84,7 @@ export default function TransitionClip({ career, kind, onDone, holdAt, noPlace }
         const { createDirector } = await import("@/lib/star/cutscene/director");
         const c = career;
         const d = await createDirector(el, script, {
-          camera: "old", ownRenderer: true, youWear: wearFor(c, native), holdAt,
+          camera: "old", ownRenderer: true, wallClock: true, youWear: wearFor(c, native), holdAt,
           career: { club: { name: c.player.club, shirt: kitsOf(c.player.club).home.shirt, trim: kitsOf(c.player.club).home.trim }, player: { name: `${c.player.firstName} ${c.player.lastName}`, number: c.squadNumber ?? 10 } },
           onEnd: () => { if (!dead) setState("ended"); },
         });

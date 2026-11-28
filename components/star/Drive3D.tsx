@@ -153,7 +153,7 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
           {/* top: Skip (from the first frame) and the camera */}
           <div style={{ position: "absolute", top: 12, right: 12, display: "flex", gap: 8 }}>
             {driving && <button data-drive-cam onClick={() => ctrl.current?.cam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {ui.cam === "chase" ? "Behind" : ui.cam === "bumper" ? "Bumper" : "In the car"}</button>}
-            {ui.phase !== "done" && <button data-drive-skip onClick={() => ctrl.current?.skip()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>Skip ›</button>}
+            {ui.phase !== "done" && !ui.fork && <button data-drive-skip onClick={() => ctrl.current?.skip()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>Skip ›</button>}
           </div>
           {driving && (
             <div style={{ position: "absolute", top: 12, left: 12, display: "flex", gap: 6, pointerEvents: "none" }}>

@@ -118,7 +118,7 @@ import { checkNewAchievements } from "@/lib/star/achievements";
 import { earnedBetween, addSeasonRecords, type EarnPop } from "@/lib/star/earnPops";
 // The unlock chain a new career walks (Harry, 1 Oct 2026, P13-P40).
 import { needsYou, barBadges, needsInput, transferWindowWeeks, transferWindowLine, type NeedId } from "@/lib/star/needsYou";
-import { openFrom as navOpenFrom, backFrom as navBackFrom, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
+import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
 import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
 import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP } from "@/lib/star/unlocks";
@@ -4972,18 +4972,22 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "shop-3d") {
     // Walk the 3D shop (beta): a look round, then "See it in the shop" opens
     // that item in the normal shop to buy it. Nothing is bought in 3D.
+    const leaveShopByDoor = () => {
+      setShopAtDoor(false);
+      if (shopFromStreet) { setShopFromStreet(false); setStreetArrive("shop"); setPhase("street-3d"); return; }
+      setGardenArrive("shop"); setPhase("garden");
+    };
     return (
       <Shop3D
         career={career}
         onTime={(mins) => setCareer((c) => (c ? passTime(c, mins) : c))}
         onMatch={() => handleNavigate("play")}
         atDoor={shopAtDoor}
-        onDoor={() => {
-          setShopAtDoor(false);
-          if (shopFromStreet) { setShopFromStreet(false); setStreetArrive("shop"); setPhase("street-3d"); return; }
-          setGardenArrive("shop"); setPhase("garden");
-        }}
+        onDoor={leaveShopByDoor}
+        // walked in (the street, the garden, the fork): Back goes back out where you came from, and says so (sweep fix, 28 Nov 2026)
+        backLabel={shopFromStreet ? "Street" : shopAtDoor ? "Garden" : undefined}
         onBack={() => {
+          if (shopFromStreet || shopAtDoor) { leaveShopByDoor(); return; }
           setShopAtDoor(false); setActiveNav("home");
           if (shopLookNow === "new") setPhase(lastShowroom.current);
           else { setHomePage(2); setPhase("dashboard"); }
@@ -5334,6 +5338,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       <Garden3D
         career={career}
         arrive={gardenArrive}
+        backLabel={backLabelFor(navBackFrom(navStack.current, "garden").spot)}
         onBack={() => { setGardenArrive("gate"); handleBackToDashboard(); }}
         onShop={() => { setGardenArrive("gate"); setShopFromStreet(false); setShopAtDoor(true); setPhase("shop-3d"); }}
         onStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}

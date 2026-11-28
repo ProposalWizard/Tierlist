@@ -55,6 +55,8 @@ const CAR_MODELS = ["car-1", "car-2", "suv", "car-3", "classic", "car-4"];
 export interface Garden3DProps {
   career: CareerState;
   onBack: () => void;
+  /** What Back says: where it really goes (the phone, Home, Training…). */
+  backLabel?: string;
   /** Walked through the shop's doors. */
   onShop: () => void;
   /** Walked through the casino's doors (8 Oct 2026). Absent: the casino's
@@ -88,7 +90,7 @@ export interface Garden3DProps {
   onRide?: (r: RideReport) => void;
 }
 
-export default function Garden3D({ career, onBack, onShop, onCasino, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide }: Garden3DProps) {
+export default function Garden3D({ career, onBack, backLabel = "Home", onShop, onCasino, onTraining, onHouse, onStreet, onPhone, arrive = "gate", sky, where = "career", embedded = false, onTime, onMatch, levels, onRide }: Garden3DProps) {
   // the career clock, top middle (components/star/ClockPill.tsx)
   const live = useLiveClock(career, onTime);
   const holder = useRef<HTMLDivElement>(null);
@@ -275,7 +277,7 @@ export default function Garden3D({ career, onBack, onShop, onCasino, onTraining,
       {/* top bar: back, and what your garden holds — pictures and numbers */}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, display: "flex", alignItems: "center", gap: 8, padding: "max(12px, env(safe-area-inset-top)) 12px 0", pointerEvents: "none" }}>
         <button onClick={onBack} aria-label="Back" style={{ ...pill, pointerEvents: "auto", cursor: "pointer", gap: 4, paddingLeft: 10 }}>
-          <span style={{ fontSize: 20, lineHeight: 1, marginTop: -2 }}>&#8249;</span>Home
+          <span style={{ fontSize: 20, lineHeight: 1, marginTop: -2 }}>&#8249;</span>{backLabel}
         </button>
         <div style={{ flex: 1 }} />
         <div style={{ ...pill, gap: 6 }} aria-label="Trophies">

@@ -19,6 +19,7 @@ import { CAR_FIT, doorHandle, type CarFit } from "../transitions/plan";
 import { carFile, DRIVE_CARS, type DriveCarId } from "../drive3d/cars";
 
 export interface CarParts {
+  id: DriveCarId;
   body: any;
   door: any;
   fit: CarFit;
@@ -36,7 +37,72 @@ export function carParts(T: any, loader: any, id: DriveCarId, low: boolean, key:
   return p;
 }
 /** Forget a scene's parts (its director is gone). */
-export function dropCarParts(key: string) { for (const k of Array.from(cache.keys())) if (k.startsWith(`${key}|`)) cache.delete(k); }
+export function dropCarParts(key: string) {
+  for (const k of Array.from(cache.keys())) if (k.startsWith(`${key}|`)) cache.delete(k);
+}
+
+/**
+ * THE TRUE PAINT (sweep fix, 28 Nov 2026: the supercar was orange on the drive and in the car park and brown-red
+ * in the clips). The drive evens the paint in the shader (drive3d/rig.ts evenPaint: near-paint texels become the
+ * car's own paint); in a clip that shader edit did not take, so the raw picture showed, whose baked light and
+ * shade read brown (seen: the same clip with the body as a flat paint colour is the drive's orange). Here the same
+ * evening is baked into a copy of the picture once, on the CPU, so the clip shows the paint with no shader edit.
+ * The formula is evenPaint's, texel for texel.
+ */
+export function paintLight(T: any, parts: CarParts): void {
+  if ((parts as any).lit) return;
+  (parts as any).lit = true;
+  const paint = DRIVE_CARS[parts.id].paint;
+  const done = new Map<any, any>();
+  for (const g of [parts.body, parts.door]) g.traverse((m: any) => {
+    if (!m.isMesh || !m.material) return;
+    const mt = m.material;
+    if (!mt.isMeshStandardMaterial || !mt.map || !String(mt.onBeforeCompile).includes("uPaint")) return;
+    let tex = done.get(mt.map);
+    if (tex === undefined) { tex = bakeEven(T, mt.map, paint); done.set(mt.map, tex); }
+    if (!tex) return;
+    mt.map = tex;
+    mt.onBeforeCompile = () => {};
+    mt.customProgramCacheKey = () => "clip-baked-paint";
+    mt.needsUpdate = true;
+  });
+}
+
+const sstep = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toSrgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+
+/** rig.ts evenPaint, baked: a copy of the picture with its near-paint texels made the paint. Null if it can't be read. */
+export function bakeEven(T: any, map: any, paint: [number, number, number]): any {
+  const img = map?.image;
+  if (!img || typeof document === "undefined") return null;
+  const W = img.width, H = img.height;
+  if (!W || !H) return null;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  if (!x) return null;
+  try { x.drawImage(img, 0, 0, W, H); } catch { return null; }
+  const id = x.getImageData(0, 0, W, H), px = id.data;
+  const lut = new Float32Array(256); for (let i = 0; i < 256; i++) lut[i] = toLin(i / 255);
+  const P = paint.map(toLin), pl = Math.max(1e-3, 0.2126 * P[0] + 0.7152 * P[1] + 0.0722 * P[2]);
+  for (let i = 0; i < px.length; i += 4) {
+    const r = lut[px[i]], g = lut[px[i + 1]], b = lut[px[i + 2]];
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b, ll = Math.max(l, 1e-3);
+    const d = Math.hypot(r / ll - P[0] / pl, g / ll - P[1] / pl, b / ll - P[2] / pl);
+    let near = 1 - sstep(0.16, 0.45, d);
+    near *= sstep(0.02, 0.08, l / pl) * (1 - sstep(1.6, 2.4, l / pl));
+    if (near <= 0) continue;
+    const k = 1 + (l / pl - 1) * 0.3;
+    px[i] = Math.round(toSrgb(r + (P[0] * k - r) * near) * 255);
+    px[i + 1] = Math.round(toSrgb(g + (P[1] * k - g) * near) * 255);
+    px[i + 2] = Math.round(toSrgb(b + (P[2] * k - b) * near) * 255);
+  }
+  x.putImageData(id, 0, 0);
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = map.colorSpace; t.flipY = map.flipY; t.wrapS = map.wrapS; t.wrapT = map.wrapT;
+  t.channel = map.channel ?? 0; t.anisotropy = map.anisotropy ?? 1;
+  return t;
+}
 
 async function buildParts(T: any, loader: any, id: DriveCarId, low: boolean): Promise<CarParts> {
   const { loadGltfCached } = await import("../three3d/perf");
@@ -179,8 +245,8 @@ async function buildParts(T: any, loader: any, id: DriveCarId, low: boolean): Pr
   const roofAtSeat = hits.length ? hits[0].point.y : null;
   rig.root.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const measured = { min: b2.min.toArray(), max: b2.max.toArray(), wheels, roofAtSeat, doorTris, tris, skinX };
-  if (typeof window !== "undefined") ((window as any).__carFit ??= {})[id] = { ...measured, fit };
-  return { body: holder, door: doorGroup, fit, measured };
+  if (typeof window !== "undefined") { ((window as any).__carFit ??= {})[id] = { ...measured, fit }; ((window as any).__carParts ??= {})[id] = { holder, doorGroup }; }
+  return { id, body: holder, door: doorGroup, fit, measured };
 }
 
 /** The seat cushion's top over the cabin floor (m): where a seated man's hips rest. */

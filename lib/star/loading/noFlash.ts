@@ -52,3 +52,25 @@ export function nextChange(c: CurtainClock, now: number, n = NO_FLASH): number |
   if (now < goAt + n.fade) return goAt + n.fade;
   return null;
 }
+
+/**
+ * One step of a screen's clock: what it is now, when it came up, and the next moment to look again (null = only
+ * news can change it). What the screen (LoadingCurtain.tsx) runs on every tick.
+ *
+ * A screen that never came up (no `shownAt`) can only come up while the place is still loading and no transition
+ * clip covers it; once the place is ready it never shows. THE STUCK SCREEN (sweep fix, 28 Nov 2026: house -> home
+ * gym -> back left an invisible screen up 60 s+, holding the tips, the pop-ups and the match): a place that
+ * blocked the page for longer than DELAY starves the timer that would have brought the screen up, so the first
+ * look comes when it is already ready. `curtainView` then answers "fading" (it pretends the screen came up at
+ * DELAY), which the old check (only "on") let through, with no next look: a see-through screen, up for good.
+ */
+export function curtainStep(c: CurtainClock, now: number, covered: boolean, n = NO_FLASH): { view: CurtainView; shownAt: number | null; next: number | null } {
+  let view = curtainView(c, now, n);
+  let shownAt = c.shownAt;
+  if (view !== "none" && shownAt === null) {
+    if (covered || c.readyAt !== null) view = "none";
+    else shownAt = now;
+  }
+  const next = shownAt === null && c.readyAt !== null ? null : nextChange({ ...c, shownAt }, now, n);
+  return { view, shownAt, next };
+}
