@@ -1,0 +1,85 @@
+{
+  "v": 1,
+  "id": "lag-mx11080c-xwvpaq",
+  "person": "Mikey",
+  "tier": "pc-low",
+  "device": "",
+  "startedAt": 1795907583372,
+  "endedAt": 1795907589845,
+  "facts": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "screen": "1536×864",
+    "viewport": "1536×864",
+    "dpr": 1.25,
+    "cores": 6,
+    "memGB": 8,
+    "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001636) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "standalone": true,
+    "quality3d": "low",
+    "build": "0dcaaac2584aa46fbaa38222f48616c8189ea166",
+    "tzOffset": 0
+  },
+  "refresh": {
+    "hz": 60,
+    "intervalMs": 16.666666666666668,
+    "medianMs": 16.7
+  },
+  "steps": [
+    {
+      "id": "home",
+      "title": "Home, hands off",
+      "status": "stopped",
+      "three": true,
+      "seconds": 3,
+      "frames": {
+        "n": 178,
+        "p50": 16.7,
+        "p95": 17,
+        "p99": 17.1,
+        "max": 17.5,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0,
+        "hist": [
+          0,
+          0,
+          178,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "longTasks": {
+        "count": 0,
+        "totalMs": 0,
+        "maxMs": 0
+      },
+      "loaf": {
+        "count": 0,
+        "maxMs": 0,
+        "blockingMs": 0
+      },
+      "heartbeat": {
+        "n": 142,
+        "p95": 1.9,
+        "max": 2.4,
+        "over50": 0
+      },
+      "frame3d": [],
+      "heapMB": [
+        140.3,
+        140.7
+      ],
+      "phases": [],
+      "hiddenMs": 0
+    }
+  ],
+  "reloads": 0,
+  "complete": false,
+  "saved": {
+    "at": "2026-11-28T23:13:10.030Z",
+    "build": "0dcaaac2584aa46fbaa38222f48616c8189ea166"
+  }
+}
