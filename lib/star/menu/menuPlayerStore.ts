@@ -19,8 +19,11 @@ export interface MenuPlayerPic {
   /** The picture's size in pixels. */
   w: number;
   h: number;
+  /** His boots across the picture (centre and width, fractions of its width): the contact shadow goes there. */
+  fx?: number;
+  fw?: number;
 }
-interface Row { k: string; at: number; blob: Blob; foot: number; top: number; w: number; h: number }
+interface Row { k: string; at: number; blob: Blob; foot: number; top: number; w: number; h: number; fx?: number; fw?: number }
 
 const memory = new Map<string, MenuPlayerPic>();
 
@@ -42,10 +45,10 @@ function open(): Promise<IDBDatabase | null> {
   });
 }
 
-function remember(r: Pick<Row, "k" | "blob" | "foot" | "top" | "w" | "h">): MenuPlayerPic {
+function remember(r: Pick<Row, "k" | "blob" | "foot" | "top" | "w" | "h" | "fx" | "fw">): MenuPlayerPic {
   const had = memory.get(r.k);
   if (had) return had;
-  const pic = { url: URL.createObjectURL(r.blob), foot: r.foot, top: r.top, w: r.w, h: r.h };
+  const pic = { url: URL.createObjectURL(r.blob), foot: r.foot, top: r.top, w: r.w, h: r.h, fx: r.fx, fw: r.fw };
   memory.set(r.k, pic);
   return pic;
 }
@@ -64,7 +67,7 @@ export async function getMenuPlayer(key: string): Promise<MenuPlayerPic | null> 
 }
 
 /** Keep a new picture (and drop the oldest past KEEP_MENU_PLAYERS). Returns it ready to show. */
-export async function putMenuPlayer(key: string, blob: Blob, meta: { foot: number; top: number; w: number; h: number }): Promise<MenuPlayerPic> {
+export async function putMenuPlayer(key: string, blob: Blob, meta: { foot: number; top: number; w: number; h: number; fx?: number; fw?: number }): Promise<MenuPlayerPic> {
   const pic = remember({ k: key, blob, ...meta });
   const db = await open();
   if (!db) return pic;

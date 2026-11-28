@@ -17,6 +17,10 @@ import { signatureAt } from "./signature";
 import { rng, hashStr } from "./math";
 import { realBallCanvas } from "../three3d/realBall";
 import * as transitionPlan from "../transitions/plan";
+import { trophyGeo, trophyGrip, TROPHY_HEIGHT } from "../home3d/trophyGeo";
+
+/** How tall each of our trophies is held (metres): a cup about half a metre, the Golden Ball and the globe a little less. */
+const HELD_HEIGHT: Record<string, number> = { cup: 0.5, jug: 0.55, ball: 0.4, globe: 0.4, boot: 0.3, plaque: 0.36, star: 0.45 };
 
 const require_plan = () => transitionPlan;
 
@@ -121,6 +125,22 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
     for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); pos.setZ(i, -Math.max(0, -y) * 0.08 + Math.cos(pos.getX(i) * 6) * 0.006); }
     pos.needsUpdate = true; geo.computeVertexNormals();
     return { ...base, grip: "pinch", handles: { L: [W * 0.29, H * 0.42, 0], R: [-W * 0.29, H * 0.42, 0], grip: [0, H * 0.42, 0] } };
+  }
+
+  if ((k === "trophy-cup" || k === "trophy-league" || k === "award-statue") && spec.design) {
+    // One of Knowitball's own trophies (home3d/trophyGeo.ts, the trophy cabinet's shapes), held at a real
+    // trophy's size: the origin between the hands (its handles, or its foot), standing on +y.
+    const d = spec.design;
+    const S = (HELD_HEIGHT[d] ?? 0.5) / TROPHY_HEIGHT[d] * (spec.scale ?? 1);
+    const grip = trophyGrip(d);
+    // (silver a shade deeper than the older cup's: in the menu's warm key the old one read as white plaster)
+    const m = spec.metal === "gold" ? gold() : mat("#aab2bd", { metal: 0.6, rough: 0.24, emissive: "#262b31", emissiveIntensity: 0.25 });
+    for (const geo of trophyGeo(T, d)) {
+      geo.applyMatrix4(new T.Matrix4().makeScale(S, S, S));
+      geo.translate(0, -grip.y * S, 0);
+      mesh(geo, m, 0, 0, 0);
+    }
+    return { ...base, grip: "grip", handles: { L: [grip.x * S, 0, 0], R: [-grip.x * S, 0, 0], grip: [0, 0, 0] } };
   }
 
   if (k === "trophy-cup" || k === "trophy-league" || k === "award-statue") {

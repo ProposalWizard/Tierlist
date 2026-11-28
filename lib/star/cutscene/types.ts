@@ -118,6 +118,11 @@ export interface PropSpec {
   number?: number | null;
   label?: string;
   scale?: number;
+  /** A trophy (trophy-cup / trophy-league / award-statue) drawn as one of Knowitball's own designs
+   *  (home3d/trophyGeo.ts: "cup", "jug", "ball", "globe", "boot", "plaque", "star") in its metal, never a real one's
+   *  shape. The main menu's held trophy (Harry, 28 Nov 2026). Unset: the prop's older built-in shape. */
+  design?: "cup" | "jug" | "ball" | "globe" | "boot" | "plaque" | "star";
+  metal?: "gold" | "silver";
   when?: Cond;
 }
 
