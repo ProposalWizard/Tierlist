@@ -17,7 +17,7 @@ export const SHOTS = [
   ["kit-room", "place=kit-room", 30],
   ["kit-room-talk", "place=kit-room&talk=1&spot=1", 30],
   ["kit-room-chalk-moment", "place=kit-room&moment=the-chalk", 34, "film:5.6"],
-  ["physio-room", "place=physio-room&talk=1&spot=1", 30],
+  ["physio-room", "place=physio-room&spot=1", 30],
   ["cafe", "place=cafe", 30],
   ["hotel-room", "place=hotel-room&spot=1&talk=1", 30],
   ["hotel-two-am-moment", "place=hotel-room&moment=two-am", 32, "film:6.4"],
@@ -29,6 +29,9 @@ export const SHOTS = [
   ["town-mural", "place=town-mural&moment=the-reveal", 32, "film:4.5"],
   ["kart-race", "kart=track&bot=1", 32, "film:14"],
   ["kart-offer", "offer=kart-track", 20],
+  // a real story talk held in its place (job H's live 3D talk, area "story"): the boot room, the physio room
+  ["story-talk-boot-room", "story=arc-his-boots&beat=hbt-1", 40],
+  ["story-talk-physio-room", "story=arc-play-through-it&beat=ptt-1-table", 40],
 ];
 const only = process.argv[2]?.split(",");
 const HIDE = `[data-cookie-banner], nextjs-portal, [data-nextjs-toast], [class*="feedback"], button[aria-label*="eedback"] { display: none !important; }`;
@@ -44,12 +47,12 @@ for (const [name, q, wait, extra] of SHOTS) {
     await page.goto(`${BASE}/star-life-dev?${q}&q=low${extra?.startsWith("film:") ? "&film=1" : ""}`, { waitUntil: "domcontentloaded", timeout: 180000 });
     await page.addStyleTag({ content: HIDE }).catch(() => {});
     // wait for the place (or the race) to be running, then its own settle time
-    await page.waitForFunction(() => (window).__storyPlace || (window).__kart || document.querySelector("[data-build-offer]"), null, { timeout: 240000 }).catch(() => {});
+    await page.waitForFunction(() => (window).__storyPlace || (window).__kart || document.querySelector("[data-build-offer]"), null, { timeout: q.startsWith("story=") ? 90000 : 240000 }).catch(() => {});
     await page.getByText("No thanks").click({ timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(wait * 1000);
     if (extra?.startsWith("film:")) {
       const t = Number(extra.slice(5));
-      await page.evaluate((tt) => (window).__frameStep?.seek?.(tt) ?? (window).__frameStep?.(tt), t).catch(() => {});
+      await page.evaluate((tt) => ((window).__storyPlaceSeek ?? (window).__frameStep?.seek)?.(tt), t).catch(() => {});
       await page.waitForTimeout(1500);
     }
     const raw = `${RAW}/${name}.png`;

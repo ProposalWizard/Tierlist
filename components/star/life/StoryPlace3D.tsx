@@ -62,12 +62,19 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
     }, { ...opts, moment: moment ?? null })).then((c) => {
       if (dead) { c.dispose(); return; }
       ctrl.current = c;
+      const w = window as unknown as { __storyPlace?: unknown; __storyPlaceSeek?: unknown };
+      w.__storyPlace = c; w.__storyPlaceSeek = c.seek;
       setReady(true);
       const t = talkRef.current;
       if (t && !moment) c.talk(t.with, t.lines);
       else if (holdRef.current) c.talk(holdRef.current.with, [{ who: holdRef.current.who, text: "" }]);
     }).catch((e) => { if (!dead) setErr(String(e?.message ?? e)); });
-    return () => { dead = true; ctrl.current?.dispose(); ctrl.current = null; };
+    return () => {
+      dead = true;
+      const w = window as unknown as { __storyPlace?: unknown; __storyPlaceSeek?: unknown };
+      if (ctrl.current && w.__storyPlace === ctrl.current) { delete w.__storyPlace; delete w.__storyPlaceSeek; }
+      ctrl.current?.dispose(); ctrl.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 

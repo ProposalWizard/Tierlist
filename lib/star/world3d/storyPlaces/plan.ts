@@ -159,7 +159,7 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     solids: [KIT_ROOM.rack, KIT_ROOM.shelves, KIT_ROOM.washers, KIT_ROOM.hamper, KIT_ROOM.table],
     spots: {
       hook: { at: [2.15, -2.2], yaw: W + 0.35, what: "by his coat hook" },
-      door: { at: [2.75, -0.6], yaw: E, what: "at the chalk door" },
+      door: { at: [2.95, 0.3], yaw: 2.45, what: "beside the chalk door, chalk in hand" },
       table: { at: [-0.3, 0.25], yaw: PI, what: "at the table" },
       rack: { at: [-1.2, -2.25], yaw: PI, what: "at the boot rack" },
       you: { at: [0.85, -1.3], yaw: E, what: "where you stand to talk" },

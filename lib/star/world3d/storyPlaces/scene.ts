@@ -74,6 +74,9 @@ export interface StoryPlaceOptions {
   moment?: StoryMoment | null;
   /** Filming: nothing moves until window.__frameStep seeks (stills of a moment at an exact second). */
   film?: boolean;
+  /** Inside a story screen: move the picture up by this share of its height, so the people sit above the
+   *  story's words (job H did the same for the house's talks). */
+  lift?: number;
 }
 
 export interface PlaceCallbacks {
@@ -94,6 +97,8 @@ export interface StoryPlaceController {
   next: () => boolean;
   endTalk: () => void;
   play: (m: StoryMoment) => void;
+  /** Filming: be at exactly second t of the place (fixed steps, forward only). */
+  seek: (t: number) => void;
   stats: () => { calls: number; triangles: number; tier: Quality3d; people: number };
   debug: () => any;
   dispose: () => void;
@@ -420,7 +425,8 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       } else if (s.do === "act") {
         const n = byId(s.who); if (n && !n.seated) n.act({ clip: s.clip, or: ["idle"] }, s.secs);
       } else if (s.do === "show") {
-        if (s.what === "name-on-door") cb.onUse?.("moment:name-on-door");
+        built.show(s.what);
+        cb.onUse?.(`moment:${s.what}`);
       }
     }
     if (moment.t >= m.duration) { moment = null; held = null; first = true; cb.onLine?.(null); }
@@ -437,7 +443,9 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const [cx0, cx1, cz0, cz1] = built.camBox;
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    if (opts.lift) camera.setViewOffset(w, h, 0, Math.round(h * opts.lift), w, h);
+    camera.updateProjectionMatrix();
   };
   resize();
   const ro = new ResizeObserver(resize); ro.observe(container);
@@ -496,6 +504,12 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   try { await safeCompileAsync(renderer, scene, camera); } catch { /* compiled on first use */ }
   if (disposed) throw new Error("disposed");
   if (opts.moment) play(opts.moment);
+  // a story talk with nobody drawn (a woman: no 3D body yet): the place with you in it, framed from the
+  // place's main spot's side, not camera D on a wall
+  else if (opts.atSpot && !npcs.length) {
+    const other = Object.entries(pl.spots).find(([n]) => n !== "you")?.[1].at;
+    if (other) held = talkShot("ots-you", other, you.bodyXZ(), { box: built.camBox, ceil: built.ceil, youSat: you.seated, portrait: portrait() });
+  }
   let last = performance.now(), filming = false;
   const loop = () => {
     if (filming || disposed) return;
@@ -507,17 +521,16 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   if (opts.film) { stepCam(0); renderer.render(scene, camera); }
   else if (isOwner()) renderer.setAnimationLoop(loop);
   const FIX = 1 / 30;
-  const unpublish = publishFrameStep({
-    duration: opts.moment?.duration ?? 10,
-    seek: (t: number) => {
-      if (!filming) { filming = true; renderer.setAnimationLoop(null); }
-      while (simT + FIX / 2 < t) step(FIX);
-      renderer.render(scene, camera);
-    },
-  });
+  const seekTo = (t: number) => {
+    if (!filming) { filming = true; renderer.setAnimationLoop(null); }
+    while (simT + FIX / 2 < t) step(FIX);
+    renderer.render(scene, camera);
+  };
+  const unpublish = publishFrameStep({ duration: opts.moment?.duration ?? 10, seek: seekTo });
+
 
   const ctrl: StoryPlaceController = {
-    tapId, act, talk: startTalk, next, endTalk, play,
+    tapId, act, talk: startTalk, next, endTalk, play, seek: seekTo,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, tier, people: people.filter((p) => p.root.visible).length }),
     debug: () => ({
       place: opts.place, tier, simT: +simT.toFixed(2), card: card?.title ?? null, talk: talk ? talk.i : null, moment: moment ? +moment.t.toFixed(2) : null,
@@ -537,7 +550,8 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       release(scene);
     },
   };
-  (window as any).__storyPlace = ctrl;
+  // the window hook (stills, the test page) is set by the screen that keeps this place (StoryPlace3D), not
+  // here: in development React builds a place twice and the first copy must not take the hook with it
   return ctrl;
 }
 

@@ -9,6 +9,7 @@ import type { CareerState } from "../../types";
 import { personInfo, roleOf, ROLE_ID } from "../../life/people";
 import { unlocksOf } from "../../life/unlocks";
 import { kitsOf } from "../../kits";
+import { NO_3D_BODY } from "../../life/talk3d";
 import { spotFor, type StoryPlaceId, type PlaceTime } from "./plan";
 import type { PlacePerson, StoryPlaceOptions } from "./scene";
 
@@ -29,8 +30,13 @@ export function personFor(c: CareerState, place: StoryPlaceId, id: string, i = 0
   };
 }
 
-/** The people a place has when no story names them: the place's own (the kit man in his kit room …). */
+/** The people a place has when no story names them: the place's own (the kit man in his kit room …). A role
+ *  with no 3D body yet (job H's NO_3D_BODY: the physio, mum, a partner …) is left out, as in a story talk:
+ *  never a woman drawn as a man (review problem 8). */
 export function placePeople(c: CareerState, place: StoryPlaceId, cast?: Record<string, string>): PlacePerson[] {
+  return placePeopleAll(c, place, cast).filter((p) => !NO_3D_BODY.has(roleOf(p.id)));
+}
+function placePeopleAll(c: CareerState, place: StoryPlaceId, cast?: Record<string, string>): PlacePerson[] {
   const role = (r: keyof typeof ROLE_ID) => cast?.[r] ?? ROLE_ID[r];
   const mate = (i: number) => c.squad[i] ?? null;
   const at = (p: PlacePerson, spot: string, more: Partial<PlacePerson> = {}): PlacePerson => ({ ...p, spot, ...more });
@@ -61,5 +67,5 @@ export function placeOptions(c: CareerState, place: StoryPlaceId, o: { time?: Pl
 
 /** A story talk held in its place: the speaker at his role's spot, you at yours. No speaker: the place alone with you. */
 export function storyTalkOptions(c: CareerState, place: StoryPlaceId, personId: string | null): StoryPlaceOptions {
-  return placeOptions(c, place, { atSpot: true, people: personId ? [personFor(c, place, personId)] : [] });
+  return { ...placeOptions(c, place, { atSpot: true, people: personId && !NO_3D_BODY.has(roleOf(personId)) ? [personFor(c, place, personId)] : [] }), lift: 0.2 };
 }

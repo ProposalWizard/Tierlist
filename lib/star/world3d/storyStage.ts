@@ -128,7 +128,7 @@ export const MOMENTS: StoryMoment[] = [
       { at: 3.4, do: "face", who: "you", to: "kitman" },
       { at: 4.0, do: "show", what: "name-on-door" },
       { at: 4.1, do: "act", who: "kitman", clip: "idle", secs: 2.2 },
-      { at: 4.2, do: "shot", shot: "fixed", cam: [2.2, 1.35, -0.55], look: [3.6, 1.1, -0.6], fov: 46 },
+      { at: 4.2, do: "shot", shot: "fixed", cam: [1.15, 1.3, -0.35], look: [3.55, 1.12, -0.6], fov: 50 },
       { at: 7.2, do: "shot", shot: "close-him", a: "kitman", b: "you" },
       { at: 7.4, do: "face", who: "kitman", to: "you" },
       { at: 7.8, do: "line", who: "kitman", text: "Don't let it go to your head." },
@@ -153,7 +153,8 @@ export const MOMENTS: StoryMoment[] = [
       { at: 0, do: "shot", shot: "fixed", cam: [0.6, 1.7, 6.2], look: [0, 1.4, -6], fov: 52 },
       { at: 0.3, do: "walk", who: "you", to: [0.1, -4.4] },
       { at: 0.4, do: "line", who: "steward", text: "Two minutes, lads. Mind the step." },
-      { at: 5.4, do: "shot", shot: "fixed", cam: [-0.9, 1.4, -2.6], look: [0.1, 1.4, -6.2], fov: 56 },
+      // behind you as you reach the steps: you, the steward at the top, the light (a phone's frame is narrow)
+      { at: 5.4, do: "shot", shot: "fixed", cam: [0.25, 1.7, -1.3], look: [0.3, 1.45, -6.2], fov: 60 },
     ],
   },
   {

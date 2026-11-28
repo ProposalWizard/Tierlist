@@ -54,6 +54,8 @@ export interface PlaceOut {
   sun: any;
   /** Each frame (the coach's motorway going past). */
   update: (dt: number) => void;
+  /** A story moment changes the place: "name-on-door" (the kit room: your name goes on his door in chalk). */
+  show: (what: string) => void;
   meshes: number;
   time: PlaceTime;
 }
@@ -75,6 +77,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
   const { W2, D2, H } = pl;
   let meshes = 0;
   const updates: ((dt: number) => void)[] = [];
+  const shows: Record<string, () => void> = {};
   const tex = (c: HTMLCanvasElement, rep?: [number, number]) => {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = prof.anisotropy;
     if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
@@ -224,7 +227,8 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     const cd = K.chalkDoor;
     P.box(0.12, cd.h + 0.08, cd.w2 * 2 + 0.2, "#3a3631", W2 - 0.04, (cd.h + 0.08) / 2, cd.z);
     const you = env.has.has("kit-room-door") ? env.you.name : null;
-    pic(chalkDoorCanvas({ you, top: true }), cd.w2 * 2, cd.h, W2 - 0.105, cd.h / 2, cd.z, -Math.PI / 2, { rough: 0.85 });
+    const door = pic(chalkDoorCanvas({ you, top: true }), cd.w2 * 2, cd.h, W2 - 0.105, cd.h / 2, cd.z, -Math.PI / 2, { rough: 0.85 });
+    shows["name-on-door"] = () => { const m = door.material as any; m.map?.dispose?.(); m.map = tex(chalkDoorCanvas({ you: env.you.name, top: true })); m.needsUpdate = true; };
     S.cyl(0.03, 0.03, 0.05, "#b8923e", W2 - 0.13, 1.02, cd.z - cd.w2 + 0.12, 0, 0, Math.PI / 2, 10);
     P.box(0.04, 0.03, 0.12, "#f4f1ea", W2 - 0.12, 0.98, cd.z + cd.w2 - 0.1); // the stub of chalk on the ledge
     objects.push(standObject({ id: "chalk-door", kind: "door", label: "His door", front: [W2 - 0.85, cd.z], face: [W2, cd.z], verb: "Read the chalk", lines: you ? [`${env.you.name}: a hundred out of a hundred. In chalk, on his door.`] : ["Forty years of chalk. A hundred out of a hundred goes on the door."], pickR: 0.6, pickH: 2.1, who: "you" }));
@@ -626,5 +630,6 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     camBox: pl.indoor ? [-W2 + 0.22, W2 - 0.22, -D2 + 0.22, D2 - 0.22] : [-W2 + 0.5, W2 - 0.5, -D2 + 0.5, D2 - 0.5],
     sun,
     update: (dt) => { for (const u of updates) u(dt); },
+    show: (what) => shows[what]?.(),
   };
 }
