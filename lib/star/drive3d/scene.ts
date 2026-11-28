@@ -20,6 +20,7 @@ import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality
 import { acquireRenderer, rememberGpu, loadGltfCached } from "../three3d/perf";
 import { withMeshopt } from "../three3d/meshopt";
 import { publishFrameStep } from "../frameStep";
+import { transitionShowing } from "../loading/state";
 import { blobCanvas } from "../shop3d/textures";
 import { brickCanvas, hedgeCanvas, slateCanvas, meadowCanvas, skyCanvas } from "../garden3d/textures";
 import { addCardTree, addCardBush, cardGeometry, cardMaterial, loadCardAtlas, newCardBin, placeCardsSince } from "../garden3d/cardTrees";
@@ -509,6 +510,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   };
 
   const sim = (dt: number) => {
+    // a transition clip over the drive (lib/star/transitions): the drive waits for it to hand over
+    if (transitionShowing()) return;
     let left = dt;
     while (left > 1e-6) {
       const h = Math.min(STEP, left);

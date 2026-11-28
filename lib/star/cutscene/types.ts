@@ -33,7 +33,10 @@ export type Vec3 = [number, number, number];
 /** Where it happens. Each has a builder (locations3d.ts) and named marks (presets/locations.ts). */
 export type LocationId =
   | "office" | "tunnel" | "pitch" | "dressing-room" | "awards-stage"
-  | "press-room" | "training-ground" | "airport" | "garden";
+  | "press-room" | "training-ground" | "airport" | "garden"
+  // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
+  // training compound, your house's front door and hallway (set.options: car, tier)
+  | "driveway" | "car-bay" | "front-door";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
@@ -67,6 +70,12 @@ export interface ActorLook {
   people?: import("../people/presets").PersonLookResult | null;
   /** How finely his drawn face is painted (0 … 1; a seated crowd in the back rows is drawn at less). */
   detail?: number;
+  /**
+   * Dressed by the places' own wearer (home3d/wear.ts buildWearer: what you wear there, cloth, your watch,
+   * cap and shades, your barber's cut through toonYou). Given by the screen (DirectorOptions.youWear), never
+   * written in a script: the transition clips (lib/star/transitions) are you exactly as the place draws you.
+   */
+  wear?: unknown;
 }
 
 export interface CastMember {
@@ -86,7 +95,9 @@ export interface CastMember {
 export type PropKind =
   | "pen" | "contract" | "shirt" | "trophy-cup" | "trophy-league" | "mic" | "mic-stand"
   | "phone" | "scarf" | "ball" | "champagne" | "camera" | "medal" | "boots" | "bag"
-  | "flag" | "corner-flag" | "clipboard" | "water-bottle" | "armband" | "award-statue" | "chair";
+  | "flag" | "corner-flag" | "clipboard" | "water-bottle" | "armband" | "award-statue" | "chair"
+  // the transition clips: your real car (label = its drive3d id), its driver's door on its hinge, your house's front door (label = the tier)
+  | "car" | "car-door" | "house-door";
 
 export interface PropSpec {
   id: string;
