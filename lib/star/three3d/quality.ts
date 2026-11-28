@@ -265,7 +265,8 @@ export function currentDeviceCaps(): DeviceCaps {
   return deviceCaps({ ...d, gpu: savedGpuName() ?? "", cssPixels: css });
 }
 
-function savedGpuName(): string | null {
+/** The GPU name the last scene read on this phone (null: none yet). */
+export function savedGpuName(): string | null {
   try {
     const raw = typeof localStorage === "undefined" ? null : localStorage.getItem(QUALITY3D_AUTO_KEY);
     if (!raw) return null;

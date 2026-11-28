@@ -129,7 +129,7 @@ const DEPTH = 8.6;
 async function buildStreet(container: HTMLElement, cb: StreetCallbacks, data: StreetData, opts: StreetOptions, own: { release?: (root?: any) => void; root?: any }): Promise<StreetController> {
   const gone = () => !!opts.isDead?.() || abandonedContainer(container);
   const ownTier: Quality3d = opts.quality ?? quality3dTier();
-  let tier: Quality3d = sessionStartTier(ownTier);
+  let tier: Quality3d = sessionStartTier(ownTier, "street");
   let prof = TIER_PROFILES[tier];
   const THREE: any = await import("three");
   await installAssetVersions();

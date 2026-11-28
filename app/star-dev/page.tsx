@@ -4,6 +4,7 @@ import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
 import { publishFavourites, unpublishFavourites } from "@/lib/star/favouriteGoalsStore";
 import { leoUpdateOn, useLeoUpdate, leoUpdateLocal, adoptLeoUpdate, LEO_UPDATE_EVENT } from "@/lib/star/leoUpdate";
 import { preloadScene } from "@/lib/star/three3d/perf";
+import { homePreloadList, type PreloadPlace } from "@/lib/star/places/placeList";
 import { installTapFeel } from "@/lib/star/tapFeel";
 import { startPerfRecorder, perfScreen } from "@/lib/star/perfRecorder";
 import { useUiLook, useUiVersionOrNull } from "@/lib/star/uiLook";
@@ -168,6 +169,9 @@ import CanvasMatch from "@/components/star/CanvasMatch";
 // The loading screens (Harry, 27 Nov 2026: "must match the section you're going into"): components/star/loading.
 import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
+import { transitionsOn } from "@/lib/star/transitions/flag";
+import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
+import { startIntroCheer } from "@/lib/star/loading/introCheer";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { curtainUp } from "@/lib/star/loading/state";
@@ -311,6 +315,8 @@ const Training3D = lazyScreen(() => import("@/components/star/Training3D"), { fa
 const Gym3D = lazyScreen(() => import("@/components/star/Gym3D"), { fallback: loadingCover("gym") });
 // The drive to training and the compound (driving phase 2, 28 Nov 2026): only while its setting is on (drive3d/careerFlag.ts).
 const DriveToTraining = lazyScreen(() => import("@/components/star/DriveToTraining"), { fallback: loadingCover("drive") });
+// a transition clip over a place while it loads (lib/star/transitions; Settings → "Transition clips", off by default)
+const TransitionClip = lazyScreen(() => import("@/components/star/TransitionClip"));
 const Street3D = lazyScreen(() => import("@/components/star/Street3D"), { fallback: loadingCover("street") });
 const Barber3D = lazyScreen(() => import("@/components/star/Barber3D"), { fallback: loadingCover("street") });
 const AdvertShoot = lazyScreen(() => import("@/components/star/relgames/AdvertShoot"));
@@ -552,6 +558,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [gardenArrive, setGardenArrive] = useState<"shop" | "gate" | "casino" | "training" | "house" | "street">("gate");
   // the drive to training (only while its setting is on): where "drive-3d" opens, and whether the gym came from it
   const [driveStart, setDriveStart] = useState<"in" | "compound" | "back">("in");
+  // a transition clip on the way (Settings → "Transition clips", off by default: lib/star/transitions/flag.ts)
+  const [walkClip, setWalkClip] = useState<"garden-car" | "front-door" | null>(null);
   const [gymFromDrive, setGymFromDrive] = useState(false);
   /** Your 3D house was opened from the garden's door (its Back and front door lead back there). */
   const [homeFromGarden, setHomeFromGarden] = useState(false);
@@ -3072,13 +3080,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // Early download (Harry, 6 Oct 2026: "let's try early download for 3d
   // stuff"): while Home is open, fetch the garden and shop files when the
   // page is idle, so their loading cover is short. Skipped on Save-Data / 2G.
+  // Load by unlock (lag plan item C, 28 Nov 2026): only the places this career can enter now,
+  // plus the single next one it is likely to get (lib/star/places/placeList.ts). A save with
+  // everything open fetches all four, as before; "home" also unpacks the shared people once.
+  const preloadKey = homePreloadList(career).join(",");
   useEffect(() => {
     if (phase !== "dashboard") return;
-    preloadScene("garden");
-    preloadScene("shop");
-    preloadScene("casino");
-    preloadScene("home"); // your house (speed job B: also unpacks the shared people once)
-  }, [phase]);
+    for (const p of preloadKey.split(",")) if (p) preloadScene(p as PreloadPlace);
+  }, [phase, preloadKey]);
   const handleTitleTutorial = useCallback(() => {
     if (!career) { handleTitleNewGame(activeSlotRef.current); return; }
     setTitleOpen(false);
@@ -5113,6 +5122,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         key={driveStart}
         career={career}
         start={driveStart}
+        clip={walkClip === "garden-car" && driveStart === "in" ? () => setWalkClip(null) : undefined}
         onCareer={(c) => setCareer(c)}
         onGym={() => { setGymFromDrive(true); setPhase("gym-3d"); }}
         onBack={() => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); }}
@@ -5320,8 +5330,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // The packed phone app has no casino: its doors stay shut (Mikey, 5 Nov 2026).
         onCasino={PACKED_APP ? undefined : () => { setGardenArrive("gate"); setPhase("casino-3d"); }}
         // the training gate: the drive to training while its setting is on (lib/star/drive3d/careerFlag.ts), else the pitch
-        onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}
-        onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setPhase("home-3d"); } : undefined}
+        onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}
+        onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setWalkClip(transitionsOn() ? "front-door" : null); setPhase("home-3d"); } : undefined}
         onPhone={phoneFrom3d && (() => { setGardenArrive("gate"); setHomeFromGarden(true); phoneFrom3d(); })}
         {...clockLink}
         // garden levels (only while their setting is on): a ride's horse energy, laps and best times
@@ -5334,6 +5344,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // The 3D phone is the same screen (one house, never reloaded): up in the Phone tab, put away into the house.
     const toGarden = () => { setHomeFromGarden(false); setGardenArrive("house"); setPhase("garden"); };
     return (
+      <>
       <HousePhone
         career={career}
         up={phone3dUp}
@@ -5360,6 +5371,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onPhone={phoneFrom3d}
         notice={lockNote ?? sponsorNote}
       />
+      {walkClip === "front-door" && career && <TransitionClip career={career} kind="front-door" onDone={() => setWalkClip(null)} />}
+      </>
     );
   }
   if (phase === "reputation") return <ReputationScreen career={career} onBack={handleBackToOwnership} />;
@@ -5960,27 +5973,46 @@ function OldUiMatch(props: React.ComponentProps<typeof CanvasMatch>) {
 
 // The first load's opening (components/star/loading/BootScreen.tsx): drawn on the
 // server with the first bytes, it covers the code download and "Loading
-// career…", and goes the moment the game's first real screen is up.
+// career…". Its intro holds at least 2.8 s and never ends before the game's
+// first real screen is up, then its last beat and a fade (lib/star/loading/intro.ts;
+// Harry, 28 Nov 2026: "I don't want a 0.3 second opening intro"). A tap skips it after 1 s.
 const BOOT_DONE = "kib-boot-done";
-let booted = false;
+let booted = false, bootReadyAt: number | null = null, bootOver = false;
 function bootDone() {
   if (booted || typeof window === "undefined") return;
   booted = true;
   // after this render is on the screen, so the opening never uncovers a blank frame
-  requestAnimationFrame(() => window.dispatchEvent(new Event(BOOT_DONE)));
+  requestAnimationFrame(() => { bootReadyAt = performance.now(); window.dispatchEvent(new Event(BOOT_DONE)); });
 }
 function Boot({ ui }: { ui: string | null }) {
-  const [up, setUp] = useState(!booted);
+  const [clock, setClock] = useState<IntroClock>({ readyAt: bootReadyAt, skippedAt: null });
+  const [stage, setStage] = useState<IntroStage>(bootOver ? "gone" : "intro");
   useEffect(() => {
     if (ui === "old") bootDone(); // the Old UI has its own loading
-    const lift = () => setUp(false);
-    if (booted) lift();
-    window.addEventListener(BOOT_DONE, lift);
-    return () => window.removeEventListener(BOOT_DONE, lift);
+    const ready = () => setClock((c) => ({ ...c, readyAt: bootReadyAt ?? performance.now() }));
+    if (bootReadyAt !== null) ready();
+    window.addEventListener(BOOT_DONE, ready);
+    return () => window.removeEventListener(BOOT_DONE, ready);
   }, [ui]);
-  // while it is up, tips wait (lib/star/loading/state.ts); it goes in one frame, no fade to show through
+  useEffect(() => {
+    const now = performance.now();
+    const s = bootOver ? "gone" : introStage(clock, now);
+    setStage(s);
+    if (s === "gone") { bootOver = true; return; }
+    const nx = nextIntroChange(clock, now);
+    if (nx === null) return;
+    const id = window.setTimeout(() => setClock((c) => ({ ...c })), Math.max(0, nx - now) + 4);
+    return () => clearTimeout(id);
+  }, [clock]);
+  const up = stage !== "gone";
+  // the crowd's cheer under the trophy lift, when the phone may make a sound (lib/star/loading/introCheer.ts)
+  const cheer = useRef<(() => void) | null>(null);
+  useEffect(() => { if (!bootOver) cheer.current = startIntroCheer(); return () => cheer.current?.(); }, []);
+  useEffect(() => { if (stage === "fading" || stage === "gone") cheer.current?.(); }, [stage]);
+  // while it is up (its fade too), tips wait (lib/star/loading/state.ts)
   useEffect(() => (up ? curtainUp() : undefined), [up]);
-  return up ? <BootScreen /> : null;
+  const tap = () => { const now = performance.now(); if (canSkip(now)) setClock((c) => (c.skippedAt === null ? { ...c, skippedAt: now } : c)); };
+  return up ? <BootScreen stage={stage} onTap={tap} /> : null;
 }
 
 export default function StarDevPage() {

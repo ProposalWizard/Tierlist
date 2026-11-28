@@ -316,7 +316,7 @@
 
 /* ═════════════════════ THE FIRST LOAD (server-drawn: BootScreen.tsx) ═════════════════════ */
 .lc-boot-v { display: none; position: absolute; inset: 0; }
-.lc-boot-v[data-v="boot-floodlights"] { display: block; }
+.lc-boot-v[data-v="boot-trophy-lift"] { display: block; }
 .lc-bt-bg { position: absolute; inset: 0; background-size: cover; background-position: center 60%; }
 .lc-bt-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,8,18,.85) 0%, rgba(4,8,18,.25) 40%, rgba(4,8,18,.15) 62%, rgba(4,8,18,.8) 100%); }
 .lc-bt-fl { position: absolute; top: 15%; width: 26vw; height: 26vw; margin-left: -13vw; border-radius: 50%; opacity: 0; will-change: opacity;
@@ -339,3 +339,73 @@
   .lc-root *, .lc-root *::before, .lc-root *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .lc-kp-strip { animation: none !important; }
 }
+
+/* NO FLASH (28 Nov 2026, lib/star/loading/noFlash.ts): once up at least 1.2 s, then this fade out (0.3 s), never a blink */
+.lc-root.lc-out { opacity: 0; transition: opacity 300ms ease-in; pointer-events: none; }
+
+/* ── THE OPENING INTRO (Harry, 28 Nov 2026, 11:55; clock: lib/star/loading/intro.ts) ──
+   On every opening: from black the picture opens up (0-0.5 s), the crest drops in and the ball rolls into it
+   (0.3-1.2 s), the title rises with a gold sweep across it (0.8-1.9 s), "Tap to skip" from 1 s. Then it holds,
+   still moving, until the game is ready. The last beat (.lc-intro-finale, 0.6 s): a gold flash from the crest,
+   the title steps up. Then .lc-intro-fade: one clean fade into the game. */
+/* the picture opens up from the screen's own dark (no separate black layer: one drew as a black box in a corner before the page had its size) */
+.lc-root[data-intro] .lc-boot-v { animation: lc-intro-open 650ms ease-out 80ms both; }
+@keyframes lc-intro-open { from { opacity: 0; } to { opacity: 1; } }
+.lc-intro-crest { position: absolute; left: 50%; top: calc(6% + env(safe-area-inset-top)); width: 64px; height: 64px; margin-left: -32px; z-index: 6;
+  border-radius: 50%; background: radial-gradient(60% 55% at 40% 35%, #1f2a44, #0a0f1c); box-shadow: 0 0 0 2px #facc15, 0 0 0 5px rgba(250,204,21,.25), 0 10px 30px rgba(0,0,0,.6);
+  animation: lc-intro-drop 700ms cubic-bezier(.2,1.4,.4,1) 300ms both; }
+.lc-intro-crest img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; animation: lc-intro-roll 900ms cubic-bezier(.2,.9,.3,1) 450ms both; }
+@keyframes lc-intro-drop { from { opacity: 0; transform: translate3d(0,-40px,0) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes lc-intro-roll { from { opacity: 0; transform: translate3d(-70vw,0,0) rotate(-720deg); } 70% { opacity: 1; } to { opacity: 1; transform: none; } }
+.lc-root[data-intro] .lc-bt-word { animation: lc-intro-rise 900ms cubic-bezier(.2,.8,.2,1) 800ms backwards; }
+@keyframes lc-intro-rise { from { opacity: 0; transform: translate3d(0,26px,0) scale(.96); letter-spacing: .02em; } to { opacity: 1; transform: none; } }
+.lc-root[data-intro] .lc-bt-word h1 span { position: relative; overflow: hidden; display: block; }
+.lc-intro-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(105deg, transparent 10%, rgba(255,250,220,.85) 50%, transparent 90%); mix-blend-mode: overlay;
+  transform: translate3d(-120%,0,0); animation: lc-sheen 900ms ease-in-out 1300ms both; pointer-events: none; }
+.lc-intro-skip { position: absolute; left: 0; right: 0; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 32; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.62);
+  opacity: 0; animation: lc-in 400ms ease-out 1000ms both; }
+.lc-intro-flash { position: absolute; left: 50%; top: calc(6% + 32px + env(safe-area-inset-top)); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; z-index: 7; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,247,214,1), rgba(250,204,21,.55) 40%, transparent); }
+.lc-root.lc-intro-finale .lc-intro-flash { animation: lc-intro-flash 600ms ease-out both; }
+@keyframes lc-intro-flash { 0% { opacity: 0; transform: scale(1); } 25% { opacity: 1; transform: scale(30); } 100% { opacity: 0; transform: scale(90); } }
+.lc-root.lc-intro-finale .lc-bt-word, .lc-root.lc-intro-fade .lc-bt-word { transform: scale(1.06); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
+.lc-root.lc-intro-finale .lc-intro-skip, .lc-root.lc-intro-fade .lc-intro-skip { visibility: hidden; }
+.lc-root.lc-intro-fade { opacity: 0; transition: opacity 450ms ease-in-out; pointer-events: none; }
+
+/* ── THE TROPHY LIFT OPENING (28 Nov 2026; components/star/loading/BootScreen.tsx) ──
+   Our own 3D lift, two stills: the first slowly pushing in, the second taking over at 1.7 s; a golden-hour
+   grade and a low sun over them; flashes popping in the stands; gold confetti falling; the title over the
+   bottom third. Transforms and opacity only. */
+.lc-tr { background: #2a1a0c; }
+.lc-tr-bg { position: absolute; inset: -4%; background-size: cover; background-position: center 38%; will-change: transform, opacity; }
+.lc-tr-bg.a { animation: lc-tr-push 4.2s cubic-bezier(.2,.6,.3,1) both; }
+.lc-tr-bg.b { opacity: 0; animation: lc-tr-push2 4.2s ease-out 1.7s both, lc-tr-in 700ms ease-out 1.7s both; }
+@keyframes lc-tr-push { from { transform: scale(1.12) translate3d(0, 2%, 0); } to { transform: scale(1.0); } }
+@keyframes lc-tr-push2 { from { transform: scale(1.06); } to { transform: scale(1.0) translate3d(0, -1%, 0); } }
+@keyframes lc-tr-in { from { opacity: 0; } to { opacity: 1; } }
+/* golden hour: warm over the sky, the light from low and to the right, the pitch kept green */
+.lc-tr-grade { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(180deg, rgba(255,150,40,.95) 0%, rgba(255,170,70,.75) 35%, rgba(255,200,120,.35) 60%, rgba(60,30,0,.25) 100%); }
+.lc-tr-sun { position: absolute; right: -25%; top: -12%; width: 110%; height: 70%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255,214,140,.75), rgba(255,170,80,.28) 45%, transparent 75%); animation: lc-glow 3.2s ease-in-out infinite alternate; }
+.lc-tr-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 85% at 50% 42%, transparent 55%, rgba(20,8,0,.6) 100%),
+  linear-gradient(180deg, transparent 52%, rgba(16,8,2,.55) 74%, rgba(10,5,0,.85) 100%); }
+.lc-tr-flash { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, #fff, rgba(255,255,255,.55) 35%, transparent); mix-blend-mode: screen;
+  animation: lc-tr-pop 2.6s ease-out var(--d) infinite; }
+@keyframes lc-tr-pop { 0%, 100% { opacity: 0; transform: scale(.4); } 3% { opacity: 1; transform: scale(1); } 10% { opacity: 0; transform: scale(1.3); } }
+.lc-tr-conf { position: absolute; top: -4%; width: 7px; height: 12px; border-radius: 1px; opacity: .95; pointer-events: none;
+  animation: lc-tr-fall var(--dur) linear var(--d) infinite both; will-change: transform; }
+@keyframes lc-tr-fall { from { transform: translate3d(0, 0, 0) rotate(0deg) rotateX(0deg); } to { transform: translate3d(-30px, 112vh, 0) rotate(var(--r)) rotateX(720deg); } }
+/* the title over the bottom third, gold, on the warm light */
+.lc-tr .lc-bt-word { top: auto; bottom: calc(15% + env(safe-area-inset-bottom)); }
+.lc-tr .lc-bt-word .lc-caps { color: #ffe7a8; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.lc-tr .lc-bt-word h1 { color: #fff; text-shadow: 0 4px 18px rgba(60,25,0,.8), 0 0 30px rgba(255,190,80,.35); }
+.lc-tr .lc-bt-word h1 span { color: #ffc93c; }
+/* the crest sits over the lift's sky; the skip hint under the title */
+.lc-root:has(.lc-tr) .lc-intro-skip { bottom: calc(52px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
+/* the warm end of the day on our stills (their sky is a clear blue): the picture itself warmed, the sky to amber */
+.lc-tr-bg { filter: sepia(.6) saturate(1.55) hue-rotate(-5deg) brightness(1.04) contrast(1.06); }
+/* the trophy is the crest here: no crest disc over its sky; the last beat's gold flash bursts from the cup */
+.lc-root:has(.lc-tr) .lc-intro-crest { display: none; }
+.lc-root:has(.lc-tr) .lc-intro-flash { top: 44%; }

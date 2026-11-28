@@ -21,8 +21,7 @@
  *
  * Pure: no React.
  */
-import { CLUB_SHEET_2026_09, REGIONAL_SHEET_2026_10 } from "./clubProfileData";
-import RESEARCHED_2026_10 from "./sources/researched_2026-10.json";
+import { CLUB_SHEET_2026_09, REGIONAL_SHEET_2026_10, RESEARCHED_VALUES_2026_10 } from "./clubProfileData";
 import CLAUDE_RATINGS_2026_10 from "./sources/claude_ratings_2026-10.json";
 
 export interface KitInfo {
@@ -244,8 +243,10 @@ export const CLUB_PROFILES: Record<string, ClubProfile> = (() => {
   const all: Record<string, ClubProfile> = {};
   for (const r of CLUB_SHEET_2026_09) if (r["Club"]) all[r["Club"]] = merge(all[r["Club"]], fromClubSheet(r));
   for (const r of REGIONAL_SHEET_2026_10) if (r.club) all[r.club] = merge(all[r.club], fromRegionalSheet(r));
-  const researched = (RESEARCHED_2026_10 as unknown as { clubs: Record<string, ResearchedClub> }).clubs;
-  for (const [club, r] of Object.entries(researched)) all[club] = fillResearched(all[club], club, r);
+  // the research's values only (clubProfileData.ts, lag plan K2): its source notes stay in
+  // sources/researched_2026-10.json, which /admin/clubs reads itself (clubAudit.ts researchSource)
+  const researched = RESEARCHED_VALUES_2026_10 as unknown as Record<string, ResearchedClub["values"]>;
+  for (const [club, values] of Object.entries(researched)) all[club] = fillResearched(all[club], club, { values, sources: {} });
   // Ratings out of 10 the sheets left empty: Claude's own, labelled as such.
   const ratings = (CLAUDE_RATINGS_2026_10 as unknown as { clubs: Record<string, Record<string, number | string>> }).clubs;
   const RATING_NOTE = "Claude's rating (2 Oct 2026), not a fact — check and change";
