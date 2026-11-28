@@ -26,6 +26,8 @@ import { PREMIER_LEAGUE_CLUBS } from "@/lib/star/clubs";
 import { nextFixtureFor } from "@/lib/star/competitions";
 import { kitsOf } from "@/lib/star/kits";
 import type { StarPlayer } from "@/lib/star/types";
+import MainMenu from "@/components/star/menu/MainMenu";
+import { SAMPLE_MENU_CAREERS, sampleMenuCareer, sampleMenuSaves, type SampleMenuCareer } from "@/lib/star/menu/sampleCareers";
 
 const SECTIONS = Object.keys(LOAD_VARIANTS) as LoadSection[];
 const DRILLS = ["Crossbar Challenge", "Two Touch", "Free Roam", "Headers & Volleys", "Wembley", "Pace Sprint"];
@@ -69,6 +71,7 @@ function LoadingDev() {
   if (bare) {
     const section = (q.get("section") ?? "garden") as LoadSection;
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
+    if (q.get("menu")) return <MenuOnly id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
     if (section === "first-load") return <BootOnly id={v} film={q.get("film") === "1"} />;
     return <>
       <div style={{ position: "fixed", inset: 0, background: "#0b1220" }} />
@@ -86,6 +89,14 @@ function LoadingDev() {
           <select value={drill} onChange={(e) => setDrill(e.target.value)} style={{ height: 32, borderRadius: 6, padding: "0 8px" }}>
             {DRILLS.map((d) => <option key={d}>{d}</option>)}
           </select>
+        </div>
+        <div style={{ marginBottom: 18 }}>
+          <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 6 }}>Main menu (after the opening&apos;s Tap to start)</div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {SAMPLE_MENU_CAREERS.map((m) => (
+              <Btn key={m.id} onClick={() => window.open(`/star-loading-dev?bare=1&menu=${m.id}`, "_self")} title="The main menu for this made-up career, full screen">{m.label}</Btn>
+            ))}
+          </div>
         </div>
         {SECTIONS.map((section) => (
           <div key={section} style={{ marginBottom: 18 }}>
@@ -131,5 +142,44 @@ function BootOnly({ id, film }: { id?: string; film?: boolean }) {
       {stage !== "gone" && <BootScreen key={run} show={id} stage={stage} />}
       {stage === "gone" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "rgba(255,255,255,.6)", font: "800 13px system-ui" }}>Tap to play it again, with the cheer</div>}
     </div>
+  );
+}
+
+/**
+ * The main menu (components/star/menu/MainMenu.tsx) for a made-up career (lib/star/menu/sampleCareers.ts),
+ * full screen. Every button works but goes nowhere (nothing is saved); Load opens the real saves list with a
+ * pretend online answer (a save on another device). &sheet=load opens Load at once (stills). Your player beside
+ * the plinth (MenuPlayer.tsx): &menu3d=0 shows the drawn fallback; with no save, &nosave=silhouette the silhouette.
+ */
+function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: string | null; silhouette?: boolean }) {
+  const career = useMemo(() => sampleMenuCareer(id), [id]);
+  const saves = useMemo(() => sampleMenuSaves(id), [id]);
+  const [note, setNote] = useState<string | null>(null);
+  const say = (w: string) => () => { setNote(w); window.setTimeout(() => setNote(null), 1600); };
+  useEffect(() => {
+    if (sheet !== "load") return;
+    const t = window.setTimeout(() => (document.querySelector('[data-mm-item="load"]') as HTMLButtonElement | null)?.click(), 300);
+    return () => clearTimeout(t);
+  }, [sheet]);
+  return (
+    <>
+      <MainMenu
+        career={career}
+        saves={saves}
+        activeSlot={1}
+        forceIn
+        onContinue={say("Continue: into Home")}
+        onNewGameInSlot={(s) => say(`New career in save ${s}`)()}
+        onLoadSlot={(s) => say(`Load save ${s}`)()}
+        onDeleteSlot={(s) => say(`Delete save ${s}`)()}
+        onSettings={say("Settings")}
+        onTutorial={say("Tutorial")}
+        onHallOfFame={say("Hall of Fame")}
+        hallCount={id === "legend" ? 1 : 0}
+        noSave={silhouette ? "silhouette" : undefined}
+        fetchOnline={async () => ({ check: "ok", slots: [{ slot: 3, live: true, updatedAt: Date.now() - 3 * 3600_000, playerName: "Sam Okafor", club: "Wrexham", signed: true, season: 2, device: "phone" }] })}
+      />
+      {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}
+    </>
   );
 }
