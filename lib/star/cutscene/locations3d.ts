@@ -13,8 +13,9 @@ import type { Quality3d } from "../three3d/quality";
 import { buildStadium, type Stadium } from "../style3d/stadium";
 import { DESK, PRESS_DESK_TOP, PRESS_SEATS, PRESS_SEAT_TOP, PRESS_SEAT_LIFT } from "./presets/locations";
 import { rng } from "./math";
+import { buildTransitionSet } from "./transitionSets";
 
-export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean }
+export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean; /** The script's set.options (the transition sets: car, tier). */ options?: Record<string, string | number | boolean> }
 export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
@@ -278,6 +279,10 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
       for (const s of [-1, 1]) box(0.8, 1.4, 14, s * 7, 0.7, 4, mat("#2f5d34"));
       box(1.6, 0.06, 0.45, -2.5, 0.45, 2, mat("#7a5230"));
     }
+  } else if (id === "driveway" || id === "car-bay" || id === "front-door") {
+    // the transition clips' sets (lib/star/transitions): your drive, your bay at training, your front door
+    const ts = buildTransitionSet(T, kit, id, o);
+    G.add(ts.group); disp.push(ts);
   } else if (id === "airport") {
     plane(20, 20, 0, 0, 0, -Math.PI / 2, 0, mat("#c9c6bf", { rough: 0.35 }));
     plane(20, 6, 0, 3, -7, 0, 0, mat("#9fb8c8", { transparent: true, opacity: 0.55 }));
