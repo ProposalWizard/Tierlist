@@ -151,6 +151,12 @@ for (const f of fs.existsSync(path.join(PUB, "star/people3d/hair")) ? fs.readdir
 }
 // New head shapes (tools/hair3d/reshape_heads.mjs, 20 Nov 2026): Style A bodies like the others.
 for (const f of ["toon-p7", "toon-p8", "toon-p9", "toon-mgr3"]) POLICY[`star/people3d/${f}.glb`] = PEOPLE.old;
+// Women (job M, tools/women3d/, 28 Nov 2026): Style A bodies like the others, and their hair like the toon hair
+// (skinned on her own skeleton by hair.ts: positions float, weights as written).
+for (const f of ["toon-w1", "toon-w2", "toon-w3"]) POLICY[`star/women3d/${f}.glb`] = PEOPLE.old;
+for (const f of fs.existsSync(path.join(PUB, "star/women3d/hair")) ? fs.readdirSync(path.join(PUB, "star/women3d/hair")) : []) {
+  if (f.endsWith(".glb")) POLICY[`star/women3d/hair/${f}`] = { q: /^(NORMAL|TEXCOORD_\d+)$/, keepWeights: true };
+}
 for (const id of ["control", "curl", "elite", "maestro", "power", "speed", "starter"]) POLICY[`star/shop3d/items/boot-${id}.glb`] = { skip: "Draco (smaller than meshopt)" };
 for (const id of ["1", "2", "3", "4", "classic", "suv"]) POLICY[`star/shop3d/items/car-${id}.glb`] = { skip: "Draco (smaller than meshopt)" };
 // The generated family car (Higgsfield → Tripo, 9 Oct 2026; look H): textures cut to 1024 first

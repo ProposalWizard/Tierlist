@@ -108,6 +108,10 @@ function finishSession(section: LoadSection, only?: Session) {
   if (!s || s.open > 0 || (only && s !== only)) return;
   s.watch.done();
   sessions.delete(section);
+  // the speed test hears every wait (lib/star/speedTestRun.ts): the tap to ready, and whether a screen showed
+  if (s.readyAt !== null) {
+    try { window.dispatchEvent(new CustomEvent("kib-perf-load", { detail: { section, ms: s.readyAt - s.t0, shown: s.shownAt !== null } })); } catch { /* old browser */ }
+  }
 }
 
 export interface LoadingCurtainProps {
