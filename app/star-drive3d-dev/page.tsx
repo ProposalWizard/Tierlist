@@ -11,6 +11,7 @@
  * ?film=1 (full screen; with ?demo=1 a scripted thumb: holds, an overtake, answers the call) ·
  * ?clean=1 (no buttons) · ?nopeople=1. Nothing is saved.
  */
+import { AREA_TYPE_IDS, type AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
@@ -62,6 +63,10 @@ function Drive3DTest() {
       names: { mate: "Kai", mate2: "Marcus", car: DRIVE_CARS[car].name.toLowerCase(), club: "Aston Villa" },
       kit: { shirt: kit.shirt, trim: kit.trim },
       noPeople: params.get("nopeople") === "1",
+      // the neighbourhood round the road (lib/star/neighbourhood): ?nb=0 for the old open fields, ?area= an area type, ?mapseed=
+      neighbourhood: params.get("nb") !== "0",
+      area: (AREA_TYPE_IDS as string[]).includes(params.get("area") ?? "") ? params.get("area") as AreaTypeId : undefined,
+      mapSeed: params.get("mapseed") ? Number(params.get("mapseed")) : undefined,
       film: params.get("film") === "1",
       // the film: hold down the street, overtake the learner, answer the call, the fork
       script: demo ? { hold: [[3, 9], [17, 24]], answer: [13.2, "yes"], fork: [2, "casino"], event: [1.6, "yes"] } : undefined,

@@ -23,11 +23,12 @@
  */
 import { mulberry32 } from "./season";
 import { clubNameSeed, FIRST_NAMES, LAST_NAMES } from "./squadData";
-import banks from "../../data/names/nation-names.json";
+import { lateValue } from "./lateData";
 
 interface NamePool { first: string[]; last: string[] }
 
-const BANKS = banks as unknown as Record<string, { f: string[]; l: string[] }>;
+// The banks (490 KB) load after the first screen (lib/star/lateData.ts, lag plan K1): read on the first made-up name.
+const banks = () => lateValue<Record<string, { f: string[]; l: string[] }>>("nation-names");
 
 /** Older spellings a save may still carry. */
 const SAME: Record<string, string> = {
@@ -38,6 +39,7 @@ const SAME: Record<string, string> = {
 
 /** The name bank a nation draws its made-up players from. */
 export function namePoolFor(nation: string): NamePool {
+  const BANKS = banks();
   const b = BANKS[nation] ?? BANKS[SAME[nation] ?? ""];
   return b && b.f.length && b.l.length ? { first: b.f, last: b.l } : { first: FIRST_NAMES, last: LAST_NAMES };
 }

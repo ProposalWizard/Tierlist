@@ -141,8 +141,12 @@ Titles, clock labels, bubbles, items and endings are filled too.
 | `strike-drill` | Den's hundred (the same screen with his six rounds). |
 | `crossbar` | Five at the bar against someone's rolled five. |
 | `feed-drill` | You pass through cones; a team-mate's shot is rolled. |
+| `penalties` | Penalties on the real match engine, a keeper (`dials.shots`, default 1). Won = at least half in. `dials.missIf` (a condition) tells the dice he means to miss. |
+| `gym` | The gym board: the plank (or the bench press after a reply with id `bench`) against a record (`gymBoard.ts`). Score 1 = beat it. |
+| `two-touch` | Keep-ups in 3D (`play3d/keepUps.ts`), one go up to 100; `dials.opponent` is who goes after you (her count rolled, `oppScore`). Won = beat it. |
+| `pace-sprint` | A sprint race on your legs (`sprint.ts`, `dials.metres`, `dials.opponent`). Won = first over the line. |
 
-Every game is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill). A
+Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board and the sprint have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`). A
 result row reads `activity.score` (balls that counted), `activity.tens` (×10, the last ball
 double), `activity.won`, `activity.abandoned`; the checker wants a stop row, a fallback row
 and a doing-well row.
@@ -200,6 +204,24 @@ open promise, or left a strong feeling (bond 50+ or grudge 40+) with a memory of
 Over the cap the weakest go first, never someone in an open story or owed a promise. So a
 minor person is forgotten once his story closes; write a strength-3 memory only for something
 he should carry for good.
+
+### 4b2. Follow-through: promises and turn-downs (Harry, 28 Nov 2026)
+
+"'I'll see you Thursday' and then not coming and seeing him when offered should do something."
+
+- **You say you will do something later** ("I'll be there", "See you Thursday", "Home by eleven"):
+  make it a promise (`promises` + `"promise"` on the reply), with a way to keep it (a later beat,
+  `keptBy`), a `kept` reward and a `broken` cost that is felt: a short line from that person, their
+  numbers down, a memory of strength 2+. A later beat can read that memory (`{if mem(slot,'tag')}`).
+- **You turn someone down** (an invite's `@send-apologies` / `@ignore`, an offer's `ifIgnored`, a
+  "no" when they ask you round, a promise broken by not turning up): add `"snub": "<slot>"` to the
+  outcome. `snubs.ts` gives them a `turned-me-down` memory the first time; the second time, with the
+  same person in any story, bond and respect drop, a grudge, a `turned-me-down-twice` memory
+  (strength 3) and their line (`"snubTwice"`, else a plain one). Stories can read both memories.
+- `npx tsx scripts/life/follow-through-check.mts` lists every reply that commits to something with
+  no follow-up, every turn-down with no `snub`, and every promise whose keeping gives nothing or
+  whose breaking is not felt. Keep it at 0. A reply that needs nothing (done on the spot, a figure
+  of speech) goes in `scripts/life/follow-through-left.json` with the reason.
 
 ### 4c. A game that does not exist yet
 

@@ -110,9 +110,96 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(/hold: settingsOpen \|\| hold \|\| curtainOn/.test(m3), "the match is held (clock, first tip) while its programme is up");
   const cur = src("components/star/loading/LoadingCurtain.tsx"), css = src("components/star/loading/curtain.css");
   check(/return curtainUp\(\)/.test(cur), "the loading screen says it is up");
-  check(!/lc-out|lc-new/.test(cur + css), "no fade in or out (a fading screen shows what is under it)");
+  // NO FLASH (Harry, 28 Nov 2026: "sometimes they flash up quickly"): no fade IN (opaque from its first frame);
+  // the fade OUT comes only after its 1.2 s, and tips stay held through it (curtainUp until the view is "none")
+  check(!/lc-new/.test(cur + css) && !/@keyframes lc-in[^}]*\}[^}]*\}\s*\.lc-root\s*\{[^}]*animation:\s*lc-in/.test(css), "no fade in");
+  check(/\.lc-root\.lc-out\s*\{[^}]*opacity: 0/.test(css) && /view === "fading" \? "lc-out"/.test(cur), "the fade out is the lc-out class, set only while fading");
+  check(/const showing = view !== "none"/.test(cur) && /if \(!showing\) return;\s*return curtainUp\(\)/.test(cur), "tips held while up and while it fades");
   check(/curtainUp\(\)/.test(src("app/star-dev/page.tsx")), "the first load's opening says it is up");
   check(/\.lc-root \{[^}]*background: #[0-9a-f]{6}/.test(css), "the screen has an opaque background");
+}
+
+// ── NO FLASH (lib/star/loading/noFlash.ts) ──
+{
+  const { curtainView, nextChange, NO_FLASH: N } = await import("../../lib/star/loading/noFlash");
+  // ready in 300 ms: never on the phone
+  for (let t = 0; t <= 3000; t += 10) check(curtainView({ t0: 0, shownAt: null, readyAt: 300 }, t) === "none", `ready at 300 ms: showed at ${t}`);
+  check(nextChange({ t0: 0, shownAt: null, readyAt: 300 }, 350) === null, "ready at 300 ms: nothing more to wait for");
+  // ready at 500 ms (just after it came up at 400): on until 1600, fading until 1900, then gone
+  const c = { t0: 0, shownAt: 400, readyAt: 500 };
+  check(curtainView(c, 399) === "none" && curtainView(c, 400) === "on", "comes up at 400 ms");
+  check(curtainView(c, 1599) === "on" && curtainView(c, 1600) === "fading" && curtainView(c, 1899) === "fading" && curtainView(c, 1900) === "none", "on 1.2 s at least, then a 0.3 s fade");
+  // every case: once up, on the phone at least minShown + fade
+  for (const ready of [410, 700, 1500, 2600, 5000]) {
+    const cc = { t0: 0, shownAt: N.delay, readyAt: ready };
+    let on = 0; for (let t = 0; t < 9000; t += 5) if (curtainView(cc, t) !== "none") on += 5;
+    check(on >= N.minShown + N.fade, `ready at ${ready}: up only ${on} ms`);
+    check(on <= Math.max(ready - N.delay, N.minShown) + N.fade + 10, `ready at ${ready}: held too long (${on} ms)`);
+  }
+  // still loading: stays on, nothing scheduled until news
+  check(curtainView({ t0: 0, shownAt: 400, readyAt: null }, 60_000) === "on" && nextChange({ t0: 0, shownAt: 400, readyAt: null }, 500) === null, "still loading: stays up");
+  // a transition clip over the phone (lib/star/transitions): the place's screen waits under it
+  const { transitionUp, transitionShowing, placeLoading, placeStillLoading } = await import("../../lib/star/loading/state");
+  const up = transitionUp(); check(transitionShowing(), "a clip says it is up"); up(); up(); check(!transitionShowing(), "a clip lifted (twice): none up");
+  const w = placeLoading(); check(placeStillLoading(), "a place loading is counted"); w(); w(); check(!placeStillLoading(), "and uncounted once");
+  check(/useTransitionUp\(\)/.test(fs.readFileSync(path.join(root, "components/star/loading/LoadingCurtain.tsx"), "utf8")), "the loading screen stays down under a clip");
+}
+
+// ── THE OPENING INTRO (lib/star/loading/intro.ts; Harry, 28 Nov 2026: "I don't want a 0.3 second opening intro") ──
+{
+  const { INTRO: I, introStage, canSkip, nextIntroChange } = await import("../../lib/star/loading/intro");
+  const upFor = (readyAt: number | null, skippedAt: number | null = null) => { let on = 0; for (let t = 0; t < 30_000; t += 5) if (introStage({ readyAt, skippedAt }, t) !== "gone") on += 5; return on; };
+  // ready at once: still the full intro, its last beat and the fade
+  for (const ready of [0, 300, 1000]) check(upFor(ready) >= I.minHold + I.fade, `ready at ${ready} ms: up only ${upFor(ready)} ms (min ${I.minHold + I.fade})`);
+  check(introStage({ readyAt: 300, skippedAt: null }, I.minHold - I.finale - 1) === "intro" && introStage({ readyAt: 300, skippedAt: null }, I.minHold - I.finale) === "finale", "ready early: the last beat at minHold - finale");
+  // loading longer: keeps going until ready, then the last beat and the fade
+  check(introStage({ readyAt: null, skippedAt: null }, 20_000) === "intro" && nextIntroChange({ readyAt: null, skippedAt: null }, 20_000) === null, "still loading: the intro carries on");
+  check(introStage({ readyAt: 6000, skippedAt: null }, 5999) === "intro" && introStage({ readyAt: 6000, skippedAt: null }, 6000) === "finale" && introStage({ readyAt: 6000, skippedAt: null }, 6000 + I.finale) === "fading" && introStage({ readyAt: 6000, skippedAt: null }, 6000 + I.finale + I.fade) === "gone", "ready at 6 s: last beat, fade, gone");
+  // skip: never before 1 s; after it, straight to the last beat (when ready), never before ready
+  check(!canSkip(999) && canSkip(1000), "a tap skips only after 1 s");
+  check(upFor(200, 500) === upFor(200), "a tap before 1 s changes nothing");
+  check(introStage({ readyAt: 200, skippedAt: 1200 }, 1200) === "finale" && upFor(200, 1200) === 1200 + I.finale + I.fade, "a tap at 1.2 s (ready): the last beat at once");
+  check(introStage({ readyAt: 4000, skippedAt: 1500 }, 3999) === "intro" && introStage({ readyAt: 4000, skippedAt: 1500 }, 4000) === "finale", "a tap while still loading: the last beat the moment it is ready");
+  // never a blink: the shortest it can ever be on the phone (a skip at 1 s, ready) is still over 2 s
+  check(upFor(0, I.skipAfter) >= 2000, `shortest intro ${upFor(0, I.skipAfter)} ms`);
+  const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), page = fs.readFileSync(path.join(root, "app/star-dev/page.tsx"), "utf8");
+  check(/lc-intro-crest/.test(boot) && /lc-intro-skip/.test(boot) && /lc-intro-finale/.test(boot), "the opening plays the intro (crest, skip hint, last beat)");
+  check(/introStage\(clock, now\)/.test(page) && /<BootScreen stage=\{stage\} onTap=\{tap\} \/>/.test(page), "the game's Boot runs the intro clock");
+}
+
+// ── THE APP ICON AS A MOTION GRAPHIC (boot-icon-motion; Harry, 28 Nov 2026, 13:25) ──
+{
+  const { FIRST_LOAD_LOOK, firstLoadPool, firstLoadImages } = await import("../../lib/star/loading/pick");
+  const { INTRO: I, introStage } = await import("../../lib/star/loading/intro");
+  const icon = LOAD_VARIANTS["first-load"].find((v) => v.id === "boot-icon-motion");
+  check(!!icon && icon.look === "icon", "the icon motion graphic is a first-load opening");
+  // a choice in code, the trophy lift the default until Harry picks
+  check(FIRST_LOAD_LOOK === "trophy" || FIRST_LOAD_LOOK === "icon", `FIRST_LOAD_LOOK: ${FIRST_LOAD_LOOK}`);
+  check(firstLoadPool("trophy").every((v) => v.look === "trophy") && firstLoadPool("trophy").length === 2, "the trophy pool: the lift and the roar");
+  check(firstLoadPool("icon").map((v) => v.id).join() === "boot-icon-motion", "the icon pool: the motion graphic");
+  check(firstLoadPool("nope").length === 1, "an unknown look still opens with something");
+  // its pictures: small, on disk, in public/ (never the JS bundle, never the 7 MB master)
+  let kb = 0;
+  for (const src of firstLoadImages(icon!)) {
+    const f = path.join(root, "public", src);
+    check(fs.existsSync(f), `${src} missing (scripts/loading-stills/intro-icon.py)`);
+    if (fs.existsSync(f)) kb += fs.statSync(f).size / 1024;
+  }
+  check(kb > 20 && kb <= 150, `the icon's pictures are ${Math.round(kb)} KB (keep them at 150 or under)`);
+  const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), css = fs.readFileSync(path.join(root, "components/star/loading/curtain.css"), "utf8");
+  check(!/app-icon-master/.test(boot + css), "the master icon is never shipped");
+  check(!/import[^\n]*\.webp/.test(boot), "no picture imported into the JS");
+  // the same clock as the trophy lift: holds >= 2.8 s, skip after 1 s, never a blink (it is the one intro clock)
+  check(/data-v="boot-icon-motion"/.test(boot) && /lc-intro-skip/.test(boot), "it plays inside the one opening (the intro clock, the skip hint)");
+  let on = 0; for (let t = 0; t < 10_000; t += 5) if (introStage({ readyAt: 0, skippedAt: null }, t) !== "gone") on += 5;
+  check(on >= I.minHold + I.fade, `icon intro up ${on} ms`);
+  // light: a dark frame until both pictures are decoded, then the lights come up (never a pop, never a blink)
+  check(/data-ready/.test(boot) && /decode\(\)/.test(boot) && /setTimeout\(go, ?2500\)/.test(boot), "it waits on the pictures decoding (2.5 s at most)");
+  check(/\.lc-im-dark \{[^}]*opacity: 1/.test(css) && /\.lc-im\[data-ready\] \.lc-im-dark \{[^}]*opacity: 0/.test(css), "dark until ready, then the dark lifts");
+  check(/\.lc-im-word \{[^}]*opacity: 0/.test(css) && /\.lc-im\[data-ready\] \.lc-im-word \{[^}]*animation: lc-im-punch/.test(css), "the title punches in only once the picture is up");
+  check(/\.lc-root\.lc-intro-finale \.lc-im-burst/.test(css), "its last beat is a gold flash");
+  // the game only fetches the chosen opening's pictures
+  check(/BOOT_IMAGES = POOL\.flatMap\(firstLoadImages\)/.test(boot) && /IDS\.includes\(id\)/.test(boot), "only the chosen opening is drawn and preloaded");
 }
 
 if (problems.length) {
