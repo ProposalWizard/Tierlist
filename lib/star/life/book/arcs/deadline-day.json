@@ -215,7 +215,8 @@
      }
     ]
    },
-   "hint": "Your agent keeps ringing"
+   "hint": "Your agent keeps ringing",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "ddy-2",
@@ -263,7 +264,8 @@
         ],
         "arc": {
          "end": "the-other-one"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -283,7 +285,8 @@
         ],
         "arc": {
          "end": "the-other-one"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"Happy?\" he asks. You say yes and ask him about his holiday.",
@@ -295,7 +298,8 @@
         ],
         "arc": {
          "end": "stayed-put"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

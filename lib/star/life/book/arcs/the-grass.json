@@ -327,7 +327,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "photo": [
@@ -347,7 +348,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "laugh": [
@@ -363,7 +365,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -624,6 +627,62 @@
     ]
    },
    "hint": "A season on, the pitch"
+  },
+  {
+   "id": "the-grass-cs-seen",
+   "title": "The shed light",
+   "hint": "The shed light",
+   "after": {
+    "beat": "grd-1-shed",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-grass-cs-seen",
+    "title": "The shed light",
+    "category": "story",
+    "place": "compound:mower-shed",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Half six. The only light at the training ground is {groundsman.short}'s shed, and the sprinklers going on pitch one."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He's been here since five. He's always been here since five.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

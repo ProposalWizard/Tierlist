@@ -201,7 +201,8 @@
      }
     ]
    },
-   "hint": "Your agent has an offer from abroad"
+   "hint": "Your agent has an offer from abroad",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "lab-2-mum",
@@ -395,7 +396,8 @@
          "set": {
           "gaffer": "stay"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "listening": [
@@ -408,7 +410,8 @@
          "set": {
           "gaffer": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "deal": [
@@ -435,7 +438,8 @@
          "set": {
           "gaffer": "deal"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "go": [

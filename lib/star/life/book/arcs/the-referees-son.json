@@ -571,7 +571,8 @@
         ],
         "arc": {
          "end": "his-sons-shirt"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He shakes it, and blows the whistle for the last time ten minutes later.",
@@ -584,7 +585,8 @@
         ],
         "arc": {
          "end": "no-shirt"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -615,7 +617,8 @@
         ],
         "arc": {
          "end": "his-last-game"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "if": "arc.path=='signed'",
@@ -639,7 +642,8 @@
         ],
         "arc": {
          "end": "his-sons-shirt"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "He keeps the coin. \"Rules,\" he says, and smiles, and you never do find out which rule.",
@@ -659,7 +663,8 @@
         ],
         "arc": {
          "end": "no-shirt"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

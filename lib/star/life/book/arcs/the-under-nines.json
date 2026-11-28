@@ -373,7 +373,8 @@
         ],
         "arc": {
          "end": "the-league"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "They lose eleven-one. The one was a belter. You clap it like it's a cup final.",
@@ -385,7 +386,8 @@
         ],
         "arc": {
          "end": "the-cones"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -416,7 +418,8 @@
         ],
         "arc": {
          "end": "the-league"
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "It goes on your fridge. The next week's note says \"LOST\".",
@@ -428,7 +431,8 @@
         ],
         "arc": {
          "end": "the-cones"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }

@@ -268,7 +268,8 @@
      }
     ]
    },
-   "hint": "Mum's ringing, and she's screaming"
+   "hint": "Mum's ringing, and she's screaming",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "cup-2-gaffer",
@@ -657,7 +658,8 @@
          "set": {
           "shirt": "kept"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -687,7 +689,8 @@
         },
         "promiseBroken": [
          "p-mums-shirt"
-        ]
+        ],
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "You swap. His shirt smells of a dressing room you'll never see again. It's going on your wall.",
@@ -699,7 +702,8 @@
          "set": {
           "shirt": "swapped"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -729,7 +733,8 @@
         },
         "promiseBroken": [
          "p-mums-shirt"
-        ]
+        ],
+        "cutscene": "cs-anthem"
        },
        {
         "text": "A man in a bucket hat catches it and cries. It's on the news at ten.",
@@ -741,7 +746,8 @@
          "set": {
           "shirt": "fans"
          }
-        }
+        },
+        "cutscene": "cs-anthem"
        }
       ]
      }
@@ -1051,6 +1057,62 @@
     ]
    },
    "hint": "The next national squad"
+  },
+  {
+   "id": "the-call-up-cs-seen",
+   "title": "The anthem",
+   "hint": "The anthem",
+   "after": {
+    "beat": "cup-1-call",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-anthem",
+   "event": {
+    "id": "arc-the-call-up-cs-seen",
+    "title": "The anthem",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The anthem. Somewhere in the second tier your mum is holding up a bedsheet with your name on it in marker pen."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You don't find her in the crowd. You don't need to.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
   }
  ]
 }

@@ -122,7 +122,8 @@
          "set": {
           "path": "stayed"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "asked": [
@@ -146,7 +147,8 @@
          "set": {
           "path": "stayed"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "left": [
@@ -156,7 +158,8 @@
          "set": {
           "path": "left"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

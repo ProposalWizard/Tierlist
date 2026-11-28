@@ -357,7 +357,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "wind": [
@@ -373,7 +374,8 @@
          "set": {
           "deep": "wind"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "ignore": [
@@ -383,7 +385,8 @@
          "set": {
           "deep": "ignore"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

@@ -271,7 +271,8 @@
      }
     ]
    },
-   "hint": "The local paper has a favour"
+   "hint": "The local paper has a favour",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "chm-2-count",
@@ -417,7 +418,8 @@
         ],
         "arc": {
          "end": "the-walk-out"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout"
        },
        {
         "text": "He holds your hand. He had the operation a year later than he should have, his mum says.",
@@ -428,7 +430,8 @@
         ],
         "arc": {
          "end": "short-of-the-target"
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -463,7 +466,8 @@
         ],
         "arc": {
          "end": "the-walk-out"
-        }
+        },
+        "cutscene": "cs-tunnel"
        },
        {
         "text": "He high-fives the next player as well.",
@@ -479,7 +483,8 @@
         ],
         "arc": {
          "end": "short-of-the-target"
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      }

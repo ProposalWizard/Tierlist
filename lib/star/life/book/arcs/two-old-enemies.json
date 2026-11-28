@@ -361,7 +361,8 @@
         ],
         "arc": {
          "end": "you-won"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout"
        },
        {
         "if": "arc.path=='him'",
@@ -382,7 +383,8 @@
         ],
         "arc": {
          "end": "he-won"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout"
        },
        {
         "text": "Your face on the back, crossed out in biro. Underneath: \"Holiday nice?\"",
@@ -402,7 +404,8 @@
         ],
         "arc": {
          "end": "no-show"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout"
        }
       ]
      },
@@ -430,7 +433,8 @@
         ],
         "arc": {
          "end": "you-won"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "if": "arc.path=='him'",
@@ -451,7 +455,8 @@
         ],
         "arc": {
          "end": "he-won"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "text": "It rings out.",
@@ -471,7 +476,8 @@
         ],
         "arc": {
          "end": "no-show"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }

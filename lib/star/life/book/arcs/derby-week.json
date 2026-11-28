@@ -755,7 +755,8 @@
          "set": {
           "day": "won"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You clap them. They clap you back, which after a derby is something.",
@@ -766,7 +767,8 @@
          "set": {
           "day": "level"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -800,7 +802,8 @@
          "set": {
           "day": "shook"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He looks at the hand, then at your end of the ground, then shakes it quickly so nobody sees.",
@@ -816,7 +819,8 @@
          "set": {
           "day": "shook"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -843,7 +847,8 @@
          "set": {
           "day": "wind"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "Without having won it. Their end sings your name with a word in front of it for the rest of the season.",
@@ -861,7 +866,8 @@
          "set": {
           "day": "wind"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -1042,6 +1048,62 @@
     ]
    },
    "hint": "A season on, the derby again"
+  },
+  {
+   "id": "derby-week-cs-seen",
+   "title": "The grey wall",
+   "hint": "The grey wall",
+   "after": {
+    "beat": "dby-1-mural",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-derby-week-cs-seen",
+    "title": "The grey wall",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Monday morning. You drive past the wall where your mural was. It's grey paint now, and still wet."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You keep your eyes on the road the rest of the way in.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   }
   }
  ]
 }

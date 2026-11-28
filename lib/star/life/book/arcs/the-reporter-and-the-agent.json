@@ -128,7 +128,8 @@
          "set": {
           "path": "meet"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "cover": [
@@ -149,7 +150,8 @@
          "set": {
           "path": "cover"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "leave": [
@@ -165,7 +167,8 @@
          "set": {
           "path": "leave"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -183,7 +186,8 @@
      }
     ]
    },
-   "hint": "The reporter has an invoice from your agent's party"
+   "hint": "The reporter has an invoice from your agent's party",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "rag-2-after",

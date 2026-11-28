@@ -336,7 +336,8 @@
          "set": {
           "gaffer": "told"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "\"Right.\" He goes straight to the physio's room. By the afternoon the club's welfare officer has been round to {mate.short}'s house.",
@@ -347,7 +348,8 @@
          "set": {
           "gaffer": "told"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -373,7 +375,8 @@
          "set": {
           "gaffer": "rang"
          }
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      },
@@ -389,7 +392,8 @@
          "set": {
           "gaffer": "none"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "He looks at you a second too long. He finds out from the doctor, the proper way.",
@@ -397,7 +401,8 @@
          "set": {
           "gaffer": "none"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }
@@ -960,6 +965,62 @@
     ]
    },
    "hint": "A season on, your team-mate"
+  },
+  {
+   "id": "the-dark-week-cs-seen",
+   "title": "The parked car",
+   "hint": "The parked car",
+   "after": {
+    "beat": "dwk-1-car",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-dark-week-cs-seen",
+    "title": "The parked car",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You pull in and {mate.short}'s car is there again, engine off, him in it, looking at the dashboard."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You park in the space next to his and wait.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad"
+     }
+    ]
+   }
   }
  ]
 }

@@ -122,7 +122,8 @@
          "set": {
           "path": "had"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "mum": [
@@ -143,7 +144,8 @@
          "set": {
           "path": "had"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "plan": [
@@ -166,7 +168,8 @@
          "set": {
           "path": "plan"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -184,7 +187,8 @@
      }
     ]
    },
-   "hint": "A call from a number you don't know"
+   "hint": "A call from a number you don't know",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "wnd-2-back",

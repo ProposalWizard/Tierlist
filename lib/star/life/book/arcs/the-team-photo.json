@@ -247,7 +247,8 @@
          "set": {
           "deep": "frame"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "ask": [
@@ -263,7 +264,8 @@
          "set": {
           "deep": "ask"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "forget": [
@@ -286,7 +288,8 @@
           "tag": "said-sure-about-the-photo-and-forgot",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -418,6 +421,62 @@
     ]
    },
    "hint": "A season on, a photo on a wall"
+  },
+  {
+   "id": "the-team-photo-cs-seen",
+   "title": "The back row",
+   "hint": "The back row",
+   "after": {
+    "beat": "tph-1-photo",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-the-team-photo-cs-seen",
+    "title": "The back row",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Photo day. The squad in rows on the pitch, in the cold. {mate.short} stands at the end of the back row, very straight."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The photographer counts to three. Nobody's looking at the camera.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad"
+     }
+    ]
+   }
   }
  ]
 }

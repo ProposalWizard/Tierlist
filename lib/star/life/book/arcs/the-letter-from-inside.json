@@ -122,7 +122,8 @@
          "set": {
           "path": "wrote"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "photo": [
@@ -139,7 +140,8 @@
          "set": {
           "path": "photo"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -149,7 +151,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

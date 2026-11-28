@@ -221,7 +221,8 @@
      }
     ]
    },
-   "hint": "Your old friend wants you on his podcast"
+   "hint": "Your old friend wants you on his podcast",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "pod-2",
@@ -271,7 +272,8 @@
         ],
         "arc": {
          "end": "on-the-pod"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -290,7 +292,8 @@
         ],
         "arc": {
          "end": "a-listener"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }

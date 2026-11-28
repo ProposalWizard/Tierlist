@@ -269,7 +269,8 @@
          "set": {
           "deep": "wave"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "score": [
@@ -285,7 +286,8 @@
          "set": {
           "deep": "score"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "ignore": [
@@ -295,7 +297,8 @@
          "set": {
           "deep": "ignore"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -425,6 +428,62 @@
     ]
    },
    "hint": "A season on, row F"
+  },
+  {
+   "id": "the-heckler-cs-seen",
+   "title": "Row F",
+   "hint": "Row F",
+   "after": {
+    "beat": "hck-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-heckler-cs-seen",
+    "title": "Row F",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "Out of the tunnel. Row F is already standing, and you can pick his voice out of a whole ground."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You know the words. So does everyone near him.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   }
   }
  ]
 }

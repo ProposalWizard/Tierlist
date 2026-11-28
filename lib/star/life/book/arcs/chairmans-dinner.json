@@ -529,7 +529,8 @@
          "set": {
           "said": "sold"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -565,7 +566,8 @@
         },
         "promiseBroken": [
          "p-right-things"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -589,7 +591,8 @@
         },
         "promiseBroken": [
          "p-right-things"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ]
      },

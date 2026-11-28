@@ -329,7 +329,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "wall": [
@@ -345,7 +346,8 @@
          "set": {
           "deep": "wall"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "keep": [
@@ -355,7 +357,8 @@
          "set": {
           "deep": "keep"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

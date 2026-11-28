@@ -127,7 +127,8 @@
          "set": {
           "path": "cafe"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "vans": [
@@ -143,7 +144,8 @@
          "set": {
           "path": "vans"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "money": [
@@ -162,7 +164,8 @@
          "set": {
           "path": "money"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

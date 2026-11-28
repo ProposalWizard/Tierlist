@@ -137,7 +137,8 @@
      }
     ]
    },
-   "hint": "The groundsman has laid a new grass pitch at the Rec"
+   "hint": "The groundsman has laid a new grass pitch at the Rec",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "gar-2-later",
@@ -194,7 +195,8 @@
         ],
         "arc": {
          "end": "his-pitch"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "Stripes you can see from the road. You still haven't been.",
@@ -206,7 +208,8 @@
         ],
         "arc": {
          "end": "the-plastic-still"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -234,7 +237,8 @@
         ],
         "arc": {
          "end": "his-pitch"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He's mowing. He asks how the plastic's playing, like it's an old dog.",
@@ -246,7 +250,8 @@
         ],
         "arc": {
          "end": "the-plastic-still"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -260,6 +265,62 @@
     ]
    },
    "hint": "A season on, the Rec"
+  },
+  {
+   "id": "grass-at-the-rec-cs-seen",
+   "title": "The new grass",
+   "hint": "The new grass",
+   "after": {
+    "beat": "gar-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-park-walk",
+   "event": {
+    "id": "arc-grass-at-the-rec-cs-seen",
+    "title": "The new grass",
+    "category": "story",
+    "place": "home",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The council pitch on a Sunday evening. {groundsman.short} is on his knees at the far end, cutting a straight edge on grass he laid himself."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You walk the length of it. It's better than the club's.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

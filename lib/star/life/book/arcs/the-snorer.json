@@ -344,7 +344,8 @@
          "set": {
           "mid": "doctor"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "told": [
@@ -361,7 +362,8 @@
          "set": {
           "mid": "told2"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "joke": [
@@ -377,7 +379,8 @@
          "set": {
           "mid": "joke"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

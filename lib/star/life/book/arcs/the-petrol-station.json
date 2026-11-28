@@ -238,7 +238,8 @@
      }
     ]
    },
-   "hint": "The tabloid wants a comment"
+   "hint": "The tabloid wants a comment",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "pet2-1b-sleep",
@@ -319,7 +320,8 @@
          "set": {
           "mid": "open"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "Page nine on Sunday: \"STAR'S SLEEPLESS NIGHTS.\" Your name is in the first line.",
@@ -336,7 +338,8 @@
          "set": {
           "mid": "printed"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "press": [
@@ -346,7 +349,8 @@
          "set": {
           "mid": "press"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "cold": [
@@ -363,7 +367,8 @@
          "set": {
           "mid": "cold2"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

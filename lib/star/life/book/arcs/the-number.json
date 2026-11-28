@@ -250,7 +250,8 @@
          "set": {
           "deep": "back"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "keep": [
@@ -266,7 +267,8 @@
          "set": {
           "deep": "keep"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "swap": [
@@ -282,7 +284,8 @@
          "set": {
           "deep": "swap"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ]
      }

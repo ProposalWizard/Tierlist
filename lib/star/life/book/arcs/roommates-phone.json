@@ -538,7 +538,8 @@
          "set": {
           "quiet": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "quiet-snap": [
@@ -557,7 +558,8 @@
          "set": {
           "quiet": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "private": [
@@ -592,7 +594,8 @@
         },
         "promiseBroken": [
          "p-quiet"
-        ]
+        ],
+        "cutscene": "cs-dressing-room"
        },
        {
         "text": "You go in and talk about your own form for five minutes. You don't tell him.",
@@ -606,7 +609,8 @@
          "set": {
           "quiet": 1
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

@@ -370,7 +370,8 @@
         ],
         "arc": {
          "end": "half-true"
-        }
+        },
+        "cutscene": "cs-trophy-parade"
        }
       ]
      },
@@ -396,7 +397,8 @@
         ],
         "arc": {
          "end": "on-the-shelf"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      }

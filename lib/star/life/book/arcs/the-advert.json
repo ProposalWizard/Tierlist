@@ -264,7 +264,8 @@
          "set": {
           "deep": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "hands": [
@@ -280,7 +281,8 @@
          "set": {
           "deep": "hands"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -296,7 +298,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

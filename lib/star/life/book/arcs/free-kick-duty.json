@@ -414,7 +414,8 @@
          "set": {
           "deep": "teach"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "tease": [
@@ -430,7 +431,8 @@
          "set": {
           "deep": "tease"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "leave": [
@@ -447,7 +449,8 @@
           "slot": "capt",
           "bond": -2
          }
-        ]
+        ],
+        "cutscene": "cs-physio-room"
        }
       ]
      }

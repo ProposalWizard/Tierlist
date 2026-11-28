@@ -712,7 +712,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "half": [
@@ -731,7 +732,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "need": [
@@ -758,7 +760,8 @@
          "set": {
           "path": "shut"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -932,6 +935,62 @@
     ]
    },
    "hint": "Years on, the café"
+  },
+  {
+   "id": "the-cafe-cs-seen",
+   "title": "The new café",
+   "hint": "The new café",
+   "after": {
+    "beat": "caf-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-cafe-cs-seen",
+    "title": "The new café",
+    "category": "story",
+    "place": "town:empty-shop",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "pal",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive past the ground on a Monday and the café on the corner has your mate's name over the door, in gold."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He's in the window wiping a table that's already clean.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ]
+   }
   }
  ]
 }

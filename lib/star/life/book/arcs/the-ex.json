@@ -263,7 +263,8 @@
          "set": {
           "deep": "drink"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "nod": [
@@ -273,7 +274,8 @@
          "set": {
           "deep": "nod"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
@@ -289,7 +291,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

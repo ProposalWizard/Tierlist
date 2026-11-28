@@ -116,7 +116,8 @@
          "set": {
           "path": "kind"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "slow": [
@@ -140,7 +141,8 @@
          "set": {
           "path": "kind"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "press": [
@@ -150,7 +152,8 @@
          "set": {
           "path": "press"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }

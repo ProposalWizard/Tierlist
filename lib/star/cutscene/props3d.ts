@@ -302,11 +302,77 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
     return { ...base, handles: { grip: [0, 0.08, 0] } };
   }
   if (k === "bag") {
-    mesh(new T.BoxGeometry(0.5, 0.26, 0.24), mat(spec.color ?? "#1f2433", { rough: 0.6 }), 0, -0.2, 0);
+    // carried at the side: its length along the grip's own z, so it hangs along the leg, not across it
+    mesh(new T.BoxGeometry(0.24, 0.26, 0.5), mat(spec.color ?? "#1f2433", { rough: 0.6 }), 0, -0.2, 0);
     return { ...base, grip: "grip", handles: { grip: [0, 0, 0] } };
   }
   if (k === "armband") {
     const r = new T.Mesh(new T.TorusGeometry(0.055, 0.02, 8, 18), mat("#fbbf24")); g.add(r); disp.push(r.geometry);
+    return { ...base, handles: { grip: [0, 0, 0] } };
+  }
+  // ── story props (job I, 28 Nov 2026) ──
+  // (the parked car is your real car now: the "car" prop above, from the transition clips)
+  if (k === "bus") {
+    // the open-top bus: its origin on the ground at its middle, the front to +z, the top deck's floor at 2.25 m
+    // (presets/locations.ts BUS), a rail round it and the club's name down both sides
+    const L = 10.4, W = 2.5, D = 2.25, paint = mat(spec.color ?? txt.shirt, { rough: 0.4 }), dark = mat("#1c1e22", { rough: 0.6 }), glass = mat("#9fb8c8", { rough: 0.15 });
+    mesh(new T.BoxGeometry(W, D - 0.35, L), paint, 0, 0.35 + (D - 0.35) / 2 - 0.05, 0);
+    mesh(new T.BoxGeometry(W + 0.02, 0.7, L - 1.2), glass, 0, 1.45, -0.2);
+    mesh(new T.BoxGeometry(W - 0.1, 0.06, L - 0.2), mat("#3a3d42"), 0, D - 0.03, 0);
+    const rail = mat("#f2f2ee", { metal: 0.4, rough: 0.3 });
+    for (const sd of [-1, 1]) { mesh(new T.BoxGeometry(0.05, 0.05, L - 0.3), rail, sd * (W / 2 - 0.08), D + 0.95, 0); mesh(new T.BoxGeometry(0.06, 0.95, L - 0.3), paint, sd * (W / 2 - 0.05), D + 0.47, 0).scale.y = 0.6; }
+    mesh(new T.BoxGeometry(W - 0.16, 0.05, 0.05), rail, 0, D + 0.95, L / 2 - 0.15);
+    mesh(new T.BoxGeometry(W - 0.16, 0.05, 0.05), rail, 0, D + 0.95, -L / 2 + 0.15);
+    for (const [x, z] of [[-1.15, 3.4], [1.15, 3.4], [-1.15, -3.2], [1.15, -3.2]] as const) { const w = mesh(new T.CylinderGeometry(0.5, 0.5, 0.3, 18), dark, x, 0.5, z); w.rotation.z = Math.PI / 2; }
+    const nc = canvas(1024, 96); { const c2 = nc.getContext("2d")!; c2.fillStyle = txt.trim; c2.fillRect(0, 0, 1024, 96); c2.fillStyle = txt.shirt; c2.font = "900 64px system-ui"; c2.textAlign = "center"; c2.fillText(`${txt.club.toUpperCase().slice(0, 18)} · CHAMPIONS`, 512, 70); }
+    for (const sd of [-1, 1]) { const pl = new T.Mesh(new T.PlaneGeometry(L - 1.4, 0.55), mat("#ffffff", { map: tex(nc) })); pl.position.set(sd * (W / 2 + 0.012), 0.8, 0); pl.rotation.y = sd * Math.PI / 2; g.add(pl); disp.push(pl.geometry); }
+    return { ...base, handles: { grip: [0, D, 0] } };
+  }
+  if (k === "statue") {
+    // the plinth and your statue in bronze: a still figure, an arm raised (a statue, so no face or fingers drawn),
+    // its origin on the ground at the plinth's middle, facing +z
+    const stone = mat("#b9b3a6", { rough: 0.95 }), bronze = mat("#8a6a3a", { metal: 0.55, rough: 0.35, emissive: "#2a1a08", emissiveIntensity: 0.25 });
+    mesh(new T.BoxGeometry(1.3, 1.3, 1.3), stone, 0, 0.65, 0);
+    mesh(new T.BoxGeometry(1.45, 0.08, 1.45), stone, 0, 1.3, 0);
+    const pc = canvas(512, 128); { const c2 = pc.getContext("2d")!; c2.fillStyle = "#8a6a3a"; c2.fillRect(0, 0, 512, 128); c2.fillStyle = "#f2e2b8"; c2.font = "900 54px Georgia"; c2.textAlign = "center"; c2.fillText(txt.player.toUpperCase().slice(0, 16), 256, 64); c2.font = "28px Georgia"; c2.fillText(`No. ${txt.number}`, 256, 106); }
+    const plaque = new T.Mesh(new T.PlaneGeometry(0.8, 0.2), mat("#ffffff", { map: tex(pc) })); plaque.position.set(0, 0.85, 0.652); g.add(plaque); disp.push(plaque.geometry);
+    const Y0 = 1.34;
+    for (const sd of [-1, 1]) { const leg = mesh(new T.CapsuleGeometry(0.1, 0.72, 4, 8), bronze, sd * 0.13, Y0 + 0.46, sd * 0.04); leg.rotation.x = sd * 0.08; }
+    mesh(new T.CapsuleGeometry(0.2, 0.5, 4, 10), bronze, 0, Y0 + 1.15, 0);
+    mesh(new T.SphereGeometry(0.15, 14, 10), bronze, 0, Y0 + 1.66, 0.02);
+    const up = mesh(new T.CapsuleGeometry(0.065, 0.6, 4, 8), bronze, 0.3, Y0 + 1.72, 0.02); up.rotation.z = -0.35;
+    const down = mesh(new T.CapsuleGeometry(0.065, 0.56, 4, 8), bronze, -0.3, Y0 + 1.1, 0.04); down.rotation.z = -0.18;
+    mesh(new T.SphereGeometry(0.11, 12, 10), bronze, 0.18, Y0 + 0.11, 0.25);
+    return { ...base, handles: { grip: [0, 2.2, 0], top: [0, Y0 + 1.9, 0] } };
+  }
+  if (k === "sheet") {
+    // a cloth over the statue (a tall cone with a sag), its origin on the plinth's top
+    const cloth = mat(spec.color ?? txt.shirt, { rough: 0.9, side: T.DoubleSide });
+    mesh(new T.ConeGeometry(0.62, 2.1, 18, 1, true), cloth, 0, 1.05, 0);
+    mesh(new T.SphereGeometry(0.2, 12, 8), cloth, 0, 2.05, 0);
+    return { ...base, handles: { grip: [0.5, 1.2, 0.3] } };
+  }
+  if (k === "frame") {
+    // a framed shirt, the shirt's back (name and number) to +z; two hands hold it at the sides
+    const W = 0.62, H = 0.78;
+    const c = canvas(512, 640);
+    const c2 = c.getContext("2d")!; c2.fillStyle = "#f3efe6"; c2.fillRect(0, 0, 512, 640);
+    const sc = canvas(512, 640); drawShirt(sc, shirt, trim, spec.number ?? txt.number, (spec.label ?? txt.surname).toUpperCase());
+    c2.save(); c2.beginPath(); c2.moveTo(150, 60); c2.lineTo(362, 60); c2.lineTo(470, 160); c2.lineTo(410, 220); c2.lineTo(392, 200); c2.lineTo(392, 590); c2.lineTo(120, 590); c2.lineTo(120, 200); c2.lineTo(102, 220); c2.lineTo(42, 160); c2.closePath(); c2.clip(); c2.drawImage(sc, 0, 0); c2.restore();
+    mesh(new T.BoxGeometry(W + 0.06, H + 0.06, 0.04), mat("#2b2016", { rough: 0.4 }), 0, 0, -0.02);
+    const pic = new T.Mesh(new T.PlaneGeometry(W, H), mat("#ffffff", { map: tex(c), rough: 0.6 })); pic.position.z = 0.002; g.add(pic); disp.push(pic.geometry);
+    return { ...base, grip: "grip", handles: { L: [W / 2 + 0.02, 0, 0], R: [-W / 2 - 0.02, 0, 0], grip: [0, 0, 0] } };
+  }
+  if (k === "mug") {
+    mesh(new T.CylinderGeometry(0.042, 0.036, 0.1, 16), mat(spec.color ?? "#f2efe8"), 0, 0.05, 0);
+    const h = new T.Mesh(new T.TorusGeometry(0.026, 0.008, 6, 12), mat(spec.color ?? "#f2efe8")); h.position.set(0.045, 0.05, 0); g.add(h); disp.push(h.geometry);
+    return { ...base, grip: "grip", handles: { grip: [0, 0.05, 0] } };
+  }
+  if (k === "watch") {
+    // a pocket watch: a gold case on a short chain, its face to +z
+    const cs = mesh(new T.CylinderGeometry(0.026, 0.026, 0.01, 24), gold(), 0, 0, 0); cs.rotation.x = Math.PI / 2;
+    const fc = new T.Mesh(new T.CircleGeometry(0.021, 24), mat("#f6f1e2")); fc.position.z = 0.0055; g.add(fc); disp.push(fc.geometry);
+    mesh(new T.BoxGeometry(0.003, 0.07, 0.003), gold(), 0, 0.06, 0);
     return { ...base, handles: { grip: [0, 0, 0] } };
   }
   // anything else: a small box so a missing prop is visible, not invisible

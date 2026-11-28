@@ -383,7 +383,8 @@
          "set": {
           "mid": "rang"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "club": [
@@ -407,7 +408,8 @@
          "set": {
           "mid": "club"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "read": [
@@ -424,7 +426,8 @@
          "set": {
           "mid": "read"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

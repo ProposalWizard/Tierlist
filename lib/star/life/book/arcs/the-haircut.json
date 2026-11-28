@@ -305,7 +305,8 @@
          "set": {
           "mid": "together"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -327,7 +328,8 @@
          "set": {
           "mid": "clap"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -356,7 +358,8 @@
          "set": {
           "mid": "own"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -658,6 +661,66 @@
     ]
    },
    "hint": "A photo from the kid"
+  },
+  {
+   "id": "the-haircut-cs-seen",
+   "title": "The haircut",
+   "hint": "The haircut",
+   "after": {
+    "beat": "hcut-1-cut",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-the-haircut-cs-seen",
+    "title": "The haircut",
+    "category": "story",
+    "place": "compound:changing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Monday. {kid.short} walks into the dressing room with your haircut, exactly. The room goes very quiet, then very loud."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Somebody starts a chant. He goes red to the ears.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     }
+    ]
+   }
   }
  ]
 }

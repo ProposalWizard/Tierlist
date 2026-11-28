@@ -304,7 +304,8 @@
          "set": {
           "mid": "shares"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "one": [
@@ -321,7 +322,8 @@
          "set": {
           "mid": "one"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -338,7 +340,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

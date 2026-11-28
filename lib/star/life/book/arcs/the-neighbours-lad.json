@@ -245,7 +245,8 @@
         ],
         "arc": {
          "end": "the-trial"
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "\"He's fine.\" The thumping starts again at ten past.",
@@ -258,7 +259,8 @@
         ],
         "arc": {
          "end": "the-fence"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -286,7 +288,8 @@
         ],
         "arc": {
          "end": "the-trial"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "At ten the thumping starts. You put the telly up.",
@@ -299,7 +302,8 @@
         ],
         "arc": {
          "end": "the-fence"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

@@ -293,7 +293,8 @@
      }
     ]
    },
-   "hint": "The old school five-a-side is short"
+   "hint": "The old school five-a-side is short",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "fas-2-final",
@@ -346,7 +347,8 @@
         ],
         "arc": {
          "end": "one-of-the-lads"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "They lose to the plumbers, and they're glad you came anyway.",
@@ -358,7 +360,8 @@
         ],
         "arc": {
          "end": "one-of-the-lads"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -379,7 +382,8 @@
          "end": "too-good-for-us"
         },
         "snub": "pal",
-        "snubTwice": "\"Twice now. We'll stop asking, mate.\""
+        "snubTwice": "\"Twice now. We'll stop asking, mate.\"",
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -199,7 +199,8 @@
      }
     ]
    },
-   "hint": "Mum needs tickets"
+   "hint": "Mum needs tickets",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tix-1b-street",
@@ -318,7 +319,8 @@
          "set": {
           "mid": "block"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "month": [
@@ -331,7 +333,8 @@
          "set": {
           "mid": "month"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "one": [
@@ -355,7 +358,8 @@
          "set": {
           "mid": "one"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "visit": [

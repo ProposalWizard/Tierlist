@@ -552,7 +552,8 @@
         ],
         "arc": {
          "end": "the-season-ticket"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "if": "arc.path=='good'",
@@ -562,7 +563,8 @@
         },
         "arc": {
          "end": "the-good-clip"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "\"Like you did?\" He prints your old clip next to the new one.",
@@ -571,7 +573,8 @@
         },
         "arc": {
          "end": "the-bad-clip"
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -595,7 +598,8 @@
         ],
         "arc": {
          "end": "the-good-clip"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He runs your clip anyway, under \"NOT THE FIRST\".",
@@ -610,7 +614,8 @@
         ],
         "arc": {
          "end": "the-bad-clip"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -628,6 +633,62 @@
     ]
    },
    "hint": "Someone else's car park"
+  },
+  {
+   "id": "the-car-park-cs-seen",
+   "title": "The car park, after",
+   "hint": "The car park, after",
+   "after": {
+    "beat": "cpk-1-man",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-car-park-cs-seen",
+    "title": "The car park, after",
+    "category": "story",
+    "place": "stadium:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "man",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The car park after the defeat. Phones up at the barrier, and the man from the video, back again, without a word."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He stands there with his hands in his pockets till you've gone.",
+        "npc": [
+         {
+          "slot": "man",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "man",
+      "pick": "stranger"
+     }
+    ]
+   }
   }
  ]
 }

@@ -301,7 +301,8 @@
         ],
         "arc": {
          "end": "on-the-board"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He leaves it. His name stays on all four, and the new lads read it every morning.",
@@ -313,7 +314,8 @@
         ],
         "arc": {
          "end": "his-board"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -333,7 +335,8 @@
         ],
         "arc": {
          "end": "on-the-board"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He wipes everything off except his plank.",
@@ -345,7 +348,8 @@
         ],
         "arc": {
          "end": "his-board"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

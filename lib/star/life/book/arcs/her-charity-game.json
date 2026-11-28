@@ -356,7 +356,8 @@
         ],
         "arc": {
          "end": "in-her-team"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout"
        },
        {
         "text": "The mug has the minibus on it. The note says the girls won the league.",
@@ -375,7 +376,8 @@
         ],
         "arc": {
          "end": "in-the-stand"
-        }
+        },
+        "cutscene": "cs-trophy-parade"
        }
       ]
      },
@@ -406,7 +408,8 @@
         ],
         "arc": {
          "end": "in-her-team"
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "It's the minibus with SIGN on the side.",
@@ -425,7 +428,8 @@
         ],
         "arc": {
          "end": "in-the-stand"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }

@@ -220,7 +220,8 @@
      }
     ]
    },
-   "hint": "The fans have a plan for Saturday"
+   "hint": "The fans have a plan for Saturday",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "wko-2-chairman",
@@ -390,7 +391,8 @@
          "set": {
           "min": "clap"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -413,7 +415,8 @@
         },
         "promiseBroken": [
          "p-clap"
-        ]
+        ],
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You take the throw. The last twenty minutes are played in front of empty seats and stewards.",
@@ -425,7 +428,8 @@
          "set": {
           "min": "play"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -447,7 +451,8 @@
         },
         "promiseBroken": [
          "p-clap"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You stand there till the last one's up the stairs. Somebody on the far side claps you for it.",
@@ -458,7 +463,8 @@
          "set": {
           "min": "watch"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -629,6 +635,62 @@
     ]
    },
    "hint": "A season on, the ticket prices"
+  },
+  {
+   "id": "the-walkout-cs-seen",
+   "title": "The banner",
+   "hint": "The banner",
+   "after": {
+    "beat": "wko-1-plan",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-walkout-cs-seen",
+    "title": "The banner",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "neighbour",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The tunnel. Through the mouth you can see a banner going up behind the goal: the price of a ticket, in letters a yard high."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The lad next to you reads it out loud. Nobody laughs.",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "neighbour",
+      "pick": "neighbour"
+     }
+    ]
+   }
   }
  ]
 }

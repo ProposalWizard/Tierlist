@@ -268,7 +268,8 @@
          "set": {
           "deep": "book"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "shirt": [
@@ -284,7 +285,8 @@
          "set": {
           "deep": "shirt"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "cash": [
@@ -294,7 +296,8 @@
          "set": {
           "deep": "cash"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

@@ -249,7 +249,8 @@
          "set": {
           "deep": "show"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "plaster": [
@@ -265,7 +266,8 @@
          "set": {
           "deep": "plaster"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "joke": [
@@ -281,7 +283,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

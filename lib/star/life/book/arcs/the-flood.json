@@ -637,7 +637,8 @@
         ],
         "arc": {
          "end": "the-bucket-night"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "if": "!arc.back=='short'",
@@ -650,7 +651,8 @@
         ],
         "arc": {
          "end": "home-again"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "There is no new pitch. The club stays at the rival's ground, and then moves to a new one by the bypass.",
@@ -676,7 +678,8 @@
         ],
         "arc": {
          "end": "the-new-ground"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "me": [
@@ -704,7 +707,8 @@
         },
         "arc": {
          "end": "home-again"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You run out at the rival's ground one more time. The old ground's sold that summer.",
@@ -726,7 +730,8 @@
         ],
         "arc": {
          "end": "the-new-ground"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -749,6 +754,62 @@
     ]
    },
    "hint": "The club is going home"
+  },
+  {
+   "id": "the-flood-cs-seen",
+   "title": "The brown water",
+   "hint": "The brown water",
+   "after": {
+    "beat": "fld-1-water",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-the-flood-cs-seen",
+    "title": "The brown water",
+    "category": "story",
+    "place": "ground:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The ground is a lake. You stand at the top of the stand with the others and look at the crossbars poking out of the water."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Nobody says anything for a long time.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

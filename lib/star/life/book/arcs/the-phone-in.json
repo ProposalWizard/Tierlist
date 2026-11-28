@@ -199,7 +199,8 @@
      }
     ]
    },
-   "hint": "You are on the local radio phone-in"
+   "hint": "You are on the local radio phone-in",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "phn-1d-deep",
@@ -284,7 +285,8 @@
          "set": {
           "deep": "ring"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "text": [
@@ -300,7 +302,8 @@
          "set": {
           "deep": "text"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "leave": [
@@ -310,7 +313,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -257,7 +257,8 @@
          "set": {
           "deep": "ask"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "laugh": [
@@ -273,7 +274,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "enough": [
@@ -289,7 +291,8 @@
          "set": {
           "deep": "enough"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

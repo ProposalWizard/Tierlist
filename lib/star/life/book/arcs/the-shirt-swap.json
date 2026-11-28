@@ -270,7 +270,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "deal": [
@@ -286,7 +287,8 @@
          "set": {
           "deep": "deal"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -302,7 +304,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
