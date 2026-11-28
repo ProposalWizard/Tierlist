@@ -143,5 +143,11 @@
   "club-golden-boot": { "code": "gbcl", "line": "Finished a season as the club's top scorer." },
   "signed-for-less": { "code": "cysl", "line": "Signed for less than you could have got, to stay." },
   "left-on-a-free": { "code": "cyfr", "line": "Let your contract run out and left on a free." },
-  "your-face-on-the-banner": { "code": "banf", "line": "The fans painted your face on the last-day banner." }
+  "your-face-on-the-banner": { "code": "banf", "line": "The fans painted your face on the last-day banner." },
+  "on-the-chairmans-bus": { "code": "busp", "line": "Rode the chairman's open-top bus the season the club went up." },
+  "the-juniors-bus": { "code": "busj", "line": "The juniors went to the seaside on the chairman's promotion bus." },
+  "saved-the-gaffer": { "code": "glts", "line": "Spoke up for the gaffer on his last day, and he got another deal." },
+  "the-loan-lads-room": { "code": "srlr", "line": "A loan lad lived in your spare room for a season, and the club kept him." },
+  "the-card-on-the-fridge": { "code": "srcf", "line": "A loan lad's thank-you card is still on your fridge." },
+  "the-silent-captains-armband": { "code": "scar", "line": "The captain who wouldn't speak to you gave you his armband on the last day." }
 }

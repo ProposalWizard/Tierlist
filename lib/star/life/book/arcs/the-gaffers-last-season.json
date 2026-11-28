@@ -1,0 +1,1110 @@
+{
+ "id": "arc-the-gaffers-last-season",
+ "title": "The gaffer's last season",
+ "owner": "manager",
+ "summary": "Pre-season, and the gaffer tells the squad the board has given him one more year. The chairman asks you what you think of him at the Christmas do. If January goes badly, his office empties. The last day says the rest.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "manager",
+   "chairman",
+   "capt"
+  ],
+  "tone": [
+   "tense",
+   "loyal"
+  ]
+ },
+ "start": {
+  "chance": 0.04,
+  "careers": 0.5,
+  "tier": "uncommon",
+  "stage": "any",
+  "when": [
+   "phase:pre-season || phase:opening-day || phase:autumn",
+   "clubApps>=8"
+  ]
+ },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.4
+ },
+ "cast": [
+  {
+   "slot": "manager",
+   "pick": "manager"
+  },
+  {
+   "slot": "chairman",
+   "pick": "chairman"
+  },
+  {
+   "slot": "capt",
+   "pick": "squad",
+   "where": [
+    "veteran"
+   ],
+   "optional": true
+  }
+ ],
+ "vars": {
+  "said": "none",
+  "told": "none",
+  "fate": "on"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "saved",
+   "title": "Saved",
+   "text": "The gaffer got his new deal on the last day. He shook every hand in the dressing room, yours twice."
+  },
+  {
+   "id": "sacked-in-january",
+   "title": "Sacked in January",
+   "text": "The gaffer went in January. He watched the last day from the away end, in a woolly hat, on his own ticket."
+  },
+  {
+   "id": "he-walked",
+   "title": "He walked",
+   "text": "He saw the season out and then went himself, before they could. A note on the tactics board: \"Thanks lads.\""
+  },
+  {
+   "id": "you-told-them",
+   "title": "You told them",
+   "text": "You told the chairman the dressing room had gone. The gaffer found out who said it. He never rang you again."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "glt-1-meeting",
+   "title": "One more year",
+   "stage": "3d",
+   "hint": "The gaffer calls a meeting",
+   "n": 1,
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-glt-1-meeting",
+    "title": "One more year",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Pre-season. You walk in late and the gaffer is already halfway through it, standing on the bench in his flip-flops."
+    ],
+    "talk": {
+     "start": "g1",
+     "nodes": {
+      "g1": {
+       "who": "manager",
+       "say": [
+        "\"…so the board's given me this season. Get it right and I stay. Get it wrong and someone else is standing on this bench in May. That's it. Questions?\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"We're with you, gaffer.\"",
+         "tone": "brave",
+         "end": "back"
+        },
+        {
+         "id": "time",
+         "label": "\"Maybe it's time for something new.\"",
+         "tone": "cold",
+         "end": "time"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing. Look at your boots.",
+         "silent": true,
+         "end": "quiet"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "back": [
+       {
+        "text": "A couple of the lads say it too. He gets down off the bench and pats your shoulder on the way past.",
+        "effects": {
+         "boss": 4,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "back"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "time": [
+       {
+        "text": "Nobody laughs. The gaffer looks at you for a second too long. \"Noted.\"",
+        "effects": {
+         "boss": -6
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -8,
+          "respect": -2,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "said-it-was-time",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "time"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ],
+      "quiet": [
+       {
+        "text": "He gets down off the bench. Training starts five minutes early.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "quiet"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "glt-2-office",
+   "title": "The office",
+   "stage": "3d",
+   "hint": "The gaffer wants you",
+   "n": 2,
+   "after": {
+    "beat": "glt-1-meeting",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-glt-2-office",
+    "title": "The office",
+    "category": "story",
+    "place": "club:office",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Autumn. You're {season.position}. {if form>=10}Four wins from five. He's put the kettle on for you.{/if}{if form<=4}One point in five games. The kettle is cold.{/if}"
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "manager",
+       "say": [
+        "\"I need the young ones to stop panicking. They listen to you. Will you have a word?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Leave it with me.\"",
+         "tone": "brave",
+         "end": "yes"
+        },
+        {
+         "id": "you",
+         "label": "\"That's your job, gaffer.\"",
+         "tone": "cold",
+         "end": "you"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "You get the young lads in the canteen at lunch. You talk about one game at a time. One of them writes it on his hand.",
+        "effects": {
+         "team": 4,
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "cutscene": "cs-canteen"
+       }
+      ],
+      "you": [
+       {
+        "text": "\"It is,\" he says. \"Thanks for reminding me.\"",
+        "effects": {
+         "boss": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "glt-3-party",
+   "title": "The Christmas do",
+   "stage": "3d",
+   "hint": "The chairman has a question",
+   "n": 3,
+   "after": {
+    "beat": "glt-1-meeting",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "event": {
+    "id": "arc-glt-3-party",
+    "title": "The Christmas do",
+    "category": "story",
+    "place": "town:function-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The Christmas do, a hotel function room. You're {season.position}. The chairman steers you into a corner by the buffet, paper hat on."
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "chairman",
+       "say": [
+        "\"Between us. Has the dressing room gone? Is he still the man?\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"He's the man. Give him the season.\"",
+         "tone": "brave",
+         "end": "back"
+        },
+        {
+         "id": "gone",
+         "label": "\"Honestly? The lads have stopped listening.\"",
+         "tone": "honest",
+         "end": "gone"
+        },
+        {
+         "id": "dodge",
+         "label": "\"Not my call. Ask him.\"",
+         "tone": "calm",
+         "end": "dodge"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "back": [
+       {
+        "text": "He nods slowly and eats a sausage roll. \"Good. Good.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2,
+          "respect": 4
+         },
+         {
+          "slot": "manager",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "backed-me-at-christmas",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": "backed"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "gone": [
+       {
+        "text": "He puts his paper hat in his pocket. Across the room, the gaffer is dancing with the kit man and doesn't see.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": "gone"
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "dodge": [
+       {
+        "text": "\"Coward,\" he says, cheerfully, and goes to find someone braver.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": "dodged"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "glt-cs-office",
+   "title": "The empty office",
+   "stage": "3d",
+   "hint": "The gaffer's office",
+   "after": {
+    "beat": "glt-1-meeting",
+    "weeks": [
+     5,
+     9
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january",
+    "inDropZone || form<=3 || arc.told=='gone' && form<=6"
+   ],
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-glt-cs-office",
+    "title": "The empty office",
+    "category": "story",
+    "place": "club:office",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "January. You drive in and his car isn't in its space. The office blinds are up. The desk is clear except for a mug."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "The chairman's statement is on the noticeboard by lunch. \"We thank him for his service.\"",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "fate": "sacked"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "glt-4-runin",
+   "title": "The run-in",
+   "stage": "phone",
+   "hint": "Eight games left",
+   "n": 4,
+   "after": {
+    "beat": "glt-1-meeting",
+    "weeks": [
+     6,
+     11
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "cutscene": "cs-sofa-text",
+   "event": {
+    "id": "arc-glt-4-runin",
+    "title": "The run-in",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{if arc.fate=='sacked'}{manager.short}, from his garden: \"Watched Saturday on the telly. You're {season.position}. Keep your shape. Not my business any more.\"{/if}",
+     "{if arc.fate=='on'}{manager.short}: \"{season.gamesLeft} left. We're {season.position}. I need you at your best. Are you?\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "yes",
+      "label": "\"Always, gaffer.\"",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "He sends a thumbs-up. He's never sent a thumbs-up before.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "thanks",
+      "label": "\"Thanks for everything.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Three dots for a long time. Then: \"Get on with it.\"",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3,
+          "respect": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "glt-5-last",
+   "title": "The last day",
+   "stage": "3d",
+   "hint": "The last day",
+   "n": 5,
+   "after": {
+    "beat": "glt-1-meeting",
+    "weeks": [
+     8,
+     12
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:last-day"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-glt-5-last",
+    "title": "The last day",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The last day. You're {season.position}. {if arc.fate=='sacked'}In the away end, a man in a woolly hat. It's him.{/if}{if arc.fate=='on'}He's in the tunnel in his good suit, the one for funerals and cup finals.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Look for him before kick-off.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He raises a hand, small, so nobody else sees.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "focus",
+      "label": "Eyes on the ball.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You don't look. He'd want you not to look.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 1,
+          "respect": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "glt-6-end",
+   "title": "The verdict",
+   "stage": "3d",
+   "hint": "What the board decides",
+   "n": 6,
+   "after": {
+    "beat": "glt-1-meeting",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-glt-6-end",
+    "title": "The verdict",
+    "category": "story",
+    "place": "club:office",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The season's done. You finished {season.position}. The chairman has called the senior players in."
+    ],
+    "choices": [
+     {
+      "id": "speak",
+      "label": "Speak up for the gaffer.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.fate=='sacked'",
+        "text": "He's already gone, since January. You speak up anyway. The chairman says it's noted. Somebody tells the gaffer.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 6
+         },
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "spoke-up-after-i-went",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "sacked-in-january",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-call"
+       },
+       {
+        "if": "position<=10 || topOfLeague || inPromotion",
+        "text": "You finished {season.position} and the chairman knows it. \"New deal. Two years.\" The gaffer is outside the door, listening, and comes in crying.",
+        "effects": {
+         "boss": 8,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "kept-me-in-the-job",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "saved",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "saved-the-gaffer",
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "You say your piece. It isn't enough. The gaffer gets in first and resigns, so they can't sack him.",
+        "effects": {
+         "boss": 2,
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "he-walked",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     },
+     {
+      "id": "quiet",
+      "label": "Let the chairman talk.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.fate=='sacked'",
+        "text": "Gone since January. The chairman talks about the new man's plans. You think about the woolly hat.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "sacked-in-january",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "if": "arc.told=='gone'",
+        "text": "\"You told me at Christmas the lads had stopped listening.\" He says it in front of everyone. The gaffer is in the doorway.",
+        "effects": {
+         "team": -4,
+         "boss": -6
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -15,
+          "respect": -10,
+          "grudge": 12
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "told-the-chairman-on-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "you-told-them",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "if": "position<=10 || topOfLeague || inPromotion",
+        "text": "{season.position}. Enough. \"Another year for the gaffer.\" He shakes every hand. Yours twice.",
+        "effects": {
+         "boss": 5,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "saved",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "The gaffer stands up before the chairman can finish. \"I'll save you the trouble.\" A note on the tactics board: \"Thanks lads.\"",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "he-walked",
+         "next": "glt-7-after",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "glt-7-after",
+   "title": "A season on",
+   "stage": "phone",
+   "hint": "A text from the old gaffer",
+   "n": 7,
+   "after": {
+    "beat": "glt-6-end",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-glt-7-after",
+    "title": "A season on",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A new season. {manager.short}: {if ended(arc-the-gaffers-last-season:saved)}\"Year two of the year I wasn't meant to have. Pre-season Monday. Don't be late.\"{/if}",
+     "{if !ended(arc-the-gaffers-last-season:saved)}\"Watching you Saturday. Still keep your shape, mind.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "reply",
+      "label": "\"Will do, gaffer.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He reads it. No reply. That's his reply.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it on read.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You leave it. He'll understand, or he won't.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "optional": true
+     }
+    ]
+   }
+  }
+ ]
+}

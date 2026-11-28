@@ -69,6 +69,7 @@ import a_the_boot_rooms_last_thursday from "./the-boot-rooms-last-thursday.json"
 import a_the_boots_auction from "./the-boots-auction.json";
 import a_the_boots_for_a_kid from "./the-boots-for-a-kid.json";
 import a_the_bulb from "./the-bulb.json";
+import a_the_bus from "./the-bus.json";
 import a_the_cafe from "./the-cafe.json";
 import a_the_cafe_and_the_van from "./the-cafe-and-the-van.json";
 import a_the_call_up from "./the-call-up.json";
@@ -118,6 +119,7 @@ import a_the_flood from "./the-flood.json";
 import a_the_flower from "./the-flower.json";
 import a_the_food_bank from "./the-food-bank.json";
 import a_the_fox from "./the-fox.json";
+import a_the_gaffers_last_season from "./the-gaffers-last-season.json";
 import a_the_gaffers_word from "./the-gaffers-word.json";
 import a_the_godfather from "./the-godfather.json";
 import a_the_golden_boot from "./the-golden-boot.json";
@@ -218,9 +220,11 @@ import a_the_shoot_at_mums from "./the-shoot-at-mums.json";
 import a_the_sign from "./the-sign.json";
 import a_the_signing_session from "./the-signing-session.json";
 import a_the_signs from "./the-signs.json";
+import a_the_silent_captain from "./the-silent-captain.json";
 import a_the_snorer from "./the-snorer.json";
 import a_the_snow from "./the-snow.json";
 import a_the_sons_team from "./the-sons-team.json";
+import a_the_spare_room from "./the-spare-room.json";
 import a_the_stag_do from "./the-stag-do.json";
 import a_the_standby_list from "./the-standby-list.json";
 import a_the_statue from "./the-statue.json";
@@ -337,6 +341,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_boots_auction as unknown as LifeArc,
   a_the_boots_for_a_kid as unknown as LifeArc,
   a_the_bulb as unknown as LifeArc,
+  a_the_bus as unknown as LifeArc,
   a_the_cafe as unknown as LifeArc,
   a_the_cafe_and_the_van as unknown as LifeArc,
   a_the_call_up as unknown as LifeArc,
@@ -386,6 +391,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_flower as unknown as LifeArc,
   a_the_food_bank as unknown as LifeArc,
   a_the_fox as unknown as LifeArc,
+  a_the_gaffers_last_season as unknown as LifeArc,
   a_the_gaffers_word as unknown as LifeArc,
   a_the_godfather as unknown as LifeArc,
   a_the_golden_boot as unknown as LifeArc,
@@ -486,9 +492,11 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_sign as unknown as LifeArc,
   a_the_signing_session as unknown as LifeArc,
   a_the_signs as unknown as LifeArc,
+  a_the_silent_captain as unknown as LifeArc,
   a_the_snorer as unknown as LifeArc,
   a_the_snow as unknown as LifeArc,
   a_the_sons_team as unknown as LifeArc,
+  a_the_spare_room as unknown as LifeArc,
   a_the_stag_do as unknown as LifeArc,
   a_the_standby_list as unknown as LifeArc,
   a_the_statue as unknown as LifeArc,
