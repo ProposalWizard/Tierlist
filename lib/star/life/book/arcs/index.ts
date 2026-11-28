@@ -60,6 +60,7 @@ import a_the_bad_car from "./the-bad-car.json";
 import a_the_ball_girl from "./the-ball-girl.json";
 import a_the_ball_in_the_loft from "./the-ball-in-the-loft.json";
 import a_the_balls_in_the_car from "./the-balls-in-the-car.json";
+import a_the_banner from "./the-banner.json";
 import a_the_best_man from "./the-best-man.json";
 import a_the_big_screen from "./the-big-screen.json";
 import a_the_bins from "./the-bins.json";
@@ -92,6 +93,7 @@ import a_the_coach_retires from "./the-coach-retires.json";
 import a_the_coin from "./the-coin.json";
 import a_the_collapse from "./the-collapse.json";
 import a_the_column from "./the-column.json";
+import a_the_contract_year from "./the-contract-year.json";
 import a_the_court from "./the-court.json";
 import a_the_crumble from "./the-crumble.json";
 import a_the_cup_final_boot from "./the-cup-final-boot.json";
@@ -118,6 +120,7 @@ import a_the_food_bank from "./the-food-bank.json";
 import a_the_fox from "./the-fox.json";
 import a_the_gaffers_word from "./the-gaffers-word.json";
 import a_the_godfather from "./the-godfather.json";
+import a_the_golden_boot from "./the-golden-boot.json";
 import a_the_golf_day from "./the-golf-day.json";
 import a_the_grandsons_trial from "./the-grandsons-trial.json";
 import a_the_grass from "./the-grass.json";
@@ -140,6 +143,7 @@ import a_the_investment from "./the-investment.json";
 import a_the_karting from "./the-karting.json";
 import a_the_kids_team from "./the-kids-team.json";
 import a_the_kit_mans_goodbye from "./the-kit-mans-goodbye.json";
+import a_the_kit_mans_job from "./the-kit-mans-job.json";
 import a_the_kit_row from "./the-kit-row.json";
 import a_the_knees from "./the-knees.json";
 import a_the_laces from "./the-laces.json";
@@ -324,6 +328,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_ball_girl as unknown as LifeArc,
   a_the_ball_in_the_loft as unknown as LifeArc,
   a_the_balls_in_the_car as unknown as LifeArc,
+  a_the_banner as unknown as LifeArc,
   a_the_best_man as unknown as LifeArc,
   a_the_big_screen as unknown as LifeArc,
   a_the_bins as unknown as LifeArc,
@@ -356,6 +361,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_coin as unknown as LifeArc,
   a_the_collapse as unknown as LifeArc,
   a_the_column as unknown as LifeArc,
+  a_the_contract_year as unknown as LifeArc,
   a_the_court as unknown as LifeArc,
   a_the_crumble as unknown as LifeArc,
   a_the_cup_final_boot as unknown as LifeArc,
@@ -382,6 +388,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_fox as unknown as LifeArc,
   a_the_gaffers_word as unknown as LifeArc,
   a_the_godfather as unknown as LifeArc,
+  a_the_golden_boot as unknown as LifeArc,
   a_the_golf_day as unknown as LifeArc,
   a_the_grandsons_trial as unknown as LifeArc,
   a_the_grass as unknown as LifeArc,
@@ -404,6 +411,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_karting as unknown as LifeArc,
   a_the_kids_team as unknown as LifeArc,
   a_the_kit_mans_goodbye as unknown as LifeArc,
+  a_the_kit_mans_job as unknown as LifeArc,
   a_the_kit_row as unknown as LifeArc,
   a_the_knees as unknown as LifeArc,
   a_the_laces as unknown as LifeArc,

@@ -179,6 +179,29 @@ function clubAt(slug: string): [number, string] | null {
  * (club, division), as the real game does, so everClub:, seasonsAtClub and the new-club milestone
  * read true facts.
  */
+/** The season's shape (job J): a zeroed table of the clubs at your level (your club in it), and every
+ *  league fixture back to unplayed. */
+function freshTable(c: CareerState, clubs: readonly string[]): CareerState {
+  const names = Array.from(new Set([c.player.club, ...clubs])).slice(0, Math.max(clubs.length, 2));
+  const league = names.map((name) => ({ name, strength: 70, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0 }));
+  const fixtures = (c.fixtures ?? []).map((f) => (f.kind ? f : { ...f, played: false, homeScore: undefined, awayScore: undefined }));
+  return { ...c, league, fixtures };
+}
+
+/** This week's league round: your result from the soak's own dice, everybody else's from `r`. */
+function playTableWeek(c: CareerState, w: number, won: boolean, lost: boolean, r: () => number): CareerState {
+  const rounds = (c.fixtures ?? []).filter((f) => !f.kind).length || 46;
+  if (w > rounds) return c;
+  const [us, them] = won ? [2, 1] : lost ? [0, 1] : [1, 1];
+  const league = c.league.map((t) => {
+    const [gf, ga] = t.name === c.player.club ? [us, them] : (() => { const x = r(); return x < 0.4 ? [2, 0] : x < 0.65 ? [1, 1] : [0, 1]; })();
+    return { ...t, played: t.played + 1, won: t.won + (gf > ga ? 1 : 0), drawn: t.drawn + (gf === ga ? 1 : 0), lost: t.lost + (gf < ga ? 1 : 0),
+      goalsFor: t.goalsFor + gf, goalsAgainst: t.goalsAgainst + ga, points: t.points + (gf > ga ? 3 : gf === ga ? 1 : 0) };
+  });
+  const fixtures = (c.fixtures ?? []).map((f) => (!f.kind && f.week === w ? { ...f, played: true, homeScore: f.home ? us : them, awayScore: f.home ? them : us } : f));
+  return { ...c, league, fixtures };
+}
+
 function runCareer(n: number, lastName = `Life${n}`, route: string[] = [], seasons = SEASONS): { events: number; lifeBytes: number } {
   const rng = mulberry32(9001 + n * 7919);
   // A second generator for the career's moves, so the weekly dice stay as they were.
@@ -222,6 +245,9 @@ function runCareer(n: number, lastName = `Life${n}`, route: string[] = [], seaso
         injury: c.injury ? (c.injury.weeksRemaining > 1 ? { ...c.injury, weeksRemaining: c.injury.weeksRemaining - 1 } : null)
           : life2() < 0.022 ? { weeksRemaining: 2 + Math.floor(life2() * 6), note: "soak" } : null,
       };
+      // The season's shape (job J, 28 Nov 2026): a fresh table for the club's division at the start of
+      // each season, so phase:, position and the gaps read a real season.
+      if (w === 1) c = freshTable(c, LEVELS[level - 1][1]);
       const beatsBefore = beatTotal, kitBefore = kitTotal;
       const ds = dropStale(c); c = ds.career; dropped += ds.dropped;
       const now = lifeWeek(c);
@@ -324,6 +350,9 @@ function runCareer(n: number, lastName = `Life${n}`, route: string[] = [], seaso
           if (open.length) { const r = chooseOption(c, o.live, open[Math.floor(rng() * open.length)].id, { rng, facts }); if (r) c = r.career; }
         } else if (o) { c = o.career; socialTotal++; }
       }
+      // The season's shape (job J): this week's result goes in the table and the fixture list, on its own
+      // dice so every other roll in the soak stays where it was.
+      c = playTableWeek(c, w, won, lost, mulberry32(31337 + n * 7907 + s * 389 + w));
       // Memory never grows past its caps.
       const life = c.life;
       if (life) {

@@ -1,0 +1,1196 @@
+{
+ "id": "arc-the-kit-mans-job",
+ "title": "The kit man's job",
+ "owner": "kitman",
+ "summary": "Pre-season: the chairman tells the staff that if the club goes down, the kit room goes to one part-timer. {kitman.short} is the oldest. A whole season with his job riding on the table, from the new shirts on the pegs to the last morning.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "kitman",
+   "chairman"
+  ],
+  "tone": [
+   "tense",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.05,
+  "tier": "common",
+  "stage": "any",
+  "when": [
+   "phase:pre-season || phase:opening-day || phase:autumn"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  },
+  {
+   "slot": "chairman",
+   "pick": "chairman"
+  }
+ ],
+ "vars": {
+  "said": "none",
+  "deal": "none",
+  "xmas": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "he-stays",
+   "title": "He stays",
+   "text": "{kitman.short} kept the kit room. Same chair, same kettle, same radio on too loud."
+  },
+  {
+   "id": "on-your-money",
+   "title": "On your money",
+   "text": "The club went down. {kitman.short} stayed on, and only he and the chairman know whose bonus pays for it."
+  },
+  {
+   "id": "the-van-is-gone",
+   "title": "The van is gone",
+   "text": "The club went down and the kit room went to one part-timer. {kitman.short}'s van isn't in the car park any more."
+  },
+  {
+   "id": "a-rise",
+   "title": "A rise",
+   "text": "A good season, and the chairman found the money. {kitman.short} has a rise and a new washing machine he talks to."
+  }
+ ],
+ "promises": {
+  "p-kmj-word": {
+   "id": "p-kmj-word",
+   "to": "kitman",
+   "text": "Have a word with the chairman about {kitman.short}'s job",
+   "due": {
+    "weeks": [
+     3,
+     9
+    ]
+   },
+   "keptBy": {
+    "beat": "kmj-2-office",
+    "ends": [
+     "asked",
+     "bonus"
+    ]
+   },
+   "dueText": "Before Christmas",
+   "remind": "\"Don't forget the chairman. No pressure. Bit of pressure. D\"",
+   "kept": {
+    "text": "You said you'd have a word, and you did.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": 6,
+      "respect": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "spoke-up-for-me",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd have a word with the chairman. He found out you never did.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": -8,
+      "respect": -6,
+      "grudge": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "never-had-the-word",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "kmj-1-pegs",
+   "title": "The new shirts",
+   "stage": "3d",
+   "hint": "The kit man is quiet",
+   "n": 1,
+   "event": {
+    "id": "arc-kmj-1-pegs",
+    "title": "The new shirts",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Pre-season. The new shirts are on the pegs. {kitman.name} is hanging the last few, slower than usual, and he hasn't put the radio on."
+    ],
+    "talk": {
+     "start": "k1",
+     "nodes": {
+      "k1": {
+       "who": "kitman",
+       "say": [
+        "\"Chairman had the staff in yesterday. If we go down, the kit room goes to one man, part-time. I'm the oldest, son. You do the sums.\"",
+        "{if mem(kitman,'a-hundred-on-the-door')}Your hundred is still written on the back of his door.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "vow",
+         "label": "\"Then we don't go down.\"",
+         "tone": "brave",
+         "end": "vow"
+        },
+        {
+         "id": "word",
+         "label": "\"I'll have a word with the chairman.\"",
+         "tone": "kind",
+         "end": "word",
+         "promise": "p-kmj-word"
+        },
+        {
+         "id": "cold",
+         "label": "\"It's football. It happens to everyone.\"",
+         "tone": "cold",
+         "end": "cold"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "vow": [
+       {
+        "text": "He laughs, once, and hands you your shirt off the peg. \"Go on, then.\"",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "vow"
+         }
+        },
+        "cutscene": "cs-kit-room"
+       }
+      ],
+      "word": [
+       {
+        "text": "He shakes your hand like you've signed something. \"Don't make it worse, mind.\"",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "word"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "cold": [
+       {
+        "text": "\"It does,\" he says, and goes back to the pegs. He puts the radio on, quiet.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "cold"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kmj-2-office",
+   "title": "The chairman's office",
+   "stage": "3d",
+   "hint": "The chairman wants a word",
+   "n": 2,
+   "after": {
+    "beat": "kmj-1-pegs",
+    "weeks": [
+     2,
+     4
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn || phase:christmas"
+   ],
+   "event": {
+    "id": "arc-kmj-2-office",
+    "title": "The chairman's office",
+    "category": "story",
+    "place": "club:office",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You're {season.position}. {if position<=6}The chairman has his feet on the desk.{/if}{if inDropZone}{season.gapSafety} points from safety. The chairman's tie is off.{/if}",
+     "{if !inDropZone && position>6}The chairman is doing a crossword.{/if}"
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "chairman",
+       "say": [
+        "\"Sit down. Is this about the kit room? Everyone's been in about the kit room.\""
+       ],
+       "replies": [
+        {
+         "id": "keep",
+         "label": "\"Keep him on whatever happens. He's the club.\"",
+         "tone": "brave",
+         "end": "asked"
+        },
+        {
+         "id": "bonus",
+         "label": "\"Take it out of my bonus if we go down.\"",
+         "tone": "kind",
+         "end": "bonus"
+        },
+        {
+         "id": "leave",
+         "label": "\"Forget it. Wrong time.\"",
+         "tone": "cold",
+         "end": "leave"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "asked": [
+       {
+        "text": "\"I'll see,\" he says, which from him is nearly a yes. He writes {kitman.short}'s name on a pad.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "respect": 4
+         },
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": "asked"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "bonus": [
+       {
+        "text": "He looks at you for a long time. \"Fine. If we go down, it's your money. Not a word to him.\"",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "offered-my-bonus-for-the-kit-man",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": "bonus"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "leave": [
+       {
+        "text": "He goes back to his crossword. \"Seven across. 'Sacrifice'. Nine letters.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": "none"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kmj-3-tree",
+   "title": "The kit room Christmas",
+   "stage": "3d",
+   "hint": "Tinsel in the kit room",
+   "n": 3,
+   "after": {
+    "beat": "kmj-1-pegs",
+    "weeks": [
+     3,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "event": {
+    "id": "arc-kmj-3-tree",
+    "title": "The kit room Christmas",
+    "category": "story",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Christmas week. {kitman.short} has put a tree in the kit room, between the dryers.",
+     "{if inDropZone}There's a cardboard box under it. He says it's for the decorations. It's full of his mugs.{/if}{if !inDropZone}He's in a paper hat. \"{season.position}! I'll take it.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "help",
+      "label": "Help him finish the tree.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "inDropZone",
+        "text": "You hang a sock on a boot hook. He tells you about the year the boiler went and they dried the kit on the floodlights.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "did-the-kit-room-tree",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "tree"
+         }
+        }
+       },
+       {
+        "text": "You hang a sock on a boot hook. He hums a carol, wrong words, all the way through.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "did-the-kit-room-tree",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "tree"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "label": "Take the mugs out of the box and put them back on the shelf.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "inDropZone",
+        "text": "He watches you do it and doesn't say anything. Then he puts the kettle on.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "put-my-mugs-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "mugs"
+         }
+        }
+       },
+       {
+        "text": "There aren't any in the box this year. Just tinsel. He puts the kettle on anyway.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "mugs"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "walk",
+      "label": "Wave and go and get changed.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"Merry Christmas,\" he says to your back.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "walked"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kmj-cs-january",
+   "title": "The board on the wall",
+   "stage": "3d",
+   "hint": "The board in the corridor",
+   "after": {
+    "beat": "kmj-1-pegs",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january"
+   ],
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-kmj-cs-january",
+    "title": "The board on the wall",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "January. Somebody has pinned the table up outside the kit room, and drawn a red line under the safe places in felt tip."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You're {season.position}. {kitman.short} has drawn a little smiling face next to the club's name, or a sad one, depending on the week.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kmj-4-runin",
+   "title": "Eight to go",
+   "stage": "3d",
+   "hint": "The run-in",
+   "n": 4,
+   "after": {
+    "beat": "kmj-1-pegs",
+    "weeks": [
+     6,
+     10
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-kmj-4-runin",
+    "title": "Eight to go",
+    "category": "story",
+    "place": "training:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{season.gamesLeft} games left. You're {season.position}.",
+     "{if inDropZone}{kitman.short} is folding towels on the touchline with a face like a wet weekend. {season.gapSafety} points.{/if}",
+     "{if clearOfDrop>=1 && clearOfDrop<=4}{kitman.short} has stopped looking at the table. He says it's bad luck. You're {season.clearOfDrop} clear.{/if}",
+     "{if clearOfDrop>=5}{kitman.short} is planning his summer out loud. The caravan. The seaside. Every year.{/if}"
+    ],
+    "talk": {
+     "start": "r1",
+     "nodes": {
+      "r1": {
+       "who": "kitman",
+       "say": [
+        "\"Saturday,\" he says. \"What are you doing Saturday?\""
+       ],
+       "replies": [
+        {
+         "id": "goal",
+         "label": "\"Scoring. Write it on the door.\"",
+         "tone": "confident",
+         "end": "goal"
+        },
+        {
+         "id": "work",
+         "label": "\"Running till I'm sick.\"",
+         "tone": "brave",
+         "end": "work"
+        },
+        {
+         "id": "calm",
+         "label": "\"Same as always. One game at a time.\"",
+         "tone": "calm",
+         "end": "calm"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "goal": [
+       {
+        "text": "He gets the marker out and writes SAT on the back of the door, next to your name. Then a question mark.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ]
+       }
+      ],
+      "work": [
+       {
+        "text": "\"Good lad.\" He gives you the towel he was folding. It's still warm.",
+        "effects": {
+         "energy": -5,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4,
+          "respect": 2
+         }
+        ]
+       }
+      ],
+      "calm": [
+       {
+        "text": "\"One game at a time,\" he says back to you, like it's a prayer.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kmj-5-lastday",
+   "title": "The last day",
+   "stage": "3d",
+   "hint": "The last day",
+   "n": 5,
+   "after": {
+    "beat": "kmj-1-pegs",
+    "weeks": [
+     8,
+     12
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:last-day"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-kmj-5-lastday",
+    "title": "The last day",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The last day. You're {season.position}. {kitman.short} is at the tunnel door with the spare shirts over his arm, like every week.",
+     "{if inDropZone}{season.gapSafety} points from safety. It's not in your hands.{/if}{if !inDropZone}{if clearOfDrop<=3}{season.clearOfDrop} clear. Lose and it could still go.{/if}{/if}"
+    ],
+    "choices": [
+     {
+      "id": "nod",
+      "label": "Give him a nod on the way out.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He nods back. He always nods back.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "hug",
+      "label": "Stop and give him a hug in front of everyone.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "The lads behind you start clapping. He tells you all to get out there, and he means it.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 5
+         }
+        ],
+        "cutscene": "cs-guard-of-honour"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kmj-6-morning",
+   "title": "The last morning",
+   "stage": "3d",
+   "hint": "The morning after the season",
+   "n": 6,
+   "after": {
+    "beat": "kmj-1-pegs",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-kmj-6-morning",
+    "title": "The last morning",
+    "category": "story",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The season's over. You finished {season.position}. You drive in to clear your locker."
+    ],
+    "choices": [
+     {
+      "id": "find",
+      "label": "Go and find him in the kit room.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "inDropZone && arc.deal=='bonus'",
+        "text": "The club's down. He's in the kit room in his coat, and he's still got his key. \"Chairman said something about a bonus.\" He looks at you. You look at the floor.",
+        "effects": {
+         "moneyWeeks": -4,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 12,
+          "respect": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "kept-me-in-a-job",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-your-money",
+         "next": "kmj-7-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "kept-the-kit-man",
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "if": "inDropZone",
+        "text": "The club's down. The kit room's empty and the radio's gone. There's a note on your peg in his writing: \"Look after the shirts. D.\"",
+        "effects": {
+         "team": -3,
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "was-there-when-i-left",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-van-is-gone",
+         "next": "kmj-7-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "if": "position<=4",
+        "text": "Top end of the table. He's showing everyone a new washing machine like it's a baby. \"Chairman found the money. Don't ask me how.\"",
+        "effects": {
+         "team": 3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "the-season-i-got-a-rise",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "a-rise",
+         "next": "kmj-7-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-kit-room"
+       },
+       {
+        "text": "You stayed up. He's in the kit room with the radio on too loud, sorting next season's socks. \"Same again, then.\"",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "stayed-up-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "he-stays",
+         "next": "kmj-7-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "the-kit-man-stayed",
+        "cutscene": "cs-kit-room"
+       }
+      ]
+     },
+     {
+      "id": "drive",
+      "label": "Clear your locker and go. It's been a long season.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "inDropZone && !arc.deal=='bonus'",
+        "text": "You drive out past the kit room window. The light's off. On the way home the chairman's text comes in: the kit room is one part-timer from July.",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "didnt-say-goodbye",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-van-is-gone",
+         "next": "kmj-7-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "if": "inDropZone",
+        "text": "You drive out. The chairman texts: \"Your bonus is going where you said. He doesn't know.\"",
+        "effects": {
+         "moneyWeeks": -4
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "kept-me-in-a-job",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-your-money",
+         "next": "kmj-7-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-call"
+       },
+       {
+        "text": "You drive out. His van's in its spot, a sticker in the back window: SEE YOU IN JULY.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "end": "he-stays",
+         "next": "kmj-7-july",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "kmj-7-july",
+   "title": "July",
+   "stage": "3d",
+   "hint": "Pre-season again",
+   "n": 7,
+   "after": {
+    "beat": "kmj-6-morning",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-kmj-7-july",
+    "title": "July",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A new season, new shirts on the pegs.",
+     "{if ended(arc-the-kit-mans-job:the-van-is-gone)}The man hanging them is twenty-five and wears headphones. On your peg there's a postcard from the seaside: \"Caravan's lovely. Win something. D\"{/if}",
+     "{if !ended(arc-the-kit-mans-job:the-van-is-gone)}{kitman.short} is hanging them, radio on, singing the wrong words.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "ring",
+      "label": "Give him a ring.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "{if ended(arc-the-kit-mans-job:the-van-is-gone)}He answers on the first ring, like he was holding the phone.{/if}{if !ended(arc-the-kit-mans-job:the-van-is-gone)}He answers from ten yards away and waves.{/if}",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "peg",
+      "label": "Hang your own shirt up straight.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You do it neatly. Somebody taught you that.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
+  }
+ ]
+}

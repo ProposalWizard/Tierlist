@@ -1,0 +1,1200 @@
+{
+ "id": "arc-the-golden-boot",
+ "title": "The golden boot",
+ "owner": "mate",
+ "summary": "You scored early, and so did {mate.short}. A tenner on who finishes top scorer turns into a season: the count on the dressing-room whiteboard, a Christmas penalty, and the last-day spot kick that settles it.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "mate",
+   "manager"
+  ],
+  "tone": [
+   "funny",
+   "competitive",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.06,
+  "tier": "common",
+  "stage": "any",
+  "when": [
+   "phase:pre-season || phase:opening-day || phase:autumn"
+  ]
+ },
+ "shape": {
+  "kind": "after-match"
+ },
+ "cast": [
+  {
+   "slot": "mate",
+   "pick": "squad",
+   "where": [
+    "age>=20"
+   ],
+   "order": "best"
+  },
+  {
+   "slot": "manager",
+   "pick": "manager"
+  }
+ ],
+ "vars": {
+  "bet": "none",
+  "xmas": "none",
+  "pen": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "your-boot",
+   "title": "Your boot",
+   "text": "You finished the club's top scorer. {mate.short} paid the tenner in five-pence pieces."
+  },
+  {
+   "id": "his-boot",
+   "title": "His boot",
+   "text": "{mate.short} pipped you. He's had the tenner framed, which seems a lot for a tenner."
+  },
+  {
+   "id": "you-gave-it",
+   "title": "You gave it him",
+   "text": "You let him take the last-day penalty, and it won him the boot. He's never forgotten it."
+  },
+  {
+   "id": "shared",
+   "title": "Shared",
+   "text": "Level on goals at the end. You split the tenner and the dressing room never let either of you forget it."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "gb-1-bet",
+   "title": "A tenner",
+   "stage": "3d",
+   "hint": "A bet in the dressing room",
+   "n": 1,
+   "event": {
+    "id": "arc-gb-1-bet",
+    "title": "A tenner",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "lastGoals>=1"
+     ]
+    },
+    "setup": [
+     "You scored today, and so did {mate.name}. He's writing both your names on the dressing-room whiteboard with a tally under each."
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "mate",
+       "say": [
+        "\"Tenner says I finish above you. Whole season. Loser pays in front of everyone.\""
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"You're on.\"",
+         "tone": "confident",
+         "end": "on"
+        },
+        {
+         "id": "double",
+         "label": "\"Make it twenty and you buy the pizza too.\"",
+         "tone": "fiery",
+         "end": "double"
+        },
+        {
+         "id": "no",
+         "label": "\"Not betting against my own strike partner.\"",
+         "tone": "humble",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "on": [
+       {
+        "text": "You shake on it. He draws a little boot over his name.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "ten"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "double": [
+       {
+        "text": "\"Twenty and pizza.\" The lads go up. Someone writes the terms on the board in red.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "twenty"
+         }
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Boring,\" he says, but he rubs your name off the board and writes it again, bigger.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "none"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gb-2-board",
+   "title": "The whiteboard",
+   "stage": "3d",
+   "hint": "The tally on the board",
+   "n": 2,
+   "after": {
+    "beat": "gb-1-bet",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-gb-2-board",
+    "title": "The whiteboard",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Autumn. The whiteboard tally: you on {season.goals}.",
+     "{if outscored(mate)}You're ahead, just. {mate.short} has drawn a sad face over your name.{/if}{if !outscored(mate)}He's ahead. He has drawn a crown on his name and a dunce's hat on yours.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "rub",
+      "label": "Rub his crown off.",
+      "tone": "fiery",
+      "outcomes": [
+       {
+        "text": "He catches you doing it. You both end up rolling round the physio bench. The gaffer walks in.",
+        "effects": {
+         "boss": -1,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         },
+         {
+          "slot": "manager",
+          "bond": -1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "pass",
+      "label": "Tell him you'll square more for him. He's working hard.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"Don't you dare,\" he says. \"I want to beat you properly.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 4
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave the board alone.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "The board stays as it is. Somebody adds a third column for the kit man, who has one.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gb-3-boxing",
+   "title": "Boxing Day penalty",
+   "stage": "screen",
+   "gameScreen": "match",
+   "hint": "A penalty at Christmas",
+   "n": 3,
+   "after": {
+    "beat": "gb-1-bet",
+    "weeks": [
+     3,
+     6
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "event": {
+    "id": "arc-gb-3-boxing",
+    "title": "Boxing Day penalty",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "Christmas. Two-nil up, a penalty, and you're on the spot with {mate.short} next to you. He's on the board one behind you, or one ahead, depending which of you is lying."
+    ],
+    "choices": [
+     {
+      "id": "take",
+      "label": "Take it yourself.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "roll<0.75",
+        "text": "Bottom corner. You run past him to the fans. He claps, a bit slower than everyone else.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "scored"
+         }
+        }
+       },
+       {
+        "text": "The keeper saves it. {mate.short} puts the rebound in and points at the board in the stand you can't see.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "missed"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "give",
+      "label": "Hand him the ball.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He looks at you like you've given him a car. Top corner. He comes and finds you first.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "gave-me-the-boxing-day-pen",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "xmas": "gave"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gb-cs-board",
+   "title": "Your name in red",
+   "stage": "3d",
+   "hint": "The tally in January",
+   "after": {
+    "beat": "gb-1-bet",
+    "weeks": [
+     4,
+     8
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january"
+   ],
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-gb-cs-board",
+    "title": "Your name in red",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "January. The lads have rubbed out every other name on the whiteboard. It's just the two of you now, in red."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "Under the names, somebody has written GAME ON in the kit man's handwriting.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gb-4-runin",
+   "title": "The run-in",
+   "stage": "3d",
+   "hint": "Eight games to go",
+   "n": 4,
+   "after": {
+    "beat": "gb-1-bet",
+    "weeks": [
+     6,
+     10
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-gb-4-runin",
+    "title": "The run-in",
+    "category": "story",
+    "place": "training:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{season.gamesLeft} games left. You're on {season.goals}. The table says {season.position}, but nobody in the dressing room is talking about the table.",
+     "{if topOfLeague}You're top, too. The gaffer has asked you both to stop making it about yourselves. Nobody listens.{/if}{if inDropZone}You're in the drop. The gaffer has banned the whiteboard. It's under a towel now.{/if}"
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "manager",
+       "say": [
+        "\"Right, you two. I don't care who wins your little tenner. Whoever's in the better spot, you give it to him. Clear?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Clear, gaffer.\"",
+         "tone": "humble",
+         "end": "yes"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not passing to him in front of goal. No chance.\"",
+         "tone": "fiery",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "{mate.short} says clear too. In the warm-up he passes to you twice in front of goal and winks.",
+        "effects": {
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2,
+          "respect": 3
+         },
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ],
+      "no": [
+       {
+        "text": "The gaffer stares at you. {mate.short} laughs out loud and has to go and stand by the cones.",
+        "effects": {
+         "boss": -3,
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": -2,
+          "respect": -2
+         },
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gb-5-pen",
+   "title": "The last penalty",
+   "stage": "screen",
+   "gameScreen": "match",
+   "hint": "A penalty on the last day",
+   "n": 5,
+   "after": {
+    "beat": "gb-1-bet",
+    "weeks": [
+     8,
+     12
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:last-day"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-gb-5-pen",
+    "title": "The last penalty",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The last day. Late on, a penalty. You're on {season.goals}. {if outscored(mate)}You're ahead of him or level. Score and it's yours.{/if}{if !outscored(mate)}He's one ahead. Score and you draw level.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "take",
+      "label": "Take it.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "roll<0.78",
+        "text": "You put it in. You don't look at the board. You look at him, and he's smiling anyway.",
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "set": {
+          "pen": "scored"
+         }
+        },
+        "cutscene": "cs-guard-of-honour"
+       },
+       {
+        "text": "You hit the post. The ground goes quiet. {mate.short} puts his arm round you before anyone else does.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "missed"
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     },
+     {
+      "id": "give",
+      "label": "Give him the ball. He's had a season too.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He takes it, puts it in, and doesn't celebrate. He just walks back to you with the ball and gives it you.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "gave-me-the-golden-boot",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "gave"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gb-6-count",
+   "title": "The count",
+   "stage": "3d",
+   "hint": "Who won it",
+   "n": 6,
+   "after": {
+    "beat": "gb-1-bet",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-gb-6-count",
+    "title": "The count",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The season's done. You finished {season.position}, on {season.goals} goals. The lads gather round the whiteboard for the count."
+    ],
+    "choices": [
+     {
+      "id": "count",
+      "label": "Let them count.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.pen=='gave'",
+        "text": "He took your last penalty and finished ahead. \"I'll never forget that,\" he says, quietly, and means it.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "let-me-win-the-boot",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "you-gave-it",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "gave-away-the-golden-boot",
+        "cutscene": "cs-handshake"
+       },
+       {
+        "if": "outscored(mate) && roll<0.85",
+        "text": "Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.",
+        "effects": {
+         "fame": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "beat-me-to-the-boot",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "your-boot",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "club-golden-boot",
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "if": "outscored(mate)",
+        "text": "Level. Dead level. Somebody gets a coin out. You both say no, and split it.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "shared",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "if": "!outscored(mate) && arc.bet=='ten' || !outscored(mate) && arc.bet=='twenty'",
+        "text": "His number's bigger. You pay up on the bench in front of everyone, {if arc.bet=='twenty'}twenty quid and a pizza menu{/if}{if arc.bet=='ten'}a tenner in coins{/if}. The lads film it.",
+        "effects": {
+         "fame": -1,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "beat-me-to-the-boot",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-boot",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "text": "His number's bigger. He frames the tenner in the dressing room, next to the fire exit sign.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "beat-me-to-the-boot",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-boot",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     },
+     {
+      "id": "look",
+      "label": "Don't look. Get in the shower and let them shout it through the door.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "if": "arc.pen=='gave'",
+        "text": "You hear it through the shower door. He took your last penalty and finished ahead. \"I'll never forget that,\" he says, quietly, and means it.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "let-me-win-the-boot",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "you-gave-it",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "gave-away-the-golden-boot",
+        "cutscene": "cs-handshake"
+       },
+       {
+        "if": "outscored(mate) && roll<0.85",
+        "text": "You hear it through the shower door. Your number's bigger. {mate.short} pays {if arc.bet=='twenty'}the twenty and the pizza{/if}{if !arc.bet=='twenty'}the tenner{/if} in coins, one at a time, while the lads count out loud.",
+        "effects": {
+         "fame": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "beat-me-to-the-boot",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "your-boot",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "club-golden-boot",
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "if": "outscored(mate)",
+        "text": "You hear it through the shower door. Level. Dead level. Somebody gets a coin out. You both say no, and split it.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "shared",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "if": "!outscored(mate) && arc.bet=='ten' || !outscored(mate) && arc.bet=='twenty'",
+        "text": "You hear it through the shower door. His number's bigger. You pay up on the bench in front of everyone, {if arc.bet=='twenty'}twenty quid and a pizza menu{/if}{if arc.bet=='ten'}a tenner in coins{/if}. The lads film it.",
+        "effects": {
+         "fame": -1,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "beat-me-to-the-boot",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-boot",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "text": "You hear it through the shower door. His number's bigger. He frames the tenner in the dressing room, next to the fire exit sign.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "beat-me-to-the-boot",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-boot",
+         "next": "gb-7-next",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gb-7-next",
+   "title": "A season on",
+   "stage": "3d",
+   "hint": "The whiteboard again",
+   "n": 7,
+   "after": {
+    "beat": "gb-6-count",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-gb-7-next",
+    "title": "A season on",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A new season. Somebody has cleaned the whiteboard. {mate.short} is standing in front of it with a pen.",
+     "{if ended(arc-the-golden-boot:you-gave-it)}Before he writes anything, he draws a little penalty spot next to your name.{/if}{if ended(arc-the-golden-boot:your-boot)}He writes CHAMP over your name, then crosses it out.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "again",
+      "label": "\"Same again?\"",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "\"Same again.\" He writes both names and a zero under each.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "\"Leave it blank this year.\"",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "He writes TEAM instead, in capitals, and draws a boot under it.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "age>=20"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  }
+ ]
+}
