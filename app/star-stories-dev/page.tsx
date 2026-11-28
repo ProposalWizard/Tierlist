@@ -34,7 +34,7 @@ import { arcsOf, playEnding } from "@/lib/star/life/arcs";
 import { activityDone, cardLive, diceActivity, nodeLive, talkNode } from "@/lib/star/life/talk";
 import { sceneCtxFor } from "@/lib/star/life/storyCutscenes";
 import { buildMap, type MapNode, type StoryMap } from "@/lib/star/life/storyMap";
-import { fillClock, jumpTo, letPass, nextSteps, openNext, settleObjective, setupFor, storyCareer, type NextStep, type StorySetup } from "@/lib/star/life/storyPlay";
+import { fillClock, unearned, jumpTo, letPass, nextSteps, openNext, settleObjective, setupFor, storyCareer, type NextStep, type StorySetup } from "@/lib/star/life/storyPlay";
 import { lifeWeek } from "@/lib/star/life/people";
 import { lifeOf } from "@/lib/star/life/director";
 import { scrapbookOf } from "@/lib/star/life/scrapbook";
@@ -102,11 +102,13 @@ function optionsOf(v: StoryView | null, between: Between | null): string[] {
   if (!v) return [];
   if ((v.k === "talk" || v.k === "card") && !v.picked) return v.live.choices.filter((c) => !c.locked).map((c) => c.id);
   if (v.k === "invite") return ["attend", "send-apologies", "ignore"];
+  if (v.k === "ring") return ["answer", "ignore"];
   return [];
 }
 function stepIds(s: NextStep): string[] {
   if (s.kind === "objective") return ["met", "miss"];
   if (s.kind === "clock") return [`clock:${s.beat}`];
+  if (s.gate) return [`beat:${s.beat}`, `unearned:${s.beat}`];
   return s.offer && s.ignored ? [`beat:${s.beat}`, `pass:${s.beat}`] : [`beat:${s.beat}`];
 }
 
@@ -176,6 +178,7 @@ export default function StoriesPage() {
     if (between?.kind === "next") {
       const s = between.steps[0];
       if (s?.kind === "objective") { const id = Array.from(map.byId.keys()).find((k) => k.startsWith("o:") && (map.out.get(k) ?? []).some((e) => e.to === `h:${s.met}`)); return id ?? null; }
+      if (s?.kind === "beat" && s.gate && map.byId.has(`g:${s.beat}`)) return `g:${s.beat}`;
       if (between.first) return s?.kind === "beat" ? (map.byId.has(`of:${s.beat}`) ? `of:${s.beat}` : `h:${s.beat}`) : null;
       if (s?.kind === "beat" && s.offer && map.byId.has(`of:${s.beat}`)) return `of:${s.beat}`;
       return null; // the time skip: stay on the result, its lines to the next beats split out
@@ -187,6 +190,7 @@ export default function StoriesPage() {
     if (v.k === "activity") return has(`t:${v.b.beat}:${v.b.node}`);
     if (v.k === "card") return v.picked ? has(`r:${v.b.beat}:@${v.picked.choiceId}`) ?? has(`r:${v.b.beat}:${v.picked.choiceId}`) ?? hintNode.current : has(`t:${v.b.beat}:card`);
     if (v.k === "invite") return has(`inv:${v.b.beat}`);
+    if (v.k === "ring") return has(`ring:${v.b.beat}`);
     if (v.k === "cutscene") {
       const beat = v.play?.beat ?? (v.then && "b" in v.then ? v.then.b.beat : undefined);
       const last = path[path.length - 1];
@@ -324,6 +328,13 @@ export default function StoriesPage() {
     hintNode.current = a === "attend" ? null : `r:${view.b.beat}:@${a}`;
     story.inviteChoose(a);
   };
+  const ringChoose = (a: "answer" | "ignore") => {
+    if (view?.k !== "ring") return;
+    pushChoice(); markTried(current, a);
+    addLog(a === "answer" ? (view.b.event.template === "text-thread" ? "Open it" : "Pick up") : "Let it ring");
+    hintNode.current = a === "answer" ? null : `ring:${view.b.beat}`;
+    story.ringChoose(a);
+  };
   const activityResult = (res: Parameters<typeof story.activityResult>[0]) => {
     if (view?.k !== "activity" || !careerRef.current) return;
     const s = activityDone(careerRef.current, view.b, res);
@@ -339,6 +350,7 @@ export default function StoriesPage() {
     talkChoose: (id: string, t?: boolean) => live(() => talkChoose(id, t)),
     cardChoose: (id: string) => live(() => cardChoose(id)),
     inviteChoose: (a: string) => live(() => inviteChoose(a)),
+    ringChoose: (a: "answer" | "ignore") => live(() => ringChoose(a)),
     activityResult: (r: Parameters<typeof story.activityResult>[0]) => live(() => activityResult(r)),
     cutsceneDone: () => live(() => story.cutsceneDone()),
     next: () => live(() => story.next()),
@@ -390,6 +402,15 @@ export default function StoriesPage() {
     if (j.notices.length) setLog((l) => [...l, ...j.notices.map((n) => ({ id: logId.current++, node: current ?? "", beat: "", kind: "time" as const, text: `${n.title}: ${n.text}`, chips: (n.changes ?? []).map((x) => x.label) }))]);
     else if (step.gap > 0) setLog((l) => [...l, { id: logId.current++, node: current ?? "", beat: "", kind: "time", text: step.when, chips: [] }]);
     setBetween(null);
+    if (k === "unearned") {
+      const r = unearned(j.career, arcId, b, rng, facts);
+      if (!r) { setCareer(j.career); markBroken(`g:${b}`, "The earned gate has no ending for “never earned it”."); return; }
+      setCareer(r.career);
+      hintNode.current = `r:${b}:@unearned`;
+      addLog("Never earned it");
+      story.setView({ k: "card", b: r.live, live: { ...cardLive(r.career, r.live, facts), lines: [], choices: [] }, picked: { choiceId: "@unearned", result: r.result }, extras: r.extras, post: "empty-chair" });
+      return;
+    }
     if (k === "pass") {
       const r = letPass(j.career, arcId, b, rng, facts);
       if (!r) { markBroken(`of:${b}`, "Letting the offer pass did nothing (no ending for it)."); return; }
@@ -436,6 +457,7 @@ export default function StoriesPage() {
     if (view?.k === "talk" && !view.picked) talkChoose(id);
     else if (view?.k === "card" && !view.picked) cardChoose(id);
     else if (view?.k === "invite") inviteChoose(id);
+    else if (view?.k === "ring") ringChoose(id as "answer" | "ignore");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, between]);
   useEffect(() => {
@@ -534,7 +556,7 @@ export default function StoriesPage() {
     const v = view;
     if (!v) return;
     if ((v.k === "talk" || v.k === "card") && !v.picked) { const id = pickFor(current, optionsOf(v, null), walk); if (id) go(d.look, () => doChoice(id)); }
-    else if (v.k === "invite") { const id = pickFor(current, optionsOf(v, null), walk); if (id) go(d.look, () => doChoice(id)); }
+    else if (v.k === "invite" || v.k === "ring") { const id = pickFor(current, optionsOf(v, null), walk); if (id) go(d.look, () => doChoice(id)); }
     else if (v.k === "activity") go(d.game, () => { const c = careerRef.current; if (c) activityResult(diceActivity(c, v.b, v.activity, mulberry32(7))); });
     else if (v.k === "cutscene") go(d.cut, () => { if (viewRef.current === v) story.cutsceneDone(); });
     else go(d.after, () => { if (viewRef.current === v) story.next(); });
@@ -773,6 +795,16 @@ function BetweenCard({ arc, b, map, changed, onStep, onBack, onRestart, onClose,
             <button type="button" className="dd-ghost" onClick={() => onStep("miss")} data-step="miss">Missed it →</button>
           </div>
         </>
+      ) : main?.kind === "beat" && main.gate ? (
+        <>
+          <div className="when">{label(main)}</div>
+          <h2>🔒 {main.title}</h2>
+          <p>This beat only comes if you earned it with them. Did you?</p>
+          <div className="btns">
+            <button type="button" className="dd-main" onClick={() => onStep(`beat:${main.beat}`)} data-step={`beat:${main.beat}`}>Earned it →</button>
+            <button type="button" className="dd-ghost" onClick={() => onStep(`unearned:${main.beat}`)} data-step={`unearned:${main.beat}`}>Never earned it</button>
+          </div>
+        </>
       ) : main?.kind === "beat" && main.offer && main.ignored ? (
         <>
           <h2>✨ {main.title}</h2>
@@ -798,7 +830,7 @@ function BetweenCard({ arc, b, map, changed, onStep, onBack, onRestart, onClose,
           {b.steps.slice(1).map((s) => stepIds(s).map((id) => (
             <button key={id} type="button" className="sp-row" onClick={() => onStep(id)} data-step={id}>
               <span>{s.kind === "objective" ? "🎯" : s.kind === "clock" ? "⏳" : s.repeat ? "🔁" : "↪"}</span>
-              <span><b>{s.kind === "objective" ? (id === "met" ? "Objective met" : "Objective missed") : s.kind === "clock" ? `${s.label} fills` : `${id.startsWith("pass:") ? "Let it pass: " : s.repeat ? "Again: " : ""}${s.title}`}</b><small>{label(s)}</small></span>
+              <span><b>{s.kind === "objective" ? (id === "met" ? "Objective met" : "Objective missed") : s.kind === "clock" ? `${s.label} fills` : `${id.startsWith("pass:") ? "Let it pass: " : id.startsWith("unearned:") ? "Never earned: " : s.repeat ? "Again: " : ""}${s.title}`}</b><small>{label(s)}</small></span>
             </button>
           )))}
         </div>
@@ -817,7 +849,7 @@ function Others({ map, at, live, onPlay, between, arc }: { map: StoryMap; at: st
         {between.steps.flatMap((s) => stepIds(s).map((id) => {
           const beat = s.kind === "beat" ? s.beat : s.kind === "clock" ? s.beat : id === "met" && s.kind === "objective" ? s.met : s.kind === "objective" ? s.miss : "";
           const h = map.byId.get(`h:${beat}`);
-          return <OtherRow key={id} id={id} label={id.startsWith("pass:") ? "Let it pass" : id === "met" ? "Objective met" : id === "miss" ? "Objective missed" : s.kind === "beat" ? s.when : "Seasons pass"} to={h ?? null} map={map} onPlay={onPlay} arc={arc} />;
+          return <OtherRow key={id} id={id} label={id.startsWith("pass:") ? "Let it pass" : id.startsWith("unearned:") ? "Never earned it" : id === "met" ? "Objective met" : id === "miss" ? "Objective missed" : s.kind === "beat" ? s.when : "Seasons pass"} to={h ?? null} map={map} onPlay={onPlay} arc={arc} />;
         }))}
       </div>
     );

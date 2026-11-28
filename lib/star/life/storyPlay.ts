@@ -19,7 +19,8 @@ import type { FactOverride } from "./facts";
 import { arcById, beatOf } from "./arcBook";
 import { arcCtx, arcMoment, arcsOf, beatFrom, forceBeat, playEnding, LIFE_SEASON } from "./arcs";
 import { autoBeat } from "./talk";
-import { holds } from "./cond";
+import { allHold, holds } from "./cond";
+import { gateOf } from "./shapes";
 import { cloneLife, lifeOf } from "./director";
 import { lifeWeek } from "./people";
 import { SEASON_WEEKS } from "./sim";
@@ -242,7 +243,10 @@ export function storyCareer(arc: LifeArc, setup?: StorySetup): { career: CareerS
 // ── What comes next ────────────────────────────────────────────────────────
 
 export type NextStep =
-  | { kind: "beat"; beat: string; title: string; from: number; gap: number; when: string; main: boolean; repeat: boolean; offer: boolean; ignored?: string | null }
+  | { kind: "beat"; beat: string; title: string; from: number; gap: number; when: string; main: boolean; repeat: boolean; offer: boolean; ignored?: string | null;
+      /** An earned beat (story shapes, job L) whose people memory does not say you earned it yet: the player
+       *  chooses "earned it" (the beat plays) or "never earned it" (the gate's else closes the story). */
+      gate?: boolean }
   | { kind: "objective"; text: string; met: string; miss: string }
   | { kind: "clock"; beat: string; title: string; clock: string; label: string };
 
@@ -280,6 +284,7 @@ export function nextSteps(c: CareerState, arcId: string, facts?: FactOverride): 
       kind: "beat", beat: beat.id, title: beat.title, from: at, gap: at - now, when: gapWords(at - now),
       main: scheduled || !!beat.after?.beat || beat.n !== undefined, repeat: !!beat.repeat && fired.length > 0,
       offer: entry?.kind === "offer", ignored: entry?.kind === "offer" ? entry.ifIgnored ?? null : undefined,
+      gate: (() => { const g = gateOf(arc, beat.id); return !!g && !allHold(g.needs, ctx); })(),
     });
   }
   // the main line first (scheduled, then by when), side beats and repeats after
@@ -345,6 +350,16 @@ export function settleObjective(c: CareerState, arcId: string, met: boolean): { 
   const beat = met ? o.onMet : o.onMiss;
   run.s[beat] = lifeWeek(c);
   return { career: { ...c, life }, beat };
+}
+
+/** An earned beat you never earned: its gate's else plays and the story closes (as arcs.ts gateDeadlines does). */
+export function unearned(c: CareerState, arcId: string, beatId: string, rng: () => number, facts?: FactOverride) {
+  const arc = arcById(arcId);
+  const g = arc ? gateOf(arc, beatId) : undefined;
+  const o = g ? forceBeat(c, arcId, beatId) : null;
+  if (!g || !o) return null;
+  const live = { ...o.live, stage: "card" as const };
+  return { live, ...playEnding(o.career, live, "@unearned", { rng, facts }, { choice: { id: "@unearned", label: "", outcomes: [g.else] } as never, outs: [g.else] }) };
 }
 
 /** Open a beat as the player would meet it (time already moved). */

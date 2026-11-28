@@ -436,6 +436,9 @@ with the story's map under it (`StoryTree`): every element a node, every answer 
   `scripts/life/story-play-report.mjs` writes `docs/plans/story-play-report.md`.
 - `scripts/life/story-new-list.mjs` writes `storyNew.json` ("New tonight"): re-run after a batch lands.
 - What the page saves: only on the device (endings and parts seen, stories that broke). Nothing in a career.
+- Story shapes (job L) on the player: a phone story's first call rings first (map node "It rings": Pick up /
+  Let it ring; "back-worse" rings again colder), and an earned beat sits behind a gate (map node "Earned
+  it?": the player asks Earned it / Never earned it; never plays the gate's `else`, `storyPlay.ts unearned`).
 
 ## Places and things a story builds (job N, 28 Nov 2026)
 

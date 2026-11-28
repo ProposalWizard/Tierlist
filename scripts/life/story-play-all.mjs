@@ -36,7 +36,7 @@ async function load() {
   page = await ctx.newPage();
   errs = [];
   page.on("pageerror", (e) => errs.push(String(e).slice(0, 240)));
-  await page.goto(`${BASE}/star-stories-dev`, { waitUntil: "networkidle", timeout: 400000 });
+  await page.goto(`${BASE}/star-stories-dev`, { waitUntil: "domcontentloaded", timeout: 240000 });
   await page.waitForFunction(() => window.__sp, null, { timeout: 120000 });
   loads++;
 }
@@ -78,7 +78,7 @@ for (const [i, s] of list.entries()) {
     if (done.has(`${s.id}|${mode}`)) continue;
     let row;
     for (let attempt = 0; attempt < 4 && !row; attempt++) {
-      try { row = await play(s.id, mode); } catch (e) {
+      try { row = await Promise.race([play(s.id, mode), new Promise((_, no) => setTimeout(() => no(new Error("no answer from the page for 6 minutes")), 360000))]); } catch (e) {
         // the browser tab died (memory on a busy machine): a fresh one, and one more try
         if (attempt === 3) row = { arc: s.id, mode, secs: 0, end: null, broke: { where: "?", why: `the browser tab died four times (out of memory on a busy machine): ${String(e).slice(0, 120)}`, red: true, memory: true }, issues: [], errors: errs.slice(0, 4) };
         await new Promise((r) => setTimeout(r, 5000));

@@ -194,23 +194,45 @@ export function buildMap(arc: LifeArc): StoryMap {
       link(of, result(beat.id, entry.ifIgnored, outs, "You let it pass"), "reply", "Let it pass", "@pass");
       at = of;
     }
+    // Story shapes (job L): an earned beat waits behind a gate; a phone story's first call rings first.
+    const gate = arc.shape?.kind === "earned" && arc.shape.gate?.beat === beat.id ? arc.shape.gate : undefined;
+    if (gate) {
+      const g = `g:${beat.id}`;
+      add({ id: g, kind: "objective", beat: beat.id, title: "Earned it?", line: cut(gate.needs.map((n) => plain(n, arc)).join(" and "), 90), chips: [`Waits ${gate.waitSeasons} season${gate.waitSeasons === 1 ? "" : "s"}`] });
+      link(at, g, "flow");
+      link(g, result(beat.id, "@unearned", [gate.else], "Never earned it"), "reply", "Never earned it", "unearned");
+      at = g;
+    }
+    const rings = arc.shape?.kind === "phone" && beat === arc.beats[0] && (ev.template === "phone-call" || ev.template === "text-thread");
+    if (rings) {
+      const rg = `ring:${beat.id}`;
+      add({ id: rg, kind: "phone", beat: beat.id, who: ev.speaker, title: ev.template === "text-thread" ? "A text comes in" : "It rings", line: arc.shape?.ignored === "back-worse" ? "Let it ring and they ring again, colder" : "Let it ring and it never happens", chips: [] });
+      link(at, rg, at.startsWith("g:") ? "reply" : "flow", at.startsWith("g:") ? "Earned it" : undefined, at.startsWith("g:") ? "earned" : undefined);
+      const caller = ev.speaker ?? ev.cast[0]?.slot ?? arc.owner;
+      const gone: ArcOutcome = { text: ev.template === "text-thread" ? "You left it on read. No second text came." : "You let it ring out. They never rang again.", npc: [{ slot: caller, bond: -6 }], remember: [{ slot: caller, tag: "let-it-ring", strength: 2 }], snub: caller, arc: { end: "let-it-ring" } };
+      link(rg, result(beat.id, "@let-it-ring", [gone], "You let it ring"), "reply", "Let it ring", "ignore");
+      if (arc.shape?.ignored === "back-worse") link(rg, h, "time", "Rings again, 2-4 wks");
+      at = rg;
+    }
+    const pre = (x: string): [MapEdge["kind"], string | undefined, string | undefined] =>
+      x.startsWith("of:") ? ["reply", "Take it", "@take"] : x.startsWith("g:") ? ["reply", "Earned it", "earned"] : x.startsWith("ring:") ? ["reply", ev.template === "text-thread" ? "Open it" : "Pick up", "answer"] : ["flow", undefined, undefined];
     const bcs = known(beat.cutscene);
     const standalone = !!bcs && !ev.talk && ev.choices.length === 1;
     if (bcs) {
       const cs = `cs:${beat.id}`;
       add({ id: cs, kind: "cutscene", beat: beat.id, cutscene: bcs, title: sceneName(bcs), line: standalone ? "A cut scene on its own" : "Opens the beat", chips: [] });
-      link(at, cs, at.startsWith("of:") ? "reply" : "flow", at.startsWith("of:") ? "Take it" : undefined, at.startsWith("of:") ? "@take" : undefined);
+      link(at, cs, ...pre(at));
       at = cs;
     }
     if (standalone) {
       const ch = ev.choices[0];
-      link(at, result(beat.id, ch.id, ch.outcomes, plain(ch.label, arc)), "flow");
+      link(at, result(beat.id, ch.id, ch.outcomes, plain(ch.label, arc)), ...pre(at));
       continue;
     }
     if (entry?.kind === "invite") {
       const inv = `inv:${beat.id}`;
       add({ id: inv, kind: "invite", beat: beat.id, title: "An invitation", line: cut(plain(entry.text, arc), 100), chips: [] });
-      link(at, inv, "flow");
+      link(at, inv, ...pre(at));
       at = inv;
       for (const a of ["send-apologies", "ignore"]) {
         const end = a === "ignore" ? "@ignore" : "@send-apologies";
@@ -232,14 +254,16 @@ export function buildMap(arc: LifeArc): StoryMap {
           gameScreen: beat.stage === "screen" ? beat.gameScreen : undefined, mode: node.activity?.mode,
         });
       }
-      starts.forEach((s, i) => link(at, nid(s), at.startsWith("of:") ? "reply" : at.startsWith("inv:") ? "reply" : "flow",
-        at.startsWith("of:") ? "Take it" : at.startsWith("inv:") ? (entry?.labels?.attend ?? "Go") : starts.length > 1 ? (i ? "else" : "if") : undefined,
-        at.startsWith("of:") ? "@take" : at.startsWith("inv:") ? "attend" : undefined));
+      starts.forEach((s, i) => {
+        const [k, l, ch] = pre(at);
+        if (at.startsWith("inv:")) link(at, nid(s), "reply", entry?.labels?.attend ?? "Go", "attend");
+        else link(at, nid(s), k, l ?? (starts.length > 1 ? (i ? "else" : "if") : undefined), ch);
+      });
       for (const [id, node] of Object.entries(t.nodes)) wireNode(beat.id, id, node, nid, t.ends);
     } else if (!entry || entry.kind !== "invite") {
       const card = `t:${beat.id}:card`;
       add({ id: card, kind: beat.stage === "phone" ? "phone" : beat.stage === "screen" && beat.gameScreen !== "game" ? "screen" : "card", beat: beat.id, who: ev.speaker, title: cut(plain(beat.title, arc), 40), line: cut(plain(ev.setup.join(" "), arc), 110), chips: beat.gameScreen && beat.stage === "screen" ? [screenWord(beat.gameScreen)] : [], gameScreen: beat.stage === "screen" ? beat.gameScreen : undefined });
-      link(at, card, at.startsWith("of:") ? "reply" : "flow", at.startsWith("of:") ? "Take it" : undefined, at.startsWith("of:") ? "@take" : undefined);
+      link(at, card, ...pre(at));
       for (const ch of ev.choices) {
         const r = result(beat.id, ch.id, ch.outcomes, plain(ch.label, arc));
         const cs = ch.outcomes.map((o) => known(o.cutscene)).find(Boolean);
