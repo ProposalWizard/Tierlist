@@ -152,7 +152,7 @@
         {
          "id": "luck",
          "label": "\"Is that bad luck?\"",
-         "tone": "nervous",
+         "tone": "humble",
          "goto": "l1"
         },
         {

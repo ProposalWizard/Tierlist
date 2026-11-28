@@ -1,0 +1,605 @@
+{
+ "id": "arc-the-ball-in-the-loft",
+ "title": "The ball in the loft",
+ "owner": "legend",
+ "summary": "The club legend kept goal through the lean years and still counts the crowd from his seat every match. In his loft is the ball from the worst derby defeat of his life. He kept it to remember. He'd like to see it go in the bin, but only after you win a derby.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "funny",
+   "sad",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.1,
+  "tier": "very-rare",
+  "stage": "any",
+  "when": [
+   "club:manchester-city",
+   "age>=19"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "down": 0,
+  "derby": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "in-the-bin",
+   "title": "In the bin",
+   "text": "The ball from the old keeper's worst derby went in the wheelie bin on a Tuesday night. He wheeled it to the kerb himself."
+  },
+  {
+   "id": "on-the-mantel",
+   "title": "On the mantel",
+   "text": "The ball from the old keeper's worst derby came down from the loft and went on his mantelpiece. He says it's not so bad to look at now."
+  },
+  {
+   "id": "still-in-the-loft",
+   "title": "Still in the loft",
+   "text": "The ball from the worst derby is still in the old keeper's loft. Next year, he says."
+  }
+ ],
+ "promises": {
+  "p-loft": {
+   "id": "p-loft",
+   "to": "legend",
+   "text": "Help him get the ball down from his loft on Sunday",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "lf-2-loft",
+    "ends": [
+     "up"
+    ]
+   },
+   "dueText": "Sunday morning, his house",
+   "kept": {
+    "text": "You said you'd help him get the ball down from the loft, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "went-up-my-loft",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd help him with the loft on Sunday.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "left-me-up-the-ladder",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "lf-1-count",
+   "title": "The count",
+   "n": 1,
+   "event": {
+    "id": "arc-lf-1-count",
+    "title": "The count",
+    "category": "legend",
+    "place": "stadium:directors-box",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "After the game, the lounge. {legend.name}, keeper through the lean years, has a notebook open. \"Forty-one thousand three hundred and twelve. Give or take a steward.\" He's counted the crowd every match since he stopped."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "legend",
+       "say": [
+        "\"Biggest I let in was six. A derby. Their place. I kept the ball. Took it off the ref.\"{if book('derby-winner')} \"You've won one somewhere. So you know.\"{/if}",
+        "\"It's in my loft. Thirty-odd years. I'd like it in the bin. But only after we beat them, with you on the pitch.\""
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "\"Let's get it down Sunday, ready.\"",
+         "tone": "kind",
+         "end": "help",
+         "promise": "p-loft"
+        },
+        {
+         "id": "deal",
+         "label": "\"Deal. Win the derby, bin the ball.\"",
+         "tone": "confident",
+         "end": "deal"
+        },
+        {
+         "id": "why",
+         "label": "\"Why keep it at all?\"",
+         "tone": "calm",
+         "goto": "n2"
+        }
+       ]
+      },
+      "n2": {
+       "who": "legend",
+       "say": [
+        "\"So I'd never get comfy.\" He closes the notebook. \"Thirty years is comfy enough.\""
+       ],
+       "replies": [
+        {
+         "id": "help",
+         "label": "\"I'll help you get it down on Sunday.\"",
+         "tone": "kind",
+         "end": "help",
+         "promise": "p-loft"
+        },
+        {
+         "id": "deal",
+         "label": "\"We'll beat them. Then it goes.\"",
+         "tone": "confident",
+         "end": "deal"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "help": [
+       {
+        "text": "\"Bring a torch. The light's gone up there.\" He writes your name in the notebook, under the crowd.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ]
+       }
+      ],
+      "deal": [
+       {
+        "text": "He shakes on it. Keeper's hands, still. \"I'll keep the bin empty.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 3
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The old keeper is counting the crowd"
+  },
+  {
+   "id": "lf-2-loft",
+   "title": "The loft",
+   "after": {
+    "beat": "lf-1-count",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-lf-2-loft",
+    "title": "The loft",
+    "category": "legend",
+    "place": "home:loft",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Sunday. A semi in the suburbs, the loft hatch open, a ladder that wobbles. Up there, behind the Christmas decorations: an old leather ball, deflated, with the score written on it in biro."
+    ],
+    "choices": [
+     {
+      "id": "up",
+      "label": "Go up the ladder and pass it down.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You pass it down. He holds it like it might go off. It goes in a carrier bag by the back door. \"Ready,\" he says.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "down": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Ring him: you've pulled something.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "He goes up the ladder on his own, at seventy, and comes down without it. \"Too dark,\" he texts.",
+        "effects": {
+         "team": -1
+        },
+        "promiseBroken": [
+         "p-loft"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Sunday morning, his loft"
+  },
+  {
+   "id": "lf-3-derby",
+   "title": "The derby",
+   "n": 2,
+   "after": {
+    "beat": "lf-1-count",
+    "weeks": [
+     1,
+     40
+    ]
+   },
+   "event": {
+    "id": "arc-lf-3-derby",
+    "title": "The derby",
+    "category": "legend",
+    "place": "stadium:pitch",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "derby",
+      "lastWon"
+     ]
+    },
+    "setup": [
+     "Derby day, and you've won it. In the stand, in his usual seat, {legend.short} has stopped counting the crowd."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "At the whistle, look for him in the stand.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He isn't counting any more. He's stood up with both arms in the air and the notebook on the floor.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "derby": "won"
+         }
+        },
+        "book": {
+         "tag": "won-the-derby-for-the-keeper",
+         "strength": 3
+        }
+       }
+      ]
+     },
+     {
+      "id": "tunnel",
+      "label": "Get straight down the tunnel.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "Your phone has one text when you get to it: \"BIN NIGHT TUESDAY.\"",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "derby": "won"
+         }
+        },
+        "book": "won-the-derby-for-the-keeper"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Win a derby with him in the stand"
+  },
+  {
+   "id": "lf-4-bin",
+   "title": "Bin night",
+   "n": 3,
+   "after": {
+    "beat": "lf-1-count",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-lf-4-bin",
+    "title": "Bin night",
+    "category": "legend",
+    "place": "home:driveway",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. {legend.short} rings. \"It's Tuesday. Bin night.\"",
+     "{if arc.derby=='won'}\"You won the derby. I've had a year to think about it.\"{/if}{if !arc.derby=='won'}\"We still haven't won one. But I've been thinking.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "bin",
+      "label": "Go round. Put it in the bin together.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.derby=='won'",
+        "text": "He wheels the bin to the kerb himself, opens the lid, and drops it in. Thirty-odd years. He stands there a minute in his slippers, then says, \"Tea?\"",
+        "effects": {
+         "fans": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "binned-my-ball",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-bin"
+        },
+        "book": {
+         "tag": "ball-in-the-bin",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "legend",
+          "line": "\"Counted the crowd today. Didn't think about that ball once. {legend.signoff}\""
+         }
+        },
+        "unlock": "legends-lounge"
+       },
+       {
+        "if": "arc.down==1",
+        "text": "He gets the bag to the bin and stops. Then he drops it in anyway. \"Thirty years is long enough. You can win me one next year.\" He stands there in his slippers, then says, \"Tea?\"",
+        "effects": {
+         "fans": 2,
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "binned-my-ball",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-bin"
+        },
+        "book": "ball-in-the-bin",
+        "unlock": "legends-lounge"
+       },
+       {
+        "text": "He gets the bag to the bin and stops. \"Not yet. We haven't won one.\" The ball goes back in the loft.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "kept-my-ball",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "still-in-the-loft"
+        }
+       }
+      ]
+     },
+     {
+      "id": "mantel",
+      "label": "\"Don't bin it. Put it on the mantel.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.down==1 || arc.derby=='won'",
+        "text": "He thinks about it. It goes on the mantelpiece between a clock and his wedding photo. \"Doesn't look so bad down here,\" he says. It doesn't.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "ball-on-my-mantel",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-the-mantel"
+        }
+       },
+       {
+        "text": "\"It's still up there. I never got it down.\" He doesn't sound like he's going to.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "kept-my-ball",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "still-in-the-loft"
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "\"Leave it another year.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"Another year, then.\" He hangs up. You picture him at the bottom of the loft ladder, looking up.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "kept-my-ball",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "still-in-the-loft"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, a ball in a carrier bag"
+  }
+ ]
+}

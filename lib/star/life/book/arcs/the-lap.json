@@ -152,7 +152,7 @@
         {
          "id": "jog",
          "label": "\"I'll race you round.\"",
-         "tone": "funny",
+         "tone": "confident",
          "end": "yes",
          "promise": "p-lap"
         },
@@ -369,7 +369,7 @@
      {
       "id": "listen",
       "label": "Ask him how a keeper reads you.",
-      "tone": "curious",
+      "tone": "calm",
       "outcomes": [
        {
         "text": "\"You look at the corner before you hit it. Every time. A keeper stood here would have you.\" You don't, after that. Not as much.",
@@ -394,7 +394,7 @@
      {
       "id": "gloves",
       "label": "Try the gloves on.",
-      "tone": "funny",
+      "tone": "confident",
       "outcomes": [
        {
         "text": "They crack when you bend your fingers. He laughs till he has to sit down. \"They were like that in '74 and all.\"",

@@ -1,0 +1,700 @@
+{
+ "id": "arc-the-hill-run",
+ "title": "The hill run",
+ "owner": "legend",
+ "summary": "Pre-season. The whole squad runs up the hill behind the training ground, and the last man buys fish and chips for everyone. The club legend, a hard old midfielder, stands at the top with a stopwatch. In the chip shop he takes the seat facing the door, the way he always has.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "squad"
+  ],
+  "tone": [
+   "funny",
+   "tense",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.25,
+  "careers": 0.6,
+  "tier": "uncommon",
+  "stage": "any",
+  "when": [
+   "club:leeds-united",
+   "clubApps<=10"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "lad",
+   "pick": "squad",
+   "order": "youngest"
+  }
+ ],
+ "vars": {
+  "place": "none",
+  "paid": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "back-to-the-door",
+   "title": "His back to the door",
+   "text": "In the chip shop the hard old midfielder sat down next to you with his back to the door, for the first time anybody can remember."
+  },
+  {
+   "id": "first-up",
+   "title": "First up",
+   "text": "You were first up the hill behind the training ground. Your time is written on the wall of the chip shop."
+  },
+  {
+   "id": "last-up",
+   "title": "Last up",
+   "text": "You came last up the hill and bought fish and chips for thirty-one. The receipt is on the chip shop wall."
+  },
+  {
+   "id": "middle-of-the-pack",
+   "title": "Middle of the pack",
+   "text": "You came up the hill in the middle, like most men do. The chip shop by the ring road knows your order."
+  }
+ ],
+ "promises": {
+  "p-chips": {
+   "id": "p-chips",
+   "to": "lad",
+   "text": "Pay for the young lad's share of the fish and chips",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "hr-2-chippy",
+    "ends": [
+     "pay"
+    ]
+   },
+   "dueText": "Friday, the chip shop",
+   "kept": {
+    "text": "You told the young lad you'd cover him at the chip shop, and you did.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": 6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "paid-my-chips",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the young lad you'd cover his chips.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "left-me-to-pay",
+      "strength": 2
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "hr-1-hill",
+   "title": "The hill",
+   "n": 1,
+   "event": {
+    "id": "arc-hr-1-hill",
+    "title": "The hill",
+    "category": "club",
+    "place": "compound:hill",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Pre-season, day one. Behind the training ground there's a hill you can't see the top of from the bottom. {legend.name} is up there already with a stopwatch round his neck, seventy-six and not out of breath."
+    ],
+    "talk": {
+     "start": "h1",
+     "nodes": {
+      "h1": {
+       "who": "legend",
+       "say": [
+        "\"Once up. Last man buys fish and chips for everybody. That's thirty-one fish suppers.\"{if ended(arc-the-hill)} He looks at you. \"You've done a hill before, somewhere. Doesn't count here.\"{/if}",
+        "{lad.short}, seventeen, looks like he's going to be sick before he's started."
+       ],
+       "replies": [
+        {
+         "id": "win",
+         "label": "\"I won't be last.\"",
+         "tone": "confident",
+         "end": "race",
+         "var": {
+          "place": "racing"
+         }
+        },
+        {
+         "id": "lad",
+         "label": "Tell {lad.short} you'll cover his chips if he's last.",
+         "tone": "kind",
+         "end": "cover",
+         "promise": "p-chips",
+         "var": {
+          "place": "with-lad"
+         }
+        },
+        {
+         "id": "pace",
+         "label": "\"I'll pace myself. It's day one.\"",
+         "tone": "calm",
+         "end": "race",
+         "var": {
+          "place": "paced"
+         }
+        }
+       ]
+      }
+     },
+     "ends": {
+      "race": [
+       {
+        "text": "{legend.short} clicks the stopwatch. \"Go on, then.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 1
+         }
+        ]
+       }
+      ],
+      "cover": [
+       {
+        "text": "{lad.short} looks at you like you've given him a kidney. {legend.short} saw it. He doesn't say anything, but he saw.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 5
+         },
+         {
+          "slot": "legend",
+          "respect": 3
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "Pre-season: the hill behind the training ground"
+  },
+  {
+   "id": "hr-3-run",
+   "title": "Up the hill",
+   "n": 2,
+   "after": {
+    "beat": "hr-1-hill",
+    "weeks": [
+     0,
+     0
+    ]
+   },
+   "event": {
+    "id": "arc-hr-3-run",
+    "title": "Up the hill",
+    "category": "club",
+    "place": "compound:hill",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Thirty-one men and one hill. The first fifty yards are fine. Then it gets steep, and then it gets steeper, and then somebody is sick in a hedge."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go for the top. Everything.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "chance": 0.4,
+        "text": "You're first up. Lungs on fire. {legend.short} clicks the watch and writes the time on his hand. \"Not bad. I did it faster in boots.\"",
+        "effects": {
+         "team": 4,
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "place": "first"
+         }
+        },
+        "book": {
+         "tag": "first-up-the-hill",
+         "strength": 2
+        }
+       },
+       {
+        "chance": 0.4,
+        "text": "Middle of the pack, then you go at the bend and hang on. Ninth. Nobody remembers ninth.",
+        "effects": {
+         "team": 2
+        },
+        "arc": {
+         "set": {
+          "place": "middle"
+         }
+        }
+       },
+       {
+        "chance": 0.2,
+        "text": "You go too early. By the bend you're walking. By the top you're last, and thirty men are chanting \"chips\".",
+        "effects": {
+         "team": 3,
+         "moneyWeeks": -0.5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "place": "last"
+         }
+        },
+        "book": {
+         "tag": "last-up-the-hill",
+         "strength": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "label": "Stay with {lad.short}. Get him up.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You run it with him, a yard behind, talking him up it. He's second last. You're last, by a yard, on purpose. {legend.short} saw that too.",
+        "effects": {
+         "team": 5,
+         "moneyWeeks": -0.5
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10
+         },
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "came-last-for-the-lad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "place": "last"
+         }
+        },
+        "book": {
+         "tag": "last-up-the-hill",
+         "strength": 3
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "Thirty-one men and one hill"
+  },
+  {
+   "id": "hr-2-chippy",
+   "title": "The chip shop",
+   "after": {
+    "beat": "hr-3-run",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-hr-2-chippy",
+    "title": "The chip shop",
+    "category": "club",
+    "place": "town:chip-shop",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Friday. The chip shop by the ring road, thirty-one men in it and a queue out of the door. {legend.short} has the corner seat, facing the door, as always. He never sits with his back to one."
+    ],
+    "choices": [
+     {
+      "id": "pay",
+      "label": "Pay for {lad.short}'s supper, like you said.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "{lad.short} tries to stop you. You don't let him. {legend.short} watches over his fish.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "paid": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "Let the last man pay. That's the rule.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "{if arc.place=='last'}You're last. You pay for everyone anyway.{/if}{if !arc.place=='last'}{lad.short} pays his own, counting coins.{/if}",
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "set": {
+          "paid": 0
+         }
+        },
+        "promiseBroken": [
+         "p-chips"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "Friday, the chip shop"
+  },
+  {
+   "id": "hr-4-door",
+   "title": "The seat by the door",
+   "n": 3,
+   "after": {
+    "beat": "hr-1-hill",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-hr-4-door",
+    "title": "The seat by the door",
+    "category": "club",
+    "place": "town:chip-shop",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. Pre-season, the hill, the chip shop. {legend.short} comes in last, after the stopwatch. There's one seat left, at your table, with its back to the door.",
+     "{if mem(legend,'came-last-for-the-lad')}He looks at you, then at the seat.{/if}{if !mem(legend,'came-last-for-the-lad')}He looks at the seat like it's a penalty against him.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "offer",
+      "label": "Stand up. Give him your seat, facing the door.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "mem(legend,'came-last-for-the-lad') || arc.paid==1",
+        "text": "He shakes his head and sits in the other one, his back to the door, for the first time anybody can remember. He eats his fish and doesn't look round once.",
+        "effects": {
+         "team": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-with-my-back-to-the-door",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "back-to-the-door"
+        },
+        "book": {
+         "tag": "back-to-the-door",
+         "strength": 3
+        },
+        "unlock": "old-boot-room"
+       },
+       {
+        "if": "arc.place=='first'",
+        "text": "He takes your seat. \"Ta.\" He eats facing the door. It's still something.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-door-seat",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "first-up"
+        },
+        "book": {
+         "tag": "first-up-the-hill",
+         "strength": 3
+        }
+       },
+       {
+        "if": "arc.place=='last'",
+        "text": "He takes your seat. \"Ta.\" The chip shop owner puts last year's receipt up on the wall, your name at the bottom.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-door-seat",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "last-up"
+        }
+       },
+       {
+        "text": "He takes your seat. \"Ta.\" He eats facing the door and asks how you got on. \"Ninth? Ninth's honest.\"",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-door-seat",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "middle-of-the-pack"
+        }
+       }
+      ]
+     },
+     {
+      "id": "stay",
+      "label": "Stay put. He can stand.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.place=='first'",
+        "text": "He stands. He eats his fish standing up by the door, watching it, and calls you soft all the way through.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 1,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "first-up"
+        },
+        "book": {
+         "tag": "first-up-the-hill",
+         "strength": 3
+        }
+       },
+       {
+        "if": "arc.place=='last'",
+        "text": "He stands. He eats his fish standing up by the door and tells the shop you bought the chips last year, loudly, twice.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "made-me-stand",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "end": "last-up"
+        },
+        "book": {
+         "tag": "last-up-the-hill",
+         "strength": 3
+        }
+       },
+       {
+        "text": "He stands by the door with his fish and tells the shop you finished ninth, which he says is the most forgettable place in football.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "made-me-stand",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "end": "middle-of-the-pack"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "A season on, the hill again"
+  }
+ ]
+}

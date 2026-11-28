@@ -22,5 +22,14 @@
   "touched-the-stub": { "code": "stub", "line": "Carried an old legend's final ticket stub to a European night." },
   "stub-on-the-shelf": { "code": "shlf", "line": "Put the old ticket stub on the empty trophy shelf." },
   "borrowed-tea-towel": { "code": "ttwl", "line": "Took an old legend's tea towel to a European night." },
-  "centre-spot-earth": { "code": "spot", "line": "Dug earth from the old ground's centre spot." }
+  "centre-spot-earth": { "code": "spot", "line": "Dug earth from the old ground's centre spot." },
+  "ironed-laces": { "code": "lace", "line": "Learned to iron your laces from an old left back." },
+  "conducted-the-crowd": { "code": "cond", "line": "Conducted the crowd after a goal, the old playmaker's way." },
+  "sang-the-aria": { "code": "aria", "line": "Sang the old playmaker's aria in the canteen and got a ten." },
+  "won-the-derby-for-the-keeper": { "code": "wdfk", "line": "Won a derby with the old keeper watching from his seat." },
+  "ball-in-the-bin": { "code": "binn", "line": "Binned the ball from the old keeper's worst derby." },
+  "pigeon-named-for-you": { "code": "pgnf", "line": "A racing pigeon has your name on its ring." },
+  "first-up-the-hill": { "code": "fuph", "line": "First up the hill behind the training ground." },
+  "last-up-the-hill": { "code": "luph", "line": "Last up the hill: fish and chips for everyone." },
+  "back-to-the-door": { "code": "door", "line": "The old hard man sat with his back to the door next to you." }
 }

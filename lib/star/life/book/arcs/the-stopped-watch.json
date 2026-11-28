@@ -145,7 +145,7 @@
         {
          "id": "why",
          "label": "\"Why not get it mended?\"",
-         "tone": "curious",
+         "tone": "calm",
          "goto": "w2"
         },
         {
@@ -193,7 +193,7 @@
         {
          "id": "wary",
          "label": "\"That's a lot of pressure, that.\"",
-         "tone": "nervous",
+         "tone": "humble",
          "end": "deal"
         }
        ]

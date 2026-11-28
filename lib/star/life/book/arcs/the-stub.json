@@ -168,7 +168,7 @@
         {
          "id": "lion",
          "label": "\"I'll rub the lion on the stairs instead.\"",
-         "tone": "funny",
+         "tone": "confident",
          "goto": "s2"
         },
         {

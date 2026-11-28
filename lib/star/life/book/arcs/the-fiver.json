@@ -157,7 +157,7 @@
         {
          "id": "you",
          "label": "\"Give him it yourself!\"",
-         "tone": "funny",
+         "tone": "confident",
          "end": "you"
         },
         {
@@ -292,7 +292,7 @@
      {
       "id": "joke",
       "label": "\"Spent it on a sandwich.\"",
-      "tone": "funny",
+      "tone": "confident",
       "outcomes": [
        {
         "text": "His face goes white, then he sees you grinning. \"Never, ever do that to an old man.\"",
@@ -353,7 +353,7 @@
      {
       "id": "give",
       "label": "Hand it over. Make a show of it.",
-      "tone": "funny",
+      "tone": "confident",
       "outcomes": [
        {
         "text": "You unfold it in front of both teams. He holds it up to the light. Somebody films it. By half-time it's everywhere: \"Fifty years late. No interest.\"",

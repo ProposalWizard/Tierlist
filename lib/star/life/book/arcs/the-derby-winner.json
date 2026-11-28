@@ -154,7 +154,7 @@
         {
          "id": "tues",
          "label": "\"You told me Tuesday. And the Tuesday before.\"",
-         "tone": "funny",
+         "tone": "confident",
          "goto": "d2",
          "var": {
           "heard": "yes"
@@ -196,7 +196,7 @@
         {
          "id": "mam",
          "label": "\"My mam would kill me.\"",
-         "tone": "funny",
+         "tone": "confident",
          "end": "mam"
         },
         {
@@ -451,7 +451,7 @@
      {
       "id": "mam",
       "label": "Ring your mam.",
-      "tone": "warm",
+      "tone": "kind",
       "outcomes": [
        {
         "text": "{mum.short} screams down the phone. Then she asks if you've rung the old man yet, because he rang her.",

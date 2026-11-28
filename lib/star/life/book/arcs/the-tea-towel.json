@@ -150,7 +150,7 @@
         {
          "id": "what",
          "label": "\"What's on the wall?\"",
-         "tone": "curious",
+         "tone": "calm",
          "goto": "t2"
         },
         {
@@ -342,7 +342,7 @@
      {
       "id": "hang",
       "label": "Hang it on your peg in the dressing room.",
-      "tone": "funny",
+      "tone": "confident",
       "outcomes": [
        {
         "text": "The lads take the mickey for ten minutes and then stop, because one of them reads the date on it out loud. Nobody touches it after that.",
@@ -390,7 +390,7 @@
      {
       "id": "wipe",
       "label": "Use it to wipe your boots. It's a tea towel.",
-      "tone": "funny",
+      "tone": "confident",
       "outcomes": [
        {
         "text": "You wipe one boot before you remember whose it is. There's a black mark across the left-back now. You'll have to tell him.",

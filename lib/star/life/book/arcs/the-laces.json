@@ -1,0 +1,594 @@
+{
+ "id": "arc-the-laces",
+ "title": "The laces",
+ "owner": "legend",
+ "summary": "The club legend, a neat old left back, irons his own laces. He notices yours are twisted and frayed, and asks you round on Thursday with your boots. A season on, before a cup tie, a parcel comes with a pair of laces in it, pressed flat.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "squad"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:arsenal",
+   "age>=18"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "lad",
+   "pick": "squad",
+   "order": "youngest"
+  }
+ ],
+ "vars": {
+  "ironed": 0,
+  "snap": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "ironed-laces",
+   "title": "Ironed laces",
+   "text": "You iron your laces before every big game now, flat and white, the way an old left back showed you on his ironing board."
+  },
+  {
+   "id": "pass-it-on",
+   "title": "Passed on",
+   "text": "You showed the youngest lad in the squad how to iron his laces. He thought you were mad. He does it now."
+  },
+  {
+   "id": "frayed",
+   "title": "Frayed",
+   "text": "Your laces are still twisted. The old left back looks at your feet every time he sees you, and says nothing."
+  }
+ ],
+ "promises": {
+  "p-iron": {
+   "id": "p-iron",
+   "to": "legend",
+   "text": "Take your boots round to his on Thursday at seven",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "lc-2-board",
+    "ends": [
+     "iron"
+    ]
+   },
+   "dueText": "Thursday, seven o'clock, his kitchen",
+   "kept": {
+    "text": "You said you'd bring your boots round on Thursday, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "came-for-the-ironing",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd bring your boots round on Thursday.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "left-the-iron-on",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "lc-1-feet",
+   "title": "Your laces",
+   "n": 1,
+   "event": {
+    "id": "arc-lc-1-feet",
+    "title": "Your laces",
+    "category": "club",
+    "place": "compound:corridor",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} is in the marble corridor under the old team photos, in a pressed shirt. He isn't looking at your face. He's looking at your feet."
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "legend",
+       "say": [
+        "\"Your laces are twisted. Both boots. And frayed at the ends.\"{if book('clay-tray-cracked')} \"They had you press your boot in clay up north, I heard. Hope the laces were done.\"{/if}",
+        "\"I iron mine. Have done since I was seventeen. A flat lace sits flat on the foot. Thursday, seven, bring your boots.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Thursday. I'll bring them.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-iron"
+        },
+        {
+         "id": "laugh",
+         "label": "\"You iron your laces?\"",
+         "tone": "confident",
+         "goto": "l2"
+        },
+        {
+         "id": "no",
+         "label": "\"They're just laces.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "l2": {
+       "who": "legend",
+       "say": [
+        "\"Every pair. Every game. Twelve seasons at left back and I never once tripped over my own feet.\" He's not joking."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on then. Thursday.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-iron"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll pass, thanks.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Seven. Bring both pairs.\" He writes the address on a card in fountain pen.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ]
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Nothing is just anything.\" He walks off. His laces are flat as ribbons.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "said-just-laces",
+          "strength": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "The legend is looking at your boots"
+  },
+  {
+   "id": "lc-2-board",
+   "title": "The ironing board",
+   "after": {
+    "beat": "lc-1-feet",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-lc-2-board",
+    "title": "The ironing board",
+    "category": "club",
+    "place": "home:legends-kitchen",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Thursday, seven. A flat with every surface clear. An ironing board already up in the kitchen, the iron hissing, a damp tea towel folded beside it."
+    ],
+    "choices": [
+     {
+      "id": "iron",
+      "label": "Hand him your laces.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Damp cloth, iron, two passes each side. Twenty minutes for four laces. They come out flat and stiff as card. \"Now lace them flat. No twists. Ever.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "ironed": 1
+         }
+        },
+        "train": {
+         "technique": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Text: training ran over.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "He irons a pair of his own instead, to keep the iron busy, and puts it away at eight.",
+        "effects": {
+         "team": -1
+        },
+        "promiseBroken": [
+         "p-iron"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "Thursday, seven, his kitchen"
+  },
+  {
+   "id": "lc-3-snap",
+   "title": "The lace",
+   "n": 2,
+   "after": {
+    "beat": "lc-1-feet",
+    "weeks": [
+     3,
+     20
+    ]
+   },
+   "event": {
+    "id": "arc-lc-3-snap",
+    "title": "The lace",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "A big game, a big crowd. Twenty minutes in you go to strike it and feel the boot move on your foot.",
+     "{if arc.ironed==1}The lace is fine. Flat, tight, still pressed. It was the stud.{/if}{if arc.ironed==0}The lace has snapped at the frayed bit. You play ten minutes with it flapping.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Play on and fix it at half-time.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You fix it at half-time.{if arc.ironed==0} The kit man has to give you a new lace. It's white and long and twisted by the second half.{/if}",
+        "effects": {
+         "team": 2
+        },
+        "arc": {
+         "set": {
+          "snap": "played"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "stop",
+      "label": "Stop and fix it now.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You stop by the touchline and the crowd groans. Thirty seconds. In the stand an old left back looks at his watch.",
+        "effects": {
+         "fans": -1,
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "snap": "stopped"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "A big game, and your lace goes"
+  },
+  {
+   "id": "lc-4-parcel",
+   "title": "The parcel",
+   "n": 3,
+   "after": {
+    "beat": "lc-1-feet",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-lc-4-parcel",
+    "title": "The parcel",
+    "category": "club",
+    "place": "compound:dressing-room",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. Cup tie week. A small parcel on your peg, brown paper, string. Inside, a pair of white laces pressed flat as paper, and a card in fountain pen: \"Flat. No twists. {legend.initial}.\"",
+     "{lad.short}, the youngest, is staring at them. His laces are a disgrace."
+    ],
+    "choices": [
+     {
+      "id": "wear",
+      "label": "Lace up with his laces.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.ironed==1",
+        "text": "They sit flat on your foot like they were drawn on. You play the cup tie in them and never think about your feet once, which is the point.",
+        "effects": {
+         "fans": 3,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wore-my-laces",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "ironed-laces"
+        },
+        "book": {
+         "tag": "ironed-laces",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Saw you on the telly. Laces flat. Good. {legend.signoff}\""
+         }
+        },
+        "train": {
+         "technique": 1
+        }
+       },
+       {
+        "text": "They sit flat for one half. Then you've laced them crossed, the way you always do, and the left one twists. He'll have seen it.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "twisted-my-laces",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "frayed"
+        }
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "label": "Give the laces to {lad.short}. Show him how.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You borrow the kit man's iron and a damp towel and do the lad's other pair in front of him. He thinks you're mad. Next week he's doing them himself.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 8
+         },
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "passed-on-the-laces",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "pass-it-on"
+        },
+        "book": "ironed-laces"
+       }
+      ]
+     },
+     {
+      "id": "bin",
+      "label": "Put them in your bag. You're not ironing laces.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "They stay in the bag, flat and white. Your laces stay twisted. At the next game he's in the stand looking at your feet.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "twisted-my-laces",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "frayed"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "A season on, before a cup tie, a parcel"
+  }
+ ]
+}

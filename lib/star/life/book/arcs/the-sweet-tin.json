@@ -411,7 +411,7 @@
      {
       "id": "eat",
       "label": "Eat it yourself. You earned it.",
-      "tone": "funny",
+      "tone": "confident",
       "outcomes": [
        {
         "text": "It's three years old and tastes of dust. {kitman.short} watches you chew it and says nothing at all.",

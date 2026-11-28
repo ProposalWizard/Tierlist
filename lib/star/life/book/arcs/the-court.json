@@ -480,7 +480,7 @@
      {
       "id": "guilty",
       "label": "\"Guilty. That suit's a crime.\"",
-      "tone": "funny",
+      "tone": "confident",
       "outcomes": [
        {
         "text": "The room goes up. The lad laughs too, eventually, and pays his tenner in coins.",

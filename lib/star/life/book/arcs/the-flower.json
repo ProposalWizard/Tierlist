@@ -151,7 +151,7 @@
         {
          "id": "why",
          "label": "\"Why the flower?\"",
-         "tone": "curious",
+         "tone": "calm",
          "goto": "p2"
         },
         {
@@ -520,7 +520,7 @@
      {
       "id": "press",
       "label": "Ask about the last one from the shop.",
-      "tone": "curious",
+      "tone": "calm",
       "outcomes": [
        {
         "if": "arc.shop==1",
