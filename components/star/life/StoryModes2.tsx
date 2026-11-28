@@ -122,9 +122,9 @@ function DuelMode({ career, live, activity, onDone, allowDice, onDice, fill }: M
 
   const openOn = useCallback((): Scenario => {
     const rng = mulberry32(seed0 * 7 + yours * 13);
-    const sc = buildScenario("one_on_one", rng, 55, 60, 55);
+    const sc = duelPicture(buildScenario("one_on_one", rng, 55, 60, 55), rng);
     initDefenders(sc, rng);
-    return duelPicture(sc);
+    return sc;
   }, [seed0, yours]);
 
   const onChanceResolved = useCallback((info: ChanceResolved) => {

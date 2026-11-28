@@ -13,7 +13,7 @@ const BASE = val("--url", "http://localhost:3052");
 const ONLY = val("--only", "");
 const OUT = "docs/plans/story-world-shots";
 mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium", args: ["--disable-gpu", "--renderer-process-limit=1", "--disable-dev-shm-usage"] });
 const report = [];
 
 async function open(arc, beat) {
@@ -38,8 +38,8 @@ async function until(pg, re, ms = 90000) {
   return false;
 }
 async function reply(pg, re) {
-  if (!(await until(pg, re))) throw new Error(`no reply ${re}`);
-  await pg.locator("button:visible").filter({ hasText: re }).first().click();
+  if (!(await until(pg, re))) { await pg.screenshot({ path: `${OUT}/../D2-debug-noreply.png` }).catch(() => {}); throw new Error(`no reply ${re} · on screen: ${(await pg.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200)}`); }
+  await pg.locator("button:visible").filter({ hasText: re }).first().click({ force: true, timeout: 60000 });
   await pg.waitForTimeout(900);
 }
 async function shot(pg, mode, n) { const p = `${OUT}/D2-${mode}-${n}.png`; try { await pg.screenshot({ path: p, timeout: 120000 }); console.log("saved", p); } catch (e) { console.log("NO STILL", p, String(e).slice(0, 80)); } }
@@ -62,20 +62,25 @@ async function kick(pg, mode, aimX = 0) {
       if (r > 230 && gg > 180 && gg < 235 && b < 90) { let n = 0; for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) { const q = px(Math.min(w - 1, Math.max(0, xx + dx)), Math.min(h - 1, Math.max(0, yy + dy))); if (q[0] > 230 && q[1] > 180 && q[2] < 90) n++; } if (n > starN) { starN = n; star = { x: xx, y: yy }; } }
     }
     let best = null, bestScore = -1e9;
-    for (let yy = h * 0.1; yy < h * 0.98; yy += 2) for (let xx = 3; xx < w - 3; xx += 2) {
+    for (let yy = h * 0.3; yy < h * 0.98; yy += 2) for (let xx = 3; xx < w - 3; xx += 2) {
       const [r, gg, b] = px(xx, yy);
       if (!(r > 235 && gg > 235 && b > 235)) continue;
       // a ball: white with a dark patch inside 4 px, and not a long line
       let dark = 0, white = 0;
       for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) { const q = px(Math.min(w - 1, Math.max(0, xx + dx)), Math.min(h - 1, Math.max(0, yy + dy))); if (q[0] < 70 && q[1] < 70 && q[2] < 70) dark++; if (q[0] > 225 && q[1] > 225 && q[2] > 225) white++; }
       if (white < 3 || white > 20) continue;
-      const near = star ? -Math.hypot(xx - star.x, yy - (star.y + 20)) : yy;
-      const score = near + dark * 6;
+      // grass all round it (a shirt or shorts have a body round them, a ball has the pitch)
+      let grass = 0;
+      for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; const q = px(Math.min(w - 1, Math.max(0, xx + Math.cos(a) * 9)), Math.min(h - 1, Math.max(0, yy + Math.sin(a) * 9))); if (q[1] > q[0] + 25 && q[1] > q[2] + 15) grass++; }
+      if (grass < 12) continue;
+      if (dark < 1) continue; // the spot and the lines are plain white; a ball has black patches
+      const score = dark * 10 + yy * 0.3;
       if (score > bestScore) { bestScore = score; best = { x: x + xx, y: y + yy }; }
     }
     return best;
   }, { sel: `[data-activity=${mode}] canvas`, x: cv.x, y: cv.y, w: cv.width, h: cv.height }).catch(() => null);
   const bx = ball?.x ?? cv.x + cv.width / 2, by = ball?.y ?? cv.y + cv.height * 0.7;
+  if (process.env.DBG) console.log("ball", ball, "canvas", cv);
   await pg.mouse.move(bx, by); await pg.mouse.down();
   for (let i = 1; i <= 14; i++) { await pg.mouse.move(bx - aimX * i / 14, by + 110 * i / 14); await pg.waitForTimeout(18); }
   await pg.mouse.up();
@@ -157,9 +162,9 @@ async function drive() {
 const RUNS = [
   ["duel", () => ballGame("duel-1v1", "duel-1v1", "arc-legends-boots", "lgb-1-ring", [/You.re on/, /Just for pride/, /Step into the box/], 12)],
   ["head", () => ballGame("head-tennis", "head-tennis", "arc-head-tennis", "htn-1", /Serve it/, 40, 3)],
-  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/Put me down as captain/, /When do we kick off/], 6)],
+  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/^Answer$/, /Put me down as captain/, /When do we kick off/], 6)],
   ["drive", drive],
-  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", /I.m in/, 8, 3)],
+  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", [/Read$/, /I.m in/], 8, 3)],
 ];
 for (const [k, f] of RUNS) {
   if (ONLY && ONLY !== k) continue;

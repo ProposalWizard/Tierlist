@@ -208,9 +208,14 @@ Titles, clock labels, bubbles, items and endings are filled too.
 | `gym` | The gym board: the plank (or the bench press after a reply with id `bench`) against a record (`gymBoard.ts`). Score 1 = beat it. |
 | `two-touch` | Keep-ups in 3D (`play3d/keepUps.ts`), one go up to 100; `dials.opponent` is who goes after you (her count rolled, `oppScore`). Won = beat it. |
 | `pace-sprint` | A sprint race on your legs (`sprint.ts`, `dials.metres`, `dials.opponent`). Won = first over the line. |
+| `duel-1v1` | First to `dials.goals` (3) against `dials.opponent`: your goes are one-on-ones on the match engine with him as the one defender; his goes are rolled against your pace and power (`storyGames.ts`). Score = your goals, `oppScore` = his. |
+| `head-tennis` | First to 11 over a physio bed (the match engine's header, no keeper or goal); he heads it back by his rating (`storyGames.ts`). Score = your points. |
+| `testimonial-match` | Four of your chances on the match engine at the ground, the rest rolled; `dials.teams` "A v B" names the sides. Score = your side's goals. |
+| `five-a-side` | The five-a-side profile (`storyGames.ts` FIVES): two halves of three chances on the match engine, each picture trimmed to five a side, no box. The goal is still full size (a smaller one needs a new engine dial). Score = your side's goals. |
+| `drive` | About a minute's drive (`drive.ts`): hold to drive, stop for red, ◀ ▶ round the parked van; `dials.passenger` talks only when you are stopped or slow (`dials.talk` picks his topics). Won = on time, no red, no bump; score = his lines. |
 | `karting` | Three laps against the squad (`lib/star/karting`, `components/star/life/KartRace.tsx`, full screen; `dials.laps`). The caller's slot is the squad's fastest. Won = first over the line; `activity.oppScore` = your place. |
 
-Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board and the sprint have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`). A
+Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board, the sprint and the drive have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`, `StoryModes2.tsx`); karting is job N's 3D race. Every game fills the phone (`ModeFrame.tsx`: the score and the story's line laid over the picture). A
 result row reads `activity.score` (balls that counted), `activity.tens` (×10, the last ball
 double), `activity.won`, `activity.abandoned`; the checker wants a stop row, a fallback row
 and a doing-well row.

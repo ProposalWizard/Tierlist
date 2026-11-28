@@ -42,8 +42,15 @@ export function duelHisGo(rng: () => number, his: number, yourPace: number, your
 /** Whose go is next: you start, then turn and turn about. */
 export const duelYourGo = (goes: number) => goes % 2 === 0;
 
-/** One defender (him) and the keeper: the defender nearest the ball stays, the rest go off the pitch. */
-export function duelPicture(sc: Scenario): Scenario {
+/** One defender (him) and the keeper: the defender nearest the ball stays, the rest go off the pitch.
+ *  The move starts in the middle third (you, the ball and him moved across together, the keeper in his
+ *  goal): the engine's one-on-one can start out wide, with you half off a phone's screen. */
+export function duelPicture(sc: Scenario, rng: () => number = Math.random): Scenario {
+  const dx = CX + (rng() - 0.5) * 8 - sc.ball.x;
+  const mv = (p: { x: number } | null | undefined) => { if (p) p.x += dx; };
+  mv(sc.ball); mv(sc.player); mv(sc.follower);
+  for (const d of sc.defenders) { d.x += dx; const h = d as { homeX?: number }; if (typeof h.homeX === "number") h.homeX += dx; }
+  for (const t of sc.teammates) t.x += dx;
   if (sc.defenders.length > 1) {
     const b = sc.ball;
     const near = [...sc.defenders].sort((p, q) => Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(q.x - b.x, q.y - b.y))[0];
