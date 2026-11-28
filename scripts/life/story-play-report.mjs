@@ -17,7 +17,7 @@ const fixed = process.argv.indexOf("--fixed") > 0 ? fs.readFileSync(process.argv
 
 const waitingRows = rows.filter((r) => r.waiting);
 const memRows = rows.filter((r) => !r.waiting && r.broke?.memory);
-const all = rows;
+const all = [...rows];
 rows.length = 0;
 rows.push(...all.filter((r) => !r.waiting && !r.broke?.memory));
 const by = new Map();
@@ -43,7 +43,10 @@ for (const r of rows) for (const n of r.issues ?? []) {
 const L = [];
 L.push("# Story play report (job Q)", "");
 L.push(`Every story in the book played in the new story player (/star-stories-dev) by a headless Chromium at phone size (390 x 844), 3D on. Machine run, ${new Date().toISOString().slice(0, 10)}. **Nobody has looked at these on a real phone.**`, "");
+const inBook = fs.readdirSync(path.join(ROOT, "lib/star/life/book/arcs")).filter((f) => f.endsWith(".json")).length;
+const played = new Set(all.map((r) => r.arc)).size;
 L.push("## The numbers", "");
+if (played < inBook) L.push(`> **Not finished yet: ${played} of the ${inBook} stories in the book have been through the browser run.** The rest were cut off by the shared machine running out of memory; re-run the command at the bottom to carry on (it skips stories already done).`, "");
 L.push(`- **${firstOk.length} of ${stories.length}** stories play start to finish with the first answer each time.`);
 L.push(`- **${twoRuns.length}** stories with a cut scene on an answer were played a second time with the last answer each time (another branch, other cut scenes). **${allOk.length} of ${stories.length}** stories ended in every run.`);
 L.push(`- **${ends.size}** different endings reached; ${rows.length} runs; ${Math.round(secs / 60)} minutes of play.`);

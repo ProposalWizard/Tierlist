@@ -23,8 +23,10 @@ p.on("pageerror", (e) => console.log("ERR", String(e).slice(0, 200)));
 const shot = async (name) => { await p.screenshot({ path: path.join(OUT, `${name}.png`) }); console.log(name); };
 const go = async (url) => { await p.goto(`${BASE}${url}`, { waitUntil: "networkidle", timeout: 400000 }); await p.waitForTimeout(1500); await p.addStyleTag({ content: HIDE }); };
 
+const part = Number(arg("part", 1)); // start at this part (1 grid … 5 replies), for a run cut short
 // 1. the grid
 await go("/star-stories-dev");
+if (part <= 3) {
 await p.waitForSelector("[data-story-grid]");
 await shot("grid");
 // 2. a story mid-play: the kit man's offer, then the 3D talk on the training ground
@@ -40,9 +42,10 @@ await p.click("[data-others]");
 await p.waitForTimeout(900);
 await shot("controls");
 await p.click("[data-panel] .hd button");
+}
 // 4. the map mid-walk: a story with branches, map only, walking
-await p.click("[data-back]");
-await p.waitForTimeout(800);
+if (part <= 4) {
+if (part <= 3) { await p.click("[data-back]"); await p.waitForTimeout(800); } else await p.waitForSelector("[data-story-grid]");
 await p.click('[data-story="arc-left-back"]');
 await p.waitForTimeout(3000);
 await p.click("[data-layout-btn]"); await p.click("[data-layout-btn]"); // split → scene → map
@@ -55,6 +58,7 @@ await p.evaluate(() => window.__sp.walk(null));
 await p.click("[data-layout-btn]"); // back to split
 await p.waitForTimeout(2500);
 await shot("split-walk");
+}
 // 5. the replies: each screen after (the new compact line), then before (the old sizes put back on the same
 // screen, from decision.css as it was before job Q), so both pictures show the same moment
 const OLD = `.dd-tt-col { gap: 10px !important; }
