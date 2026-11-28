@@ -125,7 +125,8 @@
          "set": {
           "path": "shovelled"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "lads": [
@@ -154,7 +155,8 @@
          "set": {
           "path": "shovelled"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "bed": [
@@ -168,7 +170,8 @@
           "path": "bed"
          }
         },
-        "snub": "groundsman"
+        "snub": "groundsman",
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -182,7 +185,8 @@
      }
     ]
    },
-   "hint": "It's snowed overnight"
+   "hint": "It's snowed overnight",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "snw-2-again",
@@ -305,6 +309,62 @@
     ]
    },
    "hint": "A season on, it snows again"
+  },
+  {
+   "id": "the-snow-cs-seen",
+   "title": "Six inches",
+   "hint": "Six inches",
+   "after": {
+    "beat": "snw-1-shovels",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-snow-cs-seen",
+    "title": "Six inches",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Six in the morning. The car park is white and silent except for {groundsman.short}, already on the pitch with a shovel."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You get your gloves out of the boot.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

@@ -255,7 +255,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "post": [
@@ -271,7 +272,8 @@
          "set": {
           "deep": "post"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "nope": [
@@ -282,7 +284,8 @@
           "deep": "nope"
          }
         },
-        "snub": "kidfan"
+        "snub": "kidfan",
+        "cutscene": "cs-drive-past"
        }
       ]
      }

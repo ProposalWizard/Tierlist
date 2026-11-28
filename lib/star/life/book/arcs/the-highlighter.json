@@ -239,7 +239,8 @@
         ],
         "arc": {
          "end": "his-copy"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -259,7 +260,8 @@
         ],
         "arc": {
          "end": "his-copy"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "You put it back under the mints and drive the sofa round to your flat.",
@@ -271,7 +273,8 @@
         ],
         "arc": {
          "end": "signed-alone"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

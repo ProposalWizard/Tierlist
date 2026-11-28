@@ -234,7 +234,8 @@
      }
     ]
    },
-   "hint": "Dad's on the phone after the game"
+   "hint": "Dad's on the phone after the game",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "dad-1b-park",
@@ -729,7 +730,8 @@
         ],
         "arc": {
          "end": "the-notebooks"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "if": "arc.path=='listened'",
@@ -750,7 +752,8 @@
         ],
         "arc": {
          "end": "he-said-it"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You open it, and close it again. \"Thanks, Dad.\" He nods and goes.",
@@ -762,7 +765,8 @@
         ],
         "arc": {
          "end": "the-calls-stopped"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -790,7 +794,8 @@
         ],
         "arc": {
          "end": "he-said-it"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "It goes in the loft. You go up there once, in the summer, and sit for an hour.",
@@ -809,7 +814,8 @@
         ],
         "arc": {
          "end": "the-calls-stopped"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

@@ -120,7 +120,8 @@
          "set": {
           "path": "watch"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "word": [
@@ -140,7 +141,8 @@
          "set": {
           "path": "word"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "no": [
@@ -151,7 +153,8 @@
           "path": "no"
          }
         },
-        "snub": "rival"
+        "snub": "rival",
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -169,7 +172,8 @@
      }
     ]
    },
-   "hint": "The man you once tackled has rung about his son"
+   "hint": "The man you once tackled has rung about his son",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tml-2-later",

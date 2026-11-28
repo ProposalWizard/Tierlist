@@ -465,7 +465,8 @@
         ],
         "arc": {
          "end": "the-armband"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        },
        {
         "text": "It's a new one. You wear it for the first game and forget to call anything at the toss.",
@@ -481,7 +482,8 @@
         ],
         "arc": {
          "end": "one-game"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -500,7 +502,8 @@
         ],
         "arc": {
          "end": "one-game"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

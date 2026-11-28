@@ -114,7 +114,8 @@
          "set": {
           "path": "tell"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "honest": [
@@ -130,7 +131,8 @@
          "set": {
           "path": "honest"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "laugh": [
@@ -140,7 +142,8 @@
          "set": {
           "path": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -289,6 +292,62 @@
     ]
    },
    "hint": "A season on, row F"
+  },
+  {
+   "id": "row-f-again-cs-seen",
+   "title": "Row F, for the lad",
+   "hint": "Row F, for the lad",
+   "after": {
+    "beat": "rfa-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-bench",
+   "event": {
+    "id": "arc-row-f-again-cs-seen",
+    "title": "Row F, for the lad",
+    "category": "story",
+    "place": "club:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The young lad warms up on the touchline in front of row F, and the man in row F is shouting his name. For him."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The lad looks round to see who it is. You point.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   }
   }
  ]
 }

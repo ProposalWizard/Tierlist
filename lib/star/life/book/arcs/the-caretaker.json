@@ -403,7 +403,8 @@
         ],
         "arc": {
          "end": "backed-him"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "He sends back a thumbs up.",
@@ -415,7 +416,8 @@
         ],
         "arc": {
          "end": "two-games"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -435,7 +437,8 @@
         ],
         "arc": {
          "end": "backed-him"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You forget, and so does he.",
@@ -448,7 +451,8 @@
         ],
         "arc": {
          "end": "two-games"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

@@ -132,7 +132,8 @@
          "set": {
           "path": "fine"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "mine": [
@@ -153,7 +154,8 @@
          "set": {
           "path": "mine"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ],
       "coach": [
@@ -163,7 +165,8 @@
          "set": {
           "path": "coach"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

@@ -221,7 +221,8 @@
      }
     ]
    },
-   "hint": "Mum needs a hand on Tuesday"
+   "hint": "Mum needs a hand on Tuesday",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "fbk-2-tuesday",
@@ -383,7 +384,8 @@
          "set": {
           "photo": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -409,7 +411,8 @@
          "set": {
           "photo": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -434,7 +437,8 @@
          "set": {
           "photo": "own"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

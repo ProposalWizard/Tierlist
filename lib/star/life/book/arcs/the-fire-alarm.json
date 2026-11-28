@@ -136,7 +136,8 @@
          "set": {
           "path": "me"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "look": [
@@ -159,7 +160,8 @@
          "set": {
           "path": "him"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "nothing": [
@@ -182,7 +184,8 @@
          "set": {
           "path": "both"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

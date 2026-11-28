@@ -1911,7 +1911,8 @@
         ],
         "arc": {
          "end": "brothers-in-arms"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "text": "You go anyway. He sees you and looks away, then at full time he walks over and shakes your hand without a word.",
@@ -1935,7 +1936,8 @@
         ],
         "arc": {
          "end": "quiet-ending"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        }
       ]
      },
@@ -1956,7 +1958,8 @@
         "arc": {
          "end": "brothers-in-arms"
         },
-        "snub": "mate"
+        "snub": "mate",
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You read it twice and put it in the recycling.",
@@ -1972,7 +1975,8 @@
         "arc": {
          "end": "the-feud"
         },
-        "snub": "mate"
+        "snub": "mate",
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -2000,7 +2004,8 @@
         ],
         "arc": {
          "end": "brothers-in-arms"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "if": "arc.feel=='sour'",
@@ -2020,7 +2025,8 @@
         ],
         "arc": {
          "end": "the-feud"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "text": "It rings out. He texts later: \"Saw you rang. Busy week.\"",
@@ -2032,7 +2038,8 @@
         ],
         "arc": {
          "end": "quiet-ending"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }

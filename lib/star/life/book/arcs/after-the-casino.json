@@ -239,7 +239,8 @@
         ],
         "arc": {
          "end": "paid-back"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "\"Eleven months.\" He shows you the key ring they gave him. \"You were the only one who said no.\"",
@@ -259,7 +260,8 @@
         ],
         "arc": {
          "end": "the-meeting"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -279,7 +281,8 @@
         ],
         "arc": {
          "end": "paid-back"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He nods. He goes back in to train, early, the way he does now.",
@@ -291,7 +294,8 @@
         ],
         "arc": {
          "end": "the-meeting"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -328,7 +328,8 @@
         ],
         "arc": {
          "end": "the-quickest"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He wins by a yard. \"Cones,\" he says, and points.",
@@ -340,7 +341,8 @@
         ],
         "arc": {
          "end": "cone-carrier"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -359,7 +361,8 @@
         ],
         "arc": {
          "end": "cone-carrier"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

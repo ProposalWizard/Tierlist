@@ -476,7 +476,8 @@
           "tag": "kept-it-down-after-the-win",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -512,7 +513,8 @@
         },
         "promiseBroken": [
          "p-quiet"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -528,7 +530,8 @@
           "slot": "neighbour",
           "bond": 2
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      }

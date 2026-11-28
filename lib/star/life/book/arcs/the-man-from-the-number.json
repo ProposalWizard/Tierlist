@@ -207,7 +207,8 @@
         ],
         "arc": {
          "end": "five-minutes"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He sees you at the back and does the whole talk without looking your way.",
@@ -226,7 +227,8 @@
         ],
         "arc": {
          "end": "the-gate-shut"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -249,7 +251,8 @@
         ],
         "arc": {
          "end": "five-minutes"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You hear it was good. You stay in the gym.",
@@ -268,7 +271,8 @@
         ],
         "arc": {
          "end": "the-gate-shut"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

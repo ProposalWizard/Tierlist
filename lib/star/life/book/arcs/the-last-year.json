@@ -246,7 +246,8 @@
      }
     ]
    },
-   "hint": "Your agent has a plan for the last year"
+   "hint": "Your agent has a plan for the last year",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "lyr-2-kid",
@@ -469,7 +470,8 @@
          "set": {
           "gaffer": "stay"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ],
       "calm": [
@@ -482,7 +484,8 @@
          "set": {
           "gaffer": "agent"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "confident": [
@@ -495,7 +498,8 @@
          "set": {
           "gaffer": "offer"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "fiery": [
@@ -592,7 +596,8 @@
         ],
         "arc": {
          "end": "said-it-out-loud"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "if": "arc.path=='leak'",

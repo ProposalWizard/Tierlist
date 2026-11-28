@@ -242,7 +242,8 @@
          "set": {
           "deep": "own"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "eat": [
@@ -252,7 +253,8 @@
          "set": {
           "deep": "eat"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "blame": [
@@ -268,7 +270,8 @@
          "set": {
           "deep": "blame"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

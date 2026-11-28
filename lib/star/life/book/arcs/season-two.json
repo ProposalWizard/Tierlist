@@ -123,7 +123,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rules": [
@@ -139,7 +140,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "no": [
@@ -159,7 +161,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -177,7 +180,8 @@
      }
     ]
    },
-   "hint": "They want a second series of the documentary"
+   "hint": "They want a second series of the documentary",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "ss2-2-later",

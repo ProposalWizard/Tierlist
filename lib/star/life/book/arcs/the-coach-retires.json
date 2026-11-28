@@ -543,7 +543,8 @@
          "set": {
           "last": "clapped"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -568,7 +569,8 @@
          "set": {
           "last": "drill"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -593,7 +595,8 @@
          "set": {
           "last": "speech"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -817,6 +820,62 @@
     ]
    },
    "hint": "A season on, a face in the stand"
+  },
+  {
+   "id": "the-coach-retires-cs-seen",
+   "title": "The last session",
+   "hint": "The last session",
+   "after": {
+    "beat": "cre-1-news",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-guard-of-honour",
+   "event": {
+    "id": "arc-the-coach-retires-cs-seen",
+    "title": "The last session",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "His last session. The squad lines up at the gate either side of the path and claps {coach.short} off the training ground."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He walks it without looking at anyone, the way he'd want.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   }
   }
  ]
 }

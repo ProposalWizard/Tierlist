@@ -133,7 +133,8 @@
          "set": {
           "path": "record"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "tip": [
@@ -156,7 +157,8 @@
          "set": {
           "path": "tip"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -173,7 +175,8 @@
           "path": "no"
          }
         },
-        "snub": "reporter"
+        "snub": "reporter",
+        "cutscene": "cs-handshake"
        }
       ]
      }

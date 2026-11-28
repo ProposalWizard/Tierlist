@@ -325,7 +325,8 @@
          "set": {
           "room": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "share": [
@@ -352,7 +353,8 @@
          "set": {
           "room": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "fight": [
@@ -375,7 +377,8 @@
         },
         "promiseBroken": [
          "p-no-trouble"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -617,6 +620,62 @@
     ]
    },
    "hint": "A season on, you play his team"
+  },
+  {
+   "id": "the-new-signing-cs-seen",
+   "title": "His peg",
+   "hint": "His peg",
+   "after": {
+    "beat": "nsg-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-the-new-signing-cs-seen",
+    "title": "His peg",
+    "category": "story",
+    "place": "compound:office",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The dressing room. The centre half who has kicked you for six years is sitting at the peg next to yours, lacing his boots."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He nods. You nod. The room watches.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   }
   }
  ]
 }

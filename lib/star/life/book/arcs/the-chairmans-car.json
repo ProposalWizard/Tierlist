@@ -131,7 +131,8 @@
          "set": {
           "path": "told"
          }
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ],
       "fix": [
@@ -150,7 +151,8 @@
          "set": {
           "path": "fixed"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "hide": [
@@ -167,7 +169,8 @@
          "set": {
           "path": "hid"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -291,6 +294,62 @@
     ]
    },
    "hint": "A season on, the chairman"
+  },
+  {
+   "id": "the-chairmans-car-cs-seen",
+   "title": "The cream car",
+   "hint": "The cream car",
+   "after": {
+    "beat": "chc-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-chairmans-car-cs-seen",
+    "title": "The cream car",
+    "category": "story",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You pull into the car park in a thirty-year-old cream car that smells of polish. Three of the lads stop to watch you park it."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Somebody whistles. You park it very, very slowly.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
   }
  ]
 }

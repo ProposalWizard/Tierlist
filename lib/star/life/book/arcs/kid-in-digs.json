@@ -973,7 +973,8 @@
          "set": {
           "kept": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "keep-wing": [
@@ -999,7 +1000,8 @@
          "set": {
           "kept": 1
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "loan": [
@@ -1019,7 +1021,8 @@
          "set": {
           "kept": 0
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "not-my-job": [

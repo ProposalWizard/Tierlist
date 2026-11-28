@@ -220,7 +220,8 @@
         ],
         "arc": {
          "end": "the-big-call"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"He's on the list for the top league now. He says you were the first to wish him luck.\"",
@@ -243,7 +244,8 @@
         ],
         "arc": {
          "end": "good-game"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -274,7 +276,8 @@
         ],
         "arc": {
          "end": "good-game"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You read it a week later. The penalty was right, and the lad still thinks about your handshake.",
@@ -297,7 +300,8 @@
         ],
         "arc": {
          "end": "the-big-call"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

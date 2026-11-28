@@ -207,7 +207,8 @@
      }
     ]
    },
-   "hint": "Your agent has an offer"
+   "hint": "Your agent has an offer",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tvs-1b-preseason",
@@ -330,7 +331,8 @@
          "set": {
           "mid": "sorry"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "calm": [
@@ -343,7 +345,8 @@
          "set": {
           "mid": "calm"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "blame": [
@@ -371,7 +374,8 @@
          "set": {
           "mid": "blamed"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "fiery": [

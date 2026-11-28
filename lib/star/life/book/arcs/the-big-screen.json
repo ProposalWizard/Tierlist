@@ -266,7 +266,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "take": [
@@ -276,7 +277,8 @@
          "set": {
           "deep": "take"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "bin": [
@@ -292,7 +294,8 @@
          "set": {
           "deep": "bin"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

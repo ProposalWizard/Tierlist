@@ -253,7 +253,8 @@
          "set": {
           "deep": "cover"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "truth": [
@@ -269,7 +270,8 @@
          "set": {
           "deep": "truth"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "joke": [
@@ -285,7 +287,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

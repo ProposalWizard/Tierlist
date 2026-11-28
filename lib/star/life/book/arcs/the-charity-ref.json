@@ -244,7 +244,8 @@
          "set": {
           "deep": "drink"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "league": [
@@ -261,7 +262,8 @@
          "set": {
           "deep": "league"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
@@ -271,7 +273,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

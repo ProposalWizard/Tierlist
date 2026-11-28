@@ -18,6 +18,7 @@ import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
 import { bookTagsIn, endedIn, flagsIn, parseCond, slotsIn, tagsIn } from "./cond";
 import { ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
+import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
 import { SCRAPBOOK } from "./scrapbook";
 import type { StoryTier } from "./types";
 
@@ -349,6 +350,9 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
       beatIds.set(b.id, arc.id);
       if (eventIds.has(e.id)) bad(w, `the event id "${e.id}" is also used by ${eventIds.get(e.id)}`);
       eventIds.set(e.id, arc.id);
+      // Cut scenes (job I): a beat, a reply or an outcome names one from the story library
+      if (b.cutscene !== undefined && !STORY_SCENE_IDS.has(b.cutscene)) bad(w, `the beat's cutscene "${b.cutscene}" is not in the story cut-scene library (lib/star/cutscene/storySceneIds.ts)`);
+      for (const [nid, n] of Object.entries(e.talk?.nodes ?? {})) for (const r of n.replies ?? []) if (r.cutscene !== undefined && !STORY_SCENE_IDS.has(r.cutscene)) bad(`${w}/${nid}`, `the reply "${r.id}" names the cutscene "${r.cutscene}", which is not in the story cut-scene library`);
       for (const m of e.trigger.when) if (!LIFE_MOMENTS.includes(m)) bad(w, `unknown moment "${m}"`);
       if (!e.trigger.when.length) bad(w, "the beat has no moment");
       if (!["small", "medium", "big"].includes(e.size)) bad(w, `unknown size "${e.size}"`);
@@ -381,7 +385,10 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (a?.caller && !slots.has(a.caller.slot)) bad(`${w}/${id}`, `the caller "${a.caller.slot}" is not in the cast`);
         }
       }
-      if (!e.talk && e.choices.length < 2) bad(w, "a card needs at least two choices");
+      // A standalone cut-scene beat (job I): no talk, the cut scene IS the beat, then its one outcome lands
+      const standalone = !!b.cutscene && !e.talk && e.choices.length === 1;
+      if (standalone && e.choices[0].requires?.length) bad(w, "a standalone cut-scene beat's one outcome can't have a condition");
+      if (!e.talk && e.choices.length < 2 && !standalone) bad(w, b.cutscene && !e.talk ? "a standalone cut-scene beat has exactly one choice (what happens after it)" : "a card needs at least two choices");
       for (const c of e.choices) for (const r of c.requires ?? []) checkCond(w, r);
       if (!e.talk && e.choices.length && e.choices.every((c) => c.requires?.length)) bad(w, "every card choice has a condition: a player could be left with none");
       // Lines: every placeholder resolves, no real names, phone length.
@@ -437,6 +444,7 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
         }
       }
       if (o.give && unlockParts(o.give).length > 1) bad(where, "give names one item (use unlock for more)");
+      if (o.cutscene !== undefined && !STORY_SCENE_IDS.has(o.cutscene)) bad(where, `the cutscene "${o.cutscene}" is not in the story cut-scene library (lib/star/cutscene/storySceneIds.ts)`);
       // The scrapbook (job B): a known tag, and an echo from someone in the story.
       if (o.book !== undefined) {
         const bw = typeof o.book === "string" ? { tag: o.book } : o.book;

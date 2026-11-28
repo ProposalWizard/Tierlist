@@ -115,7 +115,8 @@
          "set": {
           "path": "fix"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "fine": [
@@ -131,7 +132,8 @@
          "set": {
           "path": "fine"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "lawyer": [
@@ -147,7 +149,8 @@
          "set": {
           "path": "lawyer"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

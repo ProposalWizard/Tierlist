@@ -176,7 +176,8 @@
           2
          ]
         },
-        "promise": "p-christening"
+        "promise": "p-christening",
+        "cutscene": "cs-car-park"
        }
       ],
       "try": [
@@ -198,7 +199,8 @@
           2
          ]
         },
-        "promise": "p-christening"
+        "promise": "p-christening",
+        "cutscene": "cs-tunnel"
        }
       ],
       "speech": [
@@ -214,7 +216,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

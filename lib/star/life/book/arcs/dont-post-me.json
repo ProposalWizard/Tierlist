@@ -208,7 +208,8 @@
      }
     ]
    },
-   "hint": "Your sister has a problem"
+   "hint": "Your sister has a problem",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "sis-1b-account",
@@ -319,7 +320,8 @@
          "set": {
           "mid": "club"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "post": [
@@ -345,7 +347,8 @@
          "set": {
           "mid": "post"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sorry": [
@@ -395,7 +398,8 @@
          "set": {
           "mid": "ignored"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

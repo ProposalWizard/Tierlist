@@ -262,7 +262,8 @@
      }
     ]
    },
-   "hint": "The sponsor has an idea"
+   "hint": "The sponsor has an idea",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "msh-1b-mum",
@@ -380,7 +381,8 @@
          "set": {
           "mid": "mum-ad"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "read": [
@@ -404,7 +406,8 @@
          "set": {
           "mid": "read"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "no": [
@@ -428,7 +431,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "protect": [

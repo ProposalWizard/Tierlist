@@ -114,7 +114,8 @@
          "set": {
           "path": "tell"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "some": [
@@ -130,7 +131,8 @@
          "set": {
           "path": "some"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "other": [
@@ -140,7 +142,8 @@
          "set": {
           "path": "other"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

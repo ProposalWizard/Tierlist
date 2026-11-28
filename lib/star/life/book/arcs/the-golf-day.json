@@ -129,7 +129,8 @@
          "set": {
           "path": "straight"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "lose": [
@@ -146,7 +147,8 @@
          "set": {
           "path": "lost"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "win": [
@@ -164,7 +166,8 @@
          "set": {
           "path": "won"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

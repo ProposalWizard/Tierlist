@@ -241,7 +241,8 @@
          "set": {
           "deep": "shirt"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "stop": [
@@ -257,7 +258,8 @@
          "set": {
           "deep": "stop"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "join": [
@@ -273,7 +275,8 @@
          "set": {
           "deep": "join"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

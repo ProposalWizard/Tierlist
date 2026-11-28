@@ -285,7 +285,8 @@
      }
     ]
    },
-   "hint": "Your oldest mate has a question"
+   "hint": "Your oldest mate has a question",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "bst-2-story",
@@ -478,7 +479,8 @@
          "set": {
           "speech": "good"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "calm": [
@@ -495,7 +497,8 @@
          "set": {
           "speech": "good"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "confident": [
@@ -512,7 +515,8 @@
          "set": {
           "speech": "jokes"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "fiery": [

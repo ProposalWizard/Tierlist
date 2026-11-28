@@ -124,7 +124,8 @@
          "set": {
           "path": "dad"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "lost": [
@@ -141,7 +142,8 @@
          "set": {
           "path": "other"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "new": [
@@ -157,7 +159,8 @@
          "set": {
           "path": "other"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -171,7 +174,8 @@
      }
     ]
    },
-   "hint": "Your old boots are for sale"
+   "hint": "Your old boots are for sale",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "auc-2-who",

@@ -573,7 +573,8 @@
         ],
         "arc": {
          "end": "the-apprentice"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "She doesn't laugh. Later you see her in the away end on her day off, with a ticket she paid for.",
@@ -596,7 +597,8 @@
         ],
         "arc": {
          "end": "the-banned-season"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "proud": [
@@ -611,7 +613,8 @@
         ],
         "arc": {
          "end": "the-apprentice"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"You didn't even come down to the car park,\" she says, and goes back to folding.",
@@ -623,7 +626,8 @@
         ],
         "arc": {
          "end": "home-on-the-flight"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "nod": [

@@ -238,7 +238,8 @@
         ],
         "arc": {
          "end": "the-shine"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "You show {mate.short} the article. He says his cousin is a victim in all this.",
@@ -250,7 +251,8 @@
         ],
         "arc": {
          "end": "said-no"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -274,7 +276,8 @@
         ],
         "arc": {
          "end": "the-shine"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "He doesn't pick up. He's in the gym telling everyone it was a different car.",
@@ -293,7 +296,8 @@
         ],
         "arc": {
          "end": "said-no"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

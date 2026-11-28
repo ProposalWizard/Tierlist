@@ -314,7 +314,8 @@
          "set": {
           "mid": "rehab"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "text": [
@@ -330,7 +331,8 @@
          "set": {
           "mid": "text"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "fine": [
@@ -347,7 +349,8 @@
          "set": {
           "mid": "fine"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

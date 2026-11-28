@@ -113,7 +113,8 @@
          "set": {
           "path": "museum"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "grandson": [
@@ -132,7 +133,8 @@
          "set": {
           "path": "grandson"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "you": [
@@ -142,7 +144,8 @@
          "set": {
           "path": "museum"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -156,7 +159,8 @@
      }
     ]
    },
-   "hint": "The chairman rings about the scarf man's pram"
+   "hint": "The chairman rings about the scarf man's pram",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "prm-2-later",

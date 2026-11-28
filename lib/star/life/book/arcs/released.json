@@ -332,7 +332,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "think": [
@@ -348,7 +349,8 @@
          "set": {
           "deep": "think"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "hard": [
@@ -364,7 +366,8 @@
          "set": {
           "deep": "hard"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -508,6 +511,66 @@
    "hint": "Years later, you'll hear from him",
    "look": {
     "chip": "Years later"
+   }
+  },
+  {
+   "id": "released-cs-seen",
+   "title": "The bus stop",
+   "hint": "The bus stop",
+   "after": {
+    "beat": "rel-1-bootroom",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-released-cs-seen",
+    "title": "The bus stop",
+    "category": "story",
+    "place": "compound:boot-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive out of the training ground and the released lad is at the bus stop with his bag, in his club tracksuit for the last time."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "In the mirror he's still standing there when you turn the corner.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "youngest"
+     }
+    ]
    }
   }
  ]

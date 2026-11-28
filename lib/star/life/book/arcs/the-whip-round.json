@@ -354,7 +354,8 @@
          "set": {
           "mid": "covered"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "drills": [
@@ -373,7 +374,8 @@
          "set": {
           "mid": "drills"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "left": [
@@ -390,7 +392,8 @@
          "set": {
           "mid": "left"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

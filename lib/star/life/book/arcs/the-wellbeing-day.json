@@ -205,7 +205,8 @@
         },
         "arc": {
          "end": "you-spoke"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "\"The lad from lunch knocked. He said you listened.\"",
@@ -221,7 +222,8 @@
         },
         "arc": {
          "end": "you-listened"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -249,7 +251,8 @@
         ],
         "arc": {
          "end": "you-spoke"
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "She puts the kettle on. You talk about nothing for ten minutes and feel better.",
@@ -264,7 +267,8 @@
         },
         "arc": {
          "end": "you-listened"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }

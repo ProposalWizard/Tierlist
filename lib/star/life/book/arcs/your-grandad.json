@@ -237,7 +237,8 @@
      }
     ]
    },
-   "hint": "Your mum asks about Grandad"
+   "hint": "Your mum asks about Grandad",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "gdd-2",
@@ -396,7 +397,8 @@
         ],
         "arc": {
          "end": "he-knew"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "You drive over. She's already made tea. You sit in her kitchen and she tells you about the Wednesday she went on her own.",
@@ -408,7 +410,8 @@
         ],
         "arc": {
          "end": "wednesday"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -428,7 +431,8 @@
         ],
         "arc": {
          "end": "he-knew"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "text": "You ring her at lunch. She says it was peaceful. You don't ask about the Wednesdays.",
@@ -440,7 +444,8 @@
         ],
         "arc": {
          "end": "wednesday"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }
@@ -454,6 +459,62 @@
     ]
    },
    "hint": "A season on, your mum rings early"
+  },
+  {
+   "id": "your-grandad-cs-seen",
+   "title": "The window",
+   "hint": "The window",
+   "after": {
+    "beat": "gdd-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-your-grandad-cs-seen",
+    "title": "The window",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The care home. Your grandad is at the window in his chair, a blanket on his knees, watching the car park like he's waiting for the team bus."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He doesn't turn round. You sit with him anyway.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
   }
  ]
 }

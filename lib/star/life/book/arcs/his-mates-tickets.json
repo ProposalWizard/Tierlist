@@ -177,7 +177,8 @@
      }
     ]
    },
-   "hint": "Your brother wants derby tickets"
+   "hint": "Your brother wants derby tickets",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tkt-1d-deep",
@@ -259,7 +260,8 @@
          "set": {
           "deep": "pay"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "him": [
@@ -276,7 +278,8 @@
          "set": {
           "deep": "him"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "gaffer": [
@@ -292,7 +295,8 @@
          "set": {
           "deep": "gaffer"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

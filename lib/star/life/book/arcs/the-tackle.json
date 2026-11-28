@@ -315,7 +315,8 @@
          "set": {
           "mid": "dug"
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ],
       "photo": [
@@ -332,7 +333,8 @@
          "set": {
           "mid": "photo"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "no": [
@@ -350,7 +352,8 @@
           "mid": "no"
          }
         },
-        "snub": "rival"
+        "snub": "rival",
+        "cutscene": "cs-drive-past"
        }
       ],
       "sorry": [
@@ -725,6 +728,62 @@
     ]
    },
    "hint": "Somebody's last game is coming up"
+  },
+  {
+   "id": "the-tackle-cs-seen",
+   "title": "The stretcher",
+   "hint": "The stretcher",
+   "after": {
+    "beat": "tck-1-tackle",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-the-tackle-cs-seen",
+    "title": "The stretcher",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The stretcher goes off down the touchline and the ground claps. You stand on the halfway line with your hands on your knees."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The referee's still writing in his book.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   }
   }
  ]
 }

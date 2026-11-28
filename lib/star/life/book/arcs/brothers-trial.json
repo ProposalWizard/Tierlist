@@ -302,7 +302,8 @@
      }
     ]
    },
-   "hint": "Your brother has a favour to ask"
+   "hint": "Your brother has a favour to ask",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "bro-1d-deep",
@@ -1157,7 +1158,8 @@
         ],
         "arc": {
          "end": "brothers"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "Everyone wants a photo with you. {brother.short} ends up holding the coats. He says it's fine.",
@@ -1173,7 +1175,8 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -1194,7 +1197,8 @@
         ],
         "arc": {
          "end": "his-own-man"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "The raffle is all anyone talks about, and the cup is on the end of the bar.",
@@ -1207,7 +1211,8 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -1235,7 +1240,8 @@
         ],
         "arc": {
          "end": "his-own-man"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"You can come if you want.\" He means don't.",
@@ -1248,7 +1254,8 @@
         ],
         "arc": {
          "end": "in-your-shadow"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

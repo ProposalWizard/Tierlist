@@ -342,7 +342,8 @@
          "set": {
           "tuesday": "led"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -357,7 +358,8 @@
          "set": {
           "tuesday": "fine"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -383,7 +385,8 @@
          "set": {
           "tuesday": "sulked"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

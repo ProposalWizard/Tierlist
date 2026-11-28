@@ -241,7 +241,8 @@
         ],
         "arc": {
          "end": "told-her"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -263,7 +264,8 @@
         ],
         "arc": {
          "end": "the-same-ankle"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -277,6 +279,62 @@
     ]
    },
    "hint": "A season on, the far corner of pitch two"
+  },
+  {
+   "id": "the-ankle-cs-seen",
+   "title": "The ice",
+   "hint": "The ice",
+   "after": {
+    "beat": "ank-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-physio-room",
+   "event": {
+    "id": "arc-the-ankle-cs-seen",
+    "title": "The ice",
+    "category": "story",
+    "place": "compound:physio-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The physio room. Your ankle in a bucket of ice and a clock on the wall going very slowly."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Saturday is four days away. It feels like four weeks.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     }
+    ]
+   }
   }
  ]
 }

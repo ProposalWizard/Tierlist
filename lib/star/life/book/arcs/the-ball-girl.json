@@ -247,7 +247,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "write": [
@@ -263,7 +264,8 @@
          "set": {
           "deep": "write"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "bin": [
@@ -274,7 +276,8 @@
           "deep": "bin"
          }
         },
-        "snub": "kidfan"
+        "snub": "kidfan",
+        "cutscene": "cs-drive-past"
        }
       ]
      }

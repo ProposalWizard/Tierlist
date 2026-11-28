@@ -145,7 +145,8 @@
          "set": {
           "path": "honest"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "explained": [
@@ -164,7 +165,8 @@
          "set": {
           "path": "honest"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "lied": [
@@ -191,7 +193,8 @@
          "set": {
           "path": "lied"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "defiant": [

@@ -269,7 +269,8 @@
          "set": {
           "deep": "give"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "thanks": [
@@ -279,7 +280,8 @@
          "set": {
           "deep": "thanks"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rub": [
@@ -295,7 +297,8 @@
          "set": {
           "deep": "rub"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

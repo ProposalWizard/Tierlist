@@ -320,7 +320,8 @@
          "set": {
           "truth": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "soft": [
@@ -336,7 +337,8 @@
          "set": {
           "truth": 0
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "drive": [
@@ -355,7 +357,8 @@
         },
         "promiseBroken": [
          "p-the-truth"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ]
      }

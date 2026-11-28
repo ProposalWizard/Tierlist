@@ -178,7 +178,8 @@
      }
     ]
    },
-   "hint": "Your name is on a list about the envelope club"
+   "hint": "Your name is on a list about the envelope club",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "eni-2-later",
@@ -230,7 +231,8 @@
         ],
         "arc": {
          "end": "handed-it-in"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "Page forty-one: \"insufficient evidence\". Your name, and eight others.",
@@ -249,7 +251,8 @@
         ],
         "arc": {
          "end": "the-drawer"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -273,7 +276,8 @@
         ],
         "arc": {
          "end": "handed-it-in"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "The envelope is still in the drawer.",
@@ -288,7 +292,8 @@
         ],
         "arc": {
          "end": "the-drawer"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

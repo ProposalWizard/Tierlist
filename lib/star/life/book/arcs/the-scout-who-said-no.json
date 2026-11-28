@@ -177,7 +177,8 @@
      }
     ]
    },
-   "hint": "Your agent has news about Saturday"
+   "hint": "Your agent has news about Saturday",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "sno-2-saturday",
@@ -390,7 +391,8 @@
          "set": {
           "letter": "framed"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -405,7 +407,8 @@
          "set": {
           "letter": "sent"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -420,7 +423,8 @@
          "set": {
           "letter": "kept"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

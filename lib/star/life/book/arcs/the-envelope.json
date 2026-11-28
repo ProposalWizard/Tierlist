@@ -262,7 +262,8 @@
          "set": {
           "deep": "back"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "take": [
@@ -278,7 +279,8 @@
          "set": {
           "deep": "take"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "drive": [
@@ -294,7 +296,8 @@
          "set": {
           "deep": "drive"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

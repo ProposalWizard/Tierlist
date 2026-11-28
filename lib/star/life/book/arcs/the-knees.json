@@ -263,7 +263,8 @@
          "set": {
           "deep": "work"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "laugh": [
@@ -273,7 +274,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "deny": [
@@ -289,7 +291,8 @@
          "set": {
           "deep": "deny"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

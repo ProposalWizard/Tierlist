@@ -231,7 +231,8 @@
      }
     ]
    },
-   "hint": "Your sister is opening a shop"
+   "hint": "Your sister is opening a shop",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "shp-2",
@@ -385,7 +386,8 @@
         ],
         "arc": {
          "end": "still-open"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "She does your nails without talking. Then she talks. It takes an hour.",
@@ -397,7 +399,8 @@
         ],
         "arc": {
          "end": "the-sign"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -417,7 +420,8 @@
         ],
         "arc": {
          "end": "still-open"
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "She waves. She's busy.",
@@ -436,7 +440,8 @@
         ],
         "arc": {
          "end": "the-sign"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }
@@ -450,6 +455,62 @@
     ]
    },
    "hint": "A season on, your sister's shop"
+  },
+  {
+   "id": "her-shop-cs-seen",
+   "title": "The high street",
+   "hint": "The high street",
+   "after": {
+    "beat": "shp-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-her-shop-cs-seen",
+    "title": "The high street",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "sister",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The high street on the way in. Your sister's shop front with the shutter half up, the sign still in bubble wrap."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "She sees your car and holds up the scissors.",
+        "npc": [
+         {
+          "slot": "sister",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "sister",
+      "pick": "sister"
+     }
+    ]
+   }
   }
  ]
 }

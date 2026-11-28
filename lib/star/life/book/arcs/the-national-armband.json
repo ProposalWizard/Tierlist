@@ -162,7 +162,8 @@
      }
     ]
    },
-   "hint": "The national manager wants you to captain the side"
+   "hint": "The national manager wants you to captain the side",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "nab-2-later",
@@ -221,7 +222,8 @@
         ],
         "arc": {
          "end": "captain-for-the-night"
-        }
+        },
+        "cutscene": "cs-anthem"
        },
        {
         "text": "A photo of you and the young lad at the anthem. He's captain now, and he rings you before every game.",
@@ -244,7 +246,8 @@
         ],
         "arc": {
          "end": "gave-it-back"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -274,7 +277,8 @@
         ],
         "arc": {
          "end": "captain-for-the-night"
-        }
+        },
+        "cutscene": "cs-pub-corner"
        },
        {
         "text": "\"I've room for one more,\" she says, and looks at the photo of the young lad.",
@@ -297,7 +301,8 @@
         ],
         "arc": {
          "end": "gave-it-back"
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ]
      }

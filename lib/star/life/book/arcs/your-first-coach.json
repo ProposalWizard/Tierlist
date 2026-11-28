@@ -277,7 +277,8 @@
      }
     ]
    },
-   "hint": "Dad has news about an old face"
+   "hint": "Dad has news about an old face",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "yfc-2-game",
@@ -445,7 +446,8 @@
          "set": {
           "whistle": "peg"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -460,7 +462,8 @@
          "set": {
           "whistle": "back"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -475,7 +478,8 @@
          "set": {
           "whistle": "drawer"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -624,6 +628,62 @@
     ]
    },
    "hint": "A season on, your first club asks a favour"
+  },
+  {
+   "id": "your-first-coach-cs-seen",
+   "title": "The whistle",
+   "hint": "The whistle",
+   "after": {
+    "beat": "yfc-1-call",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-your-first-coach-cs-seen",
+    "title": "The whistle",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The walk-out. In the front row an old man in a flat cap with a whistle on a bootlace round his neck, stood up for you."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Your dad is next to him, holding his arm.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   }
   }
  ]
 }

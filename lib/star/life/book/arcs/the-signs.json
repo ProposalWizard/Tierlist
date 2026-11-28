@@ -408,7 +408,8 @@
          "set": {
           "dinner": "went"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -424,7 +425,8 @@
           "dinner": "gift"
          }
         },
-        "snub": "mate"
+        "snub": "mate",
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -440,7 +442,8 @@
           "dinner": "no"
          }
         },
-        "snub": "mate"
+        "snub": "mate",
+        "cutscene": "cs-park-walk"
        }
       ]
      }

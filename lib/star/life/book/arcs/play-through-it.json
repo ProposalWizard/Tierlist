@@ -401,7 +401,8 @@
          "set": {
           "deep": "fine"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "soft": [
@@ -417,7 +418,8 @@
          "set": {
           "deep": "soft"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "thanks": [
@@ -433,7 +435,8 @@
          "set": {
           "deep": "thanks"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

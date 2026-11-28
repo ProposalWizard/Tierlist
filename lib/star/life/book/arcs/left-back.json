@@ -358,7 +358,8 @@
         "playAs": {
          "pos": "LB",
          "matches": 3
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "back": [
@@ -379,7 +380,8 @@
          "set": {
           "mid": "gave-back"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "up": [
@@ -389,7 +391,8 @@
          "set": {
           "mid": "up"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "talk": [

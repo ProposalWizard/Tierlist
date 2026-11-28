@@ -257,7 +257,8 @@
         ],
         "arc": {
          "end": "never-knew"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"I know,\" you type, which isn't true. He sends a thumbs up and leaves the group.",
@@ -269,7 +270,8 @@
         ],
         "arc": {
          "end": "it-was-him"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -292,7 +294,8 @@
         ],
         "arc": {
          "end": "never-knew"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You leave it. You mute the group chat for good.",
@@ -304,7 +307,8 @@
         ],
         "arc": {
          "end": "it-was-him"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

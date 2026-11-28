@@ -323,7 +323,8 @@
         ],
         "arc": {
          "end": "keepy-rivals"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You win again, by four. She writes your number on her hand and says \"next year\", like it's a threat.",
@@ -339,7 +340,8 @@
         ],
         "arc": {
          "end": "you-won-once"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -384,7 +386,8 @@
         ],
         "arc": {
          "end": "keepy-rivals"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

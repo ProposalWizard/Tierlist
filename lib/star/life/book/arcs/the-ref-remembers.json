@@ -256,7 +256,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "ring": [
@@ -272,7 +273,8 @@
          "set": {
           "deep": "ring"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "drive": [
@@ -282,7 +284,8 @@
          "set": {
           "deep": "drive"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

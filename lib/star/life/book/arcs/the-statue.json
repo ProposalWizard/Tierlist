@@ -261,7 +261,8 @@
          "set": {
           "deep": "stand"
          }
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        }
       ],
       "photo": [
@@ -277,7 +278,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
@@ -287,7 +289,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -355,7 +358,8 @@
         ],
         "arc": {
          "end": "the-sheet"
-        }
+        },
+        "cutscene": "cs-statue-unveiling"
        },
        {
         "text": "You climb up and take it off. Somebody films it.",
@@ -390,7 +394,8 @@
         ],
         "arc": {
          "end": "the-sheet"
-        }
+        },
+        "cutscene": "cs-statue-unveiling"
        },
        {
         "text": "The stewards get it down.",
@@ -419,6 +424,62 @@
     ]
    },
    "hint": "A season on, the legend's statue"
+  },
+  {
+   "id": "the-statue-cs-seen",
+   "title": "The plinth",
+   "hint": "The plinth",
+   "after": {
+    "beat": "stu-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-park-walk",
+   "event": {
+    "id": "arc-the-statue-cs-seen",
+    "title": "The plinth",
+    "category": "story",
+    "place": "stadium:forecourt",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "On the way in you see the plinth outside the main stand, empty, wrapped in tape. {legend.short} is standing in front of it with a flask."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He raises the flask at you. You raise a hand back.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   }
   }
  ]
 }

@@ -260,7 +260,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "ball": [
@@ -276,7 +277,8 @@
          "set": {
           "deep": "ball"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "ignore": [
@@ -287,7 +289,8 @@
           "deep": "ignore"
          }
         },
-        "snub": "referee"
+        "snub": "referee",
+        "cutscene": "cs-drive-past"
        }
       ]
      }

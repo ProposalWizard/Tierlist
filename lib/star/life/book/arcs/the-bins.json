@@ -264,7 +264,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "tea": [
@@ -280,7 +281,8 @@
          "set": {
           "deep": "tea"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "laugh": [
@@ -290,7 +292,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

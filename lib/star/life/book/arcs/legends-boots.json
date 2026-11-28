@@ -650,7 +650,8 @@
          "set": {
           "favour": 1
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "yes-rematch": [
@@ -667,7 +668,8 @@
          "set": {
           "favour": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -688,7 +690,8 @@
          }
         ],
         "snub": "legend",
-        "snubTwice": "\"That's twice, son. I'll not ask a third time.\""
+        "snubTwice": "\"That's twice, son. I'll not ask a third time.\"",
+        "cutscene": "cs-tunnel"
        }
       ]
      }
@@ -870,7 +873,8 @@
         ],
         "arc": {
          "end": "his-boots"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        },
        {
         "text": "Your note says \"Rematch?\". His reply is under your wiper the next week: \"Bring your keys.\"",

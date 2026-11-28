@@ -118,7 +118,8 @@
          "set": {
           "path": "go"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "sorry": [
@@ -134,7 +135,8 @@
          "set": {
           "path": "sorry"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -151,7 +153,8 @@
           "bond": -3
          }
         ],
-        "snub": "chairman"
+        "snub": "chairman",
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -165,7 +168,8 @@
      }
     ]
    },
-   "hint": "The chairman's son wants you at his Sunday side"
+   "hint": "The chairman's son wants you at his Sunday side",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "sst-2-later",

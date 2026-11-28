@@ -67,6 +67,13 @@ const SPOTS: Record<LocationId, [Vec3, Vec3]> = {
   driveway: [[-1.9, 0, -2.6], [-2.0, 0, -3.9]],
   "car-bay": [[-2.3, 0, -0.6], [-2.4, 0, -1.9]],
   "front-door": [[0.2, 0, -3.4], [0.3, 0, -2.2]],
+  // job I's cut-scene sets (28 Nov). Stories talk in the real 3D areas (places.ts), so these are only
+  // a fallback: a metre apart, facing, near each set's middle (not yet checked by eye).
+  canteen: [[-0.5, 0, 0.8], [0.5, 0, 0.1]],
+  car: [[-0.4, 0, 0.0], [0.4, 0, 0.0]],
+  lounge: [[-0.6, 0, 0.9], [0.5, 0, 0.2]],
+  pub: [[-0.5, 0, 0.8], [0.5, 0, 0.1]],
+  street: [[-0.5, 0, 1.0], [0.6, 0, 0.3]],
 };
 
 /** Where he walks up from in each set (points, then his spot): none = he is already there. */

@@ -113,7 +113,8 @@
          "set": {
           "path": "know"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "talk": [
@@ -129,7 +130,8 @@
          "set": {
           "path": "talk"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "leave": [
@@ -139,7 +141,8 @@
          "set": {
           "path": "leave"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

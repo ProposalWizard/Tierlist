@@ -530,7 +530,8 @@
          "set": {
           "went": "yes"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -567,7 +568,8 @@
         "promiseBroken": [
          "p-wedding",
          "p-evening-do"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -594,7 +596,8 @@
         },
         "promiseBroken": [
          "p-wedding"
-        ]
+        ],
+        "cutscene": "cs-car-park"
        }
       ]
      }

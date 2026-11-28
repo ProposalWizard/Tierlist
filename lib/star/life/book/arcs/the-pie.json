@@ -257,7 +257,8 @@
          "set": {
           "deep": "share"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "mine": [
@@ -273,7 +274,8 @@
          "set": {
           "deep": "mine"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "none": [
@@ -289,7 +291,8 @@
          "set": {
           "deep": "none"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

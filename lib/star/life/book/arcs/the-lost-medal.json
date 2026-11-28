@@ -235,7 +235,8 @@
          "set": {
           "deep": "thank"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "joke": [
@@ -251,7 +252,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "stop": [
@@ -267,7 +269,8 @@
          "set": {
           "deep": "stop"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

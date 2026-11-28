@@ -345,7 +345,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "joke": [
@@ -361,7 +362,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "nope": [
@@ -377,7 +379,8 @@
          "set": {
           "deep": "nope"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

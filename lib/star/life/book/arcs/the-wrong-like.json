@@ -125,7 +125,8 @@
          "set": {
           "path": "thumb"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "calm": [
@@ -139,7 +140,8 @@
          "set": {
           "path": "thumb"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "confident": [
@@ -152,7 +154,8 @@
          "set": {
           "path": "like"
          }
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ],
       "fiery": [

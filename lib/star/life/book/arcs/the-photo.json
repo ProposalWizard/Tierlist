@@ -250,7 +250,8 @@
      }
     ]
    },
-   "hint": "A photo of you is going in the paper"
+   "hint": "A photo of you is going in the paper",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "pht-2",
@@ -308,7 +309,8 @@
          "set": {
           "quiet": 1
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -332,7 +334,8 @@
          "set": {
           "quiet": 1
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -364,7 +367,8 @@
         },
         "promiseBroken": [
          "p-head-down"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      }

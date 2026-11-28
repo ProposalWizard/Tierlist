@@ -181,7 +181,8 @@
           2
          ]
         },
-        "promise": "p-her-session"
+        "promise": "p-her-session",
+        "cutscene": "cs-handshake"
        }
       ],
       "mine": [
@@ -203,7 +204,8 @@
           2
          ]
         },
-        "promise": "p-her-session"
+        "promise": "p-her-session",
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -214,7 +216,8 @@
           "path": "no"
          }
         },
-        "snub": "kidfan"
+        "snub": "kidfan",
+        "cutscene": "cs-park-walk"
        }
       ]
      }

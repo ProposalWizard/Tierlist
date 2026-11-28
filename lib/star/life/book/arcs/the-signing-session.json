@@ -126,7 +126,8 @@
          "set": {
           "path": "stopped"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "forty": [
@@ -139,7 +140,8 @@
          "set": {
           "path": "forty"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "after": [
@@ -158,7 +160,8 @@
          "set": {
           "path": "after"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }

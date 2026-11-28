@@ -219,7 +219,8 @@
      }
     ]
    },
-   "hint": "A text from a number you don't know"
+   "hint": "A text from a number you don't know",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "txt-1b-second",
@@ -609,7 +610,8 @@
         ],
         "arc": {
          "end": "the-witness"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "if": "arc.path=='reported'",
@@ -619,7 +621,8 @@
         },
         "arc": {
          "end": "reported-it"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "They ask why you didn't report it at the time. You haven't got a good answer, and it's in the report.",
@@ -628,7 +631,8 @@
         },
         "arc": {
          "end": "deleted-it"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -651,7 +655,8 @@
         ],
         "arc": {
          "end": "reported-it"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "The statement lists the clubs who reported it. Yours isn't on it.",
@@ -666,7 +671,8 @@
         ],
         "arc": {
          "end": "deleted-it"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -176,7 +176,8 @@
          "set": {
           "path": "come"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "weekends": [
@@ -197,7 +198,8 @@
           1,
           2
          ]
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "stay": [
@@ -215,7 +217,8 @@
          }
         },
         "snub": "partner",
-        "snubTwice": "\"That's twice I've asked you to come with me. I won't ask again.\""
+        "snubTwice": "\"That's twice I've asked you to come with me. I won't ask again.\"",
+        "cutscene": "cs-drive-past"
        }
       ]
      }

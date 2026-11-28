@@ -326,7 +326,8 @@
          "set": {
           "deep": "write"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "photo": [
@@ -342,7 +343,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "busy": [
@@ -352,7 +354,8 @@
          "set": {
           "deep": "busy"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -547,6 +550,62 @@
     ]
    },
    "hint": "Years later, someone remembers"
+  },
+  {
+   "id": "the-sign-cs-seen",
+   "title": "The sign",
+   "hint": "The sign",
+   "after": {
+    "beat": "sig-1-sign",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-sign-cs-seen",
+    "title": "The sign",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kidfan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The walk-out. At the front of the stand a cardboard sign, felt pen, your name and a birthday, held up with both arms."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You find it before you find the ball.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ]
+   }
   }
  ]
 }

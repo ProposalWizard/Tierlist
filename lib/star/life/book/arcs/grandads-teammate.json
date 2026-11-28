@@ -814,7 +814,8 @@
         ],
         "arc": {
          "end": "the-medal-home"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "It goes next to the clock. Your dad never says anything about the letter in the glovebox, and he never has to.",
@@ -834,7 +835,8 @@
         ],
         "arc": {
          "end": "the-letter-unanswered"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "museum": [
@@ -846,7 +848,8 @@
         },
         "arc": {
          "end": "the-penalty-for-stan"
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "if": "!arc.path=='later'",
@@ -869,7 +872,8 @@
         ],
         "arc": {
          "end": "the-medal-home"
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "The museum puts it in a case by the door, with the letter you never answered beside it.",
@@ -891,7 +895,8 @@
         ],
         "arc": {
          "end": "the-letter-unanswered"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }
