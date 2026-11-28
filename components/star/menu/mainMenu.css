@@ -208,3 +208,38 @@
   .mm-root *, .mm-root *::before, .mm-root *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
   .mm-conf, .mm-flash, .mm-shine { display: none; }
 }
+
+/* ── your player beside the plinth (components/star/menu/MenuPlayer.tsx; Harry, 28 Nov 2026: "a mix of the two") ──
+   A kept picture of the 3D player (no 3D runs here), his boots on the plinth's ground line, in the tier's light.
+   --mm-ph: the picture's height (3:5; he is about 61% of it, the cup over his head reaches its top). */
+.mm-root { --mm-ph: 400px; --mm-ground: calc(var(--mm-menu-h) + 22px); }
+.mm-player { position: absolute; z-index: 1; left: calc(29% - var(--mm-ph) * .3); bottom: var(--mm-ground); width: calc(var(--mm-ph) * .6); height: var(--mm-ph);
+  pointer-events: none; opacity: 0; transition: opacity 650ms ease-out; }
+.mm-player[data-mm-in-player] { opacity: 1; }
+.mm-player-img { position: absolute; left: 0; bottom: calc(var(--mm-below, 0%) * -1); width: 100%; height: 100%; display: block; max-width: none;
+  filter: drop-shadow(0 0 1px var(--mm-rim)) drop-shadow(0 0 6px var(--mm-rim)) var(--mm-pf, none); }
+/* his shadow on the grass, under his boots */
+.mm-player::before { content: ""; position: absolute; left: 50%; bottom: -7px; width: 42%; height: 16px; margin-left: -21%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.6), rgba(0,0,0,.25) 60%, transparent); }
+.mm-player[data-mm-player="waiting"]::before { opacity: 0; }
+/* the stands' flashes catch him (Premier League, Golden Ball) */
+.mm-player[data-mm-flash] .mm-player-img { animation: mm-pflash 8s ease-out 1.5s infinite; }
+@keyframes mm-pflash { 0%, 100% { filter: drop-shadow(0 0 1px var(--mm-rim)) drop-shadow(0 0 6px var(--mm-rim)) var(--mm-pf, none); }
+  1.5% { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 16px rgba(255,255,255,.7)) var(--mm-pf, none) brightness(1.28); }
+  6% { filter: drop-shadow(0 0 1px var(--mm-rim)) drop-shadow(0 0 6px var(--mm-rim)) var(--mm-pf, none); } }
+/* the drawn player (lowest 3D quality, or the 3D failed): the old title figure, same spot, same ground */
+.mm-player-drawn { width: 150px; height: 250px; left: calc(29% - 75px); }
+.mm-player-drawn::before { bottom: -6px; }
+/* no save (a test choice): a gold-rimmed silhouette beside the icon's cup */
+.mm-silhouette { width: 120px; height: 240px; left: calc(19% - 60px); bottom: calc(var(--mm-menu-h) + 56px); }
+.mm-silhouette svg { width: 100%; height: 100%; display: block;
+  filter: drop-shadow(0 0 1.5px #ffe39a) drop-shadow(0 0 2px rgba(255,214,120,.9)) drop-shadow(0 0 18px rgba(255,180,60,.6)); }
+/* the plinth moves over to make room for him */
+.mm-root[data-mm-has-player] .mm-shelf { left: 40%; right: 0; }
+.mm-root[data-mm-has-player] .mm-cups { transform: scale(.86); transform-origin: 50% 100%; }
+.mm-root[data-mm-has-player] .mm-shelf:is([data-mm-n="4"], [data-mm-n="5"]) .mm-cups { transform: scale(.66); }
+.mm-root[data-mm-has-player] .mm-plinth { width: min(56vw, calc(70px + var(--n, 4) * 46px)); }
+@media (max-height: 700px) {
+  .mm-root { --mm-ph: 330px; --mm-ground: calc(var(--mm-menu-h) + 18px); }
+  .mm-player-drawn { width: 120px; height: 200px; left: calc(29% - 60px); }
+}
