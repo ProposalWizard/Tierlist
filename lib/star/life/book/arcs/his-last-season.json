@@ -882,7 +882,8 @@
         "arc": {
          "end": "his-last-penalty"
         },
-        "cutscene": "cs-guard-of-honour"
+        "cutscene": "cs-guard-of-honour",
+        "book": "his-last-penalty"
        },
        {
         "if": "arc.told=='told'",
@@ -967,6 +968,7 @@
         "arc": {
          "end": "his-last-penalty"
         },
+        "book": "his-last-penalty",
         "snub": "vet"
        },
        {

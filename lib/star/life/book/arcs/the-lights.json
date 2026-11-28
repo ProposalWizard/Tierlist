@@ -722,7 +722,8 @@
         "arc": {
          "end": "the-dark"
         },
-        "cutscene": "cs-bench"
+        "cutscene": "cs-bench",
+        "book": "the-night-the-lights-went"
        }
       ],
       "kid": [
@@ -740,7 +741,8 @@
         "arc": {
          "end": "the-kickabout"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "the-kickabout-in-the-dark"
        }
       ],
       "me": [
@@ -766,7 +768,8 @@
         "arc": {
          "end": "the-kickabout"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "the-kickabout-in-the-dark"
        },
        {
         "text": "Good photo. The groundsman is just out of it, on the left, with his hands in his pockets.",
@@ -789,7 +792,8 @@
         "arc": {
          "end": "the-dark"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "the-night-the-lights-went"
        }
       ]
      }

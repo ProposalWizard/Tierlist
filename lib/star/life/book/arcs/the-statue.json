@@ -359,7 +359,8 @@
         "arc": {
          "end": "the-sheet"
         },
-        "cutscene": "cs-statue-unveiling"
+        "cutscene": "cs-statue-unveiling",
+        "unlock": "statue-plinth"
        },
        {
         "text": "You climb up and take it off. Somebody films it.",
@@ -395,7 +396,8 @@
         "arc": {
          "end": "the-sheet"
         },
-        "cutscene": "cs-statue-unveiling"
+        "cutscene": "cs-statue-unveiling",
+        "unlock": "statue-plinth"
        },
        {
         "text": "The stewards get it down.",

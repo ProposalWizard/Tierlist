@@ -568,6 +568,10 @@
         ],
         "arc": {
          "end": "real-grass"
+        },
+        "book": {
+         "tag": "real-grass",
+         "strength": 2
         }
        },
        {
@@ -608,6 +612,10 @@
         ],
         "arc": {
          "end": "real-grass"
+        },
+        "book": {
+         "tag": "real-grass",
+         "strength": 2
         }
        },
        {

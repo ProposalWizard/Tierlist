@@ -356,6 +356,10 @@
         ],
         "arc": {
          "end": "next-to-him"
+        },
+        "book": {
+         "tag": "the-last-team-photo",
+         "strength": 2
         }
        },
        {
@@ -395,6 +399,10 @@
         ],
         "arc": {
          "end": "next-to-him"
+        },
+        "book": {
+         "tag": "the-last-team-photo",
+         "strength": 2
         }
        },
        {

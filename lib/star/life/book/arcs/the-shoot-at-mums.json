@@ -570,6 +570,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {
@@ -629,6 +633,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {
@@ -772,6 +780,10 @@
         ],
         "arc": {
          "end": "mums-kitchen"
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {
@@ -829,6 +841,10 @@
         },
         "arc": {
          "end": "mums-kitchen"
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {

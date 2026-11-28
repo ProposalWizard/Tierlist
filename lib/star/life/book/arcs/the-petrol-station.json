@@ -445,6 +445,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         }
        },
        {
@@ -496,6 +500,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         }
        },
        {
@@ -605,6 +613,10 @@
         ],
         "arc": {
          "end": "the-sweets-story"
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         }
        },
        {
@@ -651,6 +663,10 @@
         ],
         "arc": {
          "end": "the-sweets-story"
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         },
         "snub": "tabloid"
        },

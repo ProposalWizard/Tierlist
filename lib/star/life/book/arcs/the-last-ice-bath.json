@@ -1,0 +1,615 @@
+{
+ "id": "arc-the-last-ice-bath",
+ "title": "The last ice bath",
+ "owner": "lad",
+ "summary": "Your last seasons. The old steel ice baths are going, a cryo chamber is coming, and your time is still top of the whiteboard. The youngest lad in the squad wants your record before the baths go in a skip. A season on, minus a hundred and ten.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the youngest lad",
+   "physio"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "tier": "common",
+  "stage": "last-seasons",
+  "when": [
+   "age>=33",
+   "age<=34"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "physio",
+   "pick": "physio"
+  },
+  {
+   "slot": "lad",
+   "pick": "squad",
+   "order": "youngest"
+  }
+ ],
+ "vars": {
+  "plan": "none",
+  "rec": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "his-record",
+   "title": "He got out first",
+   "text": "The youngest lad beat your ice bath record on the old baths' last day. The board says you got out first."
+  },
+  {
+   "id": "still-yours",
+   "title": "Still yours",
+   "text": "Your ice bath record is still top of the board. The baths are in a skip, so it always will be."
+  }
+ ],
+ "promises": {
+  "p-last": {
+   "id": "p-last",
+   "to": "lad",
+   "text": "Get in the ice with the young lad on the old baths' last day",
+   "due": {
+    "weeks": [
+     1,
+     6
+    ]
+   },
+   "keptBy": {
+    "beat": "ib-2-last-day",
+    "ends": [
+     "stay",
+     "first"
+    ]
+   },
+   "dueText": "The last day of the old baths",
+   "kept": {
+    "text": "You said both of you, on the last day, and you got in.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the young lad you'd get in the ice with him.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "never-got-in-the-ice",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "ib-1-whiteboard",
+   "title": "The whiteboard",
+   "n": 1,
+   "event": {
+    "id": "arc-ib-1-whiteboard",
+    "title": "The whiteboard",
+    "category": "club",
+    "place": "compound:physio-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The physio room. The two old ice baths, the steel ones with the dents, have DO NOT USE AFTER 31ST written on masking tape. There's a cryo chamber coming that goes to minus a hundred and ten and plays music.",
+     "{if book('ice-bath-record')}Your time is still on the whiteboard above them, top of the list, gone a bit pink where somebody tried to rub it off.{/if}",
+     "{lad.name} is staring at the whiteboard like it's a cup final."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "physio",
+       "say": [
+        "{physio.name}: \"He wants your record before they go. He's been practising in his bath at home. His mum rang me about the hot water.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Last day, I'll get in with him. Both of us.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-last"
+        },
+        {
+         "id": "his",
+         "label": "\"Let him have a go. I'm done with the ice.\"",
+         "tone": "calm",
+         "end": "his"
+        },
+        {
+         "id": "no",
+         "label": "\"That record's going nowhere.\"",
+         "tone": "confident",
+         "end": "mine"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "{physio.short} writes LAST DAY: BOTH on the whiteboard under your name. {lad.short} looks like he might be sick, happily.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6
+         },
+         {
+          "slot": "physio",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "plan": "both"
+         }
+        }
+       }
+      ],
+      "his": [
+       {
+        "text": "\"Coward,\" says {physio.short}, fondly, and writes the lad's name on the board in a different colour.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         },
+         {
+          "slot": "physio",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "plan": "his"
+         }
+        }
+       }
+      ],
+      "mine": [
+       {
+        "text": "{lad.short} grins. \"Good. Wouldn't want it if you gave it me.\" {physio.short}'s eyes roll so hard the chair moves.",
+        "npc": [
+         {
+          "slot": "lad",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "wouldnt-give-me-the-record",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "plan": "mine"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "The old ice baths are going"
+  },
+  {
+   "id": "ib-2-last-day",
+   "title": "The last day",
+   "after": {
+    "beat": "ib-1-whiteboard",
+    "weeks": [
+     1,
+     5
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-ib-2-last-day",
+    "title": "The last day",
+    "category": "club",
+    "place": "compound:physio-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The last day of the old ice baths. Somebody's put bunting up. The squad is in the doorway with their phones out. {physio.short} has a stopwatch on a string and a face like a referee.",
+     "{if arc.plan=='both'}Two baths, two of you. {lad.short} is already blue at the lips and you haven't got in yet.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "stay",
+      "label": "Get in and stay in. Every second.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.plan=='both'",
+        "text": "Ten minutes. Eleven. At twelve, {lad.short} looks across at you, and you both know he's going to beat it, and he does, by four seconds, and the doorway goes mad.",
+        "effects": {
+         "team": 6,
+         "energy": -8
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10,
+          "respect": 6
+         },
+         {
+          "slot": "physio",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "sat-in-the-ice-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rec": "his"
+         }
+        }
+       },
+       {
+        "text": "You get in and stay in. Twelve minutes, then thirteen. Your record goes up by a minute. {lad.short} claps with blue hands.",
+        "effects": {
+         "team": 3,
+         "energy": -8
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "watched-him-beat-his-own-record",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "rec": "mine"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "first",
+      "label": "Get out first, on purpose, at eleven minutes.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You climb out at eleven minutes and make a big show of being frozen. He stays in. He beats it. He knows what you did. He doesn't say so, which is how you know he knows.",
+        "effects": {
+         "team": 5,
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "let-me-have-the-record",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rec": "his"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Skip it. You've got a knock.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.plan=='both'",
+        "text": "You watch from the doorway with the others. He doesn't beat it. {physio.short} wipes the board clean that night with the record still on it.",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -6
+         },
+         {
+          "slot": "physio",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "said-hed-get-in-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rec": "mine"
+         }
+        },
+        "promiseBroken": [
+         "p-last"
+        ]
+       },
+       {
+        "text": "You watch from the doorway. He gets out at nine minutes and is sick in a bucket. The squad cheers anyway.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "rec": "mine"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "The last day of the old ice baths"
+  },
+  {
+   "id": "ib-3-cryo",
+   "title": "Minus a hundred and ten",
+   "after": {
+    "beat": "ib-2-last-day",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-ib-3-cryo",
+    "title": "Minus a hundred and ten",
+    "category": "club",
+    "place": "compound:physio-room",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. The cryo chamber is a white box that hisses. It plays whatever music you ask for, three minutes at a time. There's a screen on the side with a leaderboard.",
+     "{physio.short} has done something to the leaderboard. At the top, above the new times, it says: THE OLD BATHS."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Read the top line.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.rec=='his'",
+        "text": "THE OLD BATHS: {lad.short}, and under it, smaller, your name and \"he got out first\". {lad.short} told {physio.short} to put that. Nobody else knows what it means.",
+        "effects": {
+         "team": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6
+         },
+         {
+          "slot": "physio",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "kept-the-old-bath-times",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-record"
+        },
+        "book": {
+         "tag": "last-ice-bath",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "lad",
+          "line": "\"Someone asked me about the ice bath record today. Told them the truth. {lad.signoff}\""
+         }
+        }
+       },
+       {
+        "text": "THE OLD BATHS: your name, and the time, which nobody will ever beat now because the baths are in a skip. {lad.short} says that's cheating.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4
+         },
+         {
+          "slot": "lad",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "still-yours"
+        },
+        "book": {
+         "tag": "last-ice-bath",
+         "strength": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "music",
+      "label": "Get in the chamber and ask for your old warm-up song.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.rec=='his'",
+        "text": "Three minutes at minus a hundred and ten, with your song on. It's nothing like the ice. {lad.short} is waiting outside with your towel, the way you used to wait for the old pros.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "held-my-towel",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-record"
+        },
+        "book": {
+         "tag": "last-ice-bath",
+         "strength": 2
+        }
+       },
+       {
+        "text": "Three minutes with your song on. It's not the same. Nothing with a playlist is. Your time on the old board stays where it is.",
+        "effects": {
+         "team": 1,
+         "energy": -4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "missed-the-old-baths-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "still-yours"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "A season on, the new cryo chamber",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

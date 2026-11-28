@@ -377,7 +377,8 @@
         "arc": {
          "end": "the-league"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-hand-over",
+        "book": "the-under-nines-first-win"
        },
        {
         "text": "They lose eleven-one. The one was a belter. You clap it like it's a cup final.",
@@ -422,7 +423,8 @@
         "arc": {
          "end": "the-league"
         },
-        "cutscene": "cs-physio-room"
+        "cutscene": "cs-physio-room",
+        "book": "the-under-nines-first-win"
        },
        {
         "text": "It goes on your fridge. The next week's note says \"LOST\".",

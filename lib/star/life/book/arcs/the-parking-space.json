@@ -387,6 +387,10 @@
         },
         "arc": {
          "end": "his-space"
+        },
+        "book": {
+         "tag": "reserved-sign",
+         "strength": 2
         }
        },
        {
@@ -454,6 +458,10 @@
         ],
         "arc": {
          "end": "his-space"
+        },
+        "book": {
+         "tag": "reserved-sign",
+         "strength": 2
         }
        },
        {

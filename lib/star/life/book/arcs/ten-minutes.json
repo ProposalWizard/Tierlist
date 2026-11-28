@@ -990,7 +990,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      },
@@ -1044,7 +1045,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      }

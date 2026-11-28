@@ -370,6 +370,10 @@
         ],
         "arc": {
          "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
         }
        }
       ]
@@ -417,6 +421,10 @@
         ],
         "arc": {
          "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
         },
         "snub": "pal"
        }

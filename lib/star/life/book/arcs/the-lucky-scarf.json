@@ -465,7 +465,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "scarf-in-the-kit-bag"
        },
        {
         "text": "\"He said you were all right,\" his son says. \"From him that was a lot.\"",
@@ -492,7 +493,11 @@
           "tag": "passed-away",
           "strength": 3
          }
-        ]
+        ],
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
+        }
        }
       ]
      },
@@ -520,7 +525,11 @@
           "tag": "passed-away",
           "strength": 3
          }
-        ]
+        ],
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
+        }
        }
       ]
      }
@@ -611,6 +620,10 @@
         ],
         "arc": {
          "end": "just-a-scarf"
+        },
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
         }
        }
       ]
@@ -646,7 +659,8 @@
         ],
         "arc": {
          "end": "the-empty-seat-by-the-tunnel"
-        }
+        },
+        "book": "scarf-in-the-kit-bag"
        },
        {
         "text": "The boy nods back, very seriously, the way his grandad did.",
@@ -665,6 +679,10 @@
         ],
         "arc": {
          "end": "just-a-scarf"
+        },
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
         }
        }
       ]

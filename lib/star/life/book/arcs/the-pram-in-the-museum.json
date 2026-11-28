@@ -213,6 +213,10 @@
         ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        },
        {
@@ -228,7 +232,8 @@
         ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        }
       ]
      },
@@ -259,7 +264,8 @@
         ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        },
        {
         "text": "It isn't there. It's outside, with his grandson.",
@@ -274,6 +280,10 @@
         ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        }
       ]

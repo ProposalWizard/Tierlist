@@ -245,7 +245,11 @@
         "arc": {
          "end": "good-game"
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
+        }
        }
       ]
      },
@@ -277,7 +281,11 @@
         "arc": {
          "end": "good-game"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-hand-over",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
+        }
        },
        {
         "text": "You read it a week later. The penalty was right, and the lad still thinks about your handshake.",

@@ -742,7 +742,8 @@
         ],
         "arc": {
          "end": "the-quiet-one"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ],
       "text": [
@@ -767,7 +768,8 @@
         ],
         "arc": {
          "end": "every-pitch"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        },
        {
         "text": "He sends a thumbs up. Every year on that Tuesday, one line.",
@@ -786,7 +788,8 @@
         ],
         "arc": {
          "end": "the-quiet-one"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ]
      }

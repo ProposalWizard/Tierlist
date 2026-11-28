@@ -471,6 +471,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {
@@ -488,6 +492,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        }
       ]
@@ -620,6 +628,10 @@
         },
         "arc": {
          "end": "the-lights-man"
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {
@@ -662,6 +674,10 @@
         ],
         "arc": {
          "end": "the-lights-man"
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {

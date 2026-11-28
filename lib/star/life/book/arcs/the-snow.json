@@ -239,6 +239,10 @@
         ],
         "arc": {
          "end": "the-shovel"
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
         }
        },
        {
@@ -279,6 +283,10 @@
         ],
         "arc": {
          "end": "the-shovel"
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
         },
         "snub": "groundsman",
         "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."

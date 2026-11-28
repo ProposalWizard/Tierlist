@@ -347,7 +347,8 @@
         },
         "arc": {
          "end": "the-mural"
-        }
+        },
+        "unlock": "town-mural"
        },
        {
         "text": "The rainbow's very good. The kids show you your name in chalk, proudly. You sign the wall under it.",
@@ -392,7 +393,8 @@
         ],
         "arc": {
          "end": "the-mural"
-        }
+        },
+        "unlock": "town-mural"
        },
        {
         "text": "\"It's a lovely rainbow,\" says your mum, for the hundredth time.",

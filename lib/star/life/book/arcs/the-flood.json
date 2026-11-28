@@ -684,7 +684,8 @@
         "arc": {
          "end": "the-new-ground"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "last-game-at-the-old-ground"
        }
       ],
       "me": [
@@ -736,7 +737,8 @@
         "arc": {
          "end": "the-new-ground"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "last-game-at-the-old-ground"
        }
       ]
      }

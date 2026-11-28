@@ -338,6 +338,10 @@
         ],
         "arc": {
          "end": "on-the-board"
+        },
+        "book": {
+         "tag": "top-of-the-chip-shop-board",
+         "strength": 2
         }
        },
        {
@@ -370,6 +374,10 @@
         },
         "arc": {
          "end": "on-the-board"
+        },
+        "book": {
+         "tag": "top-of-the-chip-shop-board",
+         "strength": 2
         }
        },
        {

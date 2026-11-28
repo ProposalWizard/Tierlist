@@ -198,7 +198,11 @@
         "arc": {
          "end": "his-pitch"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
+        }
        },
        {
         "text": "Stripes you can see from the road. You still haven't been.",
@@ -240,7 +244,11 @@
         "arc": {
          "end": "his-pitch"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
+        }
        },
        {
         "text": "He's mowing. He asks how the plastic's playing, like it's an old dog.",

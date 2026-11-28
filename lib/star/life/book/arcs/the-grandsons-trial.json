@@ -221,7 +221,8 @@
         ],
         "arc": {
          "end": "the-scarf-signed"
-        }
+        },
+        "give": "item-old-scarf"
        },
        {
         "text": "Not this year. The scarf's on the seat by the tunnel on Saturday, with the boy in it.",
@@ -277,7 +278,8 @@
         ],
         "arc": {
          "end": "the-scarf-signed"
-        }
+        },
+        "give": "item-old-scarf"
        },
        {
         "text": "\"Not this year. He'll grow.\"",

@@ -522,7 +522,8 @@
         },
         "arc": {
          "end": "the-food-bank-shirt"
-        }
+        },
+        "book": "the-food-bank-shirt"
        },
        {
         "if": "arc.photo=='zipped'",
@@ -606,7 +607,8 @@
         ],
         "arc": {
          "end": "the-food-bank-shirt"
-        }
+        },
+        "book": "the-food-bank-shirt"
        },
        {
         "text": "It has. You don't use it. It's still QUIDNOW.",

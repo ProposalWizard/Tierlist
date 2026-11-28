@@ -500,6 +500,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {
@@ -545,6 +549,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {
@@ -651,6 +659,10 @@
         },
         "arc": {
          "end": "the-banner"
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {
@@ -701,6 +713,10 @@
         ],
         "arc": {
          "end": "the-banner"
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {

@@ -197,7 +197,8 @@
         "arc": {
          "end": "both-copies"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "both-contracts-highlighted"
        },
        {
         "text": "Your last contract, highlighted after you'd signed it. Clause nine twice.",
@@ -246,7 +247,8 @@
         "arc": {
          "end": "both-copies"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "both-contracts-highlighted"
        },
        {
         "text": "He puts it away before you can see.",

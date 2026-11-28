@@ -585,6 +585,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
         }
        }
       ]
@@ -614,6 +618,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
         }
        },
        {
@@ -711,7 +719,11 @@
          "end": "for-his-nan"
         },
         "snub": "mate",
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
+        }
        },
        {
         "text": "\"Cheers mate.\" He goes on his own.",

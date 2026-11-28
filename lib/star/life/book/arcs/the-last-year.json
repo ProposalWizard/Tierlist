@@ -639,6 +639,10 @@
         ],
         "arc": {
          "end": "kept-them-guessing"
+        },
+        "book": {
+         "tag": "silence-is-money",
+         "strength": 1
         }
        }
       ]
@@ -685,6 +689,10 @@
         },
         "arc": {
          "end": "kept-them-guessing"
+        },
+        "book": {
+         "tag": "silence-is-money",
+         "strength": 1
         }
        }
       ]

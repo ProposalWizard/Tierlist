@@ -15,6 +15,7 @@ import type { LifeMemory, LifePerson, LifeState } from "./types";
 import { PEOPLE_CAP, PERSON_MEMORY_CAP } from "./types";
 import { scaledChange } from "../relationships";
 import { poolPerson, type PoolPerson } from "./pool";
+import { CLUB_NAME_BY_SLUG } from "./unlocks";
 
 // ── Who is who ──────────────────────────────────────────────────────────
 
@@ -59,6 +60,19 @@ export function clubRoleId(c: Pick<CareerState, "player">, life: Pick<LifeState,
   const base = ROLE_ID[role];
   if (!CLUB_ROLES.includes(role) || !life?.home || life.home === c.player.club) return base;
   return `${base}@${clubCode(c.player.club)}`;
+}
+
+/** Who holds a club role at a NAMED club (a slug), not yours: the other side's legend on a European
+ *  night (CastSlot.club, job C2). Your own club (or an unknown slug, or a role that is not a club's)
+ *  reads as clubRoleId. */
+export function clubRoleIdAt(c: Pick<CareerState, "player">, life: Pick<LifeState, "home"> | undefined, role: Exclude<LifeRole, "teammate">, slug: string): string {
+  // "first": your first club's person (the plain id), wherever you are now: the kit man from your
+  // first club, years on.
+  if (slug === "first" && CLUB_ROLES.includes(role)) return ROLE_ID[role];
+  const name = CLUB_NAME_BY_SLUG.get(slug);
+  if (!CLUB_ROLES.includes(role) || !name || name === c.player.club) return clubRoleId(c, life, role);
+  if (name === (life?.home ?? c.player.club)) return ROLE_ID[role];
+  return `${ROLE_ID[role]}@${clubCode(name)}`;
 }
 
 /** Is this one of a club's people from a club you are not at now ("your old club's kit man")? */

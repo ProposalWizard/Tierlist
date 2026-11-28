@@ -45,6 +45,11 @@ export interface CastSlot {
   tags?: string[];
   /** The event still fires without this slot (the hit piece's source). */
   optional?: boolean;
+  /** A club person (legend, kit man …) at THIS club, not yours: a club slug (unlocks.ts clubSlug).
+   *  The other side's legend on a European night (`"pick": "legend", "club": "real-madrid"`). Job C2,
+   *  28 Nov 2026. "first" = your first club's person, wherever you are now. Optional; a slot without
+   *  it is cast exactly as before. */
+  club?: string;
 }
 
 export interface LifeCost {

@@ -365,7 +365,8 @@
         "arc": {
          "end": "you-won"
         },
-        "cutscene": "cs-testimonial-walkout"
+        "cutscene": "cs-testimonial-walkout",
+        "unlock": "mode-testimonial"
        },
        {
         "if": "arc.path=='him'",
@@ -387,7 +388,11 @@
         "arc": {
          "end": "he-won"
         },
-        "cutscene": "cs-testimonial-walkout"
+        "cutscene": "cs-testimonial-walkout",
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
+        }
        },
        {
         "text": "Your face on the back, crossed out in biro. Underneath: \"Holiday nice?\"",
@@ -437,7 +442,8 @@
         "arc": {
          "end": "you-won"
         },
-        "cutscene": "cs-drive-call"
+        "cutscene": "cs-drive-call",
+        "unlock": "mode-testimonial"
        },
        {
         "if": "arc.path=='him'",
@@ -459,7 +465,11 @@
         "arc": {
          "end": "he-won"
         },
-        "cutscene": "cs-drive-call"
+        "cutscene": "cs-drive-call",
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
+        }
        },
        {
         "text": "It rings out.",

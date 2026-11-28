@@ -815,7 +815,8 @@
         "arc": {
          "end": "the-medal-home"
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "give": "item-grandads-medal"
        },
        {
         "text": "It goes next to the clock. Your dad never says anything about the letter in the glovebox, and he never has to.",
@@ -836,7 +837,8 @@
         "arc": {
          "end": "the-letter-unanswered"
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "book": "the-photo-from-his-daughter"
        }
       ],
       "museum": [
@@ -849,7 +851,8 @@
         "arc": {
          "end": "the-penalty-for-stan"
         },
-        "cutscene": "cs-doorstep"
+        "cutscene": "cs-doorstep",
+        "unlock": "runup-for-stan"
        },
        {
         "if": "!arc.path=='later'",
@@ -873,7 +876,8 @@
         "arc": {
          "end": "the-medal-home"
         },
-        "cutscene": "cs-doorstep"
+        "cutscene": "cs-doorstep",
+        "give": "item-grandads-medal"
        },
        {
         "text": "The museum puts it in a case by the door, with the letter you never answered beside it.",
@@ -896,7 +900,8 @@
         "arc": {
          "end": "the-letter-unanswered"
         },
-        "cutscene": "cs-doorstep"
+        "cutscene": "cs-doorstep",
+        "book": "the-photo-from-his-daughter"
        }
       ]
      }

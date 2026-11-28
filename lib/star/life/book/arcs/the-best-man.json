@@ -640,7 +640,8 @@
         ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "best-man-speech"
        },
        {
         "if": "arc.speech=='story'",
@@ -661,6 +662,10 @@
         ],
         "arc": {
          "end": "the-under-twelves"
+        },
+        "book": {
+         "tag": "the-under-twelves-story",
+         "strength": 2
         }
        },
        {
@@ -701,6 +706,10 @@
         ],
         "arc": {
          "end": "the-under-twelves"
+        },
+        "book": {
+         "tag": "the-under-twelves-story",
+         "strength": 2
         }
        },
        {
@@ -741,7 +750,8 @@
         ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "best-man-speech"
        }
       ]
      }

@@ -447,6 +447,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
         }
        },
        {
@@ -497,6 +501,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
         }
        },
        {
@@ -635,6 +643,10 @@
         ],
         "arc": {
          "end": "the-twins"
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
         }
        },
        {

@@ -335,6 +335,10 @@
         ],
         "arc": {
          "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
         }
        },
        {
@@ -356,6 +360,10 @@
         ],
         "arc": {
          "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
         }
        },
        {
@@ -403,6 +411,10 @@
         ],
         "arc": {
          "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
         }
        },
        {

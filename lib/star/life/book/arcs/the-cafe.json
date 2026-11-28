@@ -837,6 +837,10 @@
         ],
         "arc": {
          "end": "the-sandwich"
+        },
+        "book": {
+         "tag": "the-sandwich-on-the-menu",
+         "strength": 2
         }
        },
        {
@@ -890,6 +894,10 @@
         ],
         "arc": {
          "end": "the-sandwich"
+        },
+        "book": {
+         "tag": "the-sandwich-on-the-menu",
+         "strength": 2
         }
        },
        {

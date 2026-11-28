@@ -370,6 +370,10 @@
         ],
         "arc": {
          "end": "the-line"
+        },
+        "book": {
+         "tag": "built-for-the-ninetieth",
+         "strength": 2
         }
        },
        {
@@ -402,6 +406,10 @@
         ],
         "arc": {
          "end": "the-line"
+        },
+        "book": {
+         "tag": "built-for-the-ninetieth",
+         "strength": 2
         }
        },
        {

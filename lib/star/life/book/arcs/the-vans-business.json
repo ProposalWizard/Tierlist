@@ -223,6 +223,10 @@
         ],
         "arc": {
          "end": "the-polo-shirt"
+        },
+        "book": {
+         "tag": "polo-shirt-job",
+         "strength": 2
         }
        },
        {
@@ -243,6 +247,10 @@
         ],
         "arc": {
          "end": "the-office"
+        },
+        "book": {
+         "tag": "the-strikers-room",
+         "strength": 2
         }
        }
       ]
@@ -271,6 +279,10 @@
         ],
         "arc": {
          "end": "the-polo-shirt"
+        },
+        "book": {
+         "tag": "polo-shirt-job",
+         "strength": 2
         }
        },
        {
@@ -291,6 +303,10 @@
         ],
         "arc": {
          "end": "the-office"
+        },
+        "book": {
+         "tag": "the-strikers-room",
+         "strength": 2
         }
        }
       ]

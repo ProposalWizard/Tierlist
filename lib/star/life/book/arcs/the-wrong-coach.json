@@ -202,7 +202,8 @@
         "arc": {
          "end": "seat-fourteen"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "tape-on-seat-fourteen"
        },
        {
         "text": "You get on this time. They make you pay for the taxi you got last year, in teas.",
@@ -212,7 +213,8 @@
         "arc": {
          "end": "seat-fourteen"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "tape-on-seat-fourteen"
        }
       ]
      },
@@ -244,6 +246,7 @@
         "arc": {
          "end": "seat-fourteen"
         },
+        "book": "tape-on-seat-fourteen",
         "snub": "kidfan",
         "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\"",
         "cutscene": "cs-drive-past"
