@@ -1595,19 +1595,29 @@ export const ADMIN_GUIDES = {
       { group: "The switch", items: [
         ["Live / Coming soon / Closed beta / Open beta", "Tap one to move the whole site to it. It asks first. The one with the green ring and \"On\" is the position now. Each card says what the home page and the game do in that position."],
       ] },
+      { group: "The beta queue", items: [
+        ["In the queue / Let in / Founding Players / Want news", "How many accounts are waiting, how many have been let in, how many are Founding Players (the first 100 let in), and how many ticked \"Also send me Knowitball news\"."],
+        ["Wave size", "How many people the next wave lets in. 25 to start."],
+        ["Open next wave (N)", "Lets the next N people in the queue in at once. It asks first. They can play straight away, and they get an email and a \"You're in!\" notice on the site."],
+        ["Next in line", "The ten people the next wave would let in, in order, with any places they gained from friends."],
+        ["Waves opened", "Every wave so far: its number, how many it let in, and when."],
+      ] },
     ],
     saving: [
       "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button.",
       "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
+      "The queue: shared, at once, in the Supabase tables beta_queue (one row per account) and beta_waves (one row per wave). Opening a wave can't be undone from this page.",
     ],
     inGame: [
       "Home page: Live and Open beta say Play now. Coming soon says Coming soon; Closed beta says Get your beta code. Both of those go to /beta and show the beta sign-up on phones too.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees a friendly lock screen with a link to /beta.",
+      "/beta: signed out, \"Sign in with Google to join the queue\" (the email box is underneath as a fallback). Signed in: \"You're number N\", your invite link, and once let in \"You're in! Play now\".",
     ],
     needs: [
       "supabase/migrations/site_settings.sql must be run (PENDING). Until then the page shows a red line, the switch can't move, and the site uses the Vercel setting NEXT_PUBLIC_LAUNCH_MODE, or Live when that is unset.",
+      "supabase/migrations/beta_queue.sql must be run (PENDING). Until then /beta only keeps emails, and in Closed beta only admins and testers can play.",
     ],
-    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
+    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
   },
 
   "/admin/app-plan": {
