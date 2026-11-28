@@ -1484,6 +1484,28 @@ export const ADMIN_GUIDES = {
     dev: "app/admin/testers/ · app/api/admin/testers/route.ts · app/tester/[code]/ · app/api/tester/claim/route.ts · lib/testerLinks.ts · lib/roles.ts · lib/admin.ts (roleOf, isTester) · lib/useIsAdmin.ts (useIsTester) · components/TesterOnly.tsx · lib/star/godMode.ts",
   },
 
+  "/admin/launch": {
+    title: "Launch",
+    what: "The one switch for the launch (Live, Coming soon, Closed beta, Open beta). Only Road to the Golden Ball is ever locked; the other games stay open. Admins and testers can always play.",
+    buttons: [
+      { group: "The switch", items: [
+        ["Live / Coming soon / Closed beta / Open beta", "Tap one to move the whole site to it. It asks first. The one with the green ring and \"On\" is the position now. Each card says what the home page and the game do in that position."],
+      ] },
+    ],
+    saving: [
+      "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button.",
+      "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
+    ],
+    inGame: [
+      "Home page: Live and Open beta say Play now. Coming soon says Coming soon; Closed beta says Get your beta code. Both of those go to /beta and show the beta sign-up on phones too.",
+      "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees a friendly lock screen with a link to /beta.",
+    ],
+    needs: [
+      "supabase/migrations/site_settings.sql must be run (PENDING). Until then the page shows a red line, the switch can't move, and the site uses the Vercel setting NEXT_PUBLIC_LAUNCH_MODE, or Live when that is unset.",
+    ],
+    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
+  },
+
   "/admin/app-plan": {
     title: "App Plan",
     what: "Everything about turning the site into iPhone and Android apps — how it works, saves, the offline app, coins and the casino, the company and testers — with the questions still waiting on Harry at the bottom.",

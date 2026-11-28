@@ -118,6 +118,8 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/research", "Research", "Every research write-up we have made, one card each", "studio", "research", "Harry", "live", "none", "team"),
   P("/admin/scene-generator", "Scene generator", "A game moment in, a cut scene out: its recipe, Good/Bad, keep it, and when it would play", "studio", "studio", "Harry", "live", "shared", "team"),
   P("/admin/testers", "Tester access", "Tester links, remove testers", "studio", "studio", "Harry", "live", "shared", "admin"),
+  // The closed beta (Harry, 28 Nov 2026): the launch switch, the queue, waves and codes.
+  P("/admin/launch", "Launch", "The launch switch (live, coming soon, closed beta, open beta), the beta queue, waves and codes", "studio", "studio", "Harry", "live", "shared", "admin"),
   P("/admin/xp", "Site XP rewards", "Level-up rewards across the whole site (frames, titles)", "site", "site", "Harry", "live", "shared", "admin"),
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),

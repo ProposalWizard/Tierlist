@@ -6,6 +6,7 @@ import TileArt from "./TileArt";
 import LoadingIntro from "./LoadingIntro";
 import InstallButton from "./InstallButton";
 import BetaSignup from "./BetaSignup";
+import { heroButton, modeLocksGame, type LaunchMode } from "@/lib/beta/launchMode";
 import "./home.css";
 
 /**
@@ -26,9 +27,14 @@ import "./home.css";
  * To make this the real home: app/page.tsx returns <PublicHome look="…" />
  * and exports HOME_METADATA (meta.ts).
  */
-export default function PublicHome({ look, v }: { look: HomeLook; v?: "1" | "2" | "3" }) {
+export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook; v?: "1" | "2" | "3"; mode?: LaunchMode }) {
+  // The launch switch (lib/beta/launchMode.ts, Harry 28 Nov 2026): in Coming
+  // soon and Closed beta the big button goes to /beta, and the beta box shows
+  // on phones too (home.css, .kh-beta-on). Live and Open beta: as before.
+  const hero = heroButton(mode, MAIN_GAME.href);
+  const betaOn = modeLocksGame(mode);
   return (
-    <div className={`kh kh-${look === "d" ? "c kh-d" : look}${look === "b" && v ? ` kh-bv-${v}` : ""}${look === "d" ? ` kh-dv-${v === "2" ? "2" : "1"}` : ""}`} data-home-look={look}>
+    <div className={`kh kh-${look === "d" ? "c kh-d" : look}${look === "b" && v ? ` kh-bv-${v}` : ""}${look === "d" ? ` kh-dv-${v === "2" ? "2" : "1"}` : ""}${betaOn ? " kh-beta-on" : ""}`} data-home-look={look} data-launch-mode={mode}>
       <LoadingIntro />
       <ObjectivesToast />
 
@@ -39,12 +45,12 @@ export default function PublicHome({ look, v }: { look: HomeLook; v?: "1" | "2" 
         <section className="kh-hero" aria-labelledby="kh-hero-title">
           <div className="kh-hero-in">
             <div className="kh-hero-copy">
-              <p className="kh-kicker"><span className="kh-beta-tag">Beta</span><span>Play it now in your browser</span></p>
+              <p className="kh-kicker"><span className="kh-beta-tag">Beta</span><span>{mode === "coming_soon" ? "Coming soon" : mode === "closed_beta" ? "Closed beta: players get in by wave" : "Play it now in your browser"}</span></p>
               <h1 id="kh-hero-title" className="kh-title">Road to the <span className="kh-gold">Golden Ball</span></h1>
               <p className="kh-line">{MAIN_GAME.line}</p>
-              <Link href={MAIN_GAME.href} className="kh-play" prefetch={false}>
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>
-                Play now
+              <Link href={hero.href} className="kh-play" prefetch={false} data-hero={hero.kind}>
+                {hero.kind === "play" && <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>}
+                {hero.label}
               </Link>
             </div>
             <HeroMedia look={look === "d" ? "c" : look} />
@@ -73,8 +79,16 @@ export default function PublicHome({ look, v }: { look: HomeLook; v?: "1" | "2" 
 
           {/* 3. Join the beta */}
           <section className="kh-beta" aria-labelledby="kh-beta-title">
-            <h2 id="kh-beta-title" className="kh-h2">Join the beta</h2>
-            <p className="kh-sub">The game is still being built. Leave your email and we&apos;ll tell you when there is news.</p>
+            <h2 id="kh-beta-title" className="kh-h2">{betaOn ? "Get your beta code" : "Join the beta"}</h2>
+            {betaOn ? (
+              <>
+                <p className="kh-sub">Sign in with Google to get your place in the queue. Players get in by wave.</p>
+                <p style={{ margin: "0 0 12px" }}><Link href="/beta" className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false}>Get your beta code →</Link></p>
+                <p className="kh-sub">Or just leave your email:</p>
+              </>
+            ) : (
+              <p className="kh-sub">The game is still being built. Leave your email and we&apos;ll tell you when there is news.</p>
+            )}
             <BetaSignup />
           </section>
         </div>
