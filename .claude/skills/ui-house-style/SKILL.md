@@ -41,6 +41,17 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Nov 2026 — the speed test: just play, never page by page (Harry)
+- **"I don't like how our speed tester works - like it forces you to play each page - I want to just play
+  the game for say 10 mins and u save all findings needed - maybe have a guided/non guided test."** A test
+  tool never walks the player screen by screen. One tap to start, then normal play; a tiny red dot with a
+  timer is the only thing on screen (it moves itself off buttons, scores and the pitch); a guided version
+  is a checklist that ticks itself, any order, every item skippable. The findings come at the end, as one
+  plain card (grade, top 5 slowest moments with the screen, slowest loads) and as text for Claude.
+  (components/star/SpeedTest.tsx; the old step-by-step Lag test is kept as "Old lag test".)
+- (measured) The dot has no CSS animation: a pulsing dot cost a software-graphics phone about 1 fps; it
+  blinks with its once-a-second timer instead.
+
 ### 28 Nov 2026 — our trophies, feet on the grass, a Continue with depth (Harry, main menu feedback)
 - **"Remember to use our trophies and not real life ones."** Always use Knowitball's own trophy designs, never
   real-life trophies (Harry, 28 Nov 2026). Our designs are the trophy cabinet's shapes made in code

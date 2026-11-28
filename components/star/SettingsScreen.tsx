@@ -4,6 +4,7 @@ import { useIsAdmin, useIsTester } from "@/lib/useIsAdmin";
 import { setAdminMode, useAdminMode } from "@/lib/adminLook";
 import { adminHomeFor } from "@/lib/adminRegistry";
 import { frameMeterOn, setFrameMeterOn } from "@/lib/star/three3d/frameMeterPref";
+import { startSpeedTestSoon } from "@/lib/star/speedTestKick";
 import type { CareerState, GoalReplay } from "@/lib/star/types";
 import type { SkipTarget } from "@/lib/star/devSkip";
 import type { SaveSlotSummary } from "@/lib/star/storage";
@@ -309,15 +310,36 @@ export default function SettingsScreen({
         </SetCard>
       </RiseIn>
 
-      {/* The Lag test (B18 step 0, Harry, 20 Oct 2026): a guided route that
-          records frame times on THIS device. The pill lives in the layout
-          (components/star/LagTest.tsx); this only opens its start screen. */}
+      {/* The speed test (Harry, 28 Nov 2026: "I want to just play the game for say 10 mins and u
+          save all findings needed - maybe have a guided/non guided test"). One tap, then just play;
+          the dot top right stops it. lib/star/speedTestRun.ts, components/star/SpeedTest.tsx. */}
       <RiseIn index={next()} className="mt-2">
         <SetCard tone={DEV} strength={0.18}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="text-[11px] font-black text-white">Lag test</div>
-              <SetNote className="mt-0.5">Measure lag on this phone or computer, screen by screen. About 10 minutes.</SetNote>
+              <div className="text-[11px] font-black text-white">Speed test</div>
+              <SetNote className="mt-0.5">Tap Start, then just play for about 10 minutes. Tap the red dot to stop.</SetNote>
+            </div>
+            <PressButton data-speedtest-start variant="accent" accent="#16a34a" size="none" onClick={() => startSpeedTestSoon("free")} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-black text-white">
+              Start speed test
+            </PressButton>
+          </div>
+          <button type="button" data-speedtest-guided onClick={() => startSpeedTestSoon("guided")} className="mt-1.5 text-[11px] font-black text-white underline underline-offset-2">
+            Or guided: a short checklist, any order
+          </button>
+        </SetCard>
+      </RiseIn>
+
+      {/* The Lag test (B18 step 0, Harry, 20 Oct 2026): a guided route that
+          records frame times on THIS device. The pill lives in the layout
+          (components/star/LagTest.tsx); this only opens its start screen.
+          Kept as the old way (28 Nov 2026) until the speed test is judged. */}
+      <RiseIn index={next()} className="mt-2">
+        <SetCard tone={DEV} strength={0.18}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[11px] font-black text-white">Old lag test</div>
+              <SetNote className="mt-0.5">The step-by-step one: screen by screen, 20–40 s each.</SetNote>
             </div>
             <PressButton data-lag-open variant="accent" accent="#16a34a" size="none" onClick={openLagTest} className="shrink-0 rounded-xl px-3 py-2 text-[11px] font-black text-white">
               Start lag test

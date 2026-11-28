@@ -34,6 +34,8 @@ PHONE = {
     "your-grandad": "back-worse", "the-walkout": "back-worse",
     # job C2's last seasons: the agent with a television job, once
     "the-pundit-offer": "gone",
+    # job T: job C1's club stories. The two old men's dinner: the Everton legend rings, and remembers
+    "two-old-men": "back-worse",
 }
 
 # ── mid-scene: the first beat opens on a cut scene already playing; you are dropped in at `from`. ──
@@ -70,6 +72,10 @@ MID = {
     # job C2's last seasons
     "the-boot-rooms-last-thursday": ("cs-kit-room", 0.5),   # the demolition notice already on the door
     "the-last-ice-bath": ("cs-physio-room", 0.5),           # DO NOT USE already chalked on the baths
+    # job T: job C1's club stories
+    "the-aria": ("cs-canteen", 0.4),            # the spoon on the glass, you already on the chair
+    "the-canteen-dance": ("cs-canteen", 0.5),   # tables pushed back, he's already on the floor
+    "the-court": ("cs-kit-room", 0.45),         # COURT IN SESSION on the door, the gavel already out
 }
 
 # ── slow-burn: small talks over seasons, no cut scene until an ending. ──
@@ -77,6 +83,8 @@ SLOW = [
     "grandads-teammate", "number-nine", "on-commentary", "her-job", "the-documentary", "the-armband", "the-caretaker",
     "the-head-shave", "bar-for-breakfast", "the-last-contract", "the-standby-list", "the-under-nines", "the-referees-son",
     "the-phone-in", "unknown-number",
+    # job T: the fox. Feed it once in your first week; a season on, at dawn, it is there or it isn't
+    "the-fox",
 ]
 # Not slow burns: their one early cut scene is a whole stand-alone cut-scene beat (job I's "-cs-seen"), so
 # they keep it. the-flood, the-lift, the-loan-lad, the-scout, the-groundsmans-dog and the-ankle are walk-ups;
@@ -124,6 +132,16 @@ EARNED = {
         "The scarf stayed in your drawer. You never did find out who {fan.short} meant it for."),
     "the-referee": ("ref-3-cup", ["referee.known>=2", "referee.respect>=44"], "marked-man",
         "The word stuck. {referee.short} has never refereed you since without a long look."),
+    # job T: job C1's club legends. A legend starts at bond 20; saying yes to him in the first beat reaches
+    # about 25 by the big beat, saying no stays near 20 (people.ts START and nudge, worked out 28 Nov).
+    "the-bulb": ("bu-4-case", ["legend.known>=2", "legend.bond>=24"], "dark-pylon",
+        "{legend.short} never asked you about the bulb again. It stayed in its box."),
+    "the-centre-spot": ("spot-4-spring", ["legend.known>=2", "legend.bond>=26"], "paved",
+        "{legend.short} didn't ring about the spring. You heard from the groundsman that number fourteen had sold."),
+    "the-shift": ("sh-4-bridge", ["legend.known>=2", "legend.bond>=24"], "clocked-off",
+        "Pre-season came and {legend.short} wasn't at the bridge. Someone said he'd crossed it on his own, early."),
+    "the-walk": ("walk-4-knees", ["legend.known>=2", "legend.bond>=24"], "the-car",
+        "{legend.short} never asked you to walk it. You saw him on the hill from the coach, on his own, slow."),
     "the-van": ("van-3-later", ["pal.known>=2", "pal.bond>=65"], "the-money-went",
         "You don't hear much from {pal.short} after that. Somebody saw the van in another town."),
 }
@@ -134,12 +152,16 @@ EARNED_WAIT = 2
 # ── after-match: opens the moment the whistle goes, and only because of the game. ──
 AFTER = ["the-ball-girl", "the-car-park", "the-coin", "the-heckler", "the-lantern", "the-lights", "the-match-ball",
          "the-nemesis", "the-other-agent", "the-own-goal", "the-penalty-taker", "the-pile-on", "the-shirt-swap",
-         "the-sign", "the-tackle", "the-superfan", "the-wrong-coach", "the-long-way-back"]
+         "the-sign", "the-tackle", "the-superfan", "the-wrong-coach", "the-long-way-back",
+         # job T: your first game, the tin at the door; the crowd count in the lounge after the game
+         "the-sweet-tin", "the-ball-in-the-loft"]
 
 # ── big-day: opens on a football day: the walk-out, the season's end, derby week. ──
 BIG = ["the-mascot", "the-ref-remembers", "the-tunnel", "the-scarf-man", "the-stowaway", "players-player", "derby-week",
        # job C2: the six European nights (the day before the tie) and your last derby
-       "the-chess-game", "the-clock", "the-guest-book", "the-swan", "the-team-sheet-poem", "the-white-rose", "your-last-derby"]
+       "the-chess-game", "the-clock", "the-guest-book", "the-swan", "the-team-sheet-poem", "the-white-rose", "your-last-derby",
+       # job T: derby week in the canteen (1974); "before a home game" with the carnation; "before the first home game" at the pit wheel
+       "the-derby-winner", "the-flower", "the-lap"]
 
 # ── the trigger follows from what happened (the opening line says so). ──
 LOGIC = {
@@ -152,6 +174,11 @@ LOGIC = {
     # "Derby on Saturday" / "eight tickets for the derby"
     "derby-week": {"start_when": ["derby"]},
     "his-mates-tickets": {"start_when": ["derby"]},
+    # job T. "his story": he tells it in derby week (derby weeks are few, so more tries each)
+    "the-derby-winner": {"start_when": ["derby"], "chance": 0.12},
+    # "in the lounge before a home game" / "Before the first home game the squad walks to the old pit wheel"
+    "the-flower": {"when": ["walkout"]},
+    "the-lap": {"when": ["walkout"]},
 }
 
 
@@ -218,6 +245,7 @@ def apply(name, arc, notes):
         st = arc.setdefault("start", {})
         for w in lg.get("start_when", []):
             if w not in st.setdefault("when", []): st["when"].append(w)
+        if "chance" in lg: st["chance"] = lg["chance"]
         if "start_when_swap" in lg:
             a, b = lg["start_when_swap"]
             st["when"] = [b if x == a else x for x in st.get("when", [])]

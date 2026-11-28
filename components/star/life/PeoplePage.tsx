@@ -7,6 +7,9 @@
  *
  * The top bars are Relationships' pair (RUL-UI-009/011): Happiness | Reputation.
  */
+import KeyItemsPocket from "./KeyItemsPocket";
+import { pocketOf } from "@/lib/star/life/keyItems";
+import { clubSlug } from "@/lib/star/life/unlocks";
 import { useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { TopHud } from "@/components/star/ui";
@@ -48,6 +51,8 @@ export default function PeoplePage({ career, onAction, onBack }: {
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [allSquad, setAllSquad] = useState(false);
+  // KEY ITEMS (job S): the pocket, over the page
+  const [pocket, setPocket] = useState(false);
   const life = career.life;
   const met = (id: string) => !!life?.people[id];
 
@@ -78,8 +83,11 @@ export default function PeoplePage({ career, onAction, onBack }: {
         <div className="mb-2 mt-2 grid grid-cols-[auto_1fr_auto] items-center gap-2">
           {onBack ? <BackButton onClick={onBack} /> : <span />}
           <div className="lw-title">People</div>
-          <span className="w-[72px]" />
+          <button type="button" data-open-pocket onClick={() => setPocket(true)} className="rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-wide text-amber-300 ring-1 ring-white/15">
+            🗝 Key items{pocketOf(life, lifeWeek(career), clubSlug(career.player.club)).some((x) => x.state === "ready") ? " ·" : ""}
+          </button>
         </div>
+        {pocket && <KeyItemsPocket career={career} onClose={() => setPocket(false)} />}
 
         {/* The dressing room as one: the team bar, what the match would read, fall-outs. */}
         <div className="lw-card p-3" data-team-card>

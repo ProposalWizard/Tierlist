@@ -18,7 +18,9 @@
 import type { LifeState } from "./types";
 import * as CLUBS from "../clubs";
 
-export type UnlockKind = "place" | "cutscene" | "skill" | "item" | "mode";
+/** "key": a KEY ITEM (job S, 28 Nov 2026; ./keyItems.ts): kept in your pocket for good, and it OPENS something
+ *  later (a place, a drill, a story) once its condition is met. Given with `"give"` like any item. */
+export type UnlockKind = "place" | "cutscene" | "skill" | "item" | "mode" | "key";
 export type UnlockStatus = "exists" | "small" | "medium" | "big";
 
 export interface Unlock {
@@ -40,7 +42,7 @@ export interface Unlock {
 export const UNLOCKS: Unlock[] = [
   // ── Places ──
   { id: "heritage-room", kind: "place", code: "her", name: "The heritage room", line: "A quiet room of old photographs. You can walk in and stand.", by: "club:manchester-united, your first week", where: "lib/star/world3d/clubPlaces.ts", status: "big" },
-  { id: "legends-lounge", kind: "place", code: "lgl", name: "The legends lounge", line: "The matchday lounge where the club legend sits. Go and say hello.", by: "a big-club legend story's last beat", where: "lib/star/world3d/clubPlaces.ts", status: "big" },
+  { id: "legends-lounge", kind: "place", code: "lgl", name: "The legends lounge", line: "The matchday lounge where the club legend sits. Go and say hello.", by: "a big-club legend story's last beat, or the stopped watch (key item)", where: "lib/star/world3d/storyPlaces/legendsRoom.ts", status: "small" },
   { id: "old-boot-room", kind: "place", code: "obr", name: "The old boot room", line: "A backdrop for talks, with boots on the pegs.", by: "first club-legend story beat at any club", where: "components/star/life/StoryCards.tsx", status: "small" },
   { id: "cage-pitch", kind: "place", code: "cag", name: "The cage pitch", line: "A town cage pitch for a kickabout.", by: "legends-boots, bought after (life/builds.ts, £250,000)", where: "lib/star/world3d/storyPlaces (cage-pitch)", status: "small" },
   { id: "hundred-balls-corner", kind: "place", code: "hbc", name: "The hundred-balls corner", line: "A ball bag and a cone in your garden. Tap it to play the hundred again.", by: "hundred-balls ending", where: "lib/star/world3d/storyPlaces (den-corner)", status: "small" },
@@ -51,6 +53,7 @@ export const UNLOCKS: Unlock[] = [
   { id: "town-mural", kind: "place", code: "mur", name: "Your mural", line: "Your face on a wall on the drive to training.", by: "the-wall ending the-mural, paid for after (life/builds.ts, £40,000)", where: "lib/star/world3d/storyPlaces (town-mural)", status: "small" },
   { id: "statue-plinth", kind: "place", code: "sta", name: "The statue", line: "Your statue outside the ground.", by: "the-statue ending the-sheet", where: "lib/star/world3d/clubPlaces.ts", status: "big" },
   { id: "kart-track", kind: "place", code: "kat", name: "Your own kart track", line: "The old kart circuit, yours. Race the squad there any time.", by: "the-karting, bought after the team day (life/builds.ts, £1,000,000)", where: "components/star/life/KartRace.tsx", status: "small" },
+  { id: "old-club-room", kind: "place", code: "ocr", name: "The old club room", line: "The room they locked when the old lads retired. The honours board, the old chairs, the photographs. Yours to walk into now.", by: "the brass key (key item) → the-old-club-room", where: "lib/star/world3d/storyPlaces/legendsRoom.ts", status: "small" },
   { id: "europe-night-hotel", kind: "place", code: "eht", name: "The team hotel abroad", line: "The hotel the night before a European tie.", by: "europe + an away tie at one of the six European clubs", where: "components/star/life/StoryCards.tsx", status: "small" },
   // ── Cut scenes ──
   { id: "cs-anthem", kind: "cutscene", code: "can", name: "The anthem", line: "You line up for the anthem at your first cap.", by: "just(first-call-up)", where: "lib/star/cutscene/story.ts", status: "small" },
@@ -69,12 +72,13 @@ export const UNLOCKS: Unlock[] = [
   { id: "drill-coachs-drill", kind: "skill", code: "dcd", name: "The coach's drill", line: "His drill, run with the young lads once a week, in his words.", by: "the-coach-retires ending his-drill (job C2)", where: "lib/star/life/drill.ts round sets", status: "small" },
   { id: "crossbar-with-a-mate", kind: "skill", code: "cbm", name: "Crossbar with a mate", line: "A crossbar challenge in the garden against a visitor.", by: "any team-mate bond 60+", where: "garden entry", status: "small" },
   // ── Items ──
-  { id: "item-dens-ball-bag", kind: "item", code: "idb", name: "The kit man's ball bag", line: "His old ball bag. His hundred is now a drill in your garden.", by: "hundred-balls", where: "lib/star/life/unlocks.ts ITEM_WORDS", status: "exists" },
+  { id: "item-dens-ball-bag", kind: "key", code: "idb", name: "The kit man's ball bag", line: "His old ball bag. His hundred is now a drill in your garden.", by: "hundred-balls", where: "lib/star/life/unlocks.ts ITEM_WORDS", status: "exists" },
   { id: "item-legends-boots", kind: "item", code: "ilb", name: "The legend's boots", line: "His old boots, in a case in your house.", by: "legends-boots ending his-boots", where: "lib/star/life/unlocks.ts ITEM_WORDS", status: "small" },
   { id: "item-grandads-medal", kind: "item", code: "igm", name: "Your grandad's medal", line: "The old county medal, on your mantel.", by: "grandads-teammate ending the-medal-home", where: "lib/star/home3d/", status: "medium" },
   { id: "item-old-scarf", kind: "item", code: "ios", name: "The old scarf", line: "The 1971 scarf, framed.", by: "the-lucky-scarf ending the-boy-has-it", where: "Locker", status: "small" },
   { id: "item-match-ball", kind: "item", code: "imb", name: "The match ball", line: "The signed ball from the day.", by: "the-match-ball ending the-ball", where: "Locker", status: "small" },
-  { id: "item-stopped-watch", kind: "item", code: "isw", name: "The stopped watch", line: "The legend's pocket watch, stopped at the minute of his first goal.", by: "The stopped watch (job C)", where: "lib/star/wearables.ts", status: "medium" },
+  { id: "item-stopped-watch", kind: "key", code: "isw", name: "The stopped watch", line: "The legend's pocket watch, stopped at the minute of his first goal.", by: "The stopped watch (job C)", where: "lib/star/wearables.ts", status: "medium" },
+  { id: "item-brass-key", kind: "key", code: "ibk", name: "An old brass key", line: "On a string, with a cardboard tag. The legend gave it you.", by: "legends-boots endings his-boots, the-circle", where: "lib/star/life/keyItems.ts", status: "small" },
   { id: "item-framed-shirt", kind: "item", code: "ifs", name: "A framed shirt", line: "A shirt in a frame on your wall.", by: "first cap, or testimonial", where: "lib/star/home3d/", status: "medium" },
   { id: "item-clay-print", kind: "item", code: "icp", name: "The clay print", line: "A cast of your boot print from the old boot room.", by: "The clay tray (job C)", where: "Locker", status: "small" },
   // ── Game modes ──
@@ -138,6 +142,7 @@ export const ITEM_WORDS: Record<string, [string, string]> = {
   "item-stopped-watch": ["The stopped watch", "His pocket watch, stopped at the minute of his first goal. You can wear it."],
   "item-framed-shirt": ["A framed shirt", "A shirt in a frame, for the wall at home."],
   "item-clay-print": ["The clay print", "A cast of your boot print from the old boot room."],
+  "item-brass-key": ["An old brass key", "On a string, with a cardboard tag in his capitals: \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."],
 };
 
 /** The ids an outcome's `unlock` / `give` names ("a+b" is two). */

@@ -739,6 +739,15 @@ export const ADMIN_GUIDES = {
         ["✕ Stop / 🎲 Roll", "Stop is a real result (the story's own line). Roll plays it by the dice instead, as a device that cannot run the game would."],
         ["URL", "?story=<arc id> starts a story, &beat=<beat id> opens that beat (e.g. ?story=arc-the-race&beat=rce-1-race)."],
       ] },
+      { group: "Key items (job S)", items: [
+        ["🗝 Open the pocket", "Your key items: the one you pick turns in 3D at the top, with a hint of what it might be for (never the answer) and where it stands: in your pocket, it fits something now, or used. Also on the People page (🗝 Key items)."],
+        ["Give a key", "Puts that key item in the pocket as its story would (the brass key from On commentary, the ball bag from A hundred balls in the dark, the stopped watch). +1 season moves the career a season on, so a key's wait can pass."],
+        ["Story: the old club room", "Opens the story the brass key belongs to: \"Show him the key\" only shows when you hold it; using it opens the old club room for good."],
+        ["Moment: the key turns / the watch at the door", "The moment a key opens its room, played in 3D in the room as it was before. The room is unlocked as the door goes in (or the plate goes on your chair)."],
+        ["The garden corner (tap the bag)", "Den's corner in your garden. Tap the ball bag: with the bag in your pocket, his hundred opens as a drill on the real match engine."],
+        ["Walk in", "Once unlocked: walk round the old club room or the legends' lounge."],
+        ["URL", "?keys=fresh|ready|used gives all three keys (just now, a season ago, already used); &pocket=<key id> opens the pocket on one (&still=1 holds the 3D); ?keymoment=key|watch plays a key's moment."],
+      ] },
       { group: "A moment, now", items: [
         ["After a match … Season end", "Asks the director at that one moment. It may say nothing happened: that is the rules working (budget, cooldowns, a reason to fire)."],
       ] },
@@ -2492,6 +2501,23 @@ export const ADMIN_GUIDES = {
       "To take the whole feature out of a phone: set Animations to Old.",
     ],
     dev: "app/star-animations-dev/page.tsx · lib/star/animGallery.ts (draws one frame) · lib/star/actionAnim.ts (the poses) · lib/star/animDials.ts (dials + switches, key star-anim-dials) · Match feel: lib/star/matchFeel.ts (switch key star-match-feel, dials key star-feel-dials), lib/star/matchFeelDraw.ts (the drawing), components/star/FeelPreview.tsx (the Feel card), sounds in lib/star/matchSound.ts · lib/star/animLook.ts (always New since 12 Oct 2026) · lib/star/actionAnimDraw.ts (the flash) · lib/star/keeperSaveKinds.ts · components/star/Sprite3dSheet.tsx + lib/star/sprite3dAnim.ts (the 3D clips: public/star/sprites/atlas-1.webp, baked by tools/sprites/new/). Strips are painted once and stepped with CSS: no animation loop, so the one-engine guard has nothing to flag.",
+  },
+  "/star-people-women-dev": {
+    title: "Women in 3D",
+    what: "The women's 3D bodies (job M): three bodies (a woman, a fuller older woman, a girl) on the same skeleton as the men, so every walk, sit, talk, nod, hug and handshake plays on them. Eight women of different ages and roles are dressed for their jobs and drawn by the game's own 3D look. A test page: nobody in the game uses them yet.",
+    buttons: [
+      { items: [
+        ["Line-up", "The eight women side by side at their real heights, with a man (1.83 m) at the end for scale. The number under each is her age."],
+        ["Cards", "The same eight, one card each, big enough to judge the clothes and hair. Each card says who she is and her hairstyle."],
+        ["Faces", "The eight faces close up: the drawn face, lashes, brows, lips, no beard."],
+        ["Walk", "Four women on the same walk: two from the side, two from the front."],
+        ["Sit", "Three women sitting, each on a bench made to her own seat height."],
+        ["Talk", "Two women facing each other: one talks, the other nods."],
+      ] },
+    ],
+    saving: ["Nothing here is saved."],
+    inGame: ["Nowhere yet. The stories that need a woman (mum, partner, physio, reporter, the canteen, a young fan) still show a 2D picture, and stories are switched off."],
+    dev: "app/star-people-women-dev/page.tsx · lib/star/people/{women,women3d,womenWear,womenLandmarks}.ts · tools/women3d/ (build_women.mjs, build_hair_women.py, build.sh, README.md) · files public/star/women3d/, public/star/people3d/hair/hair-w*.glb · ?shot=lineup|cards|faces|walk|sit|talk&t=<seconds> · window.__women.frame(t)",
   },
   "/star-people-dev": {
     title: "Cut-scene people",

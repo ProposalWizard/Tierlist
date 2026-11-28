@@ -24,6 +24,9 @@
    "clubApps<=12"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "kitman",
@@ -115,6 +118,7 @@
   {
    "id": "clay-1-tray",
    "title": "The clay tray",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-clay-1-tray",
@@ -309,6 +313,7 @@
   {
    "id": "clay-2-thursday",
    "title": "Thursday at seven",
+   "stage": "3d",
    "after": {
     "beat": "clay-1-tray",
     "weeks": [
@@ -401,6 +406,7 @@
   {
    "id": "clay-3-tour",
    "title": "The tour",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "clay-1-tray",
@@ -514,6 +520,7 @@
   {
    "id": "clay-4-wall",
    "title": "Sixty years of trays",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "clay-1-tray",

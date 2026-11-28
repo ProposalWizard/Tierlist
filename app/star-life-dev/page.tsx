@@ -20,6 +20,8 @@
  * Story places and builds (job N, components/star/life/StoryWorldPanel.tsx): ?place=<id> opens a 3D story
  * place (&time=, &moment=, &spot=1, &bare=1), ?kart=story|track the karting race (&bot=0..1), ?offer=<id> a
  * build offer's card.
+ * Key items (job S, components/star/life/KeyItemsPanel.tsx): ?keys=fresh|ready|used gives the three key items,
+ * &pocket=<key id> opens the pocket on one (&still=1), ?keymoment=key|watch plays the moment a key opens its room.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
@@ -63,6 +65,7 @@ import { arcById } from "@/lib/star/life/arcBook";
 import { autoBeat, cardLive, diceActivity, nodeLive } from "@/lib/star/life/talk";
 import { promiseList } from "@/lib/star/life/promises";
 import StoryWorldPanel from "@/components/star/life/StoryWorldPanel";
+import KeyItemsPanel from "@/components/star/life/KeyItemsPanel";
 
 type View =
   | { kind: "people" }
@@ -521,6 +524,7 @@ export default function LifeTestPage() {
                 <Note>{career.player.club} · age {career.player.age} · season {career.season} week {career.week}. {(() => { const r = arcsOf(career)["arc-hundred-balls"]; return r ? `Best ${r.v.best}, nights ${r.v.nights}, clock ${r.k["den-retires"] ?? "-"}/3${r.done ? `, ended: ${r.done}` : ""}.` : "Not started."; })()}</Note>
               </Panel>
               <StoryWorldPanel career={career} setCareer={(c) => setCareer(c)} storyView={story.view} toast={toast} />
+              <KeyItemsPanel career={career} setCareer={(c) => setCareer(c)} toast={toast} openStory={(a, b, k) => story.act.openAt(a, b, k)} />
               <Panel title="How each talk is shown" note="3D · phone · game screens (job H)">
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   <Btn main onClick={() => story.act.openAt("arc-left-back", "oop-1-ask")}>Left back: the tactics board</Btn>

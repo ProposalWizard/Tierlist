@@ -86,6 +86,14 @@
       "budgetKB": 600,
       "note": "the KTX2 (Basis) decoder",
       "measuredKB": 571
+    },
+    "women": {
+      "files": [
+        "star/women3d/"
+      ],
+      "budgetKB": 2000,
+      "note": "job M, 28 Nov 2026: the three women's bodies and their hair (36 hair files); fetched only by a scene that casts a woman (lib/star/people/women3d.ts). A new place, not a raised ceiling.",
+      "measuredKB": 1890
     }
   },
   "firstLoad": {
