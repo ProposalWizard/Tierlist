@@ -495,7 +495,7 @@
       "tone": "confident",
       "outcomes": [
        {
-        "if": "arc.school==1 || arc.first=='her'",
+        "if": "arc.school==1 || arc.first=='her' || arc.path=='yes'",
         "text": "It's a good job. You shake hands with a man who waited forty-one years. His hand is shaking. So, a bit, is yours.",
         "effects": {
          "fans": 6,

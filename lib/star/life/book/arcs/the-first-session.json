@@ -16,7 +16,7 @@
   ]
  },
  "start": {
-  "chance": 0.12,
+  "chance": 0.5,
   "careers": 0.6,
   "tier": "uncommon",
   "stage": "last-seasons",
@@ -546,6 +546,34 @@
       "label": "Leave him to enjoy it.",
       "tone": "calm",
       "outcomes": [
+       {
+        "if": "arc.way=='keeper'",
+        "text": "You leave him be. He's stayed in goal since that first Saturday, his choice now. He saves one with his face most weeks and grins every time.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "let-green-boots-keep-goal",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-keeper"
+        },
+        "book": {
+         "tag": "first-session",
+         "strength": 2
+        }
+       },
        {
         "if": "arc.final==0",
         "text": "He's happy on pitch three. Then one Saturday he isn't there, and his mate says he's packed it in for the swimming. You keep his old bib in the bag.",
