@@ -46,7 +46,7 @@ import { RING_TAG, SHAPE_END_IDS, SHAPE_SHARE_MAX, shapeProblems, shapeReport } 
 
 export interface ArcProblem { id: string; problem: string }
 
-const MODES = ["strike-drill", "crossbar", "feed-drill", "challenge", "penalties", "gym", "two-touch", "pace-sprint"];
+const MODES = ["strike-drill", "crossbar", "feed-drill", "challenge", "penalties", "gym", "two-touch", "pace-sprint", "karting"];
 
 function outcomesOf(b: ArcBeat): [string, ArcOutcome[]][] {
   const e = b.event;

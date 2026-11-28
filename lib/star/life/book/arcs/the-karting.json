@@ -22,7 +22,6 @@
  "shape": {
   "kind": "walk-up"
  },
- "needsActivity": "karting",
  "cast": [
   {
    "slot": "mate",
@@ -78,7 +77,7 @@
       "k1": {
        "who": "mate",
        "say": [
-        "\"Ten laps. Winner gets the plastic trophy, loser washes my car. I've never lost. I don't know how.\""
+        "\"Three laps. Winner gets the plastic trophy, loser washes my car. I've never lost. I don't know how.\""
        ],
        "replies": [
         {
@@ -110,8 +109,8 @@
       "play": {
        "activity": {
         "mode": "karting",
-        "name": "Ten laps",
-        "intro": "Ten laps of a go-kart track. He has his own gloves.",
+        "name": "Three laps",
+        "intro": "Three laps of a go-kart track. He has his own gloves.",
         "dials": {},
         "score": "what the game reports",
         "canAbandon": true,
