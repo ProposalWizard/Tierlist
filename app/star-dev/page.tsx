@@ -186,7 +186,9 @@ import { type DrawRound } from "@/components/star/CupDrawReveal";
 import { shortClub } from "@/lib/star/media/grammar";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
-import TitleScreen, { titleScreenSkipped } from "@/components/star/TitleScreen";
+// THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
+import MainMenu from "@/components/star/menu/MainMenu";
+import { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 import StoreLanding from "@/components/star/shop2d/StoreLanding";
 import { useShopLook } from "@/lib/star/shopLook";
 import { addCoins } from "@/lib/star/store/career";
@@ -3898,7 +3900,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
   if (titleOpen) {
     return (
-      <TitleScreen
+      <MainMenu
         career={career}
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
@@ -3906,6 +3908,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onNewGameInSlot={handleTitleNewGame}
         onLoadSlot={handleTitleLoad}
         onDeleteSlot={handleDeleteSave}
+        onRestored={handleRestoredSave}
+        accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
         onTutorial={handleTitleTutorial}
         onHallOfFame={() => setHallOpen(true)}
