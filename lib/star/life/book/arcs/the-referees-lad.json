@@ -241,6 +241,10 @@
         ],
         "arc": {
          "end": "good-game"
+        },
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
         }
        }
       ]
@@ -272,6 +276,10 @@
         ],
         "arc": {
          "end": "good-game"
+        },
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
         }
        },
        {

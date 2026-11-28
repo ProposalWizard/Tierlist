@@ -536,7 +536,8 @@
         ],
         "arc": {
          "end": "passed-on"
-        }
+        },
+        "book": "my-number-on-the-lad"
        },
        {
         "if": "arc.path=='framed'",
@@ -549,7 +550,8 @@
         ],
         "arc": {
          "end": "framed"
-        }
+        },
+        "unlock": "cs-number-retired"
        },
        {
         "text": "He tells you he's going to earn the number the fans kept open. Then he hangs up to go to the gym.",
@@ -600,7 +602,8 @@
         ],
         "arc": {
          "end": "framed"
-        }
+        },
+        "unlock": "cs-number-retired"
        },
        {
         "text": "He sends back a photo of himself in your number, doing your celebration, badly.",
@@ -620,7 +623,8 @@
         ],
         "arc": {
          "end": "passed-on"
-        }
+        },
+        "book": "my-number-on-the-lad"
        }
       ]
      }

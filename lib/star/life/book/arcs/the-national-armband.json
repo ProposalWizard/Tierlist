@@ -219,7 +219,8 @@
         ],
         "arc": {
          "end": "captain-for-the-night"
-        }
+        },
+        "unlock": "talk-captains-word"
        },
        {
         "text": "A photo of you and the young lad at the anthem. He's captain now, and he rings you before every game.",
@@ -242,7 +243,8 @@
         ],
         "arc": {
          "end": "gave-it-back"
-        }
+        },
+        "unlock": "talk-captains-word"
        }
       ]
      },
@@ -272,7 +274,8 @@
         ],
         "arc": {
          "end": "captain-for-the-night"
-        }
+        },
+        "unlock": "talk-captains-word"
        },
        {
         "text": "\"I've room for one more,\" she says, and looks at the photo of the young lad.",
@@ -295,7 +298,8 @@
         ],
         "arc": {
          "end": "gave-it-back"
-        }
+        },
+        "unlock": "talk-captains-word"
        }
       ]
      }

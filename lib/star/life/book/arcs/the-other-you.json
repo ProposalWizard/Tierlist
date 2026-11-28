@@ -810,7 +810,8 @@
         ],
         "arc": {
          "end": "sunday-dinner"
-        }
+        },
+        "book": "lee-at-sunday-dinner"
        },
        {
         "text": "He takes a selfie of the three of you. By teatime it's on the car wash's page with a price list.",
@@ -832,7 +833,8 @@
         ],
         "arc": {
          "end": "the-other-you"
-        }
+        },
+        "book": "met-the-other-you"
        }
       ],
       "wave": [
@@ -857,7 +859,8 @@
         ],
         "arc": {
          "end": "the-other-you"
-        }
+        },
+        "book": "met-the-other-you"
        },
        {
         "text": "He waves back, then picks his lad up so he can see you.",
@@ -880,7 +883,8 @@
         ],
         "arc": {
          "end": "sunday-dinner"
-        }
+        },
+        "book": "lee-at-sunday-dinner"
        }
       ],
       "tunnel": [

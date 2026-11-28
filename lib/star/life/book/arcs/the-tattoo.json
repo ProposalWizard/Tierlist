@@ -369,6 +369,10 @@
         ],
         "arc": {
          "end": "covered-up"
+        },
+        "book": {
+         "tag": "the-rose",
+         "strength": 2
         }
        }
       ]

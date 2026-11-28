@@ -99,6 +99,14 @@ The ending check fails otherwise (Harry, 28 Nov 2026: "endings need to have effe
   every old ending reachable, and schedule a later beat from an old ending with `next` + `afterWeeks`
   (the story counts as over for pacing, and the later beat can still end it a new way).
 
+### 0c. Tone words (28 Nov 2026)
+
+A reply's or a card choice's `tone` must be one the screens can draw: `humble`, `calm`, `confident`,
+`fiery`, `honest`, `lie`, `kind`, `cold`, `brave`, `reckless` (`decision.ts TONE_LOOK`). Any other
+word ("curious", "warm", "funny") crashed the beat with "Something went wrong"; the checker
+(`validateArcs.ts KNOWN_TONES`) fails it now. The story's `about.tone` is only words for the map and
+can say anything.
+
 ### 1. People: name a ROLE, never a person
 
 `cast: [{ "slot": "kitman", "pick": "kitman" }]`. The career picks one person for the role and
@@ -293,3 +301,16 @@ plain line), then write it from an outcome:
 **The 26 legends** (`clubLegends.ts`): at a club you MOVE to among the 26, `{legend.…}` is that
 club's fixed invented legend (the same man in every career). Your first club keeps its pool legend,
 and a legend already met at a club stays. Never write their names into a story.
+
+**Another club's person: `"club"` on a cast slot** (job C2, 28 Nov 2026). The six European legends
+work at clubs you can never join, so a European-night story casts the other side's legend by naming
+the club: `{ "slot": "host", "pick": "legend", "club": "real-madrid" }` (`people.ts clubRoleIdAt`).
+`"club": "first"` is your first club's person wherever you are now (the kit man who started it all).
+Only a club's people (legend, kit man, physio …) and a slug from `clubs.ts`; the checker fails
+anything else. Pinned in `life.cpool` like any other club's person. A slot without `club` is cast
+exactly as before.
+
+**A late story in the soak.** The game's last season is played at 35 (`retirement.ts`, 20 seasons
+from 16). The soak's careers start at 17 to 20 and play 15 seasons, so the reach pass gives a career
+holding a `last-seasons` story one more season (to 35). A club in Europe in the soak meets two of the
+six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can start there too.

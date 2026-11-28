@@ -362,6 +362,10 @@
         ],
         "arc": {
          "end": "the-fountain"
+        },
+        "book": {
+         "tag": "the-fountain-photo",
+         "strength": 2
         }
        }
       ]
@@ -409,6 +413,10 @@
         ],
         "arc": {
          "end": "the-fountain"
+        },
+        "book": {
+         "tag": "the-fountain-photo",
+         "strength": 2
         }
        }
       ]

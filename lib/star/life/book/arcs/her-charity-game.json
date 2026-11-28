@@ -356,6 +356,10 @@
         ],
         "arc": {
          "end": "in-her-team"
+        },
+        "book": {
+         "tag": "penalty-mug",
+         "strength": 2
         }
        },
        {
@@ -406,6 +410,10 @@
         ],
         "arc": {
          "end": "in-her-team"
+        },
+        "book": {
+         "tag": "penalty-mug",
+         "strength": 2
         }
        },
        {

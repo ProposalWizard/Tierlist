@@ -600,6 +600,10 @@
         ],
         "arc": {
          "end": "biggest-fan"
+        },
+        "book": {
+         "tag": "lemon-cake",
+         "strength": 2
         }
        },
        {
@@ -645,6 +649,10 @@
         ],
         "arc": {
          "end": "biggest-fan"
+        },
+        "book": {
+         "tag": "lemon-cake",
+         "strength": 2
         }
        },
        {

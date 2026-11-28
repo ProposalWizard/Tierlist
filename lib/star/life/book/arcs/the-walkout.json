@@ -552,7 +552,8 @@
         },
         "arc": {
          "end": "seventy-four"
-        }
+        },
+        "book": "seventy-four-shirts"
        }
       ]
      },
@@ -611,7 +612,8 @@
         ],
         "arc": {
          "end": "seventy-four"
-        }
+        },
+        "book": "seventy-four-shirts"
        }
       ]
      }

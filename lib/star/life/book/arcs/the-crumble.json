@@ -463,6 +463,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        },
        {
@@ -491,6 +495,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        }
       ]
@@ -631,6 +639,10 @@
         ],
         "arc": {
          "end": "crumble-saved"
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        },
        {
@@ -686,6 +698,10 @@
         ],
         "arc": {
          "end": "crumble-saved"
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        },
        {

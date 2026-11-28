@@ -515,7 +515,8 @@
         ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      },
@@ -573,7 +574,8 @@
         ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      }

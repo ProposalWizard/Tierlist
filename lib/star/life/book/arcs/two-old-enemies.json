@@ -360,7 +360,8 @@
         ],
         "arc": {
          "end": "you-won"
-        }
+        },
+        "unlock": "mode-testimonial"
        },
        {
         "if": "arc.path=='him'",
@@ -381,6 +382,10 @@
         ],
         "arc": {
          "end": "he-won"
+        },
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
         }
        },
        {
@@ -429,7 +434,8 @@
         ],
         "arc": {
          "end": "you-won"
-        }
+        },
+        "unlock": "mode-testimonial"
        },
        {
         "if": "arc.path=='him'",
@@ -450,6 +456,10 @@
         ],
         "arc": {
          "end": "he-won"
+        },
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
         }
        },
        {

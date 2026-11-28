@@ -355,7 +355,8 @@
         ],
         "arc": {
          "end": "the-ball"
-        }
+        },
+        "give": "item-match-ball"
        },
        {
         "text": "He shows you a photo on his phone: your ball, in the shed, on its own shelf, with a little label.",
@@ -374,6 +375,10 @@
         ],
         "arc": {
          "end": "his-shed"
+        },
+        "book": {
+         "tag": "ball-on-his-shelf",
+         "strength": 2
         }
        }
       ]
@@ -402,6 +407,10 @@
         ],
         "arc": {
          "end": "his-shed"
+        },
+        "book": {
+         "tag": "ball-on-his-shelf",
+         "strength": 2
         }
        },
        {
@@ -415,7 +424,8 @@
         ],
         "arc": {
          "end": "the-ball"
-        }
+        },
+        "give": "item-match-ball"
        }
       ]
      }

@@ -483,7 +483,8 @@
         ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "You go. He waves at you from his son's car, with a programme, the way he did in the stand.",
@@ -518,7 +519,8 @@
         ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "Your dad goes instead. He sends a photo of the old man in a folding chair, waving.",

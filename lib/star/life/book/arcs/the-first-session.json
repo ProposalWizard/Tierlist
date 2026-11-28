@@ -1,0 +1,620 @@
+{
+ "id": "arc-the-first-session",
+ "title": "Green boots",
+ "owner": "coach",
+ "summary": "You've got your badge. Saturday, nine o'clock, pitch three: your first session, fourteen under-12s and a lad in green boots who will not pass. He asks you to his school final. Your dad starts a new notebook. A season on, the forms.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "coach",
+   "dad",
+   "a lad in green boots"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.12,
+  "careers": 0.6,
+  "tier": "uncommon",
+  "stage": "last-seasons",
+  "when": [
+   "ended(arc-coaching-badges:the-b-licence|failed-the-practical)",
+   "age<=34"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "coach",
+   "pick": "coach"
+  },
+  {
+   "slot": "dad",
+   "pick": "dad"
+  }
+ ],
+ "vars": {
+  "way": "none",
+  "final": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "green-boots",
+   "title": "Green boots",
+   "text": "The lad in green boots from your first session as a coach. He passes now, mostly."
+  },
+  {
+   "id": "the-keeper",
+   "title": "The keeper",
+   "text": "The lad in green boots from your first session signed for the academy as a keeper."
+  },
+  {
+   "id": "packed-it-in",
+   "title": "Packed it in",
+   "text": "The lad in green boots packed it in for the swimming. You kept his bib."
+  }
+ ],
+ "promises": {
+  "p-final": {
+   "id": "p-final",
+   "to": "dad",
+   "text": "Get to green boots' school cup final, Wednesday, half four",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "fs-2b-final",
+    "ends": [
+     "drive"
+    ]
+   },
+   "dueText": "Wednesday, half four",
+   "kept": {
+    "text": "You said you'd be there for green boots, and you were, in your training kit.",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": 4,
+      "respect": 4
+     }
+    ],
+    "effects": {
+     "reputation": 2
+    }
+   },
+   "broken": {
+    "text": "You told your dad you'd go to the lad's school final.",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": -4,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "dad",
+      "tag": "missed-green-boots-final",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "fs-1-saturday",
+   "title": "Saturday, nine o'clock",
+   "n": 1,
+   "event": {
+    "id": "arc-fs-1-saturday",
+    "title": "Saturday, nine o'clock",
+    "category": "club",
+    "place": "compound:pitch-3",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{if ended(arc-coaching-badges:failed-the-practical)}You retook the practical in the spring, and passed. Where's the learning? Here.{/if}",
+     "Saturday, nine o'clock, pitch three. Your first session as a coach with your own badge: fourteen under-12s, a bag of balls, a bib count that's already one short.",
+     "{coach.short} hands you the bag and goes and stands by the fence with a coffee, on purpose.",
+     "One lad in green boots has had the ball for four minutes. He has beaten everybody twice. He has not passed once."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "coach",
+       "say": [
+        "From the fence, not loud: \"Every coach gets one of him in the first ten minutes. What you do now is the whole job.\""
+       ],
+       "replies": [
+        {
+         "id": "keeper",
+         "label": "Put him in goal for a bit.",
+         "tone": "calm",
+         "end": "keeper"
+        },
+        {
+         "id": "rule",
+         "label": "\"Three passes before anyone shoots. Everyone.\"",
+         "tone": "confident",
+         "end": "rule"
+        },
+        {
+         "id": "build",
+         "label": "Build the whole session round him dribbling.",
+         "tone": "brave",
+         "end": "build"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "keeper": [
+       {
+        "text": "He's furious. Then he saves one with his face and is the happiest anybody has ever been.",
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "way": "keeper"
+         }
+        }
+       }
+      ],
+      "rule": [
+       {
+        "text": "He hates it. He passes, sulking, and the lad he passes to scores, and he can't help himself, he cheers.",
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "made-green-boots-pass",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "way": "rule"
+         }
+        }
+       }
+      ],
+      "build": [
+       {
+        "text": "Everyone has to stop him, all together. It's chaos. It's brilliant. {coach.short} writes something down for the first time.",
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": 4,
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "way": "build"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "Your first session as a coach"
+  },
+  {
+   "id": "fs-2-notebook",
+   "title": "Wednesday",
+   "after": {
+    "beat": "fs-1-saturday",
+    "weeks": [
+     1,
+     4
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-fs-2-notebook",
+    "title": "Wednesday",
+    "category": "family",
+    "place": "home:dads",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Tea at your dad's. You tell him about the lad in green boots, who asked at the end of Saturday if you'd come to his school cup final on Wednesday, half four.",
+     "{if book('dads-notebooks')}Your dad gets a new notebook out of the drawer. Page one, in his capitals: HIS FIRST SESSION. UNDER-12S. GREEN BOOTS.{/if}",
+     "\"I went to all yours,\" says your dad. \"Even the rubbish ones. Especially those.\""
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "\"I'll be there Wednesday. Come with me.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Your dad's already looking for his car keys, and it's Sunday.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "coming-to-green-boots-final",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "final": 1
+         }
+        },
+        "promise": "p-final"
+       }
+      ]
+     },
+     {
+      "id": "training",
+      "label": "\"I'm training Wednesday. I'll text him.\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "\"Right.\" Your dad puts the new notebook back in the drawer, not unkindly. You text the lad good luck. He sends back a thumbs up and nothing else.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -3,
+          "respect": -2
+         },
+         {
+          "slot": "coach",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "didnt-go-to-the-school-final",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "final": 0
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "The lad in green boots has asked you something"
+  },
+  {
+   "id": "fs-2b-final",
+   "title": "Half four",
+   "after": {
+    "beat": "fs-2-notebook",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-fs-2b-final",
+    "title": "Half four",
+    "category": "club",
+    "place": "town:rec",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "after-match",
+      "home:evening"
+     ],
+     "requires": [
+      "arc.final==1"
+     ]
+    },
+    "setup": [
+     "Wednesday. A school field with a slope, a minibus, forty parents and a dog. Training ran ten minutes over. It's twenty past four."
+    ],
+    "choices": [
+     {
+      "id": "drive",
+      "label": "Drive straight there in your kit.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You get there in your training kit at kick-off. Your dad's already on the touchline with a flask. The lad in green boots sees you and nearly passes.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "final": 2
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "late",
+      "label": "Shower first. You'll catch the second half.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You catch the last six minutes. They lost. Your dad was there from the start, on his own, and tells you the lad looked for you twice.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "final": 0
+         }
+        },
+        "promiseBroken": [
+         "p-final"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "The school cup final, half four"
+  },
+  {
+   "id": "fs-3-forms",
+   "title": "Green boots",
+   "after": {
+    "beat": "fs-1-saturday",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-fs-3-forms",
+    "title": "Green boots",
+    "category": "club",
+    "place": "compound:pitch-3",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. Pitch three, nine o'clock. The lad in green boots has new boots, still green, a size up.",
+     "{if arc.final==2}He still talks about the cup final you came to. He says you brought luck. They'd lost.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "academy",
+      "label": "Put his name forward to the academy.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "!arc.way=='keeper'",
+        "text": "He signs the forms in your car with his mum in the front. The first thing he does at academy training is pass. Then he does the other thing.",
+        "effects": {
+         "reputation": 6,
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 8,
+          "respect": 6
+         },
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "signed-my-first-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "green-boots"
+        },
+        "book": {
+         "tag": "first-session",
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "coach",
+          "line": "\"Your lad in the green boots scored for the under-16s. Passed for the other one too. {coach.signoff}\""
+         }
+        }
+       },
+       {
+        "text": "He signs as a keeper. Nobody saw that coming, least of all him. He saves one with his face in his first game.",
+        "effects": {
+         "reputation": 5
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "signed-my-first-kid",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-keeper"
+        },
+        "book": "first-session"
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave him to enjoy it.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.final==0",
+        "text": "He's happy on pitch three. Then one Saturday he isn't there, and his mate says he's packed it in for the swimming. You keep his old bib in the bag.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": -2
+         },
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "lost-green-boots",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "packed-it-in"
+        },
+        "book": {
+         "tag": "first-session",
+         "strength": 1
+        }
+       },
+       {
+        "text": "He stays on pitch three, and he passes now, mostly. His dad shakes your hand every Saturday without saying why.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "green-boots"
+        },
+        "book": {
+         "tag": "first-session",
+         "strength": 2
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "coach",
+      "pick": "coach"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "A season on, the lad in green boots",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

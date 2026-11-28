@@ -966,7 +966,8 @@
         },
         "arc": {
          "end": "a-shirt-for-mum"
-        }
+        },
+        "give": "item-framed-shirt"
        },
        {
         "text": "You're not in it. You look at their captain's shirt on the wall for a while.",
@@ -975,7 +976,8 @@
         },
         "arc": {
          "end": "his-shirt"
-        }
+        },
+        "give": "item-framed-shirt"
        }
       ]
      },
@@ -1016,7 +1018,8 @@
         ],
         "arc": {
          "end": "a-shirt-for-mum"
-        }
+        },
+        "give": "item-framed-shirt"
        },
        {
         "text": "Not in it. You turn the telly off.",
@@ -1025,7 +1028,8 @@
         },
         "arc": {
          "end": "his-shirt"
-        }
+        },
+        "give": "item-framed-shirt"
        }
       ]
      }

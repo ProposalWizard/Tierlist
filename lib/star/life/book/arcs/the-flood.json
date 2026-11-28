@@ -675,7 +675,8 @@
         ],
         "arc": {
          "end": "the-new-ground"
-        }
+        },
+        "book": "last-game-at-the-old-ground"
        }
       ],
       "me": [
@@ -709,7 +710,8 @@
         ],
         "arc": {
          "end": "the-new-ground"
-        }
+        },
+        "book": "last-game-at-the-old-ground"
        }
       ]
      }

@@ -214,7 +214,8 @@
         ],
         "arc": {
          "end": "her-godfather"
-        }
+        },
+        "book": "godfather"
        },
        {
         "text": "You weren't at the christening. You're at this. She sits on your knee for the photo.",
@@ -253,7 +254,8 @@
         ],
         "arc": {
          "end": "her-godfather"
-        }
+        },
+        "book": "godfather"
        },
        {
         "text": "A ball and a card. Same as the christening.",

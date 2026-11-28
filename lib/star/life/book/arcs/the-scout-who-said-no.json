@@ -482,7 +482,8 @@
         ],
         "arc": {
          "end": "the-letter"
-        }
+        },
+        "book": "the-too-small-letter"
        },
        {
         "if": "arc.met=='past'",
@@ -515,7 +516,8 @@
         ],
         "arc": {
          "end": "he-got-it-wrong"
-        }
+        },
+        "book": "the-too-small-letter"
        }
       ]
      },
@@ -556,7 +558,8 @@
         ],
         "arc": {
          "end": "the-letter"
-        }
+        },
+        "book": "the-too-small-letter"
        },
        {
         "text": "Your dad reads it out: \"Got this one wrong.\" He says it twice, the second time for himself.",
@@ -575,7 +578,8 @@
         ],
         "arc": {
          "end": "he-got-it-wrong"
-        }
+        },
+        "book": "the-too-small-letter"
        }
       ]
      }

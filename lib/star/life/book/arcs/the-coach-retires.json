@@ -633,7 +633,8 @@
         },
         "arc": {
          "end": "his-drill"
-        }
+        },
+        "unlock": "drill-coachs-drill"
        },
        {
         "if": "arc.last=='speech'",
@@ -654,7 +655,8 @@
         ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "speech-on-her-fridge"
        },
        {
         "text": "He waves back. He's wet. He looks happy.",
@@ -704,7 +706,8 @@
         ],
         "arc": {
          "end": "his-drill"
-        }
+        },
+        "unlock": "drill-coachs-drill"
        },
        {
         "if": "arc.last=='speech'",
@@ -725,7 +728,8 @@
         ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "speech-on-her-fridge"
        },
        {
         "text": "You hear him behind the dugout all game. It's like he never left.",

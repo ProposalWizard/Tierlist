@@ -577,7 +577,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "\"I wasn't going to ring,\" he says. \"I just wanted to say well played.\" He doesn't mention the notes.",
@@ -606,7 +607,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "he-said-he-was-proud"
        }
       ]
      },
@@ -634,7 +636,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "He doesn't leave a message. When you ring back he says it was nothing.",
@@ -723,7 +726,8 @@
         ],
         "arc": {
          "end": "the-notebooks"
-        }
+        },
+        "book": "dads-notebooks"
        },
        {
         "if": "arc.path=='listened'",
@@ -744,7 +748,8 @@
         ],
         "arc": {
          "end": "he-said-it"
-        }
+        },
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "You open it, and close it again. \"Thanks, Dad.\" He nods and goes.",
@@ -784,7 +789,8 @@
         ],
         "arc": {
          "end": "he-said-it"
-        }
+        },
+        "book": "he-said-he-was-proud"
        },
        {
         "text": "It goes in the loft. You go up there once, in the summer, and sit for an hour.",

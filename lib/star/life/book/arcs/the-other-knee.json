@@ -214,7 +214,8 @@
         ],
         "arc": {
          "end": "the-pool-at-six"
-        }
+        },
+        "book": "pool-at-six"
        },
        {
         "text": "It's him. Your letter is in his kit bag. He showed the physio.",
@@ -234,6 +235,10 @@
         ],
         "arc": {
          "end": "the-letter"
+        },
+        "book": {
+         "tag": "letter-on-the-pool-wall",
+         "strength": 2
         }
        }
       ]
@@ -262,7 +267,8 @@
         ],
         "arc": {
          "end": "the-pool-at-six"
-        }
+        },
+        "book": "pool-at-six"
        },
        {
         "text": "The physio tells you later the letter did it.",
@@ -282,6 +288,10 @@
         ],
         "arc": {
          "end": "the-letter"
+        },
+        "book": {
+         "tag": "letter-on-the-pool-wall",
+         "strength": 2
         }
        }
       ]

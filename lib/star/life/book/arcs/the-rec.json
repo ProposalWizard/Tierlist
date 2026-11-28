@@ -666,7 +666,8 @@
         ],
         "arc": {
          "end": "the-rec-saved"
-        }
+        },
+        "unlock": "the-rec"
        },
        {
         "text": "A fence, and a sign for flats, and the slope already gone. He hasn't written anything.",
@@ -711,7 +712,8 @@
         ],
         "arc": {
          "end": "the-rec-saved"
-        }
+        },
+        "unlock": "the-rec"
        },
        {
         "text": "He says it's fine. He's driving the long way round these days.",

@@ -58,6 +58,8 @@ check(probs.length === 0, `the arc book passes the v2 checker: ${probs.slice(0, 
   };
   const b1 = (a: typeof ARCS[0]) => a.beats[0].event.talk!;
   broken("a dead end", (a) => { b1(a).nodes["n-leave"].replies = [{ id: "x", label: "x", goto: "n-leave" }]; }, /dead end/);
+  // A tone word the screens cannot draw crashed beats with "Something went wrong" (28 Nov 2026).
+  broken("a reply tone the game has no colour for", (a) => { b1(a).nodes["n-leave"].replies[0].tone = "curious" as never; }, /no colour for/);
   broken("a goto to nowhere", (a) => { b1(a).nodes.n1.replies![0].goto = "nope"; }, /not a node/);
   broken("an activity that cannot be stopped properly", (a) => { b1(a).nodes.play.result = b1(a).nodes.play.result!.filter(([c]) => c !== "activity.abandoned"); }, /stopping goes nowhere/);
   broken("an activity with no fallback result", (a) => { b1(a).nodes.play.result = b1(a).nodes.play.result!.filter(([c]) => c !== ""); }, /no fallback result/);

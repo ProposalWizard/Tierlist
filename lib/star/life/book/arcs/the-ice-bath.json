@@ -427,7 +427,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "if": "!arc.path=='won'",
@@ -472,7 +473,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        }
       ]
      },
@@ -500,7 +502,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "\"Again?\" The lads do the noise. You know the noise.",
@@ -601,7 +604,8 @@
         ],
         "arc": {
          "end": "ice-king"
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "Thirteen minutes. He writes his own name at the top in marker and caps the pen like a full stop.",
@@ -675,7 +679,8 @@
         ],
         "arc": {
          "end": "ice-king"
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "You last eight. He does fourteen to make his point, on his last day, at his age.",

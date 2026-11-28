@@ -220,6 +220,10 @@
         ],
         "arc": {
          "end": "her-programme"
+        },
+        "book": {
+         "tag": "her-programme",
+         "strength": 2
         }
        },
        {
@@ -265,6 +269,10 @@
         ],
         "arc": {
          "end": "her-programme"
+        },
+        "book": {
+         "tag": "her-programme",
+         "strength": 2
         }
        },
        {

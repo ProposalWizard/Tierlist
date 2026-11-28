@@ -592,7 +592,8 @@
         ],
         "arc": {
          "end": "the-banned-season"
-        }
+        },
+        "book": "the-girl-in-the-hold"
        }
       ],
       "proud": [
@@ -619,7 +620,8 @@
         ],
         "arc": {
          "end": "home-on-the-flight"
-        }
+        },
+        "book": "padlock-on-the-hold"
        }
       ],
       "nod": [
@@ -635,7 +637,8 @@
         ],
         "arc": {
          "end": "home-on-the-flight"
-        }
+        },
+        "book": "padlock-on-the-hold"
        },
        {
         "text": "She nods back. Next away game you see her in the away end on her day off.",
@@ -658,7 +661,8 @@
         ],
         "arc": {
          "end": "the-banned-season"
-        }
+        },
+        "book": "the-girl-in-the-hold"
        }
       ]
      }

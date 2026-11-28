@@ -193,6 +193,10 @@
         ],
         "arc": {
          "end": "his-pitch"
+        },
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
         }
        },
        {
@@ -233,6 +237,10 @@
         ],
         "arc": {
          "end": "his-pitch"
+        },
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
         }
        },
        {

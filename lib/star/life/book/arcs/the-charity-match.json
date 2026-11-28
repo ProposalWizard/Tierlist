@@ -416,7 +416,8 @@
         ],
         "arc": {
          "end": "the-walk-out"
-        }
+        },
+        "unlock": "cs-testimonial-walkout"
        },
        {
         "text": "He holds your hand. He had the operation a year later than he should have, his mum says.",
@@ -462,7 +463,8 @@
         ],
         "arc": {
          "end": "the-walk-out"
-        }
+        },
+        "unlock": "cs-testimonial-walkout"
        },
        {
         "text": "He high-fives the next player as well.",

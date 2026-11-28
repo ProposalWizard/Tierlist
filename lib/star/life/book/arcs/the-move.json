@@ -224,7 +224,8 @@
         },
         "arc": {
          "end": "went-with-her"
-        }
+        },
+        "book": "the-flat-with-a-balcony"
        },
        {
         "if": "arc.path=='weekends'",

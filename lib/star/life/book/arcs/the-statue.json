@@ -351,7 +351,8 @@
         ],
         "arc": {
          "end": "the-sheet"
-        }
+        },
+        "unlock": "statue-plinth"
        },
        {
         "text": "You climb up and take it off. Somebody films it.",
@@ -386,7 +387,8 @@
         ],
         "arc": {
          "end": "the-sheet"
-        }
+        },
+        "unlock": "statue-plinth"
        },
        {
         "text": "The stewards get it down.",

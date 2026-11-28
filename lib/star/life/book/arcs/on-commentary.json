@@ -736,7 +736,8 @@
         ],
         "arc": {
          "end": "his-last-commentary"
-        }
+        },
+        "book": "his-last-notes"
        },
        {
         "if": "arc.path=='asked'",

@@ -17,7 +17,7 @@
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { LIFE_MOMENTS } from "./types";
 import { bookTagsIn, endedIn, flagsIn, parseCond, slotsIn, tagsIn } from "./cond";
-import { ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
+import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
 import { SCRAPBOOK } from "./scrapbook";
 import type { StoryTier } from "./types";
 
@@ -35,6 +35,11 @@ import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
 import { packProblems } from "./arcPack";
+import { TONE_LOOK } from "./decision";
+
+/** The tone words the screens can draw (Telltale, ToneDial and StoryCards look each one up in
+ *  decision.ts TONE_LOOK; an unknown word crashed a beat with "Something went wrong", 28 Nov 2026). */
+export const KNOWN_TONES: readonly string[] = Object.keys(TONE_LOOK).filter((t) => t !== "silent");
 
 export interface ArcProblem { id: string; problem: string }
 
@@ -115,6 +120,7 @@ export function validateArc(arc: LifeArc): string[] {
           if (rs.filter((r) => !r.requires?.length).length > 4) bad(nw, "more than 4 replies always on screen");
           for (const r of rs) {
             if (r.label.length > MAX_TELLTALE_LINE) bad(nw, `reply "${r.id}" is too long (${r.label.length} > ${MAX_TELLTALE_LINE})`);
+            if (r.tone !== undefined && !KNOWN_TONES.includes(r.tone)) bad(nw, `reply "${r.id}" has the tone "${r.tone}", which the game has no colour for (use one of: ${KNOWN_TONES.join(", ")})`);
             for (const c of r.requires ?? []) cond(nw, c);
             if (r.goto) { if (!nodes[r.goto]) bad(nw, `reply "${r.id}" goes to "${r.goto}", which is not a node`); to.push(r.goto); }
             else if (r.end) { if (!ends[r.end]) bad(nw, `reply "${r.id}" ends "${r.end}", which is not an ending`); to.push(`#end`); }
@@ -134,6 +140,8 @@ export function validateArc(arc: LifeArc): string[] {
       for (let pass = 0; pass < 30; pass++) for (const [id, to] of Array.from(next)) if (to.some((t) => canEnd.has(t))) canEnd.add(id);
       for (const id of Object.keys(nodes)) if (!canEnd.has(id)) bad(`${w}/${id}`, "a dead end: no way from here to an ending");
     }
+    // Card choices: a tone the screens can draw.
+    for (const c of e.choices) if (c.tone !== undefined && !KNOWN_TONES.includes(c.tone)) bad(w, `choice "${c.id}" has the tone "${c.tone}", which the game has no colour for (use one of: ${KNOWN_TONES.join(", ")})`);
     // The endings.
     for (const [eid, outs] of outcomesOf(b)) {
       if (!outs.length) bad(w, `ending "${eid}" has no outcome`);
@@ -291,6 +299,11 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
     for (const x of arc.cast) {
       if (!/^[a-z]+$/.test(x.slot)) bad(arc.id, `slot "${x.slot}" must be one lower-case word`);
       if (!PICKS.includes(x.pick) && x.pick !== "legend") bad(arc.id, `slot ${x.slot}: unknown cast rule "${x.pick}"`);
+      // Another club's person (job C2): a club role, at a club in clubs.ts.
+      if (x.club !== undefined) {
+        if (x.club !== "first" && !CLUB_NAME_BY_SLUG.has(x.club)) bad(arc.id, `slot ${x.slot}: unknown club "${x.club}" (a slug from lib/star/clubs.ts)`);
+        if (!["kitman", "groundsman", "physio", "canteen", "coach", "chairman", "legend"].includes(x.pick)) bad(arc.id, `slot ${x.slot}: only a club's people (legend, kit man …) can be cast at another club`);
+      }
     }
     if (!slots.has(arc.owner)) bad(arc.id, `the owner "${arc.owner}" is not in the cast`);
     if (arc.needsActivity && !arc.beats.some((b) => Object.values(b.event.talk?.nodes ?? {}).some((n) => n.activity?.mode === arc.needsActivity))) bad(arc.id, `waits for "${arc.needsActivity}" but no talk plays it`);

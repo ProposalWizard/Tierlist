@@ -343,6 +343,10 @@
         ],
         "arc": {
          "end": "the-red"
+        },
+        "book": {
+         "tag": "the-framed-red-card",
+         "strength": 2
         }
        },
        {
@@ -386,6 +390,10 @@
         ],
         "arc": {
          "end": "the-red"
+        },
+        "book": {
+         "tag": "the-framed-red-card",
+         "strength": 2
         }
        },
        {

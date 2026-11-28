@@ -234,6 +234,10 @@
         ],
         "arc": {
          "end": "the-worst-pair"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
         }
        },
        {
@@ -284,6 +288,10 @@
         ],
         "arc": {
          "end": "the-worst-pair"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
         }
        },
        {

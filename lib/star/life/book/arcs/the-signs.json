@@ -482,7 +482,8 @@
         ],
         "arc": {
          "end": "your-words"
-        }
+        },
+        "book": "signed-from-the-stand"
        },
        {
         "if": "arc.path=='goal'",
@@ -507,7 +508,8 @@
         ],
         "arc": {
          "end": "your-words"
-        }
+        },
+        "book": "signed-from-the-stand"
        },
        {
         "text": "He claps with everyone else. You wish you'd learned the sign.",

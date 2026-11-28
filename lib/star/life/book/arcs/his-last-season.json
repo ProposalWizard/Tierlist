@@ -870,7 +870,8 @@
         ],
         "arc": {
          "end": "his-last-penalty"
-        }
+        },
+        "book": "his-last-penalty"
        },
        {
         "if": "arc.told=='told'",
@@ -953,7 +954,8 @@
         ],
         "arc": {
          "end": "his-last-penalty"
-        }
+        },
+        "book": "his-last-penalty"
        },
        {
         "text": "He understands. He sends you a thumbs up and a photo of his kids in your shirt.",

@@ -425,6 +425,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]
@@ -580,6 +584,10 @@
         ],
         "arc": {
          "end": "respect-in-the-away-end"
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]
@@ -634,6 +642,10 @@
         ],
         "arc": {
          "end": "respect-in-the-away-end"
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]

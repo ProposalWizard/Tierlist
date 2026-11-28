@@ -1,0 +1,615 @@
+{
+ "id": "arc-the-ambassador",
+ "title": "The lanyard",
+ "owner": "chairman",
+ "summary": "Your last seasons. The chairman, over two teas in proper cups, offers you a job for when you stop: club ambassador. Lounges on a match day, schools in the week. In the lounge, the girl from the sign, grown up, with forty kids to look after. A season on, a lanyard.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "chairman",
+   "the girl from the sign"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.04,
+  "careers": 0.5,
+  "tier": "uncommon",
+  "stage": "last-seasons",
+  "when": [
+   "age>=34",
+   "age<=34"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "chairman",
+   "pick": "chairman"
+  },
+  {
+   "slot": "kidfan",
+   "pick": "kidfan"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "school": 0,
+  "first": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-lanyard",
+   "title": "The lanyard",
+   "text": "You're the club's ambassador. You learned the names of the kids in the family stand, and the schools get you, not a shirt."
+  },
+  {
+   "id": "the-lounges",
+   "title": "The lounges",
+   "text": "You're the club's ambassador, good in the lounges. The schools mostly get a signed shirt."
+  },
+  {
+   "id": "the-drawer",
+   "title": "The drawer",
+   "text": "The ambassador's lanyard is in your drawer with your medals. Someone else wears one."
+  }
+ ],
+ "promises": {
+  "p-school": {
+   "id": "p-school",
+   "to": "chairman",
+   "text": "Do the school visit on Tuesday, to see if you're any good",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "am-1b-school",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "Tuesday",
+   "kept": {
+    "text": "You said you'd do the school on Tuesday, and sixty year sixes know about your first boots.",
+    "npc": [
+     {
+      "slot": "chairman",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the chairman you'd do the school visit.",
+    "npc": [
+     {
+      "slot": "chairman",
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "chairman",
+      "tag": "cancelled-the-school",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "am-1-offer",
+   "title": "Shaking hands",
+   "n": 1,
+   "event": {
+    "id": "arc-am-1-offer",
+    "title": "Shaking hands",
+    "category": "club",
+    "place": "stadium:directors-box",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The directors' box on a Tuesday, empty, with the seats tipped up. {chairman.name} has brought two teas in proper cups.",
+     "{if mem(chairman,'zipped-the-jacket-at-the-launch')}He hasn't forgotten the jacket you zipped up at the shirt launch. He says so, before anything else.{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "chairman",
+       "say": [
+        "\"When you stop, I want you as the club's ambassador. Lounges on a match day. Schools in the week. Shaking hands with people who've waited forty years to shake yours.\"",
+        "{if mem(chairman,'zipped-the-jacket-at-the-launch')}\"And somebody who'll tell me no when I need it.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "try",
+         "label": "\"I'll do a school visit Tuesday. See if I'm any good.\"",
+         "tone": "humble",
+         "end": "try",
+         "promise": "p-school"
+        },
+        {
+         "id": "yes",
+         "label": "\"Yes. Where do I sign?\"",
+         "tone": "confident",
+         "end": "yes"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not a hand-shaker. Sorry.\"",
+         "tone": "honest",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "try": [
+       {
+        "text": "\"Tuesday. Year sixes. They'll ask you how much you earn. Don't tell them.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "try"
+         }
+        }
+       }
+      ],
+      "yes": [
+       {
+        "text": "\"Lovely. There's no form. There's never a form. I'll have one made.\"",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Think about it.\" He takes your cup off you before you've finished, which might be an accident.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "said-he-wasnt-a-hand-shaker",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ]
+   },
+   "hint": "The chairman has a job in mind for when you stop"
+  },
+  {
+   "id": "am-1b-school",
+   "title": "Year six",
+   "after": {
+    "beat": "am-1-offer",
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-am-1b-school",
+    "title": "Year six",
+    "category": "club",
+    "place": "club:academy",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kidfan",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.path=='try'"
+     ]
+    },
+    "setup": [
+     "Tuesday, a primary school hall that smells of dinners. Sixty year sixes on the floor. The first hand up asks how much you earn."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Tell them about your first boots instead.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You tell them about your first boots and a man with a hundred balls. They don't care about the balls. They love the boots. A teaching assistant in the back row is crying, for her own reasons.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "school": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "cancel",
+      "label": "Cancel. Training's run over.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "The school gets a signed shirt by courier. The head teacher writes a polite letter. The chairman reads it twice.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "respect": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "school": 0
+         }
+        },
+        "promiseBroken": [
+         "p-school"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ]
+   },
+   "hint": "The school visit, Tuesday"
+  },
+  {
+   "id": "am-2-lounge",
+   "title": "The lounge",
+   "after": {
+    "beat": "am-1-offer",
+    "weeks": [
+     2,
+     6
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-am-2-lounge",
+    "title": "The lounge",
+    "category": "club",
+    "place": "stadium:directors-box",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kidfan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The chairman asks you to do the lounges before a home game, to see how it feels. Prawn sandwiches, men in club ties, a sponsor who wants a photo with his whole table.",
+     "By the door, in a club coat and a lanyard, is {kidfan.name}. The girl from the sign, grown up. She works here now. {if mem(kidfan,'came-to-my-debut')}You went to her debut, once.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "girl",
+      "label": "Go and talk to her first, before the sponsor.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "She runs the junior supporters' club. She's got forty kids in the family stand and a list of their names. She wants you to learn them. You learn six.",
+        "effects": {
+         "fans": 5
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-to-me-first-in-the-lounge",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "first": "her"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "sponsor",
+      "label": "Do the sponsor's photo first. That's the job.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "Fourteen photos with the sponsor's table. You're good at it. It's a bit horrible how good. {kidfan.short} waves from the door and goes back to her kids.",
+        "effects": {
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         },
+         {
+          "slot": "kidfan",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "first": "sponsor"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "pitch",
+      "label": "Skip the lounges. Go and warm up.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "You've still got a game to play. You go and warm up. The chairman does the lounges himself, and is fine at it, and you know he'll mention it.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "first": "none"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ]
+   },
+   "hint": "A match day in the lounges"
+  },
+  {
+   "id": "am-3-badge",
+   "title": "The lanyard",
+   "after": {
+    "beat": "am-1-offer",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-am-3-badge",
+    "title": "The lanyard",
+    "category": "club",
+    "place": "stadium:directors-box",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. A small parcel from the chairman: a club lanyard. On the pass it says AMBASSADOR, and under that your name, spelt right.",
+     "{if book('the-fans-club-dinner')}The note says the supporters' club dinner wants you at the top table, like that night with his secret.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "wear",
+      "label": "Put it on.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.school==1 || arc.first=='her'",
+        "text": "It's a good job. You shake hands with a man who waited forty-one years. His hand is shaking. So, a bit, is yours.",
+        "effects": {
+         "fans": 6,
+         "reputation": 6
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 8
+         },
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "made-me-ambassador",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-lanyard"
+        },
+        "book": {
+         "tag": "club-ambassador",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "kidfan",
+          "line": "\"Forty kids in the family stand know your name now. All of them. {kidfan.signoff}\""
+         }
+        },
+        "unlock": "legends-lounge"
+       },
+       {
+        "text": "You put it on. It suits you in the lounges. The schools get a signed shirt by courier, mostly.",
+        "effects": {
+         "boss": 4,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "made-me-ambassador",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-lounges"
+        },
+        "book": {
+         "tag": "club-ambassador",
+         "strength": 2
+        },
+        "unlock": "legends-lounge"
+       }
+      ]
+     },
+     {
+      "id": "drawer",
+      "label": "Put it in a drawer, for now.",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "It goes in the drawer with your medals. The chairman rings once, to ask. Then he gives the lanyard to someone else.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "left-the-lanyard-in-a-drawer",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-drawer"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ]
+   },
+   "hint": "A season on, the lanyard",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

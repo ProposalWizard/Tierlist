@@ -772,7 +772,8 @@
         ],
         "arc": {
          "end": "saved-by-the-buckets"
-        }
+        },
+        "book": "name-by-the-turnstiles"
        },
        {
         "text": "\"WELCOME TO THE NEW ERA.\" The man in the good suit owns it. He's nice enough. He's never heard of the buckets.",
@@ -838,7 +839,8 @@
         ],
         "arc": {
          "end": "saved-by-the-buckets"
-        }
+        },
+        "book": "name-by-the-turnstiles"
        },
        {
         "text": "The man in the good suit owns it now. The wages go in. You train.",

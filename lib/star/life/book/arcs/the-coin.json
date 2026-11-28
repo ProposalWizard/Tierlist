@@ -313,6 +313,10 @@
         },
         "arc": {
          "end": "the-letter-back"
+        },
+        "book": {
+         "tag": "the-coin-man",
+         "strength": 2
         }
        },
        {
@@ -347,6 +351,10 @@
         ],
         "arc": {
          "end": "the-letter-back"
+        },
+        "book": {
+         "tag": "the-coin-man",
+         "strength": 2
         }
        },
        {

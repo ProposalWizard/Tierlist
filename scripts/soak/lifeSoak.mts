@@ -156,7 +156,10 @@ function fired(arc: string, beat: string) {
   if (arcById(arc)?.size === "big") weekBigBeats.add(arc);
 }
 
-function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeBytes: number } {
+/** The six European clubs with their own legends (unlocks.ts TOP26_EUROPEAN), by name in clubs.ts. */
+const EURO_SIX = ["Real Madrid", "FC Barcelona", "FC Bayern München", "Juventus", "AC Milan", "Paris Saint-Germain"];
+
+function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { events: number; lifeBytes: number } {
   const rng = mulberry32(9001 + n * 7919);
   // A second generator for the career's moves, so the weekly dice stay as they were.
   const life2 = mulberry32(424242 + n * 104729);
@@ -175,7 +178,7 @@ function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeByte
   c = { ...c, squad: c.squad.map((p, i) => ({ ...p, age: p.age ?? 17 + ((i * 7 + n) % 17), overall: p.overall ?? 55 + ((i * 11 + n) % 25) })) };
   let events = 0;
   let lastBig = -999;
-  for (let s = 1; s <= SEASONS; s++) {
+  for (let s = 1; s <= seasons; s++) {
     let seasonEvents = 0;
     for (let w = 1; w <= WEEKS; w++) {
       weeksTotal++;
@@ -338,6 +341,17 @@ function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeByte
     if (!c.captain && age >= 24 && life2() < 0.08 + talent * 0.12) c = { ...c, captain: true };
     if (talent > 0.55 && level <= 2 && age >= 20 && life2() < 0.6) c = { ...c, caps: (c.caps ?? 0) + 1 + Math.floor(life2() * 6) };
     c = { ...c, europeanQualification: level === 1 && life2() < 0.4 ? ("Champions League" as CareerState["europeanQualification"]) : null };
+    // European nights (job C2, 28 Nov 2026): a club in Europe meets two of the six big European clubs,
+    // home and away, so a story that waits for `europe && opponent:<club>` can start. The ties go first
+    // in the fixture list, so on their weeks they are the next match. Their own dice: the rest stay.
+    const eu = mulberry32(5150 + n * 613 + s * 41);
+    const league = (c.fixtures ?? []).filter((f) => f.kind !== "europe");
+    const i1 = Math.floor(eu() * 6), i2 = (i1 + 1 + Math.floor(eu() * 5)) % 6;
+    const ties = c.europeanQualification ? [EURO_SIX[i1], EURO_SIX[i2]].flatMap((opponent, i) => [
+      { week: 8 + i * 6, opponent, home: i === 0, played: false, kind: "europe" as const },
+      { week: 26 + i * 6, opponent, home: i !== 0, played: false, kind: "europe" as const },
+    ]) : [];
+    c = { ...c, fixtures: [...ties, ...league] };
   }
   if (mode === "main") {
     for (let st = 0; st < 6; st++) if (seenStage[st]) stageQuiet[st].push(longest[st]);
@@ -414,7 +428,9 @@ let reachCareers = 0;
 const reachTries = new Map<string, number>(), reachFor = new Map<string, number>();
 if (process.env.REACH !== "0") {
   mode = "reach";
-  const MAX = Number(process.env.REACH_MAX ?? 260);
+  // 260 until job C2 (28 Nov 2026): its 21 stories are rare (European nights need a Premier League
+  // club in Europe and the right draw) or late (34-35), so they need more chosen careers.
+  const MAX = Number(process.env.REACH_MAX ?? 700);
   let k = 0;
   while (reachCareers < MAX) {
     const need = ARCS.filter((a) => a.start && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !reached(`${a.id}:${e.id}`)));
@@ -436,7 +452,10 @@ if (process.env.REACH !== "0") {
     // A late-career story gets a player who starts at 20 (career numbers 3, 7, 11 ... start at 20),
     // so its last seasons fit inside the soak's seasons.
     const late = chainOf(target).some((x) => x.start?.stage === "veteran" || x.start?.stage === "last-seasons");
-    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best);
+    // A last-seasons story (job C2) gets one more season: the game's last season is played at 35
+    // (retirement.ts, 20 seasons from 16), and these careers start at 20.
+    const last = chainOf(target).some((x) => x.start?.stage === "last-seasons");
+    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best, last ? SEASONS + 1 : SEASONS);
     check(r.lifeBytes < LIFE_BLOCK_LIMIT, `the life block passed ${LIFE_BLOCK_LIMIT / 1000} KB (reach pass)`);
     maxLife = Math.max(maxLife, r.lifeBytes);
     for (const key of reachEnds.keys()) if (!before.has(key) && !arcEnds.has(key)) reachFor.set(key.split(":")[0], (reachFor.get(key.split(":")[0]) ?? 0) + 1);

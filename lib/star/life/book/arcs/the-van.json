@@ -528,6 +528,10 @@
         ],
         "arc": {
          "end": "his-name-on-the-van"
+        },
+        "book": {
+         "tag": "number-on-the-van",
+         "strength": 2
         }
        },
        {
@@ -571,6 +575,10 @@
         ],
         "arc": {
          "end": "his-name-on-the-van"
+        },
+        "book": {
+         "tag": "number-on-the-van",
+         "strength": 2
         }
        },
        {

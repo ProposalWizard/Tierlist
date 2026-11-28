@@ -245,7 +245,8 @@
         ],
         "arc": {
          "end": "on-the-record"
-        }
+        },
+        "book": "academy-saved"
        },
        {
         "text": "It closes in June. She writes it with no names in it, and sends you the cutting.",
@@ -310,7 +311,8 @@
         ],
         "arc": {
          "end": "on-the-record"
-        }
+        },
+        "book": "academy-saved"
        },
        {
         "text": "She texts you the headline: ACADEMY TO CLOSE.",

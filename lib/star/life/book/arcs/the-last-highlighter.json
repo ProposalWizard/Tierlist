@@ -192,7 +192,8 @@
         ],
         "arc": {
          "end": "both-copies"
-        }
+        },
+        "book": "both-contracts-highlighted"
        },
        {
         "text": "Your last contract, highlighted after you'd signed it. Clause nine twice.",
@@ -239,7 +240,8 @@
         ],
         "arc": {
          "end": "both-copies"
-        }
+        },
+        "book": "both-contracts-highlighted"
        },
        {
         "text": "He puts it away before you can see.",
