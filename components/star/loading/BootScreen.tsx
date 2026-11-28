@@ -4,7 +4,8 @@
  * "Loading career…". This is drawn on the server, so it is on the phone with
  * the first bytes; it needs no JavaScript to show or to move (CSS only).
  *
- * The opening is the TROPHY LIFT (28 Nov 2026, Harry: "match the vibe of the
+ * The opening is THE APP ICON as a motion graphic since 28 Nov 2026, 14:05 (pick.ts
+ * FIRST_LOAD_LOOK). Before that it was the TROPHY LIFT (28 Nov 2026, Harry: "match the vibe of the
  * app icon"): two ways in (lib/star/loading/pick.ts "first-load"). (The
  * floodlights, golden ball and sunset keepie-uppies openings it replaced keep
  * their styles in curtain.css.) A tiny script in the page picks one before it is drawn, never
@@ -123,8 +124,9 @@ function IconMotion({ style }: { style?: CSSProperties }) {
 export default function BootScreen({ show, stage = "intro", onTap }: {
   /** The test page: only this opening, no pick. */
   show?: string;
-  /** The intro's stage (lib/star/loading/intro.ts): "finale" plays the last beat, "fading" the fade into the game. */
-  stage?: "intro" | "finale" | "fading" | "gone";
+  /** The intro's stage (lib/star/loading/intro.ts): "finale" plays the last beat, "tap" holds its final frame with
+   *  "Tap to start", "fading" the fade into the game. */
+  stage?: "intro" | "finale" | "tap" | "fading" | "gone";
   /** A tap on it (skip, once allowed). */
   onTap?: () => void;
 }) {
@@ -132,7 +134,7 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
   const images = show ? firstLoadImages(LOAD_VARIANTS["first-load"].find((v) => v.id === show) ?? POOL[0]) : BOOT_IMAGES;
   const on = (id: string): CSSProperties | undefined => (show === id ? { display: "block" } : undefined);
   return (
-    <div className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy suppressHydrationWarning onClick={onTap}>
+    <div className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "tap" ? "lc-intro-tap" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy={stage !== "tap"} suppressHydrationWarning onClick={onTap}>
       {!show && <script dangerouslySetInnerHTML={{ __html: PICK }} />}
       {images.map((src) => <link key={src} rel="preload" as="image" href={src} />)}
       {/* THE TROPHY LIFT (Harry, 28 Nov 2026, 12:47: "match the vibe of the app icon … the lifting of the trophy,
@@ -161,6 +163,9 @@ export default function BootScreen({ show, stage = "intro", onTap }: {
       <div className="lc-intro-crest" aria-hidden><img src="/star/loading/ball.webp" alt="" /></div>
       <div className="lc-intro-flash" aria-hidden />
       <div className="lc-intro-skip" data-intro-skip>Tap to skip</div>
+      {/* TAP TO START (28 Nov 2026, 14:05): after the last beat the final frame holds, still moving, until a tap; then
+          the fade, onto the main menu (components/star/menu/MainMenu.tsx). */}
+      {stage === "tap" && <button type="button" className="lc-intro-start" data-intro-start>Tap to start</button>}
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
     </div>

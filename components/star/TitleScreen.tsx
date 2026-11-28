@@ -40,21 +40,8 @@ import { KitStyles, PressButton, ClubCard, Shine, Glow, RiseIn, Stadium, clubThe
 
 const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "");
 
-/**
- * Skip the title and go straight in? For automated drivers (the playtest
- * harnesses open /star-dev and expect the dashboard) and anyone who asks:
- *   /star-dev?title=0, localStorage "star-title-skip" = "1", or a browser
- *   driven by Playwright (navigator.webdriver) unless localStorage
- *   "star-title-force" = "1" (how the title screen itself is filmed).
- */
-export function titleScreenSkipped(): boolean {
-  try {
-    if (new URLSearchParams(window.location.search).get("title") === "0") return true;
-    if (localStorage.getItem("star-title-skip") === "1") return true;
-    if (navigator.webdriver && localStorage.getItem("star-title-force") !== "1") return true;
-  } catch { /* private mode: show it */ }
-  return false;
-}
+// Moved to lib/star/menu/titleSkip.ts (28 Nov 2026); kept exported here for anything that still asks.
+export { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 
 /** A stand-in so the title can show a player before any save exists: the
  *  game's neutral green kit, no club crest of anyone's. */
