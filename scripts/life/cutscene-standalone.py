@@ -79,11 +79,20 @@ BEATS = {
     "the-kit-mans-goodbye": ("cs-drive-past", "arrive:training", "kitman", "Your first club", "On the way in you take the long road, past your first club. The kit room light is on. It's half six in the morning.", "You don't stop. You count the windows to his, the way you used to."),
     "your-last-derby": ("cs-car-park", "arrive:training", "rival", "Their colours", "Derby week. A car in their colours is parked across two spaces at the gate. On the dash: a programme from your first derby, his face and yours on the front.", "Security says he left it for you. He didn't leave a note. He didn't need to."),
     "the-last-away-trip": ("cs-car-park", "arrive:training", "lad", "Five in the morning", "Five in the morning. The coach is already running in the car park, lights on, the driver with a flask. {lad.short} is first there, sat on his bag in the dark.", "He stands up when he sees your car, like you're the gaffer. You're not. Not yet."),
+    # job C1's club stories (job T, 28 Nov 2026: the book had 60 of the 66 it needs). The 7th item is the
+    # beat's own place, where it is not the first beat's.
+    "the-walk": ("cs-drive-past", "arrive:training", "legend", "The river path", "On the way in you drive along the river. {legend.short} is on the path in his flat cap, walking the way he walks on match days, a step at a time.", "He doesn't see you. You slow down anyway.", "driving"),
+    "the-lap": ("cs-tunnel", "walkout", "legend", "The keeper's end", "Out of the tunnel. Behind the goal he kept for thirteen seasons, {legend.short} is in the front row with his hands in his pockets.", "He takes one hand out and lifts it. Just the once.", "stadium:tunnel"),
+    "the-hill-run": ("cs-park-walk", "arrive:training", "lad", "The hill, early", "Half seven, before anyone. {lad.short} is on the hill on his own: walk it up, jog it down, walk it up again.", "He sees you at the gate and pretends he's stretching."),
+    "the-swim": ("cs-drive-past", "arrive:training", "legend", "The sea front", "On the way in you drive along the front. Grey sea, grey sky, and one pink head out past the groyne, going steady along the line of the buoys.", "You'd know that stroke anywhere now.", "driving"),
+    "the-stub": ("cs-quiet-moment", "arrive:training", "legend", "The empty shelf", "The trophy room on a Monday. Someone has dusted the empty shelf again. {legend.short} is standing in front of it with his cap in his hands.", "You stand next to him for a minute. Neither of you says a thing."),
+    "the-flower": ("cs-tunnel", "walkout", "legend", "The carnation", "The walk-out. Up in the directors' box {legend.short} stands for the teams, and the carnation in his lapel is the only red in a row of blue.", "You touch your chest, where a lapel would be.", "stadium:tunnel"),
+    "the-tea-towel": ("cs-drive-past", "arrive:training", "legend", "The towpath", "On the way in you drive over the bridge. Down on the towpath {legend.short} is walking by the river in his flat cap, the same way as every morning.", "He lifts the cap. You flash your lights.", "driving"),
 }
 
 
 def side_beat(arc, story, spec):
-    scene, moment, slot, title, seen, line = spec
+    scene, moment, slot, title, seen, line = spec[:6]
     first = arc["beats"][0]["id"]
     code = arc["id"].replace("arc-", "")
     cast = [c for c in arc["cast"] if c["slot"] == slot] or arc["cast"][:1]
@@ -98,7 +107,7 @@ def side_beat(arc, story, spec):
             "id": f"arc-{code}-cs-seen",
             "title": title,
             "category": "story",
-            "place": arc["beats"][0]["event"]["place"],
+            "place": spec[6] if len(spec) > 6 else arc["beats"][0]["event"]["place"],
             "size": "small",
             "rarity": "follow-up",
             "template": "talk-scene",

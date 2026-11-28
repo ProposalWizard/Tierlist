@@ -25,6 +25,9 @@
    "ended(arc-the-lap)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -121,6 +124,7 @@
   {
    "id": "pc-1-bet",
    "title": "The bet",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pc-1-bet",
@@ -254,6 +258,7 @@
   {
    "id": "pc-2-derby",
    "title": "Five past five",
+   "stage": "phone",
    "n": 2,
    "after": {
     "beat": "pc-1-bet",
@@ -407,6 +412,7 @@
   {
    "id": "pc-3-quiet",
    "title": "The call that didn't come",
+   "stage": "phone",
    "n": 3,
    "after": {
     "beat": "pc-1-bet",

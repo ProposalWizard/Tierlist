@@ -23,6 +23,36 @@
    "age>=18"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "sh-4-bridge",
+   "needs": [
+    "legend.known>=2",
+    "legend.bond>=24"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "Pre-season came and {legend.short} wasn't at the bridge. Someone said he'd crossed it on his own, early.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "clocked-off"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "legend",
@@ -109,6 +139,7 @@
   {
    "id": "sh-1-notebook",
    "title": "The notebook",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sh-1-notebook",
@@ -229,6 +260,7 @@
   {
    "id": "sh-2-gate",
    "title": "Five o'clock",
+   "stage": "3d",
    "after": {
     "beat": "sh-1-notebook",
     "weeks": [
@@ -308,6 +340,7 @@
   {
    "id": "sh-3-early",
    "title": "The early kick-off",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "sh-1-notebook",
@@ -396,6 +429,7 @@
   {
    "id": "sh-4-bridge",
    "title": "The bridge",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "sh-1-notebook",

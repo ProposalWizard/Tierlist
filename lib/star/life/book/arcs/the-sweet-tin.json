@@ -24,6 +24,9 @@
    "clubApps<=12"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -118,6 +121,7 @@
   {
    "id": "st-1-tin",
    "title": "The tin",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-st-1-tin",
@@ -320,6 +324,7 @@
   {
    "id": "st-2-goal",
    "title": "The kit man's sweet",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "st-1-tin",
@@ -455,6 +460,7 @@
   {
    "id": "st-3-empty",
    "title": "The empty tin",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "st-1-tin",
