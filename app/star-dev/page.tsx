@@ -4,6 +4,7 @@ import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
 import { publishFavourites, unpublishFavourites } from "@/lib/star/favouriteGoalsStore";
 import { leoUpdateOn, useLeoUpdate, leoUpdateLocal, adoptLeoUpdate, LEO_UPDATE_EVENT } from "@/lib/star/leoUpdate";
 import { preloadScene } from "@/lib/star/three3d/perf";
+import { homePreloadList, type PreloadPlace } from "@/lib/star/places/placeList";
 import { installTapFeel } from "@/lib/star/tapFeel";
 import { startPerfRecorder, perfScreen } from "@/lib/star/perfRecorder";
 import { useUiLook, useUiVersionOrNull } from "@/lib/star/uiLook";
@@ -3079,13 +3080,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // Early download (Harry, 6 Oct 2026: "let's try early download for 3d
   // stuff"): while Home is open, fetch the garden and shop files when the
   // page is idle, so their loading cover is short. Skipped on Save-Data / 2G.
+  // Load by unlock (lag plan item C, 28 Nov 2026): only the places this career can enter now,
+  // plus the single next one it is likely to get (lib/star/places/placeList.ts). A save with
+  // everything open fetches all four, as before; "home" also unpacks the shared people once.
+  const preloadKey = homePreloadList(career).join(",");
   useEffect(() => {
     if (phase !== "dashboard") return;
-    preloadScene("garden");
-    preloadScene("shop");
-    preloadScene("casino");
-    preloadScene("home"); // your house (speed job B: also unpacks the shared people once)
-  }, [phase]);
+    for (const p of preloadKey.split(",")) if (p) preloadScene(p as PreloadPlace);
+  }, [phase, preloadKey]);
   const handleTitleTutorial = useCallback(() => {
     if (!career) { handleTitleNewGame(activeSlotRef.current); return; }
     setTitleOpen(false);

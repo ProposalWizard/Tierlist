@@ -23,6 +23,14 @@ import { CLUB_LATITUDE } from "../nonLeagueRegions";
 import { CLUB_WIN_CHANTS } from "../media/chants";
 import { CLUB_DATABASE } from "./footballClubDatabase";
 import { profileOf, type ClubProfile } from "./clubProfiles";
+// The research's source notes: the game ships its values only (clubProfileData.ts), this page reads the notes here.
+import RESEARCHED_2026_10 from "./sources/researched_2026-10.json";
+
+const RESEARCH_NOTES = (RESEARCHED_2026_10 as unknown as { clubs: Record<string, { sources?: Record<string, string> }> }).clubs;
+/** Where a researched value came from (sources/researched_2026-10.json), or "". */
+export function researchSource(club: string, key: string): string {
+  return RESEARCH_NOTES[club]?.sources?.[key] ?? "";
+}
 
 /** given = from you; guess = the game makes it up; missing = nothing at all;
  *  researched = filled by research (sources/researched_2026-10.json), with
@@ -160,7 +168,7 @@ export function auditClub(
   for (const [key, source] of Object.entries(p?.researched ?? {})) {
     const cell = c[key];
     if (cell && cell.status === "given" && cell.note !== "Lineups page") {
-      c[key] = { ...cell, status: "researched", note: source };
+      c[key] = { ...cell, status: "researched", note: source || researchSource(club, key) };
     }
   }
   return { club, group: group.name, cells: c };
