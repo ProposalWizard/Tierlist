@@ -7,6 +7,7 @@
  * Metres, y up, yaw in radians (0 faces +z). Each set's own origin.
  */
 import type { LocationId, MoodId, Vec3 } from "../types";
+import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids } from "../../world3d/roomsPlan";
 
 export interface Mark { pos: Vec3; yaw: number }
 
@@ -249,17 +250,20 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
     ],
   },
   canteen: {
-    id: "canteen", name: "The canteen", mood: "interior-cool", indoor: true,
-    // a table for two at the origin, the office desk's size and chairs (you +z, the other −z); the counter at the back
+    // THE COMPOUND'S OWN CANTEEN (lib/star/world3d/roomsPlan.ts CANTEEN, built by roomsPlace.ts buildRoom; the
+    // 3D world build, 28 Nov 2026): its tables, chairs, counter and chef. The two of you sit side by side at
+    // its first table on the north chairs (its MATE_SEATS: you beside a team-mate), hips where its hipsOn puts them.
+    id: "canteen", name: "The canteen", mood: "interior-warm", indoor: true,
     marks: {
-      "chair.you": m(0, 0, SEAT_Z, 180), "chair.other": m(0, 0, -SEAT_Z, 0),
-      "chairpos.you": m(0, 0, SEAT_Z - 0.3, 180), "chairpos.other": m(0, 0, -(SEAT_Z - 0.3), 0),
-      "table.you": m(0.18, DESK.top + 0.005, 0.12, 0), "table.other": m(-0.18, DESK.top + 0.005, -0.12, 0),
-      door: m(3.2, 0, 3.0, 220), counter: m(0, 0, -3.0, 0),
+      "chair.you": m(CANTEEN.tables[0][0] - CANTEEN.chairSide, 0, CANTEEN.tables[0][1] - CANTEEN.chairOff - CHAIR_HIPS_BACK, 0),
+      "chair.other": m(CANTEEN.tables[0][0] + CANTEEN.chairSide, 0, CANTEEN.tables[0][1] - CANTEEN.chairOff - CHAIR_HIPS_BACK, 0),
+      "table.you": m(CANTEEN.tables[0][0] - 0.35, CANTEEN.tableH + 0.005, CANTEEN.tables[0][1] - CANTEEN.tableD2 + 0.08, 0),
+      "table.other": m(CANTEEN.tables[0][0] + 0.32, CANTEEN.tableH + 0.005, CANTEEN.tables[0][1] - CANTEEN.tableD2 + 0.08, 0),
+      door: m(0, 0, CANTEEN.D2 - 0.4, 180), counter: m(CANTEEN.serve[0], 0, CANTEEN.serve[1], 180),
     },
-    establish: { pos: [2.3, 1.75, 2.9], look: [-0.2, 0.9, -0.3], lens: 24 },
-    bounds: { min: [-4.4, 0.25, -3.6], max: [4.4, 3.0, 3.8] },
-    solids: [{ name: "table", min: [-DESK.w / 2, 0, -DESK.d / 2], max: [DESK.w / 2, DESK.top, DESK.d / 2] }],
+    establish: { pos: [-0.4, 1.7, 2.3], look: [-2.6, 0.85, -1.0], lens: 24 },
+    bounds: { min: [-CANTEEN.W2 + 0.2, 0.25, -CANTEEN.D2 + 0.2], max: [CANTEEN.W2 - 0.2, CANTEEN.H - 0.2, CANTEEN.D2 - 0.2] },
+    solids: canteenSolids().map(([x0, x1, z0, z1], i) => ({ name: `canteen ${i < 3 ? "counter" : "table or fittings"} ${i}`, min: [x0, 0, z0] as Vec3, max: [x1, i < 3 ? CANTEEN.counter.top : CANTEEN.tableH, z1] as Vec3 })),
   },
   pub: {
     id: "pub", name: "The pub corner", mood: "interior-warm", indoor: true,

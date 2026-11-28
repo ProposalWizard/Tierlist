@@ -157,7 +157,8 @@
      }
     ]
    },
-   "hint": "Someone's pretending to be you"
+   "hint": "Someone's pretending to be you",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "fak-1d-deep",
@@ -238,7 +239,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "pay": [
@@ -254,7 +256,8 @@
          "set": {
           "deep": "pay"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "no": [
@@ -265,7 +268,8 @@
           "deep": "no"
          }
         },
-        "snub": "kidfan"
+        "snub": "kidfan",
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -2931,7 +2931,8 @@
          },
          "reopen": "b7-your-turn"
         },
-        "give": "item-dens-ball-bag"
+        "give": "item-dens-ball-bag",
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -2947,7 +2948,8 @@
           "slot": "kitman",
           "bond": 5
          }
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -2971,7 +2973,8 @@
           "slot": "kitman",
           "bond": -5
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -3395,6 +3398,62 @@
    "look": {
     "chip": "A picture message",
     "art": "✋"
+   }
+  },
+  {
+   "id": "hundred-balls-cs-seen",
+   "title": "The van",
+   "hint": "The van",
+   "after": {
+    "beat": "b1-the-offer",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-hundred-balls-cs-seen",
+    "title": "The van",
+    "category": "story",
+    "place": "compound:pitch-2",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Half seven. {kitman.short}'s van is already in its space by the kit room, back doors open, a net of balls on the step."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He lifts a hand without looking up. The balls are pumped.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
    }
   }
  ]

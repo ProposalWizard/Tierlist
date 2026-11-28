@@ -13,11 +13,21 @@ import type { Quality3d } from "../three3d/quality";
 import { buildStadium, type Stadium } from "../style3d/stadium";
 import { DESK, PRESS_DESK_TOP, PRESS_SEATS, PRESS_SEAT_TOP, PRESS_SEAT_LIFT, CAR, SOFA_TOP } from "./presets/locations";
 import { rng } from "./math";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { buildRoom } from "../world3d/roomsPlace";
 
 export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean }
 export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+/** What the compound's canteen shows in a cut scene (no career here): the canteen hall, no team-mates at its tables. */
+const CUT_ROOM_INFO = {
+  desk: [], screen: { title: "NEXT MATCH", lines: [] as string[] }, trophies: [] as string[],
+  hall: { kind: "canteen" as const, title: "The canteen", menu: [["protein", "Chicken and rice"], ["pasta", "Pasta bake"], ["balanced", "Fish and greens"], ["treat", "Crumble and custard"]] as [string, string][] },
+  mates: [] as { id: string; name: string }[],
+};
 
 export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId, o: SetOpts): BuiltSet {
   const G = new T.Group();
@@ -294,7 +304,9 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
   }
   else if (id === "car") buildCar();
   else if (id === "lounge") buildLounge();
-  else if (id === "canteen" || id === "pub") buildTableRoom(id === "pub");
+  // the canteen is the compound's own room (the 3D world build): imported, never copied
+  else if (id === "canteen") buildRoom("canteen", { THREE: T, scene: G, prof: { anisotropy: 4, shadows: tier === "high" }, kit: { shirt: o.shirt, trim: o.trim }, club: o.club, mergeGeometries, RoundedBox: RoundedBoxGeometry, info: CUT_ROOM_INFO });
+  else if (id === "pub") buildTableRoom(true);
   else if (id === "street") buildStreet();
 
   // ── The story sets (job I, 28 Nov 2026) ──

@@ -203,8 +203,9 @@ const tableProps = (pub: boolean): PropSpec[] => [
   { id: "chairY", kind: "chair", at: "chairpos.you", yaw: 180 }, { id: "chairO", kind: "chair", at: "chairpos.other", yaw: 0 },
   { id: "mug", kind: "mug", at: "table.other", color: pub ? "#c8942f" : "#f2efe8" },
 ];
-const seatedHands = (who: string, at: number, dur: number): Track[] => [
-  { type: "reach", actor: who, hand: "L", at, dur, target: { actor: who, local: [0.19, 0.795, 0.4] }, along: [-0.25, -0.15, 1], palm: [-0.15, -1, 0.05], blendIn: 0 },
+const seatedHands = (who: string, at: number, dur: number, lap = false): Track[] => [
+  // the pub's table (the office desk's size) is close: a forearm on it; the canteen's chairs sit back from its tables: a hand on the knee
+  { type: "reach", actor: who, hand: "L", at, dur, target: { actor: who, local: lap ? [0.17, 0.6, 0.32] : [0.19, 0.795, 0.4] }, along: [-0.25, -0.15, 1], palm: [-0.15, -1, 0.05], blendIn: 0 },
 ];
 
 /** At a table (the canteen, the pub corner): the other pushes a mug across to you; you take it, a nod, nothing said. */
@@ -212,17 +213,28 @@ export const tableBeat = def("story-table-mug", ["story-canteen", "story-pub"], 
   const you = c.ids.you, other = c.ids.other!;
   const d = 5.6;
   const perf = performFor(c.ev.emotion, c.ev.intensity ?? 0.5, c.valence);
+  // the compound's canteen: side by side on its chairs (he is on your left), lower seats, no office chairs
+  const side = c.loc === "canteen";
+  const takeHand = side ? "L" : "R";
   return {
     name: "A mug pushed across", act: "moment", dur: d,
-    props: tableProps(c.loc === "pub"),
+    props: side ? [{ id: "mug", kind: "mug", at: "table.other" }] : tableProps(true),
     tracks: [
-      { type: "clip", actor: you, at: 0, clip: "sit" },
-      { type: "clip", actor: other, at: 0, clip: "sit-boss" },
-      ...seatedHands(you, t, d + 1), ...seatedHands(other, t, d + 1),
-      { type: "reach", actor: you, hand: "R", at: t, dur: 2.4, target: { actor: you, local: [-0.19, 0.795, 0.4] }, along: [0.25, -0.15, 1], palm: [0.15, -1, 0.05], blendIn: 0, blendOut: 0.4 },
+      { type: "clip", actor: you, at: 0, clip: side ? "sit-listen" : "sit" },
+      { type: "clip", actor: other, at: 0, clip: side ? "sit-listen" : "sit-boss" },
+      ...(side ? [
+        { type: "reach", actor: you, hand: "R", at: t, dur: d + 1, target: { actor: you, local: [-0.17, 0.6, 0.32] }, along: [0.25, -0.15, 1], palm: [0.15, -1, 0.05], blendIn: 0 } as Track,
+        { type: "reach", actor: other, hand: "L", at: t, dur: d + 1, target: { actor: other, local: [0.17, 0.6, 0.32] }, along: [-0.25, -0.15, 1], palm: [-0.15, -1, 0.05], blendIn: 0 } as Track,
+        { type: "reach", actor: you, hand: "L", at: t, dur: 2.4, target: { actor: you, local: [0.17, 0.6, 0.32] }, along: [-0.25, -0.15, 1], palm: [-0.15, -1, 0.05], blendIn: 0, blendOut: 0.4 } as Track,
+        { type: "pose", actor: other, at: t + 0.5, dur: 1.9, pose: "lean-in", amount: 0.6 } as Track,
+        { type: "pose", actor: you, at: t + 2.3, dur: d - 2.3, pose: "lean-in", amount: 0.5 } as Track,
+      ] : [
+        ...seatedHands(you, t, d + 1), ...seatedHands(other, t, d + 1),
+        { type: "reach", actor: you, hand: "R", at: t, dur: 2.4, target: { actor: you, local: [-0.19, 0.795, 0.4] }, along: [0.25, -0.15, 1], palm: [0.15, -1, 0.05], blendIn: 0, blendOut: 0.4 } as Track,
+      ]),
       { type: "reach", actor: other, hand: "R", at: t + 0.6, dur: 1.7, target: { prop: "mug", handle: "grip" }, grip: "grip", blendIn: 0.35, blendOut: 0.4 },
       { type: "prop", prop: "mug", at: t + 1.0, action: "place", to: "table.you", dur: 0.9 },
-      { type: "reach", actor: you, hand: "R", at: t + 2.4, dur: d - 2.4 + 1, target: { prop: "mug", handle: "grip" }, grip: "grip", blendIn: 0.4 },
+      { type: "reach", actor: you, hand: takeHand, at: t + 2.4, dur: d - 2.4 + 1, target: { prop: "mug", handle: "grip" }, grip: "grip", blendIn: 0.4 },
       { type: "look", actor: you, at: t, dur: 2.2, target: { prop: "mug" }, amount: 0.7 },
       { type: "look", actor: you, at: t + 2.4, dur: d, target: { actor: other, part: "eyes" }, amount: 0.9 },
       { type: "look", actor: other, at: t, dur: d, target: { actor: you, part: "eyes" }, amount: 0.85 },

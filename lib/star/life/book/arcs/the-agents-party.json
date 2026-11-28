@@ -257,7 +257,8 @@
         },
         "effects": {
          "moneyWeeks": -0.25
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "no": [
@@ -267,7 +268,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "all": [
@@ -286,7 +288,8 @@
         },
         "effects": {
          "moneyWeeks": -0.5
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
