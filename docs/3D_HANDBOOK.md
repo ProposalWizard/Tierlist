@@ -55,6 +55,7 @@ Preview) sets them all at once.
 | The 3D bench (the same ten shots, frame numbers, before/after) | page only | `lib/star/bench3d.ts` (shots), `scripts/bench3d/` (stills, skin, framing) | `/star-3d-bench-dev` (`/home`, `/face`, `/faces`, `/headshots`, `/skin`) | none |
 | Card headshots (Player of the Month, season awards, Ballon d'Or: each face a still shot from the Style A model) | `components/star/Headshot3D.tsx` | `lib/star/headshot3d/` (`look.ts` who and the fixed shot, `maker.ts` one offscreen renderer, `store.ts` kept per device) | `/star-3d-bench-dev/headshots`; the cards on `/star-dev/media-lab` (Player of the Month) and `/star-retirement-dev` (Season awards, Ballon d'Or) | none |
 | One of every mode in 3D skin | page only | `lib/star/figureSkin.ts`, `lib/star/figure3d.ts` | `/star-3d-dev` | Drawn-player style |
+| Your player on the main menu (a kept picture, no live 3D) | `components/star/menu/MenuPlayer.tsx` (in `MainMenu.tsx`) | `lib/star/menu/menuPlayerRender.ts`: one frame of the cut-scene director drawn as a cut-out (`DirectorOptions.cutout`), kept per look in IndexedDB (`menuPlayerStore.ts`); lowest quality or a failure: the drawn `PlayerAvatar` | `/star-loading-dev?bare=1&menu=legend` (`&menu3d=0` the drawn one) | none (the tier sets the light, `lib/star/menu/menuPlayer.ts` MENU_LIGHT) |
 
 Notes.
 - The 3D shop opens from the garden's shop doors, and its front doors lead back. The casino is also a door in the garden.
