@@ -7,8 +7,17 @@
  * Three openings for the whole game (lib/star/loading/pick.ts "first-load"):
  * the floodlights coming on over the stadium, the golden ball, keepie-uppies
  * at sunset. A tiny script in the page picks one before it is drawn, never
- * the one shown last time. app/star-dev/page.tsx lifts it the moment the
- * game's first real screen is ready.
+ * the one shown last time.
+ *
+ * THE INTRO (Harry, 28 Nov 2026, 11:55: "the opening intro needs to be
+ * better and have a set time past the loading time, I don't want a 0.3
+ * second opening intro"): every opening plays a short intro over it (the
+ * picture opens from black, the crest drops in and the ball rolls into it,
+ * the title rises with a gold sweep), holds at least 2.8 s
+ * (lib/star/loading/intro.ts), keeps moving while the game still loads,
+ * then its last beat (a gold flash, the title steps up) and one clean fade.
+ * A tap skips it after 1 s. app/star-dev/page.tsx's Boot runs the clock and
+ * passes the stage.
  */
 import type { CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
@@ -30,16 +39,23 @@ function Word() {
   return (
     <div className="lc-bt-word">
       <div className="lc-caps">Knowitball</div>
-      <h1 className="lc-display">Road to the<span>Golden Ball</span></h1>
+      <h1 className="lc-display">Road to the<span>Golden Ball<i className="lc-intro-sweep" aria-hidden /></span></h1>
     </div>
   );
 }
 
-export default function BootScreen({ show }: { /** The test page: only this opening, no pick. */ show?: string }) {
+export default function BootScreen({ show, stage = "intro", onTap }: {
+  /** The test page: only this opening, no pick. */
+  show?: string;
+  /** The intro's stage (lib/star/loading/intro.ts): "finale" plays the last beat, "fading" the fade into the game. */
+  stage?: "intro" | "finale" | "fading" | "gone";
+  /** A tap on it (skip, once allowed). */
+  onTap?: () => void;
+}) {
   const keep = (id: string) => !show || show === id;
   const on = (id: string): CSSProperties | undefined => (show === id ? { display: "block" } : undefined);
   return (
-    <div className={`lc-root ${pitchFont.variable}`} data-kib-curtain="first-load" data-loading-section="first-load" role="status" aria-busy suppressHydrationWarning>
+    <div className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy suppressHydrationWarning onClick={onTap}>
       {!show && <script dangerouslySetInnerHTML={{ __html: PICK }} />}
       {keep("boot-floodlights") && <div className="lc-boot-v" data-v="boot-floodlights" style={on("boot-floodlights")}>
         <div className="lc-bt-bg" style={{ backgroundImage: "url(/home/tall-night.webp)" }} />
@@ -78,6 +94,12 @@ export default function BootScreen({ show }: { /** The test page: only this open
           </div>
         </div>
       </div>}
+      {/* the intro over every opening: the crest and its ball, the last beat's flash, the skip hint, the open from black */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <div className="lc-intro-crest" aria-hidden><img src="/star/loading/ball.webp" alt="" /></div>
+      <div className="lc-intro-flash" aria-hidden />
+      <div className="lc-intro-skip" data-intro-skip>Tap to skip</div>
+      <div className="lc-intro-black" aria-hidden />
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
     </div>

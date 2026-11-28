@@ -342,3 +342,31 @@
 
 /* NO FLASH (28 Nov 2026, lib/star/loading/noFlash.ts): once up at least 1.2 s, then this fade out (0.3 s), never a blink */
 .lc-root.lc-out { opacity: 0; transition: opacity 300ms ease-in; pointer-events: none; }
+
+/* ── THE OPENING INTRO (Harry, 28 Nov 2026, 11:55; clock: lib/star/loading/intro.ts) ──
+   On every opening: from black the picture opens up (0-0.5 s), the crest drops in and the ball rolls into it
+   (0.3-1.2 s), the title rises with a gold sweep across it (0.8-1.9 s), "Tap to skip" from 1 s. Then it holds,
+   still moving, until the game is ready. The last beat (.lc-intro-finale, 0.6 s): a gold flash from the crest,
+   the title steps up. Then .lc-intro-fade: one clean fade into the game. */
+.lc-intro-black { position: absolute; inset: 0; z-index: 40; background: #000; pointer-events: none; animation: lc-intro-open 650ms ease-out 80ms both; }
+@keyframes lc-intro-open { from { opacity: 1; } to { opacity: 0; } }
+.lc-intro-crest { position: absolute; left: 50%; top: calc(6% + env(safe-area-inset-top)); width: 64px; height: 64px; margin-left: -32px; z-index: 6;
+  border-radius: 50%; background: radial-gradient(60% 55% at 40% 35%, #1f2a44, #0a0f1c); box-shadow: 0 0 0 2px #facc15, 0 0 0 5px rgba(250,204,21,.25), 0 10px 30px rgba(0,0,0,.6);
+  animation: lc-intro-drop 700ms cubic-bezier(.2,1.4,.4,1) 300ms both; }
+.lc-intro-crest img { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; animation: lc-intro-roll 900ms cubic-bezier(.2,.9,.3,1) 450ms both; }
+@keyframes lc-intro-drop { from { opacity: 0; transform: translate3d(0,-40px,0) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes lc-intro-roll { from { opacity: 0; transform: translate3d(-70vw,0,0) rotate(-720deg); } 70% { opacity: 1; } to { opacity: 1; transform: none; } }
+.lc-root[data-intro] .lc-bt-word { animation: lc-intro-rise 900ms cubic-bezier(.2,.8,.2,1) 800ms backwards; }
+@keyframes lc-intro-rise { from { opacity: 0; transform: translate3d(0,26px,0) scale(.96); letter-spacing: .02em; } to { opacity: 1; transform: none; } }
+.lc-root[data-intro] .lc-bt-word h1 span { position: relative; overflow: hidden; display: block; }
+.lc-intro-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(105deg, transparent 10%, rgba(255,250,220,.85) 50%, transparent 90%); mix-blend-mode: overlay;
+  transform: translate3d(-120%,0,0); animation: lc-sheen 900ms ease-in-out 1300ms both; pointer-events: none; }
+.lc-intro-skip { position: absolute; left: 0; right: 0; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 32; text-align: center; font-size: 11px; font-weight: 900; letter-spacing: .24em; text-transform: uppercase; color: rgba(255,255,255,.62);
+  opacity: 0; animation: lc-in 400ms ease-out 1000ms both; }
+.lc-intro-flash { position: absolute; left: 50%; top: calc(6% + 32px + env(safe-area-inset-top)); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; z-index: 7; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,247,214,1), rgba(250,204,21,.55) 40%, transparent); }
+.lc-root.lc-intro-finale .lc-intro-flash { animation: lc-intro-flash 600ms ease-out both; }
+@keyframes lc-intro-flash { 0% { opacity: 0; transform: scale(1); } 25% { opacity: 1; transform: scale(30); } 100% { opacity: 0; transform: scale(90); } }
+.lc-root.lc-intro-finale .lc-bt-word, .lc-root.lc-intro-fade .lc-bt-word { transform: scale(1.06); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
+.lc-root.lc-intro-finale .lc-intro-skip, .lc-root.lc-intro-fade .lc-intro-skip { visibility: hidden; }
+.lc-root.lc-intro-fade { opacity: 0; transition: opacity 450ms ease-in-out; pointer-events: none; }

@@ -168,6 +168,7 @@ import CanvasMatch from "@/components/star/CanvasMatch";
 // The loading screens (Harry, 27 Nov 2026: "must match the section you're going into"): components/star/loading.
 import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
+import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { curtainUp } from "@/lib/star/loading/state";
@@ -5960,27 +5961,42 @@ function OldUiMatch(props: React.ComponentProps<typeof CanvasMatch>) {
 
 // The first load's opening (components/star/loading/BootScreen.tsx): drawn on the
 // server with the first bytes, it covers the code download and "Loading
-// career…", and goes the moment the game's first real screen is up.
+// career…". Its intro holds at least 2.8 s and never ends before the game's
+// first real screen is up, then its last beat and a fade (lib/star/loading/intro.ts;
+// Harry, 28 Nov 2026: "I don't want a 0.3 second opening intro"). A tap skips it after 1 s.
 const BOOT_DONE = "kib-boot-done";
-let booted = false;
+let booted = false, bootReadyAt: number | null = null, bootOver = false;
 function bootDone() {
   if (booted || typeof window === "undefined") return;
   booted = true;
   // after this render is on the screen, so the opening never uncovers a blank frame
-  requestAnimationFrame(() => window.dispatchEvent(new Event(BOOT_DONE)));
+  requestAnimationFrame(() => { bootReadyAt = performance.now(); window.dispatchEvent(new Event(BOOT_DONE)); });
 }
 function Boot({ ui }: { ui: string | null }) {
-  const [up, setUp] = useState(!booted);
+  const [clock, setClock] = useState<IntroClock>({ readyAt: bootReadyAt, skippedAt: null });
+  const [stage, setStage] = useState<IntroStage>(bootOver ? "gone" : "intro");
   useEffect(() => {
     if (ui === "old") bootDone(); // the Old UI has its own loading
-    const lift = () => setUp(false);
-    if (booted) lift();
-    window.addEventListener(BOOT_DONE, lift);
-    return () => window.removeEventListener(BOOT_DONE, lift);
+    const ready = () => setClock((c) => ({ ...c, readyAt: bootReadyAt ?? performance.now() }));
+    if (bootReadyAt !== null) ready();
+    window.addEventListener(BOOT_DONE, ready);
+    return () => window.removeEventListener(BOOT_DONE, ready);
   }, [ui]);
-  // while it is up, tips wait (lib/star/loading/state.ts); it goes in one frame, no fade to show through
+  useEffect(() => {
+    const now = performance.now();
+    const s = bootOver ? "gone" : introStage(clock, now);
+    setStage(s);
+    if (s === "gone") { bootOver = true; return; }
+    const nx = nextIntroChange(clock, now);
+    if (nx === null) return;
+    const id = window.setTimeout(() => setClock((c) => ({ ...c })), Math.max(0, nx - now) + 4);
+    return () => clearTimeout(id);
+  }, [clock]);
+  const up = stage !== "gone";
+  // while it is up (its fade too), tips wait (lib/star/loading/state.ts)
   useEffect(() => (up ? curtainUp() : undefined), [up]);
-  return up ? <BootScreen /> : null;
+  const tap = () => { const now = performance.now(); if (canSkip(now)) setClock((c) => (c.skippedAt === null ? { ...c, skippedAt: now } : c)); };
+  return up ? <BootScreen stage={stage} onTap={tap} /> : null;
 }
 
 export default function StarDevPage() {
