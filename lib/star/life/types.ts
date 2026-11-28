@@ -308,7 +308,10 @@ export interface LifeActivity {
   mode: "strike-drill" | "crossbar" | "feed-drill" | "challenge"
     /** Story world D1-D4 (components/star/life/StoryModes.tsx): one penalty on the match engine;
      *  the gym board (plank or bench against a record); keep-ups in 3D; a sprint race on your legs. */
-    | "penalties" | "gym" | "two-touch" | "pace-sprint";
+    | "penalties" | "gym" | "two-touch" | "pace-sprint"
+    /** Story world D5-D10 (components/star/life/StoryModes2.tsx): a 1v1 duel, head tennis, the charity
+     *  match and five-a-side on the match engine; karting and the drive as small one-thumb games. */
+    | "duel-1v1" | "head-tennis" | "testimonial-match" | "karting" | "drive" | "five-a-side";
   name: string;
   intro?: string;
   dials: {
@@ -318,6 +321,13 @@ export interface LifeActivity {
     /** penalties: when this holds, the player means to miss (the dice then aim wide: 9 in 10 miss).
      *  On the pitch the player aims it himself; this only tells the dice what he meant. */
     missIf?: string;
+    /** duel-1v1: first to this many. karting: laps. testimonial-match, five-a-side: minutes (words). */
+    goals?: number; laps?: number; minutes?: number;
+    /** Words a story writes for its game (who watches, the sides, the route): shown, never rules. */
+    watchers?: string; teams?: string; you?: string; route?: string; talk?: string;
+    side?: number; team?: string; against?: string;
+    /** drive: who is in the passenger seat (a cast slot). */
+    passenger?: { slot: string };
     targets?: ("bottom-left" | "bottom-right" | "bar")[]; light?: string; feed?: string;
     opponent?: { slot: string; else?: string }; shooter?: { slot: string };
     /** challenge: the rounds, in order (drill.ts RoundSpec: kind, balls, name, line, calls). */

@@ -22,7 +22,6 @@
  "shape": {
   "kind": "walk-up"
  },
- "needsActivity": "karting",
  "cast": [
   {
    "slot": "mate",

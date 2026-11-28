@@ -26,7 +26,6 @@
  "shape": {
   "kind": "walk-up"
  },
- "needsActivity": "drive",
  "cast": [
   {
    "slot": "kid",

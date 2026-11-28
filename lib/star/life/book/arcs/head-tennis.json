@@ -27,7 +27,6 @@
   "kind": "mid-scene",
   "from": 0.45
  },
- "needsActivity": "head-tennis",
  "cast": [
   {
    "slot": "mate",

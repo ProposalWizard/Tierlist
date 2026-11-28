@@ -219,6 +219,39 @@ export function diceActivity(c: CareerState, b: BeatLive, act: LifeActivity, rng
     const won = rng() < p01(0.45 + ((sk.pace ?? 60) - 60) / 40);
     return { score: won ? 1 : 0, tens: 0, won, abandoned: false, byDice: true };
   }
+  // D5-D10 (StoryModes2.tsx, storyGames.ts, kart.ts, drive.ts): the same games, rolled point by point.
+  if (act.mode === "duel-1v1") {
+    // First to three: your goes about one in two at your shooting, his against your legs.
+    const to = act.dials.goals ?? 3;
+    const mine = p01(0.42 + ((sk.technique ?? 55) + (sk.power ?? 55) - 110) / 240), his = p01(0.5 + (72 - ((sk.pace ?? 55) + (sk.power ?? 55)) / 2) / 140);
+    let you = 0, him = 0;
+    for (let i = 0; you < to && him < to && i < 60; i++) { if (i % 2 === 0) { if (rng() < mine) you++; } else if (rng() < his) him++; }
+    return { score: you, tens: you * 10, won: you >= to, abandoned: false, oppScore: him, byDice: true };
+  }
+  if (act.mode === "head-tennis") {
+    // First to eleven: each point a little better than even with good technique.
+    let you = 0, him = 0;
+    const p = p01(0.47 + ((sk.technique ?? 55) - 55) / 160);
+    while (you < 11 && him < 11) { if (rng() < p) you++; else him++; }
+    return { score: you, tens: you * 10, won: you >= 11, abandoned: false, oppScore: him, byDice: true };
+  }
+  if (act.mode === "testimonial-match" || act.mode === "five-a-side") {
+    // Your chances (four, or six in the fives) at your finishing, the rest of the game rolled.
+    const k = act.mode === "five-a-side" ? 6 : 4;
+    let us = 0, them = 0;
+    for (let i = 0; i < k; i++) if (rng() < p01(0.33 + ((sk.technique ?? 55) + (sk.power ?? 55) - 110) / 300)) us++;
+    for (let i = 0; i < 12; i++) { if (rng() < 0.11) us++; if (rng() < 0.2) them++; }
+    return { score: us, tens: us * 10, won: us > them, abandoned: false, oppScore: them, byDice: true };
+  }
+  if (act.mode === "karting") {
+    const won = rng() < 0.5;
+    return { score: won ? 1 : 0, tens: 0, won, abandoned: false, byDice: true };
+  }
+  if (act.mode === "drive") {
+    // Most drives are clean; he says two or three things.
+    const won = rng() < 0.7;
+    return { score: Math.floor(rng() * 4), tens: 0, won, abandoned: false, byDice: true };
+  }
   const n = act.dials.balls ?? act.dials.shots ?? 10;
   const f = act.fallback ?? { stat: "technique" as const, target: 55 };
   const skill = (c.skills as unknown as Record<string, number> | undefined)?.[f.stat] ?? 50;

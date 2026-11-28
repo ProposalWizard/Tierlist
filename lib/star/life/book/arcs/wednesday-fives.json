@@ -27,7 +27,6 @@
   "kind": "phone",
   "ignored": "gone"
  },
- "needsActivity": "five-a-side",
  "cast": [
   {
    "slot": "pal",
