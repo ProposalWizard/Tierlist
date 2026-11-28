@@ -43,6 +43,7 @@
  *
  *   SOAK_JSON=out.json npx tsx scripts/soak/lifeSoak.mts 200 15   also write the report as data
  *   REACH=0 ...                                                     skip the reach pass
+ *   REACH_ONLY=arc-x,arc-y npx tsx scripts/soak/lifeSoak.mts 1 15     reach pass for these stories only
  */
 import { makeInitialCareer } from "../../lib/star/careerFlow";
 import * as C from "../../lib/star/clubs";
@@ -160,7 +161,10 @@ function fired(arc: string, beat: string) {
   if (arcById(arc)?.size === "big") weekBigBeats.add(arc);
 }
 
-function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeBytes: number } {
+/** The six European clubs with their own legends (unlocks.ts TOP26_EUROPEAN), by name in clubs.ts. */
+const EURO_SIX = ["Real Madrid", "FC Barcelona", "FC Bayern München", "Juventus", "AC Milan", "Paris Saint-Germain"];
+
+function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { events: number; lifeBytes: number } {
   const rng = mulberry32(9001 + n * 7919);
   // A second generator for the career's moves, so the weekly dice stay as they were.
   const life2 = mulberry32(424242 + n * 104729);
@@ -179,7 +183,7 @@ function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeByte
   c = { ...c, squad: c.squad.map((p, i) => ({ ...p, age: p.age ?? 17 + ((i * 7 + n) % 17), overall: p.overall ?? 55 + ((i * 11 + n) % 25) })) };
   let events = 0;
   let lastBig = -999;
-  for (let s = 1; s <= SEASONS; s++) {
+  for (let s = 1; s <= seasons; s++) {
     let seasonEvents = 0;
     for (let w = 1; w <= WEEKS; w++) {
       weeksTotal++;
@@ -346,11 +350,25 @@ function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeByte
     if (!c.captain && age >= 24 && life2() < 0.08 + talent * 0.12) c = { ...c, captain: true };
     if (talent > 0.55 && level <= 2 && age >= 20 && life2() < 0.6) c = { ...c, caps: (c.caps ?? 0) + 1 + Math.floor(life2() * 6) };
     c = { ...c, europeanQualification: level === 1 && life2() < 0.4 ? ("Champions League" as CareerState["europeanQualification"]) : null };
+    // European nights (job C2, 28 Nov 2026): a club in Europe meets two of the six big European clubs,
+    // home and away, so a story that waits for `europe && opponent:<club>` can start. The ties go first
+    // in the fixture list, so on their weeks they are the next match. Their own dice: the rest stay.
+    const eu = mulberry32(5150 + n * 613 + s * 41);
+    const league = (c.fixtures ?? []).filter((f) => f.kind !== "europe");
+    const i1 = Math.floor(eu() * 6), i2 = (i1 + 1 + Math.floor(eu() * 5)) % 6;
+    const ties = c.europeanQualification ? [EURO_SIX[i1], EURO_SIX[i2]].flatMap((opponent, i) => [
+      { week: 8 + i * 6, opponent, home: i === 0, played: false, kind: "europe" as const },
+      { week: 26 + i * 6, opponent, home: i !== 0, played: false, kind: "europe" as const },
+    ]) : [];
+    c = { ...c, fixtures: [...ties, ...league] };
   }
   if (mode === "main") {
     for (let st = 0; st < 6; st++) if (seenStage[st]) stageQuiet[st].push(longest[st]);
     for (const t of tiersSeen) tierCareers.set(t, (tierCareers.get(t) ?? 0) + 1);
-  } else if (mode === "reach") for (const [id, run] of Object.entries(arcsOf(c))) if (run.done) reachEnds.set(`${id}:${run.done}`, (reachEnds.get(`${id}:${run.done}`) ?? 0) + 1);
+  } else if (mode === "reach") {
+    reachStarted.clear();
+    for (const [id, run] of Object.entries(arcsOf(c))) { reachStarted.add(id); if (run.done) reachEnds.set(`${id}:${run.done}`, (reachEnds.get(`${id}:${run.done}`) ?? 0) + 1); }
+  }
   for (const [id, run] of Object.entries(mode === "main" ? arcsOf(c) : {})) {
     arcsStarted++;
     if (run.done) arcEnds.set(`${id}:${run.done}`, (arcEnds.get(`${id}:${run.done}`) ?? 0) + 1);
@@ -418,15 +436,22 @@ function chainOf(a: LifeArc): LifeArc[] {
 // 28 Nov 2026: a very-rare story's narrow ending, the-flood "the-bucket-night", fell just past 60
 // when unrelated ending effects moved the dice). Costs nothing once every ending is seen.
 const REACH_TRIES = 150;
+/** The stories that started in the reach career just played. */
+const reachStarted = new Set<string>();
+// REACH_ONLY=arc-a,arc-b: the reach pass plays only for these stories (a quick look at one story's
+// endings while writing it; the full soak is still the check).
+const REACH_ONLY = process.env.REACH_ONLY?.split(",").map((x) => x.trim()).filter(Boolean);
 let reachCareers = 0;
 const reachTries = new Map<string, number>(), reachFor = new Map<string, number>();
 if (process.env.REACH !== "0") {
   mode = "reach";
-  const MAX = Number(process.env.REACH_MAX ?? 260);
+  // 260 until job C2 (28 Nov 2026): its 21 stories are rare (European nights need a Premier League
+  // club in Europe and the right draw) or late (34-35), so they need more chosen careers.
+  const MAX = Number(process.env.REACH_MAX ?? 700);
   let k = 0;
   while (reachCareers < MAX) {
     // (The let-it-ring ending a phone story gets is checked across the book, not chased per story here.)
-    const need = ARCS.filter((a) => a.start && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !SHAPE_END_IDS.has(e.id) && !reached(`${a.id}:${e.id}`)));
+    const need = ARCS.filter((a) => a.start && (!REACH_ONLY || REACH_ONLY.includes(a.id)) && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !SHAPE_END_IDS.has(e.id) && !reached(`${a.id}:${e.id}`)));
     if (!need.length) break;
     need.sort((a, b) => (reachTries.get(a.id) ?? 0) - (reachTries.get(b.id) ?? 0));
     const target = need[0];
@@ -444,16 +469,23 @@ if (process.env.REACH !== "0") {
       const score = need.filter((x) => chainOf(x).every((y) => inCareer(y, p))).length - blockers;
       if (score > bestN) { bestN = score; best = p.lastName; }
     }
-    for (const x of need) if (chainOf(x).every((y) => inCareer(y, { firstName: "Soak", lastName: best, startYear: 2027 }))) reachTries.set(x.id, (reachTries.get(x.id) ?? 0) + 1);
+    const held = need.filter((x) => chainOf(x).every((y) => inCareer(y, { firstName: "Soak", lastName: best, startYear: 2027 })));
     if (!best) { reachTries.set(target.id, REACH_TRIES); continue; }
     const before = new Set([...reachEnds.keys()]);
     // A late-career story gets a player who starts at 20 (career numbers 3, 7, 11 ... start at 20),
     // so its last seasons fit inside the soak's seasons.
     const late = chainOf(target).some((x) => x.start?.stage === "veteran" || x.start?.stage === "last-seasons");
-    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best);
+    // A last-seasons story (job C2) gets one more season: the game's last season is played at 35
+    // (retirement.ts, 20 seasons from 16), and these careers start at 20.
+    const last = chainOf(target).some((x) => x.start?.stage === "last-seasons");
+    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best, last ? SEASONS + 1 : SEASONS);
     check(r.lifeBytes < LIFE_BLOCK_LIMIT, `the life block passed ${LIFE_BLOCK_LIMIT / 1000} KB (reach pass)`);
     maxLife = Math.max(maxLife, r.lifeBytes);
     for (const key of reachEnds.keys()) if (!before.has(key) && !arcEnds.has(key)) reachFor.set(key.split(":")[0], (reachFor.get(key.split(":")[0]) ?? 0) + 1);
+    // A try counts in full only when the story really started in that career (job C2, 28 Nov 2026):
+    // a late or rare story often doesn't start in a career that holds it, and the old count gave up
+    // on its endings after a handful of real plays, so which ending was missed moved with the dice.
+    for (const x of held) reachTries.set(x.id, (reachTries.get(x.id) ?? 0) + (reachStarted.has(x.id) ? 1 : 0.5));
     reachCareers++;
   }
 }

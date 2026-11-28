@@ -53,6 +53,7 @@
   {
    "id": "stu-1",
    "title": "Under the sheet",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-stu-1",
@@ -186,6 +187,7 @@
   {
    "id": "stu-1d-deep",
    "title": "The sculptor",
+   "stage": "phone",
    "after": {
     "beat": "stu-1",
     "weeks": [
@@ -310,6 +312,7 @@
   {
    "id": "stu-2",
    "title": "The scarf",
+   "stage": "3d",
    "after": {
     "beat": "stu-1",
     "seasons": [
@@ -359,7 +362,8 @@
         "arc": {
          "end": "the-sheet"
         },
-        "cutscene": "cs-statue-unveiling"
+        "cutscene": "cs-statue-unveiling",
+        "unlock": "statue-plinth"
        },
        {
         "text": "You climb up and take it off. Somebody films it.",
@@ -395,7 +399,8 @@
         "arc": {
          "end": "the-sheet"
         },
-        "cutscene": "cs-statue-unveiling"
+        "cutscene": "cs-statue-unveiling",
+        "unlock": "statue-plinth"
        },
        {
         "text": "The stewards get it down.",

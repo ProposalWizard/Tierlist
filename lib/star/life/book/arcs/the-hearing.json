@@ -57,6 +57,7 @@
   {
    "id": "hrg-1-room",
    "title": "The long table",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hrg-1-room",
@@ -191,6 +192,7 @@
   {
    "id": "hrg-2-verdict",
    "title": "The verdict",
+   "stage": "phone",
    "after": {
     "beat": "hrg-1-room",
     "seasons": [

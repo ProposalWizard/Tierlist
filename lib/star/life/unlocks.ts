@@ -65,6 +65,7 @@ export const UNLOCKS: Unlock[] = [
   { id: "celebration-legend", kind: "skill", code: "cel", name: "The legend's celebration", line: "His old celebration, now one of yours.", by: "Chelsea, Spurs, Palace legend stories", where: "lib/star/celebration.ts", status: "medium" },
   { id: "runup-for-stan", kind: "skill", code: "rfs", name: "The run-up for Stan", line: "A penalty run-up named for your grandad's team-mate.", by: "grandads-teammate ending the-penalty-for-stan", where: "shop run-ups list", status: "medium" },
   { id: "talk-captains-word", kind: "skill", code: "tcw", name: "Captain's word", line: "A new answer in pre-match team talks.", by: "the-armband or the-national-armband", where: "lib/star/life/decision.ts", status: "small" },
+  { id: "drill-coachs-drill", kind: "skill", code: "dcd", name: "The coach's drill", line: "His drill, run with the young lads once a week, in his words.", by: "the-coach-retires ending his-drill (job C2)", where: "lib/star/life/drill.ts round sets", status: "small" },
   { id: "crossbar-with-a-mate", kind: "skill", code: "cbm", name: "Crossbar with a mate", line: "A crossbar challenge in the garden against a visitor.", by: "any team-mate bond 60+", where: "garden entry", status: "small" },
   // ── Items ──
   { id: "item-dens-ball-bag", kind: "item", code: "idb", name: "The kit man's ball bag", line: "His old ball bag. His hundred is now a drill in your garden.", by: "hundred-balls", where: "lib/star/life/unlocks.ts ITEM_WORDS", status: "exists" },
@@ -163,4 +164,8 @@ export const TOP26: readonly string[] = [...TOP26_ENGLISH, ...TOP26_EUROPEAN];
 /** Every club slug in lib/star/clubs.ts (the checker fails club:/everClub:/opponent:/wonAt with any other). */
 export const ALL_CLUB_SLUGS: ReadonlySet<string> = new Set(
   Object.values(CLUBS).flatMap((v) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map(clubSlug) : [])),
+);
+/** A club's name from its slug (job C2: a story casts another club's person, CastSlot.club). */
+export const CLUB_NAME_BY_SLUG: ReadonlyMap<string, string> = new Map(
+  Object.values(CLUBS).flatMap((v) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").map((n) => [clubSlug(n), n] as [string, string]) : [])),
 );

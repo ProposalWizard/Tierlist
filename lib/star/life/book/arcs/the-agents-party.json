@@ -54,6 +54,7 @@
   {
    "id": "agp-1-party",
    "title": "Fifty",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-agp-1-party",
@@ -180,6 +181,7 @@
   {
    "id": "agp-1d-deep",
    "title": "The bill",
+   "stage": "phone",
    "after": {
     "beat": "agp-1-party",
     "weeks": [
@@ -311,6 +313,8 @@
   {
    "id": "agp-2-photo",
    "title": "The photo",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "agp-1-party",
     "seasons": [
@@ -375,6 +379,10 @@
         ],
         "arc": {
          "end": "the-fountain"
+        },
+        "book": {
+         "tag": "the-fountain-photo",
+         "strength": 2
         }
        }
       ]
@@ -422,6 +430,10 @@
         ],
         "arc": {
          "end": "the-fountain"
+        },
+        "book": {
+         "tag": "the-fountain-photo",
+         "strength": 2
         }
        }
       ]

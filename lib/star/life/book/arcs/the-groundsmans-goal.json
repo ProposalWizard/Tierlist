@@ -51,6 +51,8 @@
   {
    "id": "gpk-1-dare",
    "title": "In his wellies",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-gpk-1-dare",
@@ -321,6 +323,7 @@
   {
    "id": "gpk-1d-deep",
    "title": "His old club",
+   "stage": "3d",
    "after": {
     "beat": "gpk-1-dare",
     "weeks": [
@@ -451,6 +454,7 @@
   {
    "id": "gpk-2-again",
    "title": "His knees",
+   "stage": "3d",
    "after": {
     "beat": "gpk-1-dare",
     "seasons": [

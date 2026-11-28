@@ -114,6 +114,7 @@
   {
    "id": "fbk-1-ask",
    "title": "Tins",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fbk-1-ask",
@@ -230,6 +231,7 @@
   {
    "id": "fbk-2-tuesday",
    "title": "Tuesday",
+   "stage": "phone",
    "after": {
     "beat": "fbk-1-ask",
     "weeks": [
@@ -345,6 +347,7 @@
   {
    "id": "fbk-3-photo",
    "title": "The photo",
+   "stage": "phone",
    "after": {
     "beat": "fbk-2-tuesday",
     "weeks": [
@@ -461,6 +464,7 @@
   {
    "id": "fbk-4-van",
    "title": "The van",
+   "stage": "3d",
    "after": {
     "beat": "fbk-2-tuesday",
     "seasons": [
@@ -524,7 +528,8 @@
         ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      },
@@ -582,7 +587,8 @@
         ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      }

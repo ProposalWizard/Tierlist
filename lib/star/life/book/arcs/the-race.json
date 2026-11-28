@@ -56,6 +56,8 @@
   {
    "id": "rce-1-race",
    "title": "Forty metres",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-rce-1-race",
@@ -280,6 +282,8 @@
   {
    "id": "rce-2-again",
    "title": "The rematch",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "rce-1-race",
     "seasons": [

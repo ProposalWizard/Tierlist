@@ -58,6 +58,7 @@
   {
    "id": "ss2-1-ask",
    "title": "Series two",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-ss2-1-ask",
@@ -188,6 +189,7 @@
   {
    "id": "ss2-2-later",
    "title": "Episode one",
+   "stage": "phone",
    "after": {
     "beat": "ss2-1-ask",
     "seasons": [

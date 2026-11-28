@@ -118,6 +118,7 @@
   {
    "id": "msh-1-ask",
    "title": "Candid",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-msh-1-ask",
@@ -271,6 +272,7 @@
   {
    "id": "msh-1b-mum",
    "title": "Mum rings",
+   "stage": "phone",
    "after": {
     "beat": "msh-1-ask",
     "weeks": [
@@ -514,6 +516,7 @@
   {
    "id": "msh-2-billboard",
    "title": "The billboard",
+   "stage": "3d",
    "after": {
     "beat": "msh-1-ask",
     "seasons": [
@@ -571,6 +574,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {
@@ -630,6 +637,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {
@@ -672,6 +683,8 @@
   {
    "id": "msh-3-renewal",
    "title": "The renewal",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "msh-2-billboard",
     "seasons": [
@@ -771,6 +784,10 @@
         ],
         "arc": {
          "end": "mums-kitchen"
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {
@@ -828,6 +845,10 @@
         },
         "arc": {
          "end": "mums-kitchen"
+        },
+        "book": {
+         "tag": "mum-on-the-billboard",
+         "strength": 2
         }
        },
        {

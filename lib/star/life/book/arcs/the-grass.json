@@ -104,6 +104,7 @@
   {
    "id": "grd-1-shed",
    "title": "The mower shed",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-grd-1-shed",
@@ -254,6 +255,7 @@
   {
    "id": "grd-1d-deep",
    "title": "The mower shed",
+   "stage": "3d",
    "after": {
     "beat": "grd-2-forum",
     "weeks": [
@@ -392,6 +394,7 @@
   {
    "id": "grd-2-forum",
    "title": "The fans' forum",
+   "stage": "3d",
    "after": {
     "beat": "grd-1-shed",
     "weeks": [
@@ -511,6 +514,7 @@
   {
    "id": "grd-3-pitch",
    "title": "Pre-season",
+   "stage": "3d",
    "after": {
     "beat": "grd-1-shed",
     "seasons": [
@@ -567,6 +571,10 @@
         ],
         "arc": {
          "end": "real-grass"
+        },
+        "book": {
+         "tag": "real-grass",
+         "strength": 2
         }
        },
        {
@@ -607,6 +615,10 @@
         ],
         "arc": {
          "end": "real-grass"
+        },
+        "book": {
+         "tag": "real-grass",
+         "strength": 2
         }
        },
        {

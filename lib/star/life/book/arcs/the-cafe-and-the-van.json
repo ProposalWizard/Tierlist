@@ -63,6 +63,7 @@
   {
    "id": "cav-1-choice",
    "title": "Which one",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cav-1-choice",
@@ -191,6 +192,7 @@
   {
    "id": "cav-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "cav-1-choice",
     "seasons": [

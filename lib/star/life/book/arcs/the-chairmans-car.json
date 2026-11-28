@@ -53,6 +53,7 @@
   {
    "id": "chc-1",
    "title": "The keys",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-chc-1",
@@ -191,6 +192,7 @@
   {
    "id": "chc-2",
    "title": "The bollard",
+   "stage": "3d",
    "after": {
     "beat": "chc-1",
     "seasons": [

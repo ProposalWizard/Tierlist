@@ -51,6 +51,8 @@
   {
    "id": "kar-1",
    "title": "Team day",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-kar-1",
@@ -277,6 +279,7 @@
   {
    "id": "kar-2",
    "title": "Team day again",
+   "stage": "3d",
    "after": {
     "beat": "kar-1",
     "seasons": [

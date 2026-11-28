@@ -65,6 +65,7 @@
   {
    "id": "agl-1-call",
    "title": "Unsettled",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-agl-1-call",
@@ -258,6 +259,7 @@
   {
    "id": "agl-1d-deep",
    "title": "The photographer",
+   "stage": "phone",
    "after": {
     "beat": "agl-2-office",
     "weeks": [
@@ -387,6 +389,8 @@
   {
    "id": "agl-2-office",
    "title": "Sunday paper",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "agl-1-call",
     "weeks": [
@@ -530,6 +534,7 @@
   {
    "id": "agl-3-summer",
    "title": "The summer",
+   "stage": "phone",
    "after": {
     "beat": "agl-1-call",
     "seasons": [

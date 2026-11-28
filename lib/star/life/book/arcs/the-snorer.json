@@ -56,6 +56,7 @@
   {
    "id": "snr-1-night",
    "title": "Two in the morning",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-snr-1-night",
@@ -268,6 +269,7 @@
   {
    "id": "snr-1b-clinic",
    "title": "The clinic",
+   "stage": "3d",
    "after": {
     "beat": "snr-1-night",
     "weeks": [
@@ -403,6 +405,7 @@
   {
    "id": "snr-2-later",
    "title": "Still snoring",
+   "stage": "phone",
    "after": {
     "beat": "snr-1-night",
     "seasons": [
@@ -513,6 +516,7 @@
   {
    "id": "snr-3-machine",
    "title": "The machine",
+   "stage": "3d",
    "after": {
     "beat": "snr-2-later",
     "seasons": [

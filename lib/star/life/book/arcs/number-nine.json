@@ -114,6 +114,8 @@
   {
    "id": "n9-1-shirt",
    "title": "The number nine",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-n9-1-shirt",
@@ -664,6 +666,7 @@
   {
    "id": "n9-1d-deep",
    "title": "The car home",
+   "stage": "3d",
    "after": {
     "beat": "n9-1-shirt",
     "weeks": [
@@ -794,6 +797,8 @@
   {
    "id": "n9-2-gaffer",
    "title": "The gaffer on the nine",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "n9-1-shirt",
     "weeks": [
@@ -949,6 +954,7 @@
   {
    "id": "n9-2b-scored",
    "title": "Off the mark",
+   "stage": "3d",
    "after": {
     "objective": "o-n9-three"
    },
@@ -1043,6 +1049,8 @@
   {
    "id": "n9-2c-blank",
    "title": "Three blanks",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "objective": "o-n9-three"
    },
@@ -1134,6 +1142,8 @@
   {
    "id": "n9-3-ankle",
    "title": "His comeback",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "n9-1-shirt",
     "seasons": [
@@ -1478,6 +1488,7 @@
   {
    "id": "n9-4-office",
    "title": "Two up top",
+   "stage": "3d",
    "after": {
     "beat": "n9-3-ankle",
     "weeks": [
@@ -1677,6 +1688,7 @@
   {
    "id": "n9-5-leaving",
    "title": "He's leaving",
+   "stage": "3d",
    "after": {
     "beat": "n9-3-ankle",
     "seasons": [
@@ -1841,6 +1853,7 @@
   {
    "id": "n9-6-parcel",
    "title": "A parcel at the door",
+   "stage": "phone",
    "after": {
     "beat": "n9-5-leaving",
     "seasons": [

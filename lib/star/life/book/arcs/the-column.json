@@ -60,6 +60,7 @@
   {
    "id": "col-1",
    "title": "Week four",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-col-1",
@@ -215,6 +216,7 @@
   {
    "id": "col-2",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "col-1",
     "seasons": [

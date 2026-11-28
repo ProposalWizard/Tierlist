@@ -71,6 +71,7 @@
   {
    "id": "col-1-down",
    "title": "Tuesday",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-col-1-down",
@@ -267,6 +268,7 @@
   {
    "id": "col-1b-hospital",
    "title": "The hospital",
+   "stage": "3d",
    "after": {
     "beat": "col-1-down",
     "weeks": [
@@ -399,6 +401,8 @@
   {
    "id": "col-2-boxes",
    "title": "The yellow boxes",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "col-1-down",
     "seasons": [
@@ -658,6 +662,7 @@
   {
    "id": "col-3-later",
    "title": "Years on",
+   "stage": "phone",
    "after": {
     "beat": "col-2-boxes",
     "seasons": [
@@ -740,7 +745,8 @@
         ],
         "arc": {
          "end": "the-quiet-one"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ],
       "text": [
@@ -765,7 +771,8 @@
         ],
         "arc": {
          "end": "every-pitch"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        },
        {
         "text": "He sends a thumbs up. Every year on that Tuesday, one line.",
@@ -784,7 +791,8 @@
         ],
         "arc": {
          "end": "the-quiet-one"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ]
      }

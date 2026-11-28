@@ -53,6 +53,7 @@
   {
    "id": "wbd-1-ask",
    "title": "The wellbeing day",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wbd-1-ask",
@@ -152,6 +153,7 @@
   {
    "id": "wbd-2-later",
    "title": "Her door",
+   "stage": "3d",
    "after": {
     "beat": "wbd-1-ask",
     "seasons": [
@@ -207,7 +209,8 @@
         "arc": {
          "end": "you-spoke"
         },
-        "cutscene": "cs-canteen"
+        "cutscene": "cs-canteen",
+        "book": "spoke-at-the-wellbeing-day"
        },
        {
         "text": "\"The lad from lunch knocked. He said you listened.\"",
@@ -253,7 +256,8 @@
         "arc": {
          "end": "you-spoke"
         },
-        "cutscene": "cs-doorstep"
+        "cutscene": "cs-doorstep",
+        "book": "spoke-at-the-wellbeing-day"
        },
        {
         "text": "She puts the kettle on. You talk about nothing for ten minutes and feel better.",

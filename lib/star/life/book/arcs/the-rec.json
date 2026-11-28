@@ -118,6 +118,7 @@
   {
    "id": "rec-1-news",
    "title": "The Rec",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-rec-1-news",
@@ -231,6 +232,8 @@
   {
    "id": "rec-2-fundraiser",
    "title": "A pound a go",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "rec-1-news",
     "weeks": [
@@ -500,6 +503,7 @@
   {
    "id": "rec-3-council",
    "title": "The council",
+   "stage": "3d",
    "after": {
     "beat": "rec-2-fundraiser",
     "weeks": [
@@ -606,6 +610,7 @@
   {
    "id": "rec-4-gate",
    "title": "The gate",
+   "stage": "phone",
    "after": {
     "beat": "rec-2-fundraiser",
     "seasons": [
@@ -677,7 +682,8 @@
         ],
         "arc": {
          "end": "the-rec-saved"
-        }
+        },
+        "unlock": "the-rec"
        },
        {
         "text": "A fence, and a sign for flats, and the slope already gone. He hasn't written anything.",
@@ -722,7 +728,8 @@
         ],
         "arc": {
          "end": "the-rec-saved"
-        }
+        },
+        "unlock": "the-rec"
        },
        {
         "text": "He says it's fine. He's driving the long way round these days.",

@@ -73,6 +73,8 @@
   {
    "id": "nem-1",
    "title": "The header",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-nem-1",
@@ -224,6 +226,7 @@
   {
    "id": "nem-2",
    "title": "In the paper",
+   "stage": "phone",
    "after": {
     "beat": "nem-1",
     "weeks": [
@@ -380,6 +383,8 @@
   {
    "id": "nem-3",
    "title": "The charity day",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "nem-1",
     "seasons": [
@@ -635,6 +640,7 @@
   {
    "id": "nem-4",
    "title": "His move",
+   "stage": "phone",
    "after": {
     "beat": "nem-1",
     "seasons": [
@@ -783,6 +789,8 @@
   {
    "id": "nem-5",
    "title": "Derby day",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "nem-4",
     "weeks": [

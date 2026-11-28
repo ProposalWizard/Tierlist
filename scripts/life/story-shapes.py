@@ -32,6 +32,8 @@ PHONE = {
     "the-scout-who-said-no": "back-worse", "the-stag-do": "back-worse", "the-wall": "back-worse",
     "tickets-for-the-street": "back-worse", "unsettled": "back-worse", "your-first-coach": "back-worse",
     "your-grandad": "back-worse", "the-walkout": "back-worse",
+    # job C2's last seasons: the agent with a television job, once
+    "the-pundit-offer": "gone",
 }
 
 # ── mid-scene: the first beat opens on a cut scene already playing; you are dropped in at `from`. ──
@@ -65,6 +67,9 @@ MID = {
     "next-door": ("cs-doorstep", 0.5),               # she's already on your step in her dressing gown
     "the-driving-lessons": ("cs-doorstep", 0.55),
     "the-neighbours-lad": ("cs-doorstep", 0.5),
+    # job C2's last seasons
+    "the-boot-rooms-last-thursday": ("cs-kit-room", 0.5),   # the demolition notice already on the door
+    "the-last-ice-bath": ("cs-physio-room", 0.5),           # DO NOT USE already chalked on the baths
 }
 
 # ── slow-burn: small talks over seasons, no cut scene until an ending. ──
@@ -132,7 +137,9 @@ AFTER = ["the-ball-girl", "the-car-park", "the-coin", "the-heckler", "the-lanter
          "the-sign", "the-tackle", "the-superfan", "the-wrong-coach", "the-long-way-back"]
 
 # ── big-day: opens on a football day: the walk-out, the season's end, derby week. ──
-BIG = ["the-mascot", "the-ref-remembers", "the-tunnel", "the-scarf-man", "the-stowaway", "players-player", "derby-week"]
+BIG = ["the-mascot", "the-ref-remembers", "the-tunnel", "the-scarf-man", "the-stowaway", "players-player", "derby-week",
+       # job C2: the six European nights (the day before the tie) and your last derby
+       "the-chess-game", "the-clock", "the-guest-book", "the-swan", "the-team-sheet-poem", "the-white-rose", "your-last-derby"]
 
 # ── the trigger follows from what happened (the opening line says so). ──
 LOGIC = {

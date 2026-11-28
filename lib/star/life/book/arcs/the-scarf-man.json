@@ -50,6 +50,7 @@
   {
    "id": "scm-1-pram",
    "title": "The pram",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-scm-1-pram",
@@ -171,6 +172,7 @@
   {
    "id": "scm-1d-deep",
    "title": "The scarf",
+   "stage": "3d",
    "after": {
     "beat": "scm-1-pram",
     "weeks": [
@@ -296,6 +298,7 @@
   {
    "id": "scm-2-later",
    "title": "The pram again",
+   "stage": "3d",
    "after": {
     "beat": "scm-1-pram",
     "seasons": [

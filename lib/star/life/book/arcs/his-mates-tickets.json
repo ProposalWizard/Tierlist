@@ -54,6 +54,7 @@
   {
    "id": "tkt-1",
    "title": "Eight tickets",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tkt-1",
@@ -189,6 +190,7 @@
   {
    "id": "tkt-1d-deep",
    "title": "The ban letter",
+   "stage": "phone",
    "after": {
     "beat": "tkt-1",
     "weeks": [
@@ -320,6 +322,7 @@
   {
    "id": "tkt-2",
    "title": "Again",
+   "stage": "phone",
    "after": {
     "beat": "tkt-1",
     "seasons": [

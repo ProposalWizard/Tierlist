@@ -54,6 +54,7 @@
   {
    "id": "mdl-1-lost",
    "title": "Gone",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mdl-1-lost",
@@ -160,6 +161,7 @@
   {
    "id": "mdl-1d-deep",
    "title": "The mower bag",
+   "stage": "3d",
    "after": {
     "beat": "mdl-1-lost",
     "weeks": [
@@ -290,6 +292,7 @@
   {
    "id": "mdl-2-mower",
    "title": "The mower bag",
+   "stage": "3d",
    "after": {
     "beat": "mdl-1-lost",
     "seasons": [
@@ -335,6 +338,10 @@
         ],
         "arc": {
          "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
         }
        },
        {
@@ -356,6 +363,10 @@
         ],
         "arc": {
          "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
         }
        },
        {
@@ -403,6 +414,10 @@
         ],
         "arc": {
          "end": "in-the-mower"
+        },
+        "book": {
+         "tag": "first-medal-polished",
+         "strength": 2
         }
        },
        {

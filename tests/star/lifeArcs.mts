@@ -59,6 +59,8 @@ check(probs.length === 0, `the arc book passes the v2 checker: ${probs.slice(0, 
   };
   const b1 = (a: typeof ARCS[0]) => a.beats[0].event.talk!;
   broken("a dead end", (a) => { b1(a).nodes["n-leave"].replies = [{ id: "x", label: "x", goto: "n-leave" }]; }, /dead end/);
+  // A tone word the screens cannot draw crashed beats with "Something went wrong" (28 Nov 2026).
+  broken("a reply tone the game has no colour for", (a) => { b1(a).nodes["n-leave"].replies[0].tone = "curious" as never; }, /no colour for/);
   broken("a goto to nowhere", (a) => { b1(a).nodes.n1.replies![0].goto = "nope"; }, /not a node/);
   broken("an activity that cannot be stopped properly", (a) => { b1(a).nodes.play.result = b1(a).nodes.play.result!.filter(([c]) => c !== "activity.abandoned"); }, /stopping goes nowhere/);
   broken("an activity with no fallback result", (a) => { b1(a).nodes.play.result = b1(a).nodes.play.result!.filter(([c]) => c !== ""); }, /no fallback result/);
@@ -66,6 +68,8 @@ check(probs.length === 0, `the arc book passes the v2 checker: ${probs.slice(0, 
   broken("a promise with one ending", (a) => { delete a.promises["p-thursday"].broken; }, /both endings/);
   broken("an ending never reached", (a) => { a.ends.push({ id: "lost-ending", title: "x", text: "x" }); }, /never reached/);
   broken("two silences", (a) => { b1(a).nodes.n1.replies!.push({ id: "q2", label: "…", silent: true, goto: "n2" }); }, /more than one silence/);
+  // 28 Nov: "curious", "funny" and "warm" crashed the story player (no colour for them)
+  broken("a tone word with no colour", (a) => { (b1(a).nodes.n1.replies![0] as { tone?: string }).tone = "curious"; }, /tone "curious" has no colour/);
 }
 
 // 1c: Den's hundred is short, varied and missable (Harry: "no one's missing"). The rolled

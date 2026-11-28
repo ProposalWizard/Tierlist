@@ -93,7 +93,7 @@ which story got which shape and applies them. Code: `lib/star/life/shapes.ts`.
 | `slow-burn` · Nothing big until the end | small talks over seasons, no cut scene at all until an ending | 3+ beats, one a season on; no cut scene on a beat, a reply or an outcome that does not end the story; at least one ending has one | A letter from your grandad's old team-mate, the funeral, then years on one scene at the end (`grandads-teammate`). |
 | `earned` · Years in the making | the big beat and its cut scenes wait until you have known a person long enough and they rate you; if you never earn it, the story closes quietly | a `gate` on a beat (not the first): reads `<slot>.known>=2` or more and `<slot>.bond` or `.respect`; `waitSeasons` 1-6; an `else` that ends the story one of its own ways and changes something | Den only hands you the ball bag after three seasons and a real bond, or if you kept your Thursdays (`hundred-balls`). |
 | `sequel` · Because of what you did | opens only because another story ended a certain way, or the world still remembers something | `start.when` reads `ended(...)`, `book(...)` or `since(...)` | The café and the van, because you put his name on the van (`the-cafe-and-the-van`). |
-| `big-day` · On the day | opens on a football day: the walk-out, the season's end, derby week, a trophy, a call-up | first beat at `walkout` or `season-end`, or `start.when` reads `derby`, `inTournament` or `just(...)` | Derby week, and your mural has been painted over in their colours (`derby-week`). |
+| `big-day` · On the day | opens on a football day: the walk-out, the season's end, derby week, a trophy, a call-up | first beat at `walkout` or `season-end`, or `start.when` reads `derby`, `opponent:<club>` (a European tie), `inTournament` or `just(...)` | Derby week, and your mural has been painted over in their colours (`derby-week`). |
 | `walk-up` · Someone comes to find you | a person walks up at training, turns up at your door, or finds you on the kerb outside | first beat a talk scene at `arrive:training`, `home:evening` or `leave:casino` | The groundsman's old dog is lying in the centre circle with the match ball (`the-groundsmans-dog`). |
 
 ```json
@@ -153,6 +153,14 @@ When you write a new story, pick its shape first; it decides the first beat. No 
 - To make an old story deeper: add beats with new ids (a side beat with no `n`, or the next `n`), keep
   every old ending reachable, and schedule a later beat from an old ending with `next` + `afterWeeks`
   (the story counts as over for pacing, and the later beat can still end it a new way).
+
+### 0c. Tone words (28 Nov 2026)
+
+A reply's or a card choice's `tone` must be one the screens can draw: `humble`, `calm`, `confident`,
+`fiery`, `honest`, `lie`, `kind`, `cold`, `brave`, `reckless` (`decision.ts TONE_LOOK`). Any other
+word ("curious", "warm", "funny") crashed the beat with "Something went wrong"; the checker
+(`validateArcs.ts KNOWN_TONES`) fails it now. The story's `about.tone` is only words for the map and
+can say anything.
 
 ### 1. People: name a ROLE, never a person
 
@@ -292,6 +300,18 @@ Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It
 - Pictures: a pool person's drawn stills (`POOL[...].stills`) show only for him; anyone else
   gets the empty backdrop and the drawn head.
 
+### 6. How and where a talk is shown (job H, 28 Nov 2026; plan: `docs/plans/TALK_3D_PLAN.md`)
+
+- Every beat has `"stage"`: `3d` (face to face), `phone` (a call, a text, a post, a letter) or `screen` with
+  `"gameScreen"`: `tactics`, `team-sheet`, `contract`, `game` (it opens an activity), `match` (mid-match).
+  Made by `scripts/life/stage-tags.mjs`; the checker knows the words. Give a new beat one.
+- An ending on a board, sheet or contract screen can carry a real effect: `playAs: { pos, matches }`
+  (career.playAs, then back), `pick: { as: "start" | "bench", matches }` (selection.ts), `contract:
+  { years, wagePct }` (career.contract). Screens: `components/star/life/GameScreens.tsx`.
+- The place word picks the real 3D area (`places.ts`): a cut-scene set, Office3D, your house (Home3D),
+  the compound's grounds / canteen / reception / gym, or your car (Drive3D). Never a flat drawn scene:
+  `tests/star/lifePlaces.mts` fails on one, and on a place word with no row. A new place word needs a row.
+- A cut scene can follow a 3D talk in the same scene: `talk3d.ts withCutScene` (job I writes the cut scenes).
 ### 6. The story world's words (job B, 28 Nov 2026; `docs/plans/STORY_WORLD_PLAN.md` parts 1-4)
 
 Every word below works in `start.when`, a beat's `requires`, a reply's `requires`, an outcome's
@@ -370,3 +390,16 @@ plain line), then write it from an outcome:
 **The 26 legends** (`clubLegends.ts`): at a club you MOVE to among the 26, `{legend.…}` is that
 club's fixed invented legend (the same man in every career). Your first club keeps its pool legend,
 and a legend already met at a club stays. Never write their names into a story.
+
+**Another club's person: `"club"` on a cast slot** (job C2, 28 Nov 2026). The six European legends
+work at clubs you can never join, so a European-night story casts the other side's legend by naming
+the club: `{ "slot": "host", "pick": "legend", "club": "real-madrid" }` (`people.ts clubRoleIdAt`).
+`"club": "first"` is your first club's person wherever you are now (the kit man who started it all).
+Only a club's people (legend, kit man, physio …) and a slug from `clubs.ts`; the checker fails
+anything else. Pinned in `life.cpool` like any other club's person. A slot without `club` is cast
+exactly as before.
+
+**A late story in the soak.** The game's last season is played at 35 (`retirement.ts`, 20 seasons
+from 16). The soak's careers start at 17 to 20 and play 15 seasons, so the reach pass gives a career
+holding a `last-seasons` story one more season (to 35). A club in Europe in the soak meets two of the
+six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can start there too.

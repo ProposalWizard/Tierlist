@@ -92,6 +92,7 @@
   {
    "id": "whp-1-envelope",
    "title": "The envelope",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-whp-1-envelope",
@@ -298,6 +299,7 @@
   {
    "id": "whp-1b-nosleep",
    "title": "No sleep",
+   "stage": "3d",
    "after": {
     "beat": "whp-1-envelope",
     "weeks": [
@@ -449,6 +451,7 @@
   {
    "id": "whp-2-christening",
    "title": "The christening",
+   "stage": "phone",
    "after": {
     "beat": "whp-1-envelope",
     "seasons": [
@@ -579,6 +582,7 @@
   {
    "id": "whp-3-birthday",
    "title": "Her first birthday",
+   "stage": "3d",
    "after": {
     "beat": "whp-2-christening",
     "seasons": [

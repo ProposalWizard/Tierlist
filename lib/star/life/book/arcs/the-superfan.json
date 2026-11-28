@@ -147,6 +147,7 @@
   {
    "id": "fan-1",
    "title": "His calf",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fan-1",
@@ -309,6 +310,7 @@
   {
    "id": "fan-2",
    "title": "The social club",
+   "stage": "3d",
    "after": {
     "beat": "fan-1",
     "weeks": [
@@ -422,6 +424,7 @@
   {
    "id": "fan-3",
    "title": "The away end",
+   "stage": "phone",
    "after": {
     "beat": "fan-1",
     "seasons": [

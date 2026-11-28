@@ -56,6 +56,8 @@
   {
    "id": "htn-1",
    "title": "Over the physio bed",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-htn-1",
@@ -277,6 +279,7 @@
   {
    "id": "htn-2",
    "title": "The rematch",
+   "stage": "3d",
    "after": {
     "beat": "htn-1",
     "seasons": [

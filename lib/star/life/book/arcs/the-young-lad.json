@@ -85,6 +85,7 @@
   {
    "id": "ylb-1",
    "title": "Can I watch?",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ylb-1",
@@ -226,6 +227,7 @@
   {
    "id": "ylb-1d-deep",
    "title": "His mum",
+   "stage": "3d",
    "after": {
     "beat": "ylb-1",
     "weeks": [
@@ -355,6 +357,8 @@
   {
    "id": "ylb-2",
    "title": "The team sheet",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "ylb-1",
     "seasons": [

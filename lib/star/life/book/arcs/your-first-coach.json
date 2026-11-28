@@ -171,6 +171,7 @@
   {
    "id": "yfc-1-call",
    "title": "Eighty",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-yfc-1-call",
@@ -286,6 +287,7 @@
   {
    "id": "yfc-2-game",
    "title": "Saturday",
+   "stage": "3d",
    "after": {
     "beat": "yfc-1-call",
     "weeks": [
@@ -407,6 +409,7 @@
   {
    "id": "yfc-3-parcel",
    "title": "A parcel",
+   "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
     "weeks": [
@@ -498,6 +501,7 @@
   {
    "id": "yfc-4-awards",
    "title": "The awards",
+   "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
     "seasons": [
@@ -567,7 +571,8 @@
         ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "You go. He waves at you from his son's car, with a programme, the way he did in the stand.",
@@ -602,7 +607,8 @@
         ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "Your dad goes instead. He sends a photo of the old man in a folding chair, waving.",

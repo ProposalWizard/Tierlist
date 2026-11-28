@@ -60,6 +60,7 @@
   {
    "id": "nab-1-call",
    "title": "The call",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-nab-1-call",
@@ -170,6 +171,7 @@
   {
    "id": "nab-2-later",
    "title": "The frame",
+   "stage": "3d",
    "after": {
     "beat": "nab-1-call",
     "seasons": [
@@ -224,7 +226,8 @@
         "arc": {
          "end": "captain-for-the-night"
         },
-        "cutscene": "cs-anthem"
+        "cutscene": "cs-anthem",
+        "unlock": "talk-captains-word"
        },
        {
         "text": "A photo of you and the young lad at the anthem. He's captain now, and he rings you before every game.",
@@ -248,7 +251,8 @@
         "arc": {
          "end": "gave-it-back"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "unlock": "talk-captains-word"
        }
       ]
      },
@@ -279,7 +283,8 @@
         "arc": {
          "end": "captain-for-the-night"
         },
-        "cutscene": "cs-pub-corner"
+        "cutscene": "cs-pub-corner",
+        "unlock": "talk-captains-word"
        },
        {
         "text": "\"I've room for one more,\" she says, and looks at the photo of the young lad.",
@@ -303,7 +308,8 @@
         "arc": {
          "end": "gave-it-back"
         },
-        "cutscene": "cs-pub-corner"
+        "cutscene": "cs-pub-corner",
+        "unlock": "talk-captains-word"
        }
       ]
      }

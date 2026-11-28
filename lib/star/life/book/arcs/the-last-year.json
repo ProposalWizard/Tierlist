@@ -123,6 +123,7 @@
   {
    "id": "lyr-1-agent",
    "title": "The last year",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lyr-1-agent",
@@ -255,6 +256,7 @@
   {
    "id": "lyr-2-kid",
    "title": "The barrier",
+   "stage": "3d",
    "after": {
     "beat": "lyr-1-agent",
     "weeks": [
@@ -385,6 +387,7 @@
   {
    "id": "lyr-3-january",
    "title": "January",
+   "stage": "phone",
    "after": {
     "beat": "lyr-1-agent",
     "weeks": [
@@ -548,6 +551,8 @@
   {
    "id": "lyr-4-banner",
    "title": "The banner",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lyr-3-january",
     "seasons": [
@@ -638,6 +643,10 @@
         ],
         "arc": {
          "end": "kept-them-guessing"
+        },
+        "book": {
+         "tag": "silence-is-money",
+         "strength": 1
         }
        }
       ]
@@ -684,6 +693,10 @@
         },
         "arc": {
          "end": "kept-them-guessing"
+        },
+        "book": {
+         "tag": "silence-is-money",
+         "strength": 1
         }
        }
       ]

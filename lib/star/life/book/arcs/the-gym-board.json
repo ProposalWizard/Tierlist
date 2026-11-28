@@ -55,6 +55,8 @@
   {
    "id": "gym-1",
    "title": "The board",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-gym-1",
@@ -260,6 +262,7 @@
   {
    "id": "gym-2",
    "title": "His last day",
+   "stage": "3d",
    "after": {
     "beat": "gym-1",
     "seasons": [

@@ -55,6 +55,7 @@
   {
    "id": "pod-1",
    "title": "The spare room",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pod-1",
@@ -231,6 +232,7 @@
   {
    "id": "pod-2",
    "title": "Episode sixty",
+   "stage": "phone",
    "after": {
     "beat": "pod-1",
     "seasons": [

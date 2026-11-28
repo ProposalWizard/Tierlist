@@ -74,6 +74,7 @@
   {
    "id": "kit-1-sponsor",
    "title": "The sponsor",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-kit-1-sponsor",
@@ -210,6 +211,7 @@
   {
    "id": "kit-2-launch",
    "title": "The launch",
+   "stage": "phone",
    "after": {
     "beat": "kit-1-sponsor",
     "weeks": [
@@ -345,6 +347,7 @@
   {
    "id": "kit-3-fans",
    "title": "The other shirt",
+   "stage": "3d",
    "after": {
     "beat": "kit-1-sponsor",
     "weeks": [
@@ -483,6 +486,7 @@
   {
    "id": "kit-4-next",
    "title": "The new shirt",
+   "stage": "3d",
    "after": {
     "beat": "kit-3-fans",
     "seasons": [
@@ -523,7 +527,8 @@
         },
         "arc": {
          "end": "the-food-bank-shirt"
-        }
+        },
+        "book": "the-food-bank-shirt"
        },
        {
         "if": "arc.photo=='zipped'",
@@ -607,7 +612,8 @@
         ],
         "arc": {
          "end": "the-food-bank-shirt"
-        }
+        },
+        "book": "the-food-bank-shirt"
        },
        {
         "text": "It has. You don't use it. It's still QUIDNOW.",

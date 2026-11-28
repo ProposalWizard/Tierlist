@@ -72,6 +72,7 @@
   {
    "id": "lab-1-call",
    "title": "Sunshine",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lab-1-call",
@@ -211,6 +212,7 @@
   {
    "id": "lab-2-mum",
    "title": "Mum",
+   "stage": "phone",
    "after": {
     "beat": "lab-1-call",
     "weeks": [
@@ -316,6 +318,8 @@
   {
    "id": "lab-3-gaffer",
    "title": "The gaffer",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lab-1-call",
     "weeks": [
@@ -491,6 +495,7 @@
   {
    "id": "lab-4-postcard",
    "title": "A postcard",
+   "stage": "phone",
    "after": {
     "beat": "lab-3-gaffer",
     "seasons": [

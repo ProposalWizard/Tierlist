@@ -186,6 +186,7 @@
   {
    "id": "sgu-1",
    "title": "Older now",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgu-1",
@@ -328,6 +329,7 @@
   {
    "id": "sgu-2",
    "title": "The trial",
+   "stage": "3d",
    "after": {
     "beat": "sgu-1",
     "weeks": [
@@ -442,6 +444,8 @@
   {
    "id": "sgu-3",
    "title": "Ten balls on pitch three",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "sgu-1",
     "seasons": [
@@ -683,6 +687,7 @@
   {
    "id": "sgu-4",
    "title": "The text",
+   "stage": "phone",
    "after": {
     "beat": "sgu-1",
     "seasons": [
@@ -826,6 +831,7 @@
   {
    "id": "sgu-5",
    "title": "Her own shirt",
+   "stage": "phone",
    "after": {
     "beat": "sgu-1",
     "seasons": [

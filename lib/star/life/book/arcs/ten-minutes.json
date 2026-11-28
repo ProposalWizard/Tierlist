@@ -75,6 +75,7 @@
   {
    "id": "fix-1-ask",
    "title": "In his car",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fix-1-ask",
@@ -317,6 +318,8 @@
   {
    "id": "fix-2-penalty",
    "title": "The penalty",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "fix-1-ask",
     "weeks": [
@@ -557,6 +560,7 @@
   {
    "id": "fix-3-more",
    "title": "They want more",
+   "stage": "3d",
    "after": {
     "beat": "fix-2-penalty",
     "weeks": [
@@ -708,6 +712,7 @@
   {
    "id": "fix-4-league",
    "title": "The league's questions",
+   "stage": "3d",
    "after": {
     "beat": "fix-1-ask",
     "seasons": [
@@ -909,6 +914,7 @@
   {
    "id": "fix-5-years",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "fix-4-league",
     "seasons": [
@@ -989,7 +995,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      },
@@ -1043,7 +1050,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      }

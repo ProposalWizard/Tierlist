@@ -70,6 +70,7 @@
   {
    "id": "fld-1-water",
    "title": "Four feet",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fld-1-water",
@@ -213,6 +214,7 @@
   {
    "id": "fld-1b-away",
    "title": "Somebody else's ground",
+   "stage": "3d",
    "after": {
     "beat": "fld-1-water",
     "weeks": [
@@ -326,6 +328,8 @@
   {
    "id": "fld-2-money",
    "title": "The new pitch",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "fld-1-water",
     "seasons": [
@@ -576,6 +580,7 @@
   {
    "id": "fld-3-home",
    "title": "The first game back",
+   "stage": "3d",
    "after": {
     "beat": "fld-2-money",
     "weeks": [
@@ -682,7 +687,8 @@
         "arc": {
          "end": "the-new-ground"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "last-game-at-the-old-ground"
        }
       ],
       "me": [
@@ -734,7 +740,8 @@
         "arc": {
          "end": "the-new-ground"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "last-game-at-the-old-ground"
        }
       ]
      }

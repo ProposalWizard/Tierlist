@@ -15,9 +15,9 @@
  *              from the first; at least one beat a season or more away.
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
-import { LIFE_MOMENTS } from "./types";
+import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
 import { bookTagsIn, endedIn, flagsIn, parseCond, promisesIn, slotsIn, tagsIn } from "./cond";
-import { ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
+import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
 import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
 import { SCRAPBOOK } from "./scrapbook";
 import type { StoryTier } from "./types";
@@ -36,6 +36,11 @@ import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
 import { packProblems } from "./arcPack";
+import { TONE_LOOK } from "./decision";
+
+/** The tone words the screens can draw (Telltale, ToneDial and StoryCards look each one up in
+ *  decision.ts TONE_LOOK; an unknown word crashed a beat with "Something went wrong", 28 Nov 2026). */
+export const KNOWN_TONES: readonly string[] = Object.keys(TONE_LOOK).filter((t) => t !== "silent");
 import { SNUB_TAG, SNUB_TWICE_TAG } from "./snubs";
 import { RING_TAG, SHAPE_END_IDS, SHAPE_SHARE_MAX, shapeProblems, shapeReport } from "./shapes";
 
@@ -64,6 +69,27 @@ export function validateArc(arc: LifeArc): string[] {
     const w = `${arc.id}/${b.id}`;
     const e = b.event;
     if (!b.hint) bad(w, "no quest-log hint (the player must always see what comes next)");
+    // How it is shown (job H): a known stage; a game screen only on a "screen" beat; a call, a text
+    // or a post is on the phone; a game screen's effects only where they make sense.
+    if (b.stage !== undefined && !TALK_STAGES.includes(b.stage)) bad(w, `stage "${b.stage}" is not one of ${TALK_STAGES.join(", ")}`);
+    if (b.gameScreen !== undefined && !GAME_SCREENS.includes(b.gameScreen)) bad(w, `gameScreen "${b.gameScreen}" is not one of ${GAME_SCREENS.join(", ")}`);
+    if (b.gameScreen && b.stage !== "screen") bad(w, "a gameScreen needs stage \"screen\"");
+    if (b.stage === "screen" && !b.gameScreen) bad(w, "a screen beat needs a gameScreen");
+    if (b.stage && b.stage !== "phone" && b.event.template !== "talk-scene") bad(w, `a ${b.event.template} is on the phone: stage "phone"`);
+    if (b.gameScreen === "game" && !Object.values(b.event.talk?.nodes ?? {}).some((n) => n.activity)) bad(w, "gameScreen \"game\" but no reply opens a game");
+    for (const [eid, outs] of outcomesOf(b)) for (const o of outs) {
+      const ow = `${w}/${eid}`;
+      if (o.playAs) {
+        if (!["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"].includes(o.playAs.pos)) bad(ow, `playAs "${o.playAs.pos}" is not a position`);
+        if (!(o.playAs.matches >= 1 && o.playAs.matches <= 6)) bad(ow, "playAs lasts 1 to 6 matches");
+      }
+      if (o.pick && (!["start", "bench"].includes(o.pick.as) || !(o.pick.matches >= 1 && o.pick.matches <= 3))) bad(ow, "pick is start or bench, for 1 to 3 matches");
+      if (o.contract) {
+        if (o.contract.years !== undefined && !(o.contract.years >= 0 && o.contract.years <= 5)) bad(ow, "contract years 0 to 5");
+        if (o.contract.wagePct !== undefined && !(o.contract.wagePct >= -60 && o.contract.wagePct <= 100)) bad(ow, "contract wagePct -60 to 100");
+      }
+      if ((o.playAs && b.gameScreen !== "tactics") || (o.pick && b.gameScreen !== "team-sheet") || (o.contract && b.gameScreen !== "contract")) bad(ow, "a board, sheet or contract effect needs its own game screen on the beat");
+    }
     for (const r of [...(b.requires ?? []), ...(e.trigger.requires ?? [])]) cond(w, r);
     if (b.after?.beat) link(b.after.beat, b.id, w);
     if (b.after?.clock && !arc.clocks.some((c) => c.id === b.after!.clock)) bad(w, `waits for a clock "${b.after.clock}" that is not in the arc`);
@@ -119,6 +145,7 @@ export function validateArc(arc: LifeArc): string[] {
           if (rs.filter((r) => !r.requires?.length).length > 4) bad(nw, "more than 4 replies always on screen");
           for (const r of rs) {
             if (r.label.length > MAX_TELLTALE_LINE) bad(nw, `reply "${r.id}" is too long (${r.label.length} > ${MAX_TELLTALE_LINE})`);
+            if (r.tone !== undefined && !KNOWN_TONES.includes(r.tone)) bad(nw, `reply "${r.id}" has the tone "${r.tone}", which the game has no colour for (use one of: ${KNOWN_TONES.join(", ")})`);
             for (const c of r.requires ?? []) cond(nw, c);
             if (r.goto) { if (!nodes[r.goto]) bad(nw, `reply "${r.id}" goes to "${r.goto}", which is not a node`); to.push(r.goto); }
             else if (r.end) { if (!ends[r.end]) bad(nw, `reply "${r.id}" ends "${r.end}", which is not an ending`); to.push(`#end`); }
@@ -138,6 +165,8 @@ export function validateArc(arc: LifeArc): string[] {
       for (let pass = 0; pass < 30; pass++) for (const [id, to] of Array.from(next)) if (to.some((t) => canEnd.has(t))) canEnd.add(id);
       for (const id of Object.keys(nodes)) if (!canEnd.has(id)) bad(`${w}/${id}`, "a dead end: no way from here to an ending");
     }
+    // Card choices: a tone the screens can draw.
+    for (const c of e.choices) if (c.tone !== undefined && !KNOWN_TONES.includes(c.tone)) bad(w, `choice "${c.id}" has the tone "${c.tone}", which the game has no colour for (use one of: ${KNOWN_TONES.join(", ")})`);
     // The endings.
     for (const [eid, outs] of outcomesOf(b)) {
       if (!outs.length) bad(w, `ending "${eid}" has no outcome`);
@@ -172,6 +201,18 @@ export function validateArc(arc: LifeArc): string[] {
     if (p.due?.beat && !arc.beats.some((b) => outcomesOf(b).some(([, outs]) => outs.some((o) => o.promiseBroken?.includes(id))))) bad(w, "due at a beat, but no ending ever breaks it");
     if (p.keptBy?.ends) { const kb = beats.get(p.keptBy.beat); for (const e of p.keptBy.ends) if (kb && !outcomesOf(kb).some(([k]) => k === e)) bad(w, `kept by an ending "${e}" its beat does not have`); }
   }
+  // Tone words (28 Nov: "curious", "funny" and "warm" crashed the story player): every tone
+  // anywhere in the arc (a choice, a talk reply, an outcome) must be one the game has a colour for.
+  const walkTones = (o: unknown, where: string): void => {
+    if (Array.isArray(o)) { o.forEach((v) => walkTones(v, where)); return; }
+    if (!o || typeof o !== "object") return;
+    const r = o as Record<string, unknown>;
+    const id = typeof r.id === "string" ? `${where}/${r.id}` : where;
+    if (r.tone !== undefined && (typeof r.tone !== "string" || r.tone === "silent" || !(r.tone in TONE_LOOK))) bad(id, `tone "${String(r.tone)}" has no colour; use one of ${Object.keys(TONE_LOOK).filter((t) => t !== "silent").join(", ")}`);
+    for (const v of Object.values(r)) walkTones(v, id);
+  };
+  walkTones(arc.beats, arc.id);
+  walkTones(arc.ends, arc.id);
   return out;
 }
 
@@ -308,6 +349,11 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
     for (const x of arc.cast) {
       if (!/^[a-z]+$/.test(x.slot)) bad(arc.id, `slot "${x.slot}" must be one lower-case word`);
       if (!PICKS.includes(x.pick) && x.pick !== "legend") bad(arc.id, `slot ${x.slot}: unknown cast rule "${x.pick}"`);
+      // Another club's person (job C2): a club role, at a club in clubs.ts.
+      if (x.club !== undefined) {
+        if (x.club !== "first" && !CLUB_NAME_BY_SLUG.has(x.club)) bad(arc.id, `slot ${x.slot}: unknown club "${x.club}" (a slug from lib/star/clubs.ts)`);
+        if (!["kitman", "groundsman", "physio", "canteen", "coach", "chairman", "legend"].includes(x.pick)) bad(arc.id, `slot ${x.slot}: only a club's people (legend, kit man …) can be cast at another club`);
+      }
     }
     if (!slots.has(arc.owner)) bad(arc.id, `the owner "${arc.owner}" is not in the cast`);
     if (arc.needsActivity && !arc.beats.some((b) => Object.values(b.event.talk?.nodes ?? {}).some((n) => n.activity?.mode === arc.needsActivity))) bad(arc.id, `waits for "${arc.needsActivity}" but no talk plays it`);

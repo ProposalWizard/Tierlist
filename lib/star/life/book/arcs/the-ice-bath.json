@@ -65,6 +65,7 @@
   {
    "id": "ice-1-bath",
    "title": "The ice bath",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ice-1-bath",
@@ -233,6 +234,7 @@
   {
    "id": "ice-1b-rehab",
    "title": "Eleven weeks",
+   "stage": "3d",
    "after": {
     "beat": "ice-1-bath",
     "weeks": [
@@ -380,6 +382,8 @@
   {
    "id": "ice-2-again",
    "title": "The whiteboard",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "ice-1-bath",
     "seasons": [
@@ -435,7 +439,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "if": "!arc.path=='won'",
@@ -480,7 +485,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        }
       ]
      },
@@ -508,7 +514,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "\"Again?\" The lads do the noise. You know the noise.",
@@ -551,6 +558,7 @@
   {
    "id": "ice-3-lastone",
    "title": "One last go",
+   "stage": "3d",
    "after": {
     "beat": "ice-2-again",
     "seasons": [
@@ -609,7 +617,8 @@
         ],
         "arc": {
          "end": "ice-king"
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "Thirteen minutes. He writes his own name at the top in marker and caps the pen like a full stop.",
@@ -683,7 +692,8 @@
         ],
         "arc": {
          "end": "ice-king"
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "You last eight. He does fourteen to make his point, on his last day, at his age.",

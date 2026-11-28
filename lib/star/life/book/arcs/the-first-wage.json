@@ -55,6 +55,7 @@
   {
    "id": "fwg-1",
    "title": "Payday",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fwg-1",
@@ -212,6 +213,7 @@
   {
    "id": "fwg-2",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "fwg-1",
     "seasons": [

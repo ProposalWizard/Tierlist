@@ -70,6 +70,7 @@
   {
    "id": "lnm-1-offer",
    "title": "The chairman's idea",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lnm-1-offer",
@@ -184,6 +185,7 @@
   {
    "id": "lnm-1b-wall",
    "title": "His bedroom wall",
+   "stage": "3d",
    "after": {
     "beat": "lnm-1-offer",
     "weeks": [
@@ -321,6 +323,8 @@
   {
    "id": "lnm-2-last",
    "title": "The last home game",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "lnm-1-offer",
     "weeks": [
@@ -479,6 +483,7 @@
   {
    "id": "lnm-3-after",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "lnm-2-last",
     "seasons": [
@@ -543,7 +548,8 @@
         "arc": {
          "end": "passed-on"
         },
-        "cutscene": "cs-number-retired"
+        "cutscene": "cs-number-retired",
+        "book": "my-number-on-the-lad"
        },
        {
         "if": "arc.path=='framed'",
@@ -556,7 +562,8 @@
         ],
         "arc": {
          "end": "framed"
-        }
+        },
+        "unlock": "cs-number-retired"
        },
        {
         "text": "He tells you he's going to earn the number the fans kept open. Then he hangs up to go to the gym.",
@@ -607,7 +614,8 @@
         ],
         "arc": {
          "end": "framed"
-        }
+        },
+        "unlock": "cs-number-retired"
        },
        {
         "text": "He sends back a photo of himself in your number, doing your celebration, badly.",
@@ -627,7 +635,8 @@
         ],
         "arc": {
          "end": "passed-on"
-        }
+        },
+        "book": "my-number-on-the-lad"
        }
       ]
      }

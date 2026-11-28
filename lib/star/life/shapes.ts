@@ -95,7 +95,7 @@ export function midSceneFrom(arc: LifeArc | undefined, beatId: string): number |
 
 const MATCH_FACTS = /\b(lastLost|lastWon|lastGoals|lastRating)\b/;
 const DAY_MOMENTS = ["walkout", "season-end"];
-const BIG_DAYS = /\bjust\((first-call-up|call-up|trophy[a-z:-]*|promoted|relegated|birthday|star-level|new-club)\)|\binTournament\b|\bderby\b/;
+const BIG_DAYS = /\bjust\((first-call-up|call-up|trophy[a-z:-]*|promoted|relegated|birthday|star-level|new-club)\)|\binTournament\b|\bderby\b|\bopponent:[a-z0-9-]+/;
 
 /** Everything a shape needs to be true of its story. */
 export function shapeProblems(arc: LifeArc): string[] {
@@ -157,7 +157,7 @@ export function shapeProblems(arc: LifeArc): string[] {
       if (!/\b(ended|since|book)\(/.test(opens)) bad("a sequel must open from another story's ending (ended(...)) or the scrapbook (book(...), since(...))");
       break;
     case "big-day":
-      if (!t.when.some((w) => DAY_MOMENTS.includes(w)) && !BIG_DAYS.test(opens)) bad("a big-day story must open at the walk-out or the season's end, or on a big moment (just(trophy), just(first-call-up), derby…)");
+      if (!t.when.some((w) => DAY_MOMENTS.includes(w)) && !BIG_DAYS.test(opens)) bad("a big-day story must open at the walk-out or the season's end, or on a big moment (just(trophy), just(first-call-up), derby, a European tie: opponent:…)");
       break;
     case "walk-up":
       if (!t.when.some((w) => w === "arrive:training" || w === "home:evening" || w === "leave:casino")) bad("a walk-up story opens where you are: arriving at training, home in the evening, or leaving somewhere");

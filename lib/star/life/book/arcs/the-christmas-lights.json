@@ -59,6 +59,7 @@
   {
    "id": "xms-1-ask",
    "title": "Three, two, one",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-xms-1-ask",
@@ -205,6 +206,7 @@
   {
    "id": "xms-1b-letter",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "xms-1-ask",
     "weeks": [
@@ -408,6 +410,7 @@
   {
    "id": "xms-2-again",
    "title": "December again",
+   "stage": "3d",
    "after": {
     "beat": "xms-1-ask",
     "seasons": [
@@ -471,6 +474,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {
@@ -488,6 +495,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        }
       ]
@@ -554,6 +565,7 @@
   {
    "id": "xms-3-button",
    "title": "The button",
+   "stage": "3d",
    "after": {
     "beat": "xms-2-again",
     "seasons": [
@@ -619,6 +631,10 @@
         },
         "arc": {
          "end": "the-lights-man"
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {
@@ -661,6 +677,10 @@
         ],
         "arc": {
          "end": "the-lights-man"
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {

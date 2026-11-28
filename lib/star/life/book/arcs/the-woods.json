@@ -51,6 +51,8 @@
   {
    "id": "wds-1-raft",
    "title": "The raft",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-wds-1-raft",
@@ -185,6 +187,8 @@
   {
    "id": "wds-2-again",
    "title": "The woods again",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "wds-1-raft",
     "seasons": [

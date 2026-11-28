@@ -104,6 +104,8 @@
   {
    "id": "ctk-1",
    "title": "In charge",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-ctk-1",
@@ -256,6 +258,8 @@
   {
    "id": "ctk-2",
    "title": "The meeting",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "ctk-1",
     "weeks": [
@@ -355,6 +359,7 @@
   {
    "id": "ctk-3",
    "title": "His own job",
+   "stage": "phone",
    "after": {
     "beat": "ctk-1",
     "seasons": [

@@ -100,6 +100,7 @@
   {
    "id": "u9-1",
    "title": "Over the fence",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-u9-1",
@@ -227,6 +228,7 @@
   {
    "id": "u9-2",
    "title": "Sunday at the rec",
+   "stage": "3d",
    "after": {
     "beat": "u9-1",
     "weeks": [
@@ -328,6 +330,7 @@
   {
    "id": "u9-3",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "u9-1",
     "seasons": [
@@ -377,7 +380,8 @@
         "arc": {
          "end": "the-league"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-hand-over",
+        "book": "the-under-nines-first-win"
        },
        {
         "text": "They lose eleven-one. The one was a belter. You clap it like it's a cup final.",
@@ -422,7 +426,8 @@
         "arc": {
          "end": "the-league"
         },
-        "cutscene": "cs-physio-room"
+        "cutscene": "cs-physio-room",
+        "book": "the-under-nines-first-win"
        },
        {
         "text": "It goes on your fridge. The next week's note says \"LOST\".",

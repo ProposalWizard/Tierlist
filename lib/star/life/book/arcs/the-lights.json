@@ -71,6 +71,8 @@
   {
    "id": "lgt-1-dark",
    "title": "Seventy minutes",
+   "stage": "screen",
+   "gameScreen": "game",
    "requires": [
     "lastWon || lastGoals>=1"
    ],
@@ -371,6 +373,7 @@
   {
    "id": "lgt-1b-reporter",
    "title": "Not the fuse box",
+   "stage": "phone",
    "after": {
     "beat": "lgt-1-dark",
     "weeks": [
@@ -516,6 +519,7 @@
   {
    "id": "lgt-2-ground",
    "title": "The groundsman",
+   "stage": "3d",
    "after": {
     "beat": "lgt-1-dark",
     "seasons": [
@@ -624,6 +628,7 @@
   {
    "id": "lgt-3-switch",
    "title": "The new lights",
+   "stage": "3d",
    "after": {
     "beat": "lgt-2-ground",
     "seasons": [
@@ -720,7 +725,8 @@
         "arc": {
          "end": "the-dark"
         },
-        "cutscene": "cs-bench"
+        "cutscene": "cs-bench",
+        "book": "the-night-the-lights-went"
        }
       ],
       "kid": [
@@ -738,7 +744,8 @@
         "arc": {
          "end": "the-kickabout"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "the-kickabout-in-the-dark"
        }
       ],
       "me": [
@@ -764,7 +771,8 @@
         "arc": {
          "end": "the-kickabout"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "the-kickabout-in-the-dark"
        },
        {
         "text": "Good photo. The groundsman is just out of it, on the left, with his hands in his pockets.",
@@ -787,7 +795,8 @@
         "arc": {
          "end": "the-dark"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": "the-night-the-lights-went"
        }
       ]
      }

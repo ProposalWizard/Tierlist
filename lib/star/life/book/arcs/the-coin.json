@@ -51,6 +51,8 @@
   {
    "id": "con-1-corner",
    "title": "A pound coin",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-con-1-corner",
@@ -158,6 +160,7 @@
   {
    "id": "con-1d-deep",
    "title": "The letter",
+   "stage": "phone",
    "after": {
     "beat": "con-1-corner",
     "weeks": [
@@ -276,6 +279,7 @@
   {
    "id": "con-2-family",
    "title": "The family stand",
+   "stage": "3d",
    "after": {
     "beat": "con-1-corner",
     "seasons": [
@@ -318,6 +322,10 @@
         },
         "arc": {
          "end": "the-letter-back"
+        },
+        "book": {
+         "tag": "the-coin-man",
+         "strength": 2
         }
        },
        {
@@ -352,6 +360,10 @@
         ],
         "arc": {
          "end": "the-letter-back"
+        },
+        "book": {
+         "tag": "the-coin-man",
+         "strength": 2
         }
        },
        {

@@ -56,6 +56,7 @@
   {
    "id": "hsv-1-clippers",
    "title": "The clippers",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsv-1-clippers",
@@ -221,6 +222,8 @@
   {
    "id": "hsv-1b-funday",
    "title": "The fun day",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "hsv-1-clippers",
     "weeks": [
@@ -511,6 +514,7 @@
   {
    "id": "hsv-2-hospice",
    "title": "The hospice",
+   "stage": "3d",
    "after": {
     "beat": "hsv-1-clippers",
     "seasons": [
@@ -584,6 +588,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
         }
        }
       ]
@@ -613,6 +621,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
         }
        },
        {
@@ -652,6 +664,7 @@
   {
    "id": "hsv-3-bench",
    "title": "The bench",
+   "stage": "3d",
    "after": {
     "beat": "hsv-2-hospice",
     "seasons": [
@@ -709,7 +722,11 @@
          "end": "for-his-nan"
         },
         "snub": "mate",
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
+        }
        },
        {
         "text": "\"Cheers mate.\" He goes on his own.",

@@ -52,6 +52,8 @@
   {
    "id": "brk-1-bet",
    "title": "A week of breakfasts",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-brk-1-bet",
@@ -360,6 +362,7 @@
   {
    "id": "brk-1d-deep",
    "title": "The breakfast queue",
+   "stage": "3d",
    "after": {
     "beat": "brk-1-bet",
     "weeks": [
@@ -487,6 +490,8 @@
   {
    "id": "brk-2-whiteboard",
    "title": "The whiteboard",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "brk-1-bet",
     "seasons": [

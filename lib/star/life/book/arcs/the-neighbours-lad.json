@@ -53,6 +53,7 @@
   {
    "id": "nbl-1-ask",
    "title": "The fence",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nbl-1-ask",
@@ -206,6 +207,7 @@
   {
    "id": "nbl-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "nbl-1-ask",
     "seasons": [

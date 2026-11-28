@@ -101,6 +101,7 @@
   {
    "id": "gdd-1",
    "title": "The care home",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gdd-1",
@@ -246,6 +247,7 @@
   {
    "id": "gdd-2",
    "title": "Wednesday",
+   "stage": "3d",
    "after": {
     "beat": "gdd-1",
     "weeks": [
@@ -351,6 +353,7 @@
   {
    "id": "gdd-3",
    "title": "Early",
+   "stage": "phone",
    "after": {
     "beat": "gdd-1",
     "seasons": [

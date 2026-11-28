@@ -53,6 +53,7 @@
   {
    "id": "lfi-1-letter",
    "title": "A letter",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lfi-1-letter",
@@ -174,6 +175,7 @@
   {
    "id": "lfi-2-out",
    "title": "Out",
+   "stage": "3d",
    "after": {
     "beat": "lfi-1-letter",
     "seasons": [

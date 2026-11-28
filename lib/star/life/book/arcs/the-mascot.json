@@ -57,6 +57,7 @@
   {
    "id": "msc-1",
    "title": "The badger",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-msc-1",
@@ -210,6 +211,7 @@
   {
    "id": "msc-2",
    "title": "Still the badger",
+   "stage": "3d",
    "after": {
     "beat": "msc-1",
     "seasons": [

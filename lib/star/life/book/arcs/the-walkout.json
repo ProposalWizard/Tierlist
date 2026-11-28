@@ -116,6 +116,7 @@
   {
    "id": "wko-1-plan",
    "title": "The plan",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-wko-1-plan",
@@ -230,6 +231,7 @@
   {
    "id": "wko-2-chairman",
    "title": "The chairman",
+   "stage": "3d",
    "after": {
     "beat": "wko-1-plan",
     "weeks": [
@@ -340,6 +342,8 @@
   {
    "id": "wko-3-minute",
    "title": "Seventy-four",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "wko-1-plan",
     "weeks": [
@@ -490,6 +494,8 @@
   {
    "id": "wko-4-prices",
    "title": "The prices",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "wko-3-minute",
     "seasons": [
@@ -562,7 +568,8 @@
         },
         "arc": {
          "end": "seventy-four"
-        }
+        },
+        "book": "seventy-four-shirts"
        }
       ]
      },
@@ -621,7 +628,8 @@
         ],
         "arc": {
          "end": "seventy-four"
-        }
+        },
+        "book": "seventy-four-shirts"
        }
       ]
      }

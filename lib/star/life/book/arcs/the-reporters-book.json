@@ -53,6 +53,7 @@
   {
    "id": "rbk-1-ask",
    "title": "A chapter",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rbk-1-ask",
@@ -164,6 +165,7 @@
   {
    "id": "rbk-2-launch",
    "title": "The launch",
+   "stage": "3d",
    "after": {
     "beat": "rbk-1-ask",
     "seasons": [

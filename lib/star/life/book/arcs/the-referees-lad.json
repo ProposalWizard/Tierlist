@@ -52,6 +52,7 @@
   {
    "id": "rld-1-tunnel",
    "title": "The tunnel",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rld-1-tunnel",
@@ -167,6 +168,7 @@
   {
    "id": "rld-2-later",
    "title": "His letter",
+   "stage": "phone",
    "after": {
     "beat": "rld-1-tunnel",
     "seasons": [
@@ -246,7 +248,11 @@
         "arc": {
          "end": "good-game"
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
+        }
        }
       ]
      },
@@ -278,7 +284,11 @@
         "arc": {
          "end": "good-game"
         },
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-hand-over",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
+        }
        },
        {
         "text": "You read it a week later. The penalty was right, and the lad still thinks about your handshake.",

@@ -108,6 +108,7 @@
   {
    "id": "rmp-1-hotel",
    "title": "One in the morning",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rmp-1-hotel",
@@ -327,6 +328,7 @@
   {
    "id": "rmp-1d-deep",
    "title": "The bus",
+   "stage": "3d",
    "after": {
     "beat": "rmp-2-rules",
     "weeks": [
@@ -454,6 +456,8 @@
   {
    "id": "rmp-2-rules",
    "title": "The rules",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "rmp-1-hotel",
     "weeks": [
@@ -637,6 +641,7 @@
   {
    "id": "rmp-3-letter",
    "title": "A letter from the league",
+   "stage": "3d",
    "after": {
     "beat": "rmp-1-hotel",
     "seasons": [

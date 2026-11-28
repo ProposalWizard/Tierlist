@@ -50,6 +50,7 @@
   {
    "id": "tph-1-photo",
    "title": "Photo day",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tph-1-photo",
@@ -174,6 +175,7 @@
   {
    "id": "tph-1d-deep",
    "title": "His last day",
+   "stage": "3d",
    "after": {
     "beat": "tph-1-photo",
     "weeks": [
@@ -311,6 +313,7 @@
   {
    "id": "tph-2-wall",
    "title": "The photo",
+   "stage": "phone",
    "after": {
     "beat": "tph-1-photo",
     "seasons": [
@@ -356,6 +359,10 @@
         ],
         "arc": {
          "end": "next-to-him"
+        },
+        "book": {
+         "tag": "the-last-team-photo",
+         "strength": 2
         }
        },
        {
@@ -395,6 +402,10 @@
         ],
         "arc": {
          "end": "next-to-him"
+        },
+        "book": {
+         "tag": "the-last-team-photo",
+         "strength": 2
         }
        },
        {

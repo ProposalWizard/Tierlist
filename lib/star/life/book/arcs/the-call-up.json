@@ -132,6 +132,7 @@
   {
    "id": "cup-1-call",
    "title": "The squad",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-cup-1-call",
@@ -278,6 +279,8 @@
   {
    "id": "cup-2-gaffer",
    "title": "The gaffer",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "cup-1-call",
     "weeks": [
@@ -611,6 +614,8 @@
   {
    "id": "cup-3-debut",
    "title": "The first cap",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "cup-1-call",
     "weeks": [
@@ -781,6 +786,8 @@
   {
    "id": "cup-4-flight",
    "title": "Three in the morning",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "cup-3-debut",
     "weeks": [
@@ -910,6 +917,7 @@
   {
    "id": "cup-5-next",
    "title": "The next squad",
+   "stage": "phone",
    "after": {
     "beat": "cup-3-debut",
     "seasons": [
@@ -976,7 +984,8 @@
         },
         "arc": {
          "end": "a-shirt-for-mum"
-        }
+        },
+        "give": "item-framed-shirt"
        },
        {
         "text": "You're not in it. You look at their captain's shirt on the wall for a while.",
@@ -985,7 +994,8 @@
         },
         "arc": {
          "end": "his-shirt"
-        }
+        },
+        "give": "item-framed-shirt"
        }
       ]
      },
@@ -1026,7 +1036,8 @@
         ],
         "arc": {
          "end": "a-shirt-for-mum"
-        }
+        },
+        "give": "item-framed-shirt"
        },
        {
         "text": "Not in it. You turn the telly off.",
@@ -1035,7 +1046,8 @@
         },
         "arc": {
          "end": "his-shirt"
-        }
+        },
+        "give": "item-framed-shirt"
        }
       ]
      }

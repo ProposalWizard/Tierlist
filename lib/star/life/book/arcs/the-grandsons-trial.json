@@ -58,6 +58,7 @@
   {
    "id": "gst-1-trial",
    "title": "In May",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gst-1-trial",
@@ -167,6 +168,8 @@
   {
    "id": "gst-2-later",
    "title": "His peg",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "gst-1-trial",
     "seasons": [
@@ -221,7 +224,8 @@
         ],
         "arc": {
          "end": "the-scarf-signed"
-        }
+        },
+        "give": "item-old-scarf"
        },
        {
         "text": "Not this year. The scarf's on the seat by the tunnel on Saturday, with the boy in it.",
@@ -277,7 +281,8 @@
         ],
         "arc": {
          "end": "the-scarf-signed"
-        }
+        },
+        "give": "item-old-scarf"
        },
        {
         "text": "\"Not this year. He'll grow.\"",

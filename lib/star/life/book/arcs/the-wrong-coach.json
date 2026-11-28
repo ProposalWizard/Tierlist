@@ -54,6 +54,7 @@
   {
    "id": "wcc-1-bus",
    "title": "Left behind",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wcc-1-bus",
@@ -160,6 +161,7 @@
   {
    "id": "wcc-2-seat",
    "title": "Seat fourteen",
+   "stage": "3d",
    "after": {
     "beat": "wcc-1-bus",
     "seasons": [
@@ -203,7 +205,8 @@
         "arc": {
          "end": "seat-fourteen"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "tape-on-seat-fourteen"
        },
        {
         "text": "You get on this time. They make you pay for the taxi you got last year, in teas.",
@@ -213,7 +216,8 @@
         "arc": {
          "end": "seat-fourteen"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "tape-on-seat-fourteen"
        }
       ]
      },
@@ -245,6 +249,7 @@
         "arc": {
          "end": "seat-fourteen"
         },
+        "book": "tape-on-seat-fourteen",
         "snub": "kidfan",
         "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\"",
         "cutscene": "cs-drive-past"

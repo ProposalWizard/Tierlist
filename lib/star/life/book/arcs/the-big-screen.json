@@ -56,6 +56,7 @@
   {
    "id": "bsc-1",
    "title": "Half time",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bsc-1",
@@ -193,6 +194,7 @@
   {
    "id": "bsc-1d-deep",
    "title": "The lads",
+   "stage": "3d",
    "after": {
     "beat": "bsc-1",
     "weeks": [
@@ -317,6 +319,7 @@
   {
    "id": "bsc-2",
    "title": "Again",
+   "stage": "3d",
    "after": {
     "beat": "bsc-1",
     "seasons": [

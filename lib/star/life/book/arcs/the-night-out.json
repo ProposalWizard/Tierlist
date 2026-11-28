@@ -64,6 +64,7 @@
   {
    "id": "nit-1-photo",
    "title": "The photo",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-nit-1-photo",
@@ -246,6 +247,7 @@
   {
    "id": "nit-1b-lookalike",
    "title": "Another photo",
+   "stage": "phone",
    "after": {
     "beat": "nit-1-photo",
     "weeks": [
@@ -407,6 +409,7 @@
   {
    "id": "nit-2-again",
    "title": "Another Thursday",
+   "stage": "3d",
    "after": {
     "beat": "nit-1-photo",
     "seasons": [
@@ -551,6 +554,7 @@
   {
    "id": "nit-3-nextlad",
    "title": "The next lad",
+   "stage": "phone",
    "after": {
     "beat": "nit-2-again",
     "seasons": [

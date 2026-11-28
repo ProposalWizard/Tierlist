@@ -48,6 +48,7 @@
   {
    "id": "ank-1",
    "title": "Over on it",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ank-1",
@@ -198,6 +199,7 @@
   {
    "id": "ank-2",
    "title": "The dip by the drain",
+   "stage": "3d",
    "after": {
     "beat": "ank-1",
     "seasons": [

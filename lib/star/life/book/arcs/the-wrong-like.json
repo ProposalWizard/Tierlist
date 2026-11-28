@@ -54,6 +54,7 @@
   {
    "id": "lik-1-like",
    "title": "One like",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lik-1-like",
@@ -207,6 +208,7 @@
   {
    "id": "lik-2-again",
    "title": "Another post",
+   "stage": "phone",
    "after": {
     "beat": "lik-1-like",
     "seasons": [

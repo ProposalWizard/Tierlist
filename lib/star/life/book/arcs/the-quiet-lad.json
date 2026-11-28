@@ -98,6 +98,7 @@
   {
    "id": "qlad-1-ask",
    "title": "On the bus",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-qlad-1-ask",
@@ -276,6 +277,7 @@
   {
    "id": "qlad-1b-home",
    "title": "Midnight",
+   "stage": "phone",
    "after": {
     "beat": "qlad-1-ask",
     "weeks": [
@@ -424,6 +426,7 @@
   {
    "id": "qlad-2-bus",
    "title": "Back of the bus",
+   "stage": "3d",
    "after": {
     "beat": "qlad-1-ask",
     "seasons": [
@@ -572,6 +575,7 @@
   {
    "id": "qlad-3-nextlad",
    "title": "The next quiet lad",
+   "stage": "3d",
    "after": {
     "beat": "qlad-2-bus",
     "seasons": [

@@ -54,6 +54,7 @@
   {
    "id": "dln-1-book",
    "title": "One more notebook",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dln-1-book",
@@ -152,6 +153,7 @@
   {
    "id": "dln-2-later",
    "title": "The last page",
+   "stage": "3d",
    "after": {
     "beat": "dln-1-book",
     "seasons": [

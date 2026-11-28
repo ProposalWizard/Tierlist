@@ -91,6 +91,7 @@
   {
    "id": "cru-1-bowl",
    "title": "The last bowl",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cru-1-bowl",
@@ -294,6 +295,7 @@
   {
    "id": "cru-1b-hatch",
    "title": "The hatch",
+   "stage": "3d",
    "after": {
     "beat": "cru-1-bowl",
     "weeks": [
@@ -418,6 +420,7 @@
   {
    "id": "cru-2-menu",
    "title": "Off the menu",
+   "stage": "3d",
    "after": {
     "beat": "cru-1-bowl",
     "seasons": [
@@ -493,6 +496,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        },
        {
@@ -521,6 +528,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        }
       ]
@@ -578,6 +589,7 @@
   {
    "id": "cru-3-lastfriday",
    "title": "Her last Friday",
+   "stage": "3d",
    "after": {
     "beat": "cru-2-menu",
     "seasons": [
@@ -663,7 +675,11 @@
         "arc": {
          "end": "crumble-saved"
         },
-        "cutscene": "cs-canteen"
+        "cutscene": "cs-canteen",
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
+        }
        },
        {
         "text": "You say she was the best thing about the place. She says, \"Then where were you when they took my crumble?\" Everybody laughs. She half means it.",
@@ -720,7 +736,11 @@
         "arc": {
          "end": "crumble-saved"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
+        }
        },
        {
         "text": "It's the last crumble anyone makes at the club.",

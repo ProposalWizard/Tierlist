@@ -54,6 +54,7 @@
   {
    "id": "sst-1-ask",
    "title": "His Sunday side",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-sst-1-ask",
@@ -176,6 +177,7 @@
   {
    "id": "sst-2-later",
    "title": "The cup",
+   "stage": "phone",
    "after": {
     "beat": "sst-1-ask",
     "seasons": [

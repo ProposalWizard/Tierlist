@@ -124,9 +124,11 @@ function EmptyChairPost({ career }: { career: CareerState }) {
   );
 }
 
-export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onContinue, post }: {
+export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onContinue, post, world }: {
   career: CareerState; b: BeatLive; live: LiveEvent; picked?: { choiceId: string; result: ChoiceResult } | null; extras?: ArcExtras | null;
   onChoose: (id: string) => void; onContinue: () => void;
+  /** Job H: the 3D place you are in when this reaches you (your house, your car…), behind the card. */
+  world?: ReactNode;
   /** Den's night ended without you: the club's post with the empty chair, in place of the scene. */
   post?: "empty-chair";
 }) {
@@ -137,7 +139,8 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
   const narr0 = live.lines.filter((_, i) => !look.note || i !== look.note.line);
   const ctx = arcCtx(career, b.arc, b);
   const sign = look.note?.sign ? fillLine(look.note.sign, career, b.cast, ctx) : "";
-  const bg = b.event.place.startsWith("stadium") ? (personInfo(career, b.cast.kitman ?? "")?.pool?.stills?.stadium ?? "/star/life/kitman/bg-stadium-night.webp") : null;
+  // His own still at the stadium (a toon render of him there); no empty stand-in picture (job H: full 3D, no flat scenes).
+  const bg = b.event.place.startsWith("stadium") ? (personInfo(career, b.cast.kitman ?? "")?.pool?.stills?.stadium ?? null) : null;
   // The paper holds only what is written on it; the words around the quote stay in the scene.
   const qa = noteLine ? noteLine.indexOf('"') : -1, qb = noteLine ? noteLine.lastIndexOf('"') : -1;
   const quoted = noteLine && qa >= 0 && qb > qa ? noteLine.slice(qa + 1, qb) : noteLine ?? "";
@@ -146,8 +149,9 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
   const letter = words.length > 60;
   return (
     <div className="dd" data-story-card={b.beat} style={{ background: bg ? `linear-gradient(180deg, rgba(5,9,18,.35), rgba(5,9,18,.92) 70%), url(${bg}) center top / cover` : "linear-gradient(180deg,#101a2c,#05070d)", minHeight: "100%", position: "relative" }}>
+      {world && <div style={{ position: "absolute", inset: 0, overflow: "hidden" }} data-card-world>{world}<div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(5,9,18,0) 25%, rgba(5,9,18,.82) 62%)" }} /></div>}
       <StoryBar story={{ title: strip.title, beat: strip.beat, when: look.chip ?? b.when }} />
-      <div style={{ padding: "84px 16px 22px", display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ padding: world ? "300px 16px 22px" : "84px 16px 22px", display: "flex", flexDirection: "column", gap: 12, position: "relative" }}>
         {look.art && (
           <div style={{ textAlign: "center", position: "relative", height: look.big ? 120 : 80 }}>
             <div style={{ fontSize: look.big ? 46 : 54 }}>{look.art}</div>

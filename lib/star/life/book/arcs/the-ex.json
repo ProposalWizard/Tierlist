@@ -58,6 +58,7 @@
   {
    "id": "exx-1-ask",
    "title": "A word",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-exx-1-ask",
@@ -192,6 +193,7 @@
   {
    "id": "exx-1d-deep",
    "title": "The Christmas do",
+   "stage": "3d",
    "after": {
     "beat": "exx-1-ask",
     "weeks": [
@@ -319,6 +321,7 @@
   {
    "id": "exx-2-card",
    "title": "A card",
+   "stage": "phone",
    "after": {
     "beat": "exx-1-ask",
     "seasons": [

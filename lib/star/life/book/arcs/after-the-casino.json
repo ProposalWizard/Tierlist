@@ -51,6 +51,7 @@
   {
    "id": "cas-1",
    "title": "Two in the morning",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cas-1",
@@ -194,6 +195,7 @@
   {
    "id": "cas-2",
    "title": "Fridays",
+   "stage": "3d",
    "after": {
     "beat": "cas-1",
     "seasons": [

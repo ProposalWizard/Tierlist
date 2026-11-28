@@ -53,6 +53,7 @@
   {
    "id": "snw-1-shovels",
    "title": "Six inches",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-snw-1-shovels",
@@ -194,6 +195,7 @@
   {
    "id": "snw-2-again",
    "title": "Snow again",
+   "stage": "3d",
    "after": {
     "beat": "snw-1-shovels",
     "seasons": [
@@ -241,6 +243,10 @@
         ],
         "arc": {
          "end": "the-shovel"
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
         }
        },
        {
@@ -281,6 +287,10 @@
         ],
         "arc": {
          "end": "the-shovel"
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
         },
         "snub": "groundsman",
         "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."

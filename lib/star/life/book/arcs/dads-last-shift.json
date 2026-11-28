@@ -54,6 +54,7 @@
   {
    "id": "dls-1",
    "title": "The last shift",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-dls-1",
@@ -196,6 +197,7 @@
   {
    "id": "dls-2",
    "title": "Monday",
+   "stage": "3d",
    "after": {
     "beat": "dls-1",
     "seasons": [

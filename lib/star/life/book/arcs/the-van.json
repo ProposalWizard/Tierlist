@@ -82,6 +82,7 @@
   {
    "id": "van-1-ask",
    "title": "A business plan",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-van-1-ask",
@@ -269,6 +270,7 @@
   {
    "id": "van-1d-deep",
    "title": "The paint job",
+   "stage": "phone",
    "after": {
     "beat": "van-1-ask",
     "weeks": [
@@ -393,6 +395,7 @@
   {
    "id": "van-2-first",
    "title": "The first of the month",
+   "stage": "phone",
    "after": {
     "beat": "van-1-ask",
     "weeks": [
@@ -503,6 +506,7 @@
   {
    "id": "van-3-later",
    "title": "The van",
+   "stage": "3d",
    "after": {
     "beat": "van-1-ask",
     "seasons": [
@@ -561,6 +565,10 @@
         ],
         "arc": {
          "end": "his-name-on-the-van"
+        },
+        "book": {
+         "tag": "number-on-the-van",
+         "strength": 2
         }
        },
        {
@@ -604,6 +612,10 @@
         ],
         "arc": {
          "end": "his-name-on-the-van"
+        },
+        "book": {
+         "tag": "number-on-the-van",
+         "strength": 2
         }
        },
        {

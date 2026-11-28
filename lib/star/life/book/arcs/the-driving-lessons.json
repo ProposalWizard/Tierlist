@@ -54,6 +54,7 @@
   {
    "id": "drv3-1-lesson",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-drv3-1-lesson",
@@ -220,6 +221,7 @@
   {
    "id": "drv3-2-test",
    "title": "The test",
+   "stage": "phone",
    "after": {
     "beat": "drv3-1-lesson",
     "seasons": [

@@ -142,6 +142,7 @@
   {
    "id": "sgl-1-familyday",
    "title": "The family day",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgl-1-familyday",
@@ -272,6 +273,7 @@
   {
    "id": "sgl-2-lessons",
    "title": "A sign a day",
+   "stage": "3d",
    "after": {
     "beat": "sgl-1-familyday",
     "weeks": [
@@ -384,6 +386,7 @@
   {
    "id": "sgl-3-dinner",
    "title": "Sunday dinner",
+   "stage": "phone",
    "after": {
     "beat": "sgl-1-familyday",
     "weeks": [
@@ -489,6 +492,7 @@
   {
    "id": "sgl-4-mascot",
    "title": "The mascot",
+   "stage": "3d",
    "after": {
     "beat": "sgl-3-dinner",
     "seasons": [
@@ -580,7 +584,8 @@
         ],
         "arc": {
          "end": "your-words"
-        }
+        },
+        "book": "signed-from-the-stand"
        },
        {
         "if": "arc.path=='goal'",
@@ -605,7 +610,8 @@
         ],
         "arc": {
          "end": "your-words"
-        }
+        },
+        "book": "signed-from-the-stand"
        },
        {
         "text": "He claps with everyone else. You wish you'd learned the sign.",
@@ -638,6 +644,7 @@
   {
    "id": "sgl-2b-nextweek",
    "title": "Next week, then",
+   "stage": "3d",
    "hint": "You said next week",
    "event": {
     "id": "arc-sgl-2b-nextweek",

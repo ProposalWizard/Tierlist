@@ -58,6 +58,7 @@
   {
    "id": "frm-1-question",
    "title": "The question",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-frm-1-question",
@@ -195,6 +196,7 @@
   {
    "id": "frm-2-again",
    "title": "Hands up",
+   "stage": "3d",
    "after": {
     "beat": "frm-1-question",
     "seasons": [

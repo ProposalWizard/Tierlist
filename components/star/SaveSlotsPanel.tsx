@@ -12,6 +12,7 @@ import { PressButton, rgba } from "./ui";
 import { SetCard, SetHead, SetNote } from "./settingsKit";
 import { backupCount } from "@/lib/star/saveBackups";
 import SaveBackupsView from "./SaveBackupsView";
+import TestCareerCard from "./TestCareerCard";
 
 /**
  * SAVES — switch between careers, or start a fresh one, without losing any
@@ -312,6 +313,7 @@ export default function SaveSlotsPanel({ saves, activeSlot, onSwitch, onStartNew
           );
         })}
       </div>
+      <TestCareerCard activeSlot={activeSlot} onOpen={onSwitch} />
       {accountScope && backupsFor !== null && (
         <SaveBackupsView
           accountScope={accountScope}

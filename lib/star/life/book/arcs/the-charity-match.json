@@ -57,6 +57,7 @@
   {
    "id": "chm-1-ask",
    "title": "Captain for the day",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-chm-1-ask",
@@ -281,6 +282,7 @@
   {
    "id": "chm-2-count",
    "title": "The count",
+   "stage": "phone",
    "after": {
     "beat": "chm-1-ask",
     "weeks": [
@@ -375,6 +377,7 @@
   {
    "id": "chm-3-walk",
    "title": "The walk out",
+   "stage": "3d",
    "after": {
     "beat": "chm-1-ask",
     "seasons": [
@@ -423,7 +426,8 @@
         "arc": {
          "end": "the-walk-out"
         },
-        "cutscene": "cs-testimonial-walkout"
+        "cutscene": "cs-testimonial-walkout",
+        "unlock": "cs-testimonial-walkout"
        },
        {
         "text": "He holds your hand. He had the operation a year later than he should have, his mum says.",
@@ -471,7 +475,8 @@
         "arc": {
          "end": "the-walk-out"
         },
-        "cutscene": "cs-tunnel"
+        "cutscene": "cs-tunnel",
+        "unlock": "cs-testimonial-walkout"
        },
        {
         "text": "He high-fives the next player as well.",

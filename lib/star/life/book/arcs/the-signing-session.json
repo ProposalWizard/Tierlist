@@ -53,6 +53,7 @@
   {
    "id": "sgn-1-shop",
    "title": "Fifteen minutes",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgn-1-shop",
@@ -182,6 +183,7 @@
   {
    "id": "sgn-2-back",
    "title": "The programme",
+   "stage": "3d",
    "after": {
     "beat": "sgn-1-shop",
     "seasons": [
@@ -226,6 +228,10 @@
         ],
         "arc": {
          "end": "her-programme"
+        },
+        "book": {
+         "tag": "her-programme",
+         "strength": 2
         }
        },
        {
@@ -271,6 +277,10 @@
         ],
         "arc": {
          "end": "her-programme"
+        },
+        "book": {
+         "tag": "her-programme",
+         "strength": 2
         }
        },
        {

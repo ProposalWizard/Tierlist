@@ -54,6 +54,7 @@
   {
    "id": "wal-1-ask",
    "title": "The wall",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-wal-1-ask",
@@ -180,6 +181,7 @@
   {
    "id": "wal-1d-deep",
    "title": "The painter",
+   "stage": "phone",
    "after": {
     "beat": "wal-1-ask",
     "weeks": [
@@ -305,6 +307,7 @@
   {
    "id": "wal-2-kids",
    "title": "The playground",
+   "stage": "phone",
    "after": {
     "beat": "wal-1-ask",
     "seasons": [
@@ -348,7 +351,8 @@
         },
         "arc": {
          "end": "the-mural"
-        }
+        },
+        "unlock": "town-mural"
        },
        {
         "text": "The rainbow's very good. The kids show you your name in chalk, proudly. You sign the wall under it.",
@@ -393,7 +397,8 @@
         ],
         "arc": {
          "end": "the-mural"
-        }
+        },
+        "unlock": "town-mural"
        },
        {
         "text": "\"It's a lovely rainbow,\" says your mum, for the hundredth time.",

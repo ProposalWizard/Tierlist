@@ -82,6 +82,7 @@
   {
    "id": "scf-1-scarf",
    "title": "Since 1971",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-scf-1-scarf",
@@ -245,6 +246,7 @@
   {
    "id": "scf-1b-1971",
    "title": "1971",
+   "stage": "phone",
    "after": {
     "beat": "scf-1-scarf",
     "weeks": [
@@ -426,6 +428,7 @@
   {
    "id": "scf-2-seat",
    "title": "The seat by the tunnel",
+   "stage": "3d",
    "after": {
     "beat": "scf-1-scarf",
     "seasons": [
@@ -492,7 +495,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "scarf-in-the-kit-bag"
        },
        {
         "text": "\"He said you were all right,\" his son says. \"From him that was a lot.\"",
@@ -519,7 +523,11 @@
           "tag": "passed-away",
           "strength": 3
          }
-        ]
+        ],
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
+        }
        }
       ]
      },
@@ -547,7 +555,11 @@
           "tag": "passed-away",
           "strength": 3
          }
-        ]
+        ],
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
+        }
        }
       ]
      }
@@ -565,6 +577,7 @@
   {
    "id": "scf-3-grandson",
    "title": "The grandson",
+   "stage": "3d",
    "after": {
     "beat": "scf-2-seat",
     "seasons": [
@@ -637,6 +650,10 @@
         ],
         "arc": {
          "end": "just-a-scarf"
+        },
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
         }
        }
       ]
@@ -672,7 +689,8 @@
         ],
         "arc": {
          "end": "the-empty-seat-by-the-tunnel"
-        }
+        },
+        "book": "scarf-in-the-kit-bag"
        },
        {
         "text": "The boy nods back, very seriously, the way his grandad did.",
@@ -691,6 +709,10 @@
         ],
         "arc": {
          "end": "just-a-scarf"
+        },
+        "book": {
+         "tag": "third-from-the-left",
+         "strength": 2
         }
        }
       ]

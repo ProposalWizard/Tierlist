@@ -55,6 +55,7 @@
   {
    "id": "lnl-1",
    "title": "The sixth tier",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lnl-1",
@@ -194,6 +195,7 @@
   {
    "id": "lnl-2",
    "title": "Back",
+   "stage": "3d",
    "after": {
     "beat": "lnl-1",
     "seasons": [

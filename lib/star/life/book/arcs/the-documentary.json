@@ -123,6 +123,8 @@
   {
    "id": "doc-1",
    "title": "Eight episodes",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-doc-1",
@@ -271,6 +273,8 @@
   {
    "id": "doc-2",
    "title": "The trailer",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "doc-1",
     "weeks": [
@@ -525,6 +529,7 @@
   {
    "id": "doc-3",
    "title": "Mum's kitchen",
+   "stage": "3d",
    "after": {
     "beat": "doc-1",
     "weeks": [
@@ -706,6 +711,8 @@
   {
    "id": "doc-4",
    "title": "The row",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "doc-1",
     "weeks": [
@@ -829,6 +836,7 @@
   {
    "id": "doc-5",
    "title": "It comes out",
+   "stage": "phone",
    "after": {
     "beat": "doc-1",
     "seasons": [

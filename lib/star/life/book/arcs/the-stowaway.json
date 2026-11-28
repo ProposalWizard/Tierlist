@@ -71,6 +71,7 @@
   {
    "id": "stw-1-hold",
    "title": "The luggage hold",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-stw-1-hold",
@@ -252,6 +253,7 @@
   {
    "id": "stw-1b-papers",
    "title": "The papers",
+   "stage": "phone",
    "after": {
     "beat": "stw-1-hold",
     "weeks": [
@@ -375,6 +377,7 @@
   {
    "id": "stw-2-letter",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "stw-1-hold",
     "seasons": [
@@ -501,6 +504,7 @@
   {
    "id": "stw-3-years",
    "title": "Years on",
+   "stage": "3d",
    "after": {
     "beat": "stw-2-letter",
     "seasons": [
@@ -597,7 +601,8 @@
         "arc": {
          "end": "the-banned-season"
         },
-        "cutscene": "cs-kit-room"
+        "cutscene": "cs-kit-room",
+        "book": "the-girl-in-the-hold"
        }
       ],
       "proud": [
@@ -626,7 +631,8 @@
         "arc": {
          "end": "home-on-the-flight"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": "padlock-on-the-hold"
        }
       ],
       "nod": [
@@ -642,7 +648,8 @@
         ],
         "arc": {
          "end": "home-on-the-flight"
-        }
+        },
+        "book": "padlock-on-the-hold"
        },
        {
         "text": "She nods back. Next away game you see her in the away end on her day off.",
@@ -665,7 +672,8 @@
         ],
         "arc": {
          "end": "the-banned-season"
-        }
+        },
+        "book": "the-girl-in-the-hold"
        }
       ]
      }

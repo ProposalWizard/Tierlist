@@ -59,6 +59,7 @@
   {
    "id": "bfk-1-box",
    "title": "A box of boots",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bfk-1-box",
@@ -199,6 +200,7 @@
   {
    "id": "bfk-2-studs",
    "title": "The studs",
+   "stage": "3d",
    "after": {
     "beat": "bfk-1-box",
     "seasons": [

@@ -58,6 +58,7 @@
   {
    "id": "mfn-1-gate",
    "title": "By the gate",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mfn-1-gate",
@@ -155,6 +156,7 @@
   {
    "id": "mfn-2-talk",
    "title": "The academy talk",
+   "stage": "3d",
    "after": {
     "beat": "mfn-1-gate",
     "seasons": [

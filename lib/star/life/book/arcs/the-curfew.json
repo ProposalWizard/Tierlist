@@ -55,6 +55,7 @@
   {
    "id": "crf-1-window",
    "title": "The window",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-crf-1-window",
@@ -182,6 +183,7 @@
   {
    "id": "crf-1d-deep",
    "title": "The someone",
+   "stage": "3d",
    "after": {
     "beat": "crf-1-window",
     "weeks": [
@@ -311,6 +313,8 @@
   {
    "id": "crf-2-hotel",
    "title": "The same hotel",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "crf-1-window",
     "seasons": [

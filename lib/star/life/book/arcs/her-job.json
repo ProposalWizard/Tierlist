@@ -105,6 +105,7 @@
   {
    "id": "job-1",
    "title": "The offer",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-job-1",
@@ -250,6 +251,7 @@
   {
    "id": "job-2",
    "title": "Sunday",
+   "stage": "3d",
    "after": {
     "beat": "job-1",
     "weeks": [
@@ -357,6 +359,7 @@
   {
    "id": "job-3",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "job-1",
     "seasons": [

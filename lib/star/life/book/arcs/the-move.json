@@ -114,6 +114,7 @@
   {
    "id": "mov-1-offer",
    "title": "Abroad",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mov-1-offer",
@@ -239,6 +240,7 @@
   {
    "id": "mov-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "mov-1-offer",
     "seasons": [
@@ -293,7 +295,8 @@
         },
         "arc": {
          "end": "went-with-her"
-        }
+        },
+        "book": "the-flat-with-a-balcony"
        },
        {
         "if": "arc.path=='weekends'",
@@ -383,6 +386,7 @@
   {
    "id": "mov-1b-sunday",
    "title": "The first Sunday",
+   "stage": "3d",
    "event": {
     "id": "arc-mov-1b-sunday",
     "title": "The first Sunday",

@@ -55,6 +55,8 @@
   {
    "id": "tck-1-tackle",
    "title": "Late",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-tck-1-tackle",
@@ -209,6 +211,7 @@
   {
    "id": "tck-1b-rehab",
    "title": "Week six",
+   "stage": "phone",
    "after": {
     "beat": "tck-1-tackle",
     "weeks": [
@@ -430,6 +433,7 @@
   {
    "id": "tck-2-back",
    "title": "He's back",
+   "stage": "3d",
    "after": {
     "beat": "tck-1-tackle",
     "seasons": [
@@ -486,7 +490,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "handshake-in-his-boots"
        },
        {
         "text": "He looks at you for a long time. \"Ask me at full time.\" He kicks you at the first corner.",
@@ -536,7 +541,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "handshake-in-his-boots"
        },
        {
         "text": "He goes through you in the first minute. Yellow card. He doesn't mind.",
@@ -574,6 +580,7 @@
   {
    "id": "tck-3-last",
    "title": "His last game",
+   "stage": "3d",
    "after": {
     "beat": "tck-2-back",
     "seasons": [
@@ -648,7 +655,8 @@
         ],
         "arc": {
          "end": "the-visit"
-        }
+        },
+        "book": "handshake-in-his-boots"
        },
        {
         "text": "He looks at your hand, then walks past it to his own fans.",
@@ -692,7 +700,8 @@
         ],
         "arc": {
          "end": "the-visit"
-        }
+        },
+        "book": "handshake-in-his-boots"
        },
        {
         "text": "He does his lap of honour. He doesn't look at you once.",

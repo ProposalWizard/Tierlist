@@ -52,6 +52,7 @@
   {
    "id": "prm-1-call",
    "title": "The pram",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-prm-1-call",
@@ -167,6 +168,7 @@
   {
    "id": "prm-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "prm-1-call",
     "seasons": [
@@ -214,6 +216,10 @@
         ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        },
        {
@@ -229,7 +235,8 @@
         ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        }
       ]
      },
@@ -260,7 +267,8 @@
         ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        },
        {
         "text": "It isn't there. It's outside, with his grandson.",
@@ -275,6 +283,10 @@
         ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        }
       ]

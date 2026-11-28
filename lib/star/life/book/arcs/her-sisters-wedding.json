@@ -156,6 +156,7 @@
   {
    "id": "wed-1-date",
    "title": "The date",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wed-1-date",
@@ -340,6 +341,7 @@
   {
    "id": "wed-1d-deep",
    "title": "The table plan",
+   "stage": "3d",
    "after": {
     "beat": "wed-1-date",
     "weeks": [
@@ -471,6 +473,8 @@
   {
    "id": "wed-2-saturday",
    "title": "The Saturday in March",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "wed-1-date",
     "weeks": [
@@ -621,6 +625,7 @@
   {
    "id": "wed-3-photos",
    "title": "The photos",
+   "stage": "3d",
    "after": {
     "beat": "wed-1-date",
     "seasons": [

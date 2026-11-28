@@ -51,6 +51,7 @@
   {
    "id": "pie-1-friday",
    "title": "Steak pie",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pie-1-friday",
@@ -184,6 +185,7 @@
   {
    "id": "pie-1d-deep",
    "title": "The pie superstition",
+   "stage": "3d",
    "after": {
     "beat": "pie-1-friday",
     "weeks": [
@@ -314,6 +316,7 @@
   {
    "id": "pie-2-sick",
    "title": "No pie",
+   "stage": "3d",
    "after": {
     "beat": "pie-1-friday",
     "seasons": [
