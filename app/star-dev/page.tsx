@@ -171,6 +171,7 @@ import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
 import { transitionsOn } from "@/lib/star/transitions/flag";
 import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
+import { openIntroGate } from "@/lib/star/loading/introGate";
 import { startIntroCheer } from "@/lib/star/loading/introCheer";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
@@ -5984,9 +5985,22 @@ function bootDone() {
   // after this render is on the screen, so the opening never uncovers a blank frame
   requestAnimationFrame(() => { bootReadyAt = performance.now(); window.dispatchEvent(new Event(BOOT_DONE)); });
 }
+// TAP TO START (Harry, 28 Nov 2026, 14:05): in the New UI the intro holds its final frame with "Tap to start",
+// then fades onto the main menu (components/star/menu/MainMenu.tsx), which opens its gate (lib/star/loading/introGate.ts).
+// The Old UI, and drivers that skip the title (titleScreenSkipped), fade straight in as before.
 function Boot({ ui }: { ui: string | null }) {
   const [clock, setClock] = useState<IntroClock>({ readyAt: bootReadyAt, skippedAt: null });
   const [stage, setStage] = useState<IntroStage>(bootOver ? "gone" : "intro");
+  useEffect(() => {
+    if (ui !== null) setClock((c) => ({ ...c, holdForTap: ui === "new" && !titleScreenSkipped() }));
+  }, [ui]);
+  useEffect(() => { if (stage === "fading" || stage === "gone") openIntroGate(); }, [stage]);
+  useEffect(() => {
+    if (stage !== "tap") return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); setClock((c) => (c.startedAt == null ? { ...c, startedAt: performance.now() } : c)); } };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [stage]);
   useEffect(() => {
     if (ui === "old") bootDone(); // the Old UI has its own loading
     const ready = () => setClock((c) => ({ ...c, readyAt: bootReadyAt ?? performance.now() }));
@@ -6011,7 +6025,11 @@ function Boot({ ui }: { ui: string | null }) {
   useEffect(() => { if (stage === "fading" || stage === "gone") cheer.current?.(); }, [stage]);
   // while it is up (its fade too), tips wait (lib/star/loading/state.ts)
   useEffect(() => (up ? curtainUp() : undefined), [up]);
-  const tap = () => { const now = performance.now(); if (canSkip(now)) setClock((c) => (c.skippedAt === null ? { ...c, skippedAt: now } : c)); };
+  const tap = () => {
+    const now = performance.now();
+    if (stage === "tap") { setClock((c) => (c.startedAt == null ? { ...c, startedAt: now } : c)); return; }
+    if (canSkip(now)) setClock((c) => (c.skippedAt === null ? { ...c, skippedAt: now } : c));
+  };
   return up ? <BootScreen stage={stage} onTap={tap} /> : null;
 }
 
