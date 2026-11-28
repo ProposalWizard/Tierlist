@@ -66,6 +66,8 @@
   {
    "id": "ptk-1-ball",
    "title": "The ball",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-ptk-1-ball",
@@ -130,7 +132,8 @@
          "set": {
           "path": "fine"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "mine": [
@@ -151,7 +154,8 @@
          "set": {
           "path": "mine"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ],
       "coach": [
@@ -161,7 +165,8 @@
          "set": {
           "path": "coach"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -188,6 +193,8 @@
   {
    "id": "ptk-2-shootout",
    "title": "Ten each",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "ptk-1-ball",
     "weeks": [
@@ -485,6 +492,8 @@
   {
    "id": "ptk-3-real",
    "title": "The next one",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "ptk-2-shootout",
     "weeks": [
@@ -640,6 +649,8 @@
   {
    "id": "ptk-4-board",
    "title": "The board",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "ptk-2-shootout",
     "seasons": [

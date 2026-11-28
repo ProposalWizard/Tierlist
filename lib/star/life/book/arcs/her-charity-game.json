@@ -55,6 +55,8 @@
   {
    "id": "hcg-1-ask",
    "title": "The charity game",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-hcg-1-ask",
@@ -302,6 +304,7 @@
   {
    "id": "hcg-2-later",
    "title": "The mug",
+   "stage": "phone",
    "after": {
     "beat": "hcg-1-ask",
     "seasons": [
@@ -356,6 +359,11 @@
         ],
         "arc": {
          "end": "in-her-team"
+        },
+        "cutscene": "cs-testimonial-walkout",
+        "book": {
+         "tag": "penalty-mug",
+         "strength": 2
         }
        },
        {
@@ -375,7 +383,8 @@
         ],
         "arc": {
          "end": "in-the-stand"
-        }
+        },
+        "cutscene": "cs-trophy-parade"
        }
       ]
      },
@@ -406,6 +415,11 @@
         ],
         "arc": {
          "end": "in-her-team"
+        },
+        "cutscene": "cs-doorstep",
+        "book": {
+         "tag": "penalty-mug",
+         "strength": 2
         }
        },
        {
@@ -425,7 +439,8 @@
         ],
         "arc": {
          "end": "in-the-stand"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }

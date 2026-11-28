@@ -110,6 +110,7 @@
   {
    "id": "fbk-1-ask",
    "title": "Tins",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fbk-1-ask",
@@ -220,11 +221,13 @@
      }
     ]
    },
-   "hint": "Mum needs a hand on Tuesday"
+   "hint": "Mum needs a hand on Tuesday",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "fbk-2-tuesday",
    "title": "Tuesday",
+   "stage": "phone",
    "after": {
     "beat": "fbk-1-ask",
     "weeks": [
@@ -340,6 +343,7 @@
   {
    "id": "fbk-3-photo",
    "title": "The photo",
+   "stage": "phone",
    "after": {
     "beat": "fbk-2-tuesday",
     "weeks": [
@@ -380,7 +384,8 @@
          "set": {
           "photo": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -406,7 +411,8 @@
          "set": {
           "photo": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -431,7 +437,8 @@
          "set": {
           "photo": "own"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -453,6 +460,7 @@
   {
    "id": "fbk-4-van",
    "title": "The van",
+   "stage": "3d",
    "after": {
     "beat": "fbk-2-tuesday",
     "seasons": [
@@ -516,7 +524,8 @@
         ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      },
@@ -574,7 +583,8 @@
         ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      }

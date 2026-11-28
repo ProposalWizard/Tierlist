@@ -71,7 +71,7 @@ function LoadingDev() {
   if (bare) {
     const section = (q.get("section") ?? "garden") as LoadSection;
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
-    if (q.get("menu")) return <MenuOnly id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} />;
+    if (q.get("menu")) return <MenuOnly id={q.get("menu") as SampleMenuCareer} sheet={q.get("sheet")} silhouette={q.get("nosave") === "silhouette"} />;
     if (section === "first-load") return <BootOnly id={v} film={q.get("film") === "1"} />;
     return <>
       <div style={{ position: "fixed", inset: 0, background: "#0b1220" }} />
@@ -148,9 +148,10 @@ function BootOnly({ id, film }: { id?: string; film?: boolean }) {
 /**
  * The main menu (components/star/menu/MainMenu.tsx) for a made-up career (lib/star/menu/sampleCareers.ts),
  * full screen. Every button works but goes nowhere (nothing is saved); Load opens the real saves list with a
- * pretend online answer (a save on another device). &sheet=load opens Load at once (stills).
+ * pretend online answer (a save on another device). &sheet=load opens Load at once (stills). Your player beside
+ * the plinth (MenuPlayer.tsx): &menu3d=0 shows the drawn fallback; with no save, &nosave=silhouette the silhouette.
  */
-function MenuOnly({ id, sheet }: { id: SampleMenuCareer; sheet: string | null }) {
+function MenuOnly({ id, sheet, silhouette }: { id: SampleMenuCareer; sheet: string | null; silhouette?: boolean }) {
   const career = useMemo(() => sampleMenuCareer(id), [id]);
   const saves = useMemo(() => sampleMenuSaves(id), [id]);
   const [note, setNote] = useState<string | null>(null);
@@ -175,6 +176,7 @@ function MenuOnly({ id, sheet }: { id: SampleMenuCareer; sheet: string | null })
         onTutorial={say("Tutorial")}
         onHallOfFame={say("Hall of Fame")}
         hallCount={id === "legend" ? 1 : 0}
+        noSave={silhouette ? "silhouette" : undefined}
         fetchOnline={async () => ({ check: "ok", slots: [{ slot: 3, live: true, updatedAt: Date.now() - 3 * 3600_000, playerName: "Sam Okafor", club: "Wrexham", signed: true, season: 2, device: "phone" }] })}
       />
       {note && <div style={{ position: "fixed", left: "50%", top: 12, transform: "translateX(-50%)", zIndex: 200, padding: "8px 14px", borderRadius: 999, background: "rgba(0,0,0,.8)", color: "#fff", font: "800 13px system-ui" }}>{note}</div>}

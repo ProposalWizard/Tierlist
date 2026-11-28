@@ -51,6 +51,7 @@
   {
    "id": "xtn-1",
    "title": "Will you?",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-xtn-1",
@@ -192,6 +193,7 @@
   {
    "id": "xtn-1d-deep",
    "title": "The present",
+   "stage": "3d",
    "after": {
     "beat": "xtn-1",
     "weeks": [
@@ -268,7 +270,8 @@
          "set": {
           "deep": "book"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "shirt": [
@@ -284,7 +287,8 @@
          "set": {
           "deep": "shirt"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "cash": [
@@ -294,7 +298,8 @@
          "set": {
           "deep": "cash"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -314,6 +319,7 @@
   {
    "id": "xtn-2",
    "title": "Walking",
+   "stage": "3d",
    "after": {
     "beat": "xtn-1",
     "seasons": [

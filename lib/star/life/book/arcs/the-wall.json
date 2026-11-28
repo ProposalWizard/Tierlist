@@ -50,6 +50,7 @@
   {
    "id": "wal-1-ask",
    "title": "The wall",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-wal-1-ask",
@@ -170,11 +171,13 @@
      }
     ]
    },
-   "hint": "Your old school has an idea"
+   "hint": "Your old school has an idea",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "wal-1d-deep",
    "title": "The painter",
+   "stage": "phone",
    "after": {
     "beat": "wal-1-ask",
     "weeks": [
@@ -251,7 +254,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "photo": [
@@ -261,7 +265,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -278,7 +283,8 @@
           "deep": "no"
          }
         },
-        "snub": "mum"
+        "snub": "mum",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -297,6 +303,7 @@
   {
    "id": "wal-2-kids",
    "title": "The playground",
+   "stage": "phone",
    "after": {
     "beat": "wal-1-ask",
     "seasons": [
@@ -340,7 +347,8 @@
         },
         "arc": {
          "end": "the-mural"
-        }
+        },
+        "unlock": "town-mural"
        },
        {
         "text": "The rainbow's very good. The kids show you your name in chalk, proudly. You sign the wall under it.",
@@ -385,7 +393,8 @@
         ],
         "arc": {
          "end": "the-mural"
-        }
+        },
+        "unlock": "town-mural"
        },
        {
         "text": "\"It's a lovely rainbow,\" says your mum, for the hundredth time.",
@@ -414,6 +423,62 @@
     ]
    },
    "hint": "A season on, the playground"
+  },
+  {
+   "id": "the-wall-cs-seen",
+   "title": "The playground wall",
+   "hint": "The playground wall",
+   "after": {
+    "beat": "wal-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-wall-cs-seen",
+    "title": "The playground wall",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive past your old school. Through the railings, a painter on a ladder is filling in your shirt on the playground wall."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Your mum is standing under the ladder pointing at things.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   }
   }
  ]
 }

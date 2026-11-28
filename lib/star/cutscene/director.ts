@@ -62,6 +62,12 @@ export interface DirectorOptions {
   ownRenderer?: boolean;
   /** You, dressed by the places' own wearer (home3d/wear.ts WearInput, less outline/shadow): the transition clips. */
   youWear?: unknown;
+  /**
+   * A CUT-OUT (the main menu's player, lib/star/menu/menuPlayerRender.ts; 28 Nov 2026): draw only these cast
+   * members and props on a clear background, on its own see-through renderer, with the low tier's direct draw
+   * (no post pass). The set, the sky and everyone else are still built (the light is theirs) but not drawn.
+   */
+  cutout?: { keep: string[] };
 }
 
 export interface Director {
@@ -139,8 +145,8 @@ const IN_PLACE = new Set(["sitdown", "sitidle", "boss-sit", "slump_walk", "jog",
 
 let directorSeq = 0;
 /** A renderer of its own (DirectorOptions.ownRenderer): the same settings as the shared one, dropped with the scene. */
-function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean; maxPixelRatio: number }) {
-  const r = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
+function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean; maxPixelRatio: number }, alpha = false) {
+  const r = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: alpha ? "low-power" : "high-performance", alpha });
   r.outputColorSpace = T.SRGBColorSpace;
   r.setPixelRatio(Math.min(prof.maxPixelRatio, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1));
   const c = r.domElement;
@@ -165,7 +171,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const C: Compiled = compileScript(script, career, script.source?.event);
   const club = career?.club ?? DEFAULT_CLUB;
 
-  const { renderer, release } = o.ownRenderer ? ownRenderer(T, container, prof) : acquireRenderer(T, container, prof);
+  const { renderer, release } = o.ownRenderer || o.cutout ? ownRenderer(T, container, prof, !!o.cutout) : acquireRenderer(T, container, prof);
   const scene = new T.Scene();
   const root = new T.Group();
   scene.add(root);
@@ -1211,12 +1217,29 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if (cs) { const an = anchors.get(cs.cur); if (an) { focus.x = an.a.pos[0]; focus.z = an.a.pos[2]; } }
     kit.update(1 / 30, camera, focus);
     set.update(tt, 1 / 30);
+    if (o.cutout) { drawCutout(o.cutout.keep); return; }
     kit.render(scene, camera);
     if (barTop.visible || fadeQ.visible) {
       const ac = renderer.autoClear; renderer.autoClear = false;
       renderer.render(ovScene, ovCam);
       renderer.autoClear = ac;
     }
+  };
+  /** DirectorOptions.cutout: only the kept people and props, on a clear background (the low tier's direct draw). */
+  const drawCutout = (keep: string[]) => {
+    const kept = new Set<any>();
+    for (const id of keep) (cast.get(id)?.actor.root ?? props.get(id)?.group)?.traverse((x: any) => kept.add(x));
+    const hidden: any[] = [];
+    scene.traverse((x: any) => { if ((x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.visible && !kept.has(x)) { x.visible = false; hidden.push(x); } });
+    const fog = scene.fog, bg = scene.background;
+    scene.fog = null; scene.background = null;
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = def.post.exposure;
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+    scene.fog = fog; scene.background = bg;
+    for (const x of hidden) x.visible = true;
   };
   const frame = () => {
     const now = performance.now();

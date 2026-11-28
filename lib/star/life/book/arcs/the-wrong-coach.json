@@ -51,6 +51,7 @@
   {
    "id": "wcc-1-bus",
    "title": "Left behind",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wcc-1-bus",
@@ -157,6 +158,7 @@
   {
    "id": "wcc-2-seat",
    "title": "Seat fourteen",
+   "stage": "3d",
    "after": {
     "beat": "wcc-1-bus",
     "seasons": [
@@ -199,7 +201,9 @@
         },
         "arc": {
          "end": "seat-fourteen"
-        }
+        },
+        "cutscene": "cs-handshake",
+        "book": "tape-on-seat-fourteen"
        },
        {
         "text": "You get on this time. They make you pay for the taxi you got last year, in teas.",
@@ -208,7 +212,9 @@
         },
         "arc": {
          "end": "seat-fourteen"
-        }
+        },
+        "cutscene": "cs-handshake",
+        "book": "tape-on-seat-fourteen"
        }
       ]
      },
@@ -240,8 +246,10 @@
         "arc": {
          "end": "seat-fourteen"
         },
+        "book": "tape-on-seat-fourteen",
         "snub": "kidfan",
-        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\""
+        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\"",
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "\"Taxi man.\" They've been calling you that all season.",
@@ -258,7 +266,8 @@
          "end": "a-taxi"
         },
         "snub": "kidfan",
-        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\""
+        "snubTwice": "Her dad takes the tape off seat fourteen. \"Twice is plenty.\"",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -276,6 +285,62 @@
     ]
    },
    "hint": "A season on, the supporters' club"
+  },
+  {
+   "id": "the-wrong-coach-cs-seen",
+   "title": "The coach park",
+   "hint": "The coach park",
+   "after": {
+    "beat": "wcc-1-bus",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-wrong-coach-cs-seen",
+    "title": "The coach park",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kidfan",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You come out of the signing and the coach park is empty. Just the supporters' bus, engine running, faces at every window."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Forty people start banging on the glass.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kidfan",
+      "pick": "kidfan"
+     }
+    ]
+   }
   }
  ]
 }

@@ -165,6 +165,8 @@
   {
    "id": "dig-1-week",
    "title": "One week",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-dig-1-week",
@@ -487,6 +489,7 @@
   {
    "id": "dig-1d-deep",
    "title": "His landlady",
+   "stage": "3d",
    "after": {
     "beat": "dig-3-coach",
     "weeks": [
@@ -621,6 +624,8 @@
   {
    "id": "dig-2-tuesday",
    "title": "Tuesday",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "dig-1-week",
     "weeks": [
@@ -890,6 +895,8 @@
   {
    "id": "dig-3-coach",
    "title": "What do you reckon?",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "dig-1-week",
     "weeks": [
@@ -966,7 +973,8 @@
          "set": {
           "kept": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "keep-wing": [
@@ -992,7 +1000,8 @@
          "set": {
           "kept": 1
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "loan": [
@@ -1012,7 +1021,8 @@
          "set": {
           "kept": 0
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "not-my-job": [
@@ -1055,6 +1065,7 @@
   {
    "id": "dig-4-debut",
    "title": "Next season",
+   "stage": "3d",
    "after": {
     "beat": "dig-1-week",
     "seasons": [
@@ -1229,6 +1240,8 @@
   {
    "id": "dig-5-shirt",
    "title": "The team sheet",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "dig-4-debut",
     "seasons": [
@@ -1419,6 +1432,7 @@
   {
    "id": "dig-6-legacy",
    "title": "A photo from pitch two",
+   "stage": "phone",
    "after": {
     "beat": "dig-5-shirt",
     "seasons": [
@@ -1542,6 +1556,7 @@
   {
    "id": "dig-2b-thursday",
    "title": "Thursday as well",
+   "stage": "3d",
    "event": {
     "id": "arc-dig-2b-thursday",
     "title": "Thursday as well",

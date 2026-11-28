@@ -47,6 +47,7 @@
   {
    "id": "mnu-1",
    "title": "The quinoa",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mnu-1",
@@ -175,6 +176,7 @@
   {
    "id": "mnu-1d-deep",
    "title": "The nutritionist",
+   "stage": "3d",
    "after": {
     "beat": "mnu-1",
     "weeks": [
@@ -251,7 +253,8 @@
          "set": {
           "deep": "cover"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "truth": [
@@ -267,7 +270,8 @@
          "set": {
           "deep": "truth"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "joke": [
@@ -283,7 +287,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -302,6 +307,7 @@
   {
    "id": "mnu-2",
    "title": "Friday",
+   "stage": "3d",
    "after": {
     "beat": "mnu-1",
     "seasons": [

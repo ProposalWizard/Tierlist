@@ -114,6 +114,7 @@
   {
    "id": "rec-1-news",
    "title": "The Rec",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-rec-1-news",
@@ -221,11 +222,14 @@
      }
     ]
    },
-   "hint": "Dad's got news about the Rec"
+   "hint": "Dad's got news about the Rec",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "rec-2-fundraiser",
    "title": "A pound a go",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "rec-1-news",
     "weeks": [
@@ -495,6 +499,7 @@
   {
    "id": "rec-3-council",
    "title": "The council",
+   "stage": "3d",
    "after": {
     "beat": "rec-2-fundraiser",
     "weeks": [
@@ -543,7 +548,8 @@
          "set": {
           "council": "spoke"
          }
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -565,7 +571,8 @@
          "set": {
           "council": "dad"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -580,7 +587,8 @@
          "set": {
           "council": "none"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -598,6 +606,7 @@
   {
    "id": "rec-4-gate",
    "title": "The gate",
+   "stage": "phone",
    "after": {
     "beat": "rec-2-fundraiser",
     "seasons": [
@@ -669,7 +678,8 @@
         ],
         "arc": {
          "end": "the-rec-saved"
-        }
+        },
+        "unlock": "the-rec"
        },
        {
         "text": "A fence, and a sign for flats, and the slope already gone. He hasn't written anything.",
@@ -714,7 +724,8 @@
         ],
         "arc": {
          "end": "the-rec-saved"
-        }
+        },
+        "unlock": "the-rec"
        },
        {
         "text": "He says it's fine. He's driving the long way round these days.",
@@ -748,6 +759,62 @@
     ]
    },
    "hint": "A season on, the Rec"
+  },
+  {
+   "id": "the-rec-cs-seen",
+   "title": "The Rec",
+   "hint": "The Rec",
+   "after": {
+    "beat": "rec-1-news",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-park-walk",
+   "event": {
+    "id": "arc-the-rec-cs-seen",
+    "title": "The Rec",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The Rec, on a Sunday, in the rain. The goalposts you scored your first goals in, and a sign on the fence about flats."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Your dad pulls the sign straight, like that helps.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   }
   }
  ]
 }

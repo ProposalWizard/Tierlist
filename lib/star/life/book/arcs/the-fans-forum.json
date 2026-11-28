@@ -55,6 +55,7 @@
   {
    "id": "frm-1-question",
    "title": "The question",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-frm-1-question",
@@ -133,7 +134,8 @@
          "set": {
           "path": "truth"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "line": [
@@ -146,7 +148,8 @@
          "set": {
           "path": "line"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "back": [
@@ -166,7 +169,8 @@
          "set": {
           "path": "line"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -189,6 +193,7 @@
   {
    "id": "frm-2-again",
    "title": "Hands up",
+   "stage": "3d",
    "after": {
     "beat": "frm-1-question",
     "seasons": [

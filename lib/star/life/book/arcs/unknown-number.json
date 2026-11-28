@@ -62,6 +62,7 @@
   {
    "id": "txt-1-text",
    "title": "A text",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-txt-1-text",
@@ -218,11 +219,13 @@
      }
     ]
    },
-   "hint": "A text from a number you don't know"
+   "hint": "A text from a number you don't know",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "txt-1b-second",
    "title": "Another text",
+   "stage": "phone",
    "after": {
     "beat": "txt-1-text",
     "weeks": [
@@ -407,6 +410,7 @@
   {
    "id": "txt-2-story",
    "title": "The story breaks",
+   "stage": "phone",
    "after": {
     "beat": "txt-1-text",
     "seasons": [
@@ -550,6 +554,7 @@
   {
    "id": "txt-3-hearing",
    "title": "The hearing",
+   "stage": "phone",
    "after": {
     "beat": "txt-2-story",
     "seasons": [
@@ -605,7 +610,8 @@
         ],
         "arc": {
          "end": "the-witness"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "if": "arc.path=='reported'",
@@ -615,7 +621,8 @@
         },
         "arc": {
          "end": "reported-it"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "They ask why you didn't report it at the time. You haven't got a good answer, and it's in the report.",
@@ -624,7 +631,8 @@
         },
         "arc": {
          "end": "deleted-it"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -647,7 +655,8 @@
         ],
         "arc": {
          "end": "reported-it"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "The statement lists the clubs who reported it. Yours isn't on it.",
@@ -662,7 +671,8 @@
         ],
         "arc": {
          "end": "deleted-it"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

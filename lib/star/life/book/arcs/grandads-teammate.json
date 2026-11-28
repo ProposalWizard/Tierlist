@@ -114,6 +114,7 @@
   {
    "id": "gtm-1-letter",
    "title": "A letter in old handwriting",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gtm-1-letter",
@@ -228,6 +229,7 @@
   {
    "id": "gtm-1b-bungalow",
    "title": "Wilf's bungalow",
+   "stage": "3d",
    "after": {
     "beat": "gtm-1-letter",
     "weeks": [
@@ -377,6 +379,8 @@
   {
    "id": "gtm-2-goal",
    "title": "The works goal",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "gtm-1-letter",
     "seasons": [
@@ -622,6 +626,7 @@
   {
    "id": "gtm-3-funeral",
    "title": "Wilf",
+   "stage": "phone",
    "after": {
     "beat": "gtm-2-goal",
     "seasons": [
@@ -744,6 +749,7 @@
   {
    "id": "gtm-4-mantel",
    "title": "The mantelpiece",
+   "stage": "3d",
    "after": {
     "beat": "gtm-3-funeral",
     "weeks": [
@@ -808,7 +814,9 @@
         ],
         "arc": {
          "end": "the-medal-home"
-        }
+        },
+        "cutscene": "cs-sofa-text",
+        "give": "item-grandads-medal"
        },
        {
         "text": "It goes next to the clock. Your dad never says anything about the letter in the glovebox, and he never has to.",
@@ -828,7 +836,9 @@
         ],
         "arc": {
          "end": "the-letter-unanswered"
-        }
+        },
+        "cutscene": "cs-sofa-text",
+        "book": "the-photo-from-his-daughter"
        }
       ],
       "museum": [
@@ -840,7 +850,9 @@
         },
         "arc": {
          "end": "the-penalty-for-stan"
-        }
+        },
+        "cutscene": "cs-doorstep",
+        "unlock": "runup-for-stan"
        },
        {
         "if": "!arc.path=='later'",
@@ -863,7 +875,9 @@
         ],
         "arc": {
          "end": "the-medal-home"
-        }
+        },
+        "cutscene": "cs-doorstep",
+        "give": "item-grandads-medal"
        },
        {
         "text": "The museum puts it in a case by the door, with the letter you never answered beside it.",
@@ -885,7 +899,9 @@
         ],
         "arc": {
          "end": "the-letter-unanswered"
-        }
+        },
+        "cutscene": "cs-doorstep",
+        "book": "the-photo-from-his-daughter"
        }
       ]
      }
@@ -908,6 +924,7 @@
   {
    "id": "gtm-1c-glovebox",
    "title": "The glovebox",
+   "stage": "3d",
    "event": {
     "id": "arc-gtm-1c-glovebox",
     "title": "The glovebox",

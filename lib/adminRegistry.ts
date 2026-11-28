@@ -134,6 +134,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-guest-dev", "Guest accounts", "Play without signing in: the ad landing pages and the save-your-career prompt", "rbd", "career", "Harry", "live", "own", "team"),
   P("/star-awards-night-dev", "Season awards night", "The awards read out in a small 3D hall, made-up results", "rbd", "career", "Leo", "live", "none", "team"),
   P("/star-relgames-dev", "Relationship games", "Play the boss, team-mate and fan mini-games", "rbd", "career", "Mikey", "live", "none", "team"),
+  P("/star-talk3d-dev", "Story talks in 3D", "Story beats face to face in 3D, on the phone, and on the gaffer's tactics board (off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-life-dev", "Living world", "People who remember, events with weight, time with team-mates (phase 1, off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-goals-gallery-dev", "Career goals", "Stats → Goals with a made-up career; Hall of Fame best goals", "rbd", "career", "Leo", "live", "browser", "team"),
   P("/star-aerials-dev", "Headers and volleys", "Five ways to hit a header or volley, side by side on the real match; force any aerial move", "rbd", "chances", "Harry", "live", "none", "team"),
@@ -200,7 +201,9 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/marketing/client", "Knowitball client", "Our voice, audience, rules, brand, learnings and best scripts, from the client record and its Brain notes", "marketing", "marketing", "Harry", "live", "none", "admin"),
   P("/admin/marketing/studio", "Studio", "The editing suite: watch a cut on a timeline, leave review notes and edits for Claude (Statics coming later)", "marketing", "marketing", "Harry", "live", "shared", "admin"),
   P("/admin/marketing/uploads", "Uploads", "Upload videos and pictures straight into private storage (Cloudflare R2)", "marketing", "marketing", "Harry", "live", "shared", "admin"),
+  P("/admin/marketing/library", "Library", "Every video in Cloudflare with its saved captions and hashtags, ready to post", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/marketing/publish", "Publish", "Post videos to Instagram, Facebook and YouTube now or later, and see the numbers", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
+  P("/admin/marketing/results", "Results", "Every post and app side by side, what worked, and live numbers", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/sound-board", "Sound board", "Swap any game sound", "rbd", "sound", "Harry", "live", "shared", "admin"),
 ];
 
@@ -323,7 +326,7 @@ export const TEST_PAGES = new Set<string>([
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
   "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev",
+  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);
 

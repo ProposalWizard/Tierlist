@@ -101,6 +101,8 @@
   {
    "id": "ctk-1",
    "title": "In charge",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-ctk-1",
@@ -253,6 +255,8 @@
   {
    "id": "ctk-2",
    "title": "The meeting",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "ctk-1",
     "weeks": [
@@ -352,6 +356,7 @@
   {
    "id": "ctk-3",
    "title": "His own job",
+   "stage": "phone",
    "after": {
     "beat": "ctk-1",
     "seasons": [
@@ -398,7 +403,8 @@
         ],
         "arc": {
          "end": "backed-him"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "He sends back a thumbs up.",
@@ -410,7 +416,8 @@
         ],
         "arc": {
          "end": "two-games"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -430,7 +437,8 @@
         ],
         "arc": {
          "end": "backed-him"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You forget, and so does he.",
@@ -443,7 +451,8 @@
         ],
         "arc": {
          "end": "two-games"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

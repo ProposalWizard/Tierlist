@@ -69,6 +69,7 @@
   {
    "id": "oth-1-photo",
    "title": "The christening",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-oth-1-photo",
@@ -199,11 +200,13 @@
      }
     ]
    },
-   "hint": "Your mate has a photo of you at a christening you never went to"
+   "hint": "Your mate has a photo of you at a christening you never went to",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "oth-1b-carwash",
    "title": "The car wash",
+   "stage": "3d",
    "after": {
     "beat": "oth-1-photo",
     "weeks": [
@@ -282,7 +285,8 @@
          "set": {
           "mid": "mate"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "stop": [
@@ -292,7 +296,8 @@
          "set": {
           "mid": "stop"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "use": [
@@ -313,7 +318,8 @@
          "set": {
           "mid": "use"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }
@@ -340,6 +346,8 @@
   {
    "id": "oth-2-penalties",
    "title": "His Sunday side",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "oth-1-photo",
     "seasons": [
@@ -574,6 +582,7 @@
   {
    "id": "oth-3-paper",
    "title": "The paper",
+   "stage": "phone",
    "after": {
     "beat": "oth-2-penalties",
     "seasons": [
@@ -738,6 +747,7 @@
   {
    "id": "oth-4-later",
    "title": "Lee",
+   "stage": "3d",
    "after": {
     "beat": "oth-3-paper",
     "seasons": [
@@ -810,7 +820,8 @@
         ],
         "arc": {
          "end": "sunday-dinner"
-        }
+        },
+        "book": "lee-at-sunday-dinner"
        },
        {
         "text": "He takes a selfie of the three of you. By teatime it's on the car wash's page with a price list.",
@@ -832,7 +843,8 @@
         ],
         "arc": {
          "end": "the-other-you"
-        }
+        },
+        "book": "met-the-other-you"
        }
       ],
       "wave": [
@@ -857,7 +869,8 @@
         ],
         "arc": {
          "end": "the-other-you"
-        }
+        },
+        "book": "met-the-other-you"
        },
        {
         "text": "He waves back, then picks his lad up so he can see you.",
@@ -880,7 +893,8 @@
         ],
         "arc": {
          "end": "sunday-dinner"
-        }
+        },
+        "book": "lee-at-sunday-dinner"
        }
       ],
       "tunnel": [

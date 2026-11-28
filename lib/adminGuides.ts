@@ -597,6 +597,32 @@ export const ADMIN_GUIDES = {
     inGame: ["Relations (boss, team, fans) and the Sponsors screen (the advert, on each deal)."],
     dev: "app/star-relgames-dev/page.tsx; the games are components/star/relgames/, their rules lib/star/relationships.ts, lib/star/bossPenalties.ts, lib/star/bossTalk.ts and lib/star/bossSession.ts.",
   },
+  "/star-talk3d-dev": {
+    title: "Story talks in 3D",
+    what: "Story beats in their real 3D places: the person walks up to you on the training ground, in the compound's canteen, in your house; a video call with you in your car; a text in your house; a phone call leading to a meeting; a talk that turns into a cut scene; the gaffer's tactics board. Stories stay off in the real game.",
+    buttons: [
+      { group: "The list (right)", items: [
+        ["Den walks up (training ground)", "The kit man's first beat: he walks over the training ground to you, then talks."],
+        ["The canteen", "The compound's own 3D canteen; you walk up to him."],
+        ["At home", "Your real 3D house; your dad is round and you walk up to him."],
+        ["Video call while driving", "It rings over you in your 3D car on the road; then him in 3D in his office filling the phone, your camera's tile in the corner."],
+        ["The gaffer's office", "The manager's office stage that already existed, inside a story."],
+        ["The tunnel", "Their centre half walks up to you, over your shoulder."],
+        ["Phone, then meet", "A call first; Continue opens the next beat of the same story, in person."],
+        ["Talk → cut scene (hand-over)", "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves. A stand-in handshake until the real cut scenes are in."],
+        ["Left back: the tactics board", "Say yes and you really play left back next match."],
+        ["A text, at home", "A letter / text reaching you: you in your 3D house with it."],
+      ] },
+      { group: "The phone (left)", items: [
+        ["An answer", "Your reply. In 3D the camera turns to you once you answer."],
+        ["Continue", "The next screen, or back to the list."],
+      ] },
+    ],
+    saving: ["Nothing is saved. A sample career, new each time the page loads."],
+    inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
+    needs: ["A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
+    dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
+  },
   "/star-life-dev": {
     title: "Living world",
     what: "Phase 1 of the living world on a sample career: every person remembers what you did, events fire for a reason and come back later, and you can spend time with team-mates. Off in the real game until Harry says.",
@@ -652,6 +678,16 @@ export const ADMIN_GUIDES = {
         ["▶ Play a week", "The week turns (a day count back, a week's money, a match result rolled), then the director looks at each moment of the week: the walk-out, after the match, arriving at training, the evening, driving. Most weeks are quiet; at most 2 events a week."],
         ["+10 weeks", "Jumps ten weeks with nothing happening, so a follow-up comes due."],
         ["Last match: Won / Drew / Lost and the ratings", "What the director thinks your last match was. Some events only fire after a loss or a bad rating."],
+      ] },
+      { group: "How each talk is shown (3D, phone, game screens)", items: [
+        ["Left back: the tactics board", "Opens the left-back story's first beat on the gaffer's magnet board. Say yes and your magnet moves to left back: you really play there next match, then go back."],
+        ["Dropped: the team sheet", "The sheet on the dressing room door, your line from the real team selection. The gaffer's 'you're not starting' puts you on the bench for the next match."],
+        ["The last contract", "Your real contract. Signing his one year changes your wage and seasons left."],
+        ["A moment in a match", "A beat in the middle of a match, over the scoreboard and the minute."],
+        ["Any beat / Open this beat", "Pick any story and beat (each says 3d, phone or screen) and open it now, starting the story if needed."],
+        ["Screens and phone", "On: screen beats show their game screen and phone beats show as messages. Off: everything on the old stills."],
+        ["3D talks", "On: every scene in its real 3D place (the person in it, or you with your phone). Off: no picture (never a drawn one). The 3D page is /star-talk3d-dev."],
+        ["The line under it", "What the screens really changed: the position you play, next match's pick and your contract. 'Saturday' plays a match and counts them down."],
       ] },
       { group: "Stories with a game", items: [
         ["▶ Miss it / The board / Bet you can't do fifty / Fastest in the squad", "Starts that story now at training (its first beat), whatever its start rules say. Miss it: the penalty is the next Saturday, so press Saturday after the talk in the car."],
@@ -2598,6 +2634,8 @@ export const ADMIN_GUIDES = {
           ["No save yet / Non-league, season 1 / Championship, an FA Cup / Premier League, a League Cup / Premier League, Golden Ball", "Opens the game's main menu full screen for that made-up career, so each look can be seen: the app icon's cup (no save), a floodlit ground at dusk (non-league or on trial), a stadium at golden hour (Championship, League One, League Two), the packed golden stadium (Premier League), the stadium at night with gold light (a Golden Ball won). Your club's colours light the stands, hang on two banners and are on the scarves; what you have won stands on a lit plinth. Use the browser's back to return."],
           ["Continue / Load / New career / Settings / Hall of Fame / Tutorial (on the menu)", "Here they only show a note at the top saying where they would go (nothing is saved). Load opens the real saves list, with a pretend save 3 on another device. Credits opens the credits."],
           ["?bare=1&menu=legend&sheet=load (in the address)", "That menu with Load already open, for stills. menu is one of none, nonleague, championship, premier, legend."],
+          ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
+          ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
         ],
       },
     ],
@@ -2612,7 +2650,7 @@ export const ADMIN_GUIDES = {
     needs: [
       "The backdrops are real stills of the game's 3D places (public/star/loading/*.webp). After a place's look changes, take them again: node scripts/loading-stills/shoot.mjs (dev server running), then commit them.",
     ],
-    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers), tests/star/mainMenu.mts",
+    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers; menuPlayer.ts what your player holds and the light per tier; menuPlayerLook.ts his look and the picture's key; menuPlayerRender.ts the picture, made once by the cut-scene director cut out; menuPlayerStore.ts where it is kept on the device), components/star/menu/MenuPlayer.tsx, tests/star/mainMenu.mts",
   },
   "/star-home3d-dev": {
     title: "3D Home",
@@ -3426,14 +3464,18 @@ export const ADMIN_GUIDES = {
         ["Forget", "Removes that platform's saved login. Posts to it stop until you connect again."],
       ] },
       { group: "New post", items: [
-        ["Video", "Pick a video. \"Mine\" = Mikey's own storage; \"Knowitball\" = the team's Marketing → Uploads."],
+        ["1 · Pick the video", "Pick a video. \"Mine\" = Mikey's own storage; \"Knowitball\" = the team's Cloudflare storage (Marketing → Uploads and Library). If the video has saved words in Library, the title, captions and hashtags fill in by themselves. You can also arrive here from Library's Post this button."],
         ["⬆ Upload a video", "Sends a video from this device straight into Mikey's own storage (or the team's, if his is not set up). Shows the percentage, then picks it in Video."],
         ["Instagram / Facebook / YouTube", "Tick where it goes. A platform that is not connected cannot be ticked."],
         ["Title (YouTube and Facebook)", "The video title. YouTube needs one."],
         ["Caption (all platforms)", "Caption and hashtags. On YouTube it is the description."],
         ["Different caption per platform", "Gives each platform its own caption box."],
         ["Post now / Schedule", "Now posts within a few minutes. Schedule shows a date and time box."],
+        ["Facebook: I post it by hand", "Takes Facebook out of the automatic post. Facebook only lets apps post to Pages, so a personal profile has to be done by you. A green box then gives you Open the video, Copy the caption and Copy the title. Starts ticked on Football."],
+        ["Open the video", "Opens the video so you can save it to your phone or computer and upload it to Facebook yourself."],
+        ["Copy the caption / Copy the title", "Copies the Facebook words to paste into Facebook."],
         ["Post now / Schedule post (big button)", "Puts the post in the queue."],
+        ["Start again", "Clears the whole form: video, words, apps and time."],
       ] },
       { group: "Posts and numbers", items: [
         ["↻ Check now", "Runs the poster straight away instead of waiting for the 5-minute timer, and re-reads every recent post's numbers from Instagram, Facebook and YouTube now (live numbers)."],
@@ -3450,6 +3492,7 @@ export const ADMIN_GUIDES = {
       "A timer in the database runs the poster every 5 minutes. Instagram takes a few extra minutes to process a Reel; it shows \"Instagram is processing it\" meanwhile.",
       "Numbers refresh every 3 hours for 30 days after a post goes up.",
       "A chat can also post: it uploads the video and queues it the same way (scripts/publish/post.mjs).",
+      "While a post is on its way the page checks every 10 seconds (a minute otherwise). A check that gets no answer for 20 seconds stops and says so, then tries again.",
     ],
     inGame: ["Nowhere. This posts our own videos to our own accounts."],
     needs: [
@@ -3458,6 +3501,72 @@ export const ADMIN_GUIDES = {
       "Until Google approves our YouTube audit, YouTube keeps every video posted from here private. Instagram must be a Professional account linked to the Facebook Page.",
     ],
     dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
+  },
+
+  "/admin/marketing/library": {
+    title: "Library",
+    what: "Every video in a set of accounts' Cloudflare storage, each with its saved name, captions and hashtags, ready to post. Add a video here (or in Marketing → Uploads, or ask a Claude chat to) and it appears for everyone.",
+    buttons: [
+      { group: "Which library", items: [
+        ["Football / Content / Knowitball", "Switches the whole page. Knowitball is the team's Cloudflare storage and is open to every admin. Football and Content are Mikey's own storage and only he sees them."],
+      ] },
+      { group: "Videos", items: [
+        ["⬆ Upload a video", "Sends a video from this device straight into storage (not through the site), then opens it so you can fill in its words."],
+        ["Needs details (N)", "Shows only the videos that have no saved name and captions yet."],
+        ["Search", "Finds videos by name, series or what they are."],
+        ["A video card", "Opens that video below: a player and its words."],
+      ] },
+      { group: "A video's words", items: [
+        ["Post this", "Opens Publish with this video picked and its title, captions and hashtags already filled in."],
+        ["Open the video", "Opens the video in its own tab, so you can save it."],
+        ["Copy the Facebook caption", "Copies the Facebook caption with its hashtags, to paste when you post to Facebook by hand."],
+        ["Name", "What the video is called in the lists. Needed to save."],
+        ["What it is and when to post it", "One line for the team."],
+        ["Series (optional) / Length", "A label like Explainer or Stat twin, and the running time, for example 0:29."],
+        ["YouTube title / Facebook title", "The titles used when posting. YouTube allows 100 characters at most."],
+        ["Instagram / Facebook / YouTube / TikTok caption and hashtags", "The words for each app. TikTok is kept for copying: it is not posted from here."],
+        ["Save", "Saves the words for everyone."],
+        ["Forget the words", "Deletes the saved words for this video. The video file stays in storage."],
+        ["Close", "Closes the editor without saving."],
+      ] },
+    ],
+    saving: [
+      "The videos are files in Cloudflare (Mikey's own bucket for Football and Content, the team's bucket for Knowitball). Nothing is copied into the website.",
+      "The words are saved in the database (table marketing_videos) the moment you press Save, and are shared with everyone who can use that library.",
+      "A Claude chat can add or change the words too (scripts/publish/library.mjs).",
+    ],
+    inGame: ["Nowhere. This is for our own marketing videos."],
+    needs: [
+      "The database tables: run supabase/migrations/marketing_library.sql once. Without it the page says the Library tables are missing.",
+      "Video storage for the library you are on (the Cloudflare settings in Vercel). Without it the page says no storage is connected.",
+    ],
+    dev: "app/admin/marketing/library/page.tsx · components/admin/marketing/{LibraryPanel,uploadForPublish}.ts(x) · lib/publish/{library,libdb,spaceVideos}.ts · /api/admin/marketing/library (GET, PUT, DELETE) · /api/admin/publish/play (signed play link)",
+  },
+  "/admin/marketing/results": {
+    title: "Results",
+    what: "How every post is doing on Instagram, Facebook and YouTube side by side, the totals, and a list of lessons the team writes down about what worked.",
+    buttons: [
+      { group: "Which accounts", items: [
+        ["Football / Content / Knowitball", "Switches the page to that set of accounts' posts and lessons."],
+      ] },
+      { group: "Totals and posts", items: [
+        ["↻ Refresh numbers", "Asks Instagram, Facebook and YouTube for every recent post's numbers right now (about 20 seconds). Without it the site refreshes them by itself every 3 hours for 30 days."],
+        ["Newest first / Most views first", "Sorts the list of posts."],
+        ["open", "Opens the live post on that app."],
+      ] },
+      { group: "What worked", items: [
+        ["Add a lesson", "A short line for the team, for example what got views or what flopped."],
+        ["Add", "Saves the lesson for everyone."],
+        ["Remove", "Deletes that lesson."],
+      ] },
+    ],
+    saving: [
+      "The numbers come from the posting queue (table publish_posts); this page only reads them.",
+      "Lessons are saved in the database (table marketing_lessons) when you press Add, and shared with everyone who can use that set of accounts.",
+    ],
+    inGame: ["Nowhere. This is for our own marketing videos."],
+    needs: ["The Library tables: run supabase/migrations/marketing_library.sql once. Without it the lessons part says the tables are missing; the numbers still work."],
+    dev: "app/admin/marketing/results/page.tsx · components/admin/marketing/ResultsPanel.tsx · lib/publish/{library,libdb}.ts · /api/admin/publish?lite=1, /api/admin/publish/tick?fresh=1, /api/admin/marketing/library/lessons",
   },
 
 } satisfies Record<string, AdminGuide>;

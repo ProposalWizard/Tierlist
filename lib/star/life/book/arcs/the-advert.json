@@ -53,6 +53,7 @@
   {
    "id": "adv-1",
    "title": "Take thirty-one",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-adv-1",
@@ -188,6 +189,7 @@
   {
    "id": "adv-1d-deep",
    "title": "The advert's out",
+   "stage": "phone",
    "after": {
     "beat": "adv-1",
     "weeks": [
@@ -264,7 +266,8 @@
          "set": {
           "deep": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "hands": [
@@ -280,7 +283,8 @@
          "set": {
           "deep": "hands"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -296,7 +300,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -315,6 +320,7 @@
   {
    "id": "adv-2",
    "title": "In the street",
+   "stage": "3d",
    "after": {
     "beat": "adv-1",
     "seasons": [
@@ -364,6 +370,10 @@
         ],
         "arc": {
          "end": "the-line"
+        },
+        "book": {
+         "tag": "built-for-the-ninetieth",
+         "strength": 2
         }
        },
        {
@@ -396,6 +406,10 @@
         ],
         "arc": {
          "end": "the-line"
+        },
+        "book": {
+         "tag": "built-for-the-ninetieth",
+         "strength": 2
         }
        },
        {
