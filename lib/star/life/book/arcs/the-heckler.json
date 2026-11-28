@@ -269,7 +269,8 @@
          "set": {
           "deep": "wave"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "score": [
@@ -285,7 +286,8 @@
          "set": {
           "deep": "score"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "ignore": [
@@ -295,7 +297,8 @@
          "set": {
           "deep": "ignore"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

@@ -220,7 +220,8 @@
      }
     ]
    },
-   "hint": "Dad's got news about the Rec"
+   "hint": "Dad's got news about the Rec",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "rec-2-fundraiser",
@@ -540,7 +541,8 @@
          "set": {
           "council": "spoke"
          }
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -562,7 +564,8 @@
          "set": {
           "council": "dad"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -577,7 +580,8 @@
          "set": {
           "council": "none"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

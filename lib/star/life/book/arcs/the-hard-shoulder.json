@@ -128,7 +128,8 @@
          "set": {
           "path": "taxis"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "minibus": [
@@ -159,7 +160,8 @@
          "set": {
           "path": "minibus"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "wait": [
@@ -172,7 +174,8 @@
          "set": {
           "path": "wait"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

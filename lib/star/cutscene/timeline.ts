@@ -556,18 +556,22 @@ export interface CameraSample {
   prev?: { track: CameraTrack; k: number; mix: number };
 }
 
+/** How far through its shot a camera is at t (0..1). A shot handed over from a live talk (handover.ts)
+ *  says how far in it already was and its whole length (`played`), so its move carries on unbroken. */
+const camK = (cam: CameraTrack, t: number) => (cam.played ? (t - cam.at + cam.played[0]) / Math.max(1e-3, cam.played[1]) : (t - cam.at) / Math.max(1e-3, cam.dur));
+
 export function cameraAt(c: Compiled, t: number): CameraSample | null {
   const cams = c.cameras;
   if (!cams.length) return null;
   let i = 0;
   for (let j = 0; j < cams.length; j++) if (cams[j].at <= t) i = j;
   const cur = cams[i];
-  const k = clamp((t - cur.at) / Math.max(1e-3, cur.dur));
+  const k = clamp(camK(cur, t));
   if (i > 0 && (cur.cut === "blend" || cur.cut === "whip")) {
     const b = cur.cut === "whip" ? cur.blend ?? 0.18 : cur.blend ?? 0.8;
     if (t < cur.at + b) {
       const p = cams[i - 1];
-      return { cur, index: i, k, prev: { track: p, k: clamp((t - p.at) / Math.max(1e-3, p.dur), 0, 1.4), mix: (t - cur.at) / b } };
+      return { cur, index: i, k, prev: { track: p, k: clamp(camK(p, t), 0, 1.4), mix: (t - cur.at) / b } };
     }
   }
   return { cur, index: i, k };

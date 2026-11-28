@@ -123,7 +123,8 @@
          "set": {
           "path": "slow"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ],
       "angry": [
@@ -143,7 +144,8 @@
          "set": {
           "path": "angry"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rush": [
@@ -162,7 +164,8 @@
          "set": {
           "path": "rush"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

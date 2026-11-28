@@ -248,7 +248,8 @@
      }
     ]
    },
-   "hint": "Your agent has a plan"
+   "hint": "Your agent has a plan",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "agl-1d-deep",
@@ -583,7 +584,8 @@
         ],
         "arc": {
          "end": "sacked-the-agent"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -615,7 +617,8 @@
         ],
         "arc": {
          "end": "sacked-the-agent"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "chance": 0.5,
@@ -639,7 +642,8 @@
         ],
         "arc": {
          "end": "kept-him"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -658,7 +662,8 @@
         ],
         "arc": {
          "end": "kept-him"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

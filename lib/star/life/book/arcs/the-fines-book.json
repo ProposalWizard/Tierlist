@@ -280,7 +280,8 @@
          "set": {
           "deep": "cover"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "tell": [
@@ -296,7 +297,8 @@
          "set": {
           "deep": "tell"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "make": [
@@ -312,7 +314,8 @@
          "set": {
           "deep": "make"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

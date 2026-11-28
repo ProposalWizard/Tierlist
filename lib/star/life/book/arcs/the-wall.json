@@ -170,7 +170,8 @@
      }
     ]
    },
-   "hint": "Your old school has an idea"
+   "hint": "Your old school has an idea",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "wal-1d-deep",
@@ -251,7 +252,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "photo": [
@@ -261,7 +263,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -277,7 +280,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

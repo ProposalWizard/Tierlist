@@ -603,7 +603,8 @@
         ],
         "arc": {
          "end": "her-recipe"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "if": "arc.ended=='crumble-saved'",
@@ -631,7 +632,8 @@
         ],
         "arc": {
          "end": "crumble-saved"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "You say she was the best thing about the place. She says, \"Then where were you when they took my crumble?\" Everybody laughs. She half means it.",
@@ -651,7 +653,8 @@
         ],
         "arc": {
          "end": "crumble-gone"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -686,7 +689,8 @@
         ],
         "arc": {
          "end": "crumble-saved"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "It's the last crumble anyone makes at the club.",
@@ -706,7 +710,8 @@
         ],
         "arc": {
          "end": "crumble-gone"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

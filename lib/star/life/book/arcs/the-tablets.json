@@ -343,7 +343,8 @@
          "set": {
           "mid": "binned"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "doctor": [
@@ -371,7 +372,8 @@
          "set": {
           "mid": "doctor"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sorry": [
@@ -381,7 +383,8 @@
          "set": {
           "mid": "sorry"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "truth": [

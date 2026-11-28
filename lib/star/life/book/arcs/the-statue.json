@@ -258,7 +258,8 @@
          "set": {
           "deep": "stand"
          }
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        }
       ],
       "photo": [
@@ -274,7 +275,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
@@ -284,7 +286,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -351,7 +354,8 @@
         ],
         "arc": {
          "end": "the-sheet"
-        }
+        },
+        "cutscene": "cs-statue-unveiling"
        },
        {
         "text": "You climb up and take it off. Somebody films it.",
@@ -386,7 +390,8 @@
         ],
         "arc": {
          "end": "the-sheet"
-        }
+        },
+        "cutscene": "cs-statue-unveiling"
        },
        {
         "text": "The stewards get it down.",

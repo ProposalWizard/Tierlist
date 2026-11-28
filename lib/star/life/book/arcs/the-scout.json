@@ -233,7 +233,8 @@
         ],
         "arc": {
          "end": "played-my-game"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"Rabona. Lost it. Rabona. Lost it.\" He laughs. \"Then the goal. I nearly wrote you down.\"",
@@ -245,7 +246,8 @@
         ],
         "arc": {
          "end": "showed-off"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -265,7 +267,8 @@
         ],
         "arc": {
          "end": "played-my-game"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He nods back. He's got a different notebook now.",
@@ -277,7 +280,8 @@
         ],
         "arc": {
          "end": "showed-off"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

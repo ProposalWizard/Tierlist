@@ -134,7 +134,8 @@
          "set": {
           "path": "her"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "both": [
@@ -160,7 +161,8 @@
          "set": {
           "path": "her"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "actor": [
@@ -170,7 +172,8 @@
          "set": {
           "path": "actor"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

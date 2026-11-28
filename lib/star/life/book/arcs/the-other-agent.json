@@ -321,7 +321,8 @@
          "set": {
           "loyal": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sign": [
@@ -346,7 +347,8 @@
         },
         "promiseBroken": [
          "p-tell-agent"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ],
       "leave": [
@@ -362,7 +364,8 @@
          "set": {
           "loyal": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

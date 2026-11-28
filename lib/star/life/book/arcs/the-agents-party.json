@@ -253,7 +253,8 @@
          "set": {
           "deep": "pay"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "no": [
@@ -263,7 +264,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "all": [
@@ -279,7 +281,8 @@
          "set": {
           "deep": "all"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

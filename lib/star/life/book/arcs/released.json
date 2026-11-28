@@ -330,7 +330,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "think": [
@@ -346,7 +347,8 @@
          "set": {
           "deep": "think"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "hard": [
@@ -362,7 +364,8 @@
          "set": {
           "deep": "hard"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

@@ -399,7 +399,8 @@
          "set": {
           "paper": "truth"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -414,7 +415,8 @@
          "set": {
           "paper": "none"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -447,7 +449,8 @@
          "set": {
           "paper": "backed"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }

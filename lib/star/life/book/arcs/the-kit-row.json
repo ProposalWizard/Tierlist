@@ -401,7 +401,8 @@
          "set": {
           "fanshirt": "wore"
          }
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -423,7 +424,8 @@
          "set": {
           "fanshirt": "home"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -445,7 +447,8 @@
          "set": {
           "fanshirt": "back"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

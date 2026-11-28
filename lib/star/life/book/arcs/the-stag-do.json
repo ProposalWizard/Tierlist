@@ -233,7 +233,8 @@
      }
     ]
    },
-   "hint": "Your brother's stag do"
+   "hint": "Your brother's stag do",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "stg-2",
@@ -403,7 +404,8 @@
         ],
         "arc": {
          "end": "the-fountain"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        },
        {
         "if": "arc.home==1",
@@ -416,7 +418,8 @@
         ],
         "arc": {
          "end": "best-man"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        },
        {
         "text": "He points at the football. \"That's you.\" He means it nicely, nearly.",
@@ -428,7 +431,8 @@
         ],
         "arc": {
          "end": "missed-it"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        }
       ]
      },
@@ -455,7 +459,8 @@
         ],
         "arc": {
          "end": "the-fountain"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "if": "arc.home==1",
@@ -468,7 +473,8 @@
         ],
         "arc": {
          "end": "best-man"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "The next page is the wedding, and you're in all of those.",
@@ -480,7 +486,8 @@
         ],
         "arc": {
          "end": "missed-it"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

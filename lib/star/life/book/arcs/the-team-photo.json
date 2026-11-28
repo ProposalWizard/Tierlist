@@ -247,7 +247,8 @@
          "set": {
           "deep": "frame"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "ask": [
@@ -263,7 +264,8 @@
          "set": {
           "deep": "ask"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "forget": [
@@ -279,7 +281,8 @@
          "set": {
           "deep": "forget"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

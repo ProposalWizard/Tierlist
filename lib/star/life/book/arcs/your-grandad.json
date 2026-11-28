@@ -218,7 +218,8 @@
      }
     ]
    },
-   "hint": "Your mum asks about Grandad"
+   "hint": "Your mum asks about Grandad",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "gdd-2",
@@ -368,7 +369,8 @@
         ],
         "arc": {
          "end": "he-knew"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "You drive over. She's already made tea. You sit in her kitchen and she tells you about the Wednesday she went on her own.",
@@ -380,7 +382,8 @@
         ],
         "arc": {
          "end": "wednesday"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -400,7 +403,8 @@
         ],
         "arc": {
          "end": "he-knew"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "text": "You ring her at lunch. She says it was peaceful. You don't ask about the Wednesdays.",
@@ -412,7 +416,8 @@
         ],
         "arc": {
          "end": "wednesday"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }

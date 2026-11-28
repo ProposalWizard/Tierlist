@@ -344,7 +344,8 @@
          "set": {
           "dinner": "went"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -359,7 +360,8 @@
          "set": {
           "dinner": "gift"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -374,7 +376,8 @@
          "set": {
           "dinner": "no"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

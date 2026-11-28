@@ -130,7 +130,8 @@
          "set": {
           "path": "gate"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "video": [
@@ -153,7 +154,8 @@
          "set": {
           "path": "video"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "ok": [
@@ -169,7 +171,8 @@
          "set": {
           "path": "video"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -183,7 +186,8 @@
      }
     ]
    },
-   "hint": "Dad's finishing at the works"
+   "hint": "Dad's finishing at the works",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "dls-2",

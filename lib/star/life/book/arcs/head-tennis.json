@@ -319,7 +319,8 @@
         ],
         "arc": {
          "end": "champion"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "He beats you again, eleven-nine. The bed stays his.",
@@ -334,7 +335,8 @@
         ],
         "arc": {
          "end": "the-bed"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -354,7 +356,8 @@
         ],
         "arc": {
          "end": "champion"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        },
        {
         "text": "He's not having it, but he lets you go.",
@@ -367,7 +370,8 @@
         ],
         "arc": {
          "end": "the-bed"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

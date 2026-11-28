@@ -359,7 +359,8 @@
          "set": {
           "mid": "drove"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "cut": [
@@ -388,7 +389,8 @@
          "set": {
           "mid": "cut"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "filmed": [
@@ -412,7 +414,8 @@
          "set": {
           "mid": "filmed"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

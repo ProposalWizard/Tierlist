@@ -704,7 +704,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "half": [
@@ -723,7 +724,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "need": [
@@ -750,7 +752,8 @@
          "set": {
           "path": "shut"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

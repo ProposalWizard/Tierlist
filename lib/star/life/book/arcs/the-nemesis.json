@@ -705,7 +705,8 @@
           "respect": 4,
           "grudge": 2
          }
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ],
       "nice": [
@@ -716,7 +717,8 @@
           "slot": "rival",
           "bond": 4
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ],
       "post": [
@@ -744,7 +746,8 @@
          "set": {
           "path": "war"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

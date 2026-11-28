@@ -312,7 +312,8 @@
          "set": {
           "mid": "dug"
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ],
       "photo": [
@@ -329,7 +330,8 @@
          "set": {
           "mid": "photo"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "no": [
@@ -346,7 +348,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "sorry": [

@@ -255,7 +255,8 @@
          "set": {
           "deep": "play"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "frame": [
@@ -271,7 +272,8 @@
          "set": {
           "deep": "frame"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
@@ -281,7 +283,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

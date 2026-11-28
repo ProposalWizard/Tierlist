@@ -262,7 +262,8 @@
          "set": {
           "deep": "run"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rub": [
@@ -278,7 +279,8 @@
          "set": {
           "deep": "rub"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "laugh": [
@@ -288,7 +290,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

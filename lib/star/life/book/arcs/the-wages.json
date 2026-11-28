@@ -599,7 +599,8 @@
          "set": {
           "said": "humble"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "calm": [
@@ -633,7 +634,8 @@
          "set": {
           "said": "truth"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "confident": [
@@ -647,7 +649,8 @@
          "set": {
           "said": "squad"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "fiery": [

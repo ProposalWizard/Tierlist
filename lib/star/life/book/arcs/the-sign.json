@@ -323,7 +323,8 @@
          "set": {
           "deep": "write"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "photo": [
@@ -339,7 +340,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "busy": [
@@ -349,7 +351,8 @@
          "set": {
           "deep": "busy"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

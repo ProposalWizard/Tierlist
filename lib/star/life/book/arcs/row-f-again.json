@@ -113,7 +113,8 @@
          "set": {
           "path": "tell"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "honest": [
@@ -129,7 +130,8 @@
          "set": {
           "path": "honest"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "laugh": [
@@ -139,7 +141,8 @@
          "set": {
           "path": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

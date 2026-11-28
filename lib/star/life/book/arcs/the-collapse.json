@@ -333,7 +333,8 @@
          "set": {
           "mid": "stay"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "joke": [
@@ -349,7 +350,8 @@
          "set": {
           "mid": "joke"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "cry": [
@@ -365,7 +367,8 @@
          "set": {
           "mid": "cry"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }

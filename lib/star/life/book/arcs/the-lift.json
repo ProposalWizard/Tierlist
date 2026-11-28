@@ -316,7 +316,8 @@
         ],
         "arc": {
          "end": "the-car-pool"
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "He waves, politely.",
@@ -328,7 +329,8 @@
         ],
         "arc": {
          "end": "the-bus"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -356,7 +358,8 @@
         ],
         "arc": {
          "end": "the-car-pool"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "You hear him laughing in the car park with the young lads.",
@@ -371,7 +374,8 @@
         },
         "arc": {
          "end": "the-bus"
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

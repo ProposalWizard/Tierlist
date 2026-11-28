@@ -120,7 +120,8 @@
          "set": {
           "path": "come"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "weekends": [
@@ -136,7 +137,8 @@
          "set": {
           "path": "weekends"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "stay": [
@@ -152,7 +154,8 @@
          "set": {
           "path": "stay"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

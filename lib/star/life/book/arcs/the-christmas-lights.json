@@ -314,7 +314,8 @@
          "set": {
           "mid": "ward"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "lads": [
@@ -340,7 +341,8 @@
          "set": {
           "mid": "ward"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "no": [
@@ -350,7 +352,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "calendar": [

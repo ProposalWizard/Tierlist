@@ -928,7 +928,8 @@
         ],
         "arc": {
          "end": "a-friend-in-print"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "She's surprised you rang. The piece is short and fair.",
@@ -945,7 +946,8 @@
         ],
         "arc": {
          "end": "a-friend-in-print"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -985,7 +987,8 @@
         },
         "promiseBroken": [
          "p-first-word"
-        ]
+        ],
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -1005,7 +1008,8 @@
         ],
         "arc": {
          "end": "a-friend-in-print"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "{reporter.short} reads about your move in somebody else's paper. She sends one text: \"You said first.\"",
@@ -1022,7 +1026,8 @@
         },
         "promiseBroken": [
          "p-first-word"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      }

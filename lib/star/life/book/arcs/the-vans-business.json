@@ -114,7 +114,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "maybe": [
@@ -130,7 +131,8 @@
          "set": {
           "path": "maybe"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "no": [
@@ -146,7 +148,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -435,7 +435,8 @@
         ],
         "arc": {
          "end": "the-shirt"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"Next time,\" she says. She's said it every time since you were nine.",
@@ -447,7 +448,8 @@
         ],
         "arc": {
          "end": "next-time"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -464,7 +466,8 @@
         },
         "arc": {
          "end": "the-shirt"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "You train well, and the gaffer notices.",
@@ -473,7 +476,8 @@
         },
         "arc": {
          "end": "next-time"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

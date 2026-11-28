@@ -185,7 +185,8 @@
      }
     ]
    },
-   "hint": "Your phone after the game"
+   "hint": "Your phone after the game",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "pon-2-post",
@@ -237,7 +238,8 @@
          "set": {
           "post": "own"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -252,7 +254,8 @@
          "set": {
           "post": "club"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -267,7 +270,8 @@
          "set": {
           "post": "none"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

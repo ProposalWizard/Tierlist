@@ -239,7 +239,8 @@
         ],
         "arc": {
          "end": "told-her"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -261,7 +262,8 @@
         ],
         "arc": {
          "end": "the-same-ankle"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

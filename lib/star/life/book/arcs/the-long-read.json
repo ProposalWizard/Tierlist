@@ -345,7 +345,8 @@
          "set": {
           "mid": "read"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "cut": [
@@ -372,7 +373,8 @@
          "set": {
           "mid": "cut"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "kept": [
@@ -397,7 +399,8 @@
          "set": {
           "mid": "kept"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "one": [

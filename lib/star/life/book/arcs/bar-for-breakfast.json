@@ -540,7 +540,8 @@
         ],
         "arc": {
          "end": "breakfast-club"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -564,7 +565,8 @@
         ],
         "arc": {
          "end": "breakfast-club"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "\"I don't owe you anything.\" He's right, and he enjoys it.",
@@ -576,7 +578,8 @@
         ],
         "arc": {
          "end": "never-paid"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -595,7 +598,8 @@
         ],
         "arc": {
          "end": "never-paid"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

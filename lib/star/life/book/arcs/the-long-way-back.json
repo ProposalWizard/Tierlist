@@ -918,7 +918,8 @@
         ],
         "arc": {
          "end": "back"
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "He takes it. Your knee aches in the cold all through the first half, the way it has since the stairs.",
@@ -934,7 +935,8 @@
         ],
         "arc": {
          "end": "never-quite"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -954,7 +956,8 @@
         ],
         "arc": {
          "end": "back"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You play sixty minutes and come off with it strapped. You're not sure it's ever going to feel like yours again.",
@@ -963,7 +966,8 @@
         },
         "arc": {
          "end": "never-quite"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -997,7 +1001,8 @@
         ],
         "arc": {
          "end": "back-angry"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

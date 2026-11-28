@@ -552,7 +552,8 @@
         ],
         "arc": {
          "end": "the-season-ticket"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "if": "arc.path=='good'",
@@ -562,7 +563,8 @@
         },
         "arc": {
          "end": "the-good-clip"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "\"Like you did?\" He prints your old clip next to the new one.",
@@ -571,7 +573,8 @@
         },
         "arc": {
          "end": "the-bad-clip"
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -595,7 +598,8 @@
         ],
         "arc": {
          "end": "the-good-clip"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He runs your clip anyway, under \"NOT THE FIRST\".",
@@ -610,7 +614,8 @@
         ],
         "arc": {
          "end": "the-bad-clip"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

@@ -136,7 +136,8 @@
      }
     ]
    },
-   "hint": "The groundsman has laid a new grass pitch at the Rec"
+   "hint": "The groundsman has laid a new grass pitch at the Rec",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "gar-2-later",
@@ -193,7 +194,8 @@
         ],
         "arc": {
          "end": "his-pitch"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "Stripes you can see from the road. You still haven't been.",
@@ -205,7 +207,8 @@
         ],
         "arc": {
          "end": "the-plastic-still"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -233,7 +236,8 @@
         ],
         "arc": {
          "end": "his-pitch"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He's mowing. He asks how the plastic's playing, like it's an old dog.",
@@ -245,7 +249,8 @@
         ],
         "arc": {
          "end": "the-plastic-still"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

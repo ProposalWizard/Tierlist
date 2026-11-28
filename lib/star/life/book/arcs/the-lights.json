@@ -695,7 +695,8 @@
         ],
         "arc": {
          "end": "the-switch"
-        }
+        },
+        "cutscene": "cs-bench"
        },
        {
         "text": "The lights come on. He shakes your hand and goes back to his car before the game.",
@@ -715,7 +716,8 @@
         ],
         "arc": {
          "end": "the-dark"
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ],
       "kid": [
@@ -732,7 +734,8 @@
         ],
         "arc": {
          "end": "the-kickabout"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "me": [
@@ -757,7 +760,8 @@
         ],
         "arc": {
          "end": "the-kickabout"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "Good photo. The groundsman is just out of it, on the left, with his hands in his pockets.",
@@ -779,7 +783,8 @@
         ],
         "arc": {
          "end": "the-dark"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

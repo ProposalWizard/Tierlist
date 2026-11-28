@@ -231,7 +231,8 @@
         ],
         "arc": {
          "end": "her-ball"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -250,7 +251,8 @@
         ],
         "arc": {
          "end": "just-a-dog"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

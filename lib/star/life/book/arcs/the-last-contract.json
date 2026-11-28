@@ -434,7 +434,8 @@
         ],
         "arc": {
          "end": "the-tuesdays"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "text": "You sign another year, as a player. Your knees have a word about it.",
@@ -446,7 +447,8 @@
         ],
         "arc": {
          "end": "one-more"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -466,7 +468,8 @@
         ],
         "arc": {
          "end": "the-tuesdays"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You think about it for a fortnight and sign.",
@@ -478,7 +481,8 @@
         ],
         "arc": {
          "end": "one-more"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

@@ -135,7 +135,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ],
       "photo": [
@@ -165,7 +166,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "nothing": [
@@ -181,7 +183,8 @@
          "set": {
           "path": "sacked"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

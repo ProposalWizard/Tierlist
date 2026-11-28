@@ -2905,7 +2905,8 @@
          },
          "reopen": "b7-your-turn"
         },
-        "give": "item-dens-ball-bag"
+        "give": "item-dens-ball-bag",
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -2921,7 +2922,8 @@
           "slot": "kitman",
           "bond": 5
          }
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -2938,7 +2940,8 @@
           "tag": "never-answered-dens-letter",
           "strength": 3
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }

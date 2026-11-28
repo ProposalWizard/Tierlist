@@ -124,7 +124,8 @@
          "set": {
           "path": "shovelled"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "lads": [
@@ -153,7 +154,8 @@
          "set": {
           "path": "shovelled"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "bed": [
@@ -166,7 +168,8 @@
          "set": {
           "path": "bed"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -180,7 +183,8 @@
      }
     ]
    },
-   "hint": "It's snowed overnight"
+   "hint": "It's snowed overnight",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "snw-2-again",

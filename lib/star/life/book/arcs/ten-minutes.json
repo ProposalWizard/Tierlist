@@ -791,7 +791,8 @@
          "set": {
           "told": 2
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You tell them. A six-month ban, and a fine, and your name in every paper. {reporter.short} from the {reporter.outlet} writes the only kind piece.",
@@ -819,7 +820,8 @@
          "set": {
           "told": 3
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "lie": [
@@ -847,7 +849,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You scored that penalty. They look confused, then move on to the next clip.",
@@ -855,7 +858,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "lawyer": [
@@ -868,7 +872,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

@@ -335,7 +335,8 @@
          "set": {
           "path": "out"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -362,7 +363,8 @@
         },
         "promiseBroken": [
          "p-ask-dad"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -389,7 +391,8 @@
         },
         "promiseBroken": [
          "p-ask-dad"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }

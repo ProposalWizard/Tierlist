@@ -797,7 +797,8 @@
         ],
         "arc": {
          "end": "her-shirt"
-        }
+        },
+        "cutscene": "cs-tunnel"
        },
        {
         "text": "You write back. She sends a picture of a plastic skeleton with your shirt on it.",
@@ -809,7 +810,8 @@
         ],
         "arc": {
          "end": "she-stopped"
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -829,7 +831,8 @@
         ],
         "arc": {
          "end": "the-ticket"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "You send a text. She sends back a photo of her, at the stadium, in the stand.",
@@ -841,7 +844,8 @@
         ],
         "arc": {
          "end": "she-stopped"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

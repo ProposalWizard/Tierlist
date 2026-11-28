@@ -199,7 +199,8 @@
      }
     ]
    },
-   "hint": "Your mate has a photo of you at a christening you never went to"
+   "hint": "Your mate has a photo of you at a christening you never went to",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "oth-1b-carwash",
@@ -282,7 +283,8 @@
          "set": {
           "mid": "mate"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "stop": [
@@ -292,7 +294,8 @@
          "set": {
           "mid": "stop"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "use": [
@@ -313,7 +316,8 @@
          "set": {
           "mid": "use"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

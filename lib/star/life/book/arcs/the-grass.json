@@ -327,7 +327,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "photo": [
@@ -347,7 +348,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "laugh": [
@@ -363,7 +365,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

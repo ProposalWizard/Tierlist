@@ -142,7 +142,8 @@
          "set": {
           "path": "mine"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "fine": [
@@ -165,7 +166,8 @@
          "set": {
           "path": "his"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "out": [
@@ -184,7 +186,8 @@
          "set": {
           "path": "his"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -202,7 +205,8 @@
      }
     ]
    },
-   "hint": "Your column has a problem"
+   "hint": "Your column has a problem",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "col-2",

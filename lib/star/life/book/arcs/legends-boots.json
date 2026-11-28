@@ -645,7 +645,8 @@
          "set": {
           "favour": 1
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "yes-rematch": [
@@ -662,7 +663,8 @@
          "set": {
           "favour": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -681,7 +683,8 @@
           "tag": "wouldnt-open-the-cage",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-tunnel"
        }
       ]
      }
@@ -861,7 +864,8 @@
         ],
         "arc": {
          "end": "his-boots"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        },
        {
         "text": "Your note says \"Rematch?\". His reply is under your wiper the next week: \"Bring your keys.\"",

@@ -315,7 +315,8 @@
          "set": {
           "deep": "number"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "plain": [
@@ -331,7 +332,8 @@
          "set": {
           "deep": "plain"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ],
       "busy": [
@@ -341,7 +343,8 @@
          "set": {
           "deep": "busy"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

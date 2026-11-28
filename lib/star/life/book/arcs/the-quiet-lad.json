@@ -320,7 +320,8 @@
          "set": {
           "mid": "tea"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "vet": [
@@ -349,7 +350,8 @@
          "set": {
           "mid": "vet"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "sleep": [
@@ -359,7 +361,8 @@
          "set": {
           "mid": "sleep"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

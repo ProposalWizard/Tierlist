@@ -323,7 +323,8 @@
          "set": {
           "room": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "share": [
@@ -350,7 +351,8 @@
          "set": {
           "room": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "fight": [
@@ -373,7 +375,8 @@
         },
         "promiseBroken": [
          "p-no-trouble"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ]
      }

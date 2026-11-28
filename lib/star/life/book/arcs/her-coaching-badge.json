@@ -119,7 +119,8 @@
          "set": {
           "path": "hers"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "mine": [
@@ -135,7 +136,8 @@
          "set": {
           "path": "mine"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -145,7 +147,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

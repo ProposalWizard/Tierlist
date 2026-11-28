@@ -202,7 +202,8 @@
      }
     ]
    },
-   "hint": "Your first proper wage has gone in"
+   "hint": "Your first proper wage has gone in",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "fwg-2",
@@ -252,7 +253,8 @@
         ],
         "arc": {
          "end": "the-boiler"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"It's fine. It's always been fine.\" You book the boiler man on the way home. She tells you off for a week.",
@@ -274,7 +276,8 @@
         ],
         "arc": {
          "end": "the-boiler"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -301,7 +304,8 @@
         ],
         "arc": {
          "end": "the-watch"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You check the time on your phone. The watch is in a drawer at home.",
@@ -313,7 +317,8 @@
         ],
         "arc": {
          "end": "the-watch"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

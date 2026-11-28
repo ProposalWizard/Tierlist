@@ -305,7 +305,8 @@
          "set": {
           "mid": "together"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -327,7 +328,8 @@
          "set": {
           "mid": "clap"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -356,7 +358,8 @@
          "set": {
           "mid": "own"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

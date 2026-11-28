@@ -30,6 +30,10 @@ import ActivityHost from "./ActivityHost";
 import { AfterCards, InviteScreen, NoticeScreen, PhoneLog, StoryCardScreen, StoryFace } from "./StoryCards";
 import { placeStill, pointOn, useStageSize, type DecisionBackdrop } from "./DecisionParts";
 import { speak, stopVoice, voiceCast } from "@/lib/star/life/voice";
+import { beatCutscene, careerLook, choiceCutscene, sceneCtxFor } from "@/lib/star/life/storyCutscenes";
+import type { StorySceneCtx } from "@/lib/star/cutscene/storyScenes";
+import type { TalkFrame } from "@/lib/star/cutscene/handover";
+import StoryCutscene from "./StoryCutscene";
 
 const K = "/star/life/kitman/";
 /** The stills behind the story's talks (the 3D compound goes here later): him and you drawn in one
@@ -80,7 +84,9 @@ export type StoryView =
   | { k: "card"; b: BeatLive; live: LiveEvent; picked?: { choiceId: string; result: ChoiceResult }; extras?: ArcExtras; post?: "empty-chair" }
   | { k: "invite"; b: BeatLive }
   | { k: "notices"; list: ArcNotice[] }
-  | { k: "phone"; tab: "promises" | "stories" };
+  | { k: "phone"; tab: "promises" | "stories" }
+  /** A short cut scene a choice (or a beat's opening) leads to, then `then` (job I, 28 Nov 2026). */
+  | { k: "cutscene"; id: string; ctx: StorySceneCtx; then: StoryView | null; /** The live 3D talk's frame to hand over from (job H's TalkWorld3D). */ from?: TalkFrame | null };
 
 export interface StoryOpts {
   career: CareerState | null;
@@ -107,10 +113,13 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
   const [queue, setQueue] = useState<StoryView[]>([]);
 
   const viewForBeat = useCallback((c: CareerState, b: BeatLive): StoryView => {
-    if (b.stage === "invite") return { k: "invite", b };
-    if (b.stage === "card") return { k: "card", b, live: cardLive(c, b, facts) };
-    return { k: "talk", b, live: nodeLive(c, b, facts), before: c };
+    const v: StoryView = b.stage === "invite" ? { k: "invite", b } : b.stage === "card" ? { k: "card", b, live: cardLive(c, b, facts) } : { k: "talk", b, live: nodeLive(c, b, facts), before: c };
+    // a beat that opens on a cut scene plays it first (once)
+    const cs = beatCutscene(b);
+    return cs ? { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs), then: v } : v;
   }, [facts]);
+  /** The screen after a choice, behind its cut scene if the choice leads to one. */
+  const behindCut = (c: CareerState, b: BeatLive, cs: string | null, then: StoryView, text?: string): StoryView => (cs ? { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs, text), then } : then);
 
   const open = useCallback((c: CareerState, arc: string, beat: string): StoryView | null => {
     const o = openBeat(c, arc, beat);
@@ -251,12 +260,13 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
     if (!career || view?.k !== "talk") return;
     const s = reply(career, view.b, id);
     let c = s.career;
-    if (s.step.kind === "node") { setCareer(c); setView({ k: "talk", b: s.step.live, live: nodeLive(c, s.step.live, facts), before: c }); return; }
-    if (s.step.kind === "activity") { setCareer(c); setView({ k: "activity", b: s.step.live, activity: s.step.activity, before: c }); return; }
+    // a reply can lead to a cut scene (an outcome's own wins): it plays after the choice, before what follows
+    if (s.step.kind === "node") { setCareer(c); setView(behindCut(c, view.b, choiceCutscene(view.b, id), { k: "talk", b: s.step.live, live: nodeLive(c, s.step.live, facts), before: c })); return; }
+    if (s.step.kind === "activity") { setCareer(c); setView(behindCut(c, view.b, choiceCutscene(view.b, id), { k: "activity", b: s.step.live, activity: s.step.activity, before: c })); return; }
     const r = playEnding(c, s.step.live, s.step.end, { rng, facts });
     c = r.career;
     setCareer(c);
-    setView({ ...view, b: s.step.live, picked: { choiceId: id, result: r.result, timedOut }, extras: r.extras });
+    setView(behindCut(c, view.b, choiceCutscene(view.b, id, r.outcome), { ...view, b: s.step.live, picked: { choiceId: id, result: r.result, timedOut }, extras: r.extras }, r.result.text));
   };
 
   const activityResult = (res: ActivityResult) => {
@@ -268,7 +278,7 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
     else if (s.step.kind === "end") {
       const r = playEnding(c, s.step.live, s.step.end, { rng, facts });
       setCareer(r.career);
-      setView({ k: "notices", list: [{ kind: "ignored", arc: view.b.arc, title: "Done", text: r.result.text, w: 0 }] });
+      setView(behindCut(r.career, view.b, choiceCutscene(view.b, null, r.outcome), { k: "notices", list: [{ kind: "ignored", arc: view.b.arc, title: "Done", text: r.result.text, w: 0 }] }, r.result.text));
     }
   };
 
@@ -277,7 +287,7 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
     const r = playCard(career, view.b, id, { rng, facts });
     if (!r) return;
     setCareer(r.career);
-    setView({ ...view, picked: { choiceId: id, result: r.result }, extras: r.extras });
+    setView(behindCut(r.career, view.b, choiceCutscene(view.b, null, r.outcome), { ...view, picked: { choiceId: id, result: r.result }, extras: r.extras }, r.result.text));
   };
 
   const inviteChoose = (a: string) => {
@@ -287,11 +297,17 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
     if (r.ended) {
       setCareer(r.ended.career);
       const b = view.b;
-      setView({ k: "card", b: { ...b, stage: "card" }, live: { ...cardLive(r.ended.career, b, facts), lines: [], choices: [] }, picked: { choiceId: a, result: r.ended.result }, extras: r.ended.extras, post: "empty-chair" });
+      setView(behindCut(r.ended.career, b, choiceCutscene(b, null, r.ended.outcome), { k: "card", b: { ...b, stage: "card" }, live: { ...cardLive(r.ended.career, b, facts), lines: [], choices: [] }, picked: { choiceId: a, result: r.ended.result }, extras: r.ended.extras, post: "empty-chair" }, r.ended.result.text));
     }
   };
 
-  return { view, setView, queue, act, onOffer, talkChoose, activityResult, cardChoose, inviteChoose, next };
+  /** The cut scene ended or was skipped: on to what it was in front of. */
+  const cutsceneDone = () => {
+    if (view?.k !== "cutscene") return;
+    if (view.then) setView(view.then); else next();
+  };
+
+  return { view, setView, queue, act, onOffer, talkChoose, activityResult, cardChoose, inviteChoose, cutsceneDone, next };
 }
 
 export type Story = ReturnType<typeof useStory>;
@@ -345,14 +361,22 @@ function useStoryVoice(v: StoryView | null, career: CareerState | null) {
   useEffect(() => () => stopVoice(), []);
 }
 
-export function StoryScreen({ story, career, facts, setCareer, allowDice }: { story: Story; career: CareerState; facts: FactOverride; setCareer: (c: CareerState) => void; allowDice?: boolean }): ReactNode {
+export function StoryScreen({ story, career, facts, setCareer, allowDice, quiet }: { story: Story; career: CareerState; facts: FactOverride; setCareer: (c: CareerState) => void; allowDice?: boolean; /** Under a cut scene: drawn, not spoken. */ quiet?: boolean }): ReactNode {
   const v = story.view;
-  useStoryVoice(v, career);
+  useStoryVoice(quiet ? null : v, career);
   if (!v) return null;
   if (v.k === "menu") {
     return <MenuStage career={career} id={v.id} reply={v.reply} facts={facts} onOffer={story.onOffer}
       onLine={(r) => story.setView({ k: "menu", id: v.id, reply: r })} onClose={story.next} />;
   }
+  // the cut scene plays over the screen it leads to (mounted underneath), so it fades in and out over a
+  // picture, never black (and over the live 3D talk once job H passes its frame as `from`)
+  if (v.k === "cutscene") return (
+    <div className="relative h-full w-full">
+      {v.then && v.then.k !== "cutscene" && <div className="pointer-events-none absolute inset-0"><StoryScreen story={{ ...story, view: v.then }} career={career} facts={facts} setCareer={setCareer} allowDice={allowDice} quiet /></div>}
+      <StoryCutscene key={`${v.id}-${JSON.stringify(v.ctx.lines ?? [])}`} id={v.id} ctx={v.ctx} from={v.from} career={careerLook(career)} onDone={story.cutsceneDone} />
+    </div>
+  );
   if (v.k === "phone") return <PhoneLog career={career} tab={v.tab} onTab={(t) => story.setView({ k: "phone", tab: t })} onClose={story.act.close} />;
   if (v.k === "notices") return <NoticeScreen career={career} notices={v.list} onContinue={story.next} />;
   if (v.k === "invite") return <InviteScreen career={career} b={v.b} onAnswer={story.inviteChoose} />;

@@ -245,7 +245,8 @@
          "set": {
           "deep": "serve"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sign": [
@@ -255,7 +256,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "no": [
@@ -265,7 +267,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

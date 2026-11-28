@@ -245,7 +245,8 @@
          "set": {
           "deep": "wear"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "thanks": [
@@ -255,7 +256,8 @@
          "set": {
           "deep": "thanks"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "pay": [
@@ -271,7 +273,8 @@
          "set": {
           "deep": "pay"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

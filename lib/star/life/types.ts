@@ -283,6 +283,9 @@ export interface TalkReply {
   /** Makes this promise (an id in the arc's promises). */
   promise?: string;
   cost?: LifeCost;
+  /** A short cut scene this answer leads to (lib/star/cutscene/storySceneIds.ts), played after the
+   *  reply and before what comes next. An outcome's own `cutscene` wins over it. */
+  cutscene?: string;
 }
 
 /** A value that depends on the arc: {"if": cond, "then": a, "else": b}. */
@@ -357,6 +360,10 @@ export interface ArcOutcome extends LifeOutcome {
   noteSquad?: string;
   train?: Partial<Record<"pace" | "power" | "technique" | "vision", number>>;
   startArc?: { id: string; with: Record<string, string> };
+  /** A short cut scene this outcome plays after the choice and before its text (job I, 28 Nov 2026:
+   *  "sometimes the options you pick will lead to different cut scenes"). An id from
+   *  lib/star/cutscene/storySceneIds.ts; the checker fails an unknown one. Nothing goes in the save. */
+  cutscene?: string;
 }
 
 export interface LifeTalk {
@@ -405,6 +412,8 @@ export interface ArcBeat {
   look?: { chip?: string; art?: string; big?: string; bigSub?: string; note?: { line: number; sign?: string; foot?: string } };
   /** Its number on the main line ("Beat 3 of 7"); none for a side beat. */
   n?: number;
+  /** A short cut scene played as the beat opens, before its talk (an id from storySceneIds.ts). */
+  cutscene?: string;
   event: ArcEvent;
 }
 

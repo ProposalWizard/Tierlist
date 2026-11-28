@@ -243,7 +243,8 @@
         ],
         "arc": {
          "end": "came-back"
-        }
+        },
+        "cutscene": "cs-bench"
        },
        {
         "text": "He tells you about the slope and the Tuesdays. He's not scared of anything now. You can see it.",
@@ -255,7 +256,8 @@
         ],
         "arc": {
          "end": "came-back"
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -274,7 +276,8 @@
         ],
         "arc": {
          "end": "just-back"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

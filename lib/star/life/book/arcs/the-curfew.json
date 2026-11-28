@@ -256,7 +256,8 @@
          "set": {
           "deep": "charm"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "warn": [
@@ -272,7 +273,8 @@
          "set": {
           "deep": "warn"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "polite": [
@@ -282,7 +284,8 @@
          "set": {
           "deep": "polite"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

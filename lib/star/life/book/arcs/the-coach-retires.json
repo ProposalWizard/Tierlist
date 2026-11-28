@@ -520,7 +520,8 @@
          "set": {
           "last": "clapped"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -545,7 +546,8 @@
          "set": {
           "last": "drill"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -570,7 +572,8 @@
          "set": {
           "last": "speech"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }

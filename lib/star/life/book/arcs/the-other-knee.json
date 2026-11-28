@@ -112,7 +112,8 @@
          "set": {
           "path": "go"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "write": [
@@ -128,7 +129,8 @@
          "set": {
           "path": "write"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "busy": [
@@ -144,7 +146,8 @@
          "set": {
           "path": "busy"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

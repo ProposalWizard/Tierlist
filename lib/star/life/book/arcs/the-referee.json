@@ -326,7 +326,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "letter": [
@@ -342,7 +343,8 @@
          "set": {
           "deep": "letter"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "bin": [
@@ -358,7 +360,8 @@
          "set": {
           "deep": "bin"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }

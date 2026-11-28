@@ -273,7 +273,8 @@
          "set": {
           "deep": "good"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "time": [
@@ -283,7 +284,8 @@
          "set": {
           "deep": "time"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "shorts": [
@@ -299,7 +301,8 @@
          "set": {
           "deep": "shorts"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

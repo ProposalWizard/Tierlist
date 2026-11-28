@@ -192,7 +192,8 @@
         ],
         "arc": {
          "end": "both-copies"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "Your last contract, highlighted after you'd signed it. Clause nine twice.",
@@ -212,7 +213,8 @@
         ],
         "arc": {
          "end": "signed-quick"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -239,7 +241,8 @@
         ],
         "arc": {
          "end": "both-copies"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He puts it away before you can see.",
@@ -258,7 +261,8 @@
         ],
         "arc": {
          "end": "signed-quick"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

@@ -623,7 +623,8 @@
          "set": {
           "helped": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "paid-strict": [
@@ -647,7 +648,8 @@
          "set": {
           "helped": 2
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "gaffer-with-him": [
@@ -707,7 +709,8 @@
          "set": {
           "helped": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "walked": [

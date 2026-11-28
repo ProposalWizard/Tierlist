@@ -410,7 +410,8 @@
         ],
         "arc": {
          "end": "the-sixtieth"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He claps back. It's still your face on his calf.",
@@ -425,7 +426,8 @@
         ],
         "arc": {
          "end": "the-calf"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -455,7 +457,8 @@
         ],
         "arc": {
          "end": "the-sixtieth"
-        }
+        },
+        "cutscene": "cs-tunnel"
        },
        {
         "text": "He rolls his trouser leg down.",
@@ -467,7 +470,8 @@
         ],
         "arc": {
          "end": "the-calf"
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      }

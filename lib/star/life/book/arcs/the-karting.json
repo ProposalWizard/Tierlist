@@ -321,7 +321,8 @@
         ],
         "arc": {
          "end": "the-trophy"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You go into the same barrier. They take another photo for the café.",
@@ -330,7 +331,8 @@
         },
         "arc": {
          "end": "the-barrier"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -353,7 +355,8 @@
         ],
         "arc": {
          "end": "the-barrier"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "You sit in the café with the trophy on the table. He can see it from the track.",
@@ -365,7 +368,8 @@
         ],
         "arc": {
          "end": "the-trophy"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      }

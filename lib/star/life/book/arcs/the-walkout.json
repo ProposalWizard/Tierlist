@@ -220,7 +220,8 @@
      }
     ]
    },
-   "hint": "The fans have a plan for Saturday"
+   "hint": "The fans have a plan for Saturday",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "wko-2-chairman",
@@ -390,7 +391,8 @@
          "set": {
           "min": "clap"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -413,7 +415,8 @@
         },
         "promiseBroken": [
          "p-clap"
-        ]
+        ],
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You take the throw. The last twenty minutes are played in front of empty seats and stewards.",
@@ -425,7 +428,8 @@
          "set": {
           "min": "play"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -447,7 +451,8 @@
         },
         "promiseBroken": [
          "p-clap"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You stand there till the last one's up the stairs. Somebody on the far side claps you for it.",
@@ -458,7 +463,8 @@
          "set": {
           "min": "watch"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

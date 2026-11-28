@@ -315,7 +315,8 @@
          "set": {
           "mid": "wore"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "bag": [
@@ -331,7 +332,8 @@
          "set": {
           "mid": "bag"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "drawer": [
@@ -348,7 +350,8 @@
          "set": {
           "mid": "drawer"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "photo": [

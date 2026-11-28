@@ -113,7 +113,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "try": [
@@ -129,7 +130,8 @@
          "set": {
           "path": "try"
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ],
       "speech": [
@@ -145,7 +147,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

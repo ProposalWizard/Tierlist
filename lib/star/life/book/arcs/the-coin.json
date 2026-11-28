@@ -232,7 +232,8 @@
          "set": {
           "deep": "reply"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "keep": [
@@ -242,7 +243,8 @@
          "set": {
           "deep": "keep"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "bin": [
@@ -252,7 +254,8 @@
          "set": {
           "deep": "bin"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

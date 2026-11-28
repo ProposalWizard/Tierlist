@@ -336,7 +336,8 @@
          "set": {
           "gaffer": "told"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "\"Right.\" He goes straight to the physio's room. By the afternoon the club's welfare officer has been round to {mate.short}'s house.",
@@ -347,7 +348,8 @@
          "set": {
           "gaffer": "told"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -373,7 +375,8 @@
          "set": {
           "gaffer": "rang"
          }
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      },
@@ -389,7 +392,8 @@
          "set": {
           "gaffer": "none"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "He looks at you a second too long. He finds out from the doctor, the proper way.",
@@ -397,7 +401,8 @@
          "set": {
           "gaffer": "none"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }

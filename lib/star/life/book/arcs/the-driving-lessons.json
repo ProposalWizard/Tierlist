@@ -258,7 +258,8 @@
         ],
         "arc": {
          "end": "he-drives-you"
-        }
+        },
+        "cutscene": "cs-bench"
        },
        {
         "text": "He drives like the instructor's still in the car. He tells you it took four goes \"because nobody would help\".",
@@ -278,7 +279,8 @@
         ],
         "arc": {
          "end": "the-instructor"
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -305,7 +307,8 @@
         ],
         "arc": {
          "end": "he-drives-you"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"Fair.\" He drives your mum to the game instead.",
@@ -325,7 +328,8 @@
         ],
         "arc": {
          "end": "the-instructor"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

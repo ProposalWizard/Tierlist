@@ -560,7 +560,8 @@
          "set": {
           "told": "held"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -587,7 +588,8 @@
          "set": {
           "told": "rang"
          }
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      },
@@ -616,7 +618,8 @@
         },
         "promiseBroken": [
          "p-his-secret"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        },
        {
         "text": "It's the back page. He tells the dressing room himself that morning, early, before you're in.",
@@ -635,7 +638,8 @@
          "set": {
           "told": "told"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -870,7 +874,8 @@
         ],
         "arc": {
          "end": "his-last-penalty"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "if": "arc.told=='told'",

@@ -393,7 +393,8 @@
          "set": {
           "deep": "tell"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "hair": [
@@ -409,7 +410,8 @@
          "set": {
           "deep": "hair"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "doubt": [
@@ -425,7 +427,8 @@
          "set": {
           "deep": "doubt"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

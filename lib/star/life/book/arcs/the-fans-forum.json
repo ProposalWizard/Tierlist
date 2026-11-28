@@ -133,7 +133,8 @@
          "set": {
           "path": "truth"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "line": [
@@ -146,7 +147,8 @@
          "set": {
           "path": "line"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "back": [
@@ -166,7 +168,8 @@
          "set": {
           "path": "line"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

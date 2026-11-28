@@ -405,7 +405,8 @@
          "set": {
           "path": "framed"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "give": [
@@ -432,7 +433,8 @@
          "set": {
           "path": "given"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "fans": [
@@ -445,7 +447,8 @@
          "set": {
           "path": "vote"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -536,7 +539,8 @@
         ],
         "arc": {
          "end": "passed-on"
-        }
+        },
+        "cutscene": "cs-number-retired"
        },
        {
         "if": "arc.path=='framed'",

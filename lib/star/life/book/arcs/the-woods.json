@@ -121,7 +121,8 @@
          "set": {
           "path": "sank"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "sank": [
@@ -147,7 +148,8 @@
          "set": {
           "path": "sank"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "jumped": [
@@ -160,7 +162,8 @@
          "set": {
           "path": "dry"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

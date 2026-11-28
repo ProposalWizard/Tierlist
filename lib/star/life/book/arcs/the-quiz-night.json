@@ -256,7 +256,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "own": [
@@ -272,7 +273,8 @@
          "set": {
           "deep": "own"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -282,7 +284,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

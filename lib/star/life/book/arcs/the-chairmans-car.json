@@ -130,7 +130,8 @@
          "set": {
           "path": "told"
          }
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ],
       "fix": [
@@ -149,7 +150,8 @@
          "set": {
           "path": "fixed"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "hide": [
@@ -166,7 +168,8 @@
          "set": {
           "path": "hid"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

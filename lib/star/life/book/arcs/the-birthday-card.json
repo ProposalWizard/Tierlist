@@ -248,7 +248,8 @@
         ],
         "arc": {
          "end": "his-birthday"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -268,7 +269,8 @@
         ],
         "arc": {
          "end": "his-birthday"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -287,7 +289,8 @@
         ],
         "arc": {
          "end": "nobody-knew"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

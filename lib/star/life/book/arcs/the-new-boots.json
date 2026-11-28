@@ -335,7 +335,8 @@
          "set": {
           "deep": "pro"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "tell": [
@@ -351,7 +352,8 @@
          "set": {
           "deep": "tell"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "old": [
@@ -367,7 +369,8 @@
          "set": {
           "deep": "old"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

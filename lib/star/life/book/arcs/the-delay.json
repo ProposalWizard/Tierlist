@@ -128,7 +128,8 @@
          "set": {
           "path": "sat"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sandwiches": [
@@ -156,7 +157,8 @@
          "set": {
           "path": "sat"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "stayed": [
@@ -173,7 +175,8 @@
          "set": {
           "path": "lounge"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

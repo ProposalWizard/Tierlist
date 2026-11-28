@@ -257,7 +257,8 @@
         ],
         "arc": {
          "end": "the-envelope"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "It's the boot room key. A note on the back says: \"Your turn to teach one.\" Nothing else.",
@@ -269,7 +270,8 @@
         ],
         "arc": {
          "end": "cleaned-my-own"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -297,7 +299,8 @@
         ],
         "arc": {
          "end": "the-envelope"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "text": "It rings out. The envelope has the boot room key in it and nothing else.",
@@ -309,7 +312,8 @@
         ],
         "arc": {
          "end": "cleaned-my-own"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }
