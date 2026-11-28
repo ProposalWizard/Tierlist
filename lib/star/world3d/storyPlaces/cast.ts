@@ -51,6 +51,17 @@ function placePeopleAll(c: CareerState, place: StoryPlaceId, cast?: Record<strin
     case "den-corner": return unlocksOf(c.life).has("den-visits") || !c.life ? [at(personFor(c, place, role("kitman")), "bag", { title: "Kit man (visiting)", lines: ["Thursday. Ten balls. Go on."] })] : [];
     case "cage-pitch": return [at(personFor(c, place, role("legend")), "gate", { lines: ["Never had one of these when I was a kid. We had a wall."] })];
     case "town-mural": return [at(personFor(c, place, role("fan")), "wall", { lines: ["Three weeks on a ladder, that."] })];
+    // job S (key items): the legend in his own clothes, never a tracksuit
+    case "old-club-room": {
+      const open = unlocksOf(c.life).has("old-club-room");
+      return [at(personFor(c, place, role("legend")), open ? "board" : "corridor", { wear: "own", lines: open ? ["Forty years nobody sat in here. Sit where you like."] : ["Go on then. You've got the key."] })];
+    }
+    case "legends-lounge": return [
+      at(personFor(c, place, role("legend")), "table", { wear: "own", lines: ["Tea's in the pot. The lads have heard about you."] }),
+      { id: "old-lad-1", name: "Old pro", title: "Former player", role: "staff", wear: "own", spot: "lad1", lines: ["Played with him in '68. He was slow then, too."] },
+      { id: "old-lad-2", name: "Old pro", title: "Former player", role: "staff", wear: "own", spot: "lad2", lines: ["Sit down, son. Your legs are younger than ours."] },
+      { id: "steward", name: "Steward", title: "Steward", role: "staff", wear: "hivis", spot: "steward", lines: ["Former players and guests only. You're fine."] },
+    ];
   }
 }
 

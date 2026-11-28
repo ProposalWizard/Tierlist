@@ -26,7 +26,7 @@ export type PlaceKind =
   | "training-ground" | "park-pitch" | "cage" | "dressing-room" | "office" | "tunnel" | "stadium" | "garden"
   | "canteen" | "reception" | "gym" | "compound-outside"
   | "house" | "car"
-  | "kit-room" | "physio-room" | "stadium-lounge" | "stadium-outside" | "coach" | "hotel" | "pub" | "cafe" | "shop" | "hall" | "ward" | "studio" | "yard" | "street";
+  | "kit-room" | "physio-room" | "old-club-room" | "legends-lounge" | "stadium-lounge" | "stadium-outside" | "coach" | "hotel" | "pub" | "cafe" | "shop" | "hall" | "ward" | "studio" | "yard" | "street";
 
 export type WorldArea = "compound" | "canteen" | "reception" | "gym";
 
@@ -77,6 +77,9 @@ export const PLACES: PlaceDef[] = [
   { kind: "coach", label: "The team coach", depicts: /^(away|driving):coach$/, area: { kind: "story", place: "team-coach" } },
   { kind: "hotel", label: "The team hotel", depicts: /hotel/, area: { kind: "story", place: "hotel-room" } },
   { kind: "cafe", label: "The café", depicts: /:cafe$/, area: { kind: "story", place: "cafe" } },
+  // job S (key items): the rooms the brass key and the stopped watch open (storyPlaces/legendsRoom.ts)
+  { kind: "old-club-room", label: "The old club room", depicts: /old-club-room|heritage-room/, area: { kind: "story", place: "old-club-room" } },
+  { kind: "legends-lounge", label: "The legends' lounge", depicts: /^(stadium|club):(legends-)?lounge$/, area: { kind: "story", place: "legends-lounge" } },
   // no 3D area yet
   { kind: "stadium-lounge", label: "The players' lounge", depicts: /lounge/, area: null, need: "the stadium's players' lounge (a director set or a world-kit room)" },
   { kind: "stadium-outside", label: "Outside the ground", depicts: /car-park|forecourt|barrier|turnstiles|:gate$/, area: null, need: "the stadium from outside: its car park, turnstiles and forecourt (the stadium set has only the pitch side)" },

@@ -429,3 +429,38 @@ six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can st
   hundred-balls corner (given by its ending, free), the cage pitch (£250,000, legends-boots), your mural
   (£40,000, the-wall's mural ending). To add one: an unlock in `unlocks.ts`, a row in `BUILDS`, and a place.
 - Test page: /star-life-dev, "Story places and builds".
+
+## Key items (job S, 28 Nov 2026)
+
+Harry, 28 Nov: *"the club legend gives you a key to the club room that unlocks a year later, and you still had it
+as a 'key item', a bit like Ocarina of Time."* Code: `keyItems.ts`. Test: `tests/star/lifeKeys.mts`.
+
+- **A key item is an unlock of kind `key`** (`unlocks.ts`). Give it with `"give"` like any item. It goes in your
+  POCKET for good: its code in `life.ul` (never trimmed) and a stamp in `life.ki` (`code~week~club~giver~u|-`:
+  when it came, the club it came at, who gave it, used yet; about 40 bytes a key).
+- **It opens something later, only when its condition is met** (`KEY_ITEMS`, `needs`): whole `seasons` since it
+  came, `atClub` (only at the club it came at), `giver` (only while the one who gave it is still in your life, not
+  forgotten by the people cap), `unlock` (another unlock first). Until then it waits in the pocket.
+- **Three ways it opens** (`by`):
+  - `story`: a story waits on `keyReady(<key>)` in its `start.when`, offers a reply that `requires`
+    `has(<key>)` ("Show him the key"), and its outcome says `"useKey": "<key>"`: the key's `opens` unlock is
+    granted and the key is marked used (the ending card says "Unlocked · …").
+  - `place`: a thing in a 3D story place takes it (Den's ball bag in his garden corner: tap the bag).
+  - `pocket`: the pocket's own button when it is ready; a story moment plays in 3D (`storyStage.ts MOMENTS`).
+- **Words:** `has(<key>)` (you hold it), `keyReady(<key>)` (held, not used, its condition met).
+- **The checker fails** (`validateArcs.ts keyItemProblems`): a key with no `KEY_ITEMS` row (every key must open
+  something), a key no story gives, a story opener that never reads `has(<key>)`/`keyReady(<key>)` or never
+  uses it, a `useKey` on something that is not a key or in a story that never checks it, `unlock` of a key (give
+  it), and a place or pocket opener whose place or moment does not exist.
+- **The pocket** (`components/star/life/KeyItemsPocket.tsx`, on the People page: 🗝 Key items): the chosen key
+  turns in 3D (`lib/star/world3d/keyItems3d.ts`, code-built, real size), its name, a hint of what it might be
+  for (never the answer), and where it stands.
+
+| Key | Given by | Waits for | Opens |
+|---|---|---|---|
+| `item-brass-key` An old brass key | On commentary, his last day (`his-last-commentary`, `he-changed-his-tune`) | a season, the same club, the legend remembered | the story *The old club room* → `old-club-room`, a walk-in 3D room (`storyPlaces/legendsRoom.ts`) |
+| `item-dens-ball-bag` The kit man's ball bag | A hundred balls in the dark (`took-the-bag…`) | the garden corner (`hundred-balls-corner`) | tap the bag in the corner → his hundred as a drill on the real match engine (`drill-dens-hundred`) |
+| `item-stopped-watch` The stopped watch | The stopped watch (`the-watch`; that ending no longer opens the lounge by itself) | a season, the same club, the legend remembered | the pocket: "Wear it to the match" → the moment at the lounge door → `legends-lounge` |
+
+Test page: /star-life-dev, "Key items" (`?keys=fresh|ready|used`, `&pocket=<key>`, `&keyplace=<room>`,
+`&keystory=1`, `?keymoment=key|watch`). Stills: `scripts/life/key-items-shots.mjs` → `docs/plans/story-world-shots/S-*.webp`.

@@ -401,7 +401,8 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     cb.onLine?.(null);
   }
   let moment: { m: StoryMoment; t: number; k: number } | null = null;
-  const byId = (id: string) => (id === "you" ? you : npcs.find((n) => n.id === id) ?? null);
+  // a moment names people by role word ("legend"); the career's person is "club:legend" or "staff:legend@abc" (job S)
+  const byId = (id: string) => (id === "you" ? you : npcs.find((n) => n.id === id) ?? npcs.find((n) => n.id.split("@")[0].endsWith(`:${id}`)) ?? null);
   const stepMoment = (dt: number) => {
     if (!moment) return;
     moment.t += dt;

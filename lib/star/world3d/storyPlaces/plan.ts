@@ -21,7 +21,9 @@ import type { XZ } from "../../tapWalk";
 
 export type StoryPlaceId =
   | "kit-room" | "physio-room" | "cafe" | "hotel-room" | "team-coach" | "park-pitch" | "away-tunnel"
-  | "den-corner" | "cage-pitch" | "town-mural";
+  | "den-corner" | "cage-pitch" | "town-mural"
+  // job S (key items): the rooms a key opens (./legendsRoom.ts builds them)
+  | "old-club-room" | "legends-lounge";
 
 /** An axis box on the floor a walk cannot cross: [x0, x1, z0, z1]. */
 export type Solid = [number, number, number, number];
@@ -152,6 +154,32 @@ export const MURAL = {
   road: [1.2, 7.2] as [number, number],
 };
 
+// ── THE OLD CLUB ROOM (job S: the brass key opens it): locked since the old lads retired. A strip of old
+// corridor (south, where you stand with the key) and the room through its door: the honours board over the
+// fireplace (north), the long oak table and its chairs, the trophy cabinet (west), the old team photographs and
+// the sideboard (east), two leather armchairs by the fire.
+export const OLD_ROOM = {
+  /** The wall between the corridor and the room, and its door (closed and locked until show "unlock"). */
+  wallZ: 2.6, door: { x: 0, w2: 0.55, h: 2.2 },
+  table: [-1.35, 1.35, -1.0, 0.1] as Solid, tableTop: 0.76,
+  chairsZ: [-1.38, 0.48] as [number, number],
+  cabinet: [-3.8, -3.3, -3.0, 0.0] as Solid,
+  hearth: [-0.85, 0.85, -4.2, -3.8] as Solid,
+  arm: [[-2.4, -3.15], [2.4, -3.15]] as XZ[],
+  sideboard: [3.3, 3.8, -1.7, 0.9] as Solid,
+};
+
+// ── THE LEGENDS' LOUNGE (job S: the stopped watch opens it): the matchday lounge where the old players sit.
+// The long window onto the pitch (north), the bar (east), three round tables with leather chairs, framed shirts
+// on the west wall, the steward at the door (south-west).
+export const LOUNGE = {
+  bar: [3.85, 4.6, -2.6, 1.6] as Solid, barTop: 1.05,
+  tables: [[-2.3, -1.5], [0.6, -2.0], [-0.9, 1.1]] as XZ[], tableR: 0.5,
+  chairOff: 0.95,
+  door: { x: -2.8, w2: 0.6 },
+};
+const tableSolid = ([x, z]: XZ, r: number): Solid => [x - r, x + r, z - r, z + r];
+
 export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
   "kit-room": {
     id: "kit-room", wear: "kit", name: "The kit room", line: "Shelves of kit, the boot rack, his kettle, and his door with the chalk on it.",
@@ -271,6 +299,36 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     },
     time: "day", unlock: "town-mural", joins: "the drive to training (Drive3D): the last turning before the gate",
   },
+  "old-club-room": {
+    id: "old-club-room", wear: "casual", name: "The old club room", line: "Locked since the old lads retired: the honours board, the long table, the cabinet, the photographs.",
+    indoor: true, W2: 3.8, D2: 4.2, H: 2.9, door: null, you: { x: 0, z: 3.55, yaw: PI },
+    solids: [[OLD_ROOM.table[0] - 0.2, OLD_ROOM.table[1] + 0.2, OLD_ROOM.chairsZ[0] - 0.25, OLD_ROOM.chairsZ[1] + 0.25], OLD_ROOM.cabinet, OLD_ROOM.hearth, OLD_ROOM.sideboard,
+      ...OLD_ROOM.arm.map(([x, z]): Solid => [x - 0.42, x + 0.42, z - 0.42, z + 0.42]),
+      // the wall between the corridor and the room (the door's gap stays open to a walk: the door is only shut before the key)
+      [-3.8, OLD_ROOM.door.x - OLD_ROOM.door.w2, OLD_ROOM.wallZ - 0.06, OLD_ROOM.wallZ + 0.06], [OLD_ROOM.door.x + OLD_ROOM.door.w2, 3.8, OLD_ROOM.wallZ - 0.06, OLD_ROOM.wallZ + 0.06]],
+    spots: {
+      board: { at: [0.95, -3.2], yaw: 0.3, what: "under the honours board" },
+      corridor: { at: [1.05, 3.45], yaw: W - 0.5, what: "beside you in the corridor" },
+      cabinet: { at: [-2.75, -1.4], yaw: W, what: "at the trophy cabinet" },
+      door: { at: [0.75, 1.9], yaw: PI, what: "just inside the door" },
+      you: { at: [-0.25, -3.0], yaw: E - 0.2, what: "by the fire" },
+    },
+    time: "evening", unlock: "old-club-room", joins: "the stadium's old corridor (a door off reception for now): opened by the brass key",
+  },
+  "legends-lounge": {
+    id: "legends-lounge", wear: "casual", name: "The legends' lounge", line: "The matchday lounge where the old players sit: the window on the pitch, the bar, the framed shirts.",
+    indoor: true, W2: 4.6, D2: 3.8, H: 3.0, door: { x: LOUNGE.door.x, w2: LOUNGE.door.w2 }, you: { x: LOUNGE.door.x, z: 3.1, yaw: PI },
+    solids: [LOUNGE.bar, ...LOUNGE.tables.map((t) => tableSolid(t, LOUNGE.tableR))],
+    spots: {
+      table: { at: [LOUNGE.tables[0][0] - LOUNGE.chairOff, LOUNGE.tables[0][1]], yaw: E, sit: "chair-0-w", what: "at his table" },
+      lad1: { at: [LOUNGE.tables[1][0] - LOUNGE.chairOff, LOUNGE.tables[1][1]], yaw: E, sit: "chair-1-w", what: "at the window table" },
+      lad2: { at: [LOUNGE.tables[1][0] + LOUNGE.chairOff, LOUNGE.tables[1][1]], yaw: W, sit: "chair-1-e", what: "at the window table" },
+      steward: { at: [LOUNGE.door.x + 0.95, 2.9], yaw: W - 0.4, what: "at the door" },
+      bar: { at: [3.3, -0.6], yaw: E, what: "at the bar" },
+      you: { at: [LOUNGE.tables[0][0] + LOUNGE.chairOff, LOUNGE.tables[0][1]], yaw: W, sit: "chair-0-e", what: "across his table" },
+    },
+    time: "evening", unlock: "legends-lounge", joins: "the stadium on a matchday (the players' lounge): opened by the stopped watch",
+  },
 };
 
 export const STORY_PLACE_IDS = Object.keys(STORY_PLACES) as StoryPlaceId[];
@@ -311,6 +369,9 @@ export const PLACE_WORDS: Record<string, StoryPlaceId> = {
   "away:stadium": "away-tunnel", "away:ground": "away-tunnel", "ground:tunnel": "away-tunnel", // 2 + 1 + 1
   "town:cage-pitch": "cage-pitch", // 2
   "home:garden": "den-corner", // 1 (the hundred-balls corner is in your garden)
+  // job S: the rooms the key items open
+  "club:old-club-room": "old-club-room", "stadium:old-club-room": "old-club-room",
+  "stadium:legends-lounge": "legends-lounge", "stadium:lounge": "legends-lounge", // 0 + 4 (the old players' tea, the-stopped-watch)
 };
 
 /** The 3D story place for a beat's place word, or null (it plays where it did before). */
@@ -334,6 +395,8 @@ export const ROLE_SPOT: Partial<Record<StoryPlaceId, Record<string, string>>> = 
   "den-corner": { kitman: "bag" },
   "cage-pitch": { legend: "gate", pal: "gate" },
   "town-mural": { fan: "wall" },
+  "old-club-room": { legend: "board" },
+  "legends-lounge": { legend: "table", host: "table" },
 };
 
 /** The spot for a person in a place: his role's own spot, else the place's first (the story's main person). */
