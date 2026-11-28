@@ -358,7 +358,10 @@ function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { event
   if (mode === "main") {
     for (let st = 0; st < 6; st++) if (seenStage[st]) stageQuiet[st].push(longest[st]);
     for (const t of tiersSeen) tierCareers.set(t, (tierCareers.get(t) ?? 0) + 1);
-  } else if (mode === "reach") for (const [id, run] of Object.entries(arcsOf(c))) if (run.done) reachEnds.set(`${id}:${run.done}`, (reachEnds.get(`${id}:${run.done}`) ?? 0) + 1);
+  } else if (mode === "reach") {
+    reachStarted.clear();
+    for (const [id, run] of Object.entries(arcsOf(c))) { reachStarted.add(id); if (run.done) reachEnds.set(`${id}:${run.done}`, (reachEnds.get(`${id}:${run.done}`) ?? 0) + 1); }
+  }
   for (const [id, run] of Object.entries(mode === "main" ? arcsOf(c) : {})) {
     arcsStarted++;
     if (run.done) arcEnds.set(`${id}:${run.done}`, (arcEnds.get(`${id}:${run.done}`) ?? 0) + 1);
@@ -426,6 +429,8 @@ function chainOf(a: LifeArc): LifeArc[] {
 // 28 Nov 2026: a very-rare story's narrow ending, the-flood "the-bucket-night", fell just past 60
 // when unrelated ending effects moved the dice). Costs nothing once every ending is seen.
 const REACH_TRIES = 150;
+/** The stories that started in the reach career just played. */
+const reachStarted = new Set<string>();
 // REACH_ONLY=arc-a,arc-b: the reach pass plays only for these stories (a quick look at one story's
 // endings while writing it; the full soak is still the check).
 const REACH_ONLY = process.env.REACH_ONLY?.split(",").map((x) => x.trim()).filter(Boolean);
@@ -456,7 +461,7 @@ if (process.env.REACH !== "0") {
       const score = need.filter((x) => chainOf(x).every((y) => inCareer(y, p))).length - blockers;
       if (score > bestN) { bestN = score; best = p.lastName; }
     }
-    for (const x of need) if (chainOf(x).every((y) => inCareer(y, { firstName: "Soak", lastName: best, startYear: 2027 }))) reachTries.set(x.id, (reachTries.get(x.id) ?? 0) + 1);
+    const held = need.filter((x) => chainOf(x).every((y) => inCareer(y, { firstName: "Soak", lastName: best, startYear: 2027 })));
     if (!best) { reachTries.set(target.id, REACH_TRIES); continue; }
     const before = new Set([...reachEnds.keys()]);
     // A late-career story gets a player who starts at 20 (career numbers 3, 7, 11 ... start at 20),
@@ -469,6 +474,10 @@ if (process.env.REACH !== "0") {
     check(r.lifeBytes < LIFE_BLOCK_LIMIT, `the life block passed ${LIFE_BLOCK_LIMIT / 1000} KB (reach pass)`);
     maxLife = Math.max(maxLife, r.lifeBytes);
     for (const key of reachEnds.keys()) if (!before.has(key) && !arcEnds.has(key)) reachFor.set(key.split(":")[0], (reachFor.get(key.split(":")[0]) ?? 0) + 1);
+    // A try counts in full only when the story really started in that career (job C2, 28 Nov 2026):
+    // a late or rare story often doesn't start in a career that holds it, and the old count gave up
+    // on its endings after a handful of real plays, so which ending was missed moved with the dice.
+    for (const x of held) reachTries.set(x.id, (reachTries.get(x.id) ?? 0) + (reachStarted.has(x.id) ? 1 : 0.5));
     reachCareers++;
   }
 }
