@@ -75,6 +75,10 @@ BEATS = {
     "the-scout": ("cs-bench", "walkout", "coach", "The man in the stand", "The under-18s on a Wednesday night. Up in the stand, a man in a big club's coat with a notebook on his knee.", "You stop looking at him after the first five minutes. Nearly."),
     "your-first-coach": ("cs-tunnel", "walkout", "dad", "The whistle", "The walk-out. In the front row an old man in a flat cap with a whistle on a bootlace round his neck, stood up for you.", "Your dad is next to him, holding his arm."),
     "the-crumble": ("cs-canteen", "arrive:training", "canteen", "The last bowl", "Monday dinner. On the counter, one bowl of crumble with a tea towel over it and your name on a bit of paper.", "{canteen.short} pushes it across without a word."),
+    # job C2's last-season stories (job K, 28 Nov 2026: the book needs 60 standalone beats, 1 in 4)
+    "the-kit-mans-goodbye": ("cs-drive-past", "arrive:training", "kitman", "Your first club", "On the way in you take the long road, past your first club. The kit room light is on. It's half six in the morning.", "You don't stop. You count the windows to his, the way you used to."),
+    "your-last-derby": ("cs-car-park", "arrive:training", "rival", "Their colours", "Derby week. A car in their colours is parked across two spaces at the gate. On the dash: a programme from your first derby, his face and yours on the front.", "Security says he left it for you. He didn't leave a note. He didn't need to."),
+    "the-last-away-trip": ("cs-car-park", "arrive:training", "lad", "Five in the morning", "Five in the morning. The coach is already running in the car park, lights on, the driver with a flask. {lad.short} is first there, sat on his bag in the dark.", "He stands up when he sees your car, like you're the gaffer. You're not. Not yet."),
 }
 
 

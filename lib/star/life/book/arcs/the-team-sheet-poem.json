@@ -569,7 +569,8 @@
           "who": "host",
           "line": "\"The bookshop sold out of page forty-one. That is the whole book, but still. {host.signoff}\""
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You read his last line, not yours, because you never sent one. It's better than anything you'd have written. He says so, kindly.",
@@ -595,7 +596,8 @@
         "book": {
          "tag": "a-poem-about-you",
          "strength": 2
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -626,7 +628,8 @@
         "arc": {
          "end": "the-poem"
         },
-        "book": "a-poem-about-you"
+        "book": "a-poem-about-you",
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "You post a shirt. The poem ends with his line. It's about rain.",
@@ -649,7 +652,8 @@
         "book": {
          "tag": "a-poem-about-you",
          "strength": 2
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -683,7 +687,8 @@
         ],
         "arc": {
          "end": "no-line"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

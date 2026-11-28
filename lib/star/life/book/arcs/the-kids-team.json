@@ -395,7 +395,8 @@
          "set": {
           "kit": 1
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -433,7 +434,8 @@
          "set": {
           "kit": 2
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -454,7 +456,8 @@
          "set": {
           "kit": 0
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

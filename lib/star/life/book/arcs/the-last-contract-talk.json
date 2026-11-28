@@ -526,7 +526,8 @@
         "arc": {
          "end": "the-other-side"
         },
-        "book": "the-coaching-tracksuit"
+        "book": "the-coaching-tracksuit",
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He gives you a tracksuit with your initials on. It's a size too big. {coach.short} says it'll fit when you've stopped running.",
@@ -557,7 +558,8 @@
         "book": {
          "tag": "the-coaching-tracksuit",
          "strength": 2
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -588,7 +590,8 @@
         ],
         "arc": {
          "end": "the-door"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "\"Your call.\" He means it. He walks you to your car, which he has never done.",
@@ -611,7 +614,8 @@
         ],
         "arc": {
          "end": "the-door"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

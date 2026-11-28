@@ -385,7 +385,8 @@
          "set": {
           "swap": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -410,7 +411,8 @@
         },
         "promiseBroken": [
          "p-swap"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        },
        {
         "text": "A handshake, the long sort. He holds onto his shirt and you hold onto yours. Some things you keep.",
@@ -425,7 +427,8 @@
          "set": {
           "swap": 0
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -461,7 +464,8 @@
         },
         "promiseBroken": [
          "p-swap"
-        ]
+        ],
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "text": "You walk to their end and give your shirt to a boy in their colours. Half the end boos. The boy doesn't. {rival.short} laughs and shakes his head.",
@@ -486,7 +490,8 @@
          "set": {
           "swap": 2
          }
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        }
       ]
      }
@@ -706,6 +711,62 @@
    "hint": "A season on, a parcel from the other lot",
    "look": {
     "chip": "A season on"
+   }
+  },
+  {
+   "id": "your-last-derby-cs-seen",
+   "title": "Their colours",
+   "hint": "Their colours",
+   "after": {
+    "beat": "ld-1-photo",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-your-last-derby-cs-seen",
+    "title": "Their colours",
+    "category": "story",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Derby week. A car in their colours is parked across two spaces at the gate. On the dash: a programme from your first derby, his face and yours on the front."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Security says he left it for you. He didn't leave a note. He didn't need to.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
    }
   }
  ]

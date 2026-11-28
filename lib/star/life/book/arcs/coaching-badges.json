@@ -394,7 +394,8 @@
          "set": {
           "assess": "good"
          }
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -425,7 +426,8 @@
          "set": {
           "assess": "good"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -446,7 +448,8 @@
          "set": {
           "assess": "ok"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      },
