@@ -17,6 +17,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import Drive3D from "./Drive3D";
 import World3D from "./World3D";
+import TransitionClip from "./TransitionClip";
+import { transitionsOn } from "@/lib/star/transitions/flag";
 import { kitsOf } from "@/lib/star/kits";
 import { baseIdOf } from "@/lib/star/shopData";
 import { applyEffects } from "@/lib/star/dilemmas";
@@ -42,9 +44,16 @@ export interface DriveToTrainingProps {
   onFork: (f: ForkChoice) => void;
   /** Back out of the compound without driving (the corner pill's long way round is "Drive home"). */
   onBack: () => void;
+  /**
+   * The transition clip from the garden (Settings → "Transition clips", lib/star/transitions): you walk to your
+   * car and get in while the drive loads under it. Called when it has handed over.
+   */
+  clip?: () => void;
 }
 
-export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack }: DriveToTrainingProps) {
+export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip }: DriveToTrainingProps) {
+  // getting out at your bay: the clip at the arrival's door moment (only while the setting is on, never after a skip)
+  const [bayClip, setBayClip] = useState<"waiting" | "playing" | "done">(() => (transitionsOn() ? "waiting" : "done"));
   const [stage, setStage] = useState<"in" | "compound" | "back">(start);
   const [arrival, setArrival] = useState<{ skipped: boolean } | null>(null);
   // the corner pills only once you are out of the car
@@ -94,6 +103,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="in">
         <Drive3D options={inOpts} onDone={(r) => { takeEffects(r.effects); setArrival({ skipped: r.skipped }); setStage("compound"); }} />
+        {clip && <TransitionClip career={career} kind="garden-car" onDone={() => clip()} />}
       </div>
     );
   }
@@ -106,7 +116,11 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   }
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="compound">
-      <World3D options={worldOpts} noStatus onGo={(p) => { if (p === "gym") onGym(); }} onArrival={(a) => { if (a.phase === "done" || a.phase === "out") setOut(true); }} />
+      <World3D options={worldOpts} noStatus onGo={(p) => { if (p === "gym") onGym(); }} onArrival={(a) => {
+        if (a.phase === "done" || a.phase === "out") setOut(true);
+        if (a.phase === "door" && bayClip === "waiting" && arrival && !arrival.skipped) setBayClip("playing");
+      }} />
+      {bayClip === "playing" && <TransitionClip career={career} kind="bay-out" noPlace onDone={() => setBayClip("done")} />}
       {out && <div style={{ position: "absolute", top: 12, left: 12, display: "flex", gap: 8, zIndex: 2 }}>
         <button data-drive-home onClick={() => setStage("back")} style={PILL}>‹ Drive home</button>
         <button data-drive-leave onClick={onBack} style={{ ...PILL, background: "rgba(8,10,16,.5)" }}>Training page</button>

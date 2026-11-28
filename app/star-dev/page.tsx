@@ -168,6 +168,7 @@ import CanvasMatch from "@/components/star/CanvasMatch";
 // The loading screens (Harry, 27 Nov 2026: "must match the section you're going into"): components/star/loading.
 import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
+import { transitionsOn } from "@/lib/star/transitions/flag";
 import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
@@ -312,6 +313,8 @@ const Training3D = lazyScreen(() => import("@/components/star/Training3D"), { fa
 const Gym3D = lazyScreen(() => import("@/components/star/Gym3D"), { fallback: loadingCover("gym") });
 // The drive to training and the compound (driving phase 2, 28 Nov 2026): only while its setting is on (drive3d/careerFlag.ts).
 const DriveToTraining = lazyScreen(() => import("@/components/star/DriveToTraining"), { fallback: loadingCover("drive") });
+// a transition clip over a place while it loads (lib/star/transitions; Settings → "Transition clips", off by default)
+const TransitionClip = lazyScreen(() => import("@/components/star/TransitionClip"));
 const Street3D = lazyScreen(() => import("@/components/star/Street3D"), { fallback: loadingCover("street") });
 const Barber3D = lazyScreen(() => import("@/components/star/Barber3D"), { fallback: loadingCover("street") });
 const AdvertShoot = lazyScreen(() => import("@/components/star/relgames/AdvertShoot"));
@@ -553,6 +556,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [gardenArrive, setGardenArrive] = useState<"shop" | "gate" | "casino" | "training" | "house" | "street">("gate");
   // the drive to training (only while its setting is on): where "drive-3d" opens, and whether the gym came from it
   const [driveStart, setDriveStart] = useState<"in" | "compound" | "back">("in");
+  // a transition clip on the way (Settings → "Transition clips", off by default: lib/star/transitions/flag.ts)
+  const [walkClip, setWalkClip] = useState<"garden-car" | "front-door" | null>(null);
   const [gymFromDrive, setGymFromDrive] = useState(false);
   /** Your 3D house was opened from the garden's door (its Back and front door lead back there). */
   const [homeFromGarden, setHomeFromGarden] = useState(false);
@@ -5114,6 +5119,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         key={driveStart}
         career={career}
         start={driveStart}
+        clip={walkClip === "garden-car" && driveStart === "in" ? () => setWalkClip(null) : undefined}
         onCareer={(c) => setCareer(c)}
         onGym={() => { setGymFromDrive(true); setPhase("gym-3d"); }}
         onBack={() => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); }}
@@ -5321,8 +5327,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         // The packed phone app has no casino: its doors stay shut (Mikey, 5 Nov 2026).
         onCasino={PACKED_APP ? undefined : () => { setGardenArrive("gate"); setPhase("casino-3d"); }}
         // the training gate: the drive to training while its setting is on (lib/star/drive3d/careerFlag.ts), else the pitch
-        onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}
-        onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setPhase("home-3d"); } : undefined}
+        onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}
+        onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setWalkClip(transitionsOn() ? "front-door" : null); setPhase("home-3d"); } : undefined}
         onPhone={phoneFrom3d && (() => { setGardenArrive("gate"); setHomeFromGarden(true); phoneFrom3d(); })}
         {...clockLink}
         // garden levels (only while their setting is on): a ride's horse energy, laps and best times
@@ -5335,6 +5341,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // The 3D phone is the same screen (one house, never reloaded): up in the Phone tab, put away into the house.
     const toGarden = () => { setHomeFromGarden(false); setGardenArrive("house"); setPhase("garden"); };
     return (
+      <>
       <HousePhone
         career={career}
         up={phone3dUp}
@@ -5361,6 +5368,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onPhone={phoneFrom3d}
         notice={lockNote ?? sponsorNote}
       />
+      {walkClip === "front-door" && career && <TransitionClip career={career} kind="front-door" onDone={() => setWalkClip(null)} />}
+      </>
     );
   }
   if (phase === "reputation") return <ReputationScreen career={career} onBack={handleBackToOwnership} />;
