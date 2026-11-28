@@ -53,6 +53,7 @@
   {
    "id": "glf-1-tee",
    "title": "The first tee",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-glf-1-tee",
@@ -128,7 +129,8 @@
          "set": {
           "path": "straight"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "lose": [
@@ -145,7 +147,8 @@
          "set": {
           "path": "lost"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "win": [
@@ -163,7 +166,8 @@
          "set": {
           "path": "won"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -186,6 +190,7 @@
   {
    "id": "glf-2-again",
    "title": "Again",
+   "stage": "3d",
    "after": {
     "beat": "glf-1-tee",
     "seasons": [
@@ -234,6 +239,10 @@
         ],
         "arc": {
          "end": "the-worst-pair"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
         }
        },
        {
@@ -284,6 +293,10 @@
         ],
         "arc": {
          "end": "the-worst-pair"
+        },
+        "book": {
+         "tag": "last-by-forty-shots",
+         "strength": 1
         },
         "snub": "sponsor"
        },

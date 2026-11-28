@@ -119,6 +119,7 @@
   {
    "id": "lyr-1-agent",
    "title": "The last year",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lyr-1-agent",
@@ -245,11 +246,13 @@
      }
     ]
    },
-   "hint": "Your agent has a plan for the last year"
+   "hint": "Your agent has a plan for the last year",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "lyr-2-kid",
    "title": "The barrier",
+   "stage": "3d",
    "after": {
     "beat": "lyr-1-agent",
     "weeks": [
@@ -380,6 +383,7 @@
   {
    "id": "lyr-3-january",
    "title": "January",
+   "stage": "phone",
    "after": {
     "beat": "lyr-1-agent",
     "weeks": [
@@ -466,7 +470,8 @@
          "set": {
           "gaffer": "stay"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ],
       "calm": [
@@ -479,7 +484,8 @@
          "set": {
           "gaffer": "agent"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "confident": [
@@ -492,7 +498,8 @@
          "set": {
           "gaffer": "offer"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "fiery": [
@@ -540,6 +547,8 @@
   {
    "id": "lyr-4-banner",
    "title": "The banner",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lyr-3-january",
     "seasons": [
@@ -587,7 +596,8 @@
         ],
         "arc": {
          "end": "said-it-out-loud"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "if": "arc.path=='leak'",
@@ -629,6 +639,10 @@
         ],
         "arc": {
          "end": "kept-them-guessing"
+        },
+        "book": {
+         "tag": "silence-is-money",
+         "strength": 1
         }
        }
       ]
@@ -675,6 +689,10 @@
         },
         "arc": {
          "end": "kept-them-guessing"
+        },
+        "book": {
+         "tag": "silence-is-money",
+         "strength": 1
         }
        }
       ]

@@ -50,6 +50,7 @@
   {
    "id": "kne-1",
    "title": "The stairs",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-kne-1",
@@ -185,6 +186,7 @@
   {
    "id": "kne-1d-deep",
    "title": "The stairs",
+   "stage": "3d",
    "after": {
     "beat": "kne-1",
     "weeks": [
@@ -261,7 +263,8 @@
          "set": {
           "deep": "work"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "laugh": [
@@ -271,7 +274,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "deny": [
@@ -287,7 +291,8 @@
          "set": {
           "deep": "deny"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -306,6 +311,7 @@
   {
    "id": "kne-2",
    "title": "Every morning",
+   "stage": "3d",
    "after": {
     "beat": "kne-1",
     "seasons": [

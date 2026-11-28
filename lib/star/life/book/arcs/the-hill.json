@@ -47,6 +47,8 @@
   {
    "id": "hll-1",
    "title": "Six times",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-hll-1",
@@ -203,6 +205,8 @@
   {
    "id": "hll-1d-deep",
    "title": "The board",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "hll-1",
     "weeks": [
@@ -279,7 +283,8 @@
          "set": {
           "deep": "run"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rub": [
@@ -295,7 +300,8 @@
          "set": {
           "deep": "rub"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "laugh": [
@@ -305,7 +311,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -324,6 +331,8 @@
   {
    "id": "hll-2",
    "title": "The hill again",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "hll-1",
     "seasons": [

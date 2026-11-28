@@ -45,6 +45,7 @@
   {
    "id": "yrp-1-first",
    "title": "The recorder",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-yrp-1-first",
@@ -116,7 +117,8 @@
          "set": {
           "path": "kind"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "slow": [
@@ -140,7 +142,8 @@
          "set": {
           "path": "kind"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "press": [
@@ -150,7 +153,8 @@
          "set": {
           "path": "press"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }
@@ -169,6 +173,7 @@
   {
    "id": "yrp-2-later",
    "title": "The first question",
+   "stage": "3d",
    "after": {
     "beat": "yrp-1-first",
     "seasons": [

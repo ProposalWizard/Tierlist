@@ -108,6 +108,8 @@
   {
    "id": "arm-1",
    "title": "The armband",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-arm-1",
@@ -268,6 +270,8 @@
   {
    "id": "arm-2",
    "title": "The toss",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "arm-1",
     "weeks": [
@@ -406,6 +410,8 @@
   {
    "id": "arm-3",
    "title": "Yours",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "arm-1",
     "seasons": [
@@ -459,7 +465,8 @@
         ],
         "arc": {
          "end": "the-armband"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        },
        {
         "text": "It's a new one. You wear it for the first game and forget to call anything at the toss.",
@@ -475,7 +482,8 @@
         ],
         "arc": {
          "end": "one-game"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -494,7 +502,8 @@
         ],
         "arc": {
          "end": "one-game"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

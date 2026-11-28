@@ -58,6 +58,7 @@
   {
    "id": "pet2-1-call",
    "title": "For a comment",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pet2-1-call",
@@ -238,11 +239,13 @@
      }
     ]
    },
-   "hint": "The tabloid wants a comment"
+   "hint": "The tabloid wants a comment",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "pet2-1b-sleep",
    "title": "Off the record",
+   "stage": "phone",
    "after": {
     "beat": "pet2-1-call",
     "weeks": [
@@ -319,7 +322,8 @@
          "set": {
           "mid": "open"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "Page nine on Sunday: \"STAR'S SLEEPLESS NIGHTS.\" Your name is in the first line.",
@@ -336,7 +340,8 @@
          "set": {
           "mid": "printed"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "press": [
@@ -346,7 +351,8 @@
          "set": {
           "mid": "press"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "cold": [
@@ -363,7 +369,8 @@
          "set": {
           "mid": "cold2"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -382,6 +389,7 @@
   {
    "id": "pet2-2-again",
    "title": "Another call",
+   "stage": "phone",
    "after": {
     "beat": "pet2-1-call",
     "seasons": [
@@ -437,6 +445,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         }
        },
        {
@@ -488,6 +500,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         }
        },
        {
@@ -523,6 +539,7 @@
   {
    "id": "pet2-3-last",
    "title": "His last piece",
+   "stage": "phone",
    "after": {
     "beat": "pet2-2-again",
     "seasons": [
@@ -596,6 +613,10 @@
         ],
         "arc": {
          "end": "the-sweets-story"
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         }
        },
        {
@@ -642,6 +663,10 @@
         ],
         "arc": {
          "end": "the-sweets-story"
+        },
+        "book": {
+         "tag": "forty-bags-of-cola-bottles",
+         "strength": 1
         },
         "snub": "tabloid"
        },

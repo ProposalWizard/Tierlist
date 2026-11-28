@@ -107,6 +107,7 @@
   {
    "id": "stg-1",
    "title": "The invite",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-stg-1",
@@ -235,11 +236,13 @@
      }
     ]
    },
-   "hint": "Your brother's stag do"
+   "hint": "Your brother's stag do",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "stg-2",
    "title": "Friday night",
+   "stage": "3d",
    "after": {
     "beat": "stg-1",
     "weeks": [
@@ -359,6 +362,7 @@
   {
    "id": "stg-3",
    "title": "The wedding photos",
+   "stage": "phone",
    "after": {
     "beat": "stg-1",
     "seasons": [
@@ -405,7 +409,8 @@
         ],
         "arc": {
          "end": "the-fountain"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        },
        {
         "if": "arc.home==1",
@@ -418,7 +423,8 @@
         ],
         "arc": {
          "end": "best-man"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        },
        {
         "text": "He points at the football. \"That's you.\" He means it nicely, nearly.",
@@ -430,7 +436,8 @@
         ],
         "arc": {
          "end": "missed-it"
-        }
+        },
+        "cutscene": "cs-legend-handshake"
        }
       ]
      },
@@ -457,7 +464,8 @@
         ],
         "arc": {
          "end": "the-fountain"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "if": "arc.home==1",
@@ -470,7 +478,8 @@
         ],
         "arc": {
          "end": "best-man"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "The next page is the wedding, and you're in all of those.",
@@ -482,7 +491,8 @@
         ],
         "arc": {
          "end": "missed-it"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

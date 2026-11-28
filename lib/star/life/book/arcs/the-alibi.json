@@ -60,6 +60,7 @@
   {
    "id": "ali-1-ask",
    "title": "Last night",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ali-1-ask",
@@ -233,6 +234,7 @@
   {
    "id": "ali-1b-truth",
    "title": "Where he was",
+   "stage": "3d",
    "after": {
     "beat": "ali-1-ask",
     "weeks": [
@@ -309,7 +311,8 @@
          "set": {
           "mid": "tell"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "keep": [
@@ -333,7 +336,8 @@
          "set": {
           "mid": "kept"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "cross": [
@@ -350,7 +354,8 @@
          "set": {
           "mid": "cross"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -373,6 +378,7 @@
   {
    "id": "ali-2-her",
    "title": "Her",
+   "stage": "3d",
    "after": {
     "beat": "ali-1-ask",
     "seasons": [
@@ -522,6 +528,7 @@
   {
    "id": "ali-3-dad",
    "title": "His dad",
+   "stage": "3d",
    "after": {
     "beat": "ali-2-her",
     "seasons": [

@@ -53,6 +53,7 @@
   {
    "id": "ppy-1",
    "title": "The vote",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ppy-1",
@@ -191,6 +192,7 @@
   {
    "id": "ppy-1d-deep",
    "title": "The trophy",
+   "stage": "3d",
    "after": {
     "beat": "ppy-1",
     "weeks": [
@@ -267,7 +269,8 @@
          "set": {
           "deep": "give"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "thanks": [
@@ -277,7 +280,8 @@
          "set": {
           "deep": "thanks"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rub": [
@@ -293,7 +297,8 @@
          "set": {
           "deep": "rub"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -313,6 +318,7 @@
   {
    "id": "ppy-2",
    "title": "The vote again",
+   "stage": "3d",
    "after": {
     "beat": "ppy-1",
     "seasons": [

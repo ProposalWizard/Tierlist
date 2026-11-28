@@ -63,6 +63,8 @@
   {
    "id": "toe-1-ask",
    "title": "His testimonial",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-toe-1-ask",
@@ -310,6 +312,7 @@
   {
    "id": "toe-2-later",
    "title": "The programme",
+   "stage": "phone",
    "after": {
     "beat": "toe-1-ask",
     "seasons": [
@@ -361,7 +364,9 @@
         ],
         "arc": {
          "end": "you-won"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout",
+        "unlock": "mode-testimonial"
        },
        {
         "if": "arc.path=='him'",
@@ -382,6 +387,11 @@
         ],
         "arc": {
          "end": "he-won"
+        },
+        "cutscene": "cs-testimonial-walkout",
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
         }
        },
        {
@@ -402,7 +412,8 @@
         ],
         "arc": {
          "end": "no-show"
-        }
+        },
+        "cutscene": "cs-testimonial-walkout"
        }
       ]
      },
@@ -430,7 +441,9 @@
         ],
         "arc": {
          "end": "you-won"
-        }
+        },
+        "cutscene": "cs-drive-call",
+        "unlock": "mode-testimonial"
        },
        {
         "if": "arc.path=='him'",
@@ -451,6 +464,11 @@
         ],
         "arc": {
          "end": "he-won"
+        },
+        "cutscene": "cs-drive-call",
+        "book": {
+         "tag": "the-programme",
+         "strength": 2
         }
        },
        {
@@ -471,7 +489,8 @@
         ],
         "arc": {
          "end": "no-show"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }

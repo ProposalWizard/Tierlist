@@ -102,6 +102,7 @@
   {
    "id": "job-1",
    "title": "The offer",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-job-1",
@@ -247,6 +248,7 @@
   {
    "id": "job-2",
    "title": "Sunday",
+   "stage": "3d",
    "after": {
     "beat": "job-1",
     "weeks": [
@@ -354,6 +356,7 @@
   {
    "id": "job-3",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "job-1",
     "seasons": [
@@ -400,7 +403,8 @@
         ],
         "arc": {
          "end": "four-hours"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "if": "arc.path=='stay'",
@@ -413,7 +417,8 @@
         ],
         "arc": {
          "end": "she-stayed"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "You talk about the summer, and it becomes a talk about the boxes, and then about everything.",
@@ -425,7 +430,8 @@
         ],
         "arc": {
          "end": "the-motorway"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -445,7 +451,8 @@
         ],
         "arc": {
          "end": "four-hours"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "if": "arc.path=='stay'",
@@ -465,7 +472,8 @@
         ],
         "arc": {
          "end": "she-stayed"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You leave it, and so does she, for good.",
@@ -477,7 +485,8 @@
         ],
         "arc": {
          "end": "the-motorway"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

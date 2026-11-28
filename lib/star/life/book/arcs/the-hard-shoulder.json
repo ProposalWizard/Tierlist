@@ -55,6 +55,7 @@
   {
    "id": "hsh-1",
    "title": "Junction twelve",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsh-1",
@@ -128,7 +129,8 @@
          "set": {
           "path": "taxis"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "minibus": [
@@ -159,7 +161,8 @@
          "set": {
           "path": "minibus"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "wait": [
@@ -172,7 +175,8 @@
          "set": {
           "path": "wait"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -196,6 +200,7 @@
   {
    "id": "hsh-2",
    "title": "The same coach",
+   "stage": "3d",
    "after": {
     "beat": "hsh-1",
     "seasons": [
@@ -291,6 +296,62 @@
     ]
    },
    "hint": "A season on, the same coach"
+  },
+  {
+   "id": "the-hard-shoulder-cs-seen",
+   "title": "Behind the coach",
+   "hint": "Behind the coach",
+   "after": {
+    "beat": "hsh-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-call",
+   "event": {
+    "id": "arc-the-hard-shoulder-cs-seen",
+    "title": "Behind the coach",
+    "category": "story",
+    "place": "driving:motorway",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The team coach on the hard shoulder, hazards going. You're three cars behind it with two of the lads, and the gaffer's on the phone."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You put your foot down.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
   }
  ]
 }

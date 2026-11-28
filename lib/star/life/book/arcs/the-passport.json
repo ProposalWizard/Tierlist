@@ -55,6 +55,7 @@
   {
    "id": "psp-1-taxi",
    "title": "Gate closing",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-psp-1-taxi",
@@ -163,6 +164,7 @@
   {
    "id": "psp-1d-deep",
    "title": "The hotel",
+   "stage": "3d",
    "after": {
     "beat": "psp-1-taxi",
     "weeks": [
@@ -239,7 +241,8 @@
          "set": {
           "deep": "shirt"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "stop": [
@@ -255,7 +258,8 @@
          "set": {
           "deep": "stop"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "join": [
@@ -271,7 +275,8 @@
          "set": {
           "deep": "join"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -294,6 +299,7 @@
   {
    "id": "psp-2-again",
    "title": "The same airport",
+   "stage": "3d",
    "after": {
     "beat": "psp-1-taxi",
     "seasons": [

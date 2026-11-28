@@ -57,6 +57,8 @@
   {
    "id": "hdr-1-tea",
    "title": "Half time",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-hdr-1-tea",
@@ -213,6 +215,8 @@
   {
    "id": "hdr-2-again",
    "title": "Half time again",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "hdr-1-tea",
     "seasons": [
@@ -253,7 +257,8 @@
         },
         "arc": {
          "end": "spoke-up"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "You speak up. The gaffer looks surprised. \"Where was this last year?\"",
@@ -262,7 +267,8 @@
         },
         "arc": {
          "end": "the-tea-stain"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -293,7 +299,8 @@
         ],
         "arc": {
          "end": "spoke-up"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "The tea hits the wall. Right next to the old stain.",
@@ -308,7 +315,8 @@
         ],
         "arc": {
          "end": "the-tea-stain"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

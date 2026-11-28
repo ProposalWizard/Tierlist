@@ -102,6 +102,7 @@
   {
    "id": "cso-1",
    "title": "A private word",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cso-1",
@@ -235,6 +236,7 @@
   {
    "id": "cso-2",
    "title": "Tuesday",
+   "stage": "3d",
    "after": {
     "beat": "cso-1",
     "weeks": [
@@ -318,7 +320,8 @@
          "set": {
           "truth": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "soft": [
@@ -334,7 +337,8 @@
          "set": {
           "truth": 0
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "drive": [
@@ -353,7 +357,8 @@
         },
         "promiseBroken": [
          "p-the-truth"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -376,6 +381,7 @@
   {
    "id": "cso-3",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "cso-1",
     "seasons": [

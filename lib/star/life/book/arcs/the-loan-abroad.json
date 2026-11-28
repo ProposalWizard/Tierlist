@@ -68,6 +68,7 @@
   {
    "id": "lab-1-call",
    "title": "Sunshine",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lab-1-call",
@@ -201,11 +202,13 @@
      }
     ]
    },
-   "hint": "Your agent has an offer from abroad"
+   "hint": "Your agent has an offer from abroad",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "lab-2-mum",
    "title": "Mum",
+   "stage": "phone",
    "after": {
     "beat": "lab-1-call",
     "weeks": [
@@ -311,6 +314,8 @@
   {
    "id": "lab-3-gaffer",
    "title": "The gaffer",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lab-1-call",
     "weeks": [
@@ -395,7 +400,8 @@
          "set": {
           "gaffer": "stay"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "listening": [
@@ -408,7 +414,8 @@
          "set": {
           "gaffer": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "deal": [
@@ -435,7 +442,8 @@
          "set": {
           "gaffer": "deal"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "go": [
@@ -483,6 +491,7 @@
   {
    "id": "lab-4-postcard",
    "title": "A postcard",
+   "stage": "phone",
    "after": {
     "beat": "lab-3-gaffer",
     "seasons": [

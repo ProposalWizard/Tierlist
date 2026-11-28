@@ -61,6 +61,7 @@
   {
    "id": "rag-1-invoice",
    "title": "The fountain invoice",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-rag-1-invoice",
@@ -128,7 +129,8 @@
          "set": {
           "path": "meet"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "cover": [
@@ -149,7 +151,8 @@
          "set": {
           "path": "cover"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "leave": [
@@ -165,7 +168,8 @@
          "set": {
           "path": "leave"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -183,11 +187,13 @@
      }
     ]
    },
-   "hint": "The reporter has an invoice from your agent's party"
+   "hint": "The reporter has an invoice from your agent's party",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "rag-2-after",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "rag-1-invoice",
     "seasons": [

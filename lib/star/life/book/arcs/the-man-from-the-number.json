@@ -55,6 +55,7 @@
   {
    "id": "mfn-1-gate",
    "title": "By the gate",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mfn-1-gate",
@@ -152,6 +153,7 @@
   {
    "id": "mfn-2-talk",
    "title": "The academy talk",
+   "stage": "3d",
    "after": {
     "beat": "mfn-1-gate",
     "seasons": [
@@ -205,7 +207,8 @@
         ],
         "arc": {
          "end": "five-minutes"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He sees you at the back and does the whole talk without looking your way.",
@@ -224,7 +227,8 @@
         ],
         "arc": {
          "end": "the-gate-shut"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -247,7 +251,8 @@
         ],
         "arc": {
          "end": "five-minutes"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You hear it was good. You stay in the gym.",
@@ -266,7 +271,8 @@
         ],
         "arc": {
          "end": "the-gate-shut"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

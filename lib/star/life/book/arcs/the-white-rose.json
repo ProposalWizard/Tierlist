@@ -1,0 +1,910 @@
+{
+ "id": "arc-the-white-rose",
+ "title": "The white rose",
+ "owner": "host",
+ "summary": "A European night in Madrid. The night before, a club legend in a black tie brings a white rose to the hotel: it goes on the old bench in the away dressing room, before kick-off. Not after. Seasons on, a letter comes with a Madrid postmark.",
+ "size": "big",
+ "about": {
+  "who": [
+   "the other club's legend",
+   "mum"
+  ],
+  "tone": [
+   "grave",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.5,
+  "careers": 0.03,
+  "tier": "legendary",
+  "stage": "peak",
+  "when": [
+   "europe",
+   "opponent:real-madrid"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "host",
+   "pick": "legend",
+   "club": "real-madrid"
+  },
+  {
+   "slot": "mum",
+   "pick": "mum"
+  }
+ ],
+ "vars": {
+  "rose": "none",
+  "tie": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "on-the-bench",
+   "title": "On the bench",
+   "text": "You laid the white rose on the old bench before kick-off. It's framed by your stairs, and a man in a black tie checks the bench for you."
+  },
+  {
+   "id": "the-lads-rose",
+   "title": "The lad's rose",
+   "text": "You gave the white rose to the youngest lad to lay down. Years on, he carried one himself."
+  },
+  {
+   "id": "pressed",
+   "title": "Pressed",
+   "text": "You kept the white rose. It's pressed flat in a dictionary at your mum's, under R."
+  },
+  {
+   "id": "no-rose",
+   "title": "No flower",
+   "text": "You turned the white rose down. He wrote anyway: next time, take the flower."
+  }
+ ],
+ "promises": {
+  "p-bench": {
+   "id": "p-bench",
+   "to": "host",
+   "text": "Put {host.short}'s rose on the old bench before kick-off",
+   "due": {
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "keptBy": {
+    "beat": "wr-2-bench",
+    "ends": [
+     "lay",
+     "lad"
+    ]
+   },
+   "dueText": "Before kick-off",
+   "kept": {
+    "text": "You said before kick-off, and it was before kick-off.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd put the rose on the bench.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": -8
+     }
+    ],
+    "remember": [
+     {
+      "slot": "host",
+      "tag": "broke-the-bench-promise",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "wr-1-lobby",
+   "title": "The man in the black tie",
+   "n": 1,
+   "event": {
+    "id": "arc-wr-1-lobby",
+    "title": "The man in the black tie",
+    "category": "club",
+    "place": "away:hotel",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The team hotel, the night before. A man in a black tie is waiting in the lobby with one white rose in cellophane. The night porter calls him señor and stands up straight when he talks.",
+     "{if book('dads-notebooks')}Your dad's first notebook has a page for this ground. You were nine. He drew the stadium off the telly, badly.{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "host",
+       "say": [
+        "\"{host.name}. Eleven years in the middle of their midfield. Every visiting captain gets a white rose from us, the night before. It goes on the old bench in your dressing room, before kick-off.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why the bench?\"",
+         "tone": "humble",
+         "goto": "n2"
+        },
+        {
+         "id": "take",
+         "label": "Take the rose.",
+         "tone": "calm",
+         "goto": "n3"
+        },
+        {
+         "id": "no",
+         "label": "\"Not one for flowers, mate. Thanks, though.\"",
+         "tone": "cold",
+         "end": "refused"
+        }
+       ]
+      },
+      "n2": {
+       "who": "host",
+       "say": [
+        "\"The last time your club came here, I played. We lost. Your captain put his rose on that bench and I watched him do it. Thirty years, and I still think about that bench.\""
+       ],
+       "replies": [
+        {
+         "id": "bench",
+         "label": "\"I'll put it on the bench before kick-off.\"",
+         "tone": "humble",
+         "end": "bench",
+         "promise": "p-bench"
+        },
+        {
+         "id": "keep",
+         "label": "\"I'll keep it safe till after.\"",
+         "tone": "calm",
+         "end": "keep"
+        },
+        {
+         "id": "no2",
+         "label": "\"We don't really do that sort of thing.\"",
+         "tone": "cold",
+         "end": "refused"
+        },
+        {
+         "id": "quiet",
+         "label": "Take it and say nothing.",
+         "silent": true,
+         "end": "keep"
+        }
+       ]
+      },
+      "n3": {
+       "who": "host",
+       "say": [
+        "He holds onto the stem a second longer than he needs to. \"Before kick-off. Not after. After is too late.\""
+       ],
+       "replies": [
+        {
+         "id": "bench3",
+         "label": "\"Before kick-off. I'll do it.\"",
+         "tone": "brave",
+         "end": "bench",
+         "promise": "p-bench"
+        },
+        {
+         "id": "keep3",
+         "label": "\"I'll see how I feel.\"",
+         "tone": "calm",
+         "end": "keep"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "bench": [
+       {
+        "text": "He nods once, like a referee giving a goal. \"Good. I will be in the doorway. I am not allowed in the doorway.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "promised-the-bench",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "promised"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ],
+      "keep": [
+       {
+        "text": "\"Safe is good.\" He straightens the cellophane. \"Water it. It is a long way home.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "kept"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ],
+      "refused": [
+       {
+        "text": "\"Of course.\" He puts the rose back inside his coat. He doesn't look offended. He looks like a man who has seen it before.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -6,
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "turned-down-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "refused"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "real-madrid"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "A man is waiting in the hotel lobby with a rose"
+  },
+  {
+   "id": "wr-2-bench",
+   "title": "The old bench",
+   "after": {
+    "beat": "wr-1-lobby",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-wr-2-bench",
+    "title": "The old bench",
+    "category": "club",
+    "place": "stadium:dressing-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The away dressing room. Along the back wall is an old wooden bench, older than the stadium round it, with a brass plate nobody can read any more.",
+     "{host.short} is in the doorway in his black tie. He isn't supposed to be. Nobody asks him to move."
+    ],
+    "choices": [
+     {
+      "id": "lay",
+      "label": "Lay the rose on the bench.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.rose=='refused'",
+        "text": "He has another rose in his coat. Of course he has. He hands it over without a word, and you lay it down.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "laid-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "bench"
+         }
+        }
+       },
+       {
+        "text": "You lay it on the bench. {host.short} takes his hat off. The lads go quiet for a second without knowing why.",
+        "effects": {
+         "team": 4,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "laid-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "bench"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "bag",
+      "label": "It's in your wash bag. Leave it there.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.rose=='promised'",
+        "text": "He looks at the bench, then at you. \"After is too late,\" he says, and goes.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -10,
+          "respect": -8,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "left-the-bench-empty",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "kept"
+         }
+        },
+        "promiseBroken": [
+         "p-bench"
+        ]
+       },
+       {
+        "if": "arc.rose=='refused'",
+        "text": "You'd turned his rose down. The bench stays bare. He looks at it for a long time before he goes.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "left-the-bench-bare",
+          "strength": 2
+         }
+        ]
+       },
+       {
+        "text": "He sees the bench is bare and says nothing. Your rose stays in the bag with your shin pads.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "kept"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "label": "Give it to the youngest lad to put down.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.rose=='refused'",
+        "text": "You've no rose to give him. You turned it down. The lad asks what the bench is for, and you tell him, and he looks at you like you've let somebody down.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "respect": -2
+         }
+        ]
+       },
+       {
+        "text": "The lad is nineteen and terrified. He puts it down like it might go off. {host.short} shakes his hand, not yours.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "gave-the-rose-to-the-lad",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "rose": "gave"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "real-madrid"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "The rose and the old bench, before kick-off"
+  },
+  {
+   "id": "wr-3-tunnel",
+   "title": "The tie",
+   "after": {
+    "beat": "wr-2-bench",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-wr-3-tunnel",
+    "title": "The tie",
+    "category": "club",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "After the game, in the tunnel. {host.short} is by the wall of old photographs, black tie still done up to the top button."
+    ],
+    "choices": [
+     {
+      "id": "swap",
+      "label": "\"Swap shirts? You've only got a tie.\"",
+      "tone": "reckless",
+      "outcomes": [
+       {
+        "text": "He laughs for the first time. He undoes the tie and loops it round your neck. \"I have a drawer of them. Wear it to your last match.\"",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "took-my-tie",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "tie": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "shake",
+      "label": "Shake his hand.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "His hand is dry and very strong. \"Good. Now you have been here.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "respect": 3
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "real-madrid"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "He's waiting in the tunnel after the game"
+  },
+  {
+   "id": "wr-4-letter",
+   "title": "A letter from Madrid",
+   "after": {
+    "beat": "wr-2-bench",
+    "seasons": [
+     1,
+     3
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-wr-4-letter",
+    "title": "A letter from Madrid",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A thick envelope with a Madrid postmark and your name written in fountain pen.",
+     "{if arc.rose=='bench'}Inside, a white rose pressed flat between two bits of card, and a photo of the old bench with yours on it.{/if}",
+     "{if arc.rose=='gave'}Inside, a pressed rose and a photo of your young lad, captain of the under-21s now, with a white rose in his hand.{/if}",
+     "{if arc.rose=='kept'}Inside, a note: 'Did you water it?'{/if}",
+     "{if arc.rose=='refused'}Inside, no rose. A team sheet from the night, with one line on the back.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "frame",
+      "label": "Frame what's inside.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.rose=='bench'",
+        "text": "It goes on the wall by the stairs. Underneath, in his writing: the date, and \"before kick-off\".",
+        "effects": {
+         "reputation": 6,
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "framed-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-the-bench"
+        },
+        "book": {
+         "tag": "white-rose",
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"The bench still has your rose on it. I checked on Sunday. {host.signoff}\""
+         }
+        },
+        "unlock": "cs-legend-handshake"
+       },
+       {
+        "if": "arc.rose=='gave'",
+        "text": "You frame both: the rose, and the lad holding his. He rings you when he sees it on your feed.",
+        "effects": {
+         "team": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "the-lad-had-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-lads-rose"
+        },
+        "book": "white-rose",
+        "unlock": "cs-legend-handshake"
+       },
+       {
+        "if": "arc.rose=='refused'",
+        "text": "The line says: \"Next time, take the flower.\" You frame the team sheet. People ask about it and you tell them the truth.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "framed-my-team-sheet",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "no-rose"
+        },
+        "book": {
+         "tag": "the-flower-you-didnt-take",
+         "strength": 3
+        }
+       },
+       {
+        "text": "You've still got the rose, flat inside a book at your mum's. You send him a photo of it. {if arc.tie==1}You're wearing the tie in the photo.{/if}",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "kept-the-madrid-rose",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "pressed"
+        },
+        "book": {
+         "tag": "white-rose",
+         "strength": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "write",
+      "label": "Write back, by hand.",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "if": "arc.rose=='bench'",
+        "text": "You write two pages. You've never written two pages of anything. His reply comes in a week: a photo of the bench, and of your letter on it.",
+        "effects": {
+         "reputation": 6
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "framed-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-the-bench"
+        },
+        "book": "white-rose",
+        "unlock": "cs-legend-handshake"
+       },
+       {
+        "if": "arc.rose=='gave'",
+        "text": "You write about the lad. He writes back about the lad. You are both old men about it, already.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "the-lad-had-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-lads-rose"
+        },
+        "book": "white-rose",
+        "unlock": "cs-legend-handshake"
+       },
+       {
+        "if": "arc.rose=='refused'",
+        "text": "You write and say sorry about the flower. His answer is one line: \"Next time.\" You keep it in a drawer.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "said-sorry-for-the-rose",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "no-rose"
+        },
+        "book": {
+         "tag": "the-flower-you-didnt-take",
+         "strength": 2
+        }
+       },
+       {
+        "text": "You tell him the rose made it home. It did. Your mum put it in a dictionary under R.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         },
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "kept-the-madrid-rose",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "pressed"
+        },
+        "book": {
+         "tag": "white-rose",
+         "strength": 2
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "real-madrid"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "Seasons later, a letter with a Madrid postmark",
+   "look": {
+    "chip": "Seasons later"
+   }
+  }
+ ]
+}

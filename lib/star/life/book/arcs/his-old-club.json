@@ -56,6 +56,7 @@
   {
    "id": "occ-1-ask",
    "title": "His old club",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-occ-1-ask",
@@ -225,6 +226,7 @@
   {
    "id": "occ-1b-shares",
    "title": "A fiver a share",
+   "stage": "phone",
    "after": {
     "beat": "occ-1-ask",
     "weeks": [
@@ -304,7 +306,8 @@
          "set": {
           "mid": "shares"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "one": [
@@ -321,7 +324,8 @@
          "set": {
           "mid": "one"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -338,7 +342,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -361,6 +366,8 @@
   {
    "id": "occ-2-again",
    "title": "Same fixture",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "occ-1-ask",
     "seasons": [
@@ -425,6 +432,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]
@@ -479,6 +490,7 @@
   {
    "id": "occ-3-home",
    "title": "Going home",
+   "stage": "3d",
    "after": {
     "beat": "occ-2-again",
     "seasons": [
@@ -580,6 +592,10 @@
         ],
         "arc": {
          "end": "respect-in-the-away-end"
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]
@@ -634,6 +650,10 @@
         ],
         "arc": {
          "end": "respect-in-the-away-end"
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]

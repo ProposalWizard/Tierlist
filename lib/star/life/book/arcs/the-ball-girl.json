@@ -47,6 +47,8 @@
   {
    "id": "bbo-1-throw",
    "title": "The throw",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-bbo-1-throw",
@@ -168,6 +170,7 @@
   {
    "id": "bbo-1d-deep",
    "title": "The letter from her school",
+   "stage": "phone",
    "after": {
     "beat": "bbo-1-throw",
     "weeks": [
@@ -244,7 +247,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "write": [
@@ -260,7 +264,8 @@
          "set": {
           "deep": "write"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "bin": [
@@ -271,7 +276,8 @@
           "deep": "bin"
          }
         },
-        "snub": "kidfan"
+        "snub": "kidfan",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -290,6 +296,7 @@
   {
    "id": "bbo-2-again",
    "title": "Quick hands",
+   "stage": "3d",
    "after": {
     "beat": "bbo-1-throw",
     "seasons": [

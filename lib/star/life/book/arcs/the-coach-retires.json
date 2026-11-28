@@ -119,6 +119,7 @@
   {
    "id": "cre-1-news",
    "title": "Thirty years",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cre-1-news",
@@ -239,6 +240,8 @@
   {
    "id": "cre-2-drill",
    "title": "His drill",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "cre-1-news",
     "weeks": [
@@ -493,6 +496,7 @@
   {
    "id": "cre-3-last",
    "title": "The last session",
+   "stage": "3d",
    "after": {
     "beat": "cre-1-news",
     "weeks": [
@@ -539,7 +543,8 @@
          "set": {
           "last": "clapped"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -564,7 +569,8 @@
          "set": {
           "last": "drill"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -589,7 +595,8 @@
          "set": {
           "last": "speech"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -645,6 +652,7 @@
   {
    "id": "cre-4-stand",
    "title": "In the stand",
+   "stage": "3d",
    "after": {
     "beat": "cre-3-last",
     "seasons": [
@@ -687,7 +695,8 @@
         },
         "arc": {
          "end": "his-drill"
-        }
+        },
+        "unlock": "drill-coachs-drill"
        },
        {
         "if": "arc.last=='speech'",
@@ -708,7 +717,8 @@
         ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "speech-on-her-fridge"
        },
        {
         "text": "He waves back. He's wet. He looks happy.",
@@ -758,7 +768,8 @@
         ],
         "arc": {
          "end": "his-drill"
-        }
+        },
+        "unlock": "drill-coachs-drill"
        },
        {
         "if": "arc.last=='speech'",
@@ -779,7 +790,8 @@
         ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "speech-on-her-fridge"
        },
        {
         "text": "You hear him behind the dugout all game. It's like he never left.",
@@ -812,6 +824,62 @@
     ]
    },
    "hint": "A season on, a face in the stand"
+  },
+  {
+   "id": "the-coach-retires-cs-seen",
+   "title": "The last session",
+   "hint": "The last session",
+   "after": {
+    "beat": "cre-1-news",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-guard-of-honour",
+   "event": {
+    "id": "arc-the-coach-retires-cs-seen",
+    "title": "The last session",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "His last session. The squad lines up at the gate either side of the path and claps {coach.short} off the training ground."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He walks it without looking at anyone, the way he'd want.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   }
   }
  ]
 }
