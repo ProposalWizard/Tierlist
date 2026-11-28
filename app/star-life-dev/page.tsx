@@ -18,6 +18,9 @@
  * arc-the-gym-board, arc-keep-ups, arc-the-race, and job D2's arc-legends-boots,
  * arc-head-tennis, arc-the-charity-match, arc-the-karting, arc-the-lift,
  * arc-wednesday-fives); &beat=<beat id> opens the beat with the game in it.
+ * Story places and builds (job N, components/star/life/StoryWorldPanel.tsx): ?place=<id> opens a 3D story
+ * place (&time=, &moment=, &spot=1, &bare=1), ?kart=story|track the karting race (&bot=0..1), ?offer=<id> a
+ * build offer's card.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
@@ -60,6 +63,7 @@ import { questLog, arcsOf, arcMoment, openBeat } from "@/lib/star/life/arcs";
 import { arcById } from "@/lib/star/life/arcBook";
 import { autoBeat, cardLive, diceActivity, nodeLive } from "@/lib/star/life/talk";
 import { promiseList } from "@/lib/star/life/promises";
+import StoryWorldPanel from "@/components/star/life/StoryWorldPanel";
 
 type View =
   | { kind: "people" }
@@ -523,6 +527,7 @@ export default function LifeTestPage() {
                 <Pill on={diceOk} onClick={() => setDiceOk(!diceOk)}>Show &quot;Roll it instead&quot; on the drill</Pill>
                 <Note>{career.player.club} · age {career.player.age} · season {career.season} week {career.week}. {(() => { const r = arcsOf(career)["arc-hundred-balls"]; return r ? `Best ${r.v.best}, nights ${r.v.nights}, clock ${r.k["den-retires"] ?? "-"}/3${r.done ? `, ended: ${r.done}` : ""}.` : "Not started."; })()}</Note>
               </Panel>
+              <StoryWorldPanel career={career} setCareer={(c) => setCareer(c)} storyView={story.view} toast={toast} />
               <Panel title="How each talk is shown" note="3D · phone · game screens (job H)">
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   <Btn main onClick={() => story.act.openAt("arc-left-back", "oop-1-ask")}>Left back: the tactics board</Btn>

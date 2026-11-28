@@ -8,7 +8,7 @@
  *     for your first tap, and untouched after it, it hits the grass at 0; her count is seeded and inside its range.
  *  5. The dice give each mode a result the story can read.
  *  6. Job D2's six (D5-D10): the duel, head tennis, the charity match and five-a-side round the engine's
- *     kicks (lib/star/life/storyGames.ts); karting (kart.ts) and the drive (drive.ts) played by their bots.
+ *     kicks (lib/star/life/storyGames.ts); the drive (drive.ts) played by its bot. (Karting is job N's 3D race.)
  */
 import { ARCS, WAITING_ARCS } from "../../lib/star/life/arcBook.ts";
 import { sprintStart, sprintStep, sprintResult, sprintBot, type SprintSetup } from "../../lib/star/life/sprint.ts";
@@ -16,7 +16,6 @@ import { BOARD_RECORD, beatsBoard, boardLiftFor } from "../../lib/star/life/gymB
 import { startGame, stepGame, botHold } from "../../lib/star/gym/games.ts";
 import { makeKeepUps, KID_COUNT, KEEP_UPS_MAX } from "../../lib/star/play3d/keepUps.ts";
 import { diceActivity } from "../../lib/star/life/talk.ts";
-import { buildTrack, kartStart, kartStep, kartResult, wantsThrottle } from "../../lib/star/life/kart.ts";
 import { DRIVE, driveStart, driveStep, driveResult, driveBot, passengerLines } from "../../lib/star/life/drive.ts";
 import { BED, callHeader, charityRest, charitySides, duelHisGo, fivesPicture, FIVES, headTennisOver } from "../../lib/star/life/storyGames.ts";
 import { buildScenario, initDefenders } from "../../lib/star/canvasEngine.ts";
@@ -120,21 +119,6 @@ const you = { id: "you", name: "You", skills: { overall: 65, pace: 65, power: 65
     most = { d: Math.max(most.d, sc.defenders.length), t: Math.max(most.t, sc.teammates.length) };
   }
   check(most.d <= FIVES.outfield && most.t <= FIVES.outfield - 1, `five-a-side: never more than ${FIVES.outfield} of them or ${FIVES.outfield - 1} team-mates (${most.d}, ${most.t})`);
-}
-{
-  // karting: seeded; lifting for the bends beats flat out; a clean lap about ten seconds
-  const tr = buildTrack();
-  const race = (pace: number | "flat", his = 65) => {
-    let st = kartStart();
-    const setup = { seed: 3, laps: 10, his };
-    for (let i = 0; i < 60 * 600 && !st.done; i++) st = kartStep(st, tr, 1 / 60, pace === "flat" ? true : wantsThrottle(st.you, tr, pace), setup);
-    return kartResult(st);
-  };
-  const good = race(1), flat = race("flat");
-  check(good.won && good.spins === 0, `karting: on the limit wins with no spin (${good.yourTime?.toFixed(1)} s)`);
-  check(!flat.won && flat.spins > 10, `karting: flat out spins (${flat.spins}) and loses`);
-  check(good.yourTime! / 10 > 8 && good.yourTime! / 10 < 12, `karting: a clean lap about ten seconds (${(good.yourTime! / 10).toFixed(1)} s)`);
-  check(JSON.stringify(race(0.97)) === JSON.stringify(race(0.97)), "karting: the same seed runs the same race");
 }
 {
   // the drive: the bot stops for red and goes round the van; flat out runs a red on some seeds; a slow drive hears him

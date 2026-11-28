@@ -1,7 +1,7 @@
 /**
  * scripts/star-sandbox/story-modes-d2.mjs — plays job D2's six story games once each on
  * /star-life-dev at phone size (390x844) and saves a still mid-play and at the result.
- * Usage: node scripts/star-sandbox/story-modes-d2.mjs [--url http://localhost:3052] [--only kart]
+ * Usage: node scripts/star-sandbox/story-modes-d2.mjs [--url http://localhost:3052] [--only drive]
  * Stills: docs/plans/story-world-shots/D2-<mode>-<n>.png (1 mid-play, 2 the result, 3 the talk after)
  */
 import { chromium } from "playwright";
@@ -115,31 +115,6 @@ async function ballGame(name, mode, arc, beat, re, maxKicks, midAt = 2) {
   await ctx.close();
 }
 
-async function kart() {
-  const { ctx, pg, errors } = await open("arc-the-karting", "kar-1");
-  await reply(pg, /Wash your own car/);
-  await pg.locator("[data-activity=karting] [data-hold-pad]").waitFor({ timeout: 60000 });
-  const pad = await pg.locator("[data-hold-pad]").boundingBox();
-  await pg.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
-  let down = false, shotMid = false;
-  const t0 = Date.now();
-  while (!(await isOver(pg)) && Date.now() - t0 < 300000) {
-    const lift = await pg.locator("[data-hold-pad]").getAttribute("data-lift").catch(() => "0");
-    if (lift === "1" && down) { await pg.mouse.up(); down = false; }
-    else if (lift !== "1" && !down) { await pg.mouse.down(); down = true; }
-    await pg.waitForTimeout(40);
-    if (!shotMid && Date.now() - t0 > 20000) { await shot(pg, "karting", 1); shotMid = true; }
-  }
-  if (down) await pg.mouse.up();
-  await pg.waitForTimeout(1200);
-  await shot(pg, "karting", 2);
-  const res = await pg.locator("[data-mode-result]").getAttribute("data-mode-result").catch(() => null);
-  const card = await pg.locator("[data-mode-result]").innerText().catch(() => "");
-  if (res) { await pg.locator("[data-continue]").click(); await pg.waitForTimeout(1800); await shot(pg, "karting", 3); }
-  report.push({ mode: "karting", result: res, card: card.replace(/\s+/g, " ").slice(0, 160), errors });
-  await ctx.close();
-}
-
 async function drive() {
   const { ctx, pg, errors } = await open("arc-the-lift", "lft-1-ask");
   await reply(pg, /Half seven/);
@@ -183,7 +158,6 @@ const RUNS = [
   ["duel", () => ballGame("duel-1v1", "duel-1v1", "arc-legends-boots", "lgb-1-ring", [/You.re on/, /Just for pride/, /Step into the box/], 12)],
   ["head", () => ballGame("head-tennis", "head-tennis", "arc-head-tennis", "htn-1", /Serve it/, 40, 3)],
   ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/Put me down as captain/, /When do we kick off/], 6)],
-  ["kart", kart],
   ["drive", drive],
   ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", /I.m in/, 8, 3)],
 ];

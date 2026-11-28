@@ -310,7 +310,7 @@ export interface LifeActivity {
      *  the gym board (plank or bench against a record); keep-ups in 3D; a sprint race on your legs. */
     | "penalties" | "gym" | "two-touch" | "pace-sprint"
     /** Story world D5-D10 (components/star/life/StoryModes2.tsx): a 1v1 duel, head tennis, the charity
-     *  match and five-a-side on the match engine; karting and the drive as small one-thumb games. */
+     *  match and five-a-side on the match engine; the drive as a small one-thumb game. Karting is job N's 3D race (KartRace.tsx, lib/star/karting). */
     | "duel-1v1" | "head-tennis" | "testimonial-match" | "karting" | "drive" | "five-a-side";
   name: string;
   intro?: string;

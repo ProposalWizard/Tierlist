@@ -214,12 +214,18 @@ export function diceActivity(c: CareerState, b: BeatLive, act: LifeActivity, rng
     const kid = Math.round(18 + 44 * (rng() + rng()) / 2);
     return { score: you, tens: 0, won: you > kid, abandoned: false, oppScore: kid, byDice: true };
   }
+  if (act.mode === "karting") {
+    // The team day's race (lib/star/karting): first over the line against the squad's fastest. A clean line wins;
+    // the dice give it to you about two times in five, a little more with pace and vision (reading the line).
+    const won = rng() < p01(0.4 + ((sk.pace ?? 60) - 60) / 100 + ((sk.vision ?? 60) - 60) / 120);
+    return { score: won ? 1 : 0, tens: 0, won, abandoned: false, oppScore: won ? 1 : 2 + Math.floor(rng() * 3), byDice: true };
+  }
   if (act.mode === "pace-sprint") {
     // Forty metres: your pace against his, and the start (sprint.ts measured ~0.03 s per pace point).
     const won = rng() < p01(0.45 + ((sk.pace ?? 60) - 60) / 40);
     return { score: won ? 1 : 0, tens: 0, won, abandoned: false, byDice: true };
   }
-  // D5-D10 (StoryModes2.tsx, storyGames.ts, kart.ts, drive.ts): the same games, rolled point by point.
+  // D5-D10 (StoryModes2.tsx, storyGames.ts, drive.ts; karting is job N's, above): the same games, rolled point by point.
   if (act.mode === "duel-1v1") {
     // First to three: your goes about one in two at your shooting, his against your legs.
     const to = act.dials.goals ?? 3;
@@ -242,10 +248,6 @@ export function diceActivity(c: CareerState, b: BeatLive, act: LifeActivity, rng
     for (let i = 0; i < k; i++) if (rng() < p01(0.33 + ((sk.technique ?? 55) + (sk.power ?? 55) - 110) / 300)) us++;
     for (let i = 0; i < 12; i++) { if (rng() < 0.11) us++; if (rng() < 0.2) them++; }
     return { score: us, tens: us * 10, won: us > them, abandoned: false, oppScore: them, byDice: true };
-  }
-  if (act.mode === "karting") {
-    const won = rng() < 0.5;
-    return { score: won ? 1 : 0, tens: 0, won, abandoned: false, byDice: true };
   }
   if (act.mode === "drive") {
     // Most drives are clean; he says two or three things.

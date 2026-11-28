@@ -608,9 +608,15 @@ const arcRows = ARCS.filter((a) => a.start).map((a) => {
 const notMet = arcRows.filter((r) => !r.careers).map((r) => r.id.replace(/^arc-/, ""));
 console.log(`club people: ${(clubPins / CAREERS).toFixed(1)} pins a career for clubs moved to (biggest ${clubPinBytesMax} bytes with the first club); kit men met in stories ${(kitMenMet / CAREERS).toFixed(2)} a career`);
 console.log(`the kit man (a chance until 21): met in ${kitByAge.map((k, i) => `${pct(k, Math.ceil((CAREERS - i) / 4))} of careers starting at ${17 + i}`).join(", ")}`);
+// The last seasons (job R, 28 Nov 2026): careers last 20 seasons, so the oldest ages need stories too.
+const lateAges = [32, 33, 34, 35, 36, 37, 38, 39].map((age) => {
+  const ids = [...arcStat.entries()].filter(([, s]) => s.ages.includes(age)).map(([id]) => id);
+  return { age, starts: [...arcStat.values()].reduce((n, s) => n + s.ages.filter((x) => x === age).length, 0), stories: ids.length, lastSeasons: ids.filter((id) => ARCS.find((a) => a.id === id)?.start?.stage === "last-seasons").length };
+});
+console.log(`LATE AGES (story starts at each age · different stories · of them last-seasons stories): ${lateAges.map((r) => `${r.age}: ${r.starts} · ${r.stories} · ${r.lastSeasons}`).join("  |  ")}`);
 console.log(`never started in the main careers: ${notMet.length} (${notMet.join(", ") || "none"})`);
 console.log(`reach pass: ${reachCareers} extra careers; endings first seen there: ${[...reachFor.entries()].map(([k, v]) => `${k.replace(/^arc-/, "")} ${v}`).join(", ") || "none"}`);
-if (process.env.SOAK_JSON) writeFileSync(process.env.SOAK_JSON, JSON.stringify({ careers: CAREERS, seasons: SEASONS, stageRows, levelRows, situWeeks, situStarts, bigOverlapWeeks, twoBigBeatWeeks, tierRows, chainRows, arcRows, reachCareers, maxLife, meanLife: sumLife / CAREERS, kitByAge, clubPinBytesMax, clubPinsPerCareer: clubPins / CAREERS, kitMenPerCareer: kitMenMet / CAREERS }, null, 1));
+if (process.env.SOAK_JSON) writeFileSync(process.env.SOAK_JSON, JSON.stringify({ careers: CAREERS, seasons: SEASONS, stageRows, levelRows, situWeeks, situStarts, bigOverlapWeeks, twoBigBeatWeeks, tierRows, chainRows, arcRows, lateAges, reachCareers, maxLife, meanLife: sumLife / CAREERS, kitByAge, clubPinBytesMax, clubPinsPerCareer: clubPins / CAREERS, kitMenPerCareer: kitMenMet / CAREERS }, null, 1));
 // The story world's parts (job B): the biggest seen in play, and a worst case built by hand.
 {
   const worst = freshLifeBlock();

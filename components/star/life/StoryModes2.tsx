@@ -12,7 +12,7 @@
  *  - testimonial-match  "The charity match" (the-charity-match), at the ground.
  *  - five-a-side        "Wednesday fives" (wednesday-fives), the five-a-side profile, in the cage.
  * Without a ball, plain page elements moved each frame (no canvas):
- *  - karting            "Ten laps" (the-karting): lib/star/life/kart.ts.
+ *  (karting, "Ten laps", is job N's full-3D race: KartRace.tsx, opened by ActivityHost.)
  *  - drive              "The drive in" (the-lift): lib/star/life/drive.ts.
  */
 import { useCallback, useMemo, useRef, useState, useEffect } from "react";
@@ -28,7 +28,6 @@ import {
   callHeader, charityRest, charitySides, duelHisGo, duelPicture, duelYourGo, fivesKicked, fivesOurs, fivesPicture, fivesTheirs,
   headTennisOver, headTennisPicture, hisReturn,
 } from "@/lib/star/life/storyGames";
-import { buildTrack, kartGap, kartResult, kartStart, kartStep, KART, trackAt, wantsThrottle, type KartSetup, type KartState } from "@/lib/star/life/kart";
 import { DRIVE, driveResult, driveStart, driveStep, lightAt, passengerLines, type DriveState } from "@/lib/star/life/drive";
 import { EngineFeature } from "../EnginePlay";
 import type { ChanceResolved, CanvasMarker } from "../CanvasMatch";
@@ -36,7 +35,7 @@ import { buildStrike } from "../TrainingMinigame";
 import ModeFrame, { FootHint, ResultCard, ScoreBoard, seedOf, useFrames, useHold } from "./ModeFrame";
 import type { ModeProps } from "./StoryModes";
 
-export const STORY_MODES_2 = ["duel-1v1", "head-tennis", "testimonial-match", "karting", "drive", "five-a-side"] as const;
+export const STORY_MODES_2 = ["duel-1v1", "head-tennis", "testimonial-match", "drive", "five-a-side"] as const;
 export const isStoryMode2 = (m: string): boolean => (STORY_MODES_2 as readonly string[]).includes(m);
 
 export default function StoryMode2(p: ModeProps) {
@@ -45,7 +44,6 @@ export default function StoryMode2(p: ModeProps) {
     case "head-tennis": return <HeadTennisMode {...p} />;
     case "testimonial-match": return <CharityMode {...p} />;
     case "five-a-side": return <FivesMode {...p} />;
-    case "karting": return <KartMode {...p} />;
     case "drive": return <DriveMode {...p} />;
     default: return null;
   }
@@ -325,69 +323,7 @@ function FivesMode({ career, live, activity, onDone, allowDice, onDice, fill }: 
   );
 }
 
-// ── D8: karting (the-karting) ──────────────────────────────────────────────
-
-const TRACK = buildTrack();
-const TRACK_BOX = (() => {
-  const xs = TRACK.pts.map((p) => p.x), ys = TRACK.pts.map((p) => p.y);
-  return { x: Math.min(...xs) - 4, y: Math.min(...ys) - 4, w: Math.max(...xs) - Math.min(...xs) + 8, h: Math.max(...ys) - Math.min(...ys) + 8 };
-})();
-
-function KartMode({ career, live, activity, onDone, allowDice, onDice, fill }: ModeProps) {
-  const mate = who(career, live, activity.caller?.slot, "Him", 65);
-  const laps = activity.dials.laps ?? KART.laps;
-  const setup = useMemo<KartSetup>(() => ({ seed: seedOf(career, live), laps, his: mate.rating }), [career, live, laps, mate.rating]);
-  const [s, setS] = useState<KartState>(() => kartStart());
-  const sRef = useRef(s);
-  const done = s.done;
-  const { held, pad } = useHold(!done);
-  useFrames(!done, (dt) => { const nx = kartStep(sRef.current, TRACK, dt, held.current, setup); sRef.current = nx; setS(nx); });
-  const r = kartResult(s);
-  const finish = (abandoned: boolean) => onDone({ score: !abandoned && r.won ? 1 : 0, tens: 0, won: !abandoned && r.won, abandoned, oppScore: r.hisTime ?? undefined });
-  const kart = (k: KartState["you"], colour: string, label: string) => {
-    const p = trackAt(TRACK, k.s);
-    const spin = k.spin > 0 ? (KART.spinSecs - k.spin) * 720 : 0;
-    return (
-      <g transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${((p.heading * 180) / Math.PI + spin).toFixed(1)})`} data-kart={label}>
-        <rect x={-0.95} y={-0.6} width={1.9} height={1.2} rx={0.3} fill={colour} stroke="#111" strokeWidth={0.15} />
-        <circle cx={0.12} cy={0} r={0.32} fill="#111" />
-      </g>
-    );
-  };
-  const lapNow = Math.min(laps, s.you.lap + 1);
-  const ahead = s.you.time !== null ? r.won : kartGap(s) >= 0;
-  const word = s.count > 0 ? `${Math.ceil(s.count)}` : s.t < 0.8 ? "GO!" : s.flash && s.t - s.flash.at < 1.2 ? s.flash.text : "";
-  // the braking marker: a bend ahead needs less speed than you have (lift now)
-  const lift = !done && s.count <= 0 && s.you.spin <= 0 && !wantsThrottle(s.you, TRACK, 0.97);
-
-  return (
-    <ModeFrame activity="karting" place="kart-track" title={fill(activity.name)} sub={`${laps} laps · you v ${mate.name}`}
-      canStop={activity.canAbandon && !done} onStop={() => finish(true)} allowDice={allowDice} onDice={onDice}
-      line={activity.intro ? fill(activity.intro) : undefined} energy={activity.cost?.energy}
-      board={<Chips items={[[`${lapNow}/${laps}`, "lap"], [ahead ? "P1" : "P2", ahead ? "you lead" : `${mate.name} leads`], [`${Math.abs(kartGap(s)).toFixed(0)} m`, ahead ? "ahead" : "behind"]]} />}
-      flash={word ? { text: word, good: word === "GO!" ? true : word === "SPUN" ? false : undefined } : null}
-      foot={<FootHint text="Hold to go. Let go before a bend, or you'll spin." />}
-      result={done ? <ResultCard good={r.won} big={r.won ? "You won" : `${mate.name} won`} lines={[
-        `You: ${r.yourTime !== null ? `${r.yourTime.toFixed(1)} s` : "didn't finish"} · ${mate.name}: ${r.hisTime !== null ? `${r.hisTime.toFixed(1)} s` : "still going"}`,
-        r.spins ? `You spun ${r.spins} time${r.spins === 1 ? "" : "s"}.` : "Not one spin.",
-      ]} onContinue={() => finish(false)} /> : null}>
-      <div {...pad} data-hold-pad data-lift={lift ? 1 : 0} style={{ position: "absolute", inset: 0, touchAction: "none", userSelect: "none", display: "flex", alignItems: "center", justifyContent: "center", paddingTop: 110, paddingBottom: 52 }}>
-        {lift && <div className="dd-anton" style={{ position: "absolute", right: 16, top: 150, zIndex: 5, padding: "4px 10px", borderRadius: 8, background: "#f59e0b", color: "#111", fontSize: 18 }}>LIFT</div>}
-        <svg viewBox={`${TRACK_BOX.x} ${TRACK_BOX.y} ${TRACK_BOX.w} ${TRACK_BOX.h}`} style={{ width: "100%", height: "100%" }} preserveAspectRatio="xMidYMid meet" data-kart-track>
-          {/* tyre walls, the tarmac, the kerbs, the start line */}
-          <path d={TRACK.path} fill="none" stroke="#0f172a" strokeWidth={6.2} strokeLinejoin="round" />
-          <path d={TRACK.path} fill="none" stroke="#e5e7eb" strokeWidth={5.4} strokeDasharray="1.2 1.2" strokeLinejoin="round" />
-          <path d={TRACK.path} fill="none" stroke="#dc2626" strokeWidth={5.4} strokeDasharray="1.2 1.2" strokeDashoffset={1.2} strokeLinejoin="round" />
-          <path d={TRACK.path} fill="none" stroke="#3f444c" strokeWidth={4.4} strokeLinejoin="round" />
-          <path d={TRACK.path} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth={0.12} strokeDasharray="1 1.5" />
-          {(() => { const p = TRACK.pts[0]; return <line x1={p.x} y1={p.y - 2.2} x2={p.x} y2={p.y + 2.2} stroke="#fff" strokeWidth={0.6} strokeDasharray="0.55 0.55" />; })()}
-          {kart(s.him, "#60a5fa", "him")}
-          {kart(s.you, "#facc15", "you")}
-        </svg>
-      </div>
-    </ModeFrame>
-  );
-}
+// D8 karting is job N's full-3D race (KartRace.tsx, lib/star/karting), opened by ActivityHost.
 
 // ── D9: the drive (the-lift) ───────────────────────────────────────────────
 
