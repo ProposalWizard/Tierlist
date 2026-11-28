@@ -30,3 +30,12 @@ Harry: "a quick mode setting where u don't need any 3d stuff is probably the pla
 3. Hide every 3D door/button when on.
 4. Proof: a whole career played with Quick mode on, with zero 3D started (counted), plus stills of each 2D screen.
 Rough size: one builder, about 1.5 hours.
+
+## Wait for stories (Harry, 28 Nov 2026, later)
+"I think the quick mode can only be made once stories are added, alot of stories are reliant on age/curcumstance, if u turn it off u will miss stuff. But maybe key moments stay."
+- Quick mode is ON HOLD until stories are switched on in real careers (lib/star/life/flag.ts).
+- Many stories start only at an age or in a situation, often in a 3D place. Skipping 3D must not silently skip them.
+- Idea to design then: each story beat is tagged "key" or "side".
+  - Key moments always play, even in Quick mode (as a short 2D card or a forced short scene).
+  - Side moments play only in the 3D lane; in Quick mode they are missed, or come back later as a phone message.
+- Decide with the story world plan (docs/plans/STORY_WORLD_PLAN.md) which beats are key.
