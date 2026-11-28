@@ -18,7 +18,7 @@
  * saves (SaveSlotsPanel: online slots, "on another device", Backups), New career, Settings. Escape,
  * ✕ and a tap outside close every sheet; nothing here can trap anyone.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { OnlineSlotsAnswer, SaveSlotSummary } from "@/lib/star/storage";
 import { starLevel } from "@/lib/star/starPoints";
@@ -29,6 +29,7 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
 import ClubBadge from "@/components/star/ClubBadge";
 import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
+import OurTrophy, { trophyDrawScale } from "./OurTrophy";
 import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
 import "./mainMenu.css";
 
@@ -111,8 +112,24 @@ export default function MainMenu(p: MainMenuProps) {
   const withPlayer = menuHasPlayer(career, scene.tier);
   const noSave = p.noSave ?? MENU_NO_SAVE;
 
+  // the ground line sits just over the menu, however tall the menu is (a Play Area line, a short phone): the menu's
+  // own height, measured before the first paint and on every change, is --mm-menu-h (the CSS's 300 px until then)
+  const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const useIso = typeof window === "undefined" ? useEffect : useLayoutEffect;
+  useIso(() => {
+    const m = menuRef.current, r = rootRef.current;
+    if (!m || !r) return;
+    const set = () => r.style.setProperty("--mm-menu-h", `${Math.round(m.offsetHeight + 24)}px`);
+    set();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(set);
+    ro.observe(m);
+    return () => ro.disconnect();
+  }, []);
+
   return (
-    <div className={`mm-root ${pitchFont.variable}`} data-mm-tier={scene.tier} data-mm-in={shown ? "" : undefined} data-mm-has-player={withPlayer ? "" : undefined} style={{ "--mm-tint": tint } as CSSProperties}>
+    <div ref={rootRef} className={`mm-root ${pitchFont.variable}`} data-mm-tier={scene.tier} data-mm-in={shown ? "" : undefined} data-mm-has-player={withPlayer ? "" : undefined} style={{ "--mm-tint": tint } as CSSProperties}>
       <Backdrop scene={scene} theme={theme}>
         {withPlayer && career && scene.tier !== "first" && <MenuPlayer career={career} tier={scene.tier} shown={shown} kit={theme ? { shirt: theme.shirt, trim: theme.trim } : TRIAL_KIT} />}
         {!career && noSave === "silhouette" && <MenuSilhouette />}
@@ -123,7 +140,7 @@ export default function MainMenu(p: MainMenuProps) {
         <h1 className="mm-display">Road to the<span>Golden Ball</span></h1>
       </header>
 
-      <div className="mm-menu">
+      <div className="mm-menu" ref={menuRef}>
         <div className="mm-headline" data-mm-headline>{scene.headline}</div>
         {primary.id === "continue" && career ? (
           <button type="button" className="mm-continue mm-rise" style={{ "--i": 0 } as CSSProperties} onClick={() => go("continue")} data-mm-item="continue" autoFocus>
@@ -281,6 +298,9 @@ function Scarves({ theme, tier }: { theme: ClubTheme; tier: MenuScene["tier"] })
   );
 }
 
+/** The trophies' heights on the plinth by rank (the biggest in the middle). */
+const CUP_PX = [128, 96, 76] as const;
+
 /** Your trophies on lit plinths, the biggest in the middle. Nothing won yet: your crest (or the ball) on the centre spot. */
 function Shelf({ shelf, more, tier, theme }: { shelf: MenuTrophy[]; more: number; tier: MenuScene["tier"]; theme: ClubTheme | null }) {
   if (tier === "first") return null;
@@ -309,10 +329,8 @@ function Shelf({ shelf, more, tier, theme }: { shelf: MenuTrophy[]; more: number
       <div className="mm-cups">
         {order.map((t) => (
           <div key={t.name} className={`mm-cup mm-cup-${Math.min(t.rank, 2)}`} title={t.name}>
-            {t.art
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={t.art} alt={t.name} loading="lazy" decoding="async" draggable={false} />
-              : <span className="mm-medal" aria-label={t.name}>★</span>}
+            {/* our own design (the trophy cabinet's shape), never a real trophy's picture */}
+            <OurTrophy name={t.name} height={Math.round(CUP_PX[Math.min(t.rank, 2)] * trophyDrawScale(t.name))} style={{ "--h": CUP_PX[Math.min(t.rank, 2)] * trophyDrawScale(t.name) } as CSSProperties} />
             {t.count > 1 && <span className="mm-count">×{t.count}</span>}
           </div>
         ))}

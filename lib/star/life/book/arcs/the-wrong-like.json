@@ -51,6 +51,7 @@
   {
    "id": "lik-1-like",
    "title": "One like",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lik-1-like",
@@ -124,7 +125,8 @@
          "set": {
           "path": "thumb"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "calm": [
@@ -138,7 +140,8 @@
          "set": {
           "path": "thumb"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "confident": [
@@ -151,7 +154,8 @@
          "set": {
           "path": "like"
          }
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ],
       "fiery": [
@@ -201,6 +205,7 @@
   {
    "id": "lik-2-again",
    "title": "Another post",
+   "stage": "phone",
    "after": {
     "beat": "lik-1-like",
     "seasons": [

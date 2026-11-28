@@ -108,6 +108,7 @@
   {
    "id": "com-1-lounge",
    "title": "The players' lounge",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-com-1-lounge",
@@ -290,6 +291,8 @@
   {
    "id": "com-1b-turn",
    "title": "Turn",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "com-1-lounge",
     "weeks": [
@@ -629,6 +632,7 @@
   {
    "id": "com-2-radio",
    "title": "On air again",
+   "stage": "phone",
    "after": {
     "beat": "com-1-lounge",
     "seasons": [
@@ -791,6 +795,7 @@
   {
    "id": "com-3-last",
    "title": "His last commentary",
+   "stage": "phone",
    "after": {
     "beat": "com-2-radio",
     "seasons": [
@@ -845,7 +850,9 @@
         ],
         "arc": {
          "end": "his-last-commentary"
-        }
+        },
+        "cutscene": "cs-guard-of-honour",
+        "book": "his-last-notes"
        },
        {
         "if": "arc.path=='asked'",
@@ -869,7 +876,8 @@
         ],
         "arc": {
          "end": "he-changed-his-tune"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "text": "He's already gone. He left by the back stairs.",
@@ -882,7 +890,8 @@
         ],
         "arc": {
          "end": "still-not-good-enough"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        }
       ]
      },
@@ -913,7 +922,8 @@
         ],
         "arc": {
          "end": "he-changed-his-tune"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"…still goes backwards a bit.\" On his last day. Mum's typed something you won't repeat.",
@@ -935,7 +945,8 @@
         ],
         "arc": {
          "end": "still-not-good-enough"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -953,6 +964,7 @@
   {
    "id": "com-1c-again",
    "title": "Pitch two again",
+   "stage": "3d",
    "event": {
     "id": "arc-com-1c-again",
     "title": "Pitch two again",

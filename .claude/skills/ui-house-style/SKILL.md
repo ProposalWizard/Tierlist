@@ -41,6 +41,24 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Nov 2026 — our trophies, feet on the grass, a Continue with depth (Harry, main menu feedback)
+- **"Remember to use our trophies and not real life ones."** Always use Knowitball's own trophy designs, never
+  real-life trophies (Harry, 28 Nov 2026). Our designs are the trophy cabinet's shapes made in code
+  (`lib/star/home3d/trophyGeo.ts`: cup, jug, ball, globe, boot, plaque, star; which trophy is which shape and
+  metal: `lib/star/home3d/trophies.ts` trophyShape / trophyMetal). Flat: `components/star/menu/OurTrophy.tsx`;
+  held in 3D: a cut-scene prop with `design` (props3d.ts). The photo set in `public/star/trophies/`
+  (`trophyArt`, `TrophyImage`) is real-world shapes: do not use it on anything new. (Older screens still use it:
+  they move over when next touched.)
+- **"Not all of them are feet on the grass, a few of them are good."** A figure standing in a scene stands ON the
+  ground line with a contact shadow, at a believable size next to what is beside it, never floating over the
+  stands. Read the foot line off the picture (its lowest solid pixel), never a guessed offset; place the
+  background by its own grass line so there is pitch under the feet on every tier and phone height.
+- **"I think the continue doesn't rlly fit the aesthetic of everything else, should have some depth. It's close."**
+  Buttons over a rich lit scene get depth in the title's gold-trophy style: a bevelled gold frame with a lit
+  top edge, an inner shadow, a raised gold bar on a lip, a few px of thickness and a soft shadow onto the scene,
+  a shine on press. Not gaudy, still readable. Three options were shown (A bevelled frame, B tilted plate,
+  C trophy plaque); A was built. Load / New career / Settings match it.
+
 ### 28 Nov 2026 — the opening, then Tap to start, then a main menu that matches your career (Harry, 14:05)
 - **"Yes that intro is great [the app icon's motion graphic], then click to get into
   the main menu with load/play etc. … I'd love a dynamic start screen that matches

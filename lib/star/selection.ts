@@ -252,6 +252,15 @@ export function selectionFor(career: CareerState): SelectionVerdict {
   const START = START_AT + bend.start;
   const BENCH = BENCH_AT + bend.bench;
 
+  // A story's team sheet (lib/star/life, job H, 28 Nov 2026): the gaffer has already told you,
+  // for the next club match or two. Only a story sets it; stories are off in real careers.
+  const pinned = career.life?.pick;
+  if (pinned && pinned[1] > 0 && nextFixtureFor(career)?.kind !== "international") {
+    return pinned[0] === "start"
+      ? { status: "1st Team", onAt: 0, standing, reason: "The gaffer told you: you start." }
+      : { status: "Substitute", onAt: subLadderMinute(standing, START, BENCH), standing, reason: "The gaffer told you: the bench this time." };
+  }
+
   let status: Selection = standing >= START ? "1st Team" : standing >= BENCH ? "Substitute" : "Squad";
   let why: string | null = null;
 

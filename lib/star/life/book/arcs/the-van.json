@@ -52,6 +52,7 @@
   {
    "id": "van-1-ask",
    "title": "A business plan",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-van-1-ask",
@@ -239,6 +240,7 @@
   {
    "id": "van-1d-deep",
    "title": "The paint job",
+   "stage": "phone",
    "after": {
     "beat": "van-1-ask",
     "weeks": [
@@ -315,7 +317,8 @@
          "set": {
           "deep": "number"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "plain": [
@@ -331,7 +334,8 @@
          "set": {
           "deep": "plain"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ],
       "busy": [
@@ -341,7 +345,8 @@
          "set": {
           "deep": "busy"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -360,6 +365,7 @@
   {
    "id": "van-2-first",
    "title": "The first of the month",
+   "stage": "phone",
    "after": {
     "beat": "van-1-ask",
     "weeks": [
@@ -470,6 +476,7 @@
   {
    "id": "van-3-later",
    "title": "The van",
+   "stage": "3d",
    "after": {
     "beat": "van-1-ask",
     "seasons": [
@@ -528,6 +535,10 @@
         ],
         "arc": {
          "end": "his-name-on-the-van"
+        },
+        "book": {
+         "tag": "number-on-the-van",
+         "strength": 2
         }
        },
        {
@@ -571,6 +582,10 @@
         ],
         "arc": {
          "end": "his-name-on-the-van"
+        },
+        "book": {
+         "tag": "number-on-the-van",
+         "strength": 2
         }
        },
        {
@@ -598,6 +613,62 @@
     ]
    },
    "hint": "A season on, you'll see what he did with it"
+  },
+  {
+   "id": "the-van-cs-seen",
+   "title": "The van",
+   "hint": "The van",
+   "after": {
+    "beat": "van-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-van-cs-seen",
+    "title": "The van",
+    "category": "story",
+    "place": "town:cafe",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "pal",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A white van pulls out in front of you at the lights. On the side, in big letters, your mate's name and a phone number."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He beeps twice and waves out of the window.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ]
+   }
   }
  ]
 }

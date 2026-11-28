@@ -47,6 +47,8 @@
   {
    "id": "own-1-og",
    "title": "Last minute",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-own-1-og",
@@ -176,6 +178,7 @@
   {
    "id": "own-1d-deep",
    "title": "The mum's message",
+   "stage": "phone",
    "after": {
     "beat": "own-1-og",
     "weeks": [
@@ -252,7 +255,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "post": [
@@ -268,7 +272,8 @@
          "set": {
           "deep": "post"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "nope": [
@@ -279,7 +284,8 @@
           "deep": "nope"
          }
         },
-        "snub": "kidfan"
+        "snub": "kidfan",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -298,6 +304,7 @@
   {
    "id": "own-2-again",
    "title": "That end",
+   "stage": "3d",
    "after": {
     "beat": "own-1-og",
     "seasons": [

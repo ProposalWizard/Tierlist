@@ -151,6 +151,7 @@
   {
    "id": "chd-1-ask",
    "title": "The top table",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-chd-1-ask",
@@ -340,6 +341,7 @@
   {
    "id": "chd-1d-deep",
    "title": "The gaffer's office",
+   "stage": "3d",
    "after": {
     "beat": "chd-2-dinner",
     "weeks": [
@@ -471,6 +473,7 @@
   {
    "id": "chd-2-dinner",
    "title": "Friday night",
+   "stage": "3d",
    "after": {
     "beat": "chd-1-ask",
     "weeks": [
@@ -529,7 +532,8 @@
          "set": {
           "said": "sold"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -565,7 +569,8 @@
         },
         "promiseBroken": [
          "p-right-things"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -589,7 +594,8 @@
         },
         "promiseBroken": [
          "p-right-things"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -648,6 +654,7 @@
   {
    "id": "chd-3-after",
    "title": "New owners",
+   "stage": "3d",
    "after": {
     "beat": "chd-1-ask",
     "seasons": [

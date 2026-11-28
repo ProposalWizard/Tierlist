@@ -64,6 +64,7 @@
   {
    "id": "sno-1-name",
    "title": "The name",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-sno-1-name",
@@ -176,11 +177,13 @@
      }
     ]
    },
-   "hint": "Your agent has news about Saturday"
+   "hint": "Your agent has news about Saturday",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "sno-2-saturday",
    "title": "By the door",
+   "stage": "3d",
    "after": {
     "beat": "sno-1-name",
     "weeks": [
@@ -337,6 +340,7 @@
   {
    "id": "sno-3-letter",
    "title": "The letter",
+   "stage": "3d",
    "after": {
     "beat": "sno-2-saturday",
     "weeks": [
@@ -387,7 +391,8 @@
          "set": {
           "letter": "framed"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -402,7 +407,8 @@
          "set": {
           "letter": "sent"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -417,7 +423,8 @@
          "set": {
           "letter": "kept"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -439,6 +446,7 @@
   {
    "id": "sno-4-retires",
    "title": "His last report",
+   "stage": "phone",
    "after": {
     "beat": "sno-2-saturday",
     "seasons": [
@@ -482,7 +490,8 @@
         ],
         "arc": {
          "end": "the-letter"
-        }
+        },
+        "book": "the-too-small-letter"
        },
        {
         "if": "arc.met=='past'",
@@ -515,7 +524,8 @@
         ],
         "arc": {
          "end": "he-got-it-wrong"
-        }
+        },
+        "book": "the-too-small-letter"
        }
       ]
      },
@@ -556,7 +566,8 @@
         ],
         "arc": {
          "end": "the-letter"
-        }
+        },
+        "book": "the-too-small-letter"
        },
        {
         "text": "Your dad reads it out: \"Got this one wrong.\" He says it twice, the second time for himself.",
@@ -575,7 +586,8 @@
         ],
         "arc": {
          "end": "he-got-it-wrong"
-        }
+        },
+        "book": "the-too-small-letter"
        }
       ]
      }

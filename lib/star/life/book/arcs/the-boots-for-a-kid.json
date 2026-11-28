@@ -56,6 +56,7 @@
   {
    "id": "bfk-1-box",
    "title": "A box of boots",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bfk-1-box",
@@ -134,7 +135,8 @@
          "set": {
           "path": "her"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "both": [
@@ -160,7 +162,8 @@
          "set": {
           "path": "her"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "actor": [
@@ -170,7 +173,8 @@
          "set": {
           "path": "actor"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -193,6 +197,7 @@
   {
    "id": "bfk-2-studs",
    "title": "The studs",
+   "stage": "3d",
    "after": {
     "beat": "bfk-1-box",
     "seasons": [

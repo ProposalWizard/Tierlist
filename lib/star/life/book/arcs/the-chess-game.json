@@ -1,0 +1,714 @@
+{
+ "id": "arc-the-chess-game",
+ "title": "The chess game",
+ "owner": "host",
+ "summary": "A European night in Barcelona. Their old centre half plays chess in the kit room, and he wants a game before the tie. It changes nothing. He remembers it anyway, and the postcards keep coming for years.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the other club's legend"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.4,
+  "careers": 0.25,
+  "tier": "rare",
+  "stage": "peak",
+  "when": [
+   "europe",
+   "opponent:fc-barcelona"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "host",
+   "pick": "legend",
+   "club": "fc-barcelona"
+  }
+ ],
+ "vars": {
+  "result": "none",
+  "post": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "by-post",
+   "title": "By post",
+   "text": "You played a chess game by post with an old Barcelona centre half for three seasons. Forty-one postcards. A draw."
+  },
+  {
+   "id": "the-tin",
+   "title": "The tin",
+   "text": "You wouldn't sit down to play him. He sent you a chess set in a biscuit tin anyway, for the bus."
+  },
+  {
+   "id": "unfinished",
+   "title": "Your move",
+   "text": "You stopped answering his postcards. It's still your move."
+  }
+ ],
+ "promises": {
+  "p-move": {
+   "id": "p-move",
+   "to": "host",
+   "text": "Post your chess move to {host.short} this week",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "cg-2b-post-office",
+    "ends": [
+     "send"
+    ]
+   },
+   "dueText": "This week",
+   "remind": "The postcard for Barcelona is still on your side.",
+   "kept": {
+    "text": "You said you'd post the move, and it went airmail.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": 4,
+      "respect": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd post your move this week.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": -6,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "host",
+      "tag": "left-my-move-on-the-dashboard",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "cg-1-kit-room",
+   "title": "White or black",
+   "n": 1,
+   "event": {
+    "id": "arc-cg-1-kit-room",
+    "title": "White or black",
+    "category": "club",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The walk-through at their ground, the day before. Off the tunnel there's a kit room with the door open, and a man in a grey cardigan sitting over a chessboard on an upturned skip.",
+     "The kit man says he's been there since 1999. Not the man. The board."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "host",
+       "say": [
+        "\"{host.name}. Centre half here, ten years. Sit. White or black? It changes nothing tomorrow. But I will remember it.\""
+       ],
+       "replies": [
+        {
+         "id": "white",
+         "label": "\"White. I'll go first.\"",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "cant",
+         "label": "\"I don't really play.\"",
+         "tone": "honest",
+         "goto": "teach"
+        },
+        {
+         "id": "bus",
+         "label": "\"Bus is going, sorry, mate.\"",
+         "tone": "cold",
+         "end": "declined"
+        }
+       ]
+      },
+      "play": {
+       "who": "host",
+       "say": [
+        "\"Everybody goes for the queen. Watch the little ones.\" Twenty minutes in, half the squad is stood round the skip and the kit man is keeping score on a towel."
+       ],
+       "replies": [
+        {
+         "id": "queen",
+         "label": "Go for his queen.",
+         "tone": "reckless",
+         "end": "lost"
+        },
+        {
+         "id": "pawn",
+         "label": "Push the little pawn on the edge.",
+         "tone": "calm",
+         "end": "draw"
+        },
+        {
+         "id": "grind",
+         "label": "Swap everything off and grind him down.",
+         "tone": "brave",
+         "end": "won"
+        }
+       ]
+      },
+      "teach": {
+       "who": "host",
+       "say": [
+        "\"Good. Then you have no bad habits.\" He shows you how the horse moves. Twice. \"It goes round corners. Like a winger.\""
+       ],
+       "replies": [
+        {
+         "id": "try",
+         "label": "Have a go anyway.",
+         "tone": "humble",
+         "end": "lost"
+        },
+        {
+         "id": "draw",
+         "label": "\"Call it a draw before I embarrass myself?\"",
+         "tone": "kind",
+         "end": "draw"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "won": [
+       {
+        "text": "He tips his king over with one finger. \"Tomorrow I am not so polite.\" The lads carry you out of the kit room like you've won the cup.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "respect": 8,
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "beat-me-at-chess",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "result": "won"
+         }
+        },
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-kit-room"
+       }
+      ],
+      "lost": [
+       {
+        "text": "Checkmate in thirty-one moves. He writes them on the back of a team sheet and gives it you. \"Study.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "lost-at-chess-to-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "result": "lost"
+         }
+        },
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "draw": [
+       {
+        "text": "\"A draw.\" He shakes your hand across the board. \"Away from home, a draw is good. Tell your manager.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "drew-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "result": "draw"
+         }
+        },
+        "unlock": "europe-night-hotel",
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "declined": [
+       {
+        "text": "He nods and puts the pieces back in a biscuit tin, one at a time, while you walk off.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "wouldnt-sit-down",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "result": "declined"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-barcelona"
+     }
+    ]
+   },
+   "hint": "There's a chessboard in their kit room"
+  },
+  {
+   "id": "cg-2-postcard",
+   "title": "Your move",
+   "after": {
+    "beat": "cg-1-kit-room",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-cg-2-postcard",
+    "title": "Your move",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A postcard of their stadium in the rain. On the back, in small capitals: \"NEW GAME. E4. YOUR MOVE. {host.signoff}\" and an address in Sabadell.",
+     "{if arc.result=='declined'}Underneath: \"You did not sit. So we play by post. No bus.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "post",
+      "label": "\"I'll post a move back this week.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You set up your old draughts board as a chess board with a salt pot for a king, and work out a move.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "post": 1
+         }
+        },
+        "promise": "p-move"
+       }
+      ]
+     },
+     {
+      "id": "fridge",
+      "label": "Stick it on the fridge.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "It goes on the fridge under a magnet. Every time you get the milk out, it says YOUR MOVE.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "post": 0
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-barcelona"
+     }
+    ]
+   },
+   "hint": "A postcard from Barcelona"
+  },
+  {
+   "id": "cg-2b-post-office",
+   "title": "The post office",
+   "after": {
+    "beat": "cg-2-postcard",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-cg-2b-post-office",
+    "title": "The post office",
+    "category": "club",
+    "place": "town:cafe",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.post==1"
+     ]
+    },
+    "setup": [
+     "Your move is on a postcard of your own ground: \"KNIGHT TO F3.\" The post office is on the way to training. So is the bakery."
+    ],
+    "choices": [
+     {
+      "id": "send",
+      "label": "Queue at the post office.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Eleven minutes in the queue behind a man posting a bike wheel. Airmail. The woman behind the glass asks if you're who she thinks you are.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "post": 2
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "later",
+      "label": "Leave it on the dashboard. Tomorrow.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "It's still on the dashboard a month later, faded yellow.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "post": 0
+         }
+        },
+        "promiseBroken": [
+         "p-move"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-barcelona"
+     }
+    ]
+   },
+   "hint": "Post your move to Barcelona"
+  },
+  {
+   "id": "cg-3-shoebox",
+   "title": "Move forty-one",
+   "after": {
+    "beat": "cg-2-postcard",
+    "seasons": [
+     1,
+     3
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-cg-3-shoebox",
+    "title": "Move forty-one",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{if arc.post==2}Three seasons of postcards, one move each, his small capitals and your scrawl. Postcard forty-one just says: \"DRAW?\"{/if}{if !arc.post==2}A parcel from Sabadell, wrapped in a newspaper you can't read.{/if}",
+     "{if book('white-rose')}Under the move he has written: \"My friend in Madrid says you laid the rose. Good.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "open",
+      "label": "Open it at the kitchen table.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.post==2",
+        "text": "You write YES on the back of your own postcard. The forty-one cards go in a shoebox with the lid taped down.",
+        "effects": {
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "played-me-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "by-post"
+        },
+        "book": "chess-by-post"
+       },
+       {
+        "if": "arc.result=='declined'",
+        "text": "A biscuit tin with a chess set inside, and a note: \"For the bus.\" You learn on the away trips. The lads moan about the clicking.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-me-the-tin",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-tin"
+        },
+        "book": {
+         "tag": "chess-on-the-bus",
+         "strength": 2
+        },
+        "train": {
+         "vision": 1
+        }
+       },
+       {
+        "text": "Your old postcard, the one that said YOUR MOVE, posted back to you. Nothing else. It's still your move.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "never-sent-the-move",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "unfinished"
+        }
+       }
+      ]
+     },
+     {
+      "id": "coach",
+      "label": "Take it on the coach and open it there.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.post==2",
+        "text": "The lads want to know what's in the parcel. It's forty-one postcards. You've got some explaining to do. You write YES on the last one.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "played-me-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "by-post"
+        },
+        "book": "chess-by-post"
+       },
+       {
+        "if": "arc.result=='declined'",
+        "text": "A chess set in a biscuit tin. By the motorway services you've lost to the left back twice. You post {host.short} a photo of the board.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-me-the-tin",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-tin"
+        },
+        "book": {
+         "tag": "chess-on-the-bus",
+         "strength": 2
+        },
+        "train": {
+         "vision": 1
+        }
+       },
+       {
+        "text": "Your own postcard, sent back to you. The left back asks what it means. You say nothing on the way down the M6.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "never-sent-the-move",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "unfinished"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "fc-barcelona"
+     }
+    ]
+   },
+   "hint": "Seasons later, the chess by post",
+   "look": {
+    "chip": "Seasons later"
+   }
+  }
+ ]
+}

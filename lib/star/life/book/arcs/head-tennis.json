@@ -52,6 +52,8 @@
   {
    "id": "htn-1",
    "title": "Over the physio bed",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-htn-1",
@@ -272,6 +274,7 @@
   {
    "id": "htn-2",
    "title": "The rematch",
+   "stage": "3d",
    "after": {
     "beat": "htn-1",
     "seasons": [
@@ -320,7 +323,8 @@
         ],
         "arc": {
          "end": "champion"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "He beats you again, eleven-nine. The bed stays his.",
@@ -335,7 +339,8 @@
         ],
         "arc": {
          "end": "the-bed"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -355,7 +360,8 @@
         ],
         "arc": {
          "end": "champion"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        },
        {
         "text": "He's not having it, but he lets you go.",
@@ -368,7 +374,8 @@
         ],
         "arc": {
          "end": "the-bed"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

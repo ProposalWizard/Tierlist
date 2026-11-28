@@ -56,6 +56,7 @@
   {
    "id": "tix-1-call",
    "title": "Fourteen tickets",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tix-1-call",
@@ -199,11 +200,13 @@
      }
     ]
    },
-   "hint": "Mum needs tickets"
+   "hint": "Mum needs tickets",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tix-1b-street",
    "title": "The street",
+   "stage": "phone",
    "after": {
     "beat": "tix-1-call",
     "weeks": [
@@ -318,7 +321,8 @@
          "set": {
           "mid": "block"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "month": [
@@ -331,7 +335,8 @@
          "set": {
           "mid": "month"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "one": [
@@ -355,7 +360,8 @@
          "set": {
           "mid": "one"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "visit": [
@@ -436,6 +442,7 @@
   {
    "id": "tix-2-banner",
    "title": "A bedsheet",
+   "stage": "3d",
    "after": {
     "beat": "tix-1-call",
     "seasons": [
@@ -493,6 +500,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {
@@ -538,6 +549,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {
@@ -576,6 +591,7 @@
   {
    "id": "tix-3-shop",
    "title": "The corner shop",
+   "stage": "3d",
    "after": {
     "beat": "tix-2-banner",
     "seasons": [
@@ -643,6 +659,10 @@
         },
         "arc": {
          "end": "the-banner"
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {
@@ -693,6 +713,10 @@
         ],
         "arc": {
          "end": "the-banner"
+        },
+        "book": {
+         "tag": "bedsheet-banner",
+         "strength": 2
         }
        },
        {

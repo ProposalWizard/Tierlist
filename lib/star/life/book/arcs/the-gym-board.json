@@ -52,6 +52,8 @@
   {
    "id": "gym-1",
    "title": "The board",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-gym-1",
@@ -257,6 +259,7 @@
   {
    "id": "gym-2",
    "title": "His last day",
+   "stage": "3d",
    "after": {
     "beat": "gym-1",
     "seasons": [
@@ -301,7 +304,8 @@
         ],
         "arc": {
          "end": "on-the-board"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He leaves it. His name stays on all four, and the new lads read it every morning.",
@@ -313,7 +317,8 @@
         ],
         "arc": {
          "end": "his-board"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -333,7 +338,8 @@
         ],
         "arc": {
          "end": "on-the-board"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He wipes everything off except his plank.",
@@ -345,7 +351,8 @@
         ],
         "arc": {
          "end": "his-board"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

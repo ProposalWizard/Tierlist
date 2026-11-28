@@ -15,9 +15,10 @@
  *              from the first; at least one beat a season or more away.
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
-import { LIFE_MOMENTS } from "./types";
+import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
 import { bookTagsIn, endedIn, flagsIn, parseCond, slotsIn, tagsIn } from "./cond";
-import { ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
+import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
+import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
 import { SCRAPBOOK } from "./scrapbook";
 import type { StoryTier } from "./types";
 
@@ -67,6 +68,27 @@ export function validateArc(arc: LifeArc): string[] {
     const w = `${arc.id}/${b.id}`;
     const e = b.event;
     if (!b.hint) bad(w, "no quest-log hint (the player must always see what comes next)");
+    // How it is shown (job H): a known stage; a game screen only on a "screen" beat; a call, a text
+    // or a post is on the phone; a game screen's effects only where they make sense.
+    if (b.stage !== undefined && !TALK_STAGES.includes(b.stage)) bad(w, `stage "${b.stage}" is not one of ${TALK_STAGES.join(", ")}`);
+    if (b.gameScreen !== undefined && !GAME_SCREENS.includes(b.gameScreen)) bad(w, `gameScreen "${b.gameScreen}" is not one of ${GAME_SCREENS.join(", ")}`);
+    if (b.gameScreen && b.stage !== "screen") bad(w, "a gameScreen needs stage \"screen\"");
+    if (b.stage === "screen" && !b.gameScreen) bad(w, "a screen beat needs a gameScreen");
+    if (b.stage && b.stage !== "phone" && b.event.template !== "talk-scene") bad(w, `a ${b.event.template} is on the phone: stage "phone"`);
+    if (b.gameScreen === "game" && !Object.values(b.event.talk?.nodes ?? {}).some((n) => n.activity)) bad(w, "gameScreen \"game\" but no reply opens a game");
+    for (const [eid, outs] of outcomesOf(b)) for (const o of outs) {
+      const ow = `${w}/${eid}`;
+      if (o.playAs) {
+        if (!["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"].includes(o.playAs.pos)) bad(ow, `playAs "${o.playAs.pos}" is not a position`);
+        if (!(o.playAs.matches >= 1 && o.playAs.matches <= 6)) bad(ow, "playAs lasts 1 to 6 matches");
+      }
+      if (o.pick && (!["start", "bench"].includes(o.pick.as) || !(o.pick.matches >= 1 && o.pick.matches <= 3))) bad(ow, "pick is start or bench, for 1 to 3 matches");
+      if (o.contract) {
+        if (o.contract.years !== undefined && !(o.contract.years >= 0 && o.contract.years <= 5)) bad(ow, "contract years 0 to 5");
+        if (o.contract.wagePct !== undefined && !(o.contract.wagePct >= -60 && o.contract.wagePct <= 100)) bad(ow, "contract wagePct -60 to 100");
+      }
+      if ((o.playAs && b.gameScreen !== "tactics") || (o.pick && b.gameScreen !== "team-sheet") || (o.contract && b.gameScreen !== "contract")) bad(ow, "a board, sheet or contract effect needs its own game screen on the beat");
+    }
     for (const r of [...(b.requires ?? []), ...(e.trigger.requires ?? [])]) cond(w, r);
     if (b.after?.beat) link(b.after.beat, b.id, w);
     if (b.after?.clock && !arc.clocks.some((c) => c.id === b.after!.clock)) bad(w, `waits for a clock "${b.after.clock}" that is not in the arc`);
@@ -178,6 +200,18 @@ export function validateArc(arc: LifeArc): string[] {
     if (p.due?.beat && !arc.beats.some((b) => outcomesOf(b).some(([, outs]) => outs.some((o) => o.promiseBroken?.includes(id))))) bad(w, "due at a beat, but no ending ever breaks it");
     if (p.keptBy?.ends) { const kb = beats.get(p.keptBy.beat); for (const e of p.keptBy.ends) if (kb && !outcomesOf(kb).some(([k]) => k === e)) bad(w, `kept by an ending "${e}" its beat does not have`); }
   }
+  // Tone words (28 Nov: "curious", "funny" and "warm" crashed the story player): every tone
+  // anywhere in the arc (a choice, a talk reply, an outcome) must be one the game has a colour for.
+  const walkTones = (o: unknown, where: string): void => {
+    if (Array.isArray(o)) { o.forEach((v) => walkTones(v, where)); return; }
+    if (!o || typeof o !== "object") return;
+    const r = o as Record<string, unknown>;
+    const id = typeof r.id === "string" ? `${where}/${r.id}` : where;
+    if (r.tone !== undefined && (typeof r.tone !== "string" || r.tone === "silent" || !(r.tone in TONE_LOOK))) bad(id, `tone "${String(r.tone)}" has no colour; use one of ${Object.keys(TONE_LOOK).filter((t) => t !== "silent").join(", ")}`);
+    for (const v of Object.values(r)) walkTones(v, id);
+  };
+  walkTones(arc.beats, arc.id);
+  walkTones(arc.ends, arc.id);
   return out;
 }
 
@@ -303,6 +337,11 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
     for (const x of arc.cast) {
       if (!/^[a-z]+$/.test(x.slot)) bad(arc.id, `slot "${x.slot}" must be one lower-case word`);
       if (!PICKS.includes(x.pick) && x.pick !== "legend") bad(arc.id, `slot ${x.slot}: unknown cast rule "${x.pick}"`);
+      // Another club's person (job C2): a club role, at a club in clubs.ts.
+      if (x.club !== undefined) {
+        if (x.club !== "first" && !CLUB_NAME_BY_SLUG.has(x.club)) bad(arc.id, `slot ${x.slot}: unknown club "${x.club}" (a slug from lib/star/clubs.ts)`);
+        if (!["kitman", "groundsman", "physio", "canteen", "coach", "chairman", "legend"].includes(x.pick)) bad(arc.id, `slot ${x.slot}: only a club's people (legend, kit man …) can be cast at another club`);
+      }
     }
     if (!slots.has(arc.owner)) bad(arc.id, `the owner "${arc.owner}" is not in the cast`);
     if (arc.needsActivity && !arc.beats.some((b) => Object.values(b.event.talk?.nodes ?? {}).some((n) => n.activity?.mode === arc.needsActivity))) bad(arc.id, `waits for "${arc.needsActivity}" but no talk plays it`);
@@ -323,6 +362,9 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
       beatIds.set(b.id, arc.id);
       if (eventIds.has(e.id)) bad(w, `the event id "${e.id}" is also used by ${eventIds.get(e.id)}`);
       eventIds.set(e.id, arc.id);
+      // Cut scenes (job I): a beat, a reply or an outcome names one from the story library
+      if (b.cutscene !== undefined && !STORY_SCENE_IDS.has(b.cutscene)) bad(w, `the beat's cutscene "${b.cutscene}" is not in the story cut-scene library (lib/star/cutscene/storySceneIds.ts)`);
+      for (const [nid, n] of Object.entries(e.talk?.nodes ?? {})) for (const r of n.replies ?? []) if (r.cutscene !== undefined && !STORY_SCENE_IDS.has(r.cutscene)) bad(`${w}/${nid}`, `the reply "${r.id}" names the cutscene "${r.cutscene}", which is not in the story cut-scene library`);
       for (const m of e.trigger.when) if (!LIFE_MOMENTS.includes(m)) bad(w, `unknown moment "${m}"`);
       if (!e.trigger.when.length) bad(w, "the beat has no moment");
       if (!["small", "medium", "big"].includes(e.size)) bad(w, `unknown size "${e.size}"`);
@@ -355,7 +397,10 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (a?.caller && !slots.has(a.caller.slot)) bad(`${w}/${id}`, `the caller "${a.caller.slot}" is not in the cast`);
         }
       }
-      if (!e.talk && e.choices.length < 2) bad(w, "a card needs at least two choices");
+      // A standalone cut-scene beat (job I): no talk, the cut scene IS the beat, then its one outcome lands
+      const standalone = !!b.cutscene && !e.talk && e.choices.length === 1;
+      if (standalone && e.choices[0].requires?.length) bad(w, "a standalone cut-scene beat's one outcome can't have a condition");
+      if (!e.talk && e.choices.length < 2 && !standalone) bad(w, b.cutscene && !e.talk ? "a standalone cut-scene beat has exactly one choice (what happens after it)" : "a card needs at least two choices");
       for (const c of e.choices) for (const r of c.requires ?? []) checkCond(w, r);
       if (!e.talk && e.choices.length && e.choices.every((c) => c.requires?.length)) bad(w, "every card choice has a condition: a player could be left with none");
       // Lines: every placeholder resolves, no real names, phone length.
@@ -411,6 +456,7 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
         }
       }
       if (o.give && unlockParts(o.give).length > 1) bad(where, "give names one item (use unlock for more)");
+      if (o.cutscene !== undefined && !STORY_SCENE_IDS.has(o.cutscene)) bad(where, `the cutscene "${o.cutscene}" is not in the story cut-scene library (lib/star/cutscene/storySceneIds.ts)`);
       // The scrapbook (job B): a known tag, and an echo from someone in the story.
       if (o.book !== undefined) {
         const bw = typeof o.book === "string" ? { tag: o.book } : o.book;

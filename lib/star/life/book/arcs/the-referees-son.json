@@ -52,6 +52,7 @@
   {
    "id": "rson-1-ask",
    "title": "For his lad",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rson-1-ask",
@@ -229,6 +230,8 @@
   {
    "id": "rson-1b-box",
    "title": "In the box",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "rson-1-ask",
     "weeks": [
@@ -354,6 +357,7 @@
   {
    "id": "rson-2-son",
    "title": "A sign in the tunnel",
+   "stage": "3d",
    "after": {
     "beat": "rson-1-ask",
     "seasons": [
@@ -410,6 +414,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
@@ -470,6 +478,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
@@ -516,6 +528,7 @@
   {
    "id": "rson-3-whistle",
    "title": "The last whistle",
+   "stage": "3d",
    "after": {
     "beat": "rson-2-son",
     "seasons": [
@@ -571,6 +584,11 @@
         ],
         "arc": {
          "end": "his-sons-shirt"
+        },
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
@@ -584,7 +602,8 @@
         ],
         "arc": {
          "end": "no-shirt"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -615,7 +634,8 @@
         ],
         "arc": {
          "end": "his-last-game"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "if": "arc.path=='signed'",
@@ -639,6 +659,11 @@
         ],
         "arc": {
          "end": "his-sons-shirt"
+        },
+        "cutscene": "cs-kit-room",
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
@@ -659,7 +684,8 @@
         ],
         "arc": {
          "end": "no-shirt"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

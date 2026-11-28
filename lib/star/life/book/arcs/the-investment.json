@@ -107,6 +107,8 @@
   {
    "id": "inv-1",
    "title": "The brochure",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-inv-1",
@@ -274,6 +276,7 @@
   {
    "id": "inv-2",
    "title": "The second payment",
+   "stage": "phone",
    "after": {
     "beat": "inv-1",
     "weeks": [
@@ -336,7 +339,8 @@
          "set": {
           "path": "out"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -395,7 +399,8 @@
         },
         "promiseBroken": [
          "p-ask-dad"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -454,7 +459,8 @@
         },
         "promiseBroken": [
          "p-ask-dad"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -476,6 +482,7 @@
   {
    "id": "inv-3",
    "title": "The flats",
+   "stage": "phone",
    "after": {
     "beat": "inv-1",
     "seasons": [

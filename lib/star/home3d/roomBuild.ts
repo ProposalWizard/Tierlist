@@ -23,7 +23,8 @@ import { blobCanvas } from "../shop3d/textures";
 import type { Quality3d } from "../three3d/quality";
 import { roomPreset, type HomeTier, type RoomId, type RoomPreset, type WindowView } from "./homes";
 import { lobbyOf, LOBBY_H, isLiving, roomPlan, carsIn, garageCars, NO_STUFF, ROOM_LABEL, TERRACE_PROPS, JET_LOD, HORSE_MODEL, type DoorPlan, type HomeSpot, type HomeStuff, type RoomPlan, type Wall } from "./rooms";
-import type { CabinetSlot, TrophyShape } from "./trophies";
+import type { CabinetSlot } from "./trophies";
+import { trophyGeo } from "./trophyGeo";
 import type { BootChoice, CasualSet, Kit2 } from "./outfits";
 import type { XZ } from "../tapWalk";
 import type { SmartObject } from "../world3d/smartObject";
@@ -465,55 +466,8 @@ function cleanGeo(geo: any) {
   return g2;
 }
 
-/** A trophy's shape, made in code (no real trophy's shape). */
-export function trophyGeo(THREE: any, shape: TrophyShape): any[] {
-  const g: any[] = [];
-  const lathe = (pts: [number, number][], seg = 18) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-  const base = () => lathe([[0, 0], [0.065, 0], [0.065, 0.03], [0.05, 0.035], [0.05, 0.05], [0, 0.05]], 16);
-  const at = (geo: any, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, s: [number, number, number] = [1, 1, 1]) => {
-    geo.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(...s)));
-    g.push(geo);
-  };
-  if (shape === "cup" || shape === "jug") {
-    const big = shape === "jug";
-    at(base(), 0, 0, 0);
-    at(lathe(big
-      ? [[0, 0.05], [0.025, 0.05], [0.018, 0.1], [0.03, 0.13], [0.07, 0.19], [0.085, 0.25], [0.08, 0.3], [0.072, 0.305], [0, 0.305]]
-      : [[0, 0.05], [0.022, 0.05], [0.014, 0.11], [0.026, 0.13], [0.065, 0.19], [0.075, 0.24], [0.07, 0.245], [0, 0.245]]), 0, 0, 0);
-    const hr = big ? 0.06 : 0.04;
-    for (const s of [-1, 1]) at(new THREE.TorusGeometry(hr, 0.008, 6, 12, Math.PI), s * (big ? 0.085 : 0.07), big ? 0.235 : 0.19, 0, 0, 0, s * Math.PI / 2);
-  } else if (shape === "ball") {
-    at(base(), 0, 0, 0);
-    at(lathe([[0, 0.05], [0.03, 0.05], [0.02, 0.09], [0.035, 0.1], [0, 0.1]]), 0, 0, 0);
-    at(new THREE.SphereGeometry(0.075, 20, 14), 0, 0.17, 0);
-  } else if (shape === "globe") {
-    at(base(), 0, 0, 0);
-    at(lathe([[0, 0.05], [0.03, 0.05], [0.016, 0.1], [0.04, 0.17], [0, 0.17]]), 0, 0, 0);
-    at(new THREE.SphereGeometry(0.06, 18, 12), 0, 0.225, 0);
-    at(new THREE.TorusGeometry(0.075, 0.006, 6, 24), 0, 0.225, 0, 0.5, 0, 0);
-    at(new THREE.TorusGeometry(0.075, 0.006, 6, 24), 0, 0.225, 0, -0.5, 0.9, 0);
-  } else if (shape === "boot") {
-    at(new THREE.BoxGeometry(0.17, 0.05, 0.1), 0, 0.025, 0);
-    at(new THREE.BoxGeometry(0.15, 0.06, 0.06), -0.01, 0.08, 0);
-    at(new THREE.BoxGeometry(0.06, 0.08, 0.06), -0.05, 0.14, 0);
-    at(new THREE.SphereGeometry(0.035, 12, 8), 0.06, 0.08, 0, 0, 0, 0, [1.3, 0.85, 0.9]);
-  } else if (shape === "plaque") {
-    at(new THREE.BoxGeometry(0.17, 0.03, 0.08), 0, 0.015, 0);
-    at(new THREE.BoxGeometry(0.15, 0.2, 0.02), 0, 0.13, 0, -0.12, 0, 0);
-    at(new THREE.CylinderGeometry(0.035, 0.035, 0.008, 18), 0, 0.15, 0.015, Math.PI / 2 - 0.12, 0, 0);
-  } else {
-    // a star on a column
-    at(base(), 0, 0, 0);
-    at(new THREE.CylinderGeometry(0.014, 0.02, 0.1, 10), 0, 0.1, 0);
-    const st = new THREE.Shape();
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? 0.035 : 0.085;
-      if (i === 0) st.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else st.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-    }
-    at(new THREE.ExtrudeGeometry(st, { depth: 0.02, bevelEnabled: false }), 0, 0.23, -0.01);
-  }
-  return g;
-}
+/** A trophy's shape, made in code (no real trophy's shape): ./trophyGeo.ts, shared with the main menu. */
+export { trophyGeo };
 
 /** Fit a loaded model to a length, standing on the floor at (0, 0). */
 function fitLenWith(THREE: any) {

@@ -49,6 +49,7 @@
   {
    "id": "nbl-1-ask",
    "title": "The fence",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nbl-1-ask",
@@ -201,6 +202,7 @@
   {
    "id": "nbl-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "nbl-1-ask",
     "seasons": [
@@ -245,7 +247,8 @@
         ],
         "arc": {
          "end": "the-trial"
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "\"He's fine.\" The thumping starts again at ten past.",
@@ -258,7 +261,8 @@
         ],
         "arc": {
          "end": "the-fence"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -286,7 +290,8 @@
         ],
         "arc": {
          "end": "the-trial"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "At ten the thumping starts. You put the telly up.",
@@ -299,7 +304,8 @@
         ],
         "arc": {
          "end": "the-fence"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

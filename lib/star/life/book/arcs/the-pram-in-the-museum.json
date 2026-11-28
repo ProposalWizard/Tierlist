@@ -49,6 +49,7 @@
   {
    "id": "prm-1-call",
    "title": "The pram",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-prm-1-call",
@@ -112,7 +113,8 @@
          "set": {
           "path": "museum"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "grandson": [
@@ -131,7 +133,8 @@
          "set": {
           "path": "grandson"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "you": [
@@ -141,7 +144,8 @@
          "set": {
           "path": "museum"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -155,11 +159,13 @@
      }
     ]
    },
-   "hint": "The chairman rings about the scarf man's pram"
+   "hint": "The chairman rings about the scarf man's pram",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "prm-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "prm-1-call",
     "seasons": [
@@ -207,6 +213,10 @@
         ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        },
        {
@@ -222,7 +232,8 @@
         ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        }
       ]
      },
@@ -253,7 +264,8 @@
         ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        },
        {
         "text": "It isn't there. It's outside, with his grandson.",
@@ -268,6 +280,10 @@
         ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        }
       ]

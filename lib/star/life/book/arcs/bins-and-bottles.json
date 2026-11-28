@@ -51,6 +51,7 @@
   {
    "id": "bnb-1-read",
    "title": "Chapter three",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bnb-1-read",
@@ -114,7 +115,8 @@
          "set": {
           "path": "fix"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "fine": [
@@ -130,7 +132,8 @@
          "set": {
           "path": "fine"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "lawyer": [
@@ -146,7 +149,8 @@
          "set": {
           "path": "lawyer"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -165,6 +169,7 @@
   {
    "id": "bnb-2-later",
    "title": "The book",
+   "stage": "phone",
    "after": {
     "beat": "bnb-1-read",
     "seasons": [

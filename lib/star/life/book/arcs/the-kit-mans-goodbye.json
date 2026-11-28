@@ -1,0 +1,667 @@
+{
+ "id": "arc-the-kit-mans-goodbye",
+ "title": "The last load",
+ "owner": "kitman",
+ "summary": "Your last seasons. The kit man from your first club, the one with the hundred balls in the dark, rings after years: Friday is his last day, forty years, and he'd like you there for the last load. A season on, a postcard of a caravan with an arrow on it.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "your first kit man",
+   "dad"
+  ],
+  "tone": [
+   "sad",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.06,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "last-seasons",
+  "when": [
+   "ended(arc-hundred-balls)",
+   "age>=33",
+   "age<=34"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "kitman",
+   "pick": "kitman",
+   "club": "first"
+  },
+  {
+   "slot": "dad",
+   "pick": "dad"
+  }
+ ],
+ "vars": {
+  "friday": 0,
+  "last": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-last-load",
+   "title": "The last load",
+   "text": "You folded the last load with your first kit man and locked up for him. Now he comes round to your garden."
+  },
+  {
+   "id": "the-pint",
+   "title": "Two pints",
+   "text": "You took your first kit man to the pub on his last day. The kit waited, for once."
+  },
+  {
+   "id": "the-empty-chair-again",
+   "title": "Flowers in a mop bucket",
+   "text": "You sent flowers to your first kit man's last day instead of going. He let you in at the caravan anyway."
+  }
+ ],
+ "promises": {
+  "p-friday": {
+   "id": "p-friday",
+   "to": "kitman",
+   "text": "Be at your first club's kit room for the kit man's last load, Friday",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "kg-2-last-load",
+    "ends": [
+     "fold",
+     "pub"
+    ]
+   },
+   "dueText": "Friday",
+   "remind": "Friday's the kit man's last day. You said you'd fold.",
+   "kept": {
+    "text": "You said Friday, and you were there for the last load.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": 6,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told your first kit man you'd be there for his last load.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": -10,
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "said-friday-and-never-came",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "kg-1-call",
+   "title": "Friday",
+   "n": 1,
+   "event": {
+    "id": "arc-kg-1-call",
+    "title": "Friday",
+    "category": "club",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "common",
+    "template": "phone-call",
+    "screen": "telltale",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A number you haven't rung in years. {kitman.name}, the kit man from when you were a kid with a hundred balls to hit in the dark.",
+     "{if ended(arc-hundred-balls:the-bag-moves-on)}\"The bag's on pitch two with another lad now. He's good. Not as good. Don't tell him.\"{/if}",
+     "{if ended(arc-hundred-balls:the-empty-chair)}\"You didn't come to my night. I kept the chair. I've still got it.\"{/if}",
+     "{if ended(arc-hundred-balls:went-in)}\"You went in with the others that night. Fair enough. It was cold.\"{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "kitman",
+       "say": [
+        "\"Forty years. Friday's my last day. Last wash, last fold, last lock-up. I'm not having a do, I've had a do. I'd just like you there for the last load.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll be there Friday. I'll fold.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-friday"
+        },
+        {
+         "id": "game",
+         "label": "\"We've got a game Saturday. I can't, mate.\"",
+         "tone": "honest",
+         "end": "no"
+        },
+        {
+         "id": "photo",
+         "label": "\"Send us a photo of the kit room, yeah?\"",
+         "tone": "cold",
+         "end": "photo"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Folding's the hard bit. Nobody believes me.\" You can hear him smiling down the phone. {if mem(kitman,'the-empty-chair')}\"Second chance at a chair, this.\"{/if}",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "said-hed-come-for-the-last-load",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "friday": 1
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Course. Course. Saturday.\" He means it. It still lands like a dropped ball bag.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "couldnt-come-for-the-last-load",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "friday": 0
+         }
+        }
+       }
+      ],
+      "photo": [
+       {
+        "text": "He sends a photo that night: the empty kit room, every peg bare, the light on. No words with it.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -8,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "asked-for-a-photo",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "friday": -1
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman",
+      "club": "first"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "Your first kit man rings",
+   "cutscene": "cs-drive-call"
+  },
+  {
+   "id": "kg-2-last-load",
+   "title": "The last load",
+   "after": {
+    "beat": "kg-1-call",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-kg-2-last-load",
+    "title": "The last load",
+    "category": "club",
+    "place": "compound:kit-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training",
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Friday, the kit room at your first club. It smells exactly the same, which knocks you sideways. The machines are on the last load. {kitman.short} is folding socks into pairs without looking.",
+     "{if has(kit-room-door)}Your hundred is still on the inside of the door, in his marker.{/if}",
+     "{if has(item-dens-ball-bag)}You've brought his old ball bag back. He looks at it and doesn't take it.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "fold",
+      "label": "Fold with him until it's done.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Two hours. Forty shirts, forty pairs of socks, forty shorts. He shows you the corner fold. At the end he hands you the key to lock up, and you do.",
+        "effects": {
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "folded-the-last-load-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "fold"
+         }
+        },
+        "cutscene": "cs-kit-room"
+       }
+      ]
+     },
+     {
+      "id": "pub",
+      "label": "Take him to the pub instead. The kit can wait.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "\"The kit can't wait. The kit has never once waited.\" He comes anyway, after the last load. Two pints and a lot of names you'd forgotten.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "took-me-for-a-pint",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "pub"
+         }
+        },
+        "cutscene": "cs-pub-corner"
+       }
+      ]
+     },
+     {
+      "id": "flowers",
+      "label": "Send flowers to the kit room. You're shattered.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "The flowers get there. You don't. He puts them in a mop bucket because that's what there is.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "sent-flowers-not-himself",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "none"
+         }
+        },
+        "promiseBroken": [
+         "p-friday"
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman",
+      "club": "first"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "Friday, the last load at your old club"
+  },
+  {
+   "id": "kg-3-postcard",
+   "title": "The caravan",
+   "after": {
+    "beat": "kg-1-call",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-kg-3-postcard",
+    "title": "The caravan",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. A postcard of a caravan park in the rain, with an arrow drawn on in biro to one caravan: \"ME\".",
+     "{if book('dads-notebooks')}Your dad says he's seen him on the front at the coast, folding deckchairs for people who didn't ask.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "visit",
+      "label": "Drive down and see him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.last=='fold'",
+        "text": "He's got a washing line with forty pegs on it and four things hanging. He makes you tea and says, \"Your garden. Is it big enough for a cone and a bag?\" He'll come and see.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "came-to-the-caravan",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-last-load"
+        },
+        "book": {
+         "tag": "kit-mans-last-load",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "kitman",
+          "line": "\"Coming up your way Thursday. Have the kettle on and a cone out. {kitman.signoff}\""
+         }
+        },
+        "unlock": "den-visits"
+       },
+       {
+        "if": "arc.last=='pub'",
+        "text": "He's pleased to see you. Two pints' worth of pleased. He tells the man in the next caravan who you are, twice.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "came-to-the-caravan",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-pint"
+        },
+        "book": {
+         "tag": "kit-mans-last-load",
+         "strength": 2
+        }
+       },
+       {
+        "text": "He opens the door, sees you, and nods, and lets you in, and doesn't mention the flowers or Friday. That's worse. You stay an hour.",
+        "effects": {
+         "reputation": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "came-to-the-caravan-late",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-empty-chair-again"
+        }
+       }
+      ]
+     },
+     {
+      "id": "card",
+      "label": "Send a card back.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.last=='fold'",
+        "text": "You send a card with a photo of your garden on it. He writes back: \"Room for a cone. I'll bring the bag.\"",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "sent-me-the-garden",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-last-load"
+        },
+        "book": "kit-mans-last-load",
+        "unlock": "den-visits"
+       },
+       {
+        "if": "arc.last=='pub'",
+        "text": "A card back. He sticks it on the caravan fridge next to a tide table.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-pint"
+        },
+        "book": {
+         "tag": "kit-mans-last-load",
+         "strength": 2
+        }
+       },
+       {
+        "text": "A card. It's a nice card. He doesn't write back, and you understand why.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "only-sent-a-card",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-empty-chair-again"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman",
+      "club": "first"
+     },
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "A season on, a postcard from the coast",
+   "look": {
+    "chip": "A season on"
+   }
+  },
+  {
+   "id": "the-kit-mans-goodbye-cs-seen",
+   "title": "Your first club",
+   "hint": "Your first club",
+   "after": {
+    "beat": "kg-1-call",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-kit-mans-goodbye-cs-seen",
+    "title": "Your first club",
+    "category": "story",
+    "place": "driving",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "On the way in you take the long road, past your first club. The kit room light is on. It's half six in the morning."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You don't stop. You count the windows to his, the way you used to.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman",
+      "club": "first"
+     }
+    ]
+   }
+  }
+ ]
+}

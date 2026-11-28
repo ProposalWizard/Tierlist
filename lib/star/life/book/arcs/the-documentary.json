@@ -120,6 +120,8 @@
   {
    "id": "doc-1",
    "title": "Eight episodes",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-doc-1",
@@ -268,6 +270,8 @@
   {
    "id": "doc-2",
    "title": "The trailer",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "doc-1",
     "weeks": [
@@ -522,6 +526,7 @@
   {
    "id": "doc-3",
    "title": "Mum's kitchen",
+   "stage": "3d",
    "after": {
     "beat": "doc-1",
     "weeks": [
@@ -703,6 +708,8 @@
   {
    "id": "doc-4",
    "title": "The row",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "doc-1",
     "weeks": [
@@ -826,6 +833,7 @@
   {
    "id": "doc-5",
    "title": "It comes out",
+   "stage": "phone",
    "after": {
     "beat": "doc-1",
     "seasons": [
@@ -875,7 +883,8 @@
         ],
         "arc": {
          "end": "the-row"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "if": "!arc.path=='pulled'",
@@ -896,7 +905,8 @@
         ],
         "arc": {
          "end": "the-good-one"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "They watch the episode about you pulling out and go quiet when you walk past.",
@@ -911,7 +921,8 @@
         ],
         "arc": {
          "end": "pulled-it"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -931,7 +942,8 @@
         ],
         "arc": {
          "end": "the-row"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "if": "!arc.path=='pulled'",
@@ -944,7 +956,8 @@
         ],
         "arc": {
          "end": "the-good-one"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You don't watch it. {agent.short} sends you the viewing figures for the other lad's anyway.",
@@ -956,7 +969,8 @@
         ],
         "arc": {
          "end": "pulled-it"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

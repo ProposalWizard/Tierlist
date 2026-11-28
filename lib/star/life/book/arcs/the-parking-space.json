@@ -54,6 +54,7 @@
   {
    "id": "pkg-1-space",
    "title": "The space",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pkg-1-space",
@@ -189,6 +190,7 @@
   {
    "id": "pkg-1d-deep",
    "title": "His last day",
+   "stage": "3d",
    "after": {
     "beat": "pkg-1-space",
     "weeks": [
@@ -265,7 +267,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ],
       "yes": [
@@ -281,7 +284,8 @@
          "set": {
           "deep": "yes"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "joke": [
@@ -297,7 +301,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }
@@ -319,6 +324,7 @@
   {
    "id": "pkg-2-gone",
    "title": "The empty space",
+   "stage": "3d",
    "after": {
     "beat": "pkg-1-space",
     "seasons": [
@@ -381,6 +387,10 @@
         },
         "arc": {
          "end": "his-space"
+        },
+        "book": {
+         "tag": "reserved-sign",
+         "strength": 2
         }
        },
        {
@@ -448,6 +458,10 @@
         ],
         "arc": {
          "end": "his-space"
+        },
+        "book": {
+         "tag": "reserved-sign",
+         "strength": 2
         }
        },
        {

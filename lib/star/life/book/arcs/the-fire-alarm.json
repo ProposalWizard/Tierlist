@@ -51,6 +51,7 @@
   {
    "id": "fal-1",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fal-1",
@@ -135,7 +136,8 @@
          "set": {
           "path": "me"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "look": [
@@ -158,7 +160,8 @@
          "set": {
           "path": "him"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "nothing": [
@@ -181,7 +184,8 @@
          "set": {
           "path": "both"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -205,6 +209,7 @@
   {
    "id": "fal-2",
    "title": "The same hotel",
+   "stage": "3d",
    "after": {
     "beat": "fal-1",
     "seasons": [

@@ -50,6 +50,7 @@
   {
    "id": "auc-1-bids",
    "title": "Ten minutes",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-auc-1-bids",
@@ -123,7 +124,8 @@
          "set": {
           "path": "dad"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "lost": [
@@ -140,7 +142,8 @@
          "set": {
           "path": "other"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "new": [
@@ -156,7 +159,8 @@
          "set": {
           "path": "other"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -170,11 +174,13 @@
      }
     ]
    },
-   "hint": "Your old boots are for sale"
+   "hint": "Your old boots are for sale",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "auc-2-who",
    "title": "BOOTS4EVER",
+   "stage": "phone",
    "after": {
     "beat": "auc-1-bids",
     "seasons": [
@@ -229,7 +235,8 @@
         ],
         "arc": {
          "end": "dads-boots"
-        }
+        },
+        "book": "first-goal-boots-at-auction"
        },
        {
         "text": "His lad plays left wing for the under-tens. You send a signed card. Your dad, when you tell him, goes very quiet and then says, \"Good.\"",
@@ -272,7 +279,8 @@
         ],
         "arc": {
          "end": "dads-boots"
-        }
+        },
+        "book": "first-goal-boots-at-auction"
        },
        {
         "text": "Your dad reads it twice. \"Fair enough,\" he says. \"Good home.\"",

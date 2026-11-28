@@ -49,6 +49,7 @@
   {
    "id": "rld-1-tunnel",
    "title": "The tunnel",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rld-1-tunnel",
@@ -164,6 +165,7 @@
   {
    "id": "rld-2-later",
    "title": "His letter",
+   "stage": "phone",
    "after": {
     "beat": "rld-1-tunnel",
     "seasons": [
@@ -218,7 +220,8 @@
         ],
         "arc": {
          "end": "the-big-call"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"He's on the list for the top league now. He says you were the first to wish him luck.\"",
@@ -241,6 +244,11 @@
         ],
         "arc": {
          "end": "good-game"
+        },
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
         }
        }
       ]
@@ -272,6 +280,11 @@
         ],
         "arc": {
          "end": "good-game"
+        },
+        "cutscene": "cs-hand-over",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
         }
        },
        {
@@ -295,7 +308,8 @@
         ],
         "arc": {
          "end": "the-big-call"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }

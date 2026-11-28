@@ -1,0 +1,715 @@
+{
+ "id": "arc-the-team-sheet-poem",
+ "title": "The team sheet poem",
+ "owner": "host",
+ "summary": "A European night in Paris. Your team sheet has a line about you on the back in green ink, from their old winger, who writes one for every visitor. After the game he wants a last line from you. Seasons on, his poems are a book.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the other club's legend",
+   "reporter"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.4,
+  "careers": 0.25,
+  "tier": "rare",
+  "stage": "peak",
+  "when": [
+   "europe",
+   "opponent:paris-saint-germain"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "host",
+   "pick": "legend",
+   "club": "paris-saint-germain"
+  },
+  {
+   "slot": "reporter",
+   "pick": "reporter"
+  }
+ ],
+ "vars": {
+  "sheet": "none",
+  "line": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "read-it-out",
+   "title": "Page forty-one",
+   "text": "You read a poem about yourself to forty people in a bookshop in Paris."
+  },
+  {
+   "id": "the-poem",
+   "title": "Under your shirt",
+   "text": "Page forty-one of an old winger's poems is about you. It's open on a bookshop wall in Paris, under your shirt."
+  },
+  {
+   "id": "no-line",
+   "title": "The empty chair",
+   "text": "You never answered the old winger from Paris. Someone else read page forty-one for you."
+  }
+ ],
+ "promises": {
+  "p-line": {
+   "id": "p-line",
+   "to": "host",
+   "text": "Send {host.short} one line for his poem, by Christmas",
+   "due": {
+    "weeks": [
+     1,
+     6
+    ]
+   },
+   "keptBy": {
+    "beat": "tp-2b-christmas",
+    "ends": [
+     "write"
+    ]
+   },
+   "dueText": "By Christmas",
+   "remind": "The beer mat with his address is still by the telly.",
+   "kept": {
+    "text": "You said you'd send him a line, and you did. Just the first one.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd send a line to Paris by Christmas.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "host",
+      "tag": "never-sent-my-line",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "tp-1-sheet",
+   "title": "A line on the back",
+   "n": 1,
+   "event": {
+    "id": "arc-tp-1-sheet",
+    "title": "A line on the back",
+    "category": "club",
+    "place": "stadium:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The away dressing room in Paris, an hour before. Their kit man has left a team sheet on every peg. Turn yours over and there's a line in green ink, about you, by number:",
+     "\"Number {you.number}: he looks at the ball like it owes him money.\"",
+     "Their kit man says it's from {host.name}, who played on the wing here for nine years. He does one for every visitor. Nobody has ever asked him to stop."
+    ],
+    "choices": [
+     {
+      "id": "pin",
+      "label": "Pin it up on your peg.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "The lads read it out in silly voices. By kick-off half of them are looking at the ball like it owes them money.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "sheet": "pinned"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "pocket",
+      "label": "Fold it into your sock.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "It goes in your left sock, against your shin pad, and comes home soaked through.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "kept-my-line",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "sheet": "kept"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "bin",
+      "label": "Bin it. Head on the game.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "It goes in the bin by the physio's bag. Their kit man sees, and takes it back out, and smooths it on his knee.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "binned-my-line",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "sheet": "binned"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "paris-saint-germain"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "There's writing on the back of the team sheet"
+  },
+  {
+   "id": "tp-2-back-row",
+   "title": "The back row",
+   "after": {
+    "beat": "tp-1-sheet",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-tp-2-back-row",
+    "title": "The back row",
+    "category": "club",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The press room after the game. {reporter.name} has come all this way for your club and is asking about the second half. In the back row, a man with a green pen is writing on his knee, not asking anything."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "host",
+       "say": [
+        "When the questions stop he comes down the steps. \"{host.name}. I scored against your club, once, in the rain, and I wrote a poem about it. It is not a good poem. Tonight's needs a last line. Give me one. Anything.\""
+       ],
+       "replies": [
+        {
+         "id": "now",
+         "label": "Give him a line, there and then.",
+         "tone": "brave",
+         "goto": "n2"
+        },
+        {
+         "id": "later",
+         "label": "\"I'll send you one. By Christmas.\"",
+         "tone": "kind",
+         "end": "later",
+         "promise": "p-line"
+        },
+        {
+         "id": "no",
+         "label": "\"I don't do poems, mate.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "n2": {
+       "who": "host",
+       "say": [
+        "He holds the pen over the back of the team sheet and waits."
+       ],
+       "replies": [
+        {
+         "id": "dad",
+         "label": "\"My dad drove me to every game till I was eighteen.\"",
+         "tone": "honest",
+         "end": "now"
+        },
+        {
+         "id": "rain",
+         "label": "\"It always rains when I score away.\"",
+         "tone": "confident",
+         "end": "now"
+        },
+        {
+         "id": "coach",
+         "label": "\"Somebody gave me a whistle once.\"",
+         "tone": "humble",
+         "requires": [
+          "book('his-whistle')"
+         ],
+         "end": "now"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "now": [
+       {
+        "text": "He writes it down without changing a word. {reporter.short} watches from the door and doesn't write any of it down, which you're grateful for later.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "reporter",
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "gave-me-a-last-line",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 2
+         }
+        }
+       }
+      ],
+      "later": [
+       {
+        "text": "\"Christmas.\" He gives you his address on the back of a beer mat. \"Do not think too much. The first line is the true one.\"",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 1
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Nobody does.\" He nods and finishes it himself. You never find out how.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "wouldnt-give-me-a-line",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 0
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "paris-saint-germain"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "After the game, a man in the back row of the press room"
+  },
+  {
+   "id": "tp-2b-christmas",
+   "title": "One line by Christmas",
+   "after": {
+    "beat": "tp-2-back-row",
+    "weeks": [
+     1,
+     5
+    ]
+   },
+   "event": {
+    "id": "arc-tp-2b-christmas",
+    "title": "One line by Christmas",
+    "category": "club",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ],
+     "requires": [
+      "arc.line==1"
+     ]
+    },
+    "setup": [
+     "The beer mat is propped against the telly. One line. You've had a few goes on your phone and deleted all of them."
+    ],
+    "choices": [
+     {
+      "id": "write",
+      "label": "Write the first thing that's true, and post it.",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "You write about the car park after your first trial, your dad's engine running. You don't read it back. You post it.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 2
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it till you've got something good.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You never get something good. The beer mat goes in the drawer with the takeaway menus.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "line": 0
+         }
+        },
+        "promiseBroken": [
+         "p-line"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "paris-saint-germain"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "You owe a man in Paris one line"
+  },
+  {
+   "id": "tp-3-book",
+   "title": "The little book",
+   "after": {
+    "beat": "tp-2-back-row",
+    "seasons": [
+     1,
+     3
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-tp-3-book",
+    "title": "The little book",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A small book with a green cover, from Paris: his poems, printed at last. A friend paid. A note says the launch is in a bookshop by the river next month, and could you read one.",
+     "{if arc.line==2}Page forty-one is about the night you played them. The last line is yours.{/if}",
+     "{if !arc.line==2}Page forty-one is about the night you played them. The last line is his.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go to Paris and read it.",
+      "tone": "brave",
+      "cost": {
+       "weekAction": 1
+      },
+      "outcomes": [
+       {
+        "if": "arc.line==2",
+        "text": "Forty people in a bookshop. You read page forty-one with your accent and your hands shaking. He cries at your line and pretends it's the dust.",
+        "effects": {
+         "reputation": 6,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 12,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "read-my-poem-in-paris",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "read-it-out"
+        },
+        "book": {
+         "tag": "a-poem-about-you",
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "host",
+          "line": "\"The bookshop sold out of page forty-one. That is the whole book, but still. {host.signoff}\""
+         }
+        },
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "You read his last line, not yours, because you never sent one. It's better than anything you'd have written. He says so, kindly.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "came-to-my-launch",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "read-it-out"
+        },
+        "book": {
+         "tag": "a-poem-about-you",
+         "strength": 2
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "post",
+      "label": "Send your best, and stay home.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.line==2",
+        "text": "You post a signed shirt for the bookshop wall. He sends a photo: page forty-one, open, under your shirt.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-a-shirt-not-himself",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-poem"
+        },
+        "book": "a-poem-about-you",
+        "cutscene": "cs-kit-room"
+       },
+       {
+        "text": "You post a shirt. The poem ends with his line. It's about rain.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-a-shirt-not-himself",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-poem"
+        },
+        "book": {
+         "tag": "a-poem-about-you",
+         "strength": 2
+        },
+        "cutscene": "cs-kit-room"
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "Don't answer. You're not a book person.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "The launch goes ahead. Someone reads page forty-one for you. {reporter.name} is there, it turns out, and mentions your empty chair in a column.",
+        "effects": {
+         "fans": -2,
+         "reputation": -3
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -8
+         },
+         {
+          "slot": "reporter",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "didnt-come-to-my-launch",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "no-line"
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "paris-saint-germain"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
+     }
+    ]
+   },
+   "hint": "Seasons later, a parcel from Paris",
+   "look": {
+    "chip": "Seasons later"
+   }
+  }
+ ]
+}

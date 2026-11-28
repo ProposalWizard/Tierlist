@@ -53,6 +53,7 @@
   {
    "id": "gch-1",
    "title": "The screenshot",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gch-1",
@@ -210,6 +211,7 @@
   {
    "id": "gch-2",
    "title": "Who sent it",
+   "stage": "phone",
    "after": {
     "beat": "gch-1",
     "seasons": [
@@ -255,7 +257,8 @@
         ],
         "arc": {
          "end": "never-knew"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"I know,\" you type, which isn't true. He sends a thumbs up and leaves the group.",
@@ -267,7 +270,8 @@
         ],
         "arc": {
          "end": "it-was-him"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -290,7 +294,8 @@
         ],
         "arc": {
          "end": "never-knew"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You leave it. You mute the group chat for good.",
@@ -302,7 +307,8 @@
         ],
         "arc": {
          "end": "it-was-him"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

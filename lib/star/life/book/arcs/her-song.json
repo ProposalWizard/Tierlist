@@ -47,6 +47,7 @@
   {
    "id": "hsg-1",
    "title": "The song he hums",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsg-1",
@@ -179,6 +180,7 @@
   {
    "id": "hsg-1d-deep",
    "title": "The record",
+   "stage": "3d",
    "after": {
     "beat": "hsg-1",
     "weeks": [
@@ -255,7 +257,8 @@
          "set": {
           "deep": "play"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "frame": [
@@ -271,7 +274,8 @@
          "set": {
           "deep": "frame"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
@@ -281,7 +285,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -300,6 +305,7 @@
   {
    "id": "hsg-2",
    "title": "Before kick-off",
+   "stage": "3d",
    "after": {
     "beat": "hsg-1",
     "seasons": [

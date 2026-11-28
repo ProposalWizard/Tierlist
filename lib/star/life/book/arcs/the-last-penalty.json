@@ -1,0 +1,778 @@
+{
+ "id": "arc-the-last-penalty",
+ "title": "The last penalty",
+ "owner": "striker",
+ "summary": "Your last seasons. The young striker who takes the penalties now says that if you get one at home before the end of the season, it's yours, if you'll stay behind Thursday and show him your run-up. Then the ground goes quiet. A season on, a photo above a door.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the young striker",
+   "coach"
+  ],
+  "tone": [
+   "tense",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "careers": 0.7,
+  "tier": "uncommon",
+  "stage": "last-seasons",
+  "when": [
+   "age>=33",
+   "age<=34"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "striker",
+   "pick": "squad",
+   "where": [
+    "age<=24"
+   ],
+   "order": "best"
+  },
+  {
+   "slot": "coach",
+   "pick": "coach"
+  }
+ ],
+ "vars": {
+  "deal": 0,
+  "taught": 0,
+  "pen": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "scored-the-last",
+   "title": "Bottom corner",
+   "text": "You scored your last penalty, six steps and a stutter. The photo is above the youth team's door."
+  },
+  {
+   "id": "missed-the-last",
+   "title": "He took it",
+   "text": "You missed your last penalty. The photo above the youth team's door says \"He took it.\""
+  },
+  {
+   "id": "gave-it-away",
+   "title": "The point",
+   "text": "You gave your last penalty to the young striker. He scored it and pointed back at you."
+  }
+ ],
+ "promises": {
+  "p-runup": {
+   "id": "p-runup",
+   "to": "striker",
+   "text": "Stay behind Thursday and show the young striker your run-up",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "lp-1b-thursday",
+    "ends": [
+     "stay"
+    ]
+   },
+   "dueText": "Thursday, after training",
+   "kept": {
+    "text": "You said Thursday, and you stayed till he got it.",
+    "npc": [
+     {
+      "slot": "striker",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the young striker you'd stay behind Thursday.",
+    "npc": [
+     {
+      "slot": "striker",
+      "bond": -6,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "striker",
+      "tag": "said-thursday-for-the-run-up",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "lp-1-offer",
+   "title": "Yours, if we get one",
+   "n": 1,
+   "event": {
+    "id": "arc-lp-1-offer",
+    "title": "Yours, if we get one",
+    "category": "club",
+    "place": "compound:pitch-1",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "striker",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "After training. {striker.name}, the young lad who takes the penalties now, comes over with a ball under his arm.",
+     "{if book('his-last-penalty')}You gave an old team-mate the penalty in his last home game, years ago. He said it was the only goal of his he remembers. You think about that more than he'd guess.{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "striker",
+       "say": [
+        "\"Gaffer says if we get one at home before the end of the season, it's yours. I'll give you the ball. One condition. Stay behind Thursday and show me your run-up. Mine's rubbish.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Deal. Thursday, after training. Bring a bag of balls.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-runup"
+        },
+        {
+         "id": "keep",
+         "label": "\"Keep it. They're yours now. Score them.\"",
+         "tone": "honest",
+         "end": "keep"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not having one handed to me.\"",
+         "tone": "fiery",
+         "end": "proud"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Thursday.\" He spins the ball on his finger and drops it. You'll work on that too.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": 1
+         }
+        }
+       }
+      ],
+      "keep": [
+       {
+        "text": "He looks at you for a long second. \"You sure?\" You're sure. He goes off looking taller.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "told-me-to-keep-the-pens",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": 0
+         }
+        }
+       }
+      ],
+      "proud": [
+       {
+        "text": "\"Suit yourself.\" He jogs off. You've hurt his feelings and you can see it in his back.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "wouldnt-take-my-penalty",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deal": -1
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "striker",
+      "pick": "squad",
+      "where": [
+       "age<=24"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "The young striker has an offer"
+  },
+  {
+   "id": "lp-1b-thursday",
+   "title": "Thursday, after training",
+   "after": {
+    "beat": "lp-1-offer",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-lp-1b-thursday",
+    "title": "Thursday, after training",
+    "category": "club",
+    "place": "compound:pitch-1",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "striker",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.deal==1"
+     ]
+    },
+    "setup": [
+     "Thursday. Training's done. {striker.short} is on the edge of the box with a bag of balls, waiting. The others are already in the showers."
+    ],
+    "choices": [
+     {
+      "id": "stay",
+      "label": "Stay. Show him the run-up.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Six steps, a stutter on the fourth, eyes on the keeper till the last second. {if has(runup-for-stan)}It's the run-up you did for Stan, in the old works goal. He doesn't know that.{/if} He gets it on the ninth go.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 8,
+          "respect": 6
+         },
+         {
+          "slot": "coach",
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "showed-me-his-run-up",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "taught": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "go",
+      "label": "\"Next week. My knee's gone stiff.\"",
+      "tone": "honest",
+      "outcomes": [
+       {
+        "text": "Your knee has gone stiff. Next week doesn't come. He works on his own run-up off videos, and it shows.",
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": -6
+         }
+        ],
+        "arc": {
+         "set": {
+          "taught": 0
+         }
+        },
+        "promiseBroken": [
+         "p-runup"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "striker",
+      "pick": "squad",
+      "where": [
+       "age<=24"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "You said you'd stay behind Thursday"
+  },
+  {
+   "id": "lp-2-spot",
+   "title": "The spot",
+   "after": {
+    "beat": "lp-1-offer",
+    "weeks": [
+     1,
+     8
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-lp-2-spot",
+    "title": "The spot",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "striker",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "A home game, late on. Penalty. The ground goes quiet in that particular way.",
+     "{if arc.deal==1}{striker.short} picks the ball up, walks over, and puts it in your hands. The whole stand sees him do it.{/if}",
+     "{if !arc.deal==1}{striker.short} has the ball. He looks over at you anyway.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "take",
+      "label": "Take it: six steps and the stutter.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "Six steps. Stutter. Bottom corner. You don't remember the run back, only the noise, and him getting to you first.",
+        "effects": {
+         "fans": 8,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "watched-him-score-his-last-pen",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "scored"
+         }
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     },
+     {
+      "id": "blast",
+      "label": "Take it: no stutter, no thinking, just hit it.",
+      "tone": "reckless",
+      "outcomes": [
+       {
+        "text": "The keeper stays big and doesn't move. It hits his knees. You stand there with your hands on your head, and {striker.short} is the first one to you anyway.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "picked-him-up-after-the-miss",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "missed"
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     },
+     {
+      "id": "give",
+      "label": "Give it back to him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.taught==1",
+        "text": "You hand it back. He looks at you, and you nod. He scores it with your run-up, stutter and all, and runs to you, not the corner.",
+        "effects": {
+         "fans": 5,
+         "team": 6
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "scored-with-his-run-up",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "his"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "You hand it back. He scores it, his own way, and points at you on the way back. The ground claps both of you.",
+        "effects": {
+         "fans": 4,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "gave-me-his-last-pen",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "his"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "striker",
+      "pick": "squad",
+      "where": [
+       "age<=24"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "A penalty at home"
+  },
+  {
+   "id": "lp-3-photo",
+   "title": "The photo",
+   "after": {
+    "beat": "lp-2-spot",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-lp-3-photo",
+    "title": "The photo",
+    "category": "club",
+    "place": "compound:corridor",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "coach",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. {coach.short} has put a new photo up in the corridor above the door to the pitch, where the youth team walk out.",
+     "{if arc.pen=='scored'}It's you, mid-stutter, the keeper already gone the wrong way. Your last penalty.{/if}",
+     "{if arc.pen=='missed'}It's you, hands on your head, and {striker.short} running in to pick you up. Your last penalty. Someone has written under it: \"He took it.\"{/if}",
+     "{if arc.pen=='his'}It's {striker.short} running away from goal and pointing back at you. Your last penalty, that you didn't take.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Stop and look at it for a minute.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.pen=='scored'",
+        "text": "The youth team walk under it every day now. One of them asked {coach.short} who you were. He told him. It took a while.",
+        "effects": {
+         "reputation": 6
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "put-his-last-pen-on-the-wall",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "scored-the-last"
+        },
+        "book": {
+         "tag": "last-penalty",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "striker",
+          "line": "\"Did your stutter today. Bottom corner. Still yours, that run-up. {striker.signoff}\""
+         }
+        }
+       },
+       {
+        "if": "arc.pen=='missed'",
+        "text": "\"He took it.\" You don't mind the photo. You mind the miss, a bit, still. The kids tap the frame for luck on their way out, which you didn't expect.",
+        "effects": {
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4
+         },
+         {
+          "slot": "striker",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "put-his-last-pen-on-the-wall",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "missed-the-last"
+        },
+        "book": {
+         "tag": "last-penalty",
+         "strength": 3
+        }
+       },
+       {
+        "text": "It's the best photo of you there is, and you're not in it. You're in the pointing.",
+        "effects": {
+         "reputation": 5,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "kept-the-photo-of-the-point",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "gave-it-away"
+        },
+        "book": "last-penalty"
+       }
+      ]
+     },
+     {
+      "id": "sign",
+      "label": "Sign the frame for the youth team.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.pen=='scored'",
+        "text": "You sign the bottom corner of the frame, where the ball went. {striker.short} signs the other corner without being asked.",
+        "effects": {
+         "reputation": 4,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6
+         },
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "put-his-last-pen-on-the-wall",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "scored-the-last"
+        },
+        "book": "last-penalty"
+       },
+       {
+        "if": "arc.pen=='missed'",
+        "text": "You sign it under \"He took it.\" and add: \"and he'd take it again.\" {striker.short} laughs out loud in the corridor.",
+        "effects": {
+         "reputation": 3,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 6
+         },
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "put-his-last-pen-on-the-wall",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "missed-the-last"
+        },
+        "book": "last-penalty"
+       },
+       {
+        "text": "You sign it, and write \"his\" with an arrow. {striker.short} comes by and writes \"yours\" with another arrow. The frame's a mess now. It stays.",
+        "effects": {
+         "reputation": 4,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "striker",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "striker",
+          "tag": "kept-the-photo-of-the-point",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "gave-it-away"
+        },
+        "book": "last-penalty"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "striker",
+      "pick": "squad",
+      "where": [
+       "age<=24"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "coach",
+      "pick": "coach"
+     }
+    ]
+   },
+   "hint": "A season on, a photo above a door",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

@@ -46,6 +46,7 @@
   {
    "id": "qzn-1-quiz",
    "title": "The football round",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-qzn-1-quiz",
@@ -180,6 +181,7 @@
   {
    "id": "qzn-1d-deep",
    "title": "The quizmaster",
+   "stage": "3d",
    "after": {
     "beat": "qzn-1-quiz",
     "weeks": [
@@ -256,7 +258,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "own": [
@@ -272,7 +275,8 @@
          "set": {
           "deep": "own"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -282,7 +286,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -301,6 +306,7 @@
   {
    "id": "qzn-2-again",
    "title": "Thursday again",
+   "stage": "phone",
    "after": {
     "beat": "qzn-1-quiz",
     "seasons": [
@@ -364,6 +370,10 @@
         ],
         "arc": {
          "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
         }
        }
       ]
@@ -411,6 +421,10 @@
         ],
         "arc": {
          "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
         },
         "snub": "pal"
        }

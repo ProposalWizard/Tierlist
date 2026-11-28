@@ -46,6 +46,8 @@
   {
    "id": "kup-1-bet",
    "title": "Open training day",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-kup-1-bet",
@@ -273,6 +275,7 @@
   {
    "id": "kup-2-back",
    "title": "She's back",
+   "stage": "3d",
    "after": {
     "beat": "kup-1-bet",
     "seasons": [
@@ -320,7 +323,8 @@
         ],
         "arc": {
          "end": "keepy-rivals"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You win again, by four. She writes your number on her hand and says \"next year\", like it's a threat.",
@@ -336,7 +340,8 @@
         ],
         "arc": {
          "end": "you-won-once"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -381,7 +386,8 @@
         ],
         "arc": {
          "end": "keepy-rivals"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
