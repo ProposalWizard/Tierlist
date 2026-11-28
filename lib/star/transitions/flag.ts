@@ -18,12 +18,11 @@ export function transitionsOn(testPage = false): boolean {
     const q = new URLSearchParams(window.location.search).get("transitions");
     if (q === "1") return true;
     if (q === "0") return false;
-    // the test career sees every new thing (lib/star/testCareerFlag.ts)
-    if (testCareerOn()) return true;
     const v = localStorage.getItem(TRANSITIONS_KEY);
     if (v === "on") return true;
     if (v === "off") return false;
-    return testPage;
+    // the test career sees every new thing unless the row was set (lib/star/testCareerFlag.ts)
+    return testPage || testCareerOn();
   } catch { return testPage; }
 }
 
