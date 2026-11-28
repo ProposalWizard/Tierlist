@@ -13,6 +13,7 @@
  */
 import { ALL_ARCS } from "../../lib/star/life/arcBook";
 import type { ArcOutcome, LifeArc } from "../../lib/star/life/types";
+import { goneOutcome } from "../../lib/star/life/shapes";
 
 /** Every outcome in a story, wherever it sits (talk endings, card choices, promises kept/broken). */
 export function outcomesOf(arc: LifeArc): ArcOutcome[] {
@@ -25,6 +26,9 @@ export function outcomesOf(arc: LifeArc): ArcOutcome[] {
     if (p.kept) out.push(p.kept);
     if (p.broken) out.push(p.broken);
   }
+  // Story shapes (job L): an earned gate's else, and a phone story's let-it-ring ending (made by the engine).
+  if (arc.shape?.gate?.else) out.push(arc.shape.gate.else);
+  if (arc.shape?.kind === "phone" && arc.beats[0]) out.push(goneOutcome(arc, arc.beats[0]));
   return out;
 }
 

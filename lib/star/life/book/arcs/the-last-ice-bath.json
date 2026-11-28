@@ -15,13 +15,17 @@
   ]
  },
  "start": {
-  "chance": 0.03,
+  "chance": 0.02,
   "tier": "common",
   "stage": "last-seasons",
   "when": [
    "age>=33",
-   "age<=34"
+   "age<=36"
   ]
+ },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
  },
  "cast": [
   {
@@ -234,7 +238,8 @@
      }
     ]
    },
-   "hint": "The old ice baths are going"
+   "hint": "The old ice baths are going",
+   "cutscene": "cs-physio-room"
   },
   {
    "id": "ib-2-last-day",

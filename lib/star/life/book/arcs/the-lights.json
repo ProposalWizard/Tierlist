@@ -26,6 +26,9 @@
    "divisionLevel>=1"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "groundsman",

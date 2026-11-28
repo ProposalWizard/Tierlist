@@ -1407,3 +1407,16 @@ Harry, 12:47: "it can't just be an open field around, use google maps/street dat
 - **Budget** (measured, 390×844 at 1×): the map's own share Medium worst 15 draws / 27.7k triangles (test, all districts in range), whole drive scene Medium 54 draws / 61k (was 47 / 42k), Low 29 / 21k (was 25 / 12k; the drive's Low target 37 / 35k). Loads only with the drive or a clip (never the first load): about 100 to 230 KB of JSON for an area, cached.
 - **Stills and film**: `node scripts/drive3d/neighbourhood-shots.mjs --out DIR [--areas …] [--q low] [--leg back] [--clip 1] [--film 15]`. Test: `tests/star/neighbourhood.mts`.
 
+
+### Story places and story-built things (job N, 28 Nov 2026)
+
+The rooms stories talk in that had no 3D, and the things a story builds, in new files (the world kit is
+imported, never edited): `lib/star/world3d/storyPlaces/` (`plan.ts` pure sizes, solids, spots and place
+words; `build.ts` the 3D, code-built with the gym's painter, no downloads; `canvases.ts` the pictures;
+`scene.ts` runs one: people at spots, tap-walk, camera D, the card, a story talk, a story moment) and
+`lib/star/world3d/storyStage.ts` (the talk camera's two-person shots; story moments, one line at most).
+Places: kit room (the chalk door), physio room, café, team hotel, team coach, park pitch, away tunnel; built:
+the kit man's corner, the cage pitch, your mural (unlocks, `lib/star/life/builds.ts`). Karting:
+`lib/star/karting/` (`sim.ts` pure, `scene3d.ts` the track, `components/star/life/KartRace.tsx`). Test page:
+`/star-life-dev?place=<id>` (`&moment=`, `&talk=1`), `?kart=track&bot=1`. Stills:
+`node scripts/life/story-places-shots.mjs`. Joining them to the 3D world's doors: `docs/handoffs/world3d-for-stories.md`.

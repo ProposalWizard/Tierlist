@@ -23,6 +23,9 @@
    "opponent:fc-barcelona"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "host",

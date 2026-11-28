@@ -23,6 +23,9 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "groundsman",

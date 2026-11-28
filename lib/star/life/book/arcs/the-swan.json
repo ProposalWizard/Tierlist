@@ -24,6 +24,9 @@
    "opponent:ac-milan"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "host",

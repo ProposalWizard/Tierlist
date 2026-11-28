@@ -24,6 +24,10 @@
    "age>=25"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "pal",
@@ -174,7 +178,8 @@
      }
     ]
    },
-   "hint": "Your old mate has organised something"
+   "hint": "Your old mate has organised something",
+   "cutscene": "cs-pub-corner"
   },
   {
    "id": "ru-2-team",

@@ -19,6 +19,36 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "whp-3-birthday",
+   "needs": [
+    "mate.known>=2",
+    "mate.bond>=45"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{mate.short}'s girl turned one. The party was at his house, and you heard about it on the Monday.",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "left-out"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "mate",

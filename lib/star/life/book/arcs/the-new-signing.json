@@ -26,6 +26,36 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "nsg-4",
+   "needs": [
+    "rival.known>=2",
+    "rival.bond>=23 || kept(p-no-trouble)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "You play his club again. {rival.short} doesn't come over, and your shins say he hasn't changed.",
+    "npc": [
+     {
+      "slot": "rival",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "rival",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "same-as-ever"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "rival",

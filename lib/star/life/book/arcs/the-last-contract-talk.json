@@ -16,13 +16,16 @@
   ]
  },
  "start": {
-  "chance": 0.03,
+  "chance": 0.02,
   "tier": "common",
   "stage": "last-seasons",
   "when": [
    "age>=33",
-   "age<=34"
+   "age<=35"
   ]
+ },
+ "shape": {
+  "kind": "walk-up"
  },
  "cast": [
   {

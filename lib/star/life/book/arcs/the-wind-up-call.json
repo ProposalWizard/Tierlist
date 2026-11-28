@@ -24,6 +24,10 @@
    "caps<1"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "brother",

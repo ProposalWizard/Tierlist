@@ -24,6 +24,9 @@
    "opponent:juventus"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "host",

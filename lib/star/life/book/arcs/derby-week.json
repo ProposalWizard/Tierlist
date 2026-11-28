@@ -23,8 +23,12 @@
   "stage": "established",
   "when": [
    "age>=22",
-   "age<=29"
+   "age<=29",
+   "derby"
   ]
+ },
+ "shape": {
+  "kind": "big-day"
  },
  "cast": [
   {

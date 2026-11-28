@@ -25,6 +25,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "vet",
@@ -308,7 +312,8 @@
      }
     ]
    },
-   "hint": "A veteran asks you to sit in his car"
+   "hint": "A veteran asks you to sit in his car",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "fix-2-penalty",

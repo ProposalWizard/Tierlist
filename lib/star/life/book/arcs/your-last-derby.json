@@ -21,10 +21,13 @@
   "tier": "uncommon",
   "stage": "last-seasons",
   "when": [
-   "age>=33",
-   "age<=34",
+   "age>=34",
+   "age<=37",
    "derby"
   ]
+ },
+ "shape": {
+  "kind": "big-day"
  },
  "cast": [
   {

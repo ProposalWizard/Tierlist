@@ -25,6 +25,9 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "groundsman",

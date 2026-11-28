@@ -24,6 +24,9 @@
    "divisionLevel>=2"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "chairman",

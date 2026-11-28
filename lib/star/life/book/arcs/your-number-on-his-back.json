@@ -15,15 +15,18 @@
   ]
  },
  "start": {
-  "chance": 0.12,
+  "chance": 0.08,
   "careers": 0.5,
   "tier": "uncommon",
   "stage": "last-seasons",
   "when": [
    "ended(arc-the-young-lad)",
    "age>=33",
-   "age<=34"
+   "age<=37"
   ]
+ },
+ "shape": {
+  "kind": "sequel"
  },
  "cast": [
   {

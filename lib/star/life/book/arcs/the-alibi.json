@@ -22,6 +22,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "mate",
@@ -229,7 +233,8 @@
      }
     ]
    },
-   "hint": "A team-mate needs a favour, quickly"
+   "hint": "A team-mate needs a favour, quickly",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "ali-1b-truth",

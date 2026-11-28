@@ -1,0 +1,701 @@
+{
+ "id": "arc-the-stopped-watch",
+ "title": "The stopped watch",
+ "owner": "legend",
+ "summary": "The club legend sits outside the heritage room most mornings and never goes in. He keeps a pocket watch stopped at twenty-three minutes, the minute of his first goal. Score in the twenty-third minute and it's yours. Seasons on, an academy lad scores at twenty-three, and the watch has to go somewhere.",
+ "size": "big",
+ "about": {
+  "who": [
+   "club legend",
+   "squad"
+  ],
+  "tone": [
+   "warm",
+   "proud",
+   "sad"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "careers": 0.03,
+  "tier": "legendary",
+  "stage": "established",
+  "when": [
+   "club:manchester-united",
+   "ended(arc-the-clay-tray)",
+   "age>=20"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "mood": "warm",
+  "watch": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "passed-on",
+   "title": "Passed on",
+   "text": "The watch stopped at twenty-three minutes is in an academy lad's pocket now. You gave it to him the way it was given to you."
+  },
+  {
+   "id": "the-watch",
+   "title": "The watch",
+   "text": "The legend's pocket watch, stopped at twenty-three minutes, is yours. It goes to whoever tells the story next."
+  },
+  {
+   "id": "his-pocket",
+   "title": "His pocket",
+   "text": "The watch stayed in the old man's waistcoat. He still takes it out when you walk past, and shows you the minute."
+  }
+ ],
+ "promises": {
+  "p-tea": {
+   "id": "p-tea",
+   "to": "legend",
+   "text": "Go up to the lounge for tea after Saturday's game",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "sw-2-tea",
+    "ends": [
+     "sit"
+    ]
+   },
+   "dueText": "Saturday, after the game, the lounge",
+   "remind": "\"Tea's at five. They've heard about you. {legend.signoff}\"",
+   "kept": {
+    "text": "You said you'd go up for tea with the old lads, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "came-up-for-tea",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd come up for tea after the game.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -8,
+      "respect": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "left-a-chair-empty",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "sw-1-corridor",
+   "title": "The corridor",
+   "n": 1,
+   "event": {
+    "id": "arc-sw-1-corridor",
+    "title": "The corridor",
+    "category": "legend",
+    "place": "club:corridor",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} is on the chair outside the heritage room, where he is most mornings. He never goes in. He stands up when he sees you, which takes him a while."
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "legend",
+       "say": [
+        "\"Heard about your tray.{if book('clay-tray-cracked')} Cracked, they said. Good.{/if}\"",
+        "He takes a pocket watch out of his waistcoat. The hands don't move. \"Twenty-three minutes. My first goal. It stopped that night and I never had it mended.\""
+       ],
+       "replies": [
+        {
+         "id": "why",
+         "label": "\"Why not get it mended?\"",
+         "tone": "calm",
+         "goto": "w2"
+        },
+        {
+         "id": "hold",
+         "label": "\"Can I hold it?\"",
+         "tone": "kind",
+         "goto": "w2"
+        },
+        {
+         "id": "busy",
+         "label": "\"Sorry, I'm late for the gym.\"",
+         "tone": "cold",
+         "end": "brushed",
+         "var": {
+          "mood": "cold"
+         }
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing. Look at the watch.",
+         "silent": true,
+         "goto": "w2"
+        }
+       ]
+      },
+      "w2": {
+       "who": "legend",
+       "say": [
+        "\"Mended, it'd have gone on, wouldn't it.\" He taps the glass. \"Tell you what. Score one in the twenty-third minute and it's yours. And come up for a tea after Saturday's game. The old lads want a look at you.\""
+       ],
+       "replies": [
+        {
+         "id": "tea",
+         "label": "\"I'll come up after Saturday.\"",
+         "tone": "kind",
+         "end": "deal-tea",
+         "promise": "p-tea"
+        },
+        {
+         "id": "goal",
+         "label": "\"Keep the watch. I'll get you the goal anyway.\"",
+         "tone": "confident",
+         "end": "deal"
+        },
+        {
+         "id": "wary",
+         "label": "\"That's a lot of pressure, that.\"",
+         "tone": "humble",
+         "end": "deal"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "brushed": [
+       {
+        "text": "\"Course. Off you go.\" He sits back down and puts the watch away. The cleaner says he was there till lunch.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-past-me",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ],
+      "deal-tea": [
+       {
+        "text": "\"Five o'clock. Third table. Don't let them tell you about 1968, it goes on.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5,
+          "respect": 2
+         }
+        ],
+        "unlock": "cs-legend-handshake"
+       }
+      ],
+      "deal": [
+       {
+        "text": "\"Twenty-three. Not twenty-two. Not twenty-four.\" He shakes your hand like he's sealing a house sale.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3,
+          "respect": 4
+         }
+        ],
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-legend-handshake"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The legend is outside the heritage room again"
+  },
+  {
+   "id": "sw-2-tea",
+   "title": "Tea in the lounge",
+   "after": {
+    "beat": "sw-1-corridor",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-sw-2-tea",
+    "title": "Tea in the lounge",
+    "category": "legend",
+    "place": "stadium:lounge",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The lounge, an hour after the final whistle. Eight old men round one table, a pot of tea and a plate of biscuits nobody's touched. There's an empty chair with a programme on it, kept for you."
+    ],
+    "choices": [
+     {
+      "id": "sit",
+      "label": "Sit down.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "They argue about a throw-in from 1968 for forty minutes and let you win one argument. {legend.short} pours your tea like it's a job.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "wave",
+      "label": "Wave from the door. The lads are going out.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You wave. Eight old men wave back. The programme stays on the chair.",
+        "effects": {
+         "team": 1
+        },
+        "promiseBroken": [
+         "p-tea"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Tea with the old lads after the game"
+  },
+  {
+   "id": "sw-3-minute",
+   "title": "The twenty-third minute",
+   "n": 2,
+   "after": {
+    "beat": "sw-1-corridor",
+    "weeks": [
+     2,
+     40
+    ]
+   },
+   "event": {
+    "id": "arc-sw-3-minute",
+    "title": "The twenty-third minute",
+    "category": "legend",
+    "place": "stadium:tunnel",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "lastGoals>=1"
+     ]
+    },
+    "setup": [
+     "You scored today. Somebody in the stand worked it out before you did: the clock said twenty-three."
+    ],
+    "talk": {
+     "start": "m1",
+     "nodes": {
+      "m1": {
+       "who": "legend",
+       "say": [
+        "{legend.short} is at the bottom of the tunnel stairs, out of breath, holding the watch out on its chain. \"Twenty-three.\"",
+        "{if mem(legend,'left-a-chair-empty')} \"You never came up for that tea. I'm still a man of my word.\"{/if}{if arc.mood=='cold'} \"Not bad for a lad in a hurry.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "take",
+         "label": "Take the watch.",
+         "tone": "confident",
+         "end": "took",
+         "var": {
+          "watch": "mine"
+         }
+        },
+        {
+         "id": "his",
+         "label": "\"It's yours. It stopped for you.\"",
+         "tone": "kind",
+         "end": "his",
+         "var": {
+          "watch": "his"
+         }
+        },
+        {
+         "id": "wind",
+         "label": "\"Wind it on. Let it go.\"",
+         "tone": "brave",
+         "end": "wound",
+         "var": {
+          "watch": "wound"
+         }
+        }
+       ]
+      }
+     },
+     "ends": {
+      "took": [
+       {
+        "text": "It's heavier than it looks, and warm from his pocket. He walks back up the stairs without another word, which the kit man says is the most emotional he's seen him.",
+        "effects": {
+         "fans": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "scored-at-twenty-three",
+          "strength": 3
+         }
+        ],
+        "book": {
+         "tag": "watch-minute",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Twenty-three minutes. Still makes me smile on the bus. {legend.signoff}\""
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "his": [
+       {
+        "text": "He holds it a long time, then puts it back in his waistcoat and pats it. \"Then I'll keep it for you. That's different.\"",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-my-watch-back",
+          "strength": 3
+         }
+        ],
+        "book": "watch-minute",
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "wound": [
+       {
+        "text": "He winds it. It ticks. He holds it up to his ear like a shell and laughs, and the stewards look round.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wound-my-watch",
+          "strength": 3
+         }
+        ],
+        "book": "watch-minute"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "He's waiting at the bottom of the tunnel"
+  },
+  {
+   "id": "sw-4-lad",
+   "title": "The academy lad",
+   "n": 3,
+   "after": {
+    "beat": "sw-3-minute",
+    "seasons": [
+     2,
+     4
+    ]
+   },
+   "event": {
+    "id": "arc-sw-4-lad",
+    "title": "The academy lad",
+    "category": "legend",
+    "place": "compound:canteen",
+    "size": "big",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Seasons on. An academy lad, sixteen, scored his first goal for the youth team last night. Twenty-three minutes. The whole canteen knows, because you told them what that means.",
+     "{if arc.watch=='mine'}The watch is in your wash bag. It always is.{/if}",
+     "{if arc.watch=='his'}{legend.short} rings before you're out of the car. \"Did you hear? Twenty-three.\"{/if}",
+     "{if arc.watch=='wound'}The watch is still ticking in {legend.short}'s waistcoat. He wants to know what you think.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "give",
+      "label": "Give the lad the watch.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.watch=='mine'",
+        "text": "You find him at the boot rack and put it in his hand. You tell him what was told to you. He doesn't speak. {legend.short} is watching from the canteen window.",
+        "effects": {
+         "team": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "passed-my-watch-on",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "passed-on"
+        },
+        "book": "gave-watch-away",
+        "unlock": "legends-lounge",
+        "noteSquad": "gave-the-lad-the-watch",
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "You ring {legend.short}. He comes in on the bus, in his good coat, and gives it to the lad himself. Then he gives you the chain. \"You started this.\"",
+        "effects": {
+         "team": 5,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "passed-my-watch-on",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "passed-on"
+        },
+        "book": "gave-watch-away",
+        "unlock": "legends-lounge",
+        "noteSquad": "gave-the-lad-the-watch",
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Keep it. Tell the lad the story instead.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.watch=='mine'",
+        "text": "You tell him in the canteen, the minute and the man and the tunnel stairs. He listens with his mouth open. The watch stays in your bag.",
+        "effects": {
+         "team": 3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-watch"
+        },
+        "unlock": "legends-lounge",
+        "give": "item-stopped-watch",
+        "cutscene": "cs-canteen"
+       },
+       {
+        "text": "{legend.short} tells the lad himself, then takes the watch out and gives it to you. \"It goes to whoever tells it next. That's you, not him. Not yet.\"",
+        "effects": {
+         "team": 3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-you-the-watch",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-watch"
+        },
+        "unlock": "legends-lounge",
+        "give": "item-stopped-watch",
+        "cutscene": "cs-canteen"
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it. It's the lad's night, not yours.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "Nobody tells the lad what the minute means. {legend.short} still takes the watch out when you pass his chair, and shows you the hands.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "never-passed-it-on",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-pocket"
+        },
+        "unlock": "legends-lounge"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Seasons on, a lad scores at twenty-three"
+  }
+ ]
+}
