@@ -19,6 +19,7 @@ import { roleOf, personInfo } from "@/lib/star/life/people";
 import { NO_3D_BODY, talk3dFor, demoHandshake, withCutScene } from "@/lib/star/life/talk3d";
 import { kitsOf } from "@/lib/star/kits";
 import type { WorldController } from "@/lib/star/world3d/testScene";
+import type { HomeController } from "@/lib/star/home3d/scene";
 
 const TalkWorld3D = dynamic(() => import("./TalkWorld3D"), { ssr: false });
 const Office3DCareer = dynamic(() => import("../Office3D").then((m) => m.Office3DCareer), { ssr: false });
@@ -67,6 +68,44 @@ function WorldTalk3D({ career, place, personId, onFail }: { career: CareerState;
   );
 }
 
+/** Swing the house's follow camera round (over your shoulder at him), lower and wider, until the guest
+ *  is near the middle of an upright phone, above the talk's words. The swing's size comes from where you
+ *  both are; its direction is measured (four tried, the one leaving him ~12° off the middle kept, over
+ *  your shoulder: dead centre is behind your head).
+ *  Starter studio, 28 Nov: unswung he was at the frame's edge under the words. */
+async function frameGuest(c: HomeController, guestId: string) {
+  const who = (c.lifeDebug?.()?.people as { id: string; x: number; z: number }[] | undefined)?.find((p) => p.id === guestId);
+  if (!who) return;
+  const off = () => {
+    const cam = c.cameraPose();
+    const a = Math.atan2(cam.look[2] - cam.pos[2], cam.look[0] - cam.pos[0]);
+    const b = Math.atan2(who.z - cam.pos[2], who.x - cam.pos[0]);
+    let d = ((b - a) * 180) / Math.PI;
+    while (d > 180) d -= 360;
+    while (d < -180) d += 360;
+    return d;
+  };
+  // the camera eases, so each try gets time to settle before it is measured
+  const wait = () => new Promise((r) => window.setTimeout(r, 2200));
+  const set = (turn: number) => c.setEdit({ views: { follow: { turn, rise: -1.25, lens: 18, dist: 0.85 } } });
+  // the swing that puts the camera behind you on the line from him through you (0.8 of it: you stay in the edge)
+  const cam = c.cameraPose(), me = c.where();
+  let need = ((Math.atan2(me.z - who.z, me.x - who.x) - Math.atan2(cam.pos[2] - cam.look[2], cam.pos[0] - cam.look[0])) * 180) / Math.PI;
+  while (need > 180) need -= 360;
+  while (need < -180) need += 360;
+  const size = Math.min(60, Math.abs(need) * 0.8);
+  // aim for him ~12° off the middle: over your shoulder, not hidden behind your head (dead centre is behind you)
+  const score = (x: number) => Math.abs(Math.abs(x) - 12);
+  let turn = 0, d = off();
+  for (const t of [size, -size, size * 0.6, -size * 0.6]) {
+    set(t); await wait();
+    const nd = off();
+    if (score(nd) < score(d)) { turn = t; d = nd; }
+  }
+  set(turn); await wait();
+  (window as unknown as { __home3dFrame?: unknown }).__home3dFrame = { turn, off: d };
+}
+
 /** Your house, with him round as its guest (the living house's first team-mate is him). */
 function HomeTalk3D({ career, personId }: { career: CareerState; personId: string | null }) {
   const guestCareer = useMemo<CareerState>(() => {
@@ -78,7 +117,9 @@ function HomeTalk3D({ career, personId }: { career: CareerState; personId: strin
     return { ...career, squad: [him, ...rest] };
   }, [career, personId]);
   return (
-    <div className="absolute inset-0" data-home-talk>
+    // the picture runs 40% above the screen's top, so its middle (where the house's camera puts him) sits a
+    // third of the way down, above the talk's words, not behind them (a seated guest is at the middle)
+    <div className={personId ? "absolute inset-x-0 bottom-0 top-[-40%]" : "absolute inset-0"} data-home-talk>
       <Home3D career={guestCareer} onBack={() => {}} embedded chrome={false} living house="new"
         onReady={(c) => {
           ready("__home3dTalkReady");
@@ -91,7 +132,14 @@ function HomeTalk3D({ career, personId }: { career: CareerState; personId: strin
             if (room && c.room() !== room) await c.goToRoom(room);
             if (!personId) return;
             for (let i = 0; i < 24; i++) {
-              if (c.tapThing?.(`guest-mate:${personId}`)) { (window as unknown as { __home3dTalkTo?: boolean }).__home3dTalkTo = true; return; }
+              if (c.tapThing?.(`guest-mate:${personId}`)) {
+                // the house's follow camera sits high behind you and, on an upright phone, leaves a seated guest
+                // at the edge, under the words: once you're by him, swing it round to the far side of you from him,
+                // lower and wider, through the house's own view hook (setEdit, the 3D Scene Editor's; Home3D untouched)
+                await new Promise((r) => window.setTimeout(r, 2500));
+                await frameGuest(c, `guest-mate:${personId}`);
+                (window as unknown as { __home3dTalkTo?: boolean }).__home3dTalkTo = true; return;
+              }
               await new Promise((r) => window.setTimeout(r, 700));
             }
           })();

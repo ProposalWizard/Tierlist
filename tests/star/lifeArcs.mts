@@ -65,6 +65,8 @@ check(probs.length === 0, `the arc book passes the v2 checker: ${probs.slice(0, 
   broken("a promise with one ending", (a) => { delete a.promises["p-thursday"].broken; }, /both endings/);
   broken("an ending never reached", (a) => { a.ends.push({ id: "lost-ending", title: "x", text: "x" }); }, /never reached/);
   broken("two silences", (a) => { b1(a).nodes.n1.replies!.push({ id: "q2", label: "…", silent: true, goto: "n2" }); }, /more than one silence/);
+  // 28 Nov: "curious", "funny" and "warm" crashed the story player (no colour for them)
+  broken("a tone word with no colour", (a) => { (b1(a).nodes.n1.replies![0] as { tone?: string }).tone = "curious"; }, /tone "curious" has no colour/);
 }
 
 // 1c: Den's hundred is short, varied and missable (Harry: "no one's missing"). The rolled

@@ -19,7 +19,7 @@ async function shot(name) {
 }
 const open = async (n) => {
   await page.goto(`${B}/star-talk3d-dev?play=${n}&shot=1&visit=crowd1`, { waitUntil: "domcontentloaded", timeout: 240000 });
-  await page.waitForSelector("[data-telltale]", { timeout: 180000 });
+  await page.waitForSelector("[data-telltale], [data-story-card]", { timeout: 180000 });
 };
 const at3d = (t) => page.waitForFunction((tt) => window.__talk3dReady === true && (window.__talk3dT ?? 0) >= tt, t, { timeout: 240000 }).catch(() => console.log("3D not ready by", t));
 const answer = async () => {
@@ -46,8 +46,15 @@ if (want("den")) {
 }
 const place3d = (k, extra = 8000) => page.waitForFunction((kk) => window.__place3dReady === kk || window[kk] === true, k, { timeout: 300000 }).then(() => page.waitForTimeout(extra)).catch(() => console.log(k, "not ready"));
 if (want("canteen")) { await open(1); await place3d("__world3dTalkReady", 9000); await shot("canteen-talk"); }
-if (want("home")) { await open(2); await place3d("__home3dTalkTo", 7000); await shot("home-talk"); }
-if (want("video")) { await open(3); await at3d(1); await page.waitForTimeout(12000); await shot("video-call-driving"); }
+if (want("home")) { await open(2); await place3d("__home3dTalkTo", 4000); console.log("frame:", JSON.stringify(await page.evaluate(() => window.__home3dFrame))); await shot("home-talk"); }
+if (want("video")) {
+  // it rings over you in your 3D car, then his 3D face (one 3D picture at a time)
+  await page.addInitScript(() => { window.__videoRingHold = true; });
+  await open(3); await page.waitForSelector("[data-video-call=ringing] [data-drive-pad]", { timeout: 300000 }).catch(() => console.log("car not ready"));
+  await page.waitForTimeout(6000); await shot("video-call-ringing-in-the-car");
+  await page.evaluate(() => { window.__videoRingHold = false; });
+  await page.waitForSelector("[data-video-call=on]", { timeout: 30000 }); await at3d(1); await page.waitForTimeout(8000); await shot("video-call-driving");
+}
 if (want("text")) { await open(9); await page.waitForSelector("[data-telltale], [data-story-card]", { timeout: 120000 }); await place3d("__home3dTalkReady", 9000); await shot("text-at-home"); }
 if (want("office")) { await open(4); await page.waitForFunction(() => window.__office3dReady === true, null, { timeout: 240000 }).catch(() => console.log("office not ready")); await page.waitForTimeout(3000); await shot("office-3d"); }
 if (want("tunnel")) { await open(5); await at3d(5); await shot("3d-beat"); }
@@ -59,10 +66,12 @@ if (want("transition")) {
   await hold(null);
 }
 if (want("meet")) {
-  await open(6); await page.waitForTimeout(1200); await shot("phone-beat");
+  await page.addInitScript(() => { window.__videoRingHold = true; });
+  await open(6); await place3d("__home3dTalkReady", 6000); await shot("phone-beat");
+  await page.evaluate(() => { window.__videoRingHold = false; });
   await answer();
-  for (let i = 0; i < 6 && !(await page.$("[data-talk3d]")); i++) { const more = await page.$("[data-continue]"); if (!more) break; await page.evaluate(() => document.querySelector("[data-continue]")?.click()); await page.waitForTimeout(700); }
-  await page.waitForFunction(() => window.__office3dReady === true || window.__talk3dReady === true, null, { timeout: 240000 }).catch(() => console.log("meeting not ready"));
+  for (let i = 0; i < 6 && !(await page.evaluate(() => window.__office3dReady === true)); i++) { const more = await page.$("[data-continue]"); if (!more) break; await page.evaluate(() => document.querySelector("[data-continue]")?.click()); await page.waitForTimeout(700); }
+  await page.waitForFunction(() => window.__office3dReady === true, null, { timeout: 240000 }).catch(() => console.log("meeting not ready"));
   await page.waitForTimeout(3000); await shot("phone-then-3d-meeting");
 }
 if (want("board")) {

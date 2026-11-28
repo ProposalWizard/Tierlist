@@ -62,6 +62,11 @@ const SPOTS: Record<LocationId, [Vec3, Vec3]> = {
   airport: [[-0.5, 0, 1.0], [0.6, 0, 0.3]],
   garden: [[-0.55, 0, 1.4], [0.6, 0, 0.6]],
   "awards-stage": [[-1.2, 0, 4.2], [0, 0, 3.4]],
+  // the transition clips' sets (28 Nov): no story place uses them yet (the drive, the bay and the front door
+  // show in Home3D and the compound); spots beside the car / on the path, for when one does
+  driveway: [[-1.9, 0, -2.6], [-2.0, 0, -3.9]],
+  "car-bay": [[-2.3, 0, -0.6], [-2.4, 0, -1.9]],
+  "front-door": [[0.2, 0, -3.4], [0.3, 0, -2.2]],
 };
 
 /** Where he walks up from in each set (points, then his spot): none = he is already there. */
@@ -227,7 +232,10 @@ function soloScript(c: CareerState, set: { location: LocationId; mood: MoodId },
   const id = mode === "solo" ? personId : "you";
   const at = mode === "solo" ? himAt : youAt;
   const from = mode === "solo" ? youAt : himAt;
-  const cam = { pos: [from[0], 1.62, from[2]] as Vec3, look: [at[0], 1.28, at[2]] as Vec3, lens: 44 };
+  // the phone's camera a couple of metres off, at head height, so his head and shoulders fill the
+  // upright frame (from the other spot, 1.1 m away and long-lensed, it filled the phone with his shirt)
+  const dx = from[0] - at[0], dz = from[2] - at[2], len = Math.hypot(dx, dz) || 1, back = 1.9;
+  const cam = { pos: [at[0] + (dx / len) * back, 1.6, at[2] + (dz / len) * back] as Vec3, look: [at[0], 1.5, at[2]] as Vec3, lens: 30 };
   const cast: CastMember[] = [{ id, role: mode === "solo" ? role : "you", mark: at, face: Math.atan2(from[0] - at[0], from[2] - at[2]) * (180 / Math.PI) }];
   const tracks: Track[] = [
     { type: "clip", actor: id, at: 0, clip: mode === "solo" ? "talk" : "idle", loop: true },

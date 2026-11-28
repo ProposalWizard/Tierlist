@@ -35,6 +35,7 @@ import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
 import { packProblems } from "./arcPack";
+import { TONE_LOOK } from "./decision";
 import { SNUB_TAG, SNUB_TWICE_TAG } from "./snubs";
 
 export interface ArcProblem { id: string; problem: string }
@@ -191,6 +192,18 @@ export function validateArc(arc: LifeArc): string[] {
     if (p.due?.beat && !arc.beats.some((b) => outcomesOf(b).some(([, outs]) => outs.some((o) => o.promiseBroken?.includes(id))))) bad(w, "due at a beat, but no ending ever breaks it");
     if (p.keptBy?.ends) { const kb = beats.get(p.keptBy.beat); for (const e of p.keptBy.ends) if (kb && !outcomesOf(kb).some(([k]) => k === e)) bad(w, `kept by an ending "${e}" its beat does not have`); }
   }
+  // Tone words (28 Nov: "curious", "funny" and "warm" crashed the story player): every tone
+  // anywhere in the arc (a choice, a talk reply, an outcome) must be one the game has a colour for.
+  const walkTones = (o: unknown, where: string): void => {
+    if (Array.isArray(o)) { o.forEach((v) => walkTones(v, where)); return; }
+    if (!o || typeof o !== "object") return;
+    const r = o as Record<string, unknown>;
+    const id = typeof r.id === "string" ? `${where}/${r.id}` : where;
+    if (r.tone !== undefined && (typeof r.tone !== "string" || r.tone === "silent" || !(r.tone in TONE_LOOK))) bad(id, `tone "${String(r.tone)}" has no colour; use one of ${Object.keys(TONE_LOOK).filter((t) => t !== "silent").join(", ")}`);
+    for (const v of Object.values(r)) walkTones(v, id);
+  };
+  walkTones(arc.beats, arc.id);
+  walkTones(arc.ends, arc.id);
   return out;
 }
 

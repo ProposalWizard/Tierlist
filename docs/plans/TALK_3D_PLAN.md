@@ -118,7 +118,23 @@ that beat, or a fade: the office stage is not the director.
 | Talk lines wait for the walk | The words show while he is still walking | Telltale's "asking" delay set from `talk.intro` | job H, next |
 | Office framing | Office3D's own shot puts his face mid-screen, under the words | A phone shot in Office3D (not edited here) | the Office3D owner |
 
-## 6. Not done
+## 6. The newest 3D world, merged (28 Nov, last merge of origin/Harry and origin/main)
+
+Used, read-only: the compound's walk-in canteen and reception rooms (fuller canteen, real ceilings,
+the reception sofa), the house's lobbies and real front door with its living visitors, the drive
+(now with real English neighbourhood streets) and the people's new walks and faces. The transition
+clips' three new sets (your drive, your bay at the training ground, your front door) have talk spots
+in `talk3d.ts`, but no story place points at them yet: the car park and the front door stay in the
+bigger compound and house areas.
+
+## 7. Tone words can't crash a story again
+
+Three tone words ("curious", "funny", "warm") had no colour and crashed the story player. Every
+story now uses only the game's ten (humble, calm, confident, fiery, honest, lie, kind, cold, brave,
+reckless: `decision.ts TONE_LOOK`), and `validateArcs.ts` fails any other tone anywhere in a story
+(a choice, a talk reply, an outcome). `tests/star/lifeArcs.mts` checks the rule catches one.
+
+## 8. Not done
 
 - Stories in real careers: still off.
 - No phone playtest of any of this: the stills in `docs/plans/story-world-shots/H-*.png` are from a
