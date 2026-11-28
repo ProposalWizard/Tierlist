@@ -339,7 +339,7 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
   // governor already settled lower (three3d/governor.ts sessionStartTier), so a
   // door never opens a place too heavy for the phone and then steps it down
   const ownTier: Quality3d = opts.quality ?? quality3dTier();
-  let tier: Quality3d = sessionStartTier(ownTier);
+  let tier: Quality3d = sessionStartTier(ownTier, "home");
   let prof = TIER_PROFILES[tier];
   const rooms: RoomId[] = data.rooms?.length ? data.rooms : ["main"];
   const plan0 = roomPlan(data.tier, rooms[0], rooms);
