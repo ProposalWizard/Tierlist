@@ -15,13 +15,13 @@
   ]
  },
  "start": {
-  "chance": 0.04,
+  "chance": 0.02,
   "careers": 0.6,
   "tier": "uncommon",
   "stage": "last-seasons",
   "when": [
    "age>=32",
-   "age<=33"
+   "age<=35"
   ]
  },
  "cast": [

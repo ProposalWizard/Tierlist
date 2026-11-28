@@ -15,14 +15,14 @@
   ]
  },
  "start": {
-  "chance": 0.06,
+  "chance": 0.04,
   "careers": 0.3,
   "tier": "rare",
   "stage": "last-seasons",
   "when": [
    "ended(arc-hundred-balls)",
    "age>=33",
-   "age<=34"
+   "age<=36"
   ]
  },
  "cast": [
