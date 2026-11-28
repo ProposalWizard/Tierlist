@@ -290,7 +290,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     for (const s of script.props ?? []) { const p = buildProp(T, kit, s, txt, sig, propEnv); props.set(s.id, p); root.add(p.group); }
   };
   buildProps();
-  await Promise.all(Array.from(props.values()).map((p) => p.ready?.catch((e) => console.error("cut-scene prop failed", e))));
+  await Promise.all([...Array.from(props.values()).map((p) => p.ready?.catch((e) => console.error("cut-scene prop failed", e))), set.ready?.catch(() => {})]);
 
   const fx = createFx(T, root, tier, script.seed ?? 1);
   const spot = new T.SpotLight("#fff1dc", 0, 18, 0.3, 0.6, 1.2); root.add(spot, spot.target);

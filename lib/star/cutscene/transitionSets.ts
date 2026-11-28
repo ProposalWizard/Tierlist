@@ -17,17 +17,29 @@ import type { StyleKit } from "../style3d/kit";
 import type { SetOpts } from "./locations3d";
 import { CAR_FIT, FRONT_DOORS, STEP_D, STEP_H, WALL_T } from "../transitions/plan";
 import { roomPreset, type HomeTier } from "../home3d/homes";
+import { brickCanvas, gravelCanvas, hedgeCanvas, lawnCanvas, skyCanvas, slateCanvas } from "../garden3d/textures";
 import type { DriveCarId } from "../drive3d/cars";
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const FLOOR_COLOUR: Record<string, string> = { carpet: "#8e8478", boards: "#a0764a", oak: "#9c6b3f", stone: "#cfc6b6", marble: "#e8e4dc" };
 
-export function buildTransitionSet(T: any, kit: StyleKit, id: "driveway" | "car-bay" | "front-door", o: SetOpts): { group: any; dispose(): void } {
+/**
+ * What a shared surroundings builder gets (the neighbourhood module for the drive and these clips): the set's
+ * group to add to (its own origin: the car at 0 facing +z, or the front wall on z 0), which set, your car and
+ * your house's tier, and the style kit for materials. Return something with dispose() to be cleaned up.
+ */
+export interface SurroundingsInfo { id: "driveway" | "car-bay" | "front-door"; car: DriveCarId; tier: HomeTier; kit: StyleKit }
+export type SurroundingsBuilder = (T: any, group: any, info: SurroundingsInfo) => { dispose?: () => void } | void;
+let surroundingsHook: SurroundingsBuilder | null = null;
+/** Plug the neighbourhood in (null: none, the set as it is). */
+export function setTransitionSurroundings(fn: SurroundingsBuilder | null) { surroundingsHook = fn; }
+
+export function buildTransitionSet(T: any, kit: StyleKit, id: "driveway" | "car-bay" | "front-door", o: SetOpts): { group: any; ready?: Promise<void>; dispose(): void } {
   const G = new T.Group();
   G.name = `tset:${id}`;
   const disp: any[] = [];
   const mat = (c: string, x: any = {}) => { const m = kit.mat(c, x); disp.push(m); return m; };
-  const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: any) => {
+  const box = (w: number, h: number, d: number, x: number, y: number, z: number, m: any | any[]) => {
     const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = true; b.receiveShadow = true; G.add(b); disp.push(b.geometry); return b;
   };
   const plane = (w: number, h: number, x: number, y: number, z: number, m: any) => {
@@ -55,36 +67,54 @@ export function buildTransitionSet(T: any, kit: StyleKit, id: "driveway" | "car-
   // ── the outdoors every set shares: grass all round, the painted golden-hour plate far off ──
   const tl = new T.TextureLoader();
   const grassT = tl.load("/star/cutscene/grass.webp"); grassT.colorSpace = T.SRGBColorSpace; grassT.wrapS = grassT.wrapT = T.RepeatWrapping; grassT.repeat.set(40, 40); disp.push(grassT);
-  plane(160, 160, 0, 0, 0, mat("#93b870", { map: grassT, rough: 0.95 }));
-  const plateT = tl.load("/star/cutscene/plate-golden.webp"); plateT.colorSpace = T.SRGBColorSpace; plateT.wrapS = T.RepeatWrapping; disp.push(plateT);
-  const plateG = new T.CylinderGeometry(60, 60, 22, 48, 1, true); disp.push(plateG);
-  const ac = canvas(4, 64); { const g = ac.getContext("2d")!; const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, "#000"); gr.addColorStop(0.45, "#fff"); gr.addColorStop(1, "#fff"); g.fillStyle = gr; g.fillRect(0, 0, 4, 64); }
-  const plateM = new T.MeshBasicMaterial({ map: plateT, alphaMap: tex(ac), transparent: true, depthWrite: false, side: T.BackSide, fog: false, toneMapped: false, color: "#e8d8c8" }); disp.push(plateM);
-  const plateMesh = new T.Mesh(plateG, plateM); plateMesh.position.set(0, 8, 0); plateMesh.rotation.y = 1.1; plateMesh.renderOrder = -5; plateMesh.userData.cameraPass = true; G.add(plateMesh);
+  plane(160, 160, 0, 0, 0, mat("#8fb56c", { map: tex(lawnCanvas(), [60, 60]), rough: 0.95 }));
+  void grassT;
+  // the sky: the garden's own gradient (garden3d/textures.ts skyCanvas) on a dome, golden hour
+  const skyT = tex(skyCanvas("#c9a27c", "#f2c996", "#f8e3c2"));
+  const skyM = new T.MeshBasicMaterial({ map: skyT, side: T.BackSide, fog: false, toneMapped: false, depthWrite: false }); disp.push(skyM);
+  const skyG = new T.SphereGeometry(90, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2 + 0.2); disp.push(skyG);
+  const sky = new T.Mesh(skyG, skyM); sky.renderOrder = -5; sky.userData.cameraPass = true; G.add(sky);
+  // far hills all round (one draw), so the edge of the world is land, not a line
+  const hillG = new T.CylinderGeometry(70, 70, 9, 40, 1, true); disp.push(hillG);
+  const hc = canvas(256, 32); { const g = hc.getContext("2d")!; g.fillStyle = "rgba(0,0,0,0)"; g.clearRect(0, 0, 256, 32); g.fillStyle = "#6f8a55"; g.beginPath(); g.moveTo(0, 32); for (let x = 0; x <= 256; x += 8) g.lineTo(x, 14 + Math.sin(x * 0.07) * 6 + Math.sin(x * 0.23) * 3); g.lineTo(256, 32); g.fill(); }
+  const hillM = new T.MeshBasicMaterial({ map: tex(hc, [6, 1]), transparent: true, alphaTest: 0.4, side: T.BackSide, fog: false, color: "#d9c9a4" }); disp.push(hillM);
+  const hills = new T.Mesh(hillG, hillM); hills.position.y = 3.5; hills.userData.cameraPass = true; G.add(hills);
   // a soft fill from the driver's side and the front (no shadow; the sun stays the key): the car's paint and
   // your face read on the side the cameras film
   const fill = new T.DirectionalLight("#ffe9d2", 0.9); fill.position.set(-6, 4, 3); G.add(fill, fill.target);
+  /** [x, z, height]: the garden's textured trees (garden3d/cardTrees.ts), all in one draw once the leaf picture is in. */
+  const trees: [number, number, number][] = [];
   const opt = o.options ?? {};
   const tier = (opt.tier as HomeTier) ?? "starter";
   const fd = FRONT_DOORS[tier] ?? FRONT_DOORS.starter;
 
   if (id === "driveway") {
     const f = CAR_FIT[(opt.car as DriveCarId) ?? "hatch"] ?? CAR_FIT.hatch;
-    // the gravel drive under the car, running back to the gate
-    plane(4.2, 16, -0.4, 0.006, -2.5, mat("#b9ad97", { map: tex(noise("#b9ad97", 0.28), [6, 22]), rough: 1 }));
-    // your house's side wall along the drive's far side (+x), in its own brick, with two windows
-    const wallM = mat(fd.wall, { map: tex(brick(fd.wall), [4, 2]), rough: 0.9 });
-    box(0.3, 4.2, 14, 3.2, 2.1, 0.5, wallM);
-    const glass = mat("#7f97a8", { rough: 0.15, metal: 0.2 }), frame = mat(fd.frame, { rough: 0.5 });
-    for (const z of [-2.2, 2.6]) { box(0.04, 1.2, 1.1, 3.04, 1.65, z, frame); box(0.03, 1.08, 0.98, 3.02, 1.65, z, glass); }
-    // the garden's gate behind you (its pillars, a wooden gate standing open) and the hedge on the near side
+    // the gravel drive under the car, running back to the gate (the garden's gravel)
+    plane(4.6, 18, -0.2, 0.006, -2.5, mat("#cdbfa6", { map: tex(gravelCanvas("#cdbfa6"), [2, 8]), rough: 1 }));
+    // YOUR HOUSE alongside the drive (+x), its front facing the drive: the drive's own house look
+    // (drive3d/scene.ts houseCanvas: brick, windows up and down, the front door), in your tier's brick
+    const hx = 4.4, hl = 11, hh = 5.4;
+    const front = tex(houseFront(fd.wall, fd.door, fd.frame));
+    // (a box's faces: +x, -x, +y, -y, +z, -z; the front is the -x face, towards the drive)
+    const brickM = mat(fd.wall, { map: tex(brick(fd.wall), [3, 4]), rough: 0.9 }), frontM = mat("#ffffff", { map: front, rough: 0.85 });
+    box(4.5, hh, hl, hx + 2.25, hh / 2, 0.8, [brickM, frontM, brickM, brickM, brickM, brickM]);
+    // the slate roof, a ridge along the house
+    const slate = mat("#8d8f96", { map: tex(slateCanvas(), [4, 2]), rough: 0.85 });
+    for (const sgn of [-1, 1]) { const r = box(2.9, 0.12, hl + 0.5, hx + 2.25 + sgn * 1.15, hh + 0.85, 0.8, slate); r.rotation.z = sgn * -0.66; }
+    box(0.5, 0.6, 0.5, hx + 2.6, hh + 1.9, -2.5, mat(fd.wall, { rough: 0.9 }));
+    // hedges (the garden's hedge picture) along the near side and behind, the gate in its gap
+    const hedge = (w: number, d: number, x: number, z: number) => box(w, 1.25, d, x, 0.62, z, mat("#c9dcb0", { map: tex(hedgeCanvas(), [Math.max(1, w / 1.6), 1]), rough: 1 }));
+    hedge(0.8, 15, -6.8, 0.3);
     const pier = mat("#a5574a", { map: tex(brick("#a5574a"), [1, 2]), rough: 0.9 });
     const gz = f.door.z1 - 4.6, gx = -f.width / 2 - 1.2;
+    hedge(3.2, 0.8, gx - 3.2, gz); hedge(3.2, 0.8, gx + 3.4, gz);
     box(0.42, 1.6, 0.42, gx - 1.05, 0.8, gz, pier); box(0.42, 1.6, 0.42, gx + 1.05, 0.8, gz, pier);
     const gate = box(0.9, 1.15, 0.05, gx - 0.4, 0.68, gz - 0.42, mat("#6b4a2f", { rough: 0.8 })); gate.rotation.y = 1.25;
-    box(0.8, 1.3, 14, -6.4, 0.65, 0.5, mat("#2f5d34", { rough: 1 }));
-    // a low kerb along the gravel
-    box(0.12, 0.08, 16, -2.55, 0.04, -2.5, mat("#9a958c"));
+    box(0.14, 0.1, 18, -2.5, 0.05, -2.5, mat("#a9a39a"));
+    // a flower bed under the house's windows
+    box(0.7, 0.18, hl - 1, hx - 0.35, 0.09, 0.8, mat("#5b3d27", { rough: 1 }));
+    trees.push([-8.5, -3, 8], [-9, 4, 9.5], [-7, 9, 7], [9.5, -6, 10], [10, 6, 9], [-2, -12, 8.5], [3, -13, 7.5]);
   } else if (id === "car-bay") {
     const f = CAR_FIT[(opt.car as DriveCarId) ?? "hatch"] ?? CAR_FIT.hatch;
     plane(30, 30, 0, 0.005, 0, mat("#6a6e74", { map: tex(noise("#6a6e74", 0.07, 1400), [10, 10]), rough: 0.95 }));
@@ -147,7 +177,47 @@ export function buildTransitionSet(T: any, kit: StyleKit, id: "driveway" | "car-
     box(0.9, 2.1, 0.03, 0, up + 1.05, WALL_T + hd - 0.05, mat("#3a3530", { rough: 0.8 }));
     if (room.chandelier) box(0.5, 0.3, 0.5, 0, up + hh - 0.3, WALL_T + 2, mat("#fff3d6", { emissive: "#ffe0a0", emissiveIntensity: 1.1 }));
     const lamp = new T.PointLight("#ffdcae", 2.4 * o.lamps.intensity + 1.2, 7, 1.4); lamp.position.set(0, up + hh - 0.4, WALL_T + 1.8); G.add(lamp);
-    box(0.8, 1.3, 9, -4.9, 0.65, -4, mat("#2f5d34", { rough: 1 })); box(0.8, 1.3, 9, 5.2, 0.65, -4, mat("#2f5d34", { rough: 1 }));
+    const hedgeF = mat("#c9dcb0", { map: tex(hedgeCanvas(), [5, 1]), rough: 1 });
+    box(0.8, 1.3, 9, -4.9, 0.65, -4, hedgeF); box(0.8, 1.3, 9, 5.2, 0.65, -4, hedgeF);
+    // the roof over the front (slate), and the eaves
+    const slateF = mat("#8d8f96", { map: tex(slateCanvas(), [5, 2]), rough: 0.85 });
+    const rf = box(wide + 0.6, 0.14, 3.4, 0, tall + 1.0, 1.1, slateF); rf.rotation.x = 0.62;
+    box(wide + 0.4, 0.22, 0.3, 0, tall - 0.05, -0.1, mat(fd.frame, { rough: 0.6 }));
+    trees.push([-7.5, -6, 8], [8, -7, 9], [-6.5, -12, 7.5], [6.5, -13, 8.5]);
   }
-  return { group: G, dispose() { for (const d of disp) d.dispose?.(); } };
+  // THE SURROUNDINGS SLOT (Harry, 12:47: "it can't just be an open field around"): the shared neighbourhood
+  // (roads, streets, the houses round yours) is another builder's module; it plugs in here, once, for every set.
+  const around = surroundingsHook?.(T, G, { id, car: (opt.car as DriveCarId) ?? "hatch", tier, kit });
+  if (around?.dispose) disp.push(around);
+  const ready = trees.length ? (async () => {
+    const C = await import("../garden3d/cardTrees");
+    const atlas = await C.loadCardAtlas(T, null).catch(() => null);
+    if (!atlas) return;
+    const bin = C.newCardBin();
+    trees.forEach(([x, z, h], i) => { const from = bin.p.length / 9; C.addCardTree(T, bin, { h: 1.3, w: 0.8, pine: i % 4 === 3, seed: 31 + i * 17, lod: 1 }); C.placeCardsSince(bin, from, x, 0, z, h / 1.3, i * 1.7); });
+    const tm = new T.Mesh(C.cardGeometry(T, bin), C.cardMaterial(T, atlas.map, atlas.nrm)); tm.castShadow = true; tm.userData.cameraPass = true;
+    disp.push(tm.geometry, tm.material);
+    G.add(tm);
+  })() : undefined;
+  return { group: G, ready, dispose() { for (const d of disp) d.dispose?.(); } };
+}
+
+/** Your house's front as the drive draws it (drive3d/scene.ts houseCanvas), in your tier's brick and door colours. */
+function houseFront(wall: string, door: string, frame: string): HTMLCanvasElement {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
+  const g = c.getContext("2d")!;
+  const b = brickCanvas(wall);
+  for (let x = 0; x < 1024; x += b.width) for (let y = 0; y < 512; y += b.height) g.drawImage(b, x, y);
+  const win = (x: number, y: number, w: number, h: number) => {
+    g.fillStyle = frame; g.fillRect(x - 6, y - 6, w + 12, h + 12);
+    const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, "#2b3947"); gr.addColorStop(0.6, "#4f6577"); gr.addColorStop(1, "#22303c");
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    g.fillStyle = frame; g.fillRect(x + w / 2 - 3, y, 6, h); g.fillRect(x, y + h * 0.38, w, 5);
+    g.fillStyle = "#d8d2c3"; g.fillRect(x - 10, y + h + 6, w + 20, 8);
+  };
+  win(70, 60, 150, 120); win(330, 60, 150, 120); win(600, 60, 150, 120); win(840, 60, 130, 120);
+  win(70, 290, 170, 140); win(600, 290, 170, 140); win(840, 290, 130, 140);
+  g.fillStyle = door; g.fillRect(380, 280, 100, 220); g.fillStyle = "#c9a54a"; g.fillRect(462, 385, 9, 9);
+  g.fillStyle = frame; g.fillRect(368, 268, 124, 12);
+  return c;
 }

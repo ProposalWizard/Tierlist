@@ -105,8 +105,8 @@ for (const k of TRANSITION_KINDS) {
       }
       // the hand's target within reach of the shoulder (1.38 m up, 0.19 m to that side) while it grips
       for (const rc of reaches) {
-        if (t < rc.at + 0.35 || t > rc.at + rc.dur - 0.35) continue;
-        const local = rc.target && "handle" in rc.target ? (k === "front-door" ? frontHandle(FRONT_DOORS[n.tier]) : rc.target.handle === "edge" ? [0.05, CAR_FIT[n.car].height * 0.6, -(CAR_FIT[n.car].door.z0 - CAR_FIT[n.car].door.z1) + 0.06] as [number, number, number] : doorHandle(CAR_FIT[n.car])) : [0, 0, 0];
+        if (t < rc.at + 0.3 || t > Math.max(rc.at + 0.32, rc.at + rc.dur - 0.35)) continue;
+        const local = rc.target && "handle" in rc.target ? (k === "front-door" ? frontHandle(FRONT_DOORS[n.tier]) : rc.target.handle === "edge" ? [0.2, CAR_FIT[n.car].height * 0.6, -(CAR_FIT[n.car].door.z0 - CAR_FIT[n.car].door.z1) + 0.06] as [number, number, number] : doorHandle(CAR_FIT[n.car])) : [0, 0, 0];
         const hp = k === "front-door" ? onFrontDoor(FRONT_DOORS[n.tier], local, deg) : onDoor(CAR_FIT[n.car], local, deg);
         const side = rc.hand === "R" ? -1 : 1;
         // bent to a low handle (the lean-in pose: 0.3 rad an amount, about the hips 0.95 m up): the shoulder forward and down

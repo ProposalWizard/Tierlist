@@ -163,7 +163,7 @@ export function onFrontDoor(d: FrontDoor, local: Vec3, deg: number): Vec3 {
 
 /** A point the steps name, worked out from the car (or the door) of this clip. */
 export type Spot =
-  | "gate" | "approach" | "handle-stand" | "wedge" | "sill" | "seat" | "seat-out" | "clear" | "walk-off"
+  | "gate" | "approach" | "handle-stand" | "handle-back" | "wedge" | "sill" | "seat" | "seat-out" | "clear" | "walk-off"
   | "path" | "door-step" | "threshold" | "hall";
 
 export type Step =
@@ -178,6 +178,8 @@ export type Step =
   | { do: "rest-hands"; at: number; dur: number }
   /** Bend to a low handle (a low car): how far comes from the handle's height. */
   | { do: "lean"; at: number; dur: number }
+  /** Duck under a low roof (only in a low car, CAR_FIT floor under the road): head forward, out of the door frame. */
+  | { do: "duck"; at: number; dur: number }
 
 export interface Shot { at: number; dur: number; name: string; pos: Vec3; look: Vec3; lens: number; cut?: "cut" | "blend"; blend?: number; move?: ShotSpec["move"]; moveAmount?: number }
 
@@ -192,6 +194,12 @@ export interface TransitionData {
   steps: Step[];
   /** Shots, in the set's own metres (car-local / door-local spots are fine: the car stands at 0). */
   shots: (f: SpotFn) => Shot[];
+  /**
+   * A low car (the sports car, the supercar: the floor under the road, CAR_FIT): our seated man is taller
+   * than its cabin, so the moments he sits low inside are filmed from the car's far side, the body between
+   * him and the lens (RUL-3D-005: nobody is ever SEEN going into anything). `fit` gives the car's numbers.
+   */
+  lowShots?: (f: SpotFn, fit: CarFit) => Shot[];
   /** Fade from black at the start, to black at the end (s). */
   fadeIn: number;
   fadeOut: number;
@@ -210,13 +218,16 @@ export const TRANSITION_DATA: Record<TransitionKind, TransitionData> = {
       { do: "walk", at: 0, dur: 1.15, to: ["handle-stand"] },
       { do: "turn", at: 1.05, dur: 0.3, yaw: 90 },
       // pull it open: the hand lets go by ~15 degrees open, so his arm never crosses the door as it swings past him
-      { do: "grip", at: 1.0, dur: 0.72, hand: "R", door: "car", handle: "handle" },
+      { do: "grip", at: 1.0, dur: 0.64, hand: "R", door: "car", handle: "handle" },
       { do: "lean", at: 0.95, dur: 0.8 },
-      { do: "swing", at: 1.4, dur: 0.6, door: "car", to: CAR_DOOR_OPEN },
+      { do: "swing", at: 1.46, dur: 0.6, door: "car", to: CAR_DOOR_OPEN },
       { do: "rest-hands", at: 2.1, dur: 1.8 },
-      { do: "walk", at: 1.72, dur: 0.45, to: ["wedge"], gait: "walk" },
-      { do: "turn", at: 1.95, dur: 0.25, yaw: -90 },
+      // a step back as it swings out at him (its back edge passes where his arm hung: 14 cm, measured), then in
+      { do: "slide", at: 1.45, dur: 0.32, to: ["handle-back"], yaw: 90 },
+      { do: "walk", at: 1.8, dur: 0.4, to: ["wedge"], gait: "walk" },
+      { do: "turn", at: 2.02, dur: 0.2, yaw: -90 },
       { do: "clip", at: 2.15, dur: 0.85, clip: "sit-down", blendIn: 0.2 },
+      { do: "duck", at: 2.1, dur: 1.2 },
       { do: "slide", at: 2.2, dur: 0.6, to: ["sill", "seat-out"], yaw: -90 },
       { do: "clip", at: 2.9, dur: 1.0, clip: "sit", blendIn: 0.15 },
       { do: "slide", at: 2.85, dur: 0.5, to: ["seat"], yaw: 0 },
@@ -230,6 +241,15 @@ export const TRANSITION_DATA: Record<TransitionKind, TransitionData> = {
         { at: 1.35, dur: 2.55, name: "In he gets", pos: [h[0] - 2.1, 1.5, h[2] - 1.7], look: [h[0] + 0.8, 0.78, h[2] + 0.7], lens: 30 },
       ];
     },
+    lowShots: (P, f) => {
+      const h = P("handle-stand");
+      return [
+        { at: 0, dur: 1.35, name: "To the car", pos: [h[0] - 3.4, 1.45, h[2] - 3.6], look: [h[0] + 0.3, 1.0, h[2] + 0.4], lens: 26, move: "dolly-in", moveAmount: 0.3 },
+        { at: 1.35, dur: 1.2, name: "Onto the sill", pos: [h[0] - 2.1, 1.5, h[2] - 1.7], look: [h[0] + 0.8, 0.78, h[2] + 0.7], lens: 30 },
+        // across the roof from the passenger's side: the car is between him and the lens as he settles low
+        { at: 2.55, dur: 1.35, name: "The door shuts", pos: [f.width / 2 + 2.2, 1.35, f.door.z0 + 2.4], look: [-0.5, 0.7, (f.door.z0 + f.door.z1) / 2], lens: 30 },
+      ];
+    },
   },
   // seated in your bay, the door opens, legs out, stand, step clear, push it shut, two steps towards the gate
   "bay-out": {
@@ -240,11 +260,13 @@ export const TRANSITION_DATA: Record<TransitionKind, TransitionData> = {
       { do: "swing", at: 0.15, dur: 0.55, door: "car", to: CAR_DOOR_OPEN },
       { do: "slide", at: 0.55, dur: 0.45, to: ["seat-out"], yaw: -90 },
       { do: "clip", at: 0.95, dur: 1.1, clip: "stand-up", blendIn: 0.15 },
+      { do: "duck", at: 0.4, dur: 1.3 },
       { do: "slide", at: 1.0, dur: 0.75, to: ["sill", "wedge"], yaw: -90 },
       { do: "walk", at: 1.8, dur: 0.6, to: ["clear"], gait: "walk" },
       { do: "turn", at: 2.25, dur: 0.3, yaw: 95 },
       { do: "swing", at: 2.3, dur: 0.6, door: "car", to: 0 },
-      { do: "grip", at: 2.3, dur: 0.75, hand: "R", door: "car", handle: "edge" },
+      // (no hand on it: reaching the door's back edge from behind put his arm through its window frame as it
+      // swung, 8-16 cm, measured; a swing of the arm and a shove reads the same)
       { do: "walk", at: 2.95, dur: 0.65, to: ["walk-off"], gait: "walk" },
     ],
     shots: (P) => {
@@ -253,6 +275,15 @@ export const TRANSITION_DATA: Record<TransitionKind, TransitionData> = {
         // from behind and out from the door (it opens away from the lens): him in the seat, his legs out, up
         { at: 0, dur: 1.7, name: "The door opens", pos: [s[0] - 2.3, 1.45, s[2] - 2.1], look: [s[0] + 0.55, 0.85, s[2] + 0.45], lens: 30 },
         { at: 1.7, dur: 1.9, name: "Out and shut", pos: [s[0] - 3.6, 1.55, s[2] - 2.8], look: [s[0] + 0.1, 0.95, s[2] + 0.5], lens: 28, move: "dolly-out", moveAmount: 0.3 },
+      ];
+    },
+    lowShots: (P, f) => {
+      const s = P("wedge");
+      return [
+        // seated low and turning: from the passenger's side, the car between him and the lens
+        { at: 0, dur: 1.3, name: "The door opens", pos: [f.width / 2 + 2.2, 1.35, f.door.z0 + 2.2], look: [-0.5, 0.75, (f.door.z0 + f.door.z1) / 2], lens: 30 },
+        { at: 1.3, dur: 0.5, name: "Up and out", pos: [s[0] - 2.3, 1.45, s[2] - 2.1], look: [s[0] + 0.55, 0.85, s[2] + 0.45], lens: 30 },
+        { at: 1.8, dur: 1.8, name: "Out and shut", pos: [s[0] - 3.6, 1.55, s[2] - 2.8], look: [s[0] + 0.1, 0.95, s[2] + 0.5], lens: 28, move: "dolly-out", moveAmount: 0.3 },
       ];
     },
   },
@@ -299,10 +330,11 @@ export function spotsFor(n: Pick<TransitionNative, "kind" | "car" | "tier">): Sp
     approach: [side - 1.15, 0, f.door.z1 - 2.1],
     // behind the door's back edge, clear of its swing (L + 0.25 from the hinge), the handle at his right hand (facing the car, his right is forward)
     "handle-stand": [side - 0.5, 0, f.door.z1 - 0.16],
+    "handle-back": [side - 0.62, 0, f.door.z1 - 0.42],
     // in the open door's wedge (between the door and the body), by the seat
     wedge: [side - 0.24, 0, f.seat[2]],
     // on the sill's line, up on the cabin floor (stepping in, the feet go up before they go in)
-    sill: [side - 0.02, Math.max(0, f.floor), f.seat[2]],
+    sill: [side - 0.02, Math.max(0.2, f.floor), f.seat[2]],
     "seat-out": [side + 0.32, f.floor, f.seat[2]],
     seat: f.seat,
     // out of the door's arc (L + 0.35 from the hinge, 20° open of it): the door swings shut clear of him
@@ -343,11 +375,14 @@ export function transitionScript(n: TransitionNative): CutsceneScript {
       // 0.3 rad of bend for each `amount` (perform3d lean-in): a supercar's 0.73 m handle wants about 0.55
       const amount = Math.max(0, Math.min(2, (0.98 - hy) / 0.14));
       if (amount > 0.05) tracks.push({ type: "pose", actor: "you", at: s.at, dur: s.dur, pose: "lean-in", amount, blendIn: 0.3, blendOut: 0.35 });
+    } else if (s.do === "duck") {
+      if (car && f.floor < 0) tracks.push({ type: "pose", actor: "you", at: s.at, dur: s.dur, pose: "lean-in", amount: 2, blendIn: 0.3, blendOut: 0.35 });
     } else if (s.do === "swing") {
       tracks.push({ type: "prop", prop: s.door === "car" ? "door" : "hdoor", action: "place", at: s.at, dur: s.dur, to: doorAt, yaw: s.to });
     }
   }
-  const cams: CameraTrack[] = D.shots(P).map((s) => ({
+  const low = car && f.floor < 0 && D.lowShots;
+  const cams: CameraTrack[] = (low ? D.lowShots!(P, f) : D.shots(P)).map((s) => ({
     type: "camera", at: s.at, dur: s.dur, name: s.name, cut: s.cut ?? "cut", ...(s.blend ? { blend: s.blend } : {}),
     shot: { preset: "wide", subject: { actor: "you" }, fixed: { pos: s.pos, look: s.look, lens: s.lens }, ...(s.move ? { move: s.move, moveAmount: s.moveAmount } : {}) },
   }));

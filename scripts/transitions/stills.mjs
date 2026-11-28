@@ -52,7 +52,7 @@ const measure = (page, ts) => page.evaluate(async (ts) => {
   const script = S.script;
   const reaches = script.tracks.filter((t) => t.type === "reach" && t.target && "prop" in t.target);
   const car = D.props.get("car"), door = D.props.get("door") ?? D.props.get("hdoor");
-  const out = { grip: [], body: 0, bodyAt: null, bodyPart: null };
+  const out = { grip: [], body: 0, bodyAt: null, bodyPart: null, seen: 0, seenAt: null, seenPart: null };
   const V = you.root.position.constructor;
   // the car's body meshes (not the cabin)
   const solids = [];
@@ -63,7 +63,7 @@ const measure = (page, ts) => page.evaluate(async (ts) => {
     F.seek(t);
     for (const r of reaches) {
       // at 95% weight and over (the director blends a reach in and out over 0.35 s)
-      if (t < r.at + 0.3 || t > r.at + r.dur - 0.3) continue;
+      if (t < r.at + 0.3 || t > Math.max(r.at + 0.34, r.at + r.dur - 0.3)) continue;
       // the grip point (the palm's hold), not the wrist: what touches the handle
       const hand = you.gripFrame(r.hand, "grip").pos;
       door.group.updateMatrixWorld(true);
@@ -84,11 +84,17 @@ const measure = (page, ts) => page.evaluate(async (ts) => {
           const d = Math.min(hits[0].distance, len - hits[hits.length - 1].distance);
           let o = hits[0].object, inDoor = false; while (o) { if (o === door?.group) inDoor = true; o = o.parent; }
           if (d > out.body) { out.body = d; out.bodyAt = +t.toFixed(2); out.bodyPart = `${a}-${b} into the ${inDoor ? "door" : "car"} at ${hits[0].point.toArray().map((v) => v.toFixed(2)).join(",")}`; }
+          // can the lens SEE it? the overlap's middle against the car between it and the camera
+          const mid = A.clone().addScaledVector(dir, (hits[0].distance + hits[hits.length - 1].distance) / 2 || hits[0].distance);
+          const cam = D.camera.position.clone(), toP = mid.clone().sub(cam), dist = toP.length();
+          const vis = new Raycaster(cam, toP.normalize(), 0, dist - 0.04).intersectObjects(solids, false).length === 0;
+          if (vis && d > out.seen) { out.seen = d; out.seenAt = +t.toFixed(2); out.seenPart = `${a}-${b}`; }
         }
       }
     }
   }
   out.body = +(out.body * 100).toFixed(1);
+  out.seen = +(out.seen * 100).toFixed(1);
   return out;
 }, ts);
 
@@ -123,8 +129,8 @@ for (const job of JOBS) {
   const m = await measure(page, ts);
   const worstGrip = m.grip.reduce((a, g) => Math.max(a, g[2]), 0);
   log(`  frames ${JSON.stringify(nums)}`);
-  log(`  hand on the handle: worst ${worstGrip} cm over ${m.grip.length} frames gripping; body into the car ${m.body} cm${m.bodyAt !== null ? ` (t=${m.bodyAt}, ${m.bodyPart})` : ""}`);
-  summary.push({ job, worstGrip, grips: m.grip.length, body: m.body, bodyAt: m.bodyAt, bodyPart: m.bodyPart, frames: nums });
+  log(`  hand on the handle: worst ${worstGrip} cm over ${m.grip.length} frames gripping; body into the car ${m.body} cm${m.bodyAt !== null ? ` (t=${m.bodyAt}, ${m.bodyPart})` : ""}; of it SEEN by the camera ${m.seen} cm${m.seenAt !== null ? ` (t=${m.seenAt}, ${m.seenPart})` : ""}`);
+  summary.push({ job, worstGrip, grips: m.grip.length, body: m.body, bodyAt: m.bodyAt, bodyPart: m.bodyPart, seen: m.seen, seenAt: m.seenAt, frames: nums });
   if (FILM === job) {
     const dir = path.join(OUT, `film-${kind}-${career}`); fs.mkdirSync(dir, { recursive: true });
     let n = 0;

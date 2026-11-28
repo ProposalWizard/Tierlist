@@ -72,7 +72,7 @@ async function buildParts(T: any, loader: any, id: DriveCarId, low: boolean): Pr
   const toHinge = new T.Matrix4().makeTranslation(-hinge.x, -hinge.y, -hinge.z);
   let doorTris = 0, tris = 0;
   /** The door's outer skin (car-local x, the most outward triangle middle below the window line): the side's true line. */
-  let skinX = 0;
+  let skinX = 0, skinTop = 0;
   const winLine = fit.height * 0.62;
   const meshes: any[] = [];
   rig.tilt.traverse((m: any) => { if (m.isMesh && m.name !== "arch-liner") meshes.push(m); });
@@ -91,6 +91,7 @@ async function buildParts(T: any, loader: any, id: DriveCarId, low: boolean): Pr
       const inDoor = cx < inner && cz <= D.z0 && cz >= D.z1 && cy >= D.y0 && cy <= D.y1;
       (inDoor ? cut : keep).push(i);
       if (inDoor && cy < winLine && cy > D.y0 + 0.1) skinX = Math.min(skinX, cx);
+      if (inDoor && cy > D.y1 - 0.14 && cz < D.z0 - 0.3) skinTop = Math.min(skinTop, cx); // (not the mirror)
     }
     if (!cut.length) continue;
     doorTris += cut.length;
@@ -119,13 +120,40 @@ async function buildParts(T: any, loader: any, id: DriveCarId, low: boolean): Pr
   const hb = new T.Mesh(new T.BoxGeometry(0.03, 0.035, 0.17), handleM);
   hb.position.set(hl[0] - 0.005, hl[1], hl[2]);
   doorGroup.add(hb);
-  const inM = new T.MeshStandardMaterial({ color: "#17181b", roughness: 0.9 });
-  // the door's inside: a trim panel over the whole cut (its ragged edge and the shell's inside never show when it is open)
-  const winY = Math.min(D.y1, fit.height * 0.66);
-  const lining = new T.Mesh(new T.BoxGeometry(0.03, winY - D.y0 - 0.04, (D.z0 - D.z1) - 0.06), inM);
-  // ~9 cm in from the door's skin (hinge frame: the skin is at skinX - hinge.x)
-  lining.position.set(skinX - hinge.x + 0.09, (D.y0 + winY) / 2, -(D.z0 - D.z1) / 2);
-  doorGroup.add(lining);
+  // ── THE DOOR AS A DOOR (fix round, 28 Nov 2026: "a flat black plank with ragged edges") ──
+  // Its outside is the car's own painted skin (the cut triangles keep the body's material). Its inside is a
+  // door card in the car's paint, darker, with a dark armrest and the window's glass above it; and all round
+  // its edge a dark rubber seal band that closes the cut (the ragged triangle ends sit under it), with the
+  // same seal round the body's opening, so open or shut it reads as a car door, never a slab.
+  const DL = D.z0 - D.z1;
+  const hx = (x: number) => x - hinge.x;
+  const sx = hx(skinX), st = hx(skinTop || skinX + 0.1);
+  const winY = Math.min(D.y1 - 0.08, fit.height * 0.64);
+  const [pr, pg, pb] = DRIVE_CARS[id].paint;
+  const cardM = new T.MeshStandardMaterial({ color: new T.Color().setRGB(pr * 0.62, pg * 0.62, pb * 0.62, T.SRGBColorSpace), roughness: 0.6, metalness: 0.15 });
+  const trimM = new T.MeshStandardMaterial({ color: "#121316", roughness: 0.85 });
+  const glassM = new T.MeshStandardMaterial({ color: "#26323b", roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.55 });
+  const dbox = (parent: any, w: number, h: number, d: number, x: number, y: number, z: number, m: any, rz = 0) => {
+    const me = new T.Mesh(new T.BoxGeometry(w, h, d), m); me.position.set(x, y, z); me.rotation.z = rz; me.castShadow = true; me.receiveShadow = true; parent.add(me); return me;
+  };
+  // the door card (the inside), ~8 cm in from the skin, the whole door below the window
+  dbox(doorGroup, 0.03, winY - D.y0 - 0.02, DL - 0.04, sx + 0.08, (D.y0 + winY) / 2, -DL / 2, cardM);
+  dbox(doorGroup, 0.07, 0.05, DL * 0.55, sx + 0.11, winY - 0.18, -DL / 2 - 0.05, trimM); // the armrest
+  dbox(doorGroup, 0.012, D.y1 - winY - 0.04, DL - 0.1, (sx + st) / 2 + 0.05, (winY + D.y1) / 2, -DL / 2, glassM); // the window
+  // the seal band round the door's edge: bottom, front, back (slanting in with the window), top
+  const seal = (parent: any, x0: number, xTop: number, zFront: number, zBack: number, grow: number, bottom = true) => {
+    const t = 0.045 + grow, dep = Math.max(0.1, xTop - x0 + 0.12);
+    if (bottom) dbox(parent, dep, t, (zFront - zBack) + 2 * grow, x0 + dep / 2 - 0.012, D.y0 + t / 2 - grow, (zFront + zBack) / 2, trimM);
+    const h = D.y1 - D.y0 + 2 * grow, lean = Math.atan2(xTop - x0, D.y1 - D.y0);
+    for (const z of [zFront - t / 2 + grow, zBack + t / 2 - grow]) dbox(parent, 0.1, h, t, (x0 + xTop) / 2 + 0.04, (D.y0 + D.y1) / 2, z, trimM, -lean);
+    dbox(parent, 0.1, t, (zFront - zBack) + 2 * grow, xTop + 0.04, D.y1 - t / 2 + grow, (zFront + zBack) / 2, trimM);
+  };
+  seal(doorGroup, sx - 0.006, st - 0.006, 0, -DL, 0);
+  // the opening's own seal in the body (a touch bigger, so the two never fight when shut)
+  const rim = new T.Group(); rim.name = "door-rim";
+  // (no band along the sill: your feet step over it, getting in and out)
+  seal(rim, skinX + 0.004, (skinTop || skinX + 0.1) + 0.004, D.z0, D.z1, 0.012, false);
+  holder.add(rim);
 
   // ── the cabin behind the hole: a floor, two seats, the dash, the far side, all inside the shell ──
   const cab = new T.Group(); cab.name = "cabin";

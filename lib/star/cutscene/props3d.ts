@@ -132,7 +132,8 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
       mesh(new T.SphereGeometry(0.075, 24, 16), m, 0, 0.21, 0);
       return { ...base, grip: "grip", handles: { L: [0.05, -0.02, 0], R: [-0.05, -0.02, 0], grip: [0, 0, 0] } };
     }
-    const m = k === "trophy-league" ? silver() : silver();
+    // (color "gold": the game's opening, the app icon's gold cup)
+    const m = spec.color === "gold" ? gold() : silver();
     const accent = gold();
     const prof = k === "trophy-cup"
       ? [[0.001, -0.17], [0.075, -0.17], [0.075, -0.14], [0.05, -0.12], [0.03, -0.06], [0.03, 0.0], [0.06, 0.04], [0.12, 0.12], [0.15, 0.24], [0.155, 0.31], [0.14, 0.33], [0.001, 0.33]]
@@ -252,7 +253,7 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
     const f = CAR_FIT[id] ?? CAR_FIT.hatch;
     const L = f.door.z0 - f.door.z1;
     const handles: Record<string, [number, number, number]> = k === "car-door"
-      ? { grip: [0, 0, 0], handle: doorHandle(f) as [number, number, number], inner: [0.12, f.height * 0.55, -L + 0.3], edge: [0.05, f.height * 0.6, -L + 0.06] }
+      ? { grip: [0, 0, 0], handle: doorHandle(f) as [number, number, number], inner: [0.12, f.height * 0.55, -L + 0.3], edge: [0.2, f.height * 0.6, -L + 0.06] }
       : { grip: [0, 0, 0] };
     const ready = env
       ? import("./carProp").then(({ carParts }) => carParts(T, env.loader, id, env.low, env.key)).then((parts) => { g.add(k === "car" ? parts.body : parts.door); })
