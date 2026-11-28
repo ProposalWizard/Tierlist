@@ -50,6 +50,8 @@ import { actionsLeft } from "@/lib/star/week";
 import { LIFE_IN_CAREER } from "@/lib/star/life/flag";
 import { StoryScreen, useStory } from "@/components/star/life/StoryPlayer";
 import { questLog, arcsOf } from "@/lib/star/life/arcs";
+import { ARCS, arcById } from "@/lib/star/life/arcBook";
+import { selectionFor } from "@/lib/star/selection";
 import { promiseList } from "@/lib/star/life/promises";
 
 type View =
@@ -151,6 +153,11 @@ export default function LifeTestPage() {
   plainRef.current = plainCards;
   const rng = useRef(mulberry32(20261120));
   const [diceOk, setDiceOk] = useState(true);
+  // How each talk is shown (job H): game screens and phone beats on by default here; 3D talks on ask.
+  const [stages, setStages] = useState(true);
+  const [talk3d, setTalk3d] = useState(false);
+  const [stageArc, setStageArc] = useState("arc-left-back");
+  const [stageBeat, setStageBeat] = useState("oop-1-ask");
   const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => toast(t), allowDice: diceOk });
   // A new story screen starts at the top of the phone (the drill scrolls it).
   const storyKey = story.view ? `${story.view.k}:${"b" in story.view ? `${story.view.b.beat}:${story.view.b.node}` : ""}` : "";
@@ -196,6 +203,9 @@ export default function LifeTestPage() {
     if (prep === "followup" && !ev) setTimeout(() => runMoments(c, ["arrive:training"]), 0);
     const ck = q.get("clock"); if (ck === "normal" || ck === "long" || ck === "off") { writeClock(ck); setClock(ck); } else setClock(readClock());
     if (q.get("screens") === "card") setPlainCards(true);
+    if (q.get("stages") === "0") setStages(false);
+    if (q.get("talk3d") === "1") setTalk3d(true);
+    const bt = q.get("beat"); if (bt && bt.includes(":")) { const [a, b] = bt.split(":"); setStageArc(a); setStageBeat(b); const k = c; setTimeout(() => story.act.openAt(a, b, k), 0); }
     if (q.get("round") === "1") { const id = c.squad.find((s) => c.life?.people[s.id])?.id ?? c.squad[0]?.id; if (id) setView({ kind: "round", id }); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -297,7 +307,7 @@ export default function LifeTestPage() {
   const thisWeek = life && life.wk[0] === now ? life.wk[1] : 0;
   const bytes = useMemo(() => (career?.life ? JSON.stringify(career.life).length : 0), [career]);
 
-  const storyScreen = career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} allowDice={diceOk} /> : null;
+  const storyScreen = career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} allowDice={diceOk} stages={stages} world3d={talk3d} /> : null;
   const screen = !career ? null
     : storyScreen ? storyScreen
     : view.kind === "event" ? <EventCard career={career} live={view.live} onChoose={choose} />
@@ -374,6 +384,27 @@ export default function LifeTestPage() {
                 </div>
                 <Pill on={diceOk} onClick={() => setDiceOk(!diceOk)}>Show &quot;Roll it instead&quot; on the drill</Pill>
                 <Note>{career.player.club} · age {career.player.age} · season {career.season} week {career.week}. {(() => { const r = arcsOf(career)["arc-hundred-balls"]; return r ? `Best ${r.v.best}, nights ${r.v.nights}, clock ${r.k["den-retires"] ?? "-"}/3${r.done ? `, ended: ${r.done}` : ""}.` : "Not started."; })()}</Note>
+              </Panel>
+              <Panel title="How each talk is shown" note="3D · phone · game screens (job H)">
+                <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <Btn main onClick={() => story.act.openAt("arc-left-back", "oop-1-ask")}>Left back: the tactics board</Btn>
+                  <Btn onClick={() => story.act.openAt("arc-the-team-sheet", "tsh-1-dropped")}>Dropped: the team sheet</Btn>
+                  <Btn onClick={() => story.act.openAt("arc-the-last-contract", "lct-1")}>The last contract</Btn>
+                  <Btn onClick={() => story.act.openAt("arc-the-own-goal", "own-1-og")}>A moment in a match</Btn>
+                </div>
+                <Label>Any beat</Label>
+                <select value={stageArc} onChange={(e) => { setStageArc(e.target.value); setStageBeat(arcById(e.target.value)?.beats[0]?.id ?? ""); }} style={{ width: "100%", padding: 8, borderRadius: 6, color: "#111" }}>
+                  {ARCS.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+                </select>
+                <select value={stageBeat} onChange={(e) => setStageBeat(e.target.value)} style={{ width: "100%", padding: 8, borderRadius: 6, color: "#111", marginTop: 6 }}>
+                  {(arcById(stageArc)?.beats ?? []).map((b) => <option key={b.id} value={b.id}>{b.title} · {b.stage ?? "?"}{b.gameScreen ? ` (${b.gameScreen})` : ""}</option>)}
+                </select>
+                <div style={{ marginTop: 8, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                  <Btn main onClick={() => story.act.openAt(stageArc, stageBeat)}>Open this beat</Btn>
+                  <Pill on={stages} onClick={() => setStages(!stages)}>Screens and phone</Pill>
+                  <Pill on={talk3d} onClick={() => setTalk3d(!talk3d)}>3D talks</Pill>
+                </div>
+                <Note>What the screens really changed: you play {career.playAs ?? career.player.position}{career.life?.pa ? ` (${career.life.pa[1]} more, then ${career.life.pa[0] || career.player.position})` : ""} · next match: {selectionFor(career).status}{career.life?.pick ? ` (the gaffer's sheet, ${career.life.pick[1]} more)` : ""} · contract {MONEY_SIGN}{formatMoney(career.contract.wage)} a week, {career.contract.seasonsRemaining} season{career.contract.seasonsRemaining === 1 ? "" : "s"} left. &quot;Saturday&quot; above plays a match: the board and the sheet count down.</Note>
               </Panel>
               <Panel title="A moment, now" note="The director decides">
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>

@@ -101,6 +101,7 @@
   {
    "id": "lan-1-carpark",
    "title": "Two minutes",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lan-1-carpark",
@@ -343,6 +344,7 @@
   {
    "id": "lan-1d-deep",
    "title": "Her editor",
+   "stage": "phone",
    "after": {
     "beat": "lan-2-call",
     "weeks": [
@@ -485,6 +487,7 @@
   {
    "id": "lan-2-call",
    "title": "She rings",
+   "stage": "phone",
    "after": {
     "beat": "lan-1-carpark",
     "weeks": [
@@ -614,6 +617,7 @@
   {
    "id": "lan-3-leak",
    "title": "Somebody's talking",
+   "stage": "phone",
    "after": {
     "beat": "lan-1-carpark",
     "seasons": [
@@ -871,6 +875,7 @@
   {
    "id": "lan-4-exclusive",
    "title": "The first interview",
+   "stage": "phone",
    "after": {
     "beat": "lan-3-leak",
     "seasons": [

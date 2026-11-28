@@ -61,6 +61,7 @@
   {
    "id": "cru-1-bowl",
    "title": "The last bowl",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cru-1-bowl",
@@ -264,6 +265,7 @@
   {
    "id": "cru-1b-hatch",
    "title": "The hatch",
+   "stage": "3d",
    "after": {
     "beat": "cru-1-bowl",
     "weeks": [
@@ -388,6 +390,7 @@
   {
    "id": "cru-2-menu",
    "title": "Off the menu",
+   "stage": "3d",
    "after": {
     "beat": "cru-1-bowl",
     "seasons": [
@@ -548,6 +551,7 @@
   {
    "id": "cru-3-lastfriday",
    "title": "Her last Friday",
+   "stage": "3d",
    "after": {
     "beat": "cru-2-menu",
     "seasons": [

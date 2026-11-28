@@ -597,6 +597,24 @@ export const ADMIN_GUIDES = {
     inGame: ["Relations (boss, team, fans) and the Sponsors screen (the advert, on each deal)."],
     dev: "app/star-relgames-dev/page.tsx; the games are components/star/relgames/, their rules lib/star/relationships.ts, lib/star/bossPenalties.ts, lib/star/bossTalk.ts and lib/star/bossSession.ts.",
   },
+  "/star-talk3d-dev": {
+    title: "Story talks in 3D",
+    what: "A few story beats played the new ways: face to face with the person in a 3D place, a phone message that leads to a meeting, and the gaffer's tactics board. Stories stay off in the real game.",
+    buttons: [
+      { group: "The list (right)", items: [
+        ["A beat's button", "Plays that beat on the phone on the left. 3d beats stand you and him in the place the story names; phone beats show as messages; the board is the tactics screen."],
+        ["Phone, then meet", "A text first; Continue opens the next beat of the same story, in person, in 3D."],
+        ["Continue", "After you answer: the next screen, or back to the list."],
+      ] },
+      { group: "The phone (left)", items: [
+        ["An answer", "Your reply. In 3D the camera turns to you once you answer."],
+      ] },
+    ],
+    saving: ["Nothing is saved. A sample career, new each time the page loads."],
+    inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
+    needs: ["A phone that runs 3D. Without it the beat falls back to its still. Women have no 3D body yet, so their beats keep the still (docs/plans/TALK_3D_PLAN.md)."],
+    dev: "app/star-talk3d-dev/page.tsx; the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited) and components/star/life/TalkWorld3D.tsx; screens components/star/life/GameScreens.tsx; wired in StoryPlayer.tsx (StoryScreen stages/world3d). Stage words: scripts/life/stage-tags.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
+  },
   "/star-life-dev": {
     title: "Living world",
     what: "Phase 1 of the living world on a sample career: every person remembers what you did, events fire for a reason and come back later, and you can spend time with team-mates. Off in the real game until Harry says.",
@@ -652,6 +670,16 @@ export const ADMIN_GUIDES = {
         ["▶ Play a week", "The week turns (a day count back, a week's money, a match result rolled), then the director looks at each moment of the week: the walk-out, after the match, arriving at training, the evening, driving. Most weeks are quiet; at most 2 events a week."],
         ["+10 weeks", "Jumps ten weeks with nothing happening, so a follow-up comes due."],
         ["Last match: Won / Drew / Lost and the ratings", "What the director thinks your last match was. Some events only fire after a loss or a bad rating."],
+      ] },
+      { group: "How each talk is shown (3D, phone, game screens)", items: [
+        ["Left back: the tactics board", "Opens the left-back story's first beat on the gaffer's magnet board. Say yes and your magnet moves to left back: you really play there next match, then go back."],
+        ["Dropped: the team sheet", "The sheet on the dressing room door, your line from the real team selection. The gaffer's 'you're not starting' puts you on the bench for the next match."],
+        ["The last contract", "Your real contract. Signing his one year changes your wage and seasons left."],
+        ["A moment in a match", "A beat in the middle of a match, over the scoreboard and the minute."],
+        ["Any beat / Open this beat", "Pick any story and beat (each says 3d, phone or screen) and open it now, starting the story if needed."],
+        ["Screens and phone", "On: screen beats show their game screen and phone beats show as messages. Off: everything on the old stills."],
+        ["3D talks", "On: a 3d beat shows you and the person face to face in 3D (men only for now). Off by default here; the 3D page is /star-talk3d-dev."],
+        ["The line under it", "What the screens really changed: the position you play, next match's pick and your contract. 'Saturday' plays a match and counts them down."],
       ] },
       { group: "A moment, now", items: [
         ["After a match … Season end", "Asks the director at that one moment. It may say nothing happened: that is the rules working (budget, cooldowns, a reason to fire)."],

@@ -51,6 +51,7 @@
   {
    "id": "wcc-1-bus",
    "title": "Left behind",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wcc-1-bus",
@@ -156,6 +157,7 @@
   {
    "id": "wcc-2-seat",
    "title": "Seat fourteen",
+   "stage": "3d",
    "after": {
     "beat": "wcc-1-bus",
     "seasons": [

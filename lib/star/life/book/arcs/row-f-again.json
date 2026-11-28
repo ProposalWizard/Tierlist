@@ -50,6 +50,7 @@
   {
    "id": "rfa-1-ask",
    "title": "A word in the car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rfa-1-ask",
@@ -158,6 +159,7 @@
   {
    "id": "rfa-2-later",
    "title": "Row F",
+   "stage": "3d",
    "after": {
     "beat": "rfa-1-ask",
     "seasons": [

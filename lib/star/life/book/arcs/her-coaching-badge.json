@@ -55,6 +55,7 @@
   {
    "id": "hcb-1-ask",
    "title": "The practical",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-hcb-1-ask",
@@ -168,6 +169,7 @@
   {
    "id": "hcb-2-result",
    "title": "The result",
+   "stage": "phone",
    "after": {
     "beat": "hcb-1-ask",
     "seasons": [

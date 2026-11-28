@@ -52,6 +52,7 @@
   {
    "id": "rson-1-ask",
    "title": "For his lad",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rson-1-ask",
@@ -229,6 +230,8 @@
   {
    "id": "rson-1b-box",
    "title": "In the box",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "rson-1-ask",
     "weeks": [
@@ -354,6 +357,7 @@
   {
    "id": "rson-2-son",
    "title": "A sign in the tunnel",
+   "stage": "3d",
    "after": {
     "beat": "rson-1-ask",
     "seasons": [
@@ -485,6 +489,7 @@
   {
    "id": "rson-3-whistle",
    "title": "The last whistle",
+   "stage": "3d",
    "after": {
     "beat": "rson-2-son",
     "seasons": [

@@ -61,6 +61,7 @@
   {
    "id": "rag-1-invoice",
    "title": "The fountain invoice",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-rag-1-invoice",
@@ -188,6 +189,7 @@
   {
    "id": "rag-2-after",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "rag-1-invoice",
     "seasons": [

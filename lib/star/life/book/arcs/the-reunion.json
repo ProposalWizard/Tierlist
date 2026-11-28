@@ -51,6 +51,7 @@
   {
    "id": "ru-1-pub",
    "title": "The back room",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ru-1-pub",
@@ -175,6 +176,7 @@
   {
    "id": "ru-2-team",
    "title": "Sunday",
+   "stage": "phone",
    "after": {
     "beat": "ru-1-pub",
     "seasons": [

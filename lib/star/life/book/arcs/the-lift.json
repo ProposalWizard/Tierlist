@@ -55,6 +55,8 @@
   {
    "id": "lft-1-ask",
    "title": "The bus stop",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-lft-1-ask",
@@ -272,6 +274,7 @@
   {
    "id": "lft-2-test",
    "title": "He passed",
+   "stage": "3d",
    "after": {
     "beat": "lft-1-ask",
     "seasons": [

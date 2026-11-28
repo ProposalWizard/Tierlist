@@ -102,6 +102,7 @@
   {
    "id": "ptt-1-table",
    "title": "On the table",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ptt-1-table",
@@ -322,6 +323,7 @@
   {
    "id": "ptt-1d-deep",
    "title": "Her notes",
+   "stage": "3d",
    "after": {
     "beat": "ptt-2-twinge",
     "weeks": [
@@ -454,6 +456,8 @@
   {
    "id": "ptt-2-twinge",
    "title": "Sixty-one minutes",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "ptt-1-table",
     "weeks": [
@@ -574,6 +578,7 @@
   {
    "id": "ptt-3-blame",
    "title": "Her name on the form",
+   "stage": "3d",
    "after": {
     "beat": "ptt-1-table",
     "seasons": [

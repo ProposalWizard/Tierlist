@@ -111,6 +111,7 @@
   {
    "id": "cre-1-news",
    "title": "Thirty years",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cre-1-news",
@@ -231,6 +232,8 @@
   {
    "id": "cre-2-drill",
    "title": "His drill",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "cre-1-news",
     "weeks": [
@@ -474,6 +477,7 @@
   {
    "id": "cre-3-last",
    "title": "The last session",
+   "stage": "3d",
    "after": {
     "beat": "cre-1-news",
     "weeks": [
@@ -592,6 +596,7 @@
   {
    "id": "cre-4-stand",
    "title": "In the stand",
+   "stage": "3d",
    "after": {
     "beat": "cre-3-last",
     "seasons": [

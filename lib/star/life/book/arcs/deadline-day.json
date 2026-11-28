@@ -55,6 +55,7 @@
   {
    "id": "ddy-1",
    "title": "Eleven o'clock",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-ddy-1",
@@ -220,6 +221,7 @@
   {
    "id": "ddy-2",
    "title": "The lad in Belgium",
+   "stage": "3d",
    "after": {
     "beat": "ddy-1",
     "seasons": [

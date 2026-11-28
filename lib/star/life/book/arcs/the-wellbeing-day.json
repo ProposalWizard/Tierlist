@@ -50,6 +50,7 @@
   {
    "id": "wbd-1-ask",
    "title": "The wellbeing day",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wbd-1-ask",
@@ -149,6 +150,7 @@
   {
    "id": "wbd-2-later",
    "title": "Her door",
+   "stage": "3d",
    "after": {
     "beat": "wbd-1-ask",
     "seasons": [

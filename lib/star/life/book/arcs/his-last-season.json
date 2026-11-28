@@ -125,6 +125,7 @@
   {
    "id": "hls-1-told",
    "title": "His last season",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hls-1-told",
@@ -268,6 +269,8 @@
   {
    "id": "hls-2-pens",
    "title": "One more",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "hls-1-told",
     "weeks": [
@@ -516,6 +519,7 @@
   {
    "id": "hls-3-paper",
    "title": "A phone call",
+   "stage": "phone",
    "after": {
     "beat": "hls-1-told",
     "weeks": [
@@ -665,6 +669,8 @@
   {
    "id": "hls-4-last",
    "title": "His last home game",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "hls-1-told",
     "weeks": [
@@ -824,6 +830,7 @@
   {
    "id": "hls-5-coach",
    "title": "The under-eighteens",
+   "stage": "3d",
    "after": {
     "beat": "hls-4-last",
     "seasons": [

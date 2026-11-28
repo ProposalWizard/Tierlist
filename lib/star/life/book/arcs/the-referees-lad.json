@@ -49,6 +49,7 @@
   {
    "id": "rld-1-tunnel",
    "title": "The tunnel",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rld-1-tunnel",
@@ -164,6 +165,7 @@
   {
    "id": "rld-2-later",
    "title": "His letter",
+   "stage": "phone",
    "after": {
     "beat": "rld-1-tunnel",
     "seasons": [

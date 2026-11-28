@@ -81,6 +81,8 @@
   {
    "id": "wag-1-late",
    "title": "The wages",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-wag-1-late",
@@ -245,6 +247,7 @@
   {
    "id": "wag-2-staff",
    "title": "The canteen",
+   "stage": "3d",
    "after": {
     "beat": "wag-1-late",
     "weeks": [
@@ -394,6 +397,7 @@
   {
    "id": "wag-3-bucket",
    "title": "The buckets",
+   "stage": "3d",
    "after": {
     "beat": "wag-1-late",
     "weeks": [
@@ -526,6 +530,7 @@
   {
    "id": "wag-4-forum",
    "title": "The fans' meeting",
+   "stage": "3d",
    "after": {
     "beat": "wag-1-late",
     "weeks": [
@@ -714,6 +719,7 @@
   {
    "id": "wag-5-summer",
    "title": "Who owns it",
+   "stage": "3d",
    "after": {
     "beat": "wag-1-late",
     "seasons": [

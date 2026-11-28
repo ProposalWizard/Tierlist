@@ -50,6 +50,7 @@
   {
    "id": "chk-1-till",
    "title": "Till four",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-chk-1-till",
@@ -181,6 +182,7 @@
   {
    "id": "chk-1d-deep",
    "title": "The match",
+   "stage": "3d",
    "after": {
     "beat": "chk-1-till",
     "weeks": [
@@ -308,6 +310,7 @@
   {
    "id": "chk-2-notes",
    "title": "Notes",
+   "stage": "3d",
    "after": {
     "beat": "chk-1-till",
     "seasons": [

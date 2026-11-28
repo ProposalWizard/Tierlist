@@ -15,7 +15,7 @@
  *              from the first; at least one beat a season or more away.
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
-import { LIFE_MOMENTS } from "./types";
+import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
 import { endedIn, flagsIn, parseCond, slotsIn, tagsIn } from "./cond";
 import type { StoryTier } from "./types";
 
@@ -59,6 +59,27 @@ export function validateArc(arc: LifeArc): string[] {
     const w = `${arc.id}/${b.id}`;
     const e = b.event;
     if (!b.hint) bad(w, "no quest-log hint (the player must always see what comes next)");
+    // How it is shown (job H): a known stage; a game screen only on a "screen" beat; a call, a text
+    // or a post is on the phone; a game screen's effects only where they make sense.
+    if (b.stage !== undefined && !TALK_STAGES.includes(b.stage)) bad(w, `stage "${b.stage}" is not one of ${TALK_STAGES.join(", ")}`);
+    if (b.gameScreen !== undefined && !GAME_SCREENS.includes(b.gameScreen)) bad(w, `gameScreen "${b.gameScreen}" is not one of ${GAME_SCREENS.join(", ")}`);
+    if (b.gameScreen && b.stage !== "screen") bad(w, "a gameScreen needs stage \"screen\"");
+    if (b.stage === "screen" && !b.gameScreen) bad(w, "a screen beat needs a gameScreen");
+    if (b.stage && b.stage !== "phone" && b.event.template !== "talk-scene") bad(w, `a ${b.event.template} is on the phone: stage "phone"`);
+    if (b.gameScreen === "game" && !Object.values(b.event.talk?.nodes ?? {}).some((n) => n.activity)) bad(w, "gameScreen \"game\" but no reply opens a game");
+    for (const [eid, outs] of outcomesOf(b)) for (const o of outs) {
+      const ow = `${w}/${eid}`;
+      if (o.playAs) {
+        if (!["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"].includes(o.playAs.pos)) bad(ow, `playAs "${o.playAs.pos}" is not a position`);
+        if (!(o.playAs.matches >= 1 && o.playAs.matches <= 6)) bad(ow, "playAs lasts 1 to 6 matches");
+      }
+      if (o.pick && (!["start", "bench"].includes(o.pick.as) || !(o.pick.matches >= 1 && o.pick.matches <= 3))) bad(ow, "pick is start or bench, for 1 to 3 matches");
+      if (o.contract) {
+        if (o.contract.years !== undefined && !(o.contract.years >= 0 && o.contract.years <= 5)) bad(ow, "contract years 0 to 5");
+        if (o.contract.wagePct !== undefined && !(o.contract.wagePct >= -60 && o.contract.wagePct <= 100)) bad(ow, "contract wagePct -60 to 100");
+      }
+      if ((o.playAs && b.gameScreen !== "tactics") || (o.pick && b.gameScreen !== "team-sheet") || (o.contract && b.gameScreen !== "contract")) bad(ow, "a board, sheet or contract effect needs its own game screen on the beat");
+    }
     for (const r of [...(b.requires ?? []), ...(e.trigger.requires ?? [])]) cond(w, r);
     if (b.after?.beat) link(b.after.beat, b.id, w);
     if (b.after?.clock && !arc.clocks.some((c) => c.id === b.after!.clock)) bad(w, `waits for a clock "${b.after.clock}" that is not in the arc`);

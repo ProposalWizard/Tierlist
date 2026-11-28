@@ -47,6 +47,8 @@
   {
    "id": "cfb-1",
    "title": "One boot",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-cfb-1",
@@ -325,6 +327,7 @@
   {
    "id": "cfb-2",
    "title": "The man in the car park",
+   "stage": "3d",
    "after": {
     "beat": "cfb-1",
     "seasons": [

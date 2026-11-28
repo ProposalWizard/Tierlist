@@ -17,10 +17,10 @@ import type { FactOverride } from "@/lib/star/life/facts";
 import type { LiveEvent } from "@/lib/star/life/director";
 import type { ChoiceResult } from "@/lib/star/life/resolve";
 import { arcById, beatOf } from "@/lib/star/life/arcBook";
-import { arcMoment, bubblesFor, endOfDay, openBeat, playEnding, storyStrip, arcsOf, type ActivityResult, type ArcExtras, type BeatLive } from "@/lib/star/life/arcs";
+import { arcMoment, bubblesFor, endOfDay, forceBeat, openBeat, playEnding, storyStrip, arcsOf, type ActivityResult, type ArcExtras, type BeatLive } from "@/lib/star/life/arcs";
 import { activityDone, autoBeat, cardLive, diceActivity, inviteAnswer, nodeLive, playCard, reply, talkNode } from "@/lib/star/life/talk";
 import { roundMenuFor, playRoundLine, type RoundOffer } from "@/lib/star/life/roundMenu";
-import { screenFor } from "@/lib/star/life/decision";
+import { screenFor, splitLines } from "@/lib/star/life/decision";
 import { turnWeek, SEASON_WEEKS } from "@/lib/star/life/sim";
 import { personInfo } from "@/lib/star/life/people";
 import Telltale from "./Telltale";
@@ -30,6 +30,12 @@ import ActivityHost from "./ActivityHost";
 import { AfterCards, InviteScreen, NoticeScreen, PhoneLog, StoryCardScreen, StoryFace } from "./StoryCards";
 import { placeStill, pointOn, useStageSize, type DecisionBackdrop } from "./DecisionParts";
 import { speak, stopVoice, voiceCast } from "@/lib/star/life/voice";
+import dynamic from "next/dynamic";
+import { gameScreenFor } from "./GameScreens";
+import { talk3dFor } from "@/lib/star/life/talk3d";
+
+// The 3D talk (job H): loaded only when a beat plays in 3D (three.js stays out of the page otherwise).
+const TalkWorld3D = dynamic(() => import("./TalkWorld3D"), { ssr: false });
 
 const K = "/star/life/kitman/";
 /** The stills behind the story's talks (the 3D compound goes here later): him and you drawn in one
@@ -234,6 +240,16 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
         return viewForBeat(o.career, o.live);
       }
     },
+    /** Test pages (job H): open any beat of any story now, starting the story if it has not started. */
+    openAt: (arc: string, beat: string, base?: CareerState): boolean => {
+      const c = base ?? career;
+      if (!c) return false;
+      const o = forceBeat(c, arc, beat);
+      if (!o) { toast("Its people cannot be cast in this career."); return false; }
+      setCareer(o.career);
+      show([viewForBeat(o.career, o.live)]);
+      return true;
+    },
     menu: (id: string) => setView({ k: "menu", id }),
     phone: (tab: "promises" | "stories" = "promises") => setView({ k: "phone", tab }),
     close: () => { setView(null); setQueue([]); },
@@ -345,9 +361,14 @@ function useStoryVoice(v: StoryView | null, career: CareerState | null) {
   useEffect(() => () => stopVoice(), []);
 }
 
-export function StoryScreen({ story, career, facts, setCareer, allowDice }: { story: Story; career: CareerState; facts: FactOverride; setCareer: (c: CareerState) => void; allowDice?: boolean }): ReactNode {
+/** How a talk is shown (job H): the beat's stage word, on a page that asks for it.
+ *  `stages`: game screens and phone beats; `world3d`: "3d" beats in 3D too. */
+export interface StageOpts { stages?: boolean; world3d?: boolean }
+
+export function StoryScreen({ story, career, facts, setCareer, allowDice, stages, world3d }: { story: Story; career: CareerState; facts: FactOverride; setCareer: (c: CareerState) => void; allowDice?: boolean } & StageOpts): ReactNode {
   const v = story.view;
   useStoryVoice(v, career);
+  const [fail3d, setFail3d] = useState(false);
   if (!v) return null;
   if (v.k === "menu") {
     return <MenuStage career={career} id={v.id} reply={v.reply} facts={facts} onOffer={story.onOffer}
@@ -366,6 +387,24 @@ export function StoryScreen({ story, career, facts, setCareer, allowDice }: { st
   const node = talkNode(v.b);
   const storyProps = { title: strip.title, beat: strip.beat, round: v.b.round, when: v.b.round === 1 ? v.b.when : undefined, noClock: "No clock · he's in no hurry", note: v.b.note };
   const after = v.extras ? <AfterCards extras={v.extras} /> : undefined;
+  // The beat's stage (job H): a game screen, the phone, or 3D face to face.
+  const beatDef = stages || world3d ? beatOf(arcById(v.b.arc)!, v.b.beat) : undefined;
+  const stage = beatDef?.stage;
+  const speakerPerson = v.b.cast[v.live.event.speaker ?? ""] ?? "";
+  // On a game screen the scene's words sit on the screen, over the paper, and the talk keeps only what is said.
+  const split = splitLines(v.live);
+  const onScreen = stages && stage === "screen" && beatDef?.gameScreen && beatDef.gameScreen !== "game";
+  const screenWorld = onScreen && beatDef ? gameScreenFor(beatDef.gameScreen, v.picked ? career : v.before, beatDef, v.before, v.live.lines.join(" ") + " " + v.b.event.setup.join(" "), split.said ? split.narration.join(" ") : "", !!v.picked) : null;
+  const talk3d = world3d && !fail3d && stage === "3d" ? talk3dFor(career, speakerPerson, v.live.event.place) : null;
+  if (screenWorld || talk3d || (stages && stage === "phone")) {
+    const phone = stage === "phone" && v.live.event.template === "talk-scene";
+    const said = screenWorld && split.said ? { ...v.live, lines: [split.said] } : v.live;
+    const live = phone ? { ...said, event: { ...said.event, template: "text-thread" as const } } : said;
+    const world = screenWorld ?? (talk3d ? <TalkWorld3D talk={talk3d} speaker={v.picked ? "you" : "them"} onFail={() => setFail3d(true)} /> : undefined);
+    return <Telltale key={v.live.id} career={v.picked ? career : v.before} live={live} clock="off" backdropZoom={1} keepColour face={<StoryFace career={career} id={speakerPerson} size={124} />}
+      backdrop={world || stage === "phone" ? undefined : stillFor(v.b, career)} world={world}
+      story={{ ...storyProps, note: [storyProps.note, stage === "3d" ? "In person" : stage === "phone" ? "On your phone" : undefined].filter(Boolean).join(" · ") || undefined }} afterExtra={after} onChoose={story.talkChoose} picked={v.picked} onContinue={story.next} />;
+  }
   if (screenFor(v.live.event) === "dial") {
     return <ToneDial key={v.live.id} career={v.picked ? career : v.before} live={v.live} story={storyProps} afterExtra={after}
       sceneImage={v.b.beat === "b2-the-gaffer" ? `${K}corridor-gaffer.webp` : undefined} face={<StoryFace career={career} id={v.b.cast[v.live.event.speaker ?? ""] ?? ""} size={64} />}

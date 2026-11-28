@@ -56,6 +56,7 @@
   {
    "id": "sgl-1-familyday",
    "title": "The family day",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgl-1-familyday",
@@ -186,6 +187,7 @@
   {
    "id": "sgl-2-lessons",
    "title": "A sign a day",
+   "stage": "3d",
    "after": {
     "beat": "sgl-1-familyday",
     "weeks": [
@@ -292,6 +294,7 @@
   {
    "id": "sgl-3-dinner",
    "title": "Sunday dinner",
+   "stage": "phone",
    "after": {
     "beat": "sgl-1-familyday",
     "weeks": [
@@ -392,6 +395,7 @@
   {
    "id": "sgl-4-mascot",
    "title": "The mascot",
+   "stage": "3d",
    "after": {
     "beat": "sgl-3-dinner",
     "seasons": [

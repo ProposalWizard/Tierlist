@@ -63,6 +63,8 @@
   {
    "id": "toe-1-ask",
    "title": "His testimonial",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-toe-1-ask",
@@ -309,6 +311,7 @@
   {
    "id": "toe-2-later",
    "title": "The programme",
+   "stage": "phone",
    "after": {
     "beat": "toe-1-ask",
     "seasons": [

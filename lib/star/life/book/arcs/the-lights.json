@@ -68,6 +68,8 @@
   {
    "id": "lgt-1-dark",
    "title": "Seventy minutes",
+   "stage": "screen",
+   "gameScreen": "game",
    "requires": [
     "lastWon || lastGoals>=1"
    ],
@@ -368,6 +370,7 @@
   {
    "id": "lgt-1b-reporter",
    "title": "Not the fuse box",
+   "stage": "phone",
    "after": {
     "beat": "lgt-1-dark",
     "weeks": [
@@ -513,6 +516,7 @@
   {
    "id": "lgt-2-ground",
    "title": "The groundsman",
+   "stage": "3d",
    "after": {
     "beat": "lgt-1-dark",
     "seasons": [
@@ -621,6 +625,7 @@
   {
    "id": "lgt-3-switch",
    "title": "The new lights",
+   "stage": "3d",
    "after": {
     "beat": "lgt-2-ground",
     "seasons": [

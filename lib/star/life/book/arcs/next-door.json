@@ -102,6 +102,7 @@
   {
    "id": "nbr-1-door",
    "title": "The knock",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nbr-1-door",
@@ -293,6 +294,7 @@
   {
    "id": "nbr-1d-deep",
    "title": "The bins",
+   "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
     "weeks": [
@@ -424,6 +426,7 @@
   {
    "id": "nbr-2-party",
    "title": "After the win",
+   "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
     "weeks": [
@@ -543,6 +546,7 @@
   {
    "id": "nbr-3-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
     "seasons": [

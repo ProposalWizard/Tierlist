@@ -54,6 +54,7 @@
   {
    "id": "hbt-1",
    "title": "Not clean enough",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hbt-1",
@@ -205,6 +206,7 @@
   {
    "id": "hbt-2",
    "title": "His last day",
+   "stage": "3d",
    "after": {
     "beat": "hbt-1",
     "seasons": [

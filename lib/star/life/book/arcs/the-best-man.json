@@ -114,6 +114,7 @@
   {
    "id": "bst-1-ask",
    "title": "Best man",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bst-1-ask",
@@ -234,6 +235,7 @@
   {
    "id": "bst-2-story",
    "title": "Please don't",
+   "stage": "phone",
    "after": {
     "beat": "bst-1-ask",
     "weeks": [
@@ -319,6 +321,7 @@
   {
    "id": "bst-3-wedding",
    "title": "The speech",
+   "stage": "3d",
    "after": {
     "beat": "bst-1-ask",
     "weeks": [
@@ -506,6 +509,7 @@
   {
    "id": "bst-4-news",
    "title": "News",
+   "stage": "phone",
    "after": {
     "beat": "bst-3-wedding",
     "seasons": [

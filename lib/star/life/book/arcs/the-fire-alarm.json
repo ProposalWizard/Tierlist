@@ -51,6 +51,7 @@
   {
    "id": "fal-1",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fal-1",
@@ -205,6 +206,7 @@
   {
    "id": "fal-2",
    "title": "The same hotel",
+   "stage": "3d",
    "after": {
     "beat": "fal-1",
     "seasons": [

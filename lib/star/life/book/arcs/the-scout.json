@@ -52,6 +52,7 @@
   {
    "id": "sct-1",
    "title": "Wednesday night",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sct-1",
@@ -188,6 +189,7 @@
   {
    "id": "sct-2",
    "title": "The blue coat",
+   "stage": "3d",
    "after": {
     "beat": "sct-1",
     "seasons": [

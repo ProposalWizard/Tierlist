@@ -45,6 +45,8 @@
   {
    "id": "sig-1-sign",
    "title": "The sign",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-sig-1-sign",
@@ -247,6 +249,7 @@
   {
    "id": "sig-1d-deep",
    "title": "The letter",
+   "stage": "phone",
    "after": {
     "beat": "sig-1-sign",
     "weeks": [
@@ -368,6 +371,7 @@
   {
    "id": "sig-2-later",
    "title": "The girl from the barrier",
+   "stage": "3d",
    "after": {
     "beat": "sig-1-sign",
     "seasons": [

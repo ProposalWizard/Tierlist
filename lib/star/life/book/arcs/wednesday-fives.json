@@ -55,6 +55,7 @@
   {
    "id": "fas-1-short",
    "title": "We're one short",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fas-1-short",
@@ -297,6 +298,7 @@
   {
    "id": "fas-2-final",
    "title": "The fives cup final",
+   "stage": "phone",
    "after": {
     "beat": "fas-1-short",
     "seasons": [

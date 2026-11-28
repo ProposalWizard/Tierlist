@@ -53,6 +53,7 @@
   {
    "id": "com-1-lounge",
    "title": "The players' lounge",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-com-1-lounge",
@@ -235,6 +236,8 @@
   {
    "id": "com-1b-turn",
    "title": "Turn",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "com-1-lounge",
     "weeks": [
@@ -520,6 +523,7 @@
   {
    "id": "com-2-radio",
    "title": "On air again",
+   "stage": "phone",
    "after": {
     "beat": "com-1-lounge",
     "seasons": [
@@ -658,6 +662,7 @@
   {
    "id": "com-3-last",
    "title": "His last commentary",
+   "stage": "phone",
    "after": {
     "beat": "com-2-radio",
     "seasons": [

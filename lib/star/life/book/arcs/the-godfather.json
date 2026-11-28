@@ -50,6 +50,7 @@
   {
    "id": "gdf-1-ask",
    "title": "The baby",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gdf-1-ask",
@@ -164,6 +165,7 @@
   {
    "id": "gdf-2-later",
    "title": "Her first birthday",
+   "stage": "3d",
    "after": {
     "beat": "gdf-1-ask",
     "seasons": [

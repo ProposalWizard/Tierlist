@@ -49,6 +49,7 @@
   {
    "id": "chp-1-special",
    "title": "The special",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-chp-1-special",
@@ -169,6 +170,7 @@
   {
    "id": "chp-1d-deep",
    "title": "The queue",
+   "stage": "phone",
    "after": {
     "beat": "chp-1-special",
     "weeks": [
@@ -284,6 +286,7 @@
   {
    "id": "chp-2-board",
    "title": "The board",
+   "stage": "3d",
    "after": {
     "beat": "chp-1-special",
     "seasons": [

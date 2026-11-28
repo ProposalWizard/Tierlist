@@ -110,6 +110,8 @@
   {
    "id": "lgb-1-ring",
    "title": "First to three",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-lgb-1-ring",
@@ -486,6 +488,7 @@
   {
    "id": "lgb-2-radio",
    "title": "On the radio",
+   "stage": "phone",
    "after": {
     "beat": "lgb-1-ring",
     "weeks": [
@@ -571,6 +574,7 @@
   {
    "id": "lgb-3-favour",
    "title": "The cage",
+   "stage": "3d",
    "after": {
     "beat": "lgb-1-ring",
     "seasons": [
@@ -700,6 +704,7 @@
   {
    "id": "lgb-4-opening",
    "title": "Saturday at nine",
+   "stage": "3d",
    "after": {
     "beat": "lgb-3-favour",
     "weeks": [
@@ -804,6 +809,7 @@
   {
    "id": "lgb-5-parcel",
    "title": "His boots",
+   "stage": "phone",
    "after": {
     "beat": "lgb-3-favour",
     "seasons": [

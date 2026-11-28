@@ -56,6 +56,7 @@
   {
    "id": "dad-1-notes",
    "title": "Eleven notes",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-dad-1-notes",
@@ -238,6 +239,8 @@
   {
    "id": "dad-1b-park",
    "title": "The park",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "dad-1-notes",
     "weeks": [
@@ -515,6 +518,7 @@
   {
    "id": "dad-2-later",
    "title": "A different call",
+   "stage": "phone",
    "after": {
     "beat": "dad-1-notes",
     "seasons": [
@@ -672,6 +676,7 @@
   {
    "id": "dad-3-notebooks",
    "title": "The notebooks",
+   "stage": "3d",
    "after": {
     "beat": "dad-2-later",
     "seasons": [

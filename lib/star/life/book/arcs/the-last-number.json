@@ -67,6 +67,7 @@
   {
    "id": "lnm-1-offer",
    "title": "The chairman's idea",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lnm-1-offer",
@@ -181,6 +182,7 @@
   {
    "id": "lnm-1b-wall",
    "title": "His bedroom wall",
+   "stage": "3d",
    "after": {
     "beat": "lnm-1-offer",
     "weeks": [
@@ -318,6 +320,8 @@
   {
    "id": "lnm-2-last",
    "title": "The last home game",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "lnm-1-offer",
     "weeks": [
@@ -473,6 +477,7 @@
   {
    "id": "lnm-3-after",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "lnm-2-last",
     "seasons": [

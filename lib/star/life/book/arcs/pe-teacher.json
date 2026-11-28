@@ -57,6 +57,7 @@
   {
    "id": "pet-1-text",
    "title": "A text from school",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pet-1-text",
@@ -284,6 +285,7 @@
   {
    "id": "pet-1b-scrapbook",
    "title": "The scrapbook",
+   "stage": "phone",
    "after": {
     "beat": "pet-1-text",
     "weeks": [
@@ -403,6 +405,7 @@
   {
    "id": "pet-2-assembly",
    "title": "Prize-giving",
+   "stage": "phone",
    "after": {
     "beat": "pet-1-text",
     "seasons": [
@@ -569,6 +572,7 @@
   {
    "id": "pet-3-leaving",
    "title": "Sir's leaving do",
+   "stage": "3d",
    "after": {
     "beat": "pet-2-assembly",
     "seasons": [

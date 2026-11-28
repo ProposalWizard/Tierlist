@@ -92,6 +92,8 @@
   {
    "id": "bts-1-box",
    "title": "This season's boots",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-bts-1-box",
@@ -259,6 +261,7 @@
   {
    "id": "bts-1d-deep",
    "title": "The photoshoot",
+   "stage": "3d",
    "after": {
     "beat": "bts-2-photo",
     "weeks": [
@@ -386,6 +389,7 @@
   {
    "id": "bts-2-photo",
    "title": "The photo",
+   "stage": "phone",
    "after": {
     "beat": "bts-1-box",
     "weeks": [
@@ -521,6 +525,8 @@
   {
    "id": "bts-3-renewal",
    "title": "The renewal",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "bts-1-box",
     "seasons": [

@@ -120,6 +120,7 @@
   {
    "id": "bro-1-ask",
    "title": "One session",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bro-1-ask",
@@ -306,6 +307,7 @@
   {
    "id": "bro-1d-deep",
    "title": "Mum's kitchen",
+   "stage": "3d",
    "after": {
     "beat": "bro-3-trial",
     "weeks": [
@@ -447,6 +449,7 @@
   {
    "id": "bro-2-gaffer",
    "title": "The gaffer's door",
+   "stage": "3d",
    "after": {
     "beat": "bro-1-ask",
     "weeks": [
@@ -602,6 +605,8 @@
   {
    "id": "bro-3-trial",
    "title": "Thursday",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "bro-2-gaffer",
     "weeks": [
@@ -905,6 +910,7 @@
   {
    "id": "bro-4-money",
    "title": "The car",
+   "stage": "3d",
    "after": {
     "beat": "bro-1-ask",
     "seasons": [
@@ -1089,6 +1095,7 @@
   {
    "id": "bro-5-trophy",
    "title": "The end-of-season do",
+   "stage": "phone",
    "after": {
     "beat": "bro-4-money",
     "seasons": [

@@ -64,6 +64,7 @@
   {
    "id": "pon-1-miss",
    "title": "Four thousand",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pon-1-miss",
@@ -190,6 +191,7 @@
   {
    "id": "pon-2-post",
    "title": "The post",
+   "stage": "3d",
    "after": {
     "beat": "pon-1-miss",
     "weeks": [
@@ -289,6 +291,8 @@
   {
    "id": "pon-3-pens",
    "title": "Penalties in the dark",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "pon-1-miss",
     "weeks": [
@@ -528,6 +532,8 @@
   {
    "id": "pon-4-next",
    "title": "The next one",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "pon-1-miss",
     "seasons": [

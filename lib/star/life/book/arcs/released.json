@@ -54,6 +54,7 @@
   {
    "id": "rel-1-bootroom",
    "title": "The boot room",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rel-1-bootroom",
@@ -254,6 +255,7 @@
   {
    "id": "rel-1d-deep",
    "title": "The clearout",
+   "stage": "3d",
    "after": {
     "beat": "rel-1-bootroom",
     "weeks": [
@@ -385,6 +387,7 @@
   {
    "id": "rel-2-years",
    "title": "A message",
+   "stage": "phone",
    "after": {
     "beat": "rel-1-bootroom",
     "seasons": [

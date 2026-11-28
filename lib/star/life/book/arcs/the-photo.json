@@ -106,6 +106,7 @@
   {
    "id": "pht-1",
    "title": "Five o'clock",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pht-1",
@@ -254,6 +255,8 @@
   {
    "id": "pht-2",
    "title": "Saturday",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "pht-1",
     "weeks": [
@@ -387,6 +390,7 @@
   {
    "id": "pht-3",
    "title": "Their club",
+   "stage": "3d",
    "after": {
     "beat": "pht-1",
     "seasons": [

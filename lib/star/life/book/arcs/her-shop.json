@@ -94,6 +94,7 @@
   {
    "id": "shp-1",
    "title": "The ribbon",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-shp-1",
@@ -235,6 +236,7 @@
   {
    "id": "shp-2",
    "title": "Nine o'clock",
+   "stage": "3d",
    "after": {
     "beat": "shp-1",
     "weeks": [
@@ -336,6 +338,7 @@
   {
    "id": "shp-3",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "shp-1",
     "seasons": [

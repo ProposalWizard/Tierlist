@@ -52,6 +52,8 @@
   {
    "id": "tck-1-tackle",
    "title": "Late",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-tck-1-tackle",
@@ -206,6 +208,7 @@
   {
    "id": "tck-1b-rehab",
    "title": "Week six",
+   "stage": "phone",
    "after": {
     "beat": "tck-1-tackle",
     "weeks": [
@@ -423,6 +426,7 @@
   {
    "id": "tck-2-back",
    "title": "He's back",
+   "stage": "3d",
    "after": {
     "beat": "tck-1-tackle",
     "seasons": [
@@ -567,6 +571,7 @@
   {
    "id": "tck-3-last",
    "title": "His last game",
+   "stage": "3d",
    "after": {
     "beat": "tck-2-back",
     "seasons": [

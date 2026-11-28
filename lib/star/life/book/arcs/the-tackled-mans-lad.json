@@ -56,6 +56,7 @@
   {
    "id": "tml-1-ring",
    "title": "His lad",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tml-1-ring",
@@ -172,6 +173,8 @@
   {
    "id": "tml-2-later",
    "title": "A season on",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "tml-1-ring",
     "seasons": [

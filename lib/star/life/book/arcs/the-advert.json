@@ -53,6 +53,7 @@
   {
    "id": "adv-1",
    "title": "Take thirty-one",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-adv-1",
@@ -188,6 +189,7 @@
   {
    "id": "adv-1d-deep",
    "title": "The advert's out",
+   "stage": "phone",
    "after": {
     "beat": "adv-1",
     "weeks": [
@@ -315,6 +317,7 @@
   {
    "id": "adv-2",
    "title": "In the street",
+   "stage": "3d",
    "after": {
     "beat": "adv-1",
     "seasons": [

@@ -62,6 +62,7 @@
   {
    "id": "tvs-1-offer",
    "title": "The villa",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tvs-1-offer",
@@ -211,6 +212,8 @@
   {
    "id": "tvs-1b-preseason",
    "title": "Pre-season",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "tvs-1-offer",
     "weeks": [
@@ -449,6 +452,7 @@
   {
    "id": "tvs-2-repeat",
    "title": "The repeat",
+   "stage": "phone",
    "after": {
     "beat": "tvs-1-offer",
     "seasons": [
@@ -567,6 +571,7 @@
   {
    "id": "tvs-3-allstars",
    "title": "The all-stars",
+   "stage": "phone",
    "after": {
     "beat": "tvs-2-repeat",
     "seasons": [

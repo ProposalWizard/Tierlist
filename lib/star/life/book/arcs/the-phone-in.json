@@ -52,6 +52,7 @@
   {
    "id": "phn-1",
    "title": "Line three",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-phn-1",
@@ -204,6 +205,7 @@
   {
    "id": "phn-1d-deep",
    "title": "Dave again",
+   "stage": "3d",
    "after": {
     "beat": "phn-1",
     "weeks": [
@@ -333,6 +335,7 @@
   {
    "id": "phn-2",
    "title": "Line three again",
+   "stage": "phone",
    "after": {
     "beat": "phn-1",
     "seasons": [

@@ -46,6 +46,7 @@
   {
    "id": "hck-1",
    "title": "Row F",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hck-1",
@@ -193,6 +194,7 @@
   {
    "id": "hck-1d-deep",
    "title": "Row F's lad",
+   "stage": "3d",
    "after": {
     "beat": "hck-1",
     "weeks": [
@@ -314,6 +316,7 @@
   {
    "id": "hck-2",
    "title": "Next season",
+   "stage": "3d",
    "after": {
     "beat": "hck-1",
     "seasons": [

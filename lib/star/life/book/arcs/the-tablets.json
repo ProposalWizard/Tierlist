@@ -65,6 +65,7 @@
   {
    "id": "pil-1-offer",
    "title": "In the boot room",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pil-1-offer",
@@ -244,6 +245,7 @@
   {
    "id": "pil-1b-cost",
    "title": "What they cost",
+   "stage": "3d",
    "after": {
     "beat": "pil-1-offer",
     "weeks": [
@@ -459,6 +461,7 @@
   {
    "id": "pil-2-test",
    "title": "Testing day",
+   "stage": "3d",
    "after": {
     "beat": "pil-1-offer",
     "seasons": [
@@ -638,6 +641,7 @@
   {
    "id": "pil-3-academy",
    "title": "The academy talk",
+   "stage": "3d",
    "after": {
     "beat": "pil-2-test",
     "seasons": [

@@ -49,6 +49,7 @@
   {
    "id": "okn-1-ask",
    "title": "Six o'clock",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-okn-1-ask",
@@ -163,6 +164,7 @@
   {
    "id": "okn-2-later",
    "title": "Grass",
+   "stage": "3d",
    "after": {
     "beat": "okn-1-ask",
     "seasons": [

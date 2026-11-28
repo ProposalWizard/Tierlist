@@ -57,6 +57,7 @@
   {
    "id": "nab-1-call",
    "title": "The call",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-nab-1-call",
@@ -166,6 +167,7 @@
   {
    "id": "nab-2-later",
    "title": "The frame",
+   "stage": "3d",
    "after": {
     "beat": "nab-1-call",
     "seasons": [

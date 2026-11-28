@@ -50,6 +50,7 @@
   {
    "id": "auc-1-bids",
    "title": "Ten minutes",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-auc-1-bids",
@@ -175,6 +176,7 @@
   {
    "id": "auc-2-who",
    "title": "BOOTS4EVER",
+   "stage": "phone",
    "after": {
     "beat": "auc-1-bids",
     "seasons": [

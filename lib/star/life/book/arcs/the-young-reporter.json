@@ -45,6 +45,7 @@
   {
    "id": "yrp-1-first",
    "title": "The recorder",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-yrp-1-first",
@@ -169,6 +170,7 @@
   {
    "id": "yrp-2-later",
    "title": "The first question",
+   "stage": "3d",
    "after": {
     "beat": "yrp-1-first",
     "seasons": [

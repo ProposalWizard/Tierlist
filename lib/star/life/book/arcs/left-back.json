@@ -53,6 +53,8 @@
   {
    "id": "oop-1-ask",
    "title": "No left backs",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-oop-1-ask",
@@ -135,6 +137,10 @@
          "set": {
           "path": "yes"
          }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 1
         }
        }
       ],
@@ -161,6 +167,10 @@
          "set": {
           "path": "yes"
          }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 1
         }
        }
       ],
@@ -188,6 +198,10 @@
          "set": {
           "path": "yes"
          }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 1
         }
        }
       ],
@@ -234,6 +248,8 @@
   {
    "id": "oop-1b-choice",
    "title": "The choice",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "oop-1-ask",
     "weeks": [
@@ -338,6 +354,10 @@
          "set": {
           "mid": "kept-lb"
          }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 3
         }
        }
       ],
@@ -421,6 +441,8 @@
   {
    "id": "oop-2-again",
    "title": "Short again",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "oop-1-ask",
     "seasons": [
@@ -558,6 +580,7 @@
   {
    "id": "oop-3-radio",
    "title": "On the radio",
+   "stage": "phone",
    "after": {
     "beat": "oop-2-again",
     "seasons": [

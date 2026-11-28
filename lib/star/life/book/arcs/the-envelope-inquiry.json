@@ -55,6 +55,7 @@
   {
    "id": "eni-1-list",
    "title": "The list",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-eni-1-list",
@@ -182,6 +183,7 @@
   {
    "id": "eni-2-later",
    "title": "The report",
+   "stage": "phone",
    "after": {
     "beat": "eni-1-list",
     "seasons": [

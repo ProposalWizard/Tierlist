@@ -54,6 +54,7 @@
   {
    "id": "pkg-1-space",
    "title": "The space",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pkg-1-space",
@@ -189,6 +190,7 @@
   {
    "id": "pkg-1d-deep",
    "title": "His last day",
+   "stage": "3d",
    "after": {
     "beat": "pkg-1-space",
     "weeks": [
@@ -319,6 +321,7 @@
   {
    "id": "pkg-2-gone",
    "title": "The empty space",
+   "stage": "3d",
    "after": {
     "beat": "pkg-1-space",
     "seasons": [

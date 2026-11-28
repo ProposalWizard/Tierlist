@@ -103,6 +103,7 @@
   {
    "id": "nsg-1",
    "title": "He signs",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nsg-1",
@@ -235,6 +236,7 @@
   {
    "id": "nsg-2",
    "title": "The room",
+   "stage": "3d",
    "after": {
     "beat": "nsg-1",
     "weeks": [
@@ -396,6 +398,7 @@
   {
    "id": "nsg-3",
    "title": "January",
+   "stage": "3d",
    "after": {
     "beat": "nsg-1",
     "weeks": [
@@ -507,6 +510,7 @@
   {
    "id": "nsg-4",
    "title": "The first corner",
+   "stage": "3d",
    "after": {
     "beat": "nsg-1",
     "seasons": [

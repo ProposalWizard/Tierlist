@@ -53,6 +53,7 @@
   {
    "id": "glf-1-tee",
    "title": "The first tee",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-glf-1-tee",
@@ -186,6 +187,7 @@
   {
    "id": "glf-2-again",
    "title": "Again",
+   "stage": "3d",
    "after": {
     "beat": "glf-1-tee",
     "seasons": [

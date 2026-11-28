@@ -47,6 +47,8 @@
   {
    "id": "shs-1",
    "title": "Swap?",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-shs-1",
@@ -194,6 +196,7 @@
   {
    "id": "shs-1d-deep",
    "title": "The return game",
+   "stage": "3d",
    "after": {
     "beat": "shs-1",
     "weeks": [
@@ -321,6 +324,7 @@
   {
    "id": "shs-2",
    "title": "The lad",
+   "stage": "3d",
    "after": {
     "beat": "shs-1",
     "seasons": [

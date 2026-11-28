@@ -46,6 +46,7 @@
   {
    "id": "bcd-1",
    "title": "A card on your peg",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bcd-1",
@@ -194,6 +195,7 @@
   {
    "id": "bcd-2",
    "title": "His diary",
+   "stage": "3d",
    "after": {
     "beat": "bcd-1",
     "seasons": [

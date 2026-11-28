@@ -53,6 +53,7 @@
   {
    "id": "bcr-1",
    "title": "Mate's rates",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bcr-1",
@@ -188,6 +189,7 @@
   {
    "id": "bcr-2",
    "title": "The hard shoulder",
+   "stage": "phone",
    "after": {
     "beat": "bcr-1",
     "seasons": [

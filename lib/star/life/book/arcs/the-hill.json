@@ -47,6 +47,8 @@
   {
    "id": "hll-1",
    "title": "Six times",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-hll-1",
@@ -186,6 +188,8 @@
   {
    "id": "hll-1d-deep",
    "title": "The board",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "hll-1",
     "weeks": [
@@ -307,6 +311,8 @@
   {
    "id": "hll-2",
    "title": "The hill again",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "hll-1",
     "seasons": [

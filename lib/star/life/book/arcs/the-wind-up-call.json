@@ -55,6 +55,7 @@
   {
    "id": "wnd-1-call",
    "title": "The call",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-wnd-1-call",
@@ -189,6 +190,7 @@
   {
    "id": "wnd-2-back",
    "title": "A voice",
+   "stage": "phone",
    "after": {
     "beat": "wnd-1-call",
     "seasons": [

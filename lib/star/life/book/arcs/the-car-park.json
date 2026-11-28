@@ -57,6 +57,7 @@
   {
    "id": "cpk-1-man",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cpk-1-man",
@@ -245,6 +246,7 @@
   {
    "id": "cpk-1b-lad",
    "title": "His lad",
+   "stage": "3d",
    "after": {
     "beat": "cpk-1-man",
     "weeks": [
@@ -358,6 +360,7 @@
   {
    "id": "cpk-2-clip",
    "title": "The clip",
+   "stage": "3d",
    "after": {
     "beat": "cpk-1-man",
     "seasons": [
@@ -493,6 +496,7 @@
   {
    "id": "cpk-3-ticket",
    "title": "The season ticket",
+   "stage": "phone",
    "after": {
     "beat": "cpk-2-clip",
     "seasons": [

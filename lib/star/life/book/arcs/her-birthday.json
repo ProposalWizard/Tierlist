@@ -56,6 +56,7 @@
   {
    "id": "bday-1-late",
    "title": "Quarter to ten",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bday-1-late",
@@ -243,6 +244,7 @@
   {
    "id": "bday-1b-workdo",
    "title": "Her work do",
+   "stage": "3d",
    "after": {
     "beat": "bday-1-late",
     "weeks": [
@@ -391,6 +393,7 @@
   {
    "id": "bday-2-again",
    "title": "Her birthday",
+   "stage": "3d",
    "after": {
     "beat": "bday-1-late",
     "seasons": [
@@ -510,6 +513,7 @@
   {
    "id": "bday-3-yours",
    "title": "Your birthday",
+   "stage": "3d",
    "after": {
     "beat": "bday-2-again",
     "seasons": [

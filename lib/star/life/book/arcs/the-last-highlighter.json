@@ -50,6 +50,8 @@
   {
    "id": "lhl-1-table",
    "title": "The kitchen table",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-lhl-1-table",
@@ -142,6 +144,8 @@
   {
    "id": "lhl-2-later",
    "title": "The folder",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lhl-1-table",
     "seasons": [

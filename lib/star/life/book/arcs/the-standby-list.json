@@ -103,6 +103,8 @@
   {
    "id": "sbl-1",
    "title": "Standby",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "n": 1,
    "event": {
     "id": "arc-sbl-1",
@@ -264,6 +266,7 @@
   {
    "id": "sbl-2",
    "title": "Friday",
+   "stage": "phone",
    "after": {
     "beat": "sbl-1",
     "weeks": [
@@ -389,6 +392,7 @@
   {
    "id": "sbl-3",
    "title": "The list again",
+   "stage": "phone",
    "after": {
     "beat": "sbl-1",
     "seasons": [

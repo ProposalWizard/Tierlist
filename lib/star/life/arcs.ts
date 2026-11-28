@@ -285,6 +285,8 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
   c = expireOffers(c, (n) => notices.push(n), opts.rng, false);
   // 2. Promises: a reminder a week out, broken once the date is gone.
   c = promiseClock(c, (n) => notices.push(n), opts.rng);
+  // A game screen's effect runs out (the tactics board's position, the team sheet's pick).
+  if (moment === "after-match") c = tickGameScreens(c);
   let life = cloneLife(lifeOf(c));
   // Club people (people.ts): in a tiered book the club you are at the first time is the one whose
   // people keep the plain ids. (An old book's replay never writes it.)
@@ -584,6 +586,7 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
     c = { ...c, skills: sk as unknown as CareerState["skills"] };
   }
   c = { ...c, life };
+  c = applyGameScreen(c, o, changes);
 
   // Promises this ending broke (the empty chair), kept, or made.
   for (const id of o.promiseBroken ?? []) {
@@ -693,3 +696,73 @@ export function storyStrip(b: BeatLive): { title: string; beat: string } {
 }
 
 export const SEASON_LEN_WEEKS = LIFE_SEASON;
+
+// ── Game screens (job H, 28 Nov 2026): the real effects a tactics board, a team sheet or a contract
+// sheet carries. Only existing career fields change (playAs, contract); the countdowns live in the
+// life block (life.pa, life.pick), and selection.ts reads life.pick. ──
+
+const POS_WORD: Record<string, string> = { GK: "keeper", CB: "centre back", LB: "left back", RB: "right back", CDM: "holding midfield", CM: "centre midfield", CAM: "number ten", LW: "left wing", RW: "right wing", ST: "up front" };
+export const positionWord = (p: string) => POS_WORD[p] ?? p;
+
+/** An ending's game-screen effect, on the career (pure). */
+export function applyGameScreen(c: CareerState, o: ArcOutcome, changes: LifeChange[] = []): CareerState {
+  if (!o.playAs && !o.pick && !o.contract) return c;
+  const life = cloneLife(lifeOf(c));
+  let out = c;
+  if (o.playAs) {
+    // Where you were before the first move is kept, so two boards in a row still put you back.
+    const before = life.pa ? life.pa[0] : (c.playAs ?? "");
+    life.pa = [before, Math.max(1, Math.round(o.playAs.matches))];
+    out = { ...out, playAs: o.playAs.pos };
+    changes.push({ kind: "later", label: `${positionWord(o.playAs.pos)}, next ${o.playAs.matches === 1 ? "match" : `${o.playAs.matches} matches`}` });
+  }
+  if (o.pick) {
+    life.pick = [o.pick.as, Math.max(1, Math.round(o.pick.matches))];
+    changes.push({ kind: "later", label: o.pick.as === "bench" ? "On the bench next match" : "Starting next match" });
+  }
+  if (o.contract && out.contract) {
+    const k = { ...out.contract };
+    if (o.contract.years !== undefined) k.seasonsRemaining = Math.max(0, Math.round(o.contract.years));
+    if (o.contract.wagePct) {
+      const was = k.wage;
+      k.wage = Math.max(0, Math.round(was * (1 + o.contract.wagePct / 100)));
+      changes.push({ kind: "money", label: "Wage", delta: k.wage - was });
+    }
+    if (o.contract.years !== undefined) changes.push({ kind: "later", label: `Contract: ${k.seasonsRemaining} season${k.seasonsRemaining === 1 ? "" : "s"}` });
+    out = { ...out, contract: k };
+  }
+  return { ...out, life };
+}
+
+/** After a match: one match fewer on the board's position and the sheet's pick; at none, back. */
+export function tickGameScreens(c: CareerState): CareerState {
+  const l = c.life;
+  if (!l?.pa && !l?.pick) return c;
+  const life = cloneLife(l);
+  let out = c;
+  if (life.pa) {
+    const left = life.pa[1] - 1;
+    if (left <= 0) { out = { ...out, playAs: (life.pa[0] || null) as CareerState["playAs"] }; delete life.pa; }
+    else life.pa = [life.pa[0], left];
+  }
+  if (life.pick) {
+    const left = life.pick[1] - 1;
+    if (left <= 0) delete life.pick; else life.pick = [life.pick[0], left];
+  }
+  return { ...out, life };
+}
+
+/** Test pages only: open any beat of any story, starting the story first if it has not started. */
+export function forceBeat(c: CareerState, arcId: string, beatId: string): { career: CareerState; live: BeatLive } | null {
+  const arc = arcById(arcId);
+  const beat = arc && beatOf(arc, beatId);
+  if (!arc || !beat) return null;
+  const life = cloneLife(lifeOf(c));
+  if (!life.arcs) life.arcs = {};
+  if (!unpackRun(life, arcId)) {
+    const run = startRun(c, life, arc, arc.beats[0]);
+    if (!run) return null;
+    life.arcs[arcId] = run;
+  }
+  return openBeat({ ...c, life }, arcId, beatId);
+}

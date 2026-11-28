@@ -231,6 +231,8 @@
   {
    "id": "b1-the-offer",
    "title": "A hundred balls in the dark",
+   "stage": "screen",
+   "gameScreen": "game",
    "event": {
     "id": "arc-hb-1-offer",
     "title": "A hundred balls in the dark",
@@ -998,6 +1000,7 @@
   {
    "id": "b2-the-gaffer",
    "title": "He tells the gaffer",
+   "stage": "3d",
    "after": {
     "beat": "b1-the-offer",
     "weeks": [
@@ -1263,6 +1266,7 @@
   {
    "id": "b2b-ten-fingers",
    "title": "Ten fingers",
+   "stage": "3d",
    "after": {
     "objective": "o-low-corner"
    },
@@ -1399,6 +1403,8 @@
   {
    "id": "b3-thursdays",
    "title": "Thursdays on pitch two",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "b1-the-offer",
     "weeks": [
@@ -1838,6 +1844,8 @@
   {
    "id": "b4-the-door",
    "title": "The kit room door",
+   "stage": "screen",
+   "gameScreen": "game",
    "requires": [
     "arc.best>=90",
     "arc.nights>=3"
@@ -2150,6 +2158,7 @@
   {
    "id": "b5-last-season",
    "title": "\"I'm finishing in May\"",
+   "stage": "3d",
    "requires": [
     "arc.clock(den-retires)>=2",
     "arc.path=='stayed'"
@@ -2367,6 +2376,8 @@
   {
    "id": "b6-the-night",
    "title": "{kitman.short}'s night",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "clock": "den-retires"
    },
@@ -2846,6 +2857,7 @@
   {
    "id": "b6b-letter",
    "title": "A letter in his handwriting",
+   "stage": "phone",
    "requires": [
     "mem(kitman,'the-empty-chair')"
    ],
@@ -2965,6 +2977,8 @@
   {
    "id": "b7-your-turn",
    "title": "Somebody else's bad Saturday",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "b6-the-night",
     "seasons": [
@@ -3281,6 +3295,7 @@
   {
    "id": "b7b-text-den",
    "title": "{kitman.short} hears about it",
+   "stage": "phone",
    "event": {
     "id": "arc-hb-7b-text-den",
     "title": "A photo of the back of a hand",

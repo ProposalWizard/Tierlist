@@ -56,6 +56,7 @@
   {
    "id": "xms-1-ask",
    "title": "Three, two, one",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-xms-1-ask",
@@ -201,6 +202,7 @@
   {
    "id": "xms-1b-letter",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "xms-1-ask",
     "weeks": [
@@ -399,6 +401,7 @@
   {
    "id": "xms-2-again",
    "title": "December again",
+   "stage": "3d",
    "after": {
     "beat": "xms-1-ask",
     "seasons": [
@@ -539,6 +542,7 @@
   {
    "id": "xms-3-button",
    "title": "The button",
+   "stage": "3d",
    "after": {
     "beat": "xms-2-again",
     "seasons": [

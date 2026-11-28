@@ -55,6 +55,7 @@
   {
    "id": "gst-1-trial",
    "title": "In May",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gst-1-trial",
@@ -161,6 +162,8 @@
   {
    "id": "gst-2-later",
    "title": "His peg",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "gst-1-trial",
     "seasons": [

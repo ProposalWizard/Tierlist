@@ -102,6 +102,7 @@
   {
    "id": "cso-1",
    "title": "A private word",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cso-1",
@@ -235,6 +236,7 @@
   {
    "id": "cso-2",
    "title": "Tuesday",
+   "stage": "3d",
    "after": {
     "beat": "cso-1",
     "weeks": [
@@ -376,6 +378,7 @@
   {
    "id": "cso-3",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "cso-1",
     "seasons": [

@@ -104,6 +104,8 @@
   {
    "id": "lct-1",
    "title": "One more year",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-lct-1",
@@ -222,6 +224,10 @@
          "set": {
           "path": "signed"
          }
+        },
+        "contract": {
+         "years": 1,
+         "wagePct": -25
         }
        }
       ],
@@ -238,6 +244,10 @@
          "set": {
           "path": "play"
          }
+        },
+        "contract": {
+         "years": 1,
+         "wagePct": -25
         }
        }
       ],
@@ -254,6 +264,10 @@
          "set": {
           "path": "play"
          }
+        },
+        "contract": {
+         "years": 1,
+         "wagePct": -25
         }
        }
       ]
@@ -277,6 +291,7 @@
   {
    "id": "lct-2",
    "title": "Tuesday at four",
+   "stage": "3d",
    "after": {
     "beat": "lct-1",
     "weeks": [
@@ -378,6 +393,8 @@
   {
    "id": "lct-3",
    "title": "The last day",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lct-1",
     "seasons": [

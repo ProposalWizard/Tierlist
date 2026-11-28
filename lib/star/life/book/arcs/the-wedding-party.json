@@ -50,6 +50,7 @@
   {
    "id": "wdp-1-bride",
    "title": "The bride",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-wdp-1-bride",
@@ -164,6 +165,7 @@
   {
    "id": "wdp-1d-deep",
    "title": "The breakfast",
+   "stage": "3d",
    "after": {
     "beat": "wdp-1-bride",
     "weeks": [
@@ -285,6 +287,7 @@
   {
    "id": "wdp-2-post",
    "title": "A parcel",
+   "stage": "phone",
    "after": {
     "beat": "wdp-1-bride",
     "seasons": [

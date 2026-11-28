@@ -51,6 +51,7 @@
   {
    "id": "env-1-cash",
    "title": "The envelope",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-env-1-cash",
@@ -183,6 +184,7 @@
   {
    "id": "env-1d-deep",
    "title": "The second envelope",
+   "stage": "3d",
    "after": {
     "beat": "env-1-cash",
     "weeks": [
@@ -311,6 +313,7 @@
   {
    "id": "env-2-news",
    "title": "The news",
+   "stage": "phone",
    "after": {
     "beat": "env-1-cash",
     "seasons": [

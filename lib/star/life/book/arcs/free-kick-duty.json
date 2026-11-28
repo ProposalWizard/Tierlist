@@ -54,6 +54,8 @@
   {
    "id": "fkb-1-contest",
    "title": "Five each",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-fkb-1-contest",
@@ -337,6 +339,8 @@
   {
    "id": "fkb-1d-deep",
    "title": "The wall",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "fkb-1-contest",
     "weeks": [
@@ -463,6 +467,8 @@
   {
    "id": "fkb-2-last",
    "title": "The last minute",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "fkb-1-contest",
     "seasons": [

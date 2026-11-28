@@ -55,6 +55,7 @@
   {
    "id": "sis-1-ask",
    "title": "Take me out of it",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-sis-1-ask",
@@ -212,6 +213,7 @@
   {
    "id": "sis-1b-account",
    "title": "The account",
+   "stage": "phone",
    "after": {
     "beat": "sis-1-ask",
     "weeks": [
@@ -412,6 +414,7 @@
   {
    "id": "sis-2-later",
    "title": "Please post this",
+   "stage": "phone",
    "after": {
     "beat": "sis-1-ask",
     "seasons": [
@@ -560,6 +563,7 @@
   {
    "id": "sis-3-10k",
    "title": "The 10k",
+   "stage": "phone",
    "after": {
     "beat": "sis-2-later",
     "seasons": [

@@ -116,6 +116,8 @@
   {
    "id": "lwb-1",
    "title": "The knee",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-lwb-1",
@@ -281,6 +283,7 @@
   {
    "id": "lwb-2",
    "title": "The text",
+   "stage": "phone",
    "after": {
     "beat": "lwb-1",
     "weeks": [
@@ -438,6 +441,7 @@
   {
    "id": "lwb-3",
    "title": "Week six",
+   "stage": "3d",
    "after": {
     "beat": "lwb-1",
     "weeks": [
@@ -592,6 +596,8 @@
   {
    "id": "lwb-4",
    "title": "Ten balls on grass",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "lwb-1",
     "weeks": [
@@ -858,6 +864,7 @@
   {
    "id": "lwb-5",
    "title": "Him again",
+   "stage": "3d",
    "after": {
     "beat": "lwb-1",
     "seasons": [

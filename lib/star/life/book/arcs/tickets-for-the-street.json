@@ -56,6 +56,7 @@
   {
    "id": "tix-1-call",
    "title": "Fourteen tickets",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tix-1-call",
@@ -204,6 +205,7 @@
   {
    "id": "tix-1b-street",
    "title": "The street",
+   "stage": "phone",
    "after": {
     "beat": "tix-1-call",
     "weeks": [
@@ -428,6 +430,7 @@
   {
    "id": "tix-2-banner",
    "title": "A bedsheet",
+   "stage": "3d",
    "after": {
     "beat": "tix-1-call",
     "seasons": [
@@ -562,6 +565,7 @@
   {
    "id": "tix-3-shop",
    "title": "The corner shop",
+   "stage": "3d",
    "after": {
     "beat": "tix-2-banner",
     "seasons": [

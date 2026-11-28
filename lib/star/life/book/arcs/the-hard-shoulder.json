@@ -55,6 +55,7 @@
   {
    "id": "hsh-1",
    "title": "Junction twelve",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsh-1",
@@ -196,6 +197,7 @@
   {
    "id": "hsh-2",
    "title": "The same coach",
+   "stage": "3d",
    "after": {
     "beat": "hsh-1",
     "seasons": [

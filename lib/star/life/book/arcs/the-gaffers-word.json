@@ -62,6 +62,8 @@
   {
    "id": "gwd-1-word",
    "title": "His word",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "n": 1,
    "event": {
     "id": "arc-gwd-1-word",
@@ -208,6 +210,8 @@
   {
    "id": "gwd-2-cup",
    "title": "The cup team",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "gwd-1-word",
     "weeks": [
@@ -338,6 +342,7 @@
   {
    "id": "gwd-3-paper",
    "title": "Not fit",
+   "stage": "phone",
    "after": {
     "beat": "gwd-2-cup",
     "weeks": [
@@ -469,6 +474,7 @@
   {
    "id": "gwd-4-pressure",
    "title": "The knives",
+   "stage": "phone",
    "after": {
     "beat": "gwd-2-cup",
     "seasons": [

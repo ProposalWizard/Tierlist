@@ -61,6 +61,7 @@
   {
    "id": "ice-1-bath",
    "title": "The ice bath",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ice-1-bath",
@@ -228,6 +229,7 @@
   {
    "id": "ice-1b-rehab",
    "title": "Eleven weeks",
+   "stage": "3d",
    "after": {
     "beat": "ice-1-bath",
     "weeks": [
@@ -372,6 +374,8 @@
   {
    "id": "ice-2-again",
    "title": "The whiteboard",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "ice-1-bath",
     "seasons": [
@@ -540,6 +544,7 @@
   {
    "id": "ice-3-lastone",
    "title": "One last go",
+   "stage": "3d",
    "after": {
     "beat": "ice-2-again",
     "seasons": [

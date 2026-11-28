@@ -55,6 +55,7 @@
   {
    "id": "rpt-1-papers",
    "title": "The papers",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rpt-1-papers",
@@ -190,6 +191,7 @@
   {
    "id": "rpt-2-summer",
    "title": "The summer",
+   "stage": "phone",
    "after": {
     "beat": "rpt-1-papers",
     "seasons": [

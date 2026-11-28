@@ -70,6 +70,7 @@
   {
    "id": "dby-1-mural",
    "title": "Monday",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dby-1-mural",
@@ -207,6 +208,7 @@
   {
    "id": "dby-2-school",
    "title": "Tuesday",
+   "stage": "3d",
    "after": {
     "beat": "dby-1-mural",
     "weeks": [
@@ -311,6 +313,7 @@
   {
    "id": "dby-3-paper",
    "title": "Thursday",
+   "stage": "phone",
    "after": {
     "beat": "dby-1-mural",
     "weeks": [
@@ -475,6 +478,8 @@
   {
    "id": "dby-4-friday",
    "title": "Friday",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "dby-1-mural",
     "weeks": [
@@ -712,6 +717,7 @@
   {
    "id": "dby-5-saturday",
    "title": "Saturday",
+   "stage": "phone",
    "after": {
     "beat": "dby-4-friday",
     "weeks": [
@@ -887,6 +893,7 @@
   {
    "id": "dby-6-return",
    "title": "The return",
+   "stage": "3d",
    "after": {
     "beat": "dby-5-saturday",
     "seasons": [

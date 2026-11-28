@@ -107,6 +107,7 @@
   {
    "id": "stg-1",
    "title": "The invite",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-stg-1",
@@ -238,6 +239,7 @@
   {
    "id": "stg-2",
    "title": "Friday night",
+   "stage": "3d",
    "after": {
     "beat": "stg-1",
     "weeks": [
@@ -357,6 +359,7 @@
   {
    "id": "stg-3",
    "title": "The wedding photos",
+   "stage": "phone",
    "after": {
     "beat": "stg-1",
     "seasons": [

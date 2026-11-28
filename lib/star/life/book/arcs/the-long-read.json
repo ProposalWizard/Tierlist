@@ -63,6 +63,7 @@
   {
    "id": "lrd-1-ask",
    "title": "The long read",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lrd-1-ask",
@@ -246,6 +247,7 @@
   {
    "id": "lrd-1b-draft",
    "title": "The draft",
+   "stage": "phone",
    "after": {
     "beat": "lrd-1-ask",
     "weeks": [
@@ -447,6 +449,7 @@
   {
    "id": "lrd-2-prize",
    "title": "The prize",
+   "stage": "phone",
    "after": {
     "beat": "lrd-1-ask",
     "seasons": [
@@ -583,6 +586,7 @@
   {
    "id": "lrd-3-nightshift",
    "title": "The last night shift",
+   "stage": "phone",
    "after": {
     "beat": "lrd-2-prize",
     "seasons": [

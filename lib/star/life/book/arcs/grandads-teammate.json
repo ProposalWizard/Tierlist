@@ -62,6 +62,7 @@
   {
    "id": "gtm-1-letter",
    "title": "A letter in old handwriting",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gtm-1-letter",
@@ -170,6 +171,7 @@
   {
    "id": "gtm-1b-bungalow",
    "title": "Wilf's bungalow",
+   "stage": "3d",
    "after": {
     "beat": "gtm-1-letter",
     "weeks": [
@@ -319,6 +321,8 @@
   {
    "id": "gtm-2-goal",
    "title": "The works goal",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "gtm-1-letter",
     "seasons": [
@@ -563,6 +567,7 @@
   {
    "id": "gtm-3-funeral",
    "title": "Wilf",
+   "stage": "phone",
    "after": {
     "beat": "gtm-2-goal",
     "seasons": [
@@ -685,6 +690,7 @@
   {
    "id": "gtm-4-mantel",
    "title": "The mantelpiece",
+   "stage": "3d",
    "after": {
     "beat": "gtm-3-funeral",
     "weeks": [

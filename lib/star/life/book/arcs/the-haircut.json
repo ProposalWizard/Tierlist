@@ -59,6 +59,7 @@
   {
    "id": "hcut-1-cut",
    "title": "Monday morning",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hcut-1-cut",
@@ -249,6 +250,7 @@
   {
    "id": "hcut-1b-goal",
    "title": "His first goal",
+   "stage": "3d",
    "after": {
     "beat": "hcut-1-cut",
     "weeks": [
@@ -378,6 +380,7 @@
   {
    "id": "hcut-2-new",
    "title": "A new look",
+   "stage": "3d",
    "after": {
     "beat": "hcut-1-cut",
     "seasons": [
@@ -532,6 +535,7 @@
   {
    "id": "hcut-3-passed",
    "title": "Passed on",
+   "stage": "phone",
    "after": {
     "beat": "hcut-2-new",
     "seasons": [

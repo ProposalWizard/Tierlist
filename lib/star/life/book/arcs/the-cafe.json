@@ -110,6 +110,7 @@
   {
    "id": "caf-1",
    "title": "The empty shop",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-caf-1",
@@ -272,6 +273,7 @@
   {
    "id": "caf-2",
    "title": "Seven o'clock",
+   "stage": "3d",
    "after": {
     "beat": "caf-1",
     "weeks": [
@@ -363,6 +365,8 @@
   {
    "id": "caf-3",
    "title": "The crossbar night",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "caf-1",
     "seasons": [
@@ -617,6 +621,7 @@
   {
    "id": "caf-4",
    "title": "Page one",
+   "stage": "3d",
    "after": {
     "beat": "caf-3",
     "weeks": [
@@ -773,6 +778,7 @@
   {
    "id": "caf-5",
    "title": "Years on",
+   "stage": "3d",
    "after": {
     "beat": "caf-1",
     "seasons": [

@@ -46,6 +46,7 @@
   {
    "id": "gdg-1",
    "title": "Biscuit",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gdg-1",
@@ -179,6 +180,7 @@
   {
    "id": "gdg-2",
    "title": "Slower",
+   "stage": "3d",
    "after": {
     "beat": "gdg-1",
     "seasons": [

@@ -58,6 +58,7 @@
   {
    "id": "pet2-1-call",
    "title": "For a comment",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pet2-1-call",
@@ -243,6 +244,7 @@
   {
    "id": "pet2-1b-sleep",
    "title": "Off the record",
+   "stage": "phone",
    "after": {
     "beat": "pet2-1-call",
     "weeks": [
@@ -382,6 +384,7 @@
   {
    "id": "pet2-2-again",
    "title": "Another call",
+   "stage": "phone",
    "after": {
     "beat": "pet2-1-call",
     "seasons": [
@@ -523,6 +526,7 @@
   {
    "id": "pet2-3-last",
    "title": "His last piece",
+   "stage": "phone",
    "after": {
     "beat": "pet2-2-again",
     "seasons": [

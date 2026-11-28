@@ -49,6 +49,7 @@
   {
    "id": "prm-1-call",
    "title": "The pram",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-prm-1-call",
@@ -160,6 +161,7 @@
   {
    "id": "prm-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "prm-1-call",
     "seasons": [

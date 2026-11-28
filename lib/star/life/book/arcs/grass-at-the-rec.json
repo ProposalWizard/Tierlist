@@ -49,6 +49,7 @@
   {
    "id": "gar-1-ask",
    "title": "The Rec",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gar-1-ask",
@@ -141,6 +142,7 @@
   {
    "id": "gar-2-later",
    "title": "The stripes",
+   "stage": "3d",
    "after": {
     "beat": "gar-1-ask",
     "seasons": [

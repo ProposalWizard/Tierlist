@@ -97,6 +97,7 @@
   {
    "id": "u9-1",
    "title": "Over the fence",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-u9-1",
@@ -223,6 +224,7 @@
   {
    "id": "u9-2",
    "title": "Sunday at the rec",
+   "stage": "3d",
    "after": {
     "beat": "u9-1",
     "weeks": [
@@ -324,6 +326,7 @@
   {
    "id": "u9-3",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "u9-1",
     "seasons": [

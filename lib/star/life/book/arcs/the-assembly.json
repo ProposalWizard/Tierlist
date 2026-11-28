@@ -93,6 +93,7 @@
   {
    "id": "sch-1-ask",
    "title": "He says he knows you",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sch-1-ask",
@@ -251,6 +252,7 @@
   {
    "id": "sch-1d-deep",
    "title": "The drawing",
+   "stage": "3d",
    "after": {
     "beat": "sch-2-thursday",
     "weeks": [
@@ -372,6 +374,7 @@
   {
    "id": "sch-2-thursday",
    "title": "Thursday after next",
+   "stage": "3d",
    "after": {
     "beat": "sch-1-ask",
     "weeks": [
@@ -482,6 +485,7 @@
   {
    "id": "sch-3-academy",
    "title": "The academy trial",
+   "stage": "3d",
    "after": {
     "beat": "sch-1-ask",
     "seasons": [

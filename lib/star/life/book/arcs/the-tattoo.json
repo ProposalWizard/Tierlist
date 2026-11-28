@@ -51,6 +51,7 @@
   {
    "id": "tat-1-arm",
    "title": "The tattoo",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tat-1-arm",
@@ -173,6 +174,7 @@
   {
    "id": "tat-1d-deep",
    "title": "Sunday lunch",
+   "stage": "3d",
    "after": {
     "beat": "tat-1-arm",
     "weeks": [
@@ -300,6 +302,7 @@
   {
    "id": "tat-2-window",
    "title": "The window",
+   "stage": "phone",
    "after": {
     "beat": "tat-1-arm",
     "seasons": [

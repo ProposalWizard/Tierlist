@@ -52,6 +52,7 @@
   {
    "id": "scf-1-scarf",
    "title": "Since 1971",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-scf-1-scarf",
@@ -215,6 +216,7 @@
   {
    "id": "scf-1b-1971",
    "title": "1971",
+   "stage": "phone",
    "after": {
     "beat": "scf-1-scarf",
     "weeks": [
@@ -393,6 +395,7 @@
   {
    "id": "scf-2-seat",
    "title": "The seat by the tunnel",
+   "stage": "3d",
    "after": {
     "beat": "scf-1-scarf",
     "seasons": [
@@ -532,6 +535,7 @@
   {
    "id": "scf-3-grandson",
    "title": "The grandson",
+   "stage": "3d",
    "after": {
     "beat": "scf-2-seat",
     "seasons": [

@@ -50,6 +50,7 @@
   {
    "id": "ref-1-tunnel",
    "title": "The tunnel",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ref-1-tunnel",
@@ -249,6 +250,7 @@
   {
    "id": "ref-1d-deep",
    "title": "The letter",
+   "stage": "phone",
    "after": {
     "beat": "ref-2-next",
     "weeks": [
@@ -381,6 +383,7 @@
   {
    "id": "ref-2-next",
    "title": "Him again",
+   "stage": "3d",
    "after": {
     "beat": "ref-1-tunnel",
     "weeks": [
@@ -455,6 +458,8 @@
   {
    "id": "ref-3-cup",
    "title": "The ninetieth minute",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "ref-1-tunnel",
     "seasons": [

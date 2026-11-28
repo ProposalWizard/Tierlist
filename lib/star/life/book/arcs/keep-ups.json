@@ -47,6 +47,8 @@
   {
    "id": "kup-1-bet",
    "title": "Open training day",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-kup-1-bet",
@@ -273,6 +275,7 @@
   {
    "id": "kup-2-back",
    "title": "She's back",
+   "stage": "3d",
    "after": {
     "beat": "kup-1-bet",
     "seasons": [

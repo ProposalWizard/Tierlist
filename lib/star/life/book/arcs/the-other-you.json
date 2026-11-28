@@ -69,6 +69,7 @@
   {
    "id": "oth-1-photo",
    "title": "The christening",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-oth-1-photo",
@@ -204,6 +205,7 @@
   {
    "id": "oth-1b-carwash",
    "title": "The car wash",
+   "stage": "3d",
    "after": {
     "beat": "oth-1-photo",
     "weeks": [
@@ -340,6 +342,8 @@
   {
    "id": "oth-2-penalties",
    "title": "His Sunday side",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "oth-1-photo",
     "seasons": [
@@ -574,6 +578,7 @@
   {
    "id": "oth-3-paper",
    "title": "The paper",
+   "stage": "phone",
    "after": {
     "beat": "oth-2-penalties",
     "seasons": [
@@ -738,6 +743,7 @@
   {
    "id": "oth-4-later",
    "title": "Lee",
+   "stage": "3d",
    "after": {
     "beat": "oth-3-paper",
     "seasons": [

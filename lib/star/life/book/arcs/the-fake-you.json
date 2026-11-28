@@ -52,6 +52,7 @@
   {
    "id": "fak-1-account",
    "title": "The other you",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fak-1-account",
@@ -162,6 +163,7 @@
   {
    "id": "fak-1d-deep",
    "title": "The police",
+   "stage": "phone",
    "after": {
     "beat": "fak-1-account",
     "weeks": [
@@ -283,6 +285,7 @@
   {
    "id": "fak-2-stand",
    "title": "The stand",
+   "stage": "3d",
    "after": {
     "beat": "fak-1-account",
     "seasons": [

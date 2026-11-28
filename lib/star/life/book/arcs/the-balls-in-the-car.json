@@ -61,6 +61,7 @@
   {
    "id": "prk-1-car",
    "title": "Keep him talking",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-prk-1-car",
@@ -280,6 +281,7 @@
   {
    "id": "prk-1b-wrapped",
    "title": "The worst day",
+   "stage": "3d",
    "after": {
     "beat": "prk-1-car",
     "weeks": [
@@ -440,6 +442,7 @@
   {
    "id": "prk-2-back",
    "title": "Your car",
+   "stage": "3d",
    "after": {
     "beat": "prk-1-car",
     "seasons": [
@@ -596,6 +599,7 @@
   {
    "id": "prk-3-lastday",
    "title": "The last laugh",
+   "stage": "3d",
    "after": {
     "beat": "prk-2-back",
     "seasons": [

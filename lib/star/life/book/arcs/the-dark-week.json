@@ -69,6 +69,7 @@
   {
    "id": "dwk-1-car",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dwk-1-car",
@@ -288,6 +289,7 @@
   {
    "id": "dwk-2-gaffer",
    "title": "The corridor",
+   "stage": "3d",
    "after": {
     "beat": "dwk-1-car",
     "weeks": [
@@ -423,6 +425,7 @@
   {
    "id": "dwk-3-text",
    "title": "A text",
+   "stage": "phone",
    "after": {
     "beat": "dwk-1-car",
     "weeks": [
@@ -552,6 +555,8 @@
   {
    "id": "dwk-4-back",
    "title": "Ten balls",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "dwk-1-car",
     "weeks": [
@@ -785,6 +790,7 @@
   {
    "id": "dwk-5-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "dwk-4-back",
     "seasons": [

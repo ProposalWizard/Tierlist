@@ -53,6 +53,7 @@
   {
    "id": "gch-1",
    "title": "The screenshot",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gch-1",
@@ -210,6 +211,7 @@
   {
    "id": "gch-2",
    "title": "Who sent it",
+   "stage": "phone",
    "after": {
     "beat": "gch-1",
     "seasons": [
