@@ -4,7 +4,9 @@ import { favouriteClipIds, toggleFavourite } from "@/lib/star/favouriteGoals";
 import { publishFavourites, unpublishFavourites } from "@/lib/star/favouriteGoalsStore";
 import { leoUpdateOn, useLeoUpdate, leoUpdateLocal, adoptLeoUpdate, LEO_UPDATE_EVENT } from "@/lib/star/leoUpdate";
 import { preloadScene } from "@/lib/star/three3d/perf";
+import { homePreloadList, type PreloadPlace } from "@/lib/star/places/placeList";
 import { installTapFeel } from "@/lib/star/tapFeel";
+import { startPerfRecorder, perfScreen } from "@/lib/star/perfRecorder";
 import { useUiLook, useUiVersionOrNull } from "@/lib/star/uiLook";
 import { useUiSkin } from "@/lib/star/uiSkin";
 import { pitchFont } from "@/components/star/ui/pitchFont";
@@ -14,6 +16,7 @@ import "@/components/star/ui/glassLook.css";
 import { freshItem, isWornOut } from "@/lib/star/fame";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setToonYou, yourToonBody, yourToonHead } from "@/lib/star/style3d/toon/bodies";
+import { yourHairLook3d, hairLookKey, withHairStarted, applyMirror } from "@/lib/star/barber";
 import { skinToneHex, hairColourHex } from "@/lib/star/playerIdentity";
 import type { CareerState, StarPhase, StarPlayer, MatchStats, Skills, Boot, OwnedItem, Horse, Fixture, GoalReplay, FarewellRecord } from "@/lib/star/types";
 import { careerPenaltyRunup, careerFreeKickRunup, type PenaltyRunupId, type FreeKickRunupId } from "@/lib/star/runupStyles";
@@ -28,7 +31,7 @@ import {
   saveCareer, clearCareer, saveStarPhase, loadStarPhase, saveCareerToCloud,
   clearCareerFromCloud, ANON_SCOPE, slotScope, listSaveSlots, loadActiveSlot, saveActiveSlot,
   reconcileCareerLoad, resolveSaveClash, deferSaveClash, hasUnsyncedProgress, type SaveClash,
-  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected,
+  peekSlotCareer, collectRetiredIntoHall, onSaveCorrected, backupCareer, WHY_DELETED,
 } from "@/lib/star/storage";
 import { addToHall, loadHall, syncHall, hallEntryFor, type HallEntry } from "@/lib/star/hallOfFame";
 import { hallRecordBook, freshHallRecords, hallChaseLine, amount as hallAmount } from "@/lib/star/hallRecords";
@@ -60,11 +63,16 @@ import { goalBonusFor, assistBonusFor } from "@/lib/star/economy";
 import { makeIdentity, attachClub, makeInitialCareer, hasClub, creditMatchResult, simulateMissedFixture, awardLeagueTrophyIfWon, advanceSeason, checkForContractOffer, markContractOfferUsed } from "@/lib/star/careerFlow";
 import { brandsOf, signOffer, declineOffer, askLonger, askEasier, counterPoach, walkAway, settleNegotiation, } from "@/lib/star/sponsorDeals";
 import { renameHorse } from "@/lib/star/horse";
+import { addGardenXp, applyRide } from "@/lib/star/gardenLevels";
+import { driveToTrainingOn } from "@/lib/star/drive3d/careerFlag";
 import { getPostMatchReactionsEnabled } from "@/lib/star/postMatchPrefs";
 import { selectionFor } from "@/lib/star/selection";
 import { setPieceDuties } from "@/lib/star/setPieces";
 import { devInfoOn } from "@/lib/star/matchDayPrefs";
 import { simulateOwnMatch } from "@/lib/star/simMatch";
+import { gymSkillBonus } from "@/lib/star/gym/effect";
+import { gymBack } from "@/lib/star/gym/homeGym";
+import { doorRoute as streetDoorRoute, type StreetArrive } from "@/lib/star/street3d/plan";
 import { opponentMatchStrength } from "@/lib/star/matchInputs";
 import { nextFixtureFor, fixtureLabel, nationOf, leaguePosition } from "@/lib/star/competitions";
 import { currentRound, lastSixteenIndex } from "@/lib/star/cups";
@@ -78,6 +86,9 @@ import { refreshXpConfig } from "@/lib/star/xpStore";
 import { DEFAULT_FORMATION, formationOf, type Role } from "@/lib/star/formations";
 import { spendAction, rest, canAct, projectedEnergy, startNewWeek, trainingLeft, spendTrainingSession } from "@/lib/star/week";
 import { sleepNight } from "@/lib/star/home3d/sleep";
+import { passTime, sleepClock } from "@/lib/star/life/clock";
+import { withInvite } from "@/lib/star/life/dayPlan";
+import { applyThing } from "@/lib/star/life/houseActs";
 import { acceptOffer, type TransferOffer } from "@/lib/star/transfers";
 import { clearAfterWindow, requestOf } from "@/lib/star/transferRequest";
 import { windowInterest, withRecall, withAgreedWage, markWalkedAway } from "@/lib/star/transferInterest";
@@ -107,7 +118,8 @@ import { checkNewAchievements } from "@/lib/star/achievements";
 import { earnedBetween, addSeasonRecords, type EarnPop } from "@/lib/star/earnPops";
 // The unlock chain a new career walks (Harry, 1 Oct 2026, P13-P40).
 import { needsYou, barBadges, needsInput, transferWindowWeeks, transferWindowLine, type NeedId } from "@/lib/star/needsYou";
-import { openFrom as navOpenFrom, backFrom as navBackFrom, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
+import { openFrom as navOpenFrom, backFrom as navBackFrom, backLabelFor, ROOT_PHASES, type NavEntry, type NavSpot } from "@/lib/star/navReturn";
+import { keepsHouseFromGarden, houseBack } from "@/lib/star/home3d/houseBack";
 import { isStory, storyBeat, ackBeat, beatText, trainingDayOn, trainingDayLeft, recordTrainingDayDrill, TRAINING_DAY, type Beat } from "@/lib/star/story";
 import { isOpen, hasSeen, markSeen, recordDrill, drillMessageDue, recordLeagueVisit, recordFirstMatch, recordBossMeeting, recordPhoneBought, lockHint, installApp, appInstalled, appIsNew, newAppCount, markAppOpened, LOCK_HINT, pendingAnnouncements, markAnnounced, nextStep, slotQuestionDue, setBottomLeft, bottomLeft, gameFirst, managerTalkDue, phoneShortfall, phoneStepLine, DRILLS_TO_OPEN_SHOP } from "@/lib/star/unlocks";
 import { applyGameGain } from "@/lib/star/relationshipGame";
@@ -154,6 +166,19 @@ import PitchScope from "@/components/star/ui/PitchScope";
 import SkillsScreen, { TRAINING_ENERGY_COST } from "@/components/star/SkillsScreen";
 import { applyLevelResult, starsOf } from "@/lib/star/trainingLevels";
 import CanvasMatch from "@/components/star/CanvasMatch";
+// The loading screens (Harry, 27 Nov 2026: "must match the section you're going into"): components/star/loading.
+import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
+import BootScreen from "@/components/star/loading/BootScreen";
+import { transitionsOn } from "@/lib/star/transitions/flag";
+import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
+import { openIntroGate } from "@/lib/star/loading/introGate";
+import { startIntroCheer } from "@/lib/star/loading/introCheer";
+import type { LoadSection } from "@/lib/star/loading/pick";
+import { setLoadContext } from "@/lib/star/loading/context";
+import { curtainUp } from "@/lib/star/loading/state";
+import { programmeFor } from "@/lib/star/loading/programme";
+/** A lazy screen's waiting cover: its section's loading screen, from the tap (the place carries the same one on). */
+const loadingCover = (section: LoadSection) => () => <LoadingCurtain section={section} loading />;
 import { careerBuildUp } from "@/lib/star/leadInGen";
 import { pressureForDivision } from "@/lib/star/pressure";
 import PostMatch, { achievementToastDelay } from "@/components/star/PostMatch";
@@ -161,7 +186,9 @@ import { type DrawRound } from "@/components/star/CupDrawReveal";
 import { shortClub } from "@/lib/star/media/grammar";
 import { buildBracket } from "@/lib/star/playOffBracket";
 import { askConfirm } from "@/lib/star/askConfirm";
-import TitleScreen, { titleScreenSkipped } from "@/components/star/TitleScreen";
+// THE MAIN MENU (28 Nov 2026, 14:05) replaces the old title (TitleScreen.tsx, kept in git) after the opening's "Tap to start".
+import MainMenu from "@/components/star/menu/MainMenu";
+import { titleScreenSkipped } from "@/lib/star/menu/titleSkip";
 import StoreLanding from "@/components/star/shop2d/StoreLanding";
 import { useShopLook } from "@/lib/star/shopLook";
 import { addCoins } from "@/lib/star/store/career";
@@ -204,7 +231,9 @@ import { allInvestableClubs } from "@/lib/star/investments";
 import { facilitiesFor, renameStadium, upgradeStadiumCapacity, upgradeTrainingGround, upgradeYouthAcademy } from "@/lib/star/facilities";
 import { captainMomentDue } from "@/lib/star/managerMoments";
 import { withOutfit } from "@/lib/star/home3d/outfits";
+import { bootLookOf } from "@/lib/star/wearables";
 import { HOME3D_IN_CAREER } from "@/lib/star/home3d/flag";
+import { TEST_SLOT, setTestCareerOn, isTestCareer, everythingUnlocked, newTestCareer } from "@/lib/star/testCareer";
 import { useCasino3dLook, casino3dPossible } from "@/lib/star/casino3d/look";
 import type { RelationshipKind } from "@/components/star/RelationshipMinigame";
 import { type GameResult } from "@/components/star/relgames/RelationshipGame";
@@ -244,7 +273,7 @@ const PressConference = lazyScreen(() => import("@/components/star/PressConferen
 const TransferHub = lazyScreen(() => import("@/components/star/TransferHub"));
 const RelegationMove = lazyScreen(() => import("@/components/star/RelegationMove"));
 const TransferSigning = lazyScreen(() => import("@/components/star/TransferSigning"));
-const VersusScreen = lazyScreen(() => import("@/components/star/VersusScreen"));
+const VersusScreen = lazyScreen(() => import("@/components/star/VersusScreen"), { fallback: loadingCover("match") });
 const ProfileSetup = lazyScreen(() => import("@/components/star/ProfileSetup"));
 const TrialSequence = lazyScreen(() => import("@/components/star/TrialSequence"));
 const FreeAgentShell = lazyScreen(() => import("@/components/star/FreeAgentShell"));
@@ -252,15 +281,15 @@ const TrialReward = lazyScreen(() => import("@/components/star/TrialReward"));
 const LadderScreen = lazyScreen(() => import("@/components/star/LadderScreen"));
 const SeasonAwardsScreen = lazyScreen(() => import("@/components/star/SeasonAwardsScreen"));
 // The season awards as a night in a small hall, then the screen above (Leo, 22 Oct 2026).
-const SeasonAwardsNight = lazyScreen(() => import("@/components/star/SeasonAwardsNight"));
+const SeasonAwardsNight = lazyScreen(() => import("@/components/star/SeasonAwardsNight"), { fallback: loadingCover("awards") });
 // "Your season": every goal of the season in one video (Leo, 22 Oct 2026).
 const SeasonReel = lazyScreen(() => import("@/components/star/SeasonReel"));
 const PotmWinModal = lazyScreen(() => import("@/components/star/PotmWinModal"));
-const LineupIntro = lazyScreen(() => import("@/components/star/LineupIntro"));
+const LineupIntro = lazyScreen(() => import("@/components/star/LineupIntro"), { fallback: loadingCover("match") });
 const MatchWeek = lazyScreen(() => import("@/components/star/MatchWeek"));
 const TrainingMinigame = lazyScreen(() => import("@/components/star/TrainingMinigame"));
 const TrainingLevelSelect = lazyScreen(() => import("@/components/star/TrainingLevelSelect"));
-const Match3DLayer = lazyScreen(() => import("@/components/star/Match3DLayer"));
+const Match3DLayer = lazyScreen(() => import("@/components/star/Match3DLayer"), { fallback: loadingCover("match") });
 const PlayOffRoundup = lazyScreen(() => import("@/components/star/PlayOffRoundup"));
 const DeadlineDayRoundup = lazyScreen(() => import("@/components/star/DeadlineDayRoundup"));
 const SettingsScreen = lazyScreen(() => import("@/components/star/SettingsScreen"));
@@ -270,11 +299,11 @@ const FakeFaceEditorScreen = lazyScreen(() => import("@/components/star/FakeFace
 const MediaFeed = lazyScreen(() => import("@/components/star/MediaFeed"));
 const BallonDor = lazyScreen(() => import("@/components/star/BallonDor"));
 // The Ballon d'Or night: the ceremony (New) or the screen above (Old) — Settings → Look.
-const BallonDorNight = lazyScreen(() => import("@/components/star/BallonDorNight"));
+const BallonDorNight = lazyScreen(() => import("@/components/star/BallonDorNight"), { fallback: loadingCover("ballon-dor") });
 const Shop = lazyScreen(() => import("@/components/star/Shop"));
 const MenuShop = lazyScreen(() => import("@/components/star/shop/MenuShop"));
 const ShowroomShop = lazyScreen(() => import("@/components/star/shop2d/ShowroomShop"));
-const Shop3D = lazyScreen(() => import("@/components/star/Shop3D"));
+const Shop3D = lazyScreen(() => import("@/components/star/Shop3D"), { fallback: loadingCover("shop") });
 const CareerStore = lazyScreen(() => import("@/components/star/store/CareerStore"));
 const Casino = lazyScreen(() => import("@/components/star/Casino"));
 const Investments = lazyScreen(() => import("@/components/star/Investments"));
@@ -282,11 +311,18 @@ const OwnershipScreen = lazyScreen(() => import("@/components/star/OwnershipScre
 const VoteCeremony = lazyScreen(() => import("@/components/star/VoteCeremony"));
 const RuleBookScreen = lazyScreen(() => import("@/components/star/RuleBookScreen"));
 const DilemmaModal = lazyScreen(() => import("@/components/star/DilemmaModal"));
-const Garden3D = lazyScreen(() => import("@/components/star/Garden3D"));
-const Home3D = lazyScreen(() => import("@/components/star/Home3D"));
-const Casino3D = lazyScreen(() => import("@/components/star/Casino3D"));
+const Garden3D = lazyScreen(() => import("@/components/star/Garden3D"), { fallback: loadingCover("garden") });
+const Home3D = lazyScreen(() => import("@/components/star/Home3D"), { fallback: loadingCover("house") });
+const Casino3D = lazyScreen(() => import("@/components/star/Casino3D"), { fallback: loadingCover("casino") });
 const TrainingPitchScreen = lazyScreen(() => import("@/components/star/TrainingPitchScreen"));
-const Training3D = lazyScreen(() => import("@/components/star/Training3D"));
+const Training3D = lazyScreen(() => import("@/components/star/Training3D"), { fallback: loadingCover("training") });
+const Gym3D = lazyScreen(() => import("@/components/star/Gym3D"), { fallback: loadingCover("gym") });
+// The drive to training and the compound (driving phase 2, 28 Nov 2026): only while its setting is on (drive3d/careerFlag.ts).
+const DriveToTraining = lazyScreen(() => import("@/components/star/DriveToTraining"), { fallback: loadingCover("drive") });
+// a transition clip over a place while it loads (lib/star/transitions; Settings → "Transition clips", off by default)
+const TransitionClip = lazyScreen(() => import("@/components/star/TransitionClip"));
+const Street3D = lazyScreen(() => import("@/components/star/Street3D"), { fallback: loadingCover("street") });
+const Barber3D = lazyScreen(() => import("@/components/star/Barber3D"), { fallback: loadingCover("street") });
 const AdvertShoot = lazyScreen(() => import("@/components/star/relgames/AdvertShoot"));
 const KnockoutRoundup = lazyScreen(() => import("@/components/star/KnockoutRoundup"));
 const CupDrawReveal = lazyScreen(() => import("@/components/star/CupDrawReveal"));
@@ -316,7 +352,7 @@ const LAZY_PRELOAD = [
   ContractInOffice, ManagerNewsInOffice, CaptainInOffice, GlobalSettingsScreen, Casino, Investments,
   OwnershipScreen, VoteCeremony, RuleBookScreen, RelationshipGame, AdvertShoot, GoalClipViewer, HallOfFame,
   CareerOverview, SaveClashPrompt, FaceEditorScreen, FakeFaceEditorScreen, Match3DLayer, Home3D, Garden3D,
-  Shop3D, Casino3D, Training3D, ProfileSetup, TrialSequence, FreeAgentShell, TrialReward, ManagerTalk,
+  Shop3D, Casino3D, Training3D, Gym3D, ProfileSetup, TrialSequence, FreeAgentShell, TrialReward, ManagerTalk,
   ScoutOffers, FinalSeasonNotice, FinalWhistle, FarewellInvite, FarewellResult, GuardOfHonour,
   StandingOvation, ShareLinkSheet,
 ];
@@ -496,6 +532,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const phaseNow = useRef<StarPhase>("profile-setup");
   phaseNow.current = phase;
   useEffect(() => { if (ROOT_PHASES.includes(phase)) navStack.current = []; }, [phase]);
+  // The speed recorder (lib/star/perfRecorder.ts): team accounts and ?fps=1 phones only; it files each sample under this screen.
+  useEffect(() => { startPerfRecorder(); }, []);
+  useEffect(() => { perfScreen(phase, activeNav); }, [phase, activeNav]);
   /** Put a remembered spot back on screen. */
   const restoreSpot = useCallback((spot: NavSpot) => {
     if (spot.homePage !== undefined) setHomePage(spot.homePage);
@@ -520,12 +559,28 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const [shopFocus, setShopFocus] = useState<{ phase: StarPhase; id: string; level: number } | null>(null);
   // The 3D garden and 3D shop are joined by doors (Mikey, 3 Oct 2026): which
   // door you came through decides where you appear.
-  const [gardenArrive, setGardenArrive] = useState<"shop" | "gate" | "casino" | "training" | "house">("gate");
+  const [gardenArrive, setGardenArrive] = useState<"shop" | "gate" | "casino" | "training" | "house" | "street">("gate");
+  // the drive to training (only while its setting is on): where "drive-3d" opens, and whether the gym came from it
+  const [driveStart, setDriveStart] = useState<"in" | "compound" | "back">("in");
+  // a transition clip on the way (Settings → "Transition clips", off by default: lib/star/transitions/flag.ts)
+  const [walkClip, setWalkClip] = useState<"garden-car" | "front-door" | null>(null);
+  const [gymFromDrive, setGymFromDrive] = useState(false);
   /** Your 3D house was opened from the garden's door (its Back and front door lead back there). */
   const [homeFromGarden, setHomeFromGarden] = useState(false);
+  // the gym opened from your house (its home gym of that level, gym/homeGym.ts); null = the club gym from Training
+  const [gymHome, setGymHome] = useState<import("@/lib/star/home3d/homes").HomeTier | null>(null);
+  // forgotten the moment you go anywhere else (the phone's HOME, the bar, a match; 3D places audit P4)
+  useEffect(() => { if (!keepsHouseFromGarden(phase)) setHomeFromGarden(false); }, [phase]);
   // Settings → Look → "Casino: 3D | Classic" (8 Oct 2026)
   const casinoLook = useCasino3dLook();
   const [shopAtDoor, setShopAtDoor] = useState(false);
+  // The shopping street (28 Nov 2026): out of the garden's gate. Which door you came out of decides where you
+  // appear; the 3D shop's front doors lead back to the street when you came in from it; a showroom or boutique
+  // door opens that aisle of the shop (its Back returns to the street).
+  const [streetArrive, setStreetArrive] = useState<StreetArrive>("gate");
+  const [shopFromStreet, setShopFromStreet] = useState(false);
+  const [menuStart, setMenuStart] = useState<"cars" | "drip" | null>(null);
+  useEffect(() => { if (phase !== "shop-lifestyle" && phase !== "street-3d") setMenuStart(null); }, [phase]);
   useEffect(() => { if (shopFocus && phase !== shopFocus.phase) setShopFocus(null); }, [phase, shopFocus]);
   const [trainingSkill, setTrainingSkill] = useState<keyof Skills | null>(null);
   /** Which of the 30 levels is being played; null while picking one. */
@@ -741,6 +796,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setActiveSlotState(slot);
     saveActiveSlot(scopeRef.current, slot);
   }, []);
+  // The test career's switches (drive, garden levels, transitions…) read ON only while it is on screen.
+  setTestCareerOn(activeSlot === TEST_SLOT && isTestCareer(career));
   // A pure "please re-render" counter for the one save-list mutation that
   // doesn't already change career/phase/activeSlot on its own — deleting a
   // save that ISN'T the one on screen. See handleDeleteSave.
@@ -1040,6 +1097,12 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // Ordered by week, not by array position — a knockout round earned mid-season
   // is appended to the fixture list and would otherwise sort to the very end.
   const nextFixture = career ? nextFixtureFor(career) : null;
+  // The matchday programme the match's loading screen shows (lib/star/loading/programme.ts).
+  const programmeKey = career && nextFixture ? `${career.season}|${nextFixture.week}|${nextFixture.opponent}|${nextFixture.competition ?? ""}|${career.fixtures?.length ?? 0}` : "";
+  useEffect(() => {
+    if (!career || !nextFixture) return;
+    try { setLoadContext("match", { programme: programmeFor(career, nextFixture) }); } catch { /* the programme falls back to its plain cover */ }
+  }, [programmeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // International breaks (lib/star/international.ts): the window that has
   // come round and not been decided yet, and — for an international — the
   // stand-in career the match is handed (your side is the nation).
@@ -1334,9 +1397,18 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // Every 3D scene builds YOUR player from this (lib/star/style3d/toon/bodies.ts).
   const yourHead3d = career ? yourToonHead(career.player) : undefined, yourBody3d = career ? yourToonBody(career.player) : undefined, yourSkin3d = career?.player.skinTone, yourHair3d = career?.player.hairColour;
   const yourShirtName = career?.player.nickname ?? career?.player.lastName;
+  // your shop boots on your feet in every 3D place that dresses you in a kit (lib/star/wearables.ts)
+  const yourBootId = career?.currentBoot?.id, yourBootLevel = career?.currentBoot?.level;
   useEffect(() => {
-    setToonYou({ body: yourBody3d, head: yourHead3d, skin: skinToneHex(yourSkin3d), hair: hairColourHex(yourHair3d), name: yourShirtName });
-  }, [yourBody3d, yourHead3d, yourSkin3d, yourHair3d, yourShirtName]);
+    setToonYou({ body: yourBody3d, head: yourHead3d, skin: skinToneHex(yourSkin3d), hair: hairColourHex(yourHair3d), name: yourShirtName, boots: bootLookOf(yourBootId ? { id: yourBootId, level: yourBootLevel } : null) });
+  }, [yourBody3d, yourHead3d, yourSkin3d, yourHair3d, yourShirtName, yourBootId, yourBootLevel]);
+  // your barber's cut and the beard grown this week (lib/star/barber.ts), on your 3D player everywhere
+  const yourHairLook = career && yourHead3d ? yourHairLook3d(career, yourHead3d) : undefined;
+  const yourHairKey = yourHairLook ? hairLookKey(yourHairLook) : "";
+  useEffect(() => { setToonYou({ hairLook: yourHairLook }); }, [yourHairKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // an old save (or a new career): its hair and beard start growing from now, looking exactly as before
+  const hairUnstarted = !!career && !career.hair;
+  useEffect(() => { if (hairUnstarted) setCareer(c => (c && !c.hair ? withHairStarted(c, yourToonHead(c.player)) : c)); }, [hairUnstarted]);
 
   const handleSetPortrait = useCallback((portrait: string | undefined) => {
     setCareer(c => (c
@@ -2655,6 +2727,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       saved = outcome.career;
     }
     setCloudLoading(false);
+    // The admins' test career (lib/star/testCareer.ts): made on first open, everything re-opened on every load.
+    if (slot === TEST_SLOT) { saved = everythingUnlocked(saved ?? newTestCareer()); saveCareer(saved, scope); }
     setCareer(saved ?? null);
     if (!saved) { setPhase("profile-setup"); return; }
 
@@ -2947,6 +3021,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const handleDeleteSave = useCallback((slot: number) => {
     // A retired career is kept in the Hall of Fame before its slot goes.
     keepRetiredThen(slot, () => {
+      // Kept as a backup first (Settings → Saves → Backups), never just lost.
+      const gone = slot === activeSlotRef.current && career ? career : peekSlotCareer(scopeRef.current, slot);
+      if (gone) backupCareer(scopeRef.current, slot, gone, WHY_DELETED);
       clearCareer(slotScope(scopeRef.current, slot));
       clearCareerFromCloud(slot);
       if (slot === activeSlotRef.current) {
@@ -2961,7 +3038,23 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         bumpSaves(v => v + 1);
       }
     });
-  }, [resetTransientState, keepRetiredThen]);
+  }, [career, resetTransientState, keepRetiredThen]);
+
+  /**
+   * Settings → Saves → Backups restored a backup into `slot` (storage.ts
+   * restoreCareerBackup has already written it, and sent it online). The
+   * old career's waiting upload is dropped: it is a backup now. The save
+   * being played is swapped at once; once the Backups page shuts it is
+   * loaded properly, which decides its screen.
+   */
+  const handleRestoredSave = useCallback((slot: number, restored: CareerState, closed: boolean) => {
+    if (slot !== activeSlotRef.current) { bumpSaves(v => v + 1); return; }
+    pendingCloudSave.current = null;
+    if (cloudSaveTimer.current) { clearTimeout(cloudSaveTimer.current); cloudSaveTimer.current = null; }
+    latestCareerRef.current = null;
+    if (closed) void loadCareerIntoState(slot, restored);
+    else setCareer(restored);
+  }, [loadCareerIntoState]);
 
   /**
    * "Move my saves" just wrote saves from a pasted code (MoveSavesPanel —
@@ -2995,13 +3088,14 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   // Early download (Harry, 6 Oct 2026: "let's try early download for 3d
   // stuff"): while Home is open, fetch the garden and shop files when the
   // page is idle, so their loading cover is short. Skipped on Save-Data / 2G.
+  // Load by unlock (lag plan item C, 28 Nov 2026): only the places this career can enter now,
+  // plus the single next one it is likely to get (lib/star/places/placeList.ts). A save with
+  // everything open fetches all four, as before; "home" also unpacks the shared people once.
+  const preloadKey = homePreloadList(career).join(",");
   useEffect(() => {
     if (phase !== "dashboard") return;
-    preloadScene("garden");
-    preloadScene("shop");
-    preloadScene("casino");
-    preloadScene("home"); // your house (speed job B: also unpacks the shared people once)
-  }, [phase]);
+    for (const p of preloadKey.split(",")) if (p) preloadScene(p as PreloadPlace);
+  }, [phase, preloadKey]);
   const handleTitleTutorial = useCallback(() => {
     if (!career) { handleTitleNewGame(activeSlotRef.current); return; }
     setTitleOpen(false);
@@ -3022,6 +3116,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   const handleFullReset = useCallback(() => {
     const reset = () => {
+      // Kept as a backup first (Settings → Saves → Backups), never just lost.
+      if (career) backupCareer(scopeRef.current, activeSlotRef.current, career, WHY_DELETED);
       clearCareer(slotScope(scopeRef.current, activeSlotRef.current));
       clearCareerFromCloud(activeSlotRef.current);
       resetTransientState();
@@ -3173,7 +3269,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
 
   const handleHorseRace = useCallback((finish: number, prize: number, energyCost: number) => {
     if (!career || !career.horse) return;
-    setCareer({
+    setCareer(addGardenXp({
       ...career,
       money: career.money + prize,
       horse: {
@@ -3183,7 +3279,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         racesWon: career.horse.racesWon + (finish === 1 ? 1 : 0),
         earnings: career.horse.earnings + prize,
       },
-    });
+    }, { kind: "horseRace" })); // garden XP: a horse race run (lib/star/gardenLevels.ts)
   }, [career]);
 
   const handleRenameHorse = useCallback((name: string) => {
@@ -3627,7 +3723,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     const start = casinoVisitStart.current ?? c.money;
     casinoVisitStart.current = null;
     const bets = takeCasinoVisitBets();
-    const { career: after, story } = rollCasinoScandal(c, bets, c.money - start, Math.random());
+    const { career: rolled, story } = rollCasinoScandal(c, bets, c.money - start, Math.random());
+    // garden XP (lib/star/gardenLevels.ts): casino play, by the bets placed this visit
+    const after = addGardenXp(rolled, { kind: "casino", bets });
     if (!story) return after;
     try {
       return { ...after, media: generateForCareer(after, { kind: "casino-scandal", story: story.kind, step: story.step, bets: story.bets }, `casino-${after.casinoScandal?.count ?? 1}`) };
@@ -3728,6 +3826,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   useEffect(() => () => clearMusicScene("page"), []);
 
   // ---------- RENDER ----------
+  // The first load's opening (BootScreen) stays up through this "Loading career…" and lifts here.
+  if (!cloudLoading) bootDone();
   if (cloudLoading) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
@@ -3774,9 +3874,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     return (
       <SaveClashPrompt
         clash={saveClash}
-        onKeep={(keep) => {
+        onKeep={(keep, other) => {
           const clash = saveClash;
-          const chosen = resolveSaveClash(scopeRef.current, clash, keep);
+          const chosen = resolveSaveClash(scopeRef.current, clash, keep, other);
           setSaveClash(null);
           loadCareerIntoState(clash.slot, chosen);
         }}
@@ -3805,7 +3905,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   }
   if (titleOpen) {
     return (
-      <TitleScreen
+      <MainMenu
         career={career}
         saves={listSaveSlots(scopeRef.current)}
         activeSlot={activeSlot}
@@ -3813,6 +3913,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onNewGameInSlot={handleTitleNewGame}
         onLoadSlot={handleTitleLoad}
         onDeleteSlot={handleDeleteSave}
+        onRestored={handleRestoredSave}
+        accountScope={scopeRef.current}
         onSettings={() => setGlobalSettings(true)}
         onTutorial={handleTitleTutorial}
         onHallOfFame={() => setHallOpen(true)}
@@ -4308,7 +4410,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // arrow is a fixed-scale drag indicator and never grows with power.
     const bootMatchesLeft = career.currentBoot.matches > 0;
     const effectivePower = Math.min(100, career.skills.power
-      + (bootMatchesLeft ? career.currentBoot.power : 0));
+      + (bootMatchesLeft ? career.currentBoot.power : 0) + gymSkillBonus(career).power);
     const effectiveTechnique = Math.min(100, career.skills.technique
       + (bootMatchesLeft ? career.currentBoot.technique : 0));
     // Your boots, or a Premium/Elite KIB can drunk before this match.
@@ -4870,12 +4972,22 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   if (phase === "shop-3d") {
     // Walk the 3D shop (beta): a look round, then "See it in the shop" opens
     // that item in the normal shop to buy it. Nothing is bought in 3D.
+    const leaveShopByDoor = () => {
+      setShopAtDoor(false);
+      if (shopFromStreet) { setShopFromStreet(false); setStreetArrive("shop"); setPhase("street-3d"); return; }
+      setGardenArrive("shop"); setPhase("garden");
+    };
     return (
       <Shop3D
         career={career}
+        onTime={(mins) => setCareer((c) => (c ? passTime(c, mins) : c))}
+        onMatch={() => handleNavigate("play")}
         atDoor={shopAtDoor}
-        onDoor={() => { setShopAtDoor(false); setGardenArrive("shop"); setPhase("garden"); }}
+        onDoor={leaveShopByDoor}
+        // walked in (the street, the garden, the fork): Back goes back out where you came from, and says so (sweep fix, 28 Nov 2026)
+        backLabel={shopFromStreet ? "Street" : shopAtDoor ? "Garden" : undefined}
         onBack={() => {
+          if (shopFromStreet || shopAtDoor) { leaveShopByDoor(); return; }
           setShopAtDoor(false); setActiveNav("home");
           if (shopLookNow === "new") setPhase(lastShowroom.current);
           else { setHomePage(2); setPhase("dashboard"); }
@@ -4883,6 +4995,9 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onGoToItem={(display, id, level) => {
           const to: StarPhase = display === "boots" ? "shop-boots" : display === "cans" ? "shop-kib" : "shop-lifestyle";
           setShopFocus({ phase: to, id, level });
+          // its Back returns to the 3D shop, not Home (3D places audit P7)
+          setShopAtDoor(false);
+          pushFrom({ phase: "shop-3d", nav: activeNav }, to);
           setPhase(to);
         }}
       />
@@ -4902,7 +5017,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
               Sponsors, Casino and Store are phone apps, so the shop has no doors to them. */}
           <MenuShop
             career={career}
-            startCat={kind === "kib" ? "cans" : kind === "boots" ? "boots" : "drip"}
+            startCat={kind === "kib" ? "cans" : kind === "boots" ? "boots" : menuStart ?? "drip"}
             mainBar={mainBarRaw(null)}
             onBack={() => { if (goBackRemembered()) return; setHomePage(1); setActiveNav("home"); setPhase("dashboard"); }}
             onBuyKib={handleBuyKib}
@@ -4980,6 +5095,61 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     );
   }
 
+  if (phase === "street-3d" && career) {
+    // The shopping street (phase 1): the 3D shop, the car showroom, the boutique, the barber.
+    const toGardenGate = () => { setStreetArrive("gate"); setGardenArrive("street"); setPhase("garden"); };
+    return (
+      <Street3D
+        career={career}
+        arrive={streetArrive}
+        onBack={toGardenGate}
+        onLeave={toGardenGate}
+        onDoor={(id) => {
+          const r = streetDoorRoute(id);
+          if (r.kind === "phase" && r.phase === "barber-3d") { setStreetArrive(id); setPhase("barber-3d"); return; }
+          if (r.kind === "phase") { setStreetArrive(id); setShopFromStreet(true); setShopAtDoor(true); setPhase(r.phase); return; }
+          if (r.kind === "menu") { setStreetArrive(id); setMenuStart(r.cat); setActiveNav("home"); pushFrom({ phase: "street-3d", nav: activeNav }, r.phase); setPhase(r.phase); }
+        }}
+      />
+    );
+  }
+
+  if (phase === "barber-3d" && career) {
+    // The barber's (lib/star/barber.ts): try styles on, pay, a cut; back out onto the street at its door.
+    return <Barber3D career={career} onCareer={(c) => setCareer(c)} onBack={() => { setStreetArrive("barber"); setPhase("street-3d"); }} />;
+  }
+
+  if (phase === "gym-3d") {
+    // The 3D gym from the Training page (testing, 28 Nov 2026): its own numbers saved, no career effect.
+    const backToTraining = () => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); };
+    // from the house: its home gym (gym/homeGym.ts), back to the house; the minutes on the career clock
+    if (career && gymHome) return <Gym3D career={career} home={gymHome} backLabel={gymBack("home").label} onBack={() => setPhase("home-3d")} onCareer={(c) => setCareer(c)} onTime={(mins) => setCareer((c) => (c ? passTime(c, mins) : c))} />;
+    // through the compound's gym door (the drive's setting): Back goes out to the compound, to your car
+    if (career && gymFromDrive) return <Gym3D career={career} backLabel="Outside" onBack={() => { setGymFromDrive(false); setDriveStart("compound"); setPhase("drive-3d"); }} onCareer={(c) => setCareer(c)} />;
+    if (career) return <Gym3D career={career} onBack={backToTraining} onCareer={(c) => setCareer(c)} />;
+  }
+
+  if (phase === "drive-3d" && career) {
+    // The drive to training and the real compound (driving phase 2; lib/star/drive3d/careerFlag.ts, off by default).
+    return (
+      <DriveToTraining
+        key={driveStart}
+        career={career}
+        start={driveStart}
+        clip={walkClip === "garden-car" && driveStart === "in" ? () => setWalkClip(null) : undefined}
+        onCareer={(c) => setCareer(c)}
+        onGym={() => { setGymFromDrive(true); setPhase("gym-3d"); }}
+        onBack={() => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); }}
+        onFork={(f) => {
+          setGardenArrive("gate");
+          if (f === "casino" && !PACKED_APP) { setPhase("casino-3d"); return; }
+          if (f === "shop") { setShopFromStreet(false); setShopAtDoor(true); setPhase("shop-3d"); return; }
+          setPhase("garden");
+        }}
+      />
+    );
+  }
+
   if (phase === "training-3d") {
     // The 3D training pitch: Crossbar Challenge (you vs one team-mate), on the
     // real engine. Same reward and cost as the Team game (Woodwork Challenge).
@@ -5002,7 +5172,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
           }, "team");
           checkAndSetAchievements(updated);
           if (res.train) updated.starRating = computeStarRating(updated);
-          setCareer(spendAction(updated));
+          // garden XP (lib/star/gardenLevels.ts): a drill on the garden's own pitch
+          setCareer(spendAction(addGardenXp(updated, { kind: "drill", stars: res.train?.stars })));
           backToGate();
         }}
       />
@@ -5149,24 +5320,37 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       isNew={(id) => appIsNew(career, id)}
       onOpened={(id) => setCareer(c => (c ? markAppOpened(c, id) : c))}
       {...glass}
+      // On the 3D phone every app works inside the glass (components/star/PhoneApps.tsx), with these same handlers.
+      apps={glass ? { sponsors: sponsorActions, onBuyKib: handleBuyKib, onUseCan: handleUseCan, onCareer: setCareer } : undefined}
     />
   );
   // The 3D phone (RUL-UI-008): the Phone tab opens it in your hand, your 3D house behind
   // (HousePhone.tsx), wherever 3D runs; the first visit keeps the flat phone for its tour.
   const phone3dUp = phase === "media" && activeNav === "media" && hasSeen(career, "help-phone") && phone3dCan();
-  const phoneFrom3d = isOpen(career, "phone") ? () => navTo("media") : undefined;
+  // The Phone pill in a 3D place ALWAYS shows and ALWAYS opens the phone, never the boss talk (Harry,
+  // 27 Nov 2026: "I should be able to pull up the phone again after putting it down"). Not unlocked
+  // yet, or broken: the one line why.
+  const phoneFrom3d = () => (!isOpen(career, "phone") ? showLock(lockHint(career, "phone")) : phoneBroken ? showLock("Your phone broke — repair it in Style") : handleNavigate("media"));
+  // The career clock (lib/star/life/clock.ts) in the 3D places: their minutes, and "Go to the match".
+  const clockLink = { onTime: (mins: number) => setCareer((c) => (c ? passTime(c, mins) : c)), onMatch: () => handleNavigate("play") };
   if (phase === "garden") {
     return (
       <Garden3D
         career={career}
         arrive={gardenArrive}
+        backLabel={backLabelFor(navBackFrom(navStack.current, "garden").spot)}
         onBack={() => { setGardenArrive("gate"); handleBackToDashboard(); }}
-        onShop={() => { setGardenArrive("gate"); setShopAtDoor(true); setPhase("shop-3d"); }}
+        onShop={() => { setGardenArrive("gate"); setShopFromStreet(false); setShopAtDoor(true); setPhase("shop-3d"); }}
+        onStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         // The packed phone app has no casino: its doors stay shut (Mikey, 5 Nov 2026).
         onCasino={PACKED_APP ? undefined : () => { setGardenArrive("gate"); setPhase("casino-3d"); }}
-        onTraining={() => { setGardenArrive("gate"); setPhase("training-3d"); }}
-        onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setPhase("home-3d"); } : undefined}
-        onPhone={phoneFrom3d && (() => { setGardenArrive("gate"); phoneFrom3d(); })}
+        // the training gate: the drive to training while its setting is on (lib/star/drive3d/careerFlag.ts), else the pitch
+        onTraining={() => { setGardenArrive("gate"); if (driveToTrainingOn()) { setWalkClip(transitionsOn() ? "garden-car" : null); setDriveStart("in"); setPhase("drive-3d"); } else setPhase("training-3d"); }}
+        onHouse={HOME3D_IN_CAREER ? () => { setGardenArrive("gate"); setHomeFromGarden(true); setWalkClip(transitionsOn() ? "front-door" : null); setPhase("home-3d"); } : undefined}
+        onPhone={phoneFrom3d && (() => { setGardenArrive("gate"); setHomeFromGarden(true); phoneFrom3d(); })}
+        {...clockLink}
+        // garden levels (only while their setting is on): a ride's horse energy, laps and best times
+        onRide={(r) => setCareer((c) => (c ? applyRide(c, r) : c))}
       />
     );
   }
@@ -5175,22 +5359,35 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     // The 3D phone is the same screen (one house, never reloaded): up in the Phone tab, put away into the house.
     const toGarden = () => { setHomeFromGarden(false); setGardenArrive("house"); setPhase("garden"); };
     return (
+      <>
       <HousePhone
         career={career}
         up={phone3dUp}
         phone={phoneApp}
         house={{
-          backLabel: homeFromGarden ? "Garden" : "Home",
+          backLabel: houseBack(homeFromGarden).label,
           onBack: homeFromGarden ? toGarden : () => { setHomeFromGarden(false); handleBackToDashboard(); },
           onDoor: toGarden,
           onOutfit: (choice) => setCareer((c) => (c ? withOutfit(c, choice) : c)),
-          onSleep: () => setCareer((c) => (c ? sleepNight(c).career : c)),
+          // "come round?" texted to a team-mate: saved on the clock; the house plans him in (life/dayPlan.ts)
+          onInvite: (mateId, day, minute) => setCareer((c) => (c ? withInvite(c, day, mateId, minute).career : c)),
+          // a thing used in the house: its time on the clock, its energy/mood within the day's caps (life/houseActs.ts)
+          onUse: (thing, e) => setCareer((c) => (c ? applyThing(c, thing, e).career : c)),
+          // the night: the week's Rest (once a gap) and the clock to 07:00 next morning
+          onSleep: () => setCareer((c) => (c ? sleepClock(c, sleepNight(c).career) : c)),
+          // the home gym (gym/homeGym.ts): the gym of this house's level, back to the house after
+          onGym: (tier) => { setGymHome(tier); setPhase("gym-3d"); },
+          // the bathroom mirror's Shave / Trim beard / Tidy hair (lib/star/barber.ts applyMirror): free, 10 minutes
+          onHair: (act) => setCareer((c) => (c ? applyMirror(c, act, yourToonHead(c.player)).career : c)),
+          ...clockLink,
         }}
         onHome={() => handleNavigate("home")}
-        onPutAway={() => { setHomeFromGarden(false); setPhase("home-3d"); }}
+        onPutAway={() => setPhase("home-3d")}
         onPhone={phoneFrom3d}
-        notice={lockNote}
+        notice={lockNote ?? sponsorNote}
       />
+      {walkClip === "front-door" && career && <TransitionClip career={career} kind="front-door" onDone={() => setWalkClip(null)} />}
+      </>
     );
   }
   if (phase === "reputation") return <ReputationScreen career={career} onBack={handleBackToOwnership} />;
@@ -5277,6 +5474,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onStartNewInSlot={handleStartNewInSlot}
         onDeleteSave={handleDeleteSave}
         moveSaves={{ scope: scopeRef.current, onImported: handleImportedSaves }}
+        onRestoredSave={handleRestoredSave}
         immersiveActive={immersive.active}
         onToggleImmersive={immersive.toggle}
         fullscreenSupport={immersive.support}
@@ -5520,7 +5718,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   const trainingBody = (
         <div>
           {trainingTab === "training" ? (
-            <SkillsScreen career={career} onTrain={handleTrain} />
+            <SkillsScreen career={career} onTrain={handleTrain} onGym={() => { setGymHome(null); setPhase("gym-3d"); }} onCareer={(c) => setCareer(c)} onDrive={driveToTrainingOn() ? () => { setDriveStart("in"); setPhase("drive-3d"); } : undefined} />
           ) : (
             <RelationsPage
               career={career}
@@ -5788,10 +5986,75 @@ function OldUiMatch(props: React.ComponentProps<typeof CanvasMatch>) {
   return <CanvasMatch {...props} />;
 }
 
+// The first load's opening (components/star/loading/BootScreen.tsx): drawn on the
+// server with the first bytes, it covers the code download and "Loading
+// career…". Its intro holds at least 2.8 s and never ends before the game's
+// first real screen is up, then its last beat and a fade (lib/star/loading/intro.ts;
+// Harry, 28 Nov 2026: "I don't want a 0.3 second opening intro"). A tap skips it after 1 s.
+const BOOT_DONE = "kib-boot-done";
+let booted = false, bootReadyAt: number | null = null, bootOver = false;
+function bootDone() {
+  if (booted || typeof window === "undefined") return;
+  booted = true;
+  // after this render is on the screen, so the opening never uncovers a blank frame
+  requestAnimationFrame(() => { bootReadyAt = performance.now(); window.dispatchEvent(new Event(BOOT_DONE)); });
+}
+// TAP TO START (Harry, 28 Nov 2026, 14:05): in the New UI the intro holds its final frame with "Tap to start",
+// then fades onto the main menu (components/star/menu/MainMenu.tsx), which opens its gate (lib/star/loading/introGate.ts).
+// The Old UI, and drivers that skip the title (titleScreenSkipped), fade straight in as before.
+function Boot({ ui }: { ui: string | null }) {
+  const [clock, setClock] = useState<IntroClock>({ readyAt: bootReadyAt, skippedAt: null });
+  const [stage, setStage] = useState<IntroStage>(bootOver ? "gone" : "intro");
+  useEffect(() => {
+    if (ui !== null) setClock((c) => ({ ...c, holdForTap: ui === "new" && !titleScreenSkipped() }));
+  }, [ui]);
+  useEffect(() => { if (stage === "fading" || stage === "gone") openIntroGate(); }, [stage]);
+  useEffect(() => {
+    if (stage !== "tap") return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); setClock((c) => (c.startedAt == null ? { ...c, startedAt: performance.now() } : c)); } };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [stage]);
+  useEffect(() => {
+    if (ui === "old") bootDone(); // the Old UI has its own loading
+    const ready = () => setClock((c) => ({ ...c, readyAt: bootReadyAt ?? performance.now() }));
+    if (bootReadyAt !== null) ready();
+    window.addEventListener(BOOT_DONE, ready);
+    return () => window.removeEventListener(BOOT_DONE, ready);
+  }, [ui]);
+  useEffect(() => {
+    const now = performance.now();
+    const s = bootOver ? "gone" : introStage(clock, now);
+    setStage(s);
+    if (s === "gone") { bootOver = true; return; }
+    const nx = nextIntroChange(clock, now);
+    if (nx === null) return;
+    const id = window.setTimeout(() => setClock((c) => ({ ...c })), Math.max(0, nx - now) + 4);
+    return () => clearTimeout(id);
+  }, [clock]);
+  const up = stage !== "gone";
+  // the crowd's cheer under the trophy lift, when the phone may make a sound (lib/star/loading/introCheer.ts)
+  const cheer = useRef<(() => void) | null>(null);
+  useEffect(() => { if (!bootOver) cheer.current = startIntroCheer(); return () => cheer.current?.(); }, []);
+  useEffect(() => { if (stage === "fading" || stage === "gone") cheer.current?.(); }, [stage]);
+  // while it is up (its fade too), tips wait (lib/star/loading/state.ts)
+  useEffect(() => (up ? curtainUp() : undefined), [up]);
+  const tap = () => {
+    const now = performance.now();
+    if (stage === "tap") { setClock((c) => (c.startedAt == null ? { ...c, startedAt: now } : c)); return; }
+    if (canSkip(now)) setClock((c) => (c.skippedAt === null ? { ...c, skippedAt: now } : c));
+  };
+  return up ? <BootScreen stage={stage} onTap={tap} /> : null;
+}
+
 export default function StarDevPage() {
   const ui = useUiVersionOrNull();
   // Nothing until this device's choice is known: each UI loads and saves the
   // career the moment it mounts, so the wrong one must never flash up.
-  if (ui === null) return null;
-  return ui === "old" ? <LegacyStarDevPage Match={OldUiMatch} /> : <NewUiStarDevPage />;
+  return (
+    <>
+      {ui === null ? null : ui === "old" ? <LegacyStarDevPage Match={OldUiMatch} /> : <NewUiStarDevPage />}
+      <Boot ui={ui} />
+    </>
+  );
 }

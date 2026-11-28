@@ -55,6 +55,9 @@ interface Props {
   backdropZoom?: number;
   /** Keep the world in colour (a two-shot still: greying all but his face made it read as a mask). */
   keepColour?: boolean;
+  /** Job P: the world draws its own asking part (the story phone: the messages and replies on the 3D
+   *  phone's glass, a call's transcript): Telltale keeps only the strip on top and the result after. */
+  hideAsk?: boolean;
 }
 
 export interface StoryStrip { title: string; beat: string; round?: number | string; when?: string; noClock?: string; note?: string }
@@ -72,7 +75,7 @@ export function StoryBar({ story }: { story: StoryStrip }) {
   );
 }
 
-export default function Telltale({ career, live, clock, onChoose, picked, onContinue, backdrop, world, onSlowMo, story, afterExtra, face, backdropZoom = 1.18, keepColour }: Props) {
+export default function Telltale({ career, live, clock, onChoose, picked, onContinue, backdrop, world, onSlowMo, story, afterExtra, face, backdropZoom = 1.18, keepColour, hideAsk }: Props) {
   const reduced = useReducedMotion();
   const [stageRef, size] = useStageSize<HTMLDivElement>();
   const [grey, setGrey] = useState(false);
@@ -95,7 +98,7 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
   // The world: in, grey, slow. After the answer: colour and speed come back.
   useEffect(() => {
     const el = worldRef.current;
-    if (el && !reduced && typeof el.animate === "function") {
+    if (el && !reduced && !hideAsk && typeof el.animate === "function") {
       anim.current = el.animate([{ transform: "scale(1)" }, { transform: "scale(1.06) translateY(-1%)" }], { duration: 9000, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
     }
     const t1 = window.setTimeout(() => setGrey(true), reduced ? 0 : 60);
@@ -169,7 +172,7 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
   );
 
   return (
-    <div ref={stageRef} className="dd dd-tt" data-grey={grey && !keepColour ? 1 : 0} data-dim={grey && keepColour ? 1 : 0} data-telltale={live.id} data-phase={picked ? "after" : asking ? "ask" : "in"} style={focusVars}>
+    <div ref={stageRef} className="dd dd-tt" data-grey={grey && !keepColour ? 1 : 0} data-dim={grey && keepColour && !hideAsk ? 1 : 0} data-telltale={live.id} data-phase={picked ? "after" : asking ? "ask" : "in"} style={focusVars}>
       {/* The world */}
       <div ref={worldRef} className="dd-world" style={{ transformOrigin: head ? `${head.x}px ${head.y}px` : "50% 40%" }}>
         {world ?? (backdrop ? stillLayer(false) : (
@@ -179,7 +182,7 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
       {backdrop && !world && <div className="dd-world-focus" aria-hidden>{stillLayer(true)}</div>}
       <div className="dd-vig" />
       {/* No picture: the speaker's face stands in, in colour. */}
-      {!backdrop && !world && (
+      {!backdrop && !world && !hideAsk && (
         <div className="dd-portrait" aria-hidden>
           <div style={{ boxShadow: grey && !picked ? `0 0 0 3px rgba(255,255,255,.85), 0 0 40px ${light}` : undefined, borderRadius: 999 }}>
             {face ?? <LifeFace career={career} id={sp || "oneoff:stranger"} size={size.w >= 900 ? 168 : 124} />}
@@ -190,7 +193,8 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
       )}
       <div className="dd-lb top" /><div className="dd-lb bot" />
 
-      {!picked && (
+      {!picked && hideAsk && story && <StoryBar story={story} />}
+      {!picked && !hideAsk && (
         <>
           {story ? <StoryBar story={story} /> : <div className="dd-tt-kick dd-kick" style={{ opacity: grey ? 1 : 0, transition: "opacity .3s" }}>{bigWord}</div>}
           {story && (story.noClock || story.note) && (

@@ -13,6 +13,7 @@
  * wander a little, the expression of the beat, lips that move as he speaks.
  */
 import { dressCloth, type ClothKind } from "../style3d/toon/clothes";
+import { groundSpeedOf } from "../three3d/stride";
 import type * as THREE from "three";
 import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ActorSpec, BodyPart, CutsceneActor, CutscenePeople, CutscenePeopleInit, Expression, HandPose, ReachLag, Vec3 } from "./types";
@@ -86,6 +87,19 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       // a people preset (casting.ts castAll: everyone but you): his own head, build, clothes, drawn face and modelled hair
       const L = spec.look.people ?? null;
       // only this person's head (Style A; lag pass 4): the files are cached, so the cast shares them
+      // you, dressed by the places' own wearer (the transition clips: the same you as the garden, the house, the compound)
+      if (spec.look.wear) {
+        const { buildWearer } = await import("../home3d/wear");
+        const w = spec.look.wear as import("../home3d/wear").WearInput;
+        const p = await buildWearer(T, init.SkeletonUtils, loader, { ...w, outline: spec.outline, castShadow: spec.castShadow });
+        if (fb) addClips(T, p, fb);
+        if (cs) addClips(T, p, cs);
+        for (const act of Object.values(p.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }
+        const actor = new StubActor(T, spec.id, p);
+        actor.face = addToonFace(T, p);
+        made.push(actor);
+        return actor;
+      }
       const model = await loadPeople3d(loader, L ? "player" : body, init.body, L ? [L.head] : toonHeadsFor([{ who: spec.id, you: (spec.role === "you" || spec.id === "you"), suit: out === "suit" }]));
       const preset = !!L && !!(model as { toonBodies?: unknown }).toonBodies;
       const p = makePerson3d(T, init.SkeletonUtils, model, a, {
@@ -238,6 +252,7 @@ class StubActor implements CutsceneActor {
 
   clips() { return Object.keys(this.person.actions); }
   clipDuration(n: string) { return this.person.actions[n]?.getClip().duration ?? 1; }
+  groundSpeed(n: string) { return groundSpeedOf(this.person.actions[n]?.getClip()); }
 
   beginFrame() {
     this.fingers = { L: handShape("relax"), R: handShape("relax") };

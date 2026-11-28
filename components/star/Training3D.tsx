@@ -21,6 +21,7 @@
  * The 3D scene is lib/star/training3d/scene.ts (the 3D shop and garden's own
  * people, in a training kit).
  */
+import Reload3dPill from "./Reload3d";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { Scenario } from "@/lib/star/canvasEngine";
@@ -29,6 +30,7 @@ import { PITCH_W } from "@/lib/star/pitch";
 import { FRAME_TOP_FOR_GOAL } from "@/lib/star/goalFrame";
 import { fakeFaceFor } from "@/lib/star/fakeFaces";
 import { kitsOf } from "@/lib/star/kits";
+import LoadingCurtain from "./loading/LoadingCurtain";
 import { realMatchHeight } from "@/lib/star/engineProfile";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { fitFace } from "@/lib/star/faceFit";
@@ -46,6 +48,7 @@ import BackPill3D from "./BackPill3D";
 import Play3D from "./Play3D";
 import { DRILLS, drillById, pickRandomDrill, type DrillDef, type DrillId, type DrillTrain } from "@/lib/star/play3d/drills";
 import { makeRng } from "@/lib/star/play3d/rng";
+import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 
 export interface Training3DResult extends GameResult {
   you: number;
@@ -220,6 +223,7 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   const [flash, setFlash] = useState<{ text: string; good: boolean } | null>(null);
   const [result, setResult] = useState<Training3DResult | null>(null);
   const [three, setThree] = useState<"loading" | "ready" | "off">("loading");
+  const [retry3d, setRetry3d] = useState(0);
 
   const holder = useRef<HTMLDivElement>(null);
   const ctrl = useRef<TrainingController | null>(null);
@@ -235,15 +239,30 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   const sceneLater = (f: () => void, ms: number) => { const c = ctrl.current; if (c) c.after(ms / 1000, f); else later(f, ms); };
 
   // ── The 3D pitch ──
+  // The phone can take the 3D away (3D places audit P2, 28 Nov 2026): rebuilt silently (Low after
+  // the first), up to autoHeal.ts AUTO_REBUILDS times a minute; only then "Tap to reload 3D".
+  // What waited on the old scene's clock carries on by the wall's, so the challenge never sticks.
+  const heal = useRef(newHealState());
+  const [restarts3d, setRestarts3d] = useState(0);
   useEffect(() => {
     let dead = false;
     const el = holder.current;
     if (!el) return;
+    const lost = () => {
+      const pend = ctrl.current?.takePending() ?? [];
+      ctrl.current?.dispose(); ctrl.current = null;
+      pend.forEach((f) => later(f, 600));
+      if (afterLoss(heal.current, Date.now()) === "rebuild") {
+        setThree("loading");
+        void import("@/lib/star/three3d/perf").then((m) => { if (!dead) { m.dropSharedRenderer(); el.replaceChildren(); setRestarts3d((n) => n + 1); } });
+      } else setThree("off");
+    };
     (async () => {
       try {
         const fitted = await faceFrom(mate.face);
         if (dead) return;
         const { createTrainingScene } = await import("@/lib/star/training3d/scene");
+        if (dead) return; // left while its code downloaded: build nothing
         const kit = kitsOf(career.player.club).home;
         const c = await createTrainingScene(el, {
           // a training top: the club's colour, with the trim for the shorts
@@ -254,21 +273,33 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
             hairStyle: resolveHairStyle(career.player.hairStyle),
           },
           mate: { skin: fitted?.skin ?? mate.skin, hair: mate.hair, hairStyle: "short", face: fitted?.face ?? null },
+        }, {
+          ...(restarts3d > 0 ? { quality: "low" as const } : {}),
+          isDead: () => dead,
+          onContextLost: () => { if (dead) return; console.error("3D training pitch: the phone took the 3D away"); lost(); },
         });
         if (dead) { c.dispose(); return; }
         ctrl.current = c;
         c.setShooter("you");
-        c.setActive(stepRef.current !== "you-aim");
+        c.setActive(stepRef.current !== "you-aim" && stepRef.current !== "done");
         setThree("ready");
       } catch (e) {
+        if (dead) return; // closed mid-load (three3d/perf.ts isAbandonedScene)
         console.error("3D training pitch failed to load", e);
-        if (!dead) setThree("off");
+        lost();
       }
     })();
     return () => { dead = true; ctrl.current?.dispose(); ctrl.current = null; };
-    // built once per visit
+    // built once per visit (again after a lost 3D, and on "Tap to reload 3D")
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [retry3d, restarts3d]);
+  // still loading after 20 s (a slow phone, a stuck download): offer the reload rather than "Loading…" for ever
+  const [slow3d, setSlow3d] = useState(false);
+  useEffect(() => {
+    if (three !== "loading") { setSlow3d(false); return; }
+    const t = window.setTimeout(() => setSlow3d(true), 20000);
+    return () => clearTimeout(t);
+  }, [three, retry3d]);
 
   // While you aim, the engine's own pitch is on screen and the 3D rests.
   useEffect(() => { ctrl.current?.setActive(step !== "you-aim" && step !== "done"); }, [step]);
@@ -396,7 +427,8 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
           className="pointer-events-none absolute inset-0 z-40 overflow-hidden transition-opacity duration-300"
           style={{ opacity: show3d ? 1 : 0, borderRadius: 4 }}
         />
-        {three === "loading" && step !== "you-aim" && <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center text-[13px] font-bold text-white/80">Loading the training pitch…</div>}
+        {/* the loading screen: the coach's drill board (components/star/loading); while you aim, the 2D pitch is the screen */}
+        <LoadingCurtain section="training" box loading={three === "loading" && step !== "you-aim"} ctx={{ drill: { name: "Crossbar Challenge" }, shirt: kitsOf(career.player.club, career.clubKits?.[career.player.club]).home.shirt }} />
         {flash && (
           <div className="pointer-events-none absolute inset-x-0 top-[22%] z-50 px-2 text-center text-[24px] font-black uppercase leading-tight" style={{ color: flash.good ? "#fde047" : "#fff", textShadow: "0 2px 8px #000" }}>
             {flash.text}
@@ -404,6 +436,9 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
         )}
       </div>
       {three === "off" && <div className="mt-1 text-center text-[12px] font-bold text-amber-200">This phone can&apos;t show the 3D pitch — the game still plays.</div>}
+      {(three === "off" || (three === "loading" && slow3d)) && (
+        <div className="mt-1 text-center"><Reload3dPill floating={false} onReload={() => { healReset(heal.current); setThree("loading"); setSlow3d(false); setRetry3d((n) => n + 1); }} /></div>
+      )}
       {result && <ResultPanel result={result} who="Team" current={team} onContinue={() => onFinish(result)} />}
     </GameShell>
   );

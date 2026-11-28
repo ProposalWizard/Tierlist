@@ -11,13 +11,24 @@ import type { LocationId, Vec3 } from "./types";
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import { buildStadium, type Stadium } from "../style3d/stadium";
-import { DESK, PRESS_DESK_TOP, PRESS_SEATS, PRESS_SEAT_TOP, PRESS_SEAT_LIFT } from "./presets/locations";
+import { DESK, PRESS_DESK_TOP, PRESS_SEATS, PRESS_SEAT_TOP, PRESS_SEAT_LIFT, CAR, SOFA_TOP, SOFA_FRONT } from "./presets/locations";
 import { rng } from "./math";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { buildRoom } from "../world3d/roomsPlace";
+import { buildTransitionSet } from "./transitionSets";
 
-export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean }
-export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void }
+export interface SetOpts { shirt: string; trim: string; club: string; lamps: { intensity: number; color: string }; seed: number; night: boolean; /** The script's set.options (the transition sets: car, tier). */ options?: Record<string, string | number | boolean> }
+export interface BuiltSet { group: any; stadium: Stadium | null; update(t: number, dt: number): void; dispose(): void; /** Pieces still loading (the transition sets' trees): the director waits for them. */ ready?: Promise<void> }
 
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+
+/** What the compound's canteen shows in a cut scene (no career here): the canteen hall, no team-mates at its tables. */
+const CUT_ROOM_INFO = {
+  desk: [], screen: { title: "NEXT MATCH", lines: [] as string[] }, trophies: [] as string[],
+  hall: { kind: "canteen" as const, title: "The canteen", menu: [["protein", "Chicken and rice"], ["pasta", "Pasta bake"], ["balanced", "Fish and greens"], ["treat", "Crumble and custard"]] as [string, string][] },
+  mates: [] as { id: string; name: string }[],
+};
 
 export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId, o: SetOpts): BuiltSet {
   const G = new T.Group();
@@ -38,6 +49,7 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
   const light = (l: any, x: number, y: number, z: number) => { l.position.set(x, y, z); G.add(l); return l; };
   const L = o.lamps;
   let stadium: Stadium | null = null;
+  let setReady: Promise<void> | undefined;
   const R = rng(o.seed + 7);
   void cyl;
 
@@ -278,6 +290,11 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
       for (const s of [-1, 1]) box(0.8, 1.4, 14, s * 7, 0.7, 4, mat("#2f5d34"));
       box(1.6, 0.06, 0.45, -2.5, 0.45, 2, mat("#7a5230"));
     }
+  } else if (id === "driveway" || id === "car-bay" || id === "front-door") {
+    // the transition clips' sets (lib/star/transitions): your drive, your bay at training, your front door
+    const ts = buildTransitionSet(T, kit, id, o);
+    G.add(ts.group); disp.push(ts);
+    setReady = ts.ready;
   } else if (id === "airport") {
     plane(20, 20, 0, 0, 0, -Math.PI / 2, 0, mat("#c9c6bf", { rough: 0.35 }));
     plane(20, 6, 0, 3, -7, 0, 0, mat("#9fb8c8", { transparent: true, opacity: 0.55 }));
@@ -292,8 +309,185 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
     crowd(pts, [o.shirt, o.shirt, o.trim, "#1f2433", o.shirt], [0, 1, 0], 1, 0.09);
     light(new T.PointLight("#fff4e0", 2.4 * L.intensity, 14, 1.2), 0, 4.5, 0);
   }
+  else if (id === "car") buildCar();
+  else if (id === "lounge") buildLounge();
+  // the canteen is the compound's own room (the 3D world build): imported, never copied
+  else if (id === "canteen") buildRoom("canteen", { THREE: T, scene: G, prof: { anisotropy: 4, shadows: tier === "high" }, kit: { shirt: o.shirt, trim: o.trim }, club: o.club, mergeGeometries, RoundedBox: RoundedBoxGeometry, info: CUT_ROOM_INFO });
+  else if (id === "pub") buildTableRoom(true);
+  else if (id === "street") buildStreet();
+
+  // ── The story sets (job I, 28 Nov 2026) ──
+
+  /** A seat the office chair's size: its top at `top`, its centre 7 cm in front of the sitter's mark. */
+  function seat(x: number, z: number, yaw: number, top: number, cushion: any, backH = 0.62, w = 0.52) {
+    const g = new T.Group();
+    box(w, 0.12, 0.52, 0, top - 0.06, 0.07, cushion, g);
+    box(w, top - 0.12, 0.46, 0, (top - 0.12) / 2, 0.07, cushion, g);
+    const back = box(w, backH, 0.12, 0, top + backH / 2 - 0.02, -0.24, cushion, g); back.rotation.x = -0.12;
+    g.position.set(x, 0, z); g.rotation.y = yaw; G.add(g);
+    return g;
+  }
+
+  /** The car, parked at the origin facing +z, on a road whose lines, verges and posts run past from t. */
+  function buildCar() {
+    const SPEED = 11; // m/s, about 25 mph
+    // the road: lane dashes on a canvas, scrolled
+    const rc = canvas(64, 512); { const g = rc.getContext("2d")!; g.fillStyle = "#3d4046"; g.fillRect(0, 0, 64, 512); g.fillStyle = "#e9e4d4"; for (let y = 0; y < 512; y += 128) g.fillRect(29, y, 6, 64); }
+    const roadT = tex(rc, [1, 12]);
+    plane(7, 240, 0, 0, 0, -Math.PI / 2, 0, mat("#ffffff", { map: roadT, rough: 0.9 }));
+    const vc = canvas(64, 64); { const g = vc.getContext("2d")!; g.fillStyle = "#6f9a4e"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#5f8a42"; for (let i = 0; i < 40; i++) g.fillRect((i * 37) % 64, (i * 23) % 64, 4, 3); }
+    const vergeT = tex(vc, [6, 60]);
+    for (const sd of [-1, 1]) plane(60, 240, sd * 33.5, -0.01, 0, -Math.PI / 2, 0, mat("#ffffff", { map: vergeT, rough: 0.95 }));
+    // hedges and posts that run past (wrapped round a 120 m loop)
+    const hedgeM = mat("#3f6b34", { rough: 0.95 }), postM = mat("#f1f1ee"), treeM = mat("#4d7a3a", { rough: 0.9 }), trunkM = mat("#6b4a30");
+    const runners: { o: any; z0: number }[] = [];
+    for (let i = 0; i < 16; i++) for (const sd of [-1, 1]) {
+      const z0 = i * 7.5 + (sd > 0 ? 3.7 : 0);
+      const o = box(0.12, 0.9, 0.12, sd * 4.1, 0.45, z0, postM); runners.push({ o, z0 });
+      if (i % 2 === 0) { const h = box(1.2, 1.6, 6.5, sd * 6.2, 0.8, z0, hedgeM); runners.push({ o: h, z0 }); }
+      else { const tr = new T.Group(); box(0.25, 2.2, 0.25, 0, 1.1, 0, trunkM, tr); const top = new T.Mesh(new T.SphereGeometry(1.5, 10, 8), treeM); top.position.y = 3.1; top.castShadow = true; tr.add(top); disp.push(top.geometry); tr.position.set(sd * 8.5, 0, z0); G.add(tr); runners.push({ o: tr, z0 }); }
+    }
+    updaters.push((t) => {
+      roadT.offset.y = (t * SPEED) / 20;
+      vergeT.offset.y = (t * SPEED) / 4;
+      for (const r of runners) r.o.position.z = ((((r.z0 - t * SPEED) % 120) + 120) % 120) - 60;
+    });
+    // the body: low sides and doors (open windows above them), a bonnet, the boot, a roof on thin pillars
+    const paint = mat(o.shirt, { rough: 0.35, metal: 0.25 }), trimM = mat("#1c1e22", { rough: 0.6 }), inside = mat("#2a2d33", { rough: 0.8 }), glass = mat("#bcd4e2", { transparent: true, opacity: 0.12, rough: 0.1 });
+    for (const sd of [-1, 1]) box(0.08, 0.7, 3.9, sd * 0.86, 0.6, 0.3, paint);
+    box(1.8, 0.35, 1.35, 0, 0.68, 1.6, paint); // bonnet
+    box(1.8, 0.45, 0.9, 0, 0.7, -1.15, paint); // boot
+    box(1.72, 0.05, 1.45, 0, 1.52, 0.02, paint); // roof
+    for (const [x, z] of [[-0.83, 0.74], [0.83, 0.74], [-0.83, -0.7], [0.83, -0.7]] as const) box(0.06, 0.6, 0.07, x, 1.22, z, trimM);
+    const ws = plane(1.66, 0.62, 0, 1.2, 0.78, -0.35, 0, glass); ws.renderOrder = 2;
+    // wheels
+    for (const [x, z] of [[-0.82, 1.45], [0.82, 1.45], [-0.82, -1.0], [0.82, -1.0]] as const) { const w = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 0.2, 18), trimM); w.rotation.z = Math.PI / 2; w.position.set(x, 0.3, z); G.add(w); disp.push(w.geometry); }
+    // inside: the dashboard, the wheel, two seats, the back seat
+    box(1.64, CAR.dashTop - 0.3, 0.37, 0, (CAR.dashTop + 0.3) / 2, CAR.dashZ + 0.065, inside);
+    const wheel = new T.Mesh(new T.TorusGeometry(0.17, 0.022, 8, 24), trimM);
+    wheel.position.set(CAR.driverX, CAR.wheelY, CAR.wheelZ + 0.06); wheel.rotation.x = -0.45; G.add(wheel); disp.push(wheel.geometry);
+    box(0.05, 0.05, 0.3, CAR.driverX, CAR.wheelY - 0.05, CAR.wheelZ + 0.2, trimM).rotation.x = -0.45;
+    for (const x of [CAR.driverX, -CAR.driverX]) seat(x, 0, 0, CAR.seatTop, inside, 0.7, 0.5);
+    box(1.6, 0.5, 0.5, 0, 0.3, -0.95, inside);
+    // a phone holder on the dashboard
+    box(0.1, 0.02, 0.06, 0.02, CAR.dashTop + 0.01, CAR.dashZ - 0.05, trimM);
+  }
+
+  /** The lounge: a sofa against the back wall, a coffee table, the telly, a lamp, a window, a door. */
+  function buildLounge() {
+    const W = 2.8, BACK = -2.05, FRONT = 2.95, H = 2.7;
+    const wall = mat("#d9cdb8", { rough: 0.9 }), floor = mat("#8a6646", { rough: 0.6 }), fabric = mat("#4b5a6e", { rough: 0.95 }), wood = mat("#6a4a30", { rough: 0.5 });
+    plane(W * 2, FRONT - BACK, 0, 0, (FRONT + BACK) / 2, -Math.PI / 2, 0, floor);
+    plane(3.0, 2.2, 0.1, 0.004, -0.5, -Math.PI / 2, 0, mat("#a8573f", { rough: 0.95 }));
+    plane(W * 2, H, 0, H / 2, BACK, 0, 0, wall);
+    plane(W * 2, H, 0, H / 2, FRONT, 0, Math.PI, wall);
+    for (const sd of [-1, 1]) plane(FRONT - BACK, H, sd * W, H / 2, (FRONT + BACK) / 2, 0, -sd * Math.PI / 2, wall);
+    plane(W * 2, FRONT - BACK, 0, H, (FRONT + BACK) / 2, Math.PI / 2, 0, mat("#efe8dc"));
+    // the sofa: three cushions, arms, a back
+    // each seat's front edge SOFA_FRONT in front of the sitter's mark (z -1.45): seat() puts its front 0.33 ahead of its origin
+    for (const x of [-0.42, 0.52]) seat(x, -1.45 + SOFA_FRONT - 0.33, 0, SOFA_TOP, fabric, 0.5, 0.92);
+    for (const sd of [-1, 1]) box(0.2, 0.62, 0.8, 0.05 + sd * 1.06, 0.31, -1.55, fabric);
+    // coffee table with a mug and the remote
+    box(1.4, 0.05, 0.4, 0.15, 0.4, -0.42, wood);
+    for (const [x, z] of [[-0.5, -0.58], [0.8, -0.58], [-0.5, -0.26], [0.8, -0.26]] as const) box(0.04, 0.38, 0.04, x, 0.19, z, wood);
+    cyl(0.04, 0.035, 0.09, 0.45, 0.47, -0.4, mat("#f2efe8"));
+    box(0.05, 0.02, 0.16, -0.2, 0.435, -0.45, mat("#1c1c1c"));
+    // the telly on its unit, glowing
+    box(2.0, 0.55, 0.35, 0, 0.275, 2.78, wood);
+    box(1.3, 0.75, 0.05, 0, 1.0, 2.83, mat("#111111"));
+    const scr = plane(1.22, 0.68, 0, 1.0, 2.8, 0, Math.PI, new T.MeshBasicMaterial({ color: new T.Color(0.35, 0.55, 0.42) })); void scr;
+    // a window on the left wall with the evening outside, a lamp, a picture, the door
+    plane(1.4, 1.1, -W + 0.01, 1.5, 0.3, 0, Math.PI / 2, new T.MeshBasicMaterial({ color: new T.Color(o.night ? 0.12 : 0.95, o.night ? 0.14 : 0.78, o.night ? 0.25 : 0.58) }));
+    for (const dz of [-0.72, 0.72]) box(0.06, 1.2, 0.06, -W + 0.03, 1.5, 0.3 + dz, wood);
+    cyl(0.12, 0.15, 0.05, -1.6, 0.025, -1.6, mat("#222"));
+    cyl(0.015, 0.015, 1.4, -1.6, 0.72, -1.6, mat("#222"));
+    cyl(0.14, 0.22, 0.28, -1.6, 1.5, -1.6, mat("#efe2c4", { side: T.DoubleSide }));
+    light(new T.PointLight("#ffd9a8", 2.2 * L.intensity, 6, 1.4), -1.6, 1.45, -1.45);
+    const pic = canvas(160, 120); { const g = pic.getContext("2d")!; g.fillStyle = "#2b2016"; g.fillRect(0, 0, 160, 120); g.fillStyle = o.shirt; g.fillRect(10, 10, 140, 100); g.fillStyle = o.trim; g.fillRect(10, 52, 140, 16); }
+    plane(0.8, 0.6, 0.05, 1.6, BACK + 0.01, 0, 0, mat("#ffffff", { map: tex(pic) }));
+    box(0.9, 2.05, 0.05, W - 0.75, 1.025, FRONT - 0.03, wood);
+    light(new T.PointLight("#fff0dc", 1.8 * L.intensity, 8, 1.3), 0.6, 2.4, 0.8);
+    G.add(new T.HemisphereLight("#f5ece0", "#6a5a48", 0.4));
+  }
+
+  /** The canteen (light, long tables, the counter) or the pub corner (dark wood, the bar): a table for two at the origin. */
+  function buildTableRoom(pub: boolean) {
+    const W = pub ? 3.3 : 4.5, BACK = pub ? -3.0 : -3.7, FRONT = pub ? 3.3 : 3.9, H = pub ? 2.8 : 3.1;
+    const wall = mat(pub ? "#5a3a2a" : "#e3e7ea", { rough: 0.9 }), floor = mat(pub ? "#3a2618" : "#b9bfc4", { rough: pub ? 0.6 : 0.5 });
+    const top = mat(pub ? "#4a2c1a" : "#f2f2ef", { rough: pub ? 0.4 : 0.6 }), leg = mat(pub ? "#2a1a10" : "#9aa0a8", { rough: 0.5, metal: pub ? 0 : 0.5 });
+    plane(W * 2, FRONT - BACK, 0, 0, (FRONT + BACK) / 2, -Math.PI / 2, 0, floor);
+    plane(W * 2, H, 0, H / 2, BACK, 0, 0, wall);
+    plane(W * 2, H, 0, H / 2, FRONT, 0, Math.PI, wall);
+    for (const sd of [-1, 1]) plane(FRONT - BACK, H, sd * W, H / 2, (FRONT + BACK) / 2, 0, -sd * Math.PI / 2, wall);
+    plane(W * 2, FRONT - BACK, 0, H, (FRONT + BACK) / 2, Math.PI / 2, 0, mat(pub ? "#3a2a20" : "#f4f5f6"));
+    const table = (x: number, z: number, w = DESK.w, d = DESK.d) => {
+      box(w, 0.04, d, x, DESK.top - 0.02, z, top);
+      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) box(0.05, DESK.top - 0.04, 0.05, x + dx * (w / 2 - 0.08), (DESK.top - 0.04) / 2, z + dz * (d / 2 - 0.08), leg);
+    };
+    table(0, 0);
+    if (pub) {
+      // panelling, the bar with its taps and bottles, a dartboard, warm lamps, a window
+      box(W * 2, 1.0, 0.04, 0, 0.5, BACK + 0.03, mat("#3a2418"));
+      box(3.2, 1.05, 0.6, -1.4, 0.525, -2.4, mat("#4a2c1a", { rough: 0.4 }));
+      box(3.3, 0.05, 0.7, -1.4, 1.075, -2.4, mat("#2a1a10", { rough: 0.3 }));
+      for (let i = 0; i < 4; i++) { cyl(0.025, 0.025, 0.3, -2.4 + i * 0.5, 1.25, -2.3, mat("#c8942f", { metal: 0.8, rough: 0.3 })); }
+      const bottleC = ["#2f6b34", "#7a2a1a", "#c8942f", "#1f3a6a", "#e8e0c8"];
+      for (let i = 0; i < 14; i++) cyl(0.035, 0.035, 0.28, -2.9 + i * 0.22, 1.62, BACK + 0.12, mat(bottleC[i % bottleC.length], { rough: 0.2 }));
+      box(3.4, 0.03, 0.18, -1.4, 1.47, BACK + 0.1, mat("#2a1a10"));
+      const db = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.04, 24), mat("#1d1d1d")); db.rotation.x = Math.PI / 2; db.position.set(1.7, 1.65, BACK + 0.04); G.add(db); disp.push(db.geometry);
+      plane(1.2, 0.9, W - 0.01, 1.55, 0.2, 0, -Math.PI / 2, new T.MeshBasicMaterial({ color: new T.Color(o.night ? 0.1 : 0.85, o.night ? 0.12 : 0.75, o.night ? 0.22 : 0.6) }));
+      for (const [x, z] of [[0, 0], [-1.4, -2.2], [1.6, 1.6]] as const) light(new T.PointLight("#ffc98a", 2.0 * L.intensity, 5, 1.5), x, 2.3, z);
+      cyl(0.16, 0.12, 0.16, 0, 2.45, 0, mat("#c8942f", { side: T.DoubleSide, metal: 0.5 }));
+      G.add(new T.HemisphereLight("#f3d9b8", "#3a2618", 0.35));
+    } else {
+      // more tables, the serving counter with trays, the club's colours on a wall, panel lights
+      for (const [x, z] of [[-2.6, -1.4], [2.6, -1.4], [-2.6, 1.6], [2.6, 1.6]] as const) table(x, z, 1.6, 0.8);
+      box(5.0, 1.0, 0.7, 0, 0.5, BACK + 0.6, mat("#c9ced3", { metal: 0.4, rough: 0.35 }));
+      box(5.0, 0.04, 0.75, 0, 1.02, BACK + 0.6, mat("#e9ecef", { metal: 0.5, rough: 0.3 }));
+      for (let i = 0; i < 5; i++) box(0.4, 0.02, 0.3, -1.8 + i * 0.9, 1.05, BACK + 0.55, mat(["#c0392b", "#27ae60", "#f1c40f"][i % 3]));
+      plane(W * 2, 0.3, 0, 2.3, BACK + 0.01, 0, 0, mat(o.shirt));
+      plane(W * 2, 0.08, 0, 2.12, BACK + 0.012, 0, 0, mat(o.trim));
+      for (const z of [-1.8, 0.4, 2.4]) for (const x of [-2.2, 0, 2.2]) { const pn = new T.Mesh(new T.BoxGeometry(1.0, 0.02, 0.5), new T.MeshBasicMaterial({ color: new T.Color(2.2, 2.2, 2.1) })); pn.position.set(x, H - 0.012, z); G.add(pn); disp.push(pn.geometry); }
+      light(new T.PointLight("#f4f6ff", 2.6 * L.intensity, 9, 1.3), 0, 2.7, 0.4);
+      light(new T.PointLight("#fff4e4", 1.6 * L.intensity, 8, 1.3), -2, 2.6, -2);
+      G.add(new T.HemisphereLight("#eef1f5", "#59606c", 0.5));
+    }
+  }
+
+  /** The street by the ground: the road, terraced fronts both sides, bunting, the crowd on the pavements, the ground's front at the end. */
+  function buildStreet() {
+    plane(9, 120, 0, 0, -10, -Math.PI / 2, 0, mat("#45484e", { rough: 0.9 }));
+    for (const sd of [-1, 1]) {
+      plane(3.5, 120, sd * 6.25, 0.06, -10, -Math.PI / 2, 0, mat("#a9a49a", { rough: 0.9 }));
+      box(0.2, 0.12, 120, sd * 4.5, 0.06, -10, mat("#8a857c"));
+      // terraced fronts: brick, a door and two windows each
+      for (let i = 0; i < 14; i++) {
+        const z = 30 - i * 5.2;
+        const brick = mat(["#8a4a32", "#9a5a3c", "#7a4430", "#a0644a"][i % 4], { rough: 0.95 });
+        box(0.4, 6.5, 5.1, sd * 8.2, 3.25, z, brick);
+        box(0.06, 2.0, 0.9, sd * 7.98, 1.0, z - 1.4, mat(["#1f3a6a", "#2f6b34", "#7a1d1d", "#222"][i % 4]));
+        for (const dz of [0.4, 1.6]) for (const y of [1.6, 4.3]) box(0.06, 1.1, 0.9, sd * 7.98, y, z + dz - 0.4, mat("#cfe0ea", { rough: 0.2 }));
+      }
+    }
+    // bunting in the club's colours across the road
+    for (let k = 0; k < 6; k++) {
+      const z = 20 - k * 7;
+      for (let i = 0; i < 14; i++) { const fl = new T.Mesh(new T.ConeGeometry(0.16, 0.3, 3), mat(i % 2 ? o.shirt : o.trim)); fl.rotation.x = Math.PI; fl.position.set(-7.6 + i * 1.17, 5.2 - Math.sin((i / 13) * Math.PI) * 0.6, z); G.add(fl); disp.push(fl.geometry); }
+    }
+    // the ground's front at the far end, with the club's name
+    box(30, 14, 2, 0, 7, -46, mat("#c9c1b4", { rough: 0.9 }));
+    const nc = canvas(1024, 128); { const g = nc.getContext("2d")!; g.fillStyle = o.shirt; g.fillRect(0, 0, 1024, 128); g.fillStyle = o.trim; g.font = "900 72px system-ui"; g.textAlign = "center"; g.fillText(o.club.toUpperCase().slice(0, 24), 512, 92); }
+    plane(16, 2, 0, 11, -44.95, 0, 0, mat("#ffffff", { map: tex(nc) }));
+    for (let i = 0; i < 5; i++) box(1.6, 3, 0.1, -6 + i * 3, 1.5, -44.9, mat("#2a2d33"));
+    // the crowd on both pavements, behind the kerb, in the club's colours
+    const pts: Vec3[] = [];
+    for (const sd of [-1, 1]) for (let r = 0; r < 3; r++) for (let z = -20; z <= 22; z += 0.7) pts.push([sd * (5.3 + r * 0.6), 0.12, z + r * 0.25 + (R.next() - 0.5) * 0.2]);
+    crowd(pts, [o.shirt, o.shirt, o.trim, "#1f2433", o.shirt, "#f4f4f4"], [0, 1, 4], 1, 0.12);
+    G.add(new T.HemisphereLight("#fff2dc", "#7a6a58", 0.35));
+  }
+
   return {
-    group: G, stadium,
+    group: G, stadium, ready: setReady,
     update(t, dt) { for (const u of updaters) u(t); stadium?.update(dt, t); },
     dispose() { for (const d of disp) d.dispose?.(); },
   };

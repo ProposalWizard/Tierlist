@@ -256,6 +256,14 @@
     "prompt": "Daily progress update, 24 Nov 19:54 to 25 Nov 19:54 (UK).\n\nMikey (his branches merged into main this evening):\n- Video factory: ex15, Four records that might never be beaten, with real moments, scorebug and quad scenes, moving pictures; ex15b, the Guardiola cut (38 s), in posting storage and on the Brain page. ex02b uses real Chitalu pictures, and voice files are now keyed by their words (fixes lines said twice or out of step).\n- Brain page: Send posts by itself through the Publish queue, Refresh gets fresh numbers, Facebook is posted by hand; blank page fixed; Supabase answers are read past its warning sentence.\n- A one-off job to re-upload player faces with a week's browser cache (to be deleted once done).\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note today. Latest is 0.143 Leo: One Knowitball, the whole-site plan (in Admin, Patch notes)."
   },
   {
+    "id": "story-world-3d-asks-2026-11-28",
+    "owner": "Harry",
+    "from": "Harry",
+    "added": "2026-11-28T14:30:00Z",
+    "title": "Paste into the 3D world chat: what the story world needs from it (talk stage, people at spots, rooms, rain)",
+    "prompt": "From the story world build (branch Harry, 28 Nov). Stories are moving to full 3D: every story scene happens in a real 3D place you build (compound, canteen, reception, house, gym, drive, street). Harry said yes to asking you for help. Please, additive only:\n1. A 'talk here' call in the world kit: stand person X at spot Y facing the player, start a two-person talk with the Office3D camera (shot on whoever talks), and hand the camera to a cut scene and back (lib/star/world3d/testScene.ts or a new export).\n2. 'Put this person at this spot': a story names a person (Den the kit man, mum, a team-mate) and a spot (pitch two, the front door, the canteen table, the van step) and they are there when you arrive.\n3. Rooms off the compound reception: the kit/boot room (with the chalk door) and the physio room (39 story scenes wait for them). The story jobs can build first versions of these and of a cafe, hotel room, team coach and park pitch in NEW files using your kit; tell us if you'd rather build them, or how you want them joined to your doors.\n4. Rain in the walk-around places (compound, street), for autumn/winter story scenes.\n5. A family-house look at a small house level (mum's and dad's).\nThe story jobs import your files and never edit them. Reply by pushing a note to docs/handoffs/world3d-for-stories.md on branch Harry."
+  },
+  {
     "id": "progress-2026-11-26",
     "owner": "all",
     "from": "Leo",

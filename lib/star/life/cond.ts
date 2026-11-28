@@ -9,11 +9,25 @@
  *   career:  age>=18 · fame>=30 · lastLost · !injured · owns:car · carTier>=3
  *            mem(mate,'refused-car'|'crashed-your-car') · squad.any(bond>=35 && age<=19)
  *            hack.grudge>=20 · cast.source · outscored(rival) · flag:duel-shirt
- *            minigame.won · roll<0.3 · a||b (either)
+ *            minigame.won · roll<0.3 · a||b (either) · caps>=1 · europe
+ *            ended(arc-the-snorer) · ended(arc-the-snorer:good-sleep|the-machine)  (a story is over,
+ *            any way or one of these ways. Read from the save's finished stories, which keep their
+ *            ending for good, so a follow-on story can wait for it; 28 Nov 2026)
+ *   world:   club:chelsea · everClub:leeds-united · opponent:real-madrid · derby · clubTop26 ·
+ *            seasonsAtClub>=3 · callUps>=1 · intlGoals>=1 · inTournament · ballonDor>=1 ·
+ *            won(fa-cup) · won(league)>=2 · wonAt(league,sunderland) · has(heritage-room) ·
+ *            book('watch-minute') · since('watch-minute')>=3 · just(birthday) · just(trophy:fa-cup)
+ *            (the story world, job B, 28 Nov 2026: docs/plans/STORY_WORLD_PLAN.md part 2. A club
+ *            word takes a slug from lib/star/clubs.ts, unlocks.ts clubSlug; the parser fails an
+ *            unknown club, unlock, competition, milestone or scrapbook tag.)
  *   person:  bond>=35 · grudge>=20 · age<=19 · overall>=70 · !mem('borrowed-car')
  *            samePosition · new · veteran
  */
 import type { LifeState, LifePerson } from "./types";
+import { runIn } from "./arcPack";
+import { ALL_CLUB_SLUGS, UNLOCK_BY_ID, unlocksOf } from "./unlocks";
+import { COMP_SLUGS, isMilestone, justHolds } from "./milestones";
+import { SCRAPBOOK, bookHas, bookSince } from "./scrapbook";
 
 export type Op = ">=" | "<=" | ">" | "<" | "==";
 
@@ -22,12 +36,22 @@ export const FACT_NUMBERS = [
   "age", "season", "week", "clubApps", "fame", "reputation", "energy", "boss", "team", "fans",
   "starLevel", "moneyWeeks", "carTier", "divisionLevel", "lastRating", "lastGoals", "seasonGoals",
   "matchFitness", "overall",
+  // Story stages (28 Nov 2026): international caps.
+  "caps",
+  // The story world (job B, 28 Nov 2026): seasons in a row at this club (1 in your first), call-ups,
+  // international goals, Ballon d'Or wins.
+  "seasonsAtClub", "callUps", "intlGoals", "ballonDor",
 ] as const;
 export type FactNumber = (typeof FACT_NUMBERS)[number];
-export const FACT_FLAGS = ["lastLost", "lastWon", "injured", "hasPartner", "captain"] as const;
+export const FACT_FLAGS = ["lastLost", "lastWon", "injured", "hasPartner", "captain", "europe",
+  // The story world (job B): the last or next match is a derby; in this summer's tournament squad; at one of the 26 hook clubs.
+  "derby", "inTournament", "clubTop26"] as const;
 export type FactFlag = (typeof FACT_FLAGS)[number];
 export const OWNABLE = ["car", "horse", "house"] as const;
-export const PERSON_NUMBERS = ["bond", "respect", "grudge", "age", "overall", "goals"] as const;
+export const PERSON_NUMBERS = ["bond", "respect", "grudge", "age", "overall", "goals",
+  // Story shapes (job L, 28 Nov 2026): whole seasons since you first met him (`kitman.known>=3`), and how
+  // many memory lines he keeps about you (`kitman.memories>=2`). Read from the people memory.
+  "known", "memories"] as const;
 export type PersonNumber = (typeof PERSON_NUMBERS)[number];
 
 export interface LifeFacts {
@@ -36,6 +60,12 @@ export interface LifeFacts {
   owns: Record<(typeof OWNABLE)[number], boolean>;
   /** Your position (samePosition). */
   position: string;
+  /** The story world (job B): your club's slug, every club you have played for, the last and next
+   *  match's opponents (slugs), and your trophies as [competition words, club slug]. */
+  club: string;
+  clubsEver: string[];
+  opponents: string[];
+  trophies: [string[], string][];
 }
 
 /** A team-mate (or any person) as the conditions see him. */
@@ -48,6 +78,8 @@ export interface PersonView {
   position?: string;
   isNew: boolean;
   veteran: boolean;
+  /** Whole seasons since you first met (facts.ts personView; undefined = never met). */
+  known?: number;
 }
 
 export interface CondCtx {
@@ -95,9 +127,18 @@ type Atom =
   | { t: "roll"; op: Op; v: number }
   | { t: "said"; tag: string }
   | { t: "promise"; id: string }
+  | { t: "kept"; id: string; broke: boolean }
   | { t: "sameClub" }
   | { t: "act"; what: "won" | "lost" | "abandoned" }
   | { t: "v2cmp"; l: V2Val; op: Op; r: V2Val }
+  | { t: "ended"; arc: string; ends: string[] }
+  | { t: "club"; which: "club" | "everClub" | "opponent"; slug: string }
+  | { t: "won"; comp: string; op: Op; v: number }
+  | { t: "wonAt"; comp: string; slug: string }
+  | { t: "has"; id: string }
+  | { t: "book"; tags: string[] }
+  | { t: "since"; tag: string; op: Op; v: number }
+  | { t: "just"; m: string }
   | { t: "and"; parts: AtomN[] };
 type AtomN = { neg: boolean; a: Atom };
 type PAtom =
@@ -172,8 +213,13 @@ function splitTop(src: string, sep: string): string[] {
 function parseV2(s: string, neg: boolean): AtomN | string | null {
   let m = /^said:([a-z0-9-]+)$/.exec(s);
   if (m) return { neg, a: { t: "said", tag: m[1] } };
+  m = /^ended\(([a-z0-9-]+)(?::([a-z0-9|-]+))?\)$/.exec(s);
+  if (m) return { neg, a: { t: "ended", arc: m[1], ends: m[2] ? m[2].split("|").filter(Boolean) : [] } };
   m = /^promise\(([a-z0-9-]+)\)$/.exec(s);
   if (m) return { neg, a: { t: "promise", id: m[1] } };
+  // Story shapes (job L): a promise from any story, kept or broken (life.promises keeps the last 20).
+  m = /^(kept|broke)\(([a-z0-9-]+)\)$/.exec(s);
+  if (m) return { neg, a: { t: "kept", id: m[2], broke: m[1] === "broke" } };
   if (s === "sameClub" || s === "sameClub(arc.start)") return { neg, a: { t: "sameClub" } };
   m = /^activity\.(won|lost|abandoned)$/.exec(s);
   if (m) return { neg, a: { t: "act", what: m[1] as "won" | "lost" | "abandoned" } };
@@ -183,6 +229,34 @@ function parseV2(s: string, neg: boolean): AtomN | string | null {
   const l = v2Val(s.slice(0, o.index)), r = v2Val(s.slice(o.index + o[1].length));
   if (!l || !r) return `unknown story condition "${s}"`;
   return { neg, a: { t: "v2cmp", l, op: o[1] as Op, r } };
+}
+
+/** The story world's words (job B, 28 Nov 2026). null = not one of them. */
+function parseWorld(s: string, neg: boolean): AtomN | string | null {
+  let m = /^(club|everClub|opponent):([a-z0-9-]+)$/.exec(s);
+  if (m) return ALL_CLUB_SLUGS.has(m[2]) ? { neg, a: { t: "club", which: m[1] as "club" | "everClub" | "opponent", slug: m[2] } } : `unknown club "${m[2]}" in "${s}" (a slug of a club in lib/star/clubs.ts, e.g. manchester-united)`;
+  m = /^won\(([a-z0-9-]+)\)\s*(?:(>=|<=|==|>|<)\s*(\d+))?$/.exec(s);
+  if (m) return COMP_SLUGS.includes(m[1]) ? { neg, a: { t: "won", comp: m[1], op: (m[2] as Op) ?? ">=", v: m[3] !== undefined ? Number(m[3]) : 1 } } : `unknown competition "${m[1]}" in "${s}" (one of: ${COMP_SLUGS.join(", ")})`;
+  m = /^wonAt\(([a-z0-9-]+),\s*([a-z0-9-]+)\)$/.exec(s);
+  if (m) {
+    if (!COMP_SLUGS.includes(m[1])) return `unknown competition "${m[1]}" in "${s}"`;
+    return ALL_CLUB_SLUGS.has(m[2]) ? { neg, a: { t: "wonAt", comp: m[1], slug: m[2] } } : `unknown club "${m[2]}" in "${s}"`;
+  }
+  m = /^has\(([a-z0-9-]+)\)$/.exec(s);
+  if (m) return UNLOCK_BY_ID.has(m[1]) ? { neg, a: { t: "has", id: m[1] } } : `unknown unlock "${m[1]}" in "${s}" (the ids are in lib/star/life/unlocks.ts)`;
+  m = /^book\((.+)\)$/.exec(s);
+  if (m) {
+    const tags = tagList(m[1]);
+    if (!tags) return `bad tag list in "${s}"`;
+    const unknown = tags.find((t) => !SCRAPBOOK[t]);
+    return unknown ? `unknown scrapbook tag "${unknown}" in "${s}" (add it to lib/star/life/book/scrapbook.json)` : { neg, a: { t: "book", tags } };
+  }
+  m = /^since\('([a-z0-9-]+)'\)\s*(>=|<=|==|>|<)\s*(\d+)$/.exec(s);
+  if (m) return SCRAPBOOK[m[1]] ? { neg, a: { t: "since", tag: m[1], op: m[2] as Op, v: Number(m[3]) } } : `unknown scrapbook tag "${m[1]}" in "${s}" (add it to lib/star/life/book/scrapbook.json)`;
+  m = /^just\(([a-z0-9:-]+)\)$/.exec(s);
+  if (m) return isMilestone(m[1]) ? { neg, a: { t: "just", m: m[1] } } : `unknown milestone "${m[1]}" in "${s}" (birthday, star-level, new-club, first-call-up, call-up, trophy, trophy:<competition>, promoted, relegated)`;
+  if (/^(club|everClub|opponent|won|wonAt|has|book|since|just)\b/.test(s) && !/^[a-zA-Z]+(>=|<=|==|>|<)/.test(s)) return `badly written story-world condition "${s}"`;
+  return null;
 }
 
 function parseAtom(raw: string): AtomN | string {
@@ -198,6 +272,8 @@ function parseAtom(raw: string): AtomN | string {
   if (neg) s = s.slice(1).trim();
   const v2 = parseV2(s, neg);
   if (v2) return v2;
+  const w = parseWorld(s, neg);
+  if (w) return w;
   if (s === "minigame.won" || s === "minigame.lost") return { neg, a: { t: "mini", won: s === "minigame.won" } };
   if ((FACT_FLAGS as readonly string[]).includes(s)) return { neg, a: { t: "flag", key: s as FactFlag } };
   let m = /^owns:([a-z]+)$/.exec(s);
@@ -280,6 +356,47 @@ export function tagsIn(src: string): string[] {
   return out;
 }
 
+/** The stories (and endings) a condition waits on: [arc id, endings ([] = any)]. The checker makes
+ *  sure each is a real story that can end that way. */
+export function endedIn(src: string): [string, string[]][] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: [string, string[]][] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "ended") out.push([a.arc, a.ends]); } };
+  walk(p);
+  return out;
+}
+
+/** The promises a condition reads with kept(id) / broke(id) (the checker makes sure a story makes them). */
+export function promisesIn(src: string): string[] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: string[] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "kept") out.push(a.id); } };
+  walk(p);
+  return out;
+}
+
+/** The people numbers a condition reads on a cast slot ([slot, number]), e.g. ["kitman", "known"]. */
+export function slotNumbersIn(src: string): [string, PersonNumber][] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: [string, PersonNumber][] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "slotNum") out.push([a.slot, a.key]); } };
+  walk(p);
+  return out;
+}
+
+/** The life flags a condition reads (the checker makes sure something sets them). */
+export function flagsIn(src: string): string[] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: string[] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "lifeFlag") out.push(a.name); } };
+  walk(p);
+  return out;
+}
+
 export function hasMemory(rec: { m: [string, number, number][] } | undefined, tags: string[]): boolean {
   return !!rec && rec.m.some(([t]) => tags.includes(t));
 }
@@ -289,7 +406,8 @@ export function personHolds(p: PersonView, c: PAtomN, you: string): boolean {
   let v: boolean;
   if (a.t === "pnum") {
     const n = a.key === "bond" ? p.rec.b : a.key === "respect" ? p.rec.r : a.key === "grudge" ? p.rec.g
-      : a.key === "age" ? p.age : a.key === "overall" ? p.overall : p.goals;
+      : a.key === "age" ? p.age : a.key === "overall" ? p.overall : a.key === "known" ? p.known
+      : a.key === "memories" ? p.rec.m.length : p.goals;
     v = typeof n === "number" && cmp(n, a.op, a.v);
   } else if (a.t === "pmem") v = hasMemory(p.rec, a.tags);
   else if (a.t === "samePosition") v = !!p.position && p.position === you;
@@ -332,7 +450,20 @@ function atomHolds(x: AtomN, ctx: CondCtx): boolean {
     case "and": v = a.parts.every((p) => atomHolds(p, ctx)); break;
     case "said": v = !!ctx.v2?.talk?.said.includes(a.tag); break;
     case "promise": v = !!ctx.v2?.promise?.(a.id); break;
+    case "kept": v = (ctx.life.promises ?? []).some((p) => p.id === a.id && p.st === (a.broke ? "broken" : "kept")); break;
+    case "ended": { const d = runIn(ctx.life, a.arc)?.done; v = !!d && (!a.ends.length || a.ends.includes(d)); break; }
     case "sameClub": v = !ctx.v2?.arc || ctx.v2.arc.club === ctx.v2.club; break;
+    case "club": {
+      const f = ctx.facts;
+      v = a.which === "club" ? f.club === a.slug : a.which === "everClub" ? f.clubsEver.includes(a.slug) : f.opponents.includes(a.slug);
+      break;
+    }
+    case "won": v = cmp(ctx.facts.trophies.filter(([cs]) => cs.includes(a.comp)).length, a.op, a.v); break;
+    case "wonAt": v = ctx.facts.trophies.some(([cs, club]) => cs.includes(a.comp) && club === a.slug); break;
+    case "has": v = unlocksOf(ctx.life).has(a.id); break;
+    case "book": v = bookHas(ctx.life, a.tags, nowOf(ctx)); break;
+    case "since": { const n = bookSince(ctx.life, a.tag, nowOf(ctx)); v = n !== undefined && cmp(n, a.op, a.v); break; }
+    case "just": v = justHolds(ctx.life, a.m, nowOf(ctx), ctx.facts.trophies); break;
     case "act": { const x = ctx.v2?.activity; v = !!x && (a.what === "abandoned" ? x.abandoned : a.what === "won" ? x.won && !x.abandoned : !x.won && !x.abandoned); break; }
     case "v2cmp": {
       const l = v2Read(a.l, ctx), r = v2Read(a.r, ctx);
@@ -343,6 +474,19 @@ function atomHolds(x: AtomN, ctx: CondCtx): boolean {
     }
   }
   return x.neg ? !v : v;
+}
+
+/** The life week the conditions are read in (people.ts lifeWeek: 50 to a season). */
+const nowOf = (ctx: CondCtx) => (ctx.facts.num.season - 1) * 50 + ctx.facts.num.week;
+
+/** The scrapbook tags a condition reads (book('x'), since('x')): the checker makes sure a story writes them. */
+export function bookTagsIn(src: string): string[] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: string[] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "book") out.push(...a.tags); if (a.t === "since") out.push(a.tag); } };
+  walk(p);
+  return out;
 }
 
 /** A story value (undefined when there is no story to read). */

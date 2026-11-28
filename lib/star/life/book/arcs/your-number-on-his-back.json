@@ -1,0 +1,759 @@
+{
+ "id": "arc-your-number-on-his-back",
+ "title": "Your number on his back",
+ "owner": "kid",
+ "summary": "Your last seasons. The lad you showed how you did it has your place, and now he wants your number for when you go. You said you'd tell the kit man yourself. His mum writes. A season on, his first goal in it.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the lad who took your place",
+   "kit man"
+  ],
+  "tone": [
+   "warm",
+   "proud"
+  ]
+ },
+ "start": {
+  "chance": 0.08,
+  "careers": 0.5,
+  "tier": "uncommon",
+  "stage": "last-seasons",
+  "when": [
+   "ended(arc-the-young-lad)",
+   "age>=33",
+   "age<=37"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "kid",
+   "pick": "squad",
+   "where": [
+    "age<=22"
+   ],
+   "order": "bond-desc"
+  },
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "told": 0,
+  "mum": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "his-number-now",
+   "title": "His number now",
+   "text": "The lad who took your place scored his first goal in your number and ran to find you."
+  },
+  {
+   "id": "earned-it",
+   "title": "Earned it",
+   "text": "You told the lad to earn your number. He did, and nobody had to ask you."
+  },
+  {
+   "id": "the-wiped-board",
+   "title": "The wiped board",
+   "text": "You promised the lad your number and never told the kit man. The board got wiped."
+  },
+  {
+   "id": "not-while-im-here",
+   "title": "Not while I'm here",
+   "text": "You wouldn't give the lad your number. He wears another one, and remembers."
+  }
+ ],
+ "promises": {
+  "p-kitman": {
+   "id": "p-kitman",
+   "to": "kid",
+   "text": "Tell the kit man your number is the lad's",
+   "due": {
+    "weeks": [
+     0,
+     4
+    ]
+   },
+   "keptBy": {
+    "beat": "nb-1b-kit-room",
+    "ends": [
+     "tell"
+    ]
+   },
+   "dueText": "Before the numbers are done",
+   "kept": {
+    "text": "You said you'd tell the kit man yourself, and there's a box round his name on the board.",
+    "npc": [
+     {
+      "slot": "kid",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the lad you'd sort your number with the kit man.",
+    "npc": [
+     {
+      "slot": "kid",
+      "bond": -8,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kid",
+      "tag": "never-told-the-kit-man",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "nb-1-ask",
+   "title": "Your number",
+   "n": 1,
+   "event": {
+    "id": "arc-nb-1-ask",
+    "title": "Your number",
+    "category": "club",
+    "place": "compound:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{kid.name} has been in your place in the side most weeks since the spring. {if mem(kid,'showed-me-how-he-did-it')}You showed him how you did things, and he learned it all, faster than you'd like.{/if}",
+     "He's hovering by your peg with his boots in his hand, the way he did the first time he asked you something."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "kid",
+       "say": [
+        "\"When you go. I know you're not going yet. But when you go. Could I have your number? I've asked nobody else. I wanted to ask you first.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"It's yours. I'll tell the kit man myself.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-kitman"
+        },
+        {
+         "id": "earn",
+         "label": "\"Earn it. Then ask me again.\"",
+         "tone": "honest",
+         "end": "earn"
+        },
+        {
+         "id": "no",
+         "label": "\"Not while I'm still here, son.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "He goes red to the ears. \"I'll look after it.\" He says it like you've lent him your car.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "said-i-could-have-his-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        }
+       }
+      ],
+      "earn": [
+       {
+        "text": "\"Fair.\" He nods four times. You hear him running extra laps at the end of training all week.",
+        "npc": [
+         {
+          "slot": "kid",
+          "respect": 6,
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "told-me-to-earn-it",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "earn"
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Course. Sorry.\" He goes back to his own peg. He doesn't ask you anything for a month.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "wouldnt-give-me-his-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=22"
+      ],
+      "order": "bond-desc"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "The lad who took your place wants a word"
+  },
+  {
+   "id": "nb-1b-kit-room",
+   "title": "The kit room",
+   "after": {
+    "beat": "nb-1-ask",
+    "weeks": [
+     0,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-nb-1b-kit-room",
+    "title": "The kit room",
+    "category": "club",
+    "place": "compound:kit-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.path=='yes'"
+     ]
+    },
+    "setup": [
+     "The kit room. {kitman.name} is doing the squad numbers for next season on a whiteboard with a marker that's nearly dead."
+    ],
+    "choices": [
+     {
+      "id": "tell",
+      "label": "\"When I go, my number's his. Write it down.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "{kitman.short} writes the lad's name next to your number, small, in the corner, and draws a box round it. \"Done. Nobody touches that.\"",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "promised-his-number-to-the-lad",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "later",
+      "label": "Leave it. There's time.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "There's not as much time as you think. The board gets wiped at the end of the season.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": 0
+         }
+        },
+        "promiseBroken": [
+         "p-kitman"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=22"
+      ],
+      "order": "bond-desc"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "You said you'd tell the kit man yourself"
+  },
+  {
+   "id": "nb-2-letter",
+   "title": "His mum's letter",
+   "after": {
+    "beat": "nb-1-ask",
+    "weeks": [
+     3,
+     8
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-nb-2-letter",
+    "title": "His mum's letter",
+    "category": "teammates",
+    "place": "home",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A letter, handwritten, from {kid.short}'s mum.",
+     "{if mem(kid,'told-my-mum-i-was-good')}He told her what you said in your first season with him: that he was good. She's written it out, word for word, to show you she remembers.{/if}",
+     "{if arc.path=='yes'}She says he came home and told her about the number and then went and sat in the car for a bit.{/if}",
+     "{if book('my-number-on-the-lad')}It's the second time you've given your number away. You're getting soft.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "write",
+      "label": "Write back to her.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You write back on club paper. You tell her he listens, which is rarer than being good. She frames it, he tells you, which is mortifying for both of you.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "wrote-to-my-mum",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mum": 1
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Get his mum's number off him and ring her.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "She cries on the phone. You talk about his first boots. He finds out and doesn't speak to you all day out of pure embarrassment.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "rang-my-mum",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mum": 1
+         }
+        },
+        "cutscene": "cs-drive-call"
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Put it in a drawer. You'll answer it.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You don't answer it. He never mentions it. She would have liked a line.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mum": 0
+         }
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=22"
+      ],
+      "order": "bond-desc"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "A letter from the lad's mum"
+  },
+  {
+   "id": "nb-3-first-goal",
+   "title": "First goal in it",
+   "after": {
+    "beat": "nb-1-ask",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-nb-3-first-goal",
+    "title": "First goal in it",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "A season on. New shirts, new numbers.",
+     "{if arc.told==1}{kitman.short}'s whiteboard had a box round it all year. Your number came out of the box with his name on.{/if}",
+     "{if arc.path=='no'}He's got a different number. He scored today anyway, and he didn't look over at you.{/if}",
+     "{if !arc.path=='no'}He scores with his left foot from the edge of the box and runs, not to the corner, but to find you.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "hug",
+      "label": "Meet him halfway.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.told==1",
+        "text": "He nearly knocks you over. The photo's everywhere by tea time: two numbers, one shirt's worth of history. His mum buys three copies of the paper.",
+        "effects": {
+         "team": 6,
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 10
+         },
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "scored-first-in-his-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-number-now"
+        },
+        "book": {
+         "tag": "number-handed-on",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "kid",
+          "line": "\"Fifth goal in your number. Mum's keeping count. So am I. {kid.signoff}\""
+         }
+        }
+       },
+       {
+        "if": "arc.path=='yes'",
+        "text": "He finds you. He's in his old number, because the board got wiped and nobody remembered. He doesn't mind, he says. He minds.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         },
+         {
+          "slot": "kitman",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "nobody-remembered-the-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-wiped-board"
+        }
+       },
+       {
+        "if": "arc.path=='earn'",
+        "text": "He earned it. The kit man gave it to him on merit in pre-season and you weren't asked. That was right. He runs to you anyway.",
+        "effects": {
+         "team": 5,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "earned-his-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "earned-it"
+        },
+        "book": "number-handed-on"
+       },
+       {
+        "text": "You clap from where you are. He sees, and gives you half a nod. It'll do. It'll have to.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "got-half-a-nod",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "not-while-im-here"
+        }
+       }
+      ]
+     },
+     {
+      "id": "bench",
+      "label": "Stay on the bench and let him have it.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.told==1 || arc.path=='earn'",
+        "text": "You stay sat. He finds you anyway, on the bench, and jumps on you in front of the dugout. The fourth official books him. Worth it.",
+        "effects": {
+         "team": 4,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "scored-first-in-his-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-number-now"
+        },
+        "book": "number-handed-on"
+       },
+       {
+        "if": "arc.path=='yes'",
+        "text": "You stay sat. He doesn't come. He's in his old number. Somebody wiped a whiteboard.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "nobody-remembered-the-number",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-wiped-board"
+        }
+       },
+       {
+        "text": "You stay sat. So does he, after, in the dressing room, at the other end. He's got a different number and a long memory.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "different-number",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "not-while-im-here"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=22"
+      ],
+      "order": "bond-desc"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "A season on, he's wearing your number",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

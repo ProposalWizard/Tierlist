@@ -41,6 +41,59 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Nov 2026 — our trophies, feet on the grass, a Continue with depth (Harry, main menu feedback)
+- **"Remember to use our trophies and not real life ones."** Always use Knowitball's own trophy designs, never
+  real-life trophies (Harry, 28 Nov 2026). Our designs are the trophy cabinet's shapes made in code
+  (`lib/star/home3d/trophyGeo.ts`: cup, jug, ball, globe, boot, plaque, star; which trophy is which shape and
+  metal: `lib/star/home3d/trophies.ts` trophyShape / trophyMetal). Flat: `components/star/menu/OurTrophy.tsx`;
+  held in 3D: a cut-scene prop with `design` (props3d.ts). The photo set in `public/star/trophies/`
+  (`trophyArt`, `TrophyImage`) is real-world shapes: do not use it on anything new. (Older screens still use it:
+  they move over when next touched.)
+- **"Not all of them are feet on the grass, a few of them are good."** A figure standing in a scene stands ON the
+  ground line with a contact shadow, at a believable size next to what is beside it, never floating over the
+  stands. Read the foot line off the picture (its lowest solid pixel), never a guessed offset; place the
+  background by its own grass line so there is pitch under the feet on every tier and phone height.
+- **"I think the continue doesn't rlly fit the aesthetic of everything else, should have some depth. It's close."**
+  Buttons over a rich lit scene get depth in the title's gold-trophy style: a bevelled gold frame with a lit
+  top edge, an inner shadow, a raised gold bar on a lip, a few px of thickness and a soft shadow onto the scene,
+  a shine on press. Not gaudy, still readable. Three options were shown (A bevelled frame, B tilted plate,
+  C trophy plaque); A was built. Load / New career / Settings match it.
+
+### 28 Nov 2026 — the opening, then Tap to start, then a main menu that matches your career (Harry, 14:05)
+- **"Yes that intro is great [the app icon's motion graphic], then click to get into
+  the main menu with load/play etc. … I'd love a dynamic start screen that matches
+  where your career is. Based on club/achievements."** The icon is the opening
+  (pick.ts FIRST_LOAD_LOOK); after its last beat it holds with "Tap to start"; the
+  menu (components/star/menu/) is in the intro's look (black to golden hour, Anton,
+  gold) over a scene read from the save: five tiers (no save = the icon's cup;
+  non-league or trial = a floodlit ground at dusk; Football League = a stadium at
+  golden hour; Premier League = the packed golden stadium; a Golden Ball = the
+  stadium at night with gold light), your club's colours (light, two banners,
+  scarves) and your trophies on a lit plinth. Data-driven, never per club.
+- (inferred, from the build brief) Continue is one tap into Home; the menu never
+  adds more than the one Tap to start; Back/Escape always gets out; no save =
+  New career is the gold button. Stills: scratchpad main-menu set.
+
+### 27 Nov 2026 — loading screens match where you are going (Harry, 22:3x)
+- **"Loading screens must match the section you're going into … several options
+  per section so it doesn't get old."** One system (components/star/loading/,
+  lib/star/loading/pick.ts): a match → the matchday programme ("the match day
+  programme": three covers built from the real fixture) or the tunnel in the
+  walk-out cut scene's look ("a cut-scene vibe if you use it as loading": no
+  input); a 3D place → keepie-uppies ("keepie-uppies look good") over a real still
+  of that place, several lights (day, sunset, night, rain, lamp, neon); training →
+  the coach's drill board; the award nights → the gala; the first load → the
+  game's opening. Never the same one twice in a row.
+- **Random quiz questions: "not sure that's gonna work."** Dropped.
+- **A plain moving bar: "that's dead."** Real progress only, shown quietly (a
+  small ring by the words), never a bar.
+- Waits are often 1–2 s: a screen must look finished at once and never need a
+  tap. Keepie-uppies keep themselves up; "Tap as it lands" is offered only after
+  4 s. (inferred from "waits are often too short to do an action")
+- **"Make sure the 3D looks really good if we do anything like that."** The
+  backdrops are stills of the game's own 3D, with the stand-in people taken out
+  (a figure in someone else's kit is not you); no live 3D runs while loading.
+
 ### 20 Nov 2026 — decision screens: all three, each for its job (Harry, 15:35)
 - **"I love the sims round bar to decide what to interact on and then the telltale
   for actual conversing … random events where the other person forces the

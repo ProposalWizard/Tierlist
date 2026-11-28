@@ -12,6 +12,7 @@ import { GAMEPLAY_SWITCHES, type GameplaySwitch } from "@/lib/star/gameplayVersi
 import { LOOK_ROWS, changedFromDefault, setLookRow, useLook, type LookRowId } from "@/lib/star/lookRows";
 import type { FullscreenSupport } from "./ImmersiveToggle";
 import { SegTabs } from "./screenKit";
+import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
 import { SetCard, SetNote, SetSection, SetToggle } from "./settingsKit";
 import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
@@ -117,16 +118,18 @@ function HomeScreenTip() {
 /** The first screen's switches: full screen, sound, 3D quality, skip the line-up, Full highlights rebuild. */
 export function QuickSwitches({ glow, fullscreen }: {
   glow: string;
-  fullscreen: { support: FullscreenSupport; on: boolean; onToggle: () => void };
+  /** Absent (the 3D phone's Settings app): no full-screen row. */
+  fullscreen?: { support: FullscreenSupport; on: boolean; onToggle: () => void };
 }) {
   const sfxNow = useSfxOn();
   const musicNow = useGameMusicOn();
   const vibrationNow = useVibrationOn();
+  const transitionsNow = useTransitionsOn();
   const [skipLineup, setSkipLineupState] = useState(() => getSkipLineup());
   const flipSkipLineup = () => { const next = !skipLineup; setSkipLineupState(next); setSkipLineup(next); };
   return (
     <SetCard tone={glow} className="px-3 py-1">
-      <FullScreenRow support={fullscreen.support} on={fullscreen.on} onToggle={fullscreen.onToggle} />
+      {fullscreen && <FullScreenRow support={fullscreen.support} on={fullscreen.on} onToggle={fullscreen.onToggle} />}
       <SetToggle label="Sound effects" on={sfxNow} onClick={() => { const on = !sfxNow; setSfxOn(on); if (on) sfx("ui-confirm"); }} />
       {/* Mikey, 21 Oct 2026: off by default; music for the home screens, matches and results (lib/star/gameMusic.ts). */}
       <SetToggle label="Game music" on={musicNow} onClick={() => setGameMusicOn(!musicNow)} />
@@ -134,6 +137,8 @@ export function QuickSwitches({ glow, fullscreen }: {
       <SetToggle label="Vibration" on={vibrationNow} onClick={() => setVibrationOn(!vibrationNow)} />
       <div className="border-b border-white/10 py-2.5"><Quality3dRow /></div>
       <SetToggle label="Skip the line-up" on={skipLineup} onClick={flipSkipLineup} />
+      {/* Harry, 28 Nov 2026: tiny cut scenes between 3D places (lib/star/transitions). Off until he has seen them pass. */}
+      <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} />
       {/* Harry, 20 Oct 2026: a toggle with a "?", on the first screen (also in the match's ⚙ and before kick-off). */}
       <div className="py-2.5"><FhrSwitchRow /></div>
     </SetCard>

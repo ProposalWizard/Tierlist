@@ -15,7 +15,17 @@
   ]
  },
  "start": {
-  "chance": 0.2
+  "chance": 0.0061,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "established",
+  "when": [
+   "age>=22",
+   "age<=29"
+  ]
+ },
+ "shape": {
+  "kind": "slow-burn"
  },
  "cast": [
   {
@@ -35,7 +45,8 @@
   "shirt": "none",
   "feel": "none",
   "ally": 0,
-  "fed": 0
+  "fed": 0,
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -103,6 +114,8 @@
   {
    "id": "n9-1-shirt",
    "title": "The number nine",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-n9-1-shirt",
@@ -651,8 +664,141 @@
    "hint": "The other striker wants the nine"
   },
   {
+   "id": "n9-1d-deep",
+   "title": "The car home",
+   "stage": "3d",
+   "after": {
+    "beat": "n9-1-shirt",
+    "weeks": [
+     4,
+     12
+    ]
+   },
+   "event": {
+    "id": "arc-n9-1d-deep",
+    "title": "The car home",
+    "category": "teammates",
+    "place": "club:bus-stop",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training",
+      "driving"
+     ]
+    },
+    "setup": [
+     "Rain, a Tuesday. {mate.name}'s car has a flat and he's at the bus stop outside the training ground in his club coat."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "mate",
+       "say": [
+        "He sees your car slow down and looks the other way."
+       ],
+       "replies": [
+        {
+         "id": "lift",
+         "label": "Pull in and open the door.",
+         "tone": "kind",
+         "end": "lift"
+        },
+        {
+         "id": "horn",
+         "label": "Beep the horn and drive past.",
+         "tone": "reckless",
+         "end": "horn"
+        },
+        {
+         "id": "drive",
+         "label": "Keep driving.",
+         "tone": "cold",
+         "end": "drive"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "lift": [
+       {
+        "text": "Forty minutes in traffic. You talk about everything but the shirt. At his door he says, \"Cheers, nine.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "gave-me-a-lift-in-the-rain",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "lift"
+         }
+        }
+       }
+      ],
+      "horn": [
+       {
+        "text": "In the mirror he gives you a finger, and nearly laughs.",
+        "npc": [
+         {
+          "slot": "mate",
+          "grudge": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "horn"
+         }
+        }
+       }
+      ],
+      "drive": [
+       {
+        "text": "He gets the bus.",
+        "arc": {
+         "set": {
+          "deep": "drive"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "where": [
+       "samePosition"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   },
+   "hint": "The other striker needs a lift home"
+  },
+  {
    "id": "n9-2-gaffer",
    "title": "The gaffer on the nine",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "n9-1-shirt",
     "weeks": [
@@ -808,6 +954,7 @@
   {
    "id": "n9-2b-scored",
    "title": "Off the mark",
+   "stage": "3d",
    "after": {
     "objective": "o-n9-three"
    },
@@ -902,6 +1049,8 @@
   {
    "id": "n9-2c-blank",
    "title": "Three blanks",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "objective": "o-n9-three"
    },
@@ -993,6 +1142,8 @@
   {
    "id": "n9-3-ankle",
    "title": "His comeback",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "n9-1-shirt",
     "seasons": [
@@ -1018,7 +1169,9 @@
     },
     "setup": [
      "{mate.name} has been out for nine weeks with his ankle. He's on pitch two with a bag of balls, on his own, in a protective boot on the bad foot.",
-     "{if arc.feel=='sour'}You haven't said much to each other since the nine.{/if}"
+     "{if arc.feel=='sour'}You haven't said much to each other since the nine.{/if}",
+     "{if arc.deep=='lift'}He still calls you \"nine\" when nobody's listening.{/if}",
+     "{if arc.deep=='horn'}He hasn't forgotten the horn.{/if}"
     ],
     "talk": {
      "start": "a1",
@@ -1287,7 +1440,8 @@
           "tag": "wouldnt-feed-him",
           "strength": 2
          }
-        ]
+        ],
+        "snub": "mate"
        }
       ],
       "refused-hard": [
@@ -1310,7 +1464,8 @@
           "strength": 3
          }
         ],
-        "noteSquad": "refused-to-help-the-injured-lad"
+        "noteSquad": "refused-to-help-the-injured-lad",
+        "snub": "mate"
        }
       ]
      }
@@ -1333,6 +1488,7 @@
   {
    "id": "n9-4-office",
    "title": "Two up top",
+   "stage": "3d",
    "after": {
     "beat": "n9-3-ankle",
     "weeks": [
@@ -1532,6 +1688,7 @@
   {
    "id": "n9-5-leaving",
    "title": "He's leaving",
+   "stage": "3d",
    "after": {
     "beat": "n9-3-ankle",
     "seasons": [
@@ -1696,6 +1853,7 @@
   {
    "id": "n9-6-parcel",
    "title": "A parcel at the door",
+   "stage": "phone",
    "after": {
     "beat": "n9-5-leaving",
     "seasons": [
@@ -1756,7 +1914,8 @@
         ],
         "arc": {
          "end": "brothers-in-arms"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        },
        {
         "text": "You go anyway. He sees you and looks away, then at full time he walks over and shakes your hand without a word.",
@@ -1780,7 +1939,8 @@
         ],
         "arc": {
          "end": "quiet-ending"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        }
       ]
      },
@@ -1800,7 +1960,9 @@
         ],
         "arc": {
          "end": "brothers-in-arms"
-        }
+        },
+        "snub": "mate",
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You read it twice and put it in the recycling.",
@@ -1815,7 +1977,9 @@
         ],
         "arc": {
          "end": "the-feud"
-        }
+        },
+        "snub": "mate",
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -1843,7 +2007,8 @@
         ],
         "arc": {
          "end": "brothers-in-arms"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "if": "arc.feel=='sour'",
@@ -1863,7 +2028,8 @@
         ],
         "arc": {
          "end": "the-feud"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "text": "It rings out. He texts later: \"Saw you rang. Busy week.\"",
@@ -1875,7 +2041,8 @@
         ],
         "arc": {
          "end": "quiet-ending"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }

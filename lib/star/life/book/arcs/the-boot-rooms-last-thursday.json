@@ -1,0 +1,599 @@
+{
+ "id": "arc-the-boot-rooms-last-thursday",
+ "title": "The last Thursday",
+ "owner": "kitman",
+ "summary": "Your last seasons. The old boot room comes down in the summer for a building made of glass. The kit man is doing one last Thursday, tea and toast and boots on the pipes, and a box for the new place: everyone puts one thing in. A season on, the brass plate.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "kit man",
+   "groundsman"
+  ],
+  "tone": [
+   "warm",
+   "sad",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "last-seasons",
+  "when": [
+   "age>=33",
+   "age<=36"
+  ]
+ },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
+ "cast": [
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  },
+  {
+   "slot": "groundsman",
+   "pick": "groundsman"
+  }
+ ],
+ "vars": {
+  "coming": 0,
+  "thing": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "in-the-box",
+   "title": "In the box",
+   "text": "Something of yours is sealed in the wall of the new building, behind a brass plate, from the boot room's last Thursday."
+  },
+  {
+   "id": "the-shelf",
+   "title": "The shelf",
+   "text": "The kit man rigged a radiator shelf in the new building. Your boots dry on it, and the box in the wall has yours in."
+  },
+  {
+   "id": "not-on-the-plate",
+   "title": "Not on the plate",
+   "text": "You missed the boot room's last Thursday. Your name isn't on the brass plate."
+  }
+ ],
+ "promises": {
+  "p-thursday": {
+   "id": "p-thursday",
+   "to": "kitman",
+   "text": "Be at the boot room's last Thursday, with something for the box",
+   "due": {
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "keptBy": {
+    "beat": "br-2-thursday",
+    "ends": [
+     "boots",
+     "sheet",
+     "toast"
+    ]
+   },
+   "dueText": "Thursday, four o'clock",
+   "remind": "Last Thursday in the boot room is this week. Toast at four.",
+   "kept": {
+    "text": "You said you'd be there Thursday, and you brought something for the box.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": 6,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the kit man you'd be at the last Thursday.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": -10
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "said-hed-come-on-the-last-thursday",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "br-1-notice",
+   "title": "The notice",
+   "n": 1,
+   "event": {
+    "id": "arc-br-1-notice",
+    "title": "The notice",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A notice taped to the boot room door: the old block comes down in the summer for a new performance centre. Glass, a cryo chamber, a coffee machine that knows your name.",
+     "{kitman.name} is reading it with his glasses on his head, which means he's read it a few times.",
+     "{if mem(kitman,'a-hundred-on-the-door')}Your hundred is still written on the inside of this door, in his marker. They'll take that too.{/if}"
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "kitman",
+       "say": [
+        "\"Forty years of Thursdays in here. Tea, toast, boots on the pipes. Last Thursday's the one before they lock it. I'm doing a box for the new building. Everyone puts one thing in. Will you come?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll be there Thursday. I'll bring something.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-thursday"
+        },
+        {
+         "id": "maybe",
+         "label": "\"If I'm not at the physio. I'll try.\"",
+         "tone": "honest",
+         "end": "maybe"
+        },
+        {
+         "id": "no",
+         "label": "\"It's a room. They'll build a better one.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Toast's at four.\" He writes your name on the list on the back of the notice, under the groundsman's.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "coming": 1
+         }
+        }
+       }
+      ],
+      "maybe": [
+       {
+        "text": "\"Try, then.\" He doesn't write your name down. He writes a question mark.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "coming": 0
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "\"They will.\" He puts his glasses back on his nose and goes in. You hear him put the kettle on for one.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -6,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "said-its-just-a-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "coming": -1
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "There's a notice on the boot room door",
+   "cutscene": "cs-kit-room"
+  },
+  {
+   "id": "br-2-thursday",
+   "title": "The last Thursday",
+   "after": {
+    "beat": "br-1-notice",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-br-2-thursday",
+    "title": "The last Thursday",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Thursday, four o'clock. The pipes are on full for the last time. Toast on a plate, a big brown teapot, eight of the old lot squeezed in. {groundsman.name} has brought a bottle of something in a paper bag.",
+     "In the middle of the floor there's a metal box with a lid, and a label in capitals: BOOT ROOM. OPEN IN FIFTY YEARS."
+    ],
+    "choices": [
+     {
+      "id": "boots",
+      "label": "Put in your first-goal boots.",
+      "tone": "kind",
+      "requires": [
+       "book('first-goal-boots-at-auction')"
+      ],
+      "outcomes": [
+       {
+        "text": "The boots your dad won back at the auction. You put them in the box with the laces still done up. {kitman.short} goes very quiet and very busy with the teapot.",
+        "effects": {
+         "team": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "put-his-first-boots-in-the-box",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "thing": "boots"
+         }
+        },
+        "cutscene": "cs-kit-room"
+       }
+      ]
+     },
+     {
+      "id": "sheet",
+      "label": "Put in a team sheet from your first season.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "Creased, coffee-ringed, your name near the bottom in the subs. Everyone has to read it. The groundsman finds himself on it as a ball boy.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8
+         },
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "put-his-first-team-sheet-in",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "thing": "sheet"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "toast",
+      "label": "Put in a slice of toast. For the laugh.",
+      "tone": "reckless",
+      "outcomes": [
+       {
+        "text": "Toast, in a sandwich bag, labelled. The room cries laughing. In fifty years someone will open this and be very confused, which is the point.",
+        "effects": {
+         "team": 5
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6
+         },
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "put-toast-in-the-box",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "thing": "toast"
+         }
+        },
+        "cutscene": "cs-kit-room"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "You're at the physio. Don't go.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You're on the physio bed at four. You can hear them singing through two walls. The box gets sealed without you.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "missed-the-last-thursday",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "thing": "none"
+         }
+        },
+        "promiseBroken": [
+         "p-thursday"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "The boot room's last Thursday"
+  },
+  {
+   "id": "br-3-new-building",
+   "title": "The new building",
+   "after": {
+    "beat": "br-2-thursday",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-br-3-new-building",
+    "title": "The new building",
+    "category": "club",
+    "place": "compound:corridor",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. The new building is all glass and quiet. The coffee machine does know your name, and says it wrong.",
+     "{kitman.short} has been given a room with no pipes. He's put a radiator shelf up anyway, and your boots are drying on it."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Find where the box went.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "!arc.thing=='none'",
+        "text": "It's set into the wall by the door, behind a little brass plate. The plate says OLD BOOT ROOM, and lists the things inside. Yours is on it.",
+        "effects": {
+         "team": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "found-the-box-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-the-box"
+        },
+        "book": {
+         "tag": "boot-room-box",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "kitman",
+          "line": "\"Polished the brass plate today. Your name's still on it. Forty-nine years to go. {kitman.signoff}\""
+         }
+        },
+        "unlock": "old-boot-room"
+       },
+       {
+        "text": "It's set into the wall by the door, behind a brass plate. Your name's not on it. {kitman.short} says nothing about that, which is worse.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "not-on-the-plate",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "not-on-the-plate"
+        }
+       }
+      ]
+     },
+     {
+      "id": "pipes",
+      "label": "Ask him to show you how he rigged the radiator shelf.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "!arc.thing=='none'",
+        "text": "He shows you, very proud. It's two brackets and a plank. The new building's manager has asked him twice to take it down. He won't. Neither would you.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "liked-my-shelf",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-shelf"
+        },
+        "book": {
+         "tag": "boot-room-box",
+         "strength": 2
+        },
+        "unlock": "old-boot-room"
+       },
+       {
+        "text": "He shows you. It's a good shelf. He doesn't mention Thursday, and doesn't have to.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "missed-the-last-thursday",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "not-on-the-plate"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "A season on, the new building opens",
+   "look": {
+    "chip": "A season on"
+   }
+  }
+ ]
+}

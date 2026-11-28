@@ -17,6 +17,7 @@ import {
 } from "../../lib/star/sceneEdits/approval";
 import { editCamera, editFov, lensToFov, viewEdited, makeLightEditor } from "../../lib/star/sceneEdits/walkEdit";
 import { allMarks, keepScene, keptScenes, markTally, recipeId, type Recipe } from "../../lib/star/sceneEdits/kept";
+import { STORY_SCENES_INFO } from "../../lib/star/cutscene/storySceneIds";
 import { WHEN_PLAYS, EVENT_KINDS } from "../../lib/star/sceneEdits/whenPlays";
 import { cutsceneList, CUT_STILL_AT } from "../../lib/star/cutscene/sceneList";
 import { FIXTURES, FIXTURE_LIST } from "../../lib/star/cutscene/fixtures";
@@ -132,7 +133,7 @@ console.log(`generator callers in the career: ${callers.length ? callers.map((f)
   const ROOT2 = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
   const k = keepScene({ ...FIXTURES.goal(), id: "x" }, { kind: "scored", emotion: "joy", stakes: 0.8, intensity: 0.7, seed: 3 });
   const list = cutsceneList([k]);
-  ok(list.length === FIXTURE_LIST.length + 1, "the list is every hand-made scene plus every kept one");
+  ok(list.length === FIXTURE_LIST.length + STORY_SCENES_INFO.length + 1, "the list is every hand-made scene, every story scene, plus every kept one");
   ok(FIXTURE_LIST.every((f) => list.some((c) => c.id === f.id && c.kind === "hand")), "every hand-made scene is in the list");
   ok(list.some((c) => c.id === k.id && c.kind === "kept" && c.href.includes(`scene=${k.id}`)), "a kept scene is in the list and opens in the editor");
   for (const f of FIXTURE_LIST) {

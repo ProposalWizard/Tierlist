@@ -18,7 +18,10 @@ import type { CareerState } from "../types";
 import type { LifeActivity, LifeChoice, LifeEvent, TalkNode, TalkReply } from "./types";
 import { arcCtx, openBeat, playEnding, startNode, type ActivityResult, type BeatLive, type PlayOpts } from "./arcs";
 import { allHold, holds } from "./cond";
-import { cantPay, costText, lifeOf, type LiveEvent } from "./director";
+import { cantPay, cloneLife, costText, lifeOf, type LiveEvent } from "./director";
+import { arcById, beatOf } from "./arcBook";
+import { lifeWeek, meet, nudge, remember } from "./people";
+import { RING_BACK_WEEKS, RING_TAG, callerSlot, goneOutcome } from "./shapes";
 import { weekOfMoney, type FactOverride } from "./facts";
 import { fillLine } from "./text";
 import { actionsLeft } from "../week";
@@ -126,6 +129,45 @@ export function inviteAnswer(c: CareerState, b: BeatLive, answer: string, opts: 
   return { career: c, ended: playEnding(c, b, end, opts) };
 }
 
+/**
+ * Story shapes (job L): a phone story's first call or text. "answer" opens the talk as before (colder if
+ * you let it ring once already: the talk starts on a low mood). "ignore": a "back-worse" story rings again
+ * 2-4 weeks on (they remember, bond down); a "gone" story, or the second time, ends the let-it-ring way.
+ */
+export function ringAnswer(c: CareerState, b: BeatLive, answer: "answer" | "ignore", opts: PlayOpts): { career: CareerState; live?: BeatLive; ended?: ReturnType<typeof playEnding>; missed?: string } {
+  const arc = arcById(b.arc);
+  const beat = arc && beatOf(arc, b.beat);
+  const run = lifeOf(c).arcs?.[b.arc];
+  if (!arc || !beat || !run) return { career: c };
+  const rung = run.rg ?? 0;
+  if (answer === "answer") {
+    const live: BeatLive = { ...b, stage: b.event.entry?.kind === "invite" ? "invite" : b.event.talk ? "talk" : "card", mood: rung ? -1 : b.mood, note: rung ? "You let it ring last time" : b.note };
+    if (live.stage === "talk") live.node = startNode(c, live);
+    return { career: c, live };
+  }
+  const slot = callerSlot(arc, beat);
+  if (arc.shape?.ignored === "back-worse" && rung === 0) {
+    const life = cloneLife(lifeOf(c));
+    const r = life.arcs![b.arc];
+    const now = lifeWeek(c);
+    r.rg = 1;
+    delete r.f[beat.id];
+    if (r.last === beat.id) delete r.last;
+    r.s[beat.id] = now + RING_BACK_WEEKS[0] + (hashWeek(`${b.arc}|${now}`) % (RING_BACK_WEEKS[1] - RING_BACK_WEEKS[0] + 1));
+    const who = b.cast[slot];
+    if (who) {
+      const p = meet(life, who, now);
+      nudge(p, "b", -4);
+      p.m = remember(p.m, RING_TAG, now, 2);
+    }
+    return { career: { ...c, life }, missed: beat.event.template === "text-thread" ? "You left it on read. They will try again." : "You let it ring. They will try again." };
+  }
+  const o = goneOutcome(arc, beat);
+  return { career: c, ended: playEnding(c, { ...b, stage: "card" }, "@let-it-ring", opts, { choice: { id: "@let-it-ring", label: "", outcomes: [o] }, outs: [o] }) };
+}
+
+const hashWeek = (key: string) => { let h = 2166136261; for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0; return h; };
+
 /** What the invite's three answers cost, in words. */
 export function inviteChips(c: CareerState, b: BeatLive): Record<string, string> {
   const e = b.event.entry;
@@ -149,6 +191,39 @@ export function diceActivity(c: CareerState, b: BeatLive, act: LifeActivity, rng
     const from = typeof fw === "object" ? (holds(fw.if, arcCtx(c, b.arc, b)) ? fw.then : fw.else) : fw ?? "12m";
     const r = rollHundred((c.skills as unknown as Record<string, number> | undefined)?.technique ?? 50, rng, (Number.parseFloat(from) || 12) - 12);
     return { score: r.score, tens: r.tens, won: r.score >= 5, abandoned: false, byDice: true };
+  }
+  const sk = (c.skills as unknown as Record<string, number> | undefined) ?? {};
+  const p01 = (v: number) => Math.max(0.1, Math.min(0.9, v));
+  if (act.mode === "penalties") {
+    // Each kick: about three in four go in against a typical keeper (penaltyTaking.ts measured 76%).
+    // A story that knows he means to miss (dials.missIf, e.g. he took the money): the dice aim wide.
+    const k = act.dials.shots ?? act.dials.balls ?? 1;
+    const meansToMiss = !!act.dials.missIf && holds(act.dials.missIf, arcCtx(c, b.arc, b));
+    let score = 0;
+    for (let i = 0; i < k; i++) if (rng() < (meansToMiss ? 0.1 : p01(0.76 + ((sk.freeKick ?? 60) - 60) / 200))) score++;
+    return { score, tens: score * 10, won: score >= Math.ceil(k / 2), abandoned: false, byDice: true };
+  }
+  if (act.mode === "gym") {
+    // The board (gymBoard.ts): a strong man beats it more often.
+    const won = rng() < p01(0.35 + ((sk.power ?? 55) - 55) / 80);
+    return { score: won ? 1 : 0, tens: 0, won, abandoned: false, byDice: true };
+  }
+  if (act.mode === "two-touch") {
+    // Keep-ups: your count from your technique, hers rolled as on the pitch (keepUps.ts kidCount).
+    const you = Math.round(Math.max(3, Math.min(100, 8 + ((sk.technique ?? 55) - 30) * 0.9 + (rng() - 0.5) * 40)));
+    const kid = Math.round(18 + 44 * (rng() + rng()) / 2);
+    return { score: you, tens: 0, won: you > kid, abandoned: false, oppScore: kid, byDice: true };
+  }
+  if (act.mode === "karting") {
+    // The team day's race (lib/star/karting): first over the line against the squad's fastest. A clean line wins;
+    // the dice give it to you about two times in five, a little more with pace and vision (reading the line).
+    const won = rng() < p01(0.4 + ((sk.pace ?? 60) - 60) / 100 + ((sk.vision ?? 60) - 60) / 120);
+    return { score: won ? 1 : 0, tens: 0, won, abandoned: false, oppScore: won ? 1 : 2 + Math.floor(rng() * 3), byDice: true };
+  }
+  if (act.mode === "pace-sprint") {
+    // Forty metres: your pace against his, and the start (sprint.ts measured ~0.03 s per pace point).
+    const won = rng() < p01(0.45 + ((sk.pace ?? 60) - 60) / 40);
+    return { score: won ? 1 : 0, tens: 0, won, abandoned: false, byDice: true };
   }
   const n = act.dials.balls ?? act.dials.shots ?? 10;
   const f = act.fallback ?? { stat: "technique" as const, target: 55 };
@@ -175,6 +250,14 @@ export function autoBeat(c0: CareerState, arcId: string, beatId: string, opts: P
   if (!o) return null;
   let c = o.career;
   let b = o.live;
+  if (b.stage === "ring") {
+    // The soak picks up about four calls in five (opts.answer "ignore" lets it ring).
+    const ans = opts.answer === "ignore" || (!opts.answer && opts.pick(5, ["answer", "answer", "answer", "answer", "ignore"]) === 4) ? "ignore" : "answer";
+    const r = ringAnswer(c, b, ans, opts);
+    if (r.ended) return { career: r.ended.career, end: "@let-it-ring" };
+    if (!r.live) return { career: r.career, end: "@missed" };
+    c = r.career; b = r.live;
+  }
   if (b.stage === "invite") {
     const ans = opts.answer ?? ["attend", "send-apologies", "ignore"][opts.pick(3, ["attend", "send-apologies", "ignore"])];
     const r = inviteAnswer(c, b, ans, opts);

@@ -72,6 +72,7 @@ import { loadGltfCached } from "./perf";
 import { FadeWeights, LocoPhase, locoWeights, type LocoLoop } from "./animBlend";
 import { footMark } from "./locomotion";
 import { withMeshopt } from "./meshopt";
+import { fitStride, strideKey, groundSpeedOf } from "./stride";
 import type { Person3D } from "../people3d";
 import { motionLook } from "../motionLook";
 
@@ -315,6 +316,8 @@ export function addClips(T: Three, p: Person3D, g: GLTF): string[] {
     for (const tr of c.tracks) {
       if (tr.name.endsWith(".position")) { const v = tr.values.slice(); for (let i = 0; i < v.length; i++) v[i] *= k; tr.values = v; }
     }
+    // the walks and runs fitted to this body: feet planted apart, its own ground speed (stride.ts)
+    if (p.root.children[0]) fitStride(T, p.root.children[0], p.bones, c, strideKey(p.meta, p.toonHead, p.prop));
     const a = p.mixer.clipAction(c);
     a.play();
     a.setEffectiveWeight(0);
@@ -412,10 +415,12 @@ export class ClipPlayer {
     if (this.current === name && (this.fw.current as unknown) === cur && !o.once && o.from === undefined && cur.loop === this.T.LoopRepeat) {
       cur.timeScale = o.speed ?? 1;
       this.onEnd = o.onEnd ?? null;
+      this.curAct = cur;
       return true;
     }
     const a = this.free(name);
     this.current = name;
+    this.curAct = a;
     this.once = !!o.once;
     this.onEnd = o.onEnd ?? null;
     a.enabled = true;
@@ -434,15 +439,21 @@ export class ClipPlayer {
   /** Seconds into the current clip. */
   time() {
     if (this.current === "loco") return this.members[0] ? this.members[0].a.time : 0;
-    return this.current ? this.actions[this.current].time : 0;
+    // the action actually playing: a copy when the same clip was still showing (a seat's held sit, then
+    // standing up = the same clip backwards); reading the original there froze the stand-up for good
+    return this.current ? (this.curAct ?? this.actions[this.current]).time : 0;
   }
+  private curAct: Act | null = null;
 
   /**
    * The loops loco() mixes (speeds at this body's size) and the standing clip
    * it fades to at a stop. Loops the body lacks are skipped.
    */
   setLoco(loops: LocoSpec[], idle: string | null = "idle") {
-    this.locoSpecs = loops.filter((l) => this.actions[l.name] && l.speed > 0).sort((x, y) => x.speed - y.speed);
+    // each loop at its own ground speed on THIS body when it was measured (stride.ts): the feet keep up exactly
+    this.locoSpecs = loops.filter((l) => this.actions[l.name] && l.speed > 0)
+      .map((l) => { const g = groundSpeedOf(this.actions[l.name].getClip()); return g && g > 0.2 ? { ...l, speed: g } : l; })
+      .sort((x, y) => x.speed - y.speed);
     this.locoIdle = idle && this.actions[idle] ? idle : null;
     this.members = [];
   }
@@ -537,7 +548,7 @@ export class ClipPlayer {
     });
     weights.forEach((w, a) => { a.setEffectiveWeight(w); this.shown.add(a); });
     if (this.current && this.current !== "loco" && this.once && this.onEnd) {
-      const a = this.actions[this.current];
+      const a = this.curAct ?? this.actions[this.current];
       if (a.time + dt >= a.getClip().duration - 1e-3) { const f = this.onEnd; this.onEnd = null; f(); }
     }
   }
