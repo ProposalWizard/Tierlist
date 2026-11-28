@@ -110,9 +110,39 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(/hold: settingsOpen \|\| hold \|\| curtainOn/.test(m3), "the match is held (clock, first tip) while its programme is up");
   const cur = src("components/star/loading/LoadingCurtain.tsx"), css = src("components/star/loading/curtain.css");
   check(/return curtainUp\(\)/.test(cur), "the loading screen says it is up");
-  check(!/lc-out|lc-new/.test(cur + css), "no fade in or out (a fading screen shows what is under it)");
+  // NO FLASH (Harry, 28 Nov 2026: "sometimes they flash up quickly"): no fade IN (opaque from its first frame);
+  // the fade OUT comes only after its 1.2 s, and tips stay held through it (curtainUp until the view is "none")
+  check(!/lc-new/.test(cur + css) && !/@keyframes lc-in[^}]*\}[^}]*\}\s*\.lc-root\s*\{[^}]*animation:\s*lc-in/.test(css), "no fade in");
+  check(/\.lc-root\.lc-out\s*\{[^}]*opacity: 0/.test(css) && /view === "fading" \? "lc-out"/.test(cur), "the fade out is the lc-out class, set only while fading");
+  check(/const showing = view !== "none"/.test(cur) && /if \(!showing\) return;\s*return curtainUp\(\)/.test(cur), "tips held while up and while it fades");
   check(/curtainUp\(\)/.test(src("app/star-dev/page.tsx")), "the first load's opening says it is up");
   check(/\.lc-root \{[^}]*background: #[0-9a-f]{6}/.test(css), "the screen has an opaque background");
+}
+
+// ── NO FLASH (lib/star/loading/noFlash.ts) ──
+{
+  const { curtainView, nextChange, NO_FLASH: N } = await import("../../lib/star/loading/noFlash");
+  // ready in 300 ms: never on the phone
+  for (let t = 0; t <= 3000; t += 10) check(curtainView({ t0: 0, shownAt: null, readyAt: 300 }, t) === "none", `ready at 300 ms: showed at ${t}`);
+  check(nextChange({ t0: 0, shownAt: null, readyAt: 300 }, 350) === null, "ready at 300 ms: nothing more to wait for");
+  // ready at 500 ms (just after it came up at 400): on until 1600, fading until 1900, then gone
+  const c = { t0: 0, shownAt: 400, readyAt: 500 };
+  check(curtainView(c, 399) === "none" && curtainView(c, 400) === "on", "comes up at 400 ms");
+  check(curtainView(c, 1599) === "on" && curtainView(c, 1600) === "fading" && curtainView(c, 1899) === "fading" && curtainView(c, 1900) === "none", "on 1.2 s at least, then a 0.3 s fade");
+  // every case: once up, on the phone at least minShown + fade
+  for (const ready of [410, 700, 1500, 2600, 5000]) {
+    const cc = { t0: 0, shownAt: N.delay, readyAt: ready };
+    let on = 0; for (let t = 0; t < 9000; t += 5) if (curtainView(cc, t) !== "none") on += 5;
+    check(on >= N.minShown + N.fade, `ready at ${ready}: up only ${on} ms`);
+    check(on <= Math.max(ready - N.delay, N.minShown) + N.fade + 10, `ready at ${ready}: held too long (${on} ms)`);
+  }
+  // still loading: stays on, nothing scheduled until news
+  check(curtainView({ t0: 0, shownAt: 400, readyAt: null }, 60_000) === "on" && nextChange({ t0: 0, shownAt: 400, readyAt: null }, 500) === null, "still loading: stays up");
+  // a transition clip over the phone (lib/star/transitions): the place's screen waits under it
+  const { transitionUp, transitionShowing, placeLoading, placeStillLoading } = await import("../../lib/star/loading/state");
+  const up = transitionUp(); check(transitionShowing(), "a clip says it is up"); up(); up(); check(!transitionShowing(), "a clip lifted (twice): none up");
+  const w = placeLoading(); check(placeStillLoading(), "a place loading is counted"); w(); w(); check(!placeStillLoading(), "and uncounted once");
+  check(/useTransitionUp\(\)/.test(fs.readFileSync(path.join(root, "components/star/loading/LoadingCurtain.tsx"), "utf8")), "the loading screen stays down under a clip");
 }
 
 if (problems.length) {

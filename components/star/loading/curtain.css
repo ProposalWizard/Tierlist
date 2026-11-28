@@ -339,3 +339,6 @@
   .lc-root *, .lc-root *::before, .lc-root *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .lc-kp-strip { animation: none !important; }
 }
+
+/* NO FLASH (28 Nov 2026, lib/star/loading/noFlash.ts): once up at least 1.2 s, then this fade out (0.3 s), never a blink */
+.lc-root.lc-out { opacity: 0; transition: opacity 300ms ease-in; pointer-events: none; }
