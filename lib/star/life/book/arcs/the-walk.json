@@ -218,7 +218,8 @@
           "respect": 4
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-park-walk"
        }
       ],
       "car": [
@@ -240,7 +241,8 @@
           "tag": "wouldnt-walk-the-hill",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -318,7 +320,8 @@
           "who": "legend",
           "line": "\"Did the walk this morning. They were asking after you at the bridge. {legend.signoff}\""
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -339,7 +342,8 @@
         },
         "promiseBroken": [
          "p-walk"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -408,7 +412,8 @@
          "set": {
           "pub": "signed"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ]
      },
@@ -523,7 +528,8 @@
          "tag": "walked-up-the-hill",
          "strength": 3
         },
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "You've never walked it. He tells you where to turn. At the bridge a man shouts your name and then his, louder. You get him to the top at ten to three.",
@@ -552,7 +558,8 @@
          "tag": "walked-up-the-hill",
          "strength": 3
         },
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -589,7 +596,8 @@
         "giveWords": [
          "{legend.short}'s scarf",
          "The scarf he walked the hill in for fifty years, framed on your wall."
-        ]
+        ],
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -619,7 +627,8 @@
         ],
         "arc": {
          "end": "the-car"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

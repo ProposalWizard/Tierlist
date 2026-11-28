@@ -17,7 +17,7 @@
  },
  "start": {
   "chance": 0.25,
-  "careers": 0.6,
+  "careers": 0.45,
   "tier": "uncommon",
   "stage": "any",
   "when": [
@@ -203,7 +203,8 @@
           "slot": "legend",
           "respect": 3
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -260,7 +261,7 @@
       "tone": "brave",
       "outcomes": [
        {
-        "chance": 0.4,
+        "chance": 0.35,
         "text": "You're first up. Lungs on fire. {legend.short} clicks the watch and writes the time on his hand. \"Not bad. I did it faster in boots.\"",
         "effects": {
          "team": 4,
@@ -283,7 +284,7 @@
         }
        },
        {
-        "chance": 0.4,
+        "chance": 0.45,
         "text": "Middle of the pack, then you go at the bend and hang on. Ninth. Nobody remembers ninth.",
         "effects": {
          "team": 2
@@ -422,7 +423,8 @@
          "set": {
           "paid": 1
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -500,7 +502,7 @@
       "tone": "kind",
       "outcomes": [
        {
-        "if": "mem(legend,'came-last-for-the-lad') || arc.paid==1",
+        "if": "mem(legend,'came-last-for-the-lad')",
         "text": "He shakes his head and sits in the other one, his back to the door, for the first time anybody can remember. He eats his fish and doesn't look round once.",
         "effects": {
          "team": 5
@@ -526,7 +528,8 @@
          "tag": "back-to-the-door",
          "strength": 3
         },
-        "unlock": "old-boot-room"
+        "unlock": "old-boot-room",
+        "cutscene": "cs-handshake"
        },
        {
         "if": "arc.place=='first'",
@@ -554,7 +557,62 @@
         "book": {
          "tag": "first-up-the-hill",
          "strength": 3
-        }
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "if": "arc.place=='middle'",
+        "text": "He takes your seat. \"Ta.\" He eats facing the door and asks how you got on. \"Ninth? Ninth's honest.\"",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-door-seat",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "middle-of-the-pack"
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "if": "arc.paid==1",
+        "text": "He shakes his head and sits in the other one, his back to the door, for the first time anybody can remember. He eats his fish and doesn't look round once.",
+        "effects": {
+         "team": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-with-my-back-to-the-door",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "back-to-the-door"
+        },
+        "book": {
+         "tag": "back-to-the-door",
+         "strength": 3
+        },
+        "unlock": "old-boot-room",
+        "cutscene": "cs-handshake"
        },
        {
         "if": "arc.place=='last'",
@@ -577,7 +635,8 @@
         ],
         "arc": {
          "end": "last-up"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He takes your seat. \"Ta.\" He eats facing the door and asks how you got on. \"Ninth? Ninth's honest.\"",
@@ -599,7 +658,8 @@
         ],
         "arc": {
          "end": "middle-of-the-pack"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -627,7 +687,8 @@
         "book": {
          "tag": "first-up-the-hill",
          "strength": 3
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "if": "arc.place=='last'",
@@ -654,7 +715,8 @@
         "book": {
          "tag": "last-up-the-hill",
          "strength": 3
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "He stands by the door with his fish and tells the shop you finished ninth, which he says is the most forgettable place in football.",
@@ -676,7 +738,8 @@
         ],
         "arc": {
          "end": "middle-of-the-pack"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      }

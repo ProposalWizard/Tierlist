@@ -259,7 +259,8 @@
           "tag": "shared-my-tin",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ],
       "cheeky": [
@@ -382,7 +383,8 @@
         "book": {
          "tag": "sweet-for-the-kitman",
          "strength": 3
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -404,7 +406,8 @@
         ],
         "promiseBroken": [
          "p-sweet"
-        ]
+        ],
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -527,7 +530,8 @@
           "who": "legend",
           "line": "\"Another debutant today. Took the lemon. Thought of you. {legend.signoff}\""
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -556,7 +560,8 @@
         ],
         "arc": {
          "end": "last-sweet"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },

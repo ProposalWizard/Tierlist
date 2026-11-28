@@ -193,7 +193,8 @@
           "bond": 5
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -212,7 +213,9 @@
           "strength": 2
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-drive-past",
+        "snub": "legend"
        }
       ]
      }
@@ -274,7 +277,8 @@
          "set": {
           "kitchen": 1
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -290,7 +294,8 @@
         },
         "promiseBroken": [
          "p-kitchen"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -364,7 +369,8 @@
         "book": {
          "tag": "borrowed-tea-towel",
          "strength": 3
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -383,7 +389,8 @@
           "night": "bag"
          }
         },
-        "book": "borrowed-tea-towel"
+        "book": "borrowed-tea-towel",
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -493,7 +500,8 @@
           "who": "legend",
           "line": "\"Wife dusted the tea towel today. Said it smelt of a dressing room. {legend.signoff}\""
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "You confess about the boot mark. He looks at it for a long while, then laughs till his wife comes in. \"That's the best thing that's happened to it.\" Back on the wall, mark and all.",
@@ -515,7 +523,8 @@
         ],
         "arc": {
          "end": "back-on-the-wall"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -549,7 +558,8 @@
          "end": "two-tea-towels"
         },
         "book": "borrowed-tea-towel",
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-hand-over"
        }
       ]
      },

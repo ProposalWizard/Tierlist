@@ -202,7 +202,8 @@
           "bond": 4,
           "respect": 3
          }
-        ]
+        ],
+        "cutscene": "cs-legend-handshake"
        }
       ]
      }
@@ -264,7 +265,8 @@
          "set": {
           "down": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -280,7 +282,8 @@
         },
         "promiseBroken": [
          "p-loft"
-        ]
+        ],
+        "cutscene": "cs-drive-call"
        }
       ]
      }
@@ -465,7 +468,8 @@
           "line": "\"Counted the crowd today. Didn't think about that ball once. {legend.signoff}\""
          }
         },
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-doorstep"
        },
        {
         "if": "arc.down==1",
@@ -492,7 +496,8 @@
          "end": "in-the-bin"
         },
         "book": "ball-in-the-bin",
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "He gets the bag to the bin and stops. \"Not yet. We haven't won one.\" The ball goes back in the loft.",
@@ -511,7 +516,8 @@
         ],
         "arc": {
          "end": "still-in-the-loft"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -586,7 +592,8 @@
         ],
         "arc": {
          "end": "still-in-the-loft"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

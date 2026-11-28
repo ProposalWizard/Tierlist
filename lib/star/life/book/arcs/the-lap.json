@@ -202,7 +202,8 @@
           "bond": 6
          }
         ],
-        "unlock": "old-boot-room"
+        "unlock": "old-boot-room",
+        "cutscene": "cs-legend-handshake"
        }
       ],
       "no": [
@@ -224,7 +225,8 @@
           "tag": "missed-my-lap",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -294,7 +296,8 @@
          "set": {
           "lapped": 1
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -316,7 +319,8 @@
         ],
         "promiseBroken": [
          "p-lap"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -526,7 +530,8 @@
           "who": "legend",
           "line": "\"Gate's open on the twelfth. Brick's in the same place. {legend.signoff}\""
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "You walk it with him this time. He doesn't say anything about last year. At the corner flag he takes your arm, and that's the answer.",
@@ -549,7 +554,8 @@
         "arc": {
          "end": "two-laps"
         },
-        "book": "lap-with-the-keeper"
+        "book": "lap-with-the-keeper",
+        "cutscene": "cs-park-walk"
        }
       ]
      },

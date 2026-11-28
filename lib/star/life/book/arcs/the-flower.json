@@ -194,7 +194,8 @@
           "bond": 6
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-legend-handshake"
        }
       ],
       "no": [
@@ -213,7 +214,9 @@
           "strength": 2
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-drive-past",
+        "snub": "legend"
        }
       ]
      }
@@ -278,7 +281,8 @@
          "set": {
           "shop": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -299,7 +303,8 @@
         },
         "promiseBroken": [
          "p-shop"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -513,7 +518,8 @@
           "line": "\"That carnation on Saturday was the worst yet. Thank you. {legend.signoff}\""
          }
         },
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -592,7 +598,8 @@
         ],
         "arc": {
          "end": "empty-lapel"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

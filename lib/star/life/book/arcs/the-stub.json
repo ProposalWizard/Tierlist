@@ -218,7 +218,8 @@
           "respect": 3
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-hand-over"
        }
       ],
       "no": [
@@ -238,7 +239,8 @@
           "strength": 2
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -318,7 +320,8 @@
         "book": {
          "tag": "touched-the-stub",
          "strength": 3
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -342,7 +345,8 @@
          "set": {
           "night": "lost"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -430,7 +434,8 @@
          "set": {
           "stub": "found"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You hand it back in its sandwich bag. He unfolds it, checks the seat number, folds it back. \"It's been further than I have now.\"",
@@ -444,7 +449,8 @@
          "set": {
           "stub": "back"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -465,7 +471,8 @@
         },
         "promiseBroken": [
          "p-stub"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }

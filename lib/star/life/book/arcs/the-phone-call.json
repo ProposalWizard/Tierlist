@@ -190,7 +190,8 @@
           "slot": "legend",
           "bond": 5
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ],
       "soft": [
@@ -220,7 +221,8 @@
           "tag": "stayed-out-of-the-call",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -480,7 +482,8 @@
           "line": "\"Dinner was terrible. He paid. Best night in forty years. {legend.signoff}\""
          }
         },
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -514,7 +517,8 @@
         "arc": {
          "end": "the-call"
         },
-        "book": "wear-tyne-call"
+        "book": "wear-tyne-call",
+        "cutscene": "cs-sofa-text"
        }
       ]
      },

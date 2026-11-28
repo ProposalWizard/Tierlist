@@ -240,7 +240,8 @@
           "bond": 4,
           "respect": 2
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ],
       "keep": [
@@ -268,7 +269,8 @@
          "tag": "clay-tray-cracked",
          "strength": 2
         },
-        "unlock": "old-boot-room"
+        "unlock": "old-boot-room",
+        "cutscene": "cs-kit-room"
        }
       ],
       "both": [
@@ -356,7 +358,8 @@
           "tag": "came-in-for-the-tray",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -375,7 +378,8 @@
         ],
         "promiseBroken": [
          "p-tray"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

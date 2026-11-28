@@ -217,7 +217,8 @@
           "slot": "legend",
           "bond": 5
          }
-        ]
+        ],
+        "cutscene": "cs-canteen"
        }
       ],
       "mam": [
@@ -444,7 +445,8 @@
           "slot": "legend",
           "bond": 3
          }
-        ]
+        ],
+        "cutscene": "cs-drive-call"
        }
       ]
      },
@@ -544,7 +546,8 @@
         "arc": {
          "end": "two-stories"
         },
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-canteen"
        },
        {
         "if": "arc.pen=='missed'",
@@ -573,7 +576,8 @@
         "book": {
          "tag": "derby-penalty-miss",
          "strength": 3
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "Off his ear. The whole ground went. His mother heard it with the windows shut. You know every word, and you mouth them with him.",
@@ -595,7 +599,8 @@
         ],
         "arc": {
          "end": "his-story-still"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -626,7 +631,8 @@
         ],
         "arc": {
          "end": "two-stories"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "if": "arc.pen=='missed'",
@@ -649,7 +655,8 @@
         ],
         "arc": {
          "end": "the-miss"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He stops mid-sentence and drinks his tea. He's still telling 1974 next week, just not to you.",
@@ -671,7 +678,8 @@
         ],
         "arc": {
          "end": "his-story-still"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

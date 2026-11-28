@@ -118,7 +118,7 @@
     "id": "arc-sw-1-corridor",
     "title": "The corridor",
     "category": "legend",
-    "place": "stadium:corridor",
+    "place": "club:corridor",
     "size": "big",
     "rarity": "common",
     "template": "talk-scene",
@@ -216,7 +216,8 @@
           "tag": "walked-past-me",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ],
       "deal-tea": [
@@ -242,7 +243,8 @@
           "respect": 4
          }
         ],
-        "unlock": "cs-legend-handshake"
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-legend-handshake"
        }
       ]
      }
@@ -438,7 +440,8 @@
           "who": "legend",
           "line": "\"Twenty-three minutes. Still makes me smile on the bus. {legend.signoff}\""
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "his": [
@@ -461,7 +464,8 @@
           "strength": 3
          }
         ],
-        "book": "watch-minute"
+        "book": "watch-minute",
+        "cutscene": "cs-handshake"
        }
       ],
       "wound": [
@@ -564,7 +568,8 @@
         },
         "book": "gave-watch-away",
         "unlock": "legends-lounge",
-        "noteSquad": "gave-the-lad-the-watch"
+        "noteSquad": "gave-the-lad-the-watch",
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You ring {legend.short}. He comes in on the bus, in his good coat, and gives it to the lad himself. Then he gives you the chain. \"You started this.\"",
@@ -591,7 +596,8 @@
         },
         "book": "gave-watch-away",
         "unlock": "legends-lounge",
-        "noteSquad": "gave-the-lad-the-watch"
+        "noteSquad": "gave-the-lad-the-watch",
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -617,7 +623,8 @@
          "end": "the-watch"
         },
         "unlock": "legends-lounge",
-        "give": "item-stopped-watch"
+        "give": "item-stopped-watch",
+        "cutscene": "cs-canteen"
        },
        {
         "text": "{legend.short} tells the lad himself, then takes the watch out and gives it to you. \"It goes to whoever tells it next. That's you, not him. Not yet.\"",
@@ -643,7 +650,8 @@
          "end": "the-watch"
         },
         "unlock": "legends-lounge",
-        "give": "item-stopped-watch"
+        "give": "item-stopped-watch",
+        "cutscene": "cs-canteen"
        }
       ]
      },

@@ -195,7 +195,8 @@
           "slot": "legend",
           "bond": 5
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -214,7 +215,8 @@
           "tag": "said-just-laces",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -284,7 +286,8 @@
         },
         "train": {
          "technique": 1
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -300,7 +303,8 @@
         },
         "promiseBroken": [
          "p-iron"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -484,7 +488,8 @@
         },
         "train": {
          "technique": 1
-        }
+        },
+        "cutscene": "cs-tunnel"
        },
        {
         "text": "They sit flat for one half. Then you've laced them crossed, the way you always do, and the left one twists. He'll have seen it.",
@@ -506,7 +511,8 @@
         ],
         "arc": {
          "end": "frayed"
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -541,7 +547,8 @@
         "arc": {
          "end": "pass-it-on"
         },
-        "book": "ironed-laces"
+        "book": "ironed-laces",
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -570,7 +577,8 @@
         ],
         "arc": {
          "end": "frayed"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }

@@ -196,7 +196,8 @@
          "set": {
           "bird": "named"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -219,7 +220,8 @@
          "set": {
           "bird": "named"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -383,7 +385,8 @@
          "set": {
           "bird": "waited"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -404,7 +407,8 @@
          "set": {
           "bird": "shrugged"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -417,7 +421,8 @@
      }
     ]
    },
-   "hint": "Your bird hasn't come home"
+   "hint": "Your bird hasn't come home",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "pg-4-home",
@@ -565,7 +570,8 @@
         "arc": {
          "end": "your-bird-home"
         },
-        "book": "pigeon-named-for-you"
+        "book": "pigeon-named-for-you",
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "There's nothing on the loft. He's cleared the perch. He makes you a tea anyway.",
@@ -584,7 +590,8 @@
         ],
         "arc": {
          "end": "empty-perch"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }
@@ -597,7 +604,8 @@
      }
     ]
    },
-   "hint": "A season on, something lands on the loft"
+   "hint": "A season on, something lands on the loft",
+   "cutscene": "cs-sofa-text"
   }
  ]
 }

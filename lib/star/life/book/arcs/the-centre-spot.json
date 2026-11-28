@@ -198,7 +198,8 @@
           "tag": "said-let-it-go",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ],
       "yes": [
@@ -210,7 +211,8 @@
           "bond": 6
          }
         ],
-        "unlock": "old-boot-room"
+        "unlock": "old-boot-room",
+        "cutscene": "cs-doorstep"
        }
       ],
       "no": [
@@ -291,7 +293,8 @@
          "set": {
           "tea": 1
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -307,7 +310,8 @@
         },
         "promiseBroken": [
          "p-garden"
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -596,7 +600,8 @@
          "end": "the-spot-moved"
         },
         "book": "centre-spot-earth",
-        "unlock": "museum-case"
+        "unlock": "museum-case",
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You dig a spade from pitch one. It's just a pitch. {legend.short} says it's a nice thought, and it is, and it isn't the same.",
@@ -618,7 +623,8 @@
         ],
         "arc": {
          "end": "paved"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -239,7 +239,8 @@
          "set": {
           "mark": 4
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "four": [
@@ -258,7 +259,8 @@
          "set": {
           "mark": 4
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      }
@@ -415,7 +417,8 @@
          "tag": "conducted-the-crowd",
          "strength": 3
         },
-        "unlock": "celebration-legend"
+        "unlock": "celebration-legend",
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -458,7 +461,8 @@
           "slot": "legend",
           "bond": -2
          }
-        ]
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -545,7 +549,8 @@
           "line": "\"Gave the new lad a three today. You set the bar too high. {legend.signoff}\""
          }
         },
-        "unlock": "legends-lounge"
+        "unlock": "legends-lounge",
+        "cutscene": "cs-canteen"
        },
        {
         "text": "You get a verse in and crack on the high bit. He writes a SIX. \"Up two. That's a career.\" The canteen gives you a standing ovation for the six.",
@@ -567,7 +572,8 @@
         ],
         "arc": {
          "end": "out-of-ten"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -626,7 +632,8 @@
         ],
         "arc": {
          "end": "never-sang"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

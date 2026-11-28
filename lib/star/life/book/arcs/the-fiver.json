@@ -193,7 +193,8 @@
           "slot": "legend",
           "bond": 5
          }
-        ]
+        ],
+        "cutscene": "cs-hand-over"
        }
       ],
       "double": [
@@ -205,7 +206,8 @@
           "bond": 6,
           "respect": 2
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ],
       "you": [
@@ -383,7 +385,8 @@
           "who": "legend",
           "line": "\"He's framed it. In their lounge. Cheeky so-and-so. {legend.signoff}\""
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -407,7 +410,8 @@
          "set": {
           "fiver": "double"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -428,7 +432,8 @@
         },
         "promiseBroken": [
          "p-fiver"
-        ]
+        ],
+        "cutscene": "cs-tunnel"
        }
       ]
      }
@@ -591,7 +596,8 @@
      }
     ]
    },
-   "hint": "A season on, a letter from the other ground"
+   "hint": "A season on, a letter from the other ground",
+   "cutscene": "cs-sofa-text"
   }
  ]
 }

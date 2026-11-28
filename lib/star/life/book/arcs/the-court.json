@@ -257,7 +257,8 @@
           "strength": 2
          }
         ],
-        "book": "fined-at-court"
+        "book": "fined-at-court",
+        "cutscene": "cs-dressing-room"
        }
       ],
       "stop-yes": [
@@ -283,7 +284,8 @@
           "tag": "stood-at-the-court",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"Half eight. It's the one with the broken bin.\" The tenner goes in a jar marked KITTY with the others.",
@@ -308,7 +310,8 @@
           "strength": 2
          }
         ],
-        "book": "fined-at-court"
+        "book": "fined-at-court",
+        "cutscene": "cs-handshake"
        }
       ],
       "stop-no": [
@@ -340,7 +343,8 @@
           "strength": 2
          }
         ],
-        "book": "fined-at-court"
+        "book": "fined-at-court",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -408,7 +412,8 @@
           "slot": "legend",
           "bond": 3
          }
-        ]
+        ],
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -424,7 +429,8 @@
         },
         "promiseBroken": [
          "p-stop"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

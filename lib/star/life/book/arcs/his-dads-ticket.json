@@ -198,7 +198,8 @@
           "slot": "legend",
           "bond": 6
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ],
       "alone": [
@@ -216,7 +217,8 @@
           "tag": "wouldnt-come-across-the-park",
           "strength": 2
          }
-        ]
+        ],
+        "snub": "legend"
        }
       ]
      }
@@ -278,7 +280,8 @@
          "set": {
           "went": 1
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      },
@@ -299,7 +302,8 @@
         },
         "promiseBroken": [
          "p-drive"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -365,7 +369,8 @@
          "set": {
           "sat": "him"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      },
@@ -591,7 +596,8 @@
      }
     ]
    },
-   "hint": "A season on, derby day across the park"
+   "hint": "A season on, derby day across the park",
+   "cutscene": "cs-sofa-text"
   }
  ]
 }
