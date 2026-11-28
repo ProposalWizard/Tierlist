@@ -66,6 +66,7 @@ import a_the_cafe_and_the_van from "./the-cafe-and-the-van.json";
 import a_the_call_up from "./the-call-up.json";
 import a_the_car_park from "./the-car-park.json";
 import a_the_caretaker from "./the-caretaker.json";
+import a_the_centre_spot from "./the-centre-spot.json";
 import a_the_chairmans_car from "./the-chairmans-car.json";
 import a_the_chairmans_secret from "./the-chairmans-secret.json";
 import a_the_chairmans_son from "./the-chairmans-son.json";
@@ -98,7 +99,9 @@ import a_the_fans_forum from "./the-fans-forum.json";
 import a_the_fines_book from "./the-fines-book.json";
 import a_the_fire_alarm from "./the-fire-alarm.json";
 import a_the_first_wage from "./the-first-wage.json";
+import a_the_fiver from "./the-fiver.json";
 import a_the_flood from "./the-flood.json";
+import a_the_flower from "./the-flower.json";
 import a_the_food_bank from "./the-food-bank.json";
 import a_the_gaffers_word from "./the-gaffers-word.json";
 import a_the_godfather from "./the-godfather.json";
@@ -194,12 +197,14 @@ import a_the_standby_list from "./the-standby-list.json";
 import a_the_statue from "./the-statue.json";
 import a_the_stopped_watch from "./the-stopped-watch.json";
 import a_the_stowaway from "./the-stowaway.json";
+import a_the_stub from "./the-stub.json";
 import a_the_superfan from "./the-superfan.json";
 import a_the_sweet_tin from "./the-sweet-tin.json";
 import a_the_tablets from "./the-tablets.json";
 import a_the_tackle from "./the-tackle.json";
 import a_the_tackled_mans_lad from "./the-tackled-mans-lad.json";
 import a_the_tattoo from "./the-tattoo.json";
+import a_the_tea_towel from "./the-tea-towel.json";
 import a_the_team_photo from "./the-team-photo.json";
 import a_the_team_sheet from "./the-team-sheet.json";
 import a_the_tunnel from "./the-tunnel.json";
@@ -293,6 +298,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_call_up as unknown as LifeArc,
   a_the_car_park as unknown as LifeArc,
   a_the_caretaker as unknown as LifeArc,
+  a_the_centre_spot as unknown as LifeArc,
   a_the_chairmans_car as unknown as LifeArc,
   a_the_chairmans_secret as unknown as LifeArc,
   a_the_chairmans_son as unknown as LifeArc,
@@ -325,7 +331,9 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_fines_book as unknown as LifeArc,
   a_the_fire_alarm as unknown as LifeArc,
   a_the_first_wage as unknown as LifeArc,
+  a_the_fiver as unknown as LifeArc,
   a_the_flood as unknown as LifeArc,
+  a_the_flower as unknown as LifeArc,
   a_the_food_bank as unknown as LifeArc,
   a_the_gaffers_word as unknown as LifeArc,
   a_the_godfather as unknown as LifeArc,
@@ -421,12 +429,14 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_statue as unknown as LifeArc,
   a_the_stopped_watch as unknown as LifeArc,
   a_the_stowaway as unknown as LifeArc,
+  a_the_stub as unknown as LifeArc,
   a_the_superfan as unknown as LifeArc,
   a_the_sweet_tin as unknown as LifeArc,
   a_the_tablets as unknown as LifeArc,
   a_the_tackle as unknown as LifeArc,
   a_the_tackled_mans_lad as unknown as LifeArc,
   a_the_tattoo as unknown as LifeArc,
+  a_the_tea_towel as unknown as LifeArc,
   a_the_team_photo as unknown as LifeArc,
   a_the_team_sheet as unknown as LifeArc,
   a_the_tunnel as unknown as LifeArc,

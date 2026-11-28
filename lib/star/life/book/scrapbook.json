@@ -15,5 +15,12 @@
   "two-old-men-table": { "code": "2omt", "line": "Got two old legends from across the park to sit at one table." },
   "lap-with-the-keeper": { "code": "lapk", "line": "Walked the old keeper's birthday lap of the pitch with him." },
   "wear-tyne-call": { "code": "wtyc", "line": "Drove one old derby legend up the road to the other's door." },
-  "sat-in-the-seat": { "code": "seat", "line": "Sat by an old legend in his dad's seat at the other ground." }
+  "sat-in-the-seat": { "code": "seat", "line": "Sat by an old legend in his dad's seat at the other ground." },
+  "paid-the-fiver": { "code": "fivr", "line": "Handed over a fiver fifty years late in the derby tunnel." },
+  "threw-the-flower": { "code": "flwr", "line": "Threw the old winger's flower to the crowd after a goal." },
+  "brought-the-flower": { "code": "bflw", "line": "Brought the old winger a flower for his lapel every home game." },
+  "touched-the-stub": { "code": "stub", "line": "Carried an old legend's final ticket stub to a European night." },
+  "stub-on-the-shelf": { "code": "shlf", "line": "Put the old ticket stub on the empty trophy shelf." },
+  "borrowed-tea-towel": { "code": "ttwl", "line": "Took an old legend's tea towel to a European night." },
+  "centre-spot-earth": { "code": "spot", "line": "Dug earth from the old ground's centre spot." }
 }

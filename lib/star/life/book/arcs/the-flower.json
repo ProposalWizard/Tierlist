@@ -1,0 +1,611 @@
+{
+ "id": "arc-the-flower",
+ "title": "The flower",
+ "owner": "legend",
+ "summary": "The club legend has worn a flower in his lapel every home game since 1969, from the same little florist by the ground. She's eighty-one and shutting the shop. He wants you there for the last bunch, and he wants you to know what he used to do with the flower when he scored.",
+ "size": "big",
+ "about": {
+  "who": [
+   "club legend",
+   "fans"
+  ],
+  "tone": [
+   "warm",
+   "sad",
+   "proud"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.03,
+  "tier": "legendary",
+  "stage": "established",
+  "when": [
+   "club:chelsea",
+   "age>=21"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "shop": 0,
+  "threw": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "every-home-game",
+   "title": "Every home game",
+   "text": "Every home game, you bring the old man a flower for his lapel. He says you pick terrible ones, and wears them anyway."
+  },
+  {
+   "id": "the-last-flower",
+   "title": "The last flower",
+   "text": "The last flower from the little shop by the ground is pressed in a book on your shelf. He gave it to you."
+  },
+  {
+   "id": "empty-lapel",
+   "title": "The empty lapel",
+   "text": "Since the shop shut, the old man's lapel is empty on match days. Fifty years of flowers, and then none."
+  }
+ ],
+ "promises": {
+  "p-shop": {
+   "id": "p-shop",
+   "to": "legend",
+   "text": "Be at the florist's on Saturday morning for the last bunch",
+   "due": {
+    "weeks": [
+     1,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "fl-2-shop",
+    "ends": [
+     "buy"
+    ]
+   },
+   "dueText": "Saturday, nine o'clock, the florist's by the ground",
+   "remind": "\"Nine o'clock Saturday. She's opening early, for us. {legend.signoff}\"",
+   "kept": {
+    "text": "You said you'd be at the florist's for the last bunch, and you were.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 6,
+      "respect": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "came-to-the-florists",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd be at the florist's on her last morning.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -8,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "missed-the-last-bunch",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "fl-1-lapel",
+   "title": "The lapel",
+   "n": 1,
+   "event": {
+    "id": "arc-fl-1-lapel",
+    "title": "The lapel",
+    "category": "legend",
+    "place": "stadium:lounge",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} is in the lounge before a home game with a red carnation in his lapel, the way he's worn one every home game since 1969. Today he keeps touching it."
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "legend",
+       "say": [
+        "\"The little florist by the ground. She's done my flower for fifty-five years. Eighty-one, she is. She's shutting Saturday.\"{if book('paid-the-fiver')} \"You paid my fiver. You can do this.\"{/if}",
+        "\"I'm going for the last bunch. I'd like you there.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll be there Saturday.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-shop"
+        },
+        {
+         "id": "why",
+         "label": "\"Why the flower?\"",
+         "tone": "curious",
+         "goto": "p2"
+        },
+        {
+         "id": "no",
+         "label": "\"Saturday's matchday. I've got my routine.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "p2": {
+       "who": "legend",
+       "say": [
+        "\"When I scored I took it out and threw it in the crowd. Behind the goal. Some old girl caught one in 1971 and pressed it in her Bible.\" He smiles. \"Saturday?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Nine o'clock. I'll be there.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-shop"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll try. Matchdays are tight.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Nine. She opens early for me.\" He takes the carnation out and puts it in your hand. \"Practise.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "unlock": "cs-legend-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Course.\" He straightens the flower. \"Routine's important.\" He goes to the window and stays there.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "skipped-the-florist",
+          "strength": 2
+         }
+        ],
+        "unlock": "cs-legend-handshake"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The legend's lapel has a flower in it"
+  },
+  {
+   "id": "fl-2-shop",
+   "title": "The last bunch",
+   "after": {
+    "beat": "fl-1-lapel",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-fl-2-shop",
+    "title": "The last bunch",
+    "category": "legend",
+    "place": "town:shop",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Saturday, nine o'clock. A shop the width of a car, half the buckets already empty. The florist is tiny, in a cardigan. {legend.short} is holding the door open for her like it's 1969."
+    ],
+    "choices": [
+     {
+      "id": "buy",
+      "label": "Buy the last bunch of carnations.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "She wraps them in yesterday's paper and won't take your money. She pins one on {legend.short}, one on you, and then has to go in the back for a minute.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "shop": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Text him: stuck in the hotel with the team.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "He buys the last bunch on his own. She asks where the young lad is. He tells her you're busy.",
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "set": {
+          "shop": 0
+         }
+        },
+        "promiseBroken": [
+         "p-shop"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Saturday morning, the florist's last day"
+  },
+  {
+   "id": "fl-3-goal",
+   "title": "The flower in your sock",
+   "n": 2,
+   "after": {
+    "beat": "fl-1-lapel",
+    "weeks": [
+     1,
+     30
+    ]
+   },
+   "event": {
+    "id": "arc-fl-3-goal",
+    "title": "The flower in your sock",
+    "category": "legend",
+    "place": "stadium:pitch",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "lastGoals>=1"
+     ]
+    },
+    "setup": [
+     "You scored today. Before the game you tucked a carnation down your sock tape.{if arc.shop==1} One of the last bunch.{/if}{if arc.shop==0} From the garage, it's all they had.{/if} It's crushed flat, and still red."
+    ],
+    "choices": [
+     {
+      "id": "throw",
+      "label": "Pull it out and throw it to the crowd behind the goal.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "It goes about four yards, flowers don't fly. A woman in the front row catches it anyway. In the lounge {legend.short} is on his feet, the only one who knows why.",
+        "effects": {
+         "fans": 10,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "threw-my-flower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "threw": "crowd"
+         }
+        },
+        "book": {
+         "tag": "threw-the-flower",
+         "strength": 3
+        },
+        "unlock": "celebration-legend"
+       }
+      ]
+     },
+     {
+      "id": "point",
+      "label": "Hold it up to the lounge window.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You hold it up and point. The cameras can't work out what you're doing. {legend.short} can.",
+        "effects": {
+         "fans": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "threw": "point"
+         }
+        },
+        "book": "threw-the-flower"
+       }
+      ]
+     },
+     {
+      "id": "lads",
+      "label": "Leave it. Run to the lads.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You celebrate with the lads. In the bath you find the carnation still in your sock, a mess. You keep it anyway.",
+        "effects": {
+         "team": 4
+        },
+        "arc": {
+         "set": {
+          "threw": "kept"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "You scored with a carnation in your sock tape"
+  },
+  {
+   "id": "fl-4-lapel",
+   "title": "The empty lapel",
+   "n": 3,
+   "after": {
+    "beat": "fl-1-lapel",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-fl-4-lapel",
+    "title": "The empty lapel",
+    "category": "legend",
+    "place": "stadium:lounge",
+    "size": "big",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. A home game. {legend.short} is in the lounge with nothing in his lapel. He keeps touching the place where it was.",
+     "{if mem(legend,'missed-the-last-bunch')}He doesn't mention Saturday. He hasn't since.{/if}{if mem(legend,'threw-my-flower')}\"That woman you threw it to sends me a card at Christmas now.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "bring",
+      "label": "Bring him a flower. Every home game.",
+      "tone": "kind",
+      "cost": {
+       "weekAction": 1
+      },
+      "outcomes": [
+       {
+        "text": "You bring him one from a stall by the station. It's a terrible carnation. He wears it. Next home game you bring another, and you keep on.",
+        "effects": {
+         "fans": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "brings-my-flower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "every-home-game"
+        },
+        "book": {
+         "tag": "brought-the-flower",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"That carnation on Saturday was the worst yet. Thank you. {legend.signoff}\""
+         }
+        },
+        "unlock": "legends-lounge"
+       }
+      ]
+     },
+     {
+      "id": "press",
+      "label": "Ask about the last one from the shop.",
+      "tone": "curious",
+      "outcomes": [
+       {
+        "if": "arc.shop==1",
+        "text": "He takes a book out of his coat. The last carnation is pressed flat inside it, brown now. He gives you the book. \"You keep it. I've had fifty-five years.\"",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-you-the-last-flower",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-last-flower"
+        },
+        "unlock": "legends-lounge"
+       },
+       {
+        "text": "\"Gone,\" he says. \"I wore it till it fell apart.\" He looks at his empty lapel. Nobody brings him another.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "nobody-brings-a-flower",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "empty-lapel"
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Say hello and get to the dressing room.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You wave. He waves back. The lapel stays empty all season, and people notice, and don't say.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "nobody-brings-a-flower",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "empty-lapel"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, the old man's lapel is empty"
+  }
+ ]
+}
