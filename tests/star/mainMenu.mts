@@ -6,6 +6,8 @@
  *  - Continue / Load / New career / Settings each go through one existing handler; no save = New career gold
  *  - the opening holds on "Tap to start" (New UI), and the tap is the only tap it adds before Continue
  *  - light: no new pictures, every picture it names is on disk, the saves list is not in the first download
+ *  - YOUR PLAYER beside the plinth ("a mix of the two"): what he holds and how, his look in the picture's key,
+ *    the light per tier, the cut-scene director cut out (no 3D on the menu), and the fallbacks (drawn / icon cup)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -15,6 +17,9 @@ import {
 import { SAMPLE_MENU_CAREERS, sampleMenuCareer } from "../../lib/star/menu/sampleCareers";
 import { INTRO, introStage, nextIntroChange } from "../../lib/star/loading/intro";
 import { FIRST_LOAD_LOOK } from "../../lib/star/loading/pick";
+import { MENU_LIGHT, MENU_NO_SAVE, menuHasPlayer, menuHeld, menuPose } from "../../lib/star/menu/menuPlayer";
+import { menuPlayerLook } from "../../lib/star/menu/menuPlayerLook";
+import { MENU_PLAYER_AT, MENU_PLAYER_CAMERA, menuPlayerScript } from "../../lib/star/menu/menuPlayerRender";
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
@@ -112,7 +117,57 @@ const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
 {
   const menu = read("components/star/menu/MainMenu.tsx"), lib = read("lib/star/menu/mainMenu.ts");
   check(!/import[^\n]*\.(webp|png|jpg)/.test(menu + lib), "no picture imported into the JS");
-  check(menu.length + read("components/star/menu/mainMenu.css").length < 40_000, "the menu stays small");
+  // (44 KB with your player's layer, 28 Nov 2026: its CSS; the player itself is a kept picture, its maker loads on demand)
+  check(menu.length + read("components/star/menu/mainMenu.css").length < 44_000, "the menu stays small");
+}
+
+// ── your player beside the plinth (MenuPlayer.tsx, menuPlayer*.ts) ──
+{
+  const nl = sampleMenuCareer("nonleague")!, ch = sampleMenuCareer("championship")!, pl = sampleMenuCareer("premier")!, gb = sampleMenuCareer("legend")!;
+  // who stands there: every save (a trial too); no save: nobody (the icon's cup is the default)
+  check(!menuHasPlayer(null, "first") && menuHasPlayer(nl, "grassroots") && menuHasPlayer(gb, "legend"), "a player on every save, none without one");
+  check(MENU_NO_SAVE === "cup", "no save: the icon's cup by default (the silhouette is the test choice)");
+  // what he holds: the Golden Ball over his head; else his best TEAM trophy at his chest; else nothing, proud
+  check(menuHeld(gb)?.name === "Golden Ball" && menuHeld(gb)?.prop === "award-statue" && menuPose(gb) === "lift", "a legend lifts the Golden Ball");
+  check(menuHeld(ch)?.name === "FA Cup" && menuHeld(ch)?.prop === "trophy-cup" && menuPose(ch) === "hold", "an FA Cup is held at his chest");
+  check(menuHeld({ ...pl, trophies: [{ season: 1, competition: "League Cup", club: "x" }, { season: 2, competition: "Premier League", club: "x" }] })?.name === "Premier League", "the best trophy by the honours order");
+  check(menuHeld({ ...pl, trophies: [{ season: 1, competition: "Championship", club: "x" }] })?.prop === "trophy-league", "a league title is the league trophy");
+  check(menuHeld(nl) === null && menuPose(nl) === "proud", "nothing won: no trophy, standing proud");
+  check(menuHeld({ ...nl, awards: [{ season: 1, kind: "Golden Boot", detail: "" }] }) === null, "an award that is not the Golden Ball is not lifted");
+  // his own look: the picture's key changes with skin, hair, the barber, kit, boots, what he wears, the tier
+  const k = (c: typeof pl, t: Parameters<typeof menuPlayerLook>[1] = "top") => menuPlayerLook(c, t).key;
+  const base = k(pl);
+  check(k({ ...pl, player: { ...pl.player, skinTone: "dark" } }) !== base, "skin changes the picture");
+  check(k({ ...pl, player: { ...pl.player, hairColour: "blond" } }) !== base, "hair colour changes the picture");
+  check(k({ ...pl, hair: "buzz.w.0.." }) !== base, "a barber's cut changes the picture");
+  check(k({ ...pl, player: { ...pl.player, club: "Arsenal" } }) !== base, "the club (kit) changes the picture");
+  check(k({ ...pl, currentBoot: { ...pl.currentBoot, id: "elite-l5", baseId: "elite", level: 5 } }) !== base, "new boots change the picture");
+  check(k({ ...pl, ownedItems: [] }) !== base, "taking off the shades and chain changes the picture");
+  check(k(pl, "legend") !== base, "the tier's light changes the picture");
+  check(k({ ...pl, stars: 99, season: 9 }) === base, "stars and the season do not (no remake for nothing)");
+  const lk = menuPlayerLook(pl, "top");
+  check(lk.extras.some((e) => e.kind === "shades") && lk.extras.some((e) => e.kind === "chain"), "what he owns is worn (shades, chain)");
+  check(lk.kit.shirt !== menuPlayerLook(gb, "legend").kit.shirt, "each club's own kit");
+  // the light: one per tier, each with its mood
+  check((["grassroots", "league", "top", "legend"] as const).every((t) => !!MENU_LIGHT[t]?.mood && !!MENU_LIGHT[t].key), "a light for every tier");
+  check(MENU_LIGHT.legend.mood === "floodlit-night" && MENU_LIGHT.league.mood === "golden-hour" && MENU_LIGHT.top.flashes && !MENU_LIGHT.league.flashes, "night gold for the legend, golden hour and flashes for the Premier League");
+  // the scene: you alone, what you hold, a fixed camera (no film pass), the moment kept is inside the clip
+  const sc = menuPlayerScript("lift", menuHeld(gb), "legend");
+  check(sc.cast.length === 1 && sc.cast[0].id === "you", "only you in the scene");
+  check(sc.props?.[0]?.kind === "award-statue" && (sc.props?.[0]?.scale ?? 1) > 1, "the Golden Ball at the real one's size");
+  check(sc.tracks.some((t) => t.type === "pose" && (t as { pose?: string }).pose === "trophy-overhead"), "the Golden Ball goes over his head");
+  check(menuPlayerScript("hold", menuHeld(ch), "league").tracks.some((t) => (t as { pose?: string }).pose === "trophy-chest"), "a cup is held at the chest");
+  check(menuPlayerScript("proud", null, "grassroots").props?.length === 0, "nothing held when nothing is won");
+  check(Object.values(MENU_PLAYER_AT).every((t) => t > 0 && t < sc.duration) && MENU_PLAYER_CAMERA.lens >= 50, "the kept moment is inside the clip; a long lens (no wide-angle stretch)");
+  // the code: a kept picture first; the 3D maker loaded only on demand, after the menu shows; the drawn player when 3D can't
+  const comp = read("components/star/menu/MenuPlayer.tsx"), menu = read("components/star/menu/MainMenu.tsx"), render = read("lib/star/menu/menuPlayerRender.ts");
+  check(/menuPlayerFromMemory\(look\.key\)/.test(comp) && /getMenuPlayer\(look\.key\)/.test(comp), "memory, then the phone's database, before any 3D");
+  check(/await import\("@\/lib\/star\/menu\/menuPlayerRender"\)/.test(comp) && !/^import[^\n]*menuPlayerRender/m.test(comp) && !/^import[^\n]*(three|director)/m.test(comp + menu), "no 3D in the menu's own download");
+  check(/!need \|\| need !== look\.key \|\| !shown/.test(comp), "the picture is made only once the menu is on screen (never under the opening)");
+  check(/quality3dTier\(\) === "low"/.test(comp) && /kind: "drawn"/.test(comp) && /PlayerAvatar/.test(comp), "lowest quality, or a failure: the drawn player, never a gap");
+  check(/cutout: \{ keep: \["you", "trophy"\] \}/.test(render) && /createDirector/.test(render), "one system: the cut-scene director, cut out");
+  check(/drawCutout/.test(read("lib/star/cutscene/director.ts")), "the director draws a cut-out");
+  check(/<MenuPlayer /.test(menu) && /<MenuSilhouette \/>/.test(menu), "the menu mounts the player (and the silhouette choice)");
 }
 
 if (problems.length) {
