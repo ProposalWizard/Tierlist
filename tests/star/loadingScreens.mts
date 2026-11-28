@@ -167,6 +167,41 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   check(/introStage\(clock, now\)/.test(page) && /<BootScreen stage=\{stage\} onTap=\{tap\} \/>/.test(page), "the game's Boot runs the intro clock");
 }
 
+// ── THE APP ICON AS A MOTION GRAPHIC (boot-icon-motion; Harry, 28 Nov 2026, 13:25) ──
+{
+  const { FIRST_LOAD_LOOK, firstLoadPool, firstLoadImages } = await import("../../lib/star/loading/pick");
+  const { INTRO: I, introStage } = await import("../../lib/star/loading/intro");
+  const icon = LOAD_VARIANTS["first-load"].find((v) => v.id === "boot-icon-motion");
+  check(!!icon && icon.look === "icon", "the icon motion graphic is a first-load opening");
+  // a choice in code, the trophy lift the default until Harry picks
+  check(FIRST_LOAD_LOOK === "trophy" || FIRST_LOAD_LOOK === "icon", `FIRST_LOAD_LOOK: ${FIRST_LOAD_LOOK}`);
+  check(firstLoadPool("trophy").every((v) => v.look === "trophy") && firstLoadPool("trophy").length === 2, "the trophy pool: the lift and the roar");
+  check(firstLoadPool("icon").map((v) => v.id).join() === "boot-icon-motion", "the icon pool: the motion graphic");
+  check(firstLoadPool("nope").length === 1, "an unknown look still opens with something");
+  // its pictures: small, on disk, in public/ (never the JS bundle, never the 7 MB master)
+  let kb = 0;
+  for (const src of firstLoadImages(icon!)) {
+    const f = path.join(root, "public", src);
+    check(fs.existsSync(f), `${src} missing (scripts/loading-stills/intro-icon.py)`);
+    if (fs.existsSync(f)) kb += fs.statSync(f).size / 1024;
+  }
+  check(kb > 20 && kb <= 150, `the icon's pictures are ${Math.round(kb)} KB (keep them at 150 or under)`);
+  const boot = fs.readFileSync(path.join(root, "components/star/loading/BootScreen.tsx"), "utf8"), css = fs.readFileSync(path.join(root, "components/star/loading/curtain.css"), "utf8");
+  check(!/app-icon-master/.test(boot + css), "the master icon is never shipped");
+  check(!/import[^\n]*\.webp/.test(boot), "no picture imported into the JS");
+  // the same clock as the trophy lift: holds >= 2.8 s, skip after 1 s, never a blink (it is the one intro clock)
+  check(/data-v="boot-icon-motion"/.test(boot) && /lc-intro-skip/.test(boot), "it plays inside the one opening (the intro clock, the skip hint)");
+  let on = 0; for (let t = 0; t < 10_000; t += 5) if (introStage({ readyAt: 0, skippedAt: null }, t) !== "gone") on += 5;
+  check(on >= I.minHold + I.fade, `icon intro up ${on} ms`);
+  // light: a dark frame until both pictures are decoded, then the lights come up (never a pop, never a blink)
+  check(/data-ready/.test(boot) && /decode\(\)/.test(boot) && /setTimeout\(go, ?2500\)/.test(boot), "it waits on the pictures decoding (2.5 s at most)");
+  check(/\.lc-im-dark \{[^}]*opacity: 1/.test(css) && /\.lc-im\[data-ready\] \.lc-im-dark \{[^}]*opacity: 0/.test(css), "dark until ready, then the dark lifts");
+  check(/\.lc-im-word \{[^}]*opacity: 0/.test(css) && /\.lc-im\[data-ready\] \.lc-im-word \{[^}]*animation: lc-im-punch/.test(css), "the title punches in only once the picture is up");
+  check(/\.lc-root\.lc-intro-finale \.lc-im-burst/.test(css), "its last beat is a gold flash");
+  // the game only fetches the chosen opening's pictures
+  check(/BOOT_IMAGES = POOL\.flatMap\(firstLoadImages\)/.test(boot) && /IDS\.includes\(id\)/.test(boot), "only the chosen opening is drawn and preloaded");
+}
+
 if (problems.length) {
   console.error(`loadingScreens: ${problems.length} problem(s)\n  ` + problems.join("\n  "));
   process.exit(1);

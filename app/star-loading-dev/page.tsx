@@ -18,7 +18,7 @@ import LoadingCurtain, { WHERE } from "@/components/star/loading/LoadingCurtain"
 import { introStage, type IntroStage } from "@/lib/star/loading/intro";
 import { startIntroCheer } from "@/lib/star/loading/introCheer";
 import BootScreen from "@/components/star/loading/BootScreen";
-import { LOAD_VARIANTS, type LoadSection } from "@/lib/star/loading/pick";
+import { LOAD_VARIANTS, firstLoadPool, type LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { programmeFor } from "@/lib/star/loading/programme";
 import { makeInitialCareer } from "@/lib/star/careerFlow";
@@ -93,7 +93,7 @@ function LoadingDev() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {LOAD_VARIANTS[section].map((v) => (
                 <Btn key={v.id} onClick={() => section === "first-load" ? window.open(`/star-loading-dev?bare=1&section=first-load&v=${v.id}`, "_self") : setPlay({ section, v: v.id, key: Date.now() })} title="See it full screen">
-                  {v.id.replace(/^(keepie|programme|board|gala|boot)-/, "")}
+                  {v.id.replace(/^(keepie|programme|board|gala|boot)-/, "")}{section === "first-load" && firstLoadPool().some((p) => p.id === v.id) ? " (game)" : ""}
                 </Btn>
               ))}
             </div>
