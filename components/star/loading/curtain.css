@@ -502,3 +502,23 @@
 /* the cup is the crest here: no crest disc, no crest flash; the skip hint under the title */
 .lc-root:has(.lc-im) .lc-intro-crest, .lc-root:has(.lc-im) .lc-intro-flash { display: none; }
 .lc-root:has(.lc-im) .lc-intro-skip { bottom: calc(46px + env(safe-area-inset-bottom)); color: rgba(255,240,210,.75); }
+
+/* ── TAP TO START (28 Nov 2026, 14:05: "then click to get into the main menu"): after the last beat the final
+   frame holds (everything in it keeps moving), the title stays at its last-beat size, and "Tap to start" breathes
+   under it. The loading words and the skip hint go. A tap, Enter or Space: the fade onto the main menu. */
+.lc-root.lc-intro-tap { cursor: pointer; }
+.lc-root.lc-intro-tap .lc-where, .lc-root.lc-intro-tap .lc-intro-skip, .lc-root.lc-intro-tap .lc-bt-slow { visibility: hidden; }
+.lc-root.lc-intro-tap .lc-bt-word, .lc-root.lc-intro-tap .lc-im-word { transform: scale(1.05); transition: transform 600ms cubic-bezier(.2,.8,.2,1); }
+.lc-intro-start { position: absolute; left: 50%; bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 33; transform: translateX(-50%);
+  appearance: none; border: 0; background: none; padding: 12px 22px; cursor: pointer; white-space: nowrap;
+  font: 900 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: .42em; text-indent: .42em; text-transform: uppercase;
+  color: #fff4d0; text-shadow: 0 0 14px rgba(255,190,70,.75), 0 2px 6px rgba(0,0,0,.85);
+  animation: lc-start-in 520ms cubic-bezier(.2,.8,.2,1) both, lc-start-breathe 1.9s ease-in-out 520ms infinite; }
+.lc-intro-start::before, .lc-intro-start::after { content: ""; position: absolute; top: 50%; width: 26px; height: 1px; }
+.lc-intro-start::before { right: 100%; background: linear-gradient(90deg, transparent, rgba(255,214,120,.85)); }
+.lc-intro-start::after { left: 100%; background: linear-gradient(270deg, transparent, rgba(255,214,120,.85)); }
+.lc-intro-start:focus-visible { outline: 1px solid rgba(255,214,120,.6); outline-offset: 2px; border-radius: 4px; }
+@keyframes lc-start-in { from { opacity: 0; transform: translate3d(-50%,10px,0); } to { opacity: 1; transform: translate3d(-50%,0,0); } }
+@keyframes lc-start-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.lc-root:has(.lc-tr) .lc-intro-start { bottom: calc(40px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { .lc-intro-start { animation: lc-start-in 1ms both; } }

@@ -13,6 +13,11 @@
  * ready. A tap skips it once SKIP_AFTER has passed: straight to the finale (if ready) — or, if still
  * loading, to the finale the moment it is ready. Pure: app/star-dev/page.tsx's Boot runs it;
  * tests/star/loadingScreens.mts walks it. Times in ms from the page's start (performance.now()).
+ *
+ * TAP TO START (Harry, 28 Nov 2026, 14:05: "that intro is great, then click to get into the main menu"):
+ * with `holdForTap`, after its last beat the intro holds on its final frame (still moving) with "Tap to
+ * start" until a tap (`startedAt`), then the same fade, onto the main menu (components/star/menu/). The
+ * intro's own timing above is unchanged; the hold only comes after it.
  */
 export const INTRO = {
   /** The intro is on the phone at least this long before it starts to go (ms). */
@@ -25,13 +30,17 @@ export const INTRO = {
   fade: 450,
 } as const;
 
-export type IntroStage = "intro" | "finale" | "fading" | "gone";
+export type IntroStage = "intro" | "finale" | "tap" | "fading" | "gone";
 
 export interface IntroClock {
   /** When the game said its first screen is ready (ms), or null. */
   readyAt: number | null;
   /** When a tap skipped it (ms; taps before skipAfter are ignored), or null. */
   skippedAt: number | null;
+  /** Hold on the final frame with "Tap to start" after the last beat (the New UI's main menu follows). */
+  holdForTap?: boolean;
+  /** When "Tap to start" was tapped (ms), or null. */
+  startedAt?: number | null;
 }
 
 /** When the finale starts, or null while it cannot yet (still loading). */
@@ -42,11 +51,22 @@ export function finaleAt(c: IntroClock, n = INTRO): number | null {
   return skip !== null ? Math.max(c.readyAt, Math.min(natural, skip)) : natural;
 }
 
+/** When the fade starts, or null while it cannot yet (loading, or waiting on "Tap to start"). */
+export function fadeAt(c: IntroClock, n = INTRO): number | null {
+  const f = finaleAt(c, n);
+  if (f === null) return null;
+  const end = f + n.finale;
+  if (!c.holdForTap) return end;
+  return c.startedAt == null ? null : Math.max(end, c.startedAt);
+}
+
 export function introStage(c: IntroClock, now: number, n = INTRO): IntroStage {
   const f = finaleAt(c, n);
   if (f === null || now < f) return "intro";
   if (now < f + n.finale) return "finale";
-  if (now < f + n.finale + n.fade) return "fading";
+  const fa = fadeAt(c, n);
+  if (fa === null || now < fa) return "tap";
+  if (now < fa + n.fade) return "fading";
   return "gone";
 }
 
@@ -57,6 +77,10 @@ export const canSkip = (now: number, n = INTRO) => now >= n.skipAfter;
 export function nextIntroChange(c: IntroClock, now: number, n = INTRO): number | null {
   const f = finaleAt(c, n);
   if (f === null) return null;
-  for (const t of [f, f + n.finale, f + n.finale + n.fade]) if (now < t) return t;
+  const fa = fadeAt(c, n);
+  for (const t of [f, f + n.finale, fa, fa === null ? null : fa + n.fade]) {
+    if (t === null) return null;
+    if (now < t) return t;
+  }
   return null;
 }
