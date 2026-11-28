@@ -7,6 +7,7 @@
  * that visit. One device setting (localStorage); nothing on the save.
  */
 import { useSyncExternalStore } from "react";
+import { testCareerOn } from "../testCareerFlag";
 
 export const TRANSITIONS_KEY = "kib-transition-clips";
 const listeners = new Set<() => void>();
@@ -17,6 +18,8 @@ export function transitionsOn(testPage = false): boolean {
     const q = new URLSearchParams(window.location.search).get("transitions");
     if (q === "1") return true;
     if (q === "0") return false;
+    // the test career sees every new thing (lib/star/testCareerFlag.ts)
+    if (testCareerOn()) return true;
     const v = localStorage.getItem(TRANSITIONS_KEY);
     if (v === "on") return true;
     if (v === "off") return false;

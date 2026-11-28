@@ -230,6 +230,7 @@ import { captainMomentDue } from "@/lib/star/managerMoments";
 import { withOutfit } from "@/lib/star/home3d/outfits";
 import { bootLookOf } from "@/lib/star/wearables";
 import { HOME3D_IN_CAREER } from "@/lib/star/home3d/flag";
+import { TEST_SLOT, setTestCareerOn, isTestCareer, everythingUnlocked, newTestCareer } from "@/lib/star/testCareer";
 import { useCasino3dLook, casino3dPossible } from "@/lib/star/casino3d/look";
 import type { RelationshipKind } from "@/components/star/RelationshipMinigame";
 import { type GameResult } from "@/components/star/relgames/RelationshipGame";
@@ -792,6 +793,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
     setActiveSlotState(slot);
     saveActiveSlot(scopeRef.current, slot);
   }, []);
+  // The test career's switches (drive, garden levels, transitions…) read ON only while it is on screen.
+  setTestCareerOn(activeSlot === TEST_SLOT && isTestCareer(career));
   // A pure "please re-render" counter for the one save-list mutation that
   // doesn't already change career/phase/activeSlot on its own — deleting a
   // save that ISN'T the one on screen. See handleDeleteSave.
@@ -2721,6 +2724,8 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
       saved = outcome.career;
     }
     setCloudLoading(false);
+    // The admins' test career (lib/star/testCareer.ts): made on first open, everything re-opened on every load.
+    if (slot === TEST_SLOT) { saved = everythingUnlocked(saved ?? newTestCareer()); saveCareer(saved, scope); }
     setCareer(saved ?? null);
     if (!saved) { setPhase("profile-setup"); return; }
 
