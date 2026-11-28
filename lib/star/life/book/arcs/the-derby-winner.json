@@ -1,0 +1,694 @@
+{
+ "id": "arc-the-derby-winner",
+ "title": "The derby winner",
+ "owner": "legend",
+ "summary": "The club legend scored the derby winner in 1974, off his ear from a corner, and he tells you about it every week. He wants one thing: when you get yours, ring him before you ring your mam. Derby day comes, and a penalty in the ninetieth minute. A season on, whose story does he tell in the canteen?",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "mum"
+  ],
+  "tone": [
+   "funny",
+   "tense",
+   "proud"
+  ]
+ },
+ "start": {
+  "chance": 0.025,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:newcastle-united",
+   "age>=19"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "mum",
+   "pick": "mum"
+  }
+ ],
+ "vars": {
+  "heard": "yes",
+  "pen": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "two-stories",
+   "title": "Two stories",
+   "text": "The old man tells two derby stories in the canteen now. His, off his ear in 1974. Then yours, which he tells better than you do."
+  },
+  {
+   "id": "the-miss",
+   "title": "The miss",
+   "text": "You missed a derby penalty, and the old man made it the best story he tells: the night the lad missed, and what the lad did next."
+  },
+  {
+   "id": "his-story-still",
+   "title": "His story",
+   "text": "The old man still tells 1974 every week. You never gave him another one to tell."
+  }
+ ],
+ "promises": {
+  "p-ring": {
+   "id": "p-ring",
+   "to": "legend",
+   "text": "Ring him first after the derby, before your mam",
+   "due": {
+    "weeks": [
+     1,
+     30
+    ]
+   },
+   "keptBy": {
+    "beat": "dw-3-ring",
+    "ends": [
+     "him"
+    ]
+   },
+   "dueText": "after the derby",
+   "kept": {
+    "text": "You said you'd ring {legend.short} first after the derby, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "rang-me-first",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd ring him first after the derby.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "rang-his-mam-first",
+      "strength": 2
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "dw-1-1974",
+   "title": "1974",
+   "n": 1,
+   "event": {
+    "id": "arc-dw-1-1974",
+    "title": "1974",
+    "category": "club",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The canteen, a Tuesday. {legend.name} is at the end of the long table with a mug of tea, and he's started. \"Corner from the left. I'm near post. Their centre half's got my shirt in his fist.\""
+    ],
+    "talk": {
+     "start": "d1",
+     "nodes": {
+      "d1": {
+       "who": "legend",
+       "say": [
+        "\"I go up. I miss it with my head. It hits me on the ear and goes in. Ear! The whole ground went. My mother heard it in Wallsend with the windows shut.\" He looks at you. \"You've not heard this one.\""
+       ],
+       "replies": [
+        {
+         "id": "again",
+         "label": "\"Tell me again from the corner.\"",
+         "tone": "kind",
+         "goto": "d2",
+         "var": {
+          "heard": "yes"
+         }
+        },
+        {
+         "id": "tues",
+         "label": "\"You told me Tuesday. And the Tuesday before.\"",
+         "tone": "funny",
+         "goto": "d2",
+         "var": {
+          "heard": "yes"
+         }
+        },
+        {
+         "id": "enough",
+         "label": "\"Can we not do 1974 today?\"",
+         "tone": "cold",
+         "goto": "d2",
+         "var": {
+          "heard": "no"
+         }
+        },
+        {
+         "id": "quiet",
+         "label": "Eat your beans.",
+         "silent": true,
+         "goto": "d2",
+         "var": {
+          "heard": "yes"
+         }
+        }
+       ]
+      },
+      "d2": {
+       "who": "legend",
+       "say": [
+        "{if arc.heard=='no'}He puts his mug down. \"Fair enough.\" {/if}\"You'll get one. A derby winner. And when you do, you ring me before you ring your mam. That's the rule.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"You first. Promise.\"",
+         "tone": "kind",
+         "end": "promised",
+         "promise": "p-ring"
+        },
+        {
+         "id": "mam",
+         "label": "\"My mam would kill me.\"",
+         "tone": "funny",
+         "end": "mam"
+        },
+        {
+         "id": "score",
+         "label": "\"I'll worry about scoring first.\"",
+         "tone": "calm",
+         "end": "later"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "promised": [
+       {
+        "text": "\"Good lad.\" He writes his number on a sugar packet, though you've already got it, and puts it in your top pocket.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ]
+       }
+      ],
+      "mam": [
+       {
+        "text": "\"She would. Mine nearly did.\" He laughs till he coughs.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ]
+       }
+      ],
+      "later": [
+       {
+        "text": "{if arc.heard=='no'}\"Aye. Do that.\" He takes his tea to another table.{/if}{if arc.heard=='yes'}\"Aye. Do that.\" He starts the story again for the physio.{/if}",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 1,
+          "respect": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "heard-enough-of-1974",
+          "strength": 1
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "The legend is telling his derby story again"
+  },
+  {
+   "id": "dw-2-derby",
+   "title": "Derby day",
+   "n": 2,
+   "after": {
+    "beat": "dw-1-1974",
+    "weeks": [
+     1,
+     40
+    ]
+   },
+   "event": {
+    "id": "arc-dw-2-derby",
+    "title": "Derby day",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "derby"
+     ]
+    },
+    "setup": [
+     "Derby day. One each, ninety minutes gone, the noise like a wall falling over. The ref points at the spot. The regular taker looks at the floor. Fifty thousand people look at you."
+    ],
+    "choices": [
+     {
+      "id": "take",
+      "label": "Take it. Near post, like his ear.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "chance": 0.7,
+        "text": "Near post. The keeper goes the other way. You don't remember the next minute, only the noise, and a steward crying.",
+        "effects": {
+         "fans": 10,
+         "fame": 4,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "scored"
+         }
+        },
+        "book": {
+         "tag": "derby-winner",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           2,
+           5
+          ],
+          "who": "legend",
+          "line": "\"Told your derby goal in the canteen again today. Got the minute wrong on purpose. {legend.signoff}\""
+         }
+        }
+       },
+       {
+        "chance": 0.3,
+        "text": "Near post. The keeper goes the right way. He holds it. The away end sings your name for the wrong reason, and it ends one each.",
+        "effects": {
+         "fans": -6,
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "missed-the-derby-pen",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "pen": "missed"
+         }
+        },
+        "book": {
+         "tag": "derby-penalty-miss",
+         "strength": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "give",
+      "label": "Give it to the regular taker.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He scores. You're first to him. One each becomes two-one and the old man's 1974 stays the last word, for now.",
+        "effects": {
+         "fans": 4,
+         "team": 4
+        },
+        "arc": {
+         "set": {
+          "pen": "gave"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "Derby day is coming"
+  },
+  {
+   "id": "dw-3-ring",
+   "title": "Who you ring",
+   "after": {
+    "beat": "dw-2-derby",
+    "weeks": [
+     0,
+     0
+    ]
+   },
+   "event": {
+    "id": "arc-dw-3-ring",
+    "title": "Who you ring",
+    "category": "club",
+    "place": "stadium:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The dressing room after the derby. Your phone's on the bench with forty messages on it. Two missed calls from your mam."
+    ],
+    "choices": [
+     {
+      "id": "him",
+      "label": "Ring {legend.short} first.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He picks up on the first ring. He doesn't say anything for a while. Then: \"{if arc.pen=='scored'}Ear or foot?{/if}{if !arc.pen=='scored'}Next time, son.{/if}\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "mam",
+      "label": "Ring your mam.",
+      "tone": "warm",
+      "outcomes": [
+       {
+        "text": "{mum.short} screams down the phone. Then she asks if you've rung the old man yet, because he rang her.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "promiseBroken": [
+         "p-ring"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "Your phone's going in the dressing room"
+  },
+  {
+   "id": "dw-4-canteen",
+   "title": "His story, or yours",
+   "n": 3,
+   "after": {
+    "beat": "dw-1-1974",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-dw-4-canteen",
+    "title": "His story, or yours",
+    "category": "club",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. The canteen, a Tuesday. {legend.short} is at the end of the long table, and he's started.",
+     "{if arc.pen=='scored'}\"Ninetieth minute. The lad steps up. Near post, mind, like I taught him.\" You didn't know he'd taught you.{/if}",
+     "{if arc.pen=='missed'}\"Ninetieth minute. The lad steps up, and the keeper's a mind reader.\" Everyone looks at you.{/if}",
+     "{if arc.pen=='gave' || arc.pen=='none'}\"Corner from the left. I'm near post.\" It's 1974 again.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "sit",
+      "label": "Sit down and let him tell it.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.pen=='scored'",
+        "text": "He tells your goal better than you would. Then he tells 1974, and for once you ask him to go back to the corner.",
+        "effects": {
+         "team": 4,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-a-new-story",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "two-stories"
+        },
+        "unlock": "legends-lounge"
+       },
+       {
+        "if": "arc.pen=='missed'",
+        "text": "\"And then the lad scores at their place in the spring. Doesn't celebrate. Just points at me in the stand.\" That last bit didn't happen. You let him have it.",
+        "effects": {
+         "team": 4,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "made-the-miss-a-story",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-miss"
+        },
+        "book": {
+         "tag": "derby-penalty-miss",
+         "strength": 3
+        }
+       },
+       {
+        "text": "Off his ear. The whole ground went. His mother heard it with the windows shut. You know every word, and you mouth them with him.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-through-1974-again",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-story-still"
+        }
+       }
+      ]
+     },
+     {
+      "id": "walk",
+      "label": "\"Not today, I've heard it.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.pen=='scored'",
+        "text": "He stops mid-sentence. The physio fills the silence. He finishes it later, to the canteen lady, and tells your goal better than you ever would.",
+        "effects": {
+         "team": -1,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-out-on-my-story",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "two-stories"
+        }
+       },
+       {
+        "if": "arc.pen=='missed'",
+        "text": "He stops mid-sentence. The physio fills the silence. He finishes it later, to the canteen lady: the miss, and how the lad will be better for it.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-out-on-my-story",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-miss"
+        }
+       },
+       {
+        "text": "He stops mid-sentence and drinks his tea. He's still telling 1974 next week, just not to you.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-out-on-my-story",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-story-still"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "A season on, he's telling a story in the canteen"
+  }
+ ]
+}

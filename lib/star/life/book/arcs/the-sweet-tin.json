@@ -1,0 +1,613 @@
+{
+ "id": "arc-the-sweet-tin",
+ "title": "The sweet tin",
+ "owner": "legend",
+ "summary": "After your first game, the club legend is at the dressing room door with a tin of travel sweets: one for every debutant since he played. First home goal, you give one to the kit man. A season on, the tin runs out, and the shop that made them has shut.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "kit man"
+  ],
+  "tone": [
+   "warm",
+   "sad"
+  ]
+ },
+ "start": {
+  "chance": 0.2,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:everton",
+   "clubApps<=12"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  }
+ ],
+ "vars": {
+  "took": "none",
+  "tin": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "full-tin",
+   "title": "A full tin",
+   "text": "You found the sweets. The old man's tin is full again, and the debutants still get one."
+  },
+  {
+   "id": "last-sweet",
+   "title": "The last sweet",
+   "text": "The tin ran out. The last sweet in it was given to you, and you never ate it."
+  },
+  {
+   "id": "tin-shut",
+   "title": "The tin, shut",
+   "text": "The tin ran out and you let it. The old man still carries it, empty, out of habit."
+  }
+ ],
+ "promises": {
+  "p-sweet": {
+   "id": "p-sweet",
+   "to": "legend",
+   "text": "Give the kit man a sweet after your first home goal",
+   "due": {
+    "weeks": [
+     2,
+     26
+    ]
+   },
+   "keptBy": {
+    "beat": "st-2-goal",
+    "ends": [
+     "give"
+    ]
+   },
+   "dueText": "your first home goal",
+   "kept": {
+    "text": "You told {legend.short} the kit man would get a sweet after your first goal, and he did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 4
+     },
+     {
+      "slot": "kitman",
+      "bond": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "gave-the-kitman-his-sweet",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} the kit man would get a sweet after your first goal. He never did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6,
+      "respect": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "forgot-the-sweet",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "st-1-tin",
+   "title": "The tin",
+   "n": 1,
+   "event": {
+    "id": "arc-st-1-tin",
+    "title": "The tin",
+    "category": "club",
+    "place": "stadium:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "Your first game for the club. At the dressing room door there's an old man in a camel coat holding a round tin with the lid off. Travel sweets, red and yellow and green, in a snow of icing sugar."
+    ],
+    "talk": {
+     "start": "t1",
+     "nodes": {
+      "t1": {
+       "who": "legend",
+       "say": [
+        "\"{legend.name}. One for every debutant since I stopped playing. Go on.\"{if book('fined-at-court')} He looks at you sideways. \"Heard you got fined at that court across the park. We don't sit together, him and me. But we talk.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "red",
+         "label": "Take a red one.",
+         "tone": "kind",
+         "goto": "t2",
+         "var": {
+          "took": "red"
+         }
+        },
+        {
+         "id": "lemon",
+         "label": "Take the last lemon one.",
+         "tone": "confident",
+         "goto": "t2",
+         "var": {
+          "took": "lemon"
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"No thanks, I'm off sugar.\"",
+         "tone": "cold",
+         "end": "refused",
+         "var": {
+          "took": "none"
+         }
+        },
+        {
+         "id": "quiet",
+         "label": "Take one without looking.",
+         "silent": true,
+         "goto": "t2",
+         "var": {
+          "took": "red"
+         }
+        }
+       ]
+      },
+      "t2": {
+       "who": "legend",
+       "say": [
+        "\"{if arc.took=='lemon'}Nobody takes the lemon. Good lad.{/if}{if arc.took=='red'}Red. They all take red.{/if} Now. First home goal, you give one to the kit man. He's had one off every scorer since 1974. Promise me.\""
+       ],
+       "replies": [
+        {
+         "id": "promise",
+         "label": "\"I promise. First goal, he gets one.\"",
+         "tone": "kind",
+         "end": "promised",
+         "promise": "p-sweet"
+        },
+        {
+         "id": "whole",
+         "label": "\"Give me the tin, I'll hand them round.\"",
+         "tone": "confident",
+         "end": "cheeky"
+        },
+        {
+         "id": "maybe",
+         "label": "\"If I score.\"",
+         "tone": "calm",
+         "end": "maybe"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "refused": [
+       {
+        "text": "\"Suit yourself.\" He puts the lid on. The kit man saw it, and tells you on the coach it's the first one he's ever seen turned down.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         },
+         {
+          "slot": "kitman",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "turned-down-my-tin",
+          "strength": 2
+         },
+         {
+          "slot": "legend",
+          "tag": "shared-my-tin",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "promised": [
+       {
+        "text": "\"Good.\" He shakes your hand with icing sugar on it. You find it on your shorts on the coach home.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         },
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "shared-my-tin",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "cheeky": [
+       {
+        "text": "He laughs and puts the lid on. \"The tin stays with me, son. You do the scoring.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "shared-my-tin",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "maybe": [
+       {
+        "text": "\"When.\" He taps the lid twice and walks off down the corridor.",
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "shared-my-tin",
+          "strength": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "Someone's waiting at the dressing room door"
+  },
+  {
+   "id": "st-2-goal",
+   "title": "The kit man's sweet",
+   "n": 2,
+   "after": {
+    "beat": "st-1-tin",
+    "weeks": [
+     1,
+     26
+    ]
+   },
+   "event": {
+    "id": "arc-st-2-goal",
+    "title": "The kit man's sweet",
+    "category": "club",
+    "place": "stadium:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "lastGoals>=1"
+     ]
+    },
+    "setup": [
+     "You scored today. The dressing room's loud. In the corner {kitman.name} is folding shirts into a skip, one at a time, the way he always does.",
+     "{if arc.took=='none'}You never took a sweet. {legend.short} left one on your peg anyway, in a twist of paper.{/if}{if !arc.took=='none'}The sweet from your first game is in your wash bag, still in its sugar.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "give",
+      "label": "Give {kitman.short} the sweet.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He stops folding. He looks at it in his palm. \"Fifty-odd years I've had one of these,\" he says, and puts it in his top pocket, not his mouth.",
+        "effects": {
+         "team": 4,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8,
+          "respect": 4
+         },
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "gave-me-the-sweet",
+          "strength": 3
+         }
+        ],
+        "book": {
+         "tag": "sweet-for-the-kitman",
+         "strength": 3
+        }
+       }
+      ]
+     },
+     {
+      "id": "forget",
+      "label": "Go and celebrate with the lads.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "You're in the bath singing by the time he's finished folding. The sweet stays in your wash bag.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -3
+         }
+        ],
+        "promiseBroken": [
+         "p-sweet"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "eat",
+      "label": "Eat it yourself. You earned it.",
+      "tone": "funny",
+      "outcomes": [
+       {
+        "text": "It's three years old and tastes of dust. {kitman.short} watches you chew it and says nothing at all.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -4
+         },
+         {
+          "slot": "legend",
+          "respect": -2
+         }
+        ],
+        "promiseBroken": [
+         "p-sweet"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "You've scored. The kit man is folding shirts"
+  },
+  {
+   "id": "st-3-empty",
+   "title": "The empty tin",
+   "n": 3,
+   "after": {
+    "beat": "st-1-tin",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-st-3-empty",
+    "title": "The empty tin",
+    "category": "club",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. {legend.short} comes into the canteen and puts the tin on your table. Three sweets in the bottom. \"The shop's shut. The man who made them retired to the coast. That's the last of them.\"",
+     "{if mem(legend,'forgot-the-sweet')}He doesn't say anything about the kit man. He doesn't have to.{/if}{if mem(legend,'gave-the-kitman-his-sweet')}\"The kit man's still got yours in his top pocket, you know.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "find",
+      "label": "Find the man on the coast. Drive out.",
+      "tone": "brave",
+      "cost": {
+       "weekAction": 1
+      },
+      "outcomes": [
+       {
+        "text": "Three hours each way. He's eighty-one and still has the moulds in his garage. He makes you a tin for nothing and a second one for the old man, and won't take money for either.",
+        "effects": {
+         "fans": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "shared-my-tin",
+          "strength": 3
+         },
+         {
+          "slot": "legend",
+          "tag": "filled-my-tin",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "full-tin"
+        },
+        "book": {
+         "tag": "filled-the-tin",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Another debutant today. Took the lemon. Thought of you. {legend.signoff}\""
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "last",
+      "label": "\"Give the last one to the next debutant.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He shakes his head and gives it to you instead. \"There won't be a next one, son. You have it.\" You put it in your wash bag. You never eat it.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "shared-my-tin",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "last-sweet"
+        }
+       }
+      ]
+     },
+     {
+      "id": "let",
+      "label": "\"Maybe it's time to let it go.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "\"Maybe.\" He puts the lid on. He still carries the tin, empty, and rattles it at debutants out of habit.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "shared-my-tin",
+          "strength": 3
+         },
+         {
+          "slot": "legend",
+          "tag": "let-my-tin-run-out",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "tin-shut"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "A season on, the old man's tin is nearly empty"
+  }
+ ]
+}

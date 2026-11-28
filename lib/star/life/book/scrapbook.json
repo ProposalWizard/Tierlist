@@ -8,5 +8,8 @@
   "walked-up-the-hill": { "code": "hill", "line": "Walked up the hill with the fans before the first home game." },
   "white-rose": { "code": "wros", "line": "Given the white rose as a visiting captain." },
   "testimonial-played": { "code": "test", "line": "Played your testimonial." },
-  "number-handed-on": { "code": "numh", "line": "Handed your shirt number to a young lad." }
+  "number-handed-on": { "code": "numh", "line": "Handed your shirt number to a young lad." },
+  "held-the-gavel": { "code": "hgav", "line": "Ran the Thursday court in the boot room with the toy gavel." },
+  "sweet-for-the-kitman": { "code": "swkm", "line": "Gave the kit man a travel sweet after your first goal." },
+  "filled-the-tin": { "code": "ftin", "line": "Filled the old legend's sweet tin when the shop shut." }
 }

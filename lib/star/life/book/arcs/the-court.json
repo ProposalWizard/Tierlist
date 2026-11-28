@@ -1,0 +1,770 @@
+{
+ "id": "arc-the-court",
+ "title": "The court",
+ "owner": "legend",
+ "summary": "Thursday court in the boot room: the senior players try the young lads for crimes against good taste, with a toy gavel. You're up for your haircut. The club legend turns up, tapes his wedding ring, and asks to defend you. A season on, the gavel is handed to you.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "squad"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "breaking-through",
+  "when": [
+   "club:liverpool",
+   "age<=24"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "senior",
+   "pick": "squad",
+   "where": [
+    "age>=27"
+   ],
+   "order": "bond-desc"
+  }
+ ],
+ "vars": {
+  "plea": "none",
+  "stop": 0,
+  "juror": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-gavel",
+   "title": "The gavel",
+   "text": "You run the Thursday court now. You bang the toy gavel and fine the young lads for their haircuts, the way you were fined."
+  },
+  {
+   "id": "his-court",
+   "title": "His court",
+   "text": "You gave the gavel to the old man who defended you. He sits as judge once a month and lets everybody off."
+  },
+  {
+   "id": "no-court",
+   "title": "No court",
+   "text": "You turned down the gavel. The Thursday court went quiet for a while, and the lads noticed who stopped it."
+  }
+ ],
+ "promises": {
+  "p-stop": {
+   "id": "p-stop",
+   "to": "legend",
+   "text": "Meet him at the old bus stop on Friday at half eight",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "court-2-stop",
+    "ends": [
+     "wait"
+    ]
+   },
+   "dueText": "Friday, half eight, the bus stop on the main road",
+   "kept": {
+    "text": "You said you'd meet {legend.short} at the bus stop, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "waited-at-the-stop",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd meet him at the old bus stop.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -7,
+      "respect": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "never-came-to-the-stop",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "court-1-trial",
+   "title": "The court",
+   "n": 1,
+   "event": {
+    "id": "arc-court-1-trial",
+    "title": "The court",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Thursday. The boot room's full. The senior pros sit on the boot bench in a row, and {senior.short} has a plastic gavel from a kids' toolkit. There's a sheet of paper on the door that says COURT IN SESSION in marker pen."
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "senior",
+       "say": [
+        "{senior.short} bangs the gavel on the bench. \"Order. {you.short}, you're charged with the haircut. Bleach, on the top, on purpose. How do you plead?\"{if book('derby-penalty-miss')} \"And we're not even starting on the derby penalty.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "guilty",
+         "label": "\"Guilty. It's horrible.\"",
+         "tone": "honest",
+         "goto": "c3",
+         "var": {
+          "plea": "guilty"
+         }
+        },
+        {
+         "id": "brief",
+         "label": "\"Not guilty. I want a brief.\"",
+         "tone": "confident",
+         "goto": "c2"
+        },
+        {
+         "id": "refuse",
+         "label": "\"I'm not paying a fine for my hair.\"",
+         "tone": "cold",
+         "end": "contempt",
+         "var": {
+          "plea": "contempt"
+         }
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing. Touch your hair.",
+         "silent": true,
+         "goto": "c2"
+        }
+       ]
+      },
+      "c2": {
+       "who": "legend",
+       "say": [
+        "The door goes. {legend.name}, seventy-odd, in a club fleece, peels a strip of physio tape and wraps it round his wedding ring. Then he shakes your hand. \"I'll take this one. Your honour, the lad was raised badly. That's not a crime.\""
+       ],
+       "replies": [
+        {
+         "id": "let",
+         "label": "Let him talk.",
+         "tone": "humble",
+         "goto": "c3",
+         "var": {
+          "plea": "defended"
+         }
+        },
+        {
+         "id": "own",
+         "label": "\"Thanks, but I'll speak for myself.\"",
+         "tone": "confident",
+         "goto": "c3",
+         "var": {
+          "plea": "own"
+         }
+        }
+       ]
+      },
+      "c3": {
+       "who": "legend",
+       "say": [
+        "{if arc.plea=='defended'}He talks for six minutes about the haircuts of 1974. The case is thrown out: the gavel isn't regulation.{/if}{if !arc.plea=='defended'}Fined a tenner, into the kitty.{/if}",
+        "{legend.short} catches you in the corridor after. \"There's a bus stop on the main road where we used to wait for the ride to training. Friday, half eight. I'll show you.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll be there.\"",
+         "tone": "kind",
+         "end": "stop-yes",
+         "promise": "p-stop",
+         "var": {
+          "stop": 1
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"Can't Friday, sorry.\"",
+         "tone": "calm",
+         "end": "stop-no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "contempt": [
+       {
+        "text": "\"Contempt of court.\" The fine doubles. Nobody passes to you in the rondo, and {senior.short} keeps the gavel pointed at you all morning.",
+        "effects": {
+         "team": -3,
+         "moneyWeeks": -0.2
+        },
+        "npc": [
+         {
+          "slot": "senior",
+          "bond": -4,
+          "grudge": 3
+         },
+         {
+          "slot": "legend",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 2
+         }
+        ],
+        "book": "fined-at-court"
+       }
+      ],
+      "stop-yes": [
+       {
+        "if": "arc.plea=='defended'",
+        "text": "\"Half eight. It's the one with the broken bin.\" He goes off down the corridor peeling the tape off his ring.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         },
+         {
+          "slot": "senior",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 2
+         }
+        ]
+       },
+       {
+        "text": "\"Half eight. It's the one with the broken bin.\" The tenner goes in a jar marked KITTY with the others.",
+        "effects": {
+         "team": 3,
+         "moneyWeeks": -0.1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         },
+         {
+          "slot": "senior",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 2
+         }
+        ],
+        "book": "fined-at-court"
+       }
+      ],
+      "stop-no": [
+       {
+        "text": "\"No bother.\" He says it like it's a bother. The kitty jar gets your tenner either way.",
+        "effects": {
+         "team": 2,
+         "moneyWeeks": -0.1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         },
+         {
+          "slot": "senior",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 2
+         },
+         {
+          "slot": "legend",
+          "tag": "wouldnt-come-to-the-stop",
+          "strength": 2
+         }
+        ],
+        "book": "fined-at-court"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "senior",
+      "pick": "squad",
+      "where": [
+       "age>=27"
+      ],
+      "order": "bond-desc"
+     }
+    ]
+   },
+   "hint": "Thursday court is sitting in the boot room"
+  },
+  {
+   "id": "court-2-stop",
+   "title": "The bus stop",
+   "after": {
+    "beat": "court-1-trial",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-court-2-stop",
+    "title": "The bus stop",
+    "category": "club",
+    "place": "town:bus-stop",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.stop==1"
+     ]
+    },
+    "setup": [
+     "Friday, half eight. A glass bus shelter on the main road with a broken bin. {legend.short} is standing a yard to the left of it, in the rain, where the old one was."
+    ],
+    "choices": [
+     {
+      "id": "wait",
+      "label": "Stand with him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"Here. Every morning for twelve years. The coach picked us up and the driver never once said hello.\" A bus pulls in. He waves it on. So do you.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "text",
+      "label": "Text him: traffic's bad.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "He reads it at the stop. A bus pulls in. He gets on it.",
+        "effects": {
+         "team": -1
+        },
+        "promiseBroken": [
+         "p-stop"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "senior",
+      "pick": "squad",
+      "where": [
+       "age>=27"
+      ],
+      "order": "bond-desc"
+     }
+    ]
+   },
+   "hint": "Friday, half eight, the old bus stop"
+  },
+  {
+   "id": "court-3-jury",
+   "title": "The jury",
+   "n": 2,
+   "after": {
+    "beat": "court-1-trial",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "event": {
+    "id": "arc-court-3-jury",
+    "title": "The jury",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Court again. This time you're on the bench, in the jury. The accused is an academy lad in a cream suit he wore to a christening. He's shaking. {senior.short} looks down the bench at you for a verdict."
+    ],
+    "choices": [
+     {
+      "id": "guilty",
+      "label": "\"Guilty. That suit's a crime.\"",
+      "tone": "funny",
+      "outcomes": [
+       {
+        "text": "The room goes up. The lad laughs too, eventually, and pays his tenner in coins.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "senior",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "juror": "guilty"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "defend",
+      "label": "Defend him, the way {legend.short} did you.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You talk about christenings for three minutes. The lad gets off. {senior.short} says you're a disgrace to the bench, and grins.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "juror": "defend"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "double",
+      "label": "\"Double it. He knew what he was doing.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "Twenty quid. The lad hands it over without looking at you. {senior.short} writes your name on the jury list for good.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "senior",
+          "bond": 2
+         },
+         {
+          "slot": "legend",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "juror": "double"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "senior",
+      "pick": "squad",
+      "where": [
+       "age>=27"
+      ],
+      "order": "bond-desc"
+     }
+    ]
+   },
+   "hint": "The court needs a jury this week"
+  },
+  {
+   "id": "court-4-gavel",
+   "title": "The gavel",
+   "n": 3,
+   "after": {
+    "beat": "court-1-trial",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-court-4-gavel",
+    "title": "The gavel",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. {senior.short} is leaving, or near enough. Before the court sits he puts the plastic gavel in your hand. \"You're judge. Don't make it boring.\"",
+     "{legend.short} is in the doorway, taping his ring.{if mem(legend,'never-came-to-the-stop')} He doesn't come in.{/if}{if mem(legend,'waited-at-the-stop')} He winks.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "bang",
+      "label": "Bang the gavel. Court is in session.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "Three haircuts, a pair of white boots and a man who wore sliders to the bank. You fine them all, and you're fair about it. {legend.short} claps from the doorway.",
+        "effects": {
+         "team": 6,
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5,
+          "respect": 5
+         },
+         {
+          "slot": "senior",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-gavel"
+        },
+        "book": {
+         "tag": "held-the-gavel",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Still running that court? Fine somebody for me. {legend.signoff}\""
+         }
+        },
+        "unlock": "old-boot-room"
+       }
+      ]
+     },
+     {
+      "id": "give",
+      "label": "Hand the gavel to {legend.short}.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "!mem(legend,'never-came-to-the-stop')",
+        "text": "He looks at it, then at you. He takes the tape off his ring for the first time anybody can remember, and sits down at the end of the bench. Everybody gets off.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 3
+         },
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-gavel",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-court"
+        },
+        "book": "held-the-gavel"
+       },
+       {
+        "text": "He won't take it. \"You never came to the stop, son. Don't give me the hammer now.\" He hands it back and sits in the doorway, and you run the court anyway.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-gavel"
+        },
+        "book": "held-the-gavel"
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "\"I'm not doing it. Let it go.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "The gavel goes back in the toolkit. Thursday is just Thursday for a few weeks. The young lads like it. The old ones don't look at you the same.",
+        "effects": {
+         "team": -4
+        },
+        "npc": [
+         {
+          "slot": "senior",
+          "bond": -4
+         },
+         {
+          "slot": "legend",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-at-the-court",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "no-court"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "senior",
+      "pick": "squad",
+      "where": [
+       "age>=27"
+      ],
+      "order": "bond-desc"
+     }
+    ]
+   },
+   "hint": "A season on, the gavel needs a new judge"
+  }
+ ]
+}

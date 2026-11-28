@@ -74,16 +74,19 @@ import a_the_checkout from "./the-checkout.json";
 import a_the_chip_shop_special from "./the-chip-shop-special.json";
 import a_the_christening from "./the-christening.json";
 import a_the_christmas_lights from "./the-christmas-lights.json";
+import a_the_clay_tray from "./the-clay-tray.json";
 import a_the_coach_leaves from "./the-coach-leaves.json";
 import a_the_coach_retires from "./the-coach-retires.json";
 import a_the_coin from "./the-coin.json";
 import a_the_collapse from "./the-collapse.json";
 import a_the_column from "./the-column.json";
+import a_the_court from "./the-court.json";
 import a_the_crumble from "./the-crumble.json";
 import a_the_cup_final_boot from "./the-cup-final-boot.json";
 import a_the_curfew from "./the-curfew.json";
 import a_the_dark_week from "./the-dark-week.json";
 import a_the_delay from "./the-delay.json";
+import a_the_derby_winner from "./the-derby-winner.json";
 import a_the_documentary from "./the-documentary.json";
 import a_the_driving_lessons from "./the-driving-lessons.json";
 import a_the_envelope from "./the-envelope.json";
@@ -186,8 +189,10 @@ import a_the_sons_team from "./the-sons-team.json";
 import a_the_stag_do from "./the-stag-do.json";
 import a_the_standby_list from "./the-standby-list.json";
 import a_the_statue from "./the-statue.json";
+import a_the_stopped_watch from "./the-stopped-watch.json";
 import a_the_stowaway from "./the-stowaway.json";
 import a_the_superfan from "./the-superfan.json";
+import a_the_sweet_tin from "./the-sweet-tin.json";
 import a_the_tablets from "./the-tablets.json";
 import a_the_tackle from "./the-tackle.json";
 import a_the_tackled_mans_lad from "./the-tackled-mans-lad.json";
@@ -291,16 +296,19 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_chip_shop_special as unknown as LifeArc,
   a_the_christening as unknown as LifeArc,
   a_the_christmas_lights as unknown as LifeArc,
+  a_the_clay_tray as unknown as LifeArc,
   a_the_coach_leaves as unknown as LifeArc,
   a_the_coach_retires as unknown as LifeArc,
   a_the_coin as unknown as LifeArc,
   a_the_collapse as unknown as LifeArc,
   a_the_column as unknown as LifeArc,
+  a_the_court as unknown as LifeArc,
   a_the_crumble as unknown as LifeArc,
   a_the_cup_final_boot as unknown as LifeArc,
   a_the_curfew as unknown as LifeArc,
   a_the_dark_week as unknown as LifeArc,
   a_the_delay as unknown as LifeArc,
+  a_the_derby_winner as unknown as LifeArc,
   a_the_documentary as unknown as LifeArc,
   a_the_driving_lessons as unknown as LifeArc,
   a_the_envelope as unknown as LifeArc,
@@ -403,8 +411,10 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_stag_do as unknown as LifeArc,
   a_the_standby_list as unknown as LifeArc,
   a_the_statue as unknown as LifeArc,
+  a_the_stopped_watch as unknown as LifeArc,
   a_the_stowaway as unknown as LifeArc,
   a_the_superfan as unknown as LifeArc,
+  a_the_sweet_tin as unknown as LifeArc,
   a_the_tablets as unknown as LifeArc,
   a_the_tackle as unknown as LifeArc,
   a_the_tackled_mans_lad as unknown as LifeArc,
