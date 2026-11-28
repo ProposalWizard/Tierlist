@@ -24,6 +24,36 @@
    "age>=20"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "spot-4-spring",
+   "needs": [
+    "legend.known>=2",
+    "legend.bond>=26"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{legend.short} didn't ring about the spring. You heard from the groundsman that number fourteen had sold.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "paved"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "legend",
@@ -110,6 +140,7 @@
   {
    "id": "spot-1-estate",
    "title": "The estate",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-spot-1-estate",
@@ -250,6 +281,7 @@
   {
    "id": "spot-2-tea",
    "title": "Number fourteen",
+   "stage": "3d",
    "after": {
     "beat": "spot-1-estate",
     "weeks": [
@@ -329,6 +361,7 @@
   {
    "id": "spot-3-dig",
    "title": "The spade",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "spot-1-estate",
@@ -452,6 +485,7 @@
   {
    "id": "spot-4-spring",
    "title": "Spring",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "spot-1-estate",
