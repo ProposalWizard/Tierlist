@@ -15,6 +15,7 @@
  *
  * The library (which id is which kind, what it fits) is storyScenes.ts.
  */
+import { FRONT_DOORS, WALL_T } from "../transitions/plan";
 import type { CastMember, EventKind, PropSpec, Role, Target, Track, Vec3 } from "./types";
 import type { BeatCtx, BeatDef, BeatOut, ShotIntent } from "./beats";
 import type { Story } from "./story";
@@ -262,11 +263,14 @@ const MEET: Partial<Record<BeatCtx["loc"], { you: Vec3; youYaw: number; from: Ve
   tunnel: { you: [-0.4, 0, 8.6], youYaw: 0, from: [0.4, 0, 13.5], to: [-0.3, 0, 9.5] },
   pitch: { you: [0, 0, 41], youYaw: 180, from: [3, 0, 37], to: [0, 0, 40.1] },
   street: { you: [1.2, 0, 7], youYaw: 180, from: [-2, 0, 3], to: [1.1, 0, 6.1] },
+  // your own front door (the transition clips' set, transitionSets.ts: the wall on z 0, outside -z): you on the
+  // step with the door open behind you, he comes up the path
+  "front-door": { you: [0.02, 0, -0.5], youYaw: 180, from: [0.25, 0, -5.2], to: [0.04, 0, -1.4] },
 };
 
 /** He walks up to you and stops, face to face (the setup for a hand-over or a handshake). */
 export const walkUpBeat: BeatDef = {
-  id: "story-walk-up", act: "setup", at: ["training-ground", "garden", "dressing-room", "tunnel", "pitch", "street"],
+  id: "story-walk-up", act: "setup", at: ["training-ground", "garden", "dressing-room", "tunnel", "pitch", "street", "front-door"],
   weight: (e) => (["story-hand-over", "story-handshake", "story-doorstep", "story-kit-room", "legend-handshake"].includes(e.kind) ? 1 : 0),
   build: (c, t) => {
     const you = c.ids.you, other = c.ids.other!;
@@ -619,7 +623,7 @@ export const STORY_BEATS: BeatDef[] = [
   anthemBeat, numberRetiredBeat, testimonialWalkBeat, guardBeat, paradeBeat, statueBeat,
   // shared beats, opened to the story kinds by wrapping (their own weight leaves them out)
   { ...tunnelLineUp, id: "story-tunnel-breath", weight: (e) => (e.kind === "story-tunnel" || e.kind === "testimonial-walkout" ? 1 : 0) },
-  { ...handshake, id: "story-handshake-shake", at: [...handshake.at, "garden", "street"], weight: (e) => (["story-handshake", "story-doorstep", "legend-handshake"].includes(e.kind) ? 1 : 0) },
+  { ...handshake, id: "story-handshake-shake", at: [...handshake.at, "garden", "street", "front-door"], weight: (e) => (["story-handshake", "story-doorstep", "legend-handshake"].includes(e.kind) ? 1 : 0) },
   { ...applause, id: "story-applause", weight: (e) => (["number-retired", "guard-of-honour"].includes(e.kind) ? 1 : 0) },
 ];
 
@@ -633,7 +637,9 @@ export const STORY_PLANS: Partial<Record<EventKind, Story>> = {
   "story-pub": { loc: () => "pub", you: { mark: "chair.you" }, other: { id: "other", role: "teammate", mark: "chair.other" }, acts: [{ act: "moment", beats: ["story-table-mug"] }] },
   "story-tunnel": { loc: () => "tunnel", acts: [{ act: "setup", beats: ["story-tunnel-breath"] }] },
   "story-physio": { loc: () => "dressing-room", other: { id: "other", role: "physio", mark: [0, 0, 2.6] }, acts: [{ act: "moment", beats: ["story-physio-look"] }] },
-  "story-doorstep": { loc: () => "garden", other: { id: "other", role: "family", mark: [0.8, 0, 4.5] }, you: { mark: [0, 0, -2.2], face: 0 }, acts: [{ act: "setup", beats: ["story-walk-up"] }, { act: "reaction", beats: ["story-handshake-shake"] }] },
+  // your own front door, open into your hallway (the 3D world build's transition set: the starter house's front)
+  "story-doorstep": { loc: () => "front-door", other: { id: "other", role: "family", mark: [0.25, 0, -5.2] }, you: { mark: [0.02, 0, -0.5], face: 180 },
+    props: [{ id: "door", kind: "house-door", at: [FRONT_DOORS.starter.hingeX, 0, WALL_T], yaw: -85, label: "starter" }], acts: [{ act: "setup", beats: ["story-walk-up"] }, { act: "reaction", beats: ["story-handshake-shake"] }] },
   "story-kit-room": { loc: () => "dressing-room", other: { id: "other", role: "mentor", mark: [0, 0, 3.0] }, you: { mark: [-0.6, 0, -0.4], face: 90 }, acts: [{ act: "setup", beats: ["story-walk-up"] }, { act: "moment", beats: ["story-hand-over-give"] }] },
   "story-bench": { loc: () => "pitch", other: { id: "other", role: "manager", mark: [-33.5, 0, 40.8] }, you: { mark: [-32.6, 0, 40], face: -90 }, acts: [{ act: "moment", beats: ["story-bench-on"] }] },
   "story-park": { loc: () => "garden", other: { id: "other", role: "teammate", mark: [0.5, 0, 9.4], face: 180 }, you: { mark: [-0.45, 0, 9.2], face: 180 }, acts: [{ act: "moment", beats: ["story-park-walk"] }] },

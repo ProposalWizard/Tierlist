@@ -296,6 +296,22 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
       { name: "bus", min: [-BUS.w / 2, 0, 4 - BUS.l / 2], max: [BUS.w / 2, BUS.deck - 0.05, 4 + BUS.l / 2] },
     ],
   },
+  // ── the transition clips (lib/star/transitions/plan.ts places everyone; the car stands at 0, facing +z) ──
+  driveway: {
+    id: "driveway", name: "Your drive", mood: "golden-hour", indoor: false,
+    marks: { centre: m(0, 0, 0, 0), car: m(0, 0, 0, 0), gate: m(-2.2, 0, -5.5, 0) },
+    establish: { pos: [-5, 2, -5], look: [0, 0.8, 0], lens: 24 },
+  },
+  "car-bay": {
+    id: "car-bay", name: "Your bay at training", mood: "golden-hour", indoor: false,
+    marks: { centre: m(0, 0, 0, 0), car: m(0, 0, 0, 0) },
+    establish: { pos: [-5, 2, -5], look: [0, 0.8, 0], lens: 24 },
+  },
+  "front-door": {
+    id: "front-door", name: "Your front door", mood: "golden-hour", indoor: false,
+    marks: { centre: m(0, 0, 0, 0), door: m(0, 0, -0.6, 0), hall: m(0, 0, 1.8, 0) },
+    establish: { pos: [2, 1.6, -4], look: [0, 1.1, 0], lens: 26 },
+  },
 };
 
 /** A mark's place, or a point as given. */

@@ -4,18 +4,30 @@
  * "Loading career…". This is drawn on the server, so it is on the phone with
  * the first bytes; it needs no JavaScript to show or to move (CSS only).
  *
- * Three openings for the whole game (lib/star/loading/pick.ts "first-load"):
- * the floodlights coming on over the stadium, the golden ball, keepie-uppies
- * at sunset. A tiny script in the page picks one before it is drawn, never
- * the one shown last time. app/star-dev/page.tsx lifts it the moment the
- * game's first real screen is ready.
+ * The opening is the TROPHY LIFT (28 Nov 2026, Harry: "match the vibe of the
+ * app icon"): two ways in (lib/star/loading/pick.ts "first-load"). (The
+ * floodlights, golden ball and sunset keepie-uppies openings it replaced keep
+ * their styles in curtain.css.) A tiny script in the page picks one before it is drawn, never
+ * the one shown last time.
+ *
+ * THE INTRO (Harry, 28 Nov 2026, 11:55: "the opening intro needs to be
+ * better and have a set time past the loading time, I don't want a 0.3
+ * second opening intro"): every opening plays a short intro over it (the
+ * picture opens from black, the crest drops in and the ball rolls into it,
+ * the title rises with a gold sweep), holds at least 2.8 s
+ * (lib/star/loading/intro.ts), keeps moving while the game still loads,
+ * then its last beat (a gold flash, the title steps up) and one clean fade.
+ * A tap skips it after 1 s. app/star-dev/page.tsx's Boot runs the clock and
+ * passes the stage.
  */
 import type { CSSProperties } from "react";
 import { pitchFont } from "@/components/star/ui/pitchFont";
-import { LOAD_MEMORY_KEY, LOAD_VARIANTS } from "@/lib/star/loading/pick";
+import { LOAD_MEMORY_KEY, LOAD_VARIANTS, firstLoadImages, firstLoadPool } from "@/lib/star/loading/pick";
 import "./curtain.css";
 
-const IDS = LOAD_VARIANTS["first-load"].map((v) => v.id);
+/** The openings the game picks from (pick.ts FIRST_LOAD_LOOK: the trophy lift, or the app icon's motion graphic). */
+const POOL = firstLoadPool();
+const IDS = POOL.map((v) => v.id);
 
 // Runs as the page is read, before it is drawn: picks this visit's opening
 // (never last time's), remembers it, and shows it by a style rule.
@@ -24,60 +36,131 @@ var last=m["first-load"],pool=ids.filter(function(i){return i!==last});var id=po
 m["first-load"]=id;try{localStorage.setItem(k,JSON.stringify(m))}catch(e){}
 var s=document.createElement("style");s.id="kib-boot-pick";s.textContent='.lc-boot-v{display:none!important}.lc-boot-v[data-v="'+id+'"]{display:block!important}';document.head.appendChild(s);}catch(e){}})();`;
 
-const FLOODS: [number, number][] = [[14, 0], [38, .35], [62, .7], [86, 1.05]];
+/** The two ways in: the cup going up then the roar, or the roar then the cup (public/star/loading/intro-trophy-*.webp). */
+const TROPHY = [
+  { id: "boot-trophy-lift", a: "/star/loading/intro-trophy-1.webp", b: "/star/loading/intro-trophy-2.webp" },
+  { id: "boot-trophy-roar", a: "/star/loading/intro-trophy-2.webp", b: "/star/loading/intro-trophy-1.webp" },
+];
+/** Camera flashes in the stands: [x %, y %, delay s]. */
+const FLASHES: [number, number, number][] = [[12, 47, 0.5], [83, 44, 0.9], [30, 50, 1.3], [66, 49, 1.7], [8, 52, 2.2], [90, 51, 2.6], [47, 46, 3.0], [22, 45, 3.5]];
+/** Confetti: [x %, delay s, fall s, colour, spin deg] (gold, white and a touch of red, as in the icon). */
+const CONFETTI: [number, number, number, string, number][] = Array.from({ length: 26 }, (_, i) => {
+  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+  const cols = ["#f5c542", "#ffd86b", "#fff4cf", "#e8b130", "#ffffff", "#c8102e"];
+  return [Math.round(r(1) * 100), +(r(2) * 2.2).toFixed(2), +(2.4 + r(3) * 1.8).toFixed(2), cols[i % cols.length], Math.round(r(4) * 720 - 360)];
+});
 
 function Word() {
   return (
     <div className="lc-bt-word">
       <div className="lc-caps">Knowitball</div>
-      <h1 className="lc-display">Road to the<span>Golden Ball</span></h1>
+      <h1 className="lc-display">Road to the<span>Golden Ball<i className="lc-intro-sweep" aria-hidden /></span></h1>
     </div>
   );
 }
 
-export default function BootScreen({ show }: { /** The test page: only this opening, no pick. */ show?: string }) {
-  const keep = (id: string) => !show || show === id;
-  const on = (id: string): CSSProperties | undefined => (show === id ? { display: "block" } : undefined);
+/** The opening's pictures, asked for first (the stills are the first thing it draws): only the chosen look's. */
+export const BOOT_IMAGES = POOL.flatMap(firstLoadImages).filter((s, i, a) => a.indexOf(s) === i);
+
+/** THE APP ICON, AS A MOTION GRAPHIC (boot-icon-motion). Camera flashes in its crowd: [x %, y %, delay s] of the picture. */
+const ICON_FLASHES: [number, number, number][] = [[29, 53, 0.9], [71, 50, 1.4], [34, 63, 2.0], [67, 62, 2.5], [26, 58, 3.1], [75, 57, 3.6], [37, 47, 4.2], [64, 46, 4.7], [10, 56, 1.7], [90, 59, 3.3]];
+/** The icon (public/star/loading/intro-icon.webp) and its cup cut out (-cup.webp, the same picture with the cup, hand
+ *  and arm alone: scripts/loading-stills/intro-icon.py). Never the 7 MB master. */
+const ICON_SRC = "/star/loading/intro-icon.webp", ICON_CUP_SRC = "/star/loading/intro-icon-cup.webp";
+// Runs as the page is read: the moment both pictures are decoded, its lights come up (a dark frame until then,
+// never a pop; 2.5 s at most, then it plays with whatever has come).
+const ICON_READY = `(function(){try{var r=document.currentScript&&document.currentScript.parentNode;if(!r)return;var go=function(){r.setAttribute("data-ready","")};setTimeout(go,2500);var l=[].slice.call(r.querySelectorAll("img")).map(function(i){return i.decode?i.decode():0});Promise.all(l).then(go,go)}catch(e){}})();`;
+/** The same, once React draws it (the test page, or a later draw): set straight on the element, never a re-render. */
+function iconReady(el: HTMLImageElement | null) {
+  if (!el) return;
+  const root = el.closest(".lc-im");
+  if (!root || root.hasAttribute("data-ready")) return;
+  const imgs = Array.from(root.querySelectorAll("img"));
+  const go = () => root.setAttribute("data-ready", "");
+  Promise.all(imgs.map((i) => (i.decode ? i.decode() : Promise.resolve()))).then(go, go);
+  window.setTimeout(go, 2500);
+}
+
+function IconMotion({ style }: { style?: CSSProperties }) {
   return (
-    <div className={`lc-root ${pitchFont.variable}`} data-kib-curtain="first-load" data-loading-section="first-load" role="status" aria-busy suppressHydrationWarning>
-      {!show && <script dangerouslySetInnerHTML={{ __html: PICK }} />}
-      {keep("boot-floodlights") && <div className="lc-boot-v" data-v="boot-floodlights" style={on("boot-floodlights")}>
-        <div className="lc-bt-bg" style={{ backgroundImage: "url(/home/tall-night.webp)" }} />
-        <div className="lc-bt-shade" />
-        {FLOODS.map(([x, d]) => <div key={x} className="lc-bt-fl" style={{ left: `${x}%`, "--d": `${d}s` } as CSSProperties} />)}
-        <Word />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <div className="lc-bt-ball"><img src="/star/loading/ball.webp" alt="" /></div>
-      </div>}
-      {keep("boot-golden") && <div className="lc-boot-v" data-v="boot-golden" style={on("boot-golden")}>
-        <div className="lc-ga-room" />
-        <div className="lc-ga-spot l" />
-        <div className="lc-ga-spot r" />
-        <div className="lc-ga-ball" style={{ top: "56%" }}>
-          <div className="glow" />
-          <div className="plinth" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/star/loading/ball-gold.webp" alt="" />
-          <div className="shine" />
-          <div className="rim" />
-        </div>
-        <Word />
-      </div>}
-      {keep("boot-sunset") && <div className="lc-boot-v" data-v="boot-sunset" style={on("boot-sunset")}>
-        <div className="lc-kp-bg" style={{ backgroundImage: "url(/home/tall-sunset.webp)" }} />
-        <div className="lc-kp-shade" />
-        <Word />
-        <div className="lc-kp-x">
-          <div className="lc-kp-sh" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="lc-kp-boot" src="/star/loading/boot.webp" alt="" />
-          <div className="lc-kp-ring" />
-          <div className="lc-kp-y">
+    <div className="lc-boot-v lc-im" data-v="boot-icon-motion" data-default={IDS[0] === "boot-icon-motion" ? "" : undefined} style={style} suppressHydrationWarning>
+      <div className="lc-im-cam">
+        {/* three depths, pushed in at three speeds: the crowd (far), the light (mid), the cup in its hand (near) */}
+        <div className="lc-im-stage">
+          <div className="lc-im-l far">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="lc-kp-ball"><img src="/star/loading/ball.webp" alt="" /></div>
+            <img src={ICON_SRC} alt="" decoding="async" ref={iconReady} />
+            {ICON_FLASHES.map(([x, y, d], k) => <i key={k} className="lc-tr-flash lc-im-flash" style={{ left: `${x}%`, top: `${y}%`, "--d": `${d}s` } as CSSProperties} />)}
+          </div>
+          <div className="lc-im-l mid"><div className="lc-im-rays" /></div>
+          <div className="lc-im-l near">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ICON_CUP_SRC} alt="" decoding="async" ref={iconReady} />
+            <div className="lc-im-sheen"><i /></div>
+            <i className="lc-im-star" />
+          </div>
+          <div className="lc-im-l far soft">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ICON_SRC} alt="" decoding="async" />
           </div>
         </div>
-      </div>}
+        <div className="lc-im-dark" />
+      </div>
+      <div className="lc-im-haze" />
+      <div className="lc-im-conf">
+        {CONFETTI.map(([x, d, dur, c, r], k) => <i key={k} className="lc-tr-conf" style={{ left: `${x}%`, "--d": `${d}s`, "--dur": `${dur}s`, "--r": `${r}deg`, background: c } as CSSProperties} />)}
+      </div>
+      <div className="lc-im-word">
+        <div className="lc-caps">Knowitball</div>
+        <h1 className="lc-display">Road to the<span>Golden Ball</span></h1>
+      </div>
+      <div className="lc-im-burst" aria-hidden />
+      <script dangerouslySetInnerHTML={{ __html: ICON_READY }} />
+    </div>
+  );
+}
+
+export default function BootScreen({ show, stage = "intro", onTap }: {
+  /** The test page: only this opening, no pick. */
+  show?: string;
+  /** The intro's stage (lib/star/loading/intro.ts): "finale" plays the last beat, "fading" the fade into the game. */
+  stage?: "intro" | "finale" | "fading" | "gone";
+  /** A tap on it (skip, once allowed). */
+  onTap?: () => void;
+}) {
+  const keep = (id: string) => (show ? show === id : IDS.includes(id));
+  const images = show ? firstLoadImages(LOAD_VARIANTS["first-load"].find((v) => v.id === show) ?? POOL[0]) : BOOT_IMAGES;
+  const on = (id: string): CSSProperties | undefined => (show === id ? { display: "block" } : undefined);
+  return (
+    <div className={`lc-root ${pitchFont.variable} ${stage === "finale" ? "lc-intro-finale" : stage === "fading" || stage === "gone" ? "lc-intro-fade" : ""}`} data-kib-curtain="first-load" data-loading-section="first-load" data-intro={stage} role="status" aria-busy suppressHydrationWarning onClick={onTap}>
+      {!show && <script dangerouslySetInnerHTML={{ __html: PICK }} />}
+      {images.map((src) => <link key={src} rel="preload" as="image" href={src} />)}
+      {/* THE TROPHY LIFT (Harry, 28 Nov 2026, 12:47: "match the vibe of the app icon … the lifting of the trophy,
+          celebrations and a cheer"): our own 3D lift (stills from lib/star/cutscene/testScenes.ts "intro-trophy",
+          scripts/loading-stills/intro-trophy.mjs), graded to golden hour, confetti, camera flashes in the crowd.
+          Two ways in (the cup going up, or the roar first), never the same twice running. CSS only. */}
+      {TROPHY.map((v) => keep(v.id) && (
+        <div key={v.id} className="lc-boot-v lc-tr" data-v={v.id} data-default={IDS[0] === v.id ? "" : undefined} style={on(v.id)}>
+          <div className="lc-tr-bg a" style={{ backgroundImage: `url(${v.a})` }} />
+          <div className="lc-tr-bg b" style={{ backgroundImage: `url(${v.b})` }} />
+          <div className="lc-tr-grade" />
+          <div className="lc-tr-sun" />
+          {FLASHES.map(([x, y, d], k) => <i key={`f${k}`} className="lc-tr-flash" style={{ left: `${x}%`, top: `${y}%`, "--d": `${d}s` } as CSSProperties} />)}
+          {CONFETTI.map(([x, d, dur, c, r], k) => <i key={`c${k}`} className="lc-tr-conf" style={{ left: `${x}%`, "--d": `${d}s`, "--dur": `${dur}s`, "--r": `${r}deg`, background: c } as CSSProperties} />)}
+          <div className="lc-tr-vig" />
+          <Word />
+        </div>
+      ))}
+      {/* THE APP ICON AS A MOTION GRAPHIC (Harry, 28 Nov 2026, 13:25): 2D only, CSS. From black the icon's stadium
+          lights come up (blurred and dark to sharp), a slow push towards the cup with the cup nearer than the crowd,
+          god rays and a glint across the cup, confetti and camera flashes, then the title punches in with a gold
+          shine; the last beat is a gold flash from the cup. */}
+      {keep("boot-icon-motion") && <IconMotion style={on("boot-icon-motion")} />}
+      {/* the intro over every opening: the crest and its ball, the last beat's flash, the skip hint, the open from black */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <div className="lc-intro-crest" aria-hidden><img src="/star/loading/ball.webp" alt="" /></div>
+      <div className="lc-intro-flash" aria-hidden />
+      <div className="lc-intro-skip" data-intro-skip>Tap to skip</div>
       <div className="lc-where"><span>Getting the game ready</span><span className="lc-dots" aria-hidden><i style={{ "--d": "0s" } as CSSProperties} /><i style={{ "--d": ".2s" } as CSSProperties} /><i style={{ "--d": ".4s" } as CSSProperties} /></span></div>
       <div className="lc-bt-slow">Taking a while? <a href="">Reload</a></div>
     </div>

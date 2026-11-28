@@ -36,7 +36,10 @@ export type LocationId =
   | "press-room" | "training-ground" | "airport" | "garden"
   // the story sets (job I, 28 Nov 2026): a car on the road, the lounge at home, the canteen, the pub
   // corner, and the street outside the ground (the parade and the statue)
-  | "car" | "lounge" | "canteen" | "pub" | "street";
+  | "car" | "lounge" | "canteen" | "pub" | "street"
+  // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
+  // training compound, your house's front door and hallway (set.options: car, tier)
+  | "driveway" | "car-bay" | "front-door";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
@@ -70,6 +73,12 @@ export interface ActorLook {
   people?: import("../people/presets").PersonLookResult | null;
   /** How finely his drawn face is painted (0 … 1; a seated crowd in the back rows is drawn at less). */
   detail?: number;
+  /**
+   * Dressed by the places' own wearer (home3d/wear.ts buildWearer: what you wear there, cloth, your watch,
+   * cap and shades, your barber's cut through toonYou). Given by the screen (DirectorOptions.youWear), never
+   * written in a script: the transition clips (lib/star/transitions) are you exactly as the place draws you.
+   */
+  wear?: unknown;
 }
 
 export interface CastMember {
@@ -91,7 +100,9 @@ export type PropKind =
   | "phone" | "scarf" | "ball" | "champagne" | "camera" | "medal" | "boots" | "bag"
   | "flag" | "corner-flag" | "clipboard" | "water-bottle" | "armband" | "award-statue" | "chair"
   // story props (job I): a parked car, the open-top bus, a statue on its plinth and the sheet over it, a framed shirt, a mug
-  | "car" | "bus" | "statue" | "sheet" | "frame" | "mug" | "watch";
+  | "car" | "bus" | "statue" | "sheet" | "frame" | "mug" | "watch"
+  // the transition clips: your real car (label = its drive3d id), its driver's door on its hinge, your house's front door (label = the tier)
+  | "car-door" | "house-door";
 
 export interface PropSpec {
   id: string;

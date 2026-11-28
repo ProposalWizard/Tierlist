@@ -20,10 +20,11 @@ import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality
 import { acquireRenderer, rememberGpu, loadGltfCached } from "../three3d/perf";
 import { withMeshopt } from "../three3d/meshopt";
 import { publishFrameStep } from "../frameStep";
+import { transitionShowing } from "../loading/state";
 import { blobCanvas } from "../shop3d/textures";
 import { brickCanvas, hedgeCanvas, slateCanvas, meadowCanvas, skyCanvas } from "../garden3d/textures";
 import { addCardTree, addCardBush, cardGeometry, cardMaterial, loadCardAtlas, newCardBin, placeCardsSince } from "../garden3d/cardTrees";
-import { at, offsetAt, buildRoute, LANE, ROAD_HALF, type Route } from "./route";
+import { at, offsetAt, buildRoute, DRIVE_IN, LANE, ROAD_HALF, type Route } from "./route";
 import { newDrive, stepDrive, answerCall, answerEvent, chooseFork, skipDrive, cycleCam, liveCam, INTRO_S, STEP, type DriveSession, type DriveScript, type ForkChoice, type DriveCam } from "./drive";
 import { DRIVE_CARS, carFile, toLinear, type DriveCarId } from "./cars";
 import { rigCar } from "./rig";
@@ -31,6 +32,9 @@ import type { SteerMode } from "./car";
 import type { CallMemory } from "./calls";
 import { createDriveSound, driveFrame } from "./sound";
 import { CAMERA_AHEAD, CROSS_AHEAD, BREAKDOWN_AHEAD, FAN_CLEAR_S, type DriveEffect } from "./events";
+import type { AreaTypeId } from "../neighbourhood/areaTypes";
+import type { NeighbourhoodBuild } from "../neighbourhood/build";
+import type { Layout, LegFrame, Zone } from "../neighbourhood/worldMap";
 
 export interface DriveSceneOptions {
   car: DriveCarId;
@@ -54,6 +58,12 @@ export interface DriveSceneOptions {
   noPeople?: boolean;
   /** The drive's sound (./sound.ts; on unless a film page). Settings → Sound effects still rules. */
   sound?: boolean;
+  /** The neighbourhood round the road (lib/star/neighbourhood: real English streets from OpenStreetMap). On unless false. */
+  neighbourhood?: boolean;
+  /** Which area type the map is cut from (by the club: neighbourhood/areaTypes.ts areaTypeFor). */
+  area?: AreaTypeId;
+  /** The map's layout seed (mirrors districts, moves the country one). */
+  mapSeed?: number;
   /** The screen was closed while this was still loading (3D places audit P1): checked after every wait, so a
    *  drive nobody will see stops building and gives the shared canvas back at once. */
   isDead?: () => boolean;
@@ -170,6 +180,25 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   S.script = opts.script;
   const R: Route = S.route;
 
+  // ── the neighbourhood (lib/star/neighbourhood): the world map along the road. Always laid along the drive IN,
+  // moved into this leg's frame, so the way home passes the very same houses ──
+  let nbL: Layout | null = null, nbF: LegFrame | null = null;
+  let nbMod: typeof import("../neighbourhood/build") | null = null;
+  if (opts.neighbourhood !== false) {
+    try {
+      nbMod = await import("../neighbourhood/build");
+      const wm = await import("../neighbourhood/worldMap");
+      const Rin = opts.leg === "in" ? R : buildRoute(DRIVE_IN);
+      const area = opts.area ?? "city-suburb";
+      const chunks = await nbMod.fetchAreaChunks(area);
+      dead();
+      nbL = nbMod.layoutFor(Rin, area, chunks, tier, opts.mapSeed ?? 1);
+      nbF = opts.leg === "in" ? null : wm.legFrame(Rin, Rin.gateS);
+    } catch (e) { if (opts.isDead?.()) throw e; console.warn("neighbourhood: left out", e); nbL = null; }
+  }
+  const nbZone = (s: number): Zone | null => (nbL ? nbL.zoneAt(nbF ? nbF.sToIn(s) : s) : null);
+  const nbRoad = (x: number, z: number, r: number) => { if (!nbL) return false; const [ix, iz] = nbF ? nbF.toIn(x, z) : [x, z]; return nbL.roadNear(ix, iz, r); };
+
   const tex = (cv: HTMLCanvasElement, rep?: [number, number]) => {
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = THREE.SRGBColorSpace;
@@ -186,6 +215,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const w = mxx - mnx + PAD * 2, d = mxz - mnz + PAD * 2;
     const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate((mnx + mxx) / 2, -0.02, (mnz + mxz) / 2);
     const m = new THREE.MeshStandardMaterial({ map: tex(meadowCanvas(), [w / 9, d / 9]), roughness: 1, color: "#b8c79c" });
+    // under the neighbourhood's greens and fields (they sit between it and the road)
+    if (nbL) { m.polygonOffset = true; m.polygonOffsetFactor = 4; m.polygonOffsetUnits = 4; }
     const me = new THREE.Mesh(g, m); me.receiveShadow = realShadow; scene.add(me);
   }
 
@@ -262,6 +293,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
         const set = ROAD_HALF + 2.2 + 5.5 + 4;
         const p = offsetAt(R, s, side * set);
         const ry = p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
+        // a side road of the map comes in here: no house, no hedge (never your own, at the gate)
+        if (nbL && !(side > 0 && Math.abs(s - GATE_S) < 3) && (nbRoad(p.x, p.z, 4.5) || nbRoad(offsetAt(R, s, side * (ROAD_HALF + 2.6)).x, offsetAt(R, s, side * (ROAD_HALF + 2.6)).z, 2.5))) continue;
         house(THREE, wallGs, roofGs, p.x, p.z, ry, (Math.floor(s) * 7 + (side > 0 ? 3 : 0)) % 5);
         // front garden hedge with a gap for the path
         const hp = offsetAt(R, s, side * (ROAD_HALF + 2.2 + 0.4));
@@ -271,7 +304,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
         }
         void hp;
         // a lamp post every other house, on the kerb
-        if (Math.round(s / 12.5) % 2 === 0) {
+        if (Math.round(s / 12.5) % 2 === 0 && !nbRoad(offsetAt(R, s + 6, side * (ROAD_HALF + 0.5)).x, offsetAt(R, s + 6, side * (ROAD_HALF + 0.5)).z, 1.5)) {
           const lp = offsetAt(R, s + 6, side * (ROAD_HALF + 0.5));
           propBox(0.12, 5.2, 0.12, lp.x, 2.6, lp.z, lp.h, "#4a4f55");
           const arm = offsetAt(R, s + 6, side * (ROAD_HALF + 0.05));
@@ -295,7 +328,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       let s = a;
       while (s < b) {
         const e = Math.min(b, s + 22 + ((s * 13) % 9));
-        hedgeGs.push(hedgeRibbon(THREE, R, s, e, side * (ROAD_HALF + 1.4), 1.7, 1.1));
+        // the high street has pavements and shopfronts, not hedges
+        if (nbZone(s) !== "centre" && nbZone(e) !== "centre") hedgeGs.push(hedgeRibbon(THREE, R, s, e, side * (ROAD_HALF + 1.4), 1.7, 1.1));
         s = e + 4;
       }
     }
@@ -317,11 +351,13 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine, seed: Math.floor(rnd() * 1e6), lod: lod as 0 | 1 | 2 });
       placeCardsSince(bin, from, p.x, 0, p.z, hM / 1.3, rnd() * 6.28);
     };
-    for (const [a, b] of streetSpans) for (let s = a + 3; s < b; s += 16) for (const side of [1, -1]) treeAt(s + rnd() * 6, side * (ROAD_HALF + 22 + rnd() * 6), 9 + rnd() * 4);
+    // behind your street's houses: the map's own gardens and trees when it is there
+    if (!nbL) for (const [a, b] of streetSpans) for (let s = a + 3; s < b; s += 16) for (const side of [1, -1]) treeAt(s + rnd() * 6, side * (ROAD_HALF + 22 + rnd() * 6), 9 + rnd() * 4);
     for (const [a, b] of laneSpans) {
       for (let s = a + 4; s < b; s += tier === "low" ? 15 : 10) {
-        for (const side of [1, -1]) if (rnd() < 0.72) treeAt(s + rnd() * 5, side * (ROAD_HALF + 4.5 + rnd() * 9), 7 + rnd() * 6, rnd() < 0.15);
-        if (tier !== "low" && rnd() < 0.5) { const p = offsetAt(R, s, (rnd() < 0.5 ? 1 : -1) * (ROAD_HALF + 2.6)); addCardBush(THREE, bin, { x: p.x, z: p.z, s: 1.3 + rnd(), seed: Math.floor(rnd() * 1e6), lod: lod as 0 | 1 | 2 }); }
+        const inTown = nbZone(s) === "centre";
+        for (const side of [1, -1]) if (rnd() < 0.72) { const a2 = rnd(), b2 = rnd(), c2 = rnd(), d2 = rnd(); if (!inTown) treeAt(s + a2 * 5, side * (ROAD_HALF + 4.5 + b2 * 9), 7 + c2 * 6, d2 < 0.15); }
+        if (tier !== "low" && rnd() < 0.5 && !inTown) { const p = offsetAt(R, s, (rnd() < 0.5 ? 1 : -1) * (ROAD_HALF + 2.6)); addCardBush(THREE, bin, { x: p.x, z: p.z, s: 1.3 + rnd(), seed: Math.floor(rnd() * 1e6), lod: lod as 0 | 1 | 2 }); }
       }
     }
     // the roundabout island: a tree and bushes
@@ -399,6 +435,16 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const cabin = buildCabin(THREE, mine, RoundedBoxGeometry, merge);
   mine.root.add(cabin.group);
   cabin.group.visible = false;
+
+  // ── the neighbourhood, drawn (joined per district: lib/star/neighbourhood/build.ts) ──
+  let nb: NeighbourhoodBuild | null = null;
+  if (nbL && nbMod) {
+    nb = await nbMod.drawLayout(THREE, nbL, { tier, area: opts.area ?? "city-suburb", shadows: realShadow, renderer, drawDistance: FOG + 45 });
+    if (nbF) { nb.group.rotation.y = nbF.rotY; nb.group.position.set(nbF.x, 0, nbF.z); }
+    nb.group.updateMatrixWorld(true);
+    scene.add(nb.group);
+    dead();
+  }
 
   // ── the drive's event (./events.ts): its set piece by the road (only the one this drive has) ──
   dead();
@@ -483,6 +529,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = snap ? fov : camera.fov + (fov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
     if (realShadow) { sun.position.set(carP.x - 40, 55, carP.z + 30); sun.target.position.copy(carP); }
     evSet.update(S, camera);
+    nb?.update(camera);
     cabin.phone(S.callState === "ringing" ? (Math.floor(S.t * 2.5) % 2 ? 1 : 0.55) : S.callState === "answered" ? 0.8 : 0.08, S.call?.caller ?? "");
   };
 
@@ -509,6 +556,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   };
 
   const sim = (dt: number) => {
+    // a transition clip over the drive (lib/star/transitions): the drive waits for it to hand over
+    if (transitionShowing()) return;
     let left = dt;
     while (left > 1e-6) {
       const h = Math.min(STEP, left);
@@ -557,7 +606,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     },
   });
   (window as any).__drive = {
-    S, stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+    S, stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, nb: nb?.stats() ?? null }),
+    map: nbL ? { places: nbL.map.places, counts: nbL.counts, area: nbL.map.area } : null,
     // what is in the scene, biggest first (the speed work)
     breakdown: () => { const out: [string, number, boolean][] = []; scene.traverse((o: any) => { if (o.isMesh) { const g = o.geometry; const n = (g.index ? g.index.count : g.getAttribute("position").count) / 3; out.push([`${o.parent?.name || ""}/${o.name || o.type}`, Math.round(n), o.visible]); } }); return out.sort((x, y) => y[1] - x[1]).slice(0, 25); },
   };
@@ -579,6 +629,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       ro.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       delete (window as any).__drive;
+      nb?.dispose();
       release(scene);
     },
   };
