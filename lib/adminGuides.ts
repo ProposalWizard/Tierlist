@@ -2589,7 +2589,15 @@ export const ADMIN_GUIDES = {
           ["Tap as it lands (keepie-uppies, after 4 s)", "Optional: tap when the ball lands on your boot. Perfect / Good / Early / Late, and a run of good taps is counted. Nothing is needed to enjoy it."],
           ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id."],
           ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH the crowd's cheer (a tap is what lets a browser make a sound; Settings → Sound effects off = no cheer). v=boot-trophy-roar starts on the roar. Nothing is saved."],
-          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Which one the game plays is one line in lib/star/loading/pick.ts (FIRST_LOAD_LOOK: the trophy lift for now); the one marked (game) is the one playing."],
+          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Which one the game plays is one line in lib/star/loading/pick.ts (FIRST_LOAD_LOOK: the icon since 28 Nov 2026, 14:05); the one marked (game) is the one playing."],
+        ],
+      },
+      {
+        group: "Main menu (after the opening's Tap to start)",
+        items: [
+          ["No save yet / Non-league, season 1 / Championship, an FA Cup / Premier League, a League Cup / Premier League, Golden Ball", "Opens the game's main menu full screen for that made-up career, so each look can be seen: the app icon's cup (no save), a floodlit ground at dusk (non-league or on trial), a stadium at golden hour (Championship, League One, League Two), the packed golden stadium (Premier League), the stadium at night with gold light (a Golden Ball won). Your club's colours light the stands, hang on two banners and are on the scarves; what you have won stands on a lit plinth. Use the browser's back to return."],
+          ["Continue / Load / New career / Settings / Hall of Fame / Tutorial (on the menu)", "Here they only show a note at the top saying where they would go (nothing is saved). Load opens the real saves list, with a pretend save 3 on another device. Credits opens the credits."],
+          ["?bare=1&menu=legend&sheet=load (in the address)", "That menu with Load already open, for stills. menu is one of none, nonleague, championship, premier, legend."],
         ],
       },
     ],
@@ -2599,11 +2607,12 @@ export const ADMIN_GUIDES = {
     inGame: [
       "Yes. Each 3D place (garden, house, shop, casino) shows its keepie-uppies while it is built; the 3D drills and the Crossbar Challenge show the drill board in the pitch box; the Golden Ball night and the season awards show the gala; a match with Match view 3D on shows the matchday programme or the tunnel while its 3D is built; and the first load of the game shows the opening while the game downloads. Each also covers the moment a screen's own file is still downloading the first time.",
       "The screen goes the moment the place is ready (a 0.2 s fade). A place that is ready at once never shows one.",
+      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (components/star/menu/MainMenu.tsx). Continue is one more tap into Home. The Old UI keeps its own start.",
     ],
     needs: [
       "The backdrops are real stills of the game's 3D places (public/star/loading/*.webp). After a place's look changes, take them again: node scripts/loading-stills/shoot.mjs (dev server running), then commit them.",
     ],
-    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts",
+    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers), tests/star/mainMenu.mts",
   },
   "/star-home3d-dev": {
     title: "3D Home",

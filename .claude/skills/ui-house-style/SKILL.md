@@ -41,6 +41,21 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 28 Nov 2026 — the opening, then Tap to start, then a main menu that matches your career (Harry, 14:05)
+- **"Yes that intro is great [the app icon's motion graphic], then click to get into
+  the main menu with load/play etc. … I'd love a dynamic start screen that matches
+  where your career is. Based on club/achievements."** The icon is the opening
+  (pick.ts FIRST_LOAD_LOOK); after its last beat it holds with "Tap to start"; the
+  menu (components/star/menu/) is in the intro's look (black to golden hour, Anton,
+  gold) over a scene read from the save: five tiers (no save = the icon's cup;
+  non-league or trial = a floodlit ground at dusk; Football League = a stadium at
+  golden hour; Premier League = the packed golden stadium; a Golden Ball = the
+  stadium at night with gold light), your club's colours (light, two banners,
+  scarves) and your trophies on a lit plinth. Data-driven, never per club.
+- (inferred, from the build brief) Continue is one tap into Home; the menu never
+  adds more than the one Tap to start; Back/Escape always gets out; no save =
+  New career is the gold button. Stills: scratchpad main-menu set.
+
 ### 27 Nov 2026 — loading screens match where you are going (Harry, 22:3x)
 - **"Loading screens must match the section you're going into … several options
   per section so it doesn't get old."** One system (components/star/loading/,

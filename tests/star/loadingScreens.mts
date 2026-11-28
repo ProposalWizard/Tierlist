@@ -173,8 +173,8 @@ for (const f of ["ball", "boot", "tunnel-1", "tunnel-2"]) check(fs.existsSync(pa
   const { INTRO: I, introStage } = await import("../../lib/star/loading/intro");
   const icon = LOAD_VARIANTS["first-load"].find((v) => v.id === "boot-icon-motion");
   check(!!icon && icon.look === "icon", "the icon motion graphic is a first-load opening");
-  // a choice in code, the trophy lift the default until Harry picks
-  check(FIRST_LOAD_LOOK === "trophy" || FIRST_LOAD_LOOK === "icon", `FIRST_LOAD_LOOK: ${FIRST_LOAD_LOOK}`);
+  // a choice in code: Harry picked the icon (28 Nov 2026, 14:05: "Yes that intro is great")
+  check(FIRST_LOAD_LOOK === "icon", `FIRST_LOAD_LOOK: ${FIRST_LOAD_LOOK} (Harry picked the icon)`);
   check(firstLoadPool("trophy").every((v) => v.look === "trophy") && firstLoadPool("trophy").length === 2, "the trophy pool: the lift and the roar");
   check(firstLoadPool("icon").map((v) => v.id).join() === "boot-icon-motion", "the icon pool: the motion graphic");
   check(firstLoadPool("nope").length === 1, "an unknown look still opens with something");
