@@ -18,7 +18,8 @@ import type { CareerState } from "@/lib/star/types";
 import type { BarberController, BarberState } from "@/lib/star/barber3d/scene";
 import { kitsOf } from "@/lib/star/kits";
 import { skinToneHex, hairColourHex } from "@/lib/star/playerIdentity";
-import { wornAt } from "@/lib/star/home3d/outfits";
+import { wornAt, type Worn } from "@/lib/star/home3d/outfits";
+
 import { yourToonHead, setToonYou } from "@/lib/star/style3d/toon/bodies";
 import { parseQuality3d, quality3dTier } from "@/lib/star/three3d/quality";
 import { isAbandonedScene } from "@/lib/star/three3d/perf";
@@ -30,6 +31,9 @@ import {
 import type { HairTexture } from "@/lib/star/style3d/toon/hairStyles";
 import { pill } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
+
+/** What you wear, without anything on your head: the barber needs to see your hair. */
+const noHeadwear = (w: Worn): Worn => (w.extras ? { ...w, extras: w.extras.filter((e) => e.slot !== "head") } : w);
 
 const GOLD = "#facc15";
 const INK = "#f7f1e8";
@@ -76,7 +80,8 @@ export default function Barber3D({ career, onBack, backLabel = "Street", onCaree
     return {
       kits: { home: kits.home, away: kits.away },
       player: { skin: skinToneHex(career.player.skinTone), hair: hairColourHex(career.player.hairColour) },
-      worn: wornAt(career, "shop"),
+      // the cap (or headphones) comes off in the barber's: a cap over the new cut hid it (synergy sweep, 28 Nov 2026)
+      worn: noHeadwear(wornAt(career, "shop")),
       look: yourHairLook3d(career, ownHead),
       seated,
       club: career.player.club,
