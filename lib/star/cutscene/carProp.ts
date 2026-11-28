@@ -43,11 +43,11 @@ export function dropCarParts(key: string) {
 
 /**
  * THE TRUE PAINT (sweep fix, 28 Nov 2026: the supercar was orange on the drive and in the car park and brown-red
- * in the clips). The drive evens the paint in the shader (drive3d/rig.ts evenPaint: near-paint texels become the
- * car's own paint); in a clip that shader edit did not take, so the raw picture showed, whose baked light and
- * shade read brown (seen: the same clip with the body as a flat paint colour is the drive's orange). Here the same
- * evening is baked into a copy of the picture once, on the CPU, so the clip shows the paint with no shader edit.
- * The formula is evenPaint's, texel for texel.
+ * in the clips). The file's picture is darker than the paint (the supercar's body texels read brown, ~(101,72,49));
+ * the drive's strong sun and exposure push it to orange, the clips' softer light shows it as it is. Seen: the same
+ * clip with the body a flat paint colour is the drive's orange. So for a clip the body's texels (the paint's hue,
+ * coloured, not black) are recoloured to the car's own paint (cars.ts), at their own light and shade around the
+ * body's median brightness, once, on a copy of the picture. Glass, tyres, lights and the plate keep their picture.
  */
 export function paintLight(T: any, parts: CarParts): void {
   if ((parts as any).lit) return;
@@ -71,8 +71,15 @@ export function paintLight(T: any, parts: CarParts): void {
 const sstep = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const toSrgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+/** Hue in degrees of an sRGB 0..1 colour. */
+const hueOf = (r: number, g: number, b: number) => {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (d <= 0) return 0;
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+};
 
-/** rig.ts evenPaint, baked: a copy of the picture with its near-paint texels made the paint. Null if it can't be read. */
+/** A copy of the picture with the body's texels made the paint (see paintLight). Null if it can't be read. */
 export function bakeEven(T: any, map: any, paint: [number, number, number]): any {
   const img = map?.image;
   if (!img || typeof document === "undefined") return null;
@@ -84,18 +91,32 @@ export function bakeEven(T: any, map: any, paint: [number, number, number]): any
   try { x.drawImage(img, 0, 0, W, H); } catch { return null; }
   const id = x.getImageData(0, 0, W, H), px = id.data;
   const lut = new Float32Array(256); for (let i = 0; i < 256; i++) lut[i] = toLin(i / 255);
-  const P = paint.map(toLin), pl = Math.max(1e-3, 0.2126 * P[0] + 0.7152 * P[1] + 0.0722 * P[2]);
+  const P = paint.map(toLin);
+  const ph = hueOf(paint[0], paint[1], paint[2]);
+  // the body: texels of the paint's hue (within 8°, fading out by 18°), coloured enough, not black
+  const near = (i: number) => {
+    const r = px[i] / 255, g = px[i + 1] / 255, b = px[i + 2] / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mx <= 0) return 0;
+    const sat = (mx - mn) / mx;
+    let dh = Math.abs(hueOf(r, g, b) - ph); dh = Math.min(dh, 360 - dh);
+    return (1 - sstep(8, 18, dh)) * sstep(0.15, 0.3, sat) * sstep(0.06, 0.14, mx);
+  };
+  const lum = (i: number) => 0.2126 * lut[px[i]] + 0.7152 * lut[px[i + 1]] + 0.0722 * lut[px[i + 2]];
+  // the picture's own body brightness (the median of the body's texels): the paint goes there, its light and shade kept
+  const Ls: number[] = [];
+  for (let i = 0; i < px.length; i += 16) if (near(i) > 0.5) Ls.push(lum(i));
+  if (!Ls.length) return null;
+  Ls.sort((p, q) => p - q);
+  const Lref = Math.max(1e-3, Ls[Ls.length >> 1]);
   for (let i = 0; i < px.length; i += 4) {
+    const n = near(i);
+    if (n <= 0) continue;
     const r = lut[px[i]], g = lut[px[i + 1]], b = lut[px[i + 2]];
-    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b, ll = Math.max(l, 1e-3);
-    const d = Math.hypot(r / ll - P[0] / pl, g / ll - P[1] / pl, b / ll - P[2] / pl);
-    let near = 1 - sstep(0.16, 0.45, d);
-    near *= sstep(0.02, 0.08, l / pl) * (1 - sstep(1.6, 2.4, l / pl));
-    if (near <= 0) continue;
-    const k = 1 + (l / pl - 1) * 0.3;
-    px[i] = Math.round(toSrgb(r + (P[0] * k - r) * near) * 255);
-    px[i + 1] = Math.round(toSrgb(g + (P[1] * k - g) * near) * 255);
-    px[i + 2] = Math.round(toSrgb(b + (P[2] * k - b) * near) * 255);
+    const k = 1 + (lum(i) / Lref - 1) * 0.5;
+    px[i] = Math.round(toSrgb(Math.min(1, r + (P[0] * k - r) * n)) * 255);
+    px[i + 1] = Math.round(toSrgb(Math.min(1, g + (P[1] * k - g) * n)) * 255);
+    px[i + 2] = Math.round(toSrgb(Math.min(1, b + (P[2] * k - b) * n)) * 255);
   }
   x.putImageData(id, 0, 0);
   const t = new T.CanvasTexture(c);
