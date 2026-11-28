@@ -28,6 +28,8 @@ import { useIntroGate } from "@/lib/star/loading/introGate";
 import { pitchFont } from "@/components/star/ui/pitchFont";
 import { clubTheme, type ClubTheme } from "@/components/star/ui";
 import ClubBadge from "@/components/star/ClubBadge";
+import MenuPlayer, { MenuSilhouette } from "./MenuPlayer";
+import { MENU_NO_SAVE, menuHasPlayer, TRIAL_KIT, type MenuNoSave } from "@/lib/star/menu/menuPlayer";
 import "./mainMenu.css";
 
 /** The saves list (online slots, Backups) downloads only when Load is opened, and quietly once the menu is up. */
@@ -55,6 +57,8 @@ export interface MainMenuProps {
   forceIn?: boolean;
   /** Test pages: answer Load's online check without a server. */
   fetchOnline?: () => Promise<OnlineSlotsAnswer>;
+  /** Test pages: what the menu shows with no save (default MENU_NO_SAVE, the icon's cup). */
+  noSave?: MenuNoSave;
 }
 
 const LABEL: Record<MenuItem, string> = { continue: "Continue", load: "Load", new: "New career", settings: "Settings" };
@@ -103,10 +107,16 @@ export default function MainMenu(p: MainMenuProps) {
   const primary = items.find((i) => i.primary)!;
   const rest = items.filter((i) => !i.primary && (i.id !== "settings" || p.onSettings));
   const tint = theme?.glow ?? "#f5b83d";
+  // your own player beside the plinth (MenuPlayer.tsx): any save; none: the icon's cup (or the test silhouette)
+  const withPlayer = menuHasPlayer(career, scene.tier);
+  const noSave = p.noSave ?? MENU_NO_SAVE;
 
   return (
-    <div className={`mm-root ${pitchFont.variable}`} data-mm-tier={scene.tier} data-mm-in={shown ? "" : undefined} style={{ "--mm-tint": tint } as CSSProperties}>
-      <Backdrop scene={scene} theme={theme} />
+    <div className={`mm-root ${pitchFont.variable}`} data-mm-tier={scene.tier} data-mm-in={shown ? "" : undefined} data-mm-has-player={withPlayer ? "" : undefined} style={{ "--mm-tint": tint } as CSSProperties}>
+      <Backdrop scene={scene} theme={theme}>
+        {withPlayer && career && scene.tier !== "first" && <MenuPlayer career={career} tier={scene.tier} shown={shown} kit={theme ? { shirt: theme.shirt, trim: theme.trim } : TRIAL_KIT} />}
+        {!career && noSave === "silhouette" && <MenuSilhouette />}
+      </Backdrop>
 
       <header className="mm-title">
         <div className="mm-caps">Knowitball</div>
@@ -208,7 +218,7 @@ const CONFETTI: [number, number, number, number][] = Array.from({ length: 16 }, 
 /** Camera flashes in the stands: [x %, y %, delay s]. */
 const FLASHES: [number, number, number][] = [[14, 34, 0.6], [82, 31, 1.5], [33, 38, 2.6], [64, 36, 3.4], [8, 40, 4.4], [91, 39, 5.1], [50, 33, 6.0], [24, 30, 7.2]];
 
-function Backdrop({ scene, theme }: { scene: MenuScene; theme: ClubTheme | null }) {
+function Backdrop({ scene, theme, children }: { scene: MenuScene; theme: ClubTheme | null; children?: React.ReactNode }) {
   const { tier } = scene;
   const conf = ["#f5c542", "#fff4cf", "#e8b130", "#ffffff", theme?.shirt ?? "#ffd86b", theme?.trim ?? "#f5c542"];
   return (
@@ -235,6 +245,7 @@ function Backdrop({ scene, theme }: { scene: MenuScene; theme: ClubTheme | null 
       {theme && <div className="mm-tint" />}
       {theme && scene.scarves && <Banners theme={theme} club={scene.club!} />}
       {theme && scene.scarves && <Scarves theme={theme} tier={tier} />}
+      {children}
       <Shelf shelf={scene.shelf} more={scene.moreKinds} tier={tier} theme={theme} />
       {scene.confetti && (
         <div className="mm-conf">
@@ -293,7 +304,7 @@ function Shelf({ shelf, more, tier, theme }: { shelf: MenuTrophy[]; more: number
     else order.unshift(item);
   });
   return (
-    <div className="mm-shelf" data-mm-shelf={shelf.map((t) => t.name).join("|")}>
+    <div className="mm-shelf" data-mm-shelf={shelf.map((t) => t.name).join("|")} data-mm-n={shelf.length}>
       <div className="mm-spot" />
       <div className="mm-cups">
         {order.map((t) => (
