@@ -18,6 +18,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "canteen",
@@ -249,7 +253,8 @@
      }
     ]
    },
-   "hint": "The canteen has a favour"
+   "hint": "The canteen has a favour",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "sch-1d-deep",

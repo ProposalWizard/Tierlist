@@ -25,6 +25,9 @@
    "week<=40"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "chairman",

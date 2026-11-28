@@ -25,6 +25,37 @@
    "age<=27"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "sgu-5",
+   "needs": [
+    "kidfan.known>=3",
+    "kidfan.bond>=55",
+    "!broke(p-her-trial)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "The envelopes stopped coming. You still look for {kidfan.short}'s name on the team sheets.",
+    "npc": [
+     {
+      "slot": "kidfan",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kidfan",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "she-stopped"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "kidfan",

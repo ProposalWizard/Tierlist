@@ -21,6 +21,10 @@
    "fame>=8"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "sister",

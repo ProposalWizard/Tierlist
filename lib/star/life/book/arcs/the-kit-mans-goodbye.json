@@ -25,6 +25,9 @@
    "age<=34"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "kitman",

@@ -24,6 +24,9 @@
    "opponent:real-madrid"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "host",

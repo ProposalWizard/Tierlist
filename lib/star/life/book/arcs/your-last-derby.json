@@ -26,6 +26,9 @@
    "derby"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "rival",

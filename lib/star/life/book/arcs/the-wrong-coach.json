@@ -20,6 +20,9 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "kidfan",

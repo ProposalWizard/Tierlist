@@ -16,7 +16,7 @@
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
-import { bookTagsIn, endedIn, flagsIn, parseCond, slotsIn, tagsIn } from "./cond";
+import { bookTagsIn, endedIn, flagsIn, parseCond, promisesIn, slotsIn, tagsIn } from "./cond";
 import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
 import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
 import { SCRAPBOOK } from "./scrapbook";
@@ -42,6 +42,7 @@ import { TONE_LOOK } from "./decision";
  *  decision.ts TONE_LOOK; an unknown word crashed a beat with "Something went wrong", 28 Nov 2026). */
 export const KNOWN_TONES: readonly string[] = Object.keys(TONE_LOOK).filter((t) => t !== "silent");
 import { SNUB_TAG, SNUB_TWICE_TAG } from "./snubs";
+import { RING_TAG, SHAPE_END_IDS, SHAPE_SHARE_MAX, shapeProblems, shapeReport } from "./shapes";
 
 export interface ArcProblem { id: string; problem: string }
 
@@ -184,7 +185,7 @@ export function validateArc(arc: LifeArc): string[] {
       }
     }
   }
-  for (const e of arc.ends) if (!usedEnds.has(e.id)) bad(arc.id, `the ending "${e.id}" is never reached`);
+  for (const e of arc.ends) if (!usedEnds.has(e.id) && !SHAPE_END_IDS.has(e.id)) bad(arc.id, `the ending "${e.id}" is never reached`);
   // Every beat can be reached from the first.
   const seen = new Set<string>([arc.beats[0].id]);
   for (let pass = 0; pass < 30; pass++) for (const [from, to] of Array.from(edges)) if (seen.has(from)) for (const t of Array.from(to)) seen.add(t);
@@ -247,6 +248,9 @@ function allOutcomes(arc: LifeArc): { where: string; o: ArcOutcome; size: string
   const out: { where: string; o: ArcOutcome; size: string }[] = [];
   for (const b of arc.beats) for (const [eid, outs] of outcomesOf(b)) for (const o of outs) out.push({ where: `${arc.id}/${b.id}/${eid}`, o, size: b.event.size });
   for (const [id, p] of Object.entries(arc.promises)) for (const o of [p.kept, p.broken]) if (o) out.push({ where: `${arc.id}/promise ${id}`, o, size: "medium" });
+  // Story shapes (job L): an earned gate's else is an outcome too (it ends the story when you never earned it).
+  const g = arc.shape?.gate;
+  if (g?.else) out.push({ where: `${arc.id}/gate ${g.beat}`, o: g.else, size: "medium" });
   return out;
 }
 
@@ -275,6 +279,8 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
   for (const a of arcs) for (const { o } of allOutcomes(a)) { for (const r of o.remember ?? []) written.add(r.tag); if (o.noteSquad) written.add(o.noteSquad); }
   // A turned-down ending (snubs.ts) writes these two.
   if (arcs.some((a) => allOutcomes(a).some(({ o }) => o.snub))) { written.add(SNUB_TAG); written.add(SNUB_TWICE_TAG); }
+  // A phone story you let ring writes this one on the caller (shapes.ts goneOutcome / ring back).
+  if (arcs.some((a) => a.shape?.kind === "phone")) { written.add(RING_TAG); written.add(SNUB_TAG); written.add(SNUB_TWICE_TAG); }
   // Chains (28 Nov 2026): a story that waits on another (ended(...), a flag, a memory) must wait on
   // something that can happen. Flags are set by outcomes; ended() names a real story and endings.
   // The scrapbook (job B): the tags some story writes, so a read of one nothing writes fails.
@@ -330,6 +336,12 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
     while (todo.length) { const x = todo.pop()!; if (x === id) { out.push({ id, problem: "its start waits on a chain that comes back to itself, so it can never start" }); break; } if (seen.has(x)) continue; seen.add(x); todo.push(...Array.from(waitsOn.get(x) ?? [])); }
   }
   const beatIds = new Map<string, string>(), eventIds = new Map<string, string>();
+  const promiseIds = new Set(arcs.flatMap((a) => Object.keys(a.promises)));
+  // Story shapes (job L): no shape covers more than about a third of the book.
+  if (tiered && arcs.length >= 30) {
+    const rep = shapeReport(arcs);
+    for (const [k, n] of Array.from(rep.counts)) if (n > SHAPE_SHARE_MAX * rep.total) out.push({ id: `shape:${k}`, problem: `${n} of ${rep.total} stories are "${k}": no shape may cover more than about a third of the book (${Math.floor(SHAPE_SHARE_MAX * rep.total)})` });
+  }
   for (const arc of arcs) {
     const bad = (where: string, p: string) => out.push({ id: arc.id, problem: `${where}: ${p}` });
     const slots = new Set(arc.cast.map((x) => x.slot));
@@ -355,6 +367,13 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
       for (const sl of slotsIn(c)) if (!slots.has(sl) && !special.has(sl)) bad(where, `the condition "${c}" names "${sl}", who is not in the cast`);
       for (const t of tagsIn(c)) if (!written.has(t)) bad(where, `the condition "${c}" reads the memory "${t}", which nothing writes`);
     };
+    // Story shapes (job L): every story has one, and its gate reads only what something writes.
+    if (tiered) for (const p of shapeProblems(arc)) out.push({ id: arc.id, problem: p });
+    for (const c of arc.shape?.gate?.needs ?? []) {
+      checkCond(`${arc.id}/gate`, c);
+      for (const pid of promisesIn(c)) if (!promiseIds.has(pid)) bad(`${arc.id}/gate`, `the gate "${c}" reads the promise "${pid}", which no story makes`);
+      for (const f of flagsIn(c)) if (!flagsSet.has(f)) bad(`${arc.id}/gate`, `the gate "${c}" reads the flag "${f}", which nothing sets`);
+    }
     for (const b of arc.beats) {
       const w = `${arc.id}/${b.id}`;
       const e = b.event;

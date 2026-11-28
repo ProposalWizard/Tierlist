@@ -27,6 +27,9 @@
    "age<=31"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "physio",

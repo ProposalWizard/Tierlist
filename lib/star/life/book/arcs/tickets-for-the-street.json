@@ -22,6 +22,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "mum",

@@ -23,6 +23,9 @@
    "ended(arc-her-coaching-badge)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "kidfan",

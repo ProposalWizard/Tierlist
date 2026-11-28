@@ -19,6 +19,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "needsActivity": "testimonial-match",
  "cast": [
   {

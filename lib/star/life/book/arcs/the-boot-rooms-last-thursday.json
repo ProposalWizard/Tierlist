@@ -25,6 +25,10 @@
    "age<=34"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "kitman",
@@ -234,7 +238,8 @@
      }
     ]
    },
-   "hint": "There's a notice on the boot room door"
+   "hint": "There's a notice on the boot room door",
+   "cutscene": "cs-kit-room"
   },
   {
    "id": "br-2-thursday",

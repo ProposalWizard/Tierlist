@@ -24,6 +24,36 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "gwd-4-pressure",
+   "needs": [
+    "manager.known>=2",
+    "manager.bond>=25 || arc.paper=='truth'"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{manager.short} got through the bad run without asking you. He's never mentioned the cup game since.",
+    "npc": [
+     {
+      "slot": "manager",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "manager",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "his-word"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "manager",

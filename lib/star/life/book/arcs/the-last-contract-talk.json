@@ -24,6 +24,9 @@
    "age<=34"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "manager",

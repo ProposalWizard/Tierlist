@@ -19,6 +19,9 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "chairman",

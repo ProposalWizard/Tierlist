@@ -23,6 +23,10 @@
    "age<=34"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "physio",
@@ -234,7 +238,8 @@
      }
     ]
    },
-   "hint": "The old ice baths are going"
+   "hint": "The old ice baths are going",
+   "cutscene": "cs-physio-room"
   },
   {
    "id": "ib-2-last-day",

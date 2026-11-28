@@ -23,6 +23,9 @@
    "age>=27"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "chairman",

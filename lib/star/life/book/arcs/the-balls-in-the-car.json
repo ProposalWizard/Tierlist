@@ -18,6 +18,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.55
+ },
  "cast": [
   {
    "slot": "lad",
@@ -276,7 +280,8 @@
      }
     ]
    },
-   "hint": "The lads are up to something"
+   "hint": "The lads are up to something",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "prk-1b-wrapped",

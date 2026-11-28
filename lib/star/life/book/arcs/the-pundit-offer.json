@@ -25,6 +25,10 @@
    "age<=34"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "agent",

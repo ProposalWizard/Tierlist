@@ -48,7 +48,10 @@ export const FACT_FLAGS = ["lastLost", "lastWon", "injured", "hasPartner", "capt
   "derby", "inTournament", "clubTop26"] as const;
 export type FactFlag = (typeof FACT_FLAGS)[number];
 export const OWNABLE = ["car", "horse", "house"] as const;
-export const PERSON_NUMBERS = ["bond", "respect", "grudge", "age", "overall", "goals"] as const;
+export const PERSON_NUMBERS = ["bond", "respect", "grudge", "age", "overall", "goals",
+  // Story shapes (job L, 28 Nov 2026): whole seasons since you first met him (`kitman.known>=3`), and how
+  // many memory lines he keeps about you (`kitman.memories>=2`). Read from the people memory.
+  "known", "memories"] as const;
 export type PersonNumber = (typeof PERSON_NUMBERS)[number];
 
 export interface LifeFacts {
@@ -75,6 +78,8 @@ export interface PersonView {
   position?: string;
   isNew: boolean;
   veteran: boolean;
+  /** Whole seasons since you first met (facts.ts personView; undefined = never met). */
+  known?: number;
 }
 
 export interface CondCtx {
@@ -122,6 +127,7 @@ type Atom =
   | { t: "roll"; op: Op; v: number }
   | { t: "said"; tag: string }
   | { t: "promise"; id: string }
+  | { t: "kept"; id: string; broke: boolean }
   | { t: "sameClub" }
   | { t: "act"; what: "won" | "lost" | "abandoned" }
   | { t: "v2cmp"; l: V2Val; op: Op; r: V2Val }
@@ -211,6 +217,9 @@ function parseV2(s: string, neg: boolean): AtomN | string | null {
   if (m) return { neg, a: { t: "ended", arc: m[1], ends: m[2] ? m[2].split("|").filter(Boolean) : [] } };
   m = /^promise\(([a-z0-9-]+)\)$/.exec(s);
   if (m) return { neg, a: { t: "promise", id: m[1] } };
+  // Story shapes (job L): a promise from any story, kept or broken (life.promises keeps the last 20).
+  m = /^(kept|broke)\(([a-z0-9-]+)\)$/.exec(s);
+  if (m) return { neg, a: { t: "kept", id: m[2], broke: m[1] === "broke" } };
   if (s === "sameClub" || s === "sameClub(arc.start)") return { neg, a: { t: "sameClub" } };
   m = /^activity\.(won|lost|abandoned)$/.exec(s);
   if (m) return { neg, a: { t: "act", what: m[1] as "won" | "lost" | "abandoned" } };
@@ -358,6 +367,26 @@ export function endedIn(src: string): [string, string[]][] {
   return out;
 }
 
+/** The promises a condition reads with kept(id) / broke(id) (the checker makes sure a story makes them). */
+export function promisesIn(src: string): string[] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: string[] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "kept") out.push(a.id); } };
+  walk(p);
+  return out;
+}
+
+/** The people numbers a condition reads on a cast slot ([slot, number]), e.g. ["kitman", "known"]. */
+export function slotNumbersIn(src: string): [string, PersonNumber][] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: [string, PersonNumber][] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "slotNum") out.push([a.slot, a.key]); } };
+  walk(p);
+  return out;
+}
+
 /** The life flags a condition reads (the checker makes sure something sets them). */
 export function flagsIn(src: string): string[] {
   const p = parseCond(src);
@@ -377,7 +406,8 @@ export function personHolds(p: PersonView, c: PAtomN, you: string): boolean {
   let v: boolean;
   if (a.t === "pnum") {
     const n = a.key === "bond" ? p.rec.b : a.key === "respect" ? p.rec.r : a.key === "grudge" ? p.rec.g
-      : a.key === "age" ? p.age : a.key === "overall" ? p.overall : p.goals;
+      : a.key === "age" ? p.age : a.key === "overall" ? p.overall : a.key === "known" ? p.known
+      : a.key === "memories" ? p.rec.m.length : p.goals;
     v = typeof n === "number" && cmp(n, a.op, a.v);
   } else if (a.t === "pmem") v = hasMemory(p.rec, a.tags);
   else if (a.t === "samePosition") v = !!p.position && p.position === you;
@@ -420,6 +450,7 @@ function atomHolds(x: AtomN, ctx: CondCtx): boolean {
     case "and": v = a.parts.every((p) => atomHolds(p, ctx)); break;
     case "said": v = !!ctx.v2?.talk?.said.includes(a.tag); break;
     case "promise": v = !!ctx.v2?.promise?.(a.id); break;
+    case "kept": v = (ctx.life.promises ?? []).some((p) => p.id === a.id && p.st === (a.broke ? "broken" : "kept")); break;
     case "ended": { const d = runIn(ctx.life, a.arc)?.done; v = !!d && (!a.ends.length || a.ends.includes(d)); break; }
     case "sameClub": v = !ctx.v2?.arc || ctx.v2.arc.club === ctx.v2.club; break;
     case "club": {

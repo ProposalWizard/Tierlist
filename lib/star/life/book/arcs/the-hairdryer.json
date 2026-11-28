@@ -23,6 +23,10 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "manager",
@@ -210,7 +214,8 @@
      }
     ]
    },
-   "hint": "Half time goes badly"
+   "hint": "Half time goes badly",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "hdr-2-again",
