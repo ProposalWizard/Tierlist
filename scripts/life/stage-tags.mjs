@@ -51,6 +51,9 @@ export function stageFor(arc, b) {
   const e = b.event;
   const id = b.id;
   if (e.template !== "talk-scene") return { stage: "phone" };
+  // Den's first beat (Harry 28 Nov: "when you are talking to Den at first he should just be on the
+  // training ground and walk up to you"): in person first; his game still opens from the talk.
+  if (id === "b1-the-offer") return { stage: "3d" };
   if (JSON.stringify(e.talk ?? {}).includes('"activity"')) return { stage: "screen", gameScreen: "game" };
   for (const [k, ids] of Object.entries(SCREEN)) if (ids.includes(id)) return { stage: "screen", gameScreen: k };
   if (PHONE.includes(id)) return { stage: "phone" };

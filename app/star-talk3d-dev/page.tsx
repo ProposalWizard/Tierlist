@@ -31,13 +31,15 @@ import type { CareerState, StarPlayer } from "@/lib/star/types";
 import type { FactOverride } from "@/lib/star/life/facts";
 
 /** What the page plays: a beat, or a beat and then the next one (the phone leading to a meeting). */
-const PLAYS: { label: string; arc: string; beat: string; then?: string; note: string }[] = [
-  { label: "The gaffer's office (3D)", arc: "arc-brothers-trial", beat: "bro-2-gaffer", note: "Asking the gaffer for your brother's trial, across his desk." },
-  { label: "The kit room (3D)", arc: "arc-her-song", beat: "hsg-1", note: "The kit man after a wet Saturday (the dressing room set)." },
-  { label: "The tunnel (3D)", arc: "arc-the-tunnel", beat: "tun-1-tunnel", note: "Their captain, waiting to go out." },
-  { label: "A team-mate (3D)", arc: "arc-the-christening", beat: "xtn-1", note: "He waits until the physio room is empty." },
-  { label: "Your dad (3D)", arc: "arc-dads-last-note", beat: "dln-1-book", note: "At home (the garden set: there is no house set yet)." },
+const PLAYS: { label: string; arc: string; beat: string; then?: string; note: string; cut?: boolean }[] = [
+  { label: "Den walks up (3D, training ground)", arc: "arc-hundred-balls", beat: "b1-the-offer", note: "The kit man's first beat: he walks over to you on the training ground." },
+  { label: "The canteen", arc: "arc-the-crumble", beat: "cru-1-bowl", note: "Behind the hatch (drawn: there is no 3D canteen yet)." },
+  { label: "At home", arc: "arc-dads-last-note", beat: "dln-1-book", note: "Your dad in your living room (drawn: the house is another chat's 3D place)." },
+  { label: "Video call while driving", arc: "arc-unsettled", beat: "agl-1-call", note: "His face full screen, you small in the corner, in your car." },
+  { label: "The gaffer's office (3D)", arc: "arc-brothers-trial", beat: "bro-2-gaffer", note: "Asking the gaffer for your brother's trial, in his office." },
+  { label: "The tunnel (3D)", arc: "arc-the-tunnel", beat: "tun-1-tunnel", note: "Their captain walks up to you in the tunnel." },
   { label: "Phone, then meet (phone → 3D)", arc: "arc-brothers-trial", beat: "bro-1-ask", then: "bro-2-gaffer", note: "Your brother rings at ten at night; then you go and see the gaffer." },
+  { label: "Talk → cut scene (hand-over)", arc: "arc-the-tunnel", beat: "tun-1-tunnel", cut: true, note: "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves, no black. (A stand-in handshake until job I's cut scenes are in.)" },
   { label: "Left back: the tactics board", arc: "arc-left-back", beat: "oop-1-ask", note: "Say yes and you really play left back next match." },
 ];
 
@@ -54,6 +56,7 @@ export default function Talk3dDevPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [then, setThen] = useState<[string, string] | null>(null);
   const [shot, setShot] = useState(false);
+  const [cut, setCut] = useState(false);
   const rng = useRef(mulberry32(20261128));
   const facts: FactOverride = { lastWon: true, lastLost: false, lastRating: 7.1, lastGoals: 1 };
   const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => setToast(t) });
@@ -63,6 +66,7 @@ export default function Talk3dDevPage() {
     const c = base ?? career;
     if (!p || !c) return;
     setThen(p.then ? [p.arc, p.then] : null);
+    setCut(!!p.cut);
     story.act.openAt(p.arc, p.beat, c);
   };
 
@@ -89,7 +93,7 @@ export default function Talk3dDevPage() {
     <div className={`select-none star-root ${pitchFont.variable} star-look-pitch star-skin-glass`} data-talk3d-phone
       style={{ position: "relative", transform: "translateZ(0)", overflow: "hidden", width: "100%", maxWidth: 390, height: "min(844px, calc(100dvh - 150px))", minHeight: 560, margin: "0 auto", borderRadius: 18 }}>
       <div className="relative h-full overflow-hidden bg-[#05070d] text-white">
-        {career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} stages world3d />
+        {career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} stages world3d demoCut={cut} />
           : <div className="grid h-full place-items-center px-8 text-center text-[13px] font-bold text-white/60">Pick a beat on the right.</div>}
       </div>
       {toast && <button type="button" onClick={() => setToast(null)} className="absolute bottom-6 left-1/2 z-[60] w-[86%] -translate-x-1/2 rounded-xl bg-black/85 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-white/20">{toast}</button>}

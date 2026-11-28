@@ -209,3 +209,16 @@ Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It
   Never regenerate Den's clips.
 - Pictures: a pool person's drawn stills (`POOL[...].stills`) show only for him; anyone else
   gets the empty backdrop and the drawn head.
+
+### 6. How and where a talk is shown (job H, 28 Nov 2026; plan: `docs/plans/TALK_3D_PLAN.md`)
+
+- Every beat has `"stage"`: `3d` (face to face), `phone` (a call, a text, a post, a letter) or `screen` with
+  `"gameScreen"`: `tactics`, `team-sheet`, `contract`, `game` (it opens an activity), `match` (mid-match).
+  Made by `scripts/life/stage-tags.mjs`; the checker knows the words. Give a new beat one.
+- An ending on a board, sheet or contract screen can carry a real effect: `playAs: { pos, matches }`
+  (career.playAs, then back), `pick: { as: "start" | "bench", matches }` (selection.ts), `contract:
+  { years, wagePct }` (career.contract). Screens: `components/star/life/GameScreens.tsx`.
+- The place word picks the picture (`places.ts`): a 3D set where one IS that place, else a drawn place
+  with the person in it. `tests/star/lifePlaces.mts` fails if more than 5 beats show the wrong place.
+  A new place word needs a row there.
+- A cut scene can follow a 3D talk in the same scene: `talk3d.ts withCutScene` (job I writes the cut scenes).

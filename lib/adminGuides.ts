@@ -599,21 +599,27 @@ export const ADMIN_GUIDES = {
   },
   "/star-talk3d-dev": {
     title: "Story talks in 3D",
-    what: "A few story beats played the new ways: face to face with the person in a 3D place, a phone message that leads to a meeting, and the gaffer's tactics board. Stories stay off in the real game.",
+    what: "Story beats in their real places: the person walks up to you in 3D, the canteen, your living room, a video call in the car, a phone call leading to a meeting, a talk that turns into a cut scene, and the gaffer's tactics board. Stories stay off in the real game.",
     buttons: [
       { group: "The list (right)", items: [
-        ["A beat's button", "Plays that beat on the phone on the left. 3d beats stand you and him in the place the story names; phone beats show as messages; the board is the tactics screen."],
-        ["Phone, then meet", "A text first; Continue opens the next beat of the same story, in person, in 3D."],
-        ["Continue", "After you answer: the next screen, or back to the list."],
+        ["Den walks up (3D, training ground)", "The kit man's first beat: he walks over the training ground to you, then talks."],
+        ["The canteen / At home", "Drawn places (no 3D place there yet) with the person in them."],
+        ["Video call while driving", "His face full screen, you small in the corner in your car."],
+        ["The gaffer's office (3D)", "The manager's office stage that already existed, inside a story."],
+        ["The tunnel (3D)", "Their centre half, over your shoulder."],
+        ["Phone, then meet", "A call first; Continue opens the next beat of the same story, in person."],
+        ["Talk → cut scene (hand-over)", "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves. A stand-in handshake until the real cut scenes are in."],
+        ["Left back: the tactics board", "Say yes and you really play left back next match."],
       ] },
       { group: "The phone (left)", items: [
         ["An answer", "Your reply. In 3D the camera turns to you once you answer."],
+        ["Continue", "The next screen, or back to the list."],
       ] },
     ],
     saving: ["Nothing is saved. A sample career, new each time the page loads."],
     inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
-    needs: ["A phone that runs 3D. Without it the beat falls back to its still. Women have no 3D body yet, so their beats keep the still (docs/plans/TALK_3D_PLAN.md)."],
-    dev: "app/star-talk3d-dev/page.tsx; the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited) and components/star/life/TalkWorld3D.tsx; screens components/star/life/GameScreens.tsx; wired in StoryPlayer.tsx (StoryScreen stages/world3d). Stage words: scripts/life/stage-tags.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
+    needs: ["A phone that runs 3D; without it a beat shows its drawn place. Women have no 3D body yet, so their beats are drawn (docs/plans/TALK_3D_PLAN.md)."],
+    dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); drawn places PlaceScene.tsx; video calls VideoCall.tsx; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
   },
   "/star-life-dev": {
     title: "Living world",

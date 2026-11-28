@@ -231,8 +231,7 @@
   {
    "id": "b1-the-offer",
    "title": "A hundred balls in the dark",
-   "stage": "screen",
-   "gameScreen": "game",
+   "stage": "3d",
    "event": {
     "id": "arc-hb-1-offer",
     "title": "A hundred balls in the dark",

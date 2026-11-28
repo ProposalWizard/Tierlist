@@ -44,30 +44,73 @@ effects; each can take an effect the same way.
 Playable: `/star-life-dev` → "How each talk is shown" (four buttons, any beat, the line showing
 what really changed; "Saturday" plays a match and counts the board and the sheet down).
 
-## 3. 3D talks (the smallest real version, built)
+## 3. Where each talk happens (Harry, 28 Nov: "I don't know why there's just this image of a tree on 95% of the stories")
 
-Built without touching another chat's files: `lib/star/life/talk3d.ts` writes a two-person talk
-script for the **cut-scene director** (`lib/star/cutscene/`, imported, not edited);
-`components/star/life/TalkWorld3D.tsx` plays it in Telltale's `world` slot. Over your shoulder at
-him while he talks; over his at you once you answer; each half loops. If 3D fails, the beat falls
-back to its still. Test page: `/star-talk3d-dev` (five 3D beats, a phone call leading into a 3D
-meeting, and the left-back board).
+The tree came from `stillFor()` in StoryPlayer.tsx: every beat not in a stadium fell back to
+`bg-garden-dusk.webp`. Now every talk is shown in the place its words name (`lib/star/life/places.ts`):
 
-### What it does NOT do yet, and who it needs
+| Shown as | Talk beats | How |
+|---|---|---|
+| The training ground | 219 | 3D set (the cut-scene director's), else drawn |
+| Your living room | 44 | drawn |
+| The car park | 41 | drawn |
+| The ground (stadium) | 39 | 3D set |
+| The dressing room | 30 | 3D set |
+| The office | 28 | Office3D (the manager) / 3D set |
+| The tunnel | 21 | 3D set |
+| Inside the club 17 · kit room 17 · physio room 15 · kitchen 13 · canteen 12 · café 11 · hotel 10 · street 9 · park pitch 9 · pub 6 · front door 6 · yard 5 · team coach 5 · car 4 · hall 3 · ward 2 · bedroom 1 · studio 1 · garden 1 | | drawn (the park pitch: 3D set) |
+
+`tests/star/lifePlaces.mts` fails if more than 5 beats show a place their words do not name (today: 0)
+or the garden for anything but the garden, and prints the table above. `training:corridor` (176
+beats, the writers' word for "at training") is shown as the training ground.
+
+- **3d beats**: 162 get a real 3D person in a real 3D set; 212 are drawn (no 3D set for that place,
+  or a woman: no woman's 3D body yet). Drawn places (`PlaceScene.tsx`) have the person in them,
+  walking up to you, or already behind the canteen hatch.
+- **The manager in his office** plays on the existing live talk stage, `components/star/Office3D.tsx`
+  (Harry: "build on THAT"), read-only: the camera follows whoever talks.
+- **Everywhere else in 3D** (`talk3d.ts` + `TalkWorld3D.tsx`): the same stage pattern and camera rule
+  (over your shoulder at him while he talks, over his at you when you answer), on the cut-scene
+  director's sets. He walks up to you first (Den: across the training ground, from 5 m away).
+- **Video calls** (`VideoCall.tsx`): a call from someone close when you are driving or at home: his
+  face fills the top, you small in the corner with the car or your living room behind you. 33 of 82
+  calls; plain voice calls and texts for the rest.
+
+## 4. The hand-over to a cut scene (Harry: "the 3D scenes can transition into cut scenes")
+
+Job H owns the talk stage and the places; job I owns the cut scenes and when they play. The seam,
+built (`talk3d.ts`):
+
+- `withCutScene(talk, cutScript)`: a cut scene written for the SAME set with the same two people
+  ("you" and the person's own id) is appended to the talk's script, so one director plays both:
+  nobody is rebuilt or moved, no black, and the cut scene's first camera BLENDS from the talk camera.
+- `TalkWorld3D cutScene` prop: jumps the clock to the cut scene and plays it; `onCutDone` after.
+- A beat cut scene: pass it when the beat opens and set `cutScene` at the moment. A choice cut
+  scene: pick the script by the answer (different answers, different cut scenes) and set `cutScene`
+  once `picked`. StoryScreen's `demoCut` shows the choice one with a stand-in (the beat library's
+  handshake) on `/star-talk3d-dev` → "Talk → cut scene".
+- Stills: `H-transition-the-tunnel-before.png` (the talk, over his shoulder at you) and
+  `H-transition-the-tunnel-after.png` (1.6 s on: the cut scene's own camera, same tunnel, same two men).
+
+**What job I must do** (H did not write any cut scene): write the story cut scenes for each set
+(at least 2 a story), with cast ids "you" and the person's id and no `place` tracks at their start;
+choose which plays per beat / per answer; call `withCutScene` and set `cutScene`. For the office
+(Office3D, a different engine) a hand-over needs a director office scene in place of Office3D for
+that beat, or a fade: the office stage is not the director.
+
+## 5. Still missing, and from whom
 
 | Gap | Today | Needs | From |
 |---|---|---|---|
-| Women have no 3D body | A woman's beat (mum, partner, sister, physio, reporter, the kid fan, the neighbour) keeps its 2D still (`NO_3D_BODY` in talk3d.ts). About a quarter of the 3d beats | A woman's body and heads on the people layer (`lib/star/people3d.ts`, `lib/star/people/presets.ts`) | the 3D / people chat |
-| His own look | He is cast from his role's presets by his own id (the same man every time), not his pool look (Den's `trk-old-physio`) | `castAll` (`lib/star/cutscene/casting.ts`) to keep a `look.people` the script passes in: about 3 lines | the cut-scene owner |
-| The house | Home beats use the director's garden set | A director set for the lounge/kitchen, or a talk mode in the house | the Home3D / houseLife chat (do not touch their files from here) |
-| The compound | Training-ground beats use the director's training-ground set | The compound place (`lib/star/world3d/compound*`) exposing a "two people talk here" spot | the compound chat |
-| Walking up to you | Both already standing | The walk (`people/life.ts`, stride) and cut-scene timing | the walk chat |
-| Lips to his words | The mouth moves on a timer | Recorded lines per beat (voice.ts) fed to the speak track | voice work, later |
-| Grey world, he stays in colour | Off for 3D (Telltale `keepColour`) | A second pass or a mask in the director | the cut-scene owner |
-| A phone that cannot run 3D | Falls back to the still | Nothing more | – |
+| Women have no 3D body | Their beats are drawn (88 of the 3d beats) | A woman's body and heads on the people layer | the 3D / people chat |
+| His own look | Cast from his role's presets by his id (the same man every time; Sol reads younger than 60) | `castAll` (`cutscene/casting.ts`) keeping a `look.people` the script passes | the cut-scene owner |
+| The house, the canteen, the car, the pub in 3D | Drawn | 3D places (the house is Home3D/houseLife: another chat's) exposing "two people talk here" | the Home3D chat; a new place for the rest |
+| The compound | The director's training ground | The compound place (not on this branch yet) | the compound chat |
+| Talk lines wait for the walk | The words show while he is still walking | Telltale's "asking" delay set from `talk.intro` | job H, next |
+| Office framing | Office3D's own shot puts his face mid-screen, under the words | A phone shot in Office3D (not edited here) | the Office3D owner |
 
-## 4. Not done
+## 6. Not done
 
 - Stories in real careers: still off.
-- No phone playtest of any of this: the three stills in `docs/plans/story-world-shots/H-*.png` are
-  from a headless browser at 390x844.
+- No phone playtest of any of this: the stills in `docs/plans/story-world-shots/H-*.png` are from a
+  headless browser at 390x844 with a software 3D renderer (made by `scripts/life/talk3d-shots.mjs`).

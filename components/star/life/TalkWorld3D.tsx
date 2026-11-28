@@ -12,12 +12,19 @@ import { useEffect, useRef, useState } from "react";
 import type { Director } from "@/lib/star/cutscene/director";
 import type { Talk3D } from "@/lib/star/life/talk3d";
 
-export default function TalkWorld3D({ talk, speaker, onFail, onReady }: { talk: Talk3D; speaker: "them" | "you"; onFail?: () => void; onReady?: () => void }) {
+export default function TalkWorld3D({ talk, speaker, onFail, onReady, cutScene, onCutDone }: {
+  talk: Talk3D; speaker: "them" | "you"; onFail?: () => void; onReady?: () => void;
+  /** Hand over to the cut scene appended to the talk (talk3d.ts withCutScene): same scene, the camera blends in. */
+  cutScene?: boolean; onCutDone?: () => void;
+}) {
   const holder = useRef<HTMLDivElement>(null);
   const dir = useRef<Director | null>(null);
   const [ready, setReady] = useState(false);
   const speakerRef = useRef(speaker);
   speakerRef.current = speaker;
+  const cutRef = useRef(!!cutScene);
+  cutRef.current = !!cutScene && !!talk.cut;
+  const cutDoneRef = useRef(onCutDone); cutDoneRef.current = onCutDone;
   const failRef = useRef(onFail); failRef.current = onFail;
   const readyRef = useRef(onReady); readyRef.current = onReady;
 
@@ -34,16 +41,29 @@ export default function TalkWorld3D({ talk, speaker, onFail, onReady }: { talk: 
         dir.current = d;
         // Our own clock, frame by frame: each half loops (the director's own loop plays a scene once).
         // The answer moves the clock to the second half: over his shoulder at you.
-        let t = speakerRef.current === "you" ? talk.half + 0.5 : 0.5;
+        // He walks up first (talk.intro seconds, once); then his half loops after the walk.
+        let t = speakerRef.current === "you" ? talk.half + 0.5 : 0.1;
         let last = performance.now();
+        let ended = false;
         const tick = (now: number) => {
           if (dead) return;
           const dt = Math.min(0.05, (now - last) / 1000);
           last = now;
-          const lo = speakerRef.current === "you" ? talk.half : 0;
           t += dt;
-          if (t < lo || t > lo + talk.half - 1.2) t = lo + 0.6;
+          // test pages only: hold one moment for a still (window.__talk3dHold = seconds; null lets it run)
+          const hold = (window as unknown as { __talk3dHold?: number | null }).__talk3dHold;
+          if (typeof hold === "number") t = hold;
+          else if (cutRef.current && talk.cut) {
+            // the cut scene: from where the talk is, straight on (its first shot blends from this camera)
+            if (t < talk.cut.at) t = talk.cut.at;
+            if (t >= talk.cut.at + talk.cut.duration) { t = talk.cut.at + talk.cut.duration - 0.01; if (!ended) { ended = true; cutDoneRef.current?.(); } }
+          } else {
+            const you = speakerRef.current === "you";
+            const lo = you ? talk.half : 0, hi = lo + talk.half - 1.2;
+            if (t < lo || t > hi) t = you ? lo + 0.6 : talk.intro + 0.4;
+          }
           d.frameSeek(t);
+          (window as unknown as { __talk3dT?: number }).__talk3dT = t;
           raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
