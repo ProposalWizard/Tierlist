@@ -887,7 +887,9 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     if (arrOut && simT > arrCaptionUntil && arrMates.some((n) => paused.has(n))) {
       for (const n of arrMates) { paused.delete(n); const r = runners.get(n); const cur = r?.current; if (r && cur) startStep(n, cur, r); }
     }
-    fade = fadeWant = arr.fade; fadeM.opacity = fade; fadeQ.visible = fade > 0.001;
+    // the arrival drives the black only until a door is chosen: after that the door's own fade (stepFade) takes it,
+    // or the gym, reception and canteen doors never opened after a drive in (synergy sweep, 28 Nov 2026)
+    if (!goingTo) { fade = fadeWant = arr.fade; fadeM.opacity = fade; fadeQ.visible = fade > 0.001; }
     const caption = arrOut && simT < arrCaptionUntil ? arrCaption() : null;
     const key = `${arr.phase}|${Math.round(arr.fade * 10)}|${caption ?? ""}`;
     if (key !== arrLast) { arrLast = key; cb.onArrive?.({ phase: arr.phase, fade: arr.fade, caption }); }

@@ -11,11 +11,13 @@
  * Switched on from the drive's test page (/star-drive3d-dev → "In my career: On"), or ?drive=1 on any page.
  * DRIVE_IN_GAME = true later turns it on for everyone.
  */
+import { testCareerOn } from "../testCareerFlag";
+
 export const DRIVE_IN_GAME = false;
 export const DRIVE_KEY = "kib-drive-to-training";
 
 export function driveToTrainingOn(): boolean {
-  if (DRIVE_IN_GAME) return true;
+  if (DRIVE_IN_GAME || testCareerOn()) return true;
   try {
     if (typeof window === "undefined") return false;
     const q = new URLSearchParams(window.location.search).get("drive");

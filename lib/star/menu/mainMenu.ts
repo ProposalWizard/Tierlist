@@ -14,11 +14,13 @@
  *   league      the Football League (Championship, League One, League Two): a stadium at golden hour
  *   top         the Premier League: the packed stadium, golden hour, glints
  *   legend      a Golden Ball won, or a retired great: the stadium at night, the Golden Ball lit
+ *
+ * Every trophy on the menu is one of Knowitball's own designs (the trophy cabinet's shapes), never a real one's.
  */
 import type { CareerState } from "../types";
 import { divisionOf, hasClub, type CareerDivision } from "../calendar";
 import { HONOUR_ORDER } from "../careerOverview";
-import { trophyArt } from "../trophyArt";
+import { trophyShape, trophyMetal, type TrophyShape } from "../home3d/trophies";
 import { CLUB_SHORT_NAMES } from "../clubs";
 
 export type MenuTier = "first" | "grassroots" | "league" | "top" | "legend";
@@ -65,8 +67,10 @@ export function menuTier(c: MenuCareer | null | undefined): MenuTier {
 export interface MenuTrophy {
   /** The game's own name for it ("FA Cup", "Golden Boot"). */
   name: string;
-  /** Its picture (public/star/trophies/), or null: then a gold medal is drawn. */
-  art: string | null;
+  /** Knowitball's own design for it (home3d/trophies.ts trophyShape: the trophy cabinet's shapes), drawn by
+   *  components/star/menu/OurTrophy.tsx. Never a real trophy's picture (Harry, 28 Nov 2026). */
+  shape: TrophyShape;
+  metal: "gold" | "silver";
   count: number;
   /** An award (Golden Ball, Golden Boot, Player of the Season) rather than a team trophy. */
   award: boolean;
@@ -98,7 +102,7 @@ export function menuTrophies(c: MenuCareer | null | undefined): MenuTrophy[] {
   };
   return Array.from(counts.entries())
     .sort((a, b) => rank(a[0]) - rank(b[0]) || b[1].n - a[1].n)
-    .map(([name, e]) => ({ name, art: trophyArt(name), count: e.n, award: e.award }));
+    .map(([name, e]) => ({ name, shape: trophyShape(name), metal: trophyMetal(name), count: e.n, award: e.award }));
 }
 
 /** At most this many plinths on the phone; the rest are counted in the headline. */

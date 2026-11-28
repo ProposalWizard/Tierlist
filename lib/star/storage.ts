@@ -21,6 +21,7 @@ import {
   recordAfterSend, recordAfterConfirm, recordAfterTake, decideLoad, deviceKindFromUA, pickSpareSlot,
 } from "./saveClash";
 import { SLOT_CHECK_HEADER, type OnlineSlot } from "./onlineSlots";
+import { TEST_SLOT } from "./testCareerFlag";
 
 const KEY = "star-career-v2";
 const OLD_KEY = "star-career-v1";
@@ -775,7 +776,8 @@ export function loadActiveSlot(accountScope: string): number {
   try {
     const raw = localStorage.getItem(scoped(ACTIVE_SLOT_KEY, accountScope));
     const n = raw ? parseInt(raw, 10) : 1;
-    return Number.isInteger(n) && n >= 1 && n <= MAX_SAVE_SLOTS ? n : 1;
+    // TEST_SLOT: the admins' test career (testCareerFlag.ts), kept open across a reload
+    return Number.isInteger(n) && ((n >= 1 && n <= MAX_SAVE_SLOTS) || n === TEST_SLOT) ? n : 1;
   } catch {
     return 1;
   }
@@ -805,6 +807,8 @@ export function saveActiveSlot(accountScope: string, slot: number): void {
 export async function saveCareerToCloud(
   state: CareerState, slot: number = 1, opts: { leavingPage?: boolean; scope?: string } = {},
 ): Promise<void> {
+  // The admins' test career stays on this device: never uploaded (testCareerFlag.ts).
+  if (slot === TEST_SLOT) return;
   let job: RetryJob | null = null;
   try {
     // Stamped, so the next load on any device can tell a cloud copy that is
@@ -1187,6 +1191,7 @@ export const KEEPALIVE_BODY_LIMIT = 60_000;
  * regressed players' squads.
  */
 export async function loadCareerFromCloud(slot: number = 1): Promise<{ career: CareerState; savedAt: number; stamp: SaveStamp | null } | null> {
+  if (slot === TEST_SLOT) return null; // the test career is never in the cloud
   try {
     const res = await fetch(`/api/star/career?slot=${slot}`);
     if (!res.ok) return null;
@@ -1210,6 +1215,7 @@ export async function loadCareerFromCloud(slot: number = 1): Promise<{ career: C
  * starting over, so the old career does not reappear on next login.
  */
 export async function clearCareerFromCloud(slot: number = 1): Promise<void> {
+  if (slot === TEST_SLOT) return;
   try {
     await fetch(`/api/star/career?slot=${slot}`, { method: "DELETE" });
   } catch {}

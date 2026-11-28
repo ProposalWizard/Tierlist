@@ -15,10 +15,10 @@
  *
  * Nothing here is in the menu's first download: the drawn player and the 3D maker load on demand.
  */
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { MenuTier } from "@/lib/star/menu/mainMenu";
-import { MENU_LIGHT } from "@/lib/star/menu/menuPlayer";
+import { MENU_LIGHT, footSpan, lowestOpaqueRow } from "@/lib/star/menu/menuPlayer";
 import { menuPlayerLook } from "@/lib/star/menu/menuPlayerLook";
 import { getMenuPlayer, menuPlayerFromMemory, type MenuPlayerPic } from "@/lib/star/menu/menuPlayerStore";
 import { lazyScreen } from "@/lib/star/lazyScreen";
@@ -87,21 +87,59 @@ export default function MenuPlayer({ career, tier, shown, kit }: { career: Caree
   const light = MENU_LIGHT[tier];
   const style = { "--mm-rim": light.rim, "--mm-pf": light.filter } as CSSProperties;
   if (!state) return <div className="mm-player" data-mm-player="waiting" style={style} />;
-  if (state.kind === "drawn") {
-    return (
-      <div className="mm-player mm-player-drawn" data-mm-player="drawn" data-mm-in-player="" style={style}>
-        <PlayerAvatar career={career} width={150} height={250} look="A2" />
-      </div>
-    );
-  }
+  if (state.kind === "drawn") return <DrawnPlayer career={career} style={style} />;
   const { pic } = state;
-  // stand him on the plinth's line: his boots (pic.foot) on the ground line
-  const below = (1 - pic.foot) * 100;
+  // stand him on the ground line: his boots (pic.foot, the picture's lowest opaque row) on it, the contact
+  // shadow under his boots (pic.fx / pic.fw, measured from the same rows)
   return (
     <div className="mm-player" data-mm-player={state.from} data-mm-in-player={shown || state.from !== "made" ? "" : undefined} data-mm-flash={light.flashes ? "" : undefined}
-      style={{ ...style, "--mm-below": `${below}%`, "--mm-kit": kit.shirt } as CSSProperties}>
+      style={{ ...style, ...footVars(pic.foot, pic.fx, pic.fw), "--mm-kit": kit.shirt } as CSSProperties}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={pic.url} alt="" draggable={false} decoding="async" className="mm-player-img" />
+    </div>
+  );
+}
+
+/** The CSS that stands a picture on the ground line: shifted down by what is under his boots, the shadow under them. */
+function footVars(foot: number, fx = 0.5, fw = 0.3): CSSProperties {
+  return { "--mm-below": `${((1 - foot) * 100).toFixed(2)}%`, "--mm-fx": `${(fx * 100).toFixed(1)}%`, "--mm-fw": `${(Math.max(0.12, fw) * 100).toFixed(1)}%` } as CSSProperties;
+}
+
+/**
+ * The drawn player (lowest 3D quality, or the 3D failed): the old title figure, stood on the same ground line by
+ * the same measure (his lowest solid pixel, read off its canvas once it has drawn; its own soft floor shadow is
+ * fainter than the cut-off, so it never counts as a boot).
+ */
+function DrawnPlayer({ career, style }: { career: CareerState; style: CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [feet, setFeet] = useState<CSSProperties | null>(null);
+  useEffect(() => {
+    let dead = false, tries = 0;
+    const read = () => {
+      if (dead) return;
+      const cv = ref.current?.querySelector("canvas");
+      const g = cv && cv.width ? cv.getContext("2d", { willReadFrequently: true }) : null;
+      if (cv && g) {
+        try {
+          const px = g.getImageData(0, 0, cv.width, cv.height).data;
+          const foot = lowestOpaqueRow(px, cv.width, cv.height, 180);
+          if (foot > cv.height * 0.3) {
+            const sole = footSpan(px, cv.width, foot, Math.max(2, Math.round(cv.height * 0.04)), 180);
+            setFeet(footVars((foot + 1) / cv.height, sole.x, sole.w));
+            // the face can land a moment later and redraw: one more read
+            if (tries < 12) { tries = 12; window.setTimeout(read, 600); }
+            return;
+          }
+        } catch { /* a tainted canvas: the box's own bottom */ }
+      }
+      if (++tries < 30) window.setTimeout(read, 100);
+    };
+    read();
+    return () => { dead = true; };
+  }, [career]);
+  return (
+    <div ref={ref} className="mm-player mm-player-drawn" data-mm-player="drawn" data-mm-in-player="" data-mm-feet={feet ? "" : undefined} style={{ ...style, ...feet }}>
+      <div className="mm-player-img"><PlayerAvatar career={career} width={150} height={250} look="A2" ball={false} /></div>
     </div>
   );
 }

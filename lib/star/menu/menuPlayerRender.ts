@@ -15,7 +15,7 @@
 import type { CareerState } from "../types";
 import type { CutsceneScript, Track, Vec3 } from "../cutscene/types";
 import type { MenuTier } from "./mainMenu";
-import { MENU_LIGHT, type MenuHeld, type MenuPose } from "./menuPlayer";
+import { MENU_LIGHT, footSpan, lowestOpaqueRow, type MenuHeld, type MenuPose } from "./menuPlayer";
 import { menuPlayerLook } from "./menuPlayerLook";
 import { putMenuPlayer, type MenuPlayerPic } from "./menuPlayerStore";
 
@@ -59,8 +59,8 @@ export function menuPlayerScript(pose: MenuPose, held: MenuHeld | null, tier: Ex
     id: `menu-player-${pose}`, title: "The main menu's player", duration: D,
     set: { location: "pitch", mood: light.mood },
     cast: [{ id: "you", role: "teammate", mark: SPOT, face: 180 }],
-    // the Golden Ball statue at the size of the real one (its prop is made for an awards night's small statue)
-    props: pose !== "proud" && held ? [{ id: "trophy", kind: held.prop, ...(held.color ? { color: held.color } : {}), ...(held.prop === "award-statue" ? { scale: 1.7 } : {}), at: undefined }] : [],
+    // our own trophy (the cabinet's design and metal, home3d/trophyGeo.ts), never a real one's shape
+    props: pose !== "proud" && held ? [{ id: "trophy", kind: held.prop, design: held.design, metal: held.metal, at: undefined }] : [],
     tracks, seed: 7, beats: [],
     source: { kind: "fixture", event: { kind: "won-trophy", stakes: 0.9, emotion: "joy", intensity: 0.8 } },
   } as CutsceneScript;
@@ -115,13 +115,14 @@ export function makeMenuPlayer(career: CareerState, tier: Exclude<MenuTier, "fir
       dir.dispose(); dir = null;
       // where he touches the ground and the top of the cup (the menu stands him on the plinth's line by these)
       const px = g.getImageData(0, 0, out.width, out.height).data;
-      let top = -1, foot = -1;
+      let top = -1, foot: number;
       for (let y = 0; y < out.height && top < 0; y++) for (let x = 0; x < out.width; x++) if (px[(y * out.width + x) * 4 + 3] > 24) { top = y; break; }
-      for (let y = out.height - 1; y >= 0 && foot < 0; y--) for (let x = 0; x < out.width; x++) if (px[(y * out.width + x) * 4 + 3] > 24) { foot = y; break; }
+      foot = lowestOpaqueRow(px, out.width, out.height);
       if (top < 0 || foot < 0 || foot - top < out.height * 0.3) throw new Error("empty picture");
+      const sole = footSpan(px, out.width, foot, Math.max(2, Math.round(out.height * 0.04)));
       const blob = await new Promise<Blob | null>((res) => out.toBlob(res, "image/webp", 0.9));
       if (!blob) throw new Error("no picture");
-      const pic = await putMenuPlayer(look.key, blob, { foot: (foot + 1) / out.height, top: top / out.height, w: out.width, h: out.height });
+      const pic = await putMenuPlayer(look.key, blob, { foot: (foot + 1) / out.height, top: top / out.height, w: out.width, h: out.height, fx: sole.x, fw: sole.w });
       menuPlayerStats.makeMs.push(Math.round(performance.now() - t0));
       return pic;
     } catch (e) {

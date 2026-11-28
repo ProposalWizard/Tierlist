@@ -711,8 +711,8 @@ export async function buildLevelZones(d: ZoneDeps, opt: GardenLevelsOpt, cb: Zon
   const rideBtn = btn("Ride &#8250;");
   rideBtn.addEventListener("click", () => mountNow());
   card.append(cardWords, rideBtn);
-  // riding: Get off (top right, under the bar), Gallop (bottom right, hold), the lap clock (top middle)
-  const offBtn = btn("Get off", `position:absolute;right:12px;top:calc(max(12px, env(safe-area-inset-top)) + 48px);height:38px;background:rgba(18,13,10,0.72);color:${ink};border:1px solid rgba(255,230,200,0.2);display:none`);
+  // riding: Get off (top right, under the bar, left of the eye button: it sat under it, synergy sweep 28 Nov), Gallop (bottom right, hold), the lap clock (top middle)
+  const offBtn = btn("Get off", `position:absolute;right:64px;top:calc(max(12px, env(safe-area-inset-top)) + 48px);height:38px;background:rgba(18,13,10,0.72);color:${ink};border:1px solid rgba(255,230,200,0.2);display:none`);
   offBtn.addEventListener("click", () => dismountNow());
   const gallop = btn("Gallop", `position:absolute;right:20px;bottom:max(34px, calc(env(safe-area-inset-bottom) + 22px));width:104px;height:104px;border-radius:999px;font-size:17px;display:none;box-shadow:0 10px 26px -10px rgba(0,0,0,.8)`);
   const gOn = (e: Event) => { e.stopPropagation(); gallopHeld = true; gallop.style.transform = "scale(0.94)"; };

@@ -1121,6 +1121,9 @@ export interface CareerState {
    * see lib/star/unlocks.ts.
    */
   unlocks?: CareerUnlocks;
+  /** The admins' test career, everything unlocked (lib/star/testCareer.ts). Only ever set in its own save
+   *  slot (testCareerFlag.ts TEST_SLOT); absent on every real career. */
+  testCareer?: boolean;
   /** Set-piece duties the manager has already told you about, once each (v0.23, P78). */
   setPieceTold?: ("penalties" | "freeKicks")[];
   /** How many matches you had played when the manager last gave a set-piece chat, so the next one waits for a later match (P86). */
