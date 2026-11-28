@@ -90,8 +90,8 @@
   },
   "firstLoad": {
     "route": "/star-dev/page",
-    "budgetGzKB": 1600,
-    "note": "The JavaScript a phone downloads before /road-to-the-golden-ball (= /star-dev) can start, gzipped, from the real next build (.next/app-build-manifest.json). Real build 28 Nov 2026 before the lag plan: 1,587 KB (61 files, 5,299 KB raw). After items 1-3: about 1,330 KB (esbuild estimate: the real build did not fit in memory next to the other builders). Lower this to the first real number + 5% once a build prints it.",
-    "measuredGzKB": 1587
+    "budgetGzKB": 1400,
+    "note": "The JavaScript a phone downloads before /road-to-the-golden-ball (= /star-dev) can start, gzipped, from the real next build (.next/app-build-manifest.json). Real builds, 28 Nov 2026: 1,587 KB (61 files, 5,299 KB raw) before the lag plan; 1,333 KB (4,305 KB raw) after items 1-6. Ceiling = that + 5%.",
+    "measuredGzKB": 1333
   }
 }
