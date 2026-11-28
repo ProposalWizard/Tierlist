@@ -31,5 +31,14 @@
   "pigeon-named-for-you": { "code": "pgnf", "line": "A racing pigeon has your name on its ring." },
   "first-up-the-hill": { "code": "fuph", "line": "First up the hill behind the training ground." },
   "last-up-the-hill": { "code": "luph", "line": "Last up the hill: fish and chips for everyone." },
-  "back-to-the-door": { "code": "door", "line": "The old hard man sat with his back to the door next to you." }
+  "back-to-the-door": { "code": "door", "line": "The old hard man sat with his back to the door next to you." },
+  "carried-the-bulb": { "code": "carb", "line": "Carried the old forward's floodlight bulb into its glass case." },
+  "last-off-the-lights": { "code": "loff", "line": "Last man off on night games: you switch off the dressing-room light." },
+  "fed-the-fox": { "code": "foxx", "line": "Fed the car park fox at dawn, and it came." },
+  "pens-with-the-old-striker": { "code": "pens", "line": "Took penalties after training with the old striker in goal." },
+  "canteen-dance": { "code": "cdnc", "line": "Danced in the canteen, and the old winger gave you his nod." },
+  "signed-the-wall": { "code": "awal", "line": "Signed the academy wall by the water." },
+  "in-his-notebook": { "code": "ntbk", "line": "Your name is in the old striker's notebook, next to his scores." },
+  "ran-like-a-shift": { "code": "rshf", "line": "Ran a whole game like a steel shift. The old striker wrote it down." },
+  "new-years-swim": { "code": "nyds", "line": "Swam in the sea on New Year's Day with the old keeper." }
 }

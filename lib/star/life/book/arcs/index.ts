@@ -46,6 +46,7 @@ import a_row_f_again from "./row-f-again.json";
 import a_season_two from "./season-two.json";
 import a_she_grows_up from "./she-grows-up.json";
 import a_ten_minutes from "./ten-minutes.json";
+import a_the_academy_wall from "./the-academy-wall.json";
 import a_the_advert from "./the-advert.json";
 import a_the_agents_party from "./the-agents-party.json";
 import a_the_alibi from "./the-alibi.json";
@@ -63,9 +64,11 @@ import a_the_bins from "./the-bins.json";
 import a_the_birthday_card from "./the-birthday-card.json";
 import a_the_boots_auction from "./the-boots-auction.json";
 import a_the_boots_for_a_kid from "./the-boots-for-a-kid.json";
+import a_the_bulb from "./the-bulb.json";
 import a_the_cafe from "./the-cafe.json";
 import a_the_cafe_and_the_van from "./the-cafe-and-the-van.json";
 import a_the_call_up from "./the-call-up.json";
+import a_the_canteen_dance from "./the-canteen-dance.json";
 import a_the_car_park from "./the-car-park.json";
 import a_the_caretaker from "./the-caretaker.json";
 import a_the_centre_spot from "./the-centre-spot.json";
@@ -105,6 +108,7 @@ import a_the_fiver from "./the-fiver.json";
 import a_the_flood from "./the-flood.json";
 import a_the_flower from "./the-flower.json";
 import a_the_food_bank from "./the-food-bank.json";
+import a_the_fox from "./the-fox.json";
 import a_the_gaffers_word from "./the-gaffers-word.json";
 import a_the_godfather from "./the-godfather.json";
 import a_the_golf_day from "./the-golf-day.json";
@@ -189,6 +193,7 @@ import a_the_reunion from "./the-reunion.json";
 import a_the_scarf_man from "./the-scarf-man.json";
 import a_the_scout from "./the-scout.json";
 import a_the_scout_who_said_no from "./the-scout-who-said-no.json";
+import a_the_shift from "./the-shift.json";
 import a_the_shirt_swap from "./the-shirt-swap.json";
 import a_the_shoot_at_mums from "./the-shoot-at-mums.json";
 import a_the_sign from "./the-sign.json";
@@ -205,6 +210,7 @@ import a_the_stowaway from "./the-stowaway.json";
 import a_the_stub from "./the-stub.json";
 import a_the_superfan from "./the-superfan.json";
 import a_the_sweet_tin from "./the-sweet-tin.json";
+import a_the_swim from "./the-swim.json";
 import a_the_tablets from "./the-tablets.json";
 import a_the_tackle from "./the-tackle.json";
 import a_the_tackled_mans_lad from "./the-tackled-mans-lad.json";
@@ -283,6 +289,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_season_two as unknown as LifeArc,
   a_she_grows_up as unknown as LifeArc,
   a_ten_minutes as unknown as LifeArc,
+  a_the_academy_wall as unknown as LifeArc,
   a_the_advert as unknown as LifeArc,
   a_the_agents_party as unknown as LifeArc,
   a_the_alibi as unknown as LifeArc,
@@ -300,9 +307,11 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_birthday_card as unknown as LifeArc,
   a_the_boots_auction as unknown as LifeArc,
   a_the_boots_for_a_kid as unknown as LifeArc,
+  a_the_bulb as unknown as LifeArc,
   a_the_cafe as unknown as LifeArc,
   a_the_cafe_and_the_van as unknown as LifeArc,
   a_the_call_up as unknown as LifeArc,
+  a_the_canteen_dance as unknown as LifeArc,
   a_the_car_park as unknown as LifeArc,
   a_the_caretaker as unknown as LifeArc,
   a_the_centre_spot as unknown as LifeArc,
@@ -342,6 +351,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_flood as unknown as LifeArc,
   a_the_flower as unknown as LifeArc,
   a_the_food_bank as unknown as LifeArc,
+  a_the_fox as unknown as LifeArc,
   a_the_gaffers_word as unknown as LifeArc,
   a_the_godfather as unknown as LifeArc,
   a_the_golf_day as unknown as LifeArc,
@@ -426,6 +436,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_scarf_man as unknown as LifeArc,
   a_the_scout as unknown as LifeArc,
   a_the_scout_who_said_no as unknown as LifeArc,
+  a_the_shift as unknown as LifeArc,
   a_the_shirt_swap as unknown as LifeArc,
   a_the_shoot_at_mums as unknown as LifeArc,
   a_the_sign as unknown as LifeArc,
@@ -442,6 +453,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_stub as unknown as LifeArc,
   a_the_superfan as unknown as LifeArc,
   a_the_sweet_tin as unknown as LifeArc,
+  a_the_swim as unknown as LifeArc,
   a_the_tablets as unknown as LifeArc,
   a_the_tackle as unknown as LifeArc,
   a_the_tackled_mans_lad as unknown as LifeArc,
