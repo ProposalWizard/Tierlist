@@ -16,12 +16,12 @@
   ]
  },
  "start": {
-  "chance": 0.04,
+  "chance": 0.02,
   "tier": "common",
   "stage": "last-seasons",
   "when": [
    "age>=34",
-   "age<=34",
+   "age<=37",
    "week<=40"
   ]
  },
