@@ -24,7 +24,6 @@
    "age<=23"
   ]
  },
- "needsActivity": "gym",
  "cast": [
   {
    "slot": "hard",
@@ -239,7 +238,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "hard"
        }
       ]
      }
@@ -340,6 +340,12 @@
        },
        {
         "text": "He wipes everything off except his plank.",
+        "npc": [
+         {
+          "slot": "hard",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "his-board"
         }

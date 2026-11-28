@@ -411,7 +411,15 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "snub": "mum",
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "wouldnt-see-the-corner-shop-man",
+          "strength": 2
+         }
+        ]
        }
       ]
      }
@@ -537,6 +545,12 @@
        },
        {
         "text": "You eat the cake on the bus home.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "just-mum",
          "set": {
@@ -593,7 +607,8 @@
     "setup": [
      "Another season. You're warming up when somebody shouts your first name from the corner of the stand, the way only people from home do.",
      "{if arc.mid=='visit'}It's the man from the corner shop. He's thinner, and he's holding a sign: \"BED SIX SAYS HELLO.\"{/if}",
-     "{if arc.mid=='block'}It's the whole block of fourteen, with a new banner, a proper printed one. The bedsheet's in the corner shop window.{/if}"
+     "{if arc.mid=='block'}It's the whole block of fourteen, with a new banner, a proper printed one. The bedsheet's in the corner shop window.{/if}",
+     "{if mem(mum,'wouldnt-see-the-corner-shop-man')}It's the man from the corner shop, thinner. He waves at you anyway. Mum doesn't.{/if}"
     ],
     "choices": [
      {
@@ -636,6 +651,19 @@
        },
        {
         "text": "Mum's there, with a new carrier bag and a new cake.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "only-got-two-tickets",
+          "strength": 1
+         }
+        ],
         "arc": {
          "end": "just-mum"
         }
@@ -650,12 +678,35 @@
        {
         "if": "arc.path=='street'",
         "text": "They don't mind. The banner goes up when you score, and down when you don't.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "got-tickets-for-the-whole-street",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-banner"
         }
        },
        {
         "text": "You wave. Mum waves back. It's enough.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "just-mum"
         }

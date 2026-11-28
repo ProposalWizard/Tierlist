@@ -103,7 +103,15 @@
       "respect": -4,
       "grudge": 4
      }
-    ]
+    ],
+    "remember": [
+     {
+      "slot": "coach",
+      "tag": "wasnt-at-my-last-session",
+      "strength": 3
+     }
+    ],
+    "snub": "coach"
    }
   }
  },
@@ -400,7 +408,7 @@
          "id": "ok",
          "label": "\"Tomorrow.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "stopped"
         }
        ]
       }
@@ -448,6 +456,17 @@
        }
       ],
       "no": [
+       {
+        "text": "\"Another day.\" He puts the bucket back in the shed.",
+        "arc": {
+         "set": {
+          "drill": 0
+         }
+        },
+        "snub": "coach"
+       }
+      ],
+      "stopped": [
        {
         "text": "\"Another day.\" He puts the bucket back in the shed.",
         "arc": {
@@ -577,6 +596,40 @@
         }
        }
       ]
+     },
+     {
+      "id": "skip",
+      "label": "Go home. You've a game on Saturday.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "His wife sends a photo of the kids round him at the end. There's a space at the back where you'd have stood.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -6,
+          "respect": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "wasnt-at-my-last-session",
+          "strength": 3
+         }
+        ],
+        "promiseBroken": [
+         "p-last-session"
+        ],
+        "snub": "coach",
+        "arc": {
+         "set": {
+          "last": "skipped"
+         }
+        }
+       }
+      ]
      }
     ],
     "callbacks": [],
@@ -622,7 +675,8 @@
      ]
     },
     "setup": [
-     "A season on. {coach.short} is in the stand with his wife and a flask, in the same coat. He has a season ticket now, two rows behind the dugout, and he shouts the same things he used to shout on the training pitch."
+     "A season on. {coach.short} is in the stand with his wife and a flask, in the same coat. He has a season ticket now, two rows behind the dugout, and he shouts the same things he used to shout on the training pitch.",
+     "{if mem(coach,'wasnt-at-my-last-session')}He sees you see him, and looks at the pitch.{/if}"
     ],
     "choices": [
      {
@@ -643,12 +697,39 @@
        {
         "if": "arc.last=='speech'",
         "text": "His wife waves back. She's brought a copy of your speech in her handbag, and she shows the people next to her.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "gave-the-speech-at-my-do",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-speech"
         }
        },
        {
         "text": "He waves back. He's wet. He looks happy.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "came-to-my-last-session",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-last-session"
         }
@@ -663,6 +744,23 @@
        {
         "if": "arc.drill>=2",
         "text": "In the warm-up you run his drill with the young lads. You hear him in the stand, saying the words with you.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "gave-me-his-drill",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "his-drill"
         }
@@ -670,12 +768,35 @@
        {
         "if": "arc.last=='speech'",
         "text": "His wife sends you a photo after: your speech, on her fridge, under a magnet shaped like a football.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "gave-the-speech-at-my-do",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-speech"
         }
        },
        {
         "text": "You hear him behind the dugout all game. It's like he never left.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": 4
+         }
+        ],
+        "effects": {
+         "team": 2
+        },
         "arc": {
          "end": "the-last-session"
         }

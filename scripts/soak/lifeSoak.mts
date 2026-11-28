@@ -38,7 +38,8 @@
  * in the career, and plays those careers for real, the same way. The check is the same (every
  * ending seen in real play); the reach pass only chooses which careers to play. Its careers are
  * counted apart and never in the stage tables. This also makes the two endings that were flaky
- * last round (free-kick-duty "your-penalties", the-penalty-taker "shared") robust.
+ * last round (free-kick-duty "your-penalties", the-penalty-taker "shared") robust. For a big story,
+ * each other big story in a name's career counts against it (one big story is open at a time).
  *
  *   SOAK_JSON=out.json npx tsx scripts/soak/lifeSoak.mts 200 15   also write the report as data
  *   REACH=0 ...                                                     skip the reach pass
@@ -66,6 +67,9 @@ import { ARCS, arcById } from "../../lib/star/life/arcBook";
 import { POOL } from "../../lib/star/life/pool";
 import { endedIn } from "../../lib/star/life/cond";
 import { writeFileSync } from "node:fs";
+import { UNLOCKS, grantUnlocks } from "../../lib/star/life/unlocks";
+import { SCRAPBOOK, MAX_SCRAPBOOK, MAX_ECHOES } from "../../lib/star/life/scrapbook";
+import { freshLife as freshLifeBlock } from "../../lib/star/life/people";
 
 /**
  * The most the living world (career.life: people, memories, promises, stories) may take in one
@@ -79,6 +83,21 @@ import { writeFileSync } from "node:fs";
  * nothing the book needs and costs every upload.
  */
 const LIFE_BLOCK_LIMIT = 50_000;
+/**
+ * The story world's new parts (job B, 28 Nov 2026; plan part 4b/4c), each with its own budget in
+ * bytes (as JSON in the save). Together ≤ 1.2 KB. The soak prints the biggest seen in real play and a
+ * worst case built by hand (every unlock, a full scrapbook, every milestone at once, six echoes),
+ * and fails if either passes its budget.
+ */
+const PART_BUDGET = { ul: 200, sb: 600, ms: 100, ech: 300 } as const;
+type Part = keyof typeof PART_BUDGET;
+const partBytes = (l: Partial<Record<string, unknown>> | undefined): Record<Part, number> => ({
+  ul: l?.ul === undefined ? 0 : JSON.stringify(l.ul).length,
+  sb: l?.sb === undefined ? 0 : JSON.stringify(l.sb).length,
+  ms: (l?.ms === undefined ? 0 : JSON.stringify(l.ms).length) + (l?.msw === undefined ? 0 : JSON.stringify(l.msw).length),
+  ech: l?.ech === undefined ? 0 : JSON.stringify(l.ech).length,
+});
+const partMax: Record<Part, number> = { ul: 0, sb: 0, ms: 0, ech: 0 };
 const CAREERS = Number(process.argv[2] ?? 200);
 const SEASONS = Number(process.argv[3] ?? 15);
 const WEEKS = 46;
@@ -344,6 +363,7 @@ function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeByte
     kitMenMet += new Set(Object.values(arcsOf(c)).map((r) => r.cast.kitman).filter(Boolean)).size;
   }
   storyBytesMax = Math.max(storyBytesMax, JSON.stringify(c.life?.arcs ?? {}).length + (c.life?.fin?.length ?? 0));
+  { const pb = partBytes(c.life as unknown as Record<string, unknown>); for (const k of Object.keys(pb) as Part[]) partMax[k] = Math.max(partMax[k], pb[k]); }
   const words = (c.life?.fin ?? "").split(" ").filter(Boolean).length;
   packedMax = Math.max(packedMax, words); finWords += words; finChars += (c.life?.fin ?? "").length;
   pendingLeft += c.life?.pending.length ?? 0;
@@ -387,6 +407,10 @@ function chainOf(a: LifeArc): LifeArc[] {
   }
   return out;
 }
+// Careers holding a story before the reach pass gives up on its unseen endings (was 60; 150 since
+// 28 Nov 2026: a very-rare story's narrow ending, the-flood "the-bucket-night", fell just past 60
+// when unrelated ending effects moved the dice). Costs nothing once every ending is seen.
+const REACH_TRIES = 150;
 let reachCareers = 0;
 const reachTries = new Map<string, number>(), reachFor = new Map<string, number>();
 if (process.env.REACH !== "0") {
@@ -394,21 +418,26 @@ if (process.env.REACH !== "0") {
   const MAX = Number(process.env.REACH_MAX ?? 260);
   let k = 0;
   while (reachCareers < MAX) {
-    const need = ARCS.filter((a) => a.start && (reachTries.get(a.id) ?? 0) < 60 && a.ends.some((e) => !reached(`${a.id}:${e.id}`)));
+    const need = ARCS.filter((a) => a.start && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !reached(`${a.id}:${e.id}`)));
     if (!need.length) break;
     need.sort((a, b) => (reachTries.get(a.id) ?? 0) - (reachTries.get(b.id) ?? 0));
     const target = need[0];
     // The name (from the next 600) that puts the target's whole chain in the career, and as many
     // other unfinished stories as it can.
-    let best = "", bestN = -1;
+    let best = "", bestN = -Infinity;
+    // Only one big story is open at a time (arcs.ts bigOpen), so for a big target every other big
+    // story in the career counts against the name (a long big story, e.g. ten-minutes, runs for seasons).
+    const otherBig = target.size === "big" ? ARCS.filter((x) => x.size === "big" && x.start && !chainOf(target).includes(x)) : [];
     for (let j = 0; j < 600; j++, k++) {
       const p = { firstName: "Soak", lastName: `Reach${k}`, startYear: 2027 };
       if (!chainOf(target).every((x) => inCareer(x, p))) continue;
-      const score = need.filter((x) => chainOf(x).every((y) => inCareer(y, p))).length;
+      const blockers = otherBig.filter((x) => inCareer(x, p)).length;
+      // A big story that could block the target costs as much as one unfinished story the name holds.
+      const score = need.filter((x) => chainOf(x).every((y) => inCareer(y, p))).length - blockers;
       if (score > bestN) { bestN = score; best = p.lastName; }
     }
     for (const x of need) if (chainOf(x).every((y) => inCareer(y, { firstName: "Soak", lastName: best, startYear: 2027 }))) reachTries.set(x.id, (reachTries.get(x.id) ?? 0) + 1);
-    if (!best) { reachTries.set(target.id, 99); continue; }
+    if (!best) { reachTries.set(target.id, REACH_TRIES); continue; }
     const before = new Set([...reachEnds.keys()]);
     // A late-career story gets a player who starts at 20 (career numbers 3, 7, 11 ... start at 20),
     // so its last seasons fit inside the soak's seasons.
@@ -506,6 +535,22 @@ console.log(`the kit man (a chance until 21): met in ${kitByAge.map((k, i) => `$
 console.log(`never started in the main careers: ${notMet.length} (${notMet.join(", ") || "none"})`);
 console.log(`reach pass: ${reachCareers} extra careers; endings first seen there: ${[...reachFor.entries()].map(([k, v]) => `${k.replace(/^arc-/, "")} ${v}`).join(", ") || "none"}`);
 if (process.env.SOAK_JSON) writeFileSync(process.env.SOAK_JSON, JSON.stringify({ careers: CAREERS, seasons: SEASONS, stageRows, levelRows, situWeeks, situStarts, bigOverlapWeeks, twoBigBeatWeeks, tierRows, chainRows, arcRows, reachCareers, maxLife, meanLife: sumLife / CAREERS, kitByAge, clubPinBytesMax, clubPinsPerCareer: clubPins / CAREERS, kitMenPerCareer: kitMenMet / CAREERS }, null, 1));
+// The story world's parts (job B): the biggest seen in play, and a worst case built by hand.
+{
+  const worst = freshLifeBlock();
+  grantUnlocks(worst, UNLOCKS.map((u) => u.id));
+  const codes = Object.values(SCRAPBOOK).map((t) => t.code);
+  worst.sb = Array.from({ length: MAX_SCRAPBOOK }, (_, i) => `${codes[i % codes.length]}${""}.${9999 - i}.3`).map((w, i) => (i < codes.length ? w : `x${String(i).padStart(3, "0")}${w.slice(4)}`)).join(" ");
+  worst.ms = [40, 100, 99, 99, 25, "zzzz"];
+  worst.msw = { bd: 9999, sl: 9999, nc: 9999, fc: 9999, tr: 9999, tn: 99, pr: 9999 };
+  worst.ech = Array.from({ length: MAX_ECHOES }, (_, i) => [9999, `staff:kitman@ab1${i}`, "numh", "ab12"] as [number, string, string, string]);
+  const wb = partBytes(worst as unknown as Record<string, unknown>);
+  console.log(`story world parts (bytes; budget): ${(Object.keys(PART_BUDGET) as Part[]).map((k) => `${k} ${partMax[k]} in play, ${wb[k]} worst case (${PART_BUDGET[k]})`).join(" · ")}; total worst ${Object.values(wb).reduce((a, b) => a + b, 0)} of 1200`);
+  for (const k of Object.keys(PART_BUDGET) as Part[]) {
+    check(partMax[k] <= PART_BUDGET[k], `the story world's ${k} part passed its budget in play (${partMax[k]} > ${PART_BUDGET[k]} bytes)`);
+    check(wb[k] <= PART_BUDGET[k], `the story world's ${k} part passed its budget at worst (${wb[k]} > ${PART_BUDGET[k]} bytes)`);
+  }
+}
 for (const [k, n] of problems) console.log(`  ✗ ${k} ×${n}`);
 if (!problems.size) console.log("all held");
 process.exit(problems.size ? 1 : 0);

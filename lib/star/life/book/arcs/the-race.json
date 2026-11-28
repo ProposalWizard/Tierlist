@@ -22,7 +22,6 @@
    "age<=23"
   ]
  },
- "needsActivity": "pace-sprint",
  "cast": [
   {
    "slot": "mate",
@@ -256,7 +255,8 @@
          "set": {
           "path": "lost"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }

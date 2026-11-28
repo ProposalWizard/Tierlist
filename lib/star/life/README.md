@@ -16,7 +16,12 @@ npx tsx tests/star/lifeArcs.mts     # the checker, every story played by the dic
 npx tsx tests/star/lifeEvents.mts
 npx tsx scripts/soak/lifeSoak.mts   # every beat and ending reached across 200 careers
 npx tsx tests/star/lifeSaveFixture.mts  # old saves still load and play the same
+npx tsx scripts/life/ending-effects-check.mts  # every ending changes something (must print 0)
 ```
+
+Every outcome that ends a story (`arc.end`) must change something in the game: a bar
+(`effects`), a person (`npc`), a memory (`remember`), an item (`give` / `unlock`) or a flag.
+The ending check fails otherwise (Harry, 28 Nov 2026: "endings need to have effects").
 
 ### 0. Who meets it: `start`
 
@@ -136,8 +141,12 @@ Titles, clock labels, bubbles, items and endings are filled too.
 | `strike-drill` | Den's hundred (the same screen with his six rounds). |
 | `crossbar` | Five at the bar against someone's rolled five. |
 | `feed-drill` | You pass through cones; a team-mate's shot is rolled. |
+| `penalties` | Penalties on the real match engine, a keeper (`dials.shots`, default 1). Won = at least half in. `dials.missIf` (a condition) tells the dice he means to miss. |
+| `gym` | The gym board: the plank (or the bench press after a reply with id `bench`) against a record (`gymBoard.ts`). Score 1 = beat it. |
+| `two-touch` | Keep-ups in 3D (`play3d/keepUps.ts`), one go up to 100; `dials.opponent` is who goes after you (her count rolled, `oppScore`). Won = beat it. |
+| `pace-sprint` | A sprint race on your legs (`sprint.ts`, `dials.metres`, `dials.opponent`). Won = first over the line. |
 
-Every game is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill). A
+Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board and the sprint have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`). A
 result row reads `activity.score` (balls that counted), `activity.tens` (×10, the last ball
 double), `activity.won`, `activity.abandoned`; the checker wants a stop row, a fallback row
 and a doing-well row.
@@ -196,6 +205,24 @@ Over the cap the weakest go first, never someone in an open story or owed a prom
 minor person is forgotten once his story closes; write a strength-3 memory only for something
 he should carry for good.
 
+### 4b2. Follow-through: promises and turn-downs (Harry, 28 Nov 2026)
+
+"'I'll see you Thursday' and then not coming and seeing him when offered should do something."
+
+- **You say you will do something later** ("I'll be there", "See you Thursday", "Home by eleven"):
+  make it a promise (`promises` + `"promise"` on the reply), with a way to keep it (a later beat,
+  `keptBy`), a `kept` reward and a `broken` cost that is felt: a short line from that person, their
+  numbers down, a memory of strength 2+. A later beat can read that memory (`{if mem(slot,'tag')}`).
+- **You turn someone down** (an invite's `@send-apologies` / `@ignore`, an offer's `ifIgnored`, a
+  "no" when they ask you round, a promise broken by not turning up): add `"snub": "<slot>"` to the
+  outcome. `snubs.ts` gives them a `turned-me-down` memory the first time; the second time, with the
+  same person in any story, bond and respect drop, a grudge, a `turned-me-down-twice` memory
+  (strength 3) and their line (`"snubTwice"`, else a plain one). Stories can read both memories.
+- `npx tsx scripts/life/follow-through-check.mts` lists every reply that commits to something with
+  no follow-up, every turn-down with no `snub`, and every promise whose keeping gives nothing or
+  whose breaking is not felt. Keep it at 0. A reply that needs nothing (done on the spot, a figure
+  of speech) goes in `scripts/life/follow-through-left.json` with the reason.
+
 ### 4c. A game that does not exist yet
 
 Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It is checked
@@ -222,3 +249,81 @@ Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It
   with the person in it. `tests/star/lifePlaces.mts` fails if more than 5 beats show the wrong place.
   A new place word needs a row there.
 - A cut scene can follow a 3D talk in the same scene: `talk3d.ts withCutScene` (job I writes the cut scenes).
+### 6. The story world's words (job B, 28 Nov 2026; `docs/plans/STORY_WORLD_PLAN.md` parts 1-4)
+
+Every word below works in `start.when`, a beat's `requires`, a reply's `requires`, an outcome's
+`if`, a result row and `{if …}` inside a line. The checker fails an unknown club, unlock,
+competition, milestone or scrapbook tag. Tests: `tests/star/lifeWorld.mts`.
+
+**Club words.** A club is its slug: its name in `lib/star/clubs.ts`, lower case, accents and `&`
+dropped, spaces as dashes (`Manchester United` → `manchester-united`, `Brighton & Hove Albion` →
+`brighton-hove-albion`, `FC Bayern München` → `fc-bayern-munchen`; `unlocks.ts clubSlug`).
+
+| word | example | true when |
+|---|---|---|
+| `club:<slug>` | `club:chelsea` | you play for them now |
+| `everClub:<slug>` | `everClub:leeds-united` | you have played for them, any season (or now) |
+| `opponent:<slug>` | `europe && opponent:real-madrid` | your last or next match is against them |
+| `derby` | `derby && club:everton` | your last or next match is a derby |
+| `clubTop26` | `clubTop26 && clubApps<=10` | you are at one of the 26 hook clubs (`unlocks.ts TOP26`) |
+| `seasonsAtClub` | `seasonsAtClub>=3` | this is your Nth season in a row at the club (1 = your first) |
+
+**Caps, trophies, awards.**
+
+| word | example | reads |
+|---|---|---|
+| `callUps` | `callUps>=1` | international call-ups |
+| `intlGoals` | `intlGoals>=5` | international goals |
+| `inTournament` | `inTournament` | in this summer's tournament squad |
+| `won(<comp>)` | `won(champions-league)`, `won(fa-cup)>=2` | trophies won, counted |
+| `wonAt(<comp>,<slug>)` | `wonAt(league,sunderland)` | a trophy won at that club |
+| `ballonDor` | `ballonDor>=1` | Ballon d'Or wins |
+
+Competitions: `league` (any division title), `premier-league`, `championship`, `league-one`,
+`league-two`, `national-league(-north/-south)`, `fa-cup`, `league-cup`, `lower-league-trophy`,
+`champions-league`, `europa-league`, `conference-league`, `community-shield`, `super-cup`,
+`world-cup`, `european-championship`, `nations-league`.
+
+**Milestones: `just(<milestone>)`**, true for 3 weeks after it happened (`milestones.ts`):
+`birthday`, `star-level` (crossed 10, 25, 50, 75 or 100), `new-club`, `first-call-up`, `call-up`
+(a later one), `trophy`, `trophy:<comp>`, `promoted`, `relegated`. Example:
+`"when": ["just(birthday)", "age==30"]`, or `just(new-club) && club:manchester-united`.
+`starLevel>=50` and `age==30` still work as before (true for a whole season).
+
+**Unlocks: `"unlock": "<id>"` and `has(<id>)`.** Every id is in `lib/star/life/unlocks.ts` (43:
+places, cut scenes, skills, items, game modes). An outcome:
+
+```json
+{ "text": "He walks you to the door.", "unlock": "legends-lounge" }
+```
+
+The ending card shows "Unlocked · The legends lounge" and its one line. Items are given with
+`"give": "item-stopped-watch"` (only `kind: item` ids; card words in `ITEM_WORDS`, or the story's own
+`giveWords`). Two at once: `"unlock": "hundred-balls-corner+den-visits"`. Read it back anywhere:
+`has(heritage-room)`. Saved in `life.ul`, never trimmed. The old words (`item:dens-ball-bag`,
+`garden:…`, `trophy:…`) fail the checker now; old saves that hold them still read as the new ids.
+
+**The scrapbook: `"book"`, `book('tag')`, `since('tag')`.** What the whole world remembers about
+you, for a story seasons later. Add the tag to `book/scrapbook.json` first (a 4-letter code and one
+plain line), then write it from an outcome:
+
+```json
+{ "text": "The minute on the watch. He just nods.", "book": "watch-minute" }
+{ "text": "…", "book": { "tag": "watch-minute", "strength": 3,
+  "echo": { "seasons": [2, 4], "who": "legend", "line": "\"Still got the watch going, son? {legend.signoff}\"" } } }
+```
+
+- `book('watch-minute')` (or `book('a'|'b')`): it is in the scrapbook. `since('watch-minute')>=3`:
+  three whole seasons or more since it was written. Example chain start:
+  `"when": ["since('watch-minute')>=3", "club:manchester-united"]`.
+- Strength 3 (the default) is kept for good, 2 fades after about three seasons, 1 after one; 48
+  lines at most.
+- An `echo` books one text from that person (`who` is a cast slot; the line may name only him and
+  you), due `seasons` [from, to] later. If he has been forgotten by then (the 60-person cap), it is
+  dropped. Six at most.
+- The checker fails a tag not in `scrapbook.json`, and a tag a story reads that no story writes.
+- A big moment should be both: a strength-3 memory on the person (`remember`) and a scrapbook line.
+
+**The 26 legends** (`clubLegends.ts`): at a club you MOVE to among the 26, `{legend.…}` is that
+club's fixed invented legend (the same man in every career). Your first club keeps its pool legend,
+and a legend already met at a club stays. Never write their names into a story.

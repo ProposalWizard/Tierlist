@@ -23,6 +23,7 @@ const { validateArcs } = await import("../../lib/star/life/validateArcs.ts");
 const { ARCS } = await import("../../lib/star/life/arcBook.ts");
 const { migrateLife } = await import("../../lib/star/life/migrate.ts");
 const DR = await import("../../lib/star/life/drill.ts");
+const UL = await import("../../lib/star/life/unlocks.ts");
 const { makeInitialCareer } = await import("../../lib/star/careerFlow.ts");
 const { NATIONAL_LEAGUE_CLUBS } = await import("../../lib/star/clubs.ts");
 const { mulberry32 } = await import("../../lib/star/season.ts");
@@ -70,9 +71,9 @@ check(probs.length === 0, `the arc book passes the v2 checker: ${probs.slice(0, 
 // night (the dice stand-in) at a normal player's technique: median 6-7, real 3s and 10s.
 {
   check(DR.HUNDRED_FEEDS.length === 10 && new Set(DR.HUNDRED_FEEDS.map((f) => f.label)).size === 10, "ten balls, every one different");
-  check(DR.HUNDRED_FEEDS.every((f) => f.label.split(" ").length <= 3) && DR.HUNDRED_FEEDS.some((f) => f.keeper) && DR.HUNDRED_FEEDS.some((f) => f.dark) && DR.HUNDRED_FEEDS[9].double === true, "short labels, Den in goal, lights out, the last double or nothing");
-  // v3 (Harry: "a chance to be creative"): six rounds, each a different thing to do, in order.
-  check(DR.ROUNDS.length === 6 && DR.ROUNDS.every((r, k) => DR.HUNDRED_FEEDS.some((f) => f.roundNo === k && f.round === r.kind)) && DR.HUNDRED_FEEDS.every((f, i) => i === 0 || f.roundNo >= DR.HUNDRED_FEEDS[i - 1].roundNo), "six rounds, every one played, in order");
+  check(DR.HUNDRED_FEEDS.every((f) => f.label.split(" ").length <= 3) && DR.HUNDRED_FEEDS.some((f) => f.keeper) && DR.HUNDRED_FEEDS[9].double === true, "short labels, Den in goal, the last double or nothing");
+  // v4 (Harry: "a chance to be creative"): nine rounds, each a different thing to do, in order.
+  check(DR.ROUNDS.length === 9 && DR.ROUNDS.every((r, k) => DR.HUNDRED_FEEDS.some((f) => f.roundNo === k && f.round === r.kind)) && DR.HUNDRED_FEEDS.every((f, i) => i === 0 || f.roundNo >= DR.HUNDRED_FEEDS[i - 1].roundNo), "nine rounds, every one played, in order");
   // Any story's challenge (the round library): the balls come from its rounds, ten at most.
   const ch = DR.challenge([{ kind: "corners", balls: 2 }, { kind: "far" }, { kind: "keeper", balls: 4 }, { kind: "props" }, { kind: "double" }]);
   check(ch.feeds.length === 10 && ch.rounds.length === 5 && ch.feeds[9].double === true && ch.feeds.filter((f) => f.keeper).length === 5, `a story's own challenge: its rounds, ten balls (${ch.feeds.length})`);
@@ -83,10 +84,13 @@ check(probs.length === 0, `the arc book passes the v2 checker: ${probs.slice(0, 
   const T = DR.HUNDRED_FEEDS;
   const on = (x: number, z: number, o = "goal", bar = false) => ({ cross: { x, z }, bar, outcome: o });
   check(DR.judge({ ...T[0], target: { kind: "corner", side: "L" } }, on(30.9, 0.4)) === "hit" && DR.judge({ ...T[0], target: { kind: "corner", side: "L" } }, on(37.0, 0.4)) === "wrong", "call it: the called corner counts, the other one is wrong");
-  check(DR.judge(T[2], { cross: null, bar: true, outcome: "post" }) === "hit" && DR.judge(T[2], on(34, 1.2)) === "under-bar", "the bar: off the bar counts, a goal under it does not");
-  check(DR.judge(T[3], on(31.29, 1.6)) === "hit" && DR.judge(T[3], on(33.5, 0.4)) === "missed-it", "the tyre: through it counts, anywhere else misses it");
-  check(DR.judge(T[5], on(31, 0.4, "saved")) === "saved" && DR.judge(T[5], on(36, 1.9)) === "hit", "Den in goal: a save is a save, any goal beats him");
-  check(DR.shoutOf(DR.HUNDRED_FEEDS.find((f) => f.dark)!) !== null && DR.feedsFor(0, 3).length === 10, "lights out: he shouts the side; the sides change night to night");
+  const R = (k: string) => T.find((f) => f.round === k)!;
+  const tyre = DR.challenge([{ kind: "props" }]).feeds[0];
+  check(DR.judge(R("crossbar"), { cross: null, bar: true, outcome: "post" }) === "hit" && DR.judge(R("crossbar"), on(34, 1.2)) === "under-bar", "the bar: off the bar counts, a goal under it does not");
+  check(DR.judge(tyre, on(31.29, 1.6)) === "hit" && DR.judge(tyre, on(33.5, 0.4)) === "missed-it", "the tyre: through it counts, anywhere else misses it");
+  check(DR.judge(R("keeper"), on(31, 0.4, "saved")) === "saved" && DR.judge(R("keeper"), on(36, 1.9)) === "hit", "Den in goal: a save is a save, any goal beats him");
+  const dark = DR.challenge([{ kind: "lights-out" }]).feeds[0];
+  check(DR.shoutOf(dark) !== null && DR.feedsFor(0, 3).length === 10, "lights out (the library): he shouts the side; ten balls on any night");
   const r = mulberry32(99);
   const at = (t: number) => { const xs: number[] = []; for (let i = 0; i < 4000; i++) xs.push(DR.rollHundred(t, r).score); xs.sort((a, b) => a - b); return xs; };
   const mid = at(62);
@@ -178,7 +182,7 @@ check(PR.openPromises(c).length === 1, "Thursdays kept nothing they should not")
 m = A.arcMoment({ ...c, week: c.week + 1 }, "arrive:training", { rng });
 check(m.screens.some((x) => x.beat === "b4-the-door"), `the kit room door (${JSON.stringify(m.screens)})`);
 c = T.autoBeat(m.career, ARC, "b4-the-door", { rng: () => 0.01, pick: () => 0 })!.career;
-check(run(c).v.best === 100 && (c.life!.got ?? []).includes("trophy:the-kit-room-door"), "a hundred on the door");
+check(run(c).v.best === 100 && UL.unlocksOf(c.life).has("kit-room-door"), "a hundred on the door");
 
 // 6: the clock.
 const seasonEnd = (x: CareerState) => A.arcMoment({ ...x, week: 46 }, "season-end", { rng });
@@ -203,7 +207,7 @@ const atNight = m.career;
   const r = T.autoBeat(atNight, ARC, "b6-the-night", { rng, pick: (n, ids) => Math.max(0, ids.indexOf("take")), answer: "attend" })!;
   const k = r.career;
   check(r.end === "took-the-bag" || r.end === "attend", `you went (end ${r.end})`);
-  check((k.life!.got ?? []).includes("item:dens-ball-bag") && (k.life!.got ?? []).includes("garden:hundred-balls-corner"), "his 1994 bag, and the drill for your garden");
+  check(UL.unlocksOf(k.life).has("item-dens-ball-bag") && UL.unlocksOf(k.life).has("hundred-balls-corner"), "his 1994 bag, and the drill for your garden");
   check(PR.promiseList(k).filter((p) => p.st === "kept").length >= 2, "both promises kept");
   // 8: years on.
   let y = { ...k, season: k.season + 6, week: 2, player: { ...k.player, age: 28 } };
@@ -494,6 +498,22 @@ const atNight = m.career;
   check(l0 !== l1 && k0 !== k1, `each club has its own legend and canteen (${l0} / ${l1}; ${k0} / ${k1})`);
   // Your own people do not change with the club.
   check(P.clubRoleId(at(c, clubs[3]), c.life, "mum") === "fam:mum" && P.clubRoleId(at(c, clubs[3]), c.life, "reporter") === "hack:local", "your mum and the local reporter are yours, not the club's");
+  // The People page after a transfer: the club you are at now's staff, and the old clubs' people only
+  // while they can still ring you (an open story, an open promise, a text still owed).
+  {
+    const now = at(c, clubs[3]);
+    const L = P.clubPeopleLists(now);
+    check(L.now.includes(kitIds[3]) && !L.now.includes("staff:kitman") && !L.now.some((id) => P.fromOldClub(now, id)), `the People page lists the new club's kit man, not the first club's (${L.now.join(", ")})`);
+    const oldIds = L.old.flatMap((g) => g.ids);
+    check(oldIds.every((id) => P.fromOldClub(now, id) && P.canStillRing(now, id)), "every old-club person listed can still ring you");
+    // a story still open with the first club's kit man: he is listed, under the first club's name
+    const open = { ...now, life: { ...now.life!, people: { ...now.life!.people, "staff:kitman": now.life!.people["staff:kitman"] ?? { r: 45, b: 40, g: 0, m: [] } }, arcs: { ...now.life!.arcs, "arc-test-open": { at: 1, club: clubs[0], cast: { kitman: "staff:kitman" }, v: {}, k: {}, f: {}, s: {} } } } } as CareerState;
+    const L2 = P.clubPeopleLists(open);
+    check(L2.old.some((g) => g.club === clubs[0] && g.ids.includes("staff:kitman")), `an open story: the first club's kit man is under "Your old clubs" (${JSON.stringify(L2.old)})`);
+    // that story ended and nothing else is owed: he drops off the page
+    const ended = { ...open, life: { ...open.life!, arcs: Object.fromEntries(Object.entries(open.life!.arcs ?? {}).map(([k, a]) => [k, { ...a, done: "end" }])), promises: [], ech: [] } } as CareerState;
+    check(!P.clubPeopleLists(ended).old.length, "nothing open with an old club: no old-club people listed");
+  }
   // A save with the club people loads back the same.
   const again = migrateLife(JSON.parse(JSON.stringify(c.life)));
   check(again?.home === c.life?.home && JSON.stringify(again?.cpool) === JSON.stringify(c.life?.cpool), "the first club and the pins survive a save and load");

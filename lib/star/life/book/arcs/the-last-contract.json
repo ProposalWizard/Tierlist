@@ -371,7 +371,15 @@
         },
         "promiseBroken": [
          "p-tuesdays"
-        ]
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "said-he-had-a-scan",
+          "strength": 2
+         }
+        ],
+        "snub": "coach"
        }
       ]
      }
@@ -487,6 +495,12 @@
        },
        {
         "text": "You think about it for a fortnight and sign.",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "one-more"
         }

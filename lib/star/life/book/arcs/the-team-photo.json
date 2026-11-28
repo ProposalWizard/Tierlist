@@ -281,7 +281,14 @@
          "set": {
           "deep": "forget"
          }
-        }
+        },
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "said-sure-about-the-photo-and-forgot",
+          "strength": 2
+         }
+        ]
        }
       ]
      }
@@ -326,7 +333,8 @@
     },
     "setup": [
      "A season on. {mate.short} sends a photo from his new house: his hall, a frame on the wall. It's last season's team photo.",
-     "{if arc.deep=='frame'}He still says you drove the frame round yourself.{/if}"
+     "{if arc.deep=='frame'}He still says you drove the frame round yourself.{/if}",
+     "{if mem(mate,'said-sure-about-the-photo-and-forgot')}He got it from the club shop in the end. He paid for it.{/if}"
     ],
     "choices": [
      {
@@ -349,6 +357,12 @@
        },
        {
         "text": "He's at the end of the row, not smiling. You wonder why he framed that one.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "the-back-row"
         }
@@ -363,12 +377,34 @@
        {
         "if": "arc.path=='next'",
         "text": "\"It's the only one I framed.\"",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "stood-next-to-me-in-my-last-photo",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "next-to-him"
         }
        },
        {
         "text": "\"Cheers.\" That's all.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
+         }
+        ],
+        "effects": {
+         "team": -1
+        },
         "arc": {
          "end": "the-back-row"
         }
