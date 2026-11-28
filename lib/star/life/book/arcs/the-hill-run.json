@@ -17,8 +17,8 @@
  },
  "start": {
   "chance": 0.25,
-  "careers": 0.45,
-  "tier": "uncommon",
+  "careers": 0.3,
+  "tier": "rare",
   "stage": "any",
   "when": [
    "club:leeds-united",
@@ -48,19 +48,14 @@
    "text": "In the chip shop the hard old midfielder sat down next to you with his back to the door, for the first time anybody can remember."
   },
   {
-   "id": "first-up",
-   "title": "First up",
-   "text": "You were first up the hill behind the training ground. Your time is written on the wall of the chip shop."
+   "id": "his-seat",
+   "title": "His seat",
+   "text": "In the chip shop the hard old midfielder took your seat, facing the door. Your time up the hill is on the chip shop wall."
   },
   {
    "id": "last-up",
    "title": "Last up",
    "text": "You came last up the hill and bought fish and chips for thirty-one. The receipt is on the chip shop wall."
-  },
-  {
-   "id": "middle-of-the-pack",
-   "title": "Middle of the pack",
-   "text": "You came up the hill in the middle, like most men do. The chip shop by the ring road knows your order."
   }
  ],
  "promises": {
@@ -552,7 +547,7 @@
          }
         ],
         "arc": {
-         "end": "first-up"
+         "end": "his-seat"
         },
         "book": {
          "tag": "first-up-the-hill",
@@ -580,7 +575,7 @@
          }
         ],
         "arc": {
-         "end": "middle-of-the-pack"
+         "end": "his-seat"
         },
         "cutscene": "cs-handshake"
        },
@@ -657,7 +652,7 @@
          }
         ],
         "arc": {
-         "end": "middle-of-the-pack"
+         "end": "his-seat"
         },
         "cutscene": "cs-handshake"
        }
@@ -682,7 +677,7 @@
          }
         ],
         "arc": {
-         "end": "first-up"
+         "end": "his-seat"
         },
         "book": {
          "tag": "first-up-the-hill",
@@ -737,7 +732,7 @@
          }
         ],
         "arc": {
-         "end": "middle-of-the-pack"
+         "end": "his-seat"
         },
         "cutscene": "cs-canteen"
        }
