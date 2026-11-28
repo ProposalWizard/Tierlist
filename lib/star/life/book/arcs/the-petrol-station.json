@@ -658,7 +658,8 @@
         "book": {
          "tag": "forty-bags-of-cola-bottles",
          "strength": 1
-        }
+        },
+        "snub": "tabloid"
        },
        {
         "text": "\"Right.\" His last piece is about someone else.",
@@ -673,7 +674,8 @@
         ],
         "arc": {
          "end": "no-comment-man"
-        }
+        },
+        "snub": "tabloid"
        }
       ]
      }

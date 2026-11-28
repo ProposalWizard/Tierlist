@@ -197,7 +197,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -486,7 +487,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -714,7 +716,8 @@
         "book": {
          "tag": "bald-on-nans-bench",
          "strength": 2
-        }
+        },
+        "snub": "mate"
        },
        {
         "text": "\"Cheers mate.\" He goes on his own.",
@@ -733,7 +736,8 @@
         ],
         "arc": {
          "end": "kept-your-hair"
-        }
+        },
+        "snub": "mate"
        }
       ]
      },

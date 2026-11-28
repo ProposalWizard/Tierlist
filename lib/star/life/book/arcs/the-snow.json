@@ -166,7 +166,8 @@
          "set": {
           "path": "bed"
          }
-        }
+        },
+        "snub": "groundsman"
        }
       ]
      }
@@ -280,7 +281,9 @@
         "book": {
          "tag": "my-name-on-the-shovel",
          "strength": 2
-        }
+        },
+        "snub": "groundsman",
+        "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."
        },
        {
         "text": "\"Course you will.\" He tells you about every shovel, at length, after the game.",
@@ -292,7 +295,9 @@
         ],
         "arc": {
          "end": "called-off"
-        }
+        },
+        "snub": "groundsman",
+        "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."
        }
       ]
      }

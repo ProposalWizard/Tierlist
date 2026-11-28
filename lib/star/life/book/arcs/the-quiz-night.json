@@ -395,7 +395,8 @@
         ],
         "arc": {
          "end": "the-cheats"
-        }
+        },
+        "snub": "pal"
        },
        {
         "text": "He sends a photo: the toilet seat, on a table, with a new team round it.",
@@ -418,7 +419,8 @@
         "book": {
          "tag": "toilet-seat-trophy",
          "strength": 1
-        }
+        },
+        "snub": "pal"
        }
       ]
      }

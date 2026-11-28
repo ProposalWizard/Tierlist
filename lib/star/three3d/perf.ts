@@ -102,6 +102,7 @@ import { installAssetVersions, versionedUrl } from "./assetUrl";
 import { safeCompileAsync } from "./safeCompile";
 import { quality3dTier, noteGpu3d, currentDeviceCaps, QUALITY3D_AUTO_KEY, type DeviceCaps, type Quality3d, type TierProfile } from "./quality";
 import { resScale, resScaleState, cappedPixelRatio } from "./resScale";
+import { sharedParse } from "./modelCache";
 
 export type { Quality3d, TierProfile } from "./quality";
 export { TIER_PROFILES, tierHintFromGpu, stepDownTier, shadowSizeFor, autoTierFromDevice } from "./quality";
@@ -585,6 +586,8 @@ export function noteSceneFiles(name: Scene3dName, since: number) {
     if (seen.size) localStorage.setItem(filesKey(name), JSON.stringify(Array.from(seen).slice(0, 48)));
   } catch { /* no storage: the fixed list next time */ }
 }
+/** The files a place asks for: what it really asked for on this device's last visit, else its fixed list (prewarm reads it). */
+export function placeFiles(name: Scene3dName): string[] { return sceneFiles(name); }
 function sceneFiles(name: Scene3dName): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(filesKey(name)) ?? "null");
@@ -688,18 +691,24 @@ export function preloadScene(name: Scene3dName): Promise<void> {
   });
 }
 
-/** loader.loadAsync, but from the prefetch cache when preloadScene got there first. */
+/**
+ * loader.loadAsync, but from the prefetch cache when preloadScene got there first. With the shared
+ * model cache on (?modelcache=1, three3d/modelCache.ts, lag plan item D; off by default, see its
+ * measure) each file is parsed once per session and every caller gets its own copy.
+ */
 export async function loadGltfCached<G = unknown>(loader: { loadAsync(url: string): Promise<unknown>; parseAsync?(data: ArrayBuffer, path: string): Promise<unknown> }, url: string): Promise<G> {
-  const p = bufCache.get(url);
-  if (p && loader.parseAsync) {
-    promote(url);
-    try {
-      const buf = await p;
-      bufCache.delete(url); // parsed once; the browser cache has it for the next visit
-      return (await loader.parseAsync(buf, url.slice(0, url.lastIndexOf("/") + 1))) as G;
-    } catch { /* fall through to a normal load */ }
-  }
-  return (await loader.loadAsync(url)) as G;
+  return sharedParse<G>(url, async () => {
+    const p = bufCache.get(url);
+    if (p && loader.parseAsync) {
+      promote(url);
+      try {
+        const buf = await p;
+        bufCache.delete(url); // parsed once; the browser cache has it for the next visit
+        return (await loader.parseAsync(buf, url.slice(0, url.lastIndexOf("/") + 1))) as G;
+      } catch { /* fall through to a normal load */ }
+    }
+    return (await loader.loadAsync(url)) as G;
+  });
 }
 
 // ─────────────────────── render on demand / fps cap ───────────────────────
