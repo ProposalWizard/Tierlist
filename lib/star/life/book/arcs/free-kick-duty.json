@@ -22,6 +22,36 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "fkb-2-last",
+   "needs": [
+    "capt.known>=2",
+    "capt.respect>=46"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{capt.short} kept the free kicks to the end of his time here. He never once asked you to stand over one.",
+    "npc": [
+     {
+      "slot": "capt",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "capt",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "his-free-kicks"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "capt",
@@ -54,6 +84,8 @@
   {
    "id": "fkb-1-contest",
    "title": "Five each",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-fkb-1-contest",
@@ -337,6 +369,8 @@
   {
    "id": "fkb-1d-deep",
    "title": "The wall",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "fkb-1-contest",
     "weeks": [
@@ -414,7 +448,8 @@
          "set": {
           "deep": "teach"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "tease": [
@@ -430,7 +465,8 @@
          "set": {
           "deep": "tease"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "leave": [
@@ -440,7 +476,15 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "snub": "capt",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -2
+         }
+        ],
+        "cutscene": "cs-physio-room"
        }
       ]
      }
@@ -463,6 +507,8 @@
   {
    "id": "fkb-2-last",
    "title": "The last minute",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "fkb-1-contest",
     "seasons": [

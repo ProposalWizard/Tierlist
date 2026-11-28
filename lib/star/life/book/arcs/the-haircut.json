@@ -21,6 +21,10 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "kid",
@@ -59,6 +63,7 @@
   {
    "id": "hcut-1-cut",
    "title": "Monday morning",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hcut-1-cut",
@@ -244,11 +249,13 @@
      }
     ]
    },
-   "hint": "The kid has a new haircut"
+   "hint": "The kid has a new haircut",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "hcut-1b-goal",
    "title": "His first goal",
+   "stage": "3d",
    "after": {
     "beat": "hcut-1-cut",
     "weeks": [
@@ -305,7 +312,8 @@
          "set": {
           "mid": "together"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -327,7 +335,8 @@
          "set": {
           "mid": "clap"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -356,7 +365,8 @@
          "set": {
           "mid": "own"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -378,6 +388,7 @@
   {
    "id": "hcut-2-new",
    "title": "A new look",
+   "stage": "3d",
    "after": {
     "beat": "hcut-1-cut",
     "seasons": [
@@ -441,6 +452,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
         }
        },
        {
@@ -491,6 +506,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
         }
        },
        {
@@ -532,6 +551,7 @@
   {
    "id": "hcut-3-passed",
    "title": "Passed on",
+   "stage": "phone",
    "after": {
     "beat": "hcut-2-new",
     "seasons": [
@@ -587,6 +607,14 @@
        },
        {
         "text": "He reads it and doesn't answer for an hour. Then: \"You never said that to me.\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 2,
+          "grudge": -6
+         }
+        ],
         "arc": {
          "end": "his-own-look"
         }
@@ -601,12 +629,39 @@
        {
         "if": "arc.path=='nice'",
         "text": "He sends one back, then a photo of the two of you bleached, from the old days.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "got-matching-hair",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-twins"
+        },
+        "book": {
+         "tag": "matching-hair",
+         "strength": 2
         }
        },
        {
         "text": "A thumbs up. That's all.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "his-own-look"
         }
@@ -627,6 +682,66 @@
     ]
    },
    "hint": "A photo from the kid"
+  },
+  {
+   "id": "the-haircut-cs-seen",
+   "title": "The haircut",
+   "hint": "The haircut",
+   "after": {
+    "beat": "hcut-1-cut",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-the-haircut-cs-seen",
+    "title": "The haircut",
+    "category": "story",
+    "place": "compound:changing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Monday. {kid.short} walks into the dressing room with your haircut, exactly. The room goes very quiet, then very loud."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Somebody starts a chant. He goes red to the ears.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=20"
+      ],
+      "order": "youngest"
+     }
+    ]
+   }
   }
  ]
 }

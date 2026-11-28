@@ -24,6 +24,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "coach",
@@ -102,6 +106,7 @@
   {
    "id": "cch-1-news",
    "title": "First job",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cch-1-news",
@@ -230,7 +235,8 @@
           "tag": "wouldnt-put-a-word-in",
           "strength": 2
          }
-        ]
+        ],
+        "snub": "coach"
        }
       ],
       "no-honest": [
@@ -241,7 +247,8 @@
           "slot": "coach",
           "respect": 4
          }
-        ]
+        ],
+        "snub": "coach"
        }
       ]
      }
@@ -259,11 +266,13 @@
      }
     ]
    },
-   "hint": "The coach has news"
+   "hint": "The coach has news",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "cch-1d-deep",
    "title": "His first squad",
+   "stage": "phone",
    "after": {
     "beat": "cch-2-chair",
     "weeks": [
@@ -341,7 +350,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "joke": [
@@ -357,7 +367,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "nope": [
@@ -373,7 +384,8 @@
          "set": {
           "deep": "nope"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -396,6 +408,7 @@
   {
    "id": "cch-2-chair",
    "title": "The directors' lounge",
+   "stage": "3d",
    "after": {
     "beat": "cch-1-news",
     "weeks": [
@@ -507,6 +520,7 @@
   {
    "id": "cch-3-call",
    "title": "The manager rings",
+   "stage": "phone",
    "after": {
     "beat": "cch-1-news",
     "seasons": [
@@ -596,6 +610,20 @@
        },
        {
         "text": "You don't ring back. Neither does he.",
+        "npc": [
+         {
+          "slot": "coach",
+          "bond": -6,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "coach",
+          "tag": "wouldnt-put-a-word-in",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "he-went-without-you"
         }

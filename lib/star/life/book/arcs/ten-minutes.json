@@ -25,7 +25,10 @@
    "age<=29"
   ]
  },
- "needsActivity": "penalties",
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "vet",
@@ -72,6 +75,7 @@
   {
    "id": "fix-1-ask",
    "title": "In his car",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fix-1-ask",
@@ -308,11 +312,14 @@
      }
     ]
    },
-   "hint": "A veteran asks you to sit in his car"
+   "hint": "A veteran asks you to sit in his car",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "fix-2-penalty",
    "title": "The penalty",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "fix-1-ask",
     "weeks": [
@@ -372,7 +379,8 @@
         "dials": {
          "shots": 1,
          "keeper": true,
-         "choice": "score or miss, the player's own aim"
+         "choice": "score or miss, the player's own aim",
+         "missIf": "arc.deal=='yes'"
         },
         "score": "scored (1) or not (0)",
         "canAbandon": true,
@@ -552,6 +560,7 @@
   {
    "id": "fix-3-more",
    "title": "They want more",
+   "stage": "3d",
    "after": {
     "beat": "fix-2-penalty",
     "weeks": [
@@ -703,6 +712,7 @@
   {
    "id": "fix-4-league",
    "title": "The league's questions",
+   "stage": "3d",
    "after": {
     "beat": "fix-1-ask",
     "seasons": [
@@ -791,7 +801,8 @@
          "set": {
           "told": 2
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You tell them. A six-month ban, and a fine, and your name in every paper. {reporter.short} from the {reporter.outlet} writes the only kind piece.",
@@ -819,7 +830,8 @@
          "set": {
           "told": 3
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "lie": [
@@ -847,7 +859,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You scored that penalty. They look confused, then move on to the next clip.",
@@ -855,7 +868,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "lawyer": [
@@ -868,7 +882,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -899,6 +914,7 @@
   {
    "id": "fix-5-years",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "fix-4-league",
     "seasons": [
@@ -979,7 +995,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      },
@@ -991,15 +1008,50 @@
        {
         "if": "arc.pen=='missed' && arc.deal=='yes'",
         "text": "It's still in the drawer. So is the piece of paper with the phone number on it.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 2,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "missed-a-penalty-on-purpose",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-fix"
         }
        },
        {
         "text": "It's still in the drawer.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "scored-the-penalty-they-wanted-missed",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      }

@@ -22,6 +22,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "chairman",
@@ -56,6 +59,7 @@
   {
    "id": "xms-1-ask",
    "title": "Three, two, one",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-xms-1-ask",
@@ -182,7 +186,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "chairman"
        }
       ]
      }
@@ -201,6 +206,7 @@
   {
    "id": "xms-1b-letter",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "xms-1-ask",
     "weeks": [
@@ -314,7 +320,8 @@
          "set": {
           "mid": "ward"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "lads": [
@@ -340,7 +347,8 @@
          "set": {
           "mid": "ward"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "no": [
@@ -350,7 +358,10 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "snub": "chairman",
+        "snubTwice": "\"I'll stop asking, then,\" {chairman.short} says, and takes the letter back.",
+        "cutscene": "cs-hand-over"
        }
       ],
       "calendar": [
@@ -399,6 +410,7 @@
   {
    "id": "xms-2-again",
    "title": "December again",
+   "stage": "3d",
    "after": {
     "beat": "xms-1-ask",
     "seasons": [
@@ -462,6 +474,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {
@@ -479,6 +495,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        }
       ]
@@ -511,6 +531,12 @@
        },
        {
         "text": "\"The weather man, then,\" he sighs.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "the-weather-man",
          "set": {
@@ -539,6 +565,7 @@
   {
    "id": "xms-3-button",
    "title": "The button",
+   "stage": "3d",
    "after": {
     "beat": "xms-2-again",
     "seasons": [
@@ -604,6 +631,10 @@
         },
         "arc": {
          "end": "the-lights-man"
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {
@@ -635,12 +666,34 @@
        {
         "if": "arc.path=='did'",
         "text": "You watch from the back with a hot chocolate. People still come up and say you did it better.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-lights-man"
+        },
+        "book": {
+         "tag": "the-lights-switch-on",
+         "strength": 2
         }
        },
        {
         "text": "The weather man presents it. He's been doing it for years now.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "respect": -1
+         }
+        ],
+        "effects": {
+         "fans": -1
+        },
         "arc": {
          "end": "the-weather-man"
         }
@@ -657,6 +710,62 @@
     ]
    },
    "hint": "Another December, and someone else wants the button"
+  },
+  {
+   "id": "the-christmas-lights-cs-seen",
+   "title": "The lights",
+   "hint": "The lights",
+   "after": {
+    "beat": "xms-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-handshake",
+   "event": {
+    "id": "arc-the-christmas-lights-cs-seen",
+    "title": "The lights",
+    "category": "story",
+    "place": "stadium:directors-box",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The town hall steps, dark and packed. The chairman shakes your hand in front of a big red button and a man from the council."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Three, two, one. Half the lights come on. Everybody cheers anyway.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
   }
  ]
 }

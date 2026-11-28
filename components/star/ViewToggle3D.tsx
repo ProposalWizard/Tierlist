@@ -17,6 +17,10 @@ import { loadViewMode, saveViewMode, type ViewMode } from "@/lib/star/three3d/vi
 
 const GOLD = "#facc15";
 
+/** The first-person eye sits top-right in every 3D place (sweep fix, 28 Nov 2026: the compound's was bottom-right);
+ *  in a gym just under its stats panel. */
+export const GYM_EYE: React.CSSProperties = { top: "calc(max(12px, env(safe-area-inset-top)) + 138px)" };
+
 export default function ViewToggle3D({ onChange, style }: { onChange: (m: ViewMode) => void; style?: React.CSSProperties }) {
   const [mode, setMode] = useState<ViewMode>(() => (typeof window === "undefined" ? "third" : loadViewMode()));
   const on = mode === "first";

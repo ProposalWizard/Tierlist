@@ -23,6 +23,9 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -65,6 +68,7 @@
   {
    "id": "pil-1-offer",
    "title": "In the boot room",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-pil-1-offer",
@@ -244,6 +248,7 @@
   {
    "id": "pil-1b-cost",
    "title": "What they cost",
+   "stage": "3d",
    "after": {
     "beat": "pil-1-offer",
     "weeks": [
@@ -343,7 +348,8 @@
          "set": {
           "mid": "binned"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "doctor": [
@@ -371,7 +377,8 @@
          "set": {
           "mid": "doctor"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sorry": [
@@ -381,7 +388,8 @@
          "set": {
           "mid": "sorry"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "truth": [
@@ -459,6 +467,7 @@
   {
    "id": "pil-2-test",
    "title": "Testing day",
+   "stage": "3d",
    "after": {
     "beat": "pil-1-offer",
     "seasons": [
@@ -638,6 +647,7 @@
   {
    "id": "pil-3-academy",
    "title": "The academy talk",
+   "stage": "3d",
    "after": {
     "beat": "pil-2-test",
     "seasons": [
@@ -697,12 +707,37 @@
        {
         "if": "arc.path=='clean'",
         "text": "You give them the usual slides. They're on their phones. You did nothing wrong and there's nothing to tell.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "clean-sample"
         }
        },
        {
         "text": "You stand up at the front. You can't do it. {physio.short} takes over and doesn't say your name.",
+        "effects": {
+         "reputation": -3,
+         "fans": -3,
+         "scandal": true
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "failed-the-test",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-letter-from-testing"
         }
@@ -717,15 +752,41 @@
        {
         "if": "arc.path=='clean'",
         "text": "Someone else does it. You hear it was good.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "clean-sample"
-        }
+        },
+        "snub": "physio"
        },
        {
         "text": "Someone else does it. They use your case on a slide, without your name, and everybody knows.",
+        "effects": {
+         "reputation": -3,
+         "fans": -3,
+         "scandal": true
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "failed-the-test",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-letter-from-testing"
-        }
+        },
+        "snub": "physio"
        }
       ]
      }

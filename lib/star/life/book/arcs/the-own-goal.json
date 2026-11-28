@@ -19,6 +19,9 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "kidfan",
@@ -47,6 +50,8 @@
   {
    "id": "own-1-og",
    "title": "Last minute",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-own-1-og",
@@ -176,6 +181,7 @@
   {
    "id": "own-1d-deep",
    "title": "The mum's message",
+   "stage": "phone",
    "after": {
     "beat": "own-1-og",
     "weeks": [
@@ -252,7 +258,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "post": [
@@ -268,7 +275,8 @@
          "set": {
           "deep": "post"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "nope": [
@@ -278,7 +286,9 @@
          "set": {
           "deep": "nope"
          }
-        }
+        },
+        "snub": "kidfan",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -297,6 +307,7 @@
   {
    "id": "own-2-again",
    "title": "That end",
+   "stage": "3d",
    "after": {
     "beat": "own-1-og",
     "seasons": [
@@ -343,6 +354,19 @@
        },
        {
         "text": "She looks surprised you've seen it. You feel worse than you expected.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "the-own-goal",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-end"
         }
@@ -357,12 +381,41 @@
        {
         "if": "arc.path=='kind'",
         "text": "She holds the sign up the whole game. When you go off she's waving your old shirt.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "wrote-me-a-letter",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-letter"
         }
        },
        {
         "text": "You don't look at that front row. You can't, still.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "the-own-goal",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-end"
         }

@@ -11,8 +11,10 @@
 import type { ArcBeat, LifeArc } from "./types";
 import hundredBalls from "./book/arcs/hundred-balls.json";
 import { STORY_ARCS } from "./book/arcs/index";
+import { withShapeEnds } from "./shapeEnds";
 
-export const ALL_ARCS: LifeArc[] = [hundredBalls as unknown as LifeArc, ...STORY_ARCS];
+// Story shapes (job L): a phone story gets its let-it-ring ending here (shapes.ts withShapeEnds).
+export const ALL_ARCS: LifeArc[] = [hundredBalls as unknown as LifeArc, ...STORY_ARCS].map(withShapeEnds);
 export const ARCS: LifeArc[] = ALL_ARCS.filter((a) => !a.needsActivity);
 export const WAITING_ARCS: LifeArc[] = ALL_ARCS.filter((a) => !!a.needsActivity);
 

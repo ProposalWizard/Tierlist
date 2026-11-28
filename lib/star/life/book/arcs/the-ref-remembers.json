@@ -18,6 +18,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "referee",
@@ -46,6 +49,7 @@
   {
    "id": "rrm-1",
    "title": "The coin toss",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rrm-1",
@@ -178,6 +182,7 @@
   {
    "id": "rrm-1d-deep",
    "title": "The car park",
+   "stage": "3d",
    "after": {
     "beat": "rrm-1",
     "weeks": [
@@ -254,7 +259,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "ring": [
@@ -270,7 +276,8 @@
          "set": {
           "deep": "ring"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "drive": [
@@ -280,7 +287,8 @@
          "set": {
           "deep": "drive"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -299,6 +307,7 @@
   {
    "id": "rrm-2",
    "title": "His last game",
+   "stage": "3d",
    "after": {
     "beat": "rrm-1",
     "seasons": [

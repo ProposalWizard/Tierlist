@@ -25,6 +25,10 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "broadsheet",
@@ -56,6 +60,7 @@
   {
    "id": "col-1",
    "title": "Week four",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-col-1",
@@ -142,7 +147,8 @@
          "set": {
           "path": "mine"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "fine": [
@@ -165,7 +171,8 @@
          "set": {
           "path": "his"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "out": [
@@ -184,7 +191,8 @@
          "set": {
           "path": "his"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -202,11 +210,13 @@
      }
     ]
    },
-   "hint": "Your column has a problem"
+   "hint": "Your column has a problem",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "col-2",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "col-1",
     "seasons": [
@@ -275,6 +285,15 @@
       "outcomes": [
        {
         "text": "The column ends. A lad from another club gets it, with \"hitherto\".",
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "bond": -2
+         }
+        ],
+        "effects": {
+         "reputation": -1
+        },
         "arc": {
          "end": "his-words"
         }

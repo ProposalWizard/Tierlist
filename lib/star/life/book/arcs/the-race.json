@@ -22,7 +22,9 @@
    "age<=23"
   ]
  },
- "needsActivity": "pace-sprint",
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -54,6 +56,8 @@
   {
    "id": "rce-1-race",
    "title": "Forty metres",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-rce-1-race",
@@ -254,7 +258,8 @@
          "set": {
           "path": "lost"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -277,6 +282,8 @@
   {
    "id": "rce-2-again",
    "title": "The rematch",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "rce-1-race",
     "seasons": [
@@ -324,7 +331,8 @@
         ],
         "arc": {
          "end": "the-quickest"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He wins by a yard. \"Cones,\" he says, and points.",
@@ -336,7 +344,8 @@
         ],
         "arc": {
          "end": "cone-carrier"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -355,7 +364,8 @@
         ],
         "arc": {
          "end": "cone-carrier"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

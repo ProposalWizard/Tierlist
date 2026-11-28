@@ -24,6 +24,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "agent",
@@ -61,6 +65,7 @@
   {
    "id": "agl-1-call",
    "title": "Unsettled",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-agl-1-call",
@@ -248,11 +253,13 @@
      }
     ]
    },
-   "hint": "Your agent has a plan"
+   "hint": "Your agent has a plan",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "agl-1d-deep",
    "title": "The photographer",
+   "stage": "phone",
    "after": {
     "beat": "agl-2-office",
     "weeks": [
@@ -382,6 +389,8 @@
   {
    "id": "agl-2-office",
    "title": "Sunday paper",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "agl-1-call",
     "weeks": [
@@ -525,6 +534,7 @@
   {
    "id": "agl-3-summer",
    "title": "The summer",
+   "stage": "phone",
    "after": {
     "beat": "agl-1-call",
     "seasons": [
@@ -583,7 +593,8 @@
         ],
         "arc": {
          "end": "sacked-the-agent"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -615,7 +626,8 @@
         ],
         "arc": {
          "end": "sacked-the-agent"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "chance": 0.5,
@@ -639,7 +651,8 @@
         ],
         "arc": {
          "end": "kept-him"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -658,7 +671,8 @@
         ],
         "arc": {
          "end": "kept-him"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

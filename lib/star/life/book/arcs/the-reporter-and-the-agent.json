@@ -24,6 +24,9 @@
    "ended(arc-the-agents-party)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "reporter",
@@ -61,6 +64,7 @@
   {
    "id": "rag-1-invoice",
    "title": "The fountain invoice",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-rag-1-invoice",
@@ -128,7 +132,8 @@
          "set": {
           "path": "meet"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "cover": [
@@ -149,7 +154,8 @@
          "set": {
           "path": "cover"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "leave": [
@@ -165,7 +171,8 @@
          "set": {
           "path": "leave"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -183,11 +190,13 @@
      }
     ]
    },
-   "hint": "The reporter has an invoice from your agent's party"
+   "hint": "The reporter has an invoice from your agent's party",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "rag-2-after",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "rag-1-invoice",
     "seasons": [
@@ -224,12 +233,33 @@
        {
         "if": "arc.path=='meet'",
         "text": "She says something and he laughs, a real one. They've sorted it out.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 4
+         },
+         {
+          "slot": "agent",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "both-friends"
         }
        },
        {
         "text": "He goes back to his car. A week later he tells you he's retiring.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -4,
+          "grudge": 4
+         },
+         {
+          "slot": "reporter",
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-agent-goes"
         }
@@ -244,12 +274,39 @@
        {
         "if": "arc.path=='cover' || arc.path=='leave'",
         "text": "He's very pleased with himself. The story never ran.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": 2
+         },
+         {
+          "slot": "reporter",
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "reporter",
+          "tag": "story-never-ran",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "story-spiked"
         }
        },
        {
         "text": "He shakes your hand and says she's all right, for a reporter.",
+        "npc": [
+         {
+          "slot": "reporter",
+          "bond": 2
+         },
+         {
+          "slot": "agent",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "both-friends"
         }

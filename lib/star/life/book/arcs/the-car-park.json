@@ -19,6 +19,9 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "man",
@@ -57,6 +60,7 @@
   {
    "id": "cpk-1-man",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cpk-1-man",
@@ -245,6 +249,7 @@
   {
    "id": "cpk-1b-lad",
    "title": "His lad",
+   "stage": "3d",
    "after": {
     "beat": "cpk-1-man",
     "weeks": [
@@ -358,6 +363,7 @@
   {
    "id": "cpk-2-clip",
    "title": "The clip",
+   "stage": "3d",
    "after": {
     "beat": "cpk-1-man",
     "seasons": [
@@ -448,6 +454,16 @@
        {
         "if": "arc.path=='good'",
         "text": "He runs the handshake clip again anyway, with a headline about how it used to be.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-good-clip",
          "set": {
@@ -493,6 +509,7 @@
   {
    "id": "cpk-3-ticket",
    "title": "The season ticket",
+   "stage": "phone",
    "after": {
     "beat": "cpk-2-clip",
     "seasons": [
@@ -542,7 +559,8 @@
         ],
         "arc": {
          "end": "the-season-ticket"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "if": "arc.path=='good'",
@@ -552,7 +570,8 @@
         },
         "arc": {
          "end": "the-good-clip"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "\"Like you did?\" He prints your old clip next to the new one.",
@@ -561,7 +580,8 @@
         },
         "arc": {
          "end": "the-bad-clip"
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      },
@@ -573,15 +593,36 @@
        {
         "if": "arc.path=='good'",
         "text": "He runs your handshake clip anyway, under \"HOW IT'S DONE\".",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-good-clip"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "He runs your clip anyway, under \"NOT THE FIRST\".",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-bad-clip"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -599,6 +640,62 @@
     ]
    },
    "hint": "Someone else's car park"
+  },
+  {
+   "id": "the-car-park-cs-seen",
+   "title": "The car park, after",
+   "hint": "The car park, after",
+   "after": {
+    "beat": "cpk-1-man",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-car-park-cs-seen",
+    "title": "The car park, after",
+    "category": "story",
+    "place": "stadium:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "man",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The car park after the defeat. Phones up at the barrier, and the man from the video, back again, without a word."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He stands there with his hands in his pockets till you've gone.",
+        "npc": [
+         {
+          "slot": "man",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "man",
+      "pick": "stranger"
+     }
+    ]
+   }
   }
  ]
 }

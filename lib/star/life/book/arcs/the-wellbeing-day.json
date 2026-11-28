@@ -22,6 +22,9 @@
    "ended(arc-the-dark-week:sunday-walks|he-spoke-up)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "physio",
@@ -50,6 +53,7 @@
   {
    "id": "wbd-1-ask",
    "title": "The wellbeing day",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wbd-1-ask",
@@ -149,6 +153,7 @@
   {
    "id": "wbd-2-later",
    "title": "Her door",
+   "stage": "3d",
    "after": {
     "beat": "wbd-1-ask",
     "seasons": [
@@ -184,15 +189,45 @@
        {
         "if": "arc.path=='talk'",
         "text": "\"Two of them knocked the week after you spoke. One still does.\"",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "spoke-at-the-wellbeing-day",
+          "strength": 3
+         }
+        ],
+        "effects": {
+         "team": 2
+        },
         "arc": {
          "end": "you-spoke"
-        }
+        },
+        "cutscene": "cs-canteen",
+        "book": "spoke-at-the-wellbeing-day"
        },
        {
         "text": "\"The lad from lunch knocked. He said you listened.\"",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "team": 1
+        },
         "arc": {
          "end": "you-listened"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -204,15 +239,41 @@
        {
         "if": "arc.path=='talk'",
         "text": "She laughs and puts the kettle on. \"About anything,\" she says.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "physio",
+          "tag": "spoke-at-the-wellbeing-day",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "you-spoke"
-        }
+        },
+        "cutscene": "cs-doorstep",
+        "book": "spoke-at-the-wellbeing-day"
        },
        {
         "text": "She puts the kettle on. You talk about nothing for ten minutes and feel better.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4
+         }
+        ],
+        "effects": {
+         "energy": 5
+        },
         "arc": {
          "end": "you-listened"
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }

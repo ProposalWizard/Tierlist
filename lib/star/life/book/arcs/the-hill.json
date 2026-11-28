@@ -19,6 +19,9 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "coach",
@@ -47,6 +50,8 @@
   {
    "id": "hll-1",
    "title": "Six times",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-hll-1",
@@ -120,7 +125,7 @@
          "id": "no",
          "label": "\"I'll get fit in the games.\"",
          "tone": "calm",
-         "end": "lie"
+         "end": "wont"
         }
        ]
       }
@@ -169,6 +174,23 @@
          }
         }
        }
+      ],
+      "wont": [
+       {
+        "text": "\"A bug.\" He writes BUG next to your time.",
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "bottom"
+         }
+        },
+        "snub": "coach"
+       }
       ]
      }
     },
@@ -186,6 +208,8 @@
   {
    "id": "hll-1d-deep",
    "title": "The board",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "hll-1",
     "weeks": [
@@ -262,7 +286,8 @@
          "set": {
           "deep": "run"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rub": [
@@ -278,7 +303,8 @@
          "set": {
           "deep": "rub"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "laugh": [
@@ -288,7 +314,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -307,6 +334,8 @@
   {
    "id": "hll-2",
    "title": "The hill again",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "hll-1",
     "seasons": [
@@ -392,6 +421,12 @@
        },
        {
         "text": "Steady, and last. He doesn't write it down.",
+        "npc": [
+         {
+          "slot": "coach",
+          "respect": -2
+         }
+        ],
         "arc": {
          "end": "the-bottom"
         }

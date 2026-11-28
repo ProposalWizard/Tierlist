@@ -21,6 +21,9 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "coach",
@@ -49,6 +52,8 @@
   {
    "id": "brk-1-bet",
    "title": "A week of breakfasts",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-brk-1-bet",
@@ -337,7 +342,8 @@
          "set": {
           "path": "square"
          }
-        }
+        },
+        "snub": "coach"
        }
       ]
      }
@@ -356,6 +362,7 @@
   {
    "id": "brk-1d-deep",
    "title": "The breakfast queue",
+   "stage": "3d",
    "after": {
     "beat": "brk-1-bet",
     "weeks": [
@@ -483,6 +490,8 @@
   {
    "id": "brk-2-whiteboard",
    "title": "The whiteboard",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "brk-1-bet",
     "seasons": [
@@ -540,7 +549,8 @@
         ],
         "arc": {
          "end": "breakfast-club"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -564,7 +574,8 @@
         ],
         "arc": {
          "end": "breakfast-club"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "\"I don't owe you anything.\" He's right, and he enjoys it.",
@@ -576,7 +587,8 @@
         ],
         "arc": {
          "end": "never-paid"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -595,7 +607,8 @@
         ],
         "arc": {
          "end": "never-paid"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

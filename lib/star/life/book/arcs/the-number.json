@@ -22,6 +22,9 @@
    "clubApps<=12"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -50,6 +53,7 @@
   {
    "id": "num-1-ask",
    "title": "The number",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-num-1-ask",
@@ -174,6 +178,7 @@
   {
    "id": "num-1d-deep",
    "title": "The watch",
+   "stage": "3d",
    "after": {
     "beat": "num-1-ask",
     "weeks": [
@@ -250,7 +255,8 @@
          "set": {
           "deep": "back"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "keep": [
@@ -266,7 +272,8 @@
          "set": {
           "deep": "keep"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "swap": [
@@ -282,7 +289,8 @@
          "set": {
           "deep": "swap"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ]
      }
@@ -301,6 +309,7 @@
   {
    "id": "num-2-kid",
    "title": "On his back",
+   "stage": "3d",
    "after": {
     "beat": "num-1-ask",
     "seasons": [
@@ -347,6 +356,20 @@
        },
        {
         "text": "\"Your number,\" {mate.short} says. \"Lucky number.\" He doesn't look at you.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "kept-my-number",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "kept-it"
         }
@@ -361,12 +384,43 @@
        {
         "if": "arc.path=='gave'",
         "text": "The boy points at {mate.short}, not you. Fair enough.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "gave-me-his-number",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "gave-it-up"
         }
        },
        {
         "text": "He waves back, and turns round to show you your name.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "kept-my-number",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "kept-it"
         }

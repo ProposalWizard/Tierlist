@@ -21,6 +21,9 @@
    "ended(arc-the-scarf-man:the-pram)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "chairman",
@@ -49,6 +52,7 @@
   {
    "id": "prm-1-call",
    "title": "The pram",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-prm-1-call",
@@ -112,7 +116,8 @@
          "set": {
           "path": "museum"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "grandson": [
@@ -131,7 +136,8 @@
          "set": {
           "path": "grandson"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "you": [
@@ -141,7 +147,8 @@
          "set": {
           "path": "museum"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -155,11 +162,13 @@
      }
     ]
    },
-   "hint": "The chairman rings about the scarf man's pram"
+   "hint": "The chairman rings about the scarf man's pram",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "prm-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "prm-1-call",
     "seasons": [
@@ -196,15 +205,38 @@
        {
         "if": "arc.path=='grandson'",
         "text": "A lad of nineteen with the same pram and the same scarves, and a card reader.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        },
        {
         "text": "An official stall. The pram is inside, in a glass case by the trophies.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        }
       ]
      },
@@ -216,14 +248,45 @@
        {
         "if": "arc.path=='museum'",
         "text": "It's in a glass case, with one scarf hung over the handle and his photo.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "put-the-pram-in-the-museum",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "in-the-museum"
-        }
+        },
+        "unlock": "museum-case"
        },
        {
         "text": "It isn't there. It's outside, with his grandson.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "respect": 1
+         }
+        ],
         "arc": {
          "end": "outside-the-ground"
+        },
+        "book": {
+         "tag": "the-scarf-mans-pram",
+         "strength": 2
         }
        }
       ]

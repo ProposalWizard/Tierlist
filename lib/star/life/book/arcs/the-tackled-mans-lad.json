@@ -24,6 +24,9 @@
    "age>=26"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "rival",
@@ -56,6 +59,7 @@
   {
    "id": "tml-1-ring",
    "title": "His lad",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tml-1-ring",
@@ -119,7 +123,8 @@
          "set": {
           "path": "watch"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ],
       "word": [
@@ -139,7 +144,8 @@
          "set": {
           "path": "word"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "no": [
@@ -149,7 +155,9 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "rival",
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -167,11 +175,14 @@
      }
     ]
    },
-   "hint": "The man you once tackled has rung about his son"
+   "hint": "The man you once tackled has rung about his son",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tml-2-later",
    "title": "A season on",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "tml-1-ring",
     "seasons": [
@@ -219,6 +230,13 @@
        },
        {
         "text": "He isn't on it. His dad rings to say thanks for watching, and means it.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4,
+          "grudge": -4
+         }
+        ],
         "arc": {
          "end": "the-lad-went-home"
         }
@@ -233,12 +251,37 @@
        {
         "if": "arc.path=='watch'",
         "text": "\"Signed him Friday. Don't tell him I said he's good.\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "watched-my-lad-at-the-trial",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-lad-signed"
         }
        },
        {
         "text": "\"Not this year. He'll be all right.\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2,
+          "grudge": -2
+         },
+         {
+          "slot": "coach",
+          "respect": 1
+         }
+        ],
         "arc": {
          "end": "the-lad-went-home"
         }

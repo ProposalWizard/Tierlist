@@ -23,6 +23,9 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -54,6 +57,7 @@
   {
    "id": "msc-1",
    "title": "The badger",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-msc-1",
@@ -135,7 +139,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ],
       "photo": [
@@ -165,7 +170,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "nothing": [
@@ -181,7 +187,8 @@
          "set": {
           "path": "sacked"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -204,6 +211,7 @@
   {
    "id": "msc-2",
    "title": "Still the badger",
+   "stage": "3d",
    "after": {
     "beat": "msc-1",
     "seasons": [
@@ -256,6 +264,13 @@
        },
        {
         "text": "The new badger high fives you without much in it.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "a-new-badger"
         }
@@ -270,12 +285,35 @@
        {
         "if": "arc.path=='saved'",
         "text": "He does another backflip at your back.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "saved-the-lad-in-the-badger",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-badger"
         }
        },
        {
         "text": "The new badger stands where he's been told to.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -4,
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "a-new-badger"
         }
@@ -296,6 +334,62 @@
     ]
    },
    "hint": "A season on, the club mascot"
+  },
+  {
+   "id": "the-mascot-cs-seen",
+   "title": "The badger",
+   "hint": "The badger",
+   "after": {
+    "beat": "msc-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-bench",
+   "event": {
+    "id": "arc-the-mascot-cs-seen",
+    "title": "The badger",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "Before kick-off the seven-foot badger is doing keepy-ups on the touchline, badly, and the whole stand is counting."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Eleven. The stand goes up like it's a goal.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

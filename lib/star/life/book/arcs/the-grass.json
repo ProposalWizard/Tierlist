@@ -23,6 +23,9 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -101,6 +104,7 @@
   {
    "id": "grd-1-shed",
    "title": "The mower shed",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-grd-1-shed",
@@ -251,6 +255,7 @@
   {
    "id": "grd-1d-deep",
    "title": "The mower shed",
+   "stage": "3d",
    "after": {
     "beat": "grd-2-forum",
     "weeks": [
@@ -327,7 +332,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "photo": [
@@ -347,7 +353,8 @@
          "set": {
           "deep": "photo"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "laugh": [
@@ -363,7 +370,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -386,6 +394,7 @@
   {
    "id": "grd-2-forum",
    "title": "The fans' forum",
+   "stage": "3d",
    "after": {
     "beat": "grd-1-shed",
     "weeks": [
@@ -505,6 +514,7 @@
   {
    "id": "grd-3-pitch",
    "title": "Pre-season",
+   "stage": "3d",
    "after": {
     "beat": "grd-1-shed",
     "seasons": [
@@ -561,6 +571,10 @@
         ],
         "arc": {
          "end": "real-grass"
+        },
+        "book": {
+         "tag": "real-grass",
+         "strength": 2
         }
        },
        {
@@ -585,8 +599,26 @@
        {
         "if": "arc.spoke==1",
         "text": "At the end you take your boots off and walk back to the dressing room on it in your socks.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "stood-up-for-the-grass",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "real-grass"
+        },
+        "book": {
+         "tag": "real-grass",
+         "strength": 2
         }
        },
        {
@@ -610,6 +642,62 @@
     ]
    },
    "hint": "A season on, the pitch"
+  },
+  {
+   "id": "the-grass-cs-seen",
+   "title": "The shed light",
+   "hint": "The shed light",
+   "after": {
+    "beat": "grd-1-shed",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-grass-cs-seen",
+    "title": "The shed light",
+    "category": "story",
+    "place": "compound:mower-shed",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Half six. The only light at the training ground is {groundsman.short}'s shed, and the sprinklers going on pitch one."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He's been here since five. He's always been here since five.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

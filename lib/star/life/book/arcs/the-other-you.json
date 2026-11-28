@@ -27,6 +27,10 @@
    "age<=31"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "pal",
@@ -69,6 +73,7 @@
   {
    "id": "oth-1-photo",
    "title": "The christening",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-oth-1-photo",
@@ -199,11 +204,13 @@
      }
     ]
    },
-   "hint": "Your mate has a photo of you at a christening you never went to"
+   "hint": "Your mate has a photo of you at a christening you never went to",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "oth-1b-carwash",
    "title": "The car wash",
+   "stage": "3d",
    "after": {
     "beat": "oth-1-photo",
     "weeks": [
@@ -282,7 +289,8 @@
          "set": {
           "mid": "mate"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "stop": [
@@ -292,7 +300,8 @@
          "set": {
           "mid": "stop"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "use": [
@@ -313,7 +322,8 @@
          "set": {
           "mid": "use"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }
@@ -340,6 +350,8 @@
   {
    "id": "oth-2-penalties",
    "title": "His Sunday side",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "oth-1-photo",
     "seasons": [
@@ -574,6 +586,7 @@
   {
    "id": "oth-3-paper",
    "title": "The paper",
+   "stage": "phone",
    "after": {
     "beat": "oth-2-penalties",
     "seasons": [
@@ -738,6 +751,7 @@
   {
    "id": "oth-4-later",
    "title": "Lee",
+   "stage": "3d",
    "after": {
     "beat": "oth-3-paper",
     "seasons": [
@@ -810,33 +824,99 @@
         ],
         "arc": {
          "end": "sunday-dinner"
-        }
+        },
+        "book": "lee-at-sunday-dinner"
        },
        {
         "text": "He takes a selfie of the three of you. By teatime it's on the car wash's page with a price list.",
+        "effects": {
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "met-the-other-you",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-other-you"
-        }
+        },
+        "book": "met-the-other-you"
        }
       ],
       "wave": [
        {
         "if": "arc.mid=='use' || arc.path=='poor'",
         "text": "He waves back with both arms. Somebody near him says it's you, waving at yourself.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "met-the-other-you",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-other-you"
-        }
+        },
+        "book": "met-the-other-you"
        },
        {
         "text": "He waves back, then picks his lad up so he can see you.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3
+         },
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "had-lee-for-sunday-dinner",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "sunday-dinner"
-        }
+        },
+        "book": "lee-at-sunday-dinner"
        }
       ],
       "tunnel": [
        {
         "text": "When you look back from the tunnel he's gone, or he's somebody else.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "never-met-the-other-you-again",
+          "strength": 1
+         }
+        ],
         "arc": {
          "end": "never-met-again"
         }

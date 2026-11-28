@@ -24,6 +24,10 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "kidfan",
@@ -52,6 +56,7 @@
   {
    "id": "fak-1-account",
    "title": "The other you",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fak-1-account",
@@ -157,11 +162,13 @@
      }
     ]
    },
-   "hint": "Someone's pretending to be you"
+   "hint": "Someone's pretending to be you",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "fak-1d-deep",
    "title": "The police",
+   "stage": "phone",
    "after": {
     "beat": "fak-1-account",
     "weeks": [
@@ -238,7 +245,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "pay": [
@@ -254,7 +262,8 @@
          "set": {
           "deep": "pay"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "no": [
@@ -264,7 +273,9 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "snub": "kidfan",
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -283,6 +294,7 @@
   {
    "id": "fak-2-stand",
    "title": "The stand",
+   "stage": "3d",
    "after": {
     "beat": "fak-1-account",
     "seasons": [
@@ -328,6 +340,22 @@
        },
        {
         "text": "\"The bank never gave it back,\" he says, cheerfully. \"Worth it for the story.\" You give him your shirt.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "effects": {
+         "fans": 2
+        },
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "gave-me-a-shirt-for-the-story",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-account"
         }
@@ -342,12 +370,31 @@
        {
         "if": "arc.path=='paid'",
         "text": "They give one back, both of them, with both hands.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
         "arc": {
          "end": "paid-him-back"
         }
        },
        {
         "text": "He waves the card. You never find out about the money.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 3
+         }
+        ],
+        "effects": {
+         "fans": 1
+        },
         "arc": {
          "end": "the-account"
         }

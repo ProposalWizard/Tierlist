@@ -17,7 +17,14 @@
   "chance": 0.0021,
   "careers": 0.45,
   "tier": "uncommon",
-  "stage": "any"
+  "stage": "any",
+  "when": [
+   "derby"
+  ]
+ },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
  },
  "cast": [
   {
@@ -47,6 +54,7 @@
   {
    "id": "tkt-1",
    "title": "Eight tickets",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tkt-1",
@@ -176,11 +184,13 @@
      }
     ]
    },
-   "hint": "Your brother wants derby tickets"
+   "hint": "Your brother wants derby tickets",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tkt-1d-deep",
    "title": "The ban letter",
+   "stage": "phone",
    "after": {
     "beat": "tkt-1",
     "weeks": [
@@ -257,7 +267,8 @@
          "set": {
           "deep": "pay"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "him": [
@@ -274,7 +285,8 @@
          "set": {
           "deep": "him"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "gaffer": [
@@ -290,7 +302,8 @@
          "set": {
           "deep": "gaffer"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -309,6 +322,7 @@
   {
    "id": "tkt-2",
    "title": "Again",
+   "stage": "phone",
    "after": {
     "beat": "tkt-1",
     "seasons": [

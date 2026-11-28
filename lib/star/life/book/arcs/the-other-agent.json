@@ -24,6 +24,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "agent",
@@ -101,6 +104,7 @@
   {
    "id": "oag-1",
    "title": "The car outside",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-oag-1",
@@ -234,6 +238,8 @@
   {
    "id": "oag-2",
    "title": "Thursday at eight",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "oag-1",
     "weeks": [
@@ -321,7 +327,8 @@
          "set": {
           "loyal": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sign": [
@@ -346,7 +353,8 @@
         },
         "promiseBroken": [
          "p-tell-agent"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ],
       "leave": [
@@ -362,7 +370,8 @@
          "set": {
           "loyal": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -385,6 +394,7 @@
   {
    "id": "oag-3",
    "title": "Your birthday",
+   "stage": "phone",
    "after": {
     "beat": "oag-1",
     "seasons": [

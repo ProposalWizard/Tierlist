@@ -19,6 +19,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -46,6 +49,7 @@
   {
    "id": "gdg-1",
    "title": "Biscuit",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-gdg-1",
@@ -179,6 +183,7 @@
   {
    "id": "gdg-2",
    "title": "Slower",
+   "stage": "3d",
    "after": {
     "beat": "gdg-1",
     "seasons": [
@@ -231,7 +236,8 @@
         ],
         "arc": {
          "end": "her-ball"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -250,7 +256,8 @@
         ],
         "arc": {
          "end": "just-a-dog"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }
@@ -264,6 +271,62 @@
     ]
    },
    "hint": "A season on, the groundsman's dog is slower"
+  },
+  {
+   "id": "the-groundsmans-dog-cs-seen",
+   "title": "The match ball",
+   "hint": "The match ball",
+   "after": {
+    "beat": "gdg-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-park-walk",
+   "event": {
+    "id": "arc-the-groundsmans-dog-cs-seen",
+    "title": "The match ball",
+    "category": "story",
+    "place": "compound:pitch-1",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Across the training pitch a small old dog trots past with Saturday's match ball in its mouth, and {groundsman.short} walks behind it, not hurrying."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He says it'll give it back when it's ready.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

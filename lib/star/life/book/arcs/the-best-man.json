@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "pal",
@@ -108,12 +112,68 @@
      }
     ]
    }
+  },
+  "p-no-story": {
+   "id": "p-no-story",
+   "to": "pal",
+   "text": "Don't tell the under-twelves story at {pal.short}'s wedding",
+   "due": {
+    "weeks": [
+     0,
+     30
+    ]
+   },
+   "keptBy": {
+    "beat": "bst-3-wedding",
+    "ends": [
+     "humble",
+     "calm",
+     "confident",
+     "guest"
+    ]
+   },
+   "dueText": "At the wedding, in June",
+   "kept": {
+    "text": "His new wife finds you at the bar. \"You didn't tell it. I owe you.\" She tells it herself, later, to her table.",
+    "npc": [
+     {
+      "slot": "pal",
+      "bond": 4,
+      "respect": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "pal",
+      "tag": "kept-the-under-twelves-quiet",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "\"You promised her, mate. You actually promised her.\"",
+    "npc": [
+     {
+      "slot": "pal",
+      "bond": -6,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "pal",
+      "tag": "promised-and-told-it-anyway",
+      "strength": 3
+     }
+    ]
+   }
   }
  },
  "beats": [
   {
    "id": "bst-1-ask",
    "title": "Best man",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bst-1-ask",
@@ -229,11 +289,13 @@
      }
     ]
    },
-   "hint": "Your oldest mate has a question"
+   "hint": "Your oldest mate has a question",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "bst-2-story",
    "title": "Please don't",
+   "stage": "phone",
    "after": {
     "beat": "bst-1-ask",
     "weeks": [
@@ -271,7 +333,8 @@
          "set": {
           "story": "no"
          }
-        }
+        },
+        "promise": "p-no-story"
        }
       ]
      },
@@ -319,6 +382,7 @@
   {
    "id": "bst-3-wedding",
    "title": "The speech",
+   "stage": "3d",
    "after": {
     "beat": "bst-1-ask",
     "weeks": [
@@ -419,7 +483,8 @@
          "set": {
           "speech": "good"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "calm": [
@@ -436,7 +501,8 @@
          "set": {
           "speech": "good"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "confident": [
@@ -453,10 +519,38 @@
          "set": {
           "speech": "jokes"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "fiery": [
+       {
+        "text": "The penalty, the shorts, the bus home. The marquee is screaming. {pal.short} has his head in his hands. His new wife doesn't laugh until the shorts, and then she can't stop. At the bar she won't look at you. You did promise.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -4,
+          "respect": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "promised-and-told-it-anyway",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "story"
+         }
+        },
+        "promiseBroken": [
+         "p-no-story"
+        ],
+        "if": "promise(p-no-story)"
+       },
        {
         "text": "The penalty, the shorts, the bus home. The marquee is screaming. {pal.short} has his head in his hands. His new wife doesn't laugh until the shorts, and then she can't stop.",
         "npc": [
@@ -506,6 +600,7 @@
   {
    "id": "bst-4-news",
    "title": "News",
+   "stage": "phone",
    "after": {
     "beat": "bst-3-wedding",
     "seasons": [
@@ -549,17 +644,43 @@
         ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "best-man-speech"
        },
        {
         "if": "arc.speech=='story'",
         "text": "\"She says you're not allowed to hold the baby till you apologise for the shorts.\" You apologise for the shorts.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6,
+          "grudge": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "told-the-under-twelves-story-at-my-wedding",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-under-twelves"
+        },
+        "book": {
+         "tag": "the-under-twelves-story",
+         "strength": 2
         }
        },
        {
         "text": "\"Thanks, mate.\" It's a good call. It's a bit shorter than it would have been.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "not-the-best-man"
         }
@@ -574,22 +695,67 @@
        {
         "if": "arc.speech=='story'",
         "text": "\"Everyone knows about the under-twelves now. Thanks to you.\" He's laughing.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "told-the-under-twelves-story-at-my-wedding",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-under-twelves"
+        },
+        "book": {
+         "tag": "the-under-twelves-story",
+         "strength": 2
         }
        },
        {
         "if": "arc.path=='brother'",
         "text": "\"My brother told it at the wedding. Badly.\" He doesn't sound as pleased as you'd hoped.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "missed-my-wedding",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "not-the-best-man"
         }
        },
        {
         "text": "\"Don't.\" But he laughs.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "was-my-best-man",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-speech"
-        }
+        },
+        "book": "best-man-speech"
        }
       ]
      }

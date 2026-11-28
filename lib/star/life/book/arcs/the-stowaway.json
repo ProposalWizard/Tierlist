@@ -26,6 +26,9 @@
    "europe || divisionLevel<=2"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "kidfan",
@@ -68,6 +71,7 @@
   {
    "id": "stw-1-hold",
    "title": "The luggage hold",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-stw-1-hold",
@@ -249,6 +253,7 @@
   {
    "id": "stw-1b-papers",
    "title": "The papers",
+   "stage": "phone",
    "after": {
     "beat": "stw-1-hold",
     "weeks": [
@@ -372,6 +377,7 @@
   {
    "id": "stw-2-letter",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "stw-1-hold",
     "seasons": [
@@ -498,6 +504,7 @@
   {
    "id": "stw-3-years",
    "title": "Years on",
+   "stage": "3d",
    "after": {
     "beat": "stw-2-letter",
     "seasons": [
@@ -569,13 +576,33 @@
         ],
         "arc": {
          "end": "the-apprentice"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "She doesn't laugh. Later you see her in the away end on her day off, with a ticket she paid for.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-back-after-the-ban",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-banned-season"
-        }
+        },
+        "cutscene": "cs-kit-room",
+        "book": "the-girl-in-the-hold"
        }
       ],
       "proud": [
@@ -590,7 +617,8 @@
         ],
         "arc": {
          "end": "the-apprentice"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"You didn't even come down to the car park,\" she says, and goes back to folding.",
@@ -602,22 +630,50 @@
         ],
         "arc": {
          "end": "home-on-the-flight"
-        }
+        },
+        "cutscene": "cs-handshake",
+        "book": "padlock-on-the-hold"
        }
       ],
       "nod": [
        {
         "if": "arc.path=='away' || arc.later=='file'",
         "text": "She nods back. Next away trip, there's a padlock on the hold.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "grudge": 4,
+          "bond": -4
+         }
+        ],
         "arc": {
          "end": "home-on-the-flight"
-        }
+        },
+        "book": "padlock-on-the-hold"
        },
        {
         "text": "She nods back. Next away game you see her in the away end on her day off.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "came-back-after-the-ban",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-banned-season"
-        }
+        },
+        "book": "the-girl-in-the-hold"
        }
       ]
      }

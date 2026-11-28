@@ -23,6 +23,10 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "mum",
@@ -110,6 +114,7 @@
   {
    "id": "fbk-1-ask",
    "title": "Tins",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fbk-1-ask",
@@ -201,7 +206,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "mum"
        }
       ]
      }
@@ -219,11 +225,13 @@
      }
     ]
    },
-   "hint": "Mum needs a hand on Tuesday"
+   "hint": "Mum needs a hand on Tuesday",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "fbk-2-tuesday",
    "title": "Tuesday",
+   "stage": "phone",
    "after": {
     "beat": "fbk-1-ask",
     "weeks": [
@@ -339,6 +347,7 @@
   {
    "id": "fbk-3-photo",
    "title": "The photo",
+   "stage": "phone",
    "after": {
     "beat": "fbk-2-tuesday",
     "weeks": [
@@ -379,7 +388,8 @@
          "set": {
           "photo": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -405,7 +415,8 @@
          "set": {
           "photo": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -430,7 +441,8 @@
          "set": {
           "photo": "own"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -452,6 +464,7 @@
   {
    "id": "fbk-4-van",
    "title": "The van",
+   "stage": "3d",
    "after": {
     "beat": "fbk-2-tuesday",
     "seasons": [
@@ -488,6 +501,19 @@
        {
         "if": "arc.photo=='yes'",
         "text": "You go. A photographer is waiting in the car park, because somebody tipped him off. You go home.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "grudge": 3
+         },
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "the-photo-op"
         }
@@ -502,7 +528,8 @@
         ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      },
@@ -514,6 +541,15 @@
        {
         "if": "arc.photo=='yes'",
         "text": "They thank you on their website. Your photo with the beans is still at the top.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "the-photo-op"
         }
@@ -521,15 +557,38 @@
        {
         "if": "arc.path=='cheque'",
         "text": "\"That's kind,\" your mum says, again. She does the Tuesdays.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "effects": {
+         "reputation": 2
+        },
         "arc": {
          "end": "the-cheque"
         }
        },
        {
         "text": "Your mum tells you they've named the van after you. They haven't. She's joking. You check.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "stacked-tins-with-me",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "tuesday-mornings"
-        }
+        },
+        "book": "tuesday-mornings-with-mum"
        }
       ]
      }

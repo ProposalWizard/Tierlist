@@ -25,6 +25,9 @@
    "clubApps>=20"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "chairman",
@@ -67,6 +70,7 @@
   {
    "id": "lnm-1-offer",
    "title": "The chairman's idea",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lnm-1-offer",
@@ -181,6 +185,7 @@
   {
    "id": "lnm-1b-wall",
    "title": "His bedroom wall",
+   "stage": "3d",
    "after": {
     "beat": "lnm-1-offer",
     "weeks": [
@@ -318,6 +323,8 @@
   {
    "id": "lnm-2-last",
    "title": "The last home game",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "lnm-1-offer",
     "weeks": [
@@ -405,7 +412,8 @@
          "set": {
           "path": "framed"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "give": [
@@ -432,7 +440,8 @@
          "set": {
           "path": "given"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "fans": [
@@ -445,7 +454,8 @@
          "set": {
           "path": "vote"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -473,6 +483,7 @@
   {
    "id": "lnm-3-after",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "lnm-2-last",
     "seasons": [
@@ -536,7 +547,9 @@
         ],
         "arc": {
          "end": "passed-on"
-        }
+        },
+        "cutscene": "cs-number-retired",
+        "book": "my-number-on-the-lad"
        },
        {
         "if": "arc.path=='framed'",
@@ -549,7 +562,8 @@
         ],
         "arc": {
          "end": "framed"
-        }
+        },
+        "unlock": "cs-number-retired"
        },
        {
         "text": "He tells you he's going to earn the number the fans kept open. Then he hangs up to go to the gym.",
@@ -568,6 +582,16 @@
        {
         "if": "arc.path=='vote'",
         "text": "He sends a thumbs up, then: \"I'll get it.\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "fans": 2
+        },
         "arc": {
          "end": "the-fans-vote"
         }
@@ -575,15 +599,44 @@
        {
         "if": "arc.path=='framed'",
         "text": "He sends back a photo of your old shirt in its frame, with him pulling a face next to it.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "chairman",
+          "tag": "retired-the-number",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "framed"
-        }
+        },
+        "unlock": "cs-number-retired"
        },
        {
         "text": "He sends back a photo of himself in your number, doing your celebration, badly.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "gave-me-the-number",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "passed-on"
-        }
+        },
+        "book": "my-number-on-the-lad"
        }
       ]
      }
@@ -607,6 +660,63 @@
     ]
    },
    "hint": "A season on, your number"
+  },
+  {
+   "id": "the-last-number-cs-seen",
+   "title": "Your number on his back",
+   "hint": "Your number on his back",
+   "after": {
+    "beat": "lnm-1-offer",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-last-number-cs-seen",
+    "title": "Your number on his back",
+    "category": "story",
+    "place": "club:boardroom",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The academy lad's first game. He comes down the tunnel in front of you wearing your old number, a size too big."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He doesn't look round. You make sure he doesn't see you smile.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   }
   }
  ]
 }

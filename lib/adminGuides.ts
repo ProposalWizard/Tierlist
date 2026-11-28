@@ -597,6 +597,73 @@ export const ADMIN_GUIDES = {
     inGame: ["Relations (boss, team, fans) and the Sponsors screen (the advert, on each deal)."],
     dev: "app/star-relgames-dev/page.tsx; the games are components/star/relgames/, their rules lib/star/relationships.ts, lib/star/bossPenalties.ts, lib/star/bossTalk.ts and lib/star/bossSession.ts.",
   },
+  "/star-talk3d-dev": {
+    title: "Story talks in 3D",
+    what: "Story beats in their real 3D places: the person walks up to you on the training ground, in the compound's canteen, in your house; a video call with you in your car; a text in your house; a phone call leading to a meeting; a talk that turns into a cut scene; the gaffer's tactics board. Stories stay off in the real game.",
+    buttons: [
+      { group: "The list (right)", items: [
+        ["Den walks up (training ground)", "The kit man's first beat: he walks over the training ground to you, then talks."],
+        ["The canteen", "The compound's own 3D canteen; you walk up to him."],
+        ["At home", "Your real 3D house; your dad is round and you walk up to him."],
+        ["Video call while driving", "It rings over you in your 3D car on the road; then him in 3D in his office filling the phone, your camera's tile in the corner."],
+        ["The gaffer's office", "The manager's office stage that already existed, inside a story."],
+        ["The tunnel", "Their centre half walks up to you, over your shoulder."],
+        ["Phone, then meet", "A call first; Continue opens the next beat of the same story, in person."],
+        ["Talk → cut scene (hand-over)", "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves. A stand-in handshake until the real cut scenes are in."],
+        ["Left back: the tactics board", "Say yes and you really play left back next match."],
+        ["A text, at home", "A letter / text reaching you: you in your 3D house with it."],
+        ["📱 Texts, in the car", "The story's texts on the 3D phone in your hand, pushed in big; his messages arrive one by one, you tap a reply bubble. Played in the car for the test."],
+        ["📱 Texts, on the sofa", "Your sister's texts on the 3D phone in your 3D house. \"Leave it on read\" is saying nothing."],
+        ["📞 A call", "It rings in your hand; Answer and it goes to your ear; the talk is a transcript on screen, your answers under it. \"Let it ring\" is saying nothing."],
+        ["🎥 FaceTime", "His live 3D picture on the phone's glass, big; the transcript under it."],
+        ["📰 A post on the feed", "The feed app: the post, then his message under it."],
+        ["📞 A call, in the car", "It rings in your hand in the car; Answer and you're on speaker."],
+      ] },
+      { group: "The phone (left)", items: [
+        ["An answer", "Your reply. In 3D the camera turns to you once you answer."],
+        ["Continue", "The next screen, or back to the list."],
+      ] },
+    ],
+    saving: ["Nothing is saved. A sample career, new each time the page loads."],
+    inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
+    needs: ["The phone beats (texts, calls, FaceTime, posts) never need 3D: without it the phone is the same, over a soft picture of where you are (lib/star/life/phoneScene.ts picks the kind; components/star/life/StoryPhone.tsx draws it; tests/star/lifePhone.mts). A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
+    dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; the story phone (texts, calls, FaceTime, posts on the 3D phone in your hand, job P) StoryPhone.tsx + lib/star/life/phoneScene.ts; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs, phone stills scripts/life/phone/phone-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
+  },
+  "/star-stories-dev": {
+    title: "Stories",
+    what: "Every story in the book, playable start to finish on the game's own story screens, with a map of the whole story that lights up as you play. Tap a story and it plays: no settings first. Stories stay off in the real game.",
+    buttons: [
+      { group: "The grid", items: [
+        ["Search stories", "Finds a story by its title, its words, its club or its id."],
+        ["Every tier / Every stage / Every club / Every shape", "Shows only one tier (the colour on the card's edge), one stage of a career, one club, or one story shape."],
+        ["New tonight", "Only the stories that came into the game on the newest day."],
+        ["Has a game / Has a cut scene", "Only stories with a mini-game, or with at least one cut scene."],
+        ["No ending seen", "Only stories you have not finished yet on this phone."],
+        ["Broke", "Only stories that broke on this phone (a red dot: it crashed or stopped; an amber dot: a note, like a 3D place with no picture)."],
+        ["A story card", "Plays it. The icons say what is in it (⚽ game, 🎬 cut scene, 📱 phone, 🧍 3D talk). 🏁 2/4 is the endings you have seen of all its endings."],
+      ] },
+      { group: "Playing a story", items: [
+        ["The scene (top)", "The real story screens: the 3D talk in its place, the phone, the tactics board, team sheet and contract, mini-games (they fill the screen), cut scenes, letters and invitations. Answer as in the game."],
+        ["The map (bottom)", "The whole story as a tree: every beat, talk, phone, game screen, mini-game, cut scene, result and ending as a node (endings show what they change). Lines are answers. Your path lights up gold as you play; at a choice the answers split out in colour with their words. Green ticks are parts you played before. Tap any node to play from there; tap a played one to go back to it. Pinch or ＋ － to zoom, ⤢ to fit."],
+        ["The time card", "Between beats: \"Three weeks later →\" / \"Next season →\" goes there at once. \"Or\" lists the other things that could come next (a side beat, a repeat, letting an offer pass, an objective met or missed)."],
+        ["←", "Back to the grid."],
+        ["↻", "Plays the story again from the start in the same test career."],
+        ["↶ Back one", "Goes back to your last answer so you can pick a different one."],
+        ["⑂ Others", "Every answer at the last choice (or here): its words, where it goes, its cut scene, what it changes. \"Play this one →\" plays it; \"↩ Come back to where you were\" returns."],
+        ["▶ Walk", "The story plays itself with the first answer each time (games by the dice). Press again to stop."],
+        ["⁂ Every", "Plays every branch one after another: each answer at least once, going back to the last answer not tried yet, until there are none."],
+        ["⇥ Beats", "Jump straight to any beat of the story."],
+        ["≡ Log", "What each answer changed: bars, people, memories, the scrapbook, unlocks, items, promises; and the time that passed."],
+        ["⚙ Career", "The test career the story plays in, made to suit it (league, club, age, season, caps, fame, Europe, captain, a partner, an injury). Change any of it and press Restart with these."],
+        ["⇕ / 🗺 / ▣", "Bigger scene, just the map, or both."],
+        ["This broke here", "A screen that crashed or a story that stopped shows which part (its id) and why, instead of a blank screen. Skip on, go back one answer, or leave."],
+      ] },
+    ],
+    saving: ["Only on this phone: which endings and parts of each story you have seen, and which stories broke. Nothing reaches a career or the database."],
+    inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
+    needs: ["A phone that runs 3D for the 3D talks; without it a talk shows no picture and the map notes it."],
+    dev: "app/star-stories-dev/page.tsx; rules lib/star/life/storyPlay.ts (the test career for a story, what comes next, time jumps; test tests/star/storyPlayer.mts); the map lib/star/life/storyMap.ts + components/star/life/StoryTree.tsx; screens from StoryPlayer.tsx (StoryScreen, useStory); \"New tonight\" lib/star/life/storyNew.json (scripts/life/story-new-list.mjs); headless run of every story scripts/life/story-play-all.mjs (window.__sp), report docs/plans/story-play-report.md.",
+  },
   "/star-life-dev": {
     title: "Living world",
     what: "Phase 1 of the living world on a sample career: every person remembers what you did, events fire for a reason and come back later, and you can spend time with team-mates. Off in the real game until Harry says.",
@@ -653,6 +720,34 @@ export const ADMIN_GUIDES = {
         ["+10 weeks", "Jumps ten weeks with nothing happening, so a follow-up comes due."],
         ["Last match: Won / Drew / Lost and the ratings", "What the director thinks your last match was. Some events only fire after a loss or a bad rating."],
       ] },
+      { group: "How each talk is shown (3D, phone, game screens)", items: [
+        ["Left back: the tactics board", "Opens the left-back story's first beat on the gaffer's magnet board. Say yes and your magnet moves to left back: you really play there next match, then go back."],
+        ["Dropped: the team sheet", "The sheet on the dressing room door, your line from the real team selection. The gaffer's 'you're not starting' puts you on the bench for the next match."],
+        ["The last contract", "Your real contract. Signing his one year changes your wage and seasons left."],
+        ["A moment in a match", "A beat in the middle of a match, over the scoreboard and the minute."],
+        ["Any beat / Open this beat", "Pick any story and beat (each says 3d, phone or screen) and open it now, starting the story if needed."],
+        ["Screens and phone", "On: screen beats show their game screen and phone beats show as messages. Off: everything on the old stills."],
+        ["3D talks", "On: every scene in its real 3D place (the person in it, or you with your phone). Off: no picture (never a drawn one). The 3D page is /star-talk3d-dev."],
+        ["The line under it", "What the screens really changed: the position you play, next match's pick and your contract. 'Saturday' plays a match and counts them down."],
+      ] },
+      { group: "Stories with a game", items: [
+        ["▶ Miss it / The board / Bet you can't do fifty / Fastest in the squad", "Starts that story now at training (its first beat), whatever its start rules say. Miss it: the penalty is the next Saturday, so press Saturday after the talk in the car."],
+        ["The penalty", "One penalty on the real match engine with a keeper and your run-up. Drag back from the ball and let go. You aim it: missing on purpose is your own aim. Scored is a win for the story."],
+        ["The gym board", "The gym's plank (or the bench press, if you said \"The bench.\") against his record on the whiteboard: 26 s braced, or 8 reps with 6 lowered slowly. Press and hold anywhere on the dark pad (or Space). Beat it and your name goes on the board."],
+        ["Keep-ups", "The 3D kickabout: tap as the ball drops to your foot; you step under it yourself. One go, up to a hundred. Her count is rolled and shown at the end; beat it to win."],
+        ["Forty metres", "A sprint race on your legs. Press on GO (before it is a false start), then hold to sprint, let go to run. Your sprint bar can never be fuller than your energy, so a tired man fades."],
+        ["✕ Stop / 🎲 Roll", "Stop is a real result (the story's own line). Roll plays it by the dice instead, as a device that cannot run the game would."],
+        ["URL", "?story=<arc id> starts a story, &beat=<beat id> opens that beat (e.g. ?story=arc-the-race&beat=rce-1-race)."],
+      ] },
+      { group: "Key items (job S)", items: [
+        ["🗝 Open the pocket", "Your key items: the one you pick turns in 3D at the top, with a hint of what it might be for (never the answer) and where it stands: in your pocket, it fits something now, or used. Also on the People page (🗝 Key items)."],
+        ["Give a key", "Puts that key item in the pocket as its story would (the brass key from On commentary, the ball bag from A hundred balls in the dark, the stopped watch). +1 season moves the career a season on, so a key's wait can pass."],
+        ["Story: the old club room", "Opens the story the brass key belongs to: \"Show him the key\" only shows when you hold it; using it opens the old club room for good."],
+        ["Moment: the key turns / the watch at the door", "The moment a key opens its room, played in 3D in the room as it was before. The room is unlocked as the door goes in (or the plate goes on your chair)."],
+        ["The garden corner (tap the bag)", "Den's corner in your garden. Tap the ball bag: with the bag in your pocket, his hundred opens as a drill on the real match engine."],
+        ["Walk in", "Once unlocked: walk round the old club room or the legends' lounge."],
+        ["URL", "?keys=fresh|ready|used gives all three keys (just now, a season ago, already used); &pocket=<key id> opens the pocket on one (&still=1 holds the 3D); ?keymoment=key|watch plays a key's moment."],
+      ] },
       { group: "A moment, now", items: [
         ["After a match … Season end", "Asks the director at that one moment. It may say nothing happened: that is the rules working (budget, cooldowns, a reason to fire)."],
       ] },
@@ -675,7 +770,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. The sample starts again when you reload the page.", "The decision clock setting is kept in this browser only."],
     inGame: ["Nowhere yet: it is off in the real career (lib/star/life/flag.ts) until Harry says. Phase 2 wires the moments into the game and adds the legend, the star pass story stops and more events."],
-    dev: "app/star-life-dev/page.tsx; screens components/star/life/ (PeoplePage, EventCard, LifeFace, life.css; decision screens Telltale, ToneDial, RoundMenu, DecisionParts, decision.css); decision data lib/star/life/decision.ts (which screen, tones, clock setting, who is listening, the squad line, your voice) and roundMenu.ts (the round menu's API for the 3D world); stills public/star/life/; system lib/star/life/ (types, cond, people, facts, director, resolve, social, sim, migrate, validate, flag); the book lib/star/life/book/events.json; tests/star/lifeEvents.mts; soak scripts/soak/lifeSoak.mts. Design: docs/plans/living-world-design-2026-11-20.md. Events v2 (the kit man arc): talks lib/star/life/talk.ts, arcs arcs.ts + arcBook.ts (book/arcs/hundred-balls.json), promises promises.ts, checker validateArcs.ts, test tests/star/lifeArcs.mts; screens StoryPlayer, StoryCards, ActivityHost (the drills on EngineFeature); stills public/star/life/kitman/ (people drawn on /star-life-dev/portrait?id=<preset>). Design: docs/plans/living-world-events-v2-2026-11-20.md.",
+    dev: "app/star-life-dev/page.tsx; screens components/star/life/ (PeoplePage, EventCard, LifeFace, life.css; decision screens Telltale, ToneDial, RoundMenu, DecisionParts, decision.css); decision data lib/star/life/decision.ts (which screen, tones, clock setting, who is listening, the squad line, your voice) and roundMenu.ts (the round menu's API for the 3D world); stills public/star/life/; system lib/star/life/ (types, cond, people, facts, director, resolve, social, sim, migrate, validate, flag); the book lib/star/life/book/events.json; tests/star/lifeEvents.mts; soak scripts/soak/lifeSoak.mts. Design: docs/plans/living-world-design-2026-11-20.md. Events v2 (the kit man arc): talks lib/star/life/talk.ts, arcs arcs.ts + arcBook.ts (book/arcs/hundred-balls.json), promises promises.ts, checker validateArcs.ts, test tests/star/lifeArcs.mts; screens StoryPlayer, StoryCards, ActivityHost (the drills on EngineFeature), StoryModes (penalties on EngineFeature, the gym board from lib/star/gym/games.ts + lib/star/life/gymBoard.ts, keep-ups on Play3D + lib/star/play3d/keepUps.ts, the sprint from lib/star/life/sprint.ts on lib/star/legs.ts; test tests/star/lifeModes.mts); stills public/star/life/kitman/ (people drawn on /star-life-dev/portrait?id=<preset>). Design: docs/plans/living-world-events-v2-2026-11-20.md.",
   },
   "/admin/star-xp": {
     title: "XP Book",
@@ -1043,22 +1138,31 @@ export const ADMIN_GUIDES = {
   },
   "/star-aerials-dev": {
     title: "Headers and volleys",
-    what: "Play a header or volley chance in the real match with one aerial move forced, to see each move's animation and the ball screen on its contact frame.",
+    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with today's ball screen, on the real match. Also one aerial move forced at a time.",
     buttons: [
-      { group: "1 · The move", items: [
-        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance, and plays a header chance now."],
-        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance, and plays a volley chance now."],
-        ["🎲 Random (game picks)", "No force: the game picks the move from the ball's height and angle, your Aerial and your Technique, as in a career."],
+      { group: "1 · How you hit it", items: [
+        ["Today: ball screen", "The game as it is: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
+        ["1 · Landing ring", "A ring on the pitch closes onto where you meet the ball. Drag back (anywhere) to aim and set power, let go as the ring goes green. Early: under it. Late: off its edge."],
+        ["2 · Aim first", "Tap where in the goal (the dashed box) while the cross is in the air. Your man meets it himself; his Aerial sets how good his timing is."],
+        ["3 · Swipe through", "Swipe through the ball as it reaches the white ring: the swipe's direction aims it, its speed is the power, off the middle glances it."],
+        ["4 · Tap, hold, release", "Press in the blue UP zone of the bar to take off, hold to wind up (orange), let go on the green HIT line. Where your thumb is across the screen aims it."],
+        ["5 · Pro camera", "Not built yet: three drawn frames of a first-person view, and what it would take."],
+        ["Bot numbers", "Goals per 100 at Aerial 30 / 60 / 90 and clean hits, from scripts/aerial/control-measure.mts with an assumed average thumb (not people), next to the game's ground shots."],
       ] },
       { group: "2 · The chance", items: [
         ["Header chance / Volley chance", "Which chance plays. Picking the other kind while a move is forced goes back to Random."],
-        ["New chance", "A fresh chance of the same kind, same move."],
-        ["Tap the ball", "When the head or foot meets the ball, the ball screen opens: tap it to strike, as in the real match."],
+        ["Replay", "The same chance again, from the cross."],
+        ["New chance", "A fresh chance of the same kind."],
+      ] },
+      { group: "3 · The move", items: [
+        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance (today's ball screen), and plays a header chance now."],
+        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance (today's ball screen), and plays a volley chance now."],
+        ["🎲 Random (game picks)", "No force: the game picks the move from the ball's height and angle, your Aerial and your Technique, as in a career."],
       ] },
     ],
-    saving: ["Nothing. The forced move lives on this page only and is cleared when you leave."],
-    inGame: ["The moves are the game's own (career, highlights, the Head & Volley drill). Only the force is test-page only: the game always picks its own move."],
-    dev: "app/star-aerials-dev/page.tsx · lib/star/aerialMoves.ts (setTestAerialMove, forcedAerialMove, pickAerialMove) · components/star/CanvasMatch.tsx (reads forcedAerialMove) · tests/star/aerialMoves.mts",
+    saving: ["Nothing. The way you hit it and the forced move live on this page only and are cleared when you leave. Nothing commits to the repo."],
+    inGame: ["Nowhere yet: the game keeps today's ball screen until Harry picks one of the five. The moves are the game's own (career, highlights, the Head & Volley drill)."],
+    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike; only with the switch set) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
   },
   "/star-live-chances-dev": {
     title: "Live chances",
@@ -2169,7 +2273,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing here is saved. The page only shows other test pages at fixed moments."],
     inGame: ["Nothing changes in the game from this page. It is a measuring tool for the 3D changes."],
-    dev: "app/star-3d-bench-dev/page.tsx (the page), app/star-3d-bench-dev/scene/page.tsx (the cut-scene and Free Roam shots: a bare StyleTest3D, ?scene=director&fixture=…&clean=1; it took over from the deleted Art styles page /star-style-dev, 21 Oct 2026; also the Lag test's cut-scene step), app/star-3d-bench-dev/home/page.tsx (the Home shot; window.__homeT holds a moment), app/star-3d-bench-dev/face/page.tsx (one head close up, its moving face on an 8 s loop), app/star-3d-bench-dev/faces/page.tsx (measures the eight Style A faces: scripts/bench3d/faces.mjs --write), app/star-3d-bench-dev/headshots/page.tsx (twelve made-up players and you as card headshots shot from the 3D model, beside the drawn heads they replace, with the time each picture took; Make again forgets this device's kept pictures; ?only=3d|drawn; components/star/Headshot3D.tsx, lib/star/headshot3d/; stills and timings: node scripts/bench3d/headshots.mjs DIR), app/star-3d-bench-dev/skin/page.tsx (the skin sheet: every skin tone on the card's 3D man from the real headshot maker, each beside the probe picture that marks his face, neck, upper arm, forearm and hand; ?head=h1..h6; numbers and the contact sheet: node scripts/bench3d/skin.mjs --heads=… --out=DIR, node scripts/bench3d/skin-garden.mjs (the same in the real 3D garden), python3 scripts/bench3d/skin_sheet.py DIR OUT.png; ?skinpaint=0 on any 3D page shows the old skin paint), app/star-3d-bench-dev/people/page.tsx (the people presets' contact sheet: every preset in lib/star/people/presets.ts drawn by the game's toon renderer and labelled; ?set=staff|players|closeup|scene, and ?set=today-staff|today-players for the same slots as the game draws them today; not in the game yet; stills: node scripts/bench3d/people-sheet.mjs OUTDIR), app/star-3d-bench-dev/wearables/page.tsx (your player as the house dresses him, with the shop's watch, chain, headphones and the unsold sunglasses and cap designs, one card per outfit × build × view, to check nothing passes through; ?outfits= ?builds= ?views=full,neck,neckback,wrist,head,face ?wear=gold-l4,silver-l5,shades-l3,cap-l3 ?pose=idle; nothing saved; lib/star/style3d/toon/accessories.ts), lib/star/bench3d.ts (the ten shots). Stills + skin numbers + frame numbers: npx tsx scripts/bench3d/shots.mts --out=DIR --tag=after (add --old for the before). Home stills: node scripts/bench3d/home.mjs PREFIX 3 8.6 20. Cut-scene framing at phone size: node scripts/bench3d/framing.mjs. The skin probe and mark: lib/star/style3d/toon/shader.ts TOON_SKIN; on any 3D test page ?skinfix=0 shows the old skin, ?framing=old the old cut-scene cameras, ?face=old still faces.",
+    dev: "app/star-3d-bench-dev/page.tsx (the page), app/star-3d-bench-dev/scene/page.tsx (the cut-scene and Free Roam shots: a bare StyleTest3D, ?scene=director&fixture=…&clean=1; it took over from the deleted Art styles page /star-style-dev, 21 Oct 2026; also the Lag test's cut-scene step), app/star-3d-bench-dev/home/page.tsx (the Home shot; window.__homeT holds a moment), app/star-3d-bench-dev/face/page.tsx (one head close up, its moving face on an 8 s loop), app/star-3d-bench-dev/faces/page.tsx (measures the eight Style A faces: scripts/bench3d/faces.mjs --write), app/star-3d-bench-dev/headshots/page.tsx (twelve made-up players and you as card headshots shot from the 3D model, beside the drawn heads they replace, with the time each picture took; Make again forgets this device's kept pictures; ?only=3d|drawn; components/star/Headshot3D.tsx, lib/star/headshot3d/; stills and timings: node scripts/bench3d/headshots.mjs DIR), app/star-3d-bench-dev/skin/page.tsx (the skin sheet: every skin tone on the card's 3D man from the real headshot maker, each beside the probe picture that marks his face, neck, upper arm, forearm and hand; ?head=h1..h6; numbers and the contact sheet: node scripts/bench3d/skin.mjs --heads=… --out=DIR, node scripts/bench3d/skin-garden.mjs (the same in the real 3D garden), python3 scripts/bench3d/skin_sheet.py DIR OUT.png; ?skinpaint=0 on any 3D page shows the old skin paint), app/star-3d-bench-dev/people/page.tsx (the people presets' contact sheet: every preset in lib/star/people/presets.ts drawn by the game's toon renderer and labelled; ?set=staff|players|closeup|scene, and ?set=today-staff|today-players for the same slots as the game draws them today; not in the game yet; stills: node scripts/bench3d/people-sheet.mjs OUTDIR), app/star-3d-bench-dev/wearables/page.tsx (your player as the house dresses him, with the shop's watch, chain, headphones and the unsold sunglasses and cap designs, one card per outfit × build × view, to check nothing passes through; ?outfits= ?builds= ?views=full,neck,neckback,wrist,head,face ?wear=gold-l4,silver-l5,shades-l3,cap-l3 ?pose=idle; nothing saved; lib/star/style3d/toon/accessories.ts), app/star-3d-bench-dev/hair/page.tsx (your player wearing the barber's cuts and beard steps, with and without the cap, front, three-quarter, side and back; ?cuts=afro:0,crew:2 (style : beard step) or ?grow=buzz:coily:0&weeks=0,6,12 (one cut seen as it grows); ?head= ?skin= ?hair= ?cap=0,1; nothing saved; lib/star/barber.ts, lib/star/style3d/toon/yourHair.ts; sheets: node scripts/bench3d/hair-sheet.mjs OUTDIR name::query), lib/star/bench3d.ts (the ten shots). Stills + skin numbers + frame numbers: npx tsx scripts/bench3d/shots.mts --out=DIR --tag=after (add --old for the before). Home stills: node scripts/bench3d/home.mjs PREFIX 3 8.6 20. Cut-scene framing at phone size: node scripts/bench3d/framing.mjs. The skin probe and mark: lib/star/style3d/toon/shader.ts TOON_SKIN; on any 3D test page ?skinfix=0 shows the old skin, ?framing=old the old cut-scene cameras, ?face=old still faces.",
   },
   "/star-3d-area-dev": {
     title: "3D Area",
@@ -2420,6 +2524,23 @@ export const ADMIN_GUIDES = {
     ],
     dev: "app/star-animations-dev/page.tsx · lib/star/animGallery.ts (draws one frame) · lib/star/actionAnim.ts (the poses) · lib/star/animDials.ts (dials + switches, key star-anim-dials) · Match feel: lib/star/matchFeel.ts (switch key star-match-feel, dials key star-feel-dials), lib/star/matchFeelDraw.ts (the drawing), components/star/FeelPreview.tsx (the Feel card), sounds in lib/star/matchSound.ts · lib/star/animLook.ts (always New since 12 Oct 2026) · lib/star/actionAnimDraw.ts (the flash) · lib/star/keeperSaveKinds.ts · components/star/Sprite3dSheet.tsx + lib/star/sprite3dAnim.ts (the 3D clips: public/star/sprites/atlas-1.webp, baked by tools/sprites/new/). Strips are painted once and stepped with CSS: no animation loop, so the one-engine guard has nothing to flag.",
   },
+  "/star-people-women-dev": {
+    title: "Women in 3D",
+    what: "The women's 3D bodies (job M): three bodies (a woman, a fuller older woman, a girl) on the same skeleton as the men, so every walk, sit, talk, nod, hug and handshake plays on them. Eight women of different ages and roles are dressed for their jobs and drawn by the game's own 3D look. A test page: nobody in the game uses them yet.",
+    buttons: [
+      { items: [
+        ["Line-up", "The eight women side by side at their real heights, with a man (1.83 m) at the end for scale. The number under each is her age."],
+        ["Cards", "The same eight, one card each, big enough to judge the clothes and hair. Each card says who she is and her hairstyle."],
+        ["Faces", "The eight faces close up: the drawn face, lashes, brows, lips, no beard."],
+        ["Walk", "Four women on the same walk: two from the side, two from the front."],
+        ["Sit", "Three women sitting, each on a bench made to her own seat height."],
+        ["Talk", "Two women facing each other: one talks, the other nods."],
+      ] },
+    ],
+    saving: ["Nothing here is saved."],
+    inGame: ["Nowhere yet. The stories that need a woman (mum, partner, physio, reporter, the canteen, a young fan) still show a 2D picture, and stories are switched off."],
+    dev: "app/star-people-women-dev/page.tsx · lib/star/people/{women,women3d,womenWear,womenLandmarks}.ts · tools/women3d/ (build_women.mjs, build_hair_women.py, build.sh, README.md) · files public/star/women3d/, public/star/people3d/hair/hair-w*.glb · ?shot=lineup|cards|faces|walk|sit|talk&t=<seconds> · window.__women.frame(t)",
+  },
   "/star-people-dev": {
     title: "Cut-scene people",
     what: "The people every cut scene is made of, on their own: faces and expressions, blinking eyes that look at things, hand poses, things held in the hands, a handshake. Each button runs one short proof so it can be judged before a scene uses it.",
@@ -2451,6 +2572,7 @@ export const ADMIN_GUIDES = {
       { items: [
           ["Eye button (top right; bottom right on the world kit)", "First person | third person: tap to see through his eyes (gold = on), tap again to go back behind him. Drag to look round. Using something (a seat, a card, a machine) shows him in third person and goes back into his eyes after. Remembered on this device only (lib/star/three3d/viewCam.ts), never in the save."],
         ["‹ Home", "Back to the 3D places group page."],
+        ["Walk out of the garden gate / High Street ›", "Opens the shopping street test page (in a career: the street itself, phase 1: the 3D shop, KIB MOTORS, THE DRIP, the barber)."],
         ["Day / Sunset / Night (above the scene)", "Changes the time of day. In a career it follows the time of your next kick-off."],
         ["Full career / New career (above the scene)", "Full: trophies, a horse, three cars and a mansion. New: nothing owned or won yet."],
         ["↻ Restart (above the scene)", "Builds the garden again from the start."],
@@ -2479,6 +2601,30 @@ export const ADMIN_GUIDES = {
     saving: ["Nothing is saved. The career here is made up each time, and so is its money."],
     inGame: ["Home → Garden in a career opens this 3D garden. The shop where the house used to be is the 3D shop; the casino and the training pitch are at the back.", "Home → Casino opens the 3D casino when Settings → Look → Casino is 3D (the default), else the classic casino menu.", "A 3D Scene Editor edit APPROVED for the garden plays here when ticked for \"the test page\", and in a career when ticked for \"in a career\" (and its time of day matches). None: the garden as built."],
     dev: "components/star/Garden3D.tsx, lib/star/garden3d/scene.ts (Old look: sceneOld.ts); the casino components/star/Casino3D.tsx + lib/star/casino3d/scene.ts; the pitch's placeholder components/star/TrainingPitchScreen.tsx; tap to move lib/star/tapWalk.ts; the walk lib/star/walkClip.ts; draw-call merging lib/star/freezeStatic.ts; models packed by tools/garden3d/export_models.py and build_anims.py.",
+  },
+  "/star-garden-levels-dev": {
+    title: "Garden levels",
+    what: "The 3D garden at each garden level, on a made-up career: more room opens as the level goes up (a stable and paddock, a riding field with a jump course, a race track, fast-travel signposts), and you can ride your horse.",
+    buttons: [
+      { items: [
+        ["Level 1 … Level 5 (above the scene)", "Opens the garden at that level. 1: the garden as it is today. 2: a gate at the end of the side path (back left), a lane, a stable and a paddock with the horse. 3: the riding field with five jumps, four bending poles and a start / finish arch. 4: a dirt race track round the field. 5: signposts for fast travel."],
+        ["Your horse / Stable horse", "Ride your own casino horse (Thunder Bolt here), or the stable's horse a career rides when it owns none (Bramble)."],
+        ["↻ Restart", "Builds the garden again."],
+        ["In my garden: On / Off", "Switches garden levels on in Home → Garden in a career, on this device only. Off (the default): the career garden is exactly as before."],
+        ["The chip (top left in the scene)", "Garden level and the XP into it, e.g. \"Garden level 2 · 240/600 XP\". XP comes from drills on the garden's training pitch and from casino play."],
+        ["Walk up to the horse → Ride ›", "A short fade and you are in the saddle. His energy bar shows on the card; at 0 he rests."],
+        ["Riding: the stick", "A small push walks, more trots, all the way canters. On a computer, the arrow keys or WASD; Shift gallops."],
+        ["Riding: Gallop (hold, bottom right)", "Gallops while held, with the stick pushed. Uses energy fastest; under 15 energy he will not gallop."],
+        ["Riding: Get off (top right)", "A short fade and you stand beside him. The ride's energy and laps go to the career here (shown as Last ride)."],
+        ["Riding through START (level 3+)", "Starts the lap clock. Ride the jumps in order (the gold marker shows the next one), weave the poles, back through START. A rail down +2 s, a pole +1 s, a refusal (too slow at a jump) +4 s. The best time is kept."],
+        ["The race track (level 4+)", "Ride through the red FINISH post on the near straight, round, and back through it: a timed lap with its own best."],
+        ["Signpost (level 5)", "Walk up to it: Fast travel to your house, the garden or the field."],
+        ["?level=1..5, ?bare=1 (in the address)", "Open at that level; full screen."],
+      ] },
+    ],
+    saving: ["Nothing on the career here is saved. \"In my garden\" is kept on this device only.", "In a career (with the setting on): garden XP, best lap times, laps and the stable horse's energy are saved with the career; your own horse's energy is its normal energy."],
+    inGame: ["Home → Garden, only while \"In my garden\" is On on that device (off for everyone until Harry tries it).", "Riding training (match fitness, and the horse's speed and stamina) stays off behind its own switch, like the gym's."],
+    dev: "lib/star/gardenLevels.ts (XP, levels, applyRide), lib/star/garden3d/levelLayout.ts (the plan), levelZones.ts (the 3D, riding, HUD), rideHorse.ts (horse, tack, rider pose), riding.ts (gaits, energy, laps, RIDE_CAREER_EFFECT), levelsFlag.ts; scene.ts opts.levels; tests/star/gardenLevels.mts.",
   },
   "/star-training3d-dev": {
     title: "3D Training",
@@ -2567,6 +2713,18 @@ export const ADMIN_GUIDES = {
           ["A first-load name", "Opens the game's first-load opening full screen and holds it (it is drawn by the server in the game, so it opens as its own page here). Use the browser's back to return."],
           ["Tap as it lands (keepie-uppies, after 4 s)", "Optional: tap when the ball lands on your boot. Perfect / Good / Early / Late, and a run of good taps is counted. Nothing is needed to enjoy it."],
           ["?bare=1&section=garden&v=keepie-garden-rain (in the address)", "That one screen full screen and held, for stills and filming. section is one of first-load, match, garden, house, shop, casino, training, ballon-dor, awards; v is a screen's id."],
+          ["?bare=1&section=first-load&v=boot-trophy-lift&film=1 (in the address)", "The game's opening as a MARKETING CUT (9:16, for filming): the trophy lift plays through as in the game, its last beat and the fade, then black. Tap to play it again WITH the crowd's cheer (a tap is what lets a browser make a sound; Settings → Sound effects off = no cheer). v=boot-trophy-roar starts on the roar. Nothing is saved."],
+          ["icon-motion (First load) · v=boot-icon-motion&film=1", "The other opening to choose from: the app icon as a motion graphic (no 3D). The stadium lights come up on the icon, a slow push towards the cup, god rays, a glint across the cup, confetti and camera flashes, then the title punches in with a gold shine and a gold flash ends it. The same timing as the trophy lift. Which one the game plays is one line in lib/star/loading/pick.ts (FIRST_LOAD_LOOK: the icon since 28 Nov 2026, 14:05); the one marked (game) is the one playing."],
+        ],
+      },
+      {
+        group: "Main menu (after the opening's Tap to start)",
+        items: [
+          ["No save yet / Non-league, season 1 / Championship, an FA Cup / Premier League, a League Cup / Premier League, Golden Ball", "Opens the game's main menu full screen for that made-up career, so each look can be seen: the app icon's cup (no save), a floodlit ground at dusk (non-league or on trial), a stadium at golden hour (Championship, League One, League Two), the packed golden stadium (Premier League), the stadium at night with gold light (a Golden Ball won). Your club's colours light the stands, hang on two banners and are on the scarves; what you have won stands on a lit plinth. Use the browser's back to return."],
+          ["Continue / Load / New career / Settings / Hall of Fame / Tutorial (on the menu)", "Here they only show a note at the top saying where they would go (nothing is saved). Load opens the real saves list, with a pretend save 3 on another device. Credits opens the credits."],
+          ["?bare=1&menu=legend&sheet=load (in the address)", "That menu with Load already open, for stills. menu is one of none, nonleague, championship, premier, legend."],
+          ["Your player beside the plinth (on each menu)", "Each made-up career has its own look (skin, hair, a barber's cut, boots, a cap or shades or a chain). He stands next to the plinth in his club's kit: the best trophy held at his chest, the Golden Ball held up, or standing proud with nothing won. The first time, his picture is made from the 3D player a few seconds after the menu shows and fades in; it is then kept on this device (not in the save), so the next open shows him at once. It is made again only when his look, kit, trophy or tier changes."],
+          ["?menu3d=0 / ?nosave=silhouette (in the address, with &bare=1&menu=…)", "menu3d=0: the drawn player instead (what a phone on the lowest 3D quality, or one where 3D fails, shows). nosave=silhouette with menu=none: the other no-save choice, a gold-rimmed player silhouette beside the icon's cup (the game shows the cup alone)."],
         ],
       },
     ],
@@ -2576,11 +2734,12 @@ export const ADMIN_GUIDES = {
     inGame: [
       "Yes. Each 3D place (garden, house, shop, casino) shows its keepie-uppies while it is built; the 3D drills and the Crossbar Challenge show the drill board in the pitch box; the Golden Ball night and the season awards show the gala; a match with Match view 3D on shows the matchday programme or the tunnel while its 3D is built; and the first load of the game shows the opening while the game downloads. Each also covers the moment a screen's own file is still downloading the first time.",
       "The screen goes the moment the place is ready (a 0.2 s fade). A place that is ready at once never shows one.",
+      "The main menu: in the game, after the opening's last beat the picture holds with Tap to start; one tap and the menu is there, built from your own career (components/star/menu/MainMenu.tsx). Continue is one more tap into Home. The Old UI keeps its own start.",
     ],
     needs: [
       "The backdrops are real stills of the game's 3D places (public/star/loading/*.webp). After a place's look changes, take them again: node scripts/loading-stills/shoot.mjs (dev server running), then commit them.",
     ],
-    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts",
+    dev: "components/star/loading/ (LoadingCurtain the one screen, Keepie, Programme, Tunnel, DrillBoard, Gala, BootScreen, curtain.css) · lib/star/loading/ (pick.ts the lists and the never-twice rule, programme.ts the programme from the fixture, progress.ts the real file count, context.ts) · app/star-loading-dev/page.tsx · scripts/loading-stills/shoot.mjs · tests/star/loadingScreens.mts · the main menu: components/star/menu/ (MainMenu.tsx, mainMenu.css), lib/star/menu/ (mainMenu.ts the tiers, trophies and headline; sampleCareers.ts the five made-up careers; menuPlayer.ts what your player holds and the light per tier; menuPlayerLook.ts his look and the picture's key; menuPlayerRender.ts the picture, made once by the cut-scene director cut out; menuPlayerStore.ts where it is kept on the device), components/star/menu/MenuPlayer.tsx, tests/star/mainMenu.mts",
   },
   "/star-home3d-dev": {
     title: "3D Home",
@@ -2636,6 +2795,60 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Home3D.tsx (the screen, shared with the game's phase \"home-3d\") · app/star-home3d-dev/page.tsx · lib/star/home3d/{homes,rooms,roomBuild,look,trophies,outfits,wear,textures,scene}.ts · the cars and boots: public/star/home3d/*-lod.glb (light copies of the shop's generated models, tools/home3d/make_lods.mjs) · the body: lib/star/home3d/wear.ts (the Style A hook: setWearerBody)",
   },
 
+  "/star-transitions-dev": {
+    title: "Transition clips",
+    what: "Tiny cut scenes for the walk between 3D places, played while the next place loads (Harry, 28 Nov 2026). Garden → your car: you walk to your car on the drive, open the door, get in, it shuts. Your bay → out of the car: at the training compound the door opens, you get out and push it shut. Garden → your front door: up the path, the door opens, you step into your hallway. Each is your own player in what you wear there, with your barber's cut, cap and shades, in your own car (the one the drive loads) or at your own house's front door. Here they run on two made-up careers that differ in all of that.",
+    buttons: [
+      {
+        items: [
+          ["Career A / Career B", "Two made-up careers. A: a hoodie, a fade, a cap and sunglasses, no car bought (the Hatchback), the starter home. B: a shirt, cornrows and a beard, gold and silver chains, the Supercar, the Beach Villa."],
+          ["Transition clips: On | Off", "The same switch as Settings → \"Transition clips\" on this device. On by default here; in the career it is Off until switched on."],
+          ["Play ▶", "Plays that clip full screen, as the game would."],
+          ["Skip › (top right, during a clip)", "Ends the clip at once, from its first frame."],
+          ["?kind=…&career=a|b&play=1 (in the address)", "Plays one clip at once (for stills and films). &t=1.8 holds it at that second."],
+        ],
+      },
+    ],
+    saving: [
+      "Nothing is saved. The On | Off switch is kept on this device only (localStorage), never in the save.",
+      "Nothing here commits to the repo.",
+    ],
+    inGame: [
+      "Only while Settings → \"Transition clips\" is On (Off by default). Then: the garden's training gate plays Garden → your car before the drive (when the drive is on), the compound's door moment plays Your bay → out of the car, and the garden's house door plays Garden → your front door before the house.",
+    ],
+    needs: ["A phone or browser that runs 3D (WebGL)."],
+    dev: "lib/star/transitions/{plan,flag}.ts (the one builder and its per-clip data) · components/star/TransitionClip.tsx · lib/star/cutscene/{carProp,transitionSets}.ts (your car with its door on a hinge; the sets) · app/star-transitions-dev/page.tsx · tests/star/transitions.mts",
+  },
+
+  "/star-drive3d-dev": {
+    title: "The drive",
+    what: "Driving, phases 1 and 2. You leave your garden gate, get in your car and drive to training: your street, a roundabout, a country lane, then the compound road. There it fades and the REAL training compound opens (the same as /star-world3d-dev?place=compound): the camera is low by the car park's barrier, the arm lifts, you swing into your bay in front of the crest board, the gate and the building, two team-mates by the gate turn to look, and on the door moment you are standing at your car's door. Walk to the gym door from there. A call may ring on the phone on the dash (a team-mate wants to borrow something, or your agent). The drive back ends at a fork: Home, Casino or Shop. Not in the career yet.",
+    buttons: [
+      {
+        items: [
+          ["Hatchback / Family Car / Luxury SUV / Sports Car / Classic Car / Supercar", "Which of your cars you drive (the shop's own cars, with their wheels cut so they turn). In the career it will be the car you own; the Hatchback when you own none."],
+          ["Drive in / Drive back", "To training (the drive, then the real compound's arrival: barrier, bay, you at your car; walk to the gym door) or home from training (ends at the fork: Home / Casino / Shop, then a fade)."],
+          ["Steer: Lanes / Thumb stick / Tilt", "How you steer. Lanes: the car drives itself, tap the left or right half of the screen to change lane. Thumb stick: a stick bottom left slides you across the road. Tilt: tilt the phone. The car can never leave the road or crash. Remembered on this device only."],
+          ["Call: by chance / No call / a call's name", "By chance: one drive in three rings. No call, or force one call to see it."],
+          ["Event: by chance / No event / fan-crossing / speed-camera / mate-race / breakdown / rain", "Something on the road, at most one a drive besides a call (by chance about three drives in five, the same day always the same). A fan waving at a crossing (honk back: fans +2), a speed camera (press Slow down in time or a small fine, 1.5% of a week's wage), a team-mate wanting a race (a short burst; a better car wins more often), a broken-down car (help: reputation +1), or rain (mood −1). Each one shows its card, then what it changed."],
+          ["The event's buttons", "Your answer (or the camera's Slow down). On this page nothing is saved: the line under the picture lists what it would change in the career."],
+          ["Hold anywhere on the picture", "Faster (about a third). Let go to ease off. It still slows for the roundabout and the gate."],
+          ["Tap the left or right half", "Lanes only: change lane, e.g. to overtake the slow car on the lane. If someone is coming the horn sounds and you stay put."],
+          ["🎥 (top right)", "The camera: behind the car, the bumper, or in the car (the dash, the wheel, the phone)."],
+          ["Skip › (top right)", "Ends the drive from any frame (a fade, then the compound). In the compound's arrival, Skip puts you straight at your car's door."],
+          ["The gym door (in the compound, after the arrival)", "Walk up and Go in: the page says where the career would take you (the gym)."],
+          ["The call's two buttons", "Your answer (e.g. Go on then / Not the car). It changes nothing yet: it shows what it would do, and leaves a memory for the people plan (listed under the picture)."],
+          ["← Home / ↑ Casino / Shop → (the fork)", "Where you go after training. Just the choice and a fade for now."],
+          ["↻ Restart", "Starts the drive again."],
+          ["In my career: On / Off", "Off by default. On (this device only): in the career, the garden's training gate opens the drive, then the compound; its gym door opens the 3D gym; '‹ Drive home' is the drive back to the fork (Home = the garden, Casino, Shop). An event's small effect is saved on the career. Same as ?drive=1 on any page."],
+        ],
+      },
+    ],
+    saving: ["Nothing is saved from this page. No career is touched. The steer choice and the 'In my career' switch are remembered on this device only (localStorage kib-drive-to-training)."],
+    inGame: ["Off by default. With 'In my career: On', the career's garden training gate opens it (components/star/DriveToTraining.tsx, phase drive-3d); the events' effects are saved on the career through dilemmas.ts applyEffects. DRIVE_IN_GAME in lib/star/drive3d/careerFlag.ts turns it on for everyone."],
+    dev: "components/star/Drive3D.tsx · app/star-drive3d-dev/page.tsx · lib/star/drive3d/{route,car,drive,calls,events,cars,scene,rig,arrival}.ts · the arrival is drawn by lib/star/world3d/testScene.ts (opts.arrive) · stills: scripts/drive3d/arrival-shots.mjs · the cut cars: tools/cars/ (public/star/drive3d/) · stills: scripts/drive3d/event-shots.mjs · tests: tests/star/drive.mts, tests/star/driveArrival.mts, tests/star/driveEvents.mts · the neighbourhood round the road: lib/star/neighbourhood/ (?nb=0 the old open fields, ?area=city-suburb|lower-league-town|leafy-suburb, ?mapseed=N), stills scripts/drive3d/neighbourhood-shots.mjs, test tests/star/neighbourhood.mts",
+  },
+
   "/star-world3d-dev": {
     title: "3D world kit",
     what: "The first test of people who live in the 3D places: the house lounge and a garden where people use things. In the house you sit on the sofa, watch the TV and take a can from the fridge. In the garden two team-mates sit on the bench and chat, now and then one stands up to stretch, and a third drops round at the gate, sits, has a drink and leaves. Tap anyone to talk. Not in the real game yet: the game's house and garden are unchanged.",
@@ -2648,6 +2861,13 @@ export const ADMIN_GUIDES = {
           ["Gym (above the scene)", "THE GYM, GTA 6 style (same as ?place=gym): a bench press, two treadmills, a heavy bag, and (phase 2) a pull-up bar, the power rack for back squats, two mats (push-ups, plank, Nordic curls with an ankle roller, a mobility flow), a plyo box (box jumps, the Copenhagen plank), an agility ladder and a landing pad; one team-mate runs, drinks and goes round the new kit on his own. Tap a machine, then Start: a mini-game of its own (not football). One thumb: hold, tap, a beat or a zone, each game says which. Every game can be failed (a bounce, a fall, a dropped grip, stuck in the hole). Not in the career yet. Demos: ?demo=pullup, squat, pushup, plank, nordic, copenhagen, boxjump, ladder, landing, mobility, tour (four in a row), body1 to body4."],
           ["Body A 1 2 3 4 (gym strip)", "The body follows the gym's own levels a window late (Strength broadens him up to about 4.5%, Cardio leans him out; his height never changes). A = from your gym points; 1 to 4 previews a level. Only on this page, never saved."],
           ["Strength / Cardio / Focus / Resilience strip (gym)", "Your four gym levels (1 to 4), today's ring (three dots: any three exercises; they close it when they train at least two different stats; more does nothing that week) and the workout window. Resilience comes from Nordic curls, the Copenhagen plank, landing balance and the mobility flow. Only on this page, never saved."],
+          ["Compound (above the scene)", "THE TRAINING COMPOUND (same as ?place=compound; Harry, 28 Nov 2026, phase 1: the grounds). You have just parked: your car in the front row, the gate with the club's crest board and the security hut, the forecourt, the main building (the gym door, reception, the canteen), three pitches with goals, mannequins, cones and poles, a small stand, lamps and floodlights. The coach (with his clipboard), Den the kit man and four team-mates go about their morning. Tap a door: the gym door takes you into the gym; reception and the canteen say what is coming. ?sky=day|sunset|night picks the light. Not in the career yet; no car driving yet (a later phase)."],
+          ["Gym door / Reception / Canteen (compound)", "Tap a door, walk up, then Go in. Every door fades to black and opens its own place: the gym, reception or the canteen (the Reception and Canteen buttons above open them straight away)."],
+          ["Reception / Canteen (above the scene)", "The compound's two rooms (same as ?place=reception|canteen; lib/star/world3d/roomsPlace.ts). Reception: tap the receptionist (or his desk) for the next match and when you leave, read from this page's made-up career's clock; the trophy cabinet lists the career's trophies; the screen shows the next fixture; sit on the sofa or an armchair. Canteen: walk to the counter and the lunch card opens (the same card as the Training page: plates, Wait till 12:30); tap a team-mate and you sit beside him with his table options (Chat, Long lunch). Stand up / Done closes it. ?hall=chef|canteen|counter|urn shows the club's size (a chef at the top, a tea urn at the bottom)."],
+          ["‹ Compound (top left, in reception or the canteen)", "Back out of that room's door: the compound opens with you on the forecourt just outside it, facing away."],
+          ["‹ Compound (top left, in the gym after its door)", "Back out of the gym's door: the compound opens again with you on the forecourt just outside the gym door, facing away from it (not by your car). Only there after you walked in through the compound's gym door."],
+          ["Home gyms (?place=gym&homeGym=starter|flat|penthouse|house|villa|estate)", "Your HOME gym of that house level (lib/star/gym/homeGym.ts): the club gym's own machines and games, only the ones that level has (3, 3, 5, 7, 9, 13; every level can close the week’s ring), inside walls of its size in that house's look (floor, paint, window view; the house's is a garage with a roller door; the villa and estate a mirror wall; the estate a wood-slat wall with a TV, a towel rail, a warm cove light and a sauna door that says coming soon). No team-mate. In a living house, the workout mat (starter studio; flat and penthouse bedroom; the house's garage) or the gym room's treadmill and mat (villa, estate) has Start a workout, which opens it; its ‹ House goes back."],
+          ["The gate and the crest board (compound)", "Tap the gate: Walk in takes you through. Tap the crest board: Take a photo (a line on the card; nothing is saved)."],
           ["Play a match ▸ (gym)", "Moves the gym on one gap between matches: the window counts down. Train inside it for full points; miss it and Strength and Cardio slip back."],
           ["✕ (during a gym game)", "Stops the game; what you did still counts."],
           ["Water cooler: Protein shake (gym)", "A shake this week: the week's gym points ×1.2."],
@@ -2664,7 +2884,8 @@ export const ADMIN_GUIDES = {
     ],
     saving: [
       "Nothing is saved. The made-up career lives on this page only and is gone when you leave or restart.",
-      "The address can hold a set-up: ?place=house|garden, ?q=low|medium|high (the quality tier), ?fps=1 for the frame meter, ?bare=1 full screen, ?demo=sofa|fridge|visitor|talk (a scripted run for filming).",
+      "The address can hold a set-up: ?place=house|garden|gym|compound|reception|canteen, ?hall=chef|canteen|counter|urn (the canteen), ?sky=day|sunset|night (the compound), ?q=low|medium|high (the quality tier), ?fps=1 for the frame meter, ?bare=1 full screen, ?demo=sofa|fridge|visitor|talk|arrive|compound|drive (a scripted run for filming; arrive = car park, through the gate, in at the gym door; drive = the drive's arrival, then in at the gym door), ?arrive=hatch|family|suv|sports|classic|super (the compound opens with that car's arrival: under the barrier into your bay, then you at its door; Skip › top right).",
+      "The compound's speed is measured from every viewpoint on a Galaxy S20 screen (scripts/world3d/compound-measure.mjs) and written into lib/star/world3d/compoundPlan.ts; the test tests/star/compound.mts holds it to the budget (Medium 90 draws and 90k triangles, Low 60 draws). Nothing is committed from this page.",
     ],
     inGame: [
       "Nowhere yet. This is phase 1 of the shared world kit (docs/research/world-3d-2026-11-20.md); the real house and garden get it once Harry approves.",
@@ -2672,7 +2893,41 @@ export const ADMIN_GUIDES = {
     needs: [
       "A phone or browser that runs 3D (WebGL).",
     ],
-    dev: "components/star/World3D.tsx · app/star-world3d-dev/page.tsx · lib/star/world3d/{smartObject,routine,npc,interact,budget,testScene}.ts · test: tests/star/routine.mts · the lounge itself is lib/star/home3d/roomBuild.ts (unchanged)",
+    dev: "components/star/World3D.tsx · app/star-world3d-dev/page.tsx · lib/star/world3d/{smartObject,routine,npc,interact,budget,testScene}.ts · home gyms: lib/star/gym/homeGym.ts, lib/star/world3d/gymPlace.ts (home), scripts/world3d/{home-gym-shots,home-gym-house-shots}.mjs, tests/star/homeGym.mts · the compound: lib/star/world3d/{compoundPlan,compoundPlace,farBodies}.ts, scripts/world3d/{compound-shots,compound-measure,compound-rooms-shots}.mjs · the rooms: lib/star/world3d/{roomsPlan,roomsPlace}.ts, components/star/LunchCard.tsx · tests: tests/star/routine.mts, tests/star/compound.mts, tests/star/compoundRooms.mts · the lounge itself is lib/star/home3d/roomBuild.ts (unchanged)",
+  },
+
+  "/star-street-dev": {
+    title: "Shopping street",
+    what: "The shopping street (phase 1): a short high street at golden hour you walk down from your garden's gate. Four shop fronts with doors: KNOWITBALL (the 3D shop), KIB MOTORS (the car showroom: the next car you could buy turns behind the glass with its real shop price), THE DRIP (the boutique, real price tags) and the BARBER (open: walk in, sit in the chair, try styles on your own head, pay, a cut, walk back out). People walk the pavements and cross at the zebra; cars are parked along the kerbs. In a career it opens out of the garden's gate.",
+    buttons: [
+      {
+        items: [
+          ["From the garden / At shop / At cars / At drip / At barber", "Where you appear: at the bottom of the street (as from your garden's gate), or just outside that door (as when you come back out of it)."],
+          ["New career / Rich career", "A brand-new career, or one that owns the first cars and the cap: the showroom and the boutique windows then show the next thing to buy."],
+          ["↻ Restart", "Opens the street again from the start."],
+          ["‹ Garden (top left)", "Leaves the page (in a career: back to your garden's gate)."],
+          ["Stick (bottom left), W A S D / arrows (+ Shift)", "Walk, jog. Drag the street to look round."],
+          ["Tap the ground / tap a shop front", "You walk there / to that shop's door."],
+          ["Walk through an open door, or its card's button (Shop ›, Cars ›, Drip ›)", "Here: the 3D shop's door opens the 3D shop test page; the Cars and Drip doors only show a note (in a career they open the shop's Cars and Drip aisles, and Back comes out of that door again)."],
+          ["Barber › / walking through the barber's door, or Into the barber's (top bar)", "Opens the barber's: you walk to the chair and sit. Your hair (Straight, Wavy, Curly, Coily) lists only the styles that suit it; tap a style and it is on your head at once while the chair turns side to side (⟳ stops it; drag to turn it yourself). Beard: as it is, clean shaven, stubble, heavy stubble, beard. Pay · Cut: the barber works behind you for a few seconds, then you in the mirror with what it did (mood, fans, money, minutes). Another style, or Leave › (you stand up and walk out, back on the street at the barber's door). The made-up career's money really goes down here, on this page only."],
+          ["Walking off the bottom of the street", "Here: a note. In a career: down the lane, back to your garden's gate."],
+          ["Eye button (top right)", "First person | third person, as in the garden and the 3D shop (remembered on this device)."],
+          ["Pinch or scroll the wheel", "Zooms the camera out behind you and back in (camera D)."],
+        ],
+      },
+    ],
+    saving: [
+      "Nothing is saved. The made-up career lives on this page only.",
+      "The address can hold a set-up: ?bare=1 full screen, ?arrive=gate|shop|cars|drip|barber, ?outfit=hoodie|tee|shirt|tracksuit|coat, ?q=low|medium|high, ?walkers=0..6, ?film=1; the barber's: ?barber=1 (straight in), ?seated=1 (already in the chair), ?skin=deep|fair…, ?head=h1..h6, ?hair=black|brown|fair|blond, ?cut=afro.k.0.1.1 (the hair you walk in with). Stills: node scripts/barber3d/shots.mjs OUTDIR deep h1 coily.",
+      "In a career a cut is saved on the career (career.hair: the style, your hair type, the beard and the weeks of the last cut and shave, about 15 bytes) with its price, its clock minutes, and its mood and fans points (lib/star/barber.ts).",
+    ],
+    inGame: [
+      "Your garden's gate: walk out of it (or tap High Street › at the gate) and you are at the bottom of the street. Its doors open the 3D shop, the shop's Cars aisle, its Drip aisle and the barber's; their way back brings you out of the same door. Your cut then shows on your player in every 3D place.",
+    ],
+    needs: [
+      "A phone or browser that runs 3D (WebGL).",
+    ],
+    dev: "components/star/Street3D.tsx · app/star-street-dev/page.tsx · lib/star/street3d/{plan,scene,textures}.ts · app/star-dev/page.tsx phase street-3d · test: tests/star/street3d.mts",
   },
 
   "/star-sprites-dev": {
@@ -3298,14 +3553,18 @@ export const ADMIN_GUIDES = {
         ["Forget", "Removes that platform's saved login. Posts to it stop until you connect again."],
       ] },
       { group: "New post", items: [
-        ["Video", "Pick a video. \"Mine\" = Mikey's own storage; \"Knowitball\" = the team's Marketing → Uploads."],
+        ["1 · Pick the video", "Pick a video. \"Mine\" = Mikey's own storage; \"Knowitball\" = the team's Cloudflare storage (Marketing → Uploads and Library). If the video has saved words in Library, the title, captions and hashtags fill in by themselves. You can also arrive here from Library's Post this button."],
         ["⬆ Upload a video", "Sends a video from this device straight into Mikey's own storage (or the team's, if his is not set up). Shows the percentage, then picks it in Video."],
         ["Instagram / Facebook / YouTube", "Tick where it goes. A platform that is not connected cannot be ticked."],
         ["Title (YouTube and Facebook)", "The video title. YouTube needs one."],
         ["Caption (all platforms)", "Caption and hashtags. On YouTube it is the description."],
         ["Different caption per platform", "Gives each platform its own caption box."],
         ["Post now / Schedule", "Now posts within a few minutes. Schedule shows a date and time box."],
+        ["Facebook: I post it by hand", "Takes Facebook out of the automatic post. Facebook only lets apps post to Pages, so a personal profile has to be done by you. A green box then gives you Open the video, Copy the caption and Copy the title. Starts ticked on Football."],
+        ["Open the video", "Opens the video so you can save it to your phone or computer and upload it to Facebook yourself."],
+        ["Copy the caption / Copy the title", "Copies the Facebook words to paste into Facebook."],
         ["Post now / Schedule post (big button)", "Puts the post in the queue."],
+        ["Start again", "Clears the whole form: video, words, apps and time."],
       ] },
       { group: "Posts and numbers", items: [
         ["↻ Check now", "Runs the poster straight away instead of waiting for the 5-minute timer, and re-reads every recent post's numbers from Instagram, Facebook and YouTube now (live numbers)."],
@@ -3322,6 +3581,7 @@ export const ADMIN_GUIDES = {
       "A timer in the database runs the poster every 5 minutes. Instagram takes a few extra minutes to process a Reel; it shows \"Instagram is processing it\" meanwhile.",
       "Numbers refresh every 3 hours for 30 days after a post goes up.",
       "A chat can also post: it uploads the video and queues it the same way (scripts/publish/post.mjs).",
+      "While a post is on its way the page checks every 10 seconds (a minute otherwise). A check that gets no answer for 20 seconds stops and says so, then tries again.",
     ],
     inGame: ["Nowhere. This posts our own videos to our own accounts."],
     needs: [
@@ -3330,6 +3590,72 @@ export const ADMIN_GUIDES = {
       "Until Google approves our YouTube audit, YouTube keeps every video posted from here private. Instagram must be a Professional account linked to the Facebook Page.",
     ],
     dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
+  },
+
+  "/admin/marketing/library": {
+    title: "Library",
+    what: "Every video in a set of accounts' Cloudflare storage, each with its saved name, captions and hashtags, ready to post. Add a video here (or in Marketing → Uploads, or ask a Claude chat to) and it appears for everyone.",
+    buttons: [
+      { group: "Which library", items: [
+        ["Football / Content / Knowitball", "Switches the whole page. Knowitball is the team's Cloudflare storage and is open to every admin. Football and Content are Mikey's own storage and only he sees them."],
+      ] },
+      { group: "Videos", items: [
+        ["⬆ Upload a video", "Sends a video from this device straight into storage (not through the site), then opens it so you can fill in its words."],
+        ["Needs details (N)", "Shows only the videos that have no saved name and captions yet."],
+        ["Search", "Finds videos by name, series or what they are."],
+        ["A video card", "Opens that video below: a player and its words."],
+      ] },
+      { group: "A video's words", items: [
+        ["Post this", "Opens Publish with this video picked and its title, captions and hashtags already filled in."],
+        ["Open the video", "Opens the video in its own tab, so you can save it."],
+        ["Copy the Facebook caption", "Copies the Facebook caption with its hashtags, to paste when you post to Facebook by hand."],
+        ["Name", "What the video is called in the lists. Needed to save."],
+        ["What it is and when to post it", "One line for the team."],
+        ["Series (optional) / Length", "A label like Explainer or Stat twin, and the running time, for example 0:29."],
+        ["YouTube title / Facebook title", "The titles used when posting. YouTube allows 100 characters at most."],
+        ["Instagram / Facebook / YouTube / TikTok caption and hashtags", "The words for each app. TikTok is kept for copying: it is not posted from here."],
+        ["Save", "Saves the words for everyone."],
+        ["Forget the words", "Deletes the saved words for this video. The video file stays in storage."],
+        ["Close", "Closes the editor without saving."],
+      ] },
+    ],
+    saving: [
+      "The videos are files in Cloudflare (Mikey's own bucket for Football and Content, the team's bucket for Knowitball). Nothing is copied into the website.",
+      "The words are saved in the database (table marketing_videos) the moment you press Save, and are shared with everyone who can use that library.",
+      "A Claude chat can add or change the words too (scripts/publish/library.mjs).",
+    ],
+    inGame: ["Nowhere. This is for our own marketing videos."],
+    needs: [
+      "The database tables: run supabase/migrations/marketing_library.sql once. Without it the page says the Library tables are missing.",
+      "Video storage for the library you are on (the Cloudflare settings in Vercel). Without it the page says no storage is connected.",
+    ],
+    dev: "app/admin/marketing/library/page.tsx · components/admin/marketing/{LibraryPanel,uploadForPublish}.ts(x) · lib/publish/{library,libdb,spaceVideos}.ts · /api/admin/marketing/library (GET, PUT, DELETE) · /api/admin/publish/play (signed play link)",
+  },
+  "/admin/marketing/results": {
+    title: "Results",
+    what: "How every post is doing on Instagram, Facebook and YouTube side by side, the totals, and a list of lessons the team writes down about what worked.",
+    buttons: [
+      { group: "Which accounts", items: [
+        ["Football / Content / Knowitball", "Switches the page to that set of accounts' posts and lessons."],
+      ] },
+      { group: "Totals and posts", items: [
+        ["↻ Refresh numbers", "Asks Instagram, Facebook and YouTube for every recent post's numbers right now (about 20 seconds). Without it the site refreshes them by itself every 3 hours for 30 days."],
+        ["Newest first / Most views first", "Sorts the list of posts."],
+        ["open", "Opens the live post on that app."],
+      ] },
+      { group: "What worked", items: [
+        ["Add a lesson", "A short line for the team, for example what got views or what flopped."],
+        ["Add", "Saves the lesson for everyone."],
+        ["Remove", "Deletes that lesson."],
+      ] },
+    ],
+    saving: [
+      "The numbers come from the posting queue (table publish_posts); this page only reads them.",
+      "Lessons are saved in the database (table marketing_lessons) when you press Add, and shared with everyone who can use that set of accounts.",
+    ],
+    inGame: ["Nowhere. This is for our own marketing videos."],
+    needs: ["The Library tables: run supabase/migrations/marketing_library.sql once. Without it the lessons part says the tables are missing; the numbers still work."],
+    dev: "app/admin/marketing/results/page.tsx · components/admin/marketing/ResultsPanel.tsx · lib/publish/{library,libdb}.ts · /api/admin/publish?lite=1, /api/admin/publish/tick?fresh=1, /api/admin/marketing/library/lessons",
   },
 
 } satisfies Record<string, AdminGuide>;

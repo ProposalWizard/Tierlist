@@ -25,6 +25,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "fan",
@@ -90,7 +93,53 @@
       "tag": "didnt-come-to-my-sixtieth",
       "strength": 2
      }
+    ],
+    "snub": "fan"
+   }
+  },
+  "p-sixtieth-try": {
+   "id": "p-sixtieth-try",
+   "to": "fan",
+   "text": "Try to get to {fan.short}'s sixtieth",
+   "due": {
+    "weeks": [
+     1,
+     4
     ]
+   },
+   "keptBy": {
+    "beat": "fan-2",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "The Saturday night after next",
+   "kept": {
+    "text": "You said you'd try, and you walked in. He'd told nobody, in case.",
+    "npc": [
+     {
+      "slot": "fan",
+      "bond": 6,
+      "respect": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "\"Said you'd try. I kept a chair.\"",
+    "npc": [
+     {
+      "slot": "fan",
+      "bond": -5
+     }
+    ],
+    "remember": [
+     {
+      "slot": "fan",
+      "tag": "tried-for-my-sixtieth-and-didnt",
+      "strength": 2
+     }
+    ],
+    "snub": "fan"
    }
   }
  },
@@ -98,6 +147,7 @@
   {
    "id": "fan-1",
    "title": "His calf",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fan-1",
@@ -172,7 +222,8 @@
          "id": "maybe",
          "label": "\"I'll try.\"",
          "tone": "calm",
-         "end": "maybe"
+         "end": "maybe",
+         "promise": "p-sixtieth-try"
         }
        ]
       }
@@ -259,6 +310,7 @@
   {
    "id": "fan-2",
    "title": "The social club",
+   "stage": "3d",
    "after": {
     "beat": "fan-1",
     "weeks": [
@@ -344,8 +396,17 @@
          }
         },
         "promiseBroken": [
-         "p-sixtieth"
-        ]
+         "p-sixtieth",
+         "p-sixtieth-try"
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "left-cake-on-my-windscreen",
+          "strength": 2
+         }
+        ],
+        "snub": "fan"
        }
       ]
      }
@@ -363,6 +424,7 @@
   {
    "id": "fan-3",
    "title": "The away end",
+   "stage": "phone",
    "after": {
     "beat": "fan-1",
     "seasons": [
@@ -410,7 +472,8 @@
         ],
         "arc": {
          "end": "the-sixtieth"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He claps back. It's still your face on his calf.",
@@ -425,7 +488,8 @@
         ],
         "arc": {
          "end": "the-calf"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -437,9 +501,26 @@
        {
         "if": "arc.went==1",
         "text": "He waves at your back.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "came-to-my-sixtieth",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-sixtieth"
-        }
+        },
+        "cutscene": "cs-tunnel"
        },
        {
         "text": "He rolls his trouser leg down.",
@@ -451,7 +532,8 @@
         ],
         "arc": {
          "end": "the-calf"
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      }
@@ -465,6 +547,62 @@
     ]
    },
    "hint": "A season on, the fan"
+  },
+  {
+   "id": "the-superfan-cs-seen",
+   "title": "The calf",
+   "hint": "The calf",
+   "after": {
+    "beat": "fan-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-superfan-cs-seen",
+    "title": "The calf",
+    "category": "story",
+    "place": "stadium:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "Out of the tunnel. The man in the season ticket by the tunnel has his trouser leg rolled up, showing everyone your face on his calf."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "The lad next to you nearly falls over laughing.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   }
   }
  ]
 }

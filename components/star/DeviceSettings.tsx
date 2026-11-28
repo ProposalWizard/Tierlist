@@ -12,6 +12,7 @@ import { GAMEPLAY_SWITCHES, type GameplaySwitch } from "@/lib/star/gameplayVersi
 import { LOOK_ROWS, changedFromDefault, setLookRow, useLook, type LookRowId } from "@/lib/star/lookRows";
 import type { FullscreenSupport } from "./ImmersiveToggle";
 import { SegTabs } from "./screenKit";
+import { setTransitionsOn, useTransitionsOn } from "@/lib/star/transitions/flag";
 import { SetCard, SetNote, SetSection, SetToggle } from "./settingsKit";
 import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
@@ -123,6 +124,7 @@ export function QuickSwitches({ glow, fullscreen }: {
   const sfxNow = useSfxOn();
   const musicNow = useGameMusicOn();
   const vibrationNow = useVibrationOn();
+  const transitionsNow = useTransitionsOn();
   const [skipLineup, setSkipLineupState] = useState(() => getSkipLineup());
   const flipSkipLineup = () => { const next = !skipLineup; setSkipLineupState(next); setSkipLineup(next); };
   return (
@@ -135,6 +137,8 @@ export function QuickSwitches({ glow, fullscreen }: {
       <SetToggle label="Vibration" on={vibrationNow} onClick={() => setVibrationOn(!vibrationNow)} />
       <div className="border-b border-white/10 py-2.5"><Quality3dRow /></div>
       <SetToggle label="Skip the line-up" on={skipLineup} onClick={flipSkipLineup} />
+      {/* Harry, 28 Nov 2026: tiny cut scenes between 3D places (lib/star/transitions). Off until he has seen them pass. */}
+      <SetToggle label="Transition clips" on={transitionsNow} onClick={() => setTransitionsOn(!transitionsNow)} />
       {/* Harry, 20 Oct 2026: a toggle with a "?", on the first screen (also in the match's ⚙ and before kick-off). */}
       <div className="py-2.5"><FhrSwitchRow /></div>
     </SetCard>

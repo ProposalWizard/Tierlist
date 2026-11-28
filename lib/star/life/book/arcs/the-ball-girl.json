@@ -17,7 +17,13 @@
   "chance": 0.0021,
   "careers": 0.22,
   "tier": "rare",
-  "stage": "any"
+  "stage": "any",
+  "when": [
+   "lastGoals>=1"
+  ]
+ },
+ "shape": {
+  "kind": "after-match"
  },
  "cast": [
   {
@@ -47,6 +53,8 @@
   {
    "id": "bbo-1-throw",
    "title": "The throw",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-bbo-1-throw",
@@ -168,6 +176,7 @@
   {
    "id": "bbo-1d-deep",
    "title": "The letter from her school",
+   "stage": "phone",
    "after": {
     "beat": "bbo-1-throw",
     "weeks": [
@@ -244,7 +253,8 @@
          "set": {
           "deep": "visit"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "write": [
@@ -260,7 +270,8 @@
          "set": {
           "deep": "write"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "bin": [
@@ -270,7 +281,9 @@
          "set": {
           "deep": "bin"
          }
-        }
+        },
+        "snub": "kidfan",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -289,6 +302,7 @@
   {
    "id": "bbo-2-again",
    "title": "Quick hands",
+   "stage": "3d",
    "after": {
     "beat": "bbo-1-throw",
     "seasons": [
@@ -335,6 +349,12 @@
        },
        {
         "text": "She doesn't look up. She gives you the ball slowly all night.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "just-a-throw"
         }
@@ -349,12 +369,34 @@
        {
         "if": "arc.path=='kind'",
         "text": "You don't see her. At full time she shouts your name. She's got your boots on, two sizes too big.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "gave-me-his-boots-after-the-throw",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "quick-hands"
         }
        },
        {
         "text": "You don't see her. You don't think about the throw.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -1
+         }
+        ],
         "arc": {
          "end": "just-a-throw"
         }

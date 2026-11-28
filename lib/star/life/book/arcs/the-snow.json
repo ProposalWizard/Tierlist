@@ -22,6 +22,10 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -49,6 +53,7 @@
   {
    "id": "snw-1-shovels",
    "title": "Six inches",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-snw-1-shovels",
@@ -124,7 +129,8 @@
          "set": {
           "path": "shovelled"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "lads": [
@@ -153,7 +159,8 @@
          "set": {
           "path": "shovelled"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "bed": [
@@ -166,7 +173,9 @@
          "set": {
           "path": "bed"
          }
-        }
+        },
+        "snub": "groundsman",
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -180,11 +189,13 @@
      }
     ]
    },
-   "hint": "It's snowed overnight"
+   "hint": "It's snowed overnight",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "snw-2-again",
    "title": "Snow again",
+   "stage": "3d",
    "after": {
     "beat": "snw-1-shovels",
     "seasons": [
@@ -232,10 +243,21 @@
         ],
         "arc": {
          "end": "the-shovel"
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
         }
        },
        {
         "text": "The name on the handle is the goalkeeper's. He's already out there with it.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2,
+          "respect": -2
+         }
+        ],
         "arc": {
          "end": "called-off"
         }
@@ -250,15 +272,42 @@
        {
         "if": "arc.path=='shovelled'",
         "text": "\"Fair,\" he says. He leans your shovel by the door, in case.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "shovelled-snow-at-six",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-shovel"
-        }
+        },
+        "book": {
+         "tag": "my-name-on-the-shovel",
+         "strength": 2
+        },
+        "snub": "groundsman",
+        "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."
        },
        {
         "text": "\"Course you will.\" He tells you about every shovel, at length, after the game.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "respect": -2
+         }
+        ],
         "arc": {
          "end": "called-off"
-        }
+        },
+        "snub": "groundsman",
+        "snubTwice": "Second winter you've stayed in bed. {groundsman.short} paints over the name on the handle."
        }
       ]
      }
@@ -272,6 +321,62 @@
     ]
    },
    "hint": "A season on, it snows again"
+  },
+  {
+   "id": "the-snow-cs-seen",
+   "title": "Six inches",
+   "hint": "Six inches",
+   "after": {
+    "beat": "snw-1-shovels",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-snow-cs-seen",
+    "title": "Six inches",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Six in the morning. The car park is white and silent except for {groundsman.short}, already on the pitch with a shovel."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You get your gloves out of the boot.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

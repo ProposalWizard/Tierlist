@@ -19,6 +19,9 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "chairman",
@@ -47,6 +50,7 @@
   {
    "id": "scm-1-pram",
    "title": "The pram",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-scm-1-pram",
@@ -168,6 +172,7 @@
   {
    "id": "scm-1d-deep",
    "title": "The scarf",
+   "stage": "3d",
    "after": {
     "beat": "scm-1-pram",
     "weeks": [
@@ -245,7 +250,8 @@
          "set": {
           "deep": "wear"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "thanks": [
@@ -255,7 +261,8 @@
          "set": {
           "deep": "thanks"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "pay": [
@@ -271,7 +278,8 @@
          "set": {
           "deep": "pay"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      }
@@ -290,6 +298,7 @@
   {
    "id": "scm-2-later",
    "title": "The pram again",
+   "stage": "3d",
    "after": {
     "beat": "scm-1-pram",
     "seasons": [
@@ -336,6 +345,15 @@
        },
        {
         "text": "An official stall, a lad in a club fleece. The same scarves, ten pound.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "moved-on"
         }
@@ -350,12 +368,30 @@
        {
         "if": "arc.path=='stayed'",
         "text": "\"His sell better than ours,\" he says, grimly. \"So we sell his.\"",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-pram"
         }
        },
        {
         "text": "\"Very well,\" he says. You notice he doesn't wear one.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "moved-on"
         }
@@ -372,6 +408,62 @@
     ]
    },
    "hint": "A season on, outside the ground"
+  },
+  {
+   "id": "the-scarf-man-cs-seen",
+   "title": "The pram",
+   "hint": "The pram",
+   "after": {
+    "beat": "scm-1-pram",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-scarf-man-cs-seen",
+    "title": "The pram",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "On the way to the ground you pass the old man with his pram of scarves on the corner, in the rain, where he's stood for thirty years."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He's got a plastic bag over the scarves. Not over himself.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     }
+    ]
+   }
   }
  ]
 }

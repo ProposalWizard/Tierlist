@@ -27,6 +27,9 @@
    "age<=31"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "physio",
@@ -116,6 +119,8 @@
   {
    "id": "lwb-1",
    "title": "The knee",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-lwb-1",
@@ -281,6 +286,7 @@
   {
    "id": "lwb-2",
    "title": "The text",
+   "stage": "phone",
    "after": {
     "beat": "lwb-1",
     "weeks": [
@@ -438,6 +444,7 @@
   {
    "id": "lwb-3",
    "title": "Week six",
+   "stage": "3d",
    "after": {
     "beat": "lwb-1",
     "weeks": [
@@ -592,6 +599,8 @@
   {
    "id": "lwb-4",
    "title": "Ten balls on grass",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "lwb-1",
     "weeks": [
@@ -858,6 +867,7 @@
   {
    "id": "lwb-5",
    "title": "Him again",
+   "stage": "3d",
    "after": {
     "beat": "lwb-1",
     "seasons": [
@@ -918,7 +928,8 @@
         ],
         "arc": {
          "end": "back"
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "He takes it. Your knee aches in the cold all through the first half, the way it has since the stairs.",
@@ -934,7 +945,8 @@
         ],
         "arc": {
          "end": "never-quite"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -954,7 +966,8 @@
         ],
         "arc": {
          "end": "back"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You play sixty minutes and come off with it strapped. You're not sure it's ever going to feel like yours again.",
@@ -963,7 +976,8 @@
         },
         "arc": {
          "end": "never-quite"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -997,7 +1011,8 @@
         ],
         "arc": {
          "end": "back-angry"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -1019,6 +1034,62 @@
     ]
    },
    "hint": "A season on, you play his team"
+  },
+  {
+   "id": "the-long-way-back-cs-seen",
+   "title": "Six in the morning",
+   "hint": "Six in the morning",
+   "after": {
+    "beat": "lwb-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-physio-room",
+   "event": {
+    "id": "arc-the-long-way-back-cs-seen",
+    "title": "Six in the morning",
+    "category": "story",
+    "place": "stadium:physio-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "physio",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Six in the morning. The pool, the bike, the knee. {physio.short} writes a number on the board, and it's one more than yesterday."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "She doesn't say well done. She doesn't have to.",
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "physio",
+      "pick": "physio"
+     }
+    ]
+   }
   }
  ]
 }

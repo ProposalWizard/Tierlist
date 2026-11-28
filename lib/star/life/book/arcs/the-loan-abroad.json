@@ -26,6 +26,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "agent",
@@ -68,6 +72,7 @@
   {
    "id": "lab-1-call",
    "title": "Sunshine",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-lab-1-call",
@@ -201,11 +206,13 @@
      }
     ]
    },
-   "hint": "Your agent has an offer from abroad"
+   "hint": "Your agent has an offer from abroad",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "lab-2-mum",
    "title": "Mum",
+   "stage": "phone",
    "after": {
     "beat": "lab-1-call",
     "weeks": [
@@ -311,6 +318,8 @@
   {
    "id": "lab-3-gaffer",
    "title": "The gaffer",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lab-1-call",
     "weeks": [
@@ -395,7 +404,8 @@
          "set": {
           "gaffer": "stay"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "listening": [
@@ -408,7 +418,8 @@
          "set": {
           "gaffer": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "deal": [
@@ -435,7 +446,8 @@
          "set": {
           "gaffer": "deal"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "go": [
@@ -483,6 +495,7 @@
   {
    "id": "lab-4-postcard",
    "title": "A postcard",
+   "stage": "phone",
    "after": {
     "beat": "lab-3-gaffer",
     "seasons": [
@@ -518,12 +531,36 @@
        {
         "if": "arc.gaffer=='blocked' || arc.gaffer=='deal'",
         "text": "You've played every week since. The gaffer kept his side. The postcard stays on the fridge next to your mum's.",
+        "effects": {
+         "boss": 4
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 4,
+          "respect": 2
+         },
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-gaffer-kept-you"
         }
        },
        {
         "text": "Next to it you put a photo of your own stadium in the rain. Your mum says that's the better one.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         },
+         {
+          "slot": "agent",
+          "bond": -1
+         }
+        ],
         "arc": {
          "end": "the-sunshine-lad"
         }
@@ -538,12 +575,32 @@
        {
         "if": "arc.gaffer=='blocked'",
         "text": "You bin it. You wanted that cliff. The gaffer plays you every week, and you don't say thank you.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "grudge": 4,
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "the-gaffer-kept-you"
         }
        },
        {
         "text": "You bin it. You don't regret staying. You don't look at the cliff again.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         },
+         {
+          "slot": "agent",
+          "respect": -2
+         }
+        ],
         "arc": {
          "end": "stayed-home"
         }

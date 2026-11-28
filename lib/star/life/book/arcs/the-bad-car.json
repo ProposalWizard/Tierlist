@@ -25,6 +25,10 @@
    "age<=22"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "mate",
@@ -53,6 +57,7 @@
   {
    "id": "bcr-1",
    "title": "Mate's rates",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bcr-1",
@@ -183,11 +188,13 @@
      }
     ]
    },
-   "hint": "A team-mate's cousin has a car for you"
+   "hint": "A team-mate's cousin has a car for you",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "bcr-2",
    "title": "The hard shoulder",
+   "stage": "phone",
    "after": {
     "beat": "bcr-1",
     "seasons": [
@@ -236,7 +243,8 @@
         ],
         "arc": {
          "end": "the-shine"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "You show {mate.short} the article. He says his cousin is a victim in all this.",
@@ -248,7 +256,8 @@
         ],
         "arc": {
          "end": "said-no"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -272,13 +281,28 @@
         ],
         "arc": {
          "end": "the-shine"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "He doesn't pick up. He's in the gym telling everyone it was a different car.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "wouldnt-buy-his-cousins-car",
+          "strength": 1
+         }
+        ],
         "arc": {
          "end": "said-no"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }

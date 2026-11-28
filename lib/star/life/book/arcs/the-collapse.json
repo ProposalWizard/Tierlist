@@ -25,6 +25,9 @@
    "age<=32"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -68,6 +71,7 @@
   {
    "id": "col-1-down",
    "title": "Tuesday",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-col-1-down",
@@ -264,6 +268,7 @@
   {
    "id": "col-1b-hospital",
    "title": "The hospital",
+   "stage": "3d",
    "after": {
     "beat": "col-1-down",
     "weeks": [
@@ -333,7 +338,8 @@
          "set": {
           "mid": "stay"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "joke": [
@@ -349,7 +355,8 @@
          "set": {
           "mid": "joke"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "cry": [
@@ -365,7 +372,8 @@
          "set": {
           "mid": "cry"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }
@@ -393,6 +401,8 @@
   {
    "id": "col-2-boxes",
    "title": "The yellow boxes",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "col-1-down",
     "seasons": [
@@ -652,6 +662,7 @@
   {
    "id": "col-3-later",
    "title": "Years on",
+   "stage": "phone",
    "after": {
     "beat": "col-2-boxes",
     "seasons": [
@@ -719,24 +730,69 @@
        },
        {
         "text": "He's moved near his mum. He talks for an hour, which he never used to.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "saved-my-life",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-quiet-one"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ],
       "text": [
        {
         "if": "arc.box>=2",
         "text": "\"Ours,\" he sends back, and a photo of the box with his old number on the side.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "saved-my-life",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "every-pitch"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        },
        {
         "text": "He sends a thumbs up. Every year on that Tuesday, one line.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "saved-my-life",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-quiet-one"
-        }
+        },
+        "book": "the-tuesday-on-pitch-two"
        }
       ]
      }
@@ -760,6 +816,63 @@
     ]
    },
    "hint": "Years on, your old team-mate"
+  },
+  {
+   "id": "the-collapse-cs-seen",
+   "title": "The empty peg",
+   "hint": "The empty peg",
+   "after": {
+    "beat": "col-1-down",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-the-collapse-cs-seen",
+    "title": "The empty peg",
+    "category": "story",
+    "place": "club:pitch-two",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The dressing room in the morning. {mate.short}'s peg, his boots under it, and nobody sits next to it."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Somebody puts his shirt on the hook. Training starts late.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad",
+      "order": "bond-desc"
+     }
+    ]
+   }
   }
  ]
 }

@@ -26,6 +26,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "pal",
@@ -110,6 +113,7 @@
   {
    "id": "caf-1",
    "title": "The empty shop",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-caf-1",
@@ -272,6 +276,7 @@
   {
    "id": "caf-2",
    "title": "Seven o'clock",
+   "stage": "3d",
    "after": {
     "beat": "caf-1",
     "weeks": [
@@ -341,7 +346,15 @@
         ],
         "promiseBroken": [
          "p-opening"
-        ]
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "slept-through-the-opening",
+          "strength": 2
+         }
+        ],
+        "snub": "pal"
        }
       ]
      }
@@ -363,6 +376,8 @@
   {
    "id": "caf-3",
    "title": "The crossbar night",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "caf-1",
     "seasons": [
@@ -617,6 +632,7 @@
   {
    "id": "caf-4",
    "title": "Page one",
+   "stage": "3d",
    "after": {
     "beat": "caf-3",
     "weeks": [
@@ -704,7 +720,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "half": [
@@ -723,7 +740,8 @@
          "set": {
           "path": "saved"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "need": [
@@ -750,7 +768,8 @@
          "set": {
           "path": "shut"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -773,6 +792,7 @@
   {
    "id": "caf-5",
    "title": "Years on",
+   "stage": "3d",
    "after": {
     "beat": "caf-1",
     "seasons": [
@@ -820,6 +840,10 @@
         ],
         "arc": {
          "end": "the-sandwich"
+        },
+        "book": {
+         "tag": "the-sandwich-on-the-menu",
+         "strength": 2
         }
        },
        {
@@ -857,19 +881,57 @@
        {
         "if": "arc.path=='saved'",
         "text": "He knocks on the window as you go past and holds up a bacon roll.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "lent-me-the-cafe-money",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-sandwich"
+        },
+        "book": {
+         "tag": "the-sandwich-on-the-menu",
+         "strength": 2
         }
        },
        {
         "if": "arc.path=='shut'",
         "text": "You keep walking. You've got a mug at home with the café's name on it.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "lent-me-the-cafe-money",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-shutter"
         }
        },
        {
         "text": "You keep walking. You'll go in on Saturday.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2,
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "just-a-customer"
         }
@@ -890,6 +952,62 @@
     ]
    },
    "hint": "Years on, the café"
+  },
+  {
+   "id": "the-cafe-cs-seen",
+   "title": "The new café",
+   "hint": "The new café",
+   "after": {
+    "beat": "caf-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-cafe-cs-seen",
+    "title": "The new café",
+    "category": "story",
+    "place": "town:empty-shop",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "pal",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive past the ground on a Monday and the café on the corner has your mate's name over the door, in gold."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He's in the window wiping a table that's already clean.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "pal",
+      "pick": "pal"
+     }
+    ]
+   }
   }
  ]
 }

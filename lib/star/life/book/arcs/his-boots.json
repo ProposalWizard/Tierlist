@@ -23,6 +23,9 @@
    "season<=3"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "vet",
@@ -54,6 +57,7 @@
   {
    "id": "hbt-1",
    "title": "Not clean enough",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hbt-1",
@@ -205,6 +209,7 @@
   {
    "id": "hbt-2",
    "title": "His last day",
+   "stage": "3d",
    "after": {
     "beat": "hbt-1",
     "seasons": [
@@ -257,7 +262,8 @@
         ],
         "arc": {
          "end": "the-envelope"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "It's the boot room key. A note on the back says: \"Your turn to teach one.\" Nothing else.",
@@ -269,7 +275,8 @@
         ],
         "arc": {
          "end": "cleaned-my-own"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -297,7 +304,8 @@
         ],
         "arc": {
          "end": "the-envelope"
-        }
+        },
+        "cutscene": "cs-drive-call"
        },
        {
         "text": "It rings out. The envelope has the boot room key in it and nothing else.",
@@ -309,7 +317,8 @@
         ],
         "arc": {
          "end": "cleaned-my-own"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }

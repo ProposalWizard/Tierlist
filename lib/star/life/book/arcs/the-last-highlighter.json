@@ -22,6 +22,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -50,6 +53,8 @@
   {
    "id": "lhl-1-table",
    "title": "The kitchen table",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-lhl-1-table",
@@ -142,6 +147,8 @@
   {
    "id": "lhl-2-later",
    "title": "The folder",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "lhl-1-table",
     "seasons": [
@@ -177,15 +184,45 @@
        {
         "if": "arc.path=='read'",
         "text": "First contract, last contract, both yellow. Clause nine on both.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "read-both-my-contracts",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "both-copies"
-        }
+        },
+        "cutscene": "cs-handshake",
+        "book": "both-contracts-highlighted"
        },
        {
         "text": "Your last contract, highlighted after you'd signed it. Clause nine twice.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "signed-the-last-one-without-me",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "signed-quick"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -197,15 +234,44 @@
        {
         "if": "arc.path=='read'",
         "text": "He shows the whole table anyway.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "read-both-my-contracts",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "both-copies"
-        }
+        },
+        "cutscene": "cs-drive-past",
+        "book": "both-contracts-highlighted"
        },
        {
         "text": "He puts it away before you can see.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "signed-the-last-one-without-me",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "signed-quick"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

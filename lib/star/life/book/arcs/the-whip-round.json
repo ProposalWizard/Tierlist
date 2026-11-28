@@ -19,6 +19,36 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "whp-3-birthday",
+   "needs": [
+    "mate.known>=2",
+    "mate.bond>=45"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{mate.short}'s girl turned one. The party was at his house, and you heard about it on the Monday.",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "left-out"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "mate",
@@ -62,6 +92,7 @@
   {
    "id": "whp-1-envelope",
    "title": "The envelope",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-whp-1-envelope",
@@ -268,6 +299,7 @@
   {
    "id": "whp-1b-nosleep",
    "title": "No sleep",
+   "stage": "3d",
    "after": {
     "beat": "whp-1-envelope",
     "weeks": [
@@ -352,7 +384,8 @@
          "set": {
           "mid": "covered"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "drills": [
@@ -371,7 +404,8 @@
          "set": {
           "mid": "drills"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "left": [
@@ -388,7 +422,8 @@
          "set": {
           "mid": "left"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -416,6 +451,7 @@
   {
    "id": "whp-2-christening",
    "title": "The christening",
+   "stage": "phone",
    "after": {
     "beat": "whp-1-envelope",
     "seasons": [
@@ -526,7 +562,8 @@
           40,
           60
          ]
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -545,6 +582,7 @@
   {
    "id": "whp-3-birthday",
    "title": "Her first birthday",
+   "stage": "3d",
    "after": {
     "beat": "whp-2-christening",
     "seasons": [
@@ -604,12 +642,31 @@
        {
         "if": "arc.path=='skipped'",
         "text": "She cries. {mate.short} takes her back, politely.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "left-out"
         }
        },
        {
         "text": "She pats your face very seriously and goes back to her dad.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "came-to-the-christening",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "godparent"
         }
@@ -624,12 +681,31 @@
        {
         "if": "arc.path=='skipped'",
         "text": "She waves back, at everyone. You're one of everyone.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -1
+         }
+        ],
         "arc": {
          "end": "left-out"
         }
        },
        {
         "text": "She waves back with both hands and sits down hard.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "came-to-the-christening",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "godparent"
         }

@@ -19,6 +19,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.4
+ },
  "cast": [
   {
    "slot": "kitman",
@@ -46,6 +50,7 @@
   {
    "id": "bcd-1",
    "title": "A card on your peg",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bcd-1",
@@ -189,11 +194,13 @@
      }
     ]
    },
-   "hint": "The kit man has left you something"
+   "hint": "The kit man has left you something",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "bcd-2",
    "title": "His diary",
+   "stage": "3d",
    "after": {
     "beat": "bcd-1",
     "seasons": [
@@ -248,7 +255,8 @@
         ],
         "arc": {
          "end": "his-birthday"
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ]
      },
@@ -268,7 +276,8 @@
         ],
         "arc": {
          "end": "his-birthday"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -287,7 +296,8 @@
         ],
         "arc": {
          "end": "nobody-knew"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

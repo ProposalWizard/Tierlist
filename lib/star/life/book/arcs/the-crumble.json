@@ -23,6 +23,36 @@
    "age<=22"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "cru-3-lastfriday",
+   "needs": [
+    "canteen.known>=2",
+    "canteen.bond>=56"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{canteen.short} finished on a Friday you were away. You signed the card on the Monday.",
+    "npc": [
+     {
+      "slot": "canteen",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "canteen",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "crumble-gone"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "canteen",
@@ -61,6 +91,7 @@
   {
    "id": "cru-1-bowl",
    "title": "The last bowl",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cru-1-bowl",
@@ -264,6 +295,7 @@
   {
    "id": "cru-1b-hatch",
    "title": "The hatch",
+   "stage": "3d",
    "after": {
     "beat": "cru-1-bowl",
     "weeks": [
@@ -388,6 +420,7 @@
   {
    "id": "cru-2-menu",
    "title": "Off the menu",
+   "stage": "3d",
    "after": {
     "beat": "cru-1-bowl",
     "seasons": [
@@ -463,6 +496,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        },
        {
@@ -491,6 +528,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        }
       ]
@@ -548,6 +589,7 @@
   {
    "id": "cru-3-lastfriday",
    "title": "Her last Friday",
+   "stage": "3d",
    "after": {
     "beat": "cru-2-menu",
     "seasons": [
@@ -603,20 +645,62 @@
         ],
         "arc": {
          "end": "her-recipe"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "if": "arc.ended=='crumble-saved'",
         "text": "The whole squad bangs the tables. She cries into a tea towel and tells you all to get out of her kitchen.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 10,
+          "respect": 6
+         },
+         {
+          "slot": "manager",
+          "respect": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "saved-the-crumble",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "crumble-saved"
+        },
+        "cutscene": "cs-canteen",
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        },
        {
         "text": "You say she was the best thing about the place. She says, \"Then where were you when they took my crumble?\" Everybody laughs. She half means it.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -3,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "went-with-the-seeds",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "crumble-gone"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      },
@@ -628,15 +712,56 @@
        {
         "if": "arc.ended=='crumble-saved'",
         "text": "It's the best one she's ever made. The new woman at the hatch has been told it stays on Fridays.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 10,
+          "respect": 6
+         },
+         {
+          "slot": "manager",
+          "respect": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "saved-the-crumble",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "crumble-saved"
+        },
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "friday-crumble",
+         "strength": 2
         }
        },
        {
         "text": "It's the last crumble anyone makes at the club.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "canteen",
+          "tag": "went-with-the-seeds",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "crumble-gone"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -654,6 +779,62 @@
     ]
    },
    "hint": "Someone at the canteen is retiring"
+  },
+  {
+   "id": "the-crumble-cs-seen",
+   "title": "The last bowl",
+   "hint": "The last bowl",
+   "after": {
+    "beat": "cru-1-bowl",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-canteen",
+   "event": {
+    "id": "arc-the-crumble-cs-seen",
+    "title": "The last bowl",
+    "category": "story",
+    "place": "compound:canteen",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "canteen",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Monday dinner. On the counter, one bowl of crumble with a tea towel over it and your name on a bit of paper."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "{canteen.short} pushes it across without a word.",
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "canteen",
+      "pick": "canteen"
+     }
+    ]
+   }
   }
  ]
 }

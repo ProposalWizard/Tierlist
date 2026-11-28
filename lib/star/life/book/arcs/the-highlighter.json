@@ -22,6 +22,9 @@
    "season<=3"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -49,6 +52,8 @@
   {
    "id": "hil-1",
    "title": "The kitchen table",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-hil-1",
@@ -192,6 +197,7 @@
   {
    "id": "hil-2",
    "title": "The glovebox",
+   "stage": "3d",
    "after": {
     "beat": "hil-1",
     "seasons": [
@@ -236,7 +242,8 @@
         ],
         "arc": {
          "end": "his-copy"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -256,7 +263,8 @@
         ],
         "arc": {
          "end": "his-copy"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "You put it back under the mints and drive the sofa round to your flat.",
@@ -268,7 +276,8 @@
         ],
         "arc": {
          "end": "signed-alone"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

@@ -24,6 +24,9 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "tabloid",
@@ -52,6 +55,7 @@
   {
    "id": "bin-1",
    "title": "Sunday",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-bin-1",
@@ -186,6 +190,7 @@
   {
    "id": "bin-1d-deep",
    "title": "The bin men",
+   "stage": "3d",
    "after": {
     "beat": "bin-1",
     "weeks": [
@@ -262,7 +267,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "tea": [
@@ -278,7 +284,8 @@
          "set": {
           "deep": "tea"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "laugh": [
@@ -288,7 +295,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }
@@ -307,6 +315,7 @@
   {
    "id": "bin-2",
    "title": "The favour",
+   "stage": "phone",
    "after": {
     "beat": "bin-1",
     "seasons": [

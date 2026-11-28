@@ -19,6 +19,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.45
+ },
  "cast": [
   {
    "slot": "canteen",
@@ -47,6 +51,7 @@
   {
    "id": "mnu-1",
    "title": "The quinoa",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mnu-1",
@@ -170,11 +175,13 @@
      }
     ]
    },
-   "hint": "The canteen has a new menu"
+   "hint": "The canteen has a new menu",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "mnu-1d-deep",
    "title": "The nutritionist",
+   "stage": "3d",
    "after": {
     "beat": "mnu-1",
     "weeks": [
@@ -251,7 +258,8 @@
          "set": {
           "deep": "cover"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "truth": [
@@ -267,7 +275,8 @@
          "set": {
           "deep": "truth"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "joke": [
@@ -283,7 +292,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -302,6 +312,7 @@
   {
    "id": "mnu-2",
    "title": "Friday",
+   "stage": "3d",
    "after": {
     "beat": "mnu-1",
     "seasons": [
@@ -352,6 +363,15 @@
        },
        {
         "text": "There's no pie, only quinoa. She gives you triple.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "canteen",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-quinoa"
         }

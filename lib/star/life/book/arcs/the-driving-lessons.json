@@ -23,6 +23,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.55
+ },
  "cast": [
   {
    "slot": "brother",
@@ -50,6 +54,7 @@
   {
    "id": "drv3-1-lesson",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-drv3-1-lesson",
@@ -195,7 +200,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "brother"
        }
       ]
      }
@@ -209,11 +215,13 @@
      }
     ]
    },
-   "hint": "Your brother wants a lesson"
+   "hint": "Your brother wants a lesson",
+   "cutscene": "cs-doorstep"
   },
   {
    "id": "drv3-2-test",
    "title": "The test",
+   "stage": "phone",
    "after": {
     "beat": "drv3-1-lesson",
     "seasons": [
@@ -258,13 +266,29 @@
         ],
         "arc": {
          "end": "he-drives-you"
-        }
+        },
+        "cutscene": "cs-bench"
        },
        {
         "text": "He drives like the instructor's still in the car. He tells you it took four goes \"because nobody would help\".",
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": -2,
+          "grudge": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "brother",
+          "tag": "wouldnt-let-me-learn-in-his-car",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-instructor"
-        }
+        },
+        "cutscene": "cs-bench"
        }
       ]
      },
@@ -276,15 +300,45 @@
        {
         "if": "arc.path=='taught'",
         "text": "He comes anyway, and parks outside your house, and beeps. You get in.",
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "brother",
+          "tag": "taught-me-to-drive",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "he-drives-you"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "\"Fair.\" He drives your mum to the game instead.",
+        "npc": [
+         {
+          "slot": "brother",
+          "bond": -1,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "brother",
+          "tag": "wouldnt-let-me-learn-in-his-car",
+          "strength": 1
+         }
+        ],
         "arc": {
          "end": "the-instructor"
-        }
+        },
+        "snub": "brother",
+        "cutscene": "cs-sofa-text"
        }
       ]
      }

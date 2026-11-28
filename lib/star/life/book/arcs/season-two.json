@@ -23,6 +23,9 @@
    "ended(arc-the-documentary:the-good-one|the-row)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "agent",
@@ -55,6 +58,7 @@
   {
    "id": "ss2-1-ask",
    "title": "Series two",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-ss2-1-ask",
@@ -122,7 +126,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rules": [
@@ -138,7 +143,8 @@
          "set": {
           "path": "yes"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "no": [
@@ -158,7 +164,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -176,11 +183,13 @@
      }
     ]
    },
-   "hint": "They want a second series of the documentary"
+   "hint": "They want a second series of the documentary",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "ss2-2-later",
    "title": "Episode one",
+   "stage": "phone",
    "after": {
     "beat": "ss2-1-ask",
     "seasons": [
@@ -225,6 +234,16 @@
        },
        {
         "text": "There is no episode one. You watch the old one again with her and she does the voices.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         },
+         {
+          "slot": "agent",
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "no-season-two"
         }
@@ -239,12 +258,38 @@
        {
         "if": "arc.path=='yes'",
         "text": "Your mum gets stopped in the supermarket four times on the Monday.",
+        "effects": {
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "made-me-famous-at-the-supermarket",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "mums-series"
         }
        },
        {
         "text": "Your agent sends you a list of what you could have earned.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "effects": {
+         "moneyWeeks": -1
+        },
         "arc": {
          "end": "no-season-two"
         }
