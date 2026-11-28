@@ -21,6 +21,9 @@
    "ended(arc-the-referees-son:his-sons-shirt)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "referee",

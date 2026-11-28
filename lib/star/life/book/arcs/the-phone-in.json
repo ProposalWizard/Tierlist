@@ -20,6 +20,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -199,8 +202,7 @@
      }
     ]
    },
-   "hint": "You are on the local radio phone-in",
-   "cutscene": "cs-drive-call"
+   "hint": "You are on the local radio phone-in"
   },
   {
    "id": "phn-1d-deep",
@@ -285,8 +287,7 @@
          "set": {
           "deep": "ring"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "text": [
@@ -302,8 +303,7 @@
          "set": {
           "deep": "text"
          }
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ],
       "leave": [
@@ -313,8 +313,7 @@
          "set": {
           "deep": "leave"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }
@@ -385,7 +384,8 @@
         ],
         "arc": {
          "end": "dave-from-the-east-stand"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      },
@@ -404,7 +404,8 @@
         ],
         "arc": {
          "end": "hung-up"
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      }

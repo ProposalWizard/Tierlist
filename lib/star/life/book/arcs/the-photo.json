@@ -25,6 +25,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "tabloid",

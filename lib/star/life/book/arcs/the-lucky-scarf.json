@@ -18,6 +18,36 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "scf-3-grandson",
+   "needs": [
+    "fan.known>=2",
+    "fan.bond>=45"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "The scarf stayed in your drawer. You never did find out who {fan.short} meant it for.",
+    "npc": [
+     {
+      "slot": "fan",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "fan",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "just-a-scarf"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "fan",

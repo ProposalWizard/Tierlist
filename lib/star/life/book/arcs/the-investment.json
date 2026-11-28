@@ -24,6 +24,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "agent",

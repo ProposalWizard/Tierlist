@@ -26,6 +26,9 @@
    "age>=26"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "rival",

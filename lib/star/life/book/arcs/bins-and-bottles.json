@@ -23,6 +23,9 @@
    "ended(arc-the-petrol-station)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "tabloid",

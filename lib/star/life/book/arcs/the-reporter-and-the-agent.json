@@ -24,6 +24,9 @@
    "ended(arc-the-agents-party)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "reporter",

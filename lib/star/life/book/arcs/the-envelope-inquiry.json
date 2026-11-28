@@ -23,6 +23,9 @@
    "ended(arc-the-envelope:the-envelope)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "agent",

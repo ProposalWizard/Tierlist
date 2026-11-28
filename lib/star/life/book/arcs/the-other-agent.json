@@ -24,6 +24,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "agent",

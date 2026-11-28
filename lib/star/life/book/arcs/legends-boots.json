@@ -25,6 +25,9 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "needsActivity": "duel-1v1",
  "cast": [
   {

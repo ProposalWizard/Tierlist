@@ -23,6 +23,9 @@
    "ended(arc-the-documentary:the-good-one|the-row)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "agent",

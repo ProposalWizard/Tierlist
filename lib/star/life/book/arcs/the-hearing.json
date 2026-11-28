@@ -22,6 +22,9 @@
    "ended(arc-unknown-number:reported-it|the-witness)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "manager",

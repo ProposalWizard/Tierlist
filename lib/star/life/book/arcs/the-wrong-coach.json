@@ -20,6 +20,9 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "kidfan",
@@ -292,7 +295,6 @@
      3
     ]
    },
-   "cutscene": "cs-drive-past",
    "event": {
     "id": "arc-the-wrong-coach-cs-seen",
     "title": "The coach park",

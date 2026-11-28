@@ -24,6 +24,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "mate",

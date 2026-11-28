@@ -21,6 +21,9 @@
    "ended(arc-the-grass:plastic)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "groundsman",

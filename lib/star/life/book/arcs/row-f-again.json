@@ -22,6 +22,9 @@
    "ended(arc-the-heckler:row-f)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "fan",

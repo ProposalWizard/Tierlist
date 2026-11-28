@@ -26,6 +26,9 @@
    "europe || divisionLevel<=2"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "kidfan",

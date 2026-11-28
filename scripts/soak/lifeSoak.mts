@@ -62,6 +62,7 @@ import { PERSON_MEMORY_CAP, PEOPLE_CAP } from "../../lib/star/life/types";
 // Events v2: the arcs (the kit man), played alongside, every reply and game by the dice.
 import { arcMoment, arcsOf, bubblesFor, inCareer, MAX_OPEN_ARCS } from "../../lib/star/life/arcs";
 import { autoBeat } from "../../lib/star/life/talk";
+import { SHAPE_END_IDS } from "../../lib/star/life/shapes";
 import { openPromises, MAX_OPEN_PROMISES } from "../../lib/star/life/promises";
 import { ARCS, arcById } from "../../lib/star/life/arcBook";
 import { POOL } from "../../lib/star/life/pool";
@@ -121,6 +122,8 @@ const TIERS = ["common", "uncommon", "rare", "very-rare", "legendary"];
 
 // The stage report (main careers only; the reach pass is counted apart).
 let mode: "main" | "repeat" | "reach" = "repeat";
+// Story shapes (job L): earned gates that closed their story the quiet way.
+let unearnedSeen = 0;
 const stageWeeks = new Array(6).fill(0), stageBeats = new Array(6).fill(0), stageStarts = new Array(6).fill(0), stageBigBeats = new Array(6).fill(0);
 const levelWeeks = new Array(4).fill(0), levelBeats = new Array(4).fill(0), levelStarts = new Array(4).fill(0);
 const stageQuiet: number[][] = [[], [], [], [], [], []]; // the longest gap with no beat, per career and stage
@@ -233,6 +236,7 @@ function runCareer(n: number, lastName = `Life${n}`): { events: number; lifeByte
       for (const m of moments) {
         const r = arcMoment(c, m, { rng, facts });
         c = r.career;
+        unearnedSeen += r.notices.filter((x) => x.title === "It never got that far").length;
         for (const sc of r.screens) { const a = autoBeat(c, sc.arc, sc.beat, { rng, facts, pick }); check(!!a, `${sc.beat}: a due beat would not open`); if (a) { c = a.career; fired(sc.arc, sc.beat); } }
         for (const o of r.offers) if (rng() < 0.6) { const a = autoBeat(c, o.arc, o.beat, { rng, facts, pick }); if (a) { c = a.career; fired(o.arc, o.beat); } }
       }
@@ -482,7 +486,11 @@ function doorFromRealState(): string {
 let doorNote = "";
 if (!beatFires.get(DOOR)) { const d = doorFromRealState(); doorNote = d === "ok" ? "not by these dice; opens and plays from a real Thursday re-rolled to 90" : d; if (d === "ok") beatFires.set(`${DOOR} (re-rolled)`, 1); check(d === "ok", `${DOOR} never fired, and from a real Thursday: ${d}`); }
 // Events v2: every arc reaches each of its endings; a beat seasons away fires; nothing left open at the end.
-for (const a of ARCS) for (const e of a.ends) check(reached(`${a.id}:${e.id}`), `${a.id} never ended "${e.id}"`);
+// Story shapes (job L): the ending a shape adds (let it ring) is the same engine path in every phone
+// story, so it is checked across the book: some phone story must end that way, and some must ring back.
+for (const a of ARCS) for (const e of a.ends) if (!SHAPE_END_IDS.has(e.id)) check(reached(`${a.id}:${e.id}`), `${a.id} never ended "${e.id}"`);
+for (const id of Array.from(SHAPE_END_IDS)) if (ARCS.some((a) => a.ends.some((e) => e.id === id))) check(ARCS.some((a) => reached(`${a.id}:${id}`)), `no story ever ended "${id}" (story shapes)`);
+console.log(`story shapes: ${ARCS.filter((a) => reached(`${a.id}:let-it-ring`)).length} phone stories let ring for good; earned gates that never opened in time: ${unearnedSeen}`);
 for (const a of ARCS) for (const b of a.beats) check((beatFires.get(b.id) ?? 0) > 0 || b.id === DOOR || b.event.trigger.when.includes("followUp") && b.id.includes("7b"), `${b.id} never fired`);
 console.log(`stories: ${arcsStarted} started, ${arcsUnfinished} unfinished at the end (${[...unfinishedAt.entries()].map(([k, v]) => `${k} ×${v}`).join(", ") || "none"}); most open at once ${maxOpenArcs}; largest story in the save ${arcBytesMax} bytes`);
 console.log(`  endings: ${[...arcEnds.entries()].map(([k, v]) => `${k.split(":")[1]} ${v}`).join(", ")}`);

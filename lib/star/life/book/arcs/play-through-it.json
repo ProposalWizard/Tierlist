@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "physio",
@@ -317,7 +321,8 @@
      }
     ]
    },
-   "hint": "The physio doesn't like your hamstring"
+   "hint": "The physio doesn't like your hamstring",
+   "cutscene": "cs-physio-room"
   },
   {
    "id": "ptt-1d-deep",

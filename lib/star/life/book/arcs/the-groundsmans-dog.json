@@ -19,6 +19,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -278,7 +281,6 @@
      3
     ]
    },
-   "cutscene": "cs-park-walk",
    "event": {
     "id": "arc-the-groundsmans-dog-cs-seen",
     "title": "The match ball",

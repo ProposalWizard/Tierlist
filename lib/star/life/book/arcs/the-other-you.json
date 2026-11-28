@@ -27,6 +27,10 @@
    "age<=31"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "pal",

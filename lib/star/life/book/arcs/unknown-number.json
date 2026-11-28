@@ -20,6 +20,9 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "number",
@@ -218,8 +221,7 @@
      }
     ]
    },
-   "hint": "A text from a number you don't know",
-   "cutscene": "cs-sofa-text"
+   "hint": "A text from a number you don't know"
   },
   {
    "id": "txt-1b-second",

@@ -25,6 +25,9 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "fan",
@@ -553,7 +556,6 @@
      3
     ]
    },
-   "cutscene": "cs-tunnel",
    "event": {
     "id": "arc-the-superfan-cs-seen",
     "title": "The calf",

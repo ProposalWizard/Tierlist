@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "agent",
@@ -178,7 +182,8 @@
      }
     ]
    },
-   "hint": "Your agent has something in his car"
+   "hint": "Your agent has something in his car",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "env-1d-deep",

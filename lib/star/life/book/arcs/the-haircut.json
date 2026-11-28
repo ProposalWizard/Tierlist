@@ -21,6 +21,10 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "kid",
@@ -244,7 +248,8 @@
      }
     ]
    },
-   "hint": "The kid has a new haircut"
+   "hint": "The kid has a new haircut",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "hcut-1b-goal",

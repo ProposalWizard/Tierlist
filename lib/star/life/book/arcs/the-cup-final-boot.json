@@ -19,6 +19,10 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "kitman",
@@ -321,7 +325,8 @@
      }
     ]
    },
-   "hint": "The kit man's boot on the shelf"
+   "hint": "The kit man's boot on the shelf",
+   "cutscene": "cs-kit-room"
   },
   {
    "id": "cfb-2",

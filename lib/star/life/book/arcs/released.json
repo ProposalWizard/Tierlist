@@ -22,6 +22,36 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "rel-2-years",
+   "needs": [
+    "lad.known>=2",
+    "lad.bond>=44"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "You never heard from {lad.short} again.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "one-more-kid"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "lad",

@@ -23,6 +23,9 @@
    "clubApps<=10"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "vet",

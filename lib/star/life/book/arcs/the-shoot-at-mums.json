@@ -25,6 +25,10 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "sponsor",

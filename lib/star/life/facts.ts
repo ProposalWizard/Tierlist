@@ -6,6 +6,8 @@ import type { CareerState, Fixture } from "../types";
 import type { LifeState } from "./types";
 import type { CondCtx, LifeFacts, PersonView } from "./cond";
 import { isNewSigning, lifeWeek, peek, roleOf } from "./people";
+/** Life weeks in a season (people.ts lifeWeek; arcs.ts LIFE_SEASON). */
+const LIFE_SEASON = 50;
 import { starLevel } from "../starPoints";
 import { divisionOf } from "../calendar";
 import { typicalWeeklyWage } from "../economy";
@@ -98,6 +100,14 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
 }
 
 export function personView(c: CareerState, life: LifeState, id: string, now: number): PersonView | null {
+  const v = personViewBase(c, life, id, now);
+  // Story shapes (job L): whole seasons since you first met him, from the people memory (LifePerson.s).
+  const met = life.people[id];
+  if (v && met) v.known = Math.max(0, Math.floor((now - met.s) / LIFE_SEASON));
+  return v;
+}
+
+function personViewBase(c: CareerState, life: LifeState, id: string, now: number): PersonView | null {
   const rec = peek(life, id);
   if (roleOf(id) === "teammate") {
     const p = (c.squad ?? []).find((s) => s.id === id);

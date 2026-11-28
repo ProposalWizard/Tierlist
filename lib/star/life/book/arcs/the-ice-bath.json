@@ -19,6 +19,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "physio",
@@ -223,7 +227,8 @@
      }
     ]
    },
-   "hint": "The physio has a stopwatch"
+   "hint": "The physio has a stopwatch",
+   "cutscene": "cs-physio-room"
   },
   {
    "id": "ice-1b-rehab",

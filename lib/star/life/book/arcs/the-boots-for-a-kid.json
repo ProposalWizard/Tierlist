@@ -25,6 +25,9 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "sponsor",

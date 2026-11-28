@@ -24,6 +24,9 @@
    "hasPartner"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "partner",

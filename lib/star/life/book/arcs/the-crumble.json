@@ -23,6 +23,36 @@
    "age<=22"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "cru-3-lastfriday",
+   "needs": [
+    "canteen.known>=2",
+    "canteen.bond>=56"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{canteen.short} finished on a Friday you were away. You signed the card on the Monday.",
+    "npc": [
+     {
+      "slot": "canteen",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "canteen",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "crumble-gone"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "canteen",

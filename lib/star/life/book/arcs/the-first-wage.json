@@ -24,6 +24,10 @@
    "season<=3"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "mum",

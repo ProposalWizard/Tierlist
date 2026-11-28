@@ -26,6 +26,36 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "dwk-5-later",
+   "needs": [
+    "mate.known>=2",
+    "mate.bond>=45"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{mate.short} is all right now. The academy asked someone else to talk about it.",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "someone-else-knocked"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "mate",

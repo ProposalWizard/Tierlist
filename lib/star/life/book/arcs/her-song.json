@@ -19,6 +19,36 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "hsg-2",
+   "needs": [
+    "kitman.known>=2",
+    "kitman.bond>=50"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "Nobody asked {kitman.short} for a song in the end. He still hums it, in the kit room.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-kit-room"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "kitman",

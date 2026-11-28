@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "dad",

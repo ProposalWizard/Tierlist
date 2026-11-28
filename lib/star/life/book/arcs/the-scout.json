@@ -25,6 +25,9 @@
    "age<=18"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "coach",
@@ -307,7 +310,6 @@
      3
     ]
    },
-   "cutscene": "cs-bench",
    "event": {
     "id": "arc-the-scout-cs-seen",
     "title": "The man in the stand",

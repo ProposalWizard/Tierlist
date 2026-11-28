@@ -18,6 +18,36 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "van-3-later",
+   "needs": [
+    "pal.known>=2",
+    "pal.bond>=65"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "You don't hear much from {pal.short} after that. Somebody saw the van in another town.",
+    "npc": [
+     {
+      "slot": "pal",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "pal",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-money-went"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "pal",

@@ -27,6 +27,9 @@
    "age<=31"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "physio",
@@ -1036,7 +1039,6 @@
      3
     ]
    },
-   "cutscene": "cs-physio-room",
    "event": {
     "id": "arc-the-long-way-back-cs-seen",
     "title": "Six in the morning",

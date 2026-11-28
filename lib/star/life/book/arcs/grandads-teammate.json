@@ -24,6 +24,9 @@
    "age>=19"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "dad",

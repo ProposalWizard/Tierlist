@@ -23,6 +23,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.45
+ },
  "needsActivity": "head-tennis",
  "cast": [
   {
@@ -267,7 +271,8 @@
      }
     ]
    },
-   "hint": "The head tennis champion wants a game"
+   "hint": "The head tennis champion wants a game",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "htn-2",

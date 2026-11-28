@@ -22,6 +22,10 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "neighbour",
@@ -196,7 +200,8 @@
      }
     ]
    },
-   "hint": "Your neighbour wants a favour"
+   "hint": "Your neighbour wants a favour",
+   "cutscene": "cs-doorstep"
   },
   {
    "id": "nbl-2-later",

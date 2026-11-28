@@ -23,6 +23,9 @@
    "ended(arc-the-lucky-scarf:the-boy-has-it)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "fan",

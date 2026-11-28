@@ -23,6 +23,9 @@
    "ended(arc-she-grows-up:her-shirt|the-ticket)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "kidfan",

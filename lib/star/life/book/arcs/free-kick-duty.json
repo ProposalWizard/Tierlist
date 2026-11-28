@@ -22,6 +22,36 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "fkb-2-last",
+   "needs": [
+    "capt.known>=2",
+    "capt.respect>=46"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{capt.short} kept the free kicks to the end of his time here. He never once asked you to stand over one.",
+    "npc": [
+     {
+      "slot": "capt",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "capt",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "his-free-kicks"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "capt",

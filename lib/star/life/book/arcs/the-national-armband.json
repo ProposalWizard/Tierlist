@@ -25,6 +25,9 @@
    "age>=25"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "mum",

@@ -25,6 +25,10 @@
    "age<=22"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "mate",
@@ -183,7 +187,8 @@
      }
     ]
    },
-   "hint": "A team-mate's cousin has a car for you"
+   "hint": "A team-mate's cousin has a car for you",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "bcr-2",

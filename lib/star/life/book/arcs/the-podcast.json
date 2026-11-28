@@ -24,6 +24,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "pal",

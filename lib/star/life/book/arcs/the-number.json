@@ -22,6 +22,9 @@
    "clubApps<=12"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",

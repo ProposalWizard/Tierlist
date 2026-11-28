@@ -24,6 +24,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "vet",
@@ -336,7 +340,8 @@
      }
     ]
    },
-   "hint": "A watch has gone missing from the dressing room"
+   "hint": "A watch has gone missing from the dressing room",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "wat-1d-deep",

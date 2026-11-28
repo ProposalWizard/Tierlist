@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "neighbour",
@@ -288,7 +292,8 @@
      }
     ]
    },
-   "hint": "Someone's at the door"
+   "hint": "Someone's at the door",
+   "cutscene": "cs-doorstep"
   },
   {
    "id": "nbr-1d-deep",

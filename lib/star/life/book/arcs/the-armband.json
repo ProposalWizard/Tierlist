@@ -27,6 +27,9 @@
    "!captain"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "manager",

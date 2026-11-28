@@ -19,6 +19,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.45
+ },
  "cast": [
   {
    "slot": "canteen",
@@ -170,7 +174,8 @@
      }
     ]
    },
-   "hint": "The canteen has a new menu"
+   "hint": "The canteen has a new menu",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "mnu-1d-deep",

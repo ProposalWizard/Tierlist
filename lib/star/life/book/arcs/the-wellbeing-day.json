@@ -22,6 +22,9 @@
    "ended(arc-the-dark-week:sunday-walks|he-spoke-up)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "physio",

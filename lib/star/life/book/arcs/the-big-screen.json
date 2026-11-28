@@ -24,6 +24,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.45
+ },
  "cast": [
   {
    "slot": "partner",
@@ -183,7 +187,8 @@
      }
     ]
    },
-   "hint": "The club offers you the big screen"
+   "hint": "The club offers you the big screen",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "bsc-1d-deep",

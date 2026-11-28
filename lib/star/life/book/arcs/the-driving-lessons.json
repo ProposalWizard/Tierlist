@@ -23,6 +23,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.55
+ },
  "cast": [
   {
    "slot": "brother",
@@ -210,7 +214,8 @@
      }
     ]
    },
-   "hint": "Your brother wants a lesson"
+   "hint": "Your brother wants a lesson",
+   "cutscene": "cs-doorstep"
   },
   {
    "id": "drv3-2-test",

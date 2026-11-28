@@ -73,6 +73,61 @@ The ending check fails otherwise (Harry, 28 Nov 2026: "endings need to have effe
 - The soak's reach pass (`scripts/soak/lifeSoak.mts`) plays extra careers whose names put a rare
   story and its whole chain in, so every ending is still seen in real play.
 
+### 0a2. Story shapes: how it opens, where its cut scenes fall, what unlocks its big moment (job L, 28 Nov 2026)
+
+Harry, 28 Nov: *"Some stories might happen right after a game, some might start from accepting a text, some
+might never have a cut scene until the ending, some may start mid cut scene, some might only prompt cut scenes
+if you get to the right point in conversations with people over x amount of years. Differentiation, depth and
+logic need to be at the forefront of this."*
+
+Every story has a `shape` (next to `start`). The checker fails a story with no shape, a shape its story does
+not fit, a gate that reads something nothing writes, and any shape on more than about a third of the book.
+`npx tsx scripts/life/shape-report.mts` prints the counts; `scripts/life/story-shapes.py` is the record of
+which story got which shape and applies them. Code: `lib/star/life/shapes.ts`.
+
+| shape | what it means | the rule the checker holds | one example |
+|---|---|---|---|
+| `after-match` · Straight off the pitch | opens the moment the whistle goes, because of the game | first beat only at `after-match`, or reads the game (`lastLost`, `lastWon`, `lastGoals`, `lastRating`) | You lost four-nil and a man in a home shirt is waiting by your car (`the-car-park`). |
+| `phone` · Pick up or it never happens | opens on a call or a text you can let ring | first beat a `phone-call` or `text-thread`, and `"ignored": "gone"` or `"back-worse"` | Your brother rings at ten at night, which he never does; let it ring and he rings back in a fortnight, colder (`brothers-trial`). |
+| `mid-scene` · Dropped in the middle | opens part-way through a cut scene already playing; the talk picks up mid-moment | first beat has a `cutscene`, and `"from"` (0 to 0.8, how far in) | Three-nil down at half time: you walk in as the tea hits the wall (`the-hairdryer`). |
+| `slow-burn` · Nothing big until the end | small talks over seasons, no cut scene at all until an ending | 3+ beats, one a season on; no cut scene on a beat, a reply or an outcome that does not end the story; at least one ending has one | A letter from your grandad's old team-mate, the funeral, then years on one scene at the end (`grandads-teammate`). |
+| `earned` · Years in the making | the big beat and its cut scenes wait until you have known a person long enough and they rate you; if you never earn it, the story closes quietly | a `gate` on a beat (not the first): reads `<slot>.known>=2` or more and `<slot>.bond` or `.respect`; `waitSeasons` 1-6; an `else` that ends the story one of its own ways and changes something | Den only hands you the ball bag after three seasons and a real bond, or if you kept your Thursdays (`hundred-balls`). |
+| `sequel` · Because of what you did | opens only because another story ended a certain way, or the world still remembers something | `start.when` reads `ended(...)`, `book(...)` or `since(...)` | The café and the van, because you put his name on the van (`the-cafe-and-the-van`). |
+| `big-day` · On the day | opens on a football day: the walk-out, the season's end, derby week, a trophy, a call-up | first beat at `walkout` or `season-end`, or `start.when` reads `derby`, `inTournament` or `just(...)` | Derby week, and your mural has been painted over in their colours (`derby-week`). |
+| `walk-up` · Someone comes to find you | a person walks up at training, turns up at your door, or finds you on the kerb outside | first beat a talk scene at `arrive:training`, `home:evening` or `leave:casino` | The groundsman's old dog is lying in the centre circle with the match ball (`the-groundsmans-dog`). |
+
+```json
+"shape": { "kind": "phone", "ignored": "back-worse" }
+"shape": { "kind": "mid-scene", "from": 0.5 }          (and "cutscene": "cs-dressing-room" on the first beat)
+"shape": { "kind": "earned", "gate": {
+  "beat": "b7-your-turn",
+  "needs": ["kitman.known>=3", "kitman.bond>=60 || kept(p-thursday)"],
+  "waitSeasons": 2,
+  "else": { "text": "{kitman.short} gave the ball bag to the academy coach in the end. He says he meant to ask you.",
+            "npc": [{ "slot": "kitman", "bond": -3 }], "remember": [{ "slot": "kitman", "tag": "never-got-close", "strength": 1 }],
+            "arc": { "end": "the-bag-moves-on" } } } }
+```
+
+**The words a gate reads** (they work in every condition, not only gates):
+- `<slot>.known>=3`: whole seasons since you first met that person (the people memory, `LifePerson.s`).
+- `<slot>.memories>=2`: how many memory lines they keep about you.
+- `<slot>.bond`, `<slot>.respect`, `<slot>.grudge`, `mem(<slot>,'tag')`: as before.
+- `kept(<promise id>)` / `broke(<promise id>)`: a promise from any story, kept or broken (the last 20).
+
+**What each shape does in play:**
+- `phone`: the first beat rings (`RingScreen.tsx`): **Answer** opens the talk. **Let it ring**: `gone` ends the
+  story the `let-it-ring` way at once (added to its endings; a turn-down, so a second one with the same person
+  costs more, `snubs.ts`); `back-worse` rings again 2-4 weeks on with them colder (bond down, a `let-it-ring`
+  memory, the talk starts on a low mood, "You let it ring last time"), and a second ignore is `gone`.
+- `mid-scene`: the first beat's cut scene starts `from` of the way in (`StoryCutscene` `startAt`), then the talk.
+- `earned`: the gated beat waits; its cut scenes wait with it. Once due, it waits `waitSeasons` more; still not
+  earned, `else` plays (a notice: "It never got that far") and the story ends. A story that already has its
+  ending just drops the unearned beat. Write the `else` ending as the one that means "you never got that close",
+  never one that contradicts a choice the player made: the else is only reached when the bond is low.
+- the other four are about when and why the story opens; the checker holds the trigger to it.
+
+When you write a new story, pick its shape first; it decides the first beat. No shape may pass a third of the book.
+
 ### 0b. How a story is kept in the save (`arcPack.ts`)
 
 - While it is open: a full record in `life.arcs[id]` (people, values, clocks, the weeks each

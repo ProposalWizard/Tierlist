@@ -25,6 +25,9 @@
    "age>=30"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "manager",

@@ -18,6 +18,7 @@
  *  - `questLog` and `bubblesFor` are what the phone and the round menu show:
  *    what is open, what is promised, what comes next (the Zelda lesson).
  */
+import { gateOf, ringsFirst } from "./shapes";
 import type { CareerState } from "../types";
 import type { ArcBeat, ArcEvent, ArcNotice, ArcOutcome, ArcRun, ArcVar, LifeArc, LifeChoice, LifeEvent, LifeMoment, LifeState, ObjectiveRun, TalkReply } from "./types";
 import { PEOPLE_CAP } from "./types";
@@ -103,7 +104,8 @@ export interface BeatLive {
   /** The beat's event with its variant applied (the old club's landline). */
   event: ArcEvent;
   cast: Record<string, string>;
-  stage: "invite" | "talk" | "card";
+  /** ring: a phone-shaped story's first call or text, before you pick up (shapes.ts, talk.ts ringAnswer). */
+  stage: "invite" | "talk" | "card" | "ring";
   node: string;
   /** The talk's running mood and the notes it keeps ("snapped"). */
   mood: number;
@@ -193,7 +195,9 @@ export function beatOpen(c: CareerState, arc: LifeArc, run: ArcRun, beat: ArcBea
   const ctx = arcCtx(c, arc.id, null, facts);
   // A beat that brings in somebody new (the kid, years on) needs him to exist.
   if (!castFor(c, arc, run, beat)) return false;
-  return allHold(beat.requires, ctx) && allHold(t.requires, ctx);
+  // Story shapes (job L): an earned beat waits until the people memory says you earned it.
+  const gate = gateOf(arc, beat.id);
+  return allHold(beat.requires, ctx) && allHold(t.requires, ctx) && (!gate || allHold(gate.needs, ctx));
 }
 
 /** The beat's people: the story's own, plus anyone it brings in (bound once, then kept). */
@@ -249,7 +253,8 @@ export function openBeat(c: CareerState, arcId: string, beatId: string): { caree
   for (const cl of arc.clocks) if (cl.startsAt === beat.id && run.k[cl.id] === undefined) run.k[cl.id] = 0;
   const career: CareerState = { ...c, life };
   const event = applyVariant(career, arcId, beat.event);
-  const stage: BeatLive["stage"] = event.entry?.kind === "invite" ? "invite" : event.talk ? "talk" : "card";
+  // Story shapes (job L): a phone story's first call rings first; you pick up or let it ring.
+  const stage: BeatLive["stage"] = ringsFirst(arc, beat) ? "ring" : event.entry?.kind === "invite" ? "invite" : event.talk ? "talk" : "card";
   const live: BeatLive = { arc: arcId, beat: beatId, event, cast, stage, node: "", mood: 0, said: [], tv: {}, made: [], round: 1, when, opened: now };
   if (event.talk) live.node = startNode(career, live);
   return { career, live };
@@ -326,6 +331,8 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
     }
     life.objs = keep;
   }
+  // 3b. Story shapes (job L): a big moment nobody earned in time closes its story the quiet way.
+  if (!opts.force) { c = { ...c, life }; c = gateDeadlines(c, (n) => notices.push(n), opts.rng); life = cloneLife(lifeOf(c)); }
   // 4. Season end: the clocks move.
   if (moment === "season-end") {
     for (const [id, run] of Object.entries(life.arcs ?? {})) {
@@ -441,6 +448,33 @@ function deliverEchoes(c: CareerState, life: LifeState, now: number, note: (n: A
   }
   if (keep.length) life.ech = keep;
   else delete life.ech;
+}
+
+/** Story shapes (job L): an earned beat that has waited `waitSeasons` past its due week without the
+ *  people memory saying you earned it plays its gate's `else` and the story closes. */
+function gateDeadlines(c0: CareerState, note: (n: ArcNotice) => void, rng: () => number): CareerState {
+  let c = c0;
+  const now = lifeWeek(c);
+  for (const [id, run] of Object.entries(lifeOf(c).arcs ?? {})) {
+    const arc = arcById(id);
+    const g = arc?.shape?.kind === "earned" ? arc.shape.gate : undefined;
+    if (!arc || !g || run.f[g.beat]?.length) continue;
+    const beat = beatOf(arc, g.beat);
+    const from = beat ? beatFrom(arc, run, beat) : null;
+    if (!beat || from === null || now < from + g.waitSeasons * LIFE_SEASON) continue;
+    if (allHold(g.needs, arcCtx(c, id))) continue;
+    // A story that already has its ending keeps it: the unearned beat it scheduled is simply dropped.
+    if (run.done) {
+      if (g.beat in run.s) { const life = cloneLife(lifeOf(c)); delete life.arcs![id].s[g.beat]; c = { ...c, life }; }
+      continue;
+    }
+    const opened = openBeat(c, id, beat.id);
+    if (!opened) continue;
+    const r = playEnding(opened.career, { ...opened.live, stage: "card" }, "@unearned", { rng }, { choice: { id: "@unearned", label: "", outcomes: [g.else] }, outs: [g.else] });
+    c = r.career;
+    note({ kind: "ignored", arc: id, title: "It never got that far", text: r.result.text, w: now, who: personInfo(c, run.cast[arc.owner] ?? "")?.short });
+  }
+  return c;
 }
 
 /** The day ends: a "today only" offer goes, and its ifIgnored ending plays. */

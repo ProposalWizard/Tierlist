@@ -23,6 +23,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "neighbour",

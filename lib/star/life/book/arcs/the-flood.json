@@ -25,6 +25,9 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -766,7 +769,6 @@
      3
     ]
    },
-   "cutscene": "cs-quiet-moment",
    "event": {
     "id": "arc-the-flood-cs-seen",
     "title": "The brown water",

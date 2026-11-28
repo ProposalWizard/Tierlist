@@ -23,6 +23,36 @@
    "age>=32"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "ylb-2",
+   "needs": [
+    "kid.known>=2",
+    "kid.bond>=42"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{kid.short} took your place in the end, and he never came to you about it.",
+    "npc": [
+     {
+      "slot": "kid",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kid",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "kept-it"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "kid",

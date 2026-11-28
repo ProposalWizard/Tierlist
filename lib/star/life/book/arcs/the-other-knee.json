@@ -21,6 +21,9 @@
    "ended(arc-the-long-way-back:back|never-quite)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "physio",

@@ -23,7 +23,8 @@ import type { CareerContext } from "@/lib/star/cutscene/types";
 
 const FADE_MS = 380;
 
-export default function StoryCutscene({ id, ctx, onDone, from, career }: { id: string; ctx: StorySceneCtx; onDone: () => void; from?: TalkFrame | null; career?: CareerContext }) {
+export default function StoryCutscene({ id, ctx, onDone, from, career, startAt }: { id: string; ctx: StorySceneCtx; onDone: () => void; from?: TalkFrame | null; career?: CareerContext;
+  /** Story shapes (job L): a mid-scene story drops you part-way in (0-1 of the scene's length). */ startAt?: number | null }) {
   const holder = useRef<HTMLDivElement>(null);
   const done = useRef(false);
   const [ov, setOv] = useState<Overlay | null>(null);
@@ -45,6 +46,7 @@ export default function StoryCutscene({ id, ctx, onDone, from, career }: { id: s
         const d = await createDirector(el, script, { career, camera: from ? "old" : undefined, onOverlay: (o) => setOv(o), onEnd: () => end() });
         if (dead) { d.dispose(); return; }
         dir = d;
+        if (startAt && startAt > 0 && startAt < 1) d.seek(startAt * d.duration);
         d.play();
         requestAnimationFrame(() => setShown(true));
       } catch (e) {

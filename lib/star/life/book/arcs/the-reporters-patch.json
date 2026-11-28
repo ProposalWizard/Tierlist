@@ -22,6 +22,9 @@
    "ended(arc-the-young-reporter:her-first)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "reporter",

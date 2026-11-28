@@ -22,6 +22,9 @@
    "ended(arc-the-best-man:the-speech|the-under-twelves)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "pal",

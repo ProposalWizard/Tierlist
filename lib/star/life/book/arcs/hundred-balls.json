@@ -11,6 +11,36 @@
    "age<=20"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "b7-your-turn",
+   "needs": [
+    "kitman.known>=3",
+    "kitman.bond>=60 || kept(p-thursday)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{kitman.short} gave the ball bag to the academy coach in the end. He says he meant to ask you.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-bag-moves-on"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "kitman",

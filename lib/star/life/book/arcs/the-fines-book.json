@@ -25,6 +25,10 @@
    "age<=22"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.45
+ },
  "cast": [
   {
    "slot": "capt",
@@ -199,7 +203,8 @@
      }
     ]
    },
-   "hint": "You're in the fines book"
+   "hint": "You're in the fines book",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "fnb-1d-deep",

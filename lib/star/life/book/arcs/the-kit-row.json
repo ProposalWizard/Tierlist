@@ -25,6 +25,10 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "capt",
@@ -200,7 +204,8 @@
      }
     ]
    },
-   "hint": "The new shirt sponsor is a problem"
+   "hint": "The new shirt sponsor is a problem",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "kit-2-launch",

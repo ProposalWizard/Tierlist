@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.55
+ },
  "cast": [
   {
    "slot": "mate",
@@ -182,7 +186,8 @@
      }
     ]
    },
-   "hint": "A team-mate wants a word"
+   "hint": "A team-mate wants a word",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "exx-1d-deep",

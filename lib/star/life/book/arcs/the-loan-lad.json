@@ -21,6 +21,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "kid",
@@ -307,7 +310,6 @@
      3
     ]
    },
-   "cutscene": "cs-drive-call",
    "event": {
     "id": "arc-the-loan-lad-cs-seen",
     "title": "The score",
