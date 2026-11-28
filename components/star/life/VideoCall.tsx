@@ -19,9 +19,11 @@ import LivePlace3D from "./LivePlace3D";
 const TalkWorld3D = dynamic(() => import("./TalkWorld3D"), { ssr: false });
 
 /** Where the caller is: family and friends at home (the garden set), the agent in an office, the club's people at the training ground. */
-function hisPlace(role: string): string {
+export function hisPlace(role: string): string {
   if (role === "agent" || role === "sponsor" || role === "chairman") return "club:office";
-  if (role === "teammate" || role === "kitman" || role === "coach" || role === "legend") return "training:corridor";
+  // (job P: "training:corridor" is the world kit's reception, which has no director set, so talk3dFor gave
+  // no picture at all for these four; the dressing room is a director set)
+  if (role === "teammate" || role === "kitman" || role === "coach" || role === "legend") return "club:dressing-room";
   return "home:garden";
 }
 

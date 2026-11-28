@@ -612,6 +612,12 @@ export const ADMIN_GUIDES = {
         ["Talk → cut scene (hand-over)", "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves. A stand-in handshake until the real cut scenes are in."],
         ["Left back: the tactics board", "Say yes and you really play left back next match."],
         ["A text, at home", "A letter / text reaching you: you in your 3D house with it."],
+        ["📱 Texts, in the car", "The story's texts on the 3D phone in your hand, pushed in big; his messages arrive one by one, you tap a reply bubble. Played in the car for the test."],
+        ["📱 Texts, on the sofa", "Your sister's texts on the 3D phone in your 3D house. \"Leave it on read\" is saying nothing."],
+        ["📞 A call", "It rings in your hand; Answer and it goes to your ear; the talk is a transcript on screen, your answers under it. \"Let it ring\" is saying nothing."],
+        ["🎥 FaceTime", "His live 3D picture on the phone's glass, big; the transcript under it."],
+        ["📰 A post on the feed", "The feed app: the post, then his message under it."],
+        ["📞 A call, in the car", "It rings in your hand in the car; Answer and you're on speaker."],
       ] },
       { group: "The phone (left)", items: [
         ["An answer", "Your reply. In 3D the camera turns to you once you answer."],
@@ -620,8 +626,8 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. A sample career, new each time the page loads."],
     inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
-    needs: ["A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
-    dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
+    needs: ["The phone beats (texts, calls, FaceTime, posts) never need 3D: without it the phone is the same, over a soft picture of where you are (lib/star/life/phoneScene.ts picks the kind; components/star/life/StoryPhone.tsx draws it; tests/star/lifePhone.mts). A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
+    dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; the story phone (texts, calls, FaceTime, posts on the 3D phone in your hand, job P) StoryPhone.tsx + lib/star/life/phoneScene.ts; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs, phone stills scripts/life/phone/phone-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
   },
   "/star-life-dev": {
     title: "Living world",

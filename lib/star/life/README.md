@@ -257,6 +257,17 @@ Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It
   the compound's grounds / canteen / reception / gym, or your car (Drive3D). Never a flat drawn scene:
   `tests/star/lifePlaces.mts` fails on one, and on a place word with no row. A new place word needs a row.
 - A cut scene can follow a 3D talk in the same scene: `talk3d.ts withCutScene` (job I writes the cut scenes).
+- **Phone beats play on the 3D phone in your hand** (job P, Harry 28 Nov: "Why is the phone stuff a
+  screen?"). `phoneScene.ts` reads each beat's template, stage and words: `text` (the messages app,
+  bubbles one by one, reply bubbles, "Leave it on read" = say nothing), `call` (it rings, Answer, the
+  phone goes to your ear, a transcript on screen; "Let it ring" = say nothing), `video` (FaceTime: his
+  live 3D picture on the glass), `feed` (a post, then a message under it), `radio`, or none (a letter, a
+  parcel, someone in the room: the 3D place shows it; the list is in `NOT_PHONE`). Drawn by
+  `components/star/life/StoryPhone.tsx` over you alone in your 3D place (`whereYouAre`); the hand and
+  glass are the house phone's (`phone3dGlass.ts`), pushed in so message text reads at 18-20px.
+  The phone's name and face is whoever the words say rings or texts. Words are never changed:
+  `tests/star/lifePhone.mts` fails if a phone beat could reach a flat card or a word is lost.
+  Stills: `scripts/life/phone/phone-shots.mjs` → `docs/plans/story-world-shots/P-*.webp`.
 ### 6. The story world's words (job B, 28 Nov 2026; `docs/plans/STORY_WORLD_PLAN.md` parts 1-4)
 
 Every word below works in `start.when`, a beat's `requires`, a reply's `requires`, an outcome's
