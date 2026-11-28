@@ -4,6 +4,7 @@ import OtherDeviceBanner from "@/components/star/OtherDeviceBanner";
 import GameFullScreen from "@/components/star/GameFullScreen";
 import ConfirmHost from "@/components/star/ConfirmHost";
 import LagTestHost from "@/components/star/LagTest";
+import SpeedTestHost from "@/components/star/SpeedTestHost";
 
 export const metadata: Metadata = {
   title: "Road to the Golden Ball",
@@ -31,6 +32,8 @@ export default function StarDevLayout({ children }: { children: React.ReactNode 
       <ConfirmHost />
       {/* The Lag test's pill (Settings → 🛠 Dev → Lag test, or ?lagtest=1): nothing until opened. */}
       <LagTestHost />
+      {/* The speed test (Settings → 🛠 Dev, the admin tab, ?speedtest=free): loads nothing until started. */}
+      <SpeedTestHost />
     </>
   );
 }
