@@ -326,7 +326,8 @@
          "set": {
           "sent": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "if": "!arc.swan=='refused'",
@@ -352,7 +353,8 @@
          "set": {
           "sent": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "Your mum gets one first, on napkin six. She's unbearable for the rest of the night.",
@@ -373,7 +375,8 @@
          "set": {
           "sent": 0
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -394,7 +397,8 @@
          "set": {
           "sent": 2
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -423,7 +427,8 @@
         },
         "promiseBroken": [
          "p-swan"
-        ]
+        ],
+        "cutscene": "cs-quiet-moment"
        },
        {
         "text": "She folds one on her own after you've gone. You find it on the windowsill next week.",
@@ -437,7 +442,8 @@
          "set": {
           "sent": 0
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ]
      }

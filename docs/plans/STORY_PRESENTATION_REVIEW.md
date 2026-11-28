@@ -7,6 +7,19 @@ Later: *"Starting to look better already, just needs everything to be in FULL 3D
 **The rule from now on: no flat drawn scene anywhere.** Every scene is a real 3D place. A place with
 no 3D yet is put on a list with what it needs. It is never drawn flat.
 
+**Where it stands (28 Nov, after jobs H, I and C2 were merged into this branch, with the newest 3D world):**
+
+| Check | Result | How |
+|---|---|---|
+| Flat drawn scenes | **0 of 839** | measured: `scene-map.mjs --flat lib/star/life/places.ts` |
+| Scenes in a real game area / on a director set / waiting for a 3D place | **641 (76%) / 99 (12%) / 99 (12%)** | measured: `scene-map.mjs` |
+| Cut scene rule (part 3, point 5) | **passes**: 0 stories under 2 cut scenes, 0 without an answer that branches, 60 standalone cut-scene beats (60 needed) | measured: `cutscene-check.mts` |
+| Tone words | **passes**: the story checker fails any tone with no colour | measured: `story-check-quick.mts` |
+
+Part 1 is the review of what the game showed BEFORE H and I. It is kept as the starting point.
+The numbers above are measured from the story files. The 95 new cut-scene tags and the 3 new
+standalone beats (part 3, point 5) were NOT seen played: no stills were taken of them.
+
 Stories are still OFF in real careers. Nobody has seen any of this on a phone. All pictures here are
 from a headless browser at phone size (390 x 844) with a software 3D renderer, so 3D looks softer and
 slower than on a phone.
@@ -26,7 +39,7 @@ and graded every picture by eye. Contact sheets: `sample-sheet-1.webp`, `-2`, `-
 | 2 | Scenes that show **a person** standing in the place | **0 of 107**. A name tag floats over empty scenery. 8 show a small drawn head, 8 an emoji in a purple circle (phone calls) | seen |
 | 3 | Scenes that are **3D** | **0 of 107** | seen |
 | 4 | Scenes in **a real game area** (the compound, the house, the gym, the car …) | **0 of 107** | seen |
-| 5 | Scenes with **a cut scene** | **0 of 107**. Across the whole book: 0 of 216 stories, 0 of 703 beats have one | seen + counted |
+| 5 | Scenes with **a cut scene** | **0 of 107**. Across the whole book: 0 of 216 stories, 0 of 703 beats have one. (Now, after job I: 775 cut-scene moments in all 237 stories; counted, not seen) | seen + counted |
 
 The other looks: stadium at night 8, the dial screen's green strip 8, the chalk door 1.
 The tree is shown for a car radio, a hotel at 2 am, a car park in the rain, a café, the stairs.
@@ -57,7 +70,9 @@ the ones the machine could not take).
 | 4 | **Gym** (club gym, and a home gym at every house level, new today) | `area-gym3d.webp`, `area-home-gym-villa.webp` | Club gym: one team-mate on a treadmill, not tappable. Home gyms: nobody | No | A second person; a talk spot |
 | 5 | **Your house (Home3D)**: rooms, lobbies and the real front door (new today) | `area-home3d.webp` | 1-4 team-mates; day visitors (mate, chef, cleaner); a phone-call step | Tap a person: a card. Sofa seats. Day, night, morning light | Family people; a talk camera; a chosen person at the door |
 | 6 | **Garden3D** | `area-garden3d.webp` | 3 team-mates on the bench, your horse | Only a strip of faces | Tap-to-talk; a talk camera |
-| 7 | **Drive3D / the drive to training** | `area-drive3d.webp`, `area-drive3d-call.webp` | Nobody in the car; a fan at a crossing | **Yes for calls**: agent / team-mate calls on the dash, yes/no saved as a memory | A passenger seat for talks; a FaceTime picture on the dash |
+| 7 | **Drive3D / the drive to training** (now on real English streets: the neighbourhood, `lib/star/neighbourhood/`) | `area-drive3d.webp`, `area-drive3d-call.webp` | Nobody in the car; a fan at a crossing | **Yes for calls**: agent / team-mate calls on the dash; job H's video calls ring over the drive | A passenger seat for talks; a cabin to sit in (job I's drive cut scenes use their own car inside) |
+| 7b | **Transition clips** (new, 28 Nov): garden to your car, out at your bay, through your front door (`lib/star/transitions/plan.ts`, `cutscene/transitionSets.ts`) | `/star-transitions-dev` | You, your own car, clothes and house | Cut scenes only. Job I plays the doorstep at your own front door and the car park with your real car and its door | Off in the career (Settings → Transition clips) |
+| 7c | **World map** (new, 28 Nov): area types, the map along the drive, the backdrop hook (`neighbourhood/worldMap.ts`, `docs/plans/WORLD_MAP_PLAN_2026-11-28.md`) | — | — | No | The hook to put a story's café, park pitch or away ground on the map (part 5, piece 6) |
 | 8 | **Office3D** (the manager) | `area-office3d.webp` | The manager, sitting | **Yes: the one real live 3D talk.** The camera cuts to whoever talks | Only this room; other people |
 | 9 | **Signing scene** | `area-signing3d.webp` | The manager | Same as the office | Other places |
 | 10 | **Street3D** | `area-street3d.webp` | 1-6 random walkers | No | Tap-to-talk; a named person |
@@ -93,13 +108,14 @@ the ones the machine could not take).
    5. **Cut scene:** the director, same place, same people, the camera takes over.
 2. **Scenes flow into each other:**
    - a talk turns into a cut scene at its key moment (no cut to black);
-   - a cut scene can **stop and open an optional talk**: tap to speak, or let it play on. Each
-     answer can lead to a **different** cut scene;
+   - a cut scene can **stop and hand back to an optional live talk**: tap to speak, or let it play
+     on. The talk is the live 3D talk (kind 1), never words inside the cut scene. Each answer can lead
+     to a **different** cut scene;
    - a cut scene can **start on its own** from a game moment (you park at training, a goal in the
      23rd minute, the walk-out).
 3. **Which area each kind of beat uses:**
 
-| Place word in the story | 3D area | Count (all 703 beats) |
+| Place word in the story | 3D area | Count (703 beats, before C2; all 836 now: part 6) |
 |---|---|---|
 | `training:*`, `compound:pitch-*`, `club:pitch-two` | The compound grounds | 148 |
 | `*:car-park`, `*:gate` | The compound car park (the drive arrives here) | 60 |
@@ -126,6 +142,22 @@ the ones the machine could not take).
    - weather: a rain roll for outdoor scenes in autumn and winter (needs rain in the walk-around places);
    - who is around: the compound's routines keep team-mates walking past; the canteen has its three
      eaters; the house has its visitors.
+5. **The cut scene rules** (Harry, 28 Nov; job I's `docs/plans/CUTSCENE_MOMENTS.md`, checked by
+   `npx tsx scripts/life/cutscene-check.mts`):
+   - a talk is a live 3D scene. **A cut scene is never a conversation**;
+   - every story has **at least 2** cut scenes ("even if that's a cut scene of you driving whilst on
+     the phone");
+   - every story with choices has **one decision where 2 or more answers each lead to a DIFFERENT
+     cut scene**;
+   - **at least 1 story in 4** has a standalone cut-scene beat, with no talk, started by a game moment;
+   - a cut scene plays in the 3D world build's own place where one exists (the compound canteen, your
+     front door, your real car), never a copy;
+   - never change story text to fit a cut scene. Tag the moment instead.
+
+   Job C2's 21 new stories came in with no cut scenes. This job tagged them (job I's word tagger, then
+   each of the 92 tags read and 70 corrected by hand: a lap of honour had "a doorstep visit", a shirt
+   swap on the halfway line had "the kit room") and added 3 standalone beats (the kit man's goodbye,
+   your last derby, the last away trip) to reach 60.
 
 ---
 
@@ -172,7 +204,18 @@ Each row is one scene. "Area" pictures are from part 2.
 
 ## 5. The build plan
 
-### 5a. What H, I and E already cover (read from their worktrees, read-only)
+### 5a. What H, I and E already cover
+
+**Update, 28 Nov afternoon:** H and I are finished and merged into Harry (and into this branch). H:
+every story talk in full 3D on the newest 3D world, video calls ring over your real 3D place then show
+the caller in his, house talks over your shoulder, and the tone check. I: cut scenes in the 3D world's
+own places (the compound canteen, your front door, your real car and its door). So of the "must change"
+list below: H (1) to (2) are done in `places.ts` (0 flat, real areas first); I (1) is done for the
+canteen, the doorstep and the car park, and still open for the lounge, the pub, the street and the car
+inside. Still not built by anyone: the camera variety rule (H 3), game screens opening from their 3D
+object (H 4), and the cut scene that stops for an optional talk (I 2).
+
+The table as first written (read from their worktrees, read-only):
 
 | Job | Has built (WIP) | Fits the target? | What must change |
 |---|---|---|---|
@@ -182,10 +225,14 @@ Each row is one scene. "Area" pictures are from part 2.
 
 ### 5b. The pieces, in order
 
+Done (28 Nov): 1 (area part; camera and time of day still open), 2, 5 (calls and FaceTime ring in
+your place; no phone-in-hand clip yet), 8 (canteen, doorstep, car park), and the cut scene rule
+(part 3, point 5) over the whole book.
+
 | # | Piece | Size | Who |
 |---|---|---|---|
-| 1 | **The scene map in the game**: every beat → scene kind + area + camera + time of day, from the place word and the beat kind (this job's `scripts/life/review/scene-map.mjs` is the first version; H's `places.ts` is the game's). One table | S (1 day) | H |
-| 2 | **The check in the tests**: fails on any flat scene, prints scenes per 3D area and the NEEDS list (this job's script; H's `tests/star/lifePlaces.mts` does the same) | S (½ day) | H |
+| 1 | **The scene map in the game**: every beat → scene kind + area + camera + time of day, from the place word and the beat kind (this job's `scripts/life/review/scene-map.mjs` is the first version; H's `places.ts` is the game's). One table | S (1 day) | H. **Area: done.** Camera + time of day: open |
+| 2 | **The check in the tests**: fails on any flat scene, prints scenes per 3D area and the NEEDS list (this job's script; H's `tests/star/lifePlaces.mts` does the same) | S (½ day) | H. **Done** |
 | 3 | **A talk stage for any walk-around place**: lift Office3D's two-person camera (talk / reply shots, who-looks-at-whom) into one helper the compound, the canteen, reception, the house, the gym and the garden can all call at a spot | M (2-3 days) | needs the compound and house owners' OK: their files are imported, not edited |
 | 4 | **"Put this person at this spot"**: a hook in the world kit so a story places Den on pitch two or mum at your front door | S-M (1-2 days) | the 3D world chat |
 | 5 | **Phone in your 3D place**: the phone over the live 3D place you are in, a phone-in-hand clip, the caller in his own place on FaceTime | M (2 days) | H (video calls started) |
@@ -216,10 +263,16 @@ Each row is one scene. "Area" pictures are from part 2.
 
 ## 6. The check, and what this job could not do
 
-- `node scripts/life/review/scene-map.mjs` — every scene's kind, area, time and camera. **0 flat scenes,
-  549 of 703 in real game areas (78%), 72 on director sets (10%), 82 waiting for a 3D place (12%).**
-- `--flat <places.ts>` checks a place table: job H's earlier table **fails with 203 flat scenes**;
-  H's newest WIP table **passes with 0**. `--strict` also fails while any NEEDS place is left.
+- `node scripts/life/review/scene-map.mjs` — every scene's kind, area, time and camera. Now (839
+  scenes, 237 stories, after C2 and the 3 new standalone beats): **0 flat scenes, 641 in real game
+  areas (76%), 99 on director sets (12%), 99 waiting for a 3D place (12%)**. The 99: kit/physio room
+  45, café 14, hotel 11, park pitch 8, team coach 8, away ground 4, yard 3, studio 2, hall 2, ward 2.
+  (Before C2: 549 of 703, 78%.)
+- `--flat lib/star/life/places.ts` checks the game's own place table (H, merged): **0 flat**. H's
+  earlier table failed with 203. `--strict` also fails while any NEEDS place is left.
+- `npx tsx scripts/life/cutscene-check.mts`: 0 / 0 / 60 of 60 (part 3, point 5).
+- `npx tsx scripts/life/story-check-quick.mts`: clean, with H's tone check (a tone the game has no
+  colour for fails the check, so it can never crash the story player again).
 - Area pictures: the machine is shared with other jobs and ran out of memory several times; the
   heaviest places were shot at 1x pixels and scaled up when 2x crashed. Any `area-*.webp` missing from
   the folder could not be taken; open its test page from part 2.
