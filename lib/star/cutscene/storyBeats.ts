@@ -15,7 +15,7 @@
  *
  * The library (which id is which kind, what it fits) is storyScenes.ts.
  */
-import { FRONT_DOORS, WALL_T } from "../transitions/plan";
+import { CAR_FIT, FRONT_DOORS, WALL_T } from "../transitions/plan";
 import type { CastMember, EventKind, PropSpec, Role, Target, Track, Vec3 } from "./types";
 import type { BeatCtx, BeatDef, BeatOut, ShotIntent } from "./beats";
 import type { Story } from "./story";
@@ -113,8 +113,8 @@ export const carParkBeat = def("story-car-park-arrive", ["story-car-park"], ["tr
   const you = c.ids.you, other = c.ids.other;
   const d = 5.2;
   const tr: Track[] = [
-    { type: "place", actor: you, at: t, to: [3.4, 0, -2.3], yaw: 200 },
-    { type: "prop", prop: "bag", at: t, action: "attach", actor: you, hand: "R" },
+    { type: "place", actor: you, at: t, to: [3.3, 0, -1.9], yaw: 200 },
+    { type: "prop", prop: "bag", at: t, action: "attach", actor: you, hand: "R", dur: 0.01 },
     { type: "move", actor: you, at: t + 0.5, dur: 3.9, path: [[1.6, 0, -0.2], [0.5, 0, 1.2]], gait: c.valence < 0 ? "walk-sad" : "walk", ease: 0.3 },
     { type: "face", actor: you, at: t, expression: performFor(c.ev.emotion, 0.5, c.valence).face, amount: 0.6 },
     ...whereCaption(c, t),
@@ -126,7 +126,9 @@ export const carParkBeat = def("story-car-park-arrive", ["story-car-park"], ["tr
   );
   return {
     name: "The car park", act: "setup", dur: d, tracks: tr,
-    props: [{ id: "car", kind: "car", at: CAR_AT, yaw: 90 }, { id: "bag", kind: "bag" }],
+    // your real car (the transition clips' prop) and its driver's door, shut: the door is its own piece on its
+    // hinge (car-local [-width/2, 0, door.z0], turned with the car's 90°)
+    props: [{ id: "car", kind: "car", at: CAR_AT, yaw: 90, label: "hatch" }, { id: "cdoor", kind: "car-door", at: [CAR_AT[0] + CAR_FIT.hatch.door.z0, 0, CAR_AT[2] + CAR_FIT.hatch.width / 2], yaw: 90, label: "hatch" }, { id: "bag", kind: "bag" }],
     shots: [
       { at: t, dur: 1.9, purpose: "establish", subject: Y(c), weight: 1, name: "Pulls in", hint: { preset: "wide", yaw: 200, lens: 26 } },
       { at: t + 1.9, dur: 1.8, purpose: "follow", subject: Y(c), weight: 0.8, name: "Across to the pitches", hint: { preset: "medium-wide", move: "follow" } },
@@ -179,8 +181,8 @@ export const sofaBeat = def("story-sofa-text", ["story-sofa"], ["lounge"], "mome
     props: [{ id: "phone", kind: "phone" }],
     tracks: [
       { type: "clip", actor: you, at: 0, clip: "sit" },
-      { type: "prop", prop: "phone", at: t, action: "attach", actor: you, hand: "R" },
-      { type: "reach", actor: you, hand: "R", at: t, dur: 1.6 + read, target: { actor: you, local: [-0.08, 1.0, 0.36] }, along: [0.2, 0.9, 0.2], palm: [0, 0.2, -1], grip: "grip", blendIn: 0.3, blendOut: 0.6 },
+      { type: "prop", prop: "phone", at: t, action: "attach", actor: you, hand: "R", dur: 0.01 },
+      { type: "reach", actor: you, hand: "R", at: t, dur: 1.6 + read, target: { actor: you, local: [-0.08, 0.74, 0.36] }, along: [0.2, 0.9, 0.2], palm: [0, 0.2, -1], grip: "grip", blendIn: 0.3, blendOut: 0.6 },
       { type: "reach", actor: you, hand: "L", at: t, dur: d + 1, target: { actor: you, local: [0.2, 0.62, 0.32] }, along: [-0.2, -0.2, 1], palm: [0, -1, 0], blendIn: 0 },
       { type: "look", actor: you, at: t + 0.4, dur: 1.2 + read, target: { prop: "phone" }, amount: 0.95 },
       { type: "look", actor: you, at: t + 1.6 + read, dur: 1.8, target: { mark: "tv" }, amount: 0.7 },
@@ -308,10 +310,12 @@ export const handOverBeat: BeatDef = {
     const d = shirt ? 6.2 : 5.6;
     const perf = performFor(c.ev.emotion, c.ev.intensity ?? 0.6, c.valence);
     const tr: Track[] = [
-      { type: "prop", prop: item, at: t, action: "attach", actor: other, hand: "R" },
+      { type: "prop", prop: item, at: t, action: "attach", actor: other, hand: "R", dur: 0.01 },
       { type: "reach", actor: other, hand: "R", at: t, dur: 1.9, target: { actor: you, local: [-0.12, 1.05, 0.38] }, grip: "grip", palm: [0, 1, 0], along: [0, 0, 1], blendIn: 0.6, blendOut: 0.4 },
       { type: "reach", actor: you, hand: "R", at: t + 0.7, dur: 1.6, target: { actor: you, local: [-0.12, 1.02, 0.36] }, grip: "grip", palm: [0, 1, 0], along: [0, 0, 1], blendIn: 0.5, blendOut: 0.3 },
-      { type: "prop", prop: item, at: t + 1.5, action: "attach", actor: you, hand: "R" },
+      // from his hand straight into yours (the two hands are together here): an attach eases in from the
+      // prop's resting place, which for a held thing is nowhere (under the floor), and the insert is aimed then
+      { type: "prop", prop: item, at: t + 1.5, action: "attach", actor: you, hand: "R", dur: 0.01 },
       { type: "look", actor: you, at: t + 0.6, dur: 2.2, target: { prop: item }, amount: 0.95 },
       { type: "look", actor: you, at: t + 2.8, dur: d - 2.8, target: { actor: other, part: "eyes" }, amount: 0.9 },
       { type: "face", actor: you, at: t + 1.6, expression: perf.face === "elated" ? "smile" : perf.face, amount: 0.9 },

@@ -11,7 +11,7 @@ import type { LocationId, Vec3 } from "./types";
 import type { StyleKit } from "../style3d/kit";
 import type { Quality3d } from "../three3d/quality";
 import { buildStadium, type Stadium } from "../style3d/stadium";
-import { DESK, PRESS_DESK_TOP, PRESS_SEATS, PRESS_SEAT_TOP, PRESS_SEAT_LIFT, CAR, SOFA_TOP } from "./presets/locations";
+import { DESK, PRESS_DESK_TOP, PRESS_SEATS, PRESS_SEAT_TOP, PRESS_SEAT_LIFT, CAR, SOFA_TOP, SOFA_FRONT } from "./presets/locations";
 import { rng } from "./math";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -384,8 +384,9 @@ export function buildSet(T: any, kit: StyleKit, tier: Quality3d, id: LocationId,
     for (const sd of [-1, 1]) plane(FRONT - BACK, H, sd * W, H / 2, (FRONT + BACK) / 2, 0, -sd * Math.PI / 2, wall);
     plane(W * 2, FRONT - BACK, 0, H, (FRONT + BACK) / 2, Math.PI / 2, 0, mat("#efe8dc"));
     // the sofa: three cushions, arms, a back
-    for (const x of [-0.42, 0.52]) seat(x, -1.45, 0, SOFA_TOP, fabric, 0.5, 0.92);
-    for (const sd of [-1, 1]) box(0.2, 0.72, 0.8, 0.05 + sd * 1.06, 0.36, -1.45, fabric);
+    // each seat's front edge SOFA_FRONT in front of the sitter's mark (z -1.45): seat() puts its front 0.33 ahead of its origin
+    for (const x of [-0.42, 0.52]) seat(x, -1.45 + SOFA_FRONT - 0.33, 0, SOFA_TOP, fabric, 0.5, 0.92);
+    for (const sd of [-1, 1]) box(0.2, 0.62, 0.8, 0.05 + sd * 1.06, 0.31, -1.55, fabric);
     // coffee table with a mug and the remote
     box(1.4, 0.05, 0.4, 0.15, 0.4, -0.42, wood);
     for (const [x, z] of [[-0.5, -0.58], [0.8, -0.58], [-0.5, -0.26], [0.8, -0.26]] as const) box(0.04, 0.38, 0.04, x, 0.19, z, wood);

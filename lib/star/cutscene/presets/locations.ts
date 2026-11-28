@@ -52,8 +52,13 @@ export const SEAT_Z = 0.72;
 export const CAR = { driverX: -0.36, wheelY: 0.9, wheelZ: 0.44, dashTop: 0.92, dashZ: 0.78, seatTop: 0.56 };
 /** The open-top bus (job I): length, width, the top deck's floor height. */
 export const BUS = { l: 10.4, w: 2.5, deck: 2.25 };
-/** The lounge sofa's seat top (the office chair's height, so the sit clip fits). */
-export const SOFA_TOP = 0.56;
+/**
+ * The lounge sofa's seat top: the compound canteen's measured chair (world3d/roomsPlan.ts CANTEEN.seatY), the
+ * same people and sit clip. At the office chair's 0.56 the sitter sank 15 cm into the cushions (seen 28 Nov).
+ */
+export const SOFA_TOP = 0.46;
+/** From the sitter's mark (his hips) to the seat's front edge: the canteen's CHAIR_FRONT, the thighs clear it. */
+export const SOFA_FRONT = 0.17;
 /**
  * THE PRESS ROOM'S SEATS (20 Nov 2026: the reporters were capsules). Three rows of seven chairs facing the
  * desk, [x, z] of each seat; the seat's top PRESS_SEAT_TOP. Row 1's third chair is the one the reporter

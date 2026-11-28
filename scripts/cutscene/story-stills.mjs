@@ -15,6 +15,8 @@ for (const [k, list] of byFixture) {
   const [fixture, cam] = k.split("|");
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   page.on("pageerror", (e) => console.log("pageerror", fixture, e.message));
+  // no cookie banner over the still (the choice "no", as a visitor who said no thanks)
+  await page.addInitScript(() => { try { localStorage.setItem("kib-cookie-consent", "no"); } catch {} });
   try {
     await page.goto(`${base}/star-3d-bench-dev/scene?scene=director&fixture=${fixture}&cam=${cam}&clean=1`, { waitUntil: "load", timeout: 240000 });
     await page.waitForFunction(() => window.__frameStep && window.__styleReady !== false, null, { timeout: 300000 });

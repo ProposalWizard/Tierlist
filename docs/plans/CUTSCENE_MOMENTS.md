@@ -132,6 +132,21 @@ The live talk is a script on the same director and sets as the cut scenes, so th
 
 - ids and words: `lib/star/cutscene/storySceneIds.ts` (the checker reads it)
 - the scenes: `lib/star/cutscene/storyScenes.ts` → `generateScript` → `storyBeats.ts` (beats + plans)
+- **Full 3D, and the 3D world build's own pieces where they exist** (Harry: "everything in FULL 3D"; "use
+  the most up-to-date 3D areas"). Every story cut scene is a real 3D scene on the director; nothing is a flat
+  drawing. Imported, never copied, never edited:
+  - the canteen is the compound's own canteen (`world3d/roomsPlace.ts buildRoom("canteen")`, its tables and
+    chairs from `roomsPlan.ts CANTEEN`): you sit beside him at its first table;
+  - the doorstep is your own front door, open into your hallway (the transition clips' `front-door` set and
+    `house-door` prop, `transitions/plan.ts FRONT_DOORS`);
+  - the car park's car is your real car from the drive with its driver's door (the `car` + `car-door` props,
+    `cutscene/carProp.ts`).
+  - Still the cut scenes' own 3D rooms (gaps): **the living room** (`lounge`, the sofa and the text) — the
+    house's real lounge (`home3d/livingRooms.ts buildLivingLounge`) needs the house furniture file loaded and
+    the sofa's seat worked out from the house plan before the scene plays; the set can now wait for a load
+    (`setReady`, from the transition sets), so this is the next step. **The pub** and **the street** (the
+    parade, the statue) have no 3D world version yet. **The drive** (`car`) is the cut scenes' own car
+    interior; the drive's car (`drive3d`) has no cabin to sit in yet.
 - new sets: car, lounge, canteen, pub, street (`presets/locations.ts`, `locations3d.ts`); new props: car,
   bus, statue, sheet, frame, mug, watch (`props3d.ts`)
 - the Scene Editor and the 3D Area list them (`sceneList.ts`, "Story: …"); the bench plays one with

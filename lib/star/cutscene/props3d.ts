@@ -302,7 +302,8 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
     return { ...base, handles: { grip: [0, 0.08, 0] } };
   }
   if (k === "bag") {
-    mesh(new T.BoxGeometry(0.5, 0.26, 0.24), mat(spec.color ?? "#1f2433", { rough: 0.6 }), 0, -0.2, 0);
+    // carried at the side: its length along the grip's own z, so it hangs along the leg, not across it
+    mesh(new T.BoxGeometry(0.24, 0.26, 0.5), mat(spec.color ?? "#1f2433", { rough: 0.6 }), 0, -0.2, 0);
     return { ...base, grip: "grip", handles: { grip: [0, 0, 0] } };
   }
   if (k === "armband") {
