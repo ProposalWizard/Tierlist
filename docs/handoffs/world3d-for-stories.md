@@ -46,3 +46,17 @@ each frame for her hair. Roles: mum, nan, partner, sister, physio, canteen, repo
 neighbour, fan, doctor. Job N's physio room and café can cast her today. The one-line hooks for the
 cut-scene casting and the story talks (not made, the owners' call): `docs/plans/story-world-shots/M-hooks.md`.
 Nothing in world3d, people3d or presets was edited.
+
+## From job S (28 Nov 2026): key items and the two rooms they open, in new files
+
+- Two more story places on job N's kit (`lib/star/world3d/storyPlaces/legendsRoom.ts`, plans in `plan.ts`
+  OLD_ROOM / LOUNGE): **the old club room** (a strip of corridor and a locked door, then the honours board,
+  the long table, the cabinet, the photographs) and **the legends' lounge** (the window on the pitch, the bar,
+  three tables). Each is an unlock (`old-club-room`, `legends-lounge`), opened by a key item
+  (`lib/star/life/keyItems.ts`). Under 100 draws, nothing to download.
+- Suggested joins (yours to say yes or no, nothing edited): the old club room as a door off reception
+  (`compound:corridor`, shown once `has(old-club-room)`); the lounge on a matchday at the stadium.
+- One small change in job N's `storyPlaces/scene.ts`: a story moment finds a person by role word
+  ("legend" finds "club:legend"). No world3d, people3d or presets file was edited.
+- Seen in the stills: a key-item 3D view that shares the one renderer must stop its loop only while it still
+  owns it (`isOwner()`); in development React mounts twice and the first copy's clean-up stopped the second's.

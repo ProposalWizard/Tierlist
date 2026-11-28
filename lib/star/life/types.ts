@@ -254,6 +254,9 @@ export interface LifeState {
   //    an old save has none of them and loads byte for byte. ──
   /** Unlocks (unlocks.ts): 3-letter codes joined by spaces, never trimmed. Read with unlocksOf / has(). */
   ul?: string;
+  /** KEY ITEMS (job S, keyItems.ts): when and where each key item came, who gave it, and whether it has
+   *  opened its thing: "code~week~club slug~giver id~u|-" joined by spaces. Never trimmed (3 keys: ~0.1 KB). */
+  ki?: string;
   /** The scrapbook (scrapbook.ts): what the world remembers about you, "code.week.strength" joined by
    *  spaces, 48 lines at most. Read with book('tag') / since('tag'). */
   sb?: string;
@@ -373,6 +376,9 @@ export interface ArcOutcome extends LifeOutcome {
   /** What a `give` is called and does, for the card ([name, line]); the kit man's bag has its own. */
   giveWords?: [string, string];
   unlock?: string;
+  /** KEY ITEMS (job S): use a key item from your pocket here: it opens its thing (keyItems.ts KEY_ITEMS
+   *  `opens`) and is marked used. The story must read has(<key>) or keyReady(<key>) to get here. */
+  useKey?: string;
   /** The scrapbook (job B): a line about you the whole world remembers, read later by book('tag') and
    *  since('tag'). A tag (strength 3, kept for good), or with a strength and an echo: a text from
    *  someone in the story, due a few seasons on. The tag must be in book/scrapbook.json. */

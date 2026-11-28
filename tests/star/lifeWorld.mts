@@ -52,9 +52,9 @@ const on = (c: CareerState, cond: string, life: LifeState = c.life ?? freshLife(
   const N = UL.UNLOCKS.length;
   check(N >= 43, `at least the 43 unlocks of job B (${N})`);
   const kinds = (k: string) => UL.UNLOCKS.filter((u) => u.kind === k).length;
-  check(kinds("place") >= 12 && kinds("cutscene") >= 7 && kinds("skill") >= 6 && kinds("item") >= 8 && kinds("mode") >= 10, "at least 12 places, 7 cut scenes, 6 skills, 8 items, 10 modes");
+  check(kinds("place") >= 12 && kinds("cutscene") >= 7 && kinds("skill") >= 6 && kinds("item") + kinds("key") >= 8 && kinds("mode") >= 10, "at least 12 places, 7 cut scenes, 6 skills, 8 items (key items count), 10 modes");
   check(new Set(UL.UNLOCKS.map((u) => u.id)).size === N && new Set(UL.UNLOCKS.map((u) => u.code)).size === N && UL.UNLOCKS.every((u) => /^[a-z0-9]{3}$/.test(u.code)), "ids and 3-letter codes all different");
-  check(UL.UNLOCKS.filter((u) => u.kind === "item").every((u) => !!UL.ITEM_WORDS[u.id]), "every item has its card words (ITEM_WORDS)");
+  check(UL.UNLOCKS.filter((u) => u.kind === "item" || u.kind === "key").every((u) => !!UL.ITEM_WORDS[u.id]), "every item and key item has its card words (ITEM_WORDS)");
   const life = freshLife();
   life.got = Array.from({ length: 30 }, (_, i) => `item:junk-${i}`);
   UL.grantUnlocks(life, UL.UNLOCKS.map((u) => u.id));

@@ -23,7 +23,7 @@ let fails = 0;
 const ok = (c: boolean, m: string) => { if (!c) { fails++; console.log("FAIL", m); } };
 
 // ── places ──
-const SEATS: Record<string, string[]> = { "physio-room": ["treatment-bed"], cafe: ["chair-0-e", "chair-0-w"], "hotel-room": ["bed-a", "bed-b"], "team-coach": ["row-3-w", "row-3-e", "row-8-e"] };
+const SEATS: Record<string, string[]> = { "physio-room": ["treatment-bed"], cafe: ["chair-0-e", "chair-0-w"], "hotel-room": ["bed-a", "bed-b"], "team-coach": ["row-3-w", "row-3-e", "row-8-e"], "legends-lounge": ["chair-0-w", "chair-0-e", "chair-1-w", "chair-1-e", "chair-2-w", "chair-2-e"] };
 for (const id of STORY_PLACE_IDS) {
   const p = STORY_PLACES[id];
   ok(Object.keys(p.spots).length >= 2 && !!p.spots.you, `${id}: has a spot for you and one for him`);

@@ -17,7 +17,10 @@
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
 import { bookTagsIn, endedIn, flagsIn, parseCond, promisesIn, slotsIn, tagsIn } from "./cond";
-import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
+import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCKS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
+import { KEY_BY_ID } from "./keyItems";
+import { STORY_PLACES } from "../world3d/storyPlaces/plan";
+import { momentById } from "../world3d/storyStage";
 import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
 import { SCRAPBOOK } from "./scrapbook";
 import type { StoryTier } from "./types";
@@ -472,7 +475,8 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (OLD_UNLOCK_WORDS[id]) { bad(where, `${field} "${id}" is an old word: write "${OLD_UNLOCK_WORDS[id]}" (unlocks.ts)`); continue; }
           const u = UNLOCK_BY_ID.get(id);
           if (!u) { bad(where, `${field} "${id}" is not in the unlocks list (lib/star/life/unlocks.ts)`); continue; }
-          if (field === "give" && u.kind !== "item") bad(where, `gives "${id}", which is a ${u.kind}, not an item: use "unlock"`);
+          if (field === "give" && u.kind !== "item" && u.kind !== "key") bad(where, `gives "${id}", which is a ${u.kind}, not an item: use "unlock"`);
+          if (field === "unlock" && u.kind === "key") bad(where, `unlocks "${id}", a key item: give it with "give" (it goes in your pocket)`);
           if (field === "give" && !o.giveWords) for (const m of Array.from((ITEM_WORDS[id] ?? []).join(" ").matchAll(/\{([a-z]+)\./g))) if (m[1] !== "you" && !slots.has(m[1])) bad(where, `gives "${id}", whose card names "${m[1]}", who is not in the cast`);
         }
       }
@@ -513,6 +517,56 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
       if (!made.has(id)) bad(`${arc.id}/promise ${id}`, "nothing the player picks ever makes it");
       if (p.due.weeks && !(p.due.weeks[0] >= 0 && p.due.weeks[1] >= p.due.weeks[0])) bad(`${arc.id}/promise ${id}`, "a deadline must be [from, to] weeks");
     }
+  }
+  out.push(...keyItemProblems(arcs));
+  return out;
+}
+
+/** Every condition a story has, as text (start, beats, replies, choices, outcomes, result rows). */
+function condsOf(arc: LifeArc): string[] {
+  const out: string[] = [...(arc.start?.when ?? [])];
+  for (const b of arc.beats) {
+    out.push(...(b.requires ?? []), ...(b.event.trigger.requires ?? []), ...(b.event.trigger.when ?? []));
+    for (const n of Object.values(b.event.talk?.nodes ?? {})) { for (const r of n.replies ?? []) out.push(...(r.requires ?? [])); for (const [c] of n.result ?? []) out.push(c); }
+    for (const ch of b.event.choices) out.push(...(ch.requires ?? []));
+  }
+  for (const { o } of allOutcomes(arc)) if (o.if) out.push(o.if);
+  return out;
+}
+
+/**
+ * KEY ITEMS (job S, keyItems.ts): every key must open something. A key (an unlock of kind "key") needs a row in
+ * KEY_ITEMS that opens a real unlock; some story must give it; a story opener must exist, read has(<key>) or
+ * keyReady(<key>) and use it (`"useKey"`); a place or pocket opener must name a story place (and a moment there).
+ */
+export function keyItemProblems(arcs: LifeArc[]): ArcProblem[] {
+  const out: ArcProblem[] = [];
+  const byId = new Map(arcs.map((a) => [a.id, a]));
+  const given = new Set<string>();
+  for (const a of arcs) for (const { o } of allOutcomes(a)) if (o.give) given.add(o.give);
+  for (const u of UNLOCKS.filter((x) => x.kind === "key")) {
+    const k = KEY_BY_ID.get(u.id);
+    if (!k) { out.push({ id: u.id, problem: "a key item that opens nothing: give it a row in lib/star/life/keyItems.ts KEY_ITEMS (every key must open something)" }); continue; }
+    const opens = UNLOCK_BY_ID.get(k.opens);
+    if (!opens || opens.kind === "key") out.push({ id: u.id, problem: `opens "${k.opens}", which is not an unlock it can open (unlocks.ts)` });
+    if (!given.has(u.id)) out.push({ id: u.id, problem: "no story gives this key item, so nobody can ever hold it" });
+    if (k.needs.unlock && !UNLOCK_BY_ID.has(k.needs.unlock)) out.push({ id: u.id, problem: `needs "${k.needs.unlock}", which is not in unlocks.ts` });
+    if (k.by.kind === "story") {
+      const a = byId.get(k.by.arc);
+      if (!a) { out.push({ id: u.id, problem: `is opened by the story "${k.by.arc}", which is not in the book` }); continue; }
+      const re = new RegExp(`\\b(has|keyReady)\\(${u.id}\\)`);
+      if (!condsOf(a).some((c) => re.test(c))) out.push({ id: u.id, problem: `${a.id} opens it but never checks has(${u.id}) or keyReady(${u.id})` });
+      if (!allOutcomes(a).some(({ o }) => o.useKey === u.id)) out.push({ id: u.id, problem: `${a.id} opens it but no outcome uses it ("useKey": "${u.id}")` });
+    } else {
+      if (!(k.by.place in STORY_PLACES)) out.push({ id: u.id, problem: `is opened in the place "${k.by.place}", which is not a story place (storyPlaces/plan.ts)` });
+      if (k.by.kind === "pocket") { const m = momentById(k.by.moment); if (!m || m.place !== k.by.place) out.push({ id: u.id, problem: `its moment "${k.by.moment}" is not a story moment in ${k.by.place} (storyStage.ts MOMENTS)` }); }
+    }
+  }
+  for (const a of arcs) for (const { where, o } of allOutcomes(a)) {
+    if (!o.useKey) continue;
+    if (UNLOCK_BY_ID.get(o.useKey)?.kind !== "key") { out.push({ id: a.id, problem: `${where}: uses "${o.useKey}", which is not a key item` }); continue; }
+    const re = new RegExp(`\\b(has|keyReady)\\(${o.useKey}\\)`);
+    if (!condsOf(a).some((c) => re.test(c))) out.push({ id: a.id, problem: `${where}: uses the key "${o.useKey}" but the story never checks has(${o.useKey}) or keyReady(${o.useKey})` });
   }
   return out;
 }

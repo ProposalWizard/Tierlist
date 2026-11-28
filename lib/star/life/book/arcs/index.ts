@@ -36,6 +36,7 @@ import a_kid_in_digs from "./kid-in-digs.json";
 import a_left_back from "./left-back.json";
 import a_legends_boots from "./legends-boots.json";
 import a_mums_season_ticket from "./mums-season-ticket.json";
+import a_the_old_club_room from "./the-old-club-room.json";
 import a_next_door from "./next-door.json";
 import a_number_nine from "./number-nine.json";
 import a_on_commentary from "./on-commentary.json";
@@ -553,4 +554,5 @@ export const STORY_ARCS: LifeArc[] = [
   a_your_grandad as unknown as LifeArc,
   a_your_last_derby as unknown as LifeArc,
   a_your_number_on_his_back as unknown as LifeArc,
+  a_the_old_club_room as unknown as LifeArc,
 ];

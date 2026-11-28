@@ -168,6 +168,63 @@ export const MOMENTS: StoryMoment[] = [
       { at: 5.6, do: "line", who: "fan", text: "Three weeks on a ladder. Go on, look up." },
     ],
   },
+  // ── job S (key items): the moment a key opens its place ──
+  {
+    id: "the-key-turns", place: "old-club-room", line: "The brass key: it fits the old club room. The door goes in, the lamps come up.",
+    cast: [{ id: "legend", name: "{legend}", title: "Club legend", spot: "corridor", role: "staff" }],
+    duration: 19.5,
+    steps: [
+      // the corridor, behind you: the old door, the brass plate
+      { at: 0, do: "shot", shot: "fixed", cam: [0.7, 1.62, 4.05], look: [0, 1.15, 2.6], fov: 52 },
+      { at: 0.4, do: "walk", who: "you", to: [0.05, 3.08], face: Math.PI },
+      { at: 2.4, do: "show", what: "key" },
+      // close on the lock as it turns
+      { at: 2.5, do: "shot", shot: "fixed", cam: [1.05, 1.28, 3.1], look: [0.4, 0.95, 2.6], fov: 48 },
+      { at: 4.0, do: "show", what: "unlock" },
+      // from inside the dark room: the door swings in, the corridor's light, then the lamps
+      { at: 4.3, do: "shot", shot: "fixed", cam: [1.9, 1.75, -2.9], look: [0, 1.2, 2.4], fov: 56 },
+      { at: 6.2, do: "walk", who: "you", to: "you" },
+      { at: 8.6, do: "walk", who: "legend", to: "board" },
+      // the two of them under the honours board, the fire lit, from beside the long table
+      { at: 13.0, do: "shot", shot: "fixed", cam: [2.7, 1.7, 0.4], look: [0.3, 1.25, -3.1], fov: 54 },
+      // turn him only once he is there (a turn stops a walk)
+      { at: 16.6, do: "face", who: "legend", to: "you" },
+      { at: 16.9, do: "line", who: "legend", text: "Forty years nobody's been in. It's yours as much as mine now." },
+    ],
+  },
+  {
+    id: "the-old-room", place: "old-club-room", line: "The old club room, opened: the honours board over the fire, the long table, the cabinet, the photographs.",
+    cast: [{ id: "legend", name: "{legend}", title: "Club legend", spot: "board", role: "staff" }],
+    duration: 9,
+    steps: [
+      // from the corner by the door: the whole room, him under the board
+      { at: 0, do: "shot", shot: "fixed", cam: [3.2, 2.15, 2.2], look: [-0.6, 1.0, -2.6], fov: 60 },
+      { at: 0.5, do: "walk", who: "you", to: "you" },
+      { at: 5.0, do: "shot", shot: "fixed", cam: [-2.6, 1.75, 1.6], look: [1.2, 1.3, -3.2], fov: 58 },
+      { at: 5.4, do: "face", who: "legend", to: "you" },
+    ],
+  },
+  {
+    id: "the-watch-at-the-door", place: "legends-lounge", line: "The stopped watch: the steward sees it on a matchday, and the old lads make room.",
+    cast: [
+      { id: "steward", name: "Steward", title: "Steward", spot: "steward", role: "staff" },
+      { id: "legend", name: "{legend}", title: "Club legend", spot: "table", role: "staff" },
+    ],
+    duration: 11,
+    steps: [
+      { at: 0, do: "shot", shot: "fixed", cam: [-2.2, 1.7, 3.6], look: [-0.5, 1.2, -2.5], fov: 56 },
+      { at: 0.3, do: "walk", who: "you", to: [-2.55, 2.2] },
+      { at: 1.6, do: "face", who: "steward", to: "you" },
+      // over the steward's shoulder from the lounge side: you at the door, him in his hi-vis
+      { at: 2.0, do: "shot", shot: "fixed", cam: [0.4, 1.7, 0.2], look: [-2.2, 1.35, 2.45], fov: 52 },
+      { at: 2.4, do: "line", who: "steward", text: "Twenty-three minutes. You'll be wanting his table." },
+      { at: 5.4, do: "walk", who: "you", to: [-0.7, -1.0] },
+      { at: 5.6, do: "shot", shot: "fixed", cam: [2.6, 1.6, 1.8], look: [-1.6, 0.9, -1.6], fov: 54 },
+      { at: 8.0, do: "show", what: "your-chair" },
+      // the brass plate on the back of the chair by the window
+      { at: 8.1, do: "shot", shot: "fixed", cam: [2.85, 1.05, -1.45], look: [1.86, 0.72, -2.0], fov: 44 },
+    ],
+  },
 ];
 
 export const momentById = (id: string) => MOMENTS.find((m) => m.id === id) ?? null;

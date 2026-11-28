@@ -29,6 +29,7 @@
 import type { LifeState, LifePerson } from "./types";
 import { runIn } from "./arcPack";
 import { ALL_CLUB_SLUGS, UNLOCK_BY_ID, unlocksOf } from "./unlocks";
+import { KEY_BY_ID, keyReady } from "./keyItems";
 import { COMP_SLUGS, isMilestone, justHolds } from "./milestones";
 import { SCRAPBOOK, bookHas, bookSince } from "./scrapbook";
 import { SEASON_PHASES, isSeasonPhase } from "./seasonShape";
@@ -149,6 +150,7 @@ type Atom =
   | { t: "won"; comp: string; op: Op; v: number }
   | { t: "wonAt"; comp: string; slug: string }
   | { t: "has"; id: string }
+  | { t: "keyReady"; id: string }
   | { t: "book"; tags: string[] }
   | { t: "since"; tag: string; op: Op; v: number }
   | { t: "just"; m: string }
@@ -261,6 +263,9 @@ function parseWorld(s: string, neg: boolean): AtomN | string | null {
   }
   m = /^has\(([a-z0-9-]+)\)$/.exec(s);
   if (m) return UNLOCK_BY_ID.has(m[1]) ? { neg, a: { t: "has", id: m[1] } } : `unknown unlock "${m[1]}" in "${s}" (the ids are in lib/star/life/unlocks.ts)`;
+  // KEY ITEMS (job S): a key in your pocket whose condition is met (keyItems.ts), e.g. keyReady(item-brass-key)
+  m = /^keyReady\(([a-z0-9-]+)\)$/.exec(s);
+  if (m) return KEY_BY_ID.has(m[1]) ? { neg, a: { t: "keyReady", id: m[1] } } : `unknown key item "${m[1]}" in "${s}" (the keys are in lib/star/life/keyItems.ts)`;
   m = /^book\((.+)\)$/.exec(s);
   if (m) {
     const tags = tagList(m[1]);
@@ -275,7 +280,7 @@ function parseWorld(s: string, neg: boolean): AtomN | string | null {
   if (m) return isSeasonPhase(m[1]) ? { neg, a: { t: "phase", p: m[1] } } : `unknown season phase "${m[1]}" in "${s}" (one of: ${SEASON_PHASES.join(", ")})`;
   m = /^just\(([a-z0-9:-]+)\)$/.exec(s);
   if (m) return isMilestone(m[1]) ? { neg, a: { t: "just", m: m[1] } } : `unknown milestone "${m[1]}" in "${s}" (birthday, star-level, new-club, first-call-up, call-up, trophy, trophy:<competition>, promoted, relegated)`;
-  if (/^(club|everClub|opponent|won|wonAt|has|book|since|just|phase)\b/.test(s) && !/^[a-zA-Z]+(>=|<=|==|>|<)/.test(s)) return `badly written story-world condition "${s}"`;
+  if (/^(club|everClub|opponent|won|wonAt|has|keyReady|book|since|just|phase)/.test(s) && !/^[a-zA-Z]+(>=|<=|==|>|<)/.test(s)) return `badly written story-world condition "${s}"`;
   return null;
 }
 
@@ -481,6 +486,7 @@ function atomHolds(x: AtomN, ctx: CondCtx): boolean {
     case "won": v = cmp(ctx.facts.trophies.filter(([cs]) => cs.includes(a.comp)).length, a.op, a.v); break;
     case "wonAt": v = ctx.facts.trophies.some(([cs, club]) => cs.includes(a.comp) && club === a.slug); break;
     case "has": v = unlocksOf(ctx.life).has(a.id); break;
+    case "keyReady": v = keyReady(ctx.life, a.id, nowOf(ctx), ctx.facts.club); break;
     case "book": v = bookHas(ctx.life, a.tags, nowOf(ctx)); break;
     case "since": { const n = bookSince(ctx.life, a.tag, nowOf(ctx)); v = n !== undefined && cmp(n, a.op, a.v); break; }
     case "phase": v = (ctx.facts.phases ?? []).includes(a.p); break;

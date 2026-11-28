@@ -23,6 +23,7 @@ import {
   chalkDoorCanvas, shelvesCanvas, signCanvasOf, anatomyCanvas, cafeMenuCanvas, outsideCanvas, tunnelWallCanvas,
   doorWordCanvas, turfCanvas, meshCanvas, plaqueCanvasOf, muralCanvas, terraceCanvas, housesBackCanvas, woodCanvas, cv,
 } from "./canvases";
+import { buildLegendsRoom } from "./legendsRoom";
 
 export interface PlaceEnv {
   THREE: any;
@@ -95,7 +96,8 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ── light: one sky light, one sun ──
   scene.background = new THREE.Color(pl.indoor ? "#14120f" : Lt.bg[1]);
-  scene.add(new THREE.HemisphereLight(Lt.sky, Lt.ground, Lt.hemi));
+  const hemi = new THREE.HemisphereLight(Lt.sky, Lt.ground, Lt.hemi);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(Lt.sun, Lt.sunI);
   const reach = Math.max(W2, D2);
   sun.position.set(pl.indoor ? -2.5 : -reach * 0.7, pl.indoor ? 6.5 : reach * 0.9 + (time === "evening" ? -reach * 0.35 : 0), pl.indoor ? D2 + 2.5 : reach * 0.6);
@@ -597,6 +599,12 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     for (const x of [-8, 7]) { S.cyl(0.06, 0.08, 5.5, "#3a3d44", x, 2.75, r0 - 0.4, 0, 0, 0, 8); L.box(0.45, 0.15, 0.28, "#e9ecef", x, 5.45, r0 - 0.6); }
     P.box(2.4, 0.06, 1.0, "#3a3d44", 9.5, 2.3, r0 - 1.0); for (const dx of [-1.15, 1.15]) S.cyl(0.04, 0.04, 2.3, "#9aa0a8", 9.5 + dx, 1.15, r0 - 1.4, 0, 0, 0, 8); Gl.box(2.3, 1.8, 0.02, "#cfe2ec", 9.5, 1.2, r0 - 1.45);
     for (let k = 0; k < 4; k++) P.cyl(0.1, 0.1, 0.18, [shirt, trim, "#f6c453", "#16181d"][k], -3.4 + k * 0.28, 0.09, M.wallZ + 0.4, 0, 0, 0, 12);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // job S (key items): the old club room (the brass key) and the legends' lounge (the stopped watch)
+  else if (id === "old-club-room" || id === "legends-lounge") {
+    buildLegendsRoom(id, { THREE, env, time, W2, D2, H, P, S, L, Gl, room, pic, soft, glow, mesh, tex, objects, plants, shows, updates, hemi, sun, Lt });
   }
 
   // ── the plants (real leaves: home3d/plants.ts), one draw ──

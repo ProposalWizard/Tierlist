@@ -15,6 +15,10 @@
  *   - a small red dot top-right while it records, and "● recording" on the frame meter.
  * Never inside a frame: a 1 s timer does all the work; the frame clock only reads the time.
  * Read it back: npx tsx scripts/perf-report.mts.
+ *
+ * The SPEED TEST (lib/star/speedTestRun.ts, 28 Nov 2026) uses this recorder too: perfSpeedTest(id)
+ * switches it on for that test with the test's own session id, perfHook hears every action and screen
+ * change, perfWhere says where the player is, and perfPost sends the test's own rows the same way.
  */
 import {
   ActionLog, PerfSampler, buildSample, parseAgent, perfRecordingWanted, posthogProps, safeLabel,
@@ -42,13 +46,35 @@ let nav: string | null = null;
 let loadingHint: string | null = null;
 const actions = new ActionLog();
 let t0 = 0;
+/** The server said this account is an admin or a tester; its id. Module-level so perfPost can use them. */
+let team = false;
+let account: string | null = null;
+let supabaseState = "ready";
+/** A speed test is running: record with its id, whatever the switch says. */
+let forced: string | null = null;
+let hook: ((k: PerfAction["k"], v: string) => void) | null = null;
+
+/** The speed test's session (lib/star/speedTestRun.ts): on with its id, or null to go back to normal. */
+export function perfSpeedTest(id: string | null): void { forced = id; }
+/** One listener for every action and screen change (the speed test's). */
+export function perfHook(f: ((k: PerfAction["k"], v: string) => void) | null): void { hook = f; }
+/** Is this tab a team account's (admin or tester)? False until the server has said so. */
+export const perfIsTeam = () => team;
+/** Where the player is now: the page, the career's phase and bottom-bar tab, the 3D phone. */
+export function perfWhere(): { path: string; search: string; phase: string | null; nav: string | null; phoneUp: boolean } {
+  const path = typeof location !== "undefined" ? location.pathname : "/";
+  return {
+    path, search: typeof location !== "undefined" ? location.search : "",
+    phase: phasePath === path ? phase : null, nav, phoneUp: typeof document !== "undefined" && !!document.querySelector(".hp-layer"),
+  };
+}
 
 /** The page's screen (the star-dev phase and bottom-bar tab). Called by app/star-dev/page.tsx on every change. */
 export function perfScreen(p: string | null, n?: string | null): void {
   phasePath = typeof location !== "undefined" ? location.pathname : null;
-  if (p !== phase) { phase = p; if (started && p) perfAction("phase", p); }
+  if (p !== phase) { phase = p; if (p) { if (started) perfAction("phase", p); else hook?.("phase", p); } }
   const nn = n ?? null;
-  if (nn !== nav) { nav = nn; if (started && nn) perfAction("nav", nn); }
+  if (nn !== nav) { nav = nn; if (nn) { if (started) perfAction("nav", nn); else hook?.("nav", nn); } }
 }
 
 /** A loading screen is up (its name), or gone (null). Pages may also mark one with [data-perf-loading="name"]. */
@@ -56,9 +82,46 @@ export function perfLoading(name: string | null): void { loadingHint = name; }
 
 /** Note one player action (a named button, a match event). No free text: a short fixed label only. */
 export function perfAction(k: PerfAction["k"], v: string): void {
-  if (!started || !t0) return;
   const label = k === "tap" ? safeLabel(v) : v.slice(0, 32);
+  if (label && hook) { try { hook(k, label); } catch { /* the test's problem, never the game's */ } }
+  if (!started || !t0) return;
   if (label) actions.push({ t: (performance.now() - t0) / 1000, k, v: label });
+}
+
+/**
+ * Send rows to star_perf_samples (insert only, no read back), with this account's own login when the
+ * team check said yes, else as a signed-out insert with no account named. Quiet on any failure.
+ * "off": the table (or a column) is not there yet: the migration has not run.
+ */
+export async function perfPost(rows: object[]): Promise<"ok" | "off" | "failed" | "offline" | "no-config"> {
+  if (!rows.length) return "ok";
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anon) return "no-config";
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "offline";
+  let token: string | null = null;
+  if (team && account) {
+    try {
+      const { createClient } = await import("@/lib/supabase/client");
+      token = (await createClient().auth.getSession()).data.session?.access_token ?? null;
+    } catch { token = null; }
+  }
+  // A row says whose it is only with that account's own token (the table's check: account_id = auth.uid()).
+  const body = JSON.stringify(token ? rows : rows.map((r) => ({ ...r, account_id: null })));
+  const endpoint = `${url}/rest/v1/${PERF_TABLE}`;
+  const w = window as Win;
+  if (w.__perfRec) w.__perfRec.lastRequest = { url: endpoint, prefer: "return=minimal", auth: token ? "user" : "anon", body };
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST", keepalive: body.length < 60000,
+      headers: { apikey: anon, Authorization: `Bearer ${token ?? anon}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body,
+    });
+    if (res.ok) return "ok";
+    // 404: no table; 400 PGRST204: no such column (the speed test's columns before star_perf_sessions.sql).
+    if (res.status === 404) return "off";
+    if (res.status === 400) { const t = await res.text().catch(() => ""); if (/PGRST204|column/i.test(t)) return "off"; }
+    return "failed";
+  } catch { return "offline"; }
 }
 
 function session(now: number): { id: string; at: number } {
@@ -72,7 +135,8 @@ function session(now: number): { id: string; at: number } {
   return s;
 }
 
-function gpuNow(): string | null {
+/** The graphics chip's name (kept by the 3D quality check, else a throwaway WebGL context). */
+export function gpuNow(): string | null {
   try {
     const raw = localStorage.getItem(QUALITY3D_AUTO_KEY);
     const g = raw ? String(JSON.parse(raw)?.gpu ?? "") : "";
@@ -143,8 +207,6 @@ export function startPerfRecorder(): void {
   started = true;
   const w = window as Win;
   const dev = offlineDevPlayEnabled();
-  let team = false;
-  let account: string | null = null;
   // The team check: the same server answer as the DevGate pages (admins and testers). A dev build's
   // "everyone is admin" shortcut does not count: there only ?fps=1 records.
   if (!dev) {
@@ -164,7 +226,6 @@ export function startPerfRecorder(): void {
   let pageClock: (() => FrameFacts | null) | null = null;
   let device: DeviceFacts | null = null;
   let model: string | null = null;
-  let supabaseState = "ready";
   const stat = { taken: 0, sent: 0 };
   const dbg = () => (w.__perfRec ??= { reason: null, taken: 0, sent: 0, dropped: 0, supabase: "ready", lastRows: [], lastRequest: null, lastPosthog: [] });
 
@@ -180,32 +241,12 @@ export function startPerfRecorder(): void {
       if (ph) rows.forEach((r, i) => ph.capture(PERF_EVENT, props[i], { timestamp: new Date(r.sampled_at) }));
     }).catch(() => { /* no analytics */ });
     // Supabase: insert only, no read back. Quiet on any failure; a missing table stops it for this tab.
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL, anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !anon || supabaseState === "off") return;
-    void (async () => {
-      let token: string | null = null;
-      if (team && account) {
-        try {
-          const { createClient } = await import("@/lib/supabase/client");
-          token = (await createClient().auth.getSession()).data.session?.access_token ?? null;
-        } catch { token = null; }
-      }
-      // A row says whose it is only with that account's own token (the table's check: account_id = auth.uid()).
-      const body = JSON.stringify(token ? rows : rows.map((r) => ({ ...r, account_id: null })));
-      const endpoint = `${url}/rest/v1/${PERF_TABLE}`;
-      d.lastRequest = { url: endpoint, prefer: "return=minimal", auth: token ? "user" : "anon", body };
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST", keepalive: body.length < 60000,
-          headers: { apikey: anon, Authorization: `Bearer ${token ?? anon}`, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body,
-        });
-        if (res.ok) { stat.sent += rows.length; d.sent = stat.sent; d.supabase = supabaseState = "ok"; return; }
-        // 404 / PGRST205: the table is not made yet (star_perf_samples.sql not run). Stop asking this tab.
-        if (res.status === 404) supabaseState = "off";
-        d.supabase = supabaseState === "off" ? "off (no table yet)" : `failed ${res.status}`;
-      } catch { d.supabase = "failed (offline)"; }
-    })();
+    if (supabaseState === "off") return;
+    void perfPost(rows).then((r) => {
+      if (r === "ok") { stat.sent += rows.length; d.sent = stat.sent; d.supabase = supabaseState = "ok"; return; }
+      if (r === "off") supabaseState = "off";
+      d.supabase = r === "off" ? "off (no table yet)" : r === "offline" ? "failed (offline)" : r;
+    });
   };
 
   const flush = () => { if (sampler) send(sampler.flush()); };
@@ -221,7 +262,7 @@ export function startPerfRecorder(): void {
     pageClock ??= startPageClock();
     w.__perfRecording = true;
     dbg().reason = r;
-    showDot(true); // team and ?fps=1 alike: whoever records can see it
+    showDot(!forced); // team and ?fps=1 alike: whoever records can see it (the speed test shows its own)
     if (phase) perfAction("phase", phase);
     try { // Chrome's phone model ("SM-G981B" for an S20), once
       const uad = (navigator as Navigator & { userAgentData?: { getHighEntropyValues?: (h: string[]) => Promise<{ model?: string }> } }).userAgentData;
@@ -234,7 +275,7 @@ export function startPerfRecorder(): void {
   document.addEventListener("click", (e) => {
     if (!reason) return;
     const tgt = e.target as Element | null;
-    if (!tgt || typeof tgt.closest !== "function" || tgt.closest("input, textarea, select, [contenteditable]")) return;
+    if (!tgt || typeof tgt.closest !== "function" || tgt.closest("input, textarea, select, [contenteditable], [data-speedtest-root]")) return;
     const el = tgt.closest("[data-perf], button, a, [role=button]");
     if (!el) return;
     perfAction("tap", el.getAttribute("data-perf") || el.getAttribute("aria-label") || el.textContent || "");
@@ -248,11 +289,14 @@ export function startPerfRecorder(): void {
   window.addEventListener("pagehide", flush);
 
   let n = 0;
+  let sessionFor: string | null = null;
   window.setInterval(() => {
     n++;
     // Off: check the switch every 5 s only.
-    if (!reason && n % 5 !== 0) return;
-    const want = sampler?.stopped ? null : perfRecordingWanted({ team, meterOn: frameMeterOn() });
+    if (!reason && !forced && n % 5 !== 0) return;
+    const want = forced ? (team ? "team" : "fps") : sampler?.stopped ? null : perfRecordingWanted({ team, meterOn: frameMeterOn() });
+    // A speed test began or ended: the rows so far keep their own session id.
+    if (forced !== sessionFor) { flush(); sessionFor = forced; if (reason) showDot(!forced); if (forced && sampler) { if (sampler.stopped) sampler = new PerfSampler(Date.now()); sampler.hold(Date.now()); } }
     if (want && !reason) turnOn(want);
     else if (!want && reason) turnOff();
     if (!reason || !sampler) return;
@@ -274,7 +318,7 @@ export function startPerfRecorder(): void {
     try { qs = quality3dSetting(); } catch { qs = null; }
     const marked = document.querySelector("[data-perf-loading]")?.getAttribute("data-perf-loading") || null;
     const row = buildSample({
-      session: session(now).id, account: reason === "team" ? account : null, reason, at: now,
+      session: forced ?? session(now).id, account: reason === "team" ? account : null, reason, at: now,
       where: { path: location.pathname, search: location.search, phase: phasePath === location.pathname ? phase : null, phoneUp: !!document.querySelector(".hp-layer") },
       nav, loading: loadingHint ?? marked, actions: actions.take(), three, page: pageClock ? pageClock() : null,
       gov: g ? { rung: g.index, tier: g.tier } : three ? { rung: null, tier: quality3dTier() } : null, qualitySetting: qs, caps, device,

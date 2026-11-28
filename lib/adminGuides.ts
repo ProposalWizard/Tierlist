@@ -704,6 +704,15 @@ export const ADMIN_GUIDES = {
         ["✕ Stop / 🎲 Roll", "Stop is a real result (the story's own line). Roll plays it by the dice instead, as a device that cannot run the game would."],
         ["URL", "?story=<arc id> starts a story, &beat=<beat id> opens that beat (e.g. ?story=arc-the-race&beat=rce-1-race)."],
       ] },
+      { group: "Key items (job S)", items: [
+        ["🗝 Open the pocket", "Your key items: the one you pick turns in 3D at the top, with a hint of what it might be for (never the answer) and where it stands: in your pocket, it fits something now, or used. Also on the People page (🗝 Key items)."],
+        ["Give a key", "Puts that key item in the pocket as its story would (the brass key from On commentary, the ball bag from A hundred balls in the dark, the stopped watch). +1 season moves the career a season on, so a key's wait can pass."],
+        ["Story: the old club room", "Opens the story the brass key belongs to: \"Show him the key\" only shows when you hold it; using it opens the old club room for good."],
+        ["Moment: the key turns / the watch at the door", "The moment a key opens its room, played in 3D in the room as it was before. The room is unlocked as the door goes in (or the plate goes on your chair)."],
+        ["The garden corner (tap the bag)", "Den's corner in your garden. Tap the ball bag: with the bag in your pocket, his hundred opens as a drill on the real match engine."],
+        ["Walk in", "Once unlocked: walk round the old club room or the legends' lounge."],
+        ["URL", "?keys=fresh|ready|used gives all three keys (just now, a season ago, already used); &pocket=<key id> opens the pocket on one (&still=1 holds the 3D); ?keymoment=key|watch plays a key's moment."],
+      ] },
       { group: "A moment, now", items: [
         ["After a match … Season end", "Asks the director at that one moment. It may say nothing happened: that is the rules working (budget, cooldowns, a reason to fire)."],
       ] },

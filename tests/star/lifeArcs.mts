@@ -306,6 +306,13 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
       // Only this story runs: every other story is already over in this career.
       const life = freshLife();
       life.arcs = Object.fromEntries(ALL_ARCS.filter((a) => a.id !== arc.id).map((a) => [a.id, { at: 0, club: c.player.club, cast: {}, v: {}, k: {}, f: {}, s: {}, done: "x" }]));
+      // Key items (job S): a story that waits on a key (has(<key>) / keyReady(<key>)) is only ever met holding
+      // it, so its career holds it too, given long ago (ready).
+      for (const w of arc.start?.when ?? []) for (const [, id] of w.matchAll(/\b(?:has|keyReady)\(([a-z0-9-]+)\)/g)) {
+        const KI = await import("../../lib/star/life/keyItems.ts");
+        const UL2 = await import("../../lib/star/life/unlocks.ts");
+        if (KI.KEY_BY_ID.has(id)) KI.stampKeys(life, UL2.grantUnlocks(life, [id]), { week: 0, club: "", giver: "" });
+      }
       c = { ...c, life };
       const first = arc.beats[0].event.trigger.when.find((m) => m !== "followUp") ?? "arrive:training";
       // The beats it played, read while its record is still full (a finished story is packed small
