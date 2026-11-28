@@ -4,7 +4,8 @@
  * "Loading career…". This is drawn on the server, so it is on the phone with
  * the first bytes; it needs no JavaScript to show or to move (CSS only).
  *
- * The opening is the TROPHY LIFT (28 Nov 2026, Harry: "match the vibe of the
+ * The opening is THE APP ICON as a motion graphic since 28 Nov 2026, 14:05 (pick.ts
+ * FIRST_LOAD_LOOK). Before that it was the TROPHY LIFT (28 Nov 2026, Harry: "match the vibe of the
  * app icon"): two ways in (lib/star/loading/pick.ts "first-load"). (The
  * floodlights, golden ball and sunset keepie-uppies openings it replaced keep
  * their styles in curtain.css.) A tiny script in the page picks one before it is drawn, never

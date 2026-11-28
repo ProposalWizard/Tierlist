@@ -122,9 +122,10 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
  * WHICH OPENING THE GAME PLAYS on the first load (Harry picks; the one line to change):
  *   "trophy"  the 3D trophy lift (two ways in, never the same twice running)
  *   "icon"    the app icon as a 2D motion graphic (boot-icon-motion)
- * Both can be seen on /star-loading-dev → First load.
+ * Both can be seen on /star-loading-dev → First load. Harry picked the icon (28 Nov 2026, 14:05: "Yes that
+ * intro is great"): it is the default opening, and the main menu follows it (components/star/menu/MainMenu.tsx).
  */
-export const FIRST_LOAD_LOOK: "trophy" | "icon" = "trophy";
+export const FIRST_LOAD_LOOK: "trophy" | "icon" = "icon";
 
 /** The openings the game picks from (FIRST_LOAD_LOOK's), never empty. */
 export function firstLoadPool(look: string = FIRST_LOAD_LOOK): LoadVariant[] {
