@@ -295,7 +295,9 @@ export interface LifeActivity {
   mode: "strike-drill" | "crossbar" | "feed-drill" | "challenge"
     /** Story world D1-D4 (components/star/life/StoryModes.tsx): one penalty on the match engine;
      *  the gym board (plank or bench against a record); keep-ups in 3D; a sprint race on your legs. */
-    | "penalties" | "gym" | "two-touch" | "pace-sprint";
+    | "penalties" | "gym" | "two-touch" | "pace-sprint"
+    // karting: the-karting team day and your own track (job N, lib/star/karting)
+    | "karting";
   name: string;
   intro?: string;
   dials: {

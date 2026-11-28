@@ -172,6 +172,12 @@ export function diceActivity(c: CareerState, b: BeatLive, act: LifeActivity, rng
     const kid = Math.round(18 + 44 * (rng() + rng()) / 2);
     return { score: you, tens: 0, won: you > kid, abandoned: false, oppScore: kid, byDice: true };
   }
+  if (act.mode === "karting") {
+    // The team day's race (lib/star/karting): first over the line against the squad's fastest. A clean line wins;
+    // the dice give it to you about two times in five, a little more with pace and vision (reading the line).
+    const won = rng() < p01(0.4 + ((sk.pace ?? 60) - 60) / 100 + ((sk.vision ?? 60) - 60) / 120);
+    return { score: won ? 1 : 0, tens: 0, won, abandoned: false, oppScore: won ? 1 : 2 + Math.floor(rng() * 3), byDice: true };
+  }
   if (act.mode === "pace-sprint") {
     // Forty metres: your pace against his, and the start (sprint.ts measured ~0.03 s per pace point).
     const won = rng() < p01(0.45 + ((sk.pace ?? 60) - 60) / 40);
