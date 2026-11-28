@@ -30,6 +30,9 @@ async function until(pg, re, ms = 90000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) {
     if (await pg.locator("button:visible").filter({ hasText: re }).count()) return true;
+    // a story that starts as a call or a text (job L's shapes): answer it
+    const ans = pg.locator("[data-choice=answer]:visible").first();
+    if (await ans.count()) { await ans.click({ force: true }).catch(() => {}); await pg.waitForTimeout(900); continue; }
     const cont = pg.locator("button:visible").filter({ hasText: /^(Continue|Next|Go on|…|Tap to continue)/i }).first();
     if (await cont.count()) { await cont.click().catch(() => {}); await pg.waitForTimeout(600); continue; }
     await pg.mouse.click(195, 700).catch(() => {});
@@ -39,7 +42,8 @@ async function until(pg, re, ms = 90000) {
 }
 async function reply(pg, re) {
   if (!(await until(pg, re))) { await pg.screenshot({ path: `${OUT}/../D2-debug-noreply.png` }).catch(() => {}); throw new Error(`no reply ${re} · on screen: ${(await pg.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200)}`); }
-  await pg.locator("button:visible").filter({ hasText: re }).first().click({ force: true, timeout: 60000 });
+  // the element's own click: a reply on the tilted 3D phone is a real button, but a pointer lands off it
+  await pg.locator("button:visible").filter({ hasText: re }).first().evaluate((el) => el.click());
   await pg.waitForTimeout(900);
 }
 async function shot(pg, mode, n) { const p = `${OUT}/D2-${mode}-${n}.png`; try { await pg.screenshot({ path: p, timeout: 120000 }); console.log("saved", p); } catch (e) { console.log("NO STILL", p, String(e).slice(0, 80)); } }
@@ -99,7 +103,8 @@ async function kick(pg, mode, aimX = 0) {
 async function ballGame(name, mode, arc, beat, re, maxKicks, midAt = 2) {
   const { ctx, pg, errors } = await open(arc, beat);
   for (const r of [].concat(re)) await reply(pg, r);
-  await pg.locator(`[data-activity=${mode}] canvas`).first().waitFor({ timeout: 180000 });
+  try { await pg.locator(`[data-activity=${mode}] canvas`).first().waitFor({ timeout: 180000 }); }
+  catch (e) { await pg.screenshot({ path: `${OUT}/../D2-debug-nocanvas.png` }).catch(() => {}); throw new Error(`no pitch · on screen: ${(await pg.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 300)}`); }
   await pg.waitForTimeout(2500);
   let kicks = 0;
   const t0 = Date.now();
@@ -162,9 +167,9 @@ async function drive() {
 const RUNS = [
   ["duel", () => ballGame("duel-1v1", "duel-1v1", "arc-legends-boots", "lgb-1-ring", [/You.re on/, /Just for pride/, /Step into the box/], 12)],
   ["head", () => ballGame("head-tennis", "head-tennis", "arc-head-tennis", "htn-1", /Serve it/, 40, 3)],
-  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/^Answer$/, /Put me down as captain/, /When do we kick off/], 6)],
+  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/Put me down as captain/, /When do we kick off/], 6)],
   ["drive", drive],
-  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", [/Read$/, /I.m in/], 8, 3)],
+  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", /I.m in/, 8, 3)],
 ];
 for (const [k, f] of RUNS) {
   if (ONLY && ONLY !== k) continue;
