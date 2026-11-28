@@ -18,6 +18,7 @@ import type { Area3D } from "@/lib/star/life/places";
 import { roleOf, personInfo } from "@/lib/star/life/people";
 import { NO_3D_BODY, talk3dFor, demoHandshake, withCutScene } from "@/lib/star/life/talk3d";
 import { kitsOf } from "@/lib/star/kits";
+import { storyTalkOptions } from "@/lib/star/world3d/storyPlaces/cast";
 import type { WorldController } from "@/lib/star/world3d/testScene";
 import type { HomeController } from "@/lib/star/home3d/scene";
 
@@ -25,6 +26,7 @@ const TalkWorld3D = dynamic(() => import("./TalkWorld3D"), { ssr: false });
 const Office3DCareer = dynamic(() => import("../Office3D").then((m) => m.Office3DCareer), { ssr: false });
 const Home3D = dynamic(() => import("../Home3D"), { ssr: false });
 const Drive3D = dynamic(() => import("../Drive3D"), { ssr: false });
+const StoryPlace3D = dynamic(() => import("./StoryPlace3D"), { ssr: false });
 
 const ready = (k: string) => { (window as unknown as Record<string, boolean>)[k] = true; (window as unknown as { __place3dReady?: string }).__place3dReady = k; };
 
@@ -188,6 +190,19 @@ export default function LivePlace3D({ career, area, place, personId, speaker, on
     return <TalkWorld3D talk={talk} speaker={speaker} cutScene={!!demoCut && speaker === "you"} onFail={onFail} />;
   }
   if (area.kind === "home") return <HomeTalk3D career={career} personId={who} />;
+  // job N's story places: the place built for the story, him at his spot, the talk's two-person camera on whoever speaks
+  if (area.kind === "story") return <StoryTalk3D career={career} place={area.place} personId={who} speaker={speaker} />;
   if (area.kind === "world") return <WorldTalk3D career={career} place={area.place} personId={who} onFail={onFail} />;
   return <DriveTalk3D career={career} />;
+}
+
+/** A story place (job N, lib/star/world3d/storyPlaces) with him at his spot; the camera holds on whoever speaks. */
+function StoryTalk3D({ career, place, personId, speaker }: { career: CareerState; place: import("@/lib/star/world3d/storyPlaces/plan").StoryPlaceId; personId: string | null; speaker: "them" | "you" }) {
+  const opts = useMemo(() => storyTalkOptions(career, place, personId), [career, place, personId]);
+  const lead = opts.people[0]?.id ?? null;
+  return (
+    <div style={{ position: "absolute", inset: 0 }}>
+      <StoryPlace3D embedded bare opts={opts} hold={lead ? { with: lead, who: speaker === "you" ? "you" : "him" } : null} onClose={() => {}} />
+    </div>
+  );
 }

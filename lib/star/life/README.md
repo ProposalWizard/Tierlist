@@ -208,6 +208,7 @@ Titles, clock labels, bubbles, items and endings are filled too.
 | `gym` | The gym board: the plank (or the bench press after a reply with id `bench`) against a record (`gymBoard.ts`). Score 1 = beat it. |
 | `two-touch` | Keep-ups in 3D (`play3d/keepUps.ts`), one go up to 100; `dials.opponent` is who goes after you (her count rolled, `oppScore`). Won = beat it. |
 | `pace-sprint` | A sprint race on your legs (`sprint.ts`, `dials.metres`, `dials.opponent`). Won = first over the line. |
+| `karting` | Three laps against the squad (`lib/star/karting`, `components/star/life/KartRace.tsx`, full screen; `dials.laps`). The caller's slot is the squad's fastest. Won = first over the line; `activity.oppScore` = your place. |
 
 Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board and the sprint have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`). A
 result row reads `activity.score` (balls that counted), `activity.tens` (×10, the last ball
@@ -414,3 +415,17 @@ exactly as before.
 from 16). The soak's careers start at 17 to 20 and play 15 seasons, so the reach pass gives a career
 holding a `last-seasons` story one more season (to 35). A club in Europe in the soak meets two of the
 six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can start there too.
+## Places and things a story builds (job N, 28 Nov 2026)
+
+- **Story places.** A beat's `place` word picks a walk-around 3D place when this job built one
+  (`lib/star/world3d/storyPlaces/plan.ts` `PLACE_WORDS`): the kit / boot room, the physio room, the café,
+  the team hotel, the team coach, a park pitch (the rec), an away tunnel, and the built places below. The
+  story's people stand at the place's spots (`ROLE_SPOT`); a talk is held there line by line, and a small
+  cut scene (`lib/star/world3d/storyStage.ts` `MOMENTS`, one line at most) can play there.
+- **Story-built things** (`builds.ts`): when a story leads somewhere the game does not have, it OFFERS it.
+  You pay with `career.money`; it becomes an unlock (`unlocks.ts`, 4 bytes in `life.ul`) and exists for
+  good. The offer is worked out from what the story already keeps (a beat played, an ending), so old saves
+  need nothing new. First four: your kart track (£1,000,000, after the-karting's team day), the
+  hundred-balls corner (given by its ending, free), the cage pitch (£250,000, legends-boots), your mural
+  (£40,000, the-wall's mural ending). To add one: an unlock in `unlocks.ts`, a row in `BUILDS`, and a place.
+- Test page: /star-life-dev, "Story places and builds".
