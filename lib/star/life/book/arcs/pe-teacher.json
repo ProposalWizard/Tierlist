@@ -279,8 +279,7 @@
      }
     ]
    },
-   "hint": "An old school mate has a favour to ask",
-   "cutscene": "cs-sofa-text"
+   "hint": "An old school mate has a favour to ask"
   },
   {
    "id": "pet-1b-scrapbook",
@@ -470,8 +469,7 @@
           40,
           60
          ]
-        },
-        "cutscene": "cs-sofa-text"
+        }
        }
       ]
      },
@@ -499,7 +497,7 @@
           60
          ]
         },
-        "cutscene": "cs-kit-room"
+        "snub": "pal"
        },
        {
         "text": "{pal.short} doesn't reply. The school asks a weather man off local telly instead.",
@@ -520,7 +518,7 @@
           60
          ]
         },
-        "cutscene": "cs-kit-room"
+        "snub": "pal"
        }
       ]
      },
@@ -555,8 +553,7 @@
           40,
           60
          ]
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ]
      }

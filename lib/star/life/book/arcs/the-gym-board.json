@@ -24,7 +24,6 @@
    "age<=23"
   ]
  },
- "needsActivity": "gym",
  "cast": [
   {
    "slot": "hard",
@@ -237,7 +236,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "hard"
        }
       ]
      }

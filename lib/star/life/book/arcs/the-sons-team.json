@@ -117,8 +117,7 @@
          "set": {
           "path": "go"
          }
-        },
-        "cutscene": "cs-pub-corner"
+        }
        }
       ],
       "sorry": [
@@ -134,8 +133,7 @@
          "set": {
           "path": "sorry"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "no": [
@@ -146,7 +144,13 @@
           "path": "no"
          }
         },
-        "cutscene": "cs-sofa-text"
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -3
+         }
+        ],
+        "snub": "chairman"
        }
       ]
      }
@@ -160,8 +164,7 @@
      }
     ]
    },
-   "hint": "The chairman's son wants you at his Sunday side",
-   "cutscene": "cs-sofa-text"
+   "hint": "The chairman's son wants you at his Sunday side"
   },
   {
    "id": "sst-2-later",
@@ -190,7 +193,8 @@
      ]
     },
     "setup": [
-     "A season on. The Fox are in the county Sunday cup final, and there's a photo of you on the wall of their function room."
+     "A season on. The Fox are in the county Sunday cup final, and there's a photo of you on the wall of their function room.",
+     "{if arc.path=='no'}They lost the cup the year you said you couldn't come. Nobody mentions it.{/if}"
     ],
     "choices": [
      {

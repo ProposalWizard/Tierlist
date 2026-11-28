@@ -321,8 +321,7 @@
          "set": {
           "mid": "came"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "stayed": [
@@ -349,8 +348,7 @@
          "set": {
           "mid": "stayed"
          }
-        },
-        "cutscene": "cs-drive-past"
+        }
        }
       ],
       "no": [
@@ -375,7 +373,7 @@
           "mid": "no"
          }
         },
-        "cutscene": "cs-park-walk"
+        "snub": "partner"
        }
       ]
      }

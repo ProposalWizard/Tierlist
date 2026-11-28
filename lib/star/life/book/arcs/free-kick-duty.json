@@ -414,8 +414,7 @@
          "set": {
           "deep": "teach"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "tease": [
@@ -431,8 +430,7 @@
          "set": {
           "deep": "tease"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ],
       "leave": [
@@ -443,7 +441,13 @@
           "deep": "leave"
          }
         },
-        "cutscene": "cs-physio-room"
+        "snub": "capt",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -2
+         }
+        ]
        }
       ]
      }

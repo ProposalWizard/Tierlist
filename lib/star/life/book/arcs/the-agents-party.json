@@ -157,7 +157,8 @@
          "set": {
           "path": "none"
          }
-        }
+        },
+        "snub": "agent"
        }
       ]
      }
@@ -254,7 +255,9 @@
           "deep": "pay"
          }
         },
-        "cutscene": "cs-sofa-text"
+        "effects": {
+         "moneyWeeks": -0.25
+        }
        }
       ],
       "no": [
@@ -264,8 +267,7 @@
          "set": {
           "deep": "no"
          }
-        },
-        "cutscene": "cs-handshake"
+        }
        }
       ],
       "all": [
@@ -282,7 +284,9 @@
           "deep": "all"
          }
         },
-        "cutscene": "cs-drive-past"
+        "effects": {
+         "moneyWeeks": -0.5
+        }
        }
       ]
      }

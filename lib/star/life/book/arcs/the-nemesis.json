@@ -44,7 +44,8 @@
   "path": "none",
   "score": 0,
   "best": 0,
-  "press": "none"
+  "press": "none",
+  "bring": 0
  },
  "clocks": [],
  "ends": [
@@ -706,7 +707,11 @@
           "grudge": 2
          }
         ],
-        "cutscene": "cs-sofa-text"
+        "arc": {
+         "set": {
+          "bring": 1
+         }
+        }
        }
       ],
       "nice": [
@@ -717,8 +722,7 @@
           "slot": "rival",
           "bond": 4
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ],
       "post": [
@@ -746,8 +750,7 @@
          "set": {
           "path": "war"
          }
-        },
-        "cutscene": "cs-hand-over"
+        }
        }
       ]
      }
@@ -799,7 +802,8 @@
     },
     "setup": [
      "Derby day, the late kick-off. Eighty-ninth minute, a cross from the right, you and {rival.short} going up for it together like you have for five seasons.",
-     "{if arc.path=='war'}Both sets of fans have been singing about the two of you since the warm-up.{/if}"
+     "{if arc.path=='war'}Both sets of fans have been singing about the two of you since the warm-up.{/if}",
+     "{if arc.bring==1}You told him you'd bring your head. He taps his own on the way out of the tunnel.{/if}"
     ],
     "choices": [
      {
@@ -902,62 +906,6 @@
     ]
    },
    "hint": "Derby day: the last word"
-  },
-  {
-   "id": "the-nemesis-cs-seen",
-   "title": "The tunnel again",
-   "hint": "The tunnel again",
-   "after": {
-    "beat": "nem-1",
-    "weeks": [
-     1,
-     3
-    ]
-   },
-   "cutscene": "cs-tunnel",
-   "event": {
-    "id": "arc-the-nemesis-cs-seen",
-    "title": "The tunnel again",
-    "category": "story",
-    "place": "stadium:pitch",
-    "size": "small",
-    "rarity": "follow-up",
-    "template": "talk-scene",
-    "screen": "card",
-    "speaker": "rival",
-    "trigger": {
-     "when": [
-      "walkout"
-     ]
-    },
-    "setup": [
-     "The tunnel. {rival.short} is in the other line, a yard away, staring straight ahead like you're not there."
-    ],
-    "choices": [
-     {
-      "id": "on",
-      "label": "Carry on.",
-      "outcomes": [
-       {
-        "text": "You both know you're there.",
-        "npc": [
-         {
-          "slot": "rival",
-          "bond": 2
-         }
-        ]
-       }
-      ]
-     }
-    ],
-    "callbacks": [],
-    "cast": [
-     {
-      "slot": "rival",
-      "pick": "rival"
-     }
-    ]
-   }
   }
  ]
 }

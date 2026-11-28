@@ -653,6 +653,15 @@ export const ADMIN_GUIDES = {
         ["+10 weeks", "Jumps ten weeks with nothing happening, so a follow-up comes due."],
         ["Last match: Won / Drew / Lost and the ratings", "What the director thinks your last match was. Some events only fire after a loss or a bad rating."],
       ] },
+      { group: "Stories with a game", items: [
+        ["▶ Miss it / The board / Bet you can't do fifty / Fastest in the squad", "Starts that story now at training (its first beat), whatever its start rules say. Miss it: the penalty is the next Saturday, so press Saturday after the talk in the car."],
+        ["The penalty", "One penalty on the real match engine with a keeper and your run-up. Drag back from the ball and let go. You aim it: missing on purpose is your own aim. Scored is a win for the story."],
+        ["The gym board", "The gym's plank (or the bench press, if you said \"The bench.\") against his record on the whiteboard: 26 s braced, or 8 reps with 6 lowered slowly. Press and hold anywhere on the dark pad (or Space). Beat it and your name goes on the board."],
+        ["Keep-ups", "The 3D kickabout: tap as the ball drops to your foot; you step under it yourself. One go, up to a hundred. Her count is rolled and shown at the end; beat it to win."],
+        ["Forty metres", "A sprint race on your legs. Press on GO (before it is a false start), then hold to sprint, let go to run. Your sprint bar can never be fuller than your energy, so a tired man fades."],
+        ["✕ Stop / 🎲 Roll", "Stop is a real result (the story's own line). Roll plays it by the dice instead, as a device that cannot run the game would."],
+        ["URL", "?story=<arc id> starts a story, &beat=<beat id> opens that beat (e.g. ?story=arc-the-race&beat=rce-1-race)."],
+      ] },
       { group: "A moment, now", items: [
         ["After a match … Season end", "Asks the director at that one moment. It may say nothing happened: that is the rules working (budget, cooldowns, a reason to fire)."],
       ] },
@@ -675,7 +684,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. The sample starts again when you reload the page.", "The decision clock setting is kept in this browser only."],
     inGame: ["Nowhere yet: it is off in the real career (lib/star/life/flag.ts) until Harry says. Phase 2 wires the moments into the game and adds the legend, the star pass story stops and more events."],
-    dev: "app/star-life-dev/page.tsx; screens components/star/life/ (PeoplePage, EventCard, LifeFace, life.css; decision screens Telltale, ToneDial, RoundMenu, DecisionParts, decision.css); decision data lib/star/life/decision.ts (which screen, tones, clock setting, who is listening, the squad line, your voice) and roundMenu.ts (the round menu's API for the 3D world); stills public/star/life/; system lib/star/life/ (types, cond, people, facts, director, resolve, social, sim, migrate, validate, flag); the book lib/star/life/book/events.json; tests/star/lifeEvents.mts; soak scripts/soak/lifeSoak.mts. Design: docs/plans/living-world-design-2026-11-20.md. Events v2 (the kit man arc): talks lib/star/life/talk.ts, arcs arcs.ts + arcBook.ts (book/arcs/hundred-balls.json), promises promises.ts, checker validateArcs.ts, test tests/star/lifeArcs.mts; screens StoryPlayer, StoryCards, ActivityHost (the drills on EngineFeature); stills public/star/life/kitman/ (people drawn on /star-life-dev/portrait?id=<preset>). Design: docs/plans/living-world-events-v2-2026-11-20.md.",
+    dev: "app/star-life-dev/page.tsx; screens components/star/life/ (PeoplePage, EventCard, LifeFace, life.css; decision screens Telltale, ToneDial, RoundMenu, DecisionParts, decision.css); decision data lib/star/life/decision.ts (which screen, tones, clock setting, who is listening, the squad line, your voice) and roundMenu.ts (the round menu's API for the 3D world); stills public/star/life/; system lib/star/life/ (types, cond, people, facts, director, resolve, social, sim, migrate, validate, flag); the book lib/star/life/book/events.json; tests/star/lifeEvents.mts; soak scripts/soak/lifeSoak.mts. Design: docs/plans/living-world-design-2026-11-20.md. Events v2 (the kit man arc): talks lib/star/life/talk.ts, arcs arcs.ts + arcBook.ts (book/arcs/hundred-balls.json), promises promises.ts, checker validateArcs.ts, test tests/star/lifeArcs.mts; screens StoryPlayer, StoryCards, ActivityHost (the drills on EngineFeature), StoryModes (penalties on EngineFeature, the gym board from lib/star/gym/games.ts + lib/star/life/gymBoard.ts, keep-ups on Play3D + lib/star/play3d/keepUps.ts, the sprint from lib/star/life/sprint.ts on lib/star/legs.ts; test tests/star/lifeModes.mts); stills public/star/life/kitman/ (people drawn on /star-life-dev/portrait?id=<preset>). Design: docs/plans/living-world-events-v2-2026-11-20.md.",
   },
   "/admin/star-xp": {
     title: "XP Book",
@@ -1043,22 +1052,31 @@ export const ADMIN_GUIDES = {
   },
   "/star-aerials-dev": {
     title: "Headers and volleys",
-    what: "Play a header or volley chance in the real match with one aerial move forced, to see each move's animation and the ball screen on its contact frame.",
+    what: "A test page: five ways to decide WHEN and HOW you hit a header or volley (Harry, 28 Nov 2026: \"the headers and volleys system just has never worked with WHEN you hit the ball\"), side by side with today's ball screen, on the real match. Also one aerial move forced at a time.",
     buttons: [
-      { group: "1 · The move", items: [
-        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance, and plays a header chance now."],
-        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance, and plays a volley chance now."],
-        ["🎲 Random (game picks)", "No force: the game picks the move from the ball's height and angle, your Aerial and your Technique, as in a career."],
+      { group: "1 · How you hit it", items: [
+        ["Today: ball screen", "The game as it is: the cross comes in, then the Head it? / Volley it? screen opens with its ring and you tap the ball."],
+        ["1 · Landing ring", "A ring on the pitch closes onto where you meet the ball. Drag back (anywhere) to aim and set power, let go as the ring goes green. Early: under it. Late: off its edge."],
+        ["2 · Aim first", "Tap where in the goal (the dashed box) while the cross is in the air. Your man meets it himself; his Aerial sets how good his timing is."],
+        ["3 · Swipe through", "Swipe through the ball as it reaches the white ring: the swipe's direction aims it, its speed is the power, off the middle glances it."],
+        ["4 · Tap, hold, release", "Press in the blue UP zone of the bar to take off, hold to wind up (orange), let go on the green HIT line. Where your thumb is across the screen aims it."],
+        ["5 · Pro camera", "Not built yet: three drawn frames of a first-person view, and what it would take."],
+        ["Bot numbers", "Goals per 100 at Aerial 30 / 60 / 90 and clean hits, from scripts/aerial/control-measure.mts with an assumed average thumb (not people), next to the game's ground shots."],
       ] },
       { group: "2 · The chance", items: [
         ["Header chance / Volley chance", "Which chance plays. Picking the other kind while a move is forced goes back to Random."],
-        ["New chance", "A fresh chance of the same kind, same move."],
-        ["Tap the ball", "When the head or foot meets the ball, the ball screen opens: tap it to strike, as in the real match."],
+        ["Replay", "The same chance again, from the cross."],
+        ["New chance", "A fresh chance of the same kind."],
+      ] },
+      { group: "3 · The move", items: [
+        ["Standing header / Jumping header / Diving header", "Forces that header on every header chance (today's ball screen), and plays a header chance now."],
+        ["Chest volley / Front volley / Side volley / Bicycle kick / Scorpion kick", "Forces that volley move on every volley chance (today's ball screen), and plays a volley chance now."],
+        ["🎲 Random (game picks)", "No force: the game picks the move from the ball's height and angle, your Aerial and your Technique, as in a career."],
       ] },
     ],
-    saving: ["Nothing. The forced move lives on this page only and is cleared when you leave."],
-    inGame: ["The moves are the game's own (career, highlights, the Head & Volley drill). Only the force is test-page only: the game always picks its own move."],
-    dev: "app/star-aerials-dev/page.tsx · lib/star/aerialMoves.ts (setTestAerialMove, forcedAerialMove, pickAerialMove) · components/star/CanvasMatch.tsx (reads forcedAerialMove) · tests/star/aerialMoves.mts",
+    saving: ["Nothing. The way you hit it and the forced move live on this page only and are cleared when you leave. Nothing commits to the repo."],
+    inGame: ["Nowhere yet: the game keeps today's ball screen until Harry picks one of the five. The moves are the game's own (career, highlights, the Head & Volley drill)."],
+    dev: "app/star-aerials-dev/page.tsx · lib/star/airControl.ts (setTestAirControl, the timing rule, each idea's strike, AIR_CONTROL_NUMBERS) · components/star/AirControlLab.tsx (the marks and the input) · components/star/CanvasMatch.tsx (airLabNow, airLabFrame, airLabStrike; only with the switch set) · lib/star/aerialMoves.ts (setTestAerialMove) · scripts/aerial/control-measure.mts · tests/star/airControl.mts · docs/plans/AERIALS_OPTIONS_2026-11-28.md",
   },
   "/star-live-chances-dev": {
     title: "Live chances",
@@ -2681,7 +2699,9 @@ export const ADMIN_GUIDES = {
           ["Body A 1 2 3 4 (gym strip)", "The body follows the gym's own levels a window late (Strength broadens him up to about 4.5%, Cardio leans him out; his height never changes). A = from your gym points; 1 to 4 previews a level. Only on this page, never saved."],
           ["Strength / Cardio / Focus / Resilience strip (gym)", "Your four gym levels (1 to 4), today's ring (three dots: any three exercises; they close it when they train at least two different stats; more does nothing that week) and the workout window. Resilience comes from Nordic curls, the Copenhagen plank, landing balance and the mobility flow. Only on this page, never saved."],
           ["Compound (above the scene)", "THE TRAINING COMPOUND (same as ?place=compound; Harry, 28 Nov 2026, phase 1: the grounds). You have just parked: your car in the front row, the gate with the club's crest board and the security hut, the forecourt, the main building (the gym door, reception, the canteen), three pitches with goals, mannequins, cones and poles, a small stand, lamps and floodlights. The coach (with his clipboard), Den the kit man and four team-mates go about their morning. Tap a door: the gym door takes you into the gym; reception and the canteen say what is coming. ?sky=day|sunset|night picks the light. Not in the career yet; no car driving yet (a later phase)."],
-          ["Gym door / Reception / Canteen (compound)", "Tap a door, walk up, then Go in / Sign in / Look in. Go in fades to black and opens the gym (the Gym button above shows it is on). Sign in and Look in show a 'coming soon' card: the changing room, the physio and the canteen come in a later phase."],
+          ["Gym door / Reception / Canteen (compound)", "Tap a door, walk up, then Go in. Every door fades to black and opens its own place: the gym, reception or the canteen (the Reception and Canteen buttons above open them straight away)."],
+          ["Reception / Canteen (above the scene)", "The compound's two rooms (same as ?place=reception|canteen; lib/star/world3d/roomsPlace.ts). Reception: tap the receptionist (or his desk) for the next match and when you leave, read from this page's made-up career's clock; the trophy cabinet lists the career's trophies; the screen shows the next fixture; sit on the sofa or an armchair. Canteen: walk to the counter and the lunch card opens (the same card as the Training page: plates, Wait till 12:30); tap a team-mate and you sit beside him with his table options (Chat, Long lunch). Stand up / Done closes it. ?hall=chef|canteen|counter|urn shows the club's size (a chef at the top, a tea urn at the bottom)."],
+          ["‹ Compound (top left, in reception or the canteen)", "Back out of that room's door: the compound opens with you on the forecourt just outside it, facing away."],
           ["‹ Compound (top left, in the gym after its door)", "Back out of the gym's door: the compound opens again with you on the forecourt just outside the gym door, facing away from it (not by your car). Only there after you walked in through the compound's gym door."],
           ["Home gyms (?place=gym&homeGym=starter|flat|penthouse|house|villa|estate)", "Your HOME gym of that house level (lib/star/gym/homeGym.ts): the club gym's own machines and games, only the ones that level has (3, 3, 5, 7, 9, 13; every level can close the week’s ring), inside walls of its size in that house's look (floor, paint, window view; the house's is a garage with a roller door; the villa and estate a mirror wall; the estate a wood-slat wall with a TV, a towel rail, a warm cove light and a sauna door that says coming soon). No team-mate. In a living house, the workout mat (starter studio; flat and penthouse bedroom; the house's garage) or the gym room's treadmill and mat (villa, estate) has Start a workout, which opens it; its ‹ House goes back."],
           ["The gate and the crest board (compound)", "Tap the gate: Walk in takes you through. Tap the crest board: Take a photo (a line on the card; nothing is saved)."],
@@ -2701,7 +2721,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: [
       "Nothing is saved. The made-up career lives on this page only and is gone when you leave or restart.",
-      "The address can hold a set-up: ?place=house|garden|gym|compound, ?sky=day|sunset|night (the compound), ?q=low|medium|high (the quality tier), ?fps=1 for the frame meter, ?bare=1 full screen, ?demo=sofa|fridge|visitor|talk|arrive|compound|drive (a scripted run for filming; arrive = car park, through the gate, in at the gym door; drive = the drive's arrival, then in at the gym door), ?arrive=hatch|family|suv|sports|classic|super (the compound opens with that car's arrival: under the barrier into your bay, then you at its door; Skip › top right).",
+      "The address can hold a set-up: ?place=house|garden|gym|compound|reception|canteen, ?hall=chef|canteen|counter|urn (the canteen), ?sky=day|sunset|night (the compound), ?q=low|medium|high (the quality tier), ?fps=1 for the frame meter, ?bare=1 full screen, ?demo=sofa|fridge|visitor|talk|arrive|compound|drive (a scripted run for filming; arrive = car park, through the gate, in at the gym door; drive = the drive's arrival, then in at the gym door), ?arrive=hatch|family|suv|sports|classic|super (the compound opens with that car's arrival: under the barrier into your bay, then you at its door; Skip › top right).",
       "The compound's speed is measured from every viewpoint on a Galaxy S20 screen (scripts/world3d/compound-measure.mjs) and written into lib/star/world3d/compoundPlan.ts; the test tests/star/compound.mts holds it to the budget (Medium 90 draws and 90k triangles, Low 60 draws). Nothing is committed from this page.",
     ],
     inGame: [
@@ -2710,7 +2730,7 @@ export const ADMIN_GUIDES = {
     needs: [
       "A phone or browser that runs 3D (WebGL).",
     ],
-    dev: "components/star/World3D.tsx · app/star-world3d-dev/page.tsx · lib/star/world3d/{smartObject,routine,npc,interact,budget,testScene}.ts · home gyms: lib/star/gym/homeGym.ts, lib/star/world3d/gymPlace.ts (home), scripts/world3d/{home-gym-shots,home-gym-house-shots}.mjs, tests/star/homeGym.mts · the compound: lib/star/world3d/{compoundPlan,compoundPlace,farBodies}.ts, scripts/world3d/{compound-shots,compound-measure}.mjs · tests: tests/star/routine.mts, tests/star/compound.mts · the lounge itself is lib/star/home3d/roomBuild.ts (unchanged)",
+    dev: "components/star/World3D.tsx · app/star-world3d-dev/page.tsx · lib/star/world3d/{smartObject,routine,npc,interact,budget,testScene}.ts · home gyms: lib/star/gym/homeGym.ts, lib/star/world3d/gymPlace.ts (home), scripts/world3d/{home-gym-shots,home-gym-house-shots}.mjs, tests/star/homeGym.mts · the compound: lib/star/world3d/{compoundPlan,compoundPlace,farBodies}.ts, scripts/world3d/{compound-shots,compound-measure,compound-rooms-shots}.mjs · the rooms: lib/star/world3d/{roomsPlan,roomsPlace}.ts, components/star/LunchCard.tsx · tests: tests/star/routine.mts, tests/star/compound.mts, tests/star/compoundRooms.mts · the lounge itself is lib/star/home3d/roomBuild.ts (unchanged)",
   },
 
   "/star-street-dev": {
