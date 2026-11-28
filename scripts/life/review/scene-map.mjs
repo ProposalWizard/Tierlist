@@ -34,11 +34,13 @@ export const AREAS = {
   "compound:pitches": { tier: "REAL", what: "Training compound grounds: three pitches, the stand (lib/star/world3d/compoundPlace.ts)" },
   "compound:car-park": { tier: "REAL", what: "Compound car park, gate, security hut (compoundPlace.ts)" },
   "compound:front": { tier: "REAL", what: "Compound building front, the gym door (compoundPlace.ts)" },
-  gym: { tier: "REAL", what: "The gym room (lib/star/world3d/gymPlace.ts)" },
+  "compound:canteen": { tier: "REAL", what: "Compound canteen room: tables, counter, the chef or tea urn, three mates eating (world3d/roomsPlace.ts, 28 Nov)" },
+  "compound:reception": { tier: "REAL", what: "Compound reception: Callum at the desk, crest wall, trophy cabinet, sofa (world3d/roomsPlace.ts, 28 Nov)" },
+  gym: { tier: "REAL", what: "The club gym or your home gym by house level (world3d/gymPlace.ts, gym/homeGym.ts)" },
   "home:lounge": { tier: "REAL", what: "Your house, the lounge (Home3D, rooms.ts)" },
   "home:kitchen": { tier: "REAL", what: "Your house, the kitchen (Home3D)" },
   "home:bedroom": { tier: "REAL", what: "Your house, the bedroom / wardrobe (Home3D)" },
-  "home:hall": { tier: "REAL", what: "Your house, the hall and front door (Home3D)" },
+  "home:hall": { tier: "REAL", what: "Your house: the lit lobby and the real front door (Home3D, 28 Nov)" },
   "family-house": { tier: "REAL", what: "Mum's / dad's / a pal's house: Home3D at the starter or flat tier, dressed as theirs" },
   garden: { tier: "REAL", what: "Garden3D" },
   car: { tier: "REAL", what: "Drive3D / DriveToTraining: you at the wheel" },
@@ -54,11 +56,10 @@ export const AREAS = {
   "dressing-room": { tier: "SET", what: "Director set: the dressing room" },
   "press-room": { tier: "SET", what: "Director set: the press room" },
   // job I's new director sets (not on Harry yet)
-  canteen: { tier: "SET", what: "Director set: the canteen (job I)" },
   pub: { tier: "SET", what: "Director set: the pub (job I)" },
   lounge: { tier: "SET", what: "Director set: the players' lounge (job I)" },
   // nothing 3D yet
-  "compound:inside": { tier: "NEEDS", what: "Inside the compound: corridor, kit/boot room, physio room, stairs, reception. Needs the building's inside behind the gym door (one corridor + 3 rooms off it)" },
+  "compound:inside": { tier: "NEEDS", what: "Kit/boot room, physio room, the shed: three more rooms off the compound's reception (roomsPlace.ts has reception, canteen, gym)" },
   hotel: { tier: "NEEDS", what: "Team hotel: corridor + a room + the bar. Could reuse Home3D's penthouse rooms re-dressed" },
   "team-coach": { tier: "NEEDS", what: "Inside the team coach: two seats facing, windows. Job I has a bus prop (outside only)" },
   ward: { tier: "NEEDS", what: "Hospital ward / care home: a bed, a chair, a window" },
@@ -77,9 +78,10 @@ const RULES = [
   [/:(office|boardroom|board|meeting-room|coaches-room)$/, "office"],
   [/tunnel/, "tunnel"],
   [/(dressing-room|changing-room)$/, "dressing-room"],
-  [/canteen/, "canteen"],
+  [/canteen/, "compound:canteen"],
   [/(players-lounge|:lounge)$/, "lounge"],
-  [/(kit-room|boot-room|physio-room|corridor|stairs|reception|:shed|mower-shed)$/, "compound:inside"],
+  [/(corridor|stairs|reception)$/, "compound:reception"],
+  [/(kit-room|boot-room|physio-room|:shed|mower-shed)$/, "compound:inside"],
   [/^(compound|club):(car-park|gate|bus-stop)$|^(stadium|ground):(car-park|forecourt|turnstiles|barrier)$/, "compound:car-park"],
   [/^(compound|club|training):(pitch(-\d)?|pitch-two|academy|hill)$|^training$/, "compound:pitches"],
   [/^(stadium|ground):(pitch|stand|main-stand|corner|directors-box)$/, "stadium:pitch"],
@@ -104,7 +106,7 @@ const RULES = [
   [/^town:(rec|cage-pitch)$|^park:/, "park-pitch"],
 ];
 const WORDS = [ // for "training:corridor": the first that the beat's words name
-  [/canteen|breakfast|tray|soup|bacon/, "canteen"],
+  [/canteen|breakfast|tray|soup|bacon/, "compound:canteen"],
   [/dressing room|changing room|peg|physio bench|team talk/, "dressing-room"],
   [/kit room|boot room|kit man|laundry/, "compound:inside"],
   [/physio|treatment|ice bath|knee|ankle|hamstring/, "compound:inside"],
@@ -113,7 +115,7 @@ const WORDS = [ // for "training:corridor": the first that the beat's words name
   [/gym|weights|bench press|plank/, "gym"],
 ];
 const BY_ROLE = { manager: "office", chairman: "office", coach: "compound:pitches", kitman: "compound:pitches", groundsman: "compound:pitches",
-  physio: "compound:inside", canteen: "canteen", agent: "compound:car-park", reporter: "compound:car-park", legend: "compound:pitches" };
+  physio: "compound:inside", canteen: "compound:canteen", agent: "compound:car-park", reporter: "compound:reception", legend: "compound:reception" };
 
 /** Where you are when a text or call reaches you, from the moment it plays at. */
 const YOU_AT = { "home:evening": "home:lounge", "arrive:training": "car", "after-match": "dressing-room", walkout: "tunnel", driving: "car", "season-end": "home:lounge" };
@@ -209,7 +211,9 @@ const flatFile = arg("flat");
 if (flatFile) {
   const src = fs.readFileSync(flatFile, "utf8");
   const defs = src.split("\n").filter((l) => /\{ kind: "/.test(l) && /depicts: \//.test(l)).map((l) => ({
-    kind: /kind: "([a-z-]+)"/.exec(l)[1], re: new RegExp(/depicts: \/(.+?)\/[,\s]/.exec(l)[1]), has3d: /set3d/.test(l) }));
+    kind: /kind: "([a-z-]+)"/.exec(l)[1], re: new RegExp(/depicts: \/(.+?)\/[,\s]/.exec(l)[1]),
+    // 3D: an old-style set3d, or a new-style area; "area: null" + "need" = no 3D yet, listed (not flat)
+    has3d: /set3d|area: (\{|dir\()/.test(l) || (/area: null/.test(l) && /need:/.test(l)) }));
   const tally = {};
   let n = 0;
   for (const s of scenes) {

@@ -14,6 +14,9 @@ export const AREAS = [
   ["garden3d", "/star-garden3d-dev?bare=1", 40],
   ["gym3d", "/star-world3d-dev?place=gym&bare=1&q=low", 35],
   ["compound", "/star-world3d-dev?place=compound&sky=day&bare=1&q=low", 45],
+  ["compound-reception", "/star-world3d-dev?place=reception&q=low", 40],
+  ["compound-canteen", "/star-world3d-dev?place=canteen&q=low", 45],
+  ["home-gym-villa", "/star-world3d-dev?place=gym&homeGym=villa&q=low", 40],
   ["compound-arrive", "/star-world3d-dev?place=compound&demo=arrive&bare=1&q=low", 45],
   ["world3d-house-talk", "/star-world3d-dev?place=house&demo=talk&bare=1&q=low", 35],
   ["shop3d", "/star-shop3d-dev?bare=1", 40],
@@ -37,11 +40,15 @@ export const AREAS = [
   ["retirement-menu", "/star-retirement-dev", 20],
 ];
 const only = process.argv[2] ? new Set(process.argv[2].split(",")) : null;
-for (const [name, url, wait] of AREAS) {
-  if (only ? !only.has(name) : fs.existsSync(`${OUT}/area-${name}.webp`)) continue;
+async function serverUp() {
+  for (let i = 0; i < 120; i++) { try { const r = await fetch(BASE + "/favicon.ico", { signal: AbortSignal.timeout(5000) }); if (r.status) return; } catch {} await new Promise((r) => setTimeout(r, 5000)); }
+}
+async function shoot(name, url, wait, dsf) {
+  await serverUp();
   const browser = await chromium.launch({ args: ["--disable-dev-shm-usage", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   try {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: dsf });
+    await ctx.addInitScript(() => { try { localStorage.setItem("kib-cookie-consent", "no"); localStorage.setItem("kib-3d-view", "third"); } catch {} });
     const page = await ctx.newPage();
     await page.goto(BASE + url, { waitUntil: "domcontentloaded", timeout: 400000 });
     await page.addStyleTag({ content: HIDE }).catch(() => {});
@@ -49,8 +56,14 @@ for (const [name, url, wait] of AREAS) {
     await page.addStyleTag({ content: HIDE }).catch(() => {});
     const png = `${RAW}/${name}.png`;
     await page.screenshot({ path: png, timeout: 120000, animations: "disabled", caret: "hide" });
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-quality", "72", `${OUT}/area-${name}.webp`]);
-    console.log(name, "ok");
-  } catch (e) { console.log(name, "FAIL", String(e).split("\n")[0].slice(0, 140)); }
-  await browser.close().catch(() => {});
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", png, "-vf", "scale=780:-1", "-quality", "72", `${OUT}/area-${name}.webp`]);
+    console.log(name, "ok", `${dsf}x`);
+    return true;
+  } catch (e) { console.log(name, "FAIL", `${dsf}x`, String(e).split("\n")[0].slice(0, 140)); return false; }
+  finally { await browser.close().catch(() => {}); }
+}
+for (const [name, url, wait] of AREAS) {
+  if (only ? !only.has(name) : fs.existsSync(`${OUT}/area-${name}.webp`)) continue;
+  // 2x first; a page that crashes the software 3D at 2x is shot at 1x (and scaled to the same size).
+  if (!(await shoot(name, url, wait, 2))) await shoot(name, url, wait, 1);
 }
