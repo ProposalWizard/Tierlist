@@ -24,6 +24,36 @@
    "age>=18"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "bu-4-case",
+   "needs": [
+    "legend.known>=2",
+    "legend.bond>=24"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{legend.short} never asked you about the bulb again. It stayed in its box.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "dark-pylon"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "legend",
@@ -113,6 +143,7 @@
   {
    "id": "bu-1-box",
    "title": "The box",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-bu-1-box",
@@ -237,6 +268,7 @@
   {
    "id": "bu-2-pylon",
    "title": "The switch",
+   "stage": "3d",
    "after": {
     "beat": "bu-1-box",
     "weeks": [
@@ -323,6 +355,7 @@
   {
    "id": "bu-3-night",
    "title": "Last man off",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "bu-1-box",
@@ -422,6 +455,7 @@
   {
    "id": "bu-4-case",
    "title": "A home for the bulb",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "bu-1-box",

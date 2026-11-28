@@ -467,7 +467,7 @@ function routeOf(a: LifeArc): string[] {
 // Careers holding a story before the reach pass gives up on its unseen endings (was 60; 150 since
 // 28 Nov 2026: a very-rare story's narrow ending, the-flood "the-bucket-night", fell just past 60
 // when unrelated ending effects moved the dice). Costs nothing once every ending is seen.
-const REACH_TRIES = 150;
+const REACH_TRIES = Number(process.env.REACH_TRIES ?? 150);
 /** The stories that started in the reach career just played. */
 const reachStarted = new Set<string>();
 // REACH_ONLY=arc-a,arc-b: the reach pass plays only for these stories (a quick look at one story's
@@ -517,7 +517,14 @@ if (process.env.REACH !== "0") {
     // A try counts in full only when the story really started in that career (job C2, 28 Nov 2026):
     // a late or rare story often doesn't start in a career that holds it, and the old count gave up
     // on its endings after a handful of real plays, so which ending was missed moved with the dice.
-    for (const x of held) reachTries.set(x.id, (reachTries.get(x.id) ?? 0) + (reachStarted.has(x.id) ? 1 : 0.5));
+    // A career that cannot fit a late story (it starts young, or stops before the extra last season) is no
+    // try at all for it unless it started there (job T, 28 Nov 2026: four last-seasons stories used up their
+    // tries in careers chosen for younger stories, and gave up on endings 18 well-chosen careers reach).
+    for (const x of held) {
+      const xc = chainOf(x);
+      const fits = (late || !xc.some((y) => y.start?.stage === "veteran" || y.start?.stage === "last-seasons")) && (last || !xc.some((y) => y.start?.stage === "last-seasons"));
+      reachTries.set(x.id, (reachTries.get(x.id) ?? 0) + (reachStarted.has(x.id) ? 1 : fits ? 0.5 : 0));
+    }
     reachCareers++;
   }
 }

@@ -26,7 +26,8 @@ export type PlaceKind =
   | "training-ground" | "park-pitch" | "cage" | "dressing-room" | "office" | "tunnel" | "stadium" | "garden"
   | "canteen" | "reception" | "gym" | "compound-outside"
   | "house" | "car"
-  | "kit-room" | "physio-room" | "stadium-lounge" | "stadium-outside" | "coach" | "hotel" | "pub" | "cafe" | "shop" | "hall" | "ward" | "studio" | "yard" | "street";
+  | "kit-room" | "physio-room" | "stadium-lounge" | "stadium-outside" | "coach" | "hotel" | "pub" | "cafe" | "shop" | "hall" | "ward" | "studio" | "yard" | "street"
+  | "trophy-room" | "waterside";
 
 export type WorldArea = "compound" | "canteen" | "reception" | "gym";
 
@@ -69,7 +70,7 @@ export const PLACES: PlaceDef[] = [
   { kind: "park-pitch", label: "The pitch at the park", depicts: /^town:rec|^park:/, area: { kind: "story", place: "park-pitch" } },
   { kind: "cage", label: "The cage pitch", depicts: /^town:cage-pitch$/, area: { kind: "story", place: "cage-pitch" } },
   { kind: "garden", label: "The garden", depicts: /^home:garden$/, area: dir("garden", "golden-hour") },
-  { kind: "house", label: "Your house", depicts: /^home(:(sofa|kitchen|mums|dads|mums-kitchen|bed|door|driveway|hall))?$|pals-house|bungalow/, area: { kind: "home" } },
+  { kind: "house", label: "Your house", depicts: /^home(:(sofa|kitchen|mums|dads|mums-kitchen|bed|door|driveway|hall|loft|neighbours|legends-kitchen))?$|pals-house|bungalow/, area: { kind: "home" } },
   { kind: "car", label: "In the car", depicts: /^driving(:motorway)?$|^road$|^town:(car|carwash)$/, area: { kind: "drive" } },
   // job N's story places (28 Nov 2026)
   { kind: "kit-room", label: "The kit room", depicts: /kit-room|boot-room|:shed|mower-shed/, area: { kind: "story", place: "kit-room" } },
@@ -77,16 +78,20 @@ export const PLACES: PlaceDef[] = [
   { kind: "coach", label: "The team coach", depicts: /^(away|driving):coach$/, area: { kind: "story", place: "team-coach" } },
   { kind: "hotel", label: "The team hotel", depicts: /hotel/, area: { kind: "story", place: "hotel-room" } },
   { kind: "cafe", label: "The café", depicts: /:cafe$/, area: { kind: "story", place: "cafe" } },
+  // job T (28 Nov 2026): job I's cut-scene sets (the lounge, the pub corner, the canteen, the street by the
+  // ground) now stand in for the places that had none, so job C1's club stories play in 3D
+  { kind: "trophy-room", label: "The trophy room", depicts: /trophy-room|heritage-room|museum/, area: dir("office", "interior-warm") },
+  { kind: "stadium-lounge", label: "The players' lounge", depicts: /lounge/, area: dir("lounge", "interior-warm") },
+  { kind: "stadium-outside", label: "Outside the ground", depicts: /car-park|forecourt|barrier|turnstiles|:gate$/, area: dir("street", "overcast") },
+  { kind: "pub", label: "The pub", depicts: /:pub$|function-room|social-club|casino/, area: dir("pub", "interior-warm") },
+  { kind: "shop", label: "The shop", depicts: /chip-shop|empty-shop|bookshop|^town:shop$/, area: { kind: "story", place: "cafe" } },
+  { kind: "hall", label: "The hall", depicts: /:school$|:church$|sports-hall|church-hall|community-centre/, area: dir("canteen", "interior-warm") },
+  { kind: "waterside", label: "By the water", depicts: /^town:(beach|river|river-steps|bridge)$/, area: dir("street", "overcast"), need: "a seafront / riverside set would fit better than the street by the ground" },
+  { kind: "street", label: "The street", depicts: /street|^town:(london|station|estate|pit-wheel|works-gate|bus-stop)$|^away:city$/, area: dir("street", "overcast") },
   // no 3D area yet
-  { kind: "stadium-lounge", label: "The players' lounge", depicts: /lounge/, area: null, need: "the stadium's players' lounge (a director set or a world-kit room)" },
-  { kind: "stadium-outside", label: "Outside the ground", depicts: /car-park|forecourt|barrier|turnstiles|:gate$/, area: null, need: "the stadium from outside: its car park, turnstiles and forecourt (the stadium set has only the pitch side)" },
-  { kind: "pub", label: "The pub", depicts: /:pub$|function-room|social-club|casino/, area: null, need: "a pub / social club room (the casino has its own 3D: Casino3D, for the one casino beat)" },
-  { kind: "shop", label: "The shop", depicts: /chip-shop|empty-shop|bookshop/, area: null, need: "a shop on the high street (the café, job N's storyPlaces, could be dressed as one)" },
-  { kind: "hall", label: "The hall", depicts: /:school$|:church$|sports-hall/, area: null, need: "a school or church hall" },
   { kind: "ward", label: "The ward", depicts: /hospital|care-home/, area: null, need: "a hospital ward / care home room" },
   { kind: "studio", label: "The studio", depicts: /studio/, area: null, need: "a radio / TV studio" },
   { kind: "yard", label: "The yard", depicts: /kart-track|:yard$|works-ground/, area: null, need: "a yard / kart track (outdoor industrial)" },
-  { kind: "street", label: "The street", depicts: /street|^town:(london|station)$|^away:city$/, area: null, need: "a town street (the drive's road could stop in one: the drive chat)" },
 ];
 
 const BY_KIND = new Map(PLACES.map((p) => [p.kind, p]));
