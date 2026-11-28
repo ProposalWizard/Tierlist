@@ -11,5 +11,9 @@
   "number-handed-on": { "code": "numh", "line": "Handed your shirt number to a young lad." },
   "held-the-gavel": { "code": "hgav", "line": "Ran the Thursday court in the boot room with the toy gavel." },
   "sweet-for-the-kitman": { "code": "swkm", "line": "Gave the kit man a travel sweet after your first goal." },
-  "filled-the-tin": { "code": "ftin", "line": "Filled the old legend's sweet tin when the shop shut." }
+  "filled-the-tin": { "code": "ftin", "line": "Filled the old legend's sweet tin when the shop shut." },
+  "two-old-men-table": { "code": "2omt", "line": "Got two old legends from across the park to sit at one table." },
+  "lap-with-the-keeper": { "code": "lapk", "line": "Walked the old keeper's birthday lap of the pitch with him." },
+  "wear-tyne-call": { "code": "wtyc", "line": "Drove one old derby legend up the road to the other's door." },
+  "sat-in-the-seat": { "code": "seat", "line": "Sat by an old legend in his dad's seat at the other ground." }
 }

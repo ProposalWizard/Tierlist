@@ -1,0 +1,597 @@
+{
+ "id": "arc-his-dads-ticket",
+ "title": "His dad's ticket",
+ "owner": "legend",
+ "summary": "The old man who defended you at the Thursday court has a secret: his dad held a season ticket at the other club across the park for sixty years. The other club is putting a brass plate on the seat, and they've invited him to sit in it, once. He won't go alone.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "warm",
+   "sad"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "careers": 0.1,
+  "tier": "very-rare",
+  "stage": "any",
+  "when": [
+   "club:liverpool",
+   "ended(arc-the-court)"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "went": 0,
+  "sat": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-plate",
+   "title": "The plate",
+   "text": "A brass plate on a seat at the other ground carries an old man's name. His son sat in it once, with you beside him."
+  },
+  {
+   "id": "his-seat",
+   "title": "His seat",
+   "text": "The old man went on his own in the end, a season late. He sat in his dad's seat for the length of a match and said it was cold."
+  },
+  {
+   "id": "the-empty-seat",
+   "title": "The empty seat",
+   "text": "Nobody from the family ever sat in the seat with the brass plate. The old man says it's better that way. He doesn't sound sure."
+  }
+ ],
+ "promises": {
+  "p-drive": {
+   "id": "p-drive",
+   "to": "legend",
+   "text": "Drive him across the park to his dad's seat on Tuesday",
+   "due": {
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "keptBy": {
+    "beat": "dt-2-tuesday",
+    "ends": [
+     "drive"
+    ]
+   },
+   "dueText": "Tuesday, eleven o'clock, across the park",
+   "remind": "\"Tuesday. Eleven. I'll be at the end of my road. {legend.signoff}\"",
+   "kept": {
+    "text": "You said you'd drive him across the park, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 6,
+      "respect": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "drove-me-to-dads-seat",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd drive him to his dad's seat.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -10,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "left-me-at-the-kerb",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "dt-1-letter",
+   "title": "The letter",
+   "n": 1,
+   "event": {
+    "id": "arc-dt-1-letter",
+    "title": "The letter",
+    "category": "legend",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.short} is in the boot room on a Thursday with no court sitting. He has a letter on headed paper from the club across the park. He's been carrying it so long it's soft at the folds."
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "legend",
+       "say": [
+        "\"My dad had a season ticket over there. Sixty years. Never came to see me play, not once. Said he couldn't sit in the wrong end.\"",
+        "\"They're putting his name on the seat. They want me to sit in it. Once. Tuesday.\"{if book('held-the-gavel')} He tries a smile. \"Even judges get summoned.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "drive",
+         "label": "\"I'll drive you.\"",
+         "tone": "kind",
+         "end": "drive",
+         "promise": "p-drive"
+        },
+        {
+         "id": "alone",
+         "label": "\"Go on your own, it's your dad.\"",
+         "tone": "calm",
+         "end": "alone"
+        },
+        {
+         "id": "scarf",
+         "label": "\"Did he have a scarf? Bring it.\"",
+         "tone": "kind",
+         "end": "drive",
+         "promise": "p-drive"
+        },
+        {
+         "id": "quiet",
+         "label": "Read the letter again.",
+         "silent": true,
+         "goto": "l2"
+        }
+       ]
+      },
+      "l2": {
+       "who": "legend",
+       "say": [
+        "\"I've read it a hundred times. It says 'we'd be honoured'. They'd be honoured. He'd have hated it.\" He folds it. \"Will you come?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll drive you there.\"",
+         "tone": "kind",
+         "end": "drive",
+         "promise": "p-drive"
+        },
+        {
+         "id": "no",
+         "label": "\"I can't be seen over there. Not me.\"",
+         "tone": "cold",
+         "end": "alone"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "drive": [
+       {
+        "text": "\"Eleven. I'll be at the end of my road.\" He tapes his ring before he shakes your hand, out of habit, then takes the tape off again.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ]
+       }
+      ],
+      "alone": [
+       {
+        "text": "\"Aye.\" He puts the letter back in his inside pocket. It's been there a while. It'll be there a while longer.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-come-across-the-park",
+          "strength": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The old man has a letter he wants you to read"
+  },
+  {
+   "id": "dt-2-tuesday",
+   "title": "Tuesday",
+   "after": {
+    "beat": "dt-1-letter",
+    "weeks": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-dt-2-tuesday",
+    "title": "Tuesday",
+    "category": "legend",
+    "place": "town:street",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Tuesday, ten to eleven. {legend.short} is at the end of his road in his good coat, with a scarf in a carrier bag. Not his club's colours. His dad's."
+    ],
+    "choices": [
+     {
+      "id": "drive",
+      "label": "Pull up. Open the door for him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Eight minutes across the park. He doesn't speak. At the gate he says, \"Sixty years and he never told me which seat.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "went": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "cancel",
+      "label": "Text him: training's been moved.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "He reads it at the end of his road. He stands there a while, then goes back in with the carrier bag.",
+        "effects": {
+         "team": -1
+        },
+        "arc": {
+         "set": {
+          "went": 0
+         }
+        },
+        "promiseBroken": [
+         "p-drive"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Tuesday, eleven, the end of his road"
+  },
+  {
+   "id": "dt-3-seat",
+   "title": "The seat",
+   "n": 2,
+   "after": {
+    "beat": "dt-1-letter",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-dt-3-seat",
+    "title": "The seat",
+    "category": "legend",
+    "place": "stadium:stand",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.went==1"
+     ]
+    },
+    "setup": [
+     "The other club's ground on a Tuesday morning, empty. A steward in a fleece walks you up. Row twenty-two, seat one-oh-four. A small brass plate with a name on, and two years: when he first sat there, and his last."
+    ],
+    "choices": [
+     {
+      "id": "him",
+      "label": "\"Sit down.\" Stand back.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He sits. He puts the scarf round his neck, the wrong colours, and looks at the pitch for a long time. The steward goes for a walk. So do you.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "sat": "him"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "both",
+      "label": "Sit in the next seat with him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You sit in one-oh-five. He tells you his dad had a flask of oxtail soup every match for sixty years and never offered anyone a drop.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "sat": "both"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "photo",
+      "label": "Take a photo for the family.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He sits for the photo and gets up straight after. \"That'll do.\" He takes the scarf off in the car.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "sat": "photo"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "An empty stand across the park"
+  },
+  {
+   "id": "dt-4-derby",
+   "title": "Derby day",
+   "n": 3,
+   "after": {
+    "beat": "dt-1-letter",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-dt-4-derby",
+    "title": "Derby day",
+    "category": "legend",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. Derby day. A text from {legend.short}, sent at eight in the morning, which is early for him."
+    ],
+    "choices": [
+     {
+      "id": "open",
+      "label": "Open it.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.went==1",
+        "text": "A photo of the seat with the brass plate, taken from the next one along. Somebody's left a flask on it. \"Not me. Must be someone who knew him. Up the reds. {legend.signoff}\"",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-in-dads-seat-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-plate"
+        },
+        "book": {
+         "tag": "sat-in-the-seat",
+         "strength": 3
+        }
+       },
+       {
+        "if": "mem(legend,'left-me-at-the-kerb')",
+        "text": "\"Went in the end. On my own. Sat in it for ninety minutes in the wrong end. It was cold. He was right about that.\"",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "went-on-my-own",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-seat"
+        }
+       },
+       {
+        "text": "\"Letter's still in my pocket. Maybe I'll go next year.\" He won't, and you both know it.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "never-sat-in-it",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-empty-seat"
+        }
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Ring him instead.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.went==1",
+        "text": "He answers on the first ring. \"Did you see it? Somebody's left a flask on his seat.\" He's laughing. You can hear he's been up since six.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-in-dads-seat-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-plate"
+        },
+        "book": "sat-in-the-seat"
+       },
+       {
+        "text": "\"I'll go this year,\" he says. \"Will you drive me?\" You say yes. He goes on his own anyway, in a taxi, and texts you a photo of the plate.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "went-on-my-own",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-seat"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, derby day across the park"
+  }
+ ]
+}

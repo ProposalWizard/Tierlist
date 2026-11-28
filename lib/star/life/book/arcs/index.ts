@@ -26,6 +26,7 @@ import a_her_shop from "./her-shop.json";
 import a_her_sisters_wedding from "./her-sisters-wedding.json";
 import a_her_song from "./her-song.json";
 import a_his_boots from "./his-boots.json";
+import a_his_dads_ticket from "./his-dads-ticket.json";
 import a_his_last_season from "./his-last-season.json";
 import a_his_mates_tickets from "./his-mates-tickets.json";
 import a_his_old_club from "./his-old-club.json";
@@ -122,6 +123,7 @@ import a_the_karting from "./the-karting.json";
 import a_the_kit_row from "./the-kit-row.json";
 import a_the_knees from "./the-knees.json";
 import a_the_lantern from "./the-lantern.json";
+import a_the_lap from "./the-lap.json";
 import a_the_last_contract from "./the-last-contract.json";
 import a_the_last_highlighter from "./the-last-highlighter.json";
 import a_the_last_number from "./the-last-number.json";
@@ -155,6 +157,7 @@ import a_the_parking_space from "./the-parking-space.json";
 import a_the_passport from "./the-passport.json";
 import a_the_penalty_taker from "./the-penalty-taker.json";
 import a_the_petrol_station from "./the-petrol-station.json";
+import a_the_phone_call from "./the-phone-call.json";
 import a_the_phone_in from "./the-phone-in.json";
 import a_the_photo from "./the-photo.json";
 import a_the_pie from "./the-pie.json";
@@ -204,6 +207,7 @@ import a_the_under_nines from "./the-under-nines.json";
 import a_the_van from "./the-van.json";
 import a_the_vans_business from "./the-vans-business.json";
 import a_the_wages from "./the-wages.json";
+import a_the_walk from "./the-walk.json";
 import a_the_walkout from "./the-walkout.json";
 import a_the_wall from "./the-wall.json";
 import a_the_watch from "./the-watch.json";
@@ -218,6 +222,7 @@ import a_the_young_lad from "./the-young-lad.json";
 import a_the_young_reporter from "./the-young-reporter.json";
 import a_tickets_for_the_street from "./tickets-for-the-street.json";
 import a_two_old_enemies from "./two-old-enemies.json";
+import a_two_old_men from "./two-old-men.json";
 import a_unknown_number from "./unknown-number.json";
 import a_unsettled from "./unsettled.json";
 import a_wednesday_fives from "./wednesday-fives.json";
@@ -248,6 +253,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_her_sisters_wedding as unknown as LifeArc,
   a_her_song as unknown as LifeArc,
   a_his_boots as unknown as LifeArc,
+  a_his_dads_ticket as unknown as LifeArc,
   a_his_last_season as unknown as LifeArc,
   a_his_mates_tickets as unknown as LifeArc,
   a_his_old_club as unknown as LifeArc,
@@ -344,6 +350,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_kit_row as unknown as LifeArc,
   a_the_knees as unknown as LifeArc,
   a_the_lantern as unknown as LifeArc,
+  a_the_lap as unknown as LifeArc,
   a_the_last_contract as unknown as LifeArc,
   a_the_last_highlighter as unknown as LifeArc,
   a_the_last_number as unknown as LifeArc,
@@ -377,6 +384,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_passport as unknown as LifeArc,
   a_the_penalty_taker as unknown as LifeArc,
   a_the_petrol_station as unknown as LifeArc,
+  a_the_phone_call as unknown as LifeArc,
   a_the_phone_in as unknown as LifeArc,
   a_the_photo as unknown as LifeArc,
   a_the_pie as unknown as LifeArc,
@@ -426,6 +434,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_van as unknown as LifeArc,
   a_the_vans_business as unknown as LifeArc,
   a_the_wages as unknown as LifeArc,
+  a_the_walk as unknown as LifeArc,
   a_the_walkout as unknown as LifeArc,
   a_the_wall as unknown as LifeArc,
   a_the_watch as unknown as LifeArc,
@@ -440,6 +449,7 @@ export const STORY_ARCS: LifeArc[] = [
   a_the_young_reporter as unknown as LifeArc,
   a_tickets_for_the_street as unknown as LifeArc,
   a_two_old_enemies as unknown as LifeArc,
+  a_two_old_men as unknown as LifeArc,
   a_unknown_number as unknown as LifeArc,
   a_unsettled as unknown as LifeArc,
   a_wednesday_fives as unknown as LifeArc,

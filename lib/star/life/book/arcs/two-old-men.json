@@ -1,0 +1,598 @@
+{
+ "id": "arc-two-old-men",
+ "title": "Two old men",
+ "owner": "blue",
+ "summary": "You've played for both clubs across the park. The two old legends, the one with the sweet tin and the one who tapes his wedding ring, have been friends for fifty years and have never once sat at the same table. There's a charity dinner in derby week, and you have the seating plan.",
+ "size": "big",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "warm",
+   "funny",
+   "sad"
+  ]
+ },
+ "start": {
+  "chance": 0.06,
+  "careers": 0.1,
+  "tier": "very-rare",
+  "stage": "any",
+  "when": [
+   "club:everton",
+   "everClub:liverpool",
+   "ended(arc-the-court)",
+   "ended(arc-the-sweet-tin)"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "blue",
+   "pick": "legend"
+  },
+  {
+   "slot": "red",
+   "pick": "memory",
+   "tags": [
+    "stood-at-the-court"
+   ],
+   "optional": true
+  }
+ ],
+ "vars": {
+  "table": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "one-table",
+   "title": "One table",
+   "text": "Two old men from either side of the park sit at one table now, once a month, at a café halfway between the grounds. They say it's your fault."
+  },
+  {
+   "id": "two-tables",
+   "title": "Two tables",
+   "text": "The two old men went back to their own tables. They still talk on the phone after every derby, and still never sit together."
+  }
+ ],
+ "promises": {
+  "p-table": {
+   "id": "p-table",
+   "to": "blue",
+   "text": "Sit the two old men at one table at the derby dinner",
+   "due": {
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "keptBy": {
+    "beat": "tom-2-dinner",
+    "ends": [
+     "story",
+     "quiet"
+    ]
+   },
+   "dueText": "the charity dinner, derby week",
+   "kept": {
+    "text": "You said you'd get them to one table, and you did.",
+    "npc": [
+     {
+      "slot": "blue",
+      "bond": 4
+     },
+     {
+      "slot": "red",
+      "bond": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You promised two old men one table.",
+    "npc": [
+     {
+      "slot": "blue",
+      "bond": -6
+     },
+     {
+      "slot": "red",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "blue",
+      "tag": "kept-us-apart",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "tom-1-plan",
+   "title": "The seating plan",
+   "n": 1,
+   "event": {
+    "id": "arc-tom-1-plan",
+    "title": "The seating plan",
+    "category": "legend",
+    "place": "home:sofa",
+    "size": "big",
+    "rarity": "common",
+    "template": "phone-call",
+    "screen": "telltale",
+    "speaker": "blue",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Derby week. The charity dinner's seating plan comes by email. Both old men are on it, at tables nine and fourteen, either end of the room. They always are."
+    ],
+    "talk": {
+     "start": "p1",
+     "nodes": {
+      "p1": {
+       "who": "blue",
+       "say": [
+        "{blue.short} rings. \"You've played for both of us. You'll know where to sit.{if book('sweet-for-the-kitman')} You gave the kit man his sweet, so you've manners.{/if}\"",
+        "\"Don't put me next to him.\" He laughs. You can't tell if he means it."
+       ],
+       "replies": [
+        {
+         "id": "together",
+         "label": "\"I'm sitting you together.\"",
+         "tone": "brave",
+         "end": "together",
+         "promise": "p-table",
+         "var": {
+          "table": "together"
+         }
+        },
+        {
+         "id": "ask",
+         "label": "\"I'll ask him first.\"",
+         "tone": "kind",
+         "goto": "p2"
+        },
+        {
+         "id": "apart",
+         "label": "\"Separate tables. Like always.\"",
+         "tone": "calm",
+         "end": "apart",
+         "var": {
+          "table": "apart"
+         }
+        }
+       ]
+      },
+      "p2": {
+       "who": "red",
+       "say": [
+        "{red.short} rings back inside a minute. You can hear tape being torn. \"If he can stand it, I can. Tell him I want the seat facing the door.\"{if book('held-the-gavel')} \"And you can bring that gavel.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"One table, then.\"",
+         "tone": "kind",
+         "end": "together",
+         "promise": "p-table",
+         "var": {
+          "table": "together"
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"Maybe not this year.\"",
+         "tone": "calm",
+         "end": "apart",
+         "var": {
+          "table": "apart"
+         }
+        }
+       ]
+      }
+     },
+     "ends": {
+      "together": [
+       {
+        "text": "You move two place cards to table one. It takes four seconds and feels like signing for a club.",
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": 4
+         },
+         {
+          "slot": "red",
+          "bond": 4
+         }
+        ]
+       }
+      ],
+      "apart": [
+       {
+        "text": "Tables nine and fourteen, as ever. {blue.short} says that's sensible. He sounds disappointed.",
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": -2
+         },
+         {
+          "slot": "red",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "blue",
+          "tag": "left-us-apart",
+          "strength": 2
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "blue",
+      "pick": "legend"
+     },
+     {
+      "slot": "red",
+      "pick": "memory",
+      "tags": [
+       "stood-at-the-court"
+      ],
+      "optional": true
+     }
+    ]
+   },
+   "hint": "The seating plan for the derby dinner has come"
+  },
+  {
+   "id": "tom-2-dinner",
+   "title": "The dinner",
+   "n": 2,
+   "after": {
+    "beat": "tom-1-plan",
+    "weeks": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-tom-2-dinner",
+    "title": "The dinner",
+    "category": "legend",
+    "place": "town:function-room",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "blue",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A hotel function room near the park. Round tables, a raffle, an auctioneer who used to read the local news.",
+     "{if arc.table=='together'}Table one. {red.short} has the seat facing the door. {blue.short} has his tin. Neither of them says a word through the soup.{/if}",
+     "{if arc.table=='apart'}{blue.short} at table nine. {red.short} at fourteen. They raise a glass to each other across the room, the way they always do.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "story",
+      "label": "Tell them about playing for both clubs.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.table=='together'",
+        "text": "You tell them about both dressing rooms. By the main course they're correcting each other. By pudding they're arguing about a throw-in from 1971 that went the wrong way for both of them.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": 6
+         },
+         {
+          "slot": "red",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "red",
+          "tag": "sat-with-him-at-last",
+          "strength": 3
+         }
+        ]
+       },
+       {
+        "text": "You tell table nine about both clubs, then walk over and tell table fourteen. Same story. They both laugh in the same places.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": 3
+         },
+         {
+          "slot": "red",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "quiet",
+      "label": "Leave them to it. Bid on the raffle.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.table=='together'",
+        "text": "You win a meat hamper. When you look round, {blue.short} has opened the tin and {red.short} has taken a red one without being asked.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": 4
+         },
+         {
+          "slot": "red",
+          "bond": 4
+         }
+        ]
+       },
+       {
+        "text": "You win a meat hamper. They wave at each other across the room at the end, like ships.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Slip out early. Derby's on Sunday.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You leave after the soup. Two old men sit at a table for ten with eight strangers and don't know what to say.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": -4
+         },
+         {
+          "slot": "red",
+          "bond": -4
+         }
+        ],
+        "promiseBroken": [
+         "p-table"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "blue",
+      "pick": "legend"
+     },
+     {
+      "slot": "red",
+      "pick": "memory",
+      "tags": [
+       "stood-at-the-court"
+      ],
+      "optional": true
+     }
+    ]
+   },
+   "hint": "The derby charity dinner"
+  },
+  {
+   "id": "tom-3-photo",
+   "title": "The photo",
+   "n": 3,
+   "after": {
+    "beat": "tom-2-dinner",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-tom-3-photo",
+    "title": "The photo",
+    "category": "legend",
+    "place": "home:sofa",
+    "size": "big",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "blue",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. A photo from a number you don't know. A café halfway between the two grounds."
+    ],
+    "choices": [
+     {
+      "id": "open",
+      "label": "Open it.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.table=='together'",
+        "text": "Two old men at one table, two teas, a tin of sweets between them. Underneath: \"Every first Monday. It's your fault. {blue.initial} and {red.initial}.\"",
+        "effects": {
+         "fans": 6,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": 10,
+          "respect": 4
+         },
+         {
+          "slot": "red",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "blue",
+          "tag": "sat-with-him-at-last",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "one-table"
+        },
+        "book": {
+         "tag": "two-old-men-table",
+         "strength": 3
+        },
+        "unlock": "legends-lounge"
+       },
+       {
+        "text": "Two empty chairs at a café table, and a note: \"We got as far as the door. Maybe next year.\" Nobody signs it.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": -2
+         },
+         {
+          "slot": "red",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "blue",
+          "tag": "left-us-apart",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "two-tables"
+        }
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Ring the number.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.table=='together'",
+        "text": "{blue.short} answers. You can hear {red.short} in the background saying it's his turn to pay. \"First Monday of the month,\" says {blue.short}. \"You're buying next time.\"",
+        "effects": {
+         "fans": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": 8
+         },
+         {
+          "slot": "red",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "red",
+          "tag": "sat-with-him-at-last",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "one-table"
+        },
+        "book": "two-old-men-table",
+        "unlock": "legends-lounge"
+       },
+       {
+        "text": "Nobody answers. It was {blue.short}'s grandson, testing the camera. The two old men still ring each other after every derby and still don't sit together.",
+        "npc": [
+         {
+          "slot": "blue",
+          "bond": -1
+         },
+         {
+          "slot": "red",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "red",
+          "tag": "left-us-apart",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "two-tables"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "blue",
+      "pick": "legend"
+     },
+     {
+      "slot": "red",
+      "pick": "memory",
+      "tags": [
+       "stood-at-the-court"
+      ],
+      "optional": true
+     }
+    ]
+   },
+   "hint": "A season on, a photo comes through"
+  }
+ ]
+}
