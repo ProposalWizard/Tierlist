@@ -96,9 +96,6 @@ export type LifeMinigame =
  *  tone dial reads only humble / calm / confident / fiery; the Telltale lines
  *  may use any of them as their tag. */
 export type LifeTone = "humble" | "calm" | "confident" | "fiery" | "honest" | "lie" | "kind" | "cold" | "brave" | "reckless";
-/** Every tone word the screens have a colour for (decision.ts TONE_LOOK). A reply or choice with any
- *  other word crashes the story screen, so the checker (validateArcs.ts) fails it. */
-export const LIFE_TONES: readonly LifeTone[] = ["humble", "calm", "confident", "fiery", "honest", "lie", "kind", "cold", "brave", "reckless"];
 /** Which screen asks the question: Telltale (the other person or the world
  *  forces the moment: slow-mo, a clock, silence is an answer), the football
  *  tone dial (press, mixed zone, training talks, dilemmas) or the plain card. */
