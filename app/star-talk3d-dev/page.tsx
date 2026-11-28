@@ -31,7 +31,7 @@ import type { CareerState, StarPlayer } from "@/lib/star/types";
 import type { FactOverride } from "@/lib/star/life/facts";
 
 /** What the page plays: a beat, or a beat and then the next one (the phone leading to a meeting). */
-const PLAYS: { label: string; arc: string; beat: string; then?: string; note: string; cut?: boolean }[] = [
+const PLAYS: { label: string; arc: string; beat: string; then?: string; note: string; cut?: boolean; /** where you are when the phone goes (job P) */ at?: string }[] = [
   { label: "Den walks up (training ground)", arc: "arc-hundred-balls", beat: "b1-the-offer", note: "The kit man's first beat: he walks over the training ground to you, then talks." },
   { label: "The canteen", arc: "arc-bar-for-breakfast", beat: "brk-1d-deep", note: "The compound's own 3D canteen; you walk up to him." },
   { label: "At home", arc: "arc-dads-last-note", beat: "dln-1-book", note: "Your real 3D house; your dad is round." },
@@ -42,6 +42,13 @@ const PLAYS: { label: string; arc: string; beat: string; then?: string; note: st
   { label: "Talk → cut scene (hand-over)", arc: "arc-the-tunnel", beat: "tun-1-tunnel", cut: true, note: "Answer him and the same scene becomes a cut scene: the camera takes over, nobody moves, no black. (A stand-in handshake until job I's cut scenes are in.)" },
   { label: "Left back: the tactics board", arc: "arc-left-back", beat: "oop-1-ask", note: "Say yes and you really play left back next match." },
   { label: "A text, at home", arc: "arc-hundred-balls", beat: "b6b-letter", note: "You in your 3D house with your phone." },
+  // job P: the phone beats on the 3D phone in your hand
+  { label: "📱 Texts, in the car", arc: "arc-pe-teacher", beat: "pet-1-text", at: "driving", note: "The messages app on the 3D phone, pushed in; his texts arrive one by one; tap a reply bubble. (Played in the car for the test: the story's own place is home.)" },
+  { label: "📱 Texts, on the sofa", arc: "arc-dont-post-me", beat: "sis-1-ask", note: "Your sister's texts on the 3D phone, in your 3D house. \"Leave it on read\" is saying nothing." },
+  { label: "📞 A call", arc: "arc-the-reality-show", beat: "tvs-1-offer", note: "It rings in your hand; answer and it goes to your ear; the talk is a transcript on screen." },
+  { label: "🎥 FaceTime", arc: "arc-the-kit-mans-goodbye", beat: "kg-1-call", note: "His live 3D picture on the phone's glass." },
+  { label: "📰 A post on the feed", arc: "arc-the-nemesis", beat: "nem-4", note: "The feed app: the post, then his message under it." },
+  { label: "📞 A call, in the car", arc: "arc-unsettled", beat: "agl-3-summer", at: "driving", note: "It rings in your hand in the car; answer and you are on speaker, the talk as a transcript." },
 ];
 
 function sample(): CareerState {
@@ -58,6 +65,7 @@ export default function Talk3dDevPage() {
   const [then, setThen] = useState<[string, string] | null>(null);
   const [shot, setShot] = useState(false);
   const [cut, setCut] = useState(false);
+  const [at, setAt] = useState<string | undefined>(undefined);
   const rng = useRef(mulberry32(20261128));
   const facts: FactOverride = { lastWon: true, lastLost: false, lastRating: 7.1, lastGoals: 1 };
   const story = useStory({ career, setCareer: (c) => setCareer(c), rng: () => rng.current(), facts, toast: (t) => setToast(t) });
@@ -68,6 +76,7 @@ export default function Talk3dDevPage() {
     if (!p || !c) return;
     setThen(p.then ? [p.arc, p.then] : null);
     setCut(!!p.cut);
+    setAt(p.at);
     story.act.openAt(p.arc, p.beat, c);
   };
 
@@ -94,7 +103,7 @@ export default function Talk3dDevPage() {
     <div className={`select-none star-root ${pitchFont.variable} star-look-pitch star-skin-glass`} data-talk3d-phone
       style={{ position: "relative", transform: "translateZ(0)", overflow: "hidden", width: "100%", maxWidth: 390, height: "min(844px, calc(100dvh - 150px))", minHeight: 560, margin: "0 auto", borderRadius: 18 }}>
       <div className="relative h-full overflow-hidden bg-[#05070d] text-white">
-        {career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} stages world3d demoCut={cut} />
+        {career && story.view ? <StoryScreen story={story} career={career} facts={facts} setCareer={setCareer} stages world3d demoCut={cut} phoneAt={at} />
           : <div className="grid h-full place-items-center px-8 text-center text-[13px] font-bold text-white/60">Pick a beat on the right.</div>}
       </div>
       {toast && <button type="button" onClick={() => setToast(null)} className="absolute bottom-6 left-1/2 z-[60] w-[86%] -translate-x-1/2 rounded-xl bg-black/85 px-3 py-2 text-[12px] font-bold text-white ring-1 ring-white/20">{toast}</button>}

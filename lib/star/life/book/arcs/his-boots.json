@@ -23,6 +23,9 @@
    "season<=3"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "vet",

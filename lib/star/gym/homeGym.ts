@@ -114,6 +114,20 @@ export function homeGymIntro(tier: HomeTier, h: number): { cam: [number, number,
   return { cam: [x1 - (x1 - x0) * 0.3, cy, z1 - 0.35], look: [s.x * 0.8 + (x0 + (x1 - x0) * 0.3) * 0.2, 0.7, s.z * 0.8 + (z0 + (z1 - z0) * 0.35) * 0.2] };
 }
 
+/**
+ * The CLUB gym's arrival shot (sweep fix, 28 Nov 2026: you walked in with your back to the south wall, so the
+ * follow camera had 0.4 m behind you and opened on the floor, a bench and your own hand). Held until you move,
+ * as the home gyms' is. The room is world3d/gymPlace.ts GYM (x ±5, z ±4, ceiling 3.2 m); you stand at
+ * (-0.2, 3.45) facing north. The camera: high on the east side, north of the south wall's bench, plant and
+ * cooler (they stood in the shot), looking across at you with the racks and the bag beyond.
+ */
+export const CLUB_GYM_START = { x: -0.2, z: 3.45 } as const;
+export function clubGymIntro(): { cam: [number, number, number]; look: [number, number, number] } {
+  const you = CLUB_GYM_START;
+  // the look: mostly you (in the middle of a phone's tall picture), a little over to the room's middle-west
+  return { cam: [4.2, 2.5, 2.3], look: [you.x * 0.85 + -2 * 0.15, 0.95, you.z * 0.85 + 0.3 * 0.15] };
+}
+
 /** Where you stand when you walk in: just inside the door, facing in (north). */
 export function homeGymStart(tier: HomeTier): { x: number; z: number; yaw: number } {
   const p = homeGymOf(tier);

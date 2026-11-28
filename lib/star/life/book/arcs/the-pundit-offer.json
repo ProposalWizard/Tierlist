@@ -16,14 +16,18 @@
   ]
  },
  "start": {
-  "chance": 0.03,
+  "chance": 0.02,
   "careers": 0.5,
   "tier": "uncommon",
   "stage": "last-seasons",
   "when": [
    "age>=33",
-   "age<=34"
+   "age<=36"
   ]
+ },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
  },
  "cast": [
   {

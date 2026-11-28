@@ -21,6 +21,9 @@
    "ended(arc-the-scarf-man:the-pram)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "chairman",

@@ -23,6 +23,9 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "chairman",

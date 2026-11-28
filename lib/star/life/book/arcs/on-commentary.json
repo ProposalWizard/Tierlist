@@ -19,6 +19,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "legend",

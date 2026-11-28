@@ -269,7 +269,7 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
 
   // ── the transition clips (lib/star/transitions/plan.ts) ──
   if (k === "car" || k === "car-door") {
-    // your real car, and its driver's door on its hinge (carProp.ts): one load shared by the two
+    // your real car, and its driver's door on its hinge (carProp.ts): one load shared by the two; its true paint baked in (paintLight)
     const id = (spec.label ?? "hatch") as import("../drive3d/cars").DriveCarId;
     const { CAR_FIT, doorHandle } = require_plan();
     const f = CAR_FIT[id] ?? CAR_FIT.hatch;
@@ -278,7 +278,7 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
       ? { grip: [0, 0, 0], handle: doorHandle(f) as [number, number, number], inner: [0.12, f.height * 0.55, -L + 0.3], edge: [0.2, f.height * 0.6, -L + 0.06] }
       : { grip: [0, 0, 0] };
     const ready = env
-      ? import("./carProp").then(({ carParts }) => carParts(T, env.loader, id, env.low, env.key)).then((parts) => { g.add(k === "car" ? parts.body : parts.door); })
+      ? import("./carProp").then(({ carParts, paintLight }) => carParts(T, env.loader, id, env.low, env.key).then((parts) => { paintLight(T, parts); g.add(k === "car" ? parts.body : parts.door); }))
       : Promise.resolve();
     return { ...base, handles, ready, dispose() { base.dispose(); g.traverse((o: any) => { if (o.isMesh && o.geometry && o.name !== "keep") o.geometry.dispose?.(); }); } };
   }

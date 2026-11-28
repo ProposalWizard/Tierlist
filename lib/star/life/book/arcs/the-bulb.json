@@ -1,0 +1,621 @@
+{
+ "id": "arc-the-bulb",
+ "title": "The bulb",
+ "owner": "legend",
+ "summary": "The club legend keeps the floodlight bulb that blew in his best game, in a padded box, big as a rugby ball. The old pylon still stands in the car park. On night games the last man off switches off the dressing-room light. He'd like you to throw a switch for him.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "kit man"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:wolverhampton-wanderers",
+   "age>=18"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  }
+ ],
+ "vars": {
+  "switch": 0,
+  "last": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-bulb",
+   "title": "The bulb",
+   "text": "The bulb that blew in the old forward's best game sits in a case at the club, with a card that says who switched the pylon back on."
+  },
+  {
+   "id": "last-off",
+   "title": "Last off",
+   "text": "On night games you're the last man off, and you switch off the dressing-room light. Every time."
+  },
+  {
+   "id": "dark-pylon",
+   "title": "The dark pylon",
+   "text": "The old pylon in the car park stayed dark. The old forward keeps his bulb in its box, in his loft."
+  }
+ ],
+ "promises": {
+  "p-switch": {
+   "id": "p-switch",
+   "to": "legend",
+   "text": "Throw the switch on the old pylon with him on Friday night",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "bu-2-pylon",
+    "ends": [
+     "switch"
+    ]
+   },
+   "dueText": "Friday, eight o'clock, the car park",
+   "kept": {
+    "text": "You said you'd throw the switch on the old pylon with him, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "threw-the-switch-with-me",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd throw the switch on Friday.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "left-me-in-the-dark",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "bu-1-box",
+   "title": "The box",
+   "n": 1,
+   "event": {
+    "id": "arc-bu-1-box",
+    "title": "The box",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} is in the car park under the old floodlight pylon, which doesn't work, with a padded box under his arm. Inside, wrapped in a towel, a floodlight bulb the size of a rugby ball, black on one side."
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "legend",
+       "say": [
+        "\"Blew in the seventieth minute of my best game. Hat-trick. Whole ground in the dark. I climbed up for it after.\"{if ended(arc-the-lights)} \"You've been in a game where the lights went, I heard. So you know.\"{/if}",
+        "\"They're putting a new light on the old pylon for its birthday. Friday. I'm throwing the switch. Throw it with me.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Friday. I'll be there.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-switch"
+        },
+        {
+         "id": "climb",
+         "label": "\"You climbed the pylon?\"",
+         "tone": "calm",
+         "goto": "b2"
+        },
+        {
+         "id": "no",
+         "label": "\"Friday's no good, sorry.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      },
+      "b2": {
+       "who": "legend",
+       "say": [
+        "\"Ninety foot. Steward held the ladder. I was twenty-six and daft.\" He pats the box. \"Friday?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Friday. Wouldn't miss it.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-switch"
+        },
+        {
+         "id": "no",
+         "label": "\"Can't, I'm afraid.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Eight. Bring a coat, it's always cold under a pylon.\" He tucks the box back under his arm like a baby.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"No bother.\" He throws it with the mayor instead, and the photo in the paper is the mayor.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-throw-the-switch",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "The old forward has a box under his arm"
+  },
+  {
+   "id": "bu-2-pylon",
+   "title": "The switch",
+   "after": {
+    "beat": "bu-1-box",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-bu-2-pylon",
+    "title": "The switch",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Friday, eight, cold. Two hundred people in the car park, a brass band, a big red switch on a board. {legend.short} has his hand on it, waiting for you."
+    ],
+    "choices": [
+     {
+      "id": "switch",
+      "label": "Put your hand on his and throw it.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Clunk. The pylon comes on, one bulb, white, ninety foot up. The crowd cheers a light bulb. {legend.short} doesn't say anything. He just looks up.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "switch": 1
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Text him: stuck in traffic.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "He waits five minutes, then throws it on his own. The photo is just him, looking at the road.",
+        "effects": {
+         "team": -1
+        },
+        "promiseBroken": [
+         "p-switch"
+        ],
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "Friday, eight o'clock, the old pylon"
+  },
+  {
+   "id": "bu-3-night",
+   "title": "Last man off",
+   "n": 2,
+   "after": {
+    "beat": "bu-1-box",
+    "weeks": [
+     2,
+     20
+    ]
+   },
+   "event": {
+    "id": "arc-bu-3-night",
+    "title": "Last man off",
+    "category": "club",
+    "place": "stadium:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "A night game. Everybody's gone. You're last in the dressing room, still in a towel. {kitman.short} puts his head round the door. \"Last man off does the light. Club rule. Since his day.\""
+    ],
+    "choices": [
+     {
+      "id": "light",
+      "label": "Switch the light off on your way out.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Click. The dressing room goes dark behind you. It feels like closing a book. {kitman.short} nods and locks up.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "yes"
+         }
+        },
+        "book": {
+         "tag": "last-off-the-lights",
+         "strength": 2
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it on for the cleaners.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "{kitman.short} switches it off himself, tutting. He says the old forward would have had a word.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "last": "no"
+         }
+        },
+        "cutscene": "cs-kit-room"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "A night game, and you're last in the dressing room"
+  },
+  {
+   "id": "bu-4-case",
+   "title": "A home for the bulb",
+   "n": 3,
+   "after": {
+    "beat": "bu-1-box",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-bu-4-case",
+    "title": "A home for the bulb",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. {legend.short} is under the pylon again with the box. \"Wife says it's the bulb or her. The club want it for a case. I'll only give it if you carry it in.\"",
+     "{if mem(legend,'left-me-in-the-dark')}He doesn't mention Friday.{/if}{if mem(legend,'threw-the-switch-with-me')}\"You threw the switch. You carry the bulb.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "carry",
+      "label": "Carry the bulb in.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.switch==1",
+        "text": "Into the museum, past the trophies, into a glass case. He writes the card himself: who blew it, when, and who switched the pylon back on.",
+        "effects": {
+         "fans": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "carried-my-bulb",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-bulb"
+        },
+        "book": {
+         "tag": "carried-the-bulb",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Pylon's still on. Bulb's still in its case. All's well. {legend.signoff}\""
+         }
+        },
+        "unlock": "museum-case",
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "Into the museum, into a glass case. The card says who blew it and when. There's a space at the bottom where he meant to write more.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "carried-my-bulb",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "the-bulb"
+        },
+        "unlock": "museum-case",
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "lights",
+      "label": "\"Keep it. I'll keep doing the lights.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.last=='yes'",
+        "text": "\"Last man off?\" He seems more pleased with that than the case. You do the light every night game after that, and he asks every time.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "does-the-light",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "last-off"
+        },
+        "book": {
+         "tag": "last-off-the-lights",
+         "strength": 3
+        }
+       },
+       {
+        "text": "\"You never did the light.\" He takes the bulb home. It goes back in the loft.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "bulb-back-in-the-loft",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "dark-pylon"
+        }
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "\"Your wife's right. Let it go.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He laughs, not much. The bulb goes back in the loft. The new light on the pylon goes out in a storm in March, and nobody fixes it.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "bulb-back-in-the-loft",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "dark-pylon"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   },
+   "hint": "A season on, the old forward has his box again"
+  }
+ ]
+}

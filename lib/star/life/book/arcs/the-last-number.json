@@ -25,6 +25,9 @@
    "clubApps>=20"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "chairman",

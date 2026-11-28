@@ -308,7 +308,9 @@ export interface LifeActivity {
   mode: "strike-drill" | "crossbar" | "feed-drill" | "challenge"
     /** Story world D1-D4 (components/star/life/StoryModes.tsx): one penalty on the match engine;
      *  the gym board (plank or bench against a record); keep-ups in 3D; a sprint race on your legs. */
-    | "penalties" | "gym" | "two-touch" | "pace-sprint";
+    | "penalties" | "gym" | "two-touch" | "pace-sprint"
+    // karting: the-karting team day and your own track (job N, lib/star/karting)
+    | "karting";
   name: string;
   intro?: string;
   dials: {
@@ -516,6 +518,10 @@ export interface LifeArc {
      *  a story it follows). Once started, the story plays on wherever the career goes. */
     when?: string[];
   };
+  /** How the story is SHAPED (job L, 28 Nov 2026; lib/star/life/shapes.ts, README "Story shapes"): how
+   *  it opens, where its cut scenes fall, what unlocks its big moment. Every story in the book has one;
+   *  an old book's story has none and plays exactly as before. */
+  shape?: StoryShape;
   /** A game mode this story needs that the activity host cannot mount yet. Such a story is
    *  checked but never plays (arcBook.ts WAITING_ARCS) until the mode is built. */
   needsActivity?: string;
@@ -525,6 +531,33 @@ export interface LifeArc {
   ends: { id: string; title: string; text: string }[];
   promises: Record<string, ArcPromiseDef>;
   beats: ArcBeat[];
+}
+
+/** The story shapes (job L, 28 Nov 2026; lib/star/life/shapes.ts SHAPES has the words and an example of each). */
+export type StoryShapeKind = "after-match" | "phone" | "mid-scene" | "slow-burn" | "earned" | "sequel" | "big-day" | "walk-up";
+
+/** An earned gate: the beat (and its cut scenes) waits until you have earned it with a person. */
+export interface ShapeGate {
+  /** The beat it holds back (usually the big moment). */
+  beat: string;
+  /** Conditions read from the people memory (cond.ts): `known(slot)>=3`, `slot.bond>=60`, `slot.respect>=50`,
+   *  `mem(slot,'tag')`, `kept(p-id)`. All must hold. */
+  needs: string[];
+  /** How many seasons it waits once the beat is due. Then `else` plays and the story closes. */
+  waitSeasons: number;
+  /** What happens when you never earned it (one new line; it must end the story and change something). */
+  else: ArcOutcome;
+}
+
+export interface StoryShape {
+  kind: StoryShapeKind;
+  /** phone: what letting it ring does. "gone": the story never happens (a turn-down). "back-worse": it rings
+   *  again in a few weeks and they are colder; let it ring twice and it is gone for good. */
+  ignored?: "gone" | "back-worse";
+  /** mid-scene: how far into the first beat's cut scene you are dropped (0-1 of its length). */
+  from?: number;
+  /** earned: the gate on the big moment. */
+  gate?: ShapeGate;
 }
 
 /** One story in the save (small on purpose: ids, weeks, a few values). */
@@ -547,6 +580,8 @@ export interface ArcRun {
   done?: string;
   /** The last beat that played. */
   last?: string;
+  /** A phone-shaped story (shapes.ts): how many times you let its first call ring. */
+  rg?: number;
 }
 
 export interface PromiseRun {

@@ -13,7 +13,7 @@ import { GymHud, type GymHudHandle } from "@/components/star/GymHud";
 import type { WorldArrival, WorldController, WorldLunch, WorldOptions, WorldStatus } from "@/lib/star/world3d/testScene";
 import type { CareerState } from "@/lib/star/types";
 import LunchCard from "./LunchCard";
-import ViewToggle3D from "./ViewToggle3D";
+import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 
@@ -128,7 +128,7 @@ export default function World3D({ options, clean, onGo, onBack, backLabel = "Bac
       {state === "ready" && options.place === "gym" && (
         <GymHud ref={hud} fitness={clean ? undefined : status?.fitness} body={status?.fitness?.body ?? null} film={!!options.demo} onHold={(on) => ctrl.current?.gymHold(on)} onAct={(id) => ctrl.current?.act(id)} />
       )}
-      {state === "ready" && !(options.place === "gym" && gymOn) && !arriving && !lunch && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={{ top: "auto", bottom: card ? 200 : 16 }} />}
+      {state === "ready" && !(options.place === "gym" && gymOn) && !arriving && !lunch && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={options.place === "gym" ? GYM_EYE : undefined} />}
       {state === "ready" && lunch && career && onCareer && (
         <div data-world3d-lunch={lunch.at} style={{ position: "absolute", left: 10, right: 10, bottom: 12, maxWidth: 460, margin: "0 auto", maxHeight: "64%", overflowY: "auto", zIndex: 3 }}>
           <LunchCard career={career} onCareer={onCareer} focus={lunch.at === "counter" ? "plates" : "table"} mate={lunch.at === "table" ? lunch.mate : undefined} />

@@ -24,6 +24,9 @@
    "opponent:paris-saint-germain"
   ]
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "host",

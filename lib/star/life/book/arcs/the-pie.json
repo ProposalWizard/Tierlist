@@ -19,6 +19,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "canteen",
@@ -175,7 +179,8 @@
      }
     ]
    },
-   "hint": "The canteen has one thing left"
+   "hint": "The canteen has one thing left",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "pie-1d-deep",

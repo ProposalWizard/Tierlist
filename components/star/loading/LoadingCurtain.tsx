@@ -35,7 +35,7 @@ import { LOAD_MEMORY_KEY, LOAD_VARIANTS, pickVariant, readLast, writeLast, type 
 import { loadContext, type LoadContext } from "@/lib/star/loading/context";
 import { startLoadWatch, type LoadWatch } from "@/lib/star/loading/progress";
 import { curtainUp, placeLoading, useTransitionUp } from "@/lib/star/loading/state";
-import { curtainView, nextChange, type CurtainView } from "@/lib/star/loading/noFlash";
+import { curtainStep, type CurtainView } from "@/lib/star/loading/noFlash";
 import Keepie from "./Keepie";
 import Programme from "./Programme";
 import Tunnel from "./Tunnel";
@@ -159,11 +159,11 @@ export default function LoadingCurtain({ section, loading, box, ctx, only, varia
     const s = sess.current?.s;
     if (!s) { setView("none"); return; }
     const now = performance.now();
-    // under a transition clip nothing shows (and the delay keeps counting from the tap)
-    let v = curtainView(s, now);
-    if (v === "on" && s.shownAt === null) { if (covered || s.readyAt !== null) v = "none"; else s.shownAt = now; }
-    // ready before it ever came up (in time, or under a clip): it never shows
-    const nx = s.shownAt === null && s.readyAt !== null ? null : nextChange(s, now);
+    // under a transition clip nothing shows (and the delay keeps counting from the tap); ready before it ever
+    // came up (in time, under a clip, or a place that blocked the page past the delay): it never shows
+    const st = curtainStep(s, now, covered);
+    s.shownAt = st.shownAt;
+    const v = st.view, nx = st.next;
     // done with: remember its file count, and the next wait starts afresh
     if (v === "none" && s.readyAt !== null && nx === null) finishSession(section, s);
     setView(v);

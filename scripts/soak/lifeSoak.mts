@@ -63,10 +63,12 @@ import { PERSON_MEMORY_CAP, PEOPLE_CAP } from "../../lib/star/life/types";
 // Events v2: the arcs (the kit man), played alongside, every reply and game by the dice.
 import { arcMoment, arcsOf, bubblesFor, inCareer, MAX_OPEN_ARCS } from "../../lib/star/life/arcs";
 import { autoBeat } from "../../lib/star/life/talk";
+import { SHAPE_END_IDS } from "../../lib/star/life/shapes";
 import { openPromises, MAX_OPEN_PROMISES } from "../../lib/star/life/promises";
 import { ARCS, arcById } from "../../lib/star/life/arcBook";
 import { POOL } from "../../lib/star/life/pool";
 import { endedIn } from "../../lib/star/life/cond";
+import { clubSlug } from "../../lib/star/life/unlocks";
 import { writeFileSync } from "node:fs";
 import { UNLOCKS, grantUnlocks } from "../../lib/star/life/unlocks";
 import { SCRAPBOOK, MAX_SCRAPBOOK, MAX_ECHOES } from "../../lib/star/life/scrapbook";
@@ -122,6 +124,8 @@ const TIERS = ["common", "uncommon", "rare", "very-rare", "legendary"];
 
 // The stage report (main careers only; the reach pass is counted apart).
 let mode: "main" | "repeat" | "reach" = "repeat";
+// Story shapes (job L): earned gates that closed their story the quiet way.
+let unearnedSeen = 0;
 const stageWeeks = new Array(6).fill(0), stageBeats = new Array(6).fill(0), stageStarts = new Array(6).fill(0), stageBigBeats = new Array(6).fill(0);
 const levelWeeks = new Array(4).fill(0), levelBeats = new Array(4).fill(0), levelStarts = new Array(4).fill(0);
 const stageQuiet: number[][] = [[], [], [], [], [], []]; // the longest gap with no beat, per career and stage
@@ -161,12 +165,27 @@ function fired(arc: string, beat: string) {
 /** The six European clubs with their own legends (unlocks.ts TOP26_EUROPEAN), by name in clubs.ts. */
 const EURO_SIX = ["Real Madrid", "FC Barcelona", "FC Bayern München", "Juventus", "AC Milan", "Paris Saint-Germain"];
 
-function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { events: number; lifeBytes: number } {
+/** A club slug (unlocks.ts clubSlug) → its level (1-6) and its name, for the reach pass's routes. */
+function clubAt(slug: string): [number, string] | null {
+  for (let i = 0; i < LEVELS.length; i++) for (const name of LEVELS[i][1]) if (clubSlug(name) === slug) return [i + 1, name];
+  return null;
+}
+
+/**
+ * CLUB STORIES (job C1, 28 Nov 2026). `route`: club slugs the career plays for, in order (the reach
+ * pass gives one when a story's chain names clubs: club:/everClub:). The career starts at the first
+ * and moves to the next after every third season, instead of the random moves; with no route a
+ * career runs exactly as before. Every career now writes a season history row at each season's end
+ * (club, division), as the real game does, so everClub:, seasonsAtClub and the new-club milestone
+ * read true facts.
+ */
+function runCareer(n: number, lastName = `Life${n}`, route: string[] = [], seasons = SEASONS): { events: number; lifeBytes: number } {
   const rng = mulberry32(9001 + n * 7919);
   // A second generator for the career's moves, so the weekly dice stay as they were.
   const life2 = mulberry32(424242 + n * 104729);
-  const [div, clubs] = DIVS[n % DIVS.length];
-  const club = clubs[(n * 3) % clubs.length];
+  const stops = route.map(clubAt).filter((x): x is [number, string] => !!x);
+  const [div, clubs] = stops.length ? LEVELS[stops[0][0] - 1] : DIVS[n % DIVS.length];
+  const club = stops.length ? stops[0][1] : clubs[(n * 3) % clubs.length];
   const startAge = 17 + (n % 4);
   const player = { firstName: "Soak", lastName, age: startAge, skinTone: "light", club, clubBadge: null, position: POS[n % POS.length], nationality: "England", startYear: 2027 } as StarPlayer;
   let c: CareerState = makeInitialCareer(player, [...clubs], div);
@@ -186,7 +205,10 @@ function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { event
       weeksTotal++;
       const won = rng() < 0.45, lost = !won && rng() < 0.6;
       const rating = Math.round((5 + rng() * 4) * 10) / 10;
-      const facts = { lastRating: rating, lastWon: won, lastLost: lost, lastGoals: rng() < 0.3 ? 1 : 0 };
+      // Story shapes (job L): derby weeks and the odd hat-trick, on fixed weeks so no other dice move.
+      const goals = rng() < 0.3 ? 1 : 0;
+      const hatTrick = goals > 0 && (w * 7 + s * 3) % 23 === 0;
+      const facts = { lastRating: rating, lastWon: won, lastLost: lost, lastGoals: hatTrick ? 3 : goals, derby: w % 19 === 7 };
       // The career moves on around the events.
       const wage = weekOfMoney(c);
       wageMoney += wage; // the whole wage; the soak keeps 30% of it (the rest is spent on living)
@@ -237,6 +259,7 @@ function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { event
       for (const m of moments) {
         const r = arcMoment(c, m, { rng, facts });
         c = r.career;
+        unearnedSeen += r.notices.filter((x) => x.title === "It never got that far").length;
         for (const sc of r.screens) { const a = autoBeat(c, sc.arc, sc.beat, { rng, facts, pick }); check(!!a, `${sc.beat}: a due beat would not open`); if (a) { c = a.career; fired(sc.arc, sc.beat); } }
         for (const o of r.offers) if (rng() < 0.6) { const a = autoBeat(c, o.arc, o.beat, { rng, facts, pick }); if (a) { c = a.career; fired(o.arc, o.beat); } }
       }
@@ -332,7 +355,13 @@ function runCareer(n: number, lastName = `Life${n}`, seasons = SEASONS): { event
     // The career moves (story stages): about one season in four ends in a move, a good player tends
     // up and a poor one down; the armband from 24; caps for the good ones; Europe some seasons.
     const age = c.player.age;
-    if (life2() < 0.26) {
+    c = { ...c, seasonHistory: [...(c.seasonHistory ?? []), { season: s, age: c.player.age, club: c.player.club, division: c.division } as NonNullable<CareerState["seasonHistory"]>[number]] };
+    const stop = stops.length ? (s % 3 === 0 ? stops[s / 3] : undefined) : null;
+    if (stop) {
+      level = stop[0];
+      const squad2 = generateSquad(n * 977 + s * 31).map((p) => ({ ...p, id: `${p.id}-m${s}-${n}`, age: 17 + Math.floor(life2() * 16), overall: 55 + Math.floor(life2() * 25) }));
+      c = { ...c, player: { ...c.player, club: stop[1] }, division: LEVELS[level - 1][0], clubAppearances: 0, squad: squad2, captain: false };
+    } else if (stop === null && life2() < 0.26) {
       const up = life2() < 0.3 + talent * 0.4 - (age >= 31 ? 0.3 : 0);
       level = Math.max(1, Math.min(6, level + (up ? -1 : life2() < 0.5 ? 0 : 1)));
       const [d2, cl2] = LEVELS[level - 1];
@@ -425,6 +454,16 @@ function chainOf(a: LifeArc): LifeArc[] {
   }
   return out;
 }
+/** The clubs a story's chain plays at (club:/everClub: in each start.when), for runCareer's route:
+ *  the stories it waits on first, the story's own club: last. */
+function routeOf(a: LifeArc): string[] {
+  const out: string[] = [], own: string[] = [];
+  const words = (x: LifeArc, kinds: string[]) => (x.start?.when ?? []).flatMap((w) => Array.from(w.matchAll(/(?:^|[^A-Za-z])(club|everClub):([a-z0-9-]+)/g)).filter((m) => kinds.includes(m[1])).map((m) => m[2]));
+  for (const x of chainOf(a).slice(1).reverse()) for (const sl of words(x, ["club", "everClub"])) if (!out.includes(sl)) out.push(sl);
+  for (const sl of words(a, ["everClub"])) if (!out.includes(sl)) out.push(sl);
+  for (const sl of words(a, ["club"])) { const i = out.indexOf(sl); if (i >= 0) out.splice(i, 1); own.push(sl); }
+  return [...out, ...own];
+}
 // Careers holding a story before the reach pass gives up on its unseen endings (was 60; 150 since
 // 28 Nov 2026: a very-rare story's narrow ending, the-flood "the-bucket-night", fell just past 60
 // when unrelated ending effects moved the dice). Costs nothing once every ending is seen.
@@ -443,7 +482,8 @@ if (process.env.REACH !== "0") {
   const MAX = Number(process.env.REACH_MAX ?? 700);
   let k = 0;
   while (reachCareers < MAX) {
-    const need = ARCS.filter((a) => a.start && (!REACH_ONLY || REACH_ONLY.includes(a.id)) && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !reached(`${a.id}:${e.id}`)));
+    // (The let-it-ring ending a phone story gets is checked across the book, not chased per story here.)
+    const need = ARCS.filter((a) => a.start && (!REACH_ONLY || REACH_ONLY.includes(a.id)) && (reachTries.get(a.id) ?? 0) < REACH_TRIES && a.ends.some((e) => !SHAPE_END_IDS.has(e.id) && !reached(`${a.id}:${e.id}`)));
     if (!need.length) break;
     need.sort((a, b) => (reachTries.get(a.id) ?? 0) - (reachTries.get(b.id) ?? 0));
     const target = need[0];
@@ -470,7 +510,7 @@ if (process.env.REACH !== "0") {
     // A last-seasons story (job C2) gets one more season: the game's last season is played at 35
     // (retirement.ts, 20 seasons from 16), and these careers start at 20.
     const last = chainOf(target).some((x) => x.start?.stage === "last-seasons");
-    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best, last ? SEASONS + 1 : SEASONS);
+    const r = runCareer(late ? 10_003 + reachCareers * 4 : 10_000 + reachCareers, best, routeOf(target), last ? SEASONS + 1 : SEASONS);
     check(r.lifeBytes < LIFE_BLOCK_LIMIT, `the life block passed ${LIFE_BLOCK_LIMIT / 1000} KB (reach pass)`);
     maxLife = Math.max(maxLife, r.lifeBytes);
     for (const key of reachEnds.keys()) if (!before.has(key) && !arcEnds.has(key)) reachFor.set(key.split(":")[0], (reachFor.get(key.split(":")[0]) ?? 0) + 1);
@@ -514,7 +554,11 @@ function doorFromRealState(): string {
 let doorNote = "";
 if (!beatFires.get(DOOR)) { const d = doorFromRealState(); doorNote = d === "ok" ? "not by these dice; opens and plays from a real Thursday re-rolled to 90" : d; if (d === "ok") beatFires.set(`${DOOR} (re-rolled)`, 1); check(d === "ok", `${DOOR} never fired, and from a real Thursday: ${d}`); }
 // Events v2: every arc reaches each of its endings; a beat seasons away fires; nothing left open at the end.
-for (const a of ARCS) for (const e of a.ends) check(reached(`${a.id}:${e.id}`), `${a.id} never ended "${e.id}"`);
+// Story shapes (job L): the ending a shape adds (let it ring) is the same engine path in every phone
+// story, so it is checked across the book: some phone story must end that way, and some must ring back.
+for (const a of ARCS) for (const e of a.ends) if (!SHAPE_END_IDS.has(e.id)) check(reached(`${a.id}:${e.id}`), `${a.id} never ended "${e.id}"`);
+for (const id of Array.from(SHAPE_END_IDS)) if (ARCS.some((a) => a.ends.some((e) => e.id === id))) check(ARCS.some((a) => reached(`${a.id}:${id}`)), `no story ever ended "${id}" (story shapes)`);
+console.log(`story shapes: ${ARCS.filter((a) => reached(`${a.id}:let-it-ring`)).length} phone stories let ring for good; earned gates that never opened in time: ${unearnedSeen}`);
 for (const a of ARCS) for (const b of a.beats) check((beatFires.get(b.id) ?? 0) > 0 || b.id === DOOR || b.event.trigger.when.includes("followUp") && b.id.includes("7b"), `${b.id} never fired`);
 console.log(`stories: ${arcsStarted} started, ${arcsUnfinished} unfinished at the end (${[...unfinishedAt.entries()].map(([k, v]) => `${k} ×${v}`).join(", ") || "none"}); most open at once ${maxOpenArcs}; largest story in the save ${arcBytesMax} bytes`);
 console.log(`  endings: ${[...arcEnds.entries()].map(([k, v]) => `${k.split(":")[1]} ${v}`).join(", ")}`);
@@ -564,9 +608,15 @@ const arcRows = ARCS.filter((a) => a.start).map((a) => {
 const notMet = arcRows.filter((r) => !r.careers).map((r) => r.id.replace(/^arc-/, ""));
 console.log(`club people: ${(clubPins / CAREERS).toFixed(1)} pins a career for clubs moved to (biggest ${clubPinBytesMax} bytes with the first club); kit men met in stories ${(kitMenMet / CAREERS).toFixed(2)} a career`);
 console.log(`the kit man (a chance until 21): met in ${kitByAge.map((k, i) => `${pct(k, Math.ceil((CAREERS - i) / 4))} of careers starting at ${17 + i}`).join(", ")}`);
+// The last seasons (job R, 28 Nov 2026): careers last 20 seasons, so the oldest ages need stories too.
+const lateAges = [32, 33, 34, 35, 36, 37, 38, 39].map((age) => {
+  const ids = [...arcStat.entries()].filter(([, s]) => s.ages.includes(age)).map(([id]) => id);
+  return { age, starts: [...arcStat.values()].reduce((n, s) => n + s.ages.filter((x) => x === age).length, 0), stories: ids.length, lastSeasons: ids.filter((id) => ARCS.find((a) => a.id === id)?.start?.stage === "last-seasons").length };
+});
+console.log(`LATE AGES (story starts at each age · different stories · of them last-seasons stories): ${lateAges.map((r) => `${r.age}: ${r.starts} · ${r.stories} · ${r.lastSeasons}`).join("  |  ")}`);
 console.log(`never started in the main careers: ${notMet.length} (${notMet.join(", ") || "none"})`);
 console.log(`reach pass: ${reachCareers} extra careers; endings first seen there: ${[...reachFor.entries()].map(([k, v]) => `${k.replace(/^arc-/, "")} ${v}`).join(", ") || "none"}`);
-if (process.env.SOAK_JSON) writeFileSync(process.env.SOAK_JSON, JSON.stringify({ careers: CAREERS, seasons: SEASONS, stageRows, levelRows, situWeeks, situStarts, bigOverlapWeeks, twoBigBeatWeeks, tierRows, chainRows, arcRows, reachCareers, maxLife, meanLife: sumLife / CAREERS, kitByAge, clubPinBytesMax, clubPinsPerCareer: clubPins / CAREERS, kitMenPerCareer: kitMenMet / CAREERS }, null, 1));
+if (process.env.SOAK_JSON) writeFileSync(process.env.SOAK_JSON, JSON.stringify({ careers: CAREERS, seasons: SEASONS, stageRows, levelRows, situWeeks, situStarts, bigOverlapWeeks, twoBigBeatWeeks, tierRows, chainRows, arcRows, lateAges, reachCareers, maxLife, meanLife: sumLife / CAREERS, kitByAge, clubPinBytesMax, clubPinsPerCareer: clubPins / CAREERS, kitMenPerCareer: kitMenMet / CAREERS }, null, 1));
 // The story world's parts (job B): the biggest seen in play, and a worst case built by hand.
 {
   const worst = freshLifeBlock();

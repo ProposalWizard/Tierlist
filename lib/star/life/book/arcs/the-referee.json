@@ -18,6 +18,36 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "ref-3-cup",
+   "needs": [
+    "referee.known>=2",
+    "referee.respect>=44"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "The word stuck. {referee.short} has never refereed you since without a long look.",
+    "npc": [
+     {
+      "slot": "referee",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "referee",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "marked-man"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "referee",

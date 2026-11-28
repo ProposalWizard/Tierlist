@@ -60,6 +60,11 @@ export interface DirectorOptions {
    * clips play OVER a place that is loading, and that place takes the shared one. Dropped on dispose.
    */
   ownRenderer?: boolean;
+  /**
+   * Play by the wall clock: a frame the page held up (a place building under the clip) moves the clip on by the
+   * time that passed (up to 0.25 s), so the clip keeps its length. Off: a slow frame slows the clip (≤ 0.05 s a frame).
+   */
+  wallClock?: boolean;
   /** You, dressed by the places' own wearer (home3d/wear.ts WearInput, less outline/shadow): the transition clips. */
   youWear?: unknown;
   /**
@@ -1243,7 +1248,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   };
   const frame = () => {
     const now = performance.now();
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(o.wallClock ? 0.25 : 0.05, (now - last) / 1000);
     last = now;
     if (held === null) {
       t = Math.min(duration, t + dt);

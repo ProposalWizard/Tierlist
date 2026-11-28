@@ -26,7 +26,7 @@ import type { CareerState } from "@/lib/star/types";
 import type { InteractCard } from "@/lib/star/world3d/interact";
 import type { WorldController, WorldOptions, WorldStatus } from "@/lib/star/world3d/testScene";
 import { GymHud, type GymHudHandle } from "./GymHud";
-import ViewToggle3D from "./ViewToggle3D";
+import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
 import Reload3dPill from "./Reload3d";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { kitsOf } from "@/lib/star/kits";
@@ -198,11 +198,12 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
           </button>
           <div style={{ flex: 1 }} />
           {home && <div style={{ ...PILL }} data-gym-home>{homeGymOf(home).label}</div>}
-          {(home || status) && <div style={{ ...PILL, gap: 6 }} aria-label="Clock"><span aria-hidden>🕒</span><b style={{ color: "#facc15" }}>{home ? hhmm(Math.floor(live.abs) % 1440) : status!.clock}</b></div>}
+          {/* the one life clock (the phone's), in every gym: the club gym showed the 3D world's own 15:00 (sweep fix, 28 Nov 2026) */}
+          <div style={{ ...PILL, gap: 6 }} aria-label="Clock" data-gym-clock><span aria-hidden>🕒</span><b style={{ color: "#facc15" }}>{hhmm(Math.floor(live.abs) % 1440)}</b></div>
         </div>
       )}
 
-      {state === "ready" && !gymOn && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={{ top: "auto", bottom: card ? 200 : 16 }} />}
+      {state === "ready" && !gymOn && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={GYM_EYE} />}
 
       {state === "ready" && card && !gymOn && (
         <div data-world3d-card style={{ position: "absolute", left: 12, right: 12, bottom: "max(16px, env(safe-area-inset-bottom))", maxWidth: 460, margin: "0 auto", padding: "12px 14px", borderRadius: 14, background: "rgba(8,10,16,.9)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.4)" }}>

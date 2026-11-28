@@ -17,7 +17,11 @@
   "chance": 0.0064,
   "careers": 0.22,
   "tier": "rare",
-  "stage": "any"
+  "stage": "any",
+  "when": []
+ },
+ "shape": {
+  "kind": "after-match"
  },
  "cast": [
   {
@@ -65,7 +69,7 @@
       "after-match"
      ],
      "requires": [
-      "lastGoals>=1"
+      "lastGoals>=3"
      ]
     },
     "setup": [

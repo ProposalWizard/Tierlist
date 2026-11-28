@@ -183,7 +183,15 @@ export function stepDrive(S: DriveSession, input: DriveInput, dt = STEP): void {
     if (sc.fork && S.phase === "fork" && S.t >= sc.fork[0] && !S.fork) chooseFork(S, sc.fork[1]);
     if (sc.event && S.eventState === "open" && S.t - S.eventSince >= sc.event[0]) answerEvent(S, sc.event[1]);
   }
-  if (S.skipped) { S.fade = Math.min(1, S.fade + dt / FADE_S); if (S.fade >= 1) S.phase = "done"; return; }
+  if (S.skipped) {
+    S.fade = Math.min(1, S.fade + dt / FADE_S);
+    if (S.fade < 1) return;
+    // the way back: a skip lands ON the fork (Home / Casino / Shop), never past it (sweep fix, 28 Nov 2026: it
+    // always went home). Behind the black: the car at rest at the road's end, the call and the event let go.
+    if (S.opts.leg === "back" && !S.fork) { landAtFork(S); return; }
+    S.phase = "done";
+    return;
+  }
 
   if (S.phase === "intro") { if (S.t >= INTRO_S) S.phase = "drive"; return; }
 
@@ -332,7 +340,21 @@ export function answerEvent(S: DriveSession, a: "yes" | "no") {
 }
 
 export function chooseFork(S: DriveSession, c: ForkChoice) { if (S.phase === "fork" && !S.fork) S.fork = c; }
-export function skipDrive(S: DriveSession) { S.skipped = true; }
+/** Skip. On the way back it lands on the fork (the place is still yours to pick); at the fork itself it waits for the pick. */
+export function skipDrive(S: DriveSession) { if (S.phase === "fork") return; S.skipped = true; }
+
+/** A skip on the way back, behind the black: at rest at the end of the road, the fork up, the picture back. */
+export function landAtFork(S: DriveSession) {
+  const c = S.car;
+  c.s = S.route.length; c.v = 0; c.accel = 0; c.off = LANE; c.laneTo = LANE; c.laneFrom = LANE; c.laneT = 1; c.stuck = 0; c.horn = 0;
+  if (S.callState === "ringing") { S.callState = "over"; S.callAnswer = "missed"; S.memories.push(callMemory(S.call!, "missed", S.opts.day ?? 0)); }
+  else if (S.callState === "waiting" || S.callState === "answered") S.callState = "over";
+  if (S.eventState !== "over") { S.eventState = "over"; S.stopS = -1; S.helping = false; }
+  S.mateCar = null; S.slowing = false;
+  S.skipped = false;
+  S.phase = "fork"; S.forkAt = S.t;
+  S.fade = 0;
+}
 
 /** Where the barrier is (route point) and how far its arm is up (0 down, 1 up). */
 export function barrierLift(S: DriveSession): number {

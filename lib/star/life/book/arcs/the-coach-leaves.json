@@ -24,6 +24,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "coach",
@@ -262,7 +266,8 @@
      }
     ]
    },
-   "hint": "The coach has news"
+   "hint": "The coach has news",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "cch-1d-deep",

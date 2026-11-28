@@ -1,0 +1,671 @@
+{
+ "id": "arc-the-fox",
+ "title": "The fox",
+ "owner": "legend",
+ "summary": "Every new signing feeds the car park fox once. It has never turned up. The club legend tells the fox story so often the lads mouth along. He also missed a derby penalty twenty-five years ago and still practises them, him in goal, after training on Thursdays.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.2,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:leicester-city",
+   "clubApps<=12"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "fed": 0,
+  "pens": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-fox",
+   "title": "The fox",
+   "text": "A fox came to the car park at dawn and ate a biscuit you'd left. Thirty years of new signings, and it came for you."
+  },
+  {
+   "id": "pens-every-thursday",
+   "title": "Pens on Thursdays",
+   "text": "After training on Thursdays you take penalties at the old striker, him in goal. He saves fewer every year, and says it's his knees."
+  },
+  {
+   "id": "no-fox",
+   "title": "No fox",
+   "text": "The fox never came. The old striker still tells the story, and you still mouth along."
+  }
+ ],
+ "promises": {
+  "p-pens": {
+   "id": "p-pens",
+   "to": "legend",
+   "text": "Stay after Thursday training to take penalties at him",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "fx-2-pens",
+    "ends": [
+     "good",
+     "poor",
+     "stop"
+    ]
+   },
+   "dueText": "Thursday, after training",
+   "kept": {
+    "text": "You said you'd stay and take penalties at him, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "stayed-for-pens",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd stay for pens on Thursday.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "skipped-my-pens",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "fx-1-carpark",
+   "title": "The fox",
+   "n": 1,
+   "event": {
+    "id": "arc-fx-1-carpark",
+    "title": "The fox",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Your first week. {legend.name} is by the bins at the end of the car park with a box of dog biscuits. \"New lads feed the fox. Once. It's tradition.\""
+    ],
+    "talk": {
+     "start": "f1",
+     "nodes": {
+      "f1": {
+       "who": "legend",
+       "say": [
+        "\"Thirty years I've been telling this. 1993, I'm reversing out, and there's a fox sat on my bonnet. Looking at me. Like a steward.\"",
+        "\"It's never been back. Every new lad leaves a biscuit. One day.\"{if book('derby-penalty-miss')} He looks at you. \"You've missed one in a derby too. Welcome to the club.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "feed",
+         "label": "Leave a biscuit by the bins.",
+         "tone": "kind",
+         "goto": "f2",
+         "var": {
+          "fed": 1
+         }
+        },
+        {
+         "id": "two",
+         "label": "Leave two. Make it worth its while.",
+         "tone": "confident",
+         "goto": "f2",
+         "var": {
+          "fed": 1
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"There's no fox, is there?\"",
+         "tone": "cold",
+         "goto": "f2",
+         "var": {
+          "fed": 0
+         }
+        }
+       ]
+      },
+      "f2": {
+       "who": "legend",
+       "say": [
+        "\"Thursday, after training. I take pens. Me in goal. I missed one in a derby in '96 and I've been practising since.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Thursday. I'll stay.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-pens"
+        },
+        {
+         "id": "no",
+         "label": "\"Thursdays are my recovery day.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Bring your own balls. Mine are flat.\" He puts the biscuit box back in his car boot, next to a pair of keeper's gloves.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Right.\" He tells the fox story to the physio instead, and the physio mouths along.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-take-pens",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "There's an old man in the car park with dog biscuits"
+  },
+  {
+   "id": "fx-2-pens",
+   "title": "Thursday pens",
+   "n": 2,
+   "after": {
+    "beat": "fx-1-carpark",
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-fx-2-pens",
+    "title": "Thursday pens",
+    "category": "club",
+    "place": "compound:pitch-1",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Thursday, after training. Everyone's gone in. {legend.short} is in goal on pitch one in a pair of gloves from the nineties and a club tracksuit, bouncing on his toes, fifty-four years old."
+    ],
+    "talk": {
+     "start": "g1",
+     "nodes": {
+      "g1": {
+       "who": "legend",
+       "say": [
+        "\"Nine. Corners first, then I'm in it properly. Then I call it. Then from distance. Last one's double or nothing.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "Put the ball on the spot.",
+         "tone": "confident",
+         "goto": "play"
+        },
+        {
+         "id": "no",
+         "label": "\"Actually, I've got to go.\"",
+         "tone": "cold",
+         "end": "missed"
+        }
+       ]
+      },
+      "play": {
+       "activity": {
+        "mode": "challenge",
+        "name": "{legend.short}'s pens",
+        "intro": "Nine balls, the old striker in goal. He missed one in a derby once. He hasn't forgotten.",
+        "dials": {
+         "rounds": [
+          {
+           "kind": "corners",
+           "balls": 2,
+           "line": "\"Corners. I'm not even trying yet.\""
+          },
+          {
+           "kind": "keeper",
+           "balls": 3,
+           "line": "\"Right. Now I'm trying.\""
+          },
+          {
+           "kind": "call-it",
+           "balls": 2,
+           "line": "\"I'll shout the corner. Like the crowd did in '96.\""
+          },
+          {
+           "kind": "far",
+           "balls": 1,
+           "line": "\"From the edge. Just to annoy me.\""
+          },
+          {
+           "kind": "double",
+           "line": "\"Last one. Double or nothing. Same as my derby.\""
+          }
+         ],
+         "keeperSlot": "legend",
+         "lines": {
+          "keeper:saved": "\"Ha! Still got it, {name}.\"",
+          "hit": "\"Good pen.\"",
+          "wide": "\"That's what I did.\"",
+          "streak3": "\"Steady on.\""
+         }
+        },
+        "caller": {
+         "slot": "legend",
+         "lines": [
+          "\"One.\"",
+          "\"Two.\"",
+          "\"Three. I'm warming up.\"",
+          "\"Four.\"",
+          "\"Five. Knees.\"",
+          "\"Six.\"",
+          "\"Seven.\"",
+          "\"Eight. Stop it.\"",
+          "\"Nine. Better than me.\"",
+          "\"Ten. Get out.\""
+         ]
+        },
+        "score": "balls that count (0-10)",
+        "canAbandon": true,
+        "fallback": null,
+        "cost": {
+         "energy": -4
+        }
+       },
+       "result": [
+        [
+         "activity.abandoned",
+         "stop"
+        ],
+        [
+         "activity.score>=6",
+         "good"
+        ],
+        [
+         "",
+         "poor"
+        ]
+       ]
+      },
+      "good": {
+       "who": "legend",
+       "say": [
+        "\"{activity.score}.\" He takes his gloves off and sits down in the goalmouth. \"If I'd had you in '96.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "Sit down next to him.",
+         "tone": "kind",
+         "end": "good"
+        }
+       ]
+      },
+      "poor": {
+       "who": "legend",
+       "say": [
+        "\"{activity.score}.\" He's delighted. \"Still got it.\" He tells the canteen he saved most of them."
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "\"Same time next week.\"",
+         "tone": "kind",
+         "end": "poor"
+        }
+       ]
+      },
+      "stop": {
+       "who": "legend",
+       "say": [
+        "It starts hailing. He stays in goal anyway, then gives in. \"Next week.\""
+       ],
+       "replies": [
+        {
+         "id": "ok",
+         "label": "Run in.",
+         "tone": "calm",
+         "end": "stop"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "good": [
+       {
+        "text": "You sit in the goalmouth with him till it's dark. He tells you about '96 properly, not as a joke, for the first time.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "pens": "good"
+         }
+        },
+        "train": {
+         "technique": 1
+        }
+       }
+      ],
+      "poor": [
+       {
+        "text": "He tells the canteen he saved most of them. You let him. He's a better story than you are.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "pens": "poor"
+         }
+        }
+       }
+      ],
+      "stop": [
+       {
+        "text": "You run in through the hail. He walks, gloves on, like it's July.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pens": "stop"
+         }
+        }
+       }
+      ],
+      "missed": [
+       {
+        "text": "\"Course.\" He stays in goal on his own for a bit, then picks the balls up.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "pens": "none"
+         }
+        },
+        "promiseBroken": [
+         "p-pens"
+        ]
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Thursday, after training"
+  },
+  {
+   "id": "fx-3-dawn",
+   "title": "Dawn in the car park",
+   "n": 3,
+   "after": {
+    "beat": "fx-1-carpark",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-fx-3-dawn",
+    "title": "Dawn in the car park",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. You're in first, before it's properly light. There's a shape by the bins at the end of the car park."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Stop the car and look.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.fed==1",
+        "text": "A fox. Sat by the bins, looking at you like a steward. It eats a biscuit someone left, takes its time, and goes. You ring {legend.short}. He doesn't believe you. Then he does, and he cries.",
+        "effects": {
+         "fans": 4,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "you-saw-my-fox",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-fox"
+        },
+        "book": {
+         "tag": "fed-the-fox",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"No fox this morning. Left a biscuit anyway. For both of us. {legend.signoff}\""
+         }
+        },
+        "cutscene": "cs-car-park"
+       },
+       {
+        "text": "A carrier bag, caught on the bin. You tell {legend.short} anyway. He says that's how it starts.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "nearly-saw-my-fox",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-fox"
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "pens",
+      "label": "Drive on. It's Thursday: pens after training.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.pens=='good' || arc.pens=='poor' || arc.pens=='stop'",
+        "text": "After training he's in goal in the same gloves. You take nine. He saves two and says it's his knees. It's every Thursday after that.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "pens-every-thursday",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "pens-every-thursday"
+        },
+        "book": {
+         "tag": "pens-with-the-old-striker",
+         "strength": 3
+        },
+        "unlock": "drill-legends-six",
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "text": "He's not in goal. He stopped asking. You drive past the bins. Nothing there.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stopped-asking",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-fox"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, something in the car park"
+  }
+ ]
+}

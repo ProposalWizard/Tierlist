@@ -22,6 +22,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "dad",

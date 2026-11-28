@@ -21,6 +21,9 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "coach",

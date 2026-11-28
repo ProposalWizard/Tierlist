@@ -6,6 +6,8 @@ import type { CareerState, Fixture } from "../types";
 import type { LifeState } from "./types";
 import type { CondCtx, LifeFacts, PersonView } from "./cond";
 import { isNewSigning, lifeWeek, peek, roleOf } from "./people";
+/** Life weeks in a season (people.ts lifeWeek; arcs.ts LIFE_SEASON). */
+const LIFE_SEASON = 50;
 import { starLevel } from "../starPoints";
 import { divisionOf } from "../calendar";
 import { typicalWeeklyWage } from "../economy";
@@ -53,7 +55,9 @@ export function lastMatch(c: CareerState): Fixture | null {
 }
 
 /** A test page or the soak can say what the last match was without playing it. */
-export interface FactOverride { lastRating?: number; lastLost?: boolean; lastWon?: boolean; lastGoals?: number }
+export interface FactOverride { lastRating?: number; lastLost?: boolean; lastWon?: boolean; lastGoals?: number;
+  /** The soak and the test page: this week's match is a derby (story shapes, job L). */
+  derby?: boolean }
 
 export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
   const lm = lastMatch(c);
@@ -81,7 +85,7 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
       europe: !!c.europeanQualification,
       // The story world (job B): the last or next match is a derby; in this summer's tournament squad;
       // at one of the 26 clubs with their own hooks (unlocks.ts TOP26).
-      derby: opps.some((f) => !!f.derby || isDerby(c.player.club, f.opponent)),
+      derby: o.derby ?? opps.some((f) => !!f.derby || isDerby(c.player.club, f.opponent)),
       inTournament: !!c.tournament?.selected && c.tournament.season === c.season,
       clubTop26: TOP26.includes(club),
     },
@@ -98,6 +102,14 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
 }
 
 export function personView(c: CareerState, life: LifeState, id: string, now: number): PersonView | null {
+  const v = personViewBase(c, life, id, now);
+  // Story shapes (job L): whole seasons since you first met him, from the people memory (LifePerson.s).
+  const met = life.people[id];
+  if (v && met) v.known = Math.max(0, Math.floor((now - met.s) / LIFE_SEASON));
+  return v;
+}
+
+function personViewBase(c: CareerState, life: LifeState, id: string, now: number): PersonView | null {
   const rec = peek(life, id);
   if (roleOf(id) === "teammate") {
     const p = (c.squad ?? []).find((s) => s.id === id);

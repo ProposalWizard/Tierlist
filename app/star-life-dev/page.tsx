@@ -15,8 +15,11 @@
  * shows every event on the plain card · ?round=1 opens the round menu on a
  * team-mate over the bench still.
  * Stories with a game: ?story=<arc id> starts it now (arc-ten-minutes,
- * arc-the-gym-board, arc-keep-ups, arc-the-race); &beat=<beat id> opens the beat
+ * arc-the-gym-board, arc-keep-ups, arc-the-race, arc-the-karting); &beat=<beat id> opens the beat
  * with the game in it.
+ * Story places and builds (job N, components/star/life/StoryWorldPanel.tsx): ?place=<id> opens a 3D story
+ * place (&time=, &moment=, &spot=1, &bare=1), ?kart=story|track the karting race (&bot=0..1), ?offer=<id> a
+ * build offer's card.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PageGuide from "@/components/admin/PageGuide";
@@ -59,6 +62,7 @@ import { questLog, arcsOf, arcMoment, openBeat } from "@/lib/star/life/arcs";
 import { arcById } from "@/lib/star/life/arcBook";
 import { autoBeat, cardLive, diceActivity, nodeLive } from "@/lib/star/life/talk";
 import { promiseList } from "@/lib/star/life/promises";
+import StoryWorldPanel from "@/components/star/life/StoryWorldPanel";
 
 type View =
   | { kind: "people" }
@@ -126,6 +130,7 @@ const GAME_STORIES = [
   { arc: "arc-the-gym-board", beat: "gym-1", label: "The board", game: "The gym board" },
   { arc: "arc-keep-ups", beat: "kup-1-bet", label: "Bet you can't do fifty", game: "Keep-ups" },
   { arc: "arc-the-race", beat: "rce-1-race", label: "Fastest in the squad", game: "Forty metres" },
+  { arc: "arc-the-karting", beat: "kar-1", label: "Team day", game: "Karting" },
 ];
 
 /** The sample: a 22-year-old striker in the National League, season 3, a car, a real money ladder. */
@@ -515,6 +520,7 @@ export default function LifeTestPage() {
                 <Pill on={diceOk} onClick={() => setDiceOk(!diceOk)}>Show &quot;Roll it instead&quot; on the drill</Pill>
                 <Note>{career.player.club} · age {career.player.age} · season {career.season} week {career.week}. {(() => { const r = arcsOf(career)["arc-hundred-balls"]; return r ? `Best ${r.v.best}, nights ${r.v.nights}, clock ${r.k["den-retires"] ?? "-"}/3${r.done ? `, ended: ${r.done}` : ""}.` : "Not started."; })()}</Note>
               </Panel>
+              <StoryWorldPanel career={career} setCareer={(c) => setCareer(c)} storyView={story.view} toast={toast} />
               <Panel title="How each talk is shown" note="3D · phone · game screens (job H)">
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   <Btn main onClick={() => story.act.openAt("arc-left-back", "oop-1-ask")}>Left back: the tactics board</Btn>
@@ -536,7 +542,7 @@ export default function LifeTestPage() {
                 </div>
                 <Note>What the screens really changed: you play {career.playAs ?? career.player.position}{career.life?.pa ? ` (${career.life.pa[1]} more, then ${career.life.pa[0] || career.player.position})` : ""} · next match: {selectionFor(career).status}{career.life?.pick ? ` (the gaffer's sheet, ${career.life.pick[1]} more)` : ""} · contract {MONEY_SIGN}{formatMoney(career.contract.wage)} a week, {career.contract.seasonsRemaining} season{career.contract.seasonsRemaining === 1 ? "" : "s"} left. &quot;Saturday&quot; above plays a match: the board and the sheet count down.</Note>
               </Panel>
-              <Panel title="Stories with a game" note="Penalties, the gym board, keep-ups, the sprint">
+              <Panel title="Stories with a game" note="Penalties, the gym board, keep-ups, the sprint, karting">
                 <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {GAME_STORIES.map((g) => <Btn key={g.arc} onClick={() => story.act.story(g.arc)}>▶ {g.label}</Btn>)}
                 </div>

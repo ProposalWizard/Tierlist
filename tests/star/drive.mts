@@ -89,6 +89,22 @@ check(fast < auto - 1.5, `holding is quicker (${fast.toFixed(1)} vs ${auto.toFix
   check(S.phase === "done" && S.skipped && n * STEP <= 0.6, `skip ends it within the fade (${(n * STEP).toFixed(2)} s)`);
 }
 
+// 4b. skip on the way back lands ON the fork, never past it (sweep fix, 28 Nov 2026: it always went home)
+{
+  const S = newDrive({ ...base, leg: "back", tier: "low", call: "agent-interest" });
+  for (let i = 0; i < 4 / STEP; i++) stepDrive(S, { hold: true });
+  skipDrive(S);
+  let n = 0; while (S.phase !== "fork" && S.phase !== "done" && n < 400) { stepDrive(S, { hold: false }); n++; }
+  check(S.phase === "fork" && !S.fork && S.fade === 0 && n * STEP <= 0.6, `back-leg skip: at the fork within the fade, no place picked (${S.phase}, fade ${S.fade}, ${(n * STEP).toFixed(2)} s)`);
+  check(S.car.s >= S.route.length - 0.05 && S.car.v === 0, "back-leg skip: the car at rest at the road's end");
+  skipDrive(S);
+  for (let i = 0; i < 60; i++) stepDrive(S, { hold: false });
+  check(S.phase === "fork" && !S.skipped, "at the fork a skip waits for the pick");
+  chooseFork(S, "casino");
+  let m = 0; while (S.phase !== "done" && m < 400) { stepDrive(S, { hold: false }); m++; }
+  check(S.phase === "done" && S.fork === "casino", `the pick after a skip is the place (${S.fork})`);
+}
+
 // 5. wheels
 {
   check(Math.abs(wheelSpinFor(2 * Math.PI * 0.42, 0.42) - 2 * Math.PI) < 1e-9, "one turn per circumference");

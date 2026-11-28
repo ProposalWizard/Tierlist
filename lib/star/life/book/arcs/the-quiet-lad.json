@@ -22,6 +22,36 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "qlad-3-nextlad",
+   "needs": [
+    "lad.known>=2",
+    "lad.bond>=45"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{lad.short} left in the summer. You meant to ask him round, and you never did.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "still-a-stranger"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "vet",

@@ -1,0 +1,634 @@
+{
+ "id": "arc-the-swim",
+ "title": "The swim",
+ "owner": "legend",
+ "summary": "The club legend, an old keeper, swims in the sea every morning, any weather. On New Year's Day the whole squad goes in. He asks you down to the beach on a Tuesday at six to get used to it first. A season on, it's New Year's Day again.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "squad"
+  ],
+  "tone": [
+   "funny",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:brighton-hove-albion",
+   "age>=18"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "lad",
+   "pick": "squad",
+   "order": "youngest"
+  }
+ ],
+ "vars": {
+  "tuesday": 0,
+  "nyd": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "every-morning",
+   "title": "Every morning",
+   "text": "Some mornings now you swim in the sea with the old keeper before training. He says you still scream, but quieter."
+  },
+  {
+   "id": "towel-holder",
+   "title": "The towels",
+   "text": "On New Year's Day you hold the towels on the shingle while the squad goes in. The old keeper says somebody has to."
+  },
+  {
+   "id": "first-in",
+   "title": "First in",
+   "text": "On New Year's Day you're first into the sea, before the old keeper. Nobody has managed that in forty years."
+  }
+ ],
+ "promises": {
+  "p-swim": {
+   "id": "p-swim",
+   "to": "legend",
+   "text": "Meet him on the beach on Tuesday at six for a swim",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "sm-2-tuesday",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "Tuesday, six in the morning, the beach",
+   "kept": {
+    "text": "You said you'd meet him for a swim at six, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "swam-with-me",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd be on the beach at six.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "left-me-on-the-beach",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "sm-1-beach",
+   "title": "The beach",
+   "n": 1,
+   "event": {
+    "id": "arc-sm-1-beach",
+    "title": "The beach",
+    "category": "club",
+    "place": "compound:car-park",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} comes in every morning with wet hair and a pink face, sixty-six and cheerful about it. He's been in the sea. He always has, any weather, since he stopped playing."
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "legend",
+       "say": [
+        "\"Nine degrees this morning. Lovely.\"{if book('lap-with-the-keeper')} \"An old keeper up north says you walked his lap with him. Keepers talk.\"{/if}",
+        "\"New Year's Day, the whole squad goes in. You'll want to get used to it. Tuesday, six, below the old road.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Tuesday. Six.\"",
+         "tone": "brave",
+         "end": "yes",
+         "promise": "p-swim"
+        },
+        {
+         "id": "cold",
+         "label": "\"How cold is nine degrees?\"",
+         "tone": "confident",
+         "goto": "s2"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll do the one on New Year's. That's enough.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      },
+      "s2": {
+       "who": "legend",
+       "say": [
+        "\"Cold enough to make you shout. Warm enough not to die.\" He grins. \"Tuesday?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Go on. Tuesday.\"",
+         "tone": "brave",
+         "end": "yes",
+         "promise": "p-swim"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll wait for New Year's.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Bring a hat. Not for the water, for after.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Fair. It's not for everybody.\" He says it like it should be.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-swim",
+          "strength": 1
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "The old keeper's hair is wet again"
+  },
+  {
+   "id": "sm-2-tuesday",
+   "title": "Six o'clock",
+   "after": {
+    "beat": "sm-1-beach",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-sm-2-tuesday",
+    "title": "Six o'clock",
+    "category": "club",
+    "place": "town:beach",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Tuesday, six. Dark, the pier lit up, the shingle loud under your feet. {legend.short} is already in his trunks, folding his towel square."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Walk in after him.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You shout. Everybody does, he says. Two minutes, then out, then the best cup of tea you've ever had from a flask on the stones.",
+        "effects": {
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "tuesday": 1
+         }
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Stay in bed. It's dark.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He swims anyway. He leaves a second cup on the stones, upside down.",
+        "effects": {
+         "team": -1
+        },
+        "promiseBroken": [
+         "p-swim"
+        ],
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "Tuesday, six in the morning, the beach"
+  },
+  {
+   "id": "sm-3-nyd",
+   "title": "New Year's Day",
+   "n": 2,
+   "after": {
+    "beat": "sm-1-beach",
+    "weeks": [
+     2,
+     20
+    ]
+   },
+   "event": {
+    "id": "arc-sm-3-nyd",
+    "title": "New Year's Day",
+    "category": "club",
+    "place": "town:beach",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "New Year's Day. The whole squad in club dressing gowns on the shingle, a crowd on the promenade, a man with a megaphone. {legend.short} in his trunks at the front. {lad.short}, the youngest, is shaking before he's even wet."
+    ],
+    "choices": [
+     {
+      "id": "first",
+      "label": "Go in first. Before him.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You run. You're in before he's moved. The promenade cheers. He comes in after you laughing. \"Forty years nobody's beaten me in.\"",
+        "effects": {
+         "fans": 6,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "nyd": "first"
+         }
+        },
+        "book": {
+         "tag": "new-years-swim",
+         "strength": 3
+        }
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "label": "Go in with {lad.short}, holding his arm.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You walk him in. He screams, you scream, the promenade screams. He talks about it all January.",
+        "effects": {
+         "fans": 4,
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 8
+         },
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "nyd": "lad"
+         }
+        },
+        "book": "new-years-swim"
+       }
+      ]
+     },
+     {
+      "id": "towels",
+      "label": "Hold the towels on the shingle.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "Somebody has to. You hand out thirty towels and get a cheer of your own.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "nyd": "towels"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "New Year's Day: the squad swim"
+  },
+  {
+   "id": "sm-4-again",
+   "title": "New Year's again",
+   "n": 3,
+   "after": {
+    "beat": "sm-1-beach",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-sm-4-again",
+    "title": "New Year's again",
+    "category": "club",
+    "place": "town:beach",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. New Year's Day again. {legend.short} is on the shingle with two towels, not one.",
+     "{if mem(legend,'swam-with-me')}\"Tuesdays paid off,\" he says.{/if}{if mem(legend,'left-me-on-the-beach')}\"I left a cup out for you all year,\" he says.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "in",
+      "label": "Go in with him. Then go on Tuesdays.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.tuesday==1 || arc.nyd=='first' || arc.nyd=='lad'",
+        "text": "You go in together. Then, through January, Tuesdays at six. He folds your towel square for you without asking.",
+        "effects": {
+         "fans": 3,
+         "energy": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "swims-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "every-morning"
+        },
+        "book": {
+         "tag": "new-years-swim",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Eight degrees. Lovely. Towel's folded for you. {legend.signoff}\""
+         }
+        },
+        "cutscene": "cs-park-walk"
+       },
+       {
+        "text": "You go in, first, before he's moved, the way nobody does. He comes out laughing and says that's twice now.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "beat-me-in",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "first-in"
+        },
+        "book": "new-years-swim",
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "first",
+      "label": "Race him in.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "You're in first again. He doesn't even try to beat you this time. He just stands on the shingle with both arms up.",
+        "effects": {
+         "fans": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "beat-me-in",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "first-in"
+        },
+        "book": "new-years-swim"
+       }
+      ]
+     },
+     {
+      "id": "towels",
+      "label": "Hold the towels again.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You hold the towels. He gives you the second one to hold too. \"Next year,\" he says, and means it.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "held-the-towels",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "towel-holder"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "A season on, it's New Year's Day again"
+  }
+ ]
+}

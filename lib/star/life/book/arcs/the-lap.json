@@ -1,0 +1,647 @@
+{
+ "id": "arc-the-lap",
+ "title": "The lap",
+ "owner": "legend",
+ "summary": "Before the first home game the squad visits the old pit wheel by the ground, and the club legend, an old keeper, is always there. On his birthday he walks one lap of the pitch, every year since he retired. His knees aren't what they were. He'd like company.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "groundsman"
+  ],
+  "tone": [
+   "warm",
+   "sad"
+  ]
+ },
+ "start": {
+  "chance": 0.2,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:sunderland",
+   "clubApps<=12"
+  ]
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "groundsman",
+   "pick": "groundsman"
+  }
+ ],
+ "vars": {
+  "lapped": 0,
+  "tip": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "two-laps",
+   "title": "Two on the lap",
+   "text": "Every year on the old keeper's birthday, two people walk one lap of the pitch. One of them is you."
+  },
+  {
+   "id": "his-lap-for-him",
+   "title": "His lap, for him",
+   "text": "The old keeper can't walk his lap any more. You walk it for him on his birthday, and he watches from the dugout with a flask."
+  },
+  {
+   "id": "no-lap",
+   "title": "No lap",
+   "text": "The old keeper's birthday lap stopped. The groundsman still leaves the gate open on the day, in case."
+  }
+ ],
+ "promises": {
+  "p-lap": {
+   "id": "p-lap",
+   "to": "legend",
+   "text": "Walk the old keeper's birthday lap with him",
+   "due": {
+    "weeks": [
+     1,
+     4
+    ]
+   },
+   "keptBy": {
+    "beat": "lap-2-lap",
+    "ends": [
+     "walk"
+    ]
+   },
+   "dueText": "his birthday, after training",
+   "kept": {
+    "text": "You said you'd walk his birthday lap with him, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 6,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "walked-my-lap",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd walk his birthday lap with him.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -7
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "missed-my-lap",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "lap-1-wheel",
+   "title": "The pit wheel",
+   "n": 1,
+   "event": {
+    "id": "arc-lap-1-wheel",
+    "title": "The pit wheel",
+    "category": "club",
+    "place": "town:pit-wheel",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Before the first home game the squad walks to the old pit wheel by the ground. Nobody explains why to the new ones. An old man in a club tracksuit is already there, hands in his pockets: {legend.name}, keeper, thirteen seasons."
+    ],
+    "talk": {
+     "start": "h1",
+     "nodes": {
+      "h1": {
+       "who": "legend",
+       "say": [
+        "\"My dad went down under that wheel for thirty years. I went in goal instead. He said I'd got the easy job.\"{if book('walked-up-the-hill')} He looks at you. \"You walked their hill up the road. I'll not hold it against you. Much.\"{/if}",
+        "\"It's my birthday on the twelfth. I walk one lap of the pitch, every year since I stopped. Knees aren't what they were. You'll come?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll walk it with you.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-lap"
+        },
+        {
+         "id": "jog",
+         "label": "\"I'll race you round.\"",
+         "tone": "confident",
+         "end": "yes",
+         "promise": "p-lap"
+        },
+        {
+         "id": "physio",
+         "label": "\"I've got physio that day, sorry.\"",
+         "tone": "calm",
+         "end": "no"
+        },
+        {
+         "id": "quiet",
+         "label": "Look up at the wheel.",
+         "silent": true,
+         "goto": "h2"
+        }
+       ]
+      },
+      "h2": {
+       "who": "legend",
+       "say": [
+        "\"It doesn't turn any more. They painted it in the club colours. My dad would've laughed.\" He waits for an answer about the lap."
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"The twelfth. I'll be there.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-lap"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll see what the gaffer has us doing.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"After training. The groundsman leaves the gate open.\" He shakes your hand with a keeper's grip, all fingers.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "unlock": "old-boot-room",
+        "cutscene": "cs-legend-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Course.\" He nods at the wheel like it agreed with you. The groundsman, who heard, says nothing.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         },
+         {
+          "slot": "groundsman",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "missed-my-lap",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "The squad is going to the old pit wheel"
+  },
+  {
+   "id": "lap-2-lap",
+   "title": "The lap",
+   "after": {
+    "beat": "lap-1-wheel",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-lap-2-lap",
+    "title": "The lap",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "His birthday. After training the ground is empty and the gate to the pitch is open, held with a brick. {legend.short} is on the touchline in a scarf, rubbing his knees."
+    ],
+    "choices": [
+     {
+      "id": "walk",
+      "label": "Walk the lap with him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Fourteen minutes. He stops in front of the goal he kept, every time, and looks at it. {groundsman.short} has put a flask and two cups on the dugout roof.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         },
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "lapped": 1
+         }
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Head home. He'll do it on his own anyway.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He does. {groundsman.short} watches him do it from the tunnel, and moves the brick when he's done.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2
+         }
+        ],
+        "promiseBroken": [
+         "p-lap"
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "His birthday lap, after training"
+  },
+  {
+   "id": "lap-3-gloves",
+   "title": "The gloves",
+   "n": 2,
+   "after": {
+    "beat": "lap-1-wheel",
+    "weeks": [
+     5,
+     12
+    ]
+   },
+   "event": {
+    "id": "arc-lap-3-gloves",
+    "title": "The gloves",
+    "category": "club",
+    "place": "compound:pitch-1",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.short} is in the stand at training with a carrier bag. In it is a pair of keeper's gloves from 1974, the rubber gone hard as a biscuit.",
+     "\"Never let a header in from a corner in fourteen derbies.{if book('derby-winner')} You scored the winner in one. Not against me, mind.{/if}\""
+    ],
+    "choices": [
+     {
+      "id": "listen",
+      "label": "Ask him how a keeper reads you.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"You look at the corner before you hit it. Every time. A keeper stood here would have you.\" You don't, after that. Not as much.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "tip": "listened"
+         }
+        },
+        "train": {
+         "technique": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "gloves",
+      "label": "Try the gloves on.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "They crack when you bend your fingers. He laughs till he has to sit down. \"They were like that in '74 and all.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "tip": "gloves"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "busy",
+      "label": "Wave and get on with the session.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He waves back with a glove. He's gone by the warm-down.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "tip": "none"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "The old keeper is watching from the stand"
+  },
+  {
+   "id": "lap-4-birthday",
+   "title": "Next birthday",
+   "n": 3,
+   "after": {
+    "beat": "lap-1-wheel",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-lap-4-birthday",
+    "title": "Next birthday",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. His birthday again. The gate's open, held with the same brick.",
+     "{if mem(legend,'walked-my-lap')}{legend.short} is at the touchline with two cups.{/if}{if mem(legend,'missed-my-lap')}{legend.short} is at the touchline. He wasn't expecting you.{/if} This year he's got a stick."
+    ],
+    "choices": [
+     {
+      "id": "walk",
+      "label": "Walk it with him, stick and all.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.lapped==1",
+        "text": "Twenty-two minutes. He stops at his goal, both ends this time. At the corner flag he says he's done this lap thirty-odd times and it's the first time it's felt short.",
+        "effects": {
+         "fans": 4,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 5
+         },
+         {
+          "slot": "groundsman",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-my-lap",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "two-laps"
+        },
+        "book": {
+         "tag": "lap-with-the-keeper",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "legend",
+          "line": "\"Gate's open on the twelfth. Brick's in the same place. {legend.signoff}\""
+         }
+        },
+        "cutscene": "cs-park-walk"
+       },
+       {
+        "text": "You walk it with him this time. He doesn't say anything about last year. At the corner flag he takes your arm, and that's the answer.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 9
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-my-lap",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "two-laps"
+        },
+        "book": "lap-with-the-keeper",
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "for",
+      "label": "\"Sit in the dugout. I'll walk it for you.\"",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You walk it on your own while he sits in the dugout with the flask. You stop at his goal, the way he does. He sees you do it.",
+        "effects": {
+         "fans": 3,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 6
+         },
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-my-lap",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-lap-for-him"
+        },
+        "book": "lap-with-the-keeper"
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "Not this year. You've got a recovery session.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He doesn't do it either, this year. {groundsman.short} leaves the gate open till dark, then moves the brick.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -8
+         },
+         {
+          "slot": "groundsman",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "missed-my-lap",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "no-lap"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "A season on, it's his birthday again"
+  }
+ ]
+}

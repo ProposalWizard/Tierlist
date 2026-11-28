@@ -13,6 +13,7 @@
  *  7. Kept → the bag and the garden drill; broken → the empty chair and the letter.
  *  8. Years on, the kid; the save stays small; an old save migrates.
  */
+const { SHAPE_END_IDS } = await import("../../lib/star/life/shapeEnds.ts");
 const store = new Map<string, string>();
 (globalThis as unknown as { localStorage: Storage }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, clear: () => store.clear(), key: () => null, length: 0 } as Storage;
 
@@ -245,6 +246,28 @@ const atNight = m.career;
   check(!v1.arcs && !v1.promises, "a v1 save gets no story fields");
 }
 
+// Club stories (job C1, 28 Nov 2026): a story whose start names a club (club:<slug>) is played at that
+// club, in its own division, so its derby weeks come round (the fixtures' real derbies); one that waits
+// on a European night (europe) is played in a season with a European place. Every other story plays in
+// the National League career as before.
+const CLUBS_ALL = await import("../../lib/star/clubs.ts");
+const { clubSlug } = await import("../../lib/star/life/unlocks.ts");
+const DIV_LISTS = [["premier", CLUBS_ALL.PREMIER_LEAGUE_CLUBS], ["championship", CLUBS_ALL.CHAMPIONSHIP_CLUBS], ["league_one", CLUBS_ALL.LEAGUE_ONE_CLUBS], ["league_two", CLUBS_ALL.LEAGUE_TWO_CLUBS]] as const;
+function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): CareerState {
+  const base = career();
+  const slug = (arc.start?.when ?? []).map((w) => /(?:^|[^A-Za-z])club:([a-z0-9-]+)/.exec(w)?.[1]).find(Boolean);
+  const europe = /\beurope\b/.test(JSON.stringify([arc.start?.when ?? [], (arc.beats as { requires?: string[]; event: { trigger: { requires?: string[] } } }[]).map((b) => [b.requires, b.event.trigger.requires])]));
+  if (!slug && !europe) return base;
+  let c = base;
+  const hit = slug ? DIV_LISTS.map(([d, l]) => [d, l, l.find((n: string) => clubSlug(n) === slug)] as const).find((x) => x[2]) : undefined;
+  if (hit) {
+    const player = { ...base.player, club: hit[2]! };
+    const m = makeInitialCareer(player, [...hit[1]], hit[0] as never);
+    c = { ...base, ...m, squad: base.squad, season: base.season, week: base.week, energy: base.energy, weekActions: base.weekActions, money: base.money, skills: base.skills };
+  }
+  return europe ? { ...c, europeanQualification: "Champions League" as CareerState["europeanQualification"] } : c;
+}
+
 // 9: THE STORY BOOK (batch 1). Every file passes the deep checks, and every story plays start to
 // finish by the dice: each beat plays in some run, each ending is reached in some run.
 {
@@ -277,7 +300,7 @@ const atNight = m.career;
       const r = mulberry32(5000 + seed * 131 + arc.id.length * 7);
       // Pick: always the first reply, always the last, or the dice (all three get every ending in time).
       const pick = (n: number) => (seed % 3 === 0 ? 0 : seed % 3 === 1 ? n - 1 : Math.floor(r() * n));
-      let c = career();
+      let c = careerFor(arc);
       if (seed % 2 === 1) c = { ...c, girlfriend: { name: "Jess Moore", happiness: 60, gifts: 0 } } as CareerState;
       if (seed % 5 === 2) c = { ...c, fame: 45, money: 400_000 };
       // Only this story runs: every other story is already over in this career.
@@ -320,7 +343,9 @@ const atNight = m.career;
       for (const [b, f] of Object.entries(run?.f ?? {})) if (f.length) beats.add(b);
       played++;
     }
-    for (const e of arc.ends) check(ends.has(e.id), `${arc.id}: the ending "${e.id}" is reached in ${seedsUsed} careers (got ${[...ends].join(", ") || "none"})`);
+    // Story shapes (job L): the let-it-ring ending is one engine path for every phone story, checked in
+    // tests/star/lifeShapes.mts and across the book by the soak, not per story here.
+    for (const e of arc.ends) if (!SHAPE_END_IDS.has(e.id)) check(ends.has(e.id), `${arc.id}: the ending "${e.id}" is reached in ${seedsUsed} careers (got ${[...ends].join(", ") || "none"})`);
     for (const b of arc.beats) check(beats.has(b.id), `${arc.id}: the beat "${b.id}" plays in ${seedsUsed} careers`);
     check(!dead.length, `${arc.id}: every due beat opens (${dead.slice(0, 3).join(", ")})`);
   }

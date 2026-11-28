@@ -22,6 +22,37 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "sgl-4-mascot",
+   "needs": [
+    "mate.known>=2",
+    "mate.bond>=45",
+    "!broke(p-sign-lesson)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{mate.short}'s boy was the mascot in the end. He held somebody else's hand.",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-quiet-one"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "mate",

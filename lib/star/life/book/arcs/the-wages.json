@@ -27,6 +27,10 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.55
+ },
  "cast": [
   {
    "slot": "capt",
@@ -242,7 +246,8 @@
      }
     ]
    },
-   "hint": "Something's wrong with the wages"
+   "hint": "Something's wrong with the wages",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "wag-2-staff",

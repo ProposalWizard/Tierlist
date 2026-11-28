@@ -18,7 +18,7 @@ import type { LiveEvent } from "@/lib/star/life/director";
 import type { ChoiceResult } from "@/lib/star/life/resolve";
 import { arcById, beatOf } from "@/lib/star/life/arcBook";
 import { arcMoment, bubblesFor, endOfDay, forceBeat, openBeat, playEnding, storyStrip, arcsOf, type ActivityResult, type ArcExtras, type BeatLive } from "@/lib/star/life/arcs";
-import { activityDone, autoBeat, cardLive, diceActivity, inviteAnswer, nodeLive, playCard, reply, talkNode } from "@/lib/star/life/talk";
+import { activityDone, autoBeat, cardLive, diceActivity, inviteAnswer, nodeLive, playCard, reply, ringAnswer, talkNode } from "@/lib/star/life/talk";
 import { roundMenuFor, playRoundLine, type RoundOffer } from "@/lib/star/life/roundMenu";
 import { screenFor, splitLines } from "@/lib/star/life/decision";
 import { turnWeek, SEASON_WEEKS } from "@/lib/star/life/sim";
@@ -33,6 +33,8 @@ import { speak, stopVoice, voiceCast } from "@/lib/star/life/voice";
 import { gameScreenFor } from "./GameScreens";
 import { isVideoCall, placeFor, whereYouAre, type PlaceKind } from "@/lib/star/life/places";
 import VideoCall from "./VideoCall";
+import StoryPhone, { threadKey } from "./StoryPhone";
+import { phoneSceneOfEvent, type PhoneScene } from "@/lib/star/life/phoneScene";
 import LivePlace3D from "./LivePlace3D";
 
 
@@ -40,6 +42,8 @@ import { beatCutscene, careerLook, choiceCutscene, isStandalone, sceneCtxFor } f
 import type { StorySceneCtx } from "@/lib/star/cutscene/storyScenes";
 import type { TalkFrame } from "@/lib/star/cutscene/handover";
 import StoryCutscene from "./StoryCutscene";
+import RingScreen from "./RingScreen";
+import { midSceneFrom } from "@/lib/star/life/shapes";
 
 const K = "/star/life/kitman/";
 /** The stills behind the story's talks (the 3D compound goes here later): him and you drawn in one
@@ -91,10 +95,13 @@ export type StoryView =
   | { k: "activity"; b: BeatLive; activity: LifeActivity; before: CareerState }
   | { k: "card"; b: BeatLive; live: LiveEvent; picked?: { choiceId: string; result: ChoiceResult }; extras?: ArcExtras; post?: "empty-chair" }
   | { k: "invite"; b: BeatLive }
+  /** Story shapes (job L): a phone story's first call or text, before you pick up. */
+  | { k: "ring"; b: BeatLive }
   | { k: "notices"; list: ArcNotice[] }
   | { k: "phone"; tab: "promises" | "stories" }
   /** A short cut scene a choice (or a beat's opening) leads to, then `then` (job I, 28 Nov 2026). */
   | { k: "cutscene"; id: string; ctx: StorySceneCtx; then: StoryView | null; /** The live 3D talk's frame to hand over from (job H's TalkWorld3D). */ from?: TalkFrame | null;
+      /** Story shapes (job L): a mid-scene story drops you this far into its opening cut scene (0-1). */ startAt?: number | null;
       /** A standalone cut-scene beat: after the scene its one outcome lands (playCard), then its result shows. */ play?: BeatLive };
 
 export interface StoryOpts {
@@ -122,13 +129,15 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
   const [queue, setQueue] = useState<StoryView[]>([]);
 
   const viewForBeat = useCallback((c: CareerState, b: BeatLive): StoryView => {
+    // a phone story's first call rings first (shapes.ts); picking up comes back here as a talk
+    if (b.stage === "ring") return { k: "ring", b };
     const v: StoryView = b.stage === "invite" ? { k: "invite", b } : b.stage === "card" ? { k: "card", b, live: cardLive(c, b, facts) } : { k: "talk", b, live: nodeLive(c, b, facts), before: c };
     // a beat that opens on a cut scene plays it first (once)
     const cs = beatCutscene(b);
     if (!cs) return v;
     // a standalone cut-scene beat (no talk, one choice): the scene is the beat; its outcome lands after it
     if (isStandalone(b)) return { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs), then: null, play: b };
-    return { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs), then: v };
+    return { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs), then: v, startAt: midSceneFrom(arcById(b.arc), b.beat) };
   }, [facts]);
   /** The screen after a choice, behind its cut scene if the choice leads to one. */
   const behindCut = (c: CareerState, b: BeatLive, cs: string | null, then: StoryView, text?: string): StoryView => (cs ? { k: "cutscene", id: cs, ctx: sceneCtxFor(c, b, cs, text), then } : then);
@@ -332,6 +341,19 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
     }
   };
 
+  /** Story shapes (job L): pick up, or let it ring. */
+  const ringChoose = (a: "answer" | "ignore") => {
+    if (!career || view?.k !== "ring") return;
+    const b = view.b;
+    const r = ringAnswer(career, b, a, { rng, facts });
+    if (r.live) { setCareer(r.career); setView(viewForBeat(r.career, r.live)); return; }
+    if (r.missed) { setCareer(r.career); setView({ k: "notices", list: [{ kind: "ignored", arc: b.arc, title: b.event.template === "text-thread" ? "Left on read" : "Missed call", text: r.missed, w: 0 }] }); return; }
+    if (r.ended) {
+      setCareer(r.ended.career);
+      setView({ k: "card", b: { ...b, stage: "card" }, live: { ...cardLive(r.ended.career, b, facts), lines: [], choices: [] }, picked: { choiceId: "@let-it-ring", result: r.ended.result }, extras: r.ended.extras });
+    }
+  };
+
   /** The cut scene ended or was skipped: on to what it was in front of. */
   const cutsceneDone = () => {
     if (view?.k !== "cutscene") return;
@@ -347,7 +369,7 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
     if (view.then) setView(view.then); else next();
   };
 
-  return { view, setView, queue, act, onOffer, talkChoose, activityResult, cardChoose, inviteChoose, cutsceneDone, next };
+  return { view, setView, queue, act, onOffer, talkChoose, activityResult, cardChoose, inviteChoose, ringChoose, cutsceneDone, next };
 }
 
 export type Story = ReturnType<typeof useStory>;
@@ -401,11 +423,43 @@ function useStoryVoice(v: StoryView | null, career: CareerState | null) {
   useEffect(() => () => stopVoice(), []);
 }
 
+/** Job P: the phone scene a beat plays as (lib/star/life/phoneScene.ts), or null when it is not a phone beat. */
+export function phoneBeat(b: BeatLive): PhoneScene | null {
+  const def = beatOf(arcById(b.arc)!, b.beat);
+  const who = b.cast[b.event.speaker ?? ""] ?? "";
+  return phoneSceneOfEvent(b.event as unknown as Parameters<typeof phoneSceneOfEvent>[0], def?.stage, who ? roleOf(who) : "", b.beat);
+}
+/** Who is on the other end of a phone beat: the person the scene's words say rings, texts or posts
+ *  ("Mark from the Daily Whistle rings you, not your agent"), else the beat's speaker. The words are the
+ *  story's; this only picks whose name and face the phone shows (seen 28 Nov: the agent's face on the
+ *  reporter's call). */
+const CALLERS = new Map<string, string>();
+function phoneCaller(career: CareerState, b: BeatLive, lines: string[]): string {
+  const key = threadKey(b.arc, b.beat, b.opened);
+  const kept = CALLERS.get(key);
+  if (kept !== undefined) return kept;
+  const speaker = b.cast[b.event.speaker ?? ""] ?? "";
+  const text = lines.join(" ");
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let best = "", at = Infinity;
+  for (const id of Object.values(b.cast)) {
+    const info = personInfo(career, id);
+    for (const n of [info?.name, info?.short].filter((x): x is string => !!x && x.length > 1)) {
+      const m = new RegExp(`${esc(n)}(?:'s)?(?: from the [^.,]+?)? (?:rings|texts|sends|has sent|posts|again)|(?:text|message|call|photo|picture) from ${esc(n)}|It's ${esc(n)}\\b`).exec(text);
+      if (m && m.index < at) { at = m.index; best = id; }
+    }
+  }
+  CALLERS.set(key, best || speaker);
+  return best || speaker;
+}
+const cardStrip = (b: BeatLive) => { const s = storyStrip(b); return { title: s.title, beat: s.beat, when: b.when }; };
+
 /** How a talk is shown (job H): the beat's stage word, on a page that asks for it.
  *  `stages`: game screens and phone beats; `world3d`: "3d" beats in 3D too. */
-export interface StageOpts { stages?: boolean; world3d?: boolean; /** Test page: after your answer, hand the talk over to a stand-in cut scene in the same scene. */ demoCut?: boolean }
+export interface StageOpts { stages?: boolean; world3d?: boolean; /** Test page: after your answer, hand the talk over to a stand-in cut scene in the same scene. */ demoCut?: boolean;
+  /** Test page (job P): where you are when your phone goes, in place of the beat's own place word ("driving"). */ phoneAt?: string }
 
-export function StoryScreen({ story, career, facts, setCareer, allowDice, stages, world3d, demoCut, quiet }: { story: Story; career: CareerState; facts: FactOverride; setCareer: (c: CareerState) => void; allowDice?: boolean; /** Under a cut scene: drawn, not spoken. */ quiet?: boolean } & StageOpts): ReactNode {
+export function StoryScreen({ story, career, facts, setCareer, allowDice, stages, world3d, demoCut, quiet, phoneAt }: { story: Story; career: CareerState; facts: FactOverride; setCareer: (c: CareerState) => void; allowDice?: boolean; /** Under a cut scene: drawn, not spoken. */ quiet?: boolean } & StageOpts): ReactNode {
   const v = story.view;
   useStoryVoice(quiet ? null : v, career);
   const [fail3d, setFail3d] = useState(false);
@@ -419,12 +473,25 @@ export function StoryScreen({ story, career, facts, setCareer, allowDice, stages
   if (v.k === "cutscene") return (
     <div className="relative h-full w-full">
       {v.then && v.then.k !== "cutscene" && <div className="pointer-events-none absolute inset-0"><StoryScreen story={{ ...story, view: v.then }} career={career} facts={facts} setCareer={setCareer} allowDice={allowDice} quiet /></div>}
-      <StoryCutscene key={`${v.id}-${JSON.stringify(v.ctx.lines ?? [])}`} id={v.id} ctx={v.ctx} from={v.from} career={careerLook(career)} onDone={story.cutsceneDone} />
+      <StoryCutscene key={`${v.id}-${JSON.stringify(v.ctx.lines ?? [])}`} id={v.id} ctx={v.ctx} from={v.from} startAt={v.startAt} career={careerLook(career)} onDone={story.cutsceneDone} />
     </div>
   );
   if (v.k === "phone") return <PhoneLog career={career} tab={v.tab} onTab={(t) => story.setView({ k: "phone", tab: t })} onClose={story.act.close} />;
   if (v.k === "notices") return <NoticeScreen career={career} notices={v.list} onContinue={story.next} />;
   if (v.k === "invite") return <InviteScreen career={career} b={v.b} onAnswer={story.inviteChoose} />;
+  if (v.k === "ring") return <RingScreen career={career} b={v.b} onAnswer={story.ringChoose} />;
+  if (v.k === "card" && !v.post) {
+    // job P: a text, a call, a post reaches you on the 3D phone in your hand, never a card
+    const ps = phoneBeat(v.b);
+    if (ps) {
+      const who = phoneCaller(career, v.b, v.live.lines);
+      return <Telltale key={v.live.id} career={career} live={v.live} clock="off" keepColour hideAsk
+        world={<StoryPhone key={v.live.id} career={career} live={v.live} scene={ps} thread={threadKey(v.b.arc, v.b.beat, v.b.opened)} personId={who} where={whereYouAre(phoneAt ?? v.live.event.place)} place={phoneAt ?? v.live.event.place}
+          picked={v.picked} onChoose={story.cardChoose} no3d={!world3d || fail3d} onFail={() => setFail3d(true)} />}
+        story={{ ...cardStrip(v.b), note: "On your phone" }} afterExtra={v.extras ? <AfterCards extras={v.extras} /> : undefined}
+        onChoose={(id) => story.cardChoose(id)} picked={v.picked ? { ...v.picked, timedOut: false } : null} onContinue={story.next} />;
+    }
+  }
   if (v.k === "card") {
     // a letter, a text, a post: you in the 3D place you are in when it reaches you (job H: full 3D)
     const where = world3d && !fail3d && !v.post ? whereYouAre(v.live.event.place) : null;
@@ -454,15 +521,24 @@ export function StoryScreen({ story, career, facts, setCareer, allowDice, stages
   const screenWorld = onScreen && beatDef ? gameScreenFor(beatDef.gameScreen, v.picked ? career : v.before, beatDef, v.before, v.live.lines.join(" ") + " " + v.b.event.setup.join(" "), split.said ? split.narration.join(" ") : "", !!v.picked) : null;
   // FULL 3D (Harry, 28 Nov): a talk in person happens in the real 3D place (places.ts area), the person in it;
   // a call or a text shows you in the 3D place you are in, with your phone; a video call is two 3D places.
-  const inPerson = v.live.event.template === "talk-scene" && stage !== "phone" && stage !== "screen";
+  // job P: a text, a call, a FaceTime or a post plays on the 3D phone in your hand
+  const ps = phoneBeat(v.b);
+  if (ps) {
+    // one Telltale and one phone for the whole beat: the 3D place stays up between exchanges
+    return <Telltale key={threadKey(v.b.arc, v.b.beat, v.b.opened)} career={v.picked ? career : v.before} live={v.live} clock="off" keepColour hideAsk
+      world={<StoryPhone career={career} live={v.live} scene={ps} thread={threadKey(v.b.arc, v.b.beat, v.b.opened)} personId={phoneCaller(career, v.b, v.live.lines)} where={whereYouAre(phoneAt ?? v.live.event.place)} place={phoneAt ?? v.live.event.place}
+        picked={v.picked} onChoose={(id) => story.talkChoose(id)} no3d={!world3d || fail3d} onFail={() => setFail3d(true)} />}
+      story={{ ...storyProps, note: placeNote("On your phone") }} afterExtra={after} onChoose={story.talkChoose} picked={v.picked} onContinue={story.next} />;
+  }
+  // (a talk tagged "phone" that reached here has no phone in it (phoneScene.ts): a letter, a paper, someone in the room)
+  const inPerson = v.live.event.template === "talk-scene" && stage !== "screen";
   const onPhone = !inPerson && stage !== "screen";
   const video = world3d && !fail3d && v.live.event.template === "phone-call" && isVideoCall("phone-call", v.live.event.place, speakerRole, v.b.event.setup.join(" "));
   const area = inPerson ? place.def.area : whereYouAre(v.live.event.place);
   const live3d = world3d && !fail3d && !screenWorld && !video && !!area && (inPerson || onPhone);
-  const phoneTalk = stages && stage === "phone" && v.live.event.template === "talk-scene";
-  if (screenWorld || live3d || video || phoneTalk) {
+  if (screenWorld || live3d || video) {
     const said = screenWorld && split.said ? { ...v.live, lines: [split.said] } : v.live;
-    const live = phoneTalk ? { ...said, event: { ...said.event, template: "text-thread" as const } } : said;
+    const live = said;
     const world = screenWorld
       ?? (video ? <VideoCall career={career} personId={speakerPerson} name={personInfo(career, speakerPerson)?.short ?? "Unknown"} youAt={whereYouAre(v.live.event.place) ?? { kind: "home" }} youPlace={v.live.event.place} />
       : live3d && area ? <LivePlace3D career={career} area={area} place={inPerson ? v.live.event.place : v.live.event.place} personId={inPerson ? speakerPerson : null} speaker={v.picked ? "you" : "them"} demoCut={demoCut} onFail={() => setFail3d(true)} />
