@@ -48,7 +48,7 @@ export function castRoleFor(lifeRole: string): Role {
 /** The director's set for a story's place, or null when no 3D set is that place (places.ts). */
 export function setFor(place: string): { location: LocationId; mood: MoodId } | null {
   const p = placeFor(place);
-  return p.fallback ? null : p.def.set3d ?? null;
+  return !p.fallback && p.def.area?.kind === "director" ? p.def.area.set : null;
 }
 
 /** Where the two of you stand in each set: [you, him], a metre and a bit apart, facing. */
@@ -119,10 +119,16 @@ export function careerContext(c: CareerState): CareerContext {
 }
 
 /** The 3D talk for a person in a place, or null when he cannot stand there yet (no body for her). */
-export function talk3dFor(c: CareerState, personId: string, place: string): Talk3D | null {
-  if (!personId || personId.startsWith("oneoff:")) return null;
-  const lifeRole = roleOf(personId);
-  if (NO_3D_BODY.has(lifeRole)) return null;
+export function talk3dFor(c: CareerState, personId: string, place: string, mode: "talk" | "solo" | "alone" = "talk"): Talk3D | null {
+  // "alone": just you in the place (your phone goes; or she has no 3D body yet); "solo": just him (his end of a video call)
+  if (mode !== "alone" && (!personId || personId.startsWith("oneoff:"))) return null;
+  const lifeRole = personId ? roleOf(personId) : "teammate";
+  if (mode !== "alone" && NO_3D_BODY.has(lifeRole)) return null;
+  if (mode !== "talk") {
+    const set = setFor(place);
+    if (!set) return null;
+    return soloScript(c, set, mode, personId, castRoleFor(lifeRole), personInfo(c, personId)?.short ?? "");
+  }
   const info = personInfo(c, personId);
   const role = castRoleFor(lifeRole);
   const set = setFor(place);
@@ -212,4 +218,27 @@ export function demoHandshake(talk: Talk3D): CutsceneScript {
   const c = compose([handshake], ev, { you: "you", other: talk.who.id, mates: [] }, loc, 3, 0.2, { cast: talk.script.cast, props: [] });
   const cams = cinematograph(c.shots, { ev, seed: 3, duration: c.duration, loc, mainPair: ["you", talk.who.id] });
   return { id: "demo-handshake", title: "The handshake", duration: c.duration + 0.6, set: talk.script.set, cast: [], props: c.props, tracks: [...c.tracks, ...cams], beats: c.beats, seed: 3 };
+}
+
+/** One person in the place: him on his end of a video call ("solo"), or you with your phone ("alone"). */
+function soloScript(c: CareerState, set: { location: LocationId; mood: MoodId }, mode: "solo" | "alone", personId: string, role: Role, name: string): Talk3D {
+  const [youAt, himAt] = SPOTS[set.location];
+  const H = TALK3D_HALF, D = 2 * H;
+  const id = mode === "solo" ? personId : "you";
+  const at = mode === "solo" ? himAt : youAt;
+  const from = mode === "solo" ? youAt : himAt;
+  const cam = { pos: [from[0], 1.62, from[2]] as Vec3, look: [at[0], 1.28, at[2]] as Vec3, lens: 44 };
+  const cast: CastMember[] = [{ id, role: mode === "solo" ? role : "you", mark: at, face: Math.atan2(from[0] - at[0], from[2] - at[2]) * (180 / Math.PI) }];
+  const tracks: Track[] = [
+    { type: "clip", actor: id, at: 0, clip: mode === "solo" ? "talk" : "idle", loop: true },
+    ...(mode === "solo" ? [{ type: "speak", actor: id, at: 0.3, dur: D - 0.6 } as Track, { type: "face", actor: id, at: 0, expression: "talking", amount: 0.6 } as Track]
+      : [{ type: "prop", prop: "phone", at: 0, action: "attach", actor: "you", hand: "R" } as Track, { type: "look", actor: "you", at: 0, dur: D, target: { prop: "phone" }, amount: 0.8 } as Track]),
+    { type: "camera", at: 0, dur: D, name: mode === "solo" ? "Him, on the call" : "You, with your phone", cut: "cut", shot: { preset: "medium-close", subject: { actor: id, part: "head" }, fixed: cam } },
+  ];
+  const script: CutsceneScript = {
+    id: `talk3d-${mode}-${set.location}`, title: name, duration: D, set, cast,
+    props: mode === "alone" ? [{ id: "phone", kind: "phone" }] : [], tracks, beats: [], seed: 7,
+    source: { kind: "fixture", event: { kind: "mentor-advice", stakes: 0.3, emotion: "calm", intensity: 0.3 } },
+  };
+  return { script, career: careerContext(c), half: H, intro: 0, who: { id, role: mode === "solo" ? role : "you", name } };
 }

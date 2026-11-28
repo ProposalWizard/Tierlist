@@ -1,89 +1,118 @@
 /**
- * WHERE A STORY BEAT IS SHOWN (job H, Harry 28 Nov 2026: "just where you are standing and talking to
- * people matters. I don't know why there's just this image of a tree on 95% of the stories. When you
- * are talking to Den at first he should just be on the training ground and walk up to you; sometimes
- * it might be a FaceTime when you're driving or at home").
+ * WHERE A STORY BEAT HAPPENS, IN 3D (job H, Harry 28 Nov 2026: "just where you are standing and talking
+ * to people matters … just needs everything to be in FULL 3D"). No flat drawn scenes anywhere.
  *
  * Every beat names its place ("compound:canteen", "home:sofa", "stadium:tunnel", "driving" …). This
- * table turns that word into the place you SEE:
- *  - a 3D set (the cut-scene director's own sets, lib/star/cutscene/presets/locations.ts, imported,
- *    not edited) where one is really that place: the training ground, the dressing room, the
- *    manager's office, the tunnel, the stadium, the garden;
- *  - otherwise a drawn place (components/star/life/PlaceScene.tsx): the canteen, the kit room, your
- *    living room, the car, the pub …
- * The garden (and its tree) is shown ONLY for a garden. `depicts` says which place words a picture
- * really is; tests/star/lifePlaces.mts fails if more than a handful of beats show a place that is not
- * what their words say, and prints how many beats each place shows.
+ * table turns the word into the real 3D AREA that is that place, each an existing 3D system used
+ * read-only (imported, never edited):
+ *  - director: the cut-scene director's sets (lib/star/cutscene): the training ground, the dressing
+ *    room, the tunnel, the stadium, the office, the garden; the talk is lib/star/life/talk3d.ts;
+ *  - office: the manager's own office stage (components/star/Office3D.tsx), the live 3D talk that
+ *    already existed;
+ *  - home: your real 3D house (components/star/Home3D.tsx), the person round as its guest;
+ *  - world: the world kit's places (lib/star/world3d/testScene.ts): the compound grounds and car park,
+ *    the canteen, the reception, the gym;
+ *  - drive: your car on the road (components/star/Drive3D.tsx).
+ * A place with no 3D area yet has none: `need` says what would make it (the talk shows no picture,
+ * never a drawn stand-in). tests/star/lifePlaces.mts fails on any flat scene and prints the count of
+ * scenes per 3D area, and the list of places still missing.
  */
 import type { LocationId, MoodId } from "../cutscene/types";
 
 export type PlaceKind =
-  // 3D sets
-  | "training-ground" | "dressing-room" | "office" | "tunnel" | "stadium" | "garden" | "park-pitch"
-  // drawn places
-  | "canteen" | "kit-room" | "physio-room" | "corridor" | "car-park" | "living-room" | "kitchen" | "bedroom"
-  | "front-door" | "street" | "car" | "coach" | "hotel" | "pub" | "cafe" | "hall" | "yard" | "studio" | "ward";
+  | "training-ground" | "park-pitch" | "dressing-room" | "office" | "tunnel" | "stadium" | "garden"
+  | "canteen" | "reception" | "gym" | "compound-outside"
+  | "house" | "car"
+  | "kit-room" | "physio-room" | "stadium-lounge" | "stadium-outside" | "coach" | "hotel" | "pub" | "cafe" | "hall" | "ward" | "studio" | "yard" | "street";
+
+export type WorldArea = "compound" | "canteen" | "reception" | "gym";
+
+/** The 3D system that shows a place. */
+export type Area3D =
+  | { kind: "director"; set: { location: LocationId; mood: MoodId } }
+  | { kind: "office" }
+  | { kind: "home" }
+  | { kind: "world"; place: WorldArea }
+  | { kind: "drive" };
 
 export interface PlaceDef {
   kind: PlaceKind;
-  /** What the picture is, in words (the strip over the talk). */
+  /** What it is, in words (the strip over the talk). */
   label: string;
-  /** The place words this picture really is. */
+  /** The place words this is. */
   depicts: RegExp;
-  /** The 3D set, when the director has one that IS this place. */
-  set3d?: { location: LocationId; mood: MoodId };
-  /** He is already sitting or behind a counter there (the canteen hatch, a café table): he does not walk up. */
-  seated?: boolean;
+  /** The 3D area that IS this place; null: none yet (see `need`). */
+  area: Area3D | null;
+  /** No 3D area yet: what is needed, and from whom. */
+  need?: string;
 }
+
+const dir = (location: LocationId, mood: MoodId): Area3D => ({ kind: "director", set: { location, mood } });
 
 /** In order: the first whose `depicts` matches a place word is the one shown. */
 export const PLACES: PlaceDef[] = [
-  { kind: "tunnel", label: "The tunnel", depicts: /tunnel/, set3d: { location: "tunnel", mood: "golden-hour" } },
-  { kind: "dressing-room", label: "The dressing room", depicts: /dressing-room|changing-room/, set3d: { location: "dressing-room", mood: "interior-warm" } },
-  { kind: "office", label: "The office", depicts: /:office|boardroom|:board$|meeting-room|coaches-room/, set3d: { location: "office", mood: "golden-hour" } },
-  { kind: "canteen", label: "The canteen", depicts: /canteen/, seated: true },
-  { kind: "kit-room", label: "The kit room", depicts: /kit-room|boot-room|:shed|mower-shed/ },
-  { kind: "physio-room", label: "The physio room", depicts: /physio-room|:gym/ },
-  { kind: "stadium", label: "The ground", depicts: /^(stadium|ground|away):(pitch|stand|main-stand|corner|directors-box|stadium|ground)$/, set3d: { location: "pitch", mood: "floodlit-night" } },
-  { kind: "training-ground", label: "The training ground", depicts: /^training:|^compound:(pitch-\d|hill)|^club:(pitch-two|academy)$/, set3d: { location: "training-ground", mood: "golden-hour" } },
-  { kind: "park-pitch", label: "The pitch at the park", depicts: /^town:(rec|cage-pitch)|^park:/, set3d: { location: "training-ground", mood: "overcast" } },
-  { kind: "garden", label: "The garden", depicts: /^home:garden$/, set3d: { location: "garden", mood: "golden-hour" } },
-  { kind: "corridor", label: "Inside the club", depicts: /corridor|reception|stairs|lounge/ },
-  { kind: "car-park", label: "The car park", depicts: /car-park|:gate$|bus-stop|forecourt|barrier|turnstiles/ },
-  { kind: "kitchen", label: "The kitchen", depicts: /kitchen|^home:(mums|dads)$/ },
-  { kind: "bedroom", label: "Your bedroom", depicts: /^home:bed$/ },
-  { kind: "front-door", label: "Your front door", depicts: /^home:(door|driveway|hall)$/ },
-  { kind: "living-room", label: "Your living room", depicts: /^home(:sofa)?$|pals-house|bungalow/ },
-  { kind: "car", label: "In the car", depicts: /^driving(:motorway)?$|^town:(car|carwash)$/ },
-  { kind: "coach", label: "The team coach", depicts: /^(away|driving):coach$/ },
-  { kind: "hotel", label: "The team hotel", depicts: /hotel/ },
-  { kind: "pub", label: "The pub", depicts: /:pub$|function-room|social-club|casino/ },
-  { kind: "cafe", label: "The café", depicts: /:cafe$|chip-shop|empty-shop|bookshop/ },
-  { kind: "hall", label: "The hall", depicts: /:school$|:church$|sports-hall/ },
-  { kind: "ward", label: "The ward", depicts: /hospital|care-home/ },
-  { kind: "studio", label: "The studio", depicts: /studio/ },
-  { kind: "yard", label: "The yard", depicts: /kart-track|:yard$|works-ground/ },
-  { kind: "street", label: "The street", depicts: /street|^town:(london|station)$|^away:city$/ },
+  { kind: "tunnel", label: "The tunnel", depicts: /tunnel/, area: dir("tunnel", "golden-hour") },
+  { kind: "dressing-room", label: "The dressing room", depicts: /dressing-room|changing-room/, area: dir("dressing-room", "interior-warm") },
+  { kind: "office", label: "The office", depicts: /:office|boardroom|:board$|meeting-room|coaches-room/, area: dir("office", "golden-hour") },
+  { kind: "canteen", label: "The canteen", depicts: /canteen/, area: { kind: "world", place: "canteen" } },
+  { kind: "gym", label: "The gym", depicts: /:gym$/, area: { kind: "world", place: "gym" } },
+  { kind: "reception", label: "Reception", depicts: /^(compound|club|training):(corridor|reception|stairs)$/, area: { kind: "world", place: "reception" } },
+  { kind: "compound-outside", label: "The training ground car park", depicts: /^(compound|club|training):(car-park|gate|bus-stop)$/, area: { kind: "world", place: "compound" } },
+  { kind: "stadium", label: "The ground", depicts: /^(stadium|ground|away):(pitch|stand|main-stand|corner|directors-box|stadium|ground)$/, area: dir("pitch", "floodlit-night") },
+  { kind: "training-ground", label: "The training ground", depicts: /^training:|^compound:(pitch-\d|hill)|^club:(pitch-two|academy)$/, area: dir("training-ground", "golden-hour") },
+  { kind: "park-pitch", label: "The pitch at the park", depicts: /^town:(rec|cage-pitch)|^park:/, area: dir("training-ground", "overcast") },
+  { kind: "garden", label: "The garden", depicts: /^home:garden$/, area: dir("garden", "golden-hour") },
+  { kind: "house", label: "Your house", depicts: /^home(:(sofa|kitchen|mums|dads|mums-kitchen|bed|door|driveway|hall))?$|pals-house|bungalow/, area: { kind: "home" } },
+  { kind: "car", label: "In the car", depicts: /^driving(:motorway)?$|^town:(car|carwash)$/, area: { kind: "drive" } },
+  // no 3D area yet
+  { kind: "kit-room", label: "The kit room", depicts: /kit-room|boot-room|:shed|mower-shed/, area: null, need: "a kit room / boot room in the compound building (the compound chat: lib/star/world3d/roomsPlan.ts has reception and canteen only)" },
+  { kind: "physio-room", label: "The physio room", depicts: /physio-room/, area: null, need: "a physio room in the compound building (the compound chat)" },
+  { kind: "stadium-lounge", label: "The players' lounge", depicts: /lounge/, area: null, need: "the stadium's players' lounge (a director set or a world-kit room)" },
+  { kind: "stadium-outside", label: "Outside the ground", depicts: /car-park|forecourt|barrier|turnstiles|:gate$/, area: null, need: "the stadium from outside: its car park, turnstiles and forecourt (the stadium set has only the pitch side)" },
+  { kind: "coach", label: "The team coach", depicts: /^(away|driving):coach$/, area: null, need: "the team coach's inside (the drive could carry it: the drive chat)" },
+  { kind: "hotel", label: "The team hotel", depicts: /hotel/, area: null, need: "a hotel room and lobby" },
+  { kind: "pub", label: "The pub", depicts: /:pub$|function-room|social-club|casino/, area: null, need: "a pub / social club room (the casino has its own 3D: Casino3D, for the one casino beat)" },
+  { kind: "cafe", label: "The café", depicts: /:cafe$|chip-shop|empty-shop|bookshop/, area: null, need: "a café / shop on the high street" },
+  { kind: "hall", label: "The hall", depicts: /:school$|:church$|sports-hall/, area: null, need: "a school or church hall" },
+  { kind: "ward", label: "The ward", depicts: /hospital|care-home/, area: null, need: "a hospital ward / care home room" },
+  { kind: "studio", label: "The studio", depicts: /studio/, area: null, need: "a radio / TV studio" },
+  { kind: "yard", label: "The yard", depicts: /kart-track|:yard$|works-ground/, area: null, need: "a yard / kart track (outdoor industrial)" },
+  { kind: "street", label: "The street", depicts: /street|^town:(london|station)$|^away:city$/, area: null, need: "a town street (the drive's road could stop in one: the drive chat)" },
 ];
 
 const BY_KIND = new Map(PLACES.map((p) => [p.kind, p]));
 export const placeDef = (k: PlaceKind): PlaceDef => BY_KIND.get(k)!;
 
-/** The place a beat's place word is shown as; `fallback` when no picture is that place (the check counts it). */
+/** The place a beat's place word is; `fallback` when no row names it (the check counts it). */
 export function placeFor(word: string): { def: PlaceDef; fallback: boolean } {
   const w = word.toLowerCase();
   const hit = PLACES.find((p) => p.depicts.test(w));
   if (hit) return { def: hit, fallback: false };
-  // Nothing is that place: the nearest picture by the first word, and the check counts it.
-  const near: PlaceKind = /^home/.test(w) ? "living-room" : /^(stadium|ground|away)/.test(w) ? "stadium" : /^(compound|club|training)/.test(w) ? "corridor" : /^driving/.test(w) ? "car" : "street";
+  const near: PlaceKind = /^home/.test(w) ? "house" : /^(stadium|ground|away)/.test(w) ? "stadium" : /^(compound|club|training)/.test(w) ? "reception" : /^driving/.test(w) ? "car" : "street";
   return { def: placeDef(near), fallback: true };
+}
+
+/** Where you are when your phone goes (a text, a call): the 3D area you stand in with it. */
+export function whereYouAre(word: string): Area3D | null {
+  const p = placeFor(word).def;
+  if (p.area) return p.area;
+  return /^home|^town/.test(word) ? { kind: "home" } : /^driving/.test(word) ? { kind: "drive" } : { kind: "world", place: "compound" };
 }
 
 /** A video call (Harry: "sometimes it might be a FaceTime when you're driving or at home"): a call from
  *  someone close, when you are in the car or at home. Plain voice calls and texts for the rest. */
-const CLOSE = new Set(["mum", "dad", "brother", "sister", "partner", "pal", "legend", "kitman", "teammate"]);
+// (no mum, sister or partner yet: there is no woman's 3D body, so theirs stay voice calls)
+const CLOSE = new Set(["dad", "brother", "pal", "legend", "kitman", "teammate"]);
 export function isVideoCall(template: string, place: string, role: string, words = ""): boolean {
   if (template !== "phone-call" || /radio|phone-in/i.test(words)) return false;
   if (/^driving/.test(place)) return CLOSE.has(role) || role === "agent";
   return /^home/.test(place) && CLOSE.has(role);
+}
+
+/** A short name for a 3D area (the check's table). */
+export function areaName(a: Area3D | null): string {
+  if (!a) return "none yet";
+  if (a.kind === "director") return `cut-scene set: ${a.set.location}`;
+  if (a.kind === "world") return `world kit: ${a.place}`;
+  return a.kind === "office" ? "Office3D" : a.kind === "home" ? "Home3D (your house)" : "Drive3D (your car)";
 }
