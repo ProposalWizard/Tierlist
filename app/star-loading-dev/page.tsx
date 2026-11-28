@@ -15,6 +15,8 @@ import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Btn } from "@/components/admin/broadcast/BroadcastPage";
 import LoadingCurtain, { WHERE } from "@/components/star/loading/LoadingCurtain";
+import { introStage, type IntroStage } from "@/lib/star/loading/intro";
+import { startIntroCheer } from "@/lib/star/loading/introCheer";
 import BootScreen from "@/components/star/loading/BootScreen";
 import { LOAD_VARIANTS, type LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
@@ -67,7 +69,7 @@ function LoadingDev() {
   if (bare) {
     const section = (q.get("section") ?? "garden") as LoadSection;
     const v = q.get("v") ?? LOAD_VARIANTS[section]?.[0]?.id;
-    if (section === "first-load") return <BootOnly id={v} />;
+    if (section === "first-load") return <BootOnly id={v} film={q.get("film") === "1"} />;
     return <>
       <div style={{ position: "fixed", inset: 0, background: "#0b1220" }} />
       <LoadingCurtain section={section} variant={v} loading ctx={ctx[section]} />
@@ -104,7 +106,30 @@ function LoadingDev() {
   );
 }
 
-/** The first load's opening, held on one look (?v). */
-function BootOnly({ id }: { id?: string }) {
-  return <BootScreen show={id} />;
+/**
+ * The first load's opening, held on one look (?v). &film=1: THE MARKETING CUT (9:16, filmable): it plays through as
+ * in the game with the game ready at once (the intro, its last beat at 2.2 s, the fade), then holds black; a tap
+ * plays it again WITH the cheer (a tap is what lets a browser make a sound).
+ */
+function BootOnly({ id, film }: { id?: string; film?: boolean }) {
+  const [run, setRun] = useState(0);
+  const [stage, setStage] = useState<IntroStage>("intro");
+  useEffect(() => {
+    if (!film) return;
+    const t0 = performance.now();
+    const stop = run > 0 ? startIntroCheer(true) : () => {};
+    const id2 = window.setInterval(() => {
+      const s = introStage({ readyAt: 0, skippedAt: null }, performance.now() - t0);
+      setStage(s);
+      if (s === "fading") stop();
+    }, 30);
+    return () => { clearInterval(id2); stop(); };
+  }, [film, run]);
+  if (!film) return <BootScreen show={id} />;
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "#000" }} onClick={() => { setStage("intro"); setRun((n) => n + 1); }} data-intro-film={run}>
+      {stage !== "gone" && <BootScreen key={run} show={id} stage={stage} />}
+      {stage === "gone" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "rgba(255,255,255,.6)", font: "800 13px system-ui" }}>Tap to play it again, with the cheer</div>}
+    </div>
+  );
 }

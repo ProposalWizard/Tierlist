@@ -170,6 +170,7 @@ import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import BootScreen from "@/components/star/loading/BootScreen";
 import { transitionsOn } from "@/lib/star/transitions/flag";
 import { canSkip, introStage, nextIntroChange, type IntroClock, type IntroStage } from "@/lib/star/loading/intro";
+import { startIntroCheer } from "@/lib/star/loading/introCheer";
 import type { LoadSection } from "@/lib/star/loading/pick";
 import { setLoadContext } from "@/lib/star/loading/context";
 import { curtainUp } from "@/lib/star/loading/state";
@@ -6002,6 +6003,10 @@ function Boot({ ui }: { ui: string | null }) {
     return () => clearTimeout(id);
   }, [clock]);
   const up = stage !== "gone";
+  // the crowd's cheer under the trophy lift, when the phone may make a sound (lib/star/loading/introCheer.ts)
+  const cheer = useRef<(() => void) | null>(null);
+  useEffect(() => { if (!bootOver) cheer.current = startIntroCheer(); return () => cheer.current?.(); }, []);
+  useEffect(() => { if (stage === "fading" || stage === "gone") cheer.current?.(); }, [stage]);
   // while it is up (its fade too), tips wait (lib/star/loading/state.ts)
   useEffect(() => (up ? curtainUp() : undefined), [up]);
   const tap = () => { const now = performance.now(); if (canSkip(now)) setClock((c) => (c.skippedAt === null ? { ...c, skippedAt: now } : c)); };

@@ -50,10 +50,10 @@ export interface LoadVariant {
 const K = (id: string, still: string, weather: LoadVariant["weather"] = "clear"): LoadVariant => ({ id, kind: "keepie", still, weather });
 
 export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
+  // the trophy lift (28 Nov 2026, Harry: "match the vibe of the app icon"): the cup going up first, or the roar first
   "first-load": [
-    { id: "boot-floodlights", kind: "boot", look: "floodlights" },
-    { id: "boot-golden", kind: "boot", look: "golden" },
-    { id: "boot-sunset", kind: "boot", look: "sunset" },
+    { id: "boot-trophy-lift", kind: "boot", look: "trophy", still: "intro-trophy-1" },
+    { id: "boot-trophy-roar", kind: "boot", look: "trophy", still: "intro-trophy-2" },
   ],
   match: [
     { id: "programme-classic", kind: "programme", look: "classic" },

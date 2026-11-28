@@ -13,6 +13,7 @@
 import type { CameraTrack, CutsceneScript, Track, Vec3 } from "./types";
 import { ownMotion } from "../people/life";
 import { GAIT_SPEED } from "./presets/clips";
+import { FIXTURES } from "./fixtures";
 
 function walkers(): CutsceneScript {
   const D = 7;
@@ -102,6 +103,27 @@ function solo(clip: string, walk: boolean): () => CutsceneScript {
   };
 }
 
+/**
+ * THE OPENING'S TROPHY LIFT (Harry, 28 Nov 2026, 12:47: "the intro/home screen intro should maybe match the vibe
+ * of the app icon … the lifting of the trophy, celebrations and a cheer"): the hand-made trophy lift, in the gold
+ * cup, at the warm end of the day, shot low against the crowd. Rendered to the opening's stills by
+ * scripts/loading-stills/intro-trophy.mjs (public/star/loading/intro-trophy-*.webp); never played live.
+ */
+function introTrophy(): CutsceneScript {
+  const s = FIXTURES.trophy();
+  const cams: CameraTrack[] = [
+    { type: "camera", at: 0, dur: 3.2, name: "Up it goes", cut: "cut", shot: { preset: "low-hero", subject: { actor: "you" }, fixed: { pos: [0.7, 0.75, 37.3], look: [0, 2.05, 40], lens: 26 } } },
+    { type: "camera", at: 3.2, dur: s.duration - 3.2, name: "The roar", cut: "cut", shot: { preset: "medium", subject: { actor: "you" }, fixed: { pos: [1.5, 1.45, 36.9], look: [0, 1.85, 40], lens: 34 } } },
+  ];
+  return {
+    ...s, id: "test-intro-trophy", title: "The opening's trophy lift (test)",
+    set: { ...s.set, mood: "dawn" },
+    props: (s.props ?? []).map((p) => (p.kind === "trophy-cup" || p.kind === "trophy-league" ? { ...p, kind: "trophy-cup", color: "gold" } : p)),
+    tracks: [...s.tracks.filter((t) => t.type !== "camera" && t.type !== "letterbox"), ...cams],
+  };
+}
+
 export const TEST_SCENES: Record<string, () => CutsceneScript> = {
+  "intro-trophy": introTrophy,
   walkers, walkout22, toandfro: toAndFro(), "toandfro-away5": toAndFro("away5", "rival"), "solo-walk_relaxed": solo("walk_relaxed", true), "solo-walk_formal": solo("walk_formal", true), "solo-idle_relaxed": solo("idle_relaxed", false),
 };
