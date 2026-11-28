@@ -2639,6 +2639,31 @@ export const ADMIN_GUIDES = {
     dev: "components/star/Home3D.tsx (the screen, shared with the game's phase \"home-3d\") · app/star-home3d-dev/page.tsx · lib/star/home3d/{homes,rooms,roomBuild,look,trophies,outfits,wear,textures,scene}.ts · the cars and boots: public/star/home3d/*-lod.glb (light copies of the shop's generated models, tools/home3d/make_lods.mjs) · the body: lib/star/home3d/wear.ts (the Style A hook: setWearerBody)",
   },
 
+  "/star-transitions-dev": {
+    title: "Transition clips",
+    what: "Tiny cut scenes for the walk between 3D places, played while the next place loads (Harry, 28 Nov 2026). Garden → your car: you walk to your car on the drive, open the door, get in, it shuts. Your bay → out of the car: at the training compound the door opens, you get out and push it shut. Garden → your front door: up the path, the door opens, you step into your hallway. Each is your own player in what you wear there, with your barber's cut, cap and shades, in your own car (the one the drive loads) or at your own house's front door. Here they run on two made-up careers that differ in all of that.",
+    buttons: [
+      {
+        items: [
+          ["Career A / Career B", "Two made-up careers. A: a hoodie, a fade, a cap and sunglasses, no car bought (the Hatchback), the starter home. B: a shirt, cornrows and a beard, gold and silver chains, the Supercar, the Beach Villa."],
+          ["Transition clips: On | Off", "The same switch as Settings → \"Transition clips\" on this device. On by default here; in the career it is Off until switched on."],
+          ["Play ▶", "Plays that clip full screen, as the game would."],
+          ["Skip › (top right, during a clip)", "Ends the clip at once, from its first frame."],
+          ["?kind=…&career=a|b&play=1 (in the address)", "Plays one clip at once (for stills and films). &t=1.8 holds it at that second."],
+        ],
+      },
+    ],
+    saving: [
+      "Nothing is saved. The On | Off switch is kept on this device only (localStorage), never in the save.",
+      "Nothing here commits to the repo.",
+    ],
+    inGame: [
+      "Only while Settings → \"Transition clips\" is On (Off by default). Then: the garden's training gate plays Garden → your car before the drive (when the drive is on), the compound's door moment plays Your bay → out of the car, and the garden's house door plays Garden → your front door before the house.",
+    ],
+    needs: ["A phone or browser that runs 3D (WebGL)."],
+    dev: "lib/star/transitions/{plan,flag}.ts (the one builder and its per-clip data) · components/star/TransitionClip.tsx · lib/star/cutscene/{carProp,transitionSets}.ts (your car with its door on a hinge; the sets) · app/star-transitions-dev/page.tsx · tests/star/transitions.mts",
+  },
+
   "/star-drive3d-dev": {
     title: "The drive",
     what: "Driving, phases 1 and 2. You leave your garden gate, get in your car and drive to training: your street, a roundabout, a country lane, then the compound road. There it fades and the REAL training compound opens (the same as /star-world3d-dev?place=compound): the camera is low by the car park's barrier, the arm lifts, you swing into your bay in front of the crest board, the gate and the building, two team-mates by the gate turn to look, and on the door moment you are standing at your car's door. Walk to the gym door from there. A call may ring on the phone on the dash (a team-mate wants to borrow something, or your agent). The drive back ends at a fork: Home, Casino or Shop. Not in the career yet.",
