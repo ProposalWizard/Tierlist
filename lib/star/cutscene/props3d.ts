@@ -130,6 +130,8 @@ export function buildProp(T: any, kit: StyleKit, spec: PropSpec, txt: PropText, 
       mesh(new T.CylinderGeometry(0.05, 0.06, 0.08, 24), mat("#1b1b1f", { rough: 0.3 }), 0, -0.02, 0);
       mesh(new T.CylinderGeometry(0.018, 0.03, 0.12, 16), m, 0, 0.08, 0);
       mesh(new T.SphereGeometry(0.075, 24, 16), m, 0, 0.21, 0);
+      // (spec.scale: the main menu's Golden Ball, held at the real one's size; the hold reads the scale)
+      if (spec.scale) g.scale.setScalar(spec.scale);
       return { ...base, grip: "grip", handles: { L: [0.05, -0.02, 0], R: [-0.05, -0.02, 0], grip: [0, 0, 0] } };
     }
     // (color "gold": the game's opening, the app icon's gold cup)
