@@ -17,7 +17,7 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM 
 const report = [];
 
 async function open(arc, beat) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const pg = await ctx.newPage();
   const errors = [];
   pg.on("pageerror", (e) => errors.push(`PAGEERROR: ${e.message.slice(0, 200)}`));
@@ -59,35 +59,37 @@ async function kick(pg, mode, aimX = 0) {
   const cv = await pg.locator(`[data-activity=${mode}] canvas`).first().boundingBox();
   if (!cv) return false;
   const ball = await pg.evaluate(({ sel, x, y, w, h }) => {
+    // the ball: a white disc with dark patches inside it, grass all round (a shirt or shorts have a body
+    // round them, a line runs on, the spot has no patches); below the goal net
     const c = document.querySelector(sel);
     if (!c) return null;
-    const g = c.getContext("2d"); const sx = c.width / w, sy = c.height / h;
-    const d = g.getImageData(0, 0, c.width, c.height).data;
-    const px = (xx, yy) => { const i = (Math.floor(yy * sy) * c.width + Math.floor(xx * sx)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    // your player's star (the gold marker over your head): the ball is the white blob nearest it
-    let star = null, starN = 0;
-    for (let yy = h * 0.1; yy < h * 0.98; yy += 2) for (let xx = 2; xx < w - 2; xx += 2) {
-      const [r, gg, b] = px(xx, yy);
-      if (r > 230 && gg > 180 && gg < 235 && b < 90) { let n = 0; for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) { const q = px(Math.min(w - 1, Math.max(0, xx + dx)), Math.min(h - 1, Math.max(0, yy + dy))); if (q[0] > 230 && q[1] > 180 && q[2] < 90) n++; } if (n > starN) { starN = n; star = { x: xx, y: yy }; } }
+    const W = c.width, H = c.height, d = c.getContext("2d").getImageData(0, 0, W, H).data;
+    const at = (px, py) => { const i = (Math.min(H - 1, Math.max(0, py | 0)) * W + Math.min(W - 1, Math.max(0, px | 0))) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+    const k = W / w; // canvas pixels per css pixel
+    const R = Math.round(3 * k), RING = Math.round(8.5 * k);
+    const hits = [];
+    for (let py = Math.round(H * 0.27); py < H * 0.95; py += 2) for (let px = RING + 1; px < W - RING - 1; px += 2) {
+      const q0 = at(px, py);
+      if (Math.min(...q0) < 200) continue;
+      let white = 0, dark = 0;
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+        if (dx * dx + dy * dy > R * R) continue;
+        const q = at(px + dx, py + dy);
+        if (Math.min(...q) > 215) white++; else if (Math.max(...q) < 130) dark++;
+      }
+      const area = Math.PI * R * R;
+      if (white < area * 0.27 || white > area * 0.97 || dark < area * 0.03 || dark > area * 0.45) continue;
+      let g = 0;
+      for (let j = 0; j < 20; j++) { const q = at(px + Math.cos(j / 20 * 2 * Math.PI) * RING, py + Math.sin(j / 20 * 2 * Math.PI) * RING); if (q[1] > q[0] + 25 && q[1] > q[2] + 15) g++; }
+      if (g >= 17) hits.push([px, py]);
     }
-    let best = null, bestScore = -1e9;
-    for (let yy = h * 0.18; yy < h * 0.98; yy += 2) for (let xx = 3; xx < w - 3; xx += 2) {
-      const [r, gg, b] = px(xx, yy);
-      if (!(r > 235 && gg > 235 && b > 235)) continue;
-      // a ball: white with a dark patch inside 4 px, and not a long line
-      let dark = 0, white = 0;
-      for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) { const q = px(Math.min(w - 1, Math.max(0, xx + dx)), Math.min(h - 1, Math.max(0, yy + dy))); if (q[0] < 70 && q[1] < 70 && q[2] < 70) dark++; if (q[0] > 225 && q[1] > 225 && q[2] > 225) white++; }
-      if (white < 3 || white > 20) continue;
-      // grass all round it (a shirt or shorts have a body round them, a ball has the pitch)
-      let grass = 0;
-      for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; const q = px(Math.min(w - 1, Math.max(0, xx + Math.cos(a) * 9)), Math.min(h - 1, Math.max(0, yy + Math.sin(a) * 9))); if (q[1] > q[0] + 25 && q[1] > q[2] + 15) grass++; }
-      if (grass < 12) continue;
-      if (dark < 1) continue; // the spot and the lines are plain white; a ball has black patches
-      const score = dark * 10 + yy * 0.3;
-      if (score > bestScore) { bestScore = score; best = { x: x + xx, y: y + yy }; }
-    }
-    return best;
-  }, { sel: `[data-activity=${mode}] canvas`, x: cv.x, y: cv.y, w: cv.width, h: cv.height }).catch(() => null);
+    if (!hits.length) return null;
+    // the biggest clump of hits
+    let best = null, bestN = 0;
+    for (const [hx, hy] of hits) { const near = hits.filter(([ox, oy]) => Math.abs(ox - hx) < 4 * k && Math.abs(oy - hy) < 4 * k); if (near.length > bestN) { bestN = near.length; best = near; } }
+    const mx = best.reduce((s2, p) => s2 + p[0], 0) / best.length, my = best.reduce((s2, p) => s2 + p[1], 0) / best.length;
+    return { x: x + mx / k, y: y + my / (H / h) };
+  }, { sel: `[data-activity=${mode}] canvas`, x: cv.x, y: cv.y, w: cv.width, h: cv.height }).catch((e) => { console.log("finder", String(e).slice(0, 80)); return null; });
   const bx = ball?.x ?? cv.x + cv.width / 2, by = ball?.y ?? cv.y + cv.height * 0.7;
   if (process.env.DBG) console.log("ball", ball, "canvas", cv);
   await pg.mouse.move(bx, by); await pg.mouse.down();
@@ -177,9 +179,9 @@ async function drive() {
 const RUNS = [
   ["duel", () => ballGame("duel-1v1", "duel-1v1", "arc-legends-boots", "lgb-1-ring", [/You.re on/, /Just for pride/, /Step into the box/], 12)],
   ["head", () => ballGame("head-tennis", "head-tennis", "arc-head-tennis", "htn-1", /Serve it/, 40, 3)],
-  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/Put me down as captain/, /When do we kick off/], 10)],
+  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/Put me down as captain/, /When do we kick off/], 16)],
   ["drive", drive],
-  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", /I.m in/, 16, 3)],
+  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", /I.m in/, 18, 3)],
 ];
 for (const [k, f] of RUNS) {
   if (ONLY && ONLY !== k) continue;
