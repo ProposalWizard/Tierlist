@@ -76,7 +76,9 @@ export interface LifeEffects {
 }
 
 export interface NpcDelta { slot: string; respect?: number; bond?: number; grudge?: number }
-export interface Remember { slot: string; tag: string; strength: 1 | 2 | 3 }
+export interface Remember { slot: string; tag: string; strength: 1 | 2 | 3;
+  /** "X will remember that." (marks.ts): false hides it, true shows it for a strength-1 memory too. */
+  mark?: boolean }
 export interface FollowUp { event: string; afterWeeks: [number, number]; if?: string }
 
 export interface LifeOutcome {
