@@ -159,20 +159,23 @@
          "id": "vow",
          "label": "\"Then we don't go down.\"",
          "tone": "brave",
-         "end": "vow"
+         "end": "vow",
+         "told": "we-dont-go-down"
         },
         {
          "id": "word",
          "label": "\"I'll have a word with the chairman.\"",
          "tone": "kind",
          "end": "word",
-         "promise": "p-kmj-word"
+         "promise": "p-kmj-word",
+         "told": "a-word"
         },
         {
          "id": "cold",
          "label": "\"It's football. It happens to everyone.\"",
          "tone": "cold",
-         "end": "cold"
+         "end": "cold",
+         "told": "it-happens"
         }
        ]
       }
@@ -676,6 +679,9 @@
       "r1": {
        "who": "kitman",
        "say": [
+        "{if told(we-dont-go-down)}\"You said we don't go down. I've held you to it every week.\"{/if}",
+        "{if told(a-word)}\"You said you'd have a word upstairs. Whatever you said, ta.\"{/if}",
+        "{if told(it-happens)}\"You said it happens to everyone. Maybe. Not this week.\"{/if}",
         "\"Saturday,\" he says. \"What are you doing Saturday?\""
        ],
        "replies": [

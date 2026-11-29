@@ -166,19 +166,22 @@
          "id": "stay",
          "label": "\"Get me a new deal here. I'm happy.\"",
          "tone": "humble",
-         "end": "stay"
+         "end": "stay",
+         "told": "sign-early"
         },
         {
          "id": "sweat",
          "label": "\"Let them sweat.\"",
          "tone": "confident",
-         "end": "sweat"
+         "end": "sweat",
+         "told": "let-them-sweat"
         },
         {
          "id": "wait",
          "label": "\"Let's see how the season goes.\"",
          "tone": "calm",
-         "end": "wait"
+         "end": "wait",
+         "told": "see-how"
         }
        ]
       }
@@ -297,6 +300,7 @@
       "g1": {
        "who": "manager",
        "say": [
+        "{if told(sign-early)}\"Your agent says you want to sign early.\"{/if}{if told(let-them-sweat)}\"Your agent has been on, playing games. I want it from you.\"{/if}{if told(see-how)}\"Your agent says you're seeing how the season goes.\"{/if}",
         "\"Straight question. Are you staying? I'm building next season and I need to know if you're in it.\""
        ],
        "replies": [
