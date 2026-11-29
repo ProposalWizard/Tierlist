@@ -37,16 +37,19 @@ async function load() {
   errs = [];
   page.on("pageerror", (e) => errs.push(String(e).slice(0, 240)));
   await page.goto(`${BASE}/star-stories-dev`, { waitUntil: "domcontentloaded", timeout: 240000 });
-  await page.waitForFunction(() => window.__sp, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.__spOpen, null, { timeout: 120000 });
   loads++;
 }
 await load();
+await page.waitForSelector("[data-story]", { timeout: 120000 });
 const list = await page.evaluate(() => [...document.querySelectorAll("[data-story]")].map((e) => ({ id: e.getAttribute("data-story"), cut: e.textContent.includes("🎬"), waiting: e.textContent.includes("game not built") })));
 console.log(`${list.length} stories`);
 
 async function play(id, mode) {
   errs = [];
-  await page.evaluate((x) => window.__sp.start(x), id);
+  // the grid opens the player (loaded on demand); after that the player starts each story itself
+  await page.evaluate((x) => (window.__sp ? window.__sp.start(x) : window.__spOpen(x)), id);
+  await page.waitForFunction(() => window.__sp, null, { timeout: 120000 });
   await page.waitForTimeout(400);
   await page.evaluate((m) => window.__sp.walk(m, true), mode);
   const t0 = Date.now();

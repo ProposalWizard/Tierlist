@@ -434,7 +434,11 @@ with the story's map under it (`StoryTree`): every element a node, every answer 
   answers) and its map has an ending. Keep it green when you add a story.
 - `scripts/life/story-play-all.mjs`: the same in a headless browser, on the real screens, 3D on;
   `scripts/life/story-play-report.mjs` writes `docs/plans/story-play-report.md`.
-- `scripts/life/story-new-list.mjs` writes `storyNew.json` ("New tonight"): re-run after a batch lands.
+- The page never imports the book (Harry, 28 Nov 2026: the Vercel build ran out of memory). The grid reads
+  `public/star/stories/index.json` (`node scripts/life/story-index.mjs`, re-run after stories change; the
+  test fails when it is stale); the player (`app/star-stories-dev/Player.tsx`: engine, book, 3D) loads only
+  when a story is tapped (`next/dynamic`, client only). Keep it that way: never import `arcBook` (or anything
+  that does: `arcs.ts`, `talk.ts`, `StoryPlayer.tsx`) into a page file directly.
 - What the page saves: only on the device (endings and parts seen, stories that broke). Nothing in a career.
 - Story shapes (job L) on the player: a phone story's first call rings first (map node "It rings": Pick up /
   Let it ring; "back-worse" rings again colder), and an earned beat sits behind a gate (map node "Earned
