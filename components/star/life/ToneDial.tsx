@@ -229,7 +229,7 @@ function Landed({ career, live, picked, onContinue, story, afterExtra }: { caree
   return (
     <div className="dd dd-cq"><div className="dd-out" data-landed={live.id}>
       {story && <div className="dd-story" style={{ position: "relative", margin: "-4px -4px 6px", borderRadius: 10 }}><span className="t">◆ {story.title}</span><span className="b">{story.beat} · Done</span></div>}
-      <RememberToast remembered={picked.result.remembered} />
+      <RememberToast remembered={picked.result.remembered} payoffs={picked.result.payoffs} />
       <div className="dd-out-grid">
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ marginLeft: 54 }}>

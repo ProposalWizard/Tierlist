@@ -251,3 +251,14 @@
 .dd-tt-col, .dd-after { min-width: 0; max-width: 100%; }
 .dd-tt[data-dim="1"] .dd-world { filter: brightness(.82); }
 .dd-tt[data-dim="1"] .dd-vig { opacity: .75; }
+
+/* Job V: "Den will remember that." and "Den remembered: …" (DecisionParts RememberToast). Small, fades in and out. */
+.dd-mark-wrap { position: absolute; left: 16px; right: 16px; top: 22px; z-index: 30; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+.dd-mark { align-self: flex-start; max-width: 100%; font-size: 14px; font-weight: 700; line-height: 1.3; color: rgba(255, 255, 255, .92); letter-spacing: .01em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .6); opacity: 0; animation: dd-mark 4.6s ease both; }
+.dd-mark em { font-style: normal; color: var(--dd-gold); }
+.dd-mark .g { display: inline-block; width: 1.2em; color: var(--dd-gold); font-size: 11px; transform: translateY(-1px); }
+.dd-mark.pay { font-weight: 600; font-style: italic; }
+.dd-mark.pay em { font-style: normal; font-weight: 800; }
+@keyframes dd-mark { 0% { opacity: 0; transform: translateY(-4px); } 10% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dd-mark { animation: dd-mark-still 4.6s linear both; } @keyframes dd-mark-still { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }

@@ -74,7 +74,8 @@
      ]
     },
     "setup": [
-     "{physio.name} catches you on the stairs at the training ground. You're coming down them one at a time, sideways."
+     "{physio.name} catches you on the stairs at the training ground. You're coming down them one at a time, sideways.",
+     "{if mem(physio,'hid-the-hamstring')}The last time you hid something from her it was a hamstring, and her name went on the form.{/if}"
     ],
     "talk": {
      "start": "k1",

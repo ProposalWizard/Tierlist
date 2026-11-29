@@ -275,11 +275,12 @@ export default function LifeTestPage() {
         if (v.k === "talk" || v.k === "card") return { ...base, picked: !!v.picked, choices: v.picked ? [] : v.live.choices.map((x) => ({ id: x.id, label: x.label, locked: !!x.locked })), screen: v.live.event.screen, template: v.live.event.template };
         if (v.k === "activity") return { ...base, mode: v.activity.mode };
         if (v.k === "invite") return { ...base, choices: ["attend", "send-apologies", "ignore"].map((id) => ({ id, label: id })) };
+        if (v.k === "ring") return { ...base, choices: [{ id: "answer", label: "Answer" }] };
         return base;
       },
       choose: (id: string) => {
         const st = latest.current.story, v = st.view;
-        if (v?.k === "talk") st.talkChoose(id); else if (v?.k === "card") st.cardChoose(id); else if (v?.k === "invite") st.inviteChoose(id); else return false;
+        if (v?.k === "talk") st.talkChoose(id); else if (v?.k === "card") st.cardChoose(id); else if (v?.k === "invite") st.inviteChoose(id); else if (v?.k === "ring") st.ringChoose(id as "answer" | "ignore"); else return false;
         return true;
       },
       dice: () => {
@@ -293,6 +294,20 @@ export default function LifeTestPage() {
       close: () => { setCastSheet(false); latest.current.story.act.close(); return true; },
       cast: () => { setCastSheet(true); return true; },
       people: () => { setCastSheet(false); latest.current.story.act.close(); setView({ kind: "people" }); return true; },
+      /** Job V (screenshots): this story's person keeps a memory, as if another story wrote it `seasons` ago. */
+      remember: (slot: string, tag: string, seasons = 2) => {
+        const c = latest.current.career;
+        const pid = c ? arcsOf(c)[arcId]?.cast[slot] : "";
+        if (!c || !pid) return false;
+        const life = { ...c.life!, people: { ...c.life!.people } };
+        const p = meet(life, pid, lifeWeek(c));
+        // six memories a person at most: make room, so the seeded one is not the first to go
+        life.people[pid] = { ...p, m: [[tag, Math.max(0, lifeWeek(c) - seasons * 50), 3], ...p.m.filter(([t]) => t !== tag).slice(-5)] };
+        setCareer({ ...c, life });
+        return true;
+      },
+      /** Job V: what this story's person remembers (tags). */
+      mems: (slot: string) => { const c = latest.current.career; const pid = c ? arcsOf(c)[arcId]?.cast[slot] : ""; return c && pid ? (c.life?.people[pid]?.m ?? []).map(([t]) => t) : null; },
       snap: () => { saved.push({ career: latest.current.career, view: latest.current.story.view }); return saved.length - 1; },
       restore: (i: number) => { const s = saved[i]; if (!s) return false; setCareer(s.career); latest.current.story.setView(s.view); return true; },
     };

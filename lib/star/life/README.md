@@ -287,6 +287,25 @@ he should carry for good.
   whose breaking is not felt. Keep it at 0. A reply that needs nothing (done on the spot, a figure
   of speech) goes in `scripts/life/follow-through-left.json` with the reason.
 
+### 4b3. "Den will remember that." and it comes back around (job V, 29 Nov 2026)
+
+Harry: "a good feature, will love it if it can come back around." Code: `marks.ts`; words: `book/memoryWords.json`.
+
+- **The mark.** A story answer that writes a memory shows a small line that fades in and out: "Den will
+  remember that." Only when the tag has words in `memoryWords.json` and the strength is 2 or 3. Add
+  `"mark": false` to a `remember` to hide it (a man who has died, a private regret); `"mark": true` shows it
+  for a strength-1 memory. Small v1 events never show it (they have their own "↻ remembers" lines).
+- **The payoff.** When a later beat reads that memory and something changes because of it (a
+  `{if mem(...)}` line that shows, a reply only there because of it, an outcome picked by it, a beat that
+  only opens because of it, a second turn-down), the line "Den remembered: your chair stayed empty at his
+  night." fades in as it plays. The words after the colon are the tag's line in the table: lower case, no
+  full stop, starts "you …" where it can.
+- **Never an empty promise.** The checker fails a tag in the table that nothing reads, and a memory a
+  story writes at strength 2+ and a story reads, with no words. So to give a memory a mark, write its
+  payoff first (best: another story with the same person, seasons later), then its words.
+- Report: `npx tsx scripts/life/memory-marks-report.mts` (marks a season, share paid off, seasons later,
+  share in another story). Pictures: `scripts/life/memory-marks-shots.mjs` (test page `__shot.remember`).
+
 ### 4c. A game that does not exist yet
 
 Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It is checked
