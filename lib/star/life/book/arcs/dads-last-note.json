@@ -23,6 +23,9 @@
    "age>=31"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -51,6 +54,7 @@
   {
    "id": "dln-1-book",
    "title": "One more notebook",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dln-1-book",
@@ -149,6 +153,7 @@
   {
    "id": "dln-2-later",
    "title": "The last page",
+   "stage": "3d",
    "after": {
     "beat": "dln-1-book",
     "seasons": [
@@ -192,13 +197,28 @@
         ],
         "arc": {
          "end": "the-last-page"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        },
        {
         "text": "No last page. He's already bought the next one.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "still-writing-my-games-down",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "still-writing"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -210,15 +230,43 @@
        {
         "if": "arc.path=='every'",
         "text": "The date in slow writing. Then every game, shorter and shorter, to the last: \"Never better.\"",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "finished-the-last-page",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-last-page"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "The date, then forty games. He's started another already, he says, just in case.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "still-writing-my-games-down",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "still-writing"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

@@ -11,6 +11,36 @@
    "age<=20"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "b7-your-turn",
+   "needs": [
+    "kitman.known>=3",
+    "kitman.bond>=60 || kept(p-thursday)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{kitman.short} gave the ball bag to the academy coach in the end. He says he meant to ask you.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-bag-moves-on"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "kitman",
@@ -143,7 +173,14 @@
     ]
    },
    "kept": {
-    "text": "You said you'd come, and you came."
+    "text": "You said you'd come, and you came.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": 6,
+      "respect": 4
+     }
+    ]
    },
    "broken": {
     "text": "The chair with your name on it stayed empty."
@@ -220,7 +257,20 @@
    },
    "dueText": "At his night",
    "kept": {
-    "text": "You stood up and said a few words."
+    "text": "You stood up and said a few words.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "respect": 6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "said-a-few-words-at-his-night",
+      "strength": 3
+     }
+    ]
    },
    "broken": {
     "text": "Somebody else had to do the speech."
@@ -231,6 +281,7 @@
   {
    "id": "b1-the-offer",
    "title": "A hundred balls in the dark",
+   "stage": "3d",
    "event": {
     "id": "arc-hb-1-offer",
     "title": "A hundred balls in the dark",
@@ -717,7 +768,8 @@
           "path": "left"
          },
          "next": "b3-thursdays"
-        }
+        },
+        "snub": "kitman"
        }
       ],
       "snubbed": [
@@ -998,6 +1050,7 @@
   {
    "id": "b2-the-gaffer",
    "title": "He tells the gaffer",
+   "stage": "3d",
    "after": {
     "beat": "b1-the-offer",
     "weeks": [
@@ -1263,6 +1316,7 @@
   {
    "id": "b2b-ten-fingers",
    "title": "Ten fingers",
+   "stage": "3d",
    "after": {
     "objective": "o-low-corner"
    },
@@ -1399,6 +1453,8 @@
   {
    "id": "b3-thursdays",
    "title": "Thursdays on pitch two",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "b1-the-offer",
     "weeks": [
@@ -1838,6 +1894,8 @@
   {
    "id": "b4-the-door",
    "title": "The kit room door",
+   "stage": "screen",
+   "gameScreen": "game",
    "requires": [
     "arc.best>=90",
     "arc.nights>=3"
@@ -2072,7 +2130,7 @@
           "best": 100
          }
         },
-        "unlock": "trophy:the-kit-room-door"
+        "unlock": "kit-room-door"
        }
       ],
       "on-the-door-top": [
@@ -2111,7 +2169,7 @@
           "best": 100
          }
         },
-        "unlock": "trophy:the-kit-room-door"
+        "unlock": "kit-room-door"
        }
       ],
       "short": [
@@ -2150,6 +2208,7 @@
   {
    "id": "b5-last-season",
    "title": "\"I'm finishing in May\"",
+   "stage": "3d",
    "requires": [
     "arc.clock(den-retires)>=2",
     "arc.path=='stayed'"
@@ -2209,7 +2268,8 @@
          "requires": [
           "promise(p-dens-night)"
          ],
-         "goto": "s2"
+         "goto": "s2",
+         "promise": "p-dens-night"
         },
         {
          "id": "yes2",
@@ -2319,7 +2379,8 @@
           "tag": "wouldnt-say-yes-to-his-night",
           "strength": 2
          }
-        ]
+        ],
+        "snub": "kitman"
        }
       ],
       "coming": [
@@ -2335,7 +2396,8 @@
          "set": {
           "speech": 0
          }
-        }
+        },
+        "promise": "p-dens-night"
        }
       ],
       "speech": [
@@ -2367,6 +2429,8 @@
   {
    "id": "b6-the-night",
    "title": "{kitman.short}'s night",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "clock": "den-retires"
    },
@@ -2679,8 +2743,8 @@
           "strength": 3
          }
         ],
-        "give": "item:dens-ball-bag",
-        "unlock": "garden:hundred-balls-corner",
+        "give": "item-dens-ball-bag",
+        "unlock": "hundred-balls-corner",
         "arc": {
          "set": {
           "bag": 1
@@ -2712,8 +2776,8 @@
           "strength": 3
          }
         ],
-        "give": "item:dens-ball-bag",
-        "unlock": "garden:hundred-balls-corner+den-visits",
+        "give": "item-dens-ball-bag",
+        "unlock": "hundred-balls-corner+den-visits",
         "arc": {
          "set": {
           "bag": 1
@@ -2784,7 +2848,8 @@
           2,
           3
          ]
-        }
+        },
+        "snub": "kitman"
        }
       ],
       "@ignore": [
@@ -2821,7 +2886,8 @@
           2,
           3
          ]
-        }
+        },
+        "snub": "kitman"
        }
       ]
      }
@@ -2846,6 +2912,7 @@
   {
    "id": "b6b-letter",
    "title": "A letter in his handwriting",
+   "stage": "phone",
    "requires": [
     "mem(kitman,'the-empty-chair')"
    ],
@@ -2905,7 +2972,8 @@
          },
          "reopen": "b7-your-turn"
         },
-        "give": "item:dens-ball-bag"
+        "give": "item-dens-ball-bag",
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -2921,7 +2989,8 @@
           "slot": "kitman",
           "bond": 5
          }
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -2938,7 +3007,15 @@
           "tag": "never-answered-dens-letter",
           "strength": 3
          }
-        ]
+        ],
+        "snub": "kitman",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -5
+         }
+        ],
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -2965,6 +3042,8 @@
   {
    "id": "b7-your-turn",
    "title": "Somebody else's bad Saturday",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "b6-the-night",
     "seasons": [
@@ -3180,7 +3259,8 @@
         ],
         "arc": {
          "end": "went-in"
-        }
+        },
+        "snub": "kid"
        }
       ],
       "once": [
@@ -3281,6 +3361,7 @@
   {
    "id": "b7b-text-den",
    "title": "{kitman.short} hears about it",
+   "stage": "phone",
    "event": {
     "id": "arc-hb-7b-text-den",
     "title": "A photo of the back of a hand",
@@ -3361,6 +3442,62 @@
    "look": {
     "chip": "A picture message",
     "art": "✋"
+   }
+  },
+  {
+   "id": "hundred-balls-cs-seen",
+   "title": "The van",
+   "hint": "The van",
+   "after": {
+    "beat": "b1-the-offer",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-hundred-balls-cs-seen",
+    "title": "The van",
+    "category": "story",
+    "place": "compound:pitch-2",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Half seven. {kitman.short}'s van is already in its space by the kit room, back doors open, a net of balls on the step."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He lifts a hand without looking up. The balls are pumped.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
    }
   }
  ]

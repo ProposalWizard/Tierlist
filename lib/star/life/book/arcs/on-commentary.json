@@ -19,6 +19,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -48,11 +51,67 @@
    "text": "The legend's last game on the radio was yours. He said you turned twice, on air, and gave you his last notes in the box."
   }
  ],
- "promises": {},
+ "promises": {
+  "p-pitch-two": {
+   "id": "p-pitch-two",
+   "to": "legend",
+   "text": "Back on pitch two with {legend.short}, same time next week",
+   "due": {
+    "weeks": [
+     0,
+     3
+    ]
+   },
+   "keptBy": {
+    "beat": "com-1c-again",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "Next week, before his radio slot",
+   "kept": {
+    "text": "He's there in his good shoes again. Twenty more turns and a nod.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 5
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "came-back-to-pitch-two",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "He stood on pitch two with a bag of balls until twenty to three, then went up to the box.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -5,
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "left-me-on-pitch-two",
+      "strength": 2
+     }
+    ],
+    "snub": "legend"
+   },
+   "remind": "\"Pitch two. Same time. Bring your turning boots.\""
+  }
+ },
  "beats": [
   {
    "id": "com-1-lounge",
    "title": "The players' lounge",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-com-1-lounge",
@@ -235,6 +294,8 @@
   {
    "id": "com-1b-turn",
    "title": "Turn",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "com-1-lounge",
     "weeks": [
@@ -282,7 +343,7 @@
          "id": "no",
          "label": "\"Not today.\"",
          "tone": "calm",
-         "end": "notoday"
+         "end": "notoday-no"
         }
        ]
       },
@@ -387,7 +448,7 @@
          "id": "ok",
          "label": "\"Same time next week?\"",
          "tone": "humble",
-         "end": "turned"
+         "end": "turned-again"
         }
        ]
       },
@@ -503,6 +564,60 @@
          }
         }
        }
+      ],
+      "notoday-no": [
+       {
+        "text": "\"Your loss.\" He goes up to the box. You can see him through the glass, eating a pie.",
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": -3
+         }
+        ],
+        "snub": "legend",
+        "snubTwice": "\"I've asked you twice, son. I'm not a taxi.\"",
+        "arc": {
+         "set": {
+          "mid": "left"
+         }
+        }
+       }
+      ],
+      "turned-again": [
+       {
+        "text": "On the way off he says, \"You turned left twice. Your dad's side, was it?\" It was.",
+        "effects": {
+         "boss": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "turned-on-pitch-two",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "mid": "turned"
+         },
+         "next": "com-1c-again",
+         "afterWeeks": [
+          1,
+          2
+         ]
+        },
+        "train": {
+         "technique": 1
+        },
+        "promise": "p-pitch-two"
+       }
       ]
      }
     },
@@ -520,6 +635,7 @@
   {
    "id": "com-2-radio",
    "title": "On air again",
+   "stage": "phone",
    "after": {
     "beat": "com-1-lounge",
     "seasons": [
@@ -616,6 +732,23 @@
        {
         "if": "arc.path=='asked'",
         "text": "Mum rings instead and reads it out to you, twice.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "said-i-was-good-enough",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "he-changed-his-tune",
          "set": {
@@ -630,6 +763,13 @@
        },
        {
         "text": "You don't need to.",
+        "npc": [
+         {
+          "slot": "legend",
+          "respect": -2,
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "still-not-good-enough",
          "set": {
@@ -658,6 +798,7 @@
   {
    "id": "com-3-last",
    "title": "His last commentary",
+   "stage": "phone",
    "after": {
     "beat": "com-2-radio",
     "seasons": [
@@ -712,20 +853,58 @@
         ],
         "arc": {
          "end": "his-last-commentary"
-        }
+        },
+        "cutscene": "cs-guard-of-honour",
+        "book": "his-last-notes",
+        "give": "item-brass-key",
+        "giveWords": [
+         "An old brass key",
+         "Folded into his last notes, on a string: a cardboard tag in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
+        ]
        },
        {
         "if": "arc.path=='asked'",
         "text": "He shakes your hand at the door. \"Good enough,\" he says. \"Told them.\"",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "said-i-was-good-enough",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "he-changed-his-tune"
-        }
+        },
+        "cutscene": "cs-guard-of-honour",
+        "give": "item-brass-key",
+        "giveWords": [
+         "An old brass key",
+         "Folded into his last notes, on a string: a cardboard tag in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
+        ]
        },
        {
         "text": "He's already gone. He left by the back stairs.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "still-not-good-enough"
-        }
+        },
+        "cutscene": "cs-guard-of-honour"
        }
       ]
      },
@@ -737,15 +916,50 @@
        {
         "if": "arc.path=='asked'",
         "text": "\"…and he turns, and he's away, and I've said it before, he's good enough.\" Mum's typed a heart.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "said-i-was-good-enough",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "he-changed-his-tune"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "\"…still goes backwards a bit.\" On his last day. Mum's typed something you won't repeat.",
+        "effects": {
+         "fans": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "grudge": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "never-took-it-back",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "still-not-good-enough"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -759,6 +973,90 @@
     ]
    },
    "hint": "The legend has one more game in the box"
+  },
+  {
+   "id": "com-1c-again",
+   "title": "Pitch two again",
+   "stage": "3d",
+   "event": {
+    "id": "arc-com-1c-again",
+    "title": "Pitch two again",
+    "category": "legend",
+    "place": "training:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} is on pitch two again, coat on the grass, a bag of balls at his feet. He looks at his watch when he sees you."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go over. Back to goal.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "He feeds it in and you turn, left, right, left. \"Better. Your feet are quicker than your head.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "train": {
+         "technique": 1
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Wave and go in. Not today.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He waves back, slowly. At three he's on the radio saying young players don't stay behind any more.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "left-me-on-pitch-two",
+          "strength": 2
+         }
+        ],
+        "promiseBroken": [
+         "p-pitch-two"
+        ],
+        "snub": "legend"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The legend said same time next week",
+   "after": {
+    "objective": "scheduled"
+   }
   }
  ]
 }

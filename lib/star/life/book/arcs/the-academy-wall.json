@@ -1,0 +1,588 @@
+{
+ "id": "arc-the-academy-wall",
+ "title": "The academy wall",
+ "owner": "legend",
+ "summary": "Academy graduates sign the wall of the academy building by the water. The club legend, an old midfielder turned academy coach, carries a tide table in his pocket and coaches the under-twelves on the pitch that floods at spring tides. He wants you on Tuesday nights. A season on, the wall gets a new name.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "warm",
+   "proud"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "first-seasons",
+  "when": [
+   "club:southampton",
+   "age<=21"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "tuesdays": 0,
+  "kid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "signed-the-wall",
+   "title": "Your name on the wall",
+   "text": "Your name is on the academy wall by the water, next to the graduates. The old coach put you there for your Tuesday nights."
+  },
+  {
+   "id": "the-kids-name",
+   "title": "The kid's name",
+   "text": "A boy you coached on Tuesday nights signed the academy wall. He wrote your name next to his, small."
+  },
+  {
+   "id": "not-on-the-wall",
+   "title": "Not on the wall",
+   "text": "Your name isn't on the academy wall. The old coach still checks his tide table before he says hello."
+  }
+ ],
+ "promises": {
+  "p-tuesday": {
+   "id": "p-tuesday",
+   "to": "legend",
+   "text": "Help coach the under-twelves on Tuesday night",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "aw-2-tuesday",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "Tuesday, six o'clock, the academy pitch",
+   "kept": {
+    "text": "You said you'd help with the under-twelves, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "came-on-tuesday",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd help with the under-twelves.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "missed-tuesday",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "aw-1-wall",
+   "title": "The wall",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-aw-1-wall",
+    "title": "The wall",
+    "category": "club",
+    "place": "club:academy",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The academy building by the water. One wall is covered in signatures in marker pen, sixty years of graduates, some faded to nothing. {legend.name} is in front of it, checking a tide table from his top pocket."
+    ],
+    "talk": {
+     "start": "w1",
+     "nodes": {
+      "w1": {
+       "who": "legend",
+       "say": [
+        "\"High water at six-forty. The far touchline floods. The kids love it.\"{if book('held-the-gavel')} \"You ran a court somewhere, I hear. We do things gentler here.\"{/if}",
+        "\"You're not on this wall. You didn't come through here. But I've twenty under-twelves on Tuesday nights and I need a pair of legs.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Tuesday. I'll be there.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-tuesday"
+        },
+        {
+         "id": "tide",
+         "label": "\"What happens when it floods?\"",
+         "tone": "calm",
+         "goto": "w2"
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not a coach.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      },
+      "w2": {
+       "who": "legend",
+       "say": [
+        "\"We play the far half as a water hazard. Ball in the puddle, you lose possession. Tuesday?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Tuesday. Bring the tide table.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-tuesday"
+        },
+        {
+         "id": "no",
+         "label": "\"I'll see.\"",
+         "tone": "calm",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "\"Six. Wellies.\" He writes your name in pencil, small, on the inside of his tide table.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "unlock": "old-boot-room",
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Nobody is, at first.\" He folds the tide table away.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-coach",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The old coach is by the academy wall"
+  },
+  {
+   "id": "aw-2-tuesday",
+   "title": "Tuesday night",
+   "stage": "3d",
+   "after": {
+    "beat": "aw-1-wall",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-aw-2-tuesday",
+    "title": "Tuesday night",
+    "category": "club",
+    "place": "club:academy",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Tuesday, six. Floodlights on, twenty under-twelves in bibs, the tide coming in over the far touchline. {legend.short} hands you a bag of cones."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Take the defenders.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "One lad, small, keeps putting his foot in. You tell him well done every time. By seven the far half is under water and they're playing round it.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "tuesdays": 1
+         }
+        },
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Text: physio's kept you in.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "He does it on his own. Twenty kids ask where the footballer is.",
+        "effects": {
+         "fans": -1
+        },
+        "promiseBroken": [
+         "p-tuesday"
+        ],
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Tuesday, six o'clock, the academy pitch"
+  },
+  {
+   "id": "aw-3-kid",
+   "title": "The small lad",
+   "stage": "3d",
+   "n": 2,
+   "after": {
+    "beat": "aw-1-wall",
+    "weeks": [
+     3,
+     10
+    ]
+   },
+   "event": {
+    "id": "arc-aw-3-kid",
+    "title": "The small lad",
+    "category": "club",
+    "place": "club:academy",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{if arc.tuesdays==1}The small lad from Tuesday nights is waiting by your car with his dad. He's been released by the academy. He's eleven.{/if}",
+     "{if arc.tuesdays==0}{legend.short} tells you about a lad from Tuesdays. Eleven, small, released. He asks if you'd talk to him.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "talk",
+      "label": "Talk to him. Tell him about your own knock-backs.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You tell him about every time somebody said no. He listens with his mouth open. His dad shakes your hand for too long.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5,
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "kid": "talked"
+         }
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Ring {legend.short}. Ask him to look again.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "He looks again. \"He puts his foot in. Can't teach that.\" The lad's back on Tuesdays, on trial.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 5
+         }
+        ],
+        "arc": {
+         "set": {
+          "kid": "back"
+         }
+        },
+        "cutscene": "cs-drive-call"
+       }
+      ]
+     },
+     {
+      "id": "nothing",
+      "label": "Wave and drive off. It's not your place.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You drive off. In the mirror the dad puts his arm round the lad.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "kid": "none"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The small lad from Tuesdays wants a word"
+  },
+  {
+   "id": "aw-4-names",
+   "title": "New names",
+   "stage": "3d",
+   "n": 3,
+   "after": {
+    "beat": "aw-1-wall",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-aw-4-names",
+    "title": "New names",
+    "category": "club",
+    "place": "club:academy",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. Graduation night at the academy. {legend.short} has a box of marker pens and the tide table in his top pocket.",
+     "{if mem(legend,'came-on-tuesday')}He hands you a pen.{/if}{if mem(legend,'missed-tuesday')}He nods at you. He doesn't hand you a pen.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "sign",
+      "label": "Sign the wall.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.tuesdays==1",
+        "text": "He's cleared a space for you, between two graduates from the eighties. \"Tuesday nights count,\" he says. You sign it. The marker squeaks.",
+        "effects": {
+         "fans": 4,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "signed-my-wall",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "signed-the-wall"
+        },
+        "book": {
+         "tag": "signed-the-wall",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"High water at seven tonight. Your name's still dry. {legend.signoff}\""
+         }
+        }
+       },
+       {
+        "text": "\"Graduates only,\" he says, kindly, and takes the pen back. \"Tuesdays would have done it.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "not-on-my-wall",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "not-on-the-wall"
+        }
+       }
+      ]
+     },
+     {
+      "id": "kid",
+      "label": "Find the small lad.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.kid=='talked' || arc.kid=='back'",
+        "text": "He's twelve now, signed for the under-thirteens, and he's signing the wall. He writes his name, then, small, yours next to it. {legend.short} lets him.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "you-kept-the-lad",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-kids-name"
+        },
+        "book": "signed-the-wall"
+       },
+       {
+        "text": "He isn't there. He stopped coming after he was released. {legend.short} says it happens.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "not-on-my-wall",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "not-on-the-wall"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, there are new names on the wall"
+  }
+ ]
+}

@@ -1,0 +1,700 @@
+{
+ "id": "arc-the-swan",
+ "title": "The swan",
+ "owner": "host",
+ "summary": "A European night in Milan. In the restaurant over the road from the hotel, their old centre half folds napkins into swans, one for the visitors' captain. He'll teach you, if you want. Seasons on, a photo of his till.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the other club's legend",
+   "mum"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.4,
+  "careers": 0.25,
+  "tier": "rare",
+  "stage": "peak",
+  "when": [
+   "europe",
+   "opponent:ac-milan"
+  ]
+ },
+ "shape": {
+  "kind": "big-day"
+ },
+ "cast": [
+  {
+   "slot": "host",
+   "pick": "legend",
+   "club": "ac-milan"
+  },
+  {
+   "slot": "mum",
+   "pick": "mum"
+  }
+ ],
+ "vars": {
+  "swan": "none",
+  "sent": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-paper-swan",
+   "title": "The paper swan",
+   "text": "Your paper swan, bad neck and all, sits on a restaurant till in Milan next to his."
+  },
+  {
+   "id": "the-shop-swan",
+   "title": "The sticker",
+   "text": "You posted a shop-bought swan to Milan. He circled the sticker in red pen. He forgave you."
+  },
+  {
+   "id": "no-swan",
+   "title": "Just his",
+   "text": "You never quite sent a swan to Milan. His is on the till on its own."
+  }
+ ],
+ "promises": {
+  "p-swan": {
+   "id": "p-swan",
+   "to": "host",
+   "text": "Post {host.short} a swan you folded yourself",
+   "due": {
+    "weeks": [
+     1,
+     4
+    ]
+   },
+   "keptBy": {
+    "beat": "sw-2-kitchen",
+    "ends": [
+     "fold",
+     "buy"
+    ]
+   },
+   "dueText": "This month",
+   "kept": {
+    "text": "You said you'd post him a swan this month, and it went.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": 4,
+      "respect": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd post a swan to Milan.",
+    "npc": [
+     {
+      "slot": "host",
+      "bond": -6,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "host",
+      "tag": "promised-me-a-swan",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "sw-1-napkin",
+   "title": "One swan",
+   "n": 1,
+   "event": {
+    "id": "arc-sw-1-napkin",
+    "title": "One swan",
+    "category": "club",
+    "place": "town:cafe",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The night before the tie, a few of you get out of the hotel and cross to the little restaurant opposite. A man at the corner table is folding a paper napkin with very quick hands.",
+     "When he's done it's a swan. He gets up and puts it on your plate."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "host",
+       "say": [
+        "\"{host.name}. Centre half, twelve years. I marked your club's number nine in 1996. He did not score. He did not like me. One swan for the visitors' captain. Your captain is on the phone, so. You.\""
+       ],
+       "replies": [
+        {
+         "id": "how",
+         "label": "\"Show me how you do that.\"",
+         "tone": "humble",
+         "goto": "teach"
+        },
+        {
+         "id": "pocket",
+         "label": "Put it carefully in your pocket.",
+         "tone": "calm",
+         "end": "pocket"
+        },
+        {
+         "id": "no",
+         "label": "\"Bit old for paper birds, me.\"",
+         "tone": "cold",
+         "end": "refused"
+        }
+       ]
+      },
+      "teach": {
+       "who": "host",
+       "say": [
+        "\"Corner to corner. Then again. Then the neck, which is everything.\" Your first one looks like a duck that has been in a fight. The waiter laughs. {host.short} doesn't."
+       ],
+       "replies": [
+        {
+         "id": "learn",
+         "label": "\"I'll get it right. I'll post you a proper one this month.\"",
+         "tone": "confident",
+         "end": "learn",
+         "promise": "p-swan"
+        },
+        {
+         "id": "stick",
+         "label": "\"I'll stick to football.\"",
+         "tone": "honest",
+         "end": "pocket"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "learn": [
+       {
+        "text": "\"This month.\" He writes the restaurant's address on a napkin, then folds that one into a swan as well.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "wanted-to-learn-the-swan",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "swan": "learning"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ],
+      "pocket": [
+       {
+        "text": "It rides home in your coat pocket and comes out with only one bent wing.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "swan": "kept"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ],
+      "refused": [
+       {
+        "text": "He takes the swan back off your plate and gives it to the waiter, who puts it on the till. It's still there when you leave.",
+        "npc": [
+         {
+          "slot": "host",
+          "bond": -6,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "too-old-for-my-swan",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "swan": "refused"
+         }
+        },
+        "unlock": "europe-night-hotel"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "ac-milan"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "A man folds napkins in the restaurant over the road"
+  },
+  {
+   "id": "sw-2-kitchen",
+   "title": "Your mum's kitchen",
+   "after": {
+    "beat": "sw-1-napkin",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-sw-2-kitchen",
+    "title": "Your mum's kitchen",
+    "category": "family",
+    "place": "home:mums-kitchen",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mum",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Sunday tea at your mum's. {if arc.swan=='kept'}The swan from Milan is on her windowsill. She moved it there the minute you showed her.{/if}{if !arc.swan=='kept'}You tell her about the man in the restaurant and the napkins.{/if}",
+     "\"Your nan used to do those at Christmas,\" she says. She gets a packet of napkins out of the drawer."
+    ],
+    "choices": [
+     {
+      "id": "fold",
+      "label": "Fold with her till one comes out right.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.swan=='learning'",
+        "text": "Napkin nineteen is a swan. Your mum says the neck's wrong. You post it to Milan anyway, in a jiffy bag with a lot of tissue.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         },
+         {
+          "slot": "host",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "folded-swans-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "sent": 1
+         }
+        },
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "if": "!arc.swan=='refused'",
+        "text": "Your mum gets one first, on napkin six. She's unbearable for the rest of the night. You post her best one to Milan, from both of you.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         },
+         {
+          "slot": "host",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "folded-swans-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "sent": 1
+         }
+        },
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "Your mum gets one first, on napkin six. She's unbearable for the rest of the night.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "folded-swans-with-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "sent": 0
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "buy",
+      "label": "Buy a paper swan off the market. Post that.",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "The one on the market is perfect. It has a little gold sticker under the tail. You don't notice the sticker.",
+        "npc": [
+         {
+          "slot": "mum",
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "sent": 2
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "not",
+      "label": "\"Not tonight, Mum.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.swan=='learning'",
+        "text": "She puts the napkins back in the drawer. You never post anything to Milan.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -2
+         },
+         {
+          "slot": "host",
+          "bond": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "sent": 3
+         }
+        },
+        "promiseBroken": [
+         "p-swan"
+        ],
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "She folds one on her own after you've gone. You find it on the windowsill next week.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "set": {
+          "sent": 0
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "ac-milan"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "Your mum wants to know about the swan"
+  },
+  {
+   "id": "sw-3-till",
+   "title": "The till",
+   "after": {
+    "beat": "sw-2-kitchen",
+    "seasons": [
+     1,
+     3
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-sw-3-till",
+    "title": "The till",
+    "category": "club",
+    "place": "home",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "host",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A photo from Milan, printed and posted, of the till in the restaurant across from the hotel.",
+     "{if arc.sent==1}Your swan is on the till, with the bad neck, next to a card: the visitors' captain, his own work.{/if}",
+     "{if arc.sent==2}A swan with a gold sticker under the tail is on the till. Someone has circled the sticker in red pen.{/if}",
+     "{if arc.sent==0 || arc.sent==3}His swan is on the till. Just his.{/if}",
+     "{if book('the-sandwich-on-the-menu')}You think of the café at home with a sandwich named after you, and their till.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "fold",
+      "label": "Fold one back, and post it.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.sent==1",
+        "text": "You fold one in four goes now. He sends a photo of the two swans side by side, his and yours, on the till.",
+        "effects": {
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "folded-me-a-swan",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-paper-swan"
+        },
+        "book": {
+         "tag": "folded-a-swan",
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "host",
+          "line": "\"Two swans on my till. The waiter says they are married now. {host.signoff}\""
+         }
+        }
+       },
+       {
+        "if": "arc.sent==2",
+        "text": "You fold one yourself this time, badly, and write \"sorry about the sticker\". He writes back: \"This one is better.\"",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-me-a-shop-swan",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-shop-swan"
+        },
+        "book": {
+         "tag": "folded-a-swan",
+         "strength": 2
+        }
+       },
+       {
+        "text": "Your swan's neck is all wrong. You post it anyway. He doesn't reply, but the photo on their website a month later has two swans on the till.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "host",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-a-swan-at-last",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-swan"
+        }
+       }
+      ]
+     },
+     {
+      "id": "mum",
+      "label": "Show your mum the photo.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.sent==1",
+        "text": "\"That's ours,\" she says. \"Napkin nineteen.\" She has the photo on the fridge by the weekend.",
+        "effects": {
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 6
+         },
+         {
+          "slot": "host",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "folded-me-a-swan",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-paper-swan"
+        },
+        "book": "folded-a-swan"
+       },
+       {
+        "if": "arc.sent==2",
+        "text": "Your mum sees the red circle round the sticker before you do. She laughs until she has to sit down.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         },
+         {
+          "slot": "host",
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "sent-me-a-shop-swan",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-shop-swan"
+        }
+       },
+       {
+        "text": "\"He's still waiting for one, you know,\" says your mum, who doesn't know him at all and is right.",
+        "npc": [
+         {
+          "slot": "mum",
+          "respect": -2
+         },
+         {
+          "slot": "host",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "host",
+          "tag": "never-sent-a-swan",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-swan"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "host",
+      "pick": "legend",
+      "club": "ac-milan"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "Seasons later, a photo from Milan",
+   "look": {
+    "chip": "Seasons later"
+   }
+  }
+ ]
+}

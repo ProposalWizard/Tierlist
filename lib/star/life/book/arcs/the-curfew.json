@@ -20,6 +20,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "roomie",
@@ -52,6 +55,7 @@
   {
    "id": "crf-1-window",
    "title": "The window",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-crf-1-window",
@@ -179,6 +183,7 @@
   {
    "id": "crf-1d-deep",
    "title": "The someone",
+   "stage": "3d",
    "after": {
     "beat": "crf-1-window",
     "weeks": [
@@ -256,7 +261,8 @@
          "set": {
           "deep": "charm"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "warn": [
@@ -272,7 +278,8 @@
          "set": {
           "deep": "warn"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "polite": [
@@ -282,7 +289,8 @@
          "set": {
           "deep": "polite"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -305,6 +313,8 @@
   {
    "id": "crf-2-hotel",
    "title": "The same hotel",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "crf-1-window",
     "seasons": [
@@ -350,6 +360,23 @@
        },
        {
         "text": "{roomie.short} is rooming with the goalkeeper. He doesn't look at you in reception.",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -6,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "didnt-cover-for-me",
+          "strength": 2
+         }
+        ],
+        "effects": {
+         "team": -2
+        },
         "arc": {
          "end": "the-knock"
         }
@@ -364,12 +391,45 @@
        {
         "if": "arc.path=='covered'",
         "text": "\"Same room. I had the shower checked. It's a very loud shower.\" He knows. He's always known.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "covered-for-me-in-214",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "covered"
         }
        },
        {
         "text": "\"Your room-mate asked for a change. Can't think why.\"",
+        "npc": [
+         {
+          "slot": "roomie",
+          "bond": -6,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "roomie",
+          "tag": "didnt-cover-for-me",
+          "strength": 2
+         }
+        ],
+        "effects": {
+         "team": -2
+        },
         "arc": {
          "end": "the-knock"
         }

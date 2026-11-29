@@ -24,6 +24,9 @@
    "hasPartner"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "partner",
@@ -52,11 +55,66 @@
    "text": "Your partner said no to the job abroad. This time it was her choice, she says, and you believe her."
   }
  ],
- "promises": {},
+ "promises": {
+  "p-sundays": {
+   "id": "p-sundays",
+   "to": "partner",
+   "text": "Fly out and see {partner.short} on Sundays",
+   "due": {
+    "weeks": [
+     0,
+     4
+    ]
+   },
+   "keptBy": {
+    "beat": "mov-1b-sunday",
+    "ends": [
+     "fly"
+    ]
+   },
+   "dueText": "The first Sunday after a home game",
+   "kept": {
+    "text": "She meets you at arrivals with a sign that says your name spelt wrong, on purpose.",
+    "npc": [
+     {
+      "slot": "partner",
+      "bond": 6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "partner",
+      "tag": "kept-the-sundays",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "\"You said Sundays.\"",
+    "npc": [
+     {
+      "slot": "partner",
+      "bond": -10,
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "partner",
+      "tag": "sundays-stopped",
+      "strength": 3
+     }
+    ],
+    "snub": "partner"
+   },
+   "remind": "\"Flight's at nine. I've got the good coffee in. {partner.short}\""
+  }
+ },
  "beats": [
   {
    "id": "mov-1-offer",
    "title": "Abroad",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-mov-1-offer",
@@ -95,7 +153,8 @@
          "id": "weekends",
          "label": "\"Go. I'll do the Sundays.\"",
          "tone": "kind",
-         "end": "weekends"
+         "end": "weekends",
+         "promise": "p-sundays"
         },
         {
          "id": "stay",
@@ -120,7 +179,8 @@
          "set": {
           "path": "come"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "weekends": [
@@ -135,8 +195,14 @@
         "arc": {
          "set": {
           "path": "weekends"
-         }
-        }
+         },
+         "next": "mov-1b-sunday",
+         "afterWeeks": [
+          1,
+          2
+         ]
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "stay": [
@@ -152,7 +218,10 @@
          "set": {
           "path": "stay"
          }
-        }
+        },
+        "snub": "partner",
+        "snubTwice": "\"That's twice I've asked you to come with me. I won't ask again.\"",
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -171,6 +240,7 @@
   {
    "id": "mov-2-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "mov-1-offer",
     "seasons": [
@@ -195,7 +265,8 @@
      ]
     },
     "setup": [
-     "A season on."
+     "A season on.",
+     "{if mem(partner,'sundays-stopped')}The Sundays stopped in October. Neither of you says so.{/if}"
     ],
     "choices": [
      {
@@ -206,19 +277,63 @@
        {
         "if": "arc.path=='come'",
         "text": "She's in the next room. You live in a flat with a balcony and you can't read the electricity bill.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "moved-abroad-with-me",
+          "strength": 3
+         }
+        ],
+        "effects": {
+         "boss": -2
+        },
         "arc": {
          "end": "went-with-her"
-        }
+        },
+        "book": "the-flat-with-a-balcony"
        },
        {
         "if": "arc.path=='weekends'",
         "text": "She picks up in a corridor, an hour ahead. \"Sunday?\" Sunday.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "rang-me-every-sunday",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "she-went"
         }
        },
        {
         "text": "She's downstairs. She says she doesn't think about it. Mostly.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": -3,
+          "grudge": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "asked-me-to-give-up-the-move",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "she-said-no-again"
         }
@@ -233,12 +348,24 @@
        {
         "if": "!arc.path=='stay'",
         "text": "They go to an office abroad with your name spelt wrong by the florist.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "she-went"
         }
        },
        {
         "text": "They go to her office in town. She sends a photo of them on her desk.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 3
+         }
+        ],
         "arc": {
          "end": "she-said-no-again"
         }
@@ -255,6 +382,95 @@
     ]
    },
    "hint": "A season on, abroad or not"
+  },
+  {
+   "id": "mov-1b-sunday",
+   "title": "The first Sunday",
+   "stage": "3d",
+   "event": {
+    "id": "arc-mov-1b-sunday",
+    "title": "The first Sunday",
+    "category": "life",
+    "place": "home",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "partner",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Saturday's game finishes at five. The last flight out to her is at nine, and you've got recovery at ten on Monday."
+    ],
+    "choices": [
+     {
+      "id": "fly",
+      "label": "Get the nine o'clock flight.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You're at her door at midnight with your wash bag. She's left the hall light on for you.",
+        "effects": {
+         "energy": -10
+        },
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "came-on-the-first-sunday",
+          "strength": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Stay home and ring her instead.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"It's fine. It's one Sunday.\" She hangs up first.",
+        "npc": [
+         {
+          "slot": "partner",
+          "bond": -8,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "partner",
+          "tag": "first-sunday-on-the-phone",
+          "strength": 2
+         }
+        ],
+        "promiseBroken": [
+         "p-sundays"
+        ],
+        "snub": "partner"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "partner",
+      "pick": "partner"
+     }
+    ]
+   },
+   "hint": "She is abroad; you said Sundays"
   }
  ]
 }

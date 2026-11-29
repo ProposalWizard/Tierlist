@@ -22,6 +22,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "physio",
@@ -50,6 +53,7 @@
   {
    "id": "kne-1",
    "title": "The stairs",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-kne-1",
@@ -185,6 +189,7 @@
   {
    "id": "kne-1d-deep",
    "title": "The stairs",
+   "stage": "3d",
    "after": {
     "beat": "kne-1",
     "weeks": [
@@ -261,7 +266,8 @@
          "set": {
           "deep": "work"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "laugh": [
@@ -271,7 +277,8 @@
          "set": {
           "deep": "laugh"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "deny": [
@@ -287,7 +294,8 @@
          "set": {
           "deep": "deny"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -306,6 +314,7 @@
   {
    "id": "kne-2",
    "title": "Every morning",
+   "stage": "3d",
    "after": {
     "beat": "kne-1",
     "seasons": [
@@ -379,6 +388,16 @@
        {
         "if": "arc.path=='sheet'",
         "text": "The lift. You've done the sheet all year and you don't need it, but it's there.",
+        "effects": {
+         "matchFitness": 4
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-sheet"
         }

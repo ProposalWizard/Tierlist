@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -50,6 +54,7 @@
   {
    "id": "auc-1-bids",
    "title": "Ten minutes",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-auc-1-bids",
@@ -123,7 +128,8 @@
          "set": {
           "path": "dad"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "lost": [
@@ -140,7 +146,8 @@
          "set": {
           "path": "other"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "new": [
@@ -156,7 +163,8 @@
          "set": {
           "path": "other"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -170,11 +178,13 @@
      }
     ]
    },
-   "hint": "Your old boots are for sale"
+   "hint": "Your old boots are for sale",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "auc-2-who",
    "title": "BOOTS4EVER",
+   "stage": "phone",
    "after": {
     "beat": "auc-1-bids",
     "seasons": [
@@ -211,9 +221,26 @@
        {
         "if": "arc.path=='dad'",
         "text": "He was the other bidder. He's not bitter. He's bought the lad a ticket for Saturday with the money he didn't spend. You leave two more at the gate.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "won-my-boots-at-the-auction",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "dads-boots"
-        }
+        },
+        "book": "first-goal-boots-at-auction"
        },
        {
         "text": "His lad plays left wing for the under-tens. You send a signed card. Your dad, when you tell him, goes very quiet and then says, \"Good.\"",
@@ -238,12 +265,36 @@
        {
         "if": "arc.path=='dad'",
         "text": "Your dad rings him. They talk for an hour about the one second. Now they're mates.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "won-my-boots-at-the-auction",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "dads-boots"
-        }
+        },
+        "book": "first-goal-boots-at-auction"
        },
        {
         "text": "Your dad reads it twice. \"Fair enough,\" he says. \"Good home.\"",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-other-bidder"
         }

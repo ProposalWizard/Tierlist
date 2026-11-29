@@ -18,6 +18,9 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "referee",
@@ -52,6 +55,7 @@
   {
    "id": "rson-1-ask",
    "title": "For his lad",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rson-1-ask",
@@ -229,6 +233,8 @@
   {
    "id": "rson-1b-box",
    "title": "In the box",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "rson-1-ask",
     "weeks": [
@@ -354,6 +360,7 @@
   {
    "id": "rson-2-son",
    "title": "A sign in the tunnel",
+   "stage": "3d",
    "after": {
     "beat": "rson-1-ask",
     "seasons": [
@@ -410,6 +417,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
@@ -443,6 +454,23 @@
        {
         "if": "arc.path=='signed'",
         "text": "He waves the sign at you anyway.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "signed-my-lads-shirt",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "his-sons-shirt",
          "set": {
@@ -453,10 +481,28 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
         "text": "He puts the sign down.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "said-no-to-the-shirt",
+          "strength": 1
+         }
+        ],
         "arc": {
          "end": "no-shirt",
          "set": {
@@ -485,6 +531,7 @@
   {
    "id": "rson-3-whistle",
    "title": "The last whistle",
+   "stage": "3d",
    "after": {
     "beat": "rson-2-son",
     "seasons": [
@@ -521,15 +568,45 @@
        {
         "if": "arc.path=='signed'",
         "text": "His lad is waiting by the dressing room door with the shirt you signed, two sizes too small now.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "signed-my-lads-shirt",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "his-sons-shirt"
+        },
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
         "text": "He shakes it, and blows the whistle for the last time ten minutes later.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "no-shirt"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -560,20 +637,58 @@
         ],
         "arc": {
          "end": "his-last-game"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "if": "arc.path=='signed'",
         "text": "He gives it to his lad to give you. The lad says, \"Thanks for the shirt,\" and goes red.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "signed-my-lads-shirt",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "his-sons-shirt"
+        },
+        "cutscene": "cs-kit-room",
+        "book": {
+         "tag": "the-shirt-two-sizes-small",
+         "strength": 2
         }
        },
        {
         "text": "He keeps the coin. \"Rules,\" he says, and smiles, and you never do find out which rule.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "gave-me-the-coin",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "no-shirt"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }

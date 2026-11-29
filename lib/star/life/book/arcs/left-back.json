@@ -19,6 +19,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "manager",
@@ -53,6 +56,8 @@
   {
    "id": "oop-1-ask",
    "title": "No left backs",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "n": 1,
    "event": {
     "id": "arc-oop-1-ask",
@@ -135,6 +140,10 @@
          "set": {
           "path": "yes"
          }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 1
         }
        }
       ],
@@ -161,6 +170,10 @@
          "set": {
           "path": "yes"
          }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 1
         }
        }
       ],
@@ -188,6 +201,10 @@
          "set": {
           "path": "yes"
          }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 1
         }
        }
       ],
@@ -234,6 +251,8 @@
   {
    "id": "oop-1b-choice",
    "title": "The choice",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "oop-1-ask",
     "weeks": [
@@ -338,7 +357,12 @@
          "set": {
           "mid": "kept-lb"
          }
-        }
+        },
+        "playAs": {
+         "pos": "LB",
+         "matches": 3
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "back": [
@@ -359,7 +383,8 @@
          "set": {
           "mid": "gave-back"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "up": [
@@ -369,7 +394,8 @@
          "set": {
           "mid": "up"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "talk": [
@@ -421,6 +447,8 @@
   {
    "id": "oop-2-again",
    "title": "Short again",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "oop-1-ask",
     "seasons": [
@@ -558,6 +586,7 @@
   {
    "id": "oop-3-radio",
    "title": "On the radio",
+   "stage": "phone",
    "after": {
     "beat": "oop-2-again",
     "seasons": [
@@ -627,6 +656,15 @@
        },
        {
         "text": "He names three other players. Mum says something rude about him to the radio.",
+        "effects": {
+         "boss": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -3
+         }
+        ],
         "arc": {
          "end": "strikers-only"
         }
@@ -641,12 +679,37 @@
        {
         "if": "arc.path=='yes'",
         "text": "Mum tells you anyway: \"Anywhere he asks, he said. Anywhere.\"",
+        "effects": {
+         "boss": 3
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "will-play-anywhere",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-utility-man"
         }
        },
        {
         "text": "Mum doesn't ring back. You assume that means something.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -3
+         }
+        ],
         "arc": {
          "end": "strikers-only"
         }

@@ -26,6 +26,10 @@
    "age<=27"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "agent",
@@ -64,6 +68,7 @@
   {
    "id": "sno-1-name",
    "title": "The name",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-sno-1-name",
@@ -176,11 +181,13 @@
      }
     ]
    },
-   "hint": "Your agent has news about Saturday"
+   "hint": "Your agent has news about Saturday",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "sno-2-saturday",
    "title": "By the door",
+   "stage": "3d",
    "after": {
     "beat": "sno-1-name",
     "weeks": [
@@ -337,6 +344,7 @@
   {
    "id": "sno-3-letter",
    "title": "The letter",
+   "stage": "3d",
    "after": {
     "beat": "sno-2-saturday",
     "weeks": [
@@ -387,7 +395,8 @@
          "set": {
           "letter": "framed"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -402,7 +411,8 @@
          "set": {
           "letter": "sent"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -417,7 +427,8 @@
          "set": {
           "letter": "kept"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -439,6 +450,7 @@
   {
    "id": "sno-4-retires",
    "title": "His last report",
+   "stage": "phone",
    "after": {
     "beat": "sno-2-saturday",
     "seasons": [
@@ -482,20 +494,42 @@
         ],
         "arc": {
          "end": "the-letter"
-        }
+        },
+        "book": "the-too-small-letter"
        },
        {
         "if": "arc.met=='past'",
         "text": "\"Walked past me. Good for him.\" You read it twice.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "walked-past"
         }
        },
        {
         "text": "\"Got this one wrong. Glad I did.\" You read it three times.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "framed-the-too-small-letter",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "he-got-it-wrong"
-        }
+        },
+        "book": "the-too-small-letter"
        }
       ]
      },
@@ -507,6 +541,13 @@
        {
         "if": "arc.met=='past'",
         "text": "Your dad reads it to you down the phone. \"He says good for you for walking past.\" Your dad sounds pleased about that.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "walked-past"
         }
@@ -514,15 +555,43 @@
        {
         "if": "arc.letter=='framed' || arc.met=='letter'",
         "text": "Your dad rings you. He reads it out. Then he goes and gets the frame.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "framed-the-too-small-letter",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-letter"
-        }
+        },
+        "book": "the-too-small-letter"
        },
        {
         "text": "Your dad reads it out: \"Got this one wrong.\" He says it twice, the second time for himself.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "framed-the-too-small-letter",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "he-got-it-wrong"
-        }
+        },
+        "book": "the-too-small-letter"
        }
       ]
      }

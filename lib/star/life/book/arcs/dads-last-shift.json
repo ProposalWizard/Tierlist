@@ -23,6 +23,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -50,6 +54,7 @@
   {
    "id": "dls-1",
    "title": "The last shift",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-dls-1",
@@ -130,7 +135,8 @@
          "set": {
           "path": "gate"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "video": [
@@ -153,7 +159,8 @@
          "set": {
           "path": "video"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "ok": [
@@ -169,7 +176,8 @@
          "set": {
           "path": "video"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -183,11 +191,13 @@
      }
     ]
    },
-   "hint": "Dad's finishing at the works"
+   "hint": "Dad's finishing at the works",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "dls-2",
    "title": "Monday",
+   "stage": "3d",
    "after": {
     "beat": "dls-1",
     "seasons": [
@@ -256,12 +266,38 @@
        {
         "if": "arc.path=='gate'",
         "text": "He watches the whole session and leaves before the end, so you won't feel watched.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "was-at-the-works-gate",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-gate"
         }
        },
        {
         "text": "He watches the whole session and says nothing about it after, except the cones were wrong.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "sent-the-video-to-the-works",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-video"
         }
@@ -278,6 +314,62 @@
     ]
    },
    "hint": "A season on, your dad"
+  },
+  {
+   "id": "dads-last-shift-cs-seen",
+   "title": "The works gate",
+   "hint": "The works gate",
+   "after": {
+    "beat": "dls-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-dads-last-shift-cs-seen",
+    "title": "The works gate",
+    "category": "story",
+    "place": "home:kitchen",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Two on a Saturday. You're parked outside the works gate when the hooter goes and the men come out, and your dad comes out last."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He sees the car and stops. Then he walks over slower than he needs to.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   }
   }
  ]
 }

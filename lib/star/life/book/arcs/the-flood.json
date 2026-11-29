@@ -25,6 +25,9 @@
    "divisionLevel>=3"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -67,6 +70,7 @@
   {
    "id": "fld-1-water",
    "title": "Four feet",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fld-1-water",
@@ -182,7 +186,8 @@
          "set": {
           "path": "home"
          }
-        }
+        },
+        "snub": "groundsman"
        }
       ]
      }
@@ -209,6 +214,7 @@
   {
    "id": "fld-1b-away",
    "title": "Somebody else's ground",
+   "stage": "3d",
    "after": {
     "beat": "fld-1-water",
     "weeks": [
@@ -322,6 +328,8 @@
   {
    "id": "fld-2-money",
    "title": "The new pitch",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "fld-1-water",
     "seasons": [
@@ -572,6 +580,7 @@
   {
    "id": "fld-3-home",
    "title": "The first game back",
+   "stage": "3d",
    "after": {
     "beat": "fld-2-money",
     "weeks": [
@@ -636,7 +645,8 @@
         ],
         "arc": {
          "end": "the-bucket-night"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "if": "!arc.back=='short'",
@@ -649,16 +659,55 @@
         ],
         "arc": {
          "end": "home-again"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "There is no new pitch. The club stays at the rival's ground, and then moves to a new one by the bypass.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -3
+         },
+         {
+          "slot": "chairman",
+          "grudge": 3
+         }
+        ],
+        "effects": {
+         "fans": -4
+        },
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "lost-the-old-pitch",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-new-ground"
-        }
+        },
+        "cutscene": "cs-handshake",
+        "book": "last-game-at-the-old-ground"
        }
       ],
       "me": [
+       {
+        "if": "arc.back=='bucket'",
+        "text": "You run out first. Halfway to the centre circle you stop and wait for him, and you walk the rest together. The ground fills up behind you.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "end": "the-bucket-night"
+        }
+       },
        {
         "if": "!arc.back=='short'",
         "text": "You run out to a sell-out. The kids measure themselves against the line on the stand.",
@@ -667,13 +716,32 @@
         },
         "arc": {
          "end": "home-again"
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You run out at the rival's ground one more time. The old ground's sold that summer.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4
+         }
+        ],
+        "effects": {
+         "fans": -3
+        },
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "lost-the-old-pitch",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-new-ground"
-        }
+        },
+        "cutscene": "cs-drive-past",
+        "book": "last-game-at-the-old-ground"
        }
       ]
      }
@@ -696,6 +764,62 @@
     ]
    },
    "hint": "The club is going home"
+  },
+  {
+   "id": "the-flood-cs-seen",
+   "title": "The brown water",
+   "hint": "The brown water",
+   "after": {
+    "beat": "fld-1-water",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-the-flood-cs-seen",
+    "title": "The brown water",
+    "category": "story",
+    "place": "ground:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The ground is a lake. You stand at the top of the stand with the others and look at the crossbars poking out of the water."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Nobody says anything for a long time.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

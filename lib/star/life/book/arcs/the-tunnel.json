@@ -18,6 +18,9 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "big-day"
+ },
  "cast": [
   {
    "slot": "rival",
@@ -46,6 +49,7 @@
   {
    "id": "tun-1-tunnel",
    "title": "In the tunnel",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tun-1-tunnel",
@@ -281,6 +285,7 @@
   {
    "id": "tun-1d-deep",
    "title": "The car park",
+   "stage": "3d",
    "after": {
     "beat": "tun-1-tunnel",
     "weeks": [
@@ -357,7 +362,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "wind": [
@@ -373,7 +379,8 @@
          "set": {
           "deep": "wind"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "ignore": [
@@ -383,7 +390,8 @@
          "set": {
           "deep": "ignore"
          }
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      }
@@ -402,6 +410,7 @@
   {
    "id": "tun-2-again",
    "title": "Him again",
+   "stage": "3d",
    "after": {
     "beat": "tun-1-tunnel",
     "seasons": [

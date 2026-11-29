@@ -20,6 +20,9 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "manager",
@@ -48,6 +51,8 @@
   {
    "id": "con-1-corner",
    "title": "A pound coin",
+   "stage": "screen",
+   "gameScreen": "match",
    "n": 1,
    "event": {
     "id": "arc-con-1-corner",
@@ -61,8 +66,7 @@
     "speaker": "manager",
     "trigger": {
      "when": [
-      "after-match",
-      "arrive:training"
+      "after-match"
      ]
     },
     "setup": [
@@ -156,6 +160,7 @@
   {
    "id": "con-1d-deep",
    "title": "The letter",
+   "stage": "phone",
    "after": {
     "beat": "con-1-corner",
     "weeks": [
@@ -232,7 +237,8 @@
          "set": {
           "deep": "reply"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "keep": [
@@ -242,7 +248,8 @@
          "set": {
           "deep": "keep"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "bin": [
@@ -252,7 +259,8 @@
          "set": {
           "deep": "bin"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -271,6 +279,7 @@
   {
    "id": "con-2-family",
    "title": "The family stand",
+   "stage": "3d",
    "after": {
     "beat": "con-1-corner",
     "seasons": [
@@ -313,10 +322,17 @@
         },
         "arc": {
          "end": "the-letter-back"
+        },
+        "book": {
+         "tag": "the-coin-man",
+         "strength": 2
         }
        },
        {
         "text": "It isn't him. It's just a girl who found a pound. You sign her programme anyway.",
+        "effects": {
+         "fans": 1
+        },
         "arc": {
          "end": "the-ban"
         }
@@ -331,12 +347,30 @@
        {
         "if": "arc.path=='wrote'",
         "text": "You wave once. She waves back with the coin. He keeps his eyes on the pitch.",
+        "effects": {
+         "fans": 2,
+         "reputation": 2
+        },
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "wrote-back-to-the-coin-man",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-letter-back"
+        },
+        "book": {
+         "tag": "the-coin-man",
+         "strength": 2
         }
        },
        {
         "text": "You don't know if it's him. You'll never know.",
+        "effects": {
+         "reputation": -1
+        },
         "arc": {
          "end": "the-ban"
         }

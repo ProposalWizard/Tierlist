@@ -20,6 +20,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -48,6 +51,7 @@
   {
    "id": "cas-1",
    "title": "Two in the morning",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cas-1",
@@ -191,6 +195,7 @@
   {
    "id": "cas-2",
    "title": "Fridays",
+   "stage": "3d",
    "after": {
     "beat": "cas-1",
     "seasons": [
@@ -237,7 +242,8 @@
         ],
         "arc": {
          "end": "paid-back"
-        }
+        },
+        "cutscene": "cs-car-park"
        },
        {
         "text": "\"Eleven months.\" He shows you the key ring they gave him. \"You were the only one who said no.\"",
@@ -257,7 +263,8 @@
         ],
         "arc": {
          "end": "the-meeting"
-        }
+        },
+        "cutscene": "cs-car-park"
        }
       ]
      },
@@ -277,7 +284,8 @@
         ],
         "arc": {
          "end": "paid-back"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "He nods. He goes back in to train, early, the way he does now.",
@@ -289,7 +297,8 @@
         ],
         "arc": {
          "end": "the-meeting"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

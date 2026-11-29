@@ -21,6 +21,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "pal",
@@ -49,6 +52,7 @@
   {
    "id": "crf2-1-red",
    "title": "Seventy minutes",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-crf2-1-red",
@@ -166,6 +170,7 @@
   {
    "id": "crf2-1d-deep",
    "title": "The pub after",
+   "stage": "3d",
    "after": {
     "beat": "crf2-1-red",
     "weeks": [
@@ -242,7 +247,8 @@
          "set": {
           "deep": "drink"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "league": [
@@ -259,7 +265,8 @@
          "set": {
           "deep": "league"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "leave": [
@@ -269,7 +276,8 @@
          "set": {
           "deep": "leave"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -288,6 +296,7 @@
   {
    "id": "crf2-2-again",
    "title": "The rematch",
+   "stage": "phone",
    "after": {
     "beat": "crf2-1-red",
     "seasons": [
@@ -324,12 +333,42 @@
        {
         "if": "arc.path=='red'",
         "text": "He behaves for sixty-nine minutes. In the seventieth he looks at you, very deliberately, and doesn't tackle anyone. The whole pitch claps.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "sent-me-off-at-the-charity-match",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-red"
+        },
+        "book": {
+         "tag": "the-framed-red-card",
+         "strength": 2
         }
        },
        {
         "text": "They give you a new whistle with \"PLEASE\" engraved on it.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "the-whistle"
         }
@@ -344,12 +383,39 @@
        {
         "if": "arc.path=='red'",
         "text": "He sends a photo from the match: the framed red card, held up at the side of the pitch.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "sent-me-off-at-the-charity-match",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-red"
+        },
+        "book": {
+         "tag": "the-framed-red-card",
+         "strength": 2
         }
        },
        {
         "text": "\"They said you were the worst ref they'd ever had,\" he says. \"They meant it nicely.\"",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "the-whistle"
         }

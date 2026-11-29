@@ -26,6 +26,36 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "dwk-5-later",
+   "needs": [
+    "mate.known>=2",
+    "mate.bond>=45"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{mate.short} is all right now. The academy asked someone else to talk about it.",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "someone-else-knocked"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "mate",
@@ -69,6 +99,7 @@
   {
    "id": "dwk-1-car",
    "title": "The car park",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dwk-1-car",
@@ -288,6 +319,7 @@
   {
    "id": "dwk-2-gaffer",
    "title": "The corridor",
+   "stage": "3d",
    "after": {
     "beat": "dwk-1-car",
     "weeks": [
@@ -336,7 +368,8 @@
          "set": {
           "gaffer": "told"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "\"Right.\" He goes straight to the physio's room. By the afternoon the club's welfare officer has been round to {mate.short}'s house.",
@@ -347,7 +380,8 @@
          "set": {
           "gaffer": "told"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -373,7 +407,8 @@
          "set": {
           "gaffer": "rang"
          }
-        }
+        },
+        "cutscene": "cs-drive-call"
        }
       ]
      },
@@ -389,7 +424,8 @@
          "set": {
           "gaffer": "none"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        },
        {
         "text": "He looks at you a second too long. He finds out from the doctor, the proper way.",
@@ -397,7 +433,8 @@
          "set": {
           "gaffer": "none"
          }
-        }
+        },
+        "cutscene": "cs-doorstep"
        }
       ]
      }
@@ -423,6 +460,7 @@
   {
    "id": "dwk-3-text",
    "title": "A text",
+   "stage": "phone",
    "after": {
     "beat": "dwk-1-car",
     "weeks": [
@@ -525,7 +563,20 @@
          "set": {
           "walk": "none"
          }
-        }
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "never-answered-my-text",
+          "strength": 2
+         }
+        ]
        }
       ]
      }
@@ -552,6 +603,8 @@
   {
    "id": "dwk-4-back",
    "title": "Ten balls",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "dwk-1-car",
     "weeks": [
@@ -785,6 +838,7 @@
   {
    "id": "dwk-5-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "dwk-4-back",
     "seasons": [
@@ -834,12 +888,42 @@
        {
         "if": "arc.path=='left'",
         "text": "\"Maybe.\" He's kind about it. Someone else walks with him on Sundays now.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "walked-past-the-car",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "someone-else-knocked"
         }
        },
        {
         "text": "You walk on Sunday. He does the talk on Tuesday anyway, and you go to that too.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "told-the-academy-about-the-car-park",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "he-spoke-up"
         }
@@ -854,6 +938,22 @@
        {
         "if": "arc.path=='left'",
         "text": "He tells them about the car park, and a knock on the window, and the man who knocked. It wasn't you. You sit at the back and clap with everyone else.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "walked-past-the-car",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "someone-else-knocked"
         }
@@ -901,6 +1001,62 @@
     ]
    },
    "hint": "A season on, your team-mate"
+  },
+  {
+   "id": "the-dark-week-cs-seen",
+   "title": "The parked car",
+   "hint": "The parked car",
+   "after": {
+    "beat": "dwk-1-car",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-dark-week-cs-seen",
+    "title": "The parked car",
+    "category": "story",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You pull in and {mate.short}'s car is there again, engine off, him in it, looking at the dashboard."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You park in the space next to his and wait.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad"
+     }
+    ]
+   }
   }
  ]
 }

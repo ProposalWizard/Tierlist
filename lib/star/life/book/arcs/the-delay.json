@@ -23,6 +23,9 @@
    "europe || divisionLevel<=2"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "neighbour",
@@ -54,6 +57,7 @@
   {
    "id": "dly-1-gate",
    "title": "Six hours",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dly-1-gate",
@@ -128,7 +132,8 @@
          "set": {
           "path": "sat"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "sandwiches": [
@@ -156,7 +161,8 @@
          "set": {
           "path": "sat"
          }
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ],
       "stayed": [
@@ -173,7 +179,8 @@
          "set": {
           "path": "lounge"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      }
@@ -196,6 +203,7 @@
   {
    "id": "dly-2-again",
    "title": "The same gate",
+   "stage": "3d",
    "after": {
     "beat": "dly-1-gate",
     "seasons": [
@@ -265,12 +273,30 @@
        {
         "if": "arc.path=='sat'",
         "text": "They boo you, as a joke. Mostly as a joke.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "gate-fourteen"
         }
        },
        {
         "text": "Same glass, same faces. Same as last time.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "the-lounge"
         }

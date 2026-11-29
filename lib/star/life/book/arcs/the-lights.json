@@ -26,6 +26,9 @@
    "divisionLevel>=1"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "groundsman",
@@ -68,6 +71,8 @@
   {
    "id": "lgt-1-dark",
    "title": "Seventy minutes",
+   "stage": "screen",
+   "gameScreen": "game",
    "requires": [
     "lastWon || lastGoals>=1"
    ],
@@ -368,6 +373,7 @@
   {
    "id": "lgt-1b-reporter",
    "title": "Not the fuse box",
+   "stage": "phone",
    "after": {
     "beat": "lgt-1-dark",
     "weeks": [
@@ -513,6 +519,7 @@
   {
    "id": "lgt-2-ground",
    "title": "The groundsman",
+   "stage": "3d",
    "after": {
     "beat": "lgt-1-dark",
     "seasons": [
@@ -621,6 +628,7 @@
   {
    "id": "lgt-3-switch",
    "title": "The new lights",
+   "stage": "3d",
    "after": {
     "beat": "lgt-2-ground",
     "seasons": [
@@ -695,13 +703,30 @@
         ],
         "arc": {
          "end": "the-switch"
-        }
+        },
+        "cutscene": "cs-bench"
        },
        {
         "text": "The lights come on. He shakes your hand and goes back to his car before the game.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "held-the-torch",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-dark"
-        }
+        },
+        "cutscene": "cs-bench",
+        "book": "the-night-the-lights-went"
        }
       ],
       "kid": [
@@ -718,22 +743,60 @@
         ],
         "arc": {
          "end": "the-kickabout"
-        }
+        },
+        "cutscene": "cs-handshake",
+        "book": "the-kickabout-in-the-dark"
        }
       ],
       "me": [
        {
         "if": "arc.path=='kickabout'",
         "text": "Good photo. The groundsman is just out of it, on the left, with his hands in his pockets.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "the-night-the-lights-went",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-kickabout"
-        }
+        },
+        "cutscene": "cs-drive-past",
+        "book": "the-kickabout-in-the-dark"
        },
        {
         "text": "Good photo. The groundsman is just out of it, on the left, with his hands in his pockets.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "held-the-torch",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-dark"
-        }
+        },
+        "cutscene": "cs-drive-past",
+        "book": "the-night-the-lights-went"
        }
       ]
      }
@@ -756,6 +819,62 @@
     ]
    },
    "hint": "Two seasons on, the new lights go on"
+  },
+  {
+   "id": "the-lights-cs-seen",
+   "title": "The floodlights",
+   "hint": "The floodlights",
+   "after": {
+    "beat": "lgt-1-dark",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-lights-cs-seen",
+    "title": "The floodlights",
+    "category": "story",
+    "place": "ground:pitch",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The replay. As you come out the floodlights come on one bank at a time, and the crowd cheers each one."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "{groundsman.short} is by the generator with his thumbs up.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
   }
  ]
 }

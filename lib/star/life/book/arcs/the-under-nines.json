@@ -23,6 +23,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "neighbour",
@@ -97,6 +100,7 @@
   {
    "id": "u9-1",
    "title": "Over the fence",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-u9-1",
@@ -204,7 +208,8 @@
          "set": {
           "path": "cones"
          }
-        }
+        },
+        "snub": "neighbour"
        }
       ]
      }
@@ -223,6 +228,7 @@
   {
    "id": "u9-2",
    "title": "Sunday at the rec",
+   "stage": "3d",
    "after": {
     "beat": "u9-1",
     "weeks": [
@@ -324,6 +330,7 @@
   {
    "id": "u9-3",
    "title": "A season on",
+   "stage": "phone",
    "after": {
     "beat": "u9-1",
     "seasons": [
@@ -372,7 +379,9 @@
         ],
         "arc": {
          "end": "the-league"
-        }
+        },
+        "cutscene": "cs-hand-over",
+        "book": "the-under-nines-first-win"
        },
        {
         "text": "They lose eleven-one. The one was a belter. You clap it like it's a cup final.",
@@ -384,7 +393,8 @@
         ],
         "arc": {
          "end": "the-cones"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -396,15 +406,41 @@
        {
         "if": "arc.sundays==4",
         "text": "It goes on your fridge next to the physio's exercises.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "coached-the-under-nines",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-league"
-        }
+        },
+        "cutscene": "cs-physio-room",
+        "book": "the-under-nines-first-win"
        },
        {
         "text": "It goes on your fridge. The next week's note says \"LOST\".",
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-cones"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      }

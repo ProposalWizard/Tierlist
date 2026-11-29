@@ -22,6 +22,9 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "manager",
@@ -64,6 +67,7 @@
   {
    "id": "red-1-office",
    "title": "Talk to him",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-red-1-office",
@@ -284,6 +288,7 @@
   {
    "id": "red-1b-messages",
    "title": "The messages",
+   "stage": "phone",
    "after": {
     "beat": "red-1-office",
     "weeks": [
@@ -383,7 +388,8 @@
          "set": {
           "mid": "rang"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "club": [
@@ -407,7 +413,8 @@
          "set": {
           "mid": "club"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "read": [
@@ -424,7 +431,8 @@
          "set": {
           "mid": "read"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -451,6 +459,8 @@
   {
    "id": "red-2-derby",
    "title": "The big one",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "red-1-office",
     "seasons": [
@@ -610,6 +620,7 @@
   {
    "id": "red-3-histurn",
    "title": "His turn",
+   "stage": "3d",
    "after": {
     "beat": "red-2-derby",
     "seasons": [
@@ -669,6 +680,16 @@
        },
        {
         "text": "{kid.short} says he wouldn't know what to say. He's right, and that's on you as much as him.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2,
+          "grudge": 4
+         }
+        ],
         "arc": {
          "end": "he-went-again"
         }
@@ -683,12 +704,40 @@
        {
         "if": "arc.path=='kind'",
         "text": "You both get on bikes. The boy looks from one to the other. {kid.short} tells him about his red, then yours. He kept his head, the next time. So will this one.",
+        "effects": {
+         "boss": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "pulled-me-away-in-the-big-one",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "he-stayed-on"
         }
        },
        {
         "text": "You do the talking. {kid.short} stands by the door the whole time.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": -2,
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "he-went-again"
         }

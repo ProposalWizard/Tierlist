@@ -19,6 +19,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "physio",
@@ -61,6 +65,7 @@
   {
    "id": "ice-1-bath",
    "title": "The ice bath",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ice-1-bath",
@@ -223,11 +228,13 @@
      }
     ]
    },
-   "hint": "The physio has a stopwatch"
+   "hint": "The physio has a stopwatch",
+   "cutscene": "cs-physio-room"
   },
   {
    "id": "ice-1b-rehab",
    "title": "Eleven weeks",
+   "stage": "3d",
    "after": {
     "beat": "ice-1-bath",
     "weeks": [
@@ -312,7 +319,8 @@
          "set": {
           "mid": "rehab"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "text": [
@@ -328,7 +336,8 @@
          "set": {
           "mid": "text"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "fine": [
@@ -345,7 +354,8 @@
          "set": {
           "mid": "fine"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -372,6 +382,8 @@
   {
    "id": "ice-2-again",
    "title": "The whiteboard",
+   "stage": "screen",
+   "gameScreen": "tactics",
    "after": {
     "beat": "ice-1-bath",
     "seasons": [
@@ -427,7 +439,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "if": "!arc.path=='won'",
@@ -472,7 +485,8 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        }
       ]
      },
@@ -500,10 +514,14 @@
           40,
           60
          ]
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "\"Again?\" The lads do the noise. You know the noise.",
+        "effects": {
+         "team": 1
+        },
         "arc": {
          "end": "frozen-out",
          "set": {
@@ -540,6 +558,7 @@
   {
    "id": "ice-3-lastone",
    "title": "One last go",
+   "stage": "3d",
    "after": {
     "beat": "ice-2-again",
     "seasons": [
@@ -575,12 +594,43 @@
        {
         "if": "arc.path=='won'",
         "text": "He does thirteen minutes on his own. He gets out, looks at the board where your name is, and leaves it there. \"Yours,\" he says.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 2
+         },
+         {
+          "slot": "hard",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "hard",
+          "tag": "beat-me-in-the-ice",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "ice-king"
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "Thirteen minutes. He writes his own name at the top in marker and caps the pen like a full stop.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "hard",
+          "respect": -2
+         }
+        ],
         "arc": {
          "end": "frozen-out"
         }
@@ -619,12 +669,44 @@
        {
         "if": "arc.path=='won'",
         "text": "You beat him again, by a minute. He doesn't mind. He's retiring.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 4,
+          "respect": 2
+         },
+         {
+          "slot": "hard",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "hard",
+          "tag": "beat-me-in-the-ice",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "ice-king"
-        }
+        },
+        "book": "ice-bath-record"
        },
        {
         "text": "You last eight. He does fourteen to make his point, on his last day, at his age.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "hard",
+          "respect": -2,
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "frozen-out"
         }

@@ -25,6 +25,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "tabloid",
@@ -96,7 +100,7 @@
      {
       "slot": "manager",
       "tag": "didnt-keep-my-head-down",
-      "strength": 1
+      "strength": 2
      }
     ]
    }
@@ -106,6 +110,7 @@
   {
    "id": "pht-1",
    "title": "Five o'clock",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pht-1",
@@ -249,11 +254,14 @@
      }
     ]
    },
-   "hint": "A photo of you is going in the paper"
+   "hint": "A photo of you is going in the paper",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "pht-2",
    "title": "Saturday",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "pht-1",
     "weeks": [
@@ -305,7 +313,8 @@
          "set": {
           "quiet": 1
          }
-        }
+        },
+        "cutscene": "cs-tunnel"
        }
       ]
      },
@@ -329,7 +338,8 @@
          "set": {
           "quiet": 1
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -361,7 +371,8 @@
         },
         "promiseBroken": [
          "p-head-down"
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -387,6 +398,7 @@
   {
    "id": "pht-3",
    "title": "Their club",
+   "stage": "3d",
    "after": {
     "beat": "pht-1",
     "seasons": [
@@ -461,6 +473,15 @@
        {
         "if": "arc.path=='posted' || arc.quiet==1",
         "text": "You ignore it and win. The banner goes back in somebody's loft.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 1
+         }
+        ],
         "arc": {
          "end": "the-birthday"
         }

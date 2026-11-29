@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ADMIN_HUB, ADMIN_PAGES, GAMES, GROUPS as REG_GROUPS, gameForPath, gameOf, relatedFor, type AdminGameKey } from "@/lib/adminRegistry";
 import { setAdminMode, useAdminMode } from "@/lib/adminLook";
+import { startSpeedTestSoon } from "@/lib/star/speedTestKick";
 
 /**
  * ADMIN NAV — every admin page and every dev sandbox, one slide-out panel.
@@ -318,6 +319,15 @@ export default function AdminNavPanel() {
           >
             <span className={`absolute top-[3px] h-4 w-4 rounded-full bg-white transition-all ${mode ? "left-[19px]" : "left-[3px]"}`} />
           </button>
+        </div>
+
+        {/* The speed test (Harry, 28 Nov 2026): one tap, then just play the game; the dot stops it. */}
+        <div className="flex items-center justify-between gap-2 border-b border-gray-800 px-5 py-2.5">
+          <span className="text-[12px] font-bold text-white">Speed test<span className="block text-[10px] font-normal text-gray-400">Just play ~10 min, tap the dot to stop</span></span>
+          <span className="flex shrink-0 gap-1">
+            <button data-speedtest-admin onClick={() => { setOpen(false); startSpeedTestSoon("free"); }} className="rounded-md bg-emerald-400 px-2.5 py-1 text-[11px] font-black text-gray-950">Start</button>
+            <button onClick={() => { setOpen(false); startSpeedTestSoon("guided"); }} className="rounded-md bg-gray-800 px-2 py-1 text-[11px] font-black text-white">Guided</button>
+          </span>
         </div>
 
         <nav className="flex-1 overflow-y-auto overscroll-contain py-2">

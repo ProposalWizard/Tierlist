@@ -24,6 +24,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "vet",
@@ -69,6 +73,7 @@
   {
    "id": "wat-1-missing",
    "title": "The watch",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-wat-1-missing",
@@ -336,11 +341,13 @@
      }
     ]
    },
-   "hint": "A watch has gone missing from the dressing room"
+   "hint": "A watch has gone missing from the dressing room",
+   "cutscene": "cs-dressing-room"
   },
   {
    "id": "wat-1d-deep",
    "title": "The veteran",
+   "stage": "3d",
    "after": {
     "beat": "wat-2-confess",
     "weeks": [
@@ -485,6 +492,7 @@
   {
    "id": "wat-2-confess",
    "title": "In the car park",
+   "stage": "3d",
    "after": {
     "beat": "wat-1-missing",
     "weeks": [
@@ -623,7 +631,8 @@
          "set": {
           "helped": 1
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "paid-strict": [
@@ -647,7 +656,8 @@
          "set": {
           "helped": 2
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "gaffer-with-him": [
@@ -707,7 +717,8 @@
          "set": {
           "helped": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "walked": [
@@ -763,6 +774,7 @@
   {
    "id": "wat-3-truth",
    "title": "The camera in the corridor",
+   "stage": "3d",
    "after": {
     "beat": "wat-2-confess",
     "seasons": [

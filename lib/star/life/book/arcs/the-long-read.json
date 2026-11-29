@@ -25,6 +25,9 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "broadsheet",
@@ -63,6 +66,7 @@
   {
    "id": "lrd-1-ask",
    "title": "The long read",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lrd-1-ask",
@@ -246,6 +250,7 @@
   {
    "id": "lrd-1b-draft",
    "title": "The draft",
+   "stage": "phone",
    "after": {
     "beat": "lrd-1-ask",
     "weeks": [
@@ -345,7 +350,8 @@
          "set": {
           "mid": "read"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "cut": [
@@ -372,7 +378,8 @@
          "set": {
           "mid": "cut"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "kept": [
@@ -397,7 +404,8 @@
          "set": {
           "mid": "kept"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "one": [
@@ -447,6 +455,7 @@
   {
    "id": "lrd-2-prize",
    "title": "The prize",
+   "stage": "phone",
    "after": {
     "beat": "lrd-1-ask",
     "seasons": [
@@ -509,6 +518,12 @@
        },
        {
         "text": "It's very good. You read it twice.",
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-stock-answers",
          "set": {
@@ -547,10 +562,17 @@
           40,
           60
          ]
-        }
+        },
+        "snub": "broadsheet"
        },
        {
         "text": "You leave it.",
+        "npc": [
+         {
+          "slot": "broadsheet",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "the-stock-answers",
          "set": {
@@ -583,6 +605,7 @@
   {
    "id": "lrd-3-nightshift",
    "title": "The last night shift",
+   "stage": "phone",
    "after": {
     "beat": "lrd-2-prize",
     "seasons": [
@@ -642,12 +665,34 @@
        {
         "if": "arc.path=='open'",
         "text": "\"Once was enough,\" Dad says, kindly. {broadsheet.short} understands.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8,
+          "respect": 2
+         },
+         {
+          "slot": "broadsheet",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-piece"
         }
        },
        {
         "text": "Dad says no. {broadsheet.short} says he thought he might. \"Your piece was short,\" he says. \"I think that's where you get it.\"",
+        "npc": [
+         {
+          "slot": "dad",
+          "respect": 2
+         },
+         {
+          "slot": "broadsheet",
+          "respect": 2
+         }
+        ],
         "arc": {
          "end": "the-stock-answers"
         }
@@ -662,12 +707,32 @@
        {
         "if": "arc.path=='open'",
         "text": "You pick him up at six from the gate. He's got a cake from the lads in a carrier bag.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "had-his-own-piece-written",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-piece"
         }
        },
        {
         "text": "You pick him up at six. He doesn't say much. Neither do you.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-stock-answers"
         }

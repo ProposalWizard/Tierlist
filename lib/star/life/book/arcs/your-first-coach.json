@@ -24,6 +24,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -97,7 +101,69 @@
       "respect": -4,
       "grudge": 4
      }
+    ],
+    "remember": [
+     {
+      "slot": "dad",
+      "tag": "left-my-first-coach-at-the-door",
+      "strength": 2
+     }
+    ],
+    "snub": "dad"
+   }
+  },
+  "p-coach-seat": {
+   "id": "p-coach-seat",
+   "to": "dad",
+   "text": "Get your first coach a good seat on Saturday",
+   "due": {
+    "weeks": [
+     1,
+     3
     ]
+   },
+   "keptBy": {
+    "beat": "yfc-2-game",
+    "ends": [
+     "lounge",
+     "wave"
+    ]
+   },
+   "dueText": "Saturday",
+   "kept": {
+    "text": "Your dad says he had the best seat in the house and told everyone near him who he was.",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": 4,
+      "respect": 2
+     }
+    ],
+    "remember": [
+     {
+      "slot": "dad",
+      "tag": "sorted-my-first-coach-a-seat",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "\"He sat in the away end, son. Nobody had his name on a list.\"",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": -5,
+      "respect": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "dad",
+      "tag": "forgot-my-first-coachs-ticket",
+      "strength": 2
+     }
+    ],
+    "snub": "dad"
    }
   }
  },
@@ -105,6 +171,7 @@
   {
    "id": "yfc-1-call",
    "title": "Eighty",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-yfc-1-call",
@@ -142,7 +209,8 @@
          "id": "ticket",
          "label": "\"I'll sort him a ticket.\"",
          "tone": "calm",
-         "end": "ticket"
+         "end": "ticket",
+         "promise": "p-coach-seat"
         },
         {
          "id": "who",
@@ -169,7 +237,8 @@
          "id": "ticket",
          "label": "\"I'll get him a good seat.\"",
          "tone": "calm",
-         "end": "ticket"
+         "end": "ticket",
+         "promise": "p-coach-seat"
         }
        ]
       }
@@ -212,11 +281,13 @@
      }
     ]
    },
-   "hint": "Dad has news about an old face"
+   "hint": "Dad has news about an old face",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "yfc-2-game",
    "title": "Saturday",
+   "stage": "3d",
    "after": {
     "beat": "yfc-1-call",
     "weeks": [
@@ -309,7 +380,18 @@
          "set": {
           "game": "skip"
          }
-        }
+        },
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "left-my-first-coach-waiting",
+          "strength": 2
+         }
+        ],
+        "promiseBroken": [
+         "p-first-coach",
+         "p-coach-seat"
+        ]
        }
       ]
      }
@@ -327,6 +409,7 @@
   {
    "id": "yfc-3-parcel",
    "title": "A parcel",
+   "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
     "weeks": [
@@ -367,7 +450,8 @@
          "set": {
           "whistle": "peg"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -382,7 +466,8 @@
          "set": {
           "whistle": "back"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -397,7 +482,8 @@
          "set": {
           "whistle": "drawer"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -415,6 +501,7 @@
   {
    "id": "yfc-4-awards",
    "title": "The awards",
+   "stage": "phone",
    "after": {
     "beat": "yfc-2-game",
     "seasons": [
@@ -440,7 +527,8 @@
      ]
     },
     "setup": [
-     "A season on. Your first club, the one in the park, wants someone to give out the under-tens awards. Your first coach is eighty-one. He's asked if it could be you."
+     "A season on. Your first club, the one in the park, wants someone to give out the under-tens awards. Your first coach is eighty-one. He's asked if it could be you.",
+     "{if mem(dad,'left-my-first-coach-waiting')}\"Don't leave him in a corner this time,\" your dad says.{/if}"
     ],
     "choices": [
      {
@@ -468,12 +556,32 @@
        {
         "if": "arc.whistle=='peg' || arc.whistle=='drawer'",
         "text": "You go. He's poorly and can't come. You give out the awards with his whistle round your neck.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "saw-me-meet-my-first-coach",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "You go. He waves at you from his son's car, with a programme, the way he did in the stand.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "a-wave"
         }
@@ -488,12 +596,28 @@
        {
         "if": "arc.whistle=='peg' || arc.whistle=='drawer'",
         "text": "You get his whistle out and blow it at the start of training that day, once, for him. The kit man asks why. You tell him.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
         "arc": {
          "end": "his-whistle"
-        }
+        },
+        "book": "his-whistle"
        },
        {
         "text": "Your dad goes instead. He sends a photo of the old man in a folding chair, waving.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "a-wave"
         }
@@ -510,6 +634,62 @@
     ]
    },
    "hint": "A season on, your first club asks a favour"
+  },
+  {
+   "id": "your-first-coach-cs-seen",
+   "title": "The whistle",
+   "hint": "The whistle",
+   "after": {
+    "beat": "yfc-1-call",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-your-first-coach-cs-seen",
+    "title": "The whistle",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The walk-out. In the front row an old man in a flat cap with a whistle on a bootlace round his neck, stood up for you."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Your dad is next to him, holding his arm.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   }
   }
  ]
 }

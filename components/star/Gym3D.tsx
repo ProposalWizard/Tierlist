@@ -11,7 +11,12 @@
  * effect flag (progress.ts GYM_CAREER_EFFECT) is "off", so no Power, Pace or energy changes and no week
  * action is taken; the HUD says so in small words. With the flag on, gymExercise takes the week's action.
  *
- * Later (not now): a gym at the training compound, and home gyms at the bigger house levels.
+ * HOME GYMS (28 Nov 2026): `home` set = your house's gym of that level (lib/star/gym/homeGym.ts): only its
+ * machines, inside its own walls in the house's look, no team-mate, the same saved numbers and limits
+ * (homeGymExercise = the club's gymExercise on career.gym), and each exercise costs game minutes on the career
+ * clock (the clock pill shows it; `onTime` sends the minutes that pass while you stand about). Back → the house.
+ *
+ * Later (not now): the gym at the training compound in the career (today on /star-world3d-dev only).
  *
  * A lost 3D rebuilds itself (three3d/autoHeal.ts): twice in a minute, Low after the first, then a plain
  * screen with "Tap to reload 3D" and the way back.
@@ -21,7 +26,7 @@ import type { CareerState } from "@/lib/star/types";
 import type { InteractCard } from "@/lib/star/world3d/interact";
 import type { WorldController, WorldOptions, WorldStatus } from "@/lib/star/world3d/testScene";
 import { GymHud, type GymHudHandle } from "./GymHud";
-import ViewToggle3D from "./ViewToggle3D";
+import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
 import Reload3dPill from "./Reload3d";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { kitsOf } from "@/lib/star/kits";
@@ -29,6 +34,10 @@ import { gapOf, gymExercise } from "@/lib/star/gym/progress";
 import { gymEffectMode } from "@/lib/star/gym/effect";
 import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { parseQuality3d } from "@/lib/star/three3d/quality";
+import type { HomeTier } from "@/lib/star/home3d/homes";
+import { homeGymExercise, homeGymOf } from "@/lib/star/gym/homeGym";
+import { useLiveClock } from "./ClockPill";
+import { hhmm, passTime } from "@/lib/star/life/clock";
 
 const BG = "#0b0d12";
 const PILL: React.CSSProperties = {
@@ -43,9 +52,13 @@ export interface Gym3DProps {
   backLabel?: string;
   /** A new career after an exercise (the gym's numbers; with the effect on, the week's action too). */
   onCareer: (c: CareerState) => void;
+  /** Your HOME gym of this house level (gym/homeGym.ts). Absent: the club gym. */
+  home?: HomeTier;
+  /** A home gym: game minutes that passed while you were in it (the career clock, as the house's). */
+  onTime?: (mins: number) => void;
 }
 
-export default function Gym3D({ career, onBack, backLabel = "Training", onCareer }: Gym3DProps) {
+export default function Gym3D({ career, onBack, backLabel = "Training", onCareer, home, onTime }: Gym3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<WorldController | null>(null);
   const hud = useRef<GymHudHandle>(null);
@@ -60,6 +73,12 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
   const saveRef = useRef(onCareer);
   saveRef.current = onCareer;
   const effectOff = gymEffectMode() === "off";
+  // a home gym runs the career clock like the house does (stopped while loading and during a set)
+  const live = useLiveClock(career, home ? onTime : undefined, { paused: !home || state !== "ready" || gymOn });
+  const liveRef = useRef(live.clock);
+  liveRef.current = live.clock;
+  const timeRef = useRef(onTime);
+  timeRef.current = onTime;
 
   // built once per visit, from the career as it was on the way in (the gym's numbers then follow the saves)
   const options = useMemo<WorldOptions>(() => {
@@ -69,6 +88,8 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
       .map((p, i) => ({ id: p.id, name: p.shortName || p.name, number: [8, 14, 21][i] }));
     return {
       place: "gym",
+      homeGym: home ?? null,
+      fadeIn: !!home,
       number: c.squadNumber ?? 10,
       club: c.player.club,
       kit: { shirt: kit.shirt, trim: kit.trim },
@@ -76,6 +97,15 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
       gym: c.gym,
       gap: gapOf(c),
       onExercise: (r) => {
+        if (home) {
+          // the minutes that ticked by first (sent before the set), then the set's own minutes on top
+          const pend = liveRef.current.flush(1);
+          if (pend) timeRef.current?.(pend);
+          const hr = homeGymExercise(passTime(careerRef.current, pend), r, gymEffectMode());
+          careerRef.current = hr.career;
+          saveRef.current(hr.career);
+          return hr.out;
+        }
         const res = gymExercise(careerRef.current, r, gymEffectMode());
         careerRef.current = res.career;
         saveRef.current(res.career);
@@ -152,7 +182,7 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
     <div style={{ position: "fixed", inset: 0, zIndex: 80, background: BG, overflow: "hidden", fontFamily: "system-ui, sans-serif", touchAction: "none", userSelect: "none" }} data-gym3d={state}>
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       {state === "loading" && <div style={{ position: "absolute", inset: 0, background: BG }} />}
-      <LoadingCurtain section="gym" loading={state === "loading"} />
+      <LoadingCurtain section={home ? "house" : "gym"} loading={state === "loading"} />
 
       {state === "ready" && (
         <GymHud ref={hud} inGame fitness={status?.fitness} body={null}
@@ -167,11 +197,13 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
             <span style={{ fontSize: 20, lineHeight: 1, marginTop: -2 }}>&#8249;</span>{backLabel}
           </button>
           <div style={{ flex: 1 }} />
-          {status && <div style={{ ...PILL, gap: 6 }} aria-label="Clock"><span aria-hidden>🕒</span><b style={{ color: "#facc15" }}>{status.clock}</b></div>}
+          {home && <div style={{ ...PILL }} data-gym-home>{homeGymOf(home).label}</div>}
+          {/* the one life clock (the phone's), in every gym: the club gym showed the 3D world's own 15:00 (sweep fix, 28 Nov 2026) */}
+          <div style={{ ...PILL, gap: 6 }} aria-label="Clock" data-gym-clock><span aria-hidden>🕒</span><b style={{ color: "#facc15" }}>{hhmm(Math.floor(live.abs) % 1440)}</b></div>
         </div>
       )}
 
-      {state === "ready" && !gymOn && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={{ top: "auto", bottom: card ? 200 : 16 }} />}
+      {state === "ready" && !gymOn && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={GYM_EYE} />}
 
       {state === "ready" && card && !gymOn && (
         <div data-world3d-card style={{ position: "absolute", left: 12, right: 12, bottom: "max(16px, env(safe-area-inset-bottom))", maxWidth: 460, margin: "0 auto", padding: "12px 14px", borderRadius: 14, background: "rgba(8,10,16,.9)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.4)" }}>

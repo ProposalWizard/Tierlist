@@ -22,6 +22,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "mate",
@@ -51,6 +55,7 @@
   {
    "id": "xtn-1",
    "title": "Will you?",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-xtn-1",
@@ -171,7 +176,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -186,11 +192,13 @@
      }
     ]
    },
-   "hint": "A team-mate asks you something"
+   "hint": "A team-mate asks you something",
+   "cutscene": "cs-physio-room"
   },
   {
    "id": "xtn-1d-deep",
    "title": "The present",
+   "stage": "3d",
    "after": {
     "beat": "xtn-1",
     "weeks": [
@@ -267,7 +275,8 @@
          "set": {
           "deep": "book"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "shirt": [
@@ -283,7 +292,8 @@
          "set": {
           "deep": "shirt"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "cash": [
@@ -293,7 +303,8 @@
          "set": {
           "deep": "cash"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      }
@@ -313,6 +324,7 @@
   {
    "id": "xtn-2",
    "title": "Walking",
+   "stage": "3d",
    "after": {
     "beat": "xtn-1",
     "seasons": [
@@ -394,6 +406,12 @@
        },
        {
         "text": "She waves and walks past you to the left back.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 1
+         }
+        ],
         "arc": {
          "end": "the-card"
         }

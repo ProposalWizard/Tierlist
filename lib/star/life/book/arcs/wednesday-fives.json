@@ -23,6 +23,10 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "needsActivity": "five-a-side",
  "cast": [
   {
@@ -55,6 +59,7 @@
   {
    "id": "fas-1-short",
    "title": "We're one short",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-fas-1-short",
@@ -274,7 +279,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "pal"
        }
       ]
      }
@@ -292,11 +298,13 @@
      }
     ]
    },
-   "hint": "The old school five-a-side is short"
+   "hint": "The old school five-a-side is short",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "fas-2-final",
    "title": "The fives cup final",
+   "stage": "phone",
    "after": {
     "beat": "fas-1-short",
     "seasons": [
@@ -321,7 +329,8 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short}: \"We're in the leisure centre cup final. Wednesday. Against the plumbers. Just come and watch.\""
+     "A season on. {pal.short}: \"We're in the leisure centre cup final. Wednesday. Against the plumbers. Just come and watch.\"",
+     "{if mem(pal,'turned-me-down')}He's added: \"No pressure. You've said no before.\"{/if}"
     ],
     "choices": [
      {
@@ -344,7 +353,8 @@
         ],
         "arc": {
          "end": "one-of-the-lads"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "They lose to the plumbers, and they're glad you came anyway.",
@@ -356,7 +366,8 @@
         ],
         "arc": {
          "end": "one-of-the-lads"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -375,7 +386,10 @@
         ],
         "arc": {
          "end": "too-good-for-us"
-        }
+        },
+        "snub": "pal",
+        "snubTwice": "\"Twice now. We'll stop asking, mate.\"",
+        "cutscene": "cs-handshake"
        }
       ]
      }

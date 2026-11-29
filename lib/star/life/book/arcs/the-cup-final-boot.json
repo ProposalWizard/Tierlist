@@ -19,6 +19,10 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "kitman",
@@ -47,6 +51,8 @@
   {
    "id": "cfb-1",
    "title": "One boot",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-cfb-1",
@@ -306,7 +312,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "kitman"
        }
       ]
      }
@@ -320,11 +327,13 @@
      }
     ]
    },
-   "hint": "The kit man's boot on the shelf"
+   "hint": "The kit man's boot on the shelf",
+   "cutscene": "cs-kit-room"
   },
   {
    "id": "cfb-2",
    "title": "The man in the car park",
+   "stage": "3d",
    "after": {
     "beat": "cfb-1",
     "seasons": [
@@ -369,7 +378,8 @@
         ],
         "arc": {
          "end": "half-true"
-        }
+        },
+        "cutscene": "cs-trophy-parade"
        }
       ]
      },
@@ -395,7 +405,8 @@
         ],
         "arc": {
          "end": "on-the-shelf"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      }

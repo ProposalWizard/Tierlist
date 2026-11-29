@@ -11,8 +11,12 @@
  *               cut scene's look (no input)
  *   garden / house / shop / casino
  *               keepie-uppies over a real still of the place (several lights).
+ *   street      keepie-uppies over a still of the shopping street (28 Nov 2026)
  *   gym         keepie-uppies over a still of the 3D gym (opened from the
  *               Training page while it is tested, 28 Nov 2026)
+ *   compound    keepie-uppies over a still of the training compound (the
+ *               car park, the gate, the crest board, the building; day,
+ *               sunset, night): lib/star/world3d/compoundPlace.ts, 28 Nov
  *   training    the coach's drill board (three boards)
  *   ballon-dor / awards
  *               the gala: the golden ball, the invitation
@@ -24,8 +28,11 @@
 
 export type LoadSection =
   | "first-load" | "match"
-  | "garden" | "house" | "shop" | "casino" | "gym"
-  | "training" | "ballon-dor" | "awards";
+  | "garden" | "house" | "shop" | "casino" | "gym" | "street"
+  | "training" | "ballon-dor" | "awards"
+  // the drive to training (driving phase 1, 28 Nov 2026: /star-drive3d-dev)
+  | "drive"
+  | "compound";
 
 /** What a variant is drawn as. */
 export type LoadKind = "keepie" | "programme" | "tunnel" | "board" | "gala" | "boot";
@@ -43,10 +50,13 @@ export interface LoadVariant {
 const K = (id: string, still: string, weather: LoadVariant["weather"] = "clear"): LoadVariant => ({ id, kind: "keepie", still, weather });
 
 export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
+  // the trophy lift (28 Nov 2026, Harry: "match the vibe of the app icon"): the cup going up first, or the roar first
+  // + the app icon as a motion graphic (28 Nov 2026, 13:25, Harry: "another option that's like a motion graphic of
+  // the app logo, rather than a whole 3D rebuild"). Only FIRST_LOAD_LOOK's ones are ever played in the game.
   "first-load": [
-    { id: "boot-floodlights", kind: "boot", look: "floodlights" },
-    { id: "boot-golden", kind: "boot", look: "golden" },
-    { id: "boot-sunset", kind: "boot", look: "sunset" },
+    { id: "boot-trophy-lift", kind: "boot", look: "trophy", still: "intro-trophy-1" },
+    { id: "boot-trophy-roar", kind: "boot", look: "trophy", still: "intro-trophy-2" },
+    { id: "boot-icon-motion", kind: "boot", look: "icon" },
   ],
   match: [
     { id: "programme-classic", kind: "programme", look: "classic" },
@@ -76,6 +86,17 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
     K("keepie-gym", "gym"),
     K("keepie-gym-lamp", "gym", "lamp"),
   ],
+  // the shopping street (phase 1, 28 Nov 2026): a still of the high street at golden hour
+  street: [
+    K("keepie-street", "street"),
+    K("keepie-street-lamp", "street", "lamp"),
+  ],
+  compound: [
+    K("keepie-compound-day", "compound-day"),
+    K("keepie-compound-sunset", "compound-sunset"),
+    K("keepie-compound-night", "compound-night", "night"),
+    K("keepie-compound-rain", "compound-day", "rain"),
+  ],
   training: [
     { id: "board-white", kind: "board", look: "white" },
     { id: "board-chalk", kind: "board", look: "chalk" },
@@ -85,12 +106,40 @@ export const LOAD_VARIANTS: Record<LoadSection, LoadVariant[]> = {
     { id: "gala-ball", kind: "gala", look: "ball" },
     { id: "gala-invite", kind: "gala", look: "invite" },
   ],
+  // the drive starts at your garden gate: the garden's stills, until the drive has its own
+  drive: [
+    K("keepie-drive-day", "garden-day"),
+    K("keepie-drive-sunset", "garden-sunset"),
+  ],
   // the red carpet (Gala.tsx look "carpet") is out of the rotation: too flat next to the others (27 Nov stills)
   awards: [
     { id: "gala-invite", kind: "gala", look: "invite" },
     { id: "gala-ball", kind: "gala", look: "ball" },
   ],
 };
+
+/**
+ * WHICH OPENING THE GAME PLAYS on the first load (Harry picks; the one line to change):
+ *   "trophy"  the 3D trophy lift (two ways in, never the same twice running)
+ *   "icon"    the app icon as a 2D motion graphic (boot-icon-motion)
+ * Both can be seen on /star-loading-dev → First load. Harry picked the icon (28 Nov 2026, 14:05: "Yes that
+ * intro is great"): it is the default opening, and the main menu follows it (components/star/menu/MainMenu.tsx).
+ */
+export const FIRST_LOAD_LOOK: "trophy" | "icon" = "icon";
+
+/** The openings the game picks from (FIRST_LOAD_LOOK's), never empty. */
+export function firstLoadPool(look: string = FIRST_LOAD_LOOK): LoadVariant[] {
+  const all = LOAD_VARIANTS["first-load"];
+  const pool = all.filter((v) => v.look === look);
+  return pool.length ? pool : all.slice(0, 1);
+}
+
+/** The picture an opening draws (public/star/loading/<file>.webp), for preloading. */
+export function firstLoadImages(v: LoadVariant): string[] {
+  if (v.look === "icon") return ["/star/loading/intro-icon.webp", "/star/loading/intro-icon-cup.webp"];
+  if (v.look === "trophy") return ["/star/loading/intro-trophy-1.webp", "/star/loading/intro-trophy-2.webp"];
+  return [];
+}
 
 /**
  * One of the section's screens: random (`rnd` in 0..1), never `last` when

@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "neighbour",
@@ -102,6 +106,7 @@
   {
    "id": "nbr-1-door",
    "title": "The knock",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nbr-1-door",
@@ -288,11 +293,13 @@
      }
     ]
    },
-   "hint": "Someone's at the door"
+   "hint": "Someone's at the door",
+   "cutscene": "cs-doorstep"
   },
   {
    "id": "nbr-1d-deep",
    "title": "The bins",
+   "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
     "weeks": [
@@ -424,6 +431,7 @@
   {
    "id": "nbr-2-party",
    "title": "After the win",
+   "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
     "weeks": [
@@ -473,7 +481,8 @@
           "tag": "kept-it-down-after-the-win",
           "strength": 2
          }
-        ]
+        ],
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -509,7 +518,8 @@
         },
         "promiseBroken": [
          "p-quiet"
-        ]
+        ],
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -525,7 +535,8 @@
           "slot": "neighbour",
           "bond": 2
          }
-        ]
+        ],
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -543,6 +554,7 @@
   {
    "id": "nbr-3-later",
    "title": "A season on",
+   "stage": "3d",
    "after": {
     "beat": "nbr-1-door",
     "seasons": [
@@ -600,6 +612,10 @@
         ],
         "arc": {
          "end": "biggest-fan"
+        },
+        "book": {
+         "tag": "lemon-cake",
+         "strength": 2
         }
        },
        {
@@ -626,8 +642,29 @@
        {
         "if": "!arc.peace=='war'",
         "text": "You eat the cake, all of it, standing up in the kitchen.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "neighbour",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "neighbour",
+          "tag": "tea-with-the-neighbour",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "biggest-fan"
+        },
+        "book": {
+         "tag": "lemon-cake",
+         "strength": 2
         }
        },
        {

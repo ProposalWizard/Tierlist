@@ -18,6 +18,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 import { guestAccountsOn } from "@/lib/guest/config";
 import { campaignFor } from "@/lib/campaigns";
 import { RANKINGS_PAUSED, isRankingsPath } from "@/lib/rankingsPaused";
+import { gameLockFor, LOCK_PATH } from "@/lib/beta/gate";
 
 const SKIP_USERNAME_PREFIXES = [
   "/setup-username",
@@ -61,6 +62,20 @@ export async function middleware(request: NextRequest) {
       response.cookies.getAll().forEach((c) => rewritten.cookies.set(c));
       return rewritten;
     }
+  }
+
+  // The closed beta lock (Harry, 28 Nov 2026; lib/beta/gate.ts): in Coming
+  // soon / Closed beta, Road to the Golden Ball's page shows the lock screen
+  // unless you're let in (or an admin or tester). Only the game's page asks;
+  // in Live and Open beta it costs nothing. The address stays the same.
+  const locked = await gameLockFor(pathname, userId, guest);
+  if (locked) {
+    const url = request.nextUrl.clone();
+    url.pathname = LOCK_PATH;
+    url.search = `?mode=${locked}`;
+    const rewritten = NextResponse.rewrite(url);
+    response.cookies.getAll().forEach((c) => rewritten.cookies.set(c));
+    return rewritten;
   }
 
   // Rankings pause (lib/rankingsPaused.ts): every Rankings page shows the

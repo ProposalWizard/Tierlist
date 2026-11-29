@@ -19,7 +19,9 @@
   "tier": "uncommon",
   "stage": "any"
  },
- "needsActivity": "karting",
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -48,6 +50,8 @@
   {
    "id": "kar-1",
    "title": "Team day",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-kar-1",
@@ -73,7 +77,7 @@
       "k1": {
        "who": "mate",
        "say": [
-        "\"Ten laps. Winner gets the plastic trophy, loser washes my car. I've never lost. I don't know how.\""
+        "\"Three laps. Winner gets the plastic trophy, loser washes my car. I've never lost. I don't know how.\""
        ],
        "replies": [
         {
@@ -105,8 +109,8 @@
       "play": {
        "activity": {
         "mode": "karting",
-        "name": "Ten laps",
-        "intro": "Ten laps of a go-kart track. He has his own gloves.",
+        "name": "Three laps",
+        "intro": "Three laps of a go-kart track. He has his own gloves.",
         "dials": {},
         "score": "what the game reports",
         "canAbandon": true,
@@ -253,7 +257,8 @@
          "set": {
           "path": "barrier"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -273,6 +278,7 @@
   {
    "id": "kar-2",
    "title": "Team day again",
+   "stage": "3d",
    "after": {
     "beat": "kar-1",
     "seasons": [
@@ -321,7 +327,8 @@
         ],
         "arc": {
          "end": "the-trophy"
-        }
+        },
+        "cutscene": "cs-hand-over"
        },
        {
         "text": "You go into the same barrier. They take another photo for the café.",
@@ -330,7 +337,8 @@
         },
         "arc": {
          "end": "the-barrier"
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ]
      },
@@ -342,9 +350,19 @@
        {
         "if": "!arc.path=='won'",
         "text": "You sit under your own photo with the gaffer.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-barrier"
-        }
+        },
+        "cutscene": "cs-canteen"
        },
        {
         "text": "You sit in the café with the trophy on the table. He can see it from the track.",
@@ -356,7 +374,8 @@
         ],
         "arc": {
          "end": "the-trophy"
-        }
+        },
+        "cutscene": "cs-canteen"
        }
       ]
      }

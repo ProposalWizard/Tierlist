@@ -18,6 +18,9 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -53,6 +56,7 @@
   {
    "id": "hsv-1-clippers",
    "title": "The clippers",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hsv-1-clippers",
@@ -197,7 +201,8 @@
          "set": {
           "path": "no"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -217,6 +222,8 @@
   {
    "id": "hsv-1b-funday",
    "title": "The fun day",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "hsv-1-clippers",
     "weeks": [
@@ -486,7 +493,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "snub": "mate"
        }
       ]
      }
@@ -506,6 +514,7 @@
   {
    "id": "hsv-2-hospice",
    "title": "The hospice",
+   "stage": "3d",
    "after": {
     "beat": "hsv-1-clippers",
     "seasons": [
@@ -579,6 +588,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
         }
        }
       ]
@@ -608,6 +621,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
         }
        },
        {
@@ -647,6 +664,7 @@
   {
    "id": "hsv-3-bench",
    "title": "The bench",
+   "stage": "3d",
    "after": {
     "beat": "hsv-2-hospice",
     "seasons": [
@@ -683,15 +701,53 @@
        {
         "if": "arc.path=='shaved'",
         "text": "He sends back a photo of the bench with the photo of the two of you bald propped up on it.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 10,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "sat-on-nans-bench",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "for-his-nan"
+        },
+        "snub": "mate",
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "bald-on-nans-bench",
+         "strength": 2
         }
        },
        {
         "text": "\"Cheers mate.\" He goes on his own.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "paid-instead-of-shaving",
+          "strength": 1
+         }
+        ],
         "arc": {
          "end": "kept-your-hair"
-        }
+        },
+        "snub": "mate",
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -719,7 +775,8 @@
         ],
         "arc": {
          "end": "the-bench"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You sit with him. It's a bit awkward, and then it isn't.",
@@ -731,7 +788,8 @@
         ],
         "arc": {
          "end": "kept-your-hair"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }

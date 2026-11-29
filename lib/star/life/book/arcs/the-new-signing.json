@@ -26,6 +26,36 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "nsg-4",
+   "needs": [
+    "rival.known>=2",
+    "rival.bond>=23 || kept(p-no-trouble)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "You play his club again. {rival.short} doesn't come over, and your shins say he hasn't changed.",
+    "npc": [
+     {
+      "slot": "rival",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "rival",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "same-as-ever"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "rival",
@@ -103,6 +133,7 @@
   {
    "id": "nsg-1",
    "title": "He signs",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-nsg-1",
@@ -235,6 +266,7 @@
   {
    "id": "nsg-2",
    "title": "The room",
+   "stage": "3d",
    "after": {
     "beat": "nsg-1",
     "weeks": [
@@ -323,7 +355,8 @@
          "set": {
           "room": 1
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "share": [
@@ -350,7 +383,8 @@
          "set": {
           "room": 1
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "fight": [
@@ -373,7 +407,8 @@
         },
         "promiseBroken": [
          "p-no-trouble"
-        ]
+        ],
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -396,6 +431,7 @@
   {
    "id": "nsg-3",
    "title": "January",
+   "stage": "3d",
    "after": {
     "beat": "nsg-1",
     "weeks": [
@@ -507,6 +543,7 @@
   {
    "id": "nsg-4",
    "title": "The first corner",
+   "stage": "3d",
    "after": {
     "beat": "nsg-1",
     "seasons": [
@@ -613,6 +650,62 @@
     ]
    },
    "hint": "A season on, you play his team"
+  },
+  {
+   "id": "the-new-signing-cs-seen",
+   "title": "His peg",
+   "hint": "His peg",
+   "after": {
+    "beat": "nsg-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-the-new-signing-cs-seen",
+    "title": "His peg",
+    "category": "story",
+    "place": "compound:office",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The dressing room. The centre half who has kicked you for six years is sitting at the peg next to yours, lacing his boots."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He nods. You nod. The room watches.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     }
+    ]
+   }
   }
  ]
 }

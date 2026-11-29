@@ -18,6 +18,9 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -56,6 +59,7 @@
   {
    "id": "occ-1-ask",
    "title": "His old club",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-occ-1-ask",
@@ -225,6 +229,7 @@
   {
    "id": "occ-1b-shares",
    "title": "A fiver a share",
+   "stage": "phone",
    "after": {
     "beat": "occ-1-ask",
     "weeks": [
@@ -304,7 +309,8 @@
          "set": {
           "mid": "shares"
          }
-        }
+        },
+        "cutscene": "cs-hand-over"
        }
       ],
       "one": [
@@ -321,7 +327,8 @@
          "set": {
           "mid": "one"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -338,7 +345,8 @@
          "set": {
           "mid": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -361,6 +369,8 @@
   {
    "id": "occ-2-again",
    "title": "Same fixture",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "occ-1-ask",
     "seasons": [
@@ -425,6 +435,10 @@
           40,
           60
          ]
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]
@@ -479,6 +493,7 @@
   {
    "id": "occ-3-home",
    "title": "Going home",
+   "stage": "3d",
    "after": {
     "beat": "occ-2-again",
     "seasons": [
@@ -538,14 +553,52 @@
        {
         "if": "arc.path=='slid'",
         "text": "\"Don't come to our end when you play us,\" he says, and grins, and doesn't grin.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "slid-in-front-of-my-old-club",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-knee-slide"
         }
        },
        {
         "text": "He hugs you, which he's never done. \"You never went to their end. They noticed.\"",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "didnt-celebrate-at-my-old-club",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "respect-in-the-away-end"
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]
@@ -558,14 +611,52 @@
        {
         "if": "arc.path=='slid'",
         "text": "\"Not while you're here.\" It's a joke. It's mostly a joke.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "slid-in-front-of-my-old-club",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-knee-slide"
         }
        },
        {
         "text": "\"I won't.\" He won't. He sends you a photo from his first game back, in front of their end, arm up.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "didnt-celebrate-at-my-old-club",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "respect-in-the-away-end"
+        },
+        "book": {
+         "tag": "never-went-to-their-end",
+         "strength": 2
         }
        }
       ]

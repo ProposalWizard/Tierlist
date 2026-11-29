@@ -24,6 +24,10 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "gone"
+ },
  "cast": [
   {
    "slot": "agent",
@@ -62,6 +66,7 @@
   {
    "id": "tvs-1-offer",
    "title": "The villa",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tvs-1-offer",
@@ -206,11 +211,14 @@
      }
     ]
    },
-   "hint": "Your agent has an offer"
+   "hint": "Your agent has an offer",
+   "cutscene": "cs-drive-call"
   },
   {
    "id": "tvs-1b-preseason",
    "title": "Pre-season",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "tvs-1-offer",
     "weeks": [
@@ -327,7 +335,8 @@
          "set": {
           "mid": "sorry"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "calm": [
@@ -340,7 +349,8 @@
          "set": {
           "mid": "calm"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "blame": [
@@ -368,7 +378,8 @@
          "set": {
           "mid": "blamed"
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ],
       "fiery": [
@@ -449,6 +460,7 @@
   {
    "id": "tvs-2-repeat",
    "title": "The repeat",
+   "stage": "phone",
    "after": {
     "beat": "tvs-1-offer",
     "seasons": [
@@ -503,6 +515,15 @@
        },
        {
         "text": "He's got a clothing line now, and a podcast about the hammock.",
+        "effects": {
+         "boss": 2
+        },
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "kept-it-football",
          "set": {
@@ -525,6 +546,10 @@
        {
         "if": "arc.path=='villa'",
         "text": "They do the catchphrase for you.",
+        "effects": {
+         "team": 2,
+         "fame": 1
+        },
         "arc": {
          "end": "the-villa",
          "set": {
@@ -539,6 +564,9 @@
        },
        {
         "text": "You turn it off and go to bed at ten.",
+        "effects": {
+         "boss": 2
+        },
         "arc": {
          "end": "kept-it-football",
          "set": {
@@ -567,6 +595,7 @@
   {
    "id": "tvs-3-allstars",
    "title": "The all-stars",
+   "stage": "phone",
    "after": {
     "beat": "tvs-2-repeat",
     "seasons": [
@@ -649,6 +678,16 @@
        {
         "if": "arc.path=='villa'",
         "text": "\"For good,\" he says, like he's writing it down. They still repeat the first one every summer.",
+        "effects": {
+         "team": 1,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -2
+         }
+        ],
         "arc": {
          "end": "the-villa"
         }

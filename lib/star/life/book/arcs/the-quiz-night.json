@@ -18,6 +18,10 @@
   "tier": "rare",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "pal",
@@ -46,6 +50,7 @@
   {
    "id": "qzn-1-quiz",
    "title": "The football round",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-qzn-1-quiz",
@@ -175,11 +180,13 @@
      }
     ]
    },
-   "hint": "Your old mate has plans for Thursday"
+   "hint": "Your old mate has plans for Thursday",
+   "cutscene": "cs-pub-corner"
   },
   {
    "id": "qzn-1d-deep",
    "title": "The quizmaster",
+   "stage": "3d",
    "after": {
     "beat": "qzn-1-quiz",
     "weeks": [
@@ -256,7 +263,8 @@
          "set": {
           "deep": "help"
          }
-        }
+        },
+        "cutscene": "cs-pub-corner"
        }
       ],
       "own": [
@@ -272,7 +280,8 @@
          "set": {
           "deep": "own"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "no": [
@@ -282,7 +291,8 @@
          "set": {
           "deep": "no"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -301,6 +311,7 @@
   {
    "id": "qzn-2-again",
    "title": "Thursday again",
+   "stage": "phone",
    "after": {
     "beat": "qzn-1-quiz",
     "seasons": [
@@ -337,6 +348,19 @@
        {
         "if": "arc.path=='cheat'",
         "text": "You stand at the bar, banned, and shout answers to the team next to you. They win. They buy you both a drink.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "got-us-banned-from-the-quiz",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-cheats"
         }
@@ -351,6 +375,10 @@
         ],
         "arc": {
          "end": "the-trophy"
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
         }
        }
       ]
@@ -363,15 +391,47 @@
        {
         "if": "arc.path=='cheat'",
         "text": "He goes on his own and stands at the bar shouting answers. Somebody has to.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "got-us-banned-from-the-quiz",
+          "strength": 1
+         }
+        ],
         "arc": {
          "end": "the-cheats"
-        }
+        },
+        "snub": "pal"
        },
        {
         "text": "He sends a photo: the toilet seat, on a table, with a new team round it.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "won-the-quiz-with-me",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-trophy"
-        }
+        },
+        "book": {
+         "tag": "toilet-seat-trophy",
+         "strength": 1
+        },
+        "snub": "pal"
        }
       ]
      }

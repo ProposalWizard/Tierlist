@@ -22,6 +22,36 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "rel-2-years",
+   "needs": [
+    "lad.known>=2",
+    "lad.bond>=44"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "You never heard from {lad.short} again.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "one-more-kid"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "lad",
@@ -54,6 +84,7 @@
   {
    "id": "rel-1-bootroom",
    "title": "The boot room",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-rel-1-bootroom",
@@ -254,6 +285,7 @@
   {
    "id": "rel-1d-deep",
    "title": "The clearout",
+   "stage": "3d",
    "after": {
     "beat": "rel-1-bootroom",
     "weeks": [
@@ -330,7 +362,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "think": [
@@ -346,7 +379,8 @@
          "set": {
           "deep": "think"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "hard": [
@@ -362,7 +396,8 @@
          "set": {
           "deep": "hard"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -385,6 +420,7 @@
   {
    "id": "rel-2-years",
    "title": "A message",
+   "stage": "phone",
    "after": {
     "beat": "rel-1-bootroom",
     "seasons": [
@@ -477,6 +513,12 @@
        },
        {
         "text": "A like. He doesn't write again.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "one-more-kid"
         }
@@ -499,6 +541,66 @@
    "hint": "Years later, you'll hear from him",
    "look": {
     "chip": "Years later"
+   }
+  },
+  {
+   "id": "released-cs-seen",
+   "title": "The bus stop",
+   "hint": "The bus stop",
+   "after": {
+    "beat": "rel-1-bootroom",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-released-cs-seen",
+    "title": "The bus stop",
+    "category": "story",
+    "place": "compound:boot-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You drive out of the training ground and the released lad is at the bus stop with his bag, in his club tracksuit for the last time."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "In the mirror he's still standing there when you turn the corner.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "youngest"
+     }
+    ]
    }
   }
  ]

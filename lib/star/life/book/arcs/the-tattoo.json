@@ -23,6 +23,9 @@
    "age<=23"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mum",
@@ -51,6 +54,7 @@
   {
    "id": "tat-1-arm",
    "title": "The tattoo",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-tat-1-arm",
@@ -173,6 +177,7 @@
   {
    "id": "tat-1d-deep",
    "title": "Sunday lunch",
+   "stage": "3d",
    "after": {
     "beat": "tat-1-arm",
     "weeks": [
@@ -249,7 +254,8 @@
          "set": {
           "deep": "show"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "plaster": [
@@ -265,7 +271,8 @@
          "set": {
           "deep": "plaster"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "joke": [
@@ -281,7 +288,8 @@
          "set": {
           "deep": "joke"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -300,6 +308,7 @@
   {
    "id": "tat-2-window",
    "title": "The window",
+   "stage": "phone",
    "after": {
     "beat": "tat-1-arm",
     "seasons": [
@@ -354,8 +363,25 @@
       "outcomes": [
        {
         "text": "A rose, very good. Your mum looks at it and says, \"I know what's under there,\" every time.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "what-is-under-the-rose",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "covered-up"
+        },
+        "book": {
+         "tag": "the-rose",
+         "strength": 2
         }
        }
       ]

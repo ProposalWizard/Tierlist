@@ -18,6 +18,36 @@
   "tier": "common",
   "stage": "any"
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "ref-3-cup",
+   "needs": [
+    "referee.known>=2",
+    "referee.respect>=44"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "The word stuck. {referee.short} has never refereed you since without a long look.",
+    "npc": [
+     {
+      "slot": "referee",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "referee",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "marked-man"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "referee",
@@ -50,6 +80,7 @@
   {
    "id": "ref-1-tunnel",
    "title": "The tunnel",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ref-1-tunnel",
@@ -249,6 +280,7 @@
   {
    "id": "ref-1d-deep",
    "title": "The letter",
+   "stage": "phone",
    "after": {
     "beat": "ref-2-next",
     "weeks": [
@@ -326,7 +358,8 @@
          "set": {
           "deep": "go"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "letter": [
@@ -342,7 +375,8 @@
          "set": {
           "deep": "letter"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "bin": [
@@ -358,7 +392,9 @@
          "set": {
           "deep": "bin"
          }
-        }
+        },
+        "snub": "referee",
+        "cutscene": "cs-physio-room"
        }
       ]
      }
@@ -381,6 +417,7 @@
   {
    "id": "ref-2-next",
    "title": "Him again",
+   "stage": "3d",
    "after": {
     "beat": "ref-1-tunnel",
     "weeks": [
@@ -455,6 +492,8 @@
   {
    "id": "ref-3-cup",
    "title": "The ninetieth minute",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "ref-1-tunnel",
     "seasons": [
@@ -563,6 +602,62 @@
     ]
    },
    "hint": "Next season, a big one with him in the middle"
+  },
+  {
+   "id": "the-referee-cs-seen",
+   "title": "The same referee",
+   "hint": "The same referee",
+   "after": {
+    "beat": "ref-1-tunnel",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-the-referee-cs-seen",
+    "title": "The same referee",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "referee",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The tunnel. The referee checks the studs down the line, and when he gets to yours he takes a second longer."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He doesn't look up. You don't either.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "referee",
+      "pick": "referee"
+     }
+    ]
+   }
   }
  ]
 }

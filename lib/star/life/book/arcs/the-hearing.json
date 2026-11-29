@@ -22,6 +22,9 @@
    "ended(arc-unknown-number:reported-it|the-witness)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "manager",
@@ -54,6 +57,7 @@
   {
    "id": "hrg-1-room",
    "title": "The long table",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-hrg-1-room",
@@ -123,7 +127,8 @@
          "set": {
           "path": "slow"
          }
-        }
+        },
+        "cutscene": "cs-quiet-moment"
        }
       ],
       "angry": [
@@ -143,7 +148,8 @@
          "set": {
           "path": "angry"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "rush": [
@@ -162,7 +168,8 @@
          "set": {
           "path": "rush"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -185,6 +192,7 @@
   {
    "id": "hrg-2-verdict",
    "title": "The verdict",
+   "stage": "phone",
    "after": {
     "beat": "hrg-1-room",
     "seasons": [
@@ -220,12 +228,45 @@
        {
         "if": "arc.path=='slow' || arc.path=='angry'",
         "text": "Eight years. Your evidence is in paragraph four, and nobody could move it.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 3,
+          "respect": 4
+         }
+        ],
+        "effects": {
+         "reputation": 2
+        },
+        "remember": [
+         {
+          "slot": "manager",
+          "tag": "stood-up-at-the-hearing",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-truth-told"
         }
        },
        {
         "text": "Four years. Paragraph four says a witness was \"confused\". You read it six times.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "froze-at-the-hearing",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-bad-day"
         }
@@ -252,6 +293,16 @@
        },
        {
         "text": "The lads tell you it was four, and don't look at you while they do.",
+        "effects": {
+         "team": -2
+        },
+        "remember": [
+         {
+          "slot": "squad",
+          "tag": "froze-at-the-hearing",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-bad-day"
         }

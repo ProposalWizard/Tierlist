@@ -23,6 +23,36 @@
    "age>=32"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "ylb-2",
+   "needs": [
+    "kid.known>=2",
+    "kid.bond>=42"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{kid.short} took your place in the end, and he never came to you about it.",
+    "npc": [
+     {
+      "slot": "kid",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kid",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "kept-it"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "kid",
@@ -55,6 +85,7 @@
   {
    "id": "ylb-1",
    "title": "Can I watch?",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ylb-1",
@@ -196,6 +227,7 @@
   {
    "id": "ylb-1d-deep",
    "title": "His mum",
+   "stage": "3d",
    "after": {
     "beat": "ylb-1",
     "weeks": [
@@ -273,7 +305,8 @@
          "set": {
           "deep": "good"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "time": [
@@ -283,7 +316,8 @@
          "set": {
           "deep": "time"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "shorts": [
@@ -299,7 +333,8 @@
          "set": {
           "deep": "shorts"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }
@@ -322,6 +357,8 @@
   {
    "id": "ylb-2",
    "title": "The team sheet",
+   "stage": "screen",
+   "gameScreen": "team-sheet",
    "after": {
     "beat": "ylb-1",
     "seasons": [
@@ -433,6 +470,66 @@
     ]
    },
    "hint": "A season on, the young lad"
+  },
+  {
+   "id": "the-young-lad-cs-seen",
+   "title": "Your peg",
+   "hint": "Your peg",
+   "after": {
+    "beat": "ylb-1",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-the-young-lad-cs-seen",
+    "title": "Your peg",
+    "category": "story",
+    "place": "compound:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "You walk in and {kid.short} has set his boots out under his peg the way you set yours: left one first, laces tucked."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He looks up to see if you noticed. You did.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "best"
+     }
+    ]
+   }
   }
  ]
 }

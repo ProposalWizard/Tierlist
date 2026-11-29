@@ -68,3 +68,16 @@ export function backFrom(stack: NavEntry[], current: StarPhase): { spot: NavSpot
   }
   return { spot: null, rest: [] };
 }
+
+/**
+ * What a Back button should say, for where `backFrom` would take it (sweep fix, 28 Nov 2026: the garden's Back
+ * said "Home" and went to the phone). A null spot is Home, as backFrom's callers do.
+ */
+export function backLabelFor(spot: NavSpot | null): string {
+  if (!spot) return "Home";
+  if (spot.phase === "media") return "Phone";
+  if (spot.phase === "skills") return spot.trainingTab === "life" ? "Relations" : "Training";
+  if (spot.phase === "dashboard") return spot.homePage === 0 ? "Stats" : spot.homePage === 2 ? "Shop" : "Home";
+  if (spot.phase === "settings") return "Settings";
+  return "Back";
+}

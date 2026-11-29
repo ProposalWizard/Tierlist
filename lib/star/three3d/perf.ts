@@ -102,6 +102,7 @@ import { installAssetVersions, versionedUrl } from "./assetUrl";
 import { safeCompileAsync } from "./safeCompile";
 import { quality3dTier, noteGpu3d, currentDeviceCaps, QUALITY3D_AUTO_KEY, type DeviceCaps, type Quality3d, type TierProfile } from "./quality";
 import { resScale, resScaleState, cappedPixelRatio } from "./resScale";
+import { sharedParse } from "./modelCache";
 
 export type { Quality3d, TierProfile } from "./quality";
 export { TIER_PROFILES, tierHintFromGpu, stepDownTier, shadowSizeFor, autoTierFromDevice } from "./quality";
@@ -457,7 +458,10 @@ export function disposeObject3D(root: THREE.Object3D, keep?: Set<unknown>) {
  * Set the scene's lights and shadow settings BEFORE calling (the shaders
  * depend on them).
  */
-export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THREE.Object3D, camera: THREE.Camera, opts: { includeHidden?: boolean; timeoutMs?: number; prime?: boolean } = {}) {
+export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THREE.Object3D, camera: THREE.Camera, opts: { includeHidden?: boolean; timeoutMs?: number; prime?: boolean; isOwner?: () => boolean } = {}) {
+  // a place that no longer holds the one renderer (left mid-load; 3D places audit P1) must not
+  // compile or draw on it: the place on screen owns it now
+  if (opts.isOwner && !opts.isOwner()) return;
   const hidden: THREE.Object3D[] = [];
   if (opts.includeHidden) scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
   try {
@@ -478,7 +482,8 @@ export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THR
     // One real draw of a single pixel: links the programs, builds the
     // shadow-map shaders (compile() skips those), uploads the skinning
     // data — the rest of the first frame's cost — while the cover is up.
-    if (opts.prime !== false) {
+    // (Not when another place took the renderer during the compile.)
+    if (opts.prime !== false && (!opts.isOwner || opts.isOwner())) {
       const sc = renderer.getScissor(new T.Vector4());
       const test = renderer.getScissorTest();
       renderer.setScissorTest(true);
@@ -501,7 +506,7 @@ export async function warmUp(T: Three, renderer: THREE.WebGLRenderer, scene: THR
  * last page tick took under `gapMs` (about 30 a second), or after
  * `timeoutMs` whatever happens (a slow phone still gets in).
  */
-export function awaitSmoothFrame(renderer: Pick<THREE.WebGLRenderer, "info">, opts: { minDraws?: number; gapMs?: number; timeoutMs?: number; isDead?: () => boolean } = {}): Promise<{ draws: number; ms: number; smooth: boolean }> {
+export function awaitSmoothFrame(renderer: Pick<THREE.WebGLRenderer, "info">, opts: { minDraws?: number; gapMs?: number; timeoutMs?: number; isDead?: () => boolean; isOwner?: () => boolean } = {}): Promise<{ draws: number; ms: number; smooth: boolean }> {
   const minDraws = opts.minDraws ?? 2, gapMs = opts.gapMs ?? 40, timeoutMs = opts.timeoutMs ?? 2500;
   if (typeof requestAnimationFrame === "undefined") return Promise.resolve({ draws: 0, ms: 0, smooth: false });
   const t0 = performance.now();
@@ -512,7 +517,8 @@ export function awaitSmoothFrame(renderer: Pick<THREE.WebGLRenderer, "info">, op
       const gap = now - last; last = now;
       const draws = renderer.info.render.frame - f0;
       const ms = now - t0;
-      if (opts.isDead?.()) { finish({ draws, ms, smooth: false }); return; }
+      // closed, or another place took the one renderer (its frames are not ours to count; audit P1)
+      if (opts.isDead?.() || (opts.isOwner && !opts.isOwner())) { finish({ draws, ms, smooth: false }); return; }
       if (draws >= minDraws && gap <= gapMs) { finish({ draws, ms, smooth: true }); return; }
       if (ms >= timeoutMs) { finish({ draws, ms, smooth: false }); return; }
       requestAnimationFrame(tick);
@@ -580,6 +586,8 @@ export function noteSceneFiles(name: Scene3dName, since: number) {
     if (seen.size) localStorage.setItem(filesKey(name), JSON.stringify(Array.from(seen).slice(0, 48)));
   } catch { /* no storage: the fixed list next time */ }
 }
+/** The files a place asks for: what it really asked for on this device's last visit, else its fixed list (prewarm reads it). */
+export function placeFiles(name: Scene3dName): string[] { return sceneFiles(name); }
 function sceneFiles(name: Scene3dName): string[] {
   try {
     const v = JSON.parse(localStorage.getItem(filesKey(name)) ?? "null");
@@ -683,18 +691,24 @@ export function preloadScene(name: Scene3dName): Promise<void> {
   });
 }
 
-/** loader.loadAsync, but from the prefetch cache when preloadScene got there first. */
+/**
+ * loader.loadAsync, but from the prefetch cache when preloadScene got there first. With the shared
+ * model cache on (?modelcache=1, three3d/modelCache.ts, lag plan item D; off by default, see its
+ * measure) each file is parsed once per session and every caller gets its own copy.
+ */
 export async function loadGltfCached<G = unknown>(loader: { loadAsync(url: string): Promise<unknown>; parseAsync?(data: ArrayBuffer, path: string): Promise<unknown> }, url: string): Promise<G> {
-  const p = bufCache.get(url);
-  if (p && loader.parseAsync) {
-    promote(url);
-    try {
-      const buf = await p;
-      bufCache.delete(url); // parsed once; the browser cache has it for the next visit
-      return (await loader.parseAsync(buf, url.slice(0, url.lastIndexOf("/") + 1))) as G;
-    } catch { /* fall through to a normal load */ }
-  }
-  return (await loader.loadAsync(url)) as G;
+  return sharedParse<G>(url, async () => {
+    const p = bufCache.get(url);
+    if (p && loader.parseAsync) {
+      promote(url);
+      try {
+        const buf = await p;
+        bufCache.delete(url); // parsed once; the browser cache has it for the next visit
+        return (await loader.parseAsync(buf, url.slice(0, url.lastIndexOf("/") + 1))) as G;
+      } catch { /* fall through to a normal load */ }
+    }
+    return (await loader.loadAsync(url)) as G;
+  });
 }
 
 // ─────────────────────── render on demand / fps cap ───────────────────────

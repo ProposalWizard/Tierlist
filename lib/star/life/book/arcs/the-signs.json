@@ -22,6 +22,37 @@
    "age>=29"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "sgl-4-mascot",
+   "needs": [
+    "mate.known>=2",
+    "mate.bond>=45",
+    "!broke(p-sign-lesson)"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{mate.short}'s boy was the mascot in the end. He held somebody else's hand.",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-quiet-one"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "mate",
@@ -51,11 +82,67 @@
    "text": "A team-mate's deaf son stood on his own at the family day. You meant to learn a sign. You never did."
   }
  ],
- "promises": {},
+ "promises": {
+  "p-sign-lesson": {
+   "id": "p-sign-lesson",
+   "to": "mate",
+   "text": "Ten minutes after training: a sign lesson from {mate.short}'s boy",
+   "due": {
+    "weeks": [
+     1,
+     4
+    ]
+   },
+   "keptBy": {
+    "beat": "sgl-2b-nextweek",
+    "ends": [
+     "stay"
+    ]
+   },
+   "dueText": "Next week, after training",
+   "remind": "\"He's practising being patient with you. {mate.short}\"",
+   "kept": {
+    "text": "Ten minutes on a video call. You learn good morning and well done. He's very strict.",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": 6,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "kept-the-sign-lesson",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "\"He waited by the laptop with his signs written out. Don't worry about it.\"",
+    "npc": [
+     {
+      "slot": "mate",
+      "bond": -6,
+      "respect": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "mate",
+      "tag": "never-came-for-the-lesson",
+      "strength": 3
+     }
+    ],
+    "snub": "mate"
+   }
+  }
+ },
  "beats": [
   {
    "id": "sgl-1-familyday",
    "title": "The family day",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sgl-1-familyday",
@@ -186,6 +273,7 @@
   {
    "id": "sgl-2-lessons",
    "title": "A sign a day",
+   "stage": "3d",
    "after": {
     "beat": "sgl-1-familyday",
     "weeks": [
@@ -269,12 +357,18 @@
       "tone": "cold",
       "outcomes": [
        {
-        "text": "Next week comes and goes. So does the one after.",
+        "text": "\"Next week, then. I'll tell him.\" The boy writes it on the kitchen calendar in red.",
         "arc": {
          "set": {
           "signs": "none"
-         }
-        }
+         },
+         "next": "sgl-2b-nextweek",
+         "afterWeeks": [
+          1,
+          2
+         ]
+        },
+        "promise": "p-sign-lesson"
        }
       ]
      }
@@ -292,6 +386,7 @@
   {
    "id": "sgl-3-dinner",
    "title": "Sunday dinner",
+   "stage": "phone",
    "after": {
     "beat": "sgl-1-familyday",
     "weeks": [
@@ -344,7 +439,8 @@
          "set": {
           "dinner": "went"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -359,7 +455,9 @@
          "set": {
           "dinner": "gift"
          }
-        }
+        },
+        "snub": "mate",
+        "cutscene": "cs-drive-past"
        }
       ]
      },
@@ -374,7 +472,9 @@
          "set": {
           "dinner": "no"
          }
-        }
+        },
+        "snub": "mate",
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -392,6 +492,7 @@
   {
    "id": "sgl-4-mascot",
    "title": "The mascot",
+   "stage": "3d",
    "after": {
     "beat": "sgl-3-dinner",
     "seasons": [
@@ -417,7 +518,8 @@
      ]
     },
     "setup": [
-     "A season on. {mate.short}'s boy is the mascot, holding your hand in the tunnel, in a kit that comes down to his knees. Twenty minutes in, you score."
+     "A season on. {mate.short}'s boy is the mascot, holding your hand in the tunnel, in a kit that comes down to his knees. Twenty minutes in, you score.",
+     "{if mem(mate,'never-came-for-the-lesson')}His dad gives you a nod. Just a nod.{/if}"
     ],
     "choices": [
      {
@@ -462,19 +564,66 @@
        {
         "if": "arc.signs=='learned'",
         "text": "At full time he's at the tunnel, signing something very fast. You know enough to know it's rude, and about the referee.",
+        "effects": {
+         "fans": 3,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "signed-to-my-boy",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "your-words"
-        }
+        },
+        "book": "signed-from-the-stand"
        },
        {
         "if": "arc.path=='goal'",
         "text": "He does it with you from the stand, exactly, the way he did on pitch two.",
+        "effects": {
+         "fans": 3,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "signed-to-my-boy",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "your-words"
-        }
+        },
+        "book": "signed-from-the-stand"
        },
        {
         "text": "He claps with everyone else. You wish you'd learned the sign.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "the-quiet-one"
         }
@@ -491,6 +640,93 @@
     ]
    },
    "hint": "A season on, the mascot"
+  },
+  {
+   "id": "sgl-2b-nextweek",
+   "title": "Next week, then",
+   "stage": "3d",
+   "hint": "You said next week",
+   "event": {
+    "id": "arc-sgl-2b-nextweek",
+    "title": "Next week, then",
+    "category": "teammates",
+    "place": "training:corridor",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "mate",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "cast": [
+     {
+      "slot": "mate",
+      "pick": "squad"
+     }
+    ],
+    "setup": [
+     "{mate.short} has his phone out by the boot room. \"He's on. You said next week. It's next week.\""
+    ],
+    "choices": [
+     {
+      "id": "stay",
+      "label": "Sit on the bench and do the lesson.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He teaches you pass and good morning. You get pass wrong four times and he signs something to his dad that makes his dad cough.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "signs": "some"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "later",
+      "label": "\"Can't today, mate. Physio.\"",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "{mate.short} turns the phone round. The boy's face drops before the screen goes off.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "never-came-for-the-lesson",
+          "strength": 3
+         }
+        ],
+        "promiseBroken": [
+         "p-sign-lesson"
+        ],
+        "snub": "mate",
+        "arc": {
+         "set": {
+          "signs": "none"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": []
+   }
   }
  ]
 }

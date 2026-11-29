@@ -24,6 +24,9 @@
    "age>=19"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "dad",
@@ -57,11 +60,64 @@
    "text": "You never wrote back. A year later his daughter sent the photo anyway, with a note: he talked about your grandad to the end."
   }
  ],
- "promises": {},
+ "promises": {
+  "p-wilf": {
+   "id": "p-wilf",
+   "to": "dad",
+   "text": "Ring Wilf about Grandad, after the season",
+   "due": {
+    "weeks": [
+     0,
+     56
+    ]
+   },
+   "keptBy": {
+    "beat": "gtm-1c-glovebox",
+    "ends": [
+     "ring"
+    ]
+   },
+   "dueText": "When the season's done",
+   "kept": {
+    "text": "Your dad tells everybody at work that his dad played left half. He's got the photo on his phone.",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": 6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "dad",
+      "tag": "found-out-about-grandad",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "Wilf's daughter rings the club in the end. He's been asking if you got the letter.",
+    "npc": [
+     {
+      "slot": "dad",
+      "bond": -6,
+      "respect": -4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "dad",
+      "tag": "never-rang-wilf",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
  "beats": [
   {
    "id": "gtm-1-letter",
    "title": "A letter in old handwriting",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-gtm-1-letter",
@@ -108,7 +164,8 @@
          "label": "\"I'll do it after the season.\"",
          "tone": "humble",
          "silent": true,
-         "end": "later"
+         "end": "later",
+         "promise": "p-wilf"
         }
        ]
       }
@@ -146,7 +203,12 @@
         "arc": {
          "set": {
           "path": "later"
-         }
+         },
+         "next": "gtm-1c-glovebox",
+         "afterWeeks": [
+          2,
+          4
+         ]
         }
        }
       ]
@@ -170,6 +232,7 @@
   {
    "id": "gtm-1b-bungalow",
    "title": "Wilf's bungalow",
+   "stage": "3d",
    "after": {
     "beat": "gtm-1-letter",
     "weeks": [
@@ -319,6 +382,8 @@
   {
    "id": "gtm-2-goal",
    "title": "The works goal",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "gtm-1-letter",
     "seasons": [
@@ -345,6 +410,7 @@
     },
     "setup": [
      "A season on. The wire works ground is a lorry park now, except for one goal at the far end that nobody ever took down. The net is somebody's old fishing net.",
+     "{if arc.path=='rang-late'}Wilf has the programme ready on his knee. He tells you it took you a full season to ring, and he says it nicely.{/if}",
      "{if arc.path=='later'}His daughter rang the club in the end. Wilf has been asking if you got the letter.{/if}Wilf is in a camping chair by the post, in a blanket, with a flask."
     ],
     "talk": {
@@ -563,6 +629,7 @@
   {
    "id": "gtm-3-funeral",
    "title": "Wilf",
+   "stage": "phone",
    "after": {
     "beat": "gtm-2-goal",
     "seasons": [
@@ -685,6 +752,7 @@
   {
    "id": "gtm-4-mantel",
    "title": "The mantelpiece",
+   "stage": "3d",
    "after": {
     "beat": "gtm-3-funeral",
     "weeks": [
@@ -749,13 +817,31 @@
         ],
         "arc": {
          "end": "the-medal-home"
-        }
+        },
+        "cutscene": "cs-sofa-text",
+        "give": "item-grandads-medal"
        },
        {
         "text": "It goes next to the clock. Your dad never says anything about the letter in the glovebox, and he never has to.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "never-wrote-back-to-the-old-man",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-letter-unanswered"
-        }
+        },
+        "cutscene": "cs-sofa-text",
+        "book": "the-photo-from-his-daughter"
        }
       ],
       "museum": [
@@ -767,20 +853,58 @@
         },
         "arc": {
          "end": "the-penalty-for-stan"
-        }
+        },
+        "cutscene": "cs-doorstep",
+        "unlock": "runup-for-stan"
        },
        {
         "if": "!arc.path=='later'",
         "text": "The museum puts it in a case by the door. Your dad goes to see it on match days.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "grandads-medal-in-the-museum",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-medal-home"
-        }
+        },
+        "cutscene": "cs-doorstep",
+        "give": "item-grandads-medal"
        },
        {
         "text": "The museum puts it in a case by the door, with the letter you never answered beside it.",
+        "effects": {
+         "fans": 1
+        },
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "never-wrote-back-to-the-old-man",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "the-letter-unanswered"
-        }
+        },
+        "cutscene": "cs-doorstep",
+        "book": "the-photo-from-his-daughter"
        }
       ]
      }
@@ -799,6 +923,96 @@
     ]
    },
    "hint": "Your dad has something to show you"
+  },
+  {
+   "id": "gtm-1c-glovebox",
+   "title": "The glovebox",
+   "stage": "3d",
+   "event": {
+    "id": "arc-gtm-1c-glovebox",
+    "title": "The glovebox",
+    "category": "life",
+    "place": "home",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The season's done. You're clearing the car out for the summer and Wilf's letter is in the glovebox, under the parking tickets, the blue ink gone a bit pale."
+    ],
+    "choices": [
+     {
+      "id": "ring",
+      "label": "Ring the number. Put your dad on speaker.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Wilf picks up on the ninth ring. \"I thought you'd lost it,\" he says. \"I'd have lost it.\" Your dad laughs for the first time in the call.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 5,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "rang-wilf-in-the-end",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "rang-late"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Put it back under the parking tickets.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "It goes back under the parking tickets. Your dad asks about it once, in August, and then stops asking.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -6,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "left-wilfs-letter",
+          "strength": 2
+         }
+        ],
+        "promiseBroken": [
+         "p-wilf"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "Wilf's letter is still in the glovebox"
   }
  ]
 }

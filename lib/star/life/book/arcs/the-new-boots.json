@@ -24,6 +24,9 @@
    "divisionLevel<=2 || fame>=45"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "sponsor",
@@ -84,6 +87,13 @@
       "bond": -6,
       "respect": -6
      }
+    ],
+    "remember": [
+     {
+      "slot": "sponsor",
+      "tag": "said-every-match-and-didnt",
+      "strength": 2
+     }
     ]
    }
   }
@@ -92,6 +102,8 @@
   {
    "id": "bts-1-box",
    "title": "This season's boots",
+   "stage": "screen",
+   "gameScreen": "contract",
    "n": 1,
    "event": {
     "id": "arc-bts-1-box",
@@ -259,6 +271,7 @@
   {
    "id": "bts-1d-deep",
    "title": "The photoshoot",
+   "stage": "3d",
    "after": {
     "beat": "bts-2-photo",
     "weeks": [
@@ -335,7 +348,8 @@
          "set": {
           "deep": "pro"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ],
       "tell": [
@@ -351,7 +365,8 @@
          "set": {
           "deep": "tell"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "old": [
@@ -367,7 +382,8 @@
          "set": {
           "deep": "old"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      }
@@ -386,6 +402,7 @@
   {
    "id": "bts-2-photo",
    "title": "The photo",
+   "stage": "phone",
    "after": {
     "beat": "bts-1-box",
     "weeks": [
@@ -521,6 +538,8 @@
   {
    "id": "bts-3-renewal",
    "title": "The renewal",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "bts-1-box",
     "seasons": [
@@ -612,6 +631,24 @@
        },
        {
         "text": "\"You can paint whatever you like now,\" she says. You're out of contract.",
+        "effects": {
+         "moneyWeeks": -2,
+         "fame": -2
+        },
+        "npc": [
+         {
+          "slot": "sponsor",
+          "respect": -6,
+          "grudge": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "sponsor",
+          "tag": "got-caught-in-painted-boots",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "dropped-by-the-brand"
         }

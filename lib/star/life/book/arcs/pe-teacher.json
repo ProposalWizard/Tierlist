@@ -23,6 +23,10 @@
    "age<=22"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "pal",
@@ -57,6 +61,7 @@
   {
    "id": "pet-1-text",
    "title": "A text from school",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-pet-1-text",
@@ -279,11 +284,13 @@
      }
     ]
    },
-   "hint": "An old school mate has a favour to ask"
+   "hint": "An old school mate has a favour to ask",
+   "cutscene": "cs-sofa-text"
   },
   {
    "id": "pet-1b-scrapbook",
    "title": "The scrapbook",
+   "stage": "phone",
    "after": {
     "beat": "pet-1-text",
     "weeks": [
@@ -403,6 +410,7 @@
   {
    "id": "pet-2-assembly",
    "title": "Prize-giving",
+   "stage": "phone",
    "after": {
     "beat": "pet-1-text",
     "seasons": [
@@ -469,7 +477,8 @@
           40,
           60
          ]
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -496,7 +505,9 @@
           40,
           60
          ]
-        }
+        },
+        "snub": "pal",
+        "cutscene": "cs-kit-room"
        },
        {
         "text": "{pal.short} doesn't reply. The school asks a weather man off local telly instead.",
@@ -516,7 +527,9 @@
           40,
           60
          ]
-        }
+        },
+        "snub": "pal",
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -551,7 +564,8 @@
           40,
           60
          ]
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -569,6 +583,7 @@
   {
    "id": "pet-3-leaving",
    "title": "Sir's leaving do",
+   "stage": "3d",
    "after": {
     "beat": "pet-2-assembly",
     "seasons": [
@@ -630,12 +645,35 @@
        {
         "if": "arc.ended=='old-school-pride'",
         "text": "You say he gave you a lift to the county trials and never let you forget it. He shakes your hand for too long again.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "did-the-leavers-assembly",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "old-school-pride"
         }
        },
        {
         "text": "You say something polite. He says something polite back. It's the first time you've both meant it, a bit.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 2
+         }
+        ],
         "arc": {
          "end": "still-sore"
         }
@@ -650,12 +688,42 @@
        {
         "if": "arc.ended=='old-school-pride'",
         "text": "Sir finds you at the back anyway and tells everyone near the sausage rolls that you were \"one of his\".",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "did-the-leavers-assembly",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "old-school-pride"
         }
        },
        {
         "text": "You eat a sausage roll and leave before the speeches. {pal.short} stays.",
+        "npc": [
+         {
+          "slot": "pal",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pal",
+          "tag": "never-forgave-sir",
+          "strength": 2
+         }
+        ],
         "arc": {
          "end": "still-sore"
         }

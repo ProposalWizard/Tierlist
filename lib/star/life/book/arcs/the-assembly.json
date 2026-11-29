@@ -18,6 +18,10 @@
   "tier": "uncommon",
   "stage": "any"
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "canteen",
@@ -93,6 +97,7 @@
   {
    "id": "sch-1-ask",
    "title": "He says he knows you",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sch-1-ask",
@@ -213,7 +218,8 @@
           "slot": "canteen",
           "bond": -2
          }
-        ]
+        ],
+        "snub": "canteen"
        }
       ],
       "no": [
@@ -232,7 +238,8 @@
           "tag": "wouldnt-do-the-school",
           "strength": 2
          }
-        ]
+        ],
+        "snub": "canteen"
        }
       ]
      }
@@ -246,11 +253,13 @@
      }
     ]
    },
-   "hint": "The canteen has a favour"
+   "hint": "The canteen has a favour",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "sch-1d-deep",
    "title": "The drawing",
+   "stage": "3d",
    "after": {
     "beat": "sch-2-thursday",
     "weeks": [
@@ -327,7 +336,8 @@
          "set": {
           "deep": "sign"
          }
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ],
       "wall": [
@@ -343,7 +353,8 @@
          "set": {
           "deep": "wall"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "keep": [
@@ -353,7 +364,8 @@
          "set": {
           "deep": "keep"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -372,6 +384,7 @@
   {
    "id": "sch-2-thursday",
    "title": "Thursday after next",
+   "stage": "3d",
    "after": {
     "beat": "sch-1-ask",
     "weeks": [
@@ -482,6 +495,7 @@
   {
    "id": "sch-3-academy",
    "title": "The academy trial",
+   "stage": "3d",
    "after": {
     "beat": "sch-1-ask",
     "seasons": [

@@ -16,7 +16,12 @@ npx tsx tests/star/lifeArcs.mts     # the checker, every story played by the dic
 npx tsx tests/star/lifeEvents.mts
 npx tsx scripts/soak/lifeSoak.mts   # every beat and ending reached across 200 careers
 npx tsx tests/star/lifeSaveFixture.mts  # old saves still load and play the same
+npx tsx scripts/life/ending-effects-check.mts  # every ending changes something (must print 0)
 ```
+
+Every outcome that ends a story (`arc.end`) must change something in the game: a bar
+(`effects`), a person (`npc`), a memory (`remember`), an item (`give` / `unlock`) or a flag.
+The ending check fails otherwise (Harry, 28 Nov 2026: "endings need to have effects").
 
 ### 0. Who meets it: `start`
 
@@ -68,6 +73,61 @@ npx tsx tests/star/lifeSaveFixture.mts  # old saves still load and play the same
 - The soak's reach pass (`scripts/soak/lifeSoak.mts`) plays extra careers whose names put a rare
   story and its whole chain in, so every ending is still seen in real play.
 
+### 0a2. Story shapes: how it opens, where its cut scenes fall, what unlocks its big moment (job L, 28 Nov 2026)
+
+Harry, 28 Nov: *"Some stories might happen right after a game, some might start from accepting a text, some
+might never have a cut scene until the ending, some may start mid cut scene, some might only prompt cut scenes
+if you get to the right point in conversations with people over x amount of years. Differentiation, depth and
+logic need to be at the forefront of this."*
+
+Every story has a `shape` (next to `start`). The checker fails a story with no shape, a shape its story does
+not fit, a gate that reads something nothing writes, and any shape on more than about a third of the book.
+`npx tsx scripts/life/shape-report.mts` prints the counts; `scripts/life/story-shapes.py` is the record of
+which story got which shape and applies them. Code: `lib/star/life/shapes.ts`.
+
+| shape | what it means | the rule the checker holds | one example |
+|---|---|---|---|
+| `after-match` · Straight off the pitch | opens the moment the whistle goes, because of the game | first beat only at `after-match`, or reads the game (`lastLost`, `lastWon`, `lastGoals`, `lastRating`) | You lost four-nil and a man in a home shirt is waiting by your car (`the-car-park`). |
+| `phone` · Pick up or it never happens | opens on a call or a text you can let ring | first beat a `phone-call` or `text-thread`, and `"ignored": "gone"` or `"back-worse"` | Your brother rings at ten at night, which he never does; let it ring and he rings back in a fortnight, colder (`brothers-trial`). |
+| `mid-scene` · Dropped in the middle | opens part-way through a cut scene already playing; the talk picks up mid-moment | first beat has a `cutscene`, and `"from"` (0 to 0.8, how far in) | Three-nil down at half time: you walk in as the tea hits the wall (`the-hairdryer`). |
+| `slow-burn` · Nothing big until the end | small talks over seasons, no cut scene at all until an ending | 3+ beats, one a season on; no cut scene on a beat, a reply or an outcome that does not end the story; at least one ending has one | A letter from your grandad's old team-mate, the funeral, then years on one scene at the end (`grandads-teammate`). |
+| `earned` · Years in the making | the big beat and its cut scenes wait until you have known a person long enough and they rate you; if you never earn it, the story closes quietly | a `gate` on a beat (not the first): reads `<slot>.known>=2` or more and `<slot>.bond` or `.respect`; `waitSeasons` 1-6; an `else` that ends the story one of its own ways and changes something | Den only hands you the ball bag after three seasons and a real bond, or if you kept your Thursdays (`hundred-balls`). |
+| `sequel` · Because of what you did | opens only because another story ended a certain way, or the world still remembers something | `start.when` reads `ended(...)`, `book(...)` or `since(...)` | The café and the van, because you put his name on the van (`the-cafe-and-the-van`). |
+| `big-day` · On the day | opens on a football day: the walk-out, the season's end, derby week, a trophy, a call-up | first beat at `walkout` or `season-end`, or `start.when` reads `derby`, `opponent:<club>` (a European tie), `inTournament` or `just(...)` | Derby week, and your mural has been painted over in their colours (`derby-week`). |
+| `walk-up` · Someone comes to find you | a person walks up at training, turns up at your door, or finds you on the kerb outside | first beat a talk scene at `arrive:training`, `home:evening` or `leave:casino` | The groundsman's old dog is lying in the centre circle with the match ball (`the-groundsmans-dog`). |
+
+```json
+"shape": { "kind": "phone", "ignored": "back-worse" }
+"shape": { "kind": "mid-scene", "from": 0.5 }          (and "cutscene": "cs-dressing-room" on the first beat)
+"shape": { "kind": "earned", "gate": {
+  "beat": "b7-your-turn",
+  "needs": ["kitman.known>=3", "kitman.bond>=60 || kept(p-thursday)"],
+  "waitSeasons": 2,
+  "else": { "text": "{kitman.short} gave the ball bag to the academy coach in the end. He says he meant to ask you.",
+            "npc": [{ "slot": "kitman", "bond": -3 }], "remember": [{ "slot": "kitman", "tag": "never-got-close", "strength": 1 }],
+            "arc": { "end": "the-bag-moves-on" } } } }
+```
+
+**The words a gate reads** (they work in every condition, not only gates):
+- `<slot>.known>=3`: whole seasons since you first met that person (the people memory, `LifePerson.s`).
+- `<slot>.memories>=2`: how many memory lines they keep about you.
+- `<slot>.bond`, `<slot>.respect`, `<slot>.grudge`, `mem(<slot>,'tag')`: as before.
+- `kept(<promise id>)` / `broke(<promise id>)`: a promise from any story, kept or broken (the last 20).
+
+**What each shape does in play:**
+- `phone`: the first beat rings (`RingScreen.tsx`): **Answer** opens the talk. **Let it ring**: `gone` ends the
+  story the `let-it-ring` way at once (added to its endings; a turn-down, so a second one with the same person
+  costs more, `snubs.ts`); `back-worse` rings again 2-4 weeks on with them colder (bond down, a `let-it-ring`
+  memory, the talk starts on a low mood, "You let it ring last time"), and a second ignore is `gone`.
+- `mid-scene`: the first beat's cut scene starts `from` of the way in (`StoryCutscene` `startAt`), then the talk.
+- `earned`: the gated beat waits; its cut scenes wait with it. Once due, it waits `waitSeasons` more; still not
+  earned, `else` plays (a notice: "It never got that far") and the story ends. A story that already has its
+  ending just drops the unearned beat. Write the `else` ending as the one that means "you never got that close",
+  never one that contradicts a choice the player made: the else is only reached when the bond is low.
+- the other four are about when and why the story opens; the checker holds the trigger to it.
+
+When you write a new story, pick its shape first; it decides the first beat. No shape may pass a third of the book.
+
 ### 0b. How a story is kept in the save (`arcPack.ts`)
 
 - While it is open: a full record in `life.arcs[id]` (people, values, clocks, the weeks each
@@ -93,6 +153,14 @@ npx tsx tests/star/lifeSaveFixture.mts  # old saves still load and play the same
 - To make an old story deeper: add beats with new ids (a side beat with no `n`, or the next `n`), keep
   every old ending reachable, and schedule a later beat from an old ending with `next` + `afterWeeks`
   (the story counts as over for pacing, and the later beat can still end it a new way).
+
+### 0c. Tone words (28 Nov 2026)
+
+A reply's or a card choice's `tone` must be one the screens can draw: `humble`, `calm`, `confident`,
+`fiery`, `honest`, `lie`, `kind`, `cold`, `brave`, `reckless` (`decision.ts TONE_LOOK`). Any other
+word ("curious", "warm", "funny") crashed the beat with "Something went wrong"; the checker
+(`validateArcs.ts KNOWN_TONES`) fails it now. The story's `about.tone` is only words for the map and
+can say anything.
 
 ### 1. People: name a ROLE, never a person
 
@@ -136,8 +204,13 @@ Titles, clock labels, bubbles, items and endings are filled too.
 | `strike-drill` | Den's hundred (the same screen with his six rounds). |
 | `crossbar` | Five at the bar against someone's rolled five. |
 | `feed-drill` | You pass through cones; a team-mate's shot is rolled. |
+| `penalties` | Penalties on the real match engine, a keeper (`dials.shots`, default 1). Won = at least half in. `dials.missIf` (a condition) tells the dice he means to miss. |
+| `gym` | The gym board: the plank (or the bench press after a reply with id `bench`) against a record (`gymBoard.ts`). Score 1 = beat it. |
+| `two-touch` | Keep-ups in 3D (`play3d/keepUps.ts`), one go up to 100; `dials.opponent` is who goes after you (her count rolled, `oppScore`). Won = beat it. |
+| `pace-sprint` | A sprint race on your legs (`sprint.ts`, `dials.metres`, `dials.opponent`). Won = first over the line. |
+| `karting` | Three laps against the squad (`lib/star/karting`, `components/star/life/KartRace.tsx`, full screen; `dials.laps`). The caller's slot is the squad's fastest. Won = first over the line; `activity.oppScore` = your place. |
 
-Every game is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill). A
+Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board and the sprint have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`). A
 result row reads `activity.score` (balls that counted), `activity.tens` (×10, the last ball
 double), `activity.won`, `activity.abandoned`; the checker wants a stop row, a fallback row
 and a doing-well row.
@@ -196,6 +269,24 @@ Over the cap the weakest go first, never someone in an open story or owed a prom
 minor person is forgotten once his story closes; write a strength-3 memory only for something
 he should carry for good.
 
+### 4b2. Follow-through: promises and turn-downs (Harry, 28 Nov 2026)
+
+"'I'll see you Thursday' and then not coming and seeing him when offered should do something."
+
+- **You say you will do something later** ("I'll be there", "See you Thursday", "Home by eleven"):
+  make it a promise (`promises` + `"promise"` on the reply), with a way to keep it (a later beat,
+  `keptBy`), a `kept` reward and a `broken` cost that is felt: a short line from that person, their
+  numbers down, a memory of strength 2+. A later beat can read that memory (`{if mem(slot,'tag')}`).
+- **You turn someone down** (an invite's `@send-apologies` / `@ignore`, an offer's `ifIgnored`, a
+  "no" when they ask you round, a promise broken by not turning up): add `"snub": "<slot>"` to the
+  outcome. `snubs.ts` gives them a `turned-me-down` memory the first time; the second time, with the
+  same person in any story, bond and respect drop, a grudge, a `turned-me-down-twice` memory
+  (strength 3) and their line (`"snubTwice"`, else a plain one). Stories can read both memories.
+- `npx tsx scripts/life/follow-through-check.mts` lists every reply that commits to something with
+  no follow-up, every turn-down with no `snub`, and every promise whose keeping gives nothing or
+  whose breaking is not felt. Keep it at 0. A reply that needs nothing (done on the spot, a figure
+  of speech) goes in `scripts/life/follow-through-left.json` with the reason.
+
 ### 4c. A game that does not exist yet
 
 Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It is checked
@@ -209,3 +300,192 @@ Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It
   Never regenerate Den's clips.
 - Pictures: a pool person's drawn stills (`POOL[...].stills`) show only for him; anyone else
   gets the empty backdrop and the drawn head.
+
+### 6. How and where a talk is shown (job H, 28 Nov 2026; plan: `docs/plans/TALK_3D_PLAN.md`)
+
+- Every beat has `"stage"`: `3d` (face to face), `phone` (a call, a text, a post, a letter) or `screen` with
+  `"gameScreen"`: `tactics`, `team-sheet`, `contract`, `game` (it opens an activity), `match` (mid-match).
+  Made by `scripts/life/stage-tags.mjs`; the checker knows the words. Give a new beat one.
+- An ending on a board, sheet or contract screen can carry a real effect: `playAs: { pos, matches }`
+  (career.playAs, then back), `pick: { as: "start" | "bench", matches }` (selection.ts), `contract:
+  { years, wagePct }` (career.contract). Screens: `components/star/life/GameScreens.tsx`.
+- The place word picks the real 3D area (`places.ts`): a cut-scene set, Office3D, your house (Home3D),
+  the compound's grounds / canteen / reception / gym, or your car (Drive3D). Never a flat drawn scene:
+  `tests/star/lifePlaces.mts` fails on one, and on a place word with no row. A new place word needs a row.
+- A cut scene can follow a 3D talk in the same scene: `talk3d.ts withCutScene` (job I writes the cut scenes).
+- **Phone beats play on the 3D phone in your hand** (job P, Harry 28 Nov: "Why is the phone stuff a
+  screen?"). `phoneScene.ts` reads each beat's template, stage and words: `text` (the messages app,
+  bubbles one by one, reply bubbles, "Leave it on read" = say nothing), `call` (it rings, Answer, the
+  phone goes to your ear, a transcript on screen; "Let it ring" = say nothing), `video` (FaceTime: his
+  live 3D picture on the glass), `feed` (a post, then a message under it), `radio`, or none (a letter, a
+  parcel, someone in the room: the 3D place shows it; the list is in `NOT_PHONE`). Drawn by
+  `components/star/life/StoryPhone.tsx` over you alone in your 3D place (`whereYouAre`); the hand and
+  glass are the house phone's (`phone3dGlass.ts`), pushed in so message text reads at 18-20px.
+  The phone's name and face is whoever the words say rings or texts. Words are never changed:
+  `tests/star/lifePhone.mts` fails if a phone beat could reach a flat card or a word is lost.
+  Stills: `scripts/life/phone/phone-shots.mjs` → `docs/plans/story-world-shots/P-*.webp`.
+### 6. The story world's words (job B, 28 Nov 2026; `docs/plans/STORY_WORLD_PLAN.md` parts 1-4)
+
+Every word below works in `start.when`, a beat's `requires`, a reply's `requires`, an outcome's
+`if`, a result row and `{if …}` inside a line. The checker fails an unknown club, unlock,
+competition, milestone or scrapbook tag. Tests: `tests/star/lifeWorld.mts`.
+
+**Club words.** A club is its slug: its name in `lib/star/clubs.ts`, lower case, accents and `&`
+dropped, spaces as dashes (`Manchester United` → `manchester-united`, `Brighton & Hove Albion` →
+`brighton-hove-albion`, `FC Bayern München` → `fc-bayern-munchen`; `unlocks.ts clubSlug`).
+
+| word | example | true when |
+|---|---|---|
+| `club:<slug>` | `club:chelsea` | you play for them now |
+| `everClub:<slug>` | `everClub:leeds-united` | you have played for them, any season (or now) |
+| `opponent:<slug>` | `europe && opponent:real-madrid` | your last or next match is against them |
+| `derby` | `derby && club:everton` | your last or next match is a derby |
+| `clubTop26` | `clubTop26 && clubApps<=10` | you are at one of the 26 hook clubs (`unlocks.ts TOP26`) |
+| `seasonsAtClub` | `seasonsAtClub>=3` | this is your Nth season in a row at the club (1 = your first) |
+
+**Caps, trophies, awards.**
+
+| word | example | reads |
+|---|---|---|
+| `callUps` | `callUps>=1` | international call-ups |
+| `intlGoals` | `intlGoals>=5` | international goals |
+| `inTournament` | `inTournament` | in this summer's tournament squad |
+| `won(<comp>)` | `won(champions-league)`, `won(fa-cup)>=2` | trophies won, counted |
+| `wonAt(<comp>,<slug>)` | `wonAt(league,sunderland)` | a trophy won at that club |
+| `ballonDor` | `ballonDor>=1` | Ballon d'Or wins |
+
+Competitions: `league` (any division title), `premier-league`, `championship`, `league-one`,
+`league-two`, `national-league(-north/-south)`, `fa-cup`, `league-cup`, `lower-league-trophy`,
+`champions-league`, `europa-league`, `conference-league`, `community-shield`, `super-cup`,
+`world-cup`, `european-championship`, `nations-league`.
+
+**Milestones: `just(<milestone>)`**, true for 3 weeks after it happened (`milestones.ts`):
+`birthday`, `star-level` (crossed 10, 25, 50, 75 or 100), `new-club`, `first-call-up`, `call-up`
+(a later one), `trophy`, `trophy:<comp>`, `promoted`, `relegated`. Example:
+`"when": ["just(birthday)", "age==30"]`, or `just(new-club) && club:manchester-united`.
+`starLevel>=50` and `age==30` still work as before (true for a whole season).
+
+**Unlocks: `"unlock": "<id>"` and `has(<id>)`.** Every id is in `lib/star/life/unlocks.ts` (43:
+places, cut scenes, skills, items, game modes). An outcome:
+
+```json
+{ "text": "He walks you to the door.", "unlock": "legends-lounge" }
+```
+
+The ending card shows "Unlocked · The legends lounge" and its one line. Items are given with
+`"give": "item-stopped-watch"` (only `kind: item` ids; card words in `ITEM_WORDS`, or the story's own
+`giveWords`). Two at once: `"unlock": "hundred-balls-corner+den-visits"`. Read it back anywhere:
+`has(heritage-room)`. Saved in `life.ul`, never trimmed. The old words (`item:dens-ball-bag`,
+`garden:…`, `trophy:…`) fail the checker now; old saves that hold them still read as the new ids.
+
+**The scrapbook: `"book"`, `book('tag')`, `since('tag')`.** What the whole world remembers about
+you, for a story seasons later. Add the tag to `book/scrapbook.json` first (a 4-letter code and one
+plain line), then write it from an outcome:
+
+```json
+{ "text": "The minute on the watch. He just nods.", "book": "watch-minute" }
+{ "text": "…", "book": { "tag": "watch-minute", "strength": 3,
+  "echo": { "seasons": [2, 4], "who": "legend", "line": "\"Still got the watch going, son? {legend.signoff}\"" } } }
+```
+
+- `book('watch-minute')` (or `book('a'|'b')`): it is in the scrapbook. `since('watch-minute')>=3`:
+  three whole seasons or more since it was written. Example chain start:
+  `"when": ["since('watch-minute')>=3", "club:manchester-united"]`.
+- Strength 3 (the default) is kept for good, 2 fades after about three seasons, 1 after one; 48
+  lines at most.
+- An `echo` books one text from that person (`who` is a cast slot; the line may name only him and
+  you), due `seasons` [from, to] later. If he has been forgotten by then (the 60-person cap), it is
+  dropped. Six at most.
+- The checker fails a tag not in `scrapbook.json`, and a tag a story reads that no story writes.
+- A big moment should be both: a strength-3 memory on the person (`remember`) and a scrapbook line.
+
+**The 26 legends** (`clubLegends.ts`): at a club you MOVE to among the 26, `{legend.…}` is that
+club's fixed invented legend (the same man in every career). Your first club keeps its pool legend,
+and a legend already met at a club stays. Never write their names into a story.
+
+**Another club's person: `"club"` on a cast slot** (job C2, 28 Nov 2026). The six European legends
+work at clubs you can never join, so a European-night story casts the other side's legend by naming
+the club: `{ "slot": "host", "pick": "legend", "club": "real-madrid" }` (`people.ts clubRoleIdAt`).
+`"club": "first"` is your first club's person wherever you are now (the kit man who started it all).
+Only a club's people (legend, kit man, physio …) and a slug from `clubs.ts`; the checker fails
+anything else. Pinned in `life.cpool` like any other club's person. A slot without `club` is cast
+exactly as before.
+
+**A late story in the soak.** The game's last season is played at 35 (`retirement.ts`, 20 seasons
+from 16). The soak's careers start at 17 to 20 and play 15 seasons, so the reach pass gives a career
+holding a `last-seasons` story one more season (to 35). A club in Europe in the soak meets two of the
+six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can start there too.
+
+## The story player: `/star-stories-dev` (job Q, 28 Nov 2026)
+
+Harry: "Make it SUPER EASY. We need to be able to play through every story and see every option."
+A grid of every story; one tap plays it start to finish on the real story screens (`StoryScreen`),
+with the story's map under it (`StoryTree`): every element a node, every answer a line, lit as you play.
+
+- `storyPlay.ts`: the test career a story needs (`setupFor` reads its start window and first beat:
+  age, league, club, season, Europe, captain, caps, partner, injury, a derby or an opponent; the story
+  it follows is played first by the dice), what comes next (`nextSteps`: the world's conditions forced,
+  the story's own kept: its values, promises, memories, the scrapbook), and time passing at once
+  (`jumpTo`: season ends tick the clocks, promises come due, no other story starts).
+- `storyMap.ts`: one story → nodes (beat, 3D talk, phone, game screen, mini-game, cut scene, card,
+  invitation, offer, objective, result, ending with its effects as chips) and lines (answers, game
+  results, time). A new kind of element needs a node kind here and a look in `StoryTree.tsx`.
+- `tests/star/storyPlayer.mts`: every playable story reaches an ending by the dice (first and last
+  answers) and its map has an ending. Keep it green when you add a story.
+- `scripts/life/story-play-all.mjs`: the same in a headless browser, on the real screens, 3D on;
+  `scripts/life/story-play-report.mjs` writes `docs/plans/story-play-report.md`.
+- `scripts/life/story-new-list.mjs` writes `storyNew.json` ("New tonight"): re-run after a batch lands.
+- What the page saves: only on the device (endings and parts seen, stories that broke). Nothing in a career.
+- Story shapes (job L) on the player: a phone story's first call rings first (map node "It rings": Pick up /
+  Let it ring; "back-worse" rings again colder), and an earned beat sits behind a gate (map node "Earned
+  it?": the player asks Earned it / Never earned it; never plays the gate's `else`, `storyPlay.ts unearned`).
+
+## Places and things a story builds (job N, 28 Nov 2026)
+
+- **Story places.** A beat's `place` word picks a walk-around 3D place when this job built one
+  (`lib/star/world3d/storyPlaces/plan.ts` `PLACE_WORDS`): the kit / boot room, the physio room, the café,
+  the team hotel, the team coach, a park pitch (the rec), an away tunnel, and the built places below. The
+  story's people stand at the place's spots (`ROLE_SPOT`); a talk is held there line by line, and a small
+  cut scene (`lib/star/world3d/storyStage.ts` `MOMENTS`, one line at most) can play there.
+- **Story-built things** (`builds.ts`): when a story leads somewhere the game does not have, it OFFERS it.
+  You pay with `career.money`; it becomes an unlock (`unlocks.ts`, 4 bytes in `life.ul`) and exists for
+  good. The offer is worked out from what the story already keeps (a beat played, an ending), so old saves
+  need nothing new. First four: your kart track (£1,000,000, after the-karting's team day), the
+  hundred-balls corner (given by its ending, free), the cage pitch (£250,000, legends-boots), your mural
+  (£40,000, the-wall's mural ending). To add one: an unlock in `unlocks.ts`, a row in `BUILDS`, and a place.
+- Test page: /star-life-dev, "Story places and builds".
+
+## Key items (job S, 28 Nov 2026)
+
+Harry, 28 Nov: *"the club legend gives you a key to the club room that unlocks a year later, and you still had it
+as a 'key item', a bit like Ocarina of Time."* Code: `keyItems.ts`. Test: `tests/star/lifeKeys.mts`.
+
+- **A key item is an unlock of kind `key`** (`unlocks.ts`). Give it with `"give"` like any item. It goes in your
+  POCKET for good: its code in `life.ul` (never trimmed) and a stamp in `life.ki` (`code~week~club~giver~u|-`:
+  when it came, the club it came at, who gave it, used yet; about 40 bytes a key).
+- **It opens something later, only when its condition is met** (`KEY_ITEMS`, `needs`): whole `seasons` since it
+  came, `atClub` (only at the club it came at), `giver` (only while the one who gave it is still in your life, not
+  forgotten by the people cap), `unlock` (another unlock first). Until then it waits in the pocket.
+- **Three ways it opens** (`by`):
+  - `story`: a story waits on `keyReady(<key>)` in its `start.when`, offers a reply that `requires`
+    `has(<key>)` ("Show him the key"), and its outcome says `"useKey": "<key>"`: the key's `opens` unlock is
+    granted and the key is marked used (the ending card says "Unlocked · …").
+  - `place`: a thing in a 3D story place takes it (Den's ball bag in his garden corner: tap the bag).
+  - `pocket`: the pocket's own button when it is ready; a story moment plays in 3D (`storyStage.ts MOMENTS`).
+- **Words:** `has(<key>)` (you hold it), `keyReady(<key>)` (held, not used, its condition met).
+- **The checker fails** (`validateArcs.ts keyItemProblems`): a key with no `KEY_ITEMS` row (every key must open
+  something), a key no story gives, a story opener that never reads `has(<key>)`/`keyReady(<key>)` or never
+  uses it, a `useKey` on something that is not a key or in a story that never checks it, `unlock` of a key (give
+  it), and a place or pocket opener whose place or moment does not exist.
+- **The pocket** (`components/star/life/KeyItemsPocket.tsx`, on the People page: 🗝 Key items): the chosen key
+  turns in 3D (`lib/star/world3d/keyItems3d.ts`, code-built, real size), its name, a hint of what it might be
+  for (never the answer), and where it stands.
+
+| Key | Given by | Waits for | Opens |
+|---|---|---|---|
+| `item-brass-key` An old brass key | On commentary, his last day (`his-last-commentary`, `he-changed-his-tune`) | a season, the same club, the legend remembered | the story *The old club room* → `old-club-room`, a walk-in 3D room (`storyPlaces/legendsRoom.ts`) |
+| `item-dens-ball-bag` The kit man's ball bag | A hundred balls in the dark (`took-the-bag…`) | the garden corner (`hundred-balls-corner`) | tap the bag in the corner → his hundred as a drill on the real match engine (`drill-dens-hundred`) |
+| `item-stopped-watch` The stopped watch | The stopped watch (`the-watch`; that ending no longer opens the lounge by itself) | a season, the same club, the legend remembered | the pocket: "Wear it to the match" → the moment at the lounge door → `legends-lounge` |
+
+Test page: /star-life-dev, "Key items" (`?keys=fresh|ready|used`, `&pocket=<key>`, `&keyplace=<room>`,
+`&keystory=1`, `?keymoment=key|watch`). Stills: `scripts/life/key-items-shots.mjs` → `docs/plans/story-world-shots/S-*.webp`.

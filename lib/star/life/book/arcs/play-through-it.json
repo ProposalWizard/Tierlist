@@ -23,6 +23,10 @@
    "age<=29"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "physio",
@@ -102,6 +106,7 @@
   {
    "id": "ptt-1-table",
    "title": "On the table",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ptt-1-table",
@@ -317,11 +322,13 @@
      }
     ]
    },
-   "hint": "The physio doesn't like your hamstring"
+   "hint": "The physio doesn't like your hamstring",
+   "cutscene": "cs-physio-room"
   },
   {
    "id": "ptt-1d-deep",
    "title": "Her notes",
+   "stage": "3d",
    "after": {
     "beat": "ptt-2-twinge",
     "weeks": [
@@ -399,7 +406,8 @@
          "set": {
           "deep": "fine"
          }
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ],
       "soft": [
@@ -415,7 +423,8 @@
          "set": {
           "deep": "soft"
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "thanks": [
@@ -431,7 +440,8 @@
          "set": {
           "deep": "thanks"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -454,6 +464,8 @@
   {
    "id": "ptt-2-twinge",
    "title": "Sixty-one minutes",
+   "stage": "screen",
+   "gameScreen": "match",
    "after": {
     "beat": "ptt-1-table",
     "weeks": [
@@ -574,6 +586,7 @@
   {
    "id": "ptt-3-blame",
    "title": "Her name on the form",
+   "stage": "3d",
    "after": {
     "beat": "ptt-1-table",
     "seasons": [

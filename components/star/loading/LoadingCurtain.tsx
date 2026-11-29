@@ -8,11 +8,15 @@
  *   <LoadingCurtain section="garden" loading={status === "loading"} />
  *
  * Put it in the place that is loading. It covers the screen (or, with
- * `box`, just its parent) while `loading` is true, and goes the moment it is
- * false, in the same frame (no fade: a fading screen let the place's tips show
- * through). While it is up, tutorial tips wait and the match is held
- * (lib/star/loading/state.ts). Which screen shows is picked
- * per section (lib/star/loading/pick.ts), never the same one twice in a row.
+ * `box`, just its parent) while `loading` is true. NO FLASH (Harry, 28 Nov
+ * 2026: "sometimes they flash up quickly"; lib/star/loading/noFlash.ts): a
+ * place ready within 0.4 s shows no screen at all; once up, the screen stays
+ * at least 1.2 s and then fades out over 0.3 s, never a blink. While it is up
+ * (the fade too) tutorial tips wait and the match is held
+ * (lib/star/loading/state.ts). While a transition clip covers the phone
+ * (lib/star/transitions) it stays down: the clip is the wait. Which screen
+ * shows is picked per section (lib/star/loading/pick.ts), never the same one
+ * twice in a row.
  *
  * Handing on: the place's own file arriving (lazyScreen's waiting cover)
  * and then the place building are two mounts of this. A second mount of the
@@ -30,7 +34,8 @@ import { pitchFont } from "@/components/star/ui/pitchFont";
 import { LOAD_MEMORY_KEY, LOAD_VARIANTS, pickVariant, readLast, writeLast, type LoadSection, type LoadVariant } from "@/lib/star/loading/pick";
 import { loadContext, type LoadContext } from "@/lib/star/loading/context";
 import { startLoadWatch, type LoadWatch } from "@/lib/star/loading/progress";
-import { curtainUp } from "@/lib/star/loading/state";
+import { curtainUp, placeLoading, useTransitionUp } from "@/lib/star/loading/state";
+import { curtainStep, type CurtainView } from "@/lib/star/loading/noFlash";
 import Keepie from "./Keepie";
 import Programme from "./Programme";
 import Tunnel from "./Tunnel";
@@ -39,7 +44,7 @@ import Gala from "./Gala";
 import "./curtain.css";
 
 /** Sections whose place loads three.js itself: the ring may count its files. */
-const THREE_PLACES: LoadSection[] = ["garden", "house", "shop", "casino", "gym", "training", "ballon-dor", "awards"];
+const THREE_PLACES: LoadSection[] = ["garden", "house", "shop", "casino", "gym", "street", "training", "ballon-dor", "awards", "drive", "compound"];
 
 export const WHERE: Record<LoadSection, string> = {
   "first-load": "Getting the game ready",
@@ -49,16 +54,23 @@ export const WHERE: Record<LoadSection, string> = {
   shop: "Into the shop",
   casino: "Into the casino",
   gym: "Into the gym",
+  street: "Down the high street",
+  compound: "Pulling into training",
   training: "Setting up the drill",
   "ballon-dor": "Taking your seats",
   awards: "Taking your seats",
+  drive: "Out to the car",
 };
 
 interface Session {
   section: LoadSection;
   variant: LoadVariant;
-  /** performance.now() when it first showed. */
+  /** performance.now() when the wait began (the first mount: the tap). */
   t0: number;
+  /** When the screen first came up (no-flash: 0.4 s after t0, if still loading), or null. */
+  shownAt: number | null;
+  /** When the place said it was ready, or null. */
+  readyAt: number | null;
   open: number;
   closedAt: number | null;
   watch: LoadWatch;
@@ -73,6 +85,7 @@ function openSession(section: LoadSection, three: boolean, only?: (v: LoadVarian
   if (old && (!force || old.variant.id === force) && (old.open > 0 || (old.closedAt !== null && now - old.closedAt < CARRY_MS))) {
     old.open++;
     old.closedAt = null;
+    old.readyAt = null;
     return { s: old, fresh: false };
   }
   let raw: string | null = null;
@@ -81,7 +94,7 @@ function openSession(section: LoadSection, three: boolean, only?: (v: LoadVarian
   const forced = force ? LOAD_VARIANTS[section].find((v) => v.id === force) : undefined;
   const variant = forced ?? pickVariant(section, last, Math.random(), only);
   if (!forced) { try { localStorage.setItem(LOAD_MEMORY_KEY, writeLast(raw, section, variant.id)); } catch { /* fine */ } }
-  const s: Session = { section, variant, t0: now, open: 1, closedAt: null, watch: startLoadWatch(section, three) };
+  const s: Session = { section, variant, t0: now, shownAt: null, readyAt: null, open: 1, closedAt: null, watch: startLoadWatch(section, three) };
   sessions.set(section, s);
   return { s, fresh: true };
 }
@@ -90,11 +103,15 @@ function closeSession(s: Session) {
   if (s.open === 0) s.closedAt = performance.now();
 }
 /** The place said it is ready: remember its file count, and the next wait starts afresh. */
-function finishSession(section: LoadSection) {
+function finishSession(section: LoadSection, only?: Session) {
   const s = sessions.get(section);
-  if (!s || s.open > 0) return;
+  if (!s || s.open > 0 || (only && s !== only)) return;
   s.watch.done();
   sessions.delete(section);
+  // the speed test hears every wait (lib/star/speedTestRun.ts): the tap to ready, and whether a screen showed
+  if (s.readyAt !== null) {
+    try { window.dispatchEvent(new CustomEvent("kib-perf-load", { detail: { section, ms: s.readyAt - s.t0, shown: s.shownAt !== null } })); } catch { /* old browser */ }
+  }
 }
 
 export interface LoadingCurtainProps {
@@ -112,34 +129,59 @@ export interface LoadingCurtainProps {
 
 export default function LoadingCurtain({ section, loading, box, ctx, only, variant: force }: LoadingCurtainProps) {
   const [mounted, setMounted] = useState(false);
-  const [shown, setShown] = useState(loading);
+  const [view, setView] = useState<CurtainView>("none");
   const sess = useRef<{ s: Session; fresh: boolean } | null>(null);
-  const [, rerender] = useState(0);
+  const [tick, setTick] = useState(0);
   const three = THREE_PLACES.includes(section);
+  const covered = useTransitionUp();
 
-  // open while loading; on ready, fade then drop
+  // open while loading (carrying on a screen the last mount of this section left a moment ago)
   useEffect(() => {
     setMounted(true);
     if (!loading) {
-      finishSession(section);
-      // gone at once, no fade: a fading screen let the place's first tip and HUD show through it
-      setShown(false);
+      // ready: a screen that is up stays its minimum, then fades (below); one never shown just goes
+      // (a session left by the last mount of this section: the lazy screen's cover handing on to the place)
+      const left = sessions.get(section);
+      const carried = left && left.open === 0 && left.closedAt !== null && performance.now() - left.closedAt < CARRY_MS ? left : null;
+      const s = sess.current?.s ?? carried ?? null;
+      if (s && s.readyAt === null) s.readyAt = performance.now();
+      if (s && sess.current?.s !== s) sess.current = { s, fresh: false };
+      setTick((n) => n + 1);
       return;
     }
     sess.current = openSession(section, three, only, force);
-    setShown(true);
-    rerender((n) => n + 1);
+    setTick((n) => n + 1);
     const mine = sess.current;
-    return () => { closeSession(mine.s); };
+    const off = placeLoading();
+    return () => { off(); closeSession(mine.s); };
     // only/three are fixed per mount on purpose
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, section, force]);
 
-  // while it is up, tips and pop-ups wait and the match is held (lib/star/loading/state.ts)
+  // the no-flash clock: what the screen is now, and a timer to the next change
   useEffect(() => {
-    if (!loading || !shown) return;
+    const s = sess.current?.s;
+    if (!s) { setView("none"); return; }
+    const now = performance.now();
+    // under a transition clip nothing shows (and the delay keeps counting from the tap); ready before it ever
+    // came up (in time, under a clip, or a place that blocked the page past the delay): it never shows
+    const st = curtainStep(s, now, covered);
+    s.shownAt = st.shownAt;
+    const v = st.view, nx = st.next;
+    // done with: remember its file count, and the next wait starts afresh
+    if (v === "none" && s.readyAt !== null && nx === null) finishSession(section, s);
+    setView(v);
+    if (nx === null) return;
+    const id = window.setTimeout(() => setTick((n) => n + 1), Math.max(0, nx - now) + 4);
+    return () => clearTimeout(id);
+  }, [tick, covered, section]);
+
+  const showing = view !== "none";
+  // while it is up (its fade too), tips and pop-ups wait and the match is held (lib/star/loading/state.ts)
+  useEffect(() => {
+    if (!showing) return;
     return curtainUp();
-  }, [loading, shown]);
+  }, [showing]);
 
   // the quiet ring: real files done, four reads a second, only once the wait is long enough to need it
   const [prog, setProg] = useState<number | null>(null);
@@ -154,23 +196,24 @@ export default function LoadingCurtain({ section, loading, box, ctx, only, varia
   }, [loading, three]);
 
   const c = ctx ?? loadContext(section) ?? {};
-  const s = sess.current?.s ?? sessions.get(section) ?? null;
-  const elapsed = s ? (performance.now() - s.t0) / 1000 : 0;
+  const s = sess.current?.s ?? null;
+  const elapsed = s ? (performance.now() - (s.shownAt ?? s.t0)) / 1000 : 0;
   // fixed at the render that opened it, so a re-render never restarts an animation
-  const style = useMemo(() => ({ "--lc-t": `${-elapsed.toFixed(3)}s` }) as CSSProperties, [s]); // eslint-disable-line react-hooks/exhaustive-deps
+  const style = useMemo(() => ({ "--lc-t": `${-elapsed.toFixed(3)}s` }) as CSSProperties, [s, showing]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!mounted || !shown || !loading || !s) return null;
   // Off on this device (localStorage kib-loading-off = 1): for measuring a place's load with and
   // without its screen. A hidden marker stays while it loads, so a timer can still see "ready".
-  if (curtainOff()) return loading ? <i hidden data-kib-curtain-off={section} /> : null;
+  if (mounted && loading && curtainOff()) return <i hidden data-kib-curtain-off={section} />;
+  if (!mounted || !showing || !s) return null;
   const v = s.variant;
   const body = (
     <div
-      className={`lc-root ${pitchFont.variable} ${box ? "lc-box" : ""}`}
+      className={`lc-root ${pitchFont.variable} ${box ? "lc-box" : ""} ${view === "fading" ? "lc-out" : ""}`}
       style={style}
       data-kib-curtain={v.id}
       data-loading-section={section}
       aria-busy={loading}
+      data-curtain-view={view}
       role="status"
     >
       {v.kind === "keepie" && <Keepie variant={v} section={section} box={box} t0={s.t0} />}

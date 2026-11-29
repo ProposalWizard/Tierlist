@@ -23,6 +23,9 @@
    "europe || divisionLevel<=2"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "mate",
@@ -55,6 +58,7 @@
   {
    "id": "psp-1-taxi",
    "title": "Gate closing",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-psp-1-taxi",
@@ -163,6 +167,7 @@
   {
    "id": "psp-1d-deep",
    "title": "The hotel",
+   "stage": "3d",
    "after": {
     "beat": "psp-1-taxi",
     "weeks": [
@@ -239,7 +244,8 @@
          "set": {
           "deep": "shirt"
          }
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ],
       "stop": [
@@ -255,7 +261,8 @@
          "set": {
           "deep": "stop"
          }
-        }
+        },
+        "cutscene": "cs-dressing-room"
        }
       ],
       "join": [
@@ -271,7 +278,8 @@
          "set": {
           "deep": "join"
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      }
@@ -294,6 +302,7 @@
   {
    "id": "psp-2-again",
    "title": "The same airport",
+   "stage": "3d",
    "after": {
     "beat": "psp-1-taxi",
     "seasons": [
@@ -339,6 +348,12 @@
        },
        {
         "text": "He laughs. He sits with someone else.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -2
+         }
+        ],
         "arc": {
          "end": "boarded"
         }
@@ -353,12 +368,35 @@
        {
         "if": "arc.path=='stayed'",
         "text": "\"Never again,\" he says. He's got two passports' worth of photocopies in his bag, just in case.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mate",
+          "tag": "stayed-at-the-airport-with-me",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "stayed-behind"
         }
        },
        {
         "text": "He doesn't find it funny. It was his other jacket.",
+        "npc": [
+         {
+          "slot": "mate",
+          "bond": -3,
+          "grudge": 2
+         }
+        ],
         "arc": {
          "end": "boarded"
         }
