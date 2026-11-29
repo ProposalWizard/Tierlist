@@ -400,7 +400,7 @@ function DriveMode({ career, live, activity, onDone, allowDice, onDice, fill }: 
         {/* steering: pull out, pull back in */}
         <div style={{ position: "absolute", left: 12, right: 12, bottom: 70, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <button type="button" data-steer="left" onPointerDown={tapSteer(-1)} style={{ width: 64, height: 64, borderRadius: 99, background: "rgba(0,0,0,.55)", color: "#fff", fontSize: 24, fontWeight: 900, border: "2px solid rgba(255,255,255,.4)" }}>◀</button>
-          <div style={{ fontSize: 12, fontWeight: 700, color: "#fff", textShadow: "0 1px 4px #000", textAlign: "center" }}>Hold to drive · let go to brake</div>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#fff", textAlign: "center", background: "rgba(0,0,0,.55)", borderRadius: 10, padding: "5px 9px" }}>Hold to drive · let go to brake</div>
           <button type="button" data-steer="right" onPointerDown={tapSteer(1)} style={{ width: 64, height: 64, borderRadius: 99, background: "rgba(0,0,0,.55)", color: "#fff", fontSize: 24, fontWeight: 900, border: "2px solid rgba(255,255,255,.4)" }}>▶</button>
         </div>
       </div>

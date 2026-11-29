@@ -34,7 +34,7 @@ async function until(pg, re, ms = 90000) {
     const skip = pg.locator("button:visible").filter({ hasText: /^Skip/ }).first();
     if (await skip.count()) { await skip.click({ force: true }).catch(() => {}); await pg.waitForTimeout(700); continue; }
     // a story that starts as a call or a text (job L's shapes): answer it
-    const ans = pg.locator("[data-choice=answer]").first();
+    const ans = pg.locator("[data-choice=answer], [data-phone-answer]").first();
     if (await ans.count()) { await ans.evaluate((el) => el.click()).catch(() => {}); await pg.waitForTimeout(900); continue; }
     const cont = pg.locator("button:visible").filter({ hasText: /^(Continue|Next|Go on|…|Tap to continue)/i }).first();
     if (await cont.count()) { await cont.click().catch(() => {}); await pg.waitForTimeout(600); continue; }
@@ -71,7 +71,7 @@ async function kick(pg, mode, aimX = 0) {
       if (r > 230 && gg > 180 && gg < 235 && b < 90) { let n = 0; for (let dy = -4; dy <= 4; dy += 2) for (let dx = -4; dx <= 4; dx += 2) { const q = px(Math.min(w - 1, Math.max(0, xx + dx)), Math.min(h - 1, Math.max(0, yy + dy))); if (q[0] > 230 && q[1] > 180 && q[2] < 90) n++; } if (n > starN) { starN = n; star = { x: xx, y: yy }; } }
     }
     let best = null, bestScore = -1e9;
-    for (let yy = h * 0.3; yy < h * 0.98; yy += 2) for (let xx = 3; xx < w - 3; xx += 2) {
+    for (let yy = h * 0.18; yy < h * 0.98; yy += 2) for (let xx = 3; xx < w - 3; xx += 2) {
       const [r, gg, b] = px(xx, yy);
       if (!(r > 235 && gg > 235 && b > 235)) continue;
       // a ball: white with a dark patch inside 4 px, and not a long line
