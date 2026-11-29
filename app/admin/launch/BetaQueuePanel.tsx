@@ -6,12 +6,13 @@
  * /api/admin/beta (admins only, service key).
  */
 import { useCallback, useEffect, useState } from "react";
-import BetaCodesPanel from "./BetaCodesPanel";
+import BetaCodesPanel, { type CodeRow } from "./BetaCodesPanel";
 
 interface Summary {
   ready: boolean; queued: number; invited: number; founding: number; optIn: number; emailList: number | null;
   waves: { wave: number; size: number; invited: number; opened_at: string }[];
   next: { email: string | null; joined_at: string; bonus: number }[];
+  codesReady?: boolean; codes?: CodeRow[];
 }
 
 export default function BetaQueuePanel() {
@@ -83,7 +84,7 @@ export default function BetaQueuePanel() {
           </ul>
         )}
       </section>
-      <BetaCodesPanel ready={!!s?.ready} />
+      <BetaCodesPanel ready={!!s?.codesReady} loaded={!!s} codes={s?.codes ?? []} reload={load} />
     </>
   );
 }

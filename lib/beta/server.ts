@@ -9,7 +9,7 @@
  */
 import { createServiceClient } from "@/lib/supabase/service";
 import {
-  DEFAULT_WAVE_SIZE, REF_CODE_LENGTH, REFERRAL_BONUS, foundingFlags, joinedAtFor, newCode,
+  BETA_CODE_LENGTH, DEFAULT_WAVE_SIZE, REF_CODE_LENGTH, REFERRAL_BONUS, foundingFlags, joinedAtFor, newCode,
   nextWave, normaliseCode, orderQueue, referralCounts, wavesAway, type QueueRow,
 } from "./queue";
 
@@ -242,4 +242,53 @@ export async function adminSummary(): Promise<AdminSummary> {
   } catch {
     return empty;
   }
+}
+
+// ── One-use codes (step 3: supabase/migrations/beta_codes.sql) ─────────────
+
+export interface CodeRow { code: string; note: string | null; created_at: string; used_by: string | null; used_at: string | null; max_uses: number; uses: number; active: boolean }
+
+export async function listCodes(): Promise<{ ready: boolean; codes: CodeRow[] }> {
+  try {
+    const { data, error } = await createServiceClient().from("beta_codes")
+      .select("code, note, created_at, used_by, used_at, max_uses, uses, active").order("created_at", { ascending: false }).limit(300);
+    if (error) return { ready: !isMissingTable(error), codes: [] };
+    return { ready: true, codes: (data ?? []) as CodeRow[] };
+  } catch { return { ready: false, codes: [] }; }
+}
+
+export async function makeCodes(count: number, note: string, adminId: string, maxUses = 1): Promise<string[]> {
+  const svc = createServiceClient();
+  const n = Math.max(1, Math.min(200, Math.floor(count) || 1));
+  const rows = Array.from({ length: n }, () => ({ code: newCode(BETA_CODE_LENGTH), note: note.trim().slice(0, 120) || null, created_by: adminId, max_uses: Math.max(1, Math.min(10000, Math.floor(maxUses) || 1)) }));
+  const { error } = await svc.from("beta_codes").insert(rows);
+  if (error) throw new Error(isMissingTable(error) ? "Codes aren't set up yet. Run supabase/migrations/beta_codes.sql first." : error.code === "23505" ? "Two codes clashed. Press again." : error.message);
+  return rows.map((r) => r.code);
+}
+
+export async function setCodeActive(code: string, active: boolean): Promise<void> {
+  const { error } = await createServiceClient().from("beta_codes").update({ active }).eq("code", code);
+  if (error) throw new Error(error.message);
+}
+
+export type RedeemOutcome = "in" | "already" | "unknown" | "used" | "off" | "soon" | "bad";
+
+/**
+ * Type a code → let in at once. Joins the queue first if needed (so the
+ * account has a row and an invite link). An account already let in keeps its
+ * code unused ("already").
+ */
+export async function redeemCode(input: { userId: string; email: string | null; code: unknown; source?: string }): Promise<{ outcome: RedeemOutcome; person: InvitedPerson | null }> {
+  const code = normaliseCode(input.code);
+  if (!code) return { outcome: "bad", person: null };
+  const svc = createServiceClient();
+  const joined = await joinQueue({ userId: input.userId, email: input.email, source: input.source ?? "code" });
+  if (!joined.ready || !joined.row) return { outcome: "soon", person: null };
+  if (joined.row.status === "invited") return { outcome: "already", person: null };
+  const { data, error } = await svc.rpc("redeem_beta_code", { p_code: code, p_user: input.userId });
+  if (error) return { outcome: isMissingTable(error) || error.code === "PGRST202" ? "soon" : "unknown", person: null };
+  const res = String(data);
+  if (res !== "ok") return { outcome: (["unknown", "used", "off"].includes(res) ? res : "unknown") as RedeemOutcome, person: null };
+  const [person] = await inviteUsers(svc, [input.userId], { by: "code", wave: null });
+  return { outcome: "in", person: person ?? null };
 }
