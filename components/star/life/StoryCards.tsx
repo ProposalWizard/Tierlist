@@ -31,6 +31,7 @@ import { TONE_LOOK } from "@/lib/star/life/decision";
 import LifeFace from "./LifeFace";
 import { ChangeList } from "./EventCard";
 import { StoryBar } from "./Telltale";
+import { RememberToast } from "./DecisionParts";
 import "./life.css";
 import "./decision.css";
 
@@ -167,6 +168,7 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
             {look.note?.foot && <div className="ft">{look.note.foot}</div>}
           </div>
         )}
+        {!picked && !!live.payoffs?.length && <RememberToast inline key={`pay-${live.id}`} payoffs={live.payoffs} />}
         {!picked && live.choices.map((c) => {
           const tl = TONE_LOOK[c.choice.tone ?? "calm"];
           return (
@@ -177,9 +179,7 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
         })}
         {picked && (
           <>
-            {picked.result.remembered.length > 0 && (() => { const r = picked.result.remembered.find((x) => x.slot !== "squad" && x.slot !== "you") ?? picked.result.remembered[0]; return (
-              <div className="dd-card2" data-remember style={{ borderLeft: "4px solid #f5c542" }}><div className="h" style={{ marginTop: 0 }}>↻ <span style={{ color: "#f5c542" }}>{r.who || "People"}</span> will remember that.</div><div className="s">{r.tag.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase())}.</div></div>
-            ); })()}
+            <RememberToast inline remembered={picked.result.remembered} payoffs={picked.result.payoffs} />
             <div className="dd-glass" style={{ padding: "12px 14px", fontSize: 15, fontWeight: 700, lineHeight: 1.4 }} data-result>{picked.result.text}</div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><ChangeList changes={picked.result.changes.filter((x) => x.kind !== "memory")} /></div>
             {extras && <AfterCards extras={extras} />}

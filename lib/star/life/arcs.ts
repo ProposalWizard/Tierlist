@@ -39,6 +39,7 @@ import { withSnub } from "./snubs";
 // Job W (rules 2, 4, 7): what you told a story, the spine lane and record, anchor flavours.
 import { codeOfArc, toldWrite } from "./told";
 import { pinPeople as pinSpine, spineDue, spineStart, spineWrite } from "./spine";
+import { logMarks, memHits, toPayoffs } from "./marks";
 
 /** lifeWeek counts 50 weeks to a season. */
 export const LIFE_SEASON = 50;
@@ -632,13 +633,20 @@ export function playEnding(c0: CareerState, b: BeatLive, endId: string, opts: Pl
   let c: CareerState = { ...c0, life: life0 };
   const ctx = arcCtx(c, b.arc, { ...b, tv: {} }, opts.facts);
   const outs = choiceOuts?.outs ?? b.event.talk?.ends[endId] ?? [];
-  const outcome = withSnub((outs.length ? pickOutcome(outs, (s) => holds(s, ctx), opts.rng()) : { text: "" }) as ArcOutcome, life0, b.cast);
+  const chosen = (outs.length ? pickOutcome(outs, (s) => holds(s, ctx), opts.rng()) : { text: "" }) as ArcOutcome;
+  const outcome = withSnub(chosen, life0, b.cast);
+  // Job V: a second turn-down is the first one coming back around.
+  const snubbed = chosen.snub && outcome !== chosen && (outcome.remember ?? []).some((r) => r.tag === "turned-me-down-twice") ? [{ slot: chosen.snub, tag: "turned-me-down" }] : [];
   const choice: LifeChoice = choiceOuts?.choice ?? { id: endId, label: b.lastReply?.label ?? "", tone: b.lastReply?.tone, silent: b.lastReply?.silent, outcomes: [outcome] };
   const live: LiveEvent = {
     id: b.event.id, event: b.event as unknown as LifeEvent, moment: "followUp", cast: b.cast, lines: [], callbacks: [],
     choices: [{ id: choice.id, label: choice.label, costText: [], locked: null, choice: { ...choice, cost: undefined, outcomes: [outcome] } }], followUp: true, social: false,
   };
   const result = chooseOption(c, live, choice.id, { rng: opts.rng, facts: opts.facts, forceOutcome: 0, v2: ctx.v2 })!;
+  // Job V: the outcome was picked by a memory (its `if`), seen with the story's own context.
+  const picked = toPayoffs(c0, b.cast, [...memHits(outcome.if, ctx), ...snubbed]);
+  for (const p of picked) if (!result.payoffs.some((x) => x.pid === p.pid && x.tag === p.tag)) result.payoffs.push(p);
+  logMarks(lifeOf(c0), b.arc, now, result.remembered.filter((r) => r.marked).map((r) => ({ pid: r.pid ?? "", tag: r.tag })), result.payoffs);
   c = result.career;
   const extras: ArcExtras = { promisesKept: [], promisesBroken: [], next: "", dots: [] };
   c = applyArcOutcome(c, b, outcome, endId, now, opts, extras, result.changes);

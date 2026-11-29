@@ -32,7 +32,7 @@ export const MOMENT_CHANCE: Record<LifeMoment, number> = {
 const RARITY_W: Record<string, number> = { common: 1, uncommon: 0.6, rare: 0.3, "social-action": 1, "follow-up": 1, callback: 1 };
 
 export interface LiveChoice { id: string; label: string; costText: string[]; locked: string | null; choice: LifeChoice }
-export interface LiveCallback { who: string; line: string }
+export interface LiveCallback { who: string; line: string; /** Job V: whose memory and which (the marks report). */ pid?: string; tag?: string }
 export interface LiveEvent {
   id: string;
   event: LifeEvent;
@@ -43,6 +43,8 @@ export interface LiveEvent {
   choices: LiveChoice[];
   followUp: boolean;
   social: boolean;
+  /** Job V: memories that changed what this screen says (a line, a reply, the beat itself), marks.ts. */
+  payoffs?: import("./marks").Payoff[];
 }
 
 export interface PickOpts {
@@ -168,14 +170,14 @@ function callbacksFor(c: CareerState, life: LifeState, e: LifeEvent, cast: Recor
         const slot = Object.keys(cast).find((k) => cast[k] === holder)!;
         who = fillLine(`{${slot}.short}`, c, cast, ctx);
         const mAt = life.people[holder].m.find(([t]) => t === tag)?.[1] ?? 0;
-        out.push({ who, line: fillLine(cb.line, c, cast, ctx), at: mAt }); seen.add(cb.line);
+        out.push({ who, line: fillLine(cb.line, c, cast, ctx), at: mAt, pid: holder, tag }); seen.add(cb.line);
         continue;
       }
-      out.push({ who, line: fillLine(cb.line, c, cast, ctx), at }); seen.add(cb.line);
+      out.push({ who, line: fillLine(cb.line, c, cast, ctx), at, pid: holderSlot, tag }); seen.add(cb.line);
     }
   }
   // One memory coming back at a time: the freshest one (two read as a list, not a moment).
-  return out.sort((a, b) => b.at - a.at).slice(0, 1).map(({ who, line }) => ({ who, line }));
+  return out.sort((a, b) => b.at - a.at).slice(0, 1).map(({ who, line, pid, tag }) => ({ who, line, pid, tag }));
 }
 
 export function costText(c: CareerState, cost: LifeChoice["cost"]): string[] {

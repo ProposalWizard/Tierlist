@@ -194,6 +194,8 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
       <div className="dd-lb top" /><div className="dd-lb bot" />
 
       {!picked && hideAsk && story && <StoryBar story={story} />}
+      {/* Job V: a memory changed what is said here: "Den remembered: …", as the line plays */}
+      {!picked && !!live.payoffs?.length && <RememberToast key={`pay-${live.id}`} payoffs={live.payoffs} top={(size.w >= 900 ? 40 : 22) + (story ? (story.when ? 88 : 62) : 0)} />}
       {!picked && !hideAsk && (
         <>
           {story ? <StoryBar story={story} /> : <div className="dd-tt-kick dd-kick" style={{ opacity: grey ? 1 : 0, transition: "opacity .3s" }}>{bigWord}</div>}
@@ -244,8 +246,8 @@ export default function Telltale({ career, live, clock, onChoose, picked, onCont
       {picked && story && <StoryBar story={{ ...story, round: "Done", when: undefined }} />}
       {picked && (
         <div className="dd-after">
-          <RememberToast remembered={picked.result.remembered} top={(size.w >= 900 ? 40 : 22) + (story ? 26 : 0)} />
-          <div className="dd-fade-in" style={{ position: "absolute", left: 16, right: 16, top: (picked.result.remembered.length ? (size.w >= 900 ? 120 : 98) : 22) + (story ? 26 : 0), display: "flex", gap: 6, flexWrap: "wrap", zIndex: 7 }}>
+          <RememberToast remembered={picked.result.remembered} payoffs={picked.result.payoffs} top={(size.w >= 900 ? 40 : 22) + (story ? 26 : 0)} />
+          <div className="dd-fade-in" style={{ position: "absolute", left: 16, right: 16, top: (picked.result.remembered.some((r) => r.marked) || picked.result.payoffs?.length ? (size.w >= 900 ? 120 : 98) : 22) + (story ? 26 : 0), display: "flex", gap: 6, flexWrap: "wrap", zIndex: 7 }}>
             <ChangeList changes={picked.result.changes.filter((c) => c.kind !== "memory")} />
           </div>
           <div className="dd-shade" />

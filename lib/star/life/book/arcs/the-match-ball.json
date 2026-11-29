@@ -73,7 +73,8 @@
      ]
     },
     "setup": [
-     "Your first hat-trick. At the whistle {referee.name} has the match ball under his arm, walking off. You know referees keep balls. You didn't know he'd keep this one."
+     "Your first hat-trick. At the whistle {referee.name} has the match ball under his arm, walking off. You know referees keep balls. You didn't know he'd keep this one.",
+     "{if mem(referee,'signed-my-lads-shirt')}It's the ref whose lad has your signed shirt. He doesn't mention it.{/if}"
     ],
     "talk": {
      "start": "r1",
