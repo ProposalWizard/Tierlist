@@ -81,6 +81,9 @@ async function kick(pg, mode, aimX = 0) {
       if (white < area * 0.27 || white > area * 0.97 || dark < area * 0.03 || dark > area * 0.45) continue;
       let g = 0;
       for (let j = 0; j < 20; j++) { const q = at(px + Math.cos(j / 20 * 2 * Math.PI) * RING, py + Math.sin(j / 20 * 2 * Math.PI) * RING); if (q[1] > q[0] + 25 && q[1] > q[2] + 15) g++; }
+      // only what is on the phone's screen (the canvas hangs past its edges)
+      const cssX = x + px / k, cssY = y + py / (H / h);
+      if (cssX < 8 || cssX > innerWidth - 8 || cssY < 150 || cssY > innerHeight - 60) continue;
       if (g >= 17) hits.push([px, py]);
     }
     if (!hits.length) return null;
