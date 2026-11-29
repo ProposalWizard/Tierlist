@@ -69,6 +69,8 @@
     "setup": [
      "{referee.name} is doing your game. At the coin toss he looks at you a second longer than he looks at anyone else.",
      "{if mem(referee,'called-me-a-cheat')}Last time you called him a cheat in the tunnel.{/if}",
+     "{if mem(referee,'signed-my-lads-shirt')}His lad has your signed shirt on his bedroom wall. He told the linesman, who told your full back.{/if}",
+     "{if mem(referee,'gave-me-a-fair-hearing')}Last time you heard him out without shouting. He nods at you, just the once.{/if}",
      "{if mem(referee,'gave-me-a-fair-hearing')}Last time he heard you out, and he was fair.{/if}",
      "{if mem(referee,'signed-my-lads-shirt')}You signed his son's shirt once.{/if}"
     ],

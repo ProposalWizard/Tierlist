@@ -519,7 +519,19 @@
         "arc": {
          "end": "frayed"
         },
-        "cutscene": "cs-tunnel"
+        "cutscene": "cs-tunnel",
+        "book": {
+         "tag": "twisted-laces",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Saw you on the telly Saturday. Left boot, twisted. There's a fresh pair in the post anyway. {legend.initial}.\""
+         }
+        }
        }
       ]
      },
@@ -585,7 +597,19 @@
         "arc": {
          "end": "frayed"
         },
-        "cutscene": "cs-dressing-room"
+        "cutscene": "cs-dressing-room",
+        "book": {
+         "tag": "twisted-laces",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Saw you on the telly Saturday. Left boot, twisted. There's a fresh pair in the post anyway. {legend.initial}.\""
+         }
+        }
        }
       ]
      }

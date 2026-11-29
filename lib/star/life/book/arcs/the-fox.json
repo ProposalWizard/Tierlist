@@ -183,13 +183,15 @@
          "label": "\"Thursday. I'll stay.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-pens"
+         "promise": "p-pens",
+         "told": "stay-thursday"
         },
         {
          "id": "no",
          "label": "\"Thursdays are my recovery day.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "recovery-day"
         }
        ]
       }
@@ -274,6 +276,7 @@
       "g1": {
        "who": "legend",
        "say": [
+        "{if told(stay-thursday)}\"You said you'd stay. I've had these gloves on since three.\"{/if}{if told(recovery-day)}\"Recovery day, you said. Here you are anyway.\"{/if}",
         "\"Nine. Corners first, then I'm in it properly. Then I call it. Then from distance. Last one's double or nothing.\""
        ],
        "replies": [

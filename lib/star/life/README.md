@@ -292,6 +292,25 @@ he should carry for good.
   whose breaking is not felt. Keep it at 0. A reply that needs nothing (done on the spot, a figure
   of speech) goes in `scripts/life/follow-through-left.json` with the reason.
 
+### 4b3. "Den will remember that." and it comes back around (job V, 29 Nov 2026)
+
+Harry: "a good feature, will love it if it can come back around." Code: `marks.ts`; words: `book/memoryWords.json`.
+
+- **The mark.** A story answer that writes a memory shows a small line that fades in and out: "Den will
+  remember that." Only when the tag has words in `memoryWords.json` and the strength is 2 or 3. Add
+  `"mark": false` to a `remember` to hide it (a man who has died, a private regret); `"mark": true` shows it
+  for a strength-1 memory. Small v1 events never show it (they have their own "↻ remembers" lines).
+- **The payoff.** When a later beat reads that memory and something changes because of it (a
+  `{if mem(...)}` line that shows, a reply only there because of it, an outcome picked by it, a beat that
+  only opens because of it, a second turn-down), the line "Den remembered: your chair stayed empty at his
+  night." fades in as it plays. The words after the colon are the tag's line in the table: lower case, no
+  full stop, starts "you …" where it can.
+- **Never an empty promise.** The checker fails a tag in the table that nothing reads, and a memory a
+  story writes at strength 2+ and a story reads, with no words. So to give a memory a mark, write its
+  payoff first (best: another story with the same person, seasons later), then its words.
+- Report: `npx tsx scripts/life/memory-marks-report.mts` (marks a season, share paid off, seasons later,
+  share in another story). Pictures: `scripts/life/memory-marks-shots.mjs` (test page `__shot.remember`).
+
 ### 4c. A game that does not exist yet
 
 Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It is checked
@@ -551,3 +570,62 @@ as a 'key item', a bit like Ocarina of Time."* Code: `keyItems.ts`. Test: `tests
 
 Test page: /star-life-dev, "Key items" (`?keys=fresh|ready|used`, `&pocket=<key>`, `&keyplace=<room>`,
 `&keystory=1`, `?keymoment=key|watch`). Stills: `scripts/life/key-items-shots.mjs` → `docs/plans/story-world-shots/S-*.webp`.
+
+## Job W (28 Nov 2026): the research applied to the fundamentals
+
+Harry approved rules 2-7 from `docs/plans/STORY_SYSTEMS_RESEARCH.md` and `STORY_SPINE_MECHANICS.md` (rule 1, "X will
+remember that", is job V's). The report for the whole book: `npx tsx scripts/life/story-rules-check.mts`. A quick
+check of a few stories: `npx tsx scripts/life/check-stories.mts <ids>`. Rules: `storyRules.ts`. Test: `tests/star/lifeSpine.mts`.
+
+**2. Remind, don't branch (`told.ts`).** A reply or a card choice carries `"told": "<tag>"`. Picking it is kept for
+good in `life.tl` ("code:tag", 40 at most, kept after the story is packed). Read it anywhere: `told(tag)` (this
+story), `told(arc-x:tag)` (another), in a line `{if told(arc-dads-notes:ninth-one)}"You said the ninth note was
+good."{/if}`. `{told:arc-x}` prints the words of the last reply you picked there (only use it when that label is
+spoken words, and only one set of tags in that story). The checker fails a `told(...)` nothing writes.
+
+**3. Nobody gets hurt by a blind choice.** An outcome that injures, ends a career, costs a limb, a scandal or a loss
+carries `"harm": { "kind": "injury|career|limb|scandal|loss", "clue": "<beat id | arc id>" }`. The clue is an earlier
+beat, this beat (said before you choose), or a story this one waits on. Every way to it must pass a choice with a
+safe way out (a game's result or a dice roll alone is not a choice). The checker finds hurts by the mark, a scandal,
+a lost car, or the words (`HARM_WORDS`) and fails any that break the rule.
+
+**4. Bond before stakes** (a warning list). Whoever carries a big moment (a hurt, or a story-ending cut scene with a
+strength-3 memory) must have been met twice: two earlier beats, a role you always see (family, your pal, your agent, the legend,
+the gaffer, the club's people), the team-mate you are closest to (`"order": "bond-desc"`), a feeder story with the same role, a companion, or a start that
+asks for it. New person number: `<slot>.met` = story beats you have shared (`LifePerson.t`, tiered book only).
+
+**5. A bad outcome opens a door.** An ending reached by a hurt, a turn-down or a clear loss (bars down 4+, the owner's
+bond down 5+ or grudge up 10+) must lead somewhere: a memory a story reads, a scrapbook line a story reads, an echo
+(the person texts seasons on), an item, a later beat, a promise, a story that waits on it, or the spine. Failed.
+
+**6. The path tree** (`careerPath.ts`, `components/star/life/CareerPathTree.tsx`). At the very end only:
+FinalWhistle's "🌳 Your story path" (hidden when the career met no stories, so hidden while stories are off). Every
+story by season, the ending you got (gold), the endings you never saw (grey), your answers (blue) with the ones you
+did not give struck through, "led to", and who remembers. Nodes carry story, beat and ending ids, the same ids as
+job Q's story map, so its per-story tree can open from a node later. Test page: `/star-life-dev?path=1&seasons=20`.
+
+**7. The spine plumbing (`spine.ts`; engineering only, no spine story).** `"spine": { act, floor, milestone,
+deadline, finale, draft }` on a story:
+- It always happens: from its `floor` season, on any `milestone` condition, and on its `deadline` season whatever
+  happened (`arc.how` = 'milestone' or 'deadline', so lines can read the flavour). Act N waits for act N-1; two
+  spine starts at least `SPINE_GAP_SEASONS` (2) apart unless a deadline forces it. The finale counts back from the
+  last season (negative floor and deadline, `CAREER_SEASONS`), never an age.
+- The spine lane (arcs.ts): spine stories are tried first and skip the side stories' pacing (one start a moment, the
+  three-week gap, 12 open, one big story at a time).
+- The spine record `life.sp` ("2m5" act 2 by milestone in season 5; "tag.7"), never trimmed, ≤0.4 KB (16 tags).
+  An outcome writes a tag with `"spine": "<tag>"`; read with `spine('tag')` and `spineAct>=2`.
+- Pins (`life.pin`): a spine story's people are never forgotten by the 60-person cap and not counted in it.
+- The checker: the first beat may only wait on age/season (the deadline flavour must play in every career), a
+  moment every career has, no start chance below 1, `how` in its vars, a finale counted from the end, every
+  `spine('tag')` written somewhere.
+- Soak: `npx tsx scripts/soak/spineSoak.mts` (placeholder acts through wonderkid, late bloomer, journeyman, injury,
+  one-club, every summer, forced move, forgotten person).
+
+**Anchor flavours.** `"flavour": { "car": [["carTier>=5","fast"],["carTier>=1","old"],["","borrowed"]] }` sets story
+values from facts when the story starts. A `companion` cast slot (`"pick": "companion", "from": ["first-club-mate",
+"partner", "pal", "squad"], "minBond": 45`) is whoever is closest to you (a team-mate from your first club counts even
+after you left); nobody that close = empty. Severity comes from your decisions (outcome `if` on what you told it).
+**DRAFT** example: `spine/drafts/the-long-drive.json` (a night drive home; the scene changes with your car and your
+passenger; nobody is hurt unless you push on after two warnings, and "foot down" is worse than "push on"). Drafts
+are never in the real book: only `/star-life-dev?draft=1&car=5&pass=80&story=arc-draft-the-long-drive` and the tests
+load them (`arcBook.ts loadDraftArcs`). Harry has the final say on spine content.

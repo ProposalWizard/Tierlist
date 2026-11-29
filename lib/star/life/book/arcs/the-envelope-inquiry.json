@@ -84,27 +84,32 @@
       "a": {
        "who": "broadsheet",
        "say": [
-        "Your agent texts while you're still on the phone: SAY NOTHING."
+        "Your agent texts while you're still on the phone: SAY NOTHING.",
+        "{if told(arc-the-envelope:asked-mostly)}Then another: YOU ASKED ME MOSTLY. THIS IS MOSTLY.{/if}",
+        "{if told(arc-the-envelope:pocketed)}Then another: YOU PUT IT STRAIGHT IN YOUR POCKET. SAY NOTHING.{/if}"
        ],
        "replies": [
         {
          "id": "hand",
          "label": "\"I've still got it. I'll hand it in.\"",
          "tone": "honest",
-         "end": "hand"
+         "end": "hand",
+         "told": "hand-it-in"
         },
         {
          "id": "nothing",
          "label": "\"No comment.\"",
          "tone": "cold",
          "silent": true,
-         "end": "nothing"
+         "end": "nothing",
+         "told": "no-comment"
         },
         {
          "id": "agent",
          "label": "\"Ask my agent.\"",
          "tone": "calm",
-         "end": "agent"
+         "end": "agent",
+         "told": "ask-agent"
         }
        ]
       }
@@ -212,7 +217,10 @@
      ]
     },
     "setup": [
-     "A season on. The inquiry's report is out. Sixty pages."
+     "A season on. The inquiry's report is out. Sixty pages.",
+     "{if told(hand-it-in)}{broadsheet.short} texts first: \"You said you'd hand it in. Page forty-one.\"{/if}",
+     "{if told(no-comment)}{broadsheet.short} texts first: \"Your no comment made page two.\"{/if}",
+     "{if told(ask-agent)}{broadsheet.short} texts first: \"I asked your agent, like you said. Page two.\"{/if}"
     ],
     "choices": [
      {

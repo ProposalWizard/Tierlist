@@ -231,7 +231,8 @@
          "id": "past",
          "label": "Walk past him.",
          "tone": "cold",
-         "end": "past"
+         "end": "past",
+         "told": "walked-past"
         }
        ]
       },
@@ -245,19 +246,22 @@
          "id": "did",
          "label": "\"You did get me wrong.\"",
          "tone": "cold",
-         "end": "did"
+         "end": "did",
+         "told": "got-me-wrong"
         },
         {
          "id": "grew",
          "label": "\"You were right then. I grew.\"",
          "tone": "kind",
-         "end": "grew"
+         "end": "grew",
+         "told": "i-grew"
         },
         {
          "id": "letter",
          "label": "\"My dad kept your letter.\"",
          "tone": "honest",
-         "end": "letter"
+         "end": "letter",
+         "told": "dad-kept"
         }
        ]
       }
@@ -368,7 +372,8 @@
      ]
     },
     "setup": [
-     "Your dad turns up with a brown envelope from the loft. Inside, a letter from a big club, dated the year you were fourteen. Halfway down: \"physically too small for our programme at this time.\""
+     "Your dad turns up with a brown envelope from the loft. Inside, a letter from a big club, dated the year you were fourteen. Halfway down: \"physically too small for our programme at this time.\"",
+     "{if told(walked-past)}\"You walked straight past him.\"{/if}{if told(got-me-wrong)}\"'You did get me wrong.' Lovely.\"{/if}{if told(i-grew)}\"'I grew.' Lovely, that.\"{/if}{if told(dad-kept)}\"You told him I kept it. So here it is.\"{/if}"
     ],
     "choices": [
      {

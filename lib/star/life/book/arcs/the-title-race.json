@@ -107,19 +107,22 @@
          "id": "deal",
          "label": "\"Deal. Start ironing mine.\"",
          "tone": "confident",
-         "end": "deal"
+         "end": "deal",
+         "told": "start-ironing"
         },
         {
          "id": "laugh",
          "label": "\"You said that at fifteen.\"",
          "tone": "calm",
-         "end": "laugh"
+         "end": "laugh",
+         "told": "at-fifteen"
         },
         {
          "id": "no",
          "label": "\"Not doing this all season, mate.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "not-all-season"
         }
        ]
       }
@@ -357,6 +360,8 @@
       "c1": {
        "who": "rival",
        "say": [
+        "{if told(start-ironing)}\"Hope you've been ironing my shirt.\"{/if}{if told(at-fifteen)}\"I said it at fifteen and I'll say it now.\"{/if}",
+        "{if told(not-all-season)}\"You said not all season. It's Christmas. Here I am.\"{/if}",
         "\"{if topOfLeague}Top at Christmas never wins it. Fact.{/if}{if !topOfLeague}Christmas table means nothing. Remember that when you're crying.{/if} Anyway. Merry Christmas. Your mum still do the sprouts with bacon?\""
        ],
        "replies": [

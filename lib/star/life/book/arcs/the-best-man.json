@@ -205,7 +205,8 @@
          "label": "\"I'd be honoured, mate.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-best-man"
+         "promise": "p-best-man",
+         "told": "honoured"
         },
         {
          "id": "joke",
@@ -217,7 +218,8 @@
          "id": "brother",
          "label": "\"What about your brother?\"",
          "tone": "honest",
-         "end": "brother"
+         "end": "brother",
+         "told": "ask-brother"
         }
        ]
       },
@@ -232,13 +234,15 @@
          "label": "\"Then yes. Obviously yes.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-best-man"
+         "promise": "p-best-man",
+         "told": "obviously-yes"
         },
         {
          "id": "brother",
          "label": "\"Ask your brother. I'll only let you down.\"",
          "tone": "honest",
-         "end": "brother"
+         "end": "brother",
+         "told": "ask-brother"
         }
        ]
       }
@@ -425,25 +429,29 @@
          "id": "humble",
          "label": "Keep it short. Thank everyone. Say why he's your best mate.",
          "tone": "humble",
-         "end": "humble"
+         "end": "humble",
+         "told": "short-speech"
         },
         {
          "id": "calm",
          "label": "The one about him carrying your bag on your first day.",
          "tone": "calm",
-         "end": "calm"
+         "end": "calm",
+         "told": "bag-story"
         },
         {
          "id": "confident",
          "label": "Do the jokes you've been practising for a month.",
          "tone": "confident",
-         "end": "confident"
+         "end": "confident",
+         "told": "the-jokes"
         },
         {
          "id": "fiery",
          "label": "Tell the under-twelves final story. All of it.",
          "tone": "fiery",
-         "end": "fiery"
+         "end": "fiery",
+         "told": "under-twelves"
         }
        ]
       },
@@ -625,7 +633,10 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short} rings. They're having a baby. \"We wanted you to know first. After my mum, obviously.\""
+     "A season on. {pal.short} rings. They're having a baby. \"We wanted you to know first. After my mum, obviously.\"",
+     "{if told(honoured)}\"You said you'd be honoured, at the start of all this. Still mean it?\"{/if}",
+     "{if told(obviously-yes)}\"Obviously yes, you said. Remember that?\"{/if}",
+     "{if told(ask-brother)}\"You put my brother up for it last time. I'm ringing you first.\"{/if}"
     ],
     "choices": [
      {

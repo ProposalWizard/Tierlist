@@ -142,7 +142,10 @@
       "n1": {
        "who": "kitman",
        "say": [
-        "\"Forty years. Friday's my last day. Last wash, last fold, last lock-up. I'm not having a do, I've had a do. I'd just like you there for the last load.\""
+        "\"Forty years. Friday's my last day. Last wash, last fold, last lock-up. I'm not having a do, I've had a do. I'd just like you there for the last load.\"",
+        "{if told(arc-hundred-balls:look-after-it)}\"You said you'd look after the bag. Bring it, if you've still got it.\"{/if}",
+        "{if told(arc-hundred-balls:next-kit-man)}\"You left the bag for the next man. Come and see where it hangs.\"{/if}",
+        "{if told(arc-hundred-balls:feed-me-thursdays)}\"You had me feeding you Thursdays in your garden. I miss them.\"{/if}"
        ],
        "replies": [
         {
@@ -150,19 +153,22 @@
          "label": "\"I'll be there Friday. I'll fold.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-friday"
+         "promise": "p-friday",
+         "told": "ill-fold"
         },
         {
          "id": "game",
          "label": "\"We've got a game Saturday. I can't, mate.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "game-saturday"
         },
         {
          "id": "photo",
          "label": "\"Send us a photo of the kit room, yeah?\"",
          "tone": "cold",
-         "end": "photo"
+         "end": "photo",
+         "told": "send-photo"
         }
        ]
       }
@@ -428,7 +434,10 @@
     },
     "setup": [
      "A season on. A postcard of a caravan park in the rain, with an arrow drawn on in biro to one caravan: \"ME\".",
-     "{if book('dads-notebooks')}Your dad says he's seen him on the front at the coast, folding deckchairs for people who didn't ask.{/if}"
+     "{if book('dads-notebooks')}Your dad says he's seen him on the front at the coast, folding deckchairs for people who didn't ask.{/if}",
+     "{if told(ill-fold)}On the back, in his capitals: \"YOU SAID YOU'D FOLD.\"{/if}",
+     "{if told(game-saturday)}On the back, in his capitals: \"HOPE SATURDAY WENT ALL RIGHT.\"{/if}",
+     "{if told(send-photo)}On the back, in his capitals: \"YOU WANTED A PHOTO. HERE'S ONE.\"{/if}"
     ],
     "choices": [
      {

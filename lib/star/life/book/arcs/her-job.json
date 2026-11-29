@@ -142,7 +142,8 @@
          "label": "\"Take it. We'll make the weekends work.\"",
          "tone": "kind",
          "end": "go",
-         "promise": "p-weekends"
+         "promise": "p-weekends",
+         "told": "make-weekends"
         },
         {
          "id": "stay",
@@ -175,7 +176,8 @@
          "label": "\"No. It's a yes. Take it. I'll drive up.\"",
          "tone": "brave",
          "end": "go",
-         "promise": "p-weekends"
+         "promise": "p-weekends",
+         "told": "ill-drive-up"
         },
         {
          "id": "stay",

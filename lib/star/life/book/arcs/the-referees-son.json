@@ -88,7 +88,8 @@
          "id": "yes",
          "label": "\"Course. Give me his name.\"",
          "tone": "kind",
-         "goto": "r2"
+         "goto": "r2",
+         "told": "give-his-name"
         },
         {
          "id": "rules",
@@ -100,7 +101,8 @@
          "id": "no",
          "label": "\"I don't think I should.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "shouldnt"
         },
         {
          "id": "quiet",
@@ -120,13 +122,15 @@
          "id": "sign",
          "label": "\"Bring it next time I'm not playing.\"",
          "tone": "kind",
-         "end": "later"
+         "end": "later",
+         "told": "bring-it-next"
         },
         {
          "id": "forget",
          "label": "\"Forgotten.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "forgotten"
         }
        ]
       },
@@ -557,7 +561,11 @@
      ]
     },
     "setup": [
-     "It's {referee.name}'s last game before he retires, and it's yours. In the tunnel he's got a lad of fourteen with him in a black kit. He's running the line today, at the junior game after."
+     "It's {referee.name}'s last game before he retires, and it's yours. In the tunnel he's got a lad of fourteen with him in a black kit. He's running the line today, at the junior game after.",
+     "{if told(give-his-name)}\"You asked his name, that day,\" {referee.short} says. \"He's never forgotten.\"{/if}",
+     "{if told(bring-it-next)}\"You told me to bring it when you weren't playing,\" {referee.short} says. \"I posted it.\"{/if}",
+     "{if told(shouldnt)}\"You said you didn't think you should,\" {referee.short} says. \"You were right.\"{/if}",
+     "{if told(forgotten)}\"'Forgotten,' you said,\" {referee.short} says. \"I never did.\"{/if}"
     ],
     "choices": [
      {

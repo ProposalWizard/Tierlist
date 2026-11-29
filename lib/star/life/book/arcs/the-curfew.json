@@ -379,6 +379,18 @@
         },
         "arc": {
          "end": "the-knock"
+        },
+        "book": {
+         "tag": "didnt-cover-in-214",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"Got married in June. The one I climbed out of 214 to see. Room 214 got the biggest laugh in the speech. No hard feelings.\""
+         }
         }
        }
       ]
@@ -432,6 +444,18 @@
         },
         "arc": {
          "end": "the-knock"
+        },
+        "book": {
+         "tag": "didnt-cover-in-214",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"Got married in June. The one I climbed out of 214 to see. Room 214 got the biggest laugh in the speech. No hard feelings.\""
+         }
         }
        }
       ]

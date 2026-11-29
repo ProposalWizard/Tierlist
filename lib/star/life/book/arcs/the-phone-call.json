@@ -151,7 +151,10 @@
        "who": "legend",
        "say": [
         "\"{if magpie}{magpie.short}{/if}{if !magpie}He{/if} says you'll go soft against your old lot.\"",
-        "\"I said I'd put you on the phone after and he can tell you himself.\""
+        "\"I said I'd put you on the phone after and he can tell you himself.\"",
+        "{if told(arc-the-lap:race-you-round)}\"You wanted to race me round my lap once. Race him to the phone, then.\"{/if}",
+        "{if told(arc-the-lap:physio-that-day)}\"No physio on derby day. I checked.\"{/if}",
+        "{if told(arc-the-lap:walk-it-with-you) || told(arc-the-lap:the-twelfth)}\"You said you'd come to my lap. Say you'll come to the phone.\"{/if}"
        ],
        "replies": [
         {
@@ -162,7 +165,8 @@
          "promise": "p-call",
          "var": {
           "bet": "on"
-         }
+         },
+         "told": "put-me-on"
         },
         {
          "id": "soft",
@@ -171,7 +175,8 @@
          "end": "soft",
          "var": {
           "bet": "soft"
-         }
+         },
+         "told": "wont-go-soft"
         },
         {
          "id": "out",
@@ -180,7 +185,8 @@
          "end": "out",
          "var": {
           "bet": "out"
-         }
+         },
+         "told": "leave-me-out"
         }
        ]
       }
@@ -286,7 +292,10 @@
      ]
     },
     "setup": [
-     "After the derby. Five past five. Your phone goes on the bench. {legend.short}, on speaker, and behind him another old voice from up the road, already talking."
+     "After the derby. Five past five. Your phone goes on the bench. {legend.short}, on speaker, and behind him another old voice from up the road, already talking.",
+     "{if told(put-me-on)}\"You said put you on,\" {legend.short} shouts. \"You're on.\"{/if}",
+     "{if told(wont-go-soft)}\"You said you wouldn't go soft. Tell him.\"{/if}",
+     "{if told(leave-me-out)}\"I know, leave you out of it. He wants you anyway.\"{/if}"
     ],
     "choices": [
      {
@@ -553,6 +562,18 @@
         ],
         "arc": {
          "end": "no-call"
+        },
+        "book": {
+         "tag": "derby-call-stopped",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Watched the derby. Phone's on the table, face up, same as always. No need to ring. {legend.signoff}\""
+         }
         }
        }
       ]

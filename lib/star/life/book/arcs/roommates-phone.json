@@ -756,6 +756,18 @@
         ],
         "arc": {
          "end": "the-ban"
+        },
+        "book": {
+         "tag": "room-mates-ban",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "roomie",
+          "line": "\"Ban's done. Training with a club a league down. Not had a bet since that letter. Just wanted you to know, {you.short}.\""
+         }
         }
        }
       ]

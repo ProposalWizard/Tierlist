@@ -87,19 +87,22 @@
          "id": "go",
          "label": "\"Go to six. I'll give you the difference.\"",
          "tone": "kind",
-         "end": "won"
+         "end": "won",
+         "told": "go-to-six"
         },
         {
          "id": "stop",
          "label": "\"Dad. Let BOOTS4EVER have them.\"",
          "tone": "calm",
-         "end": "lost"
+         "end": "lost",
+         "told": "let-go"
         },
         {
          "id": "new",
          "label": "\"I'll give you a pair I've worn this season.\"",
          "tone": "kind",
-         "end": "new"
+         "end": "new",
+         "told": "new-pair"
         }
        ]
       }
@@ -210,7 +213,8 @@
      ]
     },
     "setup": [
-     "A season on. A message from a stranger: a photo of your old boots on a shelf in a tiny flat, next to a photo of a boy in your shirt. \"BOOTS4EVER here. My lad's nine. Thought you'd want to know where they ended up.\""
+     "A season on. A message from a stranger: a photo of your old boots on a shelf in a tiny flat, next to a photo of a boy in your shirt. \"BOOTS4EVER here. My lad's nine. Thought you'd want to know where they ended up.\"",
+     "{if told(go-to-six)}{dad.short} still tells people you said \"go to six\".{/if}{if told(let-go)}{dad.short} still tells people you told him to let them go.{/if}{if told(new-pair)}{dad.short} still wears your old pair to the shops.{/if}"
     ],
     "choices": [
      {

@@ -485,13 +485,15 @@
          "id": "stairs",
          "label": "Go up the stairs anyway.",
          "tone": "reckless",
-         "end": "stairs"
+         "end": "stairs",
+         "told": "took-stairs"
         },
         {
          "id": "stuck",
          "label": "\"I'm not packing it in. Mat. Again.\"",
          "tone": "brave",
-         "end": "stuck"
+         "end": "stuck",
+         "told": "mat-again"
         },
         {
          "id": "cant",
@@ -517,13 +519,15 @@
          "id": "quit",
          "label": "\"Leave me alone.\"",
          "tone": "cold",
-         "end": "stairs"
+         "end": "stairs",
+         "told": "leave-me-alone"
         },
         {
          "id": "stuck",
          "label": "\"Tomorrow, then.\"",
          "tone": "humble",
-         "end": "stuck"
+         "end": "stuck",
+         "told": "tomorrow-then"
         }
        ]
       }

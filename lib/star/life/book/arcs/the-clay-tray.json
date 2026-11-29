@@ -210,7 +210,8 @@
          "end": "keep",
          "var": {
           "tray": "cracked"
-         }
+         },
+         "told": "stays-cracked"
         },
         {
          "id": "both",
@@ -220,7 +221,8 @@
          "promise": "p-tray",
          "var": {
           "tray": "both"
-         }
+         },
+         "told": "thursday-for-him"
         },
         {
          "id": "unsure",
@@ -229,7 +231,8 @@
          "end": "keep",
          "var": {
           "tray": "cracked"
-         }
+         },
+         "told": "lucky-for-you"
         }
        ]
       }

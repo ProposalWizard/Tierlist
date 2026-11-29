@@ -152,7 +152,8 @@
          "label": "\"Tuesday. Six.\"",
          "tone": "brave",
          "end": "yes",
-         "promise": "p-swim"
+         "promise": "p-swim",
+         "told": "said-tuesday"
         },
         {
          "id": "cold",
@@ -164,7 +165,8 @@
          "id": "no",
          "label": "\"I'll do the one on New Year's. That's enough.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "new-years"
         }
        ]
       },
@@ -179,13 +181,15 @@
          "label": "\"Go on. Tuesday.\"",
          "tone": "brave",
          "end": "yes",
-         "promise": "p-swim"
+         "promise": "p-swim",
+         "told": "said-tuesday"
         },
         {
          "id": "no",
          "label": "\"I'll wait for New Year's.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "new-years"
         }
        ]
       }
@@ -356,7 +360,8 @@
      ]
     },
     "setup": [
-     "New Year's Day. The whole squad in club dressing gowns on the shingle, a crowd on the promenade, a man with a megaphone. {legend.short} in his trunks at the front. {lad.short}, the youngest, is shaking before he's even wet."
+     "New Year's Day. The whole squad in club dressing gowns on the shingle, a crowd on the promenade, a man with a megaphone. {legend.short} in his trunks at the front. {lad.short}, the youngest, is shaking before he's even wet.",
+     "{if told(said-tuesday)}\"You said Tuesday. This is the big one,\" {legend.short} says.{/if}{if told(new-years)}\"New Year's would do, you said. Here it is,\" {legend.short} says.{/if}"
     ],
     "choices": [
      {

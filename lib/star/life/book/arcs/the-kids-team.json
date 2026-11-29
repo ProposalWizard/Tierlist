@@ -139,7 +139,10 @@
       "n1": {
        "who": "neighbour",
        "say": [
-        "\"My knees have gone. Doctor says no more Sundays on that slope. Nobody else'll take them. If nobody takes them, the league folds them. Will you? They'd be your kids then, on Sundays.\""
+        "\"My knees have gone. Doctor says no more Sundays on that slope. Nobody else'll take them. If nobody takes them, the league folds them. Will you? They'd be your kids then, on Sundays.\"",
+        "{if told(arc-the-under-nines:four-sundays)}\"You said four Sundays, once. Look how that turned out.\"{/if}",
+        "{if told(arc-the-under-nines:cones)}\"I've still got your cones. They've done more Sundays than me.\"{/if}",
+        "{if told(arc-the-under-nines:wrecked-on-sundays)}\"I know, Saturdays wreck you. You told me years ago.\"{/if}"
        ],
        "replies": [
         {
@@ -570,6 +573,18 @@
         ],
         "arc": {
          "end": "folded"
+        },
+        "book": {
+         "tag": "kids-team-folded",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "neighbour",
+          "line": "\"Saw two of our old under-twelves at the bus stop in your shirt. They play for the club over the bypass now. Still argue who scored.\""
+         }
         }
        }
       ]
@@ -624,6 +639,18 @@
         ],
         "arc": {
          "end": "folded"
+        },
+        "book": {
+         "tag": "kids-team-folded",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "neighbour",
+          "line": "\"Saw two of our old under-twelves at the bus stop in your shirt. They play for the club over the bypass now. Still argue who scored.\""
+         }
         }
        }
       ]

@@ -727,13 +727,15 @@
          "id": "good",
          "label": "\"You were good. You still are. One club said no.\"",
          "tone": "honest",
-         "goto": "x2"
+         "goto": "x2",
+         "told": "still-good"
         },
         {
          "id": "me",
          "label": "\"I got released at fifteen. Did I ever tell you?\"",
          "tone": "kind",
-         "goto": "x2"
+         "goto": "x2",
+         "told": "released-at-15"
         },
         {
          "id": "ok",

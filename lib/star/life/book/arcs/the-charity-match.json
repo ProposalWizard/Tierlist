@@ -89,25 +89,29 @@
          "id": "yes",
          "label": "\"I'm in. Put me down as captain.\"",
          "tone": "kind",
-         "goto": "c2"
+         "goto": "c2",
+         "told": "captain"
         },
         {
          "id": "mate",
          "label": "\"I'll do it if {mate.short} plays as well.\"",
          "tone": "confident",
-         "goto": "c2"
+         "goto": "c2",
+         "told": "mate-too"
         },
         {
          "id": "no",
          "label": "\"I can't risk an injury, sorry.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "injury"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "no"
+         "end": "no",
+         "told": "silent"
         }
        ]
       },
@@ -305,7 +309,8 @@
      ]
     },
     "setup": [
-     "{reporter.short} texts. \"Final total from the match and the online page.\""
+     "{reporter.short} texts. \"Final total from the match and the online page.\"",
+     "{if told(captain)}\"Captain, like you said. Front page.\"{/if}{if told(mate-too)}\"You wanted {mate.short} in. He's still on about it.\"{/if}{if told(injury)}\"No injury risk on a page.\"{/if}{if told(silent)}\"You never got back to me.\"{/if}"
     ],
     "choices": [
      {

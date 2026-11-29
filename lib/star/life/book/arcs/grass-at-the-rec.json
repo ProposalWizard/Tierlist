@@ -78,20 +78,25 @@
       "a": {
        "who": "groundsman",
        "say": [
-        "\"Bring your old boots. Studs. Proper ones.\""
+        "\"Bring your old boots. Studs. Proper ones.\"",
+        "{if told(arc-the-grass:say-grass)}\"You said you'd say grass. Doesn't matter now. This is grass.\"{/if}",
+        "{if told(arc-the-grass:cant-go-against)}\"You couldn't go against the chairman. He's not chairman here.\"{/if}",
+        "{if told(arc-the-grass:think-about-it)}\"You said you'd think about it. Come and think on this.\"{/if}"
        ],
        "replies": [
         {
          "id": "go",
          "label": "\"I'll bring studs.\"",
          "tone": "kind",
-         "end": "go"
+         "end": "go",
+         "told": "bring-studs"
         },
         {
          "id": "busy",
          "label": "\"Sunday's tough. Send me a photo.\"",
          "tone": "calm",
-         "end": "busy"
+         "end": "busy",
+         "told": "send-photo"
         }
        ]
       }
@@ -173,7 +178,8 @@
      ]
     },
     "setup": [
-     "A season on. You drive past the Rec on the bypass."
+     "A season on. You drive past the Rec on the bypass.",
+     "{if told(bring-studs)}His last text is still on your phone: \"You brought proper studs. Bring them back.\"{/if}{if told(send-photo)}His last text is still on your phone: \"You said send a photo. Here's another.\"{/if}"
     ],
     "choices": [
      {

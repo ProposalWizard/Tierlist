@@ -69,7 +69,8 @@
      ]
     },
     "setup": [
-     "There's a laminated menu on the canteen hatch from the new nutritionist. Quinoa, three ways. {canteen.name} is behind the hatch with a ladle, waiting for you to say something."
+     "There's a laminated menu on the canteen hatch from the new nutritionist. Quinoa, three ways. {canteen.name} is behind the hatch with a ladle, waiting for you to say something.",
+     "{if mem(canteen,'saved-the-crumble')}The last time the menu changed, you got her crumble back. She's saved you the corner piece ever since.{/if}"
     ],
     "talk": {
      "start": "q1",

@@ -108,19 +108,22 @@
          "id": "photo",
          "label": "\"We do the photo. It's the club's call.\"",
          "tone": "calm",
-         "end": "photo"
+         "end": "photo",
+         "told": "do-the-photo"
         },
         {
          "id": "speak",
          "label": "\"I'll do it, but I'll say what I think.\"",
          "tone": "brave",
-         "end": "speak"
+         "end": "speak",
+         "told": "say-what-i-think"
         },
         {
          "id": "refuse",
          "label": "\"I'm not wearing it for the photo.\"",
          "tone": "fiery",
-         "end": "refuse"
+         "end": "refuse",
+         "told": "wont-wear-it"
         },
         {
          "id": "quiet",
@@ -318,6 +321,10 @@
          "set": {
           "photo": "missed"
          }
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "kit-1-sponsor"
         }
        }
       ]
@@ -511,7 +518,10 @@
      ]
     },
     "setup": [
-     "A season on, the new shirt arrives in a box. {capt.short} opens it in the dressing room with everyone watching."
+     "A season on, the new shirt arrives in a box. {capt.short} opens it in the dressing room with everyone watching.",
+     "{if told(do-the-photo)}{capt.short}: \"The club's call, you said. Let's see what the club's called.\"{/if}",
+     "{if told(say-what-i-think)}{capt.short}: \"You said you'd say what you think. Go on, then.\"{/if}",
+     "{if told(wont-wear-it)}{capt.short}: \"You said you weren't wearing it. Here's your chance.\"{/if}"
     ],
     "choices": [
      {

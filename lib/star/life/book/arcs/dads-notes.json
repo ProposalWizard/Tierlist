@@ -108,7 +108,8 @@
          "id": "stop",
          "label": "\"Stop ringing me with notes. Just watch it.\"",
          "tone": "fiery",
-         "end": "stopped"
+         "end": "stopped",
+         "told": "stop-notes"
         },
         {
          "id": "quiet",
@@ -128,13 +129,15 @@
          "id": "thanks",
          "label": "\"The ninth one's good. Thanks, Dad.\"",
          "tone": "kind",
-         "end": "listened"
+         "end": "listened",
+         "told": "ninth-one"
         },
         {
          "id": "ok",
          "label": "\"Okay. Bye, Dad.\"",
          "tone": "calm",
-         "end": "endured"
+         "end": "endured",
+         "told": "bye-dad"
         }
        ]
       },
@@ -154,7 +157,8 @@
          "id": "tomorrow",
          "label": "\"Tomorrow, Dad.\"",
          "tone": "calm",
-         "end": "endured"
+         "end": "endured",
+         "told": "bye-dad"
         }
        ]
       }
@@ -710,7 +714,10 @@
      ]
     },
     "setup": [
-     "{dad.short} turns up at yours with a box from the loft. Inside are notebooks, thirty or forty of them, the cheap kind from the newsagent. Every game you've ever played, since you were nine."
+     "{dad.short} turns up at yours with a box from the loft. Inside are notebooks, thirty or forty of them, the cheap kind from the newsagent. Every game you've ever played, since you were nine.",
+     "{if told(ninth-one)}\"The ninth one's in there,\" he says. \"You said it was good.\"{/if}",
+     "{if told(bye-dad)}\"All the ones after you said 'bye, Dad',\" he says.{/if}",
+     "{if told(stop-notes)}\"You told me to stop ringing,\" he says. \"You never said stop writing.\"{/if}"
     ],
     "choices": [
      {

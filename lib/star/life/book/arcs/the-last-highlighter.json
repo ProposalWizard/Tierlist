@@ -80,20 +80,26 @@
       "a": {
        "who": "dad",
        "say": [
-        "\"Clause nine. They've done it again.\""
+        "\"Clause nine. They've done it again.\"",
+        "{if told(arc-the-highlighter:page-by-page)}\"You said page by page, the first time. Same again.\"{/if}",
+        "{if told(arc-the-highlighter:page-four)}\"Page four, you said, the first time. Your face.\"{/if}",
+        "{if told(arc-the-highlighter:signed-early)}\"You signed the first one while I was still on page four.\"{/if}",
+        "{if told(arc-the-highlighter:signing-tonight)}\"You said you were signing that night, and you did. Not this time.\"{/if}"
        ],
        "replies": [
         {
          "id": "read",
          "label": "Sit down and read it with him.",
          "tone": "kind",
-         "end": "read"
+         "end": "read",
+         "told": "read-with-him"
         },
         {
          "id": "sign",
          "label": "\"Dad, it's fine. I'll just sign.\"",
          "tone": "calm",
-         "end": "sign"
+         "end": "sign",
+         "told": "just-sign"
         }
        ]
       }
@@ -173,7 +179,8 @@
      ]
     },
     "setup": [
-     "A season on. Your dad's folder is out on the table at Christmas."
+     "A season on. Your dad's folder is out on the table at Christmas.",
+     "{if told(read-with-him)}\"Three hours you sat with me,\" he says. \"Clause nine and all.\"{/if}{if told(just-sign)}\"You said it was fine and just signed,\" he says. \"It was fine.\"{/if}"
     ],
     "choices": [
      {

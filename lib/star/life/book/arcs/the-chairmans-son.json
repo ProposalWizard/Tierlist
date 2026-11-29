@@ -283,19 +283,22 @@
          "id": "truth",
          "label": "\"He won't make it here. I'm sorry.\"",
          "tone": "honest",
-         "end": "truth"
+         "end": "truth",
+         "told": "wont-make-it"
         },
         {
          "id": "soft",
          "label": "\"He's nearly there. Another year.\"",
          "tone": "lie",
-         "end": "soft"
+         "end": "soft",
+         "told": "nearly-there"
         },
         {
          "id": "drive",
          "label": "Walk past to your own car.",
          "tone": "cold",
-         "end": "drive"
+         "end": "drive",
+         "told": "walked-past"
         }
        ]
       }

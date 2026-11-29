@@ -52,6 +52,12 @@ import { EVENTS } from "@/lib/star/life/book";
 import { lifeOf, pickEvent, startEvent, MAX_PER_WEEK, type LiveEvent } from "@/lib/star/life/director";
 import { chooseOption, type ChoiceResult } from "@/lib/star/life/resolve";
 import { chat, startOuting, type ChatResult, type SocialKind } from "@/lib/star/life/social";
+import { loadDraftArcs } from "@/lib/star/life/arcBook";
+import { DRAFT_ANCHORS } from "@/lib/star/life/spine/drafts";
+import { storySample } from "@/lib/star/life/pathSample";
+import { careerPath } from "@/lib/star/life/careerPath";
+import { codeOfArc, toldWrite } from "@/lib/star/life/told";
+import { CareerPathTree } from "@/components/star/life/CareerPathTree";
 import { autoPlay, rollMatch, turnWeek, weekMoments } from "@/lib/star/life/sim";
 import { freshLife, lifeWeek, meet, personInfo, teamForMatch, ROLE_ID, ROLE_TITLE } from "@/lib/star/life/people";
 import type { FactOverride } from "@/lib/star/life/facts";
@@ -194,6 +200,8 @@ export default function LifeTestPage() {
   const [pickId, setPickId] = useState(EVENTS[0].id);
   const [full, setFull] = useState(false);
   const [shot, setShot] = useState(false);
+  // Job W: the end-of-career story path (?path=1), drawn on its own.
+  const [pathC, setPathC] = useState<CareerState | null>(null);
   const [carLevel, setCarLevel] = useState(3);
   const [horse, setHorse] = useState(false);
   const [clock, setClock] = useState<ClockSetting>("normal");
@@ -282,11 +290,12 @@ export default function LifeTestPage() {
         if (v.k === "talk" || v.k === "card") return { ...base, picked: !!v.picked, choices: v.picked ? [] : v.live.choices.map((x) => ({ id: x.id, label: x.label, locked: !!x.locked })), screen: v.live.event.screen, template: v.live.event.template };
         if (v.k === "activity") return { ...base, mode: v.activity.mode };
         if (v.k === "invite") return { ...base, choices: ["attend", "send-apologies", "ignore"].map((id) => ({ id, label: id })) };
+        if (v.k === "ring") return { ...base, choices: [{ id: "answer", label: "Answer" }] };
         return base;
       },
       choose: (id: string) => {
         const st = latest.current.story, v = st.view;
-        if (v?.k === "talk") st.talkChoose(id); else if (v?.k === "card") st.cardChoose(id); else if (v?.k === "invite") st.inviteChoose(id); else return false;
+        if (v?.k === "talk") st.talkChoose(id); else if (v?.k === "card") st.cardChoose(id); else if (v?.k === "invite") st.inviteChoose(id); else if (v?.k === "ring") st.ringChoose(id as "answer" | "ignore"); else return false;
         return true;
       },
       dice: () => {
@@ -300,6 +309,20 @@ export default function LifeTestPage() {
       close: () => { setCastSheet(false); latest.current.story.act.close(); return true; },
       cast: () => { setCastSheet(true); return true; },
       people: () => { setCastSheet(false); latest.current.story.act.close(); setView({ kind: "people" }); return true; },
+      /** Job V (screenshots): this story's person keeps a memory, as if another story wrote it `seasons` ago. */
+      remember: (slot: string, tag: string, seasons = 2) => {
+        const c = latest.current.career;
+        const pid = c ? arcsOf(c)[arcId]?.cast[slot] : "";
+        if (!c || !pid) return false;
+        const life = { ...c.life!, people: { ...c.life!.people } };
+        const p = meet(life, pid, lifeWeek(c));
+        // six memories a person at most: make room, so the seeded one is not the first to go
+        life.people[pid] = { ...p, m: [[tag, Math.max(0, lifeWeek(c) - seasons * 50), 3], ...p.m.filter(([t]) => t !== tag).slice(-5)] };
+        setCareer({ ...c, life });
+        return true;
+      },
+      /** Job V: what this story's person remembers (tags). */
+      mems: (slot: string) => { const c = latest.current.career; const pid = c ? arcsOf(c)[arcId]?.cast[slot] : ""; return c && pid ? (c.life?.people[pid]?.m ?? []).map(([t]) => t) : null; },
       snap: () => { saved.push({ career: latest.current.career, view: latest.current.story.view }); return saved.length - 1; },
       restore: (i: number) => { const s = saved[i]; if (!s) return false; setCareer(s.career); latest.current.story.setView(s.view); return true; },
     };
@@ -326,7 +349,18 @@ export default function LifeTestPage() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const prep = (q.get("prep") ?? "lived") as "fresh" | "lived" | "followup" | "kitman";
-    let c = prep === "kitman" ? kitman() : fresh(prep === "fresh" || prep === "followup" ? prep : "lived");
+    // Job W: ?draft=1 loads the DRAFT spine anchors (never in a real career); ?car=N your car's level.
+    if (q.get("draft") === "1") loadDraftArcs(DRAFT_ANCHORS);
+    const carQ = q.get("car");
+    let c = prep === "kitman" ? kitman() : fresh(prep === "fresh" || prep === "followup" ? prep : "lived", carQ !== null ? Number(carQ) : undefined);
+    // ?pass=<bond>: your closest team-mate is this close (the draft anchor's passenger).
+    const passQ = q.get("pass");
+    if (passQ !== null && c.squad[0]) { const life = structuredClone(c.life ?? freshLife()); life.people[c.squad[0].id] = { r: 30, b: Number(passQ), g: 0, m: [], s: 0 }; c = { ...c, life }; setCareer(c); }
+    // ?told=arc-x:tag,arc-y:tag: what you told earlier stories (told.ts), so a callback line shows.
+    const toldQ = q.get("told");
+    if (toldQ) { const life = structuredClone(c.life ?? freshLife()); for (const w of toldQ.split(",")) { const [a, t] = w.split(":"); if (a && t) toldWrite(life, codeOfArc(a), [t]); } c = { ...c, life }; setCareer(c); }
+    // ?path=1&seasons=N: a career that met its stories, and the path tree drawn at its end.
+    if (q.get("path") === "1") { const n = Number(q.get("seasons") ?? 20); setPathC(storySample({ ...c, life: freshLife() }, n, mulberry32(20261128))); }
     if (prep === "kitman" && q.get("go") === "arrive") { const k = c; setTimeout(() => story.act.arriveWith(k), 0); }
     setFull(q.get("full") === "1"); setShot(q.get("shot") === "1");
     const oc = q.get("outcome"); if (oc !== null) setForceOutcome(Number(oc));
@@ -481,6 +515,8 @@ export default function LifeTestPage() {
       {full && !shot && <button type="button" onClick={() => setFull(false)} className="absolute bottom-3 left-3 z-[61] rounded-lg bg-black/70 px-2.5 py-1.5 text-[11px] font-black text-white ring-1 ring-white/25">Test tools</button>}
     </div>
   );
+
+  if (pathC) return <div className="min-h-screen bg-[#0b0f1a] pt-4" data-path-page><CareerPathTree path={careerPath(pathC)} /></div>;
 
   return (
     <BroadcastPage title="Living world" sub={<>People who remember, events with weight, time with team-mates. A test: nothing here reaches a career. To play any story start to finish: <a href="/star-stories-dev" style={{ color: "#f5c542", fontWeight: 800 }} data-stories-link>Stories →</a></>} width={1240}>

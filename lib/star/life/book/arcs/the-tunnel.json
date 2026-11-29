@@ -518,6 +518,18 @@
         ],
         "arc": {
          "end": "the-nemesis"
+        },
+        "book": {
+         "tag": "the-first-corner",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "rival",
+          "line": "\"Hung my boots up. Watched you Saturday: first corner, nobody near you. Felt wrong. Best of luck, {you.short}.\""
+         }
         }
        }
       ],
@@ -534,6 +546,18 @@
         ],
         "arc": {
          "end": "the-nemesis"
+        },
+        "book": {
+         "tag": "the-first-corner",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "rival",
+          "line": "\"Hung my boots up. Watched you Saturday: first corner, nobody near you. Felt wrong. Best of luck, {you.short}.\""
+         }
         }
        },
        {

@@ -80,26 +80,31 @@
       "a": {
        "who": "tabloid",
        "say": [
-        "He reads it all. It's funnier than you expected and one line about your brother is not true."
+        "He reads it all. It's funnier than you expected and one line about your brother is not true.",
+        "{if told(arc-the-bins:come-thursday)}\"You made me bring my own milk that Thursday. It's in.\"{/if}{if told(arc-the-bins:said-no)}\"You said no to my feature, so you get your front door in here.\"{/if}",
+        "{if told(arc-the-petrol-station:kettle-on)}\"You put the kettle on for my last piece, so you get the first read.\"{/if}{if told(arc-the-petrol-station:good-luck)}\"You said good luck, mate, when they let me go. I needed it.\"{/if}"
        ],
        "replies": [
         {
          "id": "fix",
          "label": "\"Change the line about my brother and it's fine.\"",
          "tone": "honest",
-         "end": "fix"
+         "end": "fix",
+         "told": "fix-brother"
         },
         {
          "id": "fine",
          "label": "\"It's fine. Print it.\"",
          "tone": "kind",
-         "end": "fine"
+         "end": "fine",
+         "told": "print-it"
         },
         {
          "id": "lawyer",
          "label": "\"My solicitor will read it.\"",
          "tone": "cold",
-         "end": "lawyer"
+         "end": "lawyer",
+         "told": "solicitor"
         }
        ]
       }
@@ -197,7 +202,10 @@
      ]
     },
     "setup": [
-     "A season on. \"Bins and Bottles\" is in the shop at the station."
+     "A season on. \"Bins and Bottles\" is in the shop at the station.",
+     "{if told(fix-brother)}A text from {tabloid.short}: \"Did what you said about your brother. Buy one.\"{/if}",
+     "{if told(print-it)}A text from {tabloid.short}: \"You said print it. Don't moan now.\"{/if}",
+     "{if told(solicitor)}A text from {tabloid.short}: \"Your solicitor had his read. Hope he enjoyed it.\"{/if}"
     ],
     "choices": [
      {

@@ -79,7 +79,8 @@
       "l1": {
        "who": "manager",
        "say": [
-        "\"Up to you what you do with it. The club's lawyer wants it for court.\""
+        "\"Up to you what you do with it. The club's lawyer wants it for court.\"",
+        "\"With that letter in court, he'll get a ban. Years, probably.\""
        ],
        "replies": [
         {
@@ -131,6 +132,10 @@
          "set": {
           "path": "ban"
          }
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "con-1-corner"
         }
        }
       ],
@@ -141,6 +146,10 @@
          "set": {
           "path": "ban"
          }
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "con-1-corner"
         }
        }
       ]

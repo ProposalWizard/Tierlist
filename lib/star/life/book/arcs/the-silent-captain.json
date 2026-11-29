@@ -112,19 +112,22 @@
          "id": "back",
          "label": "\"Look at your own man before you look at me.\"",
          "tone": "fiery",
-         "end": "back"
+         "end": "back",
+         "told": "own-man"
         },
         {
          "id": "sorry",
          "label": "\"Fair. My fault.\"",
          "tone": "humble",
-         "end": "sorry"
+         "end": "sorry",
+         "told": "my-fault"
         },
         {
          "id": "leave",
          "label": "Walk out to the showers.",
          "silent": true,
-         "end": "leave"
+         "end": "leave",
+         "told": "walked-out"
         }
        ]
       }
@@ -563,6 +566,9 @@
       "c1": {
        "who": "capt",
        "say": [
+        "{if told(own-man)}\"You told me to look at my own man. I did. You were right, once.\"{/if}",
+        "{if told(my-fault)}\"You said it was your fault, that night. Nobody says that.\"{/if}",
+        "{if told(walked-out)}\"You walked out to the showers on me. I haven't forgotten.\"{/if}",
         "\"We need each other for this. I don't have to like it. Do you?\""
        ],
        "replies": [

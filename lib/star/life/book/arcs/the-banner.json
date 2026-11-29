@@ -296,19 +296,22 @@
          "label": "\"I'll be there Thursday. Bring brushes.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-ban-thursday"
+         "promise": "p-ban-thursday",
+         "told": "brushes"
         },
         {
          "id": "money",
          "label": "\"Can't make it. Here, buy the good paint.\"",
          "tone": "humble",
-         "end": "money"
+         "end": "money",
+         "told": "paint-money"
         },
         {
          "id": "no",
          "label": "\"No. I can't be seen doing that.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "cant-be-seen"
         }
        ]
       }
@@ -730,6 +733,7 @@
       "c1": {
        "who": "chairman",
        "say": [
+        "{if told(brushes)}\"They tell me you were up a ladder on Thursday with a brush.\"{/if}{if told(paint-money)}\"I hear you paid for the good paint. Generous.\"{/if}{if told(cant-be-seen)}\"At least you had the sense to stay away from it.\"{/if}",
         "{if inDropZone}\"I'm banning it. Back me up in the paper and I'll leave the rest of their stuff alone.\"{/if}{if !inDropZone}\"Lovely lads. Tell them I'll pay for the paint next year.\"{/if}"
        ],
        "replies": [

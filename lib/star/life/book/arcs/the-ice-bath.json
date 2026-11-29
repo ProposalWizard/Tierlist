@@ -98,25 +98,29 @@
          "id": "in",
          "label": "Get in.",
          "tone": "brave",
-         "goto": "i2"
+         "goto": "i2",
+         "told": "got-in"
         },
         {
          "id": "bet",
          "label": "\"What do I get if I do eleven?\"",
          "tone": "confident",
-         "goto": "i2"
+         "goto": "i2",
+         "told": "eleven"
         },
         {
          "id": "no",
          "label": "\"I'll watch, thanks.\"",
          "tone": "calm",
-         "end": "watched"
+         "end": "watched",
+         "told": "watch"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "watched"
+         "end": "watched",
+         "told": "quiet"
         }
        ]
       },
@@ -408,7 +412,8 @@
      ]
     },
     "setup": [
-     "A season on. {physio.short} has the stopwatch out again, and the whiteboard has a new name at the top."
+     "A season on. {physio.short} has the stopwatch out again, and the whiteboard has a new name at the top.",
+     "{if told(got-in)}\"Last year you just got in.\"{/if}{if told(eleven)}\"Still nothing for eleven, before you ask.\"{/if}{if told(watch)}\"Just watching again?\"{/if}{if told(quiet)}\"Not a word out of you last year.\"{/if}"
     ],
     "choices": [
      {

@@ -98,7 +98,8 @@
          "id": "gaffer",
          "label": "Screenshot it and send it to the gaffer.",
          "tone": "brave",
-         "end": "reported"
+         "end": "reported",
+         "told": "sent-gaffer"
         },
         {
          "id": "delete",
@@ -130,13 +131,15 @@
          "id": "n",
          "label": "\"N. Don't text me again.\"",
          "tone": "brave",
-         "end": "replied-no"
+         "end": "replied-no",
+         "told": "dont-text"
         },
         {
          "id": "gaffer",
          "label": "Screenshot the lot and send it to the gaffer.",
          "tone": "brave",
-         "end": "reported"
+         "end": "reported",
+         "told": "sent-gaffer"
         }
        ]
       }
@@ -281,14 +284,16 @@
       "d1": {
        "who": "number",
        "say": [
-        "A new number. \"We know you got the first one. Ten grand this time. Your mum's still at number 22?\""
+        "A new number. \"We know you got the first one. Ten grand this time. Your mum's still at number 22?\"",
+        "{if told(dont-text)}\"You said don't text you again. New number, so it doesn't count.\"{/if}"
        ],
        "replies": [
         {
          "id": "gaffer",
          "label": "Take the lot to the gaffer, now.",
          "tone": "brave",
-         "end": "late"
+         "end": "late",
+         "told": "to-gaffer-late"
         },
         {
          "id": "delete",

@@ -87,19 +87,22 @@
          "id": "yes",
          "label": "Throw him the keys.",
          "tone": "brave",
-         "goto": "b2"
+         "goto": "b2",
+         "told": "keys"
         },
         {
          "id": "pay",
          "label": "\"I'll pay for an instructor.\"",
          "tone": "calm",
-         "end": "instructor"
+         "end": "instructor",
+         "told": "instructor"
         },
         {
          "id": "no",
          "label": "\"Not in this car. No.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "not-this-car"
         }
        ]
       },
@@ -247,7 +250,8 @@
      ]
     },
     "setup": [
-     "A season on. A photo from {brother.short}: him holding a pink certificate, grinning. \"Passed. Fourth go. I'll drive you Saturday.\""
+     "A season on. A photo from {brother.short}: him holding a pink certificate, grinning. \"Passed. Fourth go. I'll drive you Saturday.\"",
+     "{if told(keys)}\"You threw me the keys. Least I can do.\"{/if}{if told(instructor)}\"You paid for the instructor. Least I can do.\"{/if}{if told(not-this-car)}\"Not in your car, you said. Fine. We'll go in mine.\"{/if}"
     ],
     "choices": [
      {
