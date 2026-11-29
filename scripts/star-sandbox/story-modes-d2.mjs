@@ -58,43 +58,40 @@ const isOver = async (pg) => (await pg.locator("[data-mode-result]").count()) > 
 async function kick(pg, mode, aimX = 0) {
   const cv = await pg.locator(`[data-activity=${mode}] canvas`).first().boundingBox();
   if (!cv) return false;
-  const ball = await pg.evaluate(({ sel, x, y, w, h }) => {
-    // the ball: a white disc with dark patches inside it, grass all round (a shirt or shorts have a body
-    // round them, a line runs on, the spot has no patches); below the goal net
-    const c = document.querySelector(sel);
-    if (!c) return null;
-    const W = c.width, H = c.height, d = c.getContext("2d").getImageData(0, 0, W, H).data;
+  // Find the ball on a screenshot of the phone (the match canvas is drawn tipped back in 3D, so its own
+  // pixels do not map straight to the screen): a white disc with dark patches, grass all round.
+  const shotB64 = (await pg.screenshot({ timeout: 60000 })).toString("base64");
+  const ball = await pg.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const W = img.naturalWidth, H = img.naturalHeight, k = W / innerWidth;
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g2 = cv.getContext("2d"); g2.drawImage(img, 0, 0);
+    const d = g2.getImageData(0, 0, W, H).data;
     const at = (px, py) => { const i = (Math.min(H - 1, Math.max(0, py | 0)) * W + Math.min(W - 1, Math.max(0, px | 0))) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    const k = W / w; // canvas pixels per css pixel
-    const R = Math.round(3 * k), RING = Math.round(8.5 * k);
+    const R = Math.round(3 * k), RING = Math.round(8.5 * k), area = Math.PI * R * R;
     const hits = [];
-    for (let py = Math.round(H * 0.27); py < H * 0.95; py += 2) for (let px = RING + 1; px < W - RING - 1; px += 2) {
-      const q0 = at(px, py);
-      if (Math.min(...q0) < 200) continue;
+    for (let py = Math.round(150 * k); py < H - 60 * k; py += 2) for (let px = RING + 8; px < W - RING - 8; px += 2) {
+      if (Math.min(...at(px, py)) < 200) continue;
       let white = 0, dark = 0;
       for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
         if (dx * dx + dy * dy > R * R) continue;
         const q = at(px + dx, py + dy);
         if (Math.min(...q) > 215) white++; else if (Math.max(...q) < 130) dark++;
       }
-      const area = Math.PI * R * R;
       if (white < area * 0.27 || white > area * 0.97 || dark < area * 0.03 || dark > area * 0.45) continue;
-      let g = 0;
-      for (let j = 0; j < 20; j++) { const q = at(px + Math.cos(j / 20 * 2 * Math.PI) * RING, py + Math.sin(j / 20 * 2 * Math.PI) * RING); if (q[1] > q[0] + 25 && q[1] > q[2] + 15) g++; }
-      // only what is on the phone's screen (the canvas hangs past its edges)
-      const cssX = x + px / k, cssY = y + py / (H / h);
-      if (cssX < 8 || cssX > innerWidth - 8 || cssY < 150 || cssY > innerHeight - 60) continue;
-      if (g >= 17) hits.push([px, py]);
+      let gr = 0;
+      for (let j = 0; j < 20; j++) { const q = at(px + Math.cos(j / 20 * 2 * Math.PI) * RING, py + Math.sin(j / 20 * 2 * Math.PI) * RING); if (q[1] > q[0] + 25 && q[1] > q[2] + 15) gr++; }
+      if (gr >= 17) hits.push([px, py]);
     }
     if (!hits.length) return null;
-    // the biggest clump of hits
     let best = null, bestN = 0;
     for (const [hx, hy] of hits) { const near = hits.filter(([ox, oy]) => Math.abs(ox - hx) < 4 * k && Math.abs(oy - hy) < 4 * k); if (near.length > bestN) { bestN = near.length; best = near; } }
-    const mx = best.reduce((s2, p) => s2 + p[0], 0) / best.length, my = best.reduce((s2, p) => s2 + p[1], 0) / best.length;
-    return { x: x + mx / k, y: y + my / (H / h) };
-  }, { sel: `[data-activity=${mode}] canvas`, x: cv.x, y: cv.y, w: cv.width, h: cv.height }).catch((e) => { console.log("finder", String(e).slice(0, 80)); return null; });
+    return { x: best.reduce((t, p) => t + p[0], 0) / best.length / k, y: best.reduce((t, p) => t + p[1], 0) / best.length / k };
+  }, shotB64).catch((e) => { console.log("finder", String(e).slice(0, 80)); return null; });
   const bx = ball?.x ?? cv.x + cv.width / 2, by = ball?.y ?? cv.y + cv.height * 0.7;
-  if (process.env.DBG) console.log("ball", ball, "canvas", cv);
+  if (process.env.DBG) console.log("ball", JSON.stringify(ball));
   await pg.mouse.move(bx, by); await pg.mouse.down();
   for (let i = 1; i <= 14; i++) { await pg.mouse.move(bx - aimX * i / 14, by + 110 * i / 14); await pg.waitForTimeout(18); }
   await pg.mouse.up();
