@@ -142,7 +142,8 @@ export const FIVES = {
   /** Your chances a half. */
   chancesPerHalf: 3,
   /** The kinds a five-a-side chance can be (the engine's own pictures). */
-  kinds: ["one_on_one", "cutback", "tight_angle", "through_ball", "long_range", "one_on_one"] as ScenarioKind[],
+  /** Ones that start in open play: a byline chance (cutback, tight angle) starts under the score bar. */
+  kinds: ["one_on_one", "through_ball", "long_range", "one_on_one", "through_ball", "long_range"] as ScenarioKind[],
   /** A heavy challenge on you, per chance (rolled; shown at the end: "whether you got kicked"). */
   kickedChance: 0.18,
   /** The scene: what the cage has (no 18-yard box). */
