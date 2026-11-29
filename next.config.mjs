@@ -35,6 +35,11 @@ const nextConfig = {
     ],
   },
   experimental: {
+    // Build each webpack compiler (server, edge, client) in its own worker, one after another, so they are
+    // never all in memory at once. Next turns this off by itself whenever there is a custom webpack config
+    // (ours, and Sentry's), and the build then ran out of memory on Vercel (8 GB) on 28 Nov 2026 once the
+    // story book and the 3D world grew (job Q measured it: docs/plans/story-play-report.md).
+    webpackBuildWorker: true,
     optimizePackageImports: ["@dnd-kit/core", "@dnd-kit/sortable", "@dnd-kit/utilities", "@supabase/supabase-js"],
     // instrumentation.ts (Sentry's server/edge init) is still opt-in on
     // Next.js 14 — stable without this flag from 15 on.

@@ -662,7 +662,7 @@ export const ADMIN_GUIDES = {
     saving: ["Only on this phone: which endings and parts of each story you have seen, and which stories broke. Nothing reaches a career or the database."],
     inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
     needs: ["A phone that runs 3D for the 3D talks; without it a talk shows no picture and the map notes it."],
-    dev: "app/star-stories-dev/page.tsx; rules lib/star/life/storyPlay.ts (the test career for a story, what comes next, time jumps; test tests/star/storyPlayer.mts); the map lib/star/life/storyMap.ts + components/star/life/StoryTree.tsx; screens from StoryPlayer.tsx (StoryScreen, useStory); \"New tonight\" lib/star/life/storyNew.json (scripts/life/story-new-list.mjs); headless run of every story scripts/life/story-play-all.mjs (window.__sp), report docs/plans/story-play-report.md.",
+    dev: "app/star-stories-dev/page.tsx (the grid only: reads public/star/stories/index.json from scripts/life/story-index.mjs, never the book) and Player.tsx (loaded when a story is tapped, next/dynamic, client only); rules lib/star/life/storyPlay.ts (the test career for a story, what comes next, time jumps; test tests/star/storyPlayer.mts); the map lib/star/life/storyMap.ts + components/star/life/StoryTree.tsx; screens from StoryPlayer.tsx (StoryScreen, useStory); \"New tonight\" from git in the same index; headless run of every story scripts/life/story-play-all.mjs (window.__sp), report docs/plans/story-play-report.md.",
   },
   "/star-life-dev": {
     title: "Living world",
