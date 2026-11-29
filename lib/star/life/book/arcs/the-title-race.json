@@ -1,0 +1,1094 @@
+{
+ "id": "arc-the-title-race",
+ "title": "The title race",
+ "owner": "rival",
+ "summary": "{rival.name} came through the academy with you and plays for the other lot now. In pre-season he texts: \"Our year.\" Then he texts all season, the table in every message, until the last day says who was right.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "rival",
+   "manager"
+  ],
+  "tone": [
+   "competitive",
+   "funny",
+   "tense"
+  ]
+ },
+ "start": {
+  "chance": 0.05,
+  "careers": 0.25,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "phase:pre-season || phase:opening-day || phase:autumn",
+   "age>=19"
+  ]
+ },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
+ "cast": [
+  {
+   "slot": "rival",
+   "pick": "rival"
+  },
+  {
+   "slot": "manager",
+   "pick": "manager"
+  }
+ ],
+ "vars": {
+  "bet": "none",
+  "feel": "none",
+  "night": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "you-won-it",
+   "title": "You won it",
+   "text": "Top on the last day. {rival.short} sent one word, \"Fair\", and a week later a parcel: his shirt, signed, \"to the champion, unfortunately\"."
+  },
+  {
+   "id": "his-shirt",
+   "title": "His shirt",
+   "text": "You finished below him and wore his shirt to training, as agreed. The lads took a hundred photos."
+  },
+  {
+   "id": "mates-again",
+   "title": "Mates again",
+   "text": "Neither of you won it. You ended the season on the phone for an hour, like you were sixteen."
+  },
+  {
+   "id": "blocked",
+   "title": "Blocked",
+   "text": "By the end you'd stopped answering. He stopped texting. Somewhere in there you lost a mate."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "tr-1-text",
+   "title": "Our year",
+   "stage": "phone",
+   "hint": "A text from an old mate",
+   "n": 1,
+   "cutscene": "cs-sofa-text",
+   "event": {
+    "id": "arc-tr-1-text",
+    "title": "Our year",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "common",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Pre-season. {rival.name}, from the academy days, plays for the other lot now: \"Our year. Just so you know. 🏆\""
+    ],
+    "talk": {
+     "start": "r1",
+     "nodes": {
+      "r1": {
+       "who": "rival",
+       "say": [
+        "\"Loser wears the other one's shirt to training. Deal?\""
+       ],
+       "replies": [
+        {
+         "id": "deal",
+         "label": "\"Deal. Start ironing mine.\"",
+         "tone": "confident",
+         "end": "deal"
+        },
+        {
+         "id": "laugh",
+         "label": "\"You said that at fifteen.\"",
+         "tone": "calm",
+         "end": "laugh"
+        },
+        {
+         "id": "no",
+         "label": "\"Not doing this all season, mate.\"",
+         "tone": "cold",
+         "end": "no"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "deal": [
+       {
+        "text": "\"Ha. Size medium, I'm guessing.\" He sends a photo of a shirt on a hanger. Yours.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "shirt"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "laugh": [
+       {
+        "text": "\"And I was right at fifteen.\" He wasn't. You both know he wasn't.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "none"
+         }
+        }
+       }
+      ],
+      "no": [
+       {
+        "text": "Two blue ticks. Nothing. Then: \"Boring.\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "none",
+          "feel": "cold"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tr-2-table",
+   "title": "The table",
+   "stage": "phone",
+   "hint": "He's seen the table",
+   "n": 2,
+   "after": {
+    "beat": "tr-1-text",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-tr-2-table",
+    "title": "The table",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "Autumn. You're {season.position}. A text from {rival.short}.",
+     "{if position<=3}\"Saw the table. Enjoy it while it lasts.\"{/if}{if position>=4 && position<=10}\"Mid-table suits you. Cosy.\"{/if}{if position>=11}\"Rough start, mate. Chin up. Genuinely.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "fire",
+      "label": "Send him the table with your club circled.",
+      "tone": "fiery",
+      "outcomes": [
+       {
+        "text": "He sends back a clown. Then a heart. Then the clown again.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "feel": "fire"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "kind",
+      "label": "\"How's your knee, anyway?\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"Rubbish. Don't tell anyone.\" It's the first real thing he's said in years.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "asked-about-my-knee",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "feel": "kind"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "read",
+      "label": "Leave it on read.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He sends a question mark at midnight.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "feel": "cold"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tr-3-xmas",
+   "title": "Christmas Day",
+   "stage": "phone",
+   "hint": "He rings on Christmas Day",
+   "n": 3,
+   "after": {
+    "beat": "tr-1-text",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "cutscene": "cs-drive-call",
+   "event": {
+    "id": "arc-tr-3-xmas",
+    "title": "Christmas Day",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Christmas. {rival.short} rings, from his mum's, a paper hat on by the sound of it. You're {season.position}, {season.gapTop} off the top."
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "rival",
+       "say": [
+        "\"{if topOfLeague}Top at Christmas never wins it. Fact.{/if}{if !topOfLeague}Christmas table means nothing. Remember that when you're crying.{/if} Anyway. Merry Christmas. Your mum still do the sprouts with bacon?\""
+       ],
+       "replies": [
+        {
+         "id": "mum",
+         "label": "\"Come round Boxing Night. She'll do you a plate.\"",
+         "tone": "kind",
+         "end": "mum"
+        },
+        {
+         "id": "fact",
+         "label": "\"Top at Christmas wins it more than you think.\"",
+         "tone": "confident",
+         "end": "fact"
+        },
+        {
+         "id": "bye",
+         "label": "\"Got to go, mate.\"",
+         "tone": "cold",
+         "end": "bye"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "mum": [
+       {
+        "text": "He goes quiet. \"Can't, we're playing. Tell her I said hello.\" You can hear he means it.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "feel": "kind"
+         }
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "fact": [
+       {
+        "text": "\"Look it up and send me nothing,\" he says, laughing.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3
+         }
+        ],
+        "cutscene": "cs-drive-call"
+       }
+      ],
+      "bye": [
+       {
+        "text": "\"Right,\" he says. \"Merry Christmas, then.\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "feel": "cold"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tr-cs-jan",
+   "title": "His new signing",
+   "stage": "phone",
+   "hint": "A photo in January",
+   "after": {
+    "beat": "tr-1-text",
+    "weeks": [
+     5,
+     9
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january"
+   ],
+   "cutscene": "cs-sofa-text",
+   "event": {
+    "id": "arc-tr-cs-jan",
+    "title": "His new signing",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "January. {rival.short} sends a photo: his club's new striker holding up a shirt, and a crying face. \"They've bought my place.\""
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You stare at it for a while. You're {season.position}. He's worried. So are you, a bit.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tr-4-night",
+   "title": "Midnight",
+   "stage": "phone",
+   "hint": "Can't sleep",
+   "n": 4,
+   "after": {
+    "beat": "tr-1-text",
+    "weeks": [
+     6,
+     11
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-tr-4-night",
+    "title": "Midnight",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "{season.gamesLeft} to go. You're {season.position}, {season.gapTop} off the top. 00:41, {rival.short}: \"Can't sleep. You?\""
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "rival",
+       "say": [
+        "\"Do you ever think about when it was just us on the cage pitch?\""
+       ],
+       "replies": [
+        {
+         "id": "ring",
+         "label": "Ring him.",
+         "tone": "kind",
+         "end": "ring"
+        },
+        {
+         "id": "sleep",
+         "label": "\"Go to sleep, you muppet.\"",
+         "tone": "calm",
+         "end": "sleep"
+        },
+        {
+         "id": "mind",
+         "label": "\"Nice try. Not getting in my head.\"",
+         "tone": "cold",
+         "end": "mind"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "ring": [
+       {
+        "text": "You talk till two about the cage pitch and the coach who called you both lazy. Neither of you mentions the table.",
+        "effects": {
+         "energy": -6
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "rang-me-at-midnight",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "rang"
+         }
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ],
+      "sleep": [
+       {
+        "text": "\"You go to sleep.\" Then a moon. Then nothing.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "slept"
+         }
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "mind": [
+       {
+        "text": "\"That's not what this was,\" he sends. Then nothing.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "cold",
+          "feel": "cold"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tr-5-last",
+   "title": "The last day",
+   "stage": "3d",
+   "hint": "The last day",
+   "n": 5,
+   "after": {
+    "beat": "tr-1-text",
+    "weeks": [
+     8,
+     12
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:last-day"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-tr-5-last",
+    "title": "The last day",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The last day. You're {season.position}. {if topOfLeague}Win and it's yours.{/if}{if !topOfLeague}{season.gapTop} off the top.{/if} The gaffer has taken everyone's phones off them. Yours buzzes in his pocket."
+    ],
+    "choices": [
+     {
+      "id": "phone",
+      "label": "Ask for your phone back for one second.",
+      "tone": "reckless",
+      "outcomes": [
+       {
+        "text": "\"Good luck. Genuinely. Not really.\" The gaffer takes it back off you.",
+        "effects": {
+         "boss": -1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 2
+         },
+         {
+          "slot": "manager",
+          "bond": -1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it with the gaffer.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "The gaffer nods. You go out.",
+        "npc": [
+         {
+          "slot": "manager",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tr-6-final",
+   "title": "The final table",
+   "stage": "3d",
+   "hint": "Who was right",
+   "n": 6,
+   "after": {
+    "beat": "tr-1-text",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-tr-6-final",
+    "title": "The final table",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The league is done. You finished {season.position}. Your phone has one message from {rival.short}."
+    ],
+    "choices": [
+     {
+      "id": "open",
+      "label": "Open it.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "topOfLeague",
+        "text": "\"Fair.\" That's all. A week later a parcel: his shirt, signed, TO THE CHAMPION, UNFORTUNATELY.",
+        "effects": {
+         "fame": 3,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "sent-me-his-shirt",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "you-won-it",
+         "next": "tr-7-again",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "won-the-title-race",
+        "cutscene": "cs-trophy-parade"
+       },
+       {
+        "if": "arc.bet=='shirt'",
+        "text": "\"Shirt. Monday.\" You wear his shirt to training as agreed. The lads take a hundred photos.",
+        "effects": {
+         "fame": -2,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "wore-my-shirt",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-shirt",
+         "next": "tr-7-again",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-dressing-room"
+       },
+       {
+        "if": "arc.feel=='cold'",
+        "text": "He's sent nothing at all. Neither have you. You both meant to.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": -6,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "stopped-texting",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "blocked",
+         "next": "tr-7-again",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "text": "\"Neither of us. Ring me.\" You ring him. An hour, like you were sixteen.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "mates-again",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "mates-again",
+         "next": "tr-7-again",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "academy-mates-again",
+        "cutscene": "cs-park-walk"
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Don't read it. Ring him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "topOfLeague",
+        "text": "He answers on the first ring and says \"FAIR\" really loudly, and then he laughs.",
+        "effects": {
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "sent-me-his-shirt",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "you-won-it",
+         "next": "tr-7-again",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-call"
+       },
+       {
+        "if": "arc.bet=='shirt'",
+        "text": "\"Medium, I said,\" he says. \"Monday. Photos.\"",
+        "effects": {
+         "fame": -2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 5
+         }
+        ],
+        "arc": {
+         "end": "his-shirt",
+         "next": "tr-7-again",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-call"
+       },
+       {
+        "text": "He answers. You talk for an hour about nothing. Neither of you won it.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "rival",
+          "tag": "mates-again",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "mates-again",
+         "next": "tr-7-again",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-call"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  },
+  {
+   "id": "tr-7-again",
+   "title": "A season on",
+   "stage": "phone",
+   "hint": "Our year (again)",
+   "n": 7,
+   "after": {
+    "beat": "tr-6-final",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-tr-7-again",
+    "title": "A season on",
+    "category": "story",
+    "place": "home:sofa",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "text-thread",
+    "screen": "card",
+    "speaker": "rival",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A new season. {rival.short}: {if ended(arc-the-title-race:blocked)}\"Saw you scored Saturday. Good goal.\" The first text in a year.{/if}{if !ended(arc-the-title-race:blocked)}\"Our year. Again. Just so you know.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "reply",
+      "label": "\"Not a chance.\"",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "He sends a trophy and a clown.",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "nice",
+      "label": "\"Good luck, mate. Mean it.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "\"Mean it too.\"",
+        "npc": [
+         {
+          "slot": "rival",
+          "bond": 4
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "rival",
+      "pick": "rival"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -440,6 +440,59 @@ with the story's map under it (`StoryTree`): every element a node, every answer 
   Let it ring; "back-worse" rings again colder), and an earned beat sits behind a gate (map node "Earned
   it?": the player asks Earned it / Never earned it; never plays the gate's `else`, `storyPlay.ts unearned`).
 
+### 6b. The season's shape: season-long stories (job J, 28 Nov 2026; `seasonShape.ts`)
+
+Harry, 28 Nov: *"there could also be season long arcs."* A story can wait for a part of the season and read the
+real table, so the same story plays differently top or bottom. Read only, from the real calendar
+(`calendar.ts fixtureDate`) and the real table (`career.league`, sorted like the League screen). Nothing is saved.
+Tests: `tests/star/lifeSeason.mts`. The 12 season stories are written in `scripts/life/season-stories.py`
+(edit there, run it, it writes the JSON, the scrapbook tags and `index.ts`).
+
+**Phases: `phase:<name>`** (a condition word: `start.when`, a beat's `requires`, an outcome's `if`, `{if …}`):
+
+| word | true when | Premier League 2026/27 |
+|---|---|---|
+| `phase:pre-season` | week 1, before your first league game | round 1, before kick-off |
+| `phase:opening-day` | the first league round | round 1 |
+| `phase:autumn` | round 2 to the end of November | rounds 2-13 |
+| `phase:christmas` | 13 December to 2 January (Boxing Day, New Year) | rounds 16-19 |
+| `phase:january` | 3 to 31 January (the window) | rounds 20-25 |
+| `phase:run-in` | the last 8 league rounds, the last day included | rounds 31-38 |
+| `phase:last-day` | the last league round | round 38 |
+| `phase:over` | the league is done (cup finals, play-offs, summer) | 39 on |
+
+A career with no start year reads the season by fraction instead. More than one phase can hold (round 1 is
+pre-season and opening day; the last day is in the run-in).
+
+**The table and the run** (numbers and flags, like `age`):
+`position` (1 = top; 0 = no table) · `teams` · `points` · `gamesLeft` · `gapTop` (points behind the leader, 0 when top) ·
+`lead` (points clear when top) · `gapSafety` (points needed to get out of the drop, 0 when out of it) · `clearOfDrop`
+(points clear of the drop, 0 when in it) · `gapPlayoffs` (points behind the last play-off place) · `form` (points from the
+last 5 league games, 0-15) · `seasonGoals` (your goals this season) · flags `topOfLeague`, `inDropZone`, `inPlayOffs`,
+`inPromotion` (the automatic places). Play-off places: none in the Premier League, 2nd-7th in North/South, else the 4
+after the automatic ones (`playoffs.ts autoPromotionPlaces`).
+
+**`thisSeason`**: the story started this season. Put it on every middle beat (`"requires": ["thisSeason", "phase:christmas"]`)
+so a beat that missed its window never plays a year late.
+
+**In a line: `{season.<key>}`**: `position` ("3rd"), `pos` ("3"), `points`, `gapTop`, `lead`, `gapSafety`, `clearOfDrop`,
+`gapPlayoffs`, `gamesLeft`, `form`, `formLine` ("WWDLW"), `goals`, `teams`, `leader`, `played`. The checker fails any other key.
+
+```json
+{ "id": "kmj-3-tree", "after": { "beat": "kmj-1-pegs", "weeks": [3, 5] }, "requires": ["thisSeason", "phase:christmas"],
+  "event": { "setup": ["Christmas week. {if inDropZone}There's a box under the tree. It's full of his mugs.{/if}{if !inDropZone}He's in a paper hat. \"{season.position}! I'll take it.\"{/if}"] } }
+```
+
+**How a season story is built** (the 12 in the book follow it):
+- `start.when` holds `phase:pre-season || phase:opening-day || phase:autumn` (it must begin before Christmas).
+- Middle beats: `after` the first beat, `requires` `thisSeason` + their phase. A missed one is skipped, never late.
+- The ending beat fires at `season-end` (no `thisSeason`, so it always comes), and its outcomes read the final table
+  (`inDropZone`, `topOfLeague`, `inPromotion` …). Every ending also schedules a short "a season on" beat (`next` +
+  `afterWeeks` [5, 8]: the next pre-season) that reads how it ended with `ended(arc-…:…)`.
+- The soak (`scripts/soak/lifeSoak.mts`) keeps a real table now: your result from its own dice, the others on their own
+  seeds, fresh each season, so phases and positions read a real season.
+- The `season-end` moment must fire before the career rolls on to the next season (the table is still the final one).
+
 ## Places and things a story builds (job N, 28 Nov 2026)
 
 - **Story places.** A beat's `place` word picks a walk-around 3D place when this job built one
