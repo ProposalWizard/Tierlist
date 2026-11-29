@@ -76,7 +76,8 @@
      ]
     },
     "setup": [
-     "The fans' forum, the social club, two hundred people and a microphone on a lead. {chairman.name} has done twenty minutes on car parking. Somebody at the back puts her hand up. It's {neighbour.name}, from next door."
+     "The fans' forum, the social club, two hundred people and a microphone on a lead. {chairman.name} has done twenty minutes on car parking. Somebody at the back puts her hand up. It's {neighbour.name}, from next door.",
+     "{if mem(chairman,'zipped-the-jacket-at-the-launch')}On the screen behind {chairman.short} is the kit launch photo. Your jacket's zipped to your chin in it.{/if}"
     ],
     "talk": {
      "start": "f1",

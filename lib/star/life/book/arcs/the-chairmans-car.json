@@ -74,7 +74,8 @@
      ]
     },
     "setup": [
-     "Your car's in the garage until Friday. {chairman.short} walks past in the car park and throws you a set of keys on a leather fob. \"Have mine. I've got the wife's. Don't touch the radio.\""
+     "Your car's in the garage until Friday. {chairman.short} walks past in the car park and throws you a set of keys on a leather fob. \"Have mine. I've got the wife's. Don't touch the radio.\"",
+     "{if mem(chairman,'zipped-the-jacket-at-the-launch')}\"And don't zip your jacket up over anything in it.\"{/if}"
     ],
     "talk": {
      "start": "k1",

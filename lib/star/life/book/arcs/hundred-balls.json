@@ -3005,7 +3005,8 @@
          {
           "slot": "you",
           "tag": "never-answered-dens-letter",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "snub": "kitman",

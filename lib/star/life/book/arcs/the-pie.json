@@ -72,7 +72,8 @@
      ]
     },
     "setup": [
-     "Friday. You're last to the canteen. {canteen.name} has one steak pie left. \"That or nothing.\" You have the pie. On Saturday you score twice."
+     "Friday. You're last to the canteen. {canteen.name} has one steak pie left. \"That or nothing.\" You have the pie. On Saturday you score twice.",
+     "{if mem(canteen,'saved-the-crumble')}\"You saved my crumble,\" she says. \"You get first go at the pies.\"{/if}"
     ],
     "talk": {
      "start": "c1",

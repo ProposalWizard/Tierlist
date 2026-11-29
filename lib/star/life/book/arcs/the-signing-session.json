@@ -72,7 +72,9 @@
      ]
     },
     "setup": [
-     "The club shop, fifteen minutes, a queue out of the door. The man at the front has forty photos of you in a folder, all the same. Three places back, {kidfan.name} is holding one programme with both hands."
+     "The club shop, fifteen minutes, a queue out of the door. The man at the front has forty photos of you in a folder, all the same. Three places back, {kidfan.name} is holding one programme with both hands.",
+     "{if mem(kidfan,'remembered-her')}It's the girl from the sign. You knew her name then. You still do.{/if}",
+     "{if mem(kidfan,'walked-past-her-sign')}It's the girl whose sign you walked past. She's queued anyway.{/if}"
     ],
     "talk": {
      "start": "k1",

@@ -86,7 +86,9 @@
      ]
     },
     "setup": [
-     "{rival.name} rings. He's finishing. \"Testimonial, last Sunday of May. Both lots of fans. Ten balls, me in goal, you against me one more time. Don't let me win.\""
+     "{rival.name} rings. He's finishing. \"Testimonial, last Sunday of May. Both lots of fans. Ten balls, me in goal, you against me one more time. Don't let me win.\"",
+     "{if mem(rival,'came-to-see-me-in-hospital')}Before he rings off: \"Bring grapes. You know the ones.\"{/if}",
+     "{if mem(rival,'squared-up-in-the-tunnel')}The last time you two were in a tunnel together, it took three stewards.{/if}"
     ],
     "talk": {
      "start": "a",

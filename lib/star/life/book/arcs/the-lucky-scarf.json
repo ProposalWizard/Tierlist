@@ -482,7 +482,8 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "arc": {
@@ -521,7 +522,8 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "book": {
@@ -553,7 +555,8 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "book": {
@@ -645,7 +648,8 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "arc": {
@@ -684,7 +688,8 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "arc": {
@@ -704,7 +709,8 @@
          {
           "slot": "fan",
           "tag": "passed-away",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "arc": {

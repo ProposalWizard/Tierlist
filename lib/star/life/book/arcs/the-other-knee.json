@@ -70,7 +70,8 @@
      ]
     },
     "setup": [
-     "{physio.name} catches you in the corridor. \"Under-eighteens lad, cruciate, same as yours. He's not coming out of his room. I need him at the pool at six. He'll come if you're there.\""
+     "{physio.name} catches you in the corridor. \"Under-eighteens lad, cruciate, same as yours. He's not coming out of his room. I need him at the pool at six. He'll come if you're there.\"",
+     "{if mem(physio,'hid-the-hamstring')}She still has the form from the hamstring you hid, with her name on it. She asks you anyway.{/if}"
     ],
     "talk": {
      "start": "a",
