@@ -1,18 +1,20 @@
 # Keeps the phone test link on the CURRENT game (Harry, 28 Nov 2026: "I want it live to the
-# current game always"). After every push to main it packs the game, builds the app's
-# files and sends only what changed to the test bucket. Linux runner: about 10 minutes,
+# current game always"). It packs the game, builds the app's files and sends only what
+# changed to the test bucket. Linux runner: about 10 minutes (an estimate, not yet measured),
 # normal (1x) minutes, so nowhere near the cost of a Mac build.
+# NOT on every push (Harry, 29 Nov 2026: worried about using up Actions minutes): once a night
+# and by hand. Three people merging all day would otherwise be 10-20 runs a day.
 #
 # One-time setup (Harry): GitHub repo -> Settings -> Secrets and variables -> Actions ->
 # New repository secret, four times:
 #   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
 # (the last two are the same public values the website already uses.)
-# Run it by hand any time: Actions tab -> "Publish test link" -> Run workflow.
+# Run it by hand any time (before a test): Actions tab -> "Publish test link" -> Run workflow.
 name: Publish test link
 
 on:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"   # 03:17 UTC every night
   workflow_dispatch:
 
 concurrency:
