@@ -17,6 +17,7 @@ import type { CareerState, SquadPlayer } from "@/lib/star/types";
 import type { Area3D } from "@/lib/star/life/places";
 import { roleOf, personInfo } from "@/lib/star/life/people";
 import { NO_3D_BODY, talk3dFor, demoHandshake, withCutScene } from "@/lib/star/life/talk3d";
+import { isWomanPerson } from "@/lib/star/life/women";
 import { kitsOf } from "@/lib/star/kits";
 import { storyTalkOptions } from "@/lib/star/world3d/storyPlaces/cast";
 import type { WorldController } from "@/lib/star/world3d/testScene";
@@ -178,8 +179,17 @@ export interface LivePlace3DProps {
 /** The 3D area for a beat; null when the area cannot be shown (the caller shows no picture). */
 export default function LivePlace3D({ career, area, place, personId, speaker, onFail, demoCut }: LivePlace3DProps) {
   const role = personId ? roleOf(personId) : "";
-  // no woman's 3D body yet: the place, with you in it
+  // a role with no 3D body (none since job U): the place, with you in it
   const who = personId && !personId.startsWith("oneoff:") && !NO_3D_BODY.has(role) ? personId : null;
+  // a woman at your house or in the world kit's rooms (job U): their own 3D builds only men (other chats'
+  // files), so she talks to you in the director's set that is that place (talk3d.ts herSetFor), as herself;
+  // no such set (reception, the gym): the place, with you in it
+  const her = !!who && isWomanPerson(career, who) && (area.kind === "home" || area.kind === "world");
+  if (her) {
+    const t = talk3dFor(career, who!, place);
+    if (t) return <TalkWorld3D talk={t} speaker={speaker} onFail={onFail} />;
+  }
+  const guest = her ? null : who;
   if (area.kind === "office" || (area.kind === "director" && area.set.location === "office" && role === "manager")) {
     if (role === "manager" && !demoCut) return <Office3DCareer career={career} speaker={speaker === "you" ? "you" : "boss"} onFail={onFail} style={{ position: "absolute", inset: 0 }} />;
   }
@@ -189,10 +199,10 @@ export default function LivePlace3D({ career, area, place, personId, speaker, on
     if (!talk) return null;
     return <TalkWorld3D talk={talk} speaker={speaker} cutScene={!!demoCut && speaker === "you"} onFail={onFail} />;
   }
-  if (area.kind === "home") return <HomeTalk3D career={career} personId={who} />;
+  if (area.kind === "home") return <HomeTalk3D career={career} personId={guest} />;
   // job N's story places: the place built for the story, him at his spot, the talk's two-person camera on whoever speaks
   if (area.kind === "story") return <StoryTalk3D career={career} place={area.place} personId={who} speaker={speaker} />;
-  if (area.kind === "world") return <WorldTalk3D career={career} place={area.place} personId={who} onFail={onFail} />;
+  if (area.kind === "world") return <WorldTalk3D career={career} place={area.place} personId={guest} onFail={onFail} />;
   return <DriveTalk3D career={career} />;
 }
 

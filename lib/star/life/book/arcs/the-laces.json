@@ -24,6 +24,9 @@
    "age>=18"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -114,6 +117,7 @@
   {
    "id": "lc-1-feet",
    "title": "Your laces",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lc-1-feet",
@@ -240,6 +244,7 @@
   {
    "id": "lc-2-board",
    "title": "The ironing board",
+   "stage": "3d",
    "after": {
     "beat": "lc-1-feet",
     "weeks": [
@@ -327,6 +332,7 @@
   {
    "id": "lc-3-snap",
    "title": "The lace",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "lc-1-feet",
@@ -417,6 +423,7 @@
   {
    "id": "lc-4-parcel",
    "title": "The parcel",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "lc-1-feet",

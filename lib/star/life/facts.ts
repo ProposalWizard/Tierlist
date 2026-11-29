@@ -14,6 +14,7 @@ import { typicalWeeklyWage } from "../economy";
 import { isDerby } from "../rivalries";
 import { clubSlug, TOP26 } from "./unlocks";
 import { compSlugs } from "./milestones";
+import { seasonOf } from "./seasonShape";
 
 /** The next match on your calendar (not played yet, not a watch-only international). */
 export function nextMatch(c: CareerState): Fixture | null {
@@ -66,6 +67,7 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
   const nm = nextMatch(c);
   const club = clubSlug(c.player.club);
   const opps = [lm, nm].filter((f): f is Fixture => !!f);
+  const sv = seasonOf(c);
   return {
     num: {
       age: c.player.age, season: c.season, week: c.week, clubApps: c.clubAppearances ?? c.careerStats?.appearances ?? 0,
@@ -77,6 +79,9 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
       caps: c.caps ?? 0,
       // The story world (job B, 28 Nov 2026).
       seasonsAtClub: seasonsAtClub(c), callUps: c.international?.callUps ?? 0, intlGoals: c.internationalGoals ?? 0, ballonDor: c.ballonDorWins ?? 0,
+      // The season's shape (job J, 28 Nov 2026): the table and the run of results (seasonShape.ts).
+      position: sv.position, teams: sv.teams, points: sv.points, gamesLeft: sv.gamesLeft, gapTop: sv.gapTop, lead: sv.lead,
+      gapSafety: sv.gapSafety, clearOfDrop: sv.clearOfDrop, gapPlayoffs: sv.gapPlayoffs, form: sv.form,
     },
     flag: {
       lastLost: o.lastLost ?? (!!lm && us < them), lastWon: o.lastWon ?? (!!lm && us > them),
@@ -88,6 +93,7 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
       derby: o.derby ?? opps.some((f) => !!f.derby || isDerby(c.player.club, f.opponent)),
       inTournament: !!c.tournament?.selected && c.tournament.season === c.season,
       clubTop26: TOP26.includes(club),
+      topOfLeague: sv.top, inDropZone: sv.inDropZone, inPlayOffs: sv.inPlayOffs, inPromotion: sv.inPromotion,
     },
     owns: {
       car: carTier(c) > 0, horse: !!c.horse,
@@ -98,6 +104,7 @@ export function factsOf(c: CareerState, o: FactOverride = {}): LifeFacts {
     clubsEver: Array.from(new Set([club, ...(c.seasonHistory ?? []).map((r) => clubSlug(r.club))])),
     opponents: opps.map((f) => clubSlug(f.opponent)),
     trophies: (c.trophies ?? []).map((t) => [compSlugs(t.competition), clubSlug(t.club)] as [string[], string]),
+    phases: sv.phases,
   };
 }
 

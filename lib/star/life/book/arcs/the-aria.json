@@ -25,6 +25,10 @@
    "clubApps<=12"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.4
+ },
  "cast": [
   {
    "slot": "legend",
@@ -111,6 +115,7 @@
   {
    "id": "ar-1-canteen",
    "title": "The canteen song",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-ar-1-canteen",
@@ -274,11 +279,13 @@
      }
     ]
    },
-   "hint": "The new signing has to sing"
+   "hint": "The new signing has to sing",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "ar-2-lesson",
    "title": "The church hall",
+   "stage": "3d",
    "after": {
     "beat": "ar-1-canteen",
     "weeks": [
@@ -356,6 +363,7 @@
   {
    "id": "ar-3-night",
    "title": "Your best night",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "ar-1-canteen",
@@ -480,6 +488,7 @@
   {
    "id": "ar-4-marks",
    "title": "Out of ten",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "ar-1-canteen",

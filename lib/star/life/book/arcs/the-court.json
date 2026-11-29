@@ -24,6 +24,10 @@
    "age<=24"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.45
+ },
  "cast": [
   {
    "slot": "legend",
@@ -119,6 +123,7 @@
   {
    "id": "court-1-trial",
    "title": "The court",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-court-1-trial",
@@ -366,11 +371,13 @@
      }
     ]
    },
-   "hint": "Thursday court is sitting in the boot room"
+   "hint": "Thursday court is sitting in the boot room",
+   "cutscene": "cs-kit-room"
   },
   {
    "id": "court-2-stop",
    "title": "The bus stop",
+   "stage": "3d",
    "after": {
     "beat": "court-1-trial",
     "weeks": [
@@ -456,6 +463,7 @@
   {
    "id": "court-3-jury",
    "title": "The jury",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "court-1-trial",
@@ -582,6 +590,7 @@
   {
    "id": "court-4-gavel",
    "title": "The gavel",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "court-1-trial",

@@ -25,6 +25,36 @@
    "age>=20"
   ]
  },
+ "shape": {
+  "kind": "earned",
+  "gate": {
+   "beat": "walk-4-knees",
+   "needs": [
+    "legend.known>=2",
+    "legend.bond>=24"
+   ],
+   "waitSeasons": 2,
+   "else": {
+    "text": "{legend.short} never asked you to walk it. You saw him on the hill from the coach, on his own, slow.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "never-got-close",
+      "strength": 1
+     }
+    ],
+    "arc": {
+     "end": "the-car"
+    }
+   }
+  }
+ },
  "cast": [
   {
    "slot": "legend",
@@ -115,6 +145,7 @@
   {
    "id": "walk-1-river",
    "title": "The river",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-walk-1-river",
@@ -261,6 +292,7 @@
   {
    "id": "walk-2-hill",
    "title": "The hill",
+   "stage": "3d",
    "after": {
     "beat": "walk-1-river",
     "weeks": [
@@ -361,6 +393,7 @@
   {
    "id": "walk-3-pub",
    "title": "The wall in the pub",
+   "stage": "phone",
    "n": 2,
    "after": {
     "beat": "walk-1-river",
@@ -467,6 +500,7 @@
   {
    "id": "walk-4-knees",
    "title": "His knees",
+   "stage": "phone",
    "n": 3,
    "after": {
     "beat": "walk-1-river",
@@ -642,6 +676,63 @@
     ]
    },
    "hint": "A season on, the old man can't walk the hill"
+  },
+  {
+   "id": "the-walk-cs-seen",
+   "title": "The river path",
+   "stage": "3d",
+   "hint": "The river path",
+   "after": {
+    "beat": "walk-1-river",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-past",
+   "event": {
+    "id": "arc-the-walk-cs-seen",
+    "title": "The river path",
+    "category": "story",
+    "place": "driving",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "On the way in you drive along the river. {legend.short} is on the path in his flat cap, walking the way he walks on match days, a step at a time."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He doesn't see you. You slow down anyway.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   }
   }
  ]
 }

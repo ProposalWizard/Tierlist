@@ -23,6 +23,9 @@
    "clubApps<=12"
   ]
  },
+ "shape": {
+  "kind": "slow-burn"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -110,6 +113,7 @@
   {
    "id": "fx-1-carpark",
    "title": "The fox",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fx-1-carpark",
@@ -199,8 +203,7 @@
           "slot": "legend",
           "bond": 6
          }
-        ],
-        "cutscene": "cs-handshake"
+        ]
        }
       ],
       "no": [
@@ -218,8 +221,7 @@
           "tag": "wouldnt-take-pens",
           "strength": 2
          }
-        ],
-        "cutscene": "cs-drive-past"
+        ]
        }
       ]
      }
@@ -238,6 +240,8 @@
   {
    "id": "fx-2-pens",
    "title": "Thursday pens",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 2,
    "after": {
     "beat": "fx-1-carpark",
@@ -504,6 +508,7 @@
   {
    "id": "fx-3-dawn",
    "title": "Dawn in the car park",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "fx-1-carpark",

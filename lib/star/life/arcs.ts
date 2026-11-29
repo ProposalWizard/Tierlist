@@ -31,7 +31,8 @@ import { clubOfId, lifeWeek, meet, personInfo, remember, roleOf, tidy } from "./
 import { fillLine } from "./text";
 import { breakPromise, keepPromise, makePromise, openPromises, promiseDef } from "./promises";
 import { allRuns, arcCode, isPacked, packDone, runIn, unpackRun } from "./arcPack";
-import { ITEM_WORDS, UNLOCK_BY_ID, grantUnlocks, unlockParts } from "./unlocks";
+import { ITEM_WORDS, UNLOCK_BY_ID, grantUnlocks, unlockParts, clubSlug } from "./unlocks";
+import { stampKeys, turnKey } from "./keyItems";
 import { addEcho, bookWrite, tagOfCode } from "./scrapbook";
 import { noteMilestones } from "./milestones";
 import { withSnub } from "./snubs";
@@ -144,7 +145,7 @@ export function arcCtx(c: CareerState, arcId: string, b?: BeatLive | null, facts
 
 export function v2Of(c: CareerState, life: LifeState, run: ArcRun | undefined, b?: BeatLive | null): V2Ctx {
   return {
-    arc: run ? { v: { ...run.v, ...(b?.tv ?? {}) }, k: run.k, club: run.club } : undefined,
+    arc: run ? { v: { ...run.v, ...(b?.tv ?? {}) }, k: run.k, club: run.club, at: run.at } : undefined,
     talk: b ? { mood: b.mood, said: b.said } : undefined,
     activity: b?.activity,
     promise: (id) => (life.promises ?? []).some((p) => p.id === id && p.st !== "broken") || !!b?.made.includes(id),
@@ -641,6 +642,8 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
   const registry = parts.length > 0 && parts.every((x) => !x.includes(":") && UNLOCK_BY_ID.has(x));
   if (registry) {
     const added = grantUnlocks(life, parts);
+    // KEY ITEMS (job S): a key goes in your pocket with when, where and from whom (keyItems.ts)
+    stampKeys(life, added, { week: now, club: clubSlug(c.player.club), giver: b.cast[arc.owner ?? ""] ?? Object.values(b.cast)[0] ?? "" });
     const fw = (x: string) => fillLine(x, c, b.cast, ctx());
     for (const u of added) {
       if (u.id === o.give) {
@@ -659,6 +662,11 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
       ex.got = { what: fw(w[0]), text: fw(w[1]) }; changes.push({ kind: "item", label: fw(w[0]) });
     }
     else if (o.unlock) changes.push({ kind: "item", label: o.unlock.startsWith("trophy:") ? "On the kit room door" : "Unlocked" });
+  }
+  // KEY ITEMS (job S): a story uses a key from your pocket; it opens its thing for good (keyItems.ts)
+  if (o.useKey) {
+    const opened = turnKey(life, o.useKey, { now, club: clubSlug(c.player.club), force: true });
+    if (opened) { ex.unlocked = [...(ex.unlocked ?? []), { name: opened.name, line: opened.line }]; changes.push({ kind: "item", label: `Unlocked · ${opened.name}` }); }
   }
   // The scrapbook (job B): the world remembers it; an echo books a text from someone, seasons on.
   const bw = typeof o.book === "string" ? { tag: o.book } : o.book;

@@ -420,6 +420,88 @@ exactly as before.
 from 16). The soak's careers start at 17 to 20 and play 15 seasons, so the reach pass gives a career
 holding a `last-seasons` story one more season (to 35). A club in Europe in the soak meets two of the
 six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can start there too.
+
+## The story player: `/star-stories-dev` (job Q, 28 Nov 2026)
+
+Harry: "Make it SUPER EASY. We need to be able to play through every story and see every option."
+A grid of every story; one tap plays it start to finish on the real story screens (`StoryScreen`),
+with the story's map under it (`StoryTree`): every element a node, every answer a line, lit as you play.
+
+- `storyPlay.ts`: the test career a story needs (`setupFor` reads its start window and first beat:
+  age, league, club, season, Europe, captain, caps, partner, injury, a derby or an opponent; the story
+  it follows is played first by the dice), what comes next (`nextSteps`: the world's conditions forced,
+  the story's own kept: its values, promises, memories, the scrapbook), and time passing at once
+  (`jumpTo`: season ends tick the clocks, promises come due, no other story starts).
+- `storyMap.ts`: one story → nodes (beat, 3D talk, phone, game screen, mini-game, cut scene, card,
+  invitation, offer, objective, result, ending with its effects as chips) and lines (answers, game
+  results, time). A new kind of element needs a node kind here and a look in `StoryTree.tsx`.
+- `tests/star/storyPlayer.mts`: every playable story reaches an ending by the dice (first and last
+  answers) and its map has an ending. Keep it green when you add a story.
+- `scripts/life/story-play-all.mjs`: the same in a headless browser, on the real screens, 3D on;
+  `scripts/life/story-play-report.mjs` writes `docs/plans/story-play-report.md`.
+- The page never imports the book (Harry, 28 Nov 2026: the Vercel build ran out of memory). The grid reads
+  `public/star/stories/index.json` (`node scripts/life/story-index.mjs`, re-run after stories change; the
+  test fails when it is stale); the player (`app/star-stories-dev/Player.tsx`: engine, book, 3D) loads only
+  when a story is tapped (`next/dynamic`, client only). Keep it that way: never import `arcBook` (or anything
+  that does: `arcs.ts`, `talk.ts`, `StoryPlayer.tsx`) into a page file directly.
+- What the page saves: only on the device (endings and parts seen, stories that broke). Nothing in a career.
+- Story shapes (job L) on the player: a phone story's first call rings first (map node "It rings": Pick up /
+  Let it ring; "back-worse" rings again colder), and an earned beat sits behind a gate (map node "Earned
+  it?": the player asks Earned it / Never earned it; never plays the gate's `else`, `storyPlay.ts unearned`).
+
+### 6b. The season's shape: season-long stories (job J, 28 Nov 2026; `seasonShape.ts`)
+
+Harry, 28 Nov: *"there could also be season long arcs."* A story can wait for a part of the season and read the
+real table, so the same story plays differently top or bottom. Read only, from the real calendar
+(`calendar.ts fixtureDate`) and the real table (`career.league`, sorted like the League screen). Nothing is saved.
+Tests: `tests/star/lifeSeason.mts`. The 12 season stories are written in `scripts/life/season-stories.py`
+(edit there, run it, it writes the JSON, the scrapbook tags and `index.ts`).
+
+**Phases: `phase:<name>`** (a condition word: `start.when`, a beat's `requires`, an outcome's `if`, `{if …}`):
+
+| word | true when | Premier League 2026/27 |
+|---|---|---|
+| `phase:pre-season` | week 1, before your first league game | round 1, before kick-off |
+| `phase:opening-day` | the first league round | round 1 |
+| `phase:autumn` | round 2 to the end of November | rounds 2-13 |
+| `phase:christmas` | 13 December to 2 January (Boxing Day, New Year) | rounds 16-19 |
+| `phase:january` | 3 to 31 January (the window) | rounds 20-25 |
+| `phase:run-in` | the last 8 league rounds, the last day included | rounds 31-38 |
+| `phase:last-day` | the last league round | round 38 |
+| `phase:over` | the league is done (cup finals, play-offs, summer) | 39 on |
+
+A career with no start year reads the season by fraction instead. More than one phase can hold (round 1 is
+pre-season and opening day; the last day is in the run-in).
+
+**The table and the run** (numbers and flags, like `age`):
+`position` (1 = top; 0 = no table) · `teams` · `points` · `gamesLeft` · `gapTop` (points behind the leader, 0 when top) ·
+`lead` (points clear when top) · `gapSafety` (points needed to get out of the drop, 0 when out of it) · `clearOfDrop`
+(points clear of the drop, 0 when in it) · `gapPlayoffs` (points behind the last play-off place) · `form` (points from the
+last 5 league games, 0-15) · `seasonGoals` (your goals this season) · flags `topOfLeague`, `inDropZone`, `inPlayOffs`,
+`inPromotion` (the automatic places). Play-off places: none in the Premier League, 2nd-7th in North/South, else the 4
+after the automatic ones (`playoffs.ts autoPromotionPlaces`).
+
+**`thisSeason`**: the story started this season. Put it on every middle beat (`"requires": ["thisSeason", "phase:christmas"]`)
+so a beat that missed its window never plays a year late.
+
+**In a line: `{season.<key>}`**: `position` ("3rd"), `pos` ("3"), `points`, `gapTop`, `lead`, `gapSafety`, `clearOfDrop`,
+`gapPlayoffs`, `gamesLeft`, `form`, `formLine` ("WWDLW"), `goals`, `teams`, `leader`, `played`. The checker fails any other key.
+
+```json
+{ "id": "kmj-3-tree", "after": { "beat": "kmj-1-pegs", "weeks": [3, 5] }, "requires": ["thisSeason", "phase:christmas"],
+  "event": { "setup": ["Christmas week. {if inDropZone}There's a box under the tree. It's full of his mugs.{/if}{if !inDropZone}He's in a paper hat. \"{season.position}! I'll take it.\"{/if}"] } }
+```
+
+**How a season story is built** (the 12 in the book follow it):
+- `start.when` holds `phase:pre-season || phase:opening-day || phase:autumn` (it must begin before Christmas).
+- Middle beats: `after` the first beat, `requires` `thisSeason` + their phase. A missed one is skipped, never late.
+- The ending beat fires at `season-end` (no `thisSeason`, so it always comes), and its outcomes read the final table
+  (`inDropZone`, `topOfLeague`, `inPromotion` …). Every ending also schedules a short "a season on" beat (`next` +
+  `afterWeeks` [5, 8]: the next pre-season) that reads how it ended with `ended(arc-…:…)`.
+- The soak (`scripts/soak/lifeSoak.mts`) keeps a real table now: your result from its own dice, the others on their own
+  seeds, fresh each season, so phases and positions read a real season.
+- The `season-end` moment must fire before the career rolls on to the next season (the table is still the final one).
+
 ## Places and things a story builds (job N, 28 Nov 2026)
 
 - **Story places.** A beat's `place` word picks a walk-around 3D place when this job built one
@@ -434,3 +516,38 @@ six European clubs (weeks 8/26 and 14/32), so `europe && opponent:<club>` can st
   hundred-balls corner (given by its ending, free), the cage pitch (£250,000, legends-boots), your mural
   (£40,000, the-wall's mural ending). To add one: an unlock in `unlocks.ts`, a row in `BUILDS`, and a place.
 - Test page: /star-life-dev, "Story places and builds".
+
+## Key items (job S, 28 Nov 2026)
+
+Harry, 28 Nov: *"the club legend gives you a key to the club room that unlocks a year later, and you still had it
+as a 'key item', a bit like Ocarina of Time."* Code: `keyItems.ts`. Test: `tests/star/lifeKeys.mts`.
+
+- **A key item is an unlock of kind `key`** (`unlocks.ts`). Give it with `"give"` like any item. It goes in your
+  POCKET for good: its code in `life.ul` (never trimmed) and a stamp in `life.ki` (`code~week~club~giver~u|-`:
+  when it came, the club it came at, who gave it, used yet; about 40 bytes a key).
+- **It opens something later, only when its condition is met** (`KEY_ITEMS`, `needs`): whole `seasons` since it
+  came, `atClub` (only at the club it came at), `giver` (only while the one who gave it is still in your life, not
+  forgotten by the people cap), `unlock` (another unlock first). Until then it waits in the pocket.
+- **Three ways it opens** (`by`):
+  - `story`: a story waits on `keyReady(<key>)` in its `start.when`, offers a reply that `requires`
+    `has(<key>)` ("Show him the key"), and its outcome says `"useKey": "<key>"`: the key's `opens` unlock is
+    granted and the key is marked used (the ending card says "Unlocked · …").
+  - `place`: a thing in a 3D story place takes it (Den's ball bag in his garden corner: tap the bag).
+  - `pocket`: the pocket's own button when it is ready; a story moment plays in 3D (`storyStage.ts MOMENTS`).
+- **Words:** `has(<key>)` (you hold it), `keyReady(<key>)` (held, not used, its condition met).
+- **The checker fails** (`validateArcs.ts keyItemProblems`): a key with no `KEY_ITEMS` row (every key must open
+  something), a key no story gives, a story opener that never reads `has(<key>)`/`keyReady(<key>)` or never
+  uses it, a `useKey` on something that is not a key or in a story that never checks it, `unlock` of a key (give
+  it), and a place or pocket opener whose place or moment does not exist.
+- **The pocket** (`components/star/life/KeyItemsPocket.tsx`, on the People page: 🗝 Key items): the chosen key
+  turns in 3D (`lib/star/world3d/keyItems3d.ts`, code-built, real size), its name, a hint of what it might be
+  for (never the answer), and where it stands.
+
+| Key | Given by | Waits for | Opens |
+|---|---|---|---|
+| `item-brass-key` An old brass key | On commentary, his last day (`his-last-commentary`, `he-changed-his-tune`) | a season, the same club, the legend remembered | the story *The old club room* → `old-club-room`, a walk-in 3D room (`storyPlaces/legendsRoom.ts`) |
+| `item-dens-ball-bag` The kit man's ball bag | A hundred balls in the dark (`took-the-bag…`) | the garden corner (`hundred-balls-corner`) | tap the bag in the corner → his hundred as a drill on the real match engine (`drill-dens-hundred`) |
+| `item-stopped-watch` The stopped watch | The stopped watch (`the-watch`; that ending no longer opens the lounge by itself) | a season, the same club, the legend remembered | the pocket: "Wear it to the match" → the moment at the lounge door → `legends-lounge` |
+
+Test page: /star-life-dev, "Key items" (`?keys=fresh|ready|used`, `&pocket=<key>`, `&keyplace=<room>`,
+`&keystory=1`, `?keymoment=key|watch`). Stills: `scripts/life/key-items-shots.mjs` → `docs/plans/story-world-shots/S-*.webp`.

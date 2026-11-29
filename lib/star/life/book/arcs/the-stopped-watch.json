@@ -26,6 +26,9 @@
    "age>=20"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -113,6 +116,7 @@
   {
    "id": "sw-1-corridor",
    "title": "The corridor",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-sw-1-corridor",
@@ -263,6 +267,7 @@
   {
    "id": "sw-2-tea",
    "title": "Tea in the lounge",
+   "stage": "3d",
    "after": {
     "beat": "sw-1-corridor",
     "weeks": [
@@ -338,6 +343,7 @@
   {
    "id": "sw-3-minute",
    "title": "The twenty-third minute",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "sw-1-corridor",
@@ -507,6 +513,7 @@
   {
    "id": "sw-4-lad",
    "title": "The academy lad",
+   "stage": "phone",
    "n": 3,
    "after": {
     "beat": "sw-3-minute",
@@ -622,7 +629,6 @@
         "arc": {
          "end": "the-watch"
         },
-        "unlock": "legends-lounge",
         "give": "item-stopped-watch",
         "cutscene": "cs-canteen"
        },
@@ -649,7 +655,6 @@
         "arc": {
          "end": "the-watch"
         },
-        "unlock": "legends-lounge",
         "give": "item-stopped-watch",
         "cutscene": "cs-canteen"
        }

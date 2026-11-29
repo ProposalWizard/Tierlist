@@ -25,6 +25,10 @@
    "age>=18"
   ]
  },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.5
+ },
  "cast": [
   {
    "slot": "legend",
@@ -110,6 +114,7 @@
   {
    "id": "cd-1-floor",
    "title": "The canteen floor",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-cd-1-floor",
@@ -263,11 +268,13 @@
      }
     ]
    },
-   "hint": "You've scored. The canteen wants a dance"
+   "hint": "You've scored. The canteen wants a dance",
+   "cutscene": "cs-canteen"
   },
   {
    "id": "cd-2-class",
    "title": "The class",
+   "stage": "3d",
    "after": {
     "beat": "cd-1-floor",
     "weeks": [
@@ -350,6 +357,7 @@
   {
    "id": "cd-3-derby",
    "title": "The booking",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "cd-1-floor",
@@ -465,6 +473,7 @@
   {
    "id": "cd-4-photo",
    "title": "The photo",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "cd-1-floor",

@@ -5,6 +5,7 @@
 import type { CareerState } from "../types";
 import { personInfo } from "./people";
 import { holds, type CondCtx } from "./cond";
+import { seasonWord } from "./seasonShape";
 
 export const PLACEHOLDER_KEYS = ["name", "short", "age", "outlet", "club", "position", "initial", "signoff", "from"] as const;
 export const YOU_KEYS = ["name", "short", "club", "number", "horse", "age"] as const;
@@ -21,6 +22,8 @@ export function fillLine(src: string, c: CareerState, cast: Record<string, strin
     // Events v2: what the story keeps and the game just played.
     if (slot === "arc") { const v = ctx.v2?.arc?.v[key]; return v === undefined ? all : String(v); }
     if (slot === "activity") { const a = ctx.v2?.activity as unknown as Record<string, number> | undefined; return a && a[key] !== undefined ? String(a[key]) : all; }
+    // The season's shape (job J): {season.position} "3rd", {season.gapTop}, {season.gamesLeft} …
+    if (slot === "season") return seasonWord(c, key) ?? all;
     if (slot === "you") {
       const p = c.player;
       if (key === "name") return `${p.firstName} ${p.lastName}`;

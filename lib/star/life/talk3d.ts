@@ -9,8 +9,8 @@
  *
  * Who he looks like: the cut-scene casting (casting.ts castAll) from his role and HIS OWN id, so the
  * same person looks the same in every story. Limits today, listed in docs/plans/TALK_3D_PLAN.md:
- *  - there are no women's bodies in 3D yet, so a woman's beat (your mum, your partner, the physio,
- *    the reporter …) keeps its 2D still (`talk3dFor` returns null);
+ *  - a woman (your mum, your partner, the physio, the reporter …: life/women.ts) is cast as a woman in 3D
+ *    (job U: castAll + the people layer build her from lib/star/people/women*.ts);
  *  - his pool look (pool.ts `look`, e.g. Den's "trk-old-physio") is not used: castAll picks from the
  *    role's presets by his id;
  *  - only where the director has a set that IS the place (places.ts): elsewhere the beat is drawn
@@ -21,13 +21,25 @@ import type { CastMember, CareerContext, CutsceneScript, LocationId, MoodId, Rol
 import { kitsOf } from "../kits";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "../playerIdentity";
 import { personInfo, roleOf } from "./people";
+import { herCast, herLook } from "./women";
+import { WOMAN_HEIGHT } from "../people/women";
 import { placeFor } from "./places";
 import { compose } from "../cutscene/generate";
 import { handshake } from "../cutscene/beats";
 import { cinematograph } from "../cutscene/cinema";
 
-/** Life roles that are women in the book today (no 3D body yet). */
-export const NO_3D_BODY = new Set(["mum", "partner", "sister", "physio", "reporter", "kidfan", "neighbour", "broadsheet"]);
+/** Life roles with no 3D body. Empty since job U (28 Nov 2026): the women are cast as women in 3D
+ *  (life/women.ts herCast). Kept as the one switch LivePlace3D and the story rooms read. */
+export const NO_3D_BODY = new Set<string>([]);
+
+/** A woman's talk in a place whose own 3D builds only men (your house, the world kit's rooms: other chats'
+ *  files): the director's set that is that place, so she stands there as herself. */
+export function herSetFor(place: string): { location: LocationId; mood: MoodId } | null {
+  const a = placeFor(place).def.area;
+  if (a?.kind === "home") return /door|driveway|hall/.test(place) ? { location: "front-door", mood: "golden-hour" } : /garden/.test(place) ? { location: "garden", mood: "golden-hour" } : { location: "lounge", mood: "interior-warm" };
+  if (a?.kind === "world") return a.place === "canteen" ? { location: "canteen", mood: "interior-warm" } : a.place === "compound" ? { location: "training-ground", mood: "golden-hour" } : null;
+  return null;
+}
 
 /** The cut-scene role a life person is cast as (his clothes and preset pool). */
 export function castRoleFor(lifeRole: string): Role {
@@ -139,11 +151,12 @@ export function talk3dFor(c: CareerState, personId: string, place: string, mode:
   if (mode !== "talk") {
     const set = setFor(place);
     if (!set) return null;
-    return soloScript(c, set, mode, personId, castRoleFor(lifeRole), personInfo(c, personId)?.short ?? "");
+    return soloScript(c, set, mode, personId, castRoleFor(lifeRole), personInfo(c, personId)?.short ?? "", mode === "solo" ? herCast(c, personId) : null, mode === "solo" ? herHeight(c, personId) : 1);
   }
   const info = personInfo(c, personId);
   const role = castRoleFor(lifeRole);
-  const set = setFor(place);
+  const her = herCast(c, personId);
+  const set = setFor(place) ?? (her ? herSetFor(place) : null);
   if (!set) return null;
   const { location, mood } = set;
   const [youAt, himAt] = SPOTS[location];
@@ -155,7 +168,7 @@ export function talk3dFor(c: CareerState, personId: string, place: string, mode:
   const I = from ? 4.2 : 0;
   const cast: CastMember[] = [
     { id: "you", role: "you", mark: youAt, face: O },
-    { id: O, role, mark: from ? from[0] : himAt, face: "you" },
+    { id: O, role, mark: from ? from[0] : himAt, face: "you", ...(her ? { look: her } : {}) },
   ];
   const boss = role === "manager" || role === "chairman" || role === "agent";
   const cams = talkCameras(youAt, himAt, from?.[0]);
@@ -232,8 +245,14 @@ export function demoHandshake(talk: Talk3D): CutsceneScript {
   return { id: "demo-handshake", title: "The handshake", duration: c.duration + 0.6, set: talk.script.set, cast: [], props: c.props, tracks: [...c.tracks, ...cams], beats: c.beats, seed: 3 };
 }
 
+/** Her height over the men's (1.83 m), for a camera framed on a man's head; 1 for a man. */
+function herHeight(c: CareerState, id: string): number {
+  const l = herLook(c, id);
+  return l ? WOMAN_HEIGHT[l.woman] / 1.83 : 1;
+}
+
 /** One person in the place: him on his end of a video call ("solo"), or you with your phone ("alone"). */
-function soloScript(c: CareerState, set: { location: LocationId; mood: MoodId }, mode: "solo" | "alone", personId: string, role: Role, name: string): Talk3D {
+function soloScript(c: CareerState, set: { location: LocationId; mood: MoodId }, mode: "solo" | "alone", personId: string, role: Role, name: string, her: CastMember["look"] | null = null, k = 1): Talk3D {
   const [youAt, himAt] = SPOTS[set.location];
   const H = TALK3D_HALF, D = 2 * H;
   const id = mode === "solo" ? personId : "you";
@@ -242,8 +261,9 @@ function soloScript(c: CareerState, set: { location: LocationId; mood: MoodId },
   // the phone's camera a couple of metres off, at head height, so his head and shoulders fill the
   // upright frame (from the other spot, 1.1 m away and long-lensed, it filled the phone with his shirt)
   const dx = from[0] - at[0], dz = from[2] - at[2], len = Math.hypot(dx, dz) || 1, back = 1.9;
-  const cam = { pos: [at[0] + (dx / len) * back, 1.6, at[2] + (dz / len) * back] as Vec3, look: [at[0], 1.5, at[2]] as Vec3, lens: 30 };
-  const cast: CastMember[] = [{ id, role: mode === "solo" ? role : "you", mark: at, face: Math.atan2(from[0] - at[0], from[2] - at[2]) * (180 / Math.PI) }];
+  // (a woman is shorter than the men's 1.83 m: the camera comes down with her, k = her height / 1.83)
+  const cam = { pos: [at[0] + (dx / len) * back, 1.6 * k, at[2] + (dz / len) * back] as Vec3, look: [at[0], 1.5 * k, at[2]] as Vec3, lens: 30 };
+  const cast: CastMember[] = [{ id, role: mode === "solo" ? role : "you", mark: at, face: Math.atan2(from[0] - at[0], from[2] - at[2]) * (180 / Math.PI), ...(her ? { look: her } : {}) }];
   const tracks: Track[] = [
     { type: "clip", actor: id, at: 0, clip: mode === "solo" ? "talk" : "idle", loop: true },
     ...(mode === "solo" ? [{ type: "speak", actor: id, at: 0.3, dur: D - 0.6 } as Track, { type: "face", actor: id, at: 0, expression: "talking", amount: 0.6 } as Track]

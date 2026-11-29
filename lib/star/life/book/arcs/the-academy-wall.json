@@ -23,6 +23,9 @@
    "age<=21"
   ]
  },
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -108,6 +111,7 @@
   {
    "id": "aw-1-wall",
    "title": "The wall",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-aw-1-wall",
@@ -229,6 +233,7 @@
   {
    "id": "aw-2-tuesday",
    "title": "Tuesday night",
+   "stage": "3d",
    "after": {
     "beat": "aw-1-wall",
     "weeks": [
@@ -308,6 +313,7 @@
   {
    "id": "aw-3-kid",
    "title": "The small lad",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "aw-1-wall",
@@ -424,6 +430,7 @@
   {
    "id": "aw-4-names",
    "title": "New names",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "aw-1-wall",

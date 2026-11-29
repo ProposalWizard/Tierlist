@@ -629,6 +629,41 @@ export const ADMIN_GUIDES = {
     needs: ["The phone beats (texts, calls, FaceTime, posts) never need 3D: without it the phone is the same, over a soft picture of where you are (lib/star/life/phoneScene.ts picks the kind; components/star/life/StoryPhone.tsx draws it; tests/star/lifePhone.mts). A phone that runs 3D; without it a beat shows no picture. Women have no 3D body yet: their place is 3D, without her. Some places have no 3D room yet (the kit room, a pub, a hotel…): no picture (docs/plans/TALK_3D_PLAN.md)."],
     dev: "app/star-talk3d-dev/page.tsx; places lib/star/life/places.ts (+ tests/star/lifePlaces.mts); the 3D talk lib/star/life/talk3d.ts (a script for the cut-scene director, imported not edited; withCutScene is the hand-over) and components/star/life/TalkWorld3D.tsx; the office: components/star/Office3D.tsx (read-only); every place in 3D LivePlace3D.tsx (Home3D, the world kit's compound/canteen/reception/gym, Drive3D, all read-only); video calls VideoCall.tsx; the story phone (texts, calls, FaceTime, posts on the 3D phone in your hand, job P) StoryPhone.tsx + lib/star/life/phoneScene.ts; screens GameScreens.tsx; wired in StoryPlayer.tsx. Stills: scripts/life/talk3d-shots.mjs, phone stills scripts/life/phone/phone-shots.mjs. Plan: docs/plans/TALK_3D_PLAN.md.",
   },
+  "/star-stories-dev": {
+    title: "Stories",
+    what: "Every story in the book, playable start to finish on the game's own story screens, with a map of the whole story that lights up as you play. Tap a story and it plays: no settings first. Stories stay off in the real game.",
+    buttons: [
+      { group: "The grid", items: [
+        ["Search stories", "Finds a story by its title, its words, its club or its id."],
+        ["Every tier / Every stage / Every club / Every shape", "Shows only one tier (the colour on the card's edge), one stage of a career, one club, or one story shape."],
+        ["New tonight", "Only the stories that came into the game on the newest day."],
+        ["Has a game / Has a cut scene", "Only stories with a mini-game, or with at least one cut scene."],
+        ["No ending seen", "Only stories you have not finished yet on this phone."],
+        ["Broke", "Only stories that broke on this phone (a red dot: it crashed or stopped; an amber dot: a note, like a 3D place with no picture)."],
+        ["A story card", "Plays it. The icons say what is in it (⚽ game, 🎬 cut scene, 📱 phone, 🧍 3D talk). 🏁 2/4 is the endings you have seen of all its endings."],
+      ] },
+      { group: "Playing a story", items: [
+        ["The scene (top)", "The real story screens: the 3D talk in its place, the phone, the tactics board, team sheet and contract, mini-games (they fill the screen), cut scenes, letters and invitations. Answer as in the game."],
+        ["The map (bottom)", "The whole story as a tree: every beat, talk, phone, game screen, mini-game, cut scene, result and ending as a node (endings show what they change). Lines are answers. Your path lights up gold as you play; at a choice the answers split out in colour with their words. Green ticks are parts you played before. Tap any node to play from there; tap a played one to go back to it. Pinch or ＋ － to zoom, ⤢ to fit."],
+        ["The time card", "Between beats: \"Three weeks later →\" / \"Next season →\" goes there at once. \"Or\" lists the other things that could come next (a side beat, a repeat, letting an offer pass, an objective met or missed)."],
+        ["←", "Back to the grid."],
+        ["↻", "Plays the story again from the start in the same test career."],
+        ["↶ Back one", "Goes back to your last answer so you can pick a different one."],
+        ["⑂ Others", "Every answer at the last choice (or here): its words, where it goes, its cut scene, what it changes. \"Play this one →\" plays it; \"↩ Come back to where you were\" returns."],
+        ["▶ Walk", "The story plays itself with the first answer each time (games by the dice). Press again to stop."],
+        ["⁂ Every", "Plays every branch one after another: each answer at least once, going back to the last answer not tried yet, until there are none."],
+        ["⇥ Beats", "Jump straight to any beat of the story."],
+        ["≡ Log", "What each answer changed: bars, people, memories, the scrapbook, unlocks, items, promises; and the time that passed."],
+        ["⚙ Career", "The test career the story plays in, made to suit it (league, club, age, season, caps, fame, Europe, captain, a partner, an injury). Change any of it and press Restart with these."],
+        ["⇕ / 🗺 / ▣", "Bigger scene, just the map, or both."],
+        ["This broke here", "A screen that crashed or a story that stopped shows which part (its id) and why, instead of a blank screen. Skip on, go back one answer, or leave."],
+      ] },
+    ],
+    saving: ["Only on this phone: which endings and parts of each story you have seen, and which stories broke. Nothing reaches a career or the database."],
+    inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
+    needs: ["A phone that runs 3D for the 3D talks; without it a talk shows no picture and the map notes it."],
+    dev: "app/star-stories-dev/page.tsx (the grid only: reads public/star/stories/index.json from scripts/life/story-index.mjs, never the book) and Player.tsx (loaded when a story is tapped, next/dynamic, client only); rules lib/star/life/storyPlay.ts (the test career for a story, what comes next, time jumps; test tests/star/storyPlayer.mts); the map lib/star/life/storyMap.ts + components/star/life/StoryTree.tsx; screens from StoryPlayer.tsx (StoryScreen, useStory); \"New tonight\" from git in the same index; headless run of every story scripts/life/story-play-all.mjs (window.__sp), report docs/plans/story-play-report.md.",
+  },
   "/star-life-dev": {
     title: "Living world",
     what: "Phase 1 of the living world on a sample career: every person remembers what you did, events fire for a reason and come back later, and you can spend time with team-mates. Off in the real game until Harry says.",
@@ -709,6 +744,15 @@ export const ADMIN_GUIDES = {
         ["Five-a-side", "Two halves of three chances each at the leisure centre cage, on the real match engine trimmed to five a side (no penalty box). The other goals are rolled. The goal is still full size: a smaller goal needs a new engine dial."],
         ["✕ Stop / 🎲 Roll", "Stop is a real result (the story's own line). Roll plays it by the dice instead, as a device that cannot run the game would."],
         ["URL", "?story=<arc id> starts a story, &beat=<beat id> opens that beat (e.g. ?story=arc-the-race&beat=rce-1-race)."],
+      ] },
+      { group: "Key items (job S)", items: [
+        ["🗝 Open the pocket", "Your key items: the one you pick turns in 3D at the top, with a hint of what it might be for (never the answer) and where it stands: in your pocket, it fits something now, or used. Also on the People page (🗝 Key items)."],
+        ["Give a key", "Puts that key item in the pocket as its story would (the brass key from On commentary, the ball bag from A hundred balls in the dark, the stopped watch). +1 season moves the career a season on, so a key's wait can pass."],
+        ["Story: the old club room", "Opens the story the brass key belongs to: \"Show him the key\" only shows when you hold it; using it opens the old club room for good."],
+        ["Moment: the key turns / the watch at the door", "The moment a key opens its room, played in 3D in the room as it was before. The room is unlocked as the door goes in (or the plate goes on your chair)."],
+        ["The garden corner (tap the bag)", "Den's corner in your garden. Tap the ball bag: with the bag in your pocket, his hundred opens as a drill on the real match engine."],
+        ["Walk in", "Once unlocked: walk round the old club room or the legends' lounge."],
+        ["URL", "?keys=fresh|ready|used gives all three keys (just now, a season ago, already used); &pocket=<key id> opens the pocket on one (&still=1 holds the 3D); ?keymoment=key|watch plays a key's moment."],
       ] },
       { group: "A moment, now", items: [
         ["After a match … Season end", "Asks the director at that one moment. It may say nothing happened: that is the rules working (budget, cooldowns, a reason to fire)."],
@@ -1548,6 +1592,54 @@ export const ADMIN_GUIDES = {
       "Nothing: tester_access.sql has been run (5 Oct 2026).",
     ],
     dev: "app/admin/testers/ · app/api/admin/testers/route.ts · app/tester/[code]/ · app/api/tester/claim/route.ts · lib/testerLinks.ts · lib/roles.ts · lib/admin.ts (roleOf, isTester) · lib/useIsAdmin.ts (useIsTester) · components/TesterOnly.tsx · lib/star/godMode.ts",
+  },
+
+  "/admin/launch": {
+    title: "Launch",
+    what: "The one switch for the launch (Live, Coming soon, Closed beta, Open beta). Only Road to the Golden Ball is ever locked; the other games stay open. Admins and testers can always play.",
+    buttons: [
+      { group: "The switch", items: [
+        ["Live / Coming soon / Closed beta / Open beta", "Tap one to move the whole site to it. It asks first. The one with the green ring and \"On\" is the position now. Each card says what the home page and the game do in that position."],
+      ] },
+      { group: "The beta queue", items: [
+        ["In the queue / Let in / Founding Players / Want news", "How many accounts are waiting, how many have been let in, how many are Founding Players (the first 100 let in), and how many ticked \"Also send me Knowitball news\"."],
+        ["Wave size", "How many people the next wave lets in. 25 to start."],
+        ["Open next wave (N)", "Lets the next N people in the queue in at once. It asks first. They can play straight away, and they get an email and a \"You're in!\" notice on the site."],
+        ["Next in line", "The ten people the next wave would let in, in order, with any places they gained from friends."],
+        ["Waves opened", "Every wave so far: its number, how many it let in, and when."],
+      ] },
+      { group: "Beta codes", items: [
+        ["Who it's for (e.g. creator: X)", "A short note so you remember who the codes went to. Only admins see it."],
+        ["How many codes", "The number box next to it: how many codes to make at once (up to 200)."],
+        ["Make codes", "Makes that many one-use codes and shows them in a green box."],
+        ["Copy all", "Copies the codes you just made, one per line."],
+        ["Copy", "Copies one code."],
+        ["Switch off / Switch on", "A switched-off code stops working. Someone already let in with it stays in."],
+        ["Ready / Used / Off (tag)", "Ready = not used yet. Used = it has had all its uses. Off = switched off."],
+      ] },
+    ],
+    saving: [
+      "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button.",
+      "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
+      "The queue: shared, at once, in the Supabase tables beta_queue (one row per account) and beta_waves (one row per wave). Opening a wave can't be undone from this page.",
+      "Codes: shared, at once, in the Supabase table beta_codes.",
+      "Letting people in (a wave or a code) also sends each of them an email (needs RESEND_API_KEY in Vercel; without it no email goes and the green line says so), a Discord DM and the Beta role if they linked Discord, and for a wave one post in #announcements.",
+    ],
+    inGame: [
+      "Home page: Live and Open beta say Play now. Coming soon says Coming soon; Closed beta says Get your beta code. Both of those go to /beta and show the beta sign-up on phones too.",
+      "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees a friendly lock screen with a link to /beta.",
+      "/beta: signed out, \"Sign in with Google to join the queue\" (the email box is underneath as a fallback). Signed in: \"You're number N\", your invite link, \"Have a beta code?\", and once let in \"You're in! Play now\".",
+      "Someone just let in sees a green \"You're in the beta!\" notice once, on any page of the site.",
+      "Discord: /link connects a player's Discord to their account (a one-time link to /beta/link). /code shows their place, or \"You're in!\"; /code CODE uses a beta code. Linked players get the Beta role (and Founding Player) when they're let in.",
+    ],
+    needs: [
+      "supabase/migrations/site_settings.sql must be run (PENDING). Until then the page shows a red line, the switch can't move, and the site uses the Vercel setting NEXT_PUBLIC_LAUNCH_MODE, or Live when that is unset.",
+      "supabase/migrations/beta_queue.sql must be run (PENDING). Until then /beta only keeps emails, and in Closed beta only admins and testers can play.",
+      "supabase/migrations/beta_codes.sql must be run after it (PENDING). Until then codes can't be made or used.",
+      "Email: RESEND_API_KEY (a secret) and the knowitball.co.uk domain checked in Resend. BETA_EMAIL_FROM is optional (default Knowitball <beta@knowitball.co.uk>).",
+      "Discord: supabase/migrations/discord_links.sql (PENDING), DISCORD_BOT_TOKEN and DISCORD_LINK_SECRET (both secrets) in Vercel, and the bot's Interactions Endpoint URL set to knowitball.co.uk/api/discord/interactions after the deploy. Without them /link and /code say they aren't ready, and nobody gets DMs or roles.",
+    ],
+    dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
   },
 
   "/admin/app-plan": {
@@ -2463,6 +2555,23 @@ export const ADMIN_GUIDES = {
       "To take the whole feature out of a phone: set Animations to Old.",
     ],
     dev: "app/star-animations-dev/page.tsx · lib/star/animGallery.ts (draws one frame) · lib/star/actionAnim.ts (the poses) · lib/star/animDials.ts (dials + switches, key star-anim-dials) · Match feel: lib/star/matchFeel.ts (switch key star-match-feel, dials key star-feel-dials), lib/star/matchFeelDraw.ts (the drawing), components/star/FeelPreview.tsx (the Feel card), sounds in lib/star/matchSound.ts · lib/star/animLook.ts (always New since 12 Oct 2026) · lib/star/actionAnimDraw.ts (the flash) · lib/star/keeperSaveKinds.ts · components/star/Sprite3dSheet.tsx + lib/star/sprite3dAnim.ts (the 3D clips: public/star/sprites/atlas-1.webp, baked by tools/sprites/new/). Strips are painted once and stepped with CSS: no animation loop, so the one-engine guard has nothing to flag.",
+  },
+  "/star-people-women-dev": {
+    title: "Women in 3D",
+    what: "The women's 3D bodies (job M): three bodies (a woman, a fuller older woman, a girl) on the same skeleton as the men, so every walk, sit, talk, nod, hug and handshake plays on them. Eight women of different ages and roles are dressed for their jobs and drawn by the game's own 3D look. A test page: nobody in the game uses them yet.",
+    buttons: [
+      { items: [
+        ["Line-up", "The eight women side by side at their real heights, with a man (1.83 m) at the end for scale. The number under each is her age."],
+        ["Cards", "The same eight, one card each, big enough to judge the clothes and hair. Each card says who she is and her hairstyle."],
+        ["Faces", "The eight faces close up: the drawn face, lashes, brows, lips, no beard."],
+        ["Walk", "Four women on the same walk: two from the side, two from the front."],
+        ["Sit", "Three women sitting, each on a bench made to her own seat height."],
+        ["Talk", "Two women facing each other: one talks, the other nods."],
+      ] },
+    ],
+    saving: ["Nothing here is saved."],
+    inGame: ["Nowhere yet. The stories that need a woman (mum, partner, physio, reporter, the canteen, a young fan) still show a 2D picture, and stories are switched off."],
+    dev: "app/star-people-women-dev/page.tsx · lib/star/people/{women,women3d,womenWear,womenLandmarks}.ts · tools/women3d/ (build_women.mjs, build_hair_women.py, build.sh, README.md) · files public/star/women3d/, public/star/people3d/hair/hair-w*.glb · ?shot=lineup|cards|faces|walk|sit|talk&t=<seconds> · window.__women.frame(t)",
   },
   "/star-people-dev": {
     title: "Cut-scene people",
@@ -3506,13 +3615,13 @@ export const ADMIN_GUIDES = {
       "A chat can also post: it uploads the video and queues it the same way (scripts/publish/post.mjs).",
       "While a post is on its way the page checks every 10 seconds (a minute otherwise). A check that gets no answer for 20 seconds stops and says so, then tries again.",
     ],
-    inGame: ["Nowhere. This posts our own videos to our own accounts."],
+    inGame: ["Nowhere. This posts our own videos to our own accounts.", "Knowitball space only (Harry, 28 Nov 2026): when a YouTube upload goes live and public, its link is also posted in the Knowitball Discord's #youtube channel (needs DISCORD_VIDEO_WEBHOOK or DISCORD_BOT_TOKEN in Vercel; without them nothing is posted). Football and Content posts are never posted to Discord."],
     needs: [
       "The database tables and timer: run supabase/migrations/publishing.sql once (with the cron secret pasted in). Without it the page says the tables are missing.",
       "Vercel settings: PUBLISH_TOKEN_KEY, PUBLISH_CRON_SECRET, PUBLISH_AGENT_TOKEN, META_APP_ID, META_APP_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, plus video storage: Mikey's own (PUBLISH_R2_ACCOUNT_ID, PUBLISH_R2_BUCKET, PUBLISH_R2_ACCESS_KEY_ID, PUBLISH_R2_SECRET_ACCESS_KEY, and a CORS rule on the bucket allowing knowitball.co.uk to PUT) or the team's four R2 settings. PUBLISH_OWNER_EMAIL locks the page to its owner. The page lists any that are missing.",
       "Until Google approves our YouTube audit, YouTube keeps every video posted from here private. Instagram must be a Professional account linked to the Facebook Page.",
     ],
-    dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
+    dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types,discordVideo}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
   },
 
   "/admin/marketing/library": {
