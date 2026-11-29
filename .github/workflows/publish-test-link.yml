@@ -2,8 +2,9 @@
 # current game always"). It packs the game, builds the app's files and sends only what
 # changed to the test bucket. Linux runner: about 10 minutes (an estimate, not yet measured),
 # normal (1x) minutes, so nowhere near the cost of a Mac build.
-# NOT on every push (Harry, 29 Nov 2026: worried about using up Actions minutes): once a night
-# and by hand. Three people merging all day would otherwise be 10-20 runs a day.
+# THE MAIN WAY is a Claude session ("publish the test link": pack, build, node mobile/scripts/publish-r2.mjs;
+# brain/fact/FACT-UI-027.md). This workflow is the FALLBACK, by hand only (Harry, 29 Nov 2026:
+# he already uses Actions minutes a lot). No schedule, no push trigger.
 #
 # One-time setup (Harry): GitHub repo -> Settings -> Secrets and variables -> Actions ->
 # New repository secret, four times:
@@ -13,8 +14,6 @@
 name: Publish test link
 
 on:
-  schedule:
-    - cron: "17 3 * * *"   # 03:17 UTC every night
   workflow_dispatch:
 
 concurrency:
