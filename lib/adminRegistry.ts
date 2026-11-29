@@ -118,6 +118,8 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/research", "Research", "Every research write-up we have made, one card each", "studio", "research", "Harry", "live", "none", "team"),
   P("/admin/scene-generator", "Scene generator", "A game moment in, a cut scene out: its recipe, Good/Bad, keep it, and when it would play", "studio", "studio", "Harry", "live", "shared", "team"),
   P("/admin/testers", "Tester access", "Tester links, remove testers", "studio", "studio", "Harry", "live", "shared", "admin"),
+  // The closed beta (Harry, 28 Nov 2026): the launch switch, the queue, waves and codes.
+  P("/admin/launch", "Launch", "The launch switch (live, coming soon, closed beta, open beta), the beta queue, waves and codes", "studio", "studio", "Harry", "live", "shared", "admin"),
   P("/admin/xp", "Site XP rewards", "Level-up rewards across the whole site (frames, titles)", "site", "site", "Harry", "live", "shared", "admin"),
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),
@@ -135,6 +137,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/star-awards-night-dev", "Season awards night", "The awards read out in a small 3D hall, made-up results", "rbd", "career", "Leo", "live", "none", "team"),
   P("/star-relgames-dev", "Relationship games", "Play the boss, team-mate and fan mini-games", "rbd", "career", "Mikey", "live", "none", "team"),
   P("/star-talk3d-dev", "Story talks in 3D", "Story beats face to face in 3D, on the phone, and on the gaffer's tactics board (off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
+  P("/star-stories-dev", "Stories", "Play any story start to finish: every element, every answer, its map (off in the game)", "rbd", "career", "Harry", "live", "browser", "team"),
   P("/star-life-dev", "Living world", "People who remember, events with weight, time with team-mates (phase 1, off in the game)", "rbd", "career", "Harry", "live", "none", "team"),
   P("/star-goals-gallery-dev", "Career goals", "Stats → Goals with a made-up career; Hall of Fame best goals", "rbd", "career", "Leo", "live", "browser", "team"),
   P("/star-aerials-dev", "Headers and volleys", "Five ways to hit a header or volley, side by side on the real match; force any aerial move", "rbd", "chances", "Harry", "live", "none", "team"),
@@ -327,7 +330,7 @@ export const TEST_PAGES = new Set<string>([
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev",
   "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-shootout-dev", "/star-weather-dev", "/star-live-chances-dev",
   "/star-store-dev", "/star-wallet-dev", "/star-sim90-dev", "/star-radar-dev", "/star-relgames-dev", "/star-retirement-dev", "/star-awards-night-dev",
-  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev",
+  "/star-animations-dev", "/star-fiveaside-dev", "/star-pc-match-dev", "/star-life-dev", "/star-talk3d-dev", "/star-stories-dev",
 ]);
 export const isTestPage = (url: string) => TEST_PAGES.has(url);
 

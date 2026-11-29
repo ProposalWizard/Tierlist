@@ -67,8 +67,13 @@ export default function CutsceneDirector({ style, clean }: { style: StyleId; cle
     setInited(true);
   }, []);
 
+  // test pages only: ?her=mum (any women.ts role) casts a story scene's other person as a woman (job U's stills)
+  const herRole = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("her") : null;
   const script: CutsceneScript = useMemo(
-    () => (mode === "fixture" ? (FIXTURES[fixture] ?? TEST_SCENES[fixture] ?? STORY_SCENES[fixture] ?? HANDOVER_DEMOS[fixture])() : generateScript(ev, seed)),
+    () => {
+      const s = mode === "fixture" ? (FIXTURES[fixture] ?? TEST_SCENES[fixture] ?? STORY_SCENES[fixture] ?? HANDOVER_DEMOS[fixture])() : generateScript(ev, seed);
+      return herRole ? { ...s, cast: s.cast.map((m) => (m.id === "other" ? { ...m, look: { ...(m.look ?? {}), female: true, womanRole: herRole, personId: `test:${herRole}` } } : m)) } : s;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mode, fixture, gen, seed],
   );

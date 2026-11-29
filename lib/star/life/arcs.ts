@@ -150,7 +150,7 @@ export function arcCtx(c: CareerState, arcId: string, b?: BeatLive | null, facts
 
 export function v2Of(c: CareerState, life: LifeState, run: ArcRun | undefined, b?: BeatLive | null): V2Ctx {
   return {
-    arc: run ? { v: { ...run.v, ...(b?.tv ?? {}) }, k: run.k, club: run.club } : undefined,
+    arc: run ? { v: { ...run.v, ...(b?.tv ?? {}) }, k: run.k, club: run.club, at: run.at } : undefined,
     talk: b ? { mood: b.mood, said: b.said } : undefined,
     activity: b?.activity,
     promise: (id) => (life.promises ?? []).some((p) => p.id === id && p.st !== "broken") || !!b?.made.includes(id),

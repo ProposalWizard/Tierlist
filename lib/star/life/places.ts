@@ -118,8 +118,8 @@ export function whereYouAre(word: string): Area3D | null {
 
 /** A video call (Harry: "sometimes it might be a FaceTime when you're driving or at home"): a call from
  *  someone close, when you are in the car or at home. Plain voice calls and texts for the rest. */
-// (no mum, sister or partner yet: there is no woman's 3D body, so theirs stay voice calls)
-const CLOSE = new Set(["dad", "brother", "pal", "legend", "kitman", "teammate"]);
+// (mum, sister and partner since job U, 28 Nov 2026: the women are in 3D now, so theirs are FaceTimes too)
+const CLOSE = new Set(["dad", "mum", "brother", "sister", "partner", "pal", "legend", "kitman", "teammate"]);
 export function isVideoCall(template: string, place: string, role: string, words = ""): boolean {
   if (template !== "phone-call" || /radio|phone-in/i.test(words)) return false;
   if (/^driving/.test(place)) return CLOSE.has(role) || role === "agent";

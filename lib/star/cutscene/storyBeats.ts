@@ -444,7 +444,7 @@ export const quietBeat = def("story-quiet-stand", ["story-quiet"], ["garden", "t
   const spots = [0, 1, 3, 4].slice(0, mates.length);
   return {
     name: "Standing quietly", act: "moment", dur: d, tracks: tr,
-    cast: mates.map((m, i) => ({ id: m, role: (i === 0 && c.ev.detail?.otherRole) || "teammate", mark: row(spots[i]), face: 180 } as CastMember)),
+    cast: mates.map((m, i) => ({ id: m, role: (i === 0 && c.ev.detail?.otherRole) || "teammate", mark: row(spots[i]), face: 180, ...(i === 0 && c.ev.detail?.otherLook ? { look: c.ev.detail.otherLook } : {}) } as CastMember)),
     shots: [
       { at: t, dur: 2.6, purpose: "establish", subject: Y(c), weight: 1, name: "Quiet", hint: { preset: "wide", lens: 28, move: "dolly-in", moveAmount: 0.15 } },
       { at: t + 2.6, dur: d - 2.6, purpose: "emotion", subject: Y(c), weight: 1, name: "You", hint: { preset: "medium", move: "push" } },

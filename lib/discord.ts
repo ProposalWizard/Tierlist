@@ -7,8 +7,9 @@
  *      Set it here (DEFAULT_INVITE) or with the Vercel env var
  *      NEXT_PUBLIC_DISCORD_INVITE (the env var wins).
  *   2. NEW-UPDATE POSTS. A patch note with a `discord` line (a player-facing
- *      sentence, never the team's notes) is posted to the server's #updates
- *      channel by the Patch bot's 15-minute run, once, the moment it is first
+ *      sentence, never the team's notes) is posted to the server's
+ *      📝・patch-notes channel (its webhook "Knowitball Updates" points there,
+ *      checked 28 Nov 2026) by the Patch bot's 15-minute run, once, the moment it is first
  *      announced to the team. Needs DISCORD_UPDATES_WEBHOOK (Vercel only, a
  *      secret: the webhook URL is its own password).
  *

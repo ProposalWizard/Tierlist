@@ -38,6 +38,7 @@ export const STORY_TIERS: Record<StoryTier, [number, number]> = {
 export const STORY_STAGES = ["first-seasons", "breaking-through", "established", "peak", "veteran", "last-seasons", "any"];
 import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate";
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
+import { SEASON_KEYS } from "./seasonShape";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
 import { packProblems } from "./arcPack";
 import { TONE_LOOK } from "./decision";
@@ -442,6 +443,7 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (slot === "arc") { if (!(key in arc.vars)) bad(w, `{arc.${key}} is not one of the story's values`); }
           else if (slot === "activity") { if (!["score", "tens", "oppScore"].includes(key)) bad(w, `{activity.${key}} is not something a game reports`); }
           else if (slot === "you") { if (!(YOU_KEYS as readonly string[]).includes(key)) bad(w, `{you.${key}} is not a thing the game knows`); }
+          else if (slot === "season") { if (!(SEASON_KEYS as readonly string[]).includes(key)) bad(w, `{season.${key}} is not something the table can say (${SEASON_KEYS.join(", ")})`); }
           else if (!slots.has(slot)) bad(w, `{${slot}.${key}} names a slot the cast does not fill`);
           else if (!(PLACEHOLDER_KEYS as readonly string[]).includes(key)) bad(w, `{${slot}.${key}} is not a thing the game knows`);
         }

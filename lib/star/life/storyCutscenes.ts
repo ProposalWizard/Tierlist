@@ -19,6 +19,7 @@ import { skinToneHex, resolveHairStyle, hairColourHex } from "../playerIdentity"
 import type { StorySceneCtx } from "../cutscene/storyScenes";
 import { arcById, beatOf } from "./arcBook";
 import { personInfo } from "./people";
+import { herCast } from "./women";
 import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
 
 /** A story role → who the people presets cast for it in a cut scene. */
@@ -66,7 +67,8 @@ export function sceneCtxFor(career: CareerState, b: BeatLive, id: string, text?:
   const speaker = b.event.speaker ?? b.event.cast[0]?.slot ?? arc?.owner;
   const slot: CastSlot | undefined = arc?.cast.find((c) => c.slot === speaker);
   const who = personInfo(career, b.cast[speaker ?? ""] ?? "")?.short ?? "";
-  const ctx: StorySceneCtx = { otherRole: ROLE_OF[slot?.pick ?? ""] ?? ROLE_OF[speaker ?? ""] ?? "teammate", seed: (b.opened % 97) + 1 };
+  const her = herCast(career, b.cast[speaker ?? ""]);
+  const ctx: StorySceneCtx = { otherRole: ROLE_OF[slot?.pick ?? ""] ?? ROLE_OF[speaker ?? ""] ?? "teammate", seed: (b.opened % 97) + 1, ...(her ? { otherLook: her } : {}) };
   const said = firstQuote(text) ?? firstQuote(b.event.talk?.nodes[b.node]?.say?.join(" ")) ?? firstQuote(b.event.setup.join(" "));
   if ((id === "cs-drive-call" || id === "cs-sofa-text") && said) ctx.lines = [{ who: id === "cs-sofa-text" ? `Text from ${who || "your phone"}` : who || "On the phone", text: said }];
   return ctx;

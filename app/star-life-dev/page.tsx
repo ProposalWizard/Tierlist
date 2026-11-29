@@ -497,7 +497,7 @@ export default function LifeTestPage() {
   if (pathC) return <div className="min-h-screen bg-[#0b0f1a] pt-4" data-path-page><CareerPathTree path={careerPath(pathC)} /></div>;
 
   return (
-    <BroadcastPage title="Living world" sub="People who remember, events with weight, time with team-mates. A test: nothing here reaches a career." width={1240}>
+    <BroadcastPage title="Living world" sub={<>People who remember, events with weight, time with team-mates. A test: nothing here reaches a career. To play any story start to finish: <a href="/star-stories-dev" style={{ color: "#f5c542", fontWeight: 800 }} data-stories-link>Stories →</a></>} width={1240}>
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", alignItems: "start" }}>
         <div>{phone}</div>
         {career && (

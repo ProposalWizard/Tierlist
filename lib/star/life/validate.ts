@@ -20,6 +20,7 @@ import type { CastSlot, LifeChat, LifeChoice, LifeEvent, LifeOutcome } from "./t
 import { LIFE_MOMENTS } from "./types";
 import { parseCond, parsePersonCond, slotsIn, tagsIn } from "./cond";
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
+import { SEASON_KEYS } from "./seasonShape";
 
 export const PICKS: CastSlot["pick"][] = ["squad", "manager", "agent", "dad", "mum", "brother", "physio", "kitman", "tabloid", "broadsheet", "stranger", "social", "memory", "carried",
   "groundsman", "canteen", "chairman", "coach", "partner", "sister", "pal", "fan", "kidfan", "reporter", "neighbour", "rival", "legend", "sponsor", "referee",
@@ -128,6 +129,7 @@ export function validateEvent(e: LifeEvent, ids: Set<string>, writtenTags: Set<s
     for (const m of Array.from(line.matchAll(/\{([a-z]+)\.([a-z]+)\}/g))) {
       const [, slot, key] = m;
       if (slot === "you") { if (!(YOU_KEYS as readonly string[]).includes(key)) bad(`{you.${key}} is not a thing the game knows`); }
+      else if (slot === "season") { if (!(SEASON_KEYS as readonly string[]).includes(key)) bad(`{season.${key}} is not something the table can say`); }
       else if (!slots.has(slot)) bad(`{${slot}.${key}} names a slot the cast does not fill`);
       else if (!(PLACEHOLDER_KEYS as readonly string[]).includes(key)) bad(`{${slot}.${key}} is not a thing the game knows`);
     }
