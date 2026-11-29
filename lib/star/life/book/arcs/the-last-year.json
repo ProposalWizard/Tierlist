@@ -628,6 +628,18 @@
         ],
         "arc": {
          "end": "the-agents-game"
+        },
+        "book": {
+         "tag": "leaked-unsettled",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "manager",
+          "line": "\"Back page says my new striker's unsettled. Checked who his agent is. Same man as yours was. Thought you'd laugh.\""
+         }
         }
        },
        {
@@ -678,6 +690,18 @@
         ],
         "arc": {
          "end": "the-agents-game"
+        },
+        "book": {
+         "tag": "leaked-unsettled",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "manager",
+          "line": "\"Back page says my new striker's unsettled. Checked who his agent is. Same man as yours was. Thought you'd laugh.\""
+         }
         }
        },
        {

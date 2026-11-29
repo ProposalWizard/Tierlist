@@ -79,26 +79,32 @@
       "a": {
        "who": "reporter",
        "say": [
-        "\"I want the night you nearly left. The real one. Not the press-office one.\""
+        "\"I want the night you nearly left. The real one. Not the press-office one.\"",
+        "{if told(arc-the-reporters-patch:my-name)}\"You put your name on the academy story. Put it on this.\"{/if}",
+        "{if told(arc-the-reporters-patch:not-my-name)}\"Not your name, you said, last time. This one needs it.\"{/if}",
+        "{if told(arc-the-reporters-patch:cant-sorry)}\"You said you couldn't, last time. I hope you can now.\"{/if}"
        ],
        "replies": [
         {
          "id": "tell",
          "label": "Tell her all of it.",
          "tone": "honest",
-         "end": "tell"
+         "end": "tell",
+         "told": "told-her-all"
         },
         {
          "id": "some",
          "label": "Tell her some, and ask her to leave the rest.",
          "tone": "calm",
-         "end": "some"
+         "end": "some",
+         "told": "told-some"
         },
         {
          "id": "other",
          "label": "\"Write about the lads instead.\"",
          "tone": "humble",
-         "end": "other"
+         "end": "other",
+         "told": "write-the-lads"
         }
        ]
       }
@@ -190,7 +196,10 @@
      ]
     },
     "setup": [
-     "A season on. The launch is in the bookshop by the station. There's a queue out of the door, and a lot of them are holding the book open at your chapter."
+     "A season on. The launch is in the bookshop by the station. There's a queue out of the door, and a lot of them are holding the book open at your chapter.",
+     "{if told(told-her-all)}{reporter.short} texts: \"All of it, you told me. It's all in.\"{/if}",
+     "{if told(told-some)}{reporter.short} texts: \"I left out what you asked. Every word.\"{/if}",
+     "{if told(write-the-lads)}{reporter.short} texts: \"You said write about the lads. I did.\"{/if}"
     ],
     "choices": [
      {

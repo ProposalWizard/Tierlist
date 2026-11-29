@@ -539,7 +539,8 @@
         },
         "cutscene": "cs-doorstep"
        }
-      ]
+      ],
+      "told": "drove-out"
      },
      {
       "id": "last",
@@ -569,7 +570,8 @@
         },
         "cutscene": "cs-hand-over"
        }
-      ]
+      ],
+      "told": "next-debutant"
      },
      {
       "id": "let",
@@ -603,7 +605,8 @@
          "end": "tin-shut"
         }
        }
-      ]
+      ],
+      "told": "let-it-go"
      }
     ],
     "callbacks": [],

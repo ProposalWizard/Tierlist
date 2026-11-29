@@ -324,6 +324,10 @@
          "set": {
           "mid": "speak"
          }
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "stw-1b-papers"
         }
        }
       ],

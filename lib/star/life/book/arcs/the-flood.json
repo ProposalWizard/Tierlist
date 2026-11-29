@@ -688,7 +688,18 @@
          "end": "the-new-ground"
         },
         "cutscene": "cs-handshake",
-        "book": "last-game-at-the-old-ground"
+        "book": {
+         "tag": "last-game-at-the-old-ground",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "groundsman",
+          "line": "\"Kept the corner flag that stuck out of the flood. It's in my garage. Couldn't leave it for the flats. {groundsman.signoff}\""
+         }
+        }
        }
       ],
       "me": [
@@ -741,7 +752,18 @@
          "end": "the-new-ground"
         },
         "cutscene": "cs-drive-past",
-        "book": "last-game-at-the-old-ground"
+        "book": {
+         "tag": "last-game-at-the-old-ground",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "groundsman",
+          "line": "\"Kept the corner flag that stuck out of the flood. It's in my garage. Couldn't leave it for the flats. {groundsman.signoff}\""
+         }
+        }
        }
       ]
      }

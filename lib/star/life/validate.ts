@@ -22,7 +22,9 @@ import { parseCond, parsePersonCond, slotsIn, tagsIn } from "./cond";
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
 
 export const PICKS: CastSlot["pick"][] = ["squad", "manager", "agent", "dad", "mum", "brother", "physio", "kitman", "tabloid", "broadsheet", "stranger", "social", "memory", "carried",
-  "groundsman", "canteen", "chairman", "coach", "partner", "sister", "pal", "fan", "kidfan", "reporter", "neighbour", "rival", "legend", "sponsor", "referee"];
+  "groundsman", "canteen", "chairman", "coach", "partner", "sister", "pal", "fan", "kidfan", "reporter", "neighbour", "rival", "legend", "sponsor", "referee",
+  // Job W (anchor flavours): whoever is closest to you (spine.ts companionOf).
+  "companion"];
 const ORDERS = ["bond-desc", "bond-asc", "grudge-desc", "random", "youngest", "best"];
 const TEMPLATES = ["phone-call", "text-thread", "feed-post", "talk-scene"];
 const SIZES = ["small", "medium", "big"];

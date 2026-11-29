@@ -19,6 +19,7 @@ import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
 import { bookTagsIn, endedIn, flagsIn, parseCond, promisesIn, slotsIn, tagsIn } from "./cond";
 import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCKS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
 import { KEY_BY_ID } from "./keyItems";
+import { storyRuleProblems } from "./storyRules";
 import { STORY_PLACES } from "../world3d/storyPlaces/plan";
 import { momentById } from "../world3d/storyStage";
 import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
@@ -517,6 +518,8 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
     }
   }
   out.push(...keyItemProblems(arcs));
+  // Job W: rules 2 (told), 3 (no blind hurt), 5 (a bad ending opens a door) and 7 (the spine), storyRules.ts.
+  out.push(...storyRuleProblems(arcs));
   return out;
 }
 

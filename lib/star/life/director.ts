@@ -9,6 +9,7 @@
  *  - A reason to fire: each event's trigger reads the career (cond.ts).
  *  - Picked by the caller's seeded roll, so a soak run is repeatable.
  */
+import { companionOf } from "./spine";
 import type { CareerState } from "../types";
 import type { CastSlot, LifeChoice, LifeEvent, LifeMoment, LifeState } from "./types";
 import { EVENTS, eventById } from "./book";
@@ -98,6 +99,8 @@ function castSlot(c: CareerState, life: LifeState, s: CastSlot, taken: Set<strin
       break;
     }
     case "manager": id = c.manager ? ROLE_ID.manager : null; break;
+    // Job W (anchor flavours): whoever is closest to you (spine.ts companionOf); nobody = left empty.
+    case "companion": id = companionOf(c, life, s, taken) || null; break;
     // A club's people (kit man, physio, legend ...) are the club you are at now's (people.ts).
     // CastSlot.club (job C2): that club's person instead, e.g. the other side's legend in Europe.
     default: id = s.club ? clubRoleIdAt(c, life, s.pick, s.club) : clubRoleId(c, life, s.pick);

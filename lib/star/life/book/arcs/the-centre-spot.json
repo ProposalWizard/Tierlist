@@ -600,6 +600,18 @@
         ],
         "arc": {
          "end": "paved"
+        },
+        "book": {
+         "tag": "paved-centre-spot",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Drove past number fourteen today. Somebody's put one white stone by the new drive. Thought of you. {legend.signoff}\""
+         }
         }
        }
       ]
@@ -658,7 +670,19 @@
         "arc": {
          "end": "paved"
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "paved-centre-spot",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Drove past number fourteen today. Somebody's put one white stone by the new drive. Thought of you. {legend.signoff}\""
+         }
+        }
        }
       ]
      }

@@ -628,6 +628,18 @@
         ],
         "arc": {
          "end": "stayed-away"
+        },
+        "book": {
+         "tag": "turned-down-the-sofa",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "agent",
+          "line": "\"Whoever got your chair says 'at the end of the day' four times an hour. You'd have been better. Offer's always there, {you.short}.\""
+         }
         }
        }
       ]

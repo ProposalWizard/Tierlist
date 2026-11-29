@@ -93,25 +93,29 @@
          "id": "go",
          "label": "\"Line it up.\"",
          "tone": "confident",
-         "goto": "race"
+         "goto": "race",
+         "told": "line-up"
         },
         {
          "id": "boots",
          "label": "\"You're in flip-flops.\"",
          "tone": "calm",
-         "goto": "race"
+         "goto": "race",
+         "told": "flip-flops"
         },
         {
          "id": "no",
          "label": "\"I'm top of the board. I don't need to.\"",
          "tone": "cold",
-         "end": "declined"
+         "end": "declined",
+         "told": "top-board"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "declined"
+         "end": "declined",
+         "told": "no-answer"
         }
        ]
       },
@@ -308,7 +312,8 @@
      ]
     },
     "setup": [
-     "A season on. The sprint times are up again. He's top by a hundredth now, and he's standing by the board waiting for you."
+     "A season on. The sprint times are up again. He's top by a hundredth now, and he's standing by the board waiting for you.",
+     "{if told(line-up)}\"Line it up, you said. Go on.\"{/if}{if told(flip-flops)}\"Proper boots on this time,\" he says.{/if}{if told(top-board)}\"Top of the board, you said. Not now.\"{/if}{if told(no-answer)}\"No ducking it this time.\"{/if}"
     ],
     "choices": [
      {

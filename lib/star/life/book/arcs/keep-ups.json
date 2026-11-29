@@ -87,25 +87,29 @@
          "id": "on",
          "label": "\"You're on.\"",
          "tone": "confident",
-         "goto": "play"
+         "goto": "play",
+         "told": "on"
         },
         {
          "id": "show",
          "label": "\"Show me sixty-two first.\"",
          "tone": "kind",
-         "goto": "play"
+         "goto": "play",
+         "told": "show-me"
         },
         {
          "id": "no",
          "label": "\"I'm not allowed. Insurance.\"",
          "tone": "lie",
-         "end": "ducked"
+         "end": "ducked",
+         "told": "insure"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "ducked"
+         "end": "ducked",
+         "told": "quiet"
         }
        ]
       },
@@ -303,7 +307,8 @@
      ]
     },
     "setup": [
-     "A season on, the open day. {kidfan.short} is at the front with a ball and a sign: \"REMATCH.\""
+     "A season on, the open day. {kidfan.short} is at the front with a ball and a sign: \"REMATCH.\"",
+     "{if told(on)}\"You said you were on. Still on?\"{/if}{if told(show-me)}\"It's ninety now. Want to see?\"{/if}{if told(insure)}\"Sorted your insurance yet?\"{/if}{if told(quiet)}\"Say something this time!\"{/if}"
     ],
     "choices": [
      {

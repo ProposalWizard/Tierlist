@@ -92,25 +92,29 @@
          "id": "in",
          "label": "\"I'm in. Don't tell anyone.\"",
          "tone": "reckless",
-         "goto": "play"
+         "goto": "play",
+         "told": "dont-tell"
         },
         {
          "id": "ref",
          "label": "\"I'll come and ref it.\"",
          "tone": "kind",
-         "end": "reffed"
+         "end": "reffed",
+         "told": "reffed"
         },
         {
          "id": "no",
          "label": "\"I can't, mate. If I get hurt the gaffer kills me.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "gaffer-kills"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "no"
+         "end": "no",
+         "told": "no-answer"
         }
        ]
       },
@@ -330,7 +334,8 @@
     },
     "setup": [
      "A season on. {pal.short}: \"We're in the leisure centre cup final. Wednesday. Against the plumbers. Just come and watch.\"",
-     "{if mem(pal,'turned-me-down')}He's added: \"No pressure. You've said no before.\"{/if}"
+     "{if mem(pal,'turned-me-down')}He's added: \"No pressure. You've said no before.\"{/if}",
+     "{if told(dont-tell)}\"You said don't tell anyone. I told everyone.\"{/if}{if told(reffed)}\"Bring the whistle again.\"{/if}{if told(gaffer-kills)}\"The gaffer can't kill you for watching.\"{/if}{if told(no-answer)}\"Answer this one.\"{/if}"
     ],
     "choices": [
      {

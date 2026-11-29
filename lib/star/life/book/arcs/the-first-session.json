@@ -142,7 +142,8 @@
       "n1": {
        "who": "coach",
        "say": [
-        "From the fence, not loud: \"Every coach gets one of him in the first ten minutes. What you do now is the whole job.\""
+        "From the fence, not loud: \"Every coach gets one of him in the first ten minutes. What you do now is the whole job.\"",
+        "{if told(arc-coaching-badges:every-tuesday)}\"You said every Tuesday, and you turned up. Now show me.\"{/if}"
        ],
        "replies": [
         {

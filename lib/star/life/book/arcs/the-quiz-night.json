@@ -76,7 +76,8 @@
       "p1": {
        "who": "pal",
        "say": [
-        "Under the table, {pal.short} has his phone out. \"I've got them all. Just write them down.\""
+        "Under the table, {pal.short} has his phone out. \"I've got them all. Just write them down.\"",
+        "The quizmaster is walking round the tables. He threw a team out for phones last month."
        ],
        "replies": [
         {
@@ -140,6 +141,10 @@
          "set": {
           "path": "cheat"
          }
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "qzn-1-quiz"
         }
        }
       ],
@@ -363,6 +368,10 @@
         ],
         "arc": {
          "end": "the-cheats"
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "qzn-1-quiz"
         }
        },
        {

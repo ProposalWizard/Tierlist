@@ -145,7 +145,10 @@
        "who": "blue",
        "say": [
         "{blue.short} rings. \"You've played for both of us. You'll know where to sit.{if book('sweet-for-the-kitman')} You gave the kit man his sweet, so you've manners.{/if}\"",
-        "\"Don't put me next to him.\" He laughs. You can't tell if he means it."
+        "\"Don't put me next to him.\" He laughs. You can't tell if he means it.",
+        "{if told(arc-the-sweet-tin:drove-out)}\"You drove to the coast for my sweets. I'll trust you with a table.\"{/if}",
+        "{if told(arc-the-sweet-tin:next-debutant)}\"You wanted the last sweet for the next lad. Think of him with this.\"{/if}",
+        "{if told(arc-the-sweet-tin:let-it-go)}\"You told me to let the tin go. I didn't, and I won't let this go.\"{/if}"
        ],
        "replies": [
         {
@@ -178,7 +181,8 @@
       "p2": {
        "who": "red",
        "say": [
-        "{red.short} rings back inside a minute. You can hear tape being torn. \"If he can stand it, I can. Tell him I want the seat facing the door.\"{if book('held-the-gavel')} \"And you can bring that gavel.\"{/if}"
+        "{red.short} rings back inside a minute. You can hear tape being torn. \"If he can stand it, I can. Tell him I want the seat facing the door.\"{if book('held-the-gavel')} \"And you can bring that gavel.\"{/if}",
+        "{if told(arc-the-court:be-there)}\"You said you'd be at my bus stop, once. Be at this table.\"{/if}{if told(arc-the-court:cant-friday)}\"You couldn't do my Friday. You can do a Saturday dinner.\"{/if}"
        ],
        "replies": [
         {

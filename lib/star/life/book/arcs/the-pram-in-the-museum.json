@@ -78,26 +78,30 @@
       "a": {
        "who": "chairman",
        "say": [
-        "He sounds older than he did."
+        "He sounds older than he did.",
+        "{if told(arc-the-scarf-man:not-moving-him)}\"You said you weren't moving him. You were right.\"{/if}{if told(arc-the-scarf-man:bought-scarf)}\"You bought a scarf off him in front of everyone. I was livid.\"{/if}"
        ],
        "replies": [
         {
          "id": "museum",
          "label": "\"Put it in the museum.\"",
          "tone": "kind",
-         "end": "museum"
+         "end": "museum",
+         "told": "museum"
         },
         {
          "id": "grandson",
          "label": "\"Ask if the family want to keep selling.\"",
          "tone": "brave",
-         "end": "grandson"
+         "end": "grandson",
+         "told": "keep-selling"
         },
         {
          "id": "you",
          "label": "\"You'll know what to say.\"",
          "tone": "calm",
-         "end": "you"
+         "end": "you",
+         "told": "youll-know"
         }
        ]
       }
@@ -194,7 +198,10 @@
      ]
     },
     "setup": [
-     "A season on, match day."
+     "A season on, match day.",
+     "{if told(museum)}{chairman.short} at the turnstile: \"The museum, you said. I listened.\"{/if}",
+     "{if told(keep-selling)}{chairman.short} at the turnstile: \"You said ask the family. I asked.\"{/if}",
+     "{if told(youll-know)}{chairman.short} at the turnstile: \"You said I'd know what to say. I said sorry.\"{/if}"
     ],
     "choices": [
      {

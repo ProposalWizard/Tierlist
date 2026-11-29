@@ -95,25 +95,29 @@
          "id": "truth",
          "label": "\"Buying fizzy cola bottles. I couldn't sleep.\"",
          "tone": "honest",
-         "goto": "t2"
+         "goto": "t2",
+         "told": "cola-bottles"
         },
         {
          "id": "joke",
          "label": "\"Petrol. It's a petrol station.\"",
          "tone": "confident",
-         "goto": "t2"
+         "goto": "t2",
+         "told": "petrol-joke"
         },
         {
          "id": "angry",
          "label": "\"How did you get this number?\"",
          "tone": "fiery",
-         "end": "angry"
+         "end": "angry",
+         "told": "how-number"
         },
         {
          "id": "quiet",
          "label": "\"No comment.\"",
          "silent": true,
-         "end": "no-comment"
+         "end": "no-comment",
+         "told": "no-comment"
         }
        ]
       },
@@ -568,7 +572,11 @@
      ]
     },
     "setup": [
-     "{tabloid.short} rings, two seasons on. \"They're letting me go. Cuts. I've got one last piece and I get to pick it.\" A pause. \"I was thinking cola bottles.\""
+     "{tabloid.short} rings, two seasons on. \"They're letting me go. Cuts. I've got one last piece and I get to pick it.\" A pause. \"I was thinking cola bottles.\"",
+     "{if told(cola-bottles)}\"You told me you couldn't sleep, that first night. I believed you.\"{/if}",
+     "{if told(petrol-joke)}\"'It's a petrol station,' you said. Still makes me laugh.\"{/if}",
+     "{if told(how-number)}\"You asked how I got this number. I kept it anyway.\"{/if}",
+     "{if told(no-comment)}\"No comment, you said, that first night. You can do better this time.\"{/if}"
     ],
     "choices": [
      {
@@ -638,7 +646,8 @@
          "end": "no-comment-man"
         }
        }
-      ]
+      ],
+      "told": "kettle-on"
      },
      {
       "id": "luck",
@@ -690,7 +699,8 @@
         },
         "snub": "tabloid"
        }
-      ]
+      ],
+      "told": "good-luck"
      }
     ],
     "callbacks": [],

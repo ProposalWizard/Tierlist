@@ -113,13 +113,15 @@
          "id": "gaffer",
          "label": "\"Ask the gaffer first.\"",
          "tone": "calm",
-         "end": "ask"
+         "end": "ask",
+         "told": "ask-first"
         },
         {
          "id": "no",
          "label": "\"I'm not going anywhere.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "not-going"
         }
        ]
       },
@@ -133,13 +135,15 @@
          "id": "yes",
          "label": "\"Get me on the plane.\"",
          "tone": "reckless",
-         "end": "keen"
+         "end": "keen",
+         "told": "plane"
         },
         {
          "id": "ask",
          "label": "\"Let me talk to my mum. And the gaffer.\"",
          "tone": "calm",
-         "end": "ask"
+         "end": "ask",
+         "told": "ask-first"
         }
        ]
       }
@@ -520,7 +524,8 @@
      ]
     },
     "setup": [
-     "A season on. A postcard through your door: a stadium on a cliff. It's from the lad your agent sent instead. \"Thirty-one degrees. Captain now. You'd have loved it. Your agent says hello.\""
+     "A season on. A postcard through your door: a stadium on a cliff. It's from the lad your agent sent instead. \"Thirty-one degrees. Captain now. You'd have loved it. Your agent says hello.\"",
+     "{if told(plane)}{agent.short} texts: \"He got your seat on the plane.\"{/if}{if told(ask-first)}{agent.short} texts: \"You asked first. He didn't.\"{/if}{if told(not-going)}{agent.short} texts: \"Not going anywhere, you said.\"{/if}"
     ],
     "choices": [
      {

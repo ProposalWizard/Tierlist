@@ -79,26 +79,30 @@
       "a": {
        "who": "fan",
        "say": [
-        "He means it. He's holding his season ticket like it might bite him."
+        "He means it. He's holding his season ticket like it might bite him.",
+        "{if told(arc-the-heckler:not-wrong)}\"You told me I wasn't wrong, that first time. Nobody ever said that to me.\"{/if}{if told(arc-the-heckler:come-take-one)}\"You told me to come and take one. I nearly climbed over.\"{/if}"
        ],
        "replies": [
         {
          "id": "tell",
          "label": "\"Shout his name when he gets it right. Just once.\"",
          "tone": "kind",
-         "end": "tell"
+         "end": "tell",
+         "told": "name-once"
         },
         {
          "id": "honest",
          "label": "\"I didn't. I hated it.\"",
          "tone": "honest",
-         "end": "honest"
+         "end": "honest",
+         "told": "hated-it"
         },
         {
          "id": "laugh",
          "label": "\"Shout at the ref instead.\"",
          "tone": "confident",
-         "end": "laugh"
+         "end": "laugh",
+         "told": "shout-ref"
         }
        ]
       }
@@ -190,7 +194,10 @@
      ]
     },
     "setup": [
-     "A season on. You can hear row F from the pitch, same as ever."
+     "A season on. You can hear row F from the pitch, same as ever.",
+     "{if told(name-once)}In the warm-up he leans over. \"His name, once. Like you said.\"{/if}",
+     "{if told(hated-it)}In the warm-up he leans over. \"You said you hated it. I've not forgotten.\"{/if}",
+     "{if told(shout-ref)}In the warm-up he leans over. \"I tried the ref, like you said. Didn't last.\"{/if}"
     ],
     "choices": [
      {

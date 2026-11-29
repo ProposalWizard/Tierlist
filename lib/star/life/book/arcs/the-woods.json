@@ -85,19 +85,22 @@
          "id": "tell",
          "label": "\"Gaffer, the barrel's going.\"",
          "tone": "honest",
-         "end": "tell"
+         "end": "tell",
+         "told": "barrel"
         },
         {
          "id": "paddle",
          "label": "Paddle when he says paddle.",
          "tone": "reckless",
-         "end": "sank"
+         "end": "sank",
+         "told": "paddled"
         },
         {
          "id": "jump",
          "label": "Jump off first and save yourself.",
          "tone": "cold",
-         "end": "jumped"
+         "end": "jumped",
+         "told": "jumped"
         }
        ]
       }
@@ -213,7 +216,8 @@
      ]
     },
     "setup": [
-     "A season on. On the whiteboard in the canteen: TEAM DAY. THE WOODS. BRING A TOWEL. Underneath, someone has drawn a raft sinking."
+     "A season on. On the whiteboard in the canteen: TEAM DAY. THE WOODS. BRING A TOWEL. Underneath, someone has drawn a raft sinking.",
+     "{if told(barrel)}{manager.short}: \"You said the barrel was going. Noted.\"{/if}{if told(paddled)}{manager.short}: \"You paddled when I said. Good lad.\"{/if}{if told(jumped)}{manager.short}: \"You jumped first. Noted.\"{/if}"
     ],
     "choices": [
      {

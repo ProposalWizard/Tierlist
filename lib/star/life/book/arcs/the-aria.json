@@ -176,7 +176,8 @@
          "id": "no",
          "label": "\"I'm not singing.\"",
          "tone": "cold",
-         "end": "refused"
+         "end": "refused",
+         "told": "not-singing"
         }
        ]
       },
@@ -195,13 +196,15 @@
          "promise": "p-choir",
          "var": {
           "lessons": 1
-         }
+         },
+         "told": "be-there"
         },
         {
          "id": "no",
          "label": "\"Four will do me.\"",
          "tone": "confident",
-         "end": "four"
+         "end": "four",
+         "told": "four-will-do"
         }
        ]
       }
@@ -393,7 +396,10 @@
     },
     "setup": [
      "Your best night yet. You scored, you won, and on the way up the tunnel at full time you hear it before you see him: {legend.short}, humming the aria, loud enough to echo.",
-     "\"I used to conduct them,\" he says. \"After a goal. Both arms. The whole end would sing.\""
+     "\"I used to conduct them,\" he says. \"After a goal. Both arms. The whole end would sing.\"",
+     "{if told(four-will-do)}\"Four will do me, you said. Listen to that end and say it again.\"{/if}",
+     "{if told(not-singing)}\"'I'm not singing,' you told me. Your first week. Hum it, then.\"{/if}",
+     "{if told(be-there)}\"You said Tuesday, you'd be there. I wrote it on my pad.\"{/if}"
     ],
     "choices": [
      {
@@ -642,7 +648,19 @@
         "arc": {
          "end": "never-sang"
         },
-        "cutscene": "cs-drive-past"
+        "cutscene": "cs-drive-past",
+        "book": {
+         "tag": "never-sang-the-aria",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"New lad got a six today. Still nobody's had a ten. The second pad's on the table if you fancy it. {legend.signoff}\""
+         }
+        }
        }
       ]
      }

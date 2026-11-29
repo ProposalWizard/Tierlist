@@ -29,6 +29,8 @@ import { ALL_CLUB_SLUGS, UNLOCK_BY_ID, unlocksOf } from "./unlocks";
 import { KEY_BY_ID, keyReady } from "./keyItems";
 import { COMP_SLUGS, isMilestone, justHolds } from "./milestones";
 import { SCRAPBOOK, bookHas, bookSince } from "./scrapbook";
+import { codeOfArc, toldHas } from "./told";
+import { spineAct, spineHas } from "./spine";
 
 export type Op = ">=" | "<=" | ">" | "<" | "==";
 
@@ -52,7 +54,9 @@ export const OWNABLE = ["car", "horse", "house"] as const;
 export const PERSON_NUMBERS = ["bond", "respect", "grudge", "age", "overall", "goals",
   // Story shapes (job L, 28 Nov 2026): whole seasons since you first met him (`kitman.known>=3`), and how
   // many memory lines he keeps about you (`kitman.memories>=2`). Read from the people memory.
-  "known", "memories"] as const;
+  "known", "memories",
+  // Job W (rule 4, bond before stakes): story beats you have shared with him (LifePerson.t).
+  "met"] as const;
 export type PersonNumber = (typeof PERSON_NUMBERS)[number];
 
 export interface LifeFacts {
@@ -109,6 +113,8 @@ export interface V2Ctx {
   promise?: (id: string) => boolean;
   /** Your club now. */
   club?: string;
+  /** Job W: this story's save code (told(tag) with no story named reads it). */
+  code?: string;
 }
 
 /** One side of a v2 comparison: a number, a 'word', or a value the story keeps. */
@@ -141,6 +147,9 @@ type Atom =
   | { t: "book"; tags: string[] }
   | { t: "since"; tag: string; op: Op; v: number }
   | { t: "just"; m: string }
+  | { t: "told"; arc: string; tag: string }
+  | { t: "spineAct"; op: Op; v: number }
+  | { t: "spine"; tag: string }
   | { t: "and"; parts: AtomN[] };
 type AtomN = { neg: boolean; a: Atom };
 type PAtom =
@@ -215,6 +224,14 @@ function splitTop(src: string, sep: string): string[] {
 function parseV2(s: string, neg: boolean): AtomN | string | null {
   let m = /^said:([a-z0-9-]+)$/.exec(s);
   if (m) return { neg, a: { t: "said", tag: m[1] } };
+  // Job W (rule 2): what you told a story, kept for good (told.ts). told(tag) = this story.
+  m = /^told\((?:(arc-[a-z0-9-]+):)?([a-z0-9-]+)\)$/.exec(s);
+  if (m) return { neg, a: { t: "told", arc: m[1] ?? "", tag: m[2] } };
+  // Job W (rule 7): the spine record (spine.ts).
+  m = /^spineAct\s*(>=|<=|==|>|<)\s*(\d+)$/.exec(s);
+  if (m) return { neg, a: { t: "spineAct", op: m[1] as Op, v: Number(m[2]) } };
+  m = /^spine\('([a-z][a-z0-9-]*)'\)$/.exec(s);
+  if (m) return { neg, a: { t: "spine", tag: m[1] } };
   m = /^ended\(([a-z0-9-]+)(?::([a-z0-9|-]+))?\)$/.exec(s);
   if (m) return { neg, a: { t: "ended", arc: m[1], ends: m[2] ? m[2].split("|").filter(Boolean) : [] } };
   m = /^promise\(([a-z0-9-]+)\)$/.exec(s);
@@ -412,7 +429,7 @@ export function personHolds(p: PersonView, c: PAtomN, you: string): boolean {
   if (a.t === "pnum") {
     const n = a.key === "bond" ? p.rec.b : a.key === "respect" ? p.rec.r : a.key === "grudge" ? p.rec.g
       : a.key === "age" ? p.age : a.key === "overall" ? p.overall : a.key === "known" ? p.known
-      : a.key === "memories" ? p.rec.m.length : p.goals;
+      : a.key === "memories" ? p.rec.m.length : a.key === "met" ? p.rec.t ?? 0 : p.goals;
     v = typeof n === "number" && cmp(n, a.op, a.v);
   } else if (a.t === "pmem") v = hasMemory(p.rec, a.tags);
   else if (a.t === "samePosition") v = !!p.position && p.position === you;
@@ -470,6 +487,9 @@ function atomHolds(x: AtomN, ctx: CondCtx): boolean {
     case "book": v = bookHas(ctx.life, a.tags, nowOf(ctx)); break;
     case "since": { const n = bookSince(ctx.life, a.tag, nowOf(ctx)); v = n !== undefined && cmp(n, a.op, a.v); break; }
     case "just": v = justHolds(ctx.life, a.m, nowOf(ctx), ctx.facts.trophies); break;
+    case "told": { const code = a.arc ? codeOfArc(a.arc) : ctx.v2?.code; v = !!code && toldHas(ctx.life, code, a.tag); break; }
+    case "spineAct": v = cmp(spineAct(ctx.life), a.op, a.v); break;
+    case "spine": v = spineHas(ctx.life, a.tag); break;
     case "act": { const x = ctx.v2?.activity; v = !!x && (a.what === "abandoned" ? x.abandoned : a.what === "won" ? x.won && !x.abandoned : !x.won && !x.abandoned); break; }
     case "v2cmp": {
       const l = v2Read(a.l, ctx), r = v2Read(a.r, ctx);
@@ -515,3 +535,23 @@ export function holds(src: string, ctx: CondCtx): boolean {
 }
 
 export const allHold = (list: string[] | undefined, ctx: CondCtx) => (list ?? []).every((s) => holds(s, ctx));
+
+/** Job W: the told(...) words a condition reads, as [arc id ("" = this story), tag]. */
+export function toldIn(src: string): [string, string][] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: [string, string][] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "told") out.push([a.arc, a.tag]); } };
+  walk(p);
+  return out;
+}
+
+/** Job W: the spine('tag') words a condition reads. */
+export function spineTagsIn(src: string): string[] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: string[] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "spine") out.push(a.tag); } };
+  walk(p);
+  return out;
+}

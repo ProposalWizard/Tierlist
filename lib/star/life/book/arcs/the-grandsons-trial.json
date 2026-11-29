@@ -76,7 +76,10 @@
      ]
     },
     "setup": [
-     "The academy pitches, a Wednesday in May. A boy of fourteen in boots too big for him and a woollen scarf that's older than his dad. It's the scarf from 1971."
+     "The academy pitches, a Wednesday in May. A boy of fourteen in boots too big for him and a woollen scarf that's older than his dad. It's the scarf from 1971.",
+     "{if told(arc-the-lucky-scarf:wear-on-bus)}You told his grandad you'd wear it on the bus. Now it's on a boy at a trial.{/if}",
+     "{if told(arc-the-lucky-scarf:cant-take)}You told his grandad you couldn't take it. It found its way back anyway.{/if}",
+     "{if told(arc-the-lucky-scarf:washed-1971)}You asked his grandad if it had been washed since 1971. It still hasn't.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -91,19 +94,22 @@
          "id": "know",
          "label": "\"I know his grandad's scarf.\"",
          "tone": "kind",
-         "end": "know"
+         "end": "know",
+         "told": "grandads-scarf"
         },
         {
          "id": "talk",
          "label": "Go and say something to the boy.",
          "tone": "kind",
-         "end": "talk"
+         "end": "talk",
+         "told": "spoke-to-boy"
         },
         {
          "id": "leave",
          "label": "\"No. Judge him on what he does.\"",
          "tone": "honest",
-         "end": "leave"
+         "end": "leave",
+         "told": "judge-him"
         }
        ]
       }
@@ -194,7 +200,10 @@
      ]
     },
     "setup": [
-     "A season on. The academy dressing room has new names on the pegs."
+     "A season on. The academy dressing room has new names on the pegs.",
+     "{if told(grandads-scarf)}{coach.short} in the corridor: \"His grandad's scarf, you said. I asked about him.\"{/if}",
+     "{if told(spoke-to-boy)}{coach.short} in the corridor: \"Whatever you said to that lad, he's not stopped on about it.\"{/if}",
+     "{if told(judge-him)}{coach.short} in the corridor: \"Judge him on what he does, you said. I did.\"{/if}"
     ],
     "choices": [
      {

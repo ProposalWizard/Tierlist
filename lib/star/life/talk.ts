@@ -84,6 +84,7 @@ export function reply(c: CareerState, b: BeatLive, replyId: string): { career: C
     ...b,
     mood,
     said: [...b.said, ...(r.set ?? [])],
+    ...(r.told ? { told: [...(b.told ?? []), r.told] } : {}),
     tv: { ...b.tv, ...(r.var ?? {}) },
     made: r.promise && promiseCount(career) < MAX_OPEN_PROMISES ? [...b.made, r.promise] : b.made,
     lastReply: r,

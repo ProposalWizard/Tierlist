@@ -85,26 +85,30 @@
        "who": "manager",
        "say": [
         "The gaffer drove you down at five. In the corridor he says, \"Just say what happened. Slow. He wants you to rush.\"",
-        "The lawyer: \"You kept the number live for three weeks. Why would an innocent man do that?\""
+        "The lawyer: \"You kept the number live for three weeks. Why would an innocent man do that?\"",
+        "{if told(arc-unknown-number:sent-gaffer)}\"You sent me that text the night it came. Tell them that.\"{/if}{if told(arc-unknown-number:to-gaffer-late)}\"You brought me the lot in the end. Tell them that, slow.\"{/if}"
        ],
        "replies": [
         {
          "id": "slow",
          "label": "Answer slowly, every date.",
          "tone": "calm",
-         "end": "slow"
+         "end": "slow",
+         "told": "slow-dates"
         },
         {
          "id": "angry",
          "label": "\"Because the league asked me to.\"",
          "tone": "fiery",
-         "end": "angry"
+         "end": "angry",
+         "told": "league-asked"
         },
         {
          "id": "rush",
          "label": "Answer fast, to get it over.",
          "tone": "reckless",
-         "end": "rush"
+         "end": "rush",
+         "told": "rushed"
         }
        ]
       }
@@ -217,7 +221,10 @@
      ]
     },
     "setup": [
-     "A season on. The league's verdict is on every phone in the dressing room."
+     "A season on. The league's verdict is on every phone in the dressing room.",
+     "{if told(slow-dates)}{manager.short} catches your eye: \"Slow, you were. Every date.\"{/if}",
+     "{if told(league-asked)}{manager.short} catches your eye: \"You told them the league asked you. It's on the record.\"{/if}",
+     "{if told(rushed)}{manager.short} catches your eye: \"Whatever it says, you turned up.\"{/if}"
     ],
     "choices": [
      {

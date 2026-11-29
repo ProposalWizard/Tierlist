@@ -769,6 +769,18 @@
         ],
         "arc": {
          "end": "you-left-her-to-it"
+        },
+        "book": {
+         "tag": "left-physio-to-it",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "physio",
+          "line": "\"Head physio at a club up north now. I sign nobody fit unless I mean it. Look after that hamstring, {you.short}.\""
+         }
         }
        }
       ]

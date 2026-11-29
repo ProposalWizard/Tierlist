@@ -730,7 +730,15 @@
         },
         "book": {
          "tag": "testimonial-played",
-         "strength": 2
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "chairman",
+          "line": "\"Your old shirt's still up in the boardroom, money or no money. Come and have a biscuit, {you.short}.\""
+         }
         }
        }
       ]

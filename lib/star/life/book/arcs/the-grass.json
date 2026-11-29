@@ -150,7 +150,8 @@
          "id": "no",
          "label": "\"I can't go against the chairman.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "cant-go-against"
         },
         {
          "id": "quiet",
@@ -177,7 +178,8 @@
          "id": "no",
          "label": "\"I'll think about it.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "think-about-it"
         }
        ]
       },
@@ -191,7 +193,8 @@
          "id": "ok",
          "label": "\"I'll say grass.\"",
          "tone": "calm",
-         "end": "will"
+         "end": "will",
+         "told": "say-grass"
         }
        ]
       }

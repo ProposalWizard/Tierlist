@@ -80,7 +80,10 @@
       "a": {
        "who": "chairman",
        "say": [
-        "{if ended(arc-the-chairmans-son:the-truth)}You told him at nineteen he wasn't good enough. He's thanked you every year since.{/if}{if ended(arc-the-chairmans-son:the-favour)}You told his dad he was nearly there. He wasn't.{/if}"
+        "{if ended(arc-the-chairmans-son:the-truth)}You told him at nineteen he wasn't good enough. He's thanked you every year since.{/if}{if ended(arc-the-chairmans-son:the-favour)}You told his dad he was nearly there. He wasn't.{/if}",
+        "{if told(arc-the-chairmans-son:wont-make-it)}A second text, from his dad: \"You said he wouldn't make it. You were right. Come anyway.\"{/if}",
+        "{if told(arc-the-chairmans-son:nearly-there)}A second text, from his dad: \"Nearly there, you told me. Come and see where he got to.\"{/if}",
+        "{if told(arc-the-chairmans-son:walked-past)}A second text, from his dad: \"You walked past my car that night. Don't walk past this.\"{/if}"
        ],
        "replies": [
         {

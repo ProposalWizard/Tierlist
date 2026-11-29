@@ -140,7 +140,8 @@
        "who": "legend",
        "say": [
         "\"My dad had a season ticket over there. Sixty years. Never came to see me play, not once. Said he couldn't sit in the wrong end.\"",
-        "\"They're putting his name on the seat. They want me to sit in it. Once. Tuesday.\"{if book('held-the-gavel')} He tries a smile. \"Even judges get summoned.\"{/if}"
+        "\"They're putting his name on the seat. They want me to sit in it. Once. Tuesday.\"{if book('held-the-gavel')} He tries a smile. \"Even judges get summoned.\"{/if}",
+        "{if told(arc-the-court:be-there)}\"You said you'd be at my bus stop, once. I'm asking for a lift this time.\"{/if}{if told(arc-the-court:cant-friday)}\"You couldn't do my Friday at the bus stop. Tuesday's a different day.\"{/if}"
        ],
        "replies": [
         {
@@ -148,20 +149,23 @@
          "label": "\"I'll drive you.\"",
          "tone": "kind",
          "end": "drive",
-         "promise": "p-drive"
+         "promise": "p-drive",
+         "told": "drive-you"
         },
         {
          "id": "alone",
          "label": "\"Go on your own, it's your dad.\"",
          "tone": "calm",
-         "end": "alone"
+         "end": "alone",
+         "told": "go-alone"
         },
         {
          "id": "scarf",
          "label": "\"Did he have a scarf? Bring it.\"",
          "tone": "kind",
          "end": "drive",
-         "promise": "p-drive"
+         "promise": "p-drive",
+         "told": "bring-scarf"
         },
         {
          "id": "quiet",
@@ -182,13 +186,15 @@
          "label": "\"I'll drive you there.\"",
          "tone": "kind",
          "end": "drive",
-         "promise": "p-drive"
+         "promise": "p-drive",
+         "told": "drive-you"
         },
         {
          "id": "no",
          "label": "\"I can't be seen over there. Not me.\"",
          "tone": "cold",
-         "end": "alone"
+         "end": "alone",
+         "told": "cant-be-seen"
         }
        ]
       }
@@ -461,7 +467,11 @@
      ]
     },
     "setup": [
-     "A season on. Derby day. A text from {legend.short}, sent at eight in the morning, which is early for him."
+     "A season on. Derby day. A text from {legend.short}, sent at eight in the morning, which is early for him.",
+     "{if told(drive-you)}The preview reads: \"You said you'd drive me…\"{/if}",
+     "{if told(go-alone)}The preview reads: \"You said go on my own, it's my dad…\"{/if}",
+     "{if told(bring-scarf)}The preview reads: \"You asked if he had a scarf…\"{/if}",
+     "{if told(cant-be-seen)}The preview reads: \"You said you couldn't be seen over there…\"{/if}"
     ],
     "choices": [
      {

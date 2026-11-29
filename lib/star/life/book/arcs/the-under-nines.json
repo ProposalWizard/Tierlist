@@ -134,19 +134,22 @@
          "label": "\"Four Sundays. Fine.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-sundays"
+         "promise": "p-sundays",
+         "told": "four-sundays"
         },
         {
          "id": "match",
          "label": "\"I play on Saturdays. I'm wrecked on Sundays.\"",
          "tone": "honest",
-         "goto": "n2"
+         "goto": "n2",
+         "told": "wrecked-on-sundays"
         },
         {
          "id": "cones",
          "label": "\"I'll lend you some cones.\"",
          "tone": "calm",
-         "end": "cones"
+         "end": "cones",
+         "told": "cones"
         },
         {
          "id": "quiet",
@@ -167,13 +170,15 @@
          "label": "\"Fine. Four Sundays, from my chair.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-sundays"
+         "promise": "p-sundays",
+         "told": "four-sundays"
         },
         {
          "id": "cones",
          "label": "\"I'll find you some cones.\"",
          "tone": "calm",
-         "end": "cones"
+         "end": "cones",
+         "told": "cones"
         }
        ]
       }
@@ -256,7 +261,10 @@
      ]
     },
     "setup": [
-     "Sunday, ten o'clock, the rec. Eleven eight-year-olds in bibs to their knees. One of them is already in the goal net. You're stiff from yesterday."
+     "Sunday, ten o'clock, the rec. Eleven eight-year-olds in bibs to their knees. One of them is already in the goal net. You're stiff from yesterday.",
+     "{if told(four-sundays)}\"Four Sundays, you said,\" {neighbour.short} says, and hands you the whistle. \"This is one.\"{/if}",
+     "{if told(wrecked-on-sundays)}\"Wrecked on Sundays, you said,\" {neighbour.short} says. \"You look it.\"{/if}",
+     "{if told(cones)}{neighbour.short} has your cones out in a line. \"You said cones. I took you at your word.\"{/if}"
     ],
     "choices": [
      {

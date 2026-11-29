@@ -140,26 +140,31 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"You run it, I watch, the assessor watches me watching you. It's weird. Say yes.\""
+        "\"You run it, I watch, the assessor watches me watching you. It's weird. Say yes.\"",
+        "{if told(arc-she-grows-up:still-good)}\"You told me I was still good, once. It's written on my boot bag.\"{/if}",
+        "{if told(arc-she-grows-up:released-at-15)}\"You told me you got released at fifteen. I tell my under-fourteens that.\"{/if}"
        ],
        "replies": [
         {
          "id": "hers",
          "label": "\"Yes. But we do your session, not mine.\"",
          "tone": "humble",
-         "end": "hers"
+         "end": "hers",
+         "told": "her-session"
         },
         {
          "id": "mine",
          "label": "\"Yes. I'll bring my best drill.\"",
          "tone": "confident",
-         "end": "mine"
+         "end": "mine",
+         "told": "best-drill"
         },
         {
          "id": "no",
          "label": "\"I can't Thursdays.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "cant-thursdays"
         }
        ]
       }

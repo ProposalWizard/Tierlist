@@ -143,7 +143,10 @@
        "who": "legend",
        "say": [
         "\"Heard about your tray.{if book('clay-tray-cracked')} Cracked, they said. Good.{/if}\"",
-        "He takes a pocket watch out of his waistcoat. The hands don't move. \"Twenty-three minutes. My first goal. It stopped that night and I never had it mended.\""
+        "He takes a pocket watch out of his waistcoat. The hands don't move. \"Twenty-three minutes. My first goal. It stopped that night and I never had it mended.\"",
+        "{if told(arc-the-clay-tray:stays-cracked)}\"'Then it stays cracked,' you told me. Right answer.\"{/if}",
+        "{if told(arc-the-clay-tray:thursday-for-him)}\"You said you'd do Thursday for the kit man. He told me.\"{/if}",
+        "{if told(arc-the-clay-tray:lucky-for-you)}\"You asked if the crack was lucky for me. Look at this.\"{/if}"
        ],
        "replies": [
         {

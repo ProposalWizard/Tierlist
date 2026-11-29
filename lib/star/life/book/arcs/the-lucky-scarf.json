@@ -118,19 +118,22 @@
          "id": "take",
          "label": "\"I can't take that.\"",
          "tone": "humble",
-         "goto": "f2"
+         "goto": "f2",
+         "told": "cant-take"
         },
         {
          "id": "yes",
          "label": "Take it. \"I'll wear it on the bus.\"",
          "tone": "kind",
-         "end": "took"
+         "end": "took",
+         "told": "wear-on-bus"
         },
         {
          "id": "joke",
          "label": "\"Has it been washed since 1971?\"",
          "tone": "confident",
-         "goto": "f2"
+         "goto": "f2",
+         "told": "washed-1971"
         },
         {
          "id": "quiet",

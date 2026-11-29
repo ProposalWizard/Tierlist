@@ -154,13 +154,15 @@
          "id": "bite",
          "label": "\"You were on the radio. I was on the pitch.\"",
          "tone": "fiery",
-         "end": "bit"
+         "end": "bit",
+         "told": "radio-pitch"
         },
         {
          "id": "laugh",
          "label": "\"My mum wants a word with you.\"",
          "tone": "confident",
-         "end": "laughed"
+         "end": "laughed",
+         "told": "mum-wants-word"
         },
         {
          "id": "quiet",
@@ -180,13 +182,15 @@
          "id": "thanks",
          "label": "\"Turn. Right.\"",
          "tone": "humble",
-         "end": "asked"
+         "end": "asked",
+         "told": "turn-right"
         },
         {
          "id": "ok",
          "label": "\"I'll think about it.\"",
          "tone": "calm",
-         "end": "asked"
+         "end": "asked",
+         "told": "think-about-it"
         }
        ]
       }
@@ -823,7 +827,11 @@
      ]
     },
     "setup": [
-     "It's {legend.name}'s last game on the radio before he retires from it, and it's your game. Your mum has the clip on her phone before you're off the pitch."
+     "It's {legend.name}'s last game on the radio before he retires from it, and it's your game. Your mum has the clip on her phone before you're off the pitch.",
+     "{if told(turn-right)}Her clip starts with him: \"I told him to turn. He said 'Turn. Right.'\"{/if}",
+     "{if told(think-about-it)}Her clip starts with him: \"He said he'd think about it. Took him a while.\"{/if}",
+     "{if told(mum-wants-word)}Her clip starts with him: \"His mum still wants a word with me.\"{/if}",
+     "{if told(radio-pitch)}Her clip starts with him: \"He told me once he was on the pitch and I was on the radio.\"{/if}"
     ],
     "choices": [
      {

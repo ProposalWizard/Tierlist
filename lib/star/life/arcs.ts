@@ -36,6 +36,9 @@ import { stampKeys, turnKey } from "./keyItems";
 import { addEcho, bookWrite, tagOfCode } from "./scrapbook";
 import { noteMilestones } from "./milestones";
 import { withSnub } from "./snubs";
+// Job W (rules 2, 4, 7): what you told a story, the spine lane and record, anchor flavours.
+import { codeOfArc, toldWrite } from "./told";
+import { pinPeople as pinSpine, spineDue, spineStart, spineWrite } from "./spine";
 
 /** lifeWeek counts 50 weeks to a season. */
 export const LIFE_SEASON = 50;
@@ -118,6 +121,8 @@ export interface BeatLive {
   round: number;
   /** The talk reached its game (keeps a "be there Thursday" promise). */
   played?: boolean;
+  /** Job W (rule 2): the `told` tags of the replies picked in this talk, kept when it ends (told.ts). */
+  told?: string[];
   activity?: ActivityResult;
   lastReply?: TalkReply;
   /** The line under the story strip: "You asked · he's being straight". */
@@ -140,7 +145,7 @@ export function arcCtx(c: CareerState, arcId: string, b?: BeatLive | null, facts
   const life = lifeOf(c);
   const run = runIn(life, arcId);
   const cast = b?.cast ?? run?.cast ?? {};
-  return ctxFor(c, life, cast, factsOf(c, facts), { v2: v2Of(c, life, run, b) });
+  return ctxFor(c, life, cast, factsOf(c, facts), { v2: { ...v2Of(c, life, run, b), code: codeOfArc(arcId) } });
 }
 
 export function v2Of(c: CareerState, life: LifeState, run: ArcRun | undefined, b?: BeatLive | null): V2Ctx {
@@ -247,6 +252,15 @@ export function openBeat(c: CareerState, arcId: string, beatId: string): { caree
   run.cast = cast;
   // Somebody a later beat brings in at another club is pinned too (club people).
   pinPeople(c, life, Object.values(cast), true);
+  // Job W (rule 4): a beat shared with someone counts as a meeting (`<slot>.met`); tiered book only, so an
+  // old book's replay is unchanged. A spine story's people are pinned (spine.ts), never forgotten.
+  if (ARCS.some((a) => a.start?.tier)) for (const id of Array.from(new Set(Object.values(cast)))) {
+    if (!id || id.startsWith("oneoff:")) continue;
+    meet(life, id, now);
+    const p = life.people[id];
+    if (p) p.t = Math.min(99, (p.t ?? 0) + 1);
+  }
+  if (arc.spine) pinSpine(life, Object.values(cast));
   run.f[beat.id] = [...(run.f[beat.id] ?? []), now].slice(-12);
   delete run.s[beat.id];
   run.last = beat.id;
@@ -272,7 +286,16 @@ function startRun(c: CareerState, life: LifeState, arc: LifeArc, beat: ArcBeat):
   const slots = arc.cast.filter((s) => !(s as { bindAt?: string }).bindAt);
   const cast = castEvent(c, life, { ...(beat.event as unknown as LifeEvent), cast: slots }, { rng: () => 0.5 }, null, lifeWeek(c));
   if (!cast) return null;
-  return { at: lifeWeek(c), club: c.player.club, cast, v: { ...arc.vars }, k: {}, f: {}, s: {} };
+  const run: ArcRun = { at: lifeWeek(c), club: c.player.club, cast, v: { ...arc.vars }, k: {}, f: {}, s: {} };
+  // Job W (anchor flavours): values set from the facts the day it starts (your car, who is with you).
+  if (arc.flavour) {
+    const ctx = ctxFor(c, life, cast, factsOf(c), { v2: { ...v2Of(c, life, run), code: codeOfArc(arc.id) } });
+    for (const [k, rows] of Object.entries(arc.flavour)) {
+      const hit = rows.find(([cond]) => !cond || holds(cond, ctx));
+      if (hit) run.v[k] = hit[1];
+    }
+  }
+  return run;
 }
 
 // ── The moments ────────────────────────────────────────────────────────────
@@ -361,7 +384,9 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
   const fair = ARCS.some((a) => a.start?.tier);
   const me = `${c.player.firstName}|${c.player.lastName}|${c.player.startYear}`;
   // A story with no `start` (never paced; none in the book since 28 Nov, the kit man rolls too) stays first.
-  const order = fair ? [...ARCS.filter((a) => !a.start), ...shuffled(ARCS.filter((a) => !!a.start), `${now}|${moment}|${me}`)] : ARCS;
+  const order0 = fair ? [...ARCS.filter((a) => !a.start), ...shuffled(ARCS.filter((a) => !!a.start), `${now}|${moment}|${me}`)] : ARCS;
+  // Job W (rule 7): the spine lane. Spine stories are tried first, so side stories never crowd them out.
+  const order = order0.some((a) => a.spine) ? [...order0.filter((a) => a.spine), ...order0.filter((a) => !a.spine)] : order0;
   const bigOpen = fair && Object.entries(lifeOf(c).arcs ?? {}).some(([id, r]) => !r.done && arcById(id)?.size === "big");
   for (const arc of order) {
     life = lifeOf(c);
@@ -375,6 +400,26 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
       life = nl;
     }
     let run = life.arcs?.[arc.id];
+    if (!run && arc.spine) {
+      // THE SPINE LANE (spine.ts): its own floor, milestone and deadline; no pacing, no open-story cap.
+      const first = arc.beats[0];
+      if (opts.force !== arc.id && !first.event.trigger.when.includes(moment)) continue;
+      const ms = (arc.spine.milestone ?? []).some((m) => holds(m, arcCtx(c, arc.id, null, opts.facts)));
+      const how = opts.force === arc.id ? "m" : spineDue(arc.spine, life, c.season, ms);
+      if (!how) continue;
+      const fresh = startRun(c, life, arc, first);
+      if (!fresh) continue;
+      fresh.v.how = how === "d" ? "deadline" : "milestone";
+      const nl = cloneLife(life);
+      nl.arcs = { ...(nl.arcs ?? {}), [arc.id]: fresh };
+      pinPeople(c, nl, Object.values(fresh.cast));
+      pinSpine(nl, Object.values(fresh.cast));
+      spineStart(nl, arc.spine.act, how, c.season);
+      const trial: CareerState = { ...c, life: nl };
+      if (opts.force !== arc.id && !beatOpen(trial, arc, fresh, first, moment, opts.facts)) continue;
+      c = trial;
+      run = fresh;
+    }
     if (!run) {
       const first = arc.beats[0];
       const open = Object.values(life.arcs ?? {}).filter((r) => !r.done).length;
@@ -635,6 +680,13 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
     if (!nextIf || holds(nextIf, ctx())) run.s[a.next] = now + (a.afterWeeks ? pickIn(a.afterWeeks, `${b.arc}|${a.next}|${now}`) : 0);
   }
   if (o.noteSquad) life.squad = remember(life.squad, o.noteSquad, now, 3);
+  // Job W (rule 2): what you told this story, kept for good (told.ts).
+  const told = [...(b.told ?? [])];
+  const choiceTold = (arc.beats.find((x) => x.id === b.beat)?.event.choices.find((ch) => ch.id === endId) as { told?: string } | undefined)?.told;
+  if (choiceTold) told.push(choiceTold);
+  if (told.length) toldWrite(life, codeOfArc(arc.id), told);
+  // Job W (rule 7): a spine tag goes in the spine record (never trimmed).
+  if (o.spine) spineWrite(life, o.spine, c.season);
   // The unlocks registry (job B): ids from unlocks.ts go in life.ul, never trimmed. A word in the old
   // shape ("item:dens-ball-bag", "garden:…", "trophy:…"; any part with a colon) goes the old way into
   // life.got, exactly as before, so an old book's replay is unchanged.

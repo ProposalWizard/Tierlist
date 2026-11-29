@@ -144,7 +144,8 @@
          "label": "\"Sign me up. Every Tuesday, I'll be there.\"",
          "tone": "humble",
          "end": "yes",
-         "promise": "p-tuesdays"
+         "promise": "p-tuesdays",
+         "told": "every-tuesday"
         },
         {
          "id": "later",
