@@ -70,25 +70,34 @@ async function kick(pg, mode, aimX = 0) {
     const g2 = cv.getContext("2d"); g2.drawImage(img, 0, 0);
     const d = g2.getImageData(0, 0, W, H).data;
     const at = (px, py) => { const i = (Math.min(H - 1, Math.max(0, py | 0)) * W + Math.min(W - 1, Math.max(0, px | 0))) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-    const R = Math.round(3 * k), RING = Math.round(8.5 * k), area = Math.PI * R * R;
-    const hits = [];
-    for (let py = Math.round(150 * k); py < H - 60 * k; py += 2) for (let px = RING + 8; px < W - RING - 8; px += 2) {
-      if (Math.min(...at(px, py)) < 200) continue;
-      let white = 0, dark = 0;
-      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-        if (dx * dx + dy * dy > R * R) continue;
-        const q = at(px + dx, py + dy);
-        if (Math.min(...q) > 215) white++; else if (Math.max(...q) < 130) dark++;
+    const bright = (px, py) => Math.min(...at(px, py)) > 165;
+    const grassy = (q) => q[1] > q[0] + 25 && q[1] > q[2] + 15;
+    // bright round blobs 3.5-14 css px across, grass all round, grey-black patches inside (a line has
+    // grass between its dashes, a shirt has a body round it, the spot has no patches)
+    const seen = new Uint8Array(W * H);
+    const found = [];
+    for (let y0 = Math.round(150 * k); y0 < H - 60 * k; y0++) for (let x0 = 4; x0 < W - 4; x0++) {
+      if (seen[y0 * W + x0] || !bright(x0, y0)) continue;
+      const st = [[x0, y0]]; seen[y0 * W + x0] = 1; const comp = [];
+      while (st.length && comp.length < 5000) {
+        const [a, b] = st.pop(); comp.push([a, b]);
+        for (const [c, e] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) if (c >= 0 && c < W && e >= 0 && e < H && !seen[e * W + c] && bright(c, e)) { seen[e * W + c] = 1; st.push([c, e]); }
       }
-      if (white < area * 0.27 || white > area * 0.97 || dark < area * 0.03 || dark > area * 0.45) continue;
+      let x1 = 1e9, x2 = -1, y1 = 1e9, y2 = -1;
+      for (const [a, b] of comp) { x1 = Math.min(x1, a); x2 = Math.max(x2, a); y1 = Math.min(y1, b); y2 = Math.max(y2, b); }
+      const bw = (x2 - x1 + 1) / k, bh = (y2 - y1 + 1) / k;
+      if (!(bw >= 3.5 && bw <= 14 && bh >= 3.5 && bh <= 14 && bw / bh >= 0.6 && bw / bh <= 1.6)) continue;
+      const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, r = Math.max(bw, bh) * k / 2 + 3 * k;
       let gr = 0;
-      for (let j = 0; j < 20; j++) { const q = at(px + Math.cos(j / 20 * 2 * Math.PI) * RING, py + Math.sin(j / 20 * 2 * Math.PI) * RING); if (q[1] > q[0] + 25 && q[1] > q[2] + 15) gr++; }
-      if (gr >= 17) hits.push([px, py]);
+      for (let j = 0; j < 24; j++) if (grassy(at(cx + Math.cos(j / 24 * 2 * Math.PI) * r, cy + Math.sin(j / 24 * 2 * Math.PI) * r))) gr++;
+      if (gr < 20) continue;
+      let inner = 0; const ri = Math.max(bw, bh) * k / 2.6;
+      for (let yy = y1; yy <= y2; yy++) for (let xx = x1; xx <= x2; xx++) { const q = at(xx, yy); if (Math.max(...q) < 175 && !grassy(q) && (xx - cx) ** 2 + (yy - cy) ** 2 < ri * ri) inner++; }
+      if (inner >= 2) found.push({ x: cx / k, y: cy / k, inner });
     }
-    if (!hits.length) return null;
-    let best = null, bestN = 0;
-    for (const [hx, hy] of hits) { const near = hits.filter(([ox, oy]) => Math.abs(ox - hx) < 4 * k && Math.abs(oy - hy) < 4 * k); if (near.length > bestN) { bestN = near.length; best = near; } }
-    return { x: best.reduce((t, p) => t + p[0], 0) / best.length / k, y: best.reduce((t, p) => t + p[1], 0) / best.length / k };
+    if (!found.length) return null;
+    found.sort((p, q) => q.inner - p.inner);
+    return { x: found[0].x, y: found[0].y };
   }, shotB64).catch((e) => { console.log("finder", String(e).slice(0, 80)); return null; });
   const bx = ball?.x ?? cv.x + cv.width / 2, by = ball?.y ?? cv.y + cv.height * 0.7;
   if (process.env.DBG) console.log("ball", JSON.stringify(ball));
