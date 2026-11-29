@@ -79,6 +79,17 @@ export interface ActorLook {
    * written in a script: the transition clips (lib/star/transitions) are you exactly as the place draws you.
    */
   wear?: unknown;
+  /**
+   * A woman (job U, 28 Nov 2026): casting.ts castAll casts her from the women (lib/star/people/women.ts)
+   * and the people layer builds her on her own body. Set by the story side (lib/star/life/women.ts herCast).
+   */
+  female?: boolean;
+  /** Her role in women.ts (her clothes and age range: "mum", "physio", "canteen", "reporter" …). */
+  womanRole?: string;
+  /** Her age (a pool person's own); unset: from her role's range. */
+  age?: number;
+  /** Her stable id (the story person's), so she looks the same in a talk, a call and a cut scene. */
+  personId?: string;
 }
 
 export interface CastMember {
@@ -444,6 +455,8 @@ export interface StoryEvent {
     lines?: { who: string; text: string }[];
     /** A story scene's other person: the role the people presets cast (the kit man is a "mentor", a pal a "teammate"). */
     otherRole?: Role;
+    /** The other person's own look flags (job U: a woman is cast as herself). */
+    otherLook?: ActorLook;
     /** A caption for the place and time ("Thursday · 8:40"). */
     where?: string };
   /** Time of day if known (a night match). */

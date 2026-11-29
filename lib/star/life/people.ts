@@ -155,7 +155,7 @@ export const ROLE_TITLE: Record<LifeRole, string> = {
 };
 
 const FIRST_M = ["Gary", "Steve", "Danny", "Rob", "Kev", "Tony", "Mark", "Lee", "Paul", "Dean", "Craig", "Neil"];
-const FIRST_F = ["Sarah", "Jo", "Helen", "Amy", "Claire", "Nadia", "Priya", "Lucy"];
+export const FIRST_F = ["Sarah", "Jo", "Helen", "Amy", "Claire", "Nadia", "Priya", "Lucy"];
 /** Surnames a generated squad never uses (squadData.ts), so the agent is never "Moreno" next to a Moreno at left back. */
 const SURNAMES = ["Hartley", "Brennan", "Ashworth", "Pike", "Dunmore", "Lomax", "Collier", "Prentice", "Whitlock", "Fairbrother", "Sefton", "Kettering"];
 /** Invented papers (never a real outlet). */
@@ -165,7 +165,7 @@ export const SPONSOR_BRAND = "Halden";
 /** More names for the story people, so the canteen and the groundsman never share a surname. */
 const SURNAMES_2 = ["Rowntree", "Gilmour", "Okafor", "Varley", "Quigley", "Thwaite", "Mensah", "Doherty", "Pickering", "Sowerby", "Callaghan", "Ibbotson", "Marsh", "Kowalski", "Haworth", "Bairstow"];
 const FIRST_OLD = ["Ron", "Alan", "Brian", "Frank", "Terry", "Derek", "Keith", "Malcolm"];
-const FIRST_KID = ["Maisie", "Ellie", "Ruby", "Isla", "Poppy", "Freya"];
+export const FIRST_KID = ["Maisie", "Ellie", "Ruby", "Isla", "Poppy", "Freya"];
 
 function hash(s: string): number {
   let h = 5381;
