@@ -9,13 +9,15 @@
  * The 3D Scene Editor and the 3D Area list them (sceneList.ts); the bench page plays one with
  * ?scene=director&fixture=<id>.
  */
-import type { CutsceneScript, Emotion, Role, StoryEvent } from "./types";
+import type { ActorLook, CutsceneScript, Emotion, Role, StoryEvent } from "./types";
 import { generateScript } from "./generate";
 import { STORY_SCENES_INFO, storySceneInfo } from "./storySceneIds";
 
 export interface StorySceneCtx {
   /** Who the other person is (the people presets cast by role). */
   otherRole?: Role;
+  /** The other person's own look flags (job U: a woman, life/women.ts herCast), so she is herself here too. */
+  otherLook?: ActorLook;
   /** The call or the text (at most two lines are shown). */
   lines?: { who: string; text: string }[];
   /** A caption for the place and time. */
@@ -60,7 +62,7 @@ export function storySceneEvent(id: string, ctx: StorySceneCtx = {}): StoryEvent
   const lines = id === "cs-drive-past" ? [] : ctx.lines?.length ? ctx.lines : d.lines;
   return {
     kind: info.kind, stakes: d.stakes, emotion: ctx.emotion ?? d.emotion, intensity: 0.6, night: ctx.night,
-    detail: { lines, otherRole: ctx.otherRole, where: ctx.where ?? d.where },
+    detail: { lines, otherRole: ctx.otherRole, where: ctx.where ?? d.where, ...(ctx.otherLook ? { otherLook: ctx.otherLook } : {}) },
   };
 }
 

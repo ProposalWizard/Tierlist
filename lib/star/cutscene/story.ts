@@ -135,6 +135,6 @@ export function planStory(e: StoryEvent, seed: number): Plan {
   const ids = { you: "you", other: story.other?.id, mates: Array.from({ length: story.mates?.(e) ?? 0 }, (_, i) => `mate${i}`) };
   const cast: CastMember[] = [{ id: "you", role: "you", mark: story.you?.mark, face: story.you?.face }];
   // a story scene names who the other person is (job I: the kit man, your mum, a pal …)
-  if (story.other) cast.push({ id: story.other.id, role: e.detail?.otherRole ?? story.other.role, mark: story.other.mark, face: story.other.face });
+  if (story.other) cast.push({ id: story.other.id, role: e.detail?.otherRole ?? story.other.role, mark: story.other.mark, face: story.other.face, ...(e.detail?.otherLook ? { look: e.detail.otherLook } : {}) });
   return { loc, mood: moodFor(e, loc), beats, cast, props: story.props ?? [], ids, notes };
 }
