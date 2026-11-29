@@ -34,8 +34,8 @@ async function until(pg, re, ms = 90000) {
     const skip = pg.locator("button:visible").filter({ hasText: /^Skip/ }).first();
     if (await skip.count()) { await skip.click({ force: true }).catch(() => {}); await pg.waitForTimeout(700); continue; }
     // a story that starts as a call or a text (job L's shapes): answer it
-    const ans = pg.locator("[data-choice=answer]:visible").first();
-    if (await ans.count()) { await ans.click({ force: true }).catch(() => {}); await pg.waitForTimeout(900); continue; }
+    const ans = pg.locator("[data-choice=answer]").first();
+    if (await ans.count()) { await ans.evaluate((el) => el.click()).catch(() => {}); await pg.waitForTimeout(900); continue; }
     const cont = pg.locator("button:visible").filter({ hasText: /^(Continue|Next|Go on|…|Tap to continue)/i }).first();
     if (await cont.count()) { await cont.click().catch(() => {}); await pg.waitForTimeout(600); continue; }
     await pg.mouse.click(195, 700).catch(() => {});
@@ -177,9 +177,9 @@ async function drive() {
 const RUNS = [
   ["duel", () => ballGame("duel-1v1", "duel-1v1", "arc-legends-boots", "lgb-1-ring", [/You.re on/, /Just for pride/, /Step into the box/], 12)],
   ["head", () => ballGame("head-tennis", "head-tennis", "arc-head-tennis", "htn-1", /Serve it/, 40, 3)],
-  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/Put me down as captain/, /When do we kick off/], 6)],
+  ["charity", () => ballGame("testimonial-match", "testimonial-match", "arc-the-charity-match", "chm-1-ask", [/Put me down as captain/, /When do we kick off/], 10)],
   ["drive", drive],
-  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", /I.m in/, 8, 3)],
+  ["fives", () => ballGame("five-a-side", "five-a-side", "arc-wednesday-fives", "fas-1-short", /I.m in/, 16, 3)],
 ];
 for (const [k, f] of RUNS) {
   if (ONLY && ONLY !== k) continue;

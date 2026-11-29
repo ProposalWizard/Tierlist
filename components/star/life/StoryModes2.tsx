@@ -172,7 +172,8 @@ function HeadTennisMode({ career, live, activity, onDone, allowDice, onDice, fil
   const openOn = useCallback((): Scenario => {
     // training's own header (the match's header picture: the ball in the air off a feed), no marker
     const s = buildStrike("aerial", 40, pts.headers * 2, mulberry32(seed0 * 11 + pts.headers * 17));
-    s.scenario.viewport = { ...s.viewport };
+    // the camera 4 m further back past the line, so the bed and him sit below the score, not under it (look only)
+    s.scenario.viewport = { ...s.viewport, y1: s.viewport.y1 - 4, y2: s.viewport.y2 - 4 };
     overBed.current = null; prevY.current = null;
     return headTennisPicture(s.scenario);
   }, [seed0, pts.headers]);
@@ -210,7 +211,7 @@ function HeadTennisMode({ career, live, activity, onDone, allowDice, onDice, fil
       foot={<FootHint text="Head it over the bed and keep it in. Drag back from the ball and let go." />}
       result={over ? <ResultCard good={pts.you >= HEAD_TENNIS_TO} big={pts.you >= HEAD_TENNIS_TO ? "Your game" : `${mate.name}'s game`} lines={[`${pts.you}–${pts.him}.`, `${pts.headers} headers.`]} onContinue={() => finish(false)} /> : null}>
       {!over && (
-        <div style={{ marginBottom: 46 }}>
+        <div>
           <EngineFeature key={pts.headers} openOn={openOn} onChanceResolved={onChanceResolved} onBallStep={onBallStep} markers={markers}
             skills={{ power: career.skills.power, technique: career.skills.technique }} keeperStrength={20}
             seed={seed0 * 11 + pts.headers * 17} scene={{ keeper: false, goal: false, box: false, banners: false, ownFrame: true }}
