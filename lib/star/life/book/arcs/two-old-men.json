@@ -26,6 +26,10 @@
    "ended(arc-the-sweet-tin)"
   ]
  },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
+ },
  "cast": [
   {
    "slot": "blue",
@@ -114,6 +118,7 @@
   {
    "id": "tom-1-plan",
    "title": "The seating plan",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-tom-1-plan",
@@ -263,6 +268,7 @@
   {
    "id": "tom-2-dinner",
    "title": "The dinner",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "tom-1-plan",
@@ -426,6 +432,7 @@
   {
    "id": "tom-3-photo",
    "title": "The photo",
+   "stage": "phone",
    "n": 3,
    "after": {
     "beat": "tom-2-dinner",

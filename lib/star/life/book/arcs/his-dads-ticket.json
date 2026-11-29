@@ -23,6 +23,9 @@
    "ended(arc-the-court)"
   ]
  },
+ "shape": {
+  "kind": "sequel"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -110,6 +113,7 @@
   {
    "id": "dt-1-letter",
    "title": "The letter",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dt-1-letter",
@@ -237,6 +241,7 @@
   {
    "id": "dt-2-tuesday",
    "title": "Tuesday",
+   "stage": "3d",
    "after": {
     "beat": "dt-1-letter",
     "weeks": [
@@ -321,6 +326,7 @@
   {
    "id": "dt-3-seat",
    "title": "The seat",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "dt-1-letter",
@@ -430,6 +436,7 @@
   {
    "id": "dt-4-derby",
    "title": "Derby day",
+   "stage": "phone",
    "n": 3,
    "after": {
     "beat": "dt-1-letter",

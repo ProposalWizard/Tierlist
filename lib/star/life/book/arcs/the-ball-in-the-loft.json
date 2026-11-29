@@ -24,6 +24,9 @@
    "age>=19"
   ]
  },
+ "shape": {
+  "kind": "after-match"
+ },
  "cast": [
   {
    "slot": "legend",
@@ -109,6 +112,7 @@
   {
    "id": "lf-1-count",
    "title": "The count",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-lf-1-count",
@@ -222,6 +226,7 @@
   {
    "id": "lf-2-loft",
    "title": "The loft",
+   "stage": "3d",
    "after": {
     "beat": "lf-1-count",
     "weeks": [
@@ -301,6 +306,7 @@
   {
    "id": "lf-3-derby",
    "title": "The derby",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "lf-1-count",
@@ -399,6 +405,7 @@
   {
    "id": "lf-4-bin",
    "title": "Bin night",
+   "stage": "phone",
    "n": 3,
    "after": {
     "beat": "lf-1-count",

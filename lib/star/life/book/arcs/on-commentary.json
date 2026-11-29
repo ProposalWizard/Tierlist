@@ -855,7 +855,12 @@
          "end": "his-last-commentary"
         },
         "cutscene": "cs-guard-of-honour",
-        "book": "his-last-notes"
+        "book": "his-last-notes",
+        "give": "item-brass-key",
+        "giveWords": [
+         "An old brass key",
+         "Folded into his last notes, on a string: a cardboard tag in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
+        ]
        },
        {
         "if": "arc.path=='asked'",
@@ -880,7 +885,12 @@
         "arc": {
          "end": "he-changed-his-tune"
         },
-        "cutscene": "cs-guard-of-honour"
+        "cutscene": "cs-guard-of-honour",
+        "give": "item-brass-key",
+        "giveWords": [
+         "An old brass key",
+         "Folded into his last notes, on a string: a cardboard tag in his capitals. \"OLD CLUB ROOM. WHEN THEY LET YOU.\" It goes in your key items."
+        ]
        },
        {
         "text": "He's already gone. He left by the back stairs.",

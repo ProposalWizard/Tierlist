@@ -16,14 +16,18 @@
   ]
  },
  "start": {
-  "chance": 0.025,
+  "chance": 0.12,
   "careers": 0.3,
   "tier": "rare",
   "stage": "any",
   "when": [
    "club:newcastle-united",
-   "age>=19"
+   "age>=19",
+   "derby"
   ]
+ },
+ "shape": {
+  "kind": "big-day"
  },
  "cast": [
   {
@@ -114,6 +118,7 @@
   {
    "id": "dw-1-1974",
    "title": "1974",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-dw-1-1974",
@@ -271,6 +276,7 @@
   {
    "id": "dw-2-derby",
    "title": "Derby day",
+   "stage": "3d",
    "n": 2,
    "after": {
     "beat": "dw-1-1974",
@@ -407,6 +413,7 @@
   {
    "id": "dw-3-ring",
    "title": "Who you ring",
+   "stage": "phone",
    "after": {
     "beat": "dw-2-derby",
     "weeks": [
@@ -487,6 +494,7 @@
   {
    "id": "dw-4-canteen",
    "title": "His story, or yours",
+   "stage": "3d",
    "n": 3,
    "after": {
     "beat": "dw-1-1974",
