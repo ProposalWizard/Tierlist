@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
-import BetaSignup from "@/components/home/BetaSignup";
+import BetaQueue from "@/components/home/BetaQueue";
 import { DISCORD_INVITE } from "@/lib/discord";
+import { GAME_PATH } from "@/lib/star/gamePath";
+import { normaliseCode } from "@/lib/beta/queue";
 import "@/components/home/home.css";
 
 /**
  * /beta — "Get your beta code" (Harry, 28 Nov 2026: "make sure the get your
  * code links to the right thing to actually get your codes").
  *
- * The Discord's #get-your-code channel links here. Today it puts your email
- * in the queue (beta_signups, source from ?from=discord|tiktok|…). The codes
- * themselves (one-use, one account, sent in waves) are the next build:
- * see patch notes 0.149, "THE CLOSED BETA".
+ * The Discord's #get-your-code channel links here. The closed beta build
+ * (Harry, 28 Nov 2026): sign in with Google and your ACCOUNT joins the queue
+ * (components/home/BetaQueue.tsx); ?ref=CODE is a friend's invite link; the
+ * email box stays as the fallback (beta_signups, source from ?from=…).
  */
 export const metadata: Metadata = {
   title: "Get your beta code",
@@ -20,8 +22,9 @@ export const metadata: Metadata = {
 
 const SOURCES = ["discord", "tiktok", "instagram", "youtube"];
 
-export default function BetaPage({ searchParams }: { searchParams?: { from?: string } }) {
+export default function BetaPage({ searchParams }: { searchParams?: { from?: string; ref?: string } }) {
   const from = SOURCES.includes(String(searchParams?.from)) ? String(searchParams?.from) : "beta";
+  const ref = normaliseCode(searchParams?.ref) ?? undefined;
   return (
     <div className="kh kh-c kh-d" data-page="beta">
       <main className="kh-main">
@@ -29,11 +32,11 @@ export default function BetaPage({ searchParams }: { searchParams?: { from?: str
           <p style={{ margin: "8px 0 10px" }}><span className="kh-beta-tag">Closed beta · opening soon</span></p>
           <h1 id="kh-beta-title" className="kh-h2">Get your beta code</h1>
           <ol className="kh-sub" style={{ paddingLeft: 22, display: "grid", gap: 8, textAlign: "left", listStyle: "decimal" }}>
-            <li><b>Get in the queue.</b> Leave your email below.</li>
-            <li><b>Join the Discord.</b> Codes, news and the first test days happen there.</li>
-            <li><b>Get your code.</b> Codes go out in waves of 20 to 30 every few days, in the order people joined. Each code works once, on one account.</li>
+            <li><b>Sign in to get in the queue.</b> Your place is kept on your account.</li>
+            <li><b>Invite friends to move up.</b> Each friend who joins through your link moves you up 10 places.</li>
+            <li><b>Get in by wave.</b> Waves of about 25 open every few days, in queue order. We email you the moment you&apos;re in.</li>
           </ol>
-          <BetaSignup source={from} />
+          <BetaQueue source={from} refCode={ref} gameHref={GAME_PATH} />
           {DISCORD_INVITE && (
             <p className="kh-sub" style={{ marginTop: 16 }}>
               <a className="kh-beta-tag" style={{ display: "inline-block", padding: "10px 16px", textDecoration: "none" }} href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
