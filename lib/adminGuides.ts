@@ -3550,8 +3550,8 @@ export const ADMIN_GUIDES = {
   },
 
   "/admin/marketing/publish": {
-    title: "Publish",
-    what: "Post a finished video to Instagram, Facebook and YouTube now or at a set time, and see its views, likes and comments. Three sets of accounts, picked at the top: Football and Content are Mikey's own (only his login, PUBLISH_OWNER_EMAIL); Knowitball is the team's (every admin).",
+    title: "Accounts and queue",
+    what: "Connect the Instagram, Facebook and YouTube accounts for each set, and see the post queue with its numbers. The guided way to post a video is the Post tab; this page also posts, the older way. Post a finished video to Instagram, Facebook and YouTube now or at a set time, and see its views, likes and comments. Three sets of accounts, picked at the top: Football and Content are Mikey's own (only his login, PUBLISH_OWNER_EMAIL); Knowitball is the team's (every admin).",
     buttons: [
       { group: "Which accounts", items: [
         ["Football / Content / Knowitball", "Switches the whole page to that set of accounts: its connected logins, its videos, its posts and numbers. Connect buttons connect accounts for the set you are on."],
@@ -3647,6 +3647,11 @@ export const ADMIN_GUIDES = {
     buttons: [
       { group: "Which accounts", items: [
         ["Football / Content / Knowitball", "Switches the page to that set of accounts' posts and lessons."],
+      ] },
+      { group: "Panels", items: [
+        ["Needs attention", "Only appears when something needs a person: a post that failed or partly failed, one stuck posting for over an hour, a YouTube video held as private, or a post over a day old with no views. Each line says why."],
+        ["Views by app", "Bars comparing total views on Instagram, Facebook and YouTube."],
+        ["Top posts", "The five posts with the most views, with each app's share."],
       ] },
       { group: "Totals and posts", items: [
         ["↻ Refresh numbers", "Asks Instagram, Facebook and YouTube for every recent post's numbers right now (about 20 seconds). Without it the site refreshes them by itself every 3 hours for 30 days."],
