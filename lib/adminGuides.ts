@@ -3609,13 +3609,13 @@ export const ADMIN_GUIDES = {
       "A chat can also post: it uploads the video and queues it the same way (scripts/publish/post.mjs).",
       "While a post is on its way the page checks every 10 seconds (a minute otherwise). A check that gets no answer for 20 seconds stops and says so, then tries again.",
     ],
-    inGame: ["Nowhere. This posts our own videos to our own accounts."],
+    inGame: ["Nowhere. This posts our own videos to our own accounts.", "Knowitball space only (Harry, 28 Nov 2026): when a YouTube upload goes live and public, its link is also posted in the Knowitball Discord's #youtube channel (needs DISCORD_VIDEO_WEBHOOK or DISCORD_BOT_TOKEN in Vercel; without them nothing is posted). Football and Content posts are never posted to Discord."],
     needs: [
       "The database tables and timer: run supabase/migrations/publishing.sql once (with the cron secret pasted in). Without it the page says the tables are missing.",
       "Vercel settings: PUBLISH_TOKEN_KEY, PUBLISH_CRON_SECRET, PUBLISH_AGENT_TOKEN, META_APP_ID, META_APP_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, plus video storage: Mikey's own (PUBLISH_R2_ACCOUNT_ID, PUBLISH_R2_BUCKET, PUBLISH_R2_ACCESS_KEY_ID, PUBLISH_R2_SECRET_ACCESS_KEY, and a CORS rule on the bucket allowing knowitball.co.uk to PUT) or the team's four R2 settings. PUBLISH_OWNER_EMAIL locks the page to its owner. The page lists any that are missing.",
       "Until Google approves our YouTube audit, YouTube keeps every video posted from here private. Instagram must be a Professional account linked to the Facebook Page.",
     ],
-    dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
+    dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types,discordVideo}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
   },
 
   "/admin/marketing/library": {
