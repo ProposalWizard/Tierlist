@@ -84,3 +84,27 @@ export function viewsOf(results: Partial<Record<Platform, { stats?: Record<strin
   }
   return n;
 }
+
+/** A video's cover picture is saved beside it in storage: the video's key with this ending (videos/football/….mp4.cover.jpg). */
+export const COVER_SUFFIX = ".cover.jpg";
+export const coverKeyFor = (videoKey: string): string => videoKey + COVER_SUFFIX;
+export const isCoverKey = (key: string): boolean => key.endsWith(COVER_SUFFIX);
+
+/** How many hashtags a text holds (words starting with #, counted once each). */
+export function hashtagCount(text: string | undefined): number {
+  if (!text) return 0;
+  return new Set((text.match(/(^|\s)#[\w\u00C0-\u024F]+/g) ?? []).map((t) => t.trim().toLowerCase())).size;
+}
+
+/** The posting rules for hashtags, per app (Mikey's Brain "Rules"): Instagram 8 to 10; YouTube 3 to 4 and always #shorts; Facebook 3 to 4; TikTok 4 to 5 plus #fyp. */
+export const TAG_ADVICE: Record<WordApp, { min: number; max: number; note: string }> = {
+  instagram: { min: 8, max: 10, note: "8 to 10 hashtags: players, clubs, #football #footballstats #knowitball." },
+  facebook: { min: 3, max: 4, note: "3 to 4 hashtags." },
+  youtube: { min: 3, max: 4, note: "3 to 4 hashtags, always #shorts. A Short's title is 100 characters at most." },
+  tiktok: { min: 4, max: 5, note: "4 to 5 hashtags, plus #fyp." },
+};
+export type TagState = "none" | "low" | "ok" | "high";
+export function tagState(app: WordApp, text: string | undefined): TagState {
+  const n = hashtagCount(text), a = TAG_ADVICE[app];
+  return n === 0 ? "none" : n < a.min ? "low" : n > a.max ? "high" : "ok";
+}

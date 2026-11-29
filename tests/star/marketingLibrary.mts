@@ -1,7 +1,7 @@
 // The pure parts of Marketing → Library and Results (lib/publish/library.ts).
 //   npx tsx tests/star/marketingLibrary.mts
 import assert from "node:assert/strict";
-import { EMPTY_DETAILS, cleanDetails, fileLabel, fullCaption, isFilledIn, matchesSearch, titleFor, viewsOf } from "../../lib/publish/library.ts";
+import { EMPTY_DETAILS, cleanDetails, coverKeyFor, fileLabel, fullCaption, hashtagCount, isCoverKey, isFilledIn, matchesSearch, tagState, titleFor, viewsOf } from "../../lib/publish/library.ts";
 
 let n = 0; const ok = (name: string, f: () => void) => { f(); n++; console.log("ok", name); };
 
@@ -39,5 +39,17 @@ ok("viewsOf adds Instagram, YouTube and Facebook views (plays as a fallback)", (
   assert.equal(viewsOf(undefined), 0);
   assert.equal(viewsOf({ instagram: { stats: { views: 100 } }, youtube: { stats: { views: 20 } }, facebook: { stats: { plays: 7 } } }), 127);
   assert.equal(viewsOf({ facebook: { stats: { views: 3, plays: 9 } } }), 3); assert.equal(viewsOf({ instagram: {} }), 0);
+});
+ok("cover keys sit beside the video and are recognised", () => {
+  assert.equal(coverKeyFor("own:videos/football/a.mp4"), "own:videos/football/a.mp4.cover.jpg");
+  assert.equal(isCoverKey("videos/kib/a.mp4.cover.jpg"), true); assert.equal(isCoverKey("videos/kib/a.mp4"), false); assert.equal(isCoverKey("videos/kib/cover.jpg"), false);
+});
+ok("hashtagCount counts each hashtag once", () => {
+  assert.equal(hashtagCount(undefined), 0); assert.equal(hashtagCount("no tags here"), 0);
+  assert.equal(hashtagCount("#a #b #A c#notatag\n#c"), 3); assert.equal(hashtagCount("#ballondor2026 #mbappé"), 2);
+});
+ok("tagState follows each app's rule", () => {
+  assert.equal(tagState("youtube", ""), "none"); assert.equal(tagState("youtube", "#shorts #a"), "low"); assert.equal(tagState("youtube", "#shorts #a #b"), "ok");
+  assert.equal(tagState("youtube", "#a #b #c #d #e"), "high"); assert.equal(tagState("instagram", "#1 #2 #3 #4 #5 #6 #7 #8"), "ok"); assert.equal(tagState("tiktok", "#a #b #c #d #fyp"), "ok");
 });
 console.log(`${n} checks passed`);

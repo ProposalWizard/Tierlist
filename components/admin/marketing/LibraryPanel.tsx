@@ -11,28 +11,17 @@ import { Panel } from "@/components/admin/broadcast/BroadcastPage";
 import { sizeLabel } from "@/lib/marketing/uploadClient";
 import { APP_NAMES, EMPTY_DETAILS, WORD_APPS, fileLabel, fullCaption, isFilledIn, matchesSearch, type VideoDetails, type WordApp } from "@/lib/publish/library";
 import { SPACES, SPACE_NAMES, isSpace, type Space } from "@/lib/publish/types";
+import VideoThumb from "./VideoThumb";
 import { uploadForPublish } from "./uploadForPublish";
 import "./marketing.css";
 import "./suite.css";
 
-type Item = { key: string; file: string; size: number; uploaded: string; source: "own" | "kib"; details: (VideoDetails & { updated_at?: string }) | null };
+type Item = { key: string; file: string; size: number; uploaded: string; source: "own" | "kib"; cover?: boolean; details: (VideoDetails & { updated_at?: string }) | null };
 type Data = { space: Space; storage: "own" | "kib" | "off"; storageError?: string; error?: string; videos: Item[]; orphans: { key: string; details: VideoDetails }[] };
 
 const playLink = (space: Space, key: string) => `/api/admin/publish/play?space=${space}&key=${encodeURIComponent(key)}`;
 const nice = (file: string) => file.replace(/\.[A-Za-z0-9]{2,4}$/, "").replace(/[-_]+/g, " ").trim();
 const when = (iso: string) => (iso ? new Date(iso).toLocaleDateString([], { day: "numeric", month: "short" }) : "");
-
-/** A card's picture: the video's first frame, loaded only when the card scrolls into view. */
-function Thumb({ src }: { src: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setOn(true); io.disconnect(); } }, { rootMargin: "200px" });
-    io.observe(el); return () => io.disconnect();
-  }, []);
-  return <div className="lib-thumb" ref={ref}>{on && <video src={`${src}#t=0.5`} preload="metadata" muted playsInline />}</div>;
-}
 
 export default function LibraryPanel() {
   const [space, setSpaceRaw] = useState<Space>("kib");
@@ -119,7 +108,7 @@ export default function LibraryPanel() {
         <div className="lib-grid">
           {items.map((v) => (
             <button key={v.key} className="lib-card" aria-current={open === v.key} onClick={() => pick(v)}>
-              <Thumb src={playLink(space, v.key)} />
+              <VideoThumb space={space} vkey={v.key} cover={!!v.cover} />
               <b>{v.details?.name || nice(v.file)}</b>
               <small>{v.details?.len_label ? `${v.details.len_label} · ` : ""}{sizeLabel(v.size)}{v.uploaded ? ` · ${when(v.uploaded)}` : ""}</small>
               {isFilledIn(v.details) ? <span className="mk-chip">{v.details?.series || "Ready"}</span> : <span className="mk-chip" data-warn="true">Needs details</span>}
@@ -133,7 +122,7 @@ export default function LibraryPanel() {
         <Panel title={form.name || nice(cur.file)} note={`${fileLabel(cur.key)} · ${sizeLabel(cur.size)}`}>
           <video className="lib-player" src={playLink(space, cur.key)} controls playsInline preload="metadata" />
           <div className="mk-chips">
-            <Link className="bc-btn" data-main="true" href={`/admin/marketing/publish?space=${space}&video=${encodeURIComponent(cur.key)}`}>Post this</Link>
+            <Link className="bc-btn" data-main="true" href={`/admin/marketing/post?space=${space}&video=${encodeURIComponent(cur.key)}`}>Post this</Link>
             <a className="bc-btn" href={playLink(space, cur.key)} target="_blank" rel="noreferrer">Open the video</a>
             <button className="bc-pill" aria-pressed={false} onClick={() => copy(fullCaption(form, "facebook") || fullCaption(form, "instagram"), "Facebook caption")}>Copy the Facebook caption</button>
           </div>

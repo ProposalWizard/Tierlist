@@ -6,13 +6,14 @@
 import Link from "next/link";
 import "./marketing.css";
 
-export type MarketingView = "board" | "client" | "studio" | "uploads" | "library" | "publish" | "results";
+export type MarketingView = "board" | "client" | "studio" | "uploads" | "library" | "post" | "publish" | "results";
 const VIEWS: { key: MarketingView | null; label: string; href?: string }[] = [
   { key: "board", label: "Board", href: "/admin/marketing" },
   { key: "client", label: "Client", href: "/admin/marketing/client" },
   { key: "studio", label: "Studio", href: "/admin/marketing/studio" },
   { key: "uploads", label: "Uploads", href: "/admin/marketing/uploads" },
   { key: "library", label: "Library", href: "/admin/marketing/library" },
+  { key: "post", label: "Post", href: "/admin/marketing/post" },
   { key: "publish", label: "Publish", href: "/admin/marketing/publish" },
   { key: "results", label: "Results", href: "/admin/marketing/results" },
   { key: null, label: "Calendar" },
