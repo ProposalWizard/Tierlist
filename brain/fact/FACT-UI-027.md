@@ -3,7 +3,8 @@ id: FACT-UI-027
 type: fact
 client: ui
 tags: [economy, ui]
-status: live
+status: superseded
+superseded_by: FACT-UI-028
 date: 2026-11-28
 source: "components/star/ThreeDNotice.tsx:8-20"
 summary: When the browser gives the page no WebGL, the game says so once per visit (bottom notice with the fix steps) instead of silently showing the flat garden, shop and house.

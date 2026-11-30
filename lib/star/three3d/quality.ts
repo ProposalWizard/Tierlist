@@ -29,7 +29,7 @@ export const QUALITY3D_KEY = "star-3d-quality";
 /** The GPU's name a scene read on this phone: { v, gpu, hint }. */
 export const QUALITY3D_AUTO_KEY = "star-3d-quality-auto";
 const VALUES: readonly Quality3dSetting[] = ["auto", "low", "medium", "high"];
-const AUTO_VERSION = 2;
+const AUTO_VERSION = 3; // 3: laptop-chip GPUs (AMD Radeon(TM) Graphics, Intel UHD/Iris) are Medium, not High (Mikey, 30 Nov 2026)
 
 // ─────────────────────────────── profiles ───────────────────────────────
 
@@ -186,6 +186,12 @@ export function tierHintFromGpu(name: string): Quality3d | null {
   const n = name.toLowerCase();
   if (!n) return null;
   if (/swiftshader|llvmpipe|softpipe|software|microsoft basic/.test(n)) return "low";
+  // A graphics chip built into a laptop's processor shares the laptop's memory
+  // and heat. Mikey's HP Envy x360 13 (AMD "Radeon(TM) Graphics") matched
+  // /radeon/ below and opened on High; Chrome then lost its 3D after 5-10
+  // minutes in the garden (30 Nov 2026). Discrete cards name a model number
+  // (RX 6600, RTX 3060) and stay High.
+  if (/radeon\(tm\) graphics|radeon graphics|radeon\(tm\) vega|radeon vega|vega \d+ graphics|radeon \d{3}m\b|radeon r\d graphics|intel\(r\) (uhd|iris|hd graphics [6-9]\d\d)|intel.*(uhd|iris)/.test(n)) return "medium";
   if (/mali-(4|t)|adreno \(tm\) [2-5]\d\d\b|adreno [2-5]\d\d\b|powervr|sgx|videocore|intel\(r\) hd graphics [2-5]/.test(n)) return "low";
   if (/mali-g(5[0-9]|7[0-6])\b|adreno \(tm\) 6[0-3]\d|adreno 6[0-3]\d/.test(n)) return "medium";
   if (/nvidia|geforce|radeon|rtx|adreno \(tm\) (6[4-9]\d|7\d\d|8\d\d)|adreno (6[4-9]\d|7\d\d|8\d\d)|mali-g(7[7-9]|[89]\d\d?|6[1-9]\d)|immortalis|apple m\d/.test(n)) return "high";

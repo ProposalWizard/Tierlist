@@ -12,13 +12,36 @@ let answer: boolean | undefined;
 export function webglAvailable(): boolean {
   if (answer !== undefined) return answer;
   if (typeof document === "undefined") return true; // server render: no answer, claim none
+  answer = webglState() !== "none";
+  return answer;
+}
+
+/**
+ * How the browser draws 3D right now: "gpu" (the graphics chip), "software"
+ * (Chrome's slow CPU stand-in, SwiftShader) or "none". Not kept: Mikey's
+ * Chrome (30 Nov 2026) ran on the chip, then 5-10 minutes later fell back to
+ * software and the garden crawled. A fresh tiny context each call, let go at once.
+ */
+export type WebglState = "gpu" | "software" | "none";
+
+export function webglState(): WebglState {
+  if (typeof document === "undefined") return "gpu";
   try {
     const canvas = document.createElement("canvas");
     const gl = (canvas.getContext("webgl2") || canvas.getContext("webgl")) as WebGLRenderingContext | null;
-    answer = !!gl;
-    try { gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch { /* fine */ }
+    if (!gl) return "none";
+    let name = "";
+    try {
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+    } catch { /* fine */ }
+    try { gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch { /* fine */ }
+    return isSoftwareRenderer(name) ? "software" : "gpu";
   } catch {
-    answer = false;
+    return "none";
   }
-  return answer;
+}
+
+export function isSoftwareRenderer(name: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(name);
 }
