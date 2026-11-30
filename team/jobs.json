@@ -294,5 +294,13 @@
   "added": "2026-11-29T19:54:00Z",
   "title": "Progress 29 Nov: closed beta switch and queue, speed test, story player",
   "prompt": "Daily progress update, 28 Nov 19:54 to 29 Nov 19:54 (UK).\nNothing new reached main on 29 Nov; everything below landed late on 28 Nov.\n\nHarry:\n- Closed beta, steps 1 and 2: Admin, Launch has one launch switch (Live, Coming soon, Closed beta, Open beta). The site stays as it is until it is switched, and its two database tables are still to be set up (migrations pending). In Coming soon or Closed beta, /beta lets players sign in with Google to join a queue (\"You're number N\", an invite link), admins open waves, the first 100 let in are Founding Players, and only Road to the Golden Ball's page is locked.\n- Speed test: one tap, then just play (free or guided); findings on a card and in the terminal.\n- On test pages only: the story player (/star-stories-dev) plays any story start to finish on the real screens with its map; key items (a pocket that keeps what stories give you, and rooms they open); the 26 club stories meet every story rule; story spine research.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-11-30",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-11-30T19:54:00Z",
+  "title": "Progress 30 Nov: Marketing Post page, covers, Results",
+  "prompt": "Daily progress update, 29 Nov 19:54 to 30 Nov 19:54 (UK).\n\nMikey:\n- PR #849, merged 29 Nov just after 20:00: a guided Post page in Marketing (video cards, words per app with hashtag rules, where and when, send, live per account, take a post back), cover pictures (the Library uses them), Results with needs-attention, views by app and top posts. Tabs are grouped into Make and Post, and Publish is renamed Accounts.\n- Top 5 video: a plain version with the trending sound, from its first second to the end.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
  }
 ]
