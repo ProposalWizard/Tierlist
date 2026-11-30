@@ -245,7 +245,8 @@ function skillsMan(ov: number) { return makePlayer({ id: "x", x: 0, y: 0, skills
 // ── 10. The drill list ──
 {
   check(DRILLS.some((d) => d.id === "crossbar" && d.status === "ready"), "Crossbar Challenge is a drill");
-  check(drillById("headers-volleys")?.status === "ready" && drillById("wembley")?.status === "ready", "Headers & Volleys and Wembley are on");
+  // Headers & Volleys is kept but hidden while headers and volleys are out (Mikey, 30 Nov 2026).
+  check(drillById("headers-volleys")?.status === "hidden" && drillById("wembley")?.status === "ready", "Headers & Volleys hidden, Wembley on");
   check((drillById("wembley")?.modes ?? []).map((m) => m.id).join() === "normal,doubles", "Wembley offers Normal / Doubles");
   check((drillById("wembley")?.options?.("normal")[0].choices ?? []).map((c) => c.value).join() === "3,4,5,6"
     && (drillById("wembley")?.options?.("doubles")[0].choices ?? []).map((c) => c.value).join() === "2,3", "Wembley asks 3-6 players, or 2-3 pairs");
