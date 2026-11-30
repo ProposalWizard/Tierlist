@@ -106,7 +106,8 @@ export interface DrillDef {
   id: DrillId;
   name: string;
   blurb: string;
-  status: "ready" | "soon";
+  /** "hidden": kept written, but not listed and never picked (headers and volleys are out for now). */
+  status: "ready" | "soon" | "hidden";
   /** Picked on the picker row itself (Wembley: Normal / Doubles). The first is the default (Random). */
   modes?: { id: string; label: string }[];
   /** Asked on a pre-screen before it starts. */
@@ -172,7 +173,7 @@ export const DRILLS: DrillDef[] = [
     },
   },
   {
-    id: "headers-volleys", name: "Headers & Volleys", blurb: "Your full-backs cross it in. Head it (2), volley it (3), or finish first time (1). Ten crosses.", status: "ready", kind: "play3d",
+    id: "headers-volleys", name: "Headers & Volleys", blurb: "Your full-backs cross it in. Head it (2), volley it (3), or finish first time (1). Ten crosses.", status: "hidden", kind: "play3d",
     start(ctx) {
       const pick = (want: string[], not?: string) => (ctx.squad ?? []).find((p) => want.includes(p.position ?? "") && p.id !== not);
       const fallback = (i: number): Person3 => ctx.mates[i] ?? { id: `fb${i}`, name: i ? "Right back" : "Left back", skills: { overall: 65, pace: 65, power: 65, technique: 65 } };
