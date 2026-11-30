@@ -1,0 +1,89 @@
+{
+ "players": [
+  {
+   "name": "RAPHINHA",
+   "sub": "Barcelona 2026/27",
+   "col": "#ff3d6e",
+   "cum": [
+    2,
+    3,
+    5,
+    6,
+    8,
+    8,
+    11,
+    14,
+    14,
+    14,
+    15,
+    17,
+    19,
+    19,
+    19,
+    19,
+    22
+   ],
+   "pens": 3,
+   "assists": 3,
+   "rating": "8.29",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/cut/Raphinha.png",
+   "init": "R"
+  },
+  {
+   "name": "RONALDO",
+   "sub": "Barcelona 1996/97",
+   "col": "#35d07f",
+   "cum": [
+    2,
+    2,
+    2,
+    4,
+    5,
+    7,
+    9,
+    9,
+    11,
+    13,
+    13,
+    16,
+    16,
+    17,
+    17,
+    17,
+    17
+   ],
+   "pens": 1,
+   "assists": null,
+   "rating": null,
+   "init": "R9"
+  },
+  {
+   "name": "SUÁREZ",
+   "sub": "Barcelona 2015/16",
+   "col": "#4aa8ff",
+   "cum": [
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    5,
+    6,
+    6,
+    7,
+    7,
+    10,
+    11,
+    12
+   ],
+   "pens": 0,
+   "assists": null,
+   "rating": null,
+   "init": "LS"
+  }
+ ]
+}

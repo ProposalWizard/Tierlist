@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-900-normal.woff2) format("woff2");font-weight:900}
+body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// Same-point comparison (Mikey, 30 Nov 2026): cumulative goals after each of the first N club games. window.setup(data), window.draw(t).
+const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d"),cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3);
+let D,IM={};const N=17,T0=2.2,STEP=0.62,TEND=T0+N*STEP,HOLD=7;
+window.DUR=()=>TEND+HOLD+0.4;
+window.setup=async d=>{D=d;await document.fonts.load("800 40px Mont");await document.fonts.load("900 40px Mont");
+ for(const p of D.players)if(p.cut){await new Promise(r=>{const i=new Image();i.onload=()=>{IM[p.name]=i;r()};i.onerror=r;i.src="file://"+p.cut})}};
+function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.ls)g.letterSpacing=o.ls+"px";g.fillText(s,x,y);g.restore()}
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function bg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0c1020");gr.addColorStop(1,"#05060c");g.fillStyle=gr;g.fillRect(0,0,W,H)}
+const X0=130,X1=990,Y0=1010,Y1=420,YMAX=24; // chart box: x = game 0..17, y = goals 0..24
+const gx=n=>X0+(X1-X0)*n/N,gy=v=>Y0+(Y1-Y0)*v/YMAX;
+function val(p,pos){ // goals at fractional game position pos (0..17), straight line between games
+ const a=Math.floor(pos),b=Math.min(N,a+1),f=pos-a,A=a===0?0:p.cum[a-1],B=b===0?0:p.cum[b-1];return A+(B-A)*f}
+function chart(pos){
+ g.save();g.strokeStyle="rgba(255,255,255,.10)";g.lineWidth=2;g.setLineDash([]);
+ for(let v=0;v<=24;v+=4){g.beginPath();g.moveTo(X0,gy(v));g.lineTo(X1,gy(v));g.stroke();t(String(v),X0-18,gy(v),26,"rgba(255,255,255,.55)",{a:"right",w:800})}
+ for(const n of [1,5,10,15,17]){t(String(n),gx(n),Y0+40,26,"rgba(255,255,255,.55)",{a:"center"})}
+ t("GAMES PLAYED",(X0+X1)/2,Y0+92,26,"rgba(255,255,255,.45)",{a:"center",ls:4});g.restore();
+ for(const p of D.players){
+  g.save();g.strokeStyle=p.col;g.lineWidth=9;g.lineJoin="round";g.lineCap="round";g.shadowColor=p.col;g.shadowBlur=18;g.beginPath();g.moveTo(gx(0),gy(0));
+  const full=Math.floor(pos);for(let n=1;n<=full;n++)g.lineTo(gx(n),gy(p.cum[n-1]));
+  if(pos>full&&full<N)g.lineTo(gx(pos),gy(val(p,pos)));g.stroke();g.restore();
+  const v=val(p,pos);g.save();g.fillStyle=p.col;g.shadowColor=p.col;g.shadowBlur=24;g.beginPath();g.arc(gx(pos),gy(v),15,0,7);g.fill();g.restore();
+ }}
+function card(p,i,pos,y){
+ const v=val(p,pos),shown=Math.floor(v+1e-6);
+ g.save();g.fillStyle="rgba(255,255,255,.06)";rr(70,y,940,170,30);g.fill();g.fillStyle=p.col;rr(70,y,14,170,7);g.fill();g.restore();
+ g.save();g.beginPath();g.arc(190,y+85,62,0,7);g.fillStyle="#1b2036";g.fill();g.clip();
+ if(IM[p.name]){const im=IM[p.name],s=130/im.width;g.drawImage(im,190-65,y+85-62,130,130*im.height/im.width)}else{t(p.init,190,y+85,46,p.col,{a:"center",w:900})}g.restore();
+ g.save();g.strokeStyle=p.col;g.lineWidth=6;g.beginPath();g.arc(190,y+85,62,0,7);g.stroke();g.restore();
+ t(p.name,280,y+62,46,"#fff",{w:900});t(p.sub,280,y+112,28,"rgba(255,255,255,.62)");
+ t(String(shown),975,y+80,104,p.col,{a:"right",w:900});t("GOALS",975,y+142,24,"rgba(255,255,255,.55)",{a:"right",ls:4})}
+function frame(tt){
+ bg();
+ const head=ez((tt-0.1)/0.6);
+ t("SAME POINT, SAME STAGE",W/2,150,38,"#e8c76a",{a:"center",ls:6,al:head});
+ t("FIRST 17 GAMES",W/2,255,112,"#fff",{a:"center",w:900,al:head});
+ t("goals in all official club games",W/2,345,34,"rgba(255,255,255,.62)",{a:"center",al:head});
+ const pos=cl((tt-T0)/(N*STEP))*N;const show=ez((tt-1.0)/0.8);
+ g.globalAlpha=show;chart(tt<T0?0:pos);
+ const order=[...D.players].map((p,i)=>({p,v:val(p,tt<T0?0:pos)}));
+ // cards stay in fixed order so nothing jumps
+ D.players.forEach((p,i)=>card(p,i,tt<T0?0:pos,1150+i*190));g.globalAlpha=1;
+ t("GAME "+(tt<T0?0:Math.max(1,Math.ceil(pos-1e-6)))+" / 17",W/2,1750,40,"#fff",{a:"center",w:900,ls:3,al:show});
+ // end screen
+ if(tt>TEND+0.3){const e=ez((tt-TEND-0.3)/0.7);g.save();g.globalAlpha=e;g.fillStyle="rgba(5,6,12,1)";g.fillRect(0,0,W,H);g.globalAlpha=1;
+  t("AFTER 17 GAMES",W/2,170,58,"#e8c76a",{a:"center",w:900,ls:5,al:e});
+  const cols=[430,640,850],hy=300;
+  D.players.forEach((p,i)=>{t(p.name,cols[i]+30,hy,34,p.col,{a:"center",w:900,al:e});t(p.sub.replace("Barcelona ",""),cols[i]+30,hy+40,24,"rgba(255,255,255,.55)",{a:"center",al:e})});
+  const rows=[["GOALS",p=>p.cum[N-1]],["GOALS / GAME",p=>(p.cum[N-1]/N).toFixed(2)],["PENALTIES",p=>p.pens],["ASSISTS",p=>p.assists??"n/a"],["RATING",p=>p.rating?p.rating+"*":"n/a"]];
+  const best=Math.max(...D.players.map(p=>p.cum[N-1]));
+  rows.forEach((r,j)=>{const y=470+j*170,ra=ez((tt-TEND-0.5-j*0.25)/0.5);g.globalAlpha=e*ra;g.fillStyle="rgba(255,255,255,.05)";rr(60,y-60,960,130,26);g.fill();
+   t(r[0],95,y+5,30,"rgba(255,255,255,.7)",{ls:2});
+   D.players.forEach((p,i)=>{const v=r[1](p),na=v==="n/a",win=j===0&&p.cum[N-1]===best;t(String(v),cols[i]+30,y+5,na?40:j===0?84:62,na?"rgba(255,255,255,.3)":win?"#ffe28a":"#fff",{a:"center",w:900})});g.globalAlpha=1});
+  t("*FotMob rating. n/a = no sourced figure yet",W/2,1385,26,"rgba(255,255,255,.5)",{a:"center",al:e});
+  t("Raphinha: FotMob. Ronaldo and Suárez: BDFutbol match records.",W/2,1435,26,"rgba(255,255,255,.5)",{a:"center",al:e});
+  t("Games = every official club match they played, all competitions.",W/2,1485,26,"rgba(255,255,255,.5)",{a:"center",al:e});
+  t("WHO'S BETTER? 👇",W/2,1650,64,"#fff",{a:"center",w:900,al:ez((tt-TEND-2.4)/0.5)});g.restore()}
+}
+window.draw=frame;
+</script></body></html>
