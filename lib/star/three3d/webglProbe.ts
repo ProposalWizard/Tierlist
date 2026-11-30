@@ -24,6 +24,13 @@ export function webglAvailable(): boolean {
  */
 export type WebglState = "gpu" | "software" | "none";
 
+let firstName: string | undefined;
+/** The graphics chip's name as first read on this page ("" if none). Lets the first 3D scene of a first visit pick its quality from the real chip instead of guessing High. */
+export function webglRendererName(): string {
+  if (firstName === undefined) webglState();
+  return firstName ?? "";
+}
+
 export function webglState(): WebglState {
   if (typeof document === "undefined") return "gpu";
   try {
@@ -35,6 +42,7 @@ export function webglState(): WebglState {
       const ext = gl.getExtension("WEBGL_debug_renderer_info");
       name = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
     } catch { /* fine */ }
+    if (firstName === undefined) firstName = name;
     try { gl.getExtension("WEBGL_lose_context")?.loseContext(); } catch { /* fine */ }
     return isSoftwareRenderer(name) ? "software" : "gpu";
   } catch {

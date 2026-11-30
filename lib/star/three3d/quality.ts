@@ -20,6 +20,7 @@
  * screen point standing still, 1 while moving, antialias, full shadows,
  * outlines). Kept free of three.js so the Settings screen can import it.
  */
+import { webglRendererName } from "./webglProbe";
 import { useSyncExternalStore } from "react";
 
 export type Quality3d = "low" | "medium" | "high";
@@ -224,7 +225,10 @@ export function currentDeviceInfo(): DeviceInfo {
     touchPoints: nav.maxTouchPoints,
     memoryGb: typeof nav.deviceMemory === "number" ? nav.deviceMemory : undefined,
     cores: typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency > 0 ? nav.hardwareConcurrency : undefined,
-    gpuHint: savedGpuHint(),
+    // No saved name yet (a first visit): read the chip's name now. Before, the
+    // first scene guessed High on any computer, even on software drawing
+    // (seen 30 Nov 2026: garden on High at 1 frame a second).
+    gpuHint: savedGpuHint() ?? (typeof document !== "undefined" ? tierHintFromGpu(webglRendererName()) : null),
   };
 }
 
