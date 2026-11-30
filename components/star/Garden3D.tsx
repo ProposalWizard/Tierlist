@@ -15,6 +15,7 @@
  * If this phone can't run 3D, the old drawn garden (GardenScreen) shows
  * instead, so nothing is lost.
  */
+import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { GardenCallbacks, GardenController, GardenData, GardenSpot } from "@/lib/star/garden3d/scene";
@@ -111,6 +112,8 @@ export default function Garden3D({ career, onBack, onShop, onCasino, onTraining,
   // garden again once; a second time, the drawn garden instead.
   const [restarts, setRestarts] = useState(0);
   useEffect(() => {
+    // The browser is drawing 3D the slow way (about 1 frame a second): the drawn garden.
+    if (softwareDrawing()) { setStatus("error"); return; }
     let dead = false;
     const el = holder.current;
     if (!el || restarts > 1) return;

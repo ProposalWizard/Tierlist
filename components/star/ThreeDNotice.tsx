@@ -36,6 +36,17 @@ export default function ThreeDNotice() {
     return () => { window.clearTimeout(t); window.clearInterval(every); };
   }, []);
 
+  // Sit above the cookie box while it is up (both live at the bottom; the
+  // cookie box covered the fix steps on a first visit, 30 Nov 2026).
+  const [lift, setLift] = useState(0);
+  useEffect(() => {
+    if (!show) return;
+    const measure = () => setLift(Math.round(document.querySelector("[data-cookie-box]")?.getBoundingClientRect().height ?? 0));
+    measure();
+    const t = window.setInterval(measure, 500);
+    return () => window.clearInterval(t);
+  }, [show]);
+
   if (!show) return null;
   const slow = show === "software";
   const close = () => {
@@ -48,6 +59,7 @@ export default function ThreeDNotice() {
       role="status"
       data-testid="three-d-notice"
       className="fixed inset-x-0 bottom-0 z-[99] flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none"
+      style={{ bottom: lift, zIndex: lift ? 201 : undefined }}
     >
       <div
         className="pointer-events-auto w-full max-w-md rounded-2xl p-3 text-white"
@@ -59,7 +71,7 @@ export default function ThreeDNotice() {
         <div className="text-[13px] font-black leading-snug">{slow ? "3D is running slowly in this browser" : "3D isn\u2019t running in this browser"}</div>
         <div className="mt-0.5 text-[12px] font-bold leading-snug text-slate-200">
           {slow
-            ? "Your browser has stopped using your graphics chip and is drawing 3D the slow way, so the garden, shop and house will lag. The game still works."
+            ? "Your browser has stopped using your graphics chip, so the garden, casino and phone show their flat versions (3D would crawl). The game still works."
             : "The garden, shop and house show their flat versions because your browser has turned its 3D graphics off. The game still works."}
         </div>
         <ol className="mt-1.5 list-decimal pl-5 text-[12px] font-bold leading-snug text-slate-200">

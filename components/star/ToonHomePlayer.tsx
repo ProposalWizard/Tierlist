@@ -21,6 +21,7 @@
  * freed for real after KEEP_MS away, or when what he looks like changes. He
  * also draws nothing while his box is off screen.
  */
+import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
@@ -42,6 +43,8 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    // Slow software drawing: the drawn player stays (the fallback).
+    if (softwareDrawing()) return;
     // Back to Home with him already built: put him straight back.
     if (kept && kept.sig === sig) {
       const k = kept;

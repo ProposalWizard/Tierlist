@@ -53,3 +53,24 @@ export function webglState(): WebglState {
 export function isSoftwareRenderer(name: string): boolean {
   return /swiftshader|llvmpipe|softpipe|software|microsoft basic render/i.test(name);
 }
+
+/**
+ * Should the 3D places show their flat versions because the browser is drawing
+ * 3D the slow way? (Mikey, 30 Nov 2026: "yes, build 1".) Software drawing ran
+ * the garden at about 1 frame a second on every quality, so the garden, the
+ * casino, the 3D phone and the 3D player on Home use their drawn versions.
+ * Asked again each time (a restart of the browser can bring the chip back).
+ *
+ * Not for automated browsers (navigator.webdriver): the playtest, bench and
+ * filming tools all run on software drawing and must keep their 3D.
+ * ?soft3d=flat forces the flat versions there (to test this); ?soft3d=3d
+ * keeps 3D on a real slow browser.
+ */
+export function softwareDrawing(): boolean {
+  if (typeof window === "undefined") return false;
+  let q: string | null = null;
+  try { q = new URLSearchParams(window.location.search).get("soft3d"); } catch { /* fine */ }
+  if (q === "3d") return false;
+  if (q !== "flat" && navigator.webdriver) return false;
+  return webglState() === "software";
+}
