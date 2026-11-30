@@ -5,8 +5,8 @@
  * marketing_lessons). The numbers are the ones the posting timer already collects (publish_posts.results).
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Panel } from "@/components/admin/broadcast/BroadcastPage";
-import { fileLabel, viewsOf } from "@/lib/publish/library";
+import { Panel, PanelGrid } from "@/components/admin/broadcast/BroadcastPage";
+import { fileLabel, needsAttention, topPosts, viewsOf } from "@/lib/publish/library";
 import { SPACES, SPACE_NAMES, isSpace, type Platform, type PublishPost, type Space } from "@/lib/publish/types";
 import "./marketing.css";
 import "./suite.css";
@@ -68,8 +68,11 @@ export default function ResultsPanel() {
   const totalViews = live.reduce((n, p) => n + viewsOf(p.results), 0);
   const totalLikes = live.reduce((n, p) => n + APPS.reduce((m, a) => m + (likesFor(p, a.p) ?? 0), 0), 0);
   const best = [...live].sort((a, b) => viewsOf(b.results) - viewsOf(a.results))[0];
+  const top = topPosts(live, 5), maxTop = Math.max(1, ...top.map((t) => t.views));
+  const attention = needsAttention(posts ?? [], new Date());
   const byApp = APPS.map((a) => ({ ...a, views: live.reduce((n, p) => n + (viewsFor(p, a.p) ?? 0), 0) })).sort((x, y) => y.views - x.views);
 
+  const maxApp = Math.max(1, ...byApp.map((a) => a.views));
   return (
     <div className="mk-up">
       <div className="mk-chips" role="tablist" aria-label="Which accounts">
@@ -88,6 +91,31 @@ export default function ResultsPanel() {
         <div className="mk-status"><span>Numbers refresh by themselves every 3 hours for 30 days after a post.</span>
           <button className="bc-pill" aria-pressed={false} disabled={busy !== null} onClick={refresh}>{busy === "refresh" ? "Refreshing… (about 20 s)" : "↻ Refresh numbers"}</button></div>
       </Panel>
+
+      {attention.length > 0 && (
+        <Panel title="Needs attention" note={`${attention.length}`}>
+          {attention.map((a) => <div key={a.id} className="res-lesson"><span><b>{a.title}</b><small>{a.why}</small></span></div>)}
+        </Panel>
+      )}
+
+      {live.length > 0 && (
+        <PanelGrid min={300}>
+          <Panel title="Views by app">
+            {byApp.map((a) => (
+              <div key={a.p} className="res-barrow"><span>{a.name}</span><div className="res-bar"><i style={{ width: `${Math.round((a.views / maxApp) * 100)}%` }} /></div><b>{N(a.views)}</b></div>
+            ))}
+          </Panel>
+          <Panel title="Top posts" note={top.length ? `top ${top.length}` : undefined}>
+            {top.length === 0 && <p className="mk-empty">No views yet. Press Refresh numbers once a post has been up for a while.</p>}
+            {top.map(({ post, views }, i) => (
+              <div key={post.id} className="res-barrow res-toprow">
+                <span><b>{i + 1}. {post.title || fileLabel(post.video_key)}</b><small>{APPS.filter((a) => post.platforms.includes(a.p)).map((a) => `${a.name} ${N(viewsFor(post, a.p))}`).join(" · ")}</small></span>
+                <div className="res-bar"><i style={{ width: `${Math.round((views / maxTop) * 100)}%` }} /></div><b>{N(views)}</b>
+              </div>
+            ))}
+          </Panel>
+        </PanelGrid>
+      )}
 
       <Panel title="Every post, every app" note={posts ? `${rows.length}` : undefined}>
         <div className="mk-chips">

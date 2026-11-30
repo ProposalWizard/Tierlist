@@ -84,3 +84,65 @@ export function viewsOf(results: Partial<Record<Platform, { stats?: Record<strin
   }
   return n;
 }
+
+/** A video's cover picture is saved beside it in storage: the video's key with this ending (videos/football/….mp4.cover.jpg). */
+export const COVER_SUFFIX = ".cover.jpg";
+export const coverKeyFor = (videoKey: string): string => videoKey + COVER_SUFFIX;
+export const isCoverKey = (key: string): boolean => key.endsWith(COVER_SUFFIX);
+
+/** How many hashtags a text holds (words starting with #, counted once each). */
+export function hashtagCount(text: string | undefined): number {
+  if (!text) return 0;
+  return new Set((text.match(/(^|\s)#[\w\u00C0-\u024F]+/g) ?? []).map((t) => t.trim().toLowerCase())).size;
+}
+
+/** The posting rules for hashtags, per app (Mikey's Brain "Rules"): Instagram 8 to 10; YouTube 3 to 4 and always #shorts; Facebook 3 to 4; TikTok 4 to 5 plus #fyp. */
+export const TAG_ADVICE: Record<WordApp, { min: number; max: number; note: string }> = {
+  instagram: { min: 8, max: 10, note: "8 to 10 hashtags: players, clubs, #football #footballstats #knowitball." },
+  facebook: { min: 3, max: 4, note: "3 to 4 hashtags." },
+  youtube: { min: 3, max: 4, note: "3 to 4 hashtags, always #shorts. A Short's title is 100 characters at most." },
+  tiktok: { min: 4, max: 5, note: "4 to 5 hashtags, plus #fyp." },
+};
+export type TagState = "none" | "low" | "ok" | "high";
+export function tagState(app: WordApp, text: string | undefined): TagState {
+  const n = hashtagCount(text), a = TAG_ADVICE[app];
+  return n === 0 ? "none" : n < a.min ? "low" : n > a.max ? "high" : "ok";
+}
+
+/** The parts of a queued post the Results page reads (PublishPost fits). */
+export interface PostLike {
+  id: string; title: string; video_key: string; status: string; scheduled_at: string; platforms: Platform[];
+  results: Partial<Record<Platform, { stage?: string; error?: string; stats?: Record<string, number> }>>;
+}
+
+/** The posts that did best: posted (or partly), with at least one view, most views first. */
+export function topPosts<T extends PostLike>(posts: T[], n = 5): { post: T; views: number }[] {
+  return posts.filter((p) => p.status === "done" || p.status === "partial")
+    .map((post) => ({ post, views: viewsOf(post.results) })).filter((x) => x.views > 0)
+    .sort((a, b) => b.views - a.views).slice(0, n);
+}
+
+export interface Attention { id: string; title: string; why: string }
+/**
+ * Posts that need a person: failed or partly failed, stuck posting for over an hour, held as private by YouTube,
+ * or posted over a day ago with numbers read and no views at all. One reason per post, the most urgent first.
+ */
+export function needsAttention(posts: PostLike[], now: Date): Attention[] {
+  const out: Attention[] = [];
+  for (const p of posts) {
+    const title = p.title || fileLabel(p.video_key);
+    const errs = (Object.values(p.results) as { error?: string }[]).map((r) => r?.error).filter(Boolean) as string[];
+    const age = now.getTime() - Date.parse(p.scheduled_at);
+    let why = "";
+    if (p.status === "failed") why = errs[0] ? `Failed: ${errs[0]}` : "Failed.";
+    else if (p.status === "partial") why = `Some apps posted and some did not${errs[0] ? `: ${errs[0]}` : "."}`;
+    else if (p.status === "posting" && age > 60 * 60 * 1000) why = "Still posting after an hour. Press Try again on the Post or Accounts page.";
+    else if (errs.some((e) => /private/i.test(e))) why = "YouTube holds this one as private. Switch it to Public in YouTube Studio.";
+    else if (p.status === "done" && age > 24 * 60 * 60 * 1000) {
+      const done = (Object.values(p.results) as { stage?: string; stats?: Record<string, number> }[]).filter((r) => r?.stage === "done");
+      if (done.length && done.every((r) => r.stats) && viewsOf(p.results) === 0) why = "No views after a day. Worth checking the post is public and the video plays.";
+    }
+    if (why) out.push({ id: p.id, title, why });
+  }
+  return out;
+}
