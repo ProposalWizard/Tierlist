@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-ext-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-ext-900-normal.woff2) format("woff2");font-weight:900;unicode-range:U+0100-02AF,U+1E00-1EFF}
+body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// Team of the Week countdown (Mikey, 30 Nov 2026). window.setup(data) then window.draw(t). Players with no "cut" show a PHOTO NEEDED silhouette.
+const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d"),cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3);
+const pop=x=>{x=cl(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
+let D,order=[],IM={};const T0=2.2,END_HOLD=7;
+window.DUR=()=>T0+order.length*D.step+END_HOLD;
+window.setup=async d=>{D=d;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
+ // countdown: lowest rating first; ties keep the order given (the Player of the Week is always last)
+ order=[...D.players].map((p,i)=>({p,i})).sort((a,b)=>(a.p.rating-b.p.rating)||((a.p.potw?1:0)-(b.p.potw?1:0))||(b.i-a.i)).map(x=>x.p);
+ for(const p of D.players)if(p.cut)await new Promise(r=>{const i=new Image();i.onload=()=>{IM[p.name]=i;r()};i.onerror=r;i.src="file://"+p.cut})};
+function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.ls)g.letterSpacing=o.ls+"px";if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW){g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}}g.fillText(s,x,y);g.restore()}
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function pitch(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0f5a2c");gr.addColorStop(1,"#073a1c");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<10;i++){g.fillStyle=i%2?"rgba(255,255,255,.035)":"rgba(0,0,0,.05)";g.fillRect(0,i*192,W,192)}
+ g.strokeStyle="rgba(255,255,255,.12)";g.lineWidth=5;g.beginPath();g.arc(W/2,1000,230,0,7);g.stroke();g.beginPath();g.moveTo(0,1000);g.lineTo(W,1000);g.stroke()}
+function figure(p,x,baseY,h,al=1){const im=IM[p.name];g.save();g.globalAlpha=al;
+ if(im){const s=h*(p.zoom||1)/im.height;const w=im.width*s;g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=30;g.drawImage(im,x-w/2+(p.dx||0),baseY-im.height*s,w,im.height*s)}
+ else{g.fillStyle="rgba(255,255,255,.16)";const hh=h*.82;g.beginPath();g.arc(x,baseY-hh*.80,hh*.10,0,7);g.fill();g.beginPath();g.roundRect(x-hh*.20,baseY-hh*.66,hh*.40,hh*.66,[hh*.12,hh*.12,0,0]);g.fill();t("PHOTO NEEDED",x,baseY-hh*.30,Math.max(18,h*.05),"rgba(255,255,255,.55)",{a:"center",ls:3})}
+ g.restore()}
+const ratingCol=r=>r>=9?"#ffe28a":r>=8.5?"#8dffb0":"#ffffff";
+function step(p,k,lt){ // one countdown card; lt = seconds since it started
+ const total=order.length,rank=total-k; // 11 first … 1 last
+ const a=pop(lt/0.45),fade=ez(lt/0.25);
+ t("TEAM OF THE WEEK  ·  "+D.round,W/2,110,34,"rgba(255,255,255,.75)",{a:"center",ls:5});
+ t("#"+rank,W/2,250,200,"rgba(255,255,255,.16)",{a:"center",w:900});
+ g.save();g.translate(W/2,1500);g.scale(a,a);g.translate(-W/2,-1500);figure(p,W/2,1500,1080,fade);g.restore();
+ g.save();g.globalAlpha=fade;g.fillStyle="rgba(8,12,10,.78)";rr(70,1470,940,330,40);g.fill();g.restore();
+ t(p.name.toUpperCase(),W/2,1560,92,"#fff",{a:"center",w:900,maxW:860,al:fade});
+ t(p.club.toUpperCase()+"  ·  "+p.pos,W/2,1632,38,"rgba(255,255,255,.7)",{a:"center",ls:4,al:fade});
+ const cnt=cl(lt/0.9),val=(p.rating*ez(cnt)).toFixed(1);
+ t(val,W/2,1735,118,ratingCol(p.rating),{a:"center",w:900,al:fade});
+ if(p.potw&&lt>0.5)t("★ PLAYER OF THE WEEK",W/2,330,44,"#ffe28a",{a:"center",w:900,ls:5,al:ez((lt-0.5)/0.4)})}
+function end(lt){const e=ez(lt/0.7);pitch();
+ t(D.title,W/2,110,40,"#e8c76a",{a:"center",ls:8,al:e});t(D.sub+"  ·  "+D.round,W/2,170,58,"#fff",{a:"center",w:900,al:e,maxW:980});
+ D.players.forEach((p,i)=>{const ra=ez((lt-0.25-i*0.12)/0.4);if(ra<=0)return;const x=p.slot[0]*W,y=300+p.slot[1]*1360;
+  figure(p,x,y+80,340,ra);g.save();g.globalAlpha=ra;g.fillStyle="rgba(6,10,8,.85)";rr(x-94,y+78,188,76,16);g.fill();g.restore();
+  t(p.name.toUpperCase(),x,y+102,25,"#fff",{a:"center",w:900,maxW:170,al:ra});
+  t(p.rating.toFixed(1),x,y+136,34,ratingCol(p.rating),{a:"center",w:900,al:ra});
+  if(p.potw)t("★",x+78,y+36-0,40,"#ffe28a",{a:"center",al:ra})});
+ t("WHO'S MISSING? 👇",W/2,1850,50,"#fff",{a:"center",w:900,al:ez((lt-3)/0.5)});
+ t(D.source,W/2,1895,22,"rgba(255,255,255,.5)",{a:"center",al:e})}
+window.draw=tt=>{
+ if(tt<T0){pitch();const e=ez(tt/0.7);t(D.title,W/2,640,56,"#e8c76a",{a:"center",ls:10,al:e});t(D.sub,W/2,780,118,"#fff",{a:"center",w:900,al:e,maxW:980});t(D.round,W/2,920,70,"rgba(255,255,255,.8)",{a:"center",w:800,ls:8,al:e});return}
+ const k=Math.floor((tt-T0)/D.step);
+ if(k>=order.length){end(tt-T0-order.length*D.step);return}
+ pitch();step(order[k],k,tt-T0-k*D.step)}
+</script></body></html>

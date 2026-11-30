@@ -1,0 +1,12 @@
+{"title":"PREMIER LEAGUE","sub":"TEAM OF THE WEEK","round":"ROUND 12","source":"FotMob ratings","step":1.9,"players":[
+ {"name":"Hornícek","club":"Newcastle","pos":"GK","rating":9.5,"potw":true,"slot":[0.5,0.90],"cut":"","dx":0,"zoom":1},
+ {"name":"Ouattara","club":"Brentford","pos":"RM","rating":9.5,"slot":[0.84,0.50],"cut":"","dx":0,"zoom":1},
+ {"name":"Longstaff","club":"Leeds","pos":"AM","rating":9.2,"slot":[0.5,0.26],"cut":"","dx":0,"zoom":1},
+ {"name":"Maddison","club":"Tottenham","pos":"CM","rating":9.0,"slot":[0.61,0.50],"cut":"","dx":0,"zoom":1},
+ {"name":"Wilson","club":"Brentford","pos":"ST","rating":8.7,"slot":[0.5,0.12],"cut":"","dx":0,"zoom":1},
+ {"name":"Slater","club":"Hull","pos":"CM","rating":8.6,"slot":[0.39,0.50],"cut":"","dx":0,"zoom":1},
+ {"name":"Manzambi","club":"Aston Villa","pos":"LM","rating":8.5,"slot":[0.16,0.50],"cut":"","dx":0,"zoom":1},
+ {"name":"Kerkez","club":"Liverpool","pos":"LB","rating":8.4,"slot":[0.16,0.70],"cut":"","dx":0,"zoom":1},
+ {"name":"van Hecke","club":"Tottenham","pos":"CB","rating":8.4,"slot":[0.61,0.70],"cut":"","dx":0,"zoom":1},
+ {"name":"Muharemović","club":"Leeds","pos":"CB","rating":8.3,"slot":[0.39,0.70],"cut":"","dx":0,"zoom":1},
+ {"name":"Timber","club":"Arsenal","pos":"RB","rating":7.8,"slot":[0.84,0.70],"cut":"","dx":0,"zoom":1}]}
