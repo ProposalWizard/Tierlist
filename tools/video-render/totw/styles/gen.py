@@ -143,5 +143,56 @@ window.draw=tt=>{const ph=phase(tt);pitchBg();const e=ez(tt/0.6);
  if(ph.done||ph.k<0){}
  if(ph.done){const ee=ez(ph.te/0.5);t("WHO'S MISSING?",W/2,1700,86,"#fff",{a:"center",w:900,al:ee});t(D.source,W/2,1850,22,"rgba(255,255,255,.45)",{a:"center",al:ee})}}
 '''
+
+S["b2-ballondor"]='''
+// STYLE B2 (Mikey, 1 Dec 2026): the Ballon d'Or look, the list builds UP from the goalkeeper at the bottom to the striker at the top.
+// A fake goalkeeper (D.fake) shows first, then glitches into the real one, like Madueke into Yamal.
+const GOLD="#e8c76a";
+const PX0=40,PX1=1040,PY0=300,PY1=1560,ROW=112,LY=330;
+const FK=()=>D.fake?D.fakeTime:0,GL=()=>D.fake?D.glitchTime:0,G0=()=>T0+FK()+GL(); // when the real goalkeeper's own step starts
+window.DUR=()=>G0()+D.players.length*STEP+END;
+const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const scr=(word,gp,frame)=>{const ch="ABCDEFGHIJKLMNOPQRSTUVWXYZ#%@&";return word.split("").map((c2,i)=>c2===" "?" ":(hash(i*3.3+frame*1.9)<gp?ch[Math.floor(hash(i+frame*7.7)*ch.length)]:c2)).join("")};
+function gl(){const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,"#0a0a0a");gr.addColorStop(1,"#14100a");g.fillStyle=gr;g.fillRect(0,0,W,H);const rg=g.createRadialGradient(760,950,50,760,950,700);rg.addColorStop(0,"rgba(232,199,106,.18)");rg.addColorStop(1,"rgba(232,199,106,0)");g.fillStyle=rg;g.fillRect(0,0,W,H)}
+// draw one person into a canvas of their own (so the glitch can slice it)
+const mk=()=>{const k=document.createElement("canvas");k.width=W;k.height=H;return k};const CA=mk(),CB=mk();
+function personTo(cv,p){const x=cv.getContext("2d");x.clearRect(0,0,W,H);const im=IM[p.name],h=880,bx=745,by=1560;
+ if(im){const s=h*(p.zoom||1)/im.height,w=im.width*s;x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=24;x.drawImage(im,bx-w/2+(p.dx||0),by-im.height*s,w,im.height*s)}
+ else{x.fillStyle="rgba(232,199,106,.22)";x.beginPath();x.arc(bx,by-h*.80,h*.105,0,7);x.fill();x.beginPath();x.roundRect(bx-h*.20,by-h*.66,h*.40,h*.66,[h*.14,h*.14,0,0]);x.fill()}}
+function glitchPerson(a,b,gp,tt){personTo(CA,a);personTo(CB,b);const frame=Math.floor(tt*24),N=20,bh=H/N,amp=Math.sin(gp*Math.PI);
+ for(let i=0;i<N;i++){const useB=hash(i*7.31+frame*1.71)<gp*1.25-.05,dx=(hash(i*3.7+frame*5.3)-.5)*150*amp;g.save();g.beginPath();g.rect(0,i*bh,W,bh+1);g.clip();g.drawImage(useB?CB:CA,dx,0);g.restore()}
+ g.save();g.globalCompositeOperation="screen";g.globalAlpha=.6*amp;const src=gp>.5?CB:CA;g.filter="hue-rotate(170deg) saturate(2.4)";g.drawImage(src,16,0);g.filter="hue-rotate(-70deg) saturate(2.6)";g.drawImage(src,-16,0);g.restore();
+ g.save();g.fillStyle="rgba(0,0,0,.16)";for(let y=0;y<H;y+=6)g.fillRect(450,y,W-450,2);g.restore();
+ g.save();for(let i=0;i<7;i++){const r=hash(i*9.1+frame*2.3);if(r<.55*amp+.1){g.fillStyle=`rgba(255,255,255,${.12+.25*hash(i+frame)})`;g.fillRect(450+hash(i*4.4+frame)*300,hash(i*1.9+frame*3.1)*H,140+280*hash(i+3+frame),3+12*hash(i*5.5+frame))}}g.restore();
+ if(gp<.1||(gp>.45&&gp<.55)){g.fillStyle="rgba(255,255,255,.22)";g.fillRect(450,0,W-450,H)}}
+function listRow(i,name,club,rating,pos,tlive,cur,al=1){const y=LY+(D.players.length-1-i)*ROW; // goalkeeper is the bottom row
+ g.save();g.fillStyle=cur?"rgba(232,199,106,.22)":"rgba(255,255,255,.05)";rr(30,y,400,98,18);g.fill();if(cur){g.strokeStyle=GOLD;g.lineWidth=3;g.stroke()}g.restore();
+ t(pos,66,y+49,26,tlive?GOLD:"rgba(255,255,255,.25)",{w:900,ls:2});
+ if(tlive){t(name.toUpperCase(),138,y+34,28,"#fff",{w:900,maxW:210,al});t(club,138,y+68,22,"rgba(255,255,255,.55)",{maxW:210,al});if(rating!=null)t(rating.toFixed(1),412,y+49,38,rc(rating),{a:"right",w:900,al})}
+ else t("—",138,y+49,34,"rgba(255,255,255,.18)",{})}
+function story(p,tl,al,ratingVal,showPotw){
+ g.save();g.globalAlpha=al*.92;const gr=g.createLinearGradient(0,1380,0,1880);gr.addColorStop(0,"rgba(8,6,2,0)");gr.addColorStop(.3,"rgba(8,6,2,.92)");gr.addColorStop(1,"#080602");g.fillStyle=gr;g.fillRect(450,1380,630,540);g.restore();
+ t(p.name.toUpperCase(),760,1500,64,GOLD,{a:"center",w:900,maxW:580,al});t(p.club.toUpperCase()+"  ·  "+p.pos,760,1556,28,"#fff",{a:"center",ls:3,al});
+ g.save();g.globalAlpha=al;g.fillStyle=resCol(p.match);rr(480,1590,560,50,14);g.fill();g.restore();t(p.match,760,1615,24,"#fff",{a:"center",w:900,maxW:530,al});
+ (p.chips||[]).forEach((cc,i)=>{const ca=ez((tl-.35-i*.15)/.3);if(ca<=0)return;t("▸ "+cc,760,1675+i*40,26,GOLD,{a:"center",w:900,al:ca})});
+ t(ratingVal.toFixed(1),1010,340,150,rc(ratingVal),{a:"right",w:900,al});
+ if(showPotw&&tl>.6)t("★ PLAYER OF THE WEEK",745,1800,30,"#ffe28a",{a:"center",w:900,ls:3,al:ez((tl-.6)/.4)})}
+window.draw=tt=>{gl();const e=ez(tt/.6),n=D.players.length;
+ t(D.title,W/2,95,30,GOLD,{a:"center",ls:10,al:e});t(D.sub,W/2,165,70,"#fff",{a:"center",w:900,al:e});t(D.round,W/2,235,34,GOLD,{a:"center",ls:8,al:e});
+ const g0=G0(),done=tt>=g0+n*STEP,k=tt<g0?-1:Math.min(n-1,Math.floor((tt-g0)/STEP)),frame=Math.floor(tt*24);
+ const inFake=D.fake&&tt>=T0&&tt<T0+FK(),inGl=D.fake&&tt>=T0+FK()&&tt<g0;
+ if(!done){
+  D.players.forEach((p,i)=>{const tl=tt<g0?(i===0&&(inFake||inGl)?0:-1):tt-g0-i*STEP,cur=i===k||(i===0&&(inFake||inGl));
+   if(i===0&&inFake)listRow(0,D.fake.name,D.fake.club,D.fake.rating,D.fake.pos,true,true,ez((tt-T0)/.3));
+   else if(i===0&&inGl){const gp=(tt-T0-FK())/GL(),first=gp<.5,sc=first?gp*2:(1-gp)*2;listRow(0,scr(first?D.fake.name:p.name,sc,frame),first?D.fake.club:p.club,first?D.fake.rating:p.rating,p.pos,true,true)}
+   else listRow(i,p.name,p.club,p.rating,p.pos,tl>=0,cur,tl>=0?ez(tl/.3):1)});
+  if(inFake){const f=D.fake,tl=tt-T0,al=ez(tl/.3),s=pop(tl/.5);g.save();g.translate(745,1560);g.scale(s,s);g.translate(-745,-1560);g.globalAlpha=al;personTo(CA,f);g.drawImage(CA,0,0);g.restore();story(f,tl,al,f.rating*ez(tl/.9),false)}
+  else if(inGl){const gp=(tt-T0-FK())/GL();glitchPerson(D.fake,D.players[0],gp,tt);story(gp<.5?D.fake:D.players[0],9,1,gp<.5?D.fake.rating:D.players[0].rating,false)}
+  else if(k>=0){const p=D.players[k],tl=tt-g0-k*STEP,al=ez(tl/.3),s=pop(tl/.5);g.save();g.translate(745,1560);g.scale(s,s);g.translate(-745,-1560);g.globalAlpha=al;personTo(CA,p);g.drawImage(CA,0,0);g.restore();
+   if(!IM[p.name])t("PHOTO NEEDED",745,1230,28,"rgba(255,255,255,.4)",{a:"center",ls:4,al});story(p,tl,al,p.rating*ez(tl/.9),p.potw)}
+ }else{const te=tt-(g0+n*STEP),ee=ez(te/.6);g.save();g.globalAlpha=ee;g.strokeStyle="rgba(232,199,106,.5)";g.lineWidth=4;rr(PX0,PY0,PX1-PX0,PY1-PY0,30);g.stroke();g.beginPath();g.moveTo(PX0,(PY0+PY1)/2);g.lineTo(PX1,(PY0+PY1)/2);g.stroke();g.beginPath();g.arc(W/2,(PY0+PY1)/2,100,0,7);g.stroke();g.restore();
+  D.players.forEach((p,i)=>{const a=ez((te-i*.08)/.4),x=PX0+p.slot[0]*(PX1-PX0),y=PY0+80+p.slot[1]*(PY1-PY0-170);if(a<=0)return;disc(p,x,y,50,a,GOLD);g.save();g.globalAlpha=a;g.fillStyle="rgba(0,0,0,.85)";rr(x-52,y+40,104,42,12);g.fill();g.restore();t(p.rating.toFixed(1),x,y+62,30,rc(p.rating),{a:"center",w:900,al:a});t(p.name.toUpperCase(),x,y+106,21,"#fff",{a:"center",w:900,maxW:150,al:a})});
+  t("WHO'S MISSING?",W/2,1700,82,"#fff",{a:"center",w:900,al:ez((te-1.2)/.5)});t(D.source,W/2,1850,22,"rgba(255,255,255,.4)",{a:"center",al:ee})}}
+'''
 for k,v in S.items(): open(k+".html","w",encoding="utf8").write(HEAD+v+"</script></body></html>")
 print(list(S))

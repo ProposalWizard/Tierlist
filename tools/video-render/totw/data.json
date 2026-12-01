@@ -97,17 +97,17 @@
    "zoom": 1
   },
   {
-   "name": "Slater",
-   "club": "Hull",
+   "name": "Longstaff",
+   "club": "Leeds",
    "pos": "CM",
-   "rating": 8.6,
+   "rating": 9.2,
    "slot": [
     0.38,
     0.5
    ],
-   "match": "WON 3-2 AT CRYSTAL PALACE",
+   "match": "WON 3-0 v COVENTRY",
    "chips": [
-    "1 GOAL",
+    "2 GOALS",
     "1 ASSIST"
    ],
    "potw": false,
@@ -134,17 +134,16 @@
    "zoom": 1
   },
   {
-   "name": "Longstaff",
-   "club": "Leeds",
+   "name": "Wirtz",
+   "club": "Liverpool",
    "pos": "AM",
-   "rating": 9.2,
+   "rating": 8.5,
    "slot": [
     0.5,
     0.27
    ],
-   "match": "WON 3-0 v COVENTRY",
+   "match": "DREW 1-1 AT EVERTON",
    "chips": [
-    "2 GOALS",
     "1 ASSIST"
    ],
    "potw": false,
@@ -206,5 +205,22 @@
    "dx": 0,
    "zoom": 1
   }
- ]
+ ],
+ "fake": {
+  "name": "Gyökeres",
+  "club": "Arsenal",
+  "pos": "GK",
+  "rating": 9.0,
+  "match": "DREW 2-2 v MAN CITY",
+  "chips": [],
+  "cut": "",
+  "dx": 0,
+  "zoom": 1,
+  "slot": [
+   0.5,
+   0.94
+  ]
+ },
+ "fakeTime": 1.9,
+ "glitchTime": 0.9
 }
