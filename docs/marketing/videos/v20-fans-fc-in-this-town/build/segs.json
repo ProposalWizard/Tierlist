@@ -1,0 +1,296 @@
+{
+ "end": 20.4,
+ "endcardAt": 18.3,
+ "musicStart": 0.5,
+ "segs": [
+  {
+   "t0": 0.0,
+   "t1": 1.0,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/walk22",
+   "fps": 15,
+   "s0": 0.0,
+   "crop0": [
+    270,
+    600,
+    540
+   ],
+   "crop1": [
+    270,
+    590,
+    500
+   ],
+   "name": "walk-wide"
+  },
+  {
+   "t0": 1.0,
+   "t1": 2.5,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/walk22",
+   "fps": 15,
+   "s0": 1.0,
+   "crop0": [
+    290,
+    750,
+    420
+   ],
+   "crop1": [
+    290,
+    750,
+    380
+   ],
+   "name": "walk-players"
+  },
+  {
+   "t0": 2.5,
+   "t1": 3.7,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/walk22",
+   "fps": 15,
+   "s0": 2.5,
+   "crop0": [
+    250,
+    560,
+    470
+   ],
+   "crop1": [
+    250,
+    560,
+    410
+   ],
+   "name": "walk-banner"
+  },
+  {
+   "t0": 3.7,
+   "t1": 5.5,
+   "kind": "logo",
+   "bg": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/walk22/00056.jpg",
+   "name": "logo"
+  },
+  {
+   "t0": 5.5,
+   "t1": 6.5,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/buildup-tiki",
+   "s0": 0.6,
+   "bounds": [
+    6,
+    148,
+    384,
+    798
+   ],
+   "crop0": [
+    195,
+    473,
+    366
+   ],
+   "crop1": [
+    195,
+    473,
+    340
+   ],
+   "name": "tiki-a",
+   "pad": 240
+  },
+  {
+   "t0": 6.5,
+   "t1": 7.7,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/buildup-tiki",
+   "s0": 1.6,
+   "bounds": [
+    6,
+    148,
+    384,
+    798
+   ],
+   "crop0": [
+    200,
+    440,
+    310
+   ],
+   "crop1": [
+    200,
+    430,
+    290
+   ],
+   "name": "tiki-b",
+   "pad": 240
+  },
+  {
+   "t0": 7.7,
+   "t1": 8.86,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/header",
+   "s0": 1.4,
+   "bounds": [
+    6,
+    148,
+    384,
+    798
+   ],
+   "crop0": [
+    195,
+    473,
+    366
+   ],
+   "crop1": [
+    195,
+    473,
+    345
+   ],
+   "name": "header-a",
+   "bad": [
+    163,
+    164
+   ],
+   "pad": 240
+  },
+  {
+   "t0": 8.86,
+   "t1": 10.62,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/header",
+   "s0": 4.65,
+   "bounds": [
+    6,
+    148,
+    384,
+    798
+   ],
+   "crop0": [
+    195,
+    440,
+    330
+   ],
+   "crop1": [
+    195,
+    432,
+    300
+   ],
+   "name": "header-b",
+   "bad": [
+    163,
+    164
+   ],
+   "pad": 240
+  },
+  {
+   "t0": 10.62,
+   "t1": 12.0,
+   "kind": "card",
+   "src": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/site-full.png",
+   "r0": [
+    585,
+    690,
+    1170
+   ],
+   "r1": [
+    585,
+    800,
+    1170
+   ],
+   "card": [
+    250,
+    800
+   ],
+   "ring": [
+    732,
+    1035,
+    993,
+    1122
+   ],
+   "ringAt": 11.0,
+   "name": "site-day"
+  },
+  {
+   "t0": 12.0,
+   "t1": 14.22,
+   "kind": "card",
+   "src": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/site-full.png",
+   "r0": [
+    585,
+    876,
+    840
+   ],
+   "r1": [
+    585,
+    876,
+    820
+   ],
+   "card": [
+    360,
+    474
+   ],
+   "ring": [
+    324,
+    837,
+    846,
+    927
+   ],
+   "ringAt": 13.2,
+   "name": "site-name"
+  },
+  {
+   "t0": 14.22,
+   "t1": 16.0,
+   "kind": "card",
+   "src": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/site-full.png",
+   "r0": [
+    585,
+    3556,
+    1040
+   ],
+   "r1": [
+    585,
+    3556,
+    1040
+   ],
+   "card": [
+    360,
+    552
+   ],
+   "ring": [
+    90,
+    3498,
+    1080,
+    3615
+   ],
+   "ringAt": 14.85,
+   "name": "site-table"
+  },
+  {
+   "t0": 16.0,
+   "t1": 18.3,
+   "kind": "card",
+   "src": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v20/src/site-full.png",
+   "r0": [
+    585,
+    1266,
+    1120
+   ],
+   "r1": [
+    585,
+    1266,
+    1080
+   ],
+   "card": [
+    380,
+    350
+   ],
+   "name": "site-premise"
+  }
+ ],
+ "tags": [
+  {
+   "t0": 5.5,
+   "t1": 10.62,
+   "text": "real match engine"
+  },
+  {
+   "t0": 10.62,
+   "t1": 18.3,
+   "text": "knowitball.co.uk/fans-fc \u00b7 live now"
+  }
+ ]
+}

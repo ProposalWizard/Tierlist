@@ -500,5 +500,22 @@
     "log": [
       "2026-12-01 Fixed every Spotted issue on v18 (goal hard to see, missing SAVED/GOAL, silences, tiny celebration); CS-2 caption; ElevenLabs end line → check"
     ]
+  },
+  {
+    "id": "v20-fans-fc-in-this-town",
+    "title": "v20 · Fans FC: In this town",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-01T21:40:00Z",
+    "postOn": null,
+    "line": "\"In this town, the most-liked comment runs the football club\": Fans FC starts in Sunday league with no name, so name it in the comments.",
+    "script": "docs/marketing/videos/v20-fans-fc-in-this-town/script.md",
+    "cover": "docs/marketing/videos/v20-fans-fc-in-this-town/cover.png",
+    "video": "docs/marketing/videos/v20-fans-fc-in-this-town/knowitball-v20-fans-fc-in-this-town.mp4",
+    "seconds": 20.4,
+    "links": [],
+    "log": [
+      "2026-12-01 Made Version A: Callum voice (1.15 credits), real walk-out + match clips + live /fans-fc page, 08-lobby music bed, -14.2 LUFS; checked frame by frame"
+    ]
   }
 ]
