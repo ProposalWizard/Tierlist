@@ -155,7 +155,7 @@ export const ROLE_TITLE: Record<LifeRole, string> = {
 };
 
 const FIRST_M = ["Gary", "Steve", "Danny", "Rob", "Kev", "Tony", "Mark", "Lee", "Paul", "Dean", "Craig", "Neil"];
-const FIRST_F = ["Sarah", "Jo", "Helen", "Amy", "Claire", "Nadia", "Priya", "Lucy"];
+export const FIRST_F = ["Sarah", "Jo", "Helen", "Amy", "Claire", "Nadia", "Priya", "Lucy"];
 /** Surnames a generated squad never uses (squadData.ts), so the agent is never "Moreno" next to a Moreno at left back. */
 const SURNAMES = ["Hartley", "Brennan", "Ashworth", "Pike", "Dunmore", "Lomax", "Collier", "Prentice", "Whitlock", "Fairbrother", "Sefton", "Kettering"];
 /** Invented papers (never a real outlet). */
@@ -165,7 +165,7 @@ export const SPONSOR_BRAND = "Halden";
 /** More names for the story people, so the canteen and the groundsman never share a surname. */
 const SURNAMES_2 = ["Rowntree", "Gilmour", "Okafor", "Varley", "Quigley", "Thwaite", "Mensah", "Doherty", "Pickering", "Sowerby", "Callaghan", "Ibbotson", "Marsh", "Kowalski", "Haworth", "Bairstow"];
 const FIRST_OLD = ["Ron", "Alan", "Brian", "Frank", "Terry", "Derek", "Keith", "Malcolm"];
-const FIRST_KID = ["Maisie", "Ellie", "Ruby", "Isla", "Poppy", "Freya"];
+export const FIRST_KID = ["Maisie", "Ellie", "Ruby", "Isla", "Poppy", "Freya"];
 
 function hash(s: string): number {
   let h = 5381;
@@ -331,9 +331,11 @@ export function tidy(life: LifeState, c: CareerState, now: number): void {
   const live = new Set<string>();
   for (const run of Object.values(life.arcs ?? {})) if (!run.done || Object.keys(run.s).length) for (const id of Object.values(run.cast)) if (id) live.add(id);
   for (const pr of life.promises ?? []) if (pr.st === "open") live.add(pr.to);
+  // Job W (rule 7): pinned people (a spine story's) are never forgotten and not counted in the cap.
+  const pinned = new Set(life.pin ?? []);
   for (const [id, p] of Object.entries(life.people)) {
     p.m = fade(p.m, now);
-    if (inSquad.has(id) || live.has(id)) continue;
+    if (inSquad.has(id) || live.has(id) || pinned.has(id)) continue;
     // A team-mate who has left, or one of an old club's people (club people), is forgotten unless the feeling was strong.
     if (roleOf(id) !== "teammate" && !fromOldClub(c, id)) continue;
     const strong = (p.b >= 50 || p.g >= 40) && p.m.some(([, , s]) => s >= 2);
@@ -341,7 +343,7 @@ export function tidy(life: LifeState, c: CareerState, now: number): void {
   }
   life.squad = fade(life.squad, now);
   life.self = fade(life.self, now);
-  const ids = Object.keys(life.people);
+  const ids = Object.keys(life.people).filter((id) => !pinned.has(id));
   if (ids.length > PEOPLE_CAP) {
     const score = (id: string) => {
       const p = life.people[id];

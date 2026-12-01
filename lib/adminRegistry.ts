@@ -121,6 +121,8 @@ export const ADMIN_PAGES: AdminPage[] = [
   // The closed beta (Harry, 28 Nov 2026): the launch switch, the queue, waves and codes.
   P("/admin/launch", "Launch", "The launch switch (live, coming soon, closed beta, open beta), the beta queue, waves and codes", "studio", "studio", "Harry", "live", "shared", "admin"),
   P("/admin/xp", "Site XP rewards", "Level-up rewards across the whole site (frames, titles)", "site", "site", "Harry", "live", "shared", "admin"),
+  // Fans FC (Harry, 1 Dec 2026): the club our followers run; vote, match, squad names.
+  P("/admin/fans-fc", "Fans FC", "Run the followers' club: the day's vote, play the day's match, check squad names, club name and kit", "site", "site", "Harry", "live", "shared", "admin"),
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),

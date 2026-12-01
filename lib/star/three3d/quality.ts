@@ -20,6 +20,7 @@
  * screen point standing still, 1 while moving, antialias, full shadows,
  * outlines). Kept free of three.js so the Settings screen can import it.
  */
+import { webglRendererName } from "./webglProbe";
 import { useSyncExternalStore } from "react";
 
 export type Quality3d = "low" | "medium" | "high";
@@ -29,7 +30,7 @@ export const QUALITY3D_KEY = "star-3d-quality";
 /** The GPU's name a scene read on this phone: { v, gpu, hint }. */
 export const QUALITY3D_AUTO_KEY = "star-3d-quality-auto";
 const VALUES: readonly Quality3dSetting[] = ["auto", "low", "medium", "high"];
-const AUTO_VERSION = 3; // 3: phone GPUs never "high" (27 Nov 2026); a saved v2 hint is read again
+const AUTO_VERSION = 4; // 4: phone GPUs never "high" (27 Nov 2026) + laptop-chip GPUs (AMD Radeon(TM) Graphics, Intel UHD/Iris) are Medium (30 Nov 2026); older saved hints are read again
 
 // ─────────────────────────────── profiles ───────────────────────────────
 
@@ -194,6 +195,12 @@ export function tierHintFromGpu(name: string): Quality3d | null {
   const n = name.toLowerCase();
   if (!n) return null;
   if (/swiftshader|llvmpipe|softpipe|software|microsoft basic/.test(n)) return "low";
+  // A graphics chip built into a laptop's processor shares the laptop's memory
+  // and heat. Mikey's HP Envy x360 13 (AMD "Radeon(TM) Graphics") matched
+  // /radeon/ below and opened on High; Chrome then lost its 3D after 5-10
+  // minutes in the garden (30 Nov 2026). Discrete cards name a model number
+  // (RX 6600, RTX 3060) and stay High.
+  if (/radeon\(tm\) graphics|radeon graphics|radeon\(tm\) vega|radeon vega|vega \d+ graphics|radeon \d{3}m\b|radeon r\d graphics|intel\(r\) (uhd|iris|hd graphics [6-9]\d\d)|intel.*(uhd|iris)/.test(n)) return "medium";
   if (/mali-(4|t)|mali-g(3\d|5[0-7])\b|adreno \(tm\) [2-5]\d\d\b|adreno [2-5]\d\d\b|adreno \(tm\) 6[0-1]\d|adreno 6[0-1]\d|powervr|sgx|videocore|intel\(r\) hd graphics [2-5]/.test(n)) return "low";
   if (/mali|adreno|immortalis|xclipse|maleoon/.test(n)) return "medium";
   if (/nvidia|geforce|radeon|rtx|apple m\d/.test(n)) return "high";
@@ -301,7 +308,10 @@ export function currentDeviceInfo(): DeviceInfo {
     touchPoints: nav.maxTouchPoints,
     memoryGb: typeof nav.deviceMemory === "number" ? nav.deviceMemory : undefined,
     cores: typeof nav.hardwareConcurrency === "number" && nav.hardwareConcurrency > 0 ? nav.hardwareConcurrency : undefined,
-    gpuHint: savedGpuHint(),
+    // No saved name yet (a first visit): read the chip's name now. Before, the
+    // first scene guessed High on any computer, even on software drawing
+    // (seen 30 Nov 2026: garden on High at 1 frame a second).
+    gpuHint: savedGpuHint() ?? (typeof document !== "undefined" ? tierHintFromGpu(webglRendererName()) : null),
   };
 }
 

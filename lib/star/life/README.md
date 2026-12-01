@@ -208,9 +208,14 @@ Titles, clock labels, bubbles, items and endings are filled too.
 | `gym` | The gym board: the plank (or the bench press after a reply with id `bench`) against a record (`gymBoard.ts`). Score 1 = beat it. |
 | `two-touch` | Keep-ups in 3D (`play3d/keepUps.ts`), one go up to 100; `dials.opponent` is who goes after you (her count rolled, `oppScore`). Won = beat it. |
 | `pace-sprint` | A sprint race on your legs (`sprint.ts`, `dials.metres`, `dials.opponent`). Won = first over the line. |
+| `duel-1v1` | First to `dials.goals` (3) against `dials.opponent`: your goes are one-on-ones on the match engine with him as the one defender; his goes are rolled against your pace and power (`storyGames.ts`). Score = your goals, `oppScore` = his. |
+| `head-tennis` | First to 11 over a physio bed (the match engine's header, no keeper or goal); he heads it back by his rating (`storyGames.ts`). Score = your points. |
+| `testimonial-match` | Four of your chances on the match engine at the ground, the rest rolled; `dials.teams` "A v B" names the sides. Score = your side's goals. |
+| `five-a-side` | The five-a-side profile (`storyGames.ts` FIVES): two halves of three chances on the match engine, each picture trimmed to five a side, no box. The goal is still full size (a smaller one needs a new engine dial). Score = your side's goals. |
+| `drive` | About a minute's drive (`drive.ts`): hold to drive, stop for red, ◀ ▶ round the parked van; `dials.passenger` talks only when you are stopped or slow (`dials.talk` picks his topics). Won = on time, no red, no bump; score = his lines. |
 | `karting` | Three laps against the squad (`lib/star/karting`, `components/star/life/KartRace.tsx`, full screen; `dials.laps`). The caller's slot is the squad's fastest. Won = first over the line; `activity.oppScore` = your place. |
 
-Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board and the sprint have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`). A
+Every game with a ball is the real match engine (`EngineFeature` → `CanvasMatch`; one-engine skill), except keep-ups on the 3D engine (the 3D exception, RUL-3D-001); the gym board, the sprint and the drive have no ball and are small one-thumb games (`components/star/life/StoryModes.tsx`, `StoryModes2.tsx`); karting is job N's 3D race. Every game fills the phone (`ModeFrame.tsx`: the score and the story's line laid over the picture). A
 result row reads `activity.score` (balls that counted), `activity.tens` (×10, the last ball
 double), `activity.won`, `activity.abandoned`; the checker wants a stop row, a fallback row
 and a doing-well row.
@@ -286,6 +291,25 @@ he should carry for good.
   no follow-up, every turn-down with no `snub`, and every promise whose keeping gives nothing or
   whose breaking is not felt. Keep it at 0. A reply that needs nothing (done on the spot, a figure
   of speech) goes in `scripts/life/follow-through-left.json` with the reason.
+
+### 4b3. "Den will remember that." and it comes back around (job V, 29 Nov 2026)
+
+Harry: "a good feature, will love it if it can come back around." Code: `marks.ts`; words: `book/memoryWords.json`.
+
+- **The mark.** A story answer that writes a memory shows a small line that fades in and out: "Den will
+  remember that." Only when the tag has words in `memoryWords.json` and the strength is 2 or 3. Add
+  `"mark": false` to a `remember` to hide it (a man who has died, a private regret); `"mark": true` shows it
+  for a strength-1 memory. Small v1 events never show it (they have their own "↻ remembers" lines).
+- **The payoff.** When a later beat reads that memory and something changes because of it (a
+  `{if mem(...)}` line that shows, a reply only there because of it, an outcome picked by it, a beat that
+  only opens because of it, a second turn-down), the line "Den remembered: your chair stayed empty at his
+  night." fades in as it plays. The words after the colon are the tag's line in the table: lower case, no
+  full stop, starts "you …" where it can.
+- **Never an empty promise.** The checker fails a tag in the table that nothing reads, and a memory a
+  story writes at strength 2+ and a story reads, with no words. So to give a memory a mark, write its
+  payoff first (best: another story with the same person, seasons later), then its words.
+- Report: `npx tsx scripts/life/memory-marks-report.mts` (marks a season, share paid off, seasons later,
+  share in another story). Pictures: `scripts/life/memory-marks-shots.mjs` (test page `__shot.remember`).
 
 ### 4c. A game that does not exist yet
 
@@ -434,11 +458,68 @@ with the story's map under it (`StoryTree`): every element a node, every answer 
   answers) and its map has an ending. Keep it green when you add a story.
 - `scripts/life/story-play-all.mjs`: the same in a headless browser, on the real screens, 3D on;
   `scripts/life/story-play-report.mjs` writes `docs/plans/story-play-report.md`.
-- `scripts/life/story-new-list.mjs` writes `storyNew.json` ("New tonight"): re-run after a batch lands.
+- The page never imports the book (Harry, 28 Nov 2026: the Vercel build ran out of memory). The grid reads
+  `public/star/stories/index.json` (`node scripts/life/story-index.mjs`, re-run after stories change; the
+  test fails when it is stale); the player (`app/star-stories-dev/Player.tsx`: engine, book, 3D) loads only
+  when a story is tapped (`next/dynamic`, client only). Keep it that way: never import `arcBook` (or anything
+  that does: `arcs.ts`, `talk.ts`, `StoryPlayer.tsx`) into a page file directly.
 - What the page saves: only on the device (endings and parts seen, stories that broke). Nothing in a career.
 - Story shapes (job L) on the player: a phone story's first call rings first (map node "It rings": Pick up /
   Let it ring; "back-worse" rings again colder), and an earned beat sits behind a gate (map node "Earned
   it?": the player asks Earned it / Never earned it; never plays the gate's `else`, `storyPlay.ts unearned`).
+
+### 6b. The season's shape: season-long stories (job J, 28 Nov 2026; `seasonShape.ts`)
+
+Harry, 28 Nov: *"there could also be season long arcs."* A story can wait for a part of the season and read the
+real table, so the same story plays differently top or bottom. Read only, from the real calendar
+(`calendar.ts fixtureDate`) and the real table (`career.league`, sorted like the League screen). Nothing is saved.
+Tests: `tests/star/lifeSeason.mts`. The 12 season stories are written in `scripts/life/season-stories.py`
+(edit there, run it, it writes the JSON, the scrapbook tags and `index.ts`).
+
+**Phases: `phase:<name>`** (a condition word: `start.when`, a beat's `requires`, an outcome's `if`, `{if …}`):
+
+| word | true when | Premier League 2026/27 |
+|---|---|---|
+| `phase:pre-season` | week 1, before your first league game | round 1, before kick-off |
+| `phase:opening-day` | the first league round | round 1 |
+| `phase:autumn` | round 2 to the end of November | rounds 2-13 |
+| `phase:christmas` | 13 December to 2 January (Boxing Day, New Year) | rounds 16-19 |
+| `phase:january` | 3 to 31 January (the window) | rounds 20-25 |
+| `phase:run-in` | the last 8 league rounds, the last day included | rounds 31-38 |
+| `phase:last-day` | the last league round | round 38 |
+| `phase:over` | the league is done (cup finals, play-offs, summer) | 39 on |
+
+A career with no start year reads the season by fraction instead. More than one phase can hold (round 1 is
+pre-season and opening day; the last day is in the run-in).
+
+**The table and the run** (numbers and flags, like `age`):
+`position` (1 = top; 0 = no table) · `teams` · `points` · `gamesLeft` · `gapTop` (points behind the leader, 0 when top) ·
+`lead` (points clear when top) · `gapSafety` (points needed to get out of the drop, 0 when out of it) · `clearOfDrop`
+(points clear of the drop, 0 when in it) · `gapPlayoffs` (points behind the last play-off place) · `form` (points from the
+last 5 league games, 0-15) · `seasonGoals` (your goals this season) · flags `topOfLeague`, `inDropZone`, `inPlayOffs`,
+`inPromotion` (the automatic places). Play-off places: none in the Premier League, 2nd-7th in North/South, else the 4
+after the automatic ones (`playoffs.ts autoPromotionPlaces`).
+
+**`thisSeason`**: the story started this season. Put it on every middle beat (`"requires": ["thisSeason", "phase:christmas"]`)
+so a beat that missed its window never plays a year late.
+
+**In a line: `{season.<key>}`**: `position` ("3rd"), `pos` ("3"), `points`, `gapTop`, `lead`, `gapSafety`, `clearOfDrop`,
+`gapPlayoffs`, `gamesLeft`, `form`, `formLine` ("WWDLW"), `goals`, `teams`, `leader`, `played`. The checker fails any other key.
+
+```json
+{ "id": "kmj-3-tree", "after": { "beat": "kmj-1-pegs", "weeks": [3, 5] }, "requires": ["thisSeason", "phase:christmas"],
+  "event": { "setup": ["Christmas week. {if inDropZone}There's a box under the tree. It's full of his mugs.{/if}{if !inDropZone}He's in a paper hat. \"{season.position}! I'll take it.\"{/if}"] } }
+```
+
+**How a season story is built** (the 12 in the book follow it):
+- `start.when` holds `phase:pre-season || phase:opening-day || phase:autumn` (it must begin before Christmas).
+- Middle beats: `after` the first beat, `requires` `thisSeason` + their phase. A missed one is skipped, never late.
+- The ending beat fires at `season-end` (no `thisSeason`, so it always comes), and its outcomes read the final table
+  (`inDropZone`, `topOfLeague`, `inPromotion` …). Every ending also schedules a short "a season on" beat (`next` +
+  `afterWeeks` [5, 8]: the next pre-season) that reads how it ended with `ended(arc-…:…)`.
+- The soak (`scripts/soak/lifeSoak.mts`) keeps a real table now: your result from its own dice, the others on their own
+  seeds, fresh each season, so phases and positions read a real season.
+- The `season-end` moment must fire before the career rolls on to the next season (the table is still the final one).
 
 ## Places and things a story builds (job N, 28 Nov 2026)
 
@@ -489,3 +570,62 @@ as a 'key item', a bit like Ocarina of Time."* Code: `keyItems.ts`. Test: `tests
 
 Test page: /star-life-dev, "Key items" (`?keys=fresh|ready|used`, `&pocket=<key>`, `&keyplace=<room>`,
 `&keystory=1`, `?keymoment=key|watch`). Stills: `scripts/life/key-items-shots.mjs` → `docs/plans/story-world-shots/S-*.webp`.
+
+## Job W (28 Nov 2026): the research applied to the fundamentals
+
+Harry approved rules 2-7 from `docs/plans/STORY_SYSTEMS_RESEARCH.md` and `STORY_SPINE_MECHANICS.md` (rule 1, "X will
+remember that", is job V's). The report for the whole book: `npx tsx scripts/life/story-rules-check.mts`. A quick
+check of a few stories: `npx tsx scripts/life/check-stories.mts <ids>`. Rules: `storyRules.ts`. Test: `tests/star/lifeSpine.mts`.
+
+**2. Remind, don't branch (`told.ts`).** A reply or a card choice carries `"told": "<tag>"`. Picking it is kept for
+good in `life.tl` ("code:tag", 40 at most, kept after the story is packed). Read it anywhere: `told(tag)` (this
+story), `told(arc-x:tag)` (another), in a line `{if told(arc-dads-notes:ninth-one)}"You said the ninth note was
+good."{/if}`. `{told:arc-x}` prints the words of the last reply you picked there (only use it when that label is
+spoken words, and only one set of tags in that story). The checker fails a `told(...)` nothing writes.
+
+**3. Nobody gets hurt by a blind choice.** An outcome that injures, ends a career, costs a limb, a scandal or a loss
+carries `"harm": { "kind": "injury|career|limb|scandal|loss", "clue": "<beat id | arc id>" }`. The clue is an earlier
+beat, this beat (said before you choose), or a story this one waits on. Every way to it must pass a choice with a
+safe way out (a game's result or a dice roll alone is not a choice). The checker finds hurts by the mark, a scandal,
+a lost car, or the words (`HARM_WORDS`) and fails any that break the rule.
+
+**4. Bond before stakes** (a warning list). Whoever carries a big moment (a hurt, or a story-ending cut scene with a
+strength-3 memory) must have been met twice: two earlier beats, a role you always see (family, your pal, your agent, the legend,
+the gaffer, the club's people), the team-mate you are closest to (`"order": "bond-desc"`), a feeder story with the same role, a companion, or a start that
+asks for it. New person number: `<slot>.met` = story beats you have shared (`LifePerson.t`, tiered book only).
+
+**5. A bad outcome opens a door.** An ending reached by a hurt, a turn-down or a clear loss (bars down 4+, the owner's
+bond down 5+ or grudge up 10+) must lead somewhere: a memory a story reads, a scrapbook line a story reads, an echo
+(the person texts seasons on), an item, a later beat, a promise, a story that waits on it, or the spine. Failed.
+
+**6. The path tree** (`careerPath.ts`, `components/star/life/CareerPathTree.tsx`). At the very end only:
+FinalWhistle's "🌳 Your story path" (hidden when the career met no stories, so hidden while stories are off). Every
+story by season, the ending you got (gold), the endings you never saw (grey), your answers (blue) with the ones you
+did not give struck through, "led to", and who remembers. Nodes carry story, beat and ending ids, the same ids as
+job Q's story map, so its per-story tree can open from a node later. Test page: `/star-life-dev?path=1&seasons=20`.
+
+**7. The spine plumbing (`spine.ts`; engineering only, no spine story).** `"spine": { act, floor, milestone,
+deadline, finale, draft }` on a story:
+- It always happens: from its `floor` season, on any `milestone` condition, and on its `deadline` season whatever
+  happened (`arc.how` = 'milestone' or 'deadline', so lines can read the flavour). Act N waits for act N-1; two
+  spine starts at least `SPINE_GAP_SEASONS` (2) apart unless a deadline forces it. The finale counts back from the
+  last season (negative floor and deadline, `CAREER_SEASONS`), never an age.
+- The spine lane (arcs.ts): spine stories are tried first and skip the side stories' pacing (one start a moment, the
+  three-week gap, 12 open, one big story at a time).
+- The spine record `life.sp` ("2m5" act 2 by milestone in season 5; "tag.7"), never trimmed, ≤0.4 KB (16 tags).
+  An outcome writes a tag with `"spine": "<tag>"`; read with `spine('tag')` and `spineAct>=2`.
+- Pins (`life.pin`): a spine story's people are never forgotten by the 60-person cap and not counted in it.
+- The checker: the first beat may only wait on age/season (the deadline flavour must play in every career), a
+  moment every career has, no start chance below 1, `how` in its vars, a finale counted from the end, every
+  `spine('tag')` written somewhere.
+- Soak: `npx tsx scripts/soak/spineSoak.mts` (placeholder acts through wonderkid, late bloomer, journeyman, injury,
+  one-club, every summer, forced move, forgotten person).
+
+**Anchor flavours.** `"flavour": { "car": [["carTier>=5","fast"],["carTier>=1","old"],["","borrowed"]] }` sets story
+values from facts when the story starts. A `companion` cast slot (`"pick": "companion", "from": ["first-club-mate",
+"partner", "pal", "squad"], "minBond": 45`) is whoever is closest to you (a team-mate from your first club counts even
+after you left); nobody that close = empty. Severity comes from your decisions (outcome `if` on what you told it).
+**DRAFT** example: `spine/drafts/the-long-drive.json` (a night drive home; the scene changes with your car and your
+passenger; nobody is hurt unless you push on after two warnings, and "foot down" is worse than "push on"). Drafts
+are never in the real book: only `/star-life-dev?draft=1&car=5&pass=80&story=arc-draft-the-long-drive` and the tests
+load them (`arcBook.ts loadDraftArcs`). Harry has the final say on spine content.

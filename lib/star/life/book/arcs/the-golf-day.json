@@ -90,19 +90,22 @@
          "id": "play",
          "label": "Play it straight. You're both terrible.",
          "tone": "honest",
-         "end": "straight"
+         "end": "straight",
+         "told": "straight"
         },
         {
          "id": "lose",
          "label": "Lose on purpose.",
          "tone": "kind",
-         "end": "lose"
+         "end": "lose",
+         "told": "let-him-win"
         },
         {
          "id": "win",
          "label": "Try to win.",
          "tone": "confident",
-         "end": "win"
+         "end": "win",
+         "told": "went-for-it"
         }
        ]
       }
@@ -219,7 +222,8 @@
      ]
     },
     "setup": [
-     "A season on, the golf day again. The boss has asked for you as his partner. {sponsor.short} says that's never happened."
+     "A season on, the golf day again. The boss has asked for you as his partner. {sponsor.short} says that's never happened.",
+     "{if told(straight)}\"You played it straight. He liked that.\"{/if}{if told(let-him-win)}\"I saw you miss that putt on purpose.\"{/if}{if told(went-for-it)}\"You tried to beat him. He liked that.\"{/if}"
     ],
     "choices": [
      {

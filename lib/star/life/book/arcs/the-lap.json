@@ -151,20 +151,23 @@
          "label": "\"I'll walk it with you.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-lap"
+         "promise": "p-lap",
+         "told": "walk-it-with-you"
         },
         {
          "id": "jog",
          "label": "\"I'll race you round.\"",
          "tone": "confident",
          "end": "yes",
-         "promise": "p-lap"
+         "promise": "p-lap",
+         "told": "race-you-round"
         },
         {
          "id": "physio",
          "label": "\"I've got physio that day, sorry.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "physio-that-day"
         },
         {
          "id": "quiet",
@@ -185,13 +188,15 @@
          "label": "\"The twelfth. I'll be there.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-lap"
+         "promise": "p-lap",
+         "told": "the-twelfth"
         },
         {
          "id": "no",
          "label": "\"I'll see what the gaffer has us doing.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "see-the-gaffer"
         }
        ]
       }
@@ -277,7 +282,12 @@
      ]
     },
     "setup": [
-     "His birthday. After training the ground is empty and the gate to the pitch is open, held with a brick. {legend.short} is on the touchline in a scarf, rubbing his knees."
+     "His birthday. After training the ground is empty and the gate to the pitch is open, held with a brick. {legend.short} is on the touchline in a scarf, rubbing his knees.",
+     "{if told(walk-it-with-you)}\"You said you'd walk it with me,\" he says. \"Gate's open.\"{/if}",
+     "{if told(race-you-round)}\"Race me, you said. I'll want half a lap's start.\"{/if}",
+     "{if told(physio-that-day)}He wasn't expecting you. \"Physio, you said.\"{/if}",
+     "{if told(the-twelfth)}\"The twelfth, you said. It's the twelfth.\"{/if}",
+     "{if told(see-the-gaffer)}\"You were going to see what the gaffer had you doing. He's gone home.\"{/if}"
     ],
     "choices": [
      {

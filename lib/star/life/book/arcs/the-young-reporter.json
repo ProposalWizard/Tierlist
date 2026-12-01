@@ -81,19 +81,22 @@
          "id": "tell",
          "label": "\"Your recorder's not on.\"",
          "tone": "kind",
-         "end": "tell"
+         "end": "tell",
+         "told": "recorder-off"
         },
         {
          "id": "slow",
          "label": "Slow down, and repeat the good answers.",
          "tone": "kind",
-         "end": "slow"
+         "end": "slow",
+         "told": "said-it-slow"
         },
         {
          "id": "press",
          "label": "Give her the press office lines.",
          "tone": "calm",
-         "end": "press"
+         "end": "press",
+         "told": "press-lines"
         }
        ]
       }
@@ -202,7 +205,10 @@
      ]
     },
     "setup": [
-     "A season on, the press room after a game. {reporter.short} is in the front row with a lanyard that says CHIEF FOOTBALL WRITER. Her recorder's red light is on. She checks it twice."
+     "A season on, the press room after a game. {reporter.short} is in the front row with a lanyard that says CHIEF FOOTBALL WRITER. Her recorder's red light is on. She checks it twice.",
+     "{if told(recorder-off)}She catches your eye and mouths it: \"It's on.\"{/if}",
+     "{if told(said-it-slow)}She catches your eye and mouths it: \"Slowly, please.\"{/if}",
+     "{if told(press-lines)}She catches your eye and mouths it: \"No press lines today.\"{/if}"
     ],
     "choices": [
      {

@@ -50,3 +50,20 @@ so it follows by itself.
   `lib/star/people/womenLandmarks.ts` there, then `women3d.ts registerWomenFaces` (which writes them into that
   table at run time) can go.
 - `lib/star/style3d/toon/clothes/outfits.ts`: `tabard` and `scarf` as cloth kinds, then `womenWear.ts` can go.
+
+## Made by job U (28 Nov 2026)
+
+Hooks 1–3 are in, in a slightly different shape:
+- Who is a woman is decided on the story side, `lib/star/life/women.ts` (`isWomanPerson`, `herCast`, `herLook`): mum,
+  partner, sister, the young fan always; a pool person by her pool id (all physios and local reporters); anyone else by
+  the first name people.ts gives her (the canteen lady, the neighbour, the sponsor's rep). The broadsheet writer, coach and
+  referee are named from men's names, so they stay men (job M's `isWomanRole` lists broadsheet; it is not used for casting).
+- `ActorLook` has `female`, `womanRole`, `age`, `personId`; `casting.ts castAll` casts a flagged member from `womanLookFor`
+  (the same id, role, age and club as `herLook`, so she is the same woman in a talk, a call, a room and a cut scene).
+- `peopleStub.ts create` builds her with `makeWoman3d`; her `toonKey` is her file's, so the arm clearance is measured on her.
+- `talk3d.ts`: `NO_3D_BODY` is empty; her talk and her FaceTime ("solo", camera lowered to her height) carry her flags; at
+  your house or in the world kit's rooms (which build only men) she talks in the director's set of that place (`herSetFor`).
+- Story rooms (job N): `PlacePerson.woman`, built by `storyPlaces/scene.ts makeHer`. Story cut scenes: `StorySceneCtx.otherLook`.
+- FaceTime: mum, sister and partner are back in `places.ts` CLOSE.
+- Test: `tests/star/storyWomen.mts`. Stills: `U-*.webp` (`scripts/life/women-shots.mjs`); `?her=mum` on the bench's
+  director page casts a story scene's other person as a woman.

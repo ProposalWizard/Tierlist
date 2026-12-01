@@ -76,7 +76,8 @@
      ]
     },
     "setup": [
-     "The fans' forum, the social club, two hundred people and a microphone on a lead. {chairman.name} has done twenty minutes on car parking. Somebody at the back puts her hand up. It's {neighbour.name}, from next door."
+     "The fans' forum, the social club, two hundred people and a microphone on a lead. {chairman.name} has done twenty minutes on car parking. Somebody at the back puts her hand up. It's {neighbour.name}, from next door.",
+     "{if mem(chairman,'zipped-the-jacket-at-the-launch')}On the screen behind {chairman.short} is the kit launch photo. Your jacket's zipped to your chin in it.{/if}"
     ],
     "talk": {
      "start": "f1",
@@ -91,19 +92,22 @@
          "id": "truth",
          "label": "\"I don't sleep after a defeat. Some of us cry in the car. Yes.\"",
          "tone": "honest",
-         "end": "truth"
+         "end": "truth",
+         "told": "cry-in-car"
         },
         {
          "id": "line",
          "label": "\"Everyone at this club is fully committed.\"",
          "tone": "calm",
-         "end": "line"
+         "end": "line",
+         "told": "committed"
         },
         {
          "id": "back",
          "label": "\"Do you think we enjoy losing?\"",
          "tone": "fiery",
-         "end": "back"
+         "end": "back",
+         "told": "enjoy-losing"
         }
        ]
       }
@@ -221,7 +225,8 @@
      ]
     },
     "setup": [
-     "A season on, the forum again. Same room, same microphone. {neighbour.short} puts her hand up at the back."
+     "A season on, the forum again. Same room, same microphone. {neighbour.short} puts her hand up at the back.",
+     "{if told(cry-in-car)}\"You said you cry in the car,\" she says. \"Still?\"{/if}{if told(committed)}\"You said 'fully committed',\" she says. \"Try again.\"{/if}{if told(enjoy-losing)}\"You asked if I think you enjoy losing,\" she says.{/if}"
     ],
     "choices": [
      {

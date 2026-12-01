@@ -84,27 +84,33 @@
       "a": {
        "who": "manager",
        "say": [
-        "The gaffer sees him too, from his car. He winds the window down. \"Your call, son. I'll stay right here.\""
+        "The gaffer sees him too, from his car. He winds the window down. \"Your call, son. I'll stay right here.\"",
+        "{if told(arc-the-hearing:slow-dates)}\"You took it slow in that room, every date. Take it slow now.\"{/if}",
+        "{if told(arc-the-hearing:league-asked)}\"You shouted at his lawyer, mind. Don't shout at him.\"{/if}",
+        "{if told(arc-the-hearing:rushed)}\"You rushed it in that room. No rush here.\"{/if}"
        ],
        "replies": [
         {
          "id": "talk",
          "label": "Stop and give him five minutes.",
          "tone": "kind",
-         "end": "talk"
+         "end": "talk",
+         "told": "five-minutes"
         },
         {
          "id": "past",
          "label": "Drive past.",
          "tone": "cold",
          "silent": true,
-         "end": "past"
+         "end": "past",
+         "told": "drove-past"
         },
         {
          "id": "security",
          "label": "Ask security to move him on.",
          "tone": "cold",
-         "end": "past"
+         "end": "past",
+         "told": "moved-on"
         }
        ]
       }
@@ -181,7 +187,10 @@
      ]
     },
     "setup": [
-     "A season on. The academy has booked a talk for the under-eighteens about gambling and fixers. The name on the poster is his."
+     "A season on. The academy has booked a talk for the under-eighteens about gambling and fixers. The name on the poster is his.",
+     "{if told(five-minutes)}{manager.short} sees the poster too: \"You gave him five minutes at the gate.\"{/if}",
+     "{if told(drove-past)}{manager.short} sees the poster too: \"You drove past him at the gate. Your call then, your call now.\"{/if}",
+     "{if told(moved-on)}{manager.short} sees the poster too: \"You had him moved on from the gate. He's back.\"{/if}"
     ],
     "choices": [
      {

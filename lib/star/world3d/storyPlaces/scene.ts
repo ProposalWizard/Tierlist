@@ -54,6 +54,8 @@ export interface PlacePerson {
   wear?: "tracksuit" | "hivis" | "casual" | "own";
   /** A people preset by id (lib/star/people/presets.ts), e.g. "trk-kit-man": his own look and clothes. */
   preset?: string;
+  /** A woman (job U: lib/star/life/women.ts herLook): built on her own body (lib/star/people/women3d.ts). */
+  woman?: import("../../people/women").WomanLookResult;
 }
 
 export interface StoryPlaceOptions {
@@ -176,7 +178,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     const m = opts.people[i], pre = m.preset ? PR.presetById(m.preset) : undefined;
     return pre ? PR.presetLook(pre, `story-${m.id}`, roleOfP(m), { club: opts.club, exact: true }) : l;
   });
-  const heads = Array.from(new Set([...toonHeadsFor([{ you: true }]), ...looks.map((l) => l.head)]));
+  const heads = Array.from(new Set([...toonHeadsFor([{ you: true }]), ...looks.filter((_, i) => !opts.people[i].woman).map((l) => l.head)]));
   const [charG, animG, footG] = await Promise.all([
     loadPeople3d(loader, "player", people3dLook(), heads),
     loadPeople3d(loader, "anims", people3dLook()),
@@ -201,6 +203,26 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const STAFF_WEAR = {
     hivis: { coat: "#d9ef2a", trousers: "#22262d", shirt: "#d9ef2a", tie: "#d9ef2a", shoes: "#1b1c1f" },
     casual: { coat: "#3b4a5e", trousers: "#2b2f36", shirt: "#3b4a5e", tie: "#3b4a5e", shoes: "#d8d4cb" },
+  };
+  // a woman (job U): her own body, hair, face and clothes, the same clips, walk and sit as everyone here
+  const makeHer = async (id: string, look: import("../../people/women").WomanLookResult) => {
+    const W3 = await import("../../people/women3d");
+    const w = await W3.makeWoman3d(THREE, SK, loader, animG, look, { outline, castShadow: tier === "high", detail: FI.FACE_DETAIL[tier] });
+    const p = w.person;
+    relaxHands(THREE, p);
+    addClips(THREE, p, footG);
+    const hipsRest = p.rest.get(p.bones.Hips)?.[0].y ?? p.bones.Hips.position.y;
+    const hy = (footG.scene?.userData as any)?.hipsY as number | undefined;
+    const size = hy ? hipsRest / hy : 1;
+    const loco = [
+      ...(walkInfo?.speed ? [{ name: "walk", speed: walkInfo.speed * size }] : []),
+      ...(jogInfo?.speed ? [{ name: "jog", speed: jogInfo.speed * size }] : []),
+    ];
+    scene.add(p.root);
+    const n = new Npc(THREE, p, { id, loco, sit: measureSit(THREE, p) });
+    if (w.face) { w.face.set({ face: FACE.toonFaceFor({}), blink: 0 }); faces.set(n, { rig: w.face, seed: id.split("").reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7) }); }
+    hairs.push(w);
+    return n;
   };
   const makeOne = async (id: string, o: { you?: boolean; staff?: boolean; wear?: PlacePerson["wear"]; preset?: string; number: number; look?: (typeof looks)[number] }) => {
     const Lk = o.look;
@@ -238,7 +260,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const info = new Map<Npc, PlacePerson>();
   for (let i = 0; i < opts.people.length; i++) {
     const m = opts.people[i];
-    const n = await makeOne(m.id, { staff: m.role === "staff", wear: m.wear, preset: m.preset, number: m.number ?? [8, 14, 21, 4][i % 4], look: looks[i] });
+    const n = m.woman ? await makeHer(m.id, m.woman) : await makeOne(m.id, { staff: m.role === "staff", wear: m.wear, preset: m.preset, number: m.number ?? [8, 14, 21, 4][i % 4], look: looks[i] });
     n.name = m.name;
     npcs.push(n); info.set(n, m);
   }
@@ -505,7 +527,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   try { await safeCompileAsync(renderer, scene, camera); } catch { /* compiled on first use */ }
   if (disposed) throw new Error("disposed");
   if (opts.moment) play(opts.moment);
-  // a story talk with nobody drawn (a woman: no 3D body yet): the place with you in it, framed from the
+  // a story talk with nobody drawn (no one cast at a spot): the place with you in it, framed from the
   // place's main spot's side, not camera D on a wall
   else if (opts.atSpot && !npcs.length) {
     const other = Object.entries(pl.spots).find(([n]) => n !== "you")?.[1].at;

@@ -16,9 +16,11 @@
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
+import { markProblems } from "./marks";
 import { bookTagsIn, endedIn, flagsIn, parseCond, promisesIn, slotsIn, tagsIn } from "./cond";
 import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCKS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
 import { KEY_BY_ID } from "./keyItems";
+import { storyRuleProblems } from "./storyRules";
 import { STORY_PLACES } from "../world3d/storyPlaces/plan";
 import { momentById } from "../world3d/storyStage";
 import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
@@ -37,6 +39,7 @@ export const STORY_TIERS: Record<StoryTier, [number, number]> = {
 export const STORY_STAGES = ["first-seasons", "breaking-through", "established", "peak", "veteran", "last-seasons", "any"];
 import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate";
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
+import { SEASON_KEYS } from "./seasonShape";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
 import { packProblems } from "./arcPack";
 import { TONE_LOOK } from "./decision";
@@ -49,7 +52,8 @@ import { RING_TAG, SHAPE_END_IDS, SHAPE_SHARE_MAX, shapeProblems, shapeReport } 
 
 export interface ArcProblem { id: string; problem: string }
 
-const MODES = ["strike-drill", "crossbar", "feed-drill", "challenge", "penalties", "gym", "two-touch", "pace-sprint", "karting"];
+const MODES = ["strike-drill", "crossbar", "feed-drill", "challenge", "penalties", "gym", "two-touch", "pace-sprint",
+  "duel-1v1", "head-tennis", "testimonial-match", "karting", "drive", "five-a-side"];
 
 function outcomesOf(b: ArcBeat): [string, ArcOutcome[]][] {
   const e = b.event;
@@ -276,7 +280,7 @@ export function scrapbookWritten(arcs: LifeArc[]): Set<string> {
 
 export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcProblem[] {
   // Save codes (arcPack.ts): a finished story is stored as its code and its ending's code.
-  const out: ArcProblem[] = [...validateArcs(arcs), ...packProblems(arcs)];
+  const out: ArcProblem[] = [...validateArcs(arcs), ...packProblems(arcs), ...markProblems(arcs, events)];
   const written = new Set<string>();
   for (const e of events) for (const c of e.choices ?? []) for (const o of c.outcomes ?? []) for (const r of o.remember ?? []) written.add(r.tag);
   for (const a of arcs) for (const { o } of allOutcomes(a)) { for (const r of o.remember ?? []) written.add(r.tag); if (o.noteSquad) written.add(o.noteSquad); }
@@ -441,6 +445,7 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (slot === "arc") { if (!(key in arc.vars)) bad(w, `{arc.${key}} is not one of the story's values`); }
           else if (slot === "activity") { if (!["score", "tens", "oppScore"].includes(key)) bad(w, `{activity.${key}} is not something a game reports`); }
           else if (slot === "you") { if (!(YOU_KEYS as readonly string[]).includes(key)) bad(w, `{you.${key}} is not a thing the game knows`); }
+          else if (slot === "season") { if (!(SEASON_KEYS as readonly string[]).includes(key)) bad(w, `{season.${key}} is not something the table can say (${SEASON_KEYS.join(", ")})`); }
           else if (!slots.has(slot)) bad(w, `{${slot}.${key}} names a slot the cast does not fill`);
           else if (!(PLACEHOLDER_KEYS as readonly string[]).includes(key)) bad(w, `{${slot}.${key}} is not a thing the game knows`);
         }
@@ -517,6 +522,8 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
     }
   }
   out.push(...keyItemProblems(arcs));
+  // Job W: rules 2 (told), 3 (no blind hurt), 5 (a bad ending opens a door) and 7 (the spine), storyRules.ts.
+  out.push(...storyRuleProblems(arcs));
   return out;
 }
 

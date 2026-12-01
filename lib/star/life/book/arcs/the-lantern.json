@@ -996,7 +996,19 @@
         "promiseBroken": [
          "p-first-word"
         ],
-        "cutscene": "cs-hand-over"
+        "cutscene": "cs-hand-over",
+        "book": {
+         "tag": "burned-the-lantern",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "reporter",
+          "line": "\"Sports editor now, would you believe. I still keep that back page from the car park. Good luck Saturday, {you.short}.\""
+         }
+        }
        }
       ]
      },
@@ -1035,7 +1047,19 @@
         "promiseBroken": [
          "p-first-word"
         ],
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "burned-the-lantern",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "reporter",
+          "line": "\"Sports editor now, would you believe. I still keep that back page from the car park. Good luck Saturday, {you.short}.\""
+         }
+        }
        }
       ]
      }

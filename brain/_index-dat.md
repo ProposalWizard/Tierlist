@@ -15,6 +15,7 @@ FACT-DAT-013 | Vercel's free (Hobby) plan allows timed jobs once a day only, so 
 FACT-DAT-014 | Vercel is back on the free Hobby plan since 23 Nov 2026 (Mikey switched from Pro); the frequent timed jobs run from Supabase and every Vercel cron is daily. | team,data
 FACT-DAT-015 | [SUPERSEDED] star_perf_samples.sql is PENDING (NOT RUN); until it runs the speed recorder's Supabase inserts get a 404 and stop quietly, PostHog still gets them. | data
 FACT-DAT-016 | star_perf_samples.sql is RUN (the table is live, 28 Nov 2026); star_perf_sessions.sql (the speed test's kind, test_mode, events, summary columns) is PENDING (NOT RUN). | data
+FACT-DAT-017 | The server keeps a cloud career save unless an upload was built on it (HTTP 409 otherwise); STAR_SAVE_CHECK=observe or off is the way back; the Load Game list refreshes from the cloud. | career,data
 PRO-DAT-001 | Run a pending migration in the Supabase SQL Editor before touching the related features. | data
 PRO-DAT-002 | Bug report? Use the supabase-bug-hunt skill: read the report and the player's save, compare normal saves, reproduce, fix the code. | data
 RUL-DAT-001 | SQL for a person to run goes out as an artifact page (each file's name, one line on what it does, a Copy all button and the full text), never as links; build it with scripts/supabase/sql-page.py. | rule,data

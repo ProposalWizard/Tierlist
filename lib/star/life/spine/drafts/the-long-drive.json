@@ -1,0 +1,632 @@
+{
+ "id": "arc-draft-the-long-drive",
+ "code": "dld1",
+ "title": "DRAFT · The long drive home",
+ "owner": "pass",
+ "summary": "DRAFT ANCHOR (job W, for Harry to rewrite or bin; never in a real career). A night away game, three hours of motorway, and whoever is closest to you in the passenger seat. The scene changes with your car and your passenger; nobody gets hurt unless you push on after two warnings, and how bad it is depends on what you chose.",
+ "size": "big",
+ "about": {
+  "who": [
+   "companion"
+  ],
+  "tone": [
+   "tense",
+   "careful"
+  ]
+ },
+ "start": {
+  "chance": 1,
+  "tier": "common",
+  "stage": "any"
+ },
+ "shape": {
+  "kind": "after-match"
+ },
+ "spine": {
+  "act": 1,
+  "floor": 1,
+  "milestone": [
+   "just(new-club)",
+   "just(trophy)"
+  ],
+  "deadline": 3,
+  "draft": true
+ },
+ "flavour": {
+  "car": [
+   [
+    "carTier>=5",
+    "fast"
+   ],
+   [
+    "carTier>=1",
+    "old"
+   ],
+   [
+    "",
+    "borrowed"
+   ]
+  ],
+  "with": [
+   [
+    "pass.bond>=70",
+    "close"
+   ],
+   [
+    "cast.pass",
+    "mate"
+   ],
+   [
+    "",
+    "alone"
+   ]
+  ]
+ },
+ "cast": [
+  {
+   "slot": "pass",
+   "pick": "companion",
+   "from": [
+    "first-club-mate",
+    "partner",
+    "pal",
+    "squad"
+   ],
+   "minBond": 45,
+   "optional": true
+  },
+  {
+   "slot": "manager",
+   "pick": "manager"
+  }
+ ],
+ "vars": {
+  "how": "",
+  "car": "",
+  "with": "",
+  "hurt": "none"
+ },
+ "clocks": [],
+ "promises": {},
+ "ends": [
+  {
+   "id": "stayed-over",
+   "title": "Stayed over",
+   "text": "You stopped for the night. Nothing happened, which is the whole point."
+  },
+  {
+   "id": "his-wheel",
+   "title": "Passenger's turn",
+   "text": "You handed over the keys and slept the whole way home."
+  },
+  {
+   "id": "services",
+   "title": "The services",
+   "text": "An hour asleep in a services car park, then home at dawn."
+  },
+  {
+   "id": "written-off",
+   "title": "Written off",
+   "text": "You pushed on. The car is gone; you both walked away."
+  },
+  {
+   "id": "the-long-year",
+   "title": "The long year",
+   "text": "You pushed on, fast, and the passenger seat took the worst of it."
+  },
+  {
+   "id": "by-the-bed",
+   "title": "By the bed",
+   "text": "You sat with them every week of it, and you were there when they walked again."
+  },
+  {
+   "id": "flowers",
+   "title": "Flowers",
+   "text": "You sent flowers and kept your distance. It was a long year for both of you."
+  }
+ ],
+ "beats": [
+  {
+   "id": "dld-1-car-park",
+   "title": "The away car park",
+   "stage": "3d",
+   "n": 1,
+   "hint": "A long drive home after a night game.",
+   "event": {
+    "id": "arc-dld-1",
+    "title": "The away car park",
+    "category": "life",
+    "place": "driving",
+    "size": "big",
+    "rarity": "rare",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "pass",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "cast": [],
+    "setup": [
+     "{if arc.car=='fast'}The new car is under the floodlights in the away car park, six weeks old, still smelling of the showroom.{/if}{if arc.car=='old'}Your old car is the last one in the away car park. The tyre light has been on since Tuesday.{/if}{if arc.car=='borrowed'}No car of your own, so it's your mum's hatchback, the seat still set for her.{/if}",
+     "{if arc.with=='close'}{pass.short} is already in the passenger seat with two coffees. \"Not getting the coach. You're stuck with me.\"{/if}{if arc.with=='mate'}{pass.short} knocks on the window. \"Any room? The coach stinks.\"{/if}{if arc.with=='alone'}Just you. Three hours of motorway and the radio.{/if}"
+    ],
+    "choices": [],
+    "callbacks": [],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "manager",
+       "say": [
+        "\"It's gone eleven,\" {manager.short} says on his way past. \"I said it in the meeting. Nobody drives back after a night game. There's rooms at the hotel.\""
+       ],
+       "replies": [
+        {
+         "id": "drive",
+         "label": "Drive back tonight.",
+         "tone": "confident",
+         "goto": "c2",
+         "told": "drive-tonight"
+        },
+        {
+         "id": "stay",
+         "label": "\"Go on, then. A room.\"",
+         "tone": "calm",
+         "end": "stay",
+         "told": "took-a-room"
+        },
+        {
+         "id": "keys",
+         "label": "Throw {pass.short} the keys.",
+         "tone": "humble",
+         "end": "keys",
+         "told": "gave-the-keys",
+         "requires": [
+          "cast.pass"
+         ]
+        },
+        {
+         "id": "coach",
+         "label": "Get the coach after all.",
+         "tone": "humble",
+         "end": "keys",
+         "told": "took-the-coach",
+         "requires": [
+          "!cast.pass"
+         ]
+        }
+       ]
+      },
+      "c2": {
+       "who": "pass",
+       "say": [
+        "An hour in. {if cast.pass}{pass.short} has gone quiet, then asleep against the window.{/if}{if !pass}The radio has lost the station.{/if}",
+        "At the Leicester junction your eyes close and open again, and the lines have moved.{if arc.car=='fast'} The car wants to go faster than you do.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "services",
+         "label": "Pull into the services. Sleep an hour.",
+         "tone": "calm",
+         "end": "services",
+         "told": "services"
+        },
+        {
+         "id": "push",
+         "label": "Window down. Push on.",
+         "tone": "reckless",
+         "end": "push",
+         "told": "push-on"
+        },
+        {
+         "id": "foot",
+         "label": "Put your foot down. Home by two.",
+         "tone": "reckless",
+         "end": "foot",
+         "told": "foot-down",
+         "requires": [
+          "arc.car=='fast'"
+         ]
+        }
+       ]
+      }
+     },
+     "ends": {
+      "stay": [
+       {
+        "text": "The hotel bar is shut. {if cast.pass}{pass.short} eats both biscuits off the tray and sleeps in his tracksuit.{/if}{if !pass}You eat both biscuits off the tray.{/if} You drive home in daylight.",
+        "effects": {
+         "boss": 2,
+         "moneyWeeks": -1
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "stayed-over"
+        }
+       }
+      ],
+      "keys": [
+       {
+        "text": "{if cast.pass}{pass.short} drives like your grandad, both hands, never past sixty. You sleep from the first junction to your drive.{/if}{if !pass}The coach stinks. You sleep anyway.{/if}",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "his-wheel"
+        }
+       }
+      ],
+      "services": [
+       {
+        "text": "You sleep an hour in the services car park with your coat over you. Home at five. {if cast.pass}{pass.short} never knew you stopped.{/if}",
+        "effects": {
+         "energy": -10
+        },
+        "arc": {
+         "end": "services"
+        }
+       }
+      ],
+      "push": [
+       {
+        "if": "arc.car=='old'",
+        "text": "The back tyre goes at seventy. The car spins once and stops on the hard shoulder, facing the way you came. {if cast.pass}{pass.short} has a cut on his head and a laugh that doesn't work.{/if} The car is written off.",
+        "effects": {
+         "take": "car",
+         "matchFitness": -10
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "dld-1-car-park"
+        },
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pass",
+          "tag": "the-long-drive",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "hurt": "minor"
+         },
+         "end": "written-off",
+         "next": "dld-2-after",
+         "afterWeeks": [
+          1,
+          2
+         ]
+        }
+       },
+       {
+        "text": "You drift onto the rumble strip and wake to the noise. You clip the barrier, hard. {if cast.pass}{pass.short}'s wrist is broken where he put his hand out.{/if}{if !pass}Your shoulder takes the belt.{/if} Six weeks out.",
+        "effects": {
+         "matchFitness": -40,
+         "boss": -4
+        },
+        "harm": {
+         "kind": "injury",
+         "clue": "dld-1-car-park"
+        },
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": -8
+         },
+         {
+          "slot": "manager",
+          "respect": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pass",
+          "tag": "the-long-drive",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "hurt": "minor"
+         },
+         "end": "written-off",
+         "next": "dld-2-after",
+         "afterWeeks": [
+          1,
+          2
+         ]
+        }
+       }
+      ],
+      "foot": [
+       {
+        "text": "The lorry pulls out to overtake and you are doing ninety. {if cast.pass}The passenger side takes it. {pass.short} won't play again this season.{/if}{if !pass}You take it, and the surgeon talks about your knee for a long time.{/if}",
+        "effects": {
+         "matchFitness": -60,
+         "boss": -8,
+         "fans": -4
+        },
+        "harm": {
+         "kind": "injury",
+         "clue": "dld-1-car-park"
+        },
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": -12,
+          "grudge": 10
+         },
+         {
+          "slot": "manager",
+          "respect": -10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pass",
+          "tag": "the-long-drive",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "hurt": "serious"
+         },
+         "end": "the-long-year",
+         "next": "dld-2-after",
+         "afterWeeks": [
+          1,
+          2
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "dld-2-after",
+   "title": "Afterwards",
+   "stage": "3d",
+   "n": 2,
+   "hint": "Go and see them.",
+   "after": {
+    "beat": "dld-1-car-park"
+   },
+   "event": {
+    "id": "arc-dld-2",
+    "title": "Afterwards",
+    "category": "life",
+    "place": "home:evening",
+    "size": "big",
+    "rarity": "rare",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "pass",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "cast": [],
+    "setup": [
+     "{if cast.pass}{pass.short} is on his mum's sofa with the leg up on two cushions and the telly on mute.{/if}{if !pass}Your own sofa, the leg up on two cushions.{/if}"
+    ],
+    "choices": [],
+    "callbacks": [],
+    "talk": {
+     "start": "a1",
+     "nodes": {
+      "a1": {
+       "who": "pass",
+       "say": [
+        "{if told(push-on)}\"You said push on. I heard you, before I went off.\"{/if}{if told(foot-down)}\"You said home by two. I remember that bit.\"{/if}",
+        "{if arc.hurt=='serious'}\"They're saying a year. Maybe more.\"{/if}{if arc.hurt=='minor'}\"Six weeks, they reckon.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "Sit with him. Come every week.",
+         "tone": "kind",
+         "end": "sit",
+         "told": "every-week"
+        },
+        {
+         "id": "sorry",
+         "label": "\"I'm sorry. I should've stopped.\"",
+         "tone": "honest",
+         "end": "sit",
+         "told": "said-sorry"
+        },
+        {
+         "id": "flowers",
+         "label": "Send flowers. Keep away for now.",
+         "tone": "cold",
+         "end": "flowers",
+         "told": "kept-away"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sit": [
+       {
+        "text": "You come every Wednesday. You learn the physio's exercises so you can count them for him. {if arc.hurt=='serious'}When he walks to the end of the road without the crutch, you both pretend it's nothing.{/if}",
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": 10,
+          "grudge": -8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pass",
+          "tag": "stood-by-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "by-the-bed",
+         "next": "dld-3-years-on",
+         "afterWeeks": [
+          100,
+          150
+         ]
+        }
+       }
+      ],
+      "flowers": [
+       {
+        "text": "The flowers are the big ones. His mum sends a photo of them on the windowsill. He doesn't text.",
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pass",
+          "tag": "kept-away",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "flowers",
+         "next": "dld-3-years-on",
+         "afterWeeks": [
+          100,
+          150
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "dld-3-years-on",
+   "title": "Years on",
+   "stage": "phone",
+   "n": 3,
+   "hint": "Someone from that night rings.",
+   "after": {
+    "beat": "dld-2-after",
+    "seasons": [
+     2,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-dld-3",
+    "title": "Years on",
+    "category": "life",
+    "place": "home:evening",
+    "size": "big",
+    "rarity": "rare",
+    "template": "phone-call",
+    "screen": "telltale",
+    "speaker": "pass",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "cast": [],
+    "setup": [
+     "{pass.short} is ringing."
+    ],
+    "choices": [],
+    "callbacks": [],
+    "talk": {
+     "start": "y1",
+     "nodes": {
+      "y1": {
+       "who": "pass",
+       "say": [
+        "{if mem(pass,'stood-by-me')}\"I've got my coaching badge. First session is Saturday, the under-tens.\"{/if}{if mem(pass,'kept-away')}\"Been a while. I'm coaching the under-tens now.\"{/if}",
+        "{if told(every-week)}\"You said every week, once. I'm holding you to one.\"{/if}{if told(said-sorry)}\"You said sorry. Say it with cones.\"{/if}{if mem(pass,'kept-away')}\"Thought you should hear it from me.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"Saturday. I'll bring the cones.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "late",
+         "label": "\"Good on you. I can't, I'm sorry.\"",
+         "tone": "calm",
+         "end": "late"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
+       {
+        "text": "Twelve kids and a bag of cones. {pass.short} limps a bit when he demonstrates. Nobody mentions it.",
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": 6
+         }
+        ],
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "end": "by-the-bed"
+        }
+       }
+      ],
+      "late": [
+       {
+        "text": "He sends a photo of the twelve of them after. \"Next time.\"",
+        "npc": [
+         {
+          "slot": "pass",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "pass",
+          "tag": "turned-me-down",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "end": "flowers"
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

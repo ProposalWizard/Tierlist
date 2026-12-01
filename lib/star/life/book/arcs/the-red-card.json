@@ -100,25 +100,29 @@
          "id": "humble",
          "label": "\"I'll try, gaffer.\"",
          "tone": "humble",
-         "goto": "t2"
+         "goto": "t2",
+         "told": "ill-try"
         },
         {
          "id": "confident",
          "label": "\"Leave him with me.\"",
          "tone": "confident",
-         "goto": "t2"
+         "goto": "t2",
+         "told": "leave-him"
         },
         {
          "id": "fiery",
          "label": "\"He cost us the game. He can sort himself out.\"",
          "tone": "fiery",
-         "end": "refused"
+         "end": "refused",
+         "told": "sort-himself"
         },
         {
          "id": "quiet",
          "label": "… Say nothing",
          "silent": true,
-         "goto": "t2"
+         "goto": "t2",
+         "told": "said-nothing"
         }
        ]
       },
@@ -645,7 +649,8 @@
      ]
     },
     "setup": [
-     "A season on, a sixteen-year-old gets a straight red in the youth cup and the whole ground blames him. {manager.short} looks at you, then at {kid.short}. \"One of you two.\""
+     "A season on, a sixteen-year-old gets a straight red in the youth cup and the whole ground blames him. {manager.short} looks at you, then at {kid.short}. \"One of you two.\"",
+     "{if told(ill-try)}\"You said you'd try. You did.\"{/if}{if told(leave-him)}\"Leave him with me, you said.\"{/if}{if told(sort-himself)}\"He can sort himself out, you said.\"{/if}{if told(said-nothing)}\"You didn't say a word. You just went.\"{/if}"
     ],
     "choices": [
      {

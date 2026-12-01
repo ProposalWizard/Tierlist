@@ -26,7 +26,6 @@
  "shape": {
   "kind": "walk-up"
  },
- "needsActivity": "drive",
  "cast": [
   {
    "slot": "kid",
@@ -96,25 +95,29 @@
          "id": "yes",
          "label": "\"Half seven at the end of your road. Don't be late.\"",
          "tone": "kind",
-         "goto": "l2"
+         "goto": "l2",
+         "told": "half-seven"
         },
         {
          "id": "music",
          "label": "\"Only if I pick the music.\"",
          "tone": "confident",
-         "goto": "l2"
+         "goto": "l2",
+         "told": "music"
         },
         {
          "id": "no",
          "label": "\"I like driving on my own, mate. Sorry.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "drive-alone"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "no"
+         "end": "no",
+         "told": "no-answer"
         }
        ]
       },
@@ -303,7 +306,8 @@
      ]
     },
     "setup": [
-     "A season on. {kid.short} pulls into the car park in a tiny car with L plates still in the back window and two of the academy lads in the back."
+     "A season on. {kid.short} pulls into the car park in a tiny car with L plates still in the back window and two of the academy lads in the back.",
+     "{if told(half-seven)}\"Half seven! Don't be late!\" he shouts.{/if}{if told(music)}\"My car, my music!\" he shouts.{/if}{if told(drive-alone)}\"I drive on my own too now!\" he shouts.{/if}{if told(no-answer)}\"You never answered!\" he shouts.{/if}"
     ],
     "choices": [
      {

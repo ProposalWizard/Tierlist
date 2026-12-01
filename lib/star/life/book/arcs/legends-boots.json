@@ -28,7 +28,6 @@
  "shape": {
   "kind": "walk-up"
  },
- "needsActivity": "duel-1v1",
  "cast": [
   {
    "slot": "legend",

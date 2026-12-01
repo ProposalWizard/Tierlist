@@ -10,6 +10,7 @@ import { personInfo, roleOf, ROLE_ID } from "../../life/people";
 import { unlocksOf } from "../../life/unlocks";
 import { kitsOf } from "../../kits";
 import { NO_3D_BODY } from "../../life/talk3d";
+import { herLook } from "../../life/women";
 import { spotFor, type StoryPlaceId, type PlaceTime } from "./plan";
 import type { PlacePerson, StoryPlaceOptions } from "./scene";
 
@@ -27,12 +28,14 @@ export function personFor(c: CareerState, place: StoryPlaceId, id: string, i = 0
     id, name: info?.short ?? "Him", title: TITLE[role] ?? (role === "teammate" ? "Team-mate" : role),
     role: STAFF.has(role) ? "staff" : OUTSIDE.has(role) ? "fan" : "player",
     spot: spotFor(place, role === "teammate" ? undefined : role, i), preset: PRESET[role], lines,
+    // a woman (job U): built as herself on her own body (./scene.ts), never a man's preset
+    ...((): Partial<PlacePerson> => { const w = herLook(c, id); return w ? { woman: w, preset: undefined } : {}; })(),
   };
 }
 
 /** The people a place has when no story names them: the place's own (the kit man in his kit room …). A role
- *  with no 3D body yet (job H's NO_3D_BODY: the physio, mum, a partner …) is left out, as in a story talk:
- *  never a woman drawn as a man (review problem 8). */
+ *  with no 3D body (job H's NO_3D_BODY, empty since job U: the physio, mum, a partner are women in 3D now) is
+ *  left out, as in a story talk: never a woman drawn as a man (review problem 8). */
 export function placePeople(c: CareerState, place: StoryPlaceId, cast?: Record<string, string>): PlacePerson[] {
   return placePeopleAll(c, place, cast).filter((p) => !NO_3D_BODY.has(roleOf(p.id)));
 }

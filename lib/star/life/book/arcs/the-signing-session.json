@@ -72,7 +72,9 @@
      ]
     },
     "setup": [
-     "The club shop, fifteen minutes, a queue out of the door. The man at the front has forty photos of you in a folder, all the same. Three places back, {kidfan.name} is holding one programme with both hands."
+     "The club shop, fifteen minutes, a queue out of the door. The man at the front has forty photos of you in a folder, all the same. Three places back, {kidfan.name} is holding one programme with both hands.",
+     "{if mem(kidfan,'remembered-her')}It's the girl from the sign. You knew her name then. You still do.{/if}",
+     "{if mem(kidfan,'walked-past-her-sign')}It's the girl whose sign you walked past. She's queued anyway.{/if}"
     ],
     "talk": {
      "start": "k1",
@@ -87,19 +89,22 @@
          "id": "stop",
          "label": "\"That's enough for you, mate.\" Wave the girl forward.",
          "tone": "brave",
-         "end": "stop"
+         "end": "stop",
+         "told": "enough-mate"
         },
         {
          "id": "sign",
          "label": "Sign all forty. He's queued.",
          "tone": "calm",
-         "end": "forty"
+         "end": "forty",
+         "told": "all-forty"
         },
         {
          "id": "after",
          "label": "Keep signing, and catch the girl at the door after.",
          "tone": "kind",
-         "end": "after"
+         "end": "after",
+         "told": "at-the-door"
         }
        ]
       }
@@ -209,7 +214,8 @@
      ]
     },
     "setup": [
-     "A season on, at the barrier. {kidfan.short} has the same programme in a plastic sleeve. \"My nan died,\" she says. \"She had this by her bed. I wanted you to know.\""
+     "A season on, at the barrier. {kidfan.short} has the same programme in a plastic sleeve. \"My nan died,\" she says. \"She had this by her bed. I wanted you to know.\"",
+     "{if told(enough-mate)}\"You told that man 'that's enough' for me.\"{/if}{if told(all-forty)}\"You signed all forty of his. I waited.\"{/if}{if told(at-the-door)}\"You caught me at the door. Nan heard all about it.\"{/if}"
     ],
     "choices": [
      {

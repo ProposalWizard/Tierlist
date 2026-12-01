@@ -131,6 +131,8 @@
     "setup": [
      "Derby week. You've done enough of them to know it's probably your last. So has {rival.name}, their centre half, who has been kicking you in this fixture for years.",
      "{if mem(rival,'shook-on-derby-day')}You shook hands after one once, and you've shaken hands after every one since.{/if}",
+     "{if mem(rival,'never-said-sorry-for-the-tackle')}You never said sorry for the tackle. He's never asked you to.{/if}",
+     "{if mem(rival,'came-to-see-me-in-hospital')}You took him grapes in hospital once, after the tackle. He still brings up the allotment.{/if}",
      "{reporter.name} wants a photo of the two of you for Saturday's paper. Last derby, both of you."
     ],
     "talk": {

@@ -578,6 +578,18 @@
         ],
         "arc": {
          "end": "your-own-time"
+        },
+        "book": {
+         "tag": "clock-hand-in-garage",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"I hear you were late to the ground on Saturday. Two minutes, I would guess. {host.signoff}\""
+         }
         }
        },
        {
@@ -600,6 +612,18 @@
         ],
         "arc": {
          "end": "your-own-time"
+        },
+        "book": {
+         "tag": "clock-hand-in-garage",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"I hear you were late to the ground on Saturday. Two minutes, I would guess. {host.signoff}\""
+         }
         }
        }
       ]

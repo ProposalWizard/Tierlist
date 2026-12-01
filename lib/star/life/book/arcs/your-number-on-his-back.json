@@ -147,7 +147,10 @@
       "n1": {
        "who": "kid",
        "say": [
-        "\"When you go. I know you're not going yet. But when you go. Could I have your number? I've asked nobody else. I wanted to ask you first.\""
+        "\"When you go. I know you're not going yet. But when you go. Could I have your number? I've asked nobody else. I wanted to ask you first.\"",
+        "{if told(arc-the-young-lad:seven-tomorrow)}\"You told me seven, the first time I asked. I was there at quarter to.\"{/if}",
+        "{if told(arc-the-young-lad:watch-gaffer)}\"You told me to watch the gaffer, not you. I watched you anyway.\"{/if}",
+        "{if told(arc-the-young-lad:earn-it)}\"You told me to earn it, the first time. I've tried.\"{/if}"
        ],
        "replies": [
         {

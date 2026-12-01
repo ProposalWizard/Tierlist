@@ -88,25 +88,29 @@
          "id": "humble",
          "label": "\"My thumb, gaffer. I was asleep. I'm sorry.\"",
          "tone": "humble",
-         "end": "humble"
+         "end": "humble",
+         "told": "my-thumb"
         },
         {
          "id": "calm",
          "label": "\"It was an accident. I'll take it down and say so.\"",
          "tone": "calm",
-         "end": "calm"
+         "end": "calm",
+         "told": "accident"
         },
         {
          "id": "confident",
          "label": "\"It's one like. I've liked a photo of a dog this week as well.\"",
          "tone": "confident",
-         "end": "confident"
+         "end": "confident",
+         "told": "one-like"
         },
         {
          "id": "fiery",
          "label": "\"Maybe I meant it.\"",
          "tone": "fiery",
-         "end": "fiery"
+         "end": "fiery",
+         "told": "meant-it"
         }
        ]
       }
@@ -233,7 +237,8 @@
      ]
     },
     "setup": [
-     "A season on. Someone posts a photo of the gaffer looking at his watch. Your thumb hovers."
+     "A season on. Someone posts a photo of the gaffer looking at his watch. Your thumb hovers.",
+     "{if told(my-thumb)}\"My thumb,\" you told the gaffer.{/if}{if told(accident)}\"An accident,\" you told the gaffer.{/if}{if told(one-like)}\"It's one like,\" you told the gaffer.{/if}{if told(meant-it)}\"Maybe I meant it,\" you told the gaffer.{/if}"
     ],
     "choices": [
      {

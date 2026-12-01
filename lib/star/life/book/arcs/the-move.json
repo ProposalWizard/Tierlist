@@ -140,27 +140,31 @@
       "a": {
        "who": "partner",
        "say": [
-        "\"I'm not asking what you think this time. I'm asking if you'll come.\""
+        "\"I'm not asking what you think this time. I'm asking if you'll come.\"",
+        "{if told(arc-her-job:make-weekends)}\"Last time you said we'd make the weekends work.\"{/if}{if told(arc-her-job:ill-drive-up)}\"Last time you said you'd drive up.\"{/if}"
        ],
        "replies": [
         {
          "id": "come",
          "label": "\"I'll come. I'll find a club.\"",
          "tone": "brave",
-         "end": "come"
+         "end": "come",
+         "told": "ill-come"
         },
         {
          "id": "weekends",
          "label": "\"Go. I'll do the Sundays.\"",
          "tone": "kind",
          "end": "weekends",
-         "promise": "p-sundays"
+         "promise": "p-sundays",
+         "told": "do-sundays"
         },
         {
          "id": "stay",
          "label": "\"I can't leave now.\"",
          "tone": "honest",
-         "end": "stay"
+         "end": "stay",
+         "told": "cant-leave"
         }
        ]
       }
@@ -266,7 +270,10 @@
     },
     "setup": [
      "A season on.",
-     "{if mem(partner,'sundays-stopped')}The Sundays stopped in October. Neither of you says so.{/if}"
+     "{if mem(partner,'sundays-stopped')}The Sundays stopped in October. Neither of you says so.{/if}",
+     "{if told(ill-come)}Her note on the fridge: \"You said you'd come. Look at you.\"{/if}",
+     "{if told(do-sundays)}Her text this morning: \"You said you'd do the Sundays.\"{/if}",
+     "{if told(cant-leave)}She says it over breakfast: \"You couldn't leave. I know.\"{/if}"
     ],
     "choices": [
      {

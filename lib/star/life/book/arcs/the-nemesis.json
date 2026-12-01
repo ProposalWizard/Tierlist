@@ -115,13 +115,15 @@
          "id": "next",
          "label": "\"Next time.\"",
          "tone": "calm",
-         "end": "next"
+         "end": "next",
+         "told": "next-time"
         },
         {
          "id": "laugh",
          "label": "\"Write them down. I'll frame it.\"",
          "tone": "confident",
-         "end": "laugh"
+         "end": "laugh",
+         "told": "frame-it"
         },
         {
          "id": "quiet",
@@ -418,7 +420,9 @@
       "c1": {
        "who": "rival",
        "say": [
-        "\"A pound a goal for the hospice off me. A pound a save off you. Go on, then. Head it in, if you like.\""
+        "\"A pound a goal for the hospice off me. A pound a save off you. Go on, then. Head it in, if you like.\"",
+        "{if told(next-time)}\"Next time, you said. Here it is.\"{/if}",
+        "{if told(frame-it)}\"I wrote the eleven down, like you said. Where's my frame?\"{/if}"
        ],
        "replies": [
         {

@@ -156,19 +156,22 @@
          "id": "read",
          "label": "\"I'm reading them.\"",
          "tone": "reckless",
-         "end": "read"
+         "end": "read",
+         "told": "reading"
         },
         {
          "id": "off",
          "label": "\"Thanks. Phone's off.\"",
          "tone": "calm",
-         "end": "off"
+         "end": "off",
+         "told": "phone-off"
         },
         {
          "id": "give",
          "label": "Give her the password.",
          "tone": "kind",
-         "end": "gave"
+         "end": "gave",
+         "told": "password"
         }
        ]
       }
@@ -272,7 +275,8 @@
      ]
     },
     "setup": [
-     "The club's media lad has a draft for you to post. Your sister has a different draft. You have a third, which is mostly swearing."
+     "The club's media lad has a draft for you to post. Your sister has a different draft. You have a third, which is mostly swearing.",
+     "{if told(reading)}{sister.short}: \"You said you were reading them. Stop now.\"{/if}{if told(phone-off)}{sister.short}: \"Phone off, you said. Keep it off.\"{/if}{if told(password)}{sister.short}: \"I've read them all. Most are nice.\"{/if}"
     ],
     "choices": [
      {

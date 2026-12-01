@@ -63,7 +63,9 @@ function close(c: CareerState, arcId: string, id: string, st: "kept" | "broken")
   const life = cloneLife(lifeOf(c));
   const now = lifeWeek(c);
   let done = false;
-  life.promises = (life.promises ?? []).map((p) => (!done && p.id === id && p.arc === arcId && p.st === "open" ? ((done = true), { ...p, st, end: now }) : p));
+  // `end` before `r` (the reminder flag), the order a save loads back in (migrate.ts), so a career saved
+  // again reads back exactly the same (tests/star/lifeSaveFixture.mts).
+  life.promises = (life.promises ?? []).map((p) => (!done && p.id === id && p.arc === arcId && p.st === "open" ? ((done = true), (({ r, ...o }) => ({ ...o, st, end: now, ...(r ? { r } : {}) }))(p)) : p));
   const open = life.promises.filter((p) => p.st === "open");
   const closed = life.promises.filter((p) => p.st !== "open").slice(-KEEP_CLOSED);
   life.promises = [...open, ...closed];

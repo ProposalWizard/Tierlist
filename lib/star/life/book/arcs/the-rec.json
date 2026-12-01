@@ -150,19 +150,22 @@
          "label": "\"I'll be there, Dad.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-the-rec"
+         "promise": "p-the-rec",
+         "told": "be-there"
         },
         {
          "id": "money",
          "label": "\"I'll send some money.\"",
          "tone": "calm",
-         "end": "money"
+         "end": "money",
+         "told": "send-money"
         },
         {
          "id": "council",
          "label": "\"Dad, it's the council's business.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "councils-business"
         }
        ]
       }
@@ -269,7 +272,10 @@
       "g1": {
        "who": "dad",
        "say": [
-        "A photo from your dad: a queue at the cricket club, a goal with a tyre hanging off the bar. \"A pound a go at the crossbar. They're asking where you are.\""
+        "A photo from your dad: a queue at the cricket club, a goal with a tyre hanging off the bar. \"A pound a go at the crossbar. They're asking where you are.\"",
+        "{if told(be-there)}\"You said you'd be there, son.\"{/if}",
+        "{if told(send-money)}\"Your money came. It's you they're asking for.\"{/if}",
+        "{if told(councils-business)}\"I know. The council's business. Come anyway.\"{/if}"
        ],
        "replies": [
         {
@@ -289,7 +295,8 @@
       "f1": {
        "who": "dad",
        "say": [
-        "The cricket club's car park, a goal, a tyre hung off the bar with string, a bucket for money. Your dad is holding the balls. \"Ten. They pay a pound for every one you hit. I'll call them.\""
+        "The cricket club's car park, a goal, a tyre hung off the bar with string, a bucket for money. Your dad is holding the balls. \"Ten. They pay a pound for every one you hit. I'll call them.\"",
+        "{if told(be-there)}\"Said you'd be here. Here you are.\"{/if}"
        ],
        "replies": [
         {
@@ -705,6 +712,18 @@
         ],
         "arc": {
          "end": "flats-on-the-rec"
+        },
+        "book": {
+         "tag": "rec-under-flats",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "dad",
+          "line": "\"Drove past the flats today, the short way. They've called one block Slope House. Made me laugh, which I didn't expect.\""
+         }
         }
        }
       ]
@@ -749,6 +768,18 @@
         ],
         "arc": {
          "end": "flats-on-the-rec"
+        },
+        "book": {
+         "tag": "rec-under-flats",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "dad",
+          "line": "\"Drove past the flats today, the short way. They've called one block Slope House. Made me laugh, which I didn't expect.\""
+         }
         }
        }
       ]

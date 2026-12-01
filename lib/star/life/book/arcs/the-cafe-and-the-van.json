@@ -89,26 +89,32 @@
       "a": {
        "who": "pal",
        "say": [
-        "\"I can't do both. The bank says pick. You pick. I can't.\""
+        "\"I can't do both. The bank says pick. You pick. I can't.\"",
+        "{if told(arc-the-vans-business:keep-ironed)}\"You told me to keep your shirt ironed. It's ironed. Now help me.\"{/if}",
+        "{if told(arc-the-vans-business:knees-go)}\"You said ask you when your knees go. I'm asking now.\"{/if}",
+        "{if told(arc-the-vans-business:going-to-coach)}\"You said you'd coach. So coach me.\"{/if}"
        ],
        "replies": [
         {
          "id": "cafe",
          "label": "\"The café. It's where people come.\"",
          "tone": "kind",
-         "end": "cafe"
+         "end": "cafe",
+         "told": "where-people-come"
         },
         {
          "id": "vans",
          "label": "\"The vans. They make the money.\"",
          "tone": "honest",
-         "end": "vans"
+         "end": "vans",
+         "told": "make-money"
         },
         {
          "id": "money",
          "label": "\"Neither. I'll put some in.\"",
          "tone": "brave",
-         "end": "money"
+         "end": "money",
+         "told": "put-some-in"
         }
        ]
       }
@@ -218,7 +224,10 @@
      ]
     },
     "setup": [
-     "A season on. You walk past the café on the way to the ground."
+     "A season on. You walk past the café on the way to the ground.",
+     "{if told(where-people-come)}His text this morning: \"Where people come, you said. They still do.\"{/if}",
+     "{if told(make-money)}His text this morning: \"The vans make the money, you said. They do.\"{/if}",
+     "{if told(put-some-in)}His text this morning: \"Not forgotten your six weeks. I'll pay you back.\"{/if}"
     ],
     "choices": [
      {

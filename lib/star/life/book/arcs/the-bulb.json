@@ -178,7 +178,8 @@
          "label": "\"Friday. I'll be there.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-switch"
+         "promise": "p-switch",
+         "told": "friday-yes"
         },
         {
          "id": "climb",
@@ -190,7 +191,8 @@
          "id": "no",
          "label": "\"Friday's no good, sorry.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "friday-no"
         }
        ]
       },
@@ -205,13 +207,15 @@
          "label": "\"Friday. Wouldn't miss it.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-switch"
+         "promise": "p-switch",
+         "told": "friday-yes"
         },
         {
          "id": "no",
          "label": "\"Can't, I'm afraid.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "friday-no"
         }
        ]
       }
@@ -292,7 +296,8 @@
      ]
     },
     "setup": [
-     "Friday, eight, cold. Two hundred people in the car park, a brass band, a big red switch on a board. {legend.short} has his hand on it, waiting for you."
+     "Friday, eight, cold. Two hundred people in the car park, a brass band, a big red switch on a board. {legend.short} has his hand on it, waiting for you.",
+     "{if told(friday-yes)}\"You said Friday,\" he says. \"It's Friday.\"{/if}"
     ],
     "choices": [
      {
@@ -481,7 +486,8 @@
     },
     "setup": [
      "A season on. {legend.short} is under the pylon again with the box. \"Wife says it's the bulb or her. The club want it for a case. I'll only give it if you carry it in.\"",
-     "{if mem(legend,'left-me-in-the-dark')}He doesn't mention Friday.{/if}{if mem(legend,'threw-the-switch-with-me')}\"You threw the switch. You carry the bulb.\"{/if}"
+     "{if mem(legend,'left-me-in-the-dark')}He doesn't mention Friday.{/if}{if mem(legend,'threw-the-switch-with-me')}\"You threw the switch. You carry the bulb.\"{/if}",
+     "{if told(friday-no)}\"Friday was no good, you said. It's not a Friday.\"{/if}"
     ],
     "choices": [
      {
@@ -603,6 +609,18 @@
         ],
         "arc": {
          "end": "dark-pylon"
+        },
+        "book": {
+         "tag": "bulb-in-the-loft",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Got the bulb down from the loft to show the grandson. He thinks it's a big egg. {legend.signoff}\""
+         }
         }
        }
       ]
@@ -632,6 +650,18 @@
         ],
         "arc": {
          "end": "dark-pylon"
+        },
+        "book": {
+         "tag": "bulb-in-the-loft",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Got the bulb down from the loft to show the grandson. He thinks it's a big egg. {legend.signoff}\""
+         }
         }
        }
       ]

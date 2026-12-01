@@ -79,6 +79,7 @@ import { kitsOf } from "./kits";
 import { surname } from "./media/grammar";
 import { pickAfterMatch, pickAfterMissed } from "./managerMoments";
 import { MONEY_SIGN } from "./money";
+import { mechanicDef } from "./mechanics";
 import { lateEnergyBack, recoveryScale, resilienceInjuryScale } from "./gym/effect";
 
 export const SPONSOR_CATEGORIES = [
@@ -641,6 +642,9 @@ export function decaySkills(career: CareerState, rng: () => number): CareerState
   let lastTrainedWeek = lastTrained;
   let changed = false;
   for (const key of Object.keys(career.skills) as (keyof Skills)[]) {
+    // Aerial can't be trained while headers and volleys are out (Mikey,
+    // 30 Nov 2026), so it is kept as it is rather than left to wear down.
+    if (key === "aerial" && mechanicDef("aerial").paused) continue;
     const since = career.week - (lastTrained[key] ?? 1);
     if (since < overdue) continue;
     if (rng() >= chance) continue;

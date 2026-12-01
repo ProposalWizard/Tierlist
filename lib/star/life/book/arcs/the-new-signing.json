@@ -313,13 +313,15 @@
          "id": "share",
          "label": "\"Do mine and we're fine.\"",
          "tone": "confident",
-         "end": "share"
+         "end": "share",
+         "told": "do-my-socks"
         },
         {
          "id": "window",
          "label": "\"I'm having the window.\"",
          "tone": "fiery",
-         "end": "fight"
+         "end": "fight",
+         "told": "having-the-window"
         },
         {
          "id": "quiet",
@@ -456,7 +458,9 @@
      ]
     },
     "setup": [
-     "January. {rival.short}'s loan is up. He's clearing his peg into a holdall."
+     "January. {rival.short}'s loan is up. He's clearing his peg into a holdall.",
+     "{if told(do-my-socks)}There's a pair of your socks on top of his holdall, ironed flat.{/if}",
+     "{if told(having-the-window)}\"You can have the window now,\" he says.{/if}"
     ],
     "choices": [
      {

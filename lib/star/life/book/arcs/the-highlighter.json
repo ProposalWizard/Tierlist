@@ -89,7 +89,8 @@
          "id": "read",
          "label": "\"Go on, then. Page by page.\"",
          "tone": "kind",
-         "end": "read"
+         "end": "read",
+         "told": "page-by-page"
         },
         {
          "id": "agent",
@@ -101,7 +102,8 @@
          "id": "sign",
          "label": "Sign it while he's on page four.",
          "tone": "reckless",
-         "end": "signed"
+         "end": "signed",
+         "told": "signed-early"
         },
         {
          "id": "quiet",
@@ -121,13 +123,15 @@
          "id": "read",
          "label": "\"Page four, then.\"",
          "tone": "kind",
-         "end": "read"
+         "end": "read",
+         "told": "page-four"
         },
         {
          "id": "sign",
          "label": "\"I'm signing it tonight.\"",
          "tone": "cold",
-         "end": "signed"
+         "end": "signed",
+         "told": "signing-tonight"
         }
        ]
       }

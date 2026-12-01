@@ -6,6 +6,7 @@ import TileArt from "./TileArt";
 import LoadingIntro from "./LoadingIntro";
 import InstallButton from "./InstallButton";
 import BetaSignup from "./BetaSignup";
+import AdminPlayButton from "./AdminPlayButton";
 import { heroButton, modeLocksGame, type LaunchMode } from "@/lib/beta/launchMode";
 import "./home.css";
 
@@ -52,6 +53,7 @@ export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook;
                 {hero.kind === "play" && <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>}
                 {hero.label}
               </Link>
+              {hero.kind !== "play" && <AdminPlayButton href={MAIN_GAME.href} />}
             </div>
             <HeroMedia look={look === "d" ? "c" : look} />
           </div>
@@ -101,7 +103,7 @@ export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook;
               <li className="kh-cell kh-cell-main">
                 <Link href={MAIN_GAME.href} className="kh-tile" prefetch={false}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <span className="kh-tile-art"><img src="/home/site/hero-player.webp" width={750} height={709} alt="" loading="lazy" decoding="async" /></span>
+                  <span className="kh-tile-art"><img src="/home/site/rtgb-icon.webp" width={600} height={600} alt="" loading="lazy" decoding="async" /></span>
                   <span className="kh-tile-text">
                     <span className="kh-tile-name">Golden Ball</span>
                     <span className="kh-tile-line">Your football career</span>
@@ -165,7 +167,7 @@ export function AllGames({ paused = false }: { paused?: boolean } = {}) {
           <li className="kh-cell kh-cell-main">
             <Link href={MAIN_GAME.href} className="kh-tile" prefetch={false}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <span className="kh-tile-art"><img src="/home/site/hero-player.webp" width={750} height={709} alt="" decoding="async" /></span>
+              <span className="kh-tile-art"><img src="/home/site/rtgb-icon.webp" width={600} height={600} alt="" decoding="async" /></span>
               <span className="kh-tile-text"><span className="kh-tile-name">Golden Ball</span></span>
             </Link>
           </li>

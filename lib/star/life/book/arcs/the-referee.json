@@ -109,7 +109,8 @@
       "t1": {
        "who": "referee",
        "say": [
-        "\"Say that again, son.\""
+        "\"Say that again, son.\"",
+        "The fourth official has stopped too, with his notebook open."
        ],
        "replies": [
         {
@@ -189,6 +190,10 @@
          "set": {
           "said": "doubled"
          }
+        },
+        "harm": {
+         "kind": "loss",
+         "clue": "ref-1-tunnel"
         }
        }
       ],

@@ -370,7 +370,8 @@
          "end": "the-favour"
         }
        }
-      ]
+      ],
+      "told": "come-thursday"
      },
      {
       "id": "no",
@@ -389,7 +390,8 @@
          "end": "locked"
         }
        }
-      ]
+      ],
+      "told": "said-no"
      }
     ],
     "callbacks": [],

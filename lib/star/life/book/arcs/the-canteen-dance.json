@@ -194,13 +194,15 @@
          "label": "\"Saturday. I'll be there.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-class"
+         "promise": "p-class",
+         "told": "be-there"
         },
         {
          "id": "no",
          "label": "\"Saturday's no good. Sorry.\"",
          "tone": "calm",
-         "end": "no"
+         "end": "no",
+         "told": "no-saturday"
         }
        ]
       }
@@ -339,7 +341,11 @@
         "promiseBroken": [
          "p-class"
         ],
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "harm": {
+         "kind": "loss",
+         "clue": "cd-1-floor"
+        }
        }
       ]
      }
@@ -498,7 +504,10 @@
      ]
     },
     "setup": [
-     "A season on. {legend.short} is up a stepladder in the canteen with a hammer and a frame."
+     "A season on. {legend.short} is up a stepladder in the canteen with a hammer and a frame.",
+     "{if told(be-there) && arc.class==1}\"You said you'd be there on the Saturday, and you were. Hold this ladder.\"{/if}",
+     "{if told(be-there) && !arc.class==1}\"You said you'd be there on the Saturday. The kids still ask.\"{/if}",
+     "{if told(no-saturday)}\"Saturday's no good, you said. It's a Tuesday. Hold this ladder.\"{/if}"
     ],
     "choices": [
      {

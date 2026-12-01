@@ -82,7 +82,8 @@
       "a1": {
        "who": "agent",
        "say": [
-        "\"Nobody signs anything. Nobody's asking you to move. It's a gift, and gifts are legal, mostly.\""
+        "\"Nobody signs anything. Nobody's asking you to move. It's a gift, and gifts are legal, mostly.\"",
+        "He checks his mirror twice before he lets go of it."
        ],
        "replies": [
         {
@@ -95,13 +96,15 @@
          "id": "what",
          "label": "\"Mostly?\"",
          "tone": "honest",
-         "goto": "a2"
+         "goto": "a2",
+         "told": "asked-mostly"
         },
         {
          "id": "keep",
          "label": "Put it in your pocket.",
          "tone": "reckless",
-         "end": "kept"
+         "end": "kept",
+         "told": "pocketed"
         }
        ]
       },
@@ -169,6 +172,10 @@
          "set": {
           "path": "kept"
          }
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "env-1-cash"
         }
        }
       ]

@@ -36,7 +36,7 @@
    "where": [
     "veteran"
    ],
-   "order": "best"
+   "order": "bond-desc"
   },
   {
    "slot": "manager",
@@ -238,7 +238,11 @@
           "tag": "agreed-to-fix-a-penalty",
           "strength": 3
          }
-        ]
+        ],
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
+        }
        }
       ],
       "refused-quiet": [
@@ -308,7 +312,7 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
      }
     ]
    },
@@ -346,7 +350,8 @@
     },
     "setup": [
      "Saturday. Sixty-eighth minute, nil-nil, and the referee points at the spot.",
-     "{if arc.deal=='yes'}{vet.short} picks the ball up and hands it to you without a word.{/if}{if !arc.deal=='yes'}You put the ball on the spot. {vet.short} won't look at you.{/if}"
+     "{if arc.deal=='yes'}{vet.short} picks the ball up and hands it to you without a word.{/if}{if !arc.deal=='yes'}You put the ball on the spot. {vet.short} won't look at you.{/if}",
+     "Before the warm-up {reporter.short} from the {reporter.outlet} catches you in the tunnel. \"Big one today. You still on pens?\""
     ],
     "talk": {
      "start": "p1",
@@ -429,6 +434,15 @@
          "label": "Run back to halfway.",
          "tone": "calm",
          "end": "missed"
+        },
+        {
+         "id": "send",
+         "label": "Run back. Whatever they send you, it goes back.",
+         "tone": "calm",
+         "requires": [
+          "arc.deal=='yes'"
+         ],
+         "end": "sent-back"
         }
        ]
       },
@@ -501,6 +515,10 @@
          "set": {
           "pen": "missed"
          }
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
         }
        },
        {
@@ -539,6 +557,26 @@
          }
         }
        }
+      ],
+      "sent-back": [
+       {
+        "text": "You miss. On Monday there is an envelope behind your number plate. You give it to {vet.short} unopened and tell him to send it back.",
+        "effects": {
+         "fans": -4
+        },
+        "arc": {
+         "set": {
+          "pen": "missed"
+         }
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -2,
+          "respect": 4
+         }
+        ]
+       }
       ]
      }
     },
@@ -551,7 +589,11 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
      }
     ]
    },
@@ -587,7 +629,8 @@
      ]
     },
     "setup": [
-     "{vet.short} is in his car again, with the engine running."
+     "{vet.short} is in his car again, with the engine running.",
+     "{reporter.short} from the {reporter.outlet} left a message this morning. He's heard there was odd money on that game. You haven't rung back."
     ],
     "talk": {
      "start": "m1",
@@ -689,6 +732,10 @@
          "set": {
           "deal": "deeper"
          }
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
         }
        }
       ]
@@ -703,7 +750,11 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
      }
     ]
    },
@@ -831,7 +882,11 @@
           "told": 3
          }
         },
-        "cutscene": "cs-handshake"
+        "cutscene": "cs-handshake",
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
+        }
        }
       ],
       "lie": [
@@ -901,7 +956,7 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
      },
      {
       "slot": "reporter",
@@ -1064,7 +1119,7 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
      }
     ]
    },

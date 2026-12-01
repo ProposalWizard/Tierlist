@@ -175,19 +175,22 @@
          "id": "sign",
          "label": "Go and show the boy the sign. Your turn.",
          "tone": "kind",
-         "end": "signed"
+         "end": "signed",
+         "told": "your-turn"
         },
         {
          "id": "goal",
          "label": "Take the boy in goal yourself, away from the queue.",
          "tone": "kind",
-         "end": "goal"
+         "end": "goal",
+         "told": "in-goal"
         },
         {
          "id": "leave",
          "label": "Leave it to his dad.",
          "tone": "calm",
-         "end": "left"
+         "end": "left",
+         "told": "left-it"
         }
        ]
       }
@@ -297,7 +300,8 @@
      ]
     },
     "setup": [
-     "{mate.short} catches you in the canteen. \"He keeps asking when you're coming back. He wants to teach you. Ten minutes after training, a sign a day? He says you're terrible.\""
+     "{mate.short} catches you in the canteen. \"He keeps asking when you're coming back. He wants to teach you. Ten minutes after training, a sign a day? He says you're terrible.\"",
+     "{if told(your-turn)}\"You showed him 'your turn'. He does it to the dog now.\"{/if}{if told(in-goal)}\"You went in goal for him. He's told his whole class.\"{/if}{if told(left-it)}\"You left it to me. He saw you, though.\"{/if}"
     ],
     "choices": [
      {

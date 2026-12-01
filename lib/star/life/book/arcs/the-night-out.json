@@ -100,25 +100,29 @@
          "id": "humble",
          "label": "\"It's not. I'm sorry, gaffer. It was a mate's birthday.\"",
          "tone": "humble",
-         "end": "owned"
+         "end": "owned",
+         "told": "birthday"
         },
         {
          "id": "calm",
          "label": "\"I was on water all night. You can ask anyone.\"",
          "tone": "calm",
-         "end": "explained"
+         "end": "explained",
+         "told": "on-water"
         },
         {
          "id": "confident",
          "label": "\"It's an old photo.\"",
          "tone": "lie",
-         "end": "lied"
+         "end": "lied",
+         "told": "old-photo"
         },
         {
          "id": "fiery",
          "label": "\"What I do on a Thursday is my business.\"",
          "tone": "fiery",
-         "end": "defiant"
+         "end": "defiant",
+         "told": "my-business"
         }
        ]
       }
@@ -442,7 +446,8 @@
      ]
     },
     "setup": [
-     "A season on. It's the team-mate's leaving do on Thursday night and the whole squad is going. {manager.short} catches you in the corridor."
+     "A season on. It's the team-mate's leaving do on Thursday night and the whole squad is going. {manager.short} catches you in the corridor.",
+     "{if told(birthday)}\"Whose birthday is it this time?\"{/if}{if told(on-water)}\"On water again, is it?\"{/if}{if told(old-photo)}\"Don't tell me it's an old photo.\"{/if}{if told(my-business)}\"Your business, is it?\"{/if}"
     ],
     "choices": [
      {

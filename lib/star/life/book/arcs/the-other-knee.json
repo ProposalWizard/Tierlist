@@ -70,7 +70,8 @@
      ]
     },
     "setup": [
-     "{physio.name} catches you in the corridor. \"Under-eighteens lad, cruciate, same as yours. He's not coming out of his room. I need him at the pool at six. He'll come if you're there.\""
+     "{physio.name} catches you in the corridor. \"Under-eighteens lad, cruciate, same as yours. He's not coming out of his room. I need him at the pool at six. He'll come if you're there.\"",
+     "{if mem(physio,'hid-the-hamstring')}She still has the form from the hamstring you hid, with her name on it. She asks you anyway.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -78,26 +79,33 @@
       "a": {
        "who": "physio",
        "say": [
-        "\"You hated me at six in the morning. You came anyway.\""
+        "\"You hated me at six in the morning. You came anyway.\"",
+        "{if told(arc-the-long-way-back:mat-again)}\"'Mat. Again,' you said at week six. Tell him that.\"{/if}",
+        "{if told(arc-the-long-way-back:tomorrow-then)}\"You said 'tomorrow, then' at week six. That's all he needs.\"{/if}",
+        "{if told(arc-the-long-way-back:took-stairs)}\"You took the stairs at week six. Tell him why not to.\"{/if}",
+        "{if told(arc-the-long-way-back:leave-me-alone)}\"You told me to leave you alone at week six. I didn't.\"{/if}"
        ],
        "replies": [
         {
          "id": "go",
          "label": "\"I'll be there.\"",
          "tone": "kind",
-         "end": "go"
+         "end": "go",
+         "told": "ill-be-there"
         },
         {
          "id": "write",
          "label": "\"I'll write him something. I'm no good at the talking.\"",
          "tone": "humble",
-         "end": "write"
+         "end": "write",
+         "told": "write-him"
         },
         {
          "id": "busy",
          "label": "\"I can't. Not at six.\"",
          "tone": "cold",
-         "end": "busy"
+         "end": "busy",
+         "told": "not-at-six"
         }
        ]
       }
@@ -196,7 +204,10 @@
      ]
     },
     "setup": [
-     "A season on. The academy pitch, first thing. A lad is doing his first ten balls back on grass, with the physio counting."
+     "A season on. The academy pitch, first thing. A lad is doing his first ten balls back on grass, with the physio counting.",
+     "{if told(ill-be-there)}{physio.short} spots you: \"You said you'd be there. You were.\"{/if}",
+     "{if told(write-him)}{physio.short} spots you: \"No good at the talking, you said. The writing did fine.\"{/if}",
+     "{if told(not-at-six)}{physio.short} spots you: \"Not at six, you said. It's nine. Stay a minute.\"{/if}"
     ],
     "choices": [
      {

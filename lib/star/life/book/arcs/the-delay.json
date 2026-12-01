@@ -90,19 +90,22 @@
          "id": "go",
          "label": "Go out and sit with them.",
          "tone": "kind",
-         "end": "sat"
+         "end": "sat",
+         "told": "sat-out"
         },
         {
          "id": "crisps",
          "label": "Take a tray of the lounge sandwiches out to them.",
          "tone": "kind",
-         "end": "sandwiches"
+         "end": "sandwiches",
+         "told": "sandwiches"
         },
         {
          "id": "stay",
          "label": "Stay in the lounge.",
          "tone": "calm",
-         "end": "stayed"
+         "end": "stayed",
+         "told": "lounge"
         }
        ]
       }
@@ -229,7 +232,8 @@
      ]
     },
     "setup": [
-     "A season on, another away trip, another delay. Gate fourteen again, the same faces. {neighbour.short} is holding up a pack of cards."
+     "A season on, another away trip, another delay. Gate fourteen again, the same faces. {neighbour.short} is holding up a pack of cards.",
+     "{if told(sat-out)}\"You sat on the floor with us last time,\" she says.{/if}{if told(sandwiches)}\"You brought sandwiches last time,\" she says. \"Any going?\"{/if}{if told(lounge)}\"Lounge again, is it?\" she says.{/if}"
     ],
     "choices": [
      {

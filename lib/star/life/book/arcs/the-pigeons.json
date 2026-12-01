@@ -148,7 +148,8 @@
          "label": "\"Half five. I'll be there.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-dawn"
+         "promise": "p-dawn",
+         "told": "half-five"
         },
         {
          "id": "hold",
@@ -160,7 +161,8 @@
          "id": "no",
          "label": "\"Dawn on a Sunday? You're joking.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "joking"
         }
        ]
       },
@@ -175,13 +177,15 @@
          "label": "\"Sunday. Dawn.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-dawn"
+         "promise": "p-dawn",
+         "told": "sunday-dawn"
         },
         {
          "id": "no",
          "label": "\"I'll be in bed, mate. Sorry.\"",
          "tone": "confident",
-         "end": "no"
+         "end": "no",
+         "told": "in-bed"
         }
        ]
       }
@@ -268,7 +272,8 @@
      ]
     },
     "setup": [
-     "Sunday, half five, cold. A van with crates of birds in the back, a man with a clipboard, a flask of tea that tastes of the flask. {legend.short} has your bird in his hands."
+     "Sunday, half five, cold. A van with crates of birds in the back, a man with a clipboard, a flask of tea that tastes of the flask. {legend.short} has your bird in his hands.",
+     "{if told(half-five)}He texted at five: \"Half five, you said.\"{/if}{if told(joking)}He texted at five: \"Not joking.\"{/if}{if told(sunday-dawn)}He texted at five: \"Dawn, you said.\"{/if}{if told(in-bed)}He texted at five: \"Bird's ready.\"{/if}"
     ],
     "choices": [
      {

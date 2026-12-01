@@ -173,13 +173,15 @@
          "id": "trust",
          "label": "\"I know.\"",
          "tone": "calm",
-         "end": "lent"
+         "end": "lent",
+         "told": "i-know"
         },
         {
          "id": "joke",
          "label": "\"If you don't, I'm having the van.\"",
          "tone": "confident",
-         "end": "lent"
+         "end": "lent",
+         "told": "having-the-van"
         }
        ]
       }
@@ -229,6 +231,18 @@
         ],
         "arc": {
          "end": "no-loan"
+        },
+        "book": {
+         "tag": "no-loan-for-the-van",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "pal",
+          "line": "\"Uncle's paid back, van's paid off, got a lad working for me now. Coffees are on me next time, {you.short}.\""
+         }
         }
        }
       ],
@@ -251,6 +265,18 @@
         ],
         "arc": {
          "end": "no-loan"
+        },
+        "book": {
+         "tag": "no-loan-for-the-van",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "pal",
+          "line": "\"Uncle's paid back, van's paid off, got a lad working for me now. Coffees are on me next time, {you.short}.\""
+         }
         }
        }
       ]

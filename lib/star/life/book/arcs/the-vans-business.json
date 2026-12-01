@@ -80,6 +80,7 @@
       "a": {
        "who": "pal",
        "say": [
+        "{if told(arc-the-van:having-the-van)}\"You said you were having the van if I never paid. You can have a polo shirt instead.\"{/if}{if told(arc-the-van:i-know)}\"You said 'I know' when I swore I'd pay you back. I did. So hear me out.\"{/if}",
         "\"When you're done playing, I mean. Partner, your name on the door. You've the face, I've the vans.\""
        ],
        "replies": [
@@ -87,19 +88,22 @@
          "id": "yes",
          "label": "\"Keep it ironed.\"",
          "tone": "kind",
-         "end": "yes"
+         "end": "yes",
+         "told": "keep-ironed"
         },
         {
          "id": "maybe",
          "label": "\"Ask me when my knees go.\"",
          "tone": "confident",
-         "end": "maybe"
+         "end": "maybe",
+         "told": "knees-go"
         },
         {
          "id": "no",
          "label": "\"I'm going to coach, mate.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "going-to-coach"
         }
        ]
       }
@@ -199,7 +203,10 @@
      ]
     },
     "setup": [
-     "A season on. A new office at the yard, brick this time, and a sign going up over the door."
+     "A season on. A new office at the yard, brick this time, and a sign going up over the door.",
+     "{if told(keep-ironed)}{pal.short} texts: \"Kept it ironed, like you said.\"{/if}",
+     "{if told(knees-go)}{pal.short} texts: \"How are the knees? Asking for a sign.\"{/if}",
+     "{if told(going-to-coach)}{pal.short} texts: \"Coach, you said. Come and look anyway.\"{/if}"
     ],
     "choices": [
      {

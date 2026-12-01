@@ -90,13 +90,15 @@
          "id": "visit",
          "label": "\"Can I come and see him?\"",
          "tone": "kind",
-         "end": "visit"
+         "end": "visit",
+         "told": "come-see-him"
         },
         {
          "id": "sorry",
          "label": "\"Tell him I'm sorry. I'm so sorry.\"",
          "tone": "honest",
-         "end": "sorry"
+         "end": "sorry",
+         "told": "so-sorry"
         },
         {
          "id": "nothing",
@@ -278,7 +280,8 @@
          "id": "sorry",
          "label": "\"I'm glad. I am sorry. I didn't mean it.\"",
          "tone": "honest",
-         "end": "sorry"
+         "end": "sorry",
+         "told": "didnt-mean-it"
         },
         {
          "id": "march",

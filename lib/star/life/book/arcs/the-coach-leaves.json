@@ -585,6 +585,18 @@
         ],
         "arc": {
          "end": "he-went-without-you"
+        },
+        "book": {
+         "tag": "coach-went-alone",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "coach",
+          "line": "\"Second season as a manager and we're top at Christmas. Did it without anyone's word in the end. All the best, {you.short}.\""
+         }
         }
        }
       ]
@@ -626,6 +638,18 @@
         ],
         "arc": {
          "end": "he-went-without-you"
+        },
+        "book": {
+         "tag": "coach-went-alone",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "coach",
+          "line": "\"Second season as a manager and we're top at Christmas. Did it without anyone's word in the end. All the best, {you.short}.\""
+         }
         }
        }
       ]

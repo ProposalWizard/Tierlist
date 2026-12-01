@@ -691,7 +691,19 @@
         "arc": {
          "end": "no-line"
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "missed-the-poem-launch",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"My second book. Page nine is about an empty chair in a bookshop. It is a better poem than the first. {host.signoff}\""
+         }
+        }
        }
       ]
      }

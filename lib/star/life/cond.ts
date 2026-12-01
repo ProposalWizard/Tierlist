@@ -17,6 +17,9 @@
  *            seasonsAtClub>=3 · callUps>=1 · intlGoals>=1 · inTournament · ballonDor>=1 ·
  *            won(fa-cup) · won(league)>=2 · wonAt(league,sunderland) · has(heritage-room) ·
  *            book('watch-minute') · since('watch-minute')>=3 · just(birthday) · just(trophy:fa-cup)
+ *            phase:christmas · phase:run-in · position<=4 · gapTop<=3 · gapSafety>=1 · form>=10 ·
+ *            gamesLeft<=8 · topOfLeague · inDropZone · inPlayOffs · inPromotion · thisSeason
+ *            (the season's shape, job J, 28 Nov 2026: seasonShape.ts)
  *            (the story world, job B, 28 Nov 2026: docs/plans/STORY_WORLD_PLAN.md part 2. A club
  *            word takes a slug from lib/star/clubs.ts, unlocks.ts clubSlug; the parser fails an
  *            unknown club, unlock, competition, milestone or scrapbook tag.)
@@ -29,6 +32,9 @@ import { ALL_CLUB_SLUGS, UNLOCK_BY_ID, unlocksOf } from "./unlocks";
 import { KEY_BY_ID, keyReady } from "./keyItems";
 import { COMP_SLUGS, isMilestone, justHolds } from "./milestones";
 import { SCRAPBOOK, bookHas, bookSince } from "./scrapbook";
+import { codeOfArc, toldHas } from "./told";
+import { spineAct, spineHas } from "./spine";
+import { SEASON_PHASES, isSeasonPhase } from "./seasonShape";
 
 export type Op = ">=" | "<=" | ">" | "<" | "==";
 
@@ -42,17 +48,24 @@ export const FACT_NUMBERS = [
   // The story world (job B, 28 Nov 2026): seasons in a row at this club (1 in your first), call-ups,
   // international goals, Ballon d'Or wins.
   "seasonsAtClub", "callUps", "intlGoals", "ballonDor",
+  // The season's shape (job J, 28 Nov 2026; seasonShape.ts): your place in the table and the gaps,
+  // points from your last 5 league games, league games left. `seasonGoals` is your goals this season.
+  "position", "teams", "points", "gamesLeft", "gapTop", "lead", "gapSafety", "clearOfDrop", "gapPlayoffs", "form",
 ] as const;
 export type FactNumber = (typeof FACT_NUMBERS)[number];
 export const FACT_FLAGS = ["lastLost", "lastWon", "injured", "hasPartner", "captain", "europe",
   // The story world (job B): the last or next match is a derby; in this summer's tournament squad; at one of the 26 hook clubs.
-  "derby", "inTournament", "clubTop26"] as const;
+  "derby", "inTournament", "clubTop26",
+  // The season's shape (job J): top of the table, in the drop, in the play-off places, in the automatic places.
+  "topOfLeague", "inDropZone", "inPlayOffs", "inPromotion"] as const;
 export type FactFlag = (typeof FACT_FLAGS)[number];
 export const OWNABLE = ["car", "horse", "house"] as const;
 export const PERSON_NUMBERS = ["bond", "respect", "grudge", "age", "overall", "goals",
   // Story shapes (job L, 28 Nov 2026): whole seasons since you first met him (`kitman.known>=3`), and how
   // many memory lines he keeps about you (`kitman.memories>=2`). Read from the people memory.
-  "known", "memories"] as const;
+  "known", "memories",
+  // Job W (rule 4, bond before stakes): story beats you have shared with him (LifePerson.t).
+  "met"] as const;
 export type PersonNumber = (typeof PERSON_NUMBERS)[number];
 
 export interface LifeFacts {
@@ -67,6 +80,8 @@ export interface LifeFacts {
   clubsEver: string[];
   opponents: string[];
   trophies: [string[], string][];
+  /** The season's shape (job J): which parts of the season this week is in (seasonShape.ts). */
+  phases: string[];
 }
 
 /** A team-mate (or any person) as the conditions see him. */
@@ -102,13 +117,17 @@ export interface CondCtx {
 /** What a v2 condition can read: arc.x, arc.clock(id), talk.mood, said:x,
  *  activity.score / tens / won / abandoned, promise(id), sameClub. */
 export interface V2Ctx {
-  arc?: { v: Record<string, number | string>; k: Record<string, number>; club: string };
+  arc?: { v: Record<string, number | string>; k: Record<string, number>; club: string;
+    /** The life week the story started (job J: `thisSeason`). */
+    at?: number };
   talk?: { mood: number; said: string[] };
   activity?: { score: number; tens: number; won: boolean; abandoned: boolean; oppScore?: number };
   /** Is this promise made and still open (or kept)? */
   promise?: (id: string) => boolean;
   /** Your club now. */
   club?: string;
+  /** Job W: this story's save code (told(tag) with no story named reads it). */
+  code?: string;
 }
 
 /** One side of a v2 comparison: a number, a 'word', or a value the story keeps. */
@@ -141,6 +160,11 @@ type Atom =
   | { t: "book"; tags: string[] }
   | { t: "since"; tag: string; op: Op; v: number }
   | { t: "just"; m: string }
+  | { t: "told"; arc: string; tag: string }
+  | { t: "spineAct"; op: Op; v: number }
+  | { t: "spine"; tag: string }
+  | { t: "phase"; p: string }
+  | { t: "thisSeason" }
   | { t: "and"; parts: AtomN[] };
 type AtomN = { neg: boolean; a: Atom };
 type PAtom =
@@ -215,6 +239,14 @@ function splitTop(src: string, sep: string): string[] {
 function parseV2(s: string, neg: boolean): AtomN | string | null {
   let m = /^said:([a-z0-9-]+)$/.exec(s);
   if (m) return { neg, a: { t: "said", tag: m[1] } };
+  // Job W (rule 2): what you told a story, kept for good (told.ts). told(tag) = this story.
+  m = /^told\((?:(arc-[a-z0-9-]+):)?([a-z0-9-]+)\)$/.exec(s);
+  if (m) return { neg, a: { t: "told", arc: m[1] ?? "", tag: m[2] } };
+  // Job W (rule 7): the spine record (spine.ts).
+  m = /^spineAct\s*(>=|<=|==|>|<)\s*(\d+)$/.exec(s);
+  if (m) return { neg, a: { t: "spineAct", op: m[1] as Op, v: Number(m[2]) } };
+  m = /^spine\('([a-z][a-z0-9-]*)'\)$/.exec(s);
+  if (m) return { neg, a: { t: "spine", tag: m[1] } };
   m = /^ended\(([a-z0-9-]+)(?::([a-z0-9|-]+))?\)$/.exec(s);
   if (m) return { neg, a: { t: "ended", arc: m[1], ends: m[2] ? m[2].split("|").filter(Boolean) : [] } };
   m = /^promise\(([a-z0-9-]+)\)$/.exec(s);
@@ -223,6 +255,8 @@ function parseV2(s: string, neg: boolean): AtomN | string | null {
   m = /^(kept|broke)\(([a-z0-9-]+)\)$/.exec(s);
   if (m) return { neg, a: { t: "kept", id: m[2], broke: m[1] === "broke" } };
   if (s === "sameClub" || s === "sameClub(arc.start)") return { neg, a: { t: "sameClub" } };
+  // The season's shape (job J): the story started this season (a season-long story's beats wait on it).
+  if (s === "thisSeason") return { neg, a: { t: "thisSeason" } };
   m = /^activity\.(won|lost|abandoned)$/.exec(s);
   if (m) return { neg, a: { t: "act", what: m[1] as "won" | "lost" | "abandoned" } };
   if (!/^(arc\.|talk\.|activity\.)/.test(s)) return null;
@@ -258,9 +292,12 @@ function parseWorld(s: string, neg: boolean): AtomN | string | null {
   }
   m = /^since\('([a-z0-9-]+)'\)\s*(>=|<=|==|>|<)\s*(\d+)$/.exec(s);
   if (m) return SCRAPBOOK[m[1]] ? { neg, a: { t: "since", tag: m[1], op: m[2] as Op, v: Number(m[3]) } } : `unknown scrapbook tag "${m[1]}" in "${s}" (add it to lib/star/life/book/scrapbook.json)`;
+  // The season's shape (job J): phase:christmas, phase:run-in … (seasonShape.ts SEASON_PHASES).
+  m = /^phase:([a-z-]+)$/.exec(s);
+  if (m) return isSeasonPhase(m[1]) ? { neg, a: { t: "phase", p: m[1] } } : `unknown season phase "${m[1]}" in "${s}" (one of: ${SEASON_PHASES.join(", ")})`;
   m = /^just\(([a-z0-9:-]+)\)$/.exec(s);
   if (m) return isMilestone(m[1]) ? { neg, a: { t: "just", m: m[1] } } : `unknown milestone "${m[1]}" in "${s}" (birthday, star-level, new-club, first-call-up, call-up, trophy, trophy:<competition>, promoted, relegated)`;
-  if (/^(club|everClub|opponent|won|wonAt|has|keyReady|book|since|just)\b/.test(s) && !/^[a-zA-Z]+(>=|<=|==|>|<)/.test(s)) return `badly written story-world condition "${s}"`;
+  if (/^(club|everClub|opponent|won|wonAt|has|keyReady|book|since|just|phase)/.test(s) && !/^[a-zA-Z]+(>=|<=|==|>|<)/.test(s)) return `badly written story-world condition "${s}"`;
   return null;
 }
 
@@ -412,7 +449,7 @@ export function personHolds(p: PersonView, c: PAtomN, you: string): boolean {
   if (a.t === "pnum") {
     const n = a.key === "bond" ? p.rec.b : a.key === "respect" ? p.rec.r : a.key === "grudge" ? p.rec.g
       : a.key === "age" ? p.age : a.key === "overall" ? p.overall : a.key === "known" ? p.known
-      : a.key === "memories" ? p.rec.m.length : p.goals;
+      : a.key === "memories" ? p.rec.m.length : a.key === "met" ? p.rec.t ?? 0 : p.goals;
     v = typeof n === "number" && cmp(n, a.op, a.v);
   } else if (a.t === "pmem") v = hasMemory(p.rec, a.tags);
   else if (a.t === "samePosition") v = !!p.position && p.position === you;
@@ -469,7 +506,12 @@ function atomHolds(x: AtomN, ctx: CondCtx): boolean {
     case "keyReady": v = keyReady(ctx.life, a.id, nowOf(ctx), ctx.facts.club); break;
     case "book": v = bookHas(ctx.life, a.tags, nowOf(ctx)); break;
     case "since": { const n = bookSince(ctx.life, a.tag, nowOf(ctx)); v = n !== undefined && cmp(n, a.op, a.v); break; }
+    case "phase": v = (ctx.facts.phases ?? []).includes(a.p); break;
+    case "thisSeason": { const at = ctx.v2?.arc?.at; v = at !== undefined && at >= (ctx.facts.num.season - 1) * 50; break; }
     case "just": v = justHolds(ctx.life, a.m, nowOf(ctx), ctx.facts.trophies); break;
+    case "told": { const code = a.arc ? codeOfArc(a.arc) : ctx.v2?.code; v = !!code && toldHas(ctx.life, code, a.tag); break; }
+    case "spineAct": v = cmp(spineAct(ctx.life), a.op, a.v); break;
+    case "spine": v = spineHas(ctx.life, a.tag); break;
     case "act": { const x = ctx.v2?.activity; v = !!x && (a.what === "abandoned" ? x.abandoned : a.what === "won" ? x.won && !x.abandoned : !x.won && !x.abandoned); break; }
     case "v2cmp": {
       const l = v2Read(a.l, ctx), r = v2Read(a.r, ctx);
@@ -515,3 +557,23 @@ export function holds(src: string, ctx: CondCtx): boolean {
 }
 
 export const allHold = (list: string[] | undefined, ctx: CondCtx) => (list ?? []).every((s) => holds(s, ctx));
+
+/** Job W: the told(...) words a condition reads, as [arc id ("" = this story), tag]. */
+export function toldIn(src: string): [string, string][] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: [string, string][] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "told") out.push([a.arc, a.tag]); } };
+  walk(p);
+  return out;
+}
+
+/** Job W: the spine('tag') words a condition reads. */
+export function spineTagsIn(src: string): string[] {
+  const p = parseCond(src);
+  if (typeof p === "string") return [];
+  const out: string[] = [];
+  const walk = (list: AtomN[]) => { for (const { a } of list) { if (a.t === "and") walk(a.parts); if (a.t === "spine") out.push(a.tag); } };
+  walk(p);
+  return out;
+}

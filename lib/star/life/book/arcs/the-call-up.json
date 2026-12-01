@@ -670,7 +670,8 @@
         },
         "cutscene": "cs-handshake"
        }
-      ]
+      ],
+      "told": "for-my-mum"
      },
      {
       "id": "swap",
@@ -714,7 +715,8 @@
         },
         "cutscene": "cs-kit-room"
        }
-      ]
+      ],
+      "told": "swapped"
      },
      {
       "id": "fans",
@@ -758,7 +760,8 @@
         },
         "cutscene": "cs-anthem"
        }
-      ]
+      ],
+      "told": "threw-to-fans"
      }
     ],
     "callbacks": [],

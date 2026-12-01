@@ -594,7 +594,19 @@
         "arc": {
          "end": "sacked-the-agent"
         },
-        "cutscene": "cs-sofa-text"
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "sacked-the-agent",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "agent",
+          "line": "\"Saw your new deal in the paper. Whoever did it got you less than I would have. Good luck, {you.short}.\""
+         }
+        }
        }
       ]
      },
@@ -627,7 +639,19 @@
         "arc": {
          "end": "sacked-the-agent"
         },
-        "cutscene": "cs-kit-room"
+        "cutscene": "cs-kit-room",
+        "book": {
+         "tag": "sacked-the-agent",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "agent",
+          "line": "\"Saw your new deal in the paper. Whoever did it got you less than I would have. Good luck, {you.short}.\""
+         }
+        }
        },
        {
         "chance": 0.5,

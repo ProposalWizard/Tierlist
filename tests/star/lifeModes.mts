@@ -7,6 +7,8 @@
  *  4. Keep-ups (lib/star/play3d/keepUps.ts): a steady thumb keeps it up to the hundred; the ball waits
  *     for your first tap, and untouched after it, it hits the grass at 0; her count is seeded and inside its range.
  *  5. The dice give each mode a result the story can read.
+ *  6. Job D2's six (D5-D10): the duel, head tennis, the charity match and five-a-side round the engine's
+ *     kicks (lib/star/life/storyGames.ts); the drive (drive.ts) played by its bot. (Karting is job N's 3D race.)
  */
 import { ARCS, WAITING_ARCS } from "../../lib/star/life/arcBook.ts";
 import { sprintStart, sprintStep, sprintResult, sprintBot, type SprintSetup } from "../../lib/star/life/sprint.ts";
@@ -14,6 +16,10 @@ import { BOARD_RECORD, beatsBoard, boardLiftFor } from "../../lib/star/life/gymB
 import { startGame, stepGame, botHold } from "../../lib/star/gym/games.ts";
 import { makeKeepUps, KID_COUNT, KEEP_UPS_MAX } from "../../lib/star/play3d/keepUps.ts";
 import { diceActivity } from "../../lib/star/life/talk.ts";
+import { DRIVE, driveStart, driveStep, driveResult, driveBot, passengerLines } from "../../lib/star/life/drive.ts";
+import { BED, callHeader, charityRest, charitySides, duelHisGo, fivesPicture, FIVES, headTennisOver } from "../../lib/star/life/storyGames.ts";
+import { buildScenario, initDefenders } from "../../lib/star/canvasEngine.ts";
+import { CX } from "../../lib/star/pitch.ts";
 import { mulberry32 } from "../../lib/star/season.ts";
 import type { LifeActivity } from "../../lib/star/life/types.ts";
 import type { CareerState } from "../../lib/star/types.ts";
@@ -22,7 +28,11 @@ let fails = 0;
 const check = (ok: boolean, msg: string) => { if (!ok) { fails++; console.error("FAIL:", msg); } else console.log("ok  ", msg); };
 
 // 1. The stories
-const STORIES: [string, string][] = [["arc-ten-minutes", "penalties"], ["arc-the-gym-board", "gym"], ["arc-keep-ups", "two-touch"], ["arc-the-race", "pace-sprint"]];
+const STORIES: [string, string][] = [["arc-ten-minutes", "penalties"], ["arc-the-gym-board", "gym"], ["arc-keep-ups", "two-touch"], ["arc-the-race", "pace-sprint"],
+  // job D2 (D5-D10)
+  ["arc-legends-boots", "duel-1v1"], ["arc-head-tennis", "head-tennis"], ["arc-the-charity-match", "testimonial-match"],
+  ["arc-the-karting", "karting"], ["arc-the-lift", "drive"], ["arc-wednesday-fives", "five-a-side"]];
+check(WAITING_ARCS.length === 0, `no story waits for a game any more (${WAITING_ARCS.map((a) => a.id).join(", ") || "none"})`);
 for (const [id, mode] of STORIES) {
   const arc = ARCS.find((a) => a.id === id);
   check(!!arc && !WAITING_ARCS.some((a) => a.id === id), `${id} plays now`);
@@ -80,6 +90,57 @@ const you = { id: "you", name: "You", skills: { overall: 65, pace: 65, power: 65
   check(state.started && state.over && state.count === 0, "one tap drops it; no touch after and it hits the grass at 0");
   const again = makeKeepUps({ seed: 3, you: { ...you, id: "y3" } }).state.kid;
   check(state.kid === again && state.kid >= KID_COUNT.min && state.kid <= KID_COUNT.max, `her count is seeded and in range (${state.kid})`);
+}
+
+// 6. Job D2's games (the logic round the engine's kicks; the kicks are the engine's own)
+{
+  // the duel: his goes are seeded, and a quick, strong defender stops more of them
+  const goes = (pace: number) => Array.from({ length: 400 }, (_, i) => duelHisGo(mulberry32(i), 72, pace, pace).scored).filter(Boolean).length;
+  check(goes(80) < goes(50), `the duel: a quicker defender lets in fewer (${goes(80)} v ${goes(50)} of 400)`);
+  check(duelHisGo(mulberry32(4), 72, 60, 60).scored === duelHisGo(mulberry32(4), 72, 60, 60).scored, "the duel: his go is seeded");
+}
+{
+  // head tennis: the calls
+  check(callHeader(null, null) === "short" && callHeader(BED.h - 0.1, { x: CX, y: 0, z: 1 }) === "bed", "head tennis: short of the bed, and into it");
+  check(callHeader(1.2, { x: CX + 1, y: 0, z: 1.5 }) === "in" && callHeader(1.2, { x: CX + 9, y: 0, z: 1.5 }) === "wide" && callHeader(1.2, { x: CX, y: 0, z: 4 }) === "ceiling", "head tennis: over and in, wide, off the ceiling");
+  check(!headTennisOver(10, 10) && headTennisOver(11, 9) && headTennisOver(4, 11), "head tennis: first to eleven");
+}
+{
+  // the charity match and five-a-side
+  check(JSON.stringify(charitySides("locals v old pros")) === JSON.stringify(["Locals", "Old Pros"]), "charity match: the two sides from the story's words");
+  const a = charityRest(77), b = charityRest(77);
+  check(JSON.stringify(a) === JSON.stringify(b) && a.ours.every((m) => m > 0 && m < 40), `charity match: the rest of the game is seeded (${a.ours.length}-${a.theirs.length})`);
+  let most = { d: 0, t: 0 };
+  for (const kind of FIVES.kinds) for (let i = 0; i < 30; i++) {
+    const rng = mulberry32(i * 7 + kind.length);
+    const sc = buildScenario(kind, rng, 48, 60, 55);
+    initDefenders(sc, rng);
+    fivesPicture(sc);
+    most = { d: Math.max(most.d, sc.defenders.length), t: Math.max(most.t, sc.teammates.length) };
+  }
+  check(most.d <= FIVES.outfield && most.t <= FIVES.outfield - 1, `five-a-side: never more than ${FIVES.outfield} of them or ${FIVES.outfield - 1} team-mates (${most.d}, ${most.t})`);
+}
+{
+  // the drive: the bot stops for red and goes round the van; flat out runs a red on some seeds; a slow drive hears him
+  const lines = passengerLines("his mum, his digs, his finishing");
+  check(lines.length >= 6 && lines[0].includes("Mum"), "the drive: his lines follow the story's topics");
+  let clean = 0, heard = 0, flatReds = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    let st = driveStart(seed);
+    while (!st.done) { const b = driveBot(st); st = driveStep(st, 1 / 60, b.go, b.steer, lines.length); }
+    const r = driveResult(st);
+    if (r.won) clean++;
+    heard += r.lines;
+    let f = driveStart(seed);
+    while (!f.done) f = driveStep(f, 1 / 60, true, f.d > DRIVE.van.at - 20 && f.lane === 0 ? 1 : 0, lines.length);
+    flatReds += driveResult(f).reds;
+  }
+  check(clean === 12, `the drive: a careful driver is on time with no red and no bump (${clean}/12)`);
+  check(heard > 12, `the drive: he talks when you stop (${heard} lines over 12 drives)`);
+  check(flatReds > 0, `the drive: never braking runs a red light (${flatReds} over 12 drives)`);
+  let v = driveStart(1);
+  while (!v.done) v = driveStep(v, 1 / 60, true, 0, lines.length);
+  check(driveResult(v).bumps === 1 && !driveResult(v).won, "the drive: stay in your lane and you hit the van");
 }
 
 // 5. The dice

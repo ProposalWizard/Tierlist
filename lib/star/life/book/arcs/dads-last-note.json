@@ -80,26 +80,32 @@
       "a": {
        "who": "dad",
        "say": [
-        "He's older than you notice, most days. He writes the date on the first page very slowly."
+        "He's older than you notice, most days. He writes the date on the first page very slowly.",
+        "{if told(arc-dads-notes:ninth-one)}\"You said the ninth note was good, years back. I've been chasing another ninth since.\"{/if}",
+        "{if told(arc-dads-notes:bye-dad)}\"You used to say 'bye, Dad' and hang up. I wrote the rest down anyway.\"{/if}",
+        "{if told(arc-dads-notes:stop-notes)}\"You told me to stop ringing with notes. I never told you I stopped writing them.\"{/if}"
        ],
        "replies": [
         {
          "id": "every",
          "label": "\"Then come to every game.\"",
          "tone": "kind",
-         "end": "every"
+         "end": "every",
+         "told": "every-game"
         },
         {
          "id": "away",
          "label": "\"Even the away ones?\"",
          "tone": "confident",
-         "end": "every"
+         "end": "every",
+         "told": "away-ones"
         },
         {
          "id": "dont",
          "label": "\"Don't stop on my account.\"",
          "tone": "honest",
-         "end": "dont"
+         "end": "dont",
+         "told": "dont-stop"
         }
        ]
       }
@@ -178,7 +184,8 @@
      ]
     },
     "setup": [
-     "A season on. Your dad hands you the notebook. It's full."
+     "A season on. Your dad hands you the notebook. It's full.",
+     "{if told(every-game)}\"You said come to every game,\" he says. \"So I did.\"{/if}{if told(away-ones)}\"Even the away ones, you said. Even those.\"{/if}{if told(dont-stop)}\"You said don't stop on your account,\" he says. \"I listened.\"{/if}"
     ],
     "choices": [
      {

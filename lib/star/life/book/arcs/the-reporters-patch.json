@@ -86,26 +86,30 @@
       "a": {
        "who": "reporter",
        "say": [
-        "\"You owe me nothing. But you remember my first interview, so I'm asking you first.\""
+        "\"You owe me nothing. But you remember my first interview, so I'm asking you first.\"",
+        "{if told(arc-the-young-reporter:recorder-off)}\"You told me my recorder wasn't on. Nobody else would have.\"{/if}{if told(arc-the-young-reporter:said-it-slow)}\"You said the good bits twice, slowly, in case. I clocked that later.\"{/if}"
        ],
        "replies": [
         {
          "id": "record",
          "label": "\"Put my name on it.\"",
          "tone": "brave",
-         "end": "record"
+         "end": "record",
+         "told": "my-name"
         },
         {
          "id": "tip",
          "label": "\"Not my name. But it's true.\"",
          "tone": "calm",
-         "end": "tip"
+         "end": "tip",
+         "told": "not-my-name"
         },
         {
          "id": "no",
          "label": "\"I can't. I'm sorry.\"",
          "tone": "humble",
-         "end": "no"
+         "end": "no",
+         "told": "cant-sorry"
         }
        ]
       }
