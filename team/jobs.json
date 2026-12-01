@@ -302,5 +302,13 @@
   "added": "2026-11-30T19:54:00Z",
   "title": "Progress 30 Nov: Marketing Post page, covers, Results",
   "prompt": "Daily progress update, 29 Nov 19:54 to 30 Nov 19:54 (UK).\n\nMikey:\n- PR #849, merged 29 Nov just after 20:00: a guided Post page in Marketing (video cards, words per app with hashtag rules, where and when, send, live per account, take a post back), cover pictures (the Library uses them), Results with needs-attention, views by app and top posts. Tabs are grouped into Make and Post, and Publish is renamed Accounts.\n- Top 5 video: a plain version with the trending sound, from its first second to the end.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-12-01",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-01T19:54:00Z",
+  "title": "Progress 1 Dec: Fans FC, closed beta codes and Discord, headers out, league look",
+  "prompt": "Daily progress update, 30 Nov 19:54 to 1 Dec 19:54 (UK).\n\nHarry:\n- Fans FC v1: a /fans-fc page, /admin/fans-fc, /join-squad and a home tile with its crest (database migration still pending), plus the plan.\n- Closed beta, steps 3 to 5: invite links and one-use codes, telling people they are in, Discord /link and /code with roles, and automatic Discord posts. Home has an admin-only Play button while the game is closed, and the Road to the Golden Ball tile shows its new trophy icon.\n- Saves: the server keeps a newer cloud save, and the Load Game list refreshes from the cloud.\n- On test pages only: 12 season-long stories with every ending reachable, story games D5 to D10 on full screens, \"Den will remember that\" memories, women in the stories, and a story play report.\n- Videos: v17 Messi at Barça v the whole Premier League and its v17b remake in a halftone cut-out style; a Brain rule that every video asks for likes and comments and points to the Discord.\n\nMikey (his branch merged into main):\n- Headers and volleys are out of the game for now (everything kept), and Aerial and Acrobatics are hidden while they are out.\n- League look for Stats, Contract, Achievements, Shop, Training and Store, with the originals kept and a one-word way back.\n- 3D: the first visit picks quality from the real graphics chip, laptop chips open on Medium, and slow software drawing shows the flat garden, casino, phone and home player.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
  }
 ]
