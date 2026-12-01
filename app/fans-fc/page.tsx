@@ -16,7 +16,6 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import Crest from "@/components/fansFc/Crest";
 import { DISCORD_INVITE } from "@/lib/discord";
 import { publicState, type FansState } from "@/lib/fansFc/server";
 import { clubName, DEFAULT_CLUB, type FansMatch, type FansPlayer } from "@/lib/fansFc/types";
@@ -57,7 +56,8 @@ export default async function FansFcPage({ searchParams }: { searchParams?: Reco
       <div className="mx-auto max-w-xl px-4">
         {/* The club */}
         <header className="pt-6 text-center">
-          <div className="mx-auto w-fit"><Crest shape={s.club.crest} primary={kp} secondary={ks} size={84} /></div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/home/site/fansfc-icon.webp" width={112} height={112} alt="Fans FC" className="mx-auto h-28 w-28 rounded-3xl shadow-lg" />
           <p className="mt-3 text-xs font-black uppercase tracking-[0.18em] text-emerald-300">The club our followers run</p>
           <h1 className="mt-1 text-[32px] font-black leading-tight tracking-tight">
             {named ? name : <>Name TBD <span className="block text-lg font-extrabold text-emerald-200">vote on TikTok</span></>}
@@ -223,7 +223,8 @@ function ComingSoon() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#0b1410] px-4 py-10 text-center text-white" data-fans-fc-soon>
       <div className="max-w-sm">
-        <div className="mx-auto w-fit"><Crest shape="shield" primary={DEFAULT_CLUB.kit_primary} secondary={DEFAULT_CLUB.kit_secondary} size={84} /></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/home/site/fansfc-icon.webp" width={112} height={112} alt="Fans FC" className="mx-auto h-28 w-28 rounded-3xl shadow-lg" />
         <p className="mt-4 text-xs font-black uppercase tracking-[0.18em] text-emerald-300">Coming soon</p>
         <h1 className="mt-1 text-[30px] font-black leading-tight">Fans FC</h1>
         <p className="mt-3 text-[15px] font-semibold leading-snug text-white/90">

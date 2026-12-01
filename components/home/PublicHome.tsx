@@ -6,6 +6,7 @@ import TileArt from "./TileArt";
 import LoadingIntro from "./LoadingIntro";
 import InstallButton from "./InstallButton";
 import BetaSignup from "./BetaSignup";
+import AdminPlayButton from "./AdminPlayButton";
 import { heroButton, modeLocksGame, type LaunchMode } from "@/lib/beta/launchMode";
 import "./home.css";
 
@@ -52,6 +53,7 @@ export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook;
                 {hero.kind === "play" && <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>}
                 {hero.label}
               </Link>
+              {hero.kind !== "play" && <AdminPlayButton href={MAIN_GAME.href} />}
             </div>
             <HeroMedia look={look === "d" ? "c" : look} />
           </div>
