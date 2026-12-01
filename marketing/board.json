@@ -451,19 +451,20 @@
   {
     "id": "v19-football-games-dying",
     "title": "v19 · Everyone says football games are dying",
-    "stage": "script",
+    "stage": "check",
     "owner": "Claude",
-    "updated": "2026-12-01T20:10:00Z",
+    "updated": "2026-12-01T20:35:00Z",
     "postOn": null,
-    "line": "'Everyone says football games are dying' explainer remix: v0.1 (keeper saved almost everything, 9.8%) → 146 patch notes → the real game now → closed beta starts you on the early build and it grows update by update → Discord. 40 s, real pictures only, 0 gens.",
+    "line": "Dev diary: 'Everyone says football games are dying. So we're building one, with your help.' Keeper saved everything (3 fresh free-kick saves) → one-on-ones too hard → fixed (9.8% → 47.6%) → motion capture, 'think GTA 6 when you're not playing' → screenshots → what should we fix next? → Discord. 34.6 s, real footage, 0 gens.",
     "script": "docs/marketing/videos/v19-football-games-dying/script.md",
-    "cover": null,
-    "video": null,
-    "seconds": null,
+    "cover": "docs/marketing/videos/v19-football-games-dying/cover.png",
+    "video": "docs/marketing/videos/v19-football-games-dying/knowitball-v19-football-games-dying.mp4",
+    "seconds": 34.6,
     "links": [],
     "log": [
       "2026-12-01 Started (Harry: 'football games are dying' remix of a full-AI reference video, Road to the Golden Ball, real screenshots + gens). Decoding the reference.",
-      "2026-12-01 Decoded the reference (100 s, white void + indigo cards, growth bars). 15 real assets picked. Script v1 (hook A of 3), 40 s, 0 gens: future beats use the current game per Harry. Waiting on Harry's premise pick."
+      "2026-12-01 Decoded the reference (100 s, white void + indigo cards, growth bars). 15 real assets picked. Script v1 (hook A of 3), 40 s, 0 gens: future beats use the current game per Harry. Waiting on Harry's premise pick.",
+      "2026-12-01 Harry rejected v1 ('don't think u rlly understand what this vid is'). Script v2 = his dev-diary words. Made: Callum voice (ElevenLabs v4, 2.07 credits), fresh frame-stepped free-kick saves and one-on-ones, real CMU mocap skeleton, 3D clips, screenshots, CS-1 captions, Discord end card. 34.6 s, 13.8 MB. → check."
     ]
   },
   {
