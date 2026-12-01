@@ -260,3 +260,7 @@ Mikey and Harry OK'd posting real match footage, real manager faces and real clu
 
 Five editing-style TikToks (not football) behind the house style guide `docs/marketing/knowitball-editing-style.md`, first used on v17b:
 S1 https://vm.tiktok.com/ZN89Hmu4n/ (silhouette fills, glitch cuts) · S2 https://vm.tiktok.com/ZN89H4Mcp/ (white flashes, tracking boxes) · S3 https://vm.tiktok.com/ZN89Hu9xx/ (HUD lines, particles) · S4 https://vm.tiktok.com/ZN89HVDSu/ (word-by-word captions, one yellow word) · S5 https://vm.tiktok.com/ZN89HmnfQ/ (kinetic type, text behind subject).
+
+## "Everyone tells you…" explainer (Harry, 1 Dec 2026) → v19
+
+https://vm.tiktok.com/ZN89xSPAD/ (100 s creator-advice explainer, presenters on a white void that look AI-made, flat city-map motion graphics, indigo one-word breather cards, serif-italic emphasis words; decode in `docs/marketing/videos/v19-football-games-dying/decode.md`). Made: v19 "Everyone says football games are dying" (script stage).
