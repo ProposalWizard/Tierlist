@@ -19,9 +19,11 @@
     "CLEAN SHEET"
    ],
    "potw": true,
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Hornicek.png",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/newcastleunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/cz.png"
   },
   {
    "name": "Kerkez",
@@ -37,9 +39,11 @@
     "MERSEYSIDE DERBY"
    ],
    "potw": false,
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Kerkez.png",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/liverpool.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/hu.png"
   },
   {
    "name": "Muharemović",
@@ -55,9 +59,11 @@
     "CLEAN SHEET"
    ],
    "potw": false,
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Muharemovic.png",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/leedsunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/ba.png"
   },
   {
    "name": "van Hecke",
@@ -73,9 +79,11 @@
     "CLEAN SHEET"
    ],
    "potw": false,
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/VanHecke.png",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/tottenhamhotspur.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/nl.png"
   },
   {
    "name": "Timber",
@@ -94,7 +102,9 @@
    "potw": false,
    "cut": "",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/arsenal.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/nl.png"
   },
   {
    "name": "Longstaff",
@@ -113,7 +123,9 @@
    "potw": false,
    "cut": "",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/leedsunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/gb-eng.png"
   },
   {
    "name": "Maddison",
@@ -131,7 +143,9 @@
    "potw": false,
    "cut": "",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/tottenhamhotspur.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/gb-eng.png"
   },
   {
    "name": "Wirtz",
@@ -147,9 +161,11 @@
     "1 ASSIST"
    ],
    "potw": false,
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Florian_Wirtz.png",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/liverpool.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/de.png"
   },
   {
    "name": "Manzambi",
@@ -167,7 +183,9 @@
    "potw": false,
    "cut": "",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/astonvilla.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/ch.png"
   },
   {
    "name": "Ouattara",
@@ -185,7 +203,9 @@
    "potw": false,
    "cut": "",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/brentford.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/bf.png"
   },
   {
    "name": "Wilson",
@@ -203,7 +223,9 @@
    "potw": false,
    "cut": "",
    "dx": 0,
-   "zoom": 1
+   "zoom": 1,
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/brentford.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/gb-eng.png"
   }
  ],
  "fake": {
@@ -213,13 +235,15 @@
   "rating": 9.0,
   "match": "DREW 2-2 v MAN CITY",
   "chips": [],
-  "cut": "",
+  "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Gyokeres.png",
   "dx": 0,
   "zoom": 1,
   "slot": [
    0.5,
    0.94
-  ]
+  ],
+  "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/arsenal.png",
+  "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/se.png"
  },
  "fakeTime": 1.9,
  "glitchTime": 0.9
