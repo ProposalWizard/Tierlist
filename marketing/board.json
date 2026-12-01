@@ -465,5 +465,39 @@
       "2026-12-01 Started (Harry: 'football games are dying' remix of a full-AI reference video, Road to the Golden Ball, real screenshots + gens). Decoding the reference.",
       "2026-12-01 Decoded the reference (100 s, white void + indigo cards, growth bars). 15 real assets picked. Script v1 (hook A of 3), 40 s, 0 gens: future beats use the current game per Harry. Waiting on Harry's premise pick."
     ]
+  },
+  {
+    "id": "v17c-messi-v-premier-league",
+    "title": "v17c · How has ONE player won more Ballon d'Ors than the best league in the world?",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-01T20:05:00Z",
+    "postOn": null,
+    "line": "Final cut from Harry's v17b notes: new ONE-player hook, Messi as a '?' silhouette revealed on 'Lionel', 8 real Ballon d'Or trophies, La Liga 16, a 2.2 s answer pause, 'Three.', Owen/Ronaldo/Rodri, Kane at Bayern. CS-1 captions, ElevenLabs v4 voice (Callum), real trophy photo.",
+    "script": "docs/marketing/videos/v17c-messi-v-premier-league/script.md",
+    "cover": "docs/marketing/videos/v17c-messi-v-premier-league/cover.png",
+    "video": "docs/marketing/videos/v17c-messi-v-premier-league/knowitball-v17c-messi-v-premier-league.mp4",
+    "seconds": 33.2,
+    "links": [],
+    "log": [
+      "2026-12-01 Built from Harry's locked notes on v17b: new script, real Ballon d'Or (Commons, CC BY-SA 4.0), Kane in Bayern jacket, CS-1 captions, ElevenLabs v4 via Higgsfield (Callum; Archie and Harrison hook reads in voice-alts/). 7.1 credits. Transcript checked word for word → check"
+    ]
+  },
+  {
+    "id": "v18b-what-should-we-add",
+    "title": "v18b · We're trying to make the best football game ever. What should we add?",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-01T20:05:00Z",
+    "postOn": null,
+    "line": "Final cut of v18: one fixed CS-2 caption, real gameplay, SAVED! and GOAL! 1–0 pops, slow-mo + freeze on the ball crossing the line, crowd sound throughout, celebration punched in, ❤️ pill, Discord end card, 'Follow for more.' only.",
+    "script": "docs/marketing/videos/v18b-what-should-we-add/script.md",
+    "cover": "docs/marketing/videos/v18b-what-should-we-add/cover.png",
+    "video": "docs/marketing/videos/v18b-what-should-we-add/knowitball-v18b-what-should-we-add.mp4",
+    "seconds": 17.8,
+    "links": [],
+    "log": [
+      "2026-12-01 Fixed every Spotted issue on v18 (goal hard to see, missing SAVED/GOAL, silences, tiny celebration); CS-2 caption; ElevenLabs end line → check"
+    ]
   }
 ]

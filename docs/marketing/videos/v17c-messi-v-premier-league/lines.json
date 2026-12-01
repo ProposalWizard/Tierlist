@@ -1,0 +1,16 @@
+[
+ {"id":"hook","say":"How has ONE player won more Ballon d'Ors than the best league in the world?",
+  "cap":"how has ONE player won more ballon d'ors than the best league in the world?",
+  "emph":["ONE"],"sfx":[["hit","ONE",0.9],["pop","BALLON",0.5],["whoosh","BEST",0.4],["hit","WORLD",0.6]],"hold":0.15},
+ {"id":"reveal","say":"And we all know who it is.","cap":"and we all know who it is.","emph":[],"sfx":[["riser","WHO",0.55]],"hold":0.1},
+ {"id":"messi","say":"Lionel Messi has eight Ballon d'Ors, all to himself.","cap":"lionel messi has 8|eight ballon d'ors all to himself.",
+  "emph":["8"],"sfx":[["hit","LIONEL",1.0],["hit","8",0.7]],"hold":0.35},
+ {"id":"laliga","say":"That's sixteen for La Liga since nineteen ninety-two.","cap":"that's 16 for la liga since 1992.","emph":["16"],"sfx":[["roll","THAT",0.5],["hit","16",0.8]],"hold":0.1},
+ {"id":"ask","say":"So how many has the best league in the world, the Premier League, got?","cap":"so how many has the best league in the world the premier league got?",
+  "emph":["GOT?"],"sfx":[["whoosh","PREMIER",0.5]],"hold":2.2},
+ {"id":"three","say":"Three.","cap":"three.","emph":["THREE."],"sfx":[["hit","THREE",1.0]],"hold":0.9},
+ {"id":"who","say":"Michael Owen, Cristiano Ronaldo, and Rodri.","cap":"michael owen cristiano ronaldo and rodri.","emph":[],"sfx":[["hit","MICHAEL",0.7],["hit","CRISTIANO",0.7],["hit","RODRI",0.7]],"hold":0.35},
+ {"id":"kane","say":"And this year's winner, Harry Kane? He had to leave the Premier League to get it.","cap":"and this year's winner harry kane? he had to leave the premier league to get it.",
+  "emph":["KANE?"],"sfx":[["riser","HARRY",0.5],["hit","HARRY",0.9],["whoosh","LEAVE",0.5],["hit","PREMIER",0.6]],"hold":0.4},
+ {"id":"end","say":"Follow for more.","cap":"follow for more.","emph":[],"sfx":[["hit","FOLLOW",0.6]],"hold":0}
+]
