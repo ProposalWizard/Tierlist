@@ -254,7 +254,49 @@ window.draw=tt=>{pitchBg();const e=ez(tt/.6),n=D.players.length,g0=G0(),frame=Ma
    drawCard(g,p,x,y,w*pp,cl(tl/.25));if(tl<1.6)story(p,tl,ez((tl-.3)/.3)*(1-ez((tl-1.35)/.25)))}}
  if(tt>=g0+n*STEP){const te=tt-g0-n*STEP,ee=ez(te/.5);t("WHO'S MISSING?",W/2,1700,86,"#fff",{a:"center",w:900,al:ee});t(D.source,W/2,1850,22,"rgba(255,255,255,.45)",{a:"center",al:ee})}}
 '''
+
+EFX=r'''
+// EFFECT DEMOS (Mikey, 1 Dec 2026): a blank squad, the title slapped on, then three cards stuck into the team sheet.
+// d.effect = A thud, B stamp and pin, C sticker and shine press, D spark and magnet snap.
+let EF="A";const _s2=window.setup;window.setup=async d=>{EF=d.effect||"A";await _s2(d)};
+window.DUR=()=>8.6;const LAND=[3.5,5.2,6.9];
+const ring=(x,y,u,max,col,w=10)=>{if(u<=0||u>1)return;g.save();g.globalAlpha=1-u;g.strokeStyle=col;g.lineWidth=w*(1-u)+1;g.beginPath();g.arc(x,y,max*ez(u),0,7);g.stroke();g.restore()};
+const sparks=(x,y,u,n,len,col)=>{if(u<=0||u>1)return;g.save();g.strokeStyle=col;g.lineWidth=6;g.lineCap="round";g.globalAlpha=1-u;for(let i=0;i<n;i++){const a=i/n*6.283+hash(i)*.4,r0=len*.3*ez(u*1.4)+24,r1=r0+len*.55*(1-u*.4);g.beginPath();g.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0);g.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);g.stroke()}g.restore()};
+const dust=(x,y,u,n)=>{if(u<=0||u>1)return;g.save();for(let i=0;i<n;i++){const a=hash(i*3.1)*6.283,d=40+220*hash(i+7)*ez(u),r=10+18*hash(i+2)*(1-u);g.globalAlpha=(1-u)*.5;g.fillStyle="#d8e8d0";g.beginPath();g.arc(x+Math.cos(a)*d,y+Math.sin(a)*d*.6,r,0,7);g.fill()}g.restore()};
+const shakeAmt=tt=>{let a=0;const u=tt-1.0;if(EF!=="D"&&u>0&&u<.5)a+=(EF==="A"?26:12)*Math.exp(-u*9);LAND.forEach(L=>{const v=tt-L;if(v>0&&v<.5)a+=(EF==="A"?14:EF==="B"?7:EF==="C"?5:3)*Math.exp(-v*10)});return a};
+function titleFx(tt){const u=tt-1.0,cx=W/2,cy=170;if(u<0)return;const words=(a,b,c2)=>{t(D.title,W/2,100,30,a,{a:"center",ls:10});t(D.sub,W/2,170,70,b,{a:"center",w:900});t(D.round,W/2,232,32,c2,{a:"center",ls:8})};
+ g.save();g.translate(cx,cy);
+ if(EF==="A"){const k=u<.16?lerp(3.2,1,Math.pow(u/.16,2)):1+.08*Math.exp(-(u-.16)*14)*Math.cos((u-.16)*40);g.globalAlpha=cl(u/.05);g.scale(k,k)}
+ else if(EF==="B"){const k=u<.14?lerp(2.6,1,Math.pow(u/.14,1.6)):1+.05*Math.exp(-(u-.14)*12)*Math.cos((u-.14)*34);g.globalAlpha=cl(u/.04);g.rotate(u<.14?lerp(-.2,-.03,u/.14):-.03);g.scale(k,k)}
+ else if(EF==="C"){const e2=ez(u/.22);g.translate(lerp(900,0,e2),0);g.rotate(lerp(.35,-.025,e2));g.globalAlpha=cl(u/.05);const s=1+(u>.22?.04*Math.exp(-(u-.22)*12):0);g.scale(s,s);
+  g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=30;g.shadowOffsetY=10;g.fillStyle="#fff";rr(-470,-96,940,230,26);g.fill();g.restore();g.save();g.fillStyle="#d9d9d9";g.beginPath();g.moveTo(410,134);g.lineTo(470,74);g.lineTo(470,134);g.fill();g.restore()}
+ else{const k=u<.2?lerp(1.9,1,ez(u/.2)):1;g.globalAlpha=cl(u/.06);g.scale(k,k)}
+ g.translate(-cx,-cy);if(EF==="C")words("#8a6a1a","#0b1a10","#8a6a1a");else words("#e8c76a","#fff","#e8c76a");g.restore();
+ if(EF==="A"){ring(cx,cy+40,(u-.16)/.5,520,"#fff",14);dust(cx,cy+90,(u-.16)/.6,14);if(u>.15&&u<.22){g.fillStyle="rgba(255,255,255,.35)";g.fillRect(0,0,W,H)}}
+ if(EF==="B"){ring(cx,cy+40,(u-.14)/.5,460,"#e8c76a",10);sparks(cx,cy+40,(u-.14)/.5,18,300,"#ffe28a")}
+ if(EF==="C"){ring(cx,cy+40,(u-.22)/.45,420,"#ffffff",8)}
+ if(EF==="D"){sparks(cx,cy+30,(u-.12)/.6,24,420,"#ffe28a");if(u>.1&&u<.3){const sw=ez((u-.1)/.2);g.save();g.globalAlpha=.5*(1-sw);g.fillStyle="#fff";g.fillRect(cx-540+sw*1080-80,100,160,170);g.restore()}}}
+function slotDash(p,pulse=1,col="rgba(255,255,255,.2)"){const x=sx(p),y=sy(p);g.save();g.strokeStyle=col;g.setLineDash([10,10]);g.lineWidth=3;rr(x-(cw/2-14)*pulse,y-(cw*.67-22)*pulse,(cw-28)*pulse,(cw*1.34-44)*pulse,16);g.stroke();g.restore();t(p.pos,x,y,26,"rgba(255,255,255,.28)",{a:"center",w:900})}
+function landed(p,u){const x=sx(p),y=sy(p),h=cw*250/186;g.save();
+ if(EF==="A"){const k=u<.09?lerp(1.3,.86,u/.09):1-.14*Math.exp(-(u-.09)*14)*Math.cos((u-.09)*30);g.translate(x,y);g.scale(k,k);g.translate(-x,-y);drawCard(g,p,x,y,cw);g.restore();ring(x,y+h*.45,u/.5,200,"#fff",12);dust(x,y+h*.45,u/.6,10);return}
+ if(EF==="B"){const rot=.07*Math.exp(-u*8)*Math.cos(u*30),k=1+.12*Math.exp(-u*12);g.translate(x,y);g.rotate(rot);g.scale(k,k);g.translate(-x,-y);drawCard(g,p,x,y,cw);g.restore();
+  const pu=cl((u-.05)/.12),py=y-h*.5+8;if(pu>0){g.save();g.translate(x,py);g.scale(pop(pu),pop(pu));g.fillStyle="#ffe28a";g.shadowColor="#ffb400";g.shadowBlur=24;g.beginPath();g.arc(0,0,14,0,7);g.fill();g.fillStyle="#a8761f";g.beginPath();g.arc(0,0,6,0,7);g.fill();g.restore()}
+  sparks(x,py,(u-.05)/.4,8,90,"#ffe28a");g.save();g.globalAlpha=.9*Math.exp(-u*6);g.strokeStyle="#7dffb0";g.lineWidth=5;rr(x-cw/2-4,y-h/2-4,cw+8,h+8,20);g.stroke();g.restore();return}
+ if(EF==="C"){const k=1+.35*Math.exp(-u*14);g.translate(x,y);g.scale(k,k);g.translate(-x,-y);drawCard(g,p,x,y,cw);
+  g.save();g.beginPath();g.rect(x-cw/2,y-h/2,cw,h);g.clip();g.globalAlpha=.7*Math.exp(-u*10);g.fillStyle="#fff";g.fillRect(x-cw/2,y-h/2,cw,h);
+  if(u>.08&&u<.5){const sw=(u-.08)/.42;g.globalAlpha=.55*Math.sin(sw*Math.PI);g.fillStyle="#fff";g.translate(x-cw+sw*cw*2.4,y);g.rotate(.5);g.fillRect(-14,-h,28,h*2)}g.restore();g.restore();ring(x,y,u/.5,170,"#ffe28a",10);return}
+ {const k=1+.08*Math.exp(-u*10)*Math.cos(u*28);g.translate(x,y);g.scale(k,k);g.translate(-x,-y);drawCard(g,p,x,y,cw);g.restore();
+  const pu=cl(u/.3);slotDash(p,lerp(1.5,1,ez(pu)),`rgba(255,226,138,${(1-pu)*.9})`);sparks(x,y,u/.5,14,220,"#ffe28a");ring(x,y,u/.5,160,"#ffe28a",8)}}
+window.draw=tt=>{g.save();const sh=shakeAmt(tt),fr=Math.floor(tt*40);g.translate((hash(fr)-.5)*sh,(hash(fr+9)-.5)*sh);pitchBg();titleFx(tt);
+ D.players.forEach((p,i)=>{if(!(i<3&&tt>=LAND[i]-.5))slotDash(p)});
+ for(let i=0;i<3;i++){const p=D.players[i],L=LAND[i],x0=L-1.5;if(tt<x0)continue;
+  if(tt<L-.5){const u=(tt-x0)/1,s=pop(u*.6);drawCard(g,p,BIGX,BIGY,BIGW*s,cl(u*4))}
+  else if(tt<L){const f=Math.pow((tt-(L-.5))/.5,2.2),x=lerp(BIGX,sx(p),f),y=lerp(BIGY,sy(p),f),w=lerp(BIGW,cw,f);drawCard(g,p,x,y,w,1)}
+  else landed(p,tt-L)}
+ g.restore();t(["A · SLAM + THUD","B · STAMP + PIN","C · STICKER + SHINE PRESS","D · SPARKS + MAGNET SNAP"]["ABCD".indexOf(EF)],W/2,1860,34,"rgba(255,255,255,.7)",{a:"center",ls:6})}
+'''
+S["e-effects"]=S["d2-cards"]+EFX
 for k,v in S.items():
-    h=HEAD.replace(',g=c.getContext("2d"),cl=',',cl=').replace("const W=1080","let g;const W=1080",1) if k=="d2-cards" else HEAD
+    h=HEAD.replace(',g=c.getContext("2d"),cl=',',cl=').replace("const W=1080","let g;const W=1080",1) if k in ("d2-cards","e-effects") else HEAD
     open(k+".html","w",encoding="utf8").write(h+v+"</script></body></html>")
 print(list(S))

@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-ext-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-ext-900-normal.woff2) format("woff2");font-weight:900;unicode-range:U+0100-02AF,U+1E00-1EFF}
+body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// Five card designs for one player (Mikey, 1 Dec 2026). window.setup(player) then window.drawDesign(n).
+const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d");let P,IMG={};
+window.setup=async p=>{P=p;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
+ for(const k of ["cut","badge","flag"])IMG[k]=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="file://"+p[k]})};
+function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
+const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+function fit(im,cx,cy,mw,mh,o={}){if(!im)return;const s=Math.min(mw/im.width,mh/im.height),w=im.width*s,h=im.height*s;g.save();if(o.shadow){g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=o.shadow}g.globalAlpha=o.al??1;g.drawImage(im,cx-w/2,cy-h/2,w,h);g.restore()}
+// the photo: bottom-anchored at (cx,by), height h
+function person(cx,by,h,o={}){const im=IMG.cut;if(!im)return;const s=h/im.height,w=im.width*s;g.save();if(o.shadow){g.shadowColor=o.shadow;g.shadowBlur=o.blur||40}g.drawImage(im,cx-w/2,by-h,w,h);g.restore()}
+function flag(x,y,w,r=6){const f=IMG.flag;if(!f)return;const h=w*f.height/f.width;g.save();rr(x,y,w,h,r);g.clip();g.drawImage(f,x,y,w,h);g.restore();g.save();g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=2;rr(x,y,w,h,r);g.stroke();g.restore();return h}
+const resCol="#1f8f4d";
+// the details under the card: the game and what he did
+function details(y,theme){const dark=theme.dark;g.save();g.fillStyle=resCol;rr(150,y,780,76,22);g.fill();g.restore();t(P.match,540,y+39,34,"#fff",{a:"center",w:900,maxW:740});
+ P.chips.forEach((cc,i)=>{const w=cc.length*22+70;g.save();g.fillStyle=theme.chipBg;g.strokeStyle=theme.chipLine;g.lineWidth=3;rr(540-w/2,y+100+i*84,w,64,18);g.fill();g.stroke();g.restore();t(cc,540,y+133+i*84,30,theme.chipText,{a:"center",w:900})});
+ t("FOTMOB RATING  ·  ROUND 12",540,y+300,24,theme.mute,{a:"center",ls:4})}
+const DESIGNS={
+ // 1 Gold shield: the card we have now, bigger and cleaner
+ 1(){const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#0a2b17");bg.addColorStop(1,"#041a0d");g.fillStyle=bg;g.fillRect(0,0,W,H);
+  t("1 · GOLD SHIELD",540,1860,34,"#e8c76a",{a:"center",ls:8});
+  const X=190,Y=170,CW=700,CH=1000;g.save();g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=40;const gr=g.createLinearGradient(X,Y,X+CW,Y+CH);gr.addColorStop(0,"#f5dc8c");gr.addColorStop(.5,"#d9ac4a");gr.addColorStop(1,"#a8761f");g.fillStyle=gr;
+  g.beginPath();g.moveTo(X+70,Y);g.lineTo(X+CW-70,Y);g.quadraticCurveTo(X+CW,Y+10,X+CW,Y+110);g.lineTo(X+CW,Y+CH-170);g.quadraticCurveTo(X+CW,Y+CH-110,X+CW-90,Y+CH-70);g.lineTo(X+CW/2,Y+CH);g.lineTo(X+90,Y+CH-70);g.quadraticCurveTo(X,Y+CH-110,X,Y+CH-170);g.lineTo(X,Y+110);g.quadraticCurveTo(X,Y+10,X+70,Y);g.fill();g.restore();
+  g.save();g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=6;g.stroke();g.restore();
+  t(P.rating.toFixed(1),X+70,Y+120,150,"#3b2a08",{w:900});t(P.pos,X+78,Y+225,56,"#3b2a08",{w:900,ls:2});fit(IMG.badge,X+120,Y+345,130,130);flag(X+66,Y+450,130);
+  g.save();g.beginPath();g.rect(X+250,Y+30,CW-270,620);g.clip();person(X+250+(CW-270)/2,Y+30+620+260,880);g.restore();
+  g.fillStyle="rgba(59,42,8,.35)";g.fillRect(X+60,Y+700,CW-120,4);t(P.name,X+CW/2,Y+790,92,"#3b2a08",{a:"center",w:900,maxW:600});t(P.club,X+CW/2,Y+885,40,"#5a4310",{a:"center",ls:5});
+  details(1240,{chipBg:"rgba(232,199,106,.18)",chipLine:"#e8c76a",chipText:"#ffe28a",mute:"rgba(255,255,255,.5)"})},
+ // 2 Black icon: dark card, gold edge, spotlight behind the player
+ 2(){g.fillStyle="#000";g.fillRect(0,0,W,H);const rg=g.createRadialGradient(540,600,50,540,600,800);rg.addColorStop(0,"#241b0a");rg.addColorStop(1,"#000");g.fillStyle=rg;g.fillRect(0,0,W,H);
+  t("2 · BLACK ICON",540,1860,34,"#e8c76a",{a:"center",ls:8});
+  const X=140,Y=160,CW=800,CH=1040;g.save();rr(X,Y,CW,CH,44);const gr=g.createLinearGradient(X,Y,X,Y+CH);gr.addColorStop(0,"#15110a");gr.addColorStop(1,"#050403");g.fillStyle=gr;g.fill();const eg=g.createLinearGradient(X,Y,X+CW,Y+CH);eg.addColorStop(0,"#fbe3a1");eg.addColorStop(.5,"#b8892f");eg.addColorStop(1,"#fbe3a1");g.strokeStyle=eg;g.lineWidth=8;g.stroke();g.restore();
+  g.save();rr(X+22,Y+22,CW-44,CH-44,32);g.strokeStyle="rgba(232,199,106,.35)";g.lineWidth=2;g.stroke();g.restore();
+  g.save();rr(X,Y,CW,CH,44);g.clip();const sp=g.createRadialGradient(X+CW/2+60,Y+430,20,X+CW/2+60,Y+430,420);sp.addColorStop(0,"rgba(232,199,106,.35)");sp.addColorStop(1,"rgba(232,199,106,0)");g.fillStyle=sp;g.fillRect(X,Y,CW,CH);person(X+CW/2+70,Y+800,860);g.restore();
+  t(P.rating.toFixed(1),X+70,Y+130,170,"#e8c76a",{w:900});t(P.pos,X+76,Y+250,60,"#fff",{w:900,ls:4});g.fillStyle="rgba(232,199,106,.6)";g.fillRect(X+76,Y+290,110,4);fit(IMG.badge,X+130,Y+390,120,120);flag(X+70,Y+490,120);
+  g.save();const nb=g.createLinearGradient(0,Y+780,0,Y+CH);nb.addColorStop(0,"rgba(0,0,0,0)");nb.addColorStop(.35,"rgba(0,0,0,.9)");nb.addColorStop(1,"#000");g.fillStyle=nb;rr(X+8,Y+760,CW-16,CH-768,36);g.fill();g.restore();
+  t(P.name.toUpperCase(),X+CW/2,Y+900,96,"#fff",{a:"center",w:900,maxW:700,ls:2});t(P.nation+"  ·  "+P.club.toUpperCase(),X+CW/2,Y+975,34,"#e8c76a",{a:"center",ls:5});
+  details(1260,{chipBg:"rgba(232,199,106,.12)",chipLine:"#b8892f",chipText:"#e8c76a",mute:"rgba(255,255,255,.4)"})},
+ // 3 Club colours: Tottenham navy, big watermark badge, the player breaking out of the frame
+ 3(){g.fillStyle="#0b1230";g.fillRect(0,0,W,H);t("3 · CLUB COLOURS",540,1860,34,"#9fb4ff",{a:"center",ls:8});
+  const X=130,Y=300,CW=820,CH=900;g.save();rr(X,Y,CW,CH,50);const gr=g.createLinearGradient(X,Y,X+CW,Y+CH);gr.addColorStop(0,"#1b2a6b");gr.addColorStop(1,"#0a1034");g.fillStyle=gr;g.fill();g.save();g.clip();fit(IMG.badge,X+CW-260,Y+CH/2+40,640,640,{al:.14});
+  for(let i=0;i<9;i++){g.fillStyle=i%2?"rgba(255,255,255,.03)":"rgba(255,255,255,0)";g.fillRect(X+i*100,Y,50,CH)}g.restore();g.strokeStyle="#fff";g.lineWidth=7;g.stroke();g.restore();
+  person(X+CW/2+70,Y+CH-150,1000,{shadow:"rgba(0,0,0,.6)",blur:50});
+  g.save();g.fillStyle="#fff";g.beginPath();g.arc(X+110,Y+110,92,0,7);g.fill();g.restore();t(P.rating.toFixed(1),X+110,Y+112,80,"#0b1230",{a:"center",w:900});
+  t(P.pos,X+110,Y+230,48,"#fff",{a:"center",w:900,ls:3});fit(IMG.badge,X+110,Y+340,110,110);flag(X+50,Y+430,120);
+  g.save();g.fillStyle="#fff";rr(X,Y+CH-170,CW,170,[0,0,50,50]);g.fill();g.restore();t(P.name.toUpperCase(),X+CW/2,Y+CH-105,84,"#0b1230",{a:"center",w:900,maxW:740});t(P.nation+"  ·  "+P.club.toUpperCase(),X+CW/2,Y+CH-40,30,"#3a4a8c",{a:"center",ls:5});
+  details(1270,{chipBg:"rgba(159,180,255,.15)",chipLine:"#9fb4ff",chipText:"#dbe4ff",mute:"rgba(255,255,255,.4)"})},
+ // 4 Clean white: the FotMob look
+ 4(){const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#dcebe2");bg.addColorStop(1,"#f3f7f4");g.fillStyle=bg;g.fillRect(0,0,W,H);t("4 · CLEAN WHITE",540,1860,34,"#1f9d55",{a:"center",ls:8});
+  const X=130,Y=170,CW=820,CH=1000;g.save();g.shadowColor="rgba(20,60,40,.25)";g.shadowBlur=50;g.fillStyle="#fff";rr(X,Y,CW,CH,56);g.fill();g.restore();
+  g.save();rr(X+30,Y+30,CW-60,560,36);const pg=g.createLinearGradient(0,Y+30,0,Y+590);pg.addColorStop(0,"#34a860");pg.addColorStop(1,"#2a8f50");g.fillStyle=pg;g.fill();g.clip();g.strokeStyle="rgba(255,255,255,.2)";g.lineWidth=4;g.beginPath();g.arc(X+CW/2,Y+590,160,0,7);g.stroke();person(X+CW/2,Y+30+560+90,740);g.restore();
+  g.save();g.fillStyle="#6bd68f";rr(X+CW-250,Y+60,200,100,50);g.fill();g.restore();t(P.rating.toFixed(1),X+CW-150,Y+112,70,"#0e1a14",{a:"center",w:900});
+  t(P.name,X+50,Y+680,92,"#0e1a14",{w:900,maxW:720});fit(IMG.badge,X+85,Y+790,90,90);t(P.club,X+160,Y+790,40,"#5f6b64");flag(X+50,Y+870,100);t(P.nation+"  ·  "+P.pos,X+175,Y+897,38,"#5f6b64");
+  details(1250,{chipBg:"#e8f6ee",chipLine:"#1f9d55",chipText:"#14703b",mute:"#7a867f"})},
+ // 5 Neon blue: team-of-the-week trim, glow, the player breaks out of the top
+ 5(){g.fillStyle="#04060f";g.fillRect(0,0,W,H);const rg=g.createRadialGradient(540,700,50,540,700,900);rg.addColorStop(0,"#0b2a5c");rg.addColorStop(1,"#04060f");g.fillStyle=rg;g.fillRect(0,0,W,H);t("5 · NEON BLUE",540,1860,34,"#59d6ff",{a:"center",ls:8});
+  const X=150,Y=330,CW=780,CH=880;g.save();g.shadowColor="#2fb8ff";g.shadowBlur=40;g.strokeStyle="#59d6ff";g.lineWidth=6;rr(X,Y,CW,CH,40);const gg=g.createLinearGradient(X,Y,X,Y+CH);gg.addColorStop(0,"#0c2c63");gg.addColorStop(1,"#050c22");g.fillStyle=gg;g.fill();g.stroke();g.restore();
+  g.save();rr(X,Y,CW,CH,40);g.clip();g.strokeStyle="rgba(89,214,255,.13)";g.lineWidth=2;for(let i=-10;i<24;i++){g.beginPath();g.moveTo(X+i*60,Y);g.lineTo(X+i*60+400,Y+CH);g.stroke()}g.restore();
+  person(X+CW/2+130,Y+CH-160,980,{shadow:"rgba(47,184,255,.55)",blur:60});
+  g.save();const nb=g.createLinearGradient(0,Y+CH-300,0,Y+CH);nb.addColorStop(0,"rgba(4,10,30,0)");nb.addColorStop(.5,"rgba(4,10,30,.92)");nb.addColorStop(1,"#040a1e");g.fillStyle=nb;rr(X+4,Y+CH-300,CW-8,296,[0,0,36,36]);g.fill();g.restore();
+  t(P.rating.toFixed(1),X+60,Y+120,150,"#59d6ff",{w:900});t(P.pos,X+66,Y+232,52,"#fff",{w:900,ls:3});fit(IMG.badge,X+110,Y+330,110,110);flag(X+56,Y+420,110);
+  g.save();g.fillStyle="#59d6ff";rr(X+CW/2-150,Y+CH+22,300,50,14);g.fill();g.restore();t("★ TEAM OF THE WEEK",X+CW/2,Y+CH+47,22,"#04101f",{a:"center",w:900,ls:2});
+  t(P.name.toUpperCase(),X+CW/2,Y+CH-120,90,"#fff",{a:"center",w:900,maxW:700});t(P.nation+"  ·  "+P.club.toUpperCase(),X+CW/2,Y+CH-50,30,"#59d6ff",{a:"center",ls:5});
+  details(1330,{chipBg:"rgba(89,214,255,.12)",chipLine:"#59d6ff",chipText:"#bfeeff",mute:"rgba(255,255,255,.4)"})}};
+window.drawDesign=n=>{g.clearRect(0,0,W,H);DESIGNS[n]()};
+</script></body></html>
