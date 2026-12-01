@@ -101,7 +101,7 @@ export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook;
               <li className="kh-cell kh-cell-main">
                 <Link href={MAIN_GAME.href} className="kh-tile" prefetch={false}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <span className="kh-tile-art"><img src="/home/site/hero-player.webp" width={750} height={709} alt="" loading="lazy" decoding="async" /></span>
+                  <span className="kh-tile-art"><img src="/home/site/rtgb-icon.webp" width={600} height={600} alt="" loading="lazy" decoding="async" /></span>
                   <span className="kh-tile-text">
                     <span className="kh-tile-name">Golden Ball</span>
                     <span className="kh-tile-line">Your football career</span>
@@ -165,7 +165,7 @@ export function AllGames({ paused = false }: { paused?: boolean } = {}) {
           <li className="kh-cell kh-cell-main">
             <Link href={MAIN_GAME.href} className="kh-tile" prefetch={false}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <span className="kh-tile-art"><img src="/home/site/hero-player.webp" width={750} height={709} alt="" decoding="async" /></span>
+              <span className="kh-tile-art"><img src="/home/site/rtgb-icon.webp" width={600} height={600} alt="" decoding="async" /></span>
               <span className="kh-tile-text"><span className="kh-tile-name">Golden Ball</span></span>
             </Link>
           </li>
