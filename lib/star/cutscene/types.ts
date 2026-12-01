@@ -33,7 +33,13 @@ export type Vec3 = [number, number, number];
 /** Where it happens. Each has a builder (locations3d.ts) and named marks (presets/locations.ts). */
 export type LocationId =
   | "office" | "tunnel" | "pitch" | "dressing-room" | "awards-stage"
-  | "press-room" | "training-ground" | "airport" | "garden";
+  | "press-room" | "training-ground" | "airport" | "garden"
+  // the story sets (job I, 28 Nov 2026): a car on the road, the lounge at home, the canteen, the pub
+  // corner, and the street outside the ground (the parade and the statue)
+  | "car" | "lounge" | "canteen" | "pub" | "street"
+  // the transition clips (lib/star/transitions, 28 Nov 2026): your drive by the garden gate, your bay at the
+  // training compound, your house's front door and hallway (set.options: car, tier)
+  | "driveway" | "car-bay" | "front-door";
 
 /** Time of day and feeling: sky, sun, grade (presets/moods.ts). */
 export type MoodId =
@@ -67,6 +73,12 @@ export interface ActorLook {
   people?: import("../people/presets").PersonLookResult | null;
   /** How finely his drawn face is painted (0 … 1; a seated crowd in the back rows is drawn at less). */
   detail?: number;
+  /**
+   * Dressed by the places' own wearer (home3d/wear.ts buildWearer: what you wear there, cloth, your watch,
+   * cap and shades, your barber's cut through toonYou). Given by the screen (DirectorOptions.youWear), never
+   * written in a script: the transition clips (lib/star/transitions) are you exactly as the place draws you.
+   */
+  wear?: unknown;
 }
 
 export interface CastMember {
@@ -86,7 +98,11 @@ export interface CastMember {
 export type PropKind =
   | "pen" | "contract" | "shirt" | "trophy-cup" | "trophy-league" | "mic" | "mic-stand"
   | "phone" | "scarf" | "ball" | "champagne" | "camera" | "medal" | "boots" | "bag"
-  | "flag" | "corner-flag" | "clipboard" | "water-bottle" | "armband" | "award-statue" | "chair";
+  | "flag" | "corner-flag" | "clipboard" | "water-bottle" | "armband" | "award-statue" | "chair"
+  // story props (job I): a parked car, the open-top bus, a statue on its plinth and the sheet over it, a framed shirt, a mug
+  | "car" | "bus" | "statue" | "sheet" | "frame" | "mug" | "watch"
+  // the transition clips: your real car (label = its drive3d id), its driver's door on its hinge, your house's front door (label = the tier)
+  | "car-door" | "house-door";
 
 export interface PropSpec {
   id: string;
@@ -102,6 +118,11 @@ export interface PropSpec {
   number?: number | null;
   label?: string;
   scale?: number;
+  /** A trophy (trophy-cup / trophy-league / award-statue) drawn as one of Knowitball's own designs
+   *  (home3d/trophyGeo.ts: "cup", "jug", "ball", "globe", "boot", "plaque", "star") in its metal, never a real one's
+   *  shape. The main menu's held trophy (Harry, 28 Nov 2026). Unset: the prop's older built-in shape. */
+  design?: "cup" | "jug" | "ball" | "globe" | "boot" | "plaque" | "star";
+  metal?: "gold" | "silver";
   when?: Cond;
 }
 
@@ -306,6 +327,9 @@ export interface CameraTrack extends TrackBase {
   blend?: number;
   /** A label for the shot (the dev page shows it). */
   name?: string;
+  /** A shot handed over from a live talk (handover.ts): [seconds it had already run, its whole length],
+   *  so its move (a push) carries on from where it was instead of starting again. */
+  played?: [number, number];
 }
 
 export interface TransitionTrack extends TrackBase { type: "transition"; kind: "fade-in" | "fade-out" | "dip-black" | "dip-white" | "flash"; dur: number; color?: string }
@@ -381,7 +405,15 @@ export interface CareerContext {
 export type EventKind =
   | "signed" | "scored" | "won-trophy" | "injured" | "dropped" | "sacked"
   | "record-broken" | "transfer-request" | "rivalry" | "debut" | "walkout"
-  | "press-conference" | "award" | "promoted" | "relegated" | "retired" | "arrival" | "mentor-advice";
+  | "press-conference" | "award" | "promoted" | "relegated" | "retired" | "arrival" | "mentor-advice"
+  // the everyday story scenes (job I, 28 Nov 2026; storyBeats.ts): the drive on the phone, the car park,
+  // the dressing room, the sofa, the canteen, the tunnel, the physio room, the doorstep, the kit room,
+  // the touchline, the park, the pub, a quiet moment
+  | "story-drive" | "story-car-park" | "story-dressing-room" | "story-sofa" | "story-canteen" | "story-tunnel"
+  | "story-physio" | "story-doorstep" | "story-kit-room" | "story-bench" | "story-park" | "story-pub" | "story-quiet"
+  | "story-hand-over" | "story-handshake"
+  // the big story scenes (unlocks.ts cs-*)
+  | "anthem" | "legend-handshake" | "number-retired" | "testimonial-walkout" | "guard-of-honour" | "trophy-parade" | "statue-unveiling";
 
 export type Emotion =
   | "joy" | "pride" | "relief" | "defiance" | "anger" | "sadness" | "shock"
@@ -407,7 +439,13 @@ export interface StoryEvent {
   /** Recent history: a streak, a drought, "first", "last" … */
   history?: { streak?: number; drought?: number; first?: boolean; last?: boolean; previousClub?: string };
   /** Details: minute, score, the trophy, the record's name, the injury … */
-  detail?: { minute?: number; score?: string; trophy?: CareerContext["trophy"]; record?: string; injury?: string; fee?: string; opponent?: string; question?: string; answer?: string };
+  detail?: { minute?: number; score?: string; trophy?: CareerContext["trophy"]; record?: string; injury?: string; fee?: string; opponent?: string; question?: string; answer?: string;
+    /** A story scene's lines (the call, the text, the talk), in order; `who` is the name shown as the speaker. */
+    lines?: { who: string; text: string }[];
+    /** A story scene's other person: the role the people presets cast (the kit man is a "mentor", a pal a "teammate"). */
+    otherRole?: Role;
+    /** A caption for the place and time ("Thursday · 8:40"). */
+    where?: string };
   /** Time of day if known (a night match). */
   night?: boolean;
   career?: CareerContext;
@@ -447,6 +485,8 @@ export interface CutsceneActor {
   /** Clip names this body can play. */
   clips(): string[];
   clipDuration(name: string): number;
+  /** A walk or run's own ground speed on this body (m/s at its natural rate; three3d/stride.ts), when measured. */
+  groundSpeed?(name: string): number | undefined;
   /** Bind pose, every weight to 0. */
   beginFrame(): void;
   /** [clip, time, weight][] — sampled now (no internal clock). */

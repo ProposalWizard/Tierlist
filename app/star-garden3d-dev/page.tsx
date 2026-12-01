@@ -23,7 +23,10 @@ import { setToonYou, type ToonHead } from "@/lib/star/style3d/toon/bodies";
 if (typeof window !== "undefined") {
   const h = new URLSearchParams(window.location.search).get("head");
   setToonYou({ name: "Player", ...(h && /^h[1-6]$/.test(h) ? { head: h as ToonHead } : {}) });
+  // ?extras=shades,cap-l4: the sunglasses and cap designs the shop does not sell yet, put on (lib/star/wearables.ts)
+  setTryOn((new URLSearchParams(window.location.search).get("extras") ?? "").split(",").filter(Boolean));
 }
+import { setTryOn } from "@/lib/star/wearables";
 import Casino3D from "@/components/star/Casino3D";
 import Casino from "@/components/star/Casino";
 import TrainingPitchScreen from "@/components/star/TrainingPitchScreen";
@@ -68,7 +71,9 @@ function Garden3DTest() {
         const it = LIFESTYLE_LEVELS.find((l) => baseIdOf(l) === base && (l.level ?? 1) === level) ?? LIFESTYLE_LEVELS.find((l) => baseIdOf(l) === base);
         return it ? [{ ...it }] : [];
       };
-      c.ownedItems = [...own("house-2", 3), ...own("stable", 4), ...own("car-3", 5), ...own("suv", 3), ...own("classic", 3)];
+      // and a watch and a chain from the Style shop (worn in the garden, lib/star/wearables.ts; ?wear=0: none)
+      const wear = params.get("wear") === "0" ? [] : [...own("rolex", 4), ...own("silver", 3), ...own("cap", 3), ...own("shades", 2)];
+      c.ownedItems = [...own("house-2", 3), ...own("stable", 4), ...own("car-3", 5), ...own("suv", 3), ...own("classic", 3), ...wear];
     } else {
       c.trophies = [];
       c.horse = null;
@@ -106,14 +111,14 @@ function Garden3DTest() {
   const bare = params.get("bare") === "1" || params.get("film") === "1";
   const garden = (
     <Garden3D key={`${key}-${sky}-${full}-${arrive}`} career={career} sky={sky} arrive={arrive} where="test" embedded={!bare}
-      onBack={() => router.push("/admin/star/g/places3d")} onShop={() => router.push("/star-shop3d-dev?door=1")} onCasino={() => setPlace("casino")} onTraining={() => setPlace("training")} onHouse={() => router.push("/star-home3d-dev")} />
+      onBack={() => router.push("/admin/star/g/places3d")} onShop={() => router.push("/star-shop3d-dev?door=1")} onCasino={() => setPlace("casino")} onTraining={() => setPlace("training")} onHouse={() => router.push("/star-home3d-dev")} onStreet={() => router.push("/star-street-dev")} />
   );
   if (bare) {
     // full screen, as before (?bare=1, and the film tools' ?film=1)
     return (
       <>
         {garden}
-        <div style={{ position: "fixed", top: 58, left: 12, zIndex: 90, display: "flex", gap: 6, flexWrap: "wrap" }}>
+        <div style={{ position: "fixed", top: 58, left: 12, right: 62 /* clear of the first-person eye (ViewToggle3D) */, zIndex: 90, display: "flex", gap: 6, flexWrap: "wrap" }}>
           {(["day", "sunset", "night"] as Sky[]).map((s) => (
             <button key={s} onClick={() => setSky(s)} style={{ ...btn, background: sky === s ? "#facc15" : btn.background, color: sky === s ? "#111" : "#fff" }}>{s}</button>
           ))}

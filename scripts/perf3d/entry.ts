@@ -2,6 +2,8 @@
 // worktree) with a render() hook that measures every on-screen frame.
 import * as THREE from "three";
 import { startGarden } from "@/lib/star/garden3d/scene";
+import { COURSE_ROUTE, TRACK_ROUTE } from "@/lib/star/garden3d/levelLayout";
+(window as any).ROUTES = { course: COURSE_ROUTE, track: TRACK_ROUTE };
 import { startShop } from "@/lib/star/shop3d/scene";
 import { startCasino } from "@/lib/star/casino3d/scene";
 import { shopDisplays } from "@/lib/star/shop3d/catalogue";
@@ -80,13 +82,13 @@ const KIT = { shirt: "#c8102e", trim: "#ffffff" };
 (window as any).H = {
   async garden(opts: any = {}) {
     M.t0 = performance.now();
-    const c = await startGarden(stage(), { onNear() {}, onFps() {}, onShopDoor() {} }, {
-      kit: KIT, number: 10, tier: opts.tier ?? 3, stable: 3, horse: { name: "Shergar" },
+    const c = await startGarden(stage(), { onNear() {}, onFps() {}, onShopDoor() {}, onRide(r: any) { (window as any).__rides = [...((window as any).__rides ?? []), r]; } } as any, {
+      kit: KIT, number: 10, tier: opts.tier ?? 3, stable: 3, horse: { name: "Copper Kettle" },
       trophies: [{ name: "Premier League", count: 2, art: null }, { name: "FA Cup", count: 1, art: null }],
       cars: ["/star/shop3d/items/car-1.glb", "/star/shop3d/items/car-suv.glb"],
       sky: opts.sky ?? "day", mates: [4, 7, 9], arrive: "gate",
       player: { look: opts.look ?? "new", skin: "#e0b89a", hair: "#3d2616", hairStyle: "short" },
-    }, { quality: opts.quality ?? "high", fixedStep: 1 / 30 });
+    }, { quality: opts.quality ?? "high", fixedStep: 1 / 30, levels: opts.levels });
     M.ready = performance.now();
     M.ctrl = c;
     return c.stats();
@@ -270,6 +272,54 @@ const KIT = { shirt: "#c8102e", trim: "#ffffff" };
    * localStorage first: "star-look-player-style" old + "star-look-3d-body" human/before for
    * the human or the one body). Lag pass 4: a still of each packed model against the plain one.
    */
+  /**
+   * Garden levels: the ridable horse and the rider on it, alone (lib/star/garden3d/rideHorse.ts), for the
+   * pose and the horse's look. opts: { view: "side"|"back"|"front"|"top"|"three", pose: {...}, speed, clip: "idle"|"walk"|"run"|"jump", t, round }
+   */
+  async rider(opts: any = {}) {
+    M.t0 = performance.now();
+    const el = stage();
+    const { makeRideHorse, carryTack, seatRider, riderCheck, RIDE_POSE } = await import("@/lib/star/garden3d/rideHorse");
+    const { blobCanvas } = await import("@/lib/star/shop3d/textures");
+    const W = el.clientWidth || 390, Hh = el.clientHeight || 844;
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(W, Hh); el.appendChild(renderer.domElement);
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const scene = new THREE.Scene(); scene.background = new THREE.Color("#cfe0ee");
+    scene.add(new THREE.HemisphereLight("#d6e2f0", "#5a4a2a", 1.1));
+    const sun = new THREE.DirectionalLight("#ffd9a8", 2.6); sun.position.set(4, 6, 5); scene.add(sun);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#7ea24b", roughness: 1 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    const loader = await withMeshopt(new GLTFLoader());
+    const [hg, g, anims] = await Promise.all([loader.loadAsync("/star/garden3d/horse.glb"), loadPeople3d(loader as any, "player", "new"), loadPeople3d(loader as any, "anims", "new")]);
+    const blobT = new THREE.CanvasTexture(blobCanvas());
+    const rig = makeRideHorse(THREE, SkeletonUtils, hg, blobT, { round: opts.round !== false });
+    scene.add(rig.root, rig.saddle, rig.reinL, rig.reinR, rig.blob);
+    const clip = opts.clip ?? "idle";
+    for (const a of [rig.idle, rig.walk, rig.run, rig.jump]) a.setEffectiveWeight(0);
+    const act = ({ idle: rig.idle, walk: rig.walk, run: rig.run, jump: rig.jump } as any)[clip];
+    act.setEffectiveWeight(1); act.time = opts.t ?? 0; act.timeScale = 0;
+    rig.mixer.update(0);
+    carryTack(rig);
+    let p: any = null;
+    if (opts.rider !== false) {
+      p = makePerson3d(THREE as any, ((SkeletonUtils as any).default ?? SkeletonUtils) as any, g, anims, { outline: 0.006, you: true });
+      dressPerson3d(THREE as any, p, { skin: "#e0b89a", hair: "#3d2616", kit: KIT, number: null });
+      scene.add(p.root);
+      rig.reinL.visible = rig.reinR.visible = true;
+      seatRider(THREE, p, rig, 0, opts.lean ?? 0, { ...RIDE_POSE, ...(opts.pose ?? {}) });
+    }
+    const cams: Record<string, [number[], number[]]> = {
+      side: [[3.6, 1.5, 0.2], [0, 1.25, 0.15]], left: [[-3.6, 1.5, 0.2], [0, 1.25, 0.15]], back: [[0.3, 1.9, -4.2], [0, 1.3, 0.2]], front: [[0.4, 1.7, 4.2], [0, 1.3, 0]], top: [[0.01, 5.5, 0.3], [0, 1, 0.2]], three: [[3.2, 2.4, 3.2], [0, 1.2, 0.1]],
+      legs: [[1.9, 0.9, 0.5], [0, 1.0, 0.2]],
+    };
+    const [cp, cl] = cams[opts.view ?? "side"];
+    const cam = new THREE.PerspectiveCamera(opts.fov ?? 40, W / Hh, 0.05, 60); cam.position.set(cp[0], cp[1], cp[2]); cam.lookAt(cl[0], cl[1], cl[2]);
+    renderer.render(scene, cam);
+    M.ready = performance.now();
+    (window as any).__rideCheck = p ? riderCheck(THREE, p, rig) : null;
+    M.ctrl = { dispose() { renderer.dispose(); renderer.domElement.remove(); } };
+    return (window as any).__rideCheck;
+  },
   async person(opts: any = {}) {
     M.t0 = performance.now();
     const el = stage();
@@ -342,6 +392,136 @@ const KIT = { shirt: "#c8102e", trim: "#ffffff" };
     M.ready = performance.now();
     M.ctrl = { dispose() { g.dispose(); c.remove(); } };
     return true;
+  },
+  /**
+   * The low-poly tree candidates side by side (lib/star/garden3d/lowPolyTrees.ts): one column per
+   * style, the garden's seven tree kinds at their real sizes, near / middle / far detail rows.
+   * opts: styles ["clump","facet","leafy"], lod (one row), cam [x,y,z], look [x,y,z].
+   */
+  async trees(opts: any = {}) {
+    const LT = await import("@/lib/star/garden3d/lowPolyTrees");
+    const { DRACOLoader } = await import("three/examples/jsm/loaders/DRACOLoader.js");
+    const r = new THREE.WebGLRenderer({ antialias: true });
+    r.setPixelRatio(Math.min(2, devicePixelRatio));
+    r.setSize(innerWidth, innerHeight);
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage().appendChild(r.domElement);
+    const sc = new THREE.Scene();
+    sc.background = new THREE.Color("#bcd8ee");
+    sc.fog = new THREE.Fog("#bcd8ee", 40, 120);
+    sc.add(new THREE.HemisphereLight("#dfefff", "#6b7a4a", 1.1));
+    const sun = new THREE.DirectionalLight("#fff1d6", 2.6);
+    sun.position.set(-14, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, far: 80 });
+    sc.add(sun);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "#7fa050", roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
+    const draco = new DRACOLoader(); draco.setDecoderPath("/star/shop3d/draco/");
+    const loader = new GLTFLoader(); loader.setDRACOLoader(draco); await withMeshopt(loader);
+    const g: any = await new Promise((res, rej) => loader.load("/star/garden3d/props.glb", res, undefined, rej));
+    g.scene.updateMatrixWorld(true);
+    const sizes: Record<string, { h: number; w: number }> = {};
+    for (const top of g.scene.children) {
+      if (!top.name.startsWith("tree_")) continue;
+      const inv = top.matrixWorld.clone().invert(); const bb = new THREE.Box3();
+      top.traverse((o: any) => { if (o.isMesh) { const gg = o.geometry.clone(); gg.applyMatrix4(inv.clone().multiply(o.matrixWorld)); gg.computeBoundingBox(); bb.union(gg.boundingBox!); } });
+      const s = bb.getSize(new THREE.Vector3()); sizes[top.name] = { h: s.y, w: Math.max(s.x, s.z) };
+    }
+    (window as any).__treeSizes = sizes;
+    const kinds: [string, any, string?, string?][] = [["tree_default", "round"], ["tree_oak", "round", "#6e9a3e", "#28501f"], ["tree_detailed", "round", "#8bb556", "#386a2c"], ["tree_fat", "wide"], ["tree_tall", "tall"], ["tree_pine", "pine"], ["tree_pine2", "pine", "#5a8848", "#21472a"]];
+    const styles: string[] = opts.styles ?? ["clump", "facet", "leafy"];
+    const lods: number[] = opts.lods ?? [opts.lod ?? 0];
+    const mat = LT.plantMaterial(THREE);
+    let tris = 0;
+    styles.forEach((style, si) => lods.forEach((lod, li) => kinds.filter((_, i) => !opts.only || opts.only.includes(i)).forEach(([k, shape, light, dark], ki) => {
+      const b = LT.newBin();
+      const sz = sizes[k] ?? { h: 1.6, w: 1.2 };
+      tris += LT.addTree(THREE, b, { h: sz.h, w: sz.w, shape, seed: 101 + ki * 37, style: style as any, lod: lod as any, light, dark });
+      const me = new THREE.Mesh(LT.binGeometry(THREE, b), mat);
+      const s = opts.scale ?? 5;
+      me.scale.setScalar(s);
+      const cols = opts.cols ?? 4;
+      me.position.set((ki % cols - (cols - 1) / 2) * (opts.dx ?? 7) + (si - (styles.length - 1) / 2) * (opts.sx ?? 30), 0, -Math.floor(ki / cols) * (opts.dz ?? 9) - li * (opts.lz ?? 20));
+      me.castShadow = me.receiveShadow = true;
+      sc.add(me);
+      if (opts.bushes) { const bb = LT.newBin(); LT.addBush(THREE, bb, { x: 0, z: 0, s: 0.7, seed: 5 + ki, style: style as any, lod: lod as any }); const bm = new THREE.Mesh(LT.binGeometry(THREE, bb), mat); bm.position.copy(me.position).add(new THREE.Vector3(2.4, 0, 2)); bm.castShadow = bm.receiveShadow = true; sc.add(bm); }
+    })));
+    (window as any).__treeTris = tris;
+    const cam = new THREE.PerspectiveCamera(opts.fov ?? 40, innerWidth / innerHeight, 0.1, 300);
+    cam.position.set(...((opts.cam ?? [0, 9, 34]) as [number, number, number]));
+    cam.lookAt(...((opts.look ?? [0, 4, 0]) as [number, number, number]));
+    r.render(sc, cam);
+    M.ready = performance.now();
+    M.ctrl = { dispose() { r.dispose(); r.domElement.remove(); } };
+    return { sizes, tris };
+  },
+  /**
+   * Textured trees, old vs cheap (lib/star/garden3d/cardTrees.ts): `row` is a list of
+   * "old" (realNature makeTree, 340 sprays) or a number of sprays (or "L0"/"L1"/"L2" for a detail level),
+   * side by side, the same tree (opts.kind: tree_oak … tree_pine2), the garden's sun.
+   */
+  async cardtrees(opts: any = {}) {
+    const RN = await import("@/lib/star/garden3d/realNature");
+    const CT = await import("@/lib/star/garden3d/cardTrees");
+    const r = new THREE.WebGLRenderer({ antialias: true });
+    r.setPixelRatio(Math.min(2, devicePixelRatio));
+    r.setSize(innerWidth, innerHeight);
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage().appendChild(r.domElement);
+    const sc = new THREE.Scene();
+    sc.background = new THREE.Color("#bcd8ee");
+    sc.add(new THREE.HemisphereLight("#dfefff", "#6b7a4a", 1.1));
+    const sun = new THREE.DirectionalLight("#fff1d6", 2.6);
+    sun.position.set(-14, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, far: 80 });
+    sc.add(sun);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: "#7fa050", roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
+    const nature = await RN.loadRealNature(THREE, r);
+    const atlas = await CT.loadCardAtlas(THREE, r);
+    const mat = CT.cardMaterial(THREE, atlas.map, atlas.nrm);
+    const sizes: Record<string, [number, number]> = { tree_oak: [1.226, 0.74], tree_default: [1.708, 0.755], tree_detailed: [1.332, 0.847], tree_fat: [1.15, 0.755], tree_tall: [1.688, 0.461], tree_pine: [1.366, 0.712], tree_pine2: [1.53, 0.392] };
+    const tints: Record<string, string | undefined> = { tree_fat: "#b8d894", tree_tall: "#c8e2a0", tree_oak: "#afcf88" };
+    const kind = opts.kind ?? "tree_oak";
+    const [h, w] = sizes[kind];
+    const pine = kind.includes("pine");
+    const row: any[] = opts.row ?? ["old", 150];
+    const s = opts.scale ?? 5;
+    const out: any = { tris: [] };
+    row.forEach((it, i) => {
+      const x = (i - (row.length - 1) / 2) * (opts.dx ?? 6);
+      let g: any;
+      if (it === "old") {
+        g = new THREE.Group();
+        for (const p of RN.makeTree(THREE, nature, { h, w, pine, seed: opts.seed ?? 101, tint: tints[kind] })) {
+          const m = new THREE.Mesh(p.geometry, p.material);
+          if (p.material.userData?.depth) { m.customDepthMaterial = p.material.userData.depth; }
+          m.castShadow = m.receiveShadow = true; g.add(m);
+        }
+        let t = 0; g.traverse((m: any) => { if (m.isMesh) t += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; });
+        out.tris.push(Math.round(t));
+      } else {
+        const b = CT.newCardBin();
+        const lod = typeof it === "string" ? +it.slice(1) : 0;
+        out.tris.push(CT.addCardTree(THREE, b, { h, w, pine, seed: opts.seed ?? 101, tint: tints[kind], lod: lod as any, cards: typeof it === "number" ? it : undefined }));
+        g = new THREE.Mesh(CT.cardGeometry(THREE, b), mat);
+        g.customDepthMaterial = mat.userData.depth;
+        g.castShadow = g.receiveShadow = true;
+      }
+      g.scale.setScalar(s); g.position.set(x, 0, 0); g.rotation.y = opts.ry ?? 0;
+      sc.add(g);
+    });
+    const cam = new THREE.PerspectiveCamera(opts.fov ?? 45, innerWidth / innerHeight, 0.1, 300);
+    cam.position.set(...((opts.cam ?? [0, 4, 14]) as [number, number, number]));
+    cam.lookAt(...((opts.look ?? [0, 4, 0]) as [number, number, number]));
+    r.render(sc, cam);
+    M.ready = performance.now();
+    M.ctrl = { dispose() { r.dispose(); r.domElement.remove(); } };
+    return out;
   },
   /** Home's idle early download for a place (perf.ts preloadScene), then window.__preloadDone. */
   async preload(scene: string) {

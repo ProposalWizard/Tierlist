@@ -70,7 +70,7 @@ const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 check(tierFromBenchMs(3) === "high" && tierFromBenchMs(10) === "medium" && tierFromBenchMs(40) === "low", "bench ms → tier");
 check(tierHintFromGpu("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))") === "low", "SwiftShader is low");
 check(tierHintFromGpu("Mali-T880") === "low", "old Mali is low");
-check(tierHintFromGpu("Adreno (TM) 740") === "high", "Adreno 740 is high");
+check(tierHintFromGpu("Adreno (TM) 740") === "medium", "Adreno 740 is medium: phone GPUs are never high (27 Nov 2026, the S20 lag; tests/star/recover3d.mts)");
 check(tierHintFromGpu("Apple GPU") === null, "iPhones are left to the benchmark");
 check(tierHintFromGpu("ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001636) Direct3D11 vs_5_0 ps_5_0, D3D11)") === "medium", "laptop AMD chip is medium");
 check(tierHintFromGpu("ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)") === "medium", "Intel UHD is medium");

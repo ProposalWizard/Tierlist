@@ -1,0 +1,339 @@
+{
+ "id": "arc-grass-at-the-rec",
+ "title": "Grass at the Rec",
+ "owner": "groundsman",
+ "summary": "The groundsman who lost his job when the pitch went plastic works for the council now, and he's laid a real grass pitch at the Rec, the best in the county. He wants you to play the first ball on it.",
+ "size": "small",
+ "about": {
+  "who": [
+   "the groundsman"
+  ],
+  "tone": [
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "any",
+  "when": [
+   "ended(arc-the-grass:plastic)"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "groundsman",
+   "pick": "groundsman"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "mid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "his-pitch",
+   "title": "His pitch",
+   "text": "You played the first ball on the groundsman's new grass at the Rec. He mows it in stripes you can see from the bypass."
+  },
+  {
+   "id": "the-plastic-still",
+   "title": "The plastic",
+   "text": "You didn't go to the Rec. The groundsman still asks after the plastic pitch, like it's an old dog."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "gar-1-ask",
+   "title": "The Rec",
+   "stage": "phone",
+   "n": 1,
+   "event": {
+    "id": "arc-gar-1-ask",
+    "title": "The Rec",
+    "category": "life",
+    "place": "home",
+    "size": "small",
+    "rarity": "common",
+    "template": "text-thread",
+    "screen": "telltale",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A text with a photo: grass so flat it looks painted. {groundsman.short}, who went with the old pitch when it went plastic, works for the council now. \"Best in the county. First ball's yours, Sunday, if you want it.\""
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "groundsman",
+       "say": [
+        "\"Bring your old boots. Studs. Proper ones.\""
+       ],
+       "replies": [
+        {
+         "id": "go",
+         "label": "\"I'll bring studs.\"",
+         "tone": "kind",
+         "end": "go"
+        },
+        {
+         "id": "busy",
+         "label": "\"Sunday's tough. Send me a photo.\"",
+         "tone": "calm",
+         "end": "busy"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "go": [
+       {
+        "text": "Sunday, the Rec, forty kids and their dads. You put the first ball through the middle of his stripes and he looks like he might cry.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "go"
+         }
+        }
+       }
+      ],
+      "busy": [
+       {
+        "text": "He sends a photo of a kid taking the first ball. It's a good photo.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "busy"
+         }
+        },
+        "snub": "groundsman"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "The groundsman has laid a new grass pitch at the Rec",
+   "cutscene": "cs-sofa-text"
+  },
+  {
+   "id": "gar-2-later",
+   "title": "The stripes",
+   "stage": "3d",
+   "after": {
+    "beat": "gar-1-ask",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-gar-2-later",
+    "title": "The stripes",
+    "category": "life",
+    "place": "town:rec",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "home:evening",
+      "driving"
+     ]
+    },
+    "setup": [
+     "A season on. You drive past the Rec on the bypass."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Look over.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.path=='go'",
+        "text": "Stripes you can see from the road. A man on a mower in a council jacket waves without looking up.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "played-the-first-ball-at-the-rec",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-pitch"
+        },
+        "cutscene": "cs-handshake",
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
+        }
+       },
+       {
+        "text": "Stripes you can see from the road. You still haven't been.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-plastic-still"
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "stop",
+      "label": "Pull in.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.path=='go'",
+        "text": "He's mowing. He turns the mower off to shake your hand and asks how the plastic's playing.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "groundsman",
+          "tag": "played-the-first-ball-at-the-rec",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-pitch"
+        },
+        "cutscene": "cs-drive-past",
+        "book": {
+         "tag": "first-ball-at-the-rec",
+         "strength": 2
+        }
+       },
+       {
+        "text": "He's mowing. He asks how the plastic's playing, like it's an old dog.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "the-plastic-still"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   },
+   "hint": "A season on, the Rec"
+  },
+  {
+   "id": "grass-at-the-rec-cs-seen",
+   "title": "The new grass",
+   "hint": "The new grass",
+   "after": {
+    "beat": "gar-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-park-walk",
+   "event": {
+    "id": "arc-grass-at-the-rec-cs-seen",
+    "title": "The new grass",
+    "category": "story",
+    "place": "home",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "groundsman",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "The council pitch on a Sunday evening. {groundsman.short} is on his knees at the far end, cutting a straight edge on grass he laid himself."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You walk the length of it. It's better than the club's.",
+        "npc": [
+         {
+          "slot": "groundsman",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "groundsman",
+      "pick": "groundsman"
+     }
+    ]
+   }
+  }
+ ]
+}

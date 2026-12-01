@@ -11,7 +11,9 @@ import { PACKED_APP } from "@/lib/app/packed";
  *
  * A grid of apps inside the same drawn phone (PhoneFrame). Social, Kickabout,
  * League, Fixtures and Messages open INSIDE the phone; Shop, Store, Casino, Owner,
- * Garden, Sponsors and Settings open their real screens. The bar at the
+ * Garden, Sponsors and Settings open their real screens — except on the 3D
+ * phone (`apps`, Harry 27 Nov 2026), where they open inside too
+ * (PhoneApps.tsx), each with "Open full screen" where the real screen is too big. The bar at the
  * bottom of the phone takes you back to the grid.
  *
  * Reskinned in the home screen's look (28 Sep 2026, Harry: "all the pages
@@ -24,7 +26,6 @@ import { PACKED_APP } from "@/lib/app/packed";
  * highlights one after another the way Infinite Highlights does, drawn
  * small enough to fit the phone's screen.
  */
-import { phoneClockLabel } from "@/lib/star/phoneClock";
 import { nextFixtureFor, byFixtureDate } from "@/lib/star/competitions";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
@@ -44,10 +45,13 @@ import MediaFeed from "./MediaFeed";
 import LeagueScreen from "./LeagueScreen";
 import { ScoutPane } from "./MatchWeekPanes";
 import EnginePlay from "./EnginePlay";
+import PhoneAppView, { NATIVE_APPS, type NativeApp, type PhoneAppActions } from "./PhoneApps";
 import ClubBadge from "./ClubBadge";
 import type { ChanceResolved } from "./CanvasMatch";
 import type { HubPhase } from "./HomeHub";
 import { HOME3D_IN_CAREER } from "@/lib/star/home3d/flag";
+import { clockOf, hhmm, longDate, dateOf, todayList } from "@/lib/star/life/clock";
+import { visitsToday } from "@/lib/star/life/dayPlan";
 import { ClubCard, CountUp, RiseIn, Glow, Badge, EmptySlots, glowOf, rgba, useClubTheme } from "./ui";
 
 type AppId = "social" | "kickabout" | "squad" | "fixtures" | "messages" | "appstore" | "scout" | "relationships";
@@ -82,10 +86,15 @@ const SCOUT_APP: App = { id: "scout", label: "Scout report", icon: "🔍", bg: [
  *  career's phone, where the apps it does not start with are added. */
 const APP_STORE_ICON: App = { id: "appstore", label: "App Store", icon: "🅰️", bg: ["#60a5fa", "#1d4ed8"] };
 const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "");
-const appOf = (id: AppId | "relations") => (id === "appstore" ? APP_STORE_ICON : id === "scout" ? SCOUT_APP : APPS.find((a) => a.id === (id === "relationships" ? "relations" : id))!);
+const appOf = (id: AppId | NativeApp | "relations") => (id === "appstore" ? APP_STORE_ICON : id === "scout" ? SCOUT_APP : APPS.find((a) => a.id === (id === "relationships" ? "relations" : id))!);
 
-export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClose, installed, onInstall, isNew, onOpened, hallChase, relations, relationsIntro, fill = false, onPhoneHome, onApp }: {
+export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClose, installed, onInstall, isNew, onOpened, hallChase, relations, relationsIntro, fill = false, onPhoneHome, onApp, apps }: {
   career: CareerState;
+  /** Every app works INSIDE the phone (the 3D phone, Harry 27 Nov 2026: "each app has to work natively
+   *  inside the phone"): Sponsors, Shop, Store, Casino, Owner, Garden, Your house and Settings open on
+   *  the glass (PhoneApps.tsx), with the page's own handlers; a screen too big for the phone has an
+   *  "Open full screen" button. Absent (the flat phone): they leave the phone, as before. */
+  apps?: PhoneAppActions;
   /** The 3D phone test page: the phone fills its box exactly (it sits on the
    *  3D phone's glass, where a measured size would be the bent one). Absent: measured, as before. */
   fill?: boolean;
@@ -118,9 +127,11 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
   onOpened?: (id: string) => void;
 }) {
   const theme = useClubTheme(career);
-  const [app, setApp] = useState<AppId | null>(null);
+  const [app, setApp] = useState<AppId | NativeApp | null>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const dateLabel = phoneClockLabel(career);
+  // the status bar shows the game time (the career clock, lib/star/life/clock.ts; Harry, 27 Nov 2026).
+  // Menus stop the clock: the phone shows the time it was when you picked it up.
+  const dateLabel = hhmm(clockOf(career).m);
 
   // The phone's size: a real phone's shape, but a little wider than the feed's
   // old 390:844 so the apps have room on a small screen.
@@ -173,6 +184,7 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
   const open = (id: AppId | Leave, from?: HTMLElement | null) => {
     if (isNew?.(id)) onOpened?.(id);
     if (id === "relations" && relations) { setApp("relationships"); return; }
+    if (apps && NATIVE_APPS.has(id)) { setApp(id as NativeApp); return; }
     if (!INSIDE.has(id)) return onLeave(id as Leave);
     markSeen(id as AppId);
     // An app opens on the tap's own frame: no zoom out of the icon (Harry,
@@ -218,7 +230,12 @@ export default function PhoneHome({ career, onToggleLike, onVote, onLeave, onClo
                     </AppShell>
                   )}
                   {app === "fixtures" && <Fixtures career={career} glow={theme.glow} />}
-                  {app === "messages" && <Messages msgs={msgs} onOpen={(to) => (to === "scout" ? setApp("scout") : onLeave("sponsors"))} />}
+                  {app === "messages" && <Messages msgs={msgs} onOpen={(to) => (to === "scout" ? setApp("scout") : apps ? setApp("sponsors") : onLeave("sponsors"))} />}
+                  {apps && NATIVE_APPS.has(app) && (
+                    <AppShell app={appOf(app as NativeApp)}>
+                      <PhoneAppView id={app as NativeApp} career={career} act={apps} glow={theme.glow} onFull={(to) => onLeave(to)} onPutDown={onClose} />
+                    </AppShell>
+                  )}
                   {app === "appstore" && <AppStore career={career} onInstall={(id) => onInstall?.(id)} />}
                 </div>
               )}
@@ -296,6 +313,7 @@ function Grid({ career, glow, badges, onOpen, onClose, installed, isNew }: {
   const dock = APPS.filter((a) => DOCK.has(a.id));
   return (
     <div className="flex min-h-0 flex-1 flex-col px-3 pt-2">
+      <TodayWidget career={career} />
       {/* A widget, the way a phone's home screen has one. */}
       {next ? <NextMatchWidget career={career} next={next} /> : (
         <ClubCard glow={glow} className="rounded-[20px] px-3 py-2">
@@ -319,6 +337,38 @@ function Grid({ career, glow, badges, onOpen, onClose, installed, isNew }: {
         ))}
       </div>
       {/* Back (PhoneFrame's nav bar) puts the phone down from here. */}
+    </div>
+  );
+}
+
+/**
+ * The time and the Today and next list (the career clock, lib/star/life/clock.ts; mockup
+ * people-plan/1-clock-and-phone.png): the big time, the date, now, who is coming, when to leave.
+ */
+function TodayWidget({ career }: { career: CareerState }) {
+  const s = clockOf(career);
+  // who is coming round today (lib/star/life/dayPlan.ts), then the match
+  const all = todayList(career, undefined, visitsToday(career, s.d));
+  const rows = all.filter((r) => !r.now).slice(0, 2);
+  const now = all[0];
+  return (
+    <div className="mb-2 px-1" data-phone-today>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[34px] font-black leading-none tracking-tight text-white" style={{ fontVariantNumeric: "tabular-nums" }}>{hhmm(s.m)}</span>
+        <span className="truncate text-[11px] font-bold text-white/70">{longDate(dateOf(career, s.d))}</span>
+      </div>
+      <div className="mt-1.5 rounded-[14px] px-2.5 py-1.5" style={{ background: "rgba(255,255,255,.08)" }}>
+        <div className="text-[8.5px] font-black uppercase tracking-[0.18em] text-amber-300">Today and next</div>
+        {[now, ...rows].map((r, i) => (
+          <div key={i} className="grid gap-2 py-[3px]" style={{ gridTemplateColumns: "50px 1fr", borderTop: i ? "1px solid rgba(255,255,255,.07)" : "none" }}>
+            <span className={`text-[10.5px] font-black ${r.now ? "text-emerald-300" : "text-white/70"}`}>{r.when}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-[11px] font-black text-white">{r.what}</span>
+              {r.sub && <span className="block truncate text-[9.5px] font-semibold text-white/60">{r.sub}</span>}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -14,7 +14,17 @@
   ]
  },
  "start": {
-  "chance": 0.3
+  "chance": 0.0061,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "established",
+  "when": [
+   "age>=22",
+   "age<=29"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
  },
  "needsActivity": "drive",
  "cast": [
@@ -48,6 +58,8 @@
   {
    "id": "lft-1-ask",
    "title": "The bus stop",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-lft-1-ask",
@@ -242,7 +254,8 @@
          "set": {
           "path": "bus"
          }
-        }
+        },
+        "snub": "kid"
        }
       ]
      }
@@ -265,6 +278,7 @@
   {
    "id": "lft-2-test",
    "title": "He passed",
+   "stage": "3d",
    "after": {
     "beat": "lft-1-ask",
     "seasons": [
@@ -309,7 +323,8 @@
         ],
         "arc": {
          "end": "the-car-pool"
-        }
+        },
+        "cutscene": "cs-physio-room"
        },
        {
         "text": "He waves, politely.",
@@ -321,7 +336,8 @@
         ],
         "arc": {
          "end": "the-bus"
-        }
+        },
+        "cutscene": "cs-physio-room"
        }
       ]
      },
@@ -333,15 +349,40 @@
        {
         "if": "arc.path=='lift'",
         "text": "There's a bacon roll on your peg with a note: \"Petrol money, a year late.\"",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kid",
+          "tag": "drove-me-in-every-morning",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-car-pool"
-        }
+        },
+        "cutscene": "cs-park-walk"
        },
        {
         "text": "You hear him laughing in the car park with the young lads.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ],
+        "effects": {
+         "team": 1
+        },
         "arc": {
          "end": "the-bus"
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -359,6 +400,66 @@
     ]
    },
    "hint": "A season on, he's passed his test"
+  },
+  {
+   "id": "the-lift-cs-seen",
+   "title": "The early start",
+   "hint": "The early start",
+   "after": {
+    "beat": "lft-1-ask",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-drive-call",
+   "event": {
+    "id": "arc-the-lift-cs-seen",
+    "title": "The early start",
+    "category": "story",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kid",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Quarter to eight, and {kid.short} is in your passenger seat with a bag on his knee, too nervous to touch the radio."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "Halfway in he starts talking and doesn't stop.",
+        "npc": [
+         {
+          "slot": "kid",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kid",
+      "pick": "squad",
+      "where": [
+       "age<=19"
+      ],
+      "order": "youngest"
+     }
+    ]
+   }
   }
  ]
 }

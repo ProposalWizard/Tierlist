@@ -57,6 +57,8 @@ const TOON_HEAD = `
 uniform sampler2D uMask;
 uniform float uSuit;
 uniform vec3 uSuitCoat, uSuitTrousers, uSuitShirt, uSuitTie, uShoes;
+uniform vec3 uBoot2, uBoot3, uBoot4; // the boot's sole, accent (heel + flash), studs (lib/star/wearables.ts BootLook)
+uniform vec4 uBootK;      // heel on, flash on, the ankle joint's rest z, on (0: one colour, as every boot before 28 Nov 2026)
 uniform vec4 uKit2;       // collar y, shorts low y, sleeve t, -
 uniform vec4 uHairCut;    // people presets (lib/star/people/presets.ts): scalp hair → skin, beard → skin, stubble, scalp pattern (1 waves, 2 cornrows); 0 = as modelled
 uniform sampler2D uBadge;
@@ -366,13 +368,17 @@ ${FI_CANVAS}
     // a person preset's haircut on a head whose hair is modelled in: the scalp shaved or bald, the beard
     // shaved off, or stubble painted on (the hair under the eyes, front half = the beard; the rest = scalp)
     float lowFront = step(r.y, uFaceF.y - 0.03) * step(uNeck.z - 0.01, r.z);
-    float cut = smoothstep(0.02, 0.45, hairM) * mix(uHairCut.x, TN_BEARD_OFF, lowFront);
+    // beard off 2 (your barber's cut, lib/star/barber.ts): the sideburns fade out softly up to the temple, as a
+    // barber blends them, instead of stopping in a hard-edged block by the ear
+    float tnBOff = min(TN_BEARD_OFF, 1.0);
+    if (TN_BEARD_OFF > 1.5) lowFront = max(lowFront, smoothstep(uFaceF.y + 0.02, uFaceF.y - 0.035, r.y) * smoothstep(uNeck.z - 0.04, uNeck.z + 0.005, r.z));
+    float cut = smoothstep(0.02, 0.45, hairM) * mix(uHairCut.x, tnBOff, lowFront);
     // never the brows: a bald or shaved head lost them with its scalp (they are hair in the mask), and a
     // light-skinned bald man's face read bleached, with no features
     cut *= 1.0 - step(uFaceF.y - 0.03, r.y) * step(r.y, uFaceF.y + 0.05) * step(uFaceF.w - 0.075, r.z) * step(abs(r.x), 0.09);
     // the beard's own drawn edge where the mask already says skin (dark lines left round a shaved jaw)
     float lumK = dot(c, vec3(0.2126, 0.7152, 0.0722)) / max(dot(uSkinAvg, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
-    cut = max(cut, TN_BEARD_OFF * lowFront * head * (1.0 - hairM) * smoothstep(0.5, 0.25, lumK) * step(0.025, abs(r.y - uTfMouth.y) + step(0.03, abs(r.x))));
+    cut = max(cut, tnBOff * lowFront * head * (1.0 - hairM) * smoothstep(0.5, 0.25, lumK) * step(0.025, abs(r.y - uTfMouth.y) + step(0.03, abs(r.x))));
     vec3 bare = uSkinTone * 0.75;
     col = mix(col, bare, cut);
     tnSkin = max(tnSkin, cut);
@@ -447,6 +453,18 @@ ${TOON_FACE}
       shirtC = mix(uShirt, uPat2, pat * (1.0 - panel));
     }
     part = shirtC * shirtW + uShorts * shortsW + uSocks * socksW + uBoots * bootW;
+    // the boot's colourway (your shop boots, wearables.ts): sole and studs, a heel counter, a flash down the outside
+    if (uBootK.w > 0.5 && bootW > 0.5) {
+      float bh = r.y, fz = r.z - uBootK.z;
+      float outB = abs(vRestN.x); // both sides of the boot
+      vec3 bc = uBoots;
+      bc = mix(bc, uBoot3, uBootK.x * step(fz, -0.028) * step(0.016, bh) * step(bh, 0.082));
+      float fl = bh - 0.024 - (0.11 - fz) * 0.36;
+      bc = mix(bc, uBoot3, uBootK.y * smoothstep(0.3, 0.55, outB) * step(abs(fl), 0.0095) * step(-0.03, fz) * step(fz, 0.12) * step(0.016, bh));
+      bc = mix(bc, uBoot2, step(bh, 0.017));
+      bc = mix(bc, uBoot4, step(bh, 0.0065));
+      part = mix(part, bc, bootW);
+    }
     // trims: a ring collar round the neck, cuffs (a band and a thin line above it), shorts hem, sock tops
     float nr = length(r.xz - uNeck.xz);
     float trim = shirtW * (1.0 - onArm) * step(uKit2.x - 0.02, r.y) * step(nr, 0.12);
@@ -649,6 +667,8 @@ export function toonUniforms(T: Three, mask: THREE.Texture, kit: { collarY?: num
     uSuit: { value: 0 },
     uSuitCoat: { value: new T.Color("#1f2533") }, uSuitTrousers: { value: new T.Color("#232733") },
     uSuitShirt: { value: new T.Color("#eef0f2") }, uSuitTie: { value: new T.Color("#7a1d2b") }, uShoes: { value: new T.Color("#141416") },
+    uBoot2: { value: new T.Color("#141416") }, uBoot3: { value: new T.Color("#141416") }, uBoot4: { value: new T.Color("#141416") },
+    uBootK: { value: new T.Vector4(0, 0, 0, 0) },
     uKit2: { value: new T.Vector4(kit.collarY ?? neckY - 0.03, kit.shortsLoY ?? 0.65, kit.sleeveT ?? 0.75, 0) },
     uHairCut: { value: new T.Vector4(0, 0, 0, 0) },
     uBadge: { value: blank as THREE.Texture }, uBadgeOn: { value: 1 },

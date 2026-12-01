@@ -1,0 +1,722 @@
+{
+ "id": "arc-the-stub",
+ "title": "The stub",
+ "owner": "legend",
+ "summary": "The club legend keeps a European final ticket stub in his wallet, folded soft. There's an empty shelf in the trophy room, kept for the next big one. Your first European season, he wants the stub to travel with you. Bring it back, he says. A season on, it needs a home.",
+ "size": "big",
+ "about": {
+  "who": [
+   "club legend",
+   "squad"
+  ],
+  "tone": [
+   "proud",
+   "tense",
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.04,
+  "careers": 0.03,
+  "tier": "legendary",
+  "stage": "established",
+  "when": [
+   "club:aston-villa",
+   "europe",
+   "age>=20"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "lad",
+   "pick": "squad",
+   "order": "youngest"
+  }
+ ],
+ "vars": {
+  "stub": "none",
+  "night": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "on-the-shelf",
+   "title": "On the shelf",
+   "text": "The old man's ticket stub sits on the empty shelf in the trophy room, in a little case, waiting for company."
+  },
+  {
+   "id": "in-his-wallet",
+   "title": "In his wallet",
+   "text": "The stub went back in the old man's wallet, where it's been since 1982. He says it's had its trip."
+  },
+  {
+   "id": "lost-and-found",
+   "title": "Lost and found",
+   "text": "You lost the old man's stub on a European night. It came back in the post from a hotel abroad, and he's never let it out of his wallet since."
+  }
+ ],
+ "promises": {
+  "p-stub": {
+   "id": "p-stub",
+   "to": "legend",
+   "text": "Bring his ticket stub back from the away leg",
+   "due": {
+    "weeks": [
+     1,
+     12
+    ]
+   },
+   "keptBy": {
+    "beat": "vs-3-back",
+    "ends": [
+     "back"
+    ]
+   },
+   "dueText": "after the away leg",
+   "kept": {
+    "text": "You said you'd bring his stub back, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 6,
+      "respect": 5
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "brought-my-stub-back",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd bring his stub back.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -10,
+      "respect": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "lost-my-stub",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "vs-1-shelf",
+   "title": "The empty shelf",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-vs-1-shelf",
+    "title": "The empty shelf",
+    "category": "legend",
+    "place": "stadium:trophy-room",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The trophy room, Europe on the fixture list. One shelf is empty, dusted every week. {legend.name} is in front of it with his wallet open. He takes out a ticket stub, folded so many times it's gone soft."
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "legend",
+       "say": [
+        "\"The final. 1982. I kept the stub. It's been in my wallet ever since, every match I've watched.\"{if book('borrowed-tea-towel')} \"I hear the lot up the road lent you a tea towel. I'll do better than a tea towel.\"{/if}",
+        "\"Take it to the away leg. It's never been abroad without me. Bring it back.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll bring it back. Promise.\"",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-stub",
+         "var": {
+          "stub": "carried"
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"I couldn't. It's yours.\"",
+         "tone": "humble",
+         "end": "no",
+         "var": {
+          "stub": "his"
+         }
+        },
+        {
+         "id": "lion",
+         "label": "\"I'll rub the lion on the stairs instead.\"",
+         "tone": "confident",
+         "goto": "s2"
+        },
+        {
+         "id": "quiet",
+         "label": "Look at the empty shelf.",
+         "silent": true,
+         "goto": "s2"
+        }
+       ]
+      },
+      "s2": {
+       "who": "legend",
+       "say": [
+        "\"The captain rubs the lion. Everyone else can do what they like.\" He holds out the stub. \"Go on.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "Take it carefully.",
+         "tone": "kind",
+         "end": "yes",
+         "promise": "p-stub",
+         "var": {
+          "stub": "carried"
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"Keep it with you, where it's safe.\"",
+         "tone": "humble",
+         "end": "no",
+         "var": {
+          "stub": "his"
+         }
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "You put it in your wash bag, inside a sandwich bag, inside a sock. He watches you do it and nods.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "no": [
+       {
+        "text": "\"Fair.\" He folds it back into his wallet. You can see he'd wanted it to go.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-take-my-stub",
+          "strength": 2
+         }
+        ],
+        "unlock": "cs-legend-handshake",
+        "cutscene": "cs-handshake"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "The legend is in the trophy room"
+  },
+  {
+   "id": "vs-2-away",
+   "title": "The away night",
+   "stage": "3d",
+   "n": 2,
+   "after": {
+    "beat": "vs-1-shelf",
+    "weeks": [
+     1,
+     10
+    ]
+   },
+   "event": {
+    "id": "arc-vs-2-away",
+    "title": "The away night",
+    "category": "legend",
+    "place": "away:hotel",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "europe"
+     ]
+    },
+    "setup": [
+     "A European night away. The hotel, then the coach, then a dressing room with a tiled floor and a radiator that clanks.",
+     "{if arc.stub=='carried'}The stub is in your wash bag, in a sock.{/if}{if arc.stub=='his'}You think of the stub in an old man's wallet three countries away.{/if} {lad.short}, the youngest, hasn't spoken all day."
+    ],
+    "choices": [
+     {
+      "id": "touch",
+      "label": "Touch the stub in the tunnel, the way he would.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You hold it through the sock in the tunnel. Stupid. It works, or something does: you play like a man with nothing to lose.",
+        "effects": {
+         "team": 4,
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "touched"
+         }
+        },
+        "book": {
+         "tag": "touched-the-stub",
+         "strength": 3
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "label": "Give {lad.short} the stub to hold for the game.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You tell him what it is. He holds it in his fist through the warm-up. He leaves it in his shorts, and the shorts go in the skip, and the skip goes in the laundry van.",
+        "effects": {
+         "team": 6
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10
+         }
+        ],
+        "arc": {
+         "set": {
+          "night": "lost"
+         }
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     },
+     {
+      "id": "safe",
+      "label": "Leave it in the hotel safe. Not worth the risk.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "It stays in the safe. You think about it all night, which is the opposite of what a lucky charm is for.",
+        "effects": {
+         "team": 1
+        },
+        "arc": {
+         "set": {
+          "night": "safe"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "A European night away"
+  },
+  {
+   "id": "vs-3-back",
+   "title": "Back in his hand",
+   "stage": "3d",
+   "after": {
+    "beat": "vs-2-away",
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-vs-3-back",
+    "title": "Back in his hand",
+    "category": "legend",
+    "place": "stadium:trophy-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Back home. {legend.short} is by the empty shelf, wallet out, waiting."
+    ],
+    "choices": [
+     {
+      "id": "back",
+      "label": "Put it in his hand.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.night=='lost'",
+        "text": "You can't. It's in a laundry van somewhere in Europe. You tell him. He says nothing. Three weeks later it comes back in the post from a hotel, in a plastic wallet, with a note in bad English: \"Your luck.\"",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "found"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "You hand it back in its sandwich bag. He unfolds it, checks the seat number, folds it back. \"It's been further than I have now.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "stub": "back"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "lie",
+      "label": "\"It's in my other bag. Tomorrow.\"",
+      "tone": "lie",
+      "outcomes": [
+       {
+        "text": "Tomorrow comes. Then the week. He stops asking, which is worse.",
+        "effects": {
+         "team": -2
+        },
+        "arc": {
+         "set": {
+          "stub": "lost"
+         }
+        },
+        "promiseBroken": [
+         "p-stub"
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "The old man wants his stub"
+  },
+  {
+   "id": "vs-4-case",
+   "title": "A home for it",
+   "stage": "3d",
+   "n": 3,
+   "after": {
+    "beat": "vs-1-shelf",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-vs-4-case",
+    "title": "A home for it",
+    "category": "legend",
+    "place": "stadium:trophy-room",
+    "size": "big",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. The trophy room's being done up. The empty shelf stays, by order of the chairman. {legend.short} is in front of it with his wallet."
+    ],
+    "choices": [
+     {
+      "id": "shelf",
+      "label": "\"Put the stub on the shelf. For the next one.\"",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.stub=='back' || arc.stub=='his'",
+        "text": "He thinks about it for a long time. Then he gives it to the curator, who puts it in a little glass case on the empty shelf. It looks very small. He says it's waiting for company.",
+        "effects": {
+         "fans": 6,
+         "reputation": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stub-on-the-shelf",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "on-the-shelf"
+        },
+        "book": {
+         "tag": "stub-on-the-shelf",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Checked on the stub. Still lonely up there. Get it some company. {legend.signoff}\""
+         }
+        },
+        "unlock": "museum-case"
+       },
+       {
+        "text": "\"It's been lost once,\" he says. \"It's not going anywhere it can be lost again.\" It stays in his wallet, behind his bus pass.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stub-came-home-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "lost-and-found"
+        }
+       }
+      ]
+     },
+     {
+      "id": "wallet",
+      "label": "\"It belongs in your wallet.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.stub=='back' || arc.stub=='his'",
+        "text": "\"Aye. It's had its trip.\" He folds it back in. He shows it to you before every European night you play for the club after that.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "brought-my-stub-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "in-his-wallet"
+        }
+       },
+       {
+        "text": "He taps his wallet. \"Lost and found. It stays here now.\" He says it kindly, which is the worst part.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stub-came-home-by-post",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "lost-and-found"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   },
+   "hint": "A season on, the trophy room is being done up"
+  },
+  {
+   "id": "the-stub-cs-seen",
+   "title": "The empty shelf",
+   "stage": "3d",
+   "hint": "The empty shelf",
+   "after": {
+    "beat": "vs-1-shelf",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-quiet-moment",
+   "event": {
+    "id": "arc-the-stub-cs-seen",
+    "title": "The empty shelf",
+    "category": "story",
+    "place": "stadium:trophy-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The trophy room on a Monday. Someone has dusted the empty shelf again. {legend.short} is standing in front of it with his cap in his hands."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "You stand next to him for a minute. Neither of you says a thing.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   }
+  }
+ ]
+}

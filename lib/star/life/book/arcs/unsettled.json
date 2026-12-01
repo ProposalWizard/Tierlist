@@ -16,7 +16,17 @@
   ]
  },
  "start": {
-  "chance": 0.25
+  "chance": 0.003,
+  "tier": "common",
+  "stage": "established",
+  "when": [
+   "age>=22",
+   "age<=29"
+  ]
+ },
+ "shape": {
+  "kind": "phone",
+  "ignored": "back-worse"
  },
  "cast": [
   {
@@ -34,7 +44,8 @@
  ],
  "vars": {
   "leak": 0,
-  "gaffer": "none"
+  "gaffer": "none",
+  "deep": "none"
  },
  "clocks": [],
  "ends": [
@@ -54,6 +65,7 @@
   {
    "id": "agl-1-call",
    "title": "Unsettled",
+   "stage": "phone",
    "n": 1,
    "event": {
     "id": "arc-agl-1-call",
@@ -241,11 +253,144 @@
      }
     ]
    },
-   "hint": "Your agent has a plan"
+   "hint": "Your agent has a plan",
+   "cutscene": "cs-drive-call"
+  },
+  {
+   "id": "agl-1d-deep",
+   "title": "The photographer",
+   "stage": "phone",
+   "after": {
+    "beat": "agl-2-office",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "event": {
+    "id": "arc-agl-1d-deep",
+    "title": "The photographer",
+    "category": "agent",
+    "place": "home:street",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "tabloid",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Since the \"unsettled\" story there's been a photographer outside your house, a lad in a hoodie with a long lens, sitting on your neighbour's wall."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "tabloid",
+       "say": [
+        "He waves. He's very young. \"Sorry,\" he mouths."
+       ],
+       "replies": [
+        {
+         "id": "tea",
+         "label": "Take him a cup of tea.",
+         "tone": "kind",
+         "end": "tea"
+        },
+        {
+         "id": "blinds",
+         "label": "Shut the blinds.",
+         "tone": "calm",
+         "end": "blinds"
+        },
+        {
+         "id": "agent",
+         "label": "Ring your agent and shout.",
+         "tone": "fiery",
+         "end": "agent"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "tea": [
+       {
+        "text": "He takes a photo of you holding the tea. It runs with the caption STAR NOT LEAVING: MAKES TEA.",
+        "npc": [
+         {
+          "slot": "tabloid",
+          "bond": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "tabloid",
+          "tag": "made-the-photographer-tea",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "tea"
+         }
+        }
+       }
+      ],
+      "blinds": [
+       {
+        "text": "He's there for three days, then he isn't.",
+        "arc": {
+         "set": {
+          "deep": "blinds"
+         }
+        }
+       }
+      ],
+      "agent": [
+       {
+        "text": "Your agent says it's working. That's worse.",
+        "npc": [
+         {
+          "slot": "agent",
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "deep": "agent"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "tabloid",
+      "pick": "tabloid"
+     }
+    ]
+   },
+   "hint": "There's a photographer outside your house"
   },
   {
    "id": "agl-2-office",
    "title": "Sunday paper",
+   "stage": "screen",
+   "gameScreen": "contract",
    "after": {
     "beat": "agl-1-call",
     "weeks": [
@@ -389,6 +534,7 @@
   {
    "id": "agl-3-summer",
    "title": "The summer",
+   "stage": "phone",
    "after": {
     "beat": "agl-1-call",
     "seasons": [
@@ -414,7 +560,9 @@
      ]
     },
     "setup": [
-     "{tabloid.name} from the {tabloid.outlet} rings you, not your agent. \"Off the record. Did you know your agent was taking a fee from one of the clubs that asked about you? A big one. If you'd moved, he'd have been paid twice.\""
+     "{tabloid.name} from the {tabloid.outlet} rings you, not your agent. \"Off the record. Did you know your agent was taking a fee from one of the clubs that asked about you? A big one. If you'd moved, he'd have been paid twice.\"",
+     "{if arc.deep=='tea'}The photographer with the tea still waves when he sees you.{/if}",
+     "{if arc.deep=='agent'}You still haven't forgiven your agent for the photographer on the wall.{/if}"
     ],
     "choices": [
      {
@@ -445,7 +593,8 @@
         ],
         "arc": {
          "end": "sacked-the-agent"
-        }
+        },
+        "cutscene": "cs-sofa-text"
        }
       ]
      },
@@ -477,7 +626,8 @@
         ],
         "arc": {
          "end": "sacked-the-agent"
-        }
+        },
+        "cutscene": "cs-kit-room"
        },
        {
         "chance": 0.5,
@@ -501,7 +651,8 @@
         ],
         "arc": {
          "end": "kept-him"
-        }
+        },
+        "cutscene": "cs-kit-room"
        }
       ]
      },
@@ -520,7 +671,8 @@
         ],
         "arc": {
          "end": "kept-him"
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

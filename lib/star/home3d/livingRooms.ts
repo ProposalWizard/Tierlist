@@ -30,6 +30,7 @@ import {
 } from "./roomBuild";
 import { viewCanvas } from "./textures";
 import { floorShade } from "./bakeShade";
+import { homeGymOf } from "../gym/homeGym";
 
 export interface RoomFx { on?: (v: boolean) => void; tick?: (dt: number) => void }
 export interface GuestPlan { obj: string; slot?: string }
@@ -275,6 +276,110 @@ function smallPlant(c: Ctx, x: number, y: number, z: number) {
 }
 
 /** A plant from the kit (taller and leafier than the built pot). */
+/**
+ * THE HOME GYM'S WAY IN (Harry, 28 Nov 2026; lib/star/gym/homeGym.ts). A thing whose card has "Start a workout":
+ * the page opens your home gym of this house's level (the club gym's own machines and games). The thing's own
+ * "use" stays what it was (a stretch, a run).
+ */
+function gymWayIn(c: Ctx, o: SmartObject) {
+  const g = homeGymOf(c.R.tier);
+  o.prompt.more = [{ id: "gym", label: "Start a workout" }];
+  o.prompt.lines = [`${g.label}: ${g.kinds.length} exercises, the club gym's own.`, "Same numbers and limits as the club gym."];
+  return o;
+}
+
+/** A folded towel in your club's colours and a water bottle, the home gym room's own (world3d/gymPlace.ts), in a painter's frame. */
+function towelAndBottle(P: ReturnType<typeof painter>, club: string, tx: number, ty: number, tz: number, bx: number, by: number, bz: number) {
+  P.box(0.34, 0.03, 0.24, "#f4f1ea", tx, ty + 0.015, tz);
+  P.box(0.32, 0.03, 0.23, "#ebe6dc", tx + 0.01, ty + 0.045, tz);
+  P.box(0.32, 0.012, 0.05, club, tx + 0.01, ty + 0.066, tz + 0.06);
+  P.cyl(0.036, 0.036, 0.21, "#2f7fd0", bx, by + 0.105, bz, 0, 0, 0, 12);
+  P.cyl(0.024, 0.028, 0.04, "#1d1e22", bx, by + 0.23, bz, 0, 0, 0, 10);
+}
+
+/** A kettlebell standing on the floor (a ball with a handle), in a painter's frame. */
+function kettlebell(P: ReturnType<typeof painter>, r: number, colour: string, x: number, z: number, ry = 0) {
+  P.ball(r, colour, x, r * 0.92, z, 12);
+  P.box(r * 1.3, 0.03, r * 0.9, colour, x, 0.015, z);
+  P.ring(r * 0.62, 0.016, colour, x, r * 1.85 + 0.03, z, 0, ry, 0);
+}
+
+/**
+ * The workout corner of the smaller homes (starter, flat, penthouse, the house's garage), matched to the home gym it
+ * opens (Harry, 28 Nov 2026): a teal mat, and past its far end the kit, all one draw and one little solid you walk round.
+ *   starter, flat: a two-shelf dumbbell stand (two pairs), the folded towel in your club colours on top, a water
+ *     bottle beside it; the flat adds a kettlebell.
+ *   penthouse, house: a three-shelf rack (two pairs on each of two shelves), the towel and the bottle on its top
+ *     shelf, a kettlebell; the penthouse adds a foam roller.
+ * `alongX`: the mat's long side runs along x (else it runs along z and its far end is to the north). `front`: where
+ * you stand for it. Nothing stands on the mat (he stretches there), nothing passes into anything (RUL-3D-005).
+ */
+function homeGymCorner(c: Ctx, x: number, z: number, alongX: boolean, front: XZ, face: XZ) {
+  const { k, env, X: X0 } = c;
+  const X = X0!;
+  const P = painter(k, env);
+  const club = c.inp.kits.home.shirt;
+  const steel = "#26282c", iron = "#151619", chrome = "#c9cdd3";
+  // the mat's own frame: local +x runs to its far end, local z across it
+  P.at(x, z, alongX ? 0 : Math.PI / 2);
+  P.box(1.6, 0.02, 0.7, "#2d6b6b", 0, 0.01, 0);
+  P.box(1.54, 0.004, 0.02, "#3c8383", 0, 0.022, 0.29);
+  /** A dumbbell lying with its handle along local x (the stand's depth), bells of radius r. */
+  const dumbbell = (cx: number, y: number, cz: number, r: number) => {
+    P.cyl(0.014, 0.014, 0.3, chrome, cx, y + r, cz, 0, 0, Math.PI / 2, 8);
+    for (const e2 of [-0.12, 0.12]) P.cyl(r, r, 0.06, iron, cx + e2, y + r, cz, 0, 0, Math.PI / 2, 8);
+  };
+  const big = c.R.tier === "penthouse" || c.R.tier === "house";
+  const kx = 1.03; // the kit's middle, 0.23 m past the mat's far end
+  let box: [number, number, number, number]; // its footprint in the mat's frame: x0, x1, z0, z1
+  if (!big) {
+    // the stand: two side frames (a post and a foot), two shelves, a pair on each, the towel on its top
+    const zs = [-0.26, 0.14], ys = [0.24, 0.5];
+    for (const sz of zs) {
+      P.box(0.04, 0.64, 0.04, steel, kx, 0.32, sz);
+      P.box(0.34, 0.03, 0.05, steel, kx, 0.015, sz);
+    }
+    for (const y of ys) P.box(0.34, 0.025, zs[1] - zs[0] + 0.04, steel, kx, y, (zs[0] + zs[1]) / 2);
+    P.box(0.34, 0.025, zs[1] - zs[0] + 0.04, steel, kx, 0.655, (zs[0] + zs[1]) / 2);
+    for (const [y, r] of [[ys[0] + 0.0125, 0.06], [ys[1] + 0.0125, 0.045]] as [number, number][]) for (const cz of [-0.14, 0.02]) dumbbell(kx, y, cz, r);
+    // the towel on the top shelf, the bottle on the floor beside the stand
+    towelAndBottle(P, club, kx, 0.668, -0.06, kx, 0, 0.3);
+    box = [kx - 0.2, kx + 0.2, -0.32, 0.36];
+    if (c.R.tier === "flat") { kettlebell(P, 0.085, iron, kx - 0.02, -0.44); box[2] = -0.55; }
+  } else {
+    // the rack: two end frames, three shelves; two pairs on each of the lower two, the towel and bottle on the top
+    const z0 = -0.4, z1 = 0.36, ys = [0.2, 0.46, 0.72];
+    for (const sz of [z0, z1]) {
+      P.box(0.05, 0.75, 0.05, steel, kx, 0.375, sz);
+      P.box(0.38, 0.03, 0.06, steel, kx, 0.015, sz);
+    }
+    for (const y of ys) P.box(0.36, 0.025, z1 - z0 + 0.05, steel, kx, y, (z0 + z1) / 2);
+    const cols = [-0.28, -0.1, 0.08, 0.25];
+    cols.forEach((cz, i) => dumbbell(kx, ys[0] + 0.0125, cz, 0.07 - i * 0.004));
+    cols.forEach((cz, i) => dumbbell(kx, ys[1] + 0.0125, cz, 0.05 - i * 0.003));
+    towelAndBottle(P, club, kx, ys[2] + 0.0125, -0.16, kx, ys[2] + 0.0125, 0.2);
+    // a kettlebell on the floor at the rack's end, in your colours
+    kettlebell(P, 0.1, club, kx - 0.02, -0.6);
+    box = [kx - 0.22, kx + 0.22, -0.74, 0.42];
+    if (c.R.tier === "penthouse") {
+      // a foam roller lying along the rack's open side, off the mat
+      P.cyl(0.07, 0.07, 0.42, "#2d6b6b", kx, 0.07, 0.62, Math.PI / 2, 0, 0, 12);
+      box[3] = 0.86;
+    }
+  }
+  P.done({ roughness: 0.6 });
+  // the kit's footprint in the room (a little solid: you walk round it)
+  const cs = [[box[0], box[2]], [box[1], box[2]], [box[0], box[3]], [box[1], box[3]]].map(([u, v]) => (alongX ? [x + u, z + v] : [x + v, z - u]));
+  const xs = cs.map((p) => p[0]), zs = cs.map((p) => p[1]);
+  c.solids.push([Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]);
+  const o = standObject({
+    id: "homegym", kind: "gym", label: homeGymOf(c.R.tier).label, front, face, verb: "Stretch", lines: [],
+    loop: [{ clip: "stretch", or: ["idle"], secs: 6 }], effect: { mood: 1, text: "Loose." }, stay: [6, 6], pickR: 0.9, pickH: 0.6,
+  });
+  o.pick = { at: [x, z], r: 0.9, h: 0.6 };
+  X.things.push(gymWayIn(c, o));
+}
+
 function kitPlant(c: Ctx, x: number, z: number, s = 1) {
   c.solids.push(plant(c.k, c.potM, c.leafM, x, z, { h: 1.3 * s, pot: c.R.tier === "estate" || c.R.tier === "villa" ? "#d8cfc0" : c.R.tier === "penthouse" ? "#2b2b30" : "#c4815a" }));
 }
@@ -355,6 +460,8 @@ export function buildStudio(c: Ctx, h: LivingHooks) {
   F.put("coatRackStanding", 0.25 + 0.0, D2 - 0.35, Math.PI, {});
   artPiece(c, W2 - 0.03, 1.6, D2 - 0.9, -Math.PI / 2, 0.7, 0.9, 7);
   X.guests.push({ obj: "sofa", slot: "s0" });
+  // the workout corner between the bed's foot and the sofa (lib/star/gym/homeGym.ts: the starter's gym)
+  homeGymCorner(c, 0.6, -1.0, true, [0.3, -1.0], [0.3, 2.0]);
   return shell;
 }
 
@@ -365,6 +472,99 @@ function coffeeThing(id: string, front: XZ, face: XZ): SmartObject {
     enter: { clip: "pickup", speed: 1.4 }, loop: [{ clip: "idle", secs: 1.4 }],
     effect: { energy: 1, text: "Fresh coffee. Energy +1" }, stay: [1.4, 1.4], pickR: 0.5,
   });
+}
+
+/**
+ * THE RANGE (villa and estate kitchens, 28 Nov 2026): a range cooker built in the house's own style,
+ * a pan of food on the front burner and a pot behind (the kit's wall cupboard over it, as before); where the chef cooks (houseRoutines.ts "cook" at the
+ * hob). Its fx "hob": the ring under the pan glows and steam rises while someone cooks. Against the north wall,
+ * front to +z, on the kit stove's footprint. One still draw (painter); the ring and the steam
+ * are drawn only while it is on.
+ */
+function rangeCooker(c: Ctx, x: number, nz: number, size: [number, number, number] | null, style: "villa" | "estate"): SmartObject {
+  const { k, env } = c;
+  const { THREE } = k;
+  const [w, , d] = size ?? [0.86, 0.9, 0.6];
+  const zf = nz + d / 2;
+  const top = 0.9;
+  const S = style === "estate"
+    ? { body: "#ebe2cc", trim: "#c9a45c", door: "#e2d7bd", top: "#18191c", ring: "#6b5a3c" }
+    : { body: "#b8bdc3", trim: "#e3e6ea", door: "#1c1f23", top: "#111214", ring: "#3c3f44" };
+  const P = painter(k, env);
+  P.box(w - 0.01, top - 0.04, d, S.body, x, (top - 0.04) / 2, nz);
+  P.box(w + 0.02, 0.04, d + 0.03, S.top, x, top - 0.02, nz + 0.01);
+  if (style === "estate") {
+    // two oven doors side by side, brass rails, a brass bar along the front
+    for (const sx of [-1, 1]) {
+      P.box(w * 0.42, 0.5, 0.02, S.door, x + sx * w * 0.235, 0.4, zf + 0.01);
+      P.box(w * 0.3, 0.022, 0.022, S.trim, x + sx * w * 0.235, 0.6, zf + 0.04);
+    }
+    P.box(w * 0.92, 0.02, 0.02, S.trim, x, top - 0.09, zf + 0.05);
+  } else {
+    P.box(w * 0.82, 0.5, 0.02, S.door, x, 0.41, zf + 0.01);
+    P.box(w * 0.66, 0.022, 0.022, S.trim, x, 0.71, zf + 0.05);
+  }
+  for (let i = 0; i < 5; i++) P.cyl(0.022, 0.022, 0.03, style === "estate" ? S.trim : "#2a2c30", x - w * 0.36 + i * w * 0.18, 0.8, zf + 0.02, Math.PI / 2, 0, 0, 10);
+  // four burners; the pan on the front left, a pot on the back right
+  const bx = w * 0.22, bzF = zf - d * 0.3, bzB = nz - d * 0.18;
+  for (const [rx, rz] of [[-bx, bzF], [bx, bzF], [-bx, bzB], [bx, bzB]] as [number, number][]) P.ring(0.075, 0.006, S.ring, x + rx, top + 0.006, rz, Math.PI / 2);
+  const pan: [number, number, number] = [x - bx, top + 0.035, bzF];
+  P.cyl(0.13, 0.11, 0.05, "#2a2a2d", pan[0], top + 0.03, pan[2], 0, 0, 0, 18);
+  P.cyl(0.112, 0.112, 0.012, "#e2b84e", pan[0], top + 0.05, pan[2], 0, 0, 0, 16);
+  for (const [fx, fz, col] of [[0.04, 0.02, "#d64933"], [-0.05, -0.03, "#7cb342"], [0.0, -0.06, "#d64933"], [-0.03, 0.05, "#7cb342"]] as [number, number, string][]) P.ball(0.018, col, pan[0] + fx, top + 0.06, pan[2] + fz, 6);
+  // the handle out to the left, a little up
+  const handle: [number, number, number] = [pan[0] - 0.13 - 0.15, top + 0.06, pan[2] + 0.02];
+  P.box(0.2, 0.02, 0.028, "#1d1d20", pan[0] - 0.13 - 0.09, top + 0.05, pan[2] + 0.01, 0, 0, 0.12);
+  P.cyl(0.1, 0.1, 0.14, style === "estate" ? "#c9a45c" : "#9aa0a6", x + bx, top + 0.075, bzB, 0, 0, 0, 16);
+  P.cyl(0.104, 0.104, 0.012, "#2a2a2d", x + bx, top + 0.15, bzB, 0, 0, 0, 16);
+  P.done({ roughness: style === "estate" ? 0.5 : 0.35, metalness: style === "estate" ? 0.15 : 0.5 });
+  c.solids.push([x - w / 2, x + w / 2, nz - d / 2, zf + 0.02]);
+  // on while someone cooks: the ring under the pan glows, steam rises off the pan
+  const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.008, 6, 24), k.glowM("#ff5a1e", 2.2));
+  glowRing.rotation.x = Math.PI / 2;
+  glowRing.position.set(pan[0], top + 0.004, pan[2]);
+  glowRing.visible = false;
+  k.add(glowRing);
+  const N = 16;
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const steam = new THREE.Points(geo, new THREE.PointsMaterial({ map: k.glowT, size: 0.16, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, toneMapped: false }));
+  steam.visible = false;
+  steam.frustumCulled = false;
+  k.add(steam);
+  c.keep.add(glowRing); c.keep.add(steam);
+  const life = Array.from({ length: N }, (_, i) => i / N);
+  let on = false, amt = 0;
+  c.X!.fx.hob = {
+    on: (v) => { on = v; },
+    tick: (dt) => {
+      amt += ((on ? 1 : 0) - amt) * Math.min(1, dt * 2);
+      glowRing.visible = steam.visible = amt > 0.02;
+      if (!steam.visible) return;
+      for (let i = 0; i < N; i++) {
+        life[i] = (life[i] + dt / 2.4) % 1;
+        const t = life[i], a = i * 2.4;
+        pos[i * 3] = pan[0] + Math.sin(a + t * 3) * 0.04 * (0.5 + t);
+        pos[i * 3 + 1] = pan[1] + 0.04 + t * 0.55;
+        pos[i * 3 + 2] = pan[2] + Math.cos(a * 1.3 + t * 2) * 0.04 * (0.5 + t);
+        const b = amt * 0.32 * Math.sin(Math.PI * Math.min(1, t * 1.15));
+        col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = b;
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.color.needsUpdate = true;
+    },
+  };
+  // he stands at the pan, close enough to stir it (the hands: npc.ts "cook")
+  const front: XZ = [pan[0] + 0.06, zf + 0.36];
+  const ob = standObject({
+    id: "hob", kind: "counter", label: "Hob", front, face: [pan[0] + 0.06, nz], verb: "Cook something", lines: ["A pan on the go."],
+    loop: [{ clip: "idle", secs: 4, gesture: "cook" }],
+    effect: { text: "Eggs and peppers. Simple, done right." }, stay: [6, 6], pickR: 0.5,
+  });
+  ob.hands = { pan, handle };
+  return ob;
 }
 
 /** The kitchen: a run of units on the north wall under a window, a tall fridge, the island with stools, a table. */
@@ -382,7 +582,11 @@ export function buildKitchen(c: Ctx, _h: LivingHooks) {
   F.put("kitchenCabinetDrawer", xs[0], -D2 + 0.32, 0, { tint });
   F.put("kitchenCabinet", xs[1], nz, 0, { tint });
   F.put("kitchenSink", xs[2], nz, 0, { tint });
-  F.put("kitchenStove", xs[3], nz, 0, { tint });
+  // the villa and the estate: a proper range with a pan on it, where the chef cooks (28 Nov 2026: he used to
+  // "cook" at the coffee machine); the house keeps the kit's stove
+  const grand = R.tier === "estate" || R.tier === "villa";
+  if (grand) X.things.push(rangeCooker(c, xs[3], nz, F.size("kitchenStove"), R.tier === "estate" ? "estate" : "villa"));
+  else F.put("kitchenStove", xs[3], nz, 0, { tint });
   F.put("kitchenCabinet", xs[4], nz, 0, { tint });
   for (const ux of [xs[3], xs[4]]) F.put("kitchenCabinetUpper", ux, -D2 + 0.23, 0, { y: 1.5, solid: false, tint });
   F.put("kitchenCabinetUpper", xs[1], -D2 + 0.23, 0, { y: 1.5, solid: false, tint });
@@ -461,6 +665,8 @@ export function buildBedroom(c: Ctx, h: LivingHooks) {
   if (!hasWard) { framedShirt(k, env, inp.kits.home, "", c.woodM, -W2 + 0.04, 1.65, 0.4, Math.PI / 2); filledShelf(c, -W2 + 0.27, -0.9, Math.PI / 2); }
   else artPiece(c, W2 - 0.03, 1.6, 0.4, -Math.PI / 2, 0.8, 1.0, 9);
   if (R.chandelier) chandelier(k, metalM, H, bx, bz + 1.2);
+  // the flat and the penthouse: the workout corner by the bed's foot (gym/homeGym.ts; the bigger homes have a gym room)
+  if (R.tier === "flat" || R.tier === "penthouse") homeGymCorner(c, 0.7, D2 - 1.2, false, [0.7, D2 - 1.0], [0.7, -D2]);
   return shell;
 }
 
@@ -722,6 +928,8 @@ export function livingFinish(c: Ctx, shell: { metalM: any; glassM: any }) {
   } else if (id === "garage") {
     F.put("trashcan", W2 - 0.35, D2 - 0.35, 0, { s: 0.7 });
     F.put("washer", -W2 + 0.45, D2 - 0.45, Math.PI / 2, {});
+    // the house's garage gym: its way in is a mat by the workbench (gym/homeGym.ts); the villa and estate have a gym room
+    if (c.R.tier === "house") homeGymCorner(c, -3.0, D2 - 0.5, true, [-3.2, D2 - 0.5], [-3.2, -D2]);
   } else if (id === "gym") {
     // the treadmill (east wall, roomBuild buildGym: belt top 0.2 m, its console to the north): run on it
     const tmx = W2 - 0.6, tmz = -D2 + 1.45;
@@ -730,13 +938,27 @@ export function livingFinish(c: Ctx, shell: { metalM: any; glassM: any }) {
       loop: [{ clip: "jog", secs: 6 }], effect: { energy: -1, mood: 1, text: "Sharp. Fitness +1" }, stay: [6, 6], pickR: 0.6, pickH: 1.6,
     }));
     X.things[X.things.length - 1].slots[0].lift = 0.2;
+    gymWayIn(c, X.things[X.things.length - 1]);
     // the mat: stretch
     F.put("rugRectangle", 0.4, D2 - 1.3, 0, { s: 0.55, solid: false, tint: { carpet: "#2a6b6b" } });
     X.things.push(standObject({
       id: "mat", kind: "gym", label: "Stretching mat", front: [0.4, D2 - 1.3], face: [0.4, -D2], verb: "Stretch", lines: ["Loosen the hamstrings."],
       loop: [{ clip: "stretch", or: ["idle"], secs: 6 }], effect: { mood: 1, text: "Loose. Fitness +1" }, stay: [6, 6], pickR: 0.6, pickH: 0.5,
     }));
-    kitPlant(c, W2 - 0.4, D2 - 0.4);
+    gymWayIn(c, X.things[X.things.length - 1]);
+    // behind the mat, against the south wall: the folded towel in your colours, a water bottle and a foam roller,
+    // as in the home gym it opens (the room's dumbbell rack and kettlebells are roomBuild buildGym's). One draw.
+    {
+      const G = painter(k, c.env);
+      const sz = D2 - 0.42;
+      towelAndBottle(G, inp.kits.home.shirt, 0.0, 0, sz, 0.32, 0, sz + 0.04);
+      G.cyl(0.075, 0.075, 0.45, "#2d6b6b", 0.78, 0.075, sz, 0, 0, Math.PI / 2, 12);
+      G.done({ roughness: 0.6 });
+      c.solids.push([-0.22, 1.06, sz - 0.2, D2]);
+    }
+    // the plant on the east wall between the treadmill and the drinks fridge (it stood inside the fridge,
+    // roomBuild buildGym's south-east corner: RUL-3D-005)
+    kitPlant(c, W2 - 0.4, 0.9);
     F.put("speaker", -W2 + 0.3, -D2 + 0.3, Math.PI / 4, {});
     X.guests.push({ obj: "mat" });
   } else if (id === "games") {
