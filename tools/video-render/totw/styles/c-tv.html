@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-ext-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:Mont;src:url(../../../video-factory/assets/montserrat-latin-ext-900-normal.woff2) format("woff2");font-weight:900;unicode-range:U+0100-02AF,U+1E00-1EFF}
+body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d"),cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3);
+const pop=x=>{x=cl(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};const lerp=(a,b,u)=>a+(b-a)*u;
+let D,IM={},T0=2.0,END=4.5,STEP=2.5;
+window.DUR=()=>T0+D.players.length*STEP+END;
+window.setup=async d=>{D=d;STEP=d.step;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
+ for(const p of D.players)if(p.cut)await new Promise(r=>{const i=new Image();i.onload=()=>{IM[p.name]=i;r()};i.onerror=r;i.src="file://"+p.cut})};
+function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+const rc=r=>r>=9?"#ffe28a":r>=8.5?"#8dffb0":"#ffffff";
+const resCol=m=>m.startsWith("WON")?"#1f8f4d":m.startsWith("DREW")?"#7a7f87":"#b3402f";
+// a person: photo cut-out if there is one, else a silhouette. feet at baseY, total height h, centred on x
+function person(p,x,baseY,h,al=1,col="rgba(255,255,255,.2)"){g.save();g.globalAlpha=al;const im=IM[p.name];
+ if(im){const s=h*(p.zoom||1)/im.height,w=im.width*s;g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=24;g.drawImage(im,x-w/2+(p.dx||0),baseY-im.height*s,w,im.height*s)}
+ else{g.fillStyle=col;g.beginPath();g.arc(x,baseY-h*.80,h*.105,0,7);g.fill();g.beginPath();g.roundRect(x-h*.20,baseY-h*.66,h*.40,h*.66,[h*.14,h*.14,0,0]);g.fill()}g.restore()}
+// a round picture (head and shoulders)
+function disc(p,x,y,R,al=1,ring="#fff",bgc="#1d2a24"){g.save();g.globalAlpha=al;g.beginPath();g.arc(x,y,R,0,7);g.fillStyle=bgc;g.fill();g.clip();
+ const im=IM[p.name];if(im){const s=R*2.7/im.width*(p.zoom||1);g.drawImage(im,x-im.width*s/2+(p.dx||0)*.2,y-R*.95,im.width*s,im.height*s)}
+ else{g.fillStyle="rgba(255,255,255,.3)";g.beginPath();g.arc(x,y-R*.22,R*.34,0,7);g.fill();g.beginPath();g.roundRect(x-R*.62,y+R*.2,R*1.24,R,[R*.5,R*.5,0,0]);g.fill()}
+ g.restore();g.save();g.globalAlpha=al;g.strokeStyle=ring;g.lineWidth=5;g.beginPath();g.arc(x,y,R,0,7);g.stroke();g.restore()}
+const phase=tt=>{const n=D.players.length;const k=tt<T0?-1:Math.min(n-1,Math.floor((tt-T0)/STEP));return{n,k,tl:tt-T0-k*STEP,done:tt>=T0+n*STEP,te:tt-T0-n*STEP}};
+
+// STYLE C: TV broadcast. The pitch is seen in perspective, the players stand on it, a lower third gives their game.
+const FAR=470,NEAR=1260;
+const proj=(u,v)=>{const y=lerp(FAR,NEAR,v),half=lerp(330,500,v);return{x:W/2+(u-.5)*2*half,y,s:lerp(.62,1.0,v)}};
+function tvpitch(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#050912");gr.addColorStop(1,"#02040a");g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<10;i++){const v0=i/10,v1=(i+1)/10,a=proj(0,v0),b=proj(1,v0),c2=proj(1,v1),d=proj(0,v1);g.fillStyle=i%2?"#14683a":"#117a41";g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(c2.x,c2.y);g.lineTo(d.x,d.y);g.fill()}
+ g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=4;const poly=(pts)=>{g.beginPath();pts.forEach(([u,v],i)=>{const q=proj(u,v);i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y)});g.stroke()};
+ poly([[0,0],[1,0],[1,1],[0,1],[0,0]]);poly([[0,.5],[1,.5]]);poly([[.28,0],[.28,.16],[.72,.16],[.72,0]]);poly([[.28,1],[.28,.84],[.72,.84],[.72,1]]);
+ g.beginPath();for(let a=0;a<=64;a++){const q=proj(.5+.13*Math.cos(a/64*6.283),.5+.085*Math.sin(a/64*6.283));a?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y)}g.stroke()}
+window.draw=tt=>{const ph=phase(tt);tvpitch();const e=ez(tt/0.6);
+ g.save();g.globalAlpha=e;g.fillStyle="#0b3d91";rr(30,40,1020,150,22);g.fill();g.fillStyle="#ffd24a";g.fillRect(30,40,16,150);g.restore();
+ t(D.title,80,85,28,"#cfe0ff",{ls:6,al:e});t(D.sub,80,140,60,"#fff",{w:900,al:e});t(D.round,1010,140,36,"#ffd24a",{a:"right",w:900,al:e});
+ // players, far ones first so near ones stand in front
+ const idx=[...D.players.keys()].sort((a,b)=>D.players[a].slot[1]-D.players[b].slot[1]);
+ idx.forEach(i=>{const p=D.players[i],tl=tt<T0?-1:tt-T0-i*STEP,q=proj(p.slot[0],lerp(.04,.93,p.slot[1]));
+  if(tl<0){g.save();g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(q.x,q.y,50*q.s,16*q.s,0,0,7);g.fill();g.restore();return}
+  const a=cl(tl/0.15),rise=pop(tl/0.5),h=215*q.s;g.save();g.globalAlpha=a;g.fillStyle="rgba(0,0,0,.35)";g.beginPath();g.ellipse(q.x,q.y,46*q.s,14*q.s,0,0,7);g.fill();g.restore();
+  g.save();g.translate(q.x,q.y);g.scale(rise,rise);g.translate(-q.x,-q.y);person(p,q.x,q.y,h,a,"rgba(255,255,255,.55)");g.restore();
+  g.save();g.globalAlpha=a;g.fillStyle="rgba(5,12,28,.88)";const pw=150*q.s+24;rr(q.x-pw/2,q.y+8,pw,58*q.s+12,10);g.fill();g.fillStyle=p.potw?"#ffd24a":"#2f7bf0";g.fillRect(q.x-pw/2,q.y+8,7,58*q.s+12);g.restore();
+  t(p.name.toUpperCase(),q.x+4,q.y+8+(58*q.s+12)*.34,21*q.s+3,"#fff",{a:"center",w:900,maxW:pw-30,al:a});t(p.rating.toFixed(1),q.x+4,q.y+8+(58*q.s+12)*.72,26*q.s+4,rc(p.rating),{a:"center",w:900,al:a})});
+ // lower third
+ if(ph.k>=0&&!ph.done){const p=D.players[ph.k],tl=ph.tl,al=ez(tl/0.3),sl=ez(tl/0.4);const Y=1430-(1-sl)*-60;
+  g.save();g.globalAlpha=al;g.fillStyle="#0b3d91";rr(30,Y,1020,420,26);g.fill();g.fillStyle="#fff";rr(30,Y,1020,86,26);g.fill();g.restore();
+  t(p.name.toUpperCase(),60,Y+44,50,"#0b2a6b",{w:900,maxW:620,al});t(p.club.toUpperCase()+" · "+p.pos,1020,Y+44,28,"#0b2a6b",{a:"right",w:800,al});
+  g.save();g.globalAlpha=al;g.fillStyle=resCol(p.match);rr(60,Y+112,620,56,12);g.fill();g.restore();t(p.match,370,Y+140,28,"#fff",{a:"center",w:900,maxW:590,al});
+  p.chips.forEach((cc,i)=>{const ca=ez((tl-0.35-i*0.15)/0.3);if(ca<=0)return;t("● "+cc,60,Y+212+i*52,30,"#ffd24a",{w:900,al:ca})});
+  g.save();g.globalAlpha=al;g.fillStyle="#fff";rr(730,Y+104,290,290,24);g.fill();g.restore();t("RATING",875,Y+150,26,"#4a5a7a",{a:"center",ls:5,al});t((p.rating*ez(tl/0.9)).toFixed(1),875,Y+270,120,p.rating>=9?"#c98f00":"#0b2a6b",{a:"center",w:900,al});
+  if(p.potw)t("★ PLAYER OF THE WEEK",60,Y+380,26,"#ffd24a",{w:900,ls:2,al:ez((tl-0.6)/0.4)})}
+ if(ph.done){const ee=ez(ph.te/0.5);g.save();g.globalAlpha=ee;g.fillStyle="#0b3d91";rr(30,1430,1020,420,26);g.fill();g.restore();t("WHO'S MISSING?",W/2,1600,86,"#fff",{a:"center",w:900,al:ee});t(D.source,W/2,1800,22,"#9fb6e8",{a:"center",al:ee})}}
+</script></body></html>
