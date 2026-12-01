@@ -152,6 +152,7 @@ import HousePhone, { phone3dCan, preloadPhone3d, type PhoneGlass } from "@/compo
 import RelationsPage from "@/components/star/RelationsPage";
 import LifeScreen from "@/components/star/LifeScreen";
 import PitchScope from "@/components/star/ui/PitchScope";
+import { wearsOld } from "@/lib/star/screenLooks";
 import SkillsScreen, { TRAINING_ENERGY_COST } from "@/components/star/SkillsScreen";
 import { applyLevelResult, starsOf } from "@/lib/star/trainingLevels";
 import CanvasMatch from "@/components/star/CanvasMatch";
@@ -5550,7 +5551,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
   );
 
   return (
-    <PitchScope on={phase === "skills" && trainingTab === "training"}>
+    <PitchScope on={phase === "skills" && trainingTab === "training" && wearsOld("training")}>
     <DashboardShell
       career={career}
       onExit={handleExit}
