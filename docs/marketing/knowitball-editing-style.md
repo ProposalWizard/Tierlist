@@ -93,3 +93,59 @@ None of the five has a football subject. They set the craft; the football comes 
 - Contact sheet made and looked at: captions legible, nothing outside the safe area, no ugly
   cut-out edges, no wrong names under faces.
 - mp4 under 20 MB, 1080x1920, 30 fps.
+
+## Caption styles (Harry's references, 1 Dec 2026)
+
+Three caption references, decoded frame by frame with `scripts/screen-video/` (`--mode ad`; files
+in git-ignored `.recordings/caption-ref-1..3/`). Sizes are given for a 1080×1920 canvas. "Seen"
+values were read off the frames or the editor panel shown in the video; "est." values were
+measured by eye on the frames, ±15%.
+
+**Defaults:** (a) football-story videos (voiced, busy halftone pictures, like v17b): **CS-1**.
+(b) game trailers (gameplay, little or no voice, HUD on screen): **CS-2**. CS-3 is the fallback for
+long talking-head or dev-log voice-over, where a quiet caption must not fight the face.
+These replace §2's "Montserrat 900 caps" look only when a video is made in that style; §2 stays
+the house default until Harry picks.
+
+### CS-1 · Clean grotesk, one word at a time
+Source: https://vm.tiktok.com/ZN89xrhFn/ (12 s DaVinci Resolve tutorial, 576×1024).
+| Property | Value |
+|---|---|
+| Font | Schibsted Grotesk 700 (seen in the Resolve panel). Google Font. |
+| Size | 91 px (seen: Resolve "Size 91" on a 1080×1920 timeline); letter-spacing −0.035 em (Resolve tracking −35); line-height 0.95 |
+| Emphasis word | Same font 700 at 3× size (≈ 270 px), `mix-blend-mode: exclusion` (seen: "change the blend mode to exclusion"); over bright or UI shots, colour #F8C86C instead (sampled) |
+| Case | lower case, as spoken |
+| Colours | text #FFFFFF; no stroke, no box, no shadow |
+| Position | centre x 540; y 920 (48%) over a talking head; y 500 (26%) when a picture card sits below it |
+| Chunk | 1 word; at most 3 words stacked, left-ragged, for an intro line |
+| Appear | hard cut on the word's first syllable, no tween; the word stays until the next one starts |
+| Emoji | none as text; one drawn icon allowed next to a word (a yellow lightning bolt was seen) |
+| Timing | ≈ 275 ms per word (44 words in 12.1 s of speech) |
+
+### CS-2 · Kinetic two-font, huge orange keyword
+Source: https://vm.tiktok.com/ZN89xMgqu/ (45 s AI-captions ad, 1440×1080).
+| Property | Value |
+|---|---|
+| Keyword font | Anton 400, upper case, letter-spacing 0; cap height 160–700 px (8–36% of 1920; a single short word fills the width, est.) |
+| Other words | Permanent Marker 400 (closest Google Font to the brush marker seen), upper case, 80–96 px (est.) |
+| Colours | keyword #F0A858 (sampled), flashes #F4E6D8 for 2 frames as it lands; marker words #F4EEE6, every 3rd–4th word in #F0A858; no stroke, no box |
+| Depth | keyword drawn BEHIND the subject (cut-out on top, as §2's text-behind rule); 4–8 px gaussian blur on words not yet spoken or already said |
+| Position | keyword centre y 770–1150 (40–60%); marker words on a rising diagonal, y 670–1440 (35–75%), x from 120 to 960 |
+| Chunk | 3–6 words build up, then all clear together on a 6-frame whip blur |
+| Appear | per word: scale 140% → 100% with 0.12 s ease-out, motion blur along travel, rotate ±4° → 0°; settled words drift 1–2 px/frame with the camera |
+| Emoji | none |
+| Timing | ≈ 330 ms per word (134 words in 44.2 s) |
+
+### CS-3 · Soft sans, 1–3 words, fade-in reveal
+Source: https://vm.tiktok.com/ZN899o9pT/ (36 s Submagic ad, 576×1024).
+| Property | Value |
+|---|---|
+| Font | Inter 600 (closest Google Font to the SF-style sans seen); title cards: Bebas Neue 400, ≈ 170 px, white on black, typed letter by letter |
+| Size | ≈ 58 px (3% of 1920, est.); line-height 1.1 |
+| Case | sentence case, as spoken |
+| Colours | text #FFFFFF with `text-shadow: 0 0 12px rgba(255,255,255,.4)`; keyword #E0604A (sampled) with `0 0 14px rgba(224,96,74,.6)`; no stroke, no box |
+| Position | centre x; y 270–540 (14–28%), always above the speaker's head, moved per shot (the tool's panel showed Position Y 45%, X 50%) |
+| Chunk | 1–3 words (panel seen: "Display 2 words") |
+| Appear | karaoke: every word of the chunk is drawn at 35% opacity grey, and each turns full white over 0.15 s as it is said |
+| Emoji | none (the tool's auto-emoji was set to None) |
+| Timing | ≈ 300 ms per word (121 words in 36 s) |
