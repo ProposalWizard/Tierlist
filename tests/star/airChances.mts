@@ -15,6 +15,7 @@
  *     volley bounces from the grass to the top of its bounce.
  *  6. A better finisher scores more of both.
  */
+import { isSwitchedOff } from "../../lib/star/switchedOffKinds";
 import { playPool, authoredPool, setLiveScenarioPool, ruleSetFor } from "../../lib/star/authoredChance";
 import { derivedAirDrawings, airWaitZ, airZOf, headerZFromSpread, AIR_HEIGHT_VARIES, type AirHeighted, AIR_DEPTH, BALL_CLEAR_M, HEADER_Z, VOLLEY_MAX_Z, CROSSER_IN_M } from "../../lib/star/airDrawings";
 import { airContactRead, applyAirborne, VOLLEY_SWEET } from "../../lib/star/airborneChance";
@@ -67,8 +68,13 @@ for (const kind of AIR) {
   setLiveScenarioPool(null);
 }
 
+// 2 and 3 go through the match's own serving, which skips a switched-off kind
+// (lib/star/switchedOffKinds.ts; headers and volleys out since Mikey, 30 Nov
+// 2026). They run again the day the kinds come back on.
+const AIR_ON = AIR.filter((k) => !isSwitchedOff(k));
+if (!AIR_ON.length) console.log("\n2 and 3 skipped: headers and volleys are switched off");
 console.log("\n2. SERVED");
-for (const kind of AIR) {
+for (const kind of AIR_ON) {
   let n = 0, faulty = 0, crosserOn = 0, offPitch = 0;
   for (let s = 1; s <= 300; s++) {
     const m = makeChance({ source: { from: "kind", kind }, rng: mulberry32(s * 977), memory: null });
@@ -85,7 +91,7 @@ for (const kind of AIR) {
 }
 
 console.log("\n3. THE BUILD-UP LOFTS IT TO YOU (Full highlights rebuild On)");
-{
+if (AIR_ON.length) {
   const pool = servedChances({ count: 400, seed: 202 }).filter((c) => AIR.includes(c.sc.kind as "header") && fhrWantsBuildUp(c.sc.kind, c.moment)).slice(0, 40);
   let lofted = 0, byCrosser = 0, arrives = 0, clean = 0, flagged = 0;
   for (const c of pool) {

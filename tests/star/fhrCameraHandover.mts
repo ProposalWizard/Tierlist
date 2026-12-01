@@ -31,7 +31,8 @@ import { fhrBuildUpFor, fhrWantsBuildUp, type FhrBuildUp } from "../../lib/star/
 import { fhrFoulBuildUpFor, fhrWantsFoul } from "../../lib/star/fhr/foulBuildUp";
 import { leadInCamera, leadInEntities, type LeadIn } from "../../lib/star/leadIn";
 import { standBackFor, yourRunupFor, penaltyRunupOf, freeKickRunupOf } from "../../lib/star/runupStyles";
-import type { Scenario, Viewport } from "../../lib/star/canvasEngine";
+import type { Scenario, ScenarioKind, Viewport } from "../../lib/star/canvasEngine";
+import { isSwitchedOff } from "../../lib/star/switchedOffKinds";
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
@@ -95,7 +96,8 @@ for (const cv of CANVASES) {
     check(still.tilt === matchStill(sc0, hw, 20).tilt, `${key}: the chance's angle is not fixed`);
   }
 }
-for (const k of ["one_on_one", "cutback", "long_range", "tight_angle", "header", "volley", "free_kick", "penalty"]) check(kindsSeen.has(k), `no ${k} build-up was checked`);
+// Header and volley are left out while they are switched off (lib/star/switchedOffKinds.ts).
+for (const k of ["one_on_one", "cutback", "long_range", "tight_angle", "header", "volley", "free_kick", "penalty"].filter((k) => !isSwitchedOff(k as ScenarioKind))) check(kindsSeen.has(k), `no ${k} build-up was checked`);
 
 // 3. The framing depends on where the men are — so the chance must be framed on its own spots.
 {

@@ -97,6 +97,9 @@ function SkillsScreenNew({ career, onTrain }: Props) {
 
       <ClubCard glow={glow} className="overflow-hidden">
       {SKILL_LABELS.map(([key, label, icon, desc], n) => {
+        // Headers and volleys are out of the game for now (Mikey, 30 Nov
+        // 2026), so the Aerial drill is not shown at all.
+        if (key === "aerial" && mechanicDef("aerial").paused) return null;
         // A new career's Aerial drill opens with headers and volleys, after
         // game 3 (lib/star/mechanics.ts).
         const shut = key === "aerial" && !mechanicOpen(career, "aerial");

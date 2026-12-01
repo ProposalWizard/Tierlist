@@ -22,7 +22,7 @@ Say "go back to the previous design for the shop" and a session does exactly tha
 
 ## What these files are
 
-- Byte copies of the originals, with only the `import` lines changed to point at
+- Byte copies of the originals, with only the `import` lines changed (and, in `SkillsScreen.tsx`, the one line that hides the paused Aerial drill, merged in from another chat on 1 Dec 2026) to point at
   the shared parts (`../ui`, `../screenKit`, `../ClubBadge` and so on) and at each
   other. Nothing else was edited.
 - They still use the shared parts (`ClubCard`, `PlayerCard`, `PressButton`,
