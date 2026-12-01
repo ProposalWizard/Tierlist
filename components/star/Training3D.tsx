@@ -157,7 +157,7 @@ function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: numbe
         <div className="text-[12px] font-bold normal-case text-sky-50">One of the ready drills below, picked for you.</div>
       </button>
       <div className="flex flex-col gap-2">
-        {DRILLS.map((d) => d.modes && d.status === "ready" ? (
+        {DRILLS.filter((d) => d.status !== "hidden").map((d) => d.modes && d.status === "ready" ? (
           // a drill with modes: the row shows them as its buttons (Wembley: Normal / Doubles)
           <div key={d.id} data-drill={d.id} className="w-full rounded bg-white/10 px-3 py-3 text-left ring-1 ring-white/25">
             <div className="text-[15px] font-black uppercase">{d.name}</div>

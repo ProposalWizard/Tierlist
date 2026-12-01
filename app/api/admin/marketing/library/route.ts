@@ -28,7 +28,7 @@ export async function GET(req: Request) {
   if (listed.error) out.storageError = listed.error;
   let details: Awaited<ReturnType<typeof detailsMap>> = {};
   try { details = await detailsMap(space); } catch (e) { out.error = (e as Error).message; }
-  out.videos = listed.videos.map((v) => ({ key: v.key, file: v.name, size: v.size, uploaded: v.uploaded, source: v.source, details: details[v.key] ?? null }));
+  out.videos = listed.videos.map((v) => ({ key: v.key, file: v.name, size: v.size, uploaded: v.uploaded, source: v.source, cover: v.cover, details: details[v.key] ?? null }));
   // Words saved for a video that is no longer in storage (moved or deleted): listed apart so they are not lost.
   const have = new Set(listed.videos.map((v) => v.key));
   out.orphans = Object.values(details).filter((d) => !have.has(d.video_key)).map((d) => ({ key: d.video_key, details: d }));

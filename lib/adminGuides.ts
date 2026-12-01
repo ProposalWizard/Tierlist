@@ -3628,8 +3628,8 @@ export const ADMIN_GUIDES = {
   },
 
   "/admin/marketing/publish": {
-    title: "Publish",
-    what: "Post a finished video to Instagram, Facebook and YouTube now or at a set time, and see its views, likes and comments. Three sets of accounts, picked at the top: Football and Content are Mikey's own (only his login, PUBLISH_OWNER_EMAIL); Knowitball is the team's (every admin).",
+    title: "Accounts and queue",
+    what: "Connect the Instagram, Facebook and YouTube accounts for each set, and see the post queue with its numbers. The guided way to post a video is the Post tab; this page also posts, the older way. Post a finished video to Instagram, Facebook and YouTube now or at a set time, and see its views, likes and comments. Three sets of accounts, picked at the top: Football and Content are Mikey's own (only his login, PUBLISH_OWNER_EMAIL); Knowitball is the team's (every admin).",
     buttons: [
       { group: "Which accounts", items: [
         ["Football / Content / Knowitball", "Switches the whole page to that set of accounts: its connected logins, its videos, its posts and numbers. Connect buttons connect accounts for the set you are on."],
@@ -3688,13 +3688,13 @@ export const ADMIN_GUIDES = {
         ["Football / Content / Knowitball", "Switches the whole page. Knowitball is the team's Cloudflare storage and is open to every admin. Football and Content are Mikey's own storage and only he sees them."],
       ] },
       { group: "Videos", items: [
-        ["⬆ Upload a video", "Sends a video from this device straight into storage (not through the site), then opens it so you can fill in its words."],
+        ["⬆ Upload a video", "Sends a video from this device straight into storage (not through the site), saves a small cover picture beside it, then opens it so you can fill in its words."],
         ["Needs details (N)", "Shows only the videos that have no saved name and captions yet."],
         ["Search", "Finds videos by name, series or what they are."],
         ["A video card", "Opens that video below: a player and its words."],
       ] },
       { group: "A video's words", items: [
-        ["Post this", "Opens Publish with this video picked and its title, captions and hashtags already filled in."],
+        ["Post this", "Opens the Post page with this video picked and its title, captions and hashtags already filled in."],
         ["Open the video", "Opens the video in its own tab, so you can save it."],
         ["Copy the Facebook caption", "Copies the Facebook caption with its hashtags, to paste when you post to Facebook by hand."],
         ["Name", "What the video is called in the lists. Needed to save."],
@@ -3726,6 +3726,11 @@ export const ADMIN_GUIDES = {
       { group: "Which accounts", items: [
         ["Football / Content / Knowitball", "Switches the page to that set of accounts' posts and lessons."],
       ] },
+      { group: "Panels", items: [
+        ["Needs attention", "Only appears when something needs a person: a post that failed or partly failed, one stuck posting for over an hour, a YouTube video held as private, or a post over a day old with no views. Each line says why."],
+        ["Views by app", "Bars comparing total views on Instagram, Facebook and YouTube."],
+        ["Top posts", "The five posts with the most views, with each app's share."],
+      ] },
       { group: "Totals and posts", items: [
         ["↻ Refresh numbers", "Asks Instagram, Facebook and YouTube for every recent post's numbers right now (about 20 seconds). Without it the site refreshes them by itself every 3 hours for 30 days."],
         ["Newest first / Most views first", "Sorts the list of posts."],
@@ -3744,6 +3749,54 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere. This is for our own marketing videos."],
     needs: ["The Library tables: run supabase/migrations/marketing_library.sql once. Without it the lessons part says the tables are missing; the numbers still work."],
     dev: "app/admin/marketing/results/page.tsx · components/admin/marketing/ResultsPanel.tsx · lib/publish/{library,libdb}.ts · /api/admin/publish?lite=1, /api/admin/publish/tick?fresh=1, /api/admin/marketing/library/lessons",
+  },
+
+  "/admin/marketing/post": {
+    title: "Post",
+    what: "The guided way to post a video: pick it, check the words for each app, choose where it goes and when, send it, then watch every account go live. It uses the same queue and timer as Publish; the words come from the Library.",
+    buttons: [
+      { group: "Which accounts", items: [
+        ["Football / Content / Knowitball", "Switches to that set of accounts and its videos. Starting a switch clears what you were doing."],
+      ] },
+      { group: "1 Video", items: [
+        ["⬆ Upload a video", "Sends a video from this device straight into storage, makes a cover picture, and picks it."],
+        ["Open the Library", "Goes to the Library to add or fix a video's saved words."],
+        ["Search", "Finds videos by name or series."],
+        ["A video card", "Picks that video. It plays in the preview (beside the steps on a computer, under the cards on a phone)."],
+      ] },
+      { group: "2 Words", items: [
+        ["Instagram / Facebook / YouTube / TikTok", "One tab per app, each with its own caption, hashtags and (YouTube and Facebook) title. A tick means that app's caption is filled in. TikTok is copy-only."],
+        ["Title / caption / hashtags", "The words as they will be posted. The counters show characters used and how many hashtags to aim for (Instagram 8 to 10, YouTube 3 to 4, Facebook 3 to 4, TikTok 4 to 5)."],
+        ["Copy caption + hashtags", "Copies that app's caption with its hashtags, for posting by hand."],
+        ["Save these words to the Library", "Saves what is on screen as that video's words, for everyone, so next time they come ready."],
+      ] },
+      { group: "3 Where", items: [
+        ["✓ Posting here / Off", "Switches an app on or off for this post. An app that is not connected shows Connect, which opens Publish to log in."],
+        ["✓ By hand / Off (Facebook by hand)", "Takes Facebook out of the automatic post because an app cannot post to a personal profile. You then get the video and caption to post yourself. Starts on for Football."],
+      ] },
+      { group: "4 When and 5 Send", items: [
+        ["Now / Later", "Now posts within about 5 minutes. Later shows a date and time box."],
+        ["Post now / Schedule post", "Puts the post in the queue."],
+        ["Start again", "Clears everything and goes back to step 1."],
+      ] },
+      { group: "6 Live", items: [
+        ["Each app's status", "Waiting, Processing (Instagram), Live with an open link, or Failed with its reason. The page checks every 10 seconds while the post is on its way."],
+        ["Take it back", "Cancels a post that has not gone out yet. Nothing is posted."],
+        ["Post now", "Posts a scheduled post straight away."],
+        ["Try again", "Retries the apps that failed. Apps that already posted are not posted twice."],
+        ["↻ Check now", "Runs the poster now instead of waiting for the 5-minute timer and re-reads the numbers."],
+        ["Post another video", "Clears the page for the next video."],
+        ["Open the video / Copy the caption / Copy the title", "In the green Facebook box: open the video to save it, then paste the words into Facebook yourself."],
+        ["Copy the TikTok caption", "Copies the TikTok caption to paste into TikTok."],
+      ] },
+    ],
+    saving: [
+      "Nothing is saved until you press Send (the post goes into the queue in the database, table publish_posts) or Save these words to the Library (table marketing_videos).",
+      "Videos and their cover pictures are files in Cloudflare (Mikey's own bucket for Football and Content, the team's bucket for Knowitball).",
+    ],
+    inGame: ["Nowhere. This posts our own marketing videos."],
+    needs: ["At least one connected account for the set you are on (Marketing → Publish: Connect Facebook + Instagram, Connect YouTube), and video storage for that set. The Library tables (supabase/migrations/marketing_library.sql) are needed for saved words."],
+    dev: "app/admin/marketing/post/page.tsx · components/admin/marketing/{PostFlow,VideoThumb,uploadForPublish}.ts(x) · lib/publish/library.ts · /api/admin/publish (GET, POST, ?lite=1), /api/admin/publish/[id] (PATCH), /tick, /play, /cover, /upload (cover_for)",
   },
 
 } satisfies Record<string, AdminGuide>;

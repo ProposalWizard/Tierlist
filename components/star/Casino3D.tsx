@@ -26,6 +26,7 @@
  * casino's doors. If the phone can't run the 3D, the classic casino menu
  * shows instead, so nothing is lost.
  */
+import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import Reload3dPill from "./Reload3d";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
@@ -123,6 +124,8 @@ export default function Casino3D({ career, onBack, backLabel = "Home", onDoor, r
   const doorTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (doorTimer.current) clearTimeout(doorTimer.current); doorTimer.current = null; }, []);
   useEffect(() => {
+    // The browser is drawing 3D the slow way: the classic casino.
+    if (softwareDrawing()) { setStatus("error"); return; }
     let dead = false;
     const el = holder.current;
     if (!el) return;

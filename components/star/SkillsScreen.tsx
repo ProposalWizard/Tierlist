@@ -7,9 +7,20 @@ import { getTuning } from "@/lib/star/tuningStore";
 import { ClubCard, Glow, Pop, Shine, Shake, Burst, FloatText, rgba, tint, useClubTheme } from "./ui";
 import { CardTitle, DeltaBar, useSeen, seenScope } from "./screenKit";
 import { mechanicOpen, mechanicDef } from "@/lib/star/mechanics";
+import { wearsOld } from "@/lib/star/screenLooks";
+import SkillsScreenOld from "./legacy-ui-2026-12/SkillsScreen";
 import LunchCard from "./LunchCard";
 
 /**
+ * TRAINING, IN THE LEAGUE PAGE'S LOOK (Mikey, 1 Dec 2026: "training: concept
+ * A"). The flat green pitch backdrop is gone (page.tsx no longer wraps this
+ * page in PitchScope): it sits on the same stadium as the League. The week's
+ * sessions are a header card like the League's; the six skills are rows of one
+ * glass panel, each keeping its colour, bar, number, stars and the reward
+ * animation. The drills themselves (the level pages) are not changed and stay
+ * green. The page as it was is frozen in legacy-ui-2026-12/SkillsScreen.tsx;
+ * lib/star/screenLooks.ts ("training") flips it back.
+ *
  * TRAINING — one card per skill.
  *
  * Reskinned 28 Sep 2026 to the home screen's look (Harry: "that can
@@ -55,7 +66,12 @@ const SKILL_COLOR: Record<keyof Skills, [string, string]> = {
 const ENERGY_COST = getTuning("energy.trainingCost");
 
 
-export default function SkillsScreen({ career, onTrain, onGym, onDrive, onCareer }: Props) {
+/** The page: the League look, or its frozen original when lib/star/screenLooks.ts says "old". */
+export default function SkillsScreen(props: Props) {
+  return wearsOld("training") ? <SkillsScreenOld {...props} /> : <SkillsScreenNew {...props} />;
+}
+
+function SkillsScreenNew({ career, onTrain, onGym, onDrive, onCareer }: Props) {
   const left = trainingLeft(career);
   const { glow } = useClubTheme(career);
   const scope = seenScope(career);
@@ -65,21 +81,21 @@ export default function SkillsScreen({ career, onTrain, onGym, onDrive, onCareer
   const [noMore, setNoMore] = useState(false);
   return (
     <div className="mt-2 space-y-2">
-      <ClubCard glow={glow} className="relative overflow-hidden p-3 text-center">
-        <CardTitle tone="text-emerald-300">Training</CardTitle>
-        {/* The week's sessions as charge cells, the way energy is shown — no
-            "1 of 2 sessions left" sentence (Harry, 30 Sep 2026: "it should be
-            only seen through energy… it shouldn't just say 1 out of 2 sessions
-            remaining"). The rule is unchanged: 2 a week, back after Saturday. */}
-        <div data-tour="sessions" className="mt-2 flex items-center justify-center gap-2" aria-label={`${left} training session${left === 1 ? "" : "s"} left this week`}>
+      {/* The week's sessions, in the League's header card: charge cells, no "1 of 2" sentence
+          (Harry, 30 Sep 2026: "it should be only seen through energy"). The rule is unchanged:
+          2 a week, back after Saturday. */}
+      <div className="flex items-center justify-between rounded-xl px-3 py-2.5" style={{ background: rgba(glow, 0.28), boxShadow: `inset 0 0 0 1px ${rgba(glow, 0.7)}` }}>
+        <span className="flex items-center gap-2">
+          <span className="text-[17px]">⚡</span>
+          <span className="text-[15px] font-black text-white">Training</span>
+        </span>
+        <div data-tour="sessions" className="flex items-center gap-1.5" aria-label={`${left} training session${left === 1 ? "" : "s"} left this week`}>
           {Array.from({ length: TRAINING_SESSIONS_PER_WEEK }, (_, i) => (
             <SessionCell key={i} full={i < left} />
           ))}
         </div>
-        {/* No "A session: 30 energy · 3 tries · up to ★★★" sentence (Harry,
-            1 Oct 2026, P51: "stop it. Stop this everywhere"). */}
-        {left <= 0 && <div className="mt-2 text-[12px] font-bold text-white">No more sessions this week</div>}
-      </ClubCard>
+      </div>
+      {left <= 0 && <div className="px-1 text-center text-[12px] font-bold text-white">No more sessions this week</div>}
       {noMore && <NoMoreSessions onClose={() => setNoMore(false)} />}
 
       {onGym && <GymCard onOpen={onGym} />}
@@ -90,13 +106,18 @@ export default function SkillsScreen({ career, onTrain, onGym, onDrive, onCareer
           (Harry, 1 Oct 2026, P4, P78): the manager tells you once, in a
           conversation, when you become the taker (lib/star/setPieceTalk.ts). */}
 
-      {SKILL_LABELS.map(([key, label, icon, desc]) => {
+      <ClubCard glow={glow} className="overflow-hidden">
+      {SKILL_LABELS.map(([key, label, icon, desc], n) => {
+        // Headers and volleys are out of the game for now (Mikey, 30 Nov
+        // 2026), so the Aerial drill is not shown at all.
+        if (key === "aerial" && mechanicDef("aerial").paused) return null;
         // A new career's Aerial drill opens with headers and volleys, after
         // game 3 (lib/star/mechanics.ts).
         const shut = key === "aerial" && !mechanicOpen(career, "aerial");
         return (
         <SkillCard
           key={key}
+          first={n === 0}
           skill={key}
           label={label}
           icon={icon}
@@ -104,13 +125,14 @@ export default function SkillsScreen({ career, onTrain, onGym, onDrive, onCareer
           value={career.skills[key]}
           stars={totalStars(starsOf(career, key))}
           canTrain={!shut && career.energy >= ENERGY_COST && career.skills[key] < 100 && left > 0}
-          // Out of sessions, the card still answers a tap — with the pop-up.
+          // Out of sessions, the row still answers a tap — with the pop-up.
           outOfSessions={left <= 0}
           onTrain={() => (shut ? undefined : left <= 0 ? setNoMore(true) : onTrain(key))}
           scope={scope}
         />
         );
       })}
+      </ClubCard>
     </div>
   );
 }
@@ -219,8 +241,8 @@ function NoMoreSessions({ onClose }: { onClose: () => void }) {
   );
 }
 
-function SkillCard({ skill, label, icon, desc, value, stars, canTrain, outOfSessions = false, onTrain, scope }: {
-  skill: keyof Skills; label: string; icon: string; desc: string;
+function SkillCard({ skill, label, icon, desc, value, stars, canTrain, outOfSessions = false, onTrain, scope, first = false }: {
+  first?: boolean; skill: keyof Skills; label: string; icon: string; desc: string;
   value: number; stars: number; canTrain: boolean; outOfSessions?: boolean; onTrain: () => void; scope: string;
 }) {
   const [c1, c2] = SKILL_COLOR[skill];
@@ -236,11 +258,8 @@ function SkillCard({ skill, label, icon, desc, value, stars, canTrain, outOfSess
       disabled={!canTrain && !outOfSessions}
       onClick={onTrain}
       data-tour={`skill-${skill}`}
-      className="kib-press relative block w-full overflow-hidden rounded-2xl p-3 text-left disabled:opacity-60"
-      style={{
-        background: `radial-gradient(120% 140% at 0% 0%, ${rgba(c1, canTrain ? 0.3 : 0.14)} 0%, transparent 55%), var(--sk-card, linear-gradient(180deg, rgba(31,41,55,.92), rgba(12,17,28,.96)))`,
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px ${rgba(c1, canTrain ? 0.32 : 0.14)}, 0 10px 24px -12px rgba(0,0,0,.8)`,
-      }}
+      className={`kib-press relative block w-full overflow-hidden px-3 py-2.5 text-left disabled:opacity-60 ${first ? "" : "border-t border-white/10"}`}
+      style={{ background: canTrain ? `linear-gradient(90deg, ${rgba(c1, 0.16)}, transparent 55%)` : undefined }}
     >
       {reward > 0 && <Shine trigger={reward} />}
       <div className="flex items-center gap-3">
@@ -276,8 +295,8 @@ function SkillCard({ skill, label, icon, desc, value, stars, canTrain, outOfSess
         </div>
       </div>
       {/* The skill out of 100: glides up on a gain, the can's juice on top. */}
-      <div className="mt-2.5">
-        <DeltaBar seen={val} colors={[c1, c2]} className="h-3" label={label.toUpperCase()} />
+      <div className="mt-2">
+        <DeltaBar seen={val} colors={[c1, c2]} className="h-2.5" label={label.toUpperCase()} />
       </div>
     </button>
   );
