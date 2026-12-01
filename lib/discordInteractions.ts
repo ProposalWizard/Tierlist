@@ -86,4 +86,14 @@ export const COMMANDS = [
     name: "code", type: 1, description: "Your place in the Knowitball beta, or use a beta code",
     options: [{ type: 3, name: "code", description: "A beta code to use (optional)", required: false, max_length: 20 }],
   },
+  {
+    name: "join-squad", type: 1, description: "Ask for a shirt in the Fans FC squad (a person checks every name)",
+    options: [
+      { type: 3, name: "name", description: "The name on your shirt (16 characters at most)", required: true, max_length: 16 },
+      {
+        type: 3, name: "position", description: "Where you play", required: true,
+        choices: [{ name: "Goalkeeper", value: "GK" }, { name: "Defender", value: "DEF" }, { name: "Midfielder", value: "MID" }, { name: "Forward", value: "FWD" }],
+      },
+    ],
+  },
 ];

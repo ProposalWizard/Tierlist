@@ -54,7 +54,7 @@ check(/^[0-9a-f]{64}$/.test(DISCORD_PUBLIC_KEY_FALLBACK), "the built-in app key 
   check(e.type === 4 && e.data.flags === 64, "replies are ephemeral (only you see them)");
   check(e.data.allowed_mentions.parse.length === 0, "replies never ping");
   check(JSON.stringify(e).includes('"style":5'), "a link button");
-  check(COMMANDS.map((c) => c.name).join() === "link,code", "two commands: /link and /code");
+  check(COMMANDS.map((c) => c.name).join() === "link,code,join-squad", "three commands: /link, /code and /join-squad (Fans FC)");
   check(COMMANDS[1].options?.[0]?.required === false, "/code's code is optional");
 }
 

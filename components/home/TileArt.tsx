@@ -116,7 +116,29 @@ function Blind() {
   );
 }
 
-const ART: Record<TileId, () => JSX.Element> = { draft: Draft, ttt: TicTacToe, tenable: Tenable, rankings: Rankings, blind: Blind };
+/** Fans FC (Harry, 1 Dec 2026): a drawn crest with a ball, on a grass stripe, with vote ticks around it. */
+function FansFc() {
+  return (
+    <>
+      <rect width="200" height="200" fill="#065f46" />
+      {[0, 2, 4].map((i) => <rect key={i} x="0" y={i * 40} width="200" height="40" fill="#047857" />)}
+      <g fill="#fde047">
+        <path d="M24 40l8 8 14-16" stroke="#fde047" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M154 154l8 8 14-16" stroke="#fde047" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <path d="M100 26l58 18v46c0 38-26 62-58 74-32-12-58-36-58-74V44z" fill="#16a34a" stroke="#fff" strokeWidth="8" strokeLinejoin="round" />
+      <path d="M44 80h112" stroke="#fff" strokeWidth="6" opacity=".55" />
+      <g transform="translate(70 84) scale(1.25)">
+        <circle cx="24" cy="24" r="22" fill="#fff" stroke="#11151c" strokeWidth="3" />
+        <path d="M24 14.5l9 6.6-3.4 10.6H18.4L15 21.1z" fill="#11151c" />
+        <path d="M24 14.5V3M33 21.1l10.4-3.6M29.6 31.7l6.6 9M18.4 31.7l-6.6 9M15 21.1L4.6 17.5" stroke="#11151c" strokeWidth="3" strokeLinecap="round" />
+      </g>
+      <text x="100" y="64" textAnchor="middle" fontFamily={FONT} fontWeight="900" fontSize="20" fill="#fff">FANS FC</text>
+    </>
+  );
+}
+
+const ART: Record<TileId, () => JSX.Element> = { draft: Draft, ttt: TicTacToe, tenable: Tenable, rankings: Rankings, blind: Blind, fansfc: FansFc };
 
 export default function TileArt({ id, className }: { id: TileId; className?: string }) {
   const Art = ART[id];

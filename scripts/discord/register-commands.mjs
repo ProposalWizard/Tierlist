@@ -10,7 +10,7 @@
  * discord.com, so the script sends "proxy-injected" when no token is set; run
  * it there as NODE_USE_ENV_PROXY=1 node scripts/discord/register-commands.mjs
  * (Node's fetch only uses the proxy with that flag). Registered globally on
- * 28 Nov 2026: /link and /code.
+ * 28 Nov 2026: /link and /code. /join-squad (Fans FC) added 1 Dec 2026.
  * Never print or save the token.
  *
  * Safe to run again: PUT replaces the whole list with exactly these commands.
@@ -29,6 +29,16 @@ const COMMANDS = [
   {
     name: "code", type: 1, description: "Your place in the Knowitball beta, or use a beta code",
     options: [{ type: 3, name: "code", description: "A beta code to use (optional)", required: false, max_length: 20 }],
+  },
+  {
+    name: "join-squad", type: 1, description: "Ask for a shirt in the Fans FC squad (a person checks every name)",
+    options: [
+      { type: 3, name: "name", description: "The name on your shirt (16 characters at most)", required: true, max_length: 16 },
+      {
+        type: 3, name: "position", description: "Where you play", required: true,
+        choices: [{ name: "Goalkeeper", value: "GK" }, { name: "Defender", value: "DEF" }, { name: "Midfielder", value: "MID" }, { name: "Forward", value: "FWD" }],
+      },
+    ],
   },
 ];
 

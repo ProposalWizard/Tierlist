@@ -1642,6 +1642,62 @@ export const ADMIN_GUIDES = {
     dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
   },
 
+  "/admin/fans-fc": {
+    title: "Fans FC",
+    what: "Run Fans FC, the club our followers control: each day one vote, one match and one video. Players see it at /fans-fc.",
+    buttons: [
+      { group: "Today", items: [
+        ["▶ Play today's match", "Plays today's match once. It asks first. The score comes from the same sim our career game uses for matches nobody plays, so the squad strength and the opponent's level decide it. Scorers are picked from the approved names. The rest of the league's games that day are played too. The result is final and shows on /fans-fc straight away."],
+        ["Start day N →", "Moves the club to the next day. Only works once today's match is played. Today's vote and result stay on the page as history."],
+      ] },
+      { group: "Vote", items: [
+        ["Question / Options", "Type the day's question and 2 to 6 answers, one per line."],
+        ["+ Add today's vote", "Puts the question on /fans-fc for today. Followers vote in the TikTok comments or a Discord poll; nothing is counted here."],
+        ["(the dots next to each option)", "Pick the option that won."],
+        ["Where it came from", "A short note shown under the vote, e.g. \"TikTok, most-liked comment (4.1k likes)\"."],
+        ["Save winner", "Shows the winner on /fans-fc with a tick."],
+        ["Reopen", "Takes the winner off again."],
+        ["Delete", "Takes the vote off the page (for a typo). It asks first."],
+      ] },
+      { group: "Squad", items: [
+        ["Waiting for a check", "Names followers asked for with /join-squad on Discord. They do NOT show on /fans-fc until someone approves them."],
+        ["No. (box)", "The shirt number. Two approved players can't share one."],
+        ["✓ Approve", "The name shows on /fans-fc at once and can score goals."],
+        ["Save number", "Changes an approved player's shirt number."],
+        ["✕ Remove", "Takes the name off the page at once. It asks first. That Discord account can then ask again with a new name."],
+        ["Removed (N)", "Opens the list of removed names; you can approve one again from there."],
+      ] },
+      { group: "Club", items: [
+        ["Club name", "Empty = the page says \"Name TBD — vote on TikTok\". Type the name once the Day 1 vote is decided."],
+        ["Kit colour / Second colour", "The crest and the shirt numbers use these."],
+        ["Crest", "Pick one of three drawn shapes."],
+        ["League name", "The name shown over the table."],
+        ["Squad strength", "How good the squad is on the game's rating scale. The league's other clubs are 46 to 54. Higher = more goals and wins."],
+        ["TikTok link", "Where the Follow on TikTok button goes. Empty = the button says \"link soon\" and goes nowhere."],
+        ["Save club", "Saves all of the club boxes at once."],
+      ] },
+      { group: "Table", items: [
+        ["Table", "The league so far, worked out from every match played. Fans FC is the green row."],
+      ] },
+    ],
+    saving: [
+      "Shared, at once: everything saves straight into Supabase (tables fans_fc_club, fans_fc_votes, fans_fc_squad, fans_fc_matches). There is no separate Save for the whole page.",
+      "A played match can't be undone from this page.",
+      "Squad names come in from Discord (/join-squad) as \"waiting\". Discord ids are kept but never shown on the public page.",
+    ],
+    inGame: [
+      "/fans-fc: the club, Day N, today's vote, the latest result and its goals, the table, the approved squad (names only) and the Discord and TikTok buttons. It is open in every launch mode.",
+      "The home page's More games grid has a Fans FC tile.",
+      "Discord: /join-squad name position asks for a shirt. Played matches are posted in #announcements when the bot token is set.",
+    ],
+    needs: [
+      "supabase/migrations/fans_fc.sql must be run (PENDING). Until then /fans-fc shows \"Coming soon — join the squad on Discord\", this page shows a red line, and /join-squad says the squad isn't open yet.",
+      "Discord posts: DISCORD_BOT_TOKEN in Vercel (already used by the beta). Without it a played match is not posted; everything else works.",
+      "/join-squad must be registered with Discord once (scripts/discord/register-commands.mjs).",
+    ],
+    dev: "app/admin/fans-fc/ · app/api/admin/fans-fc/route.ts · app/fans-fc/page.tsx · lib/fansFc/{names,votes,league,types,words}.ts (pure) · lib/fansFc/play.ts (season.ts simulateFixtureScore + leagueSquads.ts pickGoalIds) · lib/fansFc/server.ts · app/api/discord/interactions/route.ts (/join-squad) · supabase/migrations/fans_fc.sql · tests/star/fansFc.mts",
+  },
+
   "/admin/app-plan": {
     title: "App Plan",
     what: "Everything about turning the site into iPhone and Android apps — how it works, saves, the offline app, coins and the casino, the company and testers — with the questions still waiting on Harry at the bottom.",

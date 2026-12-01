@@ -8,6 +8,8 @@
  *   /link         → a one-time link to knowitball.co.uk/beta/link?t=… (15 min)
  *   /code         → your place / "you're in" / "link your account first"
  *   /code CODE    → use a beta code
+ *   /join-squad name position → ask for a shirt in the Fans FC squad (1 Dec 2026;
+ *                   lib/fansFc). The name is filtered here, then a person checks it.
  * Every answer is ephemeral (only the person who typed it sees it).
  *
  * Signature: Ed25519 over timestamp + body, with DISCORD_PUBLIC_KEY (or the
@@ -21,6 +23,8 @@ import { statusFor, redeemCode, joinQueue } from "@/lib/beta/server";
 import { sendInviteEmails, syncRoles } from "@/lib/beta/notify";
 import { emailOf, userForDiscord } from "@/lib/beta/discordLinks";
 import { SITE, PLAY_LINK } from "@/lib/beta/messages";
+import { checkShirtName, NAME_REASON, parsePosition } from "@/lib/fansFc/names";
+import { requestSquadPlace } from "@/lib/fansFc/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -93,6 +97,22 @@ export async function POST(request: Request) {
     const away = s.wavesAway ? (s.wavesAway === 1 ? "You're in the next wave." : `About ${s.wavesAway} waves away.`) : "";
     const invite = s.refCode ? `\nMove up 10 places for each friend who joins with your link: ${SITE}/beta?ref=${s.refCode}` : "";
     return NextResponse.json(ephemeral(`You're number **${s.position ?? "?"}** in the queue. ${away}${invite}`));
+  }
+
+  if (name === "join-squad") {
+    const opt = (k: string) => i.data?.options?.find((o) => o.name === k)?.value;
+    const shirt = checkShirtName(opt("name"));
+    if (!shirt.ok) return NextResponse.json(ephemeral(NAME_REASON[shirt.reason]));
+    const position = parsePosition(opt("position"));
+    if (!position) return NextResponse.json(ephemeral("Pick a position: Goalkeeper, Defender, Midfielder or Forward."));
+    if (!/^\d{5,25}$/.test(discordId)) return NextResponse.json(ephemeral("Something went wrong. Please try again."));
+    const r = await requestSquadPlace({ discordUserId: discordId, name: shirt.name, position });
+    const page = `${SITE}/fans-fc`;
+    if (r.outcome === "added") return NextResponse.json(ephemeral(`Thanks! A human checks every name; you'll be in the next intake. (Shirt name: **${r.name}**, ${position}.)`, { label: "See the squad", url: page }));
+    if (r.outcome === "already-pending") return NextResponse.json(ephemeral(`You've already asked for a shirt (**${r.name}**). A human checks every name; you'll be in the next intake.`));
+    if (r.outcome === "already-in") return NextResponse.json(ephemeral(`You're already in the squad as **${r.name}**! ⚽`, { label: "See the squad", url: page }));
+    if (r.outcome === "soon") return NextResponse.json(ephemeral("The squad isn't open yet. Please try again soon."));
+    return NextResponse.json(ephemeral("Something went wrong. Please try again."));
   }
 
   return NextResponse.json(ephemeral("I don't know that one."));
