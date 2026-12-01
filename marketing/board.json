@@ -1,396 +1,413 @@
 [
- {
-  "id": "v01-patch-0.1-0.3",
-  "title": "v01 · Patch notes 0.1 to 0.3",
-  "stage": "posted",
-  "owner": "Claude",
-  "updated": "2026-10-21T11:19:27Z",
-  "postOn": "2026-10-21",
-  "line": "Three mates building the best football game ever: the keeper who saved everything (9.8% → 47.6%), Goalie Mode, exact aim, real grass, no more team-mates in the way.",
-  "script": "docs/marketing/videos/v01-patch-0.1-0.3/script.md",
-  "cover": "docs/marketing/videos/v01-patch-0.1-0.3/cover.png",
-  "video": "docs/marketing/videos/v01-patch-0.1-0.3/knowitball-v01-patch-0.1-0.3.mp4",
-  "seconds": 44.7,
-  "links": [],
-  "log": [
-   "2026-10-21 Script: 11 beats, each from a line of patch notes 0.1, 0.2 or 0.3.",
-   "2026-10-21 Made: drawn frame by frame in a browser, voice by Kokoro (bm_george), 1080×1920.",
-   "2026-10-21 Done: committed with its cover and script (commit 9b770682). No channel link recorded yet: add it under links."
-  ]
- },
- {
-  "id": "ch-analysed-like-chess",
-  "title": "CH-03 · Mourinho v Pep, Camp Nou 2010, analysed like chess",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-07T21:30:00Z",
-  "line": "He lost the game 1-0 and still won the match: Inter's 10 men at the Camp Nou, told move by move like a chess game.",
-  "links": [
-   "https://claude.ai/artifact/LrX1XPQMcAKW7GTuRUeqWW"
-  ],
-  "log": [
-   "2026-11-06 Idea: format taken from 4 TikToks (R14 to R17 in docs/marketing/video-ideas.md). Waiting for Mikey to pick the first story.",
-   "2026-11-07 Mikey picked CH-03. Facts checked (sources in the story file). Making: voice E, drawn chessboard pitch, 1080x1920.",
-   "2026-11-07 Made: 75 s, voice E, drawn chessboard pitch. Two lines reworded because the voice said 'trouble' for 'treble'. Waiting for Mikey's check.",
-   "2026-11-07 v2 after Mikey's notes: football first (real pitch, every player a named icon, camera on the action), chess grades and eval bar on top; Eto'o said right; voice ends on 'Follow for more.' only.",
-   "2026-11-07 Mikey prefers the real-clips draft. Not rebuilding yet: plan page made (clip log so every clip shows what is said, 15 graded moves, win bar from a goals model, scoreboard options A/B). Waiting for his calls.",
-   "2026-11-07 Mikey: scoreboard A, real badges, one video, keep the clips' sound; Mikey and Harry OK'd posting real footage (RUL-KIB-006). Making the real-clips version: 15 graded moves, every clip checked against its line.",
-   "2026-11-07 Made the real-clips version (3:09): 15 graded moves, game review, scoreboard A with real faces and badges, clips' own sound under the voice. The file stays out of the repo (real footage); sent to Mikey in chat. Waiting for his check."
-  ],
-  "script": "tools/video-factory/stories/ch-mourinho-pep-2010.json",
-  "seconds": 189.4
- },
- {
-  "id": "v02-salah-twin",
-  "title": "v02 · Salah's statistical twin",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-09T12:00:00Z",
-  "postOn": null,
-  "line": "Who is Salah 24/25's statistical twin? Every PL attacker season 22/23–26/27, plus this season only.",
-  "script": "docs/marketing/videos/v02-salah-twin/script.md",
-  "cover": "docs/marketing/videos/v02-salah-twin/cover.png",
-  "video": "docs/marketing/videos/v02-salah-twin/knowitball-v02-salah-twin.mp4",
-  "seconds": 83.6,
-  "links": [
-   {
-    "label": "Instagram Reel",
-    "url": "https://www.instagram.com/reel/Dfeyp03DdGt/"
-   }
-  ],
-  "log": [
-   "2026-11-07 Card made; data done (FotMob/Opta PL stats), script being written. Mikey's statistical-twins format.",
-   "2026-11-07 Rendered 87.2 s: Kane 21/22 overall, Barnes 24/25 most similar winger, Cherki right now. Waiting for Mikey's look.",
-   "2026-11-07 v2 cut (Mikey's notes): faces, badges, flags, % match, 5-s intro, long countdown. Answer now Cole Palmer 23/24 (79%); this season Cherki (76%). Waiting for Mikey's look.",
-   "2026-11-08 v3 cut (Mikey's notes): Hugo voice (ElevenLabs), Salah's own seasons shown first and greyed out, countdown from the bottom, 'first in 79% of tests', Cherki compare, end card Salah = Palmer and Salah = Cherki, 'Follow for more.' Waiting for Mikey's look.",
-   "2026-11-08 v4 cut (Mikey's picks): 4-s intro, '100% = identical' on screen only, 'You'd think Saka? 31st', guess sticker at #4, pop-up fact per player, alternating slide-ins; Hugo sped up 13%. 95 s -> 80 s. Waiting for Mikey's look.",
-   "2026-11-08 Intro card now shows the two twins blurred (LAST 5 YEARS, CURRENT), Mikey's ask. Still 79.9 s. Waiting for Mikey's look.",
-   "2026-11-08 v5 cut: Poster style picked by Mikey (#6); Salah's own seasons removed with an animation, list re-ranked to a top 5 (Palmer #1); 'this season' starts at #5 Enciso; why +0.2 s, diff +0.35 s; end card in club colours; Saka 28th. Waiting for Mikey's look.",
-   "2026-11-08 Opening line now 'Who is prime Mo Salah's statistical twin?' (Mikey).",
-   "2026-11-08 'prime' sounded like 'primer': a 0.25 s break after 'prime' in the ElevenLabs text, the pause kept (maxGap 0.12 for that line).",
-   "2026-11-08 Opening now one flowing line: 'Who is prime Mo Salah's statistical twin? From the last five seasons.' (take with ElevenLabs speed 1.1, seed 23; no break, pauses trimmed).",
-   "2026-11-08 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai. TikTok and YouTube Shorts still to post (Windsor can't post there).",
-   "2026-11-09 45 s cut made (short-45s/): hook 'His twin is not who you think' on screen from frame 0, faster countdown. Answer to IG stats (60% skip in 3 s, 11 s avg watch).",
-   "2026-11-09 Fast cut (49 s): hook pill slams on, no pauses between places, club-colour wipes between players, this season's top 5 back."
-  ]
- },
- {
-  "id": "v03-palmer-10-years",
-  "title": "v03 · Palmer 10 years ago",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-07T21:30:00Z",
-  "postOn": null,
-  "line": "Who was Cole Palmer 10 years ago? His 24/25 + 25/26 + 26/27 per 90 against every PL attacker in 2016/17.",
-  "script": "docs/marketing/videos/v03-palmer-10-years/script.md",
-  "cover": "docs/marketing/videos/v03-palmer-10-years/cover.png",
-  "video": "docs/marketing/videos/v03-palmer-10-years/knowitball-v03-palmer-10-years.mp4",
-  "seconds": 82.1,
-  "links": [],
-  "log": [
-   "2026-11-07 Card made; data done (FotMob/Opta PL stats), script being written. Mikey's statistical-twins format.",
-   "2026-11-07 Rendered 78.4 s: Coutinho 16/17 (1,596 of 2,000 runs), Barkley surprise. Waiting for Mikey's look.",
-   "2026-11-07 v2 cut (Mikey's notes): faces, badges, flags, % match, real per-90 numbers. Answer now Roberto Firmino 16/17 (86%); 24/25 alone = Coutinho (83%). Waiting for Mikey's look."
-  ]
- },
- {
-  "id": "v04-haaland-twin",
-  "title": "v04 · Haaland's statistical twin",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-08T23:00:00Z",
-  "postOn": null,
-  "line": "Who is prime Erling Haaland's (22/23) statistical twin? Callum Wilson 22/23, 90%. Right now: João Pedro.",
-  "script": "docs/marketing/videos/v04-haaland-twin/script.md",
-  "cover": "docs/marketing/videos/v04-haaland-twin/cover.png",
-  "video": "docs/marketing/videos/v04-haaland-twin/knowitball-v04-haaland-twin.mp4",
-  "seconds": 79.9,
-  "links": [],
-  "log": [
-   "2026-11-08 First episode made with make_episode.py (the locked Stat Twins format, PRO-KIB-001) from episodes/haaland-2223.json; one small engine fix (long names on the compare card). Waiting for Mikey's look."
-  ]
- },
- {
-  "id": "v05-neymar-twin",
-  "title": "v05 · Neymar 17/18's statistical twin",
-  "stage": "posted",
-  "owner": "Claude",
-  "updated": "2026-11-10T21:00:00Z",
-  "postOn": null,
-  "line": "Prime Neymar (17/18)'s statistical twin across the top 5 leagues: Michael Olise 25/26 (89%). Right now: Lamine Yamal.",
-  "script": "docs/marketing/videos/v05-neymar-twin/script.md",
-  "cover": "docs/marketing/videos/v05-neymar-twin/cover.png",
-  "video": "docs/marketing/videos/v05-neymar-twin/knowitball-v05-neymar-twin.mp4",
-  "seconds": 57.3,
-  "links": [
-   {
-    "label": "Instagram Reel",
-    "url": "https://www.instagram.com/reel/DfkTe_xD9NN/"
-   }
-  ],
-  "log": [
-   "2026-11-09 First top-5-leagues episode: make_episode.py now uses the Twin Finder data and method, fast style by default. Waiting for Mikey's look.",
-   "2026-11-09 Top 5 instead of top 8; surprise is Messi 22/23 (6th), 'his old PSG team-mate'. 57 s.",
-   "2026-11-10 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai, Mikey's pick. It shows 89% from the older % scale (today's scale: 80%)."
-  ]
- },
- {
-  "id": "v06-kane-twin",
-  "title": "v06 · Kane 25/26's statistical twin",
-  "stage": "posted",
-  "owner": "Claude",
-  "updated": "2026-11-09T17:30:00Z",
-  "postOn": null,
-  "line": "Ballon d'Or winner Harry Kane (25/26)'s statistical twin across the top 5 leagues: Kylian Mbappé 23/24 (82%, also 3rd and 5th). Haaland only 14th. Right now: Mbappé.",
-  "script": "docs/marketing/videos/v06-kane-twin/script.md",
-  "cover": "docs/marketing/videos/v06-kane-twin/cover.png",
-  "video": "docs/marketing/videos/v06-kane-twin/knowitball-v06-kane-twin.mp4",
-  "seconds": 59.8,
-  "links": [
-   {
-    "label": "Instagram Reel",
-    "url": "https://www.instagram.com/reel/Dfh8VT-Ez_t/"
-   }
-  ],
-  "log": [
-   "2026-11-09 First episode on the plain-scale %. Top 7, Haaland surprise (14th), hook says Ballon d'Or winner. Waiting for Mikey's look.",
-   "2026-11-09 Mikey's notes: Ballon d'Or trophy pops onto Kane; club names no longer said after each player; ending says 'right now, it's also Kylian Mbappé'. 60 s.",
-   "2026-11-09 'This season' card now shows what matters most for a striker (goals, xG, shots, assists), not just the two closest stats.",
-   "2026-11-09 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai, cover at 1.5 s (trophy on). TikTok and YouTube Shorts still to post by hand."
-  ]
- },
- {
-  "id": "v07-replace-hall",
-  "title": "v07 · How do you replace Lewis Hall?",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-10T14:00:00Z",
-  "postOn": null,
-  "line": "Hall likely off to Man United. Two options: Nuno Tavares (Lazio, 26, €14M, 84%) ready now, or Kaiki (Como, 23, €15M, 77%) for the future.",
-  "script": "docs/marketing/videos/v07-replace-hall/script.md",
-  "cover": "docs/marketing/videos/v07-replace-hall/cover.png",
-  "video": "docs/marketing/videos/v07-replace-hall/knowitball-v07-replace-hall.mp4",
-  "seconds": 52.3,
-  "links": [],
-  "log": [
-   "2026-11-09 From a TikTok Mikey shared (replacement-finder format). Waiting for Mikey to pick the player.",
-   "2026-11-09 Made: make_replace.py + video_replace.html (hook with badge swap, profile ranks, 140 left-backs count, map, judge, under-23 filter, table, pick with price bars, Hall v Kaiki, end). 51 s. Waiting for Mikey's look.",
-   "2026-11-10 Mikey's notes: 'likely off to', 'how do you replace him?', last two seasons combined, ranking ladders with the players above/below him, 140 tiny faces instead of squares, no '2,000 tests' line. Closest now Tavares + Galán. 51 s. Waiting for Mikey's look.",
-   "2026-11-10 Two options, not one verdict (Mikey): Tavares = ready now (with Hall v Tavares card), Kaiki = for the future (467 minutes flagged). End card shows both. 52 s.",
-   "2026-11-10 Re-rendered with real word times (captions and animations pinned to the spoken words). Same words, same numbers, 52 s."
-  ]
- },
- {
-  "id": "v08-palmer-2627-twin",
-  "title": "v08 · Current Cole Palmer (26/27)'s statistical twin",
-  "stage": "posted",
-  "owner": "Claude",
-  "updated": "2026-11-11T18:00:00Z",
-  "postOn": null,
-  "line": "Current Palmer (26/27) v the last 5 full Premier League seasons: Philippe Coutinho 21/22 (85%, first in 96% of tests). Antony 82nd. Right now: Dewsbury-Hall.",
-  "script": "docs/marketing/videos/v08-palmer-2627-twin/script.md",
-  "cover": "docs/marketing/videos/v08-palmer-2627-twin/cover.png",
-  "video": "docs/marketing/videos/v08-palmer-2627-twin/knowitball-v08-palmer-2627-twin-motion.mp4",
-  "seconds": 66.3,
-  "links": [
-   {
-    "label": "Instagram Reel",
-    "url": "https://www.instagram.com/reel/Dfm632GgW6H/"
-   }
-  ],
-  "log": [
-   "2026-11-11 Made (Mikey's brief): full seasons only for the list, RIGHT NOW sticker on the hook, Antony surprise. Waiting for Mikey's look.",
-   "2026-11-11 Motion remake (after the Tifo Short breakdown): knowitball-v08-palmer-2627-twin-motion.mp4 on the new video_motion.html engine (camera push, moving backgrounds, badge wallpaper, card flips, circle wipes, ticking numbers, confetti). Still 0% of the time (old 76%, Tifo 2%). Same voice and words.",
-   "2026-11-11 Mikey: keep the circle wipes and particles, take out the zoom/drift (it reset every scene). Re-rendered without it: still 8% of the time, longest still 1.6 s.",
-   "2026-11-11 Motion version posted to Instagram (knowitballjr) as a Reel via Windsor.ai."
-  ]
- },
- {
-  "id": "twins-batch-01",
-  "title": "Stat Twins · batch 1 (27 videos)",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-11T20:00:00Z",
-  "postOn": null,
-  "line": "27 Stat Twins videos picked by score: Benzema, Messi, Mbappé, De Bruyne, Mané, Rice, Van Dijk, Kane, Modrić, Bellingham, Ronaldo, Kanté, Hazard and 14 more. List, captions and scripts in the README.",
-  "script": "docs/marketing/videos/twins-batch-01/README.md",
-  "cover": "docs/marketing/videos/twins-batch-01/cover.png",
-  "video": "docs/marketing/videos/twins-batch-01/01-karim-benzema-2122.mp4",
-  "seconds": 64.6,
-  "links": [
-   {
-    "label": "Instagram Reel · 07 Van Dijk",
-    "url": "https://www.instagram.com/reel/DfkXvJpFbEU/"
-   }
-  ],
-  "log": [
-   "2026-11-10 Batch made: 27 Stat Twins videos picked by score, all voiced by Hugo.",
-   "2026-11-10 07 Van Dijk posted to Instagram (knowitballjr).",
-   "2026-11-11 All 27 re-rendered with faces from the season shown (201 of 216 faces; the rest are today's photo). Voices reused."
-  ]
- },
- {
-  "id": "v09-replace-hall-tavares-wesley",
-  "title": "v09 · How do you replace Lewis Hall? Tavares or Wesley",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-12T19:40:00Z",
-  "postOn": null,
-  "line": "Left-backs, 1,800+ minutes, any age/value/league. Ready now: Nuno Tavares (Lazio, 26, €14M, 84%): cheaper and closer to Hall. For the future: Wesley (Roma, 23, €46M, 72%): less like Hall and pricier, but younger with potential.",
-  "script": "docs/marketing/videos/v09-replace-hall-tavares-wesley/script.md",
-  "cover": "docs/marketing/videos/v09-replace-hall-tavares-wesley/cover.png",
-  "video": "docs/marketing/videos/v09-replace-hall-tavares-wesley/knowitball-v09-replace-hall-motion.mp4",
-  "seconds": 55.2,
-  "links": [],
-  "log": [
-   "2026-11-12 Made from Mikey's Replace-a-player settings and wording. Waiting for Mikey's look.",
-   "2026-11-12 Motion version (Mikey): video_replace_motion.html, same layer as the twins (moving backgrounds, badge wallpaper, specks, bobbing faces, circle wipes, ticking numbers, confetti on each option). No zoom."
-  ]
- },
- {
-  "id": "v10-replace-bruno",
-  "title": "v10 · How do United replace Bruno Fernandes?",
-  "stage": "check",
-  "owner": "Claude",
-  "updated": "2026-11-12T21:00:00Z",
-  "postOn": null,
-  "line": "Contract runs out. #1 Güler 83% (won't leave Madrid), #2 Dybala 81% (old, cheap), #3 Cherki 75% (won't leave City), #5 Olmo 70%: the realistic pick (out of favour at Barça).",
-  "script": "docs/marketing/videos/v10-replace-bruno/script.md",
-  "cover": "docs/marketing/videos/v10-replace-bruno/cover.png",
-  "video": "docs/marketing/videos/v10-replace-bruno/knowitball-v10-replace-bruno.mp4",
-  "seconds": 74.5,
-  "links": [],
-  "log": [
-   "2026-11-12 Made in story mode from Mikey's context, motion style. Güler is not 'by far' the closest (83% v Dybala 81%): the line says 'the closest of them all'. Waiting for Mikey's look."
-  ]
- },
- {
-  "id": "v11-replace-van-dijk",
-  "title": "v11 · How do Liverpool replace Van Dijk?",
-  "stage": "posted",
-  "owner": "Claude",
-  "updated": "2026-11-13T12:00:00Z",
-  "postOn": null,
-  "line": "Contract runs out. Huijsen #2 (won't leave Madrid), Van Hecke #4 (just joined Spurs), Jacobo Ramón #14 (21, Como, €48M): the young pick; Thiaw #20 (out of form); Schlotterbeck #85 (26, Dortmund, €54M): the experienced pick.",
-  "script": "docs/marketing/videos/v11-replace-van-dijk/script.md",
-  "cover": "docs/marketing/videos/v11-replace-van-dijk/cover.png",
-  "video": "docs/marketing/videos/v11-replace-van-dijk/knowitball-v11-replace-van-dijk.mp4",
-  "seconds": 93.9,
-  "links": [
-   {
-    "label": "Instagram Reel",
-    "url": "https://www.instagram.com/reel/DfsPQfbj6R_/"
-   }
-  ],
-  "log": [
-   "2026-11-13 Made in story mode from Mikey's context, motion style. Lienhart (#1) left out on purpose. Waiting for Mikey's look.",
-   "2026-11-13 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai."
-  ]
- },
- {
-  "id": "v12-replace-van-dijk-file",
-  "title": "v12 · Replace Van Dijk, new look (scout's file)",
-  "stage": "final-check",
-  "owner": "Claude",
-  "updated": "2026-11-14T14:45:00Z",
-  "postOn": null,
-  "line": "Same script and voice as v11, new art and animation: a transfer dossier on paper, polaroids with tape, red marker, rubber stamps that slam, a corkboard with pins and string, pages sliding over each other.",
-  "script": "docs/marketing/videos/v11-replace-van-dijk/script.md",
-  "cover": "docs/marketing/videos/v12-replace-van-dijk-file/cover.png",
-  "video": "docs/marketing/videos/v12-replace-van-dijk-file/knowitball-v12-replace-van-dijk-file.mp4",
-  "seconds": 93.9,
-  "links": [],
-  "log": [
-   "2026-11-14 Remade in the new 'scout's file' look (engine video_replace_file.html) because v11's dark motion look was not performing (about 20 s average watch of 94 s). Waiting for Mikey's look."
-  ]
- },
- {
-  "id": "v13-replace-van-dijk-short",
-  "title": "v13 · Replace Van Dijk, short cut (53 s, scout's file)",
-  "stage": "final-check",
-  "owner": "Claude",
-  "updated": "2026-11-14T15:30:00Z",
-  "postOn": null,
-  "line": "v12 cut from 94 s to 53 s: hook, the search, map, Huijsen (won't leave Madrid), Ramón (the young pick), Schlotterbeck (the experienced pick), ending. Dropped: his rankings, Van Hecke, Thiaw, the head-to-head, Schlotterbeck's last sentence. Voice 6% faster, same takes.",
-  "script": "docs/marketing/videos/v11-replace-van-dijk/script.md",
-  "cover": "docs/marketing/videos/v13-replace-van-dijk-short/cover.png",
-  "video": "docs/marketing/videos/v13-replace-van-dijk-short/knowitball-v13-replace-van-dijk-short.mp4",
-  "seconds": 52.9,
-  "links": [],
-  "log": [
-   "2026-11-14 Short cut made from v12 because the average watch on v11 was about 20 s of 94 s. Waiting for Mikey's look."
-  ]
- },
- {
-  "id": "v14-replace-alisson",
-  "title": "v14 · How do Liverpool replace Alisson? (scout's file, short)",
-  "stage": "final-check",
-  "owner": "Claude",
-  "updated": "2026-11-15T21:30:00Z",
-  "postOn": null,
-  "line": "Contract runs out. Mamardashvili (already there): shown with no numbers, 'we just don't think he's good enough'. Verbruggen (Brighton, 24, €47M) the standout pick: great form, Netherlands international; only a 67% match because he's been better (save %, goals prevented, passes, 25/26). Younger options: Kinský (Spurs, 90%, only 10 games), Restes (Toulouse, 21, 82%).",
-  "script": "docs/marketing/videos/v14-replace-alisson/lines.json",
-  "cover": "docs/marketing/videos/v14-replace-alisson/cover.png",
-  "video": "docs/marketing/videos/v14-replace-alisson/knowitball-v14-replace-alisson.mp4",
-  "seconds": 56.7,
-  "links": [],
-  "log": [
-   "2026-11-15 Made from Mikey's story in the scout's file look, short format. Waiting for Mikey's look.",
-   "2026-11-15 Mikey's notes: Mamardashvili with no stats ('we don't think he's good enough'), Verbruggen's international experience added. 57 s."
-  ]
- },
- {
-  "id": "v15-next-club-vinicius",
-  "title": "v15 · Where should Vinícius go? (new series: next club)",
-  "stage": "final-check",
-  "owner": "Claude",
-  "updated": "2026-11-15T22:30:00Z",
-  "postOn": null,
-  "line": "All 96 top-5 clubs scored on need, style and level. #5 Milan, #4 Brighton, #3 Spurs, #2 Dortmund, #1 Arsenal (upgrade on Tzolis, 9th for possession of 96, top of the PL, €1.4bn squad).",
-  "script": "docs/marketing/videos/v15-next-club-vinicius/lines.json",
-  "cover": "docs/marketing/videos/v15-next-club-vinicius/cover.png",
-  "video": "docs/marketing/videos/v15-next-club-vinicius/knowitball-v15-next-club-vinicius.mp4",
-  "seconds": 58.1,
-  "links": [],
-  "log": [
-   "2026-11-15 First 'next club' video, from the Twin Finder's new Next club tab (model/next_club.py). Waiting for Mikey's look.",
-   "2026-11-16 Replaced by v16 (Mikey: the method was wrong). Don't post."
-  ]
- },
- {
-  "id": "v16-next-club-vinicius-sim",
-  "title": "v16 · Where should Vinícius go? (season sim + game highlights)",
-  "stage": "final-check",
-  "owner": "Claude",
-  "updated": "2026-11-16T21:00:00Z",
-  "postOn": null,
-  "line": "His season played 400 times at every top-5 club with the Road to Ballon d'Or match model + 10 years of club history. #5 Man City, #4 Inter, #3 Barcelona, #2 Arsenal, #1 Bayern (title 74%, top in 9 of last 10). Ends with a game-style reel of his best simulated season: Klassiker, CL semi v Chelsea, CL final v Atlético.",
-  "script": "docs/marketing/videos/v16-next-club-vinicius-sim/lines.json",
-  "cover": "docs/marketing/videos/v16-next-club-vinicius-sim/cover.png",
-  "video": "docs/marketing/videos/v16-next-club-vinicius-sim/knowitball-v16-next-club-vinicius-sim.mp4",
-  "seconds": 71.4,
-  "links": [],
-  "log": [
-   "2026-11-16 Remade after Mikey's notes on v15 (level = this season's table, need = few games, fit = possession). Reel made with tools/video-render/twin/highlights (the game's goal clips). Waiting for Mikey's look."
-  ]
- },
- {
-  "id": "ex15-hardest-records",
-  "title": "ex15 · Four records that might never be beaten (moving pictures)",
-  "stage": "final-check",
-  "owner": "Claude",
-  "updated": "2026-11-24T06:00:00Z",
-  "postOn": null,
-  "line": "Mikey's four: Lewandowski 5 goals in 8:59, Messi 91 in 2012, Pelé 3 World Cups, Mané hat-trick in 2:56. Blurred hook, viewer decides. First explainer with moving Higgsfield clips (7 shots).",
-  "script": "docs/marketing/videos/ex15-hardest-records/story.json",
-  "cover": "docs/marketing/videos/ex15-hardest-records/cover.png",
-  "video": "docs/marketing/videos/ex15-hardest-records/knowitball-ex15-hardest-records.mp4",
-  "seconds": 74.7,
-  "links": [],
-  "log": [
-   "2026-11-24 Built: 12 Higgsfield pictures, 7 Kling 3.0 clips, Hugo voice. Engine: picture steps can play a clip (motion) and blur. Waiting for Mikey's look.",
-   "2026-11-24 v3 after Mikey's notes: real Guardiola (bald, head in hands), each goal drawn as it was scored, game-style scoreboard, no flat screens, four-quarter ending, voice no longer reads what the screen shows. 28 pictures, 18 clips in total.",
-   "2026-11-24 New opening (Mikey): the blurred hook is gone; starts on the four quarters with '4 records that might never be broken' and 'Which is the hardest?' on screen."
-  ]
- }
+  {
+    "id": "v01-patch-0.1-0.3",
+    "title": "v01 · Patch notes 0.1 to 0.3",
+    "stage": "posted",
+    "owner": "Claude",
+    "updated": "2026-10-21T11:19:27Z",
+    "postOn": "2026-10-21",
+    "line": "Three mates building the best football game ever: the keeper who saved everything (9.8% → 47.6%), Goalie Mode, exact aim, real grass, no more team-mates in the way.",
+    "script": "docs/marketing/videos/v01-patch-0.1-0.3/script.md",
+    "cover": "docs/marketing/videos/v01-patch-0.1-0.3/cover.png",
+    "video": "docs/marketing/videos/v01-patch-0.1-0.3/knowitball-v01-patch-0.1-0.3.mp4",
+    "seconds": 44.7,
+    "links": [],
+    "log": [
+      "2026-10-21 Script: 11 beats, each from a line of patch notes 0.1, 0.2 or 0.3.",
+      "2026-10-21 Made: drawn frame by frame in a browser, voice by Kokoro (bm_george), 1080×1920.",
+      "2026-10-21 Done: committed with its cover and script (commit 9b770682). No channel link recorded yet: add it under links."
+    ]
+  },
+  {
+    "id": "ch-analysed-like-chess",
+    "title": "CH-03 · Mourinho v Pep, Camp Nou 2010, analysed like chess",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-07T21:30:00Z",
+    "line": "He lost the game 1-0 and still won the match: Inter's 10 men at the Camp Nou, told move by move like a chess game.",
+    "links": [
+      "https://claude.ai/artifact/LrX1XPQMcAKW7GTuRUeqWW"
+    ],
+    "log": [
+      "2026-11-06 Idea: format taken from 4 TikToks (R14 to R17 in docs/marketing/video-ideas.md). Waiting for Mikey to pick the first story.",
+      "2026-11-07 Mikey picked CH-03. Facts checked (sources in the story file). Making: voice E, drawn chessboard pitch, 1080x1920.",
+      "2026-11-07 Made: 75 s, voice E, drawn chessboard pitch. Two lines reworded because the voice said 'trouble' for 'treble'. Waiting for Mikey's check.",
+      "2026-11-07 v2 after Mikey's notes: football first (real pitch, every player a named icon, camera on the action), chess grades and eval bar on top; Eto'o said right; voice ends on 'Follow for more.' only.",
+      "2026-11-07 Mikey prefers the real-clips draft. Not rebuilding yet: plan page made (clip log so every clip shows what is said, 15 graded moves, win bar from a goals model, scoreboard options A/B). Waiting for his calls.",
+      "2026-11-07 Mikey: scoreboard A, real badges, one video, keep the clips' sound; Mikey and Harry OK'd posting real footage (RUL-KIB-006). Making the real-clips version: 15 graded moves, every clip checked against its line.",
+      "2026-11-07 Made the real-clips version (3:09): 15 graded moves, game review, scoreboard A with real faces and badges, clips' own sound under the voice. The file stays out of the repo (real footage); sent to Mikey in chat. Waiting for his check."
+    ],
+    "script": "tools/video-factory/stories/ch-mourinho-pep-2010.json",
+    "seconds": 189.4
+  },
+  {
+    "id": "v02-salah-twin",
+    "title": "v02 · Salah's statistical twin",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-09T12:00:00Z",
+    "postOn": null,
+    "line": "Who is Salah 24/25's statistical twin? Every PL attacker season 22/23–26/27, plus this season only.",
+    "script": "docs/marketing/videos/v02-salah-twin/script.md",
+    "cover": "docs/marketing/videos/v02-salah-twin/cover.png",
+    "video": "docs/marketing/videos/v02-salah-twin/knowitball-v02-salah-twin.mp4",
+    "seconds": 83.6,
+    "links": [
+      {
+        "label": "Instagram Reel",
+        "url": "https://www.instagram.com/reel/Dfeyp03DdGt/"
+      }
+    ],
+    "log": [
+      "2026-11-07 Card made; data done (FotMob/Opta PL stats), script being written. Mikey's statistical-twins format.",
+      "2026-11-07 Rendered 87.2 s: Kane 21/22 overall, Barnes 24/25 most similar winger, Cherki right now. Waiting for Mikey's look.",
+      "2026-11-07 v2 cut (Mikey's notes): faces, badges, flags, % match, 5-s intro, long countdown. Answer now Cole Palmer 23/24 (79%); this season Cherki (76%). Waiting for Mikey's look.",
+      "2026-11-08 v3 cut (Mikey's notes): Hugo voice (ElevenLabs), Salah's own seasons shown first and greyed out, countdown from the bottom, 'first in 79% of tests', Cherki compare, end card Salah = Palmer and Salah = Cherki, 'Follow for more.' Waiting for Mikey's look.",
+      "2026-11-08 v4 cut (Mikey's picks): 4-s intro, '100% = identical' on screen only, 'You'd think Saka? 31st', guess sticker at #4, pop-up fact per player, alternating slide-ins; Hugo sped up 13%. 95 s -> 80 s. Waiting for Mikey's look.",
+      "2026-11-08 Intro card now shows the two twins blurred (LAST 5 YEARS, CURRENT), Mikey's ask. Still 79.9 s. Waiting for Mikey's look.",
+      "2026-11-08 v5 cut: Poster style picked by Mikey (#6); Salah's own seasons removed with an animation, list re-ranked to a top 5 (Palmer #1); 'this season' starts at #5 Enciso; why +0.2 s, diff +0.35 s; end card in club colours; Saka 28th. Waiting for Mikey's look.",
+      "2026-11-08 Opening line now 'Who is prime Mo Salah's statistical twin?' (Mikey).",
+      "2026-11-08 'prime' sounded like 'primer': a 0.25 s break after 'prime' in the ElevenLabs text, the pause kept (maxGap 0.12 for that line).",
+      "2026-11-08 Opening now one flowing line: 'Who is prime Mo Salah's statistical twin? From the last five seasons.' (take with ElevenLabs speed 1.1, seed 23; no break, pauses trimmed).",
+      "2026-11-08 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai. TikTok and YouTube Shorts still to post (Windsor can't post there).",
+      "2026-11-09 45 s cut made (short-45s/): hook 'His twin is not who you think' on screen from frame 0, faster countdown. Answer to IG stats (60% skip in 3 s, 11 s avg watch).",
+      "2026-11-09 Fast cut (49 s): hook pill slams on, no pauses between places, club-colour wipes between players, this season's top 5 back."
+    ]
+  },
+  {
+    "id": "v03-palmer-10-years",
+    "title": "v03 · Palmer 10 years ago",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-07T21:30:00Z",
+    "postOn": null,
+    "line": "Who was Cole Palmer 10 years ago? His 24/25 + 25/26 + 26/27 per 90 against every PL attacker in 2016/17.",
+    "script": "docs/marketing/videos/v03-palmer-10-years/script.md",
+    "cover": "docs/marketing/videos/v03-palmer-10-years/cover.png",
+    "video": "docs/marketing/videos/v03-palmer-10-years/knowitball-v03-palmer-10-years.mp4",
+    "seconds": 82.1,
+    "links": [],
+    "log": [
+      "2026-11-07 Card made; data done (FotMob/Opta PL stats), script being written. Mikey's statistical-twins format.",
+      "2026-11-07 Rendered 78.4 s: Coutinho 16/17 (1,596 of 2,000 runs), Barkley surprise. Waiting for Mikey's look.",
+      "2026-11-07 v2 cut (Mikey's notes): faces, badges, flags, % match, real per-90 numbers. Answer now Roberto Firmino 16/17 (86%); 24/25 alone = Coutinho (83%). Waiting for Mikey's look."
+    ]
+  },
+  {
+    "id": "v04-haaland-twin",
+    "title": "v04 · Haaland's statistical twin",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-08T23:00:00Z",
+    "postOn": null,
+    "line": "Who is prime Erling Haaland's (22/23) statistical twin? Callum Wilson 22/23, 90%. Right now: João Pedro.",
+    "script": "docs/marketing/videos/v04-haaland-twin/script.md",
+    "cover": "docs/marketing/videos/v04-haaland-twin/cover.png",
+    "video": "docs/marketing/videos/v04-haaland-twin/knowitball-v04-haaland-twin.mp4",
+    "seconds": 79.9,
+    "links": [],
+    "log": [
+      "2026-11-08 First episode made with make_episode.py (the locked Stat Twins format, PRO-KIB-001) from episodes/haaland-2223.json; one small engine fix (long names on the compare card). Waiting for Mikey's look."
+    ]
+  },
+  {
+    "id": "v05-neymar-twin",
+    "title": "v05 · Neymar 17/18's statistical twin",
+    "stage": "posted",
+    "owner": "Claude",
+    "updated": "2026-11-10T21:00:00Z",
+    "postOn": null,
+    "line": "Prime Neymar (17/18)'s statistical twin across the top 5 leagues: Michael Olise 25/26 (89%). Right now: Lamine Yamal.",
+    "script": "docs/marketing/videos/v05-neymar-twin/script.md",
+    "cover": "docs/marketing/videos/v05-neymar-twin/cover.png",
+    "video": "docs/marketing/videos/v05-neymar-twin/knowitball-v05-neymar-twin.mp4",
+    "seconds": 57.3,
+    "links": [
+      {
+        "label": "Instagram Reel",
+        "url": "https://www.instagram.com/reel/DfkTe_xD9NN/"
+      }
+    ],
+    "log": [
+      "2026-11-09 First top-5-leagues episode: make_episode.py now uses the Twin Finder data and method, fast style by default. Waiting for Mikey's look.",
+      "2026-11-09 Top 5 instead of top 8; surprise is Messi 22/23 (6th), 'his old PSG team-mate'. 57 s.",
+      "2026-11-10 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai, Mikey's pick. It shows 89% from the older % scale (today's scale: 80%)."
+    ]
+  },
+  {
+    "id": "v06-kane-twin",
+    "title": "v06 · Kane 25/26's statistical twin",
+    "stage": "posted",
+    "owner": "Claude",
+    "updated": "2026-11-09T17:30:00Z",
+    "postOn": null,
+    "line": "Ballon d'Or winner Harry Kane (25/26)'s statistical twin across the top 5 leagues: Kylian Mbappé 23/24 (82%, also 3rd and 5th). Haaland only 14th. Right now: Mbappé.",
+    "script": "docs/marketing/videos/v06-kane-twin/script.md",
+    "cover": "docs/marketing/videos/v06-kane-twin/cover.png",
+    "video": "docs/marketing/videos/v06-kane-twin/knowitball-v06-kane-twin.mp4",
+    "seconds": 59.8,
+    "links": [
+      {
+        "label": "Instagram Reel",
+        "url": "https://www.instagram.com/reel/Dfh8VT-Ez_t/"
+      }
+    ],
+    "log": [
+      "2026-11-09 First episode on the plain-scale %. Top 7, Haaland surprise (14th), hook says Ballon d'Or winner. Waiting for Mikey's look.",
+      "2026-11-09 Mikey's notes: Ballon d'Or trophy pops onto Kane; club names no longer said after each player; ending says 'right now, it's also Kylian Mbappé'. 60 s.",
+      "2026-11-09 'This season' card now shows what matters most for a striker (goals, xG, shots, assists), not just the two closest stats.",
+      "2026-11-09 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai, cover at 1.5 s (trophy on). TikTok and YouTube Shorts still to post by hand."
+    ]
+  },
+  {
+    "id": "v07-replace-hall",
+    "title": "v07 · How do you replace Lewis Hall?",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-10T14:00:00Z",
+    "postOn": null,
+    "line": "Hall likely off to Man United. Two options: Nuno Tavares (Lazio, 26, €14M, 84%) ready now, or Kaiki (Como, 23, €15M, 77%) for the future.",
+    "script": "docs/marketing/videos/v07-replace-hall/script.md",
+    "cover": "docs/marketing/videos/v07-replace-hall/cover.png",
+    "video": "docs/marketing/videos/v07-replace-hall/knowitball-v07-replace-hall.mp4",
+    "seconds": 52.3,
+    "links": [],
+    "log": [
+      "2026-11-09 From a TikTok Mikey shared (replacement-finder format). Waiting for Mikey to pick the player.",
+      "2026-11-09 Made: make_replace.py + video_replace.html (hook with badge swap, profile ranks, 140 left-backs count, map, judge, under-23 filter, table, pick with price bars, Hall v Kaiki, end). 51 s. Waiting for Mikey's look.",
+      "2026-11-10 Mikey's notes: 'likely off to', 'how do you replace him?', last two seasons combined, ranking ladders with the players above/below him, 140 tiny faces instead of squares, no '2,000 tests' line. Closest now Tavares + Galán. 51 s. Waiting for Mikey's look.",
+      "2026-11-10 Two options, not one verdict (Mikey): Tavares = ready now (with Hall v Tavares card), Kaiki = for the future (467 minutes flagged). End card shows both. 52 s.",
+      "2026-11-10 Re-rendered with real word times (captions and animations pinned to the spoken words). Same words, same numbers, 52 s."
+    ]
+  },
+  {
+    "id": "v08-palmer-2627-twin",
+    "title": "v08 · Current Cole Palmer (26/27)'s statistical twin",
+    "stage": "posted",
+    "owner": "Claude",
+    "updated": "2026-11-11T18:00:00Z",
+    "postOn": null,
+    "line": "Current Palmer (26/27) v the last 5 full Premier League seasons: Philippe Coutinho 21/22 (85%, first in 96% of tests). Antony 82nd. Right now: Dewsbury-Hall.",
+    "script": "docs/marketing/videos/v08-palmer-2627-twin/script.md",
+    "cover": "docs/marketing/videos/v08-palmer-2627-twin/cover.png",
+    "video": "docs/marketing/videos/v08-palmer-2627-twin/knowitball-v08-palmer-2627-twin-motion.mp4",
+    "seconds": 66.3,
+    "links": [
+      {
+        "label": "Instagram Reel",
+        "url": "https://www.instagram.com/reel/Dfm632GgW6H/"
+      }
+    ],
+    "log": [
+      "2026-11-11 Made (Mikey's brief): full seasons only for the list, RIGHT NOW sticker on the hook, Antony surprise. Waiting for Mikey's look.",
+      "2026-11-11 Motion remake (after the Tifo Short breakdown): knowitball-v08-palmer-2627-twin-motion.mp4 on the new video_motion.html engine (camera push, moving backgrounds, badge wallpaper, card flips, circle wipes, ticking numbers, confetti). Still 0% of the time (old 76%, Tifo 2%). Same voice and words.",
+      "2026-11-11 Mikey: keep the circle wipes and particles, take out the zoom/drift (it reset every scene). Re-rendered without it: still 8% of the time, longest still 1.6 s.",
+      "2026-11-11 Motion version posted to Instagram (knowitballjr) as a Reel via Windsor.ai."
+    ]
+  },
+  {
+    "id": "twins-batch-01",
+    "title": "Stat Twins · batch 1 (27 videos)",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-11T20:00:00Z",
+    "postOn": null,
+    "line": "27 Stat Twins videos picked by score: Benzema, Messi, Mbappé, De Bruyne, Mané, Rice, Van Dijk, Kane, Modrić, Bellingham, Ronaldo, Kanté, Hazard and 14 more. List, captions and scripts in the README.",
+    "script": "docs/marketing/videos/twins-batch-01/README.md",
+    "cover": "docs/marketing/videos/twins-batch-01/cover.png",
+    "video": "docs/marketing/videos/twins-batch-01/01-karim-benzema-2122.mp4",
+    "seconds": 64.6,
+    "links": [
+      {
+        "label": "Instagram Reel · 07 Van Dijk",
+        "url": "https://www.instagram.com/reel/DfkXvJpFbEU/"
+      }
+    ],
+    "log": [
+      "2026-11-10 Batch made: 27 Stat Twins videos picked by score, all voiced by Hugo.",
+      "2026-11-10 07 Van Dijk posted to Instagram (knowitballjr).",
+      "2026-11-11 All 27 re-rendered with faces from the season shown (201 of 216 faces; the rest are today's photo). Voices reused."
+    ]
+  },
+  {
+    "id": "v09-replace-hall-tavares-wesley",
+    "title": "v09 · How do you replace Lewis Hall? Tavares or Wesley",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-12T19:40:00Z",
+    "postOn": null,
+    "line": "Left-backs, 1,800+ minutes, any age/value/league. Ready now: Nuno Tavares (Lazio, 26, €14M, 84%): cheaper and closer to Hall. For the future: Wesley (Roma, 23, €46M, 72%): less like Hall and pricier, but younger with potential.",
+    "script": "docs/marketing/videos/v09-replace-hall-tavares-wesley/script.md",
+    "cover": "docs/marketing/videos/v09-replace-hall-tavares-wesley/cover.png",
+    "video": "docs/marketing/videos/v09-replace-hall-tavares-wesley/knowitball-v09-replace-hall-motion.mp4",
+    "seconds": 55.2,
+    "links": [],
+    "log": [
+      "2026-11-12 Made from Mikey's Replace-a-player settings and wording. Waiting for Mikey's look.",
+      "2026-11-12 Motion version (Mikey): video_replace_motion.html, same layer as the twins (moving backgrounds, badge wallpaper, specks, bobbing faces, circle wipes, ticking numbers, confetti on each option). No zoom."
+    ]
+  },
+  {
+    "id": "v10-replace-bruno",
+    "title": "v10 · How do United replace Bruno Fernandes?",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-11-12T21:00:00Z",
+    "postOn": null,
+    "line": "Contract runs out. #1 Güler 83% (won't leave Madrid), #2 Dybala 81% (old, cheap), #3 Cherki 75% (won't leave City), #5 Olmo 70%: the realistic pick (out of favour at Barça).",
+    "script": "docs/marketing/videos/v10-replace-bruno/script.md",
+    "cover": "docs/marketing/videos/v10-replace-bruno/cover.png",
+    "video": "docs/marketing/videos/v10-replace-bruno/knowitball-v10-replace-bruno.mp4",
+    "seconds": 74.5,
+    "links": [],
+    "log": [
+      "2026-11-12 Made in story mode from Mikey's context, motion style. Güler is not 'by far' the closest (83% v Dybala 81%): the line says 'the closest of them all'. Waiting for Mikey's look."
+    ]
+  },
+  {
+    "id": "v11-replace-van-dijk",
+    "title": "v11 · How do Liverpool replace Van Dijk?",
+    "stage": "posted",
+    "owner": "Claude",
+    "updated": "2026-11-13T12:00:00Z",
+    "postOn": null,
+    "line": "Contract runs out. Huijsen #2 (won't leave Madrid), Van Hecke #4 (just joined Spurs), Jacobo Ramón #14 (21, Como, €48M): the young pick; Thiaw #20 (out of form); Schlotterbeck #85 (26, Dortmund, €54M): the experienced pick.",
+    "script": "docs/marketing/videos/v11-replace-van-dijk/script.md",
+    "cover": "docs/marketing/videos/v11-replace-van-dijk/cover.png",
+    "video": "docs/marketing/videos/v11-replace-van-dijk/knowitball-v11-replace-van-dijk.mp4",
+    "seconds": 93.9,
+    "links": [
+      {
+        "label": "Instagram Reel",
+        "url": "https://www.instagram.com/reel/DfsPQfbj6R_/"
+      }
+    ],
+    "log": [
+      "2026-11-13 Made in story mode from Mikey's context, motion style. Lienhart (#1) left out on purpose. Waiting for Mikey's look.",
+      "2026-11-13 Posted to Instagram (knowitballjr) as a Reel via Windsor.ai."
+    ]
+  },
+  {
+    "id": "v12-replace-van-dijk-file",
+    "title": "v12 · Replace Van Dijk, new look (scout's file)",
+    "stage": "final-check",
+    "owner": "Claude",
+    "updated": "2026-11-14T14:45:00Z",
+    "postOn": null,
+    "line": "Same script and voice as v11, new art and animation: a transfer dossier on paper, polaroids with tape, red marker, rubber stamps that slam, a corkboard with pins and string, pages sliding over each other.",
+    "script": "docs/marketing/videos/v11-replace-van-dijk/script.md",
+    "cover": "docs/marketing/videos/v12-replace-van-dijk-file/cover.png",
+    "video": "docs/marketing/videos/v12-replace-van-dijk-file/knowitball-v12-replace-van-dijk-file.mp4",
+    "seconds": 93.9,
+    "links": [],
+    "log": [
+      "2026-11-14 Remade in the new 'scout's file' look (engine video_replace_file.html) because v11's dark motion look was not performing (about 20 s average watch of 94 s). Waiting for Mikey's look."
+    ]
+  },
+  {
+    "id": "v13-replace-van-dijk-short",
+    "title": "v13 · Replace Van Dijk, short cut (53 s, scout's file)",
+    "stage": "final-check",
+    "owner": "Claude",
+    "updated": "2026-11-14T15:30:00Z",
+    "postOn": null,
+    "line": "v12 cut from 94 s to 53 s: hook, the search, map, Huijsen (won't leave Madrid), Ramón (the young pick), Schlotterbeck (the experienced pick), ending. Dropped: his rankings, Van Hecke, Thiaw, the head-to-head, Schlotterbeck's last sentence. Voice 6% faster, same takes.",
+    "script": "docs/marketing/videos/v11-replace-van-dijk/script.md",
+    "cover": "docs/marketing/videos/v13-replace-van-dijk-short/cover.png",
+    "video": "docs/marketing/videos/v13-replace-van-dijk-short/knowitball-v13-replace-van-dijk-short.mp4",
+    "seconds": 52.9,
+    "links": [],
+    "log": [
+      "2026-11-14 Short cut made from v12 because the average watch on v11 was about 20 s of 94 s. Waiting for Mikey's look."
+    ]
+  },
+  {
+    "id": "v14-replace-alisson",
+    "title": "v14 · How do Liverpool replace Alisson? (scout's file, short)",
+    "stage": "final-check",
+    "owner": "Claude",
+    "updated": "2026-11-15T21:30:00Z",
+    "postOn": null,
+    "line": "Contract runs out. Mamardashvili (already there): shown with no numbers, 'we just don't think he's good enough'. Verbruggen (Brighton, 24, €47M) the standout pick: great form, Netherlands international; only a 67% match because he's been better (save %, goals prevented, passes, 25/26). Younger options: Kinský (Spurs, 90%, only 10 games), Restes (Toulouse, 21, 82%).",
+    "script": "docs/marketing/videos/v14-replace-alisson/lines.json",
+    "cover": "docs/marketing/videos/v14-replace-alisson/cover.png",
+    "video": "docs/marketing/videos/v14-replace-alisson/knowitball-v14-replace-alisson.mp4",
+    "seconds": 56.7,
+    "links": [],
+    "log": [
+      "2026-11-15 Made from Mikey's story in the scout's file look, short format. Waiting for Mikey's look.",
+      "2026-11-15 Mikey's notes: Mamardashvili with no stats ('we don't think he's good enough'), Verbruggen's international experience added. 57 s."
+    ]
+  },
+  {
+    "id": "v15-next-club-vinicius",
+    "title": "v15 · Where should Vinícius go? (new series: next club)",
+    "stage": "final-check",
+    "owner": "Claude",
+    "updated": "2026-11-15T22:30:00Z",
+    "postOn": null,
+    "line": "All 96 top-5 clubs scored on need, style and level. #5 Milan, #4 Brighton, #3 Spurs, #2 Dortmund, #1 Arsenal (upgrade on Tzolis, 9th for possession of 96, top of the PL, €1.4bn squad).",
+    "script": "docs/marketing/videos/v15-next-club-vinicius/lines.json",
+    "cover": "docs/marketing/videos/v15-next-club-vinicius/cover.png",
+    "video": "docs/marketing/videos/v15-next-club-vinicius/knowitball-v15-next-club-vinicius.mp4",
+    "seconds": 58.1,
+    "links": [],
+    "log": [
+      "2026-11-15 First 'next club' video, from the Twin Finder's new Next club tab (model/next_club.py). Waiting for Mikey's look.",
+      "2026-11-16 Replaced by v16 (Mikey: the method was wrong). Don't post."
+    ]
+  },
+  {
+    "id": "v16-next-club-vinicius-sim",
+    "title": "v16 · Where should Vinícius go? (season sim + game highlights)",
+    "stage": "final-check",
+    "owner": "Claude",
+    "updated": "2026-11-16T21:00:00Z",
+    "postOn": null,
+    "line": "His season played 400 times at every top-5 club with the Road to Ballon d'Or match model + 10 years of club history. #5 Man City, #4 Inter, #3 Barcelona, #2 Arsenal, #1 Bayern (title 74%, top in 9 of last 10). Ends with a game-style reel of his best simulated season: Klassiker, CL semi v Chelsea, CL final v Atlético.",
+    "script": "docs/marketing/videos/v16-next-club-vinicius-sim/lines.json",
+    "cover": "docs/marketing/videos/v16-next-club-vinicius-sim/cover.png",
+    "video": "docs/marketing/videos/v16-next-club-vinicius-sim/knowitball-v16-next-club-vinicius-sim.mp4",
+    "seconds": 71.4,
+    "links": [],
+    "log": [
+      "2026-11-16 Remade after Mikey's notes on v15 (level = this season's table, need = few games, fit = possession). Reel made with tools/video-render/twin/highlights (the game's goal clips). Waiting for Mikey's look."
+    ]
+  },
+  {
+    "id": "ex15-hardest-records",
+    "title": "ex15 · Four records that might never be beaten (moving pictures)",
+    "stage": "final-check",
+    "owner": "Claude",
+    "updated": "2026-11-24T06:00:00Z",
+    "postOn": null,
+    "line": "Mikey's four: Lewandowski 5 goals in 8:59, Messi 91 in 2012, Pelé 3 World Cups, Mané hat-trick in 2:56. Blurred hook, viewer decides. First explainer with moving Higgsfield clips (7 shots).",
+    "script": "docs/marketing/videos/ex15-hardest-records/story.json",
+    "cover": "docs/marketing/videos/ex15-hardest-records/cover.png",
+    "video": "docs/marketing/videos/ex15-hardest-records/knowitball-ex15-hardest-records.mp4",
+    "seconds": 74.7,
+    "links": [],
+    "log": [
+      "2026-11-24 Built: 12 Higgsfield pictures, 7 Kling 3.0 clips, Hugo voice. Engine: picture steps can play a clip (motion) and blur. Waiting for Mikey's look.",
+      "2026-11-24 v3 after Mikey's notes: real Guardiola (bald, head in hands), each goal drawn as it was scored, game-style scoreboard, no flat screens, four-quarter ending, voice no longer reads what the screen shows. 28 pictures, 18 clips in total.",
+      "2026-11-24 New opening (Mikey): the blurred hook is gone; starts on the four quarters with '4 records that might never be broken' and 'Which is the hardest?' on screen."
+    ]
+  },
+  {
+    "id": "v17-messi-v-premier-league",
+    "title": "v17 · Messi at Barça v the whole Premier League",
+    "stage": "script",
+    "owner": "Claude",
+    "updated": "2026-12-01T17:45:00Z",
+    "postOn": null,
+    "line": "General football short: Messi won 6 Ballon d'Ors at Barcelona, Premier League clubs have won 3 ever; Kane had to leave to win 2026. Light Knowitball end card.",
+    "script": "docs/marketing/videos/v17-messi-v-premier-league/script.md",
+    "cover": null,
+    "video": null,
+    "seconds": null,
+    "links": [],
+    "log": [
+      "2026-12-01 Started (Harry: 'a general viral football vid', quick). Facts from data/ballondor (ballondor.com) + Kane 2026 sources."
+    ]
+  }
 ]
