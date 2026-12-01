@@ -447,5 +447,22 @@
       "2026-12-01 Recorded fresh: one match, a keeper save then a goal + knee slide (frame-stepped, game sound). One caption, ❤️ pill, end card with Discord biggest; voice E 'Follow for more.'",
       "2026-12-01 Rendered 18.8 s, 3.5 MB, checked frame by frame (no badges, no debug UI, caption in safe area) → check"
     ]
+  },
+  {
+    "id": "v19-football-games-dying",
+    "title": "v19 · Everyone says football games are dying",
+    "stage": "script",
+    "owner": "Claude",
+    "updated": "2026-12-01T19:30:00Z",
+    "postOn": null,
+    "line": "Remix of an AI-visual montage: 'everyone says football games are dying' → we started at v0.1 → how far it's come → what's coming (labelled CONCEPT) → closed beta starts at version 1 and grows daily → Discord.",
+    "script": null,
+    "cover": null,
+    "video": null,
+    "seconds": null,
+    "links": [],
+    "log": [
+      "2026-12-01 Started (Harry: 'football games are dying' remix of a full-AI reference video, Road to the Golden Ball, real screenshots + gens). Decoding the reference."
+    ]
   }
 ]
