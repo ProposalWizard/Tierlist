@@ -110,7 +110,7 @@ function figure(im, p, step, cv, zoom = 1, dx = 0) { const cx = cv.getContext("2
   const mk = cx.createLinearGradient(0, top + h - 300, 0, top + h - 20); mk.addColorStop(0, "rgba(0,0,0,1)"); mk.addColorStop(1, "rgba(0,0,0,0)"); cx.fillStyle = mk; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = "source-over"; }
 
 // the glitch: bands of one figure swapped for the other, shifted sideways, with colour-split ghosts, scan lines and noise bars
-function glitchFigure(a, b, gp, t, zb = 1, dxa = 0, dxb = 0) { figure(a, 1, 1, PC, 1, dxa); figure(b, 1, 1, PC2, zb, dxb); const frame = Math.floor(t * 24), N = 20, bh = H / N, amp = Math.sin(gp * Math.PI);
+function glitchFigure(a, b, gp, t, zb = 1, dxa = 0, dxb = 0) { figure(a, FK, STP, PC, 1, dxa); figure(b, 0.5, STP, PC2, zb, dxb); const frame = Math.floor(t * 24), N = 20, bh = H / N, amp = Math.sin(gp * Math.PI);
   g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 40;
   for (let i = 0; i < N; i++) { const useB = hash(i * 7.31 + frame * 1.71) < gp * 1.25 - 0.05, dx = (hash(i * 3.7 + frame * 5.3) - 0.5) * 150 * amp;
     g.save(); g.beginPath(); g.rect(0, i * bh, W, bh + 1); g.clip(); g.drawImage(useB ? PC2 : PC, dx, 0); g.restore(); }
@@ -140,7 +140,7 @@ function ballPanel() { const cv = document.createElement("canvas"); cv.width = 1
   return cv; }
 window.setup = async (data) => { D = data; RH = D.rowH || 96; await document.fonts.load("800 40px Mont"); await document.fonts.load("900 40px Mont"); await document.fonts.load("800 40px Mont", "ÉÜÇĞÍĆ");
   FK = D.fakeTime ?? 1.9; GLT = D.glitchTime ?? 0.9; STP = D.step ?? 2.5;
-  IM.podium = await load(D.podium); IM.panel = ballPanel(); IM.st = []; for (const s of D.stadiums) IM.st.push(await load(s));
+  IM.podium = await load(D.podium); IM.panel = await load(D.panel); IM.st = []; for (const s of D.stadiums) IM.st.push(await load(s));
   D.players.forEach(p => { p._k = null; }); for (const p of D.players) { IM["c" + p.rank] = await load(p.cut); IM["k" + p.rank] = await load(p.badge); IM["f" + p.rank] = await load(p.flag); }
   const F = D.fake; if (F) { IM.fcut = await load(F.cut); IM.fbadge = await load(F.badge); IM.fflag = await load(F.flag); }
   return true; };
@@ -158,17 +158,17 @@ function row2(rank, info, rh) { const y = BY + (rank - 1) * rh, h = rh - 12;
   g.fillStyle = "rgba(255,246,216,.45)"; g.fillRect(BX2, y, BW2, 2);
   if (info) { const { p, slide, hl } = info, sx = BX2 + NW2, off = -420 * (1 - ez(slide));
     if (hl > 0) { g.fillStyle = `rgba(255,255,255,${0.96 * hl})`; g.fillRect(sx, y, (BW2 - NW2) * ez(slide * 1.4), h); }
-    const bd = info.bd, bh = h * 1.2, bw = bd ? bh * bd.width / bd.height : 0; if (bd) g.drawImage(bd, sx - bw * 0.2 + off + 10, y + h / 2 - bh / 2, bw, bh);
-    const fl = info.fl, fh = 32, fx = sx + 84 + off; if (fl) { const fw = fh * fl.width / fl.height; g.save(); rr(fx, y + h / 2 - fh / 2, fw, fh, 5); g.clip(); g.drawImage(fl, fx, y + h / 2 - fh / 2, fw, fh); g.restore(); }
-    txt(UPN(info.name || p.name), fx + 62, y + h / 2, 30, INK, { w: 800, maxW: BW2 - NW2 - 84 - 62 - 108 });
-    if (info.rating != null) txt(info.rating.toFixed(1), BX2 + BW2 - 16, y + h / 2, 38, INK, { a: "right", w: 900 }); }
+    const bd = info.bd; if (bd) { const sB = Math.min(62 / bd.width, h * 1.18 / bd.height), bw = bd.width * sB, bh = bd.height * sB; g.drawImage(bd, sx + 40 + off - bw / 2, y + h / 2 - bh / 2, bw, bh); }
+    const fl = info.fl, fx = sx + 84 + off; if (fl) { const sF = Math.min(46 / fl.width, 32 / fl.height), fw = fl.width * sF, fh = fl.height * sF, fx2 = fx + 23 - fw / 2; g.save(); rr(fx2, y + h / 2 - fh / 2, fw, fh, 4); g.clip(); g.drawImage(fl, fx2, y + h / 2 - fh / 2, fw, fh); g.restore(); g.save(); g.strokeStyle = "rgba(22,17,10,.35)"; g.lineWidth = 1.5; rr(fx2, y + h / 2 - fh / 2, fw, fh, 4); g.stroke(); g.restore(); }
+    txt(UPN(info.name || p.name), fx + 62, y + h / 2, 30, INK, { w: 800, maxW: BW2 - NW2 - 84 - 62 - 108 - (p.potw ? 30 : 0) });
+    if (info.rating != null) { txt(info.rating.toFixed(1), BX2 + BW2 - 16, y + h / 2, 38, INK, { a: "right", w: 900 }); if (p.potw && info.rating != null && !info.noStar) { const sx2 = BX2 + BW2 - 16 - 86, sy2 = y + h / 2; g.save(); g.translate(sx2, sy2); g.beginPath(); for (let q = 0; q < 10; q++) { const rr2 = q % 2 ? 7 : 17, aa = -Math.PI / 2 + q * Math.PI / 5; (q ? g.lineTo : g.moveTo).call(g, rr2 * Math.cos(aa), rr2 * Math.sin(aa)); } g.closePath(); g.fillStyle = "#ffbf1a"; g.fill(); g.lineWidth = 3.5; g.strokeStyle = INK; g.stroke(); g.restore(); } } }
   g.fillStyle = DARK; g.fillRect(BX2, y, NW2, h); g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(BX2 + NW2 - 2, y, 2, h);
   txt(info ? info.pos : (D._posOf ? D._posOf[rank] : ""), BX2 + NW2 / 2, y + h / 2, 30, info ? "#fff" : "rgba(255,255,255,.35)", { a: "center", w: 900 });
   g.restore(); }
 // the engraved stats on the podium (values that are numbers count up; others, like a score, just appear)
 function engrave2(ph, items) { if (!items || ph < 0) return; const k = cl(ph * 4); if (k <= 0) return; const cx = 857, y0 = 1494, gap = 130; g.save(); g.globalAlpha = k;
-  items.forEach(([v, lab], i) => { const y = y0 + i * gap, num = typeof v === "number" || /^\d+(\.\d)?$/.test(String(v)), f = ez(cl((ph - 0.3 - i * 0.18) / 1.1));
-    const n = num ? (String(v).includes(".") ? (parseFloat(v) * f).toFixed(1) : String(Math.round(parseFloat(v) * f))) : (f > 0.3 ? String(v) : "");
+  items.forEach(([v, lab], i) => { const y = y0 + i * gap, num = typeof v === "number" || /^\d+(\.\d)?$/.test(String(v)), f = ez(cl((ph - 0.3 - i * 0.18) / 1.1)), sc = /^(\d+)-(\d+)$/.exec(String(v));
+    const n = sc ? `${Math.round(+sc[1] * f)}-${Math.round(+sc[2] * f)}` : num ? (String(v).includes(".") ? (parseFloat(v) * f).toFixed(1) : String(Math.round(parseFloat(v) * f))) : (f > 0.3 ? String(v) : "");
     [[0, -2.5, "rgba(0,0,0,.95)"], [0, 2.5, "rgba(255,226,160,.28)"], [0, 0, "#d9ae55"]].forEach(([dx, dy, c]) => { txt(n, cx + dx, y + 38 + dy, 88, c, { a: "center", w: 900, maxW: 190 }); txt(lab, cx + dx, y + 100 + dy, 21, c, { a: "center", w: 900, ls: 4, maxW: 188 }); });
     if (i < 2) { const ly = y + gap - 16; g.fillStyle = "rgba(0,0,0,.9)"; g.fillRect(cx - 78, ly - 1.5, 156, 2); g.fillStyle = "rgba(255,226,160,.3)"; g.fillRect(cx - 78, ly + 1, 156, 2); } });
   g.restore(); }
@@ -189,12 +189,12 @@ function drawTotw(t) { const n = TP().length, g0 = T0 + FK + GLT, F = D.fake, fr
   if (!done) {
     if (inFake) { if (IM.fcut) { figure(IM.fcut, ph, STP, PC, F.zoom || 1, F.dx || 0); g.save(); g.globalAlpha = cl(ph * 5); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
     else if (inGl) glitchFigure(IM.fcut, IM["c" + TP()[0].rank], (t - T0 - FK) / GLT, t, TP()[0].zoom || 1, F.dx || 0, TP()[0].dx || 0);
-    else if (t >= g0) { const im = IM["c" + cur.rank]; if (im) { const fade = cl(ph * 5) * (1 - cl((ph - STP + 0.12) * 9)); figure(im, ph, STP, PC, cur.zoom || 1, cur.dx || 0); g.save(); g.globalAlpha = fade; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
+    else if (t >= g0) { const im = IM["c" + cur.rank]; if (im) { const first = k === 0, fade = (first ? 1 : cl(ph * 5)) * (1 - cl((ph - STP + 0.12) * 9)); figure(im, first ? 0.5 + ph : ph, STP, PC, cur.zoom || 1, cur.dx || 0); g.save(); g.globalAlpha = fade; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); } }
   } else { // the whole team on a pitch, on the right
     const e = ez((t - (g0 + n * STP)) * 1.5); g.save(); g.globalAlpha = e; g.strokeStyle = "rgba(251,227,161,.7)"; g.lineWidth = 4; rr(610, 330, 450, 820, 26); g.stroke(); g.beginPath(); g.moveTo(610, 740); g.lineTo(1060, 740); g.stroke(); g.beginPath(); g.arc(835, 740, 60, 0, 7); g.stroke(); g.restore();
     TP().forEach((p, i) => { const a = ez((t - (g0 + n * STP) - 0.2 - i * 0.1) * 3); if (a <= 0) return; const x = 610 + p.slot[0] * 450, y = 330 + 62 + p.slot[1] * (820 - 160);
       g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(pop(a), pop(a)); g.translate(-x, -y); g.beginPath(); g.arc(x, y, 38, 0, 7); g.fillStyle = "#1d2a24"; g.fill(); g.save(); g.clip(); const im = IM["c" + p.rank]; if (im) { const s = 38 * 2.7 / im.width * (p.zoom || 1); g.drawImage(im, x - im.width * s / 2 + (p.dx || 0) * .15, y - 38 * .95, im.width * s, im.height * s); } g.restore();
-      g.strokeStyle = p.potw ? "#ffe28a" : GOLD2; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 38, 0, 7); g.stroke(); rr(x - 38, y + 28, 76, 34, 9); g.fillStyle = "rgba(0,0,0,.88)"; g.fill();
+      g.strokeStyle = p.potw ? "#ffe28a" : GOLD2; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 38, 0, 7); g.stroke(); if (p.potw) { g.save(); g.translate(x + 34, y - 30); g.beginPath(); for (let q = 0; q < 10; q++) { const r3 = q % 2 ? 6 : 15, a3 = -Math.PI / 2 + q * Math.PI / 5; (q ? g.lineTo : g.moveTo).call(g, r3 * Math.cos(a3), r3 * Math.sin(a3)); } g.closePath(); g.fillStyle = "#fff3b0"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke(); g.restore(); } rr(x - 38, y + 28, 76, 34, 9); g.fillStyle = "rgba(0,0,0,.88)"; g.fill();
       txt(p.rating.toFixed(1), x, y + 46, 25, p.rating >= 9 ? "#ffe28a" : p.rating >= 8.5 ? "#8dffb0" : "#fff", { a: "center", w: 900 }); txt(UPN(p.name), x, y + 78, 15, "#fff", { a: "center", w: 900, maxW: 100 }); g.restore(); }); }
   goldPanel(t); header(t);
   g.save(); rr(BX2 - 12, BY - 12, BW2 + 24, RH * 11 + 14, 22); g.fillStyle = "rgba(8,6,4,.45)"; g.fill(); g.restore();
@@ -202,11 +202,11 @@ function drawTotw(t) { const n = TP().length, g0 = T0 + FK + GLT, F = D.fake, fr
   for (let rk = 1; rk <= 11; rk++) { const p = TP().find(q => q.rank === rk), idx = TP().indexOf(p); let info = null, show = false;
     const rkStart = g0 + idx * STP;
     if (idx === 0 && (inFake || inGl)) { const s = t - T0, gp = inGl ? (t - T0 - FK) / GLT : 0, first = gp < 0.5, sc = inGl ? (first ? gp * 2 : (1 - gp) * 2) : 0, flick = hash(frame * 1.3) < .5;
-      info = { p, slide: s * 2.4, hl: 1 - cl((s - 0.7) * 2.2), pos: p.pos, name: inGl ? scr(first ? F.name : p.name, sc, frame) : F.name, rating: inGl ? (first ? F.rating : p.rating) : F.rating, bd: inGl ? ((first ? flick : !flick) ? IM.fbadge : IM["k" + rk]) : IM.fbadge, fl: inGl ? ((first ? flick : !flick) ? IM.fflag : IM["f" + rk]) : IM.fflag }; }
-    else if (t >= rkStart) { const s = t - rkStart; info = { p, slide: s * 2.4, hl: idx === k && !done ? 1 - cl((s - 0.7) * 2.2) : 0, pos: p.pos, rating: p.rating, bd: IM["k" + rk], fl: IM["f" + rk] }; }
+      info = { p, noStar: !inGl || first, slide: s * 2.4, hl: 1 - cl((s - 0.7) * 2.2), pos: p.pos, name: inGl ? scr(first ? F.name : p.name, sc, frame) : F.name, rating: inGl ? (first ? F.rating : p.rating) : F.rating, bd: inGl ? ((first ? flick : !flick) ? IM.fbadge : IM["k" + rk]) : IM.fbadge, fl: inGl ? ((first ? flick : !flick) ? IM.fflag : IM["f" + rk]) : IM.fflag }; }
+    else if (t >= rkStart) { const s = idx === 0 ? t - T0 : t - rkStart; info = { p, slide: s * 2.4, hl: idx === k && !done ? 1 - cl((s - 0.7) * 2.2) : 0, pos: p.pos, rating: p.rating, bd: IM["k" + rk], fl: IM["f" + rk] }; }
     row2(rk, info, RH); if (info && info.hl > 0.05) { g.fillStyle = "#fff"; rr(BX2 - 24, BY + (rk - 1) * RH + 10, 9, RH - 32, 5); g.fill(); } }
-  podium(860, 820, 0.3 + 0.15 * Math.sin(t * 2.5));
-  if (inFake) { engrave2(ph, F.stats); matchPill(F, ph); } else if (!inGl && !done && t >= g0) { engrave2(ph, cur.stats); matchPill(cur, ph); if (cur.potw && ph > 0.6) txt("★ PLAYER OF THE WEEK", 830, 292, 28, "#ffe28a", { a: "center", w: 900, ls: 3, shadow: true }); }
+  podium(860, 820 * (D.podiumK || 1), 0.3 + 0.15 * Math.sin(t * 2.5));
+  if (inFake) { engrave2(ph, F.stats); matchPill(F, ph); } else if (!inGl && !done && t >= g0) { engrave2(k === 0 ? ph + 0.2 : ph, cur.stats); matchPill(cur, k === 0 ? ph + 0.2 : ph); }
   if (done) { const k2 = pop(cl((t - (g0 + n * STP) - 1.0) * 3)); if (k2 > 0) { g.save(); g.translate(540, 1832); g.scale(k2, k2); rr(-360, -50, 720, 100, 26); const b2 = g.createLinearGradient(0, -50, 0, 50); b2.addColorStop(0, GOLD1); b2.addColorStop(1, GOLD2); g.fillStyle = b2; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); txt("WHO'S MISSING?", 0, 3, 52, INK, { a: "center", w: 900 }); g.restore(); } } }
 window.draw = t => drawTotw(t);
 window.ready = true;

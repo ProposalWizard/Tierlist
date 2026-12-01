@@ -6,7 +6,7 @@
  "fakeTime": 1.9,
  "glitchTime": 0.9,
  "rowH": 96,
- "podium": "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/podium_cut.png",
+ "podium": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/podium_pl.png",
  "stadiums": [
   "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s1.jpg",
   "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s2.jpg",
@@ -341,7 +341,7 @@
     0.5
    ],
    "zoom": 1,
-   "dx": 0
+   "dx": -150
   },
   {
    "name": "Wilson",
@@ -407,5 +407,7 @@
  "playerH": 1456,
  "playerW": 1160,
  "playerX": 825,
- "playerTop": 300
+ "playerTop": 300,
+ "panel": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/ball_panel.png",
+ "podiumK": 1.1619124146243471
 }
