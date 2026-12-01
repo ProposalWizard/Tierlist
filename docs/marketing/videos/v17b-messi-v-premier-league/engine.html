@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(assets/Anton.ttf)}
+@font-face{font-family:Mont;src:url(assets/montserrat-latin-900-normal.woff2) format('woff2');font-weight:900}
+@font-face{font-family:Mont8;src:url(assets/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800}
+@font-face{font-family:Ser;src:url(assets/LiberationSerif-BoldItalic.ttf)}
+html,body{margin:0;background:#0e0e12;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// v17b engine ("newsprint halftone" house style, docs/marketing/knowitball-editing-style.md).
+// Every frame is drawn from t alone. Safe area x 64-950, y 150-1536 (FACT-KIB-004).
+const c=document.getElementById('c'),x=c.getContext('2d');
+let TL,ST={},HITS=[],IMG={},GRAIN=null;
+const L=64,R=950,CX=540,SCX=(L+R)/2,TOP=150,BOT=1536;
+const INK='#0e0e12',PAPER='#f1eadb',RED='#e0262b',GOLD='#f6c445',CLARET='#a50044';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=p=>1-Math.pow(1-cl(p),3),eio=p=>{p=cl(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2},
+back=p=>{p=cl(p);const s=1.9;return 1+(s+1)*Math.pow(p-1,3)+s*Math.pow(p-1,2)};
+const N=w=>w.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
+function rnd(i){const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+function seg(t){for(const s of TL.segs)if(t<s.end)return s;return TL.segs[TL.segs.length-1]}
+function wt(id,pre,k=0){const s=ST[id];let n=0;for(const w of s.words)if(N(w.w).startsWith(N(pre))){if(n++===k)return w.t}return s.start}
+const F={anton:s=>`${s}px Anton`,mont:s=>`900 ${s}px Mont`,mont8:s=>`800 ${s}px Mont8`,ser:s=>`${s}px Ser`};
+function txt(s,X,Y,f,col,al='center',a=1,stroke=0,sc=INK){if(a<=0)return;x.save();x.globalAlpha*=a;x.font=f;x.textAlign=al;x.textBaseline='middle';
+  if(stroke){x.lineWidth=stroke;x.lineJoin='round';x.strokeStyle=sc;x.strokeText(s,X,Y)}x.fillStyle=col;x.fillText(s,X,Y);x.restore()}
+function fitf(s,fam,sz,maxW){x.font=F[fam](sz);const w=x.measureText(s).width;return w>maxW?F[fam](sz*maxW/w):F[fam](sz)}
+function rr(X,Y,W,H,r,fill,stroke,lw=4){x.beginPath();x.roundRect(X,Y,W,H,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.lineWidth=lw;x.strokeStyle=stroke;x.stroke()}}
+function img(n,X,Y,H,a=1,rot=0,anchor='c',sil=0){const im=IMG[n];if(!im||a<=0||H<=0)return;const W=im.width*H/im.height;
+  x.save();x.globalAlpha*=a;x.translate(X,Y);x.rotate(rot);const ox=-W/2,oy=anchor==='b'?-H:-H/2;
+  if(sil>0){ // silhouette fill (S1): the cut-out arrives as a flat paper shape, then fills in
+    const o=document.createElement('canvas');o.width=Math.ceil(W);o.height=Math.ceil(H);const g=o.getContext('2d');g.drawImage(im,0,0,W,H);
+    g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(241,234,219,${sil})`;g.fillRect(0,0,W,H);x.drawImage(o,ox,oy)}
+  else x.drawImage(im,ox,oy,W,H);x.restore();return W}
+function cover(n,a=1,s=1,cx=.5,cy=.5,dark=0){const im=IMG[n];if(!im)return;const sc=Math.max(1080/im.width,1920/im.height)*s;const W=im.width*sc,H=im.height*sc;
+  x.save();x.globalAlpha*=a;x.drawImage(im,CX-W*cx,960-H*cy,W,H);if(dark){x.fillStyle=`rgba(14,14,18,${dark})`;x.fillRect(0,0,1080,1920)}x.restore()}
+function ball(X,Y,r,a=1,glow=0){if(a<=0||r<=0)return;x.save();x.globalAlpha*=a;
+  if(glow>0){const gg=x.createRadialGradient(X,Y,r*0.6,X,Y,r*2.2);gg.addColorStop(0,`rgba(246,196,69,${0.5*glow})`);gg.addColorStop(1,'rgba(246,196,69,0)');x.fillStyle=gg;x.beginPath();x.arc(X,Y,r*2.2,0,7);x.fill()}
+  x.beginPath();x.arc(X+r*.12,Y+r*.14,r+6,0,7);x.fillStyle=INK;x.fill();x.beginPath();x.arc(X,Y,r+6,0,7);x.fillStyle=PAPER;x.fill();
+  const g=x.createRadialGradient(X-r*.35,Y-r*.4,r*.1,X,Y,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.35,GOLD);g.addColorStop(1,'#9a6a12');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill();
+  x.strokeStyle='rgba(110,70,10,.6)';x.lineWidth=Math.max(1.5,r*.06);const p=[];for(let i=0;i<5;i++){const an=-Math.PI/2+i*2*Math.PI/5;p.push([X+Math.cos(an)*r*.38,Y+Math.sin(an)*r*.38])}
+  x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle='rgba(120,80,10,.35)';x.fill();x.stroke();
+  p.forEach(q=>{const dx=q[0]-X,dy=q[1]-Y;x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(X+dx*2.55,Y+dy*2.55);x.stroke()});x.restore()}
+const pop=(t0,t,d=.3)=>t<t0?0:back((t-t0)/d);
+// HUD tracker (S2/S3): thin box, corner ticks, a tiny label
+function hud(X,Y,W,H,label,a=1,col=PAPER){if(a<=0)return;x.save();x.globalAlpha*=a;x.strokeStyle=col;x.lineWidth=2;x.strokeRect(X-W/2,Y-H/2,W,H);
+  x.lineWidth=6;const k=22;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{x.beginPath();x.moveTo(X+sx*W/2,Y+sy*(H/2-k));x.lineTo(X+sx*W/2,Y+sy*H/2);x.lineTo(X+sx*(W/2-k),Y+sy*H/2);x.stroke()});
+  if(label){x.font=F.mont8(26);const tw=x.measureText(label).width;x.fillStyle=col;x.fillRect(X-W/2,Y-H/2-40,tw+24,38);x.fillStyle=INK;x.textAlign='left';x.textBaseline='middle';x.fillText(label,X-W/2+12,Y-H/2-20)}x.restore()}
+function sticker(s,X,Y,sz,bg,fg,rot=0,k=1,fam='mont'){if(k<=0)return;x.save();x.translate(X,Y);x.rotate(rot);x.scale(k,k);x.font=F[fam](sz);const w=x.measureText(s).width+sz*.9,h=sz*1.45;
+  rr(-w/2+8,-h/2+10,w,h,14,INK);rr(-w/2,-h/2,w,h,14,bg,PAPER,6);txt(s,0,2,F[fam](sz),fg);x.restore()}
+function flash(t,t0,d=0.07,col='#fff8ea'){if(t>=t0&&t<t0+d){x.fillStyle=col;x.globalAlpha=1-(t-t0)/d*0.3;x.fillRect(0,0,1080,1920);x.globalAlpha=1}}
+// the map zoom: crossfades between satellite levels (x4 apart) so it reads as one continuous move
+function mapZoom(place,levels,Lv,a=1){const B=1920/1400;  // s = screen px per styled px; s>=B covers the frame
+  let base=levels[0];for(const z of levels){if(1.5*Math.pow(2,Lv-z)>=B)base=z}
+  const dr=(z,al)=>{const im=IMG[`s-${place}-z${z}`];if(!im||al<=0)return;const s=1.5*Math.pow(2,Lv-z);const W=im.width*s;x.save();x.globalAlpha=a*al;x.drawImage(im,CX-W/2,960-W/2,W,W);x.restore()};
+  dr(base,1);const i=levels.indexOf(base),nx=levels[i+1];if(nx!==undefined){const sn=1.5*Math.pow(2,Lv-nx);if(sn>=B*0.75)dr(nx,cl((sn-B*0.75)/(B*0.25)))}}
+// ---------- scenes ----------
+const S={};
+S.hook=(s,t)=>{const T=t-s.start,tS=wt('hook','STADIUM'),tE=wt('hook','ENTIRE'),tW=wt('hook','WON');
+  // zoom Europe -> Camp Nou over the first 2.6 s, then a slow push
+  const p=eio(T/2.0);const Lv=5+p*11.9+Math.max(0,T-2.0)*0.08;
+  mapZoom('campnou',[5,7,9,11,13,15,17],Lv);
+  // radial speed trail while zooming fast
+  const sp=(T>0.1&&T<1.9)?Math.sin(Math.PI*cl((T-0.1)/1.8)):0;if(sp>0.05){x.save();x.globalAlpha=0.22*sp;for(const k of [1.04,1.09]){x.drawImage(c,CX-540*k,960-960*k,1080*k,1920*k)}x.restore()}
+  x.fillStyle='rgba(14,14,18,.18)';x.fillRect(0,0,1080,1920);
+  // pin + tracker on the stadium once we arrive
+  const pa=ease((T-1.8)/.3);if(pa>0){hud(CX,990,520*(1.4-0.4*pa),400*(1.4-0.4*pa),'CAMP NOU · BARCELONA',pa,PAPER);
+    x.save();x.globalAlpha=pa;x.beginPath();x.arc(CX,960,16,0,7);x.fillStyle=RED;x.fill();x.lineWidth=5;x.strokeStyle=PAPER;x.stroke();
+    const r=30+((T*1.6)%1)*90;x.globalAlpha=pa*(1-((T*1.6)%1));x.beginPath();x.arc(CX,960,r,0,7);x.strokeStyle=RED;x.lineWidth=6;x.stroke();x.restore()}
+  // headline: THIS STADIUM  >  THE PREMIER LEAGUE
+  const k1=pop(tS-0.05,t,.28);if(k1>0){x.save();x.translate(SCX,TOP+200);x.rotate(-0.03);x.scale(k1,k1);txt('THIS STADIUM',0,0,F.anton(150),PAPER,'center',1,16,INK);x.restore()}
+  const k2=pop(tW-0.02,t,.25);if(k2>0){x.save();x.translate(SCX,TOP+345);x.scale(k2,k2);txt('>',0,0,F.anton(120),GOLD,'center',1,14,INK);x.restore()}
+  const k3=pop(tE-0.05,t,.3);if(k3>0){x.save();x.translate(SCX+40,TOP+455);x.rotate(0.025);x.scale(k3,k3);rr(-400,-80,800,160,18,RED,PAPER,8);txt('THE PREMIER LEAGUE',40,4,fitf('THE PREMIER LEAGUE','anton',96,620),PAPER);x.restore();
+    img('b-pl',SCX-330,TOP+445,190*k3,1,-0.12)}
+  txt('Imagery ©Esri, Maxar, Earthstar Geographics',L+6,BOT-14,F.mont8(20),'rgba(241,234,219,.75)','left')};
+S.messi=(s,t)=>{const T=t-s.start,tL=wt('messi','LIONEL'),tS=wt('messi','SIX');
+  cover('s-campnou-z17',1,1.15+T*0.03,.5,.5,0.45);
+  // MESSI behind the cut-out (S5 depth trick)
+  const kw=ease((t-tL+0.05)/.25);x.save();x.globalAlpha=kw;x.translate(SCX,TOP+330);x.scale(1+0.04*(1-kw),1);txt('MESSI',0,0,fitf('MESSI','anton',420,820),RED,'center',1,0);x.restore();
+  const ky=ease((T)/.35);const sil=cl(1-(T-0.12)/0.14);img('p-messi',SCX,BOT+60+(1-ky)*500,1180,1,-0.02,'b',sil);
+  img('b-barca',L+105,TOP+470,150*pop(tL+0.15,t,.3),1,-0.15);
+  // six golden balls in an arc, each with its year, one per spoken word after SIX
+  const yrs=['2009','2010','2011','2012','2015','2019'];const ws=['SIX','OF','THEM','ALL','AT','BARCA'];
+  yrs.forEach((y,i)=>{const t0=i===0?tS:wt('messi',ws[i]);const k=pop(t0-0.03,t,.25);if(k<=0)return;const an=-2.45+i*0.98/1;const side=i<3?-1:1;
+    const X=side<0?L+95:R-95,Y=TOP+640+(i%3)*175;ball(X,Y,64*k,1,0.6);txt(y,X,Y+92,F.mont(40),PAPER,'center',cl((t-t0)/.15),10,INK)});
+  const k6=pop(tS-0.03,t,.3);if(k6>0){sticker('6 BALLON D\'ORS',SCX,TOP+1060,64,GOLD,INK,-0.04,k6,'anton')}};
+S.three=(s,t)=>{const T=t-s.start,t3=wt('three','THREE'),tC=wt('three','CAN'),t9=wt('three','SINCE');
+  if(t<t3-0.04){cover('s-wembley-z6',1,1.1+T*0.05,.5,.5,0.35);img('b-pl',CX,TOP+520,420*ease(T/.3),1,0.04*Math.sin(T*3));
+    txt('PREMIER LEAGUE CLUBS?',SCX,TOP+900,fitf('PREMIER LEAGUE CLUBS?','anton',110,R-L-40),PAPER,'center',ease(T/.25),14,INK);return}
+  if(t<tC-0.04){// full-screen slam (S5): 3 on red
+    x.fillStyle=RED;x.fillRect(0,0,1080,1920);const k=pop(t3-0.04,t,.3);x.save();x.translate(CX,TOP+560);x.scale(k*1.0,k);txt('3',0,0,F.anton(980),PAPER,'center',1,0);x.restore();
+    txt('BALLON D\'ORS',SCX,TOP+1060,F.anton(110),INK,'center',cl((t-t3)/.2));txt('since 1992',SCX,TOP+1170,F.ser(76),PAPER,'center',cl((t-t9)/.2));return}
+  // the quiz: three blank silhouettes
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);const k=pop(tC-0.04,t,.25);
+  ['p-owen','p-ronaldo','p-rodri'].forEach((n,i)=>{const X=[L+160,SCX,R-160][i],Y=TOP+700;const kk=pop(tC+i*0.08,t,.25);if(kk<=0)return;
+    x.save();x.translate(X,Y);x.scale(kk,kk);const im=IMG[n];const H=520,W=im.width*H/im.height;const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.drawImage(im,0,0,W,H);g.globalCompositeOperation='source-atop';g.fillStyle='#24242c';g.fillRect(0,0,W,H);
+    x.drawImage(o,-W/2,-H/2);txt('?',0,-20,F.anton(220),GOLD,'center',1,12,INK);x.restore()});
+  sticker('CAN YOU NAME ALL 3?',SCX,TOP+300,70,PAPER,INK,-0.03,k,'anton');
+  const k2=pop(tC+0.5,t,.3);sticker('ANSWER IN THE COMMENTS ↓',SCX,TOP+1050,44,RED,PAPER,0.02,k2)};
+S.who=(s,t)=>{const tO=wt('who','MICHAEL'),tR=wt('who','RONALDO'),tD=wt('who','RODRI');
+  const P=[[tO,'anfield','p-owen','b-liverpool','MICHAEL OWEN','LIVERPOOL','2001','#c8102e'],[tR,'oldtrafford','p-ronaldo','b-manutd','CRISTIANO RONALDO','MAN UNITED','2008','#da291c'],[tD,'etihad','p-rodri','b-mancity','RODRI','MAN CITY','2024','#6cabdd']];
+  let i=0;if(t>=tR-0.08)i=1;if(t>=tD-0.08)i=2;const [t0,map,pl,bd,nm,club,yr,col]=P[i];const T=t-(t0-0.08);
+  cover('s-'+map+'-z16',1,1.25-T*0.04,.5,.5,0.3);
+  // big name behind, cut-out on top, badge sticker, year ball
+  txt(nm.split(' ').slice(-1)[0],CX,TOP+300,fitf(nm.split(' ').slice(-1)[0],'anton',380,1000),col,'center',ease(T/.2),0);
+  const sil=cl(1-(T-0.1)/0.12);img(pl,CX+40,BOT+40+(1-ease(T/.3))*300,1100,1,0.01,'b',sil);
+  img(bd,L+140,TOP+560,230*pop(t0+0.05,t,.3),1,-0.14);
+  const kb=pop(t0+0.12,t,.3);ball(R-130,TOP+560,82*kb,1,0.5);if(kb>0)txt(yr,R-130,TOP+680,F.mont(46),PAPER,'center',cl(kb),10,INK);
+  hud(CX+40,TOP+880,560,600,club,ease((T-0.15)/.2),PAPER);
+  flash(t,t0-0.08,0.066);
+  txt('Imagery ©Esri, Maxar, Earthstar Geographics',L+6,BOT-14,F.mont8(20),'rgba(241,234,219,.75)','left')};
+S.barca=(s,t)=>{const T=t-s.start,tE=wt('barca','ELEVEN');
+  if(t<tE-0.04){x.fillStyle=INK;x.fillRect(0,0,1080,1920);
+    // BARCELONA orbiting the badge (S5 text orbit)
+    const rad=330;x.save();x.translate(CX,TOP+640);x.rotate(T*1.6);x.font=F.anton(92);x.fillStyle=PAPER;x.textAlign='center';x.textBaseline='middle';
+    const word='BARCELONA · BARCELONA · ';for(let k=0;k<word.length;k++){x.save();x.rotate(k*2*Math.PI/word.length);x.translate(0,-rad);x.fillText(word[k],0,0);x.restore()}x.restore();
+    img('b-barca',CX,TOP+640,360*ease(T/.25),1,0.05*Math.sin(T*6));txt('alone?',SCX,TOP+1030,F.ser(90),GOLD,'center',ease((T-.3)/.2));return}
+  x.fillStyle=PAPER;x.fillRect(0,0,1080,1920);const k=pop(tE-0.04,t,.3);
+  x.save();x.translate(CX,TOP+430);x.scale(k,k);txt('11',0,0,F.anton(700),CLARET,'center',1,0);x.restore();
+  txt('BALLON D\'ORS. ONE CLUB.',SCX,TOP+820,F.anton(78),INK,'center',cl((t-tE)/.2));
+  const rows=[['b-realmadrid','REAL MADRID','9'],['b-juventus','JUVENTUS','8'],['b-pl','PREMIER LEAGUE (ALL)','3']];
+  rows.forEach((r,i)=>{const a=ease((t-tE-0.2-i*0.12)/.2);if(a<=0)return;const Y=TOP+890+i*115;x.save();x.globalAlpha=a;img(r[0],L+90,Y,104);
+    txt(r[1],L+170,Y,F.mont(46),i===2?RED:INK,'left');txt(r[2],R-30,Y,F.anton(80),i===2?RED:INK,'right');x.restore()});
+  txt('Winners listed at one club · ballondor.com, 1956–2025',SCX,TOP+1320,F.mont8(24),'rgba(14,14,18,.6)')};
+S.kane=(s,t)=>{const T=t-s.start,tH=wt('kane','HARRY'),tF=wt('kane','FIRST'),t25=wt('kane','25');
+  if(t<tH-0.04){cover('s-allianz-z17',1,1.2+T*0.08,.5,.5,0.55);const k=ease(T/.3);
+    txt("THIS YEAR'S",SCX,TOP+380,F.anton(150),PAPER,'center',k,14,INK);txt('WINNER?',SCX,TOP+540,F.anton(190),GOLD,'center',k,16,INK);
+    ball(CX,TOP+900,150+8*Math.sin(T*14),1,0.4+0.6*cl(T/1.2));return}
+  const T2=t-tH;cover('s-allianz-z15',1,1.3-T2*0.03,.5,.5,0.4);flash(t,tH-0.04,0.08);
+  txt('KANE',CX,TOP+330,F.anton(430),RED,'center',ease(T2/.2),0);
+  const sil=cl(1-(T2-0.08)/0.12);img('p-kane',CX,BOT+30+(1-ease(T2/.3))*260,1080,1,0,'b',sil);
+  img('b-bayern',R-120,TOP+560,210*pop(tH+0.15,t,.3),1,0.14);
+  const k2=pop(tF-0.04,t,.3);if(k2>0)sticker('FIRST ENGLISH WINNER',SCX,TOP+1010,54,PAPER,INK,-0.03,k2,'anton');
+  const k3=pop(t25-0.04,t,.3);if(k3>0){x.save();x.translate(L+150,TOP+560);x.rotate(-0.12);x.scale(k3,k3);x.beginPath();x.arc(8,10,120,0,7);x.fillStyle=INK;x.fill();x.beginPath();x.arc(0,0,120,0,7);x.fillStyle=RED;x.fill();x.lineWidth=8;x.strokeStyle=PAPER;x.stroke();
+    txt('25',0,-18,F.anton(110),PAPER);txt('YEARS',0,58,F.mont(34),PAPER);x.restore();
+    const k4=pop(t25+0.25,t,.3);if(k4>0){img('p-owen',L+150,TOP+810,180*k4,1,0.06);txt('LAST: OWEN, 2001',L+150,TOP+925,F.mont(28),PAPER,'center',cl(k4),8,INK)}}};
+S.leave=(s,t)=>{const T=t-s.start,tL=wt('leave','LEAVING'),tP=wt('leave','PREMIER');
+  // Europe map, London -> Munich arc. Pixel offsets measured on the z6 crop (centred on Wembley)
+  const im=IMG['s-wembley-z6'];const k=1.3*(1+T*0.02);const W=1600*k;  // k = screen px per tile px
+  const LON=[170,880],MUN=[170+541.7*k,880+235.9*k];const ox=LON[0]-W/2,oy=LON[1]-W/2;
+  x.drawImage(im,ox,oy,W,W);x.fillStyle='rgba(14,14,18,.25)';x.fillRect(0,0,1080,1920);
+  const p=ease((T-0.1)/1.0);
+  x.save();x.setLineDash([18,16]);x.lineWidth=8;x.strokeStyle=GOLD;x.beginPath();const mx=(LON[0]+MUN[0])/2,my=Math.min(LON[1],MUN[1])-260;
+  const N2=40;for(let i=0;i<=N2*p;i++){const u=i/N2;const X=(1-u)*(1-u)*LON[0]+2*u*(1-u)*mx+u*u*MUN[0],Y=(1-u)*(1-u)*LON[1]+2*u*(1-u)*my+u*u*MUN[1];i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.restore();
+  {const u=p;const X=(1-u)*(1-u)*LON[0]+2*u*(1-u)*mx+u*u*MUN[0],Y=(1-u)*(1-u)*LON[1]+2*u*(1-u)*my+u*u*MUN[1];ball(X,Y,40,1,0.6)}
+  img('b-pl',LON[0]+20,LON[1]+120,170*pop(s.start,t,.3),1,-0.1);
+  const kb=pop(s.start+1.0,t,.3);img('b-bayern',MUN[0]-80,MUN[1]+120,190*kb,1,0.1);
+  if(t>tP-0.05){const k2=pop(tP-0.05,t,.25);x.save();x.translate(LON[0]+20,LON[1]+120);x.scale(k2,k2);x.strokeStyle=RED;x.lineWidth=18;x.lineCap='round';x.beginPath();x.moveTo(-90,-90);x.lineTo(90,90);x.moveTo(90,-90);x.lineTo(-90,90);x.stroke();x.restore()}
+  txt('LONDON',LON[0]+20,LON[1]+235,F.mont(36),PAPER,'center',1,8,INK);if(kb>0)txt('MUNICH',MUN[0]-80,MUN[1]+245,F.mont(36),PAPER,'center',cl(kb),8,INK);
+  txt('WON IN GERMANY',SCX,TOP+230,F.anton(130),PAPER,'center',ease((T-0.1)/.25),14,INK);
+  txt('Imagery ©Esri, Maxar, Earthstar Geographics',L+6,BOT-14,F.mont8(20),'rgba(241,234,219,.75)','left')};
+S.like=(s,t)=>{const T=t-s.start;x.fillStyle=RED;x.fillRect(0,0,1080,1920);
+  // a drawn heart
+  const k=pop(s.start,t,.35)*(1+0.05*Math.sin(T*12));x.save();x.translate(CX,TOP+430);x.scale(k*5.2,k*5.2);x.beginPath();x.moveTo(0,30);x.bezierCurveTo(-60,-10,-40,-60,0,-30);x.bezierCurveTo(40,-60,60,-10,0,30);x.fillStyle=PAPER;x.fill();x.restore();
+  txt('LIKE',SCX,TOP+800,F.anton(200),PAPER,'center',ease(T/.2),0);txt('if you named all 3',SCX,TOP+950,F.ser(84),INK,'center',ease((T-.15)/.2));
+  ['p-owen','p-ronaldo','p-rodri'].forEach((n,i)=>img(n,[L+170,SCX,R-170][i],TOP+1220,300*pop(s.start+0.15+i*0.08,t,.3),1,[-0.08,0,0.08][i]))};
+S.end=(s,t)=>{const T=t-s.start;cover('s-campnou-z11',1,1.1+T*0.02,.5,.5,0.75);
+  const k=pop(s.start,t,.35);x.save();x.translate(CX,TOP+170);x.scale(k,k);x.beginPath();x.roundRect(-110,-110,220,220,44);x.clip();x.drawImage(IMG['knowitball-icon'],-110,-110,220,220);x.restore();
+  txt('KNOWITBALL',SCX,TOP+370,F.anton(130),PAPER,'center',ease((T-.1)/.25));
+  const da=pop(s.start+0.15,t,.35);if(da>0){x.save();x.translate(SCX,TOP+640);x.scale(da,da);rr(-412,-142,840,300,44,INK);rr(-420,-150,840,300,44,'#5865f2',PAPER,8);
+    txt('JOIN THE DISCORD',0,-50,F.anton(118),'#ffffff');txt('discord.gg/4kvXDZRBnh',0,62,F.mont(60),'#ffffff');x.restore()}
+  const pa=pop(s.start+0.3,t,.3);if(pa>0){x.save();x.translate(SCX,TOP+900);x.scale(pa,pa);rr(-300,-55,600,110,55,'#22c55e',PAPER,6);txt('knowitball.co.uk/beta',0,3,F.mont(50),'#04210f');x.restore()}
+  txt('FOLLOW FOR MORE',SCX,TOP+1080,F.anton(110),GOLD,'center',ease((T-.45)/.25),12,INK)};
+// ---------- captions: 1-3 words, popping, one emphasis colour ----------
+const EMPH={hook:['STADIUM','ENTIRE','PREMIER','LEAGUE.'],messi:['MESSI.','SIX','BARÇA.'],three:['THREE,','1992.','THREE?'],who:['OWEN','RONALDO','RODRI'],barca:['ELEVEN.'],kane:['HARRY','KANE.','25'],leave:['LEAVING'],like:['LIKE'],end:[]};
+const ACC={hook:GOLD,messi:GOLD,three:GOLD,who:GOLD,barca:GOLD,kane:GOLD,leave:GOLD,like:INK};
+function groups(s){if(s.__g)return s.__g;const g=[];let cur=[];s.words.forEach((w,i)=>{cur.push(w);if(cur.length>=3||/[.,?!:]$/.test(w.w)||i===s.words.length-1){g.push(cur);cur=[]}});return s.__g=g}
+function captions(t,s){if(s.id==='end'||s.id==='like')return;if(s.id==='three'&&t>=wt('three','THREE')-0.04&&t<wt('three','CAN')-0.04)return;if(s.id==='barca'&&t>=wt('barca','ELEVEN')-0.04)return;const G=groups(s);let gi=-1;for(let i=0;i<G.length;i++)if(t>=G[i][0].t-0.03)gi=i;if(gi<0)return;const g=G[gi];
+  if(!G[gi+1]&&t>s.start+s.vo+0.3)return;
+  let sz=84;x.font=F.mont(sz);const str=g.map(w=>w.w).join(' ');let W=x.measureText(str).width;if(W>R-L-30){sz*=(R-L-30)/W;x.font=F.mont(sz)}W=x.measureText(str).width;
+  const Y=s.id==='like'?TOP+1080:1330;let X=SCX-W/2;const pk=pop(g[0].t-0.03,t,.14);
+  x.save();x.translate(SCX,Y);x.scale(0.8+0.2*pk,0.8+0.2*pk);x.translate(-SCX,-Y);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=18;
+  g.forEach(w=>{const ww=x.measureText(w.w+' ').width;const on=t>=w.t-0.03;const em=EMPH[s.id].includes(w.w);x.globalAlpha=on?1:0.0;
+    x.lineWidth=13;x.lineJoin='round';x.strokeStyle=INK;x.textAlign='left';x.textBaseline='middle';x.strokeText(w.w,X,Y);x.shadowBlur=0;x.fillStyle=em?ACC[s.id]:'#ffffff';x.fillText(w.w,X,Y);X+=ww});x.restore()}
+// comment bait pinned at the top for the first stretch (RUL-KIB-009)
+function bait(t,s){if(!['hook','messi'].includes(s.id)||t<0.3)return;const a=ease((t-0.3)/.25);x.save();x.globalAlpha=a;
+  const msg='NAME THE PREMIER LEAGUE’S 3 WINNERS ↓';x.font=F.mont(34);const w=x.measureText(msg).width+56;rr(SCX-w/2+6,TOP+22,w,66,33,INK);rr(SCX-w/2,TOP+14,w,66,33,PAPER,null);txt(msg,SCX,TOP+48,F.mont(34),INK);x.restore()}
+function grain(t){if(!GRAIN){GRAIN=document.createElement('canvas');GRAIN.width=540;GRAIN.height=960;const g=GRAIN.getContext('2d');const d=g.createImageData(540,960);
+    for(let i=0;i<d.data.length;i+=4){const v=Math.floor(rnd(i*0.37+1)*255);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)}
+  const f=Math.floor(t*30)%4;x.save();x.globalCompositeOperation='overlay';x.globalAlpha=0.09;x.drawImage(GRAIN,-(f*37)%60,-(f*53)%60,1140,1980);x.restore();
+  const v=x.createRadialGradient(CX,960,500,CX,960,1250);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=v;x.fillRect(0,0,1080,1920)}
+// camera: zoom punch + shake on hits
+function camera(t){let sc=1,dx=0,dy=0;for(const h of HITS){const d=t-h[0];if(d<0||d>0.5)continue;const e=Math.exp(-d*11);sc+=0.055*h[1]*e;dx+=Math.sin(d*90+h[0])*9*h[1]*e;dy+=Math.cos(d*77+h[0])*9*h[1]*e}return [sc,dx,dy]}
+function render(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=INK;x.fillRect(0,0,1080,1920);const s=seg(t);
+  const [sc,dx,dy]=camera(t);x.setTransform(sc,0,0,sc,CX*(1-sc)+dx,960*(1-sc)+dy);
+  (S[s.id]||S.end)(s,t);x.setTransform(1,0,0,1,0,0);grain(t);captions(t,s);bait(t,s);
+  if(s!==TL.segs[0]&&t>=s.start&&t<s.start+0.034){x.fillStyle='rgba(255,252,240,.7)';x.fillRect(0,0,1080,1920)}if(t<0.06){x.fillStyle=`rgba(255,255,255,${1-t/0.06})`;x.fillRect(0,0,1080,1920)}}
+function boot(tl){TL=tl;tl.segs.forEach(s=>ST[s.id]=s);HITS=tl.hits||[];
+  const names=['p-messi','p-owen','p-ronaldo','p-rodri','p-kane','b-barca','b-bayern','b-juventus','b-liverpool','b-mancity','b-manutd','b-pl','b-realmadrid','knowitball-icon',
+    's-anfield-z16','s-oldtrafford-z16','s-etihad-z16','s-wembley-z5','s-wembley-z6','s-allianz-z15','s-allianz-z17','s-campnou-z11',...[5,7,9,11,13,15,17].map(z=>'s-campnou-z'+z)];
+  const ps=names.map(n=>new Promise(r=>{const im=new Image();im.onload=()=>{IMG[n]=im;r()};im.onerror=()=>{console.log('missing '+n);r()};im.src='assets/'+n+(n.startsWith('s-')?'.jpg':'.png')}));
+  return Promise.all([...ps,document.fonts.load(F.anton(40)),document.fonts.load(F.mont(40)),document.fonts.load(F.mont8(40)),document.fonts.load(F.ser(40))]).then(()=>Object.keys(IMG).length)}
+window.render=render;window.boot=boot;
+</script></body></html>
