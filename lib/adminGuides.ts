@@ -3658,6 +3658,9 @@ export const ADMIN_GUIDES = {
         ["Newest first / Most views first", "Sorts the list of posts."],
         ["open", "Opens the live post on that app."],
       ] },
+      { group: "Facebook Page videos", items: [
+        ["↻ Read the Page's videos", "Asks Facebook for every video and Reel on the connected Page and shows each one's views, including videos you posted to Facebook by hand. Read only: nothing is saved."],
+      ] },
       { group: "What worked", items: [
         ["Add a lesson", "A short line for the team, for example what got views or what flopped."],
         ["Add", "Saves the lesson for everyone."],

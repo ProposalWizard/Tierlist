@@ -31,6 +31,8 @@ export default function ResultsPanel() {
   const [sort, setSort] = useState<"new" | "views">("new");
   const [busy, setBusy] = useState<string | null>(null);
   const [text, setText] = useState("");
+  type FbVideo = { id: string; title: string; created: string; link: string | null; stats: Record<string, number>; error?: string };
+  const [fbv, setFbv] = useState<{ page: string; videos: FbVideo[] } | null>(null);
 
   const get = async (url: string) => {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 20_000);
@@ -50,6 +52,11 @@ export default function ResultsPanel() {
   const refresh = async () => {
     setBusy("refresh"); setErr(null);
     try { const r = await fetch("/api/admin/publish/tick?fresh=1", { method: "POST" }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Refresh failed (${r.status}).`); await load(); }
+    catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
+  };
+  const loadFb = async () => {
+    setBusy("fb"); setErr(null);
+    try { const j = await get(`/api/admin/publish/fbpage?space=${space}`); setFbv({ page: j.page ?? "", videos: j.videos ?? [] }); }
     catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
   };
   const addLesson = async () => {
@@ -134,6 +141,18 @@ export default function ResultsPanel() {
               if (!r || r.stage !== "done") return <span key={a.p}><em className="res-app">{a.name}</em><small>{r?.stage === "failed" ? "failed" : "on its way"}</small></span>;
               return <span key={a.p}><em className="res-app">{a.name}</em><b>{N(viewsFor(post, a.p))}</b> views<small>{N(likesFor(post, a.p))} likes{a.p !== "facebook" ? ` · ${N(stat(post, a.p, "comments"))} comments` : ""}{r.link && <> · <a href={r.link} target="_blank" rel="noreferrer">open</a></>}</small></span>;
             })}
+          </div>
+        ))}
+      </Panel>
+
+      <Panel title="Facebook Page videos" note={fbv ? `${fbv.videos.length}` : undefined}>
+        <p className="mk-plain">Reads every video and Reel on the connected Facebook Page straight from Facebook, including ones you posted by hand.</p>
+        <div className="mk-chips"><button className="bc-pill" aria-pressed={false} disabled={busy !== null} onClick={loadFb}>{busy === "fb" ? "Reading Facebook… (about 30 s)" : "↻ Read the Page's videos"}</button></div>
+        {fbv && fbv.videos.length === 0 && <p className="mk-empty">Facebook returned no videos for {fbv.page || "this Page"}.</p>}
+        {fbv && fbv.videos.map((v) => (
+          <div key={v.id} className="res-lesson">
+            <span><b>{v.title || v.id}</b><small>{v.created ? when(v.created) : ""}{v.link && <> · <a href={v.link} target="_blank" rel="noreferrer">open</a></>}{v.error && <> · numbers not readable: {v.error}</>}</small></span>
+            <b>{v.error ? "–" : `${N(v.stats.views ?? v.stats.plays)} views`}</b>
           </div>
         ))}
       </Panel>

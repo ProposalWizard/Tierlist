@@ -100,6 +100,31 @@ export async function facebookStats(videoId: string, token: string): Promise<Rec
   return out;
 }
 
+/**
+ * Every video and Reel on a Facebook Page, with its numbers (Mikey, 1 Dec 2026: the Ballon d'Or top 5 was posted to
+ * Facebook by hand, so the posting timer never read its numbers). Reads the Page's own lists, so it needs no post made
+ * here. One row per video; a video whose numbers Meta will not give keeps its row with an "error" instead of vanishing.
+ */
+export interface PageVideo { id: string; title: string; created: string; link: string | null; stats: Record<string, number>; error?: string }
+export async function facebookPageVideos(pageId: string, token: string, limit = 25): Promise<PageVideo[]> {
+  const lists: Json[][] = [];
+  for (const edge of ["video_reels", "videos"]) {
+    try { lists.push(((await graph(`${pageId}/${edge}`, { fields: "id,title,description,created_time,permalink_url", limit: String(limit), access_token: token })).data as Json[]) ?? []); }
+    catch { lists.push([]); }
+  }
+  const seen = new Set<string>(), rows: Json[] = [];
+  for (const r of lists.flat()) { const id = String(r.id ?? ""); if (id && !seen.has(id)) { seen.add(id); rows.push(r); } }
+  rows.sort((a, b) => String(b.created_time ?? "").localeCompare(String(a.created_time ?? "")));
+  const out: PageVideo[] = [];
+  for (const r of rows.slice(0, limit)) {
+    const id = String(r.id), link = typeof r.permalink_url === "string" ? (r.permalink_url.startsWith("http") ? r.permalink_url : `https://www.facebook.com${r.permalink_url}`) : null;
+    const row: PageVideo = { id, title: String(r.title || r.description || "").slice(0, 120), created: String(r.created_time ?? ""), link, stats: {} };
+    try { row.stats = await facebookStats(id, token); } catch (e) { row.error = (e as Error).message; }
+    out.push(row);
+  }
+  return out;
+}
+
 /* ── Instagram Reel: container → Instagram processes it → publish ─────── */
 export async function instagramStartReel(igId: string, token: string, videoUrl: string, caption: string): Promise<string> {
   const r = await graph(`${igId}/media`, { media_type: "REELS", video_url: videoUrl, caption: caption.slice(0, 2200), share_to_feed: "true", access_token: token }, "POST");
