@@ -1,12 +1,210 @@
-{"title":"PREMIER LEAGUE","sub":"TEAM OF THE WEEK","round":"ROUND 12","source":"FotMob ratings","step":1.9,"players":[
- {"name":"Hornícek","club":"Newcastle","pos":"GK","rating":9.5,"potw":true,"slot":[0.5,0.90],"cut":"","dx":0,"zoom":1},
- {"name":"Ouattara","club":"Brentford","pos":"RM","rating":9.5,"slot":[0.84,0.50],"cut":"","dx":0,"zoom":1},
- {"name":"Longstaff","club":"Leeds","pos":"AM","rating":9.2,"slot":[0.5,0.26],"cut":"","dx":0,"zoom":1},
- {"name":"Maddison","club":"Tottenham","pos":"CM","rating":9.0,"slot":[0.61,0.50],"cut":"","dx":0,"zoom":1},
- {"name":"Wilson","club":"Brentford","pos":"ST","rating":8.7,"slot":[0.5,0.12],"cut":"","dx":0,"zoom":1},
- {"name":"Slater","club":"Hull","pos":"CM","rating":8.6,"slot":[0.39,0.50],"cut":"","dx":0,"zoom":1},
- {"name":"Manzambi","club":"Aston Villa","pos":"LM","rating":8.5,"slot":[0.16,0.50],"cut":"","dx":0,"zoom":1},
- {"name":"Kerkez","club":"Liverpool","pos":"LB","rating":8.4,"slot":[0.16,0.70],"cut":"","dx":0,"zoom":1},
- {"name":"van Hecke","club":"Tottenham","pos":"CB","rating":8.4,"slot":[0.61,0.70],"cut":"","dx":0,"zoom":1},
- {"name":"Muharemović","club":"Leeds","pos":"CB","rating":8.3,"slot":[0.39,0.70],"cut":"","dx":0,"zoom":1},
- {"name":"Timber","club":"Arsenal","pos":"RB","rating":7.8,"slot":[0.84,0.70],"cut":"","dx":0,"zoom":1}]}
+{
+ "title": "PREMIER LEAGUE",
+ "sub": "TEAM OF THE WEEK",
+ "round": "ROUND 12",
+ "source": "FotMob ratings and match data, Round 12",
+ "step": 2.5,
+ "players": [
+  {
+   "name": "Hornícek",
+   "club": "Newcastle",
+   "pos": "GK",
+   "rating": 9.5,
+   "slot": [
+    0.5,
+    0.94
+   ],
+   "match": "WON 1-0 AT BRIGHTON",
+   "chips": [
+    "CLEAN SHEET"
+   ],
+   "potw": true,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Kerkez",
+   "club": "Liverpool",
+   "pos": "LB",
+   "rating": 8.4,
+   "slot": [
+    0.15,
+    0.73
+   ],
+   "match": "DREW 1-1 AT EVERTON",
+   "chips": [
+    "MERSEYSIDE DERBY"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Muharemović",
+   "club": "Leeds",
+   "pos": "CB",
+   "rating": 8.3,
+   "slot": [
+    0.38,
+    0.73
+   ],
+   "match": "WON 3-0 v COVENTRY",
+   "chips": [
+    "CLEAN SHEET"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "van Hecke",
+   "club": "Tottenham",
+   "pos": "CB",
+   "rating": 8.4,
+   "slot": [
+    0.62,
+    0.73
+   ],
+   "match": "WON 2-0 AT SUNDERLAND",
+   "chips": [
+    "CLEAN SHEET"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Timber",
+   "club": "Arsenal",
+   "pos": "RB",
+   "rating": 7.8,
+   "slot": [
+    0.85,
+    0.73
+   ],
+   "match": "DREW 2-2 v MAN CITY",
+   "chips": [
+    "1 GOAL",
+    "YELLOW CARD"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Slater",
+   "club": "Hull",
+   "pos": "CM",
+   "rating": 8.6,
+   "slot": [
+    0.38,
+    0.5
+   ],
+   "match": "WON 3-2 AT CRYSTAL PALACE",
+   "chips": [
+    "1 GOAL",
+    "1 ASSIST"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Maddison",
+   "club": "Tottenham",
+   "pos": "CM",
+   "rating": 9.0,
+   "slot": [
+    0.62,
+    0.5
+   ],
+   "match": "WON 2-0 AT SUNDERLAND",
+   "chips": [
+    "2 GOALS"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Longstaff",
+   "club": "Leeds",
+   "pos": "AM",
+   "rating": 9.2,
+   "slot": [
+    0.5,
+    0.27
+   ],
+   "match": "WON 3-0 v COVENTRY",
+   "chips": [
+    "2 GOALS",
+    "1 ASSIST"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Manzambi",
+   "club": "Aston Villa",
+   "pos": "LM",
+   "rating": 8.5,
+   "slot": [
+    0.15,
+    0.5
+   ],
+   "match": "DREW 2-2 AT IPSWICH",
+   "chips": [
+    "1 ASSIST"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Ouattara",
+   "club": "Brentford",
+   "pos": "RM",
+   "rating": 9.5,
+   "slot": [
+    0.85,
+    0.5
+   ],
+   "match": "WON 4-0 AT MAN UNITED",
+   "chips": [
+    "3 ASSISTS"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  },
+  {
+   "name": "Wilson",
+   "club": "Brentford",
+   "pos": "ST",
+   "rating": 8.7,
+   "slot": [
+    0.5,
+    0.07
+   ],
+   "match": "WON 4-0 AT MAN UNITED",
+   "chips": [
+    "2 GOALS"
+   ],
+   "potw": false,
+   "cut": "",
+   "dx": 0,
+   "zoom": 1
+  }
+ ]
+}
