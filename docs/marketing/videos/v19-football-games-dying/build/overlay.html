@@ -25,7 +25,7 @@ function stamps(t){for(const s of P.stamps){if(t<s.t||t>=s.t+s.dur)continue;cons
 function tags(t){for(const g of P.tags){if(t<g.t0||t>=g.t1)continue;x.save();x.font=`700 34px ${F}`;x.letterSpacing='-0.6px';const w=x.measureText(g.text).width+40;
   x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3;x.fillStyle='rgba(8,10,18,.6)';x.beginPath();x.roundRect(g.x,g.y,w,58,10);x.fill();x.stroke();
   x.fillStyle=g.col||WHITE;x.textBaseline='middle';x.fillText(g.text,g.x+20,g.y+31);x.restore()}}
-function stat(t){const s=P.stat;if(!s||t<s.t0||t>=s.t1)return;const p=cl((t-s.t0-0.25)/0.7);const v=s.a+(s.b-s.a)*(1-Math.pow(1-p,3));
+function stat(t){const s=P.stat;if(!s||t<s.t0||t>=s.t1)return;const p=cl((t-s.t0-0.05)/0.45);const v=s.a+(s.b-s.a)*(1-Math.pow(1-p,3));
   x.save();x.fillStyle='rgba(8,10,18,.72)';x.beginPath();x.roundRect(150,s.y-170,780,290,36);x.fill();x.restore();
   txt(s.label,540,s.y-100,44,'rgba(255,255,255,.85)','center',false);
   txt(v.toFixed(1)+'%',540,s.y+70,190,p<1?WHITE:'#5BE38A','center',false)}
