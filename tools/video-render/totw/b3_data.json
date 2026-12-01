@@ -1,0 +1,411 @@
+{
+ "title": "TEAM OF THE WEEK",
+ "sub": "ROUND 12",
+ "source": "FotMob ratings and match data, Round 12",
+ "step": 2.5,
+ "fakeTime": 1.9,
+ "glitchTime": 0.9,
+ "rowH": 96,
+ "podium": "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/podium_cut.png",
+ "stadiums": [
+  "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s1.jpg",
+  "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s2.jpg",
+  "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s3.jpg"
+ ],
+ "players": [
+  {
+   "name": "Hornícek",
+   "club": "Newcastle",
+   "pos": "GK",
+   "rating": 9.5,
+   "rank": 11,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Hornicek.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/newcastleunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/cz.png",
+   "match": "WON 1-0 AT BRIGHTON",
+   "chips": [],
+   "stats": [
+    [
+     "1-0",
+     "WIN"
+    ],
+    [
+     "0",
+     "CONCEDED"
+    ],
+    [
+     "9.5",
+     "RATING"
+    ]
+   ],
+   "potw": true,
+   "slot": [
+    0.5,
+    0.94
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Kerkez",
+   "club": "Liverpool",
+   "pos": "LB",
+   "rating": 8.4,
+   "rank": 10,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Kerkez.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/liverpool.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/hu.png",
+   "match": "DREW 1-1 AT EVERTON",
+   "chips": [],
+   "stats": [
+    [
+     "1-1",
+     "DRAW"
+    ],
+    [
+     "1",
+     "CONCEDED"
+    ],
+    [
+     "8.4",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.15,
+    0.73
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Muharemović",
+   "club": "Leeds",
+   "pos": "CB",
+   "rating": 8.3,
+   "rank": 9,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Muharemovic.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/leedsunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/ba.png",
+   "match": "WON 3-0 v COVENTRY",
+   "chips": [],
+   "stats": [
+    [
+     "3-0",
+     "WIN"
+    ],
+    [
+     "0",
+     "CONCEDED"
+    ],
+    [
+     "8.3",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.38,
+    0.73
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "van Hecke",
+   "club": "Tottenham",
+   "pos": "CB",
+   "rating": 8.4,
+   "rank": 8,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/VanHecke.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/tottenhamhotspur.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/nl.png",
+   "match": "WON 2-0 AT SUNDERLAND",
+   "chips": [],
+   "stats": [
+    [
+     "2-0",
+     "WIN"
+    ],
+    [
+     "0",
+     "CONCEDED"
+    ],
+    [
+     "8.4",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.62,
+    0.73
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Timber",
+   "club": "Arsenal",
+   "pos": "RB",
+   "rating": 7.8,
+   "rank": 7,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Timber.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/arsenal.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/nl.png",
+   "match": "DREW 2-2 v MAN CITY",
+   "chips": [],
+   "stats": [
+    [
+     "2-2",
+     "DRAW"
+    ],
+    [
+     "1",
+     "GOAL"
+    ],
+    [
+     "7.8",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.85,
+    0.73
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Longstaff",
+   "club": "Leeds",
+   "pos": "CM",
+   "rating": 9.2,
+   "rank": 6,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Longstaff.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/leedsunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/gb-eng.png",
+   "match": "WON 3-0 v COVENTRY",
+   "chips": [],
+   "stats": [
+    [
+     "3-0",
+     "WIN"
+    ],
+    [
+     "2",
+     "GOALS"
+    ],
+    [
+     "1",
+     "ASSIST"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.38,
+    0.5
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Maddison",
+   "club": "Tottenham",
+   "pos": "CM",
+   "rating": 9.0,
+   "rank": 5,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Maddison.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/tottenhamhotspur.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/gb-eng.png",
+   "match": "WON 2-0 AT SUNDERLAND",
+   "chips": [],
+   "stats": [
+    [
+     "2-0",
+     "WIN"
+    ],
+    [
+     "2",
+     "GOALS"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.62,
+    0.5
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Wirtz",
+   "club": "Liverpool",
+   "pos": "AM",
+   "rating": 8.5,
+   "rank": 4,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Wirtz.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/liverpool.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/de.png",
+   "match": "DREW 1-1 AT EVERTON",
+   "chips": [],
+   "stats": [
+    [
+     "1-1",
+     "DRAW"
+    ],
+    [
+     "0",
+     "GOALS"
+    ],
+    [
+     "1",
+     "ASSIST"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.5,
+    0.27
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Manzambi",
+   "club": "Aston Villa",
+   "pos": "LM",
+   "rating": 8.5,
+   "rank": 3,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Manzambi.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/astonvilla.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/ch.png",
+   "match": "DREW 2-2 AT IPSWICH",
+   "chips": [],
+   "stats": [
+    [
+     "2-2",
+     "DRAW"
+    ],
+    [
+     "0",
+     "GOALS"
+    ],
+    [
+     "1",
+     "ASSIST"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.15,
+    0.5
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Ouattara",
+   "club": "Brentford",
+   "pos": "RM",
+   "rating": 9.5,
+   "rank": 2,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Ouattara.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/brentford.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/bf.png",
+   "match": "WON 4-0 AT MAN UNITED",
+   "chips": [],
+   "stats": [
+    [
+     "4-0",
+     "WIN"
+    ],
+    [
+     "0",
+     "GOALS"
+    ],
+    [
+     "3",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.85,
+    0.5
+   ],
+   "zoom": 1,
+   "dx": 0
+  },
+  {
+   "name": "Wilson",
+   "club": "Brentford",
+   "pos": "ST",
+   "rating": 8.7,
+   "rank": 1,
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Wilson.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/brentford.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/gb-eng.png",
+   "match": "WON 4-0 AT MAN UNITED",
+   "chips": [],
+   "stats": [
+    [
+     "4-0",
+     "WIN"
+    ],
+    [
+     "2",
+     "GOALS"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "slot": [
+    0.5,
+    0.07
+   ],
+   "zoom": 1,
+   "dx": 0
+  }
+ ],
+ "fake": {
+  "name": "Gyökeres",
+  "club": "Arsenal",
+  "pos": "GK",
+  "rating": 9.0,
+  "cut": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/cut/Gyokeres.png",
+  "badge": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/badge/arsenal.png",
+  "flag": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/flag/se.png",
+  "match": "DREW 2-2 v MAN CITY",
+  "chips": [],
+  "stats": [
+   [
+    "2-2",
+    "DRAW"
+   ],
+   [
+    "0",
+    "GOALS"
+   ],
+   [
+    "0",
+    "ASSISTS"
+   ]
+  ],
+  "dx": 0,
+  "zoom": 1
+ },
+ "playerH": 1456,
+ "playerW": 1160,
+ "playerX": 825,
+ "playerTop": 300
+}
