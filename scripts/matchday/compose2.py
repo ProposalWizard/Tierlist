@@ -241,7 +241,7 @@ hs = sum(1 for g in M["goals"] if g["side"] == "home"); as_ = sum(1 for g in M["
 s = (f"FULL TIME  {M['home']['abbr']} {hs}-{as_} {M['away']['abbr']}" if "FULL_TIME" in M.get("status", "") else f"{M['home']['abbr']} {hs}-{as_} {M['away']['abbr']}")
 f = font(56); d.text(((W - tw(d, s, f)) // 2, 1150), s, font=f, fill="white", stroke_width=4, stroke_fill="black")
 tp = os.path.join(tmp, "title.png"); bg.convert("RGB").save(tp)
-TITLE_D = 1.8
+TITLE_D = 1.0
 tv = os.path.join(tmp, "s000-title.mp4")
 run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", tp, "-t", str(TITLE_D), "-r", str(FPS), "-vf", "scale=1080:1920,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", tv])
 segs.append((tv, np.zeros(int(TITLE_D * SR), np.float32)))
@@ -288,8 +288,8 @@ for n_i, g_i in enumerate(filmed):
         clip = os.path.join(clips, f"gag-{gg}.mp4")
         ev = GAG_EVENTS[gg]
         if gg == "boss":
-            l0 = overlay("gag-boss-0.png", lambda d, im: (bait(d, im), tag(d), caption(d, im, "THE GAFFER AFTERWARDS:", 560, 64, (250, 204, 21)), caption(d, im, "POCH", 650, 52)))
-            l1 = overlay("gag-boss-1.png", lambda d, im: caption(d, im, "“WE ARE NOT NICE.”", 1240, 84))
+            l0 = overlay("gag-boss-0.png", lambda d, im: (bait(d, im), tag(d), caption(d, im, "THE GAFFER AFTERWARDS:", 1090, 58, (250, 204, 21)), caption(d, im, "POCH", 1165, 50)))  # below his face
+            l1 = overlay("gag-boss-1.png", lambda d, im: caption(d, im, "“WE ARE NOT NICE.”", 1250, 84))
             layers = [(l0, 0, None), (l1, ev["line"], None)]
         elif gg == "bench":
             l0 = overlay("gag-bench-0.png", lambda d, im: (bait(d, im), tag(d), caption(d, im, "MEANWHILE, ON THE BENCH...", 560, 64, (250, 204, 21))))

@@ -94,7 +94,7 @@ export default function GoalGag3D({ gag }: { gag: Gag }) {
         cast.push({ id: "slipper", team: 0, x: 30, y: 36, facing: -Math.PI / 2, move: run(36, 7, 0.95) });
         cast.push({ id: "chaser", team: 1, x: 32.6, y: 40, facing: -Math.PI / 2, move: (t) => ({ x: 32.6, y: 40 - 6.2 * Math.min(t, 1.25) - 2.5 * Math.max(0, t - 1.25) }) });
       } else {
-        cast.push({ id: "boss", team: 0, keeper: true, x: -1.6, y: 38, facing: 0 });
+        cast.push({ id: "boss", team: 0, keeper: true, x: -1.3, y: 36.6, facing: 0 }); // in his technical area, beside the dugout
       }
       const players = cast.map((m) => makePlayer({ id: m.id, x: m.x, y: m.y, skills, team: m.team, keeper: !!m.keeper, name: m.id, facing: m.facing } as any));
       const world = new World({ seed: 1, players, rules: { id: "gag", finished: () => false } });
@@ -179,9 +179,10 @@ export default function GoalGag3D({ gag }: { gag: Gag }) {
           // the manager: a touchline close-up from the pitch, a slow push in
           const k = sm(0, len, tau);
           // waist up (Harry: the suit must read; the kit's shorts stay out of shot)
-          pos = { x: -1.6 + 3.1 - k * 0.4, y: 38 + 0.6, z: 1.5 };
-          look = { x: -1.6, y: 38, z: 1.58 };
-          fov = tall ? 24 : 18;
+          // head to toe, the dugout behind him: the suit and long trousers read at once
+          pos = { x: -1.3 + 4.0 - k * 0.5, y: 36.6 + 1.5, z: 1.3 };
+          look = { x: -1.3, y: 36.6 + 0.35, z: 1.12 };
+          fov = tall ? 40 : 30;
         }
         const heading = Math.atan2(look.y - pos.y, look.x - pos.x);
         return { pos: toThree(pos, CX), look: toThree(look, CX), heading, fov, own: true };
@@ -195,7 +196,7 @@ export default function GoalGag3D({ gag }: { gag: Gag }) {
         mate2: { skin: "#5a3a22", hair: "#0c0a08", hairStyle: "buzz" },
         slipper: { skin: "#e0ac69", hair: "#2b1b12", hairStyle: "short" },
         chaser: { skin: "#c68642", hair: "#1b120c", hairStyle: "buzz" },
-        boss: { skin: "#e0ac69", hair: "#8d8d8d", hairStyle: "short" },
+        boss: { skin: "#e0ac69", hair: "#8d8d8d", hairStyle: "short", grey: 0.7, suit: { coat: "#161b26", trousers: "#161b26", shirt: "#f5f5f5", tie: "#161b26", shoes: "#0d0d0d" } }, // a manager: dark suit, white shirt, long trousers (Harry: "why is the ref a gaffer")
       };
       // the manager wears the "keeper" kit slot: a dark suit
       const suit = { shirt: "#1b2230", trim: "#e5e7eb", shorts: "#1b2230", socks: "#111111" };
@@ -205,7 +206,7 @@ export default function GoalGag3D({ gag }: { gag: Gag }) {
         onBuilt: (ctx) => {
           h?.opts.onBuilt(ctx);
           for (const b of ctx.bodies) if (b.p.outline) b.p.outline.visible = false;
-          if (gag === "bench") {
+          if (gag === "bench" || gag === "boss") {
             // the bench: a dark seat and back under a clear-roofed dugout
             const T = ctx.THREE;
             const mat = new T.MeshStandardMaterial({ color: "#20242c", roughness: 0.6 });

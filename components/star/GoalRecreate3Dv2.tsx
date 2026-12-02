@@ -150,6 +150,13 @@ export default function GoalRecreate3Dv2({ goalIndex, take }: { goalIndex: numbe
       const people: Record<string, any> = {};
       plan.actors.forEach((a, i) => {
         people[a.id] = { skin: SKINS[(i * 3 + gk) % SKINS.length], hair: HAIRS[(i + gk) % HAIRS.length], hairStyle: (i + gk) % 3 === 0 ? "buzz" : "short" };
+        // optional (an override from the reference): the side's sleeve colour, and the scorer's armband
+        const side = a.keeper ? null : a.team === 0 ? scoring : conceding;
+        const acc: { slot: string; color: string }[] = [];
+        const sl = (side as { sleeves?: string } | null)?.sleeves;
+        if (sl) acc.push({ slot: "arms", color: sl });
+        if (a.id === plan.scorer && (goal as { armband?: string }).armband) acc.push({ slot: "armband", color: (goal as { armband?: string }).armband! });
+        if (acc.length) people[a.id].accessories = acc;
       });
 
       // ── the director: one camera per stretch, hard cuts between them ──

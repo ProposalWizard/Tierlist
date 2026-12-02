@@ -17,8 +17,8 @@ export function cutsOf(plan: GoalPlan, hasAssist: boolean) {
   const toLine = plan.tContact + 0.04;
   const toHero = plan.tGoal + 0.75;
   const end = plan.duration + CELEB_EXTRA;
-  const replayFrom = Math.max(0, plan.tContact - 0.85);
-  const replayTo = plan.tGoal + 0.45;
+  const replayFrom = Math.max(0, plan.tContact - 0.5); // shorter and tighter (Harry: "the speed is too slow")
+  const replayTo = plan.tGoal + 0.3;
   return { filmStart, toPro, toLine, toHero, end, replayFrom, replayTo };
 }
 

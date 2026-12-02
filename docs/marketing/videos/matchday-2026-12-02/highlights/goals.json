@@ -15,7 +15,8 @@
     "colour": "#111111"
    }
   },
-  "score": 1
+  "score": 1,
+  "sleeves": "#8fd3f4"
  },
  "away": {
   "id": "360",
@@ -29,10 +30,10 @@
   },
   "score": 0,
   "keeperKit": {
-   "shirt": "#22c55e",
+   "shirt": "#39ff14",
    "trim": "#111111",
-   "shorts": "#22c55e",
-   "socks": "#22c55e"
+   "shorts": "#39ff14",
+   "socks": "#39ff14"
   }
  },
  "status": "STATUS_HALFTIME",
@@ -64,10 +65,11 @@
     "away": 0
    },
    "text": "Goal! Newcastle United 1, Manchester United 0. Harvey Barnes (Newcastle United) right footed shot from the centre of the box to the bottom right corner. Assisted by Malick Thiaw with a through ball following a fast break.",
-   "carry": 14,
+   "carry": 30,
    "keeperOut": 4.5,
-   "celebX": 66
+   "celebX": 66,
+   "armband": "#facc15"
   }
  ],
- "made": "2026-12-02T21:12:34.545Z"
+ "made": "2026-12-02T21:17:18.938Z"
 }

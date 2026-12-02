@@ -16,7 +16,7 @@ import { makeRealBall } from "../three3d/realBall";
 import { CX, GOAL_H, GOAL_W, PEN_SPOT_Y, HALF_LEN } from "./constants";
 import type { World } from "./world";
 import type { P3, Act3 } from "./player";
-import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, toonHeadsFor, type Person3D, type FacePic, type PlayerModel } from "../people3d";
+import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, toonHeadsFor, type Person3D, type FacePic, type PlayerModel, type PersonLook } from "../people3d";
 import { people3dLook } from "../look3d";
 import { matchPlayerStyle } from "../style3d/toon/matchLook";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
@@ -31,7 +31,11 @@ import type { KitColours } from "../shop3d/scene";
 import { makeWorldSeek } from "../frameStep";
 import { makePracticeCam, setPeek, stepPracticeCam, type PlayState } from "../three3d/practiceCam";
 
-export interface Play3DPerson { skin: string; hair: string; hairStyle?: "short" | "long" | "buzz" | "none"; face?: FacePic | null }
+export interface Play3DPerson {
+  skin: string; hair: string; hairStyle?: "short" | "long" | "buzz" | "none"; face?: FacePic | null;
+  /** Optional (highlights v2): his own kit, painted extras (sleeves, armband) and smart clothes, as people3d takes them. Unset: as before. */
+  kit?: KitColours; accessories?: PersonLook["accessories"]; suit?: PersonLook["suit"]; grey?: number;
+}
 export interface Play3DLook {
   /** Your side's training top. */
   kit: KitColours;
@@ -329,7 +333,7 @@ export async function createPlay3DScene(
     const kit = who.keeper ? (look.keeperKit ?? { shirt: "#16a34a", trim: "#0b3d1d" })
       : who.team === 0 ? look.kit
       : (look.teamKits?.[who.team] ?? look.oppKit ?? { shirt: "#dc2626", trim: "#ffffff" });
-    dressPerson3d(THREE, p, { skin: lk.skin, hair: lk.hair, kit, number: null, face: lk.face ?? null });
+    dressPerson3d(THREE, p, { skin: lk.skin, hair: lk.hair, kit: lk.kit ?? kit, number: null, face: lk.face ?? null, accessories: lk.accessories, suit: lk.suit, grey: lk.grey });
     relaxHands(THREE, p);
     if (fb) addClips(THREE, p, fb);
     root.add(p.root);
