@@ -305,7 +305,7 @@ def portrait_of(p):
     os.makedirs(d, exist_ok=True); m = {"ok": False, "name": p["name"]}
     try:
         best = None
-        for q in dict.fromkeys([p["name"], p["name"].split(" ")[-1]]):
+        for q in dict.fromkeys([p["name"], p["name"].split(" ")[-1], p["name"].split(" ")[0]]):
             res = get("https://knowitball.co.uk/api/star/player-search?q=" + urllib.parse.quote(q), timeout=30).get("results", [])
             for r in res:
                 nm = max(difflib.SequenceMatcher(None, norm(r["name"]), norm(p["name"])).ratio(), 0.9 if set(norm(p["name"]).split()) <= set(norm(r["name"]).split()) else 0)
