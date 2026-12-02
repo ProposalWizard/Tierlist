@@ -198,11 +198,11 @@ KICK, KICK_SOFT, NET, CROWD = (load(os.path.join(SFX, n)) for n in ("kick-hard.m
 GSND = {k: load(os.path.join(V2, f)) for k, f in (("thud", "thud-grass.mp3"), ("slip", "slip-grass.mp3"), ("creak", "bench-creak.mp3"), ("boss", "boss-high.mp3")) if os.path.exists(os.path.join(V2, f))}
 VO = load(END_VO) if os.path.exists(END_VO) else np.zeros(1, np.float32)
 # the stadium bed: a distant crowd murmur from the stands (ElevenLabs sound-generation, no cheers or chants),
-# its steady middle only, levelled to about -26 dB RMS so every event sits well above it
+# its steady middle only, levelled to -36 dB RMS before the -16 LUFS lift (it lands near -26 dB), so every event sits well above it
 _mur = os.path.join(V2, "murmur-raw.mp3")
 MURMUR = load(_mur)[int(1.0 * SR):int(10.6 * SR)] if os.path.exists(_mur) else np.zeros(SR, np.float32)
 if MURMUR.any():
-    MURMUR = MURMUR * (10 ** (-26 / 20) / max(1e-6, float(np.sqrt(np.mean(MURMUR ** 2)))))
+    MURMUR = MURMUR * (10 ** (-36 / 20) / max(1e-6, float(np.sqrt(np.mean(MURMUR ** 2)))))
 
 
 def bed(n, level=1.0):
@@ -298,7 +298,7 @@ for n_i, g_i in enumerate(filmed):
         # the crowd carries on low from the goal before; the strike and net slowed down
         put(a, CROWD[int(2.0 * SR):], 0.0, 0.16)
         put(a, KICK, tr["contact"], 0.7, rate=0.6)
-        put(a, NET, tr["goal"] + 0.1, 0.6, rate=0.6)
+        put(a, NET, tr["goal"], 0.6, rate=0.6)
         segs.append((sv, a))
     # a gag after this goal
     if n_i < len(gags):
@@ -362,6 +362,10 @@ with wave.open(wav, "wb") as w:
     w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 # loudness: about -16 LUFS, true peak under -1 dB (two-pass loudnorm)
+# a soft limiter on the kick and net peaks first, so the lift to -16 is not held back by the true-peak limit
+wavL = os.path.join(tmp, "mix-lim.wav")
+run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-af", "alimiter=limit=0.35:attack=2:release=60:level=false", wavL])
+wav = wavL
 _m = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
 _j = json.loads(_m[_m.rindex("{"):_m.rindex("}") + 1])
 wav2 = os.path.join(tmp, "mix-16.wav")
