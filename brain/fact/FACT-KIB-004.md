@@ -3,7 +3,8 @@ id: FACT-KIB-004
 type: fact
 client: kib
 tags: [client-kib]
-status: live
+status: superseded
+superseded_by: FACT-KIB-019
 date: 2026-10-21
 source: "docs/marketing/videos/v01-patch-0.1-0.3/script.md:8"
 summary: Safe area: captions and cards stay inside x 64–950 and y 150–1536.
