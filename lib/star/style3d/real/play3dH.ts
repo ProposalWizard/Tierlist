@@ -28,6 +28,8 @@ export interface Play3dH {
   };
   /** Call from the scene's onFrame. */
   frame(dt: number): void;
+  /** The stadium and light have arrived (filming waits for this before its first frame). */
+  ready(): boolean;
   dispose(): void;
 }
 
@@ -91,6 +93,7 @@ export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: Aren
       if (b.y < -0.3 && Math.abs(b.x - CX) < 3.7 && b.z < 2.44) { if (!scored) look.cheer(1); scored = true; } else if (b.y > 2) scored = false;
       look.update(dt, built.camera, { x: b.x - CX, z: b.y }, { x: b.x - CX, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
     },
+    ready: () => !!look,
     dispose() {
       dead = true;
       look?.dispose(); look = null;

@@ -17,6 +17,7 @@ try { writeAssetVersions(); } catch (e) { console.warn("asset versions not refre
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}), // lets two dev servers run side by side (NEXT_DIST_DIR=.next-xyz); inert when unset
   env: { NEXT_PUBLIC_KIB_LATE_V: JSON.stringify(lateVersions) },
   // The type check runs as its own step in `npm run build`, just before
   // `next build` (package.json), so a type error still stops every deploy.
