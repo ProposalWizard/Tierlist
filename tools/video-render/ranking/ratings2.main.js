@@ -111,7 +111,7 @@ function card(r, tau) { const C = CARD, K = r.kit, im = IM["c" + r.i]; g.save();
   txt(UP(r.name), C.x + 30 - 24 * (1 - na), C.y + C.h - 112, 74, "#fff", { f: "Anton", maxW: 500, shadow: 1 });
   const bd = IM["k" + r.i]; let bx = C.x + 30 - 24 * (1 - na); if (bd) { const bs = 46; g.drawImage(bd, bx, C.y + C.h - 78, bs * bd.width / bd.height, bs); bx += bs * bd.width / bd.height + 12; }
   txt(r.score, bx, C.y + C.h - 55, 25, GOLD1, { w: 900, ls: 1, maxW: C.x + 536 - bx });
-  if (r.credit) txt(r.credit + " · Wikimedia Commons", C.x + 30, C.y + C.h - 15, 13, "rgba(255,255,255,.62)", { w: 800, maxW: 500 });
+  if (r.credit) txt(r.credit + (r.credit.startsWith("Photo:") ? " · Wikimedia Commons" : ""), C.x + 30, C.y + C.h - 15, 13, "rgba(255,255,255,.62)", { w: 800, maxW: 500 });
   g.restore();
   // rating box: pops in, the number counts up from 6.0 and then stands still for the rest of the turn
   const RX = C.x + 566, RY = C.y + 88, RW = 280, RH = 250, bk = back((tau - 0.32) / 0.36);

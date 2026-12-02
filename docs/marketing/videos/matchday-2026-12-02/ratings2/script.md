@@ -98,10 +98,11 @@ CM Szoboszlai 8.1 · AM Longstaff 9.4 (2 goals, 1 assist) · RW Ouattara 9.4 (3 
    in a public video; `PORTRAITS=0 scripts/matchday/ratings2.sh <date>` makes the same video with shirt cards only.
 3. **Shirt card alone.** No AI faces, ever.
 
-**Wikimedia stopped serving this machine on 2 Dec at about 21:00** (HTTP 429, "does not comply with our robot policy"; it
-wants a contact address in the User-Agent). We did not work around it: every request stopped, 39 photos were already
-saved, and the file `.recordings/ratings-photos/_blocked` keeps the run from asking again. If Harry agrees to a contact
-address in the User-Agent, delete that file, change `UA` in `photos2.py`, and run again.
+**Wikimedia stopped serving this machine on 2 Dec at about 21:00** (HTTP 429, "does not comply with our robot policy").
+We did not work around it: every request stopped. At 21:30, with Harry's yes, we tried once more with a contact address in
+the User-Agent ("KnowitballBot/1.0 (https://knowitball.co.uk; knowitballcontact@gmail.com)"); the first request was
+refused again, so it stopped again. 39 photos were already saved. The file `.recordings/ratings-photos/_blocked` (written
+by itself at the first 429) keeps every run from asking; delete it to try again another day.
 
 ## Sound (RUL-KIB-010)
 Music bed: the game's own `03-winning.mp3`. Effects, both made with ElevenLabs from real-object prompts

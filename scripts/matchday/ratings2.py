@@ -211,7 +211,7 @@ def load_bps(dates):
     days = {f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in dates}; teams = {t["id"]: t["name"] for t in boot["teams"]}; el = {e["id"]: e for e in boot["elements"]}
     rows = []
     for f in fx:
-        if (f.get("kickoff_time") or "")[:10] not in days or not (f.get("finished") or f.get("finished_provisional") or ((os.environ.get("ALLOW_PENDING") or os.environ.get("FINISHED_ONLY")) and f.get("started"))): continue
+        if (f.get("kickoff_time") or "")[:10] not in days or not (f.get("finished") or f.get("finished_provisional") or ((f.get("started") and (f.get("minutes") or 0) >= 90) or (os.environ.get("ALLOW_PENDING") and f.get("started")))): continue
         bps = next((x for x in f.get("stats", []) if x["identifier"] == "bps"), None)
         if not bps: continue
         for side, tid in (("h", f["team_h"]), ("a", f["team_a"])):
@@ -304,6 +304,8 @@ def portrait_of(p):
             res = get("https://knowitball.co.uk/api/star/player-search?q=" + urllib.parse.quote(q), timeout=30).get("results", [])
             for r in res:
                 nm = max(difflib.SequenceMatcher(None, norm(r["name"]), norm(p["name"])).ratio(), 0.9 if set(norm(p["name"]).split()) <= set(norm(r["name"]).split()) else 0)
+                a, b = norm(r["name"]).replace(".", "").split(), norm(p["name"]).split()
+                if len(a) >= 2 and len(b) >= 2 and len(a[0]) == 1 and a[0] == b[0][:1] and a[1:] == b[-len(a[1:]):]: nm = max(nm, 0.88)   # "R. Yates" = Ryan Yates
                 cl = max(difflib.SequenceMatcher(None, norm(r.get("club") or ""), norm(p["team"])).ratio(), difflib.SequenceMatcher(None, norm(r.get("club") or ""), norm(short(p["team"]))).ratio())
                 if nm >= 0.85 and cl >= 0.7 and "/player-portraits/" in (r.get("image") or "") and (not best or nm + cl > best[0]): best = (nm + cl, r)
             if best: break
@@ -373,11 +375,16 @@ def main():
         cut, m = photo_of(p); badge = fetch(p["logo"], f"{WORK}/img/club-{slug(p['team'])}.png")
         if m: credits.append(f"{p['name']}: {m['author']} ({m['licence']})")
         por, pm = (None, None) if cut else portrait_of(p)
+        if por:   # Harry, 2 Dec 2026: "use images where u can": the game portrait is the big picture too (120 px, made 4 times bigger)
+            from PIL import Image, ImageFilter
+            big = os.path.dirname(por) + "/portrait-big.png"
+            if not os.path.exists(big): Image.open(por).convert("RGBA").resize((480, 480), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2)).save(big)
+            cut, m = big, {"face_cut": [150, 96, 180, 230], "author": "EA Sports FC", "licence": "via Knowitball"}
         rows.append({"i": i, "label": p["label"], "role": p["role"], "name": p["name"], "club": p["club"], "rating": p["rating"], "stats": stat_chips(p), "score": p["score"],
                      "jersey": str(p["jersey"]), "u": p["u"], "v": p["v"], "color": p["color"], "alt": p["alt"],
-                     "cut": "file://" + cut if cut else None, "portrait": "file://" + por if por else None, "face": (m or {}).get("face_cut"), "credit": f"Photo: {m['author']}, {m['licence']}" if m else None,
+                     "cut": "file://" + cut if cut else None, "portrait": "file://" + por if por else None, "face": (m or {}).get("face_cut"), "credit": (f"Picture: {m['author']}" if por else f"Photo: {m['author']}, {m['licence']}") if m else None,
                      "badge": "file://" + badge if badge else None})
-        print(f"{p['label']:3} {p['rating']:4} {p['name']:26} {p['club']:12} {' + '.join(stat_chips(p)):40} photo={'yes' if cut else 'shirt card + game portrait (' + pm['matched_name'] + ', ' + str(pm['matched_club']) + ')' if por else 'shirt card'}")
+        print(f"{p['label']:3} {p['rating']:4} {p['name']:26} {p['club']:12} {' + '.join(stat_chips(p)):40} photo={'game portrait (' + pm['matched_name'] + ', ' + str(pm['matched_club']) + ')' if por else 'yes' if cut else 'shirt card'}")
     ds = [datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])) for d in dates]
     when = ds[0].strftime("%-d %b").upper() if len(ds) == 1 else f"{ds[0].day}–{ds[-1].strftime('%-d %b').upper()}"
     night = len(ds) == 1
