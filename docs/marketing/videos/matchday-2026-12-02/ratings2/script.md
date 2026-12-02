@@ -1,0 +1,107 @@
+# Matchday · Team of the Night (ratings v2, Wed 2 Dec 2026)
+
+Harry, 2 Dec 2026: "we need the player ratings to be perfect too btw, best rated player in every position, great image,
+great transitions." v1 (the top 10 list, `scripts/matchday/ratings.sh`, folder `../ratings/`) is untouched and still works.
+
+## Run it
+```
+scripts/matchday/ratings2.sh 20261202            # tonight, after the last whistle
+scripts/matchday/ratings2.sh 20261128,20261129 docs/marketing/videos/matchday-2026-12-02/ratings2/test-weekend
+```
+It refuses to run while a match is still going. Timed on the test: 197 to 346 s.
+Output in this folder: `knowitball-team-of-the-night-<date>.mp4` (music + effects, -14 LUFS), `...-silent.mp4`,
+`cover.png`, `contact-sheet.png`, `contact-sheet-safe-box.png` (every 0.5 s), `table.md` (the XI and the top 5 in every
+position), `input-check.md` (every source row and the starter it was matched to), `ratings2.json`, `sound.md`.
+
+## Where the number on screen comes from (first one that exists)
+1. **Sofascore, from Harry's screenshots.** File `ratings-input/<date>.json` in this folder:
+   `[{match, team, player, position, rating, source: "Sofascore"}]`. On screen: "MATCH RATING" + "Ratings: Sofascore" on
+   every card, the hook card and the XI. Sofascore and FotMob block this machine and we do not work around that, so the
+   numbers are typed in from screenshots of each game's line-up view. There is no text reader (OCR) on this machine:
+   Claude reads the screenshots by eye, writes the file, then `python3 scripts/matchday/ratings2.py <date> <outdir> <work>
+   --check-input` prints the table to check (their name → ESPN starter → rating, and every row it could not place).
+   Proof of the path: `test-sample-input/` (numbers are a SAMPLE, not Sofascore's; 44 of 45 rows matched, the made-up
+   45th was reported, and the game with no rows was reported as unpickable).
+2. **Official Premier League data (used tonight unless a Sofascore file arrives).** The Premier League's Bonus Points
+   System (BPS, Opta-based) for every player, from the official Fantasy Premier League API (open, no key), turned into a
+   mark out of 10. On screen: "MATCH RATING" + "Based on official Premier League data". Never "official rating".
+3. **Knowitball formula** (below), only if both fail. On screen: "KNOWITBALL RATING · our formula, not official".
+
+One source per video: the three are never mixed.
+
+### BPS → mark out of 10 (one fixed curve, every position)
+Straight lines between these points, one decimal, floor 4.5, cap 10.0:
+
+| BPS | -5 or less | 0 | 7 | 13 | 23 | 34 | 45 | 55 | 65 | 75 or more |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Rating | 4.5 | 5.4 | 6.1 | 6.6 | 7.4 | 8.2 | 8.9 | 9.4 | 9.8 | 10.0 |
+
+- Calibrated on gameweeks 10 to 12: 606 starters with 60+ minutes. BPS 3 is the 10th percentile, 7 the 25th, 13 the
+  median, 23 the 75th, 34 the 90th, 45 the 98th; the best of each round was 64, 69 and 67.
+- So an average game is 6.6, a poor one about 5.7, the best of a round 9.8 to 9.9.
+- Under 60 minutes the mark is pulled towards 6.0 in step with the minutes: `6.0 + (mark - 6.0) × minutes / 60`.
+- Same curve for every position. Checked: the best keeper and the best defender in those three rounds both had 44 BPS
+  (8.8); midfielders reached 69 and forwards 67 (9.8 to 9.9). Defenders sit a little lower in the middle (median 9 = 6.3
+  against 16 = 6.8 for midfielders). Not skewed enough to need a curve per position, so there is none.
+- BPS straight after the whistle is provisional; the Premier League confirms it within about an hour. Small changes are possible.
+- Code: `BPS_CURVE` and `bps_rating` in `scripts/matchday/ratings2.py`.
+
+### Knowitball formula (fallback only)
+Everyone starts at 6.0, clamped 3.0 to 10.0. Stats: ESPN's full player line (clearances, tackles, duels, passes, goals prevented).
+
+| Area | Points |
+|---|---|
+| Attack | goal +1.0 (midfielder +1.1, defender or keeper +1.3) · assist +0.7 · chance created +0.15 (max +0.6) · shot on target, no goal +0.1 (max +0.3) · dribble won +0.08 (max +0.4) · penalty missed -0.5 |
+| Passing | outfield, 40+ passes: (pass % - 80) × 0.02, between -0.2 and +0.3 |
+| Defending | tackle won +0.12 · interception +0.12 · block +0.15 · clearance +0.05 · recovery +0.03 · (duels won - lost) × 0.05, -0.3 to +0.4. Block capped: defender +1.6, midfielder +1.2, others +0.6 |
+| Keeper | save +0.2 · goals prevented × 0.4 (-0.6 to +0.8) · penalty saved +1.0 · high claim +0.05 (max +0.2) |
+| Team | clean sheet (60+ min): keeper +0.8, defender +0.7, CM +0.3 · conceded while on: keeper/defender -0.25 each (max -1.0), CM -0.1 · won +0.3 · lost -0.2 |
+| Discipline | yellow -0.3 · red -1.5 · own goal -1.0 · foul given away -0.05 · foul won +0.03 |
+
+Test, weekend 28 to 29 Nov, formula only (measured): GK Hornícek 9.5 (8 saves, clean sheet) · RB Kayode 7.9 · CB Ajer 9.2
+(goal, clean sheet) · CB Muharemovic 8.8 (14 clearances, 9 duels won, no goal) · LB Gudmundsson 8.4 · CM Slater 8.9 ·
+CM Szoboszlai 8.1 · AM Longstaff 9.4 (2 goals, 1 assist) · RW Ouattara 9.4 (3 assists) · ST McBurnie 8.2 · LW Tavernier 8.0.
+
+## Who can be picked, and where
+- Starters with 45+ minutes. ESPN gives a place on the pitch only to starters.
+- The place is ESPN's formation + formation place, not the label alone (ESPN calls the two holding midfielders of a
+  4-2-3-1 "LM" and "RM", and the two tens of a 3-4-2-1 "CF-L" and "CF-R"). Table `SLOT` in `ratings2.py`.
+- XI: GK, RB, CB, CB, LB, CM, CM, AM, RW, ST, LW. A wing-back fills the full-back spot and the card says "RIGHT WING-BACK".
+  If no number 10 played, the AM spot takes the next best central midfielder and the card says so. Nobody plays out of position.
+- The stat chips on each card are match facts from ESPN (goals, assists, saves, clean sheet, clearances, duels won...).
+
+## The video (37.5 s)
+| Time | What |
+|---|---|
+| 0 to 1.5 s | Hook card, complete on frame 0: "THE BEST RATED PLAYER IN EVERY POSITION". Empty pitch below with 11 dashed spots. "WHO DID WE MISS? 👇" pill from 0.3 s |
+| 1.5 to 27.9 s | 11 players, GK to attack, 2.4 s each. A gold wipe opens the card with the position label; the player rises in; the rating box pops and counts up (0.45 to 0.95 s), then stands still for 1.45 s; two stat chips slide in at 1.0 and 1.3 s. As the next card opens, the old card shrinks and flies down onto its spot on the pitch (0.56 s) and lands with a gold ring |
+| 27.9 to 32.3 s | The pitch grows to full height, the XI with names and ratings; a light sweep at 1.9 s; "STAR MAN" at 2.9 s; the source line at the foot |
+| 32.3 to 34.5 s | "WHO DID WE MISS? 👇 TELL US IN THE COMMENTS" over the dimmed XI |
+| 34.5 to 37.5 s | Discord end card (as v1) |
+
+- Safe area FACT-KIB-019 (x 64 to 940, y 270 to 1420): everything read sits inside it; only the blurred stadium runs past.
+- Easing: expo-out for wipes and slides, in-out cubic for the card's flight and the pitch growing, back-out only for the
+  rating box and the bait. Nothing moves while it must be read. A new thing on screen at most every 1.1 s.
+- Page: `tools/video-render/ranking/ratings2.main.js` (built into `ratings2.html` by `build_ratings2.py`), renderer `render_ratings2.mjs`.
+
+## Pictures
+- `scripts/matchday/photos2.py`: the photo on the player's English Wikipedia page, only if its Wikimedia Commons page
+  shows a free licence (CC BY, CC BY-SA, CC0, public domain, Attribution). Cut out with rembg (isnet-general-use), framed on
+  the face (OpenCV YuNet). No clear face = no photo. Cache: `.recordings/ratings-photos/<player>/` (raw, cut, author, licence).
+- Polite: one request every 3 s, User-Agent "KnowitballBot/1.0 (video credits)", Wikimedia's standard thumbnail sizes, and
+  it waits when told to. Wikimedia's data API refuses this machine (HTTP 429), so it reads the plain pages. About 40 s a player.
+  During the matches it fetches the current leaders of each position first.
+- No photo = a shirt card: the back of the shirt in the club's colours with number and surname. No AI faces.
+- The credit is on each card ("Photo: author, licence · Wikimedia Commons"). Photos can show an old club's kit.
+
+## Sound (RUL-KIB-010)
+Music bed: the game's own `03-winning.mp3`. Effects, both made with ElevenLabs from real-object prompts
+(`scripts/matchday/assets/ratings2/`): a card put down on a table as each card lands on the pitch (11), and one referee's
+whistle as the pitch opens. Times and picture events: `sound.md` in each output folder. The silent copy is for a trending sound.
+
+## Self-grade (editor-feedback order)
+1. Hook: on frame 0, bait at 0.3 s. Holds.
+2. Pace: 2.4 s a player; 37.5 s is at the top of our 25 to 35 s range. To shorten, cut the step to 2.1 s (`timing.step`).
+3. Proof readable: each rating stands still 1.45 s or more; chips 1.1 s or more.
+4. Weakest part: the photos. They are whatever free photo exists, so kits and quality differ card to card.
+5. The bottom 500 px is dark on purpose (under the app's caption).

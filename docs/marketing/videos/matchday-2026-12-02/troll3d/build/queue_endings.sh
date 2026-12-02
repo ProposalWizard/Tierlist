@@ -6,5 +6,5 @@ for c in draw win; do
   mkdir -p $R/${c}_frames
   for f in $(seq 0 1766); do n=$(printf "f%05d.jpg" $f); [ -e $R/${c}_frames/$n ] || ln -s $R/loss_frames/$n $R/${c}_frames/$n; done
   N=$(python3 -c "import json;print(json.load(open('$R/${c}_meta.json'))['nframes'])")
-  $D/render_range.sh $R/$c.blend $R/${c}_frames 1767 $N 3
+  PASSES="0" $D/render_range.sh $R/$c.blend $R/${c}_frames 1767 $N 3
 done
