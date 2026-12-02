@@ -1,0 +1,64 @@
+{
+  "event": "401879217",
+  "league": "eng.1",
+  "home": {
+    "id": "361",
+    "name": "Newcastle United",
+    "abbr": "NEW",
+    "kit": {
+      "shirt": "#f4f4f4",
+      "trim": "#111111",
+      "shorts": "#111111",
+      "socks": "#111111",
+      "pattern": {
+        "kind": "stripes",
+        "colour": "#111111"
+      }
+    },
+    "score": 1
+  },
+  "away": {
+    "id": "360",
+    "name": "Manchester United",
+    "abbr": "MUN",
+    "kit": {
+      "shirt": "#da020e",
+      "trim": "#ffffff",
+      "shorts": "#ffffff",
+      "socks": "#111111"
+    },
+    "score": 0
+  },
+  "status": "STATUS_FIRST_HALF",
+  "date": "2026-12-02T20:15Z",
+  "goals": [
+    {
+      "minute": "30'",
+      "period": 1,
+      "team": "Newcastle United",
+      "teamAbbr": "NEW",
+      "side": "home",
+      "scorerName": "Harvey Barnes",
+      "assister": "Malick Thiaw",
+      "bodyPart": "right foot",
+      "situation": "fast break",
+      "assistType": "through ball",
+      "startXY": {
+        "x": 41,
+        "y": 12.6
+      },
+      "spotFromText": false,
+      "goalMouthTarget": "bottom right",
+      "goalMouth": {
+        "x": 36.65,
+        "z": 0.25
+      },
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "text": "Goal! Newcastle United 1, Manchester United 0. Harvey Barnes (Newcastle United) right footed shot from the centre of the box to the bottom right corner. Assisted by Malick Thiaw with a through ball following a fast break."
+    }
+  ],
+  "made": "2026-12-02T20:48:43.041Z"
+}

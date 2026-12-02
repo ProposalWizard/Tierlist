@@ -122,6 +122,11 @@ export interface RealLookOptions {
    * the other eight are data in ./packSpecs.ts.
    */
   pack?: TexturePack;
+  /**
+   * Clean broadcast grade (matchday highlights, Harry 2 Dec 2026: "the post processing, lighting and bloom
+   * was way too much"): bloom nearly off, half the contrast and vignette, a touch less saturation, half the LUT.
+   */
+  clean?: boolean;
 }
 
 /** Bright's grass: the look's own two mown shades, much lighter and a little fresher. */
@@ -541,7 +546,7 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
       });
       const cx = camera.position.x - fx, cz = camera.position.z - fz, cl = Math.hypot(cx, cz) || 1;
       rim.position.set(fx - (cx / cl) * 60, 14, fz - (cz / cl) * 60); rim.target.position.set(fx, 1, fz);
-      rim.intensity = (look.floods ? 1.1 : 0.7) * p.rim;
+      rim.intensity = (look.floods ? 1.1 : 0.7) * p.rim * (o.clean ? 0.3 : 1); // clean: no white sheen on the grass towards the camera
       let ci = 0;
       for (const c of contacts) {
         const r = c.p.root;
@@ -622,14 +627,15 @@ export async function createRealLook(T: any, renderer: any, scene: any, tier: Qu
         vignette: look.vignette * p.vignette, lut, lutAmt: p.lut, sharpen: p.sharpen, slot: gradeSlot("stadium", tod),
       };
       // the goal end sits at the top of the screen, where the vignette is darkest: a lighter vignette in Real and Light
-      post.render(sc, camera, spec ? packGrade(g0, spec.grade)
+      const cleanG = (g: typeof g0) => (o.clean ? { ...g, bloom: g.bloom * 0.12, bloomThresh: Math.max(g.bloomThresh, 1.8), contrast: 1 + (g.contrast - 1) * 0.4, sat: g.sat * 0.94, vignette: g.vignette * 0.3, lutAmt: g.lutAmt * 0.5 } : g);
+      post.render(sc, camera, cleanG(spec ? packGrade(g0, spec.grade)
         : pack === "real" ? { ...g0, vignette: g0.vignette * 0.5 }
         // Bright: a lighter picture, the darks lifted, a touch less contrast and vignette
         // Light: half of Bright's lift
         : light ? { ...g0, exposure: g0.exposure * 1.025, contrast: 1 + (g0.contrast - 1) * 0.88, tint: g0.tint.map((t) => 1 + (t - 1) * 0.7) as [number, number, number], lift: [g0.lift[0] + 0.005, g0.lift[1] + 0.006, g0.lift[2] + 0.006] as [number, number, number], vignette: g0.vignette * 0.45 }
         : bright ? { ...g0, exposure: g0.exposure * 1.05, contrast: 1 + (g0.contrast - 1) * 0.75, tint: g0.tint.map((t) => 1 + (t - 1) * 0.4) as [number, number, number], lift: [g0.lift[0] + 0.01, g0.lift[1] + 0.012, g0.lift[2] + 0.012] as [number, number, number], vignette: g0.vignette * 0.4 }
         // Cartoon: no broadcast grade (no colour LUT, curve, tint or vignette); clean bright colours
-        : { ...g0, exposure: g0.exposure, bloom: g0.bloom * 0.3, contrast: 1, sat: 1.12, tint: [1, 1, 1] as [number, number, number], lift: [0, 0, 0] as [number, number, number], vignette: 0, lutAmt: 0, sharpen: 0 });
+        : { ...g0, exposure: g0.exposure, bloom: g0.bloom * 0.3, contrast: 1, sat: 1.12, tint: [1, 1, 1] as [number, number, number], lift: [0, 0, 0] as [number, number, number], vignette: 0, lutAmt: 0, sharpen: 0 }));
       renderer.shadowMap.autoUpdate = true;
       // dev builds: the look-tuner re-draws this same frame after turning a dial
       if (!last) {

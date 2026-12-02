@@ -47,7 +47,7 @@ export type CameraMode = "chase" | "pair" | "practice";
 export type PracticeFraming = (world: World) => { target: { x: number; y: number }; trackBall?: boolean; /** Free Roam: frame the play (practiceCam.ts play mode). */ play?: PlayState };
 
 /** A camera set from outside (the Style Testing page's fixed tilt): three.js coordinates. */
-export type Play3DRig = (world: World) => { pos: [number, number, number]; look: [number, number, number]; heading: number; fov?: number };
+export type Play3DRig = (world: World) => { pos: [number, number, number]; look: [number, number, number]; heading: number; fov?: number; /** The rig smooths (and cuts) itself: no extra easing here. */ own?: boolean };
 
 /** What onBuilt hands a caller that dresses the picture itself (Style Testing). */
 export interface Play3DBuilt {
@@ -391,7 +391,8 @@ export async function createPlay3DScene(
   const onceFor = (b: Body, sp: number, ballZ: number): Once | null => {
     const w = b.who;
     switch (w.act) {
-      case "shot": return { clip: "shot_r", lead: 0.05, align: "flat" };
+      // a left-footed finish (goal recreation v2 sets leftFoot): the real left-foot strike, not a mirrored body
+      case "shot": return (w as { leftFoot?: boolean }).leftFoot && b.play.has("kick_l") ? { clip: "kick_l", lead: 0.05, align: "flat" } : { clip: "shot_r", lead: 0.05, align: "flat" };
       case "volley": return { clip: "volley", lead: 0.05, align: "flat" };
       case "header":
         // flying in at a ball not far above the ground: a diving header; else up for it
@@ -657,7 +658,7 @@ export async function createPlay3DScene(
       const r = opts.rig(world);
       heading = r.heading;
       if (r.fov && camera.fov !== r.fov) { camera.fov = r.fov; camera.updateProjectionMatrix(); }
-      return { pos: new THREE.Vector3(...r.pos), look: new THREE.Vector3(...r.look) };
+      return { pos: new THREE.Vector3(...r.pos), look: new THREE.Vector3(...r.look), own: r.own };
     }
     const you = world.you() ?? world.players[0];
     if (opts.camera === "chase" && !you.active) {

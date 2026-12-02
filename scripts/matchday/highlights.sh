@@ -50,7 +50,7 @@ for i in $(seq 0 $((N - 1))); do
     ln -sf "$clip" "$WORK/edit/g$i-$take.mp4"
     [ -s "$clip" ] && { stamp "goal $i $take: already filmed"; continue; }
     stamp "goal $i $take: filming"
-    node scripts/film/frames3d.mjs "http://localhost:$PORT/star-goal-recreate-dev?goal=$i&take=$take&g=$G64" \
+    node scripts/film/frames3d.mjs "http://localhost:$PORT/star-goal-recreate-dev?goal=$i&take=$take&tod=night&clean=1&gov=0&g=$G64" \
       --out "$WORK/frames/$KEY-$take" --size 540x960 --dsf 2 --ls "star-3d-quality=$QUALITY" | grep -E "^done|filming" || true
     python3 scripts/film/frames3d_encode.py "$WORK/frames/$KEY-$take" "$clip.part.mp4" --every 10 | tail -1
     mv "$clip.part.mp4" "$clip"
