@@ -17,6 +17,8 @@ OUT="${2:-docs/marketing/videos/matchday-${D1:0:4}-${D1:4:2}-${D1:6:2}/ratings2}
 WORK="$REPO/.recordings/ratings2-$DATES${TAG:+-$TAG}"; mkdir -p "$WORK"
 NAME="knowitball-team-of-the-night-$DATES"; NAME="${NAME//,/-}"
 MUSIC="${MUSIC:-$REPO/public/star/music/03-winning.mp3}"; SFX="$REPO/scripts/matchday/assets/ratings2"
+# .recordings/ratings-photos/_blocked = Wikimedia is refusing this machine: make no photo requests, use the cache and shirt cards
+[ -f "$REPO/.recordings/ratings-photos/_blocked" ] && PHOTOS=0
 PH=(); [ "${PHOTOS:-1}" = "1" ] && PH=(--photos)
 echo "== 1/5 line-ups, ratings, the XI ($DATES)"; python3 scripts/matchday/ratings2.py "$DATES" "$OUT" "$WORK" "${PH[@]}"
 [ ${#PH[@]} -gt 0 ] && python3 scripts/matchday/ratings2.py "$DATES" "$OUT" "$WORK" > /dev/null   # again, so photos found a moment ago are used
