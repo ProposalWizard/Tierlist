@@ -15,7 +15,7 @@
     "colour": "#111111"
    }
   },
-  "score": 1,
+  "score": 2,
   "sleeves": "#8fd3f4"
  },
  "away": {
@@ -28,7 +28,7 @@
    "shorts": "#ffffff",
    "socks": "#111111"
   },
-  "score": 0,
+  "score": 1,
   "keeperKit": {
    "shirt": "#39ff14",
    "trim": "#111111",
@@ -69,7 +69,34 @@
    "keeperOut": 4.5,
    "celebX": 66,
    "armband": "#facc15"
+  },
+  {
+   "minute": "85'",
+   "period": 2,
+   "team": "Newcastle United",
+   "teamAbbr": "NEW",
+   "side": "home",
+   "scorerName": "Harvey Barnes",
+   "assister": "Anthony Elanga",
+   "bodyPart": "right foot",
+   "situation": "open play",
+   "assistType": "pass",
+   "startXY": {
+    "x": 30.12,
+    "y": 14.39
+   },
+   "spotFromText": false,
+   "goalMouthTarget": "bottom right",
+   "goalMouth": {
+    "x": 36.79,
+    "z": 0.25
+   },
+   "score": {
+    "home": 2,
+    "away": 0
+   },
+   "text": "Goal! Newcastle United 2, Manchester United 0. Harvey Barnes (Newcastle United) right footed shot from the centre of the box to the bottom right corner. Assisted by Anthony Elanga."
   }
  ],
- "made": "2026-12-02T21:29:45.863Z"
+ "made": "2026-12-02T22:00:47.292Z"
 }
