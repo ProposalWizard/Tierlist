@@ -35,7 +35,7 @@
    "socks": "#22c55e"
   }
  },
- "status": "STATUS_FIRST_HALF",
+ "status": "STATUS_HALFTIME",
  "date": "2026-12-02T20:15Z",
  "goals": [
   {
@@ -69,5 +69,5 @@
    "celebX": 66
   }
  ],
- "made": "2026-12-02T21:00:52.921Z"
+ "made": "2026-12-02T21:12:34.545Z"
 }

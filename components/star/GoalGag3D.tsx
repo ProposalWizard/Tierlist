@@ -178,9 +178,10 @@ export default function GoalGag3D({ gag }: { gag: Gag }) {
         } else {
           // the manager: a touchline close-up from the pitch, a slow push in
           const k = sm(0, len, tau);
-          pos = { x: -1.6 + 3.4 - k * 0.6, y: 38 + 0.7, z: 1.25 };
-          look = { x: -1.6, y: 38, z: 1.38 };
-          fov = tall ? 36 : 26;
+          // waist up (Harry: the suit must read; the kit's shorts stay out of shot)
+          pos = { x: -1.6 + 3.1 - k * 0.4, y: 38 + 0.6, z: 1.5 };
+          look = { x: -1.6, y: 38, z: 1.58 };
+          fov = tall ? 24 : 18;
         }
         const heading = Math.atan2(look.y - pos.y, look.x - pos.x);
         return { pos: toThree(pos, CX), look: toThree(look, CX), heading, fov, own: true };

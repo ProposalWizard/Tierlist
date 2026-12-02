@@ -288,7 +288,7 @@ for n_i, g_i in enumerate(filmed):
         clip = os.path.join(clips, f"gag-{gg}.mp4")
         ev = GAG_EVENTS[gg]
         if gg == "boss":
-            l0 = overlay("gag-boss-0.png", lambda d, im: (bait(d, im), tag(d), caption(d, im, "THE GAFFER AFTERWARDS:", 560, 64, (250, 204, 21))))
+            l0 = overlay("gag-boss-0.png", lambda d, im: (bait(d, im), tag(d), caption(d, im, "THE GAFFER AFTERWARDS:", 560, 64, (250, 204, 21)), caption(d, im, "POCH", 650, 52)))
             l1 = overlay("gag-boss-1.png", lambda d, im: caption(d, im, "“WE ARE NOT NICE.”", 1240, 84))
             layers = [(l0, 0, None), (l1, ev["line"], None)]
         elif gg == "bench":
