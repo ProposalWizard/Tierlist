@@ -1,0 +1,195 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(assets/Anton.ttf)}
+@font-face{font-family:Mont;src:url(assets/montserrat-latin-900-normal.woff2) format('woff2');font-weight:900}
+@font-face{font-family:Mont8;src:url(assets/montserrat-latin-800-normal.woff2) format('woff2');font-weight:800}
+@font-face{font-family:Ser;src:url(assets/LiberationSerif-BoldItalic.ttf)}
+@font-face{font-family:Schib;src:url(assets/Schibsted700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:#0e0e12;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// v21 engine (the v17c engine with new scenes: United's spend v the table) ("newsprint halftone" house style, docs/marketing/knowitball-editing-style.md).
+// Every frame is drawn from t alone. Safe area x 64-950, y 150-1536 (FACT-KIB-004).
+const c=document.getElementById('c'),x=c.getContext('2d');
+let TL,ST={},HITS=[],IMG={},GRAIN=null;
+const L=64,R=950,CX=540,SCX=(L+R)/2,TOP=150,BOT=1536;
+const INK='#0e0e12',PAPER='#f1eadb',RED='#e0262b',GOLD='#f6c445',CLARET='#a50044';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=p=>1-Math.pow(1-cl(p),3),eio=p=>{p=cl(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2},
+back=p=>{p=cl(p);const s=1.9;return 1+(s+1)*Math.pow(p-1,3)+s*Math.pow(p-1,2)};
+const N=w=>w.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z0-9]/g,'');
+function rnd(i){const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+function seg(t){for(const s of TL.segs)if(t<s.end)return s;return TL.segs[TL.segs.length-1]}
+function wt(id,pre,k=0){const s=ST[id];let n=0;for(const w of s.words)if(N(w.w).startsWith(N(pre))){if(n++===k)return w.t}return s.start}
+const F={schib:s=>`700 ${s}px Schib`,anton:s=>`${s}px Anton`,mont:s=>`900 ${s}px Mont`,mont8:s=>`800 ${s}px Mont8`,ser:s=>`${s}px Ser`};
+function txt(s,X,Y,f,col,al='center',a=1,stroke=0,sc=INK){if(a<=0)return;x.save();x.globalAlpha*=a;x.font=f;x.textAlign=al;x.textBaseline='middle';
+  if(stroke){x.lineWidth=stroke;x.lineJoin='round';x.strokeStyle=sc;x.strokeText(s,X,Y)}x.fillStyle=col;x.fillText(s,X,Y);x.restore()}
+function fitf(s,fam,sz,maxW){x.font=F[fam](sz);const w=x.measureText(s).width;return w>maxW?F[fam](sz*maxW/w):F[fam](sz)}
+function rr(X,Y,W,H,r,fill,stroke,lw=4){x.beginPath();x.roundRect(X,Y,W,H,r);if(fill){x.fillStyle=fill;x.fill()}if(stroke){x.lineWidth=lw;x.strokeStyle=stroke;x.stroke()}}
+function img(n,X,Y,H,a=1,rot=0,anchor='c',sil=0){const im=IMG[n];if(!im||a<=0||H<=0)return;const W=im.width*H/im.height;
+  x.save();x.globalAlpha*=a;x.translate(X,Y);x.rotate(rot);const ox=-W/2,oy=anchor==='b'?-H:-H/2;
+  if(sil>0){ // silhouette fill (S1): the cut-out arrives as a flat paper shape, then fills in
+    const o=document.createElement('canvas');o.width=Math.ceil(W);o.height=Math.ceil(H);const g=o.getContext('2d');g.drawImage(im,0,0,W,H);
+    g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(241,234,219,${sil})`;g.fillRect(0,0,W,H);x.drawImage(o,ox,oy)}
+  else x.drawImage(im,ox,oy,W,H);x.restore();return W}
+function cover(n,a=1,s=1,cx=.5,cy=.5,dark=0){const im=IMG[n];if(!im)return;const sc=Math.max(1080/im.width,1920/im.height)*s;const W=im.width*sc,H=im.height*sc;
+  x.save();x.globalAlpha*=a;x.drawImage(im,CX-W*cx,960-H*cy,W,H);if(dark){x.fillStyle=`rgba(14,14,18,${dark})`;x.fillRect(0,0,1080,1920)}x.restore()}
+function ball(X,Y,r,a=1,glow=0){if(a<=0||r<=0)return;x.save();x.globalAlpha*=a;
+  if(glow>0){const gg=x.createRadialGradient(X,Y,r*0.6,X,Y,r*2.2);gg.addColorStop(0,`rgba(246,196,69,${0.5*glow})`);gg.addColorStop(1,'rgba(246,196,69,0)');x.fillStyle=gg;x.beginPath();x.arc(X,Y,r*2.2,0,7);x.fill()}
+  x.beginPath();x.arc(X+r*.12,Y+r*.14,r+6,0,7);x.fillStyle=INK;x.fill();x.beginPath();x.arc(X,Y,r+6,0,7);x.fillStyle=PAPER;x.fill();
+  const g=x.createRadialGradient(X-r*.35,Y-r*.4,r*.1,X,Y,r);g.addColorStop(0,'#fff6c8');g.addColorStop(.35,GOLD);g.addColorStop(1,'#9a6a12');x.fillStyle=g;x.beginPath();x.arc(X,Y,r,0,7);x.fill();
+  x.strokeStyle='rgba(110,70,10,.6)';x.lineWidth=Math.max(1.5,r*.06);const p=[];for(let i=0;i<5;i++){const an=-Math.PI/2+i*2*Math.PI/5;p.push([X+Math.cos(an)*r*.38,Y+Math.sin(an)*r*.38])}
+  x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fillStyle='rgba(120,80,10,.35)';x.fill();x.stroke();
+  p.forEach(q=>{const dx=q[0]-X,dy=q[1]-Y;x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(X+dx*2.55,Y+dy*2.55);x.stroke()});x.restore()}
+const pop=(t0,t,d=.3)=>t<t0?0:back((t-t0)/d);
+// HUD tracker (S2/S3): thin box, corner ticks, a tiny label
+function hud(X,Y,W,H,label,a=1,col=PAPER){if(a<=0)return;x.save();x.globalAlpha*=a;x.strokeStyle=col;x.lineWidth=2;x.strokeRect(X-W/2,Y-H/2,W,H);
+  x.lineWidth=6;const k=22;[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{x.beginPath();x.moveTo(X+sx*W/2,Y+sy*(H/2-k));x.lineTo(X+sx*W/2,Y+sy*H/2);x.lineTo(X+sx*(W/2-k),Y+sy*H/2);x.stroke()});
+  if(label){x.font=F.mont8(26);const tw=x.measureText(label).width;x.fillStyle=col;x.fillRect(X-W/2,Y-H/2-40,tw+24,38);x.fillStyle=INK;x.textAlign='left';x.textBaseline='middle';x.fillText(label,X-W/2+12,Y-H/2-20)}x.restore()}
+function sticker(s,X,Y,sz,bg,fg,rot=0,k=1,fam='mont'){if(k<=0)return;x.save();x.translate(X,Y);x.rotate(rot);x.scale(k,k);x.font=F[fam](sz);const w=x.measureText(s).width+sz*.9,h=sz*1.45;
+  rr(-w/2+8,-h/2+10,w,h,14,INK);rr(-w/2,-h/2,w,h,14,bg,PAPER,6);txt(s,0,2,F[fam](sz),fg);x.restore()}
+function flash(t,t0,d=0.07,col='#fff8ea'){if(t>=t0&&t<t0+d){x.fillStyle=col;x.globalAlpha=1-(t-t0)/d*0.3;x.fillRect(0,0,1080,1920);x.globalAlpha=1}}
+// the map zoom: crossfades between satellite levels (x4 apart) so it reads as one continuous move
+function mapZoom(place,levels,Lv,a=1){const B=1920/1400;  // s = screen px per styled px; s>=B covers the frame
+  let base=levels[0];for(const z of levels){if(1.5*Math.pow(2,Lv-z)>=B)base=z}
+  const dr=(z,al)=>{const im=IMG[`s-${place}-z${z}`];if(!im||al<=0)return;const s=1.5*Math.pow(2,Lv-z);const W=im.width*s;x.save();x.globalAlpha=a*al;x.drawImage(im,CX-W/2,960-W/2,W,W);x.restore()};
+  dr(base,1);const i=levels.indexOf(base),nx=levels[i+1];if(nx!==undefined){const sn=1.5*Math.pow(2,Lv-nx);if(sn>=B*0.75)dr(nx,cl((sn-B*0.75)/(B*0.25)))}}
+// ---------- v17c helpers ----------
+// a cut-out drawn as a flat silhouette (k=1 black, k=0 the real photo)
+function silh(n,X,Y,H,k,col='#0b0b0f'){const im=IMG[n];if(!im)return;const W=im.width*H/im.height;
+  const o=document.createElement('canvas');o.width=Math.ceil(W);o.height=Math.ceil(H);const g=o.getContext('2d');g.drawImage(im,0,0,W,H);
+  if(k>0){g.globalCompositeOperation='source-atop';g.globalAlpha=k;g.fillStyle=col;g.fillRect(0,0,W,H)}x.drawImage(o,X-W/2,Y-H)}
+function glow(X,Y,r,a,col='246,196,69'){if(a<=0)return;const g=x.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,`rgba(${col},${0.55*a})`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.fillRect(X-r,Y-r,2*r,2*r)}
+// the real Ballon d'Or (Commons photo, styled) with an optional label under it
+function troph(X,Y,H,k=1,label='',sub='',rot=0){if(k<=0)return;x.save();x.translate(X,Y);x.rotate(rot);x.scale(k,k);img('t-ballondor',0,0,H);
+  if(label)txt(label,0,H*0.5+26,F.mont(Math.max(22,H*0.2)),PAPER,'center',1,8,INK);if(sub)txt(sub,0,H*0.5+26+H*0.19,F.mont8(Math.max(18,H*0.15)),GOLD,'center',1,7,INK);x.restore()}
+function credit(){txt('Imagery ©Esri, Maxar, Earthstar Geographics',L+6,262,F.mont8(20),'rgba(241,234,219,.75)','left')}
+function capband(){const g=x.createLinearGradient(0,280,0,700);g.addColorStop(0,'rgba(14,14,18,0)');g.addColorStop(.35,'rgba(14,14,18,.55)');g.addColorStop(.65,'rgba(14,14,18,.55)');g.addColorStop(1,'rgba(14,14,18,0)');x.fillStyle=g;x.fillRect(0,280,1080,420)}
+const CUTH=960,FOOT=BOT+70;
+// ---------- scenes (v21) ----------
+const S={};
+const UNITED_RED='#da291c';
+// the four biggest signings: reported fees incl. add-ons (credits.md), biggest first, running total
+const SIGN=[['p-sesko','ŠEŠKO','£73.7M','from RB Leipzig · 2025',73.7],['p-mbeumo','MBEUMO','£71M','from Brentford · 2025',71],
+  ['p-baleba','BALEBA','£70M','from Brighton · 2026',70],['p-cunha','CUNHA','£62.5M','from Wolves · 2025',62.5]];
+const RUN=[73.7,144.7,214.7,277.2];
+const money=v=>'£'+(Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')+'M';
+// fixed top line from frame 1 (the comment-bait question)
+function topline(){x.save();const s='worst signing? 👇';x.font='800 44px Mont8, "Noto Color Emoji"';const w=x.measureText(s).width+56;
+  rr(SCX-w/2,172,w,66,33,'rgba(14,14,18,.88)',PAPER,3);x.fillStyle=PAPER;x.textAlign='center';x.textBaseline='middle';x.fillText(s,SCX,206);x.restore()}
+// a player tile: the cut-out's head and shoulders clipped into a rounded card
+function tile(n,X,Y,W,H,k=1,label='',sub=''){if(k<=0)return;x.save();x.translate(X,Y);x.scale(k,k);
+  rr(-W/2+8,-H/2+10,W,H,22,INK);rr(-W/2,-H/2,W,H,22,'#26262e',PAPER,5);
+  x.save();x.beginPath();x.roundRect(-W/2+5,-H/2+5,W-10,H-10,18);x.clip();const im=IMG[n];
+  if(im){const ih=H*1.25,iw=im.width*ih/im.height;x.drawImage(im,-iw/2,-H/2-H*0.02,iw,ih)}
+  if(label){x.fillStyle='rgba(14,14,18,.92)';x.fillRect(-W/2,H/2-(sub?118:76),W,sub?118:76)}x.restore();
+  if(label)txt(label,0,H/2-(sub?84:40),fitf(label,'anton',Math.min(60,W*0.2),W-30),PAPER);
+  if(sub)txt(sub,0,H/2-34,F.mont8(Math.min(40,W*0.11)),GOLD);x.restore()}
+// an unnamed signing: a plain figure on a grey card
+function ghost(X,Y,W,H,k){if(k<=0)return;x.save();x.translate(X,Y);x.scale(k,k);rr(-W/2+6,-H/2+8,W,H,18,INK);rr(-W/2,-H/2,W,H,18,'#3a3a44',PAPER,4);
+  x.fillStyle='#8b8b96';x.beginPath();x.arc(0,-H*0.12,W*0.2,0,7);x.fill();x.beginPath();x.ellipse(0,H*0.42,W*0.36,H*0.3,0,Math.PI,0);x.fill();x.restore()}
+// the running total bar
+function totalBar(v,k=1,label='TOTAL'){if(k<=0)return;x.save();x.translate(SCX,1420);x.scale(k,k);rr(-372,-58,760,130,30,INK);rr(-380,-66,760,130,30,INK,PAPER,6);
+  txt(label,-330,0,F.mont8(40),GOLD,'left');txt(money(v),340,4,F.anton(100),PAPER,'right');x.restore()}
+// HOOK: Old Trafford from space, the badge, the money, the four faces, then the drop
+S.hook=(s,t)=>{const T=t-s.start,tH=wt('hook','HALF'),tP=wt('hook','PLAYERS'),tA=wt('hook','AND'),tR=wt('hook','RELEGATION');
+  if(t<tA-0.04){mapZoom('oldtrafford',[13,15,17],13.2+3.2*eio(T/(tA-s.start)));x.fillStyle='rgba(14,14,18,.42)';x.fillRect(0,0,1080,1920);credit();
+    if(t<tH-0.04){const k=pop(s.start+0.05,t,.35);img('b-manutd',SCX,1080,470*k,1,-0.04)}
+    else if(t<tP-0.04){flash(t,tH-0.04,0.06);const k=pop(tH-0.04,t,.3);if(k>0){x.save();x.translate(SCX,1060);x.rotate(-0.05);x.scale(k,k);
+        rr(-372,-150,760,310,34,INK);rr(-380,-160,760,310,34,GOLD,PAPER,8);txt('£500M+',0,-10,F.anton(230),INK);x.restore();
+        txt('SPENT ON PLAYERS',SCX,1300,F.mont(52),PAPER,'center',ease((t-tH-0.2)/.25),10,INK)}}
+    else{flash(t,tP-0.04,0.06);SIGN.forEach(([n],i)=>{const k=pop(tP-0.04+i*0.09,t,.28);tile(n,SCX-333+i*222,1120,200,280,k)})}
+    return}
+  // the drop: the badge falls into the relegation zone
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);cover('s-oldtrafford-z16',1,1.3+T*0.02,.5,.5,0.82);flash(t,tA-0.04,0.06);
+  const zy=1190;x.save();x.beginPath();x.rect(0,zy-120,1080,240);x.clip();x.fillStyle=INK;x.fillRect(0,zy-120,1080,240);
+  x.fillStyle=UNITED_RED;for(let i=-4;i<16;i++){x.beginPath();x.moveTo(i*110+((t*120)%110),zy-120);x.lineTo(i*110+55+((t*120)%110),zy-120);x.lineTo(i*110-185+((t*120)%110),zy+120);x.lineTo(i*110-240+((t*120)%110),zy+120);x.fill()}x.restore();
+  rr(SCX-330,zy-56,660,112,20,INK,PAPER,5);txt('RELEGATION ZONE',SCX,zy+3,F.anton(84),PAPER);
+  const fall=cl((t-(tR-0.35))/0.35),by=fall<1?660+fall*fall*360:1020;const sq=t>=tR?1+0.12*Math.exp(-(t-tR)*10)*Math.sin((t-tR)*30):1;
+  x.save();x.translate(SCX,by);x.scale(1/sq,sq);img('b-manutd',0,0,250,1,0.1*(1-fall));x.restore();
+  if(t>=tR){const k=pop(tR+0.08,t,.3);if(k>0)sticker('19TH',R-120,880,70,PAPER,INK,0.08,k,'anton')}};
+// NAMES: one signing per beat, fee stamped, running total underneath
+S.names=(s,t)=>{const ts=s.words.map(w=>w.t);let i=0;for(let j=0;j<4;j++)if(t>=ts[j]-0.06)i=j;const [n,nm,fee,from]=SIGN[i];const t0=ts[i]-0.06,T=t-t0;
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);cover(i%2?'s-oldtrafford-z15':'s-oldtrafford-z16',1,1.25+T*0.04,.5,.5,0.6);credit();flash(t,t0,0.06);
+  txt(nm,SCX,770,fitf(nm,'anton',230,880),GOLD,'center',ease(T/.18),0);
+  const sil=cl(1-(T-0.06)/0.1);img(n,CX,1990+(1-ease(T/.28))*260,1100,1,0,'b',sil);
+  const kf=pop(t0+0.14,t,.28);if(kf>0){x.save();x.translate(R-150,1150);x.rotate(0.07);x.scale(kf,kf);rr(-182,-74,372,150,22,INK);rr(-190,-82,372,150,22,GOLD,PAPER,7);
+    txt(fee,-4,-4,fitf(fee,'anton',118,330),INK);x.restore();txt(from,R-150,1262,F.mont8(32),PAPER,'center',kf,8,INK)}
+  const prev=i?RUN[i-1]:0,v=prev+(RUN[i]-prev)*ease((T-0.18)/0.35);totalBar(v,i?1:pop(t0+0.1,t,.3))};
+// FOUR: the four are a third of the twelve; the total spins past half a billion
+S.four=(s,t)=>{const T=t-s.start,tM=wt('four','THEM'),spin=s.start+s.vo,land=spin+0.55;
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);cover('s-oldtrafford-z13',1,1.2+T*0.03,.5,.5,0.78);credit();
+  const W=190,H=230,gx=i=>SCX-321+(i%4)*214,gy=i=>715+Math.floor(i/4)*240;
+  for(let i=0;i<12;i++){if(i<4)tile(SIGN[i][0],gx(i),gy(i),W,H,pop(s.start+i*0.06,t,.25));else ghost(gx(i),gy(i),W,H,pop(tM-0.08+(i-4)*0.05,t,.25))}
+  const kp=pop(tM+0.35,t,.25);if(kp>0)sticker('+8 MORE',R-135,1075,46,PAPER,INK,0.07,kp,'anton');
+  if(t<spin)totalBar(277.2);
+  else if(t<land){const p=cl((t-spin)/(land-spin));totalBar(277.2+(500-277.2)*p*p)}
+  else{const k=pop(land,t,.3);x.save();x.translate(SCX,1420);x.scale(k,k);rr(-372,-62,760,140,30,INK);rr(-380,-70,760,140,30,GOLD,PAPER,7);
+    txt('OVER £500M',0,4,F.anton(104),INK);x.restore()}};
+// TABLE: the real bottom of the Premier League, United 19th (ESPN, 2 Dec 2026)
+const TABLE=[[14,'b-coventry','Coventry',13,15],[15,'b-forest','Nott\'m Forest',12,12],[16,'b-ipswich','Ipswich',13,12],[17,'b-fulham','Fulham',12,11],
+  [18,'b-sunderland','Sunderland',12,9],[19,'b-manutd','Man United',12,8],[20,'b-palace','Crystal Palace',12,7]];
+S.table=(s,t)=>{const T=t-s.start,t19=wt('table','19TH'),tO=wt('table','ONE'),tG=wt('table','GAMES');
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);cover('s-wembley-z6',1,1.2+T*0.02,.45,.45,0.8);
+  const zp=t>tG-0.1?eio((t-tG+0.1)/0.5):0,z=1+0.12*zp,hd=1-zp,RY=740+5*96+48;x.save();x.translate(SCX,RY);x.scale(z,z);x.translate(-SCX,-RY);
+  img('b-pl',L+70,676,90*pop(s.start,t,.3),hd);txt('PREMIER LEAGUE',L+130,668,F.anton(60),PAPER,'left',ease(T/.2)*hd);txt('TABLE · 2 DEC 2026',R-6,678,F.mont8(28),'rgba(241,234,219,.8)','right',ease(T/.2)*hd);
+  txt('P',R-190,722,F.mont8(28),'rgba(241,234,219,.8)','center',ease(T/.2)*hd);txt('PTS',R-70,722,F.mont8(28),'rgba(241,234,219,.8)','center',ease(T/.2)*hd);
+  TABLE.forEach(([pos,b,nm,p,pts],i)=>{const y=740+i*96+48,k=ease((t-s.start-0.05-i*0.07)/0.25);if(k<=0)return;const off=(1-k)*600;
+    const me=pos===19,hi=me&&t>=t19-0.05,dim=t>=t19-0.05&&!me?0.55:1;x.save();x.globalAlpha=dim;x.translate(off,0);
+    rr(L,y-42,R-L,84,14,hi?GOLD:(pos>=18?'#2a1416':'#1d1d24'),hi?PAPER:null,4);if(pos>=18&&!hi){x.fillStyle=UNITED_RED;x.fillRect(L,y-42,10,84)}
+    const fg=hi?INK:PAPER;txt(String(pos),L+58,y+3,F.anton(54),fg);img(b,L+148,y,72);txt(nm,L+208,y+2,F.mont(44),fg,'left');
+    txt(String(p),R-190,y+2,F.mont8(42),fg);txt(String(pts),R-70,y+3,F.anton(54),fg);x.restore()});
+  // the drop line above 18th
+  if(T>0.6){const a=ease((T-0.6)/.2);x.save();x.globalAlpha=a;x.strokeStyle=UNITED_RED;x.lineWidth=6;x.setLineDash([18,12]);x.beginPath();x.moveTo(L,740+4*96+2);x.lineTo(R,740+4*96+2);x.stroke();x.restore()}
+  x.restore();
+  const kp=pop(tO-0.08,t,.3);if(kp>0){x.save();x.translate(SCX,1480);x.scale(kp,kp);rr(-292,-48,600,104,52,INK);rr(-300,-56,600,104,52,PAPER,INK,5);txt('1 WIN IN 12 GAMES',0,-2,F.anton(62),INK);x.restore()}};
+// WILCOX: no free photo, so a name card; it is whisked away on "gone"
+S.wilcox=(s,t)=>{const T=t-s.start,tS=wt('wilcox','SIGNED'),tGo=wt('wilcox','GONE');
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);cover('s-oldtrafford-z17',1,1.2+T*0.04,.5,.5,0.62);credit();
+  const out=t>=tGo-0.04?eio((t-tGo+0.04)/0.22):0,cy=980;
+  if(t>=tGo-0.04){const a=ease((t-tGo)/0.2);x.save();x.globalAlpha=a;x.strokeStyle=PAPER;x.lineWidth=6;x.setLineDash([22,16]);x.beginPath();x.roundRect(SCX-400,cy-210,800,420,30);x.stroke();x.restore();
+    txt('LEFT · 1 DEC 2026',SCX,cy,F.anton(86),PAPER,'center',a,10,INK)}
+  if(out<1){const k=pop(s.start,t,.3);x.save();x.translate(SCX-out*1200,cy);x.rotate(-out*0.3);x.scale(k,k);rr(-392,-200,800,420,30,INK);rr(-400,-210,800,420,30,'#1d1d24',PAPER,7);
+    img('b-manutd',-290,-60,130);txt('JASON',30,-110,F.anton(100),PAPER,'left');txt('WILCOX',30,-10,F.anton(100),PAPER,'left');
+    txt('DIRECTOR OF FOOTBALL',0,96,F.mont8(42),GOLD);txt('APR 2024 – DEC 2026',0,152,F.mont8(34),PAPER);x.restore()}
+  SIGN.forEach(([n],i)=>tile(n,SCX-333+i*222,1335,180,220,pop(tS-0.05+i*0.07,t,.25)))};
+// BAIT: the four, a gold ring hops between them; comment below
+S.bait=(s,t)=>{const T=t-s.start,tW=wt('bait','WORST'),tC=wt('bait','COMMENT');
+  x.fillStyle=INK;x.fillRect(0,0,1080,1920);cover('s-oldtrafford-z13',1,1.25+T*0.02,.5,.5,0.8);credit();
+  const pos=i=>[SCX-205+(i%2)*410,830+Math.floor(i/2)*400];
+  SIGN.forEach(([n,nm,fee],i)=>{const [X,Y]=pos(i);tile(n,X,Y,380,370,pop(s.start+i*0.08,t,.28),nm,fee)});
+  if(t>=tW-0.1){const hop=Math.floor((t-tW+0.1)/0.32)%4,[X,Y]=pos([0,3,1,2][hop]);x.save();x.strokeStyle=GOLD;x.lineWidth=12;x.beginPath();x.roundRect(X-204,Y-199,408,398,30);x.stroke();
+    x.restore();txt('?',X+150,Y-140,F.anton(110),GOLD,'center',1,12,INK)}
+  const kc=pop(tC-0.05,t,.3);if(kc>0)sticker('COMMENT BELOW ↓',SCX,1482,64,PAPER,INK,-0.03,kc,'anton')};
+S.end=(s,t)=>{const T=t-s.start;cover('s-oldtrafford-z13',1,1.1+T*0.02,.5,.5,0.8);
+  const k=pop(s.start,t,.35);x.save();x.translate(CX,TOP+230);x.scale(k,k);x.beginPath();x.roundRect(-110,-110,220,220,44);x.clip();x.drawImage(IMG['knowitball-icon'],-110,-110,220,220);x.restore();
+  txt('KNOWITBALL',SCX,TOP+430,F.anton(130),PAPER,'center',ease((T-.1)/.25));
+  const da=pop(s.start+0.15,t,.35);if(da>0){x.save();x.translate(SCX,TOP+700);x.scale(da,da);rr(-412,-142,840,300,44,INK);rr(-420,-150,840,300,44,'#5865f2',PAPER,8);
+    txt('JOIN THE DISCORD',0,-50,F.anton(118),'#ffffff');txt('discord.gg/4kvXDZRBnh',0,62,F.mont(60),'#ffffff');x.restore()}
+  const pa=pop(s.start+0.3,t,.3);if(pa>0){x.save();x.translate(SCX,TOP+960);x.scale(pa,pa);rr(-300,-55,600,110,55,'#22c55e',PAPER,6);txt('knowitball.co.uk/beta',0,3,F.mont(50),'#04210f');x.restore()}
+  txt('FOLLOW FOR MORE',SCX,TOP+1140,F.anton(110),GOLD,'center',ease((T-.45)/.25),12,INK)};
+// ---------- captions: CS-1 (docs/marketing/knowitball-editing-style.md) ----------
+// Schibsted Grotesk 700, 91 px, tracking -0.035 em, lower case as spoken, white, no stroke/box/shadow, one word at a time,
+// hard cut on the word, stays until the next word. Emphasis word 3x (273 px) in #F8C86C (busy picture under it). y 470.
+let EMPH={};
+function captions(t,s){if(s.id==='end')return;const ws=s.words;let wi=-1;for(let i=0;i<ws.length;i++)if(t>=ws[i].t-0.02)wi=i;if(wi<0)return;
+  if(wi===ws.length-1&&t>s.start+s.vo+0.45)return;
+  const w=ws[wi].w;let shown=w.toLowerCase().replace(/[.,]$/,'');const em=(EMPH[s.id]||[]).includes(w);
+  capband();x.save();x.textAlign='center';x.textBaseline='middle';x.letterSpacing=em?'-9.5px':'-3.2px';
+  let sz=em?273:91;x.font=F.schib(sz);let W=x.measureText(shown).width;if(W>R-L-20){sz*=(R-L-20)/W;x.font=F.schib(sz)}
+  x.fillStyle=em?'#F8C86C':'#FFFFFF';x.fillText(shown,SCX,470+(em?10:0));x.restore()}
+function grain(t){if(!GRAIN){GRAIN=document.createElement('canvas');GRAIN.width=540;GRAIN.height=960;const g=GRAIN.getContext('2d');const d=g.createImageData(540,960);
+    for(let i=0;i<d.data.length;i+=4){const v=Math.floor(rnd(i*0.37+1)*255);d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)}
+  const f=Math.floor(t*30)%4;x.save();x.globalCompositeOperation='overlay';x.globalAlpha=0.09;x.drawImage(GRAIN,-(f*37)%60,-(f*53)%60,1140,1980);x.restore();
+  const v=x.createRadialGradient(CX,960,500,CX,960,1250);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=v;x.fillRect(0,0,1080,1920)}
+function camera(t){let sc=1,dx=0,dy=0;for(const h of HITS){const d=t-h[0];if(d<0||d>0.5)continue;const e=Math.exp(-d*11);sc+=0.05*h[1]*e;dx+=Math.sin(d*90+h[0])*8*h[1]*e;dy+=Math.cos(d*77+h[0])*8*h[1]*e}return [sc,dx,dy]}
+function render(t){x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.fillStyle=INK;x.fillRect(0,0,1080,1920);const s=seg(t);
+  const [sc,dx,dy]=camera(t);x.setTransform(sc,0,0,sc,CX*(1-sc)+dx,960*(1-sc)+dy);
+  (S[s.id]||S.end)(s,t);x.setTransform(1,0,0,1,0,0);grain(t);captions(t,s);topline();
+  if(t<0.06){x.fillStyle=`rgba(255,255,255,${1-t/0.06})`;x.fillRect(0,0,1080,1920)}}
+function boot(tl){TL=tl;tl.segs.forEach(s=>ST[s.id]=s);HITS=tl.hits||[];EMPH=tl.emph||{};
+  const names=['p-sesko','p-mbeumo','p-baleba','p-cunha','b-manutd','b-pl','b-coventry','b-forest','b-ipswich','b-fulham','b-sunderland','b-palace','knowitball-icon',
+    's-oldtrafford-z13','s-oldtrafford-z15','s-oldtrafford-z16','s-oldtrafford-z17','s-wembley-z6'];
+  const ps=names.map(n=>new Promise(r=>{const im=new Image();im.onload=()=>{IMG[n]=im;r()};im.onerror=()=>{console.log('missing '+n);r()};im.src='assets/'+n+(n.startsWith('s-')?'.jpg':'.png')}));
+  return Promise.all([...ps,document.fonts.load(F.anton(40)),document.fonts.load(F.mont(40)),document.fonts.load(F.mont8(40)),document.fonts.load(F.ser(40)),document.fonts.load(F.schib(40))]).then(()=>Object.keys(IMG).length)}
+window.render=render;window.boot=boot;
+</script></body></html>

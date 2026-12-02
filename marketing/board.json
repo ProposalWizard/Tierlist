@@ -517,5 +517,22 @@
     "log": [
       "2026-12-01 Made Version A: Callum voice (1.15 credits), real walk-out + match clips + live /fans-fc page, 08-lobby music bed, -14.2 LUFS; checked frame by frame"
     ]
+  },
+  {
+    "id": "v21-united-600m-19th",
+    "title": "v21 · Man United spent over half a billion… and they're 19th",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-02T15:00:00Z",
+    "postOn": "2026-12-02",
+    "line": "Topical, before Newcastle v Man United (20:15): over £500m on signings under Wilcox, 19th in the table, Wilcox gone; which signing was the worst?",
+    "script": "docs/marketing/videos/v21-united-600m-19th/script.md",
+    "cover": "docs/marketing/videos/v21-united-600m-19th/cover.png",
+    "video": "docs/marketing/videos/v21-united-600m-19th/knowitball-v21-united-600m-19th.mp4",
+    "seconds": 25.9,
+    "links": [],
+    "log": [
+      "2026-12-02 Made: Callum voice (6 lines, ~2.8 credits), Commons photo cut-outs with fees + running total, drawn ESPN table (United 19th), Wilcox name card, -14.0 LUFS; checked every 5th frame. Says 'over half a billion' because no second source confirms £600m."
+    ]
   }
 ]
