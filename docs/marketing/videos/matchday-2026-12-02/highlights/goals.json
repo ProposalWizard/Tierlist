@@ -36,7 +36,7 @@
    "socks": "#39ff14"
   }
  },
- "status": "STATUS_SECOND_HALF",
+ "status": "STATUS_FULL_TIME",
  "date": "2026-12-02T20:15Z",
  "goals": [
   {
@@ -96,7 +96,34 @@
     "away": 0
    },
    "text": "Goal! Newcastle United 2, Manchester United 0. Harvey Barnes (Newcastle United) right footed shot from the centre of the box to the bottom right corner. Assisted by Anthony Elanga."
+  },
+  {
+   "minute": "88'",
+   "period": 2,
+   "team": "Manchester United",
+   "teamAbbr": "MUN",
+   "side": "away",
+   "scorerName": "Luke Shaw",
+   "assister": "Bryan Mbeumo",
+   "bodyPart": "header",
+   "situation": "open play",
+   "assistType": "cross",
+   "startXY": {
+    "x": 32.37,
+    "y": 5.25
+   },
+   "spotFromText": false,
+   "goalMouthTarget": "bottom right",
+   "goalMouth": {
+    "x": 36.4,
+    "z": 0.25
+   },
+   "score": {
+    "home": 2,
+    "away": 1
+   },
+   "text": "Goal! Newcastle United 2, Manchester United 1. Luke Shaw (Manchester United) header from very close range to the bottom right corner. Assisted by Bryan Mbeumo with a cross."
   }
  ],
- "made": "2026-12-02T22:00:47.292Z"
+ "made": "2026-12-02T22:10:44.622Z"
 }
