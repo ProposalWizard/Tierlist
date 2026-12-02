@@ -534,5 +534,22 @@
     "log": [
       "2026-12-02 Made: Callum voice (6 lines, ~2.8 credits), Commons photo cut-outs with fees + running total, drawn ESPN table (United 19th), Wilcox name card, -14.0 LUFS; checked every 5th frame. Says 'over half a billion' because no second source confirms £600m."
     ]
+  },
+  {
+    "id": "v21b-united-wilcox",
+    "title": "v21b · Man United's director of football has been sacked… finally",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-02T13:34:21Z",
+    "postOn": "2026-12-02",
+    "line": "v21 remade on Harry's notes: lead with Wilcox's sacking (Harry's hook), then the four signings, over half a billion, 19th; which signing was the final straw?",
+    "script": "docs/marketing/videos/v21b-united-wilcox/script.md",
+    "cover": "docs/marketing/videos/v21b-united-wilcox/cover.png",
+    "video": "docs/marketing/videos/v21b-united-wilcox/knowitball-v21b-united-wilcox.mp4",
+    "seconds": 26.8,
+    "links": [],
+    "log": [
+      "2026-12-02 Made: Harry's hook, drawn empty chair + SACKED stamp, everything inside the new safe box (FACT-KIB-019), 9 real-object sound effects each on a picture event (≤25 ms, listen-checked), music 06-defeat steady and low, -14.1 LUFS; every 5th frame checked."
+    ]
   }
 ]

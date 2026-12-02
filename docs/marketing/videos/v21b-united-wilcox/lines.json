@@ -1,0 +1,67 @@
+[
+ {
+  "id": "hook",
+  "say": "Manchester United's director of football has been sacked... finally. But where did he actually go wrong?",
+  "cap": "manchester united's director of football has been sacked, finally. but where did he actually go wrong?",
+  "emph": [
+   "FINALLY."
+  ],
+  "hold": 0.1,
+  "gap": 0.4
+ },
+ {
+  "id": "names",
+  "say": "Šeško. Mbeumo. Baleba. Cunha.",
+  "cap": "šeško. mbeumo. baleba. cunha.",
+  "gap": 0.5,
+  "at": [
+   0.04,
+   1.08,
+   2.2,
+   3.3
+  ],
+  "emph": [],
+  "hold": 0.35
+ },
+ {
+  "id": "four",
+  "say": "And that's only four of them.",
+  "cap": "and that's only four of them.",
+  "emph": [],
+  "hold": 0.05
+ },
+ {
+  "id": "total",
+  "say": "All in: over half a billion pounds.",
+  "cap": "all in, over half a billion pounds.",
+  "emph": [
+   "BILLION"
+  ],
+  "hold": 0.55
+ },
+ {
+  "id": "table",
+  "say": "The result? Nineteenth, with one win in twelve games.",
+  "cap": "the result? 19th|nineteenth with one win in 12|twelve games.",
+  "emph": [
+   "19TH"
+  ],
+  "hold": 0.4
+ },
+ {
+  "id": "close",
+  "say": "So which signing was the final straw?",
+  "cap": "so which signing was the final straw?",
+  "emph": [
+   "STRAW?"
+  ],
+  "hold": 0.7
+ },
+ {
+  "id": "end",
+  "say": "Follow for more.",
+  "cap": "follow for more.",
+  "emph": [],
+  "hold": 0
+ }
+]
