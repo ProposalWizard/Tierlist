@@ -197,6 +197,23 @@ def load(p):
 KICK, KICK_SOFT, NET, CROWD = (load(os.path.join(SFX, n)) for n in ("kick-hard.mp3", "kick-soft.mp3", "goal-net.mp3", "crowd-cheer-stadium.mp3"))
 GSND = {k: load(os.path.join(V2, f)) for k, f in (("thud", "thud-grass.mp3"), ("slip", "slip-grass.mp3"), ("creak", "bench-creak.mp3"), ("boss", "boss-high.mp3")) if os.path.exists(os.path.join(V2, f))}
 VO = load(END_VO) if os.path.exists(END_VO) else np.zeros(1, np.float32)
+# the stadium bed: a distant crowd murmur from the stands (ElevenLabs sound-generation, no cheers or chants),
+# its steady middle only, levelled to about -26 dB RMS so every event sits well above it
+_mur = os.path.join(V2, "murmur-raw.mp3")
+MURMUR = load(_mur)[int(1.0 * SR):int(10.6 * SR)] if os.path.exists(_mur) else np.zeros(SR, np.float32)
+if MURMUR.any():
+    MURMUR = MURMUR * (10 ** (-26 / 20) / max(1e-6, float(np.sqrt(np.mean(MURMUR ** 2)))))
+
+
+def bed(n, level=1.0):
+    """n samples of the murmur, joined end to start with 0.4 s crossfades (no seam to hear)."""
+    if not MURMUR.any():
+        return np.zeros(n, np.float32)
+    xf = int(0.4 * SR); out = MURMUR.copy()
+    ramp = np.linspace(0, 1, xf, dtype=np.float32)
+    while len(out) < n:
+        out = np.concatenate([out[:-xf], out[-xf:] * (1 - ramp) + MURMUR[:xf] * ramp, MURMUR[xf:]])
+    return (out[:n] * level).astype(np.float32)
 
 
 def put(buf, x, at, gain, rate=1.0, fade_in=0.0):
@@ -244,7 +261,7 @@ tp = os.path.join(tmp, "title.png"); bg.convert("RGB").save(tp)
 TITLE_D = 1.0
 tv = os.path.join(tmp, "s000-title.mp4")
 run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-i", tp, "-t", str(TITLE_D), "-r", str(FPS), "-vf", "scale=1080:1920,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", tv])
-segs.append((tv, np.zeros(int(TITLE_D * SR), np.float32)))
+ta = bed(int(TITLE_D * SR)); ta[: int(0.3 * SR)] *= np.linspace(0, 1, int(0.3 * SR)); segs.append((tv, ta))
 
 # ── goals, each followed by a gag while there are gags ──
 gags = [g for g in GAG_ORDER if os.path.exists(os.path.join(clips, f"gag-{g}.mp4"))]
@@ -263,12 +280,13 @@ for n_i, g_i in enumerate(filmed):
     gt = tm["goal"] + 0.1
     sv = os.path.join(tmp, f"s{n_i + 1:02d}0-main.mp4")
     burn(clip, [(common, 0, None), (b0, 0, gt), (b1, gt, gt + 0.6), (b2, gt + 0.6, None), (lt, tm["hero"], None)], sv)
-    a = np.zeros(int(dur_of(sv) * SR) + SR, np.float32)
+    a = bed(int(dur_of(sv) * SR) + SR)
     if tm.get("assist") is not None and tm["assist"] >= 0:
-        put(a, KICK_SOFT, tm["assist"], 0.45)
-    put(a, KICK, tm["contact"], 0.8)
-    put(a, NET, tm["goal"] + 0.05, 0.7)
-    put(a, CROWD, tm["goal"] + 0.1, 0.55, fade_in=0.05)
+        put(a, KICK_SOFT, tm["assist"], 0.55)
+    put(a, KICK, tm["contact"], 0.85)
+    put(a, NET, tm["goal"] + 0.02, 0.75)
+    # the roar rises AFTER the ball is over the line (RUL-KIB-010), not before
+    put(a, CROWD, tm["goal"] + 0.12, 0.6, fade_in=0.35)
     segs.append((sv, a))
     # replay
     clip = os.path.join(clips, f"g{g_i}-replay.mp4")
@@ -276,7 +294,7 @@ for n_i, g_i in enumerate(filmed):
         rb = overlay(f"g{g_i}-rb.png", lambda d, im: (bait(d, im), tag(d), bug(d, g, "after", minute, replay=True)))
         sv = os.path.join(tmp, f"s{n_i + 1:02d}1-replay.mp4")
         burn(clip, [(rb, 0, None)], sv)
-        a = np.zeros(int(dur_of(sv) * SR) + SR, np.float32)
+        a = bed(int(dur_of(sv) * SR) + SR)
         # the crowd carries on low from the goal before; the strike and net slowed down
         put(a, CROWD[int(2.0 * SR):], 0.0, 0.16)
         put(a, KICK, tr["contact"], 0.7, rate=0.6)
@@ -300,9 +318,9 @@ for n_i, g_i in enumerate(filmed):
             layers = [(l0, 0, None)]
         sv = os.path.join(tmp, f"s{n_i + 1:02d}2-gag.mp4")
         burn(clip, layers, sv)
-        a = np.zeros(int(dur_of(sv) * SR) + SR, np.float32)
+        a = bed(int(dur_of(sv) * SR) + SR, 0.7)
         if gg == "boss" and "boss" in GSND:
-            put(a, GSND["boss"], ev["line"], 1.0)
+            put(a, GSND["boss"], ev["line"], 1.4)
         if gg == "bench":
             if "creak" in GSND: put(a, GSND["creak"], ev["creak"], 0.5)
             if "thud" in GSND: put(a, GSND["thud"], ev["land"] - 0.05, 0.9)
@@ -343,5 +361,11 @@ with wave.open(wav, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+# loudness: about -16 LUFS, true peak under -1 dB (two-pass loudnorm)
+_m = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
+_j = json.loads(_m[_m.rindex("{"):_m.rindex("}") + 1])
+wav2 = os.path.join(tmp, "mix-16.wav")
+run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-af", f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={_j['input_i']}:measured_TP={_j['input_tp']}:measured_LRA={_j['input_lra']}:measured_thresh={_j['input_thresh']}:offset={_j['target_offset']}:linear=true", "-ar", str(SR), wav2])
+wav = wav2
 run(["ffmpeg", "-y", "-v", "error", "-i", video, "-i", wav, "-c:v", "libx264", "-crf", "20", "-maxrate", "10M", "-bufsize", "20M", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out])
 print(f"{out}: {dur_of(out):.1f}s, {len(filmed)} goals, {min(len(filmed), len(gags))} gags")

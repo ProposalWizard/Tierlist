@@ -70,19 +70,26 @@ CM Szoboszlai 8.1 · AM Longstaff 9.4 (2 goals, 1 assist) · RW Ouattara 9.4 (3 
   If no number 10 played, the AM spot takes the next best central midfielder and the card says so. Nobody plays out of position.
 - The stat chips on each card are match facts from ESPN (goals, assists, saves, clean sheet, clearances, duels won...).
 
-## The video (37.5 s)
+## The video (layout 3, 34.6 s) — Harry, 2 Dec: "do it like this though" (Mikey's Ballon d'Or ranking layout)
+Built from Mikey's ranking page: `tools/video-render/ranking/ranking.html` + `ratings3.main.js` → `ratings3.html`
+(`build_ratings3.py`). The first layout (cards + pitch, 37.5 s) is still there: `LAYOUT=2 scripts/matchday/ratings2.sh <date>`.
+
 | Time | What |
 |---|---|
-| 0 to 1.5 s | Hook card, complete on frame 0: "THE BEST RATED PLAYER IN EVERY POSITION". Empty pitch below with 11 dashed spots. "WHO DID WE MISS? 👇" pill from 0.3 s |
-| 1.5 to 27.9 s | 11 players, GK to attack, 2.4 s each. A gold wipe opens the card with the position label; the player rises in; the rating box pops and counts up (0.45 to 0.95 s), then stands still for 1.45 s; two stat chips slide in at 1.0 and 1.3 s. As the next card opens, the old card shrinks and flies down onto its spot on the pitch (0.56 s) and lands with a gold ring |
-| 27.9 to 32.3 s | The pitch grows to full height, the XI with names and ratings; a light sweep at 1.9 s; "STAR MAN" at 2.9 s; the source line at the foot |
-| 32.3 to 34.5 s | "WHO DID WE MISS? 👇 TELL US IN THE COMMENTS" over the dimmed XI |
-| 34.5 to 37.5 s | Discord end card (as v1) |
+| 0 to 0.3 s | Gold panel on the left: KNOWITBALL pill, "TEAM OF THE NIGHT", chip "PREMIER LEAGUE · 2 DEC", 11 empty gold rows marked ST, LW, RW, AM, CM, CM, LB, CB, CB, RB, GK from the top; the golden ball on its black column on the right |
+| 0.3 to 30.0 s | 11 players, keeper first, striker last, 2.7 s each (the list fills from the bottom up, as in the reference, and reads as a team sheet). The new row slides in and flashes white, then settles gold: badge, name, mark. On the right the player's picture changes with a hard cut. On the column three numbers count up from 0: the mark out of 10 (biggest), then two match stats that suit his position |
+| 28.7 s | "WHO DID WE MISS?" pill under the list |
+| 31.6 to 34.6 s | Discord end card |
 
-- Safe area FACT-KIB-019 (x 64 to 940, y 270 to 1420): everything read sits inside it; only the blurred stadium runs past.
-- Easing: expo-out for wipes and slides, in-out cubic for the card's flight and the pitch growing, back-out only for the
-  rating box and the bait. Nothing moves while it must be read. A new thing on screen at most every 1.1 s.
-- Page: `tools/video-render/ranking/ratings2.main.js` (built into `ratings2.html` by `build_ratings2.py`), renderer `render_ratings2.mjs`.
+- Under the list on every frame: "RATINGS BASED ON OFFICIAL PREMIER LEAGUE DATA".
+- Safe area FACT-KIB-019 (x 64 to 940, y 270 to 1420): the header, the list, the three numbers, the pill and the source line
+  sit inside it (`contact-sheet-safe-box.png` draws the box). Mikey's original put the header at y 118 and the numbers down to
+  y 1880, so the header moved down and the ball and column moved up 465 px; the column runs on down off the screen.
+- Pictures: a cut-out photo is drawn big (head at the top right, chest behind the ball). A small headshot (the game
+  portrait, 120 px) goes in a 640 px frame in the club's colour with the badge faint behind. No picture: the same frame with
+  badge and shirt number.
+- Stats by position (`stat_chips`): an attacker shows goals, assists, chances created, shots on target, dribbles before any
+  defending; a keeper shows saves first; a defender shows clearances, tackles, interceptions, duels.
 
 ## Pictures (in this order)
 1. **Free photo, cut out.** `scripts/matchday/photos2.py`: the photo on the player's English Wikipedia page, only if its
@@ -105,13 +112,14 @@ refused again, so it stopped again. 39 photos were already saved. The file `.rec
 by itself at the first 429) keeps every run from asking; delete it to try again another day.
 
 ## Sound (RUL-KIB-010)
-Music bed: the game's own `03-winning.mp3`. Effects, both made with ElevenLabs from real-object prompts
-(`scripts/matchday/assets/ratings2/`): a card put down on a table as each card lands on the pitch (11), and one referee's
-whistle as the pitch opens. Times and picture events: `sound.md` in each output folder. The silent copy is for a trending sound.
+Music bed: the game's own `03-winning.mp3`. One effect, made with ElevenLabs from a real-object prompt
+(`scripts/matchday/assets/ratings2/card-1.mp3`, `card-2.mp3`): a card put down on a table as each player's row lands on the
+list (11). No whistle in layout 3 (nothing on screen for it). Times: `sound.md` in each output folder. Mix -14 LUFS. The
+silent copy is for a trending sound.
 
 ## Self-grade (editor-feedback order)
-1. Hook: on frame 0, bait at 0.3 s. Holds.
-2. Pace: 2.4 s a player; 37.5 s is at the top of our 25 to 35 s range. To shorten, cut the step to 2.1 s (`timing.step`).
-3. Proof readable: each rating stands still 1.45 s or more; chips 1.1 s or more.
-4. Weakest part: the photos. They are whatever free photo exists, so kits and quality differ card to card.
-5. The bottom 500 px is dark on purpose (under the app's caption).
+1. Hook: title and the empty team sheet on frame 0, the keeper at 0.3 s. The picture side is empty for the first 0.3 s.
+2. Pace: 2.7 s a player, a hard cut each time; 34.6 s in all.
+3. Proof readable: each mark stands still about 1.5 s after counting up; it also stays on its row in the list.
+4. Weakest part: the pictures are mixed (free photos in old kits next to game headshots in frames).
+5. Below y 1420 there is only the column and the stadium (under the app's caption).
