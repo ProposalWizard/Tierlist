@@ -1,0 +1,151 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-800-normal.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-ext-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-900-normal.woff2) format("woff2");font-weight:900}
+@font-face{font-family:Anton;src:url(../../video-factory/assets/Anton.ttf)}
+body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// Matchday "TOP PLAYER RATINGS" (Harry, 2 Dec 2026): Mikey's Ballon d'Or ranking look (ranking.html: gold panel, board, stadium,
+// sparkles, trophy) moved inside the safe box (FACT-KIB-019: x 64-940, y 270-1420), with a rating chip on every row, a stat card
+// for the player on screen, a name card in club colours when there is no free photo, the comment bait and the Discord end card.
+// window.setup(data) then window.draw(t). Data from scripts/matchday/ratings.py.
+const W = 1080, H = 1920, c = document.getElementById("c"), g = c.getContext("2d");
+const cl = x => Math.max(0, Math.min(1, x)), ez = x => { x = cl(x); return 1 - Math.pow(1 - x, 3); };
+const pop = x => { x = cl(x); return 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2); };
+let D, IM = {}; const PC = document.createElement("canvas"); PC.width = W; PC.height = H;
+const GOLD1 = "#fbe3a1", GOLD2 = "#e0ad4c", INK = "#16110a", DARK = "rgba(14,11,7,.95)";
+const SL = 64, SR = 940, ST = 270, SB = 1420, SCX = (SL + SR) / 2;   // the safe box
+const BALL = { cx: 395 / 1153, cy: 300 / 2489, r: 282 / 1153 };
+function rr(x, y, w, h, r) { r = Math.min(r, h / 2, w / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function txt(s, x, cy, size, col, o = {}) { g.save(); const wt = o.w || 800, fam = o.f || "Mont"; const set = () => { g.font = `${fam === "Anton" ? "" : wt} ${size}px ${fam}`; g.letterSpacing = (o.ls || 0) + "px"; };
+  set(); g.textAlign = "left"; g.textBaseline = "alphabetic";
+  if (o.maxW) { const w = g.measureText(s).width; if (w > o.maxW) { size = size * o.maxW / w; set(); } }
+  const m = g.measureText(s), L = m.actualBoundingBoxLeft, R = m.actualBoundingBoxRight;
+  const caps = s === s.toUpperCase(), hm = g.measureText("H"), A = caps ? hm.actualBoundingBoxAscent : m.actualBoundingBoxAscent, De = caps ? 0 : m.actualBoundingBoxDescent;
+  const inkW = R + L - (o.ls || 0);
+  const baseY = cy + (A - De) / 2, X = o.a === "center" ? x - inkW / 2 + L : o.a === "right" ? x - inkW + L : x + L;
+  if (o.shadow) { g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 10; g.shadowOffsetY = 3; }
+  if (o.stroke) { g.lineJoin = "round"; g.lineWidth = o.stroke; g.strokeStyle = o.sc || INK; g.strokeText(s, X, baseY); }
+  g.fillStyle = col; g.fillText(s, X, baseY); g.restore(); return size; }
+const UP = s => s.replace(/ß/g, "ẞ").toUpperCase();
+const load = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+window.setup = async (data) => { D = data; await document.fonts.load("800 40px Mont"); await document.fonts.load("900 40px Mont"); await document.fonts.load("800 40px Mont", "ÉÜÇĞÍÁ"); await document.fonts.load("40px Anton");
+  IM.podium = await load(D.podium); IM.panel = await load(D.panel); IM.icon = await load(D.icon); IM.st = []; for (const s of D.stadiums) IM.st.push(await load(s));
+  for (const r of D.rows) { IM["c" + r.rank] = await load(r.cut); IM["k" + r.rank] = await load(r.badge); IM["f" + r.rank] = await load(r.flag); }
+  return true; };
+const rowOf = rank => D.rows.find(r => r.rank === rank);
+function cover(im, cx, cy, z, blur, alpha) { if (!im) return; const k = Math.max(W / im.width, H / im.height) * z, w = im.width * k, h = im.height * k; g.save(); g.globalAlpha = alpha; if (blur) g.filter = `blur(${blur}px)`; g.drawImage(im, cx - w / 2, cy - h / 2, w, h); g.restore(); }
+const EDGE = { cx: 3313, cy: 960, R: 2880 };
+const edgeX = y => EDGE.cx - Math.sqrt(EDGE.R * EDGE.R - (y - EDGE.cy) * (y - EDGE.cy));
+function goldPanel() { const im = IM.panel; if (!im) return; g.save(); g.beginPath(); g.moveTo(0, 0); for (let y = 0; y <= H; y += 20) g.lineTo(edgeX(y) + 30, y); g.lineTo(0, H); g.closePath(); g.clip();
+  g.drawImage(im, 0, 0, W, H);
+  let gr = g.createLinearGradient(380, 0, 640, 0); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(40,20,0,.32)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
+  g.save(); g.strokeStyle = "rgba(255,238,190,.95)"; g.lineWidth = 7; g.shadowColor = "rgba(255,210,120,1)"; g.shadowBlur = 26; g.beginPath(); for (let y = 0; y <= H; y += 20) (y ? g.lineTo : g.moveTo).call(g, edgeX(y) + 30, y); g.stroke(); g.restore(); }
+function sparkles(t) { const wave = Math.pow(Math.max(0, Math.sin(t * 0.85)), 2); if (wave < 0.02) return; g.save(); g.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 70; i++) { const r1 = Math.sin(i * 12.9898) * 43758.5453 % 1, r2 = Math.sin(i * 78.233) * 12345.678 % 1, r3 = Math.sin(i * 4.1) * 9999.1 % 1;
+    const sp = 60 + 90 * Math.abs(r2), x = 560 + 520 * Math.abs(r1) + 20 * Math.sin(t * 1.3 + i), y = 1900 - ((t * sp + 1900 * Math.abs(r3)) % 1900), sz = 3 + 7 * Math.abs(r2);
+    const tw = 0.5 + 0.5 * Math.sin(t * 5 + i * 2.1), a = wave * tw * 0.9; const gl = g.createRadialGradient(x, y, 0, x, y, sz * 5); gl.addColorStop(0, `rgba(255,225,150,${a})`); gl.addColorStop(1, "rgba(255,190,80,0)"); g.fillStyle = gl; g.fillRect(x - sz * 5, y - sz * 5, sz * 10, sz * 10); }
+  g.restore(); }
+function podium(x, h, glow) { const im = IM.podium; if (!im) return; const w = h * im.width / im.height, top = 1985 - h;
+  if (glow > 0) { const gr = g.createRadialGradient(x, top + h * 0.12, 10, x, top + h * 0.12, h * 0.6); gr.addColorStop(0, `rgba(255,210,120,${0.5 * glow})`); gr.addColorStop(1, "rgba(255,210,120,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+  g.save(); g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; g.drawImage(im, x - w * BALL.cx, top, w, h); g.restore(); }
+// header, inside the safe box: KNOWITBALL pill, gold title, the hook line
+const HX = SL + 266;
+function header() { g.save();
+  g.font = "900 26px Mont"; g.letterSpacing = "3px"; let w = g.measureText("KNOWITBALL").width + 56; g.letterSpacing = "0px"; rr(HX - w / 2, 282, w, 46, 23); g.fillStyle = "#fff"; g.fill(); txt("KNOWITBALL", HX, 305, 26, INK, { a: "center", w: 900, ls: 3 });
+  w = 532; rr(HX - w / 2, 338, w, 82, 18); g.fillStyle = DARK; g.fill(); g.strokeStyle = GOLD2; g.lineWidth = 3; g.stroke();
+  const gr = g.createLinearGradient(0, 352, 0, 406); gr.addColorStop(0, GOLD1); gr.addColorStop(1, GOLD2); txt(D.title, HX, 379, 46, gr, { a: "center", w: 900, maxW: w - 50 });
+  const s2 = UP(D.hook + " · " + D.sub); g.font = "800 21px Mont"; g.letterSpacing = "2px"; w = Math.min(532, g.measureText(s2).width + 44); g.letterSpacing = "0px";
+  rr(HX - w / 2, 430, w, 40, 12); g.fillStyle = "rgba(14,11,7,.9)"; g.fill(); txt(s2, HX, 450, 21, "#fff", { a: "center", w: 800, ls: 2, maxW: w - 30 }); g.restore(); }
+// one board row: dark number end, gold strip with badge, flag, name, and the rating chip at the right end
+const BX = SL, BY = 488, BW = 532, NW = 60, RH = 58, CW = 84;
+function row(rank, info) { const y = BY + (rank - 1) * RH, h = RH - 8;
+  g.save(); rr(BX, y, BW, h, 11); g.clip();
+  let gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, GOLD1); gr.addColorStop(0.55, GOLD2); gr.addColorStop(1, "#c58f35"); g.fillStyle = gr; g.fillRect(BX, y, BW, h);
+  g.fillStyle = "rgba(255,246,216,.45)"; g.fillRect(BX, y, BW, 2);
+  if (info) { const { r, slide, hl } = info, sx = BX + NW;
+    if (hl > 0) { g.fillStyle = `rgba(255,255,255,${0.96 * hl})`; g.fillRect(sx, y, (BW - NW) * ez(slide * 1.4), h); }
+    const off = -420 * (1 - ez(slide));
+    const bd = IM["k" + rank]; if (bd) { const bh = h * 0.92, bw2 = bh * bd.width / bd.height; g.drawImage(bd, sx + 8 + off, y + h / 2 - bh / 2, bw2, bh); }
+    const fl = IM["f" + rank], fx = sx + 62 + off, fh = 26; if (fl) { const fw = fh * fl.width / fl.height; g.save(); rr(fx, y + h / 2 - fh / 2, fw, fh, 4); g.clip(); g.drawImage(fl, fx, y + h / 2 - fh / 2, fw, fh); g.restore(); }
+    txt(UP(r.name), fx + (fl ? 52 : 0), y + h / 2, 27, INK, { w: 800, maxW: BW - NW - 125 - CW });
+    // rating chip
+    const ca = ez(slide - 0.25); if (ca > 0) { g.save(); g.globalAlpha = ca; g.fillStyle = DARK; g.fillRect(BX + BW - CW, y, CW, h); const gg = g.createLinearGradient(0, y + 8, 0, y + h - 8); gg.addColorStop(0, GOLD1); gg.addColorStop(1, GOLD2);
+      txt(r.rating.toFixed(1), BX + BW - CW / 2, y + h / 2, 32, gg, { a: "center", w: 900 }); g.restore(); } }
+  g.fillStyle = DARK; g.fillRect(BX, y, NW, h); g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(BX + NW - 2, y, 2, h);
+  txt(String(rank), BX + NW / 2, y + h / 2, 28, "#fff", { a: "center", w: 900 });
+  g.restore(); }
+// the player: a free-licence cut-out (as ranking.html's figure, bottom fading into the dark) or a name card in club colours
+function figure(im, p, step) { const cx = PC.getContext("2d"), k = ez(p * 3), asp = im.width / im.height, h = Math.min(D.playerH || 1250, (D.playerW || 900) / asp), w = h * asp,
+    x = (D.playerX || 780) + 260 * (1 - k) - 40 * (p / step), top = D.playerTop || 330;
+  cx.clearRect(0, 0, W, H); cx.globalCompositeOperation = "source-over"; cx.drawImage(im, x - w / 2, top, w, h); cx.globalCompositeOperation = "destination-in";
+  const mk = cx.createLinearGradient(0, top + h - 300, 0, top + h - 20); mk.addColorStop(0, "rgba(0,0,0,1)"); mk.addColorStop(1, "rgba(0,0,0,0)"); cx.fillStyle = mk; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = "source-over"; }
+const lum = hex => { const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, gg = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * gg + 0.114 * b) / 255; };
+function nameCard(r, p, step, a) { const k = ez(p * 3), X0 = 648 + 260 * (1 - k) - 24 * (p / step), Y0 = 330, CWd = 284, CH = 760;
+  g.save(); g.globalAlpha = a; g.translate(X0, Y0);
+  g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 40; rr(0, 0, CWd, CH, 28); g.fillStyle = r.color; g.fill(); g.shadowBlur = 0;
+  g.save(); rr(0, 0, CWd, CH, 28); g.clip();
+  const sh = g.createLinearGradient(0, 0, 0, CH); sh.addColorStop(0, "rgba(255,255,255,.18)"); sh.addColorStop(0.5, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = sh; g.fillRect(0, 0, CWd, CH);
+  g.fillStyle = r.alt; g.beginPath(); g.moveTo(0, CH * 0.76); g.lineTo(CWd, CH * 0.66); g.lineTo(CWd, CH * 0.72); g.lineTo(0, CH * 0.82); g.closePath(); g.fill(); g.restore();
+  rr(0, 0, CWd, CH, 28); g.strokeStyle = GOLD2; g.lineWidth = 6; g.stroke();
+  const bd = IM["k" + r.rank]; if (bd) { g.save(); g.beginPath(); g.arc(CWd / 2, 170, 112, 0, 7); g.fillStyle = "rgba(255,255,255,.94)"; g.fill(); const bh = 170, bw = bh * bd.width / bd.height; g.drawImage(bd, CWd / 2 - bw / 2, 170 - bh / 2, bw, bh); g.restore(); }
+  const parts = r.name.split(" "), last = UP(parts.length > 1 ? parts.slice(1).join(" ") : parts[0]), first = parts.length > 1 ? UP(parts[0]) : "";
+  const fg = lum(r.color) > 0.62 ? INK : "#fff";
+  if (first) txt(first, CWd / 2, 350, 30, fg, { a: "center", w: 800, ls: 2, maxW: CWd - 40 });
+  txt(last, CWd / 2, 412, 64, fg, { a: "center", f: "Anton", maxW: CWd - 36 });
+  txt(UP(r.club), CWd / 2, 690, 26, "#fff", { a: "center", w: 900, ls: 3, maxW: CWd - 40, stroke: 6, sc: "rgba(0,0,0,.55)" });
+  const fl = IM["f" + r.rank]; if (fl) { const fh = 34, fw = fh * fl.width / fl.height; g.save(); rr(CWd / 2 - fw / 2, 618, fw, fh, 5); g.clip(); g.drawImage(fl, CWd / 2 - fw / 2, 618, fw, fh); g.restore(); }
+  g.restore(); }
+// the stat card under the board: our rating (counts up), what they did, the score
+function statCard(r, ph, a) { const y0 = 1138, h = 250; g.save(); g.globalAlpha = a;
+  rr(BX, y0, BW, h, 22); g.fillStyle = "rgba(12,9,5,.95)"; g.fill(); g.strokeStyle = GOLD2; g.lineWidth = 4; g.stroke();
+  const v = 6 + (r.rating - 6) * ez(cl(ph / 0.7)), gg = g.createLinearGradient(0, y0 + 40, 0, y0 + 160); gg.addColorStop(0, GOLD1); gg.addColorStop(1, GOLD2);
+  txt(v.toFixed(1), BX + 128, y0 + 108, 112, gg, { a: "center", w: 900 });
+  txt("KNOWITBALL", BX + 128, y0 + 194, 20, "#fff", { a: "center", w: 900, ls: 3 }); txt("RATING", BX + 128, y0 + 222, 20, "#fff", { a: "center", w: 900, ls: 3 });
+  g.fillStyle = "rgba(224,173,76,.5)"; g.fillRect(BX + 252, y0 + 30, 2, h - 60);
+  const L = r.stats.slice(0, 3), x0 = BX + 280, mw = BW - 300;
+  L.forEach((s, i) => { const k = ez(cl((ph - 0.15 - i * 0.12) * 4)); if (k <= 0) return; g.save(); g.globalAlpha *= k; txt(s, x0 + 20 * (1 - k), y0 + 56 + i * 52, 30, "#fff", { w: 900, maxW: mw }); g.restore(); });
+  txt(r.score, x0, y0 + h - 40, 19, GOLD1, { w: 800, ls: 1, maxW: mw });
+  g.restore(); }
+function baitPill(t, k, big) { if (k <= 0) return; g.save(); const cy = big ? 1280 : 1100; g.translate(HX, cy); g.scale(k, k);
+  const w = big ? 532 : 420, hh = big ? 110 : 54; rr(-w / 2, -hh / 2, w, hh, hh / 2); const b2 = g.createLinearGradient(0, -hh / 2, 0, hh / 2); b2.addColorStop(0, GOLD1); b2.addColorStop(1, GOLD2); g.fillStyle = b2; g.fill(); g.strokeStyle = INK; g.lineWidth = big ? 5 : 3; g.stroke();
+  txt("WHO DID WE MISS? 👇", 0, 0, big ? 46 : 26, INK, { a: "center", w: 900, ls: 1, maxW: w - 40 }); g.restore(); }
+function endCard(T) { g.fillStyle = "#0a0805"; g.fillRect(0, 0, W, H); cover(IM.st[0], 540, 960, 1.15 + T * 0.02, 12, 0.55);
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(1, "rgba(0,0,0,.75)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const k = pop(cl(T / 0.35)); if (IM.icon && k > 0) { g.save(); g.translate(SCX, 420); g.scale(k, k); g.beginPath(); g.roundRect(-95, -95, 190, 190, 38); g.clip(); g.drawImage(IM.icon, -95, -95, 190, 190); g.restore(); }
+  txt("KNOWITBALL", SCX, 610, 110, "#fff", { a: "center", f: "Anton" });
+  const da = pop(cl((T - 0.15) / 0.35)); if (da > 0) { g.save(); g.translate(SCX, 850); g.scale(da, da); g.fillStyle = INK; rr(-402, -132, 820, 270, 44); g.fill(); rr(-410, -140, 820, 270, 44); g.fillStyle = "#5865f2"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 8; g.stroke();
+    txt("JOIN THE DISCORD", 0, -42, 100, "#fff", { a: "center", f: "Anton" }); txt("discord.gg/4kvXDZRBnh", 0, 58, 52, "#fff", { a: "center", w: 900 }); g.restore(); }
+  const pa = pop(cl((T - 0.3) / 0.3)); if (pa > 0) { g.save(); g.translate(SCX, 1090); g.scale(pa, pa); rr(-290, -50, 580, 100, 50); g.fillStyle = "#22c55e"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 6; g.stroke(); txt("knowitball.co.uk/beta", 0, 0, 46, "#04210f", { a: "center", w: 900 }); g.restore(); }
+  const fa = ez((T - 0.45) / 0.25); if (fa > 0) { g.save(); g.globalAlpha = fa; txt("FOLLOW FOR MORE", SCX, 1270, 96, GOLD2, { a: "center", f: "Anton", stroke: 12 }); g.restore(); } }
+// timeline: 10..6 fast, 5..2 a step each, 1 longer, then the bait, then the end card
+function plan() { const T = D.timing, order = D.rows.map(r => r.rank).sort((a, b) => b - a), start = {}, len = {}; let acc = 0.4;
+  order.forEach(rk => { len[rk] = rk > 5 ? T.fast : rk === 1 ? T.last : T.step; start[rk] = acc; acc += len[rk]; });
+  return { order, start, len, baitAt: acc, endAt: acc + T.bait, total: acc + T.bait + T.end }; }
+function draw(t) { const P = plan(), T = D.timing;
+  if (t >= P.endAt) { endCard(t - P.endAt); if (window.SAFE) safe(); return; }
+  const cur = P.order.filter(r => P.start[r] <= t).pop(), r = cur ? rowOf(cur) : null, ph = cur ? t - P.start[cur] : 0, inBait = t >= P.baitAt;
+  const step = cur ? (inBait ? P.len[cur] + T.bait : P.len[cur]) : 1;
+  g.fillStyle = "#0a0805"; g.fillRect(0, 0, W, H);
+  cover(IM.st[(cur || 0) % IM.st.length], 540 + 50 * Math.min(1, ph / step), 960, 1.12, 9, 1);
+  let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(0,0,0,.25)"); gr.addColorStop(0.55, "rgba(0,0,0,.05)"); gr.addColorStop(1, "rgba(0,0,0,.7)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  sparkles(t);
+  if (r) { const last = cur === 1, fade = cl(ph * 5) * (last ? 1 : 1 - cl((ph - P.len[cur] + 0.12) * 9));
+    const im = IM["c" + cur];
+    if (im) { figure(im, ph, step); g.save(); g.globalAlpha = fade; g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 50; g.drawImage(PC, 0, 0); g.restore(); }
+    else nameCard(r, ph, step, fade); }
+  goldPanel(); header();
+  g.save(); rr(BX - 10, BY - 10, BW + 20, RH * D.top + 12, 20); g.fillStyle = "rgba(8,6,4,.45)"; g.fill(); g.restore();
+  for (let rk = 1; rk <= D.top; rk++) { const rw = rowOf(rk); let info = null;
+    if (P.start[rk] <= t) { const s = t - P.start[rk]; info = { r: rw, slide: s * (rk > 5 ? 3.2 : 2.4), hl: rk === cur && !inBait ? 1 - cl((s - 0.6) * 2.2) : 0 }; }
+    row(rk, info); if (info && rk === cur) { g.fillStyle = "#fff"; rr(BX - 22, BY + (rk - 1) * RH + 9, 8, RH - 26, 4); g.fill(); } }
+  podium(880, 780, 0.3 + 0.15 * Math.sin(t * 2.5) + (cur === 1 ? 0.4 : 0));
+  if (r && !inBait) statCard(r, ph, cl(ph * 6));
+  if (!inBait) baitPill(t, t < 3.2 ? pop(cl((t - 0.3) * 3)) : 1, false);
+  else baitPill(t, pop(cl((t - P.baitAt) * 3)), true);
+  if (D.foot) txt(D.foot, SL + 4, 1404, 15, INK, { w: 900, maxW: BW - 8 });
+  if (D.credit) txt(D.credit, 1062, 1906, 14, "rgba(255,255,255,.55)", { w: 800, a: "right", maxW: 1040 });
+  if (window.SAFE) safe(); }
+function safe() { g.save(); g.strokeStyle = "#ff00ff"; g.lineWidth = 3; g.setLineDash([16, 10]); g.strokeRect(SL, ST, SR - SL, SB - ST); g.restore(); }
+window.draw = draw; window.total = () => plan().total;
+window.ready = true;
+</script></body></html>
