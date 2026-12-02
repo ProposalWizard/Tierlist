@@ -36,7 +36,7 @@
    "socks": "#39ff14"
   }
  },
- "status": "STATUS_HALFTIME",
+ "status": "STATUS_SECOND_HALF",
  "date": "2026-12-02T20:15Z",
  "goals": [
   {
@@ -71,5 +71,5 @@
    "armband": "#facc15"
   }
  ],
- "made": "2026-12-02T21:17:18.938Z"
+ "made": "2026-12-02T21:29:45.863Z"
 }

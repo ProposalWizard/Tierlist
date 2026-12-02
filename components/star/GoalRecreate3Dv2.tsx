@@ -235,10 +235,12 @@ export default function GoalRecreate3Dv2({ goalIndex, take }: { goalIndex: numbe
           const k = tau < plan.tContact ? 0.4 : Math.min(0.7, 0.4 + (tau - plan.tContact) * 1.0);
           const focus = lerpP(him, ball, k);
           const box: P = { x: focus.x, y: focus.y, z: 1.0 };
-          if (!repPos) { const side = S.x > CX ? -1 : 1; repPos = { x: box.x + side * 5.2, y: box.y + 4.2, z: 2.7 }; } // tight: the players fill the frame
-          look = cut ? box : lerpP(cLook, box, ease(3, dt));
+          const fresh = !repPos && tau >= C.replayFrom - 1e-3; // the replay's first real frame: snap, don't ease from the set-up
+          if (fresh) { const side = S.x > CX ? -1 : 1; repPos = { x: box.x + side * 6.5, y: box.y + 2.2, z: 4.4 }; } // tight and high: the players fill the frame, no chaser in front of him
+          look = cut || fresh || !repPos ? box : lerpP(cLook, box, ease(3, dt));
           const prog = Math.min(1, Math.max(0, (tau - C.replayFrom) / Math.max(0.1, C.replayTo - C.replayFrom)));
-          pos = { x: repPos.x + (S.x > CX ? 1 : -1) * prog * 1.2, y: repPos.y - prog * 1.0, z: repPos.z - prog * 0.6 };
+          const rp: P = repPos ?? { x: box.x + (S.x > CX ? -1 : 1) * 6.5, y: box.y + 2.2, z: 4.4 }; // before the replay's first frame (set-up): not kept
+          pos = { x: rp.x + (S.x > CX ? 1 : -1) * prog * 1.2, y: rp.y - prog * 1.0, z: rp.z - prog * 0.6 };
           fov = (tall ? 44 : 34) - prog * 6;
         }
         cPos = pos; cLook = look;

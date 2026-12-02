@@ -55,7 +55,7 @@ function kit(r) { const c = r.color, a = r.alt; const ok = x => lum(x) > 0.06 &&
 
 window.setup = async (data) => { D = data; await document.fonts.load("800 40px Mont"); await document.fonts.load("900 40px Mont"); await document.fonts.load("800 40px Mont", "ÉÜÇĞÍÁ"); await document.fonts.load("40px Anton");
   IM.st = await load(D.stadium); IM.icon = await load(D.icon);
-  for (const r of D.rows) { IM["c" + r.i] = await load(r.cut); IM["k" + r.i] = await load(r.badge); r.kit = kit(r); r.sur = surname(r.name); }
+  for (const r of D.rows) { IM["c" + r.i] = await load(r.cut); IM["k" + r.i] = await load(r.badge); IM["p" + r.i] = await load(r.portrait); r.kit = kit(r); r.sur = surname(r.name); }
   return true; };
 const surname = n => { const p = n.split(" "); if (p.length < 2) return n; const low = ["van", "de", "den", "der", "da", "di", "le", "la", "dos", "ter", "ten"]; let i = p.length - 1; while (i > 1 && low.includes(p[i - 1].toLowerCase())) i--; return p.slice(i).join(" "); };
 
@@ -93,8 +93,9 @@ function head(r, x, y, rad) { const im = IM["c" + r.i]; g.save(); g.beginPath();
   g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = rad * 0.35; g.shadowOffsetY = rad * 0.1; g.fillStyle = mix(r.kit.accent, "#0c0f12", im ? 0.45 : 0); if (!im) g.fillStyle = r.kit.shirt; g.fill(); g.shadowColor = "transparent"; g.save(); g.clip();
   if (im) { let fx, fy, fr; if (r.face) { fx = r.face[0] + r.face[2] / 2; fy = r.face[1] + r.face[3] * 0.52; fr = r.face[2] * 0.98; } else { fx = im.width / 2; fy = im.width * 0.3; fr = im.width * 0.34; }
     const k = rad / fr; g.drawImage(im, x - fx * k, y - fy * k, im.width * k, im.height * k); }
+  else if (IM["p" + r.i]) { const pm = IM["p" + r.i], k = rad * 2.25 / pm.width; g.fillStyle = mix(r.kit.accent, "#0c0f12", 0.45); g.fillRect(x - rad, y - rad, rad * 2, rad * 2); g.imageSmoothingQuality = "high"; g.drawImage(pm, x - pm.width * k / 2, y - pm.height * k * 0.44, pm.width * k, pm.height * k); }
   else txt(r.jersey || r.label, x, y + rad * 0.04, rad * 1.05, r.kit.num, { a: "center", f: "Anton" });
-  g.restore(); g.lineWidth = Math.max(3, rad * 0.11); g.strokeStyle = im ? r.kit.accent : r.kit.trim; g.stroke(); g.lineWidth = Math.max(1.5, rad * 0.035); g.strokeStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(x, y, rad + Math.max(2.5, rad * 0.075), 0, 7); g.stroke(); g.restore(); }
+  g.restore(); g.lineWidth = Math.max(3, rad * 0.11); g.strokeStyle = im || IM["p" + r.i] ? r.kit.accent : r.kit.trim; g.stroke(); g.lineWidth = Math.max(1.5, rad * 0.035); g.strokeStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.arc(x, y, rad + Math.max(2.5, rad * 0.075), 0, 7); g.stroke(); g.restore(); }
 // a player on the pitch. big 0..1 = mini pitch .. full XI. land 0..1 = the gold ring as the card lands. nameA = name pill alpha
 function token(r, R, big, a, land, nameA, star) { if (a <= 0) return; const p = spot(R, r.u, r.v), rad = lerp(27, 50, big) * (1 + 0.08 * star); g.save(); g.globalAlpha = a;
   if (land > 0 && land < 1) { g.save(); g.globalAlpha = a * (1 - land); g.strokeStyle = GOLD1; g.lineWidth = 5 * (1 - land) + 1; g.beginPath(); g.arc(p.x, p.y, rad + 6 + 30 * expo(land), 0, 7); g.stroke(); g.restore(); }
@@ -132,7 +133,7 @@ function card(r, tau) { const C = CARD, K = r.kit, im = IM["c" + r.i]; g.save();
   g.save(); g.globalAlpha = cl((tau - 0.12) / 0.25);
   if (im) { const maxH = 548, maxW = 500; let k = Math.min(maxH / im.height, maxW / im.width) * push; const w = im.width * k, h = im.height * k, px = C.x + 286, py = C.y + C.h + 46 * (1 - pin);
     g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 30; g.shadowOffsetX = 10; g.shadowOffsetY = 6; g.drawImage(im, px - w / 2, py - h, w, h); }
-  else shirt(r, C.x + 286, C.y + 96 + 46 * (1 - pin), 0.86 * push);
+  else { shirt(r, C.x + 286, C.y + 96 + 46 * (1 - pin), 0.86 * push); if (IM["p" + r.i]) head(r, C.x + 90, C.y + 140 + 46 * (1 - pin), 62); }
   g.restore();
   // bottom band so the name always reads
   gr = g.createLinearGradient(0, C.y + C.h - 250, 0, C.y + C.h); gr.addColorStop(0, "rgba(6,8,10,0)"); gr.addColorStop(.55, "rgba(6,8,10,.82)"); gr.addColorStop(1, "rgba(6,8,10,.96)"); g.fillStyle = gr; g.fillRect(C.x, C.y + C.h - 250, C.w, 250);

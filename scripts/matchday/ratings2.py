@@ -287,6 +287,33 @@ def photo_of(p):
         if m.get("status") == "ok" and os.path.exists(d + "/cut.png") and not m.get("rejected"): return d + "/cut.png", m
     return None, None
 
+def portrait_of(p):
+    """Second picture source (2 Dec 2026, after Wikimedia refused this machine): the game's own self-hosted player portrait
+    (Supabase bucket tierlist-images/player-portraits, found through the live site's public player search). 120 px, so it is only
+    used small: the head on the pitch and a roundel on the shirt card. Matched by name AND club; checked by eye before posting.
+    NOTE: these portraits came from SoFIFA (EA's player photos), not a free licence."""
+    import difflib, urllib.parse
+    d = f"{PHOTOS}/{slug(p['name'])}"; f = d + "/portrait.png"; mj = d + "/portrait.json"
+    if os.path.exists(mj):
+        m = json.load(open(mj)); return (f, m) if m.get("ok") and not m.get("rejected") and os.path.exists(f) else (None, None)
+    if os.environ.get("PORTRAITS", "1") != "1": return None, None
+    os.makedirs(d, exist_ok=True); m = {"ok": False, "name": p["name"]}
+    try:
+        best = None
+        for q in dict.fromkeys([p["name"], p["name"].split(" ")[-1]]):
+            res = get("https://knowitball.co.uk/api/star/player-search?q=" + urllib.parse.quote(q), timeout=30).get("results", [])
+            for r in res:
+                nm = max(difflib.SequenceMatcher(None, norm(r["name"]), norm(p["name"])).ratio(), 0.9 if set(norm(p["name"]).split()) <= set(norm(r["name"]).split()) else 0)
+                cl = max(difflib.SequenceMatcher(None, norm(r.get("club") or ""), norm(p["team"])).ratio(), difflib.SequenceMatcher(None, norm(r.get("club") or ""), norm(short(p["team"]))).ratio())
+                if nm >= 0.85 and cl >= 0.7 and "/player-portraits/" in (r.get("image") or "") and (not best or nm + cl > best[0]): best = (nm + cl, r)
+            if best: break
+        if best:
+            r = best[1]; open(f, "wb").write(get(r["image"], binary=True)); m.update({"ok": True, "sofifaId": r["sofifaId"], "matched_name": r["name"], "matched_club": r.get("club"), "url": r["image"]})
+        else: m["why"] = "no player with this name at this club has a self-hosted portrait"
+    except Exception as e:
+        print("  portrait lookup failed for", p["name"], str(e)[:80]); return None, None
+    json.dump(m, open(mj, "w"), ensure_ascii=False, indent=1); return (f, m) if m["ok"] else (None, None)
+
 def main():
     dates = sys.argv[1].split(","); OUT = os.path.abspath(sys.argv[2]); WORK = os.path.abspath(sys.argv[3])
     os.makedirs(OUT, exist_ok=True); os.makedirs(WORK + "/img", exist_ok=True)
@@ -345,11 +372,12 @@ def main():
     for i, p in enumerate(xi):
         cut, m = photo_of(p); badge = fetch(p["logo"], f"{WORK}/img/club-{slug(p['team'])}.png")
         if m: credits.append(f"{p['name']}: {m['author']} ({m['licence']})")
+        por, pm = (None, None) if cut else portrait_of(p)
         rows.append({"i": i, "label": p["label"], "role": p["role"], "name": p["name"], "club": p["club"], "rating": p["rating"], "stats": stat_chips(p), "score": p["score"],
                      "jersey": str(p["jersey"]), "u": p["u"], "v": p["v"], "color": p["color"], "alt": p["alt"],
-                     "cut": "file://" + cut if cut else None, "face": (m or {}).get("face_cut"), "credit": f"Photo: {m['author']}, {m['licence']}" if m else None,
+                     "cut": "file://" + cut if cut else None, "portrait": "file://" + por if por else None, "face": (m or {}).get("face_cut"), "credit": f"Photo: {m['author']}, {m['licence']}" if m else None,
                      "badge": "file://" + badge if badge else None})
-        print(f"{p['label']:3} {p['rating']:4} {p['name']:26} {p['club']:12} {' + '.join(stat_chips(p)):40} photo={'yes' if cut else 'shirt card'}")
+        print(f"{p['label']:3} {p['rating']:4} {p['name']:26} {p['club']:12} {' + '.join(stat_chips(p)):40} photo={'yes' if cut else 'shirt card + game portrait (' + pm['matched_name'] + ', ' + str(pm['matched_club']) + ')' if por else 'shirt card'}")
     ds = [datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])) for d in dates]
     when = ds[0].strftime("%-d %b").upper() if len(ds) == 1 else f"{ds[0].day}–{ds[-1].strftime('%-d %b').upper()}"
     night = len(ds) == 1

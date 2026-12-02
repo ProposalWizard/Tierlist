@@ -84,15 +84,24 @@ CM Szoboszlai 8.1 · AM Longstaff 9.4 (2 goals, 1 assist) · RW Ouattara 9.4 (3 
   rating box and the bait. Nothing moves while it must be read. A new thing on screen at most every 1.1 s.
 - Page: `tools/video-render/ranking/ratings2.main.js` (built into `ratings2.html` by `build_ratings2.py`), renderer `render_ratings2.mjs`.
 
-## Pictures
-- `scripts/matchday/photos2.py`: the photo on the player's English Wikipedia page, only if its Wikimedia Commons page
-  shows a free licence (CC BY, CC BY-SA, CC0, public domain, Attribution). Cut out with rembg (isnet-general-use), framed on
-  the face (OpenCV YuNet). No clear face = no photo. Cache: `.recordings/ratings-photos/<player>/` (raw, cut, author, licence).
-- Polite: one request every 3 s, User-Agent "KnowitballBot/1.0 (video credits)", Wikimedia's standard thumbnail sizes, and
-  it waits when told to. Wikimedia's data API refuses this machine (HTTP 429), so it reads the plain pages. About 40 s a player.
-  During the matches it fetches the current leaders of each position first.
-- No photo = a shirt card: the back of the shirt in the club's colours with number and surname. No AI faces.
-- The credit is on each card ("Photo: author, licence · Wikimedia Commons"). Photos can show an old club's kit.
+## Pictures (in this order)
+1. **Free photo, cut out.** `scripts/matchday/photos2.py`: the photo on the player's English Wikipedia page, only if its
+   Wikimedia Commons page shows a free licence (CC BY, CC BY-SA, CC0, public domain, Attribution). Cut out with rembg
+   (isnet-general-use), framed on the face (OpenCV YuNet). No clear face = no photo. Cache:
+   `.recordings/ratings-photos/<player>/` (raw, cut, author, licence). The credit is on the card
+   ("Photo: author, licence · Wikimedia Commons"). Photos can show an old club's kit.
+2. **Shirt card + the game's own portrait.** The back of the shirt in the club's colours with number and surname, and the
+   player's portrait from our own site (the same picture Road to the Golden Ball shows) in a small circle, and on his spot
+   on the pitch. Matched by name and club through knowitball.co.uk's player search; only a near-exact name and the same
+   club count. To turn one off: `"rejected": true` in `.recordings/ratings-photos/<player>/portrait.json`.
+   **These portraits come from SoFIFA / EA Sports FC. They are not free-licence pictures.** Harry decides whether they go
+   in a public video; `PORTRAITS=0 scripts/matchday/ratings2.sh <date>` makes the same video with shirt cards only.
+3. **Shirt card alone.** No AI faces, ever.
+
+**Wikimedia stopped serving this machine on 2 Dec at about 21:00** (HTTP 429, "does not comply with our robot policy"; it
+wants a contact address in the User-Agent). We did not work around it: every request stopped, 39 photos were already
+saved, and the file `.recordings/ratings-photos/_blocked` keeps the run from asking again. If Harry agrees to a contact
+address in the User-Agent, delete that file, change `UA` in `photos2.py`, and run again.
 
 ## Sound (RUL-KIB-010)
 Music bed: the game's own `03-winning.mp3`. Effects, both made with ElevenLabs from real-object prompts
