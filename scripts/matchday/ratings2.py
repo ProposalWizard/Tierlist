@@ -211,7 +211,7 @@ def load_bps(dates):
     days = {f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in dates}; teams = {t["id"]: t["name"] for t in boot["teams"]}; el = {e["id"]: e for e in boot["elements"]}
     rows = []
     for f in fx:
-        if (f.get("kickoff_time") or "")[:10] not in days or not (f.get("finished") or f.get("finished_provisional") or (os.environ.get("ALLOW_PENDING") and f.get("started"))): continue
+        if (f.get("kickoff_time") or "")[:10] not in days or not (f.get("finished") or f.get("finished_provisional") or ((os.environ.get("ALLOW_PENDING") or os.environ.get("FINISHED_ONLY")) and f.get("started"))): continue
         bps = next((x for x in f.get("stats", []) if x["identifier"] == "bps"), None)
         if not bps: continue
         for side, tid in (("h", f["team_h"]), ("a", f["team_a"])):
@@ -323,7 +323,7 @@ def main():
             done = e["status"]["type"].get("completed"); print(dt, e["name"], "FINISHED" if done else "NOT FINISHED: " + e["status"]["type"]["name"])
             (events if done or (os.environ.get("ALLOW_PENDING") and e["status"]["type"].get("state") == "in") else pending).append(e["id"])
     if not events: sys.exit("no finished matches on " + ",".join(dates))
-    if pending and not os.environ.get("ALLOW_PENDING"): sys.exit(f"{len(pending)} match(es) not finished yet: wait, or set ALLOW_PENDING=1")
+    if pending and not os.environ.get("ALLOW_PENDING") and not os.environ.get("FINISHED_ONLY"): sys.exit(f"{len(pending)} match(es) not finished yet: wait, or set ALLOW_PENDING=1")
     players, scores = [], []
     for ev in events:
         sc, ps = rate_match(ev)

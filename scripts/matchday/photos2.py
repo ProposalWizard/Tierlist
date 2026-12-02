@@ -8,10 +8,10 @@ Wikimedia etiquette: one request every 2.5 s, a named User-Agent, long back-off 
 """
 import json, os, re, sys, time, urllib.request, urllib.parse, unicodedata
 
-UA = {"User-Agent": "KnowitballBot/1.0 (video credits)"}
+UA = {"User-Agent": "KnowitballBot/1.0 (https://knowitball.co.uk; knowitballcontact@gmail.com)"}   # contact address, Harry's yes 2 Dec 2026
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 CACHE = REPO + "/.recordings/ratings-photos"
-GAP = float(os.environ.get("GAP", "2.5")); LAST = [0.0]
+GAP = float(os.environ.get("GAP", "4")); LAST = [0.0]
 
 def slug(n): return re.sub(r"[^A-Za-z0-9]+", "_", unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode()).strip("_")
 
@@ -24,6 +24,7 @@ def wget(url, binary=False, tries=4):
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=25) as r:
                 b = r.read(); return b if binary else json.loads(b)
         except Exception as e:
+            if "429" in str(e) and "wiki" in url: open(CACHE + "/_blocked", "w").write(time.strftime("%H:%M ") + url); raise   # told to stop: stop, for everyone
             if k == tries - 1 or "404" in str(e): raise
             ra = 0
             try: ra = int(e.headers.get("retry-after") or 0)   # do what the server asks
@@ -135,6 +136,7 @@ def one(name, club):
             json.dump(m, open(meta, "w"), ensure_ascii=False, indent=1)
         return m
     os.makedirs(d, exist_ok=True); m = {"name": name, "club": club, "status": "none"}
+    if os.path.exists(CACHE + "/_blocked"): m["why"] = "Wikimedia said stop (429): not asked"; return m   # not cached
     try:
         title, fn = find_page(name, club)
         if not title: m["why"] = fn
