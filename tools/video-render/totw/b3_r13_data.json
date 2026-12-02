@@ -1,0 +1,387 @@
+{
+ "title": "TEAM OF THE WEEK",
+ "sub": "ROUND 13",
+ "source": "FotMob match data, Round 13",
+ "step": 2.5,
+ "fakeTime": 0,
+ "glitchTime": 0,
+ "rowH": 96,
+ "podium": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/podium_pl.png",
+ "stadiums": [
+  "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s1.jpg",
+  "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s2.jpg",
+  "/home/user/Tierlist/docs/marketing/videos/r01-ballon-ranking-assets/stadium/s3.jpg"
+ ],
+ "players": [
+  {
+   "name": "Henderson",
+   "club": "Crystal Palace",
+   "pos": "GK",
+   "rating": 8.3,
+   "slot": [
+    0.5,
+    0.94
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/crystalpalace.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
+   "match": "LOST 2-1 AT CHELSEA",
+   "chips": [],
+   "stats": [
+    [
+     "1-2",
+     "LOSS"
+    ],
+    [
+     "2",
+     "CONCEDED"
+    ],
+    [
+     "8.3",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 11
+  },
+  {
+   "name": "Dorgu",
+   "club": "Manchester United",
+   "pos": "LB",
+   "rating": 8.2,
+   "slot": [
+    0.15,
+    0.73
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/manchesterunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/dk.png",
+   "match": "LOST 2-1 AT NEWCASTLE",
+   "chips": [],
+   "stats": [
+    [
+     "1-2",
+     "LOSS"
+    ],
+    [
+     "2",
+     "CONCEDED"
+    ],
+    [
+     "8.2",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 10
+  },
+  {
+   "name": "Guéhi",
+   "club": "Manchester City",
+   "pos": "CB",
+   "rating": 7.7,
+   "slot": [
+    0.38,
+    0.73
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/manchestercity.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
+   "match": "WON 2-0 v LEEDS",
+   "chips": [],
+   "stats": [
+    [
+     "2-0",
+     "WIN"
+    ],
+    [
+     "0",
+     "CONCEDED"
+    ],
+    [
+     "7.7",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 9
+  },
+  {
+   "name": "Hill",
+   "club": "Bournemouth",
+   "pos": "CB",
+   "rating": 7.8,
+   "slot": [
+    0.62,
+    0.73
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/afcbournemouth.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
+   "match": "DREW 0-0 v BRIGHTON",
+   "chips": [],
+   "stats": [
+    [
+     "0-0",
+     "DRAW"
+    ],
+    [
+     "0",
+     "CONCEDED"
+    ],
+    [
+     "7.8",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 8
+  },
+  {
+   "name": "Kayode",
+   "club": "Brentford",
+   "pos": "RB",
+   "rating": 8.0,
+   "slot": [
+    0.85,
+    0.73
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/brentford.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/it.png",
+   "match": "DREW 1-1 v ARSENAL",
+   "chips": [],
+   "stats": [
+    [
+     "1-1",
+     "DRAW"
+    ],
+    [
+     "1",
+     "CONCEDED"
+    ],
+    [
+     "8.0",
+     "RATING"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 7
+  },
+  {
+   "name": "Ødegaard",
+   "club": "Arsenal",
+   "pos": "CM",
+   "rating": 8.0,
+   "slot": [
+    0.38,
+    0.5
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/arsenal.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/no.png",
+   "match": "DREW 1-1 AT BRENTFORD",
+   "chips": [],
+   "stats": [
+    [
+     "1-1",
+     "DRAW"
+    ],
+    [
+     "0",
+     "GOALS"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 6
+  },
+  {
+   "name": "Yates",
+   "club": "Nottingham Forest",
+   "pos": "CM",
+   "rating": 8.2,
+   "slot": [
+    0.62,
+    0.5
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/nottinghamforest.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
+   "match": "DREW 1-1 AT HULL",
+   "chips": [],
+   "stats": [
+    [
+     "1-1",
+     "DRAW"
+    ],
+    [
+     "1",
+     "GOAL"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 5
+  },
+  {
+   "name": "Wirtz",
+   "club": "Liverpool",
+   "pos": "AM",
+   "rating": 8.6,
+   "slot": [
+    0.5,
+    0.27
+   ],
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Wirtz.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/liverpool.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/de.png",
+   "match": "WON 2-1 v SUNDERLAND",
+   "chips": [],
+   "stats": [
+    [
+     "2-1",
+     "WIN"
+    ],
+    [
+     "1",
+     "GOAL"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 4
+  },
+  {
+   "name": "Barnes",
+   "club": "Newcastle",
+   "pos": "LM",
+   "rating": 9.1,
+   "slot": [
+    0.15,
+    0.5
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/newcastleunited.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
+   "match": "WON 2-1 v MAN UNITED",
+   "chips": [],
+   "stats": [
+    [
+     "2-1",
+     "WIN"
+    ],
+    [
+     "2",
+     "GOALS"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": true,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 3
+  },
+  {
+   "name": "Palmer",
+   "club": "Chelsea",
+   "pos": "RM",
+   "rating": 7.9,
+   "slot": [
+    0.85,
+    0.5
+   ],
+   "cut": "",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/chelsea.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
+   "match": "WON 2-1 v CRYSTAL PALACE",
+   "chips": [],
+   "stats": [
+    [
+     "2-1",
+     "WIN"
+    ],
+    [
+     "0",
+     "GOALS"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": 0,
+   "rank": 2
+  },
+  {
+   "name": "Ouattara",
+   "club": "Brentford",
+   "pos": "ST",
+   "rating": 8.3,
+   "slot": [
+    0.5,
+    0.07
+   ],
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Ouattara.png",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/brentford.png",
+   "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/bf.png",
+   "match": "DREW 1-1 v ARSENAL",
+   "chips": [],
+   "stats": [
+    [
+     "1-1",
+     "DRAW"
+    ],
+    [
+     "1",
+     "GOAL"
+    ],
+    [
+     "0",
+     "ASSISTS"
+    ]
+   ],
+   "potw": false,
+   "zoom": 1,
+   "dx": -150,
+   "rank": 1
+  }
+ ],
+ "fake": null,
+ "playerH": 1456,
+ "playerW": 1160,
+ "playerX": 825,
+ "playerTop": 300,
+ "panel": "/home/user/Tierlist/docs/marketing/videos/t04-totw-assets/ball_panel.png",
+ "podiumK": 1.1619124146243471
+}
