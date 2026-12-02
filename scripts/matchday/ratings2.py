@@ -389,7 +389,10 @@ def main():
     when = ds[0].strftime("%-d %b").upper() if len(ds) == 1 else f"{ds[0].day}–{ds[-1].strftime('%-d %b').upper()}"
     night = len(ds) == 1
     A = "file://" + REPO + "/docs/marketing/videos/r01-ballon-ranking-assets"
-    data = {"title": os.environ.get("TITLE") or ("TEAM OF THE NIGHT" if night else "TEAM OF THE WEEKEND"), "sub": f"PREMIER LEAGUE · {when}",
+    for r in rows: r["small"] = bool(r.get("portrait"))   # layout 3: a 120 px headshot goes in a frame, not stretched across the screen
+    data = {"mode": "xi", "podium": A + "/podium_cut.png", "panel": A + "/gold_panel.png", "stadiums": [A + f"/stadium/s{i}.jpg" for i in (1, 2, 3)],
+            "playerH": 900, "playerW": 760, "playerTop": 286, "playerX": 800, "timing3": {"t0": 0.3, "step": 2.7, "hold": 1.6, "end": 3.0},
+            "title": os.environ.get("TITLE") or ("TEAM OF THE NIGHT" if night else "TEAM OF THE WEEKEND"), "sub": f"PREMIER LEAGUE · {when}",
             "rows": rows, "matches": scores, "source": source, "decimals": 1, "from": 6,
             "label": "MATCH RATING" if source else "KNOWITBALL RATING",
             "labelSub": ["BASED ON OFFICIAL", "PREMIER LEAGUE DATA"] if bps else [f"Ratings: {source}"] if source else ["OUR FORMULA · NOT OFFICIAL"],
