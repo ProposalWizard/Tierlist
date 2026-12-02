@@ -123,3 +123,37 @@ silent copy is for a trending sound.
 3. Proof readable: each mark stands still about 1.5 s after counting up; it also stays on its row in the list.
 4. Weakest part: the pictures are mixed (free photos in old kits next to game headshots in frames).
 5. Below y 1420 there is only the column and the stadium (under the app's caption).
+
+## Tonight's XI (Wed 2 Dec 2026, all 8 games, run at 22:12)
+Source: official Premier League data (BPS → mark out of 10). At the run all 8 games were "provisional" in the official
+data, none confirmed, so a mark can still move a little. To redo it later: `scripts/matchday/ratings2.sh 20261202`.
+
+| Pos | Player | Club | BPS | Mark | On the column | Picture |
+|---|---|---|---|---|---|---|
+| GK | Bart Verbruggen | Brighton | 35 | 8.3 | 5 saves, clean sheet | game headshot |
+| RB | Matheus Nunes | Man City | 30 | 7.9 | 3 interceptions, 7 duels won | game headshot |
+| CB | Marc Guéhi | Man City | 32 | 8.1 | 8 clearances, 3 tackles won | free photo (England kit) |
+| CB | António Silva | Bournemouth | 33 | 8.1 | 15 clearances, 5 duels won | game headshot |
+| LB | Ferdi Kadioglu | Brighton | 34 | 8.2 | 7 duels won, 5 clearances | game headshot |
+| CM | João Gomes | Aston Villa | 38 | 8.5 | 1 goal, 3 tackles won | free photo (training top) |
+| CM | Ryan Yates | Forest | 32 | 8.1 | 1 goal, 2 chances created | game headshot |
+| AM | Florian Wirtz | Liverpool | 46 | 9.0 | 1 goal, 5 chances created | free photo (Germany kit) |
+| RW | Cole Palmer | Chelsea | 28 | 7.8 | 4 chances created, 2 shots on target | game headshot |
+| LW | Harvey Barnes | Newcastle | 57 | 9.5 (best of the night) | 2 goals, 2 chances created | game headshot |
+| ST | Erling Haaland | Man City | 35 | 8.3 | 1 goal, 1 chance created | game headshot |
+
+Top 5 in every position: `table.md`. Every one of the 8 headshots was looked at next to the name before use.
+
+## Posting copy
+- **Shorts title (32 characters):** Premier League Team of the Night
+- **Caption:** Best rated player in every position from tonight's 8 Premier League games. Barnes 9.5, Wirtz 9.0, João Gomes
+  8.5. Who did we miss? 👇 Ratings based on official Premier League data.
+- **Hashtags (5):** #PremierLeague #TeamOfTheNight #PlayerRatings #Football #Knowitball
+- **Pinned comment:** Who should be in this XI instead? Tell us, then come and argue it out with us: discord.gg/4kvXDZRBnh
+- **Photo credits (put in the description):** Marc Guéhi and Florian Wirtz: Bryan Berlin, CC BY-SA 4.0. João Gomes: Timmy96,
+  CC0. All via Wikimedia Commons. Other player pictures: EA Sports FC.
+
+## Folders here
+- this folder: tonight's final (`knowitball-team-of-the-night-20261202.mp4`, `-silent.mp4`, `cover.png`, sheets, `table.md`)
+- `restyle/`: the new layout on the first 4 finished games (review cut) · `first-cut/`: the old card + pitch layout on 3 games
+- `test-weekend/` and `test-sample-input/`: the 28 to 29 Nov tests (old layout)
