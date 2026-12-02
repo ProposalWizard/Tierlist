@@ -8,7 +8,9 @@ Post the cut for the full-time result. All three use the same dance clip; only t
 | Win | `win/knowitball-trend2-win.mp4` | `win/knowitball-trend2-win-CLICK-CHECK.mp4` | zirkzee, bruno and de ligt after finally winning a game: |
 | Draw | `draw/knowitball-trend2-draw.mp4` | `draw/knowitball-trend2-draw-CLICK-CHECK.mp4` | zirkzee, bruno and de ligt celebrating a point at newcastle: |
 
-1080×1920, 30 fps, 11.0 s, silent track. Never post the CLICK-CHECK copy. Drop timing checked: the dance clip lines up with ref 2 frame for frame (motion cross-correlation best at 0 frames offset, r 0.75).
+1080×1920, 30 fps, 11.0 s, silent track. Never post the CLICK-CHECK copy.
+
+**When posting, turn on the app's own AI-generated label.** (No AI tag on screen any more: removed 2 Dec 2026, 20:20, Harry.) Drop timing checked: the dance clip lines up with ref 2 frame for frame (motion cross-correlation best at 0 frames offset, r 0.75).
 
 ## The sound (add it in the TikTok app)
 
@@ -41,9 +43,9 @@ Hashtags (5): `#manutd #newcastle #inthistown #footballtiktok #knowitball`
 
 ## Rules checked
 
-- Safe area (FACT-KIB-019): caption bar centred at y 1250, "AI parody" tag at y 292–336 x 64+, knowitball mark at y 1398 right-aligned to x 934. All inside x 64–940, y 270–1420.
+- Safe area (FACT-KIB-019): caption bar centred at y 1250, knowitball mark at y 1398 right-aligned to x 934. All inside x 64–940, y 270–1420.
 - Silent (RUL-KIB-010): the trend sound is the only sound, added in-app.
-- Parody: clearly 3D-cartoon players, plain red kits, no badge, no sponsor; "AI parody" on screen the whole time and in the pinned comment.
+- Parody: clearly 3D-cartoon players, plain red kits, no badge, no sponsor; the app's AI-generated label on the post, and "AI parody" in the pinned comment.
 
 ## Credits
 

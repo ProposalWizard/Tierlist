@@ -1,4 +1,4 @@
-"""trend2: put the Snapchat caption, the 'AI parody' tag and the knowitball mark on the Higgsfield dance clip.
+"""trend2: put the Snapchat caption, the knowitball mark on the Higgsfield dance clip.
 
     python3 compose.py <dance.mp4> [--offset S]
 
@@ -35,10 +35,7 @@ def overlay_png(text, path):
     d.rectangle([0, top, W, top + bh], fill=(0, 0, 0, 150))
     for i, ln in enumerate(lines):
         d.text((CX, top + 15 + lh * i + lh // 2), ln, font=font, fill=(255, 255, 255, 255), anchor="mm")
-    tag = ImageFont.truetype(F + "Inter-SemiBold.otf", 26)
-    t = "AI parody"; tw = tag.getlength(t); x0, y0 = SAFE_L, 292
-    d.rounded_rectangle([x0, y0, x0 + tw + 28, y0 + 44], radius=22, fill=(0, 0, 0, 120))
-    d.text((x0 + 14, y0 + 22), t, font=tag, fill=(255, 255, 255, 235), anchor="lm")
+    # no on-screen AI tag (Harry, 2 Dec 2026): the app's own AI-generated label is turned on when posting
     mf = ImageFont.truetype(F + "Inter-Bold.otf", 28)
     d.text((SAFE_R - 6, 1398), "knowitball", font=mf, fill=(255, 255, 255, 200), anchor="rm", stroke_width=2, stroke_fill=(0, 0, 0, 110))
     im.save(path); return top, top + bh
