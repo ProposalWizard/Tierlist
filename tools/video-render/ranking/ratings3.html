@@ -226,15 +226,15 @@ function engrave3(ph, r) { const k = cl(ph * 4); if (k <= 0) return; const cx = 
     y += hgt; });
   g.restore(); }
 // a small headshot (the game portrait, 120 px) or no picture at all: a large soft-edged frame in the club's colours, never stretched to mush
-function frame3(r, p, step) { const k = ez(p * 3), fade = cl(p * 5) * (1 - cl((p - step + 0.12) * 9)), s = 380, cx = 748 + 200 * (1 - k) - 20 * (p / step), cy = 530, x = cx - s / 2, y = cy - s / 2, im = IM["p" + r.i], bd = IM["k" + r.i];
+function frame3(r, p, step) { const k = ez(p * 3), fade = cl(p * 5) * (1 - cl((p - step + 0.12) * 9)), s = 640, cx = 800 + 200 * (1 - k) - 20 * (p / step), cy = 566, x = cx - s / 2, y = cy - s / 2, im = IM["c" + r.i] || IM["p" + r.i], bd = IM["k" + r.i];
   g.save(); g.globalAlpha = fade;
   if (bd) { g.save(); g.globalAlpha = fade * 0.2; const bh = 760, bw = bh * bd.width / bd.height; g.drawImage(bd, 800 - bw / 2, 330, bw, bh); g.restore(); }
-  g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 50; g.shadowOffsetY = 14; rr(x, y, s, s, 40); let gr = g.createLinearGradient(0, y, 0, y + s); gr.addColorStop(0, r.color || "#333"); gr.addColorStop(1, "#0d0a06"); g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
-  g.save(); rr(x, y, s, s, 40); g.clip(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, y, s, s);
-  if (im) { g.imageSmoothingQuality = "high"; g.drawImage(im, x + 10, y + 22, s - 20, s - 20); }
-  else { if (bd) { const bh = 150, bw = bh * bd.width / bd.height; g.drawImage(bd, cx - bw / 2, y + 30, bw, bh); } txt(String(r.jersey || ""), cx, y + 270, 150, "#fff", { a: "center", w: 900, stroke: 10, sc: "rgba(0,0,0,.55)" }); }
+  g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 50; g.shadowOffsetY = 14; rr(x, y, s, s, 56); let gr = g.createLinearGradient(0, y, 0, y + s); gr.addColorStop(0, r.color || "#333"); gr.addColorStop(1, "#0d0a06"); g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
+  g.save(); rr(x, y, s, s, 56); g.clip(); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, y, s, s);
+  if (im) { g.imageSmoothingQuality = "high"; g.drawImage(im, x + 30, y - 4, s - 60, s - 60); }
+  else { if (bd) { const bh = 190, bw = bh * bd.width / bd.height; g.drawImage(bd, cx - bw / 2, y + 40, bw, bh); } txt(String(r.jersey || ""), cx, y + 370, 210, "#fff", { a: "center", w: 900, stroke: 10, sc: "rgba(0,0,0,.55)" }); }
   const vg = g.createRadialGradient(cx, cy, s * 0.42, cx, cy, s * 0.75); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)"); g.fillStyle = vg; g.fillRect(x, y, s, s); g.restore();
-  rr(x, y, s, s, 40); g.strokeStyle = GOLD1; g.lineWidth = 5; g.stroke();
+  rr(x, y, s, s, 56); g.strokeStyle = GOLD1; g.lineWidth = 5; g.stroke();
   g.restore(); }
 function endCard3(T) { const SCX = 502; g.fillStyle = "#0a0805"; g.fillRect(0, 0, W, H); cover(IM.st[0], 540, 960, 1.15 + T * 0.02, 12, 0.55);
   let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(1, "rgba(0,0,0,.75)"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -258,7 +258,7 @@ function drawXI(t) { const P = plan3(), O = ord3(); if (t >= P.endAt) { endCard3
     row3(slot, q, info); if (info && k === cur) { g.fillStyle = "#fff"; rr(BX - 16, BY + slot * RH + 10, 8, RH - 30, 4); g.fill(); } });
   podium3(0.3 + 0.15 * Math.sin(t * 2.5)); if (started) engrave3(ph, r);
   // the source line and the picture credit, small, inside the safe box
-  txt(UP(D.foot || ""), X3.cx, 1236, 15, INK, { a: "center", w: 900, ls: 1, maxW: 490 });
+  if (D.foot) { rr(X3.BX, 1218, X3.BW, 36, 10); g.fillStyle = "rgba(14,11,7,.9)"; g.fill(); txt(UP(D.foot), X3.cx, 1236, 15, "#fff", { a: "center", w: 900, ls: 1, maxW: 470 }); }
   if (started && r.credit) txt(r.credit + (r.credit.startsWith("Photo:") ? " · Wikimedia Commons" : ""), 936, 282, 13, "rgba(255,255,255,.7)", { a: "right", w: 800, maxW: 330, shadow: true });
   const k2 = pop(cl((t - P.bait) * 3)); if (k2 > 0) { g.save(); g.translate(X3.cx, 1318); g.scale(k2, k2); rr(-244, -44, 488, 88, 24); const b2 = g.createLinearGradient(0, -44, 0, 44); b2.addColorStop(0, GOLD1); b2.addColorStop(1, GOLD2); g.fillStyle = b2; g.fill(); g.strokeStyle = INK; g.lineWidth = 5; g.stroke(); txt("WHO DID WE MISS?", 0, 0, 38, INK, { a: "center", w: 900, ls: 1 }); g.restore(); }
   safe3(); }

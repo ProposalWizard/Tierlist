@@ -10,16 +10,16 @@
 | CM | Ryan Yates | Forest | BPS 32 → **8.1** | 1 goal, 2 chances created | goals +1.10, chances created +0.30, defending +0.24, conceded -0.10, passing +0.07, fouls +0.06 |
 | CM | Jules Ahoka | Sunderland | BPS 26 → **7.6** | 11 clearances, 7 duels won | defending +1.20, conceded -0.20, result -0.20, chances created +0.15, shots on target +0.10, fouls -0.10 |
 | AM | Florian Wirtz | Liverpool | BPS 46 → **9.0** | 1 goal, 5 chances created | goals +1.00, chances created +0.60, defending +0.40, dribbles +0.32, result +0.30, shots on target +0.10 |
-| RW | Cole Palmer | Chelsea | BPS 28 → **7.8** | 4 chances created, 1 block | chances created +0.60, defending +0.33, result +0.30, passing +0.27, shots on target +0.20, dribbles +0.08 |
-| ST | Erling Haaland | Man City | BPS 35 → **8.3** | 1 goal, 4 clearances | goals +1.00, result +0.30, defending +0.27, chances created +0.15 |
-| LW | Pedro Neto | Chelsea | BPS 28 → **7.8** | 4 chances created, 3 tackles won | chances created +0.60, defending +0.60, result +0.30, passing +0.12, dribbles +0.08 |
+| RW | Cole Palmer | Chelsea | BPS 28 → **7.8** | 4 chances created, 2 shots on target | chances created +0.60, defending +0.33, result +0.30, passing +0.27, shots on target +0.20, dribbles +0.08 |
+| ST | Erling Haaland | Man City | BPS 35 → **8.3** | 1 goal, 1 chance created | goals +1.00, result +0.30, defending +0.27, chances created +0.15 |
+| LW | Pedro Neto | Chelsea | BPS 28 → **7.8** | 4 chances created, 1 dribble won | chances created +0.60, defending +0.60, result +0.30, passing +0.12, dribbles +0.08 |
 
 ## Top 5 in every position
 
 | Pos | Player | Club | Rating | Earned by | How the points add up |
 |---|---|---|---|---|---|
 | GK | Dean Henderson | Palace | BPS 23 → **7.4** | 8 saves, 0.9 goals prevented | saves +1.60, conceded -0.50, goals prevented +0.38, result -0.20 |
-| GK | Gianluigi Donnarumma | Man City | BPS 22 → **7.3** | clean sheet, 1 save | clean sheet +0.80, result +0.30, saves +0.20, high claims +0.05, goals prevented +0.01 |
+| GK | Gianluigi Donnarumma | Man City | BPS 22 → **7.3** | 1 save, clean sheet | clean sheet +0.80, result +0.30, saves +0.20, high claims +0.05, goals prevented +0.01 |
 | GK | Matz Sels | Forest | BPS 19 → **7.1** | 5 saves, 0.3 goals prevented | saves +1.00, conceded -0.25, goals prevented +0.14 |
 | GK | Konstantinos Tzolakis | Hull | BPS 14 → **6.7** | 3 saves, 1 chance created | saves +0.60, conceded -0.25, goals prevented -0.21, chances created +0.15 |
 | GK | Robin Roefs | Sunderland | BPS 9 → **6.3** | 3 saves | saves +0.60, conceded -0.50, result -0.20, goals prevented +0.06, high claims +0.05 |
@@ -47,19 +47,19 @@
 | AM | Enzo Fernández | Man City | BPS 37 → **8.4** | 1 goal, 2 chances created | goals +1.00, chances created +0.30, result +0.30, passing +0.11, defending -0.11, dribbles +0.08 |
 | AM | Morgan Gibbs-White | Forest | BPS 29 → **7.8** | 1 assist, 3 chances created | assists +0.70, chances created +0.45, shots on target +0.20, dribbles +0.16, defending -0.13, passing -0.11 |
 | AM | Morgan Rogers | Chelsea | BPS 22 → **7.3** | 5 chances created, 3 dribbles won | chances created +0.60, result +0.30, dribbles +0.24, shots on target +0.20, defending +0.06, fouls +0.06 |
-| AM | Yéremy Pino | Palace | BPS 17 → **6.9** | 2 chances created, 3 clearances | chances created +0.30, defending +0.28, result -0.20, shots on target +0.10, fouls +0.01 |
-| RW | Cole Palmer | Chelsea | BPS 28 → **7.8** | 4 chances created, 1 block | chances created +0.60, defending +0.33, result +0.30, passing +0.27, shots on target +0.20, dribbles +0.08 |
+| AM | Yéremy Pino | Palace | BPS 17 → **6.9** | 2 chances created, 1 shot on target | chances created +0.30, defending +0.28, result -0.20, shots on target +0.10, fouls +0.01 |
+| RW | Cole Palmer | Chelsea | BPS 28 → **7.8** | 4 chances created, 2 shots on target | chances created +0.60, defending +0.33, result +0.30, passing +0.27, shots on target +0.20, dribbles +0.08 |
 | RW | Iliman Ndiaye | Man City | BPS 26 → **7.6** | 1 assist, 3 dribbles won | assists +0.70, result +0.30, dribbles +0.24, defending +0.21, shots on target +0.10, fouls +0.03 |
-| RW | Víctor Muñoz | Liverpool | BPS 22 → **7.3** | 1 assist, 2 blocks | assists +0.70, defending +0.54, result +0.30, dribbles +0.24, chances created +0.15, fouls -0.05 |
+| RW | Víctor Muñoz | Liverpool | BPS 22 → **7.3** | 1 assist, 3 dribbles won | assists +0.70, defending +0.54, result +0.30, dribbles +0.24, chances created +0.15, fouls -0.05 |
 | RW | Trai Hume | Sunderland | BPS 12 → **6.5** | 1 assist, 1 chance created | assists +0.70, result -0.20, chances created +0.15, defending +0.13, fouls -0.02 |
-| RW | Mohamed Belloumi | Hull | BPS 8 → **6.2** | 2 interceptions, 4 duels won | defending +0.55, chances created +0.15, dribbles +0.08, fouls +0.03 |
-| LW | Pedro Neto | Chelsea | BPS 28 → **7.8** | 4 chances created, 3 tackles won | chances created +0.60, defending +0.60, result +0.30, passing +0.12, dribbles +0.08 |
+| RW | Mohamed Belloumi | Hull | BPS 8 → **6.2** | 1 chance created, 1 dribble won | defending +0.55, chances created +0.15, dribbles +0.08, fouls +0.03 |
+| LW | Pedro Neto | Chelsea | BPS 28 → **7.8** | 4 chances created, 1 dribble won | chances created +0.60, defending +0.60, result +0.30, passing +0.12, dribbles +0.08 |
 | LW | Jérémy Doku | Man City | BPS 24 → **7.5** | 1 assist, 3 dribbles won | assists +0.70, result +0.30, dribbles +0.24, defending +0.08, fouls -0.02 |
 | LW | Rio Ngumoha | Liverpool | BPS 18 → **7.0** | 4 dribbles won, 2 chances created | dribbles +0.32, chances created +0.30, result +0.30, defending +0.18, fouls +0.06 |
 | LW | Sorba Thomas | Hull | BPS 18 → **7.0** | 3 chances created, 3 shots on target | chances created +0.45, shots on target +0.30, dribbles +0.16, fouls -0.15, defending +0.14 |
-| LW | Chemsdine Talbi | Sunderland | BPS 12 → **6.5** | 1 block, 1 tackle won | defending +0.37, result -0.20, chances created +0.15, dribbles +0.08 |
-| ST | Erling Haaland | Man City | BPS 35 → **8.3** | 1 goal, 4 clearances | goals +1.00, result +0.30, defending +0.27, chances created +0.15 |
-| ST | Wilson Isidor | Sunderland | BPS 31 → **8.0** | 1 goal | goals +1.00, result -0.20, dribbles +0.08, defending -0.07, fouls -0.02 |
-| ST | Jean-Philippe Mateta | Palace | BPS 30 → **7.9** | 1 goal | goals +1.00, result -0.20, defending -0.17, fouls -0.05 |
-| ST | Oliver McBurnie | Hull | BPS 21 → **7.2** | 1 goal, 11 duels won | goals +1.00, cards -0.30, defending +0.29, chances created +0.15, fouls +0.04 |
+| LW | Chemsdine Talbi | Sunderland | BPS 12 → **6.5** | 1 chance created, 1 dribble won | defending +0.37, result -0.20, chances created +0.15, dribbles +0.08 |
+| ST | Erling Haaland | Man City | BPS 35 → **8.3** | 1 goal, 1 chance created | goals +1.00, result +0.30, defending +0.27, chances created +0.15 |
+| ST | Wilson Isidor | Sunderland | BPS 31 → **8.0** | 1 goal, 1 dribble won | goals +1.00, result -0.20, dribbles +0.08, defending -0.07, fouls -0.02 |
+| ST | Jean-Philippe Mateta | Palace | BPS 30 → **7.9** | 1 goal, 2 shots | goals +1.00, result -0.20, defending -0.17, fouls -0.05 |
+| ST | Oliver McBurnie | Hull | BPS 21 → **7.2** | 1 goal, 1 chance created | goals +1.00, cards -0.30, defending +0.29, chances created +0.15, fouls +0.04 |
 | ST | Dominic Calvert-Lewin | Leeds | BPS 7 → **6.1** | 90 minutes | result -0.20, defending -0.11, fouls -0.02 |

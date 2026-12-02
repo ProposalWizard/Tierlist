@@ -112,8 +112,12 @@ def pl(n, one, many=None): n = int(n); return f"{n} {one if n == 1 else (many or
 def stat_chips(p):
     """The two things that earned the rating: the biggest plus points, said as plain match facts."""
     st = p["st"]; g = lambda k: int(st.get(k) or 0); c = []
-    for k, v in sorted(p["parts"].items(), key=lambda kv: -kv[1] * (0.8 if kv[0] == "goals prevented" else 1)):
-        if v <= 0.1: continue
+    # stats that suit the position (Harry's review, 2 Dec 2026): an attacker shows goals, assists, chances, shots, dribbles before any
+    # defending; a keeper shows saves first
+    lab = p.get("label") or p.get("slot") or ""; att = lab in ("AM", "RW", "LW", "ST")
+    wt = lambda k: (0.8 if k == "goals prevented" else 1) * ((0.15 if k in ("defending", "clean sheet", "passing") else 3 if k in ("goals", "assists") else 1.5) if att else 1) * (4 if lab == "GK" and k == "saves" else 1)
+    for k, v in sorted(p["parts"].items(), key=lambda kv: -kv[1] * wt(kv[0])):
+        if v <= (0.05 if att and k in ("shots on target", "dribbles", "chances created") else 0.1): continue
         if k == "goals": c.append(pl(g("totalGoals"), "GOAL"))
         elif k == "assists": c.append(pl(g("goalAssists"), "ASSIST"))
         elif k == "saves": c.append(pl(g("saves"), "SAVE"))
@@ -129,6 +133,7 @@ def stat_chips(p):
                            (0.12 * g("interceptions"), pl(g("interceptions"), "INTERCEPTION")), (0.05 * g("duelsWon"), pl(g("duelsWon"), "DUEL WON", "DUELS WON")),
                            (0.15 * (g("outfielderBlock") or g("blockedShots")), pl(g("outfielderBlock") or g("blockedShots"), "BLOCK"))], key=lambda o: -o[0])
             c += [o[1] for o in opts[:2] if o[0] > 0.1][: (2 if len(c) == 0 else 1)]
+    if att and len(c) < 2 and g("totalShots"): c.insert(min(1, len(c)), pl(g("totalShots"), "SHOT"))
     out = []
     for x in c:
         if x not in out: out.append(x)
