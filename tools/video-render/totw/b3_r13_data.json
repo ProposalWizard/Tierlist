@@ -188,7 +188,7 @@
     0.38,
     0.5
    ],
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Odegaard.png",
    "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/arsenal.png",
    "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/no.png",
    "match": "DREW 1-1 AT BRENTFORD",
@@ -208,7 +208,7 @@
     ]
    ],
    "potw": false,
-   "zoom": 1,
+   "zoom": 0.78,
    "dx": 0,
    "rank": 6
   },
@@ -221,7 +221,7 @@
     0.62,
     0.5
    ],
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Yates.png",
    "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/nottinghamforest.png",
    "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
    "match": "DREW 1-1 AT HULL",
@@ -241,7 +241,7 @@
     ]
    ],
    "potw": false,
-   "zoom": 1,
+   "zoom": 0.66,
    "dx": 0,
    "rank": 5
   },
@@ -254,7 +254,7 @@
     0.5,
     0.27
    ],
-   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Wirtz.png",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Wirtz13.png",
    "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/liverpool.png",
    "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/de.png",
    "match": "WON 2-1 v SUNDERLAND",
@@ -274,7 +274,7 @@
     ]
    ],
    "potw": false,
-   "zoom": 1,
+   "zoom": 0.85,
    "dx": 0,
    "rank": 4
   },
@@ -287,7 +287,7 @@
     0.15,
     0.5
    ],
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Barnes.png",
    "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/newcastleunited.png",
    "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
    "match": "WON 2-1 v MAN UNITED",
@@ -307,7 +307,7 @@
     ]
    ],
    "potw": true,
-   "zoom": 1,
+   "zoom": 1.0,
    "dx": 0,
    "rank": 3
   },
@@ -320,7 +320,7 @@
     0.85,
     0.5
    ],
-   "cut": "",
+   "cut": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/cut/Palmer.png",
    "badge": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/badge/chelsea.png",
    "flag": "/home/user/Tierlist/docs/marketing/videos/t13-totw-r13-assets/flag/gb-eng.png",
    "match": "WON 2-1 v CRYSTAL PALACE",
@@ -340,7 +340,7 @@
     ]
    ],
    "potw": false,
-   "zoom": 1,
+   "zoom": 1.0,
    "dx": 0,
    "rank": 2
   },
