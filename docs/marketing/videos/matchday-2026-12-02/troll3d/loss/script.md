@@ -1,6 +1,6 @@
 # Matchday troll 3D · LOSS cut · Man United vs NOBODY (Newcastle v Man United, Wed 2 Dec 2026)
 
-Post this one if **United LOSE at Newcastle**. 1080×1920, 30 fps, 74.0 s. File: `knowitball-troll3d-loss.mp4`.
+Post this one if **United LOSE at Newcastle**. 1080×1920, 30 fps file (3D rendered at 540×960, 15 fps, each frame held twice, upscaled), 74.0 s. File: `knowitball-troll3d-loss.mp4`.
 Contact sheet (one frame a second): `contact-sheet.jpg`. The score on the card is a **placeholder** until you run the command below.
 
 ## Fill tonight's score (one command, about 30 s)
@@ -58,6 +58,19 @@ their own panic. Ours: Blender 3D (built in code, `build/scene.py` + `build/shot
 ## Sound (RUL-KIB-010)
 Voice only, like the reference: ElevenLabs "Adam" (stock flat narrator), eleven_multilingual_v2, stability 0.9, style 0, speed 1.1,
 one take, loudness -14 LUFS. No music, no effects, no crowd: there are no sound effects to place, so none to check against picture.
+
+## Listen check (Zocialgen `listen`, our mix vs the reference)
+| | reference | ours |
+|---|---|---|
+| words a second (speaking) | 3.09 | 2.98 |
+| pauses between phrases | 0.46–0.62 s | 0.46–0.50 s (one 0.76) |
+| pitch centre / range | 134.5 Hz / 12.3 st | 126 Hz / 7.4 st (flatter) |
+| length | 67.5 s | 74.0 s (+ score card + end card) |
+| effects | none | none |
+
+## Graded against the reference (editor-feedback)
+Kept: beat order and timing (cuts on each line, ±0.1 s), low pitch-side camera, the 2–3 word yellow captions with the spoken word in white, score bug top left, the scoreboard reveal, the slow roll over the line, the walk-off.
+Rough: 15 fps motion (the reference is smooth 30); crowd is static block figures; models are simple toys (no face animation); the lineup and "no midfield" shots are wider and emptier than the reference's.
 
 ## Safe area (FACT-KIB-019, x 64–940, y 270–1420)
 Score bug x 70–~560, y 300–354. Captions y 1300–1370, centred. FULL TIME board y 600–970. Score card y 470–1120. End card as v21b.

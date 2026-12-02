@@ -37,6 +37,12 @@ export interface RecreateGoal {
   period?: number;
   spotFromText?: boolean;
   text?: string;
+  /** Optional, from a reference video (scripts/matchday/overrides): metres he carries a through ball before the shot (it is played to the spot this far back, straight). */
+  carry?: number;
+  /** Optional: how far off his line the keeper has come by the shot (metres from the goal line). */
+  keeperOut?: number;
+  /** Optional: which corner flag he celebrates at (x of the flag, 2 or 66). */
+  celebX?: number;
 }
 
 export interface Kit { shirt: string; trim: string; shorts?: string; socks?: string; pattern?: { kind: "stripes" | "hoops" | "halves" | "sleeves"; colour: string } | null }
@@ -146,6 +152,9 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
   const u = norm(sub({ x: Gm.x, y: 0 }, S));
   const n: V2 = { x: -u.y, y: u.x };
   /** Which wing the ball comes from: +1 = +x. Crosses and corners come from the far side of the scorer. */
+  /** A carried through ball: received R, carried straight to S. */
+  const carry = Math.max(0, goal.carry ?? 0);
+  const R: V2 = sub(S, mul(u, carry));
   const wing = Math.abs(S.x - CX) > 2 ? (S.x > CX ? -1 : 1) : r() < 0.5 ? -1 : 1;
 
   const acts: Record<string, ActKey[]> = {};
@@ -162,14 +171,17 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
   else if (sit === "set piece") as = { from: onPitch({ x: CX + wing * 22, y: 27 }), kind: "loft", T: 1.4, z1: contactZ, by: "assist" };
   else if (goal.assistType === "cross" || og) as = { from: onPitch({ x: CX + wing * 25, y: clamp(S.y + 4, 7, 20) }), kind: "loft", T: 1.1, z1: og ? 0.4 : contactZ, by: "assist" };
   else if (goal.assistType === "headed pass") as = { from: add(S, add(mul(n, wing * 4.5), mul(u, -1.5))), kind: "header", T: 0.6, z1: contactZ, by: "assist" };
-  else if (goal.assistType === "through ball" || sit === "fast break") as = { from: onPitch(add(S, add(mul(u, -17), mul(n, (r() < 0.5 ? -1 : 1) * 6)))), kind: "ground", T: 0, z1: BALL_Z, by: "assist" };
+  else if (goal.assistType === "through ball" || sit === "fast break") as = { from: onPitch(add(S, add(mul(u, -17 - carry), mul(n, carry > 0 ? 0 : (r() < 0.5 ? -1 : 1) * 6)))), kind: "ground", T: 0, z1: BALL_Z, by: "assist" };
   else if (goal.assister) as = { from: onPitch(add(S, add(mul(u, -8), mul(n, (S.x > CX ? -1 : 1) * 8)))), kind: header ? "loft" : "ground", T: header ? 1.0 : 0, z1: contactZ, by: "assist" };
   else as = { from: onPitch(add(S, mul(u, -9))), kind: "none", T: 0, z1: BALL_Z, by: null, dribble: true };
-  if (as.kind === "ground") as.T = clamp(len(sub(S, as.from)) / 15, 0.45, 1.4);
+  const carried = carry > 0 && as.kind === "ground";
+  if (as.kind === "ground") as.T = clamp(len(sub(carried ? R : S, as.from)) / 15, 0.45, carried ? 1.6 : 1.4);
 
   // ── the timeline ──
   const tAssist = 1.4;
-  const tC = as.kind === "none" ? (pen || fk ? 1.7 : 1.9) : tAssist + as.T;
+  const tRecv = tAssist + as.T;
+  const tCarry = carried ? carry / 6.5 : 0;
+  const tC = as.kind === "none" ? (pen || fk ? 1.7 : 1.9) : tAssist + as.T + tCarry;
   const speed = header ? 13 : pen ? 24 : fk ? 23 : og ? 15 : S.y < 7 ? 19 : 25;
   const C3 = { x: S.x, y: S.y, z: as.kind === "none" ? BALL_Z : as.z1 };
   const shotLen = Math.hypot(Gm.x - C3.x, Gm.y - C3.y, Gm.z - C3.z);
@@ -181,7 +193,7 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
   // the ball: before the assist, after it, the finish, the net
   const assistBall = as.kind === "loft" || as.kind === "header"
     ? flight(as.from, as.kind === "header" ? 1.9 : BALL_Z, S, as.z1, as.T)
-    : as.kind === "ground" ? flight(as.from, BALL_Z, S, BALL_Z, as.T) : null;
+    : as.kind === "ground" ? flight(as.from, BALL_Z, carried ? R : S, BALL_Z, as.T) : null;
   const curl = fk ? (Gm.x > S.x ? 1 : -1) * 1.6 : 0;
   const shot = flight(S, C3.z, { x: Gm.x, y: 0 }, Gm.z, Tshot, curl);
   // ── the scorer ──
@@ -194,13 +206,19 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
   else runDir = norm(add(u, mul(n, wing * 0.3)));
   const runLen = pen ? 3.2 : fk ? 2.6 : as.dribble ? 9 : header ? 6 : 7.5;
   const runT = pen || fk ? 1.0 : as.dribble ? 1.9 : 1.35;
-  const s0 = onPitch(sub(body, mul(runDir, runLen)));
+  const s0 = onPitch(sub(carried ? R : body, mul(runDir, runLen)));
   // celebration: off towards the nearest corner flag
   const celebSide = (S.x > CX ? 1 : -1) * (r() < 0.25 ? -1 : 1);
-  const celeb = onPitch({ x: celebSide > 0 ? 66 : 2, y: clamp(S.y * 0.4, 1, 12) });
+  const celeb = onPitch({ x: goal.celebX ?? (celebSide > 0 ? 66 : 2), y: clamp(S.y * 0.4, 1, 12) });
   const after = add(body, mul(u, 1.1));
   const toCel = norm(sub(celeb, after));
-  paths[scorer] = [
+  paths[scorer] = carried ? [
+    { t: 0, ...s0 }, { t: tRecv - runT, ...s0 }, { t: tRecv, ...sub(R, mul(u, 0.4)) }, { t: tC, ...body },
+    { t: tC + 0.45, ...after },
+    { t: tGoal + 0.35, ...add(after, mul(toCel, 0.6)) },
+    { t: tGoal + 1.25, ...add(after, mul(toCel, 5)) },
+    { t: tGoal + 1.6, ...add(after, mul(toCel, 5.6)) },
+  ] : [
     { t: 0, ...s0 }, { t: tC - runT, ...s0 }, { t: tC, ...body },
     { t: tC + 0.45, ...after },
     { t: tGoal + 0.35, ...add(after, mul(toCel, 0.6)) },
@@ -237,13 +255,17 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
   const wrongWay = reachWant < 0.9;
   if (wrongWay) side = r() < 0.5 ? -1 : 1;
   const travel = wrongWay ? 1.2 : clamp(reachWant - HAND_REACH - 0.9, 0, 2.2);
-  paths.keeper = [{ t: 0, ...k0 }, { t: tC, ...k0 }];
+  if (goal.keeperOut && !pen) {
+    // he comes off his line towards the ball as the man runs through
+    const kOut = { x: CX + (S.x - CX) * 0.12, y: clamp(goal.keeperOut, 1, 6) };
+    paths.keeper = [{ t: 0, ...k0 }, { t: Math.max(0.2, tC - 1.6), ...k0 }, { t: tC - 0.05, ...kOut }, { t: tC, ...kOut }];
+  } else paths.keeper = [{ t: 0, ...k0 }, { t: tC, ...k0 }];
   team.keeper = 1;
   acts.keeper = [];
   const dive: DiveKey = { t0: tC + 0.14, side, up: wrongWay ? 0.25 : clamp((Gm.z - 0.4) / 2, 0, 1), travel };
   // a shot at the keeper's own body height and close to him he would save: the plan never asks him to
 
-  const defs: { id: string; at: V2; to: V2; t1: number }[] = [];
+  const defs: { id: string; at: V2; to: V2; t1: number; t0?: number }[] = [];
   const offLine = (p: V2, m = 1.5): V2 => {
     // keep a man off the shot's line (from S to the goal) by m metres
     const d = sub(p, S), along = d.x * u.x + d.y * u.y, across = d.x * n.x + d.y * n.y;
@@ -271,14 +293,21 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
     team.m1 = 0;
   } else {
     // the man marking the scorer: a step late, beside him
-    const mk = -sign(n.x * celebSide || 1);
-    defs.push({ id: "d1", at: add(s0, add(mul(n, 1.6 * mk), mul(u, 1.2))), to: offLine(add(body, add(mul(n, 1.3 * mk), mul(u, 0.9))), 1.3), t1: tC + 0.1 });
-    // a centre-half covering in front of goal
-    defs.push({ id: "d2", at: offLine({ x: CX - wing * 2.5, y: clamp(S.y * 0.55, 3, 9) }), to: offLine({ x: CX - wing * 1.5, y: clamp(S.y * 0.4, 2.5, 7) }), t1: tC + 0.3 });
+    const mk = carried ? 1 : -sign(n.x * celebSide || 1);
+    defs.push({ id: "d1", at: add(s0, add(mul(n, 1.6 * mk), mul(u, 1.2))), to: offLine(add(body, add(mul(n, 1.3 * mk), mul(u, carried ? -1.1 : 0.9))), 1.3), t1: tC + 0.1, t0: carried ? tRecv - 1.35 : undefined });
+    // a centre-half covering in front of goal (on a carried through ball: one more chasing, behind on his left)
+    if (carried) defs.push({ id: "d2", at: onPitch(add(s0, add(mul(n, -2.6), mul(u, 0.6)))), to: onPitch(add(body, add(mul(n, -2.2), mul(u, -5.5)))), t1: tC + 0.1, t0: tRecv - 1.35 });
+    else defs.push({ id: "d2", at: offLine({ x: CX - wing * 2.5, y: clamp(S.y * 0.55, 3, 9) }), to: offLine({ x: CX - wing * 1.5, y: clamp(S.y * 0.4, 2.5, 7) }), t1: tC + 0.3 });
     if (as.by) {
       // one closing the assister down
       const a = as.from, dirG = norm(sub({ x: CX, y: 0 }, a));
       defs.push({ id: "d3", at: onPitch(add(a, mul(dirG, 4.5))), to: onPitch(add(a, mul(dirG, 2.2))), t1: tAssist + 0.2 });
+    }
+    if (carried) {
+      // two more chasing from behind him, a yard short each
+      for (const [id, side, lag] of [["d4", 3.2, 2.4], ["d5", 1.6, 3.8]] as const) {
+        defs.push({ id, at: onPitch(add(s0, add(mul(n, side + 0.8), mul(u, 0.4)))), to: onPitch(add(body, add(mul(n, side), mul(u, -lag)))), t1: tC + 0.1, t0: tRecv - 1.35 });
+      }
     }
     if (sit === "corner" || sit === "set piece" || as.kind === "loft") {
       defs.push({ id: "d4", at: offLine({ x: CX + wing * 3.5, y: 6.5 }), to: offLine({ x: CX + wing * 3, y: 5.5 }), t1: tC });
@@ -286,12 +315,13 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
       defs.push({ id: "d5", at: offLine({ x: CX - wing * 5, y: 8 }), to: offLine({ x: CX - wing * 4, y: 4 }), t1: tC });
     } else {
       // a team-mate running in support
-      defs.push({ id: "m1", at: onPitch(add(s0, mul(n, -wing * 7))), to: onPitch(offLine(add(body, add(mul(n, -wing * 6), mul(u, 2.5))))), t1: tC + 0.2 });
+      if (carried) defs.push({ id: "m1", at: onPitch(add(s0, add(mul(n, -9), mul(u, -4)))), to: onPitch(add(body, add(mul(n, -9), mul(u, -11)))), t1: tC + 0.2, t0: tRecv - 1.35 });
+      else defs.push({ id: "m1", at: onPitch(add(s0, mul(n, -wing * 7))), to: onPitch(offLine(add(body, add(mul(n, -wing * 6), mul(u, 2.5))))), t1: tC + 0.2 });
     }
     for (const d of defs) team[d.id] = d.id.startsWith("m") ? 0 : 1;
   }
   for (const d of defs) {
-    paths[d.id] = [{ t: 0, ...d.at }, { t: Math.max(0.3, d.t1 - 1.6), ...d.at }, { t: d.t1, ...d.to }, { t: d.t1 + 1.5, ...add(d.to, mul(norm(sub(d.to, d.at)), 0.6)) }];
+    paths[d.id] = [{ t: 0, ...d.at }, { t: d.t0 ?? Math.max(0.3, d.t1 - 1.6), ...d.at }, { t: d.t1, ...d.to }, { t: d.t1 + 1.5, ...add(d.to, mul(norm(sub(d.to, d.at)), 0.6)) }];
     acts[d.id] = [];
   }
 
@@ -324,6 +354,7 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
   // ── the ball at t ──
   const owner = (t: number): string | null => {
     if (as.dribble && t < tC) return scorer;
+    if (carried && t >= tRecv && t < tC) return scorer;
     if (as.by && as.kind !== "header" && !(sit === "corner" || sit === "set piece") && t < tAssist) return "assist";
     return null;
   };
@@ -333,6 +364,11 @@ export function planGoal(goal: RecreateGoal, o: PlanOptions = {}): GoalPlan {
       if (as.dribble) {
         const p = pathAt(paths[scorer], t), q = pathAt(paths[scorer], t + 0.05);
         const f = norm(sub(q, p).x || sub(q, p).y ? sub(q, p) : u);
+        return { x: p.x + f.x * 0.6, y: p.y + f.y * 0.6, z: BALL_Z, vx: (q.x - p.x) / 0.05, vy: (q.y - p.y) / 0.05, vz: 0, inNet: false };
+      }
+      if (carried && t >= tRecv) {
+        const p = pathAt(paths[scorer], t), q = pathAt(paths[scorer], t + 0.05);
+        const f = len(sub(q, p)) > 1e-4 ? norm(sub(q, p)) : u;
         return { x: p.x + f.x * 0.6, y: p.y + f.y * 0.6, z: BALL_Z, vx: (q.x - p.x) / 0.05, vy: (q.y - p.y) / 0.05, vz: 0, inNet: false };
       }
       if (as.kind === "none" || t < tAssist) {

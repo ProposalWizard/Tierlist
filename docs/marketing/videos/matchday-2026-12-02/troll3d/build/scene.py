@@ -60,12 +60,15 @@ def box(name, c, s, m, parent=None, bevel=0.0, rot=None):
     if rot: o.rotation_euler = rot
     if bevel:
         bpy.ops.object.transform_apply(scale=True)
-        md = o.modifiers.new("b", "BEVEL"); md.width = bevel; md.segments = 3
+        md = o.modifiers.new("b", "BEVEL"); md.width = bevel; md.segments = 4; md.harden_normals = True
+        for p in o.data.polygons: p.use_smooth = True
+        try: o.data.use_auto_smooth = True
+        except Exception: pass
     o.data.materials.append(m)
     if parent: o.parent = parent
     return o
 
-def cyl(name, c, r, depth, m, parent=None, verts=10, rot=None, r2=None):
+def cyl(name, c, r, depth, m, parent=None, verts=20, rot=None, r2=None):
     if r2 is None:
         bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=depth, location=c)
     else:
@@ -77,7 +80,7 @@ def cyl(name, c, r, depth, m, parent=None, verts=10, rot=None, r2=None):
     if parent: o.parent = parent
     return o
 
-def sph(name, c, r, m, parent=None, scale=(1, 1, 1), seg=14, ring=9):
+def sph(name, c, r, m, parent=None, scale=(1, 1, 1), seg=28, ring=16):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=ring, radius=r, location=c)
     o = bpy.context.object; o.name = name; o.scale = scale
     o.data.materials.append(m)
@@ -354,12 +357,12 @@ def player(p):
     body = bpy.data.objects.new(pid + "_body", None); bpy.context.collection.objects.link(body)
     body.parent = root; body.scale = (H, H, H)
     # torso (rounded box) forward = +Y
-    box(pid + "_torso", (0, 0, 1.22), (0.5, 0.3, 0.6), shirt, parent=body, bevel=0.1)
+    box(pid + "_torso", (0, 0, 1.22), (0.5, 0.3, 0.6), shirt, parent=body, bevel=0.12)
     cyl(pid + "_shorts", (0, 0, 0.86), 0.21, 0.24, shorts, parent=body, verts=12)
     # back name + number
     if p.get("num") != "":
         bm = img_mat("back_" + pid, T + f"back_{pid}.png", alpha=True)
-        plane(pid + "_num", (0, -0.152, 1.24), 0.42, 0.49, bm, rot=(math.pi / 2, 0, math.pi), parent=body)
+        plane(pid + "_num", (0, -0.1535, 1.22), 0.34, 0.40, bm, rot=(math.pi / 2, 0, math.pi), parent=body)
     legs = {}
     for side, sx in (("L", -0.1), ("R", 0.1)):
         piv = bpy.data.objects.new(f"{pid}_leg{side}", None); bpy.context.collection.objects.link(piv)
@@ -369,7 +372,7 @@ def player(p):
         box(f"{pid}_boot{side}", (0, 0.05, -0.8), (0.13, 0.26, 0.1), boot, parent=piv, bevel=0.03)
         legs[side] = piv
     arms = {}
-    for side, sx in (("L", -0.3), ("R", 0.3)):
+    for side, sx in (("L", -0.335), ("R", 0.335)):
         piv = bpy.data.objects.new(f"{pid}_arm{side}", None); bpy.context.collection.objects.link(piv)
         piv.parent = body; piv.location = (sx, 0, 1.44); piv.rotation_mode = 'XYZ'
         sph(f"{pid}_shoulder{side}", (0, 0, -0.02), 0.1, shirt, parent=piv)
@@ -388,15 +391,14 @@ def player(p):
     sph(pid + "_earL", (-0.215, 0, 0.29), 0.05, skin, parent=hp, scale=(0.6, 1, 1.2))
     sph(pid + "_earR", (0.215, 0, 0.29), 0.05, skin, parent=hp, scale=(0.6, 1, 1.2))
     for sx in (-0.075, 0.075):
-        sph(pid + f"_eye{sx}", (sx, 0.195, 0.33), 0.03, eye, parent=hp, scale=(1, 0.6, 1.3), seg=8, ring=6)
+        sph(pid + f"_eye{sx}", (sx, 0.195, 0.33), 0.03, eye, parent=hp, scale=(1, 0.6, 1.3), seg=14, ring=10)
         box(pid + f"_brow{sx}", (sx, 0.19, 0.41), (0.08, 0.03, 0.022), hairm, parent=hp)
     hs = p.get("hair")
     if hs == "short":
-        sph(pid + "_hair", (0, -0.02, 0.36), 0.235, hairm, parent=hp, scale=(1, 1, 0.85))
-        box(pid + "_fringe", (0, 0.1, 0.5), (0.36, 0.2, 0.08), hairm, parent=hp, bevel=0.03)
+        sph(pid + "_hair", (0, -0.025, 0.37), 0.232, hairm, parent=hp, scale=(1.0, 1.0, 0.86))
     elif hs == "swept":   # Bruno: fuller swept-back hair, a bit of volume on top
-        sph(pid + "_hair", (0, -0.04, 0.4), 0.245, hairm, parent=hp, scale=(1.0, 1.05, 0.85))
-        sph(pid + "_quiff", (0, 0.05, 0.55), 0.17, hairm, parent=hp, scale=(1.1, 1.2, 0.6))
+        sph(pid + "_hair", (0, -0.035, 0.39), 0.236, hairm, parent=hp, scale=(1.0, 1.02, 0.86))
+        sph(pid + "_quiff", (0, 0.04, 0.53), 0.16, hairm, parent=hp, scale=(1.05, 1.15, 0.55))
     elif hs == "buzz":
         sph(pid + "_hair", (0, -0.01, 0.34), 0.226, hairm, parent=hp, scale=(1, 0.97, 0.95))
     elif hs == "curly":   # Zirkzee: tight dark curls on top
@@ -408,10 +410,8 @@ def player(p):
         # hide hair from covering the face: shift caps back handled by placement
         pass
     if p.get("beard"):
-        sph(pid + "_beard", (0, 0.04, 0.2), 0.215, hairm, parent=hp, scale=(1.02, 0.95, 0.72))
-        # face cut-out: a skin patch over the beard where mouth/cheeks are
-        sph(pid + "_cheek", (0, 0.07, 0.27), 0.19, skin, parent=hp, scale=(0.9, 0.85, 0.5))
-    sph(pid + "_nose", (0, 0.22, 0.28), 0.035, skin, parent=hp, seg=8, ring=6)
+        sph(pid + "_beard", (0, 0.035, 0.2), 0.205, hairm, parent=hp, scale=(1.01, 0.96, 0.56))
+    sph(pid + "_nose", (0, 0.22, 0.28), 0.035, skin, parent=hp)
     return dict(root=root, legL=legs["L"], legR=legs["R"], armL=arms["L"], armR=arms["R"], head=hp, body=body)
 
 def ball():

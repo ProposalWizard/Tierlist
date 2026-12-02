@@ -242,7 +242,7 @@ export default function GoalRecreate3Dv2({ goalIndex, take }: { goalIndex: numbe
 
       h = await play3dH(world, { tod: "night", clean: true, focus: { x: 0, z: 14 } /* the light's shadow box stays put: no popping */, colours: { home: match.home.kit.shirt, home2: match.home.kit.trim, away: match.away.kit.shirt } }); // floodlit, clean grade (Harry: "bloom was way too much")
       if (dead) { h?.dispose(); return; }
-      const keeperKit = { shirt: "#facc15", trim: "#111111", shorts: "#111111", socks: "#facc15" };
+      const keeperKit = (conceding as { keeperKit?: { shirt: string; trim: string; shorts: string; socks: string } }).keeperKit ?? { shirt: "#facc15", trim: "#111111", shorts: "#111111", socks: "#facc15" };
       ctrl = await createPlay3DScene(el, world, { kit: scoring.kit as any, oppKit: conceding.kit as any, keeperKit, people }, {
         camera: "chase", bare: true, sharp: true, rig,
         draw: h.opts.draw,

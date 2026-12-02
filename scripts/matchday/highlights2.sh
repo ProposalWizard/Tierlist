@@ -24,6 +24,9 @@ stamp() { echo "[$(( $(date +%s) - T0 ))s] $*"; }
 
 if [ -n "${GOALS_JSON:-}" ]; then cp "$GOALS_JSON" "$OUT/goals.json" 2>/dev/null || true
 else stamp "goals from ESPN event $ID"; node scripts/matchday/goals.mjs "$ID" --out "$OUT/goals.json"; fi
+# per-match overrides from a reference video (optional): scripts/matchday/overrides/<ID>.json = {"home":{..},"away":{..},"goals":{"<index>":{..}}}
+OVR="scripts/matchday/overrides/$ID.json"
+if [ -f "$OVR" ]; then stamp "overrides from $OVR"; node -e "const fs=require('fs');const m=JSON.parse(fs.readFileSync('$OUT/goals.json'));const o=JSON.parse(fs.readFileSync('$OVR'));for(const s of ['home','away'])if(o[s])Object.assign(m[s],o[s]);for(const [i,g] of Object.entries(o.goals||{}))if(m.goals[i])Object.assign(m.goals[i],g);fs.writeFileSync('$OUT/goals.json',JSON.stringify(m,null,1))"; fi
 npx tsx scripts/matchday/plan-times2.mts "$OUT/goals.json" > "$WORK/times2.json"
 N=$(node -e "console.log(require('$OUT/goals.json').goals.length)")
 if [ "$N" = "0" ]; then echo "no goals yet"; exit 1; fi

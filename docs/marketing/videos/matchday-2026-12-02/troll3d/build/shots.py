@@ -513,7 +513,8 @@ def main():
     r = sc.render
     r.resolution_x = 1080; r.resolution_y = 1920; r.resolution_percentage = 50
     r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 92
-    sc.eevee.taa_render_samples = 2; sc.eevee.use_gtao = False; sc.eevee.use_soft_shadows = False; r.resolution_percentage = 50
+    sc.eevee.taa_render_samples = 3; sc.eevee.use_gtao = True; sc.eevee.gtao_distance = 0.6; sc.eevee.use_soft_shadows = True; r.resolution_percentage = 50
+    sun = bpy.data.lights["sun"]; sun.use_contact_shadow = True; sun.contact_shadow_distance = 0.3
     r.use_persistent_data = True
     json.dump(meta, open(os.path.splitext(OUT)[0] + "_meta.json", "w"), indent=1)
     bpy.ops.wm.save_as_mainfile(filepath=OUT)

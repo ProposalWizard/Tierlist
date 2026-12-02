@@ -1,0 +1,4 @@
+{
+ "away": { "keeperKit": { "shirt": "#22c55e", "trim": "#111111", "shorts": "#22c55e", "socks": "#22c55e" } },
+ "goals": { "0": { "startXY": { "x": 34.5, "y": 11.2 }, "carry": 14, "keeperOut": 4.5, "celebX": 66 } }
+}
