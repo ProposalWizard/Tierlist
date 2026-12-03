@@ -38,6 +38,7 @@ import { lawnCanvasSoft, meadowCanvas, hedgeCanvas, gravelCanvas, boardsCanvas, 
 import { toonSkinFor, toonHairFor } from "../style3d/toon/bodies";
 import { publishFrameStep } from "../frameStep";
 import { safeCompileAsync } from "../three3d/safeCompile";
+import { startArea3d, type Area3d } from "../houseLook/startArea3d";
 import { seatObject, tvObject, standObject, SmartSet, SlotBook, yawTo, type SmartObject } from "./smartObject";
 import { Npc, measureSit, sitRootFor, BODY_R, type Body, type NpcWorld } from "./npc";
 import { DayClock, RoutineRunner, planRoutine, GARDEN_VISITOR, BENCH_MATE, type PlannedStep } from "./routine";
@@ -213,15 +214,23 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const SkeletonUtils: any = await import("three/examples/jsm/utils/SkeletonUtils.js");
   const SK = SkeletonUtils.default ?? SkeletonUtils;
 
-  // ── Renderer: the one shared renderer (three3d/perf.ts) ──
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // ── Renderer: the one shared renderer (three3d/perf.ts). The gym starts on the HOUSE LOOK (lib/star/houseLook:
+  // the club gym "indoorCool", a home gym the house's "indoorWarm"): its light, finishing pass and governor ──
+  const area: Area3d | null = place === "gym"
+    ? await startArea3d(THREE, container, { area: opts.homeGym ? "home-gym" : "gym", lighting: opts.homeGym ? "indoorWarm" : "indoorCool", quality: tier })
+    : null;
+  const { renderer, release, isOwner } = area ?? acquireRenderer(THREE, container, prof);
   own.release = release;
   rememberGpu(renderer);
-  const dpr = window.devicePixelRatio || 1;
-  renderer.setPixelRatio(Math.min(dpr, prof.maxPixelRatio));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = place === "house" ? 1.05 : 1.0;
+  if (!area) {
+    const dpr = window.devicePixelRatio || 1;
+    renderer.setPixelRatio(Math.min(dpr, prof.maxPixelRatio));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = place === "house" ? 1.05 : 1.0;
+  }
+  /** One frame: through the house look's finishing pass where the place is on it. */
+  const draw = () => { if (area) area.render(scene, camera); else renderer.render(scene, camera); };
   renderer.shadowMap.enabled = prof.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -229,12 +238,14 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const onLost = (e: Event) => { e.preventDefault(); if (!disposed) cb.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-  const scene = new THREE.Scene();
+  const scene = area?.scene ?? new THREE.Scene();
   own.root = scene;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = place === "house" ? 0.4 : 0.5;
+  if (!area) {
+    scene.environment = envTex;
+    scene.environmentIntensity = place === "house" ? 0.4 : 0.5;
+  }
   const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 120);
 
   const tex = (cv: HTMLCanvasElement, rep?: [number, number]) => {
@@ -356,8 +367,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   async function buildGym(): Promise<Built> {
     const { buildGymRoom } = await import("./gymPlace");
     const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
-    renderer.toneMappingExposure = 1.05;
-    scene.environmentIntensity = 0.45;
+    // (brightness, sky light and reflections: the house look's, from startArea3d above)
     const { Reflector }: any = await import("three/examples/jsm/objects/Reflector.js");
     const { MIRROR_PX } = await import("../home3d/roomBuild");
     // a home gym: the tier's plan and the house's own finish (home3d/homes.ts roomPreset)
@@ -370,7 +380,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       home = { plan, floor: plan.look?.floor ?? R.floor, wall: plan.look?.wall ?? R.wall, trim: R.trim, view: R.view, h: R.h };
       if (!demo) introShot = (await import("../gym/homeGym")).homeGymIntro(opts.homeGym, R.h);
     } else if (!demo) introShot = (await import("../gym/homeGym")).clubGymIntro(); // the club gym's too: its door is at your back
-    gymRoom = buildGymRoom({ THREE, scene, prof, kit: opts.kit, club: opts.club, mergeGeometries, Reflector, mirrorPx: MIRROR_PX[tier] * 4, mirrorScale: GYM_MIRROR_SCALE[tier], home });
+    gymRoom = buildGymRoom({ THREE, scene, prof, kit: opts.kit, club: opts.club, mergeGeometries, Reflector, mirrorPx: MIRROR_PX[tier] * 4, mirrorScale: GYM_MIRROR_SCALE[tier], home, light: { hemi: area!.hemi, sun: area!.sun } });
     sun = gymRoom.sun;
     const n = shadowSizeFor(prof, 1024) || 1024;
     sun.shadow.mapSize.set(n, n);
@@ -1495,7 +1505,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     const c = c0;
     cull = tightCull(THREE, scene, renderer, { moving: new Set<any>([...people.map((p) => p.root), ...c.moving, camera, ...(mc ? [mc.root] : []), ...(mcFar ? [mcFar.root] : [])]), extraHide: (cam) => c.hidden(cam) });
   }
-  try { await safeCompileAsync(renderer, scene, camera); } catch { /* compiled on first use */ }
+  try { if (area) await area.compile(scene, camera); else await safeCompileAsync(renderer, scene, camera); } catch { /* compiled on first use */ }
   if (disposed) throw new Error("disposed");
 
   let last = performance.now();
@@ -1507,13 +1517,14 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     step(dt);
+    area?.frame(now);
     const mid = performance.now();
-    renderer.render(scene, camera);
+    draw();
     // the main thread's cost of a frame (the phone measurement: scripts read ctrl.perf())
     perf.frames++; perf.stepMs += mid - now; perf.renderMs += performance.now() - mid;
   };
   // a filmed demo waits for the film tool's seek (frameStep.ts): nothing moves before frame 0
-  if (demo) { stepCam(0); renderer.render(scene, camera); }
+  if (demo) { stepCam(0); draw(); }
   else if (isOwner()) renderer.setAnimationLoop(loop);
   // filming: be at exactly second t (fixed 1/30 steps, forward only)
   const FIX = 1 / 30;
@@ -1523,7 +1534,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       if (!filming) { filming = true; renderer.setAnimationLoop(null); }
       while (simT + FIX / 2 < t) step(FIX);
       if (frameN === 0) stepCam(0);
-      renderer.render(scene, camera);
+      draw();
     },
   });
 
@@ -1599,6 +1610,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       gym?.dispose();
       gymRoom?.mirror?.dispose?.();
       envTex.dispose(); pmrem.dispose();
+      area?.dispose();
       release(scene);
     },
   };

@@ -48,6 +48,9 @@ export interface GymEnv {
    *  Reflector draws the room as the camera sees it (screen-shaped), so a mirror-shaped picture (wide and short)
    *  stretched each of its pixels 8 screen pixels tall: the blocks up close. Unset: the old mirror-shaped picture. */
   mirrorScale?: number;
+  /** The HOUSE LOOK's sky light and sun (lib/star/houseLook/startArea3d.ts), already in the scene: the room places
+   *  the sun at its high window and adds no light of its own. */
+  light: { hemi: any; sun: any };
   /** A HOME gym (gym/homeGym.ts): the tier's machines only, inside its own walls, in the house's look. Absent: the club gym. */
   home?: HomeGymLook;
 }
@@ -193,14 +196,11 @@ export function buildGymRoom(env: GymEnv): GymRoomOut {
   const mesh = (g: any, m: any, o: { cast?: boolean; receive?: boolean } = {}) => { const me = new THREE.Mesh(g, m); me.castShadow = !!o.cast; me.receiveShadow = o.receive ?? true; meshes++; return add(me); };
 
   scene.background = new THREE.Color(home ? "#15130f" : "#101114");
-  // ── light: the strip lights' cool white from above, warm daylight through the high window (west) ──
-  // (the estate: a warmer light, its cove's colour)
-  const warm = !!home?.plan.sauna;
-  scene.add(new THREE.HemisphereLight(warm ? "#fff0dc" : "#f2f5ff", warm ? "#4a3a2c" : "#3b3a3f", 1.15));
-  const sun = new THREE.DirectionalLight(warm ? "#ffd9a8" : "#fff1dc", 1.5);
+  // ── light: the house look's (the club gym "indoorCool", a home gym "indoorWarm": testScene.ts picks), the sun
+  // as daylight through the high window (west) ──
+  const sun = env.light.sun;
   sun.position.set(X0 - 3, 6.5, CZ + 1.5);
   sun.target.position.set(CX + 0.5, 0, CZ);
-  scene.add(sun, sun.target);
   sun.castShadow = prof.shadows;
   { const r = home ? Math.max(RW, RD) / 2 + 1.5 : 6.5; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: 22 }); }
   sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
