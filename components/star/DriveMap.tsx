@@ -20,6 +20,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { DriveMapData, DrivePose } from "@/lib/star/drive3d/scene";
 import type { MapPlace, MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
 import { paintMap, drawBadge, drawPlaceIcon } from "@/lib/star/drive3d/mapPaint";
+import { drawFootMarks, drawYou } from "@/lib/star/drive3d/footMarks";
 import type { MapDiorama } from "@/lib/star/drive3d/map3d";
 
 type OnFrame = (f: () => void) => () => void;
@@ -76,9 +77,9 @@ export function MiniMap({ data, pose, onFrame, onOpen, size = 124 }: { data: Dri
       // north: a red notch on the rim (it never hides a place)
       { g.save(); g.translate(R, R); g.rotate(p.yaw + Math.PI); g.beginPath(); g.moveTo(0, R - 0.5); g.lineTo(4.6, R - 7.5); g.lineTo(-4.6, R - 7.5); g.closePath(); g.fillStyle = "#ef4444"; g.strokeStyle = "#fff"; g.lineWidth = 1.3; g.fill(); g.stroke(); g.restore(); }
       // your car: an arrow, always pointing up, with a shadow
-      drawPlaceIcon(g, "car", R + 1, R + 2.2, 9.5, "rgba(0,0,0,.45)");
-      drawPlaceIcon(g, "car", R, R, 10.5, "#0b0d12");
-      drawPlaceIcon(g, "car", R, R + 0.3, 8, "#ffffff");
+      // (out of the car: a walker or a bike, and your parked car, the bike and a street moment where they stand)
+      drawFootMarks(g, p, R, k);
+      drawYou(g, p.mode, R);
       // the rim: a dark band with a pale lip, lit from the top left
       g.beginPath(); g.arc(R, R, R - 2.2, 0, Math.PI * 2); g.lineWidth = 4.4; g.strokeStyle = "#141a20"; g.stroke();
       { const rim = g.createLinearGradient(0, 0, size, size); rim.addColorStop(0, "#f8f1d2"); rim.addColorStop(0.5, "#b89c58"); rim.addColorStop(1, "#5e4a22"); g.beginPath(); g.arc(R, R, R - 2.2, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = rim; g.stroke(); }

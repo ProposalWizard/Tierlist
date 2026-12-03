@@ -14,9 +14,12 @@
  * FREE DRIVING (3 Dec 2026): ?free=home|compound|highstreet|casino (you steer, the mini-map; "Free driving" below) ·
  * ?career=1 (the career's own drive screen with a made-up career: house, compound, "Drive home", high street) ·
  * ?unlocks=all (every story place on the map) · ?wanted=<place id> (a story is waiting there) · ?dest=<place id>.
+ * ON FOOT AND BY BIKE (3 Dec 2026, lib/star/drive3d/footScene.ts): ?foot=1 (start out of the car) · ?bike=1 (start on
+ * the bike) · ?moment=photo|kickabout|sign-shirt|lost-ball|bike-race|parcel (that street moment, just ahead) ·
+ * ?nofoot=1 (the drive as it was: no walking, bike or moments) · ?deadline=1 (a story with a deadline: no moments).
  */
 import { AREA_TYPE_IDS, type AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
@@ -79,7 +82,7 @@ function Drive3DTestBody() {
     const kit = kitsOf("Arsenal").home;
     return {
       car, leg: free ? "in" : leg, mode, quality, call, event, seed: 7 + run, wage: 24000,
-      free: free ? { start: free, unlocked: params.get("unlocks") === "all" ? MAP_UNLOCKS : [], wanted: (params.get("wanted") as MapPlaceId | null) ?? null, dest: (params.get("dest") as MapPlaceId | null) ?? null } : undefined,
+      free: free ? { start: free, unlocked: params.get("unlocks") === "all" ? MAP_UNLOCKS : [], wanted: (params.get("wanted") as MapPlaceId | null) ?? null, dest: (params.get("dest") as MapPlaceId | null) ?? null, noFoot: params.get("nofoot") === "1", storyDeadline: params.get("deadline") === "1" } : undefined,
       names: { mate: "Kai", mate2: "Marcus", car: DRIVE_CARS[car].name.toLowerCase(), club: "Aston Villa" },
       kit: { shirt: kit.shirt, trim: kit.trim },
       noPeople: params.get("nopeople") === "1",
@@ -93,6 +96,21 @@ function Drive3DTestBody() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [car, leg, mode, quality, call, event, run, demo, free]);
+  // ?foot=1 / ?bike=1 / ?moment=<id>: once the people are in, step out, get on the bike, start that moment
+  useEffect(() => {
+    const wantFoot = params.get("foot") === "1", wantBike = params.get("bike") === "1", moment = params.get("moment");
+    if (!free || (!wantFoot && !wantBike && !moment)) return;
+    const t = window.setInterval(() => {
+      const f = (window as any).__drive?.foot;
+      if (!f?.ready()) return;
+      window.clearInterval(t);
+      if (wantFoot || wantBike) f.getOut();
+      if (wantBike) { f.bike(); window.setTimeout(() => f.bike(), 400); }
+      if (moment) f.debug.spawn(moment, 10);
+    }, 300);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [free, run]);
   const bare = params.get("bare") === "1" || params.get("film") === "1";
   const kitH = kitsOf("Arsenal").home;
   const stage = atCompound
