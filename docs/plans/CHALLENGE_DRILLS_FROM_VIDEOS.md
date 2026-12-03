@@ -14,7 +14,7 @@ moments; the interviews were only skimmed).
 | 2 | **Laser Gauntlet** | Dribble 25 m through three sections while laser sights try to land on the ball | Hits taken | Fog, thin spotlight cones, green laser lines on the grass, a silhouette (40:48-42:21) | A rival academy's "you won't get through" dare |
 | 3 | **The Glass Wall** | Hit the ball as hard as you can through six panes of glass | Ball speed; panes broken | Slow-motion shatter seen from inside the rig (37:38-38:49) | The window you broke as a kid, paid back |
 | 4 | **Race the Champion** | A 25 m straight sprint against a champion sprinter's time, then a zigzag round poles | Time: lose the straight, win the zigzag | Low grass-level camera, timing gates, big time cards (03:43, 06:42) | A visiting sprinter shows you up, then football wins |
-| 5 | **The Bar Drill** | Strike from far out, over a row of dummies, to hit the crossbar | Hits in a row | The camera whips from your foot to the goal (01:33-01:35) | Opens with a boot-reveal cut scene: a case, old boots left on the grass |
+| 5 | **The Bar Drill** | Hit the ball off the crossbar over and over, without it touching the ground: bar, control it, bar again | Bar hits in a row | The run of hits itself: it looks impossible, which is why it works as an advert | You are filming a boot advert: the director wants the take that goes viral; opens with a boot-reveal cut scene |
 
 ## The rest
 
@@ -39,5 +39,5 @@ moments; the interviews were only skimmed).
 ## Do not copy
 
 Real names, faces, shirt names and numbers; club crests and kits; the sportswear, oil, car, drinks and bank
-brands on shirts, boards, balls and title cards; real match footage. An honest note on the advert: the ball is
-never seen hitting the crossbar in any frame; the edit implies it.
+brands on shirts, boards, balls and title cards; real match footage. Harry, 3 Dec: the advert is not gospel. The idea to take is hitting the ball off the crossbar over and
+over for an advert, not the film beat for beat.
