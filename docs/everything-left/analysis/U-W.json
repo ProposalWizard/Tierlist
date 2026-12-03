@@ -1,0 +1,386 @@
+{
+ "U1": {
+  "said": "Harry, 28 Nov 2026: \"the flow of how things unlock needs to be very well thought out and planned.\" A plan was written that day; nothing was built from it.",
+  "good": "The chain exists and is in the game. Old saves never get locked. The 28 Nov plan lists everything that opens today and proposes a pace.",
+  "bad": "The game holds three orders: 1 Oct, the 2 Oct game-first one and a story one. This list describes the oldest. The plan says the first 3 matches are crowded and seasons 2 and 5 nearly empty.",
+  "first": "Start a new career and write down what opens after each of the first 5 matches. Compare it with the 28 Nov unlock plan."
+ },
+ "U2": {
+  "said": "FACT-UI-016 sets the order. Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\".",
+  "good": "Each move opens with a guide on Home and a first-use line in the match. Old saves keep everything. It has its own test.",
+  "bad": "Headers and volleys were switched off again on 30 Nov, so that unlock opens nothing. Four moves still wait. Harry, 28 Nov: the headers and volleys system has never worked on timing.",
+  "first": "Decide headers and volleys first, using the five options on the aerials test page. Then pick which of the four waiting moves comes next."
+ },
+ "U3": {
+  "said": "Nothing found in the notes.",
+  "good": "Six clear skills, all starting at 40. Likely: the live chances already read technique, pace, vision and power (FACT-ENG-012).",
+  "bad": "No traits in the career. A traits idea exists only for the Draft game, and is not designed. No note says six skills is the final number.",
+  "first": "Play ten matches and note which skills you can feel in a match and which you cannot."
+ },
+ "U4": {
+  "said": "Mikey's training ladder, 25 Sep 2026. Decided with that build: 30 levels, every skill starts at 40, matches no longer give skill points.",
+  "good": "The sums are simple: 90 stars take a skill from 40 to exactly 100. Replaying a finished level cannot be farmed. Lost points can be won back.",
+  "bad": "A player who only plays matches never improves. Skills fall with age from 30 and when you stop training. Nobody has re-asked the question since September.",
+  "first": "Decide yes or no: should a great match give even a small skill gain? Then check how long 90 stars takes in real play."
+ },
+ "U5": {
+  "said": "The notes say the overall was rebuilt to come from your skills, plus trophies, honours, records and career stats. No name or date is given.",
+  "good": "One number, worked out in one place. Contracts, transfers, sponsors and the manager all read the same number.",
+  "bad": "Likely: trophies and records lift it, so two players with the same skills can show different overalls. Nobody has written down whether that feels fair.",
+  "first": "Compare the overall of a season 1 player and a season 8 player with the same skills."
+ },
+ "U6": {
+  "said": "Mikey built it, 30 Sep 2026. Moved to 1 to 100 for Harry, 1 Oct 2026: \"each one level would have been 10 levels now\". Poor runs can lower it since 1 Oct.",
+  "good": "Clear rules: points times the competition, a cost curve, and gates at 29, 39, 49 and 59 that need 10 league games at that level. Top gates need trophies.",
+  "bad": "No measured speed for season 1 against season 5 was found in the notes. The gates may feel like a wall to a player who does not know about them.",
+  "first": "Run a test career to season 5 and write down the star rating at the end of each season."
+ },
+ "U7": {
+  "said": "Mikey, 3 Oct 2026: \"create some sort of area … that's easy for me to add different records and edit them\". Its database change was run on 23 Oct (FACT-DAT-005).",
+  "good": "Every points amount is in one place and can be changed from the admin page without a new build.",
+  "bad": "The ideas list lives only in the shared saved copy, not in the game. Items can sit as unchecked for a long time. Nobody else has read it.",
+  "first": "Open the XP Book together and mark each idea as yes, no or later."
+ },
+ "U8": {
+  "said": "Mikey's roadmap, item 5: \"decide what you get at each level and make the rewards.\" A 28 Nov plan adds story stops you play to win a reward. Not built.",
+  "good": "A reward can sit at any level from 1 to 100, set on an admin page. The reward catalogue and 3D reward models exist.",
+  "bad": "Most levels have no decided reward. The 28 Nov unlock plan wants the Star Pass to bring looks and moves, which is not agreed yet.",
+  "first": "Fill in the every-10th-level rewards first on the Star Pass admin page. Do it together with N24."
+ },
+ "U9": {
+  "said": "The owners, on the economy rebuild: \"I actually think all of the wages are too big.\" Mikey's roadmap, item 3, still asks to check money across a whole career.",
+  "good": "A week's wage is paid once a week, however many games there are. An old double-pay fault was found and fixed. All money sizes come from one curve.",
+  "bad": "Wages were set on 21 Sep, before weekly sponsor fees and the new shop prices. No whole-career money check has been recorded since.",
+  "first": "Run one test career and write down money at the end of seasons 1, 3 and 5. Same check as R4."
+ },
+ "U10": {
+  "said": "Session log, 12 Sep 2026: the design was written as a proposal first, approved, then built. A wrong-club fault in it was fixed the same week.",
+  "good": "The value rises steeply at the top, has a real age curve and a small club tilt. It is worked out fresh at each contract talk.",
+  "bad": "Likely: it was shaped before the 21 Sep wage cut and the 14 Sep money rescale were settled, so the numbers may not sit well beside today's wages.",
+  "first": "Look at the value shown for a 17 year old in the National League and a 25 year old star. Say if each is believable."
+ },
+ "U11": {
+  "said": "Mikey, 29 Sep 2026: \"remove about four to seven of these… we need the Swerve, the Maestro, and then the basic ones\". Seven boots were kept.",
+  "good": "Each boot has one clear job and five levels, each priced for its own money level. A pair you own stays until it wears out.",
+  "bad": "No note measures how much a boot changes a match. The owners' own example was 33 weeks of early wages for a pair, which may feel too slow.",
+  "first": "Play five matches with the best boot and five with none. Say if you can feel it."
+ },
+ "U12": {
+  "said": "Harry, 30 Sep 2026: \"Sports car for 5k, like what is a level one sports car?\" Mikey, 29 Sep: \"the level five should be an incredible amount\".",
+  "good": "Every level has its own real name. What you own adds to fame. The top item costs exactly 10 million, so there is a clear end goal.",
+  "bad": "Beyond fame, and so sponsor slots, the notes list no effect. Items wear out, which may feel like a punishment for something that only adds fame.",
+  "first": "Decide one thing each group should do besides fame. Homes already pick your 3D house; use that as the model."
+ },
+ "U13": {
+  "said": "Harry, 12 Oct 2026: \"in the 2D shop … everything's a really bad version of the model.\" The fix (stills from the 3D models) was decided the same day.",
+  "good": "The pictures now match the 3D shop's own models, so the two shops agree. The old pictures can still be brought back.",
+  "bad": "Mikey's roadmap, item 10, still lists professional pictures in one style across all 155 shop levels as not started.",
+  "first": "Scroll the whole shop on a phone and mark any picture that looks wrong. Then decide if item 10 is still needed."
+ },
+ "U14": {
+  "said": "The drive is off until Harry tries it (plan, 28 Nov 2026). RUL-UI-012: driving from home to training or matchday is wanted.",
+  "good": "Seven vehicle models exist and show outside the house and in the showroom. The drive itself is built and has a test page.",
+  "bad": "With the drive off, a car is a picture and some fame. The 28 Nov audit found the car wheels are fused to the body and one model is over the size limit.",
+  "first": "Harry tries the drive on its test page and says yes or no. The car question follows from that."
+ },
+ "U15": {
+  "said": "FACT-UI-011: the 3D house is decided as New. Nothing found on the price steps between homes.",
+  "good": "Your home really changes where you live in 3D, so buying one has a visible result. Home gyms are planned per home.",
+  "bad": "The 28 Nov unlock plan says a fast riser gets about 8 new things in one week when the money jumps. Homes are part of that jump.",
+  "first": "List each home with its price and how many weeks of wage it costs in each league."
+ },
+ "U16": {
+  "said": "Leo, 24 Oct 2026: \"i wanna try the stuff out now without affecting game\". So his update, celebrations included, is off by default on every device.",
+  "good": "The celebration run is built, can be skipped with a tap, and also shows in goal videos. It was approved as a plan on 22 Oct.",
+  "bad": "A player can spend money on a celebration and never see it, because only admins can turn the switch on.",
+  "first": "Turn Leo's switch on, score a goal and judge the celebration. Then decide: on for everyone, or stop selling celebrations."
+ },
+ "U17": {
+  "said": "The owners, 21 Sep 2026: \"You shouldn't even get any fame from playing football… the only way is if you were by far the best player of all time.\"",
+  "good": "Capped at 100 with six named levels. Earned fame and owned fame are kept apart, so a worn-out item never eats what you won.",
+  "bad": "A great player at a small club stays Unknown. Scandals raise fame, which a new player may find odd. The 21 Sep call has not been looked at again.",
+  "first": "Check the fame level of a top scorer after two seasons with no trophy. Say if it feels right."
+ },
+ "U18": {
+  "said": "The owners, 21 Sep 2026: \"it's a lot easier for the user if reputation is just one number that goes up and down.\" RUL-UI-011 puts it in the Owner app.",
+  "good": "One number from 0 to 100 with clear steps at 30, 60 and 90. A new career starts at zero (Harry, 1 Oct 2026).",
+  "bad": "Only the ownership side reads it. Mikey's roadmap says that side was built in one sitting, never played on a screen, and needs a proper revamp.",
+  "first": "Leave it until the Owner rebuild (N26). Decide then whether anything in normal play should read it."
+ },
+ "U19": {
+  "said": "Mikey's roadmap lists sponsors as revamped (v0.8). Item 3 still asks for a money check now that sponsors pay a weekly fee.",
+  "good": "Each deal has a fee, a target and a renewal. Slots are tied to fame, so fame has a real use.",
+  "bad": "Fee sizes over a career are not measured in the notes. A long idea bank of more sponsor types is written but not built.",
+  "first": "In the same test career as U9, note sponsor income against wage at seasons 1, 3 and 5."
+ },
+ "U20": {
+  "said": "Mikey's roadmap, item 12, on Ownership and Power & Politics: \"Built in one sitting and never played on a screen; needs a proper revamp.\"",
+  "good": "Likely: the Ownership and Rule Book screens do read the governing bodies, so the code is connected. It needs reputation 90 or more to stand.",
+  "bad": "Likely: almost no player will ever reach it. Nobody has seen the president screen work in a real career.",
+  "first": "Use the dev tools to set reputation to the top, then look for the president option on the Ownership screen."
+ },
+ "U21": {
+  "said": "Harry, 7 Oct 2026: \"we are DEFINITELY going to have paid items … ideally everything is safe.\" The wallet tables were run on 20 Oct by Mikey.",
+  "good": "Gems and paid items live only in the database and cannot be faked from a browser. Every gem change is kept in a record that is never edited.",
+  "bad": "No payment provider was found, so nobody can buy gems. No list of what would be sold was found.",
+  "first": "Decide if anything is sold at launch. If yes, write the first five paid items and pick a payment provider."
+ },
+ "U22": {
+  "said": "Mikey's roadmap, item 4: \"Achievements and records filled out.\" Their points are set in the XP Book. Some achievements were cut on 3 Nov 2026.",
+  "good": "Each one is checked once and kept for good. Four tiers and ten groups. The list was filled out on 11 Oct 2026.",
+  "bad": "The roadmap says the list should keep growing. Cut achievements still pay their old amount, which may confuse the points.",
+  "first": "Read the full list in the XP Book once. Same check as N6."
+ },
+ "U23": {
+  "said": "The code note says the list is short and hand-picked, with more meant to be added. Nine Hall of Fame records from retired careers also exist.",
+  "good": "The numbers are real Premier League records, so beating one means something. Your best season is remembered across seasons.",
+  "bad": "A season below the Premier League counts for nothing. A player may spend four seasons with an empty Records page.",
+  "first": "Decide if each league gets its own records, or if lower-league players see a different page."
+ },
+ "U24": {
+  "said": "Harry, 6 Oct 2026: \"the current ones with letters suck.\" 7 Oct: \"Not every single badge needs a symbol, and use the data, not Mikey.\"",
+  "good": "All 248 clubs have a drawn badge in their own colours. An admin page shows every one with a symbol pick per club. No real crest is copied.",
+  "bad": "130 clubs have only a ball or star. The professional version, step 5 of the plan, is marked later.",
+  "first": "Open the badges admin page and flag any badge that looks wrong for a club you know."
+ },
+ "U25": {
+  "said": "Harry, 6 Oct 2026: \"all 3 choices for manager\". The plan file then says the three choices were built on 7 Oct 2026.",
+  "good": "The plan file says: three cards (penalties, office talk, extra session), same cost, one points scale, and the office talk has a test.",
+  "bad": "The checklist says not built but the plan file says built. One of them is wrong. Mikey's review of the relationship games is still listed as waiting.",
+  "first": "Open Relations, then the manager, in the game. See if three cards show. Then fix whichever note is wrong."
+ },
+ "U26": {
+  "said": "Nothing found in the notes.",
+  "good": "The rule is clear and in one place. The 15 appearances count at this club only, so a new signing cannot get the armband on day one.",
+  "bad": "It also needs a good overall. Bars move slowly since the 4 Oct relationships change, so 78 with the team may take very long. Not measured.",
+  "first": "Check in a test career which season the armband first arrives."
+ },
+ "U27": {
+  "said": "Mikey's roadmap, item 8: \"A huge job: it was never properly added. Call-ups and caps exist; nothing else.\"",
+  "good": "A first slice is built: four breaks a season on real dates, and the national manager picks a squad each time. Every nation has its real kit.",
+  "bad": "Likely: what happens after a call-up is still thin. The roadmap calls the whole international career a huge job near the end of the base game.",
+  "first": "Play to the first break and see what a call-up gives you. Same as O10."
+ },
+ "U28": {
+  "said": "Mikey, 4 Oct 2026: \"take injuries out of the game right now.\" Harry on the gym, 28 Nov 2026: \"slow lasting gains are probably the best\".",
+  "good": "All three are built and can be switched back on. An injuries plan (22 Oct) waits for Mikey's yes or no. The gym's effects are small and capped.",
+  "bad": "Players can use a gym that changes nothing. The gym's third effect was designed around injuries, which are off.",
+  "first": "Answer the injuries plan first, with letters like 1a yes. The gym and horse decisions follow from it."
+ },
+ "U29": {
+  "said": "The owners, on money: \"If you take 4 or 5 seasons to get there, then it starts just exploding.\" Harry, 28 Nov 2026, wants the unlock flow well planned.",
+  "good": "Two partial plans exist: the economy's one money curve, and the 28 Nov unlock plan with a pace of one new thing every 4 matches in season 1.",
+  "bad": "Neither says what a player should own, earn and be rated at season 1, season 5 and the end. Prices, rewards and unlocks each use their own rule.",
+  "first": "Write one page with three columns (season 1, season 5, the end) and four rows: league, wage, star rating, best thing owned."
+ },
+ "W1": {
+  "said": "FACT-UI-022 and FACT-UI-023. Leo, 24 Nov 2026: \"the home screen, that's perfect. Across all pages we want a consistent theme\".",
+  "good": "Three looks are built on a test page. The whole-site plan lists 10 faults and has pictures in patch notes 0.143.",
+  "bad": "Harry has not picked a look. Five decisions in the site plan are open. The beta sign-up box needs a database change that is not run.",
+  "first": "Harry opens the test page on his phone and picks a, b or c."
+ },
+ "W2": {
+  "said": "Mikey, 17 Nov 2026: \"make the rankings mode unavailable right now ... I don't want you to delete anything.\"",
+  "good": "Nothing was deleted. One switch brings it all back. Admin pages still work. A tester can still see Rankings past the pause.",
+  "bad": "The pause has no end date. The site plan lists Tierlists back or removed as an open decision.",
+  "first": "Mikey and Leo say back or removed. If back, set a date."
+ },
+ "W3": {
+  "said": "The same pause note (Mikey, 17 Nov 2026) says it covers tierlists, vote rankings, blind rankings and the search.",
+  "good": "So the answer is in the code note: vote tierlists are paused too, and nothing in the database was touched.",
+  "bad": "Not seen on the live site this session. The home page and menus leave the Rankings games off, so players cannot find them.",
+  "first": "Open one vote link on the live site to confirm it shows the paused page."
+ },
+ "W4": {
+  "said": "The old to-do list says a tierlist cannot be edited after publishing. The whole mode has been paused since 17 Nov 2026.",
+  "good": "The maker itself is complete: drag and drop, picture shrinking before upload, and export as a picture.",
+  "bad": "Editing is not built, and the mode is paused, so the question may not matter. Left-over pictures in storage are also on the old list.",
+  "first": "Decide W2 first. If tierlists come back, then ask if editing is wanted."
+ },
+ "W5": {
+  "said": "Leo, 27 Nov 2026: \"carry on do em all\". On Draft: \"not loads of diff things that make drafts too different so u cant rlly compare to others.\"",
+  "good": "Daily Draft, spot ratings and three ranked boards are built behind the switch (FACT-UI-025, FACT-UI-026). Three wrong seasons were fixed for all.",
+  "bad": "Chemistry changes results, so whether it joins the Hall of Fame or gets its own board is still Leo's call. One database change is pending.",
+  "first": "Turn the New look switch on and play one Daily Draft. Then Leo decides the chemistry board."
+ },
+ "W6": {
+  "said": "Nothing found in the notes.",
+  "good": "The back end exists for rooms and for the American draft, and its first database changes are marked as run.",
+  "bad": "Nobody has recorded playing a room with two people. The old to-do list still shows online multiplayer draft as not done.",
+  "first": "Two of you join one room on two phones and play it to the end."
+ },
+ "W7": {
+  "said": "Nothing found in the notes.",
+  "good": "It is marked as a dev page and hidden from search engines, so players will not land on it by accident.",
+  "bad": "Nobody owns it and no note says what it is for.",
+  "first": "Open it once. If none of the three of you wants it, delete it in the test-page clean-up."
+ },
+ "W8": {
+  "said": "Leo, 27 Nov 2026: today's puzzle first, a streak and a Share button, all behind the New look switch (FACT-UI-025).",
+  "good": "The daily game is live. The streak is built and counts the days whose daily grid you finished.",
+  "bad": "The streak is kept on one device only, so it is lost on a new phone. It waits on Leo saying go.",
+  "first": "Turn the switch on, finish today's grid and look at the streak. Then say go or not."
+ },
+ "W9": {
+  "said": "Leo's fault list, 24 Nov 2026: the same list showed every day. That and repeated titles are fixed. Topics and bests wait behind the switch.",
+  "good": "The daily list now changes. Repeated titles are fixed for everyone. Share and personal bests are built.",
+  "bad": "Ten-A-Ball daily is one of the five open decisions in the site plan. No note says who writes new questions.",
+  "first": "Play it three days running and note any repeated or stale question."
+ },
+ "W10": {
+  "said": "Harry, 5 Oct 2026 (tester access): the page is for admins and testers. It only plays the game and saves nothing anyone else sees.",
+  "good": "It is built and safe: nothing it does reaches other players.",
+  "bad": "Normal players cannot open it. No note says if it is meant to go public.",
+  "first": "Open it once and decide: make it public, keep it for testers, or remove it."
+ },
+ "W11": {
+  "said": "A 15 Oct 2026 plan asked if it is still live. The answer written there: \"Manager mode is not a live game → treat as an old test in the test-page pass\".",
+  "good": "The question has already been answered once, so this may be quick.",
+  "bad": "The project notes still list manager mode as a feature of the site. That is out of date.",
+  "first": "Confirm the 15 Oct answer still stands. If yes, strike manager mode from the feature list."
+ },
+ "W12": {
+  "said": "Harry, 1 Dec 2026: \"Can TikTok take a Sunday league club to the Premier League? The most-liked comment makes every decision.\"",
+  "good": "The 1 Dec handoff says the page is live and its tables were run on the live database that day. Matches use the game's own sim.",
+  "bad": "That disagrees with this checklist. Two Discord settings are still needed. The 3D version Harry asked for is not started.",
+  "first": "Open the Fans FC page on the live site. If it no longer says Coming soon, update this item."
+ },
+ "W13": {
+  "said": "Mikey, 8 Oct 2026: every men's winner from 1956 to 2025 is saved, from one source only, for a future game mode.",
+  "good": "The data is complete and has its own read-me and a page.",
+  "bad": "No game, no page and no design. Nobody has said what the mode would be.",
+  "first": "Decide in one line what the game is (guess the year, higher or lower). If no idea, park it."
+ },
+ "W14": {
+  "said": "Nothing found in the notes.",
+  "good": "Sign-in, username, profile and objectives are all built and live.",
+  "bad": "Likely: nobody has walked through it as a brand-new person for a long time.",
+  "first": "Sign up with a fresh Google account on a phone and note every confusing step."
+ },
+ "W15": {
+  "said": "Harry, 25 Oct 2026: \"custom landing pages and custom accounts straight from TikTok/Instagram ads\". On the name typed in: \"always let them have it\".",
+  "good": "A landing page makes a guest account and drops the player straight into a ready-made career. Adding a campaign is one entry.",
+  "bad": "It only works while a site setting is on, and the live value was not seen. A guest counts as signed out for the beta queue.",
+  "first": "Check the setting in Vercel. Then open one landing page on a phone as a stranger would."
+ },
+ "W16": {
+  "said": "Harry, 28 Nov 2026, the closed beta plan. Only the career game is ever locked: \"the small games keep bringing people in\".",
+  "good": "Four modes on one switch. Admins and testers always pass. If a table is missing, pages say opens soon and nothing breaks.",
+  "bad": "Whether the queue and code tables are run is unknown. The invite email needs its own key. The beta sign-up box change is not run.",
+  "first": "Open Admin, Launch and read the mode. Then check the beta tables with Harry."
+ },
+ "W17": {
+  "said": "Nothing found in the notes.",
+  "good": "Codes are six characters with no look-alike letters. A guessed code still needs a signed-in account and only gives tester tools.",
+  "bad": "Nothing found.",
+  "first": "Nothing to do. Make one fresh link only if a new tester joins."
+ },
+ "W18": {
+  "said": "Leo, 19 Nov 2026: \"the best possible discord … most importantly just so the number of ppl who play the game increase.\" FACT-KIB-014.",
+  "good": "A script builds the whole server: 10 roles and 21 channels. Join buttons show only once the invite setting is set. Bots never ping everyone.",
+  "bad": "It is a plan and kit until the settings are in Vercel. The 1 Dec Fans FC handoff says two more Discord settings are still missing.",
+  "first": "Check the Discord settings in Vercel, then press a Join button on the live site."
+ },
+ "W19": {
+  "said": "RUL-TEAM-028 sets what every note must carry. RUL-TEAM-021: in Mikey's chats, only when he says create patch notes.",
+  "good": "Built and in daily use. A rules check runs on every note. Notes ship on their own, ahead of the feature.",
+  "bad": "The notes folder must stay under a size cap, so pictures and clips need squeezing first (PRO-TEAM-009).",
+  "first": "Nothing to do."
+ },
+ "W20": {
+  "said": "Harry, 13 Nov 2026: \"still no claude bots in admin\" and \"use API credits up to a certain limit, maybe like 20 pounds\". FACT-TEAM-007.",
+  "good": "Nine bots. The AI ones only answer and can change nothing. They stop at 20 pounds a calendar month.",
+  "bad": "The AI bots and phone notifications stay off until their keys are set in Vercel.",
+  "first": "Decide yes or no on the AI bots. If yes, set the key in Vercel and @ one bot to test."
+ },
+ "W21": {
+  "said": "FACT-KIB-013 and FACT-KIB-018. Harry asked for the marketing area on 21 Oct 2026. YouTube posts stay private until Google approves.",
+  "good": "One tool posts to Instagram, Facebook and YouTube now or at a set time, and reads views, likes and comments.",
+  "bad": "TikTok is not in it, yet the audience note names TikTok first (FACT-KIB-002). Facebook is still by hand on a profile.",
+  "first": "List which accounts are connected today. Then check where the Google approval stands."
+ },
+ "W22": {
+  "said": "Harry, 21 Oct 2026: \"have ALL admin pages been updated with any updates needed also?\" The audit that followed says not every page was opened.",
+  "good": "One list holds every admin page with an owner. Every page has the eye button that explains each button.",
+  "bad": "No full pass has been done. Likely: some pages are dead. Dozens of test pages also exist beside the admin ones.",
+  "first": "Split the list by owner. Each of you opens your own pages and marks keep or delete."
+ },
+ "W23": {
+  "said": "FACT-DAT-007: Google Analytics and PostHog load only after Accept in the cookie box. Mikey asked for the cookie box on 27 Oct 2026.",
+  "good": "It follows the UK rule: nothing that tracks loads until a visitor says yes. A player can choose again on the legal page.",
+  "bad": "Anyone who taps No thanks is invisible, so numbers undercount. No note says anyone reads the numbers.",
+  "first": "Pick three numbers to look at each week: new players, matches played, players back the next day."
+ },
+ "W24": {
+  "said": "The project notes list it as pending: the account link is right, but no project exists, so error reports are off on purpose.",
+  "good": "The wiring is done. It needs one project made and one setting added in Vercel. Nothing is broken meanwhile.",
+  "bad": "Today a player's crash is seen by nobody unless they report it.",
+  "first": "Create the project in Sentry, set the one setting in Vercel, then cause a test error to see it arrive."
+ },
+ "W25": {
+  "said": "FACT-DAT-011, FACT-DAT-016 and FACT-DAT-003 (casino: do not run). RUL-DAT-001: the changes go out as one page with a Copy all button.",
+  "good": "Features do not break while a change is missing: they say soon or allow everything. Claude can now check the live database (FACT-DAT-006).",
+  "bad": "The list is in several notes and some are out of date. The 1 Dec handoff says the Fans FC tables are already run.",
+  "first": "Ask Claude to read the live database and make one true list of run and not run. Then go through it with Harry."
+ },
+ "W26": {
+  "said": "FACT-DAT-010: every night at 03:00 UK the key tables are copied to storage. 14 nightly and 8 Sunday copies are kept.",
+  "good": "Built, with plain restore steps written down. A restore goes into a copy of the table, never over the live one.",
+  "bad": "It needs a secret set, and nobody has recorded seeing last night's copy. A restore has not been practised.",
+  "first": "Look in the backups folder for yesterday's date. Then try one restore of a small table."
+ },
+ "W27": {
+  "said": "Harry, 12 Nov 2026: \"on web on mobile it pushes you to download it as an app\". The install button was built for that.",
+  "good": "Android opens the browser's own install box. iPhone shows the two steps, since no site may open that box.",
+  "bad": "The game does not work offline when installed this way. The separate phone app covers offline.",
+  "first": "Decide if the real phone app (W28) replaces this. If yes, the install button only needs to stay as it is."
+ },
+ "W28": {
+  "said": "Mikey, 5 Nov 2026: the app is only the career game, \"completely, perfectly playable offline\". FACT-UI-019.",
+  "good": "A separate build, so the website carries none of it. The casino is hidden in the app. Mikey has a checklist page for it.",
+  "bad": "New player data reaches the app only in a new app version. The home page shows the stores as Coming soon. No store date was found.",
+  "first": "Open Mikey's app checklist and write the store dates on it."
+ },
+ "W29": {
+  "said": "The old to-do list still has share pictures for shared tierlists as not done. Nothing found on share pictures for careers.",
+  "good": "The site map and page titles are built. Retired careers can already be shared by a short code.",
+  "bad": "A shared link shows no picture made for that page. That matters most for retired career links.",
+  "first": "Paste a retired career link into a chat app and look at the preview. Decide if it needs a picture."
+ },
+ "W30": {
+  "said": "Asked for by Mikey, 26 Nov 2026: one person or a bot hammering the site could use up the free plan's server time and pause it for everyone.",
+  "good": "Limits sit far above real play. Accounts are counted on their own, so a school on one address still fits. Its own fault never blocks players.",
+  "bad": "Until the database change is run it allows everything. The site is on the free plan (FACT-DAT-014), so the risk is real.",
+  "first": "Run the rate limits database change with Harry's yes, well before any advert goes out."
+ },
+ "W31": {
+  "said": "Mikey asked for the cookie box on 27 Oct 2026, before the release. The casino stays on the phone and is hidden in the phone app.",
+  "good": "Privacy, terms and cookies exist. The beta emails follow the UK rule on service emails against marketing emails.",
+  "bad": "The legal page was searched and has no words about gambling or the casino. No note records a full read of it.",
+  "first": "Read the legal page aloud once together. Then decide what must be said about the casino."
+ },
+ "W32": {
+  "said": "Harry, 21 Oct 2026: credits in \"Settings + public /credits\". Both read one list, so they can never disagree.",
+  "good": "One list feeds both the Settings screen and the public page. 3D model packs have their own licence files.",
+  "bad": "Nobody has checked that every free sound, model and data set is on the list. Paid voice and picture tools need a look too.",
+  "first": "Read the credits page beside the list of 3D packs and sound sources. Add what is missing."
+ },
+ "W33": {
+  "said": "Mikey, 21 Oct 2026: game music is a toggle, off by default. His reference files must never go in the game's files.",
+  "good": "11 original tracks, with rules for which plays on which screen and in a match. It has a test. Every sound can be swapped on the Sound Board.",
+  "bad": "Most players will never hear the music, because it is off and sits inside Settings.",
+  "first": "Play one match with music on. Then decide: on by default, or ask once on first run."
+ },
+ "W34": {
+  "said": "RUL-UI-014: any change to the site's look must pass the readability check on every public page, light and dark, phone and computer.",
+  "good": "Reduced motion is respected. A colour contrast check exists for the public pages.",
+  "bad": "The check covers the site, not the career game. No note covers text size or one-hand play.",
+  "first": "Play ten minutes one-handed on a small phone and list what you cannot reach or read."
+ },
+ "W35": {
+  "said": "The project notes keep this list under future work. It dates from the tierlist site, before the career game became the main thing.",
+  "good": "It is short, and each line is one clear idea.",
+  "bad": "Several lines belong to paused modes. Others, like more sponsor types, now live in their own idea files. Google Ads has no plan.",
+  "first": "Go down the list once and mark each line keep, move or cut."
+ }
+}

@@ -1,142 +1,822 @@
 [
- {"key":"S","title":"Cut scenes","note":"How they work: every new cut scene is a written script (place, people, props, timeline) played by one 'director'. Scripts are hand-made or generated from a game moment. Big fact: none of the generated scenes is wired into the game yet. What plays in the game today is older one-off scenes.","items":[
-  {"name":"The cut-scene system itself","what":"One director plays any script, in any art style. A generator turns a game moment (signed, scored, retired) into a scene using story beats and camera rules. Same moment, same scene every time.","state":"half","check":"Decide which moments get a scene in the game first."},
-  {"name":"Nothing generated is wired in","what":"All 18 kinds of game moment are marked 'not wired'. Generated scenes only play on test pages.","state":"off","check":"Biggest cut-scene decision: wire them in, one by one."},
-  {"name":"Hand-made benchmark scenes (7)","what":"Contract signing, goal celebration, trophy lift, walk-out, press conference, The Icon (a mentor), farewell. Test pages only. The walk-out's stills are used as a match loading screen.","state":"off","check":"Watch all seven. Which are good enough to use?"},
-  {"name":"Signed","what":"Generated scene for your first contract or any move. The game uses the older 3D signing instead.","state":"off","check":"Replace the old signing or keep it?"},
-  {"name":"Scored","what":"Generated scene for a goal that matters.","state":"off","check":"When should it play?"},
-  {"name":"Won a trophy","what":"On the pitch, or on the awards stage for the Golden Ball and Golden Boot. The game shows drawn trophy screens instead.","state":"off","check":"Wire in for cup and league wins?"},
-  {"name":"Promoted","what":"Reuses the trophy lift.","state":"off","check":"Needs its own scene?"},
-  {"name":"Debut","what":"Today the game shows nothing special on your debut.","state":"off","check":"Wire in."},
-  {"name":"Walk-out before a final or derby","what":"Generated tunnel and walk-out.","state":"off","check":"Wire in."},
-  {"name":"Rivalry stare-down","what":"Generated.","state":"off","check":"Wanted?"},
-  {"name":"Press conference scene","what":"Generated. The game's drawn press screen is also never triggered.","state":"off","check":"Decide with press conferences (N20)."},
-  {"name":"Award presenter scene","what":"Generated.","state":"off","check":"Use for monthly and season awards?"},
-  {"name":"Airport arrival with your agent","what":"Generated.","state":"off","check":"Use on transfers?"},
-  {"name":"Injured","what":"Generated, but injuries are switched off.","state":"off","check":"Waits on injuries."},
-  {"name":"Dropped","what":"Generated. Today the game uses the manager's 3D office.","state":"off","check":"Keep the office?"},
-  {"name":"Manager sacked","what":"Generated. Today only a news post appears.","state":"off","check":"Wanted?"},
-  {"name":"Transfer request","what":"Generated, but the game has no transfer requests.","state":"off","check":"Waits on a transfer-request feature."},
-  {"name":"Record broken","what":"Generated. Today a pop-up appears.","state":"off","check":"Wanted?"},
-  {"name":"Retired","what":"Generated farewell in the stadium. The game uses the older guard of honour and ovation.","state":"off","check":"Which is better?"},
-  {"name":"Mentor advice","what":"Generated, but there are no mentors in the game.","state":"off","check":"Do we want mentors?"},
-  {"name":"Relegated","what":"Has no story of its own; it borrows the press-conference plan.","state":"half","check":"Write its own scene."},
-  {"name":"Story cut scenes: sixteen everyday scenes","what":"Driving on the phone, the car park, dressing room, sofa, canteen, pub, tunnel, physio room, doorstep, kit room, touchline, park, a handshake and more. All built. They belong to life stories, which are off.","state":"off","check":"Wait on the life-stories decision (N19)."},
-  {"name":"Story milestone scenes","what":"The anthem at a first cap, the legend's handshake, your number retired, the testimonial walk-out, the guard of honour. Built, test pages only.","state":"off","check":"Use any outside life stories?"},
-  {"name":"Open-top bus","what":"The bus is parked and drives nowhere, one street, a simple crowd.","state":"half","check":"Finish or drop."},
-  {"name":"Statue unveiling","what":"A simple bronze figure, not your body. No stadium front.","state":"half","check":"Finish or drop."},
-  {"name":"Transition clips","what":"Garden to your car, out of the car at training, garden to your front door. Off by default.","state":"off","check":"Turn on, or too slow?"},
-  {"name":"Story talks in 3D","what":"Face-to-face talks that can lead into a cut scene. Off because stories are off.","state":"off","check":"Waits on life stories."},
-  {"name":"Older one-off scenes still in the game","what":"The 3D signing, the manager's office, Golden Ball night, the guard of honour and ovation. These are not on the new system.","state":"in","check":"Move each to the new system, or leave?"},
-  {"name":"Goal celebration run","what":"Your run to the corner after a goal. Behind Leo's switch, so off.","state":"off","check":"Turn on?"},
-  {"name":"Highlight comedy inserts","what":"Short gags for highlight videos. Test page only.","state":"off","check":"Marketing only, or in the game?"},
-  {"name":"Drawn animations","what":"Boot coming out of its box, the drawn signing for phones without 3D, the vote ceremony, the cup draw reveal.","state":"in","check":"Is the vote ceremony ever reached?"},
-  {"name":"Scenes saved from the Scene generator","what":"Edits are saved and reach the game only once approved. We could not tell whether any have been kept.","state":"unknown","check":"Open the Scene generator and look."}
- ]},
- {"key":"T","title":"3D","note":"How it works: every 3D place is its own scene with one shared set of people, one look ('Look H') and quality levels that drop on weaker phones. When 3D cannot run, a drawn version shows instead. Review places first, then people, then phone speed.","items":[
-  {"name":"3D signing with the manager","what":"After the trial and at every transfer. The 3D Area page still calls it 'Prototype'.","state":"in","check":"Is it final quality?"},
-  {"name":"Manager's office","what":"Contract talks, manager news, being dropped, the captain's armband.","state":"in","check":"Look and length of each moment."},
-  {"name":"Garden","what":"Home → Garden. The same footballer as the shop. Team-mates on the bench. A drawn garden is the fallback.","state":"in","check":"What is there to DO in the garden?"},
-  {"name":"Garden levels 2 to 5 and horse riding","what":"Built, switched off. Riding's effect on training is also off.","state":"off","check":"Turn on?"},
-  {"name":"Your house","what":"Rooms, wardrobe and mirror, trophy cabinet, cars outside, a bathroom mirror for shave and trim. The home you own sets the house.","state":"in","check":"Walk every home level."},
-  {"name":"The 3D phone","what":"An eye-blink into the phone in your hands, with the real phone screen on its glass.","state":"in","check":"Fast enough to use every time?"},
-  {"name":"Walk-around shop","what":"You only browse there; buying happens in the normal shop.","state":"half","check":"Let players buy inside the 3D shop?"},
-  {"name":"Shopping street","what":"The shop, a car showroom, a clothes shop and the barber. Marked 'phase 1'.","state":"half","check":"What is phase 2?"},
-  {"name":"Barber's","what":"Haircuts on your own head, beard, pay, the mirror. Hair grows back over time.","state":"in","check":"Every cut on every head."},
-  {"name":"3D casino","what":"Roulette, slots, blackjack and horse racing at the tables. Hidden in the phone app.","state":"in","check":"See the casino decision (N25)."},
-  {"name":"3D training drills","what":"Two Touch, Free Roam, Headers & Volleys, Wembley, Pace Sprint, Crossbar Challenge. From the garden's training gate. They use their own physics.","state":"in","check":"Play each. Which stay?"},
-  {"name":"Gym","what":"At the club and at home. It changes nothing in your career, and the screen says so.","state":"half","check":"Give it an effect or remove it."},
-  {"name":"The drive to training","what":"Your car, the street, a call on the way, then the training ground. Switched off.","state":"off","check":"Turn on?"},
-  {"name":"Training compound","what":"Car park, reception, canteen, pitches, staff. Only reached through the drive, which is off.","state":"off","check":"Goes with the drive."},
-  {"name":"Neighbourhood map","what":"Roads and houses from real English street data. Three of six area types built. Stadium and casino placed but not drawn.","state":"half","check":"Finish or park."},
-  {"name":"World kit, story places, karting","what":"People who use things (sofa, fridge, a visitor), story locations and karting. Test pages only or off with stories.","state":"off","check":"Park until life stories are decided."},
-  {"name":"The career match in 3D","what":"Off unless the player turns it on in Settings. It only draws what the 2D match decides.","state":"off","check":"Is it good enough to be a real option?"},
-  {"name":"3D dribble runs","what":"Removed on 12 Oct 2026. Dribbling is top-down.","state":"off","check":"Delete the leftover code?"},
-  {"name":"Real-goal recreations and full-match replay in 3D","what":"Test pages only. Used for marketing videos.","state":"off","check":"Marketing tool only?"},
-  {"name":"Star Pass podium","what":"Spin a reward.","state":"in","check":"Feel."},
-  {"name":"Card headshots","what":"Faces for player cards made from the 3D model.","state":"in","check":"Do they look right?"},
-  {"name":"People","what":"One skeleton for everyone, cel-shaded bodies, made-up managers and fans.","state":"in","check":"Hands, proportions, variety."},
-  {"name":"Hair, head shapes and people presets","what":"New modelled hair and head shapes exist as presets only. They are not in the game's pool of people.","state":"half","check":"Put them in the pool."},
-  {"name":"Face system","what":"Each person their own face, with emotions. Bench only. Mouths moving to sound is not done.","state":"half","check":"Bring into the game?"},
-  {"name":"Photo faces","what":"Switched off for everyone. Every head is the drawn one.","state":"off","check":"Final answer, or revisit?"},
-  {"name":"Women","what":"Three bodies (woman, older woman, girl). Test page only. Not hooked into cut scenes.","state":"half","check":"Needed for family and crowd scenes."},
-  {"name":"Kits and flags","what":"Real club colours and 211 nation kits. Only 86 of 211 nations have a drawn flag.","state":"half","check":"Draw the other 125 flags?"},
-  {"name":"Animations and motion capture","what":"The clip pipeline. Rule: no body part may pass through another.","state":"in","check":"Watch every clip for clipping."},
-  {"name":"The look ('Look H')","what":"One light and colour pass for all 3D. Fixed.","state":"in","check":"Still happy with it?"},
-  {"name":"Quality levels on phones","what":"Three levels, a governor that drops quality when slow, a frame meter. The starting table per phone is empty until we have real-phone samples.","state":"half","check":"Test on real cheap phones and fill the table."},
-  {"name":"Fallbacks when 3D cannot run","what":"A 'no 3D' notice and flat versions of the garden, casino, phone and Home player. It rebuilds itself quietly.","state":"in","check":"Test on an old phone."},
-  {"name":"Model sizes","what":"Models are packed small and a size check runs in the build. A shared model cache is built but off.","state":"in","check":"Turn the cache on?"},
-  {"name":"Fixed sizes rule","what":"Every man is 1.63 m, keeper and goal to the same scale, locked by a test.","state":"in","check":"Nothing to do."},
-  {"name":"Speed recorder","what":"Records how fast the game runs for team accounts. Its database table is not created yet.","state":"half","check":"Run the pending database change (needs Harry's yes)."},
-  {"name":"3D admin tools","what":"The Scene Editor (camera and light, Approve, Commit to game) and the Scene generator. Two 3D Area cards are ideas only: 'Boss meeting and phone unboxing' and 'Match view, Blender players'.","state":"in","check":"Build the two ideas?"},
-  {"name":"Sixty test pages","what":"Sixty /star-…-dev test pages exist. Not all were opened.","state":"unknown","check":"List them and delete the dead ones."}
- ]},
- {"key":"U","title":"Unlocks and progression","note":"How you grow from day one to retirement. Read from the rules in the code, not from playing a career.","items":[
-  {"name":"The first unlock chain","what":"Home and Training are open first. Two drills unlock League, Stats and Play. Opening the League gives the first achievement. The first game opens the Shop and Relations.","state":"in","check":"Is the order right for a new player?"},
-  {"name":"Match moves open one at a time","what":"Headers and volleys after game 3, steer at Pace 60, sprint at Pace 65, dribble after game 4. Power shot, knuckleball, skill moves and one-twos 'wait for an update'. Headers and volleys are also on the switched-off chance list.","state":"half","check":"Finish the four waiting moves. Sort out headers and volleys (see L)."},
-  {"name":"Six skills","what":"Pace, power, technique, vision, free kick, aerial. Each starts at 40.","state":"in","check":"Enough skills? No traits exist."},
-  {"name":"Training is the only way to grow a skill","what":"30 levels per skill, three tries, 1 to 3 stars. All 90 stars takes a skill to 100. Matches give no skill points.","state":"in","check":"Big design question: should matches grow you too?"},
-  {"name":"Overall rating","what":"From skills plus trophies, honours, records and career stats.","state":"in","check":"Does it feel fair?"},
-  {"name":"Star rating 1 to 100 and Star Points","what":"Points from minutes, wins, goals, assists and good ratings, times the competition (National League ×1 up to Champions League ×5). Poor runs can take it down.","state":"in","check":"Speed of climb in season 1 and season 5."},
-  {"name":"The XP Book","what":"The admin page where every points amount is set. It has its own ideas list not in the game yet.","state":"in","check":"Read the ideas list."},
-  {"name":"Star Pass rewards","what":"100 levels, a big reward every 10th. The reward for each level is still to be decided.","state":"half","check":"Same as N24."},
-  {"name":"Money and wages","what":"A week's wage is paid at the weekend game. First contract is a fixed £35 a week.","state":"in","check":"Same check as R4."},
-  {"name":"Market value","what":"From rating, age, potential and a small club tilt. It anchors contract talks.","state":"in","check":"Believable numbers?"},
-  {"name":"Boots","what":"7 boot types, 5 levels each, with stat boosts and wear.","state":"in","check":"Are boosts too strong or pointless?"},
-  {"name":"Lifestyle items","what":"About 25 items with 5 levels each: phone, console, watches, chains, motorbike, cars, jet, penthouse, stable, villa, estate, island.","state":"in","check":"What does owning them DO, beyond fame?"},
-  {"name":"Shop pictures","what":"Now stills made from the 3D shop's own models. Professional pictures in one style are still listed as not started.","state":"half","check":"Good enough, or still redo?"},
-  {"name":"Cars","what":"Your best car is driven in the drive and transition clips, which are off. So it only shows outside the house and in the showroom.","state":"half","check":"Goes with the drive decision."},
-  {"name":"Homes","what":"The home you own sets which 3D house you live in. A starter flat first.","state":"in","check":"Price steps."},
-  {"name":"Store: accessories, celebrations, wearables","what":"In the game. A bought celebration only plays behind Leo's switch.","state":"half","check":"Players can buy a celebration that never plays."},
-  {"name":"Fame, six levels","what":"Unknown, Local Name, Rising Star, National Name, Global Star, Icon. From big moments and what you own, not from playing well.","state":"in","check":"Should playing well add fame?"},
-  {"name":"Reputation","what":"Trust from the people who run football. Only used by the Owner app.","state":"half","check":"Goes with the Owner rebuild (N26)."},
-  {"name":"Sponsor slots","what":"Slots grow with fame, 1 up to 5. Weekly fee, targets, renewal.","state":"in","check":"Fee sizes over a career."},
-  {"name":"President of a governing body","what":"Code exists. Could not tell whether any screen reaches it.","state":"unknown","check":"Find or delete."},
-  {"name":"Gems and paid items","what":"Database tables and spending exist. No payment provider was found.","state":"half","check":"Are we selling anything at launch?"},
-  {"name":"Achievements","what":"Checked once each, in four tiers.","state":"in","check":"Same as N6."},
-  {"name":"Records","what":"Measured against real Premier League numbers only.","state":"half","check":"Records for lower leagues?"},
-  {"name":"Club badges","what":"Drawn for all 248 clubs, 118 with a symbol. A professional version is listed for later.","state":"in","check":"Good enough for launch?"},
-  {"name":"Relationships","what":"Manager, team and fans. Each has a small game. A plan for three manager choices is decided but not built.","state":"half","check":"Build the manager choices?"},
-  {"name":"Captaincy rule","what":"Team relationship 78+, manager 70+, good overall, 15+ appearances.","state":"in","check":"Too hard or too easy?"},
-  {"name":"International call-ups","what":"Four breaks a season, a chance-based pick.","state":"half","check":"Same as O10."},
-  {"name":"Things with no effect","what":"Gym, horse riding and injuries are all switched off, so they change nothing.","state":"off","check":"Decide each."},
-  {"name":"No plan for season 1, season 5 and the end","what":"No written plan was found of what a player should own, earn and be rated at each stage.","state":"plan","check":"Write it together. This sets every price and reward."}
- ]},
- {"key":"W","title":"Outside the career game","note":"The rest of the site, the app, and the things players never see.","items":[
-  {"name":"Homepage and All games","what":"Live. A new home sits on a test page in three looks, waiting for a pick. The whole-site look plan is not built.","state":"half","check":"Pick a look."},
-  {"name":"Rankings and Blind Rankings","what":"Paused: a 'paused' page shows in their place.","state":"off","check":"Bring back, or remove?"},
-  {"name":"Vote tierlists","what":"Could not tell whether the pause covers them.","state":"unknown","check":"Open one on the live site."},
-  {"name":"Tierlist maker","what":"Built. Editing after publishing is not built.","state":"half","check":"Still wanted?"},
-  {"name":"PL Draft","what":"Built. Daily Draft, chemistry and ranked boards sit behind the New look switch. One database change is pending.","state":"half","check":"Turn the extras on?"},
-  {"name":"Multiplayer and American draft","what":"Built. Only the back end was seen.","state":"unknown","check":"Play a room with two people."},
-  {"name":"Draft Challenge","what":"Looks like a test page.","state":"unknown","check":"Keep or delete."},
-  {"name":"Tic Tac Toe daily","what":"Built. A streak view sits behind the New look switch.","state":"in","check":"Turn the streak on?"},
-  {"name":"Ten-A-Ball (trivia)","what":"Built.","state":"in","check":"Fresh questions?"},
-  {"name":"Squad builder","what":"Built.","state":"in","check":"Quick look."},
-  {"name":"Manager mode","what":"No page was found.","state":"plan","check":"Is it still a plan?"},
-  {"name":"Fans FC","what":"Shows 'Coming soon' until its database change is run.","state":"half","check":"Run the database change (needs Harry's yes)."},
-  {"name":"Ballon d'Or winners mode","what":"Data only. No page.","state":"plan","check":"Build?"},
-  {"name":"Accounts, profile, site XP","what":"Sign-in, username, profile, objectives.","state":"in","check":"Sign up as a new person."},
-  {"name":"Guest accounts and ad landing pages","what":"Built, off unless a setting is on. The live setting was not seen.","state":"off","check":"Needed for adverts."},
-  {"name":"Closed beta","what":"Four launch modes, a queue and codes. The default is 'live'. Could not tell whether its database changes are run.","state":"unknown","check":"Check the live mode and the tables."},
-  {"name":"Tester links","what":"Built.","state":"in","check":"Nothing to do."},
-  {"name":"Discord","what":"Invite, helper bot, patch notes posting, set-up script.","state":"in","check":"Are the two settings in Vercel set?"},
-  {"name":"Patch notes","what":"Built.","state":"in","check":"Nothing to do."},
-  {"name":"Team room and bots","what":"Built. The AI bots and phone notifications each need a key set.","state":"half","check":"Set the keys or leave off."},
-  {"name":"Marketing and publishing","what":"Library, Post, Publish, Results, Studio, Uploads. YouTube posts stay private until Google approves. TikTok is not in it.","state":"half","check":"Connect accounts. Part of the marketing plan."},
-  {"name":"Admin pages","what":"About 25 admin pages. Not every one was opened.","state":"unknown","check":"Open each and delete the dead ones."},
-  {"name":"Analytics","what":"PostHog and Google Analytics, only after a player accepts cookies.","state":"in","check":"Do we look at the numbers?"},
-  {"name":"Error reporting (Sentry)","what":"Wired in but no project exists, so it does nothing.","state":"off","check":"Create the project before launch."},
-  {"name":"Pending database changes","what":"Pending: speed recorder, limits, draft records. Unknown: Fans FC, beta queue, beta codes, rate limits, site settings. Casino: do not run.","state":"half","check":"Go through the list once with Harry."},
-  {"name":"Nightly backup","what":"Built. Needs a secret set.","state":"unknown","check":"Confirm a backup exists from last night."},
-  {"name":"Install on a phone from the website","what":"Half done. No offline mode for the game.","state":"half","check":"Needed if there is a real app?"},
-  {"name":"The phone app","what":"iPhone and Android wrappers exist: offline, saves on the phone, no sign-in, no casino. Could not tell whether it is in the stores.","state":"half","check":"Store plan and dates."},
-  {"name":"Search and share pictures","what":"Site map and titles are built. Share pictures made per page are not.","state":"half","check":"Build share pictures for careers?"},
-  {"name":"Rate limiting","what":"Built on 13 routes. It allows everything until its database change is run.","state":"half","check":"Run it before launch."},
-  {"name":"Legal pages and cookie box","what":"Privacy, terms, cookies.","state":"in","check":"Read once before launch, and for gambling."},
-  {"name":"Credits","what":"Built.","state":"in","check":"Every free asset listed?"},
-  {"name":"Sound and music","what":"Sound effects, 11 original music tracks (off by default), the Sound Board.","state":"in","check":"Music on by default?"},
-  {"name":"Accessibility","what":"Reduced motion is respected. No other review has been done.","state":"plan","check":"Text size, colour contrast, one-hand play."},
-  {"name":"Old to-do list on the site","what":"Still open: mobile drag and drop for tierlists, Google Ads, Combined XI, match predictions, player ratings, homepage sort, loading skeletons, Draft traits, more sponsor types, storage clean-up.","state":"plan","check":"Keep, or cut the lot?"}
- ]}
+ {
+  "key": "S",
+  "title": "Cut scenes",
+  "note": "How they work: every new cut scene is a written script (place, people, props, timeline) played by one 'director'. Scripts are hand-made or generated from a game moment. Big fact: none of the generated scenes is wired into the game yet. What plays in the game today is older one-off scenes.",
+  "items": [
+   {
+    "name": "The cut-scene system itself",
+    "what": "One director plays any script, in any art style. A generator turns a game moment (signed, scored, retired) into a scene using story beats and camera rules. Same moment, same scene every time.",
+    "state": "half",
+    "check": "Decide which moments get a scene in the game first."
+   },
+   {
+    "name": "Nothing generated is wired in",
+    "what": "All 18 kinds of game moment are marked 'not wired'. Generated scenes only play on test pages.",
+    "state": "off",
+    "check": "Biggest cut-scene decision: wire them in, one by one."
+   },
+   {
+    "name": "Hand-made benchmark scenes (7)",
+    "what": "Contract signing, goal celebration, trophy lift, walk-out, press conference, The Icon (a mentor), farewell. Test pages only. The walk-out's stills are used as a match loading screen.",
+    "state": "off",
+    "check": "Watch all seven. Which are good enough to use?"
+   },
+   {
+    "name": "Signed",
+    "what": "Generated scene for your first contract or any move. The game uses the older 3D signing instead.",
+    "state": "off",
+    "check": "Replace the old signing or keep it?"
+   },
+   {
+    "name": "Scored",
+    "what": "Generated scene for a goal that matters.",
+    "state": "off",
+    "check": "When should it play?"
+   },
+   {
+    "name": "Won a trophy",
+    "what": "On the pitch, or on the awards stage for the Golden Ball and Golden Boot. The game shows drawn trophy screens instead.",
+    "state": "off",
+    "check": "Wire in for cup and league wins?"
+   },
+   {
+    "name": "Promoted",
+    "what": "Reuses the trophy lift.",
+    "state": "off",
+    "check": "Needs its own scene?"
+   },
+   {
+    "name": "Debut",
+    "what": "Today the game shows nothing special on your debut.",
+    "state": "off",
+    "check": "Wire in."
+   },
+   {
+    "name": "Walk-out before a final or derby",
+    "what": "Generated tunnel and walk-out.",
+    "state": "off",
+    "check": "Wire in."
+   },
+   {
+    "name": "Rivalry stare-down",
+    "what": "Generated.",
+    "state": "off",
+    "check": "Wanted?"
+   },
+   {
+    "name": "Press conference scene",
+    "what": "Generated. The game's drawn press screen is also never triggered.",
+    "state": "off",
+    "check": "Decide with press conferences (N20)."
+   },
+   {
+    "name": "Award presenter scene",
+    "what": "Generated.",
+    "state": "off",
+    "check": "Use for monthly and season awards?"
+   },
+   {
+    "name": "Airport arrival with your agent",
+    "what": "Generated.",
+    "state": "off",
+    "check": "Use on transfers?"
+   },
+   {
+    "name": "Injured",
+    "what": "Generated, but injuries are switched off.",
+    "state": "off",
+    "check": "Waits on injuries."
+   },
+   {
+    "name": "Dropped",
+    "what": "Generated. Today the game uses the manager's 3D office.",
+    "state": "off",
+    "check": "Keep the office?"
+   },
+   {
+    "name": "Manager sacked",
+    "what": "Generated. Today only a news post appears.",
+    "state": "off",
+    "check": "Wanted?"
+   },
+   {
+    "name": "Transfer request",
+    "what": "Generated, but the game has no transfer requests.",
+    "state": "off",
+    "check": "Waits on a transfer-request feature."
+   },
+   {
+    "name": "Record broken",
+    "what": "Generated. Today a pop-up appears.",
+    "state": "off",
+    "check": "Wanted?"
+   },
+   {
+    "name": "Retired",
+    "what": "Generated farewell in the stadium. The game uses the older guard of honour and ovation.",
+    "state": "off",
+    "check": "Which is better?"
+   },
+   {
+    "name": "Mentor advice",
+    "what": "Generated, but there are no mentors in the game.",
+    "state": "off",
+    "check": "Do we want mentors?"
+   },
+   {
+    "name": "Relegated",
+    "what": "Has no story of its own; it borrows the press-conference plan.",
+    "state": "half",
+    "check": "Write its own scene."
+   },
+   {
+    "name": "Story cut scenes: sixteen everyday scenes",
+    "what": "Driving on the phone, the car park, dressing room, sofa, canteen, pub, tunnel, physio room, doorstep, kit room, touchline, park, a handshake and more. All built. They belong to life stories, which are off.",
+    "state": "off",
+    "check": "Wait on the life-stories decision (N19)."
+   },
+   {
+    "name": "Story milestone scenes",
+    "what": "The anthem at a first cap, the legend's handshake, your number retired, the testimonial walk-out, the guard of honour. Built, test pages only.",
+    "state": "off",
+    "check": "Use any outside life stories?"
+   },
+   {
+    "name": "Open-top bus",
+    "what": "The bus is parked and drives nowhere, one street, a simple crowd.",
+    "state": "half",
+    "check": "Finish or drop."
+   },
+   {
+    "name": "Statue unveiling",
+    "what": "A simple bronze figure, not your body. No stadium front.",
+    "state": "half",
+    "check": "Finish or drop."
+   },
+   {
+    "name": "Transition clips",
+    "what": "Garden to your car, out of the car at training, garden to your front door. Off by default.",
+    "state": "off",
+    "check": "Turn on, or too slow?"
+   },
+   {
+    "name": "Story talks in 3D",
+    "what": "Face-to-face talks that can lead into a cut scene. Off because stories are off.",
+    "state": "off",
+    "check": "Waits on life stories."
+   },
+   {
+    "name": "Older one-off scenes still in the game",
+    "what": "The 3D signing, the manager's office, Golden Ball night, the guard of honour and ovation. These are not on the new system.",
+    "state": "in",
+    "check": "Move each to the new system, or leave?"
+   },
+   {
+    "name": "Goal celebration run",
+    "what": "Your run to the corner after a goal. Behind Leo's switch, so off.",
+    "state": "off",
+    "check": "Turn on?"
+   },
+   {
+    "name": "Highlight comedy inserts",
+    "what": "Short gags for highlight videos. Test page only.",
+    "state": "off",
+    "check": "Marketing only, or in the game?"
+   },
+   {
+    "name": "Drawn animations",
+    "what": "Boot coming out of its box, the drawn signing for phones without 3D, the vote ceremony, the cup draw reveal.",
+    "state": "in",
+    "check": "Is the vote ceremony ever reached?"
+   },
+   {
+    "name": "Scenes saved from the Scene generator",
+    "what": "Edits are saved and reach the game only once approved. We could not tell whether any have been kept.",
+    "state": "unknown",
+    "check": "Open the Scene generator and look."
+   }
+  ]
+ },
+ {
+  "key": "T",
+  "title": "3D",
+  "note": "How it works: every 3D place is its own scene with one shared set of people, one look ('Look H') and quality levels that drop on weaker phones. When 3D cannot run, a drawn version shows instead. Review places first, then people, then phone speed.",
+  "items": [
+   {
+    "name": "3D signing with the manager",
+    "what": "After the trial and at every transfer. The 3D Area page still calls it 'Prototype'.",
+    "state": "in",
+    "check": "Is it final quality?"
+   },
+   {
+    "name": "Manager's office",
+    "what": "Contract talks, manager news, being dropped, the captain's armband.",
+    "state": "in",
+    "check": "Look and length of each moment."
+   },
+   {
+    "name": "Garden",
+    "what": "Home → Garden. The same footballer as the shop. Team-mates on the bench. A drawn garden is the fallback.",
+    "state": "in",
+    "check": "What is there to DO in the garden?"
+   },
+   {
+    "name": "Garden levels 2 to 5 and horse riding",
+    "what": "Built, switched off. Riding's effect on training is also off.",
+    "state": "off",
+    "check": "Turn on?"
+   },
+   {
+    "name": "Your house",
+    "what": "Rooms, wardrobe and mirror, trophy cabinet, cars outside, a bathroom mirror for shave and trim. The home you own sets the house.",
+    "state": "in",
+    "check": "Walk every home level."
+   },
+   {
+    "name": "The 3D phone",
+    "what": "An eye-blink into the phone in your hands, with the real phone screen on its glass.",
+    "state": "in",
+    "check": "Fast enough to use every time?"
+   },
+   {
+    "name": "Walk-around shop",
+    "what": "You only browse there; buying happens in the normal shop.",
+    "state": "half",
+    "check": "Let players buy inside the 3D shop?"
+   },
+   {
+    "name": "Shopping street",
+    "what": "The shop, a car showroom, a clothes shop and the barber. Marked 'phase 1'.",
+    "state": "half",
+    "check": "What is phase 2?"
+   },
+   {
+    "name": "Barber's",
+    "what": "Haircuts on your own head, beard, pay, the mirror. Hair grows back over time.",
+    "state": "in",
+    "check": "Every cut on every head."
+   },
+   {
+    "name": "3D casino",
+    "what": "Roulette, slots, blackjack and horse racing at the tables. Hidden in the phone app.",
+    "state": "in",
+    "check": "See the casino decision (N25)."
+   },
+   {
+    "name": "3D training drills",
+    "what": "Two Touch, Free Roam, Headers & Volleys, Wembley, Pace Sprint, Crossbar Challenge. From the garden's training gate. They use their own physics.",
+    "state": "in",
+    "check": "Play each. Which stay?"
+   },
+   {
+    "name": "Gym",
+    "what": "At the club and at home. It changes nothing in your career, and the screen says so.",
+    "state": "half",
+    "check": "Give it an effect or remove it."
+   },
+   {
+    "name": "The drive to training",
+    "what": "Your car, the street, a call on the way, then the training ground. Switched off.",
+    "state": "off",
+    "check": "Turn on?"
+   },
+   {
+    "name": "Training compound",
+    "what": "Car park, reception, canteen, pitches, staff. Only reached through the drive, which is off.",
+    "state": "off",
+    "check": "Goes with the drive."
+   },
+   {
+    "name": "Neighbourhood map",
+    "what": "Roads and houses from real English street data. Three of six area types built. Stadium and casino placed but not drawn.",
+    "state": "half",
+    "check": "Finish or park."
+   },
+   {
+    "name": "World kit, story places, karting",
+    "what": "People who use things (sofa, fridge, a visitor), story locations and karting. Test pages only or off with stories.",
+    "state": "off",
+    "check": "Park until life stories are decided."
+   },
+   {
+    "name": "The career match in 3D",
+    "what": "Off unless the player turns it on in Settings. It only draws what the 2D match decides.",
+    "state": "off",
+    "check": "Is it good enough to be a real option?"
+   },
+   {
+    "name": "3D dribble runs",
+    "what": "Removed on 12 Oct 2026. Dribbling is top-down.",
+    "state": "off",
+    "check": "Delete the leftover code?"
+   },
+   {
+    "name": "Real-goal recreations and full-match replay in 3D",
+    "what": "Test pages only. Used for marketing videos.",
+    "state": "off",
+    "check": "Marketing tool only?"
+   },
+   {
+    "name": "Star Pass podium",
+    "what": "Spin a reward.",
+    "state": "in",
+    "check": "Feel."
+   },
+   {
+    "name": "Card headshots",
+    "what": "Faces for player cards made from the 3D model.",
+    "state": "in",
+    "check": "Do they look right?"
+   },
+   {
+    "name": "People",
+    "what": "One skeleton for everyone, cel-shaded bodies, made-up managers and fans.",
+    "state": "in",
+    "check": "Hands, proportions, variety."
+   },
+   {
+    "name": "Hair, head shapes and people presets",
+    "what": "New modelled hair and head shapes exist as presets only. They are not in the game's pool of people.",
+    "state": "half",
+    "check": "Put them in the pool."
+   },
+   {
+    "name": "Face system",
+    "what": "Each person their own face, with emotions. Bench only. Mouths moving to sound is not done.",
+    "state": "half",
+    "check": "Bring into the game?"
+   },
+   {
+    "name": "Photo faces",
+    "what": "Switched off for everyone. Every head is the drawn one.",
+    "state": "off",
+    "check": "Final answer, or revisit?"
+   },
+   {
+    "name": "Women",
+    "what": "Three bodies (woman, older woman, girl). Test page only. Not hooked into cut scenes.",
+    "state": "half",
+    "check": "Needed for family and crowd scenes."
+   },
+   {
+    "name": "Kits and flags",
+    "what": "Real club colours and 211 nation kits. Only 86 of 211 nations have a drawn flag.",
+    "state": "half",
+    "check": "Draw the other 125 flags?"
+   },
+   {
+    "name": "Animations and motion capture",
+    "what": "The clip pipeline. Rule: no body part may pass through another.",
+    "state": "in",
+    "check": "Watch every clip for clipping."
+   },
+   {
+    "name": "The look ('Look H')",
+    "what": "One light and colour pass for all 3D. Fixed.",
+    "state": "in",
+    "check": "Still happy with it?"
+   },
+   {
+    "name": "Quality levels on phones",
+    "what": "Three levels, a governor that drops quality when slow, a frame meter. The starting table per phone is empty until we have real-phone samples.",
+    "state": "half",
+    "check": "Test on real cheap phones and fill the table."
+   },
+   {
+    "name": "Fallbacks when 3D cannot run",
+    "what": "A 'no 3D' notice and flat versions of the garden, casino, phone and Home player. It rebuilds itself quietly.",
+    "state": "in",
+    "check": "Test on an old phone."
+   },
+   {
+    "name": "Model sizes",
+    "what": "Models are packed small and a size check runs in the build. A shared model cache is built but off.",
+    "state": "in",
+    "check": "Turn the cache on?"
+   },
+   {
+    "name": "Fixed sizes rule",
+    "what": "Every man, the keeper and the goal are locked to one scale by a test. The notes give two heights (1.63 m in the match, 1.83 m for 3D men).",
+    "state": "in",
+    "check": "Nothing to do."
+   },
+   {
+    "name": "Speed recorder",
+    "what": "Records how fast the game runs for team accounts. Samples are saved (live since 28 Nov). A second database change for the speed test's summary is still pending.",
+    "state": "half",
+    "check": "Run the pending database change (needs Harry's yes)."
+   },
+   {
+    "name": "3D admin tools",
+    "what": "The Scene Editor (camera and light, Approve, Commit to game) and the Scene generator. Two 3D Area cards are ideas only: 'Boss meeting and phone unboxing' and 'Match view, Blender players'.",
+    "state": "in",
+    "check": "Build the two ideas?"
+   },
+   {
+    "name": "Fifty-nine test pages",
+    "what": "59 /star-…-dev test pages exist (counted). Not all were opened.",
+    "state": "unknown",
+    "check": "List them and delete the dead ones."
+   }
+  ]
+ },
+ {
+  "key": "U",
+  "title": "Unlocks and progression",
+  "note": "How you grow from day one to retirement. Read from the rules in the code, not from playing a career.",
+  "items": [
+   {
+    "name": "The first unlock chain",
+    "what": "Home and Training are open first. Two drills unlock League, Stats and Play. Opening the League gives the first achievement. The first game opens the Shop and Relations.",
+    "state": "in",
+    "check": "Is the order right for a new player?"
+   },
+   {
+    "name": "Match moves open one at a time",
+    "what": "Headers and volleys after game 3, steer at Pace 60, sprint at Pace 65, dribble after game 4. Power shot, knuckleball, skill moves and one-twos 'wait for an update'. Headers and volleys are also on the switched-off chance list.",
+    "state": "half",
+    "check": "Finish the four waiting moves. Sort out headers and volleys (see L)."
+   },
+   {
+    "name": "Six skills",
+    "what": "Pace, power, technique, vision, free kick, aerial. Each starts at 40.",
+    "state": "in",
+    "check": "Enough skills? No traits exist."
+   },
+   {
+    "name": "Training is the only way to grow a skill",
+    "what": "30 levels per skill, three tries, 1 to 3 stars. All 90 stars takes a skill to 100. Matches give no skill points.",
+    "state": "in",
+    "check": "Big design question: should matches grow you too?"
+   },
+   {
+    "name": "Overall rating",
+    "what": "From skills plus trophies, honours, records and career stats.",
+    "state": "in",
+    "check": "Does it feel fair?"
+   },
+   {
+    "name": "Star rating 1 to 100 and Star Points",
+    "what": "Points from minutes, wins, goals, assists and good ratings, times the competition (National League ×1 up to Champions League ×5). Poor runs can take it down.",
+    "state": "in",
+    "check": "Speed of climb in season 1 and season 5."
+   },
+   {
+    "name": "The XP Book",
+    "what": "The admin page where every points amount is set. It has its own ideas list not in the game yet.",
+    "state": "in",
+    "check": "Read the ideas list."
+   },
+   {
+    "name": "Star Pass rewards",
+    "what": "100 levels, a big reward every 10th. The reward for each level is still to be decided.",
+    "state": "half",
+    "check": "Same as N24."
+   },
+   {
+    "name": "Money and wages",
+    "what": "A week's wage is paid at the weekend game. First contract is a fixed £35 a week.",
+    "state": "in",
+    "check": "Same check as R4."
+   },
+   {
+    "name": "Market value",
+    "what": "From rating, age, potential and a small club tilt. It anchors contract talks.",
+    "state": "in",
+    "check": "Believable numbers?"
+   },
+   {
+    "name": "Boots",
+    "what": "7 boot types, 5 levels each, with stat boosts and wear.",
+    "state": "in",
+    "check": "Are boosts too strong or pointless?"
+   },
+   {
+    "name": "Lifestyle items",
+    "what": "About 25 items with 5 levels each: phone, console, watches, chains, motorbike, cars, jet, penthouse, stable, villa, estate, island.",
+    "state": "in",
+    "check": "What does owning them DO, beyond fame?"
+   },
+   {
+    "name": "Shop pictures",
+    "what": "Now stills made from the 3D shop's own models. Professional pictures in one style are still listed as not started.",
+    "state": "half",
+    "check": "Good enough, or still redo?"
+   },
+   {
+    "name": "Cars",
+    "what": "Your best car is driven in the drive and transition clips, which are off. So it only shows outside the house and in the showroom.",
+    "state": "half",
+    "check": "Goes with the drive decision."
+   },
+   {
+    "name": "Homes",
+    "what": "The home you own sets which 3D house you live in. A starter flat first.",
+    "state": "in",
+    "check": "Price steps."
+   },
+   {
+    "name": "Store: accessories, celebrations, wearables",
+    "what": "In the game. A bought celebration only plays behind Leo's switch.",
+    "state": "half",
+    "check": "Players can buy a celebration that never plays."
+   },
+   {
+    "name": "Fame, six levels",
+    "what": "Unknown, Local Name, Rising Star, National Name, Global Star, Icon. From big moments and what you own, not from playing well.",
+    "state": "in",
+    "check": "Should playing well add fame?"
+   },
+   {
+    "name": "Reputation",
+    "what": "Trust from the people who run football. Only used by the Owner app.",
+    "state": "half",
+    "check": "Goes with the Owner rebuild (N26)."
+   },
+   {
+    "name": "Sponsor slots",
+    "what": "Slots grow with fame, 1 up to 5. Weekly fee, targets, renewal.",
+    "state": "in",
+    "check": "Fee sizes over a career."
+   },
+   {
+    "name": "President of a governing body",
+    "what": "Code exists. Could not tell whether any screen reaches it.",
+    "state": "unknown",
+    "check": "Find or delete."
+   },
+   {
+    "name": "Gems and paid items",
+    "what": "Database tables and spending exist. No payment provider was found.",
+    "state": "half",
+    "check": "Are we selling anything at launch?"
+   },
+   {
+    "name": "Achievements",
+    "what": "Checked once each, in four tiers.",
+    "state": "in",
+    "check": "Same as N6."
+   },
+   {
+    "name": "Records",
+    "what": "Measured against real Premier League numbers only.",
+    "state": "half",
+    "check": "Records for lower leagues?"
+   },
+   {
+    "name": "Club badges",
+    "what": "Drawn for all 248 clubs, 118 with a symbol. A professional version is listed for later.",
+    "state": "in",
+    "check": "Good enough for launch?"
+   },
+   {
+    "name": "Relationships",
+    "what": "Manager, team and fans. Each has a small game. A plan for three manager choices is decided but not built.",
+    "state": "half",
+    "check": "Build the manager choices?"
+   },
+   {
+    "name": "Captaincy rule",
+    "what": "Team relationship 78+, manager 70+, good overall, 15+ appearances.",
+    "state": "in",
+    "check": "Too hard or too easy?"
+   },
+   {
+    "name": "International call-ups",
+    "what": "Four breaks a season, a chance-based pick.",
+    "state": "half",
+    "check": "Same as O10."
+   },
+   {
+    "name": "Things with no effect",
+    "what": "Gym, horse riding and injuries are all switched off, so they change nothing.",
+    "state": "off",
+    "check": "Decide each."
+   },
+   {
+    "name": "No plan for season 1, season 5 and the end",
+    "what": "No written plan was found of what a player should own, earn and be rated at each stage.",
+    "state": "plan",
+    "check": "Write it together. This sets every price and reward."
+   }
+  ]
+ },
+ {
+  "key": "W",
+  "title": "Outside the career game",
+  "note": "The rest of the site, the app, and the things players never see.",
+  "items": [
+   {
+    "name": "Homepage and All games",
+    "what": "Live. A new home sits on a test page in three looks, waiting for a pick. The whole-site look plan is not built.",
+    "state": "half",
+    "check": "Pick a look."
+   },
+   {
+    "name": "Rankings and Blind Rankings",
+    "what": "Paused: a 'paused' page shows in their place.",
+    "state": "off",
+    "check": "Bring back, or remove?"
+   },
+   {
+    "name": "Vote tierlists",
+    "what": "Could not tell whether the pause covers them.",
+    "state": "unknown",
+    "check": "Open one on the live site."
+   },
+   {
+    "name": "Tierlist maker",
+    "what": "Built. Editing after publishing is not built.",
+    "state": "half",
+    "check": "Still wanted?"
+   },
+   {
+    "name": "PL Draft",
+    "what": "Built. Daily Draft, chemistry and ranked boards sit behind the New look switch. One database change is pending.",
+    "state": "half",
+    "check": "Turn the extras on?"
+   },
+   {
+    "name": "Multiplayer and American draft",
+    "what": "Built. Only the back end was seen.",
+    "state": "unknown",
+    "check": "Play a room with two people."
+   },
+   {
+    "name": "Draft Challenge",
+    "what": "Looks like a test page.",
+    "state": "unknown",
+    "check": "Keep or delete."
+   },
+   {
+    "name": "Tic Tac Toe daily",
+    "what": "Built. A streak view sits behind the New look switch.",
+    "state": "in",
+    "check": "Turn the streak on?"
+   },
+   {
+    "name": "Ten-A-Ball (trivia)",
+    "what": "Built.",
+    "state": "in",
+    "check": "Fresh questions?"
+   },
+   {
+    "name": "Squad builder",
+    "what": "Built.",
+    "state": "in",
+    "check": "Quick look."
+   },
+   {
+    "name": "Manager mode",
+    "what": "No page was found.",
+    "state": "plan",
+    "check": "Is it still a plan?"
+   },
+   {
+    "name": "Fans FC",
+    "what": "Shows 'Coming soon' until its database change is run.",
+    "state": "half",
+    "check": "Run the database change (needs Harry's yes)."
+   },
+   {
+    "name": "Ballon d'Or winners mode",
+    "what": "Data only. No page.",
+    "state": "plan",
+    "check": "Build?"
+   },
+   {
+    "name": "Accounts, profile, site XP",
+    "what": "Sign-in, username, profile, objectives.",
+    "state": "in",
+    "check": "Sign up as a new person."
+   },
+   {
+    "name": "Guest accounts and ad landing pages",
+    "what": "Built, off unless a setting is on. The live setting was not seen.",
+    "state": "off",
+    "check": "Needed for adverts."
+   },
+   {
+    "name": "Closed beta",
+    "what": "Four launch modes, a queue and codes. The default is 'live'. Could not tell whether its database changes are run.",
+    "state": "unknown",
+    "check": "Check the live mode and the tables."
+   },
+   {
+    "name": "Tester links",
+    "what": "Built.",
+    "state": "in",
+    "check": "Nothing to do."
+   },
+   {
+    "name": "Discord",
+    "what": "Invite, helper bot, patch notes posting, set-up script.",
+    "state": "in",
+    "check": "Are the two settings in Vercel set?"
+   },
+   {
+    "name": "Patch notes",
+    "what": "Built.",
+    "state": "in",
+    "check": "Nothing to do."
+   },
+   {
+    "name": "Team room and bots",
+    "what": "Built. The AI bots and phone notifications each need a key set.",
+    "state": "half",
+    "check": "Set the keys or leave off."
+   },
+   {
+    "name": "Marketing and publishing",
+    "what": "Library, Post, Publish, Results, Studio, Uploads. YouTube posts stay private until Google approves. TikTok is not in it.",
+    "state": "half",
+    "check": "Connect accounts. Part of the marketing plan."
+   },
+   {
+    "name": "Admin pages",
+    "what": "About 25 admin pages. Not every one was opened.",
+    "state": "unknown",
+    "check": "Open each and delete the dead ones."
+   },
+   {
+    "name": "Analytics",
+    "what": "PostHog and Google Analytics, only after a player accepts cookies.",
+    "state": "in",
+    "check": "Do we look at the numbers?"
+   },
+   {
+    "name": "Error reporting (Sentry)",
+    "what": "Wired in but no project exists, so it does nothing.",
+    "state": "off",
+    "check": "Create the project before launch."
+   },
+   {
+    "name": "Pending database changes",
+    "what": "Pending: speed recorder, limits, draft records. Unknown: Fans FC, beta queue, beta codes, rate limits, site settings. Casino: do not run.",
+    "state": "half",
+    "check": "Go through the list once with Harry."
+   },
+   {
+    "name": "Nightly backup",
+    "what": "Built. Needs a secret set.",
+    "state": "unknown",
+    "check": "Confirm a backup exists from last night."
+   },
+   {
+    "name": "Install on a phone from the website",
+    "what": "Half done. No offline mode for the game.",
+    "state": "half",
+    "check": "Needed if there is a real app?"
+   },
+   {
+    "name": "The phone app",
+    "what": "iPhone and Android wrappers exist: offline, saves on the phone, no sign-in, no casino. Could not tell whether it is in the stores.",
+    "state": "half",
+    "check": "Store plan and dates."
+   },
+   {
+    "name": "Search and share pictures",
+    "what": "Site map and titles are built. Share pictures made per page are not.",
+    "state": "half",
+    "check": "Build share pictures for careers?"
+   },
+   {
+    "name": "Rate limiting",
+    "what": "Built on 13 routes. It allows everything until its database change is run.",
+    "state": "half",
+    "check": "Run it before launch."
+   },
+   {
+    "name": "Legal pages and cookie box",
+    "what": "Privacy, terms, cookies.",
+    "state": "in",
+    "check": "Read once before launch, and for gambling."
+   },
+   {
+    "name": "Credits",
+    "what": "Built.",
+    "state": "in",
+    "check": "Every free asset listed?"
+   },
+   {
+    "name": "Sound and music",
+    "what": "Sound effects, 11 original music tracks (off by default), the Sound Board.",
+    "state": "in",
+    "check": "Music on by default?"
+   },
+   {
+    "name": "Accessibility",
+    "what": "Reduced motion is respected. No other review has been done.",
+    "state": "plan",
+    "check": "Text size, colour contrast, one-hand play."
+   },
+   {
+    "name": "Old to-do list on the site",
+    "what": "Still open: mobile drag and drop for tierlists, Google Ads, Combined XI, match predictions, player ratings, homepage sort, loading skeletons, Draft traits, more sponsor types, storage clean-up.",
+    "state": "plan",
+    "check": "Keep, or cut the lot?"
+   }
+  ]
+ }
 ]
