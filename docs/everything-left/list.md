@@ -155,6 +155,10 @@ This runs under every screen. Worth one sitting on its own.
   - Bad: In test builds everyone counts as an admin, so the live site is the only place to prove a normal player cannot see it.
   - First step: Sign in on the live site with a non-admin account. Confirm the test career card is not there.
 - [ ] 🟢 **D12 Developer tools for testers.** Dev career, money, squad, skip season and refresh photos. Any save they touch is marked as a tester save. *Look at: Make sure players cannot reach them.*
+  - Said: Harry, 5 Oct 2026: "lock the doors", then tester links. The 5 Oct patch notes: a career that used the tools carries a Tester save mark.
+  - Good: Only testers and admins see the tools. Any save they touch is marked, so a tester's results are not mistaken for a real run. It has its own test.
+  - Bad: The patch notes say the whole tester-link flow was never seen working end to end. Nobody has recorded checking that a normal player cannot reach the tools.
+  - First step: Sign in as a normal player and look for the Developer tools in Settings. Then open a tester link on a second account and check the save gets its mark.
 
 ## E · Main menu (8)
 Start, load, next.
@@ -234,6 +238,10 @@ New career, step by step.
   - Bad: Likely: the button says Start Career but the next thing is a trial, which may surprise a new player.
   - First step: Press Start Career as a new player and say what you expect next. If it is not "a trial", change the button or add one line.
 - [ ] 🟢 **F7 Settings → Your look.** Change your 3D player's head, build, skin and hair colour after set-up. *Look at: Try every option.*
+  - Said: Harry, 9 Oct 2026: "I like all 3 but is there no customization?" Your Look was built from that. Harry, 12 Oct 2026: players must not all look the same.
+  - Good: Head, build, skin tone and hair colour are saved on the career. Every 3D scene, the headshot and the player card read the same look.
+  - Bad: Each head comes with its haircut, so the cut cannot be changed on its own here. The barber plan says your own head cannot yet wear all 15 modelled styles.
+  - First step: Open Settings, Your look. Try every head, build, skin and hair colour and check each one on Home, in the house and on the player card.
 
 ## G · The trial (15)
 Five drills, then a scout.
@@ -284,6 +292,10 @@ Five drills, then a scout.
   - Bad: The events were there to make a good score worth more. Scores now change nothing (G12), so they have lost their reason.
   - First step: Decide G12 first. If the trial result stays without effect, cut the events or keep them as colour only.
 - [ ] 🟢 **G10 Trial-day events, each one.** Eleven: Keeper's on fire, Gives nothing away, One more in the wall, Pushed further out, They're rapid, An extra body, No time on it, Busy in there, Nothing in it, Somebody's watching, Three deep on the touchline. *Look at: See each once.*
+  - Said: Nothing found in the notes.
+  - Good: Eleven events are written. Some make the trial harder and are worth more; some, like Somebody's watching, are only for colour.
+  - Bad: Nobody is quoted on which events are fair. Likely: a new player may not understand why the trial suddenly got harder, or that it was worth more.
+  - First step: Play the trial until you have seen each of the eleven. Mark each one keep, change or cut.
 - [ ] 🟢 **G11 Refreshing during the trial.** Progress is never lost. From the third reload the football quietly gets harder. *Look at: Is that fair, and should the player be told?*
   - Said: The owners' rule in the notes: "If people want to cheat we shouldn't necessarily stop them, but it should be difficult." Two reloads are free; the third makes it harder.
   - Good: Progress is never lost and nobody is locked out.
@@ -305,6 +317,10 @@ Five drills, then a scout.
   - Bad: A plain card at the story's first big moment. Likely: the shared cut-scene system could carry it now.
   - First step: Look at the card, then at the signing scene after it. Decide if this moment needs a cut scene, or if "not complicated" still stands.
 - [ ] 🟢 **G15 Legacy trial for old saves.** Old saves use five older stages: penalties, free kicks, dribbling, vision, five-a-side. *Look at: Still needed?*
+  - Said: Nothing found in the notes.
+  - Good: Old saves still finish their trial on the five stages they started with, so no old career breaks.
+  - Bad: Likely: almost nobody is still part-way through an old trial. The five older stages must still be kept working, and five-a-side is the last copy of the match left to port (FACT-ENG-003).
+  - First step: Ask how many live saves are still inside an old trial. If none, decide whether to delete the five older stages.
 
 ## H · The offer and the signing (6)
 Scouting ends here.
@@ -383,6 +399,10 @@ What you see between every match.
   - Bad: The transfer window line is handed to the screen but never shown. Transfers have no door on purpose, so nothing tells you when the summer window comes.
   - First step: Tap every tile on a phone and write down what opens. Then say yes or no to showing the window line.
 - [ ] 🟢 **J2 Your player on Home.** Drag to spin him, tap him to celebrate. He blinks and looks around. *Look at: Feel.*
+  - Said: Harry, 9 Oct 2026: "home + title … needs to be translated to the new style of player once done". Harry, 20 Nov 2026: "sometimes the ball physics are still a bit weird".
+  - Good: He runs a 33 second loop: stands, does keepy-uppies, talks, stretches. His face blinks, glances and talks. It has its own test.
+  - Bad: On slow drawing he falls back to the flat drawn player (FACT-UI-029). The ball in the keepy-uppies was fixed after it floated; not confirmed by eye on a phone since.
+  - First step: Open Home on a phone. Spin him, tap him, and watch one full loop for a floating ball or a frozen face.
 - [ ] 🟢 **J3 Swipe pages: Stats · Home · Shop.** Swipe or use the small edge arrows. Shop jumps straight into the shop. *Look at: Does swiping feel right on a phone?*
   - Said: Harry, 14 Oct 2026: "If I click on something, it should just go straight in". Mikey, 23 Oct 2026: "they should just be indicators … text that tells you to swipe that way".
   - Good: A tap turns the page at once, with no slide. The Shop hint was moved after Mikey's phone test, 17 Nov 2026: "the shop is partly covered by the play button".
@@ -408,30 +428,130 @@ What you see between every match.
 The game has 79 screens. This group is the routes between them, read from the code: the fixed chains, where Back goes, the dead ends, and what a refresh does. It sits here because Home is where every route starts.
 
 - [ ] 🟢 **K1 New career chain.** Menu → Create your player → the trial → the manager's verdict → Accept and sign (the only choice) → signing → Home, then the first-hour pop-ups: boots, welcome tour, boss talk, training day, shop and cans, phone, Stats. *Look at: Play it start to finish and time it.*
+  - Said: Mikey's playtest, 24 Oct 2026, on the scout screen: "it should wait for me to press the button". A 25 Oct 2026 note credits Mikey: the first contract has no haggling, just sign.
+  - Good: The chain runs start to finish with one clear choice. The first hour is told as a story, where people bring each new thing in (Mikey, 23 Oct 2026).
+  - Bad: Seven pop-ups arrive in the first hour. The 28 Nov unlock plan says the first 3 matches are crowded. Nobody has timed the whole chain.
+  - First step: Start a new career with a stopwatch. Write down every screen and pop-up from the menu to the end of the first hour on Home.
 - [ ] 🟢 **K2 After-match chain.** Full time → the feed (if fresh posts and you own a phone) → Deadline Day → knockout round-up → cup or European draw → play-off round-up → season over? → international call-up → mid-season contract offer → Home. *Look at: Play ten matches and note every screen in between.*
+  - Said: Nothing found in the notes.
+  - Good: Every step has its own screen and they run in a fixed order, so nothing is shown twice.
+  - Bad: Up to eight screens can sit between full time and Home. Likely: on a busy night this feels long. Nobody has recorded playing every branch.
+  - First step: Play ten matches in a row and write down every screen between full time and Home. Mark the nights that felt too long.
 - [ ] 🟢 **K3 End-of-season chain.** 'End of Season' on Home → Golden Ball night → retire, or final-season notice, or forced move, or the transfer window (Stay or talk and sign) → the new season starts → season awards → contract renewal if yours ran out → Home. *Look at: Play a season end on each branch.*
+  - Said: Leo, 5 Oct 2026: "this is your final season before retirement. End your career in the right way". The 18 Oct 2026 notes: your player only moves in the summer window.
+  - Good: Each branch exists: retire, final-season notice, forced move, or the window. A club that walks away stays off the list until next summer.
+  - Bad: Many branches, and a refresh in the middle is only safe with Leo's bug fixes on. Likely: the rare branches are the least played.
+  - First step: Use a test career to reach a season end on each branch: stay, move, forced move, final season and retire.
 - [ ] 🟢 **K4 Retirement chain.** Golden Ball night → Final whistle → farewell invite (Play or Skip) → team sheets → guard of honour → farewell match → result → career overview → Hall of Fame. *Look at: Play it once and skip it once.*
+  - Said: Leo, 6 Oct 2026: "Your farewell match. [Club] want to say goodbye." Leo, 5 Oct 2026: every career lasts 20 seasons.
+  - Good: The farewell is the real match with every chance yours and an ovation at 85 minutes. A refresh goes back to the final whistle. It has a test page.
+  - Bad: It happens once per career, so it is rarely played. If the two sides cannot be made the career simply retires with no farewell.
+  - First step: Skip a test career to season 20. Play the farewell once and skip it once, and check both end on the Hall of Fame.
 - [ ] 🟢 **K5 Home: everything it opens.** Bottom bar: League, Training, Phone, Play. Top bar: Settings, help, Star Pass. The 'Needs you' chip: End of Season, boss talk, sponsor offers, training, phone, match today. Swipe: Stats and Shop. *Look at: Press every one.*
+  - Said: Nothing found in the notes.
+  - Good: One Needs you chip tells the player the next thing to do. Four bottom buttons and two swipes reach everything.
+  - Bad: The garden and house are not on Home. Likely: a new player does not find the swipe pages or what the Star Pass is without being told.
+  - First step: Press every button, chip and swipe on Home in one sitting. Note any that surprised you or went nowhere.
 - [ ] 🟢 **K6 The phone: apps that stay inside and apps that leave.** Inside: Social, Kickabout, Squad, Fixtures, Messages, App Store, Scout report, Relationships. Leave the phone: Shop, Store, Casino, Sponsors, Owner, Garden, Your house, Settings. On the 3D phone those eight open on the glass with an 'Open full screen' button. *Look at: Open every app on the flat phone and the 3D phone.*
+  - Said: RUL-UI-008 sets the 3D phone. Harry, 27 Nov 2026: "each app has to work natively inside the phone, not just taking you to a screen".
+  - Good: Eight apps stay inside the flat phone. On the 3D phone the eight leaving apps open on the glass first.
+  - Bad: Some apps on the glass are only a summary, with a button to the full screen. The flat phone and the 3D phone behave differently for the same app.
+  - First step: Open every app on the flat phone, then on the 3D phone. Mark each one that still throws you out of the phone.
 - [ ] 🟢 **K7 Apps you must buy first.** A new career's phone starts with few apps. The rest come from the App Store: the Garden app is 5,000 coins, the Casino app 3,500, and the Owner app must be installed. *Look at: Right prices? Right order?*
+  - Said: Harry, 28 Nov 2026: "the flow of how things unlock needs to be very well thought out and planned." The plan from that day: the places cost 3,500 to 5,000.
+  - Good: The prices are in one place and easy to change. Old saves are never locked out.
+  - Bad: The same plan says that at National League pay the Garden app takes 2.5 to 3.5 seasons to afford. It also lists the Owner app at 15,000, not free.
+  - First step: Read the 28 Nov unlock plan together. Decide the price and the order for Garden, Casino and Owner in one go.
 - [ ] 🟡 **K8 Back that always goes Home.** League, the pre-match screen, contract talks, Achievements, the call-up screens and the loan brief send Back to Home wherever you came from. So does Settings when opened from the shop. *Look at: Press Back on each. Should it go where you came from?*
+  - Said: No one is quoted. The 28 Nov 2026 places audit calls uneven Back buttons a design call. The 5 Oct 2026 patch notes added a way back from the trial, training and scout screens.
+  - Good: Back always works and never traps you. Going Home is at least predictable.
+  - Bad: You lose your place. Open League from the phone and Back drops you on Home, not the phone. The game already remembers where you came from for other screens.
+  - First step: Press Back on each of the seven screens after opening it from somewhere other than Home. Tick the ones that should return you.
 - [ ] 🟡 **K9 Back that always goes to the Owner hub.** Reputation, the market and the Rule Book always go Back to the Owner hub, even when you opened Reputation from Relations. *Look at: Fix the Relations case.*
+  - Said: No quote on this Back button. Mikey's roadmap, on the Owner side: "Built in one sitting and never played on a screen; needs a proper revamp."
+  - Good: The Owner hub is one clear centre for its screens.
+  - Bad: Opening Reputation from Relations and pressing Back lands you in the Owner hub, a place you never opened. Likely: confusing for a player who has no Owner app.
+  - First step: Open Reputation from Relations and press Back. If it lands in the Owner hub, ask for Back to return to Relations.
 - [ ] 🟢 **K10 Screens with no way back.** The match, full time, the draws and round-ups, Golden Ball night, season awards, the vote, the forced move, the transfer signing, the trial, the first signing, retirement and the farewell. You can only go forward. *Look at: Fine for most. Should the trial have Settings and a way out?*
+  - Said: Nothing found on a way out. The 5 Oct 2026 patch notes list "a way back from the trial, training and scout screens", so the trial may already have one.
+  - Good: Forward-only is right for a match, a draw or an awards night. Nothing can be skipped by accident.
+  - Bad: The list and the 5 Oct notes disagree about the trial. If there is no way out, a new player who wants to change sound in the trial cannot.
+  - First step: Start a trial and look for Settings and a way out. Then decide if the trial needs both.
 - [ ] 🔴 **K11 Trophies screen: nothing opens it.** The screen exists but no button in the game leads to it. *Look at: Same as O9.*
+  - Said: Nothing found in the notes.
+  - Good: Trophies still show in other places: the Stats page, the house cabinet and the garden cabinet.
+  - Bad: A built screen no player can open. Likely: it is out of date compared with the newer Stats look.
+  - First step: Open Stats and see if trophies are shown well enough there. If yes, delete the unused screen.
 - [ ] 🔴 **K12 Ten screens that nothing opens.** Press conference, dilemma, 'divisions changed', the old January transfer list, the old one-penalty trial, three separate casino game screens, an unused 'life' screen and the summer tournament squad screen. *Look at: Delete or revive each.*
+  - Said: Mikey's roadmap: "Press conferences. Switched off now; the screen still exists." and "Dilemmas and life events. Switched off now." The 18 Oct notes: the January list stays, unused.
+  - Good: Nothing a player sees is broken by them. Each was switched off on purpose, not lost.
+  - Bad: Ten screens still have to be kept working for nobody. Likely: they fall out of date as the game changes.
+  - First step: Go down the ten one by one and say delete or revive. Press conference and dilemma depend on the life stories decision.
 - [ ] 🔴 **K13 Summer tournaments never start.** The switch that starts a summer tournament is fixed to off. The tournament table only appears for old saves. *Look at: Big gap for an international career. Bring back?*
+  - Said: No quote on the switch. A 12 Oct 2026 note for Mikey's international plan calls the old summer tournament "the way it worked before the international world".
+  - Good: Call-ups, friendlies, duty mode and watching your country on TV all work. The Golden Ball counts club and country.
+  - Bad: Likely: a new career never plays a World Cup or a Euros, the biggest moment of an international career. The old tournament screens only work on old saves.
+  - First step: Ask one question first: should the new international world play a summer tournament? If yes, it needs a plan, not just the old switch.
 - [ ] 🔴 **K14 Routes a new career can never take.** Haggling the first wage, the list of other clubs, 'no offers', free-agent life and the youth team from the trial are hidden or off. A first loan needs a top-two-division offer, which a normal start never gets. *Look at: Same as H2 to H4.*
+  - Said: Harry, 1 Oct 2026 playtest: "this whole no contract thing ... don't put this in the game right now". The 18 Oct 2026 transfer notes list loans as "Not built on purpose".
+  - Good: The start is simple: one offer, sign it. Nothing confusing reaches a new player.
+  - Bad: Five routes still exist and must keep working though no new career can reach them. Likely: they go stale.
+  - First step: Decide each route once: bring back later, or delete. Do it together with the first-contract items.
 - [ ] 🟢 **K15 Dropped to the youth team.** Still reachable: a run of bad ratings plus a low standing with the manager drops you to the youth team. You play weeks there until promoted. *Look at: Force it in a test career and play out of it.*
+  - Said: Nothing found in the notes.
+  - Good: It is a real consequence for playing badly, and there is a way back up by playing well.
+  - Bad: Likely: rarely seen, so rarely tested. The 25 Sep 2026 patch notes are the last to mention the youth team. A player may not know why he was dropped.
+  - First step: Force it in a test career. Play until promoted and note how many weeks it took and whether the reason was clear.
 - [ ] 🟢 **K16 Refresh: where you come back.** Most screens come back to Home after a refresh: the match, full time, the feed, draws, shops, every 3D place. The season-end screens are meant to come back where you were. *Look at: Refresh on each screen.*
+  - Said: A 22 Oct 2026 note for Leo's season-end work says a refresh on the season video or awards night should land back on it. Farewell screens come back to the final whistle.
+  - Good: Coming back to Home is safe: nothing is lost from the save.
+  - Bad: A refresh in a match or a draw loses that moment. The season-end promise only holds with Leo's bug fixes switched on.
+  - First step: Refresh on each screen in the list and write where you land. Do it once with Leo's fixes off and once with them on.
 - [ ] 🟡 **K17 Refresh fix is behind Leo's switch.** Reasoned from the code, not tested: with Leo's bug-fixes part off (the default), the saved screen is wiped before it is read. So a refresh on a season-end screen lands on Home for normal players. *Look at: Test it. If true, switch the fixes part on for everyone.*
+  - Said: Leo, 24 Oct 2026: "i wanna try the stuff out now without affecting game". So all his fixes sit behind one switch that is off by default.
+  - Good: The fix is built and tested. With the switch on, a refresh comes back where you were.
+  - Bad: Reasoned from the code, not seen. If true, every normal player still has the old problem, because the switch is admins only.
+  - First step: Turn Leo's fixes off, refresh on the season video, and see where you land. Then repeat with them on.
 - [ ] 🟡 **K18 Deadline Day can hide a cup draw.** Reasoned from the code: when a transfer window closes on the same match that draws a cup round, the draw reveal is skipped. *Look at: Test and fix.*
+  - Said: Nothing found in the notes.
+  - Good: The cup draw itself still happens, so the cup carries on correctly.
+  - Bad: Reasoned from the code, not seen. The player would miss the draw reveal and meet the next cup tie with no warning.
+  - First step: Use a test career to play the match where a window closes and a cup round is drawn. Check both screens show.
 - [ ] 🟡 **K19 Watching from the stands skips the chain.** Reasoned from the code: when you watch instead of play, the draws, round-ups and contract offer are not shown at that moment. *Look at: Test and fix.*
+  - Said: Nothing found in the notes.
+  - Good: Watching is quick, and the results underneath are still worked out.
+  - Bad: Reasoned from the code, not seen. Draws, round-ups and a contract offer may be skipped at that moment, so a player could miss an offer.
+  - First step: Watch one cup match from the stands on a night with a draw. Check the draw and any contract offer still appear afterwards.
 - [ ] 🟡 **K20 Settings during summer talks.** Reasoned from the code: with Leo's fixes off, opening Settings during transfer talks and pressing Back lands you on Home with the window gone. 'End of Season' would then run the whole season end again. *Look at: Test it. Could be a serious bug.*
+  - Said: Leo's list of 21 fixes names "talks back button". Leo, 24 Oct 2026: "i wanna try the stuff out now without affecting game", so it is off by default.
+  - Good: A fix exists inside Leo's bug-fix part and is ready to switch on.
+  - Bad: Reasoned from the code, not seen. If true, a normal player can lose the transfer window and then run the season end twice.
+  - First step: Test it first, before most other items: open Settings during summer talks, press Back, and see if the window is gone.
 - [ ] 🟡 **K21 Refresh on season awards.** Reasoned from the code: with Leo's switches off the awards screen is not restored, and its Continue was the only route to a forced contract renewal. *Look at: Test with Q11 (contract runs out).*
+  - Said: A 22 Oct 2026 note on Leo's season-end work: the awards screen's Continue "is the only way on to a forced contract renewal, so skipping it skipped the renewal".
+  - Good: The cause is known and the fix is written, inside Leo's switches.
+  - Bad: With the switches off, a refresh on the awards may skip a forced contract renewal. Reasoned from the code, not seen.
+  - First step: Run a test career whose contract ends, refresh on the season awards, and check the renewal still comes.
 - [ ] 🟡 **K22 Settings buttons that forget where you were.** The gear on the shop, the manager's verdict and the youth team does not remember its screen. Settings' Back goes Home instead. *Look at: Make each remember.*
+  - Said: Nothing found in the notes.
+  - Good: Settings opens from all three places, and the house already remembers where you came from, so the way to fix it exists.
+  - Bad: Back from Settings lands on Home, so you lose the shop, the verdict or the youth team screen you were on.
+  - First step: Open Settings from the shop, the manager's verdict and the youth team, and press Back on each. List the ones that go Home.
 - [ ] 🟢 **K23 The Star Pass has its own bottom bar.** The Star Pass opens from the rating on the top bar. It holds the Locker and reward claims, and its own copy of the bottom bar that closes it first, then moves. *Look at: Feel right?*
+  - Said: A note dated 28 Oct 2026 credits Mikey with the bar inside the Star Pass: any button shuts the pass, then goes. Mikey built reward claims and the Locker on 2 Oct 2026.
+  - Good: You are never stuck in the pass: every bottom button still works. Claims have their own test.
+  - Bad: The way in is the rating on the top bar, which does not look like a button. Likely: new players miss the pass.
+  - First step: Open the pass from the rating, claim a reward, then press each bottom button. Say if the way in is clear enough.
 - [ ] 🟢 **K24 Pop-up order on Home.** One at a time, in this order: pointer tours, breaking news, set-piece chat, unlocks, story beats, new-move guide, league shortcut question, achievements, energy back, lock note, new star rating, manager news, captain moment, Player of the Month. *Look at: Right order? Can a player get six in a row?*
+  - Said: Harry, 1 Oct 2026, on pointer tours: "So the tutorial doesn't drag on, drag on, drag on." A 6 Oct 2026 note credits Mikey: records do not pop up, only achievements.
+  - Good: They show one at a time in a fixed order, so nothing overlaps.
+  - Bad: Many kinds queue up. After a big match several can arrive in a row. Nobody has counted the worst case.
+  - First step: Play a big match in a test career and count the pop-ups on Home afterwards. Decide a most-in-a-row number.
 - [ ] ❔ **K25 The old look is not mapped.** The frozen Old UI is a separate page with its own routes. It was not read for this map. *Look at: Decide W27 first; map it only if it stays.*
+  - Said: Harry, 1 Oct 2026: "keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on".
+  - Good: It is frozen, so it cannot be broken by new work. It shares the save, the match and training with the new look.
+  - Bad: It was not read for this map, so its routes are unknown. A frozen copy drifts further from the real game every week.
+  - First step: Decide whether the Old look stays at launch. Only ask for it to be mapped if it stays.
 
 ## L · Before a match (6)
 From pressing Play to kick-off.
@@ -462,6 +582,10 @@ From pressing Play to kick-off.
   - Bad: A sim skips the feed. Likely: a good player scores more by playing, and a weak one does better by simming.
   - First step: Sim ten matches and play ten with the same player. Compare goals and ratings.
 - [ ] 🔴 **L6 Ask to play in another position.** Test page only. *Look at: Wanted?*
+  - Said: Nothing found in the notes.
+  - Good: It lives on a test page, which is the house rule for unfinished work (RUL-UI-002). Nothing in the real game depends on it.
+  - Bad: No one has said they want it. Likely: it touches selection, the manager bar and which chances you get, so it is not a small job.
+  - First step: Open the test page and try it once. Then say wanted or not.
 
 ## M · The match (68)
 How it works: most of the ninety minutes is played out of sight, minute by minute. When the ball reaches you, the game cuts to a 'chance' that you play. Every football screen runs the same one match engine. Review in this order: the hidden ninety, each kind of chance, keeper and defenders, camera, feedback, the end.
@@ -657,6 +781,10 @@ How it works: most of the ninety minutes is played out of sight, minute by minut
   - Bad: The same notes say most were "not seen on a phone". Nine open switches means nine versions of the game to keep working.
   - First step: Take one switch per sitting. Play 10 chances Old, 10 New, then choose New or delete.
 - [ ] 🟢 **M39 Three gameplay rows already on New.** Keepers, Hitboxes and jumping (Leo), Keeper realism (Leo) default to New but still have a row. *Look at: Remove the rows.*
+  - Said: Leo, 14 Oct 2026: "A BIG problem in the game has always been hitboxes are too high". FACT-UI-005: the Keepers row is kept, default New. RUL-UI-003: no switch is removed until decided.
+  - Good: All three already default to New, so every player has them. The old versions are still there to compare.
+  - Bad: Three rows players do not need. Each row means two versions of the match to keep working.
+  - First step: Play one match on New. If nobody misses Old, say so for each of the three rows and they can go.
 - [ ] 🟢 **M40 Defenders.** Press, block, clearances, offside. *Look at: Do blocks look right?*
   - Said: Nothing found in the notes. Clearances were decided as always on (FACT-UI-005).
   - Good: A defender who reaches the ball clears it and the move ends. Since the story update no build-up ends "Offside!" before your touch.
@@ -778,10 +906,30 @@ How it works: most of the ninety minutes is played out of sight, minute by minut
   - Bad: The 408 of 414 count is from 22 Oct. Failing tests left alone teach everyone to ignore red.
   - First step: Ask for one full run and a list of every failing test with one line each: fix, or delete the test.
 - [ ] 🟢 **M64 Playstyle buttons in the match.** Three buttons (Defensive, Balanced, Attacking) set how your side plays. *Look at: Do they change anything you can feel?*
+  - Said: Harry, 3 Oct 2026: "make them floating icons above the energy and use higgs to make the icon." The three icons were made that way.
+  - Good: Three clear icons: a blue shield, white arrows and a pink arrow into the goal. The shape of the other side reads your style.
+  - Bad: Nobody has said they can feel the difference in a match. Likely: most players leave it on Balanced.
+  - First step: Play three matches against the same side, one on each style. Say what felt different.
 - [ ] 🟢 **M65 Commentary speed and mute.** Speed up to 8x and a mute button, remembered between matches. *Look at: Is 8x too fast to follow?*
+  - Said: Harry, 5 Oct 2026: "maybe we just make it even quicker, the top one". A first-time playtest waited 4 to 9 seconds of ticker per chance. 8x was added that day.
+  - Good: The speed and mute are remembered between matches. The patch notes record the step up to 8x.
+  - Bad: Likely: at 8x the lines cannot be read, so the commentary is skipped, not followed.
+  - First step: Play one half at 4x and one at 8x. Say whether 8x should stay as the top speed.
 - [ ] 🟢 **M66 Match feel.** Impact, a tiny freeze on contact, sounds and keeper dives. New by default, with a Settings row. *Look at: Decide and remove the row.*
+  - Said: A test note says Match feel starts on New (Harry, 22 Oct 2026). The patch notes that turned it on for new phones say both rows stay in Settings.
+  - Good: New is the default and has its own test. Headers get a longer beat, a short freeze and a sound.
+  - Bad: A Settings row for a single feature goes against RUL-UI-007. Old phones that stored Old may still be on it.
+  - First step: Switch between New and Old for one match each. If New is right, ask for the row to go.
 - [ ] 🟡 **M67 Full highlights switch and 'Real moments'.** The highlights rebuild is on by default with a Settings row. Its 'Real moments' part (real match positions) is off. *Look at: Turn Real moments on? Remove the row?*
+  - Said: Harry, 20 Oct 2026: "inside the real highlights toggle, there's another toggle that is real moment highlights". The patch notes set real moments to about 1 in 10 chances.
+  - Good: The rebuild is on for new phones. Each real moment is marked use or don't use on its own page.
+  - Bad: Real moments are off by default, so no normal player sees them. Harry, 19 Oct 2026: "We aren't getting licensing", so they were rebuilt on free data.
+  - First step: Turn Real moments on and play three matches. Say whether they feel better than the drawn chances.
 - [ ] 🔴 **M68 Daily real goal and real-goal paths.** One real goal a day for everyone, plus level paths. Test page only. *Look at: Could be a daily hook. Wanted?*
+  - Said: Leo, 18 Oct 2026: "we should one HUNDRED percent have a real shots mode". Harry, 19 Oct 2026: "We aren't getting licensing, so rebuild Real moments … with free-licensed data".
+  - Good: It is built on a test page with a written plan for bringing it to players. It uses the real match, not a copy.
+  - Bad: Players cannot reach it. It depends on free-licensed data, which limits which goals can be used.
+  - First step: Play today's real goal on the test page. Then say if it should be a daily game for everyone.
 
 ## N · After a match (8)
 Full time to back on Home.
@@ -822,6 +970,10 @@ Full time to back on Home.
   - Bad: The plan still waits for Mikey's yes or no. The old chance rose sharply when tired, up to about 10% a match.
   - First step: Mikey reads the 22 Oct injuries plan and answers its questions by letter.
 - [ ] 🟢 **N8 Star Man.** A per-match award for a rating of 8.5 or more, or two goals. It has an achievement and moves the relationship bars. *Look at: Right bar?*
+  - Said: Mikey, 12 Oct 2026: "you are the only player that can receive Starman … it just is a favour to you". So it was taken out of the Golden Ball count.
+  - Good: Clear rule. Mikey, 3 Oct 2026, also took its extra XP away so one good game is not paid twice. No bar moves past a cap in one match.
+  - Bad: Only you can win it, so it says little about the match. Likely: its relationship lift doubles up with the rating that earned it.
+  - First step: Win Star Man in a test match and read which bars moved and by how much. Say if that is the right bar.
 
 ## O · Every page, one by one (47)
 Each page needs its own look. They share one bar and one style, so judge that across all of them together.
@@ -842,6 +994,10 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Bad: Mikey's playtest (21 Oct 2026) found League One goals counting toward Premier League records. It was fixed, but targets have not been checked since.
   - First step: Read every record target. Mark any that a normal career could never reach.
 - [ ] 🟢 **O4 Records: the full list.** 10 real Premier League and England records and 12 Hall of Fame records. *Look at: Read all 22.*
+  - Said: Leo, 6 Oct 2026, asked for "Your records live on": your retired careers' bests become records to beat. A note credits Mikey, 6 Oct 2026: records do not pop up.
+  - Good: Two separate groups, so real records and your own never read as one list. Equalling never takes a record. It has a test.
+  - Bad: Likely: the 10 real records are very hard to reach, so most players never break one. Nobody has recorded reading all 22.
+  - First step: Read all 22 on the Records page. Mark any that are wrong, impossible or missing.
 - [ ] 🟡 **O5 All seasons and history.** The seasons list and trophy cabinet live in Stats. A newer 'all seasons' screen exists but only on a test page. *Look at: Use the new one or delete it.*
   - Said: Leo, 5 Oct 2026: "integrate … the seasons area, the goals by season and the cabinet nicely into the all seasons page in the actual game." Brain FACT-UI-012 says all seasons is New.
   - Good: The new screen is built, and it uses the same pieces as the end-of-career overview.
@@ -858,6 +1014,10 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Bad: The roadmap line (4 Oct 2026) still says to fill them out, which is older than Mikey's cut. Their XP still needs setting.
   - First step: Read the 67 on the wall. Decide if the list is now done or still needs more.
 - [ ] 🟢 **O8 Achievements: the full list.** 67 in 10 groups: Getting started 6, Goals 11, How it went in 8, Making goals 4, Big days 6, Awards 7, Trophies 13, Your country 6, The long career 10, Life 6. *Look at: Read all 67.*
+  - Said: Harry, 2 Oct 2026: "instead of continue it should say see all achievements. So then that will take you to achievements."
+  - Good: 67 in 10 groups, each popping up once. The pop-up's main button leads to the full list.
+  - Bad: Nobody has recorded reading all 67. Likely: some are for things now switched off or changed.
+  - First step: Read all 67 and mark any that cannot be earned today.
 - [ ] 🟡 **O9 Trophies screen.** The screen exists but no button in the new look opens it. Trophies show in the Stats cabinet and in the garden. *Look at: Add a way in or remove it.*
   - Said: Nothing found in the notes.
   - Good: Trophies already show in the Stats cabinet and in the garden, so nothing is lost today.
@@ -884,6 +1044,10 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Bad: Players see none of the upgrades yet. Nobody has decided which ones go live.
   - First step: Turn on Leo's update and try each part for one match. Say yes or no to each.
 - [ ] 🟢 **O14 The feed: what it is made of.** 16 kinds of post picture, 13 kinds of account (clubs, papers, pundits, fans, memes), trending, replies and quotes, a news cycle, and six video edit styles. *Look at: Scroll a full season's feed.*
+  - Said: Leo, 7 Oct 2026: "it makes it look like theres videos but you cant play them". Goal videos are now recordings of the real goal. Leo, 31 Oct 2026: "want more variety and video types again".
+  - Good: Real goal videos, many kinds of account, replies and a news cycle. It has a written design note and many tests.
+  - Bad: Much of the newer work (50 more accounts, cold edits, better videos) is off behind Leo's switch. Recordings live on the device, not in the save.
+  - First step: Scroll a whole season's feed in one go. Note any post that repeats, reads wrong or talks about a video it does not show.
 - [ ] 🟡 **O15 Messages.** Made fresh each time: agent, manager news, physio when energy is low, Mum, sponsor offers, scout report. Some lines are fixed and repeat every week. *Look at: Write more lines so they do not repeat.*
   - Said: No quote about the lines. On the red dot, Harry, 1 Oct 2026: "the red dot should only go when you've read them".
   - Good: Messages come from real things in your career: sponsor offers, low energy, manager news, the scout report.
@@ -910,14 +1074,30 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Bad: Likely: 30 levels a skill is a lot, and many may feel the same. No note checks them one by one.
   - First step: Play levels 1, 10, 20 and 30 of one skill. Say if they feel different.
 - [ ] 🟢 **O20 2D training drills, each one.** The Gauntlet (pace, the first-person duel), Long Range (power), Through the Gate (technique), Pick the Pass (vision, real match positions), Over the Wall (free kick). Head & Volley is hidden. *Look at: Play each at level 1, 15 and 30.*
+  - Said: Mikey, 30 Nov 2026: "remove headers and volleys from the game ... still keep everything to do with it saved". A test note credits Harry, 2 Oct 2026: Find the Pass is five quick goes.
+  - Good: Each drill trains a named skill and they run on the real match (FACT-ENG-002). A rule says gameplay changes must reach training the same day (RUL-ENG-008).
+  - Bad: Head & Volley is hidden, so that skill has no drill. Nobody has recorded playing each at low, middle and top level.
+  - First step: Play each of the five at level 1, 15 and 30. Note any that is too easy or impossible.
 - [ ] 🟡 **O21 Relations page.** Boss, team and fans bars, the week, Rest, and six small games (three with the boss). Mikey reviewed it on 5 Oct; the games have not been looked at since. *Look at: Play the six games.*
   - Said: Roadmap: "BUILT 4 Oct 2026, waiting for Mikey's review." Mikey, 5 Oct 2026: "your happiness should be determined by your relationships… those become an average".
   - Good: Mikey reviewed it on 5 Oct and changes were made: the manager's penalties game, a harder signing session, each game costs energy.
   - Bad: The list still says it waits on Mikey's review, though one happened on 5 Oct. The three games have not been looked at since.
   - First step: Mikey plays each of the three games once and says if the 5 Oct changes are enough.
 - [ ] 🟡 **O22 Partner slot on Relations.** Always blacked out: 'Gifts keep a partner happy. You have none yet.' Nothing in the game ever gives you a partner. *Look at: Build partners or remove the slot.*
+  - Said: Mikey's roadmap: "Partner, family and agent. Not in the game." The people plan says: "A partner can move in through a story."
+  - Good: The slot is honest about being empty and breaks nothing.
+  - Bad: A blacked-out row that can never fill looks unfinished. It only gets a use if the life stories are switched on.
+  - First step: Decide it with the life stories. If stories stay off, ask for the slot to be removed.
 - [ ] 🟢 **O23 Relationship games, each one.** Boss: penalties, office talk, extra session. Team: woodwork challenge. Fans: signing session. Sponsors: shoot an advert (five takes, three good). *Look at: Play all six.*
+  - Said: Mikey's roadmap: each relationship has its own game. Harry, 6 Oct 2026: "all 3 choices for manager". Mikey, 17 Nov 2026, on the advert: "it should have given me some sort of tutorial".
+  - Good: Six games, one or more per bar. The woodwork game runs on the real match. The advert got a how-to line after Mikey's test.
+  - Bad: The roadmap says it was built and was waiting for Mikey's review. The signing session was made "much harder" on 5 Oct; not re-judged since.
+  - First step: Play all six once. Mark each one fun, fine or cut.
 - [ ] 🔴 **O24 Day off.** A 'your happiness' game. Test page only; Relations has no row for it. *Look at: Add or delete.*
+  - Said: Mikey's roadmap, 5 Oct 2026, after his review: happiness is now the average of boss, team and fans, with "no Day off game, no row on Relations".
+  - Good: The decision is clear and written down. The game is kept on a test page, not thrown away.
+  - Bad: Built work nobody can reach. It no longer has a job, because happiness is worked out from the other three bars.
+  - First step: Confirm Mikey's 5 Oct decision still stands. If yes, ask for the Day off game to be deleted.
 - [ ] 🟢 **O25 Rest and energy.** Rest costs a day and gives energy. Days between matches bring energy back. *Look at: Is energy a real choice or a chore?*
   - Said: Harry: "the less energy you have, some sort of fatigue happens on your stats — less power at 19 energy compared to 80". Energy was rebuilt on 22 Sep 2026.
   - Good: The old hidden bonus that meant energy never ran out is gone. Nothing is lost above 85 energy. Rest gives more when you are happy.
@@ -929,7 +1109,15 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Bad: Two systems do the same job and both are off. The living world waits for Harry to say push it into the game.
   - First step: Read the living world design's key points. Decide if old dilemmas are dropped or kept as a stopgap.
 - [ ] 🔴 **O27 Life stories: the size of it.** 276 stories, 80 events and 14 chats are written. Plus forced moments, a tone dial, a people page, memories, key items, a story tree, a ringing phone, video calls and 14 story games. All off. *Look at: The biggest unused piece of work in the game. Decide.*
+  - Said: Harry, 28 Nov 2026: "Make it SUPER EASY. We need to be able to play through every story and see every option". Mikey's roadmap: "Dilemmas and life events. Switched off now."
+  - Good: Every story can be played start to finish on the test page, with a tree picture of each. Written plans exist for people, memory and the story world.
+  - Bad: All off for players. It is very large, so judging it is slow. Harry, 20 Nov 2026: "the worst thing of the kit man is the drill".
+  - First step: Play one whole story on the test page, such as the kit man. Then decide: switch on a few, all, or none.
 - [ ] 🔴 **O28 The 22 dilemmas by name.** Team Night Out, Media Interview, Charity Appearance, Gaffer Wants a Word, Sponsor Photoshoot, Suspicious Offer, Extra Training, Fan Meet, Your Agent Rings, Dinner Plans, Financial Advisor, Hospital Visit Request and ten more. *Look at: Fold into life stories or delete.*
+  - Said: Mikey's roadmap: "Dilemmas and life events. Switched off now." Harry, 20 Nov 2026: "there's a use for the football mix too, maybe press conferences, training stuff, dilemmas".
+  - Good: 22 are written. Harry has already pointed at a home for them inside the story talk system.
+  - Bad: Switched off. Their old energy effects were removed, so some choices may now do nothing.
+  - First step: Read the 22 names. Mark each one: move into life stories, or delete.
 - [ ] 🔴 **O29 Press conferences.** Built, switched off. *Look at: Bring back?*
   - Said: Roadmap: "Press conferences. Switched off now; the screen still exists." A patch note says the 3D version stays out "until Harry says yes".
   - Good: The old screen and its questions are untouched and ready to switch back on.
@@ -946,14 +1134,30 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Bad: The new pictures have not been started: 155 shop levels need one style. Prices were set before sponsor pay changed.
   - First step: Pick the picture style from three sample items. Then check prices against a season's pay.
 - [ ] 🟢 **O32 Black market and lawyers.** Boots banned by a rule-book vote can only be bought on the black market. You can pay lawyers to lower the chance of being caught. *Look at: Right tone for our audience?*
+  - Said: No one is quoted on the tone. Mikey's roadmap, on the whole Owner side: "Built in one sitting and never played on a screen; needs a proper revamp."
+  - Good: One shared idea: pay money for an edge, with a real chance of being caught and a real penalty.
+  - Bad: Bribes, lawyers and a black market may not suit a young audience or the phone app stores. Never played on a screen by the team.
+  - First step: Buy one banned boot on the black market in a test career. Then decide if this tone belongs in the game.
 - [ ] 🟢 **O33 The Showroom and 'For You' feed.** Home's swipe right opens a Showroom with a scrolling item feed that includes goal-clip adverts. It is a different shop from the menu shop. *Look at: Two shops: keep both?*
+  - Said: Harry, 9 Oct 2026: "showroom swipe + feed is definitely something". RUL-UI-008: the Showroom moves onto the 3D phone and the menus get a new plain shop.
+  - Good: One item fills the screen and swipes feel like a video app. Goal clips appear as adverts. Harry, 12 Oct 2026, asked for the feed.
+  - Bad: Two shops sell the same things. RUL-UI-015 (1 Dec 2026) gave the menu shop a new look, so the pair has drifted further apart.
+  - First step: Buy the same item in both shops. Say which one is the shop and what the other is for.
 - [ ] 🟢 **O34 Shop categories.** Cans, Boots, Drip, Gadgets, Cars, Homes, Holiday. *Look at: Open each.*
+  - Said: No quote on the seven. Harry, 9 Oct 2026, called the old framed-card shop front "horrendous", so every way in now opens the Showroom. RUL-UI-011: money is in pounds.
+  - Good: Seven clear aisles in a fixed order. The shop remembers the aisle you were last on.
+  - Bad: Roadmap note, 1 Oct 2026: Harry said the shop pictures "look unprofessional"; new pictures are planned, not started.
+  - First step: Open each of the seven aisles. Note any with too few items or poor pictures.
 - [ ] 🟢 **O35 Store.** Tabs: Daily, Animations, Accessories, Boots (with a 'future update' banner), Coins. *Look at: What is worth buying?*
   - Said: Harry, 28 Sep 2026: "add store aswell". Harry, v0.23.1: "redo the whole store with all the new Blender stuff".
   - Good: The Store uses the same rules as its test page. Its pictures are 3D renders. Mikey picked its new look on 1 Dec 2026.
   - Bad: Likely: nobody has checked which items are worth their price. Some celebrations only show with Leo's update on.
   - First step: Buy one thing from each Store section in a test career. Say which felt worth it.
 - [ ] 🟡 **O36 Store tabs.** Daily, Animations, Accessories, Boots (with a 'future update' banner), Coins. Boost items exist but have no tab. *Look at: Finish the Boots tab or hide it.*
+  - Said: The Boots tab banner reads: "Future update — boots here are a preview. Buy and level boots in Shop → Boots." A note credits Mikey, 28 Sep 2026. RUL-UI-015: Mikey picked look B for the Store.
+  - Good: Daily, Animations, Accessories and Coins work. Star Pass rewards are never for sale, only listed once won.
+  - Bad: A tab that tells you to shop elsewhere has sat there since September. Boost items have no tab, so they cannot be found.
+  - First step: Decide the Boots tab: finish it or hide it. Then say where Boost items should go.
 - [ ] 🟡 **O37 Star Pass.** 100 levels. The rewards are placed on an admin page, and the roadmap says they still need deciding. *Look at: Decide every level's reward.*
   - Said: Mikey, 5 Oct 2026: "2, 4, 6 … or 5, 10, 15 … or 10, 20, 30 … or 1 to 9 — choose in the Star Pass rewards area". Mikey, 28 Oct 2026: "the big rewards every 10 levels are bigger".
   - Good: A reward can sit on any level from 1 to 100, and the team can place them without a builder.
@@ -965,26 +1169,50 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Bad: The audience is 16 to 30 (FACT-KIB-002, Harry to confirm). Results are rolled on the device, so cheating is possible.
   - First step: Decide if under-18s should see the casino on the website. Check app store rules before anything else.
 - [ ] 🟢 **O39 Casino: each game.** Blackjack, Roulette, Slots, Horse racing (bet, or race your own horse with weekly upkeep), bets on real competitions, Goalie Mode, and scandals. *Look at: Play each.*
+  - Said: Harry, 8 Oct 2026: "having the games actually run in 3D". Mikey, 11 Oct 2026, on scandals: "25% is a good cap." FACT-DAT-003: the casino stays on the device.
+  - Good: Four games play inside the 3D room. Scandals depend on how many bets you make, not how much you win or lose.
+  - Bad: Money is kept on the device, so it is not protected by the server. No casino in the phone app (FACT-UI-019). Gambling may not suit a young audience.
+  - First step: Play each game once in a test career with plenty of money. Note any that feels unfair or dull.
 - [ ] 🟡 **O40 Owner (power and politics).** Reputation, the rule book, investments, a boardroom (buy stakes, kits, stadium), and votes. The roadmap says it was built in one sitting and never played on a screen. *Look at: Needs a proper play and probably a rebuild.*
   - Said: Roadmap, Mikey, 4 Oct 2026: "Built in one sitting and never played on a screen; needs a proper revamp." Brain: the Owner app gets Money + Reputation (RUL-UI-011).
   - Good: A lot is built: reputation, the rule book, votes, buying stakes, kits and the stadium.
   - Bad: Nobody has played it on a screen. It comes after the base game on the roadmap, so it is a long way off.
   - First step: Play the Owner app for 30 minutes in a rich test career. List what makes no sense.
 - [ ] 🟡 **O41 Owner: the pieces inside it.** Bribery, forcing a club into another league, new competitions (a breakaway league or cup), custom clubs voted in, club facilities, buying and selling players, your own club's line-up, and becoming President. *Look at: Go through each when the Owner rebuild starts.*
+  - Said: Mikey's roadmap: "Ownership and Power & Politics. Built in one sitting and never played on a screen; needs a proper revamp."
+  - Good: Eight pieces already exist, so the rebuild starts from something. RUL-UI-011 says the Owner app gets Money and Reputation.
+  - Bad: Never played on a screen by the team. The app costs 15,000 and the cheapest club 5,000,000 in the unlock plan, so few players arrive.
+  - First step: Do not judge pieces yet. First agree what an owner should be able to do, then go through the eight.
 - [ ] 🟢 **O42 Settings.** Full screen, sound, music, vibration, 3D quality, skip the line-up, transition clips, match options, camera, look, saves, an Updates tab and a tester tab. *Look at: Go down every row and decide keep or remove.*
   - Said: Harry, 28 Sep 2026: "a back out completely should be in settings". Brain: Settings keeps only real player preferences (FACT-UI-001); switches stay until decided (RUL-UI-003).
   - Good: Harry picked the layout on 8 Oct 2026: four quick switches, then folded groups. Tester tools are on their own tab.
   - Bad: The list shows many rows (camera, look, match options). The Brain says only real preferences should be left.
   - First step: Go down every row with the Brain list beside you. Mark each keep or remove.
 - [ ] 🟢 **O43 Settings: every row.** Full screen, sound, music, vibration, skip the line-up, transition clips, player names, 3D quality and texture pack, UI Old/New, UI look Glass/Pitch, camera zoom and height, saves and backups, move my saves, data credits, help, plus the gameplay rows. *Look at: Keep or remove, row by row.*
+  - Said: FACT-UI-001: Settings keeps only real player preferences. FACT-UI-013 lists the rows that stay. RUL-UI-003: no switch is deleted until someone decides it.
+  - Good: There is a written rule for what belongs. Whole-look choices may stay as a setting (RUL-UI-007).
+  - Bad: The list is long again. Several rows are for single features, which the rule says should be decided, not toggled.
+  - First step: Go down Settings row by row with FACT-UI-013 open. Mark each keep or remove.
 - [ ] 🟡 **O44 Goal replays.** A list of your recorded goals. Admin only for now. *Look at: Open it to players?*
   - Said: Leo, 7 Oct 2026: "the goal replays should always be the same." Goals are recorded as they happen, never replayed from scratch.
   - Good: A replay is the real recording, so it always matches the goal you scored.
   - Bad: Recordings live on the device, not in the save, so a new phone has none. Admin only for now.
   - First step: Watch five of your goals in the admin list. If they look right, decide if players get it.
 - [ ] 🟢 **O45 Lunch at the training ground.** A card on the Training page from 12:30. One plate a day (protein, pasta, balanced, treat, skip) with small energy, mood or gym effects. You can sit with a real team-mate. *Look at: Worth it, or noise?*
+  - Said: Harry, 19 Nov 2026 (RUL-UI-013): "a training centre where u can actually interact with teammates in like a food hall". Lunch is phase 1; the 3D canteen comes later.
+  - Good: Small and safe: one plate a day, treats never hurt, the short chat is free. It follows the plan's suggested answers.
+  - Bad: It is a card, not the food hall Harry described. Effects are small, so players may ignore it. Likely: few are on the Training page at 12:30.
+  - First step: Eat lunch on three game days with different plates. Say if you noticed any effect.
 - [ ] 🟢 **O46 The career clock and mood.** The game has a clock: day and minute, sleep to 07:00, 'time to leave' two and a half hours before kick-off. Mood runs from -10 to +10. House things give at most +3 energy and +3 mood a day. *Look at: Does a player understand the clock? What does mood do?*
+  - Said: Harry, 27 Nov 2026: "there should also be a time of day either on the phone or somewhere on screen". Also Harry, 27 Nov: "how actions affect things".
+  - Good: One clock for the whole career. Doing things costs minutes, sleeping passes the night, and fixtures never move because of it.
+  - Bad: Likely: a new player is never told what the clock or mood is for. Gains are capped at 3 a day, so they are easy to miss.
+  - First step: Play one full game day from 07:00 to bed. Write down every time the clock or mood changed and whether you knew why.
 - [ ] 🟢 **O47 Kickabout.** A phone app that serves endless chances on the real engine, with no reward. *Look at: Give it a reward or a score?*
+  - Said: No quote on a reward. Notes credit Mikey, 23 and 24 Oct 2026: Kickabout comes with your own new phone, bought in the Shop.
+  - Good: It runs the real match, so it is honest practice. On the 3D phone it turns flat to your face (21 Nov 2026 patch notes).
+  - Bad: No score and no reward, so there is no reason to come back. Likely: played once and forgotten.
+  - First step: Play Kickabout for five minutes. Say what would make you open it again: a score, a streak or a small reward.
 
 ## P · Competitions through a season (15)
 What is played, and how you see it.
@@ -1040,6 +1268,10 @@ What is played, and how you see it.
   - Bad: The roadmap line is out of date and was never ticked off. Only 86 of 211 nations have a drawn flag. Nobody has written a verdict since it was built.
   - First step: Play two international breaks, one picked and one left out, then update the roadmap line to say what is true now.
 - [ ] 🟢 **P11 National manager's opinion bar.** Call-ups are not just chance. A bar from 0 to 100 on Relations: squad from 34, starter from 55. It moves after every club match. *Look at: Are 34 and 55 right?*
+  - Said: Mikey, 12 Oct 2026: "very fair to have that start at zero … a big nation will not even acknowledge you … harder for England than DR Congo".
+  - Good: The bar is shown on Relations and moves after every club match toward a target set by your rating, your division and your nation's strength.
+  - Bad: Nobody has recorded checking 34 and 55 against a real career. Likely: a lower-league England player waits many seasons.
+  - First step: Run two test careers, one England and one small nation. Note the season each first gets a call-up and a start.
 - [ ] 🔴 **P12 Summer tournaments.** Squad, group table and knockout road are built, but nothing starts a tournament any more: the switch is fixed to off. Only old saves see the table. *Look at: Bring back?*
   - Said: Mikey, 12 Oct 2026, on who goes through: "use FIFA's exact table". An Africa tournament was asked for in the winter break. Old saves keep the earlier, simpler tournament.
   - Good: Real knockout tables are used. Every international competition shows on the League page with its history, added by Mikey on 22 Oct and 2 Nov 2026.
@@ -1056,6 +1288,10 @@ What is played, and how you see it.
   - Bad: No screen tells you who went up and down; the old one was removed. If your club finishes bottom four of a regional league you must leave, as the level below has no fixtures.
   - First step: Decide if the season review should get one simple 'up and down' page, then check the forced move is explained.
 - [ ] 🟢 **P15 Rivalries and derbies.** A club-by-club rivalry table. It feeds the feed, feats, other clubs' transfers, and 'a rival for your place' as a reason for being dropped. *Look at: Are the rivalries right? Does a derby feel different?*
+  - Said: No one is quoted. The rivalry table's own note says it was "Given directly, club by club", and that a rivalry need not be felt equally by both clubs.
+  - Good: The rivalries were given by the team, not guessed. One table feeds the feed, transfers and selection.
+  - Bad: The same note still says "Not wired into anything yet", so the notes are behind the game. Nobody has said a derby feels different to play.
+  - First step: Read the rivals for five clubs you know well. Then play one derby and say if it felt different.
 
 ## Q · The end of a season (12)
 From the last match to the next season.
@@ -1081,6 +1317,10 @@ From the last match to the next season.
   - Bad: The 3D night is off for all players behind Leo's switch. With it on, the end of season has a video, an awards night and the Golden Ball night in a row.
   - First step: Turn the 3D night on and run a whole end of season. Judge the total length, not just this one screen.
 - [ ] 🟢 **Q5 Awards: the full list.** Golden Boot, Assist King, Golden Glove, Player and Young Player of the Season, Team of the Season, Player of the Month, Star Man, Golden Ball top 10. Goal of the Month and Season are behind Leo's switch. *Look at: Any missing?*
+  - Said: Leo, 22 Oct 2026, on Goal of the Month: "it can be lost, so winning means something". Mikey, 12 Oct 2026: Star Man is "a favour to you", so it left the Golden Ball count.
+  - Good: A full set of season and monthly awards. The Golden Ball counts club and country.
+  - Bad: Goal of the Month and Season are off behind Leo's switch. Likely: no award for defenders beyond the Golden Glove.
+  - First step: Read the awards after one test season. List any real award you expected and did not see.
 - [ ] 🟢 **Q6 Summer transfer window.** League, then club, then talks. Your season gets a letter from S to D, and each club shows how keen it is. Not built on purpose: transfer requests, scouts, agents, loans, promises, moves abroad, club budgets. No January moves. *Look at: Which of the missing pieces do we want?*
   - Said: 18 Oct 2026: "the only way you should be able to transfer is from the summer window". Mikey, 19 Oct 2026: "it should just start with no club selected … it should say choose".
   - Good: You pick a league and a club yourself, which the roadmap asked for. Your season letter limits how high you can jump. A club that walks away is gone until next summer.
@@ -1156,6 +1396,10 @@ The long run.
   - Bad: The site list says share pictures made per page are not built. The season years shown are corrected only by Leo's bug fixes, which are off.
   - First step: Finish a career, press share and send the picture to yourself. Ask: would I post this?
 - [ ] 🟢 **R8 Share card and Compare with a friend.** A career picture to share, a career code and link, two careers side by side, and a public page for a career. *Look at: Good enough to post? Big for marketing.*
+  - Said: Leo, 6 Oct 2026: "Online: share a career, compare with a friend". The share code and compare were built from that.
+  - Good: A picture, a code, a link and a side-by-side view all exist, with a test.
+  - Bad: It shares a retired career. Likely: players want to share mid-career too. Nobody has judged the picture as something worth posting.
+  - First step: Make a share card from a test career and send it to each other. Say honestly if you would post it.
 - [ ] 🟢 **R9 Hall of Fame and starting again.** Every retired career, then New career. *Look at: Reason to play a second career?*
   - Said: Leo, 5 Oct 2026: "the Hall of Fame is a must-have. Definitely should be added in right now." A retired career should not be deleted when you start a new one.
   - Good: Every retired career is kept as a small copy, one Hall per account. Starting again no longer loses anything.
@@ -1340,6 +1584,10 @@ How it works: every 3D place is its own scene with one shared set of people, one
   - Bad: The 3D Area page still labels it "Prototype". Four different moments share one room, so they may feel the same.
   - First step: Sit through each of the four moments and note the ones that drag.
 - [ ] 🟢 **T3 Manager-office moments, each one.** Contract talks (for form or for a star rating), a new manager, the armband, dropped to the bench (5 reasons: injury, energy, rival, boss, form), and the office talk. Each has a plain card when 3D is off. *Look at: Watch all nine.*
+  - Said: Harry, 5 Oct 2026: "Rebuild that office for the manager relationship conversations". Harry, 7 Oct 2026, asked for screens for being made captain and being dropped.
+  - Good: Nine moments, each with a plain card when 3D cannot run. The armband is no longer given silently.
+  - Bad: All share one room, so they may feel the same. The office is an older build, not on the new cut-scene system.
+  - First step: Watch all nine on the test page. Mark any that look wrong or feel the same as another.
 - [ ] 🟢 **T4 Garden.** Home → Garden. The same footballer as the shop. Team-mates on the bench. A drawn garden is the fallback. *Look at: What is there to DO in the garden?*
   - Said: Mikey, 3 Oct 2026: "make this garden area also a 3D area … you will be the same person in the garden as you are in the store."
   - Good: You are the same footballer as in the shop. Doors lead to the shop, casino and training. Trees were made cheap on 28 Nov. A flat garden covers weak phones.
@@ -1391,6 +1639,10 @@ How it works: every 3D place is its own scene with one shared set of people, one
   - Bad: That effect is switched off, so the gym changes nothing and the screen says so.
   - First step: Read the three gym gains in plain words and say switch on or not.
 - [ ] 🟡 **T14 Gym: each exercise and its stats.** 13 mini-games (bench, treadmill, bag, pull-up, squat, push-up, plank, nordic, copenhagen, box jump, ladder, landing). Four gym stats: Strength, Cardio, Focus, Resilience. None affect your career. *Look at: Decide the effect first.*
+  - Said: Harry, 28 Nov 2026: "the gym should have a very slow build-up … slow lasting gains are probably the best". The effect is switched off until Harry decides.
+  - Good: 13 games and four stats are built. Three ways the gym could help your career are written and ready to switch on.
+  - Bad: Today the gym changes nothing in your career, and the 28 Nov patch notes say so. Effort with no reward.
+  - First step: Pick one of the three ready effects. Harry's own words point at the slow lasting one.
 - [ ] 🔴 **T15 The drive to training.** Your car, the street, a call on the way, then the training ground. Switched off. *Look at: Turn on?*
   - Said: RUL-UI-012 (Harry, 20 Nov 2026): driving from the house to training is wanted. His answers: steer yourself, plus a skip to the cut scene.
   - Good: Your own car, a street, a call on the way, and arrival at the compound are built. A driving plan covers taxis and several cars.
@@ -1512,42 +1764,174 @@ How it works: every 3D place is its own scene with one shared set of people, one
   - Bad: Not all were opened, so some may be dead or broken. The count (59 or 60) is not settled.
   - First step: Ask for a list with one line each, then tick the ones to delete.
 - [ ] ❔ **T39 Test pages: 72 routes.** 59 test folders hold 72 pages, plus the media lab and 5 others. *Look at: List and delete the dead ones.*
+  - Said: RUL-UI-002: unfinished work lives on a test page, not behind a switch. Harry, 19 Oct 2026, on one of them: "remove as an admin page".
+  - Good: Test pages keep unfinished work away from players. Every one should carry the eye button that explains it.
+  - Bad: 72 is a lot. Each one must keep building, and the 28 Nov build ran out of memory once. Dead ones hide the useful ones.
+  - First step: Ask for the list of all 72 with the date each was last changed. Delete the ones nobody has opened in a month.
 - [ ] 🟢 **T40 First-person eye button.** Every walk-around 3D place switches between third and first person. *Look at: Try in each place.*
+  - Said: Harry, 28 Nov 2026: "we had a glitch where it went first person for a minute in 3D and it was cool looking — we need to zoom out the camera a bit and add a toggle for first person".
+  - Good: One button, gold when on, remembered on the device. It works in the house, garden, 3D shop and casino.
+  - Bad: The 28 Nov audit: it is missing from the drills and the old garden, and nobody has checked the first moment after walking through a door.
+  - First step: Turn it on and walk through every door once. Note any place where the camera starts inside a wall.
 
 ## U · Paths: how the 3D world joins up (31)
 Every door, gate and exit, read from the code. Walk each one and tick it. The garden is the hub: shop, casino, training pitch, your house and the high street all hang off it.
 
 - [ ] 🟡 **U1 Getting into the garden.** There is no Garden button on Home any more. You get in through the phone's Garden app, which a new career must buy for 5,000 coins. The notes still say 'Home → Garden'. *Look at: Should the garden be this hidden? Put a way in on Home?*
+  - Said: Mikey, 3 Oct 2026: "make this garden area also a 3D area …". The 28 Nov unlock plan: at National League pay the 5,000 Garden app takes 2.5 to 3.5 seasons.
+  - Good: The garden is the hub for the shop, casino, street, house and training gate once you are in.
+  - Bad: The biggest 3D place is hidden behind a phone app most new players cannot afford. The project notes still say Home, Garden.
+  - First step: Decide if the garden should be free from day one. If yes, ask for a way in on Home.
 - [ ] 🟡 **U2 Free ways round the paid Garden app.** Your house is free from day one and its front door leads into the garden. The casino's doors do too. So the 5,000-coin app can be skipped. *Look at: Is that meant? Close the gap or drop the price.*
+  - Said: No one is quoted. The 28 Nov 2026 unlock plan says the Garden app is the way to the garden, street and barber, and that the house comes with your new phone.
+  - Good: A keen player can find the garden early, which is a nice surprise.
+  - Bad: The 5,000 price means nothing if the house door is free. The plan and the game disagree.
+  - First step: Decide which is true: the garden is earned, or the garden is free. Then close the gap or drop the price.
 - [ ] 🟢 **U3 Garden → shop and back.** Walk through the shop doors or tap the 'Shop' card. The shop's front doors bring you back out at the same doors. *Look at: Walk it both ways.*
+  - Said: Mikey, 3 Oct 2026: "you will be the same person in the garden as you are in the store." The doors were built from that.
+  - Good: The 28 Nov audit read both directions as correct: you arrive at the same doors, in the same clothes and view.
+  - Bad: The audit was read from the code, with no pictures taken. The shop's own Back goes to the flat shop, not the garden.
+  - First step: Walk garden to shop and back twice, once slowly and once tapping fast.
 - [ ] 🟡 **U4 Garden → casino and back.** Doors or the 'Casino' card. The casino's doors lead back to the garden. But its Back button goes Home, and always says 'Home', even when it goes to the phone. *Look at: Make Back go where you came from, and say so.*
+  - Said: The 28 Nov 2026 places audit, asked by Harry ("fixing any problems between 3D places"): the casino's Back goes Home, not the garden.
+  - Good: The doors work both ways.
+  - Bad: The same audit found three faults: Back goes Home, a door walk can fire after you press Back, and the casino shows your club kit, not your outfit.
+  - First step: Walk in from the garden and press Back. Then ask for Back to return you to where you came from and to say so.
 - [ ] 🟢 **U5 Garden → training gate → the 3D drills.** The gate opens a picker: Random drill, then Crossbar Challenge, Two Touch, Free Roam, Wembley (Normal or Doubles), Pace Sprint. Headers & Volleys is hidden. Back or Continue puts you back at the gate. *Look at: Play all five from the gate.*
+  - Said: Mikey, 30 Nov 2026: "remove headers and volleys from the game ... still keep everything to do with it saved". Harry, 20 Oct 2026: "Keepers in the 3D minigames are overpowered".
+  - Good: Five drills from one gate, and you come back to the gate. Keepers were rebalanced to save about 1 in 3.
+  - Bad: The 28 Nov audit: if a phone drops the 3D during a drill it freezes, with no repair. 3D drills play by their own rules (RUL-3D-001).
+  - First step: Play all five from the gate on a phone. Note any that freezes, lags or feels unfair.
 - [ ] 🟢 **U6 What a 3D drill gives you.** On Continue, win or lose: energy comes off, the team relationship goes up, one of the week's three actions is used, and garden points are added (40, plus 10 a star). Pace Sprint also banks stars to your pace level. The other four grow no skill. *Look at: Should every drill grow a skill?*
+  - Said: No quote on what a drill should give. The 28 Nov 2026 unlock plan: garden points come from drills and the casino, at most 250 a week.
+  - Good: Every drill costs and gives something, win or lose, so it is never wasted.
+  - Bad: Only Pace Sprint grows a skill. The other four take energy and a week action for garden points that open nothing while garden levels are off.
+  - First step: Decide one rule: does every 3D drill grow a skill, or are they for fun? Then the costs can be set to match.
 - [ ] 🟡 **U7 Drills with no energy or actions left.** Nothing stops you starting a drill with no energy or no actions left. Energy just stops at 0. *Look at: Block it, or allow it on purpose?*
+  - Said: Nothing found in the notes.
+  - Good: A player is never blocked from playing a drill for fun.
+  - Bad: Likely: with nothing left you still gain team relationship and garden points for free, which can be farmed.
+  - First step: Try a drill at zero energy and zero actions and see what you still gain. Then choose: block it, or allow it with no gains.
 - [ ] 🟢 **U8 Garden → your house and back.** The house's back door or the 'Your house' card. The house's front door leads to the garden. The house's Back remembers where you came from. *Look at: Walk it both ways in every home size.*
+  - Said: Harry, 9 Oct 2026: "the house being 1 room is a bit dead, the bigger the house the bigger the space/rooms etc." Every door has a door back.
+  - Good: The house's Back remembers where you came from, and the label says so.
+  - Bad: The 28 Nov audit: after using the phone in the house, Back can show the wrong label and go to the wrong place.
+  - First step: Go garden, house, phone, put the phone away, then read the Back label. Repeat in each home size.
 - [ ] 🟢 **U9 Garden → high street and back.** The garden gate or the 'High Street' card. Back, or walking down the lane, returns you to the gate. The street can only be reached through the garden. *Look at: Walk it.*
+  - Said: Harry, 28 Nov 2026: "driving, horse riding, garden levels, shopping, fixing any problems between 3d places". The street is phase 1 of that.
+  - Good: A short walk from the garden gate and back. It adds a place to go.
+  - Bad: It can only be reached through the garden, which sits behind the paid app. Phase 2 is not written down.
+  - First step: Walk it once each way. Then decide if the street needs its own way in.
 - [ ] 🟡 **U10 The phone in the garden.** Raising the phone in the garden shows your HOUSE behind it. Putting it away drops you in the house, not the garden. *Look at: Odd. Keep you in the garden?*
+  - Said: RUL-UI-008: putting the phone away leaves you in your 3D house. So this follows the written rule. Likely: the rule did not have the garden in mind.
+  - Good: The phone is usable at once; the house loads behind it.
+  - Bad: The 28 Nov audit lists it as a problem: you leave the garden without choosing to, and the house Back label is then wrong.
+  - First step: Raise the phone in the garden and put it away. Decide: stay in the garden, or keep RUL-UI-008 as it is.
 - [ ] 🟢 **U11 'Go to the match' clock.** A clock pill in the garden, house and shop takes you straight to the pre-match screen. *Look at: Works from each place?*
+  - Said: No quote on the pill itself. Harry, 27 Nov 2026: "there should also be a time of day either on the phone or somewhere on screen".
+  - Good: One tap takes you to the match from three places, so you cannot get lost before kick-off.
+  - Bad: It is missing from the casino, street and barber. Likely: a player there has to walk back to find it.
+  - First step: Tap the pill in the garden, house and shop. Then say if the other 3D places need it too.
 - [ ] 🟡 **U12 Things to walk up to in the garden.** Trophy cabinet (up to 12 trophies), a bench with three real team-mates, the horse paddock, the car park. The Teqball table and the fountain do nothing. *Look at: Give Teqball and the bench something to do?*
+  - Said: Nothing found on Teqball or the fountain. Harry, 28 Nov 2026, on trophies: "Remember to use our trophies and not real life ones".
+  - Good: The cabinet shows your own trophies in the game's own designs. Real team-mates sit on the bench.
+  - Bad: Two things you can walk up to do nothing. Harry, 20 Nov 2026, said every 3D area needs "characters interact with the world".
+  - First step: Walk up to each thing in the garden. Mark Teqball, the fountain and the bench: give it a use, or remove it.
 - [ ] 🔴 **U13 Garden levels and signposts.** Five levels: garden, paddock and stable, riding field, race track, fast-travel signposts. Off for players. Points still add up quietly while it is off. *Look at: Same as T5.*
+  - Said: Harry's 21 Oct 2026 answers: "make a field area unlock for the horse to ride in - maybe obstacle course vibe". Mikey's roadmap: "Ride your horse in the garden."
+  - Good: All five levels are built and made light to draw. Harry, 28 Nov 2026: "everything including 3D has to run as smoothly as possible in every scenario".
+  - Bad: Off for players. Points still add up unseen, at most 250 a week; the plan says all levels take at least 14 weeks.
+  - First step: Turn garden levels on in a test career and ride the horse on a phone. Then decide on or off.
 - [ ] 🟢 **U14 The house: rooms by home size.** Starter: one studio. Flat: 4 rooms. Penthouse: 4 with a terrace. House: 7 with trophy room and garage. Villa: adds dressing room, gym, games room, pool. Estate: adds cinema and garden terrace. Dots at the top jump between rooms. *Look at: Walk every room of every size.*
+  - Said: Harry, 9 Oct 2026: "the house being 1 room is a bit dead, the bigger the house the bigger the space/rooms etc." Harry, 20 Nov 2026: "we need 3D FOR ALL OF them".
+  - Good: Six home sizes, each with its own rooms, and dots to jump between them. Bigger homes really are bigger.
+  - Bad: RUL-UI-012 asked for a cleaning pass on the houses; not confirmed done for every size. The handbook lists old rooms.
+  - First step: Walk every room of every home size on a phone. Note any room that looks unfinished or empty.
 - [ ] 🟢 **U15 The house: things to use.** Wardrobe, trophy cabinet, your cars, bathroom mirror, bed (sleep to 07:00), fridge, coffee, shower, bath, treadmill, pool table, darts, arcade, loungers, cinema seats. Each costs minutes and gives a little energy or mood. You can invite a team-mate round. *Look at: Use every one. Are the small gains worth it?*
+  - Said: Harry, 27 Nov 2026: "how actions affect things". Before that, the cards said Energy +1 or Mood +1 but nothing in the game changed.
+  - Good: Every thing now costs game minutes and gives a real, small gain. Sleeping passes the night and counts as the week's rest.
+  - Bad: Gains are capped at 3 energy and 3 mood a day. Likely: too small to notice, so the house feels like decoration.
+  - First step: Use every thing in the biggest house in one game day. Say which ones were worth the minutes.
 - [ ] 🟢 **U16 House → home gym and back.** 'Start a workout' opens the home gym with only the machines your home has. '‹ House' returns you to the room you left. *Look at: Walk it.*
+  - Said: Notes credit Harry, 28 Nov 2026: your house gets a gym of its size, built from the club gym's own machines and games, never a copy.
+  - Good: You return to the room you left. Small homes get a workout corner; big homes get more machines.
+  - Bad: The gym's effect on your career is switched off, so the home gym changes nothing yet.
+  - First step: Start a workout in the smallest and the biggest home and come back out. Check you land in the same room.
 - [ ] 🟢 **U17 The 3D phone's buttons.** The phone's HOME button goes to the Home screen. Its BACK button, or 'Put the phone down', goes to your house. Each app can open its full screen. *Look at: Is 'Back goes to the house' what a player expects?*
+  - Said: RUL-UI-008: Home goes to Home, and putting the phone away leaves you in your 3D house. Harry, 27 Nov 2026: "each app has to work natively inside the phone".
+  - Good: Two clear exits. The eye-blink in and out was tuned to Harry's taste (0.9 seconds).
+  - Bad: A player who opened the phone from Home may expect Back to return there, not to the house.
+  - First step: Open the phone from Home and press Back. Say if landing in your house felt right.
 - [ ] 🟡 **U18 High street: the four doors.** KNOWITBALL opens the 3D shop. BARBER opens the 3D barber. KIB MOTORS and THE DRIP open the flat shop at the Cars and Drip aisles: they are not 3D shops. Other buildings cannot be entered. *Look at: Build the showroom and the clothes shop in 3D?*
+  - Said: The street's plan note quotes the 27 Nov 2026 research note: "the bigger shop street (showroom, boutique, barber, public gym)". Phase 1 is four doors.
+  - Good: Two doors lead to real 3D places: the shop and the barber.
+  - Bad: The car and clothes doors drop you into the flat shop, which breaks the walk. The public gym in the plan is not on the street.
+  - First step: Walk through all four doors. Decide if cars and clothes get 3D rooms, or if their doors should say they open the shop.
 - [ ] 🟢 **U19 Barber → street.** Back or Leave: you stand up and walk out to the barber's door. Leaving without paying puts your old look back. *Look at: Walk it.*
+  - Said: Harry, 19 Nov 2026 (RUL-UI-013): "ur hair and potentially facial hair grows over a szn naturally and then when in ur bathroom u can style it and u can also go to a barbers".
+  - Good: You walk in and out by the door. Leaving without paying puts your old look back, so nothing is lost by accident.
+  - Bad: One handbook line still says the barber is shut. Every cut has not been checked on every head and skin.
+  - First step: Get a cut and pay, then try one and leave without paying. Check the look on Home afterwards.
 - [ ] 🟡 **U20 Shop → 'See it in the shop' and back.** Nothing is bought in 3D. Each card opens the flat shop. For cars, homes and watches it opens at the Drip aisle, not at the item. Coming back, you are inside the shop and Back then leads to the flat shop and Home, not the garden. *Look at: Open at the item. Fix the way back.*
+  - Said: Harry, 2 Oct 2026: "Don't replace the current store area with the new 3D one. Just have it as maybe a button that you can press."
+  - Good: The 3D shop is a place to look, and the flat shop does the buying, as Harry asked.
+  - Bad: The 28 Nov audit: Back from the flat shop goes Home, not to the 3D shop. Cars, homes and watches open at the wrong aisle.
+  - First step: In the 3D shop tap a car, then press Back. Ask for it to open at the item and return you to the 3D shop.
 - [ ] 🔴 **U21 The 'Walk the 3D shop' button.** It sits on the old shop page, which never shows now. So it can never be pressed. *Look at: Add it to the new shop page or delete it.*
+  - Said: Harry, 2 Oct 2026: "Don't replace the current store area with the new 3D one. Just have it as maybe a button that you can press."
+  - Good: The 3D shop can still be reached through the garden doors and the street.
+  - Bad: The button Harry asked for sits on a page that never shows, so his request is no longer met.
+  - First step: Decide: put the button on the new shop page, or accept the garden and street as the only ways in.
 - [ ] 🟡 **U22 Training tab → club gym and back.** The Gym card on the Training tab. 13 exercises and a team-mate. It changes no stats and uses no week action. *Look at: Same as T13.*
+  - Said: Harry, 28 Nov 2026: "slow lasting gains are probably the best". The 28 Nov patch notes: the gym opens from Training with its effects switched off while testing.
+  - Good: 13 exercises and a team-mate, reached in one tap from Training.
+  - Bad: It changes no stats and costs nothing, so there is no reason to go. Harry, 27 Nov 2026, wanted "hands actually attach to the bars, we're not phasing through".
+  - First step: Do three exercises and watch the hands on the bars. Then decide the gym's effect.
 - [ ] 🔴 **U23 The drive → compound → drive home.** Off for players. With it on: the training gate starts the drive, you arrive at the compound (gym, reception, canteen), and the drive home ends at a fork: Home, Casino or Shop. *Look at: Same as T15.*
+  - Said: Harry, 20 Nov 2026 (RUL-UI-012): "driving from here to training/matchday would be eliteeee". Harry's 21 Oct answer on steering: "steer yourself".
+  - Good: The drive, the compound and the drive home are built, with a written driving plan.
+  - Bad: Off for players. Likely: it adds time before every training session, so a skip matters.
+  - First step: Turn the drive on in a test career and do one full trip on a phone. Time it.
 - [ ] 🔴 **U24 Drive on means no 3D drills.** With the drive on, the training gate opens the drive, so the 3D drills cannot be reached at all. The test career always has the drive on. There is no drill to play at the compound. *Look at: Must be fixed before the drive is switched on.*
+  - Said: Nothing found in the notes.
+  - Good: The problem is known before the drive reaches players.
+  - Bad: With the drive on, the 3D drills cannot be reached at all. The test career always has it on, so testers may already be missing the drills.
+  - First step: Before switching the drive on, ask for a way to reach the drills from the compound.
 - [ ] 🔴 **U25 No way out when 3D fails on the drive.** If 3D fails on the drive or at the compound, that screen has no Back button. You would have to reload. *Look at: Add a Back before the drive is switched on.*
+  - Said: Harry, 27 Nov 2026: "it just shows like a frozen screen … we should never have a feature where we have to press tap to reload".
+  - Good: Most other 3D places already repair themselves or show a Back button.
+  - Bad: The drive and compound break Harry's rule: if 3D fails there is no way out but a reload.
+  - First step: Ask for a Back button and the self-repair on the drive and compound before they are switched on.
 - [ ] 🟢 **U26 Casino when banned, and in the phone app.** After a casino scandal every way in shows 'The club has banned you'. In the packed phone app the doors stay shut and the card says 'Casino · Locked'. *Look at: See both.*
+  - Said: Mikey, 11 Oct 2026: "if you go to the casino, you have potential to have a scandal come out to the press". FACT-UI-019 (Mikey, 5 Nov 2026): no casino in the phone app.
+  - Good: Every way in gives the same ban message. In the phone app the doors stay shut.
+  - Bad: The 28 Nov audit: the ban screen ends on Back home even if you came from the garden. A locked door in the app may look broken.
+  - First step: Force a scandal in a test career and try every way in. Then look at the locked doors in the phone app.
 - [ ] 🟡 **U27 When the garden's 3D cannot run.** You get the old drawn garden. It has only Back: no shop, casino, training, house or street doors. So everything beyond the garden is out of reach from there. *Look at: Add the doors to the drawn garden as buttons.*
+  - Said: FACT-UI-029: on slow drawing the garden shows its flat drawn version. Harry, 2 Oct 2026, on that drawn garden: "upgrade the garden".
+  - Good: The player still sees a garden, not an error.
+  - Bad: From the drawn garden there are no doors, so the shop, casino, street, house and drills cannot be reached that way.
+  - First step: Open the garden with 3D forced off (the notes give a test link). Ask for the doors as plain buttons.
 - [ ] 🟢 **U28 When other places' 3D cannot run.** House, shop, street, barber and gyms show a plain message with reload and Back. The casino falls back to its flat menu. Crossbar still plays on a drawn pitch; the other drills say '3D only'. *Look at: See each on an old phone.*
+  - Said: FACT-UI-028 and FACT-UI-029 set when the notice and the flat versions show. Harry, 27 Nov 2026: "we should never have a feature where we have to press tap to reload".
+  - Good: Each place has a fallback, and the casino and Crossbar still play.
+  - Bad: The 28 Nov audit: repair is uneven. The shop and casino give up after one try, and the 3D drills do not repair at all.
+  - First step: Try each place on the oldest phone you have. Note which ones show a message, a flat version or a frozen picture.
 - [ ] 🟢 **U29 Places you watch but do not walk.** Manager's office, signing room, Golden Ball night, awards night, the farewell, the Star Pass podium. No doors. Each has a drawn version if 3D fails. *Look at: Nothing to walk; watch each once.*
+  - Said: FACT-UI-011: signing is decided as 3D. Harry, 9 Oct 2026: "I don't want dodgy player faces, weird pen signings, weird emotions."
+  - Good: Each has a drawn version if 3D fails. New ones are meant to run on the one cut-scene system.
+  - Bad: The signing and the office are older builds, not on the new cut-scene system. Likely: quality differs between the six.
+  - First step: Watch each of the six once on a phone. Mark any with odd faces, hands or emotions.
 - [ ] ⚪ **U30 Doors that are shut or do nothing.** The estate gym's sauna ('coming soon'), the house garage's roller door, the street's other buildings, the Teqball table, the fountain. *Look at: Open, or remove the door?*
+  - Said: Nothing found in the notes.
+  - Good: None of them breaks anything.
+  - Bad: A door that does nothing teaches players that doors do not work. The sauna has said coming soon since it was built.
+  - First step: Walk up to each of the five. For each say: open it, or take the door away.
 - [ ] 🟡 **U31 The 3D handbook is out of date in six places.** It says: Home → Garden, the barber is shut, Headers & Volleys is playable, the compound is test-only, the 3D dribble is in the match, and it lists old house rooms. The code says otherwise on all six. *Look at: Have the handbook corrected.*
+  - Said: PRO-3D-001: read the handbook before any 3D work. So a wrong line there misleads every future build.
+  - Good: The handbook is the one front door to the 3D side, and it is long and detailed.
+  - Bad: Six lines disagree with the game, including the way into the garden and whether the barber is open.
+  - First step: Ask for the six lines to be corrected in one pass, and for the project notes that still say Home, Garden to be fixed too.
 
 ## V · Unlocks and progression (33)
 How you grow from day one to retirement. Read from the rules in the code, not from playing a career.
@@ -1593,7 +1977,15 @@ How you grow from day one to retirement. Read from the rules in the code, not fr
   - Bad: Most levels have no decided reward. The 28 Nov unlock plan wants the Star Pass to bring looks and moves, which is not agreed yet.
   - First step: Fill in the every-10th-level rewards first on the Star Pass admin page. Do it together with O37.
 - [ ] 🟡 **V9 Star Pass special rewards.** A golden run-up trail, a falling-leaf free kick, signature boots with your name or number. Built, waiting on the reward levels. *Look at: Place them on levels.*
+  - Said: Nothing found in the notes.
+  - Good: All three are built. Star Pass run-ups and celebrations are never sold, only won, so they stay special.
+  - Bad: They sit on no level, so no player can win them.
+  - First step: Open the Star Pass levels on the admin page and choose a level for each of the three.
 - [ ] 🟢 **V10 Reward reveal: 'Use now or later'.** A claimed reward is shown big, then asks Use now or Later. *Look at: Feel.*
+  - Said: A note credits Mikey, 2 Oct 2026: the screen goes dark, the reward rises in big, then Use now or Later. Either way it goes in the Locker.
+  - Good: A clear moment with a clear choice, and nothing is lost by picking Later. Claims have their own test.
+  - Bad: Likely: with several rewards to claim at once, one reveal each gets slow.
+  - First step: Claim three rewards in a row. Say if the reveal still feels good on the third.
 - [ ] 🟢 **V11 Money and wages.** A week's wage is paid at the weekend game. First contract is a fixed £35 a week. *Look at: Same check as R4.*
   - Said: The owners, on the economy rebuild: "I actually think all of the wages are too big." Mikey's roadmap, item 3, still asks to check money across a whole career.
   - Good: A week's wage is paid once a week, however many games there are. An old double-pay fault was found and fixed. All money sizes come from one curve.
@@ -1700,7 +2092,15 @@ How you grow from day one to retirement. Read from the rules in the code, not fr
   - Bad: Neither says what a player should own, earn and be rated at season 1, season 5 and the end. Prices, rewards and unlocks each use their own rule.
   - First step: Write one page with three columns (season 1, season 5, the end) and four rows: league, wage, star rating, best thing owned.
 - [ ] 🟢 **V32 Settings → run-up pickers.** Choose which owned penalty run-up and free-kick run-up you use. *Look at: Easy to find?*
+  - Said: Mikey, 28 Sep 2026, on the run-up preview: "it doesn't even need the players in the wall shown or the goal. It just shows the run up".
+  - Good: You can pick from what you own, with a preview of the run-up alone.
+  - Bad: It lives in Settings, while the run-ups are won in the Star Pass and kept in the Locker. Likely: players look there first.
+  - First step: Win a run-up, then try to put it on without help. Note where you looked first.
 - [ ] 🟢 **V33 What the game calls you.** Titles from awards, the armband and your number, shown on Stats and League. *Look at: Read them.*
+  - Said: Nothing found in the notes.
+  - Good: Titles come from real things you did: awards, the armband, your number.
+  - Bad: Nobody has recorded reading them. Likely: some read oddly together or repeat.
+  - First step: Read your titles on Stats and League in a long test career. Mark any that read wrong.
 
 ## W · Things that run across every screen (32)
 Do these as groups, not page by page.
@@ -1721,7 +2121,15 @@ Do these as groups, not page by page.
   - Bad: The plan is still only a plan. Some screens show nothing while they download. The speed recorder needs a database step that is not yet run.
   - First step: Read step 1 of the lag plan and say go. Then do the slow-signal test on every screen.
 - [ ] 🟢 **W4 Keepie-uppies on loading screens.** A tap-timing game over stills of the place that is loading. *Look at: Fun or in the way?*
+  - Said: Harry, in the 3D handbook: "a plain moving bar … that's dead". Keepie-uppies over a still of the place was the answer.
+  - Good: It gives your hands something to do, and uses no 3D, so it does not slow the loading.
+  - Bad: Nobody has said if it is fun. Likely: on a fast phone the screen is gone before you can play.
+  - First step: Play it on five loading screens on a slow phone. Say fun, fine or in the way.
 - [ ] 🟢 **W5 Loading screens: every one.** Opening (3 kinds), match (3 programmes and the tunnel), garden and compound (day, sunset, night, rain), house, shop, casino, gym, street (2 each), training (3 boards), awards (2), drive (2). *Look at: Look at all of them on the test page.*
+  - Said: Harry, in the 3D handbook: "loading screens must match the section you're going into, with several options per section".
+  - Good: Every place has its own screens, and the same one never shows twice in a row.
+  - Bad: Many pictures to keep up to date as places change. Nobody has recorded looking at all of them.
+  - First step: Open the loading test page and look at every one. Mark any that no longer matches its place.
 - [ ] 🟢 **W6 Help tours and lock hints.** A '?' tour on every screen and a note on each locked tab. *Look at: Read every tour.*
   - Said: Harry, 2 Oct 2026, asked for each screen's tour to open by itself the first time. Mikey's playtest, 24 Oct 2026: "this should be forceful".
   - Good: Every screen has a tour and each locked tab says why it is locked. 'Later' was added after Harry found a tour trapped the Home screen.
@@ -1733,30 +2141,110 @@ Do these as groups, not page by page.
   - Bad: Six weeks of work no player has seen. The 21 bug fixes are one all-or-nothing part, mixed in with new features. The list has 18 features plus that fixes part.
   - First step: Turn on only the bug fixes part first and play a week. If nothing breaks, make that part on for everyone, then judge the rest one by one.
 - [ ] 🔴 **W8 Leo's switch: goal celebrations.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 24 Oct 2026: "merge it all but for now on a leo 24th october update thing hidden away". A 22 Oct note credits Leo: celebrations are real moves, not poses.
+  - Good: You run to the corner and play the celebration from your shop. Team-mates run to you (25 Oct patch notes). Tap to skip.
+  - Bad: Off for players. With it off, three shop celebrations are hidden too.
+  - First step: Turn it on and score five goals. Decide on for everyone, or bin.
 - [ ] 🔴 **W9 Leo's switch: big moments.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 25 Oct 2026: "no one really likes the big moment thing". So the banner was removed; the sound and slow motion stay.
+  - Good: Late in a close game you get a heartbeat, the crowd rising and slow motion on a goal.
+  - Bad: Off for players. Leo himself cut part of it, so it may still be too much.
+  - First step: Turn it on and play to the 85th minute level or one down. Decide on or bin.
 - [ ] 🔴 **W10 Leo's switch: faster feed.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 24 Oct 2026: "i wanna try the stuff out now without affecting game". No quote on the feed speed itself.
+  - Good: Smoother scrolling on slow phones, with videos made in the background and kept.
+  - Bad: Off for players, so slow phones still get the old feed.
+  - First step: Scroll the feed on your slowest phone with it off, then on. If on is smoother, switch it on for everyone.
 - [ ] 🔴 **W11 Leo's switch: goal video straight away.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 7 Oct 2026: "it makes it look like theres videos but you cant play them". This part makes your goal play at once from the recording.
+  - Good: Your goal and the highlights play straight away. They are the real recording, never a re-run (Leo, 7 Oct 2026).
+  - Bad: Off for players. Recordings live on the device, so a new phone has none.
+  - First step: Score, open the feed and tap your goal with it on. Decide on or bin.
 - [ ] 🔴 **W12 Leo's switch: Goal of the Month.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 22 Oct 2026: "yours against 2 goals from other players in the league … it can be lost, so winning means something".
+  - Good: A monthly fans' vote with a small fans lift when you win. It has its own test.
+  - Bad: Off for players. It needs goal recordings on the device to show the goals.
+  - First step: Turn it on and play a month in a test career. Decide on or bin.
 - [ ] 🔴 **W13 Leo's switch: season video.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 22 Oct 2026, asked for "Your season in one video". It plays before the Golden Ball night.
+  - Good: Every goal of your season in one reel.
+  - Bad: Off for players. Goals with no recording on this phone need a made stand-in, which is in a different part.
+  - First step: Turn it on and end a test season. Watch the whole video and decide on or bin.
 - [ ] 🔴 **W14 Leo's switch: goals gallery.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 22 Oct 2026, asked for a "Career goals gallery". Leo, 31 Oct 2026: "u should be able to save which goals u want, like ur favourite ones".
+  - Good: Every goal of your career in one list, with the best ten in the Hall of Fame.
+  - Bad: Off for players. Old saves start their list from the next goal, so earlier goals are missing.
+  - First step: Turn it on in a long test career and open the goals list. Decide on or bin.
 - [ ] 🔴 **W15 Leo's switch: 3D awards night.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 24 Oct 2026: "i wanna try the stuff out now without affecting game". The 25 Oct patch notes mention "a louder awards night".
+  - Good: A 3D awards night in place of the awards page, with a drawn version if 3D fails.
+  - Bad: Off for players. It is one more 3D scene to load at the season end, on top of the Golden Ball night.
+  - First step: Turn it on and end a test season on a phone. Compare with the plain awards page.
 - [ ] 🔴 **W16 Leo's switch: smooth goals.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 30 Oct 2026: "for real goals u show it very rigid and stiff … should look smooth like the fake goals".
+  - Good: It smooths the men while keeping the ball exactly as played, so it stays the same goal. It has its own test.
+  - Bad: Off for players, so real goal videos still look stiff.
+  - First step: Watch the same goal video with it off and on. If on looks better, switch it on for everyone.
 - [ ] 🔴 **W17 Leo's switch: weather.** Off. *Look at: On for everyone, or bin?*
+  - Said: Mikey's roadmap: "Weather that changes the ball." Leo built it on 22 Oct 2026, test page first.
+  - Good: Wind bends the ball, rain skids it, a poor dry pitch kills it. Shown before kick-off. It has a test page.
+  - Bad: Off for players. It changes the match itself, so it needs the engine-change warning and a careful playtest (RUL-ENG-001).
+  - First step: Play a windy and a rainy match on the weather test page. Decide on or bin.
 - [ ] 🔴 **W18 Leo's switch: keeper catches.** Off. Has a look picker. *Look at: On for everyone, or bin?*
+  - Said: Leo, 28 Oct: "he dives and the ball freezes in the air and he continues his dive". This part makes the keeper hold the ball and land.
+  - Good: The keeper dives in time, the ball goes into his gloves, he lands and gets up. Picture only.
+  - Bad: Off for players. It has a look picker, which is one more choice to settle.
+  - First step: Turn it on, pick each look and watch ten saves. Choose one look, then decide on or bin.
 - [ ] 🔴 **W19 Leo's switch: commentary voice.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 8 Oct 2026: "the commentator needs BIG improvement … better voice, tone, lines, more realistic".
+  - Good: A more natural voice that builds with the goal, with a calmer second voice.
+  - Bad: Off for players. Voices are made offline; the patch-note videos share the same voice set-up, so a change may be heard there too.
+  - First step: Listen to five goal videos with it off and on. Pick the better voice.
 - [ ] 🔴 **W20 Leo's switch: football Twitter.** Off. Adds 50+ made-up accounts. *Look at: On for everyone, or bin?*
+  - Said: Leo's design note, 31 Oct 2026, describes it. Leo, 24 Oct 2026: "everything should be toggleable".
+  - Good: 50 more made-up accounts and 900 lines that do not repeat for weeks. No post talks about a video it does not show.
+  - Bad: Off for players. A lot of new text nobody but Leo has read. Tone may not suit all ages.
+  - First step: Turn it on and scroll one month of feed. Mark any post that reads wrong for our players.
 - [ ] 🔴 **W21 Leo's switch: better videos.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 31 Oct 2026: "want more variety and video types again". Each account cuts goals its own way.
+  - Good: TV replays from several cameras, fan phone videos, edits with captions, and highlight reels.
+  - Bad: Off for players. More video kinds means more work for a slow phone.
+  - First step: Turn it on and watch ten feed videos on a slow phone. Decide on or bin.
 - [ ] 🔴 **W22 Leo's switch: cold edits.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 31 Oct 2026: "not rlly seeing like cold football edits … do better in general".
+  - Good: Edit pages post black and white edits cut to a beat, with words to match.
+  - Bad: Off for players. Likely: a trend that may date quickly.
+  - First step: Turn it on and find three cold edits in the feed. Say if they look like the real thing.
 - [ ] 🔴 **W23 Leo's switch: different commentators.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 8 Oct 2026, on commentary: "more unique voicelines, more fun, funny … even just like fifa goal lines".
+  - Good: Four commentary teams with their own voices and lines. Each match gets one.
+  - Bad: Off for players. Four voices is four times the lines to keep good.
+  - First step: Listen to one goal from each of the four teams. Mark any team to cut.
 - [ ] 🔴 **W24 Leo's switch: 2D or 3D videos.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 24 Oct 2026: "everything should be toggleable". No quote on 2D videos.
+  - Good: Goal videos from above, like the 2D match, with the same cuts and commentary.
+  - Bad: Off for players. It adds a 2D or 3D picker, which is another choice to settle (RUL-UI-007).
+  - First step: Watch the same goal in 2D and 3D. Pick one for everyone, and bin the picker.
 - [ ] 🔴 **W25 Leo's switch: season end.** Off. *Look at: On for everyone, or bin?*
+  - Said: Leo, 31 Oct 2026: "u should be able to save which goals u want, like ur favourite ones". This part adds favourites to the season video.
+  - Good: Every goal plays, you can skip, and starred goals are kept for ever.
+  - Bad: Off for players. It only matters if the season video is also on.
+  - First step: Decide this together with the season video: both on, or both binned.
 - [ ] 🔴 **W26 Leo's switch: the 21 bug fixes.** One part, all or nothing. Includes: refresh comes back where you were, the transfer signing survives a reload, no sack straight after promotion, right years on Hall of Fame and Stats, the tour finishes once, the set-up step counter, goal recordings run to the end. Counted from the code; no file names them. *Look at: Recommended first: switch this part on for everyone after a week of testing.*
+  - Said: Leo, 24 Oct 2026: "i wanna try the stuff out now without affecting game". The fixes were added to the same hidden switch.
+  - Good: 21 fixes are written, each for a named fault, such as a refresh coming back where you were.
+  - Bad: All or nothing, admins only, off by default. So normal players still have all 21 faults.
+  - First step: Turn only this part on for both of you for a week. If nothing breaks, switch it on for everyone.
 - [ ] 🟢 **W27 Old look kept as a backup.** The old career screens are frozen and selectable in Settings. *Look at: Remove at launch?*
   - Said: Harry, 1 Oct 2026: "keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on".
   - Good: Frozen copy of 1 Oct 2026. It shares the save, the match and the rules, so switching loses nothing. New players get the new look.
   - Bad: Every new screen since then is missing from the old look, so it falls further behind each week. It is extra weight to carry.
   - First step: Harry decides: has the new look landed? If yes, hide the Old choice from players and keep the files.
 - [ ] 🟢 **W28 A second frozen look from 1 Dec.** Old copies of Stats, Contract, Achievements, Shop, Training and Store. Switched back in code only, not in Settings. *Look at: Delete at launch?*
+  - Said: RUL-UI-015. Mikey, 1 Dec 2026: "go back to the previous design for the shop, for example, and you just go back to exactly how it is right now".
+  - Good: Mikey asked for the copies, so any of the six screens can be put back with one word.
+  - Bad: A second set of frozen screens on top of the Old look. Each copy goes stale as the game changes.
+  - First step: Use the new looks for two weeks. If Mikey is happy with all six, say the copies can go at launch.
 - [ ] 🟢 **W29 Blank-screen guard.** A screen that cannot be built sends you Home. *Look at: Nothing to do unless it fires.*
   - Said: Nothing found in the notes.
   - Good: A safety net: a screen that cannot be built sends you Home, not to a dead page. Earlier blank-screen bugs are written up beside the fix.
@@ -1768,7 +2256,15 @@ Do these as groups, not page by page.
   - Bad: Dead screens still have to be kept working when shared parts change. The January window and fan mail are in the same state.
   - First step: Go down the six names and mark each 'delete' or 'later'. Only 'later' ones stay.
 - [ ] 🔴 **W31 Files nothing opens.** A cup's own screen, the old title screen, the old match-day screen, a 'My stuff' card, a newspaper front page, a trophy level badge, an old memory-card game, an old retirement screen. *Look at: Delete or use each.*
+  - Said: Nothing found in the notes.
+  - Good: Nothing a player sees depends on them.
+  - Bad: Eight unused screens still take up room and confuse anyone reading the game later.
+  - First step: Look at each of the eight once on a test page or picture. Say delete or use for each.
 - [ ] 🔴 **W32 Dead setting: post-match reactions.** A preference exists but nothing sets it, so it is always on. *Look at: Delete.*
+  - Said: Nothing found in the notes.
+  - Good: Reactions always show, so players lose nothing.
+  - Bad: A setting nobody can change is dead weight.
+  - First step: Confirm nobody wants a way to turn reactions off. Then ask for the setting to be deleted.
 
 ## X · Outside the career game (38)
 The rest of the site, the app, and the things players never see.
@@ -1884,6 +2380,10 @@ The rest of the site, the app, and the things players never see.
   - Bad: No full pass has been done. Likely: some pages are dead. Dozens of test pages also exist beside the admin ones.
   - First step: Split the list by owner. Each of you opens your own pages and marks keep or delete.
 - [ ] ❔ **X23 Admin pages: 40, not 25.** 40 admin page files across about 31 areas. *Look at: Open each and delete the dead ones.*
+  - Said: No quote on the count. FACT-UI-021 sets the admin's look. RUL-TEAM-023: every patch note goes on the admin page. An admin audit was handed over on 21 Oct 2026.
+  - Good: Every admin page should carry the eye button that explains each button on it.
+  - Bad: The earlier count of 25 was wrong. 40 pages is more than three people use.
+  - First step: Open the admin menu together and tick the pages each of you used this month. The rest are delete candidates.
 - [ ] 🟢 **X24 Analytics.** PostHog and Google Analytics, only after a player accepts cookies. *Look at: Do we look at the numbers?*
   - Said: FACT-DAT-007: Google Analytics and PostHog load only after Accept in the cookie box. Mikey asked for the cookie box on 27 Oct 2026.
   - Good: It follows the UK rule: nothing that tracks loads until a visitor says yes. A player can choose again on the legal page.
@@ -1950,4 +2450,12 @@ The rest of the site, the app, and the things players never see.
   - Bad: Several lines belong to paused modes. Others, like more sponsor types, now live in their own idea files. Google Ads has no plan.
   - First step: Go down the list once and mark each line keep, move or cut.
 - [ ] 🟡 **X37 In-game bug report.** The only report form is in the site footer, which is hidden in the game. So a player in the game may have no way to report a bug. *Look at: Add a report button to Settings.*
+  - Said: No quote found. PRO-DAT-002: a bug report is worked with the bug-hunt steps. The 25 Oct 2026 patch notes: the team room's bugs channel fills itself from bug reports.
+  - Good: The team side is ready: reports arrive in one place and there is a way to chase them.
+  - Bad: A player inside the game cannot see the form, so the reports that matter most may never arrive.
+  - First step: Ask for a Report a bug button in Settings that sends the save's details with it.
 - [ ] 🟢 **X38 Team tools not on the list.** Live share (a phone streams its screen to a chat), the playtest recordings store, the morning limits post, the line-up editor, the Social studio, custom clubs. *Look at: Nothing to do unless one is broken.*
+  - Said: Notes credit Harry, 20 Oct 2026, with the live share test. FACT-DAT-012: recordings save to storage first and are deleted after 30 days unless kept.
+  - Good: These are working tools the team uses, and none of them is seen by players.
+  - Bad: They are not on the checklist, so nobody is watching whether they still work.
+  - First step: Nothing to do now. Add them to the list so a broken one gets noticed.
