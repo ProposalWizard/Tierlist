@@ -70,14 +70,24 @@ for (const raw of args) {
       const g = pg.locator('[data-testid="three-d-notice-close"]');
       if (await g.count()) { await g.first().evaluate((el) => el.click()).catch(() => {}); await wait(350); }
     }
+    if (cmd === "tapuntil") {
+      // tap the middle every 2.5 s until a button with this text shows (90 s at most)
+      const l = pg.locator("button:visible").filter({ hasText: new RegExp(arg, "i") });
+      for (let i = 0; i < 36 && !(await l.count()); i++) { await pg.mouse.click(195, 600); await wait(2500); }
+      console.log("tapuntil", arg, (await l.count()) ? "found" : "NOT FOUND");
+    }
+    if (cmd === "until") {
+      const l = pg.locator("body").filter({ hasText: new RegExp(arg, "i") });
+      try { await l.waitFor({ timeout: 90000 }); console.log("until ok", arg); } catch { console.log("until TIMEOUT", arg); }
+    }
     if (cmd === "shot") { await pg.screenshot({ path: `${SHOTS}/${arg}.jpg`, type: "jpeg", quality: 80 }); console.log("SHOT", arg); }
-    else if (cmd === "tmp") { await pg.screenshot({ path: `${SCR}/${arg}.jpg`, type: "jpeg", quality: 55 }); console.log("TMP", `${SCR}/${arg}.jpg`); }
+    else if (cmd === "tmp") { await pg.screenshot({ path: `${SCR}/${arg}.jpg`, type: "jpeg", quality: 80 }); console.log("TMP", `${SCR}/${arg}.jpg`); }
     else if (cmd === "text") console.log("TEXT:", await text());
     else if (cmd === "btns") console.log("BTNS:", await btns());
     else if (cmd === "ls") console.log("LS:", await pg.evaluate(() => Object.keys(localStorage).map((k) => `${k}(${localStorage.getItem(k).length})`).join(" ")));
     else if (cmd === "js") console.log("JS:", JSON.stringify(await pg.evaluate(arg)));
     else if (cmd === "reload") { await pg.reload({ waitUntil: "domcontentloaded" }); await wait(1500); }
-    else console.log("?? unknown", cmd);
+
   } catch (e) { console.log(`FAIL ${raw}: ${String(e.message).split("\n")[0].slice(0, 160)}`); }
 }
 await ctx.storageState({ path: `${SCR}/${saveName}.json` });
