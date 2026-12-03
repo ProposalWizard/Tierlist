@@ -33,6 +33,13 @@ export default async function DevGate({ url, children: page, testerTo }: {
   // top left (Harry, 20 Oct 2026). Framed pages hide it (they carry their own).
   const children = entry?.section === "rbd" ? <><span data-rbd-admin hidden />{page}</>
     : entry ? <><AdminTopBar title={entry.name} />{page}</> : page;
+  // A Vercel test link (a preview build) is already private to the Knowitball
+  // team through Vercel's own sign-in (Deployment Protection, on for every
+  // build except the real domains). Google sign-in can't return to a test
+  // link's address, so this second lock only sent Harry to a login screen and
+  // lost the page. Harry chose to drop it on test links only (3 Dec 2026).
+  // The live site still asks as before.
+  if (process.env.VERCEL_ENV === "preview") return <>{children}</>;
   if (access === "open" || offlineDevPlayEnabled()) return <>{children}</>;
   let userId: string | null = null;
   try {
