@@ -17,6 +17,7 @@ measures on our own 3D people. Findings and the tables: `docs/plans/ACCESSORY_FI
 | `render-ours.mjs` | Renders our people wearing an item through the real code (the accessory bench, `scripts/fit3d/bench-harness.ts`), front, three-quarter and any angle |
 | `stills.py` | Phone-size before/after stills of our renders with the photos' spread drawn on |
 | `ours-fit.mts`, `skull.mts` | Our cap and heads in millimetres, straight from the fit table |
+| `swing.mts` | Does the cap move with the head as the skin under it does? Band and peak against the brow and eyes in each bench pose |
 
 ## Re-run
 
@@ -65,3 +66,5 @@ pictures already in the output. `STUDY_THREADS` sets the torch threads.
 ## Results (3 Dec 2026)
 
 `results/<item>.txt` and `.json`: the tables (ours0 = before the photo study, ours1 = after). `results/cap-drop.txt`: the eye check of the cap contact sheet (file-name starts of photos thrown out, and label fixes).
+
+Round 2 (the peak): `results/cap-peak-round2.txt`. Other poses: `STUDY_POSE=turned` (head turned and bowed) on `render-ours.mjs`.

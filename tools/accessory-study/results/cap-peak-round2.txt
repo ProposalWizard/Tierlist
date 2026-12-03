@@ -1,0 +1,10 @@
+Cap peak, three-quarter renders (a1.0, STUDY_CAMUP=-0.2), median over heads, measured with measure.py
+real men: peakLength 1.01  peakDown +3.5    real women: peakLength 1.13  peakDown +4.1
+round 1 (peak 0.44, pitch 0.15, curve 0.5):    peakLength 1.26  peakDown 12.2
+try     (peak 0.38, pitch 0.06, curve 0.3):    peakLength 1.15  peakDown 10.3  (14 heads)
+try     (peak 0.38, pitch 0.00, curve 0.18):   peakLength 1.14  peakDown  6.8  (15 heads)
+round 2 (peak 0.38, pitch -0.05, curve 0.12):  peakLength 1.14  peakDown  4.9  (14 heads)  peakRootAboveBrow 0.21
+
+swing.mts (cap against the face, per pose; round 1 cap, the carry is the same in round 2):
+cap carried Head 0.93 / neck 0.07; face skin Head 0.72 / neck 0.28
+cap turned against the face: stride +4 to +9 deg (up), turned -2 to -9 deg (down); band to its skull skin constant within 1.5 mm

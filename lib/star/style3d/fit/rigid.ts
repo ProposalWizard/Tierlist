@@ -333,18 +333,20 @@ export interface CrownSpec {
   /** (Photo study) The skull's top, for the crown's height: never higher than the ears' middle + this × the head's
    *  half width (bald heads measure 1.20 to 1.25; baked hair above that is hat hair, pressed under the crown). */
   skullK?: number;
-  /** The peak's length (of the band's half depth, unit frame) and how far it drops per unit of its length. */
-  peak?: number; pitch?: number;
+  /** The peak's length (of the band's half depth, unit frame) and how far it drops per unit of its length; `curve`:
+   *  how far its sides bend down (unit frame, at the side, full length). */
+  peak?: number; pitch?: number; curve?: number;
 }
 
 // The cap's numbers come from the photo study (docs/plans/ACCESSORY_FIT.md "Photo study", tools/accessory-study/):
 // real caps sit with the band's front up on the forehead (the edge 0.24 face heights over the brow on men, 0.12 on
 // women; ours was 0.11 BELOW it, the peak over the eyes), the crown no wider than the skull needs (1.09 to 1.18 face
-// widths; ours 1.36), its top on the skull (baked hair is pressed), and a shorter peak.
+// widths; ours 1.36), its top on the skull (baked hair is pressed), and a shorter peak. Round 2: the peak 4.9° down
+// and 1.14 face heights long (real 3.5 to 4.1°, 1.01 to 1.13; ours was 12° and 1.26, its sides bent down too far).
 export const CAP: CrownSpec = {
   id: "cap", n: 2.6, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.5)), 1 / 2.5),
   thk: 0.03, frontUp: 0.004, backUp: 0.005, clear: 0.004, coverEars: false, hScale: 1.0, maxH: 1.3,
-  frontUpFH: 0.2, skullK: 1.24, peak: 0.44, pitch: 0.15,
+  frontUpFH: 0.2, skullK: 1.24, peak: 0.38, pitch: -0.05, curve: 0.12,
 };
 export const BEANIE: CrownSpec = {
   id: "beanie", n: 2.2, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.2)), 1 / 2.2),
@@ -527,7 +529,7 @@ export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColour
     parts.push({ g: paint(T, btn, col.main, 0, 0.6), rigid: true });
     // the peak (the bill): off the band's front, forward and a little down, curved down at its sides (pre-curved,
     // as a cap comes), with a thickness and a rolled edge. x across (−1 … 1), t out (0 at the band, 1 the tip).
-    const A = 1.12, PEAK = sp.peak ?? 0.58, PITCH = sp.pitch ?? 0.12, CURVE = 0.5, PT = 0.045;
+    const A = 1.12, PEAK = sp.peak ?? 0.58, PITCH = sp.pitch ?? 0.12, CURVE = sp.curve ?? 0.5, PT = 0.045;
     const peakAt = (x: number, t: number, under: number) => {
       const az = x * A, b = crownAt(T, sp, az, 0, 1);
       const k = Math.abs(x);
