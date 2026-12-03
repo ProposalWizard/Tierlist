@@ -1,5 +1,5 @@
 # ✅ Everything Left
-Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **343 items in 22 groups.** Made on 3 Dec 2026 from a full read of the game's code.
+Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **374 items in 23 groups.** Made on 3 Dec 2026 from a full read of the game's code.
 
 **How to use it**
 • One message per item. Go top to bottom.
@@ -12,7 +12,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
 
 **Groups**
-A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35)
+A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31)
 
 ## A · Before anything shows (4)
 What decides whether a player gets in at all.
@@ -1816,3 +1816,38 @@ The rest of the site, the app, and the things players never see.
   - Good: It is short, and each line is one clear idea.
   - Bad: Several lines belong to paused modes. Others, like more sponsor types, now live in their own idea files. Google Ads has no plan.
   - First step: Go down the list once and mark each line keep, move or cut.
+
+## X · Paths: how the 3D world joins up (31)
+Every door, gate and exit, read from the code. Walk each one and tick it. The garden is the hub: shop, casino, training pitch, your house and the high street all hang off it.
+
+- [ ] 🟡 **X1 Getting into the garden.** There is no Garden button on Home any more. You get in through the phone's Garden app, which a new career must buy for 5,000 coins. The notes still say 'Home → Garden'. *Look at: Should the garden be this hidden? Put a way in on Home?*
+- [ ] 🟡 **X2 Free ways round the paid Garden app.** Your house is free from day one and its front door leads into the garden. The casino's doors do too. So the 5,000-coin app can be skipped. *Look at: Is that meant? Close the gap or drop the price.*
+- [ ] 🟢 **X3 Garden → shop and back.** Walk through the shop doors or tap the 'Shop' card. The shop's front doors bring you back out at the same doors. *Look at: Walk it both ways.*
+- [ ] 🟡 **X4 Garden → casino and back.** Doors or the 'Casino' card. The casino's doors lead back to the garden. But its Back button goes Home, and always says 'Home', even when it goes to the phone. *Look at: Make Back go where you came from, and say so.*
+- [ ] 🟢 **X5 Garden → training gate → the 3D drills.** The gate opens a picker: Random drill, then Crossbar Challenge, Two Touch, Free Roam, Wembley (Normal or Doubles), Pace Sprint. Headers & Volleys is hidden. Back or Continue puts you back at the gate. *Look at: Play all five from the gate.*
+- [ ] 🟢 **X6 What a 3D drill gives you.** On Continue, win or lose: energy comes off, the team relationship goes up, one of the week's three actions is used, and garden points are added (40, plus 10 a star). Pace Sprint also banks stars to your pace level. The other four grow no skill. *Look at: Should every drill grow a skill?*
+- [ ] 🟡 **X7 Drills with no energy or actions left.** Nothing stops you starting a drill with no energy or no actions left. Energy just stops at 0. *Look at: Block it, or allow it on purpose?*
+- [ ] 🟢 **X8 Garden → your house and back.** The house's back door or the 'Your house' card. The house's front door leads to the garden. The house's Back remembers where you came from. *Look at: Walk it both ways in every home size.*
+- [ ] 🟢 **X9 Garden → high street and back.** The garden gate or the 'High Street' card. Back, or walking down the lane, returns you to the gate. The street can only be reached through the garden. *Look at: Walk it.*
+- [ ] 🟡 **X10 The phone in the garden.** Raising the phone in the garden shows your HOUSE behind it. Putting it away drops you in the house, not the garden. *Look at: Odd. Keep you in the garden?*
+- [ ] 🟢 **X11 'Go to the match' clock.** A clock pill in the garden, house and shop takes you straight to the pre-match screen. *Look at: Works from each place?*
+- [ ] 🟡 **X12 Things to walk up to in the garden.** Trophy cabinet (up to 12 trophies), a bench with three real team-mates, the horse paddock, the car park. The Teqball table and the fountain do nothing. *Look at: Give Teqball and the bench something to do?*
+- [ ] 🔴 **X13 Garden levels and signposts.** Five levels: garden, paddock and stable, riding field, race track, fast-travel signposts. Off for players. Points still add up quietly while it is off. *Look at: Same as T4.*
+- [ ] 🟢 **X14 The house: rooms by home size.** Starter: one studio. Flat: 4 rooms. Penthouse: 4 with a terrace. House: 7 with trophy room and garage. Villa: adds dressing room, gym, games room, pool. Estate: adds cinema and garden terrace. Dots at the top jump between rooms. *Look at: Walk every room of every size.*
+- [ ] 🟢 **X15 The house: things to use.** Wardrobe, trophy cabinet, your cars, bathroom mirror, bed (sleep to 07:00), fridge, coffee, shower, bath, treadmill, pool table, darts, arcade, loungers, cinema seats. Each costs minutes and gives a little energy or mood. You can invite a team-mate round. *Look at: Use every one. Are the small gains worth it?*
+- [ ] 🟢 **X16 House → home gym and back.** 'Start a workout' opens the home gym with only the machines your home has. '‹ House' returns you to the room you left. *Look at: Walk it.*
+- [ ] 🟢 **X17 The 3D phone's buttons.** The phone's HOME button goes to the Home screen. Its BACK button, or 'Put the phone down', goes to your house. Each app can open its full screen. *Look at: Is 'Back goes to the house' what a player expects?*
+- [ ] 🟡 **X18 High street: the four doors.** KNOWITBALL opens the 3D shop. BARBER opens the 3D barber. KIB MOTORS and THE DRIP open the flat shop at the Cars and Drip aisles: they are not 3D shops. Other buildings cannot be entered. *Look at: Build the showroom and the clothes shop in 3D?*
+- [ ] 🟢 **X19 Barber → street.** Back or Leave: you stand up and walk out to the barber's door. Leaving without paying puts your old look back. *Look at: Walk it.*
+- [ ] 🟡 **X20 Shop → 'See it in the shop' and back.** Nothing is bought in 3D. Each card opens the flat shop. For cars, homes and watches it opens at the Drip aisle, not at the item. Coming back, you are inside the shop and Back then leads to the flat shop and Home, not the garden. *Look at: Open at the item. Fix the way back.*
+- [ ] 🔴 **X21 The 'Walk the 3D shop' button.** It sits on the old shop page, which never shows now. So it can never be pressed. *Look at: Add it to the new shop page or delete it.*
+- [ ] 🟡 **X22 Training tab → club gym and back.** The Gym card on the Training tab. 13 exercises and a team-mate. It changes no stats and uses no week action. *Look at: Same as T12.*
+- [ ] 🔴 **X23 The drive → compound → drive home.** Off for players. With it on: the training gate starts the drive, you arrive at the compound (gym, reception, canteen), and the drive home ends at a fork: Home, Casino or Shop. *Look at: Same as T13.*
+- [ ] 🔴 **X24 Drive on means no 3D drills.** With the drive on, the training gate opens the drive, so the 3D drills cannot be reached at all. The test career always has the drive on. There is no drill to play at the compound. *Look at: Must be fixed before the drive is switched on.*
+- [ ] 🔴 **X25 No way out when 3D fails on the drive.** If 3D fails on the drive or at the compound, that screen has no Back button. You would have to reload. *Look at: Add a Back before the drive is switched on.*
+- [ ] 🟢 **X26 Casino when banned, and in the phone app.** After a casino scandal every way in shows 'The club has banned you'. In the packed phone app the doors stay shut and the card says 'Casino · Locked'. *Look at: See both.*
+- [ ] 🟡 **X27 When the garden's 3D cannot run.** You get the old drawn garden. It has only Back: no shop, casino, training, house or street doors. So everything beyond the garden is out of reach from there. *Look at: Add the doors to the drawn garden as buttons.*
+- [ ] 🟢 **X28 When other places' 3D cannot run.** House, shop, street, barber and gyms show a plain message with reload and Back. The casino falls back to its flat menu. Crossbar still plays on a drawn pitch; the other drills say '3D only'. *Look at: See each on an old phone.*
+- [ ] 🟢 **X29 Places you watch but do not walk.** Manager's office, signing room, Golden Ball night, awards night, the farewell, the Star Pass podium. No doors. Each has a drawn version if 3D fails. *Look at: Nothing to walk; watch each once.*
+- [ ] ⚪ **X30 Doors that are shut or do nothing.** The estate gym's sauna ('coming soon'), the house garage's roller door, the street's other buildings, the Teqball table, the fountain. *Look at: Open, or remove the door?*
+- [ ] 🟡 **X31 The 3D handbook is out of date in six places.** It says: Home → Garden, the barber is shut, Headers & Volleys is playable, the compound is test-only, the 3D dribble is in the match, and it lists old house rooms. The code says otherwise on all six. *Look at: Have the handbook corrected.*
