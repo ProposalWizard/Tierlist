@@ -43,7 +43,7 @@ import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, shadowSizeFor, type Quality3d } from "../three3d/quality";
 import { Governor, sessionStartTier } from "../three3d/governor";
 import { sceneSavings } from "../three3d/sceneSavings";
-import { DynamicResolution, rememberGpu, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
+import { DynamicResolution, compileForBake, noteSceneFiles, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
 import { ktx2LoaderForModels } from "../three3d/ktx2";
 import { withMeshopt } from "../three3d/meshopt";
 import { withMocapOwn } from "../three3d/footballAnims";
@@ -203,6 +203,16 @@ export interface ShopPlayer {
   worn?: import("../home3d/outfits").Worn;
 }
 
+/** What a half-built shop must give back if it fails part-way. */
+interface ShopOwnParts { release?: (root?: any) => void; root?: any; area?: { dispose(): void } }
+
+/*
+ * The shop on the house look (lib/star/houseLook, indoorWarm), with NO own look. Tried both on 3 Dec 2026
+ * (docs/plans/look-moves/shop-*): the shop's own numbers (exposure 1.1, sky light 0.55, a 0.45 front fill) and the
+ * house room's (0.92, 0.7, 2.1) draw nearly the same picture (the house's 6% brighter, a touch warmer); the
+ * spotlight pools still read. So the house's, and the shop's own numbers are gone.
+ */
+
 /** The doorway in the front (south) wall: x between ±DOOR_HALF. */
 const DOOR_HALF = 1.1;
 
@@ -215,7 +225,7 @@ export async function startShop(
   container: HTMLElement, cb: ShopCallbacks, kit0: KitColours,
   displays: Record<DisplayId, Display>, opts: ShopOptions = {},
 ): Promise<ShopController> {
-  const own: { release?: (root?: any) => void; root?: any } = {};
+  const own: ShopOwnParts = {};
   try {
     const t0 = performance.now();
     const c = await buildShop(container, cb, kit0, displays, opts, own);
@@ -223,6 +233,7 @@ export async function startShop(
     return c;
   } catch (e) {
     // the shared renderer stays alive (three3d/perf.ts acquireRenderer); only this half-built scene goes
+    try { own.area?.dispose(); } catch { /* already gone */ }
     if (own.release) { try { own.release(own.root); } catch { /* already gone */ } }
     throw e;
   }
@@ -230,7 +241,7 @@ export async function startShop(
 
 async function buildShop(
   container: HTMLElement, cb: ShopCallbacks, kit0: KitColours,
-  displays: Record<DisplayId, Display>, opts: ShopOptions, own: { release?: (root?: any) => void; root?: any },
+  displays: Record<DisplayId, Display>, opts: ShopOptions, own: ShopOwnParts,
 ): Promise<ShopController> {
   /** The screen closed while this was still building (3D places audit P1): stop at the next step. */
   const gone = () => !!opts.isDead?.() || abandonedContainer(container);
@@ -246,7 +257,6 @@ async function buildShop(
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
   const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
   const { DRACOLoader }: any = await import("three/examples/jsm/loaders/DRACOLoader.js");
-  const { RoomEnvironment }: any = await import("three/examples/jsm/environments/RoomEnvironment.js");
   const { mergeGeometries, toCreasedNormals }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
 
   // ── Renderer ──
@@ -255,9 +265,15 @@ async function buildShop(
   // context (and every shader built again) at each door.
   // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
   if (gone()) throw abandonedSceneError();
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // THE HOUSE LOOK (lib/star/houseLook, 3 Dec 2026): the renderer, the tone curve, the reflections, the sky light,
+  // the key light, the shop's baked shade and Look H's finishing pass all come from startArea3d. The shop keeps its
+  // own governor (below: it steps the tier down and turns the pass light through area.setPass).
+  const { startArea3d } = await import("../houseLook/startArea3d");
+  const area = await startArea3d(THREE, container, {
+    area: "shop", lighting: "indoorWarm", quality: tier, govern: false, fog: false, bake: "shop",
+  });
+  const { renderer, release, isOwner } = area;
   own.release = release;
-  rememberGpu(renderer);
   // LAG (Harry, 5 Oct 2026): the tier's still cap standing still (High 1.5x
   // a CSS pixel), its moving cap while walking (High 1x: 2.25x fewer pixels
   // while the picture moves), and dynamic resolution a little below that
@@ -269,6 +285,7 @@ async function buildShop(
   // full quality; only then, as an emergency, the tier's shadows). It replaces this scene's own "three slow seconds" check.
   const gov = new Governor({ start: tier, ceiling: ownTier, name: "shop", slowSeconds: 2, onChange: (r, _i, why) => {
     if (why === "start") return;
+    area.setPass(r.post);
     if (why === "down" && r.tier !== tier) { if (!stepDown()) capAlways = true; }
     pr = stillPR(); renderer.setPixelRatio(pr);
   } });
@@ -285,34 +302,26 @@ async function buildShop(
   const movePR = () => Math.min(dpr, gov.rung.pixelRatio, prof.movePixelRatio, dynPR);
   let pr = stillPR();
   renderer.setPixelRatio(pr);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
-  renderer.shadowMap.enabled = prof.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const onLost = (e: Event) => { e.preventDefault(); if (!disposed) cb.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-  const scene = new THREE.Scene();
+  const scene = area.scene;
   own.root = scene;
-  const BG = "#120e0b";
-  scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.Fog(BG, 22, 42);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = 0.32;
-  // Settings → Look → "3D look: H": the broadcast pass indoors (Old: exactly as before)
-  const hEnh = look3dStyle() === "h" ? (await import("../style3d/real/enhance")).enhanceH(THREE, renderer, scene, tier, "indoor", { exposure: 1.1 }) : null;
+  own.area = area;
+  /** The plain studio room the house look reflects (startArea3d made it; area.dispose frees it). */
+  const envTex = scene.environment;
+  /** Look H is decided (look3dStyle.ts: no toggle since 12 Oct 2026): the H room, models and finish always. */
+  const hEnh = { render: (sc: any, cam: any) => area.render(sc, cam), compile: (sc: any, cam: any) => area.compile(sc, cam), dispose: () => area.dispose() };
 
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 60);
   let disposed = false;
 
   // ── Light: a warm, dim room; a spotlight on everything for sale ──
-  scene.add(new THREE.HemisphereLight("#ffe8cf", "#2a1a10", 0.55));
-  const fill = new THREE.DirectionalLight("#ffe4c4", 0.45);
+  // the house look's sky light and key; the key comes from the front (the shop's old fill), and casts no shadow in here
+  const fill = area.sun;
   fill.position.set(-2, 6, 9);
-  scene.add(fill);
+  fill.target.position.set(0, 0, 0);
+  fill.castShadow = false;
   const spot = (colour: string, power: number, x: number, y: number, z: number, tx: number, ty: number, tz: number, angle: number, pen = 0.55, dist = 9) => {
     const s = new THREE.SpotLight(colour, power, dist, angle, pen, 2);
     s.position.set(x, y, z);
@@ -1726,8 +1735,6 @@ async function buildShop(
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
       draco.dispose();
-      envTex.dispose();
-      pmrem.dispose();
       // the shared renderer stays (one context for every place); the scene's
       // geometries, materials and textures are freed a moment later, after
       // the next place has built the shaders both share (perf.ts release)

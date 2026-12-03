@@ -35,6 +35,8 @@ export interface CasinoHParts {
   /** Every stool's floor spot (world [x, z]) for its contact shadow. */
   stools: [number, number][];
   blobTex: any;
+  /** The house look's one hard light (startArea3d's `sun`): placed here as the room's key, with its soft shadows. */
+  key: any;
 }
 
 export interface CasinoH {
@@ -90,7 +92,8 @@ export async function dressCasinoH(T: any, scene: any, renderer: any, p: CasinoH
   }
 
   // ── the key light: warm, from high up, soft shadows (drawn once) ──
-  const key = new T.DirectionalLight("#ffc890", 3.2);
+  // the house look's sun (lib/star/houseLook) when given; its colour and strength come from the casino's own look
+  const key = p.key;
   key.position.set(2.5, 11, 5);
   key.target.position.set(0, 0, -0.5);
   const shadows = p.tier !== "low" && renderer.shadowMap.enabled;
@@ -103,7 +106,7 @@ export async function dressCasinoH(T: any, scene: any, renderer: any, p: CasinoH
     key.shadow.radius = 5; key.shadow.blurSamples = 12;
     key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
   }
-  add(key); add(key.target);
+  if (!key.target.parent) scene.add(key.target);
 
   // ── contact shadows under every stool ──
   const contactM = new T.MeshBasicMaterial({ map: p.blobTex, transparent: true, depthWrite: false, opacity: 1, color: "#000000" });

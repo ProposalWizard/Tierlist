@@ -3,6 +3,7 @@
  * THE LIGHT PAGE for scripts/look-moves.mjs: one 3D area alone (no Next.js), for the before/after stills of
  * an area moving onto the house look (docs/plans/LOOK_FOUNDATION.md, "Moving the areas").
  *   ?area=crossbar | farewell | ovation | gym | compound | drills (&drill=free-roam | two-touch | pace …)
+ *         | shop | casino | office | signing (&shot=talk | reply | contract | sign)
  *   ?cam=x,y,z,tx,ty,tz   the camera is put there for every frame (a wide view of the same moment)
  *   ?t=<s>                the area's own moment (farewell, ovation: their debugSeek)
  *   window.__drawn        what the last frame of the real scene cost: draw calls and triangles
@@ -66,6 +67,31 @@ async function main() {
   } else if (area === "gym" || area === "compound") {
     const { startWorld3d } = await import("@/lib/star/world3d/testScene");
     await startWorld3d(host, { onCard: () => {} }, { place: area, kit: { shirt: "#d62828", trim: "#ffffff" }, number: 9, mates: [{ id: "m1", name: "Jack", number: 4 }, { id: "m2", name: "Leon", number: 7 }, { id: "m3", name: "Kai", number: 11 }] });
+  } else if (area === "shop") {
+    const { startShop } = await import("@/lib/star/shop3d/scene");
+    const { shopDisplays } = await import("@/lib/star/shop3d/catalogue");
+    await startShop(host, { onNear() {}, onFps() {} } as any, { shirt: "#d62828", trim: "#ffffff" }, shopDisplays(), {
+      fixedStep: 1 / 30, number: 9, player: { look: "new", skin: "#c68642", hair: "#2b1b10", hairStyle: "short" },
+    });
+    step(() => {});
+  } else if (area === "casino") {
+    const { startCasino } = await import("@/lib/star/casino3d/scene");
+    await startCasino(host, { onNear() {}, onFps() {}, onArrive() {} } as any, {
+      fixedStep: 1 / 30, kit: { shirt: "#d62828", trim: "#ffffff" }, number: 9, player: { look: "new", skin: "#c68642", hair: "#2b1b10", hairStyle: "short" } as any,
+    } as any);
+    step(() => {});
+  } else if (area === "office" || area === "signing") {
+    const { createSigningScene } = await import("@/lib/star/signing3dScene");
+    const shot = (q.get("shot") ?? (area === "office" ? "talk" : "contract")) as any;
+    const h = await createSigningScene(host, {
+      stage: area,
+      you: { skin: "#c68642", face: null, accessories: [], kit: { shirt: "#d62828", trim: "#ffffff" }, number: 9, hair: "#2b1b10", hairStyle: "short" } as any,
+      manager: { skin: "#d9a982", hairColour: "#2a2a2a", grey: 0.3, beard: false, bald: false, buzz: false },
+      contract: { club: "Arsenal", playerName: "Sam Player", managerName: "A Manager", rows: [["Wage", "£12k a week"], ["Length", "2 seasons"]], shirt: "#d62828", trim: "#ffffff" },
+      signaturePath: "M10 40 C 40 10, 60 50, 90 20",
+    });
+    h.debugSeek(shot, t || 1);
+    step(() => h.debugSeek(shot, t || 1));
   }
   (window as any).__lightReady = true;
 }

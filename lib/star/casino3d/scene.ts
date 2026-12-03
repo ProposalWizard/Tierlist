@@ -64,7 +64,7 @@ import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, type Quality3d } from "../three3d/quality";
 import { Governor, sessionStartTier } from "../three3d/governor";
 import { sceneSavings } from "../three3d/sceneSavings";
-import { DynamicResolution, rememberGpu, loadGltfCached, freezeStaticShadows, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
+import { DynamicResolution, loadGltfCached, freezeStaticShadows, compileForBake, noteSceneFiles, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
 import { OrbitCam } from "../three3d/orbitCam";
 import { FOLLOW_CAM_D, FollowCarry, boxRoom, FollowZoom, attachFollowZoom, loadFollowZoom, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
@@ -171,7 +171,7 @@ const JOG = 3.3;
 export const PULL_AT = 0.75;
 
 export async function startCasino(container: HTMLElement, cb: CasinoCallbacks, opts: CasinoOptions): Promise<CasinoController> {
-  const own: { release?: (root?: any) => void; root?: any } = {};
+  const own: CasinoOwnParts = {};
   try {
     const t0 = performance.now();
     const c = await buildCasino(container, cb, opts, own);
@@ -179,12 +179,30 @@ export async function startCasino(container: HTMLElement, cb: CasinoCallbacks, o
     return c;
   } catch (e) {
     // the shared renderer stays alive (three3d/perf.ts acquireRenderer); only this half-built scene goes
+    try { own.area?.dispose(); } catch { /* already gone */ }
     if (own.release) { try { own.release(own.root); } catch { /* already gone */ } }
     throw e;
   }
 }
 
-async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: CasinoOptions, own: { release?: (root?: any) => void; root?: any }): Promise<CasinoController> {
+/** What a half-built casino must give back if it fails part-way. */
+interface CasinoOwnParts { release?: (root?: any) => void; root?: any; area?: { dispose(): void } }
+
+/**
+ * The casino on the house look (lib/star/houseLook, indoorWarm) with its own look, on purpose: the numbers it was
+ * already tuned to under Look H (exposure 1.12, a weak red-brown sky light, ./hRoom.ts's strong warm key from high
+ * up, the reflections and haze). The plan said so (docs/plans/LOOK_FOUNDATION.md section 7: "darker, red, 1.12").
+ */
+const CASINO_OWN = {
+  exposure: 1.12,
+  hemi: { sky: "#ffd9b0", ground: "#3a0e18", intensity: 0.32 },
+  sun: { color: "#ffc890", intensity: 3.2 },
+  env: 0.35,
+  fog: { color: "#14070b", near: 16, far: 34 },
+  background: "#14070b",
+};
+
+async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: CasinoOptions, own: CasinoOwnParts): Promise<CasinoController> {
   /** The screen closed while this was still building (3D places audit P1): stop at the next step. */
   const gone = () => !!opts.isDead?.() || abandonedContainer(container);
   // the scene's own tier (Settings, else Auto); built lower if this session's
@@ -196,7 +214,6 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const THREE: any = await import("three");
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
   const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
-  const { RoomEnvironment }: any = await import("three/examples/jsm/environments/RoomEnvironment.js");
   const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
 
   // Settings → Look → "Casino look": New (./hRoom.ts) or Old (exactly as before)
@@ -205,9 +222,16 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // ONE renderer for every 3D place (three3d/perf.ts): no new WebGL context, shaders kept, at each door
   // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
   if (gone()) throw abandonedSceneError();
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // THE HOUSE LOOK (lib/star/houseLook, 3 Dec 2026): renderer, tone curve, reflections, sky light, the key (hRoom
+  // places it), the casino's baked light and Look H's finishing pass (real 4x antialias on Medium and High) come
+  // from startArea3d. The casino keeps its own governor (below), which turns the pass light through area.setPass.
+  const { startArea3d } = await import("../houseLook/startArea3d");
+  const area = await startArea3d(THREE, container, {
+    area: "casino", lighting: "indoorWarm", quality: tier, govern: false, shadows: H, bake: "casino", msaa: tier === "low" ? 0 : 4, own: { reason: "casino: a dark red gaming room, lit low and warm: one strong key from high up with soft shadows, and the chandeliers; very little sky light (exposure 1.12)", ...CASINO_OWN },
+  });
+  const { renderer, release, isOwner } = area;
   own.release = release;
-  rememberGpu(renderer);
+  own.area = area;
   const dpr = window.devicePixelRatio || 1;
   // New, standing still: the screen's real pixels, capped per tier (the shop's look H numbers); moving: the tier's cap
   // The governor (three3d/governor.ts): under ~45 fps for 2 s → one rung down
@@ -215,6 +239,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // full quality; only then, as an emergency, the tier's shadows). It replaces this scene's own "three slow seconds" check.
   const gov = new Governor({ start: tier, ceiling: ownTier, name: "casino", slowSeconds: 2, onChange: (r, _i, why) => {
     if (why === "start") return;
+    area.setPass(r.post);
     if (why === "down" && r.tier !== tier) { if (!stepDown()) capAlways = true; }
     pr = stillPR(); renderer.setPixelRatio(pr);
   } });
@@ -231,33 +256,19 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const movePR = () => Math.min(dpr, gov.rung.pixelRatio, prof.movePixelRatio, dynPR);
   let pr = stillPR();
   renderer.setPixelRatio(pr);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = H && prof.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   let disposed = false;
   const onLost = (e: Event) => { e.preventDefault(); if (!disposed) cb.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-  const scene = new THREE.Scene();
+  const scene = area.scene;
   own.root = scene;
-  const BG = "#14070b";
-  scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.Fog(BG, 16, 34);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = 0.35;
-  // New: the broadcast picture indoors (bloom, grade), with real 4x antialias on Medium and High
-  const hEnh = H ? (await import("../style3d/real/enhance")).enhanceH(THREE, renderer, scene, tier, "indoor", { exposure: 1.12, bake: "casino", msaa: tier === "low" ? 0 : 4 }) : null;
+  /** The house look's finishing pass (the casino's look is decided New: roomLook.ts, no toggle since 12 Oct 2026). */
+  const hEnh = { render: (sc: any, cam: any) => area.render(sc, cam), compile: (sc: any, cam: any) => area.compile(sc, cam), dispose: () => area.dispose() };
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 50);
 
   // ── Light: warm, low, rich (New: less flat fill; ./hRoom.ts adds a key light with shadows) ──
-  scene.add(new THREE.HemisphereLight("#ffd9b0", "#3a0e18", H ? 0.32 : 0.95));
-  const fill = new THREE.DirectionalLight("#ffe2c4", H ? 0.25 : 0.55);
-  fill.position.set(1, 6, 8);
-  scene.add(fill);
+  // the sky light is the house look's (CASINO_OWN's numbers); the old weak front fill (0.25) is gone: the house
+  // look has one hard light, the key from high up (./hRoom.ts puts area.sun there)
   const chandelierAt: [number, number][] = [[ROUL.x, ROUL.z], [BJ.x, BJ.z + 0.6]];
   chandelierAt.forEach(([x, z], i) => {
     if (tier === "low" && i > 0) return;
@@ -805,7 +816,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       ...[-0.7, 0.8].map((d) => [BAR.x + 0.75, (BAR.z0 + BAR.z1) / 2 + d] as [number, number]),
     ];
     hRoom = await dressCasinoH(THREE, scene, renderer, {
-      room: ROOM, floorM, paperM, panelMs, tier, chandeliers: chandelierAt,
+      room: ROOM, floorM, paperM, panelMs, tier, chandeliers: chandelierAt, key: area.sun,
       plants: [[-2.3, ROOM.z - 0.55, 0.645], [2.3, ROOM.z - 0.55, 0.645]], stools, blobTex: blobT,
     }).catch((e) => { console.error("casino new look failed", e); return null; });
     if (disposed || gone()) throw new Error("disposed");
@@ -1165,8 +1176,6 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       window.removeEventListener("keyup", ku);
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
-      envTex.dispose();
-      pmrem.dispose();
       // the shared renderer stays (one context for every place); the scene is
       // freed after the next place built the shaders both share (perf.ts release)
       release(scene);
