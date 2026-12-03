@@ -58,6 +58,7 @@ const MACHINERY = {
 const OWN_LOOK = {
   "components/star/Podium3D.tsx": ["tone exposure lights", "Harry's decision: the podium keeps its own studio look (AgX curve, strong reflections)"],
   "lib/star/garden3d/sceneOld.ts": ["tone exposure lights", "frozen: the Old garden, never restyled"],
+  "lib/star/drive3d/map3d.ts": ["lights", "the full-screen map: a table-top model under studio light (Harry, 3 Dec 2026: \"that Ocarina 3D vibe\"); drawn by the drive's own renderer, so the tone curve and brightness stay the drive's"],
 };
 /** Whole folders that are frozen (the Old UI). */
 const OWN_FOLDERS = ["components/star/legacy/"];

@@ -29,12 +29,52 @@ Pictures (phone size, 390×844): `docs/plans/drive-shots/`.
 ## 2. How the map works
 
 1. **Mini-map, top right.** It turns with the car: the way you face is always up. Your car is the white arrow. A small N shows north.
-2. **Each place is a letter.** H your house · T training ground · S high street · C casino · G stadium. Green letters are places a story opened. A place too far away sits on the rim, as in GTA.
+2. **Each place is a picture** (it was a letter; see 2a). A place too far away sits on the rim, as in GTA.
 3. **Tap the mini-map** for the full map (north up, the whole area).
 4. **Tap a place, then "Go here".** A yellow line shows the way on both maps. Pale yellow dashes on the road show it too, and a thin beam of light stands over the place until you are close.
 5. **The line follows you.** Take a different turn and it works out a new way.
 6. **A star** marks the place a story wants you at now.
 7. The streets are real English streets from OpenStreetMap, with no names on them. The credit is on the full map.
+
+## 2a. The map (look pass, 3 Dec 2026)
+
+Harry, 3 Dec: *"I don't like how flat the map is, let's give it some textures and when going full screen it should have that Ocarina 3D vibe."*
+
+**Key point.** The mini-map is now a painted picture, and the full map is a 3D model of the neighbourhood on a board. **Nobody has seen it on a phone yet.** Pictures: `docs/plans/map-shots/`.
+
+**Mini-map (top right).**
+1. Painted ground with light and dark patches, parks, woods and fields. [seen]
+2. Roads have a pale kerb. Main roads have a dashed centre line. [seen]
+3. Every building is a small block with a shadow. They are the real houses of the drive. [seen]
+4. Each place is a picture, not a letter: house, training cone and ball, shopping bag, die, stadium, chequered flag, goal, tree, paint roller, statue. A gold star sits on the place a story wants. [seen]
+5. A place that is not built yet is grey with a dashed edge. [seen]
+6. North is a red notch on the rim. The edge goes dark like a lens. [seen]
+7. It still redraws only on the drive's own frames. It has no loop of its own.
+
+**Full map (tap the mini-map).**
+1. A model on a turf board with a bevelled edge, floating in the dark. You look down at about 55 degrees. [seen]
+2. The streets are painted into the board. Houses and trees are small chunky pieces. [seen]
+3. Each place has its own model, made in code: your house (blue roof), the training pitch and clubhouse, the row of shops, the casino with a die on its roof, the stadium bowl, the story places. [seen]
+4. Opening: the map tilts up from flat and the pieces grow, in about half a second. [seen as 4 held frames, not as motion]
+5. Drag to turn it and tip it. Pinch, the mouse wheel or the + and − buttons zoom. Left alone it sways a little. [buttons and hold-still views seen; drag, pinch and sway reasoned]
+6. Tap a place, or its chip at the bottom: it lifts, a ring glows under it, its name floats above it, and the card shows how far it is by road and "Go here". [seen; a tap on the model itself picked the training ground in the test]
+7. A place not built yet is a grey see-through model. Its name says "not built yet". [seen]
+8. A white marker bounces and turns over your car. A yellow beam and arrow stand over where you are going. The way there is a raised yellow ribbon with a glow. [seen as stills]
+9. The compass turns with the view. The OpenStreetMap credit, the chips and the close button stay. No street names, no brands.
+
+**How it is drawn.** One 3D context: the map is drawn by the drive's own renderer on the drive's own canvas, from the drive's own loop. While the map is open the drive's picture is not drawn (the car still rolls to a stop). The map's lights are its own on purpose ("a model under studio light"); it is listed in `scripts/look-guard.mjs`. The drive's tone curve and brightness are not touched.
+
+**Weak phones.** On Low 3D quality, or if the model cannot be made, you get the same painted map flat, north up (pictures 11 and 11b). [seen]
+
+**Nothing downloaded.** Every texture is painted in code. Files: `lib/star/drive3d/mapPaint.ts` (the paint and the pictures), `lib/star/drive3d/map3d.ts` (the model), `components/star/DriveMap.tsx`. Retake the pictures: `node scripts/drive3d/map-shots.mjs`.
+
+**Still weak.**
+1. The story places' models can stand on top of ordinary houses or close to a road: they are placed beside their bay, then pushed apart from each other only.
+2. Turned to the side, the whole board is kept on screen, so it gets small on a tall phone. Zoom fixes it by hand.
+3. Zoomed in, the view centres on your car and the board sits high on the screen.
+4. The grass is one strong green. The models have flat colours, no painted detail.
+5. Frame rate of the 3D map on a real phone is not measured. It is one extra scene of about 15 draws; the drive is not drawn under it.
+6. The flat map has dark bars left and right on a tall phone (the area is tall and narrow).
 
 ## 3. Arriving
 

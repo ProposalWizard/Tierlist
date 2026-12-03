@@ -115,6 +115,14 @@ export interface DriveMapData {
   places: MapPlace[];
   island: { x: number; z: number; r: number };
   credit: string;
+  /** The look of the map (./mapPaint.ts, ./map3d.ts): every building's outline (x, z pairs), parks and fields, trees. */
+  bldg?: { ring: number[]; levels: number; tint: number }[];
+  areas?: { kind: string; ring: number[] }[];
+  trees?: number[];
+  /** The phone's 3D quality: Low gets the flat map, not the 3D one. */
+  tier?: Quality3d;
+  /** How far a place is by road from where the car is now (m), or null: no way. */
+  distTo?: (id: MapPlaceId) => number | null;
 }
 export interface DrivePose { x: number; z: number; yaw: number; v: number; dest: MapPlaceId | null; /** the way there: x, z pairs from the car; changes when `routeN` does */ route: number[] | null; routeN: number }
 
@@ -148,6 +156,9 @@ export interface DriveController {
   /** Free driving: the map (null on the guided drive), and where the car is now. */
   map: () => DriveMapData | null;
   pose: () => DrivePose | null;
+  /** The full-screen 3D map (./map3d.ts) draws INSTEAD of the drive's picture while it is open: same renderer,
+   *  same canvas, the drive's own loop (no second 3D context, no second loop). Null: the drive's picture again. */
+  overlay: (draw: ((renderer: any, dt: number) => void) | null) => void;
   stats: () => { calls: number; triangles: number; tier: Quality3d; fps: number };
   dispose: () => void;
 }
@@ -351,6 +362,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   };
 
   // ── houses (your street): brick walls with windows (one picture), slate roofs ──
+  /** x, z, turn of each: the map draws them too */
+  const mapHouses: number[] = [];
   const wallCv = houseCanvas();
   const wallT = tex(wallCv);
   const wallM = new THREE.MeshStandardMaterial({ map: wallT, roughness: 0.9 });
@@ -371,6 +384,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
         // a side road of the map comes in here: no house, no hedge (never your own, at the gate)
         if (nbL && !(side > 0 && Math.abs(s - GATE_S) < 3) && (nbRoad(p.x, p.z, 4.5) || nbRoad(offsetAt(R, s, side * (ROAD_HALF + 2.6)).x, offsetAt(R, s, side * (ROAD_HALF + 2.6)).z, 2.5))) continue;
         house(THREE, wallGs, roofGs, p.x, p.z, ry, (Math.floor(s) * 7 + (side > 0 ? 3 : 0)) % 5);
+        mapHouses.push(p.x, p.z, ry);
         // front garden hedge with a gap for the path
         const hp = offsetAt(R, s, side * (ROAD_HALF + 2.2 + 0.4));
         for (const off of [-3.6, 3.6]) {
@@ -758,7 +772,13 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   resize();
   const ro = new ResizeObserver(resize); ro.observe(container);
 
-  const draw = (dt: number) => { place(); aimCam(dt); renderer.render(scene, camera); ui(); if (fc) cb.onFrame?.(); };
+  /** The 3D map, while it is open: it draws in place of the drive's picture (the car still rolls to a stop). */
+  let overlay: ((renderer: any, dt: number) => void) | null = null;
+  const draw = (dt: number) => {
+    place();
+    if (overlay) overlay(renderer, dt); else { aimCam(dt); renderer.render(scene, camera); }
+    ui(); if (fc) cb.onFrame?.();
+  };
   // the sound (./sound.ts): made in code, silent until a tap, Settings → Sound effects rules it
   const snd = opts.film || opts.sound === false ? null : createDriveSound({ car: opts.car });
   place(); aimCam(1);
@@ -767,7 +787,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   renderer.setAnimationLoop(() => {
     if (disposed || !isOwner() || filming) return;
     // a film page (?film): nothing moves until the filming tool seeks (frameStep.ts)
-    if (opts.film) { if (frames++ % 30 === 0) draw(0); return; }
+    if (opts.film) { if (overlay) draw(1 / 60); else if (frames++ % 30 === 0) draw(0); return; }
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     // (free driving's headless check runs the clock faster: software 3D draws a few frames a second)
@@ -797,6 +817,26 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     breakdown: () => { const out: [string, number, boolean][] = []; scene.traverse((o: any) => { if (o.isMesh) { const g = o.geometry; const n = (g.index ? g.index.count : g.getAttribute("position").count) / 3; out.push([`${o.parent?.name || ""}/${o.name || o.type}`, Math.round(n), o.visible]); } }); return out.sort((x, y) => y[1] - x[1]).slice(0, 25); },
   };
 
+  /** What the map shows besides roads: the drive's own houses, the neighbourhood's buildings, greens and trees. */
+  let look: Pick<DriveMapData, "bldg" | "areas" | "trees"> | null = null;
+  const mapLook = () => {
+    if (look) return look;
+    const bldg: NonNullable<DriveMapData["bldg"]> = [], areas: NonNullable<DriveMapData["areas"]> = [], trees: number[] = [];
+    for (let i = 0; i + 2 < mapHouses.length; i += 3) {
+      const x = mapHouses[i], z = mapHouses[i + 1], c = Math.cos(mapHouses[i + 2]), s = Math.sin(mapHouses[i + 2]);
+      const ring: number[] = [];
+      for (const [a, b] of [[-4.25, -3.75], [4.25, -3.75], [4.25, 3.75], [-4.25, 3.75]]) ring.push(x + a * c + b * s, z - a * s + b * c);
+      bldg.push({ ring, levels: 2, tint: i / 3 });
+    }
+    if (nbL && !nbF) for (const zn of ["home", "centre", "country"] as Zone[]) {
+      const Z = nbL.zones[zn];
+      for (const b of Z.bldg) if (b.ring.length >= 6) bldg.push({ ring: b.ring, levels: b.levels || 1, tint: b.tint || 0 });
+      for (const a of Z.areas) areas.push({ kind: a.kind, ring: a.ring });
+      for (const t of Z.trees) trees.push(t.x, t.z);
+    }
+    return (look = { bldg, areas, trees });
+  };
+
   return {
     hold: (on) => { holding = on; },
     tap: (sd) => { tapQ = sd; },
@@ -816,7 +856,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     drive: (go, turn) => { freeGo = go; freeTurn = turn; },
     dest: (id) => { if (!fc) return; dest = id ? places.find((p) => p.id === id) ?? null : null; reroute(); },
     getOut: () => { if (!fc || leaving) return; const bay = bayAt(places, fc.x, fc.z, fc.v); if (bay?.built) leaving = bay.id; },
-    map: () => (net ? { lines: net.lines, bounds: net.bounds, places, island: { x: R.island.x, z: R.island.z, r: R.island.r }, credit: "© OpenStreetMap contributors" } : null),
+    map: () => (net ? { lines: net.lines, bounds: net.bounds, places, island: { x: R.island.x, z: R.island.z, r: R.island.r }, credit: "© OpenStreetMap contributors", ...mapLook(), tier, distTo: (id) => { const p = places.find((q) => q.id === id); return p && fc ? net!.path(fc.x, fc.z, p.x, p.z)?.length ?? null : null; } } : null),
+    overlay: (d) => { overlay = d; },
     pose: () => (fc ? { x: fc.x, z: fc.z, yaw: fc.yaw, v: fc.v, dest: dest?.id ?? null, route, routeN } : null),
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, tier, fps }),
     dispose: () => {
