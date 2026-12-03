@@ -8,7 +8,8 @@
  *                                                                    docs/plans/accessory-fit/bench-<item>[-tag].webp
  *   node scripts/fit3d/bench-sheet.mjs pick <tag> [item,item…]       4 heads, the stand and turned poses, for each item:
  *                                                                    docs/plans/accessory-fit/<item>-<tag>.webp
- * Items: helmet cap glasses watch phone. BENCH_HEADS=h1,h3,… to choose the heads.
+ * Items: helmet cap beanie glasses watch headphones phone. BENCH_HEADS=h1,h3,… to choose the heads.
+ * BENCH_OUT=docs/plans/accessory-fit-v2 to write elsewhere; BENCH_VIEW=side|back for another camera on the head.
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -20,7 +21,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const [mode = "sheet", a1 = "helmet", a2 = ""] = process.argv.slice(2);
-const OUT = path.resolve("docs/plans/accessory-fit");
+const OUT = path.resolve(process.env.BENCH_OUT ?? "docs/plans/accessory-fit");
 fs.mkdirSync(OUT, { recursive: true });
 const root = path.resolve(".");
 let esbuild;
@@ -64,7 +65,7 @@ async function run(opts) {
     await page.waitForFunction(() => window.__benchReady || window.__benchError, null, { timeout: 240000 });
     const le = await page.evaluate(() => window.__benchError);
     if (le) throw new Error(le);
-    const r = await page.evaluate((o) => window.__bench(o), opts);
+    const r = await page.evaluate((o) => window.__bench(o), { view: process.env.BENCH_VIEW, ...opts });
     if (errs.length) console.log(`  page errors: ${errs.slice(0, 3).join(" | ").slice(0, 400)}`);
     return r;
   } finally { await browser.close().catch(() => {}); }

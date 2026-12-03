@@ -1,205 +1,145 @@
 /**
- * WATCHES, CHAINS, HEADPHONES, SUNGLASSES AND CAPS ON A PERSON (Harry, 28 Nov 2026: "buying boots/accessories needs
- * to translate onto your guy … in your wardrobe / wearable for the rest").
+ * WATCHES, CHAINS, HEADPHONES, SUNGLASSES, CAPS AND BEANIES ON A PERSON (Harry, 28 Nov 2026: "buying
+ * boots/accessories needs to translate onto your guy … in your wardrobe / wearable for the rest").
  *
  *   wearAccessories(T, p, looks)   after dressPerson3d and dressCloth: one skinned mesh, ONE draw, for everything
  *                                  he wears (lib/star/wearables.ts AccessoryLook: colours, stones, shine by level).
  *
- * Every piece is fitted to THIS body, as it stands in its bind pose, by measuring it (the cloth's rule: shaped from
- * the body, never a fixed size that a bigger build or a hood would swallow):
- *   watch       a band round the left forearm 3.5 cm above the wrist, sized from the skin (or the sleeve's cuff)
- *               there, the case on the back of the wrist (the hand's own palm direction, from its finger bones)
- *   chain       a loop that rests on the neck and chest: at each of 48 angles round the neck the outermost point
- *               of skin or cloth at the chain's height, pushed out by its own thickness and 1.5 mm
- *   headphones  a band behind the neck and two cups on the collarbones, the same way
- *   sunglasses  lenses in front of the eyes (the face's front at eye height), arms along the sides of the head
- *   cap         a crown wrapped over the whole head and hair (the furthest point in each of 160 directions, +6 mm),
- *               a peak at the front
- * So nothing passes into the body or the cloth at rest (RUL-3D-005), and the sizes are the body's own (RUL-3D-006).
- * Each vertex takes the skin weights of the body points it was fitted on (the chain, point by point; the watch,
- * sunglasses and cap, their region's average), so it moves with the body in every clip.
+ * v2, THE GAME WAY (3 Dec 2026, Harry: "there has to be a better way to do accessories"; docs/plans/ACCESSORY_FIT.md):
+ * every rigid thing is ONE modelled object, the same on every person, put on with one scale and one offset from a
+ * few measured numbers (style3d/fit/rigid.ts; the numbers: style3d/fit/fitData.json). Never moulded on a body:
+ *   cap, beanie  a modelled crown on the brim line (the brow, measured), scaled to the skull under it; hair that
+ *                stands out of it is hat hair, pressed in under the crown (style3d/fit/cover.ts)
+ *   sunglasses   a modelled front scaled to the temples, at the eye line, 7 mm off the face; the arms on their
+ *                hinges, swung out to clear the side of the head
+ *   watch        a modelled oval strap round the wrist's (or the sleeve's cuff's) cross-section, scaled to hold it
+ *                with 2.5 mm to spare: it sits ON a cuff instead of sinking into it; the case on the back
+ *   headphones   a modelled band (an oval, higher behind) round the neck, scaled to clear the collar and
+ *                shoulders, the cups at its ends on the collarbones
+ * The chain alone still lies on the body point by point (a chain drapes: that is what it is).
+ * Each rigid item is carried by ONE set of shares, the part it sits on (the skull's, the face's, the wrist's), so
+ * its shape never bends.
  *
- * Cost: one draw and 1.2k to 5k triangles per person (no ink line: they are small). Low quality: no stones.
+ * Cost: one draw and 1.2k to 6k triangles per person (no ink line: they are small). Low quality: no stones.
  */
 import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import type { AccessoryLook } from "../../wearables";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { TOON_HAIR_LIFT } from "./hairStyles";
 import { bindJoint, bodyFit, sharesToSkin } from "../fit/attach";
-import { headSide, type HeadFit } from "../fit/measure";
+import { coverHead, uncoverHead, type Press } from "../fit/cover";
+import { BEANIE, CAP, buildCrown, buildGlasses, crownPress, fitOval, ovalAt, paint, paramSurface, type RigidInfo } from "../fit/rigid";
+import { TOON_SOFT } from "./shader";
 
 type Three = typeof import("three");
 type V = THREE.Vector3;
+type Skin = [number[], number[]];
 
 /** Every point of the body and its cloth in the bind pose, in his own frame (root at the origin, facing +z). */
-interface Cloud { p: Float32Array; n: number; si: Uint16Array; sw: Float32Array }
+interface Cloud { p: Float32Array; n: number; si: Uint16Array; sw: Float32Array; tri: Uint32Array }
 
-/** What was built (read by the bench and the tests). */
-export interface WornAccessories { mesh: THREE.SkinnedMesh; tris: number; kinds: string[] }
+/** What was built (read by the bench and the tests). `rigid`: how each modelled item was placed (its vertex ranges in `mesh`). */
+export interface WornAccessories { mesh: THREE.SkinnedMesh; tris: number; kinds: string[]; rigid: RigidInfo[] }
 
 const NAME = "Accessories";
+
+/** One part of what he wears: its geometry (colours on), how it is carried, and its placement if it is modelled. */
+interface Part { g: THREE.BufferGeometry; w: Skin | ((i: number, pos: V) => Skin); rigid?: RigidInfo }
 
 export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], opts: { low?: boolean } = {}): WornAccessories | null {
   const parent = p.body.parent;
   if (!parent) return null;
   // a second call (a change of watch) replaces what he wore, and gives back the body and hair the last cap pressed
   for (const o of [...parent.children]) if (o.name === NAME) { parent.remove(o); disposeMesh(o as THREE.Mesh); }
-  unpress(p);
-  (p as Person3D & { capPress?: HairPress | null }).capPress = null;
+  uncoverHead(p);
   if (!looks.length) return null;
   const B = p.bones;
   if (!B.LeftHand || !B.LeftForeArm || !B.neck || !B.Head) return null;
 
-  // Everything is measured and built in the body's BIND space: the body file's own, which the skin, the cloth
-  // and the hair share (each bound with the body's bind matrix). Not off the body as it stands: so it does not
-  // matter which clip he is in, where he stands or when this is called (docs/plans/ACCESSORY_FIT.md). A piece is
-  // then carried by the same bones, in the same shares, as the skin it sits on (style3d/fit/attach.ts): glasses
-  // the face's, a cap the skull's, a watch the wrist's, a chain each point's own.
+  // Everything is measured and built in the body's BIND space (the body file's own, which the skin, the cloth and
+  // the hair share), never off the body as it stands: so the clip he is in does not matter.
   const W = (n: string) => bindJoint(T, p, n) ?? new T.Vector3();
   const fit = bodyFit(p);
-  HEAD_BONE = p.body.skeleton.bones.indexOf(p.bones.Head);
-  FACE_W = fit ? sharesToSkin(p, fit.head.fw) : null;
-  CROWN_W = fit ? sharesToSkin(p, fit.head.cw) : null;
-  HEAD_FIT = fit?.head ?? null;
-  EYE_Y = (p.meta as { face?: { eyeY?: number } }).face?.eyeY ?? null;
+  const headBone = p.body.skeleton.bones.indexOf(p.bones.Head);
+  const allHead: Skin = [[Math.max(0, headBone), 0, 0, 0], [1, 0, 0, 0]];
+  // (v2: a hat rides the Head bone alone, as in a game: the skull under it is all Head, and a crown carried by the
+  // measured shares cw (4 to 10% neck) lagged it by 3 to 7 mm when the head turned and sank in. Glasses keep the
+  // face's shares fw: on these bodies the cheeks and temples under them are themselves about half neck.)
+  const faceW = fit ? sharesToSkin(p, fit.head.fw) : allHead, crownW = allHead;
+  const eyeY = (p.meta as { face?: { eyeY?: number } }).face?.eyeY ?? (fit ? fit.head.eye[1] / 1000 : 0);
   const cloud = cloudOf(T, p);
-  const parts: THREE.BufferGeometry[] = [];
+  const parts: Part[] = [];
   const kinds: string[] = [];
-  let squash: ((x: V, hair?: boolean) => V | null) | null = null;
+  let press: Press | null = null;
   for (const look of looks) {
+    let got: Part[] | null = null;
     if (look.slot === "head") {
-      const cp = cap(T, cloud, W, look, p.toonHead ? TOON_HAIR_LIFT[p.toonHead] ?? 0 : 0);
-      if (cp) { parts.push(cp.geo); kinds.push(look.kind); squash = cp.squash; }
-      continue;
-    }
-    const g = look.slot === "wrist" ? watch(T, cloud, W, look, !!opts.low)
-      : look.kind === "headphones" ? headphones(T, cloud, W, look)
-      : look.slot === "neck" ? chain(T, cloud, W, look, !!opts.low)
-      : look.slot === "eyes" ? shades(T, cloud, W, look) : null;
-    if (g) { parts.push(g); kinds.push(look.kind); }
+      if (!fit) continue;
+      const sp = look.kind === "beanie" ? BEANIE : CAP;
+      const b = buildCrown(T, fit.head, sp, { main: look.main, second: look.second, detail: look.detail, shine: look.shine });
+      if (b) { got = [{ g: b.geo, w: crownW, rigid: b.rigid }]; press = crownPress(T, sp, b.fit); }
+    } else if (look.slot === "eyes") {
+      if (!fit) continue;
+      const b = buildGlasses(T, fit.head, eyeY, { frame: look.main, lens: look.second, arm: look.detail, shine: look.shine });
+      if (b) got = [{ g: b.geo, w: faceW, rigid: b.rigid }];
+    } else if (look.slot === "wrist") {
+      const wr = fit ? sharesToSkin(p, fit.wristL.w) : null;
+      got = watch(T, cloud, W, look, !!opts.low, wr, p.body.skeleton.bones.map((b) => b.name));
+    } else if (look.kind === "headphones") got = headphones(T, cloud, W, look, p.body.skeleton.bones.map((b) => b.name));
+    else if (look.slot === "neck") { const g = chain(T, cloud, W, look, !!opts.low); got = g ? [{ g, w: [[0, 0, 0, 0], [0, 0, 0, 0]] }] : null; }
+    if (got) { parts.push(...got); kinds.push(look.kind); }
   }
   if (!parts.length) return null;
-  const geo = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)), false);
-  parts.forEach((g) => g.dispose());
+  // skin each part (a chain already carries its own per point), merge, and keep where each modelled item lies
+  const rigid: RigidInfo[] = [];
+  let at = 0;
+  const done = parts.map((pt) => {
+    const g = pt.g.getAttribute("skinIndex") ? pt.g : skin(T, pt.g, pt.w);
+    if (pt.rigid) rigid.push({ ...pt.rigid, parts: pt.rigid.parts.map((r) => ({ start: r.start + at, count: r.count })) });
+    at += g.getAttribute("position").count;
+    return g;
+  });
+  const geo = mergeGeometries(done, false);
+  done.forEach((g) => g.dispose());
   if (!geo) return null;
-  // a cap presses the hair in: his own copy of the body's mesh, every point outside the crown moved inside it
-  const press = squash && !(globalThis as { __noSquash?: boolean }).__noSquash;
-  if (press) squashBody(T, p, squash!, W("Head"));
-  // modelled hair (style3d/toon/hair.ts: your barber's cut, a preset's locs) is pressed in under the crown the same
-  // way, now and when it arrives later (it loads after the body: hair.ts addToonHair reads p.capPress)
-  const hp = press ? hairPress(T, squash!, W("Head")) : null;
-  (p as Person3D & { capPress?: HairPress | null }).capPress = hp;
-  if (hp) for (const o of [...parent.children]) if (o.name === "ToonHair") hp(o as THREE.SkinnedMesh);
   geo.computeBoundingSphere();
   const mesh = new T.SkinnedMesh(geo, accessoryMaterial(T));
-  mesh.name = NAME; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow; mesh.userData.kinds = kinds;
+  mesh.name = NAME; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow; mesh.userData.kinds = kinds; mesh.userData.rigid = rigid;
   parent.add(mesh);
   mesh.bind(p.body.skeleton, p.body.bindMatrix);
-  return { mesh, tris: geo.getAttribute("position").count / 3, kinds };
+  // hat hair: what stands out of a cap or beanie is pressed in under it, now and when his hair arrives later
+  if (press && !(globalThis as { __noSquash?: boolean }).__noSquash) coverHead(T, p, press);
+  return { mesh, tris: geo.getAttribute("position").count / 3, kinds, rigid };
 }
 
-/** Give back the body (and its ink) as it was before a cap pressed it. */
-function unpress(p: Person3D) {
-  const u = p.body.userData as { preCap?: { body: THREE.BufferGeometry; ink: THREE.BufferGeometry } };
-  if (!u.preCap) return;
-  if (p.body.geometry !== u.preCap.body) { p.body.geometry.dispose(); p.body.geometry = u.preCap.body; }
-  if (p.outline.geometry !== u.preCap.ink) { p.outline.geometry.dispose(); p.outline.geometry = u.preCap.ink; }
-  u.preCap = undefined;
-}
-
-/** Presses a modelled hair mesh (and its ink line, deeper) in under the cap's crown. */
-export type HairPress = (hair: THREE.SkinnedMesh) => number;
-/**
- * The crown's press for modelled hair, in the bind space it shares with the body (hair.ts binds it with the
- * body's bind matrix), so hair that loads later is pressed exactly as hair already on. Its ink line gets a copy
- * pressed deeper still, towards the head joint (the ink is drawn 1.5 cm nearer the camera and would show through).
- */
-function hairPress(T: Three, squash: (x: V, hair?: boolean) => V | null, head: V): HairPress {
-  return (hair: THREE.SkinnedMesh) => {
-    const geo = hair.geometry;
-    // (a mark on the geometry object itself: three's clone() shares userData with the file's own geometry)
-    if ((geo as { capPressed?: boolean }).capPressed) return 0;
-    const ink = hair.parent?.children.find((o) => o.name === "ToonHairOutline" && (o as THREE.SkinnedMesh).geometry === geo) as THREE.SkinnedMesh | undefined;
-    // a packed file's points are small whole numbers (meshopt quantised): written to as metres they would clamp, so
-    // this person's copy is made plain floats first
-    const p0 = geo.getAttribute("position") as THREE.BufferAttribute;
-    if (!(p0.array instanceof Float32Array) || p0.normalized) {
-      const f = new Float32Array(p0.count * 3);
-      for (let i = 0; i < p0.count; i++) { f[i * 3] = p0.getX(i); f[i * 3 + 1] = p0.getY(i); f[i * 3 + 2] = p0.getZ(i); }
-      geo.setAttribute("position", new T.BufferAttribute(f, 3));
-    }
-    const inkGeo = ink ? geo.clone() : null;
-    const pos = geo.getAttribute("position") as THREE.BufferAttribute, ipos = inkGeo?.getAttribute("position") as THREE.BufferAttribute | undefined;
-    const v = new T.Vector3();
-    let moved = 0;
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i);
-      const to = squash(v, true);
-      if (!to) continue;
-      // (the ink goes deep only where the hair went under the crown: under the brim, a strand drawn in a little keeps
-      // its ink round it, or the ink's own strands crossed as dark Vs under the cap's back)
-      const deep = to.clone().lerp(head, 0.4 * Math.min(1, v.distanceTo(to) / 0.03) * (to.y < v.y - 1e-4 || squash(to) ? 1 : 0.25));
-      pos.setXYZ(i, to.x, to.y, to.z);
-      ipos?.setXYZ(i, deep.x, deep.y, deep.z);
-      moved++;
-    }
-    (geo as { capMoved?: number }).capMoved = moved;
-    if (!moved) { inkGeo?.dispose(); (geo as { capPressed?: boolean }).capPressed = true; return 0; }
-    pos.needsUpdate = true;
-    geo.computeBoundingSphere();
-    (geo as { capPressed?: boolean }).capPressed = true;
-    if (ink && inkGeo) { (inkGeo as { capPressed?: boolean }).capPressed = true; ink.geometry = inkGeo; }
-    return moved;
-  };
-}
-
-function squashBody(T: Three, p: Person3D, squash: (x: V) => V | null, head: V) {
-  const src = p.body.geometry;
-  const geo = src.clone(), ink = src.clone();
-  const pos = geo.getAttribute("position") as THREE.BufferAttribute, ipos = ink.getAttribute("position") as THREE.BufferAttribute;
-  // the paint keeps the file's own rest (hair stays hair where it was pressed in: toon/shader.ts TOON_AREST)
-  if (!geo.getAttribute("aRest")) geo.setAttribute("aRest", new T.BufferAttribute(new Float32Array(pos.array as ArrayLike<number>), 3));
+/** Skin weights on a painted geometry: one set for all, or by vertex. */
+function skin(T: Three, g: THREE.BufferGeometry, w: Part["w"]): THREE.BufferGeometry {
+  const n = g.getAttribute("position").count, SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4);
   const v = new T.Vector3();
-  let moved = 0;
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i);
-    const to = squash(v);
-    if (!to) continue;
-    // the ink line's copy goes deeper still: it is drawn 1.5 cm nearer the camera (people3d.ts outline) and would
-    // show through the crown as dark streaks
-    const deep = to.clone().lerp(head, 0.4);
-    pos.setXYZ(i, to.x, to.y, to.z);
-    ipos.setXYZ(i, deep.x, deep.y, deep.z);
-    moved++;
+  for (let i = 0; i < n; i++) {
+    const [si, sw] = typeof w === "function" ? w(i, v.fromBufferAttribute(g.getAttribute("position") as THREE.BufferAttribute, i)) : w;
+    for (let q = 0; q < 4; q++) { SI[i * 4 + q] = si[q]; SW[i * 4 + q] = sw[q]; }
   }
-  if (!moved) { geo.dispose(); ink.dispose(); return; }
-  pos.needsUpdate = true; ipos.needsUpdate = true; // (normals kept: pressed-in hair still faces out)
-  geo.userData = { ...src.userData, squashed: moved };
-  (p.body.userData as { preCap?: { body: THREE.BufferGeometry; ink: THREE.BufferGeometry } }).preCap = { body: src, ink: p.outline.geometry };
-  p.body.geometry = geo;
-  p.outline.geometry = ink;
-  const mat = p.body.material as THREE.Material & { defines?: Record<string, string> };
-  if (!mat.defines || !("TOON_AREST" in mat.defines)) { mat.defines = { ...(mat.defines ?? {}), TOON_AREST: "" }; mat.needsUpdate = true; }
-  // check: nothing left outside the crown (read by the bench: geometry.userData.squashLeft)
-  let left = 0;
-  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const to = squash(v); if (to && to.distanceTo(v) > 0.002) left++; }
-  geo.userData.squashLeft = left;
+  g.setAttribute("skinIndex", new T.Uint16BufferAttribute(SI, 4));
+  g.setAttribute("skinWeight", new T.BufferAttribute(SW, 4));
+  return g;
 }
 
 function disposeMesh(m: THREE.Mesh) { m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }
 
-/** The body and every cloth piece over it (not the ink lines), in the bind space they share (their own points). */
+/** The body and every cloth piece over it (not the ink lines, hair or what he wears), in the body's bind space. */
 function cloudOf(T: Three, p: Person3D): Cloud {
   const meshes = (p.body.parent?.children ?? []).filter((o): o is THREE.SkinnedMesh =>
     (o as THREE.SkinnedMesh).isSkinnedMesh && o !== p.outline && o.name !== "ClothInk" && o.name !== NAME && o.name !== "ToonHair" && o.name !== "ToonHairOutline" && !o.userData?.worn && (o.visible || o === p.body));
   let n = 0;
   for (const m of meshes) n += m.geometry.getAttribute("position").count;
   const P = new Float32Array(n * 3), SI = new Uint16Array(n * 4), SWt = new Float32Array(n * 4);
-  // (a piece bound with another bind matrix than the body's: brought into the body's bind space)
   const toBody = new T.Matrix4(), v = new T.Vector3();
   let k = 0;
+  const tri: number[] = [];
   for (const m of meshes) {
+    const ix = m.geometry.index, base = k, cnt = m.geometry.getAttribute("position").count;
+    if (ix) for (let f = 0; f < ix.count; f++) tri.push(base + ix.getX(f)); else for (let f = 0; f < cnt; f++) tri.push(base + f);
     const same = m.bindMatrix.equals(p.body.bindMatrix);
     if (!same) toBody.copy(p.body.bindMatrixInverse).multiply(m.bindMatrix);
     const g = m.geometry, pa = g.getAttribute("position") as THREE.BufferAttribute, c = pa.count;
@@ -211,11 +151,11 @@ function cloudOf(T: Three, p: Person3D): Cloud {
       for (let q = 0; q < 4; q++) { SI[k * 4 + q] = si ? si.getComponent(i, q) : 0; SWt[k * 4 + q] = sw ? sw.getComponent(i, q) : q === 0 ? 1 : 0; }
     }
   }
-  return { p: P, n: k, si: SI, sw: SWt };
+  return { p: P, n: k, si: SI, sw: SWt, tri: Uint32Array.from(tri) };
 }
 
 /** Weights averaged over some cloud points, the four biggest kept. */
-function avgWeights(c: Cloud, idx: number[]): [number[], number[]] {
+function avgWeights(c: Cloud, idx: number[]): Skin {
   const acc = new Map<number, number>();
   for (const i of idx) for (let q = 0; q < 4; q++) { const w = c.sw[i * 4 + q]; if (w > 0) acc.set(c.si[i * 4 + q], (acc.get(c.si[i * 4 + q]) ?? 0) + w); }
   const top = Array.from(acc.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -226,61 +166,9 @@ function avgWeights(c: Cloud, idx: number[]): [number[], number[]] {
   return [si, sw];
 }
 
-/**
- * How a head piece is carried: the shares of the part it sits on (style3d/fit: the face's for glasses, the skull's
- * for a cap), so it moves exactly as the skin under it. All on the Head bone was wrong: a face point is carried
- * about 30% by the neck, and glasses all on the Head slid off the face when the head turned.
- */
-function headWeights(c: Cloud, idx: number[], part: "face" | "crown"): [number[], number[]] {
-  const w = part === "face" ? FACE_W : CROWN_W;
-  if (w) return w;
-  if (HEAD_BONE >= 0) return [[HEAD_BONE, 0, 0, 0], [1, 0, 0, 0]];
-  const [si] = avgWeights(c, idx);
-  return [[si[0], 0, 0, 0], [1, 0, 0, 0]];
-}
-/**
- * Carried point by point like the skin right under it: each vertex takes the weights of the six nearest body
- * points (bind space; cached on a 4 mm grid). For glasses: the face is carried more by the neck near the cheeks
- * and the nose than at the brow, so one set of shares for the whole frame still let a lens sink into a cheek.
- */
-function skinUnder(c: Cloud, idx: number[]): (i: number, pos: V) => [number[], number[]] {
-  const cache = new Map<string, [number[], number[]]>();
-  return (_i, pos) => {
-    const key = `${Math.round(pos.x * 250)},${Math.round(pos.y * 250)},${Math.round(pos.z * 250)}`;
-    let w = cache.get(key);
-    if (w) return w;
-    const near: [number, number][] = [];
-    for (const k of idx) {
-      const d = (c.p[k * 3] - pos.x) ** 2 + (c.p[k * 3 + 1] - pos.y) ** 2 + (c.p[k * 3 + 2] - pos.z) ** 2;
-      if (near.length < 6) { near.push([d, k]); near.sort((a, b) => a[0] - b[0]); } else if (d < near[5][0]) { near[5] = [d, k]; near.sort((a, b) => a[0] - b[0]); }
-    }
-    w = avgWeights(c, near.map(([, k]) => k));
-    cache.set(key, w);
-    return w;
-  };
-}
-let HEAD_FIT: HeadFit | null = null, HEAD_BONE = -1, FACE_W: [number[], number[]] | null = null, CROWN_W: [number[], number[]] | null = null, EYE_Y: number | null = null;
-
-/** Colour, shine and weights on a piece (every vertex the same, or by a function of the vertex). */
-function finish(T: Three, g: THREE.BufferGeometry, hex: string, shine: number, w: [number[], number[]] | ((i: number, pos: V) => [number[], number[]])): THREE.BufferGeometry {
-  const ng = g.index ? g.toNonIndexed() : g;
-  if (ng !== g) g.dispose();
-  for (const a of Object.keys(ng.attributes)) if (a !== "position" && a !== "normal") ng.deleteAttribute(a);
-  if (!ng.getAttribute("normal")) ng.computeVertexNormals();
-  const n = ng.getAttribute("position").count;
-  const col = new T.Color(hex).convertSRGBToLinear();
-  const C = new Float32Array(n * 3), S = new Float32Array(n), SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4);
-  const v = new T.Vector3();
-  for (let i = 0; i < n; i++) {
-    C[i * 3] = col.r; C[i * 3 + 1] = col.g; C[i * 3 + 2] = col.b; S[i] = shine;
-    const [si, sw] = typeof w === "function" ? w(i, v.fromBufferAttribute(ng.getAttribute("position") as THREE.BufferAttribute, i)) : w;
-    for (let q = 0; q < 4; q++) { SI[i * 4 + q] = si[q]; SW[i * 4 + q] = sw[q]; }
-  }
-  ng.setAttribute("color", new T.BufferAttribute(C, 3));
-  ng.setAttribute("aShine", new T.BufferAttribute(S, 1));
-  ng.setAttribute("skinIndex", new T.Uint16BufferAttribute(SI, 4));
-  ng.setAttribute("skinWeight", new T.BufferAttribute(SW, 4));
-  return ng;
+/** Colour, shine and weights on a piece (the chain's pieces: every vertex the same, or by a function of the vertex). */
+function finish(T: Three, g: THREE.BufferGeometry, hex: string, shine: number, w: Skin | ((i: number, pos: V) => Skin)): THREE.BufferGeometry {
+  return skin(T, paint(T, g, hex, shine), w);
 }
 
 /** A piece placed by a basis (x, y, z axes and an origin). */
@@ -291,148 +179,273 @@ function place(T: Three, g: THREE.BufferGeometry, o: V, x: V, y: V, z: V): THREE
 
 // ── the watch ─────────────────────────────────────────────────────────────
 
-function watch(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low: boolean): THREE.BufferGeometry | null {
+/** The strap as modelled: an oval (wider across the wrist than through it), its section at the typical scale. */
+const STRAP = { ax: 1.25, ay: 1.0, n: 2.5, s0: 0.04, width: 0.017, thick: 0.0024 } as const;
+
+function watch(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low: boolean, wristW: Skin | null, bones: string[]): Part[] | null {
   const hand = W("LeftHand"), fore = W("LeftForeArm");
   const a = hand.clone().sub(fore).normalize();                  // along the forearm, to the hand
-  const ctr = hand.clone().addScaledVector(a, -0.035);
   // the back of the hand: from its finger bones (index → little across, wrist → middle along)
   const along = W("LeftHandMiddle1").sub(hand), across = W("LeftHandIndex1").sub(W("LeftHandLittle1"));
   let back = new T.Vector3().crossVectors(along, across).multiplyScalar(-1);
   if (back.lengthSq() < 1e-8) back = new T.Vector3(1, 0, 0);
   back.addScaledVector(a, -back.dot(a)).normalize();
-  const side = new T.Vector3().crossVectors(a, back).normalize();
-  // the skin (or a sleeve's cuff) round that point: its radius at 32 angles
-  const N = 32, R = new Array(N).fill(0), idx: number[] = [];
-  const d = new T.Vector3();
-  for (let i = 0; i < c.n; i++) {
-    d.set(c.p[i * 3] - ctr.x, c.p[i * 3 + 1] - ctr.y, c.p[i * 3 + 2] - ctr.z);
-    const t = d.dot(a);
-    if (Math.abs(t) > 0.026) continue; // (a bare forearm has a ring of points every ~3 cm)
-    d.addScaledVector(a, -t);
-    const r = d.length();
-    if (r > 0.075) continue;
-    idx.push(i);
-    const k = Math.floor(((Math.atan2(d.dot(side), d.dot(back)) / (Math.PI * 2)) + 1) * N) % N;
-    R[k] = Math.max(R[k], r);
-  }
-  if (idx.length < 6) { console.info(`[accessories] no wrist found (${idx.length} points)`, ctr.toArray().map((x) => +x.toFixed(3))); return null; }
-  // (+2.5 mm, and the sleeve's cuff wherever it reaches the band: on a suit body the cuff is part of the body and its
-  // lip came over the strap)
-  const Rr = dilateSmooth(R, 2).map((r) => r + 0.0025);
-  // carried like the skin under each point (a bent wrist: one set of shares for the whole watch cut into it)
-  const w = skinUnder(c, idx);
+  const side = new T.Vector3().crossVectors(back, a).normalize();
   const lux = look.kind === "luxwatch", smart = look.kind === "smartwatch";
+  // the forearm's and hand's own points (never the hip the hanging hand is next to)
+  const arm = new Set(bones.map((b, i) => (/^Left(Arm|ForeArm|Hand)/.test(b) ? i : -1)).filter((i) => i >= 0));
+  const onArm = (i: number) => { let w = 0; for (let q = 0; q < 4; q++) if (arm.has(c.si[i * 4 + q])) w += c.sw[i * 4 + q]; return w >= 0.5; };
+  // the cross-section under the strap and 6 mm either side of it, skin and cloth: [across, through]. Cut through the
+  // surface's triangles too (a low-poly forearm has a ring of points only every few cm)
+  const half = (smart ? 0.02 : STRAP.width) / 2 + 0.006;
+  const sectionAt = (ctr: V) => {
+    const sec: [number, number][] = [], idx: number[] = [];
+    const d = new T.Vector3();
+    const T3 = (i: number) => { d.set(c.p[i * 3] - ctr.x, c.p[i * 3 + 1] - ctr.y, c.p[i * 3 + 2] - ctr.z); return d.dot(a); };
+    for (let i = 0; i < c.n; i++) {
+      if (!onArm(i)) continue;
+      const t = T3(i);
+      if (Math.abs(t) > half) continue;
+      d.addScaledVector(a, -t);
+      if (d.length() > 0.11) continue;
+      idx.push(i);
+      sec.push([d.dot(side), d.dot(back)]);
+    }
+    const P = new T.Vector3(), Q = new T.Vector3();
+    for (let f = 0; f + 2 < c.tri.length; f += 3) {
+      const tr = [c.tri[f], c.tri[f + 1], c.tri[f + 2]];
+      if (!tr.every(onArm)) continue;
+      const ts = tr.map(T3);
+      if (Math.min(...ts) > half || Math.max(...ts) < -half) continue;
+      for (const t0 of [-half, 0, half]) for (let e = 0; e < 3; e++) {
+        const i = tr[e], j = tr[(e + 1) % 3], ti = ts[e] - t0, tj = ts[(e + 1) % 3] - t0;
+        if ((ti > 0) === (tj > 0) || ti === tj) continue;
+        const kk = ti / (ti - tj);
+        P.set(c.p[i * 3], c.p[i * 3 + 1], c.p[i * 3 + 2]); Q.set(c.p[j * 3], c.p[j * 3 + 1], c.p[j * 3 + 2]);
+        P.lerp(Q, kk).sub(ctr);
+        P.addScaledVector(a, -P.dot(a));
+        if (P.length() > 0.11) continue;
+        sec.push([P.dot(side), P.dot(back)]);
+      }
+    }
+    return { sec, idx };
+  };
+  // where it goes: the slimmest place between 2 and 5 cm above the wrist joint (on a suit's sleeve the bare wrist
+  // under the cuff, not round the cuff), nearest 3.5 cm when they are alike. One oval, one scale, 2 mm clear.
+  // (the oval turned to suit the section, every 15°: a suit's sleeve is deeper than it is wide, a wrist the other way)
+  let best: { ctr: V; sec: [number, number][]; idx: number[]; f: ReturnType<typeof fitOval>; rot: number; score: number } | null = null;
+  for (let t0 = -0.05; t0 <= -0.0199; t0 += 0.0025) {
+    const ctr = hand.clone().addScaledVector(a, t0);
+    const { sec, idx } = sectionAt(ctr);
+    if (idx.length + sec.length < 8) continue;
+    let f = fitOval(sec, STRAP.ax, STRAP.ay, STRAP.n, 0.002), rot = 0;
+    for (let r = 15; r < 180; r += 15) {
+      const c0 = Math.cos((r * Math.PI) / 180), s0 = Math.sin((r * Math.PI) / 180);
+      const fr = fitOval(sec.map(([x, y]) => [x * c0 + y * s0, -x * s0 + y * c0] as [number, number]), STRAP.ax, STRAP.ay, STRAP.n, 0.002);
+      if (fr.s < f.s - 1e-4) { f = fr; rot = r; }
+    }
+    const score = f.s + 0.12 * Math.abs(t0 + 0.035);
+    if ((globalThis as { __accDebug?: boolean }).__accDebug) { const xs = sec.map((q) => q[0]), ys = sec.map((q) => q[1]); console.info(`[watch] t ${t0.toFixed(4)} s ${f.s.toFixed(4)} pts ${sec.length} x ${Math.min(...xs).toFixed(3)}..${Math.max(...xs).toFixed(3)} y ${Math.min(...ys).toFixed(3)}..${Math.max(...ys).toFixed(3)}`); }
+    if (!best || score < best.score) best = { ctr, sec, idx, f, rot, score };
+  }
+  if (!best) { console.info("[accessories] no wrist found"); return null; }
+  const { ctr, idx, f, rot } = best;
+  const cr = Math.cos((rot * Math.PI) / 180), sr = Math.sin((rot * Math.PI) / 180);
+  const sideR = side.clone().multiplyScalar(cr).addScaledVector(back, sr), backR = back.clone().multiplyScalar(cr).addScaledVector(side, -sr);
+  const k = f.s / STRAP.s0;                                       // the strap's section scales with it (one shape)
+  const sw = (smart ? 0.02 : STRAP.width) * k, st = STRAP.thick * k;
+  const o = ctr.clone().addScaledVector(sideR, f.cx).addScaledVector(backR, f.cy);
+  const w = wristW ?? avgWeights(c, idx);
+  const at = (q: number, off: number, t: number) => {
+    const [x, y] = ovalAt(STRAP.ax, STRAP.ay, STRAP.n, f.s + off, q);
+    return o.clone().addScaledVector(sideR, x).addScaledVector(backR, y).addScaledVector(a, t);
+  };
+  // the strap's four faces round its rectangular section: outside, inside, and its two edges
+  const radial = (q: number) => at(q, 0, 0).sub(o);
+  const faces = [
+    paramSurface(T, 64, 1, (u, v) => at(u * Math.PI * 2, st, (v - 0.5) * sw), { wrapU: true, out: (pt) => pt.clone().sub(o).addScaledVector(a, -pt.clone().sub(o).dot(a)) }),
+    paramSurface(T, 64, 1, (u, v) => at(u * Math.PI * 2, 0, (v - 0.5) * sw), { wrapU: true, out: (pt) => pt.clone().sub(o).addScaledVector(a, -pt.clone().sub(o).dot(a)).negate() }),
+    paramSurface(T, 64, 1, (u, v) => at(u * Math.PI * 2, st * v, sw / 2), { wrapU: true, out: () => a.clone() }),
+    paramSurface(T, 64, 1, (u, v) => at(u * Math.PI * 2, st * v, -sw / 2), { wrapU: true, out: () => a.clone().negate() }),
+  ];
+  void radial;
+  const band = mergeGeometries(faces.map((g) => g.toNonIndexed()), false)!;
+  faces.forEach((g) => g.dispose());
+  const parts: Part[] = [];
+  const frame = [sideR.x, sideR.y, sideR.z, backR.x, backR.y, backR.z, a.x, a.y, a.z];
+  parts.push({ g: paint(T, band, look.main, look.shine * (smart ? 0.3 : 1)), w, rigid: { id: "watch-strap", s: f.s, o: [o.x, o.y, o.z], tilt: 0, parts: [{ start: 0, count: 0 }], basis: frame } });
+  parts[0].rigid!.parts[0].count = parts[0].g.getAttribute("position").count;
   const out: THREE.BufferGeometry[] = [];
-  // the strap / bracelet: 1.7 cm wide (2 cm for a smartwatch's rubber), 2.2 mm thick, following the arm
-  out.push(finish(T, bandRing(T, Rr, ctr, a, back, side, smart ? 0.02 : 0.017, 0.0022), look.main, look.shine * (smart ? 0.3 : 1), w));
-  // a metal bracelet (L3 and up, not the smartwatch): its links as rings across the band
+  // a metal bracelet (L3 and up, not the smartwatch): its links as bars across the band
   if (!smart && look.level >= 3) {
-    for (let k = 0; k < 32; k += 2) {
-      const q = (k / 32) * Math.PI * 2, r = Rr[k] + 0.0023;
-      const at = ctr.clone().addScaledVector(back, Math.cos(q) * r).addScaledVector(side, Math.sin(q) * r);
-      const n = back.clone().multiplyScalar(Math.cos(q)).addScaledVector(side, Math.sin(q)).normalize();
-      const lk = new T.BoxGeometry(0.0016, 0.0005, 0.0165);
-      out.push(finish(T, place(T, lk, at, new T.Vector3().crossVectors(n, a), n, a), look.second, look.shine, w));
+    for (let kk = 0; kk < 32; kk += 2) {
+      const q = (kk / 32) * Math.PI * 2, p0 = at(q, st, 0), p1 = at(q + 0.01, st, 0);
+      const n = p0.clone().sub(o); n.addScaledVector(a, -n.dot(a)).normalize();
+      void p1;
+      const lk = new T.BoxGeometry(0.0016, 0.0005, sw * 0.97);
+      out.push(paint(T, place(T, lk, p0.addScaledVector(n, 0.00025), new T.Vector3().crossVectors(n, a), n, a), look.second, look.shine));
     }
   }
   // the case on the back of the wrist, turned a little towards the front so it is seen
   const fwd = new T.Vector3(0, 0, 1).addScaledVector(a, -a.z).normalize();
   const faceDir = back.clone().addScaledVector(fwd, 0.35).normalize();
   const fSide = new T.Vector3().crossVectors(a, faceDir).normalize();
-  const k0 = Math.round(((Math.atan2(faceDir.dot(side), faceDir.dot(back)) / (Math.PI * 2)) + 1) * 32) % 32;
-  const rBack = Rr[k0] + 0.0022;
+  const qFace = Math.atan2(faceDir.dot(backR), faceDir.dot(sideR));
   const caseR = lux ? 0.0185 : 0.0175, caseH = smart ? 0.0085 : 0.0075;
-  const base = ctr.clone().addScaledVector(faceDir, rBack - 0.0015);
+  const base = at(qFace, st - 0.0008, 0);
+  // (the case's back flat on the strap: its corner over the strap's curve is lifted clear)
+  const [ex, ey] = ovalAt(STRAP.ax, STRAP.ay, STRAP.n, f.s + st, qFace + caseR / f.s), [fx, fy] = ovalAt(STRAP.ax, STRAP.ay, STRAP.n, f.s + st, qFace - caseR / f.s);
+  const rise = Math.max(0, ...[[ex, ey], [fx, fy]].map(([x, y]) => o.clone().addScaledVector(sideR, x).addScaledVector(backR, y).sub(base).dot(faceDir)));
+  base.addScaledVector(faceDir, rise);
   const top = base.clone().addScaledVector(faceDir, caseH);
-  // lugs: the case joined to the strap above and below
   for (const sg of [-1, 1]) {
     const lug = new T.BoxGeometry(caseR * 0.85, caseH * 0.5, 0.0055);
-    out.push(finish(T, place(T, lug, base.clone().addScaledVector(faceDir, caseH * 0.25).addScaledVector(a, sg * caseR * 0.92), fSide, faceDir, a), look.second, look.shine, w));
+    out.push(paint(T, place(T, lug, base.clone().addScaledVector(faceDir, caseH * 0.25).addScaledVector(a, sg * caseR * 0.92), fSide, faceDir, a), look.second, look.shine));
   }
   if (smart) {
-    // a rounded square, a black glass screen with a bright ring and time
     const caseG = new T.BoxGeometry(caseR * 1.75, caseH, caseR * 2.05);
-    out.push(finish(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine, w));
+    out.push(paint(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine));
     const scr = new T.BoxGeometry(caseR * 1.5, 0.0008, caseR * 1.8);
-    out.push(finish(T, place(T, scr, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), "#0b0d12", 1, w));
+    out.push(paint(T, place(T, scr, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), "#0b0d12", 1));
     const ring = new T.TorusGeometry(caseR * 0.55, 0.0011, 4, 24); ring.rotateX(Math.PI / 2);
-    out.push(finish(T, place(T, ring, top.clone().addScaledVector(faceDir, 0.0008), fSide, faceDir, a), look.detail, 1, w));
+    out.push(paint(T, place(T, ring, top.clone().addScaledVector(faceDir, 0.0008), fSide, faceDir, a), look.detail, 1));
     for (const [x0, len] of [[-0.004, 0.006], [0.003, 0.004]] as const) {
       const bar = new T.BoxGeometry(0.0013, 0.0006, len); bar.translate(x0, 0, 0);
-      out.push(finish(T, place(T, bar, top.clone().addScaledVector(faceDir, 0.0009), fSide, faceDir, a), "#ffffff", 1, w));
+      out.push(paint(T, place(T, bar, top.clone().addScaledVector(faceDir, 0.0009), fSide, faceDir, a), "#ffffff", 1));
     }
   } else {
     const caseG = new T.CylinderGeometry(caseR, caseR * 1.04, caseH, 32, 1);
-    out.push(finish(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine, w));
-    // the bezel: a bright ring round the dial
+    out.push(paint(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine));
     const bez = new T.TorusGeometry(caseR * 0.9, caseR * 0.1, 6, 32); bez.rotateX(Math.PI / 2);
-    out.push(finish(T, place(T, bez, top, fSide, faceDir, a), look.second, Math.min(1, look.shine + 0.2), w));
-    // the dial (a light face), its twelve markers and the two hands
+    out.push(paint(T, place(T, bez, top, fSide, faceDir, a), look.second, Math.min(1, look.shine + 0.2)));
     const dial = new T.CylinderGeometry(caseR * 0.8, caseR * 0.8, 0.0008, 32);
-    out.push(finish(T, place(T, dial, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), look.detail, 0.6, w));
+    out.push(paint(T, place(T, dial, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), look.detail, 0.6));
     const mark = look.level >= 4 ? look.second : "#2a2c33";
     for (let m = 0; m < 12; m++) {
       const q = (m / 12) * Math.PI * 2, big = m % 3 === 0;
       const mk = new T.BoxGeometry(big ? 0.0014 : 0.0009, 0.0006, big ? 0.0036 : 0.0022);
       mk.translate(0, 0, caseR * 0.62); mk.rotateY(q);
-      out.push(finish(T, place(T, mk, top.clone().addScaledVector(faceDir, 0.0007), fSide, faceDir, a), mark, 0.8, w));
+      out.push(paint(T, place(T, mk, top.clone().addScaledVector(faceDir, 0.0007), fSide, faceDir, a), mark, 0.8));
     }
     for (const [len, ang, wd] of [[0.45, 0.95, 0.0016], [0.66, -0.55, 0.0011]] as const) {
-      const h = new T.BoxGeometry(wd, 0.0006, caseR * len);
-      h.translate(0, 0, caseR * len * 0.45); h.rotateY(ang);
-      out.push(finish(T, place(T, h, top.clone().addScaledVector(faceDir, 0.0011), fSide, faceDir, a), "#16171c", 0.6, w));
+      const hh = new T.BoxGeometry(wd, 0.0006, caseR * len);
+      hh.translate(0, 0, caseR * len * 0.45); hh.rotateY(ang);
+      out.push(paint(T, place(T, hh, top.clone().addScaledVector(faceDir, 0.0011), fSide, faceDir, a), "#16171c", 0.6));
     }
     const pin = new T.CylinderGeometry(0.0013, 0.0013, 0.001, 8);
-    out.push(finish(T, place(T, pin, top.clone().addScaledVector(faceDir, 0.0013), fSide, faceDir, a), look.second, 1, w));
-    // the crown at 3 o'clock
+    out.push(paint(T, place(T, pin, top.clone().addScaledVector(faceDir, 0.0013), fSide, faceDir, a), look.second, 1));
     const crown = new T.CylinderGeometry(0.0021, 0.0021, 0.0034, 10); crown.rotateZ(Math.PI / 2);
-    out.push(finish(T, place(T, crown, base.clone().addScaledVector(faceDir, caseH * 0.5).addScaledVector(fSide, -(caseR + 0.0016)), fSide, faceDir, a), look.second, look.shine, w));
+    out.push(paint(T, place(T, crown, base.clone().addScaledVector(faceDir, caseH * 0.5).addScaledVector(fSide, -(caseR + 0.0016)), fSide, faceDir, a), look.second, look.shine));
   }
-  // stones round the bezel
   if (look.stones > 0 && !low && !smart) {
-    for (let st = 0; st < look.stones; st++) {
-      const q = (st / look.stones) * Math.PI * 2;
+    for (let s = 0; s < look.stones; s++) {
+      const q = (s / look.stones) * Math.PI * 2;
       const g = new T.OctahedronGeometry(0.0015, 0);
-      const at = top.clone().addScaledVector(faceDir, 0.0012).addScaledVector(fSide, Math.cos(q) * caseR * 0.9).addScaledVector(a, Math.sin(q) * caseR * 0.9);
-      out.push(finish(T, place(T, g, at, fSide, faceDir, a), "#ffffff", 1, w));
+      const p = top.clone().addScaledVector(faceDir, 0.0012).addScaledVector(fSide, Math.cos(q) * caseR * 0.9).addScaledVector(a, Math.sin(q) * caseR * 0.9);
+      out.push(paint(T, place(T, g, p, fSide, faceDir, a), "#ffffff", 1));
     }
   }
-  return mergeGeometries(out, false);
+  const g = mergeGeometries(out, false);
+  out.forEach((x) => x.dispose());
+  if (g) parts.push({ g, w });
+  return parts;
 }
 
-/** Radii by angle: grown to the biggest of each neighbourhood, then smoothed, never under the raw value. */
-function dilateSmooth(R: number[], k: number): number[] {
-  const N = R.length;
-  const fill = R.map((r, i) => (r > 0 ? r : Math.max(...[-2, -1, 1, 2].map((o) => R[(i + o + N) % N]))));
-  const dil = fill.map((_, i) => { let m = 0; for (let o = -k; o <= k; o++) m = Math.max(m, fill[(i + o + N) % N]); return m; });
-  const sm = dil.map((_, i) => { let s = 0; for (let o = -k; o <= k; o++) s += dil[(i + o + N) % N]; return s / (2 * k + 1); });
-  return sm.map((r, i) => Math.max(r, fill[i]));
-}
+// ── headphones round the neck ─────────────────────────────────────────────
 
-/** A flat band round an axis, radius by angle (Rr), width along the axis, thickness outwards. */
-function bandRing(T: Three, Rr: number[], ctr: V, a: V, x: V, y: V, width: number, thick: number): THREE.BufferGeometry {
-  const N = Rr.length, pos: number[] = [], ind: number[] = [];
-  const P = (k: number, r: number, t: number) => {
-    const q = (k / N) * Math.PI * 2;
-    const v = ctr.clone().addScaledVector(x, Math.cos(q) * r).addScaledVector(y, Math.sin(q) * r).addScaledVector(a, t);
-    pos.push(v.x, v.y, v.z);
-  };
-  // four rings: inner low, outer low, outer high, inner high
-  for (let k = 0; k < N; k++) { const r = Rr[k]; P(k, r, -width / 2); P(k, r + thick, -width / 2); P(k, r + thick, width / 2); P(k, r, width / 2); }
-  for (let k = 0; k < N; k++) {
-    const k2 = (k + 1) % N;
-    for (let s = 0; s < 4; s++) {
-      const s2 = (s + 1) % 4;
-      const A = k * 4 + s, Bv = k * 4 + s2, C = k2 * 4 + s2, D = k2 * 4 + s;
-      ind.push(A, D, C, A, C, Bv);
+/** The band as modelled: an oval round the neck, 30% of its width higher behind than at the sides. */
+const PHONES = { ax: 1.12, az: 1.0, n: 2.6, rise: 0.3, tube: 0.0075, s0: 0.11, cupR: 0.036, cupT: 0.022 } as const;
+
+function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, bones: string[] = []): Part[] | null {
+  // where the band can lie (just outside the neck and collar, on the shoulders): the chain's loop, as samples
+  const { P, near } = neckLoop(T, c, W, 0.03, -0.005, 0.008, 48);
+  if (near.some((i) => i < 0)) return null;
+  const N = P.length, neck = W("neck");
+  const ax = neck.x, az = neck.z + 0.008;
+  const k0 = Math.round(N * 0.17), k1 = N - k0;
+  const arc = Array.from({ length: k1 - k0 + 1 }, (_, i) => k0 + i);
+  // one scale: the modelled oval holds every sample of the arc, the tube's radius and 2 mm clear
+  const f = fitOval(arc.map((k) => [P[k].x - ax, P[k].z - az] as [number, number]).map(([x, z]) => [x, z]), PHONES.ax, PHONES.az, PHONES.n, PHONES.tube + 0.002);
+  const o = new T.Vector3(ax + f.cx, 0, az + f.cy);
+  // one height: the band's lowest point just over every sample under it
+  const rise = (q: number) => PHONES.rise * f.s * Math.max(0, -Math.cos(q)) ** 1.5;
+  const angOf = (k: number) => (k / N) * Math.PI * 2;
+  let y0 = -Infinity;
+  for (const k of arc) y0 = Math.max(y0, P[k].y + PHONES.tube * 0.6 - rise(angOf(k)));
+  o.y = y0;
+  // the same one scale, grown until the band clears every point of the body at its own height all along the arc
+  // (it rises at the back, where a suit's collar stands higher and wider than at the sampled height)
+  const q0a = angOf(k0), q1a = angOf(k1), F = (x: number, z: number) => Math.pow(Math.pow(Math.abs(x) / PHONES.ax, PHONES.n) + Math.pow(Math.abs(z) / PHONES.az, PHONES.n), 1 / PHONES.n);
+  for (let it = 0; it < 4; it++) {
+    const tubeR = PHONES.tube * (f.s / PHONES.s0);
+    let need = f.s;
+    for (let i = 0; i < c.n; i++) {
+      const x = c.p[i * 3] - o.x, z = c.p[i * 3 + 2] - o.z;
+      if (x * x + z * z > 0.0144) continue;
+      let q = Math.atan2(x, z); if (q < 0) q += Math.PI * 2;
+      if (q < q0a || q > q1a) continue;
+      if (Math.abs(c.p[i * 3 + 1] - (o.y + rise(q))) > tubeR + 0.005) continue;
+      // (11 mm: the nape and the collar behind it swing back from the band when the head turns on the neck)
+      need = Math.max(need, F(x, z) + tubeR + 0.011);
+    }
+    if (need <= f.s + 1e-5) break;
+    f.s = need;
+  }
+  const ptAt = (q: number) => { const [x, z] = ovalAt(PHONES.ax, PHONES.az, PHONES.n, f.s, Math.PI / 2 - q); return new T.Vector3(o.x + x, o.y + rise(q), o.z + z); };
+  const w = avgWeights(c, arc.map((k) => near[k]));
+  const q0 = angOf(k0), q1 = angOf(k1);
+  const bandPts = Array.from({ length: 41 }, (_, i) => ptAt(q0 + ((q1 - q0) * i) / 40));
+  // (the band's thickness goes with its size: one shape, one scale)
+  const bandG = new T.TubeGeometry(new T.CatmullRomCurve3(bandPts, false, "centripetal"), 48, PHONES.tube * (f.s / PHONES.s0), 8, false);
+  const parts: Part[] = [{ g: paint(T, bandG, look.main, look.shine), w, rigid: { id: "headphones-band", s: f.s, o: [o.x, o.y, o.z], tilt: 0, parts: [{ start: 0, count: 0 }] } }];
+  parts[0].rigid!.parts[0].count = parts[0].g.getAttribute("position").count;
+  // the cups at the band's ends, resting on the collarbones, facing out and forward
+  const out: THREE.BufferGeometry[] = [];
+  // the head's points as it turns on the neck (up to 45 degrees each way, the chin level or 15 down): a cup must
+  // clear the jaw and the beard through all of it, not only as he stands
+  const headI = bones.indexOf("Head"), neckJ = W("neck");
+  const swept: number[] = [];
+  if (headI >= 0) {
+    const turns = [-45, -25, 25, 45].flatMap((y) => [0, 15].map((x) => new T.Matrix4().makeRotationY((y * Math.PI) / 180).multiply(new T.Matrix4().makeRotationX((x * Math.PI) / 180))));
+    const v = new T.Vector3();
+    for (let i = 0; i < c.n; i++) {
+      let w = 0; for (let q = 0; q < 4; q++) if (c.si[i * 4 + q] === headI) w += c.sw[i * 4 + q];
+      if (w < 0.3) continue;
+      for (const R of turns) { v.set(c.p[i * 3], c.p[i * 3 + 1], c.p[i * 3 + 2]).sub(neckJ).applyMatrix4(R).add(neckJ); swept.push(v.x, v.y, v.z); }
     }
   }
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-  g.setIndex(ind);
-  g.computeVertexNormals();
-  const ng = g.toNonIndexed(); g.dispose();
-  return ng;
+  for (const q of [q0, q1]) {
+    const at = ptAt(q);
+    const outN = new T.Vector3(at.x - o.x, 0, at.z - o.z).normalize();
+    const up = new T.Vector3(0, 1, 0), sideV = new T.Vector3().crossVectors(up, outN).normalize();
+    const cup = new T.CylinderGeometry(PHONES.cupR, PHONES.cupR * 0.94, PHONES.cupT, 22);
+    const oc = at.clone().addScaledVector(outN, PHONES.cupT / 2 - 0.002).addScaledVector(up, -PHONES.cupR * 0.3);
+    // lifted until nothing of the body or its cloth is inside the cup (and 6 mm round it, room for the neck to turn): it rests on the collarbone
+    const axis = new T.Vector3().crossVectors(sideV, outN);
+    const all = [c.p.subarray(0, c.n * 3), Float32Array.from(swept)];
+    // 0 clear, 1 the body under it (lift it), 2 the turning head (move it out to the side, never up toward the jaw)
+    const inCup = () => {
+      for (let a = 0; a < all.length; a++) for (let i = 0, A = all[a]; i < A.length / 3; i++) {
+        const dx = A[i * 3] - oc.x, dy = A[i * 3 + 1] - oc.y, dz = A[i * 3 + 2] - oc.z;
+        const ta = dx * outN.x + dy * outN.y + dz * outN.z;
+        if (ta > PHONES.cupT / 2 + 0.006 || ta < -PHONES.cupT / 2 - 0.014) continue;
+        const r1 = dx * axis.x + dy * axis.y + dz * axis.z, r2 = dx * sideV.x + dy * sideV.y + dz * sideV.z;
+        if (Math.hypot(r1, r2) < PHONES.cupR + 0.006) return a + 1;
+      }
+      return 0;
+    };
+    for (let k = 0, hit = inCup(); k < 50 && hit; k++, hit = inCup()) {
+      if (hit === 1) oc.addScaledVector(up, 0.0015).addScaledVector(outN, 0.0008);
+      else oc.addScaledVector(outN, 0.0015);
+    }
+    out.push(paint(T, place(T, cup, oc, sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.second, look.shine * 0.6));
+    const pad = new T.CylinderGeometry(PHONES.cupR * 0.62, PHONES.cupR * 0.62, 0.002, 22);
+    out.push(paint(T, place(T, pad, oc.clone().addScaledVector(outN, PHONES.cupT / 2), sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.detail, look.shine));
+  }
+  const g = mergeGeometries(out, false);
+  out.forEach((x) => x.dispose());
+  if (g) parts.push({ g, w });
+  return parts;
 }
 
 // ── the chain and the necklace ────────────────────────────────────────────
@@ -570,393 +583,31 @@ function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
   return mergeGeometries(out, false);
 }
 
-// ── headphones round the neck ─────────────────────────────────────────────
-
-function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook): THREE.BufferGeometry | null {
-  const cupT = 0.022, cupR = 0.036;
-  const { P, near } = neckLoop(T, c, W, 0.03, -0.005, 0.008, 48);
-  if (near.some((i) => i < 0)) return null;
-  const N = P.length, idxW = Array.from({ length: N }, (_, k) => avgWeights(c, [near[k]]));
-  // the band: behind the neck from one cup to the other (angles 60° → 300° the long way, through the back)
-  const k0 = Math.round(N * 0.17), k1 = N - k0;
-  const arc = P.slice(k0, k1 + 1);
-  const curve = new T.CatmullRomCurve3(arc, false, "centripetal");
-  const TS = 40, RS = 8;
-  const tube = new T.TubeGeometry(curve, TS, 0.0075, RS, false);
-  const ring = new Float32Array(tube.getAttribute("position").count);
-  for (let i = 0; i < ring.length; i++) ring[i] = Math.floor(i / (RS + 1));
-  tube.setAttribute("aRing", new T.BufferAttribute(ring, 1));
-  const tw = tube.toNonIndexed(); tube.dispose();
-  const rings = tw.getAttribute("aRing") as THREE.BufferAttribute;
-  const out: THREE.BufferGeometry[] = [finish(T, tw, look.main, look.shine, (i) => idxW[(k0 + Math.round((rings.getX(i) / TS) * (k1 - k0))) % N])];
-  // the cups: on the collarbones each side of the neck, facing out and forward
-  const neck = W("neck");
-  for (const k of [k0, k1]) {
-    const at = P[k % N];
-    const outN = new T.Vector3(at.x - neck.x, 0, at.z - neck.z).normalize();
-    const up = new T.Vector3(0, 1, 0), sideV = new T.Vector3().crossVectors(up, outN).normalize();
-    const cup = new T.CylinderGeometry(cupR, cupR * 0.94, cupT, 22);
-    const o = at.clone().addScaledVector(outN, cupT / 2 - 0.004).addScaledVector(up, -cupR * 0.55);
-    out.push(finish(T, place(T, cup, o, sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.second, look.shine * 0.6, idxW[k % N]));
-    const pad = new T.CylinderGeometry(cupR * 0.62, cupR * 0.62, 0.002, 22);
-    out.push(finish(T, place(T, pad, o.clone().addScaledVector(outN, cupT / 2), sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.detail, look.shine, idxW[k % N]));
-  }
-  return mergeGeometries(out, false);
-}
-
-// ── sunglasses ────────────────────────────────────────────────────────────
-
-/** The head points: everything above the jaw that moves with the Head bone. */
-function headPoints(c: Cloud, W: (n: string) => V, yMin: number): number[] {
-  const head = W("Head");
-  const out: number[] = [];
-  for (let i = 0; i < c.n; i++) {
-    if (c.p[i * 3 + 1] < yMin) continue;
-    const dx = c.p[i * 3] - head.x, dz = c.p[i * 3 + 2] - head.z;
-    // (22 cm round the Head joint: on some files it sits 2 cm behind the ear, and at 16 cm the face's front was left
-    // out: the lenses were placed by the cheeks alone and sank into the face, or found no face and were not put on)
-    if (dx * dx + dz * dz > 0.22 * 0.22) continue;
-    out.push(i);
-  }
-  return out;
-}
-
-function shades(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook): THREE.BufferGeometry | null {
-  const head = W("Head"), hf = W("headfront");
-  const pts = headPoints(c, W, head.y - 0.02);
-  if (pts.length < 50) return null;
-  const w = skinUnder(c, pts);
-  const hs = hf.distanceTo(head) / 0.093;
-  // eye height: the file's own (meta face eyeY, bind space), the Head joint + 2.2 cm when a file has none
-  const eyeY = EYE_Y ?? head.y + 0.022 * hs;
-  let zf = -1, xs = 0;
-  for (const i of pts) {
-    const x = c.p[i * 3], y = c.p[i * 3 + 1], z = c.p[i * 3 + 2];
-    if (Math.abs(y - eyeY + 0.002) < 0.021 * hs && Math.abs(x - head.x) < 0.07 * hs && z > head.z) zf = Math.max(zf, z); // the whole lens box clear of the brows, nose and cheeks
-    if (Math.abs(y - eyeY) < 0.015 && z < hf.z - 0.015 && z > head.z + 0.03 * hs && Math.abs(x - head.x) < 0.1 * hs) xs = Math.max(xs, Math.abs(x - head.x)); // the temples, in front of the ears
-  }
-  if (zf < 0) return null;
-  const out: THREE.BufferGeometry[] = [];
-  // the nose bridge (the centre strip at eye height) and the cheeks under the lenses: the front sits just clear of both
-  let zn = -1, zc = -1;
-  for (const i of pts) {
-    const x = c.p[i * 3] - head.x, y = c.p[i * 3 + 1], z = c.p[i * 3 + 2];
-    if (z <= head.z) continue;
-    if (Math.abs(y - eyeY) < 0.01 * hs && Math.abs(x) < 0.012 * hs) zn = Math.max(zn, z);
-    else if (Math.abs(y - eyeY + 0.002) < 0.019 * hs && Math.abs(x) < 0.06 * hs) zc = Math.max(zc, z);
-  }
-  // a frame thick enough to read at phone size from any side (28 Nov 2026: 2.2 mm × 2.6 mm and 1.4 mm wire arms broke
-  // into dashes from the side)
-  const frame = 0.0028, half = Math.max(0.05 * hs, xs + 0.002);
-  // (the bridge wide enough to sit on the nose, never across it: the lens's inner lower corner was cut by the nose)
-  const bw = 0.014 * hs;
-  const lensW = Math.min(0.05 * hs, half - bw - frame * 2), lensH = 0.027 * hs, lensX = bw + frame + lensW / 2;
-  // the lens plane: just in front of every point of the face behind either lens (nose sides, cheeks, brows)
-  const lensY = eyeY + 0.003;
-  let zBox = -1;
-  for (const i of pts) {
-    const x = Math.abs(c.p[i * 3] - head.x), y = c.p[i * 3 + 1], z = c.p[i * 3 + 2];
-    if (z > head.z && Math.abs(x - lensX) < lensW / 2 + frame + 0.004 && Math.abs(y - lensY) < lensH / 2 + frame + 0.012) zBox = Math.max(zBox, z);
-  }
-  // (no margin for the head's drawn scale any more: the "cheeks 1 cm further forward in clips" it guessed at was the
-  // lenses carried all on the Head bone while the cheeks are carried partly by the neck, whose drawn scale is bigger.
-  // Measured in bind space and carried with the face's own shares, the lenses and cheeks move together)
-  // (and 6.5 mm clear of the face, not 4.5: a turned and tipped head moves the cheek and brow skin a few mm under the
-  // rim, measured on the bench)
-  const zl = Math.max(zn + 0.005, zBox + 0.0065);
-  if ((globalThis as { __accDebug?: boolean }).__accDebug) console.info(`[accessories] shades head ${head.toArray().map((v) => v.toFixed(3))} zn ${zn.toFixed(3)} zBox ${zBox.toFixed(3)} zl ${zl.toFixed(3)} lensX ${lensX.toFixed(3)} lensW ${lensW.toFixed(3)} hs ${hs.toFixed(2)}`);
-  for (const sd of [-1, 1]) {
-    const lens = roundedPlate(T, lensW, lensH, 0.011, 0.0022);
-    lens.rotateY(sd * 0.05);
-    lens.translate(head.x + sd * lensX, lensY, zl);
-    out.push(finish(T, lens, look.second, 1, w));
-    const rim = roundedRing(T, lensW + frame * 2, lensH + frame * 2, 0.012, frame, RIM_D);
-    rim.rotateY(sd * 0.05);
-    rim.translate(head.x + sd * lensX, lensY, zl + RIM_D / 2 - 0.0011);
-    out.push(finish(T, rim, look.main, look.shine, w));
-  }
-  // the bridge over the nose
-  const bridge = new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(head.x - bw, lensY + 0.007, zl), new T.Vector3(head.x, lensY + 0.011, zl + 0.0015), new T.Vector3(head.x + bw, lensY + 0.007, zl)), 6, 0.0019, 6, false);
-  out.push(finish(T, bridge, look.main, look.shine, w));
-  // the arms: from the frame's outer corner back along the side of the head, 2 mm off it, to over the ear
-  const outer = lensX + lensW / 2 + frame;
-  const armY = lensY + 0.008;
-  // the side of the head at a depth: the outermost point near the arm's line. A low-poly head has few points there,
-  // so the window widens until it finds some (28 Nov 2026: an empty window read 0, the arm's middle went inside
-  // the head and it showed as two dashes from the side)
-  const sideAt = (z: number, sd: number) => {
-    for (const [dy, dz] of [[0.012, 0.008], [0.02, 0.014], [0.03, 0.022]]) {
-      let m = 0;
-      for (const i of pts) {
-        const y = c.p[i * 3 + 1], zz = c.p[i * 3 + 2], x = (c.p[i * 3] - head.x) * sd;
-        if (x <= 0 || Math.abs(y - armY) > dy || Math.abs(zz - z) > dz) continue;
-        m = Math.max(m, x);
-      }
-      // (and the table's side of the head, read off its triangles: between two points the surface stands further out)
-      const ts = HEAD_FIT ? headSide(HEAD_FIT, eyeY, armY, z) + (HEAD_FIT.c[0] / 1000 - head.x) * sd : 0;
-      if (m > 0 || ts > 0) return Math.max(m, ts);
-    }
-    return half;
-  };
-  const zEnd = head.z - 0.025 * hs;
-  // the arms: flat bars (4.2 mm tall, 2 mm thick, a real temple's shape), from a hinge block on the frame's outer
-  // corner back along the head, their inner face 1.2 mm off the skin or hair at every step
-  const AH = 0.0042, AT = 0.002;
-  for (const sd of [-1, 1]) {
-    // (the hinge outside the temple there: on a wide-templed head the frame's corner is inside the side of the head)
-    const outS = Math.max(outer, sideAt(zl - 0.0025, sd) + 0.0015);
-    const hingeX = outS + AT / 2;
-    const pts3: V[] = [new T.Vector3(head.x + sd * hingeX, armY, zl - 0.0015)];
-    const steps = 8;
-    for (let k = 1; k <= steps; k++) {
-      const z = zl - 0.006 + ((zEnd - (zl - 0.006)) * k) / steps;
-      const sx = sideAt(z, sd);
-      const x = Math.max(sx + 0.0012 + AT / 2, k <= 2 ? hingeX - 0.001 * k : 0);
-      pts3.push(new T.Vector3(head.x + sd * x, armY - (k === steps ? 0.007 : k === steps - 1 ? 0.002 : 0), z));
-    }
-    out.push(finish(T, flatBar(T, new T.CatmullRomCurve3(pts3).getPoints(24), AH, AT), look.detail, look.shine, w));
-    // the hinge: a small block joining the frame's corner to the arm
-    const hinge = new T.BoxGeometry(AT + 0.0016, AH + 0.0014, 0.007);
-    hinge.translate(head.x + sd * (outS - 0.0004), armY, zl - 0.0025);
-    out.push(finish(T, hinge, look.main, look.shine, w));
-  }
-  return mergeGeometries(out, false);
-}
-
-const RIM_D = 0.0042;
-
-/** A flat bar along a path: `h` tall (world up), `t` thick (across the path, level), closed at both ends. */
-function flatBar(T: Three, path: V[], h: number, t: number): THREE.BufferGeometry {
-  const pos: number[] = [], ind: number[] = [];
-  const up = new T.Vector3(0, 1, 0), d = new T.Vector3(), side = new T.Vector3();
-  path.forEach((p, i) => {
-    d.subVectors(path[Math.min(i + 1, path.length - 1)], path[Math.max(i - 1, 0)]).normalize();
-    side.crossVectors(up, d).normalize().multiplyScalar(t / 2);
-    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pos.push(p.x + side.x * sx, p.y + (h / 2) * sy, p.z + side.z * sx);
-  });
-  for (let i = 0; i < path.length - 1; i++) for (let f = 0; f < 4; f++) {
-    const a = i * 4 + f, b = i * 4 + ((f + 1) % 4), c = a + 4, e = b + 4;
-    ind.push(a, b, e, a, e, c);
-  }
-  const L = (path.length - 1) * 4;
-  ind.push(0, 2, 1, 0, 3, 2, L, L + 1, L + 2, L, L + 2, L + 3);
-  const g = new T.BufferGeometry();
-  g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-  g.setIndex(ind);
-  const ng = g.toNonIndexed(); g.dispose();
-  ng.computeVertexNormals();
-  return ng;
-}
-
-/** A flat plate with rounded corners, centred, facing +z. */
-function roundedPlate(T: Three, w: number, h: number, r: number, d: number): THREE.BufferGeometry {
-  const s = new T.Shape();
-  const x = -w / 2, y = -h / 2;
-  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-  s.lineTo(x + w, y + h - r * 0.6); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r * 0.6); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-  const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 4 });
-  g.translate(0, 0, -d / 2);
-  return g;
-}
-/** A rounded rectangle's frame (a ring of width `f`), depth d. */
-function roundedRing(T: Three, w: number, h: number, r: number, f: number, d: number): THREE.BufferGeometry {
-  const shape = (W: number, H: number, R: number, cw: boolean) => {
-    const s = new T.Path();
-    const x = -W / 2, y = -H / 2;
-    const pts: [number, number][] = [];
-    const seg = (cx: number, cy: number, a0: number) => { for (let k = 0; k <= 4; k++) { const a = a0 + (k / 4) * (Math.PI / 2); pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]); } };
-    seg(x + W - R, y + R, -Math.PI / 2); seg(x + W - R, y + H - R, 0); seg(x + R, y + H - R, Math.PI / 2); seg(x + R, y + R, Math.PI);
-    if (cw) pts.reverse();
-    s.moveTo(...pts[0]); for (const p of pts.slice(1)) s.lineTo(...p);
-    return s;
-  };
-  const outer = new T.Shape((shape(w, h, r, false) as THREE.Path).getPoints());
-  outer.holes.push(shape(w - f * 2, h - f * 2, Math.max(0.002, r - f), true));
-  const g = new T.ExtrudeGeometry(outer, { depth: d, bevelEnabled: false, curveSegments: 4 });
-  g.translate(0, 0, -d / 2);
-  return g;
-}
-
-// ── the cap ───────────────────────────────────────────────────────────────
-
-/**
- * The cap: a crown of a cap's own shape (a dome 11 cm over the brim at this head's size), its brim the head's own
- * width at the brow, the peak at the front. Hair that would stand out of it (a quiff, a top knot) is pressed in
- * under the crown (`squash`: the body's own copy of its mesh, moved inside the crown, so nothing pokes through).
- */
-function cap(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, lift = 0): { geo: THREE.BufferGeometry; squash: (x: V, hair?: boolean) => V | null } | null {
-  const head = W("Head"), end = W("head_end");
-  const C = head.clone().lerp(end, 0.45);
-  const pts = headPoints(c, W, head.y + 0.015);
-  if (pts.length < 50) return null;
-  const w = headWeights(c, pts, "crown");
-  // the head's own scale (a cartoon head is drawn bigger than the file's; head → headfront is 9.3 cm on the files)
-  const hs = W("headfront").distanceTo(head) / 0.093;
-  // (the long-face head's skull and brow sit higher than its head bone says: hairStyles.ts TOON_HAIR_LIFT; the cap
-  // came down over his eyes)
-  // (and the whole cap sits 3 cm higher than it first did, 28 Nov 2026: in the three-quarter and side views its peak
-  // hid the eyes and brows; the brim now sits on the forehead above the brows)
-  const browY = head.y + 0.052 * hs + lift + 0.032 * hs;
-  const NA = 40, NE = 10;
-  /** The head's outermost point at a height, along an azimuth (horizontal distance from C). */
-  const horiz = (dx: number, dz: number, y: number) => {
-    let best = 0.05;
-    for (const i of pts) {
-      if (Math.abs(c.p[i * 3 + 1] - y) > 0.008) continue;
-      const rx = c.p[i * 3] - C.x, rz = c.p[i * 3 + 2] - C.z, r = rx * dx + rz * dz;
-      if (r > best && Math.abs(rx * dz - rz * dx) < Math.max(0.012, r * 0.2)) best = r;
-    }
-    return best;
-  };
-  // the brim line (height and radius by azimuth): the brow at the front, over the ears, lower at the back
-  const ybA: number[] = [], rbRaw: number[] = [];
-  for (let a = 0; a < NA; a++) {
-    const th = (a / NA) * Math.PI * 2, front = Math.cos(th);
-    // a baseball cap sits ON the head: on the brow in front, just over the ears at the sides, down on the back of
-    // the skull behind (28 Nov 2026: the old line rode UP at the sides and back, so the cap sat on top of the hair
-    // like a plate and read "flat and weak")
-    const yb = browY + 0.011 * hs - (1 - front) * 0.012 * hs;
-    ybA.push(yb);
-    // the head's own width there and a little higher up (the skull, not a tuft at the brim line): the wider of the
-    // two, so the crown's edge is never inside the hair
-    const hz = horiz(Math.sin(th), front, yb), hHi = horiz(Math.sin(th), front, yb + 0.022 * hs);
-    rbRaw.push(Math.max(hz, hHi) + 0.003);
-  }
-  const rb = dilateSmooth(rbRaw, 3);
-  const top = browY + 0.104 * hs; // a real crown's depth over the brow (0.094 read flat once the cap sat lower)
-  /** The crown at a height fraction s (0 brim, 1 top): its horizontal radius at azimuth index a. Upright sides and
-   *  a round top (a superellipse; the old 1 − s² dome leaned in from the brim and read as a beret). */
-  const crownR = (a: number, s: number) => rb[a] * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, s), 2.4)), 1 / 2.4 + 0.08);
-  const crownY = (a: number, s: number) => ybA[a] + (top - ybA[a]) * s;
-  const TH = 0.003;
-  const pos: number[] = [], ind: number[] = [];
-  const P = (e: number, a: number, extra: number) => {
-    const s = Math.sin((e / NE) * Math.PI / 2), th = (a / NA) * Math.PI * 2;
-    const r = crownR(a % NA, s) + extra;
-    pos.push(C.x + Math.sin(th) * r, crownY(a % NA, s) + extra * s, C.z + Math.cos(th) * r);
-  };
-  for (let e = 0; e <= NE; e++) for (let a = 0; a < NA; a++) P(e, a, TH);           // outside
-  for (let e = 0; e <= NE; e++) for (let a = 0; a < NA; a++) P(e, a, 0);            // inside
-  const o = (e: number, a: number) => e * NA + (a % NA), iIn = (e: number, a: number) => (NE + 1) * NA + e * NA + (a % NA);
-  for (let e = 0; e < NE; e++) for (let a = 0; a < NA; a++) {
-    ind.push(o(e, a), o(e, a + 1), o(e + 1, a + 1), o(e, a), o(e + 1, a + 1), o(e + 1, a));
-    ind.push(iIn(e, a), iIn(e + 1, a + 1), iIn(e, a + 1), iIn(e, a), iIn(e + 1, a), iIn(e + 1, a + 1));
-  }
-  for (let a = 0; a < NA; a++) ind.push(o(0, a), iIn(0, a), iIn(0, a + 1), o(0, a), iIn(0, a + 1), o(0, a + 1)); // the edge
-  const crown = new T.BufferGeometry();
-  crown.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-  crown.setIndex(ind);
-  crown.computeVertexNormals();
-  const cn = crown.toNonIndexed(); crown.dispose();
-  const out: THREE.BufferGeometry[] = [finish(T, cn, look.main, 0.08, w)]; // cotton: hardly any shine
-  // the six panel seams: thin raised lines from the brim to the top
-  const seamHex = `#${new T.Color(look.main).multiplyScalar(0.78).getHexString()}`;
-  for (const k of [0, 1, 2, 3, 4, 5]) {
-    const a = Math.round((k / 6) * NA) % NA;
-    const line: V[] = [];
-    for (let e = 0; e <= NE; e++) { const s = Math.sin((e / NE) * Math.PI / 2), th = (a / NA) * Math.PI * 2, r = crownR(a, s) + TH + 0.0006; line.push(new T.Vector3(C.x + Math.sin(th) * r, crownY(a, s) + (TH + 0.0006) * s, C.z + Math.cos(th) * r)); }
-    const seam = new T.TubeGeometry(new T.CatmullRomCurve3(line), 12, 0.0009, 4, false);
-    out.push(finish(T, seam, seamHex, look.shine * 0.3, w));
-  }
-  // the peak: from the front of the brim, 7.4 cm forward at the middle, tipped down, curved across (the sides bend
-  // down: a worn-in peak). Straight forward (+z), not along each azimuth: a fan of directions splayed the sides out
-  // and drew a flat half-disc
-  const peak: number[] = [], pi: number[] = [];
-  const span = 8, rows = 6, PEAK = 0.074 * hs;
-  for (let rI = 0; rI <= rows; rI++) for (let s = -span; s <= span; s++) {
-    const a = (s + NA) % NA, th = (a / NA) * Math.PI * 2;
-    const k = Math.abs(s) / (span + 0.4);
-    const fwd = new T.Vector3(Math.sin(th) * 0.35, 0, Math.cos(th)).normalize();
-    const t = (rI / rows) * PEAK * Math.pow(Math.max(0, 1 - Math.pow(k, 2.2)), 0.5);
-    const base = new T.Vector3(C.x + Math.sin(th) * (rb[a] + TH * 0.5), ybA[a] + 0.002, C.z + Math.cos(th) * (rb[a] + TH * 0.5));
-    const v = base.addScaledVector(fwd, t).add(new T.Vector3(0, -t * 0.08 - k * k * (0.003 + t * 0.4), 0));
-    peak.push(v.x, v.y, v.z);
-  }
-  const PW = span * 2 + 1, pg = (rI: number, s: number) => rI * PW + s;
-  for (let rI = 0; rI < rows; rI++) for (let s = 0; s < PW - 1; s++) pi.push(pg(rI, s), pg(rI + 1, s), pg(rI + 1, s + 1), pg(rI, s), pg(rI + 1, s + 1), pg(rI, s + 1));
-  const topG = new T.BufferGeometry(); topG.setAttribute("position", new T.Float32BufferAttribute(peak, 3)); topG.setIndex(pi);
-  const PT = 0.0045; // the peak's thickness: it reads as a stiff peak from the side, not a sheet of paper
-  const under = new T.BufferGeometry(); under.setAttribute("position", new T.Float32BufferAttribute(peak.map((v, i) => (i % 3 === 1 ? v - PT : v)), 3));
-  under.setIndex(pi.map((_, i) => pi[i - (i % 3) + [0, 2, 1][i % 3]]));
-  // the peak's top in the crown's colour, its underside the second colour
-  for (const [g, hex] of [[topG, look.main], [under, look.second]] as const) { g.computeVertexNormals(); const ng = g.toNonIndexed(); g.dispose(); out.push(finish(T, ng, hex, look.shine * 0.4, w)); }
-  // the peak's rim: round the front edge and down both sides to the crown, as thick as the peak (closes the gap
-  // between its top and its underside from every side)
-  const edge: V[] = [];
-  for (let rI = 0; rI < rows; rI++) edge.push(new T.Vector3(peak[pg(rI, 0) * 3], peak[pg(rI, 0) * 3 + 1] - PT / 2, peak[pg(rI, 0) * 3 + 2]));
-  for (let s = -span; s <= span; s++) edge.push(new T.Vector3(peak[pg(rows, s + span) * 3], peak[pg(rows, s + span) * 3 + 1] - PT / 2, peak[pg(rows, s + span) * 3 + 2]));
-  for (let rI = rows - 1; rI >= 0; rI--) edge.push(new T.Vector3(peak[pg(rI, PW - 1) * 3], peak[pg(rI, PW - 1) * 3 + 1] - PT / 2, peak[pg(rI, PW - 1) * 3 + 2]));
-  out.push(finish(T, new T.TubeGeometry(new T.CatmullRomCurve3(edge), 48, PT / 2 + 0.0004, 6, false), look.main, look.shine * 0.4, w));
-  // the button on top and a small badge on the front panel
-  const btn = new T.SphereGeometry(0.0065, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
-  btn.translate(C.x, top + TH - 0.001, C.z);
-  out.push(finish(T, btn, look.main, look.shine, w));
-  // (a small disc lying on the crown: its axis along the crown's own normal there)
-  const at = (sv: number) => new T.Vector3(C.x, crownY(0, sv) + TH * sv, C.z + crownR(0, sv) + TH);
-  const sB = 0.32, pB = at(sB), up = at(sB + 0.03).sub(at(sB - 0.03)).normalize();
-  const nB = new T.Vector3().crossVectors(new T.Vector3(1, 0, 0), up).normalize();
-  const badge = new T.CylinderGeometry(0.0085 * hs, 0.0085 * hs, 0.0012, 18);
-  out.push(finish(T, place(T, badge, pB.addScaledVector(nB, 0.0009), new T.Vector3(1, 0, 0), nB, new T.Vector3().crossVectors(new T.Vector3(1, 0, 0), nB)), look.detail, look.shine * 0.5, w));
-  const geo = mergeGeometries(out, false);
-  /**
-   * A body point outside the crown (above the brim) → pressed just inside it; else null. `hair`: a modelled
-   * hairstyle's point (locs, braids, an afro): under the brim it is drawn in to come out from under the cap's edge
-   * (a cone that flares a little as it goes down), fading back to where it hangs by 6 cm under the brow, so long
-   * hair falls from under the cap instead of being cut off at its edge in a fan of stretched strands.
-   */
-  const squash = (x: V, hair = false): V | null => {
-    const dx = x.x - C.x, dz = x.z - C.z;
-    const th = Math.atan2(dx, dz), a = ((Math.round((th / (Math.PI * 2)) * NA) % NA) + NA) % NA;
-    if (hair && x.y <= ybA[a] + 0.004) {
-      const rr = Math.hypot(dx, dz);
-      const below = ybA[a] - x.y, low = browY - 0.06 * hs;
-      if (x.y < low || rr < 1e-4) return null;
-      const allow = rb[a] - 0.004 + Math.max(0, below) * 0.45;
-      if (rr <= allow) return null;
-      const k = Math.min(1, (x.y - low) / (0.035 * hs));
-      const r = rr + (allow - rr) * k * k * (3 - 2 * k);
-      return new T.Vector3(C.x + (dx / rr) * r, x.y, C.z + (dz / rr) * r);
-    }
-    // under the brim line: a fringe standing out in front of the brow goes back under the peak (never the brows,
-    // which are inside the brim's own width, measured at that height)
-    if (x.y <= ybA[a] + 0.004) {
-      const rr = Math.hypot(dx, dz), rIn = rb[a] - 0.004;
-      if (x.y < browY - 0.014 || rr <= rIn || Math.cos(th) < 0.2) return null;
-      return new T.Vector3(C.x + (dx / rr) * rIn, x.y, C.z + (dz / rr) * rIn);
-    }
-    // under the crown's top, then inside its width at that height (the minimum over the neighbouring azimuths)
-    const y = Math.min(x.y, top - 0.007);
-    const sY = (y - ybA[a]) / (top - ybA[a]);
-    const rMax = Math.max(0, Math.min(crownR(a, sY), crownR((a + 1) % NA, sY), crownR((a + NA - 1) % NA, sY)) - 0.004);
-    const r = Math.hypot(dx, dz);
-    if (r <= rMax && y === x.y) return null;
-    const k = r > rMax ? rMax / Math.max(r, 1e-6) : 1;
-    return new T.Vector3(C.x + dx * k, y, C.z + dz * k);
-  };
-  return geo ? { geo, squash } : null;
-}
-
 // ── the material: one for everything, shine per vertex ────────────────────
 
-/** Phong with vertex colours; the highlight's strength is each vertex's own shine (metal bright, rubber dull). */
+/**
+ * Phong with vertex colours; the highlight's strength is each vertex's own shine (metal bright, rubber dull).
+ * The light is stepped like the people's (toon/shader.ts TOON_SOFT: two soft bands), so a helmet or a cap reads as
+ * part of the same drawing as the head under it.
+ */
 export function accessoryMaterial(T: Three): THREE.Material {
   const m = new T.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess: 70, specular: new T.Color(0.9, 0.88, 0.82) });
+  const v3 = (a: readonly number[]) => `vec3(${a.map((x) => x.toFixed(3)).join(", ")})`;
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float aShine; varying float vShine;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShine = aShine;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vShine;\nvec3 tnWB(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), 0.6); }")
-      // a camera's white balance on the lights (HOME_WB, as the cloth): a warm room turned gold orange and silver brass
+      .replace("#include <common>", `#include <common>\nvarying float vShine;\nvec3 tnWB(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), 0.6); }\nvec3 tnBand(float d) { return mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(${TOON_SOFT.edge[0].toFixed(3)}, ${TOON_SOFT.edge[1].toFixed(3)}, d)); }`)
+      // a camera's white balance on the lights (HOME_WB, as the cloth); the direct light in the people's two bands
       .replace("#include <lights_phong_pars_fragment>", (T.ShaderChunk as Record<string, string>).lights_phong_pars_fragment
-        .replace("vec3 irradiance = dotNL * directLight.color;", "vec3 irradiance = dotNL * tnWB(directLight.color);")
+        .replace("vec3 irradiance = dotNL * directLight.color;", "vec3 irradiance = tnBand(dotNL) * tnWB(directLight.color);")
         .replace("reflectedLight.indirectDiffuse += irradiance *", "reflectedLight.indirectDiffuse += tnWB(irradiance) *"))
       .replace("#include <specularmap_fragment>", "float specularStrength = vShine;")
       // never darker than ~half its own colour: a place lit by its environment map, not by lights (the garden,
       // look H) left Phong only a weak sky light, and a white cap or a silver chain read black there
       .replace("#include <opaque_fragment>", "outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.55);\n#include <opaque_fragment>");
   };
-  m.customProgramCacheKey = () => "kib-accessories-v3";
+  m.customProgramCacheKey = () => "kib-accessories-v4";
   return m;
 }

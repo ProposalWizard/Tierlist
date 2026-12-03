@@ -94,3 +94,56 @@ Pictures: `docs/plans/accessory-fit/{helmet,cap,glasses,phone}-{before,after}.we
 1. Choose the socket and fit mode: a hat is `head` + `onCrown`, a wristband is `wristL` + `onWrist`, a ball in the hand is `gripR` + `inHand`.
 2. Make the item. A rigid thing: model it in the socket's frame (`inHand`: y along the fingers, z out of the palm) and pass the object. A thing that must follow the body's shape: pass a builder `({ fit }) => object` that reads the fit (`cageRadius`, `faceFront`, `headSide`, `ringRadius`).
 3. Add it to `scripts/fit3d/benchPeople.ts` `benchItems`, then run `npx tsx tests/star/accessoryFit.mts` and `node scripts/fit3d/bench-sheet.mjs sheet <item>`. Look at every picture.
+
+## v2: the game way (3 Dec 2026)
+
+Harry: "there has to be a better way to do accessories". v1 shaped each item from the body's points, so every head got a slightly different, lumpy item. v2 does it the way games do.
+
+**1. Every item is one modelled shape.** The item is built once in its own unit space (`lib/star/style3d/fit/rigid.ts`). It is then placed with ONE scale, one offset and one tilt, taken from the fit table (`fitData.json`). No item is moulded point by point. The test compares each item's shape on every head with the first head: they must match to 0.002 (unit space).
+
+| Item | The shape | Placed by |
+|---|---|---|
+| Kart helmet | Round smooth shell (superellipsoid), dark visor, rubber seal, two white stripes, chin vents, inner liner | Smallest scale whose shell clears the whole head cage by 14 mm; visor lined up with the eyes |
+| Cap | Six-panel crown, button, stiff peak with a rim, plain badge disc (no brand) | Brim over the brow; crown wall 4 mm clear of the skull band |
+| Beanie (new, `wearables.ts`) | Ribbed dome, turned-up cuff, pompom | As the cap, lower and rounder |
+| Sunglasses | Rigid front (two lenses, rims, bridge, hinges); arms on hinges | Scale from the temples; lens plane 10 mm off the face; arms swing out 4 mm clear of the head |
+| Watch | Oval strap (4 faces) + case | The slimmest ring 2 to 5 cm above the wrist joint, skin or sleeve, cut through the arm's triangles; the oval turned every 15° to suit it; 2 mm clear |
+| Headphones | Oval band + two cups | The neck loop; the band grown to clear every point at its own height (11 mm, room for the neck to turn); cups lifted off the collarbone and pushed out to clear the jaw as the head turns 45° |
+
+**2. Hat hair.** A covering item presses the head, never the other way round (`lib/star/style3d/fit/cover.ts`, `coverHead` / `uncoverHead`):
+- Hair that is part of the body mesh is pressed inside the item's lining, on his own copy of the mesh (the outline copy deeper). The press follows the lining exactly as it is modelled.
+- A separate hair file is hidden under the helmet, and pressed under a cap or beanie (long hair hangs from under the edge).
+- Taking the item off gives everything back.
+
+**3. Carried as games carry them.** The cap and beanie ride the Head bone alone. The measured shares (4 to 10% neck) lagged the skull by 3 to 7 mm when the head turned. The helmet keeps its blend from crown to jaw. The glasses keep the face shares, because on these bodies the cheeks under them are about half neck. The watch rides the wrist shares.
+
+**4. The same API.** `attachToPerson(T, person, item, socket, fitMode)` is unchanged. The karting `addHelmet` now builds the modelled helmet through it. `wearAccessories` (toon/accessories.ts) uses the same builders.
+
+### Results (measured, `npx tsx tests/star/accessoryFit.mts`)
+
+12 men's heads + 3 women's bodies, 3 poses each (stand, mid-stride, head and wrist turned). The test now counts three things: item points inside the body, body AND loose hair points poking through a covering item, and the shape against the first head.
+
+| Item | v1 fails | v2 fails |
+|---|---|---|
+| Kart helmet | 0 of 15 (lumpy, per head) | 0 of 15 |
+| Cap | 0 | 0 |
+| Beanie | (new) | 0 |
+| Glasses | 1 | 0 |
+| Watch | 3 | 0 |
+| Headphones | (not tested) | 0 |
+| Phone | 0 | 0 |
+| All | 4 of 75 | **0 of 105** |
+
+Pictures (every head × 3 poses, and 4 heads standing and turned):
+`docs/plans/accessory-fit-v2/bench-{helmet,cap,glasses,watch}-before.webp` (v1), `bench-{helmet,cap,beanie,glasses,watch,headphones}-after.webp`, `{helmet,cap,beanie,glasses,watch,headphones}-after.webp`.
+
+### Assets and cost
+
+No outside assets: kenney.nl, poly.pizza and quaternius were blocked from the build machine (403), so every item is modelled in code. Nothing to credit, no LICENSE file needed. Higgsfield: not used, 0 credits.
+
+### v2 weak points
+
+- Long hair under a cap or beanie is pressed away almost completely (w1's ponytail, w2's afro). A game would swap in a short "hat hair" cut. Not built.
+- The headphone cup that clears the jaw sits out from the collar on bearded heads (m2, m3): it reads as floating. The bench's neck camera crops the far cup.
+- The cap's peak is thin and its crown stiff: closer to a baseball cap drawing than cloth.
+- The beanie reads dark and smooth; the rib shading is faint at bench distance.

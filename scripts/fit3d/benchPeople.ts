@@ -7,8 +7,9 @@
  *   BENCH_HEADS   every head the game ships for Style A people: the 12 men's head files and the 3 women's bodies
  *   BENCH_POSES   stand (the idle), stride (the jog, mid-stride), turned (head turned and tipped, wrist turned,
  *                 the phone hand up)
- *   BENCH_ITEMS   every attachable item: the kart helmet, the cap, glasses, the watch, a phone in the hand.
- *                 Each says how it goes on and what it must cover (for the poke-through count).
+ *   BENCH_ITEMS   every attachable item: the kart helmet, the cap, the beanie, glasses, the watch, the headphones,
+ *                 a phone in the hand. Each says how it goes on and what it must cover (for the poke-through count).
+ *   BENCH_HAIR    the separate hair file some heads wear, so a covering item is checked against loose hair too.
  */
 import type * as THREE from "three";
 import { loadPeople3d, makePerson3d, dressPerson3d, poseClips, turnBoneInBody, type Person3D } from "../../lib/star/people3d";
@@ -17,7 +18,11 @@ import { loadWoman3d, womanAnims } from "../../lib/star/people/women3d";
 import type { WomanBody } from "../../lib/star/people/women";
 import { accessoryLook } from "../../lib/star/wearables";
 import { wearAccessories } from "../../lib/star/style3d/toon/accessories";
+import { uncoverHead } from "../../lib/star/style3d/fit/cover";
 import { addHelmet } from "../../lib/star/karting/driver3d";
+import { addToonHair } from "../../lib/star/style3d/toon/hair";
+import { toonHairFile, toonHairFits, type ToonHair } from "../../lib/star/style3d/toon/hairStyles";
+import { WOMAN_HAIR_INFO, womanHairFile, type WomanHair } from "../../lib/star/people/women";
 
 type Three = typeof THREE;
 
@@ -27,7 +32,22 @@ export const BENCH_HEADS: BenchHead[] = [
   ...(["w1", "w2", "w3"] as WomanBody[]).map((w) => ({ id: w, label: `${w} ${({ w1: "Woman", w2: "Woman, older", w3: "Girl" } as Record<string, string>)[w]}`, woman: w })),
 ];
 
-/** One person per bench head (no cloth: Node cannot build the cloth's pictures; the browser sheet adds it). */
+/**
+ * The separate hair file each bench head wears (v2: a covering item must hide or press it): long, tall and big
+ * styles on purpose. The other men's hair is part of their body mesh.
+ */
+export const BENCH_HAIR: Record<string, ToonHair | WomanHair> = { h3: "manBun", h7: "afro", h8: "locsLong", h9: "highTop", m2: "mullet", m3: "slickBack", w1: "highPony", w2: "afro", w3: "longTied" };
+
+/** Put the bench head's hair file on (Node and the browser alike). */
+export async function benchHair(T: Three, loader: any, p: Person3D, h: BenchHead) {
+  const hair = BENCH_HAIR[h.id];
+  if (!hair) return null;
+  if (h.woman) return addToonHair(T, p, await loader.loadAsync(womanHairFile(hair as WomanHair, h.woman)), WOMAN_HAIR_INFO[hair as WomanHair].like, { outline: 0 });
+  if (!h.head || !toonHairFits(h.head)) return null;
+  return addToonHair(T, p, await loader.loadAsync(toonHairFile(hair as ToonHair, h.head)), hair as ToonHair, { outline: 0 });
+}
+
+/** One person per bench head, with the bench hair (no cloth: Node cannot build the cloth's pictures; the browser sheet adds it). */
 export async function makeBenchPerson(T: Three, SK: any, loader: any, anims: any, h: BenchHead): Promise<Person3D> {
   let p: Person3D;
   if (h.woman) {
@@ -39,6 +59,7 @@ export async function makeBenchPerson(T: Three, SK: any, loader: any, anims: any
     p = makePerson3d(T, SK, model, anims, { who: `bench-${h.id}`, toonHead: h.head, toonBody: "c1", outline: 0 });
   }
   dressPerson3d(T, p, { skin: "#b07a52", hair: "#2a1d14", kit: { shirt: "#c8102e", trim: "#ffffff" } } as any);
+  try { await benchHair(T, loader, p, h); } catch (e) { console.error(`[bench] hair on ${h.id}`, e); }
   return p;
 }
 
@@ -69,19 +90,32 @@ export function poseBench(T: Three, p: Person3D, pose: BenchPose) {
 export type Cover = (T: Three, p: Person3D, at: THREE.Vector3, w: { head: number; arm: number }) => THREE.Vector3 | null;
 
 export interface BenchItem {
-  id: "helmet" | "cap" | "glasses" | "watch" | "phone";
+  id: "helmet" | "cap" | "beanie" | "glasses" | "watch" | "headphones" | "phone";
   label: string;
   /** Put it on (bind pose, before posing); returns its objects and how to take it off. `perPose`: put on after posing. */
   put(T: Three, p: Person3D): { objects: THREE.Object3D[]; remove(): void } | null;
   perPose?: boolean;
   /** The body points it must cover (poke-through), as rays from a centre. */
   cover?: (T: Three, p: Person3D) => Cover;
-  /** Where the camera looks (the sheet): "head" | "wrist" | "hand". */
-  look: "head" | "wrist" | "hand";
+  /** Where the camera looks (the sheet): "head" | "wrist" | "hand" | "neck". */
+  look: "head" | "wrist" | "hand" | "neck";
 }
 
 const look = (id: string, lv = 3) => accessoryLook(id, lv)!;
-const takeOff = (p: Person3D, names: string[]) => () => { for (const o of [...(p.body.parent?.children ?? [])]) if (names.includes(o.name)) o.parent?.remove(o); };
+/** Take it off, and give back the hair a covering item pressed or hid. */
+const takeOff = (p: Person3D, names: string[]) => () => { for (const o of [...(p.body.parent?.children ?? [])]) if (names.includes(o.name)) o.parent?.remove(o); uncoverHead(p); };
+/** A crown item (cap, beanie): the head and hair above its brim must be inside it (rays from the head's middle, up and out). */
+function crownItem(id: "cap" | "beanie", label: string, upDot: number): BenchItem {
+  return {
+    id, label, look: "head",
+    put(T, p) { const r = wearAccessories(T, p, [look(id)]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; },
+    cover: (T, p) => {
+      const c = headCentre(T, p);
+      const up = new T.Vector3(0, 1, 0).applyQuaternion(p.bones.Head.getWorldQuaternion(new T.Quaternion()));
+      return (_T, _p, at, w) => (w.head > 0 && at.clone().sub(c).normalize().dot(up) > upDot ? c : null);
+    },
+  };
+}
 /** The head's middle (the Head bone's position nudged up to the skull's middle). */
 const headCentre = (T: Three, p: Person3D) => { const v = new T.Vector3(); p.bones.Head.getWorldPosition(v); const u = new T.Vector3(0, 1, 0).applyQuaternion(p.bones.Head.getWorldQuaternion(new T.Quaternion())); return v.addScaledVector(u, 0.06); };
 
@@ -112,7 +146,7 @@ export function phoneItem(hold: ((T: Three, p: Person3D, what: "phone") => THREE
 export function benchItems(hold: Parameters<typeof phoneItem>[0]): BenchItem[] {
   return [
     {
-      id: "helmet", label: "Kart helmet", look: "head", perPose: true,
+      id: "helmet", label: "Kart helmet", look: "head",
       put(T, p) {
         const g: any = addHelmet(T, p, "#d62828", new Map());
         if (!g) return null;
@@ -122,18 +156,11 @@ export function benchItems(hold: Parameters<typeof phoneItem>[0]): BenchItem[] {
       // every head point (skull, face, jaw, chin) must be inside the shell
       cover: (T, p) => { const c = headCentre(T, p); return (_T, _p, _at, w) => (w.head > 0 ? c : null); },
     },
-    {
-      id: "cap", label: "Cap", look: "head",
-      put(T, p) { const r = wearAccessories(T, p, [look("cap")]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; },
-      // the head above the cap's brim must be inside the crown: the rays from the head's middle up and out
-      cover: (T, p) => {
-        const c = headCentre(T, p);
-        const up = new T.Vector3(0, 1, 0).applyQuaternion(p.bones.Head.getWorldQuaternion(new T.Quaternion()));
-        return (_T, _p, at, w) => (w.head > 0 && at.clone().sub(c).normalize().dot(up) > 0.55 ? c : null);
-      },
-    },
+    crownItem("cap", "Cap", 0.55),
+    crownItem("beanie", "Beanie", 0.3),
     { id: "glasses", label: "Sunglasses", look: "head", put(T, p) { const r = wearAccessories(T, p, [look("shades")]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; } },
     { id: "watch", label: "Watch", look: "wrist", put(T, p) { const r = wearAccessories(T, p, [look("gold")]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; } },
+    { id: "headphones", label: "Headphones", look: "neck", put(T, p) { const r = wearAccessories(T, p, [look("headphones")]); return r ? { objects: [r.mesh], remove: takeOff(p, ["Accessories"]) } : null; } },
     phoneItem(hold),
   ];
 }
