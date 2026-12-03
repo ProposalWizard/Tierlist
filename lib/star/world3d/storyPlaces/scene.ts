@@ -156,7 +156,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const { loadHouseMaterials } = await import("../../houseLook/materials");
   const mats = await loadHouseMaterials(THREE, { area: "story", tier, anisotropy: prof.anisotropy, photos: storyPhotos(opts.place) });
   const has = opts.has ?? new Set<string>();
-  const built: PlaceOut = buildStoryPlace(opts.place, { THREE, scene, prof, kit: opts.kit, club: opts.club, away: opts.away, mergeGeometries, RoundedBox: RoundedBoxGeometry, you: opts.you, has, time: opts.time, town: opts.town, light: { hemi: area.hemi, sun: area.sun, look: area.look }, mats });
+  const built: PlaceOut = buildStoryPlace(opts.place, { THREE, scene, prof, tier, kit: opts.kit, club: opts.club, away: opts.away, mergeGeometries, RoundedBox: RoundedBoxGeometry, you: opts.you, has, time: opts.time, town: opts.town, light: { hemi: area.hemi, sun: area.sun, look: area.look }, mats });
   const sun = built.sun;
   { const n = shadowSizeFor(prof, 1024) || 1024; sun.shadow.mapSize.set(n, n); }
   const objects = new SmartSet(built.objects);
