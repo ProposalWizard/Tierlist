@@ -58,6 +58,12 @@ export interface AreaOptions {
   govern?: boolean;
   /** An existing scene to light (else a new one). */
   scene?: any;
+  /**
+   * Bring your own drawing surface: a renderer the area made itself (the farewell and the ovation make their
+   * own, so a 3D place under them keeps the shared one). The look is put on it the same way; `release` then
+   * does nothing (the area disposes its own renderer) and `isOwner` is always true.
+   */
+  renderer?: any;
 }
 
 export interface Area3d {
@@ -76,6 +82,8 @@ export interface Area3d {
   sun: any;
   /** Draw one frame through the house finishing pass. */
   render(scene: any, camera: any): void;
+  /** The finishing pass's weight, for an area that runs its own governor (three3d/governThree.ts `onRung`). */
+  setPass(mode: "full" | "lite" | "off"): void;
   /** Once per real-time frame, before render (not while filming / frame stepping). */
   frame(now: number, cap?: number): void;
   /** Build every shader for the picture the frames are really drawn into (behind the loading cover). */
@@ -99,7 +107,9 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
     o.env === false ? Promise.resolve({}) : import("three/examples/jsm/environments/RoomEnvironment.js"),
   ]);
 
-  const { renderer, release, isOwner } = acquireRenderer(T, container, prof);
+  const { renderer, release, isOwner } = o.renderer
+    ? { renderer: o.renderer, release: () => {}, isOwner: () => true }
+    : acquireRenderer(T, container, prof);
   rememberGpu(renderer);
   const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
   const basePR = Math.min(dpr, prof.maxPixelRatio);
@@ -159,6 +169,7 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
   return {
     area: o.area, renderer, release, isOwner, tier, prof, scene, look, hemi, sun,
     render(sc, camera) { post.render(sc, camera, grade); },
+    setPass(mode) { post.setMode(mode); },
     frame(now, cap = prof.fpsCap) { gov?.frame(now, cap); },
     async compile(sc, camera) {
       const rt = post.sceneTarget();

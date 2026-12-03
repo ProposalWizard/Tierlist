@@ -76,7 +76,6 @@ const TO_MOVE = {
   // no finishing pass at all
   "lib/star/barber3d/scene.ts": ["tone exposure lights", "barber"],
   "lib/star/drive3d/scene.ts": ["tone exposure lights", "drive"],
-  "lib/star/training3d/scene.ts": ["tone exposure lights", "crossbar challenge"],
   "lib/star/world3d/testScene.ts": ["tone exposure lights", "compound, gym, reception, canteen, world-kit house"],
   "lib/star/world3d/compoundPlace.ts": ["lights", "training compound"],
   "lib/star/world3d/gymPlace.ts": ["lights", "gym"],
