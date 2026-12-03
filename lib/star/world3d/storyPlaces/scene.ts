@@ -25,7 +25,7 @@ import { people3dLook } from "../../look3d";
 import { addClips, clipInfo, loadAnims3d } from "../../three3d/footballAnims";
 import { FollowBoom, FollowZoom, attachFollowZoom, boxRoom, capOnLine, riseForMin, zoomedFollowCam } from "../../three3d/followCam";
 import { OrbitCam } from "../../three3d/orbitCam";
-import { buildGrid, makeTapMarker, reachableToward, tapFloorPoint, TAP_HOLD_MS, type WalkGrid, type XZ } from "../../tapWalk";
+import { buildGrid, freeAt, makeTapMarker, reachableToward, tapFloorPoint, TAP_HOLD_MS, type WalkGrid, type XZ } from "../../tapWalk";
 import { makeStickWalk } from "../stickWalk";
 import { angDiff } from "../../three3d/animBlend";
 import { numberCanvas, blobCanvas } from "../../shop3d/textures";
@@ -362,8 +362,10 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       // every tap re-opened its card: you could not walk away. So when you are already at it, a tap whose floor
       // point lies clear of the thing is a walk; a tap on the thing itself still opens it.
       const at = bestO.o.pick.at, pr = bestO.o.pick.r;
-      const fp = Math.hypot(you.x - at[0], you.z - at[1]) < pr + 0.9 ? tapFloorPoint(o, d, [you.x, you.z], 40, 8) : null;
-      if (fp && Math.hypot(fp[0] - at[0], fp[1] - at[1]) > pr + 0.25) return tapFloor(fp);
+      const atIt = Math.hypot(you.x - at[0], you.z - at[1]) < pr + 0.9 || bestO.o.slots.some((sl) => Math.hypot(sl.stand[0] - you.x, sl.stand[1] - you.z) < 1.2);
+      const fp = atIt ? tapFloorPoint(o, d, [you.x, you.z], 40, 8) : null;
+      // (a floor point inside a wall is a tap on the thing: a door still opens)
+      if (fp && Math.hypot(fp[0] - at[0], fp[1] - at[1]) > pr + 0.25 && freeAt(grid, fp[0], fp[1])) return tapFloor(fp);
       return tapObject(bestO.o);
     }
     const p = tapFloorPoint(o, d, [you.x, you.z], 40, 8);

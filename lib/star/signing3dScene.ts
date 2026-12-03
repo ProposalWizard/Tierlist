@@ -757,7 +757,12 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
     camera.fov = camFrom.fov + (camTo.fov - camFrom.fov) * k;
     // Portrait screens see less sideways: widen a touch when narrow.
     const aspect = camera.aspect;
-    if (aspect < 0.6) camera.fov *= 1 + (0.6 - aspect) * 0.25;
+    if (opts.stage === "office" && aspect < 0.75) {
+      // The office now fills the whole phone (3 Dec 2026: "I don't want any area like this to not be full screen"). A
+      // phone held upright is far narrower than the old box, so your own head filled half the picture: keep the
+      // sideways view of a 3:4 picture instead, so he and the room stay in it.
+      camera.fov = (2 * Math.atan((Math.tan((camera.fov * Math.PI) / 360) * 0.75) / aspect) * 180) / Math.PI;
+    } else if (aspect < 0.6) camera.fov *= 1 + (0.6 - aspect) * 0.25;
     heldFov = camera.fov;
     if (held && drift > 0) camera.fov = (2 * Math.atan(Math.tan((camera.fov * Math.PI) / 360) * (1 - 0.035 * drift)) * 180) / Math.PI;
     camera.lookAt(look);

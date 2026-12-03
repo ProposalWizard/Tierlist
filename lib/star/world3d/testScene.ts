@@ -30,7 +30,7 @@ import { addClips, clipInfo, loadAnims3d } from "../three3d/footballAnims";
 import { FOLLOW_CAM_D, FollowBoom, FollowZoom, attachFollowZoom, boxRoom, capOnLine, loadFollowZoom, riseForMin, zoomedFollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { OrbitCam } from "../three3d/orbitCam";
-import { buildGrid, makeTapMarker, reachableToward, tapFloorPoint, TAP_HOLD_MS, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, freeAt, makeTapMarker, reachableToward, tapFloorPoint, TAP_HOLD_MS, type WalkGrid, type XZ } from "../tapWalk";
 import { makeStickWalk } from "./stickWalk";
 import { angDiff } from "../three3d/animBlend";
 import { numberCanvas, blobCanvas } from "../shop3d/textures";
@@ -1147,8 +1147,12 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       // every tap re-opened its card: you could not walk away. So when you are already at it, a tap whose floor
       // point lies clear of the thing is a walk; a tap on the thing itself still opens it.
       const at = bestO.o.pick.at, pr = bestO.o.pick.r;
-      const fp = Math.hypot(you.x - at[0], you.z - at[1]) < pr + 0.9 ? tapFloorPoint(o, d, [you.x, you.z], 60, 12) : null;
-      if (fp && Math.hypot(fp[0] - at[0], fp[1] - at[1]) > pr + 0.25) return tapFloor(fp);
+      // "at it": beside its tap shape, or on one of its own spots (just out of a door you stand on the door's spot, and
+      // the door's shape, filling the picture, took every tap: 4 of 8 taps did nothing after leaving a room)
+      const atIt = Math.hypot(you.x - at[0], you.z - at[1]) < pr + 0.9 || objects.host(bestO.o).slots.some((sl) => Math.hypot(sl.stand[0] - you.x, sl.stand[1] - you.z) < 1.2);
+      const fp = atIt ? tapFloorPoint(o, d, [you.x, you.z], 60, 12) : null;
+      // (a floor point inside a wall is a tap on the thing: a door still opens)
+      if (fp && Math.hypot(fp[0] - at[0], fp[1] - at[1]) > pr + 0.25 && freeAt(grid, fp[0], fp[1])) return tapFloor(fp);
       return tapObject(bestO.o);
     }
     // the floor under the finger; a tap with no floor under it (the sky, the top of a building, a far wall) walks you
@@ -1536,7 +1540,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     viewMode: () => view.mode,
     debug: () => ({
       place, tier, budget, clock: clock.hhmm, simT: +simT.toFixed(2),
-      you: you.info(), people: npcs.map((n) => n.info()),
+      you: you.info(), stick: stickWalk.last(), people: npcs.map((n) => n.info()),
       routines: npcs.map((n) => { const r = runners.get(n); return r ? { id: n.id, i: r.index, step: r.current?.do.kind, at: r.current?.at.toFixed(1), until: r.current?.until.toFixed(1), next: r.routine.steps[r.index + 1]?.do.kind, nextAt: r.routine.steps[r.index + 1]?.at.toFixed(1) } : null; }), book: book.all(),
       sit: people.map((p) => ({ id: p.id, fit: p.sit })),
       // the seat check: each seated person's seat underside against the seat top (cm; + = above)

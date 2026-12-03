@@ -40,13 +40,32 @@ export function stickHeading(sx: number, sy: number, fx: number, fz: number): XZ
   return dl < 1e-6 ? null : [dx / dl, dz / dl];
 }
 
+/**
+ * Can you walk from `from` to `to`? As clearLine, except that when you stand on a spot the grid calls blocked (just
+ * out of the car, against a wall after a tap), the first stretch up to the first free floor is allowed, so the stick
+ * can walk you OUT of it. Found 3 Dec 2026: after the drive in you stood beside the car on a blocked cell and the keys
+ * and the stick did nothing at all.
+ */
+export function clearLeaving(grid: WalkGrid, from: XZ, to: XZ): boolean {
+  if (freeAt(grid, from[0], from[1])) return clearLine(grid, from, to);
+  const d = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const n = Math.max(1, Math.ceil(d / (grid.cell * 0.4)));
+  let out = false;
+  for (let k = 1; k <= n; k++) {
+    const t = k / n;
+    const ok = freeAt(grid, from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t);
+    if (ok) out = true; else if (out) return false;
+  }
+  return out;
+}
+
 /** Where the stick sends you from `from` heading `u`: straight on if the floor is clear, else along the wall (one axis at a time); null: boxed in. */
 export function stickTarget(grid: WalkGrid, from: XZ, u: XZ): XZ | null {
   const tries: [number, number, number][] = [[u[0], u[1], STICK_AHEAD], [u[0], u[1], 1.0], [Math.sign(u[0]), 0, 1.0], [0, Math.sign(u[1]), 1.0]];
   for (const [ax, az, far] of tries) {
     if (!ax && !az) continue;
     const to: XZ = [from[0] + ax * far, from[1] + az * far];
-    if (freeAt(grid, to[0], to[1]) && clearLine(grid, from, to)) return to;
+    if (freeAt(grid, to[0], to[1]) && clearLeaving(grid, from, to)) return to;
   }
   return null;
 }
@@ -57,6 +76,8 @@ export interface StickWalk {
   /** Once a frame, before `you.update`. */
   step(dt: number): void;
   dispose(): void;
+  /** The last frame, for the test scripts: the push, whether you may walk, the point it aimed at, whether the walk took it. */
+  last(): { push: number; can: boolean; to: XZ | null; took: boolean; free: boolean };
 }
 
 export function makeStickWalk(o: {
@@ -70,6 +91,7 @@ export function makeStickWalk(o: {
   let stick = { x: 0, y: 0 };
   const keys = new Set<string>();
   let on = false, wait = 0;
+  let seen = { push: 0, can: false, to: null as XZ | null, took: false, free: false };
   const dir = new o.THREE.Vector3();
   const typing = (t: EventTarget | null) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || (t instanceof HTMLElement && t.isContentEditable);
   const kd = (e: KeyboardEvent) => { if (!KEY_VEC[e.code] || typing(e.target)) return; keys.add(e.code); if (e.code.startsWith("Arrow")) e.preventDefault(); };
@@ -103,8 +125,9 @@ export function makeStickWalk(o: {
       o.camera.getWorldDirection(dir);
       const u = stickHeading(s.x, s.y, dir.x, dir.z);
       const to = u && stickTarget(o.grid, [o.you.x, o.you.z], u);
-      if (to) o.you.walkTo(o.world, to, { run: push > STICK_JOG });
+      seen = { push, can, to, took: !!to && o.you.walkTo(o.world, to, { run: push > STICK_JOG }), free: freeAt(o.grid, o.you.x, o.you.z) };
     },
+    last: () => ({ ...seen }),
     dispose() { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); window.removeEventListener("blur", blur); },
   };
 }

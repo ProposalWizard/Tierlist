@@ -83,7 +83,7 @@ const CASES = [
   { name: "shop", entered: "straight in", url: "/star-shop3d-dev?bare=1", kind: "shop", keys: true, stick: true, ready: (pg) => pg.waitForFunction(() => !!window.__shop3d, null, { timeout: 420000 }) },
   { name: "shop, in at the doors", entered: "through the front doors", url: "/star-shop3d-dev?bare=1&door=1", kind: "shop", keys: true, stick: true, ready: (pg) => pg.waitForFunction(() => !!window.__shop3d, null, { timeout: 420000 }) },
   { name: "casino", entered: "the garden's casino door", url: "/star-garden3d-dev?bare=1&place=casino", kind: "casino", keys: true, stick: true, ready: (pg) => pg.waitForFunction(() => !!window.__casino3d, null, { timeout: 420000 }) },
-  ...STORY_PLACES.map((id) => ({ name: `story: ${id}`, entered: "the story opens it", url: `/star-life-dev?place=${id}&bare=1`, kind: "story", keys: true, stick: true, ready: (pg) => pg.waitForFunction(() => !!window.__storyPlace, null, { timeout: 420000 }) })),
+  ...STORY_PLACES.map((id) => ({ name: `story: ${id}`, entered: "the story opens it", url: `/star-life-dev?place=${id}`, kind: "story", keys: true, stick: true, ready: (pg) => pg.waitForFunction(() => !!window.__storyPlace, null, { timeout: 420000 }) })),
 ];
 
 const exe = fs.existsSync("/opt/pw-browsers/chromium") && fs.statSync("/opt/pw-browsers/chromium").isFile() ? "/opt/pw-browsers/chromium" : undefined;

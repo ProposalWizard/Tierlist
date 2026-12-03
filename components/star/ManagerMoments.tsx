@@ -59,10 +59,9 @@ export function OfficeMoment({ career, title, text, onContinue, onFail, continue
     );
   }
   return (
-    <div className={`${plain ? "flex flex-col justify-center " : ""}min-h-[100dvh] bg-[#0b1220] px-3 pb-6 pt-3 text-white`} data-office-moment={title} data-office-plain={plain ? "" : undefined}>
+    <div className="flex min-h-[100dvh] flex-col justify-center bg-[#0b1220] px-3 pb-6 pt-3 text-white" data-office-moment={title} data-office-plain="">
       <div className="mx-auto w-full max-w-sm">
         <div className="mb-2 text-right text-[18px] font-black uppercase leading-none tracking-wide text-blue-300">{title}</div>
-        {!plain && <Office3DCareer career={career} speaker="boss" onFail={onFail} className="mb-3 w-full" style={{ height: "46vh", borderRadius: 4 }} />}
         <div className="bg-slate-700 px-3 py-2" style={{ borderRadius: 4 }}>
           <div className="text-[11px] font-black uppercase tracking-wider text-white">{boss}</div>
           <div className="text-[15px] font-bold text-white">{text}</div>

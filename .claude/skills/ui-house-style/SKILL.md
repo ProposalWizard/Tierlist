@@ -973,7 +973,10 @@ lit with an amber edge); on a phone they sit behind ☰ Menu, on a computer « f
 top of every admin page (Road to the Golden Ball | Website games | Studio); inside a tab you only see
 that game's groups, pages and search. A new game = one line in GAMES (lib/adminRegistry.ts).
 
-## 3D areas fill the whole screen; walking always works (Harry, 3 Dec 2026)
+## Every 3D area is full screen; only the camera angle changes (Harry, 3 Dec 2026)
+**The ruling:** every 3D area and every 3D drill fills the whole phone screen. The only thing that may change
+between them is the camera angle. Walking always works. Write-up: `docs/plans/MOVEMENT_AND_FULLSCREEN.md`.
+
 "even in the 3D training area, I don't want any area like this to not be full screen. You want immersion
 across everything. The only thing that can probably change is the angle of the camera. And even then, having
 some drills be fully first person, over the shoulder, wider."

@@ -159,6 +159,9 @@ export const DRILLS: DrillDef[] = [
       const { world, state } = makeFreeRoam({ seed: ctx.seed, you: ctx.you, mates: ctx.mates.slice(0, 2), keeperOverall: ctx.keeperOverall });
       return {
         world, camera: "practice", call: true,
+        // the ball is at your feet and to the side: from your own eyes on an upright phone you would not see it
+        // (checked on a still, 3 Dec 2026), so no first person here
+        views: { allowed: ["shoulder", "wide"], default: "shoulder" },
         // frame the play (practiceCam.ts play mode): tight on you with the ball, the ball when it's away
         frame: (w) => {
           const you = w.you();
@@ -230,6 +233,8 @@ export const DRILLS: DrillDef[] = [
       const nMen = wembleyPlayers(mode, count);
       const session: DrillSession = {
         world, camera: "chase", bibs: true,
+        // the ball at your feet, as Free Roam: no first person
+        views: { allowed: ["shoulder", "wide"], default: "shoulder" },
         hint: "Left thumb: move. Tap: tackle / pass. Drag back and let go: shoot. Score to go through.",
         get buttons() {
           if (state.over) return [];
