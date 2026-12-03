@@ -315,9 +315,35 @@ def s_bob_w(H, M, rnd):
     sheet(H, M, fr, lambda az: H.browY + 0.018 - 0.016 * smooth(RAD(-30), RAD(70), az), thick=0.009, flare=0.004, start=RAD(2), lift=0.01, fwd=0.006)
 
 
+# ── v2 (3 Dec 2026, Harry: "range of hairstyles"): two more of her own, on the v2 bodies' scalps ──
+def s_long_loose(H, M, rnd):
+    """Long hair worn loose: a full side-parted top, the sides and back one sheet falling onto and just past the
+    shoulders, open at the face, two strands framing each cheek."""
+    full_top(H, M, part=RAD(24), crown=0.024, side=0.012)
+    back = [((lerp(RAD(68), RAD(292), i / 55) + math.pi) % (2 * math.pi)) - math.pi for i in range(56)]
+    stop = lambda az: H.collarY - 0.05 - 0.03 * smooth(RAD(120), RAD(175), abs(az))
+    sheet(H, M, back, stop, thick=0.012, flare=0.05, tuck=0.003, start=RAD(3), lift=0.012)
+    frame_strands(H, M, H.collarY - 0.01, r=0.009, n=2)
+
+
+def s_pixie(H, M, rnd):
+    """A pixie cut: short and close at the back and sides (the ears clear), a little lift on top, a soft side-swept
+    fringe to the brow."""
+    S = H.S
+    lo = lambda az: H.hl(az) - RAD(2)
+    def thick(az, el, f, loc):
+        t = lerp(0.006, 0.017, smooth(RAD(15), RAD(65), el)) * lerp(1.0, 0.75, smooth(RAD(110), RAD(170), abs(az)))
+        return (t + 0.0016 * (comb(loc, 18.0) - 0.5)) * S
+    cap(M, lo, thick, naz=72, rings=(0, 0.05, 0.14, 0.28, 0.45, 0.62, 0.8, 0.92), blend=0.5, wall=0.9,
+        shade=lambda az, el, f, p: 0.62 + 0.36 * comb(p, 18.0))
+    fr = [lerp(RAD(-40), RAD(60), i / 17) for i in range(18)]
+    sheet(H, M, fr, lambda az: H.browY + 0.016 - 0.01 * smooth(RAD(-40), RAD(55), az), thick=0.008, flare=0.003, start=RAD(2), lift=0.008, fwd=0.005)
+
+
 # bob and shoulder (job M) retired by the rebuild: bobW and longTied replace them (WOMEN_REBUILD.md); s_bob/s_shoulder kept for reference
 OWN = {"highPony": s_high_pony, "setCurls": s_set_curls,
-       "longTied": s_long_tied, "locsLongW": s_locs_long_w, "bobW": s_bob_w}
+       "longTied": s_long_tied, "locsLongW": s_locs_long_w, "bobW": s_bob_w,
+       "longLoose": s_long_loose, "pixie": s_pixie}
 # the men's styles a woman also wears, rebuilt on her scalp
 # ponytail and locsLong retired by the rebuild: longTied and locsLongW replace them
 REUSED = ["manBun", "locsBun", "afro", "braids", "twists", "curlyTop"]

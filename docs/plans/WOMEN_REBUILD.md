@@ -9,6 +9,8 @@ The sheet: `docs/plans/women-options/women-options-sheet.webp`. Every still: `do
 (`A-*`, `B-*`, `C-*`). Each shows one woman, the physio, in the physio room, at phone size (390 x 844, 2x).
 The shots are front, three-quarter, side, full body, walking, head and shoulders, then 3 hairstyles.
 
+> **Superseded the same day by v2** (each woman her own generated body and head): see "v2: made like the men" at the end.
+
 ## The pick: C, built. It is better, not finished
 
 C is in the game files now, on this branch only. It uses the same switch, the same files and the same names
@@ -115,3 +117,89 @@ bash tools/women3d/build.sh <scratch dir> <gltf tools dir>       # bodies + ever
 WOMEN_HAIRS="longTied:white,locsLongW:black,bobW:southAsian" node scripts/people-options.mjs women C
 node scripts/people-options.mjs wsheet "A,B,C,D"
 ```
+
+## v2: made like the men (3 Dec 2026)
+
+Harry: "all features for the girl need to be more woman like, smaller noses, range of hairstyles, eyes
+different, body physiology etc". C kept the man's head. v2 gives each woman her own body and head, made the
+same way as the men: a concept picture, then picture to 3D, then the fit onto the 54-joint skeleton.
+
+Stills: `docs/plans/women-v2/` (phone size, 390 x 844 at 2x). The sheet: `v2-before-after.webp` (C on the
+left, v2 on the right). Page shots: `v2-lineup`, `v2-faces`, `v2-heads`, `v2-walk`, `v2-sit`,
+`v2-wN-turn` (front, three-quarter, side, back), `v2-wN-hair` (all 13 styles on each body),
+`v2-painted-heads`. The physio room: `room-*` (room, front, three, side, full, walk, head, 3 hairstyles).
+
+### How each body is made
+
+1. **Concept** (Higgsfield, gpt_image_2_5): an invented woman, A-pose, front, plain clothes, hair flat to the
+   head. `tools/women3d/v2/wN/concept.png`. The first tries (`concept-first.png`) had a bun; Meshy sculpts a
+   bun into the skull, so each was edited to flat hair. w2's second try (`concept-second.png`) still gave a
+   knot at the back, so she has a short crop.
+2. **Picture to 3D** (Meshy v7 via Higgsfield, triangle, 14,000 faces, texture, symmetry on, A-pose):
+   `tools/women3d/v2/wN/gen.glb`.
+3. **Fit** (`tools/modeltest/fit.py`, Blender): the man's skeleton and weights put into her mesh, scaled
+   to her height (w1 1.670 m, w2 1.641 m, w3 1.515 m: RUL-3D-006). Two new switches, off for everyone else:
+   - `FIT_MID=1`: a trunk joint sits in the middle of its 4 cm slice, not at its centre of mass (w2's
+     spine zig-zagged: a 1 cm slice held only front points).
+   - `FIT_UPLEG_LINE=1`: the hip joint comes from the knee line, with the hands left out of the leg slices.
+     The old hip was 18 cm out on w1 (the hands and the loose shorts were in the slice); now 8 cm.
+4. **Finish** (`tools/women3d/v2/finish.mjs`): takes the sculpted hair off the skull (a robust ellipsoid
+   fit; the girl a sphere), cuts the web Meshy leaves between arm and body (w1 2, w2 16, w3 26 triangles),
+   slims the boxy shorts to the bare thigh, and never lets a point rise above her height.
+
+All of it: `bash tools/women3d/build.sh <scratch> <gltf tools>` (bodies and hair). `SKIP_BODIES=1`: hair only.
+
+### What changed in the game files
+
+- **Bodies:** `public/star/women3d/toon-w1..w3.glb`, the same names. Her own face: a smaller nose, fuller
+  lips, a narrower jaw, a woman's neck and shoulders, a waist and a bust in her own mesh.
+- **Eyes:** the drawn face's eye is bigger on her (`faceIdApply.ts` `eyeScale`: a woman 1.18, the girl 1.35).
+- **Hair:** 13 styles on each body (39 files). New: long and loose (`longLoose`), a pixie cut (`pixie`).
+  Every build prints `crossing 0` (no hair inside her head).
+- **Arms:** `women3d.ts` runs the live arm clearance (`shoulderSet.clearArmsLive`) on her own body each frame.
+  The clips were settled against the men's bodies; her hips are wider for her shoulders.
+- **Face spots:** `lib/star/people/womenLandmarks.ts`, measured again (some read by eye: listed in the file).
+- **Fit table:** `scripts/fit3d/measure-bodies.mts` run again (`fitData.json`, `hairMatch.json`).
+  w1 head 206 x 276 x 230 mm, crown 1670; w2 250 x 296 x 344, crown 1641; w3 282 x 346 x 300, crown 1515.
+
+### Arms into the body (measured)
+
+`npx tsx tools/motionref/arm_clearance.mts --fps=10 --live …` (the new `--live` runs the game's own live
+clearance after each pose). Deepest point of a hand or forearm in her body, and the share of frames:
+
+| Clip | w1 | w2 | w3 |
+|------|----|----|----|
+| idle | clear | 0.7 cm | clear |
+| walk | 0.8 cm, 8% | 0.8 cm | 1.7 cm, 33% |
+| talk | clear | 0.5 cm | 1.9 cm, 2% |
+| handshake | clear | 1.4 cm | 1.7 cm |
+| sit_down | 2.6 cm, 13% | clear | 4.1 cm, 38% |
+| sit_idle | 2.8 cm, 43% | 7.6 cm, 43% | 1.8 cm, 100% |
+| hug | 6.9 cm, 80% | 11.5 cm, 93% | 4.6 cm |
+
+For comparison: a man's body (d1) idle 1.3, sit_idle 1.0, hug 7.8; C's w1 idle 1.3, walk 1.7, handshake
+6.1, hug 9.2. Standing, walking and talking are better than C. Sitting and the hug are not good enough.
+
+### Costs
+
+- Higgsfield: about 282 credits of the 300 cap (concepts and edits, four Meshy runs at 38 each).
+- Size: bodies 833 KB (C 824 KB). Hair +219 KB for the two new styles. The women's place is 2068 KB; its
+  budget went from 1950 to 2150 KB (+200, `placeBudgets.json`, needs Harry's OK to keep).
+
+### What is weak
+
+- **Sitting and the hug:** w2's hands go 7.6 cm into her thighs in `sit_idle` and 11.5 cm into her in the hug.
+  Fix: clips settled for her body, not the men's.
+- **Shoulder locs** poke a few tips through the sleeve at the shoulder (seen on the physio).
+- **w2's tee hem** is jagged at the front. **w3's crown** keeps a small notch from the knot removal.
+- **Painted face** (`?wface=painted`) looks the most female, but on dark skin it recolours with orange lines.
+  The drawn face stays the default.
+- The girl's arms are thin and long for 12.
+
+### Seen, measured, reasoned
+
+- **Seen:** every still in `docs/plans/women-v2/`, by eye, at phone size on a computer. The faces read as
+  women; the girl reads as a girl.
+- **Measured:** heights, head sizes, arm clearance, hair crossing 0, KB.
+- **Reasoned:** that clips settled for her body would fix sitting and the hug.
+- **Nobody has seen it on a phone.**

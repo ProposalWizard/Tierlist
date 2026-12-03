@@ -29,6 +29,7 @@ import { addToonFace, type ToonFaceRig } from "../style3d/toon/face";
 import { addToonHair, type ToonHairOn } from "../style3d/toon/hair";
 import { dressCloth } from "../style3d/toon/clothes";
 import { loadGltfCached } from "../three3d/perf";
+import { shoulderBodyOf, clearArmsLive, type ShoulderBody } from "../three3d/shoulderSet";
 import { WOMEN_FACE_LANDMARKS } from "./womenLandmarks";
 import { WOMAN_FILES, WOMAN_BASE_HEAD, WOMAN_HAIR_INFO, womanHairFile, type WomanBody, type WomanLookResult } from "./women";
 import { addWomanOverlays, keepWholeBody, type WomanOverlays } from "./womenWear";
@@ -37,6 +38,8 @@ type Three = typeof import("three");
 type Loader = { loadAsync(url: string): Promise<unknown>; parseAsync?(data: ArrayBuffer, path: string): Promise<unknown> };
 
 let registered = false;
+/** Each body file's own torso, legs and arm thickness at the bind pose (shoulderSet.shoulderBodyOf), measured once. */
+const CLEAR = new Map<string, ShoulderBody | null>();
 /** Her face's spots in the face readers' table (keyed by her file's model name: nothing else uses those keys). */
 export function registerWomenFaces(): void {
   if (registered) return;
@@ -99,6 +102,8 @@ export interface MakeWomanOptions extends Omit<MakePersonOptions, "who" | "you" 
   detail?: number;
   /** The cloth's white balance (the house and garden use clothes HOME_WB). */
   whiteBalance?: number;
+  /** Her face: "drawn" (the FaceId system, her own face per id), "painted" (her body file's own painted face). */
+  face?: "drawn" | "drawn-flat" | "painted";
 }
 
 /**
@@ -119,7 +124,8 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   dressPerson3d(T, p, look.dress as unknown as PersonLook);
   keepWholeBody(p);
   dressCloth(T, p, look.cloth, look.id, { colours: look.clothColours, whiteBalance: opts.whiteBalance });
-  applyToonFaceId(T, p, look.faceId, { detail: opts.detail ?? 1 });
+  const faceMode = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("wface")) || opts.face || "drawn";
+  if (faceMode !== "painted") applyToonFaceId(T, p, look.faceId, { detail: opts.detail ?? 1, noMould: faceMode === "drawn-flat", eyeScale: look.woman === "w3" ? 1.35 : 1.18 });
   const face = addToonFace(T, p);
   let hair: ToonHairOn | null = null;
   try {
@@ -127,9 +133,19 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
     hair = addToonHair(T, p, g, WOMAN_HAIR_INFO[look.womanHair].like, { outline: opts.outline === 0 ? 0 : 0.0045, castShadow: opts.castShadow });
   } catch (e) { console.error("[women3d] hair", look.womanHair, e); }
   const wear = addWomanOverlays(T, p, look);
+  const fileKey = `woman:${String(p.meta.file)}`;
+  if (!CLEAR.has(fileKey)) { let sb: ShoulderBody | null = null; try { sb = shoulderBodyOf(T, p.root.children[0] ?? p.root, p.bones as Record<string, THREE.Bone>, p.body, fileKey); } catch { sb = null; } CLEAR.set(fileKey, sb); }
+  const clear = CLEAR.get(fileKey) ?? null;
   return {
     person: p, look, face, hair, wear,
-    update(dt: number) { hair?.update(dt); },
+    update(dt: number) {
+      hair?.update(dt);
+      // her arms clear of her own hips and thighs, after the clip has posed her (call after the mixer):
+      // the clips are settled once against the men's bodies (tools/motionref/settle_clips.mts), and a woman's
+      // hips are wider for her shoulders (v2: w1's hands 1.4 cm into her thighs in the idle, w2's 4.7 cm,
+      // measured; with this, clear and 0.7 cm: tools/motionref/arm_clearance.mts --live)
+      if (clear) { p.root.updateMatrixWorld(true); clearArmsLive(T, clear, p.bones as Record<string, THREE.Bone>, 1); }
+    },
     dispose() { hair?.dispose(); wear?.dispose(); },
   };
 }
