@@ -119,6 +119,17 @@ export async function startStoryPlace(container: HTMLElement, cb: PlaceCallbacks
       const spot = opts.people[0]?.spot ?? Object.keys(STORY_PLACES[opts.place].spots)[0];
       opts = { ...opts, people: tp.filter((id) => PR.presetById(id)).map((id): PlacePerson => ({ id: `pt-${id}`, name: id, title: "", role: PR.presetById(id)!.roles[0] === "player" ? "player" : "staff", spot, preset: id, wear: "own" })) };
     }
+    // the women options test (docs/plans/WOMEN_REBUILD.md): the first woman with another hairstyle or heritage
+    const PW = opts.peopleTest;
+    if (PW?.womanHair || PW?.womanHeritage) {
+      const W = await import("../../people/women");
+      opts = { ...opts, people: opts.people.map((m, i) => {
+        if (i !== 0 || !m.woman) return m;
+        const w = m.woman;
+        const l = W.womanLook(w.id, w.womanRole, { age: w.age, club: opts.club, heritage: (PW.womanHeritage as typeof w.heritage) ?? w.heritage, outfit: w.outfitW });
+        return { ...m, woman: { ...l, ...(PW.womanHair ? { womanHair: PW.womanHair as typeof w.womanHair } : {}) } };
+      }) };
+    }
     return await build(container, cb, opts, own);
   } catch (e) {
     if (own.release) { try { own.release(own.root); } catch { /* gone */ } }
@@ -218,10 +229,26 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     hivis: { coat: "#d9ef2a", trousers: "#22262d", shirt: "#d9ef2a", tie: "#d9ef2a", shoes: "#1b1c1f" },
     casual: { coat: "#3b4a5e", trousers: "#2b2f36", shirt: "#3b4a5e", tie: "#3b4a5e", shoes: "#d8d4cb" },
   };
+  // TEST PAGE ONLY (the women options, docs/plans/WOMEN_REBUILD.md option B): her as the MakeHuman human with its "female"
+  // shape (tools/human3d/female_shape.py), in the human's own clothes and hair. ?wfile= a human file with that shape.
+  const testHumanWoman = async (look: import("../../people/women").WomanLookResult) => {
+    const H = await import("../../human3d/human");
+    const file = new URLSearchParams(window.location.search).get("wfile") ?? H.HUMAN3D_FILE;
+    const hg: any = await loader.loadAsync(file);
+    const HAIR: Record<string, import("../../human3d/human").HairStyle> = { ponytail: "long", highPony: "long", shoulder: "long", locsLong: "curly", afro: "curly", curlyTop: "curly", bob: "side", setCurls: "curly", longTied: "long", locsLongW: "curly", bobW: "side" };
+    const her = look.heritage === "black" ? { african: 1 } : look.heritage === "eastAsian" ? { asian: 1 } : look.heritage === "mixed" ? { african: 0.5, caucasian: 0.5 } : { caucasian: 1 };
+    const p = H.makeHuman(THREE, SK, { ...hg, humanWhich: "player" }, animG, {
+      female: 1, height: look.woman === "w3" ? 1.51 : look.woman === "w2" ? 1.63 : 1.67, age: look.age, hair: HAIR[look.womanHair] ?? "long", heritage: her,
+      outfit: look.cloth === "polo" ? "tracksuit" : look.cloth === "suit" ? "coat" : "casual",
+      colours: { main: look.clothColours.top ?? "#2b4170", second: look.clothColours.trim ?? "#eef0f2", trousers: look.clothColours.trousers ?? "#161a24", shoes: look.clothColours.shoes ?? "#f2f2ef" },
+    }, { outline, castShadow: tier === "high" });
+    dressPerson3d(THREE, p, { skin: look.skin, hair: look.hairColour } as any);
+    return { person: p, face: null as any, update() {}, dispose() {} };
+  };
   // a woman (job U): her own body, hair, face and clothes, the same clips, walk and sit as everyone here
   const makeHer = async (id: string, look: import("../../people/women").WomanLookResult) => {
     const W3 = await import("../../people/women3d");
-    const w = await W3.makeWoman3d(THREE, SK, loader, animG, look, { outline, castShadow: tier === "high", detail: FI.FACE_DETAIL[tier] });
+    const w = PT?.women === "B" ? await testHumanWoman(look) : await W3.makeWoman3d(THREE, SK, loader, animG, look, { outline, castShadow: tier === "high", detail: FI.FACE_DETAIL[tier] });
     const p = w.person;
     relaxHands(THREE, p);
     addClips(THREE, p, footG);
@@ -560,13 +587,25 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       n.root.updateMatrixWorld(true);
       const hp = new THREE.Vector3(); (n.person.bones.Head ?? n.root).getWorldPosition(hp);
       const fw = new THREE.Vector3(); n.root.getWorldDirection(fw);
-      const a = Math.atan2(fw.x, fw.z) + (kind === "three" ? 0.7 : kind === "side" ? Math.PI / 2 : 0), head = kind === "head";
-      const d = head ? 0.72 : 1.55, fx = Math.sin(a), fz = Math.cos(a), hy = hp.y + 0.07;
-      held = kind ? { cam: [hp.x + fx * d, head ? hy : hy - 0.28, hp.z + fz * d], look: [hp.x, head ? hy - 0.02 : hy - 0.36, hp.z], fov: 40 } : null;
+      const a = Math.atan2(fw.x, fw.z) + (kind === "three" || kind === "walk" ? 0.7 : kind === "side" ? Math.PI / 2 : 0), head = kind === "head";
+      // full: the whole body, feet to crown (the women options sheet); walk: the same, three-quarter, while she walks
+      const full = kind === "full" || kind === "walk";
+      const d = head ? 0.72 : full ? 3.1 : 1.55, fx = Math.sin(a), fz = Math.cos(a), hy = hp.y + 0.07;
+      held = kind ? (full ? { cam: [hp.x + fx * d, hp.y * 0.55, hp.z + fz * d], look: [hp.x, hp.y * 0.5, hp.z], fov: 40 } : { cam: [hp.x + fx * d, head ? hy : hy - 0.28, hp.z + fz * d], look: [hp.x, head ? hy - 0.02 : hy - 0.36, hp.z], fov: 40 }) : null;
       heldWas = false;
       stepCam(0); area.render(scene, camera);
     };
     (window as any).__peopleShot = peopleShot;
+    // the women options test: the first person walks a straight line across the room (then __peopleShot("walk"))
+    // … and stands on the open floor at the door first (the bed is in front of her own spot)
+    (window as any).__peoplePlace = (i = 0) => { const n = npcs[i] ?? npcs[0]; you.root.visible = false; n.place(built.you.x, built.you.z, built.you.yaw); return true; };
+    (window as any).__peopleWalk = (i = 0) => {
+      const n = npcs[i] ?? npcs[0];
+      if (n.seated) return false;
+      const [x, z] = n.bodyXZ();
+      const fw = new THREE.Vector3(); n.root.getWorldDirection(fw);
+      return n.walkLine([[x + fw.x * 2.2, z + fw.z * 2.2]], undefined, { free: true });
+    };
     (window as any).__peopleTest = { npcs, THREE, darkSkin: (await import("../../style3d/toon/shader")).setToonDarkSkin, darkSkinDefault: ((D) => [D.sheen, D.edge, D.lift])((await import("../../style3d/toon/shader")).TOON_DARK_SKIN) };
     if (PT.shot) peopleShot(PT.shot);
   }

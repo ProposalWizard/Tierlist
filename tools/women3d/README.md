@@ -21,7 +21,7 @@ in a scratch folder. Blender 4 with `python3-numpy`.
 | Body | Who | Height in the game | Real height it stands for |
 |------|-----|-----|-----|
 | `w1` Woman | partner, sister, reporter, physio, most mums | 1.67 m | 1.65 m |
-| `w2` Fuller, older | mums from 44 (some), the canteen, nans, neighbours | 1.63 m | 1.60 m |
+| `w2` Fuller, older | mums from 44 (some), the canteen, nans, neighbours | 1.64 m | 1.61 m |
 | `w3` Girl | a young fan, 10 to 15 | 1.51 m | 1.48 m |
 
 The toon men are 1.83 m for a real 1.80 m, so every woman is at the same scale (RUL-3D-006).
@@ -31,22 +31,26 @@ joint moves with the skin, so a bone keeps its turn and every clip (walk, sit, t
 the gym poses) means the same on her. The bind matrices are rebuilt from the moved joints and checked
 against the source file's own rule before anything is written.
 
-How she is shaped (numbers in `BODIES`): everything below the neck scaled to her height; the torso by
-height (narrower shoulders and chest, a waist, hips kept full, a bust and a seat); arms and legs slimmer
-across the bone; hands and feet a size smaller with the soles kept on the ground; a slimmer neck; the
-head a touch smaller about the neck joint, with a narrower jaw, a shorter chin, a smaller nose and a
-softer brow. The skull above the ears is untouched.
+How she is shaped (the rebuild, 3 Dec 2026, `docs/plans/WOMEN_REBUILD.md`): the sizes come from MakeHuman's
+own female body (CC0), measured against its male body by `tools/human3d/female_shape.py` into
+`mh_measures.json` (torso width front and back by height, limb girths, hands, head, jaw). `BODIES` takes a
+share of each (`s`) and clamps it. Shoulders 0.84 to 0.88 of the man's, a waist (waist to hip 0.82, the man
+0.93), slimmer arms and legs, hands about 0.85, a longer, slimmer neck (the head lifted, `lift`), a smaller
+head with a narrower jaw and a shorter chin. `hipFlare` and `bust` exist but are 0: both pushed her own
+arms into her body in the hug and handshake clips (measured below). The skull above the ears is untouched.
 
 ## The hair
 
-12 styles on each body (36 files): bob, shoulder length, high ponytail, short set curls (hers), and
-tied back, bun, shoulder locs, locs tied up, afro, braids, twists, curls (the men's styles, rebuilt on
-her scalp). Bob and shoulder length are ONE hanging sheet (a cap, then a thick shell that falls straight,
-held off the head, neck and shoulders, open at the face): strands read as locs at phone size. The
+11 styles on each body (33 files). Hers: long hair tied back (`longTied`: a full top with a side part, hair
+framing the face, a low tie and a long tail), shoulder locs (`locsLongW`: a centre part, 52 locs), a bob
+with a fringe (`bobW`), a high ponytail, short set curls. The men's styles rebuilt on her scalp: bun, locs
+tied up, afro, braids, twists, curls. The rebuild retired bob, shoulder length, tied back and the men's
+shoulder locs (they read as a boy's crop or a helmet); `s_bob` and `s_shoulder` stay in the script for
+reference. A full build starts with an empty output folder, so a retired file never comes back. The
 collision surface reaches down to her shoulders (`HEAD_CUT_BELOW`, 10 cm under her collar). Every build
 prints `crossing 0`.
 
-## Measured (28 Nov 2026)
+## Measured (28 Nov 2026; the rebuild 3 Dec 2026 below)
 
 Arms into the body (`npx tsx tools/motionref/arm_clearance.mts --fps=10 --clips=… <bodies>`; the same tool
 on the man's own toon-p3 for comparison). "Upper arm IN" is a baseline every body has.
@@ -58,6 +62,17 @@ on the man's own toon-p3 for comparison). "Upper arm IN" is a baseline every bod
 | forearm or hand into the body | clear in every clip | clear in every clip | hug: 1.3 cm, 10% of frames | hug: 2.4 cm, 3% of frames |
 
 (The hug's upper arm goes 7 to 10 cm in on every body, the men's too: the clip itself.)
+
+After the rebuild (3 Dec 2026, same tool, 10 fps), forearm or hand into the body:
+
+| Clip | w1 | w2 | w3 |
+|------|----|----|----|
+| idle, walk, talk, nod, wave, handshake | clear | clear | clear |
+| sit_down | clear | 1.8 cm, 19% of frames (was clear) | clear |
+| hug | 1.6 cm, 20% (was clear) | clear (was 1.3 cm, 10%) | 8.4 cm, 10% (was 2.4 cm, 3%) |
+
+With a bust (2.2 cm) the w1 hug was 9 cm in 60% of frames, so the bust is 0. A real bust needs the hug and
+handshake clips retargeted for her (arms further out), not done.
 
 ## Credits
 

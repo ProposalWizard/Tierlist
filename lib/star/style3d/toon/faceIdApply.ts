@@ -74,7 +74,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
   u.uFiEye.value.set(f.eyeW * es, eyeUp, f.eyeLow * es, f.eyeTilt);
   u.uFiEye2.value.set(f.eyeGap, f.eyeDy, f.irisR * es, f.crease);
   u.uFiEye3.value.set(f.hood, f.socket, f.lash, f.underEye);
-  u.uFiEye4.value.set(f.eyeRound, f.eyeInner, 0, 0);
+  u.uFiEye4.value.set(f.eyeRound, f.eyeInner, f.lashFlick ?? 0, 0);
   u.uFiBrowA.value.set(browH, f.browT, f.browArch, f.browTilt);
   u.uFiBrowB.value.set(f.browLen, f.browGap, f.browTaper, f.browPeak);
   // (a toon head is about 1.3 times a real one: the lips drawn to its scale)
