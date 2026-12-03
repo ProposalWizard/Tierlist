@@ -1212,10 +1212,11 @@ export const ADMIN_GUIDES = {
       { group: "Switches", items: [
         ["Swerve trail: On / Off", "A faint white line behind a fast ball in the air, so a curl is easy to see."],
         ["Goal moment: On / Off", "On a goal: the posts glow, a word sits above the net (Curve Goal, Lob, Screamer, Tap-in or GOAL) and confetti falls."],
-        ["Shot camera: On / Off", "A hard shot at goal: a quick close-up behind the ball, a camera that chases it through the air, then a low camera behind the goal. It eases back after the result. Passes and shots wide do not trigger it. The match itself is not changed."],
+        ["Shot camera: On / Off", "A hard shot at goal: a quick close-up behind the ball, a camera that chases it through the air, then a low camera behind the goal. It eases back after the result. Passes and shots wide do not trigger it. A free kick uses a camera behind the taker instead of the chase. The match itself is not changed."],
+        ["Celebration close-up: On / Off", "After you score, the camera comes in on you while you celebrate, then eases back."],
       ] },
       { group: "Play it", items: [
-        ["Every kind / a kind", "Which chances to play. Penalties, free kicks, corners and throw-ins are left out."],
+        ["Every kind / a kind", "Which chances to play. Penalties, corners and throw-ins are left out; free kicks are in."],
         ["Next chance", "The next chance the match serves."],
         ["↺ Again", "The same chance again."],
         ["Drag, then let go", "Aim from the ball and let go, as in the game."],
@@ -1223,7 +1224,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing. The switches live on this page only and reset when you leave. This page puts \"Match view 3D\" on while it is open and puts your own choice back when you leave."],
     inGame: ["Nowhere yet. Both effects are off in the game until the team decides."],
-    dev: "app/star-mss-dev/page.tsx · lib/star/style3d/mss/ (flags.ts the switches, fx.ts the drawing, shotKind.ts the word, shotCam.ts the camera plan) · lib/star/style3d/engineView.ts (one hook, off unless a switch is on)",
+    dev: "app/star-mss-dev/page.tsx · lib/star/style3d/mss/ (flags.ts the switches, fx.ts the drawing, shotKind.ts the word, shotCam.ts the camera plan, celebCam.ts the celebration close-up) · lib/star/style3d/engineView.ts (one hook, off unless a switch is on)",
   },
   "/star-weather-dev": {
     title: "Weather and pitch",

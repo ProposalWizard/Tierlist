@@ -12,7 +12,7 @@ const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); };
 
 // 1. the switches
-check(!mssAny() && mssFlags().trail === MSS_OFF.trail && mssFlags().goal === MSS_OFF.goal && mssFlags().shotCam === MSS_OFF.shotCam, "all switches start off");
+check(!mssAny() && mssFlags().trail === MSS_OFF.trail && mssFlags().goal === MSS_OFF.goal && mssFlags().shotCam === MSS_OFF.shotCam && mssFlags().celebCam === MSS_OFF.celebCam, "all switches start off");
 setMssFlags({ goal: true });
 check(mssAny() && mssFlags().goal && !mssFlags().trail, "one switch on leaves the other off");
 setMssFlags(null);

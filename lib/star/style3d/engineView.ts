@@ -27,6 +27,7 @@ import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
 import { mssAny, mssFlags } from "./mss/flags";
 import { ShotCam } from "./mss/shotCam";
+import { CelebCam } from "./mss/celebCam";
 import { createMssFx, type MssFx } from "./mss/fx";
 /** Your celebration on the spot turns back towards the middle of your half (y metres out from the goal line). */
 const HALF_W_CELEB = 30;
@@ -441,6 +442,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   // Mini Soccer Star effects (./mss): built only when a test page turns a switch on; never in the live game
   let mss: MssFx | null = null;
   const mssShot = new ShotCam();
+  const mssCeleb = new CelebCam();
+  const mssHead = new THREE.Vector3();
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
   for (let i = 0; i < GOLD_POOL; i++) {
@@ -2056,7 +2059,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       // moment a new chance starts, and the stadium clips of the 2D camera are lifted while it shows
       if (mssFlags().shotCam) {
         const b0 = f.ball;
-        const p = mssShot.update({ t: f.t, dt, phase: f.phase, goalSide: f.goalSide, ball: b0 ? { x: b0.x, y: b0.y, z: b0.z, vx: b0.vx, vy: b0.vy, vz: b0.vz, live: b0.live } : null });
+        const p = mssShot.update({ t: f.t, dt, phase: f.phase, kind: f.kind, goalSide: f.goalSide, ball: b0 ? { x: b0.x, y: b0.y, z: b0.z, vx: b0.vx, vy: b0.vy, vz: b0.vz, live: b0.live } : null });
         if (p) {
           mssCamObj.position.set(p.pos[0], p.pos[1], p.pos[2]);
           mssCamObj.up.set(0, 1, 0);
@@ -2072,6 +2075,32 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           (window as unknown as { __mssShot?: unknown[] }).__mssShot = [...(((window as unknown as { __mssShot?: unknown[] }).__mssShot ?? []).slice(-40)), { t: +f.t.toFixed(2), shot: p.shot, w: +p.w.toFixed(2), phase: f.phase }]; // dev: what the shot camera showed
         }
       } else if (mssShot.active) mssShot.reset();
+      // Mini Soccer Star celebration close-up (./mss/celebCam.ts): after your goal the match camera comes in
+      // on his head along its own line of sight. Not while the shot camera is showing.
+      if (mssFlags().celebCam && !mssShot.active) {
+        const yb = f.celebrating ? bodies.get("you") : undefined;
+        const hb = yb?.p.bones.Head;
+        let head: [number, number, number] | null = null;
+        if (yb && yb.p.root.visible) {
+          if (hb) { yb.p.root.updateMatrixWorld(true); hb.getWorldPosition(mssHead); head = [mssHead.x, mssHead.y, mssHead.z]; }
+          else head = [yb.p.root.position.x, 1.7, yb.p.root.position.z];
+        }
+        const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, cam: [camera.position.x, camera.position.y, camera.position.z], head });
+        if (cp) {
+          mssCamObj.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
+          mssCamObj.up.set(0, 1, 0);
+          mssCamObj.lookAt(cp.look[0], cp.look[1], cp.look[2]);
+          camera.position.lerp(mssV.set(cp.pos[0], cp.pos[1], cp.pos[2]), cp.w);
+          camera.quaternion.slerp(mssCamObj.quaternion, cp.w);
+          camera.fov += (cp.fov - camera.fov) * cp.w;
+          camera.near = 0.1; camera.far = 700;
+          camera.updateProjectionMatrix();
+          camera.updateMatrixWorld();
+          arenaClip.constant = 1e6; seatClip.constant = 1e6;
+          lean *= 1 - cp.w;
+          (window as unknown as { __mssCeleb?: unknown[] }).__mssCeleb = [...(((window as unknown as { __mssCeleb?: unknown[] }).__mssCeleb ?? []).slice(-30)), { t: +f.t.toFixed(2), w: +cp.w.toFixed(2) }]; // dev: what the celebration close-up showed
+        }
+      } else if (mssCeleb.active && !mssFlags().celebCam) mssCeleb.reset();
       if ((window as unknown as { __ev3dDiag?: unknown }).__ev3dDiag) (window as unknown as { __ev3dProject?: unknown }).__ev3dProject = (x: number, y: number, z: number) => { tmpV.set(x - CX, z, y).project(camera); return { X: (tmpV.x * 0.5 + 0.5) * size.w, Y: (0.5 - tmpV.y * 0.5) * size.h }; };
       {
         // the rim light sits beyond the play, opposite the camera, low

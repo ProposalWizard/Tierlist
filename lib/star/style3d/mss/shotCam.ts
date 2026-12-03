@@ -22,6 +22,8 @@ export interface ShotCamIn {
   phase: string;
   ball: ShotCamBall | null;
   goalSide: "us" | "them" | null;
+  /** The chance's kind ("free_kick" gets the behind-the-taker camera). */
+  kind?: string;
 }
 export interface ShotCamPose {
   /** 0..1: how much of this camera to show over the match's own (1 = all of it). */
@@ -30,13 +32,15 @@ export interface ShotCamPose {
   look: [number, number, number];
   fov: number;
   /** Which shot: for a test and the frame meter. */
-  shot: "closeup" | "chase" | "goalend";
+  shot: "closeup" | "chase" | "wall" | "goalend";
 }
 
 /** A ball faster than this (m/s), on its way to the goal mouth, starts the film. */
 export const SHOT_MIN_SPEED = 13;
 /** The close-up cut (s). */
 export const CLOSEUP_S = 0.45;
+/** A free kick cuts to the close-up for less (s), then the behind-the-taker camera takes the ball over the wall. */
+export const FREE_KICK_CLOSEUP_S = 0.3;
 /** The chase camera hands over to the goal-end camera when the ball is this near the goal line (m). */
 export const GOALEND_AT_Y = 15;
 /** After the result is up, the goal-end camera stays this long (s), then eases back. */
@@ -67,6 +71,10 @@ export class ShotCam {
   private resultAt = -1;
   private outAt = -1;
   private slowT = 0;
+  private freeKick = false;
+  /** This shot's film has run: no second film until a new chance starts (the ball is still in flight after a save). */
+  private spent = false;
+  private sx = 0; private sy = 0;
   private last: ShotCamPose | null = null;
   // chase camera, smoothed
   private cx = 0; private cy = 0; private cz = 0;
@@ -75,19 +83,22 @@ export class ShotCam {
   /** True while the film is running (or easing out). */
   get active(): boolean { return this.on; }
 
-  reset(): void { this.on = false; this.resultAt = -1; this.outAt = -1; this.slowT = 0; this.last = null; }
+  reset(): void { this.spent = false; this.stop(); }
+
+  private stop(): void { this.on = false; this.resultAt = -1; this.outAt = -1; this.slowT = 0; this.freeKick = false; this.last = null; }
 
   /** One frame. Returns the camera to show over the match's own, or null. */
   update(i: ShotCamIn): ShotCamPose | null {
     const b = i.ball;
     const struck = i.phase === "flight" || i.phase === "result";
     if (!this.on) {
+      if (this.spent) { if (!struck) this.spent = false; return null; }
       if (i.phase === "flight" && isShot(b)) this.start(i, b!);
       else return null;
     }
     const age = i.t - this.t0;
     // a new chance, or nothing to follow: out at once, never in the way of play
-    if (!struck || age > MAX_S || (i.phase === "flight" && !b)) { this.reset(); return null; }
+    if (!struck || age > MAX_S || (i.phase === "flight" && !b)) { this.stop(); this.spent = struck; return null; }
     if (i.phase === "result" && this.resultAt < 0) this.resultAt = i.t;
     // the ball has stopped, or is coming back out (a save and a rebound): hand back to the match's camera
     if (b && age > CLOSEUP_S && this.outAt < 0) {
@@ -96,10 +107,11 @@ export class ShotCam {
     }
     if (this.resultAt >= 0 && this.outAt < 0 && i.t - this.resultAt >= HOLD_AFTER_RESULT_S) this.outAt = i.t;
     const w = this.outAt >= 0 ? clamp(1 - (i.t - this.outAt) / EASE_OUT_S, 0, 1) : 1;
-    if (w <= 0) { this.reset(); return null; }
+    if (w <= 0) { this.stop(); this.spent = true; return null; }
 
     let pose: ShotCamPose;
-    if (age < CLOSEUP_S && b) pose = this.closeup(b);
+    if (age < (this.freeKick ? FREE_KICK_CLOSEUP_S : CLOSEUP_S) && b) pose = this.closeup(b);
+    else if (this.freeKick && b && b.y > GOALEND_AT_Y && i.phase === "flight") pose = this.wall(b);
     else if (b && b.y > GOALEND_AT_Y && i.phase === "flight") pose = this.chase(i, b);
     else pose = this.goalEnd(b ?? (this.last ? null : null));
     pose.w = w;
@@ -111,6 +123,7 @@ export class ShotCam {
     this.on = true; this.t0 = i.t; this.resultAt = -1; this.outAt = -1; this.slowT = 0;
     const sp = Math.hypot(b.vx, b.vy) || 1;
     this.dirX = b.vx / sp; this.dirZ = b.vy / sp;
+    this.freeKick = i.kind === "free_kick"; this.sx = b.x; this.sy = b.y;
     this.cx = b.x - CX - this.dirX * 4; this.cy = 2; this.cz = b.y - this.dirZ * 4;
   }
 
@@ -122,6 +135,22 @@ export class ShotCam {
       w: 1, shot: "closeup", fov: 52,
       pos: [b.x - CX - dx * 1.7, Math.max(0, b.z) + 0.55, b.y - dz * 1.7],
       look: [b.x - CX + dx * 9, Math.max(0, b.z) + 0.9, b.y + dz * 9],
+    };
+  }
+
+  /**
+   * A free kick: behind the taker, low, the goal ahead. The camera stays put, so the ball rises over
+   * the wall in view and the goal-end camera takes over as it drops in.
+   */
+  private wall(b: ShotCamBall): ShotCamPose {
+    const gx = CX - this.sx, gz = -this.sy;
+    const len = Math.hypot(gx, gz) || 1;
+    const dx = gx / len, dz = gz / len;
+    const bx = b.x - CX, by = Math.max(0, b.z), bz = b.y;
+    return {
+      w: 1, shot: "wall", fov: 46,
+      pos: [this.sx - CX - dx * 3, 1.35, this.sy - dz * 3],
+      look: [bx * 0.6, by * 0.6 + 1.1 * 0.4, bz * 0.6],
     };
   }
 

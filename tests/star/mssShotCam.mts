@@ -98,6 +98,35 @@ check(cam.active, "still on as the ball arrives");
   check(q2 === null, "a ball coming back out ends it");
 }
 
+// a free kick: the close-up is shorter, then the camera behind the taker, then the goal-end camera
+{
+  const fk = new ShotCam(); let tt = 0; const seenFk: string[] = []; let bb = ball({ x: 30, y: 24, vx: 4, vy: -22, vz: 5 });
+  for (let n = 0; n < 120 && bb.y > 0.5; n++) {
+    bb = { ...bb, x: bb.x + bb.vx * dt, y: bb.y + bb.vy * dt, z: Math.max(0.3, bb.z + 0.6 * Math.sin(n / 14)) };
+    const pz = fk.update({ t: tt, dt, phase: "flight", kind: "free_kick", ball: bb, goalSide: null });
+    tt += dt;
+    if (pz && seenFk[seenFk.length - 1] !== pz.shot) seenFk.push(pz.shot);
+    if (pz && ![...pz.pos, ...pz.look, pz.fov].every(Number.isFinite)) problems.push("free kick: NaN in a pose");
+  }
+  check(seenFk.join(">") === "closeup>wall>goalend", `a free kick: close-up, behind the taker, goal-end (${seenFk.join(">")})`);
+}
+
+// one shot, one film: a rebound in the same flight does not start it again; a new chance can
+{
+  const c10 = new ShotCam(); let tt = 0;
+  c10.update({ t: tt, dt, phase: "flight", ball: ball({ y: 12 }), goalSide: null });
+  tt += 1;
+  c10.update({ t: tt, dt, phase: "flight", ball: ball({ y: 6, vy: 9 }), goalSide: null }); // comes back out: ends
+  tt += EASE_OUT_S + 0.2;
+  c10.update({ t: tt, dt, phase: "flight", ball: ball({ y: 5, vy: 9 }), goalSide: null });
+  tt += 0.2;
+  check(c10.update({ t: tt, dt, phase: "flight", ball: ball({ y: 30 }), goalSide: null }) === null, "no second film in the same flight");
+  tt += 0.2;
+  c10.update({ t: tt, dt, phase: "aim", ball: ball({ vy: 0 }), goalSide: null });
+  tt += 0.2;
+  check(c10.update({ t: tt, dt, phase: "flight", ball: ball({ y: 30 }), goalSide: null }) !== null, "a new chance can have its own film");
+}
+
 // 3. never in the way of play
 {
   const c5 = new ShotCam();
