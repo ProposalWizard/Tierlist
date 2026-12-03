@@ -19,9 +19,15 @@ export interface MssFlags {
   kickScreen: boolean;
   /** After the strike the ball's flight plays slower, so the curl can be seen. */
   flightSlow: boolean;
+  /** A shot arcs higher and bends further than the engine's ball (drawn only; results unchanged). */
+  flightShape: boolean;
+  /** The keeper's dive is snappier and throws him off the ground, flat out. */
+  keeperFx: boolean;
+  /** On the kick screen the man closing you down keeps coming, in slow motion. */
+  pressSlow: boolean;
 }
 
-export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false };
+export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false };
 
 let flags: MssFlags = { ...MSS_OFF };
 
@@ -34,4 +40,4 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 }
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
-export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow;
+export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow;

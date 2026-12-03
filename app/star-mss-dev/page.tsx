@@ -18,6 +18,7 @@ import Match3DLayer from "@/components/star/Match3DLayer";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Btn, Pill, Note } from "@/components/admin/broadcast/BroadcastPage";
 import type { Scenario } from "@/lib/star/canvasEngine";
+import { loadPlaySettings, sanitizePlaySettings } from "@/lib/star/playArea";
 import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
 import { setVisitSalt } from "@/lib/star/chanceMaker";
 import { setMssFlags } from "@/lib/star/style3d/mss/flags";
@@ -35,6 +36,9 @@ export default function MssDev() {
   const [celebCam, setCelebCam] = useState(true);
   const [kickScreen, setKickScreen] = useState(true);
   const [flightSlow, setFlightSlow] = useState(true);
+  const [flightShape, setFlightShape] = useState(true);
+  const [keeperFx, setKeeperFx] = useState(true);
+  const [pressSlow, setPressSlow] = useState(true);
   const [pool, setPool] = useState<ServedChance[]>([]);
   const [kind, setKind] = useState<string>("all");
   const [at, setAt] = useState(0);
@@ -42,7 +46,7 @@ export default function MssDev() {
   const [log, setLog] = useState<string[]>([]);
 
   // The switches are this page's only; leaving clears them.
-  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow]);
+  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow]);
   useEffect(() => () => setMssFlags(null), []);
 
   // 3D on while here, the phone's own choice back after.
@@ -65,6 +69,8 @@ export default function MssDev() {
   const chance = list.length ? list[at % list.length] : null;
   const openOn = useMemo(() => () => copy((chance ?? pool[0]).sc), [chance, pool]);
   const key = `${kind}-${at}-${run}`;
+  // a defender closes you down while you aim (this page only), so he can arrive on the kick screen
+  const mssSettings = useMemo(() => sanitizePlaySettings({ ...loadPlaySettings(), pressure: "full" }), []);
 
   return (
     <BroadcastPage title="Mini Soccer Star look" sub="Test area: the real match in 3D with the effects from the Mini Soccer Star clips. Off in the game." width={1100}>
@@ -72,6 +78,9 @@ export default function MssDev() {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} data-mss-switches>
         <Pill on={kickScreen} onClick={() => setKickScreen((v) => !v)}>Kick screen: {kickScreen ? "On" : "Off"}</Pill>
         <Pill on={flightSlow} onClick={() => setFlightSlow((v) => !v)}>Slow flight: {flightSlow ? "On" : "Off"}</Pill>
+        <Pill on={flightShape} onClick={() => setFlightShape((v) => !v)}>Ball arc and bend: {flightShape ? "On" : "Off"}</Pill>
+        <Pill on={keeperFx} onClick={() => setKeeperFx((v) => !v)}>Keeper dive: {keeperFx ? "On" : "Off"}</Pill>
+        <Pill on={pressSlow} onClick={() => setPressSlow((v) => !v)}>Defender closes in (slow): {pressSlow ? "On" : "Off"}</Pill>
         <Pill on={trail} onClick={() => setTrail((v) => !v)}>Swerve trail: {trail ? "On" : "Off"}</Pill>
         <Pill on={goal} onClick={() => setGoal((v) => !v)}>Goal moment: {goal ? "On" : "Off"}</Pill>
         <Pill on={shotCam} onClick={() => setShotCam((v) => !v)}>Flight camera: {shotCam ? "On" : "Off"}</Pill>
@@ -92,7 +101,7 @@ export default function MssDev() {
           </div>
           {chance && (
             <Match3DLayer key={`3d-${key}`}>
-              <EnginePlay key={key} seed={11} openOn={openOn}
+              <EnginePlay key={key} seed={11} openOn={openOn} settings={mssSettings}
                 onChanceResolved={(r) => setLog((l) => [`${KIND(r.kind)}: ${r.outcome}`, ...l].slice(0, 10))} />
             </Match3DLayer>
           )}

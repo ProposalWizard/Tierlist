@@ -15,6 +15,7 @@ import type { EngineFrame } from "../../engineFrame";
 import { CX, GOAL_H, GOAL_W, HALF_LEN } from "../../pitch";
 import { mssFlags } from "./flags";
 import { shotWord, type PathPoint } from "./shotKind";
+import { FlightShape } from "./flightShape";
 
 const TRAIL_POOL = 110;
 /** How far back along the path the trail reaches (s). */
@@ -68,6 +69,7 @@ export function createMssFx(THREE: any, root: any): MssFx {
     const s = new THREE.Sprite(trailMat.clone()); s.visible = false; s.renderOrder = 6; root.add(s); trail.push(s); owned.push(s.material);
   }
   const hist: PathPoint[] = [];
+  const histShape = new FlightShape();
 
   // ── the goal moment ──
   const group = new THREE.Group(); group.visible = false; root.add(group);
@@ -143,7 +145,8 @@ export function createMssFx(THREE: any, root: any): MssFx {
       nowT = f.t;
       const b = f.ball;
       if (b && b.live) {
-        hist.push({ x: b.x, y: b.y, z: b.z, t: f.t });
+        const d = flags.flightShape ? histShape.shape(b, f.phase) ?? b : b; // the trail follows the drawn ball
+        hist.push({ x: d.x, y: d.y, z: d.z, t: f.t });
         while (hist.length > 2 && f.t - hist[0].t > HISTORY_SECONDS) hist.shift();
       } else if (!b) hist.length = 0;
       if (flags.trail) placeTrail(f); else for (const s of trail) s.visible = false;

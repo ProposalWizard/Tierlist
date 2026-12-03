@@ -1211,7 +1211,10 @@ export const ADMIN_GUIDES = {
     buttons: [
       { group: "Switches", items: [
         ["Kick screen: On / Off", "The \"where do you strike it\" screen shows the 3D pitch from the ball, looking down the way you aimed: the goal, keeper and stands past the ball. Off: the old sky picture."],
-        ["Slow flight: On / Off", "After the strike the ball travels slower, so a curl can be seen."],
+        ["Slow flight: On / Off", "After the strike the ball travels a little slower (85% speed), so a curl can be seen."],
+        ["Ball arc and bend: On / Off", "A shot arcs higher and bends further than a real ball, so the curve reads at a glance. Only the picture changes: the ball comes back onto its real path at the goal line, so every save and goal is the same."],
+        ["Keeper dive: On / Off", "The keeper lunges faster and every dive throws him off the ground, flat out. Where he goes and whether he saves is unchanged."],
+        ["Defender closes in (slow): On / Off", "While you choose where to hit the ball, the man closing you down keeps coming, in slow motion. If he gets to you before you strike, the chance is lost (tackled or fouled). This page turns defender pressure on."],
         ["Swerve trail: On / Off", "A white line stays in the air behind a fast ball, so a curl is easy to see."],
         ["Goal moment: On / Off", "On a goal: the posts glow, a word sits above the net (Curve Goal, Lob, Screamer, Tap-in or GOAL) and confetti falls."],
         ["Flight camera: On / Off", "After a hard shot at goal the camera stays on your side, behind and above the ball, and follows it forward. It eases back after the result. Passes and shots wide do not trigger it. The match itself is not changed."],

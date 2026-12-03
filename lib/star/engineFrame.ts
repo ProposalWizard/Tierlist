@@ -228,6 +228,8 @@ export interface EngineFrameObserver {
   flightRate?: number;
   /** Your goal is followed by the run to the corner and your celebration even in a single chance (the Mini Soccer Star test page). In the game it only runs in a full match with the celebrations setting on. */
   celebrate?: boolean;
+  /** While you choose where to hit the ball, the man closing you down keeps coming at this share of real speed (0..1; the Mini Soccer Star test page). In the game the match holds still on that screen. */
+  pressSlow?: number;
 }
 
 export const EngineFrameContext = createContext<EngineFrameObserver | null>(null);

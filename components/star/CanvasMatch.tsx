@@ -7396,6 +7396,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // stepCommitted.
       if (phaseRef.current === "aim" && aimCommitRef.current !== null) {
         stepCommitted(dt);
+      } else if (phaseRef.current === "contact" && aimCommitRef.current !== null && frameObsRef.current?.pressSlow) {
+        // Mini Soccer Star test page: on the "where do you strike it" screen the man closing you down keeps coming, in slow motion
+        stepCommitted(dt * frameObsRef.current.pressSlow);
       }
 
       // ── The run-up (lib/star/penaltyRunup.ts) ──

@@ -241,14 +241,15 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
   // Mini Soccer Star kick screen and slow flight (./mss flags: test pages only, off in the game)
   const mf = mssFlags();
   const strike3d = on && status === "ready" && mf.kickScreen;
-  const flightRate = on && status === "ready" && mf.flightSlow ? 0.55 : undefined;
+  const flightRate = on && status === "ready" && mf.flightSlow ? 0.85 : undefined;
   const celebrate = on && status === "ready" && mf.celebCam;
+  const pressSlow = on && status === "ready" && mf.pressSlow ? 0.28 : undefined;
   const obs = useMemo<EngineFrameObserver>(() => ({
     hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
-    strike3d, flightRate, celebrate,
+    strike3d, flightRate, celebrate, pressSlow,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightRate, celebrate]);
+  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightRate, celebrate, pressSlow]);
 
   return (
     <div className="relative" data-career-3d={on ? status : "2d"}>

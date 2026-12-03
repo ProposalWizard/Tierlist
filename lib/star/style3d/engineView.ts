@@ -28,6 +28,7 @@ import { CX } from "../pitch";
 import { mssAny, mssFlags } from "./mss/flags";
 import { ShotCam } from "./mss/shotCam";
 import { CelebCam } from "./mss/celebCam";
+import { FlightShape } from "./mss/flightShape";
 import { createMssFx, type MssFx } from "./mss/fx";
 /** Your celebration on the spot turns back towards the middle of your half (y metres out from the goal line). */
 const HALF_W_CELEB = 30;
@@ -443,6 +444,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   let mss: MssFx | null = null;
   const mssShot = new ShotCam();
   const mssCeleb = new CelebCam();
+  const mssFlight = new FlightShape();
   const mssHead = new THREE.Vector3();
   let mssAim: { from: { x: number; y: number }; to: { x: number; y: number } } | null = null;
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
@@ -1037,13 +1039,17 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           // follow the 2D lunge, but never faster than a real dive
           const target = k.saveLunge >= 0.985 ? reach : launch + Math.min(1, k.saveLunge) * (reach - launch);
           a.timeScale = 0;
-          if (target > a.time) a.time = Math.min(target, a.time + dt * MO.diveCatchUp);
+          if (target > a.time) a.time = Math.min(target, a.time + dt * MO.diveCatchUp * (mssFlags().keeperFx ? 1.9 : 1)); // Mini Soccer Star: a snappier lunge
           if (k.saveLunge >= 0.985 && a.time >= reach - 1e-3) b.dive.full = true;
         }
         if (b.dive.full) a.timeScale = 1;
         if (k.saveKind === "high" || k.saveKind === "fingertip") {
           const s = Math.max(0, Math.min(1, (a.time - launch) / (land - launch)));
-          lift = (clip.endsWith("_high") ? 0.3 : 0.55) * Math.sin(s * Math.PI);
+          lift = (clip.endsWith("_high") ? 0.3 : 0.55) * Math.sin(s * Math.PI) * (mssFlags().keeperFx ? 1.5 : 1);
+        } else if (mssFlags().keeperFx) {
+          // Mini Soccer Star: every dive throws him off the ground, flat out, not only the high ones
+          const s = Math.max(0, Math.min(1, (a.time - launch) / (land - launch)));
+          lift = 0.28 * Math.sin(s * Math.PI);
         }
         // a new chance: he gets up now (the clip's own get-up), not a slide from lying to standing
         if (!diving && k.saveLunge === 0 && k.saveKind === null) {
@@ -2188,7 +2194,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         // New camera: the ball at the men's own scale (0.22 m × the men's size: true proportions)
         const bs = SIZE3D.ball; // real size with every camera (was up to 2x on New, the style's 1.7-2.0 x 0.85 on Old)
         ball.scale.setScalar(bs);
-        const v = ballV.set(fb0.x - CX, Math.max(0, fb0.z) + BALL_R * bs, fb0.y);
+        const mshape = mssFlags().flightShape ? mssFlight.shape(fb0, f.phase) : null; // Mini Soccer Star arc and bend: drawn only
+        const v = ballV.set((mshape ? mshape.x : fb0.x) - CX, Math.max(0, mshape ? mshape.z : fb0.z) + BALL_R * bs, mshape ? mshape.y : fb0.y);
         // Caught (Leo's keeper catches): the ball between his hands, wherever his dive or get-up has them.
         const kb = f.keeperHolds ? bodies.get("keeper") : undefined;
         const lh = kb?.p.bones.LeftHand, rh = kb?.p.bones.RightHand;
