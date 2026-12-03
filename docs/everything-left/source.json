@@ -3527,6 +3527,62 @@
     "state": "unknown",
     "check": "Open Tenable on the live site.",
     "was": "Q13"
+   },
+   {
+    "name": "Shop Drip rows: the picture is too big",
+    "what": "Seen in Shop, Drip, the level list: the cap picture in each row is huge and squeezes the words into a thin column. Boots, Cars and Homes rows look fine.",
+    "state": "unknown",
+    "check": "Open Shop, Drip and scroll the levels on a phone.",
+    "was": "Q14"
+   },
+   {
+    "name": "Eye button does nothing in the club gym",
+    "what": "Seen in the 3D gym: the eye button turned yellow but the view stayed behind the player. In the casino the same button did switch to first person.",
+    "state": "unknown",
+    "check": "Press the eye button in the gym and in the casino.",
+    "was": "Q15"
+   },
+   {
+    "name": "Photo face on the Star Pass track",
+    "what": "Seen on Star Pass: the marker for your player is a photo-style face. The decided rule is drawn faces everywhere.",
+    "state": "unknown",
+    "check": "Open Star Pass and look at your marker.",
+    "was": "Q16"
+   },
+   {
+    "name": "Share card is cut off on a phone",
+    "what": "Seen after retiring: the share card is wider than the phone screen, so the name and numbers are cut off on both sides.",
+    "state": "unknown",
+    "check": "Retire a player and open the share picture on a phone.",
+    "was": "Q17"
+   },
+   {
+    "name": "3D signing: your head covers the manager",
+    "what": "Seen in the 3D signing held upright: the back of your player fills the left half and hides part of the manager.",
+    "state": "unknown",
+    "check": "Play the signing on a phone held upright.",
+    "was": "Q18"
+   },
+   {
+    "name": "Player maker says Step 1 of 2 twice",
+    "what": "Seen in the player maker: the first screen says Step 1 of 2, your details. The second says Step 1 of 2, your style. Both say step 1.",
+    "state": "unknown",
+    "check": "Make a new player and read the step line on each screen.",
+    "was": "Q19"
+   },
+   {
+    "name": "League table shows through the bottom bar",
+    "what": "Seen on the League page: the bottom bar is see-through, so rows 19 and 20 of the table show through the buttons.",
+    "state": "unknown",
+    "check": "Open the League table and scroll to the bottom on a phone.",
+    "was": "Q20"
+   },
+   {
+    "name": "Casino: slow-3D notice says flat, room is 3D",
+    "what": "Seen once: the 3D is running slowly notice said the casino shows its flat version, but the casino opened as a 3D room. Your player wore a hoodie and cap, not your kit.",
+    "state": "unknown",
+    "check": "Open the casino on a slow phone.",
+    "was": "Q21"
    }
   ]
  }

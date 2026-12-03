@@ -10,7 +10,7 @@
  * list.json: { "intro": "text", "groups": [ { "key": "A", "title": "…", "note": "…",
  *              "items": [ { "id": "A1", "name": "…", "what": "…", "state": "…", "where": "…" } ] } ] }
  * Message ids are kept beside the list in <list>.posted.json, so a second run
- * EDITS what is there and only posts what is new. Nothing is ever deleted.
+ * EDITS what is there and only posts what is new. A message is removed only when its item has left the list.
  * Token: DISCORD_BOT_TOKEN, or none in a cloud session (the proxy adds it).
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -74,6 +74,14 @@ for (const g of list.groups) {
 }
 console.log(`${jobs.length} messages (${list.groups.length} groups, ${list.groups.reduce((n, g) => n + g.items.length, 0)} items)${APPLY ? "" : "  — LOOK ONLY, add --apply"}`);
 
+// An item taken off the list (or moved to another group) has its old message removed.
+const live = new Set(jobs.map((j) => j.key)); let gone = 0;
+for (const k of Object.keys(posted)) if (!live.has(k)) {
+  if (!APPLY) { console.log("would remove", k); continue; }
+  await api("DELETE", `/channels/${CHANNEL}/messages/${posted[k].id}`).catch((e) => console.log("remove failed", k, String(e).slice(0, 80)));
+  delete posted[k]; gone++; writeFileSync(postedFile, JSON.stringify(posted, null, 1));
+}
+if (gone) console.log("removed", gone);
 let made = 0, edited = 0, same = 0;
 for (const j of jobs) {
   const was = posted[j.key];
