@@ -68,9 +68,9 @@ export function buildRoadNet(R: Route, roads: RoadLike[] = [], opts: { carHalf?:
     const ring: number[] = [];
     for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2; ring.push(I.x + Math.sin(a) * mid, I.z + Math.cos(a) * mid); }
     lines.push({ pts: ring, w: half * 2, kind: "ring", main: true });
-    const rs = R.pts.find((p) => p.kind === "roundabout");
-    if (rs) for (const a of [Math.PI / 2, -Math.PI / 2]) {
-      const dx = Math.sin(rs.h + a), dz = Math.cos(rs.h + a);
+    // its other roads (towns v2: straight over, or right with the road straight on free; ./route.ts arms)
+    for (const ha of R.arms ?? []) {
+      const dx = Math.sin(ha), dz = Math.cos(ha);
       const arm: number[] = [];
       for (let d = mid; d <= I.ringOuter + 38; d += 3) arm.push(I.x + dx * d, I.z + dz * d);
       lines.push({ pts: arm, w: ROAD_HALF * 2, kind: "arm", main: true });

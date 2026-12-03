@@ -21,6 +21,7 @@
  * number, your team-mates' names, your wage (a speed camera's fine). Saved: only an event's small effect
  * (lib/star/drive3d/events.ts, through dilemmas.ts applyEffects). The calls change nothing yet.
  */
+import type { Quality3d } from "@/lib/star/three3d/quality";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import type { CareerState } from "@/lib/star/types";
@@ -93,6 +94,10 @@ export interface DriveToTrainingProps {
   startAt?: MapPlaceId;
   /** Test page: no fog of war on the map (?fog=0). */
   noFog?: boolean;
+  /** The test page only: open the drive at this 3D quality (?q=), not the device's own setting. */
+  quality?: Quality3d;
+  /** The test page only (?upkeep=0..4): how well kept the streets are, in place of the career's own (lib/star/drive3d/upkeep.ts). */
+  upkeep?: number;
 }
 
 /**
@@ -113,7 +118,7 @@ export function storyWantsAt(career: CareerState): MapPlaceId | null {
   return null;
 }
 
-export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip, onHighStreet, storyBeat, openMap, startAt, noFog }: DriveToTrainingProps) {
+export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip, onHighStreet, storyBeat, openMap, startAt, noFog, quality, upkeep }: DriveToTrainingProps) {
   // free driving (you steer, the mini-map) unless this device asked for the guided drive (careerFlag.ts)
   const [free] = useState(() => freeDriveOn());
   const dirty = useRef(false);
@@ -199,6 +204,9 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
     // the world map's area: the club's size and division (lib/star/neighbourhood/areaTypes.ts); the same map every drive
     area: mapForCareer(career).area,
     mapSeed: mapForCareer(career).seed,
+    // how well kept your town's streets are (towns v2: lib/star/drive3d/upkeep.ts): up with the club
+    upkeep: upkeep ?? mapForCareer(career).upkeep,
+    ...(quality ? { quality } : {}),
   });
   const inOpts = useMemo(() => ({ ...driveOpts("in"), free: freeOf("home") }), []); // eslint-disable-line react-hooks/exhaustive-deps
   // free driving home: the same scene (the map is laid along the drive in), your car on the compound road
@@ -238,7 +246,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
     return {
       ...driveOpts("in"), seed: driveSeed(career.season, career.week, dress.day, "back"),
       names: { mate: dress.mate, mate2: dress.mate2, car: DRIVE_CARS[dress.car].name.toLowerCase(), club: visitTown.club },
-      kit: { shirt: k.shirt, trim: k.trim }, area: visitTown.area, mapSeed: visitTown.seed,
+      kit: { shirt: k.shirt, trim: k.trim }, area: visitTown.area, mapSeed: visitTown.seed, upkeep: visitTown.up,
       free: freeOf(from ?? "home", visit),
     };
   }, [visit, from, stage === "visit"]); // eslint-disable-line react-hooks/exhaustive-deps

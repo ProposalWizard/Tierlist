@@ -17,6 +17,7 @@
  *   ?at=<place key>: you start in your car at that place's bay (kart-track, m-po-2-studio, m-hotel …).
  *   ?map=1: the full map opens as the drive starts.
  */
+import type { Quality3d } from "@/lib/star/three3d/quality";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DriveToTraining, { type StoryBeatAt } from "@/components/star/DriveToTraining";
 import Street3D from "@/components/star/Street3D";
@@ -46,6 +47,12 @@ export interface CareerDriveFlags {
   /** TOWNS (3 Dec 2026): ?move=1 you have just signed for Aston Villa (moving day plays) · ?towns=3 a career that has
    *  lived in three towns · ?fog=0 no fog of war. */
   move?: boolean; towns?: number; fog?: boolean;
+  /** ?q=low|medium|high: the drive's 3D quality (else the device's own setting, which is Low on a machine with no graphics card). */
+  q?: Quality3d;
+  /** ?upkeep=0..4: how well kept the streets are (towns v2: lib/star/drive3d/upkeep.ts), in place of the career's own. */
+  upkeep?: number;
+  /** ?club=: the made-up career plays for this club (its own town: towns v2). */
+  club?: string;
 }
 
 /** The made-up career for the flags above. */
@@ -59,7 +66,7 @@ function careerFor(f: CareerDriveFlags): CareerState {
     const yes = o && autoBeat(o.career, PUNDIT, "po-1-offer", { rng: mulberry32(7), pick: () => 0 });
     if (yes) c = yes.career;
   } else {
-    const player = { firstName: "Test", lastName: "Driver", age: 18, skinTone: "light", club: "Arsenal", clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as StarPlayer;
+    const player = { firstName: "Test", lastName: "Driver", age: 18, skinTone: "light", club: f.club || "Arsenal", clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as StarPlayer;
     c = { ...makeInitialCareer(player, [...PREMIER_LEAGUE_CLUBS]), unlocks: undefined } as CareerState;
   }
   // towns: a career that has lived in several, and / or one that has just signed for a new club
@@ -114,7 +121,7 @@ export default function CareerDrive({ start: start0, flags = {} }: { start: "in"
   if (at === "highstreet") return <Street3D career={career} arrive="gate" onBack={() => setAt("the garden (Back from the street)")} onDoor={(id) => setAt(`the ${id} (the career opens it)`)} />;
   if (at) return <div data-career-went style={{ position: "fixed", inset: 0, display: "grid", placeItems: "center", background: "#0b0d12", color: "#fff", fontWeight: 900, fontSize: 20, textAlign: "center", padding: 24 }}>The career opens: {at}</div>;
   return (
-    <DriveToTraining key={start} career={career} start={flags.at ? "back" : start} startAt={flags.at ?? undefined} openMap={flags.map} onCareer={setCareer} noFog={flags.fog === false}
+    <DriveToTraining key={start} career={career} start={flags.at ? "back" : start} startAt={flags.at ?? undefined} openMap={flags.map} onCareer={setCareer} noFog={flags.fog === false} quality={flags.q} upkeep={flags.upkeep}
       onGym={() => setAt("gym")} onBack={() => setAt("the training page")}
       onFork={(f) => setAt(f === "home" ? "the garden" : f === "casino" ? "the casino" : "the shop")}
       onHighStreet={() => setAt("highstreet")}

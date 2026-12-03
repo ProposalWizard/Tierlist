@@ -129,7 +129,8 @@ export function mapPlaces(R: Route, net: RoadNet, o: MapPlaceOpts = {}): MapPlac
   // (a place that has ended still holds its spot: it is on the board until it has been seen to leave)
   const clear = (x: number, z: number) => out.every((p) => Math.hypot(p.x - x, p.z - z) >= BAY_APART);
   // your house: the kerb by your gate (the first house on the left)
-  { const p = offsetAt(R, GATE_S - 3, LANE); add("home", p.x, p.z, p.h); }
+  // (towns v2: its front door on the 3D map in the club's colour, as the drive paints it)
+  { const p = offsetAt(R, GATE_S - 3, LANE); add("home", p.x, p.z, p.h, o.kit && R.town != null ? { accent: { main: PLACE_DEF_BY_ID.get("home")!.colour, trim: o.kit.shirt } } : {}); }
   // the training ground: the left kerb of the compound road, just before its way in
   { const p = offsetAt(R, R.gateS - COMPOUND_BAY_BEFORE, kerb); add("compound", p.x, p.z, p.h, o.kit ? { accent: { main: o.kit.shirt, trim: o.kit.trim } } : {}); }
   // the high street: the kerb nearest the shops (or the middle of the road out of the roundabout)
@@ -141,14 +142,18 @@ export function mapPlaces(R: Route, net: RoadNet, o: MapPlaceOpts = {}): MapPlac
       let best = Infinity;
       for (const p of R.pts) { if (p.kind !== "link" && p.kind !== "lane") continue; const d = Math.hypot(p.x - cx, p.z - cz); if (d < best) { best = d; s = p.s; } }
     }
-    const p = offsetAt(R, s, kerb); add("highstreet", p.x, p.z, p.h);
+    // a town of its own (towns v2) has its shops on the left or the right of the road, from its seed
+    const right = R.town != null && (hash(`hs${R.town}`) & 1) === 1;
+    const p = offsetAt(R, s, right ? -kerb : kerb); add("highstreet", p.x, p.z, right ? p.h + Math.PI : p.h);
   }
-  // the roundabout's other two roads: the stadium on the first, the casino on the second (worldMap.ts places)
+  // the roundabout's other two roads: the stadium on the first, the casino on the second (worldMap.ts places);
+  // a town of its own (towns v2, ./route.ts townPieces) picks which is which from its seed
   {
-    const I = R.island, rs = R.pts.find((p) => p.kind === "roundabout");
-    if (rs) [Math.PI / 2, -Math.PI / 2].forEach((a, i) => {
-      const hh = rs.h + a, d = I.ringOuter + 31;
-      const id = i === 0 ? "stadium" : "casino";
+    const I = R.island;
+    const swap = R.town != null && (hash(`arms${R.town}`) & 1) === 1;
+    (R.arms ?? []).forEach((hh, i) => {
+      const d = I.ringOuter + 31;
+      const id = (i === 0) !== swap ? "stadium" : "casino";
       if (id === "casino" && o.noCasino) return;
       // on the left of the road as you drive out to it
       add(id, I.x + Math.sin(hh) * d + Math.cos(hh) * LANE, I.z + Math.cos(hh) * d - Math.sin(hh) * LANE, hh);

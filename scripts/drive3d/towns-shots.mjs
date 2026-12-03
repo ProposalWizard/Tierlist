@@ -171,6 +171,48 @@ try {
     await ready(); await pg.waitForTimeout(2500);
     await shot("15-back-home");
   }
+
+  // ── TOWNS v2 (docs/plans/towns-v2/) ──
+  const v2 = path.resolve(opt("v2out", "docs/plans/towns-v2"));
+  fs.mkdirSync(v2, { recursive: true });
+  const tmp = (n) => path.join(dir, `${n}.png`);
+  const stack = (names, to, scale = 2) => {
+    const f = path.join(v2, `${to}.png`);
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...names.flatMap((n) => ["-i", tmp(n)]), "-filter_complex", `${names.map((_, i) => `[${i}]`).join("")}hstack=inputs=${names.length},scale=iw/${scale}:ih/${scale}`, f]);
+    webp(f); log("shot", to);
+  };
+  const cam = async (n) => { for (let i = 0; i < n; i++) { await pg.keyboard.press("KeyC"); await pg.waitForTimeout(500); } };
+
+  if (want("upkeep")) {
+    // the same street at the four steps: your street from your gate, and the high street from its bay
+    for (const [where, q] of [["street", ""], ["highstreet", "&at=highstreet"]]) {
+      const names = [];
+      for (const u of [0, 1, 2, 3]) {
+        await open(`&fog=0&upkeep=${u}${q}`); await ready(); await pg.waitForTimeout(3500);
+        await cam(2); await pg.waitForTimeout(1200);
+        const n = `up-${where}-${u}`; await pg.screenshot({ path: tmp(n) }); names.push(n);
+        log("upkeep", where, u, JSON.stringify(await pg.evaluate(() => window.__drive?.stats?.())));
+        if (u === 0 || u === 3) { fs.copyFileSync(tmp(n), path.join(v2, `upkeep-${where}-${u}.png`)); webp(path.join(v2, `upkeep-${where}-${u}.png`)); }
+      }
+      stack(names, `upkeep-${where}-0123`);
+    }
+  }
+
+  if (want("layouts")) {
+    // three clubs' towns: the mini-map at the start, and the 3D full map with no fog
+    const clubs = (opt("clubs", "Arsenal,Doncaster Rovers,Crystal Palace")).split(",");
+    const minis = [], boards = [];
+    for (const [i, club] of clubs.entries()) {
+      await open(`&fog=0&club=${encodeURIComponent(club)}`); await ready(); await pg.waitForTimeout(3000);
+      const n = `mini-${i}`; await pg.screenshot({ path: tmp(n) }); minis.push(n);
+      await fullMap();
+      log("layout", club, await pg.evaluate(() => document.querySelector("[data-drive-fullmap]")?.getAttribute("data-drive-fullmap")));
+      const b = `board-${i}`; await pg.screenshot({ path: tmp(b) }); boards.push(b);
+    }
+    stack(minis, "layouts-minimap-3-towns");
+    stack(boards, "layouts-fullmap-3-towns");
+    fs.copyFileSync(tmp(boards[0]), path.join(v2, "fullmap-3d.png")); webp(path.join(v2, "fullmap-3d.png"));
+  }
 } finally {
   await browser.close();
   if (errors.length) { console.log(`\n${errors.length} page error(s):`); for (const e of [...new Set(errors)].slice(0, 20)) console.log(" ", e); }
