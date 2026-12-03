@@ -16,8 +16,9 @@
  * ?film: window.__frameStep (frameStep.ts) steps it at fixed times for stills.
  */
 import { installAssetVersions } from "../../three3d/assetUrl";
-import { TIER_PROFILES, quality3dTier, shadowSizeFor, type Quality3d } from "../../three3d/quality";
-import { acquireRenderer, rememberGpu } from "../../three3d/perf";
+import { shadowSizeFor, type Quality3d } from "../../three3d/quality";
+import { startArea3d } from "../../houseLook/startArea3d";
+import type { Lighting, OwnLook } from "../../houseLook/baseline";
 import { withMeshopt } from "../../three3d/meshopt";
 import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, toonHeadsFor } from "../../people3d";
 import { people3dLook } from "../../look3d";
@@ -30,7 +31,6 @@ import { angDiff } from "../../three3d/animBlend";
 import { numberCanvas, blobCanvas } from "../../shop3d/textures";
 import { toonSkinFor, toonHairFor } from "../../style3d/toon/bodies";
 import { publishFrameStep } from "../../frameStep";
-import { safeCompileAsync } from "../../three3d/safeCompile";
 import { SmartSet, SlotBook, yawTo, type SmartObject } from "../smartObject";
 import { Npc, measureSit, BODY_R, type Body, type NpcWorld } from "../npc";
 import { personCard, talkSpot, type InteractCard } from "../interact";
@@ -119,46 +119,47 @@ export async function startStoryPlace(container: HTMLElement, cb: PlaceCallbacks
   }
 }
 
+/**
+ * Which house lighting a story place wears (lib/star/houseLook/baseline.ts). Rooms: the warm room. Outdoors:
+ * day, evening or night by the place's time. The one look of its own: a room at night is lit by its lamps.
+ */
+function storyLighting(indoor: boolean, time: PlaceTime): { lighting: Lighting; own?: OwnLook } {
+  if (!indoor) return { lighting: time === "evening" ? "evening" : time === "night" ? "night" : "day" };
+  if (time === "night") return { lighting: "indoorWarm", own: { hemi: { sky: "#8ea2d6", intensity: 0.45 }, sun: { color: "#ffd9a0", intensity: 1.2 }, reason: "a story room at night (the team hotel): lamp light only, so less sky light and a weaker, warmer key than the day room" } };
+  return { lighting: "indoorWarm" };
+}
+
 async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlaceOptions, own: { release?: (root?: any) => void; root?: any }): Promise<StoryPlaceController> {
   const pl = STORY_PLACES[opts.place];
-  const tier: Quality3d = opts.quality ?? quality3dTier();
-  const prof = TIER_PROFILES[tier];
   const THREE: any = await import("three");
   await installAssetVersions();
   const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
-  const { RoomEnvironment }: any = await import("three/examples/jsm/environments/RoomEnvironment.js");
   const SkeletonUtils: any = await import("three/examples/jsm/utils/SkeletonUtils.js");
   const SK = SkeletonUtils.default ?? SkeletonUtils;
   const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
   const { RoundedBoxGeometry }: any = await import("three/examples/jsm/geometries/RoundedBoxGeometry.js");
 
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // the house look (lib/star/houseLook): the renderer, the tone curve, the sky light and the sun, the
+  // reflections and the finishing pass all come from there, as the garden and the shop have them
+  const area = await startArea3d(THREE, container, { area: "story", quality: opts.quality, ...storyLighting(pl.indoor, opts.time ?? pl.time) });
+  const { renderer, release, isOwner, prof, tier, scene } = area;
   own.release = release;
-  rememberGpu(renderer);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prof.maxPixelRatio));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = prof.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  own.root = scene;
   renderer.shadowMap.autoUpdate = false;
   let disposed = false;
   const onLost = (e: Event) => { e.preventDefault(); if (!disposed) cb.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-  const scene = new THREE.Scene();
-  own.root = scene;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = pl.indoor ? 0.45 : 0.5;
   const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 260);
   const tex = (cv: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = prof.anisotropy; return t; };
 
   // ── the place ──
-  const { buildStoryPlace } = await import("./build");
+  const { buildStoryPlace, storyPhotos } = await import("./build");
+  // the floors, walls and ground are the house materials (their photo files are fetched here, before the place is built)
+  const { loadHouseMaterials } = await import("../../houseLook/materials");
+  const mats = await loadHouseMaterials(THREE, { area: "story", tier, anisotropy: prof.anisotropy, photos: storyPhotos(opts.place) });
   const has = opts.has ?? new Set<string>();
-  const built: PlaceOut = buildStoryPlace(opts.place, { THREE, scene, prof, kit: opts.kit, club: opts.club, away: opts.away, mergeGeometries, RoundedBox: RoundedBoxGeometry, you: opts.you, has, time: opts.time, town: opts.town });
+  const built: PlaceOut = buildStoryPlace(opts.place, { THREE, scene, prof, tier, kit: opts.kit, club: opts.club, away: opts.away, mergeGeometries, RoundedBox: RoundedBoxGeometry, you: opts.you, has, time: opts.time, town: opts.town, light: { hemi: area.hemi, sun: area.sun, look: area.look }, mats });
   const sun = built.sun;
   { const n = shadowSizeFor(prof, 1024) || 1024; sun.shadow.mapSize.set(n, n); }
   const objects = new SmartSet(built.objects);
@@ -545,7 +546,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     }
     frameN++;
   };
-  try { await safeCompileAsync(renderer, scene, camera); } catch { /* compiled on first use */ }
+  await area.compile(scene, camera);
   if (disposed) throw new Error("disposed");
   if (opts.moment) play(opts.moment);
   // a story talk with nobody drawn (no one cast at a spot): the place with you in it, framed from the
@@ -560,15 +561,16 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     step(dt);
-    renderer.render(scene, camera);
+    area.frame(now);
+    area.render(scene, camera);
   };
-  if (opts.film) { stepCam(0); renderer.render(scene, camera); }
+  if (opts.film) { stepCam(0); area.render(scene, camera); }
   else if (isOwner()) renderer.setAnimationLoop(loop);
   const FIX = 1 / 30;
   const seekTo = (t: number) => {
     if (!filming) { filming = true; renderer.setAnimationLoop(null); }
     while (simT + FIX / 2 < t) step(FIX);
-    renderer.render(scene, camera);
+    area.render(scene, camera);
   };
   const unpublish = publishFrameStep({ duration: opts.moment?.duration ?? 10, seek: seekTo });
 
@@ -590,7 +592,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       ro.disconnect(); detachZoom(); detachPointer(); stickWalk.dispose();
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
-      envTex.dispose(); pmrem.dispose();
+      area.dispose();
       release(scene);
     },
   };

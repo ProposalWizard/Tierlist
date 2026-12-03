@@ -65,10 +65,7 @@ export function buildTransitionSet(T: any, kit: StyleKit, id: "driveway" | "car-
     return c;
   };
   // ── the outdoors every set shares: grass all round, the painted golden-hour plate far off ──
-  const tl = new T.TextureLoader();
-  const grassT = tl.load("/star/cutscene/grass.webp"); grassT.colorSpace = T.SRGBColorSpace; grassT.wrapS = grassT.wrapT = T.RepeatWrapping; grassT.repeat.set(40, 40); disp.push(grassT);
   plane(160, 160, 0, 0, 0, mat("#8fb56c", { map: tex(lawnCanvas(), [60, 60]), rough: 0.95 }));
-  void grassT;
   // the sky: the garden's own gradient (garden3d/textures.ts skyCanvas) on a dome, golden hour
   const skyT = tex(skyCanvas("#c9a27c", "#f2c996", "#f8e3c2"));
   const skyM = new T.MeshBasicMaterial({ map: skyT, side: T.BackSide, fog: false, toneMapped: false, depthWrite: false }); disp.push(skyM);

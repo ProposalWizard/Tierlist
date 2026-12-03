@@ -4,14 +4,19 @@
  * each place code-built in the world kit's look, no new models, nothing to download: every still piece is
  * painted in vertex colours and joined into a few draws as the gym and the compound's rooms do
  * (gymPlace.ts painter: one matte, one metal, one lit, one glass), the pictures are canvases
- * (./canvases.ts). The light is the kit's rule: one sky light, one sun (the only shadow), glow planes for
+ * (./canvases.ts). The floors, the walls and the ground are the HOUSE MATERIALS (lib/star/houseLook/materials.ts:
+ * tile, plaster, carpet, parquet, lawn, tarmac, paving, brick), never a picture of this file's own; the only
+ * downloads are their photo files (the scanned grass, the pavers, the parquet). Outdoors, the sky, the trees,
+ * the hedges and everything past the place's edge are the HOUSE SCENERY (lib/star/houseLook/scenery.ts). The light is the kit's rule: one sky light, one sun (the only shadow), glow planes for
  * lamps, never a new realtime light (handbook: the governor).
  *
  * First versions (Harry, 28 Nov: "they might not be perfect but then we can pass over and perfect them").
  */
 import { plantMesh, type PlantKind } from "../../home3d/plants";
-import { glowCanvas, wallCanvas, floorCanvas } from "../../home3d/textures";
-import { lawnCanvasSoft, gravelCanvas, skyCanvas, brickCanvas, hedgeCanvas, pavingCanvas } from "../../garden3d/textures";
+import { glowCanvas } from "../../home3d/textures";
+import { groundGeometry, stripedGround, wallGeometry, boxGeometryM, toneAgainst, type HouseMaterials, type PhotoKind } from "../../houseLook/materials";
+import { houseScenery, rowSpots, type HouseScenery, type TreeKind } from "../../houseLook/scenery";
+import type { Quality3d } from "../../three3d/quality";
 import { painter, shadeOf } from "../gymPlace";
 import { drawCrest } from "../compoundPlace";
 import { seatObject, standObject, type SmartObject } from "../smartObject";
@@ -21,7 +26,7 @@ import {
 } from "./plan";
 import {
   chalkDoorCanvas, shelvesCanvas, signCanvasOf, anatomyCanvas, cafeMenuCanvas, outsideCanvas, tunnelWallCanvas,
-  doorWordCanvas, turfCanvas, meshCanvas, plaqueCanvasOf, muralCanvas, terraceCanvas, housesBackCanvas, woodCanvas, cv,
+  doorWordCanvas, meshCanvas, plaqueCanvasOf, muralCanvas, terraceCanvas, housesBackCanvas, woodCanvas, cv,
 } from "./canvases";
 import { buildLegendsRoom } from "./legendsRoom";
 
@@ -29,6 +34,8 @@ export interface PlaceEnv {
   THREE: any;
   scene: any;
   prof: { anisotropy: number; shadows: boolean };
+  /** The quality tier (the house scenery draws fewer trees on Low). Default: from `prof.shadows`. */
+  tier?: Quality3d;
   /** Your club's kit (the walls, the shirts on the shelves, the mural). */
   kit: { shirt: string; trim: string };
   club: string;
@@ -44,6 +51,22 @@ export interface PlaceEnv {
   time?: PlaceTime;
   /** Your town's name (the mural's line). */
   town?: string;
+  /** The house look's sky light and sun, already in the scene (lib/star/houseLook/startArea3d.ts), and its numbers. */
+  light: { hemi: any; sun: any; look: import("../../houseLook/baseline").ResolvedLook };
+  /** The house materials (lib/star/houseLook/materials.ts), loaded with storyPhotos(id). */
+  mats: HouseMaterials;
+}
+/** The house materials' photo kinds a place uses (fetched before it is built: scene.ts). */
+export function storyPhotos(id: StoryPlaceId): PhotoKind[] {
+  switch (id) {
+    case "park-pitch": return ["lawn", "pitch"];
+    case "cage-pitch": return ["pitch"];
+    case "den-corner": return ["lawn", "paving"];
+    case "town-mural": return ["paving"];
+    case "cafe": case "old-club-room": return ["boards"];
+    case "hotel-room": case "team-coach": case "legends-lounge": return ["carpet"];
+    default: return [];
+  }
 }
 export interface PlaceOut {
   objects: SmartObject[];
@@ -61,20 +84,14 @@ export interface PlaceOut {
   time: PlaceTime;
 }
 
-/** The light for a time of day: sky, ground bounce, sun colour and strength, the background. */
-const LIGHT: Record<PlaceTime, { sky: string; ground: string; hemi: number; sun: string; sunI: number; bg: [string, string, string]; exp: number }> = {
-  morning: { sky: "#fff3e4", ground: "#4a3e32", hemi: 1.15, sun: "#ffe6c4", sunI: 1.3, bg: ["#8fb6de", "#cfe2f0", "#f3ead8"], exp: 1.05 },
-  day: { sky: "#f4f7ff", ground: "#4b4a3e", hemi: 1.2, sun: "#fff4e0", sunI: 1.45, bg: ["#6fa3d8", "#b9d6ee", "#e8eef2"], exp: 1.0 },
-  evening: { sky: "#ffd9b0", ground: "#3e3228", hemi: 0.95, sun: "#ffb46b", sunI: 1.25, bg: ["#2b3f6e", "#e08a5a", "#f6c78a"], exp: 1.02 },
-  night: { sky: "#8ea2d6", ground: "#1c1a22", hemi: 0.55, sun: "#cfd9ff", sunI: 0.45, bg: ["#05070f", "#0f1530", "#1d2444"], exp: 1.08 },
-};
-
 /** Build a story place into env.scene. */
 export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
-  const { THREE, scene, prof, kit } = env;
+  const { THREE, scene, prof, kit, mats } = env;
   const pl = STORY_PLACES[id];
   const time: PlaceTime = env.time ?? pl.time;
-  const Lt = LIGHT[time];
+  // the light is the house look's (lib/star/houseLook): this file only places the sun for the room
+  const { hemi, sun, look } = env.light;
+  const Lt = { hemi: look.hemi.intensity, sunI: look.sun.intensity };
   const { W2, D2, H } = pl;
   let meshes = 0;
   const updates: ((dt: number) => void)[] = [];
@@ -95,17 +112,10 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
   };
 
   // ── light: one sky light, one sun ──
-  scene.background = new THREE.Color(pl.indoor ? "#14120f" : Lt.bg[1]);
-  const hemi = new THREE.HemisphereLight(Lt.sky, Lt.ground, Lt.hemi);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(Lt.sun, Lt.sunI);
   const reach = Math.max(W2, D2);
   sun.position.set(pl.indoor ? -2.5 : -reach * 0.7, pl.indoor ? 6.5 : reach * 0.9 + (time === "evening" ? -reach * 0.35 : 0), pl.indoor ? D2 + 2.5 : reach * 0.6);
   sun.target.position.set(0.5, 0, -0.5);
-  scene.add(sun, sun.target);
-  sun.castShadow = prof.shadows;
   { const r = reach + 1; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: reach * 4 + 12 }); }
-  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 
   const P = painter(THREE, env.mergeGeometries); // matte
   const S = painter(THREE, env.mergeGeometries); // metal
@@ -123,17 +133,31 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
   const dark = "#26282d";
 
   // ── an indoor room: floor, walls (the door's gap), ceiling, skirting, ceiling lights ──
-  const room = (o: { floor: "carpet" | "boards" | "oak" | "stone" | "marble"; floorRough?: number; paint: string; ceil?: string; lights?: XZs; lightW?: number }) => {
-    const floor = mesh(new THREE.PlaneGeometry(W2 * 2, D2 * 2), new THREE.MeshStandardMaterial({ map: tex(floorCanvas(o.floor), [W2, D2]), roughness: o.floorRough ?? 0.62 }));
+  const room = (o: RoomOpts) => {
+    // the floor: a house material by kind, in the room's own colour when it names one
+    const fm = o.floor === "carpet" ? mats.carpet({ colour: o.floorColour })
+      : o.floor === "boards" ? mats.boards({ colour: o.floorColour ?? "#e3e6ea" })
+      : o.floor === "oak" ? mats.boards({ colour: o.floorColour ?? "#b58a62" })
+      : o.floor === "concrete" ? mats.concrete({ colour: o.floorColour })
+      : mats.tile({ colour: o.floorColour ?? (o.floor === "stone" ? "#d8cdb9" : "#e2e7e6") });
+    const floor = mesh(groundGeometry(THREE, W2 * 2, D2 * 2), fm);
     floor.rotation.x = -Math.PI / 2;
+    // the walls: house plaster in the room's paint; each piece carries the wall's shade and a little unevenness
     const parts: any[] = [];
+    const dado = o.dado ? { h: o.dado.h, k: toneAgainst(THREE, o.dado.colour, o.paint) } : undefined;
     const wall = (w: number, h: number, x: number, y: number, z: number, ry: number) => {
       if (w <= 0.001 || h <= 0.001) return;
-      const g = new THREE.PlaneGeometry(w, h);
-      const uv = g.attributes.uv;
-      for (let i = 0; i < uv.count; i++) uv.setY(i, (y - h / 2 + uv.getY(i) * h) / H);
+      const along = Math.abs(Math.sin(ry)) > 0.5 ? z : x;
+      const g = wallGeometry(THREE, w, h, { y0: y - h / 2, roomH: H, u0: along, dado, seed: Math.round(ry * 10) + 40 });
       g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(1, 1, 1)));
       parts.push(g);
+    };
+    const skirtC = o.skirt ?? "#3a3631";
+    /** The skirting board (and the dado's rail) along a piece of wall. */
+    const trim = (w: number, x: number, z: number, ry: number) => {
+      if (w <= 0.001) return;
+      P.box(w, 0.11, 0.014, skirtC, x, 0.055, z, 0, ry);
+      if (o.dado) P.box(w, 0.04, 0.02, o.dado.rail ?? "#f1f0ec", x, o.dado.h, z, 0, ry);
     };
     wall(W2 * 2, H, 0, H / 2, -D2, 0);
     wall(D2 * 2, H, -W2, H / 2, 0, Math.PI / 2);
@@ -144,18 +168,19 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
       wall(a1 - a0, H, (a0 + a1) / 2, H / 2, D2, Math.PI);
       wall(b1 - b0, H, (b0 + b1) / 2, H / 2, D2, Math.PI);
       wall(d.w2 * 2, H - dh, d.x, dh + (H - dh) / 2, D2, Math.PI);
+      trim(a1 - a0 - 0.08, (a0 + a1) / 2 - 0.04, D2 - 0.007, 0); trim(b1 - b0 - 0.08, (b0 + b1) / 2 + 0.04, D2 - 0.007, 0);
       for (const sx of [-1, 1]) P.box(0.08, dh, 0.16, dark, d.x + sx * (d.w2 + 0.04), dh / 2, D2 - 0.02);
       P.box(d.w2 * 2 + 0.16, 0.08, 0.16, dark, d.x, dh + 0.04, D2 - 0.02);
       // the corridor's light through the open door (never black)
       L.box(d.w2 * 2 + 1.2, dh + 0.4, 0.02, "#dcdad3", d.x, (dh + 0.4) / 2, D2 + 1.2);
       P.box(d.w2 * 2 + 1.2, 0.02, 1.2, "#b9b4a9", d.x, 0.002, D2 + 0.6);
       for (const sx of [-1, 1]) L.box(0.02, dh + 0.4, 1.2, "#cbc7bd", d.x + sx * (d.w2 + 0.6), (dh + 0.4) / 2, D2 + 0.6);
-    } else wall(W2 * 2, H, 0, H / 2, D2, Math.PI);
-    mesh(env.mergeGeometries(parts), new THREE.MeshStandardMaterial({ map: tex(wallCanvas(o.paint)), roughness: 0.9 }));
+    } else { wall(W2 * 2, H, 0, H / 2, D2, Math.PI); trim(W2 * 2, 0, D2 - 0.007, 0); }
+    mesh(env.mergeGeometries(parts), mats.plaster({ colour: o.paint, tones: true }));
     for (const g of parts) g.dispose();
     const cm = new THREE.MeshStandardMaterial({ color: o.ceil ?? "#efece6", emissive: new THREE.Color(o.ceil ?? "#efece6"), emissiveIntensity: 0.35, roughness: 0.95 });
     const ce = mesh(new THREE.PlaneGeometry(W2 * 2, D2 * 2), cm); ce.rotation.x = Math.PI / 2; ce.position.y = H;
-    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.006, 0], [D2 * 2, -W2 + 0.006, 0, Math.PI / 2], [D2 * 2, W2 - 0.006, 0, Math.PI / 2]] as [number, number, number, number][]) P.box(w, 0.1, 0.012, "#3a3631", x, 0.05, z, 0, ry);
+    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.007, 0], [D2 * 2, -W2 + 0.007, 0, Math.PI / 2], [D2 * 2, W2 - 0.007, 0, Math.PI / 2]] as [number, number, number, number][]) trim(w, x, z, ry);
     for (const [x, z] of o.lights ?? []) {
       const lw = o.lightW ?? 1.0;
       P.box(lw + 0.08, 0.03, 0.34, "#d6d4cd", x, H - 0.015, z); L.box(lw, 0.02, 0.26, time === "night" ? "#ffe3b0" : "#f6f8fb", x, H - 0.03, z);
@@ -163,15 +188,32 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     }
   };
   type XZs = [number, number][];
+  type RoomOpts = {
+    floor: "carpet" | "boards" | "oak" | "stone" | "marble" | "concrete";
+    /** The floor's own colour (a carpet's, a darker tile). */
+    floorColour?: string;
+    floorRough?: number;
+    /** The walls' paint. */
+    paint: string;
+    /** A lower band of wall in another colour, with a rail (a treatment room, a corridor). */
+    dado?: { h: number; colour: string; rail?: string };
+    skirt?: string;
+    ceil?: string; lights?: XZs; lightW?: number;
+  };
 
-  // ── an outdoor patch: the ground, the sky, a far ring of hedge or houses ──
-  const outdoor = (o: { ground: "lawn" | "tarmac" | "paving"; far?: "houses" | "hedge" | "none"; fog?: [number, number] }) => {
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas(Lt.bg[0], Lt.bg[1], Lt.bg[2])), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
-    sky.renderOrder = -1; scene.add(sky); meshes++;
-    scene.fog = new THREE.Fog(Lt.bg[2], o.fog?.[0] ?? 40, o.fog?.[1] ?? 120);
+  // ── an outdoor patch: the ground, then the house scenery: the sky, and past the place's edge a far row of
+  // rooftops and trees (`inner`: metres from the middle where that starts) ──
+  let scn: HouseScenery | null = null;
+  const outdoor = (o: { ground: "lawn" | "tarmac" | "paving"; far?: "houses" | "hedge" | "none"; fog?: [number, number]; inner: number }): HouseScenery => {
+    scn = houseScenery(THREE, scene, { area: `story-${id}`, tier: env.tier ?? (prof.shadows ? "high" : "low"), look, sun, mats, shadowMap: prof.shadows, seed: id.length });
+    scn.sky();
+    scn.backdrop({ kind: "town", inner: o.inner, width: 70 });
+    // the haze is the house look's colour; a story place is bigger than the garden's lawn, so it starts further out
+    if (scene.fog) { scene.fog.near = o.fog?.[0] ?? 40; scene.fog.far = o.fog?.[1] ?? 120; }
     const big = 140;
-    const gc = o.ground === "lawn" ? lawnCanvasSoft() : o.ground === "paving" ? pavingCanvas() : gravelCanvas("#5c5f63");
-    const g = mesh(new THREE.PlaneGeometry(big, big), new THREE.MeshStandardMaterial({ map: tex(gc, o.ground === "lawn" ? [big / 6, big / 6] : [big / 3, big / 3]), roughness: 0.95 }));
+    // the ground is a house material; soft light and dark patches in the surface hide the picture repeating
+    const gm = o.ground === "lawn" ? mats.lawn({ tones: true }) : o.ground === "paving" ? mats.paving({ tones: true }) : mats.tarmacYard({ tones: true });
+    const g = mesh(groundGeometry(THREE, big, big, { tones: o.ground === "lawn" ? 0.07 : 0.05, cell: 5 }), gm);
     g.rotation.x = -Math.PI / 2;
     if (o.far === "houses") {
       const hb = tex(housesBackCanvas());
@@ -180,11 +222,12 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
         (p.material as any).fog = true;
       }
     }
+    return scn;
   };
 
   // ═══════════════════════════════════════════════════════════════════════
   if (id === "kit-room") {
-    room({ floor: "stone", floorRough: 0.5, paint: "#d9d2c2", ceil: "#ece7dc", lights: [[-1.6, -0.6], [1.6, -0.6], [0, 1.8]] });
+    room({ floor: "stone", paint: "#d9d2c2", ceil: "#ece7dc", lights: [[-1.6, -0.6], [1.6, -0.6], [0, 1.8]] });
     const K = KIT_ROOM;
     // the shelves of kit (west): the dark frame, the folded shirts as one picture
     const [sx0, sx1, sz0, sz1] = K.shelves;
@@ -241,7 +284,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "physio-room") {
-    room({ floor: "marble", floorRough: 0.4, paint: "#dfe6e6", ceil: "#f2f4f4", lights: [[-1.4, -0.9], [1.6, -0.9], [-1.4, 1.6], [1.6, 1.6]] });
+    room({ floor: "marble", paint: "#e3e9e8", dado: { h: 1.05, colour: "#b5cdcd" }, skirt: "#8f9a9a", ceil: "#f2f4f4", lights: [[-1.4, -0.9], [1.6, -0.9], [-1.4, 1.6], [1.6, 1.6]] });
     const Ph = PHYSIO;
     // the treatment bed: the padded top in the club's colour, the steel legs, a paper roll at its head
     const bed = (b: Solid, top: number) => {
@@ -320,7 +363,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "hotel-room") {
-    room({ floor: "carpet", floorRough: 0.95, paint: "#cfc6b8", ceil: "#e8e2d8", lights: [] });
+    room({ floor: "carpet", floorColour: "#6d6577", paint: "#cfc6b8", ceil: "#e8e2d8", lights: [] });
     const Ho = HOTEL;
     // the window (north, between the beds): the city at night, the curtains half drawn
     pic(outsideCanvas(time === "night" ? "city-night" : "street"), 1.9, 1.5, -0.3, 1.55, -D2 + 0.015, 0, { lit: true });
@@ -362,7 +405,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "team-coach") {
-    room({ floor: "carpet", floorRough: 0.95, paint: "#dad7d0", ceil: "#e6e4df", lights: [] });
+    room({ floor: "carpet", floorColour: "#4b505c", paint: "#dad7d0", ceil: "#e6e4df", lights: [] });
     const Co = COACH;
     // the luggage racks along the top, a lit strip under each, the reading lights
     for (const s of [-1, 1]) {
@@ -413,7 +456,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "away-tunnel") {
     const aw = env.away ?? { club: "Away Ground", shirt: "#1d4ea0", trim: "#ffffff" };
-    room({ floor: "stone", floorRough: 0.7, paint: "#e7e5df", ceil: "#dedbd3", lights: [[0, 3.6], [0, 0.6], [0, -2.4]], lightW: 1.4 });
+    room({ floor: "concrete", paint: "#e7e5df", ceil: "#dedbd3", lights: [[0, 3.6], [0, 0.6], [0, -2.4]], lightW: 1.4 });
     // their colours along both walls, their name, the padding near the top, the doors
     const wallT = tex(tunnelWallCanvas(aw.club, aw.shirt, aw.trim), [1, 1]);
     for (const s of [-1, 1]) {
@@ -442,8 +485,10 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "park-pitch") {
-    outdoor({ ground: "lawn", far: "houses", fog: [30, 90] });
+    const scn = outdoor({ ground: "lawn", far: "houses", fog: [30, 90], inner: 46 });
     const Pk = PARK, [px, pz] = Pk.P2;
+    // the pitch itself: the house pitch grass, mown in stripes about 3.3 m wide, over the park's lawn
+    { const pg = mesh(stripedGround(THREE, px * 2 + 3, pz * 2 + 3, { stripe: (px * 2 + 3) / 10, stripeK: 0.3, cell: 4 }), mats.pitch()); pg.rotation.x = -Math.PI / 2; pg.position.y = 0.004; }
     // the lines (faded), the worn goalmouths, the centre circle
     const lines: any[] = [];
     const line = (x0: number, z0: number, x1: number, z1: number) => { const len = Math.hypot(x1 - x0, z1 - z0); const g = new THREE.PlaneGeometry(0.1, len); g.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2)); g.applyMatrix4(new THREE.Matrix4().makeRotationY(Math.atan2(x1 - x0, z1 - z0))); g.applyMatrix4(new THREE.Matrix4().makeTranslation((x0 + x1) / 2, 0.012, (z0 + z1) / 2)); lines.push(g); };
@@ -452,7 +497,8 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     for (const s of [-1, 1]) { line(s * px, -4, s * (px - 4), -4); line(s * px, 4, s * (px - 4), 4); line(s * (px - 4), -4, s * (px - 4), 4); }
     mesh(env.mergeGeometries(lines), new THREE.MeshStandardMaterial({ color: "#f0f2ea", roughness: 0.9, transparent: true, opacity: 0.65 }), { receive: false });
     for (const g of lines) g.dispose();
-    const worn = new THREE.MeshStandardMaterial({ map: tex(gravelCanvas("#8a7a5e")), roughness: 1, transparent: true, opacity: 0.55 });
+    // bare earth, soft at its edge (the glow picture's fade is its shape)
+    const worn = new THREE.MeshStandardMaterial({ map: tex(glowCanvas()), color: "#6f5d40", roughness: 1, transparent: true, opacity: 0.7, depthWrite: false });
     for (const s of [-1, 1]) { const w = mesh(new THREE.CircleGeometry(2.2, 20), worn); w.rotation.x = -Math.PI / 2; w.position.set(s * (px - 1.2), 0.008, 0); }
     // the goals: white posts, no nets
     for (const s of [-1, 1]) {
@@ -460,20 +506,19 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
       S.cyl(0.05, 0.05, Pk.goal2 * 2, "#f2f2ee", s * px, Pk.goalH, 0, Math.PI / 2, 0, 0, 10);
     }
     // the hedge round three sides, the path along the south, the bench and the bin, a lamp post, the trees
-    const hedge = new THREE.MeshStandardMaterial({ map: tex(hedgeCanvas(), [12, 1]), roughness: 0.95 });
-    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.5, 0], [D2 * 2, -W2 + 0.5, 0, Math.PI / 2], [D2 * 2, W2 - 0.5, 0, Math.PI / 2]] as [number, number, number, number][]) { const h = mesh(new THREE.BoxGeometry(w, 1.8, 1.0), hedge, { cast: true }); h.position.set(x, 0.9, z); h.rotation.y = ry; }
-    const path = mesh(new THREE.PlaneGeometry(W2 * 2, 2.2), new THREE.MeshStandardMaterial({ map: tex(gravelCanvas("#b7ab92"), [20, 2]), roughness: 1 }));
+    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.5, 0], [D2 * 2, -W2 + 0.5, 0, Math.PI / 2], [D2 * 2, W2 - 0.5, 0, Math.PI / 2]] as [number, number, number, number][]) { const h = scn.hedge(w, 1.8, 1.0); h.position.set(x, 0.9, z); h.rotation.y = ry; }
+    const path = mesh(groundGeometry(THREE, W2 * 2, 2.2), mats.concrete({ colour: "#b9ad94" }));
     path.rotation.x = -Math.PI / 2; path.position.set(0, 0.006, 13.6);
     const [bx, bz] = Pk.bench;
     P.box(1.7, 0.05, 0.42, "#7a5636", bx, 0.45, bz); P.box(1.7, 0.4, 0.05, "#7a5636", bx, 0.72, bz + 0.2); for (const dx of [-0.75, 0.75]) S.box(0.05, 0.45, 0.42, "#2a2d33", bx + dx, 0.22, bz);
     S.cyl(0.22, 0.2, 0.75, "#2f5a3a", Pk.bin[0], 0.38, Pk.bin[1], 0, 0, 0, 12);
     S.cyl(0.06, 0.08, 5.0, "#3a3d44", 9, 2.5, 13.0, 0, 0, 0, 8); L.box(0.4, 0.15, 0.25, time === "night" || time === "evening" ? "#ffd99a" : "#e9ecef", 9, 4.95, 12.8);
     if (time === "night" || time === "evening") glow(9, 12.2, 6, 6);
-    for (const [x, z] of Pk.trees) {
-      P.cyl(0.18, 0.26, 3.2, "#5a4632", x, 1.6, z, 0, 0, 0, 8);
-      const tint = 0.85 + ((x * 7 + z * 3) % 5) * 0.04;
-      P.ball(2.0, shadeOf("#3f6e34", tint), x, 4.2, z, 10); P.ball(1.5, shadeOf("#4a7d3c", tint), x + 0.9, 5.0, z - 0.4, 9);
-    }
+    // the park's trees (the garden's low-poly ones), more of them over the hedge, and rough grass at the hedge's foot
+    const kinds: TreeKind[] = ["oak", "lime", "chestnut", "oak", "poplar"];
+    scn.trees(Pk.trees.map(([x, z], i) => ({ x, z, kind: kinds[i % kinds.length], h: 6.4 + ((i * 5) % 4) * 0.7 })), { seed: 3 });
+    scn.trees([...rowSpots(5, -24, -21, 24, -21.5, 8, { jitter: 1.6 }), ...rowSpots(7, -27, -12, -27.5, 14, 9, { jitter: 1.4 }), ...rowSpots(9, 27, -13, 27.5, 13, 9, { jitter: 1.4 })], { seed: 5 });
+    scn.tufts({ n: 170, box: [-W2 + 1.2, W2 - 1.2, -D2 + 1.2, 12.2], skip: (x, z) => Math.abs(x) < px + 2.5 && Math.abs(z) < pz + 2.5, seed: 3 });
     // a pile of jumpers on the touchline (somebody's coat for a post)
     for (let k = 0; k < 3; k++) soft(0.5, 0.08, 0.35, ["#2d3a4b", "#8a2b2b", "#3f6e34"][k], -1.2 + k * 0.12, 0.04 + k * 0.07, 10.4, 0.03, 0, k * 0.7);
     for (let k = 0; k < 2; k++) P.ball(0.11, "#f2f2ee", 1.2 + k * 0.5, 0.11, 10.2 - k * 0.3, 10);
@@ -481,16 +526,16 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "den-corner") {
-    outdoor({ ground: "lawn", far: "none", fog: [25, 80] });
+    const scn = outdoor({ ground: "lawn", far: "none", fog: [25, 80], inner: 30 });
     const Cn = CORNER;
     // the garden's walls: brick on the north and the west, a fence on the east, the back of your house south
-    const brick = new THREE.MeshStandardMaterial({ map: tex(brickCanvas(), [6, 1]), roughness: 0.92 });
-    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2, 0], [D2 * 2, -W2, 0, Math.PI / 2]] as [number, number, number, number][]) { const b = mesh(new THREE.BoxGeometry(w, 2.0, 0.25), brick, { cast: true }); b.position.set(x, 1.0, z); b.rotation.y = ry; }
+    const brick = mats.brick();
+    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2, 0], [D2 * 2, -W2, 0, Math.PI / 2]] as [number, number, number, number][]) { const b = mesh(boxGeometryM(THREE, w, 2.0, 0.25), brick, { cast: true }); b.position.set(x, 1.0, z); b.rotation.y = ry; }
     for (let z = -D2; z < D2; z += 1.8) { P.box(0.06, 1.8, 1.78, "#8a6a48", W2, 0.9, z + 0.9); P.box(0.1, 1.9, 0.1, "#6e5640", W2, 0.95, z); }
-    const patio = mesh(new THREE.PlaneGeometry(W2 * 2, 2.6), new THREE.MeshStandardMaterial({ map: tex(pavingCanvas(), [6, 2]), roughness: 0.9 }));
+    const patio = mesh(groundGeometry(THREE, W2 * 2, 2.6), mats.paving());
     patio.rotation.x = -Math.PI / 2; patio.position.set(0, 0.008, D2 - 1.3);
     // the house's back wall beyond the patio, the back door, a window glowing
-    { const h = mesh(new THREE.BoxGeometry(W2 * 2, 6, 0.3), new THREE.MeshStandardMaterial({ map: tex(brickCanvas("#a4583c"), [6, 3]), roughness: 0.92 })); h.position.set(0, 3, D2 + 0.15); }
+    { const h = mesh(boxGeometryM(THREE, W2 * 2, 6, 0.3), mats.brick({ colour: "#a4583c" })); h.position.set(0, 3, D2 + 0.15); }
     L.box(1.4, 1.0, 0.02, time === "night" || time === "evening" ? "#ffd99a" : "#cfe0ea", 2.4, 1.6, D2 - 0.01); P.box(1.5, 0.08, 0.1, "#f4f1ea", 2.4, 1.06, D2 - 0.04);
     P.box(0.95, 2.1, 0.06, "#2c4a6e", -2.0, 1.05, D2 - 0.03);
     // THE GOAL in the corner: a small frame, a net, and the tyre hung from the bar (his drill)
@@ -522,16 +567,22 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     P.box(0.42, 0.05, 1.7, "#7a5636", nx, 0.45, nz); P.box(0.05, 0.4, 1.7, "#7a5636", nx + 0.2, 0.72, nz); for (const dz of [-0.75, 0.75]) S.box(0.42, 0.45, 0.05, "#2a2d33", nx, 0.22, nz + dz);
     objects.push(seatObject({ id: "bench", label: "The bench", at: [nx, nz], facing: -Math.PI / 2, seats: 2, y: 0.47, front: 0.17, spacing: 0.7 }));
     S.cyl(0.05, 0.05, 0.28, "#2f5a3a", nx, 0.61, nz + 0.6, 0, 0, 0, 10);
-    for (let k = 0; k < 7; k++) { const x = -W2 + 0.8 + k * 1.6; P.ball(0.45 + (k % 3) * 0.12, shadeOf("#3f6e34", 0.85 + (k % 4) * 0.06), x, 0.4, -D2 + 0.6, 9); }
+    // the bushes along the north wall, the neighbours' trees over the walls, rough grass at the walls' foot
+    scn.bushes(Array.from({ length: 7 }, (_, k): [number, number, number] => [-W2 + 0.8 + k * 1.6, -D2 + 0.65, 0.5 + (k % 3) * 0.12]));
+    scn.trees([{ x: -11.5, z: -10, kind: "oak", h: 8.5 }, { x: -3, z: -12.5, kind: "lime", h: 9.5 }, { x: 5.5, z: -11.5, kind: "chestnut", h: 7.5 }, { x: 12.5, z: -7, kind: "poplar", h: 10.5 }, { x: 13, z: 2.5, kind: "oak", h: 8 }, { x: -12.5, z: 1.5, kind: "pine", h: 9 }, { x: -13, z: -4, kind: "lime", h: 7.5 }], { seed: 4 });
+    scn.tufts({ n: 60, box: [-W2 + 0.3, W2 - 0.3, -D2 + 0.3, D2 - 2.8], skip: (x, z) => Math.abs(x) < W2 - 0.9 && z > -D2 + 1.3, seed: 6 });
     if (time === "evening" || time === "night") { S.cyl(0.03, 0.04, 1.0, "#2a2d33", -W2 + 0.5, 0.5, 2.5, 0, 0, 0, 8); L.ball(0.08, "#ffd99a", -W2 + 0.5, 1.05, 2.5, 8); glow(-W2 + 1.2, 2.5, 3, 3); }
   }
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "cage-pitch") {
-    outdoor({ ground: "tarmac", far: "houses", fog: [30, 100] });
+    const scn = outdoor({ ground: "tarmac", far: "houses", fog: [30, 100], inner: 42 });
+    // street trees down each side of the yard, past its edge
+    scn.trees([...rowSpots(3, -20.5, -9, -21, 12, 7, { jitter: 0.8, kinds: ["lime", "oak"] }), ...rowSpots(4, 20.5, -9, 21, 12, 7, { jitter: 0.8, kinds: ["oak", "lime"] })], { seed: 8 });
     const Cg = CAGE, [cx, cz] = Cg.C2;
     // the turf, the lines, the goals with nets
-    const turf = mesh(new THREE.PlaneGeometry(cx * 2, cz * 2), new THREE.MeshStandardMaterial({ map: tex(turfCanvas(), [cx / 2, cz / 2]), roughness: 0.85 }));
+    // (an all-weather pitch: the house pitch grass, even, no mown stripes)
+    const turf = mesh(groundGeometry(THREE, cx * 2, cz * 2, { tones: 0.03, cell: 2 }), mats.pitch({ colour: "#74c2a6" }));
     turf.rotation.x = -Math.PI / 2; turf.position.y = 0.01;
     const lines: any[] = [];
     const strip = (w: number, d: number, x: number, z: number) => { const g = new THREE.PlaneGeometry(w, d); g.applyMatrix4(new THREE.Matrix4().makeRotationX(-Math.PI / 2)); g.applyMatrix4(new THREE.Matrix4().makeTranslation(x, 0.016, z)); lines.push(g); };
@@ -576,16 +627,20 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "town-mural") {
-    outdoor({ ground: "paving", far: "none", fog: [35, 110] });
+    const scn = outdoor({ ground: "paving", far: "none", fog: [35, 110], inner: 48 });
     const M = MURAL;
+    // trees behind the terrace (their tops over the roofs), and a row across the road
+    scn.trees([...rowSpots(3, -34, M.wallZ - 7.5, 34, M.wallZ - 8, 8.5, { jitter: 1.2, kinds: ["lime", "poplar", "oak", "lime", "pine"] })].map((t) => ({ ...t, h: 10.5 + ((Math.abs(Math.round(t.x)) * 3) % 5) * 0.4 })), { seed: 6 });
+    scn.trees([{ x: -17.5, z: -1.2, kind: "lime", h: 7.5 }, { x: 17.5, z: -1.4, kind: "lime", h: 8 }], { seed: 2 });
+    scn.trees(rowSpots(8, -36, M.road[1] + 5, 36, M.road[1] + 5.5, 12, { jitter: 1, kinds: ["oak", "chestnut"] }), { seed: 9 });
     // the road (south of the pavement), its kerb and lines
     const [r0, r1] = M.road;
-    const road = mesh(new THREE.PlaneGeometry(140, r1 - r0), new THREE.MeshStandardMaterial({ map: tex(gravelCanvas("#4a4d52"), [60, 3]), roughness: 0.95 }));
+    const road = mesh(groundGeometry(THREE, 140, r1 - r0), mats.tarmacRoad());
     road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, (r0 + r1) / 2);
     P.box(140, 0.12, 0.2, "#b9b4a9", 0, 0.06, r0);
     for (let x = -60; x < 60; x += 4) P.box(2, 0.005, 0.12, "#f2f2ee", x, 0.014, (r0 + r1) / 2);
     // the gable end and the terrace running off it (both sides), the mural on the gable
-    const wall = mesh(new THREE.BoxGeometry(M.wallW2 * 2, M.wallH, 3.5), new THREE.MeshStandardMaterial({ map: tex(brickCanvas(), [5, 4]), roughness: 0.92 }), { cast: true });
+    const wall = mesh(boxGeometryM(THREE, M.wallW2 * 2, M.wallH, 3.5), mats.brick(), { cast: true });
     wall.position.set(0, M.wallH / 2, M.wallZ - 1.75);
     P.box(M.wallW2 * 2 + 0.4, 0.3, 4.0, "#4b4f57", 0, M.wallH + 0.1, M.wallZ - 1.75);
     pic(muralCanvas({ name: env.you.name, number: env.you.number, shirt, trim, skin: env.you.skin, town: env.town }), M.wallW2 * 2 - 0.6, M.wallH - 0.8, 0, (M.wallH - 0.8) / 2 + 0.3, M.wallZ + 0.012, 0, { rough: 0.85 });
@@ -630,6 +685,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     for (const g of glows) g.dispose();
   }
   void woodCanvas;
+  if (scn) meshes += (scn as HouseScenery).stats().draws;
   return {
     objects, solids: allSolids(pl), meshes, time,
     bounds: [-W2, W2, -D2, D2],

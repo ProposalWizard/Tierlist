@@ -1,0 +1,477 @@
+{
+ "checked": 483,
+ "items": {
+  "A4": {
+   "verdict": "legacy",
+   "why": "SAW lib/star/uiLook.ts: New is the default; Old shows only if a player picks it in Settings. It is the 1 Oct screens, with no main menu, story start, glass look or League look. REASONED: players do not normally meet it.",
+   "ask": "Bin the Old look and its Settings row, or leave it as a hidden backup?"
+  },
+  "V6": {
+   "verdict": "legacy",
+   "why": "SAW lib/star/uiLook.ts: New is the default; Old shows only if a player picks it in Settings. It is the 1 Oct screens, with no main menu, story start, glass look or League look. REASONED: players do not normally meet it. Same question as A4.",
+   "ask": "Same as A4: bin it or leave it. One answer covers both."
+  },
+  "Y25": {
+   "verdict": "legacy",
+   "why": "Only matters if the Old look stays (A4). SAW the Old look is a frozen backup behind a Settings row.",
+   "ask": "Drop this item unless A4 says keep the Old look."
+  },
+  "Z46": {
+   "verdict": "legacy",
+   "why": "SAW in the list's own text: only old saves part-way through an old trial use these five stages. REASONED: no new player can meet them; nothing in the log since 10 Nov touches them.",
+   "ask": "Bin the old five-stage trial (old saves get the new trial), or leave it?"
+  },
+  "Y12": {
+   "verdict": "legacy",
+   "why": "SAW no button opens these screens. Latest calls are still Mikey's roadmap (press and dilemmas switched off) and the 18 Oct transfer notes (January list unused). Nothing newer brings any back, except stories replacing dilemmas.",
+   "ask": "Bin the ten unreachable screens, or leave them?"
+  },
+  "V8": {
+   "verdict": "legacy",
+   "why": "Same screens as Y12, listed twice. SAW none can be opened in the game.",
+   "ask": "Same as Y12: one answer covers both."
+  },
+  "Z45": {
+   "verdict": "legacy",
+   "why": "REASONED from the list's own code read: eight old files nothing opens. No note or plan mentions any of them.",
+   "ask": "Bin the eight unused files, or leave them?"
+  },
+  "Z49": {
+   "verdict": "legacy",
+   "why": "REASONED from the list's own code read: a setting nothing can change. No plan uses it.",
+   "ask": "Bin the dead setting?"
+  },
+  "T18": {
+   "verdict": "legacy",
+   "why": "Latest decision is still FACT-UI-006: dribbling is top-down, the first-person duel is test page only. The 3D dribble was removed on 12 Oct; only leftover files remain.",
+   "ask": "Bin the leftover 3D dribble files and fix the handbook line?"
+  },
+  "H3": {
+   "verdict": "legacy",
+   "why": "SAW a new career always gets one club and one button (Mikey, 24-25 Oct, latest). Harry's 1 Oct 'don't put this in the game right now' was never reversed. Only old saves can reach these four screens.",
+   "ask": "Bin the four screens, or leave them for old saves?"
+  },
+  "H4": {
+   "verdict": "legacy",
+   "why": "REASONED: a new career always signs in non-league, and the 18 Oct transfer notes (latest) leave loans out on purpose. No current plan brings loans back.",
+   "ask": "Bin the loan step, or leave it?"
+  },
+  "Y14": {
+   "verdict": "legacy",
+   "why": "Same routes as H2 to H4, listed again. SAW the first contract is one fixed offer; the 18 Oct notes leave loans out on purpose.",
+   "ask": "Same as H3 and H4: one answer covers all."
+  },
+  "P11": {
+   "verdict": "legacy",
+   "why": "REASONED: loans for your player were left out on purpose (18 Oct, latest) and a normal career cannot start one, so a loan ending can only happen on an old save.",
+   "ask": "Bin with the loan screens (H4), or leave?"
+  },
+  "N7": {
+   "verdict": "legacy",
+   "why": "SAW app/star-dev/page.tsx still has the trophies screen but the list found no button to it. Trophies now show in the Stats cabinet and the garden. No plan asks for it back.",
+   "ask": "Bin the old Trophies screen?"
+  },
+  "Y11": {
+   "verdict": "legacy",
+   "why": "Same screen as N7, listed twice.",
+   "ask": "Same as N7."
+  },
+  "X21": {
+   "verdict": "legacy",
+   "why": "SAW the button is on the old shop page (ShopPage.tsx). The game now uses the menu shop, and you walk into the 3D shop from the garden or the street. Harry's 2 Oct 'have it as a button' is met another way.",
+   "ask": "Bin the old button, or add a 'Walk the 3D shop' button to the new shop?"
+  },
+  "L38": {
+   "verdict": "legacy",
+   "why": "SAW lib/star/lookRows.ts: these nine rows are still there, Old by default, so every player plays Old. The New versions date from 12-13 Oct and no later note picks or drops any. REASONED: untested leftovers.",
+   "ask": "Test the nine New versions once and pick, or bin all nine and their rows?"
+  },
+  "Z7": {
+   "verdict": "legacy",
+   "why": "SAW lib/star/lookRows.ts: Keepers, Hitboxes and Keeper realism default to New, so players already play New. The rows are leftovers. FACT-UI-005 keeps the Keepers row until Harry has tested more.",
+   "ask": "Remove the three rows now?"
+  },
+  "W4": {
+   "verdict": "legacy",
+   "why": "The whole Rankings side has been paused since Mikey's 17 Nov call ('I don't want you to delete anything'). Editing a tierlist is an old to-do from before that. REASONED: only matters if W2 brings Rankings back.",
+   "ask": "Drop this until W2 is decided?"
+  },
+  "Z32": {
+   "verdict": "gone",
+   "why": "Latest decision: Mikey, 5 Oct 2026, after his review: happiness is the average of boss, team and fans, with 'no Day off game, no row on Relations'. It is a test page only and no plan brings it back."
+  },
+  "W11": {
+   "verdict": "gone",
+   "why": "SAW no manager mode page. The 15 Oct plan says: 'Manager mode is not a live game'. Only the project notes still list it. Not on any current plan."
+  },
+  "W13": {
+   "verdict": "gone",
+   "why": "SAW data only (data/ballondor), no page and no design. Mikey's 8 Oct note calls it 'for a future game mode'. REASONED: no current plan, roadmap line or recent ask mentions it."
+  },
+  "W35": {
+   "verdict": "gone",
+   "why": "REASONED: this is the old tierlist-site to-do list. Rankings were paused on 17 Nov, the site plan (Leo, 24 Nov) replaced it, and sponsor types and traits live in their own idea files. Nothing on it is on a current plan."
+  },
+  "L33": {
+   "verdict": "gone",
+   "why": "REASONED: the only ask is Leo's in v0.2, answered then with the casino Goalie Mode. No roadmap line, plan or recent ask wants a keeper career."
+  },
+  "L32": {
+   "verdict": "gone",
+   "why": "REASONED: no note, roadmap line or plan asks for defending moments. An idea, not a plan."
+  },
+  "L47": {
+   "verdict": "gone",
+   "why": "REASONED: nothing in the notes or plans asks for an instant replay in the match. Goals are already shown again in the feed and Goal Replays."
+  },
+  "L46": {
+   "verdict": "gone",
+   "why": "REASONED: off, test pages only, and no note or plan asks for it. Build-ups before a chance already do this job."
+  },
+  "Z47": {
+   "verdict": "gone",
+   "why": "REASONED: a test page only, and nobody has asked for it in any note or plan."
+  },
+  "U1": {
+   "verdict": "stale",
+   "why": "SAW lib/star/story.ts: a new career runs Mikey's story order (23-24 Oct), not the 1 Oct order this item describes. SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. ",
+   "what": "A new career runs the story order: League and Play on signing day, Training after game 1, Phone after game 2, Shop after game 3, Stats at your first goal. The two older orders only run on old saves.",
+   "check": "Is the story order right? Harry has since decided unlocks should come slower overall, with plenty still in season 1.",
+   "said": "Mikey, 23 Oct 2026, set the story order. Harry, 28 Nov 2026: \"unlocking things slower … we could slow the pace down a lot whilst still keeping a lot going in season 1\"."
+  },
+  "I5": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. The item says the plan changed nothing, but Harry answered it the same day.",
+   "check": "Order is Mikey's. Harry's 28 Nov call: slower overall, still plenty in season 1. Do the pacing pass now or wait for the base game?",
+   "said": "Mikey, 23 Oct 2026, set this order. Harry, 28 Nov 2026: \"unlocking things slower, progress being somewhat limited by current facilities\". The full pacing pass waits until all base-game features are in."
+  },
+  "J5": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 5 answers this item's question.",
+   "check": "Decided: after a money jump, pop-ups queue, one per match week. Not built yet. Still open: one rule for the order when different kinds arrive together.",
+   "said": "Harry, 28 Nov 2026, on \"unlocking everything at once\": queue them, one per match week (his answer 5 to the unlock plan)."
+  },
+  "Y1": {
+   "verdict": "stale",
+   "why": "SAW lib/star/story.ts: the boss talk and the 'you're ready' beat were retired after Mikey's 24 Oct playtest. SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. ",
+   "what": "Menu → Create your player → the trial → the manager's verdict → Accept and sign → signing → Home, then: old boots, welcome tour, training day, can deal and can, phone, shop, Stats. There is no boss talk any more.",
+   "said": "Mikey's playtest, 24 Oct 2026: no boss talk after game 1. Harry, 28 Nov 2026: slow the pace \"whilst still keeping a lot going in season 1\"."
+  },
+  "Y7": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 1 changes how the garden is reached.",
+   "check": "Decided 28 Nov: free unlocks come through the story or a random event, such as the garden at the end of season 1. Not built: the Garden app still costs 5,000. Build it?",
+   "said": "Harry's answers, 28 Nov 2026: free unlocks come through the story or a random event, not only by buying. The garden at the end of season 1 is his example."
+  },
+  "X1": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 1 answers 'should the garden be this hidden'.",
+   "check": "Decided 28 Nov: the garden should come free through the story at about the end of season 1. Not built yet: today it is still the 5,000-coin app.",
+   "said": "Mikey, 3 Oct 2026, asked for the 3D garden. Harry's answers, 28 Nov 2026: free unlocks come through the story or a random event, e.g. the garden at the end of season 1."
+  },
+  "X2": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. With the garden due to come free through the story, the price gap is no longer the question.",
+   "check": "The garden is to be given by the story (Harry, 28 Nov). Until that is built: is the free house door into the garden fine as a stop-gap?"
+  },
+  "T3": {
+   "verdict": "stale",
+   "why": "SAW the list's own item X1: there is no Garden button on Home; you get in through the phone's Garden app, your house door or the casino doors. SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. ",
+   "what": "You reach it from the phone's Garden app (5,000 coins), your house's front door or the casino doors. Not from Home. The same footballer as the shop. Team-mates on the bench. A drawn garden is the fallback.",
+   "check": "What is there to DO in the garden? And build Harry's 28 Nov call: the garden comes free through the story."
+  },
+  "N25": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 2 is the latest ruling on the casino.",
+   "check": "Decided 28 Nov: on a computer the casino waits until your player is 18; on the phone app it stays off (store rules). The age wait is not seen built. Still open: results rolled on the device.",
+   "said": "Harry's answers, 28 Nov 2026: casino on PC yes, waiting until age 18; kept off on the phone app. Mikey, 11 Oct 2026, on scandals: \"25% is a good cap\"."
+  },
+  "T10": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 2.",
+   "check": "Decided 28 Nov: wait until age 18 on a computer, off on the phone app. Is the age wait built?"
+  },
+  "U12": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 8 replaces the five-levels idea.",
+   "check": "Decided 28 Nov: mostly ONE of each item, with different items at different prices, not 5 levels of everything. Not rebuilt yet: the shop still has 5 levels each.",
+   "said": "Harry, 28 Nov 2026: \"instead of 5 tiers of every item — 1 for a lot of them, just DIFFERENT items that cost more or less\". Since 28 Nov, watches, chains, caps and sunglasses also show on your player."
+  },
+  "N22": {
+   "verdict": "stale",
+   "why": "SAW app/star-dev/page.tsx: the shop is the menu shop (League look, 1 Dec); Sponsors, Casino and Store are phone apps with no door from the shop. U13 says pictures are now stills from the 3D models (12 Oct). SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. ",
+   "what": "The menu shop: cans, boots and lifestyle items, in the League look since 1 Dec. Sponsors, the Store and the casino are phone apps now. Pictures are stills from the 3D models. The phone breaks after two seasons.",
+   "check": "Prices, and Harry's 28 Nov call: mostly one of each item, not 5 levels.",
+   "said": "Harry, 28 Nov 2026: \"instead of 5 tiers of every item — 1 for a lot of them\". Mikey, 1 Dec 2026, picked the shop's new look (RUL-UI-015). Money is pounds (RUL-UI-011)."
+  },
+  "Z17": {
+   "verdict": "stale",
+   "why": "SAW app/star-dev/page.tsx: every way in opens the menu shop now, not the Showroom. SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. ",
+   "what": "Cans, Boots, Drip, Gadgets, Cars, Homes, Holiday, in the menu shop (League look since 1 Dec).",
+   "said": "Harry, 9 Oct 2026, called the old framed-card shop front \"horrendous\". Mikey, 1 Dec 2026, picked the current look. Harry, 28 Nov: mostly one of each item, not 5 levels."
+  },
+  "Z16": {
+   "verdict": "stale",
+   "why": "SAW app/star-dev/page.tsx: the shop screens draw the menu shop; nothing in the career draws the Showroom any more. RUL-UI-008 says the Showroom moves onto the 3D phone; not seen done.",
+   "what": "Home's swipe right opens the menu shop (League look since 1 Dec). The old Showroom and its 'For You' feed are no longer shown in the career. The plan was to move them onto the 3D phone; not seen done.",
+   "check": "Move the Showroom onto the 3D phone as planned, or bin it?"
+  },
+  "U4": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 9 re-asked the September question.",
+   "check": "Decided 28 Nov: training must be much larger. Finishing all the 3-star drills must NOT make you max; 99 should take years. Not rebuilt. Should matches grow you too?",
+   "said": "Mikey's training ladder, 25 Sep 2026. Harry, 28 Nov 2026: \"after finishing all the 3 star training I don't think you should just be max, being a 99 should take years and years\"."
+  },
+  "N16": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 9.",
+   "check": "Play every skill's drill. Harry's 28 Nov call: training should be \"a lot larger\" and take a long time, so 30 levels is not the final size."
+  },
+  "R3": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decisions 8 and 9 touch two of these ladders.",
+   "check": "What is there to do in season 10? Already decided 28 Nov: training gets much longer (99 takes years) and the shop moves to one of each item."
+  },
+  "U29": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. A pacing plan now exists, with a first-10-seasons table and ten decisions.",
+   "what": "A plan exists (28 Nov): what opens when over the first 10 seasons, plus Harry's ten pacing decisions. The full pacing pass is set for when all base-game features are in.",
+   "check": "Agree the plan's numbers together when the base game is in. Until then new features follow the ten rules.",
+   "said": "Harry, 28 Nov 2026: \"This kind of pacing can be really worked on when all features of base game are in.\" Also: \"money matching better\"."
+  },
+  "R4": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 7.",
+   "check": "Run a 20-season money check. Harry's 28 Nov call: money must match prices better across divisions; done in the pacing pass once the base game is in."
+  },
+  "N24": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 3.",
+   "check": "Decide every level's reward. Harry said yes on 28 Nov to the Star Pass retune with levels 1 and 2 kept cheap; it still needs Mikey's yes on the numbers."
+  },
+  "U8": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 3.",
+   "check": "Same as N24. Harry's yes (28 Nov) to the retune with levels 1-2 cheap; Mikey's yes on the numbers is still needed."
+  },
+  "T4": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 4 gives the order for switching things on.",
+   "check": "Decided 28 Nov: garden levels come on first of the switched-off systems. When? Not judged on a real phone yet.",
+   "said": "Harry's answers, 28 Nov 2026: switched-off systems come on over time: garden levels first, then stories, then the drive and compound, injuries last."
+  },
+  "X13": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 4.",
+   "check": "Garden levels are first in Harry's switch-on order (28 Nov). Pick the date."
+  },
+  "N19": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 4. SAW docs/plans/QUICK_MODE_PLAN_2026-11-28.md: quick mode is on hold 'until stories are switched on in real careers'.",
+   "check": "Decided 28 Nov: stories come on second, after garden levels. Still open: do the 22 old dilemmas fold into the stories or go?",
+   "said": "Harry's answers, 28 Nov 2026: switched-off systems come on over time: garden levels first, then stories, then the drive and compound, injuries last."
+  },
+  "Z40": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 4.",
+   "check": "Stories are second in Harry's switch-on order (28 Nov), after garden levels. Play them on the story player page first, then pick the date."
+  },
+  "M7": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 4.",
+   "check": "Decided 28 Nov: injuries come back last, once the player has things to lose. Mikey's yes on the 22 Oct plan is still needed.",
+   "said": "Mikey, 4 Oct 2026: \"take injuries out of the game right now\". Harry's answers, 28 Nov 2026: injuries are the last switched-off system to come back."
+  },
+  "T14": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/UNLOCK_FLOW_PLAN_2026-11-28.md, 'Harry's answers and pacing decisions (28 Nov 2026, 12:10)'. Decision 4. SAW docs/plans/FREE_DRIVE_AND_MAP.md (3 Dec): you can now drive to the compound yourself and get out there.",
+   "check": "Third in Harry's switch-on order (28 Nov), with the drive. Try the 3 Dec free drive first."
+  },
+  "T13": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/FREE_DRIVE_AND_MAP.md and lib/star/drive3d/careerFlag.ts (3 Dec 2026): free driving with a mini-map was built; still off for players.",
+   "what": "You now steer your car yourself on every street, with a mini-map, and get out at your house, the training ground, the high street or the casino. A call can ring on the way. Still off for players.",
+   "check": "Harry: try the 3 Dec free drive. Then decide: traffic, a bigger map, and whether Skip becomes tap-a-place.",
+   "said": "Harry, 3 Dec 2026: \"There's no map in the top right like a GTA or a Zelda. You don't really have that much say in where you're going.\" Free driving was built from that."
+  },
+  "X23": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/FREE_DRIVE_AND_MAP.md (3 Dec 2026).",
+   "what": "Off for players. With it on you drive freely: house, training ground (gym, reception, canteen), high street or casino, getting out where you stop. The older guided drive with its fork is kept as the fall-back.",
+   "check": "Same as T13."
+  },
+  "T15": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/FREE_DRIVE_AND_MAP.md (3 Dec 2026): the map is now driven on, with a mini-map; the casino can be got out at; the stadium is 'Not built yet'.",
+   "what": "Real English streets, now driven freely with a mini-map. Three of six area types built. The stadium is placed but not built; the casino road is a short stub. Side streets look bare and the map is small.",
+   "check": "Decide next (from the 3 Dec note): traffic, a bigger map, the stadium."
+  },
+  "U14": {
+   "verdict": "stale",
+   "why": "SAW commit 28 Nov 2026 'Driving 1/5: the wheel tool — six shop cars and their light copies with the wheels cut out' and the files in public/star/drive3d. The fused-wheels fault is fixed.",
+   "what": "Your best car is the one you drive, and since 3 Dec you steer it yourself. The drive and the clips are still off for players, so for them the car only shows outside the house and in the showroom."
+  },
+  "S2": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/LIVING_WORLD_IDEAS.md, 'Harry, 27 Nov 2026': a newer ruling than the 20 Oct quote.",
+   "check": "Not now. Harry, 27 Nov: cut scenes come last, after the story and side missions are worked out. Keep them out of the career until then.",
+   "said": "Harry, 27 Nov 2026: \"getting better … definitely not ready to be shipped … they will probably be the last thing that we do because we need to figure out the story\"."
+  },
+  "S1": {
+   "verdict": "stale",
+   "why": "SAW the same 27 Nov ruling in docs/plans/LIVING_WORLD_IDEAS.md.",
+   "check": "Parked by Harry on 27 Nov: cut scenes are 'the last thing that we do'. Pick the first moments only once the story is settled."
+  },
+  "S26": {
+   "verdict": "stale",
+   "why": "SAW commit 28 Nov 2026 'Lag plan 5 (items D + H): … prewarm(place) for the transition clips': loading the next place during the clip was built.",
+   "check": "Turn on? Loading the next place during the clip is built (28 Nov); check on a phone that the clip really hides the wait."
+  },
+  "V3": {
+   "verdict": "stale",
+   "why": "SAW commits 28 Nov 2026: 'Lag plan 1' to 'Lag plan 6' and 'Loading screens (1/3)' to '(3/3)'. SAW docs/plans/LAG_PLAN_NEXT_STEPS: Harry said yes to all. The item says the plan changed no code; that is out of date.",
+   "what": "One loading system picks a screen for the place you are going into, and every real wait shows one. The 28 Nov lag plan is mostly built: smaller first download, places preloaded, a size check in the build.",
+   "check": "Slow-signal test on a real phone. Run the speed test's last database change.",
+   "said": "Harry, 28 Nov 2026: \"on all lag fixes, yes do all of these, we have to get really smart about how we are gonna stop lag.\""
+  },
+  "T29": {
+   "verdict": "stale",
+   "why": "SAW docs/plans/LOOK_FOUNDATION.md and Brain PRO-3D-002 (3 Dec 2026): the audit found 16 areas never used Look H and each area set its own light. A single 'house look' was built; 2 areas use it, 26 files still do not.",
+   "what": "Not one look yet. A 3 Dec audit found 16 of the 3D areas never used Look H. One 'house look' now exists and a guard stops new one-off looks. Karting and the story rooms use it; 26 files still set their own.",
+   "check": "Look at the 3 Dec pictures. Then: move the other areas onto the house look?",
+   "said": "FACT-UI-011: the 3D look is H. PRO-3D-002 (3 Dec 2026): a new 3D area gets its look from the one house look. Nobody has seen it on a phone yet."
+  },
+  "T30": {
+   "verdict": "stale",
+   "why": "SAW lib/star/three3d/startRungs.ts (table still empty) and commits 27-30 Nov: quality is now picked from the real graphics chip, Android phones are capped, each phone remembers its level per place.",
+   "what": "Three levels and a governor. Since 27-30 Nov the first visit picks from the phone's graphics chip, Android phones are capped, and each phone remembers what it settled on. The shared starting table is still empty.",
+   "check": "Get speed samples from real cheap phones (S20 class), then fill the table with one command."
+  },
+  "T26": {
+   "verdict": "stale",
+   "why": "SAW lib/star/cutscene/casting.ts and commit 29 Nov 2026 'Women in the stories: mum, the physio, the canteen lady and the reporters are women in 3D'.",
+   "what": "Three bodies (woman, older woman, girl). Since 29 Nov the story scenes cast women: mum, the physio, the canteen lady, reporters. Stories are off, so players still see none. Crowds are still all men.",
+   "check": "Add women to crowds and the house visitors?"
+  },
+  "T7": {
+   "verdict": "stale",
+   "why": "SAW commits on 28 Nov 2026, after the audit: '3D sweep fixes: … honest Backs', 'House Back after the phone; 3D shop See it in the shop returns to the 3D shop', '3D places: drills and Crossbar heal a lost 3D; one heal rule everywhere; … casino wears the wardrobe'. Not re-walked by me. SAW the Back fix in app/star-dev/page.tsx.",
+   "check": "Let players buy inside the 3D shop? The Back fault from the audit was fixed on 28 Nov; walk it once to confirm."
+  },
+  "X20": {
+   "verdict": "stale",
+   "why": "SAW commits on 28 Nov 2026, after the audit: '3D sweep fixes: … honest Backs', 'House Back after the phone; 3D shop See it in the shop returns to the 3D shop', '3D places: drills and Crossbar heal a lost 3D; one heal rule everywhere; … casino wears the wardrobe'. Not re-walked by me. SAW in app/star-dev/page.tsx: Back from the item now returns to the 3D shop.",
+   "what": "Nothing is bought in 3D. Each card opens the flat shop, and Back now returns you to the 3D shop (fixed 28 Nov). Not re-checked: whether cars, homes and watches now open at the right aisle.",
+   "check": "Walk it once. Check the aisle for cars, homes and watches."
+  },
+  "X4": {
+   "verdict": "stale",
+   "why": "SAW commits on 28 Nov 2026, after the audit: '3D sweep fixes: … honest Backs', 'House Back after the phone; 3D shop See it in the shop returns to the 3D shop', '3D places: drills and Crossbar heal a lost 3D; one heal rule everywhere; … casino wears the wardrobe'. Not re-walked by me.",
+   "check": "Re-walk it: the 28 Nov fixes say Back now tells the truth and the casino shows your own outfit. Confirm all three faults are gone."
+  },
+  "X5": {
+   "verdict": "stale",
+   "why": "SAW commits on 28 Nov 2026, after the audit: '3D sweep fixes: … honest Backs', 'House Back after the phone; 3D shop See it in the shop returns to the 3D shop', '3D places: drills and Crossbar heal a lost 3D; one heal rule everywhere; … casino wears the wardrobe'. Not re-walked by me.",
+   "check": "Play all five from the gate. The 'drill freezes when 3D drops' fault was fixed on 28 Nov; confirm on a phone."
+  },
+  "X8": {
+   "verdict": "stale",
+   "why": "SAW commits on 28 Nov 2026, after the audit: '3D sweep fixes: … honest Backs', 'House Back after the phone; 3D shop See it in the shop returns to the 3D shop', '3D places: drills and Crossbar heal a lost 3D; one heal rule everywhere; … casino wears the wardrobe'. Not re-walked by me.",
+   "check": "Walk it both ways in every home size. The wrong Back after using the phone was fixed on 28 Nov; confirm."
+  },
+  "X28": {
+   "verdict": "stale",
+   "why": "SAW commits on 28 Nov 2026, after the audit: '3D sweep fixes: … honest Backs', 'House Back after the phone; 3D shop See it in the shop returns to the 3D shop', '3D places: drills and Crossbar heal a lost 3D; one heal rule everywhere; … casino wears the wardrobe'. Not re-walked by me.",
+   "check": "See each on an old phone. The uneven repair was fixed on 28 Nov ('one heal rule everywhere'); confirm the shop, casino and drills now repair."
+  },
+  "J3": {
+   "verdict": "stale",
+   "why": "SAW patch notes 0.101h (21 Oct: 'keep the five-button bar') and 0.120 (Mikey, 23 Oct: 'One bottom bar'). These are later than Harry's 28 Sep 'remove Home'.",
+   "check": "Order, icons, badges. The Home question is settled: the five-button bar with Home was kept on 21-23 Oct.",
+   "said": "Harry's navigation research, 21 Oct 2026: \"keep the five-button bar\". Mikey's master plan, 23 Oct 2026: one bottom bar. Both are later than Harry's 28 Sep \"remove Home\"."
+  },
+  "V2": {
+   "verdict": "stale",
+   "why": "SAW the list's own Y8 and docs/plans/3D_PLACES_AUDIT_2026-11-28.md: the list of Back buttons that go Home now exists, and several were fixed on 28 Nov.",
+   "check": "Same as Y8, which names each screen. Decide there."
+  },
+  "Y10": {
+   "verdict": "stale",
+   "why": "SAW components/star/TrialSequence.tsx: the trial has an '✕ Exit' button (G1 says it leaves to the website). So the trial does have a way out, but no Settings.",
+   "what": "The match, full time, the draws and round-ups, Golden Ball night, season awards, the vote, the forced move, the transfer signing, the first signing, retirement and the farewell: forward only. The trial has Exit only.",
+   "check": "Fine for most. Should the trial's Exit go to the main menu, and should the trial have Settings?"
+  },
+  "L60": {
+   "verdict": "stale",
+   "why": "SAW Brain FACT-DAT-005: the tuning notes and XP tables were run live on 23 Oct 2026. SESSION_LOG lists the corrections table as run in Sep. No tuning table is pending in the notes. Live database not checked by me.",
+   "what": "The tuning page and tuner proposals. Its database tables are all run (23 Oct).",
+   "check": "Read the proposals: run the tuner-proposals command and see what has built up."
+  },
+  "W30": {
+   "verdict": "stale",
+   "why": "SAW commit fb27b7c38 (26 Nov 2026): 'Limits (lib/rateLimit + rate_limits.sql, run 26 Nov)'. The live database was not checked by me.",
+   "what": "Built on 11 write routes, plus a cap on the feedback form. The commit note says its database change was run on 26 Nov.",
+   "check": "Prove it once on the live site: send the feedback form quickly and see 'Slow down a little'."
+  },
+  "W25": {
+   "verdict": "stale",
+   "why": "SAW commit fb27b7c38: rate limits 'run 26 Nov'. Brain FACT-DAT-016: speed samples run 28 Nov, speed sessions pending. The 1 Dec handoff says Fans FC is run. Live database not checked by me.",
+   "what": "Pending: the speed test's second change, limits, draft records. Said to be run: rate limits (26 Nov), Fans FC (1 Dec), speed samples (28 Nov). Unknown: beta queue, beta codes, site settings. Casino: do not run."
+  },
+  "Z44": {
+   "verdict": "stale",
+   "why": "SAW components/star/DeviceSettings.tsx and lib/discord.ts: the game's Settings has a 'Join our Discord: report bugs, suggest features' button, and the invite was set on 28 Nov 2026.",
+   "what": "Inside the game, Settings has a Join our Discord button for reporting bugs (live since the invite was set on 28 Nov). The site's report form is still hidden in the game.",
+   "check": "Is Discord enough, or do we also want a report form inside Settings?",
+   "said": "Leo, 19 Nov 2026, added Join buttons to the footer and the game's Settings. The 25 Oct patch notes: the team room's bugs channel fills itself from bug reports."
+  },
+  "W23": {
+   "verdict": "stale",
+   "why": "SAW SESSION_LOG.md, 27-28 Nov 2026: 'the PostHog counter (key not set in Vercel; no website events in 30 days)'.",
+   "what": "PostHog and Google Analytics are wired in and load only after a player accepts cookies. But the PostHog key is not set on the live site: no events arrived in 30 days (seen 27-28 Nov).",
+   "check": "Set the PostHog key in Vercel. Then decide who reads the numbers."
+  },
+  "W28": {
+   "verdict": "stale",
+   "why": "SAW patch notes 0.139 (Mikey, 19 Nov 2026) and 0.149 (Harry, 28 Nov 2026).",
+   "what": "The packed app is signed and its Google Play page is done. It felt laggy, so a second app, KIB Next, was built; it has never run on a real phone. Not in the stores yet. It saves on the phone only.",
+   "check": "Mikey: rebuild in Expo or wrap the website? The launch plan puts the app on day 60 and says it needs sign-in and cloud saves first.",
+   "said": "Mikey, 19 Nov 2026 (v0.139): the Play page is done; \"KIB Next has never run on a real phone yet\". Harry's plan, 28 Nov 2026: the phone app on day 60."
+  },
+  "D9": {
+   "verdict": "stale",
+   "why": "SAW patch notes 0.151 (28 Nov 2026): 'Your saves are now one set per account, the same on your phone and your computer'. SAW the Move my saves panel is still in Settings.",
+   "check": "Signed-in players now get one set of saves on every device (28 Nov). Is the code still needed, for the phone app or signed-out play? If not, remove it.",
+   "said": "Harry, 3 Oct 2026: his Home Screen app showed no saves. Since 28 Nov 2026 saves are one set per account on every device (v0.151)."
+  },
+  "M1": {
+   "verdict": "stale",
+   "why": "SAW commit 17 Nov 2026 'Fixes from Mikey's phone test: star bar says when a level is held…' (touches PostMatch.tsx). Mikey has now tested this screen on a phone. STAR_ROADMAP.md still carries the 4 Oct line.",
+   "check": "Mikey tested it on his phone on 17 Nov and the star bar was fixed. Is that his review, or does he still want a full look?",
+   "said": "Roadmap, Mikey, 4 Oct 2026: \"The after-match card — Mikey to look at it.\" Mikey's phone test, 17 Nov 2026, led to: a full star bar now says the level lands after your next match."
+  },
+  "C1": {
+   "verdict": "stale",
+   "why": "SAW patch notes 0.149 (Harry, 28 Nov 2026): the launch plan is a closed beta entered through Discord with a code, then an open beta. That is a later decision than the 25 Oct guest idea.",
+   "check": "For launch the plan is a closed beta with codes, so the first wall is the beta lock, then Google sign-in. Does guest play come in at the open beta (days 31-60)?",
+   "said": "Harry, 25 Oct 2026: guest accounts are \"a massive, massive idea\". Harry's plan, 28 Nov 2026: days 1-30 a closed beta \"you enter only through Discord with a code\"."
+  },
+  "C2": {
+   "verdict": "stale",
+   "why": "SAW patch notes 0.149 (28 Nov 2026) and W15 in this list: a guest counts as signed out for the beta queue.",
+   "check": "Not for the closed beta: a guest counts as signed out for the queue. Turn it on for the open beta or the paid ads stage?"
+  },
+  "W21": {
+   "verdict": "stale",
+   "why": "SAW commits 28-29 Nov 2026: 'Marketing: video Library, guided Publish…, Results page' and 'tabs grouped Make and Post; Publish renamed Accounts', 'guided Post page'.",
+   "what": "Tabs grouped Make and Post: Library, a guided Post page, Accounts (was Publish), Results, Studio, Uploads. YouTube posts stay private until Google approves. Facebook is by hand.",
+   "said": "Harry asked for the marketing area on 21 Oct 2026. It was rebuilt on 28-29 Nov 2026 with a guided Post page and a Results page. FACT-KIB-013, FACT-KIB-018."
+  },
+  "W9": {
+   "verdict": "stale",
+   "why": "SAW commit 26 Nov 2026: 'Ten-A-Ball: a real daily challenge (one a day in turn, same for everyone, UK date)'. So the daily question in the site plan was answered by building it.",
+   "what": "Built. Since 26 Nov there is one daily challenge, the same for everyone by UK date. Topics, bests and Share wait behind the New look switch.",
+   "check": "Who writes new questions? Turn the topics and bests on?"
+  }
+ }
+}
