@@ -19,6 +19,8 @@ import { people3dLook } from "../look3d";
 import { withMeshopt } from "../three3d/meshopt";
 import { toonSkinFor, toonHairFor } from "../style3d/toon/bodies";
 import { farBodies, type FarBodies } from "../world3d/farBodies";
+import { attachToPerson, M, type Attached } from "../style3d/fit/attach";
+import { cageRadius, type HeadFit } from "../style3d/fit/measure";
 
 /** Where a driver's body goes, in the kart's own frame (metres; +z the way it drives, +y up). */
 export interface KartSeat {
@@ -102,72 +104,104 @@ export function seatInKart(T: any, p: Person3D, seat: KartSeat) {
 }
 
 /**
- * Where his head really is, as posed: the box round every point the Head joint moves at least half of (the
- * skull, the face and the jaw down to the chin), along the skull's own up, forward and across. (The first
- * try took only the points the Head moves fully: that misses the jaw, and the helmet sat on top of his head
- * like a cap with his face out underneath.)
+ * A full-face helmet round his head: the shell in his colour, a dark visor, a stripe (docs/plans/ACCESSORY_FIT.md).
+ * Shaped from his head's measured cage (style3d/fit: skull, face, jaw and chin, in the body file's own space),
+ * 2 cm clear of it everywhere, straight down at the back and sides past the jaw like a real helmet, open
+ * underneath. Carried like the skin under it (the skull's bones at the top, the jaw's at the chin), so it can be
+ * put on before or after he is posed. (Before: a ball stretched round a box measured off the posed head; the jaw,
+ * which the files carry on the neck, came out through its chin, and it stood off the skull like a bubble.)
+ * Returns the worn helmet (its skinned meshes and remove()), or null.
  */
-function measureHead(T: any, p: Person3D, up: any, fwd: any) {
-  const body: any = p.body, g = body.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-  const hi = body.skeleton.bones.indexOf(p.bones.Head);
-  const side = new T.Vector3().crossVectors(up, fwd).normalize();
-  const v = new T.Vector3();
-  const lo = [Infinity, Infinity, Infinity], top = [-Infinity, -Infinity, -Infinity];
-  let n = 0;
-  for (let i = 0; i < g.attributes.position.count; i++) {
-    let w = 0;
-    for (let c = 0; c < 4; c++) if (si.getComponent(i, c) === hi) w += sw.getComponent(i, c);
-    if (w < 0.5) continue;
-    body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld);
-    const a = [v.dot(side), v.dot(up), v.dot(fwd)];
-    for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], a[k]); top[k] = Math.max(top[k], a[k]); }
-    n++;
-  }
-  return n > 50 ? { mid: lo.map((x, k) => (x + top[k]) / 2), half: lo.map((x, k) => (top[k] - x) / 2), side } : null;
+export function addHelmet(T: any, p: Person3D, colour: string, mats: Map<string, any>): Attached | null {
+  const mat = (key: string, make: () => any) => { let x = mats.get(key); if (!x) { x = make(); mats.set(key, x); } return x; };
+  const worn = attachToPerson(T, p, ({ fit }) => helmetShape(T, fit.head, {
+    shell: mat(`shell:${colour}`, () => new T.MeshStandardMaterial({ color: colour, roughness: 0.32, metalness: 0.05 })),
+    visor: mat("visor", () => new T.MeshStandardMaterial({ color: "#0e1318", roughness: 0.18, metalness: 0.4 })),
+    stripe: mat("stripe", () => new T.MeshStandardMaterial({ color: "#16181c", roughness: 0.4 })),
+  }), "head", "aroundHead", { name: "Helmet" });
+  for (const m of worn?.meshes ?? []) m.userData.helmet = true;
+  return worn;
 }
 
-/** A full-face helmet round his head (after he is posed): the shell in his colour, a dark visor, a stripe. */
-export function addHelmet(T: any, p: Person3D, colour: string, mats: Map<string, any>) {
-  const head = p.bones.Head;
-  if (!head) return null;
-  p.root.updateMatrixWorld(true);
-  const hp = wpos(T, head);
-  const m = new T.Matrix4().extractRotation(head.matrixWorld);
-  // the head bone's own up and forward (the skull's, as he is posed: his chin is a little down)
-  const up = new T.Vector3(0, 1, 0).applyMatrix4(m).normalize();
-  if (up.y < 0.3) up.set(0, 1, 0);
-  const fwd = new T.Vector3(0, 0, 1).applyMatrix4(m);
-  fwd.addScaledVector(up, -fwd.dot(up)).normalize();
-  if (fwd.z < 0.3) fwd.set(0, 0, 1).addScaledVector(up, -up.z).normalize();
-  const g = new T.Group();
-  const mat = (key: string, make: () => any) => { let x = mats.get(key); if (!x) { x = make(); mats.set(key, x); } return x; };
-  // the shell is a unit ball stretched round his measured head, 2.5 cm clear all round (a real helmet: about
-  // 30 cm across, 30 tall, 34 front to back on a grown man; never smaller than his head, never through his face)
-  const h = measureHead(T, p, up, fwd);
-  const CLEAR = 0.025;
-  const half = h ? h.half.map((x) => x + CLEAR) : [0.15, 0.16, 0.17];
-  // a ball round a box must reach its corners: 1.25 x the half sizes keeps the cheeks and the crown inside
-  const sx = Math.max(0.14, half[0] * 1.25), sy = Math.max(0.15, half[1] * 1.18), sz = Math.max(0.16, half[2] * 1.22);
-  const shell = new T.Mesh(new T.SphereGeometry(1, 18, 14), mat(`shell:${colour}`, () => new T.MeshStandardMaterial({ color: colour, roughness: 0.32, metalness: 0.05 })));
-  shell.scale.set(sx, sy, sz);
-  // the visor: a dark band across the front (three's sphere: +z is phi 90°), at his eyes (a little above the head's middle)
-  const visor = new T.Mesh(new T.SphereGeometry(1.012, 18, 6, Math.PI / 2 - 1.05, 2.1, 1.05, 0.48), mat("visor", () => new T.MeshStandardMaterial({ color: "#0e1318", roughness: 0.18, metalness: 0.4 })));
-  visor.scale.copy(shell.scale);
-  // a stripe over the top, front to back
-  const stripe = new T.Mesh(new T.SphereGeometry(1.008, 6, 12, Math.PI / 2 - 0.14, 0.28, 0.0, 1.0), mat("stripe", () => new T.MeshStandardMaterial({ color: "#16181c", roughness: 0.4 })));
-  stripe.scale.copy(shell.scale);
-  const stripeB = new T.Mesh(new T.SphereGeometry(1.008, 6, 12, -Math.PI / 2 - 0.14, 0.28, 0.0, 2.0), stripe.material);
-  stripeB.scale.copy(shell.scale);
-  g.add(shell, visor, stripe, stripeB);
-  for (const x of [shell, visor, stripe, stripeB]) x.userData.helmet = true;
-  // centred on his head (the middle of the measured box)
-  const c = new T.Vector3();
-  if (h) c.addScaledVector(h.side, h.mid[0]).addScaledVector(up, h.mid[1]).addScaledVector(fwd, h.mid[2]);
-  else c.copy(hp).addScaledVector(up, 0.1).addScaledVector(fwd, 0.03);
-  g.position.copy(p.root.worldToLocal(c));
-  g.quaternion.copy(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(up, fwd).normalize(), up, fwd)));
-  p.root.add(g);
-  return g;
+/** The helmet's three parts, in the body's bind space, from the head's fit (metres). */
+export function helmetShape(T: any, h: HeadFit, mats: { shell: any; visor: any; stripe: any }) {
+  const CLEAR = 0.02, THICK = 0.006;
+  const c = M(h.c), chinY = h.chin[1] / 1000, eyeY = h.eye[1] / 1000, browY = h.brow[1] / 1000, noseY = h.nose[1] / 1000;
+  // the bottom edge: under the chin in front, rising a little behind (the back of the skull, clear of the neck)
+  const cutY = (az: number) => chinY - 0.012 + (1 - Math.cos(az)) * 0.03;
+  /** The outer profile along an azimuth: [height, horizontal radius] from the crown down, the cage + CLEAR along
+   *  its own direction, never tucking in under the head's widest (a helmet goes straight down). */
+  const profile = (az: number): [number, number][] => {
+    const out: [number, number][] = [];
+    let widest = 0;
+    for (let el = 90; el >= -70; el -= 2.5) {
+      const e = (el * Math.PI) / 180;
+      const r = cageRadius(h, Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)) + CLEAR;
+      let hr = r * Math.cos(e);
+      const y = c[1] + r * Math.sin(e);
+      widest = Math.max(widest, hr);
+      if (el < 0) hr = Math.max(hr, widest * (0.95 + Math.sin(e) * 0.12));
+      if (out.length && y >= out[out.length - 1][0]) continue;
+      out.push([y, hr]);
+    }
+    return out;
+  };
+  const NA = 40, PRO: [number, number][][] = [];
+  for (let a = 0; a < NA; a++) PRO.push(profile((a / NA) * Math.PI * 2));
+  const hrAt = (a: number, y: number) => {
+    const pr = PRO[((Math.round(a) % NA) + NA) % NA];
+    if (y >= pr[0][0]) return 0;
+    for (let k = 1; k < pr.length; k++) if (y >= pr[k][0]) { const t = (pr[k - 1][0] - y) / (pr[k - 1][0] - pr[k][0]); return pr[k - 1][1] + (pr[k][1] - pr[k - 1][1]) * t; }
+    return pr[pr.length - 1][1];
+  };
+  // across the azimuths: each the largest of itself and its neighbours, then smoothed (no dents between cells)
+  const hr = (a: number, y: number) => {
+    const a0 = Math.floor(a), t = a - a0;
+    const at = (k: number) => { let m = 0; for (let o = -2; o <= 2; o++) m += Math.max(hrAt(k + o - 1, y), hrAt(k + o, y), hrAt(k + o + 1, y)); return m / 5; };
+    return at(a0) * (1 - t) + at(a0 + 1) * t;
+  };
+  const top = Math.max(...PRO.map((p) => p[0][0]));
+  /** A patch of the surface: azimuth cells a0..a1, rows from y1 (top) down to y0(az), `off` out from the shell. */
+  const patch = (a0: number, a1: number, rows: number, y1: number, y0: (az: number) => number, off: number, inward = false, dense = 1) => {
+    const pos: number[] = [], ind: number[] = [];
+    const na = Math.round(Math.abs(a1 - a0) * 2) + 1;
+    for (let r = 0; r <= rows; r++) for (let i = 0; i < na; i++) {
+      const a = a0 + ((a1 - a0) * i) / (na - 1), az = (a / NA) * Math.PI * 2;
+      const yb = y0(az), y = y1 + (yb - y1) * Math.pow(r / rows, dense);
+      const R = Math.max(0, hr(a, y) + off);
+      pos.push(c[0] + Math.sin(az) * R, y, c[2] + Math.cos(az) * R);
+    }
+    for (let r = 0; r < rows; r++) for (let i = 0; i < na - 1; i++) {
+      const A = r * na + i, B = A + 1, C = A + na, D = C + 1;
+      if (inward) ind.push(A, B, D, A, D, C); else ind.push(A, D, B, A, C, D);
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    g.setIndex(ind);
+    g.computeVertexNormals();
+    return g;
+  };
+  const shell = new T.Group();
+  shell.add(new T.Mesh(patch(0, NA, 36, top, cutY, 0, false, 1.7), mats.shell));
+  shell.add(new T.Mesh(patch(0, NA, 36, top - THICK, cutY, -THICK, true, 1.7), mats.shell));
+  // the rim: the bottom edge joining outside to inside
+  const rim: number[] = [];
+  const edge = (a: number, off: number) => { const az = (a / NA) * Math.PI * 2, y = cutY(az), R = hr(a, y) + off; return [c[0] + Math.sin(az) * R, y, c[2] + Math.cos(az) * R]; };
+  for (let i = 0; i < NA * 2; i++) {
+    const a = i / 2, b = (i + 1) / 2;
+    rim.push(...edge(a, 0), ...edge(a, -THICK), ...edge(b, -THICK), ...edge(a, 0), ...edge(b, -THICK), ...edge(b, 0));
+  }
+  const rimG = new T.BufferGeometry(); rimG.setAttribute("position", new T.Float32BufferAttribute(rim, 3)); rimG.computeVertexNormals();
+  shell.add(new T.Mesh(rimG, mats.shell));
+  // the visor across the eyes: from the nose's bridge to over the brows, a third of the way round the front
+  const visorTop = Math.max(browY + 0.008, eyeY + 0.03), visorBot = Math.min(noseY + 0.004, eyeY - 0.02);
+  const vs = NA * (62 / 360);
+  shell.add(new T.Mesh(patch(-vs, vs, 6, visorTop, () => visorBot, 0.0015), mats.visor));
+  // the stripe over the top, front (from the visor) to back
+  const sw = NA * (4.5 / 360);
+  shell.add(new T.Mesh(patch(-sw, sw, 20, top + 0.0008, () => visorTop + 0.004, 0.001), mats.stripe));
+  shell.add(new T.Mesh(patch(NA / 2 - sw, NA / 2 + sw, 20, top + 0.0008, () => eyeY, 0.001, false, 1.7), mats.stripe));
+  return shell;
 }
 
 export interface KartCrew {

@@ -26,6 +26,8 @@ import type { Person3D } from "../../people3d";
 import type { AccessoryLook } from "../../wearables";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { TOON_HAIR_LIFT } from "./hairStyles";
+import { bindJoint, bodyFit, sharesToSkin } from "../fit/attach";
+import { headSide, type HeadFit } from "../fit/measure";
 
 type Three = typeof import("three");
 type V = THREE.Vector3;
@@ -41,114 +43,79 @@ const NAME = "Accessories";
 export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], opts: { low?: boolean } = {}): WornAccessories | null {
   const parent = p.body.parent;
   if (!parent) return null;
-  // a second call (a change of watch) replaces what he wore
+  // a second call (a change of watch) replaces what he wore, and gives back the body and hair the last cap pressed
   for (const o of [...parent.children]) if (o.name === NAME) { parent.remove(o); disposeMesh(o as THREE.Mesh); }
+  unpress(p);
   (p as Person3D & { capPress?: HairPress | null }).capPress = null;
   if (!looks.length) return null;
   const B = p.bones;
   if (!B.LeftHand || !B.LeftForeArm || !B.neck || !B.Head) return null;
 
-  // the bind pose, his root at the origin facing +z (put back afterwards)
-  const saved = new Map<THREE.Bone, [V, THREE.Quaternion, V]>();
-  for (const b of p.body.skeleton.bones) saved.set(b, [b.position.clone(), b.quaternion.clone(), b.scale.clone()]);
-  const rp = p.root.position.clone(), rq = p.root.quaternion.clone(), rs = p.root.scale.clone();
-  p.root.position.set(0, 0, 0); p.root.quaternion.identity(); p.root.scale.set(1, 1, 1);
-  // measured as he stands when built (before any clip): his bones as bound. `poseRest` would put back the FILE's
-  // rest, which a body rebuilt to other proportions (toon/proportions.ts) no longer has: its face was measured 1-2 cm
-  // off where it is drawn, and the lenses sank into the cheeks
-  p.root.updateMatrixWorld(true);
-  const W = (n: string) => { const v = new T.Vector3(); B[n]?.getWorldPosition(v); return v; };
-  try {
-    const cloud = cloudOf(T, p);
-    HEAD_BONE = p.bones.Head ? p.body.skeleton.bones.indexOf(p.bones.Head) : -1;
-    const parts: THREE.BufferGeometry[] = [];
-    const kinds: string[] = [];
-    let squash: ((x: V, hair?: boolean) => V | null) | null = null;
-    for (const look of looks) {
-      if (look.slot === "head") {
-        const cp = cap(T, cloud, W, look, p.toonHead ? TOON_HAIR_LIFT[p.toonHead] ?? 0 : 0);
-        if (cp) { parts.push(cp.geo); kinds.push(look.kind); squash = cp.squash; }
-        continue;
-      }
-      const g = look.slot === "wrist" ? watch(T, cloud, W, look, !!opts.low)
-        : look.kind === "headphones" ? headphones(T, cloud, W, look)
-        : look.slot === "neck" ? chain(T, cloud, W, look, !!opts.low)
-        : look.slot === "eyes" ? shades(T, cloud, W, look) : null;
-      if (g) { parts.push(g); kinds.push(look.kind); }
+  // Everything is measured and built in the body's BIND space: the body file's own, which the skin, the cloth
+  // and the hair share (each bound with the body's bind matrix). Not off the body as it stands: so it does not
+  // matter which clip he is in, where he stands or when this is called (docs/plans/ACCESSORY_FIT.md). A piece is
+  // then carried by the same bones, in the same shares, as the skin it sits on (style3d/fit/attach.ts): glasses
+  // the face's, a cap the skull's, a watch the wrist's, a chain each point's own.
+  const W = (n: string) => bindJoint(T, p, n) ?? new T.Vector3();
+  const fit = bodyFit(p);
+  HEAD_BONE = p.body.skeleton.bones.indexOf(p.bones.Head);
+  FACE_W = fit ? sharesToSkin(p, fit.head.fw) : null;
+  CROWN_W = fit ? sharesToSkin(p, fit.head.cw) : null;
+  HEAD_FIT = fit?.head ?? null;
+  EYE_Y = (p.meta as { face?: { eyeY?: number } }).face?.eyeY ?? null;
+  const cloud = cloudOf(T, p);
+  const parts: THREE.BufferGeometry[] = [];
+  const kinds: string[] = [];
+  let squash: ((x: V, hair?: boolean) => V | null) | null = null;
+  for (const look of looks) {
+    if (look.slot === "head") {
+      const cp = cap(T, cloud, W, look, p.toonHead ? TOON_HAIR_LIFT[p.toonHead] ?? 0 : 0);
+      if (cp) { parts.push(cp.geo); kinds.push(look.kind); squash = cp.squash; }
+      continue;
     }
-    if (!parts.length) return null;
-    const geo = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)), false);
-    parts.forEach((g) => g.dispose());
-    if (!geo) return null;
-    // his own frame → the body's geometry space, point by point through its own skin weights (a Style A head is
-    // drawn bigger than the file's: its bones carry a scale, so one matrix for the whole body is not enough)
-    p.body.updateMatrixWorld(true);
-    const inv = skinInverse(T, p);
-    const gp = geo.getAttribute("position") as THREE.BufferAttribute, gn = geo.getAttribute("normal") as THREE.BufferAttribute;
-    const gsi = geo.getAttribute("skinIndex") as THREE.BufferAttribute, gsw = geo.getAttribute("skinWeight") as THREE.BufferAttribute;
-    const pv = new T.Vector3(), nv = new T.Vector3(), n3 = new T.Matrix3();
-    for (let i = 0; i < gp.count; i++) {
-      const M = inv(gsi, gsw, i);
-      pv.fromBufferAttribute(gp, i).applyMatrix4(M); gp.setXYZ(i, pv.x, pv.y, pv.z);
-      nv.fromBufferAttribute(gn, i).applyMatrix3(n3.setFromMatrix4(M)).normalize(); gn.setXYZ(i, nv.x, nv.y, nv.z);
-    }
-    // a cap presses the hair in: his own copy of the body's mesh, every point outside the crown moved inside it
-    if (squash && !(globalThis as { __noSquash?: boolean }).__noSquash) squashBody(T, p, squash, inv);
-    // modelled hair (style3d/toon/hair.ts: your barber's cut, a preset's locs) is pressed in under the crown the same
-    // way, now and when it arrives later (it loads after the body: hair.ts addToonHair reads p.capPress)
-    const press = squash && !(globalThis as { __noSquash?: boolean }).__noSquash ? hairPress(T, squash, inv, W("Head")) : null;
-    (p as Person3D & { capPress?: HairPress | null }).capPress = press;
-    if (press) for (const o of [...parent.children]) if (o.name === "ToonHair") press(o as THREE.SkinnedMesh);
-    geo.computeBoundingSphere();
-    const mesh = new T.SkinnedMesh(geo, accessoryMaterial(T));
-    mesh.name = NAME; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow; mesh.userData.kinds = kinds;
-    parent.add(mesh);
-    mesh.bind(p.body.skeleton, p.body.bindMatrix);
-    return { mesh, tris: geo.getAttribute("position").count / 3, kinds };
-  } finally {
-    saved.forEach(([pos, q, sc], b) => { b.position.copy(pos); b.quaternion.copy(q); b.scale.copy(sc); });
-    p.root.position.copy(rp); p.root.quaternion.copy(rq); p.root.scale.copy(rs);
-    p.root.updateMatrixWorld(true);
+    const g = look.slot === "wrist" ? watch(T, cloud, W, look, !!opts.low)
+      : look.kind === "headphones" ? headphones(T, cloud, W, look)
+      : look.slot === "neck" ? chain(T, cloud, W, look, !!opts.low)
+      : look.slot === "eyes" ? shades(T, cloud, W, look) : null;
+    if (g) { parts.push(g); kinds.push(look.kind); }
   }
+  if (!parts.length) return null;
+  const geo = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)), false);
+  parts.forEach((g) => g.dispose());
+  if (!geo) return null;
+  // a cap presses the hair in: his own copy of the body's mesh, every point outside the crown moved inside it
+  const press = squash && !(globalThis as { __noSquash?: boolean }).__noSquash;
+  if (press) squashBody(T, p, squash!, W("Head"));
+  // modelled hair (style3d/toon/hair.ts: your barber's cut, a preset's locs) is pressed in under the crown the same
+  // way, now and when it arrives later (it loads after the body: hair.ts addToonHair reads p.capPress)
+  const hp = press ? hairPress(T, squash!, W("Head")) : null;
+  (p as Person3D & { capPress?: HairPress | null }).capPress = hp;
+  if (hp) for (const o of [...parent.children]) if (o.name === "ToonHair") hp(o as THREE.SkinnedMesh);
+  geo.computeBoundingSphere();
+  const mesh = new T.SkinnedMesh(geo, accessoryMaterial(T));
+  mesh.name = NAME; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow; mesh.userData.kinds = kinds;
+  parent.add(mesh);
+  mesh.bind(p.body.skeleton, p.body.bindMatrix);
+  return { mesh, tris: geo.getAttribute("position").count / 3, kinds };
 }
 
-/** Move the body's points that stand out of the cap inside it (his own copy of the mesh; the outline shares it). */
-/**
- * World (his frame, bind pose) → a mesh's geometry space for a point with given skin weights: the inverse of
- * world · bindMatrixInverse · Σ w (bone world · bone inverse) · bindMatrix. Cached by weights.
- */
-function skinInverse(T: Three, p: Person3D) {
-  const sk = p.body.skeleton, cache = new Map<string, THREE.Matrix4>();
-  const BM = sk.bones.map((b, k) => b.matrixWorld.clone().multiply(sk.boneInverses[k]));
-  const pre = p.body.matrixWorld.clone().multiply(p.body.bindMatrixInverse), post = p.body.bindMatrix;
-  return (si: THREE.BufferAttribute, sw: THREE.BufferAttribute, i: number): THREE.Matrix4 => {
-    let key = "";
-    for (let q = 0; q < 4; q++) key += `${si.getComponent(i, q)}:${sw.getComponent(i, q).toFixed(3)},`;
-    let m = cache.get(key);
-    if (m) return m;
-    const e = new Array(16).fill(0);
-    for (let q = 0; q < 4; q++) {
-      const w = sw.getComponent(i, q);
-      if (!w) continue;
-      const b = BM[si.getComponent(i, q)];
-      if (!b) continue;
-      for (let k = 0; k < 16; k++) e[k] += b.elements[k] * w;
-    }
-    m = pre.clone().multiply(new T.Matrix4().fromArray(e)).multiply(post).invert();
-    cache.set(key, m);
-    return m;
-  };
+/** Give back the body (and its ink) as it was before a cap pressed it. */
+function unpress(p: Person3D) {
+  const u = p.body.userData as { preCap?: { body: THREE.BufferGeometry; ink: THREE.BufferGeometry } };
+  if (!u.preCap) return;
+  if (p.body.geometry !== u.preCap.body) { p.body.geometry.dispose(); p.body.geometry = u.preCap.body; }
+  if (p.outline.geometry !== u.preCap.ink) { p.outline.geometry.dispose(); p.outline.geometry = u.preCap.ink; }
+  u.preCap = undefined;
 }
 
 /** Presses a modelled hair mesh (and its ink line, deeper) in under the cap's crown. */
 export type HairPress = (hair: THREE.SkinnedMesh) => number;
 /**
- * The crown's press for modelled hair, in his bind-pose frame (captured now, so hair that loads later is pressed
- * exactly as hair already on): each vertex to his frame through its own skin weights, inside the crown, and back.
- * The hair's geometry is his own copy (hair.ts clones it per person); its ink line gets a copy pressed deeper still,
- * towards the head bone (as the body's: the ink is drawn 1.5 cm nearer the camera and would show through the crown).
+ * The crown's press for modelled hair, in the bind space it shares with the body (hair.ts binds it with the
+ * body's bind matrix), so hair that loads later is pressed exactly as hair already on. Its ink line gets a copy
+ * pressed deeper still, towards the head joint (the ink is drawn 1.5 cm nearer the camera and would show through).
  */
-function hairPress(T: Three, squash: (x: V, hair?: boolean) => V | null, inv: ReturnType<typeof skinInverse>, head: V): HairPress {
+function hairPress(T: Three, squash: (x: V, hair?: boolean) => V | null, head: V): HairPress {
   return (hair: THREE.SkinnedMesh) => {
     const geo = hair.geometry;
     // (a mark on the geometry object itself: three's clone() shares userData with the file's own geometry)
@@ -164,21 +131,15 @@ function hairPress(T: Three, squash: (x: V, hair?: boolean) => V | null, inv: Re
     }
     const inkGeo = ink ? geo.clone() : null;
     const pos = geo.getAttribute("position") as THREE.BufferAttribute, ipos = inkGeo?.getAttribute("position") as THREE.BufferAttribute | undefined;
-    const si = geo.getAttribute("skinIndex") as THREE.BufferAttribute, sw = geo.getAttribute("skinWeight") as THREE.BufferAttribute;
-    if (!si || !sw) return 0;
     const v = new T.Vector3();
     let moved = 0;
-    const M0: THREE.Matrix4[] = [];
-    for (let i = 0; i < pos.count; i++) M0.push(inv(si, sw, i));
     for (let i = 0; i < pos.count; i++) {
-      const M = M0[i], F = M.clone().invert();
-      v.fromBufferAttribute(pos, i).applyMatrix4(F);
+      v.fromBufferAttribute(pos, i);
       const to = squash(v, true);
       if (!to) continue;
       // (the ink goes deep only where the hair went under the crown: under the brim, a strand drawn in a little keeps
       // its ink round it, or the ink's own strands crossed as dark Vs under the cap's back)
-      const deep = to.clone().lerp(head, 0.4 * Math.min(1, v.distanceTo(to) / 0.03) * (to.y < v.y - 1e-4 || squash(to) ? 1 : 0.25)).applyMatrix4(M);
-      to.applyMatrix4(M);
+      const deep = to.clone().lerp(head, 0.4 * Math.min(1, v.distanceTo(to) / 0.03) * (to.y < v.y - 1e-4 || squash(to) ? 1 : 0.25));
       pos.setXYZ(i, to.x, to.y, to.z);
       ipos?.setXYZ(i, deep.x, deep.y, deep.z);
       moved++;
@@ -193,26 +154,21 @@ function hairPress(T: Three, squash: (x: V, hair?: boolean) => V | null, inv: Re
   };
 }
 
-function squashBody(T: Three, p: Person3D, squash: (x: V) => V | null, inv: ReturnType<typeof skinInverse>) {
+function squashBody(T: Three, p: Person3D, squash: (x: V) => V | null, head: V) {
   const src = p.body.geometry;
   const geo = src.clone(), ink = src.clone();
   const pos = geo.getAttribute("position") as THREE.BufferAttribute, ipos = ink.getAttribute("position") as THREE.BufferAttribute;
   // the paint keeps the file's own rest (hair stays hair where it was pressed in: toon/shader.ts TOON_AREST)
   if (!geo.getAttribute("aRest")) geo.setAttribute("aRest", new T.BufferAttribute(new Float32Array(pos.array as ArrayLike<number>), 3));
-  const si = src.getAttribute("skinIndex") as THREE.BufferAttribute, sw = src.getAttribute("skinWeight") as THREE.BufferAttribute;
-  const v = new T.Vector3(), head = new T.Vector3();
-  p.bones.Head.getWorldPosition(head);
+  const v = new T.Vector3();
   let moved = 0;
   for (let i = 0; i < pos.count; i++) {
-    p.body.getVertexPosition(i, v);
-    v.applyMatrix4(p.body.matrixWorld);
+    v.fromBufferAttribute(pos, i);
     const to = squash(v);
     if (!to) continue;
-    const M = inv(si, sw, i);
     // the ink line's copy goes deeper still: it is drawn 1.5 cm nearer the camera (people3d.ts outline) and would
     // show through the crown as dark streaks
-    const deep = to.clone().lerp(head, 0.4).applyMatrix4(M);
-    to.applyMatrix4(M);
+    const deep = to.clone().lerp(head, 0.4);
     pos.setXYZ(i, to.x, to.y, to.z);
     ipos.setXYZ(i, deep.x, deep.y, deep.z);
     moved++;
@@ -220,34 +176,37 @@ function squashBody(T: Three, p: Person3D, squash: (x: V) => V | null, inv: Retu
   if (!moved) { geo.dispose(); ink.dispose(); return; }
   pos.needsUpdate = true; ipos.needsUpdate = true; // (normals kept: pressed-in hair still faces out)
   geo.userData = { ...src.userData, squashed: moved };
+  (p.body.userData as { preCap?: { body: THREE.BufferGeometry; ink: THREE.BufferGeometry } }).preCap = { body: src, ink: p.outline.geometry };
   p.body.geometry = geo;
   p.outline.geometry = ink;
   const mat = p.body.material as THREE.Material & { defines?: Record<string, string> };
   if (!mat.defines || !("TOON_AREST" in mat.defines)) { mat.defines = { ...(mat.defines ?? {}), TOON_AREST: "" }; mat.needsUpdate = true; }
   // check: nothing left outside the crown (read by the bench: geometry.userData.squashLeft)
   let left = 0;
-  for (let i = 0; i < pos.count; i++) { p.body.getVertexPosition(i, v); v.applyMatrix4(p.body.matrixWorld); const to = squash(v); if (to && to.distanceTo(v) > 0.002) left++; }
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const to = squash(v); if (to && to.distanceTo(v) > 0.002) left++; }
   geo.userData.squashLeft = left;
 }
 
 function disposeMesh(m: THREE.Mesh) { m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }
 
-/** The body and every cloth piece over it (not the ink lines), skinned into his frame. */
+/** The body and every cloth piece over it (not the ink lines), in the bind space they share (their own points). */
 function cloudOf(T: Three, p: Person3D): Cloud {
   const meshes = (p.body.parent?.children ?? []).filter((o): o is THREE.SkinnedMesh =>
-    (o as THREE.SkinnedMesh).isSkinnedMesh && o !== p.outline && o.name !== "ClothInk" && o.name !== NAME && o.name !== "ToonHair" && o.name !== "ToonHairOutline" && (o.visible || o === p.body));
+    (o as THREE.SkinnedMesh).isSkinnedMesh && o !== p.outline && o.name !== "ClothInk" && o.name !== NAME && o.name !== "ToonHair" && o.name !== "ToonHairOutline" && !o.userData?.worn && (o.visible || o === p.body));
   let n = 0;
   for (const m of meshes) n += m.geometry.getAttribute("position").count;
   const P = new Float32Array(n * 3), SI = new Uint16Array(n * 4), SWt = new Float32Array(n * 4);
-  const v = new T.Vector3();
+  // (a piece bound with another bind matrix than the body's: brought into the body's bind space)
+  const toBody = new T.Matrix4(), v = new T.Vector3();
   let k = 0;
   for (const m of meshes) {
-    m.updateMatrixWorld(true);
-    const g = m.geometry, c = g.getAttribute("position").count;
+    const same = m.bindMatrix.equals(p.body.bindMatrix);
+    if (!same) toBody.copy(p.body.bindMatrixInverse).multiply(m.bindMatrix);
+    const g = m.geometry, pa = g.getAttribute("position") as THREE.BufferAttribute, c = pa.count;
     const si = g.getAttribute("skinIndex"), sw = g.getAttribute("skinWeight");
     for (let i = 0; i < c; i++, k++) {
-      m.getVertexPosition(i, v);
-      v.applyMatrix4(m.matrixWorld);
+      v.fromBufferAttribute(pa, i);
+      if (!same) v.applyMatrix4(toBody);
       P[k * 3] = v.x; P[k * 3 + 1] = v.y; P[k * 3 + 2] = v.z;
       for (let q = 0; q < 4; q++) { SI[k * 4 + q] = si ? si.getComponent(i, q) : 0; SWt[k * 4 + q] = sw ? sw.getComponent(i, q) : q === 0 ? 1 : 0; }
     }
@@ -267,15 +226,40 @@ function avgWeights(c: Cloud, idx: number[]): [number[], number[]] {
   return [si, sw];
 }
 
-/** All the weight on the one bone that carries most of these points (a rigid piece: sunglasses, a cap). */
-function rigidWeights(c: Cloud, idx: number[]): [number[], number[]] {
-  // the Head bone itself when there is one (the points' own majority could be the neck on some builds: the glasses
-  // then followed the neck while the face followed the head, and the face came through the lenses in a pose)
+/**
+ * How a head piece is carried: the shares of the part it sits on (style3d/fit: the face's for glasses, the skull's
+ * for a cap), so it moves exactly as the skin under it. All on the Head bone was wrong: a face point is carried
+ * about 30% by the neck, and glasses all on the Head slid off the face when the head turned.
+ */
+function headWeights(c: Cloud, idx: number[], part: "face" | "crown"): [number[], number[]] {
+  const w = part === "face" ? FACE_W : CROWN_W;
+  if (w) return w;
   if (HEAD_BONE >= 0) return [[HEAD_BONE, 0, 0, 0], [1, 0, 0, 0]];
   const [si] = avgWeights(c, idx);
   return [[si[0], 0, 0, 0], [1, 0, 0, 0]];
 }
-let HEAD_BONE = -1;
+/**
+ * Carried point by point like the skin right under it: each vertex takes the weights of the six nearest body
+ * points (bind space; cached on a 4 mm grid). For glasses: the face is carried more by the neck near the cheeks
+ * and the nose than at the brow, so one set of shares for the whole frame still let a lens sink into a cheek.
+ */
+function skinUnder(c: Cloud, idx: number[]): (i: number, pos: V) => [number[], number[]] {
+  const cache = new Map<string, [number[], number[]]>();
+  return (_i, pos) => {
+    const key = `${Math.round(pos.x * 250)},${Math.round(pos.y * 250)},${Math.round(pos.z * 250)}`;
+    let w = cache.get(key);
+    if (w) return w;
+    const near: [number, number][] = [];
+    for (const k of idx) {
+      const d = (c.p[k * 3] - pos.x) ** 2 + (c.p[k * 3 + 1] - pos.y) ** 2 + (c.p[k * 3 + 2] - pos.z) ** 2;
+      if (near.length < 6) { near.push([d, k]); near.sort((a, b) => a[0] - b[0]); } else if (d < near[5][0]) { near[5] = [d, k]; near.sort((a, b) => a[0] - b[0]); }
+    }
+    w = avgWeights(c, near.map(([, k]) => k));
+    cache.set(key, w);
+    return w;
+  };
+}
+let HEAD_FIT: HeadFit | null = null, HEAD_BONE = -1, FACE_W: [number[], number[]] | null = null, CROWN_W: [number[], number[]] | null = null, EYE_Y: number | null = null;
 
 /** Colour, shine and weights on a piece (every vertex the same, or by a function of the vertex). */
 function finish(T: Three, g: THREE.BufferGeometry, hex: string, shine: number, w: [number[], number[]] | ((i: number, pos: V) => [number[], number[]])): THREE.BufferGeometry {
@@ -332,8 +316,11 @@ function watch(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
     R[k] = Math.max(R[k], r);
   }
   if (idx.length < 6) { console.info(`[accessories] no wrist found (${idx.length} points)`, ctr.toArray().map((x) => +x.toFixed(3))); return null; }
-  const Rr = dilateSmooth(R, 2).map((r) => r + 0.0018);
-  const w = avgWeights(c, idx);
+  // (+2.5 mm, and the sleeve's cuff wherever it reaches the band: on a suit body the cuff is part of the body and its
+  // lip came over the strap)
+  const Rr = dilateSmooth(R, 2).map((r) => r + 0.0025);
+  // carried like the skin under each point (a bent wrist: one set of shares for the whole watch cut into it)
+  const w = skinUnder(c, idx);
   const lux = look.kind === "luxwatch", smart = look.kind === "smartwatch";
   const out: THREE.BufferGeometry[] = [];
   // the strap / bracelet: 1.7 cm wide (2 cm for a smartwatch's rubber), 2.2 mm thick, following the arm
@@ -626,7 +613,9 @@ function headPoints(c: Cloud, W: (n: string) => V, yMin: number): number[] {
   for (let i = 0; i < c.n; i++) {
     if (c.p[i * 3 + 1] < yMin) continue;
     const dx = c.p[i * 3] - head.x, dz = c.p[i * 3 + 2] - head.z;
-    if (dx * dx + dz * dz > 0.16 * 0.16) continue;
+    // (22 cm round the Head joint: on some files it sits 2 cm behind the ear, and at 16 cm the face's front was left
+    // out: the lenses were placed by the cheeks alone and sank into the face, or found no face and were not put on)
+    if (dx * dx + dz * dz > 0.22 * 0.22) continue;
     out.push(i);
   }
   return out;
@@ -636,10 +625,10 @@ function shades(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook): T
   const head = W("Head"), hf = W("headfront");
   const pts = headPoints(c, W, head.y - 0.02);
   if (pts.length < 50) return null;
-  const w = rigidWeights(c, pts); // the head is rigid: all on its main bone (an average with the neck slid the cap over the brow as he moved)
-  // eye height: a little over the Head joint, the face's own (meta face eyeY is 2.2 cm above it on the files)
+  const w = skinUnder(c, pts);
   const hs = hf.distanceTo(head) / 0.093;
-  const eyeY = head.y + 0.022 * hs;
+  // eye height: the file's own (meta face eyeY, bind space), the Head joint + 2.2 cm when a file has none
+  const eyeY = EYE_Y ?? head.y + 0.022 * hs;
   let zf = -1, xs = 0;
   for (const i of pts) {
     const x = c.p[i * 3], y = c.p[i * 3 + 1], z = c.p[i * 3 + 2];
@@ -669,9 +658,12 @@ function shades(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook): T
     const x = Math.abs(c.p[i * 3] - head.x), y = c.p[i * 3 + 1], z = c.p[i * 3 + 2];
     if (z > head.z && Math.abs(x - lensX) < lensW / 2 + frame + 0.004 && Math.abs(y - lensY) < lensH / 2 + frame + 0.012) zBox = Math.max(zBox, z);
   }
-  // (+ a margin that grows with the head's drawn scale: a big-headed build's cheeks came 1 cm further forward than measured
-  // in its clips — not understood yet; measured on the bench, c1 1.09 needs none, c2 1.22 about 1.2 cm)
-  const zl = Math.max(zn + 0.005, zBox + 0.0045 + Math.max(0, hs - 1.12) * 0.12);
+  // (no margin for the head's drawn scale any more: the "cheeks 1 cm further forward in clips" it guessed at was the
+  // lenses carried all on the Head bone while the cheeks are carried partly by the neck, whose drawn scale is bigger.
+  // Measured in bind space and carried with the face's own shares, the lenses and cheeks move together)
+  // (and 6.5 mm clear of the face, not 4.5: a turned and tipped head moves the cheek and brow skin a few mm under the
+  // rim, measured on the bench)
+  const zl = Math.max(zn + 0.005, zBox + 0.0065);
   if ((globalThis as { __accDebug?: boolean }).__accDebug) console.info(`[accessories] shades head ${head.toArray().map((v) => v.toFixed(3))} zn ${zn.toFixed(3)} zBox ${zBox.toFixed(3)} zl ${zl.toFixed(3)} lensX ${lensX.toFixed(3)} lensW ${lensW.toFixed(3)} hs ${hs.toFixed(2)}`);
   for (const sd of [-1, 1]) {
     const lens = roundedPlate(T, lensW, lensH, 0.011, 0.0022);
@@ -700,7 +692,9 @@ function shades(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook): T
         if (x <= 0 || Math.abs(y - armY) > dy || Math.abs(zz - z) > dz) continue;
         m = Math.max(m, x);
       }
-      if (m > 0) return m;
+      // (and the table's side of the head, read off its triangles: between two points the surface stands further out)
+      const ts = HEAD_FIT ? headSide(HEAD_FIT, eyeY, armY, z) + (HEAD_FIT.c[0] / 1000 - head.x) * sd : 0;
+      if (m > 0 || ts > 0) return Math.max(m, ts);
     }
     return half;
   };
@@ -709,7 +703,9 @@ function shades(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook): T
   // corner back along the head, their inner face 1.2 mm off the skin or hair at every step
   const AH = 0.0042, AT = 0.002;
   for (const sd of [-1, 1]) {
-    const hingeX = outer + AT / 2;
+    // (the hinge outside the temple there: on a wide-templed head the frame's corner is inside the side of the head)
+    const outS = Math.max(outer, sideAt(zl - 0.0025, sd) + 0.0015);
+    const hingeX = outS + AT / 2;
     const pts3: V[] = [new T.Vector3(head.x + sd * hingeX, armY, zl - 0.0015)];
     const steps = 8;
     for (let k = 1; k <= steps; k++) {
@@ -721,7 +717,7 @@ function shades(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook): T
     out.push(finish(T, flatBar(T, new T.CatmullRomCurve3(pts3).getPoints(24), AH, AT), look.detail, look.shine, w));
     // the hinge: a small block joining the frame's corner to the arm
     const hinge = new T.BoxGeometry(AT + 0.0016, AH + 0.0014, 0.007);
-    hinge.translate(head.x + sd * (outer - 0.0004), armY, zl - 0.0025);
+    hinge.translate(head.x + sd * (outS - 0.0004), armY, zl - 0.0025);
     out.push(finish(T, hinge, look.main, look.shine, w));
   }
   return mergeGeometries(out, false);
@@ -794,7 +790,7 @@ function cap(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, lift 
   const C = head.clone().lerp(end, 0.45);
   const pts = headPoints(c, W, head.y + 0.015);
   if (pts.length < 50) return null;
-  const w = rigidWeights(c, pts); // the head is rigid: all on its main bone (an average with the neck slid the cap over the brow as he moved)
+  const w = headWeights(c, pts, "crown");
   // the head's own scale (a cartoon head is drawn bigger than the file's; head → headfront is 9.3 cm on the files)
   const hs = W("headfront").distanceTo(head) / 0.093;
   // (the long-face head's skull and brow sit higher than its head bone says: hairStyles.ts TOON_HAIR_LIFT; the cap

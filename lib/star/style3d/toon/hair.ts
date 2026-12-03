@@ -29,6 +29,7 @@ import type { Person3D } from "../../people3d";
 import { loadGltfCached } from "../../three3d/perf";
 import { TOON_SOFT, toonRimUniforms } from "./shader";
 import { TOON_HAIR_INFO, TOON_HAIR_LIFT, toonHairFile, toonHairFits, type ToonHair } from "./hairStyles";
+import { hairFitsScalp } from "../fit/hairMatch";
 
 type Three = typeof THREE;
 
@@ -148,7 +149,11 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   if (!p.toonHead || !toonHairFits(p.toonHead) || (p.prop && p.prop !== "a")) return null;
   const src = g.scene.getObjectByName("Hair") as THREE.Mesh | undefined;
   if (!src) return null;
-  const ud = g.scene.userData as { joints?: string[]; shadeMax?: number };
+  const ud = g.scene.userData as { joints?: string[]; shadeMax?: number; base?: string };
+  // the scalp it was built on against this head (style3d/fit/hairMatch.ts, measured once): hair that would float
+  // off the head, or that the head would come through, is not put on
+  const fits = hairFitsScalp(String((p.meta as { file?: string }).file ?? ""), ud.base);
+  if (!fits.ok) { console.info(`[hair] ${hair} built on scalp ${ud.base} refused on ${(p.meta as { file?: string }).file}: in ${fits.m?.inMm} mm, out ${fits.m?.outMm} mm`); return null; }
   const geo = src.geometry.clone();
   // the file's joints by name → this body's skeleton
   const bones = p.body.skeleton.bones;
