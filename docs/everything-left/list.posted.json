@@ -1,7 +1,7 @@
 {
  "intro": {
   "id": "1578017674963714189",
-  "content": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **484 items in 26 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Most items also say what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (3) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (14) · H The offer and the signing (4) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (21) · L Before a match (5) · M The match (62) · N After a match (8) · O Every page, one by one (45) · P Competitions through a season (15) · Q The end of a season (11) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (39) · U Paths: how the 3D world joins up (30) · V Unlocks and progression (33) · W Things that run across every screen (28) · X Outside the career game (34) · Y Possible bugs seen while making this list (18) · Z Old leftovers and dropped ideas (24)"
+  "content": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **487 items in 26 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Most items also say what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (3) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (14) · H The offer and the signing (4) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (21) · L Before a match (5) · M The match (62) · N After a match (8) · O Every page, one by one (45) · P Competitions through a season (15) · Q The end of a season (11) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (39) · U Paths: how the 3D world joins up (30) · V Unlocks and progression (33) · W Things that run across every screen (28) · X Outside the career game (34) · Y Possible bugs seen while making this list (21) · Z Old leftovers and dropped ideas (24)"
  },
  "group:A": {
   "id": "1578017677442813984",
@@ -2148,7 +2148,7 @@
  },
  "group:Y": {
   "id": "1578040292127543327",
-  "content": "# Y · Possible bugs seen while making this list\nSeen on screen while taking the pictures. None is investigated yet. Each one needs a second look before anyone calls it a bug.\n18 items"
+  "content": "# Y · Possible bugs seen while making this list\nSeen on screen while taking the pictures. None is investigated yet. Each one needs a second look before anyone calls it a bug.\n21 items"
  },
  "item:Y1": {
   "id": "1578040294090219562",
@@ -2335,5 +2335,17 @@
  "item:Y18": {
   "id": "1578057091950846033",
   "content": "**Y18 · 3D signing: your head covers the manager**  ❔ not checked\nSeen in the 3D signing held upright: the back of your player fills the left half and hides part of the manager.\n> Look at: Play the signing on a phone held upright.\n➡️ **First step:** Move the camera for upright phones."
+ },
+ "item:Y19": {
+  "id": "1578057131259854979",
+  "content": "**Y19 · Player maker says Step 1 of 2 twice**  ❔ not checked\nSeen in the player maker: the first screen says Step 1 of 2, your details. The second says Step 1 of 2, your style. Both say step 1.\n> Look at: Make a new player and read the step line on each screen.\n➡️ **First step:** Make the second screen say Step 2 of 2."
+ },
+ "item:Y20": {
+  "id": "1578057133323325442",
+  "content": "**Y20 · League table shows through the bottom bar**  ❔ not checked\nSeen on the League page: the bottom bar is see-through, so rows 19 and 20 of the table show through the buttons.\n> Look at: Open the League table and scroll to the bottom on a phone.\n➡️ **First step:** Add space under the table, or make the bar solid on this page."
+ },
+ "item:Y21": {
+  "id": "1578057135827325001",
+  "content": "**Y21 · Casino: slow-3D notice says flat, room is 3D**  ❔ not checked\nSeen once: the 3D is running slowly notice said the casino shows its flat version, but the casino opened as a 3D room. Your player wore a hoodie and cap, not your kit.\n> Look at: Open the casino on a slow phone.\n➡️ **First step:** Check which is meant: the notice or the room."
  }
 }

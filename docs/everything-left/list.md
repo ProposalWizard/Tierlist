@@ -1,5 +1,5 @@
 # ✅ Everything Left
-Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **484 items in 26 groups.** Made on 3 Dec 2026 from a full read of the game's code.
+Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **487 items in 26 groups.** Made on 3 Dec 2026 from a full read of the game's code.
 
 **How to use it**
 • One message per item. Go top to bottom.
@@ -12,7 +12,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
 
 **Groups**
-A Before anything shows (3) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (14) · H The offer and the signing (4) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (21) · L Before a match (5) · M The match (62) · N After a match (8) · O Every page, one by one (45) · P Competitions through a season (15) · Q The end of a season (11) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (39) · U Paths: how the 3D world joins up (30) · V Unlocks and progression (33) · W Things that run across every screen (28) · X Outside the career game (34) · Y Possible bugs seen while making this list (18) · Z Old leftovers and dropped ideas (24)
+A Before anything shows (3) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (14) · H The offer and the signing (4) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (21) · L Before a match (5) · M The match (62) · N After a match (8) · O Every page, one by one (45) · P Competitions through a season (15) · Q The end of a season (11) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (39) · U Paths: how the 3D world joins up (30) · V Unlocks and progression (33) · W Things that run across every screen (28) · X Outside the career game (34) · Y Possible bugs seen while making this list (21) · Z Old leftovers and dropped ideas (24)
 
 ## A · Before anything shows (3)
 What decides whether a player gets in at all.
@@ -2320,7 +2320,7 @@ The rest of the site, the app, and the things players never see.
   - Bad: They are not on the checklist, so nobody is watching whether they still work.
   - First step: Nothing to do now. Add them to the list so a broken one gets noticed.
 
-## Y · Possible bugs seen while making this list (18)
+## Y · Possible bugs seen while making this list (21)
 Seen on screen while taking the pictures. None is investigated yet. Each one needs a second look before anyone calls it a bug.
 
 - [ ] ❔ **Y1 Wage numbers disagree in transfer talks.** Seen in one summer window. The header said their offer was £25 a week, the card said £18, and another run opened at £21. The current wage was £35, so every offer was a pay cut. *Look at: Open talks with two clubs and compare the header with the card.*
@@ -2359,6 +2359,12 @@ Seen on screen while taking the pictures. None is investigated yet. Each one nee
   - First step: Fit the card to the screen width.
 - [ ] ❔ **Y18 3D signing: your head covers the manager.** Seen in the 3D signing held upright: the back of your player fills the left half and hides part of the manager. *Look at: Play the signing on a phone held upright.*
   - First step: Move the camera for upright phones.
+- [ ] ❔ **Y19 Player maker says Step 1 of 2 twice.** Seen in the player maker: the first screen says Step 1 of 2, your details. The second says Step 1 of 2, your style. Both say step 1. *Look at: Make a new player and read the step line on each screen.*
+  - First step: Make the second screen say Step 2 of 2.
+- [ ] ❔ **Y20 League table shows through the bottom bar.** Seen on the League page: the bottom bar is see-through, so rows 19 and 20 of the table show through the buttons. *Look at: Open the League table and scroll to the bottom on a phone.*
+  - First step: Add space under the table, or make the bar solid on this page.
+- [ ] ❔ **Y21 Casino: slow-3D notice says flat, room is 3D.** Seen once: the 3D is running slowly notice said the casino shows its flat version, but the casino opened as a 3D room. Your player wore a hoodie and cap, not your kit. *Look at: Open the casino on a slow phone.*
+  - First step: Check which is meant: the notice or the room.
 
 ## Z · Old leftovers and dropped ideas (24)
 Taken out of the journey on 3 Dec 2026. First 15 old leftovers a player does not normally meet: bin it or leave it. Then 9 ideas that are not in the game and not planned now.

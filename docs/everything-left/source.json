@@ -3562,6 +3562,27 @@
     "state": "unknown",
     "check": "Play the signing on a phone held upright.",
     "was": "Q18"
+   },
+   {
+    "name": "Player maker says Step 1 of 2 twice",
+    "what": "Seen in the player maker: the first screen says Step 1 of 2, your details. The second says Step 1 of 2, your style. Both say step 1.",
+    "state": "unknown",
+    "check": "Make a new player and read the step line on each screen.",
+    "was": "Q19"
+   },
+   {
+    "name": "League table shows through the bottom bar",
+    "what": "Seen on the League page: the bottom bar is see-through, so rows 19 and 20 of the table show through the buttons.",
+    "state": "unknown",
+    "check": "Open the League table and scroll to the bottom on a phone.",
+    "was": "Q20"
+   },
+   {
+    "name": "Casino: slow-3D notice says flat, room is 3D",
+    "what": "Seen once: the 3D is running slowly notice said the casino shows its flat version, but the casino opened as a 3D room. Your player wore a hoodie and cap, not your kit.",
+    "state": "unknown",
+    "check": "Open the casino on a slow phone.",
+    "was": "Q21"
    }
   ]
  }

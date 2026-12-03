@@ -52,5 +52,14 @@
  },
  "Q18": {
   "first": "Move the camera for upright phones."
+ },
+ "Q19": {
+  "first": "Make the second screen say Step 2 of 2."
+ },
+ "Q20": {
+  "first": "Add space under the table, or make the bar solid on this page."
+ },
+ "Q21": {
+  "first": "Check which is meant: the notice or the room."
  }
 }
