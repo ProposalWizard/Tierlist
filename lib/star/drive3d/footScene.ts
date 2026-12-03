@@ -18,8 +18,8 @@
  * the "fully 3D games own their physics" exception (RUL-3D-001, RUL-3D-008). Ball size and gravity come
  * from lib/star/play3d/constants.ts; nothing is taken from the match engine.
  *
- * Everything is loaded AFTER the drive is up (the drive never waits for it), and is hidden while you are in
- * the car with no moment about: then it costs no draws at all.
+ * Everything is loaded AFTER the drive is up (the drive never waits for it). In the car with no moment about,
+ * only the pedestrians draw (none on Low): measured +6 draws, +7,600 triangles on Medium.
  */
 import type { Quality3d } from "../three3d/quality";
 import type { Person3D } from "../people3d";
@@ -232,7 +232,18 @@ export function buildFoot(o: FootOpts): Foot {
     } else if (k === "parcel") {
       m = new T.Mesh(new T.BoxGeometry(0.4, 0.28, 0.3), new T.MeshStandardMaterial({ color: "#b98c5a", roughness: 0.9 }));
     } else if (k === "shirt") {
-      m = new T.Mesh(new T.BoxGeometry(0.46, 0.5, 0.02), new T.MeshStandardMaterial({ color: o.kit.shirt, roughness: 0.9 }));
+      // a T-shirt held up: the body, two short sleeves, a collar in the trim, a black pen line across it
+      const gs: any[] = [];
+      const add = (w: number, h: number, d: number, x: number, y: number, z: number, rz: number, c: string) => {
+        const b = new T.BoxGeometry(w, h, d).toNonIndexed(); b.rotateZ(rz); b.translate(x, y, z);
+        const cc = new T.Color(c), n = b.getAttribute("position").count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([cc.r, cc.g, cc.b], i * 3);
+        b.setAttribute("color", new T.BufferAttribute(a, 3)); b.deleteAttribute("uv"); gs.push(b);
+      };
+      add(0.42, 0.5, 0.02, 0, 0, 0, 0, o.kit.shirt);
+      add(0.2, 0.13, 0.02, -0.25, 0.17, 0, 0.55, o.kit.shirt); add(0.2, 0.13, 0.02, 0.25, 0.17, 0, -0.55, o.kit.shirt);
+      add(0.14, 0.035, 0.024, 0, 0.235, 0, 0, o.kit.trim);
+      add(0.22, 0.018, 0.026, -0.02, 0.02, 0, 0.18, "#111111"); add(0.1, 0.018, 0.026, 0.09, 0.05, 0, -0.5, "#111111");
+      m = new T.Mesh(o.merge(gs), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
     } else {
       const gs: any[] = [];
       const pole = new T.CylinderGeometry(0.03, 0.03, 2.4, 6).toNonIndexed(); pole.translate(0, 1.2, 0);
@@ -255,7 +266,8 @@ export function buildFoot(o: FootOpts): Foot {
   let frameN = 0;
   const bodies = () => {
     const out: { id: string; x: number; z: number; r: number }[] = [];
-    if (mode !== "car") { const p = pos(); out.push({ id: "you", x: p.x, z: p.z, r: mode === "bike" ? BIKE_R : BODY_R }); }
+    const keeperGoing = live?.stage === "play" && live.play === "shot" && live.d?.keeper && Math.hypot(live.d.keeper.x - live.d.gx, live.d.keeper.z - live.d.gz) > 0.5;
+    if (mode !== "car" && !keeperGoing) { const p = pos(); out.push({ id: "you", x: p.x, z: p.z, r: mode === "bike" ? BIKE_R : BODY_R }); }
     for (const n of cast) if (n.root.visible) out.push({ id: n.id, x: n.x, z: n.z, r: 0.3 });
     for (const p of peds) if (p.n.root.visible) out.push({ id: p.n.id, x: p.n.x, z: p.n.z, r: 0.3 });
     return out;
@@ -449,7 +461,17 @@ export function buildFoot(o: FootOpts): Foot {
       const coats = prop("coats"); coats.visible = true; coats.position.set(gx, 0, gz); coats.rotation.y = yaw;
       const keeper = L.people[1] ?? L.main;
       keeper.lookAt = null;
-      keeper.walkLine([[gx, gz]], () => keeper.face(yaw + Math.PI, () => { if (keeper.person.actions.ready_shuffle) keeper.act("ready_shuffle", 60); }), { free: true });
+      // round you, not into your back (a person in his way stops him dead): a step to the side first, the clear side
+      // (measured: walking straight at the goal he met your back and stood there for good). His first step goes
+      // back from you and out to the side, so you are never ahead of him; then down the pavement beside you.
+      // While he goes, you are left out of the people he steps round (./footScene.ts bodies), so he cannot stall.
+      const sx = Math.cos(yaw), sz = -Math.sin(yaw);
+      const dK = Math.max(0.01, Math.hypot(keeper.x - W.x, keeper.z - W.z)), ux = (keeper.x - W.x) / dK, uz = (keeper.z - W.z) / dK;
+      const sideK = (sx * ux + sz * uz) >= 0 ? 1 : -1;
+      const opts: XZ[] = [sideK, -sideK].map((k) => [keeper.x + ux * 1.0 + sx * 1.3 * k, keeper.z + uz * 1.0 + sz * 1.3 * k] as XZ).filter((q) => !ground.blocked(q[0], q[1], 0.3));
+      const v1: XZ = opts[0] ?? [keeper.x + ux, keeper.z + uz];
+      const v2: XZ = [v1[0] + ax * dir * 3, v1[1] + az * dir * 3];
+      keeper.walkLine(ground.blocked(v2[0], v2[1], 0.3) ? [v1, [gx, gz]] : [v1, v2, [gx, gz]], () => keeper.face(yaw + Math.PI, () => { if (keeper.person.actions.ready_shuffle) keeper.act("ready_shuffle", 60); }), { free: true });
       const b = prop("ball"); b.visible = true; b.position.set(W.x + ax * dir * 0.55, BALL_R, W.z + az * dir * 0.55);
       faceYaw = yaw;
       L.d = { yaw, gx, gz, aim: 0, shot: -1, bx: b.position.x, bz: b.position.z, by: BALL_R, vx: 0, vy: 0, vz: 0, out: "", keeper };
@@ -564,7 +586,8 @@ export function buildFoot(o: FootOpts): Foot {
           // the mark slides along the goal line; tap to hit it there
           D.aim = Math.sin(L.t * 2.3) * 2.0;
           target(D.gx + px * D.aim, D.gz + pz * D.aim, false);
-          L.tap = L.t > 1.6;
+          // (only once the keeper is in his goal: he walks there first)
+          const kp = D.keeper as NpcT; L.tap = L.t > 1.6 && (Math.hypot(kp.x - D.gx, kp.z - D.gz) < 0.9 || L.t > 10);
           if (L.tap && (tapped || (auto && Math.abs(D.aim - 0.95) < 0.12))) { D.shot = 0; D.at = D.aim; L.tap = false; you?.play.play("shot_r", { once: true, fade: 0.12, onEnd: () => you?.play.loco(0, { fade: 0.3 }) }); }
         } else {
           const before = D.shot; D.shot += dt;
@@ -747,7 +770,8 @@ export function buildFoot(o: FootOpts): Foot {
 
   // ───────────────────────── the camera ─────────────────────────
   const camOut = (px: number, pz: number, yaw: number, back: number, up: number): number[] => {
-    // not inside a house: come closer until the camera's spot is clear
+    // not inside a house or a hedge: first swing round him a little at the same distance, then come closer
+    for (const dy of [0, 0.35, -0.35, 0.7, -0.7]) { const x = px - Math.sin(yaw + dy) * back, z = pz - Math.cos(yaw + dy) * back; if (ground.depth(x, z, 0.35).d <= 0) return [x, up, z]; }
     for (let k = 0; k < 6; k++) { const x = px - Math.sin(yaw) * back, z = pz - Math.cos(yaw) * back; if (ground.depth(x, z, 0.35).d <= 0 || back < 1.2) return [x, up, z]; back *= 0.78; up = Math.max(1.5, up * 0.93); }
     return [px - Math.sin(yaw) * back, up, pz - Math.cos(yaw) * back];
   };
@@ -768,12 +792,16 @@ export function buildFoot(o: FootOpts): Foot {
         const cx = L.play === "photo" ? (W.x + m.x) / 2 : W.x, cz = L.play === "photo" ? (W.z + m.z) / 2 : W.z;
         return { pos: [cx + Math.sin(y) * 3.3, 1.45, cz + Math.cos(y) * 3.3], look: [cx, 1.05, cz], fov: 46, k: 3 };
       }
-      // the talk: both of you from the side, whichever side is clear
-      const mx = (W.x + m.x) / 2, mz = (W.z + m.z) / 2;
-      const a = yawTo(W.x, W.z, m.x, m.z);
+      // the talk: a three-quarter two-shot, 50 degrees off the line between you, 4.5 m back. (A phone is narrow:
+      // side-on, both of you fell off the edges; over the shoulder, you hid them or fell out of the frame.)
+      const mx = (W.x + m.x) / 2, mz = (W.z + m.z) / 2, a = yawTo(W.x, W.z, m.x, m.z), OFF = 0.87;
       let side = L.d.camSide as number | undefined;
-      if (side === undefined) { side = ground.depth(mx + Math.cos(a) * 3.2, mz - Math.sin(a) * 3.2, 0.4).d <= 0 ? 1 : -1; L.d.camSide = side; }
-      return { pos: [mx + Math.cos(a) * 3.3 * side - Math.sin(a) * 0.9, 1.6, mz - Math.sin(a) * 3.3 * side - Math.cos(a) * 0.9], look: [mx, 1.22, mz], fov: 44, k: 3 };
+      if (side === undefined) {
+        const clear = (sd: number) => { const y = a - sd * OFF; return ground.depth(mx - Math.sin(y) * 4.5, mz - Math.cos(y) * 4.5, 0.35).d <= 0; };
+        side = clear(1) ? 1 : clear(-1) ? -1 : 1; L.d.camSide = side;
+      }
+      const p0 = camOut(mx, mz, a - side * OFF, 4.5, 1.65);
+      return { pos: p0, look: [mx, 1.25, mz], fov: 48, k: 3 };
     }
     if (mode === "bike") {
       camYaw = wrap(camYaw + wrap(BK.yaw - camYaw) * Math.min(1, dt * 3.5));
@@ -795,7 +823,10 @@ export function buildFoot(o: FootOpts): Foot {
     if (cam === "wide") { const p0 = camOut(W.x, W.z, camYaw, 9, 5.4); return { pos: p0, look: [W.x + f[0] * 2, 0.9, W.z + f[1] * 2], fov: 54, k }; }
     // over the shoulder: behind, a little to the right, looking past him
     const p0 = camOut(W.x - f[1] * 0.5, W.z + f[0] * 0.5, camYaw, 3.3, 2.0);
-    return { pos: p0, look: [W.x + f[0] * 2.4 - f[1] * 0.25, 1.3, W.z + f[1] * 2.4 + f[0] * 0.25], fov: 56, k };
+    // pushed in close by a wall: look down at him more, so he stays in the picture
+    const near = Math.max(0, Math.min(1, (2.6 - Math.hypot(p0[0] - W.x, p0[2] - W.z)) / 1.5)) * 0.7;
+    const lf = [W.x + f[0] * 2.4 - f[1] * 0.25, 1.3, W.z + f[1] * 2.4 + f[0] * 0.25];
+    return { pos: p0, look: [lf[0] + (W.x - lf[0]) * near, lf[1] + (1.0 - lf[1]) * near, lf[2] + (W.z - lf[2]) * near], fov: 56, k };
   };
 
   // ───────────────────────── commands ─────────────────────────
@@ -947,7 +978,7 @@ export function buildFoot(o: FootOpts): Foot {
         return spawn(id, best);
       },
       auto: (on) => { auto = on; },
-      state: () => ({ camYaw, inside: ground.blocked(pos().x, pos().z, 0.05), walking: walker.active, toast, mode, ready, T: T0, W: { ...W }, BK: { ...BK }, bikeAt, cam, live: live ? { id: live.def.id, stage: live.stage, t: live.t, play: live.play, count: live.count, x: live.main.x, z: live.main.z, d: { ...live.d, kid: undefined, run: undefined, keeper: undefined } } : null, peds: peds.map((p) => [p.n.x, p.n.z, p.n.state]), nextAt: clock.nextAt, youClip: you?.play.current }),
+      state: () => ({ camYaw, inside: ground.blocked(pos().x, pos().z, 0.05), walking: walker.active, toast, mode, ready, T: T0, W: { ...W }, BK: { ...BK }, bikeAt, cam, live: live ? { id: live.def.id, stage: live.stage, t: live.t, play: live.play, count: live.count, x: live.main.x, z: live.main.z, ppl: live.people.map((q) => [q.x, q.z, q.state, q.root.visible]), d: { ...live.d, kid: undefined, run: undefined, keeper: undefined } } : null, peds: peds.map((p) => [p.n.x, p.n.z, p.n.state]), nextAt: clock.nextAt, youClip: you?.play.current }),
       clips: () => (you ? Object.keys(you.p.actions) : []),
       holdCrank: (a) => { holdCrank = a; },
       walkTo: (x, z) => walkTo(x, z),

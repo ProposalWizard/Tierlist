@@ -216,7 +216,7 @@ try {
     await pg.keyboard.down(KEY.down); await until((s) => Math.abs(s.BK.v) < 0.3, 8, 0.1); await pg.keyboard.up(KEY.down); await adv(0.3);
     await foot("f.bike()"); await adv(0.6);
     const s1 = await state(); log("  stepped off:", s1.mode, "inside a thing:", s1.inside);
-    await walkTo(s1.W.x + (s1.W.x > 0 ? -2.2 : 2.2), s1.W.z - 3.5); await adv(0.6);
+    await walkTo(s1.W.x + (s1.W.x > 0 ? -2.2 : 2.2), s1.W.z - 9); await adv(0.6);
     await shot("30-stepped-off-the-bike-stays");
     { await tidy(); const bx = await pg.locator("[data-drive-minimap]").boundingBox(); const f = path.join(out, "31-mini-map-on-foot-car-and-bike-marked.png"); await pg.screenshot({ path: f, clip: { x: bx.x - 8, y: bx.y - 8, width: bx.width + 16, height: bx.height + 16 } }); execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", f, "-vf", "scale=iw*1.5:ih*1.5:flags=lanczos", "-quality", "90", f.replace(/\.png$/, ".webp")]); fs.unlinkSync(f); log("shot 31-mini-map"); }
     // ridden round through the gardens: it never ends inside a thing
@@ -263,12 +263,15 @@ try {
   });
   SCENES.shot = () => moment(42, "kickabout", 1, async () => {
     await foot("f.debug.auto(true)");
-    await adv(1.2); await shot("42d-one-shot-1-the-coats-and-the-keeper");
-    const s = await until((x) => x.live?.d?.shot >= 0, 12, 0.05);
+    await adv(1.2);
+    const k = await until((x) => x.live?.ppl?.some((p) => Math.hypot(p[0] - x.live.d.gx, p[1] - x.live.d.gz) < 0.9), 14, 0.25);
+    log("  the keeper in goal after", (k.T).toFixed(1), "s on the clock:", JSON.stringify(k.live?.ppl));
+    await shot("42d-one-shot-1-the-coats-and-the-keeper");
+    const s = await until((x) => x.live?.d?.shot >= 0, 8, 0.05);
     await adv(0.25); await shot("42d-one-shot-2-the-strike");
     await adv(0.35); await shot("42d-one-shot-3-the-ball-in-the-air");
     await adv(0.5); await shot("42d-one-shot-4-in");
-    log("  the shot:", JSON.stringify({ at: s.live?.d?.at, out: (await state()).live?.d?.out }));
+    log("  the shot:", JSON.stringify({ at: s.live?.d?.at, out: (await state()).live?.d?.out, goal: [s.live?.d?.gx, s.live?.d?.gz], people: s.live?.ppl }));
   });
   SCENES.sign = () => moment(43, "sign-shirt", 0, async () => { await adv(1.3); await shot("43d-sign-shirt-signing"); await view({ yaw: Math.PI / 2, back: 2.6, up: 1.35, lookY: 1.15, fov: 38 }); await adv(0.2); await shot("43d-sign-shirt-signing-close"); await view(null); });
   SCENES.fetch = () => moment(44, "lost-ball", 0, async (s) => {
@@ -306,11 +309,23 @@ try {
     await outOfCar(4);
     await foot(`return f.debug.spawn("photo", 11)`); await adv(1);
     const s = await state();
-    // walk past them and away: more than 34 m off
-    await foot(`f.debug.walkTo(${s.W.x}, ${s.W.z - 30})`);
-    const e = await until((x) => !x.live || x.live.stage === "bye", 40, 0.5);
+    // walk away from them, more than 34 m off: legs of 12 m straight away from them, turning a little when a leg has no path
+    let e = s;
+    for (let leg = 0; leg < 8 && e.live && e.live.stage !== "bye"; leg++) {
+      const a0 = Math.atan2(e.W.x - e.live.x, e.W.z - e.live.z);
+      for (const da of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) { if (await foot(`return f.debug.walkTo(${e.W.x + Math.sin(a0 + da) * 12}, ${e.W.z + Math.cos(a0 + da) * 12})`)) break; }
+      e = await until((x) => !x.walking || !x.live || x.live.stage === "bye", 14, 0.5);
+    }
     log("  walked away:", e.live?.stage ?? "over", "toast:", e.toast);
     await shot("47-ignored-walking-away-also-counts");
+  };
+  /** The mini-map on foot: the parked car behind you, the bike outside your house. */
+  SCENES.minimap = async () => {
+    // (the marks hide within 9 pixels of you: walk well away from the car first)
+    const s = await outOfCar(6);
+    await push(s.camYaw, 1, 7); await foot("f.stick(0,0)"); await adv(0.8);
+    log("  minimap: you", JSON.stringify((await state()).W), "marks", JSON.stringify(await foot("return window.__drive.foot.marks()")));
+    await tidy(); const bx = await pg.locator("[data-drive-minimap]").boundingBox(); const f = path.join(out, "31-mini-map-on-foot-car-and-bike-marked.png"); await pg.screenshot({ path: f, clip: { x: bx.x - 8, y: bx.y - 8, width: bx.width + 16, height: bx.height + 16 } }); execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", f, "-vf", "scale=iw*1.5:ih*1.5:flags=lanczos", "-quality", "90", f.replace(/\.png$/, ".webp")]); fs.unlinkSync(f); log("shot 31-mini-map");
   };
   SCENES.peds = async () => {
     await outOfCar(2);
