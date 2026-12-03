@@ -180,6 +180,8 @@ Code: `lib/star/houseLook/scenery.ts`. The sky's numbers: `baseline.ts` (`HOUSE_
 
 **The trees are not a new model.** The garden does not draw a tree file: it builds its low-poly trees in code (`garden3d/lowPolyTrees.ts`). The scenery uses that same builder, so there is no file to fetch and no place budget changes (see "Size" below). The garden's other tree look, the scanned leaf cards, is not used here: it needs 437 KB of pictures and see-through cards, which are slow on Android.
 
+> **Changed in the second round (3 Dec 2026, section 10b):** Medium and High now use the leaf-card trees. Low keeps the faceted trees.
+
 **Low quality:** about half the trees, 2 kinds (oak and pine), the plainest shape, a smaller sky picture (1024 x 256, not 2048 x 512), about a third of the tufts, no chimneys on the far roofs.
 
 ### The sky is now the same strength on Low and High
@@ -270,3 +272,100 @@ No file was added to `public/`. The trees, clouds, hills, roofs and tufts are bu
 - Medium quality was not pictured. It uses the High sky and the middle tree detail.
 - Golden hour, night and floodlit skies were seen only on the sky bench, not in an area. No area uses them yet.
 - The governor's last step turns the shadow map off. The soft patches under the karts then come back. Read from the code, not seen.
+
+## 10b. Scenery, second round: the other tree, ground detail, paths
+
+3 Dec 2026, after your note on the scenery stills: "still flat concrete, pathing and nuance needed. Try the other tree."
+
+Nobody has seen this on a phone yet. Every picture is from the build machine at phone size (390 x 844, 2x).
+
+**Key point:** the trees are now the garden's leaf-card trees (Medium and High). Every hard surface gets large soft dirt and damp patches that do not repeat. A shared ground kit adds paths, worn walks, kerbs, slab joints, gutters, drains, manholes, worn paint and grime at wall feet. Karting and the four outdoor story places use it.
+
+### The other tree
+
+- Medium and High: the garden's leaf-card trees (`garden3d/cardTrees.ts`), the same picture the garden uses. One copy in memory for the whole game. One draw for each tree kind. Leaves are cut out, not blended, so they cast leaf-shaped shadows. Heights stay 6 to 12 m against a 1.8 m man (RUL-3D-006: no size changed).
+- Low: the faceted low-poly trees, as before. The faceted trees are also the fallback if the leaf pictures fail to load.
+- One switch: `SCENERY_TREES` in `lib/star/houseLook/scenery.ts` ("cards" or "facet").
+- Download: the leaf pictures are `public/star/garden3d/h/trees-atlas.webp` (289,678 bytes) and `trees-atlas-nrm.webp` (147,042 bytes): about 437 KB. They were already in the game. Karting and the four story places now fetch them on Medium and High. If you have been in the garden, they come from the cache.
+
+### The ground kit (shared, not per area)
+
+Code: `lib/star/houseLook/ground.ts` (the kit), `groundCanvases.ts` (the pictures, painted in code), `areaGround.ts` (where each area puts things).
+
+| Piece | What it is |
+|---|---|
+| Dirt and damp patches | A large soft map laid over concrete, paving, tarmac and plaster in world position. It never lines up with the surface's own tile. It is read twice at two sizes and turns, so no repeat shows. Damp patches are smoother (shine a little) on Medium and High |
+| Grit bumps | Fine grit on concrete and tarmac, Medium and High only |
+| Path | A strip along a curve: gravel, packed earth, or a worn walk across grass (a desire line). Soft ragged edges. Cut at whole copies of its picture, so there is no seam |
+| Worn edge | Bare soil where grass meets a hard edge, with grass tufts over the line |
+| Grime band | The dark band at the foot of a wall, fence or kick board, on the wall and on the ground in front |
+| Kerb | Stones 0.915 m long with a 6 mm joint, a chamfer on the road side, each stone its own shade, and the gutter (a damp dark line and pale grit) beside it |
+| Slabs | Concrete slabs with expansion joints every 1.7 to 3.6 m, each slab its own shade, darker at its edges |
+| Marks | Oil, cracks, rain stains, worn earth, drain grates, manhole covers |
+| Painted line | Worn at its edges, with gaps; dashed if asked |
+
+Cost: two draws for an area, however many pieces. One for the see-through layer (all paths, marks, edges, grime in one picture), one for the solid layer (kerbs and slabs). The town-mural grass verge is one more.
+
+Low: colour only. No grit bumps, no shine on the damp patches. Paths, kerbs and marks stay.
+
+### Where it went
+
+| Area | What was added |
+|---|---|
+| Karting | A slab paddock by the garage with joints, a kerb on the track side, parking lines and bays, oil and marks, a drain and a manhole, worn grass at its edges, a worn walk from the paddock to the fence |
+| Park pitch | A curved gravel path through gates in the hedge (the hedge now has two gaps with posts), a worn ring round the pitch to the bench, a corner shortcut, worn goalmouths, scuffs at the bench and bin, grime at the hedge foot. The old straight concrete path is gone |
+| Cage pitch | A slab apron at the gate, a kerb, worn turf at the gate and goalmouths, grime at the kick boards (both sides), marks, a drain, a manhole, a faint worn walk |
+| Den corner | Edging stones along the patio, a gravel path to the shed door, a worn walk to the goal, a worn goalmouth, grime at the walls, the fence and the house |
+| Town mural | Kerbs both sides of the road with gutters and drains, manholes, a worn dashed centre line, oil and cracks, grime at the mural wall and the terrace, a grass verge across the road with a worn walk and a far kerb |
+
+### Pictures
+
+Folder: `docs/plans/ground-shots/`. Before and after, same camera, High. Retake: `LOOK_OUT=docs/plans/ground-shots node scripts/scenery-shots.mjs after light <names>` (no dev server).
+
+| Picture | What I saw in the after |
+|---|---|
+| `karting` (race camera) | Leaf-card trees behind the fence, no halos round the leaves, trunks on the ground. The track has soft darker patches |
+| `karting-wide` | Card trees with leaf shadows on the grass. The track has soft dirt patches; a few pale ones on the far bend read a little like sun spots |
+| `karting-paddock` (new, no before) | Slabs with joints, parking lines, oil marks, the kerb, tufts at the edge, a worn earth walk to the fence |
+| `park-pitch` (game camera) | Curved gravel path with soft dirt edges, a worn walk across to the pitch, card trees. Before: a straight flat concrete strip |
+| `park-pitch-up` | Card trees over the hedge, worn centre spot |
+| `cage-pitch` | Slab apron with joints, grime at the kick board foot |
+| `den-corner` | Curved gravel path to the shed, worn earth under the ball bag, patio edging stones |
+| `town-mural` | Kerb stones with joints and chamfer, worn dashed line, a crack, grime at the mural foot |
+| `close-kerb` | Standing height: chamfered stones and joints. The gutter is there but faint at this angle |
+| `close-edge` | Standing height: gravel path edge into soil and grass, tufts |
+| `close-slab` | Standing height: slabs with joints and stains |
+| `karting-after-low`, `park-pitch-after-low` | Low: faceted trees, paths and kerbs still there, no grit bumps |
+
+### Cost of one frame (measured on the build machine, before this round and after)
+
+| Area, quality | Draws before | Draws after | Triangles before | Triangles after |
+|---|---|---|---|---|
+| Karting, High | 45 | 45 | 87,750 | 92,266 |
+| Karting, Low | 44 | 44 | 55,524 | 55,524 |
+| Park pitch, High | 33 | 35 | 78,368 | 84,074 |
+| Park pitch, Low | 24 | 26 | 37,232 | 40,138 |
+| Cage pitch, High | 36 | 38 | 70,666 | 72,500 |
+| Den corner, High | 34 | 37 | 70,340 | 72,648 |
+| Town mural, High | 30 | 35 | 73,106 | 103,308 |
+
+Town mural grows most: two kerbs 140 m long, each stone with its chamfer, plus the verge. Karting's race camera does not see the paddock, so its draws do not change there; looking at the paddock it is 61 draws.
+
+### Size
+
+The leaf pictures already live in `public/star/garden3d/h/` and count in the "garden" budget (2,644 of 2,800 KB). No file was added. No budget changed. Size guard passes. There is no place budget for karting or the story places; they now fetch the same 437 KB on Medium and High.
+
+### Still weak
+
+- The gutter is faint at standing height on the dark road. Seen from above it is clear.
+- A few pale dirt patches on the karting track read a little like spots of sun.
+- Kerbs stand 12 cm above both the road and the pavement in the town mural (the pavement is at road level). A real pavement is level with the kerb top.
+- Karting paddock: the outer fence passes very close to the slab corner.
+- The leaf cards may shimmer at a distance when the camera moves. Not checked in motion.
+- Paths do not change how you walk. They are pictures on the ground.
+
+### Reasoned, not seen
+
+- Nothing was seen moving. No frame rate on a phone.
+- Medium quality was not pictured. It uses the cards and the grit bumps, like High.
+- The fallback to faceted trees when the leaf pictures fail was read from the code, not seen.

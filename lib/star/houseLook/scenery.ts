@@ -16,10 +16,15 @@
  *     scn.tufts({ n: 300, box: [-90, 90, -90, 90], skip });  scn.fence(points);  scn.hedge(w, h, d);
  *     const b = scn.blob(1.6, 2.2);                     // a soft shadow patch (no shadow map)
  *
- * TREES are the garden's low-poly ones (lib/star/garden3d/lowPolyTrees.ts, the "facet" style picked on
- * 28 Nov 2026), not a new model: five kinds (HOUSE_TREES), each built ONCE for the page's life and drawn as
+ * TREES (Harry, 3 Dec 2026: "try the other tree"): on Medium and High, the garden's DEFAULT trees, the
+ * scanned leaf cards (lib/star/garden3d/cardTrees.ts: a bark trunk, a crown of cut-out leaf sprays, one
+ * 437 KB picture shared with the garden). On Low, and whenever that picture cannot be fetched, the garden's
+ * low-poly ones (lib/star/garden3d/lowPolyTrees.ts, the "facet" style). One switch: SCENERY_TREES below.
+ * Either way not a new model: five kinds (HOUSE_TREES), each built ONCE for the page's life and drawn as
  * one InstancedMesh a kind, with a seeded height, width, turn and tint for every tree. Heights are real: a
  * man is 1.8 m, a tree 6 to 12 m. Low draws about half of them, two kinds, at the plainest detail.
+ * The leaf cards are cut out (alpha TEST, they write depth): no sorting, no flicker, their shadow cut out too.
+ * The area names "trees" in its house materials' `photos` so the picture is there before it builds.
  *
  * NOTHING IS DOWNLOADED: trees, clouds, hills, rooftops and tufts are all built or painted in code. three.js
  * is the caller's (no import here), so this file adds nothing to a page's first load: an area imports it on
@@ -31,6 +36,7 @@
  */
 import type { Quality3d } from "../three3d/quality";
 import { addBush, addTree, binGeometry, newBin, plantMaterial, rand, type Lod, type TreeShape } from "../garden3d/lowPolyTrees";
+import { addCardBush, addCardTree, cardGeometry, cardMaterial, newCardBin } from "../garden3d/cardTrees";
 import { hedgeCanvas } from "../garden3d/textures";
 import { HOUSE_BLOB_SHADOW, HOUSE_SKY, type ResolvedLook } from "./baseline";
 import { boxGeometryM, type HouseMaterials } from "./materials";
@@ -51,6 +57,15 @@ export const HOUSE_TREES: Record<TreeKind, { shape: TreeShape; wide: number; h: 
 export const TREE_KINDS = Object.keys(HOUSE_TREES) as TreeKind[];
 /** Low: the two plainest kinds. */
 const LOW_KINDS: TreeKind[] = ["oak", "pine"];
+
+/**
+ * THE ONE SWITCH for the scenery's trees on Medium and High. "cards": the garden's scanned leaf-card trees
+ * (Harry, 3 Dec 2026: "try the other tree"). "facet": the low-poly ones (what 3 Dec's first scenery pass
+ * used). Low always stands the low-poly ones.
+ */
+export const SCENERY_TREES: "cards" | "facet" = "cards";
+/** The leaf-card trees' leaf tints per kind (the garden's own is "#c6e09a" broadleaf, "#b4d0a4" pine). */
+const CARD_TINT: Record<TreeKind, string> = { oak: "#c6e09a", lime: "#d2e6a0", chestnut: "#b6d48c", poplar: "#cfe4a2", pine: "#b4d0a4" };
 
 export interface TreeSpot { x: number; z: number; /** Ground height there (a tree on a far hill). */ y?: number; kind?: TreeKind; /** Metres tall (else seeded from the kind's range). */ h?: number; turn?: number }
 
@@ -76,6 +91,32 @@ function bushGeo(T: any, v: number, lod: Lod) {
     addBush(T, bin, { x: 0, z: 0, s: 1, seed: 501 + v * 13, style: "facet", lod, light: v ? "#78a848" : "#5f8f3a", dark: v ? "#2a5222" : "#1f421b" });
     g = { geo: binGeometry(T, bin), tris: bin.p.length / 9 };
     BUSH_GEO.set(key, g);
+  }
+  return g;
+}
+
+// the same, as leaf cards (1 unit tall); kept for the page's life
+const CARD_GEO = new Map<string, { geo: any; tris: number }>();
+function cardTreeGeo(T: any, kind: TreeKind, lod: Lod) {
+  const key = `${kind}|${lod}`;
+  let g = CARD_GEO.get(key);
+  if (!g) {
+    const s = HOUSE_TREES[kind], bin = newCardBin();
+    const tris = addCardTree(T, bin, { h: 1, w: s.wide, pine: s.shape === "pine", seed: s.seed, tint: CARD_TINT[kind], lod });
+    g = { geo: cardGeometry(T, bin), tris };
+    CARD_GEO.set(key, g);
+  }
+  return g;
+}
+const CARD_BUSH_GEO = new Map<string, { geo: any; tris: number }>();
+function cardBushGeo(T: any, v: number, lod: Lod) {
+  const key = `${v}|${lod}`;
+  let g = CARD_BUSH_GEO.get(key);
+  if (!g) {
+    const bin = newCardBin();
+    addCardBush(T, bin, { x: 0, z: 0, s: 1, seed: 501 + v * 13, lod, tint: v ? "#b4d690" : "#9cc47c" });
+    g = { geo: cardGeometry(T, bin), tris: bin.p.length / 9 };
+    CARD_BUSH_GEO.set(key, g);
   }
   return g;
 }
@@ -246,6 +287,8 @@ export interface HouseScenery {
   backdrop(o: BackdropOpts): { group: any; heightAt: (x: number, z: number) => number };
   /** Grass tufts scattered over a box [x0, x1, z0, z1], `skip` leaves a spot out. One draw. */
   tufts(o: { n: number; box: [number, number, number, number]; skip?: (x: number, z: number) => boolean; seed?: number }): any;
+  /** Grass tufts along a line (a path's edge, a wall's foot), within `spread` metres of it on `side` (+1 left of the line's direction, -1 right, 0 both). One draw. */
+  tuftsAlong(points: [number, number][], o: { n: number; spread?: number; side?: 1 | -1 | 0; seed?: number }): any;
   /** A post-and-rail timber fence along these points. One draw. */
   fence(points: [number, number][], o?: { h?: number; closed?: boolean; colour?: string }): any;
   /** A soft dark patch, w x d metres, to lay under a kart or a person where there is no shadow map. Move it with `shadowShift`. */
@@ -255,7 +298,7 @@ export interface HouseScenery {
   /** What this kit has added: draws, triangles, trees. */
   stats(): SceneryNote;
 }
-export interface SceneryNote { area: string; tier: Quality3d; lighting: string; sky: boolean; backdrop: string | null; trees: number; draws: number; triangles: number }
+export interface SceneryNote { area: string; tier: Quality3d; lighting: string; sky: boolean; backdrop: string | null; trees: number; draws: number; triangles: number; /** "cards" (leaf cards) or "facet" (low-poly): which trees stood. */ treeLook: "cards" | "facet" }
 const NOTES = new Map<string, SceneryNote>();
 /** Every area that asked for house scenery this session. */
 export function areaScenery(): SceneryNote[] { return Array.from(NOTES.values()); }
@@ -264,7 +307,9 @@ export function areaScenery(): SceneryNote[] { return Array.from(NOTES.values())
 export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScenery {
   const low = o.tier === "low", high = o.tier === "high";
   const shadowMap = o.shadowMap ?? !low;
-  const note: SceneryNote = { area: o.area, tier: o.tier, lighting: o.look.lighting, sky: false, backdrop: null, trees: 0, draws: 0, triangles: 0 };
+  // the leaf-card trees: Medium and High, the switch on, and their picture fetched (the area's `photos: ["trees"]`)
+  const leaf = !low && SCENERY_TREES === "cards" ? o.mats?.leafAtlas?.() ?? null : null;
+  const note: SceneryNote = { area: o.area, tier: o.tier, lighting: o.look.lighting, sky: false, backdrop: null, trees: 0, draws: 0, triangles: 0, treeLook: leaf ? "cards" : "facet" };
   NOTES.set(o.area, note);
   if (typeof window !== "undefined") (window as any).__houseScenery = note;
   const count = (mesh: any, tris: number, n = 1) => { note.draws++; note.triangles += Math.round(tris * n); return mesh; };
@@ -276,6 +321,8 @@ export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScener
   };
   let plantM: any = null;
   const plantMat = () => (plantM ??= plantMaterial(T));
+  let cardM: any = null;
+  const cardMat = () => (cardM ??= cardMaterial(T, leaf!.map, leaf!.nrm));
   let blobT: any = null;
   const blobTex = () => {
     if (!blobT) {
@@ -307,8 +354,10 @@ export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScener
     const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), col = new T.Color();
     const patches: { x: number; z: number; w: number; h: number }[] = [];
     by.forEach((list, kind) => {
-      const { geo, tris } = treeGeo(T, kind, lod);
-      const im = new T.InstancedMesh(geo, plantMat(), list.length);
+      const { geo, tris } = leaf ? cardTreeGeo(T, kind, lod) : treeGeo(T, kind, lod);
+      const im = new T.InstancedMesh(geo, leaf ? cardMat() : plantMat(), list.length);
+      // the cut-out leaves cast a cut-out shadow (the card material's own depth pictures)
+      if (leaf) { im.customDepthMaterial = cardMat().userData.depth; im.customDistanceMaterial = cardMat().userData.distance; }
       list.forEach((t, i) => {
         q.setFromAxisAngle(up, t.turn);
         m4.compose(new T.Vector3(t.s.x, t.s.y ?? 0, t.s.z), q, new T.Vector3(t.h * t.w, t.h, t.h * t.w));
@@ -345,8 +394,9 @@ export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScener
     for (const v of low ? [0] : [0, 1]) {
       const list = spots.filter((_, i) => low || i % 2 === v);
       if (!list.length) continue;
-      const { geo, tris } = bushGeo(T, v, lod);
-      const im = new T.InstancedMesh(geo, plantMat(), list.length);
+      const { geo, tris } = leaf ? cardBushGeo(T, v, lod) : bushGeo(T, v, lod);
+      const im = new T.InstancedMesh(geo, leaf ? cardMat() : plantMat(), list.length);
+      if (leaf) im.customDepthMaterial = cardMat().userData.depth;
       list.forEach(([x, z, s], i) => { q.setFromAxisAngle(up, r() * 6.28); m4.compose(new T.Vector3(x, 0, z), q, new T.Vector3(s * (0.9 + r() * 0.25), s * (0.85 + r() * 0.3), s * (0.9 + r() * 0.25))); im.setMatrixAt(i, m4); });
       im.instanceMatrix.needsUpdate = true; im.castShadow = shadowMap; im.computeBoundingSphere?.();
       group.add(count(im, tris, list.length));
@@ -479,23 +529,52 @@ export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScener
     return { group, heightAt };
   };
 
+  let tuftG: any = null, tuftM: any = null;
+  const tuftMesh = (n: number) => {
+    if (!tuftG) {
+      // one tuft: nine short blades fanned out, darker at the foot, light at the tip
+      const pos: number[] = [], col: number[] = [];
+      const foot = new T.Color("#4f8a34"), tip = new T.Color("#b9d97c");
+      for (let b = 0; b < 9; b++) {
+        const a = (b / 9) * Math.PI * 2 + (b % 2) * 0.4, lean = 0.05 + (b % 3) * 0.06, h = 0.16 + ((b * 5) % 4) * 0.05, w = 0.022;
+        const cxx = Math.cos(a), czz = Math.sin(a);
+        const A = [cxx * 0.03 - czz * w, 0, czz * 0.03 + cxx * w], B = [cxx * 0.03 + czz * w, 0, czz * 0.03 - cxx * w], C = [cxx * (0.03 + lean), h, czz * (0.03 + lean)];
+        pos.push(...A, ...B, ...C, ...B, ...A, ...C);
+        for (let k = 0; k < 2; k++) col.push(foot.r, foot.g, foot.b, foot.r, foot.g, foot.b, tip.r, tip.g, tip.b);
+      }
+      tuftG = new T.BufferGeometry();
+      tuftG.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); tuftG.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+      tuftG.setAttribute("normal", new T.Float32BufferAttribute(new Array(pos.length).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+      tuftM = new T.MeshLambertMaterial({ vertexColors: true });
+    }
+    return new T.InstancedMesh(tuftG, tuftM, Math.max(1, n));
+  };
+  const tuftsAlong = (pts: [number, number][], ta: { n: number; spread?: number; side?: 1 | -1 | 0; seed?: number }) => {
+    const r = rand((ta.seed ?? 6) * 23 + 1), n = Math.round(ta.n * (low ? 0.35 : high ? 1 : 0.7)), spread = ta.spread ?? 0.35, side = ta.side ?? 0;
+    const im = tuftMesh(n);
+    const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = d[d.length - 1] || 1;
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
+    let put = 0;
+    for (let k = 0; k < n; k++) {
+      const s = r() * total; let i = 0; while (i < d.length - 2 && d[i + 1] < s) i++;
+      const t = d[i + 1] > d[i] ? (s - d[i]) / (d[i + 1] - d[i]) : 0;
+      const tx = pts[i + 1][0] - pts[i][0], tz = pts[i + 1][1] - pts[i][1], l = Math.hypot(tx, tz) || 1;
+      // left of the line's direction is (tz, -tx); most tufts close to the line, a few further out
+      const off = (side === 0 ? r() * 2 - 1 : side * r()) * spread * (0.3 + 0.7 * r());
+      const x = pts[i][0] + tx * t + (tz / l) * off, z = pts[i][1] + tz * t + (-tx / l) * off;
+      const sc = 0.7 + r() * 0.9;
+      q.setFromAxisAngle(up, r() * 6.28); m4.compose(new T.Vector3(x, 0, z), q, new T.Vector3(sc, sc * (0.8 + r() * 0.5), sc));
+      im.setMatrixAt(put++, m4);
+    }
+    im.count = put; im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere?.();
+    scene.add(count(im, 18, put));
+    return im;
+  };
   const tufts = (to: { n: number; box: [number, number, number, number]; skip?: (x: number, z: number) => boolean; seed?: number }) => {
     const r = rand((to.seed ?? 4) * 19 + 3), n = Math.round(to.n * (low ? 0.35 : high ? 1 : 0.7));
-    // one tuft: nine short blades fanned out, darker at the foot, light at the tip
-    const pos: number[] = [], col: number[] = [];
-    const foot = new T.Color("#4f8a34"), tip = new T.Color("#b9d97c");
-    for (let b = 0; b < 9; b++) {
-      const a = (b / 9) * Math.PI * 2 + (b % 2) * 0.4, lean = 0.05 + (b % 3) * 0.06, h = 0.16 + ((b * 5) % 4) * 0.05, w = 0.022;
-      const cxx = Math.cos(a), czz = Math.sin(a);
-      const A = [cxx * 0.03 - czz * w, 0, czz * 0.03 + cxx * w], B = [cxx * 0.03 + czz * w, 0, czz * 0.03 - cxx * w], C = [cxx * (0.03 + lean), h, czz * (0.03 + lean)];
-      // each blade twice, once for each side, so both sides are lit from above
-      pos.push(...A, ...B, ...C, ...B, ...A, ...C);
-      for (let k = 0; k < 2; k++) col.push(foot.r, foot.g, foot.b, foot.r, foot.g, foot.b, tip.r, tip.g, tip.b);
-    }
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3));
-    g.setAttribute("normal", new T.Float32BufferAttribute(new Array(pos.length).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
-    const im = new T.InstancedMesh(g, new T.MeshLambertMaterial({ vertexColors: true }), n);
+    // (each blade is drawn twice, once for each side, so both sides are lit from above)
+    const im = tuftMesh(n);
     const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
     const [x0, x1, z0, z1] = to.box;
     let put = 0;
@@ -548,5 +627,5 @@ export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScener
     return me;
   };
 
-  return { sky, trees, bushes, hedge, backdrop, tufts, fence, blob, shadowShift, stats: () => ({ ...note }) };
+  return { sky, trees, bushes, hedge, backdrop, tufts, tuftsAlong, fence, blob, shadowShift, stats: () => ({ ...note }) };
 }

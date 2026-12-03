@@ -46,6 +46,25 @@ it gets a painted version if it does not ask.
 
 Low quality: colour picture only. No bump pictures. Seen in the 2 Low stills.
 
+## Dirt, damp and grit (second round, 3 Dec 2026)
+
+Harry: "still flat concrete, pathing and nuance needed."
+
+- **Dirt and damp patches.** Concrete, paving, both tarmacs and plaster get a large soft map of darker and
+  lighter patches. It is laid by world position (one copy covers about 31 m), not by the surface's own tile,
+  and read twice at two sizes and turns. So it never repeats with the tile and no copy shows. Strength:
+  concrete 0.55, paving 0.45, road tarmac 0.7, yard tarmac 0.9, plaster 0.22. Damp patches are a little
+  smoother (they shine) on Medium and High. Code: `withGrime` and `GRIME` in `materials.ts`, the picture is
+  `grimeCanvas` in `groundCanvases.ts`. Turned on for every area that uses these surfaces; nothing to ask for.
+- **Grit bumps.** Concrete and tarmac get a fine grit bump picture (1 m a copy) on Medium and High.
+- **New photo kind: "trees".** `photos: ["trees"]` loads the garden's leaf-card pictures once
+  (`mats.leafAtlas()`). The scenery's trees use it on Medium and High. Not loaded on Low.
+- **Ground detail kit.** Paths, worn walks, kerbs, slab joints, gutters, drains, manholes, worn paint and
+  wall grime: `lib/star/houseLook/ground.ts`. Two draws for a whole area. See `LOOK_FOUNDATION.md`
+  section 10b.
+
+Low quality: the dirt patches stay (colour only); no grit bumps, no shine.
+
 ## How a new area uses one
 
 1. Load the kit once, after `startArea3d`:
@@ -71,7 +90,7 @@ Low quality: colour picture only. No bump pictures. Seen in the 2 Low stills.
 | Café | Large pale planks | Photo parquet (herringbone) |
 | Old club room | Planks | Photo parquet in oak |
 | Away tunnel | Flat grey | House concrete |
-| Park pitch | Painted stripes, speckled path | Scanned grass, 10 mown stripes of 3.3 m, concrete path |
+| Park pitch | Painted stripes, speckled path | Scanned grass, 10 mown stripes of 3.3 m, concrete path (second round: a curved gravel path instead) |
 | Cage pitch | Flat green, pale-dot yard | Scanned grass (tinted like an artificial pitch), yard tarmac |
 | Den corner | Painted grass and brick | Scanned grass, house brick, photo pavers |
 | Town mural | Painted paving and road | Photo pavers, road tarmac, house brick |
