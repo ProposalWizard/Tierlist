@@ -14,6 +14,7 @@
  * Token: DISCORD_BOT_TOKEN, or none in a cloud session (the proxy adds it).
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -28,16 +29,14 @@ const list = JSON.parse(readFileSync(file, "utf8"));
 const postedFile = file.replace(/\.json$/, ".posted.json");
 const posted = existsSync(postedFile) ? JSON.parse(readFileSync(postedFile, "utf8")) : {};
 
+// curl, not fetch: in a cloud session only curl goes through the proxy that adds the token.
 async function api(method, path, body) {
   for (let tries = 0; tries < 8; tries++) {
-    const r = await fetch(API + path, {
-      method,
-      headers: { authorization: `Bot ${TOKEN}`, "content-type": "application/json", "user-agent": "KnowitballHelper (https://knowitball.co.uk, 1.0)" },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise((s) => setTimeout(s, Math.ceil((j.retry_after ?? 1) * 1000) + 150)); continue; }
-    const text = await r.text();
-    if (!r.ok) throw new Error(`${method} ${path} → ${r.status} ${text.slice(0, 300)}`);
+    const out = execFileSync("curl", ["-sS", "-X", method, API + path, "-H", `Authorization: Bot ${TOKEN}`, "-H", "Content-Type: application/json",
+      "-H", "User-Agent: KnowitballHelper (https://knowitball.co.uk, 1.0)", "-w", "\n%{http_code}", ...(body ? ["--data-binary", JSON.stringify(body)] : ["-H", "Content-Length: 0"])], { encoding: "utf8" });
+    const cut = out.lastIndexOf("\n"); const text = out.slice(0, cut); const status = Number(out.slice(cut + 1));
+    if (status === 429) { let j = {}; try { j = JSON.parse(text); } catch {} await new Promise((s) => setTimeout(s, Math.ceil((j.retry_after ?? 1) * 1000) + 150)); continue; }
+    if (status < 200 || status >= 300) throw new Error(`${method} ${path} → ${status} ${text.slice(0, 300)}`);
     return text ? JSON.parse(text) : null;
   }
   throw new Error(`${method} ${path}: rate limited too many times`);

@@ -1,5 +1,5 @@
 # ✅ Everything Left
-Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **281 items in 21 groups.** Made on 3 Dec 2026 from a full read of the game's code.
+Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **343 items in 22 groups.** Made on 3 Dec 2026 from a full read of the game's code.
 
 **How to use it**
 • One message per item. Go top to bottom.
@@ -11,7 +11,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
 
 **Groups**
-A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35)
+A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35)
 
 ## A · Before anything shows (4)
 What decides whether a player gets in at all.
@@ -130,6 +130,72 @@ From pressing Play to kick-off.
 - [ ] 🟢 **K3 Not picked: watch from the stands.** When you are not in the squad you watch. There is also a bench moment. *Look at: Is it boring? How long?*
 - [ ] 🟢 **K4 Youth and loan pre-match.** Youth and loan placements use a separate pre-match screen. *Look at: Still reachable in a normal career?*
 - [ ] 🟢 **K5 Sim a match.** Skips playing, goes straight to the result and skips the feed. *Look at: Are simmed results fair compared with played ones?*
+
+## L · The match (62)
+How it works: most of the ninety minutes is played out of sight, minute by minute. When the ball reaches you, the game cuts to a 'chance' that you play. Every football screen runs the same one match engine. Review in this order: the hidden ninety, each kind of chance, keeper and defenders, camera, feedback, the end.
+
+- [ ] 🟡 **L1 Kick-off card, time of day and weather.** The tunnel picture and kick-off time are in. Weather and pitch state are behind Leo's switch, so off. *Look at: Turn weather on?*
+- [ ] 🟢 **L2 First-match coaching lines.** The first chance and each new move get one line of help. The header and volley lines cannot show now. *Look at: Read each line as a new player.*
+- [ ] 🟢 **L3 Controls: phone and computer.** Phone: drag back beside the ball, then tap where to hit it. Computer: W A S D or arrows, Shift to sprint. A side-by-side computer layout exists only on a test page. *Look at: Play both. Do we want the computer layout?*
+- [ ] 🟢 **L4 The hidden ninety minutes.** Possession, territory and momentum, minute by minute. It decides when a chance comes to you. *Look at: Do matches feel like real matches?*
+- [ ] 🟡 **L5 Which kind of chance you get.** An even mix of kinds. A mix based on real football data is written but not used. *Look at: Use the real mix?*
+- [ ] 🟢 **L6 One chance guaranteed each half.** On Medium or High energy. *Look at: Enough chances per match?*
+- [ ] 🟢 **L7 Energy modes and tired kicks.** Low, Medium, High. Energy drains and tired kicks are worse. *Look at: Is the choice clear to a player?*
+- [ ] 🟢 **L8 Half-time.** A pause where you can drink a can for energy. *Look at: Anything else to do at half-time?*
+- [ ] 🟢 **L9 Substitutions.** You can be taken off when tired, or come on late with guaranteed chances. *Look at: Fair? Explained?*
+- [ ] ⚪ **L10 Yellow and red cards.** No code for cards was found in the match. *Look at: Do we want cards and bans?*
+- [ ] 🟢 **L11 Fouls while you aim.** A defender closes you down. About 1 in 3 is a foul, giving a free kick or a penalty. *Look at: Too many fouls?*
+- [ ] 🟢 **L12 Added time and late pressure.** Added time, and more pressure late on. *Look at: Feel.*
+- [ ] 🟢 **L13 Other scores during your match.** Scores from other games pop up. *Look at: Same as N9.*
+- [ ] 🟢 **L14 Running commentary screen.** The match as a stream of lines, cutting to the pitch when the ball reaches you. *Look at: Read a full match of lines for repeats.*
+- [ ] 🟢 **L15 Chance: one-on-one.** Drag to aim, then the contact screen. *Look at: Play 10.*
+- [ ] 🟢 **L16 Chance: tight angle.** In the game. *Look at: Play 10.*
+- [ ] 🟢 **L17 Chance: long range.** In the game, with no special rules on purpose. *Look at: Play 10.*
+- [ ] 🟢 **L18 Chance: cutback.** In the game. *Look at: Play 10.*
+- [ ] 🟢 **L19 Chance: byline cross.** You cross for a team-mate. *Look at: Play 10.*
+- [ ] 🟢 **L20 Chance: through ball.** In the game. *Look at: Play 10.*
+- [ ] 🟢 **L21 Midfield pass and build-up.** Pictures with no goal in them. A forward pass comes back to you 92% of the time, a sideways or back pass 60%. *Look at: Is passing fun or filler?*
+- [ ] 🟢 **L22 Corners.** A team-mate takes them until your Technique and Vision both reach 70. *Look at: Is 70 the right bar?*
+- [ ] 🟢 **L23 Free kicks.** Wall, keeper on his line, run-up. A ball into the very top corner beats the keeper about 4 times in 5. *Look at: Play 10.*
+- [ ] 🟢 **L24 Penalties.** Fixed camera, the keeper reads your kick, a run-up nudge. A team-mate takes it live when you are not the taker. *Look at: Play 10.*
+- [ ] 🔴 **L25 Headers.** Removed 30 Nov 2026 at Mikey's request; all the code is kept. A header chance is swapped for a cutback or tight angle before you see it. They did not work when removed: you never saw the crosser (500 of 500), and the strike screen opened before the ball arrived. Harry, 28 Nov: 'never worked with WHEN you hit the ball'. *Look at: Pick the way to hit it. Recommended: tap, hold, release. Then fix the crosser and camera, and switch back on.*
+- [ ] 🔴 **L26 Volleys.** Removed the same day. Same faults, plus the ball hangs still in the air with no build-up, and volleys scored too often (24 in 100 at Aerial 60). *Look at: Pick the way to hit it. Recommended: a landing ring. Then switch back on.*
+- [ ] 🟡 **L27 Five ways to hit a ball in the air.** Four are playable on a test page (landing ring, aim first, swipe, tap-hold-release). The fifth, a pro camera, is not built. Harry has not picked. *Look at: Play all four and pick.*
+- [ ] 🔴 **L28 Aerial stat and the header drills.** The Aerial stat is hidden on the player card and Stats. The 2D Head & Volley drill and the 3D Headers & Volleys drill are hidden. The kit man's short throw was never built. *Look at: Comes back with headers and volleys.*
+- [ ] 🟡 **L29 Top-down dribble.** In the game after game 4. It does not seem to use the new legs and stamina bar yet. Dribbling with a thumb stick is on a test page only. *Look at: Put the dribble on the same legs as the run.*
+- [ ] 🟢 **L30 The run after your pass.** The move plays on after you pass. Your team-mate shoots or gives it back. Stamina bar on your legs. *Look at: Play 10 and judge the camera.*
+- [ ] 🔴 **L31 Live chances.** You take the last pass as it arrives. Off, admin only. *Look at: Turn on?*
+- [ ] ⚪ **L32 Defending.** Your player never defends in a match. *Look at: Do we want defending moments?*
+- [ ] ⚪ **L33 Playing as a keeper.** No keeper career. The only keeper game is in the casino. *Look at: Not for launch?*
+- [ ] ❔ **L34 Captain's orders to runners.** In the engine. Could not tell when the player is offered it. *Look at: Find it in a match.*
+- [ ] 🔴 **L35 Four moves waiting for an update.** Power shot, knuckleball, skill moves and one-twos are built but not released. The power shot screen belongs to a deleted page. *Look at: Release each or cut.*
+- [ ] 🟢 **L36 Keeper brain.** He positions himself while you aim. Stronger with a higher rating. *Look at: Beatable but not silly?*
+- [ ] 🔴 **L37 Keeper catches and dives (the picture).** Behind Leo's switch, so off. *Look at: Turn on?*
+- [ ] 🟡 **L38 Nine gameplay switches left on Old.** Keeper pro, ball physics, shots pro, knuckleball and power shot, match flow, shot power, contact field, team-mate shots, keeper feel. Each has a New version that was never chosen. *Look at: Decide each: New, or delete it.*
+- [ ] 🟢 **L39 Defenders.** Press, block, clearances, offside. *Look at: Do blocks look right?*
+- [ ] 🟢 **L40 Aiming.** The drag to aim. The spread cone is drawn only in the test area. *Look at: Show the cone to players?*
+- [ ] 🟢 **L41 Contact screen.** Where you hit the ball. A ball at your feet bobbles 35% of the time on close chances. A ball-in-the-air version is off. *Look at: Is the bobble fair?*
+- [ ] 🟢 **L42 Outcome names.** How each result is named: goal, saved, blocked, wide and so on. *Look at: Read the list.*
+- [ ] 🟢 **L43 2D match view.** New view, zoom framing, a 20° tilt, Style A players. *Look at: Final?*
+- [ ] ⚪ **L44 Match camera that follows the action.** Still the old one until the rebuilt camera lands. Harry, 28 Nov: a 'big issue'. *Look at: Rebuild the camera. High priority.*
+- [ ] 🟢 **L45 Smooth camera into a chance.** On by default since 22 Oct. *Look at: Watch 20 chances.*
+- [ ] 🔴 **L46 Replay of the moves before a chance.** Off. Test pages only. *Look at: Wanted?*
+- [ ] ⚪ **L47 Replay after a goal.** No instant replay inside the match was found. *Look at: Wanted?*
+- [ ] 🟡 **L48 Your player shown on every chance.** In the game, but marked 'still to be re-agreed with Harry'. *Look at: Agree it.*
+- [ ] 🟢 **L49 Pop-ups.** A goal shows a scoreboard that rolls over. Everything else is a TV caption. *Look at: Final?*
+- [ ] 🟡 **L50 Voice calls and big moments.** A late-goal voice call is wired in. Big moments are behind Leo's switch. *Look at: Turn big moments on?*
+- [ ] 🟢 **L51 Match sounds.** Kick, net, whistle, crowd swell, roar, button sounds. *Look at: Do any sound fake?*
+- [ ] 🟢 **L52 Vibration.** In the game. An iPhone in the browser cannot vibrate. *Look at: Nothing to do.*
+- [ ] 🟢 **L53 Extra time and the penalty shootout.** Played live. A keeper who learns your habits is on a test page only. *Look at: Play a shootout.*
+- [ ] 🟢 **L54 Two-legged ties.** League Cup semi-final and European knockouts on aggregate. *Look at: Is the aggregate score always shown?*
+- [ ] 🟢 **L55 Match rating.** Your mark out of 10 and man of the match. *Look at: Does a quiet game score fairly?*
+- [ ] 🟢 **L56 Goal recordings.** Every goal is recorded on the device and used for the feed. Goals from matches you did not play are made up to match. *Look at: Storage on a phone over 20 seasons.*
+- [ ] 🟡 **L57 Five-a-side.** Test page only. The last copy of the engine still to move over. Its test fails today (measured). *Look at: Port it or cut it.*
+- [ ] ❔ **L58 Casino Goalie Mode.** Its own ball, not the engine. No decision on whether that is allowed. *Look at: Decide.*
+- [ ] 🔴 **L59 Story games that play football.** Built 29 Nov, off with stories. Nobody has seen them on a phone. *Look at: Waits on life stories.*
+- [ ] 🟡 **L60 Balance numbers and the Tune tool.** The tuning page and tuner proposals. One database table is still not created. *Look at: Run the pending change. Read the proposals.*
+- [ ] 🟢 **L61 Match test pages.** Thirteen test pages, all on the one engine. *Look at: Keep which?*
+- [ ] 🟡 **L62 Tests.** 30 match tests run today: 29 pass, five-a-side fails. Last full count found was 408 of 414. *Look at: Find and fix the 6.*
 
 ## M · After a match (7)
 Full time to back on Home.

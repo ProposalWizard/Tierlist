@@ -1,0 +1,1466 @@
+{
+ "intro": {
+  "id": "1577998749446316185",
+  "content": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **343 items in 22 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35)"
+ },
+ "group:A": {
+  "id": "1577998752583524476",
+  "content": "# A · Before anything shows\nWhat decides whether a player gets in at all.\n4 items"
+ },
+ "item:A1": {
+  "id": "1577998753728692395",
+  "content": "**A1 · Beta lock page**  🟢 in the game\nIn 'coming soon' or 'closed beta' mode, people without access see a lock page, not the game. It is asleep while the site is set to live. There is no code box inside the game itself.\n> Look at: Do we launch locked? Does the lock page look right?"
+ },
+ "item:A2": {
+  "id": "1577998754894581901",
+  "content": "**A2 · The game's address**  🟢 in the game\nPlayers use /road-to-the-golden-ball. The old addresses forward to it.\n> Look at: Is this the final name and address?"
+ },
+ "item:A3": {
+  "id": "1577998756043952129",
+  "content": "**A3 · Game fills the whole screen**  🟢 in the game\nThe site menu and footer are hidden, and Add to Home Screen opens it like an app. This affects every screen.\n> Look at: Phone, tablet and computer all fill properly."
+ },
+ "item:A4": {
+  "id": "1577998757600170006",
+  "content": "**A4 · Old look / New look**  🟢 in the game\nThe old career screens are kept frozen as a backup. New is the default.\n> Look at: Do we keep the old look at launch or remove it?"
+ },
+ "group:B": {
+  "id": "1577998759223234581",
+  "content": "# B · The opening\nThe first ten seconds.\n6 items"
+ },
+ "item:B1": {
+  "id": "1577998763497226364",
+  "content": "**B1 · Opening animation (the logo moment)**  🟢 in the game\nThe app icon comes alive: stadium lights, a push in on the cup, confetti, then the title. Tap to skip after 1 second. There is no separate studio logo screen and no intro video.\n> Look at: Is this the opening we want? Do we want a Knowitball logo first?"
+ },
+ "item:B2": {
+  "id": "1577998767465041991",
+  "content": "**B2 · Trophy-lift openings**  🔴 switched off\nTwo other openings are still in the files but switched off.\n> Look at: Delete them or use one?"
+ },
+ "item:B3": {
+  "id": "1577998772242219013",
+  "content": "**B3 · Crowd cheer under the opening**  🟡 half built\nIt only plays if the page was already tapped, so a first visit is almost always silent.\n> Look at: Do we want sound on the opening at all?"
+ },
+ "item:B4": {
+  "id": "1577998777426387075",
+  "content": "**B4 · 'Tap to start'**  🟢 in the game\nThe opening holds on its last frame until a tap, then fades to the main menu.\n> Look at: Wording and feel."
+ },
+ "item:B5": {
+  "id": "1577998781012643984",
+  "content": "**B5 · 'Loading career…' screen**  🟢 in the game\nA plain text screen under the opening while sign-in and the save are checked.\n> Look at: Should it ever be visible? It is plain."
+ },
+ "item:B6": {
+  "id": "1577998787811614832",
+  "content": "**B6 · Music at the start**  🟢 in the game\nGame music is off by default and silent during set-up. The trial plays a practice track when music is on.\n> Look at: Should music be on by default? Menu music?"
+ },
+ "group:C": {
+  "id": "1577998788679704647",
+  "content": "# C · Signing in\nWho is allowed to play, and how.\n4 items"
+ },
+ "item:C1": {
+  "id": "1577998792173822015",
+  "content": "**C1 · 'Sign in to play' wall**  🟢 in the game\nOn the live game a signed-out visitor sees only a card and a Google sign-in button.\n> Look at: Is a sign-in wall right for launch, or should people play first?"
+ },
+ "item:C2": {
+  "id": "1577998797265571941",
+  "content": "**C2 · Guest play**  🔴 switched off\nA Play button that makes a hidden account, then 'Save your career' prompts later. Built, but switched off by a site setting.\n> Look at: Turn it on for launch?"
+ },
+ "item:C3": {
+  "id": "1577998802474893433",
+  "content": "**C3 · Ad landing pages**  🔴 switched off\nPages that skip the menu and drop a new player straight into the trial. They need guest play on.\n> Look at: Needed for the marketing plan?"
+ },
+ "item:C4": {
+  "id": "1577998804693553216",
+  "content": "**C4 · Playing signed out (developers and the phone app)**  🟢 in the game\nA local-only save that never goes online. It cannot reach the live site.\n> Look at: Nothing to do unless the phone app ships."
+ },
+ "group:D": {
+  "id": "1577998812025331715",
+  "content": "# D · How saves work\nThis runs under every screen. Worth one sitting on its own.\n11 items"
+ },
+ "item:D1": {
+  "id": "1577998813187149855",
+  "content": "**D1 · Saving on the device**  🟢 in the game\nEvery change is written at once to the phone or browser.\n> Look at: Play, close, reopen: is everything there?"
+ },
+ "item:D2": {
+  "id": "1577998817830375516",
+  "content": "**D2 · Saving online**  🟢 in the game\nThe save goes up 3 seconds after a match or season change, otherwise at most once a minute, and at once when the page is closed. Failed uploads retry, with a 'Couldn't save online' bar.\n> Look at: Test on bad signal."
+ },
+ "item:D3": {
+  "id": "1577998822624198716",
+  "content": "**D3 · Server checks on saves**  🟡 half built\nThe server refuses an upload built on an old copy. A cheat check compares money, skills and trophies with the last trusted save, but for now it only writes a log.\n> Look at: When do we switch the cheat check from log-only to blocking?"
+ },
+ "item:D4": {
+  "id": "1577998826491478029",
+  "content": "**D4 · Phone copy against online copy**  🟢 in the game\nOn load the newer one wins. If both moved on, a screen asks which to keep, or to keep both. The one not kept is backed up for 30 days.\n> Look at: Play on two devices and see the question."
+ },
+ "item:D5": {
+  "id": "1577998830480134254",
+  "content": "**D5 · Save warning bars**  🟢 in the game\nThree bars: could not save on this device, open on another device right now, and saved elsewhere since you opened it.\n> Look at: Wording and look."
+ },
+ "item:D6": {
+  "id": "1577998835656036483",
+  "content": "**D6 · Three save slots**  🟢 in the game\nThree careers, with cards for saves made on another device.\n> Look at: Is three right? One note in the code still calls the database change pending when it has been run."
+ },
+ "item:D7": {
+  "id": "1577998839313334325",
+  "content": "**D7 · Old saves**  🟢 in the game\nSaves from before accounts are claimed by the first account to open them. Very old version-1 saves are not loaded. Missing fields are filled in on load.\n> Look at: Do any real players have a save that breaks?"
+ },
+ "item:D8": {
+  "id": "1577998842643615757",
+  "content": "**D8 · Delete and reset**  🟢 in the game\nDeleting keeps a backup and puts a retired career in the Hall of Fame. Backups can be restored or downloaded.\n> Look at: Delete one and bring it back."
+ },
+ "item:D9": {
+  "id": "1577998847261806673",
+  "content": "**D9 · 'Move my saves' code**  🟢 in the game\nA copy-and-paste code, because on an iPhone the browser and the Home Screen app keep separate saves.\n> Look at: Can a normal player follow it?"
+ },
+ "item:D10": {
+  "id": "1577998851426623540",
+  "content": "**D10 · Coming back where you left off**  🟢 in the game\nOnly some screens are restored after a refresh: the trial, the offers, free agent and the end-of-season screens.\n> Look at: Refresh on every screen and note where it sends you."
+ },
+ "item:D11": {
+  "id": "1577998855646093356",
+  "content": "**D11 · Admin test career**  🟢 in the game\nA slot with everything unlocked that is never uploaded.\n> Look at: Admins only. Fine as is?"
+ },
+ "group:E": {
+  "id": "1577998859714433027",
+  "content": "# E · Main menu\nStart, load, next.\n8 items"
+ },
+ "item:E1": {
+  "id": "1577998863992754247",
+  "content": "**E1 · Main menu background**  🟢 in the game\nWith no save it is the cup picture. With a save it changes with your career: five levels by division and trophies, club colours, a trophy shelf and your player holding his best trophy.\n> Look at: Look at all five levels."
+ },
+ "item:E2": {
+  "id": "1577998868535054378",
+  "content": "**E2 · Main button: New career or Continue**  🟢 in the game\nA first-timer sees New career. A returning player sees a card with name, club, season, age and stars.\n> Look at: Wording and card layout."
+ },
+ "item:E3": {
+  "id": "1577998873480138767",
+  "content": "**E3 · Load**  🟢 in the game\nOpens the save list. If every slot is full, New career says 'All saves in use'.\n> Look at: Full-slots case."
+ },
+ "item:E4": {
+  "id": "1577998879058694187",
+  "content": "**E4 · Settings from the menu**  🟢 in the game\nThis device's settings only: full screen and Move my saves.\n> Look at: Every row, one by one."
+ },
+ "item:E5": {
+  "id": "1577998880753319998",
+  "content": "**E5 · Hall of Fame**  🟢 in the game\nRetired careers, with a count.\n> Look at: Look with 0, 1 and several careers."
+ },
+ "item:E6": {
+  "id": "1577998893399015465",
+  "content": "**E6 · Tutorial link**  🟡 half built\nWith no save it starts a new career. With a save it replays the Home pointer tour. There is no separate tutorial screen.\n> Look at: Do we want a real tutorial?"
+ },
+ "item:E7": {
+  "id": "1577998894497792165",
+  "content": "**E7 · Credits**  🟢 in the game\nOne sheet: 'Made by Harry, Mikey and Leo'.\n> Look at: Add music, tools and photo credits?"
+ },
+ "item:E8": {
+  "id": "1577998895613476966",
+  "content": "**E8 · '3D isn't running' notice**  🟢 in the game\nChecks the device and shows a flat drawn player on the menu when 3D is not available.\n> Look at: Test on an old phone."
+ },
+ "group:F": {
+  "id": "1577998896687358035",
+  "content": "# F · Making your player\nNew career, step by step.\n6 items"
+ },
+ "item:F1": {
+  "id": "1577998901682634754",
+  "content": "**F1 · Step 1: 'Who are you?'**  🟢 in the game\nFirst and last name, optional nickname, and nationality with search. England is chosen by default.\n> Look at: Name limits, rude names, every nation's flag."
+ },
+ "item:F2": {
+  "id": "1577998905914949695",
+  "content": "**F2 · Step 2: 'Your style'**  🟢 in the game\nSkin tone, hair style, hair colour, preferred foot (permanent) and squad number.\n> Look at: Does every choice show on the player everywhere?"
+ },
+ "item:F3": {
+  "id": "1577998910264311860",
+  "content": "**F3 · Step 3: 'Your photo'**  🟡 half built\nTake or upload a photo with a face scan. Photo faces are switched off everywhere, so the photo is never shown, but the step is still asked.\n> Look at: Remove the step, or bring photo faces back?"
+ },
+ "item:F4": {
+  "id": "1577998914265677868",
+  "content": "**F4 · Step counter**  🟡 half built\nMost players see 'Step 1 of 2' on both of the first two screens. The fix exists but sits behind a switch that is off by default.\n> Look at: Turn the fix on for everyone."
+ },
+ "item:F5": {
+  "id": "1577998918497607772",
+  "content": "**F5 · Choices that were removed**  🔴 switched off\nClub, division, position (always striker), age (always 16) and league are gone. There is no difficulty choice.\n> Look at: Are we happy with striker only and no difficulty?"
+ },
+ "item:F6": {
+  "id": "1577998922557947906",
+  "content": "**F6 · 'Start Career'**  🟢 in the game\nMakes a career with no club and starts the trial. Only League and Play are open at first.\n> Look at: Is it clear what happens next?"
+ },
+ "group:G": {
+  "id": "1577998926819360789",
+  "content": "# G · The trial\nFive drills, then a scout.\n13 items"
+ },
+ "item:G1": {
+  "id": "1577998931068190773",
+  "content": "**G1 · Trial frame**  🟢 in the game\nDark green page, scoreboard strip, the pitch, two caption lines and progress dots out of 5. Exit leaves to the website.\n> Look at: Look and wording."
+ },
+ "item:G2": {
+  "id": "1577998934838743132",
+  "content": "**G2 · Drill 1: free kick**  🟢 in the game\nOne strike over a wall with a keeper. Uses the real match engine.\n> Look at: Too easy or too hard for a first touch of the game?"
+ },
+ "item:G3": {
+  "id": "1577998939477647391",
+  "content": "**G3 · 3-2-1 countdown between drills**  🟢 in the game\nA 'Next up' card. No score is shown.\n> Look at: Pace."
+ },
+ "item:G4": {
+  "id": "1577998943889920011",
+  "content": "**G4 · Drill 2: through the gate**  🟢 in the game\nOne ball through two cones, no keeper.\n> Look at: Is it fun?"
+ },
+ "item:G5": {
+  "id": "1577998946675200031",
+  "content": "**G5 · Drill 3: take him on**  🟡 half built\nA first-person run past waves of defenders. A note says the first-person duel should only be on a test page, so the two disagree.\n> Look at: Keep it in the trial or swap it?"
+ },
+ "item:G6": {
+  "id": "1577998952039583815",
+  "content": "**G6 · Drill 4: find the pass**  🟡 half built\nFive quick picks of the free man. It draws its own picture and does not use the match engine.\n> Look at: Move it onto the real engine?"
+ },
+ "item:G7": {
+  "id": "1577998956435214489",
+  "content": "**G7 · Drill 5: penalty shoot-out**  🟢 in the game\nRigged so it is always level and you take the last, winning kick. If you miss, the scout still comes.\n> Look at: Is the rigging obvious?"
+ },
+ "item:G8": {
+  "id": "1577998961208205345",
+  "content": "**G8 · How-to cards**  🟢 in the game\nA teaching card on each drill the first time, remembered on the device.\n> Look at: Read every card."
+ },
+ "item:G9": {
+  "id": "1577998965331333223",
+  "content": "**G9 · Trial-day events**  🟢 in the game\nBanners such as a sharper keeper or an extra man in the wall. Two are for show only.\n> Look at: Worth keeping?"
+ },
+ "item:G10": {
+  "id": "1577998968787308646",
+  "content": "**G10 · Refreshing during the trial**  🟢 in the game\nProgress is never lost. From the third reload the football quietly gets harder.\n> Look at: Is that fair, and should the player be told?"
+ },
+ "item:G11": {
+  "id": "1577998972964962346",
+  "content": "**G11 · Scoring, pass and fail**  🟡 half built\nScores are worked out but never shown, and you cannot fail. You are placed 50/50 in National League North or South whatever you do.\n> Look at: Big one: the trial result changes nothing for a new player. Is that what we want?"
+ },
+ "item:G12": {
+  "id": "1577998977243283457",
+  "content": "**G12 · Tester skip panel**  🟢 in the game\nSkip a drill or the whole trial. Testers and admins only.\n> Look at: Hidden from real players."
+ },
+ "item:G13": {
+  "id": "1577998981471150223",
+  "content": "**G13 · 'A scout has spotted you'**  🟢 in the game\nA full-screen card, tap to carry on.\n> Look at: Should this be a cut scene?"
+ },
+ "group:H": {
+  "id": "1577998985996673035",
+  "content": "# H · The offer and the signing\nScouting ends here.\n6 items"
+ },
+ "item:H1": {
+  "id": "1577998990102765632",
+  "content": "**H1 · The manager's verdict**  🟢 in the game\nFull screen: a scout in front of floodlights, lines that appear one tap at a time, and one button, 'Accept & sign', at a fixed £35 a week.\n> Look at: Words, look, and whether one fixed offer is right."
+ },
+ "item:H2": {
+  "id": "1577998994909564939",
+  "content": "**H2 · Wage talks**  🔴 switched off\nSwitched off for a new career. Still used for later trials and old saves.\n> Look at: Should a new player negotiate?"
+ },
+ "item:H3": {
+  "id": "1577998998889955430",
+  "content": "**H3 · Offers newspaper, 'no contract', youth team and free-agent life**  🔴 switched off\nA new career never reaches these, because the first trial always gives exactly one club.\n> Look at: Keep, cut or bring back?"
+ },
+ "item:H4": {
+  "id": "1577999002975080510",
+  "content": "**H4 · Loan straight after signing**  🔴 switched off\nCannot happen on a new career, which always signs in non-league.\n> Look at: Keep for later seasons?"
+ },
+ "item:H5": {
+  "id": "1577999007391813719",
+  "content": "**H5 · Signing scene**  🟢 in the game\nLive 3D: you and the manager at a desk, the contract slides over, tap to sign, a stamp, a handshake. A drawn version shows if 3D fails. It runs on its own code, not the shared cut-scene system.\n> Look at: Watch it on a phone. Move it onto the shared system?"
+ },
+ "item:H6": {
+  "id": "1577999011695034489",
+  "content": "**H6 · Club data loads at signing**  🟢 in the game\nThe real squad and the league's squads load in the background.\n> Look at: What does the player see on slow signal?"
+ },
+ "group:I": {
+  "id": "1577999015486689353",
+  "content": "# I · First time on Home\nThe first minute as a signed player.\n6 items"
+ },
+ "item:I1": {
+  "id": "1577999019022487616",
+  "content": "**I1 · Breaking news**  🟢 in the game\n'YOUNGSTER SIGNS FOR <club>'.\n> Look at: Look and wording."
+ },
+ "item:I2": {
+  "id": "1577999023384821822",
+  "content": "**I2 · Home screen, first look**  🟢 in the game\nTop bar with stars, energy, money and age. Next match, a small table, your player on a pitch, energy cans and the bottom bar.\n> Look at: Is it clear what to tap?"
+ },
+ "item:I3": {
+  "id": "1577999027616882750",
+  "content": "**I3 · A team-mate's old boots**  🟢 in the game\n'Have my old boots', with 5 games left in them.\n> Look at: Does it land as a story moment?"
+ },
+ "item:I4": {
+  "id": "1577999031991279758",
+  "content": "**I4 · Welcome pointer tour**  🟢 in the game\nPoints at the energy bar, then tells you to tap Play. It cannot be skipped.\n> Look at: Should it be skippable?"
+ },
+ "item:I5": {
+  "id": "1577999036848414841",
+  "content": "**I5 · Locked tabs**  🟢 in the game\nTraining opens after game 1, Phone after game 2, Shop after game 3, Stats after your first goal. A small note says why each is locked.\n> Look at: Is this the right order and pace?"
+ },
+ "item:I6": {
+  "id": "1577999040732205067",
+  "content": "**I6 · League first-visit pointer**  🟢 in the game\n'Your league. Win matches to go up the table.'\n> Look at: When exactly does it show?"
+ },
+ "group:J": {
+  "id": "1577999044507082853",
+  "content": "# J · The Home screen and the bars\nWhat you see between every match.\n5 items"
+ },
+ "item:J1": {
+  "id": "1577999048760103004",
+  "content": "**J1 · Home screen**  🟡 half built\nNext match panel, four stat tiles (Rep, Fame, Goals, Assists), the league dropdown, a 'Needs you' chip, your player, the boots line and the energy cans. A 'transfer window opens in N weeks' line is passed in but never drawn.\n> Look at: Every tile and what it opens. Decide on the window line."
+ },
+ "item:J2": {
+  "id": "1577999052329713788",
+  "content": "**J2 · Swipe pages: Stats · Home · Shop**  🟢 in the game\nSwipe or use the small edge arrows. Shop jumps straight into the shop.\n> Look at: Does swiping feel right on a phone?"
+ },
+ "item:J3": {
+  "id": "1577999058058879048",
+  "content": "**J3 · Bottom bar**  🟢 in the game\nLeague, Training, Home, Phone, Play, with lock hints and badges. The same bar sits on every full screen.\n> Look at: Order, icons, badges."
+ },
+ "item:J4": {
+  "id": "1577999061770834054",
+  "content": "**J4 · Top bar**  🟢 in the game\nName, age, money, the help '?', the Settings gear, energy and cans, and the Star Pass opener. Shown on every full screen.\n> Look at: Is anything missing or too small?"
+ },
+ "item:J5": {
+  "id": "1577999065893838900",
+  "content": "**J5 · Pop-ups that land on Home**  🟢 in the game\nPointer tours, breaking news, unlock announcements, story beats, new-move guides, achievements, records, the energy-back toast, the star-rating-up card, manager news, the captain moment and the set-piece chat.\n> Look at: Can several stack up at once? Order and pace."
+ },
+ "group:K": {
+  "id": "1577999069412986912",
+  "content": "# K · Before a match\nFrom pressing Play to kick-off.\n5 items"
+ },
+ "item:K1": {
+  "id": "1577999073485660254",
+  "content": "**K1 · Press Play**  🟢 in the game\nAn energy prompt shows if you are low. Then the line-up animation, then kick-off. Sim and Settings buttons sit in the corner.\n> Look at: The whole run on a phone."
+ },
+ "item:K2": {
+  "id": "1577999077998862347",
+  "content": "**K2 · Team sheets and the versus screen**  🟢 in the game\nBoth line-ups, then a versus screen with its own Kick Off. 'Skip the line-up' in Settings jumps past it.\n> Look at: Real names, faces, kit colours."
+ },
+ "item:K3": {
+  "id": "1577999081819742221",
+  "content": "**K3 · Not picked: watch from the stands**  🟢 in the game\nWhen you are not in the squad you watch. There is also a bench moment.\n> Look at: Is it boring? How long?"
+ },
+ "item:K4": {
+  "id": "1577999086223622145",
+  "content": "**K4 · Youth and loan pre-match**  🟢 in the game\nYouth and loan placements use a separate pre-match screen.\n> Look at: Still reachable in a normal career?"
+ },
+ "item:K5": {
+  "id": "1577999090590162966",
+  "content": "**K5 · Sim a match**  🟢 in the game\nSkips playing, goes straight to the result and skips the feed.\n> Look at: Are simmed results fair compared with played ones?"
+ },
+ "group:L": {
+  "id": "1577999094654304307",
+  "content": "# L · The match\nHow it works: most of the ninety minutes is played out of sight, minute by minute. When the ball reaches you, the game cuts to a 'chance' that you play. Every football screen runs the same one match engine. Review in this order: the hidden ninety, each kind of chance, keeper and defenders, camera, feedback, the end.\n62 items"
+ },
+ "item:L1": {
+  "id": "1577999098886225933",
+  "content": "**L1 · Kick-off card, time of day and weather**  🟡 half built\nThe tunnel picture and kick-off time are in. Weather and pitch state are behind Leo's switch, so off.\n> Look at: Turn weather on?"
+ },
+ "item:L2": {
+  "id": "1577999103114084453",
+  "content": "**L2 · First-match coaching lines**  🟢 in the game\nThe first chance and each new move get one line of help. The header and volley lines cannot show now.\n> Look at: Read each line as a new player."
+ },
+ "item:L3": {
+  "id": "1577999107233030175",
+  "content": "**L3 · Controls: phone and computer**  🟢 in the game\nPhone: drag back beside the ball, then tap where to hit it. Computer: W A S D or arrows, Shift to sprint. A side-by-side computer layout exists only on a test page.\n> Look at: Play both. Do we want the computer layout?"
+ },
+ "item:L4": {
+  "id": "1577999111343575164",
+  "content": "**L4 · The hidden ninety minutes**  🟢 in the game\nPossession, territory and momentum, minute by minute. It decides when a chance comes to you.\n> Look at: Do matches feel like real matches?"
+ },
+ "item:L5": {
+  "id": "1577999115894132748",
+  "content": "**L5 · Which kind of chance you get**  🟡 half built\nAn even mix of kinds. A mix based on real football data is written but not used.\n> Look at: Use the real mix?"
+ },
+ "item:L6": {
+  "id": "1577999120281509961",
+  "content": "**L6 · One chance guaranteed each half**  🟢 in the game\nOn Medium or High energy.\n> Look at: Enough chances per match?"
+ },
+ "item:L7": {
+  "id": "1577999124366762015",
+  "content": "**L7 · Energy modes and tired kicks**  🟢 in the game\nLow, Medium, High. Energy drains and tired kicks are worse.\n> Look at: Is the choice clear to a player?"
+ },
+ "item:L8": {
+  "id": "1577999128200347660",
+  "content": "**L8 · Half-time**  🟢 in the game\nA pause where you can drink a can for energy.\n> Look at: Anything else to do at half-time?"
+ },
+ "item:L9": {
+  "id": "1577999132914614294",
+  "content": "**L9 · Substitutions**  🟢 in the game\nYou can be taken off when tired, or come on late with guaranteed chances.\n> Look at: Fair? Explained?"
+ },
+ "item:L10": {
+  "id": "1577999137192943767",
+  "content": "**L10 · Yellow and red cards**  ⚪ not built\nNo code for cards was found in the match.\n> Look at: Do we want cards and bans?"
+ },
+ "item:L11": {
+  "id": "1577999140963487797",
+  "content": "**L11 · Fouls while you aim**  🟢 in the game\nA defender closes you down. About 1 in 3 is a foul, giving a free kick or a penalty.\n> Look at: Too many fouls?"
+ },
+ "item:L12": {
+  "id": "1577999145044545607",
+  "content": "**L12 · Added time and late pressure**  🟢 in the game\nAdded time, and more pressure late on.\n> Look at: Feel."
+ },
+ "item:L13": {
+  "id": "1577999149604016169",
+  "content": "**L13 · Other scores during your match**  🟢 in the game\nScores from other games pop up.\n> Look at: Same as N9."
+ },
+ "item:L14": {
+  "id": "1577999153458450453",
+  "content": "**L14 · Running commentary screen**  🟢 in the game\nThe match as a stream of lines, cutting to the pitch when the ball reaches you.\n> Look at: Read a full match of lines for repeats."
+ },
+ "item:L15": {
+  "id": "1577999157480657038",
+  "content": "**L15 · Chance: one-on-one**  🟢 in the game\nDrag to aim, then the contact screen.\n> Look at: Play 10."
+ },
+ "item:L16": {
+  "id": "1577999161473630262",
+  "content": "**L16 · Chance: tight angle**  🟢 in the game\nIn the game.\n> Look at: Play 10."
+ },
+ "item:L17": {
+  "id": "1577999166242820227",
+  "content": "**L17 · Chance: long range**  🟢 in the game\nIn the game, with no special rules on purpose.\n> Look at: Play 10."
+ },
+ "item:L18": {
+  "id": "1577999171074658305",
+  "content": "**L18 · Chance: cutback**  🟢 in the game\nIn the game.\n> Look at: Play 10."
+ },
+ "item:L19": {
+  "id": "1577999174740221993",
+  "content": "**L19 · Chance: byline cross**  🟢 in the game\nYou cross for a team-mate.\n> Look at: Play 10."
+ },
+ "item:L20": {
+  "id": "1577999178553106565",
+  "content": "**L20 · Chance: through ball**  🟢 in the game\nIn the game.\n> Look at: Play 10."
+ },
+ "item:L21": {
+  "id": "1577999182780825673",
+  "content": "**L21 · Midfield pass and build-up**  🟢 in the game\nPictures with no goal in them. A forward pass comes back to you 92% of the time, a sideways or back pass 60%.\n> Look at: Is passing fun or filler?"
+ },
+ "item:L22": {
+  "id": "1577999188023840871",
+  "content": "**L22 · Corners**  🟢 in the game\nA team-mate takes them until your Technique and Vision both reach 70.\n> Look at: Is 70 the right bar?"
+ },
+ "item:L23": {
+  "id": "1577999192801022055",
+  "content": "**L23 · Free kicks**  🟢 in the game\nWall, keeper on his line, run-up. A ball into the very top corner beats the keeper about 4 times in 5.\n> Look at: Play 10."
+ },
+ "item:L24": {
+  "id": "1577999194441121833",
+  "content": "**L24 · Penalties**  🟢 in the game\nFixed camera, the keeper reads your kick, a run-up nudge. A team-mate takes it live when you are not the taker.\n> Look at: Play 10."
+ },
+ "item:L25": {
+  "id": "1577999199742468178",
+  "content": "**L25 · Headers**  🔴 switched off\nRemoved 30 Nov 2026 at Mikey's request; all the code is kept. A header chance is swapped for a cutback or tight angle before you see it. They did not work when removed: you never saw the crosser (500 of 500), and the strike screen opened before the ball arrived. Harry, 28 Nov: 'never worked with WHEN you hit the ball'.\n> Look at: Pick the way to hit it. Recommended: tap, hold, release. Then fix the crosser and camera, and switch back on."
+ },
+ "item:L26": {
+  "id": "1577999203702153267",
+  "content": "**L26 · Volleys**  🔴 switched off\nRemoved the same day. Same faults, plus the ball hangs still in the air with no build-up, and volleys scored too often (24 in 100 at Aerial 60).\n> Look at: Pick the way to hit it. Recommended: a landing ring. Then switch back on."
+ },
+ "item:L27": {
+  "id": "1577999208395571335",
+  "content": "**L27 · Five ways to hit a ball in the air**  🟡 half built\nFour are playable on a test page (landing ring, aim first, swipe, tap-hold-release). The fifth, a pro camera, is not built. Harry has not picked.\n> Look at: Play all four and pick."
+ },
+ "item:L28": {
+  "id": "1577999211889168397",
+  "content": "**L28 · Aerial stat and the header drills**  🔴 switched off\nThe Aerial stat is hidden on the player card and Stats. The 2D Head & Volley drill and the 3D Headers & Volleys drill are hidden. The kit man's short throw was never built.\n> Look at: Comes back with headers and volleys."
+ },
+ "item:L29": {
+  "id": "1577999215987007611",
+  "content": "**L29 · Top-down dribble**  🟡 half built\nIn the game after game 4. It does not seem to use the new legs and stamina bar yet. Dribbling with a thumb stick is on a test page only.\n> Look at: Put the dribble on the same legs as the run."
+ },
+ "item:L30": {
+  "id": "1577999220797997107",
+  "content": "**L30 · The run after your pass**  🟢 in the game\nThe move plays on after you pass. Your team-mate shoots or gives it back. Stamina bar on your legs.\n> Look at: Play 10 and judge the camera."
+ },
+ "item:L31": {
+  "id": "1577999224862285897",
+  "content": "**L31 · Live chances**  🔴 switched off\nYou take the last pass as it arrives. Off, admin only.\n> Look at: Turn on?"
+ },
+ "item:L32": {
+  "id": "1577999229517955092",
+  "content": "**L32 · Defending**  ⚪ not built\nYour player never defends in a match.\n> Look at: Do we want defending moments?"
+ },
+ "item:L33": {
+  "id": "1577999233909391483",
+  "content": "**L33 · Playing as a keeper**  ⚪ not built\nNo keeper career. The only keeper game is in the casino.\n> Look at: Not for launch?"
+ },
+ "item:L34": {
+  "id": "1577999238401622047",
+  "content": "**L34 · Captain's orders to runners**  ❔ not checked\nIn the engine. Could not tell when the player is offered it.\n> Look at: Find it in a match."
+ },
+ "item:L35": {
+  "id": "1577999242268639314",
+  "content": "**L35 · Four moves waiting for an update**  🔴 switched off\nPower shot, knuckleball, skill moves and one-twos are built but not released. The power shot screen belongs to a deleted page.\n> Look at: Release each or cut."
+ },
+ "item:L36": {
+  "id": "1577999245611630745",
+  "content": "**L36 · Keeper brain**  🟢 in the game\nHe positions himself while you aim. Stronger with a higher rating.\n> Look at: Beatable but not silly?"
+ },
+ "item:L37": {
+  "id": "1577999249927569511",
+  "content": "**L37 · Keeper catches and dives (the picture)**  🔴 switched off\nBehind Leo's switch, so off.\n> Look at: Turn on?"
+ },
+ "item:L38": {
+  "id": "1577999254352306207",
+  "content": "**L38 · Nine gameplay switches left on Old**  🟡 half built\nKeeper pro, ball physics, shots pro, knuckleball and power shot, match flow, shot power, contact field, team-mate shots, keeper feel. Each has a New version that was never chosen.\n> Look at: Decide each: New, or delete it."
+ },
+ "item:L39": {
+  "id": "1577999258261520455",
+  "content": "**L39 · Defenders**  🟢 in the game\nPress, block, clearances, offside.\n> Look at: Do blocks look right?"
+ },
+ "item:L40": {
+  "id": "1577999263365865595",
+  "content": "**L40 · Aiming**  🟢 in the game\nThe drag to aim. The spread cone is drawn only in the test area.\n> Look at: Show the cone to players?"
+ },
+ "item:L41": {
+  "id": "1577999267040206950",
+  "content": "**L41 · Contact screen**  🟢 in the game\nWhere you hit the ball. A ball at your feet bobbles 35% of the time on close chances. A ball-in-the-air version is off.\n> Look at: Is the bobble fair?"
+ },
+ "item:L42": {
+  "id": "1577999271079186544",
+  "content": "**L42 · Outcome names**  🟢 in the game\nHow each result is named: goal, saved, blocked, wide and so on.\n> Look at: Read the list."
+ },
+ "item:L43": {
+  "id": "1577999275026284615",
+  "content": "**L43 · 2D match view**  🟢 in the game\nNew view, zoom framing, a 20° tilt, Style A players.\n> Look at: Final?"
+ },
+ "item:L44": {
+  "id": "1577999278981517417",
+  "content": "**L44 · Match camera that follows the action**  ⚪ not built\nStill the old one until the rebuilt camera lands. Harry, 28 Nov: a 'big issue'.\n> Look at: Rebuild the camera. High priority."
+ },
+ "item:L45": {
+  "id": "1577999283687530528",
+  "content": "**L45 · Smooth camera into a chance**  🟢 in the game\nOn by default since 22 Oct.\n> Look at: Watch 20 chances."
+ },
+ "item:L46": {
+  "id": "1577999288108056598",
+  "content": "**L46 · Replay of the moves before a chance**  🔴 switched off\nOff. Test pages only.\n> Look at: Wanted?"
+ },
+ "item:L47": {
+  "id": "1577999291513966607",
+  "content": "**L47 · Replay after a goal**  ⚪ not built\nNo instant replay inside the match was found.\n> Look at: Wanted?"
+ },
+ "item:L48": {
+  "id": "1577999295540363297",
+  "content": "**L48 · Your player shown on every chance**  🟡 half built\nIn the game, but marked 'still to be re-agreed with Harry'.\n> Look at: Agree it."
+ },
+ "item:L49": {
+  "id": "1577999300162617355",
+  "content": "**L49 · Pop-ups**  🟢 in the game\nA goal shows a scoreboard that rolls over. Everything else is a TV caption.\n> Look at: Final?"
+ },
+ "item:L50": {
+  "id": "1577999304616972291",
+  "content": "**L50 · Voice calls and big moments**  🟡 half built\nA late-goal voice call is wired in. Big moments are behind Leo's switch.\n> Look at: Turn big moments on?"
+ },
+ "item:L51": {
+  "id": "1577999309364793445",
+  "content": "**L51 · Match sounds**  🟢 in the game\nKick, net, whistle, crowd swell, roar, button sounds.\n> Look at: Do any sound fake?"
+ },
+ "item:L52": {
+  "id": "1577999312921567293",
+  "content": "**L52 · Vibration**  🟢 in the game\nIn the game. An iPhone in the browser cannot vibrate.\n> Look at: Nothing to do."
+ },
+ "item:L53": {
+  "id": "1577999317103280162",
+  "content": "**L53 · Extra time and the penalty shootout**  🟢 in the game\nPlayed live. A keeper who learns your habits is on a test page only.\n> Look at: Play a shootout."
+ },
+ "item:L54": {
+  "id": "1577999321176084481",
+  "content": "**L54 · Two-legged ties**  🟢 in the game\nLeague Cup semi-final and European knockouts on aggregate.\n> Look at: Is the aggregate score always shown?"
+ },
+ "item:L55": {
+  "id": "1577999325164867718",
+  "content": "**L55 · Match rating**  🟢 in the game\nYour mark out of 10 and man of the match.\n> Look at: Does a quiet game score fairly?"
+ },
+ "item:L56": {
+  "id": "1577999329862484100",
+  "content": "**L56 · Goal recordings**  🟢 in the game\nEvery goal is recorded on the device and used for the feed. Goals from matches you did not play are made up to match.\n> Look at: Storage on a phone over 20 seasons."
+ },
+ "item:L57": {
+  "id": "1577999332584722515",
+  "content": "**L57 · Five-a-side**  🟡 half built\nTest page only. The last copy of the engine still to move over. Its test fails today (measured).\n> Look at: Port it or cut it."
+ },
+ "item:L58": {
+  "id": "1577999346878779514",
+  "content": "**L58 · Casino Goalie Mode**  ❔ not checked\nIts own ball, not the engine. No decision on whether that is allowed.\n> Look at: Decide."
+ },
+ "item:L59": {
+  "id": "1577999348204048537",
+  "content": "**L59 · Story games that play football**  🔴 switched off\nBuilt 29 Nov, off with stories. Nobody has seen them on a phone.\n> Look at: Waits on life stories."
+ },
+ "item:L60": {
+  "id": "1577999349479374912",
+  "content": "**L60 · Balance numbers and the Tune tool**  🟡 half built\nThe tuning page and tuner proposals. One database table is still not created.\n> Look at: Run the pending change. Read the proposals."
+ },
+ "item:L61": {
+  "id": "1577999350695727288",
+  "content": "**L61 · Match test pages**  🟢 in the game\nThirteen test pages, all on the one engine.\n> Look at: Keep which?"
+ },
+ "item:L62": {
+  "id": "1577999354906808441",
+  "content": "**L62 · Tests**  🟡 half built\n30 match tests run today: 29 pass, five-a-side fails. Last full count found was 408 of 414.\n> Look at: Find and fix the 6."
+ },
+ "group:M": {
+  "id": "1577999358799118440",
+  "content": "# M · After a match\nFull time to back on Home.\n7 items"
+ },
+ "item:M1": {
+  "id": "1577999363211268219",
+  "content": "**M1 · Post-match screen**  🟢 in the game\nScore, your rating, the star bar, relationship changes, boots worn out, Player of the Match and Player of the Month, achievement toasts. The roadmap says Mikey wants to look at it.\n> Look at: Mikey's review."
+ },
+ "item:M2": {
+  "id": "1577999367439392779",
+  "content": "**M2 · The feed after a match**  🟢 in the game\nThe social feed shows if there is fresh media and you own a phone. Then a fixed order of checks runs: Deadline Day, knockout round-up, tournament table, cup draw, European draw, play-off round-up, season over, call-up, contract offer, then Home.\n> Look at: Play ten matches and note every screen in between."
+ },
+ "item:M3": {
+  "id": "1577999371578900582",
+  "content": "**M3 · Deadline Day round-up**  🟢 in the game\nEvery club's ins and outs when a window closes.\n> Look at: Look and length."
+ },
+ "item:M4": {
+  "id": "1577999376029327370",
+  "content": "**M4 · Mid-season contract offer**  🟡 half built\nTriggered by form or a star milestone. An office scene, then a higher-or-lower card game that moves the wage. The roadmap says the card game can be worked on.\n> Look at: Is the card game the right way to set a wage?"
+ },
+ "item:M5": {
+  "id": "1577999379749666899",
+  "content": "**M5 · Manager sacked, new manager**  🟢 in the game\nA banner on Home and a message.\n> Look at: Does it happen too often?"
+ },
+ "item:M6": {
+  "id": "1577999384111611997",
+  "content": "**M6 · Captaincy**  🟢 in the game\nEarned over time, with a bonus per match and an armband scene once.\n> Look at: When is it earned?"
+ },
+ "item:M7": {
+  "id": "1577999388251521095",
+  "content": "**M7 · Injuries**  🔴 switched off\nSwitched off.\n> Look at: Bring back, and how?"
+ },
+ "group:N": {
+  "id": "1577999392403751004",
+  "content": "# N · Every page, one by one\nEach page needs its own look. They share one bar and one style, so judge that across all of them together.\n28 items"
+ },
+ "item:N1": {
+  "id": "1577999396778541177",
+  "content": "**N1 · Stats page**  🟡 half built\nPlayer card plus five tabs: Stats, Records, Achievements, Contract, Goals. The Goals tab only shows behind Leo's update switch.\n> Look at: Turn the Goals tab on?"
+ },
+ "item:N2": {
+  "id": "1577999401073516565",
+  "content": "**N2 · Player card**  🟢 in the game\nYour card at the top of Stats.\n> Look at: Look and what it shows."
+ },
+ "item:N3": {
+  "id": "1577999405926060043",
+  "content": "**N3 · Records**  🟢 in the game\nYour bests (furthest goal, fastest goal, scoring run, caps) and the Hall of Fame records to chase.\n> Look at: Are the targets reachable?"
+ },
+ "item:N4": {
+  "id": "1577999409789014037",
+  "content": "**N4 · All seasons and history**  🟡 half built\nThe seasons list and trophy cabinet live in Stats. A newer 'all seasons' screen exists but only on a test page.\n> Look at: Use the new one or delete it."
+ },
+ "item:N5": {
+  "id": "1577999413413019771",
+  "content": "**N5 · Contract**  🟢 in the game\nYour contract paper with a renew button.\n> Look at: Is every clause clear?"
+ },
+ "item:N6": {
+  "id": "1577999417833685104",
+  "content": "**N6 · Achievements**  🟡 half built\nA full screen and a Stats tab, plus the 'first steps' list. The roadmap says filling it out is still to do.\n> Look at: Write the full list."
+ },
+ "item:N7": {
+  "id": "1577999421889708054",
+  "content": "**N7 · Trophies screen**  🟡 half built\nThe screen exists but no button in the new look opens it. Trophies show in the Stats cabinet and in the garden.\n> Look at: Add a way in or remove it."
+ },
+ "item:N8": {
+  "id": "1577999426553905214",
+  "content": "**N8 · League page**  🟢 in the game\nOne page with a picker for every league, both cups, the Lower League Trophy, Europe, the shields, your nation, world ranking and tournaments. Tabs: Table, Results, Goals, Assists, History.\n> Look at: Every competition in the picker."
+ },
+ "item:N9": {
+  "id": "1577999430202695722",
+  "content": "**N9 · Live-score alerts**  🟢 in the game\nTick clubs and their goals pop up during your match.\n> Look at: Useful or noisy?"
+ },
+ "item:N10": {
+  "id": "1577999434862559275",
+  "content": "**N10 · The Phone**  🟢 in the game\nA flat phone first, then a 3D phone in your hand inside your house. Apps: Social, Kickabout, Relationships, Squad, Fixtures, Messages, Shop, Store, Casino, Sponsors, Owner, Garden, Your house, Settings, App Store, Scout report.\n> Look at: Open every app."
+ },
+ "item:N11": {
+  "id": "1577999438507540543",
+  "content": "**N11 · Social feed**  🟡 half built\nPosts after each match, likes, and a browse view. Several upgrades (football Twitter, better videos, commentators, Goal of the Month) sit behind Leo's switch.\n> Look at: Which upgrades go live?"
+ },
+ "item:N12": {
+  "id": "1577999442437472412",
+  "content": "**N12 · Messages**  🟡 half built\nMade fresh each time: agent, manager news, physio when energy is low, Mum, sponsor offers, scout report. Some lines are fixed and repeat every week.\n> Look at: Write more lines so they do not repeat."
+ },
+ "item:N13": {
+  "id": "1577999447093289053",
+  "content": "**N13 · Fixtures and results app**  🟢 in the game\nYour fixtures on the phone.\n> Look at: Dates and cups all shown."
+ },
+ "item:N14": {
+  "id": "1577999451136720920",
+  "content": "**N14 · Calendar**  ⚪ not built\nThere is no calendar screen. Dates only show on the next match, the fixtures app and the phone clock.\n> Look at: Do we want one?"
+ },
+ "item:N15": {
+  "id": "1577999455334961234",
+  "content": "**N15 · Training page**  🟢 in the game\nSkill cards, sessions left this week, a Gym button and a drive-to-training button. The drive is off unless a device setting is on.\n> Look at: Is training worth doing each week?"
+ },
+ "item:N16": {
+  "id": "1577999459713810474",
+  "content": "**N16 · Training drills**  🟢 in the game\nPick a level (30 per skill) and play the drill on the real engine.\n> Look at: Play every skill's drill. Do 30 levels feel different?"
+ },
+ "item:N17": {
+  "id": "1577999463803396147",
+  "content": "**N17 · Relations page**  🟡 half built\nBoss, team and fans bars, the week, Rest, and three small games. The roadmap says it waits on Mikey's review.\n> Look at: Mikey's review."
+ },
+ "item:N18": {
+  "id": "1577999467972665366",
+  "content": "**N18 · Rest and energy**  🟢 in the game\nRest costs a day and gives energy. Days between matches bring energy back.\n> Look at: Is energy a real choice or a chore?"
+ },
+ "item:N19": {
+  "id": "1577999471768371354",
+  "content": "**N19 · Life events and dilemmas**  🔴 switched off\n22 written dilemmas, switched off. A newer 'living world' is also off and only on in the admin test career.\n> Look at: Big decision: which system, and when."
+ },
+ "item:N20": {
+  "id": "1577999476491161681",
+  "content": "**N20 · Press conferences**  🔴 switched off\nBuilt, switched off.\n> Look at: Bring back?"
+ },
+ "item:N21": {
+  "id": "1577999480647589899",
+  "content": "**N21 · Sponsors**  🟡 half built\nOffers arrive by message. Sign or decline, with objectives and an advert-shoot game. Haggling over the fee is switched off. More sponsor types are only ideas.\n> Look at: Turn haggling on? Which new types?"
+ },
+ "item:N22": {
+  "id": "1577999486373072949",
+  "content": "**N22 · Shop**  🟡 half built\nCans, boots, lifestyle, sponsors, the Store, the casino and the 3D shop. The phone breaks after two seasons. The pictures are home-made and need replacing.\n> Look at: Prices and the new pictures."
+ },
+ "item:N23": {
+  "id": "1577999487673180293",
+  "content": "**N23 · Store**  🟢 in the game\nDaily specials, run-ups, accessories, boosts and Coins.\n> Look at: What is worth buying?"
+ },
+ "item:N24": {
+  "id": "1577999492932702211",
+  "content": "**N24 · Star Pass**  🟡 half built\n100 levels. The rewards are placed on an admin page, and the roadmap says they still need deciding.\n> Look at: Decide every level's reward."
+ },
+ "item:N25": {
+  "id": "1577999497563344897",
+  "content": "**N25 · Casino**  🟢 in the game\nSlots, cards, horse racing, buying a horse, bets, a scandal that can ban you, and a 3D casino. Web only.\n> Look at: Is gambling right for our audience and the app stores?"
+ },
+ "item:N26": {
+  "id": "1577999501690413158",
+  "content": "**N26 · Owner (power and politics)**  🟡 half built\nReputation, the rule book, investments, a boardroom (buy stakes, kits, stadium), and votes. The roadmap says it was built in one sitting and never played on a screen.\n> Look at: Needs a proper play and probably a rebuild."
+ },
+ "item:N27": {
+  "id": "1577999506090360843",
+  "content": "**N27 · Settings**  🟢 in the game\nFull screen, sound, music, vibration, 3D quality, skip the line-up, transition clips, match options, camera, look, saves, an Updates tab and a tester tab.\n> Look at: Go down every row and decide keep or remove."
+ },
+ "item:N28": {
+  "id": "1577999510175612929",
+  "content": "**N28 · Goal replays**  🟡 half built\nA list of your recorded goals. Admin only for now.\n> Look at: Open it to players?"
+ },
+ "group:O": {
+  "id": "1577999514541891736",
+  "content": "# O · Competitions through a season\nWhat is played, and how you see it.\n13 items"
+ },
+ "item:O1": {
+  "id": "1577999519205949441",
+  "content": "**O1 · League season**  🟢 in the game\nYour fixtures, with every other result played.\n> Look at: Do tables look believable?"
+ },
+ "item:O2": {
+  "id": "1577999522846736386",
+  "content": "**O2 · FA Cup, ten rounds**  🟢 in the game\nEach league joins at its real round. Known limit: a club in Europe's play-off round gets two extra midweek games close together.\n> Look at: Play a full cup run."
+ },
+ "item:O3": {
+  "id": "1577999526881398825",
+  "content": "**O3 · League Cup**  🟢 in the game\nIn the game.\n> Look at: Draws and dates."
+ },
+ "item:O4": {
+  "id": "1577999530756935794",
+  "content": "**O4 · Lower League Trophy**  🟢 in the game\nSeven rounds, with two weeks' wage as the prize.\n> Look at: Is it worth playing?"
+ },
+ "item:O5": {
+  "id": "1577999535303692309",
+  "content": "**O5 · Cup draw reveal**  🟢 in the game\nA 'run the draw' screen, only for draws you are in and only up to the last sixteen.\n> Look at: Feel and length."
+ },
+ "item:O6": {
+  "id": "1577999539275702344",
+  "content": "**O6 · Knockout round-up**  🟢 in the game\nResults board, bracket and the European table.\n> Look at: Readable on a phone?"
+ },
+ "item:O7": {
+  "id": "1577999544166125760",
+  "content": "**O7 · Europe**  🟡 half built\nChampions League and Europa League: a league phase, then knockouts. The Conference League is named in notes but is not in the picker.\n> Look at: Is the Conference League played?"
+ },
+ "item:O8": {
+  "id": "1577999553054113805",
+  "content": "**O8 · Shields and super cups**  🟢 in the game\nCommunity Shield and Super Cup. Season 1 is fixed as Arsenal v Man City and PSG v Aston Villa.\n> Look at: Fine as is?"
+ },
+ "item:O9": {
+  "id": "1577999554186584096",
+  "content": "**O9 · The world season**  🟢 in the game\nEvery other league and cup is played round by round and finished at season end. There is a switch to play it all at the end if it lags.\n> Look at: Does it slow the game on a phone?"
+ },
+ "item:O10": {
+  "id": "1577999555327172711",
+  "content": "**O10 · International duty**  🟡 half built\nCall-up or snub at the breaks. If you are not picked you watch your nation on TV. The roadmap once called this a huge job never properly added.\n> Look at: Play two breaks and judge it."
+ },
+ "item:O11": {
+  "id": "1577999560196751371",
+  "content": "**O11 · Summer tournaments**  🟢 in the game\nSquad, group table and the knockout road.\n> Look at: Play one through."
+ },
+ "item:O12": {
+  "id": "1577999576390967367",
+  "content": "**O12 · Play-offs**  🟢 in the game\nA bracket before each play-off match and after your run.\n> Look at: Every division's rules."
+ },
+ "item:O13": {
+  "id": "1577999577896980562",
+  "content": "**O13 · Promotion and relegation**  🟢 in the game\nRead from the world tables. The bottom four of the regional leagues are forced to move club. The old 'divisions changed' screen was removed.\n> Look at: Do we want a screen that shows who went up and down?"
+ },
+ "group:P": {
+  "id": "1577999579293417525",
+  "content": "# P · The end of a season\nFrom the last match to the next season.\n11 items"
+ },
+ "item:P1": {
+  "id": "1577999582082760767",
+  "content": "**P1 · 'End of Season' button**  🟢 in the game\nYou end the season yourself from Home.\n> Look at: Is it obvious?"
+ },
+ "item:P2": {
+  "id": "1577999583454433293",
+  "content": "**P2 · 'Your season' video**  🔴 switched off\nA season reel. Only behind Leo's switch, so players go straight to the awards night.\n> Look at: Turn it on?"
+ },
+ "item:P3": {
+  "id": "1577999585152864269",
+  "content": "**P3 · Golden Ball night**  🟢 in the game\nA host, three podiums, the winner, then the top ten. 3D when the phone can, drawn when not. Only a top-flight season can put you on the shortlist.\n> Look at: Watch it in both versions."
+ },
+ "item:P4": {
+  "id": "1577999589590573117",
+  "content": "**P4 · Season awards**  🟡 half built\nGolden Boot, assists, Golden Glove, Player and Young Player of the Season, Team of the Season, and every league and cup winner. A 3D awards night exists behind Leo's switch.\n> Look at: Turn the 3D night on?"
+ },
+ "item:P5": {
+  "id": "1577999593839403049",
+  "content": "**P5 · Summer transfer window**  🟢 in the game\nLeague, then club, then talks. Your season gets a letter from S to D, and each club shows how keen it is. Not built on purpose: transfer requests, scouts, agents, loans, promises, moves abroad, club budgets. No January moves.\n> Look at: Which of the missing pieces do we want?"
+ },
+ "item:P6": {
+  "id": "1577999598205673596",
+  "content": "**P6 · Wage talks**  🟢 in the game\nTalks in weekly wages. A club that walks away is off the list until next summer.\n> Look at: Fair and fun?"
+ },
+ "item:P7": {
+  "id": "1577999603394027533",
+  "content": "**P7 · Signing scene for a transfer**  🟢 in the game\nThe 3D signing again at your new club.\n> Look at: Different enough from the first one?"
+ },
+ "item:P8": {
+  "id": "1577999605335851063",
+  "content": "**P8 · Forced move after relegation**  🟢 in the game\nWhen your club drops out of the playable leagues you must move.\n> Look at: Is it explained?"
+ },
+ "item:P9": {
+  "id": "1577999610989781083",
+  "content": "**P9 · What changes between seasons**  🟢 in the game\nAge goes up, skills age, sponsor fees and lapses, loyalty money, the board's verdict, wage up or down a quarter on promotion or relegation, the contract runs down.\n> Look at: Tell the player what changed?"
+ },
+ "item:P10": {
+  "id": "1577999614773043331",
+  "content": "**P10 · Contract runs out**  🟡 half built\nWith no seasons left you are sent to a renewal. If the club is not interested, nothing follows: no release and no free agency was found.\n> Look at: Possible dead end. Needs a test and a fix."
+ },
+ "item:P11": {
+  "id": "1577999619097497621",
+  "content": "**P11 · Loan ends**  🟢 in the game\nThe loan ends at the season change.\n> Look at: Reachable at all?"
+ },
+ "group:R": {
+  "id": "1577999623123894323",
+  "content": "# R · After five seasons, and the end of a career\nThe long run.\n8 items"
+ },
+ "item:R1": {
+  "id": "1577999627414929531",
+  "content": "**R1 · Your ageing**  🟢 in the game\nFrom 30, pace, power and heading drop 1 a season. From 34, 3 a season. Technique, vision and free kicks never drop. It is simple.\n> Look at: Do we want a proper ageing curve?"
+ },
+ "item:R2": {
+  "id": "1577999631613435966",
+  "content": "**R2 · The world ages**  🟢 in the game\nOther players age, retire at 35 to 41 and are replaced by young players.\n> Look at: Does the world still look right after 10 seasons?"
+ },
+ "item:R3": {
+  "id": "1577999636487208991",
+  "content": "**R3 · Things that run out or repeat**  🟢 in the game\nThe phone lasts 2 seasons, boots wear out, sponsor deals lapse, the Star Pass stops at 100, training stops at level 30, message lines repeat.\n> Look at: What is there to do in season 10?"
+ },
+ "item:R4": {
+  "id": "1577999640110829599",
+  "content": "**R4 · Money across a whole career**  🟡 half built\nWages grow through renewals, transfers and promotion. The roadmap still lists 'check money across a whole career' as open.\n> Look at: Run a 20-season money check."
+ },
+ "item:R5": {
+  "id": "1577999644905181225",
+  "content": "**R5 · Final-season warning**  🟢 in the game\nShown after season 19's Golden Ball night.\n> Look at: Wording."
+ },
+ "item:R6": {
+  "id": "1577999658452787293",
+  "content": "**R6 · Retirement at season 20**  🟢 in the game\nFinal whistle, a farewell invite, team sheets, a guard of honour, the farewell match, and a standing ovation. There is no early or voluntary retirement.\n> Look at: Watch the whole farewell. Allow retiring early?"
+ },
+ "item:R7": {
+  "id": "1577999659874525375",
+  "content": "**R7 · Career overview**  🟢 in the game\nVerdict, seasons, trophies and a share link.\n> Look at: Is the share picture good enough to post?"
+ },
+ "item:R8": {
+  "id": "1577999660981682290",
+  "content": "**R8 · Hall of Fame and starting again**  🟢 in the game\nEvery retired career, then New career.\n> Look at: Reason to play a second career?"
+ },
+ "group:S": {
+  "id": "1577999662210744363",
+  "content": "# S · Cut scenes\nHow they work: every new cut scene is a written script (place, people, props, timeline) played by one 'director'. Scripts are hand-made or generated from a game moment. Big fact: none of the generated scenes is wired into the game yet. What plays in the game today is older one-off scenes.\n32 items"
+ },
+ "item:S1": {
+  "id": "1577999665117274174",
+  "content": "**S1 · The cut-scene system itself**  🟡 half built\nOne director plays any script, in any art style. A generator turns a game moment (signed, scored, retired) into a scene using story beats and camera rules. Same moment, same scene every time.\n> Look at: Decide which moments get a scene in the game first."
+ },
+ "item:S2": {
+  "id": "1577999668854661164",
+  "content": "**S2 · Nothing generated is wired in**  🔴 switched off\nAll 18 kinds of game moment are marked 'not wired'. Generated scenes only play on test pages.\n> Look at: Biggest cut-scene decision: wire them in, one by one."
+ },
+ "item:S3": {
+  "id": "1577999673484902411",
+  "content": "**S3 · Hand-made benchmark scenes (7)**  🔴 switched off\nContract signing, goal celebration, trophy lift, walk-out, press conference, The Icon (a mentor), farewell. Test pages only. The walk-out's stills are used as a match loading screen.\n> Look at: Watch all seven. Which are good enough to use?"
+ },
+ "item:S4": {
+  "id": "1577999677578674207",
+  "content": "**S4 · Signed**  🔴 switched off\nGenerated scene for your first contract or any move. The game uses the older 3D signing instead.\n> Look at: Replace the old signing or keep it?"
+ },
+ "item:S5": {
+  "id": "1577999681676644364",
+  "content": "**S5 · Scored**  🔴 switched off\nGenerated scene for a goal that matters.\n> Look at: When should it play?"
+ },
+ "item:S6": {
+  "id": "1577999686092988508",
+  "content": "**S6 · Won a trophy**  🔴 switched off\nOn the pitch, or on the awards stage for the Golden Ball and Golden Boot. The game shows drawn trophy screens instead.\n> Look at: Wire in for cup and league wins?"
+ },
+ "item:S7": {
+  "id": "1577999690157269116",
+  "content": "**S7 · Promoted**  🔴 switched off\nReuses the trophy lift.\n> Look at: Needs its own scene?"
+ },
+ "item:S8": {
+  "id": "1577999694657880105",
+  "content": "**S8 · Debut**  🔴 switched off\nToday the game shows nothing special on your debut.\n> Look at: Wire in."
+ },
+ "item:S9": {
+  "id": "1577999699733123094",
+  "content": "**S9 · Walk-out before a final or derby**  🔴 switched off\nGenerated tunnel and walk-out.\n> Look at: Wire in."
+ },
+ "item:S10": {
+  "id": "1577999703268794380",
+  "content": "**S10 · Rivalry stare-down**  🔴 switched off\nGenerated.\n> Look at: Wanted?"
+ },
+ "item:S11": {
+  "id": "1577999707681202188",
+  "content": "**S11 · Press conference scene**  🔴 switched off\nGenerated. The game's drawn press screen is also never triggered.\n> Look at: Decide with press conferences (N20)."
+ },
+ "item:S12": {
+  "id": "1577999711506407425",
+  "content": "**S12 · Award presenter scene**  🔴 switched off\nGenerated.\n> Look at: Use for monthly and season awards?"
+ },
+ "item:S13": {
+  "id": "1577999715402780825",
+  "content": "**S13 · Airport arrival with your agent**  🔴 switched off\nGenerated.\n> Look at: Use on transfers?"
+ },
+ "item:S14": {
+  "id": "1577999719647543428",
+  "content": "**S14 · Injured**  🔴 switched off\nGenerated, but injuries are switched off.\n> Look at: Waits on injuries."
+ },
+ "item:S15": {
+  "id": "1577999723921408061",
+  "content": "**S15 · Dropped**  🔴 switched off\nGenerated. Today the game uses the manager's 3D office.\n> Look at: Keep the office?"
+ },
+ "item:S16": {
+  "id": "1577999728057131120",
+  "content": "**S16 · Manager sacked**  🔴 switched off\nGenerated. Today only a news post appears.\n> Look at: Wanted?"
+ },
+ "item:S17": {
+  "id": "1577999733207863407",
+  "content": "**S17 · Transfer request**  🔴 switched off\nGenerated, but the game has no transfer requests.\n> Look at: Waits on a transfer-request feature."
+ },
+ "item:S18": {
+  "id": "1577999737422876784",
+  "content": "**S18 · Record broken**  🔴 switched off\nGenerated. Today a pop-up appears.\n> Look at: Wanted?"
+ },
+ "item:S19": {
+  "id": "1577999741214793850",
+  "content": "**S19 · Retired**  🔴 switched off\nGenerated farewell in the stadium. The game uses the older guard of honour and ovation.\n> Look at: Which is better?"
+ },
+ "item:S20": {
+  "id": "1577999745107099661",
+  "content": "**S20 · Mentor advice**  🔴 switched off\nGenerated, but there are no mentors in the game.\n> Look at: Do we want mentors?"
+ },
+ "item:S21": {
+  "id": "1577999749133500427",
+  "content": "**S21 · Relegated**  🟡 half built\nHas no story of its own; it borrows the press-conference plan.\n> Look at: Write its own scene."
+ },
+ "item:S22": {
+  "id": "1577999753621405801",
+  "content": "**S22 · Story cut scenes: sixteen everyday scenes**  🔴 switched off\nDriving on the phone, the car park, dressing room, sofa, canteen, pub, tunnel, physio room, doorstep, kit room, touchline, park, a handshake and more. All built. They belong to life stories, which are off.\n> Look at: Wait on the life-stories decision (N19)."
+ },
+ "item:S23": {
+  "id": "1577999758935719937",
+  "content": "**S23 · Story milestone scenes**  🔴 switched off\nThe anthem at a first cap, the legend's handshake, your number retired, the testimonial walk-out, the guard of honour. Built, test pages only.\n> Look at: Use any outside life stories?"
+ },
+ "item:S24": {
+  "id": "1577999762949546035",
+  "content": "**S24 · Open-top bus**  🟡 half built\nThe bus is parked and drives nowhere, one street, a simple crowd.\n> Look at: Finish or drop."
+ },
+ "item:S25": {
+  "id": "1577999766330286224",
+  "content": "**S25 · Statue unveiling**  🟡 half built\nA simple bronze figure, not your body. No stadium front.\n> Look at: Finish or drop."
+ },
+ "item:S26": {
+  "id": "1577999770784501851",
+  "content": "**S26 · Transition clips**  🔴 switched off\nGarden to your car, out of the car at training, garden to your front door. Off by default.\n> Look at: Turn on, or too slow?"
+ },
+ "item:S27": {
+  "id": "1577999774857302037",
+  "content": "**S27 · Story talks in 3D**  🔴 switched off\nFace-to-face talks that can lead into a cut scene. Off because stories are off.\n> Look at: Waits on life stories."
+ },
+ "item:S28": {
+  "id": "1577999778694955099",
+  "content": "**S28 · Older one-off scenes still in the game**  🟢 in the game\nThe 3D signing, the manager's office, Golden Ball night, the guard of honour and ovation. These are not on the new system.\n> Look at: Move each to the new system, or leave?"
+ },
+ "item:S29": {
+  "id": "1577999782939459667",
+  "content": "**S29 · Goal celebration run**  🔴 switched off\nYour run to the corner after a goal. Behind Leo's switch, so off.\n> Look at: Turn on?"
+ },
+ "item:S30": {
+  "id": "1577999787163123723",
+  "content": "**S30 · Highlight comedy inserts**  🔴 switched off\nShort gags for highlight videos. Test page only.\n> Look at: Marketing only, or in the game?"
+ },
+ "item:S31": {
+  "id": "1577999790036226111",
+  "content": "**S31 · Drawn animations**  🟢 in the game\nBoot coming out of its box, the drawn signing for phones without 3D, the vote ceremony, the cup draw reveal.\n> Look at: Is the vote ceremony ever reached?"
+ },
+ "item:S32": {
+  "id": "1577999795220385935",
+  "content": "**S32 · Scenes saved from the Scene generator**  ❔ not checked\nEdits are saved and reach the game only once approved. We could not tell whether any have been kept.\n> Look at: Open the Scene generator and look."
+ },
+ "group:T": {
+  "id": "1577999799263825971",
+  "content": "# T · 3D\nHow it works: every 3D place is its own scene with one shared set of people, one look ('Look H') and quality levels that drop on weaker phones. When 3D cannot run, a drawn version shows instead. Review places first, then people, then phone speed.\n36 items"
+ },
+ "item:T1": {
+  "id": "1577999803541889026",
+  "content": "**T1 · 3D signing with the manager**  🟢 in the game\nAfter the trial and at every transfer. The 3D Area page still calls it 'Prototype'.\n> Look at: Is it final quality?"
+ },
+ "item:T2": {
+  "id": "1577999807543246923",
+  "content": "**T2 · Manager's office**  🟢 in the game\nContract talks, manager news, being dropped, the captain's armband.\n> Look at: Look and length of each moment."
+ },
+ "item:T3": {
+  "id": "1577999812165505029",
+  "content": "**T3 · Garden**  🟢 in the game\nHome → Garden. The same footballer as the shop. Team-mates on the bench. A drawn garden is the fallback.\n> Look at: What is there to DO in the garden?"
+ },
+ "item:T4": {
+  "id": "1577999816049565855",
+  "content": "**T4 · Garden levels 2 to 5 and horse riding**  🔴 switched off\nBuilt, switched off. Riding's effect on training is also off.\n> Look at: Turn on?"
+ },
+ "item:T5": {
+  "id": "1577999820780470357",
+  "content": "**T5 · Your house**  🟢 in the game\nRooms, wardrobe and mirror, trophy cabinet, cars outside, a bathroom mirror for shave and trim. The home you own sets the house.\n> Look at: Walk every home level."
+ },
+ "item:T6": {
+  "id": "1577999825301930068",
+  "content": "**T6 · The 3D phone**  🟢 in the game\nAn eye-blink into the phone in your hands, with the real phone screen on its glass.\n> Look at: Fast enough to use every time?"
+ },
+ "item:T7": {
+  "id": "1577999830045958247",
+  "content": "**T7 · Walk-around shop**  🟡 half built\nYou only browse there; buying happens in the normal shop.\n> Look at: Let players buy inside the 3D shop?"
+ },
+ "item:T8": {
+  "id": "1577999833866702859",
+  "content": "**T8 · Shopping street**  🟡 half built\nThe shop, a car showroom, a clothes shop and the barber. Marked 'phase 1'.\n> Look at: What is phase 2?"
+ },
+ "item:T9": {
+  "id": "1577999838191161426",
+  "content": "**T9 · Barber's**  🟢 in the game\nHaircuts on your own head, beard, pay, the mirror. Hair grows back over time.\n> Look at: Every cut on every head."
+ },
+ "item:T10": {
+  "id": "1577999842163036221",
+  "content": "**T10 · 3D casino**  🟢 in the game\nRoulette, slots, blackjack and horse racing at the tables. Hidden in the phone app.\n> Look at: See the casino decision (N25)."
+ },
+ "item:T11": {
+  "id": "1577999845782986754",
+  "content": "**T11 · 3D training drills**  🟢 in the game\nTwo Touch, Free Roam, Headers & Volleys, Wembley, Pace Sprint, Crossbar Challenge. From the garden's training gate. They use their own physics.\n> Look at: Play each. Which stay?"
+ },
+ "item:T12": {
+  "id": "1577999850748911676",
+  "content": "**T12 · Gym**  🟡 half built\nAt the club and at home. It changes nothing in your career, and the screen says so.\n> Look at: Give it an effect or remove it."
+ },
+ "item:T13": {
+  "id": "1577999854418788455",
+  "content": "**T13 · The drive to training**  🔴 switched off\nYour car, the street, a call on the way, then the training ground. Switched off.\n> Look at: Turn on?"
+ },
+ "item:T14": {
+  "id": "1577999859036856322",
+  "content": "**T14 · Training compound**  🔴 switched off\nCar park, reception, canteen, pitches, staff. Only reached through the drive, which is off.\n> Look at: Goes with the drive."
+ },
+ "item:T15": {
+  "id": "1577999863025500273",
+  "content": "**T15 · Neighbourhood map**  🟡 half built\nRoads and houses from real English street data. Three of six area types built. Stadium and casino placed but not drawn.\n> Look at: Finish or park."
+ },
+ "item:T16": {
+  "id": "1577999866989117521",
+  "content": "**T16 · World kit, story places, karting**  🔴 switched off\nPeople who use things (sofa, fridge, a visitor), story locations and karting. Test pages only or off with stories.\n> Look at: Park until life stories are decided."
+ },
+ "item:T17": {
+  "id": "1577999870885630023",
+  "content": "**T17 · The career match in 3D**  🔴 switched off\nOff unless the player turns it on in Settings. It only draws what the 2D match decides.\n> Look at: Is it good enough to be a real option?"
+ },
+ "item:T18": {
+  "id": "1577999875151241217",
+  "content": "**T18 · 3D dribble runs**  🔴 switched off\nRemoved on 12 Oct 2026. Dribbling is top-down.\n> Look at: Delete the leftover code?"
+ },
+ "item:T19": {
+  "id": "1577999878804480052",
+  "content": "**T19 · Real-goal recreations and full-match replay in 3D**  🔴 switched off\nTest pages only. Used for marketing videos.\n> Look at: Marketing tool only?"
+ },
+ "item:T20": {
+  "id": "1577999883187654677",
+  "content": "**T20 · Star Pass podium**  🟢 in the game\nSpin a reward.\n> Look at: Feel."
+ },
+ "item:T21": {
+  "id": "1577999890305519758",
+  "content": "**T21 · Card headshots**  🟢 in the game\nFaces for player cards made from the 3D model.\n> Look at: Do they look right?"
+ },
+ "item:T22": {
+  "id": "1577999892243161160",
+  "content": "**T22 · People**  🟢 in the game\nOne skeleton for everyone, cel-shaded bodies, made-up managers and fans.\n> Look at: Hands, proportions, variety."
+ },
+ "item:T23": {
+  "id": "1577999896605106298",
+  "content": "**T23 · Hair, head shapes and people presets**  🟡 half built\nNew modelled hair and head shapes exist as presets only. They are not in the game's pool of people.\n> Look at: Put them in the pool."
+ },
+ "item:T24": {
+  "id": "1577999900988416121",
+  "content": "**T24 · Face system**  🟡 half built\nEach person their own face, with emotions. Bench only. Mouths moving to sound is not done.\n> Look at: Bring into the game?"
+ },
+ "item:T25": {
+  "id": "1577999904712687636",
+  "content": "**T25 · Photo faces**  🔴 switched off\nSwitched off for everyone. Every head is the drawn one.\n> Look at: Final answer, or revisit?"
+ },
+ "item:T26": {
+  "id": "1577999908957331600",
+  "content": "**T26 · Women**  🟡 half built\nThree bodies (woman, older woman, girl). Test page only. Not hooked into cut scenes.\n> Look at: Needed for family and crowd scenes."
+ },
+ "item:T27": {
+  "id": "1577999913000632362",
+  "content": "**T27 · Kits and flags**  🟡 half built\nReal club colours and 211 nation kits. Only 86 of 211 nations have a drawn flag.\n> Look at: Draw the other 125 flags?"
+ },
+ "item:T28": {
+  "id": "1577999916922446016",
+  "content": "**T28 · Animations and motion capture**  🟢 in the game\nThe clip pipeline. Rule: no body part may pass through another.\n> Look at: Watch every clip for clipping."
+ },
+ "item:T29": {
+  "id": "1577999920936394753",
+  "content": "**T29 · The look ('Look H')**  🟢 in the game\nOne light and colour pass for all 3D. Fixed.\n> Look at: Still happy with it?"
+ },
+ "item:T30": {
+  "id": "1577999925172768850",
+  "content": "**T30 · Quality levels on phones**  🟡 half built\nThree levels, a governor that drops quality when slow, a frame meter. The starting table per phone is empty until we have real-phone samples.\n> Look at: Test on real cheap phones and fill the table."
+ },
+ "item:T31": {
+  "id": "1577999929559752816",
+  "content": "**T31 · Fallbacks when 3D cannot run**  🟢 in the game\nA 'no 3D' notice and flat versions of the garden, casino, phone and Home player. It rebuilds itself quietly.\n> Look at: Test on an old phone."
+ },
+ "item:T32": {
+  "id": "1577999933645258763",
+  "content": "**T32 · Model sizes**  🟢 in the game\nModels are packed small and a size check runs in the build. A shared model cache is built but off.\n> Look at: Turn the cache on?"
+ },
+ "item:T33": {
+  "id": "1577999937671659652",
+  "content": "**T33 · Fixed sizes rule**  🟢 in the game\nEvery man is 1.63 m, keeper and goal to the same scale, locked by a test.\n> Look at: Nothing to do."
+ },
+ "item:T34": {
+  "id": "1577999941958377512",
+  "content": "**T34 · Speed recorder**  🟡 half built\nRecords how fast the game runs for team accounts. Its database table is not created yet.\n> Look at: Run the pending database change (needs Harry's yes)."
+ },
+ "item:T35": {
+  "id": "1577999946211270667",
+  "content": "**T35 · 3D admin tools**  🟢 in the game\nThe Scene Editor (camera and light, Approve, Commit to game) and the Scene generator. Two 3D Area cards are ideas only: 'Boss meeting and phone unboxing' and 'Match view, Blender players'.\n> Look at: Build the two ideas?"
+ },
+ "item:T36": {
+  "id": "1577999950489329768",
+  "content": "**T36 · Sixty test pages**  ❔ not checked\nSixty /star-…-dev test pages exist. Not all were opened.\n> Look at: List them and delete the dead ones."
+ },
+ "group:U": {
+  "id": "1577999954885214340",
+  "content": "# U · Unlocks and progression\nHow you grow from day one to retirement. Read from the rules in the code, not from playing a career.\n29 items"
+ },
+ "item:U1": {
+  "id": "1577999958534258702",
+  "content": "**U1 · The first unlock chain**  🟢 in the game\nHome and Training are open first. Two drills unlock League, Stats and Play. Opening the League gives the first achievement. The first game opens the Shop and Relations.\n> Look at: Is the order right for a new player?"
+ },
+ "item:U2": {
+  "id": "1577999963412238440",
+  "content": "**U2 · Match moves open one at a time**  🟡 half built\nHeaders and volleys after game 3, steer at Pace 60, sprint at Pace 65, dribble after game 4. Power shot, knuckleball, skill moves and one-twos 'wait for an update'. Headers and volleys are also on the switched-off chance list.\n> Look at: Finish the four waiting moves. Sort out headers and volleys (see L)."
+ },
+ "item:U3": {
+  "id": "1577999967581241478",
+  "content": "**U3 · Six skills**  🟢 in the game\nPace, power, technique, vision, free kick, aerial. Each starts at 40.\n> Look at: Enough skills? No traits exist."
+ },
+ "item:U4": {
+  "id": "1577999971616161793",
+  "content": "**U4 · Training is the only way to grow a skill**  🟢 in the game\n30 levels per skill, three tries, 1 to 3 stars. All 90 stars takes a skill to 100. Matches give no skill points.\n> Look at: Big design question: should matches grow you too?"
+ },
+ "item:U5": {
+  "id": "1577999975764459591",
+  "content": "**U5 · Overall rating**  🟢 in the game\nFrom skills plus trophies, honours, records and career stats.\n> Look at: Does it feel fair?"
+ },
+ "item:U6": {
+  "id": "1577999980717674507",
+  "content": "**U6 · Star rating 1 to 100 and Star Points**  🟢 in the game\nPoints from minutes, wins, goals, assists and good ratings, times the competition (National League ×1 up to Champions League ×5). Poor runs can take it down.\n> Look at: Speed of climb in season 1 and season 5."
+ },
+ "item:U7": {
+  "id": "1577999984069181524",
+  "content": "**U7 · The XP Book**  🟢 in the game\nThe admin page where every points amount is set. It has its own ideas list not in the game yet.\n> Look at: Read the ideas list."
+ },
+ "item:U8": {
+  "id": "1577999987990593618",
+  "content": "**U8 · Star Pass rewards**  🟡 half built\n100 levels, a big reward every 10th. The reward for each level is still to be decided.\n> Look at: Same as N24."
+ },
+ "item:U9": {
+  "id": "1577999992025645172",
+  "content": "**U9 · Money and wages**  🟢 in the game\nA week's wage is paid at the weekend game. First contract is a fixed £35 a week.\n> Look at: Same check as R4."
+ },
+ "item:U10": {
+  "id": "1577999996505301053",
+  "content": "**U10 · Market value**  🟢 in the game\nFrom rating, age, potential and a small club tilt. It anchors contract talks.\n> Look at: Believable numbers?"
+ },
+ "item:U11": {
+  "id": "1578000000711925865",
+  "content": "**U11 · Boots**  🟢 in the game\n7 boot types, 5 levels each, with stat boosts and wear.\n> Look at: Are boosts too strong or pointless?"
+ },
+ "item:U12": {
+  "id": "1578000005963317379",
+  "content": "**U12 · Lifestyle items**  🟢 in the game\nAbout 25 items with 5 levels each: phone, console, watches, chains, motorbike, cars, jet, penthouse, stable, villa, estate, island.\n> Look at: What does owning them DO, beyond fame?"
+ },
+ "item:U13": {
+  "id": "1578000011218788384",
+  "content": "**U13 · Shop pictures**  🟡 half built\nNow stills made from the 3D shop's own models. Professional pictures in one style are still listed as not started.\n> Look at: Good enough, or still redo?"
+ },
+ "item:U14": {
+  "id": "1578000013257084999",
+  "content": "**U14 · Cars**  🟡 half built\nYour best car is driven in the drive and transition clips, which are off. So it only shows outside the house and in the showroom.\n> Look at: Goes with the drive decision."
+ },
+ "item:U15": {
+  "id": "1578000017808171050",
+  "content": "**U15 · Homes**  🟢 in the game\nThe home you own sets which 3D house you live in. A starter flat first.\n> Look at: Price steps."
+ },
+ "item:U16": {
+  "id": "1578000021692088372",
+  "content": "**U16 · Store: accessories, celebrations, wearables**  🟡 half built\nIn the game. A bought celebration only plays behind Leo's switch.\n> Look at: Players can buy a celebration that never plays."
+ },
+ "item:U17": {
+  "id": "1578000026246844477",
+  "content": "**U17 · Fame, six levels**  🟢 in the game\nUnknown, Local Name, Rising Star, National Name, Global Star, Icon. From big moments and what you own, not from playing well.\n> Look at: Should playing well add fame?"
+ },
+ "item:U18": {
+  "id": "1578000030936342589",
+  "content": "**U18 · Reputation**  🟡 half built\nTrust from the people who run football. Only used by the Owner app.\n> Look at: Goes with the Owner rebuild (N26)."
+ },
+ "item:U19": {
+  "id": "1578000035411402773",
+  "content": "**U19 · Sponsor slots**  🟢 in the game\nSlots grow with fame, 1 up to 5. Weekly fee, targets, renewal.\n> Look at: Fee sizes over a career."
+ },
+ "item:U20": {
+  "id": "1578000039207247995",
+  "content": "**U20 · President of a governing body**  ❔ not checked\nCode exists. Could not tell whether any screen reaches it.\n> Look at: Find or delete."
+ },
+ "item:U21": {
+  "id": "1578000042772402177",
+  "content": "**U21 · Gems and paid items**  🟡 half built\nDatabase tables and spending exist. No payment provider was found.\n> Look at: Are we selling anything at launch?"
+ },
+ "item:U22": {
+  "id": "1578000047386140703",
+  "content": "**U22 · Achievements**  🟢 in the game\nChecked once each, in four tiers.\n> Look at: Same as N6."
+ },
+ "item:U23": {
+  "id": "1578000051698016348",
+  "content": "**U23 · Records**  🟡 half built\nMeasured against real Premier League numbers only.\n> Look at: Records for lower leagues?"
+ },
+ "item:U24": {
+  "id": "1578000055854698570",
+  "content": "**U24 · Club badges**  🟢 in the game\nDrawn for all 248 clubs, 118 with a symbol. A professional version is listed for later.\n> Look at: Good enough for launch?"
+ },
+ "item:U25": {
+  "id": "1578000059361001533",
+  "content": "**U25 · Relationships**  🟡 half built\nManager, team and fans. Each has a small game. A plan for three manager choices is decided but not built.\n> Look at: Build the manager choices?"
+ },
+ "item:U26": {
+  "id": "1578000063505109003",
+  "content": "**U26 · Captaincy rule**  🟢 in the game\nTeam relationship 78+, manager 70+, good overall, 15+ appearances.\n> Look at: Too hard or too easy?"
+ },
+ "item:U27": {
+  "id": "1578000067732963389",
+  "content": "**U27 · International call-ups**  🟡 half built\nFour breaks a season, a chance-based pick.\n> Look at: Same as O10."
+ },
+ "item:U28": {
+  "id": "1578000072002642021",
+  "content": "**U28 · Things with no effect**  🔴 switched off\nGym, horse riding and injuries are all switched off, so they change nothing.\n> Look at: Decide each."
+ },
+ "item:U29": {
+  "id": "1578000076268380193",
+  "content": "**U29 · No plan for season 1, season 5 and the end**  ⚪ not built\nNo written plan was found of what a player should own, earn and be rated at each stage.\n> Look at: Write it together. This sets every price and reward."
+ },
+ "group:V": {
+  "id": "1578000080680779797",
+  "content": "# V · Things that run across every screen\nDo these as groups, not page by page.\n8 items"
+ },
+ "item:V1": {
+  "id": "1578000084459716609",
+  "content": "**V1 · One look for every page**  🟡 half built\nThe League look is on Stats, Shop, Training and Store. There is a glass skin and a pitch skin. Set-up and the trial use their own green look.\n> Look at: One style for all pages, including set-up and the trial."
+ },
+ "item:V2": {
+  "id": "1578000088704225401",
+  "content": "**V2 · Back buttons**  🟡 half built\nMost screens remember where you came from. Some still go straight to Home.\n> Look at: Press Back on every screen."
+ },
+ "item:V3": {
+  "id": "1578000093242458113",
+  "content": "**V3 · Loading**  🟡 half built\nA loading curtain and the opening. Some screens show nothing while they download.\n> Look at: Slow-signal test on every screen."
+ },
+ "item:V4": {
+  "id": "1578000097189564537",
+  "content": "**V4 · Help tours and lock hints**  🟢 in the game\nA '?' tour on every screen and a note on each locked tab.\n> Look at: Read every tour."
+ },
+ "item:V5": {
+  "id": "1578000101257904190",
+  "content": "**V5 · Leo's update switch**  🔴 switched off\n19 features and 21 bug fixes that are off for every player by default: celebrations, goal videos, season video, awards night, weather, commentary voice, football Twitter and more. The fixes include coming back where you were after a refresh.\n> Look at: Biggest single decision: go through all 19 and switch each on or bin it."
+ },
+ "item:V6": {
+  "id": "1578000105137635410",
+  "content": "**V6 · Old look kept as a backup**  🟢 in the game\nThe old career screens are frozen and selectable in Settings.\n> Look at: Remove at launch?"
+ },
+ "item:V7": {
+  "id": "1578000110468730881",
+  "content": "**V7 · Blank-screen guard**  🟢 in the game\nA screen that cannot be built sends you Home.\n> Look at: Nothing to do unless it fires."
+ },
+ "item:V8": {
+  "id": "1578000114293674066",
+  "content": "**V8 · Screens that exist but cannot be reached**  🔴 switched off\nThe divisions-changed screen, press, dilemmas, transfer request, the old life screen, and separate casino game screens.\n> Look at: Delete or revive each."
+ },
+ "group:W": {
+  "id": "1578000118307889223",
+  "content": "# W · Outside the career game\nThe rest of the site, the app, and the things players never see.\n35 items"
+ },
+ "item:W1": {
+  "id": "1578000122283958314",
+  "content": "**W1 · Homepage and All games**  🟡 half built\nLive. A new home sits on a test page in three looks, waiting for a pick. The whole-site look plan is not built.\n> Look at: Pick a look."
+ },
+ "item:W2": {
+  "id": "1578000126167748742",
+  "content": "**W2 · Rankings and Blind Rankings**  🔴 switched off\nPaused: a 'paused' page shows in their place.\n> Look at: Bring back, or remove?"
+ },
+ "item:W3": {
+  "id": "1578000130601132066",
+  "content": "**W3 · Vote tierlists**  ❔ not checked\nCould not tell whether the pause covers them.\n> Look at: Open one on the live site."
+ },
+ "item:W4": {
+  "id": "1578000135017865299",
+  "content": "**W4 · Tierlist maker**  🟡 half built\nBuilt. Editing after publishing is not built.\n> Look at: Still wanted?"
+ },
+ "item:W5": {
+  "id": "1578000139157508107",
+  "content": "**W5 · PL Draft**  🟡 half built\nBuilt. Daily Draft, chemistry and ranked boards sit behind the New look switch. One database change is pending.\n> Look at: Turn the extras on?"
+ },
+ "item:W6": {
+  "id": "1578000143528231003",
+  "content": "**W6 · Multiplayer and American draft**  ❔ not checked\nBuilt. Only the back end was seen.\n> Look at: Play a room with two people."
+ },
+ "item:W7": {
+  "id": "1578000147424612474",
+  "content": "**W7 · Draft Challenge**  ❔ not checked\nLooks like a test page.\n> Look at: Keep or delete."
+ },
+ "item:W8": {
+  "id": "1578000151820378155",
+  "content": "**W8 · Tic Tac Toe daily**  🟢 in the game\nBuilt. A streak view sits behind the New look switch.\n> Look at: Turn the streak on?"
+ },
+ "item:W9": {
+  "id": "1578000156358484020",
+  "content": "**W9 · Ten-A-Ball (trivia)**  🟢 in the game\nBuilt.\n> Look at: Fresh questions?"
+ },
+ "item:W10": {
+  "id": "1578000160510705767",
+  "content": "**W10 · Squad builder**  🟢 in the game\nBuilt.\n> Look at: Quick look."
+ },
+ "item:W11": {
+  "id": "1578000164554145914",
+  "content": "**W11 · Manager mode**  ⚪ not built\nNo page was found.\n> Look at: Is it still a plan?"
+ },
+ "item:W12": {
+  "id": "1578000168639397899",
+  "content": "**W12 · Fans FC**  🟡 half built\nShows 'Coming soon' until its database change is run.\n> Look at: Run the database change (needs Harry's yes)."
+ },
+ "item:W13": {
+  "id": "1578000172632379443",
+  "content": "**W13 · Ballon d'Or winners mode**  ⚪ not built\nData only. No page.\n> Look at: Build?"
+ },
+ "item:W14": {
+  "id": "1578000176973479988",
+  "content": "**W14 · Accounts, profile, site XP**  🟢 in the game\nSign-in, username, profile, objectives.\n> Look at: Sign up as a new person."
+ },
+ "item:W15": {
+  "id": "1578000181046022186",
+  "content": "**W15 · Guest accounts and ad landing pages**  🔴 switched off\nBuilt, off unless a setting is on. The live setting was not seen.\n> Look at: Needed for adverts."
+ },
+ "item:W16": {
+  "id": "1578000185743646835",
+  "content": "**W16 · Closed beta**  ❔ not checked\nFour launch modes, a queue and codes. The default is 'live'. Could not tell whether its database changes are run.\n> Look at: Check the live mode and the tables."
+ },
+ "item:W17": {
+  "id": "1578000190437204000",
+  "content": "**W17 · Tester links**  🟢 in the game\nBuilt.\n> Look at: Nothing to do."
+ },
+ "item:W18": {
+  "id": "1578000194107342911",
+  "content": "**W18 · Discord**  🟢 in the game\nInvite, helper bot, patch notes posting, set-up script.\n> Look at: Are the two settings in Vercel set?"
+ },
+ "item:W19": {
+  "id": "1578000197592813704",
+  "content": "**W19 · Patch notes**  🟢 in the game\nBuilt.\n> Look at: Nothing to do."
+ },
+ "item:W20": {
+  "id": "1578000201581334562",
+  "content": "**W20 · Team room and bots**  🟡 half built\nBuilt. The AI bots and phone notifications each need a key set.\n> Look at: Set the keys or leave off."
+ },
+ "item:W21": {
+  "id": "1578000206337806417",
+  "content": "**W21 · Marketing and publishing**  🟡 half built\nLibrary, Post, Publish, Results, Studio, Uploads. YouTube posts stay private until Google approves. TikTok is not in it.\n> Look at: Connect accounts. Part of the marketing plan."
+ },
+ "item:W22": {
+  "id": "1578000210360270961",
+  "content": "**W22 · Admin pages**  ❔ not checked\nAbout 25 admin pages. Not every one was opened.\n> Look at: Open each and delete the dead ones."
+ },
+ "item:W23": {
+  "id": "1578000214764027919",
+  "content": "**W23 · Analytics**  🟢 in the game\nPostHog and Google Analytics, only after a player accepts cookies.\n> Look at: Do we look at the numbers?"
+ },
+ "item:W24": {
+  "id": "1578000218706939990",
+  "content": "**W24 · Error reporting (Sentry)**  🔴 switched off\nWired in but no project exists, so it does nothing.\n> Look at: Create the project before launch."
+ },
+ "item:W25": {
+  "id": "1578000222821294101",
+  "content": "**W25 · Pending database changes**  🟡 half built\nPending: speed recorder, limits, draft records. Unknown: Fans FC, beta queue, beta codes, rate limits, site settings. Casino: do not run.\n> Look at: Go through the list once with Harry."
+ },
+ "item:W26": {
+  "id": "1578000227460186203",
+  "content": "**W26 · Nightly backup**  ❔ not checked\nBuilt. Needs a secret set.\n> Look at: Confirm a backup exists from last night."
+ },
+ "item:W27": {
+  "id": "1578000231658819685",
+  "content": "**W27 · Install on a phone from the website**  🟡 half built\nHalf done. No offline mode for the game.\n> Look at: Needed if there is a real app?"
+ },
+ "item:W28": {
+  "id": "1578000235576430644",
+  "content": "**W28 · The phone app**  🟡 half built\niPhone and Android wrappers exist: offline, saves on the phone, no sign-in, no casino. Could not tell whether it is in the stores.\n> Look at: Store plan and dates."
+ },
+ "item:W29": {
+  "id": "1578000239678324779",
+  "content": "**W29 · Search and share pictures**  🟡 half built\nSite map and titles are built. Share pictures made per page are not.\n> Look at: Build share pictures for careers?"
+ },
+ "item:W30": {
+  "id": "1578000243977494552",
+  "content": "**W30 · Rate limiting**  🟡 half built\nBuilt on 13 routes. It allows everything until its database change is run.\n> Look at: Run it before launch."
+ },
+ "item:W31": {
+  "id": "1578000248339701903",
+  "content": "**W31 · Legal pages and cookie box**  🟢 in the game\nPrivacy, terms, cookies.\n> Look at: Read once before launch, and for gambling."
+ },
+ "item:W32": {
+  "id": "1578000252378812489",
+  "content": "**W32 · Credits**  🟢 in the game\nBuilt.\n> Look at: Every free asset listed?"
+ },
+ "item:W33": {
+  "id": "1578000256749277327",
+  "content": "**W33 · Sound and music**  🟢 in the game\nSound effects, 11 original music tracks (off by default), the Sound Board.\n> Look at: Music on by default?"
+ },
+ "item:W34": {
+  "id": "1578000260993912914",
+  "content": "**W34 · Accessibility**  ⚪ not built\nReduced motion is respected. No other review has been done.\n> Look at: Text size, colour contrast, one-hand play."
+ },
+ "item:W35": {
+  "id": "1578000265062252576",
+  "content": "**W35 · Old to-do list on the site**  ⚪ not built\nStill open: mobile drag and drop for tierlists, Google Ads, Combined XI, match predictions, player ratings, homepage sort, loading skeletons, Draft traits, more sponsor types, storage clean-up.\n> Look at: Keep, or cut the lot?"
+ }
+}
