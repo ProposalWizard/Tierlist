@@ -1207,6 +1207,33 @@ export const ADMIN_GUIDES = {
     inGame: ["Only when \"Live chances\" is on, on that phone (off by default): Settings → Match (admins) or Settings → Updates. In the game the timing comes from your real stats (tired legs count), never this page's sliders."],
     dev: "app/star-live-chances-dev/page.tsx · lib/star/liveChance.ts (plan, ball, swing read; setLiveTest) · components/star/CanvasMatch.tsx (stepLive, liveSwing, liveMiss, startLiveMadeUp) · tests/star/liveChance.mts · scripts/film/live/livecheck.mjs",
   },
+  "/star-mss-dev": {
+    title: "Mini Soccer Star look",
+    what: "The real match in 3D with the Mini Soccer Star shot flow, one switch for each part. On this page only; the game is unchanged.",
+    buttons: [
+      { group: "Switches", items: [
+        ["Kick screen: On / Off", "The \"where do you strike it\" screen shows the 3D pitch from the ball, looking down the way you aimed: the goal, keeper and stands past the ball. Off: the old sky picture."],
+        ["Slow flight: On / Off", "After the strike the ball travels a little slower (85% speed), so a curl can be seen."],
+        ["Ball arc and bend: On / Off", "A shot arcs higher and bends further than a real ball, so the curve reads at a glance. Only the picture changes: the ball comes back onto its real path at the goal line, so every save and goal is the same."],
+        ["Keeper dive: On / Off", "The keeper lunges faster and every dive throws him off the ground, flat out. Where he goes and whether he saves is unchanged."],
+        ["Defender closes in (slow): On / Off", "While you choose where to hit the ball, the man closing you down keeps coming, in slow motion. If he gets to you before you strike, the chance is lost (tackled or fouled). This page turns defender pressure on."],
+        ["Aim camera: left and right only", "While you aim, swiping sideways turns the camera round the ball; swiping up or down does nothing. Less control, but easier to read the aim."],
+        ["Swerve trail: On / Off", "A white line stays in the air behind a fast ball, so a curl is easy to see."],
+        ["Goal moment: On / Off", "On a goal: the posts glow, a word sits above the net (Curve Goal, Lob, Screamer, Tap-in or GOAL) and confetti falls."],
+        ["Flight camera: On / Off", "After a hard shot at goal the camera stays on your side, behind and above the ball, and follows it forward. It eases back after the result. Passes and shots wide do not trigger it. The match itself is not changed."],
+        ["Celebration close-up: On / Off", "After you score, the camera comes in on you while you celebrate, then eases back."],
+      ] },
+      { group: "Play it", items: [
+        ["Every kind / a kind", "Which chances to play. Penalties, corners and throw-ins are left out; free kicks are in."],
+        ["Next chance", "The next chance the match serves."],
+        ["↺ Again", "The same chance again."],
+        ["Drag, then let go", "Aim from the ball and let go, as in the game."],
+      ] },
+    ],
+    saving: ["Nothing. The switches live on this page only and reset when you leave. This page puts \"Match view 3D\" on while it is open and puts your own choice back when you leave."],
+    inGame: ["Nowhere yet. All of it is off in the game until the team decides."],
+    dev: "app/star-mss-dev/page.tsx · lib/star/style3d/mss/ (flags.ts the switches, fx.ts the drawing, shotKind.ts the word, shotCam.ts the camera plan, celebCam.ts the celebration close-up) · lib/star/style3d/engineView.ts (one hook, off unless a switch is on)",
+  },
   "/star-weather-dev": {
     title: "Weather and pitch",
     what: "Try wind, rain and a bad pitch on the real ball before any of it goes into the game. The real game is unchanged.",

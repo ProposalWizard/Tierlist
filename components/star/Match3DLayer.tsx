@@ -43,6 +43,7 @@ import { SettingsGroups } from "./DeviceSettings";
 import Quality3dRow from "./Quality3dRow";
 import FhrSwitchRow from "./FhrSwitchRow";
 import { quality3dTier } from "@/lib/star/three3d/quality";
+import { mssFlags } from "@/lib/star/style3d/mss/flags";
 import { afterLoss, healReset, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { SetCard, SetToggle } from "./settingsKit";
 import LoadingCurtain from "./loading/LoadingCurtain";
@@ -237,11 +238,18 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
   const curtainOn = kickOff3d.current && on && !firstDone.current && (status === "idle" || status === "loading");
 
   // Until the 3D picture is ready the 2D match shows, so the screen is never blank.
+  // Mini Soccer Star kick screen and slow flight (./mss flags: test pages only, off in the game)
+  const mf = mssFlags();
+  const strike3d = on && status === "ready" && mf.kickScreen;
+  const flightRate = on && status === "ready" && mf.flightSlow ? 0.85 : undefined;
+  const celebrate = on && status === "ready" && mf.celebCam;
+  const pressSlow = on && status === "ready" && mf.pressSlow ? 0.28 : undefined;
   const obs = useMemo<EngineFrameObserver>(() => ({
     hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
+    strike3d, flightRate, celebrate, pressSlow,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn]);
+  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightRate, celebrate, pressSlow]);
 
   return (
     <div className="relative" data-career-3d={on ? status : "2d"}>

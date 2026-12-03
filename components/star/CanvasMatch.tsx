@@ -7254,6 +7254,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // Big moments: the last half-second of your shot that is going in, slowed.
       // The new ball steps in fixed 1/180 s steps, so the flight is step for step the same.
       if (bigSlowNow()) dt *= BIG_SLOW_RATE;
+      // Mini Soccer Star slow flight (test pages only: the observer carries the rate, the game never does)
+      if (phaseRef.current === "flight" && frameObsRef.current?.flightRate) dt *= frameObsRef.current.flightRate;
       // Keeper catches, broadcast look: a short slow-motion as the ball reaches him (same fixed steps).
       if (keeperShowRef.current && keeperShowRef.current.sc === scenarioRef.current) dt *= keeperSlowRate(keeperShowRef.current, ballRef.current?.clock ?? 0, showClockRef.current);
 
@@ -7394,6 +7396,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // stepCommitted.
       if (phaseRef.current === "aim" && aimCommitRef.current !== null) {
         stepCommitted(dt);
+      } else if (phaseRef.current === "contact" && aimCommitRef.current !== null && frameObsRef.current?.pressSlow) {
+        // Mini Soccer Star test page: on the "where do you strike it" screen the man closing you down keeps coming, in slow motion
+        stepCommitted(dt * frameObsRef.current.pressSlow);
       }
 
       // ── The run-up (lib/star/penaltyRunup.ts) ──
@@ -8344,7 +8349,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       playNet();
       playCrowdSwell("cheer");
       // Your own goal in a real match: the run to the corner and your celebration.
-      if (!isShootoutKick && !auto && d.goals > 0 && matchModeRef.current && !replayOfRef.current && leoUpdateOn("celebrations")) startCelebration(sc);
+      if (!isShootoutKick && !auto && d.goals > 0 && !replayOfRef.current && ((matchModeRef.current && leoUpdateOn("celebrations")) || frameObsRef.current?.celebrate)) startCelebration(sc);
     } else if (res === "tackled" || res === "blocked") {
       // It says what happened, like a goal or a pass does. Losing the ball used
       // to resolve into a beat of nothing and then the next highlight, so you
@@ -8781,7 +8786,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         };
         handOver(() => { setFinalStats(stats); setPhase("postmatch"); }, 1800);
       } else {
-        handOver(() => loadScenario(false), keeperResultHoldMs());
+        // your goal's celebration plays out before the next chance (it used to be cut off by the short fixed pause)
+        if (celebRef.current) handOverCelebration(() => loadScenario(false));
+        else handOver(() => loadScenario(false), keeperResultHoldMs());
       }
     }
   };
@@ -11530,6 +11537,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {phase === "contact" && aim && !powerStrike && (
           <ContactBall
+            see3d={!!frameObsRef.current?.strike3d}
             night={sceneRef.current?.night === true}
             power={aim.power}
             grades={shotsPro() && aimedAtGoal(scenarioRef.current, aim.dir)}
