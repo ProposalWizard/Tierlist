@@ -25,7 +25,8 @@
 import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
-import { mssAny } from "./mss/flags";
+import { mssAny, mssFlags } from "./mss/flags";
+import { ShotCam } from "./mss/shotCam";
 import { createMssFx, type MssFx } from "./mss/fx";
 /** Your celebration on the spot turns back towards the middle of your half (y metres out from the goal line). */
 const HALF_W_CELEB = 30;
@@ -439,6 +440,9 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const goldSparks: any[] = [];
   // Mini Soccer Star effects (./mss): built only when a test page turns a switch on; never in the live game
   let mss: MssFx | null = null;
+  const mssShot = new ShotCam();
+  const mssCamObj = new THREE.PerspectiveCamera();
+  const mssV = new THREE.Vector3();
   for (let i = 0; i < GOLD_POOL; i++) {
     const m = new THREE.SpriteMaterial({ map: goldTex, color: "#ffd75e", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const s = new THREE.Sprite(m); s.visible = false; s.renderOrder = 5; root.add(s); goldSparks.push(s);
@@ -2048,6 +2052,26 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       { const db = renderer.getDrawingBufferSize(outlineRes); setPeople3dOutlineRes(THREE, db.x, db.y); } // the ink line keeps its screen pixels (smallMen.ts)
       lastFrame = f;
       placeCamera(f);
+      // Mini Soccer Star shot camera (./mss/shotCam.ts): only while its switch is on (a test page); it ends the
+      // moment a new chance starts, and the stadium clips of the 2D camera are lifted while it shows
+      if (mssFlags().shotCam) {
+        const b0 = f.ball;
+        const p = mssShot.update({ t: f.t, dt, phase: f.phase, goalSide: f.goalSide, ball: b0 ? { x: b0.x, y: b0.y, z: b0.z, vx: b0.vx, vy: b0.vy, vz: b0.vz, live: b0.live } : null });
+        if (p) {
+          mssCamObj.position.set(p.pos[0], p.pos[1], p.pos[2]);
+          mssCamObj.up.set(0, 1, 0);
+          mssCamObj.lookAt(p.look[0], p.look[1], p.look[2]);
+          camera.position.lerp(mssV.set(p.pos[0], p.pos[1], p.pos[2]), p.w);
+          camera.quaternion.slerp(mssCamObj.quaternion, p.w);
+          camera.fov += (p.fov - camera.fov) * p.w;
+          camera.near = 0.1; camera.far = 700;
+          camera.updateProjectionMatrix();
+          camera.updateMatrixWorld();
+          arenaClip.constant = 1e6; seatClip.constant = 1e6;
+          lean *= 1 - p.w;
+          (window as unknown as { __mssShot?: unknown[] }).__mssShot = [...(((window as unknown as { __mssShot?: unknown[] }).__mssShot ?? []).slice(-40)), { t: +f.t.toFixed(2), shot: p.shot, w: +p.w.toFixed(2), phase: f.phase }]; // dev: what the shot camera showed
+        }
+      } else if (mssShot.active) mssShot.reset();
       if ((window as unknown as { __ev3dDiag?: unknown }).__ev3dDiag) (window as unknown as { __ev3dProject?: unknown }).__ev3dProject = (x: number, y: number, z: number) => { tmpV.set(x - CX, z, y).project(camera); return { X: (tmpV.x * 0.5 + 0.5) * size.w, Y: (0.5 - tmpV.y * 0.5) * size.h }; };
       {
         // the rim light sits beyond the play, opposite the camera, low

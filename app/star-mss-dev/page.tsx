@@ -31,6 +31,7 @@ const SHOT_KINDS = (k: string) => !/penalty|free_kick|corner|throw/.test(k);
 export default function MssDev() {
   const [trail, setTrail] = useState(true);
   const [goal, setGoal] = useState(true);
+  const [shotCam, setShotCam] = useState(true);
   const [pool, setPool] = useState<ServedChance[]>([]);
   const [kind, setKind] = useState<string>("all");
   const [at, setAt] = useState(0);
@@ -38,7 +39,7 @@ export default function MssDev() {
   const [log, setLog] = useState<string[]>([]);
 
   // The switches are this page's only; leaving clears them.
-  useEffect(() => { setMssFlags({ trail, goal }); }, [trail, goal]);
+  useEffect(() => { setMssFlags({ trail, goal, shotCam }); }, [trail, goal, shotCam]);
   useEffect(() => () => setMssFlags(null), []);
 
   // 3D on while here, the phone's own choice back after.
@@ -68,6 +69,7 @@ export default function MssDev() {
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} data-mss-switches>
         <Pill on={trail} onClick={() => setTrail((v) => !v)}>Swerve trail: {trail ? "On" : "Off"}</Pill>
         <Pill on={goal} onClick={() => setGoal((v) => !v)}>Goal moment: {goal ? "On" : "Off"}</Pill>
+        <Pill on={shotCam} onClick={() => setShotCam((v) => !v)}>Shot camera: {shotCam ? "On" : "Off"}</Pill>
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
         <Pill on={kind === "all"} onClick={() => { setKind("all"); setAt(0); }}>Every kind</Pill>
@@ -94,6 +96,7 @@ export default function MssDev() {
             <ol style={{ fontSize: 12, margin: "0 0 0 18px", padding: 0, lineHeight: 1.5 }}>
               <li><b>Swerve trail:</b> a faint white line behind a fast ball. A curled shot should show a bend in it.</li>
               <li><b>Goal moment:</b> on a goal, the posts glow, a word sits above the net and confetti falls. The word depends on the shot: Curve Goal, Lob, Screamer, Tap-in, or GOAL.</li>
+              <li><b>Shot camera:</b> a hard shot at goal cuts to a close-up behind the ball, chases it through the air, then drops to a low camera behind the goal. Then it eases back. A pass or a shot wide of the goal does not trigger it.</li>
               <li>The shadow dot under the ball is already in the game.</li>
               <li>Turn a switch off to compare with today&apos;s look. Both off is the game as it is.</li>
             </ol>

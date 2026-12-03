@@ -11,9 +11,11 @@ export interface MssFlags {
   trail: boolean;
   /** On a goal: glowing posts, a word on the net (by the kind of shot) and confetti. */
   goal: boolean;
+  /** On a strike at goal: a close-up cut, a camera that chases the ball, then a low camera behind the goal. */
+  shotCam: boolean;
 }
 
-export const MSS_OFF: MssFlags = { trail: false, goal: false };
+export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false };
 
 let flags: MssFlags = { ...MSS_OFF };
 
@@ -26,4 +28,4 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 }
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
-export const mssAny = (): boolean => flags.trail || flags.goal;
+export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam;
