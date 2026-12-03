@@ -230,12 +230,13 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
   };
   const tree = (b: Bin, x: number, z: number, s = 1) => { b.box(x, 0.03, z, 0.03 * s, 0.1 * s, 0.03 * s, "#6b4a30"); b.cyl(x, 0.1 * s, z, 0, 0.11 * s, 0.16 * s, 6, "#2f7a3c"); b.cyl(x, 0.2 * s, z, 0, 0.08 * s, 0.14 * s, 6, "#3f8f45"); };
   const MODELS: Record<PlaceModelId, (b: Bin, accent: string, trim?: string) => number> = {
-    home: (b, ac) => {
+    home: (b, ac, tr) => {
       b.box(0, 0, 0, 1, 0.03, 1, G2);
       b.box(0, 0.03, -0.1, 0.62, 0.3, 0.46, "#f3e8d2");
       b.roof(0, 0.33, -0.1, 0.7, 0.26, 0.56, ac);
       b.box(0.19, 0.4, -0.2, 0.09, 0.24, 0.09, "#a2493a");
-      b.box(0, 0.03, 0.135, 0.11, 0.18, 0.02, "#5a3b28");
+      // the front door: the club's colour in a town (towns v2), else plain wood
+      b.box(0, 0.03, 0.135, 0.11, 0.18, 0.02, tr ?? "#5a3b28");
       for (const s of [-1, 1]) { b.box(s * 0.19, 0.14, 0.135, 0.12, 0.1, 0.02, "#3d566b"); b.box(s * 0.3, 0.03, 0.46, 0.34, 0.08, 0.06, "#2f6b37"); }
       b.box(0, 0.03, 0.32, 0.1, 0.006, 0.36, STONE);
       tree(b, 0.38, 0.22, 0.9);

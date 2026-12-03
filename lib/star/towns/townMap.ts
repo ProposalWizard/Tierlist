@@ -11,11 +11,12 @@ import type { Zone } from "../neighbourhood/worldMap";
 import type { PlacedInput } from "../drive3d/mapPlaces";
 
 export async function townMapData(t: { area: AreaTypeId; seed: number }, o: { tier?: Quality3d; kit?: { shirt: string; trim: string }; unlocked?: string[]; places?: PlacedInput[] } = {}): Promise<DriveMapData> {
-  const [{ fetchAreaChunks, layoutFor }, { buildRoute, DRIVE_IN }, { buildRoadNet }, { mapPlaces, siteModels }, { MAP_PAD_M }] = await Promise.all([
+  const [{ fetchAreaChunks, layoutFor }, { routeForTown }, { buildRoadNet }, { mapPlaces, siteModels }, { MAP_PAD_M }] = await Promise.all([
     import("../neighbourhood/build"), import("../drive3d/route"), import("../drive3d/freeRoads"), import("../drive3d/mapPlaces"), import("../drive3d/mapPaint"),
   ]);
   const tier = o.tier ?? "medium";
-  const R = buildRoute(DRIVE_IN);
+  // the town's own main road (towns v2: lib/star/drive3d/route.ts townPieces), as its drive has it
+  const R = routeForTown(t.seed);
   const chunks = await fetchAreaChunks(t.area);
   const L = layoutFor(R, t.area, chunks, tier, t.seed);
   const zones: Zone[] = ["home", "centre", "country"];

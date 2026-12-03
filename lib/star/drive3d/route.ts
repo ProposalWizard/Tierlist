@@ -25,6 +25,13 @@ export interface Route {
   island: { x: number; z: number; r: number; ringOuter: number };
   /** Per sample: the speed the road allows here (m/s), braking for what is ahead already folded in. */
   limit: number[];
+  /**
+   * The roundabout's OTHER roads (not the one you come in on, not the one the drive leaves by): their headings
+   * out from the island. Straight over: left and right. Turning right: left and straight on (towns v2).
+   */
+  arms: number[];
+  /** A town's own layout (townPieces below): its seed. Absent: the one fixed drive (DRIVE_IN). */
+  town?: number;
 }
 
 /** Lane centres (m from the road line): yours on the left, the other side's on the right. */
@@ -105,6 +112,15 @@ export function buildRoute(pieces: Piece[] = DRIVE_IN, step = 1, start: RouteSta
     }
   });
   pts.push({ s, x, z, h, k: 0, kind: pieces[pieces.length - 1].kind });
+  // the roundabout's other roads: of left, right and straight on (from the way in), the ones the drive does not leave by
+  const arms: number[] = [];
+  const rIn = pts.find((p) => p.kind === "roundabout");
+  if (rIn) {
+    let last = -1; pts.forEach((p, i) => { if (p.kind === "roundabout") last = i; });
+    const out = pts[Math.min(pts.length - 1, last + 1)].h;
+    const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+    for (const a of [rIn.h + Math.PI / 2, rIn.h - Math.PI / 2, rIn.h]) if (Math.abs(wrap(a - out)) > 0.4) arms.push(a);
+  }
   zone.push(0);
   // the speed allowed: the zone's cruise, the bend's grip, then braking for what is ahead
   const limit = pts.map((p, i) => Math.min(zone[i], p.k ? Math.sqrt(LAT_G / Math.abs(p.k)) : 99));
@@ -113,7 +129,7 @@ export function buildRoute(pieces: Piece[] = DRIVE_IN, step = 1, start: RouteSta
     const d = pts[i + 1].s - pts[i].s;
     limit[i] = Math.min(limit[i], Math.sqrt(limit[i + 1] ** 2 + 2 * BRAKE * 0.75 * d));
   }
-  return { pts, length: s, gateS, island, limit };
+  return { pts, length: s, gateS, island, limit, arms };
 }
 
 /** The road line at distance s (interpolated): position, heading, bend, the allowed speed. */
@@ -139,3 +155,77 @@ export function offsetAt(route: Route, s: number, off: number): { x: number; z: 
  * (sin h, cos h) forward → (cos h, −sin h) left.
  */
 export const leftOf = (h: number): [number, number] => [Math.cos(h), -Math.sin(h)];
+
+// ───────────────────────── TOWNS v2: every town its own main road (3 Dec 2026) ─────────────────────────
+
+/** A small seeded random (mulberry32). */
+function rand(seed: number) {
+  let a = (seed >>> 0) || 1;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/**
+ * A TOWN'S MAIN ROAD (Harry, 3 Dec 2026: "just a randomised layout"). The same parts as DRIVE_IN (your street,
+ * the roundabout, the high street, the country lane, the compound road, the car park), each seeded from the
+ * town's map seed (../neighbourhood/worldMap.ts mapSeedOf): how long your street is, which way you leave the
+ * roundabout (straight over, or right), how long the high street runs, and every bend of the lane. The lane
+ * always brings you back to head roughly north, so a town stays inside the fog's grid (../towns/fog.ts).
+ * No seed: DRIVE_IN itself (the old drive and its tests). Pure; the same seed gives the same road.
+ */
+export function townPieces(seed?: number | null): Piece[] {
+  if (seed == null) return DRIVE_IN;
+  // a few tries from the seed: the first whose road stays inside the fog's grid (with room for the side streets)
+  for (let k = 0; k < 12; k++) {
+    const P = tryPieces(rand(seed * 7919 + 101 + k * 104729));
+    const b = extent(buildRoute(P, 2));
+    if (b[2] - b[0] <= TOWN_BOX.w && b[3] - b[1] <= TOWN_BOX.d) return P;
+  }
+  return DRIVE_IN;
+}
+
+/**
+ * How big a town's main road may be (m), and where its middle goes: the middle of the fog's grid (../towns/fog.ts,
+ * x −240..240, z −240..528), so the side streets round it (up to 170 m off it) fall inside the grid too.
+ */
+export const TOWN_BOX = { w: 300, d: 440, cx: 0, cz: 150 };
+
+/** [minX, minZ, maxX, maxZ] of a road. */
+function extent(R: Route): [number, number, number, number] {
+  let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+  for (const p of R.pts) { a = Math.min(a, p.x); b = Math.min(b, p.z); c = Math.max(c, p.x); d = Math.max(d, p.z); }
+  return [a, b, c, d];
+}
+
+function tryPieces(r: () => number): Piece[] {
+  const right = r() < 0.5;
+  const out: Piece[] = [
+    { kind: "street", len: 70 + Math.round(r() * 28), speed: 14 },
+    { kind: "street", len: 14, speed: 10 },
+    { kind: "roundabout", r: 12, turn: 0.62, speed: 9 },
+    // turning right: a quarter more round the island (it stays on your right)
+    { kind: "roundabout", r: 15, turn: -1.24 - (right ? Math.PI / 2 : 0), speed: 9 },
+    { kind: "roundabout", r: 12, turn: 0.62, speed: 9 },
+    { kind: "link", len: 16 + Math.round(r() * 16), speed: 15 },
+  ];
+  // the lane: three bends, their turns adding up to the way back north (from a right turn: left, first)
+  const want = right ? 1.3 + r() * 0.3 : (r() - 0.5) * 0.7;
+  const t1 = right ? 0.8 + r() * 0.3 : (r() - 0.5) * 1.0;
+  const t2 = (r() - 0.5) * 0.9;
+  const t3 = Math.max(-0.75, Math.min(0.75, want - t1 - t2));
+  const bend = (t: number): Piece => ({ kind: "lane", r: 85 + Math.round(r() * 30), turn: Math.abs(t) < 0.04 ? 0.04 * (Math.sign(t) || 1) : t, speed: 22 });
+  out.push(bend(t1), { kind: "lane", len: 18 + Math.round(r() * 14), speed: 22 }, bend(t2), { kind: "lane", len: 20 + Math.round(r() * 14), speed: 22 }, bend(t3));
+  out.push({ kind: "approach", len: 28 + Math.round(r() * 12), speed: 13 });
+  out.push(...DRIVE_IN.filter((p) => p.kind === "park"));
+  return out;
+}
+
+/** A town's main road, built (towns v2). No seed: the fixed DRIVE_IN road. */
+export function routeForTown(seed?: number | null): Route {
+  const P = townPieces(seed);
+  if (seed == null || P === DRIVE_IN) { const R = buildRoute(DRIVE_IN); if (seed != null) R.town = seed; return R; }
+  // laid with its middle in the middle of the fog's grid (the same heading: your street still runs north)
+  const b = extent(buildRoute(P, 2));
+  const R = buildRoute(P, 1, { x: TOWN_BOX.cx - (b[0] + b[2]) / 2, z: TOWN_BOX.cz - (b[1] + b[3]) / 2, h: 0 });
+  R.town = seed;
+  return R;
+}

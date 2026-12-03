@@ -11,7 +11,7 @@ import type { CareerState } from "../types";
 import { cloneLife, lifeOf } from "../life/director";
 import { grantUnlocks } from "../life/unlocks";
 import { markShown, mapInputs, syncMap } from "../life/mapMissions";
-import { buildRoute, DRIVE_IN, at } from "../drive3d/route";
+import { routeForTown, at } from "../drive3d/route";
 import { makeFog } from "./fog";
 import { moveShown, syncTowns, withFog, currentTown } from "./towns";
 
@@ -22,7 +22,7 @@ export const TEST_OLD_CLUBS = ["Doncaster Rovers", "Middlesbrough"];
 export function drove(c: CareerState, metres: number, more: [number, number][] = []): CareerState {
   const t = currentTown(c);
   const fog = makeFog(t.fog);
-  const R = buildRoute(DRIVE_IN);
+  const R = routeForTown(t.seed);
   for (let s = 0; s <= Math.min(R.length, metres); s += 15) { const p = at(R, s); fog.reveal(p.x, p.z); }
   for (const [x, z] of more) fog.reveal(x, z);
   return withFog(c, t.id, fog.rec());

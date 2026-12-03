@@ -60,7 +60,8 @@ function Drive3DTest() {
   // ?career=1: the career's own drive screen with a made-up career (./CareerDrive.tsx), start to finish
   if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : params.get("leg") === "compound" ? "compound" : "in"}
     flags={{ open: params.get("open"), mission: params.get("mission"), seen: params.get("seen") === "1", expire: params.get("expire") === "1", at: params.get("at"), map: params.get("map") === "1",
-      move: params.get("move") === "1", towns: Number(params.get("towns")) || undefined, fog: params.get("fog") === "0" ? false : undefined }} />;
+      move: params.get("move") === "1", towns: Number(params.get("towns")) || undefined, fog: params.get("fog") === "0" ? false : undefined, q: parseQuality3d(params.get("q")) ?? undefined,
+      upkeep: params.get("upkeep") ? Number(params.get("upkeep")) : undefined, club: params.get("club") ?? undefined }} />;
   return <Drive3DTestBody />;
 }
 
@@ -100,6 +101,8 @@ function Drive3DTestBody() {
       neighbourhood: params.get("nb") !== "0",
       area: (AREA_TYPE_IDS as string[]).includes(params.get("area") ?? "") ? params.get("area") as AreaTypeId : undefined,
       mapSeed: params.get("mapseed") ? Number(params.get("mapseed")) : undefined,
+      // TOWNS v2: ?upkeep=0..4 how well kept the streets are (lib/star/drive3d/upkeep.ts; 2 = as before)
+      upkeep: params.get("upkeep") ? Number(params.get("upkeep")) : undefined,
       film: params.get("film") === "1",
       // the film: hold down the street, overtake the learner, answer the call, the fork
       script: demo ? { hold: [[3, 9], [17, 24]], answer: [13.2, "yes"], fork: [2, "casino"], event: [1.6, "yes"] } : undefined,

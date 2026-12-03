@@ -239,7 +239,7 @@ Harry, 3 Dec: a transfer is *"a real move"*: a new town, *"greyed till you drive
 
 ### The rules
 
-1. **The town belongs to the club**, not the division. A promotion or relegation changes only the "upkeep" number (nothing draws it yet).
+1. **The town belongs to the club**, not the division. A promotion or relegation changes only the "upkeep" number (drawn since towns v2: section 12).
 2. **A transfer is a move.** The next drive opens with moving day. The new town has its own layout (a new seed) and its own invented name.
 3. **Only your house and the training ground are known** in a new town. Every other place is a grey "?" pin. Streets you have not seen are faint grey lines.
 4. **About 60 m round you is seen** as you pass, by car, on foot or by bike. The mini-map plays a short bright ring where the grey lifts. A place you pass is "found": its "?" turns into its picture with a flash. What you have seen is saved.
@@ -269,3 +269,47 @@ Harry, 3 Dec: a transfer is *"a real move"*: a new town, *"greyed till you drive
 4. **In an old town**, your house, the high street and the casino only say "just visiting". The old compound has no team-mates.
 5. If the "transition clips" setting is on, moving day may play under the clip. [reasoned, not seen]
 6. Nobody has seen any of it on a phone.
+
+## 12. Towns v2: richer clubs, own roads (3 Dec 2026)
+
+Harry: *"maybe naturally the area starts improving if your club becomes richer (would be a nice way to show progression)"* and *"just a randomised layout and a re-skin to match the club you're at"*.
+
+**Key point.** Each town now has its own main road, and its streets show 4 steps of upkeep. The upkeep rises when your club plays above its usual level.
+
+### The upkeep steps (`lib/star/drive3d/upkeep.ts`)
+
+The career's upkeep 0..4 (`upkeepLevel`, forCareer.ts: 2 + how far the club plays above its usual division) gives 4 steps. Step 4 looks like step 3.
+
+| Step | Road | Lamps and street | House and shop fronts | Green |
+|---|---|---|---|---|
+| 0 Run down | 12 potholes, 14 patches per 100 m, cracks, no kerbs | Rusty, leaning, dark lamps; litter; a dumped mattress, sofa or fridge | Every 3rd house boarded; to-let boards; shops in plywood | Gappy hedges, muddy verges |
+| 1 Tired | Some potholes and patches | Old lamps; some litter; bins with bags | Some boards; shutters | Hedges thinner |
+| 2 Kept | As before towns v2 | Plain lamps | A rare to-let board; some awnings | As before |
+| 3 Smart | Dark fresh tarmac, clean kerbs | Black heritage lamps with flower baskets; benches, planters, street trees | Painted doors, window boxes; awnings and planters | Trimmed |
+
+Parked cars go from older to newer. Your own house has a door and a flag in the club's colours. All pieces are boxes and decals on the house look (`withGrime`, `houseGround`): no new files, no new lights.
+
+### Own roads (`lib/star/drive3d/route.ts` `routeForTown`)
+
+1. The town's seed sets the street length (70 to 98 m), the roundabout (straight over, or a right exit), the link and the lane's three bends.
+2. Each road is centred in the fog grid. 997 of 997 seeds fit with 60 m to spare; 5 fall back to the old road.
+3. The seed also sets which roundabout arm the stadium and the casino are on, and which kerb the high street is on.
+4. The brick colour of the houses changes per town. The training ground already wore the club's colours.
+5. Test: `tests/star/townRoads.mts` (3 clubs, 3 different road nets, each joined up; the car drives home → high street → casino → home → stadium). `tests/star/upkeep.mts` (each step has no more wear than the one below).
+
+### The full map showed flat (job 3): a test-page quirk, not a bug
+
+The career drive used the device's own 3D quality. On the shot machine (no graphics card) that is Low, and on Low the full map is the flat map by design. With Medium the 3D board shows. Fix: the test page now passes `?q=` through. [seen]
+
+### Pictures (`docs/plans/towns-v2/`)
+
+`upkeep-street-0123` and `upkeep-highstreet-0123` (the same place at steps 0 to 3), `upkeep-street-0`/`-3`, `layouts-fullmap-3-towns` (Arsenal, Doncaster Rovers, Crystal Palace), `layouts-minimap-3-towns`, `fullmap-3d`. Made by `node scripts/drive3d/towns-shots.mjs --only upkeep,layouts`.
+
+### Weak
+
+1. Steps 1 and 2 look close; step 0 and step 3 are clearly different. [seen]
+2. The road can only be made darker, not more faded: step 0's road colour is close to step 2's. [measured: 108 vs 113 grey]
+3. On the test page every club plays in the Premier League, so a small club (Doncaster) shows a high upkeep. [reasoned]
+4. Moving day shows the 3D board even on Low. [reasoned]
+5. The side streets and buildings still come from the area type; only the main road, the places' sides and the brick are seeded.
+6. Nobody has seen it on a phone.

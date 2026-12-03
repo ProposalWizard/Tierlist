@@ -34,6 +34,7 @@ import { buildFoot, type Foot, type FootUi, type FootMark, type FootMode } from 
 import { newDrive, stepDrive, stepCallOnly, answerCall, answerEvent, chooseFork, skipDrive, cycleCam, liveCam, INTRO_S, STEP, type DriveSession, type DriveScript, type ForkChoice, type DriveCam } from "./drive";
 import { DRIVE_CARS, carFile, toLinear, type DriveCarId } from "./cars";
 import { rigCar } from "./rig";
+import { UPKEEP, upkeepStep, upkeepRand, dressStreets, lampPost, type PropBox, type ShopFront } from "./upkeep";
 import type { SteerMode } from "./car";
 import type { CallMemory } from "./calls";
 import { createDriveSound, driveFrame } from "./sound";
@@ -68,8 +69,12 @@ export interface DriveSceneOptions {
   neighbourhood?: boolean;
   /** Which area type the map is cut from (by the club: neighbourhood/areaTypes.ts areaTypeFor). */
   area?: AreaTypeId;
-  /** The map's layout seed (mirrors districts, moves the country one). */
+  /** The map's layout seed (mirrors districts, moves the country one). Free driving: also the town's own main road (./route.ts townPieces). */
   mapSeed?: number;
+  /**
+   * TOWNS v2: how well kept the streets are (../neighbourhood/forCareer.ts upkeepLevel, 0..4; 2 = as the club is
+   * listed). Drawn in four steps (./upkeep.ts). Absent: 2. */
+  upkeep?: number;
   /**
    * FREE DRIVING (3 Dec 2026; ./freeRoads.ts, ./freeCar.ts, ./mapPlaces.ts): you steer, on every street of the map.
    * The scene is the drive IN's (pass leg "in"); no traffic and no roadside event; the call on the dash still rings.
@@ -251,10 +256,17 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     leg: opts.leg, tier, seed: opts.seed ?? 7, mode: opts.mode, spec: { wheelR: 0.42, wheelbase: 2.6 },
     call: opts.call, names: { mate: opts.names.mate, car: opts.names.car, club: opts.names.club },
     handover: opts.leg === "in", event: opts.event, carId: opts.car, wage: opts.wage,
+    // free driving in a town: the town's own main road (towns v2); the guided drive keeps the one fixed road
+    town: opts.free && opts.mapSeed != null ? opts.mapSeed : undefined,
   });
   S.script = opts.script;
   const R: Route = S.route;
   const FREE = opts.free ?? null;
+  // TOWNS v2: how well kept the streets are (./upkeep.ts), in four steps; the town's own brick (its re-skin)
+  const UPS = upkeepStep(opts.upkeep);
+  const LOOK = UPKEEP[UPS];
+  const BRICKS = ["#9a5138", "#a86a4a", "#7e4a3a", "#b08560", "#8c5a48", "#a2583f"];
+  const brick = opts.mapSeed != null && FREE ? BRICKS[opts.mapSeed % BRICKS.length] : BRICKS[0];
   if (FREE) { S.traffic = []; S.event = null; S.eventS = -1; S.eventState = "over"; S.phase = "drive"; }
 
   // ── the neighbourhood (lib/star/neighbourhood): the world map along the road. Always laid along the drive IN,
@@ -328,7 +340,11 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   // ── the road: one ribbon (asphalt with lines), the roundabout ring, the arms ──
   const roadCv = asphaltCanvas();
   const roadT = tex(roadCv); roadT.wrapT = THREE.RepeatWrapping;
-  const roadM = new THREE.MeshStandardMaterial({ map: roadT, roughness: 0.92, color: "#ffffff" });
+  const roadM = new THREE.MeshStandardMaterial({ map: roadT, roughness: 0.92, color: LOOK.roadTint });
+  // the house look's world-space grime over the tarmac and the pavements: heavy on a run-down street, light on a smart one
+  const houseMats = await import("../houseLook/materials").catch(() => null);
+  dead();
+  houseMats?.withGrime(THREE, roadM, { k: LOOK.roadGrime, wet: 0.5 }, tier !== "low");
   const roadGs: any[] = [];
   // the roundabout and the car park are plain asphalt (u from the clean column); streets and lanes have lines
   // the drive in: the road runs straight on past the compound's way in (the drive hands over before it)
@@ -346,8 +362,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     setUv(ring, 0.04, 0.5);
     roadGs.push(ring);
     // the other two arms (left and right), so it reads as a real junction
-    for (const a of [Math.PI / 2, -Math.PI / 2]) {
-      const h = at(R, R.pts.find((p) => p.kind === "roundabout")!.s).h + a;
+    for (const h of R.arms) {
       const arm = new THREE.PlaneGeometry(ROAD_HALF * 2, 40); arm.rotateX(-Math.PI / 2);
       arm.translate(0, 0.003, I.ringOuter + 18); arm.rotateY(h); arm.translate(I.x, 0, I.z);
       setUv(arm, 0.5, 0.5, true);
@@ -359,7 +374,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   scene.add(roadMesh);
 
   // ── pavements and kerbs (street), verges (lane): one draw ──
-  const paveM = new THREE.MeshStandardMaterial({ color: "#b9b4aa", roughness: 0.95 });
+  const paveM = new THREE.MeshStandardMaterial({ color: LOOK.paveTint, roughness: 0.95 });
+  houseMats?.withGrime(THREE, paveM, { k: LOOK.paveGrime, wet: 0.35 }, false);
   const paveGs: any[] = [];
   for (const [a, b] of spans(R, (k) => k === "street")) {
     openPieces(a, b, ROAD_HALF + 1.1, (s0, s1) => paveGs.push(ribbon(THREE, R, s0, s1, ROAD_HALF, ROAD_HALF + 2.2, 0.12)));
@@ -375,24 +391,28 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
 
   // ── props in plain colours (lamp posts, walls, fences, the gate, the signpost): one draw, vertex colours ──
   const propGs: any[] = [];
-  const propBox = (w: number, h: number, d: number, x: number, y: number, z: number, ry: number, col: string) => {
-    const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, y, z);
+  const propBox: PropBox = (w, h, d, x, y, z, ry, col, tilt) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    if (tilt?.x) g.rotateX(tilt.x);
+    if (tilt?.z) g.rotateZ(tilt.z);
+    g.rotateY(ry); g.translate(x, y, z);
     paint(THREE, g, col); propGs.push(stripUv(g.toNonIndexed()));
   };
 
   // ── houses (your street): brick walls with windows (one picture), slate roofs ──
   /** x, z, turn of each: the map draws them too */
   const mapHouses: number[] = [];
-  const wallCv = houseCanvas();
+  const wallCv = houseCanvas(brick);
   const wallT = tex(wallCv);
   const wallM = new THREE.MeshStandardMaterial({ map: wallT, roughness: 0.9 });
   const roofT = tex(slateCanvas(), [3, 2]);
   const roofM = new THREE.MeshStandardMaterial({ map: roofT, roughness: 0.85, color: "#8d8f96" });
   const wallGs: any[] = [], roofGs: any[] = [];
   const hedgeT = tex(hedgeCanvas(), [1, 1]); hedgeT.wrapS = hedgeT.wrapT = THREE.RepeatWrapping;
-  const hedgeM = new THREE.MeshStandardMaterial({ map: hedgeT, roughness: 1, color: "#c9dcb0" });
+  const hedgeM = new THREE.MeshStandardMaterial({ map: hedgeT, roughness: 1, color: LOOK.hedgeTint });
   const hedgeGs: any[] = [];
   const streetSpans = spans(R, (k) => k === "street");
+  const lampRnd = upkeepRand((opts.mapSeed ?? 1) * 17 + UPS);
   /** Free driving, on foot: every thing you cannot walk through (./walkGround.ts), and your street's pavements. */
   const solids: Solid[] = [];
   const pavements: [number, number][][] = [];
@@ -414,18 +434,17 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
         for (const off of [-3.6, 3.6]) {
           const q = offsetAt(R, s + off, side * (ROAD_HALF + 2.2 + 0.4));
           if (FREE && mouthNear(q.x, q.z, 2.6)) continue;
-          hedgeGs.push(hedgeBox(THREE, 4.8, 0.95, 0.6, q.x, q.z, q.h));
+          hedgeGs.push(hedgeBox(THREE, 4.8, LOOK.frontHedge + (UPS === 0 ? (lampRnd() - 0.3) * 0.35 : 0), 0.6 + (UPS === 0 ? 0.25 : 0), q.x, q.z, q.h));
           solids.push(boxSolid(q.x, q.z, 0.3, 2.4, q.h));
         }
         void hp;
         // a lamp post every other house, on the kerb
         if (Math.round(s / 12.5) % 2 === 0 && !nbRoad(offsetAt(R, s + 6, side * (ROAD_HALF + 0.5)).x, offsetAt(R, s + 6, side * (ROAD_HALF + 0.5)).z, 1.5)) {
           const lp = offsetAt(R, s + 6, side * (ROAD_HALF + 0.5));
-          propBox(0.12, 5.2, 0.12, lp.x, 2.6, lp.z, lp.h, "#4a4f55");
           solids.push({ k: "circle", x: lp.x, z: lp.z, r: 0.1 });
           const arm = offsetAt(R, s + 6, side * (ROAD_HALF + 0.05));
-          propBox(0.9, 0.1, 0.12, arm.x, 5.15, arm.z, lp.h + Math.PI / 2, "#4a4f55");
-          propBox(0.42, 0.12, 0.2, arm.x - Math.cos(lp.h) * side * 0.3, 5.07, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, "#f3efd8");
+          // as well kept as the street (./upkeep.ts): rusty, dark or leaning on a run-down one, new heritage posts on a smart one
+          lampPost(propBox, UPS, lampRnd, lp, arm, side);
         }
       }
     }
@@ -445,12 +464,55 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       while (s < b) {
         const e = Math.min(b, s + 22 + ((s * 13) % 9));
         // the high street has pavements and shopfronts, not hedges
-        if (nbZone(s) !== "centre" && nbZone(e) !== "centre") openPieces(s, e, side * (ROAD_HALF + 1.4), (s0, s1) => { hedgeGs.push(hedgeRibbon(THREE, R, s0, s1, side * (ROAD_HALF + 1.4), 1.7, 1.1)); if (FREE) for (let q = s0; q < s1 - 1e-6; q += 3) { const A = offsetAt(R, q, side * (ROAD_HALF + 1.4)), B = offsetAt(R, Math.min(s1, q + 3), side * (ROAD_HALF + 1.4)); solids.push({ k: "seg", ax: A.x, az: A.z, bx: B.x, bz: B.z, half: 0.55 }); } });
+        if (nbZone(s) !== "centre" && nbZone(e) !== "centre") openPieces(s, e, side * (ROAD_HALF + 1.4), (s0, s1) => { hedgeGs.push(hedgeRibbon(THREE, R, s0, s1, side * (ROAD_HALF + 1.4), LOOK.laneHedge, 1.1 + (UPS === 0 ? 0.3 : 0))); if (FREE) for (let q = s0; q < s1 - 1e-6; q += 3) { const A = offsetAt(R, q, side * (ROAD_HALF + 1.4)), B = offsetAt(R, Math.min(s1, q + 3), side * (ROAD_HALF + 1.4)); solids.push({ k: "seg", ax: A.x, az: A.z, bx: B.x, bz: B.z, half: 0.55 }); } });
         s = e + 4;
       }
     }
   }
   scene.add(new THREE.Mesh(merge(wallGs), wallM), new THREE.Mesh(merge(roofGs), roofM), new THREE.Mesh(merge(hedgeGs.map(fixUv)), hedgeM));
+
+  // ── how well kept the streets are (./upkeep.ts): the road's holes and patches, kerbs, litter, street furniture,
+  //    boarded or painted fronts, the shops' awnings. Marks and kerb stones in the house look's ground kit (one or
+  //    two draws), the rest in the props' one draw ──
+  const upBushes: number[] = [], upTrees: number[] = [];
+  {
+    let kit: import("../houseLook/ground").GroundKit | null = null;
+    try {
+      const [{ houseGround }, mats] = await Promise.all([import("../houseLook/ground"), houseMats ? houseMats.loadHouseMaterials(THREE, { area: "drive", tier, anisotropy: prof.anisotropy ?? 4 }) : Promise.resolve(null)]);
+      dead();
+      if (mats) kit = houseGround(THREE, scene, { area: "drive", tier, mats, seed: opts.mapSeed ?? 1 });
+    } catch (e) { if (opts.isDead?.()) throw e; console.warn("drive: upkeep ground left out", e); }
+    // the high street's shop fronts (the map's buildings that face the drive's road in the town centre)
+    const shops: ShopFront[] = [];
+    if (nbL && !nbF) {
+      const centre = R.pts.filter((p, i) => i % 2 === 0 && nbL!.zoneAt(p.s) === "centre");
+      for (const b of nbL.zones.centre.bldg) {
+        if (!b.near || b.ring.length < 6 || shops.length >= 28) continue;
+        let best = Infinity, bi = -1, bp: (typeof centre)[number] | null = null;
+        const n = b.ring.length / 2;
+        for (let k = 0; k < n; k++) {
+          const ax = b.ring[k * 2], az = b.ring[k * 2 + 1], bx = b.ring[((k + 1) % n) * 2], bz = b.ring[((k + 1) % n) * 2 + 1];
+          if (Math.hypot(bx - ax, bz - az) < 3.5) continue;
+          const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+          for (const p of centre) { const d = Math.hypot(p.x - mx, p.z - mz); if (d < best) { best = d; bi = k; bp = p; } }
+        }
+        if (bi < 0 || !bp || best > 16) continue;
+        const ax = b.ring[bi * 2], az = b.ring[bi * 2 + 1], bx = b.ring[((bi + 1) % n) * 2], bz = b.ring[((bi + 1) % n) * 2 + 1];
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+        // out of the wall, toward the road
+        let out = Math.atan2(bz - az, -(bx - ax));
+        if (Math.sin(out) * (bp.x - mx) + Math.cos(out) * (bp.z - mz) < 0) out += Math.PI;
+        shops.push({ x: mx, z: mz, out, w: Math.hypot(bx - ax, bz - az) });
+      }
+    }
+    dressStreets({
+      R, step: UPS, seed: opts.mapSeed ?? 1, low: tier === "low", box: propBox, kit, solids: FREE ? solids : null,
+      street: streetSpans, lane: laneSpans, mouth: (x, z, r) => mouthNear(x, z, r) || nbRoad(x, z, r * 0.6),
+      houses: mapHouses, homeAt: opts.leg === "in" && mapHouses.length ? { x: mapHouses[0], z: mapHouses[1] } : null,
+      shops, kit3: FREE ? opts.kit : undefined, bushes: upBushes, trees: upTrees,
+    });
+    kit?.done();
+  }
 
   // ── trees and bushes: the textured card trees (garden3d/cardTrees.ts), all in one draw ──
   const atlas = await loadCardAtlas(THREE, renderer).catch(() => null);
@@ -475,9 +537,12 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       for (let s = a + 4; s < b; s += tier === "low" ? 15 : 10) {
         const inTown = nbZone(s) === "centre";
         for (const side of [1, -1]) if (rnd() < 0.72) { const a2 = rnd(), b2 = rnd(), c2 = rnd(), d2 = rnd(); if (!inTown) treeAt(s + a2 * 5, side * (ROAD_HALF + 4.5 + b2 * 9), 7 + c2 * 6, d2 < 0.15); }
-        if (tier !== "low" && rnd() < 0.5 && !inTown) { const p = offsetAt(R, s, (rnd() < 0.5 ? 1 : -1) * (ROAD_HALF + 2.6)); addCardBush(THREE, bin, { x: p.x, z: p.z, s: 1.3 + rnd(), seed: Math.floor(rnd() * 1e6), lod: lod as 0 | 1 | 2 }); }
+        if (tier !== "low" && rnd() < LOOK.laneBush && !inTown) { const p = offsetAt(R, s, (rnd() < 0.5 ? 1 : -1) * (ROAD_HALF + 2.6)); addCardBush(THREE, bin, { x: p.x, z: p.z, s: 1.3 + rnd(), seed: Math.floor(rnd() * 1e6), lod: lod as 0 | 1 | 2 }); }
       }
     }
+    // the street trees and the planters' bushes of a smart street (./upkeep.ts)
+    for (let i = 0; i < upTrees.length; i += 3) { const from = bin.p.length / 9; addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine: false, seed: 300 + i, lod: lod as 0 | 1 | 2 }); placeCardsSince(bin, from, upTrees[i], 0, upTrees[i + 1], upTrees[i + 2] / 1.3, i); }
+    for (let i = 0; i < upBushes.length; i += 3) addCardBush(THREE, bin, { x: upBushes[i], z: upBushes[i + 1], s: upBushes[i + 2], seed: 500 + i, lod: lod as 0 | 1 | 2 });
     // the roundabout island: a tree and bushes
     { const I = R.island; const from = bin.p.length / 9; addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine: false, seed: 77, lod: lod as 0 | 1 | 2 }); placeCardsSince(bin, from, I.x, 0, I.z, 8 / 1.3, 0); for (let i = 0; i < 6; i++) addCardBush(THREE, bin, { x: I.x + Math.cos(i) * 5, z: I.z + Math.sin(i) * 5, s: 1.4, seed: 90 + i, lod: lod as 0 | 1 | 2 }); }
     // cut into 70 m squares, one draw each, so only the squares in view are drawn (the whole route is
@@ -507,12 +572,13 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   // parked cars in your street (the light copies, as they are; one draw each)
   if (opts.leg === "in") {
     // on the neighbours' drives, nose to the house (the road stays clear for you and the traffic)
-    const plan: [number, number, string][] = [[18.5, -1, "family"], [43.5, 1, "suv"], [68.5, -1, "classic"]];
-    for (const [s, side, id] of plan.slice(0, tier === "low" ? 2 : 3)) {
+    // older cars on a run-down street, newer ones on a smart one (./upkeep.ts)
+    const plan: [number, number, string][] = [[18.5, -1, LOOK.parked[0]], [43.5, 1, LOOK.parked[1]], [68.5, -1, LOOK.parked[2]]];
+    plan.slice(0, tier === "low" ? 2 : 3).forEach(([s, side, id], k) => {
       const p = offsetAt(R, s, side * (ROAD_HALF + 2.2 + 2.7));
-      parkedFiles.push({ file: `/star/home3d/car-${id}-lod.glb`, x: p.x, z: p.z, ry: p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2), from: DRIVE_CARS[id as DriveCarId].paint });
+      parkedFiles.push({ file: `/star/home3d/car-${id}-lod.glb`, x: p.x, z: p.z, ry: p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2), from: DRIVE_CARS[id as DriveCarId].paint, paint: LOOK.paint[k] || undefined });
       solids.push(boxSolid(p.x, p.z, 0.95, 2.2, p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2)));
-    }
+    });
   }
   scene.add(new THREE.Mesh(merge(propGs), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })));
 
@@ -1041,10 +1107,10 @@ function asphaltCanvas(): HTMLCanvasElement {
 }
 
 /** One house's walls: the front (brick, two windows up, a window and a door down) on the left half, plain brick on the right. */
-function houseCanvas(): HTMLCanvasElement {
+function houseCanvas(brickCol = "#9a5138"): HTMLCanvasElement {
   const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
   const g = c.getContext("2d")!;
-  const b = brickCanvas("#9a5138");
+  const b = brickCanvas(brickCol);
   for (let x = 0; x < 1024; x += b.width) for (let y = 0; y < 512; y += b.height) g.drawImage(b, x, y);
   const win = (x: number, y: number, w: number, h: number) => {
     g.fillStyle = "#efece4"; g.fillRect(x - 6, y - 6, w + 12, h + 12);
