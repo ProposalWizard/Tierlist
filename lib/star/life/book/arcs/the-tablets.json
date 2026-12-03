@@ -33,7 +33,7 @@
    "where": [
     "age>=24"
    ],
-   "order": "random"
+   "order": "bond-desc"
   },
   {
    "slot": "physio",
@@ -104,7 +104,8 @@
          "id": "no",
          "label": "\"No chance.\"",
          "tone": "brave",
-         "end": "no"
+         "end": "no",
+         "told": "no-chance"
         },
         {
          "id": "what",
@@ -116,7 +117,8 @@
          "id": "physio",
          "label": "\"I'll ask {physio.short} about them.\"",
          "tone": "calm",
-         "end": "physio"
+         "end": "physio",
+         "told": "ask-physio"
         },
         {
          "id": "quiet",
@@ -142,7 +144,8 @@
          "id": "no",
          "label": "\"I'll do it the slow way.\"",
          "tone": "brave",
-         "end": "no"
+         "end": "no",
+         "told": "slow-way"
         }
        ]
       }
@@ -221,6 +224,10 @@
          "set": {
           "path": "took"
          }
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "pil-1-offer"
         }
        }
       ]
@@ -235,7 +242,7 @@
       "where": [
        "age>=24"
       ],
-      "order": "random"
+      "order": "bond-desc"
      },
      {
       "slot": "physio",
@@ -282,7 +289,10 @@
       "c1": {
        "who": "mate",
        "say": [
-        "{mate.name} is on crutches. \"Torn. Twelve weeks. The doc reckons the tablets hid it. I didn't feel it go till it went.\""
+        "{mate.name} is on crutches. \"Torn. Twelve weeks. The doc reckons the tablets hid it. I didn't feel it go till it went.\"",
+        "{if told(no-chance)}\"No chance, you said. I should've listened.\"{/if}",
+        "{if told(slow-way)}\"The slow way, you said. You were right.\"{/if}",
+        "{if told(ask-physio)}\"You were going to ask {physio.short}. I wish you had.\"{/if}"
        ],
        "replies": [
         {
@@ -454,7 +464,7 @@
       "where": [
        "age>=24"
       ],
-      "order": "random"
+      "order": "bond-desc"
      },
      {
       "slot": "physio",
@@ -552,6 +562,10 @@
           40,
           60
          ]
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "pil-1-offer"
         }
        }
       ]
@@ -621,6 +635,44 @@
           40,
           60
          ]
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "pil-1-offer"
+        }
+       }
+      ]
+     },
+     {
+      "id": "note",
+      "label": "Show the testers {physio.short}'s note from last season.",
+      "tone": "calm",
+      "requires": [
+       "arc.mid=='truth'"
+      ],
+      "outcomes": [
+       {
+        "text": "It's all on file from the day you told her. The letter still comes: a warning, no ban. {physio.short} pins it to her board.",
+        "effects": {
+         "reputation": -1
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 2,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-letter-from-testing",
+         "set": {
+          "ended": "the-letter-from-testing"
+         },
+         "next": "pil-3-academy",
+         "afterWeeks": [
+          40,
+          60
+         ]
         }
        }
       ]
@@ -638,7 +690,7 @@
       "where": [
        "age>=24"
       ],
-      "order": "random"
+      "order": "bond-desc"
      }
     ]
    },
@@ -740,6 +792,10 @@
         ],
         "arc": {
          "end": "the-letter-from-testing"
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "pil-1-offer"
         }
        }
       ]
@@ -786,7 +842,37 @@
         "arc": {
          "end": "the-letter-from-testing"
         },
-        "snub": "physio"
+        "snub": "physio",
+        "harm": {
+         "kind": "scandal",
+         "clue": "pil-1-offer"
+        }
+       }
+      ]
+     },
+     {
+      "id": "own",
+      "label": "Tell them the truth: you took them.",
+      "tone": "calm",
+      "requires": [
+       "arc.path=='took'"
+      ],
+      "outcomes": [
+       {
+        "text": "You tell them about the brown bottle, the week you saved and the year it cost. Nobody's on their phone. {physio.short} nods at you from the back.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "physio",
+          "bond": 3,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-letter-from-testing"
+        }
        }
       ]
      }
@@ -799,7 +885,7 @@
       "where": [
        "age>=24"
       ],
-      "order": "random"
+      "order": "bond-desc"
      },
      {
       "slot": "physio",

@@ -33,6 +33,7 @@ import { whereAt } from "../life/houseRoutines";
 import type { HouseVisit } from "../life/dayPlan";
 import { houseTalk } from "../life/houseTalk";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { holdProp } from "./handProps";
 
 /** How many team-mates are round, by home. */
 export const GUESTS_BY_TIER: Record<HomeTier, number> = { starter: 1, flat: 1, penthouse: 2, house: 2, villa: 3, estate: 4 };
@@ -179,6 +180,10 @@ export async function startLife(o: LifeOptions): Promise<HouseLife> {
     const hand = n.person.bones.RightHand;
     if (n.prop) { n.prop.parent?.remove(n.prop); n.prop = null; }
     if (!what || !hand) return;
+    // in the palm by the body's measured grip (world3d/handProps.ts); the old guessed spot on the hand bone only
+    // for a body with no grip measured
+    const held = holdProp(THREE, n.person, what);
+    if (held) { n.prop = held; return; }
     const c = new THREE.Mesh(propG[what], propM[what]);
     c.scale.setScalar(1 / n.person.unit);
     c.position.set(0, 0.07 / n.person.unit, 0.03 / n.person.unit);

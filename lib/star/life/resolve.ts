@@ -19,6 +19,7 @@ import { lifeWeek, meet, moveTeamFromPerson, nudge, personInfo, remember, tidy }
 import { PEOPLE_CAP } from "./types";
 import { fillLine, tagWords } from "./text";
 import { noteVoice, type Remembered } from "./decision";
+import { callbackPayoffs, isMarked, lineHits, logMarks, memHits, toPayoffs, type Payoff } from "./marks";
 
 export interface LifeChange {
   kind: "bar" | "money" | "energy" | "person" | "memory" | "item" | "team-rule" | "later";
@@ -34,6 +35,8 @@ export interface ChoiceResult {
   minigame?: "won" | "lost";
   /** Every memory this answer really wrote (the "will remember that" notice reads only this). */
   remembered: Remembered[];
+  /** Job V: memories that changed this outcome (its condition or a line in it): "Den remembered: …". */
+  payoffs: Payoff[];
 }
 
 const clampInt = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, n));
@@ -111,15 +114,15 @@ export function chooseOption(c0: CareerState, live: LiveEvent, choiceId: string,
   }
   const remembered: Remembered[] = [];
   for (const r of outcome.remember ?? []) {
-    if (r.slot === "squad") { life.squad = remember(life.squad, r.tag, now, r.strength); changes.push({ kind: "memory", label: `The squad will remember: ${tagWords(r.tag)}` }); remembered.push({ slot: "squad", who: "The squad", tag: r.tag }); continue; }
-    if (r.slot === "you") { life.self = remember(life.self, r.tag, now, r.strength); changes.push({ kind: "memory", label: `Word gets around: ${tagWords(r.tag)}` }); remembered.push({ slot: "you", who: "", tag: r.tag }); continue; }
+    if (r.slot === "squad") { life.squad = remember(life.squad, r.tag, now, r.strength); changes.push({ kind: "memory", label: `The squad will remember: ${tagWords(r.tag)}` }); remembered.push({ slot: "squad", who: "The squad", tag: r.tag, pid: "squad", strength: r.strength, marked: isMarked(r) && (!!opts.v2 || r.mark === true) }); continue; }
+    if (r.slot === "you") { life.self = remember(life.self, r.tag, now, r.strength); changes.push({ kind: "memory", label: `Word gets around: ${tagWords(r.tag)}` }); remembered.push({ slot: "you", who: "", tag: r.tag, pid: "you", strength: r.strength, marked: isMarked(r) && (!!opts.v2 || r.mark === true) }); continue; }
     const id = live.cast[r.slot];
     if (!id || id.startsWith("oneoff:")) continue;
     const p = meet(life, id, now);
     p.m = remember(p.m, r.tag, now, r.strength);
     const who = personInfo(c0, id)?.short ?? "Someone";
     changes.push({ kind: "memory", label: `${who} will remember: ${tagWords(r.tag)}` });
-    remembered.push({ slot: r.slot, who, tag: r.tag });
+    remembered.push({ slot: r.slot, who, tag: r.tag, pid: id, strength: r.strength, marked: isMarked(r) && (!!opts.v2 || r.mark === true) });
   }
   noteVoice(life, c0.season, ch);
   if (outcome.followUp) {
@@ -163,6 +166,9 @@ export function chooseOption(c0: CareerState, live: LiveEvent, choiceId: string,
   c = { ...c, happiness: happinessOf(c), life };
 
   const text = fillLine(outcome.text, c0, live.cast, ctx);
+  // Job V: the memories this outcome turned on (read before this answer wrote anything).
+  const payoffs = toPayoffs(c0, live.cast, [...memHits(outcome.if, ctx), ...lineHits(outcome.text, ctx)]);
+  if (!opts.v2) logMarks(life, live.id, now, remembered.filter((r) => r.marked).map((r) => ({ pid: r.pid ?? "", tag: r.tag })), [...payoffs, ...callbackPayoffs(live)]);
   life.log = [...life.log, { w: now, e: live.id, c: ch.id, t: text.slice(0, 140) }].slice(-12);
-  return { career: c, text, changes, outcome, minigame: mini, remembered };
+  return { career: c, text, changes, outcome, minigame: mini, remembered, payoffs };
 }

@@ -193,13 +193,15 @@
          "label": "\"No cameras in your kitchen. Promise.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-mums-kitchen"
+         "promise": "p-mums-kitchen",
+         "told": "no-cameras"
         },
         {
          "id": "money",
          "label": "\"They'll pay you, Mum.\"",
          "tone": "confident",
-         "end": "yes"
+         "end": "yes",
+         "told": "theyll-pay-you"
         }
        ]
       }
@@ -246,6 +248,18 @@
           "path": "no"
          },
          "end": "said-no"
+        },
+        "book": {
+         "tag": "sent-the-crew-away",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "agent",
+          "line": "\"That crew you sent away did a lad at another club instead. He's on the bus stops now. Just saying, {you.short}.\""
+         }
         }
        }
       ]
@@ -562,7 +576,9 @@
       "m1": {
        "who": "mum",
        "say": [
-        "Your mum is at the front door in her apron with her arms folded. She looks at you, then the van, then you."
+        "Your mum is at the front door in her apron with her arms folded. She looks at you, then the van, then you.",
+        "{if told(no-cameras)}\"You promised me. No cameras in my kitchen.\"{/if}",
+        "{if told(theyll-pay-you)}\"They'll pay me, you said. Not for this they won't.\"{/if}"
        ],
        "replies": [
         {

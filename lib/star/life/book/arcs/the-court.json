@@ -159,13 +159,15 @@
          "goto": "c3",
          "var": {
           "plea": "guilty"
-         }
+         },
+         "told": "guilty-hair"
         },
         {
          "id": "brief",
          "label": "\"Not guilty. I want a brief.\"",
          "tone": "confident",
-         "goto": "c2"
+         "goto": "c2",
+         "told": "want-brief"
         },
         {
          "id": "refuse",
@@ -174,7 +176,8 @@
          "end": "contempt",
          "var": {
           "plea": "contempt"
-         }
+         },
+         "told": "not-paying"
         },
         {
          "id": "quiet",
@@ -225,13 +228,15 @@
          "promise": "p-stop",
          "var": {
           "stop": 1
-         }
+         },
+         "told": "be-there"
         },
         {
          "id": "no",
          "label": "\"Can't Friday, sorry.\"",
          "tone": "calm",
-         "end": "stop-no"
+         "end": "stop-no",
+         "told": "cant-friday"
         }
        ]
       }
@@ -616,7 +621,10 @@
     },
     "setup": [
      "A season on. {senior.short} is leaving, or near enough. Before the court sits he puts the plastic gavel in your hand. \"You're judge. Don't make it boring.\"",
-     "{legend.short} is in the doorway, taping his ring.{if mem(legend,'never-came-to-the-stop')} He doesn't come in.{/if}{if mem(legend,'waited-at-the-stop')} He winks.{/if}"
+     "{legend.short} is in the doorway, taping his ring.{if mem(legend,'never-came-to-the-stop')} He doesn't come in.{/if}{if mem(legend,'waited-at-the-stop')} He winks.{/if}",
+     "{if told(guilty-hair)}{senior.short} grins. \"You pleaded guilty to that bleach. You'll be fair.\"{/if}",
+     "{if told(want-brief)}{senior.short} grins. \"You wanted a brief, your first time. Now you're the judge.\"{/if}",
+     "{if told(not-paying)}{senior.short} grins. \"You wouldn't pay for your hair. Now you collect.\"{/if}"
     ],
     "choices": [
      {

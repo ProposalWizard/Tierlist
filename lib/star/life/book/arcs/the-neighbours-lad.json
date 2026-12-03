@@ -86,19 +86,22 @@
          "id": "trial",
          "label": "\"I'll ask the academy to have a look.\"",
          "tone": "kind",
-         "end": "trial"
+         "end": "trial",
+         "told": "ask-academy"
         },
         {
          "id": "watch",
          "label": "\"Let me watch him first.\"",
          "tone": "honest",
-         "goto": "n2"
+         "goto": "n2",
+         "told": "watch-first"
         },
         {
          "id": "no",
          "label": "\"I can't do that, sorry.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "cant"
         }
        ]
       },
@@ -232,7 +235,8 @@
      ]
     },
     "setup": [
-     "A season on. It's quiet over the fence tonight. {neighbour.short} is in her front garden. \"He's got a trial result,\" she says. Or: \"He's at college now,\" depending on how you look at it."
+     "A season on. It's quiet over the fence tonight. {neighbour.short} is in her front garden. \"He's got a trial result,\" she says. Or: \"He's at college now,\" depending on how you look at it.",
+     "{if told(ask-academy)}\"You said you'd ask the academy. You did.\"{/if}{if told(watch-first)}\"You wanted to watch him first. He knew you were there.\"{/if}{if told(cant)}\"You said you couldn't. I understood.\"{/if}"
     ],
     "choices": [
      {

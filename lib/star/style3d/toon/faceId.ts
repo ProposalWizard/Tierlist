@@ -50,6 +50,8 @@ export interface FaceId {
   socket: number;
   /** The lash line's weight 0.4 … 1.4; the line under the eye 0 … 1. */
   lash: number; underEye: number;
+  /** A woman's lashes (people/women.ts womanFace): the lash line swept up past the outer corner and thicker, 0 none … 1. Unset: 0. */
+  lashFlick?: number;
   irisName: IrisName;
   /** sRGB hex. */
   iris: string;

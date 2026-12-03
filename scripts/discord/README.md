@@ -32,3 +32,14 @@ lib/discord.ts). The "Join our Discord" buttons appear on the next deploy.
 
 Tested against a fake Discord only (scripts call order, permissions, one
 webhook, five welcome posts). Not yet run against the real API.
+
+## Slash commands: /link and /code (closed beta, 28 Nov 2026)
+
+`register-commands.mjs` registers them (done globally on 28 Nov 2026). They
+answer from `app/api/discord/interactions/route.ts`. After the site with that
+route is deployed, set the app's **Interactions Endpoint URL** in the Discord
+Developer Portal (Knowitball Helper → General Information) to
+`https://knowitball.co.uk/api/discord/interactions` and press Save (Discord
+pings it; it must already be live). Needs `DISCORD_LINK_SECRET` (any long
+random text) and `DISCORD_BOT_TOKEN` in Vercel; `DISCORD_PUBLIC_KEY` is
+optional (the app's key is built in).

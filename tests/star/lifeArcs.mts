@@ -325,6 +325,27 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
         return cc;
       };
       const facts = () => ({ lastRating: Math.round((5 + r() * 4) * 10) / 10, lastGoals: r() < 0.35 ? 1 : 0, lastWon: r() < 0.45, lastLost: r() < 0.35 });
+      // The season's shape (job J): a league table that moves, on its own dice so no other roll here
+      // changes. One career in four is strong, one weak, so season stories meet the top and the bottom.
+      const tr = mulberry32(777 + seed * 97 + arc.id.length * 3);
+      const winP = [0.75, 0.45, 0.12, 0.55][seed % 4];
+      const freshSeason = (cc: CareerState): CareerState => ({
+        ...cc,
+        league: cc.league.map((t) => ({ ...t, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0 })),
+        fixtures: (cc.fixtures ?? []).map((fx) => (fx.kind ? fx : { ...fx, played: false })),
+        seasonStats: { ...cc.seasonStats, goals: 0 },
+        squad: cc.squad.map((p) => ({ ...p, seasonGoals: Math.floor(tr() * 10) })),
+      });
+      const playWeek = (cc: CareerState, w: number, goals: number): CareerState => {
+        const x = tr();
+        const [us, them] = x < winP ? [2, 0] : x < winP + 0.2 ? [1, 1] : [0, 1];
+        const league = cc.league.map((t) => {
+          const [gf, ga] = t.name === cc.player.club ? [us, them] : (() => { const y = tr(); return y < 0.4 ? [2, 0] : y < 0.65 ? [1, 1] : [0, 1]; })();
+          return { ...t, played: t.played + 1, won: t.won + (gf > ga ? 1 : 0), drawn: t.drawn + (gf === ga ? 1 : 0), lost: t.lost + (gf < ga ? 1 : 0), goalsFor: t.goalsFor + gf, goalsAgainst: t.goalsAgainst + ga, points: t.points + (gf > ga ? 3 : gf === ga ? 1 : 0) };
+        });
+        const fixtures = (cc.fixtures ?? []).map((fx) => (!fx.kind && fx.week === w ? { ...fx, played: true, homeScore: fx.home ? us : them, awayScore: fx.home ? them : us } : fx));
+        return { ...cc, league, fixtures, seasonStats: { ...cc.seasonStats, goals: (cc.seasonStats?.goals ?? 0) + goals + (tr() < winP * 0.4 ? 1 : 0) } };
+      };
       let m = A.arcMoment(c, first as never, { rng: r, facts: facts(), force: arc.id });
       c = take(m.career, m);
       const start = c.season;
@@ -341,8 +362,10 @@ function careerFor(arc: { start?: { when?: string[] }; beats: unknown[] }): Care
           if (seed % 4 === 3 && season === start + 1) c = { ...c, player: { ...c.player, club: NATIONAL_LEAGUE_CLUBS[7] } };
         }
         c = { ...c, week, season, weekActions: 3, energy: 80 };
+        if (week === 1) c = freshSeason(c);
         const f = facts();
         for (const mo of moments) { m = A.arcMoment(c, mo, { rng: r, facts: f }); c = take(m.career, m); }
+        c = playWeek(c, week, f.lastGoals);
         c = note(A.endOfDay(c, r).career);
       }
       const run = A.arcsOf(c)[arc.id];

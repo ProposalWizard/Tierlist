@@ -86,7 +86,9 @@
      ]
     },
     "setup": [
-     "{rival.name} rings. He's finishing. \"Testimonial, last Sunday of May. Both lots of fans. Ten balls, me in goal, you against me one more time. Don't let me win.\""
+     "{rival.name} rings. He's finishing. \"Testimonial, last Sunday of May. Both lots of fans. Ten balls, me in goal, you against me one more time. Don't let me win.\"",
+     "{if mem(rival,'came-to-see-me-in-hospital')}Before he rings off: \"Bring grapes. You know the ones.\"{/if}",
+     "{if mem(rival,'squared-up-in-the-tunnel')}The last time you two were in a tunnel together, it took three stewards.{/if}"
     ],
     "talk": {
      "start": "a",
@@ -94,20 +96,26 @@
       "a": {
        "who": "rival",
        "say": [
-        "{reporter.short} has already got wind of it. \"OLD ENEMIES, ONE LAST TIME\" is the headline she wants."
+        "{reporter.short} has already got wind of it. \"OLD ENEMIES, ONE LAST TIME\" is the headline she wants.",
+        "{if told(arc-the-nemesis:next-time)}\"You always said next time. This is the last next time.\"{/if}",
+        "{if told(arc-the-nemesis:frame-it)}\"I've still got the eleven headers written down. You never framed it.\"{/if}",
+        "{if told(arc-the-new-signing:do-my-socks)}\"I'll iron your socks for it. Like at the lake.\"{/if}",
+        "{if told(arc-the-new-signing:having-the-window)}\"You can have the window end. You always wanted the window.\"{/if}"
        ],
        "replies": [
         {
          "id": "play",
          "label": "\"Get your gloves.\"",
          "tone": "confident",
-         "goto": "g"
+         "goto": "g",
+         "told": "get-your-gloves"
         },
         {
          "id": "no",
          "label": "\"I'm on holiday, mate.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "on-holiday"
         }
        ]
       },
@@ -340,7 +348,9 @@
      ]
     },
     "setup": [
-     "A season on. A parcel: his testimonial programme, signed."
+     "A season on. A parcel: his testimonial programme, signed.",
+     "{if told(get-your-gloves)}A note on top: \"You told me to get my gloves. They're framed.\"{/if}",
+     "{if told(on-holiday)}A note on top: \"Holiday, you said. Open it anyway.\"{/if}"
     ],
     "choices": [
      {
@@ -416,7 +426,19 @@
         "arc": {
          "end": "no-show"
         },
-        "cutscene": "cs-testimonial-walkout"
+        "cutscene": "cs-testimonial-walkout",
+        "book": {
+         "tag": "missed-his-testimonial",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "rival",
+          "line": "\"Found that programme in the loft. Rubbed the biro off your face. Pint if you're ever up this way.\""
+         }
+        }
        }
       ]
      },
@@ -493,7 +515,19 @@
         "arc": {
          "end": "no-show"
         },
-        "cutscene": "cs-drive-call"
+        "cutscene": "cs-drive-call",
+        "book": {
+         "tag": "missed-his-testimonial",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "rival",
+          "line": "\"Found that programme in the loft. Rubbed the biro off your face. Pint if you're ever up this way.\""
+         }
+        }
        }
       ]
      }

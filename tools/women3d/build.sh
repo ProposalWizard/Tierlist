@@ -9,6 +9,8 @@ node scripts/perf3d/shrink-models.mjs --tools=$GT star/women3d/toon-w1.glb star/
 mkdir -p public/star/women3d/hair
 for base in w1 w2 w3; do
   node tools/hair3d/dump_head.mjs public/star/women3d/toon-$base.glb $S/$base --tools=$GT > /dev/null
+  # a full build starts clean, so a retired style's old file never comes back
+  if [ $# -eq 0 ]; then rm -f $S/out/hair-$base-*.raw.glb; fi
   blender -b --python tools/women3d/build_hair_women.py -- $S/$base $S/out $base "$@" 2>&1 | grep -E "^(HEAD|HAIR)|Error|Traceback|line "
   for f in $S/out/hair-$base-*.raw.glb; do
     n=$(basename $f .raw.glb)

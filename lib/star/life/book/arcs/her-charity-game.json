@@ -85,20 +85,25 @@
       "a": {
        "who": "kidfan",
        "say": [
-        "\"Say yes before I tell them you already did.\""
+        "\"Say yes before I tell them you already did.\"",
+        "{if told(arc-her-coaching-badge:her-session)}\"You said we'd do my session, not yours. Same rules today.\"{/if}",
+        "{if told(arc-her-coaching-badge:best-drill)}\"You brought your best drill once. Leave it at home this time.\"{/if}",
+        "{if told(arc-her-coaching-badge:cant-thursdays)}\"You couldn't do Thursdays. This is a Sunday. I checked.\"{/if}"
        ],
        "replies": [
         {
          "id": "play",
          "label": "\"Get your gloves.\"",
          "tone": "confident",
-         "goto": "g"
+         "goto": "g",
+         "told": "get-gloves"
         },
         {
          "id": "watch",
          "label": "\"I'll come and watch, and buy the minibus.\"",
          "tone": "kind",
-         "end": "watch"
+         "end": "watch",
+         "told": "buy-minibus"
         }
        ]
       },
@@ -172,7 +177,8 @@
       "r-stop": {
        "who": "kidfan",
        "say": [
-        "You stop there and hand the ball back."
+        "You stop there and hand the ball back.",
+        "\"Mind that bank,\" she shouts. \"It's soaking. A dad went over on it last week.\""
        ],
        "replies": [
         {
@@ -180,6 +186,12 @@
          "label": "Walk off.",
          "tone": "calm",
          "end": "stop"
+        },
+        {
+         "id": "sit",
+         "label": "Sit on the girls' bench till it dries.",
+         "tone": "calm",
+         "end": "sit"
         }
        ]
       },
@@ -264,6 +276,10 @@
          "set": {
           "path": "play"
          }
+        },
+        "harm": {
+         "kind": "injury",
+         "clue": "hcg-1-ask"
         }
        }
       ],
@@ -283,6 +299,22 @@
         "arc": {
          "set": {
           "path": "watch"
+         }
+        }
+       }
+      ],
+      "sit": [
+       {
+        "text": "You sit on the girls' bench and hand out the water. She still makes you take the last one, from the bench end.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "play"
          }
         }
        }
@@ -332,7 +364,9 @@
      ]
     },
     "setup": [
-     "A season on. A parcel: a mug from the girls' team, and a note from {kidfan.short}."
+     "A season on. A parcel: a mug from the girls' team, and a note from {kidfan.short}.",
+     "{if told(get-gloves)}The note starts: \"Get your gloves, you said. I did.\"{/if}",
+     "{if told(buy-minibus)}The note starts: \"You said you'd buy the minibus. It's done ten thousand miles.\"{/if}"
     ],
     "choices": [
      {

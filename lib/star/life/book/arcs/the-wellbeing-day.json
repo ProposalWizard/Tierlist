@@ -79,20 +79,26 @@
       "a": {
        "who": "physio",
        "say": [
-        "\"They listen to players. They don't listen to me.\""
+        "\"They listen to players. They don't listen to me.\"",
+        "{if told(arc-the-dark-week:doctor-with-you)}\"You told him you'd go in to the doctor with him. Tell them that bit.\"{/if}",
+        "{if told(arc-the-dark-week:stays-with-me)}\"You told him it stayed with you unless you were worried. Tell them that.\"{/if}",
+        "{if told(arc-the-dark-week:sat-with-him)}\"You got in his car and sat with him. Tell them that.\"{/if}",
+        "{if told(arc-the-dark-week:told-physio)}\"You came and told me. That's the bit they need.\"{/if}"
        ],
        "replies": [
         {
          "id": "talk",
          "label": "\"Ten minutes. I'll tell them all of it.\"",
          "tone": "brave",
-         "end": "talk"
+         "end": "talk",
+         "told": "all-of-it"
         },
         {
          "id": "back",
          "label": "\"I'll come. I can't talk about it.\"",
          "tone": "humble",
-         "end": "back"
+         "end": "back",
+         "told": "cant-talk"
         }
        ]
       }
@@ -178,7 +184,8 @@
      ]
     },
     "setup": [
-     "A season on. There's a sign on the physio's door now: KNOCK, about anything."
+     "A season on. There's a sign on the physio's door now: KNOCK, about anything.",
+     "{if told(all-of-it)}She sees you reading it. \"All of it, you said. You meant it.\"{/if}{if told(cant-talk)}She sees you reading it. \"You said you couldn't talk. You didn't need to.\"{/if}"
     ],
     "choices": [
      {

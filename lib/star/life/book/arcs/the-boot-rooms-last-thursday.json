@@ -149,19 +149,22 @@
          "label": "\"I'll be there Thursday. I'll bring something.\"",
          "tone": "kind",
          "end": "yes",
-         "promise": "p-thursday"
+         "promise": "p-thursday",
+         "told": "be-there"
         },
         {
          "id": "maybe",
          "label": "\"If I'm not at the physio. I'll try.\"",
          "tone": "honest",
-         "end": "maybe"
+         "end": "maybe",
+         "told": "ill-try"
         },
         {
          "id": "no",
          "label": "\"It's a room. They'll build a better one.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "just-a-room"
         }
        ]
       }
@@ -269,7 +272,8 @@
     },
     "setup": [
      "Thursday, four o'clock. The pipes are on full for the last time. Toast on a plate, a big brown teapot, eight of the old lot squeezed in. {groundsman.name} has brought a bottle of something in a paper bag.",
-     "In the middle of the floor there's a metal box with a lid, and a label in capitals: BOOT ROOM. OPEN IN FIFTY YEARS."
+     "In the middle of the floor there's a metal box with a lid, and a label in capitals: BOOT ROOM. OPEN IN FIFTY YEARS.",
+     "{if told(be-there)}{kitman.short} texted at three: \"You said Thursday.\"{/if}{if told(ill-try)}{kitman.short} texted at three: \"You said you'd try.\"{/if}{if told(just-a-room)}{kitman.short} texted at three: \"Just a room. Come anyway.\"{/if}"
     ],
     "choices": [
      {

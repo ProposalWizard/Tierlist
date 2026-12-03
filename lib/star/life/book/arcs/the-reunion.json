@@ -88,19 +88,22 @@
          "id": "tell",
          "label": "Tell them the boring bits too.",
          "tone": "honest",
-         "end": "told"
+         "end": "told",
+         "told": "boring-bits"
         },
         {
          "id": "ask",
          "label": "\"Never mind me. What happened to you lot?\"",
          "tone": "kind",
-         "end": "asked"
+         "end": "asked",
+         "told": "asked-us"
         },
         {
          "id": "leave",
          "label": "Have one drink and go.",
          "tone": "cold",
-         "end": "left"
+         "end": "left",
+         "told": "one-drink"
         }
        ]
       }
@@ -209,7 +212,8 @@
      ]
     },
     "setup": [
-     "A season on. {pal.short}: \"We've got a team again. Veterans' league, Sundays. The dentist's in goal. Fancy it? Not every week, we know.\""
+     "A season on. {pal.short}: \"We've got a team again. Veterans' league, Sundays. The dentist's in goal. Fancy it? Not every week, we know.\"",
+     "{if told(boring-bits)}\"The lads still talk about your boring bits.\"{/if}{if told(asked-us)}\"You asked what happened to us. This did.\"{/if}{if told(one-drink)}\"You had one drink and went. Stay for this one.\"{/if}"
     ],
     "choices": [
      {

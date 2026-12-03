@@ -1,0 +1,164 @@
+[
+ {
+  "id": "hook",
+  "say": "Man United spent over half a billion pounds on players… and they're in the relegation zone.",
+  "cap": "man united spent over half a billion pounds on players… and they're in the relegation zone.",
+  "emph": [
+   "BILLION"
+  ],
+  "sfx": [
+   [
+    "hit",
+    "HALF",
+    0.9
+   ],
+   [
+    "whoosh",
+    "AND",
+    0.4
+   ],
+   [
+    "hit",
+    "RELEGATION",
+    1.0
+   ]
+  ],
+  "hold": 0.15
+ },
+ {
+  "id": "names",
+  "say": "Šeško. Mbeumo. Baleba. Cunha.",
+  "cap": "šeško. mbeumo. baleba. cunha.",
+  "emph": [],
+  "sfx": [
+   [
+    "hit",
+    "SESKO",
+    0.7
+   ],
+   [
+    "hit",
+    "MBEUMO",
+    0.7
+   ],
+   [
+    "hit",
+    "BALEBA",
+    0.7
+   ],
+   [
+    "hit",
+    "CUNHA",
+    0.7
+   ]
+  ],
+  "hold": 0.35,
+  "gap": 0.5,
+  "at": [
+   0.04,
+   1.08,
+   2.2,
+   3.3
+  ]
+ },
+ {
+  "id": "four",
+  "say": "And that's only four of them.",
+  "cap": "and that's only four of them.",
+  "emph": [],
+  "sfx": [
+   [
+    "roll",
+    "AND",
+    0.5
+   ]
+  ],
+  "hold": 1.6
+ },
+ {
+  "id": "table",
+  "say": "The result? Nineteenth, with one win in twelve games.",
+  "cap": "the result? 19th|nineteenth with one win in 12|twelve games.",
+  "emph": [
+   "19TH"
+  ],
+  "sfx": [
+   [
+    "whoosh",
+    "RESULT",
+    0.5
+   ],
+   [
+    "hit",
+    "19TH",
+    1.0
+   ]
+  ],
+  "hold": 0.5
+ },
+ {
+  "id": "wilcox",
+  "say": "And the man who signed them? Gone.",
+  "cap": "and the man who signed them? gone.",
+  "emph": [
+   "GONE."
+  ],
+  "sfx": [
+   [
+    "riser",
+    "SIGNED",
+    0.5
+   ],
+   [
+    "hit",
+    "GONE",
+    1.0
+   ]
+  ],
+  "hold": 0.5
+ },
+ {
+  "id": "bait",
+  "say": "Which signing was the worst? Comment below.",
+  "cap": "which signing was the worst? comment below.",
+  "emph": [
+   "WORST?"
+  ],
+  "sfx": [
+   [
+    "pop",
+    "WORST",
+    0.6
+   ],
+   [
+    "whoosh",
+    "COMMENT",
+    0.4
+   ]
+  ],
+  "hold": 0.6,
+  "at": [
+   0.0,
+   0.22,
+   0.6,
+   0.92,
+   1.12,
+   2.14,
+   2.48
+  ]
+ },
+ {
+  "id": "end",
+  "say": "Follow for more.",
+  "cap": "follow for more.",
+  "emph": [],
+  "sfx": [
+   [
+    "hit",
+    "FOLLOW",
+    0.6
+   ]
+  ],
+  "hold": 0
+ }
+]

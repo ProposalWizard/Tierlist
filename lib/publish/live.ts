@@ -9,6 +9,7 @@ import { facebookPostVideo, facebookReelState, facebookStats, instagramContainer
 import type { Platform, Space } from "./types";
 import { videoForPosting } from "./video";
 import { youtubeAccess, youtubeStats, youtubeUpload } from "./youtube";
+import { postVideoToDiscord } from "./discordVideo";
 
 async function account(p: Platform, space: Space = "football") {
   const a = await getAccount(space, p);
@@ -33,6 +34,8 @@ export function liveApi(): EngineApi {
     recent: recentPosted,
     save: updatePost,
     video: (key) => videoForPosting(key),
+    // Harry, 28 Nov 2026 (closed beta step 5): Knowitball-space YouTube posts → Discord #youtube. No-op if unset.
+    async youtubeLive(post, link, sp) { await postVideoToDiscord(post.title, link, sp); },
     async instagramStart(url, caption, sp) { const a = await account("instagram", sp); return instagramStartReel(a.account_id, open(a.token_enc), url, caption); },
     async instagramState(c, sp) { const a = await account("instagram", sp); return instagramContainerState(c, open(a.token_enc)); },
     async instagramPublish(c, sp) { const a = await account("instagram", sp); return instagramPublish(a.account_id, open(a.token_enc), c); },

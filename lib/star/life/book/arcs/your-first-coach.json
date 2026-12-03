@@ -203,14 +203,16 @@
          "label": "\"I'll meet him at the door myself.\"",
          "tone": "kind",
          "end": "door",
-         "promise": "p-first-coach"
+         "promise": "p-first-coach",
+         "told": "meet-door"
         },
         {
          "id": "ticket",
          "label": "\"I'll sort him a ticket.\"",
          "tone": "calm",
          "end": "ticket",
-         "promise": "p-coach-seat"
+         "promise": "p-coach-seat",
+         "told": "ticket"
         },
         {
          "id": "who",
@@ -231,14 +233,16 @@
          "label": "\"Him. I'll meet him at the door.\"",
          "tone": "kind",
          "end": "door",
-         "promise": "p-first-coach"
+         "promise": "p-first-coach",
+         "told": "meet-door"
         },
         {
          "id": "ticket",
          "label": "\"I'll get him a good seat.\"",
          "tone": "calm",
          "end": "ticket",
-         "promise": "p-coach-seat"
+         "promise": "p-coach-seat",
+         "told": "ticket"
         }
        ]
       }
@@ -528,7 +532,8 @@
     },
     "setup": [
      "A season on. Your first club, the one in the park, wants someone to give out the under-tens awards. Your first coach is eighty-one. He's asked if it could be you.",
-     "{if mem(dad,'left-my-first-coach-waiting')}\"Don't leave him in a corner this time,\" your dad says.{/if}"
+     "{if mem(dad,'left-my-first-coach-waiting')}\"Don't leave him in a corner this time,\" your dad says.{/if}",
+     "{if told(meet-door)}\"Last time you said you'd meet him at the door,\" your dad says.{/if}{if told(ticket)}\"Last time you sorted him a ticket. This time, go,\" your dad says.{/if}"
     ],
     "choices": [
      {

@@ -84,26 +84,31 @@
       "a": {
        "who": "mum",
        "say": [
-        "Your mum is wearing a cardigan you've never seen. The label is still on it."
+        "Your mum is wearing a cardigan you've never seen. The label is still on it.",
+        "{if told(arc-the-documentary:no-cameras)}\"You promised me no cameras in my kitchen once. I've done the grouting now, mind.\"{/if}",
+        "{if told(arc-the-documentary:theyll-pay-you)}\"You said they'd pay me. They did. That's where the cardigan came from.\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
          "label": "\"If Mum wants it, yes.\"",
          "tone": "kind",
-         "end": "yes"
+         "end": "yes",
+         "told": "if-mum-wants"
         },
         {
          "id": "rules",
          "label": "\"Yes, but nothing at the hairdresser's.\"",
          "tone": "confident",
-         "end": "rules"
+         "end": "rules",
+         "told": "not-the-hairdressers"
         },
         {
          "id": "no",
          "label": "\"No. Once was enough.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "once-was-enough"
         }
        ]
       }
@@ -214,7 +219,10 @@
      ]
     },
     "setup": [
-     "A season on."
+     "A season on.",
+     "{if told(if-mum-wants)}Mum texts first: \"You said if I wanted it. I did. Come at eight.\"{/if}",
+     "{if told(not-the-hairdressers)}Mum texts first: \"No hairdresser's, you told them. So they filmed the bingo twice.\"{/if}",
+     "{if told(once-was-enough)}Mum texts first: \"Once was enough, you said. You're still coming round to watch it.\"{/if}"
     ],
     "choices": [
      {

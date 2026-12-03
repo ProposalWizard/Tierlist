@@ -1,0 +1,13 @@
+const {chromium}=require('/home/user/Tierlist/node_modules/playwright');
+(async()=>{const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
+const pg=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});
+await pg.goto('https://knowitball.co.uk/fans-fc',{waitUntil:'networkidle',timeout:60000});await pg.waitForTimeout(1500);
+await pg.getByRole('button',{name:'No thanks'}).click({timeout:5000});await pg.waitForTimeout(500);
+const r=await pg.evaluate(()=>{const o={};const bb=e=>{const b=e.getBoundingClientRect();return [Math.round(b.x),Math.round(b.y+scrollY),Math.round(b.right),Math.round(b.bottom+scrollY)]};
+const h=document.querySelector('h1');o.h1=[h.textContent,...bb(h)];
+const dd=[...document.querySelectorAll('p')].find(e=>/Sunday League Division 7/.test(e.textContent)&&/Day/.test(e.textContent));o.day=[dd.innerHTML,...bb(dd)];
+o.dayKids=[...dd.querySelectorAll('*')].map(e=>[e.textContent,...bb(e)]);
+const rg=document.createRange();const tn=[...dd.childNodes];o.nodes=tn.map(n=>{rg.selectNodeContents(n);const b=rg.getBoundingClientRect();return [n.textContent,Math.round(b.x),Math.round(b.y+scrollY),Math.round(b.right),Math.round(b.bottom+scrollY)]});
+const tr=[...document.querySelectorAll('tr')].find(e=>/Fans FC/.test(e.textContent));o.row=bb(tr);
+const can=[...document.querySelectorAll('p')].find(e=>/^Can TikTok/.test(e.textContent));o.can=bb(can);return o});
+console.log(JSON.stringify(r,null,0));await pg.screenshot({path:'src/site-full.png',fullPage:true});await b.close()})();

@@ -122,7 +122,8 @@
          "id": "yes",
          "label": "\"Get in early tomorrow. Seven.\"",
          "tone": "kind",
-         "end": "yes"
+         "end": "yes",
+         "told": "seven-tomorrow"
         },
         {
          "id": "honest",
@@ -134,7 +135,8 @@
          "id": "no",
          "label": "\"Watch the gaffer, not me.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "watch-gaffer"
         },
         {
          "id": "quiet",
@@ -154,13 +156,15 @@
          "id": "yes",
          "label": "\"Seven tomorrow. Don't be late.\"",
          "tone": "kind",
-         "end": "yes"
+         "end": "yes",
+         "told": "seven-tomorrow"
         },
         {
          "id": "no",
          "label": "\"Then earn it.\"",
          "tone": "cold",
-         "end": "no"
+         "end": "no",
+         "told": "earn-it"
         }
        ]
       }

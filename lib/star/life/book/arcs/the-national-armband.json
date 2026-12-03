@@ -86,26 +86,32 @@
       "a": {
        "who": "mum",
        "say": [
-        "Your mum, when you tell her: \"I'll need a new hat.\""
+        "Your mum, when you tell her: \"I'll need a new hat.\"",
+        "{if told(arc-the-call-up:for-my-mum)}\"You kept your first shirt for me. I'll want this one and all.\"{/if}",
+        "{if told(arc-the-call-up:swapped)}\"You swapped your first shirt. Don't you dare swap this.\"{/if}",
+        "{if told(arc-the-call-up:threw-to-fans)}\"You threw your first shirt to a man in a bucket hat. Not this one.\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
          "label": "\"I'd be honoured.\"",
          "tone": "humble",
-         "end": "yes"
+         "end": "yes",
+         "told": "honoured"
         },
         {
          "id": "young",
          "label": "\"Give it to the young lad. I'll stand next to him.\"",
          "tone": "kind",
-         "end": "young"
+         "end": "young",
+         "told": "young-lad"
         },
         {
          "id": "club",
          "label": "\"My gaffer will want me back in one piece.\"",
          "tone": "confident",
-         "end": "yes"
+         "end": "yes",
+         "told": "gaffer-one-piece"
         }
        ]
       }
@@ -196,7 +202,10 @@
      ]
     },
     "setup": [
-     "A season on. Your mum's hall has a second frame in it."
+     "A season on. Your mum's hall has a second frame in it.",
+     "{if told(honoured)}\"You said you'd be honoured,\" she says. \"So I bought the hat.\"{/if}",
+     "{if told(young-lad)}\"You gave it to the young lad,\" she says. \"I'm still proud.\"{/if}",
+     "{if told(gaffer-one-piece)}\"You worried about your gaffer,\" she says. \"You came back in one piece.\"{/if}"
     ],
     "choices": [
      {

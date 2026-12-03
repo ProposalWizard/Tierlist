@@ -16,13 +16,16 @@
  */
 import type { ArcBeat, ArcOutcome, LifeArc, LifeEvent } from "./types";
 import { GAME_SCREENS, LIFE_MOMENTS, TALK_STAGES } from "./types";
+import { markProblems } from "./marks";
 import { bookTagsIn, endedIn, flagsIn, parseCond, promisesIn, slotsIn, tagsIn } from "./cond";
 import { CLUB_NAME_BY_SLUG, ITEM_WORDS, OLD_UNLOCK_WORDS, UNLOCKS, UNLOCK_BY_ID, unlockParts } from "./unlocks";
 import { KEY_BY_ID } from "./keyItems";
+import { storyRuleProblems } from "./storyRules";
 import { STORY_PLACES } from "../world3d/storyPlaces/plan";
 import { momentById } from "../world3d/storyStage";
 import { STORY_SCENE_IDS } from "../cutscene/storySceneIds";
 import { SCRAPBOOK } from "./scrapbook";
+import { PLACE_DEF_BY_ID, inlinePlaceProblem } from "../drive3d/placeDefs";
 import type { StoryTier } from "./types";
 
 /** The share of careers (start.careers; none = all) each rarity tier allows (28 Nov 2026). The
@@ -37,6 +40,7 @@ export const STORY_TIERS: Record<StoryTier, [number, number]> = {
 export const STORY_STAGES = ["first-seasons", "breaking-through", "established", "peak", "veteran", "last-seasons", "any"];
 import { BAND, MAX_LINE, MAX_TELLTALE_LINE, PICKS, REAL_NAMES } from "./validate";
 import { PLACEHOLDER_KEYS, YOU_KEYS } from "./text";
+import { SEASON_KEYS } from "./seasonShape";
 import { ROUND_LIBRARY, type RoundKind } from "./drill";
 import { packProblems } from "./arcPack";
 import { TONE_LOOK } from "./decision";
@@ -49,7 +53,8 @@ import { RING_TAG, SHAPE_END_IDS, SHAPE_SHARE_MAX, shapeProblems, shapeReport } 
 
 export interface ArcProblem { id: string; problem: string }
 
-const MODES = ["strike-drill", "crossbar", "feed-drill", "challenge", "penalties", "gym", "two-touch", "pace-sprint", "karting"];
+const MODES = ["strike-drill", "crossbar", "feed-drill", "challenge", "penalties", "gym", "two-touch", "pace-sprint",
+  "duel-1v1", "head-tennis", "testimonial-match", "karting", "drive", "five-a-side"];
 
 function outcomesOf(b: ArcBeat): [string, ArcOutcome[]][] {
   const e = b.event;
@@ -274,9 +279,37 @@ export function scrapbookWritten(arcs: LifeArc[]): Set<string> {
   return out;
 }
 
+/** What is wrong with a beat's place on the driving map (`map`), in words. */
+export function beatMapProblems(arc: LifeArc, b: LifeArc["beats"][number]): string[] {
+  const out: string[] = [];
+  const m = b.map as unknown as { place?: unknown; name?: unknown; line?: unknown; until?: Record<string, unknown>; town?: unknown } | undefined;
+  if (!m || typeof m !== "object") return ["`map` is { place, until }"];
+  if (typeof m.place === "string") { if (!PLACE_DEF_BY_ID.has(m.place)) out.push(`map: the place "${m.place}" is not in the place registry (lib/star/drive3d/placeDefs.ts)`); }
+  else { const p = inlinePlaceProblem(m.place); if (p) out.push(`map: ${p}`); }
+  if (m.name !== undefined && (typeof m.name !== "string" || !m.name.trim() || m.name.length > 28)) out.push("map: the name is 28 letters or fewer (it goes on the map's card and the pill)");
+  if (m.line !== undefined && (typeof m.line !== "string" || m.line.length > 90)) out.push("map: the card's line is 90 letters or fewer");
+  if (m.town !== undefined && m.town !== "here" && m.town !== "start") out.push('map: town is "here" (the town you live in now) or "start" (the town the story began in)');
+  if (b === arc.beats[0]) out.push("map: the story's first beat cannot be a place on the map (an earlier beat has to tell you to go there)");
+  const u = m.until;
+  if (!u || typeof u !== "object" || ("promise" in u) === ("weeks" in u)) { out.push('map: `until` is { "promise": "<promise id>" } or { "weeks": <n>, "missed": "<an ending of this beat>" }'); return out; }
+  if ("promise" in u) {
+    const p = arc.promises[String(u.promise)];
+    if (!p) out.push(`map: the promise "${u.promise}" is not one of this story's`);
+    else {
+      if (p.keptBy.beat !== b.id) out.push(`map: the promise "${p.id}" is kept by the beat "${p.keptBy.beat}", not by this one (turning up here must be what keeps it)`);
+      if (!p.broken || !(p.broken.npc?.length || p.broken.remember?.length || p.broken.effects)) out.push(`map: not turning up must cost something: the promise "${p.id}" needs a \`broken\` outcome that is felt (their numbers, a memory)`);
+    }
+  } else {
+    if (typeof u.weeks !== "number" || u.weeks < 0 || u.weeks > 12 || Math.round(u.weeks) !== u.weeks) out.push("map: `weeks` is a whole number from 0 to 12");
+    const ends = new Set(outcomesOf(b).map(([id]) => id));
+    if (typeof u.missed !== "string" || !ends.has(u.missed)) out.push(`map: \`missed\` names the ending of this beat that plays when you never turn up (one of ${Array.from(ends).join(", ")})`);
+  }
+  return out;
+}
+
 export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcProblem[] {
   // Save codes (arcPack.ts): a finished story is stored as its code and its ending's code.
-  const out: ArcProblem[] = [...validateArcs(arcs), ...packProblems(arcs)];
+  const out: ArcProblem[] = [...validateArcs(arcs), ...packProblems(arcs), ...markProblems(arcs, events)];
   const written = new Set<string>();
   for (const e of events) for (const c of e.choices ?? []) for (const o of c.outcomes ?? []) for (const r of o.remember ?? []) written.add(r.tag);
   for (const a of arcs) for (const { o } of allOutcomes(a)) { for (const r of o.remember ?? []) written.add(r.tag); if (o.noteSquad) written.add(o.noteSquad); }
@@ -387,6 +420,8 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
       // Cut scenes (job I): a beat, a reply or an outcome names one from the story library
       if (b.cutscene !== undefined && !STORY_SCENE_IDS.has(b.cutscene)) bad(w, `the beat's cutscene "${b.cutscene}" is not in the story cut-scene library (lib/star/cutscene/storySceneIds.ts)`);
       for (const [nid, n] of Object.entries(e.talk?.nodes ?? {})) for (const r of n.replies ?? []) if (r.cutscene !== undefined && !STORY_SCENE_IDS.has(r.cutscene)) bad(`${w}/${nid}`, `the reply "${r.id}" names the cutscene "${r.cutscene}", which is not in the story cut-scene library`);
+      // A place on the driving map (BeatMap, mapMissions.ts): a real place, and not turning up must do something
+      if (b.map !== undefined) for (const p of beatMapProblems(arc, b)) bad(w, p);
       for (const m of e.trigger.when) if (!LIFE_MOMENTS.includes(m)) bad(w, `unknown moment "${m}"`);
       if (!e.trigger.when.length) bad(w, "the beat has no moment");
       if (!["small", "medium", "big"].includes(e.size)) bad(w, `unknown size "${e.size}"`);
@@ -441,6 +476,7 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
           if (slot === "arc") { if (!(key in arc.vars)) bad(w, `{arc.${key}} is not one of the story's values`); }
           else if (slot === "activity") { if (!["score", "tens", "oppScore"].includes(key)) bad(w, `{activity.${key}} is not something a game reports`); }
           else if (slot === "you") { if (!(YOU_KEYS as readonly string[]).includes(key)) bad(w, `{you.${key}} is not a thing the game knows`); }
+          else if (slot === "season") { if (!(SEASON_KEYS as readonly string[]).includes(key)) bad(w, `{season.${key}} is not something the table can say (${SEASON_KEYS.join(", ")})`); }
           else if (!slots.has(slot)) bad(w, `{${slot}.${key}} names a slot the cast does not fill`);
           else if (!(PLACEHOLDER_KEYS as readonly string[]).includes(key)) bad(w, `{${slot}.${key}} is not a thing the game knows`);
         }
@@ -517,6 +553,8 @@ export function validateArcBook(arcs: LifeArc[], events: LifeEvent[] = []): ArcP
     }
   }
   out.push(...keyItemProblems(arcs));
+  // Job W: rules 2 (told), 3 (no blind hurt), 5 (a bad ending opens a door) and 7 (the spine), storyRules.ts.
+  out.push(...storyRuleProblems(arcs));
   return out;
 }
 

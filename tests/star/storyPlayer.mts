@@ -6,6 +6,9 @@
 import { ARCS } from "../../lib/star/life/arcBook";
 import { storyCareer, playByDice, setupFor } from "../../lib/star/life/storyPlay";
 import { buildMap } from "../../lib/star/life/storyMap";
+import fs from "node:fs";
+// @ts-expect-error a plain script (scripts/life/story-index.mjs)
+import { storyIndex } from "../../scripts/life/story-index.mjs";
 
 const only = process.argv[2];
 const problems: string[] = [];
@@ -27,6 +30,12 @@ for (const arc of ARCS) {
     }
   }
   void setupFor;
+}
+// The grid's list (public/star/stories/index.json) is up to date with the book ("new tonight" aside).
+{
+  const strip = (x: { stories: Record<string, unknown>[] }) => JSON.stringify(x.stories.map(({ isNew, ...r }) => (void isNew, r)));
+  const file = JSON.parse(fs.readFileSync(new URL("../../public/star/stories/index.json", import.meta.url), "utf8"));
+  if (strip(file) !== strip(storyIndex())) problems.push("public/star/stories/index.json is out of date: run node scripts/life/story-index.mjs");
 }
 console.log(`story player: ${ended} of ${runs} runs reached an ending (${ARCS.length} stories; map ${nodes} nodes, ${edges} lines)`);
 if (problems.length) { console.log(problems.slice(0, 60).join("\n")); console.log(`${problems.length} problems`); process.exit(1); }

@@ -244,6 +244,14 @@ export function stepDrive(S: DriveSession, input: DriveInput, dt = STEP): void {
   }
 }
 
+/** Free driving (./freeCar.ts steers the car): only the clock and the call on the dash run here. */
+export function stepCallOnly(S: DriveSession, dt = STEP): void {
+  S.t += dt;
+  if (S.call && S.callState === "waiting" && S.t >= S.callAt) { S.callState = "ringing"; S.callSince = S.t; }
+  if (S.callState === "ringing" && S.t - S.callSince > CALL_RING_S) { S.callState = "over"; S.callAnswer = "missed"; S.memories.push(callMemory(S.call!, "missed", S.opts.day ?? 0)); }
+  if (S.callState === "answered" && S.t - S.callSince > 3.2) S.callState = "over";
+}
+
 export function answerCall(S: DriveSession, a: "yes" | "no") {
   if (!S.call || S.callState !== "ringing") return;
   S.callState = "answered"; S.callAnswer = a; S.callSince = S.t;

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Anton;src:url(assets/Anton.ttf)}
+@font-face{font-family:Marker;src:url(assets/PermanentMarker.woff2) format('woff2')}
+html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// v18b overlay: CS-2 captions (docs/marketing/knowitball-editing-style.md) drawn on a transparent canvas from t alone.
+// Fixed top caption for the whole play, built word by word in the first ~1.7 s, then still. SAVED / GOAL 1-0 pops, heart pill.
+const c=document.getElementById('c'),x=c.getContext('2d');let P={};
+const ORANGE='#F0A858',CREAM='#F4EEE6',FLASH='#F4E6D8';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),eo=p=>1-Math.pow(1-cl(p),3);
+// one word: scale 140% -> 100% over 0.12 s ease-out, rotate +-4 deg -> 0, blur while it travels
+function word(s,X,Y,font,col,t0,t,rot=0.07,al='left',flash=false){if(t<t0)return 0;const p=eo((t-t0)/0.12);x.save();x.translate(X,Y);x.rotate(rot*(1-p));x.scale(1.4-0.4*p,1.4-0.4*p);
+  x.font=font;x.textAlign=al;x.textBaseline='alphabetic';x.filter=p<1?`blur(${(1-p)*4}px)`:'none';
+  x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=14;x.shadowOffsetY=4;
+  x.fillStyle=flash&&t-t0<2/30?FLASH:col;x.fillText(s,0,0);x.restore();x.font=font;return x.measureText(s).width}
+// line of words laid left to right, centred as a whole
+function line(ws,Y,font,t0,dt,t,colOf){x.font=font;const sp=x.measureText(' ').width;const W=ws.reduce((a,w)=>a+x.measureText(w).width,0)+sp*(ws.length-1);let X=540-W/2;
+  ws.forEach((w,i)=>{x.font=font;const ww=x.measureText(w).width;word(w,X,Y,font,colOf(i),t0+i*dt,t,(i%2?-1:1)*0.07);X+=ww+sp});return t0+ws.length*dt}
+function caption(t){const M='64px Marker';let tt=0.05;
+  tt=line(["WE'RE",'TRYING','TO','MAKE','THE'],178,M,tt,0.11,t,i=>i===3?ORANGE:CREAM);
+  // keyword: Anton, orange, flashes cream for 2 frames as it lands
+  ['BEST FOOTBALL','GAME EVER.'].forEach((s,i)=>{const t0=tt+i*0.2;x.font='132px Anton';word(s,540,312+i*130,'132px Anton',ORANGE,t0,t,(i?-1:1)*0.05,'center',true)});tt+=0.45;
+  line(['WHAT','SHOULD','WE','ADD?','👇'],522,'60px Marker, "Noto Color Emoji"',tt,0.11,t,i=>i===3?ORANGE:CREAM)}
+function popWord(s,sub,t0,t,Y){if(t<t0||t>t0+P.popHold)return;const T=t-t0;const out=cl((t0+P.popHold-t)/0.15);x.save();x.globalAlpha=out;
+  const p=eo(T/0.12);x.translate(540,Y);x.rotate(-0.06*(1-p));x.scale(1.4-0.4*p,1.4-0.4*p);x.filter=p<1?`blur(${(1-p)*5}px)`:'none';
+  x.font='210px Anton';x.textAlign='center';x.textBaseline='middle';x.lineWidth=22;x.lineJoin='round';x.strokeStyle='rgba(10,10,12,.85)';x.strokeText(s,0,0);
+  x.fillStyle=T<2/30?FLASH:ORANGE;x.fillText(s,0,0);
+  if(sub){x.font='78px Marker';x.lineWidth=12;x.strokeText(sub,0,125);x.fillStyle=CREAM;x.fillText(sub,0,125)}x.restore()}
+function heart(t){if(t<P.heart[0]||t>P.heart[1])return;const p=eo((t-P.heart[0])/0.2);x.save();x.globalAlpha=p;x.translate(540,1450);x.scale(0.8+0.2*p,0.8+0.2*p);
+  x.font='54px Marker, "Noto Color Emoji"';const s="❤️ IF YOU'D PLAY IT";const w=x.measureText(s).width+80;x.fillStyle='rgba(10,10,12,.72)';x.beginPath();x.roundRect(-w/2,-50,w,100,50);x.fill();
+  x.fillStyle=CREAM;x.textAlign='center';x.textBaseline='middle';x.fillText(s,0,4);x.restore()}
+function render(t){x.clearRect(0,0,1080,1920);caption(t);popWord('SAVED!','',P.saved,t,1400);popWord('GOAL!','1–0',P.goal,t,770);heart(t)}
+function boot(p){P=p;return Promise.all([document.fonts.load('40px Anton'),document.fonts.load('40px Marker')])}
+window.render=render;window.boot=boot;
+</script></body></html>

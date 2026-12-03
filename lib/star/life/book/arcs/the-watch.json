@@ -899,6 +899,18 @@
         ],
         "arc": {
          "end": "the-dressing-room-knows"
+        },
+        "book": {
+         "tag": "the-watch-came-out",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "vet",
+          "line": "\"Retired now. Still wear the watch every day. The kid came round last month and said sorry again, properly. Thought you'd want to know.\""
+         }
         }
        }
       ],
@@ -925,6 +937,18 @@
         ],
         "arc": {
          "end": "the-dressing-room-knows"
+        },
+        "book": {
+         "tag": "the-watch-came-out",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "vet",
+          "line": "\"Retired now. Still wear the watch every day. The kid came round last month and said sorry again, properly. Thought you'd want to know.\""
+         }
         }
        }
       ],
@@ -950,7 +974,19 @@
         "arc": {
          "end": "the-dressing-room-knows"
         },
-        "noteSquad": "the-watch-came-out"
+        "noteSquad": "the-watch-came-out",
+        "book": {
+         "tag": "the-watch-came-out",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "vet",
+          "line": "\"Retired now. Still wear the watch every day. The kid came round last month and said sorry again, properly. Thought you'd want to know.\""
+         }
+        }
        }
       ]
      }

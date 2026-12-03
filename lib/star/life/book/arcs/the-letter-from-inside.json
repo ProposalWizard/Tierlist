@@ -87,19 +87,22 @@
          "id": "write",
          "label": "\"I'm going to write back.\"",
          "tone": "kind",
-         "end": "write"
+         "end": "write",
+         "told": "write-back"
         },
         {
          "id": "shirt",
          "label": "\"I'll send a signed photo. That's all.\"",
          "tone": "calm",
-         "end": "photo"
+         "end": "photo",
+         "told": "photo"
         },
         {
          "id": "no",
          "label": "\"I don't think I should, Mum.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "shouldnt"
         }
        ]
       }
@@ -201,7 +204,8 @@
      ]
     },
     "setup": [
-     "A season on. Saturday morning, the car wash by the ring road. The lad holding the hose is twenty-something with a good left foot. He sees your car and stops."
+     "A season on. Saturday morning, the car wash by the ring road. The lad holding the hose is twenty-something with a good left foot. He sees your car and stops.",
+     "{if told(write-back)}You told {mum.short} you'd write back. You did, two pages.{/if}{if told(photo)}You told {mum.short} a signed photo, that's all. You sent it.{/if}{if told(shouldnt)}You told {mum.short} you didn't think you should.{/if}"
     ],
     "choices": [
      {

@@ -12,6 +12,7 @@
 import type { CareerState, Skills } from "./types";
 import { displayOverall } from "./rating";
 import { aerialOf } from "./aerial";
+import { mechanicDef } from "./mechanics";
 
 export type CardTier = "bronze" | "silver" | "gold" | "special";
 
@@ -50,6 +51,10 @@ export const CARD_STATS: { key: CardStatKey; label: string; name: string }[] = [
   { key: "freeKick", label: "FK", name: "Free Kick" },
   { key: "aerial", label: "AIR", name: "Aerial & Acrobatics" },
 ];
+
+/** The stats the card shows. Aerial & Acrobatics is hidden while headers and
+ *  volleys are out of the game (Mikey, 30 Nov 2026; mechanics.ts `paused`). */
+export const CARD_STATS_SHOWN = CARD_STATS.filter((s) => !(s.key === "aerial" && mechanicDef("aerial").paused));
 
 const whole = (v: unknown, fallback = 40): number =>
   typeof v === "number" && Number.isFinite(v) ? Math.max(1, Math.min(99, Math.round(v))) : fallback;

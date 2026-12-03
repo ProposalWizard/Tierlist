@@ -121,6 +121,8 @@ export const ADMIN_PAGES: AdminPage[] = [
   // The closed beta (Harry, 28 Nov 2026): the launch switch, the queue, waves and codes.
   P("/admin/launch", "Launch", "The launch switch (live, coming soon, closed beta, open beta), the beta queue, waves and codes", "studio", "studio", "Harry", "live", "shared", "admin"),
   P("/admin/xp", "Site XP rewards", "Level-up rewards across the whole site (frames, titles)", "site", "site", "Harry", "live", "shared", "admin"),
+  // Fans FC (Harry, 1 Dec 2026): the club our followers run; vote, match, squad names.
+  P("/admin/fans-fc", "Fans FC", "Run the followers' club: the day's vote, play the day's match, check squad names, club name and kit", "site", "site", "Harry", "live", "shared", "admin"),
   P("/admin/football", "Tic Tac Toe data", "Wikidata data behind Tic Tac Toe", "site", "site", "Harry", "live", "shared", "admin"),
   P("/squad-builder", "Dream XI builder", "Pick a formation and drag players into a dream XI", "old", "old", "Harry", "old", "none", "team"),
   P("/admin/new-look", "New look", "Try the new site look on your own device (Light or Dark); nobody else sees it", "site", "site", "Leo", "live", "browser", "admin"),
@@ -206,7 +208,8 @@ export const ADMIN_PAGES: AdminPage[] = [
   P("/admin/marketing/studio", "Studio", "The editing suite: watch a cut on a timeline, leave review notes and edits for Claude (Statics coming later)", "marketing", "marketing", "Harry", "live", "shared", "admin"),
   P("/admin/marketing/uploads", "Uploads", "Upload videos and pictures straight into private storage (Cloudflare R2)", "marketing", "marketing", "Harry", "live", "shared", "admin"),
   P("/admin/marketing/library", "Library", "Every video in Cloudflare with its saved captions and hashtags, ready to post", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
-  P("/admin/marketing/publish", "Publish", "Post videos to Instagram, Facebook and YouTube now or later, and see the numbers", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
+  P("/admin/marketing/post", "Post", "The guided way to post a video: video, words, where, when, send, then watch every account go live", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
+  P("/admin/marketing/publish", "Accounts", "Connect Instagram, Facebook and YouTube, and see the post queue (to post a video use Post)", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/marketing/results", "Results", "Every post and app side by side, what worked, and live numbers", "marketing", "marketing", "Mikey", "live", "shared", "admin"),
   P("/admin/sound-board", "Sound board", "Swap any game sound", "rbd", "sound", "Harry", "live", "shared", "admin"),
 ];

@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Schib;src:url(assets/Schibsted700.woff2) format('woff2');font-weight:700}
+html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// v19 overlay: CS-1 captions (docs/marketing/knowitball-editing-style.md): Schibsted Grotesk 700, 91 px,
+// tracking -0.035 em, lower case as spoken, white, one word at a time, hard cut on the word, stays until the next.
+// Emphasis word 3x in #F8C86C (busy game picture under it). A soft shadow is added for legibility over game footage.
+const c=document.getElementById('c'),x=c.getContext('2d');let P={};
+const GOLD='#F8C86C',WHITE='#FFFFFF',F='Schib, "Noto Color Emoji"';
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+function txt(s,X,Y,px,col,al='center',sh=true){x.save();x.font=`700 ${px}px ${F}`;x.letterSpacing=`${-0.035*px}px`;x.textAlign=al;x.textBaseline='alphabetic';
+  if(sh){x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=22;x.shadowOffsetY=4}x.fillStyle=col;x.fillText(s,X,Y);x.restore()}
+function fit(s,px,maxW){x.font=`700 ${px}px ${F}`;x.letterSpacing=`${-0.035*px}px`;const w=x.measureText(s).width;return w>maxW?px*maxW/w:px}
+function words(t){if(t<P.wordsFrom||t>=P.wordsTo)return;let cur=null,i0=-1;P.words.forEach((w,i)=>{if(w.t<=t){cur=w;i0=i}});if(!cur)return;
+  const nxt=P.words[i0+1];if(t>cur.end+0.45&&(!nxt||nxt.t>t))return;
+  if(cur.em){const px=fit(cur.w,273,980);txt(cur.w,540,P.capY+20,px,GOLD)}else txt(cur.w,540,P.capY,91,WHITE)}
+function topline(t){if(t<P.top[0]||t>=P.top[1])return;x.save();x.fillStyle='rgba(8,10,18,.55)';const s=P.topText;x.font=`700 50px ${F}`;x.letterSpacing='-1.7px';
+  const w=x.measureText(s).width+64;x.beginPath();x.roundRect(540-w/2,118,w,84,42);x.fill();x.restore();txt(s,540,177,50,WHITE,'center',false)}
+function stamps(t){for(const s of P.stamps){if(t<s.t||t>=s.t+s.dur)continue;const p=cl((t-s.t)/0.08);x.save();x.translate(s.x,s.y);x.rotate(s.rot||0);const k=1.25-0.25*p;x.scale(k,k);
+  const px=s.px||120;x.font=`700 ${px}px ${F}`;x.letterSpacing=`${-0.035*px}px`;const w=x.measureText(s.text).width;
+  if(s.box){x.fillStyle='rgba(8,10,18,.78)';x.beginPath();x.roundRect(-w/2-34,-px*0.92,w+68,px*1.22,24);x.fill()}
+  x.restore();x.save();x.translate(s.x,s.y);x.rotate(s.rot||0);x.scale(k,k);txt(s.text,0,0,px,s.col||GOLD,'center',!s.box);
+  if(s.sub)txt(s.sub,0,px*0.62,Math.round(px*0.34),WHITE,'center',!s.box);x.restore()}}
+function tags(t){for(const g of P.tags){if(t<g.t0||t>=g.t1)continue;x.save();x.font=`700 34px ${F}`;x.letterSpacing='-0.6px';const w=x.measureText(g.text).width+40;
+  x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3;x.fillStyle='rgba(8,10,18,.6)';x.beginPath();x.roundRect(g.x,g.y,w,58,10);x.fill();x.stroke();
+  x.fillStyle=g.col||WHITE;x.textBaseline='middle';x.fillText(g.text,g.x+20,g.y+31);x.restore()}}
+function stat(t){const s=P.stat;if(!s||t<s.t0||t>=s.t1)return;const p=cl((t-s.t0-0.05)/0.45);const v=s.a+(s.b-s.a)*(1-Math.pow(1-p,3));
+  x.save();x.fillStyle='rgba(8,10,18,.72)';x.beginPath();x.roundRect(150,s.y-170,780,290,36);x.fill();x.restore();
+  txt(s.label,540,s.y-100,44,'rgba(255,255,255,.85)','center',false);
+  txt(v.toFixed(1)+'%',540,s.y+70,190,p<1?WHITE:'#5BE38A','center',false)}
+function question(t){const q=P.q;if(t<q.t0||t>=q.t1)return;x.save();x.fillStyle='rgba(6,8,16,.62)';x.fillRect(0,0,1080,1920);x.restore();
+  const lines=q.lines;const n=Math.min(lines.length,1+Math.floor((t-q.t0)/q.step));let Y=q.y;for(let i=0;i<n;i++){const L=lines[i];txt(L.s,540,Y,L.px,L.col||WHITE);Y+=L.gap}}
+function render(t){x.clearRect(0,0,1080,1920);tags(t);stat(t);stamps(t);words(t);question(t);topline(t)}
+function boot(p){P=p;return document.fonts.load('700 40px Schib')}
+window.render=render;window.boot=boot;
+</script></body></html>

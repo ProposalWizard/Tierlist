@@ -87,19 +87,22 @@
          "id": "ask",
          "label": "Ask his mum, at table one, what to say.",
          "tone": "kind",
-         "end": "ask"
+         "end": "ask",
+         "told": "asked-his-mum"
         },
         {
          "id": "wing",
          "label": "Wing it.",
          "tone": "confident",
-         "end": "wing"
+         "end": "wing",
+         "told": "winged-it"
         },
         {
          "id": "no",
          "label": "\"I don't do speeches.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "no-speeches"
         }
        ]
       }

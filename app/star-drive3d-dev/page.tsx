@@ -10,9 +10,25 @@
  * ?call=borrow-car|borrow-watch|agent-interest|agent-photo|mate-casino|none · ?q=low|medium|high ·
  * ?film=1 (full screen; with ?demo=1 a scripted thumb: holds, an overtake, answers the call) ·
  * ?clean=1 (no buttons) · ?nopeople=1. Nothing is saved.
+ *
+ * FREE DRIVING (3 Dec 2026): ?free=home|compound|highstreet|casino (you steer, the mini-map; "Free driving" below) ·
+ * ?career=1 (the career's own drive screen with a made-up career: house, compound, "Drive home", high street) ·
+ * ?unlocks=all (every story place on the map) · ?wanted=<place id> (a story is waiting there) · ?dest=<place id>.
+ * ON FOOT AND BY BIKE (3 Dec 2026, lib/star/drive3d/footScene.ts): ?foot=1 (start out of the car) · ?bike=1 (start on
+ * the bike) · ?moment=photo|kickabout|sign-shirt|lost-ball|bike-race|parcel (that street moment, just ahead) ·
+ * ?nofoot=1 (the drive as it was: no walking, bike or moments) · ?deadline=1 (a story with a deadline: no moments).
+ *
+ * PLACES A STORY ADDS (3 Dec 2026; with ?career=1, see ./CareerDrive.tsx): ?open=kart-track (a place opens for good and
+ * rises on the map) · ?mission=studio (the screen-test story's studio, with its deadline) or ?mission=hotel (a plain
+ * temporary place) · ?seen=1 · ?expire=1 (its time is up: it leaves the map) · ?at=<place key> (start at its bay) · ?map=1.
+ *
+ * TOWNS (3 Dec 2026; with ?career=1, lib/star/towns): ?move=1 (you have just signed for Aston Villa: moving day, then a
+ * new town in fog) · ?towns=3 (a career that has lived in three towns: the map's "Towns" list, a visit to an old one
+ * and its kart track) · ?fog=0 (no fog of war).
  */
 import { AREA_TYPE_IDS, type AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Btn, Pill } from "@/components/admin/broadcast/BroadcastPage";
@@ -23,7 +39,8 @@ import { kitsOf } from "@/lib/star/kits";
 import { DRIVE_CARS, DRIVE_CAR_IDS, type DriveCarId } from "@/lib/star/drive3d/cars";
 import { DRIVE_CALLS } from "@/lib/star/drive3d/calls";
 import { DRIVE_EVENT_IDS, type DriveEffect } from "@/lib/star/drive3d/events";
-import { driveToTrainingOn, setDriveToTrainingOn } from "@/lib/star/drive3d/careerFlag";
+import { driveToTrainingOn, setDriveToTrainingOn, freeDriveOn, setFreeDriveOn } from "@/lib/star/drive3d/careerFlag";
+import { MAP_UNLOCKS, type MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
 import type { DriveSceneOptions } from "@/lib/star/drive3d/scene";
 import type { SteerMode } from "@/lib/star/drive3d/car";
 import type { CallMemory } from "@/lib/star/drive3d/calls";
@@ -36,7 +53,18 @@ export default function Drive3DTestPage() {
   return <Suspense><Drive3DTest /></Suspense>;
 }
 
+const CareerDrive = dynamic(() => import("./CareerDrive"), { ssr: false });
+
 function Drive3DTest() {
+  const params = useSearchParams();
+  // ?career=1: the career's own drive screen with a made-up career (./CareerDrive.tsx), start to finish
+  if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : params.get("leg") === "compound" ? "compound" : "in"}
+    flags={{ open: params.get("open"), mission: params.get("mission"), seen: params.get("seen") === "1", expire: params.get("expire") === "1", at: params.get("at"), map: params.get("map") === "1",
+      move: params.get("move") === "1", towns: Number(params.get("towns")) || undefined, fog: params.get("fog") === "0" ? false : undefined }} />;
+  return <Drive3DTestBody />;
+}
+
+function Drive3DTestBody() {
   const params = useSearchParams();
   const pc = params.get("car") as DriveCarId | null;
   const [car, setCar] = useState<DriveCarId>(pc && DRIVE_CAR_IDS.includes(pc) ? pc : "hatch");
@@ -50,6 +78,10 @@ function Drive3DTest() {
   // the career's setting (lib/star/drive3d/careerFlag.ts): the garden's training gate opens the drive, this device only
   const [inCareer, setInCareer] = useState(() => driveToTrainingOn());
   const [run, setRun] = useState(0);
+  const pf = params.get("free");
+  const [free, setFree] = useState<"" | "home" | "compound" | "highstreet" | "casino">(pf === "home" || pf === "compound" || pf === "highstreet" || pf === "casino" ? pf : "");
+  const [gotOut, setGotOut] = useState<string | null>(null);
+  const [freeCareer, setFreeCareer] = useState(() => freeDriveOn());
   const [memories, setMemories] = useState<CallMemory[]>([]);
   // the drive in hands over to the real compound (its own arrival: lib/star/drive3d/arrival.ts); null = still driving
   const [atCompound, setAtCompound] = useState<{ skipped: boolean } | null>(null);
@@ -59,7 +91,8 @@ function Drive3DTest() {
   const options = useMemo<DriveSceneOptions>(() => {
     const kit = kitsOf("Arsenal").home;
     return {
-      car, leg, mode, quality, call, event, seed: 7 + run, wage: 24000,
+      car, leg: free ? "in" : leg, mode, quality, call, event, seed: 7 + run, wage: 24000,
+      free: free ? { start: free, unlocked: params.get("unlocks") === "all" ? MAP_UNLOCKS : [], wanted: (params.get("wanted") as MapPlaceId | null) ?? null, dest: (params.get("dest") as MapPlaceId | null) ?? null, noFoot: params.get("nofoot") === "1", storyDeadline: params.get("deadline") === "1" } : undefined,
       names: { mate: "Kai", mate2: "Marcus", car: DRIVE_CARS[car].name.toLowerCase(), club: "Aston Villa" },
       kit: { shirt: kit.shirt, trim: kit.trim },
       noPeople: params.get("nopeople") === "1",
@@ -72,7 +105,22 @@ function Drive3DTest() {
       script: demo ? { hold: [[3, 9], [17, 24]], answer: [13.2, "yes"], fork: [2, "casino"], event: [1.6, "yes"] } : undefined,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [car, leg, mode, quality, call, event, run, demo]);
+  }, [car, leg, mode, quality, call, event, run, demo, free]);
+  // ?foot=1 / ?bike=1 / ?moment=<id>: once the people are in, step out, get on the bike, start that moment
+  useEffect(() => {
+    const wantFoot = params.get("foot") === "1", wantBike = params.get("bike") === "1", moment = params.get("moment");
+    if (!free || (!wantFoot && !wantBike && !moment)) return;
+    const t = window.setInterval(() => {
+      const f = (window as any).__drive?.foot;
+      if (!f?.ready()) return;
+      window.clearInterval(t);
+      if (wantFoot || wantBike) f.getOut();
+      if (wantBike) { f.bike(); window.setTimeout(() => f.bike(), 400); }
+      if (moment) f.debug.spawn(moment, 10);
+    }, 300);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [free, run]);
   const bare = params.get("bare") === "1" || params.get("film") === "1";
   const kitH = kitsOf("Arsenal").home;
   const stage = atCompound
@@ -86,11 +134,12 @@ function Drive3DTest() {
       </div>
     )
     : <Drive3D key={run} options={options} clean={params.get("clean") === "1"} onMemory={(m) => setMemories((x) => [...x, m])}
-        onDone={(r) => { setEffects(r.effects); if (r.handover) setAtCompound({ skipped: r.skipped }); }} />;
+        onDone={(r) => { setEffects(r.effects); if (r.arrive === "compound") setAtCompound({ skipped: false }); else if (r.arrive) setGotOut(r.arrive); else if (r.handover) setAtCompound({ skipped: r.skipped }); }} />;
   if (bare) {
     return (
       <>
         <div style={{ position: "fixed", inset: 0 }}>{stage}</div>
+        {gotOut && <div data-drive-gotout style={{ position: "fixed", left: 0, right: 0, top: "45%", textAlign: "center", color: "#fff", fontWeight: 900, fontSize: 20, pointerEvents: "none" }}>Got out at: {gotOut} (the career opens that place)</div>}
         {params.get("clean") !== "1" && <PageGuide page="/star-drive3d-dev" corner="bottom-left" />}
       </>
     );
@@ -102,6 +151,9 @@ function Drive3DTest() {
           {DRIVE_CAR_IDS.map((c) => <Pill key={c} on={car === c} onClick={() => setCar(c)}>{DRIVE_CARS[c].name}</Pill>)}
         </div>
         <div className="s3-bar">
+          <Pill on={!!free} onClick={() => { setFree(free ? "" : "home"); setAtCompound(null); setGotOut(null); }}>Free driving</Pill>
+          {free && (["home", "compound", "highstreet", "casino"] as const).map((s) => <Pill key={s} on={free === s} onClick={() => { setFree(s); setAtCompound(null); setGotOut(null); }}>from {s}</Pill>)}
+          <span style={{ width: 12 }} />
           <Pill on={leg === "in"} onClick={() => { setLeg("in"); setAtCompound(null); }}>Drive in</Pill>
           <Pill on={leg === "back"} onClick={() => { setLeg("back"); setAtCompound(null); }}>Drive back</Pill>
           <span style={{ width: 12 }} />
@@ -112,7 +164,7 @@ function Drive3DTest() {
           <Pill on={!call} onClick={() => setCall(undefined)}>Call: by chance</Pill>
           <Pill on={call === "none"} onClick={() => setCall("none")}>No call</Pill>
           {DRIVE_CALLS.map((c) => <Pill key={c.id} on={call === c.id} onClick={() => setCall(c.id)}>{c.id}</Pill>)}
-          <Btn onClick={() => { setRun((k) => k + 1); setMemories([]); setAtCompound(null); setWalked(null); setEffects(null); }}>↻ Restart</Btn>
+          <Btn onClick={() => { setRun((k) => k + 1); setMemories([]); setAtCompound(null); setWalked(null); setEffects(null); setGotOut(null); }}>↻ Restart</Btn>
         </div>
         <div className="s3-bar">
           <Pill on={!event} onClick={() => setEvent(undefined)}>Event: by chance</Pill>
@@ -120,8 +172,9 @@ function Drive3DTest() {
           {DRIVE_EVENT_IDS.map((e) => <Pill key={e} on={event === e} onClick={() => setEvent(e)}>{e}</Pill>)}
           <span style={{ width: 12 }} />
           <Btn onClick={() => { setDriveToTrainingOn(!inCareer); setInCareer(!inCareer); }} title="The garden's training gate opens the drive (this device only)">In my career: {inCareer ? "On" : "Off"}</Btn>
+          <Btn onClick={() => { setFreeDriveOn(!freeCareer); setFreeCareer(!freeCareer); }} title="In the career's drive: you steer and have the map (On), or the old guided drive (Off). This device only.">Career drive is free driving: {freeCareer ? "On" : "Off"}</Btn>
         </div>
-        <div className="s3-stage">{stage}</div>
+        <div className="s3-stage">{stage}{gotOut && <div data-drive-gotout style={{ position: "absolute", left: 0, right: 0, top: "45%", textAlign: "center", color: "#fff", fontWeight: 900, fontSize: 20, pointerEvents: "none" }}>Got out at: {gotOut} (the career opens that place)</div>}</div>
         {effects && (
           <div style={{ fontSize: 12, color: "#cbd5e1", marginTop: 8 }} data-drive-effects>
             What the drive would change in the career (not saved here): {effects.length ? effects.map((e) => Object.entries(e).map(([k, v]) => `${k} ${Number(v) > 0 ? "+" : ""}${v}`).join(", ")).join("; ") : "nothing"}

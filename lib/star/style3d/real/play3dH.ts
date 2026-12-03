@@ -28,6 +28,8 @@ export interface Play3dH {
   };
   /** Call from the scene's onFrame. */
   frame(dt: number): void;
+  /** The stadium and light have arrived (filming waits for this before its first frame). */
+  ready(): boolean;
   dispose(): void;
 }
 
@@ -43,7 +45,7 @@ export function drillTod(_now = new Date()): TimeOfDay {
   return "golden";
 }
 
-export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: ArenaColours } = {}): Promise<Play3dH> {
+export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: ArenaColours; /** Clean broadcast grade (look.ts RealLookOptions.clean); also ?clean=1. */ clean?: boolean; /** A fixed light/shadow focus (three x, z) instead of the ball: the shadow box then never steps (filming). */ focus?: { x: number; z: number } } = {}): Promise<Play3dH> {
   const T: any = await import("three");
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
   // the files first, so the stadium is there on the first frame
@@ -70,7 +72,7 @@ export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: Aren
             c.position.set(x, 0.17, z); c.castShadow = true; ctx.root.add(c); cones.push(c);
           }
         }
-        void createRealLook(T, ctx.renderer, ctx.scene, tier, { tod: o.tod ?? drillTod(), ball: ctx.ball, colours: o.colours, sharp: true }).then((l) => {
+        void createRealLook(T, ctx.renderer, ctx.scene, tier, { tod: o.tod ?? drillTod(), ball: ctx.ball, colours: o.colours, sharp: true, clean: o.clean ?? (typeof location !== "undefined" && new URLSearchParams(location.search).get("clean") === "1") }).then((l) => {
           if (dead) { l.dispose(); return; }
           look = l;
           l.dressPeople(ctx.bodies.map((b) => b.p));
@@ -89,8 +91,9 @@ export async function play3dH(world: World, o: { tod?: TimeOfDay; colours?: Aren
       if (!look || !built) return;
       const b = world.ball;
       if (b.y < -0.3 && Math.abs(b.x - CX) < 3.7 && b.z < 2.44) { if (!scored) look.cheer(1); scored = true; } else if (b.y > 2) scored = false;
-      look.update(dt, built.camera, { x: b.x - CX, z: b.y }, { x: b.x - CX, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
+      look.update(dt, built.camera, o.focus ?? { x: b.x - CX, z: b.y }, { x: b.x - CX, y: b.y, z: b.z, vx: b.vx, vy: b.vy, vz: b.vz });
     },
+    ready: () => !!look,
     dispose() {
       dead = true;
       look?.dispose(); look = null;

@@ -86,13 +86,15 @@
          "id": "fair",
          "label": "\"You're not wrong, to be fair.\"",
          "tone": "humble",
-         "end": "fair"
+         "end": "fair",
+         "told": "not-wrong"
         },
         {
          "id": "back",
          "label": "\"Come and take one, then.\"",
          "tone": "fiery",
-         "end": "back"
+         "end": "back",
+         "told": "come-take-one"
         },
         {
          "id": "steward",

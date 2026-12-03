@@ -41,6 +41,13 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
+- **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.
+- **"Go back to the previous design for the shop ... just go back to exactly how it is right now."** Every restyle now keeps a frozen original and a one-word switch: `lib/star/screenLooks.ts` (`"new"` | `"old"` per screen), originals in `components/star/legacy-ui-2026-12/` (README). Do this for any future restyle he might want to undo. Not a Settings row (RUL-UI-001).
+- **"I believe last time it had some sort of blur ... causing a lot of lag ... same design but without that."** No live `backdrop-filter` in the glass skin (FACT-UI-030). Never add one to a career screen.
+- **"For the store, the star pass and energy do change to that. I think it's reputation and money, so that should still be the same."** The Shop and Store top bars keep the Fame + Money bars (RUL-UI-009).
+- (inferred) Shop price buttons are green like every main button (the concept's choice, he did not say otherwise). Not touched: Star Pass, Locker, the phone, Sponsors, Ownership, Settings, the seven Back buttons.
+
 ### 28 Nov 2026 — the speed test: just play, never page by page (Harry)
 - **"I don't like how our speed tester works - like it forces you to play each page - I want to just play
   the game for say 10 mins and u save all findings needed - maybe have a guided/non guided test."** A test
@@ -965,3 +972,19 @@ lit with an amber edge); on a phone they sit behind ☰ Menu, on a computer « f
 — remember we may be a production company that makes a lot of games". One tab per game across the
 top of every admin page (Road to the Golden Ball | Website games | Studio); inside a tab you only see
 that game's groups, pages and search. A new game = one line in GAMES (lib/adminRegistry.ts).
+
+## Every 3D area is full screen; only the camera angle changes (Harry, 3 Dec 2026)
+**The ruling:** every 3D area and every 3D drill fills the whole phone screen. The only thing that may change
+between them is the camera angle. Walking always works. Write-up: `docs/plans/MOVEMENT_AND_FULLSCREEN.md`.
+
+"even in the 3D training area, I don't want any area like this to not be full screen. You want immersion
+across everything. The only thing that can probably change is the angle of the camera. And even then, having
+some drills be fully first person, over the shoulder, wider."
+- A 3D view is never a box on a page. It fills the phone screen; the title, the words and the buttons sit over
+  it (the pattern: `components/star/life/ModeFrame.tsx`; a 3D room behind words: `OfficeMoment` in
+  `components/star/ManagerMoments.tsx`). A menu that leads into a 3D place sits over that place's picture.
+- Drills get a camera choice, one shared helper (`lib/star/three3d/drillView.ts`, the round camera button):
+  First person, Over the shoulder, Wide. A drill says which it allows. The camera is the only thing that changes.
+- "There's a lot of bugginess in the walking around ... you can't even click to move anymore." Every walk-around
+  place has a tap, the stick and the keys, and a tap anywhere on the picture walks you that way (never nothing).
+  Prove it with `node scripts/star-sandbox/tap-to-move.mjs`, and read the "taps that walked you" column.

@@ -29,6 +29,7 @@
  * no reduced motion); everywhere else the flat phone opens, as before.
  * Test page for the look: /star-phone3d-dev.
  */
+import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { HomeController } from "@/lib/star/home3d/scene";
@@ -80,6 +81,7 @@ function phone3dNow(): boolean {
     if (autoLowOnce === undefined) autoLowOnce = quality3dTier() === "low";
     if (autoLowOnce) return false;
   }
+  if (softwareDrawing()) return false; // slow software drawing: the flat phone (1 Dec 2026)
   if (webgl === undefined) {
     try {
       const g = document.createElement("canvas").getContext("webgl2");

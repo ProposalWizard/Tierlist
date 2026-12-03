@@ -307,19 +307,22 @@
          "id": "stay",
          "label": "Sit with him till they throw you out.",
          "tone": "kind",
-         "end": "stay"
+         "end": "stay",
+         "told": "sat-with-him"
         },
         {
          "id": "joke",
          "label": "\"You could be a pundit. You're wrong about everything.\"",
          "tone": "confident",
-         "end": "joke"
+         "end": "joke",
+         "told": "pundit"
         },
         {
          "id": "cry",
          "label": "Tell him you thought he'd died.",
          "tone": "honest",
-         "end": "cry"
+         "end": "cry",
+         "told": "thought-dead"
         }
        ]
       }
@@ -437,6 +440,7 @@
       "a": {
        "who": "mate",
        "say": [
+        "{if told(sat-with-him)}\"You sat with me till they threw you out. Your turn to score.\"{/if}{if told(pundit)}\"You said I'd be a pundit. Turns out I'm a keeper.\"{/if}{if told(thought-dead)}\"You told me you thought I'd died. Still here.\"{/if}",
         "\"Ten balls,\" he says. \"I'm in goal. Doctor says I can stand still, and I'm brilliant at standing still.\""
        ],
        "replies": [

@@ -2703,19 +2703,22 @@
          "id": "take",
          "label": "\"I'll look after it.\"",
          "tone": "kind",
-         "end": "took-the-bag"
+         "end": "took-the-bag",
+         "told": "look-after-it"
         },
         {
          "id": "club",
          "label": "\"Leave it for the next kit man. I'll tell him why.\"",
          "tone": "humble",
-         "end": "bag-stays"
+         "end": "bag-stays",
+         "told": "next-kit-man"
         },
         {
          "id": "feed",
          "label": "\"Only if you come and feed me on Thursdays.\"",
          "tone": "confident",
-         "end": "took-the-bag-thursdays"
+         "end": "took-the-bag-thursdays",
+         "told": "feed-me-thursdays"
         }
        ]
       }
@@ -3005,7 +3008,8 @@
          {
           "slot": "you",
           "tag": "never-answered-dens-letter",
-          "strength": 3
+          "strength": 3,
+          "mark": false
          }
         ],
         "snub": "kitman",

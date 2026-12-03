@@ -21,6 +21,7 @@
  * freed for real after KEEP_MS away, or when what he looks like changes. He
  * also draws nothing while his box is off screen.
  */
+import { softwareDrawing } from "@/lib/star/three3d/webglProbe";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { CareerState } from "@/lib/star/types";
 import { toonYou, subscribeToonYou } from "@/lib/star/style3d/toon/bodies";
@@ -47,6 +48,8 @@ export default function ToonHomePlayer({ career, width, height, where, kitShirt,
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
+    // Slow software drawing: the drawn player stays (the fallback).
+    if (softwareDrawing()) return;
     // The phone took his 3D away (Android/iOS, short of graphics memory; Harry, 27 Nov 2026: "it just
     // shows like a frozen screen"): the kept canvas would stay frozen, or Chrome's grey sad-face box,
     // on every return to Home. He is thrown away and built again on a fresh context, silently

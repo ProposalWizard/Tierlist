@@ -3,7 +3,7 @@ ID | summary | tags
 FACT-KIB-001 | Knowitball as a client: three mates building the best football game ever; client code KIB. | client-kib
 FACT-KIB-002 | Audience: football fans 16 to 30 on TikTok, Reels and Shorts (Harry to confirm). | client-kib
 FACT-KIB-003 | Video format: 1080×1920 (9:16), 30 fps, H.264, AAC stereo; v01 ran 44.7 s at -13.4 LUFS. | client-kib
-FACT-KIB-004 | Safe area: captions and cards stay inside x 64–950 and y 150–1536. | client-kib
+FACT-KIB-004 | [SUPERSEDED] Safe area: captions and cards stay inside x 64–950 and y 150–1536. | client-kib
 FACT-KIB-005 | End card: KNOWITBALL, the versions so far, a green knowitball.co.uk pill and "FOLLOW FOR v0.4". | client-kib
 FACT-KIB-006 | [SUPERSEDED] Voice-over: Kokoro v1.0 offline, voice bm_george, speed 1.2, en-gb; the same setup as the game's commentary. | media,client-kib
 FACT-KIB-007 | Learning from v01: v0.2 and v0.3 had no screenshots in the repo, so their beats had to be drawn diagrams. | client-kib
@@ -17,7 +17,8 @@ FACT-KIB-014 | The Knowitball Discord is a plan and kit: scripts/discord builds 
 FACT-KIB-015 | Publish posts short-form only - Instagram Reels, Facebook Reels (3-90 s), YouTube Shorts (vertical, 3 min max, #Shorts added to the description); a Short's title is 100 characters at most, hashtags included. | client-kib
 FACT-KIB-016 | "Secret B" is Mikey's name for the Publish key (PUBLISH_AGENT_TOKEN) that lets a chat post through Admin → Marketing → Publish; ask for "Secret B" by that name. | admin,team,process,client-kib
 FACT-KIB-017 | The Brain page posts by itself: Send writes the post into publish_posts through Mikey's Supabase connector and the site's 5-minute timer posts Instagram and YouTube; Facebook is by hand on his profile. A video posts only if its file is in PKEY. | team,style,brain,client-kib
-FACT-KIB-018 | Admin → Marketing now has Library, Publish and Results; the library is the video files in Cloudflare (Knowitball space = the team's R2 bucket, football and content = Mikey's own bucket) plus saved captions in the table marketing_videos; a Claude chat adds words with scripts/publish/library.mjs and files with upload-library.mjs (SPACE=kib). | data,admin,team,process,client-kib
+FACT-KIB-018 | Admin → Marketing now has Library, Post (the guided send), Publish and Results; the library is the video files in Cloudflare (Knowitball space = the team's R2 bucket, football and content = Mikey's own bucket) plus saved captions in the table marketing_videos; a Claude chat adds words with scripts/publish/library.mjs and files with upload-library.mjs (SPACE=kib). | data,admin,team,process,client-kib
+FACT-KIB-019 | Safe area for anything that must be read: x 64–940, y 270–1420 (on 1080×1920). The top 270 px sits under the TikTok tabs / Reels header; the bottom 500 px under the caption and username. | rule,client-kib
 PRO-KIB-001 | Stat Twins episode for any player-season: write episodes/<player>.json, run make_episode.py, tts.py (Hugo), timeline.py, render.cjs; the format is locked to the Salah v02 cut 5 (Poster style). | career,style
 PRO-KIB-002 | "Update my stats" (Mikey) = read publish_posts results from Supabase and write one doc per post into Mikey's Brain artifact database (collection stats); "post my videos" = post what he sent from Mikey's Brain with scripts/publish/post.mjs. | team,style,brain
 PRO-KIB-003 | Publish has spaces - football (Mikey's Brain), content (Mikey's Brain: Content, artifact Enn1Dd9KwhEkJjvZSJNsxW), kib (team, later); each its own accounts, videos, posts; post.mjs --space; "post my content videos" / "update my content stats" use space content. | team,brain
@@ -30,3 +31,5 @@ RUL-KIB-005 | Video endings: keep the end card on screen as it is, but the voice
 RUL-KIB-006 | Football-story videos (like CH, analysed like chess) may use real match footage, real manager faces and real club badges; Mikey and Harry OK'd posting it (7 Nov 2026). Game ads still follow RUL-KIB-002/003. | team,client-kib
 RUL-KIB-007 | Exception to RUL-KIB-003 for Mikey's Stat Twins videos only: real player faces, club badges and nation flags are allowed. | team,client-kib
 RUL-KIB-008 | Stat Twins comparison cards keep the "player v his twin" framing and show the MOST IMPORTANT stats for the twin pick; never swap them for a generic "what matters for a striker" card. | rule,client-kib
+RUL-KIB-009 | Every Knowitball video farms engagement (a comment-bait question or debatable pick on screen early, a like nudge) and pushes to the Discord (end card "Join the Discord" + invite, pinned comment and caption with the link). | deploy,client-kib
+RUL-KIB-010 | No stock "AI video" sound effects (whooshes on every cut, risers, synth hits, generic crowd cheers, random dings); every sound effect must belong to something on screen, made with ElevenLabs sound effects if we have none, and checked with the listen skill. | rule,client-kib

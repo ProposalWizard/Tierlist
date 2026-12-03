@@ -1,6 +1,17 @@
 "use client";
 
 /**
+ * THE SHOP IN THE LEAGUE PAGE'S LOOK (Mikey, 1 Dec 2026: "go with concept C").
+ * Same frame as the League (ScreenShell on the stadium, the game's top bar
+ * and Fame + Money bars, glass panels, a League-style tab bar for the
+ * categories, the game's bottom bar). The showroom stays: one item big, swipe
+ * for the next, thumbnails under it. What changed: the item's levels, what
+ * each gives, the Buy button and "you'll have £x left" are on the page under
+ * the item, not in a pop-up sheet, and the price button is green like every
+ * main button. Buying, prices and rules are the same handlers as before.
+ * The shop as it was (navy, chips, sheet) is frozen in
+ * legacy-ui-2026-12/MenuShop.tsx; lib/star/screenLooks.ts ("shop") flips it back.
+ *
  * THE MENU SHOP — layout B on G1 navy (RUL-UI-010, Harry 19 Nov 2026, from
  * phone-size drafts). It replaces the Showroom as the shop you reach from the
  * menus; the Showroom (shop2d/ShowroomShop.tsx) moves to the 3D phone later
@@ -27,7 +38,7 @@
  *
  * Test page: /star-shop-dev. Not in the career yet (Harry approves it there first).
  */
-import "./menuShop.css";
+import "./menuShopLeague.css";
 import { useMemo, useRef, useState } from "react";
 import type React from "react";
 import type { CareerState, Boot, OwnedItem } from "@/lib/star/types";
@@ -42,8 +53,15 @@ import { starsNow } from "@/lib/star/starPoints";
 import { nextUpIndex } from "@/lib/star/shopNextItem";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import TopHud from "../ui/TopHud";
+import GameBar from "../ui/GameBar";
+import ScreenShell from "../ui/ScreenShell";
+import ClubCard from "../ui/ClubCard";
+import { useClubTheme } from "../ui/theme";
 import BackButton from "../ui/BackButton";
 import PressButton from "../ui/PressButton";
+import { CardTitle, youRowStyle } from "../screenKit";
+import { wearsOld } from "@/lib/star/screenLooks";
+import MenuShopOld from "../legacy-ui-2026-12/MenuShop";
 import BootPicture from "../BootPicture";
 import StylePicture, { DRAWN_ONLY } from "../StylePicture";
 
@@ -160,13 +178,18 @@ export interface MenuShopProps {
   startCat?: MenuCat;
 }
 
-export default function MenuShop({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFromBlackMarket, onUseCan, onHelp, onSettings, mainBar, startCat = "boots" }: MenuShopProps) {
+/** The shop: the League look, or its frozen original when lib/star/screenLooks.ts says "old". */
+export default function MenuShop(props: MenuShopProps) {
+  return wearsOld("shop") ? <MenuShopOld {...props} /> : <MenuShopNew {...props} />;
+}
+
+function MenuShopNew({ career, onBack, onBuyKib, onBuyBoot, onBuyItem, onBuyFromBlackMarket, onUseCan, onHelp, onSettings, mainBar, startCat = "boots" }: MenuShopProps) {
   const [soldOut, setSoldOut] = useState<Set<string>>(() => new Set());
   const [pick, setPick] = useState<Record<string, number>>({});
-  const [sheet, setSheet] = useState<string | null>(null);
   const [lawyers, setLawyers] = useState(false);
   const [note, setNote] = useState<{ text: string; done: boolean } | null>(null);
   const [tip, setTip] = useState(false);
+  const { glow } = useClubTheme(career);
 
   // ── The items, read from the career (prices and rules as the Showroom) ──
   const banned = useMemo(() => new Set(ruleBookFor(career, "FA").bannedItems), [career]);
@@ -292,7 +315,7 @@ export default function MenuShop({ career, onBack, onBuyKib, onBuyBoot, onBuyIte
     el?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 
-  // ── Swipe the big card: left / right = next / previous item; a tap opens the sheet ──
+  // ── Swipe the big card: left / right = next / previous item ──
   const swipe = useRef<{ x: number; y: number; id: number } | null>(null);
   const onHeroDown = (e: React.PointerEvent<HTMLElement>) => {
     swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -310,9 +333,7 @@ export default function MenuShop({ career, onBack, onBuyKib, onBuyBoot, onBuyIte
       scrollThumb(n);
       return;
     }
-    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) openSheet();
   };
-  const openSheet = () => { if (v.lockAt === null) { setSheet(key); setLawyers(false); setNote(null); } };
 
   // ── Buying (the sheet's one button) ──
   const price = v.priceOf(lv) + (v.banned && lawyers ? LAWYER_FEE : 0);
@@ -328,74 +349,79 @@ export default function MenuShop({ career, onBack, onBuyKib, onBuyBoot, onBuyIte
   // The TopHud's two bars: Fame shows what this item adds, Money what it costs (RUL-UI-009).
   const hudPick = v.lockAt !== null || maxed ? { price: 0, fameGain: 0 } : { price: v.priceOf(lv), fameGain: v.fameGain(lv) };
 
-  const heroButton = (() => {
-    if (v.lockAt !== null) return <span className="ms-price ms-price-off">🔒 ★{v.lockAt}</span>;
-    if (maxed) return <span className="ms-price ms-price-own">Owned</span>;
-    if (sold) return <span className="ms-price ms-price-off">Sold out</span>;
-    return (
-      <PressButton variant={v.banned ? "danger" : "gold"} size="none" sfx={false} data-price-button
-        className={`ms-price ${v.banned ? "ms-price-black" : ""} ${canAfford ? "" : "ms-price-off"}`}
-        onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}
-        onClick={(e) => { e.stopPropagation(); openSheet(); }}>
-        {money(v.priceOf(lv))}
-      </PressButton>
-    );
+  // What the price corner of the big card says.
+  const heroPrice = (() => {
+    if (v.lockAt !== null) return <span className="lgs-price lgs-price-off">🔒 ★{v.lockAt}</span>;
+    if (maxed) return <span className="lgs-price lgs-price-own">Owned</span>;
+    if (sold) return <span className="lgs-price lgs-price-off">Sold out</span>;
+    return <span data-price-button className={`lgs-price ${v.banned ? "lgs-price-black" : ""} ${canAfford ? "" : "lgs-price-off"}`}>{money(v.priceOf(lv))}</span>;
   })();
 
+  const hud = (
+    <>
+      <GameBar career={career} onHome={onBack} onHelp={onHelp ?? (() => setTip((t) => !t))} onSettings={onSettings ?? (() => {})} />
+      <TopHud career={career} screen="shop" pick={hudPick} />
+    </>
+  );
+
   return (
-    <div className="ms-root" data-menu-shop data-cat={cat}>
-      {/* ── The top: Back · SHOP · ? · settings, then Fame + Money ── */}
-      <div className="ms-top">
-        <div className="ms-title-row">
-          <div><BackButton onClick={onBack} /></div>
-          <div className="ms-title">SHOP</div>
-          <div className="ms-title-right">
-            <button type="button" className="ms-sq kib-press" aria-label="Help" data-shop-help onClick={() => (onHelp ? onHelp() : setTip((t) => !t))}>?</button>
-            {onSettings && (
-              <button type="button" className="ms-sq kib-press" aria-label="Settings" onClick={onSettings}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="12" r="3.2" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
+    <div data-menu-shop data-cat={cat}>
+      <ScreenShell
+        bare
+        tone="pitch"
+        glow={glow}
+        title="Shop"
+        hud={hud}
+        bottomBar={mainBar ? <div className="fixed inset-x-0 bottom-0 z-40" data-main-bar-fixed><div className="mx-auto w-full max-w-md">{mainBar}</div></div> : undefined}
+      >
+        {/* ── Title: Back, SHOP ── */}
+        <div className="relative mb-2 flex items-center justify-center">
+          <div className="absolute left-0 top-1/2 -translate-y-1/2"><BackButton onClick={onBack} /></div>
+          <div className="text-[15px] font-black uppercase tracking-wide text-white">Shop</div>
+        </div>
+        {tip && <div className="mb-2 rounded-lg bg-black/30 px-3 py-2 text-[11px] font-bold text-white">Swipe the picture for the next item. Pick a level, then tap Buy.</div>}
+
+        {/* ── Categories: the League's tab bar ── */}
+        <div className="flex gap-0.5 rounded-xl bg-black/30 p-1" role="tablist" style={{ boxShadow: "inset 0 1px 3px rgba(0,0,0,.5)" }}>
+          {MENU_CATS.map((c) => {
+            const on = c.id === cat;
+            return (
+              <button key={c.id} type="button" role="tab" aria-selected={on} aria-pressed={on} data-chip={c.id}
+                // The story and help tours point here (lib/star/tours.ts STORY_SHOP_TOUR: "cat-cans", "shop-tab-boots").
+                data-tour={c.id === "cans" ? "cat-cans" : c.id === "boots" ? "shop-tab-boots" : undefined}
+                onClick={() => goCat(c.id)}
+                className={`kib-press relative flex-auto rounded-lg px-1 py-1.5 text-[10px] font-black uppercase tracking-tight transition-colors ${on ? "bg-white/15 text-white" : "text-white/55"}`}
+                style={on ? { boxShadow: "inset 0 1px 0 rgba(255,255,255,.16), 0 2px 6px rgba(0,0,0,.35)" } : undefined}>
+                {c.label}
+                {on && <span className="absolute inset-x-2 -bottom-[3px] h-[3px] rounded-full bg-emerald-400" style={{ boxShadow: "0 0 8px rgba(52,211,153,.8)" }} />}
               </button>
-            )}
-          </div>
+            );
+          })}
         </div>
-        <TopHud career={career} screen="shop" pick={hudPick} />
-        {tip && <div className="ms-tip">Swipe the picture for the next item. Tap it to see every level and buy.</div>}
-      </div>
 
-      {/* ── Category chips ── */}
-      <div className="ms-chips" role="tablist">
-        {MENU_CATS.map((c) => (
-          <button key={c.id} type="button" className="ms-chip kib-press" aria-pressed={c.id === cat} data-chip={c.id}
-            // The story and help tours point here (lib/star/tours.ts STORY_SHOP_TOUR: "cat-cans", "shop-tab-boots").
-            data-tour={c.id === "cans" ? "cat-cans" : c.id === "boots" ? "shop-tab-boots" : undefined}
-            onClick={() => goCat(c.id)}>{c.label}</button>
-        ))}
-      </div>
-
-      <div className="ms-body">
-        {/* ── The big product card ── */}
-        <div role="button" tabIndex={0} aria-label={`${v.name}: every level`} className="ms-hero" data-hero={key}
+        {/* ── The big product card (swipe it for the next item) ── */}
+        <ClubCard glow={glow} className="lgs-hero mt-2" data-hero={key} role="group" tabIndex={0} aria-label={v.name}
           onPointerDown={onHeroDown} onPointerUp={onHeroUp} onPointerCancel={() => { swipe.current = null; }}
-          onKeyDown={(e) => { if (e.key === "Enter") openSheet(); if (e.key === "ArrowRight") goItem(i + 1); if (e.key === "ArrowLeft") goItem(i - 1); }}>
-          <div className={`ms-hero-pic ${v.lockAt !== null ? "ms-locked" : ""}`}>{v.pic(lv)}</div>
-          {v.lockAt !== null && <span className="ms-lock">🔒</span>}
-          <div className="ms-cap">
-            <div className="ms-name">{v.name}</div>
-            <div className="ms-lv">{v.lockAt !== null ? `Opens at star level ${v.lockAt}` : v.rungs.length > 0 ? `Level ${lv} of ${v.rungs.length}` : v.levelText}</div>
+          onKeyDown={(e) => { if (e.key === "ArrowRight") goItem(i + 1); if (e.key === "ArrowLeft") goItem(i - 1); }}>
+          <div className={`lgs-hero-pic ${v.lockAt !== null ? "lgs-locked" : ""}`}>{v.pic(lv)}</div>
+          {v.lockAt !== null && <span className="lgs-lock">🔒</span>}
+          <div className="lgs-cap">
+            <div className="lgs-name">{v.name}</div>
+            <div className="lgs-lv">{v.lockAt !== null ? `Opens at star level ${v.lockAt}` : v.rungs.length > 0 ? `Level ${lv} of ${v.rungs.length}` : v.levelText}</div>
           </div>
-          {heroButton}
-        </div>
+          {heroPrice}
+        </ClubCard>
 
-        <div className="ms-dots" aria-hidden>
+        <div className="lgs-dots" aria-hidden>
           {KEYS[cat].map((k, n) => <i key={k} data-on={n === i ? "" : undefined} />)}
         </div>
 
         {/* ── Thumbnails ── */}
-        <div className="ms-rail" ref={railRef}>
+        <div className="lgs-rail" ref={railRef}>
           {KEYS[cat].map((k, n) => {
             const t = viewOf(cat, k);
             return (
-              <button key={k} type="button" className="ms-th kib-press" aria-current={n === i} aria-label={t.name} data-thumb={k} onClick={() => goItem(n)}>
+              <button key={k} type="button" className="lgs-th kib-press" aria-current={n === i} aria-label={t.name} data-thumb={k} onClick={() => goItem(n)}>
                 {t.pic(t.nextLv)}
                 <b>{t.lockAt !== null ? `🔒 ★${t.lockAt}` : t.owned ? "OWNED" : money(t.thumbPrice)}</b>
               </button>
@@ -403,27 +429,26 @@ export default function MenuShop({ career, onBack, onBuyKib, onBuyBoot, onBuyIte
           })}
         </div>
 
-        <div className="ms-gives" data-gives>{v.lockAt !== null ? `Opens at star level ${v.lockAt} · ${v.line}` : v.line}</div>
-      </div>
-
-      {mainBar && <div className="ms-bar">{mainBar}</div>}
-
-      {sheet === key && <ItemSheet v={v} cat={cat} lv={lv} price={price} canAfford={canAfford} sold={sold} career={career}
-        lawyers={lawyers} onLawyers={setLawyers} note={note}
-        onPick={(n) => { setPick((p) => ({ ...p, [key]: n })); setNote(null); }}
-        onBuy={doBuy} onUseCan={onUseCan} onClose={() => { setSheet(null); setNote(null); }} />}
+        {v.lockAt !== null ? (
+          <ClubCard glow={glow} className="mt-2 p-2.5 text-[13px] font-bold text-white" data-gives>Opens at star level {v.lockAt} · {v.line}</ClubCard>
+        ) : (
+          <ItemPanel v={v} cat={cat} lv={lv} price={price} canAfford={canAfford} sold={sold} career={career} glow={glow}
+            lawyers={lawyers} onLawyers={setLawyers} note={note}
+            onPick={(n) => { setPick((p) => ({ ...p, [key]: n })); setNote(null); }}
+            onBuy={doBuy} onUseCan={onUseCan} />
+        )}
+        <div className="h-3" />
+      </ScreenShell>
     </div>
   );
 }
 
-/** The item sheet: every level, what it gives, one Buy button, the money left after. */
-function ItemSheet({ v, cat, lv, price, canAfford, sold, career, lawyers, onLawyers, note, onPick, onBuy, onUseCan, onClose }: {
-  v: ItemView; cat: MenuCat; lv: number; price: number; canAfford: boolean; sold: boolean; career: CareerState;
+/** Under the item: every level (a glass panel of rows), one Buy button, the money left after. Was a pop-up sheet. */
+function ItemPanel({ v, cat, lv, price, canAfford, sold, career, glow, lawyers, onLawyers, note, onPick, onBuy, onUseCan }: {
+  v: ItemView; cat: MenuCat; lv: number; price: number; canAfford: boolean; sold: boolean; career: CareerState; glow: string;
   lawyers: boolean; onLawyers: (b: boolean) => void; note: { text: string; done: boolean } | null;
-  onPick: (lv: number) => void; onBuy: () => void; onUseCan?: (id: KibCan["id"]) => void; onClose: () => void;
+  onPick: (lv: number) => void; onBuy: () => void; onUseCan?: (id: KibCan["id"]) => void;
 }) {
-  // Swipe down on the top of the sheet to shut it.
-  const drag = useRef<{ y: number; id: number } | null>(null);
   const can = cat === "cans" ? KIB_CANS.find((c) => c.id === v.key) : undefined;
   const maxed = v.rungs.length > 0 && !v.buyable(lv);
   const label = (() => {
@@ -437,67 +462,49 @@ function ItemSheet({ v, cat, lv, price, canAfford, sold, career, lawyers, onLawy
   const have = can ? career.kibCans[can.id] ?? 0 : 0;
   const useBlocked = !can || have === 0 || waiting || (!can.effect && (career.energy ?? 0) >= 100);
   return (
-    <>
-      <div className="ms-dim" onClick={onClose} />
-      <div className="ms-sheet" role="dialog" aria-label={`${v.name}: every level`} data-item-sheet>
-        <div className="ms-grab-zone"
-          onPointerDown={(e) => {
-            if ((e.target as HTMLElement).closest("button")) return; // Close is a plain tap
-            drag.current = { y: e.clientY, id: e.pointerId };
-            try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not supported */ }
-          }}
-          onPointerUp={(e) => { const d = drag.current; drag.current = null; if (d && d.id === e.pointerId && e.clientY - d.y > 50) onClose(); }}
-          onPointerCancel={() => { drag.current = null; }}>
-          <div className="ms-grab-row"><span /><div className="ms-grab" /><button type="button" className="ms-close" onClick={onClose}>Close</button></div>
-          <div className="ms-shead">
-            <div className="ms-shead-pic">{v.pic(lv)}</div>
-            <div className="min-w-0">
-              <div className="ms-sname">{v.name}</div>
-              <div className="ms-sline">{v.sheetLine}</div>
-            </div>
+    <div data-item-sheet>
+      {v.rungs.length > 1 ? (
+        <ClubCard glow={glow} className="mt-2 overflow-hidden" data-ladder>
+          <div className="flex items-baseline justify-between gap-2 border-b border-white/10 bg-black/20 px-2.5 py-1.5">
+            <CardTitle tone="text-amber-300">{v.name} · levels</CardTitle>
+            <span className="truncate text-[10px] font-bold text-white/65">{v.sheetLine}</span>
           </div>
-        </div>
-
-        <div className="ms-sbody">
-          {v.rungs.length > 1 && (
-            <div className="ms-lad" data-ladder>
-              {v.rungs.map((r) => {
-                const isOwned = r.level <= v.ownedLv && r.level !== lv;
-                const state = r.level === lv ? "pick" : isOwned ? "owned" : "locked";
-                return (
-                  <button key={r.level} type="button" className="ms-lr" data-state={state} data-level={r.level}
-                    onClick={() => { if (!isOwned) onPick(r.level); }}>
-                    {r.pic}
-                    <span className="ms-lr-t"><b>Level {r.level}</b><span>{r.gives}</span></span>
-                    <em>{isOwned ? "Owned" : r.level === lv ? (maxed ? "Owned" : r.level === v.nextLv ? "Next" : money(r.price)) : money(r.price)}</em>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {v.rungs.length <= 1 && <div className="ms-note">{cat === "cans" ? `${v.line} · you have ×${have}` : v.line}</div>}
-          {v.banned && (
-            <>
-              <div className="ms-note ms-note-red">Banned by the FA. Only on the black market, at its price, and you can get caught.</div>
-              <label className="ms-check"><input type="checkbox" checked={lawyers} onChange={(e) => onLawyers(e.target.checked)} />Use lawyers (+{money(LAWYER_FEE)}) — less chance of getting caught</label>
-            </>
-          )}
-        </div>
-
-        <div className="ms-buy">
-          <PressButton variant={v.banned ? "danger" : "gold"} size="none" data-buy-button
-            className={`ms-bigbuy ${!canAfford || maxed || sold ? "ms-price-off" : ""}`}
-            disabled={maxed || sold || !canAfford} onClick={onBuy}>
-            {!maxed && !sold && !canAfford ? `Not enough money · ${moneyFull(price)}` : label}
-          </PressButton>
-          {can && onUseCan && (
-            <button type="button" className="ms-use kib-press" disabled={useBlocked} onClick={() => onUseCan(can.id)}>{waiting ? "Ready for your next match" : `Use one (×${have})`}</button>
-          )}
-          <div className="ms-after" data-done={note?.done ? "" : undefined} data-after>
-            {note ? note.text : maxed || sold ? `You have ${moneyFull(career.money)}` : canAfford ? `You'll have ${moneyFull(career.money - price)} left` : `You have ${moneyFull(career.money)}`}
-          </div>
+          {v.rungs.map((r) => {
+            const isOwned = r.level <= v.ownedLv && r.level !== lv;
+            const state = r.level === lv ? "pick" : isOwned ? "owned" : "locked";
+            return (
+              <button key={r.level} type="button" className="lgs-lr" data-state={state} data-level={r.level}
+                style={state === "pick" ? youRowStyle(glow) : undefined}
+                onClick={() => { if (!isOwned) onPick(r.level); }}>
+                {r.pic}
+                <span className="lgs-lr-t"><b>Level {r.level}</b><span>{r.gives}</span></span>
+                <em>{isOwned ? "Owned" : r.level === lv ? (maxed ? "Owned" : r.level === v.nextLv ? "Next" : money(r.price)) : money(r.price)}</em>
+              </button>
+            );
+          })}
+        </ClubCard>
+      ) : (
+        <ClubCard glow={glow} className="mt-2 p-2.5 text-[13px] font-bold text-white" data-gives>{cat === "cans" ? `${v.line} · you have ×${have}` : v.line}</ClubCard>
+      )}
+      {v.banned && (
+        <ClubCard glow="#ef4444" className="mt-2 p-2.5">
+          <div className="text-[12.5px] font-bold text-red-100">Banned by the FA. Only on the black market, at its price, and you can get caught.</div>
+          <label className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-white"><input type="checkbox" className="lgs-check" checked={lawyers} onChange={(e) => onLawyers(e.target.checked)} />Use lawyers (+{money(LAWYER_FEE)}) — less chance of getting caught</label>
+        </ClubCard>
+      )}
+      <div className="mt-2 text-center">
+        <PressButton variant={v.banned ? "danger" : "primary"} size="none" data-buy-button
+          className={`lgs-bigbuy ${!canAfford || maxed || sold ? "lgs-price-off" : ""}`}
+          disabled={maxed || sold || !canAfford} onClick={onBuy}>
+          {!maxed && !sold && !canAfford ? `Not enough money · ${moneyFull(price)}` : label}
+        </PressButton>
+        {can && onUseCan && (
+          <button type="button" className="lgs-use kib-press" disabled={useBlocked} onClick={() => onUseCan(can.id)}>{waiting ? "Ready for your next match" : `Use one (×${have})`}</button>
+        )}
+        <div className="lgs-after" data-done={note?.done ? "" : undefined} data-after>
+          {note ? note.text : maxed || sold ? `You have ${moneyFull(career.money)}` : canAfford ? `You'll have ${moneyFull(career.money - price)} left` : `You have ${moneyFull(career.money)}`}
         </div>
       </div>
-    </>
+    </div>
   );
 }

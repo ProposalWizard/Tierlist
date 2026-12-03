@@ -1,0 +1,965 @@
+{
+ "id": "arc-the-silent-captain",
+ "title": "The silent captain",
+ "owner": "capt",
+ "summary": "A bad defeat, a row in the dressing room, and {capt.short} stops speaking to you. A season of not passing the salt: Secret Santa, the January window, a run-in that needs you both, and the last day, armband and all.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "capt",
+   "kitman"
+  ],
+  "tone": [
+   "tense",
+   "pride"
+  ]
+ },
+ "start": {
+  "chance": 0.05,
+  "careers": 0.5,
+  "tier": "uncommon",
+  "stage": "any",
+  "when": [
+   "phase:pre-season || phase:opening-day || phase:autumn",
+   "age>=19",
+   "!captain"
+  ]
+ },
+ "shape": {
+  "kind": "after-match"
+ },
+ "cast": [
+  {
+   "slot": "capt",
+   "pick": "squad",
+   "where": [
+    "veteran"
+   ],
+   "order": "best"
+  },
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  }
+ ],
+ "vars": {
+  "row": "none",
+  "santa": "none",
+  "talk": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "talking-again",
+   "title": "Talking again",
+   "text": "You and {capt.short} are talking again. Mostly about the weather, which is how you know it's fixed."
+  },
+  {
+   "id": "the-armband",
+   "title": "The armband",
+   "text": "On the last day {capt.short} took the armband off and put it on you. He still hasn't said much. He didn't need to."
+  },
+  {
+   "id": "never-again",
+   "title": "Never again",
+   "text": "{capt.short} never spoke to you again. He left in the summer. You were the only one not at his do."
+  },
+  {
+   "id": "a-nod",
+   "title": "A nod",
+   "text": "A nod in the tunnel on the last day. That's all it ever came to. It was enough."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "sc-1-row",
+   "title": "The row",
+   "stage": "3d",
+   "hint": "A row after the game",
+   "n": 1,
+   "event": {
+    "id": "arc-sc-1-row",
+    "title": "The row",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "capt",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "lastLost"
+     ]
+    },
+    "setup": [
+     "You lost. In the dressing room {capt.name} kicks a water bottle across the floor and says the second goal was your fault. It wasn't. Mostly wasn't."
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "capt",
+       "say": [
+        "\"You switched off. Again. Every week I'm covering for you.\""
+       ],
+       "replies": [
+        {
+         "id": "back",
+         "label": "\"Look at your own man before you look at me.\"",
+         "tone": "fiery",
+         "end": "back",
+         "told": "own-man"
+        },
+        {
+         "id": "sorry",
+         "label": "\"Fair. My fault.\"",
+         "tone": "humble",
+         "end": "sorry",
+         "told": "my-fault"
+        },
+        {
+         "id": "leave",
+         "label": "Walk out to the showers.",
+         "silent": true,
+         "end": "leave",
+         "told": "walked-out"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "back": [
+       {
+        "text": "The room goes still. He stands up. The gaffer walks in at exactly the wrong moment. From then on, {capt.short} doesn't speak to you.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -10,
+          "grudge": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "answered-me-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": "back"
+         }
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ],
+      "sorry": [
+       {
+        "text": "He stares at you like he wanted a fight and didn't get one. He still doesn't speak to you, all week, then all month.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -4,
+          "respect": 2,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": "sorry"
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "leave": [
+       {
+        "text": "You walk out. Behind you he says something to the room. After that, he doesn't speak to you.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -6,
+          "grudge": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "row": "left"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc-2-salt",
+   "title": "The salt",
+   "stage": "3d",
+   "hint": "Lunch, in silence",
+   "n": 2,
+   "after": {
+    "beat": "sc-1-row",
+    "weeks": [
+     2,
+     5
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-sc-2-salt",
+    "title": "The salt",
+    "category": "story",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "capt",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Autumn. You're {season.position}. In the canteen, {capt.short} asks the lad on your left to pass the salt, which is next to your hand."
+    ],
+    "choices": [
+     {
+      "id": "pass",
+      "label": "Pass it to him yourself.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He takes it without looking at you. But he takes it.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "talk": "salt"
+         }
+        },
+        "cutscene": "cs-canteen"
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it. Let the lad do it.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "The lad passes it. Everyone at the table pretends this is normal.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "talk": "none"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc-3-santa",
+   "title": "Secret Santa",
+   "stage": "3d",
+   "hint": "Secret Santa",
+   "n": 3,
+   "after": {
+    "beat": "sc-1-row",
+    "weeks": [
+     3,
+     7
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "event": {
+    "id": "arc-sc-3-santa",
+    "title": "Secret Santa",
+    "category": "story",
+    "place": "club:kit-room",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Christmas. {kitman.name} runs the Secret Santa out of a shoebox. You open your slip. You've got {capt.short}.",
+     "{if mem(kitman,'put-my-mugs-back')}{kitman.short} winks at you. He might have fixed it.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "good",
+      "label": "Get him something proper: a framed photo of his first game here.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You ring three people to find the photo. He opens it and goes very quiet, the good kind of quiet.",
+        "effects": {
+         "moneyWeeks": -1,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 10,
+          "respect": 4,
+          "grudge": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "found-my-first-game-photo",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "santa": "photo"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "joke",
+      "label": "Get him a book: 'How to Talk to People'.",
+      "tone": "fiery",
+      "outcomes": [
+       {
+        "text": "The room howls. He reads the title, puts it in his bag, and still says nothing. He's smiling, though, just.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "santa": "book"
+         }
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     },
+     {
+      "id": "socks",
+      "label": "Socks. Done.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "Socks. He says thanks to the shoebox.",
+        "npc": [
+         {
+          "slot": "capt"
+         }
+        ],
+        "arc": {
+         "set": {
+          "santa": "socks"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc-cs-captain",
+   "title": "His armband in the bin",
+   "stage": "3d",
+   "hint": "The armband",
+   "after": {
+    "beat": "sc-1-row",
+    "weeks": [
+     5,
+     9
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january"
+   ],
+   "cutscene": "cs-dressing-room",
+   "event": {
+    "id": "arc-sc-cs-captain",
+    "title": "His armband in the bin",
+    "category": "story",
+    "place": "training:dressing-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "capt",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "January. After the game you see {capt.short} drop his armband in the dressing-room bin, then fish it back out before anyone notices. You notice."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You say nothing. You're {season.position}, and he's carrying more than you knew.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc-4-runin",
+   "title": "The run-in",
+   "stage": "3d",
+   "hint": "The captain finally talks",
+   "n": 4,
+   "after": {
+    "beat": "sc-1-row",
+    "weeks": [
+     6,
+     11
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-sc-4-runin",
+    "title": "The run-in",
+    "category": "story",
+    "place": "training:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "capt",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{season.gamesLeft} to go. You're {season.position}. {if topOfLeague || inPromotion}Everything to play for.{/if}{if inDropZone}Everything to lose.{/if}",
+     "After training {capt.short} walks over. First words since the autumn."
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "capt",
+       "say": [
+        "{if told(own-man)}\"You told me to look at my own man. I did. You were right, once.\"{/if}",
+        "{if told(my-fault)}\"You said it was your fault, that night. Nobody says that.\"{/if}",
+        "{if told(walked-out)}\"You walked out to the showers on me. I haven't forgotten.\"{/if}",
+        "\"We need each other for this. I don't have to like it. Do you?\""
+       ],
+       "replies": [
+        {
+         "id": "shake",
+         "label": "\"No. Shake on it.\"",
+         "tone": "brave",
+         "end": "shake"
+        },
+        {
+         "id": "sorry",
+         "label": "\"I'm sorry about that night.\"",
+         "tone": "honest",
+         "end": "sorry"
+        },
+        {
+         "id": "cold",
+         "label": "\"You've had all season to say that.\"",
+         "tone": "cold",
+         "end": "cold"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "shake": [
+       {
+        "text": "He shakes your hand, hard. On Saturday he plays you in twice.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 6,
+          "respect": 4,
+          "grudge": -4
+         }
+        ],
+        "arc": {
+         "set": {
+          "talk": "shook"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "sorry": [
+       {
+        "text": "\"So am I,\" he says, and looks at the floor. \"Wife says I'm a nightmare after a loss.\"",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 8,
+          "respect": 2,
+          "grudge": -8
+         }
+        ],
+        "arc": {
+         "set": {
+          "talk": "sorry"
+         }
+        },
+        "cutscene": "cs-park-walk"
+       }
+      ],
+      "cold": [
+       {
+        "text": "He nods, like he expected it, and walks off.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -4,
+          "grudge": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "talk": "cold"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc-5-last",
+   "title": "The last day",
+   "stage": "3d",
+   "hint": "The armband",
+   "n": 5,
+   "after": {
+    "beat": "sc-1-row",
+    "weeks": [
+     8,
+     12
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:last-day"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-sc-5-last",
+    "title": "The last day",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "capt",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The last day. You're {season.position}. In the tunnel {capt.short} is pulling at his armband."
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Catch his eye.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "capt.bond>=45 || arc.santa=='photo' && arc.talk=='shook' || arc.santa=='photo' && arc.talk=='sorry'",
+        "text": "He takes the armband off and puts it on your arm. Says nothing. Walks out ahead of you.",
+        "effects": {
+         "team": 6,
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "gave-you-the-armband",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-armband",
+         "next": "sc-6-summer",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "book": "the-silent-captains-armband",
+        "cutscene": "cs-guard-of-honour"
+       },
+       {
+        "if": "arc.talk=='shook' || arc.talk=='sorry' || arc.talk=='salt'",
+        "text": "A nod. Just a nod. You nod back.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "a-nod",
+         "next": "sc-6-summer",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-tunnel"
+       },
+       {
+        "text": "He looks straight past you.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "never-made-it-up",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "never-again",
+         "next": "sc-6-summer",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     },
+     {
+      "id": "talk",
+      "label": "\"Good luck, skip.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "capt.bond>=35",
+        "text": "\"And you,\" he says. Then, after the anthem music: \"Talk Monday.\" He does.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 6,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "capt",
+          "tag": "talking-again",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "talking-again",
+         "next": "sc-6-summer",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "He hears you. He doesn't answer. You go out anyway.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -1
+         }
+        ],
+        "arc": {
+         "end": "never-again",
+         "next": "sc-6-summer",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "sc-6-summer",
+   "title": "His do",
+   "stage": "3d",
+   "hint": "The captain's leaving do",
+   "n": 6,
+   "after": {
+    "beat": "sc-5-last",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-sc-6-summer",
+    "title": "His do",
+    "category": "story",
+    "place": "town:hotel",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "capt",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. {if ended(arc-the-silent-captain:never-again)}{capt.short}'s leaving do is in the hotel bar. You weren't asked. You hear about it the day after.{/if}",
+     "{if !ended(arc-the-silent-captain:never-again)}{capt.short} is at the bar, buying, and he waves you over.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go over.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "{if ended(arc-the-silent-captain:never-again)}You send him a text instead. He reads it.{/if}{if !ended(arc-the-silent-captain:never-again)}He buys you a pint and talks about the weather for twenty minutes.{/if}",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": 3
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stay",
+      "label": "Stay where you are.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You leave it. Some things are what they are.",
+        "npc": [
+         {
+          "slot": "capt",
+          "bond": -1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "capt",
+      "pick": "squad",
+      "where": [
+       "veteran"
+      ],
+      "order": "best"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,410 @@
+{
+ "S1": {
+  "said": "Harry, 9 Oct 2026: \"build a foundation and system that will be translatable for any cut scenes … don’t put limits.\" Also: \"strive for something that we will review and be AMAZED by.\"",
+  "good": "One system plays every scene. Same moment gives the same scene. A test checks all 18 moment kinds, and film rules score each scene. The camera never sits inside people or props.",
+  "bad": "No generated scene plays in a real career yet. A filming pass on 20 Nov 2026 graded the hand-made scenes C/D before fixes, so quality still needs a human eye.",
+  "first": "Open the Scene generator, watch one scene per moment, and pick the first three moments worth wiring in."
+ },
+ "S2": {
+  "said": "Harry, 20 Oct 2026: \"I just don’t know when they play and why, but we need to fix that.\" His answers also say they can go in the game if they are good, for the moments that suit them.",
+  "good": "The Scene generator has a \"When does this play?\" list: one row per moment, what the game shows today, and wired or not. A test keeps that list honest.",
+  "bad": "All 18 rows say not wired. A patch note says cut scenes \"stay out of the career until Harry says yes.\" No order for wiring has been agreed.",
+  "first": "Go down the \"When does this play?\" list and mark each row yes, no or later. Start with the top yes."
+ },
+ "S3": {
+  "said": "Harry, 20 Nov 2026, on the seven: \"he isn’t even walking\" and \"the lighting and contrast is a bit much\". A patch note calls them \"better, not ready\".",
+  "good": "All seven got the 20 Nov fixes: clear camera, proper cast, feet on the floor, softer light, walking that matches speed, recorded press lines and crowd sound.",
+  "bad": "They were graded C/D before those fixes and nobody has signed them off since. They are the benchmark the generator must match, so weak ones drag everything down.",
+  "first": "Watch all seven in the Scene Editor and give each a keep, fix or bin."
+ },
+ "S4": {
+  "said": "FACT-UI-011: the signing is decided as 3D. Harry, 9 Oct 2026: \"I don’t want dodgy player faces, weird pen signings, weird emotions.\"",
+  "good": "The old 3D signing works in real careers today. The generated one has its own hand-made benchmark and a real pen signature drawn from the name.",
+  "bad": "Two signings exist for one moment. The generated one has never played in a career, so nobody has compared them side by side.",
+  "first": "Watch the old signing and the generated one back to back and pick one."
+ },
+ "S5": {
+  "said": "Harry (Oct 2026 answers) wanted a 90th-minute winner in a final to carry on into a celebration cut scene and then the trophy lift. No exact quote on when else it plays.",
+  "good": "The generator can make it, and there is a hand-made goal scene as the benchmark. Goals are already recorded as videos for the feed.",
+  "bad": "Not wired. \"A goal that matters\" has no agreed rule (winner, late goal, final). Likely: playing it too often would slow matches down.",
+  "first": "Decide the rule: which goals count as big enough for a scene."
+ },
+ "S6": {
+  "said": "Harry (Oct 2026 answers) wanted a late winner in a final to lead into a celebration scene and then the trophy lift. No other ruling found.",
+  "good": "A hand-made trophy lift exists as the benchmark and was fixed on 20 Nov (the cup no longer sits on his head). The awards stage version covers Golden Ball and Boot.",
+  "bad": "Not wired. The game shows drawn trophy screens. The Golden Ball night already has its own older 3D scene, so the awards version would overlap it.",
+  "first": "Watch the trophy lift scene, then say yes or no for league and cup wins."
+ },
+ "S7": {
+  "said": "Nothing found in the notes.",
+  "good": "It reuses the trophy lift, which is built, fixed and tested, so it costs nothing extra.",
+  "bad": "Likely: going up without a trophy (play-off or second place) will look odd with a cup lift. Not wired; the game shows the season-end screens.",
+  "first": "Watch the promoted scene once and decide if a cup lift is right for every promotion."
+ },
+ "S8": {
+  "said": "Nothing found in the notes.",
+  "good": "The generator already covers a debut, and the test checks it builds.",
+  "bad": "Not wired, and the game shows nothing special on a debut today. No one has reviewed the scene.",
+  "first": "Watch the debut scene in the Scene generator and say wire in or not."
+ },
+ "S9": {
+  "said": "Harry, 28 Nov 2026, on the 22-man walk-out: \"players walking through each other on the cut scene\". 27 Nov: \"we already have a tunnel cut scene\", so its stills became a loading screen.",
+  "good": "The walk-out had the most fixes: room to walk, lighter walks, a lit tunnel, crowd sound. Its stills already appear in the game as a match loading screen.",
+  "bad": "Not wired as a scene. The game shows the line-up intro instead. A patch note still calls it \"better, not ready\".",
+  "first": "Watch the walk-out again after the 28 Nov fixes and decide if finals and derbies get it."
+ },
+ "S10": {
+  "said": "Nothing found in the notes.",
+  "good": "The generator has a stare-down beat and the test checks it builds.",
+  "bad": "Not wired; before a derby the game shows the team sheets. Likely: it needs the game to know who your rival is to feel right.",
+  "first": "Watch it once and answer the simple question: wanted or not."
+ },
+ "S11": {
+  "said": "Harry, 20 Nov 2026: \"in the press conference, his legs are scrunched up when he sits down\". Mikey’s roadmap: press conferences are \"Switched off now; the screen still exists.\"",
+  "good": "The press room is now a real room with seated reporters, and the question and answer are recorded voices. The sitting legs were fixed.",
+  "bad": "Press conferences are off in the game, so neither the drawn screen nor this scene is ever seen. A patch note calls it \"better, not ready\".",
+  "first": "Decide press conferences first (N20). This scene follows that answer."
+ },
+ "S12": {
+  "said": "Nothing found in the notes.",
+  "good": "The generator has an award beat. The game already has award cards and separate 3D nights for season awards and the Golden Ball.",
+  "bad": "Not wired. Likely: it overlaps the two award nights that are already in the game, so it may not be needed.",
+  "first": "Compare it with the season awards night and decide if monthly awards need a scene at all."
+ },
+ "S13": {
+  "said": "Nothing found in the notes.",
+  "good": "The generator covers arriving at a new club, and the test checks it builds.",
+  "bad": "Not wired; today nothing plays when you arrive. Likely: the agent in it is a stand-in, because the game has no agents.",
+  "first": "Watch it and decide if it plays before the signing on a transfer."
+ },
+ "S14": {
+  "said": "Mikey’s roadmap: injuries were \"Switched off on 4 Oct 2026\" until they are revamped.",
+  "good": "The scene is built and tested, and there is a physio room set from the story scenes it could share.",
+  "bad": "It can never play while injuries are off. It has not been reviewed.",
+  "first": "Nothing to do until the injuries decision. Park it with that item."
+ },
+ "S15": {
+  "said": "Harry, 5 Oct 2026: \"Rebuild that office for the manager relationship conversations\". That office is what plays today when you are dropped.",
+  "good": "The office version works in real careers now and lets you answer back. The generated scene exists as an alternative.",
+  "bad": "Two answers to one moment. The generated scene has no choices in it, so it may be worse than the office talk.",
+  "first": "Watch the generated scene; if it adds nothing, keep the office and close this."
+ },
+ "S16": {
+  "said": "Nothing found in the notes.",
+  "good": "The generator covers it and the test checks it builds.",
+  "bad": "Not wired; today only a news post appears. Likely: it is a scene about the manager, not you, so it may feel off.",
+  "first": "Watch it once and say wanted or not."
+ },
+ "S17": {
+  "said": "The transfer notes (18 Oct 2026) list a transfer request under \"Not built on purpose\".",
+  "good": "The scene is built, so it is ready if the feature ever arrives.",
+  "bad": "There is nothing in the game to trigger it, by the team’s own choice.",
+  "first": "Nothing to do unless the team reverses the no-transfer-request decision."
+ },
+ "S18": {
+  "said": "Nothing found in the notes.",
+  "good": "The generator covers it. The game already tells you with a pop-up.",
+  "bad": "Not wired. Likely: records can fall often, so a scene each time would be too much.",
+  "first": "Decide if any record is big enough for a scene, such as the club top scorer."
+ },
+ "S19": {
+  "said": "FACT-UI-012: the ovation is decided as New. Mikey built the ovation greetings in Blender (8 Oct 2026). No quote found comparing it with the generated farewell.",
+  "good": "The guard of honour and ovation play in real careers now. A hand-made farewell scene also exists on the new system.",
+  "bad": "Two farewells for one moment. The generated one has never been seen in a career.",
+  "first": "Watch both farewells back to back and pick the better one."
+ },
+ "S20": {
+  "said": "Harry, about 21 Nov 2026, on the mentor: \"His face looks really odd\" and \"his skin color is bleeding into his suit\". Both were fixed after.",
+  "good": "The Icon is a hand-made benchmark scene, now cast as a grey older legend with a cleaned-up face.",
+  "bad": "There are no mentors in the game, so nothing can trigger it.",
+  "first": "Decide if the game wants mentors at all. If not, drop this."
+ },
+ "S21": {
+  "said": "Nothing found in the notes.",
+  "good": "It builds and passes the test because it borrows the press-conference plan.",
+  "bad": "It has no story of its own, so going down looks like a press conference. Not wired.",
+  "first": "Say in one line what going down should look like, so its own scene can be written."
+ },
+ "S22": {
+  "said": "Harry, 28 Nov 2026: \"Every story should have a couple cut scenes at least, even if that’s a cut scene of you driving whilst on the phone.\" Also: \"Don’t stop the cut scenes. Cut scenes are still big.\"",
+  "good": "All sixteen are built, short (4 to 11 seconds) and tagged onto stories. A checker confirms every story has at least two.",
+  "bad": "Life stories are off in real careers, so none of these are ever seen by a player.",
+  "first": "Wait for the life-stories decision (N19). Until then, just watch a few for quality."
+ },
+ "S23": {
+  "said": "The cut-scene plan (28 Nov 2026) says a big scene is used \"Only where the story is about that moment\", at most one per story.",
+  "good": "The anthem, legend handshake, number retired, testimonial walk-out and guard of honour are all marked as really built.",
+  "bad": "Test pages only, because stories are off. Likely: the anthem and number-retired scenes could work without stories but nothing triggers them.",
+  "first": "Watch the five and tick any that should play on a real career moment."
+ },
+ "S24": {
+  "said": "The cut-scene plan (28 Nov 2026) marks it \"smallest\": the bus is parked, no route through town, one street, the crowd are simple figures.",
+  "good": "It exists and plays, with the squad and the trophy on the bus.",
+  "bad": "A parked bus is not a parade. Finishing it needs a moving route and a better crowd.",
+  "first": "Watch it. Decide finish or drop in one go."
+ },
+ "S25": {
+  "said": "The cut-scene plan (28 Nov 2026) marks it \"smallest\": a simple bronze figure, not your own body and face, and the street stands in for the stadium front.",
+  "good": "The scene plays: you pull the sheet and the statue is there.",
+  "bad": "The statue does not look like you, which is the whole point of the moment. No stadium front.",
+  "first": "Watch it. Decide finish (your own body in bronze) or drop."
+ },
+ "S26": {
+  "said": "Harry, 28 Nov 2026: \"tiny cut scenes directly for those specific loading screen transitions … just run a cut scene of him getting into the car\".",
+  "good": "Three clips are built on the one system. They show your own player, clothes, haircut, car and front door.",
+  "bad": "Off by default. The plan to load the next place during the clip is not confirmed done, so they may only add waiting.",
+  "first": "Turn them on in a test and time each hop with and without the clip."
+ },
+ "S27": {
+  "said": "Harry, 28 Nov 2026: \"It can actually be more so 3D scenes where you’re talking to someone.\" And: \"the 3D scenes can transition into cut scenes.\"",
+  "good": "Talks hand over to a cut scene in the same place with no cut to black. A test page shows it.",
+  "bad": "Off because life stories are off. Nobody outside the test page has seen it.",
+  "first": "Waits on life stories (N19). Watch one talk on the test page to judge the idea."
+ },
+ "S28": {
+  "said": "FACT-UI-011 and FACT-UI-012: signing 3D, Golden Ball night New and ovation New are decided. Harry, 5 Oct 2026, asked to \"Rebuild that office for the manager relationship conversations\".",
+  "good": "All four play in real careers today and have been through several review rounds.",
+  "bad": "They are one-off builds, so fixes to the new system (camera, light, people) do not reach them. Two systems to keep up.",
+  "first": "For each of the four, say move or leave. Likely: leave any that already look right."
+ },
+ "S29": {
+  "said": "Leo built it on 22 Oct 2026. The patch note says it is behind \"Leo’s 24 Oct update\", for admins, off by default. No quote found.",
+  "good": "After your goal you run to the corner and do the celebration you own from the shop. It can be skipped and it shows in goal videos. It has a test.",
+  "bad": "Off for normal players, so shop celebrations cannot be seen in a match.",
+  "first": "Turn on Leo’s switch, score a goal, and decide on or off for everyone."
+ },
+ "S30": {
+  "said": "Harry, on the look of these (no date given): \"bloom was way too much\". The handbook lists them with the matchday highlight videos (2 Dec 2026).",
+  "good": "Three gags exist: a man slides off the bench, a player slips, the manager talks with his hands.",
+  "bad": "Test page only. Likely: built for marketing videos, with no plan for where they would sit in the game.",
+  "first": "Watch the three and answer: marketing only, or in the game."
+ },
+ "S31": {
+  "said": "Nothing found in the notes.",
+  "good": "The boot box, the drawn signing for phones without 3D and the cup draw reveal are all in the game. The cup draw is wired into the match flow.",
+  "bad": "It is not clear a player ever reaches the vote ceremony. Nobody has checked.",
+  "first": "Play until a vote should happen and see if the ceremony shows."
+ },
+ "S32": {
+  "said": "Harry, 20 Oct 2026, asked for the Scene generator as its own admin page. The notes say kept scenes are \"never approved, so the game never reads them\".",
+  "good": "You can mark a scene Good or Bad and keep it, so later changes never alter it. Kept scenes show in the Scene Editor.",
+  "bad": "We could not tell if anything has been kept. Kept scenes sit on one device and in a shared table that nobody has looked at.",
+  "first": "Open the Scene generator and look at the kept list."
+ },
+ "T1": {
+  "said": "FACT-UI-011: signing is decided as 3D. Harry, 9 Oct 2026: \"I don’t want dodgy player faces, weird pen signings, weird emotions.\"",
+  "good": "It plays in every career after the trial and on transfers, with your own skin, face and accessories. A patch note says it loads about twice as fast as before.",
+  "bad": "The 3D Area page still labels it \"Prototype\". It is not on the new cut-scene system.",
+  "first": "Play a new career to the signing on a phone and say final or not. Then fix the label."
+ },
+ "T2": {
+  "said": "Harry, 5 Oct 2026: \"Rebuild that office for the manager relationship conversations\".",
+  "good": "The camera goes to whoever is talking. If the phone cannot run 3D the talk simply carries on without it.",
+  "bad": "The 3D Area page still labels it \"Prototype\". Four different moments share one room, so they may feel the same.",
+  "first": "Sit through each of the four moments and note the ones that drag."
+ },
+ "T3": {
+  "said": "Mikey, 3 Oct 2026: \"make this garden area also a 3D area … you will be the same person in the garden as you are in the store.\"",
+  "good": "You are the same footballer as in the shop. Doors lead to the shop, casino and training. Trees were made cheap on 28 Nov. A flat garden covers weak phones.",
+  "bad": "Likely: apart from doors and team-mates on the bench there is little to do. On slow software drawing it ran at 1 frame a second (FACT-UI-029).",
+  "first": "Walk the garden for two minutes and list what you wish you could do there."
+ },
+ "T4": {
+  "said": "Harry (21 Oct 2026 answers): \"make a field area unlock for the horse to ride in - maybe obstacle course vibe\". Mikey’s roadmap item 15: \"Ride your horse in the garden.\"",
+  "good": "Levels 2 to 5 are built: stable, jump course with a best time, race track, fast travel. Levels come from garden drills and casino play, capped per week.",
+  "bad": "Switched off, and riding’s effect on training is off too. Not judged on a real phone.",
+  "first": "Open the garden levels test page at level 5, ride a lap, and say turn on or not."
+ },
+ "T5": {
+  "said": "Harry, 20 Nov 2026: \"we need 3D FOR ALL OF them\". RUL-UI-012: the houses need a cleaning pass in the same style.",
+  "good": "Every home level has its own rooms, from a studio to an estate with cinema and gym. Wardrobe, mirror, trophies and your cars are in.",
+  "bad": "The cleaning pass asked for in RUL-UI-012 (tidy shapes, light, cameras, leftovers) is not confirmed finished for every level.",
+  "first": "Walk every home level once and screenshot anything messy."
+ },
+ "T6": {
+  "said": "RUL-UI-008 and RUL-UI-012: one quick half-blink, about 0.8 s. Harry, 27 Nov 2026: \"each app has to work natively inside the phone, not just taking you to a screen\".",
+  "good": "The blink takes about 0.6 s and a tap skips it. The house does not reload between phone and house. Apps open on the glass.",
+  "bad": "Some apps only show a summary inside the phone. On slow drawing it falls back to the flat phone (FACT-UI-029).",
+  "first": "Open the phone ten times in a row on your own phone. Is it ever annoying?"
+ },
+ "T7": {
+  "said": "Harry, 2 Oct 2026: \"Don’t replace the current store area with the new 3D one. Just have it as maybe a button.\"",
+  "good": "It shows your real prices and what you own. Boots and wearables show on your player (28 Nov).",
+  "bad": "Nothing is bought in 3D. The 28 Nov audit found Back from the normal shop goes Home, not back to the 3D shop.",
+  "first": "Decide: buy inside the 3D shop, yes or no. Then fix the Back button."
+ },
+ "T8": {
+  "said": "Harry, 28 Nov 2026: \"driving, horse riding, garden levels, shopping, fixing any problems between 3d places\".",
+  "good": "A high street out of the garden gate with four fronts. The shop, cars and clothes doors lead to the right place and Back returns to the same door.",
+  "bad": "Phase 2 is not written down. Cars and clothes open the normal shop aisles, not 3D rooms.",
+  "first": "Walk the street and write three lines on what phase 2 should add."
+ },
+ "T9": {
+  "said": "RUL-UI-013 (Harry, 20 Nov 2026): hair that grows over a season, style it in your bathroom, go to a barbers. He said: \"this turns it from AI slop to revolutionary football career mode game\".",
+  "good": "The chair, a style list on your own head, pay, the cut and the mirror are built. Hair grows back. The bathroom mirror does shave and trim.",
+  "bad": "One handbook line still says the barber door is shut, so the notes disagree. Every cut on every head and skin has not been checked.",
+  "first": "Go through the barber door in a career. Then check the cuts sheet for odd ones."
+ },
+ "T10": {
+  "said": "Mikey’s roadmap item 14: \"A 3D casino you walk round\". FACT-DAT-003: the casino stays on the phone, not the server. FACT-UI-019 (Mikey, 5 Nov 2026): no casino in the phone app.",
+  "good": "Four games at real tables, reached by a door in the garden. A flat version covers weak phones.",
+  "bad": "Money stays on the device, so it is not protected by the server. Hidden in the app build.",
+  "first": "Take the casino decision (N25) first. This item follows it."
+ },
+ "T11": {
+  "said": "RUL-3D-001: fully 3D games keep their own physics. Harry, 20 Oct 2026: \"Keepers in the 3D minigames are overpowered\", so keepers now save about 1 in 3.",
+  "good": "Six drills from the garden gate. Keeper saves were measured and tuned, with a test. Moves blend without pops.",
+  "bad": "They play by different rules to the real match, so skill here may not match skill there. Six may be too many.",
+  "first": "Play each drill once and mark keep or cut."
+ },
+ "T12": {
+  "said": "Harry, 28 Nov 2026: \"slow lasting gains are probably the best … a mix of A and B\". Also: \"hands actually attach to the bars, we’re not phasing through\".",
+  "good": "Home gyms by house level and a club gym. Ten more exercises as mini-games. The career effect Harry chose is written and tested.",
+  "bad": "That effect is switched off, so the gym changes nothing and the screen says so.",
+  "first": "Read the three gym gains in plain words and say switch on or not."
+ },
+ "T13": {
+  "said": "RUL-UI-012 (Harry, 20 Nov 2026): driving from the house to training is wanted. His answers: steer yourself, plus a skip to the cut scene.",
+  "good": "Your own car, a street, a call on the way, and arrival at the compound are built. A driving plan covers taxis and several cars.",
+  "bad": "Switched off. Likely: it adds time before every training session, so the skip matters.",
+  "first": "Do the drive once on the test page and time it. Then on or off."
+ },
+ "T14": {
+  "said": "Harry, 28 Nov 2026: training compounds \"based on the GTA 6 gym\" world, and \"change the shop area to the training compound\".",
+  "good": "Car park, gate, reception, canteen, gym door, three pitches, with the coach, kit man and team-mates on routines.",
+  "bad": "Only reached through the drive, which is off. The handbook calls it phase 1.",
+  "first": "Decide it together with the drive (T13)."
+ },
+ "T15": {
+  "said": "Harry, 28 Nov 2026: \"it can’t just be an open field around, use google maps/street data to build roads\" and \"think of it like a GTA/Zelda map … 5–10 'areas'\".",
+  "good": "Roads and houses come from real English street data. It has a test and a written plan for the rest.",
+  "bad": "Three of six area types. The stadium and casino are placed but not drawn.",
+  "first": "Look at the three built areas and say finish or park."
+ },
+ "T16": {
+  "said": "Harry, 20 Nov 2026, said every 3D area needs \"characters interact with the world. Are they walking around?\"",
+  "good": "People sit on sofas, use the fridge, visit the gate and talk when tapped. Seven story places and karting are built.",
+  "bad": "Test pages only, or off with stories. A lot of built work no player sees.",
+  "first": "Park until life stories are decided (N19)."
+ },
+ "T17": {
+  "said": "Harry, 9 Oct 2026: \"I can’t see the new top down in game?\" FACT-UI-013: the Match view 3D row stays in Settings.",
+  "good": "It only draws what the 2D match decides, so the football cannot change. Sizes, camera and small men were cleaned up on 12 Oct.",
+  "bad": "Off unless switched on. The note in the code says it is still \"Being tested\".",
+  "first": "Play one full match with it on, on a phone, and say real option or not."
+ },
+ "T18": {
+  "said": "FACT-UI-006: dribbling is top-down in every match; the first-person duel is on a test page only.",
+  "good": "The decision is clear and written in the Brain.",
+  "bad": "The old 3D dribble files are still there, and the handbook map still lists the 3D dribble as if it were live.",
+  "first": "Say yes to deleting the leftovers and fixing the handbook row."
+ },
+ "T19": {
+  "said": "Nothing found in the notes.",
+  "good": "The handbook (2 Dec 2026) says recreations replay a real goal exactly, with every man and the ball placed by time. Used for matchday highlight videos.",
+  "bad": "Test pages only, not in the career. Likely: it is a marketing tool with no player-facing plan.",
+  "first": "Confirm in one line: marketing only."
+ },
+ "T20": {
+  "said": "Nothing found in the notes.",
+  "good": "Tapping a Star Pass reward spins its 3D model. Every reward has a model.",
+  "bad": "Nobody has written down how it should feel. The road itself only shows stills.",
+  "first": "Tap five rewards on a phone and say if the spin feels good."
+ },
+ "T21": {
+  "said": "Harry, 20 Oct 2026: \"they should be headshots shot from our 3D model, not the old 2D style\". 23 Oct: \"add the 3d model to the fifa card\".",
+  "good": "Used on Player of the Month, season awards and Golden Ball cards. Same camera, light and smile every time. Made one at a time to stay light.",
+  "bad": "Kept per device, so a new phone makes them again. Not checked across every head and skin.",
+  "first": "Open the headshots bench page and scan the sheet for odd faces."
+ },
+ "T22": {
+  "said": "RUL-3D-009 (Harry, 20 Nov 2026): realistic means proportions, hands, no bugs, not a new style. RUL-3D-010: hair must fit heritage. Harry, 20 Oct: \"why is the shoulders always so awkwardly high\".",
+  "good": "One skeleton, so every clip plays on everyone. Four people rounds in Nov fixed hips, sitting, suits, necks, walks. A test guards the hair rule.",
+  "bad": "Harry said of clothes: \"you’re struggling a lot with necks\". Hands and variety still need a human eye.",
+  "first": "Open the people bench and check hands, necks and proportions on ten people."
+ },
+ "T23": {
+  "said": "Harry, 20 Nov 2026: \"still more hairstyles, dreads are common in football, try and model new head shapes and hair\".",
+  "good": "15 modelled hairstyles and 4 new head shapes exist. Presets grew to 72 player and 60 staff looks. Cut scenes already cast from them.",
+  "bad": "They are presets only, not in the pool the game draws its people from, so careers do not show them.",
+  "first": "Say yes to putting them in the pool, then check a team sheet for variety."
+ },
+ "T24": {
+  "said": "Harry, 9 Oct 2026: \"We don’t need lips moving and perfection but it needs to pass\".",
+  "good": "Cut-scene faces blink, glance and show the feeling of the moment (20 Oct). Each person keeps the same face.",
+  "bad": "The full system is on the bench only. Mouths moving to sound is not done, and Harry said it is not needed.",
+  "first": "Look at the face bench and decide if the game needs it now."
+ },
+ "T25": {
+  "said": "FACT-UI-015. Harry, 12 Oct 2026: \"we need to revamp the taking photo feature anyway cos idk how it works now\". Decided, no toggle.",
+  "good": "One drawn style on every head, so nothing looks mismatched. Bringing photos back is a one-line change.",
+  "bad": "The photo code and face editors are still there, hidden, waiting for a revamp nobody has planned.",
+  "first": "Confirm it stays off, and say if the photo revamp is still wanted."
+ },
+ "T26": {
+  "said": "The handbook (28 Nov 2026) says the three women are on a test page and \"not in the game yet\". No quote found.",
+  "good": "Woman, older woman and girl use the same skeleton, so every clip plays on them. Roles are ready: mum, nan, partner, physio, reporter, fan.",
+  "bad": "Not hooked into cut scenes or crowds, so family and crowd scenes are all men.",
+  "first": "Open the women test page, judge the three bodies, then ask for them in one family scene."
+ },
+ "T27": {
+  "said": "Leo, 13 Oct 2026, added every nation’s real home and away kit. The notes say only 86 of 211 nations have a drawn flag.",
+  "good": "All 211 nation kits were checked by eye. Nations without a flag show two bands in their kit colours.",
+  "bad": "125 flags are missing. Kits need redoing each season.",
+  "first": "Decide if two colour bands are good enough, or list the nations that must have a flag."
+ },
+ "T28": {
+  "said": "RUL-3D-005: no body part may pass into another. Harry, 20 Oct 2026: \"the arms are hitting into the body and through the body\" and \"I don’t like how robotic the arms can end up being\".",
+  "good": "A measured overlap check exists. Shoulders were lowered and arms moved off the body in every clip file. Adding a clip has written steps.",
+  "bad": "Every clip has not been watched by a person. A check on numbers can miss what looks wrong.",
+  "first": "Open the 3D animations page and watch each clip once for clipping."
+ },
+ "T29": {
+  "said": "FACT-UI-011: the 3D look is decided as H. For cut scenes Harry said, 20 Nov 2026: \"the lighting and contrast is a bit much\", and they were softened.",
+  "good": "One look across all 3D, so places match.",
+  "bad": "Cut scenes already needed softer light than the standard, so the look is not quite one thing any more.",
+  "first": "Look at the garden, a match and a cut scene side by side. Still happy?"
+ },
+ "T30": {
+  "said": "FACT-3D-001: low phones may run at a steady 30. Harry, 12 Oct 2026: \"we need a way for say medium/low to not look terrible using every percent of optimisation we can\".",
+  "good": "Three levels, and quality drops by itself when the phone struggles. iPhones start on Medium. Medium and Low were made to look closer to High.",
+  "bad": "The table of starting levels per phone is empty; it needs real-phone samples. Until then every phone starts from a guess.",
+  "first": "Run the one-tap speed test on two cheap phones so the table can be filled."
+ },
+ "T31": {
+  "said": "Harry, 27 Nov 2026: \"we should never have a feature where we have to press tap to reload\". Mikey, 30 Nov 2026: \"Yes, build 1 and 3\" (FACT-UI-029).",
+  "good": "3D rebuilds itself quietly when a phone drops it. Slow software drawing gets the flat garden, casino, phone and Home player.",
+  "bad": "The slow-drawing check goes by the name of the graphics chip, so an unusual old phone may slip through.",
+  "first": "Open the game on the oldest phone you can find and note what you see."
+ },
+ "T32": {
+  "said": "FACT-3D-002 and RUL-3D-007: models are packed small and every loader must use the unpacker. The lag plan (28 Nov 2026) lists a shared cache as a step.",
+  "good": "A size check runs in the build. The cache is built with memory limits for phones and computers.",
+  "bad": "The cache is off. The handbook records a measurement where it saved little, so turning it on may not help.",
+  "first": "Ask for one before and after timing of garden to shop with the cache on."
+ },
+ "T33": {
+  "said": "RUL-3D-006: 3D sizes never change; every man, the keeper and the goal keep one fixed scale.",
+  "good": "Locked by a test, so it cannot drift by accident.",
+  "bad": "The checklist says 1.63 m, but the handbook says the men are 1.83 m and 1.63 m is the older woman. One of the two is wrong.",
+  "first": "Nothing to play. Just correct the height written in the checklist."
+ },
+ "T34": {
+  "said": "FACT-3D-003 and FACT-DAT-016: the samples table is live (28 Nov 2026). A second change, for the speed test’s events and summary, is still not run.",
+  "good": "It records speed every 5 seconds for team accounts only. Samples now reach the database.",
+  "bad": "The checklist is out of date: only the second change is pending. Until it runs, speed-test summaries stay on the phone.",
+  "first": "Harry says yes or no to running the second database change."
+ },
+ "T35": {
+  "said": "Harry, 21 Oct 2026: \"In the scene editor I’m seeing cut scenes I don’t see in the admin pages for 3D\". Both now read one list.",
+  "good": "The Scene Editor sets camera and light for every 3D place, with Approve and Commit to game. The old Art styles page was removed.",
+  "bad": "Two cards are ideas only. Signing and office still say \"Prototype\" there, so labels are stale.",
+  "first": "Say build or drop for each of the two idea cards."
+ },
+ "T36": {
+  "said": "RUL-UI-002: unfinished work lives on a test page, not behind a switch in the real game. So test pages pile up by design.",
+  "good": "Every page has the eye button that explains it. We counted 59 folders with that name pattern.",
+  "bad": "Not all were opened, so some may be dead or broken. The count (59 or 60) is not settled.",
+  "first": "Ask for a list with one line each, then tick the ones to delete."
+ }
+}

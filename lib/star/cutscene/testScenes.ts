@@ -123,7 +123,42 @@ function introTrophy(): CutsceneScript {
   };
 }
 
+/**
+ * TREND CLONE (marketing, 2 Dec 2026: docs/marketing/videos/matchday-2026-12-02/trend/): "everyone in my town is
+ * locked in", then the beat drops and they dance. You and four team-mates on the street by the ground, standing
+ * still and staring down the phone until `TREND_DROP`, then the Twist (CMU 141_12). The dance clips are
+ * NOT in the game's files: the film script (trend/build/film.mjs) builds them in a scratch folder and hands them to
+ * the actors at load; without them everyone just stands (resolveClip falls back to idle).
+ */
+export const TREND_DROP = 4.0;
+function trendDance(): CutsceneScript {
+  const D = 12.6, DROP = TREND_DROP;
+  const spots: [string, "you" | "teammate", number, number, number][] = [
+    ["you", "you", 0, 0, 0], ["m1", "teammate", -1.45, -1.35, 0.18], ["m2", "teammate", 1.5, -1.45, 0.31],
+    ["m3", "teammate", -0.75, -3.3, 0.07], ["m4", "teammate", 0.8, -3.4, 0.24],
+  ];
+  const cast: CutsceneScript["cast"] = spots.map(([id, role, x, z]) => ({ id, role, mark: [x, 0, z] as Vec3, face: 0 }));
+  const tracks: Track[] = [];
+  for (const [id, , , , off] of spots) {
+    // (a team-mate is a beat behind you: a town, not a line of robots)
+    const lag = id === "you" ? 0 : 0.04 + off * 0.12;
+    // the Twist (4.7 s) twice, the second faded over the first's last 0.3 s
+    tracks.push({ type: "clip", actor: id, at: DROP + lag, clip: "dance_twist", from: off * 0.3, blendIn: 0.08 });
+    tracks.push({ type: "clip", actor: id, at: DROP + lag + 4.3 - off * 0.3, clip: "dance_twist", from: 0.25, blendIn: 0.3 });
+  }
+  const close: CameraTrack = { type: "camera", at: 0, dur: DROP, name: "Locked in", cut: "cut",
+    shot: { preset: "close", subject: { point: [0, 1.5, 0] }, move: "push", moveAmount: 0.35, fixed: { pos: [0.15, 1.55, 2.6], look: [0, 1.42, 0], lens: 34 } } };
+  const wide: CameraTrack = { type: "camera", at: DROP, dur: D - DROP, name: "The town", cut: "cut",
+    shot: { preset: "wide", subject: { point: [0, 1.0, -2] }, fixed: { pos: [0.2, 1.3, 5.0], look: [0, 0.95, -1.3], lens: 40 } } };
+  return {
+    id: "test-trend-dance", title: "Trend clone: locked in (test)", duration: D,
+    set: { location: "street", mood: "golden-hour" }, cast, props: [], beats: [],
+    tracks: [...tracks, close, wide], seed: 12, source: { kind: "fixture", event: { kind: "walkout", stakes: 0.3, emotion: "joy", intensity: 0.5 } },
+  } as CutsceneScript;
+}
+
 export const TEST_SCENES: Record<string, () => CutsceneScript> = {
+  "trend-dance": trendDance,
   "intro-trophy": introTrophy,
   walkers, walkout22, toandfro: toAndFro(), "toandfro-away5": toAndFro("away5", "rival"), "solo-walk_relaxed": solo("walk_relaxed", true), "solo-walk_formal": solo("walk_formal", true), "solo-idle_relaxed": solo("idle_relaxed", false),
 };

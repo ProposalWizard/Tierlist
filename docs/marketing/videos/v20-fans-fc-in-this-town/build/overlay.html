@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Mont;src:url(assets/montserrat-latin-900-normal.woff2) format('woff2');font-weight:900}
+html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// v20 overlay, from the "In this town" reference: ONE word at a time, centred, chunky (Montserrat 900),
+// pale-yellow-to-yellow fill with a thick black outline, popping in from 80% over 0.1 s.
+// Fixed comment-bait top line from frame 1 (RUL-KIB-009). Small source tags (RUL-KIB-002).
+const c=document.getElementById('c'),x=c.getContext('2d');let P={};
+const F='Mont, "Noto Color Emoji"';const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+function word(s,t0,t){const p=cl((t-t0)/0.1);const k=0.8+0.2*(1-Math.pow(1-p,3))+0.06*Math.sin(Math.PI*p);
+  let px=s.big?150:124;x.font=`900 ${px}px ${F}`;x.letterSpacing='-2px';let w=x.measureText(s.w).width;if(w>860){px*=860/w;x.font=`900 ${px}px ${F}`;w=860}
+  x.save();x.translate(540,P.capY);x.scale(k,k);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.miterLimit=2;
+  x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=18;x.shadowOffsetY=8;x.lineWidth=px*0.22;x.strokeStyle='#000';x.strokeText(s.w,0,0);x.shadowColor='transparent';
+  const g=x.createLinearGradient(0,-px*0.45,0,px*0.45);g.addColorStop(0,'#FFFBD6');g.addColorStop(0.55,'#FFF27A');g.addColorStop(1,'#F5D300');
+  x.fillStyle=g;x.fillText(s.w,0,0);x.restore()}
+function words(t){let cur=null;for(const w of P.words){if(w.t<=t)cur=w}if(!cur||t>=P.wordsTo)return;const nx=P.words[P.words.indexOf(cur)+1];
+  const cutAfter=P.cuts.find(c=>c>cur.end-0.02);if(t>cur.end+0.5||(cutAfter!==undefined&&t>=cutAfter&&cutAfter>cur.end-0.02&&(!nx||nx.t>t)))return;word(cur,cur.t,t)}
+function topline(t){if(t>=P.topTo)return;const s=P.topText;x.save();x.font=`900 46px ${F}`;x.letterSpacing='-0.5px';const w=x.measureText(s).width+70;
+  x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.roundRect(540-w/2,130,w,82,41);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(s,540,173);x.restore()}
+function tags(t){for(const g of P.tags){if(t<g.t0||t>=g.t1)continue;x.save();x.font=`900 30px ${F}`;x.letterSpacing='0px';const w=x.measureText(g.text).width+36;
+  x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.roundRect(540-w/2,1462,w,54,27);x.fill();x.fillStyle='rgba(255,255,255,.92)';x.textAlign='center';x.textBaseline='middle';x.fillText(g.text,540,1490);x.restore()}}
+function render(t){x.clearRect(0,0,1080,1920);tags(t);words(t);topline(t)}
+function boot(p){P=p;return document.fonts.load('900 40px Mont')}
+window.render=render;window.boot=boot;
+</script></body></html>

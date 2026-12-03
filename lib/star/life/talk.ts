@@ -27,6 +27,7 @@ import { fillLine } from "./text";
 import { actionsLeft } from "../week";
 import { promiseCount, MAX_OPEN_PROMISES } from "./promises";
 import { rollHundred, type RoundSpec } from "./drill";
+import { lineHits, logMarks, memHits, toPayoffs } from "./marks";
 
 export const talkNode = (b: BeatLive): TalkNode | undefined => b.event.talk?.nodes[b.node];
 
@@ -57,7 +58,19 @@ export function nodeLive(c: CareerState, b: BeatLive, facts?: FactOverride): Liv
     choices: choices.map((x) => x.choice),
     callbacks: [],
   };
-  return { id: event.id, event, moment: "followUp", cast: b.cast, lines: event.setup, callbacks: [], choices, followUp: true, social: false };
+  // Job V: what came back around on this screen: the beat itself (round 1), its lines, a reply that is only here because of a memory.
+  const beatDef = b.round === 1 ? beatOf(arcById(b.arc)!, b.beat) : undefined;
+  const start = b.round === 1 && typeof b.event.talk?.start === "object" && b.event.talk.start.then === b.node ? b.event.talk.start.if : undefined;
+  const hits = [
+    ...(beatDef ? [...(beatDef.requires ?? []), ...(b.event.trigger.requires ?? [])].flatMap((x) => memHits(x, ctx)) : []),
+    ...memHits(start, ctx),
+    ...(b.round === 1 && b.event.entry?.kind !== "offer" ? b.event.setup.flatMap((x) => lineHits(x, ctx)) : []),
+    ...(node.say ?? []).flatMap((x) => lineHits(x, ctx)),
+    ...replies.flatMap((r) => (r.requires ?? []).flatMap((x) => memHits(x, ctx))),
+  ];
+  const payoffs = toPayoffs(c, b.cast, hits);
+  logMarks(lifeOf(c), b.arc, b.opened, [], payoffs);
+  return { id: event.id, event, moment: "followUp", cast: b.cast, lines: event.setup, callbacks: [], choices, followUp: true, social: false, payoffs };
 }
 
 /** Does picking this reply end the talk with a promise made? (its chip says "A promise") */
@@ -84,6 +97,7 @@ export function reply(c: CareerState, b: BeatLive, replyId: string): { career: C
     ...b,
     mood,
     said: [...b.said, ...(r.set ?? [])],
+    ...(r.told ? { told: [...(b.told ?? []), r.told] } : {}),
     tv: { ...b.tv, ...(r.var ?? {}) },
     made: r.promise && promiseCount(career) < MAX_OPEN_PROMISES ? [...b.made, r.promise] : b.made,
     lastReply: r,
@@ -225,6 +239,35 @@ export function diceActivity(c: CareerState, b: BeatLive, act: LifeActivity, rng
     const won = rng() < p01(0.45 + ((sk.pace ?? 60) - 60) / 40);
     return { score: won ? 1 : 0, tens: 0, won, abandoned: false, byDice: true };
   }
+  // D5-D10 (StoryModes2.tsx, storyGames.ts, drive.ts; karting is job N's, above): the same games, rolled point by point.
+  if (act.mode === "duel-1v1") {
+    // First to three: your goes about one in two at your shooting, his against your legs.
+    const to = act.dials.goals ?? 3;
+    const mine = p01(0.42 + ((sk.technique ?? 55) + (sk.power ?? 55) - 110) / 240), his = p01(0.5 + (72 - ((sk.pace ?? 55) + (sk.power ?? 55)) / 2) / 140);
+    let you = 0, him = 0;
+    for (let i = 0; you < to && him < to && i < 60; i++) { if (i % 2 === 0) { if (rng() < mine) you++; } else if (rng() < his) him++; }
+    return { score: you, tens: you * 10, won: you >= to, abandoned: false, oppScore: him, byDice: true };
+  }
+  if (act.mode === "head-tennis") {
+    // First to eleven: each point a little better than even with good technique.
+    let you = 0, him = 0;
+    const p = p01(0.47 + ((sk.technique ?? 55) - 55) / 160);
+    while (you < 11 && him < 11) { if (rng() < p) you++; else him++; }
+    return { score: you, tens: you * 10, won: you >= 11, abandoned: false, oppScore: him, byDice: true };
+  }
+  if (act.mode === "testimonial-match" || act.mode === "five-a-side") {
+    // Your chances (four, or six in the fives) at your finishing, the rest of the game rolled.
+    const k = act.mode === "five-a-side" ? 6 : 4;
+    let us = 0, them = 0;
+    for (let i = 0; i < k; i++) if (rng() < p01(0.33 + ((sk.technique ?? 55) + (sk.power ?? 55) - 110) / 300)) us++;
+    for (let i = 0; i < 12; i++) { if (rng() < 0.11) us++; if (rng() < 0.2) them++; }
+    return { score: us, tens: us * 10, won: us > them, abandoned: false, oppScore: them, byDice: true };
+  }
+  if (act.mode === "drive") {
+    // Most drives are clean; he says two or three things.
+    const won = rng() < 0.7;
+    return { score: Math.floor(rng() * 4), tens: 0, won, abandoned: false, byDice: true };
+  }
   const n = act.dials.balls ?? act.dials.shots ?? 10;
   const f = act.fallback ?? { stat: "technique" as const, target: 55 };
   const skill = (c.skills as unknown as Record<string, number> | undefined)?.[f.stat] ?? 50;
@@ -304,7 +347,15 @@ export function cardLive(c: CareerState, b: BeatLive, facts?: FactOverride): Liv
     id: ch.id, label: fill(ch.label), costText: costText(c, ch.cost), locked: cantPay(c, ch.cost), choice: ch as unknown as LifeChoice,
   }));
   const event = { ...(b.event as unknown as LifeEvent), setup: b.event.setup.map(fill).filter(Boolean) };
-  return { id: event.id, event, moment: "followUp", cast: b.cast, lines: event.setup, callbacks: [], choices, followUp: true, social: false };
+  // Job V: a card that plays because of a memory, a line in it, a choice only there because of one.
+  const beatDef = beatOf(arcById(b.arc)!, b.beat);
+  const payoffs = toPayoffs(c, b.cast, [
+    ...[...(beatDef?.requires ?? []), ...(b.event.trigger.requires ?? [])].flatMap((x) => memHits(x, ctx)),
+    ...b.event.setup.flatMap((x) => lineHits(x, ctx)),
+    ...b.event.choices.flatMap((ch) => (ch.requires ?? []).flatMap((x) => memHits(x, ctx))),
+  ]);
+  logMarks(lifeOf(c), b.arc, b.opened, [], payoffs);
+  return { id: event.id, event, moment: "followUp", cast: b.cast, lines: event.setup, callbacks: [], choices, followUp: true, social: false, payoffs };
 }
 
 export function playCard(c: CareerState, b: BeatLive, choiceId: string, opts: PlayOpts) {

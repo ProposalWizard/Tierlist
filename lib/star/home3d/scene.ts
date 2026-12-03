@@ -44,7 +44,7 @@ import { withMeshopt } from "../three3d/meshopt";
 import { strideFor, type GaitBlend } from "../three3d/gaitBlend";
 import { STROLL_SPEEDS, approach, stickTarget } from "../three3d/gait";
 import { OrbitCam, CAM_MIN_Y } from "../three3d/orbitCam";
-import { buildGrid, findPath, TapWalker, makeTapMarker, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, findPath, TapWalker, makeTapMarker, tapFloorPoint, walkToTap, type WalkGrid, type XZ } from "../tapWalk";
 import { stepDwell } from "../shop3d/dwell";
 import { makeWalkClip } from "../walkClip";
 import { numberCanvas, blobCanvas } from "../shop3d/textures";
@@ -1262,9 +1262,10 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       ray.setFromCamera(ndc(px, py), camera);
       if (life?.tap(ray.ray.origin, ray.ray.direction)) return { spot: null };
       if (life?.controlsYou()) { life.act("leave"); return { spot: null }; }
-      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
-      if (!hit || Math.abs(hit.x) > W2 || Math.abs(hit.z) > D2) return null;
-      return walkTo([hit.x, hit.z], null) ? { spot: null } : null;
+      // a tap on a wall, the sky or far away walks you that way, as far as the floor goes (it used to do nothing: lib/star/tapWalk.ts)
+      const mp = me.person.root.position, from: XZ = [mp.x, mp.z];
+      const hit = tapFloorPoint(ray.ray.origin, ray.ray.direction, from);
+      return hit && walkToTap(() => grid, from, hit, (to) => walkTo(to, null)) ? { spot: null } : null;
     },
     walkToSpot: (s) => { const t = standFor(s); const ok = walkTo(t.at, t.face); if (ok) spotWalk = s; return ok; },
     setCardOpen: (s) => {

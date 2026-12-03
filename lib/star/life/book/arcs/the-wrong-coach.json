@@ -87,13 +87,15 @@
          "id": "get",
          "label": "Get on.",
          "tone": "kind",
-         "end": "coach"
+         "end": "coach",
+         "told": "got-on"
         },
         {
          "id": "taxi",
          "label": "\"Can I borrow your phone? I'll get a taxi.\"",
          "tone": "calm",
-         "end": "taxi"
+         "end": "taxi",
+         "told": "taxi"
         }
        ]
       }
@@ -187,7 +189,8 @@
      ]
     },
     "setup": [
-     "A season on, the same away ground. {kidfan.short} catches you before the warm-up. \"We've kept it. Seat fourteen. If they leave you again.\""
+     "A season on, the same away ground. {kidfan.short} catches you before the warm-up. \"We've kept it. Seat fourteen. If they leave you again.\"",
+     "{if told(got-on)}\"You still owe Dad for the services,\" she says.{/if}{if told(taxi)}\"Or you can borrow Dad's phone for a taxi again,\" she says.{/if}"
     ],
     "choices": [
      {

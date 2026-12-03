@@ -1,0 +1,142 @@
+{
+  "event": "401879226",
+  "league": "eng.1",
+  "home": {
+    "id": "360",
+    "name": "Manchester United",
+    "abbr": "MUN",
+    "kit": {
+      "shirt": "#da020e",
+      "trim": "#ffffff",
+      "shorts": "#ffffff",
+      "socks": "#111111"
+    },
+    "score": 0
+  },
+  "away": {
+    "id": "337",
+    "name": "Brentford",
+    "abbr": "BRE",
+    "kit": {
+      "shirt": "#0f1c3f",
+      "trim": "#ffffff",
+      "shorts": "#0f1c3f",
+      "socks": "#0f1c3f"
+    },
+    "score": 4,
+    "changeKit": true
+  },
+  "status": "STATUS_FULL_TIME",
+  "date": "2026-11-28T15:00Z",
+  "goals": [
+    {
+      "minute": "19'",
+      "period": 1,
+      "team": "Brentford",
+      "teamAbbr": "BRE",
+      "side": "away",
+      "scorerName": "Callum Wilson",
+      "assister": "Dango Ouattara",
+      "bodyPart": "right foot",
+      "situation": "open play",
+      "assistType": "pass",
+      "startXY": {
+        "x": 34.54,
+        "y": 16.38
+      },
+      "spotFromText": false,
+      "goalMouthTarget": "centre",
+      "goalMouth": {
+        "x": 32.98,
+        "z": 1.05
+      },
+      "score": {
+        "home": 0,
+        "away": 1
+      },
+      "text": "Goal! Manchester United 0, Brentford 1. Callum Wilson (Brentford) right footed shot from the centre of the box to the centre of the goal. Assisted by Dango Ouattara."
+    },
+    {
+      "minute": "32'",
+      "period": 1,
+      "team": "Brentford",
+      "teamAbbr": "BRE",
+      "side": "away",
+      "scorerName": "Callum Wilson",
+      "assister": "Dango Ouattara",
+      "bodyPart": "left foot",
+      "situation": "open play",
+      "assistType": "pass",
+      "startXY": {
+        "x": 31.42,
+        "y": 8.09
+      },
+      "spotFromText": false,
+      "goalMouthTarget": "centre",
+      "goalMouth": {
+        "x": 33.39,
+        "z": 1.05
+      },
+      "score": {
+        "home": 0,
+        "away": 2
+      },
+      "text": "Goal! Manchester United 0, Brentford 2. Callum Wilson (Brentford) left footed shot from the centre of the box to the centre of the goal. Assisted by Dango Ouattara."
+    },
+    {
+      "minute": "82'",
+      "period": 2,
+      "team": "Brentford",
+      "teamAbbr": "BRE",
+      "side": "away",
+      "scorerName": "Kristoffer Ajer",
+      "assister": "Dango Ouattara",
+      "bodyPart": "right foot",
+      "situation": "corner",
+      "assistType": "corner",
+      "startXY": {
+        "x": 35.5,
+        "y": 4.2
+      },
+      "spotFromText": false,
+      "goalMouthTarget": "top right",
+      "goalMouth": {
+        "x": 36.4,
+        "z": 2.05
+      },
+      "score": {
+        "home": 0,
+        "away": 3
+      },
+      "text": "Goal! Manchester United 0, Brentford 3. Kristoffer Ajer (Brentford) right footed shot from very close range to the top right corner. Assisted by Dango Ouattara following a corner."
+    },
+    {
+      "minute": "90'+1'",
+      "period": 2,
+      "team": "Brentford",
+      "teamAbbr": "BRE",
+      "side": "away",
+      "scorerName": "Kevin Schade",
+      "assister": "Michael Kayode",
+      "bodyPart": "right foot",
+      "situation": "open play",
+      "assistType": "through ball",
+      "startXY": {
+        "x": 42.98,
+        "y": 9.45
+      },
+      "spotFromText": false,
+      "goalMouthTarget": "bottom left",
+      "goalMouth": {
+        "x": 31.6,
+        "z": 0.25
+      },
+      "score": {
+        "home": 0,
+        "away": 4
+      },
+      "text": "Goal! Manchester United 0, Brentford 4. Kevin Schade (Brentford) right footed shot from the right side of the box to the bottom left corner. Assisted by Michael Kayode with a through ball."
+    }
+  ],
+  "made": "2026-12-02T20:05:23.935Z"
+}

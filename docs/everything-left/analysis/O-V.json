@@ -1,0 +1,242 @@
+{
+ "O1": {
+  "said": "World season notes, 19 Oct 2026: a club is now rated from its real best eleven. Before, a test of 2,000 seasons had Arsenal relegated in 16.8% of them. No direct quote on your own league.",
+  "good": "One club rating feeds your table, the cups and Europe. Goals in other games go to real players. A 20-season soak run exists to test season changes.",
+  "bad": "Clubs with no real squad are rated from club data, within 4 points. The two regional leagues have no named scorers. Nobody has signed off that the tables look right.",
+  "first": "Play one full season, then open the final table and compare the top six and bottom three with what a football fan would expect."
+ },
+ "O2": {
+  "said": "Mikey, 19 Oct 2026, on byes: \"Your club must play in every round that you get to\". Ten rounds, each league joining at its real round. Merged with Harry's fixture pass on 21 Oct 2026.",
+  "good": "It has its own test, and a second test checks no two games fall on one day or less than three days apart. Old saves keep their six-round cup.",
+  "bad": "Known limit, written down: a club in Europe's knockout play-off gets two extra Tuesdays next to its Fifth Round and Quarter-Final.",
+  "first": "Start at a low club and play a full cup run from the 3rd Qualifying Round, noting each date as you go."
+ },
+ "O3": {
+  "said": "World season notes, 19 Oct 2026: the League Cup is now played even when you are not in it. Before, in the National League and below it had no winner at all. No direct quote found.",
+  "good": "It uses real club ratings and the league's match rules, and always ends with a real winner. It shares the draw hat with the FA Cup.",
+  "bad": "Very little is written about it since. Likely: nobody has checked its draws and dates on their own since the ten-round FA Cup moved the calendar.",
+  "first": "Play to the third round with a Premier League club in Europe and check the dates do not clash with other games."
+ },
+ "O4": {
+  "said": "The code note says \"Mikey asked, Harry answered, 20 Oct 2026\". 120 clubs from five divisions, 8 byes, seven rounds, played midweek. No direct quote found.",
+  "good": "A real third cup with fixed rules: straight to penalties early on, extra time from the quarter-finals. Its first round was moved a week so it clears the FA Cup.",
+  "bad": "The prize is only two weeks' wage. Nothing in the notes says whether players find it worth the energy. Seven more midweek games for a low club.",
+  "first": "Play it with a League Two club and decide if the prize is enough, or if it should also give fame or a trophy moment."
+ },
+ "O5": {
+  "said": "Session log: cup and Europe draws became \"a ceremony\", revealed one tie at a time and skippable. Mikey's playtest, 21 Oct 2026, asked for the card to open at full size. No direct quote.",
+  "good": "Balls jiggle in a pot and one leaves for each name. Every tie has its row from the start. You can skip it.",
+  "bad": "Nothing in the notes on how long a big early round takes to sit through. Likely: a long draw feels slow on the third time.",
+  "first": "Watch one FA Cup draw and one Europe draw without skipping, and time them."
+ },
+ "O6": {
+  "said": "Mikey asked for it on 8 Oct 2026, from a cup 'Road to the Final' picture: a results board of the whole round, then the bracket from the last sixteen. No direct quote in the note.",
+  "good": "Scores pop in, winners' lines grow and crests slide to the next tie. After Europe's league phase the table splits into through, play-off and out.",
+  "bad": "A mirrored bracket with crests is a lot for a narrow screen. Nothing in the notes says it was checked on a small phone.",
+  "first": "Open it on Mikey's phone after a last-sixteen tie and see if every club name and score can be read."
+ },
+ "O7": {
+  "said": "World season notes, 19 Oct 2026: the Champions League and Europa League you are not in are played in full, 36 clubs. The same notes say there is no Conference League for other clubs.",
+  "good": "Real format: eight league-phase matchdays on real dates, then the real bracket. England's clubs come from last season's real final table.",
+  "bad": "The Conference League is half there: it has a name, a trophy and an energy cost, but other clubs never play it. Likely: you can hardly ever reach it.",
+  "first": "Decide yes or no on the Conference League. If no, remove its name from the game. If yes, it needs building like the other two."
+ },
+ "O8": {
+  "said": "Mikey, 19 Oct 2026, fixed season 1 as Arsenal v Man City and PSG v Aston Villa. After that it is league champions v FA Cup winners, and Champions League v Europa League winners.",
+  "good": "Both are played every season with real winners from the season before. Before the fix they were not played at all in season 1.",
+  "bad": "Season 1 pairs are fixed by hand, so they will look dated when a new real season starts. Nothing found on how the match itself feels.",
+  "first": "Start a career at Arsenal and check the Community Shield shows up and plays before the league starts."
+ },
+ "O9": {
+  "said": "Mikey, 19 Oct 2026: \"build the live version … perfectly with a perfect plan\" and \"if there is too much lag … we would revert to the end of season only version.\"",
+  "good": "Measured cost is tiny: about 1 thousandth of a second a week, about 150 for a whole season at once. Live or at the end gives the same tables. One switch falls back.",
+  "bad": "Those times were measured on a computer; the notes say a phone is 3 to 5 times slower. The save grows by about 60 KB. Foreign leagues are not played.",
+  "first": "Play five matches in a row on Mikey's phone and watch for a pause after each full-time whistle."
+ },
+ "O10": {
+  "said": "Roadmap, Mikey, 4 Oct 2026: \"A huge job: it was never properly added. Call-ups and caps exist; nothing else.\" Then built from Mikey's plans of 12 Oct 2026 (picked: play; left out: watch).",
+  "good": "Much more exists now than the roadmap says: a national manager, friendlies and 211 nations' real kits. Home switches to your nation when you are away.",
+  "bad": "The roadmap line is out of date and was never ticked off. Only 86 of 211 nations have a drawn flag. Nobody has written a verdict since it was built.",
+  "first": "Play two international breaks, one picked and one left out, then update the roadmap line to say what is true now."
+ },
+ "O11": {
+  "said": "Mikey, 12 Oct 2026, on who goes through: \"use FIFA's exact table\". An Africa tournament was asked for in the winter break. Old saves keep the earlier, simpler tournament.",
+  "good": "Real knockout tables are used. Every international competition shows on the League page with its history, added by Mikey on 22 Oct and 2 Nov 2026.",
+  "bad": "Two tournament systems live side by side, old saves and new. Your club plays on without you while you are away, which may cost you league games.",
+  "first": "Play one summer tournament from squad naming to the final and note anything that confuses you."
+ },
+ "O12": {
+  "said": "Harry, 28 Sep 2026, wanted play-offs \"real\". Mikey, 8 Oct 2026: \"a playoff roundup screen before each of your playoff matches … it shows the bracket so far\".",
+  "good": "Each division uses its real shape: four clubs over two legs then a final, or six clubs in the regional leagues. You only see results once your own tie is played.",
+  "bad": "Five different rule sets is a lot to get right. Only the regional play-offs have a named test in the notes.",
+  "first": "List the play-off rules for each division on one page and check each against real life."
+ },
+ "O13": {
+  "said": "World season notes, 19 Oct 2026: who goes up and down now comes from the played tables, not a lottery. Mikey gave the 2026/27 regional clubs and rules on 2 Oct 2026. No direct quote.",
+  "good": "Bottom clubs go down, top clubs go up and play-offs decide one more, in every division. The regional ladder has its own test.",
+  "bad": "No screen tells you who went up and down; the old one was removed. If your club finishes bottom four of a regional league you must leave, as the level below has no fixtures.",
+  "first": "Decide if the season review should get one simple 'up and down' page, then check the forced move is explained."
+ },
+ "P1": {
+  "said": "Nothing found in the notes.",
+  "good": "'End of Season' sits first in the list of things waiting for you on Home, with a trophy icon, ahead of everything else.",
+  "bad": "The help tour once blocked this button for a player; that fix is among Leo's bug fixes, which are still off for players. No one has judged if it is obvious.",
+  "first": "Finish a season with a new player watching and see if they find the button with no help."
+ },
+ "P2": {
+  "said": "Leo, 22 Oct 2026: \"make it GREAT, something players will love\". Leo, 24 Oct 2026, on keeping it hidden: \"i wanna try the stuff out now without affecting game\".",
+  "good": "Plays by itself: title card, every goal in order, goal of the season in slow motion, an end card. A goal with no recording gets a drawn card. Skip is always shown.",
+  "bad": "Off for every player. Recordings live on one phone only, so a second phone shows drawn cards. Two parts of Leo's switch touch it, which is confusing.",
+  "first": "Turn on Leo's switch, play a short season and watch the video at the end. Then say on or off."
+ },
+ "P3": {
+  "said": "Roadmap, Mikey, 4 Oct 2026: \"your player walks up, a famous player hosts and calls the winner up, the final three on podiums\". Decided New with no switch (FACT-UI-012).",
+  "good": "Built to that plan. A full night of about 21 seconds if you are in the top three, a short one of about 15 if not. A drawn version covers phones without 3D.",
+  "bad": "The roadmap still lists ceremonies as to do. Only a top-flight season can put you on the shortlist, so lower-league players always get the short night.",
+  "first": "Watch it twice, once in 3D and once drawn, and tick the roadmap line if it is good enough."
+ },
+ "P4": {
+  "said": "Leo's plan for the 3D night: \"a smaller hall, the same system\" as the Golden Ball night. Mikey, 19 Oct 2026, added every league and cup winner to the awards page.",
+  "good": "The page works today with all awards and winners. The 3D night is built: a host, three nominees, the winner walks up, tap for the next award, Skip all.",
+  "bad": "The 3D night is off for all players behind Leo's switch. With it on, the end of season has a video, an awards night and the Golden Ball night in a row.",
+  "first": "Turn the 3D night on and run a whole end of season. Judge the total length, not just this one screen."
+ },
+ "P5": {
+  "said": "18 Oct 2026: \"the only way you should be able to transfer is from the summer window\". Mikey, 19 Oct 2026: \"it should just start with no club selected … it should say choose\".",
+  "good": "You pick a league and a club yourself, which the roadmap asked for. Your season letter limits how high you can jump. A club that walks away is gone until next summer.",
+  "bad": "England only. No club budgets, so the fee shown is for show. Transfer requests, scouts, agents, loans and promises were left out on purpose. The roadmap line is not ticked.",
+  "first": "Rank the missing pieces from most to least wanted. Pick at most one to build before launch."
+ },
+ "P6": {
+  "said": "Roadmap, Mikey, 4 Oct 2026: \"the contract negotiation card game (higher or lower) can be worked on.\" Mikey's playtest on 19 Oct 2026 fixed a wrong asking figure.",
+  "good": "It is the same talks screen everywhere, so one fix helps wages and sponsors. An insulted club makes one last offer with no haggling (Leo, 5 Oct 2026).",
+  "bad": "The roadmap says it still needs work and nobody has said it is fun yet. You do not see the wage in the club list, only in the talks.",
+  "first": "Do three talks in a row: ask low, ask fair, ask silly. Note if the club's answers feel fair each time."
+ },
+ "P7": {
+  "said": "The signing scene is decided as 3D with no switch (FACT-UI-011). Mikey, 19 Oct 2026, hit a crash on an older save; a drawn version now takes over if 3D fails.",
+  "good": "Safe: if the 3D scene breaks, the drawn one shows. It is the same scene players already know from their first signing.",
+  "bad": "The manager's right name at your new club is one of Leo's bug fixes, still off. Likely: it looks the same as your first signing, so it may feel repeated.",
+  "first": "Sign for a new club and compare it side by side with the first signing. List two things that should differ."
+ },
+ "P8": {
+  "said": "Project notes, 2 Oct 2026: a club finishing in the bottom four of a regional league forces you to move, because the level below has no fixtures. No direct quote found.",
+  "good": "The rule is clear and tested with the regional ladder. You are never left at a club with no games to play.",
+  "bad": "Nothing in the notes shows the player being told why they must leave. It may feel like a bug or a sacking.",
+  "first": "Get relegated on purpose from a regional league and read every screen. Write the one sentence the player should see."
+ },
+ "P9": {
+  "said": "Mikey, 8 Oct 2026: \"if you get relegated … your contract should be reduced by 25%. And the same with the bonuses. And when you go up any division, your wage should increase by 25%.\"",
+  "good": "Built as he said: down cuts wage and bonuses a quarter, up lifts the wage a quarter. It only applies when you stay at the club that moved.",
+  "bad": "Many things change at once in the summer and nothing was found that lists them for the player. A wage cut with no message looks like a mistake.",
+  "first": "Play through one summer and write down every number that changed. Then decide if a short 'what changed' card is needed."
+ },
+ "P10": {
+  "said": "Nothing found in the notes.",
+  "good": "Renewal talks exist and open in the manager's office. The club can also offer a new deal mid-season after a strong run.",
+  "bad": "The checklist reports a possible dead end: if the club does not want you, nothing follows. No release and no free agency was found. No test covers it.",
+  "first": "Ask for a test career with a bad player on his last contract season. Play to the end and see where the game sends you."
+ },
+ "P11": {
+  "said": "Nothing found in the notes.",
+  "good": "The rule is simple: a loan lasts exactly the season it was made in, and you are home before the next one.",
+  "bad": "Loans for your own player were left out of the transfer window on purpose. Likely: a normal career can never start a loan, so this may be dead.",
+  "first": "Ask whether any path in today's game puts your player on loan. If none, move this item to the unreachable list."
+ },
+ "R1": {
+  "said": "Nothing found on your own ageing. For other players, Mikey said \"decline starts at 31\" and confirmed their age bands on 18 Oct 2026.",
+  "good": "Simple and safe: from 30 a small drop, from 34 a bigger one, and only pace, power and heading fall. Skill-based players stay useful to 35.",
+  "bad": "You and the rest of the world age by different rules. Yours starts at 30, theirs later and gentler. It was never tuned against 20 seasons of training gains.",
+  "first": "Decide one thing: should your player use the same ageing curve as everyone else? Yes or no settles most of this."
+ },
+ "R2": {
+  "said": "Leo, 5 Oct 2026: \"20 seasons on the squads are the same people at the same ages\". Mikey, 18 Oct 2026, on growth for ordinary young players: \"remove it for now, but still remember it\".",
+  "good": "Everyone gets a year older each season, ratings follow an age curve, players retire and young ones come in. Keepers last longer.",
+  "bad": "Growth for ordinary young players is switched off, so only flagged talents improve. Likely: after ten seasons the world's top ratings drift down.",
+  "first": "Ask for a ten-season run and a list of the top 20 players at the start and end. Check the best are still rated like the best."
+ },
+ "R3": {
+  "said": "Roadmap, Mikey, 4 Oct 2026, on the Star Pass: \"decide what you get at each level and make the rewards.\" Harry asked for the phone to last two seasons, then need replacing.",
+  "good": "Upkeep gives money a use: phones break, boots wear, sponsor deals lapse. Plans exist for the Star Pass, barber and food.",
+  "bad": "Several ladders have a ceiling a keen player hits well before season 20: Star Pass at 100, training at level 30. Message lines repeat.",
+  "first": "Ask for a save at season 10 and play one month. Write down what you were looking forward to. If the list is short, that is the gap."
+ },
+ "R4": {
+  "said": "Roadmap, Mikey, 4 Oct 2026: \"Wages were set on 21 Sep, before weekly sponsor fees and the new shop prices. Check money across a whole career.\" Still open.",
+  "good": "The pieces are in: wages, sponsor fees, shop prices in pounds, and the quarter up or down on promotion or relegation. A 20-season soak tool exists.",
+  "bad": "Nobody has added it all up. Likely: a top player is either broke at 20 or has nothing left to buy by 28.",
+  "first": "Ask for a 20-season money chart for three careers: a star, an average player and a lower-league player."
+ },
+ "R5": {
+  "said": "Session log, Oct 2026: a final-season notice shows after season 19's awards night and before the transfer window, and survives a refresh. No direct quote found.",
+  "good": "It comes at the right moment, before you choose your last club. It can be picked up again if you close the game.",
+  "bad": "Nothing found on its wording. It is the only warning, so a player who skips it meets the end with no notice.",
+  "first": "Read the notice out loud. Check it says clearly that next season is the last, and why."
+ },
+ "R6": {
+  "said": "Leo, 5 Oct 2026: \"limit the amount of seasons you can play at 20\" and \"that figure could change in the future\". He also removed the choice to retire from 33.",
+  "good": "A full farewell from Leo's plan of 6 Oct 2026: your best team-mates against your rivals, every chance yours, off at 85 minutes to an ovation. Play it or skip it.",
+  "bad": "No early retirement, by Leo's choice. The roadmap still says of retirement that nobody knows how it works or looks, which is out of date.",
+  "first": "Watch the whole farewell once on a phone. Then all three agree: keep 20 seasons fixed, or allow stopping early."
+ },
+ "R7": {
+  "said": "Leo, 5 Oct 2026: \"a very well designed and perfected career overview\". Mikey's playtest, 8 Oct 2026: \"very unclear how I was supposed to get back to that career round up\".",
+  "good": "One summary feeds every page, and tabs were added after Mikey's note so each page is one tap away. Share buttons are on the first page.",
+  "bad": "The site list says share pictures made per page are not built. The season years shown are corrected only by Leo's bug fixes, which are off.",
+  "first": "Finish a career, press share and send the picture to yourself. Ask: would I post this?"
+ },
+ "R8": {
+  "said": "Leo, 5 Oct 2026: \"the Hall of Fame is a must-have. Definitely should be added in right now.\" A retired career should not be deleted when you start a new one.",
+  "good": "Every retired career is kept as a small copy, one Hall per account. Starting again no longer loses anything.",
+  "bad": "The best-ten-goals part is behind Leo's switch. Nothing found that gives a second career a new goal, such as beating your own records.",
+  "first": "Retire one career, start another and see if anything on screen makes you want to beat the first."
+ },
+ "V1": {
+  "said": "Mikey, 1 Dec 2026: \"I want the ability to go back to the previous design very quickly\". Harry, 1 Nov 2026: \"go for glass stadium as a new UI option (make it default)\". RUL-UI-015.",
+  "good": "Stats, Shop, Training and Store now match the League page. Each old version is frozen and one word brings it back. Skins are the one allowed Settings choice (RUL-UI-007).",
+  "bad": "Set-up and the trial still wear their own green look. Two skins doubles the checking for every page.",
+  "first": "Put a set-up screen, a trial screen and the League page side by side. Decide if the first two must change before launch."
+ },
+ "V2": {
+  "said": "No quote found. A navigation pass on 21 Oct 2026 left before and after pictures of Back from the phone, the owner page and Stats.",
+  "good": "Settings remembers the screen you opened it from. The phone and Stats were fixed in that pass.",
+  "bad": "The checklist says some screens still send you straight Home. There is no list of which ones.",
+  "first": "Go through the game with a sheet of every screen. Press Back on each and mark where it took you."
+ },
+ "V3": {
+  "said": "Harry, 28 Nov 2026: \"I'm more and more worried about lag and loading with how big the game is getting\". A plan was written that day; no game code was changed by it.",
+  "good": "A loading curtain and an opening exist. The plan names the first job: record real phone speeds, starting with Mikey's phone, the one that lags.",
+  "bad": "The plan is still only a plan. Some screens show nothing while they download. The speed recorder needs a database step that is not yet run.",
+  "first": "Read step 1 of the lag plan and say go. Then do the slow-signal test on every screen."
+ },
+ "V4": {
+  "said": "Harry, 2 Oct 2026, asked for each screen's tour to open by itself the first time. Mikey's playtest, 24 Oct 2026: \"this should be forceful\".",
+  "good": "Every screen has a tour and each locked tab says why it is locked. 'Later' was added after Harry found a tour trapped the Home screen.",
+  "bad": "'Tour shown once' is one of Leo's bug fixes, still off for players. Many tours means many words nobody has read end to end.",
+  "first": "Start a new career and read every tour once. Cut any line you skipped."
+ },
+ "V5": {
+  "said": "Leo, 24 Oct 2026: \"merge it all but for now on a leo 24th october update thing hidden away\" and \"i wanna try the stuff out now without affecting game\".",
+  "good": "Each part has its own switch, so each can be judged alone. With the switch off the game is exactly as before. The setting follows your account since 30 Oct 2026.",
+  "bad": "Six weeks of work no player has seen. The 21 bug fixes are one all-or-nothing part, mixed in with new features. The list has 18 features plus that fixes part.",
+  "first": "Turn on only the bug fixes part first and play a week. If nothing breaks, make that part on for everyone, then judge the rest one by one."
+ },
+ "V6": {
+  "said": "Harry, 1 Oct 2026: \"keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on\".",
+  "good": "Frozen copy of 1 Oct 2026. It shares the save, the match and the rules, so switching loses nothing. New players get the new look.",
+  "bad": "Every new screen since then is missing from the old look, so it falls further behind each week. It is extra weight to carry.",
+  "first": "Harry decides: has the new look landed? If yes, hide the Old choice from players and keep the files."
+ },
+ "V7": {
+  "said": "Nothing found in the notes.",
+  "good": "A safety net: a screen that cannot be built sends you Home, not to a dead page. Earlier blank-screen bugs are written up beside the fix.",
+  "bad": "When it fires, nobody is told, so a real bug can hide behind it. Error reporting is not set up yet.",
+  "first": "Nothing to review. Ask for it to leave a note each time it fires, once error reporting is on."
+ },
+ "V8": {
+  "said": "Roadmap, Mikey, 4 Oct 2026: dilemmas are \"Switched off now\" and for press conferences \"the screen still exists.\" Transfer request was left out on purpose on 18 Oct 2026.",
+  "good": "Nothing is lost: each screen is still in the files. Dilemmas and press have idea banks and a place on the roadmap after the base game.",
+  "bad": "Dead screens still have to be kept working when shared parts change. The January window and fan mail are in the same state.",
+  "first": "Go down the six names and mark each 'delete' or 'later'. Only 'later' ones stay."
+ }
+}

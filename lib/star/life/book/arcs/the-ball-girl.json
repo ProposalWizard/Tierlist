@@ -72,7 +72,8 @@
      ]
     },
     "setup": [
-     "Seventy-ninth minute. A ball girl, about eleven, gets you the ball quick for a throw. You take it fast, and you score from it. Their gaffer goes over and shouts at her in front of everyone. At full time she's crying on her stool."
+     "Seventy-ninth minute. A ball girl, about eleven, gets you the ball quick for a throw. You take it fast, and you score from it. Their gaffer goes over and shouts at her in front of everyone. At full time she's crying on her stool.",
+     "{if mem(kidfan,'gave-her-the-birthday-shirt')}Under the bib she's wearing your shirt, the one you gave her on her birthday.{/if}"
     ],
     "talk": {
      "start": "b1",

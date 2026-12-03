@@ -562,6 +562,18 @@
         ],
         "arc": {
          "end": "the-truth-in-print"
+        },
+        "book": {
+         "tag": "went-to-the-paper",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "manager",
+          "line": "\"Never promised a player a game since that cup tie. You taught me that, whether you meant to or not.\""
+         }
         }
        },
        {

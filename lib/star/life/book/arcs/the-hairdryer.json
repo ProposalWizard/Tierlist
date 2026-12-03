@@ -99,25 +99,29 @@
          "id": "humble",
          "label": "\"It was my man, gaffer. My fault.\"",
          "tone": "humble",
-         "end": "spoke"
+         "end": "spoke",
+         "told": "mine"
         },
         {
          "id": "calm",
          "label": "\"We're all off it. Not just him.\"",
          "tone": "calm",
-         "end": "calm"
+         "end": "calm",
+         "told": "all-of-us"
         },
         {
          "id": "confident",
          "label": "\"Shout at me. I'll fix it.\"",
          "tone": "confident",
-         "end": "spoke"
+         "end": "spoke",
+         "told": "shout-me"
         },
         {
          "id": "silent",
          "label": "… Say nothing",
          "silent": true,
-         "end": "silent"
+         "end": "silent",
+         "told": "silent"
         }
        ]
       }
@@ -246,7 +250,8 @@
      ]
     },
     "setup": [
-     "A season on. Half time, two down. The gaffer picks up his tea. Everyone's looking at the stain on the wall. {kid.short} is a regular now."
+     "A season on. Half time, two down. The gaffer picks up his tea. Everyone's looking at the stain on the wall. {kid.short} is a regular now.",
+     "{if told(mine)}The gaffer: \"My fault, you said.\"{/if}{if told(all-of-us)}The gaffer: \"All of us, you said.\"{/if}{if told(shout-me)}The gaffer: \"Shout at you, you said.\"{/if}{if told(silent)}The gaffer: \"Nothing to say again?\"{/if}"
     ],
     "choices": [
      {

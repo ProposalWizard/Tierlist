@@ -70,6 +70,8 @@ for (const [k, l] of kinds) {
   if (l.length > 40) L.push(`- … and ${l.length - 40} more in results.json`);
   L.push("");
 }
+const ei = process.argv.indexOf("--eye");
+if (ei > 0) L.push("### Checked by eye", "", fs.readFileSync(process.argv[ei + 1], "utf8").trim(), "");
 if (fixed) L.push("## Fixed in the story player while playing", "", fixed, "");
 L.push("## How to run it again", "", "```bash", "npm run dev   # or any dev server", "node scripts/life/story-play-all.mjs --base http://localhost:3000 --out story-play-out", "node scripts/life/story-play-report.mjs story-play-out/results.json", "```", "");
 fs.writeFileSync(path.join(ROOT, "docs/plans/story-play-report.md"), L.join("\n"));

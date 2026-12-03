@@ -138,7 +138,8 @@
          "id": "physio",
          "label": "Go in and mention it to the physio.",
          "tone": "calm",
-         "end": "physio"
+         "end": "physio",
+         "told": "told-physio"
         },
         {
          "id": "leave",
@@ -178,19 +179,22 @@
          "id": "doctor",
          "label": "\"Will you see the club doctor? I'll come in with you.\"",
          "tone": "kind",
-         "end": "doctor"
+         "end": "doctor",
+         "told": "doctor-with-you"
         },
         {
          "id": "between",
          "label": "\"This stays with me. Unless I'm worried about you.\"",
          "tone": "honest",
-         "end": "between"
+         "end": "between",
+         "told": "stays-with-me"
         },
         {
          "id": "sit",
          "label": "Get in the passenger side. Sit with him.",
          "tone": "kind",
-         "end": "sat"
+         "end": "sat",
+         "told": "sat-with-him"
         }
        ]
       }
@@ -491,7 +495,11 @@
       "t1": {
        "who": "mate",
        "say": [
-        "A text from {mate.short}. \"Doc's signed me off for a bit. Talking to someone every week. It's helping I think. Sorry for being weird.\""
+        "A text from {mate.short}. \"Doc's signed me off for a bit. Talking to someone every week. It's helping I think. Sorry for being weird.\"",
+        "{if told(doctor-with-you)}\"You said you'd come in with me. You did.\"{/if}",
+        "{if told(stays-with-me)}\"You said it stayed with you. It did.\"{/if}",
+        "{if told(sat-with-him)}\"Thanks for sitting in the car with me.\"{/if}",
+        "{if told(told-physio)}\"Physio says it was you that noticed.\"{/if}"
        ],
        "replies": [
         {

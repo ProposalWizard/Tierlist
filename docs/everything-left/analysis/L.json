@@ -1,0 +1,374 @@
+{
+ "L1": {
+  "said": "Leo, 22 Oct 2026: \"wind bends the ball, rain makes it skid faster\". Mikey's roadmap, 4 Oct: \"Today weather is only the look.\" Weather sits in Leo's update switch, off by default.",
+  "good": "The tunnel view with both crests is live. Weather is built and measured on its own test page, and switching it off leaves matches exactly as before.",
+  "bad": "Nobody outside admins has played with weather on. Wind and rain change every shot, so goal rates may move.",
+  "first": "Turn on Leo's update on one phone, play 3 windy or wet matches, then say yes or no to weather."
+ },
+ "L2": {
+  "said": "Harry, 1 Oct 2026, on tutorials: \"So the tutorial doesn't drag on, drag on, drag on.\" The first match is guided: \"drag back … then let go\", then \"tap the part of the ball\".",
+  "good": "One short line per new move, shown once. The first-match tour holds the match so the first chance waits for you.",
+  "bad": "The 28 Nov audit saw the coach box sit over the ball you must tap on the strike screen. Header and volley lines are parked with those moves.",
+  "first": "Start a new career and read every line in match one. Note any line that covers the ball or says too much."
+ },
+ "L3": {
+  "said": "Harry, 20 Oct 2026: \"WASD to move your player and Shift to sprint … a stamina bar, on PC and phone\". On the side-by-side page: \"a cool PC layout — try it for the game, as a test area first\".",
+  "good": "Keys only steer your run after a pass; let go and Auto run takes over after 0.6 s. The computer layout page plays the real match beside a full-pitch radar.",
+  "bad": "Shots and passes on a computer are still a mouse drag. The computer layout has only been a test page; nobody has ruled on it.",
+  "first": "Play one match on a phone and one on a computer, then open the computer layout test page and decide."
+ },
+ "L4": {
+  "said": "Harry, 14 Oct 2026: \"the match radar is a lot of passing side to side\". The 21 Oct notes say the live game still runs the Old unseen match; the rebuilt one waits behind the Match flow switch.",
+  "good": "An even match was fixed to be even: possession 44.5% to 49.8% (measured). Score, clock and home or away now change how the ninety plays.",
+  "bad": "Top v bottom possession is 66.6% against 62% in real football; not fixed yet. The rebuilt match (formula rebuild) is planned, not finished.",
+  "first": "Watch three full matches on the commentary screen and write down anything that does not feel like football."
+ },
+ "L5": {
+  "said": "Harry, 3 Oct 2026: \"already I was getting too many cutbacks, can you just evenly distribute highlights for now.\" Mikey, 9 Oct: \"Kane would get less chances for one-on-ones\". FACT-UI-004.",
+  "good": "The even mix is simple and fair: each kind once per round, never the same kind twice in a row.",
+  "bad": "Harry, 28 Nov, lists \"chance creation type\" as a big issue. The real mix (1 one-on-one in 17, most chances deep) is written but nothing uses it.",
+  "first": "Decide if a striker should get mostly deep passes (real) or an even spread (fun). Try the real mix on a test page first."
+ },
+ "L6": {
+  "said": "Mikey, 25 Oct 2026: \"you should be guaranteed minimum one chance per half … that doesn't count for extra time\".",
+  "good": "Built as asked: on Medium or High, the last minute of a half with no chance gives you one. Never on Low, never in extra time.",
+  "bad": "Likely: a forced chance in the last minute of each half can feel scripted if it happens often. No count of how often it fires was found.",
+  "first": "Play 5 matches on Medium and count your chances per half. Say if two a match is the right floor."
+ },
+ "L7": {
+  "said": "Harry: \"the less energy you have, some sort of fatigue happens on your stats — less power at 19 energy compared to 80\". A full Premier League match costs 30 / 60 / 95 energy.",
+  "good": "High gives about 35% more chances, Low about 35% fewer (measured). Nothing is lost at 85 energy or above; the cut grows smoothly below that.",
+  "bad": "Likely: a new player cannot see that High costs three times Low until the bar is empty. Tired legs also raise the chance of being taken off.",
+  "first": "Play one match on each mode and check the buttons tell you the cost before you press."
+ },
+ "L8": {
+  "said": "Mikey raised it in v0.6: there was no way to top up energy at half time. The fix: a Basic can at half time, now worth +65 energy.",
+  "good": "The can button sits beside the Second Half button, so the choice is in front of you.",
+  "bad": "Half-time is only the can. No team talk, no change of play style, no stats to read. Likely: +65 makes High mode nearly free.",
+  "first": "Decide if half-time should stay a 2-second stop or become a real choice (talk, tactics, stats)."
+ },
+ "L9": {
+  "said": "Harry's v0.15 items 24 and 25 (no direct quote in the notes): a sub who comes on gets the ball more, is owed a chance from 70', and stays on unless his energy runs out.",
+  "good": "A late sub is rated on the minutes he played, not as if he played ninety. A player taken off stays off in extra time.",
+  "bad": "Likely: being taken off for tired legs is not explained at the moment it happens. No note says how often it fires.",
+  "first": "Play a match on High until you are taken off, and a match from the bench. Say if each was fair and clear."
+ },
+ "L10": {
+  "said": "No ruling found. The 21 Oct sim rebuild plan leaves it as an open question (D3): cards shown only, or a red card that weakens the side. Real football: 3.8 yellows a match.",
+  "good": "Nothing is built, so nothing to break. Fouls on you already exist and give free kicks and penalties.",
+  "bad": "No cards, no bans, no ten men. Late drama and discipline stories have nothing to hang on.",
+  "first": "Answer D3: no cards, cards for show only, or cards with a real effect and bans."
+ },
+ "L11": {
+  "said": "Harry: when the closing defender reaches you \"you're either tackled or fouled\". About 1 in 3 is a foul, 2 in 3 from behind. Premier League always, half strength in the Championship.",
+  "good": "He chose the lighter setting (\"so you can time the pass\"). A foul outside the box is a free kick, inside it a penalty. Lower leagues have no closing down.",
+  "bad": "Likely: 1 in 3 hands out a lot of penalties in the Premier League. No count of penalties per season from fouls was found.",
+  "first": "Play 5 Premier League matches and count fouls, free kicks and penalties won. Then keep or lower the 1 in 3."
+ },
+ "L12": {
+  "said": "Harry: \"Games should have added time (+1 to +5) and crazy late moments.\" When you are behind in added time your side throws men forward (the notes call it Fergie time).",
+  "good": "Added time is 1 to 5 minutes, most often 3 or 4. It is rolled apart from the match, so the first 90 minutes play as before.",
+  "bad": "A patch note lists \"Opponent scored 3 in added time once\" as suspected, needs more matches. Never confirmed.",
+  "first": "Play 10 matches to the whistle and note any silly late scores."
+ },
+ "L13": {
+  "said": "Harry: \"In a title race or relegation battle, other scores pop up mid-game, at the right minute, not after.\"",
+  "good": "The other games are known at kick-off, so the scores you see mid-match are exactly the ones the table records at full time.",
+  "bad": "The Live scores setting was moved to the bell on the League page. Likely: few players know it is there.",
+  "first": "Review this with N9. In a tight title race, check a rival's goal pops up at the right minute."
+ },
+ "L14": {
+  "said": "Nothing found in the notes. The patch notes record repeated commentary lines per match going from 8.3 to 0.1.",
+  "good": "Lines used lately are remembered across matches, so the same phrase rarely returns. Play jumps to your first chance if it is by 12'.",
+  "bad": "The repeat count is from a script. Nobody has signed off a full read of a match. Speed goes up to 8 times, which may hide dull stretches.",
+  "first": "Read one whole match of lines at normal speed and mark every repeat or odd line."
+ },
+ "L15": {
+  "said": "Harry, 26 Sep 2026: other chance kinds must be built \"EXACTLY how we did it for one on ones\". One-on-ones are the model: drawings first, rules scanned off them.",
+  "good": "Test bot scores 45 in 100. Placed in the corner it is 97%, straight at the keeper 17%, so aim is the whole game.",
+  "bad": "Mikey's real-shots notes: a game-made one-on-one scores 68%, a real one 19%. Ours is far too easy next to football.",
+  "first": "Play 10 and count goals. Decide how easy a one-on-one should be."
+ },
+ "L16": {
+  "said": "Nothing found in the notes.",
+  "good": "Test bot scores 23 in 100. Placed 45%, down the middle 13%. Tests check that no defender stands on the ball.",
+  "bad": "Likely: the hardest kind to read on a small phone, as the goal is seen from the side. No team ruling on how hard it should be.",
+  "first": "Play 10. Say if the far post feels open enough and if 23 in 100 is right."
+ },
+ "L17": {
+  "said": "Harry, 26 Sep 2026: hand-written long-range rules made the sims \"suck\"; \"take the current base scenarios and work from those, don't add rules outside of that\".",
+  "good": "Test bot scores 23.5 in 100. Long shots lose 55% to a body in the way, and are meant to.",
+  "bad": "A long-range rules test is one of five failing tests named in the patch notes. Likely: as easy as a tight angle is too generous from distance.",
+  "first": "Play 10 and count how many hit a defender. Decide if that is fun."
+ },
+ "L18": {
+  "said": "Harry, 3 Oct 2026: \"already I was getting too many cutbacks\". That is why the even mix exists.",
+  "good": "After the aim fix a cutback scores 37.3% end to end (was 16.7%), measured.",
+  "bad": "Before the fix 97.6% of finishes went within reach of the keeper. Worth checking by eye that it no longer happens.",
+  "first": "Play 10. Watch where the team-mate's finish goes each time."
+ },
+ "L19": {
+  "said": "Nothing found in the notes. Patch notes: byline crosses are filmed from the corner flag, and every byline cross has a short option.",
+  "good": "The whole goal is always on screen and there is room near the side line to pull back.",
+  "bad": "The cross scores 14.7% end to end (was 35.5%), the lowest of the kinds. With headers off, a cross has fewer good endings.",
+  "first": "Play 10 and say if crossing feels worth it next to shooting."
+ },
+ "L20": {
+  "said": "Nothing found in the notes.",
+  "good": "Scores 35.8% end to end (was 21.7%), measured. Offside is judged only on the through ball, so other passes are never flagged.",
+  "bad": "An early test flagged somebody offside in 400 of 400 one-on-ones before the line was fixed. Check offside calls by eye.",
+  "first": "Play 10 and note every offside call. Was each one right?"
+ },
+ "L21": {
+  "said": "Harry and Mikey's review of v0.24: \"the ambitious forward pass should almost always give the ball back … at least 90, 95 out of 100\" and \"a backward safe pass should be less likely\".",
+  "good": "Built to that: forward 92 in 100, sideways or back 60. A BACK TO YOU banner tells you. The move plays on after your pass.",
+  "bad": "Likely: with the real mix most chances would be these passes, so they must be fun alone. Harry, 14 Oct, disliked \"a lot of passing side to side\" on the radar.",
+  "first": "Play 10 passing chances and say after each: fun or filler?"
+ },
+ "L22": {
+  "said": "Mikey, 25 Oct 2026, set the bar at Technique and Vision 70. Mikey, 20 Oct: \"I am generally always the corner kick taker … but I don't have enough power to actually kick the ball far into the box.\"",
+  "good": "A second check uses the real ball: the corner is yours only if your best kick reaches the middle of the box in the air.",
+  "bad": "A patch note marks the 70 bar \"not yet seen\". Corners scored 12.2% end to end. Skills start at 40, so 70 is a long wait.",
+  "first": "Check how many seasons it takes to reach 70 and 70. Decide if that is too late."
+ },
+ "L23": {
+  "said": "Leo, 1 Nov 2026: \"a full power top corner free kick should be almost unsaveable … it's currently saved every time\". FACT-ENG-013.",
+  "good": "Measured: a perfect top-corner kick against a 92 keeper went from 11% to 79%. Applies in every match.",
+  "bad": "An ordinary taker went from 10% to 16%; the note gives the real Premier League rate as 3.9%. Free kicks may now be too easy.",
+  "first": "Play 10 from different spots. Count goals and say if it feels earned."
+ },
+ "L24": {
+  "said": "Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Harry, 27 Sep 2026: \"There should be 4, 5, 6 different penalty run-ups\".",
+  "good": "A team-mate's kick is the same strike as yours, against the same keeper. One fixed camera, the ball on the spot.",
+  "bad": "Leo, 5 Oct, found the trial keeper \"a bit too good in penalties\". Check the match keeper does not feel the same.",
+  "first": "Take 10 penalties and watch 5 by a team-mate. Count the saves."
+ },
+ "L25": {
+  "said": "Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 28 Nov: the system \"has never worked with WHEN you hit the ball\".",
+  "good": "Everything is kept. Headers scored 13 / 22 / 28 in 100 at Aerial 30 / 60 / 90, which the audit calls about right.",
+  "bad": "The crosser was off screen in 500 of 500. The strike screen opened before the ball arrived and covered the real cross.",
+  "first": "Play tap, hold, release on the aerials test page (88% clean hits). Pick the header control."
+ },
+ "L26": {
+  "said": "Mikey, 30 Nov 2026, removed them with headers. Harry, 28 Nov: \"main starter being headers and volleys\" among the big gameplay issues.",
+  "good": "All code kept. The landing-ring idea shows where and when the ball drops, with 70% clean hits on the test bot.",
+  "bad": "With no build-up the ball hung still in the air. Volleys scored 24 in 100 at Aerial 60, and 30 to 36 in the new ideas. Too often.",
+  "first": "Play the landing ring on the aerials test page. Pick it or another, then tune goals down on real thumbs."
+ },
+ "L27": {
+  "said": "Harry, 28 Nov 2026: \"show me visuals of each 5 starting ideas\", then \"just make that into a test page, will come back to that soon.\" The pro camera was his idea, \"like pro camera from FIFA\".",
+  "good": "Four ideas play on the real engine with the whole cross shown. Recommended pair: tap-hold-release for headers, landing ring for volleys.",
+  "bad": "The thumb errors behind the numbers are assumed, not measured on people. Pro camera is not built and needs 3D.",
+  "first": "Both play each of the four a few times on a phone and pick one for headers and one for volleys."
+ },
+ "L28": {
+  "said": "Nothing found in the notes. The audit (28 Nov 2026) says to wait until Harry picks the control, then wire the drill to it.",
+  "good": "Since 22 Oct headers and volleys read the Aerial stat, not Technique. At Aerial 60 nothing changed. All of it is kept.",
+  "bad": "The kit man stands 3.5 m away but a throw under 6 m is never drawn, so the drill's ball came from off screen or hung in the air.",
+  "first": "Leave it until L25 to L27 are picked. Then ask for the kit man's short throw to be built."
+ },
+ "L29": {
+  "said": "Harry, 14 Oct 2026: \"we need to reintroduce the top down dribbling as a chance too\". Harry, 20 Oct: \"higher dribbling skill = dribble for longer, a faster step-off, skill moves\". FACT-UI-006.",
+  "good": "Top-down in every match, with team-mates to pass to. The camera follows you up the pitch and sideways (fixed after Mikey's \"so zoomed in\", 21 Oct).",
+  "bad": "The project notes say the dribble \"should move on these same legs\" as the run. It does not yet. The thumb stick is test page only.",
+  "first": "Play 5 dribbles after game 4, then one run after a pass. Say if they should feel the same."
+ },
+ "L30": {
+  "said": "Harry, 14 Oct 2026: \"As soon as you pass the ball off, you should then get a joystick, and you can still continue moving in that play.\"",
+  "good": "Auto run takes you into space and onto a ball played back. The bar never refills past your match energy; sprinting costs 0.12 energy a second.",
+  "bad": "The joystick fix is marked \"Not seen live\" in the patch notes. The camera is on Harry's 28 Nov list of big issues.",
+  "first": "Play 10 passes and watch the run each time. Judge the camera and if Auto run picks good space."
+ },
+ "L31": {
+  "said": "Leo, 29 Oct 2026: \"every chance is live, moving … as the ball's coming to you you have to time and aim the move right like in real life\". FACT-ENG-010, 011, 012.",
+  "good": "Your stats set the skill, defenders close down and you may take one touch. Off by default, so the live game is untouched.",
+  "bad": "Admin only. It changes how every ground chance feels, and no note shows Harry or Mikey ruling on it.",
+  "first": "Both play 10 live chances on the test page. Decide: on for all, a setting, or keep parked."
+ },
+ "L32": {
+  "said": "Nothing found in the notes.",
+  "good": "Likely: leaving it out keeps the game about attacking, the fun part for a striker career.",
+  "bad": "A defender or midfielder career has nothing to do without the ball. No plan for defending moments was found.",
+  "first": "Decide if defending is wanted at all for launch. If yes, ask for a one-page plan first."
+ },
+ "L33": {
+  "said": "Leo raised it in v0.2: no way to play as the keeper. The answer then was a casino game, Goalie Mode. No note asks for a keeper career.",
+  "good": "The casino game proves a keeper game can work on a phone: diving right as the ball is struck saves 90 to 100%.",
+  "bad": "A keeper career would need its own chances, stats and ratings. None of that exists.",
+  "first": "Say \"not for launch\" out loud so it stops being an open question."
+ },
+ "L34": {
+  "said": "Harry: \"As captain, the run I order should start as soon as I pull back\". Patch notes: captain runs start when you pull back; captains also get \"Call for it\" after a pass.",
+  "good": "From the code: only a captain gets it, in open play. Never on penalties, free kicks or corners.",
+  "bad": "No coaching line was found that tells a new captain he can do this. Most players may never find it.",
+  "first": "Use a career where you are captain and drag from a team-mate in open play. If it works, ask for a hint line."
+ },
+ "L35": {
+  "said": "Mikey's 25 Oct 2026 order of moves: power shot at Power 60, knuckleball at Power 70 and Technique 60, skill moves at Technique 65, one-twos at Vision 60. All wait for an update. FACT-UI-016.",
+  "good": "Each is built with its guide. Bringing one in is a single switch.",
+  "bad": "A story career does not get them at all. The power shot screen belonged to a page that was deleted.",
+  "first": "Try each on a test page. For each say: release now, release later, or cut."
+ },
+ "L36": {
+  "said": "Harry: \"the dive starts slightly too early and he reaches the end of it too fast\". Leo, 14 Oct 2026: \"the goalie seems to save almost everything if he's close to it.\" FACT-UI-005.",
+  "good": "He sets his position while you aim, waits 0.2 to 0.3 s, then makes one dive. A better keeper sets better.",
+  "bad": "Harry, 12 Oct: \"keep the keeper toggle on but default it to new … haven't tested enough yet\". The Old or New row is still there.",
+  "first": "Play 20 shots against a weak keeper and 20 against a top one. Then close the Keepers toggle."
+ },
+ "L37": {
+  "said": "Leo, 26 Oct 2026: \"make it so the goalie actually catches the ball … ball should go in his hands and move with the goalie if he dives\".",
+  "good": "It changes the picture only. Results are never touched, so turning it on cannot change scores.",
+  "bad": "Off for everyone but admins. Without it the ball can vanish or freeze before his dive starts.",
+  "first": "Turn on Leo's switch, watch 20 saves, then decide to switch it on for all."
+ },
+ "L38": {
+  "said": "Leo, 5 Oct 2026, on why the switches exist: \"not risking losing anything if its not better than before\". Leo, 12 Oct: all start on Old as \"(testing)\". RUL-UI-003: never delete one unasked.",
+  "good": "Each New version was measured against real football, such as empty grass 39% to 28% and take-ons won 76% to 46%.",
+  "bad": "The same notes say most were \"not seen on a phone\". Nine open switches means nine versions of the game to keep working.",
+  "first": "Take one switch per sitting. Play 10 chances Old, 10 New, then choose New or delete."
+ },
+ "L39": {
+  "said": "Nothing found in the notes. Clearances were decided as always on (FACT-UI-005).",
+  "good": "A defender who reaches the ball clears it and the move ends. Since the story update no build-up ends \"Offside!\" before your touch.",
+  "bad": "The test notes say our box has one or two defenders, not a real back four. Likely: blocks decide many long shots.",
+  "first": "Watch 20 chances and note each block: did the ball really hit him?"
+ },
+ "L40": {
+  "said": "Harry, 12 Oct 2026, on the shot spread cone: \"cone drawings: out of the game, kept in the test area only\". FACT-UI-010.",
+  "good": "The drag is the one control every chance shares. Every chance now has room to pull back.",
+  "bad": "Without the cone a player cannot see how much skill and tired legs widen his shot.",
+  "first": "Look at the cone on a test page. Ask: would a new player aim better with it? If yes, reverse the 12 Oct call."
+ },
+ "L41": {
+  "said": "Mikey, 13 Oct 2026: \"if it does a bouncing ball, your chance should be a volley. If the ball is in the air, it should be a header\". The same note calls the bobble \"for no reason\".",
+  "good": "Only where you tap counts. Higher technique makes the ball move slower. Dead balls stay still.",
+  "bad": "The fix that removes the pointless bobble is behind a test switch, off by default. So the bobble is still live.",
+  "first": "Play 10 close chances and count bobbles. Decide: keep, tie it to a bad pass, or remove."
+ },
+ "L42": {
+  "said": "Nothing found in the notes.",
+  "good": "The words on screen are short and fixed: GOAL, PASS, BACK TO YOU, INTERCEPTED, BLOCKED, CLOSED DOWN, CHANCE GONE, OFFSIDE.",
+  "bad": "A wrong name once handed the ball to the other side on every touch (16 Sep bug). Names matter to the hidden match.",
+  "first": "Ask for the full list of result names on one page and read them as a player."
+ },
+ "L43": {
+  "said": "Mikey, 26 Oct 2026, Harry agreed, on sizes: \"it has to be consistent throughout every camera angle, camera zoom, everything\". FACT-UI-008, FACT-ENG-006.",
+  "good": "Men, keeper and ball are one size on every camera, locked by a test. A man is about 22 px on a phone.",
+  "bad": "On the aerials test page the men looked about 10 px tall in a tall frame (28 Nov audit). \"Wide chances\" is still on Old.",
+  "first": "Look at 10 different chances on a phone. Say \"final\" or name what still looks wrong."
+ },
+ "L44": {
+  "said": "Harry, 28 Nov 2026: \"gameplay wise there's some big issues rn: camera, volleys and headers, chance creation type\". FACT-UI-007: Old until the rebuilt camera lands.",
+  "good": "A tighter camera was built earlier (empty grass 39% to 28%, measured), so there is something to start from.",
+  "bad": "No rebuild plan was found. The crosser is off screen on every header and volley, which is a camera fault too.",
+  "first": "Ask for a one-page camera plan with pictures of 5 chance kinds, old against new. Do this before headers."
+ },
+ "L45": {
+  "said": "Harry (patch 0.108h): \"I don't like how the camera can move in multiple movements, it should be smooth\". Build-ups now use one smooth glide.",
+  "good": "Build-up time went from 32.2 to 21.6 seconds a match. Only the last 5 seconds of a move plays.",
+  "bad": "An earlier count found a passer or receiver off screen for over 0.3 s in 55% of build-ups. No newer count was found.",
+  "first": "Watch 20 chances. Mark each time a passer is off screen or the camera jerks."
+ },
+ "L46": {
+  "said": "Nothing found in the notes.",
+  "good": "The replay works on test pages and steps nothing in the match, so it cannot change a result.",
+  "bad": "Likely: it overlaps with the build-ups already shown before a chance, so it may not be needed.",
+  "first": "Watch it once on a test page. Decide: wanted, or delete."
+ },
+ "L47": {
+  "said": "Nothing found in the notes.",
+  "good": "Every goal is already recorded frame by frame for the feed, so a replay could come from the recording, not a re-run.",
+  "bad": "Nothing in the match shows your goal again. You only see it later in the feed or Goal Replays.",
+  "first": "Decide if a 3-second replay after a goal is worth the wait. If yes, ask for a tap-to-skip version."
+ },
+ "L48": {
+  "said": "Mikey, 20 Oct 2026: \"I like the player to be there\". Harry's 12 Oct call had hidden him on shooting chances. FACT-UI-009: still to be re-agreed with Harry.",
+  "good": "He is moved beside and behind the ball so his body covers neither the ball nor the aim arrow.",
+  "bad": "Two rulings disagree and nobody has closed it since 20 Oct.",
+  "first": "Harry looks at 10 shooting chances with the player shown and says yes or no. Then update the note."
+ },
+ "L49": {
+  "said": "Mikey, 27 Oct 2026: \"There is no toggle, there's no setting for it … that is the new base version of the pop-ups\". FACT-UI-017.",
+  "good": "One look, no setting. A goal shows the scorer and the assist on a scoreboard whose score rolls over.",
+  "bad": "No note shows Harry or Leo judging them on a phone. Likely fine.",
+  "first": "Score a goal, miss one, get blocked. If each caption reads well, mark final."
+ },
+ "L50": {
+  "said": "Leo, 22 Oct 2026: \"85th minute, level or one down, a chance falls to you. The game makes you feel it.\" A late goal that wins or levels gets the commentator's big call.",
+  "good": "If you score, the last half second plays in slow motion with a roar. The result is never changed.",
+  "bad": "Big moments are in Leo's switch, off by default. Later notes say there is no banner any more.",
+  "first": "Turn on Leo's switch and play until a late chance comes. Decide to switch it on for all."
+ },
+ "L51": {
+  "said": "Nothing found in the notes.",
+  "good": "Sounds can be switched off in Settings and each can be replaced on the Sound Board. A missing sound never breaks the game.",
+  "bad": "Nobody has signed off the match sounds by ear. For videos the team banned stock sounds (RUL-KIB-010); the match has no such rule.",
+  "first": "Play one match with headphones. Write down every sound that feels fake."
+ },
+ "L52": {
+  "said": "Nothing found in the notes.",
+  "good": "The buzz is short, about 28 thousandths of a second, and softer for a soft hit.",
+  "bad": "An iPhone in the browser cannot vibrate, so many players never feel it. The phone app may differ.",
+  "first": "Nothing to do now. Check it again when the phone app is tested."
+ },
+ "L53": {
+  "said": "Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Leo's 22 Oct plan added a shootout keeper that reads your habits, test page only.",
+  "good": "A real shootout: kicks in turn, sudden death, early stop. A 99 side beats a 95 side in about two thirds of 200, never all.",
+  "bad": "The keeper who learns your habits is not in the game. Likely: aiming the same corner every time works.",
+  "first": "Play a cup tie to penalties. Then try the habit keeper on its test page and decide."
+ },
+ "L54": {
+  "said": "Nothing found in the notes. Patch notes: League Cup semi-finals are two legs on aggregate, level goes straight to penalties; Europe uses the real bracket.",
+  "good": "Every European knockout tie is over two legs except the final. Cup and European weeks never clash (tested).",
+  "bad": "No note confirms the aggregate score is shown during the second leg.",
+  "first": "Reach a two-legged tie and check the aggregate score is on screen at kick-off, during play and at full time."
+ },
+ "L55": {
+  "said": "Nothing found in the notes.",
+  "good": "A sub is rated on minutes played, pulled towards 6.5. The manager reads the same live rating as the scoresheet.",
+  "bad": "The mark starts at 6.0 and only a defeat pulls it down, by 0.3. So a quiet game can never score below 5.7.",
+  "first": "Play a match and do nothing. See what mark you get, then decide if bad games should score lower."
+ },
+ "L56": {
+  "said": "Leo, 7 Oct 2026: \"the goal replays should always be the same.\" Goals are recordings, never re-runs.",
+  "good": "A recording is about 15 KB and the phone keeps the newest 80 plus any you saved. So storage stays small over 20 seasons.",
+  "bad": "Only 80 are kept, and they live on one device. On another phone an old goal shows a picture, not a video.",
+  "first": "Decide if 80 goals is enough for a 20-season career, or if favourites need a bigger store."
+ },
+ "L57": {
+  "said": "FACT-ENG-003: five-a-side is the last copy still to port. Harry, 20 Oct 2026: \"The five-a-side area is a cool PC layout\". The patch notes say two things in it are broken.",
+  "good": "It has scenarios, a full match with a live radar, and data. Harry liked how the ball moves across the pitch.",
+  "bad": "Its test fails today and is on the patch notes' list of known failures. It is the only screen breaking the one-engine rule.",
+  "first": "Decide in one word: port or cut. If port, it becomes a job with a date."
+ },
+ "L58": {
+  "said": "Asked for as \"a fun minigame almost you can play anytime you want... lets just say its in casino for now\". The audit says it has no engine at all.",
+  "good": "Timing works: diving as the ball is struck saves 90 to 100%, diving early about 28%, never diving 12%.",
+  "bad": "The one-engine rule excuses fully 3D games (RUL-3D-001) but says nothing on this one. So it is neither allowed nor banned.",
+  "first": "Rule on it: allowed as a casino game with its own ball, or must move to the engine."
+ },
+ "L59": {
+  "said": "Nothing found in the notes. The story world plan sets four ball games: first to three, head tennis, a charity match, Wednesday fives.",
+  "good": "Every kick in them uses the real match engine, so they obey the one-engine rule.",
+  "bad": "Built 29 Nov and never seen on a phone. Head tennis uses headers, which are switched off in matches.",
+  "first": "Wait for the life stories review. Then play each of the four once on a phone."
+ },
+ "L60": {
+  "said": "Asked for: \"an area where I can customize every single thing that is done using numbers\". On proposals: \"we just want it to propose into the Claude terminal, and then we can go from there.\"",
+  "good": "Nothing is applied from the tools; a proposal is only applied when someone says which. FACT-DAT-005: two tuning tables were run on 23 Oct.",
+  "bad": "The last count in the notes was 3 corrections recorded, 0 proposals. Which table is still missing needs checking against the live database.",
+  "first": "Ask Claude to check the live database for the missing table, run it, then ask for \"the tuner proposals\"."
+ },
+ "L61": {
+  "said": "RUL-UI-002: unfinished work lives on a test page, not behind a switch. RUL-ENG-008: every gameplay change must reach every test page the same day.",
+  "good": "All of them play the real engine, so what you see on a test page is what the match does.",
+  "bad": "Thirteen pages is a lot to keep in step. Some test things already decided or removed.",
+  "first": "Go down the list of 13. Mark each keep, merge or delete."
+ },
+ "L62": {
+  "said": "PRO-ENG-001: after a match engine change, run the match tests and playtest before pushing. Patch notes name five failing tests: build-ups, fhr, five-a-side, long-range rules, real goals.",
+  "good": "29 of 30 match tests pass today. The notes say the known failures also fail on the live site, so they are not new.",
+  "bad": "The 408 of 414 count is from 22 Oct. Failing tests left alone teach everyone to ignore red.",
+  "first": "Ask for one full run and a list of every failing test with one line each: fix, or delete the test."
+ }
+}

@@ -92,19 +92,22 @@
          "id": "laugh",
          "label": "Laugh. You've been had.",
          "tone": "calm",
-         "end": "laugh"
+         "end": "laugh",
+         "told": "laughed"
         },
         {
          "id": "mum",
          "label": "\"Mum. Hang up. It's him.\"",
          "tone": "honest",
-         "end": "mum"
+         "end": "mum",
+         "told": "hang-up"
         },
         {
          "id": "plan",
          "label": "Play along. Plan your revenge.",
          "tone": "reckless",
-         "end": "plan"
+         "end": "plan",
+         "told": "revenge"
         }
        ]
       }
@@ -223,7 +226,8 @@
      ]
     },
     "setup": [
-     "A season on. {brother.short} has a job interview on Tuesday. He's told everyone. You've got his new boss's name off your mum."
+     "A season on. {brother.short} has a job interview on Tuesday. He's told everyone. You've got his new boss's name off your mum.",
+     "{if told(laughed)}Mum says he's sure: \"He just laughed. He'll never get me back.\"{/if}{if told(hang-up)}Mum says he still does you: \"Mum. Hang up. It's him.\"{/if}{if told(revenge)}Mum says he's jumpy: \"He went quiet on that call.\"{/if}"
     ],
     "choices": [
      {

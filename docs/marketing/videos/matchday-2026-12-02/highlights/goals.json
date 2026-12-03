@@ -1,0 +1,129 @@
+{
+ "event": "401879217",
+ "league": "eng.1",
+ "home": {
+  "id": "361",
+  "name": "Newcastle United",
+  "abbr": "NEW",
+  "kit": {
+   "shirt": "#f4f4f4",
+   "trim": "#111111",
+   "shorts": "#111111",
+   "socks": "#111111",
+   "pattern": {
+    "kind": "stripes",
+    "colour": "#111111"
+   }
+  },
+  "score": 2,
+  "sleeves": "#8fd3f4"
+ },
+ "away": {
+  "id": "360",
+  "name": "Manchester United",
+  "abbr": "MUN",
+  "kit": {
+   "shirt": "#da020e",
+   "trim": "#ffffff",
+   "shorts": "#ffffff",
+   "socks": "#111111"
+  },
+  "score": 1,
+  "keeperKit": {
+   "shirt": "#39ff14",
+   "trim": "#111111",
+   "shorts": "#39ff14",
+   "socks": "#39ff14"
+  }
+ },
+ "status": "STATUS_FULL_TIME",
+ "date": "2026-12-02T20:15Z",
+ "goals": [
+  {
+   "minute": "30'",
+   "period": 1,
+   "team": "Newcastle United",
+   "teamAbbr": "NEW",
+   "side": "home",
+   "scorerName": "Harvey Barnes",
+   "assister": "Malick Thiaw",
+   "bodyPart": "right foot",
+   "situation": "fast break",
+   "assistType": "through ball",
+   "startXY": {
+    "x": 34.5,
+    "y": 11.2
+   },
+   "spotFromText": false,
+   "goalMouthTarget": "bottom right",
+   "goalMouth": {
+    "x": 36.65,
+    "z": 0.25
+   },
+   "score": {
+    "home": 1,
+    "away": 0
+   },
+   "text": "Goal! Newcastle United 1, Manchester United 0. Harvey Barnes (Newcastle United) right footed shot from the centre of the box to the bottom right corner. Assisted by Malick Thiaw with a through ball following a fast break.",
+   "carry": 30,
+   "keeperOut": 4.5,
+   "celebX": 66,
+   "armband": "#facc15"
+  },
+  {
+   "minute": "85'",
+   "period": 2,
+   "team": "Newcastle United",
+   "teamAbbr": "NEW",
+   "side": "home",
+   "scorerName": "Harvey Barnes",
+   "assister": "Anthony Elanga",
+   "bodyPart": "right foot",
+   "situation": "open play",
+   "assistType": "pass",
+   "startXY": {
+    "x": 30.12,
+    "y": 14.39
+   },
+   "spotFromText": false,
+   "goalMouthTarget": "bottom right",
+   "goalMouth": {
+    "x": 36.79,
+    "z": 0.25
+   },
+   "score": {
+    "home": 2,
+    "away": 0
+   },
+   "text": "Goal! Newcastle United 2, Manchester United 0. Harvey Barnes (Newcastle United) right footed shot from the centre of the box to the bottom right corner. Assisted by Anthony Elanga."
+  },
+  {
+   "minute": "88'",
+   "period": 2,
+   "team": "Manchester United",
+   "teamAbbr": "MUN",
+   "side": "away",
+   "scorerName": "Luke Shaw",
+   "assister": "Bryan Mbeumo",
+   "bodyPart": "header",
+   "situation": "open play",
+   "assistType": "cross",
+   "startXY": {
+    "x": 32.37,
+    "y": 5.25
+   },
+   "spotFromText": false,
+   "goalMouthTarget": "bottom right",
+   "goalMouth": {
+    "x": 36.4,
+    "z": 0.25
+   },
+   "score": {
+    "home": 2,
+    "away": 1
+   },
+   "text": "Goal! Newcastle United 2, Manchester United 1. Luke Shaw (Manchester United) header from very close range to the bottom right corner. Assisted by Bryan Mbeumo with a cross."
+  }
+ ],
+ "made": "2026-12-02T22:10:44.622Z"
+}

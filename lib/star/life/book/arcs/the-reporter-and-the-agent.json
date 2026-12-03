@@ -82,7 +82,10 @@
      ]
     },
     "setup": [
-     "Your agent rings at ten at night, which he never does. \"That reporter of yours. She's got the invoice for the fountain. It was paid by a club, and she thinks it's about you.\""
+     "Your agent rings at ten at night, which he never does. \"That reporter of yours. She's got the invoice for the fountain. It was paid by a club, and she thinks it's about you.\"",
+     "{if told(arc-the-reporters-patch:my-name)}She texted you an hour before: \"You put your name on the academy story. I've not forgotten.\"{/if}",
+     "{if told(arc-the-reporters-patch:not-my-name)}She texted you an hour before: \"Not your name, you said, but true. Same rules?\"{/if}",
+     "{if told(arc-the-reporters-patch:cant-sorry)}She texted you an hour before: \"You couldn't, last time. I understood. Ring me.\"{/if}"
     ],
     "talk": {
      "start": "a",
@@ -90,26 +93,32 @@
       "a": {
        "who": "agent",
        "say": [
-        "\"It was a gift. Clubs give gifts. Just tell her to drop it.\""
+        "\"It was a gift. Clubs give gifts. Just tell her to drop it.\"",
+        "{if told(arc-the-agents-party:asked-his-mum)}\"You asked my mum what to say, once. Ask me now.\"{/if}",
+        "{if told(arc-the-agents-party:winged-it)}\"You winged it at my party and went in the fountain. Don't wing this.\"{/if}",
+        "{if told(arc-the-agents-party:no-speeches)}\"You don't do speeches, I know. Just make one call.\"{/if}"
        ],
        "replies": [
         {
          "id": "meet",
          "label": "\"I'll get you both in a room.\"",
          "tone": "brave",
-         "end": "meet"
+         "end": "meet",
+         "told": "both-in-a-room"
         },
         {
          "id": "agent",
          "label": "\"I'll tell her it was nothing.\"",
          "tone": "lie",
-         "end": "cover"
+         "end": "cover",
+         "told": "tell-her-nothing"
         },
         {
          "id": "leave",
          "label": "\"You sort it. It's your fountain.\"",
          "tone": "cold",
-         "end": "leave"
+         "end": "leave",
+         "told": "your-fountain"
         }
        ]
       }
@@ -222,7 +231,10 @@
      ]
     },
     "setup": [
-     "A season on. You see them both in the car park at the same game, at the same time, and they both see you."
+     "A season on. You see them both in the car park at the same game, at the same time, and they both see you.",
+     "{if told(both-in-a-room)}Your agent's text that morning: \"You got us in a room. Mostly worked.\"{/if}",
+     "{if told(tell-her-nothing)}Your agent's text that morning: \"You told her it was nothing. Good lad.\"{/if}",
+     "{if told(your-fountain)}Your agent's text that morning: \"My fountain, you said. Fair.\"{/if}"
     ],
     "choices": [
      {

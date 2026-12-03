@@ -135,26 +135,33 @@
       "a": {
        "who": "pal",
        "say": [
-        "You check the fixtures in your head. Saturday the thirteenth, away, five hours up the motorway."
+        "You check the fixtures in your head. Saturday the thirteenth, away, five hours up the motorway.",
+        "{if told(arc-the-best-man:short-speech)}\"Keep it short, like at the wedding. She's only small.\"{/if}",
+        "{if told(arc-the-best-man:bag-story)}\"You can tell her the bag story one day. Not yet.\"{/if}",
+        "{if told(arc-the-best-man:the-jokes)}\"No jokes this time. My nan still talks about the one.\"{/if}",
+        "{if told(arc-the-best-man:under-twelves)}\"And not one word about the under-twelves.\"{/if}"
        ],
        "replies": [
         {
          "id": "yes",
          "label": "\"I'll be there if I have to drive all night.\"",
          "tone": "brave",
-         "end": "yes"
+         "end": "yes",
+         "told": "drive-all-night"
         },
         {
          "id": "try",
          "label": "\"I'll try. You know what Saturdays are.\"",
          "tone": "honest",
-         "end": "try"
+         "end": "try",
+         "told": "ill-try"
         },
         {
          "id": "speech",
          "label": "\"Do I have to do a speech? Last time...\"",
          "tone": "confident",
-         "end": "speech"
+         "end": "speech",
+         "told": "no-speech"
         }
        ]
       }
@@ -356,7 +363,10 @@
     },
     "setup": [
      "A season on. A birthday party in a church hall, a cake shaped like a one, and a little girl in a football shirt.",
-     "{if mem(pal,'missed-the-christening'|'slept-through-the-christening')}There's a photo of the christening on the wall. You're not in it.{/if}"
+     "{if mem(pal,'missed-the-christening'|'slept-through-the-christening')}There's a photo of the christening on the wall. You're not in it.{/if}",
+     "{if told(drive-all-night)}{pal.short}'s text that morning: \"You said you'd drive all night for her. It's only cake today.\"{/if}",
+     "{if told(ill-try)}{pal.short}'s text that morning: \"You said you'd try, last time. Try today.\"{/if}",
+     "{if told(no-speech)}{pal.short}'s text that morning: \"Still no speeches. Just turn up.\"{/if}"
     ],
     "choices": [
      {

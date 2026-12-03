@@ -84,13 +84,15 @@
          "id": "no",
          "label": "\"He's been there thirty years. I'm not moving him.\"",
          "tone": "brave",
-         "end": "no"
+         "end": "no",
+         "told": "not-moving-him"
         },
         {
          "id": "buy",
          "label": "Buy a scarf off him instead, in front of everyone.",
          "tone": "kind",
-         "end": "buy"
+         "end": "buy",
+         "told": "bought-scarf"
         },
         {
          "id": "word",

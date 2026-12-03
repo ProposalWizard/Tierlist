@@ -15,6 +15,10 @@ import { awardWhen } from "@/lib/star/awardText";
 import { ClubCard, StatBar, PressButton, RiseIn, CountUp, rgba, useClubTheme } from "./ui";
 import { SegTabs, CardTitle } from "./screenKit";
 import { MONEY_SIGN } from "@/lib/star/money";
+import { mechanicDef } from "@/lib/star/mechanics";
+
+/** Aerial & Acrobatics is hidden while headers and volleys are out (mechanics.ts `paused`). */
+const aerialHidden = !!mechanicDef("aerial").paused;
 
 /**
  * Stats · Contract · Status — under the League card on the Stats page.
@@ -331,8 +335,9 @@ export default function DashboardStats({ career, onRenew, view }: Props) {
             </div>
           </Panel>
           <Panel tone="#34d399" title="⚡ Skills">
-            <div className="mt-2 grid grid-cols-6 gap-1 text-center">
-              {(["pace", "power", "technique", "vision", "freeKick", "aerial"] as const).map((k) => (
+            {/* Aerial & Acrobatics is hidden while headers and volleys are out (Mikey, 30 Nov 2026). */}
+            <div className={`mt-2 grid ${aerialHidden ? "grid-cols-5" : "grid-cols-6"} gap-1 text-center`}>
+              {(["pace", "power", "technique", "vision", "freeKick", "aerial"] as const).filter((k) => !(k === "aerial" && aerialHidden)).map((k) => (
                 <div key={k} className="rounded-lg bg-black/30 py-1 ring-1 ring-white/5" title={k === "aerial" ? "Aerial & Acrobatics" : undefined}>
                   <div className="text-[9px] font-black uppercase text-white/75">{k === "freeKick" ? "FK" : k === "aerial" ? "AIR" : k.slice(0, 4)}</div>
                   <div className="text-sm font-black tabular-nums text-emerald-300">{career.skills[k]}</div>

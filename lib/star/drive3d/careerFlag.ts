@@ -31,6 +31,25 @@ export function setDriveToTrainingOn(on: boolean) {
   try { if (on) localStorage.setItem(DRIVE_KEY, "on"); else localStorage.removeItem(DRIVE_KEY); } catch { /* private window: nothing kept */ }
 }
 
+/**
+ * FREE DRIVING (3 Dec 2026; docs/plans/FREE_DRIVE_AND_MAP.md): while the drive is on, you steer it yourself on every
+ * street, with the mini-map. The guided drive (the car follows the road, hold to go faster) is kept as the
+ * fall-back: ?freedrive=0 on any page, or "Free driving: Off" on the drive's test page (this device only).
+ */
+export const FREE_DRIVE_KEY = "kib-free-drive";
+export function freeDriveOn(): boolean {
+  try {
+    if (typeof window === "undefined") return true;
+    const q = new URLSearchParams(window.location.search).get("freedrive");
+    if (q === "0") return false;
+    if (q === "1") return true;
+    return localStorage.getItem(FREE_DRIVE_KEY) !== "off";
+  } catch { return true; }
+}
+export function setFreeDriveOn(on: boolean) {
+  try { if (on) localStorage.removeItem(FREE_DRIVE_KEY); else localStorage.setItem(FREE_DRIVE_KEY, "off"); } catch { /* private window: nothing kept */ }
+}
+
 /** The day's seed for the drive (the same day, the same call and event): season, week and the clock's day. */
 export function driveSeed(season: number, week: number, day: number, leg: "in" | "back"): number {
   return season * 10007 + week * 101 + day * 7 + (leg === "back" ? 3 : 0);

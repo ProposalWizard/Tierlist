@@ -86,19 +86,22 @@
          "id": "go",
          "label": "\"On my way.\"",
          "tone": "kind",
-         "end": "go"
+         "end": "go",
+         "told": "on-my-way"
         },
         {
          "id": "lads",
          "label": "Wake up the group chat and bring the lads.",
          "tone": "brave",
-         "end": "lads"
+         "end": "lads",
+         "told": "brought-lads"
         },
         {
          "id": "bed",
          "label": "Go back to sleep. You're playing at three.",
          "tone": "calm",
-         "end": "bed"
+         "end": "bed",
+         "told": "back-to-bed"
         }
        ]
       }
@@ -221,7 +224,8 @@
      ]
     },
     "setup": [
-     "A season on. Snow again. In the shed, {groundsman.short} hands out shovels. One of them has a name painted on the handle."
+     "A season on. Snow again. In the shed, {groundsman.short} hands out shovels. One of them has a name painted on the handle.",
+     "{if told(on-my-way)}\"On my way, you said last time. Here,\" he says.{/if}{if told(brought-lads)}\"Bring the group chat again,\" he says.{/if}{if told(back-to-bed)}\"Back to bed again?\" he says.{/if}"
     ],
     "choices": [
      {

@@ -25,7 +25,13 @@ import { blobCanvas } from "../shop3d/textures";
 import { brickCanvas, hedgeCanvas, slateCanvas, meadowCanvas, skyCanvas } from "../garden3d/textures";
 import { addCardTree, addCardBush, cardGeometry, cardMaterial, loadCardAtlas, newCardBin, placeCardsSince } from "../garden3d/cardTrees";
 import { at, offsetAt, buildRoute, DRIVE_IN, LANE, ROAD_HALF, type Route } from "./route";
-import { newDrive, stepDrive, answerCall, answerEvent, chooseFork, skipDrive, cycleCam, liveCam, INTRO_S, STEP, type DriveSession, type DriveScript, type ForkChoice, type DriveCam } from "./drive";
+import { buildRoadNet, type RoadNet } from "./freeRoads";
+import { startFreeCar, stepFreeCar, followInput, type FreeCar } from "./freeCar";
+import { mapPlaces, bayAt, siteModels, type MapPlace, type MapPlaceId, type PlacedInput } from "./mapPlaces";
+import { MAP_PAD_M } from "./mapPaint";
+import { buildWalkGround, layoutSolids, boxSolid, type Solid } from "./walkGround";
+import { buildFoot, type Foot, type FootUi, type FootMark, type FootMode } from "./footScene";
+import { newDrive, stepDrive, stepCallOnly, answerCall, answerEvent, chooseFork, skipDrive, cycleCam, liveCam, INTRO_S, STEP, type DriveSession, type DriveScript, type ForkChoice, type DriveCam } from "./drive";
 import { DRIVE_CARS, carFile, toLinear, type DriveCarId } from "./cars";
 import { rigCar } from "./rig";
 import type { SteerMode } from "./car";
@@ -64,6 +70,31 @@ export interface DriveSceneOptions {
   area?: AreaTypeId;
   /** The map's layout seed (mirrors districts, moves the country one). */
   mapSeed?: number;
+  /**
+   * FREE DRIVING (3 Dec 2026; ./freeRoads.ts, ./freeCar.ts, ./mapPlaces.ts): you steer, on every street of the map.
+   * The scene is the drive IN's (pass leg "in"); no traffic and no roadside event; the call on the dash still rings.
+   * Absent: the guided drive, exactly as before.
+   */
+  free?: {
+    /** Where the car starts: a place's key on the map (your house, the compound … or any place you got out at). */
+    start: MapPlaceId;
+    /** More places for this drive's map (./mapPlaces.ts PlacedInput): a story's temporary place with its
+     *  deadline, a place that is new (it rises on the full map), one whose mission is over (it sinks). */
+    places?: PlacedInput[];
+    /** Keys of places that are new since the map was last looked at (an unlock's place rising for the first time). */
+    fresh?: string[];
+    /** Unlock ids this career has (../life/unlocks.ts): the story places among them are put on the map. */
+    unlocked?: string[];
+    /** The place a story wants you at now. */
+    wanted?: MapPlaceId | null;
+    noCasino?: boolean;
+    /** A destination set from the start (the route line is up at once). */
+    dest?: MapPlaceId | null;
+    /** A story with a deadline is waiting on you: no street moment may start (./streetMoments.ts). `wanted` counts too. */
+    storyDeadline?: boolean;
+    /** No walking, no bike, no street moments (the drive as it was on 2 Dec 2026). */
+    noFoot?: boolean;
+  };
   /** The screen was closed while this was still loading (3D places audit P1): checked after every wait, so a
    *  drive nobody will see stops building and gives the shared canvas back at once. */
   isDead?: () => boolean;
@@ -83,14 +114,42 @@ export interface DriveUi {
   blocked: boolean;
   lane: "left" | "right";
   t: number;
+  /** Free driving: the bay you are stopped in, your destination and how far it is by road, the camera. */
+  free?: { at: MapPlaceId | null; atName: string; atBuilt: boolean; atLine: string; /** the bay is a temporary place: its deadline, in words */ atBy?: string; dest: MapPlaceId | null; destName: string; /** your destination is a temporary place: how long is left */ destLeft?: string; distM: number; cam: FreeCam; noWay: boolean; /** out of the car (./footScene.ts): walking, the bike, the street moment */ foot?: FootUi };
 }
+
+export type FreeCam = "chase" | "cabin" | "wide";
+
+/** What the mini-map and the full map draw (free driving): every road as a line, the places, the roundabout. */
+export interface DriveMapData {
+  lines: { pts: number[]; w: number; main: boolean; kind: string; reach?: boolean }[];
+  bounds: [number, number, number, number];
+  places: MapPlace[];
+  island: { x: number; z: number; r: number };
+  credit: string;
+  /** The look of the map (./mapPaint.ts, ./map3d.ts): every building's outline (x, z pairs), parks and fields, trees. */
+  bldg?: { ring: number[]; levels: number; tint: number }[];
+  areas?: { kind: string; ring: number[] }[];
+  trees?: number[];
+  /** The phone's 3D quality: Low gets the flat map, not the 3D one. */
+  tier?: Quality3d;
+  /** How far a place is by road from where the car is now (m), or null: no way. */
+  distTo?: (id: MapPlaceId) => number | null;
+  /** TOWNS (3 Dec 2026): what you have seen of this town (lib/star/towns/fog.ts). Absent: no fog, all of it shown.
+   *  Set by the screen (components/star/Drive3D.tsx), not by the scene. */
+  fog?: import("../towns/fog").Fog;
+}
+export interface DrivePose { x: number; z: number; yaw: number; v: number; dest: MapPlaceId | null; /** the way there: x, z pairs from the car; changes when `routeN` does */ route: number[] | null; routeN: number; /** how you are getting about, and what else the mini-map marks (your parked car, the bike, a street moment) */ mode?: FootMode; marks?: FootMark[] }
 
 export interface DriveCallbacks {
   onUi: (ui: DriveUi) => void;
   /** `handover`: the drive in ended on the compound road; the compound's own arrival (testScene opts.arrive) takes over. */
-  onDone: (r: { skipped: boolean; fork: ForkChoice | null; memories: CallMemory[]; handover: boolean; effects: DriveEffect[] }) => void;
+  /** `arrive` (free driving): the place you got out at. */
+  onDone: (r: { skipped: boolean; fork: ForkChoice | null; memories: CallMemory[]; handover: boolean; effects: DriveEffect[]; arrive?: MapPlaceId }) => void;
   onMemory?: (m: CallMemory) => void;
   onContextLost?: () => void;
+  /** Free driving: called after every frame the drive draws (the mini-map redraws from it: one loop, the drive's). */
+  onFrame?: () => void;
 }
 
 export interface DriveController {
@@ -103,12 +162,28 @@ export interface DriveController {
   fork: (c: ForkChoice) => void;
   skip: () => void;
   cam: () => void;
+  /** Free driving: the pedals (+1 go, −1 brake then reverse) and the wheel (+1 left, −1 right). */
+  drive: (go: number, turn: number) => void;
+  /** Free driving: set (or clear) where you are going; the route line follows. */
+  dest: (id: MapPlaceId | null) => void;
+  /** Free driving: get out at the bay you are stopped in. */
+  getOut: () => void;
+  /** Free driving: the map (null on the guided drive), and where the car is now. */
+  map: () => DriveMapData | null;
+  pose: () => DrivePose | null;
+  /** The full-screen 3D map (./map3d.ts) draws INSTEAD of the drive's picture while it is open: same renderer,
+   *  same canvas, the drive's own loop (no second 3D context, no second loop). Null: the drive's picture again. */
+  overlay: (draw: ((renderer: any, dt: number) => void) | null) => void;
+  /** Free driving: out of the car (./footScene.ts). Null on the guided drive. */
+  foot: Foot | null;
   stats: () => { calls: number; triangles: number; tier: Quality3d; fps: number };
   dispose: () => void;
 }
 
 /** Your garden gate along your street (your house is the first on the left); the car waits 6 m before it. */
 const GATE_S = 6;
+/** On foot or on the bike: this near a place's bay counts as being at it (the car's own circle is 4.2 m). */
+const FOOT_BAY_R = 7.5;
 
 export async function startDrive(container: HTMLElement, cb: DriveCallbacks, opts: DriveSceneOptions): Promise<DriveController> {
   const own: { release?: (root?: any) => void; root?: any } = {};
@@ -179,6 +254,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   });
   S.script = opts.script;
   const R: Route = S.route;
+  const FREE = opts.free ?? null;
+  if (FREE) { S.traffic = []; S.event = null; S.eventS = -1; S.eventState = "over"; S.phase = "drive"; }
 
   // ── the neighbourhood (lib/star/neighbourhood): the world map along the road. Always laid along the drive IN,
   // moved into this leg's frame, so the way home passes the very same houses ──
@@ -196,6 +273,34 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       nbF = opts.leg === "in" ? null : wm.legFrame(Rin, Rin.gateS);
     } catch (e) { if (opts.isDead?.()) throw e; console.warn("neighbourhood: left out", e); nbL = null; }
   }
+  // ── free driving: the street network (the drive's road + the map's streets), the places and their bays ──
+  let net: RoadNet | null = null, places: MapPlace[] = [];
+  const mouths = new Map<string, number[]>();
+  if (FREE) {
+    net = buildRoadNet(R, nbL ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : []);
+    places = mapPlaces(R, net, { shops: nbL?.map.places.filter((p) => p.id === "shop" || p.id === "barber"), unlocked: FREE.unlocked, wanted: FREE.wanted, extra: FREE.places, fresh: FREE.fresh, seed: opts.mapSeed ?? 1, noCasino: FREE.noCasino, kit: opts.kit });
+    // where a side street meets the drive's road: no hedge and no kerb across its mouth
+    for (const l of net.lines) if (!l.main) for (let i = 0; i + 3 < l.pts.length; i += 2) {
+      const n = Math.max(1, Math.ceil(Math.hypot(l.pts[i + 2] - l.pts[i], l.pts[i + 3] - l.pts[i + 1]) / 1.5));
+      for (let k = 0; k <= n; k++) { const x = l.pts[i] + (l.pts[i + 2] - l.pts[i]) * k / n, z = l.pts[i + 1] + (l.pts[i + 3] - l.pts[i + 1]) * k / n; const key = `${Math.floor(x / 8)},${Math.floor(z / 8)}`; let a = mouths.get(key); if (!a) { a = []; mouths.set(key, a); } a.push(x, z, l.w / 2); }
+    }
+  }
+  const mouthNear = (x: number, z: number, r: number) => {
+    if (!mouths.size) return false;
+    const gx = Math.floor(x / 8), gz = Math.floor(z / 8);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = mouths.get(`${gx + a},${gz + b}`); if (!l) continue; for (let i = 0; i < l.length; i += 3) if (Math.hypot(l[i] - x, l[i + 1] - z) < r + l[i + 2]) return true; }
+    return false;
+  };
+  /** A strip of the road's side from a to b, in 3 m pieces, leaving out the pieces across a side street's mouth (free driving). */
+  const openPieces = (a: number, b: number, off: number, make: (s0: number, s1: number) => void) => {
+    if (!FREE) { make(a, b); return; }
+    let from = -1;
+    for (let s = a; s < b - 1e-6; s += 3) {
+      const e = Math.min(b, s + 3), p = offsetAt(R, (s + e) / 2, off);
+      if (mouthNear(p.x, p.z, 1.2)) { if (from >= 0) { make(from, s); from = -1; } } else if (from < 0) from = s;
+    }
+    if (from >= 0) make(from, b);
+  };
   const nbZone = (s: number): Zone | null => (nbL ? nbL.zoneAt(nbF ? nbF.sToIn(s) : s) : null);
   const nbRoad = (x: number, z: number, r: number) => { if (!nbL) return false; const [ix, iz] = nbF ? nbF.toIn(x, z) : [x, z]; return nbL.roadNear(ix, iz, r); };
 
@@ -210,7 +315,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   // ── bounds of the route (the ground) ──
   let mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9;
   for (const p of R.pts) { mnx = Math.min(mnx, p.x); mxx = Math.max(mxx, p.x); mnz = Math.min(mnz, p.z); mxz = Math.max(mxz, p.z); }
-  const PAD = 90;
+  const PAD = FREE ? 200 : 90;
   {
     const w = mxx - mnx + PAD * 2, d = mxz - mnz + PAD * 2;
     const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate((mnx + mxx) / 2, -0.02, (mnz + mxz) / 2);
@@ -257,8 +362,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const paveM = new THREE.MeshStandardMaterial({ color: "#b9b4aa", roughness: 0.95 });
   const paveGs: any[] = [];
   for (const [a, b] of spans(R, (k) => k === "street")) {
-    paveGs.push(ribbon(THREE, R, a, b, ROAD_HALF, ROAD_HALF + 2.2, 0.12));
-    paveGs.push(ribbon(THREE, R, a, b, -ROAD_HALF - 2.2, -ROAD_HALF, 0.12));
+    openPieces(a, b, ROAD_HALF + 1.1, (s0, s1) => paveGs.push(ribbon(THREE, R, s0, s1, ROAD_HALF, ROAD_HALF + 2.2, 0.12)));
+    openPieces(a, b, -ROAD_HALF - 1.1, (s0, s1) => paveGs.push(ribbon(THREE, R, s0, s1, -ROAD_HALF - 2.2, -ROAD_HALF, 0.12)));
   }
   {
     // the roundabout island: a raised kerb ring (the grass on it is the meadow)
@@ -276,6 +381,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   };
 
   // ── houses (your street): brick walls with windows (one picture), slate roofs ──
+  /** x, z, turn of each: the map draws them too */
+  const mapHouses: number[] = [];
   const wallCv = houseCanvas();
   const wallT = tex(wallCv);
   const wallM = new THREE.MeshStandardMaterial({ map: wallT, roughness: 0.9 });
@@ -286,6 +393,10 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const hedgeM = new THREE.MeshStandardMaterial({ map: hedgeT, roughness: 1, color: "#c9dcb0" });
   const hedgeGs: any[] = [];
   const streetSpans = spans(R, (k) => k === "street");
+  /** Free driving, on foot: every thing you cannot walk through (./walkGround.ts), and your street's pavements. */
+  const solids: Solid[] = [];
+  const pavements: [number, number][][] = [];
+  if (FREE) for (const [a, b] of streetSpans) for (const side of [1, -1]) { const line: [number, number][] = []; for (let s = a + 2; s < b - 2; s += 3) { const q = offsetAt(R, s, side * (ROAD_HALF + 1.25)); line.push([q.x, q.z]); } pavements.push(line); }
   for (const [a, b] of streetSpans) {
     for (let s = a + 6; s < b - 5; s += 12.5) {
       for (const side of [1, -1]) {
@@ -296,17 +407,22 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
         // a side road of the map comes in here: no house, no hedge (never your own, at the gate)
         if (nbL && !(side > 0 && Math.abs(s - GATE_S) < 3) && (nbRoad(p.x, p.z, 4.5) || nbRoad(offsetAt(R, s, side * (ROAD_HALF + 2.6)).x, offsetAt(R, s, side * (ROAD_HALF + 2.6)).z, 2.5))) continue;
         house(THREE, wallGs, roofGs, p.x, p.z, ry, (Math.floor(s) * 7 + (side > 0 ? 3 : 0)) % 5);
+        solids.push(boxSolid(p.x, p.z, 4.25, 3.75, ry));
+        mapHouses.push(p.x, p.z, ry);
         // front garden hedge with a gap for the path
         const hp = offsetAt(R, s, side * (ROAD_HALF + 2.2 + 0.4));
         for (const off of [-3.6, 3.6]) {
           const q = offsetAt(R, s + off, side * (ROAD_HALF + 2.2 + 0.4));
+          if (FREE && mouthNear(q.x, q.z, 2.6)) continue;
           hedgeGs.push(hedgeBox(THREE, 4.8, 0.95, 0.6, q.x, q.z, q.h));
+          solids.push(boxSolid(q.x, q.z, 0.3, 2.4, q.h));
         }
         void hp;
         // a lamp post every other house, on the kerb
         if (Math.round(s / 12.5) % 2 === 0 && !nbRoad(offsetAt(R, s + 6, side * (ROAD_HALF + 0.5)).x, offsetAt(R, s + 6, side * (ROAD_HALF + 0.5)).z, 1.5)) {
           const lp = offsetAt(R, s + 6, side * (ROAD_HALF + 0.5));
           propBox(0.12, 5.2, 0.12, lp.x, 2.6, lp.z, lp.h, "#4a4f55");
+          solids.push({ k: "circle", x: lp.x, z: lp.z, r: 0.1 });
           const arm = offsetAt(R, s + 6, side * (ROAD_HALF + 0.05));
           propBox(0.9, 0.1, 0.12, arm.x, 5.15, arm.z, lp.h + Math.PI / 2, "#4a4f55");
           propBox(0.42, 0.12, 0.2, arm.x - Math.cos(lp.h) * side * 0.3, 5.07, arm.z + Math.sin(lp.h) * side * 0.3, lp.h + Math.PI / 2, "#f3efd8");
@@ -329,7 +445,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       while (s < b) {
         const e = Math.min(b, s + 22 + ((s * 13) % 9));
         // the high street has pavements and shopfronts, not hedges
-        if (nbZone(s) !== "centre" && nbZone(e) !== "centre") hedgeGs.push(hedgeRibbon(THREE, R, s, e, side * (ROAD_HALF + 1.4), 1.7, 1.1));
+        if (nbZone(s) !== "centre" && nbZone(e) !== "centre") openPieces(s, e, side * (ROAD_HALF + 1.4), (s0, s1) => { hedgeGs.push(hedgeRibbon(THREE, R, s0, s1, side * (ROAD_HALF + 1.4), 1.7, 1.1)); if (FREE) for (let q = s0; q < s1 - 1e-6; q += 3) { const A = offsetAt(R, q, side * (ROAD_HALF + 1.4)), B = offsetAt(R, Math.min(s1, q + 3), side * (ROAD_HALF + 1.4)); solids.push({ k: "seg", ax: A.x, az: A.z, bx: B.x, bz: B.z, half: 0.55 }); } });
         s = e + 4;
       }
     }
@@ -347,6 +463,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     // behind the houses (street), along the lane (both sides, behind the hedge), round the compound
     const treeAt = (s: number, off: number, hM: number, pine = false) => {
       const p = offsetAt(R, s, off);
+      if (net && !net.clamp(p.x, p.z, -1.6).hit) return; // free driving: never in a side street
+      solids.push({ k: "circle", x: p.x, z: p.z, r: 0.4 });
       const from = bin.p.length / 9;
       addCardTree(THREE, bin, { h: 1.3, w: 0.8, pine, seed: Math.floor(rnd() * 1e6), lod: lod as 0 | 1 | 2 });
       placeCardsSince(bin, from, p.x, 0, p.z, hM / 1.3, rnd() * 6.28);
@@ -383,7 +501,8 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const loader = new GLTFLoader();
   await withMeshopt(loader);
   const parkedFiles: { file: string; x: number; z: number; ry: number; paint?: string; from: [number, number, number] }[] = [];
-  if (opts.leg === "in") buildRoadSign(THREE, R, propBox, scene, tex, opts.names.club);
+  if (FREE) { /* the map's markers stand in for the signs */ }
+  else if (opts.leg === "in") buildRoadSign(THREE, R, propBox, scene, tex, opts.names.club);
   else buildFork(THREE, R, propBox, scene, tex);
   // parked cars in your street (the light copies, as they are; one draw each)
   if (opts.leg === "in") {
@@ -392,6 +511,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     for (const [s, side, id] of plan.slice(0, tier === "low" ? 2 : 3)) {
       const p = offsetAt(R, s, side * (ROAD_HALF + 2.2 + 2.7));
       parkedFiles.push({ file: `/star/home3d/car-${id}-lod.glb`, x: p.x, z: p.z, ry: p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2), from: DRIVE_CARS[id as DriveCarId].paint });
+      solids.push(boxSolid(p.x, p.z, 0.95, 2.2, p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2)));
     }
   }
   scene.add(new THREE.Mesh(merge(propGs), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })));
@@ -452,6 +572,125 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   dead();
 
 
+  // ── free driving: your car's own state, the bays' marks, the guide on the road ──
+  let fc: FreeCar | null = null;
+  let freeGo = 0, freeTurn = 0, freeCam: FreeCam = "chase";
+  let dest: MapPlace | null = null, route: number[] | null = null, routeN = 0, routeLen = 0, routeAt = -9, noWay = false;
+  let leaving: MapPlaceId | null = null, leftStart = false, spineAt = 0;
+  let guide: any = null, beam: any = null;
+  const GUIDE_MAX = 60;
+  if (FREE && net) {
+    const st = FREE.start;
+    const P0 = places.find((p) => p.id === st);
+    if (st === "compound" || !P0) { const p = offsetAt(R, R.gateS - 30, -LANE); fc = startFreeCar(p.x, p.z, p.h + Math.PI); }
+    else fc = startFreeCar(P0.x, P0.z, st === "casino" ? P0.h + Math.PI : P0.h);
+    if (st === "casino" && P0) { fc.x -= Math.cos(P0.h) * LANE * 2; fc.z += Math.sin(P0.h) * LANE * 2; const k = net.clamp(fc.x, fc.z); fc.x = k.x; fc.z = k.z; }
+    // each bay: a ring on the road in the place's colour and a marker post you can see down the street
+    const markGs: any[] = [];
+    for (const p of places) {
+      if (p.gone) continue;
+      const ring = new THREE.RingGeometry(3.2, 3.55, 32, 1); ring.rotateX(-Math.PI / 2); ring.translate(p.x, 0.035, p.z); paint(THREE, ring, p.colour); markGs.push(stripUv(ring.toNonIndexed()));
+      const post = new THREE.CylinderGeometry(0.07, 0.07, 3.6, 6); post.translate(p.x + Math.cos(p.h) * 3.4, 1.8, p.z - Math.sin(p.h) * 3.4); paint(THREE, post, "#e5e7eb"); markGs.push(stripUv(post.toNonIndexed()));
+      const pin = new THREE.OctahedronGeometry(0.62); pin.translate(p.x + Math.cos(p.h) * 3.4, 4.2, p.z - Math.sin(p.h) * 3.4); paint(THREE, pin, p.colour); markGs.push(stripUv(pin.toNonIndexed()));
+    }
+    for (const g of markGs) g.deleteAttribute("normal");
+    const marks = new THREE.Mesh(merge(markGs), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    marks.name = "free-bays"; marks.renderOrder = 1; scene.add(marks);
+    // the guide: pale dashes down the road toward your destination (one draw, rewritten when the route changes)
+    const gg = new THREE.BufferGeometry();
+    gg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(GUIDE_MAX * 18), 3));
+    gg.setDrawRange(0, 0);
+    guide = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: "#fde047", transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
+    guide.frustumCulled = false; guide.renderOrder = 1; guide.name = "free-guide"; scene.add(guide);
+    // the destination's beam: a soft column of light over its bay
+    beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 26, 12, 1, true), new THREE.MeshBasicMaterial({ color: "#fde047", transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    beam.visible = false; beam.name = "free-beam"; scene.add(beam);
+    if (FREE.dest) dest = places.find((p) => p.id === FREE.dest && !p.gone) ?? null;
+  }
+  // ── out of the car: walking, the bike, the street moments, the people (./footScene.ts) ──
+  let foot: Foot | null = null;
+  let overlayOpen = false;
+  if (FREE && net && fc && !FREE.noFoot) {
+    if (nbL && !nbF) solids.push(...layoutSolids((["home", "centre", "country"] as Zone[]).map((z) => ({ name: z, ...nbL!.zones[z] })), net, tier));
+    const b = net.bounds;
+    const ground = buildWalkGround(solids, [b[0] - 40, b[1] - 40, b[2] + 40, b[3] + 40]);
+    // the bike stands by your garden gate, on the pavement's house side
+    const bh = offsetAt(R, GATE_S + 2.6, ROAD_HALF + 1.75);
+    const bk = ground.nearestClear(bh.x, bh.z, 0.5, 3) ?? [bh.x, bh.z];
+    const car0 = fc;
+    foot = buildFoot({
+      THREE, scene, camera, loader, merge, tier, outlines: tier !== "low", shadows: realShadow, net, ground, places,
+      car: () => car0, carSize: { w: mine.width, l: mine.length }, kit: opts.kit, club: opts.names.club, seed: opts.seed ?? 7,
+      bikeHome: { x: bk[0], z: bk[1], yaw: bh.h }, pavements, effects: S.effects, fog: FOG,
+      held: () => !!FREE.storyDeadline || !!FREE.wanted || overlayOpen || !!leaving || S.callState === "ringing" || S.callState === "answered",
+      isDead: opts.isDead,
+    });
+  }
+  /** Where YOU are: the car, or you on foot or on the bike. */
+  const me = (): { x: number; z: number; yaw: number; v: number } => (foot && foot.mode() !== "car" ? foot.pos() : fc!);
+  const writeGuide = () => {
+    if (!guide || !fc) return;
+    const A = guide.geometry.getAttribute("position");
+    let n = 0;
+    if (route) {
+      // dashes: 1.6 m on, 2.4 m off, from 6 m ahead of the car to 90 m
+      let d = 0;
+      for (let i = 0; i + 3 < route.length && n < GUIDE_MAX; i += 2) {
+        const ax = route[i], az = route[i + 1], bx = route[i + 2], bz = route[i + 3];
+        const L = Math.hypot(bx - ax, bz - az); if (L < 1e-3) continue;
+        const ux = (bx - ax) / L, uz = (bz - az) / L, px = uz * 0.28, pz = -ux * 0.28;
+        for (let t = Math.ceil(d / 4) * 4 - d; t < L && n < GUIDE_MAX; t += 4) {
+          const at0 = d + t; if (at0 < 6) continue; if (at0 > 90) break;
+          const x0 = ax + ux * t, z0 = az + uz * t, x1 = ax + ux * Math.min(L, t + 1.6), z1 = az + uz * Math.min(L, t + 1.6);
+          const o = n * 18, y = 0.045;
+          A.array.set([x0 + px, y, z0 + pz, x0 - px, y, z0 - pz, x1 + px, y, z1 + pz, x0 - px, y, z0 - pz, x1 - px, y, z1 - pz, x1 + px, y, z1 + pz], o);
+          n++;
+        }
+        d += L;
+        if (d > 90) break;
+      }
+    }
+    guide.geometry.setDrawRange(0, n * 6); A.needsUpdate = true;
+  };
+  const reroute = () => {
+    if (!fc || !net) return;
+    routeAt = S.t;
+    if (!dest) { if (route) { route = null; routeN++; routeLen = 0; noWay = false; writeGuide(); } if (beam) beam.visible = false; return; }
+    const P = me();
+    const w = net.path(P.x, P.z, dest.x, dest.z);
+    noWay = !w;
+    route = w ? [P.x, P.z, ...w.pts, dest.x, dest.z] : null;
+    // the first graph point can be behind you: drop it when the second is nearer the way you face
+    if (route && route.length >= 8 && Math.hypot(route[4] - P.x, route[5] - P.z) < Math.hypot(route[4] - route[2], route[5] - route[3]) + 1) route.splice(2, 2);
+    routeLen = 0; if (route) for (let i = 0; i + 3 < route.length; i += 2) routeLen += Math.hypot(route[i + 2] - route[i], route[i + 3] - route[i + 1]);
+    routeN++;
+    writeGuide();
+    // the beam is for finding the place from down the street: gone once you are nearly there (the ring is enough)
+    if (beam) { beam.visible = Math.hypot(dest.x - P.x, dest.z - P.z) > 28; beam.position.set(dest.x, 13, dest.z); }
+  };
+  const stepFree = (dt: number) => {
+    if (!fc || !net) return;
+    stepCallOnly(S, dt);
+    if (leaving) { S.fade = Math.min(1, S.fade + dt / 0.5); if (S.fade >= 1) S.phase = "done"; return; }
+    const auto = (window as any).__driveAuto && route ? followInput(fc, route) : null; // the headless check's driver
+    const out = !!foot && foot.mode() !== "car";
+    // out of the car: it stays where you left it (the handbrake is on)
+    if (out) { fc.v = 0; fc.accel = 0; fc.yawRate = 0; }
+    stepFreeCar(fc, out ? { go: 0, turn: 0 } : auto ?? { go: freeGo, turn: freeTurn }, net, dt, mine.wheelbase);
+    foot?.step(dt, { go: freeGo, turn: freeTurn });
+    const c = S.car;
+    c.yaw = fc.yaw; c.yawRate = fc.yawRate; c.v = Math.abs(fc.v); c.accel = fc.accel; c.steer = fc.steer;
+    c.spin = (fc.rolled / mine.wheelR) % (Math.PI * 2);
+    const lat = fc.v * fc.yawRate;
+    c.roll += (Math.max(-0.05, Math.min(0.05, lat * 0.011)) - c.roll) * Math.min(1, dt * 5);
+    c.pitch += (Math.max(-0.03, Math.min(0.04, -fc.accel * Math.sign(fc.v || 1) * 0.006)) - c.pitch) * Math.min(1, dt * 6);
+    c.laneT = 1;
+    // which part of the drive's road you are nearest (the sound's road surface), now and then
+    if (S.t - spineAt > 0.4) { spineAt = S.t; let best = Infinity; for (let i = 0; i < R.pts.length; i += 3) { const p = R.pts[i]; const d = Math.hypot(p.x - fc.x, p.z - fc.z); if (d < best) { best = d; c.s = p.s; } } }
+    { const P = me(); if (!leftStart && places.every((p) => Math.hypot(p.x - P.x, p.z - P.z) > 7)) leftStart = true; }
+    if (S.t - routeAt > 0.75 && (dest || route)) reroute();
+  };
+
   // ── run ──
   let holding = false, tapQ: -1 | 1 | 0 = 0, side = 0;
   let lastUi = "";
@@ -464,7 +703,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
 
   const place = () => {
     const c = S.car;
-    const p = offsetAt(R, c.s, c.off);
+    const p = fc ? { x: fc.x, z: fc.z } : offsetAt(R, c.s, c.off);
     mine.root.position.set(p.x, 0, p.z);
     mine.root.rotation.y = c.yaw;
     mine.tilt.rotation.set(c.pitch, 0, c.roll);
@@ -487,6 +726,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     const fwd = [Math.sin(c.yaw), Math.cos(c.yaw)];
     const carP = mine.root.position;
     let pos: number[], look: number[], fov = 55, snap = false;
+    if (fc) S.cam = freeCam === "cabin" ? "cabin" : "chase";
     const cam = liveCam(S);
     cabin.group.visible = cam === "cabin" && S.phase !== "intro";
     // the car's own shell stays: from inside it is see-through (back faces), and the bonnet shows ahead
@@ -510,24 +750,33 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     } else if (cam === "bumper") {
       pos = local(c.yaw, carP, 0, 0.62, mine.length / 2 + 0.25);
       look = local(c.yaw, carP, 0, 0.7, 25); fov = 64; snap = true;
+    } else if (fc && freeCam === "wide") {
+      // free driving's wide view: high and well back, the streets round you in the picture
+      pos = [carP.x - fwd[0] * 13.5, 8.2, carP.z - fwd[1] * 13.5];
+      look = [carP.x + fwd[0] * 7, 0.6, carP.z + fwd[1] * 7];
+      fov = 58;
     } else {
       // the chase camera: behind and above, a little wider and further back at speed
       // stopped for an event (the fan, the broken-down car): eased further back and up, so the scene ahead reads
       const evStop = S.stopS >= 0 && (S.eventState === "open" || S.eventState === "done") && c.v < 4 ? 1 : 0;
       stopZoom += (evStop - stopZoom) * Math.min(1, dt * 1.5);
-      const back = 6.4 + c.v * 0.09 + stopZoom * 3.2, up = 2.25 + c.v * 0.03 + stopZoom * 1.0;
+      // (free driving sits a little further back: you need to see the junction you are turning into)
+      const back = (fc ? 8.6 : 6.4) + c.v * 0.09 + stopZoom * 3.2, up = (fc ? 3.3 : 2.25) + c.v * 0.03 + stopZoom * 1.0;
       pos = [carP.x - fwd[0] * back, up, carP.z - fwd[1] * back];
       look = [carP.x + fwd[0] * 5, 1.0, carP.z + fwd[1] * 5];
       fov = 54 + Math.min(10, c.v * 0.45);
     }
+    // out of the car: the walk and bike cameras (./footScene.ts); the first second eases from the car's
+    const fcam = foot ? foot.cam(dt) : null;
+    if (fcam) { pos = fcam.pos; look = fcam.look; fov = fcam.fov; snap = false; cabin.group.visible = false; }
     // a plan view for checking the layout (window.__driveTop = true)
     if ((window as any).__driveTop) { const e = R.pts[R.pts.length - 1]; pos = [e.x + 0.01, 38, e.z]; look = [e.x, 0, e.z]; fov = 60; snap = true; }
-    const k = !camInit || snap ? 1 : Math.min(1, dt * 6);
-    camPos.lerp(new THREE.Vector3(...pos), k); camLook.lerp(new THREE.Vector3(...look), !camInit || snap ? 1 : Math.min(1, dt * 9));
+    const k = !camInit || snap ? 1 : Math.min(1, dt * (fcam ? fcam.k : 6));
+    camPos.lerp(new THREE.Vector3(...pos), k); camLook.lerp(new THREE.Vector3(...look), !camInit || snap ? 1 : Math.min(1, dt * (fcam ? fcam.k * 1.5 : 9)));
     if (!camInit) { camPos.set(pos[0], pos[1], pos[2]); camLook.set(look[0], look[1], look[2]); camInit = true; }
     camera.position.copy(camPos); camera.lookAt(camLook);
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = snap ? fov : camera.fov + (fov - camera.fov) * Math.min(1, dt * 3); camera.updateProjectionMatrix(); }
-    if (realShadow) { sun.position.set(carP.x - 40, 55, carP.z + 30); sun.target.position.copy(carP); }
+    if (realShadow) { const sp = fcam ? new THREE.Vector3(me().x, 0, me().z) : carP; sun.position.set(sp.x - 40, 55, sp.z + 30); sun.target.position.copy(sp); }
     evSet.update(S, camera);
     nb?.update(camera);
     cabin.phone(S.callState === "ringing" ? (Math.floor(S.t * 2.5) % 2 ? 1 : 0.55) : S.callState === "answered" ? 0.8 : 0.08, S.call?.caller ?? "");
@@ -549,10 +798,17 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       phase: S.phase, mph: Math.round(S.car.v * 2.237), cam: liveCam(S), call, fade: S.fade, caption, event: ev,
       fork: S.phase === "fork", forkChoice: S.fork, blocked: S.car.horn > 0, lane: S.car.off >= 0 ? "left" : "right", t: S.t,
     };
+    if (fc) {
+      const P = me(), walking = !!foot && foot.mode() !== "car";
+      // on foot or on the bike: at the place's bay or its door (a little wider than the car's circle)
+      const bay = leaving ? null : walking ? (Math.abs(P.v) < 1.2 ? places.find((p) => Math.hypot(p.x - P.x, p.z - P.z) <= FOOT_BAY_R) ?? null : null) : leftStart ? bayAt(places, fc.x, fc.z, fc.v) : null;
+      // how far is left by road: the route's length, less what you have driven since it was worked out
+      u.free = { at: bay?.id ?? null, atName: bay?.name ?? "", atBuilt: !!bay?.built, atLine: bay?.line ?? "", ...(bay?.temp ? { atBy: bay.temp.by } : {}), dest: dest?.id ?? null, destName: dest?.name ?? "", ...(dest?.temp ? { destLeft: dest.temp.left } : {}), distM: dest ? (Math.hypot(dest.x - P.x, dest.z - P.z) < 6 ? 0 : Math.round(routeLen / 10) * 10) : 0, cam: freeCam, noWay, foot: foot?.ui() };
+    }
     const key = JSON.stringify({ ...u, t: Math.round(u.t * 4), fade: Math.round(u.fade * 10) });
     if (key !== lastUi) { lastUi = key; cb.onUi(u); }
     S.memories.forEach((m, i) => { if (!memSent.has(i)) { memSent.add(i); cb.onMemory?.(m); } });
-    if (S.phase === "done" && !doneSent) { doneSent = true; cb.onDone({ skipped: S.skipped, fork: S.fork, memories: S.memories, handover: opts.leg === "in", effects: S.effects }); }
+    if (S.phase === "done" && !doneSent) { doneSent = true; cb.onDone({ skipped: S.skipped, fork: S.fork, memories: S.memories, handover: !FREE && opts.leg === "in", effects: S.effects, arrive: leaving ?? undefined }); }
   };
 
   const sim = (dt: number) => {
@@ -561,6 +817,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     let left = dt;
     while (left > 1e-6) {
       const h = Math.min(STEP, left);
+      if (fc) stepFree(STEP); else
       stepDrive(S, { hold: holding, tap: tapQ, side });
       tapQ = 0;
       left -= h;
@@ -575,7 +832,14 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   resize();
   const ro = new ResizeObserver(resize); ro.observe(container);
 
-  const draw = (dt: number) => { place(); aimCam(dt); renderer.render(scene, camera); ui(); };
+  /** The 3D map, while it is open: it draws in place of the drive's picture (the car still rolls to a stop). */
+  let overlay: ((renderer: any, dt: number) => void) | null = null;
+  const draw = (dt: number) => {
+    place();
+    foot?.frame(dt);
+    if (overlay) overlay(renderer, dt); else { aimCam(dt); renderer.render(scene, camera); }
+    ui(); if (fc) cb.onFrame?.();
+  };
   // the sound (./sound.ts): made in code, silent until a tap, Settings → Sound effects rules it
   const snd = opts.film || opts.sound === false ? null : createDriveSound({ car: opts.car });
   place(); aimCam(1);
@@ -584,12 +848,13 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   renderer.setAnimationLoop(() => {
     if (disposed || !isOwner() || filming) return;
     // a film page (?film): nothing moves until the filming tool seeks (frameStep.ts)
-    if (opts.film) { if (frames++ % 30 === 0) draw(0); return; }
+    if (opts.film) { if (overlay) draw(1 / 60); else if (frames++ % 30 === 0) draw(0); return; }
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    sim(dt);
+    // (free driving's headless check runs the clock faster: software 3D draws a few frames a second)
+    sim(fc ? dt * ((window as any).__driveRate || 1) : dt);
     draw(dt);
-    snd?.update(driveFrame(S, holding, liveCam(S)), dt);
+    snd?.update(driveFrame(S, fc ? freeGo > 0.3 : holding, liveCam(S)), dt);
     frames++;
     if (now - fpsT > 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
   });
@@ -601,15 +866,43 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     seek: (t: number) => {
       filming = true;
       // the cameras ease every step too, so a frame-stepped film moves as the real one does
-      while (simT + STEP <= t + 1e-9) { sim(STEP); simT += STEP; place(); aimCam(STEP); }
-      renderer.render(scene, camera); ui();
+      while (simT + STEP <= t + 1e-9) { sim(STEP); simT += STEP; place(); foot?.frame(STEP); aimCam(STEP); }
+      renderer.render(scene, camera); ui(); if (fc) cb.onFrame?.();
     },
   });
   (window as any).__drive = {
+    free: fc ? { car: fc, net, places, dest: () => dest?.id ?? null } : null, foot,
     S, stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, nb: nb?.stats() ?? null }),
     map: nbL ? { places: nbL.map.places, counts: nbL.counts, area: nbL.map.area } : null,
     // what is in the scene, biggest first (the speed work)
     breakdown: () => { const out: [string, number, boolean][] = []; scene.traverse((o: any) => { if (o.isMesh) { const g = o.geometry; const n = (g.index ? g.index.count : g.getAttribute("position").count) / 3; out.push([`${o.parent?.name || ""}/${o.name || o.type}`, Math.round(n), o.visible]); } }); return out.sort((x, y) => y[1] - x[1]).slice(0, 25); },
+  };
+
+  /** What the map shows besides roads: the drive's own houses, the neighbourhood's buildings, greens and trees. */
+  let look: Pick<DriveMapData, "bldg" | "areas" | "trees"> | null = null;
+  const mapLook = () => {
+    if (look) return look;
+    const bldg: NonNullable<DriveMapData["bldg"]> = [], areas: NonNullable<DriveMapData["areas"]> = [], trees: number[] = [];
+    for (let i = 0; i + 2 < mapHouses.length; i += 3) {
+      const x = mapHouses[i], z = mapHouses[i + 1], c = Math.cos(mapHouses[i + 2]), s = Math.sin(mapHouses[i + 2]);
+      const ring: number[] = [];
+      for (const [a, b] of [[-4.25, -3.75], [4.25, -3.75], [4.25, 3.75], [-4.25, 3.75]]) ring.push(x + a * c + b * s, z - a * s + b * c);
+      bldg.push({ ring, levels: 2, tint: i / 3 });
+    }
+    if (nbL && !nbF) for (const zn of ["home", "centre", "country"] as Zone[]) {
+      const Z = nbL.zones[zn];
+      for (const b of Z.bldg) if (b.ring.length >= 6) bldg.push({ ring: b.ring, levels: b.levels || 1, tint: b.tint || 0 });
+      for (const a of Z.areas) areas.push({ kind: a.kind, ring: a.ring });
+      for (const t of Z.trees) trees.push(t.x, t.z);
+    }
+    return (look = { bldg, areas, trees });
+  };
+
+  /** The places with the spot each one's model stands on (the 3D map), worked out once from the map's houses. */
+  let sitedOnce = false;
+  const sited = () => {
+    if (!sitedOnce && net) { sitedOnce = true; siteModels(places, { bounds: net.bounds, lines: net.lines, bldg: mapLook().bldg, pad: MAP_PAD_M }); }
+    return places;
   };
 
   return {
@@ -619,12 +912,32 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     answer: (a) => answerCall(S, a),
     event: (a) => answerEvent(S, a),
     fork: (c) => chooseFork(S, c),
-    skip: () => skipDrive(S),
-    cam: () => cycleCam(S),
+    // free driving: Skip takes you straight to where you were going (your destination; none set: the training
+    // ground from home, home from anywhere else)
+    skip: () => {
+      if (!fc) { skipDrive(S); return; }
+      if (leaving) return;
+      const to = dest ?? places.find((p) => p.id === (FREE!.start === "home" ? "compound" : "home"));
+      if (to?.built) { leaving = to.id; S.skipped = true; }
+    },
+    cam: () => { if (fc) freeCam = freeCam === "chase" ? "cabin" : freeCam === "cabin" ? "wide" : "chase"; else cycleCam(S); },
+    drive: (go, turn) => { freeGo = go; freeTurn = turn; },
+    dest: (id) => { if (!fc) return; dest = id ? places.find((p) => p.id === id && !p.gone) ?? null : null; reroute(); },
+    getOut: () => {
+      if (!fc || leaving) return;
+      const P = me(), walking = !!foot && foot.mode() !== "car";
+      const bay = walking ? places.find((p) => !p.gone && Math.hypot(p.x - P.x, p.z - P.z) <= FOOT_BAY_R) ?? null : bayAt(places, fc.x, fc.z, fc.v);
+      if (bay?.built) leaving = bay.id;
+    },
+    map: () => (net ? { lines: net.lines, bounds: net.bounds, places: sited(), island: { x: R.island.x, z: R.island.z, r: R.island.r }, credit: "© OpenStreetMap contributors", ...mapLook(), tier, distTo: (id) => { const p = places.find((q) => q.id === id); return p && fc ? net!.path(fc.x, fc.z, p.x, p.z)?.length ?? null : null; } } : null),
+    overlay: (d) => { overlay = d; overlayOpen = !!d; },
+    pose: () => { if (!fc) return null; const P = me(); return { x: P.x, z: P.z, yaw: P.yaw, v: P.v, dest: dest?.id ?? null, route, routeN, mode: foot ? foot.mode() : "car", marks: foot ? foot.marks() : [] }; },
+    foot,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, tier, fps }),
     dispose: () => {
       disposed = true;
       snd?.dispose();
+      foot?.dispose();
       unpublish();
       ro.disconnect();
       renderer.domElement.removeEventListener("webglcontextlost", onLost);

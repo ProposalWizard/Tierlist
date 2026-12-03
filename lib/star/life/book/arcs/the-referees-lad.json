@@ -78,27 +78,31 @@
       "a": {
        "who": "referee",
        "say": [
-        "His dad, {referee.short}, is in the main stand in a suit, holding his programme with both hands."
+        "His dad, {referee.short}, is in the main stand in a suit, holding his programme with both hands.",
+        "{if told(arc-the-referees-son:give-his-name)}He catches your eye and mouths it: \"You asked his name.\"{/if}{if told(arc-the-referees-son:bring-it-next)}He catches your eye and mouths it: \"Thanks for the post.\"{/if}"
        ],
        "replies": [
         {
          "id": "wish",
          "label": "\"Have a good one, ref.\"",
          "tone": "kind",
-         "end": "wish"
+         "end": "wish",
+         "told": "good-one-ref"
         },
         {
          "id": "shirt",
          "label": "\"Still got the shirt?\"",
          "tone": "confident",
-         "end": "shirt"
+         "end": "shirt",
+         "told": "still-got-shirt"
         },
         {
          "id": "quiet",
          "label": "Say nothing. Let him do his job.",
          "tone": "calm",
          "silent": true,
-         "end": "quiet"
+         "end": "quiet",
+         "told": "let-him-work"
         }
        ]
       }
@@ -193,7 +197,10 @@
      ]
     },
     "setup": [
-     "A season on. A letter from {referee.short}, the dad, on headed paper from the referees' society."
+     "A season on. A letter from {referee.short}, the dad, on headed paper from the referees' society.",
+     "{if told(good-one-ref)}The letter starts: \"You told him to have a good one. He did.\"{/if}",
+     "{if told(still-got-shirt)}The letter starts: \"You asked if he'd still got the shirt. It's in the frame.\"{/if}",
+     "{if told(let-him-work)}The letter starts: \"You let him do his job. That's all a ref asks.\"{/if}"
     ],
     "choices": [
      {

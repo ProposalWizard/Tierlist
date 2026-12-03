@@ -31,7 +31,6 @@ import { FRAME_TOP_FOR_GOAL } from "@/lib/star/goalFrame";
 import { fakeFaceFor } from "@/lib/star/fakeFaces";
 import { kitsOf } from "@/lib/star/kits";
 import LoadingCurtain from "./loading/LoadingCurtain";
-import { realMatchHeight } from "@/lib/star/engineProfile";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { fitFace } from "@/lib/star/faceFit";
 import type { FacePic } from "@/lib/star/people3d";
@@ -43,8 +42,11 @@ import { KICK_DELAY_S, type TrainingController } from "@/lib/star/training3d/sce
 import { EngineFeature, useRealMatchWidth } from "./EnginePlay";
 import { buildStrike, DRILL_SCENE } from "./TrainingMinigame";
 import type { ChanceResolved } from "./CanvasMatch";
-import { GameShell, ResultPanel, type GameResult } from "./relgames/Shell";
+import { ResultPanel, type GameResult } from "./relgames/Shell";
+import { PLACE_BACKDROP } from "./life/ModeFrame";
 import BackPill3D from "./BackPill3D";
+import DrillViewButton, { useDrillView } from "./DrillViewButton";
+import { ALL_DRILL_VIEWS } from "@/lib/star/three3d/drillView";
 import Play3D from "./Play3D";
 import { DRILLS, drillById, pickRandomDrill, type DrillDef, type DrillId, type DrillTrain } from "@/lib/star/play3d/drills";
 import { makeRng } from "@/lib/star/play3d/rng";
@@ -117,9 +119,8 @@ function DrillSetup({ team, drill, mode, onStart, onBack }: { team: number; dril
   const [vals, setVals] = useState<Record<string, string>>(() => Object.fromEntries(asks.map((a) => [a.key, a.default])));
   const modeName = drill.modes?.find((x) => x.id === mode)?.label;
   return (
-    <GameShell title={modeName ? `${drill.name} · ${modeName}` : drill.name} who="Team" current={team} tone="#38bdf8">
-      <BackPill3D onBack={onBack} />
-      <div className="mb-3 text-[14px] font-bold" data-drill-setup={drill.id}>{drill.blurb}</div>
+    <TrainingFrame title={modeName ? `${drill.name} · ${modeName}` : drill.name} team={team} onBack={onBack}>
+      <div className="mb-3 text-[14px] font-bold" data-drill-setup={drill.id} style={{ textShadow: "0 1px 4px #000" }}>{drill.blurb}</div>
       {asks.map((a) => (
         <div key={a.key} className="mb-3">
           <div className="mb-1 text-[12px] font-black uppercase tracking-wide text-sky-200">{a.label}</div>
@@ -129,7 +130,7 @@ function DrillSetup({ team, drill, mode, onStart, onBack }: { team: number; dril
                 key={c.value}
                 data-drill-choice={c.value}
                 onClick={() => setVals((v) => ({ ...v, [a.key]: c.value }))}
-                className={`kib-press flex-1 rounded py-3 text-[15px] font-black ring-1 ${vals[a.key] === c.value ? "bg-sky-500 text-white ring-sky-200" : "bg-white/10 ring-white/25"}`}
+                className={`kib-press flex-1 rounded py-3 text-[15px] font-black ring-1 ${vals[a.key] === c.value ? "bg-sky-500 text-white ring-sky-200" : "bg-[#07140c]/80 ring-white/25"}`}
               >
                 {c.label}
               </button>
@@ -140,15 +141,14 @@ function DrillSetup({ team, drill, mode, onStart, onBack }: { team: number; dril
       <button data-drill-start onClick={() => onStart(vals)} className="kib-press mt-2 w-full rounded bg-green-500 py-4 text-[18px] font-black uppercase text-white ring-2 ring-green-200">
         Start
       </button>
-    </GameShell>
+    </TrainingFrame>
   );
 }
 
 function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: number; onPick: (id: DrillId, mode?: string) => void; onExit: () => void }) {
   return (
-    <GameShell title="Training pitch" who="Team" current={team} tone="#38bdf8">
-      <BackPill3D onBack={onExit} />
-      <div className="mb-2 text-[14px] font-bold">Pick a drill, or let the coach pick one.</div>
+    <TrainingFrame title="Training pitch" team={team} onBack={onExit}>
+      <div className="mb-2 text-[14px] font-bold" style={{ textShadow: "0 1px 4px #000" }}>Pick a drill, or let the coach pick one.</div>
       <button
         data-drill-random
         onClick={() => onPick(pickRandomDrill(makeRng(seed + 7)).id)}
@@ -158,9 +158,9 @@ function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: numbe
         <div className="text-[12px] font-bold normal-case text-sky-50">One of the ready drills below, picked for you.</div>
       </button>
       <div className="flex flex-col gap-2">
-        {DRILLS.map((d) => d.modes && d.status === "ready" ? (
+        {DRILLS.filter((d) => d.status !== "hidden").map((d) => d.modes && d.status === "ready" ? (
           // a drill with modes: the row shows them as its buttons (Wembley: Normal / Doubles)
-          <div key={d.id} data-drill={d.id} className="w-full rounded bg-white/10 px-3 py-3 text-left ring-1 ring-white/25">
+          <div key={d.id} data-drill={d.id} className="w-full rounded bg-[#07140c]/80 px-3 py-3 text-left ring-1 ring-white/25">
             <div className="text-[15px] font-black uppercase">{d.name}</div>
             <div className="text-[12px] font-bold text-white">{d.blurb}</div>
             <div className="mt-2 flex gap-2">
@@ -177,7 +177,7 @@ function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: numbe
             data-drill={d.id}
             disabled={d.status !== "ready"}
             onClick={() => onPick(d.id)}
-            className={`kib-press w-full rounded px-3 py-3 text-left ring-1 ${d.status === "ready" ? "bg-white/10 ring-white/25" : "bg-white/5 opacity-50 ring-white/10"}`}
+            className={`kib-press w-full rounded px-3 py-3 text-left ring-1 ${d.status === "ready" ? "bg-[#07140c]/80 ring-white/25" : "bg-[#07140c]/50 opacity-60 ring-white/10"}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[15px] font-black uppercase">{d.name}</span>
@@ -187,7 +187,29 @@ function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: numbe
           </button>
         ))}
       </div>
-    </GameShell>
+    </TrainingFrame>
+  );
+}
+
+/**
+ * The training ground's own frame for the picker and a drill's pre-screen (Harry, 3 Dec 2026: "even in the 3D
+ * training area, I don't want any area like this to not be full screen"). The same pattern as the story games'
+ * components/star/life/ModeFrame.tsx: fixed to the whole phone, the training ground edge to edge behind (its
+ * `training-ground` backdrop: sky, tree line, hedge, grass; CSS only, nothing to load), Back and the title laid
+ * over the top, the choices laid over the grass. It was a dark page with a list on it.
+ */
+function TrainingFrame({ title, team, onBack, children }: { title: string; team: number; onBack: () => void; children: React.ReactNode }) {
+  return (
+    <div className="fixed inset-0 z-[70] overflow-hidden text-white" style={{ background: PLACE_BACKDROP["training-ground"] }} data-relgame={title} data-training-full>
+      <BackPill3D onBack={onBack} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 px-3 pb-6 text-right" style={{ paddingTop: "max(14px, env(safe-area-inset-top))", background: "linear-gradient(180deg, rgba(3,7,12,.72), rgba(3,7,12,0))", textShadow: "0 2px 6px #000" }}>
+        <div className="text-[18px] font-black uppercase leading-none tracking-wide text-sky-300">{title}</div>
+        <div className="mt-1 text-[11px] font-black uppercase tracking-[0.16em]" data-training-team>Team {Math.round(team)}</div>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 overflow-y-auto px-3" style={{ top: "calc(max(14px, env(safe-area-inset-top)) + 58px)", paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
+        <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-end">{children}</div>
+      </div>
+    </div>
   );
 }
 
@@ -224,6 +246,11 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   const [result, setResult] = useState<Training3DResult | null>(null);
   const [three, setThree] = useState<"loading" | "ready" | "off">("loading");
   const [retry3d, setRetry3d] = useState(0);
+  // how the shots are watched: first person | over the shoulder | wide (lib/star/three3d/drillView.ts); the aim is the match engine's own pitch
+  const [view, setView] = useDrillView("crossbar", ALL_DRILL_VIEWS);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  useEffect(() => { ctrl.current?.setView(view); }, [view, three]);
 
   const holder = useRef<HTMLDivElement>(null);
   const ctrl = useRef<TrainingController | null>(null);
@@ -275,6 +302,7 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
           mate: { skin: fitted?.skin ?? mate.skin, hair: mate.hair, hairStyle: "short", face: fitted?.face ?? null },
         }, {
           ...(restarts3d > 0 ? { quality: "low" as const } : {}),
+          view: viewRef.current,
           isDead: () => dead,
           onContextLost: () => { if (dead) return; console.error("3D training pitch: the phone took the 3D away"); lost(); },
         });
@@ -389,23 +417,17 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   }, [yourScore, hisScore, round, hisTurn]);
 
   const w = useRealMatchWidth();
-  const [vw, setVw] = useState(0);
-  useEffect(() => { setVw(window.innerWidth); }, []);
   const show3d = three === "ready" && step !== "you-aim" && step !== "done";
   const engineOn = step === "you-aim" || step === "you-flight" || step === "you-after";
 
   return (
-    <GameShell title="Crossbar challenge" who="Team" current={team} tone="#38bdf8">
+    // Full screen (Harry, 28 Nov 2026: "for the 3D training areas, make it FULL SCREEN"): the 2D aim and
+    // the 3D replay fill the phone; the score strips and the round are laid over the top.
+    <div className="fixed inset-0 z-[70] overflow-hidden bg-[#0b1220] text-white" data-relgame="Crossbar challenge" data-crossbar-full>
       <BackPill3D onBack={onExit} />
-      <div className="mb-2 text-[14px] font-bold">Hit the crossbar. Five shots each. A post doesn&apos;t count.</div>
-      <div className="mb-2 grid grid-cols-2 gap-1 text-center" data-crossbar-score>
-        <Strip name="You" score={yourScore} marks={marks.you} active={engineOn && !result} />
-        <Strip name={mate.name} face={mate.face} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
-      </div>
-      <div className="mb-1 text-center text-[12px] font-black uppercase tracking-wide text-sky-200">
-        {result ? "Full time" : `Round ${Math.min(round + 1, CROSSBAR_SHOTS)} of ${CROSSBAR_SHOTS} · ${engineOn ? "your shot" : `${mate.name}'s shot`}`}
-      </div>
-      <div className="relative" data-training3d-step={step}>
+      {/* the camera for the shots in the air (under the score strips, clear of them) */}
+      {three === "ready" && !result && <DrillViewButton view={view} views={ALL_DRILL_VIEWS} onChange={setView} style={{ top: "calc(max(12px, env(safe-area-inset-top)) + 150px)" }} />}
+      <div className="absolute inset-0 flex flex-col items-center justify-end" data-training3d-step={step}>
         {engineOn && !result ? (
           <EngineFeature
             key={round}
@@ -418,29 +440,46 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
             scene={{ ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
           />
         ) : (
-          <div style={{ width: w, maxWidth: "100%", height: vw ? realMatchHeight(vw) : 560, margin: "0 auto" }} />
+          <div style={{ width: w, maxWidth: "100%", height: "100%" }} />
         )}
         {/* The 3D pitch: over the engine's from the strike on; never takes a tap. */}
         <div
           ref={holder}
           data-training3d={three}
           className="pointer-events-none absolute inset-0 z-40 overflow-hidden transition-opacity duration-300"
-          style={{ opacity: show3d ? 1 : 0, borderRadius: 4 }}
+          style={{ opacity: show3d ? 1 : 0 }}
         />
         {/* the loading screen: the coach's drill board (components/star/loading); while you aim, the 2D pitch is the screen */}
         <LoadingCurtain section="training" box loading={three === "loading" && step !== "you-aim"} ctx={{ drill: { name: "Crossbar Challenge" }, shirt: kitsOf(career.player.club, career.clubKits?.[career.player.club]).home.shirt }} />
         {flash && (
-          <div className="pointer-events-none absolute inset-x-0 top-[22%] z-50 px-2 text-center text-[24px] font-black uppercase leading-tight" style={{ color: flash.good ? "#fde047" : "#fff", textShadow: "0 2px 8px #000" }}>
+          <div className="pointer-events-none absolute inset-x-0 top-[30%] z-50 px-2 text-center text-[24px] font-black uppercase leading-tight" style={{ color: flash.good ? "#fde047" : "#fff", textShadow: "0 2px 8px #000" }}>
             {flash.text}
           </div>
         )}
       </div>
-      {three === "off" && <div className="mt-1 text-center text-[12px] font-bold text-amber-200">This phone can&apos;t show the 3D pitch — the game still plays.</div>}
+      {/* the score, laid over the top (clear of Back) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] px-3 pb-6" style={{ paddingTop: 56, background: "linear-gradient(180deg, rgba(3,7,12,.8), rgba(3,7,12,0))" }}>
+        <div className="mb-1 text-[13px] font-bold" style={{ textShadow: "0 1px 4px #000" }}>Hit the crossbar. Five shots each. A post doesn&apos;t count.</div>
+        <div className="mb-1 grid grid-cols-2 gap-1 text-center" data-crossbar-score>
+          <Strip name="You" score={yourScore} marks={marks.you} active={engineOn && !result} />
+          <Strip name={mate.name} face={mate.face} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
+        </div>
+        <div className="text-center text-[12px] font-black uppercase tracking-wide text-sky-200" style={{ textShadow: "0 1px 4px #000" }}>
+          {result ? "Full time" : `Round ${Math.min(round + 1, CROSSBAR_SHOTS)} of ${CROSSBAR_SHOTS} · ${engineOn ? "your shot" : `${mate.name}'s shot`}`}
+        </div>
+      </div>
       {(three === "off" || (three === "loading" && slow3d)) && (
-        <div className="mt-1 text-center"><Reload3dPill floating={false} onReload={() => { healReset(heal.current); setThree("loading"); setSlow3d(false); setRetry3d((n) => n + 1); }} /></div>
+        <div className="absolute inset-x-0 bottom-3 z-[60] text-center">
+          {three === "off" && <div className="mb-1 text-[12px] font-bold text-amber-200">This phone can&apos;t show the 3D pitch — the game still plays.</div>}
+          <Reload3dPill floating={false} onReload={() => { healReset(heal.current); setThree("loading"); setSlow3d(false); setRetry3d((n) => n + 1); }} />
+        </div>
       )}
-      {result && <ResultPanel result={result} who="Team" current={team} onContinue={() => onFinish(result)} />}
-    </GameShell>
+      {result && (
+        <div className="absolute inset-0 z-[80] flex flex-col justify-end bg-black/40 px-3" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+          <ResultPanel result={result} who="Team" current={team} onContinue={() => onFinish(result)} />
+        </div>
+      )}
+    </div>
   );
 }
 

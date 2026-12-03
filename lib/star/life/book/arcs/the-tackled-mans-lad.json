@@ -85,26 +85,32 @@
       "a": {
        "who": "rival",
        "say": [
-        "\"And if he goes through anyone, tell him that's not how we do it.\""
+        "\"And if he goes through anyone, tell him that's not how we do it.\"",
+        "{if told(arc-the-tackle:come-see-him)}\"You asked to come and see me in hospital. Come and see him.\"{/if}",
+        "{if told(arc-the-tackle:so-sorry)}\"You said you were sorry, that night. I believed you.\"{/if}",
+        "{if told(arc-the-tackle:didnt-mean-it) && !told(arc-the-tackle:so-sorry)}\"You said you didn't mean it. Took me a while, but I know.\"{/if}"
        ],
        "replies": [
         {
          "id": "watch",
          "label": "\"I'll be there Tuesday.\"",
          "tone": "kind",
-         "end": "watch"
+         "end": "watch",
+         "told": "ill-be-there"
         },
         {
          "id": "coach",
          "label": "\"I'll put a word in with the coach.\"",
          "tone": "confident",
-         "end": "word"
+         "end": "word",
+         "told": "put-a-word"
         },
         {
          "id": "no",
          "label": "\"Best I stay out of it.\"",
          "tone": "honest",
-         "end": "no"
+         "end": "no",
+         "told": "stay-out"
         }
        ]
       }
@@ -207,7 +213,10 @@
      ]
     },
     "setup": [
-     "A season on. The coach puts the new under-eighteens list on the board."
+     "A season on. The coach puts the new under-eighteens list on the board.",
+     "{if told(ill-be-there)}A text from {rival.short}: \"You said you'd be there Tuesday. You were.\"{/if}",
+     "{if told(put-a-word)}A text from {rival.short}: \"I said no favours. Coach says you tried anyway.\"{/if}",
+     "{if told(stay-out)}A text from {rival.short}: \"You stayed out of it, like you said. Thanks.\"{/if}"
     ],
     "choices": [
      {

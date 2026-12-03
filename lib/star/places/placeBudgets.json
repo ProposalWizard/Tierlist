@@ -91,9 +91,9 @@
       "files": [
         "star/women3d/"
       ],
-      "budgetKB": 2000,
-      "note": "job M, 28 Nov 2026: the three women's bodies and their hair (36 hair files); fetched only by a scene that casts a woman (lib/star/people/women3d.ts). A new place, not a raised ceiling.",
-      "measuredKB": 1890
+      "budgetKB": 1950,
+      "note": "job M, 28 Nov 2026 (lowered to 1950 by job U, the lead's call for Harry: about 1.9 MB, its own line, the shared people budget not raised): the three women's bodies and their hair (36 hair files); fetched only by a scene that casts a woman (lib/star/people/women3d.ts). A new place, not a raised ceiling.",
+      "measuredKB": 1877
     }
   },
   "firstLoad": {

@@ -1,0 +1,646 @@
+{
+ "end": 34.6,
+ "endcardAt": 31.7,
+ "bedEnd": 17.2,
+ "segs": [
+  {
+   "t0": 0,
+   "t1": 2.8,
+   "kind": "clip",
+   "dir": "src/walk22",
+   "s0": 0.3,
+   "crop0": [
+    270,
+    600,
+    540
+   ],
+   "crop1": [
+    270,
+    560,
+    470
+   ],
+   "bw": true
+  },
+  {
+   "t0": 2.8,
+   "t1": 4.25,
+   "kind": "still",
+   "src": "/home/user/Tierlist/public/home/site/game-title.webp",
+   "card": true,
+   "cardH": 1300,
+   "cardY": 300
+  },
+  {
+   "t0": 4.25,
+   "t1": 6.05,
+   "kind": "still",
+   "src": "/home/user/Tierlist/public/home/site/game-goal.webp",
+   "card": true,
+   "cardH": 1150,
+   "cardY": 360
+  },
+  {
+   "t0": 6.05,
+   "t1": 8.0,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v19/film/fk/t03",
+   "tmap": [
+    [
+     0,
+     4.266666666666667
+    ],
+    [
+     0.85,
+     5.333333333333333
+    ],
+    [
+     1.6,
+     5.7
+    ],
+    [
+     1.95,
+     6.066666666666666
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.42,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.75,
+     490,
+     1430,
+     640
+    ],
+    [
+     1,
+     490,
+     1430,
+     640
+    ]
+   ],
+   "flash": [],
+   "game": true
+  },
+  {
+   "t0": 8.0,
+   "t1": 9.95,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v19/film/fk/t04",
+   "tmap": [
+    [
+     0,
+     4.733333333333333
+    ],
+    [
+     0.8,
+     5.866666666666666
+    ],
+    [
+     1.55,
+     6.233333333333333
+    ],
+    [
+     1.95,
+     6.633333333333334
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.42,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.75,
+     610,
+     1430,
+     640
+    ],
+    [
+     1,
+     610,
+     1430,
+     640
+    ]
+   ],
+   "flash": [],
+   "game": true
+  },
+  {
+   "t0": 9.95,
+   "t1": 11.75,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v19/film/fk/t05",
+   "tmap": [
+    [
+     0,
+     4.866666666666666
+    ],
+    [
+     0.75,
+     5.8
+    ],
+    [
+     1.45,
+     6.166666666666667
+    ],
+    [
+     1.8,
+     6.533333333333333
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.42,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.75,
+     700,
+     1430,
+     640
+    ],
+    [
+     1,
+     700,
+     1430,
+     640
+    ]
+   ],
+   "flash": [],
+   "game": true
+  },
+  {
+   "t0": 11.75,
+   "t1": 14.75,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v19/film/oo/t04",
+   "tmap": [
+    [
+     0,
+     0.4
+    ],
+    [
+     0.75,
+     1.2
+    ],
+    [
+     1.2,
+     1.6666666666666667
+    ],
+    [
+     1.65,
+     2.066666666666667
+    ],
+    [
+     2.35,
+     2.3666666666666667
+    ],
+    [
+     3.0,
+     2.933333333333333
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.55,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.75,
+     600,
+     1430,
+     640
+    ],
+    [
+     1,
+     600,
+     1430,
+     640
+    ]
+   ],
+   "flash": [],
+   "game": true
+  },
+  {
+   "t0": 14.75,
+   "t1": 17.15,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v19/film/oo/t05",
+   "tmap": [
+    [
+     0,
+     1.6666666666666667
+    ],
+    [
+     0.9,
+     2.8
+    ],
+    [
+     2.4,
+     4.266666666666667
+    ]
+   ],
+   "keys": [
+    [
+     0,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.2,
+     585,
+     1740,
+     1076
+    ],
+    [
+     0.42,
+     540,
+     1430,
+     640
+    ],
+    [
+     1,
+     540,
+     1430,
+     640
+    ]
+   ],
+   "flash": [],
+   "game": true
+  },
+  {
+   "t0": 17.15,
+   "t1": 19.4,
+   "kind": "clip",
+   "dir": "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v19/sticks",
+   "s0": 0.4,
+   "crop0": [
+    540,
+    960,
+    1080
+   ],
+   "crop1": [
+    540,
+    960,
+    1000
+   ]
+  },
+  {
+   "t0": 19.4,
+   "t1": 20.5,
+   "kind": "still",
+   "src": "/home/user/Tierlist/patch-notes/pages/0.151/img/walk.jpg",
+   "card": true,
+   "cardH": 620,
+   "cardY": 560
+  },
+  {
+   "t0": 20.5,
+   "t1": 22.95,
+   "kind": "clip",
+   "dir": "src/walk1",
+   "s0": 0.4,
+   "crop0": [
+    270,
+    560,
+    540
+   ],
+   "crop1": [
+    270,
+    600,
+    480
+   ]
+  },
+  {
+   "t0": 22.95,
+   "t1": 23.75,
+   "kind": "clip",
+   "dir": "src/trees",
+   "s0": 0.1
+  },
+  {
+   "t0": 23.75,
+   "t1": 24.45,
+   "kind": "clip",
+   "dir": "src/walkhouse",
+   "s0": 3.0
+  },
+  {
+   "t0": 24.45,
+   "t1": 25.15,
+   "kind": "clip",
+   "dir": "src/fp",
+   "s0": 3.3
+  },
+  {
+   "t0": 25.15,
+   "t1": 26.45,
+   "kind": "clip",
+   "dir": "src/gym",
+   "s0": 1.55
+  },
+  {
+   "t0": 26.45,
+   "t1": 27.9,
+   "kind": "clip",
+   "dir": "src/walk22",
+   "s0": 2.5,
+   "crop0": [
+    270,
+    600,
+    540
+   ],
+   "crop1": [
+    270,
+    580,
+    500
+   ]
+  },
+  {
+   "t0": 27.9,
+   "t1": 28.25,
+   "kind": "still",
+   "src": "/home/user/Tierlist/patch-notes/pages/0.150/img/phone-p.jpg",
+   "crop0": [
+    270,
+    560,
+    540
+   ],
+   "crop1": [
+    270,
+    560,
+    520
+   ]
+  },
+  {
+   "t0": 28.25,
+   "t1": 28.6,
+   "kind": "still",
+   "src": "/home/user/Tierlist/patch-notes/pages/0.151/img/gym-bench.jpg",
+   "crop0": [
+    300,
+    700,
+    600
+   ],
+   "crop1": [
+    300,
+    700,
+    580
+   ]
+  },
+  {
+   "t0": 28.6,
+   "t1": 28.95,
+   "kind": "still",
+   "src": "/home/user/Tierlist/patch-notes/pages/0.150/img/loadgarden-p.jpg",
+   "crop0": [
+    270,
+    740,
+    470
+   ],
+   "crop1": [
+    270,
+    760,
+    455
+   ]
+  },
+  {
+   "t0": 28.95,
+   "t1": 29.3,
+   "kind": "still",
+   "src": "/home/user/Tierlist/patch-notes/pages/0.150/img/trees-p.jpg",
+   "crop0": [
+    270,
+    560,
+    540
+   ],
+   "crop1": [
+    270,
+    560,
+    520
+   ]
+  },
+  {
+   "t0": 29.3,
+   "t1": 31.7,
+   "kind": "still",
+   "src": "/home/user/Tierlist/patch-notes/pages/0.150/img/trees-p.jpg",
+   "crop0": [
+    270,
+    560,
+    520
+   ],
+   "crop1": [
+    270,
+    560,
+    500
+   ],
+   "dim": 0.55,
+   "blur": 6,
+   "cutflash": false,
+   "whoosh": false
+  }
+ ],
+ "stamps": [
+  {
+   "text": "SAVED",
+   "sub": "1 / 3",
+   "t": 7.5,
+   "dur": 0.9,
+   "x": 540,
+   "y": 1050,
+   "px": 150
+  },
+  {
+   "text": "SAVED",
+   "sub": "2 / 3",
+   "t": 9.3,
+   "dur": 0.9,
+   "x": 540,
+   "y": 1050,
+   "px": 150
+  },
+  {
+   "text": "SAVED",
+   "sub": "3 / 3",
+   "t": 11.28,
+   "dur": 0.5,
+   "x": 540,
+   "y": 1050,
+   "px": 150
+  },
+  {
+   "text": "SAVED",
+   "t": 14.05,
+   "dur": 0.61,
+   "x": 540,
+   "y": 1050,
+   "px": 150
+  },
+  {
+   "text": "GOAL",
+   "t": 15.65,
+   "dur": 0.6,
+   "x": 540,
+   "y": 640,
+   "px": 170,
+   "col": "#5BE38A",
+   "box": true
+  }
+ ],
+ "tags": [
+  {
+   "text": "real motion capture data",
+   "t0": 17.15,
+   "t1": 19.4,
+   "x": 40,
+   "y": 236,
+   "col": "#7FE6FF"
+  },
+  {
+   "text": "our 3D player, frame by frame",
+   "t0": 19.4,
+   "t1": 20.5,
+   "x": 40,
+   "y": 236
+  },
+  {
+   "text": "free kicks \u00b7 real game footage",
+   "t0": 6.05,
+   "t1": 11.75,
+   "x": 40,
+   "y": 236
+  },
+  {
+   "text": "one-on-ones \u00b7 real game footage",
+   "t0": 11.75,
+   "t1": 17.15,
+   "x": 40,
+   "y": 236
+  }
+ ],
+ "stat": {
+  "t0": 16.12,
+  "t1": 17.15,
+  "y": 1070,
+  "a": 9.8,
+  "b": 47.6,
+  "label": "one-on-ones scored (v0.1)"
+ },
+ "sfx": [
+  [
+   "kick-hard.mp3",
+   6.069999999999999,
+   0.6
+  ],
+  [
+   "keeper-save.mp3",
+   7.5,
+   1.0
+  ],
+  [
+   "kick-hard.mp3",
+   8.02,
+   0.6
+  ],
+  [
+   "keeper-save.mp3",
+   9.3,
+   1.0
+  ],
+  [
+   "kick-hard.mp3",
+   9.969999999999999,
+   0.6
+  ],
+  [
+   "keeper-save.mp3",
+   11.28,
+   1.0
+  ],
+  [
+   "crowd-groan.mp3",
+   11.43,
+   0.7
+  ],
+  [
+   "kick-hard.mp3",
+   13.05,
+   0.6
+  ],
+  [
+   "keeper-save.mp3",
+   14.05,
+   1.0
+  ],
+  [
+   "crowd-groan.mp3",
+   14.15,
+   0.5
+  ],
+  [
+   "kick-hard.mp3",
+   14.8,
+   0.6
+  ],
+  [
+   "goal-net.mp3",
+   15.65,
+   1.0
+  ],
+  [
+   "crowd-cheer-stadium.mp3",
+   15.65,
+   0.8
+  ],
+  [
+   "match-goal.mp3",
+   15.700000000000001,
+   0.4
+  ]
+ ],
+ "hits": [
+  1.84,
+  7.5,
+  9.3,
+  11.28,
+  14.05,
+  15.65,
+  23.34
+ ]
+}

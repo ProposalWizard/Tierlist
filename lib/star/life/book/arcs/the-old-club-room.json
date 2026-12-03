@@ -92,7 +92,11 @@
        "who": "legend",
        "say": [
         "\"Locked since seventy-nine. They gave the key to the senior pro.\"",
-        "He looks at you, then at your pocket. \"And the senior pro gave it to you.\""
+        "He looks at you, then at your pocket. \"And the senior pro gave it to you.\"",
+        "{if told(arc-on-commentary:turn-right)}\"'Turn. Right,' you said to me, years back. And you did.\"{/if}",
+        "{if told(arc-on-commentary:think-about-it)}\"You said you'd think about it. You turned in the end.\"{/if}",
+        "{if told(arc-on-commentary:mum-wants-word)}\"Your mum still wants a word with me, I hear.\"{/if}",
+        "{if told(arc-on-commentary:radio-pitch)}\"You were on the pitch and I was on the radio, you said. Fair.\"{/if}"
        ],
        "replies": [
         {
@@ -102,7 +106,8 @@
          "requires": [
           "has(item-brass-key)"
          ],
-         "end": "opened"
+         "end": "opened",
+         "told": "showed-key"
         },
         {
          "id": "give-back",
@@ -111,13 +116,15 @@
          "requires": [
           "has(item-brass-key)"
          ],
-         "end": "his-hand"
+         "end": "his-hand",
+         "told": "your-room"
         },
         {
          "id": "not-now",
          "label": "\"Not today. I'm late for the meeting.\"",
          "tone": "cold",
-         "end": "later"
+         "end": "later",
+         "told": "not-today"
         }
        ]
       }
@@ -262,7 +269,8 @@
          "requires": [
           "has(item-brass-key)"
          ],
-         "end": "opened"
+         "end": "opened",
+         "told": "showed-key"
         },
         {
          "id": "give-back",
@@ -271,7 +279,8 @@
          "requires": [
           "has(item-brass-key)"
          ],
-         "end": "his-hand"
+         "end": "his-hand",
+         "told": "your-room"
         },
         {
          "id": "walk-past",
@@ -415,7 +424,10 @@
        "who": "legend",
        "say": [
         "\"That chair by the fire was mine. Under the sheet.\"",
-        "\"Last meeting in here, they voted to lock it. Said the new lot wouldn't want it.\""
+        "\"Last meeting in here, they voted to lock it. Said the new lot wouldn't want it.\"",
+        "{if told(your-room)}\"My room, you said. It's not felt it till now.\"{/if}",
+        "{if told(showed-key) && !told(not-today)}\"You had the key in your pocket all along.\"{/if}",
+        "{if told(not-today) && !told(your-room)}\"Late for your meeting, you were. Forty years, what's a fortnight.\"{/if}"
        ],
        "replies": [
         {

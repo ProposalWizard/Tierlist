@@ -38,7 +38,14 @@ export interface CastSlot {
    *  this follow-up). */
   pick: "squad" | "manager" | "agent" | "dad" | "mum" | "brother" | "physio" | "kitman" | "tabloid" | "broadsheet" | "stranger" | "social" | "memory" | "carried"
     // Story arcs (Events v2 batch 1): people around the club and your life, each one id per career (people.ts).
-    | "groundsman" | "canteen" | "chairman" | "coach" | "partner" | "sister" | "pal" | "fan" | "kidfan" | "reporter" | "neighbour" | "rival" | "legend" | "sponsor" | "referee";
+    | "groundsman" | "canteen" | "chairman" | "coach" | "partner" | "sister" | "pal" | "fan" | "kidfan" | "reporter" | "neighbour" | "rival" | "legend" | "sponsor" | "referee"
+    // Job W (anchor flavours): whoever is closest to you of `from` (spine.ts companionOf).
+    | "companion";
+  /** companion (job W): where to look, closest (highest bond) first: "first-club-mate" (a team-mate
+   *  from your first club, even after you left), "partner", "pal", "squad" (a team-mate now). */
+  from?: ("first-club-mate" | "partner" | "pal" | "squad")[];
+  /** companion: the least bond that counts (default 35); nobody that close = the slot stays empty. */
+  minBond?: number;
   /** Person conditions (cond.ts), all must hold. */
   where?: string[];
   order?: "bond-desc" | "bond-asc" | "grudge-desc" | "random" | "youngest" | "best";
@@ -76,7 +83,9 @@ export interface LifeEffects {
 }
 
 export interface NpcDelta { slot: string; respect?: number; bond?: number; grudge?: number }
-export interface Remember { slot: string; tag: string; strength: 1 | 2 | 3 }
+export interface Remember { slot: string; tag: string; strength: 1 | 2 | 3;
+  /** "X will remember that." (marks.ts): false hides it, true shows it for a strength-1 memory too. */
+  mark?: boolean }
 export interface FollowUp { event: string; afterWeeks: [number, number]; if?: string }
 
 export interface LifeOutcome {
@@ -118,6 +127,8 @@ export interface LifeChoice {
   cost?: LifeCost;
   minigame?: LifeMinigame;
   outcomes: LifeOutcome[];
+  /** Job W (rule 2): what this answer tells the story, kept for good (told.ts): `told(tag)`, `{told:<arc>}`. */
+  told?: string;
 }
 
 export interface LifeCallback {
@@ -184,6 +195,8 @@ export interface LifePerson {
   f?: 1;
   /** A team-mate's name, kept so a man who has left can still come back. */
   n?: string;
+  /** Job W (rule 4): story beats you have shared with him (counted in a tiered book only). Read as `<slot>.met`. */
+  t?: number;
 }
 
 export interface LifePending {
@@ -238,6 +251,9 @@ export interface LifeState {
   objs?: ObjectiveRun[];
   /** Things a story gave you ("item:dens-ball-bag", "garden:hundred-balls-corner"). */
   got?: string[];
+  /** Places on the driving map (./mapMissions.ts): the ones a story built for good, each with its town, and the
+   *  temporary ones (missions). At most 24. */
+  mp?: MapRec[];
   /** Notices waiting to be shown once (a promise kept or broken, a reminder text). */
   notes?: ArcNotice[];
   /** Club people (people.ts, 28 Nov 2026): the club whose people have the plain ids (your first club,
@@ -268,6 +284,14 @@ export interface LifeState {
   /** Echoes: a line due seasons later from someone in a story: [due week, person id, scrapbook tag's
    *  4-letter code, story code]. 6 at most. */
   ech?: [number, string, string, string][];
+  // ── Job W (28 Nov 2026). All optional; an old save has none of them. ──
+  /** What you told each story (told.ts): "code:tag" joined by spaces, 40 at most, kept after packing. */
+  tl?: string;
+  /** The spine record (spine.ts): never trimmed, under 0.4 KB. "1m3" = act 1 began in season 3 on its
+   *  milestone (d = on its deadline); "tag.5" = a spine tag written in season 5. Joined by spaces. */
+  sp?: string;
+  /** Pinned people (spine.ts): never forgotten by the people cap, and not counted in it. */
+  pin?: string[];
 }
 
 export const PERSON_MEMORY_CAP = 6;
@@ -295,6 +319,8 @@ export interface TalkReply {
   var?: Record<string, ArcVar>;
   /** Makes this promise (an id in the arc's promises). */
   promise?: string;
+  /** Job W (rule 2): what this answer tells the story, kept for good (told.ts). */
+  told?: string;
   cost?: LifeCost;
   /** A short cut scene this answer leads to (lib/star/cutscene/storySceneIds.ts), played after the
    *  reply and before what comes next. An outcome's own `cutscene` wins over it. */
@@ -312,8 +338,9 @@ export interface LifeActivity {
     /** Story world D1-D4 (components/star/life/StoryModes.tsx): one penalty on the match engine;
      *  the gym board (plank or bench against a record); keep-ups in 3D; a sprint race on your legs. */
     | "penalties" | "gym" | "two-touch" | "pace-sprint"
-    // karting: the-karting team day and your own track (job N, lib/star/karting)
-    | "karting";
+    /** Story world D5-D10 (components/star/life/StoryModes2.tsx): a 1v1 duel, head tennis, the charity
+     *  match and five-a-side on the match engine; the drive as a small one-thumb game. Karting is job N's 3D race (KartRace.tsx, lib/star/karting). */
+    | "duel-1v1" | "head-tennis" | "testimonial-match" | "karting" | "drive" | "five-a-side";
   name: string;
   intro?: string;
   dials: {
@@ -323,6 +350,13 @@ export interface LifeActivity {
     /** penalties: when this holds, the player means to miss (the dice then aim wide: 9 in 10 miss).
      *  On the pitch the player aims it himself; this only tells the dice what he meant. */
     missIf?: string;
+    /** duel-1v1: first to this many. karting: laps. testimonial-match, five-a-side: minutes (words). */
+    goals?: number; laps?: number; minutes?: number;
+    /** Words a story writes for its game (who watches, the sides, the route): shown, never rules. */
+    watchers?: string; teams?: string; you?: string; route?: string; talk?: string;
+    side?: number; team?: string; against?: string;
+    /** drive: who is in the passenger seat (a cast slot). */
+    passenger?: { slot: string };
     targets?: ("bottom-left" | "bottom-right" | "bar")[]; light?: string; feed?: string;
     opponent?: { slot: string; else?: string }; shooter?: { slot: string };
     /** challenge: the rounds, in order (drill.ts RoundSpec: kind, balls, name, line, calls). */
@@ -373,6 +407,12 @@ export interface ArcOutcome extends LifeOutcome {
   promiseBroken?: string[];
   objective?: { id: string; text: string; window: { matches: number }; met: string; onMet: string; onMiss: string; /** Who set it and why, for the card (default: the kit man arc's words). */ why?: string };
   give?: string;
+  /** Job W (rule 3): this outcome hurts (an injury, a career ended, a limb, a scandal, a loss). It must
+   *  follow a decision with a safe way out, and `clue` names where it was hinted first: an earlier beat
+   *  of this story, this beat (said before you chose), or a story that fed this one (an arc id). */
+  harm?: { kind: "injury" | "career" | "limb" | "scandal" | "loss"; clue: string };
+  /** Job W (rule 7): a spine tag this outcome writes into the spine record (life.sp), read by spine('tag'). */
+  spine?: string;
   /** What a `give` is called and does, for the card ([name, line]); the kit man's bag has its own. */
   giveWords?: [string, string];
   unlock?: string;
@@ -471,7 +511,56 @@ export interface ArcBeat {
   n?: number;
   /** A short cut scene played as the beat opens, before its talk (an id from storySceneIds.ts). */
   cutscene?: string;
+  /** A PLACE ON THE MAP for this beat (3 Dec 2026; ./mapMissions.ts): while the beat is waiting to be played the
+   *  place stands on the driving map as a temporary mission; drive there and get out to play the beat. */
+  map?: BeatMap;
   event: ArcEvent;
+}
+
+/**
+ * A beat's place on the driving map (a temporary mission).
+ *  - `place`: a definition id from lib/star/drive3d/placeDefs.ts ("tv-studio", "hotel" …), or the story's own.
+ *  - `name`: what THIS story calls it ("Pike Lane Studios"). An invented name: no real brands.
+ *  - `until`: when it leaves the map. `promise`: while that promise of this story is open (kept by this beat):
+ *    not turning up breaks the promise, with its cost. `weeks`: that many weeks after the beat can first play;
+ *    then `missed` (one of the beat's endings) plays: what not turning up does.
+ *  - `town`: "here" (default): it is added to whichever town you live in now. "start": the town you lived in when
+ *    the story began (a story about an old town's place).
+ */
+export interface BeatMap {
+  place: string | import("../drive3d/placeDefs").InlinePlaceDef;
+  name?: string;
+  /** One plain line for the map's card. */
+  line?: string;
+  until: { promise: string } | { weeks: number; missed: string };
+  town?: "here" | "start";
+}
+
+/**
+ * A place on the map, in the save (`life.mp`; ./mapMissions.ts). Every record carries its TOWN (the club's slug
+ * it was built at), so a career with several towns keeps each town's places.
+ */
+export interface MapRec {
+  /** Its key on the map. */
+  k: string;
+  /** Its definition: an id from lib/star/drive3d/placeDefs.ts, or a story's own. */
+  p: string | import("../drive3d/placeDefs").InlinePlaceDef;
+  /** The town it stands in (a club's slug). */
+  t: string;
+  /** The life week it was put on the map. */
+  w: number;
+  /** It has been shown rising on the map. */
+  s?: 1;
+  /** A temporary place: the last life week it is there. */
+  u?: number;
+  /** Its mission is over; it is shown sinking the next time the map opens, then the record goes. */
+  x?: 1;
+  /** Its own name, its card's line, its "be there by" words. */
+  n?: string; l?: string; b?: string;
+  /** The story beat it belongs to: "<arc id>|<beat id>". */
+  a?: string;
+  /** What opens when you get out (a mission with no story). */
+  o?: import("../drive3d/placeDefs").PlaceOpens;
 }
 
 export interface ArcPromiseDef {
@@ -531,12 +620,35 @@ export interface LifeArc {
   /** A game mode this story needs that the activity host cannot mount yet. Such a story is
    *  checked but never plays (arcBook.ts WAITING_ARCS) until the mode is built. */
   needsActivity?: string;
+  /** Job W (rule 7): a spine story (an anchor that always happens). spine.ts; README "The spine". */
+  spine?: SpineDef;
+  /** Job W (anchor flavours): story values set the moment it starts, from facts. Each value is the first
+   *  row whose condition holds ("" always holds), e.g. "car": [["carTier>=4","fast"],["","old"]]. */
+  flavour?: Record<string, [string, string][]>;
   cast: CastSlot[];
   vars: Record<string, ArcVar>;
   clocks: { id: string; label: string; segments: number; tick: { on: "season-end"; by: number }[]; startsAt: string; onFull: string }[];
   ends: { id: string; title: string; text: string }[];
   promises: Record<string, ArcPromiseDef>;
   beats: ArcBeat[];
+}
+
+/** A spine story (job W, rule 7). Harry writes what each act is; this is only when it may start. */
+export interface SpineDef {
+  /** Its act (1 = first). Act N waits until act N-1 has begun. */
+  act: number;
+  /** The earliest season it can start (1 = the first). Negative = counted from the last season
+   *  (CAREER_SEASONS): -1 is the last, -2 the one before. */
+  floor: number;
+  /** Any one of these opens it once past the floor (cond.ts words). */
+  milestone?: string[];
+  /** The latest season: it starts anyway now, in its deadline flavour (arc.how == 'deadline').
+   *  Negative = counted from the last season, as `floor`. */
+  deadline: number;
+  /** The finale: tied to the final season, never an age (floor and deadline must be negative). */
+  finale?: boolean;
+  /** DRAFT: kept out of real careers (only the test page and the soak load it). */
+  draft?: boolean;
 }
 
 /** The story shapes (job L, 28 Nov 2026; lib/star/life/shapes.ts SHAPES has the words and an example of each). */

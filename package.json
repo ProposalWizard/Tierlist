@@ -7,6 +7,8 @@
     "build": "node scripts/build-start.mjs && node scripts/patch-notes/build-headlines.mjs && node scripts/brain/bundle-for-site.mjs && node scripts/one-engine-guard.mjs && node scripts/size-guard.mjs && node scripts/admin-look-guard.mjs && node scripts/marketing/private-names-guard.mjs && node --max-old-space-size=4096 node_modules/typescript/bin/tsc --noEmit -p . && node --max-old-space-size=6144 node_modules/next/dist/bin/next build && node scripts/size-guard.mjs --first-load",
     "guard:engine": "node scripts/one-engine-guard.mjs",
     "guard:size": "node scripts/size-guard.mjs",
+    "look:guard": "node scripts/look-guard.mjs",
+    "materials:guard": "node scripts/materials-guard.mjs",
     "start": "next start",
     "lint": "next lint",
     "star:playtest": "node scripts/star-sandbox/drive.mjs",

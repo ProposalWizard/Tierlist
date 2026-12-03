@@ -58,6 +58,8 @@ export interface HumanSpec {
   neck?: number;
   /** Years (18 … 80). */
   age?: number;
+  /** 0 … 1 a woman: MakeHuman's own female body (tools/human3d/female_shape.py). Only a file with the "female" shape has it. */
+  female?: number;
   /** Face shape sliders, each −1 … 1. */
   face?: Partial<Record<"jaw" | "chin" | "cheeks" | "nose" | "long" | "round" | "square" | "lips" | "eyes", number>>;
   /** Heritage blend of the face and build (each 0 … 1; the default is an even mix). */
@@ -138,6 +140,7 @@ function shapeWeights(s: HumanSpec, hm: HumanMeta): Record<string, number> {
   w.muscle = pos(s.muscle); w.soft = neg(s.muscle);
   w.old = Math.max(0, Math.min(1.15, ((s.age ?? 25) - 25) / 45));
   w.belly = Math.max(0, s.belly ?? 0);
+  if (s.female) w.female = s.female;
   w.shoulders = s.shoulders ?? 0; w.legs = s.legs ?? 0; w.neck = s.neck ?? 0;
   const f = s.face ?? {};
   w.jaw = f.jaw ?? 0; w.chin = f.chin ?? 0; w.cheeks = f.cheeks ?? 0; w.lips = f.lips ?? 0; w.eyes = f.eyes ?? 0;

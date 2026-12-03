@@ -28,6 +28,8 @@ import { withMeshopt } from "../three3d/meshopt";
 import { addClips, clipInfo, ClipPlayer, KICK_FALLBACK, loadAnims3d } from "../three3d/footballAnims";
 import type { KitColours } from "../shop3d/scene";
 import { CROSSBAR_SPOT, MATE_AFTER_S, MATE_FLIGHT_S, mateBallAt, type MateShot } from "./crossbar";
+import { DRILL_VIEW_FOV, drillViewPose, type DrillView } from "../three3d/drillView";
+import { showBody } from "../three3d/viewCam";
 import * as LPT from "../garden3d/lowPolyTrees";
 import * as CT from "../garden3d/cardTrees";
 
@@ -64,6 +66,8 @@ export interface TrainingController {
   play(who: Who, move: Move): void;
   /** Camera: behind the shooter, or following the ball to the goal. */
   setCamera(mode: "behind" | "goal"): void;
+  /** First person | over the shoulder | wide (../three3d/drillView.ts): how the shots are watched. The camera only. */
+  setView(v: DrillView): void;
   /**
    * Run `fn` this many seconds from now on the SCENE's clock (the one the
    * people and the shown ball move on), not the wall's: on a slow phone the
@@ -83,6 +87,8 @@ const P = (x: number, y: number, z: number): [number, number, number] => [x - CX
 
 export async function createTrainingScene(container: HTMLElement, data: TrainingData, opts: {
   quality?: Quality3d;
+  /** The view to open in (../three3d/drillView.ts). Default: over the shoulder, the camera as it was. */
+  view?: DrillView;
   /** The phone took the 3D away (a lost WebGL context): the caller rebuilds (three3d/autoHeal.ts). */
   onContextLost?: () => void;
   /** The screen was closed while this was still loading: stop before taking the one renderer. */
@@ -417,7 +423,25 @@ export async function createTrainingScene(container: HTMLElement, data: Training
   /** Cut (not glide) to the next camera: a new turn starts on a new shot. */
   let snap = true;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+  /** First person | over the shoulder | wide (../three3d/drillView.ts): the two shot cameras only; the close-up after a shot stays. */
+  let dview: DrillView = opts.view ?? "shoulder";
   const camTarget = () => {
+    const t = shotCam();
+    // in your eyes your own body is not drawn; it is back for the close-up
+    showBody(people.you.p.root, !(dview === "first" && camMode !== "react"));
+    if (dview === "shoulder" || camMode === "react") return t;
+    if (dview === "first") {
+      // your own eyes, wherever you stand (on the ball, or off to the side for his shot), on the ball in the air (the goal until it flies)
+      const me = people.you.p.root.position;
+      const far = Math.hypot(ball.position.x - me.x, ball.position.z - me.z) > 2.5;
+      const on = far ? ball.position : new THREE.Vector3(0, 1.5, 0);
+      const v = drillViewPose("first", { pos: [t.pos.x, t.pos.y, t.pos.z], look: [on.x, on.y, on.z] }, { x: me.x, z: me.z }, Math.atan2(on.z - me.z, on.x - me.x));
+      return { pos: new THREE.Vector3(...v.pos), look: new THREE.Vector3(...v.look) };
+    }
+    const v = drillViewPose("wide", { pos: [t.pos.x, t.pos.y, t.pos.z], look: [t.look.x, t.look.y, t.look.z] }, { x: 0, z: 0 }, 0);
+    return { pos: new THREE.Vector3(...v.pos), look: new THREE.Vector3(...v.look) };
+  };
+  const shotCam = () => {
     const sx = spotBall.x;
     if (camMode === "goal") return { pos: new THREE.Vector3(sx * 0.4 + 2.6, 2.6, 13.5), look: new THREE.Vector3(0, 1.5, 0) };
     if (camMode === "react") {
@@ -435,7 +459,7 @@ export async function createTrainingScene(container: HTMLElement, data: Training
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // keep the whole goal in frame on a tall phone: widen the lens as it narrows
-    camera.fov = w / h < 0.8 ? 52 : 42;
+    camera.fov = (w / h < 0.8 ? 52 : 42) + DRILL_VIEW_FOV[dview];
     camera.updateProjectionMatrix();
   };
   resize();
@@ -530,7 +554,7 @@ export async function createTrainingScene(container: HTMLElement, data: Training
     }
     // camera eases to where it should be, and follows the ball a little
     const t = camTarget();
-    if (camMode === "goal") t.look.lerp(ball.position, 0.25);
+    if (camMode === "goal" && dview !== "first") t.look.lerp(ball.position, 0.25);
     if (snap) { camPos.copy(t.pos); camLook.copy(t.look); snap = false; }
     camPos.lerp(t.pos, Math.min(1, dt * 2.2));
     camLook.lerp(t.look, Math.min(1, dt * 3));
@@ -604,6 +628,7 @@ export async function createTrainingScene(container: HTMLElement, data: Training
       applyMove(who);
     },
     setCamera(mode) { camMode = mode; },
+    setView(v) { if (v === dview) return; dview = v; resize(); },
     after(seconds, fn) { timers.push({ at: clock + seconds * 1000, fn }); },
     setActive(on) {
       if (on === active) return;

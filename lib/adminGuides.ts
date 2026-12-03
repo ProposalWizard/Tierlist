@@ -639,6 +639,8 @@ export const ADMIN_GUIDES = {
         ["New tonight", "Only the stories that came into the game on the newest day."],
         ["Has a game / Has a cut scene", "Only stories with a mini-game, or with at least one cut scene."],
         ["No ending seen", "Only stories you have not finished yet on this phone."],
+        ["On the map", "Only stories that put a place on the driving map: for a while (a studio for a screen test) or for good (the kart track, the cage pitch, your mural)."],
+        ["🗺 On the map: … (on a card)", "Opens the drive's own full map with that story's place standing on it and picked: its name, its deadline for a place that is there for a while. A made-up town; nothing is saved. ✕ Stories goes back to the grid."],
         ["Broke", "Only stories that broke on this phone (a red dot: it crashed or stopped; an amber dot: a note, like a 3D place with no picture)."],
         ["A story card", "Plays it. The icons say what is in it (⚽ game, 🎬 cut scene, 📱 phone, 🧍 3D talk). 🏁 2/4 is the endings you have seen of all its endings."],
       ] },
@@ -662,7 +664,7 @@ export const ADMIN_GUIDES = {
     saving: ["Only on this phone: which endings and parts of each story you have seen, and which stories broke. Nothing reaches a career or the database."],
     inGame: ["Nowhere yet: stories are off in the real career (lib/star/life/flag.ts)."],
     needs: ["A phone that runs 3D for the 3D talks; without it a talk shows no picture and the map notes it."],
-    dev: "app/star-stories-dev/page.tsx; rules lib/star/life/storyPlay.ts (the test career for a story, what comes next, time jumps; test tests/star/storyPlayer.mts); the map lib/star/life/storyMap.ts + components/star/life/StoryTree.tsx; screens from StoryPlayer.tsx (StoryScreen, useStory); \"New tonight\" lib/star/life/storyNew.json (scripts/life/story-new-list.mjs); headless run of every story scripts/life/story-play-all.mjs (window.__sp), report docs/plans/story-play-report.md.",
+    dev: "app/star-stories-dev/page.tsx (the grid only: reads public/star/stories/index.json from scripts/life/story-index.mjs, never the book) and Player.tsx (loaded when a story is tapped, next/dynamic, client only); rules lib/star/life/storyPlay.ts (the test career for a story, what comes next, time jumps; test tests/star/storyPlayer.mts); the map lib/star/life/storyMap.ts + components/star/life/StoryTree.tsx; screens from StoryPlayer.tsx (StoryScreen, useStory); \"New tonight\" from git in the same index; headless run of every story scripts/life/story-play-all.mjs (window.__sp), report docs/plans/story-play-report.md.",
   },
   "/star-life-dev": {
     title: "Living world",
@@ -736,6 +738,12 @@ export const ADMIN_GUIDES = {
         ["The gym board", "The gym's plank (or the bench press, if you said \"The bench.\") against his record on the whiteboard: 26 s braced, or 8 reps with 6 lowered slowly. Press and hold anywhere on the dark pad (or Space). Beat it and your name goes on the board."],
         ["Keep-ups", "The 3D kickabout: tap as the ball drops to your foot; you step under it yourself. One go, up to a hundred. Her count is rolled and shown at the end; beat it to win."],
         ["Forty metres", "A sprint race on your legs. Press on GO (before it is a false start), then hold to sprint, let go to run. Your sprint bar can never be fuller than your energy, so a tired man fades."],
+        ["▶ First to three / Over the physio bed / Captain for the day / Can you give us a lift? / Wednesday fives", "Job D2's six stories: starts each at its first beat, like the row above. Every game fills the screen; the score, Stop and the story's line sit over the picture."],
+        ["The 1v1", "First to three against the club legend on the training pitch. Your goes are one-on-ones on the real match engine (him the one defender, a keeper). His goes are rolled against your pace and power and shown in words."],
+        ["Head tennis", "First to eleven over the physio bed in the dressing room. Each header is the match engine's own header (no keeper, no goal). Clear the bed and keep it inside the posts' width: he heads it back about six times in ten, less near a corner."],
+        ["The charity match", "Forty minutes at the ground: four of your chances on the real match engine, the rest of the game rolled. The score counts your side's goals."],
+        ["The drive", "About a minute: hold to drive, let go to brake, stop for red, tap ◀ / ▶ to pull out round the parked van. The kid only talks when you are stopped or slow. On time, no red light and no bump is a good drive."],
+        ["Five-a-side", "Two halves of three chances each at the leisure centre cage, on the real match engine trimmed to five a side (no penalty box). The other goals are rolled. The goal is still full size: a smaller goal needs a new engine dial."],
         ["✕ Stop / 🎲 Roll", "Stop is a real result (the story's own line). Roll plays it by the dice instead, as a device that cannot run the game would."],
         ["URL", "?story=<arc id> starts a story, &beat=<beat id> opens that beat (e.g. ?story=arc-the-race&beat=rce-1-race)."],
       ] },
@@ -770,7 +778,7 @@ export const ADMIN_GUIDES = {
     ],
     saving: ["Nothing is saved. The sample starts again when you reload the page.", "The decision clock setting is kept in this browser only."],
     inGame: ["Nowhere yet: it is off in the real career (lib/star/life/flag.ts) until Harry says. Phase 2 wires the moments into the game and adds the legend, the star pass story stops and more events."],
-    dev: "app/star-life-dev/page.tsx; screens components/star/life/ (PeoplePage, EventCard, LifeFace, life.css; decision screens Telltale, ToneDial, RoundMenu, DecisionParts, decision.css); decision data lib/star/life/decision.ts (which screen, tones, clock setting, who is listening, the squad line, your voice) and roundMenu.ts (the round menu's API for the 3D world); stills public/star/life/; system lib/star/life/ (types, cond, people, facts, director, resolve, social, sim, migrate, validate, flag); the book lib/star/life/book/events.json; tests/star/lifeEvents.mts; soak scripts/soak/lifeSoak.mts. Design: docs/plans/living-world-design-2026-11-20.md. Events v2 (the kit man arc): talks lib/star/life/talk.ts, arcs arcs.ts + arcBook.ts (book/arcs/hundred-balls.json), promises promises.ts, checker validateArcs.ts, test tests/star/lifeArcs.mts; screens StoryPlayer, StoryCards, ActivityHost (the drills on EngineFeature), StoryModes (penalties on EngineFeature, the gym board from lib/star/gym/games.ts + lib/star/life/gymBoard.ts, keep-ups on Play3D + lib/star/play3d/keepUps.ts, the sprint from lib/star/life/sprint.ts on lib/star/legs.ts; test tests/star/lifeModes.mts); stills public/star/life/kitman/ (people drawn on /star-life-dev/portrait?id=<preset>). Design: docs/plans/living-world-events-v2-2026-11-20.md.",
+    dev: "app/star-life-dev/page.tsx; screens components/star/life/ (PeoplePage, EventCard, LifeFace, life.css; decision screens Telltale, ToneDial, RoundMenu, DecisionParts, decision.css); decision data lib/star/life/decision.ts (which screen, tones, clock setting, who is listening, the squad line, your voice) and roundMenu.ts (the round menu's API for the 3D world); stills public/star/life/; system lib/star/life/ (types, cond, people, facts, director, resolve, social, sim, migrate, validate, flag); the book lib/star/life/book/events.json; tests/star/lifeEvents.mts; soak scripts/soak/lifeSoak.mts. Design: docs/plans/living-world-design-2026-11-20.md. Events v2 (the kit man arc): talks lib/star/life/talk.ts, arcs arcs.ts + arcBook.ts (book/arcs/hundred-balls.json), promises promises.ts, checker validateArcs.ts, test tests/star/lifeArcs.mts; screens StoryPlayer, StoryCards, ActivityHost (the drills on EngineFeature), StoryModes (penalties on EngineFeature, the gym board from lib/star/gym/games.ts + lib/star/life/gymBoard.ts, keep-ups on Play3D + lib/star/play3d/keepUps.ts, the sprint from lib/star/life/sprint.ts on lib/star/legs.ts; test tests/star/lifeModes.mts), StoryModes2 (the 1v1, head tennis, the charity match and five-a-side on EngineFeature with lib/star/life/storyGames.ts; the drive lib/star/life/drive.ts), every game in the full-screen ModeFrame; stills public/star/life/kitman/ (people drawn on /star-life-dev/portrait?id=<preset>). Design: docs/plans/living-world-events-v2-2026-11-20.md.",
   },
   "/admin/star-xp": {
     title: "XP Book",
@@ -1602,22 +1610,94 @@ export const ADMIN_GUIDES = {
         ["Next in line", "The ten people the next wave would let in, in order, with any places they gained from friends."],
         ["Waves opened", "Every wave so far: its number, how many it let in, and when."],
       ] },
+      { group: "Beta codes", items: [
+        ["Who it's for (e.g. creator: X)", "A short note so you remember who the codes went to. Only admins see it."],
+        ["How many codes", "The number box next to it: how many codes to make at once (up to 200)."],
+        ["Make codes", "Makes that many one-use codes and shows them in a green box."],
+        ["Copy all", "Copies the codes you just made, one per line."],
+        ["Copy", "Copies one code."],
+        ["Switch off / Switch on", "A switched-off code stops working. Someone already let in with it stays in."],
+        ["Ready / Used / Off (tag)", "Ready = not used yet. Used = it has had all its uses. Off = switched off."],
+      ] },
     ],
     saving: [
       "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button.",
       "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
       "The queue: shared, at once, in the Supabase tables beta_queue (one row per account) and beta_waves (one row per wave). Opening a wave can't be undone from this page.",
+      "Codes: shared, at once, in the Supabase table beta_codes.",
+      "Letting people in (a wave or a code) also sends each of them an email (needs RESEND_API_KEY in Vercel; without it no email goes and the green line says so), a Discord DM and the Beta role if they linked Discord, and for a wave one post in #announcements.",
     ],
     inGame: [
       "Home page: Live and Open beta say Play now. Coming soon says Coming soon; Closed beta says Get your beta code. Both of those go to /beta and show the beta sign-up on phones too.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees a friendly lock screen with a link to /beta.",
-      "/beta: signed out, \"Sign in with Google to join the queue\" (the email box is underneath as a fallback). Signed in: \"You're number N\", your invite link, and once let in \"You're in! Play now\".",
+      "/beta: signed out, \"Sign in with Google to join the queue\" (the email box is underneath as a fallback). Signed in: \"You're number N\", your invite link, \"Have a beta code?\", and once let in \"You're in! Play now\".",
+      "Someone just let in sees a green \"You're in the beta!\" notice once, on any page of the site.",
+      "Discord: /link connects a player's Discord to their account (a one-time link to /beta/link). /code shows their place, or \"You're in!\"; /code CODE uses a beta code. Linked players get the Beta role (and Founding Player) when they're let in.",
     ],
     needs: [
       "supabase/migrations/site_settings.sql must be run (PENDING). Until then the page shows a red line, the switch can't move, and the site uses the Vercel setting NEXT_PUBLIC_LAUNCH_MODE, or Live when that is unset.",
       "supabase/migrations/beta_queue.sql must be run (PENDING). Until then /beta only keeps emails, and in Closed beta only admins and testers can play.",
+      "supabase/migrations/beta_codes.sql must be run after it (PENDING). Until then codes can't be made or used.",
+      "Email: RESEND_API_KEY (a secret) and the knowitball.co.uk domain checked in Resend. BETA_EMAIL_FROM is optional (default Knowitball <beta@knowitball.co.uk>).",
+      "Discord: supabase/migrations/discord_links.sql (PENDING), DISCORD_BOT_TOKEN and DISCORD_LINK_SECRET (both secrets) in Vercel, and the bot's Interactions Endpoint URL set to knowitball.co.uk/api/discord/interactions after the deploy. Without them /link and /code say they aren't ready, and nobody gets DMs or roles.",
     ],
     dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",
+  },
+
+  "/admin/fans-fc": {
+    title: "Fans FC",
+    what: "Run Fans FC, the club our followers control: each day one vote, one match and one video. Players see it at /fans-fc.",
+    buttons: [
+      { group: "Today", items: [
+        ["▶ Play today's match", "Plays today's match once. It asks first. The score comes from the same sim our career game uses for matches nobody plays, so the squad strength and the opponent's level decide it. Scorers are picked from the approved names. The rest of the league's games that day are played too. The result is final and shows on /fans-fc straight away."],
+        ["Start day N →", "Moves the club to the next day. Only works once today's match is played. Today's vote and result stay on the page as history."],
+      ] },
+      { group: "Vote", items: [
+        ["Question / Options", "Type the day's question and 2 to 6 answers, one per line."],
+        ["+ Add today's vote", "Puts the question on /fans-fc for today. Followers vote in the TikTok comments or a Discord poll; nothing is counted here."],
+        ["(the dots next to each option)", "Pick the option that won."],
+        ["Where it came from", "A short note shown under the vote, e.g. \"TikTok, most-liked comment (4.1k likes)\"."],
+        ["Save winner", "Shows the winner on /fans-fc with a tick."],
+        ["Reopen", "Takes the winner off again."],
+        ["Delete", "Takes the vote off the page (for a typo). It asks first."],
+      ] },
+      { group: "Squad", items: [
+        ["Waiting for a check", "Names followers asked for with /join-squad on Discord. They do NOT show on /fans-fc until someone approves them."],
+        ["No. (box)", "The shirt number. Two approved players can't share one."],
+        ["✓ Approve", "The name shows on /fans-fc at once and can score goals."],
+        ["Save number", "Changes an approved player's shirt number."],
+        ["✕ Remove", "Takes the name off the page at once. It asks first. That Discord account can then ask again with a new name."],
+        ["Removed (N)", "Opens the list of removed names; you can approve one again from there."],
+      ] },
+      { group: "Club", items: [
+        ["Club name", "Empty = the page says \"Name TBD — vote on TikTok\". Type the name once the Day 1 vote is decided."],
+        ["Kit colour / Second colour", "The crest and the shirt numbers use these."],
+        ["Crest", "Pick one of three drawn shapes."],
+        ["League name", "The name shown over the table."],
+        ["Squad strength", "How good the squad is on the game's rating scale. The league's other clubs are 46 to 54. Higher = more goals and wins."],
+        ["TikTok link", "Where the Follow on TikTok button goes. Empty = the button says \"link soon\" and goes nowhere."],
+        ["Save club", "Saves all of the club boxes at once."],
+      ] },
+      { group: "Table", items: [
+        ["Table", "The league so far, worked out from every match played. Fans FC is the green row."],
+      ] },
+    ],
+    saving: [
+      "Shared, at once: everything saves straight into Supabase (tables fans_fc_club, fans_fc_votes, fans_fc_squad, fans_fc_matches). There is no separate Save for the whole page.",
+      "A played match can't be undone from this page.",
+      "Squad names come in from Discord (/join-squad) as \"waiting\". Discord ids are kept but never shown on the public page.",
+    ],
+    inGame: [
+      "/fans-fc: the club, Day N, today's vote, the latest result and its goals, the table, the approved squad (names only) and the Discord and TikTok buttons. It is open in every launch mode.",
+      "The home page's More games grid has a Fans FC tile.",
+      "Discord: /join-squad name position asks for a shirt. Played matches are posted in #announcements when the bot token is set.",
+    ],
+    needs: [
+      "supabase/migrations/fans_fc.sql must be run (PENDING). Until then /fans-fc shows \"Coming soon — join the squad on Discord\", this page shows a red line, and /join-squad says the squad isn't open yet.",
+      "Discord posts: DISCORD_BOT_TOKEN in Vercel (already used by the beta). Without it a played match is not posted; everything else works.",
+      "/join-squad must be registered with Discord once (scripts/discord/register-commands.mjs).",
+    ],
+    dev: "app/admin/fans-fc/ · app/api/admin/fans-fc/route.ts · app/fans-fc/page.tsx · lib/fansFc/{names,votes,league,types,words}.ts (pure) · lib/fansFc/play.ts (season.ts simulateFixtureScore + leagueSquads.ts pickGoalIds) · lib/fansFc/server.ts · app/api/discord/interactions/route.ts (/join-squad) · supabase/migrations/fans_fc.sql · tests/star/fansFc.mts",
   },
 
   "/admin/app-plan": {
@@ -2837,6 +2917,19 @@ export const ADMIN_GUIDES = {
       {
         items: [
           ["Hatchback / Family Car / Luxury SUV / Sports Car / Classic Car / Supercar", "Which of your cars you drive (the shop's own cars, with their wheels cut so they turn). In the career it will be the car you own; the Hatchback when you own none."],
+          ["Free driving (and 'from home / compound / highstreet / casino')", "You steer the car yourself on every street of the map (real streets from OpenStreetMap), starting at that place. One thumb: hold anywhere to drive, slide left or right to steer, pull down to brake and then reverse. Keys: W A S D or the arrows, C camera, M map, Enter get out. The car cannot leave the road: it slides along the kerb. No other cars and no roadside events in this mode; a call can still ring."],
+          ["The round map (top right, free driving)", "The mini-map: it turns with the car (the way you face is up), your car is the arrow, each place is a small picture (house, training cone, shopping bag, die, stadium; grey = not built yet; a gold star = a story wants you there), north is the red notch on the rim. Tap it to open the full map."],
+          ["The full map: drag, pinch or + and −", "The full map is a 3D model of the area on a board. Drag turns and tips it, pinch (or the mouse wheel, or + and −) zooms; the compass turns with it. Nothing is saved. On Low 3D quality (?q=low) it is a flat painted map instead."],
+          ["The full map: a model or a name, then Go here", "Tap a place's model or its name at the bottom: it lifts and the card shows how far it is by road. Go here sets that place as your destination: a yellow line on both maps and pale yellow dashes on the road show the way. 'Clear destination' removes it. The streets' credit (© OpenStreetMap contributors) is on this map."],
+          ["Get out here (stopped in a place's ring on the road)", "Ends the drive at that place. On this page the training ground opens the real compound; the others only say where the career would take you (your house = the garden, high street = the 3D shopping street, casino = the casino). The kart track opens the kart race and the cage pitch, the rec and your mural their 3D places (with ?career=1); leaving puts you back in your car there. A story's place for a while plays its scene. The stadium and your statue say 'Not built yet'."],
+          ["?career=1 with ?open= / ?mission= / ?expire=1 / ?seen=1 / ?at= / ?map=1", "Places a story adds. ?open=kart-track (or cage-pitch, the-rec, town-mural, statue-plinth): a story has just opened it; the full map opens by itself, glides to it, it rises and a card says 'New: Your kart track'. ?mission=studio: the screen-test story's studio is on the map with a clock, its deadline on its card and a pill while you drive; get out there and the story's scene plays. ?mission=hotel (or restaurant, hospital, office-block, park, tv-studio): a plain place for two weeks, no story. ?expire=1: its time is up; it sinks into the board. ?seen=1: no rising. ?at=<place>: start at its spot. ?map=1: open the map at once. Nothing is saved."],
+          ["?career=1 with ?move=1 / ?towns=3 / ?fog=0 (towns)", "Each club you play for has its own town. ?move=1: you have just signed for Aston Villa, so moving day plays (the old town's board tips away, the new one rises, a card 'New town: <name>' in the club's colours; Skip or 'Drive round <name>'). ?towns=3: a career that has lived in three towns; the full map's Towns button lists them, Visit drives an old one (its kart track is there), '‹ Back to <town>' comes home. ?fog=0: no fog. With the fog, a new town is grey and its places are '?' until you pass within about 60 m. Nothing is saved."],
+          ["🎥 in free driving", "Behind the car, in the car, or wide (high and well back). Out of the car: over the shoulder, your eyes, or wide."],
+          ["🚶 Get out / 🚗 Get in (free driving)", "Stop the car anywhere and press Get out: you step out beside it and walk. Hold and drag to walk (push further to jog), or tap a spot and he walks there round things. Walk back to the car for Get in. Keys: E out and in, W A S D to walk. You cannot walk through houses, hedges, cars, trees or lamp posts."],
+          ["🚲 Bike / Ride / Step off", "On foot: Bike brings your bike beside you (it starts outside your house); Ride when you stand at it. It steers like the car, up to 13 mph, and goes on roads, pavements and grass. Step off when it is nearly stopped; it stays there. Key: B."],
+          ["❗ on the round map and in the street", "A street moment: someone wants you (a photo, kids with a ball, a shirt to sign, a lost ball, a bike race, a parcel). Walk up to them, pick one of two replies, do the small thing. It changes fans, reputation or mood a little; walking away counts too. At most one at a time, a few minutes apart, none while a story is waiting. On Low there are no people walking the pavements."],
+          ["Skip the drive › (free driving)", "Takes you straight to your destination (none set: the training ground from home, home from anywhere else)."],
+          ["Career drive is free driving: On / Off", "On by default. On: when the drive is on in the career it is free driving with the map. Off (this device only): the career uses the old guided drive. Same as ?freedrive=0 on any page."],
           ["Drive in / Drive back", "To training (the drive, then the real compound's arrival: barrier, bay, you at your car; walk to the gym door) or home from training (ends at the fork: Home / Casino / Shop, then a fade)."],
           ["Steer: Lanes / Thumb stick / Tilt", "How you steer. Lanes: the car drives itself, tap the left or right half of the screen to change lane. Thumb stick: a stick bottom left slides you across the road. Tilt: tilt the phone. The car can never leave the road or crash. Remembered on this device only."],
           ["Call: by chance / No call / a call's name", "By chance: one drive in three rings. No call, or force one call to see it."],
@@ -2854,9 +2947,9 @@ export const ADMIN_GUIDES = {
         ],
       },
     ],
-    saving: ["Nothing is saved from this page. No career is touched. The steer choice and the 'In my career' switch are remembered on this device only (localStorage kib-drive-to-training)."],
+    saving: ["Nothing is saved from this page. No career is touched. The steer choice, the 'In my career' switch (localStorage kib-drive-to-training) and the 'Career drive is free driving' switch (localStorage kib-free-drive) are remembered on this device only."],
     inGame: ["Off by default. With 'In my career: On', the career's garden training gate opens it (components/star/DriveToTraining.tsx, phase drive-3d); the events' effects are saved on the career through dilemmas.ts applyEffects. DRIVE_IN_GAME in lib/star/drive3d/careerFlag.ts turns it on for everyone."],
-    dev: "components/star/Drive3D.tsx · app/star-drive3d-dev/page.tsx · lib/star/drive3d/{route,car,drive,calls,events,cars,scene,rig,arrival}.ts · the arrival is drawn by lib/star/world3d/testScene.ts (opts.arrive) · stills: scripts/drive3d/arrival-shots.mjs · the cut cars: tools/cars/ (public/star/drive3d/) · stills: scripts/drive3d/event-shots.mjs · tests: tests/star/drive.mts, tests/star/driveArrival.mts, tests/star/driveEvents.mts · the neighbourhood round the road: lib/star/neighbourhood/ (?nb=0 the old open fields, ?area=city-suburb|lower-league-town|leafy-suburb, ?mapseed=N), stills scripts/drive3d/neighbourhood-shots.mjs, test tests/star/neighbourhood.mts",
+    dev: "components/star/Drive3D.tsx · app/star-drive3d-dev/page.tsx · lib/star/drive3d/{route,car,drive,calls,events,cars,scene,rig,arrival}.ts · the arrival is drawn by lib/star/world3d/testScene.ts (opts.arrive) · stills: scripts/drive3d/arrival-shots.mjs · the cut cars: tools/cars/ (public/star/drive3d/) · stills: scripts/drive3d/event-shots.mjs · tests: tests/star/drive.mts, tests/star/driveArrival.mts, tests/star/driveEvents.mts · the neighbourhood round the road: lib/star/neighbourhood/ (?nb=0 the old open fields, ?area=city-suburb|lower-league-town|leafy-suburb, ?mapseed=N), stills scripts/drive3d/neighbourhood-shots.mjs, test tests/star/neighbourhood.mts · ?career=1 = the career's own drive screen (components/star/DriveToTraining.tsx) with a made-up career, nothing saved (app/star-drive3d-dev/CareerDrive.tsx) · free driving: lib/star/drive3d/{freeRoads,freeCar,mapPlaces}.ts, components/star/DriveMap.tsx, the map's paint and 3D model lib/star/drive3d/{mapPaint,map3d}.ts (stills scripts/drive3d/map-shots.mjs), test tests/star/freeDrive.mts, ?free=home|compound|highstreet|casino ?unlocks=all ?wanted= ?dest=, the write-up docs/plans/FREE_DRIVE_AND_MAP.md · towns: lib/star/towns/, components/star/TownMove.tsx, test tests/star/towns.mts, stills scripts/drive3d/towns-shots.mjs",
   },
 
   "/star-world3d-dev": {
@@ -3550,8 +3643,8 @@ export const ADMIN_GUIDES = {
   },
 
   "/admin/marketing/publish": {
-    title: "Publish",
-    what: "Post a finished video to Instagram, Facebook and YouTube now or at a set time, and see its views, likes and comments. Three sets of accounts, picked at the top: Football and Content are Mikey's own (only his login, PUBLISH_OWNER_EMAIL); Knowitball is the team's (every admin).",
+    title: "Accounts and queue",
+    what: "Connect the Instagram, Facebook and YouTube accounts for each set, and see the post queue with its numbers. The guided way to post a video is the Post tab; this page also posts, the older way. Post a finished video to Instagram, Facebook and YouTube now or at a set time, and see its views, likes and comments. Three sets of accounts, picked at the top: Football and Content are Mikey's own (only his login, PUBLISH_OWNER_EMAIL); Knowitball is the team's (every admin).",
     buttons: [
       { group: "Which accounts", items: [
         ["Football / Content / Knowitball", "Switches the whole page to that set of accounts: its connected logins, its videos, its posts and numbers. Connect buttons connect accounts for the set you are on."],
@@ -3593,13 +3686,13 @@ export const ADMIN_GUIDES = {
       "A chat can also post: it uploads the video and queues it the same way (scripts/publish/post.mjs).",
       "While a post is on its way the page checks every 10 seconds (a minute otherwise). A check that gets no answer for 20 seconds stops and says so, then tries again.",
     ],
-    inGame: ["Nowhere. This posts our own videos to our own accounts."],
+    inGame: ["Nowhere. This posts our own videos to our own accounts.", "Knowitball space only (Harry, 28 Nov 2026): when a YouTube upload goes live and public, its link is also posted in the Knowitball Discord's #youtube channel (needs DISCORD_VIDEO_WEBHOOK or DISCORD_BOT_TOKEN in Vercel; without them nothing is posted). Football and Content posts are never posted to Discord."],
     needs: [
       "The database tables and timer: run supabase/migrations/publishing.sql once (with the cron secret pasted in). Without it the page says the tables are missing.",
       "Vercel settings: PUBLISH_TOKEN_KEY, PUBLISH_CRON_SECRET, PUBLISH_AGENT_TOKEN, META_APP_ID, META_APP_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, plus video storage: Mikey's own (PUBLISH_R2_ACCOUNT_ID, PUBLISH_R2_BUCKET, PUBLISH_R2_ACCESS_KEY_ID, PUBLISH_R2_SECRET_ACCESS_KEY, and a CORS rule on the bucket allowing knowitball.co.uk to PUT) or the team's four R2 settings. PUBLISH_OWNER_EMAIL locks the page to its owner. The page lists any that are missing.",
       "Until Google approves our YouTube audit, YouTube keeps every video posted from here private. Instagram must be a Professional account linked to the Facebook Page.",
     ],
-    dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
+    dev: "app/admin/marketing/publish/page.tsx · components/admin/marketing/PublishPanel.tsx · lib/publish/{engine,live,meta,youtube,db,crypto,auth,video,storage,types,discordVideo}.ts · /api/admin/publish{,/[id],/tick,/upload,/accounts,/connect/[platform],/callback/[platform]} · supabase/migrations/publishing.sql · scripts/publish/post.mjs · tests/star/publishEngine.mts",
   },
 
   "/admin/marketing/library": {
@@ -3610,13 +3703,13 @@ export const ADMIN_GUIDES = {
         ["Football / Content / Knowitball", "Switches the whole page. Knowitball is the team's Cloudflare storage and is open to every admin. Football and Content are Mikey's own storage and only he sees them."],
       ] },
       { group: "Videos", items: [
-        ["⬆ Upload a video", "Sends a video from this device straight into storage (not through the site), then opens it so you can fill in its words."],
+        ["⬆ Upload a video", "Sends a video from this device straight into storage (not through the site), saves a small cover picture beside it, then opens it so you can fill in its words."],
         ["Needs details (N)", "Shows only the videos that have no saved name and captions yet."],
         ["Search", "Finds videos by name, series or what they are."],
         ["A video card", "Opens that video below: a player and its words."],
       ] },
       { group: "A video's words", items: [
-        ["Post this", "Opens Publish with this video picked and its title, captions and hashtags already filled in."],
+        ["Post this", "Opens the Post page with this video picked and its title, captions and hashtags already filled in."],
         ["Open the video", "Opens the video in its own tab, so you can save it."],
         ["Copy the Facebook caption", "Copies the Facebook caption with its hashtags, to paste when you post to Facebook by hand."],
         ["Name", "What the video is called in the lists. Needed to save."],
@@ -3648,6 +3741,11 @@ export const ADMIN_GUIDES = {
       { group: "Which accounts", items: [
         ["Football / Content / Knowitball", "Switches the page to that set of accounts' posts and lessons."],
       ] },
+      { group: "Panels", items: [
+        ["Needs attention", "Only appears when something needs a person: a post that failed or partly failed, one stuck posting for over an hour, a YouTube video held as private, or a post over a day old with no views. Each line says why."],
+        ["Views by app", "Bars comparing total views on Instagram, Facebook and YouTube."],
+        ["Top posts", "The five posts with the most views, with each app's share."],
+      ] },
       { group: "Totals and posts", items: [
         ["↻ Refresh numbers", "Asks Instagram, Facebook and YouTube for every recent post's numbers right now (about 20 seconds). Without it the site refreshes them by itself every 3 hours for 30 days."],
         ["Newest first / Most views first", "Sorts the list of posts."],
@@ -3666,6 +3764,54 @@ export const ADMIN_GUIDES = {
     inGame: ["Nowhere. This is for our own marketing videos."],
     needs: ["The Library tables: run supabase/migrations/marketing_library.sql once. Without it the lessons part says the tables are missing; the numbers still work."],
     dev: "app/admin/marketing/results/page.tsx · components/admin/marketing/ResultsPanel.tsx · lib/publish/{library,libdb}.ts · /api/admin/publish?lite=1, /api/admin/publish/tick?fresh=1, /api/admin/marketing/library/lessons",
+  },
+
+  "/admin/marketing/post": {
+    title: "Post",
+    what: "The guided way to post a video: pick it, check the words for each app, choose where it goes and when, send it, then watch every account go live. It uses the same queue and timer as Publish; the words come from the Library.",
+    buttons: [
+      { group: "Which accounts", items: [
+        ["Football / Content / Knowitball", "Switches to that set of accounts and its videos. Starting a switch clears what you were doing."],
+      ] },
+      { group: "1 Video", items: [
+        ["⬆ Upload a video", "Sends a video from this device straight into storage, makes a cover picture, and picks it."],
+        ["Open the Library", "Goes to the Library to add or fix a video's saved words."],
+        ["Search", "Finds videos by name or series."],
+        ["A video card", "Picks that video. It plays in the preview (beside the steps on a computer, under the cards on a phone)."],
+      ] },
+      { group: "2 Words", items: [
+        ["Instagram / Facebook / YouTube / TikTok", "One tab per app, each with its own caption, hashtags and (YouTube and Facebook) title. A tick means that app's caption is filled in. TikTok is copy-only."],
+        ["Title / caption / hashtags", "The words as they will be posted. The counters show characters used and how many hashtags to aim for (Instagram 8 to 10, YouTube 3 to 4, Facebook 3 to 4, TikTok 4 to 5)."],
+        ["Copy caption + hashtags", "Copies that app's caption with its hashtags, for posting by hand."],
+        ["Save these words to the Library", "Saves what is on screen as that video's words, for everyone, so next time they come ready."],
+      ] },
+      { group: "3 Where", items: [
+        ["✓ Posting here / Off", "Switches an app on or off for this post. An app that is not connected shows Connect, which opens Publish to log in."],
+        ["✓ By hand / Off (Facebook by hand)", "Takes Facebook out of the automatic post because an app cannot post to a personal profile. You then get the video and caption to post yourself. Starts on for Football."],
+      ] },
+      { group: "4 When and 5 Send", items: [
+        ["Now / Later", "Now posts within about 5 minutes. Later shows a date and time box."],
+        ["Post now / Schedule post", "Puts the post in the queue."],
+        ["Start again", "Clears everything and goes back to step 1."],
+      ] },
+      { group: "6 Live", items: [
+        ["Each app's status", "Waiting, Processing (Instagram), Live with an open link, or Failed with its reason. The page checks every 10 seconds while the post is on its way."],
+        ["Take it back", "Cancels a post that has not gone out yet. Nothing is posted."],
+        ["Post now", "Posts a scheduled post straight away."],
+        ["Try again", "Retries the apps that failed. Apps that already posted are not posted twice."],
+        ["↻ Check now", "Runs the poster now instead of waiting for the 5-minute timer and re-reads the numbers."],
+        ["Post another video", "Clears the page for the next video."],
+        ["Open the video / Copy the caption / Copy the title", "In the green Facebook box: open the video to save it, then paste the words into Facebook yourself."],
+        ["Copy the TikTok caption", "Copies the TikTok caption to paste into TikTok."],
+      ] },
+    ],
+    saving: [
+      "Nothing is saved until you press Send (the post goes into the queue in the database, table publish_posts) or Save these words to the Library (table marketing_videos).",
+      "Videos and their cover pictures are files in Cloudflare (Mikey's own bucket for Football and Content, the team's bucket for Knowitball).",
+    ],
+    inGame: ["Nowhere. This posts our own marketing videos."],
+    needs: ["At least one connected account for the set you are on (Marketing → Publish: Connect Facebook + Instagram, Connect YouTube), and video storage for that set. The Library tables (supabase/migrations/marketing_library.sql) are needed for saved words."],
+    dev: "app/admin/marketing/post/page.tsx · components/admin/marketing/{PostFlow,VideoThumb,uploadForPublish}.ts(x) · lib/publish/library.ts · /api/admin/publish (GET, POST, ?lite=1), /api/admin/publish/[id] (PATCH), /tick, /play, /cover, /upload (cover_for)",
   },
 
 } satisfies Record<string, AdminGuide>;

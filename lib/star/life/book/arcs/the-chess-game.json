@@ -610,6 +610,18 @@
         ],
         "arc": {
          "end": "unfinished"
+        },
+        "book": {
+         "tag": "never-made-the-move",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"STILL YOUR MOVE. I HAVE LEFT THE BOARD AS IT WAS. NO HURRY. {host.signoff}\""
+         }
         }
        }
       ]
@@ -694,6 +706,18 @@
         ],
         "arc": {
          "end": "unfinished"
+        },
+        "book": {
+         "tag": "never-made-the-move",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "host",
+          "line": "\"STILL YOUR MOVE. I HAVE LEFT THE BOARD AS IT WAS. NO HURRY. {host.signoff}\""
+         }
         }
        }
       ]
