@@ -8783,7 +8783,9 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         };
         handOver(() => { setFinalStats(stats); setPhase("postmatch"); }, 1800);
       } else {
-        handOver(() => loadScenario(false), keeperResultHoldMs());
+        // your goal's celebration plays out before the next chance (it used to be cut off by the short fixed pause)
+        if (celebRef.current) handOverCelebration(() => loadScenario(false));
+        else handOver(() => loadScenario(false), keeperResultHoldMs());
       }
     }
   };

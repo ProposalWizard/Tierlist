@@ -1,4 +1,4 @@
-import { EASE_OUT_S, FOLLOW_BACK, HOLD_AFTER_RESULT_S, MAX_S, SETTLE_S, ShotCam, isShot, type ShotCamBall, type ShotCamIn } from "../../lib/star/style3d/mss/shotCam";
+import { HOLD_AFTER_GOAL_S, NET_IN_S, EASE_OUT_S, FOLLOW_BACK, HOLD_AFTER_RESULT_S, MAX_S, SETTLE_S, ShotCam, isShot, type ShotCamBall, type ShotCamIn } from "../../lib/star/style3d/mss/shotCam";
 import { CX } from "../../lib/star/pitch";
 
 /**
@@ -52,13 +52,29 @@ check(!isShot(ball({ live: false })) && !isShot(null), "a dead ball or no ball i
   tt += 1;
   const p1 = c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.5, vy: -3 }), goalSide: "us" });
   check(!!p1 && p1.w === 1, "the result keeps the camera");
-  tt += HOLD_AFTER_RESULT_S + EASE_OUT_S / 2;
+  tt += HOLD_AFTER_GOAL_S + EASE_OUT_S / 2;
   c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.5, vy: -3 }), goalSide: "us" });
   tt += 0.01;
   const p3 = c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.5, vy: -3 }), goalSide: "us" });
   check(!!p3 && p3.w < 1 && p3.w > 0, `it eases back (weight ${p3?.w.toFixed(2)})`);
   tt += EASE_OUT_S;
   check(c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.5, vy: -3 }), goalSide: "us" }) === null && !c.active, "then it is off");
+}
+// a goal: the camera goes to the net, from the side the ball went in, and holds longer
+{
+  const c = new ShotCam(); let tt = 0;
+  c.update({ t: tt, dt, phase: "flight", ball: ball({ y: 12, x: 36 }), goalSide: null });
+  tt += 0.5; c.update({ t: tt, dt, phase: "flight", ball: ball({ y: 1, x: 36, vy: -20 }), goalSide: null });
+  tt += 0.1; c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" });
+  tt += NET_IN_S + 0.1;
+  const n = c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" });
+  check(!!n && n.shot === "net" && n.pos[0] > 5 && Math.abs(n.pos[2] - 6.5) < 0.05, "after a goal the camera is at the net, on the side the ball went in");
+  tt += HOLD_AFTER_RESULT_S + 0.1;
+  check(!!c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" }) && c.active, "a goal holds longer than a save");
+  tt += HOLD_AFTER_GOAL_S;
+  c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" });
+  tt += EASE_OUT_S + 0.05;
+  check(c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" }) === null, "then it eases back");
 }
 // a stopped ball ends it
 {

@@ -35,7 +35,7 @@ export interface ShotCamPose {
   pos: [number, number, number];
   look: [number, number, number];
   fov: number;
-  shot: "follow";
+  shot: "follow" | "net";
 }
 
 /** A ball faster than this (m/s), on its way to the goal mouth, starts the film. */
@@ -47,6 +47,10 @@ export const FOLLOW_HEIGHT = 3.4;
 export const FOLLOW_CATCH = 3.2;
 /** After the result is up, the camera stays this long (s), then eases back. */
 export const HOLD_AFTER_RESULT_S = 1.5;
+/** A goal holds longer (s): the camera goes to the net and the word and confetti play. */
+export const HOLD_AFTER_GOAL_S = 2.4;
+/** The cut round to the net after a goal eases in over this (s). */
+export const NET_IN_S = 0.3;
 /** Easing back to the match's own camera (s). */
 export const EASE_OUT_S = 0.6;
 /** A ball slower than this (m/s) for SETTLE_S, or coming back out of the box, ends the film. */
@@ -77,10 +81,12 @@ export class ShotCam {
   private cx = 0; private cy = 0; private cz = 0;
   /** The ball's heading, smoothed so a curl bends the view gently. */
   private dx = 0; private dz = -1;
+  private goalAt = -1;
+  private lastBx = 0;
 
   get active(): boolean { return this.on; }
   reset(): void { this.spent = false; this.stop(); }
-  private stop(): void { this.on = false; this.resultAt = -1; this.outAt = -1; this.slowT = 0; }
+  private stop(): void { this.on = false; this.resultAt = -1; this.outAt = -1; this.slowT = 0; this.goalAt = -1; }
 
   update(i: ShotCamIn): ShotCamPose | null {
     const b = i.ball;
@@ -93,15 +99,26 @@ export class ShotCam {
     const age = i.t - this.t0;
     if (!struck || age > MAX_S || (i.phase === "flight" && !b)) { this.stop(); this.spent = struck; return null; }
     if (i.phase === "result" && this.resultAt < 0) this.resultAt = i.t;
+    if (b) this.lastBx = b.x - CX;
+    if (i.phase === "result" && i.goalSide && this.goalAt < 0) this.goalAt = i.t;
     // the ball has stopped, or is coming back out (a save and a rebound): hand back to the match's camera
     if (b && age > 0.5 && this.outAt < 0) {
       this.slowT = Math.hypot(b.vx, b.vy, b.vz) < SETTLED_SPEED ? this.slowT + i.dt : 0;
       if (this.slowT >= SETTLE_S || (b.vy > 2 && b.y > 4)) this.outAt = i.t;
     }
-    if (this.resultAt >= 0 && this.outAt < 0 && i.t - this.resultAt >= HOLD_AFTER_RESULT_S) this.outAt = i.t;
+    if (this.resultAt >= 0 && this.outAt < 0 && i.t - this.resultAt >= (this.goalAt >= 0 ? HOLD_AFTER_GOAL_S : HOLD_AFTER_RESULT_S)) this.outAt = i.t;
     const w = this.outAt >= 0 ? clamp(1 - (i.t - this.outAt) / EASE_OUT_S, 0, 1) : 1;
     if (w <= 0) { this.stop(); this.spent = true; return null; }
     const pose = this.follow(i, b);
+    // a goal: the camera goes to the net, from the side the ball went in, to see the net move and the word
+    if (this.goalAt >= 0) {
+      const m = clamp((i.t - this.goalAt) / NET_IN_S, 0, 1), e = m * m * (3 - 2 * m);
+      const side = this.lastBx >= 0 ? 1 : -1;
+      const net = { pos: [side * 8.5, 2.1, 6.5] as [number, number, number], look: [this.lastBx * 0.5, 1.0, -0.4] as [number, number, number], fov: 46 };
+      for (let k = 0; k < 3; k++) { pose.pos[k] += (net.pos[k] - pose.pos[k]) * e; pose.look[k] += (net.look[k] - pose.look[k]) * e; }
+      pose.fov += (net.fov - pose.fov) * e;
+      if (e >= 1) pose.shot = "net";
+    }
     pose.w = w;
     return pose;
   }
