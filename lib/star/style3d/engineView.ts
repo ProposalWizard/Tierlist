@@ -25,6 +25,8 @@
 import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
+import { mssAny } from "./mss/flags";
+import { createMssFx, type MssFx } from "./mss/fx";
 /** Your celebration on the spot turns back towards the middle of your half (y metres out from the goal line). */
 const HALF_W_CELEB = 30;
 import type { EngineFrame, EngineFrameFigure } from "../engineFrame";
@@ -435,6 +437,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
   const goldSparks: any[] = [];
+  // Mini Soccer Star effects (./mss): built only when a test page turns a switch on; never in the live game
+  let mss: MssFx | null = null;
   for (let i = 0; i < GOLD_POOL; i++) {
     const m = new THREE.SpriteMaterial({ map: goldTex, color: "#ffd75e", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     const s = new THREE.Sprite(m); s.visible = false; s.renderOrder = 5; root.add(s); goldSparks.push(s);
@@ -2140,6 +2144,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (f.ring) { ring.position.set(f.ring.x - CX, 0.02, f.ring.y); ring.scale.setScalar(figNow() * 0.8); }
       placeOrders(f);
       placeGoldTrail(f);
+      if (mssAny() && !mss) mss = createMssFx(THREE, root);
+      mss?.update(f, dt);
       cross.visible = !!f.landing;
       if (f.landing) { cross.position.set(f.landing.x - CX, 0.02, f.landing.y); cross.scale.setScalar(figNow() * 0.6); }
       // the crowd goes up for a goal
@@ -2202,6 +2208,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       numberCache.forEach((t) => t.dispose()); numberCache.clear();
       new Set(smallMaps.values()).forEach((t) => t?.dispose()); smallMaps.clear();
       goldSparks.forEach((s) => s.material.dispose()); goldTex.dispose();
+      mss?.dispose(); mss = null;
       svg.remove();
       camBtn?.remove();
       canvas3d.removeEventListener("webglcontextlost", onLostEv);

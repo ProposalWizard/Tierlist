@@ -1,0 +1,110 @@
+"use client";
+
+/**
+ * MSS TEST AREA (Mikey, 3 Dec 2026).
+ *
+ * Mini Soccer Star's look, tried one piece at a time on the real match: a
+ * swerve trail behind a shot, and a goal moment (glowing posts, a word on the
+ * net, confetti). The real match (EnginePlay, the one engine) plays in the 3D
+ * view; every effect is a switch below, off in the game. The 3D view only
+ * draws what the 2D match hands over (lib/star/style3d/mss/). Nothing is saved.
+ *
+ * This page puts "Match view 3D" on while it is open and puts the phone's own
+ * choice back when you leave.
+ */
+import { useEffect, useMemo, useState } from "react";
+import EnginePlay from "@/components/star/EnginePlay";
+import Match3DLayer from "@/components/star/Match3DLayer";
+import PageGuide from "@/components/admin/PageGuide";
+import { BroadcastPage, Panel, Btn, Pill, Note } from "@/components/admin/broadcast/BroadcastPage";
+import type { Scenario } from "@/lib/star/canvasEngine";
+import { servedChances, type ServedChance } from "@/lib/star/fhr/servedChances";
+import { setVisitSalt } from "@/lib/star/chanceMaker";
+import { setMssFlags } from "@/lib/star/style3d/mss/flags";
+import { MATCH_VIEW_3D_KEY, matchView3d, matchView3dStored, setMatchView3d } from "@/lib/star/matchView3d";
+
+const copy = (sc: Scenario): Scenario => JSON.parse(JSON.stringify(sc));
+const KIND = (k: string) => k.replace(/_/g, " ");
+/** Chances with a shot to take (no penalties and set pieces: they have their own screens). */
+const SHOT_KINDS = (k: string) => !/penalty|free_kick|corner|throw/.test(k);
+
+export default function MssDev() {
+  const [trail, setTrail] = useState(true);
+  const [goal, setGoal] = useState(true);
+  const [pool, setPool] = useState<ServedChance[]>([]);
+  const [kind, setKind] = useState<string>("all");
+  const [at, setAt] = useState(0);
+  const [run, setRun] = useState(0);
+  const [log, setLog] = useState<string[]>([]);
+
+  // The switches are this page's only; leaving clears them.
+  useEffect(() => { setMssFlags({ trail, goal }); }, [trail, goal]);
+  useEffect(() => () => setMssFlags(null), []);
+
+  // 3D on while here, the phone's own choice back after.
+  useEffect(() => {
+    const had = matchView3dStored(), prev = matchView3d();
+    setMatchView3d("on");
+    return () => {
+      setMatchView3d(prev);
+      if (!had) { try { localStorage.removeItem(MATCH_VIEW_3D_KEY); } catch { /* private window */ } }
+    };
+  }, []);
+
+  useEffect(() => {
+    setVisitSalt(0);
+    setPool(servedChances({ count: 160, seed: 29 }).filter((c) => SHOT_KINDS(c.sc.kind)));
+  }, []);
+
+  const kinds = useMemo(() => Array.from(new Set(pool.map((c) => c.sc.kind))), [pool]);
+  const list = useMemo(() => (kind === "all" ? pool : pool.filter((c) => c.sc.kind === kind)), [pool, kind]);
+  const chance = list.length ? list[at % list.length] : null;
+  const openOn = useMemo(() => () => copy((chance ?? pool[0]).sc), [chance, pool]);
+  const key = `${kind}-${at}-${run}`;
+
+  return (
+    <BroadcastPage title="Mini Soccer Star look" sub="Test area: the real match in 3D with the effects from the Mini Soccer Star clips. Off in the game." width={1100}>
+      <PageGuide page="/star-mss-dev" />
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} data-mss-switches>
+        <Pill on={trail} onClick={() => setTrail((v) => !v)}>Swerve trail: {trail ? "On" : "Off"}</Pill>
+        <Pill on={goal} onClick={() => setGoal((v) => !v)}>Goal moment: {goal ? "On" : "Off"}</Pill>
+      </div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+        <Pill on={kind === "all"} onClick={() => { setKind("all"); setAt(0); }}>Every kind</Pill>
+        {kinds.map((k) => <Pill key={k} on={kind === k} onClick={() => { setKind(k); setAt(0); }}>{KIND(k)}</Pill>)}
+      </div>
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-start" }}>
+        <div style={{ width: "min(100%, 390px)" }}>
+          <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+            <Btn main onClick={() => setAt((a) => a + 1)}>Next chance</Btn>
+            <Btn onClick={() => setRun((r) => r + 1)}>↺ Again</Btn>
+          </div>
+          <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 4 }}>
+            {chance ? `#${(at % list.length) + 1} of ${list.length} · ${KIND(chance.sc.kind)}` : "Loading chances…"}
+          </div>
+          {chance && (
+            <Match3DLayer key={`3d-${key}`}>
+              <EnginePlay key={key} seed={11} openOn={openOn}
+                onChanceResolved={(r) => setLog((l) => [`${KIND(r.kind)}: ${r.outcome}`, ...l].slice(0, 10))} />
+            </Match3DLayer>
+          )}
+        </div>
+        <div style={{ flex: "1 1 300px", minWidth: 0, maxWidth: 520 }}>
+          <Panel title="What to look for" note="Play a chance as normal: drag from the ball and let go.">
+            <ol style={{ fontSize: 12, margin: "0 0 0 18px", padding: 0, lineHeight: 1.5 }}>
+              <li><b>Swerve trail:</b> a faint white line behind a fast ball. A curled shot should show a bend in it.</li>
+              <li><b>Goal moment:</b> on a goal, the posts glow, a word sits above the net and confetti falls. The word depends on the shot: Curve Goal, Lob, Screamer, Tap-in, or GOAL.</li>
+              <li>The shadow dot under the ball is already in the game.</li>
+              <li>Turn a switch off to compare with today&apos;s look. Both off is the game as it is.</li>
+            </ol>
+          </Panel>
+          <Panel title="Your last chances">
+            {log.length === 0 ? <Note>None yet.</Note> : (
+              <ol style={{ fontSize: 12, margin: "0 0 0 18px", padding: 0 }}>{log.map((l, i) => <li key={i}>{l}</li>)}</ol>
+            )}
+          </Panel>
+        </div>
+      </div>
+    </BroadcastPage>
+  );
+}

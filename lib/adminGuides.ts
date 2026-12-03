@@ -1205,6 +1205,25 @@ export const ADMIN_GUIDES = {
     inGame: ["Only when \"Live chances\" is on, on that phone (off by default): Settings → Match (admins) or Settings → Updates. In the game the timing comes from your real stats (tired legs count), never this page's sliders."],
     dev: "app/star-live-chances-dev/page.tsx · lib/star/liveChance.ts (plan, ball, swing read; setLiveTest) · components/star/CanvasMatch.tsx (stepLive, liveSwing, liveMiss, startLiveMadeUp) · tests/star/liveChance.mts · scripts/film/live/livecheck.mjs",
   },
+  "/star-mss-dev": {
+    title: "Mini Soccer Star look",
+    what: "The real match in 3D with two effects taken from the Mini Soccer Star clips, one switch each. On this page only; the game is unchanged.",
+    buttons: [
+      { group: "Switches", items: [
+        ["Swerve trail: On / Off", "A faint white line behind a fast ball in the air, so a curl is easy to see."],
+        ["Goal moment: On / Off", "On a goal: the posts glow, a word sits above the net (Curve Goal, Lob, Screamer, Tap-in or GOAL) and confetti falls."],
+      ] },
+      { group: "Play it", items: [
+        ["Every kind / a kind", "Which chances to play. Penalties, free kicks, corners and throw-ins are left out."],
+        ["Next chance", "The next chance the match serves."],
+        ["↺ Again", "The same chance again."],
+        ["Drag, then let go", "Aim from the ball and let go, as in the game."],
+      ] },
+    ],
+    saving: ["Nothing. The switches live on this page only and reset when you leave. This page puts \"Match view 3D\" on while it is open and puts your own choice back when you leave."],
+    inGame: ["Nowhere yet. Both effects are off in the game until the team decides."],
+    dev: "app/star-mss-dev/page.tsx · lib/star/style3d/mss/ (flags.ts the switches, fx.ts the drawing, shotKind.ts the word) · lib/star/style3d/engineView.ts (one hook, off unless a switch is on)",
+  },
   "/star-weather-dev": {
     title: "Weather and pitch",
     what: "Try wind, rain and a bad pitch on the real ball before any of it goes into the game. The real game is unchanged.",
