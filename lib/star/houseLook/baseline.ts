@@ -125,6 +125,13 @@ export const HOUSE_ENV = { kind: "RoomEnvironment", blur: 0.04, from: "the shop 
 
 /** The share of the broadcast colour cube laid on outdoors (the garden's and the street's). */
 export const HOUSE_LUT_AMT = ENHANCE_LUT_AMT;
+/**
+ * How much a strong colour is spared the colour cube (0..1), Medium and High. Seen 3 Dec 2026: under the house
+ * grade a red kit read salmon pink on High (the crossbar's #d62828 shirt measured 250,108,84; Low 238,74,60): the
+ * cube lifts a bright red's green and blue. Only colours with strong chroma (a kit, a cone) are spared; grass,
+ * sky, skin and stone take the full cube as before. The garden and the street (not on the house look) are unchanged.
+ */
+export const HOUSE_LUT_KEEP = 0.85;
 
 /** The finishing numbers for a lighting, read from Look H (never copied here). */
 export function houseGrade(l: Lighting) {

@@ -36,7 +36,8 @@ import { safeCompileAsync } from "../three3d/safeCompile";
 import { gradeSlot } from "../style3d/real/toneGrade";
 import { lookLut } from "../look/params";
 import type { HGrade, HPost } from "../style3d/real/post";
-import { HOUSE_ENV, HOUSE_LUT_AMT, HOUSE_SHADOWS, resolveLook, type Lighting, type OwnLook, type ResolvedLook } from "./baseline";
+import type { BakeSet, BakedLight } from "../look/bakedLight";
+import { HOUSE_ENV, HOUSE_LUT_AMT, HOUSE_LUT_KEEP, HOUSE_SHADOWS, resolveLook, type Lighting, type OwnLook, type ResolvedLook } from "./baseline";
 
 export interface AreaOptions {
   /** The area's name: the governor's memory, the frame meter, the list of looks. */
@@ -64,6 +65,14 @@ export interface AreaOptions {
    * does nothing (the area disposes its own renderer) and `isOwner` is always true.
    */
   renderer?: any;
+  /**
+   * The set's baked light (lib/star/look/bakedLight.ts: corner shade, contact shadow and bounce from a bake made
+   * in Blender), for a place that has one: "shop", "casino". Laid on every lit material, again as models load in.
+   * The bounce follows the area's sun. Default: none.
+   */
+  bake?: BakeSet | null;
+  /** Real antialias samples for the finishing pass (makeHPost): the casino asks for 4 on Medium too. Default: the tier's. */
+  msaa?: number;
 }
 
 export interface Area3d {
@@ -102,9 +111,10 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
   const ownTier: Quality3d = o.quality ?? quality3dTier();
   const tier: Quality3d = o.govern === false ? ownTier : sessionStartTier(ownTier, o.area);
   const prof = TIER_PROFILES[tier];
-  const [{ makeHPost }, { RoomEnvironment }]: any[] = await Promise.all([
+  const [{ makeHPost }, { RoomEnvironment }, bakeMod]: any[] = await Promise.all([
     import("../style3d/real/post"),
     o.env === false ? Promise.resolve({}) : import("three/examples/jsm/environments/RoomEnvironment.js"),
+    o.bake ? import("../look/bakedLight") : Promise.resolve(null),
   ]);
 
   const { renderer, release, isOwner } = o.renderer
@@ -142,10 +152,10 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
   scene.add(hemi, sun, sun.target);
 
   // ── the finishing pass: Look H's own (Low: off inside it, the grade in the tone map) ──
-  const post: HPost = makeHPost(T, renderer, tier);
+  const post: HPost = makeHPost(T, renderer, tier, o.msaa === undefined ? {} : { msaa: o.msaa });
   const grade: HGrade = {
     exposure: look.exposure, bloom: look.bloom, bloomThresh: look.bloomThresh, contrast: look.contrast, sat: look.sat,
-    tint: look.tint, lift: look.lift, vignette: look.vignette, slot: gradeSlot("enhance", look.grade),
+    tint: look.tint, lift: look.lift, vignette: look.vignette, slot: gradeSlot("enhance", look.grade), lutKeep: HOUSE_LUT_KEEP,
   };
   let dead = false;
   // outdoors: the broadcast colour cube, as the garden and the street (Low has it inside its tone map already)
@@ -162,16 +172,28 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
     } });
   }
 
+  // the set's baked light: patched now, its pictures arriving in the background (as style3d/real/enhance.ts)
+  let baked: BakedLight | null = null, frames = 0;
+  if (o.bake && bakeMod) {
+    baked = bakeMod.bakedLightNow(T, o.bake, look.grade === "indoor" ? "indoor" : look.grade);
+    if (baked) { baked.setLight(sun.color, sun.intensity); baked.apply(scene); }
+  }
+
   const note: AreaLookNote = { area: o.area, lighting: o.lighting, tier, changed: look.changed, reason: look.reason };
   NOTES.set(o.area, note);
   if (typeof window !== "undefined") (window as any).__look3d = note;
 
   return {
     area: o.area, renderer, release, isOwner, tier, prof, scene, look, hemi, sun,
-    render(sc, camera) { post.render(sc, camera, grade); },
+    render(sc, camera) {
+      // things built or swapped in after the start (models load in) pick up the baked light too
+      if (baked && (frames++ % 60) === 0) baked.apply(sc);
+      post.render(sc, camera, grade);
+    },
     setPass(mode) { post.setMode(mode); },
     frame(now, cap = prof.fpsCap) { gov?.frame(now, cap); },
     async compile(sc, camera) {
+      if (baked) { baked.setLight(sun.color, sun.intensity); baked.apply(sc); } // everything built so far wears the bake before its shader is built
       const rt = post.sceneTarget();
       const prevT = renderer.getRenderTarget(), tm = renderer.toneMapping;
       if (rt) { renderer.toneMapping = T.NoToneMapping; renderer.setRenderTarget(rt); }
@@ -183,6 +205,7 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
     dispose() {
       dead = true;
       gov?.dispose(); gov = null;
+      baked?.dispose(); baked = null;
       post.dispose();
       envTex?.dispose(); envTex = null;
       if (typeof window !== "undefined" && (window as any).__look3d === note) delete (window as any).__look3d;

@@ -410,3 +410,47 @@ Weak points (seen):
 
 Not moved, and why:
 - The shop, casino, office, signing and cut-scene sets: big files, already on Look H by hand, with light baked in. The cut scenes have their own pass, so they move last.
+
+## 12. Fourth round: the shop and the casino moved; the signing room and the office kept their own look (3 Dec 2026)
+
+The look guard went from 7 on the house look and 22 to move, to 9 on the house look and 17 to move. Two files went onto the own-look list with a reason.
+
+| Area | File | Result | What I saw (stills in `docs/plans/look-moves/`, 390x844 @2x) |
+|---|---|---|---|
+| 3D shop | `lib/star/shop3d/scene.ts` | **Moved.** indoorWarm, no own look | `shop-*`. Same picture. 6% brighter, a touch warmer; the spotlight pools still read. I also tried the shop's old numbers as an own look: almost the same picture, so the plain house look won |
+| Casino | `lib/star/casino3d/scene.ts`, `hRoom.ts` | **Moved.** indoorWarm with an own look: "a dark red gaming room, lit low and warm ... (exposure 1.12)" | `casino-*`. Same picture (2% darker: the weak 0.25 front fill is gone). The key light from high up is now the house look's sun, placed by `hRoom.ts` |
+| Casino horse race | `lib/star/casino3d/games3d.ts` | **Own look (whole file)** | A small daylit track drawn into the big screen's picture, not a place you stand in |
+| Signing room, manager's office | `lib/star/signing3dScene.ts` | **Not moved. Own look (whole file)** | `office-*-house-tried*`. On the house look the toon faces went flat and pale on High and yellow on Low (seen). These are face close-ups, so the old look stays until the house grade handles faces |
+
+What the shop and casino keep of their own: their spotlights, chandeliers and sconces (lamps, not a second sun), their own governor (it now turns the finishing pass light through `area.setPass`, which they could not do before), the casino's room reflections, the shop's photo parquet and the casino's carpet (the house materials were copied FROM these two rooms, so there was nothing to swap).
+
+New in `startArea3d`:
+- `bake: "shop" | "casino"`: the set's baked light (corner shade, bounce), as `enhanceH` did. The bounce follows the area's sun.
+- `msaa`: real antialias samples for the pass (the casino asks for 4 on Medium).
+
+### Red shirts on High (the known issue from round 3): fixed for the house look
+
+Cause (measured): the broadcast colour cube lifts a bright red's green and blue. The cube turns (0.95, 0.30, 0.28) into (1.00, 0.54, 0.50): salmon. Low uses a fitted copy of the cube that does this less.
+
+Fix: `HOUSE_LUT_KEEP = 0.85` in `baseline.ts`. Colours with strong chroma (a kit, a cone) are spared most of the cube on Medium and High. Grass, sky, skin and stone take the full cube as before. Code: `lutKeep` in `style3d/real/post.ts` (0 for everything not on the house look, so the garden, street and stadium are unchanged).
+
+The crossbar's #d62828 shirt, middle of the shirt (measured): before the house look 211,21,31; house look High 250,108,84; now 233,54,44. Low 238,74,60. Re-taken and looked at: crossbar (High, Medium), farewell, ovation, drills. The red is deep again; the grass and sky did not change.
+
+### Cost of one frame (measured on the build machine, draw calls / triangles)
+
+| Area | High before → after | Low before → after |
+|---|---|---|
+| Shop | 70/99k → 70/99k | 70/84k → 70/84k |
+| Shop, wide | 73/135k → 73/135k | – |
+| Casino | 54/118k → 54/118k | 45/45k → 45/45k |
+| Casino, wide | 66/119k → 66/119k | – |
+
+The casino has one directional light fewer. Both already drew through the finishing pass.
+
+### Still weak
+- **Skin under the house grade on Low goes yellow-pale** (seen on the office; a lighter version shows on the crossbar's Low still). The Low tone map has no special case for skin; the High pass does. This is why the signing room did not move. It touches every area on the house look on Low.
+- The stills tool shows the signing scene's held shots without the "room drawn once" backdrop (a still is one frame). The live backdrop path was not tested on the house look, because the area did not move.
+- Nobody has seen the moved shop or casino on a phone.
+
+### Reasoned, not seen
+- The shop and casino governors turning the pass light (`area.setPass`) on a slow phone.

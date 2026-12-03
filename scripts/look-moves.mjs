@@ -32,6 +32,14 @@ const SHOTS = [
   ["drills-two-touch", "/star-life-dev?area=drills&drill=two-touch", 1],
   ["gym", "/star-life-dev?area=gym", 3],
   ["compound", "/star-life-dev?area=compound", 3],
+  ["shop", "/star-life-dev?area=shop", 2],
+  ["shop-wide", "/star-life-dev?area=shop&cam=3.4,2.6,5.2,-1.5,1,-2", 2],
+  ["casino", "/star-life-dev?area=casino", 2],
+  ["casino-wide", "/star-life-dev?area=casino&cam=4,2.6,6,-1,1,-3", 2],
+  ["office", "/star-life-dev?area=office&shot=talk", 1],
+  ["office-reply", "/star-life-dev?area=office&shot=reply", 1],
+  ["signing", "/star-life-dev?area=signing&shot=contract", 1],
+  ["signing-talk", "/star-life-dev?area=signing&shot=talk", 1],
 ];
 // ── the light page: esbuild bundle + a small file server (public/ for the models and pictures) ──
 let server = null;
