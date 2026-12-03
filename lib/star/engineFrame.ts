@@ -226,6 +226,8 @@ export interface EngineFrameObserver {
   strike3d?: boolean;
   /** After the strike, the ball's flight plays at this share of real speed (0..1; the Mini Soccer Star slow flight, test pages only). The physics steps are the same; only the clock is slower. */
   flightRate?: number;
+  /** Your goal is followed by the run to the corner and your celebration even in a single chance (the Mini Soccer Star test page). In the game it only runs in a full match with the celebrations setting on. */
+  celebrate?: boolean;
 }
 
 export const EngineFrameContext = createContext<EngineFrameObserver | null>(null);

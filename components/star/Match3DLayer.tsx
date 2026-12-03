@@ -242,12 +242,13 @@ export default function Match3DLayer({ children, tod = "golden", hold = false }:
   const mf = mssFlags();
   const strike3d = on && status === "ready" && mf.kickScreen;
   const flightRate = on && status === "ready" && mf.flightSlow ? 0.55 : undefined;
+  const celebrate = on && status === "ready" && mf.celebCam;
   const obs = useMemo<EngineFrameObserver>(() => ({
     hide2D: on && status === "ready", attach, onFrame, hold: settingsOpen || hold || curtainOn, chrome,
     warming: on && (status === "idle" || status === "loading"),
-    strike3d, flightRate,
+    strike3d, flightRate, celebrate,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightRate]);
+  }), [on, status, attach, onFrame, settingsOpen, hold, rebuild, curtainOn, strike3d, flightRate, celebrate]);
 
   return (
     <div className="relative" data-career-3d={on ? status : "2d"}>

@@ -8346,7 +8346,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       playNet();
       playCrowdSwell("cheer");
       // Your own goal in a real match: the run to the corner and your celebration.
-      if (!isShootoutKick && !auto && d.goals > 0 && matchModeRef.current && !replayOfRef.current && leoUpdateOn("celebrations")) startCelebration(sc);
+      if (!isShootoutKick && !auto && d.goals > 0 && !replayOfRef.current && ((matchModeRef.current && leoUpdateOn("celebrations")) || frameObsRef.current?.celebrate)) startCelebration(sc);
     } else if (res === "tackled" || res === "blocked") {
       // It says what happened, like a goal or a pass does. Losing the ball used
       // to resolve into a beat of nothing and then the next highlight, so you
