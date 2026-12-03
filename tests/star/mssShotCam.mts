@@ -68,7 +68,7 @@ check(!isShot(ball({ live: false })) && !isShot(null), "a dead ball or no ball i
   tt += 0.1; c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" });
   tt += NET_IN_S + 0.1;
   const n = c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" });
-  check(!!n && n.shot === "net" && n.pos[0] > 5 && Math.abs(n.pos[2] - 6.5) < 0.05, "after a goal the camera is at the net, on the side the ball went in");
+  check(!!n && n.shot === "net" && n.pos[0] > 5 && Math.abs(n.pos[2] - 9) < 0.05, "after a goal the camera is at the net, on the side the ball went in");
   tt += HOLD_AFTER_RESULT_S + 0.1;
   check(!!c.update({ t: tt, dt, phase: "result", ball: ball({ y: -0.4, x: 36, vy: -3 }), goalSide: "us" }) && c.active, "a goal holds longer than a save");
   tt += HOLD_AFTER_GOAL_S;

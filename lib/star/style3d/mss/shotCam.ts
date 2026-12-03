@@ -114,7 +114,7 @@ export class ShotCam {
     if (this.goalAt >= 0) {
       const m = clamp((i.t - this.goalAt) / NET_IN_S, 0, 1), e = m * m * (3 - 2 * m);
       const side = this.lastBx >= 0 ? 1 : -1;
-      const net = { pos: [side * 8.5, 2.1, 6.5] as [number, number, number], look: [this.lastBx * 0.5, 1.0, -0.4] as [number, number, number], fov: 46 };
+      const net = { pos: [side * 10.5, 2.4, 9] as [number, number, number], look: [this.lastBx * 0.4, 1.2, -0.4] as [number, number, number], fov: 50 };
       for (let k = 0; k < 3; k++) { pose.pos[k] += (net.pos[k] - pose.pos[k]) * e; pose.look[k] += (net.look[k] - pose.look[k]) * e; }
       pose.fov += (net.fov - pose.fov) * e;
       if (e >= 1) pose.shot = "net";

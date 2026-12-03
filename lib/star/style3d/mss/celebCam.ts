@@ -2,8 +2,8 @@
  * MSS CELEBRATION CLOSE-UP (Mikey, 3 Dec 2026).
  *
  * Seen in the Mini Soccer Star clips: after a goal the camera comes in on the
- * scorer for his celebration. Here the match camera is moved in on his head
- * along its own line of sight, so he is seen from the side the celebration
+ * scorer for his celebration. Here a level camera stands on the match camera's
+ * side of him, so he is seen from the side the celebration
  * clips were made to be watched from (the name on the shirt faces the match
  * camera). It eases in, holds while the celebration lasts, and eases out.
  *
@@ -28,10 +28,10 @@ export interface CelebPose {
 }
 
 /** How far from his head the close-up stands (m). */
-export const CELEB_DISTANCE = 3.4;
+export const CELEB_DISTANCE = 4.6;
 export const CELEB_IN_S = 0.5;
 export const CELEB_OUT_S = 0.5;
-export const CELEB_FOV = 34;
+export const CELEB_FOV = 38;
 
 const ease = (u: number) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
 
@@ -55,14 +55,16 @@ export class CelebCam {
     if (this.outAt >= 0 && i.t - this.outAt >= CELEB_OUT_S) { this.reset(); return null; }
     this.lastW = w;
     const h = i.head ?? this.lastHead;
-    // along the camera's own line of sight to his head, CELEB_DISTANCE away (never further out than it already is)
-    const dx = i.cam[0] - h[0], dy = i.cam[1] - h[1], dz = i.cam[2] - h[2];
-    const d = Math.hypot(dx, dy, dz) || 1;
-    const dist = Math.min(d, CELEB_DISTANCE);
+    // on the match camera's own side of him (so the shirt faces it), but LOW: a level camera, not one looking down
+    // on his head. CELEB_DISTANCE out along the ground, a little above his head, looking at his chest.
+    let hx = i.cam[0] - h[0], hz = i.cam[2] - h[2];
+    const hl = Math.hypot(hx, hz);
+    if (hl < 0.01) { hx = 0; hz = 1; } else { hx /= hl; hz /= hl; }
+    const dist = CELEB_DISTANCE;
     return {
       w,
-      pos: [h[0] + (dx / d) * dist, Math.max(0.6, h[1] + (dy / d) * dist), h[2] + (dz / d) * dist],
-      look: [h[0], h[1] - 0.12, h[2]],
+      pos: [h[0] + hx * dist, h[1] + 0.25, h[2] + hz * dist],
+      look: [h[0], h[1] - 0.45, h[2]],
       fov: CELEB_FOV,
     };
   }

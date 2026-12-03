@@ -105,7 +105,7 @@ export function createMssFx(THREE: any, root: any): MssFx {
     word = new THREE.Sprite(mat); word.renderOrder = 9; group.add(word);
     const gx = b ? Math.max(-2.6, Math.min(2.6, b.x - CX)) : 0;
     group.position.set(0, 0, goalZ);
-    word.position.set(gx * 0.4, GOAL_H + 1.25, 0);
+    word.position.set(gx * 0.4, GOAL_H + 1.0, 0);
     for (const c of conf) {
       c.s.position.set((Math.random() - 0.5) * GOAL_W, GOAL_H + 0.3, (Math.random() - 0.5) * 0.8);
       c.vx = (Math.random() - 0.5) * 5; c.vy = 3.5 + Math.random() * 4.5; c.vz = (Math.random() - 0.5) * 3;
@@ -159,7 +159,7 @@ export function createMssFx(THREE: any, root: any): MssFx {
         if (word) {
           const pop = t < 0.35 ? 1.2 * Math.sin((t / 0.35) * Math.PI * 0.5) : 1.2 - 0.2 * Math.min(1, (t - 0.35) / 0.25);
           const sc = Math.max(0.01, pop);
-          word.scale.set(5.2 * sc, 1.62 * sc, 1);
+          word.scale.set(3.9 * sc, 1.22 * sc, 1);
           word.material.opacity = k > 0.8 ? Math.max(0, 1 - (k - 0.8) / 0.2) : 1;
         }
         for (const c of conf) {
