@@ -15,6 +15,7 @@
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const args = process.argv.slice(2);
 const file = args[0];
@@ -42,11 +43,25 @@ async function api(method, path, body) {
   throw new Error(`${method} ${path}: rate limited too many times`);
 }
 
+// Put one picture on a message that is already there (replaces any older picture).
+function attach(id, path, content) {
+  const payload = JSON.stringify({ content, attachments: [{ id: 0, filename: "picture.jpg" }] });
+  const out = execFileSync("curl", ["-sS", "-X", "PATCH", `${API}/channels/${CHANNEL}/messages/${id}`, "-H", `Authorization: Bot ${TOKEN}`,
+    "-H", "User-Agent: KnowitballHelper (https://knowitball.co.uk, 1.0)", "--form-string", `payload_json=${payload}`, "-F", `files[0]=@${path};filename=picture.jpg;type=image/jpeg`, "-w", "\n%{http_code}"], { encoding: "utf8" });
+  const status = Number(out.slice(out.lastIndexOf("\n") + 1));
+  if (status === 429) { execFileSync("sleep", ["2"]); return attach(id, path, content); }
+  if (status < 200 || status >= 300) throw new Error(`picture on ${id} → ${status} ${out.slice(0, 200)}`);
+}
+
 const STATE = { in: "🟢 in the game", half: "🟡 half built", off: "🔴 switched off", plan: "⚪ not built", unknown: "❔ not checked" };
 const itemText = (it) => {
   const lines = [`**${it.id} · ${it.name}**  ${STATE[it.state] ?? it.state ?? ""}`.trim()];
   if (it.what) lines.push(it.what);
   if (it.check) lines.push(`> Look at: ${it.check}`);
+  if (it.said) lines.push(`🗣️ **Said:** ${it.said}`);
+  if (it.good) lines.push(`👍 **Good:** ${it.good}`);
+  if (it.bad) lines.push(`👎 **Bad:** ${it.bad}`);
+  if (it.first) lines.push(`➡️ **First step:** ${it.first}`);
   return lines.join("\n").slice(0, 1900);
 };
 const groupText = (g) => [`# ${g.key} · ${g.title}`, g.note ?? "", `${g.items.length} items`].filter(Boolean).join("\n").slice(0, 1900);
@@ -55,19 +70,25 @@ const jobs = [];
 if (list.intro) jobs.push({ key: "intro", content: list.intro.slice(0, 1900), pin: true });
 for (const g of list.groups) {
   jobs.push({ key: `group:${g.key}`, content: groupText(g) });
-  for (const it of g.items) jobs.push({ key: `item:${it.id}`, content: itemText(it) });
+  for (const it of g.items) jobs.push({ key: `item:${it.id}`, content: itemText(it), image: it.image ? file.replace(/[^/]*$/, "") + it.image : undefined });
 }
 console.log(`${jobs.length} messages (${list.groups.length} groups, ${list.groups.reduce((n, g) => n + g.items.length, 0)} items)${APPLY ? "" : "  — LOOK ONLY, add --apply"}`);
 
 let made = 0, edited = 0, same = 0;
 for (const j of jobs) {
   const was = posted[j.key];
-  if (was && was.content === j.content) { same++; continue; }
+  const sum = j.image ? createHash("sha1").update(readFileSync(j.image)).digest("hex") : undefined;
+  if (was && was.content === j.content && was.image === sum) { same++; continue; }
   if (!APPLY) { console.log(was ? "would edit" : "would post", j.key); continue; }
-  if (was) { await api("PATCH", `/channels/${CHANNEL}/messages/${was.id}`, { content: j.content }); posted[j.key] = { id: was.id, content: j.content }; edited++; }
+  if (was) {
+    if (sum && was.image !== sum) attach(was.id, j.image, j.content);
+    else await api("PATCH", `/channels/${CHANNEL}/messages/${was.id}`, { content: j.content });
+    posted[j.key] = { id: was.id, content: j.content, image: sum }; edited++;
+  }
   else {
     const m = await api("POST", `/channels/${CHANNEL}/messages`, { content: j.content, flags: 4096, allowed_mentions: { parse: [] } });
-    posted[j.key] = { id: m.id, content: j.content }; made++;
+    if (sum) attach(m.id, j.image, j.content);
+    posted[j.key] = { id: m.id, content: j.content, image: sum }; made++;
     if (j.pin) await api("PUT", `/channels/${CHANNEL}/pins/${m.id}`).catch(() => {});
   }
   writeFileSync(postedFile, JSON.stringify(posted, null, 1));
