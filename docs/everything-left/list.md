@@ -1,5 +1,5 @@
 # ✅ Everything Left
-Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **399 items in 24 groups.** Made on 3 Dec 2026 from a full read of the game's code.
+Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **470 items in 25 groups.** Made on 3 Dec 2026 from a full read of the game's code.
 
 **How to use it**
 • One message per item. Go top to bottom.
@@ -12,7 +12,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
 
 **Groups**
-A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31) · Y Paths: how the screens join up (25)
+A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31) · Y Paths: how the screens join up (25) · Z Found on the second pass (71)
 
 ## A · Before anything shows (4)
 What decides whether a player gets in at all.
@@ -864,7 +864,7 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Good: Drills use the real match, so a change to the match reaches training too. The level grid lights up with stars you have won.
   - Bad: Likely: 30 levels a skill is a lot, and many may feel the same. No note checks them one by one.
   - First step: Play levels 1, 10, 20 and 30 of one skill. Say if they feel different.
-- [ ] 🟡 **N17 Relations page.** Boss, team and fans bars, the week, Rest, and three small games. Mikey reviewed it on 5 Oct; the three small games have not been looked at since. *Look at: Play the three small games.*
+- [ ] 🟡 **N17 Relations page.** Boss, team and fans bars, the week, Rest, and six small games (three with the boss). Mikey reviewed it on 5 Oct; the games have not been looked at since. *Look at: Play the six games.*
   - Said: Roadmap: "BUILT 4 Oct 2026, waiting for Mikey's review." Mikey, 5 Oct 2026: "your happiness should be determined by your relationships… those become an average".
   - Good: Mikey reviewed it on 5 Oct and changes were made: the manager's penalties game, a harder signing session, each game costs energy.
   - Bad: The list still says it waits on Mikey's review, though one happened on 5 Oct. The three games have not been looked at since.
@@ -894,7 +894,7 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Good: The 3D shop is an extra button, as Harry asked (2 Oct 2026: "Don't replace the current store area with the new 3D one").
   - Bad: The new pictures have not been started: 155 shop levels need one style. Prices were set before sponsor pay changed.
   - First step: Pick the picture style from three sample items. Then check prices against a season's pay.
-- [ ] 🟢 **N23 Store.** Daily specials, run-ups, accessories, boosts and Coins. *Look at: What is worth buying?*
+- [ ] 🟢 **N23 Store.** Tabs: Daily, Animations, Accessories, Boots (with a 'future update' banner), Coins. *Look at: What is worth buying?*
   - Said: Harry, 28 Sep 2026: "add store aswell". Harry, v0.23.1: "redo the whole store with all the new Blender stuff".
   - Good: The Store uses the same rules as its test page. Its pictures are 3D renders. Mikey picked its new look on 1 Dec 2026.
   - Bad: Likely: nobody has checked which items are worth their price. Some celebrations only show with Leo's update on.
@@ -904,7 +904,7 @@ Each page needs its own look. They share one bar and one style, so judge that ac
   - Good: A reward can sit on any level from 1 to 100, and the team can place them without a builder.
   - Bad: The rewards for each level are still not decided (roadmap item 5). A 28 Nov plan adds story stops but is not built.
   - First step: Open the rewards page and fill in levels 1 to 20 first. Check the big one at every tenth level.
-- [ ] 🟢 **N25 Casino.** Slots, cards, horse racing, buying a horse, bets, a scandal that can ban you, and a 3D casino. Web only. *Look at: Is gambling right for our audience and the app stores?*
+- [ ] 🟢 **N25 Casino.** Blackjack, roulette, slots, horse racing, buying a horse, bets on competitions, Goalie Mode, a scandal that can ban you, and a 3D casino. Web only. Results are rolled on the phone because the server side's table is not created. *Look at: Is gambling right for our audience and the app stores?*
   - Said: Harry, 8 Oct 2026: "I'm really not certain about moving casino to server for now". Mikey, 11 Oct 2026, on scandals: "25% is a good cap". Brain: the phone app has no casino (FACT-UI-019).
   - Good: The phone app already leaves the casino out. A scandal can cost a fine, the armband and a ban, so gambling has a price.
   - Bad: The audience is 16 to 30 (FACT-KIB-002, Harry to confirm). Results are rolled on the device, so cheating is possible.
@@ -1314,7 +1314,7 @@ How it works: every 3D place is its own scene with one shared set of people, one
   - Good: Four games at real tables, reached by a door in the garden. A flat version covers weak phones.
   - Bad: Money stays on the device, so it is not protected by the server. Hidden in the app build.
   - First step: Take the casino decision (N25) first. This item follows it.
-- [ ] 🟢 **T11 3D training drills.** Two Touch, Free Roam, Headers & Volleys, Wembley, Pace Sprint, Crossbar Challenge. From the garden's training gate. They use their own physics. *Look at: Play each. Which stay?*
+- [ ] 🟢 **T11 3D training drills.** Crossbar Challenge, Two Touch, Free Roam, Wembley, Pace Sprint, from the garden's training gate. Headers & Volleys is hidden. Crossbar uses the real match engine; the others have their own physics. *Look at: Play each. Which stay?*
   - Said: RUL-3D-001: fully 3D games keep their own physics. Harry, 20 Oct 2026: "Keepers in the 3D minigames are overpowered", so keepers now save about 1 in 3.
   - Good: Six drills from the garden gate. Keeper saves were measured and tuned, with a test. Moves blend without pops.
   - Bad: They play by different rules to the real match, so skill here may not match skill there. Six may be too many.
@@ -1439,7 +1439,7 @@ How it works: every 3D place is its own scene with one shared set of people, one
   - Good: The Scene Editor sets camera and light for every 3D place, with Approve and Commit to game. The old Art styles page was removed.
   - Bad: Two cards are ideas only. Signing and office still say "Prototype" there, so labels are stale.
   - First step: Say build or drop for each of the two idea cards.
-- [ ] ❔ **T36 Fifty-nine test pages.** 59 /star-…-dev test pages exist (counted). Not all were opened. *Look at: List them and delete the dead ones.*
+- [ ] ❔ **T36 Test pages.** 59 test folders holding 72 pages (counted). Not all were opened. *Look at: List them and delete the dead ones.*
   - Said: RUL-UI-002: unfinished work lives on a test page, not behind a switch in the real game. So test pages pile up by design.
   - Good: Every page has the eye button that explains it. We counted 59 folders with that name pattern.
   - Bad: Not all were opened, so some may be dead or broken. The count (59 or 60) is not settled.
@@ -1578,7 +1578,7 @@ How you grow from day one to retirement. Read from the rules in the code, not fr
   - Good: The rule is clear and in one place. The 15 appearances count at this club only, so a new signing cannot get the armband on day one.
   - Bad: It also needs a good overall. Bars move slowly since the 4 Oct relationships change, so 78 with the team may take very long. Not measured.
   - First step: Check in a test career which season the armband first arrives.
-- [ ] 🟡 **U27 International call-ups.** Four breaks a season, a chance-based pick. *Look at: Same as O10.*
+- [ ] 🟡 **U27 International call-ups.** Four breaks a season. The pick follows a national manager's opinion bar (squad from 34, starter from 55), with a chance roll only near the line. *Look at: Same as O10.*
   - Said: Mikey's roadmap, item 8: "A huge job: it was never properly added. Call-ups and caps exist; nothing else."
   - Good: A first slice is built: four breaks a season on real dates, and the national manager picks a squad each time. Every nation has its real kit.
   - Bad: Likely: what happens after a call-up is still thin. The roadmap calls the whole international career a huge job near the end of the base game.
@@ -1617,7 +1617,7 @@ Do these as groups, not page by page.
   - Good: Every screen has a tour and each locked tab says why it is locked. 'Later' was added after Harry found a tour trapped the Home screen.
   - Bad: 'Tour shown once' is one of Leo's bug fixes, still off for players. Many tours means many words nobody has read end to end.
   - First step: Start a new career and read every tour once. Cut any line you skipped.
-- [ ] 🔴 **V5 Leo's update switch.** 19 features and 21 bug fixes that are off for every player by default: celebrations, goal videos, season video, awards night, weather, commentary voice, football Twitter and more. The fixes include coming back where you were after a refresh. *Look at: Biggest single decision: go through all 19 and switch each on or bin it.*
+- [ ] 🔴 **V5 Leo's update switch.** 18 features plus one 'bug fixes' part holding 21 fixes, all off for every player by default: celebrations, goal videos, season video, awards night, weather, commentary voice, football Twitter and more. Each is its own item in group Z. *Look at: Biggest single decision: go through all 19 and switch each on or bin it.*
   - Said: Leo, 24 Oct 2026: "merge it all but for now on a leo 24th october update thing hidden away" and "i wanna try the stuff out now without affecting game".
   - Good: Each part has its own switch, so each can be judged alone. With the switch off the game is exactly as before. The setting follows your account since 30 Oct 2026.
   - Bad: Six weeks of work no player has seen. The 21 bug fixes are one all-or-nothing part, mixed in with new features. The list has 18 features plus that fixes part.
@@ -1746,7 +1746,7 @@ The rest of the site, the app, and the things players never see.
   - Good: One tool posts to Instagram, Facebook and YouTube now or at a set time, and reads views, likes and comments.
   - Bad: TikTok is not in it, yet the audience note names TikTok first (FACT-KIB-002). Facebook is still by hand on a profile.
   - First step: List which accounts are connected today. Then check where the Google approval stands.
-- [ ] ❔ **W22 Admin pages.** About 25 admin pages. Not every one was opened. *Look at: Open each and delete the dead ones.*
+- [ ] ❔ **W22 Admin pages.** 40 admin page files across about 31 areas. Not every one was opened. *Look at: Open each and delete the dead ones.*
   - Said: Harry, 21 Oct 2026: "have ALL admin pages been updated with any updates needed also?" The audit that followed says not every page was opened.
   - Good: One list holds every admin page with an owner. Every page has the eye button that explains each button.
   - Bad: No full pass has been done. Likely: some pages are dead. Dozens of test pages also exist beside the admin ones.
@@ -1880,3 +1880,78 @@ The game has 79 screens. This group is the routes between them, read from the co
 - [ ] 🟢 **Y23 The Star Pass has its own bottom bar.** The Star Pass opens from the rating on the top bar. It holds the Locker and reward claims, and its own copy of the bottom bar that closes it first, then moves. *Look at: Feel right?*
 - [ ] 🟢 **Y24 Pop-up order on Home.** One at a time, in this order: pointer tours, breaking news, set-piece chat, unlocks, story beats, new-move guide, league shortcut question, achievements, energy back, lock note, new star rating, manager news, captain moment, Player of the Month. *Look at: Right order? Can a player get six in a row?*
 - [ ] ❔ **Y25 The old look is not mapped.** The frozen Old UI is a separate page with its own routes. It was not read for this map. *Look at: Decide V6 first; map it only if it stays.*
+
+## Z · Found on the second pass (71)
+A hunt through every file found these: things the first list missed, and broad items split into their parts. Each says which group it goes with.
+
+- [ ] 🟢 **Z1 Lunch at the training ground.** Goes with N. A card on the Training page from 12:30. One plate a day (protein, pasta, balanced, treat, skip) with small energy, mood or gym effects. You can sit with a real team-mate. *Look at: Worth it, or noise?*
+- [ ] 🟢 **Z2 The career clock and mood.** Goes with N. The game has a clock: day and minute, sleep to 07:00, 'time to leave' two and a half hours before kick-off. Mood runs from -10 to +10. House things give at most +3 energy and +3 mood a day. *Look at: Does a player understand the clock? What does mood do?*
+- [ ] 🟢 **Z3 Playstyle buttons in the match.** Goes with L. Three buttons (Defensive, Balanced, Attacking) set how your side plays. *Look at: Do they change anything you can feel?*
+- [ ] 🟢 **Z4 Commentary speed and mute.** Goes with L. Speed up to 8x and a mute button, remembered between matches. *Look at: Is 8x too fast to follow?*
+- [ ] 🟢 **Z5 Match feel.** Goes with L. Impact, a tiny freeze on contact, sounds and keeper dives. New by default, with a Settings row. *Look at: Decide and remove the row.*
+- [ ] 🟡 **Z6 Full highlights switch and 'Real moments'.** Goes with L. The highlights rebuild is on by default with a Settings row. Its 'Real moments' part (real match positions) is off. *Look at: Turn Real moments on? Remove the row?*
+- [ ] 🟢 **Z7 Three gameplay rows already on New.** Goes with L38. Keepers, Hitboxes and jumping (Leo), Keeper realism (Leo) default to New but still have a row. *Look at: Remove the rows.*
+- [ ] 🟢 **Z8 Settings → Your look.** Goes with F. Change your 3D player's head, build, skin and hair colour after set-up. *Look at: Try every option.*
+- [ ] 🟢 **Z9 Settings → run-up pickers.** Goes with U. Choose which owned penalty run-up and free-kick run-up you use. *Look at: Easy to find?*
+- [ ] 🟢 **Z10 Settings: every row.** Goes with N27. Full screen, sound, music, vibration, skip the line-up, transition clips, player names, 3D quality and texture pack, UI Old/New, UI look Glass/Pitch, camera zoom and height, saves and backups, move my saves, data credits, help, plus the gameplay rows. *Look at: Keep or remove, row by row.*
+- [ ] 🟢 **Z11 Kickabout.** Goes with N. A phone app that serves endless chances on the real engine, with no reward. *Look at: Give it a reward or a score?*
+- [ ] 🟡 **Z12 Partner slot on Relations.** Goes with N17. Always blacked out: 'Gifts keep a partner happy. You have none yet.' Nothing in the game ever gives you a partner. *Look at: Build partners or remove the slot.*
+- [ ] 🟢 **Z13 National manager's opinion bar.** Goes with O10. Call-ups are not just chance. A bar from 0 to 100 on Relations: squad from 34, starter from 55. It moves after every club match. *Look at: Are 34 and 55 right?*
+- [ ] 🟢 **Z14 Black market and lawyers.** Goes with N22 and N26. Boots banned by a rule-book vote can only be bought on the black market. You can pay lawyers to lower the chance of being caught. *Look at: Right tone for our audience?*
+- [ ] 🟡 **Z15 Owner: the pieces inside it.** Goes with N26. Bribery, forcing a club into another league, new competitions (a breakaway league or cup), custom clubs voted in, club facilities, buying and selling players, your own club's line-up, and becoming President. *Look at: Go through each when the Owner rebuild starts.*
+- [ ] 🟢 **Z16 The Showroom and 'For You' feed.** Goes with N22. Home's swipe right opens a Showroom with a scrolling item feed that includes goal-clip adverts. It is a different shop from the menu shop. *Look at: Two shops: keep both?*
+- [ ] 🟢 **Z17 Shop categories.** Goes with N22. Cans, Boots, Drip, Gadgets, Cars, Homes, Holiday. *Look at: Open each.*
+- [ ] 🟡 **Z18 Store tabs.** Goes with N23. Daily, Animations, Accessories, Boots (with a 'future update' banner), Coins. Boost items exist but have no tab. *Look at: Finish the Boots tab or hide it.*
+- [ ] 🟢 **Z19 Casino: each game.** Goes with N25. Blackjack, Roulette, Slots, Horse racing (bet, or race your own horse with weekly upkeep), bets on real competitions, Goalie Mode, and scandals. *Look at: Play each.*
+- [ ] 🟢 **Z20 Share card and Compare with a friend.** Goes with R7. A career picture to share, a career code and link, two careers side by side, and a public page for a career. *Look at: Good enough to post? Big for marketing.*
+- [ ] 🟢 **Z21 First-person eye button.** Goes with T. Every walk-around 3D place switches between third and first person. *Look at: Try in each place.*
+- [ ] 🟢 **Z22 Your player on Home.** Goes with J1. Drag to spin him, tap him to celebrate. He blinks and looks around. *Look at: Feel.*
+- [ ] 🟡 **Z23 Star Pass special rewards.** Goes with U8. A golden run-up trail, a falling-leaf free kick, signature boots with your name or number. Built, waiting on the reward levels. *Look at: Place them on levels.*
+- [ ] 🟢 **Z24 Reward reveal: 'Use now or later'.** Goes with U8. A claimed reward is shown big, then asks Use now or Later. *Look at: Feel.*
+- [ ] 🟢 **Z25 Keepie-uppies on loading screens.** Goes with V3. A tap-timing game over stills of the place that is loading. *Look at: Fun or in the way?*
+- [ ] 🟢 **Z26 Loading screens: every one.** Goes with V3. Opening (3 kinds), match (3 programmes and the tunnel), garden and compound (day, sunset, night, rain), house, shop, casino, gym, street (2 each), training (3 boards), awards (2), drive (2). *Look at: Look at all of them on the test page.*
+- [ ] 🟢 **Z27 Star Man.** Goes with M. A per-match award for a rating of 8.5 or more, or two goals. It has an achievement and moves the relationship bars. *Look at: Right bar?*
+- [ ] 🟢 **Z28 Rivalries and derbies.** Goes with O. A club-by-club rivalry table. It feeds the feed, feats, other clubs' transfers, and 'a rival for your place' as a reason for being dropped. *Look at: Are the rivalries right? Does a derby feel different?*
+- [ ] 🟢 **Z29 What the game calls you.** Goes with U. Titles from awards, the armband and your number, shown on Stats and League. *Look at: Read them.*
+- [ ] 🟢 **Z30 Manager-office moments, each one.** Goes with T2. Contract talks (for form or for a star rating), a new manager, the armband, dropped to the bench (5 reasons: injury, energy, rival, boss, form), and the office talk. Each has a plain card when 3D is off. *Look at: Watch all nine.*
+- [ ] 🟢 **Z31 Relationship games, each one.** Goes with N17. Boss: penalties, office talk, extra session. Team: woodwork challenge. Fans: signing session. Sponsors: shoot an advert (five takes, three good). *Look at: Play all six.*
+- [ ] 🔴 **Z32 Day off.** Goes with N17. A 'your happiness' game. Test page only; Relations has no row for it. *Look at: Add or delete.*
+- [ ] 🟢 **Z33 2D training drills, each one.** Goes with N16. The Gauntlet (pace, the first-person duel), Long Range (power), Through the Gate (technique), Pick the Pass (vision, real match positions), Over the Wall (free kick). Head & Volley is hidden. *Look at: Play each at level 1, 15 and 30.*
+- [ ] 🟡 **Z34 Gym: each exercise and its stats.** Goes with T12. 13 mini-games (bench, treadmill, bag, pull-up, squat, push-up, plank, nordic, copenhagen, box jump, ladder, landing). Four gym stats: Strength, Cardio, Focus, Resilience. None affect your career. *Look at: Decide the effect first.*
+- [ ] 🟢 **Z35 Trial-day events, each one.** Goes with G9. Eleven: Keeper's on fire, Gives nothing away, One more in the wall, Pushed further out, They're rapid, An extra body, No time on it, Busy in there, Nothing in it, Somebody's watching, Three deep on the touchline. *Look at: See each once.*
+- [ ] 🟢 **Z36 Achievements: the full list.** Goes with N6. 67 in 10 groups: Getting started 6, Goals 11, How it went in 8, Making goals 4, Big days 6, Awards 7, Trophies 13, Your country 6, The long career 10, Life 6. *Look at: Read all 67.*
+- [ ] 🟢 **Z37 Records: the full list.** Goes with N3. 10 real Premier League and England records and 12 Hall of Fame records. *Look at: Read all 22.*
+- [ ] 🟢 **Z38 Awards: the full list.** Goes with P4. Golden Boot, Assist King, Golden Glove, Player and Young Player of the Season, Team of the Season, Player of the Month, Star Man, Golden Ball top 10. Goal of the Month and Season are behind Leo's switch. *Look at: Any missing?*
+- [ ] 🟢 **Z39 The feed: what it is made of.** Goes with N11. 16 kinds of post picture, 13 kinds of account (clubs, papers, pundits, fans, memes), trending, replies and quotes, a news cycle, and six video edit styles. *Look at: Scroll a full season's feed.*
+- [ ] 🔴 **Z40 Life stories: the size of it.** Goes with N19. 276 stories, 80 events and 14 chats are written. Plus forced moments, a tone dial, a people page, memories, key items, a story tree, a ringing phone, video calls and 14 story games. All off. *Look at: The biggest unused piece of work in the game. Decide.*
+- [ ] 🔴 **Z41 The 22 dilemmas by name.** Goes with N19. Team Night Out, Media Interview, Charity Appearance, Gaffer Wants a Word, Sponsor Photoshoot, Suspicious Offer, Extra Training, Fan Meet, Your Agent Rings, Dinner Plans, Financial Advisor, Hospital Visit Request and ten more. *Look at: Fold into life stories or delete.*
+- [ ] 🟢 **Z42 A second frozen look from 1 Dec.** Goes with V6. Old copies of Stats, Contract, Achievements, Shop, Training and Store. Switched back in code only, not in Settings. *Look at: Delete at launch?*
+- [ ] 🟢 **Z43 Developer tools for testers.** Goes with D11. Dev career, money, squad, skip season and refresh photos. Any save they touch is marked as a tester save. *Look at: Make sure players cannot reach them.*
+- [ ] 🟡 **Z44 In-game bug report.** Goes with W. The only report form is in the site footer, which is hidden in the game. So a player in the game may have no way to report a bug. *Look at: Add a report button to Settings.*
+- [ ] 🔴 **Z45 Files nothing opens.** Goes with V8. A cup's own screen, the old title screen, the old match-day screen, a 'My stuff' card, a newspaper front page, a trophy level badge, an old memory-card game, an old retirement screen. *Look at: Delete or use each.*
+- [ ] 🟢 **Z46 Legacy trial for old saves.** Goes with G. Old saves use five older stages: penalties, free kicks, dribbling, vision, five-a-side. *Look at: Still needed?*
+- [ ] 🔴 **Z47 Ask to play in another position.** Goes with K. Test page only. *Look at: Wanted?*
+- [ ] 🔴 **Z48 Daily real goal and real-goal paths.** Goes with L. One real goal a day for everyone, plus level paths. Test page only. *Look at: Could be a daily hook. Wanted?*
+- [ ] 🔴 **Z49 Dead setting: post-match reactions.** Goes with V. A preference exists but nothing sets it, so it is always on. *Look at: Delete.*
+- [ ] 🟢 **Z50 Team tools not on the list.** Goes with W. Live share (a phone streams its screen to a chat), the playtest recordings store, the morning limits post, the line-up editor, the Social studio, custom clubs. *Look at: Nothing to do unless one is broken.*
+- [ ] ❔ **Z51 Admin pages: 40, not 25.** Goes with W22. 40 admin page files across about 31 areas. *Look at: Open each and delete the dead ones.*
+- [ ] ❔ **Z52 Test pages: 72 routes.** Goes with T36. 59 test folders hold 72 pages, plus the media lab and 5 others. *Look at: List and delete the dead ones.*
+- [ ] 🔴 **Z53 Leo's switch: goal celebrations.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z54 Leo's switch: big moments.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z55 Leo's switch: faster feed.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z56 Leo's switch: goal video straight away.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z57 Leo's switch: Goal of the Month.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z58 Leo's switch: season video.** Goes with V5 and P2. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z59 Leo's switch: goals gallery.** Goes with V5 and N1. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z60 Leo's switch: 3D awards night.** Goes with V5 and P4. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z61 Leo's switch: smooth goals.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z62 Leo's switch: weather.** Goes with V5 and L1. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z63 Leo's switch: keeper catches.** Goes with V5 and L37. Off. Has a look picker. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z64 Leo's switch: commentary voice.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z65 Leo's switch: football Twitter.** Goes with V5 and N11. Off. Adds 50+ made-up accounts. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z66 Leo's switch: better videos.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z67 Leo's switch: cold edits.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z68 Leo's switch: different commentators.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z69 Leo's switch: 2D or 3D videos.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z70 Leo's switch: season end.** Goes with V5. Off. *Look at: On for everyone, or bin?*
+- [ ] 🔴 **Z71 Leo's switch: the 21 bug fixes.** Goes with V5. One part, all or nothing. Includes: refresh comes back where you were, the transfer signing survives a reload, no sack straight after promotion, right years on Hall of Fame and Stats, the tour finishes once, the set-up step counter, goal recordings run to the end. Counted from the code; no file names them. *Look at: Recommended first: switch this part on for everyone after a week of testing.*

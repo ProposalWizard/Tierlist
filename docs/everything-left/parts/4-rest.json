@@ -265,7 +265,7 @@
    },
    {
     "name": "3D training drills",
-    "what": "Two Touch, Free Roam, Headers & Volleys, Wembley, Pace Sprint, Crossbar Challenge. From the garden's training gate. They use their own physics.",
+    "what": "Crossbar Challenge, Two Touch, Free Roam, Wembley, Pace Sprint, from the garden's training gate. Headers & Volleys is hidden. Crossbar uses the real match engine; the others have their own physics.",
     "state": "in",
     "check": "Play each. Which stay?"
    },
@@ -414,8 +414,8 @@
     "check": "Build the two ideas?"
    },
    {
-    "name": "Fifty-nine test pages",
-    "what": "59 /star-…-dev test pages exist (counted). Not all were opened.",
+    "name": "Test pages",
+    "what": "59 test folders holding 72 pages (counted). Not all were opened.",
     "state": "unknown",
     "check": "List them and delete the dead ones."
    }
@@ -584,7 +584,7 @@
    },
    {
     "name": "International call-ups",
-    "what": "Four breaks a season, a chance-based pick.",
+    "what": "Four breaks a season. The pick follows a national manager's opinion bar (squad from 34, starter from 55), with a chance roll only near the line.",
     "state": "half",
     "check": "Same as O10."
    },
@@ -735,7 +735,7 @@
    },
    {
     "name": "Admin pages",
-    "what": "About 25 admin pages. Not every one was opened.",
+    "what": "40 admin page files across about 31 areas. Not every one was opened.",
     "state": "unknown",
     "check": "Open each and delete the dead ones."
    },

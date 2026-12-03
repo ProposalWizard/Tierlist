@@ -225,9 +225,9 @@
    },
    {
     "name": "Relations page",
-    "what": "Boss, team and fans bars, the week, Rest, and three small games. Mikey reviewed it on 5 Oct; the three small games have not been looked at since.",
+    "what": "Boss, team and fans bars, the week, Rest, and six small games (three with the boss). Mikey reviewed it on 5 Oct; the games have not been looked at since.",
     "state": "half",
-    "check": "Play the three small games."
+    "check": "Play the six games."
    },
    {
     "name": "Rest and energy",
@@ -261,7 +261,7 @@
    },
    {
     "name": "Store",
-    "what": "Daily specials, run-ups, accessories, boosts and Coins.",
+    "what": "Tabs: Daily, Animations, Accessories, Boots (with a 'future update' banner), Coins.",
     "state": "in",
     "check": "What is worth buying?"
    },
@@ -273,7 +273,7 @@
    },
    {
     "name": "Casino",
-    "what": "Slots, cards, horse racing, buying a horse, bets, a scandal that can ban you, and a 3D casino. Web only.",
+    "what": "Blackjack, roulette, slots, horse racing, buying a horse, bets on competitions, Goalie Mode, a scandal that can ban you, and a 3D casino. Web only. Results are rolled on the phone because the server side's table is not created.",
     "state": "in",
     "check": "Is gambling right for our audience and the app stores?"
    },
@@ -541,7 +541,7 @@
    },
    {
     "name": "Leo's update switch",
-    "what": "19 features and 21 bug fixes that are off for every player by default: celebrations, goal videos, season video, awards night, weather, commentary voice, football Twitter and more. The fixes include coming back where you were after a refresh.",
+    "what": "18 features plus one 'bug fixes' part holding 21 fixes, all off for every player by default: celebrations, goal videos, season video, awards night, weather, commentary voice, football Twitter and more. Each is its own item in group Z.",
     "state": "off",
     "check": "Biggest single decision: go through all 19 and switch each on or bin it."
    },

@@ -1,5 +1,5 @@
 {
- "intro": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **399 items in 24 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Each item also says what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31) · Y Paths: how the screens join up (25)",
+ "intro": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **470 items in 25 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Each item also says what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31) · Y Paths: how the screens join up (25) · Z Found on the second pass (71)",
  "groups": [
   {
    "key": "A",
@@ -1885,9 +1885,9 @@
     },
     {
      "name": "Relations page",
-     "what": "Boss, team and fans bars, the week, Rest, and three small games. Mikey reviewed it on 5 Oct; the three small games have not been looked at since.",
+     "what": "Boss, team and fans bars, the week, Rest, and six small games (three with the boss). Mikey reviewed it on 5 Oct; the games have not been looked at since.",
      "state": "half",
-     "check": "Play the three small games.",
+     "check": "Play the six games.",
      "id": "N17",
      "said": "Roadmap: \"BUILT 4 Oct 2026, waiting for Mikey's review.\" Mikey, 5 Oct 2026: \"your happiness should be determined by your relationships… those become an average\".",
      "good": "Mikey reviewed it on 5 Oct and changes were made: the manager's penalties game, a harder signing session, each game costs energy.",
@@ -1951,7 +1951,7 @@
     },
     {
      "name": "Store",
-     "what": "Daily specials, run-ups, accessories, boosts and Coins.",
+     "what": "Tabs: Daily, Animations, Accessories, Boots (with a 'future update' banner), Coins.",
      "state": "in",
      "check": "What is worth buying?",
      "id": "N23",
@@ -1973,7 +1973,7 @@
     },
     {
      "name": "Casino",
-     "what": "Slots, cards, horse racing, buying a horse, bets, a scandal that can ban you, and a 3D casino. Web only.",
+     "what": "Blackjack, roulette, slots, horse racing, buying a horse, bets on competitions, Goalie Mode, a scandal that can ban you, and a 3D casino. Web only. Results are rolled on the phone because the server side's table is not created.",
      "state": "in",
      "check": "Is gambling right for our audience and the app stores?",
      "id": "N25",
@@ -2866,7 +2866,7 @@
     },
     {
      "name": "3D training drills",
-     "what": "Two Touch, Free Roam, Headers & Volleys, Wembley, Pace Sprint, Crossbar Challenge. From the garden's training gate. They use their own physics.",
+     "what": "Crossbar Challenge, Two Touch, Free Roam, Wembley, Pace Sprint, from the garden's training gate. Headers & Volleys is hidden. Crossbar uses the real match engine; the others have their own physics.",
      "state": "in",
      "check": "Play each. Which stay?",
      "id": "T11",
@@ -3140,8 +3140,8 @@
      "first": "Say build or drop for each of the two idea cards."
     },
     {
-     "name": "Fifty-nine test pages",
-     "what": "59 /star-…-dev test pages exist (counted). Not all were opened.",
+     "name": "Test pages",
+     "what": "59 test folders holding 72 pages (counted). Not all were opened.",
      "state": "unknown",
      "check": "List them and delete the dead ones.",
      "id": "T36",
@@ -3445,7 +3445,7 @@
     },
     {
      "name": "International call-ups",
-     "what": "Four breaks a season, a chance-based pick.",
+     "what": "Four breaks a season. The pick follows a national manager's opinion bar (squad from 34, starter from 55), with a chance roll only near the line.",
      "state": "half",
      "check": "Same as O10.",
      "id": "U27",
@@ -3529,7 +3529,7 @@
     },
     {
      "name": "Leo's update switch",
-     "what": "19 features and 21 bug fixes that are off for every player by default: celebrations, goal videos, season video, awards night, weather, commentary voice, football Twitter and more. The fixes include coming back where you were after a refresh.",
+     "what": "18 features plus one 'bug fixes' part holding 21 fixes, all off for every player by default: celebrations, goal videos, season video, awards night, weather, commentary voice, football Twitter and more. Each is its own item in group Z.",
      "state": "off",
      "check": "Biggest single decision: go through all 19 and switch each on or bin it.",
      "id": "V5",
@@ -3811,7 +3811,7 @@
     },
     {
      "name": "Admin pages",
-     "what": "About 25 admin pages. Not every one was opened.",
+     "what": "40 admin page files across about 31 areas. Not every one was opened.",
      "state": "unknown",
      "check": "Open each and delete the dead ones.",
      "id": "W22",
@@ -4368,6 +4368,510 @@
      "state": "unknown",
      "check": "Decide V6 first; map it only if it stays.",
      "id": "Y25"
+    }
+   ]
+  },
+  {
+   "key": "Z",
+   "title": "Found on the second pass",
+   "note": "A hunt through every file found these: things the first list missed, and broad items split into their parts. Each says which group it goes with.",
+   "items": [
+    {
+     "name": "Lunch at the training ground",
+     "what": "Goes with N. A card on the Training page from 12:30. One plate a day (protein, pasta, balanced, treat, skip) with small energy, mood or gym effects. You can sit with a real team-mate.",
+     "state": "in",
+     "check": "Worth it, or noise?",
+     "id": "Z1"
+    },
+    {
+     "name": "The career clock and mood",
+     "what": "Goes with N. The game has a clock: day and minute, sleep to 07:00, 'time to leave' two and a half hours before kick-off. Mood runs from -10 to +10. House things give at most +3 energy and +3 mood a day.",
+     "state": "in",
+     "check": "Does a player understand the clock? What does mood do?",
+     "id": "Z2"
+    },
+    {
+     "name": "Playstyle buttons in the match",
+     "what": "Goes with L. Three buttons (Defensive, Balanced, Attacking) set how your side plays.",
+     "state": "in",
+     "check": "Do they change anything you can feel?",
+     "id": "Z3"
+    },
+    {
+     "name": "Commentary speed and mute",
+     "what": "Goes with L. Speed up to 8x and a mute button, remembered between matches.",
+     "state": "in",
+     "check": "Is 8x too fast to follow?",
+     "id": "Z4"
+    },
+    {
+     "name": "Match feel",
+     "what": "Goes with L. Impact, a tiny freeze on contact, sounds and keeper dives. New by default, with a Settings row.",
+     "state": "in",
+     "check": "Decide and remove the row.",
+     "id": "Z5"
+    },
+    {
+     "name": "Full highlights switch and 'Real moments'",
+     "what": "Goes with L. The highlights rebuild is on by default with a Settings row. Its 'Real moments' part (real match positions) is off.",
+     "state": "half",
+     "check": "Turn Real moments on? Remove the row?",
+     "id": "Z6"
+    },
+    {
+     "name": "Three gameplay rows already on New",
+     "what": "Goes with L38. Keepers, Hitboxes and jumping (Leo), Keeper realism (Leo) default to New but still have a row.",
+     "state": "in",
+     "check": "Remove the rows.",
+     "id": "Z7"
+    },
+    {
+     "name": "Settings → Your look",
+     "what": "Goes with F. Change your 3D player's head, build, skin and hair colour after set-up.",
+     "state": "in",
+     "check": "Try every option.",
+     "id": "Z8"
+    },
+    {
+     "name": "Settings → run-up pickers",
+     "what": "Goes with U. Choose which owned penalty run-up and free-kick run-up you use.",
+     "state": "in",
+     "check": "Easy to find?",
+     "id": "Z9"
+    },
+    {
+     "name": "Settings: every row",
+     "what": "Goes with N27. Full screen, sound, music, vibration, skip the line-up, transition clips, player names, 3D quality and texture pack, UI Old/New, UI look Glass/Pitch, camera zoom and height, saves and backups, move my saves, data credits, help, plus the gameplay rows.",
+     "state": "in",
+     "check": "Keep or remove, row by row.",
+     "id": "Z10"
+    },
+    {
+     "name": "Kickabout",
+     "what": "Goes with N. A phone app that serves endless chances on the real engine, with no reward.",
+     "state": "in",
+     "check": "Give it a reward or a score?",
+     "id": "Z11"
+    },
+    {
+     "name": "Partner slot on Relations",
+     "what": "Goes with N17. Always blacked out: 'Gifts keep a partner happy. You have none yet.' Nothing in the game ever gives you a partner.",
+     "state": "half",
+     "check": "Build partners or remove the slot.",
+     "id": "Z12"
+    },
+    {
+     "name": "National manager's opinion bar",
+     "what": "Goes with O10. Call-ups are not just chance. A bar from 0 to 100 on Relations: squad from 34, starter from 55. It moves after every club match.",
+     "state": "in",
+     "check": "Are 34 and 55 right?",
+     "id": "Z13"
+    },
+    {
+     "name": "Black market and lawyers",
+     "what": "Goes with N22 and N26. Boots banned by a rule-book vote can only be bought on the black market. You can pay lawyers to lower the chance of being caught.",
+     "state": "in",
+     "check": "Right tone for our audience?",
+     "id": "Z14"
+    },
+    {
+     "name": "Owner: the pieces inside it",
+     "what": "Goes with N26. Bribery, forcing a club into another league, new competitions (a breakaway league or cup), custom clubs voted in, club facilities, buying and selling players, your own club's line-up, and becoming President.",
+     "state": "half",
+     "check": "Go through each when the Owner rebuild starts.",
+     "id": "Z15"
+    },
+    {
+     "name": "The Showroom and 'For You' feed",
+     "what": "Goes with N22. Home's swipe right opens a Showroom with a scrolling item feed that includes goal-clip adverts. It is a different shop from the menu shop.",
+     "state": "in",
+     "check": "Two shops: keep both?",
+     "id": "Z16"
+    },
+    {
+     "name": "Shop categories",
+     "what": "Goes with N22. Cans, Boots, Drip, Gadgets, Cars, Homes, Holiday.",
+     "state": "in",
+     "check": "Open each.",
+     "id": "Z17"
+    },
+    {
+     "name": "Store tabs",
+     "what": "Goes with N23. Daily, Animations, Accessories, Boots (with a 'future update' banner), Coins. Boost items exist but have no tab.",
+     "state": "half",
+     "check": "Finish the Boots tab or hide it.",
+     "id": "Z18"
+    },
+    {
+     "name": "Casino: each game",
+     "what": "Goes with N25. Blackjack, Roulette, Slots, Horse racing (bet, or race your own horse with weekly upkeep), bets on real competitions, Goalie Mode, and scandals.",
+     "state": "in",
+     "check": "Play each.",
+     "id": "Z19"
+    },
+    {
+     "name": "Share card and Compare with a friend",
+     "what": "Goes with R7. A career picture to share, a career code and link, two careers side by side, and a public page for a career.",
+     "state": "in",
+     "check": "Good enough to post? Big for marketing.",
+     "id": "Z20"
+    },
+    {
+     "name": "First-person eye button",
+     "what": "Goes with T. Every walk-around 3D place switches between third and first person.",
+     "state": "in",
+     "check": "Try in each place.",
+     "id": "Z21"
+    },
+    {
+     "name": "Your player on Home",
+     "what": "Goes with J1. Drag to spin him, tap him to celebrate. He blinks and looks around.",
+     "state": "in",
+     "check": "Feel.",
+     "id": "Z22"
+    },
+    {
+     "name": "Star Pass special rewards",
+     "what": "Goes with U8. A golden run-up trail, a falling-leaf free kick, signature boots with your name or number. Built, waiting on the reward levels.",
+     "state": "half",
+     "check": "Place them on levels.",
+     "id": "Z23"
+    },
+    {
+     "name": "Reward reveal: 'Use now or later'",
+     "what": "Goes with U8. A claimed reward is shown big, then asks Use now or Later.",
+     "state": "in",
+     "check": "Feel.",
+     "id": "Z24"
+    },
+    {
+     "name": "Keepie-uppies on loading screens",
+     "what": "Goes with V3. A tap-timing game over stills of the place that is loading.",
+     "state": "in",
+     "check": "Fun or in the way?",
+     "id": "Z25"
+    },
+    {
+     "name": "Loading screens: every one",
+     "what": "Goes with V3. Opening (3 kinds), match (3 programmes and the tunnel), garden and compound (day, sunset, night, rain), house, shop, casino, gym, street (2 each), training (3 boards), awards (2), drive (2).",
+     "state": "in",
+     "check": "Look at all of them on the test page.",
+     "id": "Z26"
+    },
+    {
+     "name": "Star Man",
+     "what": "Goes with M. A per-match award for a rating of 8.5 or more, or two goals. It has an achievement and moves the relationship bars.",
+     "state": "in",
+     "check": "Right bar?",
+     "id": "Z27"
+    },
+    {
+     "name": "Rivalries and derbies",
+     "what": "Goes with O. A club-by-club rivalry table. It feeds the feed, feats, other clubs' transfers, and 'a rival for your place' as a reason for being dropped.",
+     "state": "in",
+     "check": "Are the rivalries right? Does a derby feel different?",
+     "id": "Z28"
+    },
+    {
+     "name": "What the game calls you",
+     "what": "Goes with U. Titles from awards, the armband and your number, shown on Stats and League.",
+     "state": "in",
+     "check": "Read them.",
+     "id": "Z29"
+    },
+    {
+     "name": "Manager-office moments, each one",
+     "what": "Goes with T2. Contract talks (for form or for a star rating), a new manager, the armband, dropped to the bench (5 reasons: injury, energy, rival, boss, form), and the office talk. Each has a plain card when 3D is off.",
+     "state": "in",
+     "check": "Watch all nine.",
+     "id": "Z30"
+    },
+    {
+     "name": "Relationship games, each one",
+     "what": "Goes with N17. Boss: penalties, office talk, extra session. Team: woodwork challenge. Fans: signing session. Sponsors: shoot an advert (five takes, three good).",
+     "state": "in",
+     "check": "Play all six.",
+     "id": "Z31"
+    },
+    {
+     "name": "Day off",
+     "what": "Goes with N17. A 'your happiness' game. Test page only; Relations has no row for it.",
+     "state": "off",
+     "check": "Add or delete.",
+     "id": "Z32"
+    },
+    {
+     "name": "2D training drills, each one",
+     "what": "Goes with N16. The Gauntlet (pace, the first-person duel), Long Range (power), Through the Gate (technique), Pick the Pass (vision, real match positions), Over the Wall (free kick). Head & Volley is hidden.",
+     "state": "in",
+     "check": "Play each at level 1, 15 and 30.",
+     "id": "Z33"
+    },
+    {
+     "name": "Gym: each exercise and its stats",
+     "what": "Goes with T12. 13 mini-games (bench, treadmill, bag, pull-up, squat, push-up, plank, nordic, copenhagen, box jump, ladder, landing). Four gym stats: Strength, Cardio, Focus, Resilience. None affect your career.",
+     "state": "half",
+     "check": "Decide the effect first.",
+     "id": "Z34"
+    },
+    {
+     "name": "Trial-day events, each one",
+     "what": "Goes with G9. Eleven: Keeper's on fire, Gives nothing away, One more in the wall, Pushed further out, They're rapid, An extra body, No time on it, Busy in there, Nothing in it, Somebody's watching, Three deep on the touchline.",
+     "state": "in",
+     "check": "See each once.",
+     "id": "Z35"
+    },
+    {
+     "name": "Achievements: the full list",
+     "what": "Goes with N6. 67 in 10 groups: Getting started 6, Goals 11, How it went in 8, Making goals 4, Big days 6, Awards 7, Trophies 13, Your country 6, The long career 10, Life 6.",
+     "state": "in",
+     "check": "Read all 67.",
+     "id": "Z36"
+    },
+    {
+     "name": "Records: the full list",
+     "what": "Goes with N3. 10 real Premier League and England records and 12 Hall of Fame records.",
+     "state": "in",
+     "check": "Read all 22.",
+     "id": "Z37"
+    },
+    {
+     "name": "Awards: the full list",
+     "what": "Goes with P4. Golden Boot, Assist King, Golden Glove, Player and Young Player of the Season, Team of the Season, Player of the Month, Star Man, Golden Ball top 10. Goal of the Month and Season are behind Leo's switch.",
+     "state": "in",
+     "check": "Any missing?",
+     "id": "Z38"
+    },
+    {
+     "name": "The feed: what it is made of",
+     "what": "Goes with N11. 16 kinds of post picture, 13 kinds of account (clubs, papers, pundits, fans, memes), trending, replies and quotes, a news cycle, and six video edit styles.",
+     "state": "in",
+     "check": "Scroll a full season's feed.",
+     "id": "Z39"
+    },
+    {
+     "name": "Life stories: the size of it",
+     "what": "Goes with N19. 276 stories, 80 events and 14 chats are written. Plus forced moments, a tone dial, a people page, memories, key items, a story tree, a ringing phone, video calls and 14 story games. All off.",
+     "state": "off",
+     "check": "The biggest unused piece of work in the game. Decide.",
+     "id": "Z40"
+    },
+    {
+     "name": "The 22 dilemmas by name",
+     "what": "Goes with N19. Team Night Out, Media Interview, Charity Appearance, Gaffer Wants a Word, Sponsor Photoshoot, Suspicious Offer, Extra Training, Fan Meet, Your Agent Rings, Dinner Plans, Financial Advisor, Hospital Visit Request and ten more.",
+     "state": "off",
+     "check": "Fold into life stories or delete.",
+     "id": "Z41"
+    },
+    {
+     "name": "A second frozen look from 1 Dec",
+     "what": "Goes with V6. Old copies of Stats, Contract, Achievements, Shop, Training and Store. Switched back in code only, not in Settings.",
+     "state": "in",
+     "check": "Delete at launch?",
+     "id": "Z42"
+    },
+    {
+     "name": "Developer tools for testers",
+     "what": "Goes with D11. Dev career, money, squad, skip season and refresh photos. Any save they touch is marked as a tester save.",
+     "state": "in",
+     "check": "Make sure players cannot reach them.",
+     "id": "Z43"
+    },
+    {
+     "name": "In-game bug report",
+     "what": "Goes with W. The only report form is in the site footer, which is hidden in the game. So a player in the game may have no way to report a bug.",
+     "state": "half",
+     "check": "Add a report button to Settings.",
+     "id": "Z44"
+    },
+    {
+     "name": "Files nothing opens",
+     "what": "Goes with V8. A cup's own screen, the old title screen, the old match-day screen, a 'My stuff' card, a newspaper front page, a trophy level badge, an old memory-card game, an old retirement screen.",
+     "state": "off",
+     "check": "Delete or use each.",
+     "id": "Z45"
+    },
+    {
+     "name": "Legacy trial for old saves",
+     "what": "Goes with G. Old saves use five older stages: penalties, free kicks, dribbling, vision, five-a-side.",
+     "state": "in",
+     "check": "Still needed?",
+     "id": "Z46"
+    },
+    {
+     "name": "Ask to play in another position",
+     "what": "Goes with K. Test page only.",
+     "state": "off",
+     "check": "Wanted?",
+     "id": "Z47"
+    },
+    {
+     "name": "Daily real goal and real-goal paths",
+     "what": "Goes with L. One real goal a day for everyone, plus level paths. Test page only.",
+     "state": "off",
+     "check": "Could be a daily hook. Wanted?",
+     "id": "Z48"
+    },
+    {
+     "name": "Dead setting: post-match reactions",
+     "what": "Goes with V. A preference exists but nothing sets it, so it is always on.",
+     "state": "off",
+     "check": "Delete.",
+     "id": "Z49"
+    },
+    {
+     "name": "Team tools not on the list",
+     "what": "Goes with W. Live share (a phone streams its screen to a chat), the playtest recordings store, the morning limits post, the line-up editor, the Social studio, custom clubs.",
+     "state": "in",
+     "check": "Nothing to do unless one is broken.",
+     "id": "Z50"
+    },
+    {
+     "name": "Admin pages: 40, not 25",
+     "what": "Goes with W22. 40 admin page files across about 31 areas.",
+     "state": "unknown",
+     "check": "Open each and delete the dead ones.",
+     "id": "Z51"
+    },
+    {
+     "name": "Test pages: 72 routes",
+     "what": "Goes with T36. 59 test folders hold 72 pages, plus the media lab and 5 others.",
+     "state": "unknown",
+     "check": "List and delete the dead ones.",
+     "id": "Z52"
+    },
+    {
+     "name": "Leo's switch: goal celebrations",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z53"
+    },
+    {
+     "name": "Leo's switch: big moments",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z54"
+    },
+    {
+     "name": "Leo's switch: faster feed",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z55"
+    },
+    {
+     "name": "Leo's switch: goal video straight away",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z56"
+    },
+    {
+     "name": "Leo's switch: Goal of the Month",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z57"
+    },
+    {
+     "name": "Leo's switch: season video",
+     "what": "Goes with V5 and P2. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z58"
+    },
+    {
+     "name": "Leo's switch: goals gallery",
+     "what": "Goes with V5 and N1. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z59"
+    },
+    {
+     "name": "Leo's switch: 3D awards night",
+     "what": "Goes with V5 and P4. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z60"
+    },
+    {
+     "name": "Leo's switch: smooth goals",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z61"
+    },
+    {
+     "name": "Leo's switch: weather",
+     "what": "Goes with V5 and L1. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z62"
+    },
+    {
+     "name": "Leo's switch: keeper catches",
+     "what": "Goes with V5 and L37. Off. Has a look picker.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z63"
+    },
+    {
+     "name": "Leo's switch: commentary voice",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z64"
+    },
+    {
+     "name": "Leo's switch: football Twitter",
+     "what": "Goes with V5 and N11. Off. Adds 50+ made-up accounts.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z65"
+    },
+    {
+     "name": "Leo's switch: better videos",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z66"
+    },
+    {
+     "name": "Leo's switch: cold edits",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z67"
+    },
+    {
+     "name": "Leo's switch: different commentators",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z68"
+    },
+    {
+     "name": "Leo's switch: 2D or 3D videos",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z69"
+    },
+    {
+     "name": "Leo's switch: season end",
+     "what": "Goes with V5. Off.",
+     "state": "off",
+     "check": "On for everyone, or bin?",
+     "id": "Z70"
+    },
+    {
+     "name": "Leo's switch: the 21 bug fixes",
+     "what": "Goes with V5. One part, all or nothing. Includes: refresh comes back where you were, the transfer signing survives a reload, no sack straight after promotion, right years on Hall of Fame and Stats, the tour finishes once, the set-up step counter, goal recordings run to the end. Counted from the code; no file names them.",
+     "state": "off",
+     "check": "Recommended first: switch this part on for everyone after a week of testing.",
+     "id": "Z71"
     }
    ]
   }
