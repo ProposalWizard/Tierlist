@@ -48,9 +48,11 @@ const HTML = `<!doctype html><meta charset="utf-8"><meta name="viewport" content
 const server = http.createServer((req, res) => {
   const u = decodeURIComponent((req.url ?? "/").split("?")[0]);
   if (u === "/p" || u === "/") { res.writeHead(200, { "content-type": "text/html" }); res.end(HTML); return; }
-  const base = u.startsWith("/_light/") ? bundle : path.join(root, "public");
-  const file = u.startsWith("/_light/") ? path.join(bundle, u.slice(8)) : path.join(root, "public", u);
-  if (!file.startsWith(base) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  // WOMEN_SERVE=<folder>: test files at /_w/ (the women options' MakeHuman file with the female shape)
+  const wdir = process.env.WOMEN_SERVE ? path.resolve(process.env.WOMEN_SERVE) : null;
+  const base = u.startsWith("/_light/") ? bundle : wdir && u.startsWith("/_w/") ? wdir : path.join(root, "public");
+  const file = u.startsWith("/_light/") ? path.join(bundle, u.slice(8)) : wdir && u.startsWith("/_w/") ? path.join(wdir, u.slice(4)) : path.join(root, "public", u);
+  if (!file.startsWith(base) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { if (process.env.SHOW_404) console.error("404", u); res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
 });
@@ -145,6 +147,58 @@ if (mode === "man") {
     await sheetPage(path.join(OUT, `dark-presets-sheet-${which}.webp`), `Darker skin, cornrows, braids, locs and coily hair in the physio room's light, ${word}: front, side, face`, cells, which);
     await sheetPage(path.join(OUT, `skin-range-${which}.webp`), `Six people across the skin range, ${word}: the lighter ones must not change`, cells.filter((c) => c.r[2]), which);
   }
+} else if (mode === "women") {
+  // node scripts/people-options.mjs women <A|B|C> [wfile]: the physio (a woman) in the physio room, docs/plans/WOMEN_REBUILD.md.
+  // A and C draw her Style A body as the files stand (C: after tools/women3d/build_women.mjs is re-run); B the MakeHuman human
+  // with its female shape (?wfile=/_w/human-f.glb with WOMEN_SERVE). Stills: docs/plans/women-options/<tag>-<shot>.webp
+  const WOUT = path.resolve("docs/plans/women-options");
+  fs.mkdirSync(WOUT, { recursive: true });
+  const wq = `place=physio-room&bare=1&ppl=A&wopt=${tag === "B" ? "B" : "A"}${process.argv[4] ? `&wfile=${process.argv[4]}` : ""}`;
+  const save = (png, k) => webp(png, path.join(WOUT, `${tag}-${k}.webp`));
+  if (!process.env.WOMEN_ONLY_HAIR) await open(wq, PHONE, 2, async (page) => {
+    console.log(`  her: ${JSON.stringify((await debugOf(page))[0])}`);
+    save(await page.screenshot({ type: "png" }), "room");
+    for (const k of ["front", "three", "side", "head"]) save(await shot(page, k), k);
+    // the whole body on the open floor by the door (the bed stands in front of her own spot), then a walking frame
+    await page.evaluate(() => window.__peoplePlace(0));
+    await page.evaluate(() => window.__frameStep.seek(2.2));
+    save(await shot(page, "full"), "full");
+    const t0 = await page.evaluate(() => { window.__peopleShot(null); return window.__peopleWalk(0); });
+    console.log(`  walking: ${t0}`);
+    for (const t of [2.4, 2.8, 3.1]) await page.evaluate((x) => window.__frameStep.seek(x), t);
+    save(await shot(page, "walk"), "walk");
+  });
+  // three hairstyles made for her, each on a woman whose hair it suits (RUL-3D-010)
+  // WOMEN_HAIRS="style:heritage,…" to look at others (WOMEN_ONLY_HAIR=1: skip the room shots)
+  const hairs = process.env.WOMEN_HAIRS ? process.env.WOMEN_HAIRS.split(",").map((x) => x.split(":")) : [["ponytail", "white"], ["locsLong", "black"], ["bob", "southAsian"]];
+  for (const [hair, her] of hairs) {
+    await open(`${wq}&whair=${hair}&wher=${her}`, PHONE, 2, async (page) => {
+      save(await shot(page, "head"), `hair-${hair}`);
+      save(await shot(page, "three"), `hair-${hair}-three`);
+    });
+  }
+} else if (mode === "wsheet") {
+  // the contact sheet: node scripts/people-options.mjs wsheet "A,B,C" → docs/plans/women-options/women-options-sheet.webp
+  const WOUT = path.resolve("docs/plans/women-options");
+  const opts = tag.split(",");
+  const NAME = { A: "A  Current", B: "B  MakeHuman woman", C: "C  Rebuilt Style A woman", D: "D  Free pack woman" };
+  const shots = ["front", "three", "side", "full", "walk", "head", "hair 1", "hair 2", "hair 3"];
+  // each option's three hairstyles (long tied back, shoulder locs, a bob): A and B wear the styles they have, C its new ones
+  const HAIRS = { A: ["ponytail", "locsLong", "bob"], B: ["ponytail", "locsLong", "bob"], C: ["longTied", "locsLongW", "bobW"] };
+  const hairOf = (o, s) => (HAIRS[o] ?? [])[Number(s.slice(5)) - 1];
+  const file = (o, s) => (s.startsWith("hair ") ? `${o}-hair-${hairOf(o, s)}.webp` : `${o}-${s}.webp`);
+  const cap = (o, s) => (s.startsWith("hair ") ? `<i>${hairOf(o, s) ?? ""}</i>` : "");
+  const WHY = { D: "no free woman model in the repo" };
+  const img = (f, c, why) => fs.existsSync(f) ? `<b class="c"><img src="data:image/webp;base64,${fs.readFileSync(f).toString("base64")}">${c}</b>` : `<div class="no">${why ?? "not made"}</div>`;
+  const html = `<style>body{margin:0;background:#101418;font-family:Arial,Helvetica,sans-serif;color:#fff}h1{font-size:44px;margin:14px 18px}.r{display:flex;align-items:center;gap:6px;padding:8px 12px}.L{width:300px;font-size:96px;font-weight:bold;line-height:1}.L span{display:block;font-size:26px;font-weight:normal;opacity:.85;margin-top:8px}.c{position:relative;display:block}.c i{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-style:normal;font-size:18px;background:#000a;padding:3px 0}img,.no{width:195px;height:422px;object-fit:cover;border-radius:6px;display:block}.no{background:#222;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;padding:0 10px;box-sizing:border-box}.h{display:flex;gap:6px;padding:0 12px 0 318px;font-size:20px;opacity:.8}.h div{width:195px;text-align:center}</style><h1>Women options: the physio, the same room, the same frame</h1><div class="h">${shots.map((s) => `<div>${s}</div>`).join("")}</div>${opts.map((o) => `<div class="r"><div class="L">${o}<span>${NAME[o]?.slice(3) ?? ""}</span></div>${shots.map((s) => img(path.join(WOUT, file(o, s)), cap(o, s), WHY[o])).join("")}</div>`).join("")}`;
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 330 + shots.length * 201, height: 100 }, deviceScaleFactor: 1 });
+    await page.setContent(html);
+    await page.waitForTimeout(500);
+    webp(await page.screenshot({ type: "png", fullPage: true }), path.join(WOUT, "women-options-sheet.webp"), 80);
+  } finally { await browser.close().catch(() => {}); }
+  console.log("sheet: docs/plans/women-options/women-options-sheet.webp");
 } else if (mode === "eval") {
   // node scripts/people-options.mjs eval '<page address words>' '<expression>' [shot.webp]: a number out of a page (checks)
   const [, q, expr, file] = process.argv.slice(2);

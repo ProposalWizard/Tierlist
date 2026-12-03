@@ -14,10 +14,15 @@ export interface PeopleTest {
   /** The standing idle everyone but you plays (unset: his own by id). */
   idle?: "idle" | "idle_relaxed" | "idle_relaxed_m";
   /** A fixed close camera on the first person of the place (window.__peopleShot(kind) changes it on the page). */
-  shot?: "front" | "three" | "side" | "head";
+  shot?: "front" | "three" | "side" | "head" | "full";
   /** The place's people are these people presets (lib/star/people/presets.ts ids), exactly as written, all on the first spot
    *  (window.__peopleShot(kind, i) shows one at a time). */
   presets?: string[];
+  /** WOMEN OPTIONS (docs/plans/WOMEN_REBUILD.md, ?wopt=A|B): A her Style A body (the game's); B the MakeHuman human set to female. */
+  women?: "A" | "B";
+  /** The first woman's hairstyle and heritage instead of her own (?whair=, ?wher=): the same woman with each style. */
+  womanHair?: string;
+  womanHeritage?: string;
 }
 export const PEOPLE_TESTS: Record<string, { name: string; test: PeopleTest }> = {
   A: { name: "Current (Style A)", test: { body: "toon" } },
@@ -31,5 +36,6 @@ export function peopleTestFromUrl(q: URLSearchParams): PeopleTest | undefined {
   if (!t) return undefined;
   const shot = q.get("pshot") as PeopleTest["shot"] | null;
   const idle = q.get("pidle") as PeopleTest["idle"] | null;
-  return { ...t.test, ...(shot ? { shot } : {}), ...(idle ? { idle } : {}), ...(q.get("pset") ? { presets: q.get("pset")!.split(",") } : {}) };
+  return { ...t.test, ...(shot ? { shot } : {}), ...(idle ? { idle } : {}), ...(q.get("pset") ? { presets: q.get("pset")!.split(",") } : {}),
+    ...(q.get("wopt") ? { women: q.get("wopt")!.toUpperCase() as PeopleTest["women"] } : {}), ...(q.get("whair") ? { womanHair: q.get("whair")! } : {}), ...(q.get("wher") ? { womanHeritage: q.get("wher")! } : {}) };
 }

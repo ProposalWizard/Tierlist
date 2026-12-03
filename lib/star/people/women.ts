@@ -12,9 +12,10 @@
  *   castWomen([...])                     a scene's women, no two alike
  *
  * Bodies (tools/women3d/build_women.mjs, files public/star/women3d/):
- *   w1 Woman 1.67 m   w2 Fuller, older 1.63 m   w3 Girl 1.51 m   (the toon men are 1.83: RUL-3D-006)
- * Hair: the modelled toon styles rebuilt on HER scalp (tools/women3d/build_hair_women.sh), plus four of
- * her own: a bob, shoulder-length hair, a high ponytail and the short set curls an older woman wears.
+ *   w1 Woman 1.67 m   w2 Fuller, older 1.64 m   w3 Girl 1.51 m   (the toon men are 1.83: RUL-3D-006)
+ * Hair: the modelled toon styles rebuilt on HER scalp (tools/women3d/build_hair_women.py), plus her own:
+ * long hair tied back, shoulder locs, a bob with a fringe (the rebuild, docs/plans/WOMEN_REBUILD.md),
+ * a high ponytail and the short set curls an older woman wears.
  */
 import { SKIN_TONES, type SkinTone } from "../playerIdentity";
 import { MANAGER_HAIR_COLOURS } from "../managerFace";
@@ -36,22 +37,22 @@ export const WOMAN_FILES: Record<WomanBody, string> = {
   w3: "/star/women3d/toon-w3.glb",
 };
 /** Her height in the game, metres (measured off the built file). The men are 1.83. */
-export const WOMAN_HEIGHT: Record<WomanBody, number> = { w1: 1.668, w2: 1.627, w3: 1.505 };
+export const WOMAN_HEIGHT: Record<WomanBody, number> = { w1: 1.670, w2: 1.641, w3: 1.515 };
 /** Every woman's body is the Buzz & beard head re-shaped: its rig, picture, masks and face system are h3's. */
 export const WOMAN_BASE_HEAD: ToonHead = "h3";
 
 /** Her own hairstyles (built by tools/women3d/build_hair_women.py on her scalp). */
-export type WomanOwnHair = "bob" | "shoulder" | "highPony" | "setCurls";
+export type WomanOwnHair = "highPony" | "setCurls" | "longTied" | "locsLongW" | "bobW";
 /** Every hairstyle a woman can wear: hers, and the modelled toon styles that suit a woman, rebuilt on her scalp. */
-export type WomanHair = WomanOwnHair | Extract<ToonHair, "ponytail" | "manBun" | "locsLong" | "locsBun" | "afro" | "braids" | "twists" | "curlyTop">;
+export type WomanHair = WomanOwnHair | Extract<ToonHair, "manBun" | "locsBun" | "afro" | "braids" | "twists" | "curlyTop">;
 export const WOMAN_HAIR_INFO: Record<WomanHair, { label: string; textures: readonly HairTexture[]; sheen: number; word: "short" | "long"; /** a toon style with the same light (hair.ts takes its sheen) */ like: ToonHair; old?: boolean }> = {
-  bob: { label: "Bob", textures: ["straight", "wavy"], sheen: 1, word: "short", like: "slickBack" },
-  shoulder: { label: "Shoulder length", textures: ["straight", "wavy"], sheen: 1, word: "long", like: "ponytail" },
   highPony: { label: "High ponytail", textures: ["straight", "wavy", "curly"], sheen: 1, word: "long", like: "ponytail" },
   setCurls: { label: "Short set curls", textures: ["straight", "wavy", "curly"], sheen: 0.5, word: "short", like: "curlyTop", old: true },
-  ponytail: { label: "Tied back", textures: ["straight", "wavy"], sheen: 1, word: "long", like: "ponytail" },
+  // the rebuild (WOMEN_REBUILD.md): volume and a frame round the face
+  longTied: { label: "Long, tied back", textures: ["straight", "wavy"], sheen: 1, word: "long", like: "ponytail" },
+  locsLongW: { label: "Shoulder locs", textures: ["coily"], sheen: 0.25, word: "long", like: "locsLong" },
+  bobW: { label: "Bob with a fringe", textures: ["straight", "wavy"], sheen: 1, word: "short", like: "slickBack" },
   manBun: { label: "Bun", textures: ["straight", "wavy"], sheen: 1, word: "long", like: "manBun" },
-  locsLong: { label: "Shoulder locs", textures: ["coily"], sheen: 0.25, word: "long", like: "locsLong" },
   locsBun: { label: "Locs tied up", textures: ["coily"], sheen: 0.25, word: "long", like: "locsBun" },
   afro: { label: "Afro", textures: ["coily"], sheen: 0.15, word: "short", like: "afro" },
   braids: { label: "Braids", textures: ["coily"], sheen: 0.3, word: "long", like: "braids" },
@@ -106,17 +107,17 @@ function hairsFor(tex: HairTexture, age: number, role: WomanRole): WomanHair[] {
   const fits = (h: WomanHair) => WOMAN_HAIR_INFO[h].textures.includes(tex);
   const old = age >= 62;
   if (old) {
-    const o = (["setCurls", "bob", "curlyTop", "afro"] as WomanHair[]).filter(fits);
+    const o = (["setCurls", "bobW", "curlyTop", "afro"] as WomanHair[]).filter(fits);
     return o.length ? o : (["setCurls"] as WomanHair[]);
   }
   // at work, tied back: the physio and the canteen. Elsewhere mostly hair down (a woman's hair framing her face is
   // what reads at phone size); a style listed twice is picked twice as often.
   const work = role === "physio" || role === "canteen";
   const pool: WomanHair[] = work
-    ? ["ponytail", "manBun", "highPony", "locsBun", "locsLong", "locsLong", "afro", "curlyTop", "bob"] // (was braids twice: tied-back braids over the close-cut scalp read as a man's cornrows, Harry on the physio, 3 Dec 2026; shoulder locs frame her face)
-    : ["shoulder", "shoulder", "shoulder", "bob", "bob", "highPony", "ponytail", "locsLong", "locsLong", "braids", "braids", "afro", "twists", "locsBun", "curlyTop", "curlyTop"];
+    ? ["longTied", "longTied", "manBun", "highPony", "locsBun", "locsLongW", "locsLongW", "afro", "curlyTop", "bobW"] // (was braids twice: tied-back braids over the close-cut scalp read as a man's cornrows, Harry on the physio, 3 Dec 2026; shoulder locs frame her face)
+    : ["bobW", "bobW", "bobW", "longTied", "longTied", "highPony", "locsLongW", "locsLongW", "braids", "braids", "afro", "twists", "locsBun", "curlyTop", "curlyTop"];
   const ok = pool.filter(fits);
-  return ok.length ? ok : ["shoulder"];
+  return ok.length ? ok : ["longTied"];
 }
 
 /** Heritages by how often a woman in an English story is of each (a spread, never one look for a role). */
@@ -177,7 +178,7 @@ export function womanFace(f: FaceId, age: number): FaceId {
     ...f,
     beardStyle: "none", beardCheek: 0, beardChin: 0, beardMous: 0, beardDensity: 0, beardLen: 0, beardStrap: 0, beardSoul: 0,
     eyeUp: clamp(f.eyeUp * 1.22, L.eyeUp), eyeW: clamp(f.eyeW * 1.05, L.eyeW), irisR: clamp(f.irisR * 1.04, L.irisR),
-    lash: clamp(f.lash * 1.4 + 0.3, [0.4, 1.6]),
+    lash: clamp(f.lash * 1.4 + 0.3, [0.4, 1.6]), lashFlick: young ? 0.45 : 1,
     browT: clamp(f.browT * 0.62, L.browT), browArch: clamp(f.browArch + 0.0026, L.browArch), browH: clamp(f.browH + 0.001, L.browH),
     browTaper: Math.min(1, (f.browTaper ?? 0.5) + 0.2), browDensity: Math.min(1, f.browDensity),
     lipUp: clamp(f.lipUp * 1.3, L.lipUp), lipLow: clamp(f.lipLow * 1.2, L.lipLow), mouthW: clamp(f.mouthW * 0.97, L.mouthW),

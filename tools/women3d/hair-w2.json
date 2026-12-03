@@ -1,74 +1,92 @@
 {
  "ponytail": {
-  "tris": 1015,
-  "verts": 549,
+  "tris": 1031,
+  "verts": 557,
   "crossing": 0,
-  "leastMm": 0.84
+  "leastMm": 0.87
  },
  "manBun": {
   "tris": 1124,
   "verts": 592,
   "crossing": 0,
-  "leastMm": 0.84
+  "leastMm": 0.87
  },
  "locsLong": {
-  "tris": 3598,
-  "verts": 1942,
+  "tris": 3538,
+  "verts": 1912,
   "crossing": 0,
-  "leastMm": 1.01
+  "leastMm": 1.03
  },
  "locsBun": {
-  "tris": 3768,
-  "verts": 2043,
+  "tris": 3758,
+  "verts": 2038,
   "crossing": 0,
-  "leastMm": 0.87
+  "leastMm": 0.91
  },
  "afro": {
   "tris": 1740,
   "verts": 901,
   "crossing": 0,
-  "leastMm": 0.85
+  "leastMm": 0.84
  },
  "braids": {
-  "tris": 3075,
-  "verts": 1569,
+  "tris": 3115,
+  "verts": 1589,
   "crossing": 0,
-  "leastMm": 1.17
+  "leastMm": 1.23
  },
  "twists": {
   "tris": 2024,
   "verts": 1215,
   "crossing": 0,
-  "leastMm": 1.07
+  "leastMm": 1.06
  },
  "curlyTop": {
   "tris": 2688,
   "verts": 1421,
   "crossing": 0,
-  "leastMm": 0.81
+  "leastMm": 0.82
  },
  "bob": {
   "tris": 2414,
   "verts": 1297,
   "crossing": 0,
-  "leastMm": 0.82
+  "leastMm": 0.81
  },
  "shoulder": {
-  "tris": 2638,
-  "verts": 1409,
+  "tris": 2862,
+  "verts": 1521,
   "crossing": 0,
-  "leastMm": 0.82
+  "leastMm": 0.81
  },
  "highPony": {
   "tris": 1166,
   "verts": 625,
   "crossing": 0,
-  "leastMm": 0.84
+  "leastMm": 0.87
  },
  "setCurls": {
   "tris": 5080,
   "verts": 2677,
   "crossing": 0,
+  "leastMm": 0.88
+ },
+ "longTied": {
+  "tris": 2194,
+  "verts": 1180,
+  "crossing": 0,
+  "leastMm": 0.9
+ },
+ "locsLongW": {
+  "tris": 5117,
+  "verts": 2755,
+  "crossing": 0,
   "leastMm": 0.81
+ },
+ "bobW": {
+  "tris": 2884,
+  "verts": 1561,
+  "crossing": 0,
+  "leastMm": 0.93
  }
 }

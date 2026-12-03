@@ -148,13 +148,15 @@ exactly today's bodies. You never pick a file yourself:
   Sheets: `/star-3d-bench-dev/people?set=hair`, `?set=heads`, `?set=faces`, `?set=swing`.
 - WOMEN (job M, 28 Nov 2026; test page `/star-people-women-dev`, not in the game yet): three women's bodies, the team's own
   Buzz & beard body re-shaped by `tools/women3d/build_women.mjs` (read `tools/women3d/README.md`): `w1` woman 1.67 m, `w2` fuller and
-  older 1.63 m, `w3` girl 1.51 m (the men 1.83: RUL-3D-006). SAME skeleton and clip names, so every clip plays on her. Files
+  older 1.64 m, `w3` girl 1.51 m (the men 1.83: RUL-3D-006). SAME skeleton and clip names, so every clip plays on her. Files
   `public/star/women3d/` (own budget line "women" in `lib/star/places/placeBudgets.json`). Her look: `lib/star/people/women.ts`
   (`womanLook(id, role, { age, club })`, roles mum, nan, partner, sister, physio, canteen, reporter, broadsheet, kidfan, neighbour, fan,
   doctor; heritage rules as the presets); build her: `lib/star/people/women3d.ts` `makeWoman3d(T, SK, loader, anims, look)` (body,
-  cloth, drawn face, moving face, her hair from 12 styles built on her own scalp, a tabard or scarf from `womenWear.ts`). Casting:
+  cloth, drawn face, moving face, her hair from 11 styles built on her own scalp, a tabard or scarf from `womenWear.ts`). Casting:
   `womenCasting.ts`. The one-line hooks for the cut scenes and story talks (not made): `docs/plans/story-world-shots/M-hooks.md`.
-  Test: `tests/star/women.mts`; stills `node tools/women3d/shots.mjs <base> <dir>`.
+  Test: `tests/star/women.mts`; stills `node tools/women3d/shots.mjs <base> <dir>`. Rebuilt 3 Dec 2026 from MakeHuman's female
+  measures, a woman's cut of the clothes, three new hairstyles: `docs/plans/WOMEN_REBUILD.md`; the side-by-side of the options
+  `node scripts/people-options.mjs women <A|B|C>` then `wsheet "A,B,C,D"`.
 - YOUR hair (the barber, 28 Nov 2026): `lib/star/barber.ts` (pure: growth, prices, the save) gives `hairLook3d` (the head,
   the modelled style, the scalp/beard cut); the page puts it on `setToonYou({ hairLook })` (`lib/star/style3d/toon/bodies.ts`),
   so `toonYou().head` is the close-cut head a modelled style is worn on (h3, or h7/h8/h9 nearest your own face). Every

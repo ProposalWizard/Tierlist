@@ -57,19 +57,46 @@ const LM_H3 = {"eyes":[[-0.0515,1.6776,0.0176,0.0098],[0.0439,1.6776,0.0193,0.00
  *   arm    [upper, fore] girth; leg [thigh, shin] girth; hand, foot: a size (soles kept on the ground)
  *   head   the head's size about the neck joint; neck: the neck's girth; jaw: how much narrower the jaw is
  */
+/**
+ * REBUILD (3 Dec 2026, docs/plans/WOMEN_REBUILD.md option C). Harry: "that is not a WOMAN". Her proportions are now
+ * MEASURED off MakeHuman's own woman against the game's man (tools/human3d/female_shape.py → tools/women3d/mh_measures.json):
+ * the torso's width, front and back depth at every height between the hips and the neck; the arms', legs' and neck's girth;
+ * the hand; the head's size. `s` is how much of MakeHuman's change she takes (1 all of it), clamped.
+ * New dials: `lift` a longer neck (metres, the head raised on it), `back` the head carried further back (metres: the
+ * man's head juts forward), `nose`; `jaw`/`chin` stronger than before.
+ */
+const MH = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/women3d/mh_measures.json"), "utf8"));
+const TOON_HIPS = 0.8863, TOON_NECK = 1.5128; // toon-p3's Hips and neck joints (rest), where t = 0 and t = 1
+const clampv = (v, a, b) => Math.max(a, Math.min(b, v));
+/** MakeHuman's torso ratio (col 1 width, 2 front depth, 3 back depth) as knots in the man's y, smoothed, taken by s, clamped. */
+function mhKnots(id, col, s, lim, cap) {
+  const rows = MH[id].torso.filter((r) => r[0] <= 0.95);
+  return knots(rows.map((r, i) => {
+    const a = rows[Math.max(0, i - 1)][col], b = r[col], c = rows[Math.min(rows.length - 1, i + 1)][col];
+    const v = (a + 2 * b + c) / 4, t = r[0];
+    const [lo, hi] = cap?.(t) ?? lim;
+    return [TOON_HIPS + t * (TOON_NECK - TOON_HIPS), clampv(1 + (v - 1) * s, lo, hi)];
+  }));
+}
+const mhLimb = (id, nm, s) => 1 + (MH[id].limbs[nm].girth - 1) * s;
+const mhBody = (id, o) => {
+  const S = o.s ?? 0.85;
+  return {
+    ...o,
+    wx: mhKnots(id, 1, S, [0.76, 1.2], (t) => (t > 0.78 ? [o.shoulders ?? 0.85, 1] : null)),
+    wf: mhKnots(id, 2, 0.8, [0.84, 1.08]),
+    wb: mhKnots(id, 3, 0.6, [0.86, 1.18]),
+    arm: [mhLimb(id, "upperArm", S), mhLimb(id, "foreArm", S)],
+    leg: [mhLimb(id, "thigh", S), mhLimb(id, "shin", S)],
+    neck: Math.min(o.neckMax ?? 0.8, mhLimb(id, "neck", 1)),
+    hand: 1 + ((MH[id].hand ?? 0.85) - 1) * 0.65,
+    head: o.head ?? 1 + (((MH[id].head[0] + MH[id].head[1] + MH[id].head[2]) / 3) - 1) * 0.8,
+  };
+};
 const BODIES = {
-  w1: { label: "Woman", sv: 0.9, head: 0.965, neck: 0.76, jaw: 0.2, chin: 1,
-    wx: knots([[0.8, 1.0], [0.9, 1.03], [1.0, 0.93], [1.1, 0.83], [1.2, 0.85], [1.3, 0.86], [1.45, 0.86]]),
-    wz: knots([[0.8, 1.0], [0.92, 1.02], [1.05, 0.88], [1.15, 0.88], [1.25, 0.9], [1.45, 0.92]]),
-    bust: 0.015, seat: 0.016, arm: [0.82, 0.84], leg: [0.98, 0.9], hand: 0.9, foot: 0.88 },
-  w2: { label: "Fuller, older", sv: 0.873, head: 0.965, neck: 0.82, jaw: 0.15, chin: 0.8,
-    wx: knots([[0.8, 1.03], [0.9, 1.08], [1.0, 1.02], [1.1, 0.97], [1.2, 0.94], [1.3, 0.92], [1.45, 0.91]]),
-    wz: knots([[0.8, 1.02], [0.92, 1.04], [1.05, 0.95], [1.15, 0.92], [1.25, 0.92], [1.45, 0.92]]),
-    bust: 0.015, seat: 0.018, arm: [0.92, 0.9], leg: [1.02, 0.94], hand: 0.9, foot: 0.88 },
-  w3: { label: "Girl", sv: 0.8, head: 0.93, neck: 0.76, jaw: 0.2, chin: 1,
-    wx: knots([[0.8, 0.95], [0.9, 0.96], [1.0, 0.9], [1.1, 0.86], [1.2, 0.86], [1.3, 0.87], [1.45, 0.87]]),
-    wz: knots([[0.8, 0.95], [0.92, 0.96], [1.05, 0.86], [1.15, 0.84], [1.25, 0.84], [1.45, 0.88]]),
-    bust: 0.006, seat: 0.006, arm: [0.82, 0.84], leg: [0.9, 0.86], hand: 0.86, foot: 0.86 },
+  w1: mhBody("w1", { label: "Woman", sv: 0.892, jaw: 0.32, chin: 1.6, nose: 0.42, hipFlare: 0, lift: 0.024, back: 0.012, bust: 0, seat: 0.012, foot: 0.86, shoulders: 0.88 }),
+  w2: mhBody("w2", { label: "Fuller, older", sv: 0.88, jaw: 0.24, chin: 1.2, nose: 0.34, hipFlare: 0, lift: 0.014, back: 0.008, bust: 0, seat: 0.016, foot: 0.86, shoulders: 0.88, s: 0.75, neckMax: 0.84 }),
+  w3: mhBody("w3", { label: "Girl", sv: 0.802, jaw: 0.3, chin: 1.4, nose: 0.38, hipFlare: 0, lift: 0.016, back: 0.008, bust: 0.006, seat: 0.006, foot: 0.84, shoulders: 0.84, s: 0.55, head: 0.9 }),
 };
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
@@ -139,7 +166,9 @@ for (const id of want.length ? want : Object.keys(BODIES)) {
     const [x, y, z] = p;
     const zc = zMid(y);
     const b = bustAt(p), s = seatAt(p);
-    return [x * B.wx(y) + b[0], y * B.sv + b[1], zc + (z - zc) * B.wz(y) + b[2] + s[2]];
+    // front and back depth apart (MakeHuman's woman: a chest out front, a flatter back), blended across the middle
+    const d = z - zc, wz = B.wz ? B.wz(y) : mix(B.wb(y), B.wf(y), sm(-0.02, 0.02, d));
+    return [x * B.wx(y) + b[0], y * B.sv + b[1], zc + d * wz + b[2] + s[2]];
   };
 
   // ── the joints, moved with the skin ──
@@ -165,7 +194,7 @@ for (const id of want.length ? want : Object.keys(BODIES)) {
     // a smaller nose
     const nz = LM_H3.nose;
     const gn = Math.exp(-(((x - nz[0]) ** 2 + (y - nz[1]) ** 2 + (z - nz[2]) ** 2) / (2 * 0.016 ** 2)));
-    x = nz[0] + (x - nz[0]) * (1 - 0.14 * gn); z = z - 0.005 * gn;
+    x = nz[0] + (x - nz[0]) * (1 - (B.nose ?? 0.14) * gn); z = z - 0.005 * gn * (B.nose ? B.nose / 0.14 : 1);
     // a softer brow ridge
     const brow = Math.exp(-(((y - (F0.browY - 0.004)) / 0.012) ** 2)) * sm(0.1, 0.16, z);
     z -= 0.004 * brow;
@@ -181,9 +210,11 @@ for (const id of want.length ? want : Object.keys(BODIES)) {
     const g = mix(1, B.neck, nk);
     const pf = face(p);
     const q0 = [neck0[0] + (pf[0] - neck0[0]) * g, pf[1], neck0[2] + (pf[2] - neck0[2]) * mix(1, (1 + B.neck) / 2, nk)];
-    return add(neck1, scl(sub(q0, neck0), B.head));
+    return add(add(neck1, scl(sub(q0, neck0), B.head)), up(p[1]));
   };
-  for (const nm of ["neck", "Head", "head_end", "headfront"]) { NJ[nm] = add(neck1, scl(sub(J(nm), neck0), B.head)); M[nm] = headPiece; }
+  // a longer neck: from the collar up to the jaw the neck stretches by `lift`, the head above it rides up and a little back
+  const up = (y) => { const k = sm(collarY + 0.006, F0.chinY - 0.005, y); return [0, (B.lift ?? 0) * k, -(B.back ?? 0) * k]; };
+  for (const nm of ["neck", "Head", "head_end", "headfront"]) { NJ[nm] = add(add(neck1, scl(sub(J(nm), neck0), B.head)), up(J(nm)[1])); M[nm] = headPiece; }
   // arms and legs: down each chain from its first joint
   const limb = (nm, parentMoved) => {
     const g = GROUP(nm);
@@ -204,7 +235,15 @@ for (const id of want.length ? want : Object.keys(BODIES)) {
       const d = nrm(sub(J(c), j0));
       const L = B.sv;
       const R = g === "arm" ? (/ForeArm/.test(nm) ? B.arm[1] : B.arm[0]) : (/UpLeg/.test(nm) ? B.leg[0] : B.leg[1]);
-      f = (v) => { const r = sub(v, j0); const a = dot(r, d); const perp = sub(r, scl(d, a)); return add(j1, add(scl(d, a * L), scl(perp, R))); };
+      // her hips: the outside of the top of each thigh pushed out (a woman's hip width is at the top of the thigh, not the pelvis)
+      const len = Math.hypot(...sub(J(c), j0)), sx = Math.sign(j0[0]) || 1;
+      const flare = /UpLeg/.test(nm) ? (B.hipFlare ?? 0) : 0;
+      f = (v) => {
+        const r = sub(v, j0); const a = dot(r, d); const perp = sub(r, scl(d, a));
+        const o = add(j1, add(scl(d, a * L), scl(perp, R)));
+        if (flare) { const out = Math.max(0, (perp[0] * sx) / (Math.hypot(...perp) || 1)); o[0] += sx * flare * out * (1 - sm(0.05, 0.5, a / len)); }
+        return o;
+      };
     }
     M[nm] = f;
     for (const cn of names) {
