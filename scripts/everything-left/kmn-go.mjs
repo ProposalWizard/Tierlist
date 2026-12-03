@@ -71,6 +71,33 @@ for (const raw of args) {
     }
     else if (cmd === "scroll") { await pg.mouse.move(195, 500); await pg.mouse.wheel(0, +arg); await wait(600); }
     else if (cmd === "swipe") { const [x1,y1,x2,y2]=rest.map(Number); const c=await ctx.newCDPSession(pg); await c.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x1,y:y1}]}); for(let i=1;i<=8;i++){await c.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x1+(x2-x1)*i/8,y:y1+(y2-y1)*i/8}]});await wait(25);} await c.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]}); await wait(700); }
+    else if (cmd === "simloop") {
+      const [n, tag] = rest; let k = 0;
+      const vis = async (re) => pg.locator("button:visible").filter({ hasText: re }).count();
+      const atHome = async () => /(^|\| )PLAY( \||$)/.test(await btns()) && !/FULL TIME/.test(await text());
+      for (let m = 0; m < +n; m++) {
+        if (!(await atHome())) { console.log("simloop: no PLAY at home, stop", m, (await text()).slice(0, 300)); break; }
+        await pg.touchscreen.tap(347, 805); await wait(2500);
+        let t = (await text()).slice(0, 160);
+        if (!/KICK OFF/.test(await btns())) { await pg.screenshot({ path: `${SCR}/kmn-${tag}-${m}-pre.jpg`, type: "jpeg", quality: 70 }); console.log(`m${m} PRE?`, t, "||", (await btns()).slice(0, 200)); }
+        for (let a = 0; a < 5 && !/KICK OFF/.test(await btns()); a++) { await pg.mouse.click(195, 700); await wait(1200); await pg.mouse.click(195, 700); await wait(1200); await pg.touchscreen.tap(347, 805); await wait(2500); }
+        const sim = pg.locator("button:visible").filter({ hasText: /⏩/ }).first();
+        if (await sim.count()) await sim.click({ timeout: 5000 }).catch(() => {}); else { console.log("no sim button", await btns()); break; }
+        await wait(3000); console.log("aftersim", (await text()).slice(0,150), "||", (await btns()).slice(0,120)); await pg.screenshot({ path: `${SCR}/kmn-dbg.jpg`, type: "jpeg", quality: 70 });
+        for (let w = 0; w < 30 && !/FULL TIME/.test(await text()); w++) await wait(1000);
+        await wait(3500);
+        for (let j = 0; j < 14; j++) {
+          if (await atHome()) break;
+          t = (await text()).slice(0, 220);
+          await pg.screenshot({ path: `${SCR}/kmn-${tag}-${m}-${j}.jpg`, type: "jpeg", quality: 70 }); k++;
+          console.log(`m${m}.${j}`, t, "|| B:", (await btns()).slice(0, 160));
+          const b = pg.locator("button:visible").filter({ hasText: /CONTINUE|NEXT|SKIP|DONE|CLOSE|HOME|^OK|GOT IT|→|RUN THE DRAW|LATER|DECLINE|✕/i }).first();
+          if (await b.count()) await b.click({ timeout: 5000 }).catch((e) => console.log("clickfail"));
+          else await pg.mouse.click(195, 500);
+          await wait(3000);
+        }
+      }
+    }
     else if (cmd === "sel") { await pg.locator(arg).filter({ visible: true }).first().click({ timeout: 6000 }); await wait(700); }
     else if (cmd === "xy") { await pg.touchscreen.tap(+rest[0], +rest[1]); await wait(500); }
     else if (cmd === "mxy") { await pg.mouse.click(+rest[0], +rest[1]); await wait(500); }

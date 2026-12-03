@@ -1197,7 +1197,8 @@
      "said": "Harry, 28 Sep 2026: \"the next screen that needs a refresh is matchday, you have to scroll to get to play\". Harry, 2 Oct 2026: \"this page before you actually kick off, I don't love it\".",
      "good": "Match day was re-laid out after Harry's note. Settings is reachable before kick-off (Harry, 20 Oct 2026: \"before a game, I can press settings\").",
      "bad": "Likely: there are many steps between Play and the first chance (energy prompt, line-up, versus, kick-off). Nobody has timed the whole run on a phone.",
-     "first": "Press Play on a phone and time it to the first chance. Note every screen you would skip."
+     "first": "Press Play on a phone and time it to the first chance. Note every screen you would skip.",
+     "image": "shots/K1.jpg"
     },
     {
      "name": "Team sheets and the versus screen",
@@ -1221,7 +1222,8 @@
      "said": "No direct quote found. Harry's manager plan (7 Oct 2026) added the bench moment: before the match the manager tells you why you were dropped.",
      "good": "The manager gives the real reason when there is one: energy, a rival with the shirt, your form, or him.",
      "bad": "Likely: watching a match you cannot play in is dull. No note says how long it runs or whether you can skip it.",
-     "first": "Get dropped in a test career and time the watch from the stands. Decide if it needs a skip button."
+     "first": "Get dropped in a test career and time the watch from the stands. Decide if it needs a skip button.",
+     "image": "shots/K3.jpg"
     },
     {
      "name": "Youth and loan pre-match",
@@ -1584,7 +1586,8 @@
      "said": "Harry, 28 Nov 2026: \"show me visuals of each 5 starting ideas\", then \"just make that into a test page, will come back to that soon.\" The pro camera was his idea, \"like pro camera from FIFA\".",
      "good": "Four ideas play on the real engine with the whole cross shown. Recommended pair: tap-hold-release for headers, landing ring for volleys.",
      "bad": "The thumb errors behind the numbers are assumed, not measured on people. Pro camera is not built and needs 3D.",
-     "first": "Both play each of the four a few times on a phone and pick one for headers and one for volleys."
+     "first": "Both play each of the four a few times on a phone and pick one for headers and one for volleys.",
+     "image": "shots/L27.jpg"
     },
     {
      "name": "Aerial stat and the header drills",
@@ -2071,7 +2074,8 @@
      "said": "Roadmap, Mikey, 4 Oct 2026: \"The after-match card — Mikey to look at it. He likes the star bar filling with no XP numbers.\" Harry: \"just the star rating bar is good enough\".",
      "good": "The score and rating arrive in beats, not all at once. Each achievement is shown alone with a Next button, as Harry asked.",
      "bad": "Mikey's review has not happened. Likely: with boots, relationships, awards and achievements all on one match, the screen runs long.",
-     "first": "Mikey plays three matches (a win, a loss, a big game) and marks what to cut or keep on the card."
+     "first": "Mikey plays three matches (a win, a loss, a big game) and marks what to cut or keep on the card.",
+     "image": "shots/M1.jpg"
     },
     {
      "name": "The feed after a match",
@@ -2107,7 +2111,8 @@
      "said": "Roadmap, Mikey, 4 Oct 2026: \"the contract negotiation card game (higher or lower) can be worked on.\"",
      "good": "The talks show the other side's mood on a drawn face. The office scene is built.",
      "bad": "Likely: a higher-or-lower card game is luck, so your wage does not depend on how well you played. No note says what should replace it.",
-     "first": "Play the card game five times. Decide if wage should come from luck, from your season, or from both."
+     "first": "Play the card game five times. Decide if wage should come from luck, from your season, or from both.",
+     "image": "shots/M4.jpg"
     },
     {
      "name": "Manager sacked, new manager",
@@ -2170,7 +2175,8 @@
      "said": "Mikey, 1 Dec 2026: \"go with concept B\" (RUL-UI-015). Leo, 22 Oct 2026: \"Career goals gallery\".",
      "good": "The page now wears the League page's look. The old page is frozen and can be brought back with one change.",
      "bad": "The Goals tab is hidden behind Leo's update switch, so players do not see it.",
-     "first": "Turn on Leo's update on one phone. Open the Goals tab and decide if it goes live."
+     "first": "Turn on Leo's update on one phone. Open the Goals tab and decide if it goes live.",
+     "image": "shots/N1.jpg"
     },
     {
      "name": "Player card",
@@ -2194,7 +2200,8 @@
      "said": "Harry, 27 Sep 2026: \"all of your records (furthest goal, furthest assist, most goals in a game, most in a season, motm awards, potm, balon dors, trophies etc.\"",
      "good": "Your retired careers' bests show as records to chase (Leo, 6 Oct 2026). Premier League records now count Premier League games only.",
      "bad": "Mikey's playtest (21 Oct 2026) found League One goals counting toward Premier League records. It was fixed, but targets have not been checked since.",
-     "first": "Read every record target. Mark any that a normal career could never reach."
+     "first": "Read every record target. Mark any that a normal career could never reach.",
+     "image": "shots/N3.jpg"
     },
     {
      "name": "Records: the full list",
@@ -2226,7 +2233,8 @@
      "said": "Mikey, 1 Dec 2026: \"for contract, switch to the concept\".",
      "good": "Every term of the contract is its own row in the League page's look. The old paper sheet is frozen and can come back.",
      "bad": "Likely: some terms have no plain explanation. No note checks that each clause is clear to a new player.",
-     "first": "Read your contract on a phone. Circle any row you cannot explain to a friend."
+     "first": "Read your contract on a phone. Circle any row you cannot explain to a friend.",
+     "image": "shots/N5.jpg"
     },
     {
      "name": "Achievements",
@@ -2238,7 +2246,8 @@
      "said": "Mikey, 3 Nov 2026: \"I don't want there to be a ridiculous amount … still have more simple ones and then still have difficult ones and still have extremely difficult ones\".",
      "good": "The list was cut from 136 to 67 and checked with three 20-season robot careers. The wall shows the three closest as Nearly there.",
      "bad": "The roadmap line (4 Oct 2026) still says to fill them out, which is older than Mikey's cut. Their XP still needs setting.",
-     "first": "Read the 67 on the wall. Decide if the list is now done or still needs more."
+     "first": "Read the 67 on the wall. Decide if the list is now done or still needs more.",
+     "image": "shots/N6.jpg"
     },
     {
      "name": "Achievements: the full list",
@@ -2270,7 +2279,8 @@
      "said": "No direct quote found. Mikey, 19 Oct 2026: every league and cup is played, with a viewer under League, All leagues. Mikey picked the League look for other pages (RUL-UI-015).",
      "good": "Every league and cup is really played, so each table in the picker is real. Other screens now copy this page's look.",
      "bad": "Likely: the picker is long with every league, cup, nation and tournament in it. No note checks each entry opens.",
-     "first": "Open the picker and tap every entry once. Note any that are empty or wrong."
+     "first": "Open the picker and tap every entry once. Note any that are empty or wrong.",
+     "image": "shots/N8.jpg"
     },
     {
      "name": "Live-score alerts",
@@ -2282,7 +2292,8 @@
      "said": "Harry, v0.15: \"In a title race or relegation battle, other scores pop up mid-game, at the right minute, not after.\"",
      "good": "Other games are known at kick-off, so their goals pop up at the right minute. A panel lists every live score in the division.",
      "bad": "Likely: with many clubs ticked the pop-ups get in the way of your own match. No note says how many is too many.",
-     "first": "Tick six clubs and play a match. Say if the pop-ups helped or got in the way."
+     "first": "Tick six clubs and play a match. Say if the pop-ups helped or got in the way.",
+     "image": "shots/N9.jpg"
     },
     {
      "name": "The Phone",
@@ -2294,7 +2305,8 @@
      "said": "Harry, 27 Sep 2026: \"inside phone we shld just make it a usable hud thing that u can access stuff through\". Harry, 27 Nov 2026: \"each app has to work natively inside the phone\". Brain: RUL-UI-008.",
      "good": "Apps open on the 3D phone's glass. A screen too big for the phone has an Open full screen button.",
      "bad": "There are two phones (flat and 3D) and 16 apps to keep working. The phone also breaks after two seasons (Harry's ask).",
-     "first": "Open every app on the 3D phone and on the flat phone. Note any that look broken or cramped."
+     "first": "Open every app on the 3D phone and on the flat phone. Note any that look broken or cramped.",
+     "image": "shots/N10.jpg"
     },
     {
      "name": "Social feed",
@@ -2306,7 +2318,8 @@
      "said": "Leo, 24 Oct 2026: \"i wanna try the stuff out now without affecting game\". So his upgrades sit behind a switch, off by default.",
      "good": "With the switch off the live game is exactly as it was. Each upgrade has its own switch under it.",
      "bad": "Players see none of the upgrades yet. Nobody has decided which ones go live.",
-     "first": "Turn on Leo's update and try each part for one match. Say yes or no to each."
+     "first": "Turn on Leo's update and try each part for one match. Say yes or no to each.",
+     "image": "shots/N11.jpg"
     },
     {
      "name": "The feed: what it is made of",
@@ -2326,7 +2339,8 @@
      "said": "No quote about the lines. On the red dot, Harry, 1 Oct 2026: \"the red dot should only go when you've read them\".",
      "good": "Messages come from real things in your career: sponsor offers, low energy, manager news, the scout report.",
      "bad": "Some lines are fixed and repeat every week. No note says how many lines each sender has.",
-     "first": "Play five weeks and screenshot Messages each week. Mark every line you saw twice."
+     "first": "Play five weeks and screenshot Messages each week. Mark every line you saw twice.",
+     "image": "shots/N12.jpg"
     },
     {
      "name": "Fixtures and results app",
@@ -2338,7 +2352,8 @@
      "said": "Nothing found in the notes.",
      "good": "A test checks that no two games fall on one day and games are three days apart. The FA Cup has its ten real rounds.",
      "bad": "Likely: a tie drawn late may not show until it is drawn. No note checks the app shows every cup.",
-     "first": "Open the app at the start, middle and end of a season. Check every cup tie is listed."
+     "first": "Open the app at the start, middle and end of a season. Check every cup tie is listed.",
+     "image": "shots/N13.jpg"
     },
     {
      "name": "Calendar",
@@ -2362,7 +2377,8 @@
      "said": "Mikey, 1 Dec 2026: \"training: concept A\". Harry, 30 Sep 2026: \"as you click on a training, it should say you have no more sessions this week\".",
      "good": "The page wears the League look. You get 2 sessions a week and it tells you plainly when they are used up.",
      "bad": "The drive to training is off until Harry tries it. Likely: nobody has measured if training is worth its energy each week.",
-     "first": "Play four weeks with training and four without. Compare your skills and your energy."
+     "first": "Play four weeks with training and four without. Compare your skills and your energy.",
+     "image": "shots/N15.jpg"
     },
     {
      "name": "Training drills",
@@ -2394,7 +2410,8 @@
      "said": "Roadmap: \"BUILT 4 Oct 2026, waiting for Mikey's review.\" Mikey, 5 Oct 2026: \"your happiness should be determined by your relationships… those become an average\".",
      "good": "Mikey reviewed it on 5 Oct and changes were made: the manager's penalties game, a harder signing session, each game costs energy.",
      "bad": "The list still says it waits on Mikey's review, though one happened on 5 Oct. The three games have not been looked at since.",
-     "first": "Mikey plays each of the three games once and says if the 5 Oct changes are enough."
+     "first": "Mikey plays each of the three games once and says if the 5 Oct changes are enough.",
+     "image": "shots/N17.jpg"
     },
     {
      "name": "Partner slot on Relations",
@@ -2482,7 +2499,8 @@
      "said": "Mikey, 5 Oct 2026: \"I don't want any negotiations for sponsors.\" Offers are take it or leave it.",
      "good": "Brands come to you when you play well. Deal slots grow with your fame. The haggling is kept in the game, only hidden.",
      "bad": "The list asks about turning haggling on, but Mikey already said no. New sponsor types are only an idea bank.",
-     "first": "Confirm Mikey's no on haggling still stands. Then pick three new sponsor types from the idea bank."
+     "first": "Confirm Mikey's no on haggling still stands. Then pick three new sponsor types from the idea bank.",
+     "image": "shots/N21.jpg"
     },
     {
      "name": "Shop",
@@ -2494,7 +2512,8 @@
      "said": "Harry, 1 Oct 2026: \"the pictures look unprofessional, I guess we can use higgsfield image gen at some point for that.\" Brain: money is pounds (RUL-UI-011).",
      "good": "The 3D shop is an extra button, as Harry asked (2 Oct 2026: \"Don't replace the current store area with the new 3D one\").",
      "bad": "The new pictures have not been started: 155 shop levels need one style. Prices were set before sponsor pay changed.",
-     "first": "Pick the picture style from three sample items. Then check prices against a season's pay."
+     "first": "Pick the picture style from three sample items. Then check prices against a season's pay.",
+     "image": "shots/N22.jpg"
     },
     {
      "name": "Black market and lawyers",
@@ -2530,7 +2549,8 @@
      "said": "Harry, 28 Sep 2026: \"add store aswell\". Harry, v0.23.1: \"redo the whole store with all the new Blender stuff\".",
      "good": "The Store uses the same rules as its test page. Its pictures are 3D renders. Mikey picked its new look on 1 Dec 2026.",
      "bad": "Likely: nobody has checked which items are worth their price. Some celebrations only show with Leo's update on.",
-     "first": "Buy one thing from each Store section in a test career. Say which felt worth it."
+     "first": "Buy one thing from each Store section in a test career. Say which felt worth it.",
+     "image": "shots/N23.jpg"
     },
     {
      "name": "Store tabs",
@@ -2582,7 +2602,8 @@
      "said": "Roadmap, Mikey, 4 Oct 2026: \"Built in one sitting and never played on a screen; needs a proper revamp.\" Brain: the Owner app gets Money + Reputation (RUL-UI-011).",
      "good": "A lot is built: reputation, the rule book, votes, buying stakes, kits and the stadium.",
      "bad": "Nobody has played it on a screen. It comes after the base game on the roadmap, so it is a long way off.",
-     "first": "Play the Owner app for 30 minutes in a rich test career. List what makes no sense."
+     "first": "Play the Owner app for 30 minutes in a rich test career. List what makes no sense.",
+     "image": "shots/N26.jpg"
     },
     {
      "name": "Owner: the pieces inside it",
@@ -2602,7 +2623,8 @@
      "said": "Harry, 28 Sep 2026: \"a back out completely should be in settings\". Brain: Settings keeps only real player preferences (FACT-UI-001); switches stay until decided (RUL-UI-003).",
      "good": "Harry picked the layout on 8 Oct 2026: four quick switches, then folded groups. Tester tools are on their own tab.",
      "bad": "The list shows many rows (camera, look, match options). The Brain says only real preferences should be left.",
-     "first": "Go down every row with the Brain list beside you. Mark each keep or remove."
+     "first": "Go down every row with the Brain list beside you. Mark each keep or remove.",
+     "image": "shots/N27.jpg"
     },
     {
      "name": "Settings: every row",
@@ -2665,7 +2687,8 @@
      "said": "World season notes, 19 Oct 2026: a club is now rated from its real best eleven. Before, a test of 2,000 seasons had Arsenal relegated in 16.8% of them. No direct quote on your own league.",
      "good": "One club rating feeds your table, the cups and Europe. Goals in other games go to real players. A 20-season soak run exists to test season changes.",
      "bad": "Clubs with no real squad are rated from club data, within 4 points. The two regional leagues have no named scorers. Nobody has signed off that the tables look right.",
-     "first": "Play one full season, then open the final table and compare the top six and bottom three with what a football fan would expect."
+     "first": "Play one full season, then open the final table and compare the top six and bottom three with what a football fan would expect.",
+     "image": "shots/O1.jpg"
     },
     {
      "name": "FA Cup, ten rounds",
@@ -2725,7 +2748,8 @@
      "said": "Mikey asked for it on 8 Oct 2026, from a cup 'Road to the Final' picture: a results board of the whole round, then the bracket from the last sixteen. No direct quote in the note.",
      "good": "Scores pop in, winners' lines grow and crests slide to the next tie. After Europe's league phase the table splits into through, play-off and out.",
      "bad": "A mirrored bracket with crests is a lot for a narrow screen. Nothing in the notes says it was checked on a small phone.",
-     "first": "Open it on Mikey's phone after a last-sixteen tie and see if every club name and score can be read."
+     "first": "Open it on Mikey's phone after a last-sixteen tie and see if every club name and score can be read.",
+     "image": "shots/O6.jpg"
     },
     {
      "name": "Europe",
@@ -3102,7 +3126,8 @@
      "said": "Harry, 9 Oct 2026: \"build a foundation and system that will be translatable for any cut scenes … don’t put limits.\" Also: \"strive for something that we will review and be AMAZED by.\"",
      "good": "One system plays every scene. Same moment gives the same scene. A test checks all 18 moment kinds, and film rules score each scene. The camera never sits inside people or props.",
      "bad": "No generated scene plays in a real career yet. A filming pass on 20 Nov 2026 graded the hand-made scenes C/D before fixes, so quality still needs a human eye.",
-     "first": "Open the Scene generator, watch one scene per moment, and pick the first three moments worth wiring in."
+     "first": "Open the Scene generator, watch one scene per moment, and pick the first three moments worth wiring in.",
+     "image": "shots/S1.jpg"
     },
     {
      "name": "Nothing generated is wired in",
@@ -3126,7 +3151,8 @@
      "said": "Harry, 20 Nov 2026, on the seven: \"he isn’t even walking\" and \"the lighting and contrast is a bit much\". A patch note calls them \"better, not ready\".",
      "good": "All seven got the 20 Nov fixes: clear camera, proper cast, feet on the floor, softer light, walking that matches speed, recorded press lines and crowd sound.",
      "bad": "They were graded C/D before those fixes and nobody has signed them off since. They are the benchmark the generator must match, so weak ones drag everything down.",
-     "first": "Watch all seven in the Scene Editor and give each a keep, fix or bin."
+     "first": "Watch all seven in the Scene Editor and give each a keep, fix or bin.",
+     "image": "shots/S3.jpg"
     },
     {
      "name": "Signed",
@@ -3138,7 +3164,8 @@
      "said": "FACT-UI-011: the signing is decided as 3D. Harry, 9 Oct 2026: \"I don’t want dodgy player faces, weird pen signings, weird emotions.\"",
      "good": "The old 3D signing works in real careers today. The generated one has its own hand-made benchmark and a real pen signature drawn from the name.",
      "bad": "Two signings exist for one moment. The generated one has never played in a career, so nobody has compared them side by side.",
-     "first": "Watch the old signing and the generated one back to back and pick one."
+     "first": "Watch the old signing and the generated one back to back and pick one.",
+     "image": "shots/S4.jpg"
     },
     {
      "name": "Scored",
@@ -3150,7 +3177,8 @@
      "said": "Harry (Oct 2026 answers) wanted a 90th-minute winner in a final to carry on into a celebration cut scene and then the trophy lift. No exact quote on when else it plays.",
      "good": "The generator can make it, and there is a hand-made goal scene as the benchmark. Goals are already recorded as videos for the feed.",
      "bad": "Not wired. \"A goal that matters\" has no agreed rule (winner, late goal, final). Likely: playing it too often would slow matches down.",
-     "first": "Decide the rule: which goals count as big enough for a scene."
+     "first": "Decide the rule: which goals count as big enough for a scene.",
+     "image": "shots/S5.jpg"
     },
     {
      "name": "Won a trophy",
@@ -3162,7 +3190,8 @@
      "said": "Harry (Oct 2026 answers) wanted a late winner in a final to lead into a celebration scene and then the trophy lift. No other ruling found.",
      "good": "A hand-made trophy lift exists as the benchmark and was fixed on 20 Nov (the cup no longer sits on his head). The awards stage version covers Golden Ball and Boot.",
      "bad": "Not wired. The game shows drawn trophy screens. The Golden Ball night already has its own older 3D scene, so the awards version would overlap it.",
-     "first": "Watch the trophy lift scene, then say yes or no for league and cup wins."
+     "first": "Watch the trophy lift scene, then say yes or no for league and cup wins.",
+     "image": "shots/S6.jpg"
     },
     {
      "name": "Promoted",
@@ -3174,7 +3203,8 @@
      "said": "Nothing found in the notes.",
      "good": "It reuses the trophy lift, which is built, fixed and tested, so it costs nothing extra.",
      "bad": "Likely: going up without a trophy (play-off or second place) will look odd with a cup lift. Not wired; the game shows the season-end screens.",
-     "first": "Watch the promoted scene once and decide if a cup lift is right for every promotion."
+     "first": "Watch the promoted scene once and decide if a cup lift is right for every promotion.",
+     "image": "shots/S7.jpg"
     },
     {
      "name": "Debut",
@@ -3186,7 +3216,8 @@
      "said": "Nothing found in the notes.",
      "good": "The generator already covers a debut, and the test checks it builds.",
      "bad": "Not wired, and the game shows nothing special on a debut today. No one has reviewed the scene.",
-     "first": "Watch the debut scene in the Scene generator and say wire in or not."
+     "first": "Watch the debut scene in the Scene generator and say wire in or not.",
+     "image": "shots/S8.jpg"
     },
     {
      "name": "Walk-out before a final or derby",
@@ -3198,7 +3229,8 @@
      "said": "Harry, 28 Nov 2026, on the 22-man walk-out: \"players walking through each other on the cut scene\". 27 Nov: \"we already have a tunnel cut scene\", so its stills became a loading screen.",
      "good": "The walk-out had the most fixes: room to walk, lighter walks, a lit tunnel, crowd sound. Its stills already appear in the game as a match loading screen.",
      "bad": "Not wired as a scene. The game shows the line-up intro instead. A patch note still calls it \"better, not ready\".",
-     "first": "Watch the walk-out again after the 28 Nov fixes and decide if finals and derbies get it."
+     "first": "Watch the walk-out again after the 28 Nov fixes and decide if finals and derbies get it.",
+     "image": "shots/S9.jpg"
     },
     {
      "name": "Rivalry stare-down",
@@ -3210,7 +3242,8 @@
      "said": "Nothing found in the notes.",
      "good": "The generator has a stare-down beat and the test checks it builds.",
      "bad": "Not wired; before a derby the game shows the team sheets. Likely: it needs the game to know who your rival is to feel right.",
-     "first": "Watch it once and answer the simple question: wanted or not."
+     "first": "Watch it once and answer the simple question: wanted or not.",
+     "image": "shots/S10.jpg"
     },
     {
      "name": "Press conference scene",
@@ -3222,7 +3255,8 @@
      "said": "Harry, 20 Nov 2026: \"in the press conference, his legs are scrunched up when he sits down\". Mikey’s roadmap: press conferences are \"Switched off now; the screen still exists.\"",
      "good": "The press room is now a real room with seated reporters, and the question and answer are recorded voices. The sitting legs were fixed.",
      "bad": "Press conferences are off in the game, so neither the drawn screen nor this scene is ever seen. A patch note calls it \"better, not ready\".",
-     "first": "Decide press conferences first (O29). This scene follows that answer."
+     "first": "Decide press conferences first (O29). This scene follows that answer.",
+     "image": "shots/S11.jpg"
     },
     {
      "name": "Award presenter scene",
@@ -3234,7 +3268,8 @@
      "said": "Nothing found in the notes.",
      "good": "The generator has an award beat. The game already has award cards and separate 3D nights for season awards and the Golden Ball.",
      "bad": "Not wired. Likely: it overlaps the two award nights that are already in the game, so it may not be needed.",
-     "first": "Compare it with the season awards night and decide if monthly awards need a scene at all."
+     "first": "Compare it with the season awards night and decide if monthly awards need a scene at all.",
+     "image": "shots/S12.jpg"
     },
     {
      "name": "Airport arrival with your agent",
@@ -3246,7 +3281,8 @@
      "said": "Nothing found in the notes.",
      "good": "The generator covers arriving at a new club, and the test checks it builds.",
      "bad": "Not wired; today nothing plays when you arrive. Likely: the agent in it is a stand-in, because the game has no agents.",
-     "first": "Watch it and decide if it plays before the signing on a transfer."
+     "first": "Watch it and decide if it plays before the signing on a transfer.",
+     "image": "shots/S13.jpg"
     },
     {
      "name": "Injured",
@@ -3258,7 +3294,8 @@
      "said": "Mikey’s roadmap: injuries were \"Switched off on 4 Oct 2026\" until they are revamped.",
      "good": "The scene is built and tested, and there is a physio room set from the story scenes it could share.",
      "bad": "It can never play while injuries are off. It has not been reviewed.",
-     "first": "Nothing to do until the injuries decision. Park it with that item."
+     "first": "Nothing to do until the injuries decision. Park it with that item.",
+     "image": "shots/S14.jpg"
     },
     {
      "name": "Dropped",
@@ -3270,7 +3307,8 @@
      "said": "Harry, 5 Oct 2026: \"Rebuild that office for the manager relationship conversations\". That office is what plays today when you are dropped.",
      "good": "The office version works in real careers now and lets you answer back. The generated scene exists as an alternative.",
      "bad": "Two answers to one moment. The generated scene has no choices in it, so it may be worse than the office talk.",
-     "first": "Watch the generated scene; if it adds nothing, keep the office and close this."
+     "first": "Watch the generated scene; if it adds nothing, keep the office and close this.",
+     "image": "shots/S15.jpg"
     },
     {
      "name": "Manager sacked",
@@ -3282,7 +3320,8 @@
      "said": "Nothing found in the notes.",
      "good": "The generator covers it and the test checks it builds.",
      "bad": "Not wired; today only a news post appears. Likely: it is a scene about the manager, not you, so it may feel off.",
-     "first": "Watch it once and say wanted or not."
+     "first": "Watch it once and say wanted or not.",
+     "image": "shots/S16.jpg"
     },
     {
      "name": "Transfer request",
@@ -3294,7 +3333,8 @@
      "said": "The transfer notes (18 Oct 2026) list a transfer request under \"Not built on purpose\".",
      "good": "The scene is built, so it is ready if the feature ever arrives.",
      "bad": "There is nothing in the game to trigger it, by the team’s own choice.",
-     "first": "Nothing to do unless the team reverses the no-transfer-request decision."
+     "first": "Nothing to do unless the team reverses the no-transfer-request decision.",
+     "image": "shots/S17.jpg"
     },
     {
      "name": "Record broken",
@@ -3306,7 +3346,8 @@
      "said": "Nothing found in the notes.",
      "good": "The generator covers it. The game already tells you with a pop-up.",
      "bad": "Not wired. Likely: records can fall often, so a scene each time would be too much.",
-     "first": "Decide if any record is big enough for a scene, such as the club top scorer."
+     "first": "Decide if any record is big enough for a scene, such as the club top scorer.",
+     "image": "shots/S18.jpg"
     },
     {
      "name": "Retired",
@@ -3318,7 +3359,8 @@
      "said": "FACT-UI-012: the ovation is decided as New. Mikey built the ovation greetings in Blender (8 Oct 2026). No quote found comparing it with the generated farewell.",
      "good": "The guard of honour and ovation play in real careers now. A hand-made farewell scene also exists on the new system.",
      "bad": "Two farewells for one moment. The generated one has never been seen in a career.",
-     "first": "Watch both farewells back to back and pick the better one."
+     "first": "Watch both farewells back to back and pick the better one.",
+     "image": "shots/S19.jpg"
     },
     {
      "name": "Mentor advice",
@@ -3330,7 +3372,8 @@
      "said": "Harry, about 21 Nov 2026, on the mentor: \"His face looks really odd\" and \"his skin color is bleeding into his suit\". Both were fixed after.",
      "good": "The Icon is a hand-made benchmark scene, now cast as a grey older legend with a cleaned-up face.",
      "bad": "There are no mentors in the game, so nothing can trigger it.",
-     "first": "Decide if the game wants mentors at all. If not, drop this."
+     "first": "Decide if the game wants mentors at all. If not, drop this.",
+     "image": "shots/S20.jpg"
     },
     {
      "name": "Relegated",
@@ -3342,7 +3385,8 @@
      "said": "Nothing found in the notes.",
      "good": "It builds and passes the test because it borrows the press-conference plan.",
      "bad": "It has no story of its own, so going down looks like a press conference. Not wired.",
-     "first": "Say in one line what going down should look like, so its own scene can be written."
+     "first": "Say in one line what going down should look like, so its own scene can be written.",
+     "image": "shots/S21.jpg"
     },
     {
      "name": "Story cut scenes: sixteen everyday scenes",
@@ -3354,7 +3398,8 @@
      "said": "Harry, 28 Nov 2026: \"Every story should have a couple cut scenes at least, even if that’s a cut scene of you driving whilst on the phone.\" Also: \"Don’t stop the cut scenes. Cut scenes are still big.\"",
      "good": "All sixteen are built, short (4 to 11 seconds) and tagged onto stories. A checker confirms every story has at least two.",
      "bad": "Life stories are off in real careers, so none of these are ever seen by a player.",
-     "first": "Wait for the life-stories decision (O26). Until then, just watch a few for quality."
+     "first": "Wait for the life-stories decision (O26). Until then, just watch a few for quality.",
+     "image": "shots/S22.jpg"
     },
     {
      "name": "Story milestone scenes",
@@ -3366,7 +3411,8 @@
      "said": "The cut-scene plan (28 Nov 2026) says a big scene is used \"Only where the story is about that moment\", at most one per story.",
      "good": "The anthem, legend handshake, number retired, testimonial walk-out and guard of honour are all marked as really built.",
      "bad": "Test pages only, because stories are off. Likely: the anthem and number-retired scenes could work without stories but nothing triggers them.",
-     "first": "Watch the five and tick any that should play on a real career moment."
+     "first": "Watch the five and tick any that should play on a real career moment.",
+     "image": "shots/S23.jpg"
     },
     {
      "name": "Open-top bus",
@@ -3378,7 +3424,8 @@
      "said": "The cut-scene plan (28 Nov 2026) marks it \"smallest\": the bus is parked, no route through town, one street, the crowd are simple figures.",
      "good": "It exists and plays, with the squad and the trophy on the bus.",
      "bad": "A parked bus is not a parade. Finishing it needs a moving route and a better crowd.",
-     "first": "Watch it. Decide finish or drop in one go."
+     "first": "Watch it. Decide finish or drop in one go.",
+     "image": "shots/S24.jpg"
     },
     {
      "name": "Statue unveiling",
@@ -3390,7 +3437,8 @@
      "said": "The cut-scene plan (28 Nov 2026) marks it \"smallest\": a simple bronze figure, not your own body and face, and the street stands in for the stadium front.",
      "good": "The scene plays: you pull the sheet and the statue is there.",
      "bad": "The statue does not look like you, which is the whole point of the moment. No stadium front.",
-     "first": "Watch it. Decide finish (your own body in bronze) or drop."
+     "first": "Watch it. Decide finish (your own body in bronze) or drop.",
+     "image": "shots/S25.jpg"
     },
     {
      "name": "Transition clips",
@@ -3402,7 +3450,8 @@
      "said": "Harry, 28 Nov 2026: \"tiny cut scenes directly for those specific loading screen transitions … just run a cut scene of him getting into the car\".",
      "good": "Three clips are built on the one system. They show your own player, clothes, haircut, car and front door.",
      "bad": "Off by default. The plan to load the next place during the clip is not confirmed done, so they may only add waiting.",
-     "first": "Turn them on in a test and time each hop with and without the clip."
+     "first": "Turn them on in a test and time each hop with and without the clip.",
+     "image": "shots/S26.jpg"
     },
     {
      "name": "Story talks in 3D",
@@ -3414,7 +3463,8 @@
      "said": "Harry, 28 Nov 2026: \"It can actually be more so 3D scenes where you’re talking to someone.\" And: \"the 3D scenes can transition into cut scenes.\"",
      "good": "Talks hand over to a cut scene in the same place with no cut to black. A test page shows it.",
      "bad": "Off because life stories are off. Nobody outside the test page has seen it.",
-     "first": "Waits on life stories (O26). Watch one talk on the test page to judge the idea."
+     "first": "Waits on life stories (O26). Watch one talk on the test page to judge the idea.",
+     "image": "shots/S27.jpg"
     },
     {
      "name": "Older one-off scenes still in the game",
@@ -3426,7 +3476,8 @@
      "said": "FACT-UI-011 and FACT-UI-012: signing 3D, Golden Ball night New and ovation New are decided. Harry, 5 Oct 2026, asked to \"Rebuild that office for the manager relationship conversations\".",
      "good": "All four play in real careers today and have been through several review rounds.",
      "bad": "They are one-off builds, so fixes to the new system (camera, light, people) do not reach them. Two systems to keep up.",
-     "first": "For each of the four, say move or leave. Likely: leave any that already look right."
+     "first": "For each of the four, say move or leave. Likely: leave any that already look right.",
+     "image": "shots/S28.jpg"
     },
     {
      "name": "Goal celebration run",
@@ -3573,7 +3624,8 @@
      "said": "Harry, 2 Oct 2026: \"Don’t replace the current store area with the new 3D one. Just have it as maybe a button.\"",
      "good": "It shows your real prices and what you own. Boots and wearables show on your player (28 Nov).",
      "bad": "Nothing is bought in 3D. The 28 Nov audit found Back from the normal shop goes Home, not back to the 3D shop.",
-     "first": "Decide: buy inside the 3D shop, yes or no. Then fix the Back button."
+     "first": "Decide: buy inside the 3D shop, yes or no. Then fix the Back button.",
+     "image": "shots/T7.jpg"
     },
     {
      "name": "Shopping street",
@@ -3585,7 +3637,8 @@
      "said": "Harry, 28 Nov 2026: \"driving, horse riding, garden levels, shopping, fixing any problems between 3d places\".",
      "good": "A high street out of the garden gate with four fronts. The shop, cars and clothes doors lead to the right place and Back returns to the same door.",
      "bad": "Phase 2 is not written down. Cars and clothes open the normal shop aisles, not 3D rooms.",
-     "first": "Walk the street and write three lines on what phase 2 should add."
+     "first": "Walk the street and write three lines on what phase 2 should add.",
+     "image": "shots/T8.jpg"
     },
     {
      "name": "Barber's",
@@ -3917,7 +3970,8 @@
      "said": "Harry, 21 Oct 2026: \"In the scene editor I’m seeing cut scenes I don’t see in the admin pages for 3D\". Both now read one list.",
      "good": "The Scene Editor sets camera and light for every 3D place, with Approve and Commit to game. The old Art styles page was removed.",
      "bad": "Two cards are ideas only. Signing and office still say \"Prototype\" there, so labels are stale.",
-     "first": "Say build or drop for each of the two idea cards."
+     "first": "Say build or drop for each of the two idea cards.",
+     "image": "shots/T35.jpg"
     },
     {
      "name": "Test pages",
@@ -3960,7 +4014,8 @@
      "state": "half",
      "check": "Should the garden be this hidden? Put a way in on Home?",
      "was": "X1",
-     "id": "U1"
+     "id": "U1",
+     "image": "shots/X1.jpg"
     },
     {
      "name": "Free ways round the paid Garden app",
@@ -4088,7 +4143,8 @@
      "state": "in",
      "check": "Is 'Back goes to the house' what a player expects?",
      "was": "X17",
-     "id": "U17"
+     "id": "U17",
+     "image": "shots/X17.jpg"
     },
     {
      "name": "High street: the four doors",
@@ -4168,7 +4224,8 @@
      "state": "half",
      "check": "Add the doors to the drawn garden as buttons.",
      "was": "X27",
-     "id": "U27"
+     "id": "U27",
+     "image": "shots/X27.jpg"
     },
     {
      "name": "When other places' 3D cannot run",

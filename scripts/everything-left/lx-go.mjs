@@ -87,7 +87,8 @@ for (const raw of args) {
     else if (cmd === "ls") console.log("LS:", await pg.evaluate(() => Object.keys(localStorage).map((k) => `${k}(${localStorage.getItem(k).length})`).join(" ")));
     else if (cmd === "js") console.log("JS:", JSON.stringify(await pg.evaluate(arg)));
     else if (cmd === "jc") { console.log("jc", arg, await pg.evaluate((a) => { const r = new RegExp(a, "i"); const b = [...document.querySelectorAll("button,a,[role=button]")].filter((e) => e.offsetParent !== null && r.test(e.textContent || "")); if (!b.length) return "none"; b[0].click(); return "ok " + b.length; }, arg)); await wait(700); }
-    else if (cmd === "start") { for (let i = 0; i < 20; i++) { const r = await pg.evaluate(() => { const b = [...document.querySelectorAll("button")].find((e) => /TAP TO START/.test(e.textContent || "")); if (b) { b.click(); return 1; } return 0; }); if (r) break; await wait(1500); } await wait(2500); }
+    else if (cmd === "start") { const l = pg.locator("button:visible").filter({ hasText: /TAP TO START/ }); for (let i = 0; i < 30; i++) { if (await l.count()) break; await wait(1500); } for (let i = 0; i < 10 && (await l.count()); i++) { await pg.mouse.click(195, 780); await wait(2000); } console.log("start", (await l.count()) ? "STILL UP" : "gone"); }
+    else if (cmd === "burst") { const [nm, n, ms] = rest; for (let i = 0; i < +n; i++) { await pg.screenshot({ path: `${SCR}/${nm}-${i}.jpg`, type: "jpeg", quality: 60 }); await wait(+ms); } console.log("BURST", nm); }
     else if (cmd === "reload") { await pg.reload({ waitUntil: "domcontentloaded" }); await wait(1500); }
 
   } catch (e) { console.log(`FAIL ${raw}: ${String(e.message).split("\n")[0].slice(0, 160)}`); }
