@@ -5,6 +5,7 @@ FACT-3D-002 | scripts/perf3d/shrink-models.mjs packs the GLBs in place (meshopt,
 FACT-3D-003 | The speed recorder sends a sample every 5 s for team accounts (admins, testers) and ?fps=1 phones only, at most 2 hours a tab; read it with scripts/perf-report.mts. | admin,team,three-d
 FACT-3D-004 | The speed test is one tap, then just play (free play, stops at 15 min) or guided (a checklist in any order); read a test with npx tsx scripts/perf-report.mts --session <id> or --latest. | three-d
 PRO-3D-001 | Any 3D, animation, mocap, model or cut-scene work: merge main first, then read docs/3D_HANDBOOK.md. | three-d,deploy
+PRO-3D-002 | A new 3D area gets its look from startArea3d (lib/star/houseLook); a different look is declared with own + reason; npm run look:guard lists and checks. | three-d,ui
 RUL-3D-001 | Fully 3D games are the exception: own physics and rules in lib/star/play3d/, never importing canvasEngine.ts. | engine,three-d,rule
 RUL-3D-002 | No Higgsfield use by any builder until Harry says otherwise (about 730 credits used on 20 Oct). | three-d
 RUL-3D-003 | Delete every Higgsfield image, video and 3D model there once a round is done, keeping copies in the repo first. | three-d

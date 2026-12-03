@@ -26,7 +26,12 @@ import { kitsOf } from "@/lib/star/kits";
 import { baseIdOf } from "@/lib/star/shopData";
 import { applyEffects } from "@/lib/star/dilemmas";
 import { carFromShop, DRIVE_CARS } from "@/lib/star/drive3d/cars";
-import { driveSeed } from "@/lib/star/drive3d/careerFlag";
+import { driveSeed, freeDriveOn } from "@/lib/star/drive3d/careerFlag";
+import { unlocksOf } from "@/lib/star/life/unlocks";
+import { mapPlaceForWord, type MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
+import { arcsOf } from "@/lib/star/life/arcs";
+import { arcById } from "@/lib/star/life/arcBook";
+import { PACKED_APP } from "@/lib/app/packed";
 import { clockOf } from "@/lib/star/life/clock";
 import type { DriveSceneOptions } from "@/lib/star/drive3d/scene";
 import { mapForCareer } from "@/lib/star/neighbourhood/forCareer";
@@ -54,9 +59,43 @@ export interface DriveToTrainingProps {
    * car and get in while the drive loads under it. Called when it has handed over.
    */
   clip?: () => void;
+  /** Free driving: you got out at the high street (the 3D shopping street). Absent: the shop, as the fork's "Shop". */
+  onHighStreet?: () => void;
 }
 
-export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip }: DriveToTrainingProps) {
+/**
+ * The place a story wants you at now (free driving's map shows a star on it): the next beat of a story in
+ * progress that is due (an open offer, or a beat scheduled for this week or earlier), by its place word.
+ */
+export function storyWantsAt(career: CareerState): MapPlaceId | null {
+  try {
+    for (const [id, run] of Object.entries(arcsOf(career))) {
+      const arc = arcById(id);
+      if (!arc) continue;
+      const due = run.o?.[0] ?? Object.entries(run.s).sort((a, b) => a[1] - b[1])[0]?.[0];
+      const beat = due ? arc.beats.find((b) => b.id === due) : undefined;
+      const at = beat ? mapPlaceForWord(beat.event.place ?? "") : null;
+      if (at) return at;
+    }
+  } catch { /* an old save with no stories */ }
+  return null;
+}
+
+export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip, onHighStreet }: DriveToTrainingProps) {
+  // free driving (you steer, the mini-map) unless this device asked for the guided drive (careerFlag.ts)
+  const [free] = useState(() => freeDriveOn());
+  const freeOf = (from: "home" | "compound"): DriveSceneOptions["free"] => (free ? {
+    start: from, unlocked: Array.from(unlocksOf(career.life)), wanted: storyWantsAt(career), noCasino: PACKED_APP,
+    // the usual trip is already on the map: training from home, home from training (change it on the map)
+    dest: from === "home" ? "compound" : "home",
+  } : undefined);
+  /** Free driving: where you got out. */
+  const arrived = (at: MapPlaceId) => {
+    if (at === "compound") { setArrival({ skipped: false }); setStage("compound"); return; }
+    if (at === "casino") { onFork("casino"); return; }
+    if (at === "highstreet") { if (onHighStreet) onHighStreet(); else onFork("shop"); return; }
+    onFork("home");
+  };
   // getting out at your bay: the clip at the arrival's door moment (only while the setting is on, never after a skip)
   const [bayClip, setBayClip] = useState<"waiting" | "playing" | "done">(() => (transitionsOn() ? "waiting" : "done"));
   const [stage, setStage] = useState<"in" | "compound" | "back">(start);
@@ -94,8 +133,9 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
     area: mapForCareer(career).area,
     mapSeed: mapForCareer(career).seed,
   });
-  const inOpts = useMemo(() => driveOpts("in"), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const backOpts = useMemo(() => driveOpts("back"), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const inOpts = useMemo(() => ({ ...driveOpts("in"), free: freeOf("home") }), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // free driving home: the same scene (the map is laid along the drive in), your car on the compound road
+  const backOpts = useMemo(() => (free ? { ...driveOpts("in"), seed: driveSeed(career.season, career.week, dress.day, "back"), free: freeOf("compound") } : driveOpts("back")), []); // eslint-disable-line react-hooks/exhaustive-deps
   const worldOpts = useMemo<WorldOptions>(() => ({
     place: "compound", number: career.squadNumber ?? 10, club: career.player.club, kit: dress.kit, mates: dress.mates,
     arrive: { car: dress.car, mate: dress.mate, skip: outOf ? true : arrival ? arrival.skipped : true },
@@ -119,7 +159,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   if (stage === "in") {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="in">
-        <Drive3D options={inOpts} onDone={(r) => { takeEffects(r.effects); setArrival({ skipped: r.skipped }); setStage("compound"); }} />
+        <Drive3D options={inOpts} onDone={(r) => { takeEffects(r.effects); if (r.arrive && !(r.skipped && r.arrive === "compound")) { arrived(r.arrive); return; } setArrival({ skipped: r.skipped }); setStage("compound"); }} />
         {clip && <TransitionClip career={career} kind="garden-car" onDone={() => clip()} />}
       </div>
     );
@@ -127,7 +167,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   if (stage === "back") {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="back">
-        <Drive3D options={backOpts} onDone={(r) => { takeEffects(r.effects); onFork(r.fork ?? "home"); }} />
+        <Drive3D options={backOpts} onDone={(r) => { takeEffects(r.effects); if (r.arrive) { arrived(r.arrive); return; } onFork(r.fork ?? "home"); }} />
       </div>
     );
   }
