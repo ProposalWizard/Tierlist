@@ -270,7 +270,8 @@
      "said": "No direct quote. Leo's 5 Oct 2026 build: a retired career is checked into the Hall of Fame before its slot can be reused. Harry, 28 Nov 2026: every copy the game stops using is kept.",
      "good": "Retired careers are safe before any delete. Backups show what changed against today's save and can be restored.",
      "bad": "Backups live on this device only. The account-side history table is written but, in the note's words, \"not run; needs Harry\".",
-     "first": "Delete a test career, restore it from Backups and check it matches. Then decide whether to run the account-side history table."
+     "first": "Delete a test career, restore it from Backups and check it matches. Then decide whether to run the account-side history table.",
+     "image": "shots/D8.jpg"
     },
     {
      "name": "'Move my saves' code",
@@ -406,8 +407,7 @@
      "said": "No direct quote. Mikey, 27 Nov 2026: 3D showed flat because Chrome had graphics switched off. The notice now says so, with the fixes (FACT-UI-028, FACT-UI-029).",
      "good": "It checks shortly after the game opens and every 2 minutes, and catches slow software drawing too. Nothing is blocked: flat screens still play.",
      "bad": "FACT-UI-028 says the cause on Mikey's laptop was reasoned, not measured. v0.150 says no real Android phone has run the fixes.",
-     "first": "Open the game on the oldest phone you can find and on Mikey's laptop. Note if the menu player is 3D or flat and if the notice shows.",
-     "image": "shots/E8.jpg"
+     "first": "Open the game on the oldest phone you can find and on Mikey's laptop. Note if the menu player is 3D or flat and if the notice shows."
     }
    ]
   },
@@ -503,7 +503,8 @@
      "said": "Harry, 3 Oct 2026: \"how the penalties are in the trial is how all of them should be looks wise, remove the white bar\".",
      "good": "One frame for every drill, at the real match's width. It is looks only, so it cannot change any result.",
      "bad": "Exit leaves to the website, not the main menu. Likely: a leftover from before the menu existed.",
-     "first": "Play the trial once looking only at the frame: board, captions, dots, Exit. Decide where Exit should go."
+     "first": "Play the trial once looking only at the frame: board, captions, dots, Exit. Decide where Exit should go.",
+     "image": "shots/G1.jpg"
     },
     {
      "name": "Drill 1: free kick",
@@ -514,7 +515,8 @@
      "said": "Harry, 1 Oct 2026: \"it's just a tutorial on how to play the game\", so every drill is one attempt.",
      "good": "It runs on the real match, so what you learn is how matches play. The wall and keeper use real settings.",
      "bad": "Likely: a free kick over a wall is a hard first-ever touch. Miss it and there is no second go.",
-     "first": "Give the phone to someone who has never played. Watch their first free kick. Did they understand the drag and the contact pick?"
+     "first": "Give the phone to someone who has never played. Watch their first free kick. Did they understand the drag and the contact pick?",
+     "image": "shots/G2.jpg"
     },
     {
      "name": "3-2-1 countdown between drills",
@@ -525,7 +527,8 @@
      "said": "Harry, 1 Oct 2026: \"literally go 3-2-1 drill, 3-2-1 drill, just keep it moving\" and \"the score pulls them out\".",
      "good": "Short, about half a second a count, and it names what is next. Results are still saved behind the scenes.",
      "bad": "No feedback on how you did. Likely: some players want at least a tick or a cross.",
-     "first": "Play through and feel the gap between drills. Can you read the next drill's name in time?"
+     "first": "Play through and feel the gap between drills. Can you read the next drill's name in time?",
+     "image": "shots/G3.jpg"
     },
     {
      "name": "Drill 2: through the gate",
@@ -536,7 +539,8 @@
      "said": "Harry, 1 Oct 2026: \"remove the 5-side and find the player, and we just do the technique drill there.\"",
      "good": "It is training's own drill on the real match, so there is nothing extra to look after.",
      "bad": "One ball, no keeper, no goal. Likely: it is over in seconds and feels flat after the free kick.",
-     "first": "Play it three times in a row (the tester skip helps). Ask: would you miss it if it were gone?"
+     "first": "Play it three times in a row (the tester skip helps). Ask: would you miss it if it were gone?",
+     "image": "shots/G4.jpg"
     },
     {
      "name": "Drill 3: take him on",
@@ -547,7 +551,8 @@
      "said": "No direct quote. FACT-UI-006: the first-person duel is on its test page only; matches use the top-down dribble. The trial still plays the first-person run.",
      "good": "It works and has its own teaching card. The September log shows it was built and tuned over several sessions.",
      "bad": "It teaches a way of dribbling that real matches no longer use. The trial and the match disagree.",
-     "first": "Play the trial dribble, then dribble in a real match. Decide: swap the drill to the top-down dribble, or drop it."
+     "first": "Play the trial dribble, then dribble in a real match. Decide: swap the drill to the top-down dribble, or drop it.",
+     "image": "shots/G5.jpg"
     },
     {
      "name": "Drill 4: find the pass",
@@ -558,7 +563,8 @@
      "said": "Harry, 1 Oct 2026: \"I like Find the Pass as well, so I think Find the Pass could stay as a fifth drill\".",
      "good": "The right man is truly the freest on screen, by a measured gap that shrinks as it gets harder.",
      "bad": "It draws with the five-a-side picture, not the real match. The one-engine notes list five-a-side as the last copy still to move over (FACT-ENG-003).",
-     "first": "Ask if moving it onto the real match comes with the five-a-side move. If yes, wait for that. If no, keep it as it is."
+     "first": "Ask if moving it onto the real match comes with the five-a-side move. If yes, wait for that. If no, keep it as it is.",
+     "image": "shots/G6.jpg"
     },
     {
      "name": "Drill 5: penalty shoot-out",
@@ -569,7 +575,8 @@
      "said": "Harry, 1 Oct 2026: \"it rigs the game so it always has you having to score the winning pen, and that's how it should end.\" 2 Oct: \"Basically your pen should be to win the game.\"",
      "good": "Ten different ways to reach level, misses that look different, every taker with his own run-up. Your own kick is real.",
      "bad": "Miss and it stays level, but the scout still comes. Likely: a player on a second save will spot the pattern.",
-     "first": "Play the shootout four times on new careers. Did any feel staged? Miss on purpose once and see how the ending reads."
+     "first": "Play the shootout four times on new careers. Did any feel staged? Miss on purpose once and see how the ending reads.",
+     "image": "shots/G7.jpg"
     },
     {
      "name": "How-to cards",
@@ -580,7 +587,8 @@
      "said": "Harry and Mikey, 2 Oct 2026, on teaching pop-ups in general: \"maybe it should just be the key things.\"",
      "good": "Each card shows once per drill and is remembered, so a returning player is not nagged.",
      "bad": "Remembered on the device, not the account, so a second player on a shared phone gets no cards.",
-     "first": "Open a private window, play the trial and read every card out loud. Cut any word that is not needed."
+     "first": "Open a private window, play the trial and read every card out loud. Cut any word that is not needed.",
+     "image": "shots/G8.jpg"
     },
     {
      "name": "Trial-day events",
@@ -624,7 +632,8 @@
      "said": "The panel's own note, on why it exists: \"Right now it's stupidly long.\"",
      "good": "It shows to testers and admins only, through the game's one tester check.",
      "bad": "The panel's note says it began with no guard at all. The live site is the place to prove a normal player cannot see it.",
-     "first": "Sign in on the live site with a normal account, start a trial and confirm no skip panel shows."
+     "first": "Sign in on the live site with a normal account, start a trial and confirm no skip panel shows.",
+     "image": "shots/G12.jpg"
     },
     {
      "name": "'A scout has spotted you'",
@@ -635,7 +644,8 @@
      "said": "Harry, 1 Oct 2026: \"like a scout has spotted you. It doesn't have to be complicated.\"",
      "good": "It waits for a tap, so nobody misses it.",
      "bad": "A plain card at the story's first big moment. Likely: the shared cut-scene system could carry it now.",
-     "first": "Look at the card, then at the signing scene after it. Decide if this moment needs a cut scene, or if \"not complicated\" still stands."
+     "first": "Look at the card, then at the signing scene after it. Decide if this moment needs a cut scene, or if \"not complicated\" still stands.",
+     "image": "shots/G13.jpg"
     }
    ]
   },
@@ -653,7 +663,8 @@
      "said": "Mikey, 24-25 Oct 2026: your first contract is 35 a week, \"no haggling\". This replaced his 28 Sep 2026 call for three choices (sign, negotiate, other clubs).",
      "good": "The wage is tied to prices: the half-price first energy can costs what game 1 pays. The button was measured back on screen for a small iPhone.",
      "bad": "The manager's lines react to your trial but the offer never does. One button is not a choice.",
-     "first": "Play to this screen twice, once doing well and once badly. Do his words feel earned when the offer is the same?"
+     "first": "Play to this screen twice, once doing well and once badly. Do his words feel earned when the offer is the same?",
+     "image": "shots/H1.jpg"
     },
     {
      "name": "Wage talks",
@@ -697,7 +708,8 @@
      "said": "FACT-UI-011: the signing is decided as 3D. Harry, 9 Oct 2026, on cut scenes: \"build a foundation and system that will be translatable for any cut scenes\".",
      "good": "Everything comes off your save: skin, hair, kit, number, wage. A drawn version takes over if 3D fails.",
      "bad": "It runs on its own code, not the shared cut-scene system Harry asked for. Likely: fixes to people and cameras there do not reach it.",
-     "first": "Watch it on a mid-range phone and time it. Ask how big a job moving it to the shared system is before deciding."
+     "first": "Watch it on a mid-range phone and time it. Ask how big a job moving it to the shared system is before deciding.",
+     "image": "shots/H5.jpg"
     },
     {
      "name": "Club data loads at signing",
@@ -726,7 +738,8 @@
      "said": "Harry, 1 Oct 2026: \"the breaking news should be its own page with the top and bottom breaking news animated more like in the old UI style.\"",
      "good": "Short: a headline, one line, a picture, tap to go on. Taps are ignored for the first half-second so it is not skipped by accident.",
      "bad": "Likely: the same headline on every new career feels stale on a second save.",
-     "first": "Look at it on a phone with a long club name. Check the headline fits and uses the club's short name."
+     "first": "Look at it on a phone with a long club name. Check the headline fits and uses the club's short name.",
+     "image": "shots/I1.jpg"
     },
     {
      "name": "Home screen, first look",
@@ -737,7 +750,8 @@
      "said": "Harry, 28 Sep 2026: \"The home screen should look the best, and right now it doesn't.\" It was then reworked to fit one phone screen with no scrolling.",
      "good": "It fits one screen, even a small phone. The tour points at the energy bar, then Play.",
      "bad": "A lot for a first look: table, cans, stats, links. On 1 Oct a friend who tried the game found \"there's just a lot of information\".",
-     "first": "Show Home to someone new for five seconds, hide it, and ask what they would tap. Compare with what the tour tells them."
+     "first": "Show Home to someone new for five seconds, hide it, and ask what they would tap. Compare with what the tour tells them.",
+     "image": "shots/I2.jpg"
     },
     {
      "name": "A team-mate's old boots",
@@ -748,7 +762,8 @@
      "said": "Mikey, 23-24 Oct 2026: the first hour is a story, each thing \"brought in by a person at the right moment\". The old boots are the first beat, with 5 games left.",
      "good": "It gives the boots a story before the shop opens, and a reason to care when they wear out.",
      "bad": "Likely: it is a text card with a small icon, so it reads as a pop-up, not a moment.",
-     "first": "Start a new career and stop on the boots card. Does it feel like a team-mate talking? If not, ask for a face or a short scene."
+     "first": "Start a new career and stop on the boots card. Does it feel like a team-mate talking? If not, ask for a face or a short scene.",
+     "image": "shots/I3.jpg"
     },
     {
      "name": "Welcome pointer tour",
@@ -759,7 +774,8 @@
      "said": "Harry, 2 Oct 2026: no Skip on the step you must press. Mikey, 24 Oct 2026: \"capitalize ENERGY\". In a story career the whole tour is forced.",
      "good": "Only two steps: energy, then tap Play.",
      "bad": "The unlock notes call the tutorial skippable, but a story career forces it. The notes and the game disagree.",
-     "first": "Start a new career and try to tap away from the tour. Decide: two forced steps is fine, or add Skip to the first."
+     "first": "Start a new career and try to tap away from the tour. Decide: two forced steps is fine, or add Skip to the first.",
+     "image": "shots/I4.jpg"
     },
     {
      "name": "Locked tabs",
@@ -799,7 +815,8 @@
      "said": "Harry, 28 Sep 2026: \"The home screen should look the best, and right now it doesn't.\" Harry, 1 Oct 2026: \"make the next match super low opacity\". The window line came from Harry's \"answer 18\".",
      "good": "It fits one phone screen with no scrolling, even a small one. It was reworked several times after Harry's reviews.",
      "bad": "The transfer window line is handed to the screen but never shown. Transfers have no door on purpose, so nothing tells you when the summer window comes.",
-     "first": "Tap every tile on a phone and write down what opens. Then say yes or no to showing the window line."
+     "first": "Tap every tile on a phone and write down what opens. Then say yes or no to showing the window line.",
+     "image": "shots/J1.jpg"
     },
     {
      "name": "Swipe pages: Stats · Home · Shop",
@@ -810,7 +827,8 @@
      "said": "Harry, 14 Oct 2026: \"If I click on something, it should just go straight in\". Mikey, 23 Oct 2026: \"they should just be indicators … text that tells you to swipe that way\".",
      "good": "A tap turns the page at once, with no slide. The Shop hint was moved after Mikey's phone test, 17 Nov 2026: \"the shop is partly covered by the play button\".",
      "bad": "Likely: the swipe words at the bottom edges are small and easy to miss. Nobody has written down how the swipe feels on a real phone since November.",
-     "first": "Swipe both ways ten times on a phone. Say if it ever turns by mistake or fails to turn."
+     "first": "Swipe both ways ten times on a phone. Say if it ever turns by mistake or fails to turn.",
+     "image": "shots/J2.jpg"
     },
     {
      "name": "Bottom bar",
@@ -821,7 +839,8 @@
      "said": "Harry, 28 Sep 2026: \"remove Home\" (no Home button on the bottom bar). Harry, 1 Oct 2026: \"the red dot should only go when you've read them\".",
      "good": "The same bar sits on every full screen. The red dot on Phone clears only when you open what is unread.",
      "bad": "The list says Home is on the bar, but Harry said \"remove Home\" in September. One of the two is out of date.",
-     "first": "Look at the bar on a phone. Decide if Home stays on it, then agree the order of the five buttons."
+     "first": "Look at the bar on a phone. Decide if Home stays on it, then agree the order of the five buttons.",
+     "image": "shots/J3.jpg"
     },
     {
      "name": "Top bar",
@@ -832,7 +851,8 @@
      "said": "Harry, 28 Sep 2026: \"the X in the top left should be replaced with a home button and a back out completely should be in settings\". Harry, 1 Oct 2026: \"the pills at the top aren't uniform across every page\".",
      "good": "One top bar is used on every screen, the phone included. Leaving the career now sits at the bottom of Settings.",
      "bad": "Likely: the bar holds a lot on a small phone (name, age, money, help, gear, energy, cans, Star Pass). Nobody has noted whether each one is big enough to tap.",
-     "first": "Open five different screens on a small phone. Check the bar is the same on each and every button is easy to tap."
+     "first": "Open five different screens on a small phone. Check the bar is the same on each and every button is easy to tap.",
+     "image": "shots/J4.jpg"
     },
     {
      "name": "Pop-ups that land on Home",

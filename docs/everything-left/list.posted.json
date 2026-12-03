@@ -100,7 +100,7 @@
  "item:D6": {
   "id": "1577998835656036483",
   "content": "**D6 · Three save slots**  🟢 in the game\nThree careers, with cards for saves made on another device.\n> Look at: Is three right? One note in the code still calls the database change pending when it has been run.\n🗣️ **Said:** No direct quote. Harry, 28 Nov 2026 (live site): his phone showed 1 of his 3 saves, his computer all 3. The session log says the slots database change was seen run on 3 Oct 2026.\n👍 **Good:** A save made on another device now shows as a card, never as Empty. The server refuses to replace a different career the device never saw.\n👎 **Bad:** One note in the code still calls the slots change pending when it was run on 3 Oct. Nobody has written down why three is the number.\n➡️ **First step:** Fill all three slots across two devices and check both show the same three. Ask for the stale 'pending' note to be corrected.",
-  "image": "53aec2551bd435a7f9cde67e5866a3ec5128440a"
+  "image": "fb3c449d6fc1e3c5873d8c4ea5103f8720db5732"
  },
  "item:D7": {
   "id": "1577998839313334325",
@@ -108,7 +108,8 @@
  },
  "item:D8": {
   "id": "1577998842643615757",
-  "content": "**D8 · Delete and reset**  🟢 in the game\nDeleting keeps a backup and puts a retired career in the Hall of Fame. Backups can be restored or downloaded.\n> Look at: Delete one and bring it back.\n🗣️ **Said:** No direct quote. Leo's 5 Oct 2026 build: a retired career is checked into the Hall of Fame before its slot can be reused. Harry, 28 Nov 2026: every copy the game stops using is kept.\n👍 **Good:** Retired careers are safe before any delete. Backups show what changed against today's save and can be restored.\n👎 **Bad:** Backups live on this device only. The account-side history table is written but, in the note's words, \"not run; needs Harry\".\n➡️ **First step:** Delete a test career, restore it from Backups and check it matches. Then decide whether to run the account-side history table."
+  "content": "**D8 · Delete and reset**  🟢 in the game\nDeleting keeps a backup and puts a retired career in the Hall of Fame. Backups can be restored or downloaded.\n> Look at: Delete one and bring it back.\n🗣️ **Said:** No direct quote. Leo's 5 Oct 2026 build: a retired career is checked into the Hall of Fame before its slot can be reused. Harry, 28 Nov 2026: every copy the game stops using is kept.\n👍 **Good:** Retired careers are safe before any delete. Backups show what changed against today's save and can be restored.\n👎 **Bad:** Backups live on this device only. The account-side history table is written but, in the note's words, \"not run; needs Harry\".\n➡️ **First step:** Delete a test career, restore it from Backups and check it matches. Then decide whether to run the account-side history table.",
+  "image": "fb3c449d6fc1e3c5873d8c4ea5103f8720db5732"
  },
  "item:D9": {
   "id": "1577998847261806673",
@@ -131,7 +132,7 @@
  "item:E1": {
   "id": "1577998863992754247",
   "content": "**E1 · Main menu background**  🟢 in the game\nWith no save it is the cup picture. With a save it changes with your career: five levels by division and trophies, club colours, a trophy shelf and your player holding his best trophy.\n> Look at: Look at all five levels.\n🗣️ **Said:** Harry, 28 Nov 2026: \"I'd love a dynamic start screen that matches where your career is. Based on club/achievements.\"\n👍 **Good:** Nothing is hand-made per club: level, colours and trophies come from the career. Each level has a test. The trophies are Knowitball's own designs.\n👎 **Bad:** Built from pictures the game already had, none new. Likely: the two top levels have been seen far less than the first two.\n➡️ **First step:** Ask for five pictures, one per level, each with a sample career. Look at them side by side on a phone.",
-  "image": "215e3302a7ae9ce04052bc1669034d24ae2003ba"
+  "image": "93f65487e42f6d2adc43d421dbdcc203f26558d3"
  },
  "item:E2": {
   "id": "1577998868535054378",
@@ -141,7 +142,7 @@
  "item:E3": {
   "id": "1577998873480138767",
   "content": "**E3 · Load**  🟢 in the game\nOpens the save list. If every slot is full, New career says 'All saves in use'.\n> Look at: Full-slots case.\n🗣️ **Said:** No direct quote. Harry, 28 Nov 2026: the list used to read this device only, so his phone showed 1 of 3 saves. It now refreshes every slot from the account.\n👍 **Good:** One place shows this device's saves, saves on another device and Backups.\n👎 **Bad:** With every slot full, the only way to start again is to delete or retire. Likely: that path is rarely played.\n➡️ **First step:** Fill all three slots, tap New career and read 'All saves in use'. Is the next step obvious?",
-  "image": "53aec2551bd435a7f9cde67e5866a3ec5128440a"
+  "image": "fb3c449d6fc1e3c5873d8c4ea5103f8720db5732"
  },
  "item:E4": {
   "id": "1577998879058694187",
@@ -164,8 +165,7 @@
  },
  "item:E8": {
   "id": "1577998895613476966",
-  "content": "**E8 · '3D isn't running' notice**  🟢 in the game\nChecks the device and shows a flat drawn player on the menu when 3D is not available.\n> Look at: Test on an old phone.\n🗣️ **Said:** No direct quote. Mikey, 27 Nov 2026: 3D showed flat because Chrome had graphics switched off. The notice now says so, with the fixes (FACT-UI-028, FACT-UI-029).\n👍 **Good:** It checks shortly after the game opens and every 2 minutes, and catches slow software drawing too. Nothing is blocked: flat screens still play.\n👎 **Bad:** FACT-UI-028 says the cause on Mikey's laptop was reasoned, not measured. v0.150 says no real Android phone has run the fixes.\n➡️ **First step:** Open the game on the oldest phone you can find and on Mikey's laptop. Note if the menu player is 3D or flat and if the notice shows.",
-  "image": "08841e2853bb1cc7f4c416a021c2ee9351a8ea56"
+  "content": "**E8 · '3D isn't running' notice**  🟢 in the game\nChecks the device and shows a flat drawn player on the menu when 3D is not available.\n> Look at: Test on an old phone.\n🗣️ **Said:** No direct quote. Mikey, 27 Nov 2026: 3D showed flat because Chrome had graphics switched off. The notice now says so, with the fixes (FACT-UI-028, FACT-UI-029).\n👍 **Good:** It checks shortly after the game opens and every 2 minutes, and catches slow software drawing too. Nothing is blocked: flat screens still play.\n👎 **Bad:** FACT-UI-028 says the cause on Mikey's laptop was reasoned, not measured. v0.150 says no real Android phone has run the fixes.\n➡️ **First step:** Open the game on the oldest phone you can find and on Mikey's laptop. Note if the menu player is 3D or flat and if the notice shows."
  },
  "group:F": {
   "id": "1577998896687358035",
@@ -206,35 +206,43 @@
  },
  "item:G1": {
   "id": "1577998931068190773",
-  "content": "**G1 · Trial frame**  🟢 in the game\nDark green page, scoreboard strip, the pitch, two caption lines and progress dots out of 5. Exit leaves to the website.\n> Look at: Look and wording.\n🗣️ **Said:** Harry, 3 Oct 2026: \"how the penalties are in the trial is how all of them should be looks wise, remove the white bar\".\n👍 **Good:** One frame for every drill, at the real match's width. It is looks only, so it cannot change any result.\n👎 **Bad:** Exit leaves to the website, not the main menu. Likely: a leftover from before the menu existed.\n➡️ **First step:** Play the trial once looking only at the frame: board, captions, dots, Exit. Decide where Exit should go."
+  "content": "**G1 · Trial frame**  🟢 in the game\nDark green page, scoreboard strip, the pitch, two caption lines and progress dots out of 5. Exit leaves to the website.\n> Look at: Look and wording.\n🗣️ **Said:** Harry, 3 Oct 2026: \"how the penalties are in the trial is how all of them should be looks wise, remove the white bar\".\n👍 **Good:** One frame for every drill, at the real match's width. It is looks only, so it cannot change any result.\n👎 **Bad:** Exit leaves to the website, not the main menu. Likely: a leftover from before the menu existed.\n➡️ **First step:** Play the trial once looking only at the frame: board, captions, dots, Exit. Decide where Exit should go.",
+  "image": "f7c61a2add58a95605c57c26353ea336eadb278f"
  },
  "item:G2": {
   "id": "1577998934838743132",
-  "content": "**G2 · Drill 1: free kick**  🟢 in the game\nOne strike over a wall with a keeper. Uses the real match engine.\n> Look at: Too easy or too hard for a first touch of the game?\n🗣️ **Said:** Harry, 1 Oct 2026: \"it's just a tutorial on how to play the game\", so every drill is one attempt.\n👍 **Good:** It runs on the real match, so what you learn is how matches play. The wall and keeper use real settings.\n👎 **Bad:** Likely: a free kick over a wall is a hard first-ever touch. Miss it and there is no second go.\n➡️ **First step:** Give the phone to someone who has never played. Watch their first free kick. Did they understand the drag and the contact pick?"
+  "content": "**G2 · Drill 1: free kick**  🟢 in the game\nOne strike over a wall with a keeper. Uses the real match engine.\n> Look at: Too easy or too hard for a first touch of the game?\n🗣️ **Said:** Harry, 1 Oct 2026: \"it's just a tutorial on how to play the game\", so every drill is one attempt.\n👍 **Good:** It runs on the real match, so what you learn is how matches play. The wall and keeper use real settings.\n👎 **Bad:** Likely: a free kick over a wall is a hard first-ever touch. Miss it and there is no second go.\n➡️ **First step:** Give the phone to someone who has never played. Watch their first free kick. Did they understand the drag and the contact pick?",
+  "image": "f7c61a2add58a95605c57c26353ea336eadb278f"
  },
  "item:G3": {
   "id": "1577998939477647391",
-  "content": "**G3 · 3-2-1 countdown between drills**  🟢 in the game\nA 'Next up' card. No score is shown.\n> Look at: Pace.\n🗣️ **Said:** Harry, 1 Oct 2026: \"literally go 3-2-1 drill, 3-2-1 drill, just keep it moving\" and \"the score pulls them out\".\n👍 **Good:** Short, about half a second a count, and it names what is next. Results are still saved behind the scenes.\n👎 **Bad:** No feedback on how you did. Likely: some players want at least a tick or a cross.\n➡️ **First step:** Play through and feel the gap between drills. Can you read the next drill's name in time?"
+  "content": "**G3 · 3-2-1 countdown between drills**  🟢 in the game\nA 'Next up' card. No score is shown.\n> Look at: Pace.\n🗣️ **Said:** Harry, 1 Oct 2026: \"literally go 3-2-1 drill, 3-2-1 drill, just keep it moving\" and \"the score pulls them out\".\n👍 **Good:** Short, about half a second a count, and it names what is next. Results are still saved behind the scenes.\n👎 **Bad:** No feedback on how you did. Likely: some players want at least a tick or a cross.\n➡️ **First step:** Play through and feel the gap between drills. Can you read the next drill's name in time?",
+  "image": "e5138656ec9595a3a6717d0b7bad35ba6a392651"
  },
  "item:G4": {
   "id": "1577998943889920011",
-  "content": "**G4 · Drill 2: through the gate**  🟢 in the game\nOne ball through two cones, no keeper.\n> Look at: Is it fun?\n🗣️ **Said:** Harry, 1 Oct 2026: \"remove the 5-side and find the player, and we just do the technique drill there.\"\n👍 **Good:** It is training's own drill on the real match, so there is nothing extra to look after.\n👎 **Bad:** One ball, no keeper, no goal. Likely: it is over in seconds and feels flat after the free kick.\n➡️ **First step:** Play it three times in a row (the tester skip helps). Ask: would you miss it if it were gone?"
+  "content": "**G4 · Drill 2: through the gate**  🟢 in the game\nOne ball through two cones, no keeper.\n> Look at: Is it fun?\n🗣️ **Said:** Harry, 1 Oct 2026: \"remove the 5-side and find the player, and we just do the technique drill there.\"\n👍 **Good:** It is training's own drill on the real match, so there is nothing extra to look after.\n👎 **Bad:** One ball, no keeper, no goal. Likely: it is over in seconds and feels flat after the free kick.\n➡️ **First step:** Play it three times in a row (the tester skip helps). Ask: would you miss it if it were gone?",
+  "image": "5988e34b6998824b9f746b69d743f262e255fb4a"
  },
  "item:G5": {
   "id": "1577998946675200031",
-  "content": "**G5 · Drill 3: take him on**  🟡 half built\nA first-person run past waves of defenders. A note says the first-person duel should only be on a test page, so the two disagree.\n> Look at: Keep it in the trial or swap it?\n🗣️ **Said:** No direct quote. FACT-UI-006: the first-person duel is on its test page only; matches use the top-down dribble. The trial still plays the first-person run.\n👍 **Good:** It works and has its own teaching card. The September log shows it was built and tuned over several sessions.\n👎 **Bad:** It teaches a way of dribbling that real matches no longer use. The trial and the match disagree.\n➡️ **First step:** Play the trial dribble, then dribble in a real match. Decide: swap the drill to the top-down dribble, or drop it."
+  "content": "**G5 · Drill 3: take him on**  🟡 half built\nA first-person run past waves of defenders. A note says the first-person duel should only be on a test page, so the two disagree.\n> Look at: Keep it in the trial or swap it?\n🗣️ **Said:** No direct quote. FACT-UI-006: the first-person duel is on its test page only; matches use the top-down dribble. The trial still plays the first-person run.\n👍 **Good:** It works and has its own teaching card. The September log shows it was built and tuned over several sessions.\n👎 **Bad:** It teaches a way of dribbling that real matches no longer use. The trial and the match disagree.\n➡️ **First step:** Play the trial dribble, then dribble in a real match. Decide: swap the drill to the top-down dribble, or drop it.",
+  "image": "190d5dec4216cc357e80a1dd11affa319edf4f1c"
  },
  "item:G6": {
   "id": "1577998952039583815",
-  "content": "**G6 · Drill 4: find the pass**  🟡 half built\nFive quick picks of the free man. It draws its own picture and does not use the match engine.\n> Look at: Move it onto the real engine?\n🗣️ **Said:** Harry, 1 Oct 2026: \"I like Find the Pass as well, so I think Find the Pass could stay as a fifth drill\".\n👍 **Good:** The right man is truly the freest on screen, by a measured gap that shrinks as it gets harder.\n👎 **Bad:** It draws with the five-a-side picture, not the real match. The one-engine notes list five-a-side as the last copy still to move over (FACT-ENG-003).\n➡️ **First step:** Ask if moving it onto the real match comes with the five-a-side move. If yes, wait for that. If no, keep it as it is."
+  "content": "**G6 · Drill 4: find the pass**  🟡 half built\nFive quick picks of the free man. It draws its own picture and does not use the match engine.\n> Look at: Move it onto the real engine?\n🗣️ **Said:** Harry, 1 Oct 2026: \"I like Find the Pass as well, so I think Find the Pass could stay as a fifth drill\".\n👍 **Good:** The right man is truly the freest on screen, by a measured gap that shrinks as it gets harder.\n👎 **Bad:** It draws with the five-a-side picture, not the real match. The one-engine notes list five-a-side as the last copy still to move over (FACT-ENG-003).\n➡️ **First step:** Ask if moving it onto the real match comes with the five-a-side move. If yes, wait for that. If no, keep it as it is.",
+  "image": "d60822836ae4871bb9b5f7fce593ff38b52cf031"
  },
  "item:G7": {
   "id": "1577998956435214489",
-  "content": "**G7 · Drill 5: penalty shoot-out**  🟢 in the game\nRigged so it is always level and you take the last, winning kick. If you miss, the scout still comes.\n> Look at: Is the rigging obvious?\n🗣️ **Said:** Harry, 1 Oct 2026: \"it rigs the game so it always has you having to score the winning pen, and that's how it should end.\" 2 Oct: \"Basically your pen should be to win the game.\"\n👍 **Good:** Ten different ways to reach level, misses that look different, every taker with his own run-up. Your own kick is real.\n👎 **Bad:** Miss and it stays level, but the scout still comes. Likely: a player on a second save will spot the pattern.\n➡️ **First step:** Play the shootout four times on new careers. Did any feel staged? Miss on purpose once and see how the ending reads."
+  "content": "**G7 · Drill 5: penalty shoot-out**  🟢 in the game\nRigged so it is always level and you take the last, winning kick. If you miss, the scout still comes.\n> Look at: Is the rigging obvious?\n🗣️ **Said:** Harry, 1 Oct 2026: \"it rigs the game so it always has you having to score the winning pen, and that's how it should end.\" 2 Oct: \"Basically your pen should be to win the game.\"\n👍 **Good:** Ten different ways to reach level, misses that look different, every taker with his own run-up. Your own kick is real.\n👎 **Bad:** Miss and it stays level, but the scout still comes. Likely: a player on a second save will spot the pattern.\n➡️ **First step:** Play the shootout four times on new careers. Did any feel staged? Miss on purpose once and see how the ending reads.",
+  "image": "86f68c1f6c4f719da0ef44ce1bc6e7df69a87e33"
  },
  "item:G8": {
   "id": "1577998961208205345",
-  "content": "**G8 · How-to cards**  🟢 in the game\nA teaching card on each drill the first time, remembered on the device.\n> Look at: Read every card.\n🗣️ **Said:** Harry and Mikey, 2 Oct 2026, on teaching pop-ups in general: \"maybe it should just be the key things.\"\n👍 **Good:** Each card shows once per drill and is remembered, so a returning player is not nagged.\n👎 **Bad:** Remembered on the device, not the account, so a second player on a shared phone gets no cards.\n➡️ **First step:** Open a private window, play the trial and read every card out loud. Cut any word that is not needed."
+  "content": "**G8 · How-to cards**  🟢 in the game\nA teaching card on each drill the first time, remembered on the device.\n> Look at: Read every card.\n🗣️ **Said:** Harry and Mikey, 2 Oct 2026, on teaching pop-ups in general: \"maybe it should just be the key things.\"\n👍 **Good:** Each card shows once per drill and is remembered, so a returning player is not nagged.\n👎 **Bad:** Remembered on the device, not the account, so a second player on a shared phone gets no cards.\n➡️ **First step:** Open a private window, play the trial and read every card out loud. Cut any word that is not needed.",
+  "image": "47379e8ed94f58714931af05ae6de8b14d776291"
  },
  "item:G9": {
   "id": "1577998965331333223",
@@ -250,11 +258,13 @@
  },
  "item:G12": {
   "id": "1577998977243283457",
-  "content": "**G12 · Tester skip panel**  🟢 in the game\nSkip a drill or the whole trial. Testers and admins only.\n> Look at: Hidden from real players.\n🗣️ **Said:** The panel's own note, on why it exists: \"Right now it's stupidly long.\"\n👍 **Good:** It shows to testers and admins only, through the game's one tester check.\n👎 **Bad:** The panel's note says it began with no guard at all. The live site is the place to prove a normal player cannot see it.\n➡️ **First step:** Sign in on the live site with a normal account, start a trial and confirm no skip panel shows."
+  "content": "**G12 · Tester skip panel**  🟢 in the game\nSkip a drill or the whole trial. Testers and admins only.\n> Look at: Hidden from real players.\n🗣️ **Said:** The panel's own note, on why it exists: \"Right now it's stupidly long.\"\n👍 **Good:** It shows to testers and admins only, through the game's one tester check.\n👎 **Bad:** The panel's note says it began with no guard at all. The live site is the place to prove a normal player cannot see it.\n➡️ **First step:** Sign in on the live site with a normal account, start a trial and confirm no skip panel shows.",
+  "image": "0cd82133276533062edc9e2c923b9cd229b6ba54"
  },
  "item:G13": {
   "id": "1577998981471150223",
-  "content": "**G13 · 'A scout has spotted you'**  🟢 in the game\nA full-screen card, tap to carry on.\n> Look at: Should this be a cut scene?\n🗣️ **Said:** Harry, 1 Oct 2026: \"like a scout has spotted you. It doesn't have to be complicated.\"\n👍 **Good:** It waits for a tap, so nobody misses it.\n👎 **Bad:** A plain card at the story's first big moment. Likely: the shared cut-scene system could carry it now.\n➡️ **First step:** Look at the card, then at the signing scene after it. Decide if this moment needs a cut scene, or if \"not complicated\" still stands."
+  "content": "**G13 · 'A scout has spotted you'**  🟢 in the game\nA full-screen card, tap to carry on.\n> Look at: Should this be a cut scene?\n🗣️ **Said:** Harry, 1 Oct 2026: \"like a scout has spotted you. It doesn't have to be complicated.\"\n👍 **Good:** It waits for a tap, so nobody misses it.\n👎 **Bad:** A plain card at the story's first big moment. Likely: the shared cut-scene system could carry it now.\n➡️ **First step:** Look at the card, then at the signing scene after it. Decide if this moment needs a cut scene, or if \"not complicated\" still stands.",
+  "image": "e0de4aa63058436383dd8a7c571fbe930fbb4fd0"
  },
  "group:H": {
   "id": "1577998985996673035",
@@ -262,7 +272,8 @@
  },
  "item:H1": {
   "id": "1577998990102765632",
-  "content": "**H1 · The manager's verdict**  🟢 in the game\nFull screen: a scout in front of floodlights, lines that appear one tap at a time, and one button, 'Accept & sign', at a fixed £35 a week.\n> Look at: Words, look, and whether one fixed offer is right.\n🗣️ **Said:** Mikey, 24-25 Oct 2026: your first contract is 35 a week, \"no haggling\". This replaced his 28 Sep 2026 call for three choices (sign, negotiate, other clubs).\n👍 **Good:** The wage is tied to prices: the half-price first energy can costs what game 1 pays. The button was measured back on screen for a small iPhone.\n👎 **Bad:** The manager's lines react to your trial but the offer never does. One button is not a choice.\n➡️ **First step:** Play to this screen twice, once doing well and once badly. Do his words feel earned when the offer is the same?"
+  "content": "**H1 · The manager's verdict**  🟢 in the game\nFull screen: a scout in front of floodlights, lines that appear one tap at a time, and one button, 'Accept & sign', at a fixed £35 a week.\n> Look at: Words, look, and whether one fixed offer is right.\n🗣️ **Said:** Mikey, 24-25 Oct 2026: your first contract is 35 a week, \"no haggling\". This replaced his 28 Sep 2026 call for three choices (sign, negotiate, other clubs).\n👍 **Good:** The wage is tied to prices: the half-price first energy can costs what game 1 pays. The button was measured back on screen for a small iPhone.\n👎 **Bad:** The manager's lines react to your trial but the offer never does. One button is not a choice.\n➡️ **First step:** Play to this screen twice, once doing well and once badly. Do his words feel earned when the offer is the same?",
+  "image": "97965bc4c3e026bf59e22c0106e416fdced4ab81"
  },
  "item:H2": {
   "id": "1577998994909564939",
@@ -278,7 +289,8 @@
  },
  "item:H5": {
   "id": "1577999007391813719",
-  "content": "**H5 · Signing scene**  🟢 in the game\nLive 3D: you and the manager at a desk, the contract slides over, tap to sign, a stamp, a handshake. A drawn version shows if 3D fails. It runs on its own code, not the shared cut-scene system.\n> Look at: Watch it on a phone. Move it onto the shared system?\n🗣️ **Said:** FACT-UI-011: the signing is decided as 3D. Harry, 9 Oct 2026, on cut scenes: \"build a foundation and system that will be translatable for any cut scenes\".\n👍 **Good:** Everything comes off your save: skin, hair, kit, number, wage. A drawn version takes over if 3D fails.\n👎 **Bad:** It runs on its own code, not the shared cut-scene system Harry asked for. Likely: fixes to people and cameras there do not reach it.\n➡️ **First step:** Watch it on a mid-range phone and time it. Ask how big a job moving it to the shared system is before deciding."
+  "content": "**H5 · Signing scene**  🟢 in the game\nLive 3D: you and the manager at a desk, the contract slides over, tap to sign, a stamp, a handshake. A drawn version shows if 3D fails. It runs on its own code, not the shared cut-scene system.\n> Look at: Watch it on a phone. Move it onto the shared system?\n🗣️ **Said:** FACT-UI-011: the signing is decided as 3D. Harry, 9 Oct 2026, on cut scenes: \"build a foundation and system that will be translatable for any cut scenes\".\n👍 **Good:** Everything comes off your save: skin, hair, kit, number, wage. A drawn version takes over if 3D fails.\n👎 **Bad:** It runs on its own code, not the shared cut-scene system Harry asked for. Likely: fixes to people and cameras there do not reach it.\n➡️ **First step:** Watch it on a mid-range phone and time it. Ask how big a job moving it to the shared system is before deciding.",
+  "image": "aa11022b55bbc2dce721d23248612a0309910c6a"
  },
  "item:H6": {
   "id": "1577999011695034489",
@@ -290,19 +302,23 @@
  },
  "item:I1": {
   "id": "1577999019022487616",
-  "content": "**I1 · Breaking news**  🟢 in the game\n'YOUNGSTER SIGNS FOR <club>'.\n> Look at: Look and wording.\n🗣️ **Said:** Harry, 1 Oct 2026: \"the breaking news should be its own page with the top and bottom breaking news animated more like in the old UI style.\"\n👍 **Good:** Short: a headline, one line, a picture, tap to go on. Taps are ignored for the first half-second so it is not skipped by accident.\n👎 **Bad:** Likely: the same headline on every new career feels stale on a second save.\n➡️ **First step:** Look at it on a phone with a long club name. Check the headline fits and uses the club's short name."
+  "content": "**I1 · Breaking news**  🟢 in the game\n'YOUNGSTER SIGNS FOR <club>'.\n> Look at: Look and wording.\n🗣️ **Said:** Harry, 1 Oct 2026: \"the breaking news should be its own page with the top and bottom breaking news animated more like in the old UI style.\"\n👍 **Good:** Short: a headline, one line, a picture, tap to go on. Taps are ignored for the first half-second so it is not skipped by accident.\n👎 **Bad:** Likely: the same headline on every new career feels stale on a second save.\n➡️ **First step:** Look at it on a phone with a long club name. Check the headline fits and uses the club's short name.",
+  "image": "cf29fb1e19a210dec5663409a0f14d79263f575b"
  },
  "item:I2": {
   "id": "1577999023384821822",
-  "content": "**I2 · Home screen, first look**  🟢 in the game\nTop bar with stars, energy, money and age. Next match, a small table, your player on a pitch, energy cans and the bottom bar.\n> Look at: Is it clear what to tap?\n🗣️ **Said:** Harry, 28 Sep 2026: \"The home screen should look the best, and right now it doesn't.\" It was then reworked to fit one phone screen with no scrolling.\n👍 **Good:** It fits one screen, even a small phone. The tour points at the energy bar, then Play.\n👎 **Bad:** A lot for a first look: table, cans, stats, links. On 1 Oct a friend who tried the game found \"there's just a lot of information\".\n➡️ **First step:** Show Home to someone new for five seconds, hide it, and ask what they would tap. Compare with what the tour tells them."
+  "content": "**I2 · Home screen, first look**  🟢 in the game\nTop bar with stars, energy, money and age. Next match, a small table, your player on a pitch, energy cans and the bottom bar.\n> Look at: Is it clear what to tap?\n🗣️ **Said:** Harry, 28 Sep 2026: \"The home screen should look the best, and right now it doesn't.\" It was then reworked to fit one phone screen with no scrolling.\n👍 **Good:** It fits one screen, even a small phone. The tour points at the energy bar, then Play.\n👎 **Bad:** A lot for a first look: table, cans, stats, links. On 1 Oct a friend who tried the game found \"there's just a lot of information\".\n➡️ **First step:** Show Home to someone new for five seconds, hide it, and ask what they would tap. Compare with what the tour tells them.",
+  "image": "cacfc630a95fbf0cf76fec50e005c77dbb2beae3"
  },
  "item:I3": {
   "id": "1577999027616882750",
-  "content": "**I3 · A team-mate's old boots**  🟢 in the game\n'Have my old boots', with 5 games left in them.\n> Look at: Does it land as a story moment?\n🗣️ **Said:** Mikey, 23-24 Oct 2026: the first hour is a story, each thing \"brought in by a person at the right moment\". The old boots are the first beat, with 5 games left.\n👍 **Good:** It gives the boots a story before the shop opens, and a reason to care when they wear out.\n👎 **Bad:** Likely: it is a text card with a small icon, so it reads as a pop-up, not a moment.\n➡️ **First step:** Start a new career and stop on the boots card. Does it feel like a team-mate talking? If not, ask for a face or a short scene."
+  "content": "**I3 · A team-mate's old boots**  🟢 in the game\n'Have my old boots', with 5 games left in them.\n> Look at: Does it land as a story moment?\n🗣️ **Said:** Mikey, 23-24 Oct 2026: the first hour is a story, each thing \"brought in by a person at the right moment\". The old boots are the first beat, with 5 games left.\n👍 **Good:** It gives the boots a story before the shop opens, and a reason to care when they wear out.\n👎 **Bad:** Likely: it is a text card with a small icon, so it reads as a pop-up, not a moment.\n➡️ **First step:** Start a new career and stop on the boots card. Does it feel like a team-mate talking? If not, ask for a face or a short scene.",
+  "image": "8768a06e3b37fe9e8ce7b83dc3c167d04a8f12b1"
  },
  "item:I4": {
   "id": "1577999031991279758",
-  "content": "**I4 · Welcome pointer tour**  🟢 in the game\nPoints at the energy bar, then tells you to tap Play. It cannot be skipped.\n> Look at: Should it be skippable?\n🗣️ **Said:** Harry, 2 Oct 2026: no Skip on the step you must press. Mikey, 24 Oct 2026: \"capitalize ENERGY\". In a story career the whole tour is forced.\n👍 **Good:** Only two steps: energy, then tap Play.\n👎 **Bad:** The unlock notes call the tutorial skippable, but a story career forces it. The notes and the game disagree.\n➡️ **First step:** Start a new career and try to tap away from the tour. Decide: two forced steps is fine, or add Skip to the first."
+  "content": "**I4 · Welcome pointer tour**  🟢 in the game\nPoints at the energy bar, then tells you to tap Play. It cannot be skipped.\n> Look at: Should it be skippable?\n🗣️ **Said:** Harry, 2 Oct 2026: no Skip on the step you must press. Mikey, 24 Oct 2026: \"capitalize ENERGY\". In a story career the whole tour is forced.\n👍 **Good:** Only two steps: energy, then tap Play.\n👎 **Bad:** The unlock notes call the tutorial skippable, but a story career forces it. The notes and the game disagree.\n➡️ **First step:** Start a new career and try to tap away from the tour. Decide: two forced steps is fine, or add Skip to the first.",
+  "image": "6915c1def2fdc84a28e9b6330bc9c5844c40fac7"
  },
  "item:I5": {
   "id": "1577999036848414841",
@@ -318,19 +334,23 @@
  },
  "item:J1": {
   "id": "1577999048760103004",
-  "content": "**J1 · Home screen**  🟡 half built\nNext match panel, four stat tiles (Rep, Fame, Goals, Assists), the league dropdown, a 'Needs you' chip, your player, the boots line and the energy cans. A 'transfer window opens in N weeks' line is passed in but never drawn.\n> Look at: Every tile and what it opens. Decide on the window line.\n🗣️ **Said:** Harry, 28 Sep 2026: \"The home screen should look the best, and right now it doesn't.\" Harry, 1 Oct 2026: \"make the next match super low opacity\". The window line came from Harry's \"answer 18\".\n👍 **Good:** It fits one phone screen with no scrolling, even a small one. It was reworked several times after Harry's reviews.\n👎 **Bad:** The transfer window line is handed to the screen but never shown. Transfers have no door on purpose, so nothing tells you when the summer window comes.\n➡️ **First step:** Tap every tile on a phone and write down what opens. Then say yes or no to showing the window line."
+  "content": "**J1 · Home screen**  🟡 half built\nNext match panel, four stat tiles (Rep, Fame, Goals, Assists), the league dropdown, a 'Needs you' chip, your player, the boots line and the energy cans. A 'transfer window opens in N weeks' line is passed in but never drawn.\n> Look at: Every tile and what it opens. Decide on the window line.\n🗣️ **Said:** Harry, 28 Sep 2026: \"The home screen should look the best, and right now it doesn't.\" Harry, 1 Oct 2026: \"make the next match super low opacity\". The window line came from Harry's \"answer 18\".\n👍 **Good:** It fits one phone screen with no scrolling, even a small one. It was reworked several times after Harry's reviews.\n👎 **Bad:** The transfer window line is handed to the screen but never shown. Transfers have no door on purpose, so nothing tells you when the summer window comes.\n➡️ **First step:** Tap every tile on a phone and write down what opens. Then say yes or no to showing the window line.",
+  "image": "237071ba376f4759a74b02ab0565a1c8305b5d69"
  },
  "item:J2": {
   "id": "1577999052329713788",
-  "content": "**J2 · Swipe pages: Stats · Home · Shop**  🟢 in the game\nSwipe or use the small edge arrows. Shop jumps straight into the shop.\n> Look at: Does swiping feel right on a phone?\n🗣️ **Said:** Harry, 14 Oct 2026: \"If I click on something, it should just go straight in\". Mikey, 23 Oct 2026: \"they should just be indicators … text that tells you to swipe that way\".\n👍 **Good:** A tap turns the page at once, with no slide. The Shop hint was moved after Mikey's phone test, 17 Nov 2026: \"the shop is partly covered by the play button\".\n👎 **Bad:** Likely: the swipe words at the bottom edges are small and easy to miss. Nobody has written down how the swipe feels on a real phone since November.\n➡️ **First step:** Swipe both ways ten times on a phone. Say if it ever turns by mistake or fails to turn."
+  "content": "**J2 · Swipe pages: Stats · Home · Shop**  🟢 in the game\nSwipe or use the small edge arrows. Shop jumps straight into the shop.\n> Look at: Does swiping feel right on a phone?\n🗣️ **Said:** Harry, 14 Oct 2026: \"If I click on something, it should just go straight in\". Mikey, 23 Oct 2026: \"they should just be indicators … text that tells you to swipe that way\".\n👍 **Good:** A tap turns the page at once, with no slide. The Shop hint was moved after Mikey's phone test, 17 Nov 2026: \"the shop is partly covered by the play button\".\n👎 **Bad:** Likely: the swipe words at the bottom edges are small and easy to miss. Nobody has written down how the swipe feels on a real phone since November.\n➡️ **First step:** Swipe both ways ten times on a phone. Say if it ever turns by mistake or fails to turn.",
+  "image": "44fd8d317dc283611dbf54cd40a6d0481c0ef781"
  },
  "item:J3": {
   "id": "1577999058058879048",
-  "content": "**J3 · Bottom bar**  🟢 in the game\nLeague, Training, Home, Phone, Play, with lock hints and badges. The same bar sits on every full screen.\n> Look at: Order, icons, badges. Harry said 'remove Home' on 28 Sep, but Home is still on the bar: decide.\n🗣️ **Said:** Harry, 28 Sep 2026: \"remove Home\" (no Home button on the bottom bar). Harry, 1 Oct 2026: \"the red dot should only go when you've read them\".\n👍 **Good:** The same bar sits on every full screen. The red dot on Phone clears only when you open what is unread.\n👎 **Bad:** The list says Home is on the bar, but Harry said \"remove Home\" in September. One of the two is out of date.\n➡️ **First step:** Look at the bar on a phone. Decide if Home stays on it, then agree the order of the five buttons."
+  "content": "**J3 · Bottom bar**  🟢 in the game\nLeague, Training, Home, Phone, Play, with lock hints and badges. The same bar sits on every full screen.\n> Look at: Order, icons, badges. Harry said 'remove Home' on 28 Sep, but Home is still on the bar: decide.\n🗣️ **Said:** Harry, 28 Sep 2026: \"remove Home\" (no Home button on the bottom bar). Harry, 1 Oct 2026: \"the red dot should only go when you've read them\".\n👍 **Good:** The same bar sits on every full screen. The red dot on Phone clears only when you open what is unread.\n👎 **Bad:** The list says Home is on the bar, but Harry said \"remove Home\" in September. One of the two is out of date.\n➡️ **First step:** Look at the bar on a phone. Decide if Home stays on it, then agree the order of the five buttons.",
+  "image": "237071ba376f4759a74b02ab0565a1c8305b5d69"
  },
  "item:J4": {
   "id": "1577999061770834054",
-  "content": "**J4 · Top bar**  🟢 in the game\nName, age, money, the help '?', the Settings gear, energy and cans, and the Star Pass opener. Shown on every full screen.\n> Look at: Is anything missing or too small?\n🗣️ **Said:** Harry, 28 Sep 2026: \"the X in the top left should be replaced with a home button and a back out completely should be in settings\". Harry, 1 Oct 2026: \"the pills at the top aren't uniform across every page\".\n👍 **Good:** One top bar is used on every screen, the phone included. Leaving the career now sits at the bottom of Settings.\n👎 **Bad:** Likely: the bar holds a lot on a small phone (name, age, money, help, gear, energy, cans, Star Pass). Nobody has noted whether each one is big enough to tap.\n➡️ **First step:** Open five different screens on a small phone. Check the bar is the same on each and every button is easy to tap."
+  "content": "**J4 · Top bar**  🟢 in the game\nName, age, money, the help '?', the Settings gear, energy and cans, and the Star Pass opener. Shown on every full screen.\n> Look at: Is anything missing or too small?\n🗣️ **Said:** Harry, 28 Sep 2026: \"the X in the top left should be replaced with a home button and a back out completely should be in settings\". Harry, 1 Oct 2026: \"the pills at the top aren't uniform across every page\".\n👍 **Good:** One top bar is used on every screen, the phone included. Leaving the career now sits at the bottom of Settings.\n👎 **Bad:** Likely: the bar holds a lot on a small phone (name, age, money, help, gear, energy, cans, Star Pass). Nobody has noted whether each one is big enough to tap.\n➡️ **First step:** Open five different screens on a small phone. Check the bar is the same on each and every button is easy to tap.",
+  "image": "237071ba376f4759a74b02ab0565a1c8305b5d69"
  },
  "item:J5": {
   "id": "1577999065893838900",
