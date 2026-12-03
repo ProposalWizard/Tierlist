@@ -3149,7 +3149,8 @@
      "said": "Roadmap, Mikey, 4 Oct 2026: \"your player walks up, a famous player hosts and calls the winner up, the final three on podiums\". Decided New with no switch (FACT-UI-012).",
      "good": "Built to that plan. A full night of about 21 seconds if you are in the top three, a short one of about 15 if not. A drawn version covers phones without 3D.",
      "bad": "The roadmap still lists ceremonies as to do. Only a top-flight season can put you on the shortlist, so lower-league players always get the short night.",
-     "first": "Watch it twice, once in 3D and once drawn, and tick the roadmap line if it is good enough."
+     "first": "Watch it twice, once in 3D and once drawn, and tick the roadmap line if it is good enough.",
+     "image": "shots/P3.jpg"
     },
     {
      "name": "Season awards",
@@ -3494,8 +3495,7 @@
      "said": "Harry, 28 Nov 2026, on the 22-man walk-out: \"players walking through each other on the cut scene\". 27 Nov: \"we already have a tunnel cut scene\", so its stills became a loading screen.",
      "good": "The walk-out had the most fixes: room to walk, lighter walks, a lit tunnel, crowd sound. Its stills already appear in the game as a match loading screen.",
      "bad": "Not wired as a scene. The game shows the line-up intro instead. A patch note still calls it \"better, not ready\".",
-     "first": "Watch the walk-out again after the 28 Nov fixes and decide if finals and derbies get it.",
-     "image": "shots/S9.jpg"
+     "first": "Watch the walk-out again after the 28 Nov fixes and decide if finals and derbies get it."
     },
     {
      "name": "Rivalry stare-down",
@@ -3546,8 +3546,7 @@
      "said": "Nothing found in the notes.",
      "good": "The generator covers arriving at a new club, and the test checks it builds.",
      "bad": "Not wired; today nothing plays when you arrive. Likely: the agent in it is a stand-in, because the game has no agents.",
-     "first": "Watch it and decide if it plays before the signing on a transfer.",
-     "image": "shots/S13.jpg"
+     "first": "Watch it and decide if it plays before the signing on a transfer."
     },
     {
      "name": "Injured",
@@ -3585,8 +3584,7 @@
      "said": "Nothing found in the notes.",
      "good": "The generator covers it and the test checks it builds.",
      "bad": "Not wired; today only a news post appears. Likely: it is a scene about the manager, not you, so it may feel off.",
-     "first": "Watch it once and say wanted or not.",
-     "image": "shots/S16.jpg"
+     "first": "Watch it once and say wanted or not."
     },
     {
      "name": "Transfer request",
@@ -3715,8 +3713,7 @@
      "said": "Harry, 28 Nov 2026: \"tiny cut scenes directly for those specific loading screen transitions … just run a cut scene of him getting into the car\".",
      "good": "Three clips are built on the one system. They show your own player, clothes, haircut, car and front door.",
      "bad": "Off by default. The plan to load the next place during the clip is not confirmed done, so they may only add waiting.",
-     "first": "Turn them on in a test and time each hop with and without the clip.",
-     "image": "shots/S26.jpg"
+     "first": "Turn them on in a test and time each hop with and without the clip."
     },
     {
      "name": "Story talks in 3D",
@@ -3741,8 +3738,7 @@
      "said": "FACT-UI-011 and FACT-UI-012: signing 3D, Golden Ball night New and ovation New are decided. Harry, 5 Oct 2026, asked to \"Rebuild that office for the manager relationship conversations\".",
      "good": "All four play in real careers today and have been through several review rounds.",
      "bad": "They are one-off builds, so fixes to the new system (camera, light, people) do not reach them. Two systems to keep up.",
-     "first": "For each of the four, say move or leave. Likely: leave any that already look right.",
-     "image": "shots/S28.jpg"
+     "first": "For each of the four, say move or leave. Likely: leave any that already look right."
     },
     {
      "name": "Goal celebration run",
@@ -4092,8 +4088,7 @@
      "said": "RUL-3D-009 (Harry, 20 Nov 2026): realistic means proportions, hands, no bugs, not a new style. RUL-3D-010: hair must fit heritage. Harry, 20 Oct: \"why is the shoulders always so awkwardly high\".",
      "good": "One skeleton, so every clip plays on everyone. Four people rounds in Nov fixed hips, sitting, suits, necks, walks. A test guards the hair rule.",
      "bad": "Harry said of clothes: \"you’re struggling a lot with necks\". Hands and variety still need a human eye.",
-     "first": "Open the people bench and check hands, necks and proportions on ten people.",
-     "image": "shots/T22.jpg"
+     "first": "Open the people bench and check hands, necks and proportions on ten people."
     },
     {
      "name": "Hair, head shapes and people presets",
@@ -4250,8 +4245,7 @@
      "said": "Harry, 21 Oct 2026: \"In the scene editor I’m seeing cut scenes I don’t see in the admin pages for 3D\". Both now read one list.",
      "good": "The Scene Editor sets camera and light for every 3D place, with Approve and Commit to game. The old Art styles page was removed.",
      "bad": "Two cards are ideas only. Signing and office still say \"Prototype\" there, so labels are stale.",
-     "first": "Say build or drop for each of the two idea cards.",
-     "image": "shots/T35.jpg"
+     "first": "Say build or drop for each of the two idea cards."
     },
     {
      "name": "Test pages",
@@ -5649,8 +5643,7 @@
      "said": "Nothing found in the notes.",
      "good": "Sign-in, username, profile and objectives are all built and live.",
      "bad": "Likely: nobody has walked through it as a brand-new person for a long time.",
-     "first": "Sign up with a fresh Google account on a phone and note every confusing step.",
-     "image": "shots/W14.jpg"
+     "first": "Sign up with a fresh Google account on a phone and note every confusing step."
     },
     {
      "name": "Guest accounts and ad landing pages",

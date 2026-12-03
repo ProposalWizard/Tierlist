@@ -1135,7 +1135,8 @@
  },
  "item:Q3": {
   "id": "1578018773527568445",
-  "content": "**Q3 · Golden Ball night**  🟢 in the game\nA host, three podiums, the winner, then the top ten. 3D when the phone can, drawn when not. Only a top-flight season can put you on the shortlist.\n> Look at: Watch it in both versions.\n🗣️ **Said:** Roadmap, Mikey, 4 Oct 2026: \"your player walks up, a famous player hosts and calls the winner up, the final three on podiums\". Decided New with no switch (FACT-UI-012).\n👍 **Good:** Built to that plan. A full night of about 21 seconds if you are in the top three, a short one of about 15 if not. A drawn version covers phones without 3D.\n👎 **Bad:** The roadmap still lists ceremonies as to do. Only a top-flight season can put you on the shortlist, so lower-league players always get the short night.\n➡️ **First step:** Watch it twice, once in 3D and once drawn, and tick the roadmap line if it is good enough."
+  "content": "**Q3 · Golden Ball night**  🟢 in the game\nA host, three podiums, the winner, then the top ten. 3D when the phone can, drawn when not. Only a top-flight season can put you on the shortlist.\n> Look at: Watch it in both versions.\n🗣️ **Said:** Roadmap, Mikey, 4 Oct 2026: \"your player walks up, a famous player hosts and calls the winner up, the final three on podiums\". Decided New with no switch (FACT-UI-012).\n👍 **Good:** Built to that plan. A full night of about 21 seconds if you are in the top three, a short one of about 15 if not. A drawn version covers phones without 3D.\n👎 **Bad:** The roadmap still lists ceremonies as to do. Only a top-flight season can put you on the shortlist, so lower-league players always get the short night.\n➡️ **First step:** Watch it twice, once in 3D and once drawn, and tick the roadmap line if it is good enough.",
+  "image": "c8f147f5b840150cb8f82dd71ec68882e9377153"
  },
  "item:Q4": {
   "id": "1578018776547598407",
@@ -1258,8 +1259,7 @@
  },
  "item:S9": {
   "id": "1578018884466778123",
-  "content": "**S9 · Walk-out before a final or derby**  🔴 switched off\nGenerated tunnel and walk-out.\n> Look at: Wire in.\n🗣️ **Said:** Harry, 28 Nov 2026, on the 22-man walk-out: \"players walking through each other on the cut scene\". 27 Nov: \"we already have a tunnel cut scene\", so its stills became a loading screen.\n👍 **Good:** The walk-out had the most fixes: room to walk, lighter walks, a lit tunnel, crowd sound. Its stills already appear in the game as a match loading screen.\n👎 **Bad:** Not wired as a scene. The game shows the line-up intro instead. A patch note still calls it \"better, not ready\".\n➡️ **First step:** Watch the walk-out again after the 28 Nov fixes and decide if finals and derbies get it.",
-  "image": "7e92f6ca24558c1073a8d880a0f4d4d69650478e"
+  "content": "**S9 · Walk-out before a final or derby**  🔴 switched off\nGenerated tunnel and walk-out.\n> Look at: Wire in.\n🗣️ **Said:** Harry, 28 Nov 2026, on the 22-man walk-out: \"players walking through each other on the cut scene\". 27 Nov: \"we already have a tunnel cut scene\", so its stills became a loading screen.\n👍 **Good:** The walk-out had the most fixes: room to walk, lighter walks, a lit tunnel, crowd sound. Its stills already appear in the game as a match loading screen.\n👎 **Bad:** Not wired as a scene. The game shows the line-up intro instead. A patch note still calls it \"better, not ready\".\n➡️ **First step:** Watch the walk-out again after the 28 Nov fixes and decide if finals and derbies get it."
  },
  "item:S10": {
   "id": "1578018889076310158",
@@ -1278,8 +1278,7 @@
  },
  "item:S13": {
   "id": "1578018901004914750",
-  "content": "**S13 · Airport arrival with your agent**  🔴 switched off\nGenerated.\n> Look at: Use on transfers?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** The generator covers arriving at a new club, and the test checks it builds.\n👎 **Bad:** Not wired; today nothing plays when you arrive. Likely: the agent in it is a stand-in, because the game has no agents.\n➡️ **First step:** Watch it and decide if it plays before the signing on a transfer.",
-  "image": "69c19bab389314a4dd42feb577218291c28f2520"
+  "content": "**S13 · Airport arrival with your agent**  🔴 switched off\nGenerated.\n> Look at: Use on transfers?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** The generator covers arriving at a new club, and the test checks it builds.\n👎 **Bad:** Not wired; today nothing plays when you arrive. Likely: the agent in it is a stand-in, because the game has no agents.\n➡️ **First step:** Watch it and decide if it plays before the signing on a transfer."
  },
  "item:S14": {
   "id": "1578018906453581985",
@@ -1293,8 +1292,7 @@
  },
  "item:S16": {
   "id": "1578018914514763867",
-  "content": "**S16 · Manager sacked**  🔴 switched off\nGenerated. Today only a news post appears.\n> Look at: Wanted?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** The generator covers it and the test checks it builds.\n👎 **Bad:** Not wired; today only a news post appears. Likely: it is a scene about the manager, not you, so it may feel off.\n➡️ **First step:** Watch it once and say wanted or not.",
-  "image": "9f8b30437bc1ae7d76b087515d7c5e9b1dc94044"
+  "content": "**S16 · Manager sacked**  🔴 switched off\nGenerated. Today only a news post appears.\n> Look at: Wanted?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** The generator covers it and the test checks it builds.\n👎 **Bad:** Not wired; today only a news post appears. Likely: it is a scene about the manager, not you, so it may feel off.\n➡️ **First step:** Watch it once and say wanted or not."
  },
  "item:S17": {
   "id": "1578018918360940627",
@@ -1343,8 +1341,7 @@
  },
  "item:S26": {
   "id": "1578018955573076111",
-  "content": "**S26 · Transition clips**  🔴 switched off\nGarden to your car, out of the car at training, garden to your front door. Off by default.\n> Look at: Turn on, or too slow?\n🗣️ **Said:** Harry, 28 Nov 2026: \"tiny cut scenes directly for those specific loading screen transitions … just run a cut scene of him getting into the car\".\n👍 **Good:** Three clips are built on the one system. They show your own player, clothes, haircut, car and front door.\n👎 **Bad:** Off by default. The plan to load the next place during the clip is not confirmed done, so they may only add waiting.\n➡️ **First step:** Turn them on in a test and time each hop with and without the clip.",
-  "image": "f0b6f84bf171b93d0d705366153dce61c6c3609e"
+  "content": "**S26 · Transition clips**  🔴 switched off\nGarden to your car, out of the car at training, garden to your front door. Off by default.\n> Look at: Turn on, or too slow?\n🗣️ **Said:** Harry, 28 Nov 2026: \"tiny cut scenes directly for those specific loading screen transitions … just run a cut scene of him getting into the car\".\n👍 **Good:** Three clips are built on the one system. They show your own player, clothes, haircut, car and front door.\n👎 **Bad:** Off by default. The plan to load the next place during the clip is not confirmed done, so they may only add waiting.\n➡️ **First step:** Turn them on in a test and time each hop with and without the clip."
  },
  "item:S27": {
   "id": "1578018959834480762",
@@ -1353,8 +1350,7 @@
  },
  "item:S28": {
   "id": "1578018963995234326",
-  "content": "**S28 · Older one-off scenes still in the game**  🟢 in the game\nThe 3D signing, the manager's office, Golden Ball night, the guard of honour and ovation. These are not on the new system.\n> Look at: Move each to the new system, or leave?\n🗣️ **Said:** FACT-UI-011 and FACT-UI-012: signing 3D, Golden Ball night New and ovation New are decided. Harry, 5 Oct 2026, asked to \"Rebuild that office for the manager relationship conversations\".\n👍 **Good:** All four play in real careers today and have been through several review rounds.\n👎 **Bad:** They are one-off builds, so fixes to the new system (camera, light, people) do not reach them. Two systems to keep up.\n➡️ **First step:** For each of the four, say move or leave. Likely: leave any that already look right.",
-  "image": "3d0116fe78cb1fd723ab33073d11ff9631c03416"
+  "content": "**S28 · Older one-off scenes still in the game**  🟢 in the game\nThe 3D signing, the manager's office, Golden Ball night, the guard of honour and ovation. These are not on the new system.\n> Look at: Move each to the new system, or leave?\n🗣️ **Said:** FACT-UI-011 and FACT-UI-012: signing 3D, Golden Ball night New and ovation New are decided. Harry, 5 Oct 2026, asked to \"Rebuild that office for the manager relationship conversations\".\n👍 **Good:** All four play in real careers today and have been through several review rounds.\n👎 **Bad:** They are one-off builds, so fixes to the new system (camera, light, people) do not reach them. Two systems to keep up.\n➡️ **First step:** For each of the four, say move or leave. Likely: leave any that already look right."
  },
  "item:S29": {
   "id": "1578018968189403147",
@@ -1477,8 +1473,7 @@
  },
  "item:T24": {
   "id": "1578019085621665854",
-  "content": "**T24 · People**  🟢 in the game\nOne skeleton for everyone, cel-shaded bodies, made-up managers and fans.\n> Look at: Hands, proportions, variety.\n🗣️ **Said:** RUL-3D-009 (Harry, 20 Nov 2026): realistic means proportions, hands, no bugs, not a new style. RUL-3D-010: hair must fit heritage. Harry, 20 Oct: \"why is the shoulders always so awkwardly high\".\n👍 **Good:** One skeleton, so every clip plays on everyone. Four people rounds in Nov fixed hips, sitting, suits, necks, walks. A test guards the hair rule.\n👎 **Bad:** Harry said of clothes: \"you’re struggling a lot with necks\". Hands and variety still need a human eye.\n➡️ **First step:** Open the people bench and check hands, necks and proportions on ten people.",
-  "image": "da148f2cc4ef7c5190c6605b373b76cf7eec2832"
+  "content": "**T24 · People**  🟢 in the game\nOne skeleton for everyone, cel-shaded bodies, made-up managers and fans.\n> Look at: Hands, proportions, variety.\n🗣️ **Said:** RUL-3D-009 (Harry, 20 Nov 2026): realistic means proportions, hands, no bugs, not a new style. RUL-3D-010: hair must fit heritage. Harry, 20 Oct: \"why is the shoulders always so awkwardly high\".\n👍 **Good:** One skeleton, so every clip plays on everyone. Four people rounds in Nov fixed hips, sitting, suits, necks, walks. A test guards the hair rule.\n👎 **Bad:** Harry said of clothes: \"you’re struggling a lot with necks\". Hands and variety still need a human eye.\n➡️ **First step:** Open the people bench and check hands, necks and proportions on ten people."
  },
  "item:T25": {
   "id": "1578019090117824533",
@@ -1531,8 +1526,7 @@
  },
  "item:T37": {
   "id": "1578019141150052392",
-  "content": "**T37 · 3D admin tools**  🟢 in the game\nThe Scene Editor (camera and light, Approve, Commit to game) and the Scene generator. Two 3D Area cards are ideas only: 'Boss meeting and phone unboxing' and 'Match view, Blender players'.\n> Look at: Build the two ideas?\n🗣️ **Said:** Harry, 21 Oct 2026: \"In the scene editor I’m seeing cut scenes I don’t see in the admin pages for 3D\". Both now read one list.\n👍 **Good:** The Scene Editor sets camera and light for every 3D place, with Approve and Commit to game. The old Art styles page was removed.\n👎 **Bad:** Two cards are ideas only. Signing and office still say \"Prototype\" there, so labels are stale.\n➡️ **First step:** Say build or drop for each of the two idea cards.",
-  "image": "06ae7f5168113d3b4712e779f7e47f37fd332b09"
+  "content": "**T37 · 3D admin tools**  🟢 in the game\nThe Scene Editor (camera and light, Approve, Commit to game) and the Scene generator. Two 3D Area cards are ideas only: 'Boss meeting and phone unboxing' and 'Match view, Blender players'.\n> Look at: Build the two ideas?\n🗣️ **Said:** Harry, 21 Oct 2026: \"In the scene editor I’m seeing cut scenes I don’t see in the admin pages for 3D\". Both now read one list.\n👍 **Good:** The Scene Editor sets camera and light for every 3D place, with Approve and Commit to game. The old Art styles page was removed.\n👎 **Bad:** Two cards are ideas only. Signing and office still say \"Prototype\" there, so labels are stale.\n➡️ **First step:** Say build or drop for each of the two idea cards."
  },
  "item:T38": {
   "id": "1578019146115973162",
@@ -2014,8 +2008,7 @@
  },
  "item:X14": {
   "id": "1578019630776066209",
-  "content": "**X14 · Accounts, profile, site XP**  🟢 in the game\nSign-in, username, profile, objectives.\n> Look at: Sign up as a new person.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** Sign-in, username, profile and objectives are all built and live.\n👎 **Bad:** Likely: nobody has walked through it as a brand-new person for a long time.\n➡️ **First step:** Sign up with a fresh Google account on a phone and note every confusing step.",
-  "image": "86305cc200669c74f4029b169554502c4663405a"
+  "content": "**X14 · Accounts, profile, site XP**  🟢 in the game\nSign-in, username, profile, objectives.\n> Look at: Sign up as a new person.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** Sign-in, username, profile and objectives are all built and live.\n👎 **Bad:** Likely: nobody has walked through it as a brand-new person for a long time.\n➡️ **First step:** Sign up with a fresh Google account on a phone and note every confusing step."
  },
  "item:X15": {
   "id": "1578019634073042965",
