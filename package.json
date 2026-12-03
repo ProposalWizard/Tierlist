@@ -8,6 +8,7 @@
     "guard:engine": "node scripts/one-engine-guard.mjs",
     "guard:size": "node scripts/size-guard.mjs",
     "look:guard": "node scripts/look-guard.mjs",
+    "materials:guard": "node scripts/materials-guard.mjs",
     "start": "next start",
     "lint": "next lint",
     "star:playtest": "node scripts/star-sandbox/drive.mjs",
