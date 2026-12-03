@@ -1,19 +1,24 @@
 #!/usr/bin/env node
-// Joins docs/everything-left/parts/*.json into list.json (groups in A to Z order,
-// items numbered A1, A2…) and list.md (the same list as a page to read).
+// Builds list.json (what the Discord poster reads) and list.md (a page to read)
+// from source.json: the groups in the order a player meets them.
 //   node docs/everything-left/build.mjs
+// Groups are lettered A, B, C… by position and items numbered A1, A2…. Each item
+// keeps `was` (its first id): the analysis (analysis/*.json) and pictures
+// (shots/<was>.jpg) are filed under it, and any old id written in a text is
+// changed to the new one here.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 const dir = new URL("./", import.meta.url).pathname;
-const groups = readdirSync(dir + "parts").filter((f) => f.endsWith(".json")).sort()
-  .flatMap((f) => JSON.parse(readFileSync(dir + "parts/" + f, "utf8")))
-  .sort((a, b) => a.key.localeCompare(b.key));
-for (const g of groups) g.items.forEach((it, i) => { it.id = g.key + (i + 1); });
-// The small analysis (analysis/*.json, keyed by item id) and a picture (shots/<id>.jpg), where they exist.
+const groups = JSON.parse(readFileSync(dir + "source.json", "utf8"));
+const newId = {};
+groups.forEach((g, gi) => { g.key = String.fromCharCode(65 + gi); g.items.forEach((it, i) => { it.id = g.key + (i + 1); if (it.was) newId[it.was] = it.id; }); });
+const fix = (s) => String(s).replace(/\b[A-Z]\d{1,2}\b/g, (m) => newId[m] ?? m);
 const notes = existsSync(dir + "analysis") ? Object.assign({}, ...readdirSync(dir + "analysis").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(dir + "analysis/" + f, "utf8")))) : {};
-for (const g of groups) for (const it of g.items) {
-  const n = notes[it.id]; if (n) for (const k of ["said", "good", "bad", "first"]) if (n[k]) it[k] = String(n[k]).slice(0, 260);
-  if (existsSync(dir + `shots/${it.id}.jpg`)) it.image = `shots/${it.id}.jpg`;
-}
+let moved = 0;
+for (const g of groups) { g.note = fix(g.note ?? ""); for (const it of g.items) {
+  for (const k of ["what", "check"]) it[k] = fix(it[k]);
+  const n = notes[it.was]; if (n) for (const k of ["said", "good", "bad", "first"]) if (n[k]) { const t = fix(n[k]); if (t !== String(n[k])) moved++; it[k] = t.slice(0, 260); }
+  if (it.was && existsSync(dir + `shots/${it.was}.jpg`)) it.image = `shots/${it.was}.jpg`;
+} }
 const total = groups.reduce((n, g) => n + g.items.length, 0);
 const intro = [
   "# ✅ Everything Left",
@@ -24,7 +29,7 @@ const intro = [
   "• React ✅ when the item is finished and we are both happy.",
   "• React 🛠️ when it needs work, and start a thread on the message to say what.",
   "• React ❌ when we decide to cut it.",
-  "• Each item also says what we have said about it, what is good, what is bad and a first step. Some have a picture.",
+  "• Most items also say what we have said about it, what is good, what is bad and a first step. Some have a picture.",
   "",
   "**Colours**",
   "🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet",
@@ -45,4 +50,4 @@ for (const g of groups) {
 }
 writeFileSync(dir + "list.md", md.join("\n"));
 const count = {}; for (const g of groups) for (const it of g.items) count[it.state] = (count[it.state] ?? 0) + 1;
-console.log(total, "items,", groups.length, "groups", JSON.stringify(count), "intro chars", intro.length);
+console.log(total, "items,", groups.length, "groups", JSON.stringify(count), "intro chars", intro.length, "| analysis texts with an id changed:", moved);
