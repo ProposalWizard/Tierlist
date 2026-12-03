@@ -6,6 +6,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 • React ✅ when the item is finished and we are both happy.
 • React 🛠️ when it needs work, and start a thread on the message to say what.
 • React ❌ when we decide to cut it.
+• Each item also says what we have said about it, what is good, what is bad and a first step. Some have a picture.
 
 **Colours**
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
