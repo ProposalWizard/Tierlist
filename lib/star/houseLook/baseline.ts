@@ -200,7 +200,9 @@ export const HOUSE_SKY: Record<Lighting, HouseSky | null> = {
   goldenHour: { top: "#2455a8", mid: "#5f93d6", low: "#f0d9ae", disc: { size: 3, color: "#ffe6b0", strength: 6, glow: "#ffdca0", glowSize: 34 }, clouds: { cover: 0.38, lit: "#fff1d6", shade: "#bfb2b0", streaks: 5 }, stars: 0 },
   evening: { top: "#2c3a7c", mid: "#8d83b4", low: "#f3b78c", disc: { size: 3.4, color: "#ffd2a0", strength: 5, glow: "#ffb878", glowSize: 40 }, clouds: { cover: 0.36, lit: "#ffd0aa", shade: "#7d6c94", streaks: 7 }, stars: 0 },
   night: { top: "#03060f", mid: "#0a1530", low: "#16223f", disc: { size: 2.6, color: "#e4ecff", strength: 1.7, glow: "#4f6aa8", glowSize: 18 }, clouds: { cover: 0.22, lit: "#2b3a5c", shade: "#0c1428", streaks: 0 }, stars: 260 },
-  floodlit: { top: "#03060f", mid: "#0a1530", low: "#16223f", disc: { size: 0, color: "#e4ecff", strength: 0, glow: "#4f6aa8", glowSize: 0 }, clouds: { cover: 0.25, lit: "#2c364e", shade: "#0c1428", streaks: 0 }, stars: 70 },
+  // floodlit: first seen on an area 3 Dec 2026 (the farewell): the night sky came out a bright royal blue through the
+  // night grade, with dark cloud blobs. Greyer and darker, thinner cloud: a stadium sky is near black over the lamps
+  floodlit: { top: "#040509", mid: "#090d18", low: "#141a28", disc: { size: 0, color: "#e4ecff", strength: 0, glow: "#4f6aa8", glowSize: 0 }, clouds: { cover: 0.12, lit: "#1d2333", shade: "#0b0f1a", streaks: 0 }, stars: 70 },
   indoorWarm: null,
   indoorCool: null,
 };

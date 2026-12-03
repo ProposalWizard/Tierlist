@@ -84,8 +84,6 @@ const TO_MOVE = {
   "lib/star/signing3dScene.ts": ["tone exposure lights", "signing, manager's office"],
   "lib/star/awardsNight3d.ts": ["tone exposure lights", "awards night"],
   "lib/star/ballonDor3d.ts": ["tone exposure lights", "Ballon d'Or night"],
-  "lib/star/farewell3d.ts": ["tone exposure lights", "farewell"],
-  "lib/star/ovation3d.ts": ["tone exposure lights", "standing ovation"],
   "lib/star/play3d/scene.ts": ["tone exposure lights", "3D drills (bare scene)"],
   "lib/star/style3d/engineView.ts": ["tone exposure pass lights", "match 3D view"],
   // cut scenes: their own pass (the style kit) and moods

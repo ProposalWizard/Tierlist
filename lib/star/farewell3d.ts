@@ -26,6 +26,7 @@ import {
 import { people3dLook } from "./look3d";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "./signing3dRig";
 import { rememberGpu } from "./three3d/perf";
+import { startArea3d } from "./houseLook/startArea3d";
 import { withMeshopt } from "./three3d/meshopt";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "./three3d/quality";
 import { makeWalkClip } from "./walkClip";
@@ -82,75 +83,57 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   // ── Renderer ──
   const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
   rememberGpu(renderer);
-  renderer.setPixelRatio(Math.min(prof.maxPixelRatio, window.devicePixelRatio || 1));
-  renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
-  renderer.shadowMap.enabled = prof.shadows;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   canvas.style.display = "block";
   canvas.style.width = "100%";
   canvas.style.height = "100%";
   container.appendChild(canvas);
 
-  const scene = new T.Scene();
-  const NIGHT = 0x0a1426;
-  scene.background = new T.Color(NIGHT);
-  scene.fog = new T.Fog(NIGHT, 26, 70);
-  const camera = new T.PerspectiveCamera(55, 1, 0.05, 120);
+  // ── The HOUSE LOOK under floodlights (lib/star/houseLook: the stadium at night's sky light, haze and
+  // finishing pass). Its own renderer (a place under it keeps the shared one): "bring your own surface". ──
+  const area = await startArea3d(T, container, { area: "farewell", lighting: "floodlit", quality: tier, renderer });
+  const scene = area.scene;
+  const camera = new T.PerspectiveCamera(55, 1, 0.05, 400);
 
-  // ── Light: four floodlights and the sky ──
-  scene.add(new T.HemisphereLight(0xc9dcff, 0x1d4524, 0.75));
-  const key = new T.DirectionalLight(0xfff6e6, 2.4);
+  // ── Light: the house's one floodlight key, placed where the old key was (front left, high) ──
+  const key = area.sun;
   key.position.set(-9, 16, 8);
   key.target.position.set(0, 0, -3);
-  if (prof.shadows) {
-    key.castShadow = true;
-    key.shadow.mapSize.set(prof.shadowMapSize, prof.shadowMapSize);
-    Object.assign(key.shadow.camera, { left: -6, right: 6, top: 8, bottom: -14, near: 2, far: 40 });
-    key.shadow.bias = -0.0006;
-  }
-  scene.add(key, key.target);
-  const rim = new T.DirectionalLight(0xdfe9ff, 1.4);
-  rim.position.set(10, 14, -16);
-  scene.add(rim);
-  const front = new T.DirectionalLight(0xffffff, 0.7);
-  front.position.set(0, 3, 12);
-  scene.add(front);
+  Object.assign(key.shadow.camera, { left: -6, right: 6, top: 8, bottom: -14, near: 2, far: 40 });
 
-  // ── The ground ──
+  // ── The ground: the house materials (the scanned lawn, a pitch mown in stripes across the path) ──
+  const { loadHouseMaterials, groundGeometry, stripedGround, boxGeometryM } = await import("./houseLook/materials");
+  const mats = await loadHouseMaterials(T, { area: "farewell", tier, anisotropy: prof.anisotropy, photos: ["lawn"] });
   const std = (color: number, rough = 0.9) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
   const owned: THREE.Object3D[] = [];
   const add = <O extends THREE.Object3D>(o: O): O => { scene.add(o); owned.push(o); return o; };
-  const grass = add(new T.Mesh(new T.PlaneGeometry(90, 120), std(0x2e7a3c)));
+  const grass = add(new T.Mesh(groundGeometry(T, 140, 160, { tones: 0.06, cell: 6 }), mats.lawn({ tones: true })));
   grass.rotation.x = -Math.PI / 2;
   grass.receiveShadow = prof.shadows;
-  // Mown stripes, across the path.
-  const stripeMat = std(0x358a45);
-  for (let i = -6; i < 6; i++) {
-    const s = add(new T.Mesh(new T.PlaneGeometry(90, 5), stripeMat));
-    s.rotation.x = -Math.PI / 2;
-    s.position.set(0, 0.003, i * 10 + 2.5);
-    s.receiveShadow = prof.shadows;
-  }
+  // Mown stripes, 5 m, across the path (stripedGround runs them along its second side: turned a quarter).
+  const pitch = add(new T.Mesh(stripedGround(T, 70, 120, { stripe: 5, stripeK: 0.3, cell: 4 }), mats.pitch()));
+  pitch.rotation.x = -Math.PI / 2;
+  pitch.rotation.z = Math.PI / 2;
+  pitch.position.set(0, 0.004, -20);
+  pitch.receiveShadow = prof.shadows;
   // The touchline you walk over, and the halfway line beyond.
   const chalk = new T.MeshBasicMaterial({ color: 0xf2f5f0 });
   for (const z of [2.6]) {
     const l = add(new T.Mesh(new T.PlaneGeometry(60, 0.12), chalk));
     l.rotation.x = -Math.PI / 2;
-    l.position.set(0, 0.006, z);
+    l.position.set(0, 0.012, z);
   }
   const touch = add(new T.Mesh(new T.PlaneGeometry(0.12, 60), chalk));
   touch.rotation.x = -Math.PI / 2;
-  touch.position.set(-7.5, 0.006, -20);
+  touch.position.set(-7.5, 0.012, -20);
 
   // ── The stands and the crowd ──
-  const stand = std(0x1a2233, 0.95);
+  // the terraces: the house concrete, dark (a stand at night)
+  const stand = mats.concrete({ colour: "#4a5060" });
   const tiers = (axis: "x" | "z", sign: 1 | -1, near: number) => {
     for (let k = 0; k < 5; k++) {
       const w = 70, d = 2.4, h = 1.1 + k * 1.1;
-      const b = add(new T.Mesh(new T.BoxGeometry(axis === "x" ? d : w, h, axis === "x" ? w : d), stand));
+      const b = add(new T.Mesh(boxGeometryM(T, axis === "x" ? d : w, h, axis === "x" ? w : d), stand));
       const off = near + k * d;
       if (axis === "x") b.position.set(sign * off, h / 2, -12);
       else b.position.set(0, h / 2, sign * off);
@@ -211,15 +194,32 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   const n = lineLength(tier);
   const z0 = startZ(n);
   const tunnelZ = z0 - 1.6;
-  const brick = std(0x2b2f3a, 0.8);
+  const brick = mats.concrete({ colour: "#5a5f6c" });
   for (const s of [-1, 1]) {
-    const pillar = add(new T.Mesh(new T.BoxGeometry(0.5, 2.9, 0.6), brick));
+    const pillar = add(new T.Mesh(boxGeometryM(T, 0.5, 2.9, 0.6), brick));
     pillar.position.set(s * 1.25, 1.45, tunnelZ);
   }
-  const lintel = add(new T.Mesh(new T.BoxGeometry(3.0, 0.5, 0.6), brick));
+  const lintel = add(new T.Mesh(boxGeometryM(T, 3.0, 0.5, 0.6), brick));
   lintel.position.set(0, 3.1, tunnelZ);
   const mouth = add(new T.Mesh(new T.PlaneGeometry(2.0, 2.9), new T.MeshBasicMaterial({ color: 0x06080d })));
   mouth.position.set(0, 1.45, tunnelZ - 0.25);
+
+  // ── The HOUSE SKY over the stands (the floodlit night: stars, no moon) and the HOUSE GROUND: the walk
+  // out of the tunnel worn to earth, the touchline scuffed where the subs stand, grime at the boards' foot ──
+  {
+    const { houseScenery } = await import("./houseLook/scenery");
+    const scn = houseScenery(T, scene, { area: "farewell", tier, look: area.look, sun: key, mats, shadowMap: false, seed: 3 });
+    scn.sky();
+    const { houseGround } = await import("./houseLook/ground");
+    const gd = houseGround(T, scene, { area: "farewell", tier, mats });
+    gd.path([[0, tunnelZ + 0.4], [0.1, (tunnelZ + 2.2) / 2], [0, 2.2]], { kind: "worn", width: 1.5, opacity: 0.5 });
+    gd.mark("scuff", 0, tunnelZ + 1.2, 2.6, { stretch: 0.7, opacity: 0.7 });
+    gd.mark("scuff", -4, 2.9, 3.2, { stretch: 0.35, opacity: 0.45, turn: Math.PI / 2 });
+    gd.mark("scuff", 4.5, 2.4, 2.4, { stretch: 0.35, opacity: 0.4, turn: Math.PI / 2 });
+    gd.grime([[-27.8, -20.44], [29.1, -20.44]], { side: -1, groundOnly: true, ground: 0.5, opacity: 0.5 });
+    for (const sx of [-1, 1]) gd.grime([[sx * 9.44, -20.8], [sx * 9.44, 2.8]], { side: sx > 0 ? -1 : 1, groundOnly: true, ground: 0.45, opacity: 0.45 });
+    gd.done();
+  }
 
   // ── People ──
   const loader = await withMeshopt(new GLTFLoader()); // the files are meshopt-packed (scripts/perf3d/shrink-models.mjs)
@@ -391,7 +391,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
     camera.position.copy(c.pos);
     camera.lookAt(c.look);
   };
-  const draw = () => renderer.render(scene, camera);
+  const draw = () => area.render(scene, camera);
   const tick = (now: number) => {
     if (disposed) return;
     raf = requestAnimationFrame(tick);
@@ -404,6 +404,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
     last = now;
     t += dt;
     pose(t, dt);
+    area.frame(now, prof.fpsCap);
     draw();
     if (!doneFired && t >= GUARD.end) { doneFired = true; opts.onDone?.(); }
   };
@@ -420,6 +421,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   const ro = new ResizeObserver(() => { fit(); if (frozen) draw(); });
   ro.observe(container);
   pose(0, 0);
+  await area.compile(scene, camera);
   draw();
   raf = requestAnimationFrame(tick);
 
@@ -436,6 +438,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
         const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
         for (const mt of mats) mt.dispose();
       });
+      area.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

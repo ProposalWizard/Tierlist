@@ -27,6 +27,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, poseFingers,
 import { people3dLook } from "./look3d";
 import { solveArm, handWorldQuat, rotateBoneWorld, type HandAxes } from "./signing3dRig";
 import { rememberGpu, loadGltfCached } from "./three3d/perf";
+import { startArea3d } from "./houseLook/startArea3d";
 import { ovationMoves } from "./ovationMoves";
 import { withMeshopt } from "./three3d/meshopt";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "./three3d/quality";
@@ -105,68 +106,54 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   // ── Renderer ──
   const renderer = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: "high-performance" });
   rememberGpu(renderer);
-  renderer.setPixelRatio(Math.min(prof.maxPixelRatio, window.devicePixelRatio || 1));
-  renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  renderer.shadowMap.enabled = prof.shadows;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   canvas.style.display = "block";
   canvas.style.width = "100%";
   canvas.style.height = "100%";
   container.appendChild(canvas);
 
-  const scene = new T.Scene();
-  const NIGHT = 0x0a1426;
-  scene.background = new T.Color(NIGHT);
-  scene.fog = new T.Fog(NIGHT, 30, 80);
-  const camera = new T.PerspectiveCamera(50, 1, 0.05, 140);
+  // ── The HOUSE LOOK under floodlights (lib/star/houseLook: the stadium at night's sky light, haze and
+  // finishing pass), on the scene's own renderer ("bring your own surface", as the farewell) ──
+  const area = await startArea3d(T, container, { area: "ovation", lighting: "floodlit", quality: tier, renderer });
+  const scene = area.scene;
+  const camera = new T.PerspectiveCamera(50, 1, 0.05, 400);
 
-  // ── Light: the floodlights ──
-  scene.add(new T.HemisphereLight(0xc9dcff, 0x1d4524, 0.8));
-  const key = new T.DirectionalLight(0xfff6e6, 2.3);
+  // ── Light: the house's one floodlight key, where the old key was (high, front left) ──
+  const key = area.sun;
   key.position.set(-10, 18, 6);
   key.target.position.set(0, 0, 0);
-  if (prof.shadows) {
-    key.castShadow = true;
-    key.shadow.mapSize.set(prof.shadowMapSize, prof.shadowMapSize);
-    Object.assign(key.shadow.camera, { left: -8, right: 8, top: 12, bottom: -12, near: 2, far: 50 });
-    key.shadow.bias = -0.0006;
-  }
-  scene.add(key, key.target);
-  const rim = new T.DirectionalLight(0xdfe9ff, 1.2);
-  rim.position.set(12, 14, -14);
-  scene.add(rim);
+  Object.assign(key.shadow.camera, { left: -8, right: 8, top: 12, bottom: -12, near: 2, far: 50 });
 
   const std = (color: number, rough = 0.9) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
   const add = <O extends THREE.Object3D>(o: O): O => { scene.add(o); return o; };
 
-  // ── The pitch: grass, stripes, the touchline you walk over, halfway ──
-  const grass = add(new T.Mesh(new T.PlaneGeometry(120, 120), std(0x2e7a3c)));
+  // ── The pitch: the house lawn, mown in 5 m stripes, the touchline you walk over, halfway ──
+  const { loadHouseMaterials, groundGeometry, stripedGround, boxGeometryM } = await import("./houseLook/materials");
+  const mats = await loadHouseMaterials(T, { area: "ovation", tier, anisotropy: prof.anisotropy, photos: ["lawn"] });
+  const grass = add(new T.Mesh(groundGeometry(T, 160, 160, { tones: 0.06, cell: 6 }), mats.lawn({ tones: true })));
   grass.rotation.x = -Math.PI / 2;
   grass.receiveShadow = prof.shadows;
-  const stripeMat = std(0x358a45);
-  for (let i = -6; i < 6; i++) {
-    const s = add(new T.Mesh(new T.PlaneGeometry(120, 5), stripeMat));
-    s.rotation.x = -Math.PI / 2;
-    s.position.set(0, 0.003, i * 10 + 2.5);
-    s.receiveShadow = prof.shadows;
-  }
+  // (stripedGround runs its stripes along its second side: turned a quarter, they run across, as before)
+  const pitch = add(new T.Mesh(stripedGround(T, 70, 120, { stripe: 5, stripeK: 0.3, cell: 4 }), mats.pitch()));
+  pitch.rotation.x = -Math.PI / 2;
+  pitch.rotation.z = Math.PI / 2;
+  pitch.position.set(0, 0.004, -10);
+  pitch.receiveShadow = prof.shadows;
   const chalk = new T.MeshBasicMaterial({ color: 0xf2f5f0 });
   const line = (w: number, d: number, x: number, z: number) => {
     const l = add(new T.Mesh(new T.PlaneGeometry(w, d), chalk));
     l.rotation.x = -Math.PI / 2;
-    l.position.set(x, 0.006, z);
+    l.position.set(x, 0.012, z);
   };
   line(90, 0.12, 0, OVATION.lineZ);
   line(0.12, 60, 0, OVATION.lineZ - 30);
   const circle = add(new T.Mesh(new T.RingGeometry(9.1, 9.22, 72), chalk));
   circle.rotation.x = -Math.PI / 2;
-  circle.position.set(0, 0.006, OVATION.lineZ - 30);
+  circle.position.set(0, 0.012, OVATION.lineZ - 30);
 
   // ── The stands, all the way round: the camera circles you ──
-  const standMat = std(0x1a2233, 0.95);
+  // the terraces: the house concrete, dark (a stand at night)
+  const standMat = mats.concrete({ colour: "#4a5060" });
   const ring = { left: -16, right: 16, front: OVATION.lineZ + 5, back: -30 };
   type Wall = { axis: "x" | "z"; at: number; sign: 1 | -1; from: number; to: number };
   const walls: Wall[] = [
@@ -180,7 +167,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     for (let k = 0; k < 6; k++) {
       const d = 2.4, h = 1.1 + k * 1.1;
       const off = w.at + w.sign * k * d;
-      const b = add(new T.Mesh(new T.BoxGeometry(w.axis === "x" ? d : len, h, w.axis === "x" ? len : d), standMat));
+      const b = add(new T.Mesh(boxGeometryM(T, w.axis === "x" ? d : len, h, w.axis === "x" ? len : d), standMat));
       if (w.axis === "x") b.position.set(off, h / 2, mid); else b.position.set(mid, h / 2, off);
     }
   }
@@ -202,6 +189,24 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     const p = add(new T.Mesh(new T.BoxGeometry(3.4, 1.8, 0.3), lamp));
     p.position.set(x, 24.5, z);
     p.lookAt(0, 0, -6);
+  }
+
+  // ── The HOUSE SKY (the floodlit night) and the HOUSE GROUND: your walk off worn into the turf, the
+  // touchline scuffed where the subs and the staff stand, grime at the boards' foot ──
+  {
+    const { houseScenery } = await import("./houseLook/scenery");
+    const scn = houseScenery(T, scene, { area: "ovation", tier, look: area.look, sun: key, mats, shadowMap: false, seed: 5 });
+    scn.sky();
+    const { houseGround } = await import("./houseLook/ground");
+    const gd = houseGround(T, scene, { area: "ovation", tier, mats });
+    gd.path([[0.2, OVATION.startZ - 3], [-0.1, (OVATION.startZ + OVATION.lineZ) / 2], [0, OVATION.lineZ + 1.5]], { kind: "worn", width: 1.4, opacity: 0.45 });
+    gd.mark("scuff", -3.5, OVATION.lineZ + 0.9, 3.4, { stretch: 0.35, opacity: 0.5, turn: Math.PI / 2 });
+    gd.mark("scuff", 3, OVATION.lineZ + 0.6, 2.6, { stretch: 0.35, opacity: 0.4, turn: Math.PI / 2 });
+    gd.mark("scuff", 0, OVATION.lineZ - 30, 1.6, { opacity: 0.4 });
+    // the boards stand 1.4 m inside the front and back stands (z = ring.front - 1.4, ring.back + 1.4)
+    gd.grime([[-33, ring.front - 1.46], [36, ring.front - 1.46]], { side: 1, groundOnly: true, ground: 0.5, opacity: 0.45 });
+    gd.grime([[-33, ring.back + 1.46], [36, ring.back + 1.46]], { side: -1, groundOnly: true, ground: 0.5, opacity: 0.45 });
+    gd.done();
   }
 
   // ── The crowd: every one of them on his feet, clapping ──
@@ -591,7 +596,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     camera.position.set(Math.sin(a) * R, OVATION.camHeight, cz);
     camera.lookAt(0, 1.2, at.z);
   };
-  const draw = () => renderer.render(scene, camera);
+  const draw = () => area.render(scene, camera);
 
   let t = 0;
   let last = performance.now();
@@ -610,6 +615,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     last = now;
     t += dt;
     pose(t, dt);
+    area.frame(now, prof.fpsCap);
     draw();
     if (!doneFired && t >= plan.end) { doneFired = true; opts.onDone?.(); }
   };
@@ -625,6 +631,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   const ro = new ResizeObserver(() => { fit(); if (frozen) draw(); });
   ro.observe(container);
   pose(0, 0);
+  await area.compile(scene, camera);
   draw();
   raf = requestAnimationFrame(tick);
 
@@ -640,6 +647,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
         const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
         for (const mt of mats) mt.dispose();
       });
+      area.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
