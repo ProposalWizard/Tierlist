@@ -1,7 +1,7 @@
 {
  "intro": {
   "id": "1578017674963714189",
-  "content": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **470 items in 24 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Most items also say what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (15) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (25) · L Before a match (6) · M The match (68) · N After a match (8) · O Every page, one by one (47) · P Competitions through a season (15) · Q The end of a season (12) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (40) · U Paths: how the 3D world joins up (31) · V Unlocks and progression (33) · W Things that run across every screen (32) · X Outside the career game (38)"
+  "content": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **483 items in 25 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Most items also say what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (15) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (25) · L Before a match (6) · M The match (68) · N After a match (8) · O Every page, one by one (47) · P Competitions through a season (15) · Q The end of a season (12) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (40) · U Paths: how the 3D world joins up (31) · V Unlocks and progression (33) · W Things that run across every screen (32) · X Outside the career game (38) · Y Possible bugs seen while making this list (13)"
  },
  "group:A": {
   "id": "1578017677442813984",
@@ -2131,5 +2131,65 @@
  "item:X38": {
   "id": "1578019731674366014",
   "content": "**X38 · Team tools not on the list**  🟢 in the game\nLive share (a phone streams its screen to a chat), the playtest recordings store, the morning limits post, the line-up editor, the Social studio, custom clubs.\n> Look at: Nothing to do unless one is broken.\n🗣️ **Said:** Notes credit Harry, 20 Oct 2026, with the live share test. FACT-DAT-012: recordings save to storage first and are deleted after 30 days unless kept.\n👍 **Good:** These are working tools the team uses, and none of them is seen by players.\n👎 **Bad:** They are not on the checklist, so nobody is watching whether they still work.\n➡️ **First step:** Nothing to do now. Add them to the list so a broken one gets noticed."
+ },
+ "group:Y": {
+  "id": "1578040292127543327",
+  "content": "# Y · Possible bugs seen while making this list\nSeen on screen while taking the pictures. None is investigated yet. Each one needs a second look before anyone calls it a bug.\n13 items"
+ },
+ "item:Y1": {
+  "id": "1578040294090219562",
+  "content": "**Y1 · Wage numbers disagree in transfer talks**  ❔ not checked\nSeen in one summer window. The header said their offer was £25 a week, the card said £18, and another run opened at £21. The current wage was £35, so every offer was a pay cut.\n> Look at: Open talks with two clubs and compare the header with the card.\n➡️ **First step:** Find which number the deal really uses, then make both places read it.",
+  "image": "b279cd0df20572f6eea4b65a4899c4aa5e0708ef"
+ },
+ "item:Y2": {
+  "id": "1578040297714229299",
+  "content": "**Y2 · FA Cup final shows no score**  ❔ not checked\nSeen on the League page: the final (Hull v Arsenal) had no score and no winners banner. Season Awards said Hull won it. The League Cup and the Trophy both showed their banner.\n> Look at: End a season, then open the FA Cup on the League page.\n➡️ **First step:** Check whether the final is played but not written to the bracket.",
+  "image": "03800db6788fb55cb52e885a7b0133cd22bd7c5b"
+ },
+ "item:Y3": {
+  "id": "1578040300730060941",
+  "content": "**Y3 · Three clubs all say Finished 24th**  ❔ not checked\nSeen in the transfer list for National League North: Bury Town, Cleethorpes Town and Real Bedford each showed Finished 24th.\n> Look at: Open the summer window and read the finish line on each club in that league.\n➡️ **First step:** These may be the clubs that came up from the league below. Give them their own line.",
+  "image": "6bf84f2702b26866aa58eea5ccd7940aeeed2e34"
+ },
+ "item:Y4": {
+  "id": "1578040303531597875",
+  "content": "**Y4 · No play-off after finishing 4th**  ❔ not checked\nSeen once: Farnham finished 4th in National League South and Home went straight to Season complete. The season was ended with the test skip, so this may only be the skip.\n> Look at: Finish 2nd to 7th in a real season, without the skip.\n➡️ **First step:** Play one real season to that finish before calling it a bug."
+ },
+ "item:Y5": {
+  "id": "1578040305255718993",
+  "content": "**Y5 · Photo faces on the farewell invite**  ❔ not checked\nSeen on the farewell match invite: both teams show photo-style faces. The decided rule is drawn faces on every screen.\n> Look at: Retire a player and look at the invite.\n➡️ **First step:** Switch this screen to the drawn heads."
+ },
+ "item:Y6": {
+  "id": "1578040309252890685",
+  "content": "**Y6 · Signing scene ignores quick taps**  ❔ not checked\nSeen in the 3D signing scene: taps 1.5 seconds apart did not move the talk on. Taps 3.5 seconds apart did. A player may think it has frozen.\n> Look at: Tap through the signing at normal speed on a phone.\n➡️ **First step:** Measure the wait on a real phone. The test browser draws 3D slowly."
+ },
+ "item:Y7": {
+  "id": "1578040311551365263",
+  "content": "**Y7 · Half-time shows the wrong minute**  ❔ not checked\nSeen in a career match: the half-time card came with the clock on 54, below commentary lines for minutes 49 to 54.\n> Look at: Play a first half and read the clock at the break.\n➡️ **First step:** Check the order of the half-time line and the minute it carries.",
+  "image": "926c99c073a339fc61239f949f99cb1331c972e0"
+ },
+ "item:Y8": {
+  "id": "1578040315531624459",
+  "content": "**Y8 · Fame and Rep tiles open nothing**  ❔ not checked\nSeen on Stats: tapping the Fame tile and the Rep tile did nothing. They look like buttons.\n> Look at: Tap both tiles on a phone.\n➡️ **First step:** Decide if they should open an explainer or stop looking tappable."
+ },
+ "item:Y9": {
+  "id": "1578040317159153698",
+  "content": "**Y9 · Manager promise scene shows the dropped caption**  ❔ not checked\nSeen in the Cut-scene Director: the promise scene showed the line that you are not in the side on Saturday. It looks borrowed from the dropped scene.\n> Look at: Play both scenes side by side in the Scene Editor.\n➡️ **First step:** Give the promise scene its own lines."
+ },
+ "item:Y10": {
+  "id": "1578040318773952595",
+  "content": "**Y10 · Achievement pop-up covers the Contract tab**  ❔ not checked\nSeen once on Stats: an achievement pop-up sat over the Contract tab and blocked it.\n> Look at: Open Stats then Contract straight after earning an achievement.\n➡️ **First step:** Check how long the pop-up stays and whether a tap closes it."
+ },
+ "item:Y11": {
+  "id": "1578040323509325986",
+  "content": "**Y11 · No score pop-up from other games**  ❔ not checked\nSeen over one full match: no pop-up for another club scoring ever showed. The live scores panel worked.\n> Look at: Play a match with the bell on for one club.\n➡️ **First step:** Check whether the pop-up needs a bell set first."
+ },
+ "item:Y12": {
+  "id": "1578040327749640223",
+  "content": "**Y12 · No man of the match on the full-time screen**  ❔ not checked\nSeen after a 2-1 win with an 8.2 rating: the full-time screen had rating, numbers and pay but no man of the match.\n> Look at: Finish a match and read the full-time screen.\n➡️ **First step:** Find where man of the match is shown now, or if it was dropped."
+ },
+ "item:Y13": {
+  "id": "1578040331327250544",
+  "content": "**Y13 · Tenable page fails on the test server**  ❔ not checked\nSeen on the test server only: Tenable showed Something went wrong, with a missing key message. The live site was not checked.\n> Look at: Open Tenable on the live site.\n➡️ **First step:** If the live page works, nothing to do."
  }
 }

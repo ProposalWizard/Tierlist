@@ -1,5 +1,5 @@
 # ✅ Everything Left
-Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **470 items in 24 groups.** Made on 3 Dec 2026 from a full read of the game's code.
+Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **483 items in 25 groups.** Made on 3 Dec 2026 from a full read of the game's code.
 
 **How to use it**
 • One message per item. Go top to bottom.
@@ -12,7 +12,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
 
 **Groups**
-A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (15) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (25) · L Before a match (6) · M The match (68) · N After a match (8) · O Every page, one by one (47) · P Competitions through a season (15) · Q The end of a season (12) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (40) · U Paths: how the 3D world joins up (31) · V Unlocks and progression (33) · W Things that run across every screen (32) · X Outside the career game (38)
+A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (15) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (25) · L Before a match (6) · M The match (68) · N After a match (8) · O Every page, one by one (47) · P Competitions through a season (15) · Q The end of a season (12) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (40) · U Paths: how the 3D world joins up (31) · V Unlocks and progression (33) · W Things that run across every screen (32) · X Outside the career game (38) · Y Possible bugs seen while making this list (13)
 
 ## A · Before anything shows (4)
 What decides whether a player gets in at all.
@@ -2459,3 +2459,33 @@ The rest of the site, the app, and the things players never see.
   - Good: These are working tools the team uses, and none of them is seen by players.
   - Bad: They are not on the checklist, so nobody is watching whether they still work.
   - First step: Nothing to do now. Add them to the list so a broken one gets noticed.
+
+## Y · Possible bugs seen while making this list (13)
+Seen on screen while taking the pictures. None is investigated yet. Each one needs a second look before anyone calls it a bug.
+
+- [ ] ❔ **Y1 Wage numbers disagree in transfer talks.** Seen in one summer window. The header said their offer was £25 a week, the card said £18, and another run opened at £21. The current wage was £35, so every offer was a pay cut. *Look at: Open talks with two clubs and compare the header with the card.*
+  - First step: Find which number the deal really uses, then make both places read it.
+- [ ] ❔ **Y2 FA Cup final shows no score.** Seen on the League page: the final (Hull v Arsenal) had no score and no winners banner. Season Awards said Hull won it. The League Cup and the Trophy both showed their banner. *Look at: End a season, then open the FA Cup on the League page.*
+  - First step: Check whether the final is played but not written to the bracket.
+- [ ] ❔ **Y3 Three clubs all say Finished 24th.** Seen in the transfer list for National League North: Bury Town, Cleethorpes Town and Real Bedford each showed Finished 24th. *Look at: Open the summer window and read the finish line on each club in that league.*
+  - First step: These may be the clubs that came up from the league below. Give them their own line.
+- [ ] ❔ **Y4 No play-off after finishing 4th.** Seen once: Farnham finished 4th in National League South and Home went straight to Season complete. The season was ended with the test skip, so this may only be the skip. *Look at: Finish 2nd to 7th in a real season, without the skip.*
+  - First step: Play one real season to that finish before calling it a bug.
+- [ ] ❔ **Y5 Photo faces on the farewell invite.** Seen on the farewell match invite: both teams show photo-style faces. The decided rule is drawn faces on every screen. *Look at: Retire a player and look at the invite.*
+  - First step: Switch this screen to the drawn heads.
+- [ ] ❔ **Y6 Signing scene ignores quick taps.** Seen in the 3D signing scene: taps 1.5 seconds apart did not move the talk on. Taps 3.5 seconds apart did. A player may think it has frozen. *Look at: Tap through the signing at normal speed on a phone.*
+  - First step: Measure the wait on a real phone. The test browser draws 3D slowly.
+- [ ] ❔ **Y7 Half-time shows the wrong minute.** Seen in a career match: the half-time card came with the clock on 54, below commentary lines for minutes 49 to 54. *Look at: Play a first half and read the clock at the break.*
+  - First step: Check the order of the half-time line and the minute it carries.
+- [ ] ❔ **Y8 Fame and Rep tiles open nothing.** Seen on Stats: tapping the Fame tile and the Rep tile did nothing. They look like buttons. *Look at: Tap both tiles on a phone.*
+  - First step: Decide if they should open an explainer or stop looking tappable.
+- [ ] ❔ **Y9 Manager promise scene shows the dropped caption.** Seen in the Cut-scene Director: the promise scene showed the line that you are not in the side on Saturday. It looks borrowed from the dropped scene. *Look at: Play both scenes side by side in the Scene Editor.*
+  - First step: Give the promise scene its own lines.
+- [ ] ❔ **Y10 Achievement pop-up covers the Contract tab.** Seen once on Stats: an achievement pop-up sat over the Contract tab and blocked it. *Look at: Open Stats then Contract straight after earning an achievement.*
+  - First step: Check how long the pop-up stays and whether a tap closes it.
+- [ ] ❔ **Y11 No score pop-up from other games.** Seen over one full match: no pop-up for another club scoring ever showed. The live scores panel worked. *Look at: Play a match with the bell on for one club.*
+  - First step: Check whether the pop-up needs a bell set first.
+- [ ] ❔ **Y12 No man of the match on the full-time screen.** Seen after a 2-1 win with an 8.2 rating: the full-time screen had rating, numbers and pay but no man of the match. *Look at: Finish a match and read the full-time screen.*
+  - First step: Find where man of the match is shown now, or if it was dropped.
+- [ ] ❔ **Y13 Tenable page fails on the test server.** Seen on the test server only: Tenable showed Something went wrong, with a missing key message. The live site was not checked. *Look at: Open Tenable on the live site.*
+  - First step: If the live page works, nothing to do.
