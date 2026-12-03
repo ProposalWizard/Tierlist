@@ -5158,6 +5158,7 @@ function StarDevInner({ immersive }: { immersive: ReturnType<typeof useImmersive
         onCareer={(c) => setCareer(c)}
         onGym={() => { setGymFromDrive(true); setPhase("gym-3d"); }}
         onBack={() => { setTrainingTab("training"); setActiveNav("skills"); setPhase("skills"); }}
+        onHighStreet={() => { setGardenArrive("gate"); setStreetArrive("gate"); setPhase("street-3d"); }}
         onFork={(f) => {
           setGardenArrive("gate");
           if (f === "casino" && !PACKED_APP) { setPhase("casino-3d"); return; }

@@ -9,6 +9,11 @@
  * lane (overtake). Settings "Steer": Lanes (that) | Stick (a thumb stick, bottom left) | Tilt
  * (tilt the phone). Skip is there from the first frame. The camera button cycles chase → bumper
  * → in the car. A call rings on the dash: answer Yes or No.
+ *
+ * FREE DRIVING (3 Dec 2026, `options.free`; docs/plans/FREE_DRIVE_AND_MAP.md): you steer, on every street. One
+ * thumb: HOLD anywhere to drive, SLIDE left or right to steer, PULL DOWN to brake and then reverse. Keys: W A S D
+ * or the arrows, C camera, M map. The mini-map is top right (components/star/DriveMap.tsx): tap it for the
+ * full map and pick where to go. Stop in a place's ring on the road and "Get out" opens that place.
  */
 import { useEffect, useRef, useState } from "react";
 import type { DriveController, DriveSceneOptions, DriveUi } from "@/lib/star/drive3d/scene";
@@ -18,13 +23,17 @@ import type { ForkChoice } from "@/lib/star/drive3d/drive";
 import LoadingCurtain from "@/components/star/loading/LoadingCurtain";
 import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 import { unlockDriveSound } from "@/lib/star/drive3d/sound";
+import { MiniMap, FullMap } from "./DriveMap";
+import type { DriveMapData } from "@/lib/star/drive3d/scene";
+import type { MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
 
 export interface Drive3DProps {
   options: DriveSceneOptions;
   clean?: boolean;
   /** `handover`: the drive in ended on the compound road: open the compound with its arrival (World3D options.arrive). */
   /** `effects`: what the drive's event changes in the career (dilemmas.ts applyEffects, one each). */
-  onDone?: (r: { skipped: boolean; fork: ForkChoice | null; memories: CallMemory[]; handover: boolean; effects: DriveEffect[] }) => void;
+  /** `arrive` (free driving): the place you got out at. */
+  onDone?: (r: { skipped: boolean; fork: ForkChoice | null; memories: CallMemory[]; handover: boolean; effects: DriveEffect[]; arrive?: MapPlaceId }) => void;
   onMemory?: (m: CallMemory) => void;
 }
 
@@ -40,7 +49,16 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
   optsRef.current = options;
   const cbRef = useRef({ onDone, onMemory });
   cbRef.current = { onDone, onMemory };
-  const key = `${options.car}|${options.leg}|${options.quality ?? ""}|${options.mode}|${options.call ?? ""}|${options.seed ?? ""}|${options.event ?? ""}`;
+  const key = `${options.car}|${options.leg}|${options.quality ?? ""}|${options.mode}|${options.call ?? ""}|${options.seed ?? ""}|${options.event ?? ""}|${options.free ? `free-${options.free.start}` : ""}`;
+  const free = !!options.free;
+  const [mapData, setMapData] = useState<DriveMapData | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
+  const poseOf = useRef(() => ctrl.current?.pose() ?? null).current;
+  // the mini-map redraws on the drive's own frames (lib/star/drive3d/scene.ts onFrame): no second loop
+  const frameSubs = useRef(new Set<() => void>()).current;
+  const onDriveFrame = useRef((f: () => void) => { frameSubs.add(f); return () => { frameSubs.delete(f); }; }).current;
+  // the full map's 3D model is drawn by the drive, in place of the drive's picture (one 3D context, one loop)
+  const mapOverlay = useRef((d: ((renderer: any, dt: number) => void) | null) => { ctrl.current?.overlay(d); }).current;
 
   // the phone took the 3D away: rebuilt quietly (at Low) up to autoHeal's limit, then the message (3D places audit)
   const heal = useRef(newHealState());
@@ -50,7 +68,7 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
     const el = host.current;
     if (!el) return;
     let gone = false, wait = 0;
-    setState("loading"); setUi(null); setDone(null);
+    setState("loading"); setUi(null); setDone(null); setMapData(null); setMapOpen(false);
     const lost = () => {
       if (gone) return;
       ctrl.current?.dispose(); ctrl.current = null;
@@ -67,22 +85,41 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
     const go = window.setTimeout(() => import("@/lib/star/drive3d/scene")
       .then(({ startDrive }) => startDrive(el, {
         onUi: (u) => { if (!gone) setUi(u); },
-        onDone: (r) => { if (gone) return; if (!r.handover) setDone(r.fork ? `→ ${r.fork[0].toUpperCase()}${r.fork.slice(1)}` : r.skipped ? "Skipped: at training" : "At training"); cbRef.current.onDone?.(r); },
+        onDone: (r) => { if (gone) return; if (!r.handover && !r.arrive) setDone(r.fork ? `→ ${r.fork[0].toUpperCase()}${r.fork.slice(1)}` : r.skipped ? "Skipped: at training" : "At training"); cbRef.current.onDone?.(r); },
         onMemory: (m) => cbRef.current.onMemory?.(m),
         onContextLost: lost,
+        onFrame: () => { frameSubs.forEach((f) => f()); },
       }, { ...optsRef.current, quality: build > 0 ? "low" : optsRef.current.quality, isDead: () => gone }))
       .then((c) => {
         if (gone) { c.dispose(); return; }
-        ctrl.current = c; setState("ready");
+        ctrl.current = c; setState("ready"); setMapData(c.map());
         // the drive in hands over to the compound: fetch its code while you drive, so its loading screen is short
-        if (optsRef.current.leg === "in") window.setTimeout(() => { void import("@/lib/star/world3d/testScene"); void import("@/lib/star/world3d/compoundPlace"); }, 4000);
+        if (optsRef.current.leg === "in" && !optsRef.current.free) window.setTimeout(() => { void import("@/lib/star/world3d/testScene"); void import("@/lib/star/world3d/compoundPlace"); }, 4000);
       })
       .catch((e) => { if (gone) return; console.error("drive3d", e); lost(); }), 0);
     return () => { gone = true; window.clearTimeout(go); window.clearTimeout(wait); ctrl.current?.dispose(); ctrl.current = null; };
   }, [key, build]);
 
   // a computer: space = hold, ←/→ = lanes (or steer), C = camera, S = skip
+  const keys = useRef({ up: false, down: false, left: false, right: false });
   useEffect(() => {
+    if (!free) return;
+    const K: Record<string, "up" | "down" | "left" | "right"> = { KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right" };
+    const send = () => { const k = keys.current; ctrl.current?.drive((k.up ? 1 : 0) - (k.down ? 1 : 0), (k.left ? 1 : 0) - (k.right ? 1 : 0)); };
+    const kd = (e: KeyboardEvent) => {
+      unlockDriveSound();
+      const d = K[e.code];
+      if (d) { e.preventDefault(); keys.current[d] = true; send(); }
+      if (e.code === "KeyC" && !e.repeat) ctrl.current?.cam();
+      if (e.code === "KeyM" && !e.repeat) setMapOpen((o) => !o);
+      if (e.code === "Enter") ctrl.current?.getOut();
+    };
+    const ku = (e: KeyboardEvent) => { const d = K[e.code]; if (d) { keys.current[d] = false; send(); } };
+    window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
+    return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
+  }, [free]);
+  useEffect(() => {
+    if (free) return;
     const kd = (e: KeyboardEvent) => {
       unlockDriveSound();
       const c = ctrl.current; if (!c) return;
@@ -94,11 +131,11 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
     const ku = (e: KeyboardEvent) => { const c = ctrl.current; if (!c) return; if (e.code === "Space") c.hold(false); if (e.code === "ArrowLeft" || e.code === "ArrowRight") c.side(0); };
     window.addEventListener("keydown", kd); window.addEventListener("keyup", ku);
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
-  }, [options.mode]);
+  }, [options.mode, free]);
 
   // tilt: the phone's left-right tilt slides you across (20° = full)
   useEffect(() => {
-    if (options.mode !== "tilt") return;
+    if (options.mode !== "tilt" || free) return;
     const f = (e: DeviceOrientationEvent) => { const g = e.gamma ?? 0; ctrl.current?.side(Math.max(-1, Math.min(1, -g / 20))); };
     window.addEventListener("deviceorientation", f);
     return () => window.removeEventListener("deviceorientation", f);
@@ -106,12 +143,35 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
 
   // the thumb: down = hold (faster); a quick tap on a half = a lane change
   const down = useRef<{ t: number; x: number; y: number } | null>(null);
+  // free driving's thumb: where it went down, and where it is now (the ring and the knob drawn under it)
+  const [thumb, setThumb] = useState<{ x0: number; y0: number; x: number; y: number } | null>(null);
+  const freeMove = (x0: number, y0: number, x: number, y: number) => {
+    const dx = x - x0, dy = y - y0;
+    // hold = drive; pulled down past a third of the ring = brake, then reverse; sideways = the wheel
+    const go = dy > 26 ? -Math.min(1, (dy - 26) / 34 + 0.35) : 1;
+    const dead = Math.abs(dx) < 6 ? 0 : (Math.abs(dx) - 6) / 52;
+    ctrl.current?.drive(go, -Math.sign(dx) * Math.min(1, dead));
+  };
   const onDown = (e: React.PointerEvent) => {
     if (!ctrl.current) return;
+    if (free) {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const t = { x0: e.clientX - r.left, y0: e.clientY - r.top, x: e.clientX - r.left, y: e.clientY - r.top };
+      setThumb(t); freeMove(t.x0, t.y0, t.x, t.y);
+      return;
+    }
     down.current = { t: performance.now(), x: e.clientX, y: e.clientY };
     ctrl.current.hold(true);
   };
+  const onMove = (e: React.PointerEvent) => {
+    if (!free || !thumb) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const t = { ...thumb, x: e.clientX - r.left, y: e.clientY - r.top };
+    setThumb(t); freeMove(t.x0, t.y0, t.x, t.y);
+  };
   const onUp = (e: React.PointerEvent) => {
+    if (free) { setThumb(null); ctrl.current?.drive(0, 0); return; }
     const c = ctrl.current, d = down.current; down.current = null;
     if (!c || !d) return;
     c.hold(false);
@@ -135,7 +195,12 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
     <div onPointerDownCapture={unlockDriveSound} style={{ position: "absolute", inset: 0, background: "#0b0d12", overflow: "hidden", fontFamily: "system-ui, sans-serif", userSelect: "none", WebkitUserSelect: "none" }} data-drive3d={state}>
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       {/* the thumb area: the whole screen under the buttons */}
-      {state === "ready" && <div data-drive-pad onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={onUp} style={{ position: "absolute", inset: 0, touchAction: "none" }} />}
+      {state === "ready" && <div data-drive-pad onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} style={{ position: "absolute", inset: 0, touchAction: "none" }} />}
+      {free && thumb && (
+        <div style={{ position: "absolute", left: thumb.x0 - 58, top: thumb.y0 - 58, width: 116, height: 116, borderRadius: 58, border: "2px solid rgba(255,255,255,.4)", background: "rgba(8,10,16,.18)", pointerEvents: "none" }}>
+          <div style={{ position: "absolute", left: 58 - 22 + Math.max(-52, Math.min(52, thumb.x - thumb.x0)), top: 58 - 22 + Math.max(-20, Math.min(60, thumb.y - thumb.y0)), width: 44, height: 44, borderRadius: 22, background: thumb.y - thumb.y0 > 26 ? "#f87171" : "#facc15", opacity: 0.9 }} />
+        </div>
+      )}
       <LoadingCurtain section="drive" loading={state === "loading"} box />
       {state === "failed" && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "#cbd5e1", fontWeight: 800 }}>3D could not open on this device.</div>}
 
@@ -148,25 +213,58 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
         </div>
       )}
 
+      {state === "ready" && ui && !clean && free && ui.free && (
+        <>
+          {/* top right: the mini-map (tap = the full map), the camera and Skip under it */}
+          <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 7, visibility: mapOpen ? "hidden" : "visible" }}>
+            {mapData && <MiniMap data={mapData} pose={poseOf} onFrame={onDriveFrame} onOpen={() => { ctrl.current?.drive(0, 0); setThumb(null); setMapOpen(true); }} />}
+            <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.cam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {ui.free.cam === "chase" ? "Behind" : ui.free.cam === "cabin" ? "In the car" : "Wide"}</button>
+            {ui.phase !== "done" && <button data-drive-skip onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.skip()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>Skip the drive ›</button>}
+          </div>
+          {/* top left: your speed, where you are going and how far it is by road */}
+          <div style={{ position: "absolute", top: 12, left: 12, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, pointerEvents: "none", maxWidth: "52%", visibility: mapOpen ? "hidden" : "visible" }}>
+            <span data-drive-mph style={pill("rgba(8,10,16,.72)", "#f8fafc")}>{ui.mph} mph</span>
+            {ui.free.dest
+              ? <span data-drive-dest style={pill("#fde047", "#111")}>{ui.free.noWay ? `No road to ${ui.free.destName}` : ui.free.distM ? `${ui.free.destName} · ${ui.free.distM} m` : `${ui.free.destName} · you are here`}</span>
+              : <span data-drive-dest style={pill("rgba(8,10,16,.6)", "#e2e8f0")}>Tap the map to pick a place</span>}
+          </div>
+          {ui.t < 7 && !ui.free.at && !call && !thumb && !mapOpen && (
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", color: "rgba(255,255,255,.92)", fontSize: 12.5, fontWeight: 800, textShadow: "0 1px 6px rgba(0,0,0,.7)", pointerEvents: "none" }}>
+              Hold to drive · slide to steer · pull down to brake and reverse
+            </div>
+          )}
+          {/* stopped in a place's ring: get out there (or the honest "not built yet") */}
+          {ui.free.at && !mapOpen && !(call && (call.state === "ringing" || call.state === "answered")) && ui.fade < 0.05 && (
+            <div data-drive-bay={ui.free.at} data-bubble-clear onPointerDown={(e) => e.stopPropagation()} style={{ position: "absolute", left: 12, right: 12, bottom: 18, maxWidth: 420, margin: "0 auto", padding: "12px 14px", borderRadius: 16, background: "rgba(8,10,16,.92)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}>
+              <div style={{ fontSize: 16, fontWeight: 900 }}>{ui.free.atName}</div>
+              <div style={{ fontSize: 13, lineHeight: 1.35, marginTop: 4, color: "#cbd5e1" }}>{ui.free.atLine}</div>
+              {ui.free.atBuilt
+                ? <button data-drive-getout onClick={() => ctrl.current?.getOut()} style={{ ...btn(true), width: "100%", marginTop: 10 }}>Get out here</button>
+                : <div data-drive-notbuilt style={{ fontSize: 12, fontWeight: 900, color: "#facc15", marginTop: 8, letterSpacing: 1, textTransform: "uppercase" }}>Not built yet</div>}
+            </div>
+          )}
+          {mapOpen && mapData && <FullMap data={mapData} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} />}
+        </>
+      )}
       {state === "ready" && ui && !clean && (
         <>
           {/* top: Skip (from the first frame) and the camera */}
-          <div style={{ position: "absolute", top: 12, right: 12, display: "flex", gap: 8 }}>
-            {driving && <button data-drive-cam onClick={() => ctrl.current?.cam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {ui.cam === "chase" ? "Behind" : ui.cam === "bumper" ? "Bumper" : "In the car"}</button>}
-            {ui.phase !== "done" && !ui.fork && <button data-drive-skip onClick={() => ctrl.current?.skip()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>Skip ›</button>}
+          <div style={{ position: "absolute", top: 12, right: 12, display: free ? "none" : "flex", gap: 8 }}>
+            {driving && !free && <button data-drive-cam onClick={() => ctrl.current?.cam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {ui.cam === "chase" ? "Behind" : ui.cam === "bumper" ? "Bumper" : "In the car"}</button>}
+            {ui.phase !== "done" && !ui.fork && !free && <button data-drive-skip onClick={() => ctrl.current?.skip()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>Skip ›</button>}
           </div>
-          {driving && (
+          {driving && !free && (
             <div style={{ position: "absolute", top: 12, left: 12, display: "flex", gap: 6, pointerEvents: "none" }}>
               <span data-drive-mph style={pill("rgba(8,10,16,.72)", "#f8fafc")}>{ui.mph} mph</span>
               {ui.blocked && <span style={pill("#dc2626", "#fff")}>📯 Not now</span>}
             </div>
           )}
-          {driving && options.mode === "lanes" && ui.t < 6 && !call && (
+          {driving && !free && options.mode === "lanes" && ui.t < 6 && !call && (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", color: "rgba(255,255,255,.88)", fontSize: 12.5, fontWeight: 800, textShadow: "0 1px 6px rgba(0,0,0,.7)", pointerEvents: "none" }}>
               Hold to go faster · tap a side to change lane
             </div>
           )}
-          {driving && options.mode === "stick" && (
+          {driving && !free && options.mode === "stick" && (
             <div onPointerDown={stickDown} onPointerMove={stickMove} onPointerUp={stickUp} onPointerCancel={stickUp}
               style={{ position: "absolute", left: 22, bottom: 30, width: 120, height: 56, borderRadius: 28, background: "rgba(8,10,16,.5)", border: "2px solid rgba(255,255,255,.35)", touchAction: "none" }}>
               <div style={{ position: "absolute", top: 6, left: 38 + knob * 34, width: 40, height: 40, borderRadius: 20, background: "#facc15" }} />

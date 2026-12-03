@@ -19,6 +19,28 @@ for (const g of groups) { g.note = fix(g.note ?? ""); for (const it of g.items) 
   const n = notes[it.was]; if (n) for (const k of ["said", "good", "bad", "first"]) if (n[k]) { const t = fix(n[k]); if (t !== String(n[k])) moved++; it[k] = t.slice(0, 260); }
   if (it.was && existsSync(dir + `shots/${it.was}.jpg`)) it.image = `shots/${it.was}.jpg`;
 } }
+// Freshness check (freshness.json, keyed by `was`): a later decision rewrites the
+// text; old leftovers and dropped ideas move to the last group. Ids never shift:
+// a moved item leaves a gap in its old group's numbers.
+const fresh = existsSync(dir + "freshness.json") ? JSON.parse(readFileSync(dir + "freshness.json", "utf8")).items : {};
+const DUP = { V6: "A4", Y25: "A4", Y11: "N7", V8: "Y12" };
+const plain = (t) => fix(String(t).replace(/\bSAW\b:?/g, "Seen:").replace(/\bREASONED\b:?/g, "Reasoned:")).slice(0, 400);
+const out = [];
+for (const g of groups) g.items = g.items.filter((it) => {
+  const f = fresh[it.was]; if (!f) return true;
+  if (f.verdict === "stale") { for (const k of ["what", "check", "said"]) if (f[k]) it[k] = fix(f[k]).slice(0, 400); return true; }
+  if (DUP[it.was]) return false;
+  delete it.good; delete it.bad; delete it.first;
+  it.said = plain(f.why); it.kind = f.verdict;
+  it.check = f.verdict === "legacy" ? fix(f.ask ?? "Bin it or leave it?") : "Not in the game and not on a current plan. Say if it should come back.";
+  it.from = it.id; out.push(it); return false;
+});
+if (out.length) {
+  out.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "legacy" ? -1 : 1));
+  const key = String.fromCharCode(65 + groups.length);
+  out.forEach((it, i) => { it.name = `${it.name} (was ${it.from})`; it.id = key + (i + 1); });
+  groups.push({ key, title: "Old leftovers and dropped ideas", note: `Taken out of the journey on 3 Dec 2026. First ${out.filter((i) => i.kind === "legacy").length} old leftovers a player does not normally meet: bin it or leave it. Then ${out.filter((i) => i.kind === "gone").length} ideas that are not in the game and not planned now.`, items: out });
+}
 const total = groups.reduce((n, g) => n + g.items.length, 0);
 const intro = [
   "# ✅ Everything Left",
@@ -38,7 +60,7 @@ const intro = [
   groups.map((g) => `${g.key} ${g.title} (${g.items.length})`).join(" · "),
 ].join("\n");
 writeFileSync(dir + "list.json", JSON.stringify({ intro, groups }, null, 1));
-const S = { in: "🟢", half: "🟡", off: "🔴", plan: "⚪", unknown: "❔" };
+const _S = 0; const S = { in: "🟢", half: "🟡", off: "🔴", plan: "⚪", unknown: "❔" };
 const md = [intro, ""];
 for (const g of groups) {
   md.push(`## ${g.key} · ${g.title} (${g.items.length})`, g.note ?? "", "");
