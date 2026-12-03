@@ -119,6 +119,11 @@ function migrateV2(o: Record<string, unknown>): Partial<LifeState> {
     }));
   }
   if (Array.isArray(o.got)) out.got = o.got.filter(str).slice(-20) as string[];
+  // Places on the driving map (mapMissions.ts, 3 Dec 2026): each with its town. Only well-formed ones are kept.
+  if (Array.isArray(o.mp)) {
+    const mp = o.mp.map(obj).filter((r) => str(r.k) && (str(r.p) || (r.p && typeof r.p === "object")) && str(r.t) && typeof r.w === "number").slice(-24) as unknown as NonNullable<LifeState["mp"]>;
+    if (mp.length) out.mp = mp;
+  }
   // The story world (job B, 28 Nov 2026). Each part only when present and well formed, so a save
   // without them loads exactly as before.
   if (str(o.ul)) {

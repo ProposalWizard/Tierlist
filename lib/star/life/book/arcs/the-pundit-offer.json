@@ -260,6 +260,14 @@
     ]
    },
    "n": 2,
+   "map": {
+    "place": "tv-studio",
+    "name": "Pike Lane Studios",
+    "line": "The Saturday night programme's studio. The screen test is here.",
+    "until": {
+     "promise": "p-studio"
+    }
+   },
    "event": {
     "id": "arc-po-2-studio",
     "title": "The studio",

@@ -11,7 +11,8 @@
  * No three.js, no React, no files. North is up; +x of the world is to the LEFT (the game's left is +x).
  */
 import type { DriveMapData } from "./scene";
-import type { MapPlace, MapPlaceId } from "./mapPlaces";
+import type { MapPlace } from "./mapPlaces";
+import type { PlaceIconId } from "./placeDefs";
 
 export const MAP_PAD_M = 28;
 
@@ -149,7 +150,7 @@ export function paintMap(data: DriveMapData, o: PaintOpts): PaintedMap {
 // ───────────────────────── the icons ─────────────────────────
 
 /** A place's picture, drawn in a box 2r across round (cx, cy), in one colour. No letters. */
-export function drawPlaceIcon(g: CanvasRenderingContext2D, id: MapPlaceId | "star" | "car", cx: number, cy: number, r: number, ink = "#0b0d12") {
+export function drawPlaceIcon(g: CanvasRenderingContext2D, id: PlaceIconId | "star" | "car" | "clock", cx: number, cy: number, r: number, ink = "#0b0d12") {
   g.save(); g.translate(cx, cy); g.scale(r, r);
   g.fillStyle = ink; g.strokeStyle = ink; g.lineJoin = "round"; g.lineCap = "round";
   const P = (...p: number[]) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) { if (i) g.lineTo(p[i], p[i + 1]); else g.moveTo(p[i], p[i + 1]); } g.closePath(); };
@@ -202,6 +203,41 @@ export function drawPlaceIcon(g: CanvasRenderingContext2D, id: MapPlaceId | "sta
       g.lineWidth = 0.15; g.beginPath(); g.moveTo(0.14, -0.36); g.lineTo(0.5, -0.78); g.stroke();
       g.fillRect(-0.5, 0.3, 1, 0.5);
       break;
+    case "studio": // a clapperboard: the striped arm tipped up, the slate under it
+      g.save(); g.translate(-0.7, -0.3); g.rotate(-0.26); g.fillRect(0, -0.3, 1.5, 0.26); g.restore();
+      g.fillRect(-0.7, -0.22, 1.4, 0.2);
+      g.lineWidth = 0.16; g.strokeRect(-0.62, 0.06, 1.24, 0.66);
+      g.fillRect(-0.4, 0.28, 0.8, 0.1); g.fillRect(-0.4, 0.48, 0.5, 0.1);
+      break;
+    case "office": // a tall block with rows of windows cut out
+      g.lineWidth = 0.16; g.strokeRect(-0.5, -0.76, 1, 1.5);
+      for (let i = 0; i < 3; i++) for (const x of [-0.3, 0.08]) g.fillRect(x, -0.56 + i * 0.36, 0.22, 0.2);
+      g.fillRect(-0.12, 0.5, 0.24, 0.24);
+      break;
+    case "restaurant": // a fork and a knife
+      g.lineWidth = 0.13;
+      for (const x of [-0.56, -0.38, -0.2]) { g.beginPath(); g.moveTo(x, -0.8); g.lineTo(x, -0.3); g.stroke(); }
+      g.beginPath(); g.moveTo(-0.56, -0.3); g.quadraticCurveTo(-0.38, -0.02, -0.2, -0.3); g.stroke();
+      g.lineWidth = 0.17; g.beginPath(); g.moveTo(-0.38, -0.14); g.lineTo(-0.38, 0.8); g.stroke();
+      g.beginPath(); g.moveTo(0.4, 0.8); g.lineTo(0.4, -0.8); g.quadraticCurveTo(0.74, -0.5, 0.62, 0.06); g.lineTo(0.4, 0.06); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(0.4, 0.06); g.lineTo(0.4, 0.8); g.stroke();
+      break;
+    case "hospital": // a cross
+      g.fillRect(-0.24, -0.76, 0.48, 1.52); g.fillRect(-0.76, -0.24, 1.52, 0.48);
+      break;
+    case "hotel": // a bed: the headboard, the pillow, the cover
+      g.fillRect(-0.8, -0.5, 0.17, 1.2); g.fillRect(-0.8, 0.14, 1.6, 0.26); g.fillRect(0.63, 0.14, 0.17, 0.56);
+      g.beginPath(); g.arc(-0.36, -0.1, 0.2, 0, 6.3); g.fill();
+      P(-0.08, -0.22, 0.5, -0.22, 0.63, 0.1, -0.08, 0.1); g.fill();
+      break;
+    case "park": // two trees and a bench
+      g.beginPath(); g.arc(-0.36, -0.3, 0.44, 0, 6.3); g.fill(); g.fillRect(-0.44, 0.06, 0.16, 0.7);
+      g.beginPath(); g.arc(0.42, -0.02, 0.32, 0, 6.3); g.fill(); g.fillRect(0.36, 0.24, 0.12, 0.52);
+      break;
+    case "clock": // a clock face: the ring and two hands
+      g.lineWidth = 0.22; g.beginPath(); g.arc(0, 0, 0.8, 0, 6.3); g.stroke();
+      g.lineWidth = 0.2; g.beginPath(); g.moveTo(0, -0.5); g.lineTo(0, 0); g.lineTo(0.36, 0.2); g.stroke();
+      break;
     case "star": {
       g.beginPath();
       for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 0.42 : 1; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
@@ -218,8 +254,8 @@ export function drawPlaceIcon(g: CanvasRenderingContext2D, id: MapPlaceId | "sta
 export interface BadgeState { dest?: boolean; picked?: boolean; far?: boolean }
 
 /** A place's marker: a coloured disc with a lit top, a rim, its picture. Not built yet: grey and see-through. A
- *  story wants you there: a gold star on its shoulder. */
-export function drawBadge(g: CanvasRenderingContext2D, p: Pick<MapPlace, "id" | "colour" | "built" | "wanted">, cx: number, cy: number, r: number, st: BadgeState = {}) {
+ *  story wants you there: a gold star on its shoulder. A temporary place (a mission): a small clock on the other. */
+export function drawBadge(g: CanvasRenderingContext2D, p: Pick<MapPlace, "icon" | "colour" | "built" | "wanted" | "temp">, cx: number, cy: number, r: number, st: BadgeState = {}) {
   g.save();
   // the shadow it throws on the map
   g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.arc(cx + r * 0.12, cy + r * 0.2, r * 1.02, 0, 6.3); g.fill();
@@ -233,7 +269,13 @@ export function drawBadge(g: CanvasRenderingContext2D, p: Pick<MapPlace, "id" | 
   g.strokeStyle = st.dest ? "#fde047" : st.picked ? "#ffffff" : "rgba(8,10,16,.9)";
   if (ghost && !st.dest && !st.picked) g.setLineDash([r * 0.5, r * 0.36]);
   g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.stroke(); g.setLineDash([]);
-  drawPlaceIcon(g, p.id, cx, cy + r * 0.02, r * 0.62, ghost ? "#2b323c" : "#0b0d12");
+  drawPlaceIcon(g, p.icon, cx, cy + r * 0.02, r * 0.62, ghost ? "#2b323c" : "#0b0d12");
+  if (p.temp) {
+    const sx = cx - r * 0.8, sy = cy - r * 0.76, sr = Math.max(4, r * 0.5);
+    g.fillStyle = "#0b0d12"; g.beginPath(); g.arc(sx, sy, sr + 1.4, 0, 6.3); g.fill();
+    g.fillStyle = "#fff7ed"; g.beginPath(); g.arc(sx, sy, sr, 0, 6.3); g.fill();
+    drawPlaceIcon(g, "clock", sx, sy, sr * 0.82, "#c2410c");
+  }
   if (p.wanted) {
     const sx = cx + r * 0.78, sy = cy - r * 0.78, sr = Math.max(4.2, r * 0.62);
     drawPlaceIcon(g, "star", sx, sy, sr + 1.5, "#0b0d12"); drawPlaceIcon(g, "star", sx, sy, sr, "#fde047");

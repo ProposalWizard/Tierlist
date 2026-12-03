@@ -13,6 +13,10 @@
  *             renderer on the drive's own canvas, so this screen is see-through over it.
  *             On Low 3D quality (or if the model cannot be made): the same painted map, flat, north up.
  *
+ * PLACES A STORY ADDS (3 Dec 2026): a place that is new rises out of the board when the map opens (the camera
+ * glides to it, a small burst, a card "New: Your kart track"); a temporary place (a mission) has a pulsing ring
+ * and a small clock, and its card says when you must be there by; one whose mission is over sinks back in.
+ *
  * Neither has a loop of its own: both redraw on the drive's frames (components/star/Drive3D.tsx).
  * The roads are real streets, © OpenStreetMap contributors: the credit is on the full map. No street names.
  */
@@ -65,12 +69,15 @@ export function MiniMap({ data, pose, onFrame, onOpen, size = 124 }: { data: Dri
       // the places: a picture each; one beyond the rim sits on it
       const c = Math.cos(p.yaw), s = Math.sin(p.yaw);
       for (const pl of data.places) {
+        if (pl.gone) continue;
         const u = -(pl.x - p.x) * k, v = -(pl.z - p.z) * k;
         let X = u * c - v * s, Y = u * s + v * c;
         const d = Math.hypot(X, Y), lim = R - 13;
         const far = d > lim; if (far) { X *= lim / d; Y *= lim / d; }
         const isDest = p.dest === pl.id;
         if (d < 13 && !isDest) continue; // you are parked on it: the arrow is enough
+        // a temporary place (a mission): an amber ring pulsing out from it
+        if (pl.temp) { const f = (now / 1300) % 1; g.beginPath(); g.arc(R + X, R + Y, 10 + f * 9, 0, Math.PI * 2); g.lineWidth = 2.4; g.strokeStyle = `rgba(251,146,60,${(1 - f) * 0.95})`; g.stroke(); }
         drawBadge(g, pl, R + X, R + Y, isDest ? 10 : far ? 7.5 : 9, { dest: isDest, far });
       }
       // north: a red notch on the rim (it never hides a place)
@@ -107,8 +114,12 @@ function PlaceIcon({ p, size, dest, picked }: { p: MapPlace; size: number; dest?
   return <canvas ref={ref} style={{ width: size + 8, height: size + 8, margin: -4, display: "block", flexShrink: 0, pointerEvents: "none" }} />;
 }
 
-export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
+export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, select }: {
+  /** Open with this place picked (its card up). */
+  select?: MapPlaceId;
   data: DriveMapData; pose: () => DrivePose | null; onGo: (id: MapPlaceId | null) => void; onClose: () => void;
+  /** The new places have been shown rising and the ended ones sinking (their keys): they need not be shown again. */
+  onShown?: (r: { fresh: MapPlaceId[]; gone: MapPlaceId[] }) => void;
   /** the drive's own frames */ onFrame?: OnFrame;
   /** hand the drive a picture to draw instead of its own (lib/star/drive3d/scene.ts `overlay`): the 3D map */
   overlay?: (draw: ((renderer: any, dt: number) => void) | null) => void;
@@ -120,9 +131,15 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
   const label = useRef<HTMLDivElement>(null);
   const dio = useRef<MapDiorama | null>(null);
   const [dim, setDim] = useState<{ w: number; h: number } | null>(null);
-  const [sel, setSel] = useState<MapPlaceId | null>(null);
+  const [sel, setSel] = useState<MapPlaceId | null>(select ?? null);
   const [now, setNow] = useState<DrivePose | null>(() => pose());
   /** "3d": the model is up · "flat": the painted map · "wait": the model is being made */
+  /** The place being shown rising ("new") or sinking ("gone"), for the name card. */
+  const [moment, setMoment] = useState<{ id: MapPlaceId; name: string; kind: "new" | "gone" } | null>(null);
+  /** Places that have sunk: off the chips and the flat map. */
+  const [sunk, setSunk] = useState(false);
+  const shownRef = useRef(onShown); shownRef.current = onShown;
+  const toShow = useMemo(() => ({ fresh: data.places.filter((p) => p.fresh && !p.gone).map((p) => p.id), gone: data.places.filter((p) => p.gone).map((p) => p.id) }), [data]);
   const [mode, setMode] = useState<"wait" | "3d" | "flat">(() => (overlay && onFrame && data.tier !== "low" ? "wait" : "flat"));
 
   useEffect(() => {
@@ -146,11 +163,16 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
         if (r && b) d.setBox(b.left - r.left + b.width / 2, b.top - r.top + b.height / 2, b.width, b.height);
       };
       place();
+      // the new places rise, the ended ones sink, one after another (lib/star/drive3d/map3d.ts play)
+      let said = "";
+      if (toShow.fresh.length || toShow.gone.length) d.play([...toShow.gone.map((id) => ({ id, kind: "sink" as const })), ...toShow.fresh.map((id) => ({ id, kind: "rise" as const }))], () => { setSunk(true); shownRef.current?.(toShow); });
       overlay((renderer, dt) => { try { d.draw(renderer, dt); } catch (e) { console.error("map3d", e); overlay(null); setMode("flat"); } });
       // the words that follow the model (north, the picked place's name): moved on the drive's frames, no state
       off = onFrame(() => {
         place();
         if (needle.current) needle.current.style.transform = `rotate(${d.hud.north}rad)`;
+        const c = d.hud.card, key = c ? `${c.id}|${c.kind}` : "";
+        if (key !== said) { said = key; setMoment(c ? { id: c.id, name: c.name, kind: c.kind } : null); }
         const l = label.current, at = d.hud.label, r = root.current?.getBoundingClientRect(), b = box.current?.getBoundingClientRect();
         if (l) { if (at && r && b) { l.style.display = "block"; l.style.left = `${Math.max(60, Math.min(b.width - 60, at.x - (b.left - r.left)))}px`; l.style.top = `${Math.max(26, at.y - (b.top - r.top))}px`; } else l.style.display = "none"; }
       });
@@ -160,6 +182,14 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, overlay, onFrame, mode === "flat"]);
   useEffect(() => { dio.current?.select(sel); }, [sel, mode]);
+  // the flat map (a weak phone) has no model to rise: it says so in words, once
+  useEffect(() => {
+    if (mode !== "flat" || !(toShow.fresh.length || toShow.gone.length)) return;
+    const t = window.setTimeout(() => { setSunk(true); shownRef.current?.(toShow); }, 2600);
+    return () => window.clearTimeout(t);
+  }, [mode, toShow]);
+  const listed = data.places.filter((p) => !p.gone);
+  const flatNews = mode === "flat" && !sunk ? [...data.places.filter((p) => p.gone).map((p) => `Gone: ${p.name}`), ...data.places.filter((p) => p.fresh && !p.gone).map((p) => `New: ${p.name}`)] : [];
 
   // ── the flat map: the same paint, north up, fitted into the box ──
   const flat = mode === "flat";
@@ -220,7 +250,7 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
     if (d && tp && tp.moved < 9 && performance.now() - tp.t < 450) { const q = local(e); setSel(d.pick(q.x, q.y)); }
   };
 
-  const picked = data.places.find((p) => p.id === sel) ?? null;
+  const picked = listed.find((p) => p.id === sel) ?? null;
   const destId = now?.dest ?? null;
   const car = now && dim && flat ? at(now.x, now.z) : null;
   const far = picked ? data.distTo?.(picked.id) ?? null : null;
@@ -238,11 +268,11 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
       <div ref={box} data-map-box onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={(e) => dio.current?.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12)}
         style={{ position: "relative", flex: 1, minHeight: 0, margin: flat ? "0 10px" : 0, borderRadius: flat ? 16 : 0, overflow: "hidden", background: flat ? "#0d120c" : "transparent", touchAction: "none" }}>
         {flat && <canvas ref={ref} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />}
-        {flat && dim && data.places.map((p) => {
+        {flat && dim && listed.map((p) => {
           const [X, Y] = at(p.x, p.z);
           return (
             <button key={p.id} data-map-place={p.id} onClick={() => setSel(p.id)} aria-label={p.name}
-              style={{ position: "absolute", left: X - 22, top: Y - 22, width: 44, height: 44, padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "grid", placeItems: "center", zIndex: sel === p.id ? 2 : 1 }}>
+              style={{ position: "absolute", left: X - 22, top: Y - 22, width: 44, height: 44, padding: 0, border: "none", background: "transparent", cursor: "pointer", display: "grid", placeItems: "center", zIndex: sel === p.id ? 2 : 1, borderRadius: 22, boxShadow: p.temp ? "0 0 0 3px rgba(251,146,60,.85)" : "none" }}>
               <PlaceIcon p={p} size={sel === p.id ? 32 : 28} dest={destId === p.id} picked={sel === p.id} />
             </button>
           );
@@ -270,14 +300,28 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
             {picked.name}{!picked.built && <span style={{ color: "#facc15", fontWeight: 800 }}> · not built yet</span>}
           </div>
         )}
+        {/* a place that is new, or one whose mission is over: its name while the model rises or sinks */}
+        {(moment || flatNews.length > 0) && (
+          <div data-map-moment={moment?.kind ?? "flat"} style={{ position: "absolute", left: 0, right: 0, top: 58, display: "grid", placeItems: "center", pointerEvents: "none" }}>
+            <div style={{ padding: "9px 16px 10px", borderRadius: 14, background: "rgba(8,10,16,.92)", borderTop: `3px solid ${moment?.kind === "gone" ? "#94a3b8" : "#fde047"}`, boxShadow: "0 10px 30px rgba(0,0,0,.5)", textAlign: "center", maxWidth: "84%" }}>
+              {moment ? (
+                <>
+                  <div style={{ fontSize: 10.5, fontWeight: 900, letterSpacing: 1.6, textTransform: "uppercase", color: moment.kind === "gone" ? "#cbd5e1" : "#fde047" }}>{moment.kind === "gone" ? "Gone from the map" : data.places.find((p) => p.id === moment.id)?.temp ? "On the map for now" : "Opened for good"}</div>
+                  <div style={{ fontSize: 19, fontWeight: 900, marginTop: 2 }}>{moment.kind === "gone" ? moment.name : `New: ${moment.name}`}</div>
+                  {moment.kind === "new" && data.places.find((p) => p.id === moment.id)?.temp && <div style={{ fontSize: 12, fontWeight: 800, color: "#fdba74", marginTop: 2 }}>{data.places.find((p) => p.id === moment.id)!.temp!.by}</div>}
+                </>
+              ) : flatNews.map((l) => <div key={l} style={{ fontSize: 15, fontWeight: 900 }}>{l}</div>)}
+            </div>
+          </div>
+        )}
         <div data-map-credit style={{ position: "absolute", right: 10, bottom: 6, fontSize: 10, fontWeight: 700, color: "rgba(248,250,252,.85)", textShadow: "0 1px 3px rgba(0,0,0,.8)", pointerEvents: "none" }}>Streets {data.credit}</div>
       </div>
       <div style={{ background: three ? "rgba(6,9,12,.8)" : "none", flexShrink: 0 }}>
         {/* every place as a row too: easier than a small model under a thumb */}
         <div style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px 10px 0" }}>
-          {data.places.map((p) => (
+          {listed.map((p) => (
             <button key={p.id} data-map-row={p.id} onClick={() => setSel(p.id)} style={{ flexShrink: 0, height: 36, padding: "0 11px 0 7px", borderRadius: 18, border: sel === p.id ? "2px solid #fff" : "1px solid rgba(255,255,255,.22)", background: destId === p.id ? "#fde047" : "rgba(8,10,16,.78)", color: destId === p.id ? "#111" : p.built ? "#f8fafc" : "#aeb7c4", fontWeight: 800, fontSize: 12.5, cursor: "pointer", display: "flex", alignItems: "center", gap: 7 }}>
-              <PlaceIcon p={p} size={22} />{p.name}
+              <PlaceIcon p={p} size={22} />{p.name}{p.temp ? <span style={{ color: destId === p.id ? "#7c2d12" : "#fdba74", fontWeight: 900 }}>· {p.temp.left}</span> : null}
             </button>
           ))}
         </div>
@@ -288,9 +332,15 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay }: {
                 <div style={{ fontSize: 15.5, fontWeight: 900 }}>{picked.name}{picked.wanted ? " ★" : ""}</div>
                 {far != null && <div data-map-far style={{ fontSize: 12.5, fontWeight: 800, color: "#fde047", whiteSpace: "nowrap" }}>{far < 8 ? "You are here" : `${Math.max(10, Math.round(far / 10) * 10)} m by road`}</div>}
               </div>
+              {picked.temp && (
+                <div data-map-deadline style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 5, padding: "5px 9px", borderRadius: 9, background: "rgba(251,146,60,.16)", border: "1px solid rgba(251,146,60,.55)", color: "#fed7aa", fontSize: 12.5, fontWeight: 900 }}>
+                  <svg width="15" height="15" viewBox="-8 -8 16 16" style={{ flexShrink: 0 }}><circle r="6.4" fill="none" stroke="#fb923c" strokeWidth="1.8" /><path d="M0 -3.8 V0 L2.8 1.6" fill="none" stroke="#fb923c" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                  <span>{picked.temp.by}</span><span style={{ marginLeft: "auto", color: "#fb923c", whiteSpace: "nowrap" }}>{picked.temp.left}</span>
+                </div>
+              )}
               {(picked.wanted || picked.unlocked || !picked.built) && (
                 <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 0.8, textTransform: "uppercase", marginTop: 3, color: picked.wanted ? "#fde047" : !picked.built ? "#facc15" : "#34d399" }}>
-                  {[picked.wanted ? "A story is waiting here" : picked.unlocked ? "Opened by a story" : "", !picked.built && !/^not built yet/i.test(picked.line) ? "Not built yet" : ""].filter(Boolean).join(" · ") || "Not built yet"}
+                  {[picked.wanted ? "A story is waiting here" : picked.unlocked ? "Opened by a story" : "", picked.temp ? "Here for now" : "", !picked.built && !/^not built yet/i.test(picked.line) ? "Not built yet" : ""].filter(Boolean).join(" · ") || "Not built yet"}
                 </div>
               )}
               <div style={{ fontSize: 12.5, lineHeight: 1.35, color: "#cbd5e1", marginTop: 3 }}>{picked.line}</div>

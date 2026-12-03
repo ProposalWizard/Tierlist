@@ -542,6 +542,7 @@ export const ASSET_VERSIONS: Record<string, string> = {
   "/star/star-pass/reward-trophy-wall.webp": "1b8beb04",
   "/star/star-pass/reward-two_step.webp": "39f51cef",
   "/star/star-pass/star-badge.webp": "098bf0ea",
+  "/star/stories/index.json": "4fef1620",
   "/star/texture-packs/arcade.webp": "c7967b90",
   "/star/texture-packs/bright.webp": "05579763",
   "/star/texture-packs/broadcast.webp": "1a44c952",

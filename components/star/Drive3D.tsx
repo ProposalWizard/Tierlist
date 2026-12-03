@@ -35,11 +35,17 @@ export interface Drive3DProps {
   /** `arrive` (free driving): the place you got out at. */
   onDone?: (r: { skipped: boolean; fork: ForkChoice | null; memories: CallMemory[]; handover: boolean; effects: DriveEffect[]; arrive?: MapPlaceId }) => void;
   onMemory?: (m: CallMemory) => void;
+  /** Free driving: the full map has shown the new places rising and the ended ones sinking (their keys). */
+  onPlacesShown?: (r: { fresh: MapPlaceId[]; gone: MapPlaceId[] }) => void;
+  /** Open the full map as soon as the drive is ready (the story test page's "on the map" preview). */
+  openMap?: boolean;
+  /** The full map opens with this place picked (the story test page's "on the map" preview). */
+  mapSelect?: MapPlaceId;
 }
 
 const TAP_MS = 230;
 
-export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DProps) {
+export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect }: Drive3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<DriveController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -47,9 +53,9 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
   const [done, setDone] = useState<string | null>(null);
   const optsRef = useRef(options);
   optsRef.current = options;
-  const cbRef = useRef({ onDone, onMemory });
-  cbRef.current = { onDone, onMemory };
-  const key = `${options.car}|${options.leg}|${options.quality ?? ""}|${options.mode}|${options.call ?? ""}|${options.seed ?? ""}|${options.event ?? ""}|${options.free ? `free-${options.free.start}` : ""}`;
+  const cbRef = useRef({ onDone, onMemory, onPlacesShown, openMap });
+  cbRef.current = { onDone, onMemory, onPlacesShown, openMap };
+  const key = `${options.car}|${options.leg}|${options.quality ?? ""}|${options.mode}|${options.call ?? ""}|${options.seed ?? ""}|${options.event ?? ""}|${options.free ? `free-${options.free.start}-${(options.free.places ?? []).map((p) => `${p.key ?? (typeof p.def === "string" ? p.def : p.def.id)}${p.gone ? "x" : ""}`).join(",")}` : ""}`;
   const free = !!options.free;
   const [mapData, setMapData] = useState<DriveMapData | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
@@ -92,7 +98,10 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
       }, { ...optsRef.current, quality: build > 0 ? "low" : optsRef.current.quality, isDead: () => gone }))
       .then((c) => {
         if (gone) { c.dispose(); return; }
-        ctrl.current = c; setState("ready"); setMapData(c.map());
+        ctrl.current = c; setState("ready");
+        const md = c.map(); setMapData(md);
+        // a place is new on the map, or a mission is over: the full map opens by itself to show it (once)
+        if (md && (cbRef.current.openMap || md.places.some((p) => p.fresh || p.gone))) window.setTimeout(() => { if (!gone) { c.drive(0, 0); setMapOpen(true); } }, 700);
         // the drive in hands over to the compound: fetch its code while you drive, so its loading screen is short
         if (optsRef.current.leg === "in" && !optsRef.current.free) window.setTimeout(() => { void import("@/lib/star/world3d/testScene"); void import("@/lib/star/world3d/compoundPlace"); }, 4000);
       })
@@ -227,6 +236,7 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
             {ui.free.dest
               ? <span data-drive-dest style={pill("#fde047", "#111")}>{ui.free.noWay ? `No road to ${ui.free.destName}` : ui.free.distM ? `${ui.free.destName} · ${ui.free.distM} m` : `${ui.free.destName} · you are here`}</span>
               : <span data-drive-dest style={pill("rgba(8,10,16,.6)", "#e2e8f0")}>Tap the map to pick a place</span>}
+            {ui.free.dest && ui.free.destLeft && <span data-drive-deadline style={pill("#7c2d12", "#fed7aa")}>⏱ {ui.free.destLeft}</span>}
           </div>
           {ui.t < 7 && !ui.free.at && !call && !thumb && !mapOpen && (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", color: "rgba(255,255,255,.92)", fontSize: 12.5, fontWeight: 800, textShadow: "0 1px 6px rgba(0,0,0,.7)", pointerEvents: "none" }}>
@@ -237,13 +247,14 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
           {ui.free.at && !mapOpen && !(call && (call.state === "ringing" || call.state === "answered")) && ui.fade < 0.05 && (
             <div data-drive-bay={ui.free.at} data-bubble-clear onPointerDown={(e) => e.stopPropagation()} style={{ position: "absolute", left: 12, right: 12, bottom: 18, maxWidth: 420, margin: "0 auto", padding: "12px 14px", borderRadius: 16, background: "rgba(8,10,16,.92)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}>
               <div style={{ fontSize: 16, fontWeight: 900 }}>{ui.free.atName}</div>
+              {ui.free.atBy && <div data-drive-bay-deadline style={{ fontSize: 12, fontWeight: 900, color: "#fdba74", marginTop: 3 }}>⏱ {ui.free.atBy}</div>}
               <div style={{ fontSize: 13, lineHeight: 1.35, marginTop: 4, color: "#cbd5e1" }}>{ui.free.atLine}</div>
               {ui.free.atBuilt
                 ? <button data-drive-getout onClick={() => ctrl.current?.getOut()} style={{ ...btn(true), width: "100%", marginTop: 10 }}>Get out here</button>
                 : <div data-drive-notbuilt style={{ fontSize: 12, fontWeight: 900, color: "#facc15", marginTop: 8, letterSpacing: 1, textTransform: "uppercase" }}>Not built yet</div>}
             </div>
           )}
-          {mapOpen && mapData && <FullMap data={mapData} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} />}
+          {mapOpen && mapData && <FullMap data={mapData} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} onShown={(r) => cbRef.current.onPlacesShown?.(r)} select={mapSelect} />}
         </>
       )}
       {state === "ready" && ui && !clean && (
@@ -272,7 +283,7 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
           )}
 
           {/* the call on the dash */}
-          {call && (call.state === "ringing" || call.state === "answered") && (
+          {call && (call.state === "ringing" || call.state === "answered") && !mapOpen && (
             <div data-drive-call data-bubble-clear style={{ position: "absolute", left: 12, right: 12, bottom: 18, maxWidth: 420, margin: "0 auto", padding: "12px 14px", borderRadius: 16, background: "rgba(8,10,16,.92)", color: "#f8fafc", borderTop: "3px solid #22c55e", boxShadow: "0 10px 30px rgba(0,0,0,.45)" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div style={{ width: 38, height: 38, borderRadius: 19, background: "#16a34a", display: "grid", placeItems: "center", fontWeight: 900, fontSize: 18 }}>{call.caller[0]}</div>
