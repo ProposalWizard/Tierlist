@@ -23,7 +23,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { DriveMapData, DrivePose } from "@/lib/star/drive3d/scene";
 import type { MapPlace, MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
-import { paintMap, drawBadge, drawPlaceIcon } from "@/lib/star/drive3d/mapPaint";
+import { paintMap, drawBadge, drawUnknownBadge, eraseFogCell, fogLayer } from "@/lib/star/drive3d/mapPaint";
+import { cellMid, FOG_CELL, toldByStory, type Fog } from "@/lib/star/towns/fog";
+import type { TownListItem } from "@/lib/star/towns/towns";
+
+/** Is a place known on this town's map (towns): passed, always known, or a story told you where it is. */
+export const placeKnown = (fog: Fog, p: MapPlace) => fog.known(p.id) || toldByStory(p);
 import { drawFootMarks, drawYou } from "@/lib/star/drive3d/footMarks";
 import type { MapDiorama } from "@/lib/star/drive3d/map3d";
 
@@ -32,9 +37,17 @@ type OnFrame = (f: () => void) => () => void;
 /** The ground beyond the painted map. */
 const LAND = "#3d7436";
 
-export function MiniMap({ data, pose, onFrame, onOpen, size = 124 }: { data: DriveMapData; pose: () => DrivePose | null; /** the drive's own frames (components/star/Drive3D.tsx): the map redraws on them */ onFrame: OnFrame; onOpen: () => void; size?: number }) {
+/** TOWNS (3 Dec 2026): the fog of this town, and the squares and places just found (the reveal plays on them). */
+export interface FogFeed { fog: Fog; reveals: { i: number; t0: number }[]; finds: { id: MapPlaceId; t0: number }[] }
+
+/** How long a square's reveal takes on the mini-map (ms). */
+const REVEAL_MS = 700;
+
+export function MiniMap({ data, pose, onFrame, onOpen, size = 124, fog }: { data: DriveMapData; pose: () => DrivePose | null; /** the drive's own frames (components/star/Drive3D.tsx): the map redraws on them */ onFrame: OnFrame; onOpen: () => void; size?: number; fog?: FogFeed | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const baked = useMemo(() => paintMap(data, { s: 1.5 }), [data]);
+  // the fog's own layer: cut further as you pass (the reveal)
+  const layer = useMemo(() => (fog ? fogLayer(data, baked, fog.fog) : null), [data, baked, fog]);
   useEffect(() => {
     const cv = ref.current; if (!cv) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -58,6 +71,26 @@ export function MiniMap({ data, pose, onFrame, onOpen, size = 124 }: { data: Dri
       g.translate(R, R); g.rotate(p.yaw); g.scale(k / baked.s, k / baked.s);
       g.translate(-(baked.x1 - p.x) * baked.s, -(baked.z1 - p.z) * baked.s);
       g.drawImage(baked.cv, 0, 0);
+      if (layer && fog) {
+        // the reveal: each square just seen opens out of the fog as a soft circle, with a bright ring going out
+        const lg = layer.getContext("2d")!;
+        const rings: [number, number, number][] = [];
+        fog.reveals.splice(0, fog.reveals.length, ...fog.reveals.filter((r) => {
+          const q = Math.min(1, (now - r.t0) / REVEAL_MS), e = 1 - Math.pow(1 - q, 3);
+          eraseFogCell(lg, baked, r.i, e);
+          if (q < 1) { const [mx, mz] = cellMid(r.i); rings.push([(baked.x1 - mx) * baked.s, (baked.z1 - mz) * baked.s, q]); }
+          return q < 1;
+        }));
+        g.drawImage(layer, 0, 0);
+        // one ring per patch, not per square (they come in a band)
+        const shown: [number, number][] = [];
+        for (const [x, y, q] of rings) {
+          if (shown.some(([a, b]) => Math.hypot(a - x, b - y) < FOG_CELL * 2.2 * baked.s)) continue;
+          shown.push([x, y]);
+          g.beginPath(); g.arc(x, y, FOG_CELL * baked.s * (0.4 + q * 1.3), 0, Math.PI * 2);
+          g.lineWidth = (2.2 * baked.s) / k; g.strokeStyle = `rgba(255,248,200,${(1 - q) * 0.8})`; g.stroke();
+        }
+      }
       if (p.route) {
         g.lineCap = "round"; g.lineJoin = "round";
         const path = () => { g.beginPath(); for (let i = 0; i + 1 < p.route!.length; i += 2) { const X = (baked.x1 - p.route![i]) * baked.s, Y = (baked.z1 - p.route![i + 1]) * baked.s; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); } g.stroke(); };
@@ -79,6 +112,10 @@ export function MiniMap({ data, pose, onFrame, onOpen, size = 124 }: { data: Dri
         if (d < 13 && !isDest) continue; // you are parked on it: the arrow is enough
         // a temporary place (a mission): an amber ring pulsing out from it
         if (pl.temp) { const f = (now / 1300) % 1; g.beginPath(); g.arc(R + X, R + Y, 10 + f * 9, 0, Math.PI * 2); g.lineWidth = 2.4; g.strokeStyle = `rgba(251,146,60,${(1 - f) * 0.95})`; g.stroke(); }
+        // towns: a place you have not been past is a grey "?"; one just found flashes as its picture comes in
+        if (fog && !isDest && !placeKnown(fog.fog, pl)) { drawUnknownBadge(g, R + X, R + Y, far ? 7 : 8.5); continue; }
+        const found = fog?.finds.find((f) => f.id === pl.id);
+        if (found) { const q = Math.min(1, (now - found.t0) / 900); if (q < 1) { g.beginPath(); g.arc(R + X, R + Y, 9 + q * 14, 0, Math.PI * 2); g.lineWidth = 3; g.strokeStyle = `rgba(255,248,200,${1 - q})`; g.stroke(); } }
         drawBadge(g, pl, R + X, R + Y, isDest ? 10 : far ? 7.5 : 9, { dest: isDest, far });
       }
       // north: a red notch on the rim (it never hides a place)
@@ -93,7 +130,7 @@ export function MiniMap({ data, pose, onFrame, onOpen, size = 124 }: { data: Dri
     };
     draw();
     return onFrame(draw);
-  }, [baked, data, pose, size, onFrame]);
+  }, [baked, data, pose, size, onFrame, fog, layer]);
   return (
     <button data-drive-minimap aria-label="Open the map" onPointerDown={(e) => e.stopPropagation()} onClick={onOpen}
       style={{ width: size, height: size, padding: 0, border: "none", borderRadius: "50%", background: "transparent", boxShadow: "0 5px 18px rgba(0,0,0,.5)", cursor: "pointer", display: "block" }}>
@@ -110,14 +147,20 @@ function PlaceIcon({ p, size, dest, picked }: { p: MapPlace; size: number; dest?
     const dpr = Math.min(3, window.devicePixelRatio || 1), box = size + 8;
     cv.width = cv.height = box * dpr;
     const g = cv.getContext("2d")!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, box, box);
-    drawBadge(g, p, box / 2, box / 2, size / 2, { dest, picked });
+    if (p.unknown) drawUnknownBadge(g, box / 2, box / 2, size / 2); else drawBadge(g, p, box / 2, box / 2, size / 2, { dest, picked });
   }, [p, size, dest, picked]);
   return <canvas ref={ref} style={{ width: size + 8, height: size + 8, margin: -4, display: "block", flexShrink: 0, pointerEvents: "none" }} />;
 }
 
-export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, select }: {
+export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, select, towns, onTown, townName }: {
   /** Open with this place picked (its card up). */
   select?: MapPlaceId;
+  /** TOWNS (3 Dec 2026): every town you have lived in, the one you are in first. With `onTown`, the "Towns" button. */
+  towns?: (TownListItem & { here?: boolean; waiting?: number; built?: number })[];
+  /** A town was picked from the list (the trip there is the caller's). */
+  onTown?: (id: string) => void;
+  /** The name of the town this map is of (shown under "Map"). */
+  townName?: string;
   data: DriveMapData; pose: () => DrivePose | null; onGo: (id: MapPlaceId | null) => void; onClose: () => void;
   /** The new places have been shown rising and the ended ones sinking (their keys): they need not be shown again. */
   onShown?: (r: { fresh: MapPlaceId[]; gone: MapPlaceId[] }) => void;
@@ -133,6 +176,7 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, 
   const dio = useRef<MapDiorama | null>(null);
   const [dim, setDim] = useState<{ w: number; h: number } | null>(null);
   const [sel, setSel] = useState<MapPlaceId | null>(select ?? null);
+  const [townsOpen, setTownsOpen] = useState(false);
   const [now, setNow] = useState<DrivePose | null>(() => pose());
   /** "3d": the model is up · "flat": the painted map · "wait": the model is being made */
   /** The place being shown rising ("new") or sinking ("gone"), for the name card. */
@@ -194,7 +238,7 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, 
 
   // ── the flat map: the same paint, north up, fitted into the box ──
   const flat = mode === "flat";
-  const baked = useMemo(() => (flat ? paintMap(data, { s: 2.4 }) : null), [data, flat]);
+  const baked = useMemo(() => (flat ? paintMap(data, { s: 2.4, fog: data.fog }) : null), [data, flat]);
   const fit = dim && baked ? Math.min(dim.w / baked.w, dim.h / baked.h) : 0;
   const ox = dim && baked ? (dim.w - baked.w * fit) / 2 : 0, oy = dim && baked ? (dim.h - baked.h * fit) / 2 : 0;
   const at = (x: number, z: number): [number, number] => (baked ? [ox + (baked.x1 - x) * baked.s * fit, oy + (baked.z1 - z) * baked.s * fit] : [0, 0]);
@@ -261,11 +305,35 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, 
     <div ref={root} data-drive-fullmap={mode} onPointerDown={(e) => e.stopPropagation()} style={{ position: "absolute", inset: 0, zIndex: 5, background: three ? (mode === "wait" ? "#0b1110" : "transparent") : "#0d120c", display: "flex", flexDirection: "column", color: "#f8fafc", fontFamily: "system-ui, sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px 8px", background: three ? "linear-gradient(rgba(6,9,12,.75), rgba(6,9,12,0))" : "none" }}>
         <div>
-          <div style={{ fontSize: 17, fontWeight: 900, letterSpacing: 0.3 }}>Map</div>
+          <div style={{ fontSize: 17, fontWeight: 900, letterSpacing: 0.3 }}>{townName ? `Map · ${townName}` : "Map"}</div>
           {three && <div style={{ fontSize: 11, fontWeight: 700, color: "rgba(226,232,240,.75)", marginTop: 1 }}>Drag to turn · pinch to zoom · tap a place</div>}
         </div>
-        <button data-drive-map-close onClick={onClose} aria-label="Close the map" style={{ ...round, width: 38, height: 38, fontSize: 18 }}>✕</button>
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          {towns && onTown && towns.length > 0 && (
+            <button data-map-towns onClick={() => setTownsOpen((o) => !o)} style={{ height: 38, padding: "0 13px", borderRadius: 19, border: townsOpen ? "2px solid #fde047" : "1px solid rgba(255,255,255,.22)", background: "rgba(8,10,16,.72)", color: "#fff", fontWeight: 900, fontSize: 13, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+              <svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M-7 6 V-1 L-3 -4 L1 -1 V6 Z M1 6 V-5 L4 -7 L7 -5 V6 Z" fill="#fde047" /></svg>Towns{towns.length > 1 ? ` · ${towns.length}` : ""}
+            </button>
+          )}
+          <button data-drive-map-close onClick={onClose} aria-label="Close the map" style={{ ...round, width: 38, height: 38, fontSize: 18 }}>✕</button>
+        </div>
       </div>
+      {/* TOWNS: the one you are in first, then the old ones with the club and the years */}
+      {townsOpen && towns && onTown && (
+        <div data-map-towns-list onPointerDown={(e) => e.stopPropagation()} style={{ position: "absolute", top: 60, left: 10, right: 10, zIndex: 8, maxWidth: 440, margin: "0 auto", borderRadius: 16, background: "rgba(8,10,16,.96)", border: "1px solid rgba(255,255,255,.14)", boxShadow: "0 16px 40px rgba(0,0,0,.6)", padding: "10px 10px 8px" }}>
+          <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 1.4, textTransform: "uppercase", color: "#94a3b8", padding: "2px 6px 8px" }}>Your towns</div>
+          {towns.map((t) => (
+            <button key={t.id} data-map-town={t.id} disabled={!!t.here} onClick={() => { setTownsOpen(false); onTown(t.id); }}
+              style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, textAlign: "left", padding: "10px 10px", marginBottom: 6, borderRadius: 12, border: t.here ? "2px solid #fde047" : "1px solid rgba(255,255,255,.12)", background: t.here ? "rgba(253,224,71,.08)" : "rgba(255,255,255,.04)", color: "#f8fafc", cursor: t.here ? "default" : "pointer" }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 15.5, fontWeight: 900 }}>{t.name}{t.current ? <span style={{ fontSize: 11, fontWeight: 900, color: "#0b0d12", background: "#fde047", borderRadius: 6, padding: "1px 6px", marginLeft: 7, verticalAlign: 2 }}>HOME</span> : null}</div>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#cbd5e1", marginTop: 2 }}>{t.club} · {t.years}{t.built ? ` · ${t.built} place${t.built === 1 ? "" : "s"} you built` : ""}</div>
+                {t.waiting ? <div style={{ fontSize: 12, fontWeight: 900, color: "#fdba74", marginTop: 2 }}>★ A story is waiting here</div> : null}
+              </div>
+              <div style={{ fontSize: 12.5, fontWeight: 900, color: t.here ? "#fde047" : "#f8fafc", whiteSpace: "nowrap" }}>{t.here ? "You are here" : t.current ? "Go home ›" : "Visit ›"}</div>
+            </button>
+          ))}
+        </div>
+      )}
       <div ref={box} data-map-box onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={(e) => dio.current?.zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12)}
         style={{ position: "relative", flex: 1, minHeight: 0, margin: flat ? "0 10px" : 0, borderRadius: flat ? 16 : 0, overflow: "hidden", background: flat ? "#0d120c" : "transparent", touchAction: "none" }}>
         {flat && <canvas ref={ref} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />}
@@ -298,7 +366,7 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, 
         {/* the picked place's name, over its model */}
         {mode === "3d" && picked && (
           <div ref={label} data-map-label style={{ position: "absolute", display: "none", transform: "translate(-50%, -100%)", padding: "4px 9px", borderRadius: 9, background: "rgba(8,10,16,.9)", border: `1.5px solid ${picked.built ? picked.colour : "#94a3b8"}`, fontSize: 12.5, fontWeight: 900, whiteSpace: "nowrap", pointerEvents: "none" }}>
-            {picked.name}{!picked.built && <span style={{ color: "#facc15", fontWeight: 800 }}> · not built yet</span>}
+            {picked.unknown ? "?" : picked.name}{!picked.built && !picked.unknown && <span style={{ color: "#facc15", fontWeight: 800 }}> · not built yet</span>}
           </div>
         )}
         {/* a place that is new, or one whose mission is over: its name while the model rises or sinks */}
@@ -322,12 +390,17 @@ export function FullMap({ data, pose, onGo, onClose, onFrame, overlay, onShown, 
         <div style={{ display: "flex", gap: 6, overflowX: "auto", padding: "8px 10px 0" }}>
           {listed.map((p) => (
             <button key={p.id} data-map-row={p.id} onClick={() => setSel(p.id)} style={{ flexShrink: 0, height: 36, padding: "0 11px 0 7px", borderRadius: 18, border: sel === p.id ? "2px solid #fff" : "1px solid rgba(255,255,255,.22)", background: destId === p.id ? "#fde047" : "rgba(8,10,16,.78)", color: destId === p.id ? "#111" : p.built ? "#f8fafc" : "#aeb7c4", fontWeight: 800, fontSize: 12.5, cursor: "pointer", display: "flex", alignItems: "center", gap: 7 }}>
-              <PlaceIcon p={p} size={22} />{p.name}{p.temp ? <span style={{ color: destId === p.id ? "#7c2d12" : "#fdba74", fontWeight: 900 }}>· {p.temp.left}</span> : null}
+              <PlaceIcon p={p} size={22} />{p.unknown ? "Not found yet" : p.name}{p.temp ? <span style={{ color: destId === p.id ? "#7c2d12" : "#fdba74", fontWeight: 900 }}>· {p.temp.left}</span> : null}
             </button>
           ))}
         </div>
         <div style={{ padding: "8px 12px 14px", minHeight: 92 }}>
-          {picked ? (
+          {picked?.unknown ? (
+            <div data-map-card data-map-unknown style={{ padding: "10px 12px", borderRadius: 14, background: "rgba(8,10,16,.92)", borderTop: "3px solid #94a3b8" }}>
+              <div style={{ fontSize: 15.5, fontWeight: 900 }}>Somewhere you have not been</div>
+              <div style={{ fontSize: 12.5, lineHeight: 1.35, color: "#cbd5e1", marginTop: 3 }}>Drive, walk or ride past it to find out what is here.</div>
+            </div>
+          ) : picked ? (
             <div data-map-card style={{ padding: "10px 12px", borderRadius: 14, background: "rgba(8,10,16,.92)", borderTop: `3px solid ${picked.built ? picked.colour : "#94a3b8"}` }}>
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
                 <div style={{ fontSize: 15.5, fontWeight: 900 }}>{picked.name}{picked.wanted ? " ★" : ""}</div>

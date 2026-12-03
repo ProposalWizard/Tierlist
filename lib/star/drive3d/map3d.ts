@@ -21,7 +21,7 @@
 import type { DriveMapData, DrivePose } from "./scene";
 import { modelUnit, siteModels, type MapPlace, type MapPlaceId } from "./mapPlaces";
 import type { PlaceModelId } from "./placeDefs";
-import { paintMap, drawBadge, MAP_PAD_M } from "./mapPaint";
+import { paintMap, drawBadge, drawUnknownBadge, MAP_PAD_M } from "./mapPaint";
 
 export interface MapDiorama {
   /** Draw one frame (the drive's loop calls it). */
@@ -46,7 +46,9 @@ export interface MapDiorama {
   hud: { north: number; label: { x: number; y: number } | null; open: number; card: { id: MapPlaceId; name: string; kind: "new" | "gone"; k: number } | null };
   /** For stills: hold the opening at `open`, the view at yaw / pitch (radians) / zoom, with no sway; `seq` holds
    *  a place's rise or sink at `t` seconds into it (0 to SEQ_S). */
-  hold: { open?: number; yaw?: number; pitch?: number; zoom?: number; seq?: { id: MapPlaceId; kind: "rise" | "sink"; t: number } } | null;
+  hold: { open?: number; yaw?: number; pitch?: number; zoom?: number; seq?: { id: MapPlaceId; kind: "rise" | "sink"; t: number };
+    /** MOVING DAY (towns, 3 Dec 2026): 0 = here, 1 = the board has tilted away, edge on, its pieces sunk. */
+    away?: number } | null;
   dispose: () => void;
 }
 
@@ -95,7 +97,7 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
 
   // ── the board ──
   const longM = Math.max(data.bounds[2] - data.bounds[0], data.bounds[3] - data.bounds[1]) + 56;
-  const painted = paintMap({ ...data, bldg: bldgLeft }, { s: Math.min(3.2, 1536 / longM), blocks: false, border: true });
+  const painted = paintMap({ ...data, bldg: bldgLeft }, { s: Math.min(3.2, 1536 / longM), blocks: false, border: true, fog: data.fog });
   const { x0, z0, x1, z1 } = painted;
   const BW = x1 - x0, BD = z1 - z0, long = Math.max(BW, BD);
   const cx0 = (x0 + x1) / 2, cz0 = (z0 + z1) / 2;
@@ -178,10 +180,14 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
 
   // ── the ordinary buildings and the trees: one mesh ──
   {
-    const bin = new Bin();
+    const seenBin = new Bin(), fogBin = new Bin(); fogBin.grey = true;
+    const fog = data.fog;
+    let bin = seenBin;
     bldgLeft.forEach((b, i) => {
       const R = b.ring, n = R.length / 2;
       const [mx, mz] = midOf(R);
+      // towns: a house in a part of town you have not been to stands grey and see-through
+      bin = fog && !fog.seen(mx, mz) ? fogBin : seenBin;
       // its long side sets which way it faces
       let best = 0, ang = 0;
       for (let k = 0; k < n; k++) { const dx = R[((k + 1) % n) * 2] - R[k * 2], dz = R[((k + 1) % n) * 2 + 1] - R[k * 2 + 1], L = Math.hypot(dx, dz); if (L > best) { best = L; ang = Math.atan2(-dz, dx); } }
@@ -200,10 +206,12 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
     const tr = data.trees ?? [], step = Math.max(1, Math.ceil(tr.length / 2 / 520));
     for (let i = 0; i + 1 < tr.length; i += 2 * step) {
       if (nearPlace(tr[i], tr[i + 1], U * 0.6)) continue;
+      if (fog && !fog.seen(tr[i], tr[i + 1])) continue;
       const k = ((i * 7919) % 13) / 13, r = 2.6 + k * 1.6;
-      bin.cyl(tr[i], 0, tr[i + 1], 0, r, (6 + k * 5) * VEX, 5, k < 0.5 ? "#2f7a3c" : "#3f8f45", i);
+      seenBin.cyl(tr[i], 0, tr[i + 1], 0, r, (6 + k * 5) * VEX, 5, k < 0.5 ? "#2f7a3c" : "#3f8f45", i);
     }
-    if (bin.p.length) raised.add(new T.Mesh(bin.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
+    if (seenBin.p.length) raised.add(new T.Mesh(seenBin.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 })));
+    if (fogBin.p.length) raised.add(new T.Mesh(fogBin.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, transparent: true, opacity: 0.42, depthWrite: false })));
   }
 
   // ── the places: one small model each, built in a box 1 wide and scaled to U ──
@@ -221,7 +229,7 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
     for (const s of [-1, 1]) { b.box(0, 0.034, z + s * d * 0.47, w * 0.94, 0.004, 0.012, WHITE); b.box(s * w * 0.47, 0.034, z, 0.012, 0.004, d * 0.94, WHITE); goal(b, s * w * 0.46, z, d * 0.3); }
   };
   const tree = (b: Bin, x: number, z: number, s = 1) => { b.box(x, 0.03, z, 0.03 * s, 0.1 * s, 0.03 * s, "#6b4a30"); b.cyl(x, 0.1 * s, z, 0, 0.11 * s, 0.16 * s, 6, "#2f7a3c"); b.cyl(x, 0.2 * s, z, 0, 0.08 * s, 0.14 * s, 6, "#3f8f45"); };
-  const MODELS: Record<PlaceModelId, (b: Bin, accent: string) => number> = {
+  const MODELS: Record<PlaceModelId, (b: Bin, accent: string, trim?: string) => number> = {
     home: (b, ac) => {
       b.box(0, 0, 0, 1, 0.03, 1, G2);
       b.box(0, 0.03, -0.1, 0.62, 0.3, 0.46, "#f3e8d2");
@@ -233,10 +241,12 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
       tree(b, 0.38, 0.22, 0.9);
       return 0.62;
     },
-    compound: (b, ac) => {
+    compound: (b, ac, tr) => {
       pitch(b, 0.12, 1, 0.66);
       b.box(0, 0, -0.36, 1, 0.03, 0.28, "#9a9d9f");
       b.box(-0.1, 0.03, -0.38, 0.56, 0.17, 0.18, "#eee7d8"); b.box(-0.1, 0.2, -0.38, 0.6, 0.04, 0.22, ac);
+      // the club's trim under its band, and its flag by the door (towns: the training ground wears the club's kit)
+      if (tr) { b.box(-0.1, 0.17, -0.38, 0.6, 0.03, 0.225, tr); b.box(-0.44, 0.03, -0.24, 0.012, 0.34, 0.012, DARK); b.box(-0.4, 0.29, -0.24, 0.08, 0.06, 0.008, ac); b.box(-0.4, 0.27, -0.24, 0.08, 0.02, 0.01, tr); }
       b.box(0.34, 0.03, -0.38, 0.2, 0.11, 0.16, "#d9d2c4"); b.box(0.34, 0.14, -0.38, 0.22, 0.03, 0.18, DARK);
       for (let i = 0; i < 4; i++) b.cyl(-0.3 + i * 0.09, 0.034, 0.02 + (i % 2) * 0.07, 0, 0.022, 0.05, 6, "#ff7a1a");
       b.ball(0.12, 0.062, 0.2, 0.03, WHITE);
@@ -404,9 +414,11 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
   const BADGE_PX = 30;
   for (const p of data.places) {
     const s = spot.get(p.id)!;
-    const bin = new Bin(); bin.grey = !p.built;
-    const top1 = (MODELS[p.model] ?? MODELS.office)(bin, p.colour) * U;
-    const mesh = new T.Mesh(bin.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, transparent: !p.built, opacity: p.built ? 1 : 0.66 }));
+    // a place you have not found yet (towns: the fog) is a grey see-through model under a "?"
+    const ghost = !p.built || !!p.unknown;
+    const bin = new Bin(); bin.grey = ghost;
+    const top1 = (MODELS[p.model] ?? MODELS.office)(bin, p.accent?.main ?? p.colour, p.accent?.trim) * U;
+    const mesh = new T.Mesh(bin.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, transparent: ghost, opacity: p.unknown ? 0.5 : ghost ? 0.66 : 1 }));
     // a story's place is a smaller model than the five that are always there
     const small = p.temp || p.gone ? 0.86 : p.unlocked ? 0.74 : 1;
     const top = top1 * small;
@@ -417,11 +429,11 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
     group.add(mesh);
     // the badge over it: the same picture as on the mini-map
     const bc = document.createElement("canvas"); bc.width = bc.height = 96;
-    drawBadge(bc.getContext("2d")!, p, 48, 50, 33);
+    if (p.unknown) drawUnknownBadge(bc.getContext("2d")!, 48, 50, 33); else drawBadge(bc.getContext("2d")!, p, 48, 50, 33);
     const badge = new T.Sprite(new T.SpriteMaterial({ map: tex(bc), transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false, toneMapped: false }));
     badge.renderOrder = 20; badge.position.set(s.x, top + U * 0.42, s.z);
     // where you stop for it: a ring on the road, and a ring under the model when it is picked
-    const ring = new T.Mesh(new T.RingGeometry(U * 0.07, U * 0.12, 20), new T.MeshBasicMaterial({ color: p.built ? p.colour : "#aab1bb", toneMapped: false, side: T.DoubleSide }));
+    const ring = new T.Mesh(new T.RingGeometry(U * 0.07, U * 0.12, 20), new T.MeshBasicMaterial({ color: !ghost ? p.colour : "#aab1bb", toneMapped: false, side: T.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(p.x, 0.8, p.z); scene.add(ring);
     // a temporary place (a mission): an amber ring that pulses out from under its model
     let pulse: any = null;
@@ -583,8 +595,10 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
       hud.open = open;
       const o = ease(open);
       // the view: it tilts up from flat as it opens; left alone, it sways a little
-      const yaw = (h?.yaw ?? view.yaw + (idle > 1.5 ? Math.sin((idle - 1.5) * 0.45) * 0.07 * Math.min(1, (idle - 1.5) / 2) : 0)) + (1 - o) * -0.3;
-      const pitch = (h?.pitch ?? view.pitch) * o + (Math.PI / 2 - 0.02) * (1 - o);
+      // moving day: the old town's board turns and tips away from you, edge on, and its pieces sink into it
+      const aw = ease(h?.away ?? 0);
+      const yaw = (h?.yaw ?? view.yaw + (idle > 1.5 ? Math.sin((idle - 1.5) * 0.45) * 0.07 * Math.min(1, (idle - 1.5) / 2) : 0)) + (1 - o) * -0.3 + aw * 0.8;
+      const pitch = ((h?.pitch ?? view.pitch) * o + (Math.PI / 2 - 0.02) * (1 - o)) * (1 - aw) + 0.07 * aw;
       const zoom = h?.zoom ?? view.zoom;
       camera.aspect = W / H;
       const bx = box.w ? box.cx : W / 2, by = box.h ? box.cy : H / 2;
@@ -625,11 +639,11 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
           if (!seq.length) { const d = seqDone; seqDone = null; d?.(); }
         }
       }
-      aim(yaw, pitch, view.dist / (1 + focus * 1.15));
+      aim(yaw, pitch, (view.dist / (1 + focus * 1.15)) * (1 + aw * 1.7));
 
       // everything that stands up grows as it opens (a little spring at the end)
       const grow = open < 1 ? Math.max(0.02, o + Math.sin(o * Math.PI) * 0.12) : 1;
-      raised.scale.y = grow;
+      raised.scale.y = Math.max(0.004, grow * (1 - aw));
 
       const badgeS = (BADGE_PX / H) * 2 * Math.tan((camera.fov * Math.PI) / 360);
       for (const pc of pieces) {
@@ -643,7 +657,7 @@ export async function createMapDiorama(data: DriveMapData, pose: () => DrivePose
         pc.ring.visible = !pc.place.gone && pc.rise >= 1 && !pc.hidden;
         pc.badge.position.y = pc.top * up * (1 + (pc.lift / (U * 0.3)) * 0.14) + U * 0.42 + pc.lift;
         pc.badge.scale.setScalar(badgeS * (on ? 1.25 : 1));
-        pc.badge.material.opacity = o * (pc.hidden ? 0 : Math.min(1, Math.max(0, (pc.rise - 0.55) / 0.45)));
+        pc.badge.material.opacity = o * (1 - aw) * (pc.hidden ? 0 : Math.min(1, Math.max(0, (pc.rise - 0.55) / 0.45)));
         if (pc.pulse) { const f = (t * 0.75) % 1; pc.pulse.visible = pc.rise >= 1; pc.pulse.scale.setScalar(0.85 + f * 0.75); pc.pulse.material.opacity = (1 - f) * 0.85 * o; }
         pc.halo.material.opacity = (pc.lift / (U * 0.3)) * (0.55 + Math.sin(t * 4) * 0.2);
         pc.halo.material.color.set(pc.place.built ? pc.place.colour : "#cbd5e1");

@@ -15,7 +15,7 @@
  * or the arrows, C camera, M map. The mini-map is top right (components/star/DriveMap.tsx): tap it for the
  * full map and pick where to go. Stop in a place's ring on the road and "Get out" opens that place.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { DriveController, DriveSceneOptions, DriveUi } from "@/lib/star/drive3d/scene";
 import type { CallMemory } from "@/lib/star/drive3d/calls";
 import type { DriveEffect } from "@/lib/star/drive3d/events";
@@ -27,6 +27,11 @@ import { MiniMap, FullMap } from "./DriveMap";
 import DriveFootHud from "./DriveFootHud";
 import type { DriveMapData } from "@/lib/star/drive3d/scene";
 import type { MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
+import { makeFog, toldByStory, REVEAL_M, type FogRec } from "@/lib/star/towns/fog";
+import type { FogFeed } from "./DriveMap";
+import { placeKnown } from "./DriveMap";
+import { MovingDay, type TownCard } from "./TownMove";
+import type { AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
 
 export interface Drive3DProps {
   options: DriveSceneOptions;
@@ -42,11 +47,26 @@ export interface Drive3DProps {
   openMap?: boolean;
   /** The full map opens with this place picked (the story test page's "on the map" preview). */
   mapSelect?: MapPlaceId;
+  /**
+   * TOWNS (3 Dec 2026; lib/star/towns): what you have seen of this town. Absent: no fog (everything shown). Null: a
+   * town you have not been round yet. The map greys what you have not passed and reveals it as you go.
+   */
+  fog?: FogRec | null;
+  /** What you have seen changed: keep it (called every few seconds while it changes, and when the drive closes). */
+  onFog?: (rec: FogRec) => void;
+  /** Your towns for the full map's "Towns" list (the one you live in first), the name of this one, and a pick. */
+  towns?: NonNullable<Parameters<typeof FullMap>[0]["towns"]>;
+  townName?: string;
+  onTown?: (id: string) => void;
+  /** Moving day plays over the start of this drive (components/star/TownMove.tsx). */
+  moving?: { from: TownCard; to: TownCard; old: { area: AreaTypeId; seed: number; kit: { shirt: string; trim: string }; unlocked?: string[]; fog?: FogRec | null }; onDone: () => void };
+  /** Visiting an old town: a "Back to …" button. */
+  visiting?: { back: string; onBack: () => void };
 }
 
 const TAP_MS = 230;
 
-export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect }: Drive3DProps) {
+export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShown, openMap, mapSelect, fog: fogIn, onFog, towns, townName, onTown, moving, visiting }: Drive3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<DriveController | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -54,8 +74,8 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
   const [done, setDone] = useState<string | null>(null);
   const optsRef = useRef(options);
   optsRef.current = options;
-  const cbRef = useRef({ onDone, onMemory, onPlacesShown, openMap });
-  cbRef.current = { onDone, onMemory, onPlacesShown, openMap };
+  const cbRef = useRef({ onDone, onMemory, onPlacesShown, openMap, onFog, moving });
+  cbRef.current = { onDone, onMemory, onPlacesShown, openMap, onFog, moving };
   const key = `${options.car}|${options.leg}|${options.quality ?? ""}|${options.mode}|${options.call ?? ""}|${options.seed ?? ""}|${options.event ?? ""}|${options.free ? `free-${options.free.start}-${(options.free.places ?? []).map((p) => `${p.key ?? (typeof p.def === "string" ? p.def : p.def.id)}${p.gone ? "x" : ""}`).join(",")}` : ""}`;
   const free = !!options.free;
   const [mapData, setMapData] = useState<DriveMapData | null>(null);
@@ -102,13 +122,71 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
         ctrl.current = c; setState("ready");
         const md = c.map(); setMapData(md);
         // a place is new on the map, or a mission is over: the full map opens by itself to show it (once)
-        if (md && (cbRef.current.openMap || md.places.some((p) => p.fresh || p.gone))) window.setTimeout(() => { if (!gone) { c.drive(0, 0); setMapOpen(true); } }, 700);
+        if (md && !cbRef.current.moving && (cbRef.current.openMap || md.places.some((p) => p.fresh || p.gone))) window.setTimeout(() => { if (!gone) { c.drive(0, 0); setMapOpen(true); } }, 700);
         // the drive in hands over to the compound: fetch its code while you drive, so its loading screen is short
         if (optsRef.current.leg === "in" && !optsRef.current.free) window.setTimeout(() => { void import("@/lib/star/world3d/testScene"); void import("@/lib/star/world3d/compoundPlace"); }, 4000);
       })
       .catch((e) => { if (gone) return; console.error("drive3d", e); lost(); }), 0);
     return () => { gone = true; window.clearTimeout(go); window.clearTimeout(wait); ctrl.current?.dispose(); ctrl.current = null; };
   }, [key, build]);
+
+  // ── TOWNS: the fog of this town (lib/star/towns/fog.ts). Made when the map is; what is round you is seen at once,
+  //    then everything within REVEAL_M as you drive, walk or ride; the mini-map plays the reveal. Kept every few
+  //    seconds while it changes, and when the drive closes. ──
+  const fogOn = fogIn !== undefined;
+  const fogStart = useRef(fogIn); fogStart.current = fogStart.current ?? fogIn;
+  const [feed, setFeed] = useState<FogFeed | null>(null);
+  useEffect(() => {
+    setFeed(null);
+    if (!fogOn || !mapData) return;
+    const fog = makeFog(fogStart.current);
+    // what a story told you about is known; where you are now is seen
+    for (const p of mapData.places) if (toldByStory(p)) fog.find(p.id);
+    const p0 = poseOf();
+    if (p0) fog.reveal(p0.x, p0.z);
+    const f: FogFeed = { fog, reveals: [], finds: [] };
+    setFeed(f);
+    let lx = p0?.x ?? 1e9, lz = p0?.z ?? 1e9, saved = performance.now();
+    const keep = () => { if (fog.dirty()) cbRef.current.onFog?.(fog.rec()); };
+    const off = onDriveFrame(() => {
+      const p = poseOf(); if (!p) return;
+      const now = performance.now();
+      if (Math.hypot(p.x - lx, p.z - lz) > 4) {
+        lx = p.x; lz = p.z;
+        for (const i of fog.reveal(p.x, p.z)) f.reveals.push({ i, t0: now });
+        for (const pl of mapData.places) if (!pl.gone && !placeKnown(fog, pl) && Math.hypot(pl.x - p.x, pl.z - p.z) <= REVEAL_M && fog.find(pl.id)) f.finds.push({ id: pl.id, t0: now });
+        if (f.finds.length > 8) f.finds.splice(0, f.finds.length - 8);
+      }
+      if (now - saved > 4000) { saved = now; keep(); }
+    });
+    (window as any).__fog = fog;
+    return () => { off(); keep(); if ((window as any).__fog === fog) delete (window as any).__fog; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapData, fogOn]);
+  /** The full map's data: with the fog, and the places you have not found marked as "?". */
+  const mapView = useMemo<DriveMapData | null>(() => {
+    if (!mapData || !feed) return mapData;
+    return { ...mapData, fog: feed.fog, places: mapData.places.map((p) => (placeKnown(feed.fog, p) ? p : { ...p, unknown: true })) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapData, feed, mapOpen]);
+
+  // ── MOVING DAY: the old town's board (made while the drive loads), then the sequence over the drive ──
+  const [moveOn, setMoveOn] = useState(!!moving);
+  const [oldBoard, setOldBoard] = useState<DriveMapData | null | "wait">(moving ? "wait" : null);
+  useEffect(() => {
+    if (!moving) return;
+    let gone = false;
+    import("@/lib/star/towns/townMap").then((m) => m.townMapData({ area: moving.old.area, seed: moving.old.seed }, { kit: moving.old.kit, unlocked: moving.old.unlocked, tier: options.quality }))
+      .then((d) => {
+        if (gone) return;
+        // the old town as you knew it: its own fog, its unfound places as "?"
+        const f = moving.old.fog !== undefined && fogOn ? makeFog(moving.old.fog) : null;
+        setOldBoard(f ? { ...d, fog: f, places: d.places.map((p) => (placeKnown(f, p) ? p : { ...p, unknown: true })) } : d);
+      }).catch((e) => { console.warn("moving day: old town", e); if (!gone) setOldBoard(null); });
+    return () => { gone = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const endMove = () => { setMoveOn(false); cbRef.current.moving?.onDone(); };
 
   // a computer: space = hold, ←/→ = lanes (or steer), C = camera, S = skip
   const keys = useRef({ up: false, down: false, left: false, right: false });
@@ -258,11 +336,11 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
         </div>
       )}
 
-      {state === "ready" && ui && !clean && free && ui.free && (
+      {state === "ready" && ui && !clean && free && ui.free && !(moving && moveOn) && (
         <>
           {/* top right: the mini-map (tap = the full map), the camera and Skip under it */}
           <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 7, visibility: mapOpen ? "hidden" : "visible" }}>
-            {mapData && <MiniMap data={mapData} pose={poseOf} onFrame={onDriveFrame} onOpen={() => { ctrl.current?.drive(0, 0); setThumb(null); setMapOpen(true); }} />}
+            {mapData && <MiniMap data={mapData} pose={poseOf} onFrame={onDriveFrame} fog={feed} onOpen={() => { ctrl.current?.drive(0, 0); setThumb(null); setMapOpen(true); }} />}
             {footUi && footUi.mode !== "car"
               ? <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.foot?.cycleCam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {footUi.cam === "shoulder" ? "Over the shoulder" : footUi.cam === "first" ? "Your eyes" : "Wide"}</button>
               : <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.cam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {ui.free.cam === "chase" ? "Behind" : ui.free.cam === "cabin" ? "In the car" : "Wide"}</button>}
@@ -275,6 +353,7 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
               ? <span data-drive-dest style={pill("#fde047", "#111")}>{ui.free.noWay ? `No road to ${ui.free.destName}` : ui.free.distM ? `${ui.free.destName} · ${ui.free.distM} m` : `${ui.free.destName} · you are here`}</span>
               : <span data-drive-dest style={pill("rgba(8,10,16,.6)", "#e2e8f0")}>Tap the map to pick a place</span>}
             {ui.free.dest && ui.free.destLeft && <span data-drive-deadline style={pill("#7c2d12", "#fed7aa")}>⏱ {ui.free.destLeft}</span>}
+            {visiting && <button data-drive-town-back onPointerDown={(e) => e.stopPropagation()} onClick={visiting.onBack} style={{ ...pill("rgba(8,10,16,.82)", "#fde047"), pointerEvents: "auto", border: "1px solid rgba(253,224,71,.6)", cursor: "pointer" }}>‹ Back to {visiting.back}</button>}
           </div>
           {ui.t < 7 && !ui.free.at && !call && !thumb && !mapOpen && (!footUi || footUi.mode === "car") && (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", color: "rgba(255,255,255,.92)", fontSize: 12.5, fontWeight: 800, textShadow: "0 1px 6px rgba(0,0,0,.7)", pointerEvents: "none" }}>
@@ -293,9 +372,15 @@ export default function Drive3D({ options, clean, onDone, onMemory, onPlacesShow
             </div>
           )}
           {footUi && !mapOpen && ui.fade < 0.05 && !(call && (call.state === "ringing" || call.state === "answered")) && <DriveFootHud foot={footUi} c={ctrl.current?.foot ?? null} bayOpen={!!ui.free.at} thumbDown={!!thumb} />}
-          {mapOpen && mapData && <FullMap data={mapData} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} onShown={(r) => cbRef.current.onPlacesShown?.(r)} select={mapSelect} />}
+          {mapOpen && mapView && <FullMap data={mapView} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} onShown={(r) => cbRef.current.onPlacesShown?.(r)} select={mapSelect}
+            towns={towns} townName={townName} onTown={onTown ? (id) => { setMapOpen(false); onTown(id); } : undefined} />}
         </>
       )}
+      {/* moving day: over the drive's first frames, drawn by the drive's own renderer */}
+      {state === "ready" && moving && moveOn && mapData && (!fogOn || feed) && oldBoard !== "wait" && (
+        <MovingDay from={moving.from} to={moving.to} oldData={oldBoard} newData={mapView ?? mapData} pose={poseOf} overlay={mapOverlay} onFrame={onDriveFrame} onDone={endMove} />
+      )}
+      {state === "ready" && moving && moveOn && oldBoard === "wait" && <div style={{ position: "absolute", inset: 0, zIndex: 9, background: "#0b1110" }} />}
       {state === "ready" && ui && !clean && (
         <>
           {/* top: Skip (from the first frame) and the camera */}

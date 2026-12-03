@@ -55,6 +55,10 @@ export interface MapPlace {
   gone?: boolean;
   /** The town it was built in (the club's slug): ../life/mapMissions.ts. */
   town?: string;
+  /** TOWNS (3 Dec 2026, ../towns/fog.ts): you have not been past it yet; the map shows a grey "?" (set by the screen). */
+  unknown?: boolean;
+  /** The colours its model is painted in on the 3D map, if not its own (the training ground: the club's kit). */
+  accent?: { main: string; trim: string };
 }
 
 /** One more place for this drive's map: a definition (by id, or a story's own), and what this career adds. */
@@ -99,6 +103,8 @@ export interface MapPlaceOpts {
   seed?: number;
   /** This build has no casino (the packed phone app). */
   noCasino?: boolean;
+  /** The club's kit (towns, 3 Dec 2026): the training ground's model on the 3D map is painted in it. */
+  kit?: { shirt: string; trim: string };
 }
 
 /** Your garden gate along your street (./scene.ts GATE_S). */
@@ -125,7 +131,7 @@ export function mapPlaces(R: Route, net: RoadNet, o: MapPlaceOpts = {}): MapPlac
   // your house: the kerb by your gate (the first house on the left)
   { const p = offsetAt(R, GATE_S - 3, LANE); add("home", p.x, p.z, p.h); }
   // the training ground: the left kerb of the compound road, just before its way in
-  { const p = offsetAt(R, R.gateS - COMPOUND_BAY_BEFORE, kerb); add("compound", p.x, p.z, p.h); }
+  { const p = offsetAt(R, R.gateS - COMPOUND_BAY_BEFORE, kerb); add("compound", p.x, p.z, p.h, o.kit ? { accent: { main: o.kit.shirt, trim: o.kit.trim } } : {}); }
   // the high street: the kerb nearest the shops (or the middle of the road out of the roundabout)
   {
     const link = R.pts.filter((p) => p.kind === "link");

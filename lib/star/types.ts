@@ -1483,6 +1483,9 @@ export interface CareerState {
    *  they remember, and the event director's state. Absent until the first
    *  event; off in the real career until Harry says (lib/star/life/flag.ts). */
   life?: import("./life/types").LifeState;
+  /** TOWNS (3 Dec 2026): every town you have lived in (one per club), what you have seen of each, and a move
+   *  waiting to be shown (lib/star/towns/towns.ts). Absent on old saves: one town, the club you are at now. */
+  towns?: import("./towns/towns").TownsState;
   /** The armband was just earned (careerFlow) and the manager hasn't told you
    *  yet: his "you're my captain" moment on Home (lib/star/managerMoments.ts).
    *  Cleared when seen. Never set by the owner path (appointSelfCaptain). */
