@@ -1827,7 +1827,8 @@
  },
  "item:W6": {
   "id": "1578019458008485901",
-  "content": "**W6 · Help tours and lock hints**  🟢 in the game\nA '?' tour on every screen and a note on each locked tab.\n> Look at: Read every tour.\n🗣️ **Said:** Harry, 2 Oct 2026, asked for each screen's tour to open by itself the first time. Mikey's playtest, 24 Oct 2026: \"this should be forceful\".\n👍 **Good:** Every screen has a tour and each locked tab says why it is locked. 'Later' was added after Harry found a tour trapped the Home screen.\n👎 **Bad:** 'Tour shown once' is one of Leo's bug fixes, still off for players. Many tours means many words nobody has read end to end.\n➡️ **First step:** Start a new career and read every tour once. Cut any line you skipped."
+  "content": "**W6 · Help tours and lock hints**  🟢 in the game\nA '?' tour on every screen and a note on each locked tab.\n> Look at: Read every tour.\n🗣️ **Said:** Harry, 2 Oct 2026, asked for each screen's tour to open by itself the first time. Mikey's playtest, 24 Oct 2026: \"this should be forceful\".\n👍 **Good:** Every screen has a tour and each locked tab says why it is locked. 'Later' was added after Harry found a tour trapped the Home screen.\n👎 **Bad:** 'Tour shown once' is one of Leo's bug fixes, still off for players. Many tours means many words nobody has read end to end.\n➡️ **First step:** Start a new career and read every tour once. Cut any line you skipped.",
+  "image": "7acb318ef380f83d3810d6d666c8bba6d993ff24"
  },
  "item:W7": {
   "id": "1578019463733969007",
@@ -1919,7 +1920,7 @@
  },
  "group:X": {
   "id": "1578019577298681886",
-  "content": "# X · Outside the career game\nThe rest of the site, the app, and the things players never see.\n38 items"
+  "content": "# X · Outside the career game\nThe rest of the site, the app, and the things players never see.\n34 items"
  },
  "item:X1": {
   "id": "1578019578716618865",
@@ -1955,7 +1956,7 @@
  },
  "item:X9": {
   "id": "1578019610458857584",
-  "content": "**X9 · Ten-A-Ball (trivia)**  🟢 in the game\nBuilt.\n> Look at: Fresh questions?\n🗣️ **Said:** Leo's fault list, 24 Nov 2026: the same list showed every day. That and repeated titles are fixed. Topics and bests wait behind the switch.\n👍 **Good:** The daily list now changes. Repeated titles are fixed for everyone. Share and personal bests are built.\n👎 **Bad:** Ten-A-Ball daily is one of the five open decisions in the site plan. No note says who writes new questions.\n➡️ **First step:** Play it three days running and note any repeated or stale question."
+  "content": "**X9 · Ten-A-Ball (trivia)**  🟢 in the game\nBuilt. Since 26 Nov there is one daily challenge, the same for everyone by UK date. Topics, bests and Share wait behind the New look switch.\n> Look at: Who writes new questions? Turn the topics and bests on?\n🗣️ **Said:** Leo's fault list, 24 Nov 2026: the same list showed every day. That and repeated titles are fixed. Topics and bests wait behind the switch.\n👍 **Good:** The daily list now changes. Repeated titles are fixed for everyone. Share and personal bests are built.\n👎 **Bad:** Ten-A-Ball daily is one of the five open decisions in the site plan. No note says who writes new questions.\n➡️ **First step:** Play it three days running and note any repeated or stale question."
  },
  "item:X10": {
   "id": "1578019614598631435",
@@ -1998,7 +1999,7 @@
  },
  "item:X21": {
   "id": "1578019661583482902",
-  "content": "**X21 · Marketing and publishing**  🟡 half built\nLibrary, Post, Publish, Results, Studio, Uploads. YouTube posts stay private until Google approves. TikTok is not in it.\n> Look at: Connect accounts. Part of the marketing plan.\n🗣️ **Said:** FACT-KIB-013 and FACT-KIB-018. Harry asked for the marketing area on 21 Oct 2026. YouTube posts stay private until Google approves.\n👍 **Good:** One tool posts to Instagram, Facebook and YouTube now or at a set time, and reads views, likes and comments.\n👎 **Bad:** TikTok is not in it, yet the audience note names TikTok first (FACT-KIB-002). Facebook is still by hand on a profile.\n➡️ **First step:** List which accounts are connected today. Then check where the Google approval stands."
+  "content": "**X21 · Marketing and publishing**  🟡 half built\nTabs grouped Make and Post: Library, a guided Post page, Accounts (was Publish), Results, Studio, Uploads. YouTube posts stay private until Google approves. Facebook is by hand.\n> Look at: Connect accounts. Part of the marketing plan.\n🗣️ **Said:** Harry asked for the marketing area on 21 Oct 2026. It was rebuilt on 28-29 Nov 2026 with a guided Post page and a Results page. FACT-KIB-013, FACT-KIB-018.\n👍 **Good:** One tool posts to Instagram, Facebook and YouTube now or at a set time, and reads views, likes and comments.\n👎 **Bad:** TikTok is not in it, yet the audience note names TikTok first (FACT-KIB-002). Facebook is still by hand on a profile.\n➡️ **First step:** List which accounts are connected today. Then check where the Google approval stands."
  },
  "item:X22": {
   "id": "1578019663357419531",
@@ -2010,7 +2011,7 @@
  },
  "item:X24": {
   "id": "1578019672698130563",
-  "content": "**X24 · Analytics**  🟢 in the game\nPostHog and Google Analytics, only after a player accepts cookies.\n> Look at: Do we look at the numbers?\n🗣️ **Said:** FACT-DAT-007: Google Analytics and PostHog load only after Accept in the cookie box. Mikey asked for the cookie box on 27 Oct 2026.\n👍 **Good:** It follows the UK rule: nothing that tracks loads until a visitor says yes. A player can choose again on the legal page.\n👎 **Bad:** Anyone who taps No thanks is invisible, so numbers undercount. No note says anyone reads the numbers.\n➡️ **First step:** Pick three numbers to look at each week: new players, matches played, players back the next day."
+  "content": "**X24 · Analytics**  🟢 in the game\nPostHog and Google Analytics are wired in and load only after a player accepts cookies. But the PostHog key is not set on the live site: no events arrived in 30 days (seen 27-28 Nov).\n> Look at: Set the PostHog key in Vercel. Then decide who reads the numbers.\n🗣️ **Said:** FACT-DAT-007: Google Analytics and PostHog load only after Accept in the cookie box. Mikey asked for the cookie box on 27 Oct 2026.\n👍 **Good:** It follows the UK rule: nothing that tracks loads until a visitor says yes. A player can choose again on the legal page.\n👎 **Bad:** Anyone who taps No thanks is invisible, so numbers undercount. No note says anyone reads the numbers.\n➡️ **First step:** Pick three numbers to look at each week: new players, matches played, players back the next day."
  },
  "item:X25": {
   "id": "1578019677194420408",
@@ -2018,7 +2019,7 @@
  },
  "item:X26": {
   "id": "1578019681464361073",
-  "content": "**X26 · Pending database changes**  🟡 half built\nPending: speed recorder, limits, draft records. Unknown: Fans FC, beta queue, beta codes, rate limits, site settings. Casino: do not run.\n> Look at: Go through the list once with Harry.\n🗣️ **Said:** FACT-DAT-011, FACT-DAT-016 and FACT-DAT-003 (casino: do not run). RUL-DAT-001: the changes go out as one page with a Copy all button.\n👍 **Good:** Features do not break while a change is missing: they say soon or allow everything. Claude can now check the live database (FACT-DAT-006).\n👎 **Bad:** The list is in several notes and some are out of date. The 1 Dec handoff says the Fans FC tables are already run.\n➡️ **First step:** Ask Claude to read the live database and make one true list of run and not run. Then go through it with Harry."
+  "content": "**X26 · Pending database changes**  🟡 half built\nPending: the speed test's second change, limits, draft records. Said to be run: rate limits (26 Nov), Fans FC (1 Dec), speed samples (28 Nov). Unknown: beta queue, beta codes, site settings. Casino: do not run.\n> Look at: Go through the list once with Harry.\n🗣️ **Said:** FACT-DAT-011, FACT-DAT-016 and FACT-DAT-003 (casino: do not run). RUL-DAT-001: the changes go out as one page with a Copy all button.\n👍 **Good:** Features do not break while a change is missing: they say soon or allow everything. Claude can now check the live database (FACT-DAT-006).\n👎 **Bad:** The list is in several notes and some are out of date. The 1 Dec handoff says the Fans FC tables are already run.\n➡️ **First step:** Ask Claude to read the live database and make one true list of run and not run. Then go through it with Harry."
  },
  "item:X27": {
   "id": "1578019685654335601",
@@ -2030,7 +2031,7 @@
  },
  "item:X29": {
   "id": "1578019693908992140",
-  "content": "**X29 · The phone app**  🟡 half built\niPhone and Android wrappers exist: offline, saves on the phone, no sign-in, no casino. Could not tell whether it is in the stores.\n> Look at: Store plan and dates.\n🗣️ **Said:** Mikey, 5 Nov 2026: the app is only the career game, \"completely, perfectly playable offline\". FACT-UI-019.\n👍 **Good:** A separate build, so the website carries none of it. The casino is hidden in the app. Mikey has a checklist page for it.\n👎 **Bad:** New player data reaches the app only in a new app version. The home page shows the stores as Coming soon. No store date was found.\n➡️ **First step:** Open Mikey's app checklist and write the store dates on it."
+  "content": "**X29 · The phone app**  🟡 half built\nThe packed app is signed and its Google Play page is done. It felt laggy, so a second app, KIB Next, was built; it has never run on a real phone. Not in the stores yet. It saves on the phone only.\n> Look at: Mikey: rebuild in Expo or wrap the website? The launch plan puts the app on day 60 and says it needs sign-in and cloud saves first.\n🗣️ **Said:** Mikey, 19 Nov 2026 (v0.139): the Play page is done; \"KIB Next has never run on a real phone yet\". Harry's plan, 28 Nov 2026: the phone app on day 60.\n👍 **Good:** A separate build, so the website carries none of it. The casino is hidden in the app. Mikey has a checklist page for it.\n👎 **Bad:** New player data reaches the app only in a new app version. The home page shows the stores as Coming soon. No store date was found.\n➡️ **First step:** Open Mikey's app checklist and write the store dates on it."
  },
  "item:X30": {
   "id": "1578019697939452006",
@@ -2038,7 +2039,7 @@
  },
  "item:X31": {
   "id": "1578019702666436611",
-  "content": "**X31 · Rate limiting**  🟡 half built\nBuilt on 13 routes. It allows everything until its database change is run.\n> Look at: Run it before launch.\n🗣️ **Said:** Asked for by Mikey, 26 Nov 2026: one person or a bot hammering the site could use up the free plan's server time and pause it for everyone.\n👍 **Good:** Limits sit far above real play. Accounts are counted on their own, so a school on one address still fits. Its own fault never blocks players.\n👎 **Bad:** Until the database change is run it allows everything. The site is on the free plan (FACT-DAT-014), so the risk is real.\n➡️ **First step:** Run the rate limits database change with Harry's yes, well before any advert goes out."
+  "content": "**X31 · Rate limiting**  🟡 half built\nBuilt on 11 write routes, plus a cap on the feedback form. The commit note says its database change was run on 26 Nov.\n> Look at: Prove it once on the live site: send the feedback form quickly and see 'Slow down a little'.\n🗣️ **Said:** Asked for by Mikey, 26 Nov 2026: one person or a bot hammering the site could use up the free plan's server time and pause it for everyone.\n👍 **Good:** Limits sit far above real play. Accounts are counted on their own, so a school on one address still fits. Its own fault never blocks players.\n👎 **Bad:** Until the database change is run it allows everything. The site is on the free plan (FACT-DAT-014), so the risk is real.\n➡️ **First step:** Run the rate limits database change with Harry's yes, well before any advert goes out."
  },
  "item:X32": {
   "id": "1578019707183702027",
@@ -2052,7 +2053,8 @@
  },
  "item:X34": {
   "id": "1578019715652128861",
-  "content": "**X34 · Sound and music**  🟢 in the game\nSound effects, 11 original music tracks (off by default), the Sound Board.\n> Look at: Music on by default?\n🗣️ **Said:** Mikey, 21 Oct 2026: game music is a toggle, off by default. His reference files must never go in the game's files.\n👍 **Good:** 11 original tracks, with rules for which plays on which screen and in a match. It has a test. Every sound can be swapped on the Sound Board.\n👎 **Bad:** Most players will never hear the music, because it is off and sits inside Settings.\n➡️ **First step:** Play one match with music on. Then decide: on by default, or ask once on first run."
+  "content": "**X34 · Sound and music**  🟢 in the game\nSound effects, 11 original music tracks (off by default), the Sound Board.\n> Look at: Music on by default?\n🗣️ **Said:** Mikey, 21 Oct 2026: game music is a toggle, off by default. His reference files must never go in the game's files.\n👍 **Good:** 11 original tracks, with rules for which plays on which screen and in a match. It has a test. Every sound can be swapped on the Sound Board.\n👎 **Bad:** Most players will never hear the music, because it is off and sits inside Settings.\n➡️ **First step:** Play one match with music on. Then decide: on by default, or ask once on first run.",
+  "image": "587b655a662ad54a48ee5f5f187ff4a3bbebc821"
  },
  "item:X35": {
   "id": "1578019723185234055",
@@ -2060,7 +2062,8 @@
  },
  "item:X37": {
   "id": "1578019726460719237",
-  "content": "**X37 · In-game bug report**  🟡 half built\nThe only report form is in the site footer, which is hidden in the game. So a player in the game may have no way to report a bug.\n> Look at: Add a report button to Settings.\n🗣️ **Said:** No quote found. PRO-DAT-002: a bug report is worked with the bug-hunt steps. The 25 Oct 2026 patch notes: the team room's bugs channel fills itself from bug reports.\n👍 **Good:** The team side is ready: reports arrive in one place and there is a way to chase them.\n👎 **Bad:** A player inside the game cannot see the form, so the reports that matter most may never arrive.\n➡️ **First step:** Ask for a Report a bug button in Settings that sends the save's details with it."
+  "content": "**X37 · In-game bug report**  🟡 half built\nInside the game, Settings has a Join our Discord button for reporting bugs (live since the invite was set on 28 Nov). The site's report form is still hidden in the game.\n> Look at: Is Discord enough, or do we also want a report form inside Settings?\n🗣️ **Said:** Leo, 19 Nov 2026, added Join buttons to the footer and the game's Settings. The 25 Oct patch notes: the team room's bugs channel fills itself from bug reports.\n👍 **Good:** The team side is ready: reports arrive in one place and there is a way to chase them.\n👎 **Bad:** A player inside the game cannot see the form, so the reports that matter most may never arrive.\n➡️ **First step:** Ask for a Report a bug button in Settings that sends the save's details with it.",
+  "image": "c5e80325de76533a5c8aa4629bd2a060fc243f93"
  },
  "item:X38": {
   "id": "1578019731674366014",
@@ -2104,7 +2107,8 @@
  },
  "item:Y8": {
   "id": "1578040315531624459",
-  "content": "**Y8 · Fame and Rep tiles open nothing**  ❔ not checked\nSeen on Stats: tapping the Fame tile and the Rep tile did nothing. They look like buttons.\n> Look at: Tap both tiles on a phone.\n➡️ **First step:** Decide if they should open an explainer or stop looking tappable."
+  "content": "**Y8 · Fame and Rep tiles open nothing**  ❔ not checked\nSeen on Stats: tapping the Fame tile and the Rep tile did nothing. They look like buttons.\n> Look at: Tap both tiles on a phone.\n➡️ **First step:** Decide if they should open an explainer or stop looking tappable.",
+  "image": "cc5ad890aefba8bba4c27ac2ec9c04451d1f2b10"
  },
  "item:Y9": {
   "id": "1578040317159153698",
@@ -2112,7 +2116,8 @@
  },
  "item:Y10": {
   "id": "1578040318773952595",
-  "content": "**Y10 · Achievement pop-up covers the Contract tab**  ❔ not checked\nSeen once on Stats: an achievement pop-up sat over the Contract tab and blocked it.\n> Look at: Open Stats then Contract straight after earning an achievement.\n➡️ **First step:** Check how long the pop-up stays and whether a tap closes it."
+  "content": "**Y10 · Achievement pop-up covers the Contract tab**  ❔ not checked\nSeen once on Stats: an achievement pop-up sat over the Contract tab and blocked it.\n> Look at: Open Stats then Contract straight after earning an achievement.\n➡️ **First step:** Check how long the pop-up stays and whether a tap closes it.",
+  "image": "af1a391518bc676973459ab7fd25248ea3c997cb"
  },
  "item:Y11": {
   "id": "1578040323509325986",
@@ -2125,5 +2130,108 @@
  "item:Y13": {
   "id": "1578040331327250544",
   "content": "**Y13 · Tenable page fails on the test server**  ❔ not checked\nSeen on the test server only: Tenable showed Something went wrong, with a missing key message. The live site was not checked.\n> Look at: Open Tenable on the live site.\n➡️ **First step:** If the live page works, nothing to do."
+ },
+ "group:Z": {
+  "id": "1578050050829975563",
+  "content": "# Z · Old leftovers and dropped ideas\nTaken out of the journey on 3 Dec 2026. First 15 old leftovers a player does not normally meet: bin it or leave it. Then 9 ideas that are not in the game and not planned now.\n24 items"
+ },
+ "item:Z1": {
+  "id": "1578050052021030943",
+  "content": "**Z1 · Old look / New look (was A4)**  🟢 in the game\nThe old career screens are kept frozen as a backup. New is the default.\n> Look at: Bin the Old look and its Settings row, or leave it as a hidden backup?\n🗣️ **Said:** Seen: lib/star/uiLook.ts: New is the default; Old shows only if a player picks it in Settings. It is the 1 Oct screens, with no main menu, story start, glass look or League look. Reasoned: players do not normally meet it.",
+  "image": "342ac470e5e9b6bb078c3c12a64f8668adf95842"
+ },
+ "item:Z2": {
+  "id": "1578050054881808460",
+  "content": "**Z2 · Legacy trial for old saves (was G15)**  🟢 in the game\nOld saves use five older stages: penalties, free kicks, dribbling, vision, five-a-side.\n> Look at: Bin the old five-stage trial (old saves get the new trial), or leave it?\n🗣️ **Said:** Seen: in the list's own text: only old saves part-way through an old trial use these five stages. Reasoned: no new player can meet them; nothing in the log since 10 Nov touches them."
+ },
+ "item:Z3": {
+  "id": "1578050055984644158",
+  "content": "**Z3 · Offers newspaper, 'no contract', youth team and free-agent life (was H3)**  🔴 switched off\nA new career never reaches these, because the first trial always gives exactly one club.\n> Look at: Bin the four screens, or leave them for old saves?\n🗣️ **Said:** Seen: a new career always gets one club and one button (Mikey, 24-25 Oct, latest). Harry's 1 Oct 'don't put this in the game right now' was never reversed. Only old saves can reach these four screens."
+ },
+ "item:Z4": {
+  "id": "1578050057700118571",
+  "content": "**Z4 · Loan straight after signing (was H4)**  🔴 switched off\nCannot happen on a new career, which always signs in non-league.\n> Look at: Bin the loan step, or leave it?\n🗣️ **Said:** Reasoned: a new career always signs in non-league, and the 18 Oct transfer notes (latest) leave loans out on purpose. No current plan brings loans back."
+ },
+ "item:Z5": {
+  "id": "1578050060145655849",
+  "content": "**Z5 · Ten screens that nothing opens (was K12)**  🔴 switched off\nPress conference, dilemma, 'divisions changed', the old January transfer list, the old one-penalty trial, three separate casino game screens, an unused 'life' screen and the summer tournament squad screen.\n> Look at: Bin the ten unreachable screens, or leave them?\n🗣️ **Said:** Seen: no button opens these screens. Latest calls are still Mikey's roadmap (press and dilemmas switched off) and the 18 Oct transfer notes (January list unused). Nothing newer brings any back, except stories replacing dilemmas."
+ },
+ "item:Z6": {
+  "id": "1578050061303021664",
+  "content": "**Z6 · Routes a new career can never take (was K14)**  🔴 switched off\nHaggling the first wage, the list of other clubs, 'no offers', free-agent life and the youth team from the trial are hidden or off. A first loan needs a top-two-division offer, which a normal start never gets.\n> Look at: Same as H3 and H4: one answer covers all.\n🗣️ **Said:** Same routes as H2 to H4, listed again. Seen: the first contract is one fixed offer; the 18 Oct notes leave loans out on purpose."
+ },
+ "item:Z7": {
+  "id": "1578050065833132113",
+  "content": "**Z7 · Nine gameplay switches left on Old (was M38)**  🟡 half built\nKeeper pro, ball physics, shots pro, knuckleball and power shot, match flow, shot power, contact field, team-mate shots, keeper feel. Each has a New version that was never chosen.\n> Look at: Test the nine New versions once and pick, or bin all nine and their rows?\n🗣️ **Said:** Seen: lib/star/lookRows.ts: these nine rows are still there, Old by default, so every player plays Old. The New versions date from 12-13 Oct and no later note picks or drops any. Reasoned: untested leftovers."
+ },
+ "item:Z8": {
+  "id": "1578050070912434309",
+  "content": "**Z8 · Three gameplay rows already on New (was M39)**  🟢 in the game\nKeepers, Hitboxes and jumping (Leo), Keeper realism (Leo) default to New but still have a row.\n> Look at: Remove the three rows now?\n🗣️ **Said:** Seen: lib/star/lookRows.ts: Keepers, Hitboxes and Keeper realism default to New, so players already play New. The rows are leftovers. FACT-UI-005 keeps the Keepers row until Harry has tested more.",
+  "image": "df4c02590623424aa2405f726e0b2b19357d4929"
+ },
+ "item:Z9": {
+  "id": "1578050075698008115",
+  "content": "**Z9 · Trophies screen (was O9)**  🟡 half built\nThe screen exists but no button in the new look opens it. Trophies show in the Stats cabinet and in the garden.\n> Look at: Bin the old Trophies screen?\n🗣️ **Said:** Seen: app/star-dev/page.tsx still has the trophies screen but the list found no button to it. Trophies now show in the Stats cabinet and the garden. No plan asks for it back.",
+  "image": "fad820f3875530276c409d9dae69fb03efad73e0"
+ },
+ "item:Z10": {
+  "id": "1578050079057649815",
+  "content": "**Z10 · Loan ends (was Q12)**  🟢 in the game\nThe loan ends at the season change.\n> Look at: Bin with the loan screens (H4), or leave?\n🗣️ **Said:** Reasoned: loans for your player were left out on purpose (18 Oct, latest) and a normal career cannot start one, so a loan ending can only happen on an old save."
+ },
+ "item:Z11": {
+  "id": "1578050082786246857",
+  "content": "**Z11 · 3D dribble runs (was T20)**  🔴 switched off\nRemoved on 12 Oct 2026. Dribbling is top-down.\n> Look at: Bin the leftover 3D dribble files and fix the handbook line?\n🗣️ **Said:** Latest decision is still FACT-UI-006: dribbling is top-down, the first-person duel is test page only. The 3D dribble was removed on 12 Oct; only leftover files remain."
+ },
+ "item:Z12": {
+  "id": "1578050086305276021",
+  "content": "**Z12 · The 'Walk the 3D shop' button (was U21)**  🔴 switched off\nIt sits on the old shop page, which never shows now. So it can never be pressed.\n> Look at: Bin the old button, or add a 'Walk the 3D shop' button to the new shop?\n🗣️ **Said:** Seen: the button is on the old shop page (ShopPage.tsx). The game now uses the menu shop, and you walk into the 3D shop from the garden or the street. Harry's 2 Oct 'have it as a button' is met another way."
+ },
+ "item:Z13": {
+  "id": "1578050090784788684",
+  "content": "**Z13 · Files nothing opens (was W31)**  🔴 switched off\nA cup's own screen, the old title screen, the old match-day screen, a 'My stuff' card, a newspaper front page, a trophy level badge, an old memory-card game, an old retirement screen.\n> Look at: Bin the eight unused files, or leave them?\n🗣️ **Said:** Reasoned: from the list's own code read: eight old files nothing opens. No note or plan mentions any of them."
+ },
+ "item:Z14": {
+  "id": "1578050095570485320",
+  "content": "**Z14 · Dead setting: post-match reactions (was W32)**  🔴 switched off\nA preference exists but nothing sets it, so it is always on.\n> Look at: Bin the dead setting?\n🗣️ **Said:** Reasoned: from the list's own code read: a setting nothing can change. No plan uses it."
+ },
+ "item:Z15": {
+  "id": "1578050099710398577",
+  "content": "**Z15 · Tierlist maker (was X4)**  🟡 half built\nBuilt. Editing after publishing is not built.\n> Look at: Drop this until X2 is decided?\n🗣️ **Said:** The whole Rankings side has been paused since Mikey's 17 Nov call ('I don't want you to delete anything'). Editing a tierlist is an old to-do from before that. Reasoned: only matters if X2 brings Rankings back."
+ },
+ "item:Z16": {
+  "id": "1578050101824192753",
+  "content": "**Z16 · Ask to play in another position (was L6)**  🔴 switched off\nTest page only.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Reasoned: a test page only, and nobody has asked for it in any note or plan."
+ },
+ "item:Z17": {
+  "id": "1578050106907951252",
+  "content": "**Z17 · Defending (was M32)**  ⚪ not built\nYour player never defends in a match.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Reasoned: no note, roadmap line or plan asks for defending moments. An idea, not a plan."
+ },
+ "item:Z18": {
+  "id": "1578050111869812787",
+  "content": "**Z18 · Playing as a keeper (was M33)**  ⚪ not built\nNo keeper career. The only keeper game is in the casino.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Reasoned: the only ask is Leo's in v0.2, answered then with the casino Goalie Mode. No roadmap line, plan or recent ask wants a keeper career."
+ },
+ "item:Z19": {
+  "id": "1578050115837493291",
+  "content": "**Z19 · Replay of the moves before a chance (was M47)**  🔴 switched off\nOff. Test pages only.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Reasoned: off, test pages only, and no note or plan asks for it. Build-ups before a chance already do this job."
+ },
+ "item:Z20": {
+  "id": "1578050120354762763",
+  "content": "**Z20 · Replay after a goal (was M48)**  ⚪ not built\nNo instant replay inside the match was found.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Reasoned: nothing in the notes or plans asks for an instant replay in the match. Goals are already shown again in the feed and Goal Replays."
+ },
+ "item:Z21": {
+  "id": "1578050124314054747",
+  "content": "**Z21 · Day off (was O24)**  🔴 switched off\nA 'your happiness' game. Test page only; Relations has no row for it.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Latest decision: Mikey, 5 Oct 2026, after his review: happiness is the average of boss, team and fans, with 'no Day off game, no row on Relations'. It is a test page only and no plan brings it back."
+ },
+ "item:Z22": {
+  "id": "1578050128688848968",
+  "content": "**Z22 · Manager mode (was X11)**  ⚪ not built\nNo page was found.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Seen: no manager mode page. The 15 Oct plan says: 'Manager mode is not a live game'. Only the project notes still list it. Not on any current plan."
+ },
+ "item:Z23": {
+  "id": "1578050132350472305",
+  "content": "**Z23 · Ballon d'Or winners mode (was X13)**  ⚪ not built\nData only. No page.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Seen: data only (data/ballondor), no page and no design. Mikey's 8 Oct note calls it 'for a future game mode'. Reasoned: no current plan, roadmap line or recent ask mentions it."
+ },
+ "item:Z24": {
+  "id": "1578050137144557569",
+  "content": "**Z24 · Old to-do list on the site (was X36)**  ⚪ not built\nStill open: mobile drag and drop for tierlists, Google Ads, Combined XI, match predictions, player ratings, homepage sort, loading skeletons, Draft traits, more sponsor types, storage clean-up.\n> Look at: Not in the game and not on a current plan. Say if it should come back.\n🗣️ **Said:** Reasoned: this is the old tierlist-site to-do list. Rankings were paused on 17 Nov, the site plan (Leo, 24 Nov) replaced it, and sponsor types and traits live in their own idea files. Nothing on it is on a current plan."
  }
 }
