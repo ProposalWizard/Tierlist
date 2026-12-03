@@ -157,6 +157,13 @@ exactly today's bodies. You never pick a file yourself:
   Test: `tests/star/women.mts`; stills `node tools/women3d/shots.mjs <base> <dir>`. Rebuilt 3 Dec 2026 from MakeHuman's female
   measures, a woman's cut of the clothes, three new hairstyles: `docs/plans/WOMEN_REBUILD.md`; the side-by-side of the options
   `node scripts/people-options.mjs women <A|B|C>` then `wsheet "A,B,C,D"`.
+- KIDS (3 Dec 2026): a boy `k1` 1.525 m and a teen lad `k2` 1.749 m on their own bodies (the girl is `w3`), made as women v2
+  (read `tools/kids3d/README.md`), files `public/star/kids3d/` (budget line "kids"). Look: `lib/star/people/kids.ts`
+  (`kidLook`, `castKids`: a seeded mix); built by `women3d.ts` `makeOwnBody3d`. Cast in the street moments, the cage pitch
+  and a cut scene's `look: { kid: true }`. Stills `/star-people-women-dev?shot=kids`.
+- ARMS ON HER OWN BODY (3 Dec 2026, RUL-3D-005): each own body (w1-w3, k1-k2) carries its own baked arm turns per clip
+  (`lib/star/people/armFix.ts`, data `armFixData.json`), made by `tools/motionref/arm_clearance.mts --bake` and put on her own
+  copy of the clip when it loads (`women3d.ts`, `footballAnims.ts` `CLIP_HOOKS`). Before picture: `?armfix=0` on the test page.
 - YOUR hair (the barber, 28 Nov 2026): `lib/star/barber.ts` (pure: growth, prices, the save) gives `hairLook3d` (the head,
   the modelled style, the scalp/beard cut); the page puts it on `setToonYou({ hairLook })` (`lib/star/style3d/toon/bodies.ts`),
   so `toonYou().head` is the close-cut head a modelled style is worn on (h3, or h7/h8/h9 nearest your own face). Every

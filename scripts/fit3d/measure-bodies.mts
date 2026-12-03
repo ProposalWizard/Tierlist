@@ -19,7 +19,7 @@ import { measureBody, cageRadius, CAGE_AZ, CAGE_EL, CAGE_EL0, type BodyFit, type
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const OUT = path.join(ROOT, "lib/star/style3d/fit/fitData.json");
-const DIRS = ["public/star/people3d", "public/star/women3d", "public/star/onebody"];
+const DIRS = ["public/star/people3d", "public/star/women3d", "public/star/kids3d", "public/star/onebody"];
 
 const all = process.argv.includes("--all");
 const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));

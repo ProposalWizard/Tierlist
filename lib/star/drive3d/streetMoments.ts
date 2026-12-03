@@ -54,6 +54,9 @@ export interface StreetMoment {
   who: string;
   /** How many people stand there (1 to 3). */
   cast: number;
+  /** How many of them (the first ones, the one who talks first) are kids: a boy, a teen lad or a girl, a seeded
+   *  mix on their own young bodies (lib/star/people/kids.ts). The lines say "they", so any of the three fits. */
+  kids?: number;
   /** Someone on a bike is among them (the race). */
   bike?: boolean;
   /** What they shout when you come near. */
@@ -69,19 +72,19 @@ export interface StreetMoment {
 
 export const STREET_MOMENTS: StreetMoment[] = [
   {
-    id: "photo", title: "A young fan", who: "Young fan", cast: 1,
+    id: "photo", title: "A young fan", who: "Young fan", cast: 1, kids: 1,
     call: "Excuse me! Is it really you?",
     lines: ["I've got your name on my shirt at home.", "Could I get a photo? My mates will never believe me."],
     replies: [
       { label: "Course you can. Come here, big smile.", tone: "kind", answer: "Best day ever!", play: "photo", good: { line: "One photo, one very happy fan.", effect: { fans: 2, happiness: 1 } } },
-      { label: "Sorry, pal. I'm in a rush today.", tone: "cold", answer: "Oh. All right then.", play: "none", good: { line: "He watches you go. That one will get told at school.", effect: { fans: -1 } } },
+      { label: "Sorry, pal. I'm in a rush today.", tone: "cold", answer: "Oh. All right then.", play: "none", good: { line: "They watch you go. That one will get told at school.", effect: { fans: -1 } } },
     ],
-    ignored: { line: "You walked on. He put his phone away.", effect: { fans: -1 } },
+    ignored: { line: "You walked on. The phone went back in a pocket.", effect: { fans: -1 } },
   },
   {
-    id: "kickabout", title: "A kickabout", who: "Lad in the street", cast: 3,
+    id: "kickabout", title: "A kickabout", who: "Kids in the street", cast: 3, kids: 3,
     call: "Oi! Give us a touch!",
-    lines: ["Coats down for posts, and he's rubbish in goal.", "Show us something. Go on."],
+    lines: ["Coats down for posts, and our keeper's rubbish.", "Show us something. Go on."],
     replies: [
       { label: "Give it here. Count these keep-ups.", tone: "confident", answer: "Go on then. Five and we'll clap.", play: "keepups", good: { line: "Five without a wobble. They're still talking about it.", effect: { fans: 2, reputation: 1 } }, bad: { line: "It got away from you. They loved it anyway.", effect: { fans: 1 } } },
       { label: "One shot. You're in goal, big man.", tone: "kind", answer: "You'll never beat me!", play: "shot", good: { line: "Top corner of two coats. The keeper wants a rematch.", effect: { fans: 2, happiness: 1 } }, bad: { line: "No goal. The keeper will dine out on that for a year.", effect: { fans: 1, happiness: -1 } } },
@@ -100,25 +103,25 @@ export const STREET_MOMENTS: StreetMoment[] = [
     ignored: { line: "You kept walking. He put the pen back in his pocket.", effect: { fans: -1 } },
   },
   {
-    id: "lost-ball", title: "A lost ball", who: "Neighbour's lad", cast: 2,
+    id: "lost-ball", title: "A lost ball", who: "Neighbour's kids", cast: 2, kids: 2,
     call: "Mister! Our ball!",
     lines: ["It's gone over there and we're not allowed.", "Can you get it for us? Please?"],
     replies: [
       { label: "Wait there. I'll fetch it.", tone: "kind", answer: "It's by the tree. Thank you!", play: "fetch", good: { line: "Ball back, game back on.", effect: { fans: 1, happiness: 1 } } },
-      { label: "Ask your mum, lads.", tone: "cold", answer: "She said ask you.", play: "none", good: { line: "They sit on the kerb and wait for someone else.", effect: { happiness: -1 } } },
+      { label: "Ask your mum, you two.", tone: "cold", answer: "She said ask you.", play: "none", good: { line: "They sit on the kerb and wait for someone else.", effect: { happiness: -1 } } },
     ],
     ignored: { line: "You walked past. The ball is still over there.", effect: { fans: -1 } },
     hint: { fetch: "Walk to the ball, then bring it back" },
   },
   {
-    id: "bike-race", title: "A race", who: "Kid on a bike", cast: 1, bike: true,
+    id: "bike-race", title: "A race", who: "Kid on a bike", cast: 1, kids: 1, bike: true,
     call: "Race you! To the end of the road!",
     lines: ["I'm the fastest on this street.", "Bet you can't beat me to the end. Ready?"],
     replies: [
-      { label: "You're on. Three, two, one…", tone: "confident", answer: "GO!", play: "race", good: { line: "You got there first. He says he let you win.", effect: { fans: 1, happiness: 1 } }, bad: { line: "Beaten by a kid on a bike. He'll tell everyone.", effect: { fans: 1, happiness: -1 } } },
-      { label: "Not today. You'd only beat me.", tone: "humble", answer: "Ha! Knew it.", play: "none", good: { line: "He pedals off, unbeaten.", effect: { fans: 1 } } },
+      { label: "You're on. Three, two, one…", tone: "confident", answer: "GO!", play: "race", good: { line: "You got there first. Apparently you were let win.", effect: { fans: 1, happiness: 1 } }, bad: { line: "Beaten by a kid on a bike. The whole street will hear.", effect: { fans: 1, happiness: -1 } } },
+      { label: "Not today. You'd only beat me.", tone: "humble", answer: "Ha! Knew it.", play: "none", good: { line: "Off they pedal, unbeaten.", effect: { fans: 1 } } },
     ],
-    ignored: { line: "You did not look round. He raced himself.", effect: {} },
+    ignored: { line: "You did not look round. They raced on alone.", effect: {} },
     hint: { race: "First to the flag. The bike is quickest" },
   },
   {
