@@ -11,6 +11,11 @@
  *   poke     the body's points more than 3 mm outside an item that must cover them (the face out through the
  *            helmet, hair out through the cap's crown)
  * An item and head FAIL when either count reaches 3 in any pose. The test fails with the list.
+ * v2 (the game way, docs/plans/ACCESSORY_FIT.md): every bench head that wears a separate hair file wears one here
+ * (benchPeople.ts BENCH_HAIR: a bun, an afro, locs, a high top, a ponytail), and its visible points count as poke
+ * too (hair out through a helmet or a cap's crown). And SAME SHAPE: each modelled item's fixed parts, brought back
+ * to its own frame (minus the offset, over the scale), must match on every head to 0.002 (a lumpy, moulded item
+ * cannot pass this).
  * Also: the fit table holds every bench body (fitData.json, from measure-bodies.mts), and hair: every head that
  * wears modelled hair fits the scalp its hair is built on, its lift is the measured crown difference, and hair on
  * a head it was not built for is refused (style3d/fit/hairMatch.ts).
@@ -27,7 +32,7 @@ import { BENCH_HEADS, BENCH_POSES, benchItems, makeBenchPerson, poseBench, type 
 import { loadPeople3d, poseRest, type Person3D } from "../../lib/star/people3d";
 import { headPoints } from "../../lib/star/style3d/fit/measure";
 
-const TOL = 0.003, FAIL_AT = 3;
+const TOL = 0.003, FAIL_AT = 3, SHAPE_TOL = 0.002;
 const json = process.argv.includes("--json");
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
 const log = (...a: unknown[]) => { if (!json) console.log(...a); };
@@ -129,17 +134,31 @@ function itemTris(objs: THREE.Object3D[]) {
   return { P: new Float32Array(P), I };
 }
 
-/** Body points outside the item where it must cover them: a ray from the cover's centre to the point meets the item first. */
-function pokes(T: typeof THREE, p: Person3D, B: ReturnType<typeof posedBody>, it: ReturnType<typeof itemTris>, cover: NonNullable<BenchItem["cover"]>) {
+/** The visible separate hair's points as posed (world). */
+function hairPoints(p: Person3D): Float32Array {
+  const out: number[] = [], v = new THREE.Vector3();
+  for (const o of p.body.parent?.children ?? []) {
+    const m = o as THREE.SkinnedMesh;
+    if (o.name !== "ToonHair" || !m.isSkinnedMesh || !m.visible) continue;
+    m.updateMatrixWorld(true);
+    const n = m.geometry.getAttribute("position").count;
+    for (let i = 0; i < n; i += 2) { m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); out.push(v.x, v.y, v.z); }
+  }
+  return new Float32Array(out);
+}
+
+/** Body points (and hair points) outside the item where it must cover them: a ray from the cover's centre to the point meets the item first. */
+function pokes(T: typeof THREE, p: Person3D, B: ReturnType<typeof posedBody>, it: ReturnType<typeof itemTris>, cover: NonNullable<BenchItem["cover"]>, hair?: Float32Array) {
   const fn = cover(T, p);
   const ray = new THREE.Ray(), hit = new THREE.Vector3(), at = new THREE.Vector3();
   let n = 0;
   const tris: THREE.Vector3[][] = [];
   for (let f = 0; f < it.I.length; f += 3) tris.push([0, 1, 2].map((k) => new THREE.Vector3().fromArray(it.P, it.I[f + k] * 3)));
-  for (let i = 0; i < B.P.length / 3; i++) {
-    if (!B.head[i]) continue;
-    at.fromArray(B.P, i * 3);
-    const c = fn(T, p, at, { head: B.head[i], arm: 0 });
+  const nb = B.P.length / 3, nh = (hair?.length ?? 0) / 3;
+  for (let i = 0; i < nb + nh; i++) {
+    if (i < nb && !B.head[i]) continue;
+    if (i < nb) at.fromArray(B.P, i * 3); else at.fromArray(hair!, (i - nb) * 3);
+    const c = fn(T, p, at, { head: 1, arm: 0 });
     if (!c) continue;
     const dist = at.distanceTo(c);
     ray.set(c, at.clone().sub(c).normalize());
@@ -152,7 +171,42 @@ function pokes(T: typeof THREE, p: Person3D, B: ReturnType<typeof posedBody>, it
 }
 
 const anims = await loadPeople3d(nodeLoader, "anims", "new");
-interface Row { item: string; head: string; inside: number[]; poke: number[]; fail: boolean; missing?: boolean }
+interface Row { item: string; head: string; inside: number[]; poke: number[]; fail: boolean; missing?: boolean; shape?: number }
+
+/** Each modelled item's fixed parts in its own frame (bind − offset, over the scale, turned back): the same on every head. */
+type Unit = Map<string, Float32Array>;
+function unitShapes(objs: THREE.Object3D[]): Unit {
+  const out: Unit = new Map();
+  for (const o of objs) {
+    const r = o.userData?.rigid;
+    if (!r) continue;
+    const g = (o as THREE.Mesh).geometry, pa = g.getAttribute("position");
+    for (const info of (Array.isArray(r) ? r : [r]) as { id: string; s: number; o: number[]; tilt: number; parts: { start: number; count: number }[]; basis?: number[] }[]) {
+      const rot = new THREE.Matrix4().makeRotationX(-info.tilt);
+      const bas = info.basis ? new THREE.Matrix4().set(info.basis[0], info.basis[1], info.basis[2], 0, info.basis[3], info.basis[4], info.basis[5], 0, info.basis[6], info.basis[7], info.basis[8], 0, 0, 0, 0, 1) : null;
+      const v = new THREE.Vector3(), all: number[] = [];
+      for (const part of info.parts) for (let i = part.start; i < part.start + part.count; i++) {
+        v.set(pa.getX(i) - info.o[0], pa.getY(i) - info.o[1], pa.getZ(i) - info.o[2]).divideScalar(info.s);
+        if (bas) v.applyMatrix4(bas); else v.applyMatrix4(rot);
+        all.push(v.x, v.y, v.z);
+      }
+      out.set(info.id, new Float32Array(all));
+    }
+  }
+  return out;
+}
+const firstShape = new Map<string, Float32Array>();
+/** The largest difference (unit) from the first head's shape; Infinity when the point count differs. */
+function shapeDiff(u: Unit): number {
+  let worst = 0;
+  for (const [id, a] of u) {
+    const f = firstShape.get(id);
+    if (!f) { firstShape.set(id, a); continue; }
+    if (f.length !== a.length) return Infinity;
+    for (let i = 0; i < a.length; i++) worst = Math.max(worst, Math.abs(a[i] - f[i]));
+  }
+  return worst;
+}
 const rows: Row[] = [];
 const t0 = Date.now();
 for (const h of BENCH_HEADS) {
@@ -173,6 +227,7 @@ for (const h of BENCH_HEADS) {
     p.body.geometry = bodyGeo; p.outline.geometry = inkGeo;
     let worn = item.perPose ? null : item.put(THREE, p);
     if (!item.perPose && !worn) { row.missing = true; row.fail = true; rows.push(row); continue; }
+    if (worn) row.shape = shapeDiff(unitShapes(worn.objects));
     for (const pose of BENCH_POSES) {
       poseBench(THREE, p, pose);
       if (item.perPose) { worn?.remove(); worn = item.put(THREE, p); if (!worn) { row.missing = true; break; } }
@@ -182,12 +237,12 @@ for (const h of BENCH_HEADS) {
       const x = new THREE.Vector3();
       for (let i = 0; i < it.P.length / 3; i++) { x.fromArray(it.P, i * 3); const d = signedToBody(B, x); if (d !== null && d < -TOL && insideByRays(B, x)) inside++; }
       row.inside.push(inside);
-      row.poke.push(item.cover ? pokes(THREE, p, B, it, item.cover) : 0);
+      row.poke.push(item.cover ? pokes(THREE, p, B, it, item.cover, hairPoints(p)) : 0);
     }
     worn?.remove();
-    row.fail = !!row.missing || row.inside.some((k) => k >= FAIL_AT) || row.poke.some((k) => k >= FAIL_AT);
+    row.fail = !!row.missing || row.inside.some((k) => k >= FAIL_AT) || row.poke.some((k) => k >= FAIL_AT) || (row.shape ?? 0) > SHAPE_TOL;
     rows.push(row);
-    log(`${row.fail ? "✗" : "✓"} ${item.id.padEnd(8)} ${h.label.padEnd(22)} inside ${row.inside.join("/").padEnd(14)} poke ${row.poke.join("/")}${row.missing ? " (not put on)" : ""}`);
+    log(`${row.fail ? "✗" : "✓"} ${item.id.padEnd(10)} ${h.label.padEnd(22)} inside ${row.inside.join("/").padEnd(14)} poke ${row.poke.join("/").padEnd(12)}${row.shape !== undefined ? ` shape ${row.shape === Infinity ? "differs" : row.shape.toFixed(4)}` : ""}${row.missing ? " (not put on)" : ""}`);
   }
   p.mixer.stopAllAction();
 }

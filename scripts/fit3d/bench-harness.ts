@@ -12,7 +12,7 @@ import { loadPeople3d, poseRest } from "@/lib/star/people3d";
 import { dressCloth } from "@/lib/star/style3d/toon/clothes";
 import { makeWoman3d } from "@/lib/star/people/women3d";
 import { womanLook } from "@/lib/star/people/women";
-import { BENCH_HEADS, benchItems, makeBenchPerson, poseBench, type BenchPose } from "./benchPeople";
+import { BENCH_HAIR, BENCH_HEADS, benchItems, makeBenchPerson, poseBench, type BenchPose } from "./benchPeople";
 
 async function main() {
   const loader = new GLTFLoader();
@@ -40,7 +40,7 @@ async function main() {
       if (h.woman) {
         const pick = ({ w1: ["partner", 29], w2: ["nan", 72], w3: ["kidfan", 11] } as const)[h.woman];
         const look = womanLook(`bench-${h.id}`, pick[0], { age: pick[1], outfit: "casual" });
-        p = (await makeWoman3d(THREE, SkeletonUtils, loader, anims, { ...look, woman: h.woman }, { outline: 0 })).person;
+        p = (await makeWoman3d(THREE, SkeletonUtils, loader, anims, { ...look, woman: h.woman, womanHair: (BENCH_HAIR[h.id] ?? look.womanHair) as any }, { outline: 0 })).person;
       } else {
         p = await makeBenchPerson(THREE, SkeletonUtils, loader, anims, h);
         if (o.cloth !== false) dressCloth(THREE, p, "kit", h.id);
@@ -56,8 +56,11 @@ async function main() {
         const at = new THREE.Vector3(), from = new THREE.Vector3();
         if (item.look === "head") {
           p.bones.Head.getWorldPosition(at); at.y += 0.03;
-          const side = o.view === "side" ? 1.4 : 0.6;
+          const side = o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : 0.6;
           from.set(at.x + Math.sin(side) * 1.35, at.y + 0.1, at.z + Math.cos(side) * 1.35);
+        } else if (item.look === "neck") {
+          p.bones.neck.getWorldPosition(at); at.y -= 0.04;
+          from.set(at.x + 0.45, at.y + 0.3, at.z + 0.75);
         } else if (item.look === "wrist") {
           p.bones.LeftHand.getWorldPosition(at);
           const fore = new THREE.Vector3(); p.bones.LeftForeArm.getWorldPosition(fore);

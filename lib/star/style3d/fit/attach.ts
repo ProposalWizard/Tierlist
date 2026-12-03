@@ -25,10 +25,15 @@
  *   onWrist      watch, band         the wrist ring, the wrist's shares
  *   neck         chain, scarf        the neck ring, the neck's shares
  *   inHand       phone, cup, pen     the grip (in the palm, along the fingers), all on the hand bone
+ *
+ * v2 (the game way, docs/plans/ACCESSORY_FIT.md): head items are modelled once (./rigid.ts) and put on with one
+ * scale and one offset from the table; a builder that marks its object `userData.cover = { press, hideHair }`
+ * gets the hair under it pressed in or hidden (./cover.ts), and remove() gives it back.
  */
 import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import FIT from "./fitData.json";
+import { coverHead, type Press } from "./cover";
 import { measureBody, type BodyFit, type BodySource, type HeadFit, type RingFit, type GripFit, type V3 } from "./measure";
 
 type Three = typeof import("three");
@@ -212,7 +217,10 @@ export function attachToPerson(T: Three, p: Person3D, item: FitItem, socket: Soc
     sm.bind(p.body.skeleton, p.body.bindMatrix);
     meshes.push(sm);
   });
-  return { meshes, remove() { for (const m of meshes) { m.parent?.remove(m); m.geometry.dispose(); } } };
+  // an item that covers the head (a helmet, a cap): the hair under it is pressed in, or hidden (./cover.ts)
+  const cover = built.userData?.cover as { press: Press; hideHair?: boolean } | undefined;
+  const undo = cover ? coverHead(T, p, cover.press, { hideHair: cover.hideHair }).undo : null;
+  return { meshes, remove() { for (const m of meshes) { m.parent?.remove(m); m.geometry.dispose(); } undo?.(); } };
 }
 
 /** Bake one ready bind-space geometry (colours and all) as a skinned mesh with per-vertex shares (accessories.ts). */
