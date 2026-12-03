@@ -9,6 +9,7 @@ import type { ActorLook, CareerContext, CastMember } from "./types";
 import { hashStr, rng } from "./math";
 import { playerModelFor } from "../people3d";
 import { womanLookFor, type WomanLookResult } from "../people/women";
+import { castKids } from "../people/kids";
 import { ALL_PRESETS, lookKey, presetById, presetLook, presetsFor, type PeoplePreset, type PersonLookResult, type PersonRole } from "../people/presets";
 
 const SKINS = ["#c68642", "#8d5524", "#e0ac69", "#5c3a1e", "#f1c27d", "#a36a3e", "#d9a066", "#6b4226"];
@@ -107,10 +108,22 @@ export function castAll(cast: readonly CastMember[], career?: CareerContext): Ma
   const presets = new Set<string>(), keys = new Set<string>();
   const club = career?.club ?? DEFAULT_CLUB, opp = career?.opponent ?? DEFAULT_RIVAL;
   const women = new Set<string>();
+  const kidIds: string[] = [];
   for (const m of cast) {
     const look = castLook(m, career);
     // a woman (job U): her look from the women (lib/star/people/women.ts) by her story id, never a man's preset;
     // two women in one scene never share a body, hairstyle, top and hair colour
+    // a kid (3 Dec 2026): the seeded mix of a boy, a teen lad and a girl, each on their own young body; two
+    // kids in one scene never look the same (castKids), and a girl is never the same as a woman here
+    if (m.id !== "you" && m.look?.kid) {
+      const id = m.look.personId ?? m.id;
+      const K = castKids([...kidIds, id], { club: career?.club?.name });
+      const L = K[K.length - 1];
+      kidIds.push(id);
+      look.people = L; look.skin = L.skin; look.hair = L.hairColour; look.grey = L.grey;
+      out.set(m.id, look);
+      continue;
+    }
     if (m.id !== "you" && m.look?.female) {
       const id = m.look.personId ?? m.id;
       const key = (x: WomanLookResult) => `${x.woman}|${x.womanHair}|${x.clothColours.top ?? ""}|${x.hairId}`;

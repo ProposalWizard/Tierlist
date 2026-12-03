@@ -203,3 +203,62 @@ For comparison: a man's body (d1) idle 1.3, sit_idle 1.0, hug 7.8; C's w1 idle 1
 - **Measured:** heights, head sizes, arm clearance, hair crossing 0, KB.
 - **Reasoned:** that clips settled for her body would fix sitting and the hug.
 - **Nobody has seen it on a phone.**
+
+## Arm fix and kids (3 Dec 2026)
+
+### Arms: baked per body, per clip
+
+Each own body gets its own arm turns for each clip, worked out once at build time
+(`tools/motionref/arm_clearance.mts --bake`, 20 samples a second) and stored in
+`lib/star/people/armFixData.json` (79 KB, xyz in thousandths). `lib/star/people/armFix.ts` lays them on the
+clip once when it loads (`womanAnims`, and `CLIP_HOOKS` in `footballAnims.ts`). Nothing pushes the arms
+every frame for this. A clip whose fix measured worse (w1 applause and stand_up_ual, w2 talk, w3 jog_easy,
+k1 frustrated, k2 shot_r and sit_down) is left out, so no clip is worse than before.
+
+Deepest point of a forearm or hand in the body, `--live`, 33 clips each (whole arm in brackets):
+
+| Body | clips under 1 cm, before → after | still over 1 cm |
+|------|------|------|
+| w1 | 21 → 29 (20 → 28) | walk_relaxed 3.1, stand_up_ual 2.8, sitidle 2.5, frustrated 1.1 |
+| w2 | 15 → 32 (12 → 31) | sitidle 7.6 |
+| w3 | 12 → 28 (10 → 28) | frustrated 11.9, celebrate 10.5 (was 13.2), jog_easy 8.5, dejected 4.4, point 3.6 |
+| k1 | 23 → 30 (22 → 29) | run 5.7, frustrated 1.8, stand_up 1.2 |
+| k2 | 26 → 32 (20 → 30) | sit_down 1.2 |
+
+The ones asked about: w2 sit_idle 7.7 → 0.0 cm, w2 hug 11.5 → 0.0 (whole arm 12.0 → 0.8), w1 hug whole arm
+7.1 → 0.0, k2 sit_idle 10.7 → 0.0.
+
+Stills: `docs/plans/women-v2/armfix-hug-before.webp` / `armfix-hug-after.webp`.
+
+### Hem and locs
+
+- **Tee hem:** on an own body (woman or kid) the jeans' waistband under a tee or fan shirt now sits at
+  waist − 2.5 cm (`underTop`, `outfits.ts`). The two shells crossed in the fold and made teeth.
+  Stills: `hem-w2-before.webp` / `hem-w2-after.webp`.
+- **Locs at the shoulder:** loose hair is pushed out of a tube from each shoulder joint to the upper arm
+  (`hair.ts`, `SHOULDER_R` 0.24 of the shoulder span; `?hairshoulder=0` turns it off).
+  Stills: `locs-shoulder-off.webp` / `locs-shoulder-on.webp`.
+
+### Kids
+
+k1 a boy (1.525 m) and k2 a teen lad (1.749 m), the girl is w3. How they are made: `tools/kids3d/README.md`.
+Stills: `docs/plans/kids-v2/`. Cast as a seeded mix (boy 4, teen 3, girl 3) in the street moments, on the
+cage pitch and in cut scenes (`look: { kid: true }`).
+
+### What is weak
+
+- **w2 hug after the fix:** clear of her body, but her arms reach up and out; it reads less like a hug.
+- **Not solved:** w2 sitidle 7.6, w3 frustrated 11.9, celebrate 10.5, jog_easy 8.5, k1 run 5.7.
+- **Locs:** the push is proven with a big radius; at 0.24 no change was seen in the walk, and the physio
+  frame was not filmed again.
+- **Fan shirt:** white blocky print marks on the kids and w3 (the print was there before).
+  Small red flecks remain at k1's tee hem.
+- **Street moments:** the same seeded girl often stands first in each moment.
+- **accessoryFit:** "phone on w2" fails, also on the code before this round.
+
+### Seen, measured, reasoned
+
+- **Seen:** every still in `docs/plans/kids-v2/` and the arm, hem and locs stills, at phone size on a computer.
+- **Measured:** arm clearance before and after on all five bodies, heights, KB (kids 895 of 980 KB).
+- **Reasoned:** that the dropped clips are back to their before numbers (they now have no fix).
+- **Nobody has seen it on a phone.**

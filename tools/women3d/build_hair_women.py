@@ -347,6 +347,8 @@ OWN = {"highPony": s_high_pony, "setCurls": s_set_curls,
 # the men's styles a woman also wears, rebuilt on her scalp
 # ponytail and locsLong retired by the rebuild: longTied and locsLongW replace them
 REUSED = ["manBun", "locsBun", "afro", "braids", "twists", "curlyTop"]
+# the boy's and the teen lad's (tools/kids3d): what lads wear, every texture covered (RUL-3D-010)
+KID_STYLES = ["crew", "curlyTop", "afro", "twists", "highTop", "slickBack", "locsShort", "braids"]
 
 
 def run():
@@ -354,6 +356,9 @@ def run():
         bpy.data.objects.remove(o)
     head_dir, out_dir, base = argv[:3]
     every = {**{k: STYLES[k] for k in REUSED}, **OWN}
+    # the kids (tools/kids3d/build.sh, KIDS=1): the men's short styles only, rebuilt on the boy's and the teen's own scalps
+    if os.environ.get("KIDS") == "1":
+        every = {k: STYLES[k] for k in KID_STYLES}
     want = argv[3:] or list(every)
     os.makedirs(out_dir, exist_ok=True)
     H = Head(head_dir)

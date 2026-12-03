@@ -285,6 +285,8 @@ export const STORY_PLACES: Record<StoryPlaceId, StoryPlace> = {
     spots: {
       gate: { at: [1.5, 7.0], yaw: W + 0.3, what: "at the gate" },
       centre: { at: [0.6, -0.4], yaw: PI, what: "on the turf" },
+      // the town's kids on it (3 Dec 2026: what it was built for), one by the far goal
+      goalmouth: { at: [-2.2, -2.8], yaw: 0.35, what: "by the far goal" },
       you: { at: [-0.4, 6.9], yaw: E - 0.2, what: "by the plaque" },
     },
     time: "evening", unlock: "cage-pitch", joins: "the street / the drive into town: a turning onto the estate",

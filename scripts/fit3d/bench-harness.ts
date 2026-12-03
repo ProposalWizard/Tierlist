@@ -37,7 +37,12 @@ async function main() {
     for (const h of BENCH_HEADS.filter((x) => !o.heads || o.heads.includes(x.id))) {
       // a woman as the game makes her (her face paint, her hair, her clothes); a man in the bench kit
       let p: any;
-      if (h.woman) {
+      if (h.woman === "k1" || h.woman === "k2") {
+        // a kid as the game makes him (people/kids.ts ladLook), with the bench hair
+        const { ladLook } = await import("../../lib/star/people/kids");
+        const look = ladLook(`bench-${h.id}`, h.woman === "k1" ? "boy" : "teen", { outfit: "casual" });
+        p = (await makeWoman3d(THREE, SkeletonUtils, loader, anims, { ...look, kidHair: (BENCH_HAIR[h.id] ?? look.kidHair) as any }, { outline: 0 })).person;
+      } else if (h.woman) {
         const pick = ({ w1: ["partner", 29], w2: ["nan", 72], w3: ["kidfan", 11] } as const)[h.woman];
         const look = womanLook(`bench-${h.id}`, pick[0], { age: pick[1], outfit: "casual" });
         p = (await makeWoman3d(THREE, SkeletonUtils, loader, anims, { ...look, woman: h.woman, womanHair: (BENCH_HAIR[h.id] ?? look.womanHair) as any }, { outline: 0 })).person;
