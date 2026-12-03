@@ -197,7 +197,8 @@ export function accessoryLook(baseId: string, level: number): AccessoryLook | nu
     case "shades":
       return { ...base, main: L(lv, ["#16161a", "#16161a", GOLDM, SILV, BRIGHT]), second: L(lv, ["#1c2430", "#2a1f17", "#3b2a14", "#1f3a5a", "#2a2a2e"]), detail: L(lv, ["#16161a", "#16161a", GOLDM, SILV, BRIGHT]) };
     case "beanie": // a knit, the cuff a shade darker, a pompom
-      return { ...base, main: L(lv, ["#3b4252", "#7a1d2b", "#1f3a5a", "#16161a", "#e9e4d8"]), second: L(lv, ["#323846", "#651824", "#1a314c", "#121215", "#d8d2c4"]), detail: L(lv, ["#3b4252", "#f1efe9", "#f1efe9", GOLDM, "#16161a"]), shine: 0.05 };
+      // (lighter knits since 3 Dec 2026: a dark beanie read as a black helmet)
+      return { ...base, main: L(lv, ["#b9b3a6", "#c0392f", "#3d7cc9", "#e2a33a", "#ece7db"]), second: L(lv, ["#a49e91", "#a5302a", "#336bb0", "#cc8f2c", "#dcd6c8"]), detail: L(lv, ["#ece7db", "#f1efe9", "#f1efe9", "#f6f3ec", "#c0392f"]), shine: 0 };
     case "cap":
       return { ...base, main: L(lv, ["#6b7280", "#2e3a55", "#f1efe9", "#16161a", "#16161a"]), second: L(lv, ["#4b5160", "#2e3a55", "#16161a", "#16161a", "#16161a"]), detail: L(lv, ["#22252b", "#f1efe9", GOLDM, SILV, GOLDM]) };
   }

@@ -12,7 +12,7 @@ import { loadPeople3d, poseRest } from "@/lib/star/people3d";
 import { dressCloth } from "@/lib/star/style3d/toon/clothes";
 import { makeWoman3d } from "@/lib/star/people/women3d";
 import { womanLook } from "@/lib/star/people/women";
-import { BENCH_HAIR, BENCH_HEADS, benchItems, makeBenchPerson, poseBench, type BenchPose } from "./benchPeople";
+import { BENCH_HAIR, BENCH_HEADS, benchItems, makeBenchPerson, poseBench, setBenchHair, type BenchPose } from "./benchPeople";
 
 async function main() {
   const loader = new GLTFLoader();
@@ -29,7 +29,8 @@ async function main() {
   const sun = new THREE.DirectionalLight("#fff4e6", 2.2); sun.position.set(1.5, 3, 2.5); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(26, 1, 0.02, 20);
 
-  (window as any).__bench = async (o: { item: string; heads?: string[]; poses?: BenchPose[]; size?: number; cloth?: boolean; view?: string }) => {
+  (window as any).__bench = async (o: { item: string; heads?: string[]; poses?: BenchPose[]; size?: number; cloth?: boolean; view?: string; hair?: string }) => {
+    setBenchHair(o.hair);
     const size = o.size ?? 300;
     renderer.setSize(size, size, false);
     const item = benchItems(hold).find((i) => i.id === o.item)!;
@@ -56,7 +57,7 @@ async function main() {
         const at = new THREE.Vector3(), from = new THREE.Vector3();
         if (item.look === "head") {
           p.bones.Head.getWorldPosition(at); at.y += 0.03;
-          const side = o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : 0.6;
+          const side = o.view === "front" ? 0 : o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : 0.6;
           from.set(at.x + Math.sin(side) * 1.35, at.y + 0.1, at.z + Math.cos(side) * 1.35);
         } else if (item.look === "neck") {
           p.bones.neck.getWorldPosition(at); at.y -= 0.04;

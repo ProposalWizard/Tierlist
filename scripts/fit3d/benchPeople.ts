@@ -37,6 +37,10 @@ export const BENCH_HEADS: BenchHead[] = [
  * styles on purpose. The other men's hair is part of their body mesh.
  */
 export const BENCH_HAIR: Record<string, ToonHair | WomanHair> = { h3: "manBun", h7: "afro", h8: "locsLong", h9: "highTop", m2: "mullet", m3: "slickBack", w1: "highPony", w2: "afro", w3: "longTied" };
+/** Another hair for some heads, for one run: "w1:longLoose,w2:pixie" (BENCH_HAIR=… on the sheet, --hair=… on the test). */
+export function setBenchHair(spec?: string | null) {
+  for (const kv of (spec ?? "").split(",").filter(Boolean)) { const [h, hair] = kv.split(":"); if (h && hair) BENCH_HAIR[h] = hair as ToonHair | WomanHair; }
+}
 
 /** Put the bench head's hair file on (Node and the browser alike). */
 export async function benchHair(T: Three, loader: any, p: Person3D, h: BenchHead) {

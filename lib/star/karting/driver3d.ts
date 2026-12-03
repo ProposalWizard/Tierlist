@@ -21,7 +21,7 @@ import { toonSkinFor, toonHairFor } from "../style3d/toon/bodies";
 import { farBodies, type FarBodies } from "../world3d/farBodies";
 import { attachToPerson, type Attached } from "../style3d/fit/attach";
 import { buildHelmet, helmetPress } from "../style3d/fit/rigid";
-import { accessoryMaterial } from "../style3d/toon/accessories";
+import { accessoryInk, accessoryInkMaterial, accessoryMaterial } from "../style3d/toon/accessories";
 
 /** Where a driver's body goes, in the kart's own frame (metres; +z the way it drives, +y up). */
 export interface KartSeat {
@@ -124,7 +124,9 @@ export function addHelmet(T: any, p: Person3D, colour: string, mats: Map<string,
     m.userData = { rigid: b.rigid, helmet: true, cover: { press: helmetPress(T, b.fit), hideHair: true } };
     return m;
   }, "head", "aroundHead", { name: "Helmet" });
-  for (const m of worn?.meshes ?? []) { m.userData.helmet = true; delete m.userData.cover; }
+  let ink = mats.get("accessories-ink");
+  if (!ink) { ink = accessoryInkMaterial(T); mats.set("accessories-ink", ink); }
+  for (const m of worn?.meshes ?? []) { m.userData.helmet = true; delete m.userData.cover; accessoryInk(T, m, ink); }
   return worn;
 }
 
