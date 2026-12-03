@@ -11,28 +11,44 @@
      "what": "In 'coming soon' or 'closed beta' mode, people without access see a lock page, not the game. It is asleep while the site is set to live. There is no code box inside the game itself.",
      "state": "in",
      "check": "Do we launch locked? Does the lock page look right?",
-     "id": "A1"
+     "id": "A1",
+     "said": "Harry, 28 Nov 2026 (closed beta plan): one site setting, four positions. Only this game is ever locked: \"the small games keep bringing people in\". Admins and testers always pass.",
+     "good": "The lock is only checked on the game's own page and reads the setting at most once a minute. The rule has tests. Test builds are never locked.",
+     "bad": "Likely: nobody has looked at the lock page on the live site with invited and uninvited accounts. The 60-day launch (v0.149) is a plan page, not a set date.",
+     "first": "Put a test copy of the site into closed beta. Open the game as an admin, an invited player and an uninvited one. Look at the lock page on a phone."
     },
     {
      "name": "The game's address",
      "what": "Players use /road-to-the-golden-ball. The old addresses forward to it.",
      "state": "in",
      "check": "Is this the final name and address?",
-     "id": "A2"
+     "id": "A2",
+     "said": "Harry, 12 Nov 2026: \"The new name right now is Road to the Golden Ball\" (FACT-UI-020). Mikey, 3 Nov 2026: \"star-dev is clearly like a development link\".",
+     "good": "Both old addresses and old Home Screen icons forward for good. Saves are kept per site, not per address, so the rename lost nothing.",
+     "bad": "Harry said \"right now\", so the name may not be final. Inside the files the game still carries the old Ballon d'Or name, which can confuse the notes.",
+     "first": "Say yes or no: is Road to the Golden Ball the launch name? Then open both old addresses on a phone and check they land in the game."
     },
     {
      "name": "Game fills the whole screen",
      "what": "The site menu and footer are hidden, and Add to Home Screen opens it like an app. This affects every screen.",
      "state": "in",
      "check": "Phone, tablet and computer all fill properly.",
-     "id": "A3"
+     "id": "A3",
+     "said": "Harry, 1 Oct 2026: \"maybe you need to remember to do it in full screen as well\". The site menu and footer are hidden on the game only.",
+     "good": "No flash of the site menu while it loads. Every other page keeps its menu.",
+     "bad": "In the Old look the site menu stays. Likely: tablets and odd screen shapes have been checked far less than phones.",
+     "first": "Open the game on a phone, a tablet and a computer, and from an iPhone Home Screen icon. Note any edge the game does not reach."
     },
     {
      "name": "Old look / New look",
      "what": "The old career screens are kept frozen as a backup. New is the default.",
      "state": "in",
      "check": "Do we keep the old look at launch or remove it?",
-     "id": "A4"
+     "id": "A4",
+     "said": "Harry, 1 Oct 2026: \"keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on\". RUL-UI-003: switches stay until decided.",
+     "good": "Both looks share the same save, rules, match and trial. New players get New. The old screens are frozen, so nobody restyles them by accident.",
+     "bad": "Old is frozen at 1 Oct 2026, so it lacks what came after (new menu, story start). Keeping it doubles what must be checked at launch.",
+     "first": "Switch to Old in Settings and play ten minutes. Then decide: hide the switch from players at launch, or keep it as a way back."
     }
    ]
   },
@@ -47,6 +63,10 @@
      "state": "in",
      "check": "Is this the opening we want? Do we want a Knowitball logo first?",
      "id": "B1",
+     "said": "Harry, 28 Nov 2026: \"the opening intro needs to be better and have a set time past the loading time, I don't want a 0.3 second opening intro\". He then picked this one: \"Yes that intro is great\".",
+     "good": "It shows with the first bytes of the page. It stays about 3 seconds at least, never ends before the game is ready, and a tap skips after 1 second.",
+     "bad": "No Knowitball logo before it. Likely: nobody has judged it on a slow phone with slow signal, where the hold can run long.",
+     "first": "Watch it three times on a phone: first visit, return visit, slow signal. Then answer one question: Knowitball logo first, yes or no?",
      "image": "shots/B1.jpg"
     },
     {
@@ -54,35 +74,56 @@
      "what": "Two other openings are still in the files but switched off.",
      "state": "off",
      "check": "Delete them or use one?",
-     "id": "B2"
+     "id": "B2",
+     "said": "Harry, 28 Nov 2026 asked for a trophy lift to \"match the vibe of the app icon\", then the same day picked the icon opening instead.",
+     "good": "Both trophy lifts still work and can be watched on the loading test page. Going back to them is a one-line change.",
+     "bad": "Two unused openings and their pictures stay in the game. RUL-UI-003 says never remove a switch unasked, so this needs a clear yes from you.",
+     "first": "Watch both trophy lifts on the loading test page next to the icon opening. Say: keep one as a spare, or delete both."
     },
     {
      "name": "Crowd cheer under the opening",
      "what": "It only plays if the page was already tapped, so a first visit is almost always silent.",
      "state": "half",
      "check": "Do we want sound on the opening at all?",
-     "id": "B3"
+     "id": "B3",
+     "said": "Harry, 28 Nov 2026: \"the lifting of the trophy, celebrations and a cheer\". The note adds that browsers only let a page make sound after a tap.",
+     "good": "It follows the Sound effects setting, swells and fades cleanly, and can never break the opening if sound is blocked.",
+     "bad": "A first visit is almost always silent, so most new players never hear it. It was made for the trophy lift, not the icon opening that plays now.",
+     "first": "Decide: sound on the opening, yes or no. Likely: if yes, the fix is to start the cheer on the \"Tap to start\" tap."
     },
     {
      "name": "'Tap to start'",
      "what": "The opening holds on its last frame until a tap, then fades to the main menu.",
      "state": "in",
      "check": "Wording and feel.",
-     "id": "B4"
+     "id": "B4",
+     "said": "Harry, 28 Nov 2026: \"that intro is great, then click to get into the main menu\".",
+     "good": "The menu is drawn underneath while the opening plays, so it is ready the moment you tap. The last frame keeps moving while it waits.",
+     "bad": "Likely: \"Tap\" reads oddly on a computer. It also adds one more tap before every session.",
+     "first": "Open the game on a phone and a computer. Read the words out loud and feel the fade. Agree the wording.",
+     "image": "shots/B4.jpg"
     },
     {
      "name": "'Loading career…' screen",
      "what": "A plain text screen under the opening while sign-in and the save are checked.",
      "state": "in",
      "check": "Should it ever be visible? It is plain.",
-     "id": "B5"
+     "id": "B5",
+     "said": "No one is quoted on it. The opening's note (Harry's 27 Nov 2026 job) records the measure before: 3.4 seconds of blank page, then this screen. The opening now stays up over it.",
+     "good": "On a first load the opening covers it, so most players should never see it.",
+     "bad": "Plain text, no picture. Likely: it can still show when you come back into the game without a full reload.",
+     "first": "Try to make it appear: sign out and in, switch saves, use slow signal. If you can see it, ask for it to wear the opening's look."
     },
     {
      "name": "Music at the start",
      "what": "Game music is off by default and silent during set-up. The trial plays a practice track when music is on.",
      "state": "in",
      "check": "Should music be on by default? Menu music?",
-     "id": "B6"
+     "id": "B6",
+     "said": "Mikey, 21 Oct 2026: \"it should be a toggle which you turn on in the settings\" and \"they shouldn't be too overpowering to take away from the game\".",
+     "good": "11 original tracks, each for a moment (home, training, match states, full time). Kept quiet under the crowd. Which track plays where is tested.",
+     "bad": "Off by default, so most players never hear any of it. Nothing plays on the opening, the menu or set-up.",
+     "first": "Turn music on and play from the menu through the trial. Decide two things: on by default? A track for the main menu?"
     }
    ]
   },
@@ -96,28 +137,44 @@
      "what": "On the live game a signed-out visitor sees only a card and a Google sign-in button.",
      "state": "in",
      "check": "Is a sign-in wall right for launch, or should people play first?",
-     "id": "C1"
+     "id": "C1",
+     "said": "Harry, 25 Oct 2026, called guest accounts \"a massive, massive idea that needs to be applied\". The wall is what shows while guest play is off.",
+     "good": "Simple and safe: every player has an account, so every career saves online from minute one.",
+     "bad": "A new visitor must sign in with Google before seeing any football. Likely: this is the biggest drop-off point for people arriving cold.",
+     "first": "Open the game signed out on a phone. Decide together: wall at launch, or guest play (C2) first."
     },
     {
      "name": "Guest play",
      "what": "A Play button that makes a hidden account, then 'Save your career' prompts later. Built, but switched off by a site setting.",
      "state": "off",
      "check": "Turn it on for launch?",
-     "id": "C2"
+     "id": "C2",
+     "said": "Harry, 25 Oct 2026: \"a massive, massive idea that needs to be applied\" and \"We should have a max amount of days before they have to sign in or get prompted every day, maybe 7 days.\"",
+     "good": "Built. A guest keeps the same account when Google is added, so no career is lost. A Google account that is already taken is handled. Prompt timing is tested.",
+     "bad": "Off. The patch notes list the switch-on steps: a human check, a Supabase secret, a database script and settings, then the site switch. No real player has used it.",
+     "first": "Look at the guest test page to see every screen. Then decide on or off for launch, and book the switch-on steps with whoever holds the keys."
     },
     {
      "name": "Ad landing pages",
      "what": "Pages that skip the menu and drop a new player straight into the trial. They need guest play on.",
      "state": "off",
      "check": "Needed for the marketing plan?",
-     "id": "C3"
+     "id": "C3",
+     "said": "Harry, 25 Oct 2026: \"custom landing pages and custom accounts straight from TikTok/Instagram ads\".",
+     "good": "A new ad page is one entry in a list. It records which ad a player came from. Every name on the pages is invented.",
+     "bad": "Dead until guest play is on. Likely: no real ad has pointed at one, so nobody knows how many people stay.",
+     "first": "Check the 60-day plan (v0.149): it puts paid ads after day 60. If that holds, park this until guest play is decided."
     },
     {
      "name": "Playing signed out (developers and the phone app)",
      "what": "A local-only save that never goes online. It cannot reach the live site.",
      "state": "in",
      "check": "Nothing to do unless the phone app ships.",
-     "id": "C4"
+     "id": "C4",
+     "said": "Mikey, 5 Nov 2026, wants the phone app \"completely, perfectly playable offline\" (FACT-UI-019). Signed-out play on the website is for developers and test runs only.",
+     "good": "It cannot reach the live site: a live build switches it off. It is what lets the playtest runs play without Google.",
+     "bad": "A local-only save never goes online, so a lost phone is a lost career. The launch plan says the app needs sign-in and cloud saves first.",
+     "first": "Nothing to do now. Come back to it when the phone app has a date."
     }
    ]
   },
@@ -131,77 +188,124 @@
      "what": "Every change is written at once to the phone or browser.",
      "state": "in",
      "check": "Play, close, reopen: is everything there?",
-     "id": "D1"
+     "id": "D1",
+     "said": "Nothing found in the notes.",
+     "good": "Every change is saved at once. If the device cannot save, a bar says so straight away and the game carries on.",
+     "bad": "Likely: a phone can clear or fill up browser storage. On an iPhone the Home Screen app and Safari keep separate saves (see D9).",
+     "first": "Play a match, close the game part-way through a screen, reopen. Do it on an iPhone, an Android phone and a computer. Note anything missing."
     },
     {
      "name": "Saving online",
      "what": "The save goes up 3 seconds after a match or season change, otherwise at most once a minute, and at once when the page is closed. Failed uploads retry, with a 'Couldn't save online' bar.",
      "state": "in",
      "check": "Test on bad signal.",
-     "id": "D2"
+     "id": "D2",
+     "said": "Harry, 28 Nov 2026: his saves were \"cooked — completely different on my phone and pc\". An older patch note lists the fix \"save the moment the app is hidden\".",
+     "good": "Failed uploads retry, and a bar tells the player. The save goes up at once when the page is closed.",
+     "bad": "Likely: the gap of up to a minute between uploads is where bad signal leaves the phone and online copies apart. No note shows a test on real bad signal.",
+     "first": "On a phone, play a match in flight mode, then turn signal back on. Watch for the bar, then open the same save on a computer."
     },
     {
      "name": "Server checks on saves",
      "what": "The server refuses an upload built on an old copy. A cheat check compares money, skills and trophies with the last trusted save, but for now it only writes a log.",
      "state": "half",
      "check": "When do we switch the cheat check from log-only to blocking?",
-     "id": "D3"
+     "id": "D3",
+     "said": "Harry, 7 Oct 2026: \"We need to fix that… ideally everything is safe and working.\" The note says log-only is how the team learns the false-alarm rate before acting.",
+     "good": "Uploads built on an old copy are refused for real since 27 Nov (FACT-DAT-017). The cheat limits were run against honest test careers with no false alarms.",
+     "bad": "The cheat check only writes a log. The casino makes money limits fuzzy. No note says what the log has caught so far.",
+     "first": "Ask for a count of what the cheat log has flagged since October. If honest players are not in it, pick a date to switch to blocking."
     },
     {
      "name": "Phone copy against online copy",
      "what": "On load the newer one wins. If both moved on, a screen asks which to keep, or to keep both. The one not kept is backed up for 30 days.",
      "state": "in",
      "check": "Play on two devices and see the question.",
-     "id": "D4"
+     "id": "D4",
+     "said": "Harry, 28 Nov 2026: saves \"cooked — completely different on my phone and pc\". On 27 Nov Mikey's PC replaced his phone's Season 3 with no question. Fixed on the server (FACT-DAT-017).",
+     "good": "The rule is written down and tested. Nothing is thrown away silently: the copy not kept is backed up. v0.151 lists this as a thing to check.",
+     "bad": "The exact cause on Mikey's PC was never proven. Backups sit on the device only, not on the account.",
+     "first": "Do the v0.151 check: open Saves on phone and computer and confirm the same list. Then play offline on one and online on the other to see the question."
     },
     {
      "name": "Save warning bars",
      "what": "Three bars: could not save on this device, open on another device right now, and saved elsewhere since you opened it.",
      "state": "in",
      "check": "Wording and look.",
-     "id": "D5"
+     "id": "D5",
+     "said": "The bars' own notes: \"This career is open on your phone right now\" (Harry, 30 Sep 2026) and \"This career moved on somewhere else\" (Mikey, 27 Nov 2026).",
+     "good": "No bar blocks play. Each one clears itself or closes with one tap.",
+     "bad": "Three different bars about saving can confuse. Likely: nobody outside the team has read the wording.",
+     "first": "Ask for one picture with all three bars on a phone. Read each as a new player would and mark any word to change."
     },
     {
      "name": "Three save slots",
      "what": "Three careers, with cards for saves made on another device.",
      "state": "in",
      "check": "Is three right? One note in the code still calls the database change pending when it has been run.",
-     "id": "D6"
+     "id": "D6",
+     "said": "No direct quote. Harry, 28 Nov 2026 (live site): his phone showed 1 of his 3 saves, his computer all 3. The session log says the slots database change was seen run on 3 Oct 2026.",
+     "good": "A save made on another device now shows as a card, never as Empty. The server refuses to replace a different career the device never saw.",
+     "bad": "One note in the code still calls the slots change pending when it was run on 3 Oct. Nobody has written down why three is the number.",
+     "first": "Fill all three slots across two devices and check both show the same three. Ask for the stale 'pending' note to be corrected.",
+     "image": "shots/D6.jpg"
     },
     {
      "name": "Old saves",
      "what": "Saves from before accounts are claimed by the first account to open them. Very old version-1 saves are not loaded. Missing fields are filled in on load.",
      "state": "in",
      "check": "Do any real players have a save that breaks?",
-     "id": "D7"
+     "id": "D7",
+     "said": "Nothing found in the notes.",
+     "good": "Missing fields are filled in on load. The unlock notes say an older save keeps everything open, so new unlock steps never lock it.",
+     "bad": "The first account to open a save from before accounts claims it. Likely: on a shared device that could be the wrong person. Version-1 saves do not load.",
+     "first": "Run the bug-hunt routine on the live saves (PRO-DAT-002): ask how many real saves fail to load or look impossible. Look only, change nothing."
     },
     {
      "name": "Delete and reset",
      "what": "Deleting keeps a backup and puts a retired career in the Hall of Fame. Backups can be restored or downloaded.",
      "state": "in",
      "check": "Delete one and bring it back.",
-     "id": "D8"
+     "id": "D8",
+     "said": "No direct quote. Leo's 5 Oct 2026 build: a retired career is checked into the Hall of Fame before its slot can be reused. Harry, 28 Nov 2026: every copy the game stops using is kept.",
+     "good": "Retired careers are safe before any delete. Backups show what changed against today's save and can be restored.",
+     "bad": "Backups live on this device only. The account-side history table is written but, in the note's words, \"not run; needs Harry\".",
+     "first": "Delete a test career, restore it from Backups and check it matches. Then decide whether to run the account-side history table."
     },
     {
      "name": "'Move my saves' code",
      "what": "A copy-and-paste code, because on an iPhone the browser and the Home Screen app keep separate saves.",
      "state": "in",
      "check": "Can a normal player follow it?",
-     "id": "D9"
+     "id": "D9",
+     "said": "No direct quote. Harry, 3 Oct 2026: he opened the Home Screen app and all three saves looked gone. They were still in Safari; the app could not see them. This code is the way across.",
+     "good": "A pasted code is treated as untrusted: size-capped and put through the normal save checks. A bad code is refused with a plain message.",
+     "bad": "Copying a long code between two apps is fiddly. Likely: with one set of saves per account now, signed-in players may not need it.",
+     "first": "Hand a phone to someone outside the team. Ask them to move a save from Safari to the Home Screen app. Watch where they get stuck.",
+     "image": "shots/D9.jpg"
     },
     {
      "name": "Coming back where you left off",
      "what": "Only some screens are restored after a refresh: the trial, the offers, free agent and the end-of-season screens.",
      "state": "in",
      "check": "Refresh on every screen and note where it sends you.",
-     "id": "D10"
+     "id": "D10",
+     "said": "The trial's rule, quoted in the notes: \"The more important thing from a refresh is that they don't lose progress.\"",
+     "good": "Results are written the instant they are decided, so a refresh never loses them.",
+     "bad": "A refresh mid-match or in training is not restored, on purpose: a match in progress is not saved. Likely: players will read that as a bug.",
+     "first": "Refresh on every screen and write down where each one sends you. Mark the ones that feel wrong."
     },
     {
      "name": "Admin test career",
      "what": "A slot with everything unlocked that is never uploaded.",
      "state": "in",
      "check": "Admins only. Fine as is?",
-     "id": "D11"
+     "id": "D11",
+     "said": "Harry, 28 Nov 2026: \"Just give me a test account on my account that always has everything unlocked\".",
+     "good": "It has its own slot, never replaces a real career and never goes online. New features open in it by themselves. It has a test.",
+     "bad": "In test builds everyone counts as an admin, so the live site is the only place to prove a normal player cannot see it.",
+     "first": "Sign in on the live site with a non-admin account. Confirm the test career card is not there.",
+     "image": "shots/D11.jpg"
     }
    ]
   },
@@ -215,56 +319,95 @@
      "what": "With no save it is the cup picture. With a save it changes with your career: five levels by division and trophies, club colours, a trophy shelf and your player holding his best trophy.",
      "state": "in",
      "check": "Look at all five levels.",
-     "id": "E1"
+     "id": "E1",
+     "said": "Harry, 28 Nov 2026: \"I'd love a dynamic start screen that matches where your career is. Based on club/achievements.\"",
+     "good": "Nothing is hand-made per club: level, colours and trophies come from the career. Each level has a test. The trophies are Knowitball's own designs.",
+     "bad": "Built from pictures the game already had, none new. Likely: the two top levels have been seen far less than the first two.",
+     "first": "Ask for five pictures, one per level, each with a sample career. Look at them side by side on a phone.",
+     "image": "shots/E1.jpg"
     },
     {
      "name": "Main button: New career or Continue",
      "what": "A first-timer sees New career. A returning player sees a card with name, club, season, age and stars.",
      "state": "in",
      "check": "Wording and card layout.",
-     "id": "E2"
+     "id": "E2",
+     "said": "Harry, 28 Sep 2026: \"i also want a REAL home screen for the app like that has - new game, load game, settings etc\". 28 Nov 2026: \"click to get into the main menu with load/play etc.\"",
+     "good": "Continue is one tap into the game. Escape, the cross and a tap outside close every sheet, so nothing can trap anyone.",
+     "bad": "Likely: the card has not been checked with the longest name and a long club name on a small phone.",
+     "first": "Look at the card with a short name and with the longest name allowed (20 letters each). Agree the words on both buttons.",
+     "image": "shots/E2.jpg"
     },
     {
      "name": "Load",
      "what": "Opens the save list. If every slot is full, New career says 'All saves in use'.",
      "state": "in",
      "check": "Full-slots case.",
-     "id": "E3"
+     "id": "E3",
+     "said": "No direct quote. Harry, 28 Nov 2026: the list used to read this device only, so his phone showed 1 of 3 saves. It now refreshes every slot from the account.",
+     "good": "One place shows this device's saves, saves on another device and Backups.",
+     "bad": "With every slot full, the only way to start again is to delete or retire. Likely: that path is rarely played.",
+     "first": "Fill all three slots, tap New career and read 'All saves in use'. Is the next step obvious?",
+     "image": "shots/E3.jpg"
     },
     {
      "name": "Settings from the menu",
      "what": "This device's settings only: full screen and Move my saves.",
      "state": "in",
      "check": "Every row, one by one.",
-     "id": "E4"
+     "id": "E4",
+     "said": "FACT-UI-001: Settings keeps only real player preferences. Move my saves was added here after Harry's 3 Oct 2026 iPhone problem.",
+     "good": "Short on purpose. Move my saves is the same panel as inside a career, so it behaves the same.",
+     "bad": "Only two rows. Likely: a new player will look for sound and music here before starting and not find them.",
+     "first": "Open Settings from the menu on a phone and a computer. Tap each row. List anything you expected and did not find.",
+     "image": "shots/E4.jpg"
     },
     {
      "name": "Hall of Fame",
      "what": "Retired careers, with a count.",
      "state": "in",
      "check": "Look with 0, 1 and several careers.",
-     "id": "E5"
+     "id": "E5",
+     "said": "No direct quote. Leo's 5 Oct 2026 retirement build made it. The session log says Mikey ran its online table on 8 Oct 2026.",
+     "good": "One Hall per account. Careers are stored slim, so it stays small. A retired career always goes in before its slot is reused. It has a test.",
+     "bad": "Likely: the empty Hall and a very full Hall are the least checked.",
+     "first": "Open it on accounts with none, one and several retired careers. Check the count on the menu button matches.",
+     "image": "shots/E5.jpg"
     },
     {
      "name": "Tutorial link",
      "what": "With no save it starts a new career. With a save it replays the Home pointer tour. There is no separate tutorial screen.",
      "state": "half",
      "check": "Do we want a real tutorial?",
-     "id": "E6"
+     "id": "E6",
+     "said": "Harry, 1 Oct 2026, on the pointer tours: \"So the tutorial doesn't drag on, drag on, drag on.\" He also called the trial \"just a tutorial on how to play the game\".",
+     "good": "The trial already teaches the controls. Every screen has a short pointer tour with a ? to replay it.",
+     "bad": "The link misleads: with no save it just starts a new career, and with a save it only replays the Home pointers.",
+     "first": "Tap Tutorial with no save, then with a save. Decide: rename it, remove it, or ask for a real how-to-play page."
     },
     {
      "name": "Credits",
      "what": "One sheet: 'Made by Harry, Mikey and Leo'.",
      "state": "in",
      "check": "Add music, tools and photo credits?",
-     "id": "E7"
+     "id": "E7",
+     "said": "Nothing found in the notes.",
+     "good": "A separate list of data credits already exists inside Settings.",
+     "bad": "The sheet names only the three makers. The music recordings and free 3D packs are credited in files, not here.",
+     "first": "Ask for one list of everything the game uses that asks for credit. Then decide what goes on the sheet.",
+     "image": "shots/E7.jpg"
     },
     {
      "name": "'3D isn't running' notice",
      "what": "Checks the device and shows a flat drawn player on the menu when 3D is not available.",
      "state": "in",
      "check": "Test on an old phone.",
-     "id": "E8"
+     "id": "E8",
+     "said": "No direct quote. Mikey, 27 Nov 2026: 3D showed flat because Chrome had graphics switched off. The notice now says so, with the fixes (FACT-UI-028, FACT-UI-029).",
+     "good": "It checks shortly after the game opens and every 2 minutes, and catches slow software drawing too. Nothing is blocked: flat screens still play.",
+     "bad": "FACT-UI-028 says the cause on Mikey's laptop was reasoned, not measured. v0.150 says no real Android phone has run the fixes.",
+     "first": "Open the game on the oldest phone you can find and on Mikey's laptop. Note if the menu player is 3D or flat and if the notice shows.",
+     "image": "shots/E8.jpg"
     }
    ]
   },
@@ -278,42 +421,71 @@
      "what": "First and last name, optional nickname, and nationality with search. England is chosen by default.",
      "state": "in",
      "check": "Name limits, rude names, every nation's flag.",
-     "id": "F1"
+     "id": "F1",
+     "said": "Nothing found in the notes.",
+     "good": "Each name is capped at 20 letters. The screen was split in two so it fits a small iPhone.",
+     "bad": "No rude-name filter was found on this screen. Likely: not every nation's flag has been looked at.",
+     "first": "Type a rude name, a 20-letter name and an empty name. Scroll the whole nation list and note any missing flag.",
+     "image": "shots/F1.jpg"
     },
     {
      "name": "Step 2: 'Your style'",
      "what": "Skin tone, hair style, hair colour, preferred foot (permanent) and squad number.",
      "state": "in",
      "check": "Does every choice show on the player everywhere?",
-     "id": "F2"
+     "id": "F2",
+     "said": "No direct quote. The set-up note says the foot is permanent and the squad number is only a preference. FACT-UI-015: every head is the drawn one.",
+     "good": "The choices are saved on the player. The 3D signing scene reads skin, hair and number straight from the save.",
+     "bad": "Likely: some screens do not show every hair style or colour. Nobody has listed where each choice appears.",
+     "first": "Make a player with loud choices (left foot, bright hair, number 99). Look for each one on Home, in a match, on the card and at the signing.",
+     "image": "shots/F2.jpg"
     },
     {
      "name": "Step 3: 'Your photo'",
      "what": "Take or upload a photo with a face scan. Photo faces are switched off everywhere, so the photo is never shown, but the step is still asked.",
      "state": "half",
      "check": "Remove the step, or bring photo faces back?",
-     "id": "F3"
+     "id": "F3",
+     "said": "Harry, 12 Oct 2026: \"we need to revamp the taking photo feature anyway cos idk how it works now\". Photo faces are off for everyone (FACT-UI-015).",
+     "good": "The photo work is kept and one line brings it back. The step is optional.",
+     "bad": "The game asks for a photo it never shows. Likely: that reads as broken in the first two minutes, and a face scan worries people for no gain.",
+     "first": "Decide: hide the step until the photo revamp, or give the revamp a date. Hiding is the small job.",
+     "image": "shots/F3.jpg"
     },
     {
      "name": "Step counter",
      "what": "Most players see 'Step 1 of 2' on both of the first two screens. The fix exists but sits behind a switch that is off by default.",
      "state": "half",
      "check": "Turn the fix on for everyone.",
-     "id": "F4"
+     "id": "F4",
+     "said": "A 22 Oct 2026 playtest found two screens both read \"Step 1 of 2\". Leo, 24 Oct 2026, put his fixes behind a switch: \"i wanna try the stuff out now without affecting game\".",
+     "good": "The fix is built: three screens, counted 1, 2, 3 of 3.",
+     "bad": "It sits inside Leo's update switch, which is off by default and only admins can turn on. Real players still see the wrong count.",
+     "first": "Turn on Leo's update in Settings and check the counter. Then ask for this one fix to go to everyone.",
+     "image": "shots/F4.jpg"
     },
     {
      "name": "Choices that were removed",
      "what": "Club, division, position (always striker), age (always 16) and league are gone. There is no difficulty choice.",
      "state": "off",
      "check": "Are we happy with striker only and no difficulty?",
-     "id": "F5"
+     "id": "F5",
+     "said": "On picking a club, 18 Sep 2026: \"Get rid of this completely.\" and \"I've chosen a club, which is silly.\" How it worked is kept written down \"because it may come back in another form\".",
+     "good": "Set-up is short. The old club picker is described in full, so it can return without guesswork.",
+     "bad": "Striker only and no difficulty means one way to play. No note records a launch decision on position or difficulty.",
+     "first": "Answer two questions: is striker-only right for launch, and do we want any difficulty choice? Save the answer as a Brain note."
     },
     {
      "name": "'Start Career'",
      "what": "Makes a career with no club and starts the trial. Only League and Play are open at first.",
      "state": "in",
      "check": "Is it clear what happens next?",
-     "id": "F6"
+     "id": "F6",
+     "said": "The set-up note: \"You arrive with NO CLUB\"; a club comes when a scout offers. Mikey's 23 Oct 2026 story has League and Play open on signing day.",
+     "good": "A clear story with nothing to set up: no club, trial, scout, sign.",
+     "bad": "Likely: the button says Start Career but the next thing is a trial, which may surprise a new player.",
+     "first": "Press Start Career as a new player and say what you expect next. If it is not \"a trial\", change the button or add one line.",
+     "image": "shots/F6.jpg"
     }
    ]
   },
@@ -327,91 +499,143 @@
      "what": "Dark green page, scoreboard strip, the pitch, two caption lines and progress dots out of 5. Exit leaves to the website.",
      "state": "in",
      "check": "Look and wording.",
-     "id": "G1"
+     "id": "G1",
+     "said": "Harry, 3 Oct 2026: \"how the penalties are in the trial is how all of them should be looks wise, remove the white bar\".",
+     "good": "One frame for every drill, at the real match's width. It is looks only, so it cannot change any result.",
+     "bad": "Exit leaves to the website, not the main menu. Likely: a leftover from before the menu existed.",
+     "first": "Play the trial once looking only at the frame: board, captions, dots, Exit. Decide where Exit should go."
     },
     {
      "name": "Drill 1: free kick",
      "what": "One strike over a wall with a keeper. Uses the real match engine.",
      "state": "in",
      "check": "Too easy or too hard for a first touch of the game?",
-     "id": "G2"
+     "id": "G2",
+     "said": "Harry, 1 Oct 2026: \"it's just a tutorial on how to play the game\", so every drill is one attempt.",
+     "good": "It runs on the real match, so what you learn is how matches play. The wall and keeper use real settings.",
+     "bad": "Likely: a free kick over a wall is a hard first-ever touch. Miss it and there is no second go.",
+     "first": "Give the phone to someone who has never played. Watch their first free kick. Did they understand the drag and the contact pick?"
     },
     {
      "name": "3-2-1 countdown between drills",
      "what": "A 'Next up' card. No score is shown.",
      "state": "in",
      "check": "Pace.",
-     "id": "G3"
+     "id": "G3",
+     "said": "Harry, 1 Oct 2026: \"literally go 3-2-1 drill, 3-2-1 drill, just keep it moving\" and \"the score pulls them out\".",
+     "good": "Short, about half a second a count, and it names what is next. Results are still saved behind the scenes.",
+     "bad": "No feedback on how you did. Likely: some players want at least a tick or a cross.",
+     "first": "Play through and feel the gap between drills. Can you read the next drill's name in time?"
     },
     {
      "name": "Drill 2: through the gate",
      "what": "One ball through two cones, no keeper.",
      "state": "in",
      "check": "Is it fun?",
-     "id": "G4"
+     "id": "G4",
+     "said": "Harry, 1 Oct 2026: \"remove the 5-side and find the player, and we just do the technique drill there.\"",
+     "good": "It is training's own drill on the real match, so there is nothing extra to look after.",
+     "bad": "One ball, no keeper, no goal. Likely: it is over in seconds and feels flat after the free kick.",
+     "first": "Play it three times in a row (the tester skip helps). Ask: would you miss it if it were gone?"
     },
     {
      "name": "Drill 3: take him on",
      "what": "A first-person run past waves of defenders. A note says the first-person duel should only be on a test page, so the two disagree.",
      "state": "half",
      "check": "Keep it in the trial or swap it?",
-     "id": "G5"
+     "id": "G5",
+     "said": "No direct quote. FACT-UI-006: the first-person duel is on its test page only; matches use the top-down dribble. The trial still plays the first-person run.",
+     "good": "It works and has its own teaching card. The September log shows it was built and tuned over several sessions.",
+     "bad": "It teaches a way of dribbling that real matches no longer use. The trial and the match disagree.",
+     "first": "Play the trial dribble, then dribble in a real match. Decide: swap the drill to the top-down dribble, or drop it."
     },
     {
      "name": "Drill 4: find the pass",
      "what": "Five quick picks of the free man. It draws its own picture and does not use the match engine.",
      "state": "half",
      "check": "Move it onto the real engine?",
-     "id": "G6"
+     "id": "G6",
+     "said": "Harry, 1 Oct 2026: \"I like Find the Pass as well, so I think Find the Pass could stay as a fifth drill\".",
+     "good": "The right man is truly the freest on screen, by a measured gap that shrinks as it gets harder.",
+     "bad": "It draws with the five-a-side picture, not the real match. The one-engine notes list five-a-side as the last copy still to move over (FACT-ENG-003).",
+     "first": "Ask if moving it onto the real match comes with the five-a-side move. If yes, wait for that. If no, keep it as it is."
     },
     {
      "name": "Drill 5: penalty shoot-out",
      "what": "Rigged so it is always level and you take the last, winning kick. If you miss, the scout still comes.",
      "state": "in",
      "check": "Is the rigging obvious?",
-     "id": "G7"
+     "id": "G7",
+     "said": "Harry, 1 Oct 2026: \"it rigs the game so it always has you having to score the winning pen, and that's how it should end.\" 2 Oct: \"Basically your pen should be to win the game.\"",
+     "good": "Ten different ways to reach level, misses that look different, every taker with his own run-up. Your own kick is real.",
+     "bad": "Miss and it stays level, but the scout still comes. Likely: a player on a second save will spot the pattern.",
+     "first": "Play the shootout four times on new careers. Did any feel staged? Miss on purpose once and see how the ending reads."
     },
     {
      "name": "How-to cards",
      "what": "A teaching card on each drill the first time, remembered on the device.",
      "state": "in",
      "check": "Read every card.",
-     "id": "G8"
+     "id": "G8",
+     "said": "Harry and Mikey, 2 Oct 2026, on teaching pop-ups in general: \"maybe it should just be the key things.\"",
+     "good": "Each card shows once per drill and is remembered, so a returning player is not nagged.",
+     "bad": "Remembered on the device, not the account, so a second player on a shared phone gets no cards.",
+     "first": "Open a private window, play the trial and read every card out loud. Cut any word that is not needed."
     },
     {
      "name": "Trial-day events",
      "what": "Banners such as a sharper keeper or an extra man in the wall. Two are for show only.",
      "state": "in",
      "check": "Worth keeping?",
-     "id": "G9"
+     "id": "G9",
+     "said": "The trial note: \"Two of them ARE captions, and say so\": they change no football. Weather events were \"Ruled out directly by the owners for now\".",
+     "good": "Every real event uses a setting that already exists: keeper strength, wall size, distance. None is a label over unchanged football.",
+     "bad": "The events were there to make a good score worth more. Scores now change nothing (G11), so they have lost their reason.",
+     "first": "Decide G11 first. If the trial result stays without effect, cut the events or keep them as colour only."
     },
     {
      "name": "Refreshing during the trial",
      "what": "Progress is never lost. From the third reload the football quietly gets harder.",
      "state": "in",
      "check": "Is that fair, and should the player be told?",
-     "id": "G10"
+     "id": "G10",
+     "said": "The owners' rule in the notes: \"If people want to cheat we shouldn't necessarily stop them, but it should be difficult.\" Two reloads are free; the third makes it harder.",
+     "good": "Progress is never lost and nobody is locked out.",
+     "bad": "The player is never told. Since the result changes nothing (G11), the hidden ramp can only punish someone with bad signal.",
+     "first": "Decide G11 first. If nothing rides on the trial, ask for the hidden ramp to be switched off."
     },
     {
      "name": "Scoring, pass and fail",
      "what": "Scores are worked out but never shown, and you cannot fail. You are placed 50/50 in National League North or South whatever you do.",
      "state": "half",
      "check": "Big one: the trial result changes nothing for a new player. Is that what we want?",
-     "id": "G11"
+     "id": "G11",
+     "said": "Harry, 1 Oct 2026: \"you don't get a trial rating, you just get scouted.\" Mikey, 25 Oct 2026: \"always starting National League North and South\".",
+     "good": "Simple and equal: everyone starts at the bottom, as both asked. Nobody can replay the trial for a better start.",
+     "bad": "Harry's 1 Oct idea that scoring the final pen gives \"a better chance\" went when Mikey's rule came in. Scores are still worked out and not used.",
+     "first": "Agree one line together: should the last penalty, or anything, change where you start? Save it as a Brain note so the two rules stop clashing."
     },
     {
      "name": "Tester skip panel",
      "what": "Skip a drill or the whole trial. Testers and admins only.",
      "state": "in",
      "check": "Hidden from real players.",
-     "id": "G12"
+     "id": "G12",
+     "said": "The panel's own note, on why it exists: \"Right now it's stupidly long.\"",
+     "good": "It shows to testers and admins only, through the game's one tester check.",
+     "bad": "The panel's note says it began with no guard at all. The live site is the place to prove a normal player cannot see it.",
+     "first": "Sign in on the live site with a normal account, start a trial and confirm no skip panel shows."
     },
     {
      "name": "'A scout has spotted you'",
      "what": "A full-screen card, tap to carry on.",
      "state": "in",
      "check": "Should this be a cut scene?",
-     "id": "G13"
+     "id": "G13",
+     "said": "Harry, 1 Oct 2026: \"like a scout has spotted you. It doesn't have to be complicated.\"",
+     "good": "It waits for a tap, so nobody misses it.",
+     "bad": "A plain card at the story's first big moment. Likely: the shared cut-scene system could carry it now.",
+     "first": "Look at the card, then at the signing scene after it. Decide if this moment needs a cut scene, or if \"not complicated\" still stands."
     }
    ]
   },
@@ -425,42 +649,66 @@
      "what": "Full screen: a scout in front of floodlights, lines that appear one tap at a time, and one button, 'Accept & sign', at a fixed £35 a week.",
      "state": "in",
      "check": "Words, look, and whether one fixed offer is right.",
-     "id": "H1"
+     "id": "H1",
+     "said": "Mikey, 24-25 Oct 2026: your first contract is 35 a week, \"no haggling\". This replaced his 28 Sep 2026 call for three choices (sign, negotiate, other clubs).",
+     "good": "The wage is tied to prices: the half-price first energy can costs what game 1 pays. The button was measured back on screen for a small iPhone.",
+     "bad": "The manager's lines react to your trial but the offer never does. One button is not a choice.",
+     "first": "Play to this screen twice, once doing well and once badly. Do his words feel earned when the offer is the same?"
     },
     {
      "name": "Wage talks",
      "what": "Switched off for a new career. Still used for later trials and old saves.",
      "state": "off",
      "check": "Should a new player negotiate?",
-     "id": "H2"
+     "id": "H2",
+     "said": "Mikey, 25 Oct 2026: the first contract has \"no haggling\". His roadmap (4 Oct) says the negotiation card game \"can be worked on\".",
+     "good": "The wage talks still run for later contracts and transfers, so nothing is lost.",
+     "bad": "Likely: a new player first meets negotiation at a later contract, with nothing to teach it.",
+     "first": "Leave it off for the first contract unless Mikey's 25 Oct call changes. Find where a new player first meets wage talks and try it."
     },
     {
      "name": "Offers newspaper, 'no contract', youth team and free-agent life",
      "what": "A new career never reaches these, because the first trial always gives exactly one club.",
      "state": "off",
      "check": "Keep, cut or bring back?",
-     "id": "H3"
+     "id": "H3",
+     "said": "Harry, 1 Oct 2026: \"this whole no contract thing, don't put this in the game right now.\" On the old newspaper, 30 Sep: \"useless, that page\".",
+     "good": "The screens still exist, and later trials and old saves can still reach them.",
+     "bad": "Four screens nobody new will see still have to keep working. Likely: they fall out of date as the game changes.",
+     "first": "List the four (offers paper, no contract, youth team, free agent). Mark each keep, cut or later. A new career cannot test them."
     },
     {
      "name": "Loan straight after signing",
      "what": "Cannot happen on a new career, which always signs in non-league.",
      "state": "off",
      "check": "Keep for later seasons?",
-     "id": "H4"
+     "id": "H4",
+     "said": "The 18 Oct 2026 transfer notes list loans under \"Not built on purpose\" for the summer window. No one is quoted on this older loan step.",
+     "good": "The loan screen is clear: who owns you, the goal target, how many you have and how long is left.",
+     "bad": "A new career cannot reach it, so nobody starting today will test it.",
+     "first": "Park it. When transfers are next reviewed, decide loans there in one go."
     },
     {
      "name": "Signing scene",
      "what": "Live 3D: you and the manager at a desk, the contract slides over, tap to sign, a stamp, a handshake. A drawn version shows if 3D fails. It runs on its own code, not the shared cut-scene system.",
      "state": "in",
      "check": "Watch it on a phone. Move it onto the shared system?",
-     "id": "H5"
+     "id": "H5",
+     "said": "FACT-UI-011: the signing is decided as 3D. Harry, 9 Oct 2026, on cut scenes: \"build a foundation and system that will be translatable for any cut scenes\".",
+     "good": "Everything comes off your save: skin, hair, kit, number, wage. A drawn version takes over if 3D fails.",
+     "bad": "It runs on its own code, not the shared cut-scene system Harry asked for. Likely: fixes to people and cameras there do not reach it.",
+     "first": "Watch it on a mid-range phone and time it. Ask how big a job moving it to the shared system is before deciding."
     },
     {
      "name": "Club data loads at signing",
      "what": "The real squad and the league's squads load in the background.",
      "state": "in",
      "check": "What does the player see on slow signal?",
-     "id": "H6"
+     "id": "H6",
+     "said": "Nothing found in the notes.",
+     "good": "It loads in the background, so the signing is not held up. A club with no real squad falls back to invented players.",
+     "bad": "Likely: on slow signal the first squad list shows invented players or gaps before the real ones arrive.",
+     "first": "Sign on slow signal (a phone in low-data mode), go straight to League, then Squad. Note what shows and for how long."
     }
    ]
   },
@@ -474,42 +722,66 @@
      "what": "'YOUNGSTER SIGNS FOR <club>'.",
      "state": "in",
      "check": "Look and wording.",
-     "id": "I1"
+     "id": "I1",
+     "said": "Harry, 1 Oct 2026: \"the breaking news should be its own page with the top and bottom breaking news animated more like in the old UI style.\"",
+     "good": "Short: a headline, one line, a picture, tap to go on. Taps are ignored for the first half-second so it is not skipped by accident.",
+     "bad": "Likely: the same headline on every new career feels stale on a second save.",
+     "first": "Look at it on a phone with a long club name. Check the headline fits and uses the club's short name."
     },
     {
      "name": "Home screen, first look",
      "what": "Top bar with stars, energy, money and age. Next match, a small table, your player on a pitch, energy cans and the bottom bar.",
      "state": "in",
      "check": "Is it clear what to tap?",
-     "id": "I2"
+     "id": "I2",
+     "said": "Harry, 28 Sep 2026: \"The home screen should look the best, and right now it doesn't.\" It was then reworked to fit one phone screen with no scrolling.",
+     "good": "It fits one screen, even a small phone. The tour points at the energy bar, then Play.",
+     "bad": "A lot for a first look: table, cans, stats, links. On 1 Oct a friend who tried the game found \"there's just a lot of information\".",
+     "first": "Show Home to someone new for five seconds, hide it, and ask what they would tap. Compare with what the tour tells them."
     },
     {
      "name": "A team-mate's old boots",
      "what": "'Have my old boots', with 5 games left in them.",
      "state": "in",
      "check": "Does it land as a story moment?",
-     "id": "I3"
+     "id": "I3",
+     "said": "Mikey, 23-24 Oct 2026: the first hour is a story, each thing \"brought in by a person at the right moment\". The old boots are the first beat, with 5 games left.",
+     "good": "It gives the boots a story before the shop opens, and a reason to care when they wear out.",
+     "bad": "Likely: it is a text card with a small icon, so it reads as a pop-up, not a moment.",
+     "first": "Start a new career and stop on the boots card. Does it feel like a team-mate talking? If not, ask for a face or a short scene."
     },
     {
      "name": "Welcome pointer tour",
      "what": "Points at the energy bar, then tells you to tap Play. It cannot be skipped.",
      "state": "in",
      "check": "Should it be skippable?",
-     "id": "I4"
+     "id": "I4",
+     "said": "Harry, 2 Oct 2026: no Skip on the step you must press. Mikey, 24 Oct 2026: \"capitalize ENERGY\". In a story career the whole tour is forced.",
+     "good": "Only two steps: energy, then tap Play.",
+     "bad": "The unlock notes call the tutorial skippable, but a story career forces it. The notes and the game disagree.",
+     "first": "Start a new career and try to tap away from the tour. Decide: two forced steps is fine, or add Skip to the first."
     },
     {
      "name": "Locked tabs",
      "what": "Training opens after game 1, Phone after game 2, Shop after game 3, Stats after your first goal. A small note says why each is locked.",
      "state": "in",
      "check": "Is this the right order and pace?",
-     "id": "I5"
+     "id": "I5",
+     "said": "Mikey, 23 Oct 2026, set this order. Harry, 28 Nov 2026: \"the flow of how things unlock needs to be very well thought out and planned.\"",
+     "good": "Each unlock is brought by a person at a moment. A 28 Nov plan lists everything that opens, and when.",
+     "bad": "That plan found the first 3 matches crowded (6 new things) and seasons 2 and 5 nearly empty. It is a plan only; nothing was changed.",
+     "first": "Read the first page of the 28 Nov unlock plan together. Say yes or no to its pace: about one new thing every 4 matches in season 1."
     },
     {
      "name": "League first-visit pointer",
      "what": "'Your league. Win matches to go up the table.'",
      "state": "in",
      "check": "When exactly does it show?",
-     "id": "I6"
+     "id": "I6",
+     "said": "Harry, 2 Oct 2026: each screen's tour opens by itself on the first visit. Harry and Mikey the same day: \"maybe it should just be the key things.\"",
+     "good": "One short line. The ? button replays it.",
+     "bad": "Likely: League is open from signing day, so the pointer can show before any match, over an empty table.",
+     "first": "On a new career tap League before your first match and note when the pointer shows. Check it never shows twice."
     }
    ]
   },
@@ -647,434 +919,682 @@
      "what": "The tunnel picture and kick-off time are in. Weather and pitch state are behind Leo's switch, so off.",
      "state": "half",
      "check": "Turn weather on?",
-     "id": "L1"
+     "id": "L1",
+     "said": "Leo, 22 Oct 2026: \"wind bends the ball, rain makes it skid faster\". Mikey's roadmap, 4 Oct: \"Today weather is only the look.\" Weather sits in Leo's update switch, off by default.",
+     "good": "The tunnel view with both crests is live. Weather is built and measured on its own test page, and switching it off leaves matches exactly as before.",
+     "bad": "Nobody outside admins has played with weather on. Wind and rain change every shot, so goal rates may move.",
+     "first": "Turn on Leo's update on one phone, play 3 windy or wet matches, then say yes or no to weather."
     },
     {
      "name": "First-match coaching lines",
      "what": "The first chance and each new move get one line of help. The header and volley lines cannot show now.",
      "state": "in",
      "check": "Read each line as a new player.",
-     "id": "L2"
+     "id": "L2",
+     "said": "Harry, 1 Oct 2026, on tutorials: \"So the tutorial doesn't drag on, drag on, drag on.\" The first match is guided: \"drag back … then let go\", then \"tap the part of the ball\".",
+     "good": "One short line per new move, shown once. The first-match tour holds the match so the first chance waits for you.",
+     "bad": "The 28 Nov audit saw the coach box sit over the ball you must tap on the strike screen. Header and volley lines are parked with those moves.",
+     "first": "Start a new career and read every line in match one. Note any line that covers the ball or says too much."
     },
     {
      "name": "Controls: phone and computer",
      "what": "Phone: drag back beside the ball, then tap where to hit it. Computer: W A S D or arrows, Shift to sprint. A side-by-side computer layout exists only on a test page.",
      "state": "in",
      "check": "Play both. Do we want the computer layout?",
-     "id": "L3"
+     "id": "L3",
+     "said": "Harry, 20 Oct 2026: \"WASD to move your player and Shift to sprint … a stamina bar, on PC and phone\". On the side-by-side page: \"a cool PC layout — try it for the game, as a test area first\".",
+     "good": "Keys only steer your run after a pass; let go and Auto run takes over after 0.6 s. The computer layout page plays the real match beside a full-pitch radar.",
+     "bad": "Shots and passes on a computer are still a mouse drag. The computer layout has only been a test page; nobody has ruled on it.",
+     "first": "Play one match on a phone and one on a computer, then open the computer layout test page and decide."
     },
     {
      "name": "The hidden ninety minutes",
      "what": "Possession, territory and momentum, minute by minute. It decides when a chance comes to you.",
      "state": "in",
      "check": "Do matches feel like real matches?",
-     "id": "L4"
+     "id": "L4",
+     "said": "Harry, 14 Oct 2026: \"the match radar is a lot of passing side to side\". The 21 Oct notes say the live game still runs the Old unseen match; the rebuilt one waits behind the Match flow switch.",
+     "good": "An even match was fixed to be even: possession 44.5% to 49.8% (measured). Score, clock and home or away now change how the ninety plays.",
+     "bad": "Top v bottom possession is 66.6% against 62% in real football; not fixed yet. The rebuilt match (formula rebuild) is planned, not finished.",
+     "first": "Watch three full matches on the commentary screen and write down anything that does not feel like football."
     },
     {
      "name": "Which kind of chance you get",
      "what": "An even mix of kinds. A mix based on real football data is written but not used.",
      "state": "half",
      "check": "Use the real mix?",
-     "id": "L5"
+     "id": "L5",
+     "said": "Harry, 3 Oct 2026: \"already I was getting too many cutbacks, can you just evenly distribute highlights for now.\" Mikey, 9 Oct: \"Kane would get less chances for one-on-ones\". FACT-UI-004.",
+     "good": "The even mix is simple and fair: each kind once per round, never the same kind twice in a row.",
+     "bad": "Harry, 28 Nov, lists \"chance creation type\" as a big issue. The real mix (1 one-on-one in 17, most chances deep) is written but nothing uses it.",
+     "first": "Decide if a striker should get mostly deep passes (real) or an even spread (fun). Try the real mix on a test page first."
     },
     {
      "name": "One chance guaranteed each half",
      "what": "On Medium or High energy.",
      "state": "in",
      "check": "Enough chances per match?",
-     "id": "L6"
+     "id": "L6",
+     "said": "Mikey, 25 Oct 2026: \"you should be guaranteed minimum one chance per half … that doesn't count for extra time\".",
+     "good": "Built as asked: on Medium or High, the last minute of a half with no chance gives you one. Never on Low, never in extra time.",
+     "bad": "Likely: a forced chance in the last minute of each half can feel scripted if it happens often. No count of how often it fires was found.",
+     "first": "Play 5 matches on Medium and count your chances per half. Say if two a match is the right floor."
     },
     {
      "name": "Energy modes and tired kicks",
      "what": "Low, Medium, High. Energy drains and tired kicks are worse.",
      "state": "in",
      "check": "Is the choice clear to a player?",
-     "id": "L7"
+     "id": "L7",
+     "said": "Harry: \"the less energy you have, some sort of fatigue happens on your stats — less power at 19 energy compared to 80\". A full Premier League match costs 30 / 60 / 95 energy.",
+     "good": "High gives about 35% more chances, Low about 35% fewer (measured). Nothing is lost at 85 energy or above; the cut grows smoothly below that.",
+     "bad": "Likely: a new player cannot see that High costs three times Low until the bar is empty. Tired legs also raise the chance of being taken off.",
+     "first": "Play one match on each mode and check the buttons tell you the cost before you press."
     },
     {
      "name": "Half-time",
      "what": "A pause where you can drink a can for energy.",
      "state": "in",
      "check": "Anything else to do at half-time?",
-     "id": "L8"
+     "id": "L8",
+     "said": "Mikey raised it in v0.6: there was no way to top up energy at half time. The fix: a Basic can at half time, now worth +65 energy.",
+     "good": "The can button sits beside the Second Half button, so the choice is in front of you.",
+     "bad": "Half-time is only the can. No team talk, no change of play style, no stats to read. Likely: +65 makes High mode nearly free.",
+     "first": "Decide if half-time should stay a 2-second stop or become a real choice (talk, tactics, stats)."
     },
     {
      "name": "Substitutions",
      "what": "You can be taken off when tired, or come on late with guaranteed chances.",
      "state": "in",
      "check": "Fair? Explained?",
-     "id": "L9"
+     "id": "L9",
+     "said": "Harry's v0.15 items 24 and 25 (no direct quote in the notes): a sub who comes on gets the ball more, is owed a chance from 70', and stays on unless his energy runs out.",
+     "good": "A late sub is rated on the minutes he played, not as if he played ninety. A player taken off stays off in extra time.",
+     "bad": "Likely: being taken off for tired legs is not explained at the moment it happens. No note says how often it fires.",
+     "first": "Play a match on High until you are taken off, and a match from the bench. Say if each was fair and clear."
     },
     {
      "name": "Yellow and red cards",
      "what": "No code for cards was found in the match.",
      "state": "plan",
      "check": "Do we want cards and bans?",
-     "id": "L10"
+     "id": "L10",
+     "said": "No ruling found. The 21 Oct sim rebuild plan leaves it as an open question (D3): cards shown only, or a red card that weakens the side. Real football: 3.8 yellows a match.",
+     "good": "Nothing is built, so nothing to break. Fouls on you already exist and give free kicks and penalties.",
+     "bad": "No cards, no bans, no ten men. Late drama and discipline stories have nothing to hang on.",
+     "first": "Answer D3: no cards, cards for show only, or cards with a real effect and bans."
     },
     {
      "name": "Fouls while you aim",
      "what": "A defender closes you down. About 1 in 3 is a foul, giving a free kick or a penalty.",
      "state": "in",
      "check": "Too many fouls?",
-     "id": "L11"
+     "id": "L11",
+     "said": "Harry: when the closing defender reaches you \"you're either tackled or fouled\". About 1 in 3 is a foul, 2 in 3 from behind. Premier League always, half strength in the Championship.",
+     "good": "He chose the lighter setting (\"so you can time the pass\"). A foul outside the box is a free kick, inside it a penalty. Lower leagues have no closing down.",
+     "bad": "Likely: 1 in 3 hands out a lot of penalties in the Premier League. No count of penalties per season from fouls was found.",
+     "first": "Play 5 Premier League matches and count fouls, free kicks and penalties won. Then keep or lower the 1 in 3."
     },
     {
      "name": "Added time and late pressure",
      "what": "Added time, and more pressure late on.",
      "state": "in",
      "check": "Feel.",
-     "id": "L12"
+     "id": "L12",
+     "said": "Harry: \"Games should have added time (+1 to +5) and crazy late moments.\" When you are behind in added time your side throws men forward (the notes call it Fergie time).",
+     "good": "Added time is 1 to 5 minutes, most often 3 or 4. It is rolled apart from the match, so the first 90 minutes play as before.",
+     "bad": "A patch note lists \"Opponent scored 3 in added time once\" as suspected, needs more matches. Never confirmed.",
+     "first": "Play 10 matches to the whistle and note any silly late scores."
     },
     {
      "name": "Other scores during your match",
      "what": "Scores from other games pop up.",
      "state": "in",
      "check": "Same as N9.",
-     "id": "L13"
+     "id": "L13",
+     "said": "Harry: \"In a title race or relegation battle, other scores pop up mid-game, at the right minute, not after.\"",
+     "good": "The other games are known at kick-off, so the scores you see mid-match are exactly the ones the table records at full time.",
+     "bad": "The Live scores setting was moved to the bell on the League page. Likely: few players know it is there.",
+     "first": "Review this with N9. In a tight title race, check a rival's goal pops up at the right minute."
     },
     {
      "name": "Running commentary screen",
      "what": "The match as a stream of lines, cutting to the pitch when the ball reaches you.",
      "state": "in",
      "check": "Read a full match of lines for repeats.",
-     "id": "L14"
+     "id": "L14",
+     "said": "Nothing found in the notes. The patch notes record repeated commentary lines per match going from 8.3 to 0.1.",
+     "good": "Lines used lately are remembered across matches, so the same phrase rarely returns. Play jumps to your first chance if it is by 12'.",
+     "bad": "The repeat count is from a script. Nobody has signed off a full read of a match. Speed goes up to 8 times, which may hide dull stretches.",
+     "first": "Read one whole match of lines at normal speed and mark every repeat or odd line."
     },
     {
      "name": "Chance: one-on-one",
      "what": "Drag to aim, then the contact screen.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L15"
+     "id": "L15",
+     "said": "Harry, 26 Sep 2026: other chance kinds must be built \"EXACTLY how we did it for one on ones\". One-on-ones are the model: drawings first, rules scanned off them.",
+     "good": "Test bot scores 45 in 100. Placed in the corner it is 97%, straight at the keeper 17%, so aim is the whole game.",
+     "bad": "Mikey's real-shots notes: a game-made one-on-one scores 68%, a real one 19%. Ours is far too easy next to football.",
+     "first": "Play 10 and count goals. Decide how easy a one-on-one should be."
     },
     {
      "name": "Chance: tight angle",
      "what": "In the game.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L16"
+     "id": "L16",
+     "said": "Nothing found in the notes.",
+     "good": "Test bot scores 23 in 100. Placed 45%, down the middle 13%. Tests check that no defender stands on the ball.",
+     "bad": "Likely: the hardest kind to read on a small phone, as the goal is seen from the side. No team ruling on how hard it should be.",
+     "first": "Play 10. Say if the far post feels open enough and if 23 in 100 is right."
     },
     {
      "name": "Chance: long range",
      "what": "In the game, with no special rules on purpose.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L17"
+     "id": "L17",
+     "said": "Harry, 26 Sep 2026: hand-written long-range rules made the sims \"suck\"; \"take the current base scenarios and work from those, don't add rules outside of that\".",
+     "good": "Test bot scores 23.5 in 100. Long shots lose 55% to a body in the way, and are meant to.",
+     "bad": "A long-range rules test is one of five failing tests named in the patch notes. Likely: as easy as a tight angle is too generous from distance.",
+     "first": "Play 10 and count how many hit a defender. Decide if that is fun."
     },
     {
      "name": "Chance: cutback",
      "what": "In the game.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L18"
+     "id": "L18",
+     "said": "Harry, 3 Oct 2026: \"already I was getting too many cutbacks\". That is why the even mix exists.",
+     "good": "After the aim fix a cutback scores 37.3% end to end (was 16.7%), measured.",
+     "bad": "Before the fix 97.6% of finishes went within reach of the keeper. Worth checking by eye that it no longer happens.",
+     "first": "Play 10. Watch where the team-mate's finish goes each time."
     },
     {
      "name": "Chance: byline cross",
      "what": "You cross for a team-mate.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L19"
+     "id": "L19",
+     "said": "Nothing found in the notes. Patch notes: byline crosses are filmed from the corner flag, and every byline cross has a short option.",
+     "good": "The whole goal is always on screen and there is room near the side line to pull back.",
+     "bad": "The cross scores 14.7% end to end (was 35.5%), the lowest of the kinds. With headers off, a cross has fewer good endings.",
+     "first": "Play 10 and say if crossing feels worth it next to shooting."
     },
     {
      "name": "Chance: through ball",
      "what": "In the game.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L20"
+     "id": "L20",
+     "said": "Nothing found in the notes.",
+     "good": "Scores 35.8% end to end (was 21.7%), measured. Offside is judged only on the through ball, so other passes are never flagged.",
+     "bad": "An early test flagged somebody offside in 400 of 400 one-on-ones before the line was fixed. Check offside calls by eye.",
+     "first": "Play 10 and note every offside call. Was each one right?"
     },
     {
      "name": "Midfield pass and build-up",
      "what": "Pictures with no goal in them. A forward pass comes back to you 92% of the time, a sideways or back pass 60%.",
      "state": "in",
      "check": "Is passing fun or filler?",
-     "id": "L21"
+     "id": "L21",
+     "said": "Harry and Mikey's review of v0.24: \"the ambitious forward pass should almost always give the ball back … at least 90, 95 out of 100\" and \"a backward safe pass should be less likely\".",
+     "good": "Built to that: forward 92 in 100, sideways or back 60. A BACK TO YOU banner tells you. The move plays on after your pass.",
+     "bad": "Likely: with the real mix most chances would be these passes, so they must be fun alone. Harry, 14 Oct, disliked \"a lot of passing side to side\" on the radar.",
+     "first": "Play 10 passing chances and say after each: fun or filler?"
     },
     {
      "name": "Corners",
      "what": "A team-mate takes them until your Technique and Vision both reach 70.",
      "state": "in",
      "check": "Is 70 the right bar?",
-     "id": "L22"
+     "id": "L22",
+     "said": "Mikey, 25 Oct 2026, set the bar at Technique and Vision 70. Mikey, 20 Oct: \"I am generally always the corner kick taker … but I don't have enough power to actually kick the ball far into the box.\"",
+     "good": "A second check uses the real ball: the corner is yours only if your best kick reaches the middle of the box in the air.",
+     "bad": "A patch note marks the 70 bar \"not yet seen\". Corners scored 12.2% end to end. Skills start at 40, so 70 is a long wait.",
+     "first": "Check how many seasons it takes to reach 70 and 70. Decide if that is too late."
     },
     {
      "name": "Free kicks",
      "what": "Wall, keeper on his line, run-up. A ball into the very top corner beats the keeper about 4 times in 5.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L23"
+     "id": "L23",
+     "said": "Leo, 1 Nov 2026: \"a full power top corner free kick should be almost unsaveable … it's currently saved every time\". FACT-ENG-013.",
+     "good": "Measured: a perfect top-corner kick against a 92 keeper went from 11% to 79%. Applies in every match.",
+     "bad": "An ordinary taker went from 10% to 16%; the note gives the real Premier League rate as 3.9%. Free kicks may now be too easy.",
+     "first": "Play 10 from different spots. Count goals and say if it feels earned."
     },
     {
      "name": "Penalties",
      "what": "Fixed camera, the keeper reads your kick, a run-up nudge. A team-mate takes it live when you are not the taker.",
      "state": "in",
      "check": "Play 10.",
-     "id": "L24"
+     "id": "L24",
+     "said": "Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Harry, 27 Sep 2026: \"There should be 4, 5, 6 different penalty run-ups\".",
+     "good": "A team-mate's kick is the same strike as yours, against the same keeper. One fixed camera, the ball on the spot.",
+     "bad": "Leo, 5 Oct, found the trial keeper \"a bit too good in penalties\". Check the match keeper does not feel the same.",
+     "first": "Take 10 penalties and watch 5 by a team-mate. Count the saves."
     },
     {
      "name": "Headers",
      "what": "Removed 30 Nov 2026 at Mikey's request; all the code is kept. A header chance is swapped for a cutback or tight angle before you see it. They did not work when removed: you never saw the crosser (500 of 500), and the strike screen opened before the ball arrived. Harry, 28 Nov: 'never worked with WHEN you hit the ball'.",
      "state": "off",
      "check": "Pick the way to hit it. Recommended: tap, hold, release. Then fix the crosser and camera, and switch back on.",
-     "id": "L25"
+     "id": "L25",
+     "said": "Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 28 Nov: the system \"has never worked with WHEN you hit the ball\".",
+     "good": "Everything is kept. Headers scored 13 / 22 / 28 in 100 at Aerial 30 / 60 / 90, which the audit calls about right.",
+     "bad": "The crosser was off screen in 500 of 500. The strike screen opened before the ball arrived and covered the real cross.",
+     "first": "Play tap, hold, release on the aerials test page (88% clean hits). Pick the header control."
     },
     {
      "name": "Volleys",
      "what": "Removed the same day. Same faults, plus the ball hangs still in the air with no build-up, and volleys scored too often (24 in 100 at Aerial 60).",
      "state": "off",
      "check": "Pick the way to hit it. Recommended: a landing ring. Then switch back on.",
-     "id": "L26"
+     "id": "L26",
+     "said": "Mikey, 30 Nov 2026, removed them with headers. Harry, 28 Nov: \"main starter being headers and volleys\" among the big gameplay issues.",
+     "good": "All code kept. The landing-ring idea shows where and when the ball drops, with 70% clean hits on the test bot.",
+     "bad": "With no build-up the ball hung still in the air. Volleys scored 24 in 100 at Aerial 60, and 30 to 36 in the new ideas. Too often.",
+     "first": "Play the landing ring on the aerials test page. Pick it or another, then tune goals down on real thumbs."
     },
     {
      "name": "Five ways to hit a ball in the air",
      "what": "Four are playable on a test page (landing ring, aim first, swipe, tap-hold-release). The fifth, a pro camera, is not built. Harry has not picked.",
      "state": "half",
      "check": "Play all four and pick.",
-     "id": "L27"
+     "id": "L27",
+     "said": "Harry, 28 Nov 2026: \"show me visuals of each 5 starting ideas\", then \"just make that into a test page, will come back to that soon.\" The pro camera was his idea, \"like pro camera from FIFA\".",
+     "good": "Four ideas play on the real engine with the whole cross shown. Recommended pair: tap-hold-release for headers, landing ring for volleys.",
+     "bad": "The thumb errors behind the numbers are assumed, not measured on people. Pro camera is not built and needs 3D.",
+     "first": "Both play each of the four a few times on a phone and pick one for headers and one for volleys."
     },
     {
      "name": "Aerial stat and the header drills",
      "what": "The Aerial stat is hidden on the player card and Stats. The 2D Head & Volley drill and the 3D Headers & Volleys drill are hidden. The kit man's short throw was never built.",
      "state": "off",
      "check": "Comes back with headers and volleys.",
-     "id": "L28"
+     "id": "L28",
+     "said": "Nothing found in the notes. The audit (28 Nov 2026) says to wait until Harry picks the control, then wire the drill to it.",
+     "good": "Since 22 Oct headers and volleys read the Aerial stat, not Technique. At Aerial 60 nothing changed. All of it is kept.",
+     "bad": "The kit man stands 3.5 m away but a throw under 6 m is never drawn, so the drill's ball came from off screen or hung in the air.",
+     "first": "Leave it until L25 to L27 are picked. Then ask for the kit man's short throw to be built."
     },
     {
      "name": "Top-down dribble",
      "what": "In the game after game 4. It does not seem to use the new legs and stamina bar yet. Dribbling with a thumb stick is on a test page only.",
      "state": "half",
      "check": "Put the dribble on the same legs as the run.",
-     "id": "L29"
+     "id": "L29",
+     "said": "Harry, 14 Oct 2026: \"we need to reintroduce the top down dribbling as a chance too\". Harry, 20 Oct: \"higher dribbling skill = dribble for longer, a faster step-off, skill moves\". FACT-UI-006.",
+     "good": "Top-down in every match, with team-mates to pass to. The camera follows you up the pitch and sideways (fixed after Mikey's \"so zoomed in\", 21 Oct).",
+     "bad": "The project notes say the dribble \"should move on these same legs\" as the run. It does not yet. The thumb stick is test page only.",
+     "first": "Play 5 dribbles after game 4, then one run after a pass. Say if they should feel the same."
     },
     {
      "name": "The run after your pass",
      "what": "The move plays on after you pass. Your team-mate shoots or gives it back. Stamina bar on your legs.",
      "state": "in",
      "check": "Play 10 and judge the camera.",
-     "id": "L30"
+     "id": "L30",
+     "said": "Harry, 14 Oct 2026: \"As soon as you pass the ball off, you should then get a joystick, and you can still continue moving in that play.\"",
+     "good": "Auto run takes you into space and onto a ball played back. The bar never refills past your match energy; sprinting costs 0.12 energy a second.",
+     "bad": "The joystick fix is marked \"Not seen live\" in the patch notes. The camera is on Harry's 28 Nov list of big issues.",
+     "first": "Play 10 passes and watch the run each time. Judge the camera and if Auto run picks good space."
     },
     {
      "name": "Live chances",
      "what": "You take the last pass as it arrives. Off, admin only.",
      "state": "off",
      "check": "Turn on?",
-     "id": "L31"
+     "id": "L31",
+     "said": "Leo, 29 Oct 2026: \"every chance is live, moving … as the ball's coming to you you have to time and aim the move right like in real life\". FACT-ENG-010, 011, 012.",
+     "good": "Your stats set the skill, defenders close down and you may take one touch. Off by default, so the live game is untouched.",
+     "bad": "Admin only. It changes how every ground chance feels, and no note shows Harry or Mikey ruling on it.",
+     "first": "Both play 10 live chances on the test page. Decide: on for all, a setting, or keep parked."
     },
     {
      "name": "Defending",
      "what": "Your player never defends in a match.",
      "state": "plan",
      "check": "Do we want defending moments?",
-     "id": "L32"
+     "id": "L32",
+     "said": "Nothing found in the notes.",
+     "good": "Likely: leaving it out keeps the game about attacking, the fun part for a striker career.",
+     "bad": "A defender or midfielder career has nothing to do without the ball. No plan for defending moments was found.",
+     "first": "Decide if defending is wanted at all for launch. If yes, ask for a one-page plan first."
     },
     {
      "name": "Playing as a keeper",
      "what": "No keeper career. The only keeper game is in the casino.",
      "state": "plan",
      "check": "Not for launch?",
-     "id": "L33"
+     "id": "L33",
+     "said": "Leo raised it in v0.2: no way to play as the keeper. The answer then was a casino game, Goalie Mode. No note asks for a keeper career.",
+     "good": "The casino game proves a keeper game can work on a phone: diving right as the ball is struck saves 90 to 100%.",
+     "bad": "A keeper career would need its own chances, stats and ratings. None of that exists.",
+     "first": "Say \"not for launch\" out loud so it stops being an open question."
     },
     {
      "name": "Captain's orders to runners",
      "what": "In the engine. Could not tell when the player is offered it.",
      "state": "unknown",
      "check": "Find it in a match.",
-     "id": "L34"
+     "id": "L34",
+     "said": "Harry: \"As captain, the run I order should start as soon as I pull back\". Patch notes: captain runs start when you pull back; captains also get \"Call for it\" after a pass.",
+     "good": "From the code: only a captain gets it, in open play. Never on penalties, free kicks or corners.",
+     "bad": "No coaching line was found that tells a new captain he can do this. Most players may never find it.",
+     "first": "Use a career where you are captain and drag from a team-mate in open play. If it works, ask for a hint line."
     },
     {
      "name": "Four moves waiting for an update",
      "what": "Power shot, knuckleball, skill moves and one-twos are built but not released. The power shot screen belongs to a deleted page.",
      "state": "off",
      "check": "Release each or cut.",
-     "id": "L35"
+     "id": "L35",
+     "said": "Mikey's 25 Oct 2026 order of moves: power shot at Power 60, knuckleball at Power 70 and Technique 60, skill moves at Technique 65, one-twos at Vision 60. All wait for an update. FACT-UI-016.",
+     "good": "Each is built with its guide. Bringing one in is a single switch.",
+     "bad": "A story career does not get them at all. The power shot screen belonged to a page that was deleted.",
+     "first": "Try each on a test page. For each say: release now, release later, or cut."
     },
     {
      "name": "Keeper brain",
      "what": "He positions himself while you aim. Stronger with a higher rating.",
      "state": "in",
      "check": "Beatable but not silly?",
-     "id": "L36"
+     "id": "L36",
+     "said": "Harry: \"the dive starts slightly too early and he reaches the end of it too fast\". Leo, 14 Oct 2026: \"the goalie seems to save almost everything if he's close to it.\" FACT-UI-005.",
+     "good": "He sets his position while you aim, waits 0.2 to 0.3 s, then makes one dive. A better keeper sets better.",
+     "bad": "Harry, 12 Oct: \"keep the keeper toggle on but default it to new … haven't tested enough yet\". The Old or New row is still there.",
+     "first": "Play 20 shots against a weak keeper and 20 against a top one. Then close the Keepers toggle."
     },
     {
      "name": "Keeper catches and dives (the picture)",
      "what": "Behind Leo's switch, so off.",
      "state": "off",
      "check": "Turn on?",
-     "id": "L37"
+     "id": "L37",
+     "said": "Leo, 26 Oct 2026: \"make it so the goalie actually catches the ball … ball should go in his hands and move with the goalie if he dives\".",
+     "good": "It changes the picture only. Results are never touched, so turning it on cannot change scores.",
+     "bad": "Off for everyone but admins. Without it the ball can vanish or freeze before his dive starts.",
+     "first": "Turn on Leo's switch, watch 20 saves, then decide to switch it on for all."
     },
     {
      "name": "Nine gameplay switches left on Old",
      "what": "Keeper pro, ball physics, shots pro, knuckleball and power shot, match flow, shot power, contact field, team-mate shots, keeper feel. Each has a New version that was never chosen.",
      "state": "half",
      "check": "Decide each: New, or delete it.",
-     "id": "L38"
+     "id": "L38",
+     "said": "Leo, 5 Oct 2026, on why the switches exist: \"not risking losing anything if its not better than before\". Leo, 12 Oct: all start on Old as \"(testing)\". RUL-UI-003: never delete one unasked.",
+     "good": "Each New version was measured against real football, such as empty grass 39% to 28% and take-ons won 76% to 46%.",
+     "bad": "The same notes say most were \"not seen on a phone\". Nine open switches means nine versions of the game to keep working.",
+     "first": "Take one switch per sitting. Play 10 chances Old, 10 New, then choose New or delete."
     },
     {
      "name": "Defenders",
      "what": "Press, block, clearances, offside.",
      "state": "in",
      "check": "Do blocks look right?",
-     "id": "L39"
+     "id": "L39",
+     "said": "Nothing found in the notes. Clearances were decided as always on (FACT-UI-005).",
+     "good": "A defender who reaches the ball clears it and the move ends. Since the story update no build-up ends \"Offside!\" before your touch.",
+     "bad": "The test notes say our box has one or two defenders, not a real back four. Likely: blocks decide many long shots.",
+     "first": "Watch 20 chances and note each block: did the ball really hit him?"
     },
     {
      "name": "Aiming",
      "what": "The drag to aim. The spread cone is drawn only in the test area.",
      "state": "in",
      "check": "Show the cone to players?",
-     "id": "L40"
+     "id": "L40",
+     "said": "Harry, 12 Oct 2026, on the shot spread cone: \"cone drawings: out of the game, kept in the test area only\". FACT-UI-010.",
+     "good": "The drag is the one control every chance shares. Every chance now has room to pull back.",
+     "bad": "Without the cone a player cannot see how much skill and tired legs widen his shot.",
+     "first": "Look at the cone on a test page. Ask: would a new player aim better with it? If yes, reverse the 12 Oct call."
     },
     {
      "name": "Contact screen",
      "what": "Where you hit the ball. A ball at your feet bobbles 35% of the time on close chances. A ball-in-the-air version is off.",
      "state": "in",
      "check": "Is the bobble fair?",
-     "id": "L41"
+     "id": "L41",
+     "said": "Mikey, 13 Oct 2026: \"if it does a bouncing ball, your chance should be a volley. If the ball is in the air, it should be a header\". The same note calls the bobble \"for no reason\".",
+     "good": "Only where you tap counts. Higher technique makes the ball move slower. Dead balls stay still.",
+     "bad": "The fix that removes the pointless bobble is behind a test switch, off by default. So the bobble is still live.",
+     "first": "Play 10 close chances and count bobbles. Decide: keep, tie it to a bad pass, or remove."
     },
     {
      "name": "Outcome names",
      "what": "How each result is named: goal, saved, blocked, wide and so on.",
      "state": "in",
      "check": "Read the list.",
-     "id": "L42"
+     "id": "L42",
+     "said": "Nothing found in the notes.",
+     "good": "The words on screen are short and fixed: GOAL, PASS, BACK TO YOU, INTERCEPTED, BLOCKED, CLOSED DOWN, CHANCE GONE, OFFSIDE.",
+     "bad": "A wrong name once handed the ball to the other side on every touch (16 Sep bug). Names matter to the hidden match.",
+     "first": "Ask for the full list of result names on one page and read them as a player."
     },
     {
      "name": "2D match view",
      "what": "New view, zoom framing, a 20° tilt, Style A players.",
      "state": "in",
      "check": "Final?",
-     "id": "L43"
+     "id": "L43",
+     "said": "Mikey, 26 Oct 2026, Harry agreed, on sizes: \"it has to be consistent throughout every camera angle, camera zoom, everything\". FACT-UI-008, FACT-ENG-006.",
+     "good": "Men, keeper and ball are one size on every camera, locked by a test. A man is about 22 px on a phone.",
+     "bad": "On the aerials test page the men looked about 10 px tall in a tall frame (28 Nov audit). \"Wide chances\" is still on Old.",
+     "first": "Look at 10 different chances on a phone. Say \"final\" or name what still looks wrong."
     },
     {
      "name": "Match camera that follows the action",
      "what": "Still the old one until the rebuilt camera lands. Harry, 28 Nov: a 'big issue'.",
      "state": "plan",
      "check": "Rebuild the camera. High priority.",
-     "id": "L44"
+     "id": "L44",
+     "said": "Harry, 28 Nov 2026: \"gameplay wise there's some big issues rn: camera, volleys and headers, chance creation type\". FACT-UI-007: Old until the rebuilt camera lands.",
+     "good": "A tighter camera was built earlier (empty grass 39% to 28%, measured), so there is something to start from.",
+     "bad": "No rebuild plan was found. The crosser is off screen on every header and volley, which is a camera fault too.",
+     "first": "Ask for a one-page camera plan with pictures of 5 chance kinds, old against new. Do this before headers."
     },
     {
      "name": "Smooth camera into a chance",
      "what": "On by default since 22 Oct.",
      "state": "in",
      "check": "Watch 20 chances.",
-     "id": "L45"
+     "id": "L45",
+     "said": "Harry (patch 0.108h): \"I don't like how the camera can move in multiple movements, it should be smooth\". Build-ups now use one smooth glide.",
+     "good": "Build-up time went from 32.2 to 21.6 seconds a match. Only the last 5 seconds of a move plays.",
+     "bad": "An earlier count found a passer or receiver off screen for over 0.3 s in 55% of build-ups. No newer count was found.",
+     "first": "Watch 20 chances. Mark each time a passer is off screen or the camera jerks."
     },
     {
      "name": "Replay of the moves before a chance",
      "what": "Off. Test pages only.",
      "state": "off",
      "check": "Wanted?",
-     "id": "L46"
+     "id": "L46",
+     "said": "Nothing found in the notes.",
+     "good": "The replay works on test pages and steps nothing in the match, so it cannot change a result.",
+     "bad": "Likely: it overlaps with the build-ups already shown before a chance, so it may not be needed.",
+     "first": "Watch it once on a test page. Decide: wanted, or delete."
     },
     {
      "name": "Replay after a goal",
      "what": "No instant replay inside the match was found.",
      "state": "plan",
      "check": "Wanted?",
-     "id": "L47"
+     "id": "L47",
+     "said": "Nothing found in the notes.",
+     "good": "Every goal is already recorded frame by frame for the feed, so a replay could come from the recording, not a re-run.",
+     "bad": "Nothing in the match shows your goal again. You only see it later in the feed or Goal Replays.",
+     "first": "Decide if a 3-second replay after a goal is worth the wait. If yes, ask for a tap-to-skip version."
     },
     {
      "name": "Your player shown on every chance",
      "what": "In the game, but marked 'still to be re-agreed with Harry'.",
      "state": "half",
      "check": "Agree it.",
-     "id": "L48"
+     "id": "L48",
+     "said": "Mikey, 20 Oct 2026: \"I like the player to be there\". Harry's 12 Oct call had hidden him on shooting chances. FACT-UI-009: still to be re-agreed with Harry.",
+     "good": "He is moved beside and behind the ball so his body covers neither the ball nor the aim arrow.",
+     "bad": "Two rulings disagree and nobody has closed it since 20 Oct.",
+     "first": "Harry looks at 10 shooting chances with the player shown and says yes or no. Then update the note."
     },
     {
      "name": "Pop-ups",
      "what": "A goal shows a scoreboard that rolls over. Everything else is a TV caption.",
      "state": "in",
      "check": "Final?",
-     "id": "L49"
+     "id": "L49",
+     "said": "Mikey, 27 Oct 2026: \"There is no toggle, there's no setting for it … that is the new base version of the pop-ups\". FACT-UI-017.",
+     "good": "One look, no setting. A goal shows the scorer and the assist on a scoreboard whose score rolls over.",
+     "bad": "No note shows Harry or Leo judging them on a phone. Likely fine.",
+     "first": "Score a goal, miss one, get blocked. If each caption reads well, mark final."
     },
     {
      "name": "Voice calls and big moments",
      "what": "A late-goal voice call is wired in. Big moments are behind Leo's switch.",
      "state": "half",
      "check": "Turn big moments on?",
-     "id": "L50"
+     "id": "L50",
+     "said": "Leo, 22 Oct 2026: \"85th minute, level or one down, a chance falls to you. The game makes you feel it.\" A late goal that wins or levels gets the commentator's big call.",
+     "good": "If you score, the last half second plays in slow motion with a roar. The result is never changed.",
+     "bad": "Big moments are in Leo's switch, off by default. Later notes say there is no banner any more.",
+     "first": "Turn on Leo's switch and play until a late chance comes. Decide to switch it on for all."
     },
     {
      "name": "Match sounds",
      "what": "Kick, net, whistle, crowd swell, roar, button sounds.",
      "state": "in",
      "check": "Do any sound fake?",
-     "id": "L51"
+     "id": "L51",
+     "said": "Nothing found in the notes.",
+     "good": "Sounds can be switched off in Settings and each can be replaced on the Sound Board. A missing sound never breaks the game.",
+     "bad": "Nobody has signed off the match sounds by ear. For videos the team banned stock sounds (RUL-KIB-010); the match has no such rule.",
+     "first": "Play one match with headphones. Write down every sound that feels fake."
     },
     {
      "name": "Vibration",
      "what": "In the game. An iPhone in the browser cannot vibrate.",
      "state": "in",
      "check": "Nothing to do.",
-     "id": "L52"
+     "id": "L52",
+     "said": "Nothing found in the notes.",
+     "good": "The buzz is short, about 28 thousandths of a second, and softer for a soft hit.",
+     "bad": "An iPhone in the browser cannot vibrate, so many players never feel it. The phone app may differ.",
+     "first": "Nothing to do now. Check it again when the phone app is tested."
     },
     {
      "name": "Extra time and the penalty shootout",
      "what": "Played live. A keeper who learns your habits is on a test page only.",
      "state": "in",
      "check": "Play a shootout.",
-     "id": "L53"
+     "id": "L53",
+     "said": "Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Leo's 22 Oct plan added a shootout keeper that reads your habits, test page only.",
+     "good": "A real shootout: kicks in turn, sudden death, early stop. A 99 side beats a 95 side in about two thirds of 200, never all.",
+     "bad": "The keeper who learns your habits is not in the game. Likely: aiming the same corner every time works.",
+     "first": "Play a cup tie to penalties. Then try the habit keeper on its test page and decide."
     },
     {
      "name": "Two-legged ties",
      "what": "League Cup semi-final and European knockouts on aggregate.",
      "state": "in",
      "check": "Is the aggregate score always shown?",
-     "id": "L54"
+     "id": "L54",
+     "said": "Nothing found in the notes. Patch notes: League Cup semi-finals are two legs on aggregate, level goes straight to penalties; Europe uses the real bracket.",
+     "good": "Every European knockout tie is over two legs except the final. Cup and European weeks never clash (tested).",
+     "bad": "No note confirms the aggregate score is shown during the second leg.",
+     "first": "Reach a two-legged tie and check the aggregate score is on screen at kick-off, during play and at full time."
     },
     {
      "name": "Match rating",
      "what": "Your mark out of 10 and man of the match.",
      "state": "in",
      "check": "Does a quiet game score fairly?",
-     "id": "L55"
+     "id": "L55",
+     "said": "Nothing found in the notes.",
+     "good": "A sub is rated on minutes played, pulled towards 6.5. The manager reads the same live rating as the scoresheet.",
+     "bad": "The mark starts at 6.0 and only a defeat pulls it down, by 0.3. So a quiet game can never score below 5.7.",
+     "first": "Play a match and do nothing. See what mark you get, then decide if bad games should score lower."
     },
     {
      "name": "Goal recordings",
      "what": "Every goal is recorded on the device and used for the feed. Goals from matches you did not play are made up to match.",
      "state": "in",
      "check": "Storage on a phone over 20 seasons.",
-     "id": "L56"
+     "id": "L56",
+     "said": "Leo, 7 Oct 2026: \"the goal replays should always be the same.\" Goals are recordings, never re-runs.",
+     "good": "A recording is about 15 KB and the phone keeps the newest 80 plus any you saved. So storage stays small over 20 seasons.",
+     "bad": "Only 80 are kept, and they live on one device. On another phone an old goal shows a picture, not a video.",
+     "first": "Decide if 80 goals is enough for a 20-season career, or if favourites need a bigger store."
     },
     {
      "name": "Five-a-side",
      "what": "Test page only. The last copy of the engine still to move over. Its test fails today (measured).",
      "state": "half",
      "check": "Port it or cut it.",
-     "id": "L57"
+     "id": "L57",
+     "said": "FACT-ENG-003: five-a-side is the last copy still to port. Harry, 20 Oct 2026: \"The five-a-side area is a cool PC layout\". The patch notes say two things in it are broken.",
+     "good": "It has scenarios, a full match with a live radar, and data. Harry liked how the ball moves across the pitch.",
+     "bad": "Its test fails today and is on the patch notes' list of known failures. It is the only screen breaking the one-engine rule.",
+     "first": "Decide in one word: port or cut. If port, it becomes a job with a date."
     },
     {
      "name": "Casino Goalie Mode",
      "what": "Its own ball, not the engine. No decision on whether that is allowed.",
      "state": "unknown",
      "check": "Decide.",
-     "id": "L58"
+     "id": "L58",
+     "said": "Asked for as \"a fun minigame almost you can play anytime you want... lets just say its in casino for now\". The audit says it has no engine at all.",
+     "good": "Timing works: diving as the ball is struck saves 90 to 100%, diving early about 28%, never diving 12%.",
+     "bad": "The one-engine rule excuses fully 3D games (RUL-3D-001) but says nothing on this one. So it is neither allowed nor banned.",
+     "first": "Rule on it: allowed as a casino game with its own ball, or must move to the engine."
     },
     {
      "name": "Story games that play football",
      "what": "Built 29 Nov, off with stories. Nobody has seen them on a phone.",
      "state": "off",
      "check": "Waits on life stories.",
-     "id": "L59"
+     "id": "L59",
+     "said": "Nothing found in the notes. The story world plan sets four ball games: first to three, head tennis, a charity match, Wednesday fives.",
+     "good": "Every kick in them uses the real match engine, so they obey the one-engine rule.",
+     "bad": "Built 29 Nov and never seen on a phone. Head tennis uses headers, which are switched off in matches.",
+     "first": "Wait for the life stories review. Then play each of the four once on a phone."
     },
     {
      "name": "Balance numbers and the Tune tool",
      "what": "The tuning page and tuner proposals. One database table is still not created.",
      "state": "half",
      "check": "Run the pending change. Read the proposals.",
-     "id": "L60"
+     "id": "L60",
+     "said": "Asked for: \"an area where I can customize every single thing that is done using numbers\". On proposals: \"we just want it to propose into the Claude terminal, and then we can go from there.\"",
+     "good": "Nothing is applied from the tools; a proposal is only applied when someone says which. FACT-DAT-005: two tuning tables were run on 23 Oct.",
+     "bad": "The last count in the notes was 3 corrections recorded, 0 proposals. Which table is still missing needs checking against the live database.",
+     "first": "Ask Claude to check the live database for the missing table, run it, then ask for \"the tuner proposals\"."
     },
     {
      "name": "Match test pages",
      "what": "Thirteen test pages, all on the one engine.",
      "state": "in",
      "check": "Keep which?",
-     "id": "L61"
+     "id": "L61",
+     "said": "RUL-UI-002: unfinished work lives on a test page, not behind a switch. RUL-ENG-008: every gameplay change must reach every test page the same day.",
+     "good": "All of them play the real engine, so what you see on a test page is what the match does.",
+     "bad": "Thirteen pages is a lot to keep in step. Some test things already decided or removed.",
+     "first": "Go down the list of 13. Mark each keep, merge or delete."
     },
     {
      "name": "Tests",
      "what": "30 match tests run today: 29 pass, five-a-side fails. Last full count found was 408 of 414.",
      "state": "half",
      "check": "Find and fix the 6.",
-     "id": "L62"
+     "id": "L62",
+     "said": "PRO-ENG-001: after a match engine change, run the match tests and playtest before pushing. Patch notes name five failing tests: build-ups, fhr, five-a-side, long-range rules, real goals.",
+     "good": "29 of 30 match tests pass today. The notes say the known failures also fail on the live site, so they are not new.",
+     "bad": "The 408 of 414 count is from 22 Oct. Failing tests left alone teach everyone to ignore red.",
+     "first": "Ask for one full run and a list of every failing test with one line each: fix, or delete the test."
     }
    ]
   },
@@ -2619,9 +3139,9 @@
    "items": [
     {
      "name": "The first unlock chain",
-     "what": "Home and Training are open first. Two drills unlock League, Stats and Play. Opening the League gives the first achievement. The first game opens the Shop and Relations.",
+     "what": "Home and Training open first, then League, Stats and Play after two drills, then the Shop and Relations after the first game. The game holds three different orders (1 Oct, 2 Oct game-first, a story one).",
      "state": "in",
-     "check": "Is the order right for a new player?",
+     "check": "Which of the three orders is the real one? The plan says the first 3 matches are crowded and later seasons nearly empty.",
      "id": "U1",
      "said": "Harry, 28 Nov 2026: \"the flow of how things unlock needs to be very well thought out and planned.\" A plan was written that day; nothing was built from it.",
      "good": "The chain exists and is in the game. Old saves never get locked. The 28 Nov plan lists everything that opens today and proposes a pace.",
@@ -2883,9 +3403,9 @@
     },
     {
      "name": "Relationships",
-     "what": "Manager, team and fans. Each has a small game. A plan for three manager choices is decided but not built.",
-     "state": "half",
-     "check": "Build the manager choices?",
+     "what": "Manager, team and fans. Each has a small game. The three manager choices were built on 7 Oct.",
+     "state": "in",
+     "check": "Play each small game and the manager choices.",
      "id": "U25",
      "said": "Harry, 6 Oct 2026: \"all 3 choices for manager\". The plan file then says the three choices were built on 7 Oct 2026.",
      "good": "The plan file says: three cards (penalties, office talk, extra session), same cost, one points scale, and the office talk has a test.",
@@ -3062,9 +3582,9 @@
     },
     {
      "name": "Vote tierlists",
-     "what": "Could not tell whether the pause covers them.",
-     "state": "unknown",
-     "check": "Open one on the live site.",
+     "what": "Paused with the rest: Mikey's 17 Nov pause covers tierlists, vote rankings, blind rankings and search. Not seen on the live site.",
+     "state": "off",
+     "check": "Bring back, or remove?",
      "id": "W3",
      "said": "The same pause note (Mikey, 17 Nov 2026) says it covers tierlists, vote rankings, blind rankings and the search.",
      "good": "So the answer is in the code note: vote tierlists are paused too, and nothing in the database was touched.",
@@ -3161,9 +3681,9 @@
     },
     {
      "name": "Fans FC",
-     "what": "Shows 'Coming soon' until its database change is run.",
+     "what": "Live since 1 Dec: page, home tile, admin page, real matches. Its tables are in the live database, empty (Day 1, name to be decided). The Discord /join-squad command still needs two settings in Vercel.",
      "state": "half",
-     "check": "Run the database change (needs Harry's yes).",
+     "check": "Set the two Vercel settings. Pick the name.",
      "id": "W12",
      "said": "Harry, 1 Dec 2026: \"Can TikTok take a Sunday league club to the Premier League? The most-liked comment makes every decision.\"",
      "good": "The 1 Dec handoff says the page is live and its tables were run on the live database that day. Matches use the game's own sim.",
@@ -3277,7 +3797,7 @@
      "id": "W22",
      "said": "Harry, 21 Oct 2026: \"have ALL admin pages been updated with any updates needed also?\" The audit that followed says not every page was opened.",
      "good": "One list holds every admin page with an owner. Every page has the eye button that explains each button.",
-     "bad": "No full pass has been done. Likely: some pages are dead. About 60 test pages also exist beside the admin ones.",
+     "bad": "No full pass has been done. Likely: some pages are dead. Dozens of test pages also exist beside the admin ones.",
      "first": "Split the list by owner. Each of you opens your own pages and marks keep or delete."
     },
     {

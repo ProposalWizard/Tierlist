@@ -428,9 +428,9 @@
   "items": [
    {
     "name": "The first unlock chain",
-    "what": "Home and Training are open first. Two drills unlock League, Stats and Play. Opening the League gives the first achievement. The first game opens the Shop and Relations.",
+    "what": "Home and Training open first, then League, Stats and Play after two drills, then the Shop and Relations after the first game. The game holds three different orders (1 Oct, 2 Oct game-first, a story one).",
     "state": "in",
-    "check": "Is the order right for a new player?"
+    "check": "Which of the three orders is the real one? The plan says the first 3 matches are crowded and later seasons nearly empty."
    },
    {
     "name": "Match moves open one at a time",
@@ -572,9 +572,9 @@
    },
    {
     "name": "Relationships",
-    "what": "Manager, team and fans. Each has a small game. A plan for three manager choices is decided but not built.",
-    "state": "half",
-    "check": "Build the manager choices?"
+    "what": "Manager, team and fans. Each has a small game. The three manager choices were built on 7 Oct.",
+    "state": "in",
+    "check": "Play each small game and the manager choices."
    },
    {
     "name": "Captaincy rule",
@@ -621,9 +621,9 @@
    },
    {
     "name": "Vote tierlists",
-    "what": "Could not tell whether the pause covers them.",
-    "state": "unknown",
-    "check": "Open one on the live site."
+    "what": "Paused with the rest: Mikey's 17 Nov pause covers tierlists, vote rankings, blind rankings and search. Not seen on the live site.",
+    "state": "off",
+    "check": "Bring back, or remove?"
    },
    {
     "name": "Tierlist maker",
@@ -675,9 +675,9 @@
    },
    {
     "name": "Fans FC",
-    "what": "Shows 'Coming soon' until its database change is run.",
+    "what": "Live since 1 Dec: page, home tile, admin page, real matches. Its tables are in the live database, empty (Day 1, name to be decided). The Discord /join-squad command still needs two settings in Vercel.",
     "state": "half",
-    "check": "Run the database change (needs Harry's yes)."
+    "check": "Set the two Vercel settings. Pick the name."
    },
    {
     "name": "Ballon d'Or winners mode",

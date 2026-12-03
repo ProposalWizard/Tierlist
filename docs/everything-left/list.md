@@ -18,101 +18,357 @@ A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How sa
 What decides whether a player gets in at all.
 
 - [ ] 🟢 **A1 Beta lock page.** In 'coming soon' or 'closed beta' mode, people without access see a lock page, not the game. It is asleep while the site is set to live. There is no code box inside the game itself. *Look at: Do we launch locked? Does the lock page look right?*
+  - Said: Harry, 28 Nov 2026 (closed beta plan): one site setting, four positions. Only this game is ever locked: "the small games keep bringing people in". Admins and testers always pass.
+  - Good: The lock is only checked on the game's own page and reads the setting at most once a minute. The rule has tests. Test builds are never locked.
+  - Bad: Likely: nobody has looked at the lock page on the live site with invited and uninvited accounts. The 60-day launch (v0.149) is a plan page, not a set date.
+  - First step: Put a test copy of the site into closed beta. Open the game as an admin, an invited player and an uninvited one. Look at the lock page on a phone.
 - [ ] 🟢 **A2 The game's address.** Players use /road-to-the-golden-ball. The old addresses forward to it. *Look at: Is this the final name and address?*
+  - Said: Harry, 12 Nov 2026: "The new name right now is Road to the Golden Ball" (FACT-UI-020). Mikey, 3 Nov 2026: "star-dev is clearly like a development link".
+  - Good: Both old addresses and old Home Screen icons forward for good. Saves are kept per site, not per address, so the rename lost nothing.
+  - Bad: Harry said "right now", so the name may not be final. Inside the files the game still carries the old Ballon d'Or name, which can confuse the notes.
+  - First step: Say yes or no: is Road to the Golden Ball the launch name? Then open both old addresses on a phone and check they land in the game.
 - [ ] 🟢 **A3 Game fills the whole screen.** The site menu and footer are hidden, and Add to Home Screen opens it like an app. This affects every screen. *Look at: Phone, tablet and computer all fill properly.*
+  - Said: Harry, 1 Oct 2026: "maybe you need to remember to do it in full screen as well". The site menu and footer are hidden on the game only.
+  - Good: No flash of the site menu while it loads. Every other page keeps its menu.
+  - Bad: In the Old look the site menu stays. Likely: tablets and odd screen shapes have been checked far less than phones.
+  - First step: Open the game on a phone, a tablet and a computer, and from an iPhone Home Screen icon. Note any edge the game does not reach.
 - [ ] 🟢 **A4 Old look / New look.** The old career screens are kept frozen as a backup. New is the default. *Look at: Do we keep the old look at launch or remove it?*
+  - Said: Harry, 1 Oct 2026: "keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on". RUL-UI-003: switches stay until decided.
+  - Good: Both looks share the same save, rules, match and trial. New players get New. The old screens are frozen, so nobody restyles them by accident.
+  - Bad: Old is frozen at 1 Oct 2026, so it lacks what came after (new menu, story start). Keeping it doubles what must be checked at launch.
+  - First step: Switch to Old in Settings and play ten minutes. Then decide: hide the switch from players at launch, or keep it as a way back.
 
 ## B · The opening (6)
 The first ten seconds.
 
 - [ ] 🟢 **B1 Opening animation (the logo moment).** The app icon comes alive: stadium lights, a push in on the cup, confetti, then the title. Tap to skip after 1 second. There is no separate studio logo screen and no intro video. *Look at: Is this the opening we want? Do we want a Knowitball logo first?*
+  - Said: Harry, 28 Nov 2026: "the opening intro needs to be better and have a set time past the loading time, I don't want a 0.3 second opening intro". He then picked this one: "Yes that intro is great".
+  - Good: It shows with the first bytes of the page. It stays about 3 seconds at least, never ends before the game is ready, and a tap skips after 1 second.
+  - Bad: No Knowitball logo before it. Likely: nobody has judged it on a slow phone with slow signal, where the hold can run long.
+  - First step: Watch it three times on a phone: first visit, return visit, slow signal. Then answer one question: Knowitball logo first, yes or no?
 - [ ] 🔴 **B2 Trophy-lift openings.** Two other openings are still in the files but switched off. *Look at: Delete them or use one?*
+  - Said: Harry, 28 Nov 2026 asked for a trophy lift to "match the vibe of the app icon", then the same day picked the icon opening instead.
+  - Good: Both trophy lifts still work and can be watched on the loading test page. Going back to them is a one-line change.
+  - Bad: Two unused openings and their pictures stay in the game. RUL-UI-003 says never remove a switch unasked, so this needs a clear yes from you.
+  - First step: Watch both trophy lifts on the loading test page next to the icon opening. Say: keep one as a spare, or delete both.
 - [ ] 🟡 **B3 Crowd cheer under the opening.** It only plays if the page was already tapped, so a first visit is almost always silent. *Look at: Do we want sound on the opening at all?*
+  - Said: Harry, 28 Nov 2026: "the lifting of the trophy, celebrations and a cheer". The note adds that browsers only let a page make sound after a tap.
+  - Good: It follows the Sound effects setting, swells and fades cleanly, and can never break the opening if sound is blocked.
+  - Bad: A first visit is almost always silent, so most new players never hear it. It was made for the trophy lift, not the icon opening that plays now.
+  - First step: Decide: sound on the opening, yes or no. Likely: if yes, the fix is to start the cheer on the "Tap to start" tap.
 - [ ] 🟢 **B4 'Tap to start'.** The opening holds on its last frame until a tap, then fades to the main menu. *Look at: Wording and feel.*
+  - Said: Harry, 28 Nov 2026: "that intro is great, then click to get into the main menu".
+  - Good: The menu is drawn underneath while the opening plays, so it is ready the moment you tap. The last frame keeps moving while it waits.
+  - Bad: Likely: "Tap" reads oddly on a computer. It also adds one more tap before every session.
+  - First step: Open the game on a phone and a computer. Read the words out loud and feel the fade. Agree the wording.
 - [ ] 🟢 **B5 'Loading career…' screen.** A plain text screen under the opening while sign-in and the save are checked. *Look at: Should it ever be visible? It is plain.*
+  - Said: No one is quoted on it. The opening's note (Harry's 27 Nov 2026 job) records the measure before: 3.4 seconds of blank page, then this screen. The opening now stays up over it.
+  - Good: On a first load the opening covers it, so most players should never see it.
+  - Bad: Plain text, no picture. Likely: it can still show when you come back into the game without a full reload.
+  - First step: Try to make it appear: sign out and in, switch saves, use slow signal. If you can see it, ask for it to wear the opening's look.
 - [ ] 🟢 **B6 Music at the start.** Game music is off by default and silent during set-up. The trial plays a practice track when music is on. *Look at: Should music be on by default? Menu music?*
+  - Said: Mikey, 21 Oct 2026: "it should be a toggle which you turn on in the settings" and "they shouldn't be too overpowering to take away from the game".
+  - Good: 11 original tracks, each for a moment (home, training, match states, full time). Kept quiet under the crowd. Which track plays where is tested.
+  - Bad: Off by default, so most players never hear any of it. Nothing plays on the opening, the menu or set-up.
+  - First step: Turn music on and play from the menu through the trial. Decide two things: on by default? A track for the main menu?
 
 ## C · Signing in (4)
 Who is allowed to play, and how.
 
 - [ ] 🟢 **C1 'Sign in to play' wall.** On the live game a signed-out visitor sees only a card and a Google sign-in button. *Look at: Is a sign-in wall right for launch, or should people play first?*
+  - Said: Harry, 25 Oct 2026, called guest accounts "a massive, massive idea that needs to be applied". The wall is what shows while guest play is off.
+  - Good: Simple and safe: every player has an account, so every career saves online from minute one.
+  - Bad: A new visitor must sign in with Google before seeing any football. Likely: this is the biggest drop-off point for people arriving cold.
+  - First step: Open the game signed out on a phone. Decide together: wall at launch, or guest play (C2) first.
 - [ ] 🔴 **C2 Guest play.** A Play button that makes a hidden account, then 'Save your career' prompts later. Built, but switched off by a site setting. *Look at: Turn it on for launch?*
+  - Said: Harry, 25 Oct 2026: "a massive, massive idea that needs to be applied" and "We should have a max amount of days before they have to sign in or get prompted every day, maybe 7 days."
+  - Good: Built. A guest keeps the same account when Google is added, so no career is lost. A Google account that is already taken is handled. Prompt timing is tested.
+  - Bad: Off. The patch notes list the switch-on steps: a human check, a Supabase secret, a database script and settings, then the site switch. No real player has used it.
+  - First step: Look at the guest test page to see every screen. Then decide on or off for launch, and book the switch-on steps with whoever holds the keys.
 - [ ] 🔴 **C3 Ad landing pages.** Pages that skip the menu and drop a new player straight into the trial. They need guest play on. *Look at: Needed for the marketing plan?*
+  - Said: Harry, 25 Oct 2026: "custom landing pages and custom accounts straight from TikTok/Instagram ads".
+  - Good: A new ad page is one entry in a list. It records which ad a player came from. Every name on the pages is invented.
+  - Bad: Dead until guest play is on. Likely: no real ad has pointed at one, so nobody knows how many people stay.
+  - First step: Check the 60-day plan (v0.149): it puts paid ads after day 60. If that holds, park this until guest play is decided.
 - [ ] 🟢 **C4 Playing signed out (developers and the phone app).** A local-only save that never goes online. It cannot reach the live site. *Look at: Nothing to do unless the phone app ships.*
+  - Said: Mikey, 5 Nov 2026, wants the phone app "completely, perfectly playable offline" (FACT-UI-019). Signed-out play on the website is for developers and test runs only.
+  - Good: It cannot reach the live site: a live build switches it off. It is what lets the playtest runs play without Google.
+  - Bad: A local-only save never goes online, so a lost phone is a lost career. The launch plan says the app needs sign-in and cloud saves first.
+  - First step: Nothing to do now. Come back to it when the phone app has a date.
 
 ## D · How saves work (11)
 This runs under every screen. Worth one sitting on its own.
 
 - [ ] 🟢 **D1 Saving on the device.** Every change is written at once to the phone or browser. *Look at: Play, close, reopen: is everything there?*
+  - Said: Nothing found in the notes.
+  - Good: Every change is saved at once. If the device cannot save, a bar says so straight away and the game carries on.
+  - Bad: Likely: a phone can clear or fill up browser storage. On an iPhone the Home Screen app and Safari keep separate saves (see D9).
+  - First step: Play a match, close the game part-way through a screen, reopen. Do it on an iPhone, an Android phone and a computer. Note anything missing.
 - [ ] 🟢 **D2 Saving online.** The save goes up 3 seconds after a match or season change, otherwise at most once a minute, and at once when the page is closed. Failed uploads retry, with a 'Couldn't save online' bar. *Look at: Test on bad signal.*
+  - Said: Harry, 28 Nov 2026: his saves were "cooked — completely different on my phone and pc". An older patch note lists the fix "save the moment the app is hidden".
+  - Good: Failed uploads retry, and a bar tells the player. The save goes up at once when the page is closed.
+  - Bad: Likely: the gap of up to a minute between uploads is where bad signal leaves the phone and online copies apart. No note shows a test on real bad signal.
+  - First step: On a phone, play a match in flight mode, then turn signal back on. Watch for the bar, then open the same save on a computer.
 - [ ] 🟡 **D3 Server checks on saves.** The server refuses an upload built on an old copy. A cheat check compares money, skills and trophies with the last trusted save, but for now it only writes a log. *Look at: When do we switch the cheat check from log-only to blocking?*
+  - Said: Harry, 7 Oct 2026: "We need to fix that… ideally everything is safe and working." The note says log-only is how the team learns the false-alarm rate before acting.
+  - Good: Uploads built on an old copy are refused for real since 27 Nov (FACT-DAT-017). The cheat limits were run against honest test careers with no false alarms.
+  - Bad: The cheat check only writes a log. The casino makes money limits fuzzy. No note says what the log has caught so far.
+  - First step: Ask for a count of what the cheat log has flagged since October. If honest players are not in it, pick a date to switch to blocking.
 - [ ] 🟢 **D4 Phone copy against online copy.** On load the newer one wins. If both moved on, a screen asks which to keep, or to keep both. The one not kept is backed up for 30 days. *Look at: Play on two devices and see the question.*
+  - Said: Harry, 28 Nov 2026: saves "cooked — completely different on my phone and pc". On 27 Nov Mikey's PC replaced his phone's Season 3 with no question. Fixed on the server (FACT-DAT-017).
+  - Good: The rule is written down and tested. Nothing is thrown away silently: the copy not kept is backed up. v0.151 lists this as a thing to check.
+  - Bad: The exact cause on Mikey's PC was never proven. Backups sit on the device only, not on the account.
+  - First step: Do the v0.151 check: open Saves on phone and computer and confirm the same list. Then play offline on one and online on the other to see the question.
 - [ ] 🟢 **D5 Save warning bars.** Three bars: could not save on this device, open on another device right now, and saved elsewhere since you opened it. *Look at: Wording and look.*
+  - Said: The bars' own notes: "This career is open on your phone right now" (Harry, 30 Sep 2026) and "This career moved on somewhere else" (Mikey, 27 Nov 2026).
+  - Good: No bar blocks play. Each one clears itself or closes with one tap.
+  - Bad: Three different bars about saving can confuse. Likely: nobody outside the team has read the wording.
+  - First step: Ask for one picture with all three bars on a phone. Read each as a new player would and mark any word to change.
 - [ ] 🟢 **D6 Three save slots.** Three careers, with cards for saves made on another device. *Look at: Is three right? One note in the code still calls the database change pending when it has been run.*
+  - Said: No direct quote. Harry, 28 Nov 2026 (live site): his phone showed 1 of his 3 saves, his computer all 3. The session log says the slots database change was seen run on 3 Oct 2026.
+  - Good: A save made on another device now shows as a card, never as Empty. The server refuses to replace a different career the device never saw.
+  - Bad: One note in the code still calls the slots change pending when it was run on 3 Oct. Nobody has written down why three is the number.
+  - First step: Fill all three slots across two devices and check both show the same three. Ask for the stale 'pending' note to be corrected.
 - [ ] 🟢 **D7 Old saves.** Saves from before accounts are claimed by the first account to open them. Very old version-1 saves are not loaded. Missing fields are filled in on load. *Look at: Do any real players have a save that breaks?*
+  - Said: Nothing found in the notes.
+  - Good: Missing fields are filled in on load. The unlock notes say an older save keeps everything open, so new unlock steps never lock it.
+  - Bad: The first account to open a save from before accounts claims it. Likely: on a shared device that could be the wrong person. Version-1 saves do not load.
+  - First step: Run the bug-hunt routine on the live saves (PRO-DAT-002): ask how many real saves fail to load or look impossible. Look only, change nothing.
 - [ ] 🟢 **D8 Delete and reset.** Deleting keeps a backup and puts a retired career in the Hall of Fame. Backups can be restored or downloaded. *Look at: Delete one and bring it back.*
+  - Said: No direct quote. Leo's 5 Oct 2026 build: a retired career is checked into the Hall of Fame before its slot can be reused. Harry, 28 Nov 2026: every copy the game stops using is kept.
+  - Good: Retired careers are safe before any delete. Backups show what changed against today's save and can be restored.
+  - Bad: Backups live on this device only. The account-side history table is written but, in the note's words, "not run; needs Harry".
+  - First step: Delete a test career, restore it from Backups and check it matches. Then decide whether to run the account-side history table.
 - [ ] 🟢 **D9 'Move my saves' code.** A copy-and-paste code, because on an iPhone the browser and the Home Screen app keep separate saves. *Look at: Can a normal player follow it?*
+  - Said: No direct quote. Harry, 3 Oct 2026: he opened the Home Screen app and all three saves looked gone. They were still in Safari; the app could not see them. This code is the way across.
+  - Good: A pasted code is treated as untrusted: size-capped and put through the normal save checks. A bad code is refused with a plain message.
+  - Bad: Copying a long code between two apps is fiddly. Likely: with one set of saves per account now, signed-in players may not need it.
+  - First step: Hand a phone to someone outside the team. Ask them to move a save from Safari to the Home Screen app. Watch where they get stuck.
 - [ ] 🟢 **D10 Coming back where you left off.** Only some screens are restored after a refresh: the trial, the offers, free agent and the end-of-season screens. *Look at: Refresh on every screen and note where it sends you.*
+  - Said: The trial's rule, quoted in the notes: "The more important thing from a refresh is that they don't lose progress."
+  - Good: Results are written the instant they are decided, so a refresh never loses them.
+  - Bad: A refresh mid-match or in training is not restored, on purpose: a match in progress is not saved. Likely: players will read that as a bug.
+  - First step: Refresh on every screen and write down where each one sends you. Mark the ones that feel wrong.
 - [ ] 🟢 **D11 Admin test career.** A slot with everything unlocked that is never uploaded. *Look at: Admins only. Fine as is?*
+  - Said: Harry, 28 Nov 2026: "Just give me a test account on my account that always has everything unlocked".
+  - Good: It has its own slot, never replaces a real career and never goes online. New features open in it by themselves. It has a test.
+  - Bad: In test builds everyone counts as an admin, so the live site is the only place to prove a normal player cannot see it.
+  - First step: Sign in on the live site with a non-admin account. Confirm the test career card is not there.
 
 ## E · Main menu (8)
 Start, load, next.
 
 - [ ] 🟢 **E1 Main menu background.** With no save it is the cup picture. With a save it changes with your career: five levels by division and trophies, club colours, a trophy shelf and your player holding his best trophy. *Look at: Look at all five levels.*
+  - Said: Harry, 28 Nov 2026: "I'd love a dynamic start screen that matches where your career is. Based on club/achievements."
+  - Good: Nothing is hand-made per club: level, colours and trophies come from the career. Each level has a test. The trophies are Knowitball's own designs.
+  - Bad: Built from pictures the game already had, none new. Likely: the two top levels have been seen far less than the first two.
+  - First step: Ask for five pictures, one per level, each with a sample career. Look at them side by side on a phone.
 - [ ] 🟢 **E2 Main button: New career or Continue.** A first-timer sees New career. A returning player sees a card with name, club, season, age and stars. *Look at: Wording and card layout.*
+  - Said: Harry, 28 Sep 2026: "i also want a REAL home screen for the app like that has - new game, load game, settings etc". 28 Nov 2026: "click to get into the main menu with load/play etc."
+  - Good: Continue is one tap into the game. Escape, the cross and a tap outside close every sheet, so nothing can trap anyone.
+  - Bad: Likely: the card has not been checked with the longest name and a long club name on a small phone.
+  - First step: Look at the card with a short name and with the longest name allowed (20 letters each). Agree the words on both buttons.
 - [ ] 🟢 **E3 Load.** Opens the save list. If every slot is full, New career says 'All saves in use'. *Look at: Full-slots case.*
+  - Said: No direct quote. Harry, 28 Nov 2026: the list used to read this device only, so his phone showed 1 of 3 saves. It now refreshes every slot from the account.
+  - Good: One place shows this device's saves, saves on another device and Backups.
+  - Bad: With every slot full, the only way to start again is to delete or retire. Likely: that path is rarely played.
+  - First step: Fill all three slots, tap New career and read 'All saves in use'. Is the next step obvious?
 - [ ] 🟢 **E4 Settings from the menu.** This device's settings only: full screen and Move my saves. *Look at: Every row, one by one.*
+  - Said: FACT-UI-001: Settings keeps only real player preferences. Move my saves was added here after Harry's 3 Oct 2026 iPhone problem.
+  - Good: Short on purpose. Move my saves is the same panel as inside a career, so it behaves the same.
+  - Bad: Only two rows. Likely: a new player will look for sound and music here before starting and not find them.
+  - First step: Open Settings from the menu on a phone and a computer. Tap each row. List anything you expected and did not find.
 - [ ] 🟢 **E5 Hall of Fame.** Retired careers, with a count. *Look at: Look with 0, 1 and several careers.*
+  - Said: No direct quote. Leo's 5 Oct 2026 retirement build made it. The session log says Mikey ran its online table on 8 Oct 2026.
+  - Good: One Hall per account. Careers are stored slim, so it stays small. A retired career always goes in before its slot is reused. It has a test.
+  - Bad: Likely: the empty Hall and a very full Hall are the least checked.
+  - First step: Open it on accounts with none, one and several retired careers. Check the count on the menu button matches.
 - [ ] 🟡 **E6 Tutorial link.** With no save it starts a new career. With a save it replays the Home pointer tour. There is no separate tutorial screen. *Look at: Do we want a real tutorial?*
+  - Said: Harry, 1 Oct 2026, on the pointer tours: "So the tutorial doesn't drag on, drag on, drag on." He also called the trial "just a tutorial on how to play the game".
+  - Good: The trial already teaches the controls. Every screen has a short pointer tour with a ? to replay it.
+  - Bad: The link misleads: with no save it just starts a new career, and with a save it only replays the Home pointers.
+  - First step: Tap Tutorial with no save, then with a save. Decide: rename it, remove it, or ask for a real how-to-play page.
 - [ ] 🟢 **E7 Credits.** One sheet: 'Made by Harry, Mikey and Leo'. *Look at: Add music, tools and photo credits?*
+  - Said: Nothing found in the notes.
+  - Good: A separate list of data credits already exists inside Settings.
+  - Bad: The sheet names only the three makers. The music recordings and free 3D packs are credited in files, not here.
+  - First step: Ask for one list of everything the game uses that asks for credit. Then decide what goes on the sheet.
 - [ ] 🟢 **E8 '3D isn't running' notice.** Checks the device and shows a flat drawn player on the menu when 3D is not available. *Look at: Test on an old phone.*
+  - Said: No direct quote. Mikey, 27 Nov 2026: 3D showed flat because Chrome had graphics switched off. The notice now says so, with the fixes (FACT-UI-028, FACT-UI-029).
+  - Good: It checks shortly after the game opens and every 2 minutes, and catches slow software drawing too. Nothing is blocked: flat screens still play.
+  - Bad: FACT-UI-028 says the cause on Mikey's laptop was reasoned, not measured. v0.150 says no real Android phone has run the fixes.
+  - First step: Open the game on the oldest phone you can find and on Mikey's laptop. Note if the menu player is 3D or flat and if the notice shows.
 
 ## F · Making your player (6)
 New career, step by step.
 
 - [ ] 🟢 **F1 Step 1: 'Who are you?'.** First and last name, optional nickname, and nationality with search. England is chosen by default. *Look at: Name limits, rude names, every nation's flag.*
+  - Said: Nothing found in the notes.
+  - Good: Each name is capped at 20 letters. The screen was split in two so it fits a small iPhone.
+  - Bad: No rude-name filter was found on this screen. Likely: not every nation's flag has been looked at.
+  - First step: Type a rude name, a 20-letter name and an empty name. Scroll the whole nation list and note any missing flag.
 - [ ] 🟢 **F2 Step 2: 'Your style'.** Skin tone, hair style, hair colour, preferred foot (permanent) and squad number. *Look at: Does every choice show on the player everywhere?*
+  - Said: No direct quote. The set-up note says the foot is permanent and the squad number is only a preference. FACT-UI-015: every head is the drawn one.
+  - Good: The choices are saved on the player. The 3D signing scene reads skin, hair and number straight from the save.
+  - Bad: Likely: some screens do not show every hair style or colour. Nobody has listed where each choice appears.
+  - First step: Make a player with loud choices (left foot, bright hair, number 99). Look for each one on Home, in a match, on the card and at the signing.
 - [ ] 🟡 **F3 Step 3: 'Your photo'.** Take or upload a photo with a face scan. Photo faces are switched off everywhere, so the photo is never shown, but the step is still asked. *Look at: Remove the step, or bring photo faces back?*
+  - Said: Harry, 12 Oct 2026: "we need to revamp the taking photo feature anyway cos idk how it works now". Photo faces are off for everyone (FACT-UI-015).
+  - Good: The photo work is kept and one line brings it back. The step is optional.
+  - Bad: The game asks for a photo it never shows. Likely: that reads as broken in the first two minutes, and a face scan worries people for no gain.
+  - First step: Decide: hide the step until the photo revamp, or give the revamp a date. Hiding is the small job.
 - [ ] 🟡 **F4 Step counter.** Most players see 'Step 1 of 2' on both of the first two screens. The fix exists but sits behind a switch that is off by default. *Look at: Turn the fix on for everyone.*
+  - Said: A 22 Oct 2026 playtest found two screens both read "Step 1 of 2". Leo, 24 Oct 2026, put his fixes behind a switch: "i wanna try the stuff out now without affecting game".
+  - Good: The fix is built: three screens, counted 1, 2, 3 of 3.
+  - Bad: It sits inside Leo's update switch, which is off by default and only admins can turn on. Real players still see the wrong count.
+  - First step: Turn on Leo's update in Settings and check the counter. Then ask for this one fix to go to everyone.
 - [ ] 🔴 **F5 Choices that were removed.** Club, division, position (always striker), age (always 16) and league are gone. There is no difficulty choice. *Look at: Are we happy with striker only and no difficulty?*
+  - Said: On picking a club, 18 Sep 2026: "Get rid of this completely." and "I've chosen a club, which is silly." How it worked is kept written down "because it may come back in another form".
+  - Good: Set-up is short. The old club picker is described in full, so it can return without guesswork.
+  - Bad: Striker only and no difficulty means one way to play. No note records a launch decision on position or difficulty.
+  - First step: Answer two questions: is striker-only right for launch, and do we want any difficulty choice? Save the answer as a Brain note.
 - [ ] 🟢 **F6 'Start Career'.** Makes a career with no club and starts the trial. Only League and Play are open at first. *Look at: Is it clear what happens next?*
+  - Said: The set-up note: "You arrive with NO CLUB"; a club comes when a scout offers. Mikey's 23 Oct 2026 story has League and Play open on signing day.
+  - Good: A clear story with nothing to set up: no club, trial, scout, sign.
+  - Bad: Likely: the button says Start Career but the next thing is a trial, which may surprise a new player.
+  - First step: Press Start Career as a new player and say what you expect next. If it is not "a trial", change the button or add one line.
 
 ## G · The trial (13)
 Five drills, then a scout.
 
 - [ ] 🟢 **G1 Trial frame.** Dark green page, scoreboard strip, the pitch, two caption lines and progress dots out of 5. Exit leaves to the website. *Look at: Look and wording.*
+  - Said: Harry, 3 Oct 2026: "how the penalties are in the trial is how all of them should be looks wise, remove the white bar".
+  - Good: One frame for every drill, at the real match's width. It is looks only, so it cannot change any result.
+  - Bad: Exit leaves to the website, not the main menu. Likely: a leftover from before the menu existed.
+  - First step: Play the trial once looking only at the frame: board, captions, dots, Exit. Decide where Exit should go.
 - [ ] 🟢 **G2 Drill 1: free kick.** One strike over a wall with a keeper. Uses the real match engine. *Look at: Too easy or too hard for a first touch of the game?*
+  - Said: Harry, 1 Oct 2026: "it's just a tutorial on how to play the game", so every drill is one attempt.
+  - Good: It runs on the real match, so what you learn is how matches play. The wall and keeper use real settings.
+  - Bad: Likely: a free kick over a wall is a hard first-ever touch. Miss it and there is no second go.
+  - First step: Give the phone to someone who has never played. Watch their first free kick. Did they understand the drag and the contact pick?
 - [ ] 🟢 **G3 3-2-1 countdown between drills.** A 'Next up' card. No score is shown. *Look at: Pace.*
+  - Said: Harry, 1 Oct 2026: "literally go 3-2-1 drill, 3-2-1 drill, just keep it moving" and "the score pulls them out".
+  - Good: Short, about half a second a count, and it names what is next. Results are still saved behind the scenes.
+  - Bad: No feedback on how you did. Likely: some players want at least a tick or a cross.
+  - First step: Play through and feel the gap between drills. Can you read the next drill's name in time?
 - [ ] 🟢 **G4 Drill 2: through the gate.** One ball through two cones, no keeper. *Look at: Is it fun?*
+  - Said: Harry, 1 Oct 2026: "remove the 5-side and find the player, and we just do the technique drill there."
+  - Good: It is training's own drill on the real match, so there is nothing extra to look after.
+  - Bad: One ball, no keeper, no goal. Likely: it is over in seconds and feels flat after the free kick.
+  - First step: Play it three times in a row (the tester skip helps). Ask: would you miss it if it were gone?
 - [ ] 🟡 **G5 Drill 3: take him on.** A first-person run past waves of defenders. A note says the first-person duel should only be on a test page, so the two disagree. *Look at: Keep it in the trial or swap it?*
+  - Said: No direct quote. FACT-UI-006: the first-person duel is on its test page only; matches use the top-down dribble. The trial still plays the first-person run.
+  - Good: It works and has its own teaching card. The September log shows it was built and tuned over several sessions.
+  - Bad: It teaches a way of dribbling that real matches no longer use. The trial and the match disagree.
+  - First step: Play the trial dribble, then dribble in a real match. Decide: swap the drill to the top-down dribble, or drop it.
 - [ ] 🟡 **G6 Drill 4: find the pass.** Five quick picks of the free man. It draws its own picture and does not use the match engine. *Look at: Move it onto the real engine?*
+  - Said: Harry, 1 Oct 2026: "I like Find the Pass as well, so I think Find the Pass could stay as a fifth drill".
+  - Good: The right man is truly the freest on screen, by a measured gap that shrinks as it gets harder.
+  - Bad: It draws with the five-a-side picture, not the real match. The one-engine notes list five-a-side as the last copy still to move over (FACT-ENG-003).
+  - First step: Ask if moving it onto the real match comes with the five-a-side move. If yes, wait for that. If no, keep it as it is.
 - [ ] 🟢 **G7 Drill 5: penalty shoot-out.** Rigged so it is always level and you take the last, winning kick. If you miss, the scout still comes. *Look at: Is the rigging obvious?*
+  - Said: Harry, 1 Oct 2026: "it rigs the game so it always has you having to score the winning pen, and that's how it should end." 2 Oct: "Basically your pen should be to win the game."
+  - Good: Ten different ways to reach level, misses that look different, every taker with his own run-up. Your own kick is real.
+  - Bad: Miss and it stays level, but the scout still comes. Likely: a player on a second save will spot the pattern.
+  - First step: Play the shootout four times on new careers. Did any feel staged? Miss on purpose once and see how the ending reads.
 - [ ] 🟢 **G8 How-to cards.** A teaching card on each drill the first time, remembered on the device. *Look at: Read every card.*
+  - Said: Harry and Mikey, 2 Oct 2026, on teaching pop-ups in general: "maybe it should just be the key things."
+  - Good: Each card shows once per drill and is remembered, so a returning player is not nagged.
+  - Bad: Remembered on the device, not the account, so a second player on a shared phone gets no cards.
+  - First step: Open a private window, play the trial and read every card out loud. Cut any word that is not needed.
 - [ ] 🟢 **G9 Trial-day events.** Banners such as a sharper keeper or an extra man in the wall. Two are for show only. *Look at: Worth keeping?*
+  - Said: The trial note: "Two of them ARE captions, and say so": they change no football. Weather events were "Ruled out directly by the owners for now".
+  - Good: Every real event uses a setting that already exists: keeper strength, wall size, distance. None is a label over unchanged football.
+  - Bad: The events were there to make a good score worth more. Scores now change nothing (G11), so they have lost their reason.
+  - First step: Decide G11 first. If the trial result stays without effect, cut the events or keep them as colour only.
 - [ ] 🟢 **G10 Refreshing during the trial.** Progress is never lost. From the third reload the football quietly gets harder. *Look at: Is that fair, and should the player be told?*
+  - Said: The owners' rule in the notes: "If people want to cheat we shouldn't necessarily stop them, but it should be difficult." Two reloads are free; the third makes it harder.
+  - Good: Progress is never lost and nobody is locked out.
+  - Bad: The player is never told. Since the result changes nothing (G11), the hidden ramp can only punish someone with bad signal.
+  - First step: Decide G11 first. If nothing rides on the trial, ask for the hidden ramp to be switched off.
 - [ ] 🟡 **G11 Scoring, pass and fail.** Scores are worked out but never shown, and you cannot fail. You are placed 50/50 in National League North or South whatever you do. *Look at: Big one: the trial result changes nothing for a new player. Is that what we want?*
+  - Said: Harry, 1 Oct 2026: "you don't get a trial rating, you just get scouted." Mikey, 25 Oct 2026: "always starting National League North and South".
+  - Good: Simple and equal: everyone starts at the bottom, as both asked. Nobody can replay the trial for a better start.
+  - Bad: Harry's 1 Oct idea that scoring the final pen gives "a better chance" went when Mikey's rule came in. Scores are still worked out and not used.
+  - First step: Agree one line together: should the last penalty, or anything, change where you start? Save it as a Brain note so the two rules stop clashing.
 - [ ] 🟢 **G12 Tester skip panel.** Skip a drill or the whole trial. Testers and admins only. *Look at: Hidden from real players.*
+  - Said: The panel's own note, on why it exists: "Right now it's stupidly long."
+  - Good: It shows to testers and admins only, through the game's one tester check.
+  - Bad: The panel's note says it began with no guard at all. The live site is the place to prove a normal player cannot see it.
+  - First step: Sign in on the live site with a normal account, start a trial and confirm no skip panel shows.
 - [ ] 🟢 **G13 'A scout has spotted you'.** A full-screen card, tap to carry on. *Look at: Should this be a cut scene?*
+  - Said: Harry, 1 Oct 2026: "like a scout has spotted you. It doesn't have to be complicated."
+  - Good: It waits for a tap, so nobody misses it.
+  - Bad: A plain card at the story's first big moment. Likely: the shared cut-scene system could carry it now.
+  - First step: Look at the card, then at the signing scene after it. Decide if this moment needs a cut scene, or if "not complicated" still stands.
 
 ## H · The offer and the signing (6)
 Scouting ends here.
 
 - [ ] 🟢 **H1 The manager's verdict.** Full screen: a scout in front of floodlights, lines that appear one tap at a time, and one button, 'Accept & sign', at a fixed £35 a week. *Look at: Words, look, and whether one fixed offer is right.*
+  - Said: Mikey, 24-25 Oct 2026: your first contract is 35 a week, "no haggling". This replaced his 28 Sep 2026 call for three choices (sign, negotiate, other clubs).
+  - Good: The wage is tied to prices: the half-price first energy can costs what game 1 pays. The button was measured back on screen for a small iPhone.
+  - Bad: The manager's lines react to your trial but the offer never does. One button is not a choice.
+  - First step: Play to this screen twice, once doing well and once badly. Do his words feel earned when the offer is the same?
 - [ ] 🔴 **H2 Wage talks.** Switched off for a new career. Still used for later trials and old saves. *Look at: Should a new player negotiate?*
+  - Said: Mikey, 25 Oct 2026: the first contract has "no haggling". His roadmap (4 Oct) says the negotiation card game "can be worked on".
+  - Good: The wage talks still run for later contracts and transfers, so nothing is lost.
+  - Bad: Likely: a new player first meets negotiation at a later contract, with nothing to teach it.
+  - First step: Leave it off for the first contract unless Mikey's 25 Oct call changes. Find where a new player first meets wage talks and try it.
 - [ ] 🔴 **H3 Offers newspaper, 'no contract', youth team and free-agent life.** A new career never reaches these, because the first trial always gives exactly one club. *Look at: Keep, cut or bring back?*
+  - Said: Harry, 1 Oct 2026: "this whole no contract thing, don't put this in the game right now." On the old newspaper, 30 Sep: "useless, that page".
+  - Good: The screens still exist, and later trials and old saves can still reach them.
+  - Bad: Four screens nobody new will see still have to keep working. Likely: they fall out of date as the game changes.
+  - First step: List the four (offers paper, no contract, youth team, free agent). Mark each keep, cut or later. A new career cannot test them.
 - [ ] 🔴 **H4 Loan straight after signing.** Cannot happen on a new career, which always signs in non-league. *Look at: Keep for later seasons?*
+  - Said: The 18 Oct 2026 transfer notes list loans under "Not built on purpose" for the summer window. No one is quoted on this older loan step.
+  - Good: The loan screen is clear: who owns you, the goal target, how many you have and how long is left.
+  - Bad: A new career cannot reach it, so nobody starting today will test it.
+  - First step: Park it. When transfers are next reviewed, decide loans there in one go.
 - [ ] 🟢 **H5 Signing scene.** Live 3D: you and the manager at a desk, the contract slides over, tap to sign, a stamp, a handshake. A drawn version shows if 3D fails. It runs on its own code, not the shared cut-scene system. *Look at: Watch it on a phone. Move it onto the shared system?*
+  - Said: FACT-UI-011: the signing is decided as 3D. Harry, 9 Oct 2026, on cut scenes: "build a foundation and system that will be translatable for any cut scenes".
+  - Good: Everything comes off your save: skin, hair, kit, number, wage. A drawn version takes over if 3D fails.
+  - Bad: It runs on its own code, not the shared cut-scene system Harry asked for. Likely: fixes to people and cameras there do not reach it.
+  - First step: Watch it on a mid-range phone and time it. Ask how big a job moving it to the shared system is before deciding.
 - [ ] 🟢 **H6 Club data loads at signing.** The real squad and the league's squads load in the background. *Look at: What does the player see on slow signal?*
+  - Said: Nothing found in the notes.
+  - Good: It loads in the background, so the signing is not held up. A club with no real squad falls back to invented players.
+  - Bad: Likely: on slow signal the first squad list shows invented players or gaps before the real ones arrive.
+  - First step: Sign on slow signal (a phone in low-data mode), go straight to League, then Squad. Note what shows and for how long.
 
 ## I · First time on Home (6)
 The first minute as a signed player.
 
 - [ ] 🟢 **I1 Breaking news.** 'YOUNGSTER SIGNS FOR <club>'. *Look at: Look and wording.*
+  - Said: Harry, 1 Oct 2026: "the breaking news should be its own page with the top and bottom breaking news animated more like in the old UI style."
+  - Good: Short: a headline, one line, a picture, tap to go on. Taps are ignored for the first half-second so it is not skipped by accident.
+  - Bad: Likely: the same headline on every new career feels stale on a second save.
+  - First step: Look at it on a phone with a long club name. Check the headline fits and uses the club's short name.
 - [ ] 🟢 **I2 Home screen, first look.** Top bar with stars, energy, money and age. Next match, a small table, your player on a pitch, energy cans and the bottom bar. *Look at: Is it clear what to tap?*
+  - Said: Harry, 28 Sep 2026: "The home screen should look the best, and right now it doesn't." It was then reworked to fit one phone screen with no scrolling.
+  - Good: It fits one screen, even a small phone. The tour points at the energy bar, then Play.
+  - Bad: A lot for a first look: table, cans, stats, links. On 1 Oct a friend who tried the game found "there's just a lot of information".
+  - First step: Show Home to someone new for five seconds, hide it, and ask what they would tap. Compare with what the tour tells them.
 - [ ] 🟢 **I3 A team-mate's old boots.** 'Have my old boots', with 5 games left in them. *Look at: Does it land as a story moment?*
+  - Said: Mikey, 23-24 Oct 2026: the first hour is a story, each thing "brought in by a person at the right moment". The old boots are the first beat, with 5 games left.
+  - Good: It gives the boots a story before the shop opens, and a reason to care when they wear out.
+  - Bad: Likely: it is a text card with a small icon, so it reads as a pop-up, not a moment.
+  - First step: Start a new career and stop on the boots card. Does it feel like a team-mate talking? If not, ask for a face or a short scene.
 - [ ] 🟢 **I4 Welcome pointer tour.** Points at the energy bar, then tells you to tap Play. It cannot be skipped. *Look at: Should it be skippable?*
+  - Said: Harry, 2 Oct 2026: no Skip on the step you must press. Mikey, 24 Oct 2026: "capitalize ENERGY". In a story career the whole tour is forced.
+  - Good: Only two steps: energy, then tap Play.
+  - Bad: The unlock notes call the tutorial skippable, but a story career forces it. The notes and the game disagree.
+  - First step: Start a new career and try to tap away from the tour. Decide: two forced steps is fine, or add Skip to the first.
 - [ ] 🟢 **I5 Locked tabs.** Training opens after game 1, Phone after game 2, Shop after game 3, Stats after your first goal. A small note says why each is locked. *Look at: Is this the right order and pace?*
+  - Said: Mikey, 23 Oct 2026, set this order. Harry, 28 Nov 2026: "the flow of how things unlock needs to be very well thought out and planned."
+  - Good: Each unlock is brought by a person at a moment. A 28 Nov plan lists everything that opens, and when.
+  - Bad: That plan found the first 3 matches crowded (6 new things) and seasons 2 and 5 nearly empty. It is a plan only; nothing was changed.
+  - First step: Read the first page of the 28 Nov unlock plan together. Say yes or no to its pace: about one new thing every 4 matches in season 1.
 - [ ] 🟢 **I6 League first-visit pointer.** 'Your league. Win matches to go up the table.' *Look at: When exactly does it show?*
+  - Said: Harry, 2 Oct 2026: each screen's tour opens by itself on the first visit. Harry and Mikey the same day: "maybe it should just be the key things."
+  - Good: One short line. The ? button replays it.
+  - Bad: Likely: League is open from signing day, so the pointer can show before any match, over an empty table.
+  - First step: On a new career tap League before your first match and note when the pointer shows. Check it never shows twice.
 
 ## J · The Home screen and the bars (5)
 What you see between every match.
@@ -176,67 +432,315 @@ From pressing Play to kick-off.
 How it works: most of the ninety minutes is played out of sight, minute by minute. When the ball reaches you, the game cuts to a 'chance' that you play. Every football screen runs the same one match engine. Review in this order: the hidden ninety, each kind of chance, keeper and defenders, camera, feedback, the end.
 
 - [ ] 🟡 **L1 Kick-off card, time of day and weather.** The tunnel picture and kick-off time are in. Weather and pitch state are behind Leo's switch, so off. *Look at: Turn weather on?*
+  - Said: Leo, 22 Oct 2026: "wind bends the ball, rain makes it skid faster". Mikey's roadmap, 4 Oct: "Today weather is only the look." Weather sits in Leo's update switch, off by default.
+  - Good: The tunnel view with both crests is live. Weather is built and measured on its own test page, and switching it off leaves matches exactly as before.
+  - Bad: Nobody outside admins has played with weather on. Wind and rain change every shot, so goal rates may move.
+  - First step: Turn on Leo's update on one phone, play 3 windy or wet matches, then say yes or no to weather.
 - [ ] 🟢 **L2 First-match coaching lines.** The first chance and each new move get one line of help. The header and volley lines cannot show now. *Look at: Read each line as a new player.*
+  - Said: Harry, 1 Oct 2026, on tutorials: "So the tutorial doesn't drag on, drag on, drag on." The first match is guided: "drag back … then let go", then "tap the part of the ball".
+  - Good: One short line per new move, shown once. The first-match tour holds the match so the first chance waits for you.
+  - Bad: The 28 Nov audit saw the coach box sit over the ball you must tap on the strike screen. Header and volley lines are parked with those moves.
+  - First step: Start a new career and read every line in match one. Note any line that covers the ball or says too much.
 - [ ] 🟢 **L3 Controls: phone and computer.** Phone: drag back beside the ball, then tap where to hit it. Computer: W A S D or arrows, Shift to sprint. A side-by-side computer layout exists only on a test page. *Look at: Play both. Do we want the computer layout?*
+  - Said: Harry, 20 Oct 2026: "WASD to move your player and Shift to sprint … a stamina bar, on PC and phone". On the side-by-side page: "a cool PC layout — try it for the game, as a test area first".
+  - Good: Keys only steer your run after a pass; let go and Auto run takes over after 0.6 s. The computer layout page plays the real match beside a full-pitch radar.
+  - Bad: Shots and passes on a computer are still a mouse drag. The computer layout has only been a test page; nobody has ruled on it.
+  - First step: Play one match on a phone and one on a computer, then open the computer layout test page and decide.
 - [ ] 🟢 **L4 The hidden ninety minutes.** Possession, territory and momentum, minute by minute. It decides when a chance comes to you. *Look at: Do matches feel like real matches?*
+  - Said: Harry, 14 Oct 2026: "the match radar is a lot of passing side to side". The 21 Oct notes say the live game still runs the Old unseen match; the rebuilt one waits behind the Match flow switch.
+  - Good: An even match was fixed to be even: possession 44.5% to 49.8% (measured). Score, clock and home or away now change how the ninety plays.
+  - Bad: Top v bottom possession is 66.6% against 62% in real football; not fixed yet. The rebuilt match (formula rebuild) is planned, not finished.
+  - First step: Watch three full matches on the commentary screen and write down anything that does not feel like football.
 - [ ] 🟡 **L5 Which kind of chance you get.** An even mix of kinds. A mix based on real football data is written but not used. *Look at: Use the real mix?*
+  - Said: Harry, 3 Oct 2026: "already I was getting too many cutbacks, can you just evenly distribute highlights for now." Mikey, 9 Oct: "Kane would get less chances for one-on-ones". FACT-UI-004.
+  - Good: The even mix is simple and fair: each kind once per round, never the same kind twice in a row.
+  - Bad: Harry, 28 Nov, lists "chance creation type" as a big issue. The real mix (1 one-on-one in 17, most chances deep) is written but nothing uses it.
+  - First step: Decide if a striker should get mostly deep passes (real) or an even spread (fun). Try the real mix on a test page first.
 - [ ] 🟢 **L6 One chance guaranteed each half.** On Medium or High energy. *Look at: Enough chances per match?*
+  - Said: Mikey, 25 Oct 2026: "you should be guaranteed minimum one chance per half … that doesn't count for extra time".
+  - Good: Built as asked: on Medium or High, the last minute of a half with no chance gives you one. Never on Low, never in extra time.
+  - Bad: Likely: a forced chance in the last minute of each half can feel scripted if it happens often. No count of how often it fires was found.
+  - First step: Play 5 matches on Medium and count your chances per half. Say if two a match is the right floor.
 - [ ] 🟢 **L7 Energy modes and tired kicks.** Low, Medium, High. Energy drains and tired kicks are worse. *Look at: Is the choice clear to a player?*
+  - Said: Harry: "the less energy you have, some sort of fatigue happens on your stats — less power at 19 energy compared to 80". A full Premier League match costs 30 / 60 / 95 energy.
+  - Good: High gives about 35% more chances, Low about 35% fewer (measured). Nothing is lost at 85 energy or above; the cut grows smoothly below that.
+  - Bad: Likely: a new player cannot see that High costs three times Low until the bar is empty. Tired legs also raise the chance of being taken off.
+  - First step: Play one match on each mode and check the buttons tell you the cost before you press.
 - [ ] 🟢 **L8 Half-time.** A pause where you can drink a can for energy. *Look at: Anything else to do at half-time?*
+  - Said: Mikey raised it in v0.6: there was no way to top up energy at half time. The fix: a Basic can at half time, now worth +65 energy.
+  - Good: The can button sits beside the Second Half button, so the choice is in front of you.
+  - Bad: Half-time is only the can. No team talk, no change of play style, no stats to read. Likely: +65 makes High mode nearly free.
+  - First step: Decide if half-time should stay a 2-second stop or become a real choice (talk, tactics, stats).
 - [ ] 🟢 **L9 Substitutions.** You can be taken off when tired, or come on late with guaranteed chances. *Look at: Fair? Explained?*
+  - Said: Harry's v0.15 items 24 and 25 (no direct quote in the notes): a sub who comes on gets the ball more, is owed a chance from 70', and stays on unless his energy runs out.
+  - Good: A late sub is rated on the minutes he played, not as if he played ninety. A player taken off stays off in extra time.
+  - Bad: Likely: being taken off for tired legs is not explained at the moment it happens. No note says how often it fires.
+  - First step: Play a match on High until you are taken off, and a match from the bench. Say if each was fair and clear.
 - [ ] ⚪ **L10 Yellow and red cards.** No code for cards was found in the match. *Look at: Do we want cards and bans?*
+  - Said: No ruling found. The 21 Oct sim rebuild plan leaves it as an open question (D3): cards shown only, or a red card that weakens the side. Real football: 3.8 yellows a match.
+  - Good: Nothing is built, so nothing to break. Fouls on you already exist and give free kicks and penalties.
+  - Bad: No cards, no bans, no ten men. Late drama and discipline stories have nothing to hang on.
+  - First step: Answer D3: no cards, cards for show only, or cards with a real effect and bans.
 - [ ] 🟢 **L11 Fouls while you aim.** A defender closes you down. About 1 in 3 is a foul, giving a free kick or a penalty. *Look at: Too many fouls?*
+  - Said: Harry: when the closing defender reaches you "you're either tackled or fouled". About 1 in 3 is a foul, 2 in 3 from behind. Premier League always, half strength in the Championship.
+  - Good: He chose the lighter setting ("so you can time the pass"). A foul outside the box is a free kick, inside it a penalty. Lower leagues have no closing down.
+  - Bad: Likely: 1 in 3 hands out a lot of penalties in the Premier League. No count of penalties per season from fouls was found.
+  - First step: Play 5 Premier League matches and count fouls, free kicks and penalties won. Then keep or lower the 1 in 3.
 - [ ] 🟢 **L12 Added time and late pressure.** Added time, and more pressure late on. *Look at: Feel.*
+  - Said: Harry: "Games should have added time (+1 to +5) and crazy late moments." When you are behind in added time your side throws men forward (the notes call it Fergie time).
+  - Good: Added time is 1 to 5 minutes, most often 3 or 4. It is rolled apart from the match, so the first 90 minutes play as before.
+  - Bad: A patch note lists "Opponent scored 3 in added time once" as suspected, needs more matches. Never confirmed.
+  - First step: Play 10 matches to the whistle and note any silly late scores.
 - [ ] 🟢 **L13 Other scores during your match.** Scores from other games pop up. *Look at: Same as N9.*
+  - Said: Harry: "In a title race or relegation battle, other scores pop up mid-game, at the right minute, not after."
+  - Good: The other games are known at kick-off, so the scores you see mid-match are exactly the ones the table records at full time.
+  - Bad: The Live scores setting was moved to the bell on the League page. Likely: few players know it is there.
+  - First step: Review this with N9. In a tight title race, check a rival's goal pops up at the right minute.
 - [ ] 🟢 **L14 Running commentary screen.** The match as a stream of lines, cutting to the pitch when the ball reaches you. *Look at: Read a full match of lines for repeats.*
+  - Said: Nothing found in the notes. The patch notes record repeated commentary lines per match going from 8.3 to 0.1.
+  - Good: Lines used lately are remembered across matches, so the same phrase rarely returns. Play jumps to your first chance if it is by 12'.
+  - Bad: The repeat count is from a script. Nobody has signed off a full read of a match. Speed goes up to 8 times, which may hide dull stretches.
+  - First step: Read one whole match of lines at normal speed and mark every repeat or odd line.
 - [ ] 🟢 **L15 Chance: one-on-one.** Drag to aim, then the contact screen. *Look at: Play 10.*
+  - Said: Harry, 26 Sep 2026: other chance kinds must be built "EXACTLY how we did it for one on ones". One-on-ones are the model: drawings first, rules scanned off them.
+  - Good: Test bot scores 45 in 100. Placed in the corner it is 97%, straight at the keeper 17%, so aim is the whole game.
+  - Bad: Mikey's real-shots notes: a game-made one-on-one scores 68%, a real one 19%. Ours is far too easy next to football.
+  - First step: Play 10 and count goals. Decide how easy a one-on-one should be.
 - [ ] 🟢 **L16 Chance: tight angle.** In the game. *Look at: Play 10.*
+  - Said: Nothing found in the notes.
+  - Good: Test bot scores 23 in 100. Placed 45%, down the middle 13%. Tests check that no defender stands on the ball.
+  - Bad: Likely: the hardest kind to read on a small phone, as the goal is seen from the side. No team ruling on how hard it should be.
+  - First step: Play 10. Say if the far post feels open enough and if 23 in 100 is right.
 - [ ] 🟢 **L17 Chance: long range.** In the game, with no special rules on purpose. *Look at: Play 10.*
+  - Said: Harry, 26 Sep 2026: hand-written long-range rules made the sims "suck"; "take the current base scenarios and work from those, don't add rules outside of that".
+  - Good: Test bot scores 23.5 in 100. Long shots lose 55% to a body in the way, and are meant to.
+  - Bad: A long-range rules test is one of five failing tests named in the patch notes. Likely: as easy as a tight angle is too generous from distance.
+  - First step: Play 10 and count how many hit a defender. Decide if that is fun.
 - [ ] 🟢 **L18 Chance: cutback.** In the game. *Look at: Play 10.*
+  - Said: Harry, 3 Oct 2026: "already I was getting too many cutbacks". That is why the even mix exists.
+  - Good: After the aim fix a cutback scores 37.3% end to end (was 16.7%), measured.
+  - Bad: Before the fix 97.6% of finishes went within reach of the keeper. Worth checking by eye that it no longer happens.
+  - First step: Play 10. Watch where the team-mate's finish goes each time.
 - [ ] 🟢 **L19 Chance: byline cross.** You cross for a team-mate. *Look at: Play 10.*
+  - Said: Nothing found in the notes. Patch notes: byline crosses are filmed from the corner flag, and every byline cross has a short option.
+  - Good: The whole goal is always on screen and there is room near the side line to pull back.
+  - Bad: The cross scores 14.7% end to end (was 35.5%), the lowest of the kinds. With headers off, a cross has fewer good endings.
+  - First step: Play 10 and say if crossing feels worth it next to shooting.
 - [ ] 🟢 **L20 Chance: through ball.** In the game. *Look at: Play 10.*
+  - Said: Nothing found in the notes.
+  - Good: Scores 35.8% end to end (was 21.7%), measured. Offside is judged only on the through ball, so other passes are never flagged.
+  - Bad: An early test flagged somebody offside in 400 of 400 one-on-ones before the line was fixed. Check offside calls by eye.
+  - First step: Play 10 and note every offside call. Was each one right?
 - [ ] 🟢 **L21 Midfield pass and build-up.** Pictures with no goal in them. A forward pass comes back to you 92% of the time, a sideways or back pass 60%. *Look at: Is passing fun or filler?*
+  - Said: Harry and Mikey's review of v0.24: "the ambitious forward pass should almost always give the ball back … at least 90, 95 out of 100" and "a backward safe pass should be less likely".
+  - Good: Built to that: forward 92 in 100, sideways or back 60. A BACK TO YOU banner tells you. The move plays on after your pass.
+  - Bad: Likely: with the real mix most chances would be these passes, so they must be fun alone. Harry, 14 Oct, disliked "a lot of passing side to side" on the radar.
+  - First step: Play 10 passing chances and say after each: fun or filler?
 - [ ] 🟢 **L22 Corners.** A team-mate takes them until your Technique and Vision both reach 70. *Look at: Is 70 the right bar?*
+  - Said: Mikey, 25 Oct 2026, set the bar at Technique and Vision 70. Mikey, 20 Oct: "I am generally always the corner kick taker … but I don't have enough power to actually kick the ball far into the box."
+  - Good: A second check uses the real ball: the corner is yours only if your best kick reaches the middle of the box in the air.
+  - Bad: A patch note marks the 70 bar "not yet seen". Corners scored 12.2% end to end. Skills start at 40, so 70 is a long wait.
+  - First step: Check how many seasons it takes to reach 70 and 70. Decide if that is too late.
 - [ ] 🟢 **L23 Free kicks.** Wall, keeper on his line, run-up. A ball into the very top corner beats the keeper about 4 times in 5. *Look at: Play 10.*
+  - Said: Leo, 1 Nov 2026: "a full power top corner free kick should be almost unsaveable … it's currently saved every time". FACT-ENG-013.
+  - Good: Measured: a perfect top-corner kick against a 92 keeper went from 11% to 79%. Applies in every match.
+  - Bad: An ordinary taker went from 10% to 16%; the note gives the real Premier League rate as 3.9%. Free kicks may now be too easy.
+  - First step: Play 10 from different spots. Count goals and say if it feels earned.
 - [ ] 🟢 **L24 Penalties.** Fixed camera, the keeper reads your kick, a run-up nudge. A team-mate takes it live when you are not the taker. *Look at: Play 10.*
+  - Said: Harry: "you are to watch your team and the other team take the penalties as if it were you taking it". Harry, 27 Sep 2026: "There should be 4, 5, 6 different penalty run-ups".
+  - Good: A team-mate's kick is the same strike as yours, against the same keeper. One fixed camera, the ball on the spot.
+  - Bad: Leo, 5 Oct, found the trial keeper "a bit too good in penalties". Check the match keeper does not feel the same.
+  - First step: Take 10 penalties and watch 5 by a team-mate. Count the saves.
 - [ ] 🔴 **L25 Headers.** Removed 30 Nov 2026 at Mikey's request; all the code is kept. A header chance is swapped for a cutback or tight angle before you see it. They did not work when removed: you never saw the crosser (500 of 500), and the strike screen opened before the ball arrived. Harry, 28 Nov: 'never worked with WHEN you hit the ball'. *Look at: Pick the way to hit it. Recommended: tap, hold, release. Then fix the crosser and camera, and switch back on.*
+  - Said: Mikey, 30 Nov 2026: "remove headers and volleys from the game ... still keep everything to do with it saved". Harry, 28 Nov: the system "has never worked with WHEN you hit the ball".
+  - Good: Everything is kept. Headers scored 13 / 22 / 28 in 100 at Aerial 30 / 60 / 90, which the audit calls about right.
+  - Bad: The crosser was off screen in 500 of 500. The strike screen opened before the ball arrived and covered the real cross.
+  - First step: Play tap, hold, release on the aerials test page (88% clean hits). Pick the header control.
 - [ ] 🔴 **L26 Volleys.** Removed the same day. Same faults, plus the ball hangs still in the air with no build-up, and volleys scored too often (24 in 100 at Aerial 60). *Look at: Pick the way to hit it. Recommended: a landing ring. Then switch back on.*
+  - Said: Mikey, 30 Nov 2026, removed them with headers. Harry, 28 Nov: "main starter being headers and volleys" among the big gameplay issues.
+  - Good: All code kept. The landing-ring idea shows where and when the ball drops, with 70% clean hits on the test bot.
+  - Bad: With no build-up the ball hung still in the air. Volleys scored 24 in 100 at Aerial 60, and 30 to 36 in the new ideas. Too often.
+  - First step: Play the landing ring on the aerials test page. Pick it or another, then tune goals down on real thumbs.
 - [ ] 🟡 **L27 Five ways to hit a ball in the air.** Four are playable on a test page (landing ring, aim first, swipe, tap-hold-release). The fifth, a pro camera, is not built. Harry has not picked. *Look at: Play all four and pick.*
+  - Said: Harry, 28 Nov 2026: "show me visuals of each 5 starting ideas", then "just make that into a test page, will come back to that soon." The pro camera was his idea, "like pro camera from FIFA".
+  - Good: Four ideas play on the real engine with the whole cross shown. Recommended pair: tap-hold-release for headers, landing ring for volleys.
+  - Bad: The thumb errors behind the numbers are assumed, not measured on people. Pro camera is not built and needs 3D.
+  - First step: Both play each of the four a few times on a phone and pick one for headers and one for volleys.
 - [ ] 🔴 **L28 Aerial stat and the header drills.** The Aerial stat is hidden on the player card and Stats. The 2D Head & Volley drill and the 3D Headers & Volleys drill are hidden. The kit man's short throw was never built. *Look at: Comes back with headers and volleys.*
+  - Said: Nothing found in the notes. The audit (28 Nov 2026) says to wait until Harry picks the control, then wire the drill to it.
+  - Good: Since 22 Oct headers and volleys read the Aerial stat, not Technique. At Aerial 60 nothing changed. All of it is kept.
+  - Bad: The kit man stands 3.5 m away but a throw under 6 m is never drawn, so the drill's ball came from off screen or hung in the air.
+  - First step: Leave it until L25 to L27 are picked. Then ask for the kit man's short throw to be built.
 - [ ] 🟡 **L29 Top-down dribble.** In the game after game 4. It does not seem to use the new legs and stamina bar yet. Dribbling with a thumb stick is on a test page only. *Look at: Put the dribble on the same legs as the run.*
+  - Said: Harry, 14 Oct 2026: "we need to reintroduce the top down dribbling as a chance too". Harry, 20 Oct: "higher dribbling skill = dribble for longer, a faster step-off, skill moves". FACT-UI-006.
+  - Good: Top-down in every match, with team-mates to pass to. The camera follows you up the pitch and sideways (fixed after Mikey's "so zoomed in", 21 Oct).
+  - Bad: The project notes say the dribble "should move on these same legs" as the run. It does not yet. The thumb stick is test page only.
+  - First step: Play 5 dribbles after game 4, then one run after a pass. Say if they should feel the same.
 - [ ] 🟢 **L30 The run after your pass.** The move plays on after you pass. Your team-mate shoots or gives it back. Stamina bar on your legs. *Look at: Play 10 and judge the camera.*
+  - Said: Harry, 14 Oct 2026: "As soon as you pass the ball off, you should then get a joystick, and you can still continue moving in that play."
+  - Good: Auto run takes you into space and onto a ball played back. The bar never refills past your match energy; sprinting costs 0.12 energy a second.
+  - Bad: The joystick fix is marked "Not seen live" in the patch notes. The camera is on Harry's 28 Nov list of big issues.
+  - First step: Play 10 passes and watch the run each time. Judge the camera and if Auto run picks good space.
 - [ ] 🔴 **L31 Live chances.** You take the last pass as it arrives. Off, admin only. *Look at: Turn on?*
+  - Said: Leo, 29 Oct 2026: "every chance is live, moving … as the ball's coming to you you have to time and aim the move right like in real life". FACT-ENG-010, 011, 012.
+  - Good: Your stats set the skill, defenders close down and you may take one touch. Off by default, so the live game is untouched.
+  - Bad: Admin only. It changes how every ground chance feels, and no note shows Harry or Mikey ruling on it.
+  - First step: Both play 10 live chances on the test page. Decide: on for all, a setting, or keep parked.
 - [ ] ⚪ **L32 Defending.** Your player never defends in a match. *Look at: Do we want defending moments?*
+  - Said: Nothing found in the notes.
+  - Good: Likely: leaving it out keeps the game about attacking, the fun part for a striker career.
+  - Bad: A defender or midfielder career has nothing to do without the ball. No plan for defending moments was found.
+  - First step: Decide if defending is wanted at all for launch. If yes, ask for a one-page plan first.
 - [ ] ⚪ **L33 Playing as a keeper.** No keeper career. The only keeper game is in the casino. *Look at: Not for launch?*
+  - Said: Leo raised it in v0.2: no way to play as the keeper. The answer then was a casino game, Goalie Mode. No note asks for a keeper career.
+  - Good: The casino game proves a keeper game can work on a phone: diving right as the ball is struck saves 90 to 100%.
+  - Bad: A keeper career would need its own chances, stats and ratings. None of that exists.
+  - First step: Say "not for launch" out loud so it stops being an open question.
 - [ ] ❔ **L34 Captain's orders to runners.** In the engine. Could not tell when the player is offered it. *Look at: Find it in a match.*
+  - Said: Harry: "As captain, the run I order should start as soon as I pull back". Patch notes: captain runs start when you pull back; captains also get "Call for it" after a pass.
+  - Good: From the code: only a captain gets it, in open play. Never on penalties, free kicks or corners.
+  - Bad: No coaching line was found that tells a new captain he can do this. Most players may never find it.
+  - First step: Use a career where you are captain and drag from a team-mate in open play. If it works, ask for a hint line.
 - [ ] 🔴 **L35 Four moves waiting for an update.** Power shot, knuckleball, skill moves and one-twos are built but not released. The power shot screen belongs to a deleted page. *Look at: Release each or cut.*
+  - Said: Mikey's 25 Oct 2026 order of moves: power shot at Power 60, knuckleball at Power 70 and Technique 60, skill moves at Technique 65, one-twos at Vision 60. All wait for an update. FACT-UI-016.
+  - Good: Each is built with its guide. Bringing one in is a single switch.
+  - Bad: A story career does not get them at all. The power shot screen belonged to a page that was deleted.
+  - First step: Try each on a test page. For each say: release now, release later, or cut.
 - [ ] 🟢 **L36 Keeper brain.** He positions himself while you aim. Stronger with a higher rating. *Look at: Beatable but not silly?*
+  - Said: Harry: "the dive starts slightly too early and he reaches the end of it too fast". Leo, 14 Oct 2026: "the goalie seems to save almost everything if he's close to it." FACT-UI-005.
+  - Good: He sets his position while you aim, waits 0.2 to 0.3 s, then makes one dive. A better keeper sets better.
+  - Bad: Harry, 12 Oct: "keep the keeper toggle on but default it to new … haven't tested enough yet". The Old or New row is still there.
+  - First step: Play 20 shots against a weak keeper and 20 against a top one. Then close the Keepers toggle.
 - [ ] 🔴 **L37 Keeper catches and dives (the picture).** Behind Leo's switch, so off. *Look at: Turn on?*
+  - Said: Leo, 26 Oct 2026: "make it so the goalie actually catches the ball … ball should go in his hands and move with the goalie if he dives".
+  - Good: It changes the picture only. Results are never touched, so turning it on cannot change scores.
+  - Bad: Off for everyone but admins. Without it the ball can vanish or freeze before his dive starts.
+  - First step: Turn on Leo's switch, watch 20 saves, then decide to switch it on for all.
 - [ ] 🟡 **L38 Nine gameplay switches left on Old.** Keeper pro, ball physics, shots pro, knuckleball and power shot, match flow, shot power, contact field, team-mate shots, keeper feel. Each has a New version that was never chosen. *Look at: Decide each: New, or delete it.*
+  - Said: Leo, 5 Oct 2026, on why the switches exist: "not risking losing anything if its not better than before". Leo, 12 Oct: all start on Old as "(testing)". RUL-UI-003: never delete one unasked.
+  - Good: Each New version was measured against real football, such as empty grass 39% to 28% and take-ons won 76% to 46%.
+  - Bad: The same notes say most were "not seen on a phone". Nine open switches means nine versions of the game to keep working.
+  - First step: Take one switch per sitting. Play 10 chances Old, 10 New, then choose New or delete.
 - [ ] 🟢 **L39 Defenders.** Press, block, clearances, offside. *Look at: Do blocks look right?*
+  - Said: Nothing found in the notes. Clearances were decided as always on (FACT-UI-005).
+  - Good: A defender who reaches the ball clears it and the move ends. Since the story update no build-up ends "Offside!" before your touch.
+  - Bad: The test notes say our box has one or two defenders, not a real back four. Likely: blocks decide many long shots.
+  - First step: Watch 20 chances and note each block: did the ball really hit him?
 - [ ] 🟢 **L40 Aiming.** The drag to aim. The spread cone is drawn only in the test area. *Look at: Show the cone to players?*
+  - Said: Harry, 12 Oct 2026, on the shot spread cone: "cone drawings: out of the game, kept in the test area only". FACT-UI-010.
+  - Good: The drag is the one control every chance shares. Every chance now has room to pull back.
+  - Bad: Without the cone a player cannot see how much skill and tired legs widen his shot.
+  - First step: Look at the cone on a test page. Ask: would a new player aim better with it? If yes, reverse the 12 Oct call.
 - [ ] 🟢 **L41 Contact screen.** Where you hit the ball. A ball at your feet bobbles 35% of the time on close chances. A ball-in-the-air version is off. *Look at: Is the bobble fair?*
+  - Said: Mikey, 13 Oct 2026: "if it does a bouncing ball, your chance should be a volley. If the ball is in the air, it should be a header". The same note calls the bobble "for no reason".
+  - Good: Only where you tap counts. Higher technique makes the ball move slower. Dead balls stay still.
+  - Bad: The fix that removes the pointless bobble is behind a test switch, off by default. So the bobble is still live.
+  - First step: Play 10 close chances and count bobbles. Decide: keep, tie it to a bad pass, or remove.
 - [ ] 🟢 **L42 Outcome names.** How each result is named: goal, saved, blocked, wide and so on. *Look at: Read the list.*
+  - Said: Nothing found in the notes.
+  - Good: The words on screen are short and fixed: GOAL, PASS, BACK TO YOU, INTERCEPTED, BLOCKED, CLOSED DOWN, CHANCE GONE, OFFSIDE.
+  - Bad: A wrong name once handed the ball to the other side on every touch (16 Sep bug). Names matter to the hidden match.
+  - First step: Ask for the full list of result names on one page and read them as a player.
 - [ ] 🟢 **L43 2D match view.** New view, zoom framing, a 20° tilt, Style A players. *Look at: Final?*
+  - Said: Mikey, 26 Oct 2026, Harry agreed, on sizes: "it has to be consistent throughout every camera angle, camera zoom, everything". FACT-UI-008, FACT-ENG-006.
+  - Good: Men, keeper and ball are one size on every camera, locked by a test. A man is about 22 px on a phone.
+  - Bad: On the aerials test page the men looked about 10 px tall in a tall frame (28 Nov audit). "Wide chances" is still on Old.
+  - First step: Look at 10 different chances on a phone. Say "final" or name what still looks wrong.
 - [ ] ⚪ **L44 Match camera that follows the action.** Still the old one until the rebuilt camera lands. Harry, 28 Nov: a 'big issue'. *Look at: Rebuild the camera. High priority.*
+  - Said: Harry, 28 Nov 2026: "gameplay wise there's some big issues rn: camera, volleys and headers, chance creation type". FACT-UI-007: Old until the rebuilt camera lands.
+  - Good: A tighter camera was built earlier (empty grass 39% to 28%, measured), so there is something to start from.
+  - Bad: No rebuild plan was found. The crosser is off screen on every header and volley, which is a camera fault too.
+  - First step: Ask for a one-page camera plan with pictures of 5 chance kinds, old against new. Do this before headers.
 - [ ] 🟢 **L45 Smooth camera into a chance.** On by default since 22 Oct. *Look at: Watch 20 chances.*
+  - Said: Harry (patch 0.108h): "I don't like how the camera can move in multiple movements, it should be smooth". Build-ups now use one smooth glide.
+  - Good: Build-up time went from 32.2 to 21.6 seconds a match. Only the last 5 seconds of a move plays.
+  - Bad: An earlier count found a passer or receiver off screen for over 0.3 s in 55% of build-ups. No newer count was found.
+  - First step: Watch 20 chances. Mark each time a passer is off screen or the camera jerks.
 - [ ] 🔴 **L46 Replay of the moves before a chance.** Off. Test pages only. *Look at: Wanted?*
+  - Said: Nothing found in the notes.
+  - Good: The replay works on test pages and steps nothing in the match, so it cannot change a result.
+  - Bad: Likely: it overlaps with the build-ups already shown before a chance, so it may not be needed.
+  - First step: Watch it once on a test page. Decide: wanted, or delete.
 - [ ] ⚪ **L47 Replay after a goal.** No instant replay inside the match was found. *Look at: Wanted?*
+  - Said: Nothing found in the notes.
+  - Good: Every goal is already recorded frame by frame for the feed, so a replay could come from the recording, not a re-run.
+  - Bad: Nothing in the match shows your goal again. You only see it later in the feed or Goal Replays.
+  - First step: Decide if a 3-second replay after a goal is worth the wait. If yes, ask for a tap-to-skip version.
 - [ ] 🟡 **L48 Your player shown on every chance.** In the game, but marked 'still to be re-agreed with Harry'. *Look at: Agree it.*
+  - Said: Mikey, 20 Oct 2026: "I like the player to be there". Harry's 12 Oct call had hidden him on shooting chances. FACT-UI-009: still to be re-agreed with Harry.
+  - Good: He is moved beside and behind the ball so his body covers neither the ball nor the aim arrow.
+  - Bad: Two rulings disagree and nobody has closed it since 20 Oct.
+  - First step: Harry looks at 10 shooting chances with the player shown and says yes or no. Then update the note.
 - [ ] 🟢 **L49 Pop-ups.** A goal shows a scoreboard that rolls over. Everything else is a TV caption. *Look at: Final?*
+  - Said: Mikey, 27 Oct 2026: "There is no toggle, there's no setting for it … that is the new base version of the pop-ups". FACT-UI-017.
+  - Good: One look, no setting. A goal shows the scorer and the assist on a scoreboard whose score rolls over.
+  - Bad: No note shows Harry or Leo judging them on a phone. Likely fine.
+  - First step: Score a goal, miss one, get blocked. If each caption reads well, mark final.
 - [ ] 🟡 **L50 Voice calls and big moments.** A late-goal voice call is wired in. Big moments are behind Leo's switch. *Look at: Turn big moments on?*
+  - Said: Leo, 22 Oct 2026: "85th minute, level or one down, a chance falls to you. The game makes you feel it." A late goal that wins or levels gets the commentator's big call.
+  - Good: If you score, the last half second plays in slow motion with a roar. The result is never changed.
+  - Bad: Big moments are in Leo's switch, off by default. Later notes say there is no banner any more.
+  - First step: Turn on Leo's switch and play until a late chance comes. Decide to switch it on for all.
 - [ ] 🟢 **L51 Match sounds.** Kick, net, whistle, crowd swell, roar, button sounds. *Look at: Do any sound fake?*
+  - Said: Nothing found in the notes.
+  - Good: Sounds can be switched off in Settings and each can be replaced on the Sound Board. A missing sound never breaks the game.
+  - Bad: Nobody has signed off the match sounds by ear. For videos the team banned stock sounds (RUL-KIB-010); the match has no such rule.
+  - First step: Play one match with headphones. Write down every sound that feels fake.
 - [ ] 🟢 **L52 Vibration.** In the game. An iPhone in the browser cannot vibrate. *Look at: Nothing to do.*
+  - Said: Nothing found in the notes.
+  - Good: The buzz is short, about 28 thousandths of a second, and softer for a soft hit.
+  - Bad: An iPhone in the browser cannot vibrate, so many players never feel it. The phone app may differ.
+  - First step: Nothing to do now. Check it again when the phone app is tested.
 - [ ] 🟢 **L53 Extra time and the penalty shootout.** Played live. A keeper who learns your habits is on a test page only. *Look at: Play a shootout.*
+  - Said: Harry: "you are to watch your team and the other team take the penalties as if it were you taking it". Leo's 22 Oct plan added a shootout keeper that reads your habits, test page only.
+  - Good: A real shootout: kicks in turn, sudden death, early stop. A 99 side beats a 95 side in about two thirds of 200, never all.
+  - Bad: The keeper who learns your habits is not in the game. Likely: aiming the same corner every time works.
+  - First step: Play a cup tie to penalties. Then try the habit keeper on its test page and decide.
 - [ ] 🟢 **L54 Two-legged ties.** League Cup semi-final and European knockouts on aggregate. *Look at: Is the aggregate score always shown?*
+  - Said: Nothing found in the notes. Patch notes: League Cup semi-finals are two legs on aggregate, level goes straight to penalties; Europe uses the real bracket.
+  - Good: Every European knockout tie is over two legs except the final. Cup and European weeks never clash (tested).
+  - Bad: No note confirms the aggregate score is shown during the second leg.
+  - First step: Reach a two-legged tie and check the aggregate score is on screen at kick-off, during play and at full time.
 - [ ] 🟢 **L55 Match rating.** Your mark out of 10 and man of the match. *Look at: Does a quiet game score fairly?*
+  - Said: Nothing found in the notes.
+  - Good: A sub is rated on minutes played, pulled towards 6.5. The manager reads the same live rating as the scoresheet.
+  - Bad: The mark starts at 6.0 and only a defeat pulls it down, by 0.3. So a quiet game can never score below 5.7.
+  - First step: Play a match and do nothing. See what mark you get, then decide if bad games should score lower.
 - [ ] 🟢 **L56 Goal recordings.** Every goal is recorded on the device and used for the feed. Goals from matches you did not play are made up to match. *Look at: Storage on a phone over 20 seasons.*
+  - Said: Leo, 7 Oct 2026: "the goal replays should always be the same." Goals are recordings, never re-runs.
+  - Good: A recording is about 15 KB and the phone keeps the newest 80 plus any you saved. So storage stays small over 20 seasons.
+  - Bad: Only 80 are kept, and they live on one device. On another phone an old goal shows a picture, not a video.
+  - First step: Decide if 80 goals is enough for a 20-season career, or if favourites need a bigger store.
 - [ ] 🟡 **L57 Five-a-side.** Test page only. The last copy of the engine still to move over. Its test fails today (measured). *Look at: Port it or cut it.*
+  - Said: FACT-ENG-003: five-a-side is the last copy still to port. Harry, 20 Oct 2026: "The five-a-side area is a cool PC layout". The patch notes say two things in it are broken.
+  - Good: It has scenarios, a full match with a live radar, and data. Harry liked how the ball moves across the pitch.
+  - Bad: Its test fails today and is on the patch notes' list of known failures. It is the only screen breaking the one-engine rule.
+  - First step: Decide in one word: port or cut. If port, it becomes a job with a date.
 - [ ] ❔ **L58 Casino Goalie Mode.** Its own ball, not the engine. No decision on whether that is allowed. *Look at: Decide.*
+  - Said: Asked for as "a fun minigame almost you can play anytime you want... lets just say its in casino for now". The audit says it has no engine at all.
+  - Good: Timing works: diving as the ball is struck saves 90 to 100%, diving early about 28%, never diving 12%.
+  - Bad: The one-engine rule excuses fully 3D games (RUL-3D-001) but says nothing on this one. So it is neither allowed nor banned.
+  - First step: Rule on it: allowed as a casino game with its own ball, or must move to the engine.
 - [ ] 🔴 **L59 Story games that play football.** Built 29 Nov, off with stories. Nobody has seen them on a phone. *Look at: Waits on life stories.*
+  - Said: Nothing found in the notes. The story world plan sets four ball games: first to three, head tennis, a charity match, Wednesday fives.
+  - Good: Every kick in them uses the real match engine, so they obey the one-engine rule.
+  - Bad: Built 29 Nov and never seen on a phone. Head tennis uses headers, which are switched off in matches.
+  - First step: Wait for the life stories review. Then play each of the four once on a phone.
 - [ ] 🟡 **L60 Balance numbers and the Tune tool.** The tuning page and tuner proposals. One database table is still not created. *Look at: Run the pending change. Read the proposals.*
+  - Said: Asked for: "an area where I can customize every single thing that is done using numbers". On proposals: "we just want it to propose into the Claude terminal, and then we can go from there."
+  - Good: Nothing is applied from the tools; a proposal is only applied when someone says which. FACT-DAT-005: two tuning tables were run on 23 Oct.
+  - Bad: The last count in the notes was 3 corrections recorded, 0 proposals. Which table is still missing needs checking against the live database.
+  - First step: Ask Claude to check the live database for the missing table, run it, then ask for "the tuner proposals".
 - [ ] 🟢 **L61 Match test pages.** Thirteen test pages, all on the one engine. *Look at: Keep which?*
+  - Said: RUL-UI-002: unfinished work lives on a test page, not behind a switch. RUL-ENG-008: every gameplay change must reach every test page the same day.
+  - Good: All of them play the real engine, so what you see on a test page is what the match does.
+  - Bad: Thirteen pages is a lot to keep in step. Some test things already decided or removed.
+  - First step: Go down the list of 13. Mark each keep, merge or delete.
 - [ ] 🟡 **L62 Tests.** 30 match tests run today: 29 pass, five-a-side fails. Last full count found was 408 of 414. *Look at: Find and fix the 6.*
+  - Said: PRO-ENG-001: after a match engine change, run the match tests and playtest before pushing. Patch notes name five failing tests: build-ups, fhr, five-a-side, long-range rules, real goals.
+  - Good: 29 of 30 match tests pass today. The notes say the known failures also fail on the live site, so they are not new.
+  - Bad: The 408 of 414 count is from 22 Oct. Failing tests left alone teach everyone to ignore red.
+  - First step: Ask for one full run and a list of every failing test with one line each: fix, or delete the test.
 
 ## M · After a match (7)
 Full time to back on Home.
@@ -944,7 +1448,7 @@ How it works: every 3D place is its own scene with one shared set of people, one
 ## U · Unlocks and progression (29)
 How you grow from day one to retirement. Read from the rules in the code, not from playing a career.
 
-- [ ] 🟢 **U1 The first unlock chain.** Home and Training are open first. Two drills unlock League, Stats and Play. Opening the League gives the first achievement. The first game opens the Shop and Relations. *Look at: Is the order right for a new player?*
+- [ ] 🟢 **U1 The first unlock chain.** Home and Training open first, then League, Stats and Play after two drills, then the Shop and Relations after the first game. The game holds three different orders (1 Oct, 2 Oct game-first, a story one). *Look at: Which of the three orders is the real one? The plan says the first 3 matches are crowded and later seasons nearly empty.*
   - Said: Harry, 28 Nov 2026: "the flow of how things unlock needs to be very well thought out and planned." A plan was written that day; nothing was built from it.
   - Good: The chain exists and is in the game. Old saves never get locked. The 28 Nov plan lists everything that opens today and proposes a pace.
   - Bad: The game holds three orders: 1 Oct, the 2 Oct game-first one and a story one. This list describes the oldest. The plan says the first 3 matches are crowded and seasons 2 and 5 nearly empty.
@@ -1064,7 +1568,7 @@ How you grow from day one to retirement. Read from the rules in the code, not fr
   - Good: All 248 clubs have a drawn badge in their own colours. An admin page shows every one with a symbol pick per club. No real crest is copied.
   - Bad: 130 clubs have only a ball or star. The professional version, step 5 of the plan, is marked later.
   - First step: Open the badges admin page and flag any badge that looks wrong for a club you know.
-- [ ] 🟡 **U25 Relationships.** Manager, team and fans. Each has a small game. A plan for three manager choices is decided but not built. *Look at: Build the manager choices?*
+- [ ] 🟢 **U25 Relationships.** Manager, team and fans. Each has a small game. The three manager choices were built on 7 Oct. *Look at: Play each small game and the manager choices.*
   - Said: Harry, 6 Oct 2026: "all 3 choices for manager". The plan file then says the three choices were built on 7 Oct 2026.
   - Good: The plan file says: three cards (penalties, office talk, extra session), same cost, one points scale, and the office talk has a test.
   - Bad: The checklist says not built but the plan file says built. One of them is wrong. Mikey's review of the relationship games is still listed as waiting.
@@ -1147,7 +1651,7 @@ The rest of the site, the app, and the things players never see.
   - Good: Nothing was deleted. One switch brings it all back. Admin pages still work. A tester can still see Rankings past the pause.
   - Bad: The pause has no end date. The site plan lists Tierlists back or removed as an open decision.
   - First step: Mikey and Leo say back or removed. If back, set a date.
-- [ ] ❔ **W3 Vote tierlists.** Could not tell whether the pause covers them. *Look at: Open one on the live site.*
+- [ ] 🔴 **W3 Vote tierlists.** Paused with the rest: Mikey's 17 Nov pause covers tierlists, vote rankings, blind rankings and search. Not seen on the live site. *Look at: Bring back, or remove?*
   - Said: The same pause note (Mikey, 17 Nov 2026) says it covers tierlists, vote rankings, blind rankings and the search.
   - Good: So the answer is in the code note: vote tierlists are paused too, and nothing in the database was touched.
   - Bad: Not seen on the live site this session. The home page and menus leave the Rankings games off, so players cannot find them.
@@ -1192,7 +1696,7 @@ The rest of the site, the app, and the things players never see.
   - Good: The question has already been answered once, so this may be quick.
   - Bad: The project notes still list manager mode as a feature of the site. That is out of date.
   - First step: Confirm the 15 Oct answer still stands. If yes, strike manager mode from the feature list.
-- [ ] 🟡 **W12 Fans FC.** Shows 'Coming soon' until its database change is run. *Look at: Run the database change (needs Harry's yes).*
+- [ ] 🟡 **W12 Fans FC.** Live since 1 Dec: page, home tile, admin page, real matches. Its tables are in the live database, empty (Day 1, name to be decided). The Discord /join-squad command still needs two settings in Vercel. *Look at: Set the two Vercel settings. Pick the name.*
   - Said: Harry, 1 Dec 2026: "Can TikTok take a Sunday league club to the Premier League? The most-liked comment makes every decision."
   - Good: The 1 Dec handoff says the page is live and its tables were run on the live database that day. Matches use the game's own sim.
   - Bad: That disagrees with this checklist. Two Discord settings are still needed. The 3D version Harry asked for is not started.
@@ -1245,7 +1749,7 @@ The rest of the site, the app, and the things players never see.
 - [ ] ❔ **W22 Admin pages.** About 25 admin pages. Not every one was opened. *Look at: Open each and delete the dead ones.*
   - Said: Harry, 21 Oct 2026: "have ALL admin pages been updated with any updates needed also?" The audit that followed says not every page was opened.
   - Good: One list holds every admin page with an owner. Every page has the eye button that explains each button.
-  - Bad: No full pass has been done. Likely: some pages are dead. About 60 test pages also exist beside the admin ones.
+  - Bad: No full pass has been done. Likely: some pages are dead. Dozens of test pages also exist beside the admin ones.
   - First step: Split the list by owner. Each of you opens your own pages and marks keep or delete.
 - [ ] 🟢 **W23 Analytics.** PostHog and Google Analytics, only after a player accepts cookies. *Look at: Do we look at the numbers?*
   - Said: FACT-DAT-007: Google Analytics and PostHog load only after Accept in the cookie box. Mikey asked for the cookie box on 27 Oct 2026.
