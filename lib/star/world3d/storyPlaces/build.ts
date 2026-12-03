@@ -16,6 +16,7 @@ import { plantMesh, type PlantKind } from "../../home3d/plants";
 import { glowCanvas } from "../../home3d/textures";
 import { groundGeometry, stripedGround, wallGeometry, boxGeometryM, toneAgainst, type HouseMaterials, type PhotoKind } from "../../houseLook/materials";
 import { houseScenery, rowSpots, type HouseScenery, type TreeKind } from "../../houseLook/scenery";
+import { storyGround } from "../../houseLook/areaGround";
 import type { Quality3d } from "../../three3d/quality";
 import { painter, shadeOf } from "../gymPlace";
 import { drawCrest } from "../compoundPlace";
@@ -59,10 +60,11 @@ export interface PlaceEnv {
 /** The house materials' photo kinds a place uses (fetched before it is built: scene.ts). */
 export function storyPhotos(id: StoryPlaceId): PhotoKind[] {
   switch (id) {
-    case "park-pitch": return ["lawn", "pitch"];
-    case "cage-pitch": return ["pitch"];
-    case "den-corner": return ["lawn", "paving"];
-    case "town-mural": return ["paving"];
+    // ("trees": the garden's leaf-card tree picture for the house scenery's trees, Medium and High)
+    case "park-pitch": return ["lawn", "pitch", "trees"];
+    case "cage-pitch": return ["pitch", "trees"];
+    case "den-corner": return ["lawn", "paving", "trees"];
+    case "town-mural": return ["paving", "lawn", "trees"];
     case "cafe": case "old-club-room": return ["boards"];
     case "hotel-room": case "team-coach": case "legends-lounge": return ["carpet"];
     default: return [];
@@ -506,9 +508,12 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
       S.cyl(0.05, 0.05, Pk.goal2 * 2, "#f2f2ee", s * px, Pk.goalH, 0, Math.PI / 2, 0, 0, 10);
     }
     // the hedge round three sides, the path along the south, the bench and the bin, a lamp post, the trees
-    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.5, 0], [D2 * 2, -W2 + 0.5, 0, Math.PI / 2], [D2 * 2, W2 - 0.5, 0, Math.PI / 2]] as [number, number, number, number][]) { const h = scn.hedge(w, 1.8, 1.0); h.position.set(x, 0.9, z); h.rotation.y = ry; }
-    const path = mesh(groundGeometry(THREE, W2 * 2, 2.2), mats.concrete({ colour: "#b9ad94" }));
-    path.rotation.x = -Math.PI / 2; path.position.set(0, 0.006, 13.6);
+    // (the east and west hedges stop for a gate where the path goes through: two posts each side)
+    const gateZ = 13.6, gap = 1.4;
+    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.5, 0], ...[-1, 1].flatMap((s) => [[gateZ - gap + D2, s * (W2 - 0.5), (-D2 + gateZ - gap) / 2, Math.PI / 2], [D2 - gateZ - gap, s * (W2 - 0.5), (gateZ + gap + D2) / 2, Math.PI / 2]])] as [number, number, number, number][]) { const h = scn.hedge(w, 1.8, 1.0); h.position.set(x, 0.9, z); h.rotation.y = ry; }
+    for (const s of [-1, 1]) for (const dz of [-gap + 0.08, gap - 0.08]) S.cyl(0.05, 0.05, 1.25, "#24382c", s * (W2 - 0.5), 0.62, gateZ + dz, 0, 0, 0, 8);
+    // the path, the worn walks and the worn goalmouths: the house ground detail (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "park-pitch", { W2, D2, park: { P2: Pk.P2, goal2: Pk.goal2, bench: Pk.bench, bin: Pk.bin, pathZ: gateZ, gateZ } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
     const [bx, bz] = Pk.bench;
     P.box(1.7, 0.05, 0.42, "#7a5636", bx, 0.45, bz); P.box(1.7, 0.4, 0.05, "#7a5636", bx, 0.72, bz + 0.2); for (const dx of [-0.75, 0.75]) S.box(0.05, 0.45, 0.42, "#2a2d33", bx + dx, 0.22, bz);
     S.cyl(0.22, 0.2, 0.75, "#2f5a3a", Pk.bin[0], 0.38, Pk.bin[1], 0, 0, 0, 12);
@@ -571,6 +576,8 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     scn.bushes(Array.from({ length: 7 }, (_, k): [number, number, number] => [-W2 + 0.8 + k * 1.6, -D2 + 0.65, 0.5 + (k % 3) * 0.12]));
     scn.trees([{ x: -11.5, z: -10, kind: "oak", h: 8.5 }, { x: -3, z: -12.5, kind: "lime", h: 9.5 }, { x: 5.5, z: -11.5, kind: "chestnut", h: 7.5 }, { x: 12.5, z: -7, kind: "poplar", h: 10.5 }, { x: 13, z: 2.5, kind: "oak", h: 8 }, { x: -12.5, z: 1.5, kind: "pine", h: 9 }, { x: -13, z: -4, kind: "lime", h: 7.5 }], { seed: 4 });
     scn.tufts({ n: 60, box: [-W2 + 0.3, W2 - 0.3, -D2 + 0.3, D2 - 2.8], skip: (x, z) => Math.abs(x) < W2 - 0.9 && z > -D2 + 1.3, seed: 6 });
+    // the path to the shed, his worn line to the goal, the patio's edging, grime at the walls' foot (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "den-corner", { W2, D2, corner: { goal: Cn.goal, bag: Cn.bag, shed: Cn.shed, bench: Cn.bench, patioZ: D2 - 2.6 } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
     if (time === "evening" || time === "night") { S.cyl(0.03, 0.04, 1.0, "#2a2d33", -W2 + 0.5, 0.5, 2.5, 0, 0, 0, 8); L.ball(0.08, "#ffd99a", -W2 + 0.5, 1.05, 2.5, 8); glow(-W2 + 1.2, 2.5, 3, 3); }
   }
 
@@ -623,6 +630,8 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
       const b = mesh(new THREE.BoxGeometry(w, h, 6), new THREE.MeshStandardMaterial({ map: tex(terraceCanvas(Math.round(w)), [w / 8, h / 6]), roughness: 0.9 }), { cast: false }); b.position.set(x, h / 2, z);
     }
     for (let k = 0; k < 3; k++) P.ball(0.11, "#f2f2ee", -2 + k * 1.6, 0.12, -1 + k * 0.8, 10);
+    // the slabs at the gate, worn turf, grime at the boards, the tarmac's marks (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "cage-pitch", { W2, D2, cage: { C2: Cg.C2, goal2: Cg.goal2, gate2: Cg.gate2 } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -637,8 +646,8 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     const [r0, r1] = M.road;
     const road = mesh(groundGeometry(THREE, 140, r1 - r0), mats.tarmacRoad());
     road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, (r0 + r1) / 2);
-    P.box(140, 0.12, 0.2, "#b9b4a9", 0, 0.06, r0);
-    for (let x = -60; x < 60; x += 4) P.box(2, 0.005, 0.12, "#f2f2ee", x, 0.014, (r0 + r1) / 2);
+    // the kerbs, gutters, drains, the worn centre line, the grass verge across the road (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "town-mural", { W2, D2, mural: { wallZ: M.wallZ, wallW2: M.wallW2, road: M.road } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
     // the gable end and the terrace running off it (both sides), the mural on the gable
     const wall = mesh(boxGeometryM(THREE, M.wallW2 * 2, M.wallH, 3.5), mats.brick(), { cast: true });
     wall.position.set(0, M.wallH / 2, M.wallZ - 1.75);

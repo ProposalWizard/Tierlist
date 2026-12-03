@@ -45,7 +45,7 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
   // (the sky light, the sun and the haze are already in the scene: startArea3d)
   // the ground is the house materials': scanned lawn (wide faint mown stripes), dark tarmac, red and white kerbs
   const { loadHouseMaterials, groundGeometry } = await import("../houseLook/materials");
-  const mats = await loadHouseMaterials(THREE, { area: "karting", tier: area.tier, anisotropy: prof.anisotropy, photos: ["lawn"] });
+  const mats = await loadHouseMaterials(THREE, { area: "karting", tier: area.tier, anisotropy: prof.anisotropy, photos: ["lawn", "trees"] });
   // the sky, the trees and everything past the tyres are the HOUSE SCENERY's (lib/star/houseLook/scenery.ts)
   const { houseScenery, ringSpots, clumpSpots } = await import("../houseLook/scenery");
   const scn = houseScenery(THREE, scene, { area: "karting", tier: area.tier, look, sun: area.sun, mats, shadowMap: area.sun.castShadow, seed: 7 });
@@ -134,6 +134,9 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     scn.bushes(bush);
     scn.tufts({ n: 520, box: [-74, 86, -86, 66], skip: (x, z) => offTrack(x, z) < wall + 1.2 || Math.hypot(x - gx, z - gz) < 13, seed: 7 });
     scn.backdrop({ kind: "country", inner: 122, width: 130, centre: C });
+    // the paddock and the walk to the fence (the HOUSE GROUND DETAIL, lib/star/houseLook/ground.ts)
+    const { kartGround } = await import("../houseLook/areaGround");
+    kartGround(THREE, scene, { tier: area.tier, mats, scn, at: [gx, gz] });
   }
   const pm = P.merged(); if (pm) add(pm, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
   const sm = S.merged(); if (sm) add(sm, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.7 }));

@@ -4,6 +4,7 @@
  * far backdrop, the sky: docs/plans/LOOK_FOUNDATION.md "Scenery"). It is scripts/material-shots.mjs with a
  * wide camera, the sky stills, and the cost of a frame (draw calls, triangles) printed for each still.
  *   node scripts/scenery-shots.mjs <before|after|name> light [only,names]
+ * LOOK_OUT=<folder> saves somewhere else (docs/plans/ground-shots for the ground pass).
  * `light`: no dev server (the script packs scripts/scenery-shots-harness.ts and serves it). LOOK_TIER=low
  * in front gives the Low stills. Saves docs/plans/scenery-shots/<name>-<tag>.webp, 390 x 844 at 2x.
  */
@@ -17,12 +18,13 @@ import { execFileSync } from "node:child_process";
 const tag = process.argv[2] ?? "after", only = process.argv[4];
 let port = process.argv[3] ?? "3000";
 const light = port === "light";
-const OUT = path.resolve("docs/plans/scenery-shots");
+const OUT = path.resolve(process.env.LOOK_OUT ?? "docs/plans/scenery-shots");
 fs.mkdirSync(OUT, { recursive: true });
 /** area → the test page's address, the frame-step second. */
 const SHOTS = [
   ["karting", "/star-life-dev?kart=story&bot=0.6", 9],
   ["karting-wide", "/star-life-dev?kart=story&bot=0.6&cam=-6,9,-78,10,2,0", 9],
+  ["karting-paddock", "/star-life-dev?kart=story&bot=0.6&cam=-27,4.2,50,-4,0,41", 9],
   ["park-pitch", "/star-life-dev?place=park-pitch&bare=1", 2],
   ["cage-pitch", "/star-life-dev?place=cage-pitch&bare=1", 2],
   ["den-corner", "/star-life-dev?place=den-corner&bare=1", 2],
@@ -33,6 +35,10 @@ const SHOTS = [
   ["cage-pitch-up", "/star-life-dev?place=cage-pitch&bare=1&cam=0,1.7,13.5,-9,7,-11", 2],
   ["den-corner-up", "/star-life-dev?place=den-corner&bare=1&cam=0.5,1.7,6.2,-1,4.6,-7", 2],
   ["town-mural-up", "/star-life-dev?place=town-mural&bare=1&cam=8,1.7,9.5,-6,6.5,-6", 2],
+  // standing-height close-ups of the ground (docs/plans/ground-shots: the kerb and gutter, a grass and path edge, a slab)
+  ["close-kerb", "/star-life-dev?place=town-mural&bare=1&cam=2.5,1.7,-1.2,5.2,0,2.6", 2],
+  ["close-edge", "/star-life-dev?place=park-pitch&bare=1&cam=-13.5,1.7,16.2,-16.5,0,12.4", 2],
+  ["close-slab", "/star-life-dev?place=cage-pitch&bare=1&cam=2.6,1.7,11.2,0.2,0,7.6", 2],
   ["sky-day", "/star-life-dev?sky=day", 1],
   ["sky-goldenHour", "/star-life-dev?sky=goldenHour", 1],
   ["sky-evening", "/star-life-dev?sky=evening", 1],
