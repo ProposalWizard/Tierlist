@@ -15,9 +15,13 @@ export interface MssFlags {
   shotCam: boolean;
   /** After your goal: the camera comes in on you for your celebration. */
   celebCam: boolean;
+  /** The kick screen ("where do you strike it") shows the 3D pitch from the ball, looking down your aim, instead of a sky picture. */
+  kickScreen: boolean;
+  /** After the strike the ball's flight plays slower, so the curl can be seen. */
+  flightSlow: boolean;
 }
 
-export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false };
+export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false };
 
 let flags: MssFlags = { ...MSS_OFF };
 
@@ -30,4 +34,4 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 }
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
-export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam;
+export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow;

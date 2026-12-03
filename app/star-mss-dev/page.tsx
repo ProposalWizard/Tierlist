@@ -33,6 +33,8 @@ export default function MssDev() {
   const [goal, setGoal] = useState(true);
   const [shotCam, setShotCam] = useState(true);
   const [celebCam, setCelebCam] = useState(true);
+  const [kickScreen, setKickScreen] = useState(true);
+  const [flightSlow, setFlightSlow] = useState(true);
   const [pool, setPool] = useState<ServedChance[]>([]);
   const [kind, setKind] = useState<string>("all");
   const [at, setAt] = useState(0);
@@ -40,7 +42,7 @@ export default function MssDev() {
   const [log, setLog] = useState<string[]>([]);
 
   // The switches are this page's only; leaving clears them.
-  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam }); }, [trail, goal, shotCam, celebCam]);
+  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow]);
   useEffect(() => () => setMssFlags(null), []);
 
   // 3D on while here, the phone's own choice back after.
@@ -68,9 +70,11 @@ export default function MssDev() {
     <BroadcastPage title="Mini Soccer Star look" sub="Test area: the real match in 3D with the effects from the Mini Soccer Star clips. Off in the game." width={1100}>
       <PageGuide page="/star-mss-dev" />
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }} data-mss-switches>
+        <Pill on={kickScreen} onClick={() => setKickScreen((v) => !v)}>Kick screen: {kickScreen ? "On" : "Off"}</Pill>
+        <Pill on={flightSlow} onClick={() => setFlightSlow((v) => !v)}>Slow flight: {flightSlow ? "On" : "Off"}</Pill>
         <Pill on={trail} onClick={() => setTrail((v) => !v)}>Swerve trail: {trail ? "On" : "Off"}</Pill>
         <Pill on={goal} onClick={() => setGoal((v) => !v)}>Goal moment: {goal ? "On" : "Off"}</Pill>
-        <Pill on={shotCam} onClick={() => setShotCam((v) => !v)}>Shot camera: {shotCam ? "On" : "Off"}</Pill>
+        <Pill on={shotCam} onClick={() => setShotCam((v) => !v)}>Flight camera: {shotCam ? "On" : "Off"}</Pill>
         <Pill on={celebCam} onClick={() => setCelebCam((v) => !v)}>Celebration close-up: {celebCam ? "On" : "Off"}</Pill>
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
@@ -94,14 +98,16 @@ export default function MssDev() {
           )}
         </div>
         <div style={{ flex: "1 1 300px", minWidth: 0, maxWidth: 520 }}>
-          <Panel title="What to look for" note="Play a chance as normal: drag from the ball and let go.">
+          <Panel title="How a shot goes now" note="Play a chance as normal: drag from the ball to aim, let go, then tap the ball.">
             <ol style={{ fontSize: 12, margin: "0 0 0 18px", padding: 0, lineHeight: 1.5 }}>
-              <li><b>Swerve trail:</b> a faint white line behind a fast ball. A curled shot should show a bend in it.</li>
-              <li><b>Goal moment:</b> on a goal, the posts glow, a word sits above the net and confetti falls. The word depends on the shot: Curve Goal, Lob, Screamer, Tap-in, or GOAL.</li>
-              <li><b>Shot camera:</b> a hard shot at goal cuts to a close-up behind the ball, chases it through the air, then drops to a low camera behind the goal. Then it eases back. A pass or a shot wide of the goal does not trigger it. A free kick uses a camera behind the taker so the ball rises over the wall in view.</li>
-              <li><b>Celebration close-up:</b> after you score, the camera comes in on you while you celebrate, then eases back.</li>
-              <li>The shadow dot under the ball is already in the game.</li>
-              <li>Turn a switch off to compare with today&apos;s look. Both off is the game as it is.</li>
+              <li><b>Aim:</b> as before, from above.</li>
+              <li><b>Kick screen:</b> the camera drops to the ball and looks down the way you aimed. You see the goal, the keeper and the stands past the ball, and the ball moves across as you choose where to hit it.</li>
+              <li><b>Flight camera:</b> after the strike it stays on your side, behind and above the shot, and follows the ball forward. It does not cut round to the goal.</li>
+              <li><b>Slow flight:</b> the ball travels slower, so a curl can be seen.</li>
+              <li><b>Trail:</b> a white line stays in the air behind the ball.</li>
+              <li><b>Goal moment:</b> glowing posts, a word above the net, confetti.</li>
+              <li><b>Celebration close-up:</b> after you score, the camera comes in on you.</li>
+              <li>Each one is a switch. All off is the game as it is.</li>
             </ol>
           </Panel>
           <Panel title="Your last chances">

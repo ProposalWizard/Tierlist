@@ -7254,6 +7254,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       // Big moments: the last half-second of your shot that is going in, slowed.
       // The new ball steps in fixed 1/180 s steps, so the flight is step for step the same.
       if (bigSlowNow()) dt *= BIG_SLOW_RATE;
+      // Mini Soccer Star slow flight (test pages only: the observer carries the rate, the game never does)
+      if (phaseRef.current === "flight" && frameObsRef.current?.flightRate) dt *= frameObsRef.current.flightRate;
       // Keeper catches, broadcast look: a short slow-motion as the ball reaches him (same fixed steps).
       if (keeperShowRef.current && keeperShowRef.current.sc === scenarioRef.current) dt *= keeperSlowRate(keeperShowRef.current, ballRef.current?.clock ?? 0, showClockRef.current);
 
@@ -11530,6 +11532,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
         )}
         {phase === "contact" && aim && !powerStrike && (
           <ContactBall
+            see3d={!!frameObsRef.current?.strike3d}
             night={sceneRef.current?.night === true}
             power={aim.power}
             grades={shotsPro() && aimedAtGoal(scenarioRef.current, aim.dir)}

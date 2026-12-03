@@ -16,9 +16,9 @@ import { CX, GOAL_H, GOAL_W, HALF_LEN } from "../../pitch";
 import { mssFlags } from "./flags";
 import { shotWord, type PathPoint } from "./shotKind";
 
-const TRAIL_POOL = 36;
+const TRAIL_POOL = 110;
 /** How far back along the path the trail reaches (s). */
-const TRAIL_SECONDS = 0.55;
+const TRAIL_SECONDS = 1.2;
 /** Slower than this (m/s) the ball draws no trail: a pass along the grass doesn't need one. */
 const TRAIL_MIN_SPEED = 7;
 /** The path kept for the word (s). */
@@ -124,13 +124,16 @@ export function createMssFx(THREE: any, root: any): MssFx {
     for (let k = 0; k < TRAIL_POOL; k++) {
       const want = nowT - (k / TRAIL_POOL) * TRAIL_SECONDS;
       while (j > 0 && hist[j].t > want) j--;
-      const p = hist[j], s = trail[k];
-      if (nowT - p.t > TRAIL_SECONDS + 0.2) { s.visible = false; continue; }
+      const p0 = hist[j], p1 = hist[Math.min(hist.length - 1, j + 1)], s = trail[k];
+      if (nowT - p0.t > TRAIL_SECONDS + 0.2) { s.visible = false; continue; }
+      // between the two recorded points either side of that moment, so a slow frame rate still draws a smooth line
+      const span = p1.t - p0.t, u = span > 1e-6 ? Math.max(0, Math.min(1, (want - p0.t) / span)) : 0;
+      const px = p0.x + (p1.x - p0.x) * u, py = p0.y + (p1.y - p0.y) * u, pz = p0.z + (p1.z - p0.z) * u;
       const fade = 1 - k / TRAIL_POOL;
       s.visible = true;
-      s.position.set(p.x - CX, Math.max(0, p.z) + 0.11, p.y);
-      s.scale.setScalar(0.2 * (0.45 + 0.55 * fade));
-      s.material.opacity = 0.62 * fade;
+      s.position.set(px - CX, Math.max(0, pz) + 0.11, py);
+      s.scale.setScalar(0.32 * (0.5 + 0.5 * fade));
+      s.material.opacity = 0.8 * fade;
     }
   };
 

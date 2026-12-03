@@ -218,6 +218,14 @@ export interface EngineFrameObserver {
   warming?: boolean;
   /** Small buttons the screen puts in the match's stats bar, by the speaker (the 3D/2D switch, the cog). */
   chrome?: ReactNode;
+  /**
+   * The kick screen ("where do you strike it") shows the 3D pitch behind the ball, seen from the ball
+   * looking down your aim, instead of its sky and turf picture (the Mini Soccer Star look, test pages
+   * only). The match reads this only to make that screen see-through; nothing else changes.
+   */
+  strike3d?: boolean;
+  /** After the strike, the ball's flight plays at this share of real speed (0..1; the Mini Soccer Star slow flight, test pages only). The physics steps are the same; only the clock is slower. */
+  flightRate?: number;
 }
 
 export const EngineFrameContext = createContext<EngineFrameObserver | null>(null);

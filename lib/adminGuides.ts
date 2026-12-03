@@ -1207,12 +1207,14 @@ export const ADMIN_GUIDES = {
   },
   "/star-mss-dev": {
     title: "Mini Soccer Star look",
-    what: "The real match in 3D with two effects taken from the Mini Soccer Star clips, one switch each. On this page only; the game is unchanged.",
+    what: "The real match in 3D with the Mini Soccer Star shot flow, one switch for each part. On this page only; the game is unchanged.",
     buttons: [
       { group: "Switches", items: [
-        ["Swerve trail: On / Off", "A faint white line behind a fast ball in the air, so a curl is easy to see."],
+        ["Kick screen: On / Off", "The \"where do you strike it\" screen shows the 3D pitch from the ball, looking down the way you aimed: the goal, keeper and stands past the ball. Off: the old sky picture."],
+        ["Slow flight: On / Off", "After the strike the ball travels slower, so a curl can be seen."],
+        ["Swerve trail: On / Off", "A white line stays in the air behind a fast ball, so a curl is easy to see."],
         ["Goal moment: On / Off", "On a goal: the posts glow, a word sits above the net (Curve Goal, Lob, Screamer, Tap-in or GOAL) and confetti falls."],
-        ["Shot camera: On / Off", "A hard shot at goal: a quick close-up behind the ball, a camera that chases it through the air, then a low camera behind the goal. It eases back after the result. Passes and shots wide do not trigger it. A free kick uses a camera behind the taker instead of the chase. The match itself is not changed."],
+        ["Flight camera: On / Off", "After a hard shot at goal the camera stays on your side, behind and above the ball, and follows it forward. It eases back after the result. Passes and shots wide do not trigger it. The match itself is not changed."],
         ["Celebration close-up: On / Off", "After you score, the camera comes in on you while you celebrate, then eases back."],
       ] },
       { group: "Play it", items: [
@@ -1223,7 +1225,7 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: ["Nothing. The switches live on this page only and reset when you leave. This page puts \"Match view 3D\" on while it is open and puts your own choice back when you leave."],
-    inGame: ["Nowhere yet. Both effects are off in the game until the team decides."],
+    inGame: ["Nowhere yet. All of it is off in the game until the team decides."],
     dev: "app/star-mss-dev/page.tsx · lib/star/style3d/mss/ (flags.ts the switches, fx.ts the drawing, shotKind.ts the word, shotCam.ts the camera plan, celebCam.ts the celebration close-up) · lib/star/style3d/engineView.ts (one hook, off unless a switch is on)",
   },
   "/star-weather-dev": {

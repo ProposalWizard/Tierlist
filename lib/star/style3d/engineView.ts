@@ -444,6 +444,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const mssShot = new ShotCam();
   const mssCeleb = new CelebCam();
   const mssHead = new THREE.Vector3();
+  let mssAim: { from: { x: number; y: number }; to: { x: number; y: number } } | null = null;
+  let mssKick = false; // the kick screen shows the pitch from the ball this frame
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
   for (let i = 0; i < GOLD_POOL; i++) {
@@ -2057,6 +2059,28 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       placeCamera(f);
       // Mini Soccer Star shot camera (./mss/shotCam.ts): only while its switch is on (a test page); it ends the
       // moment a new chance starts, and the stadium clips of the 2D camera are lifted while it shows
+      // Mini Soccer Star kick screen: while you choose where to hit the ball, the 3D pitch shows from the ball,
+      // looking down your aim (the screen over it is see-through: ContactBall `see3d`)
+      mssKick = false;
+      if (f.aim && f.phase === "aim") mssAim = { from: { ...f.aim.from }, to: { ...f.aim.to } };
+      const kickBall = f.ball ?? (mssAim ? { x: mssAim.from.x, y: mssAim.from.y } : null); // the 2D hands no ball while the kick screen is up: it is where the aim began
+      if (mssFlags().kickScreen && f.phase === "contact" && kickBall) {
+        const kb = kickBall;
+        let kx = CX - kb.x, kz = -kb.y;
+        if (mssAim) { kx = mssAim.to.x - mssAim.from.x; kz = mssAim.to.y - mssAim.from.y; }
+        const kl = Math.hypot(kx, kz) || 1; kx /= kl; kz /= kl;
+        mssCamObj.position.set(kb.x - CX - kx * 1.0, 0.85, kb.y - kz * 1.0);
+        mssCamObj.up.set(0, 1, 0);
+        mssCamObj.lookAt(kb.x - CX + kx * 30, 1.35, kb.y + kz * 30);
+        camera.position.copy(mssCamObj.position);
+        camera.quaternion.copy(mssCamObj.quaternion);
+        camera.fov = 58; camera.near = 0.1; camera.far = 700;
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        arenaClip.constant = 1e6; seatClip.constant = 1e6;
+        lean = 0;
+        mssKick = true;
+      }
       if (mssFlags().shotCam) {
         const b0 = f.ball;
         const p = mssShot.update({ t: f.t, dt, phase: f.phase, kind: f.kind, goalSide: f.goalSide, ball: b0 ? { x: b0.x, y: b0.y, z: b0.z, vx: b0.vx, vy: b0.vy, vz: b0.vz, live: b0.live } : null });
@@ -2187,6 +2211,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         hball?.update(dt, { x: fb0.vx, y: fb0.vz, z: fb0.vy });
       }
       ballShadow.visible = !!fb0 && !h;
+      if (mssKick) { // the kick screen draws the ball and you itself: neither stands in the lens
+        ball.visible = false; ballShadow.visible = false;
+        const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
+      }
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.
       {
@@ -2226,7 +2254,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       }
       // frame-stepped filming (lib/star/virtualClock.ts) draws only the frames it films
       if ((window as unknown as { __view3dSkipDraw?: boolean }).__view3dSkipDraw) { leanAll(); return; }
-      if (f.phase === "contact" || f.phase === "fpDribble") return; // the strike screen (or the dribble run, its own picture) covers the pitch
+      if ((f.phase === "contact" && !mssKick) || f.phase === "fpDribble") return; // the strike screen (or the dribble run, its own picture) covers the pitch (not the Mini Soccer Star kick screen, which is see-through)
       if (h) h.render(scene, camera, { beforeShadows: () => {}, afterShadows: leanAll });
       else { leanAll(); kit?.render(scene, camera); }
     },

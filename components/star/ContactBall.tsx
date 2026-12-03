@@ -90,6 +90,8 @@ interface Props {
    *  ball — the up/down lines fade out toward the sides, where a strike is a
    *  low curler. Absent: exactly the old screen. */
   field?: boolean;
+  /** The 3D pitch shows behind the ball (Mini Soccer Star look, test pages only): no sky or turf picture. Absent: exactly the old screen. */
+  see3d?: boolean;
 }
 
 /** How long "TOO SLOW" shows before the scuffed kick is taken. */
@@ -103,7 +105,7 @@ const AIR_VERDICT_MS = 300;
 export const STRIKE_ZONE_R = 1.18;
 
 // Phase 2 — pick where on the ball to strike.
-export default function ContactBall({ night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
+export default function ContactBall({ see3d = false, night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
   const ballRef = useRef<HTMLDivElement>(null);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
@@ -261,7 +263,7 @@ export default function ContactBall({ night = false, power, onContact, tutorial,
       className="absolute inset-0 z-30 flex flex-col overflow-hidden"
       onPointerDown={handleTap}
       style={{
-        background: night
+        background: see3d ? "transparent" : night
           ? "radial-gradient(ellipse 70% 45% at 78% 4%, rgba(255,214,140,.32), rgba(255,214,140,0) 70%), linear-gradient(to bottom, #050a16 0%, #14203a 100%)"
           : "linear-gradient(to bottom, #4a71b8 0%, #a8c4e8 100%)",
         touchAction: "none",
@@ -277,11 +279,11 @@ export default function ContactBall({ night = false, power, onContact, tutorial,
           @keyframes kibCountBar { from { transform: scaleX(1); background: #fde047; } 60% { background: #fb923c; } to { transform: scaleX(0); background: #ef4444; } }
         `}</style>
       )}
-      {/* Grass strip */}
-      <div
+      {/* Grass strip (not when the 3D pitch shows behind the ball) */}
+      {!see3d && <div
         className="absolute bottom-0 left-0 right-0"
         style={{ height: "24%", background: night ? "linear-gradient(to bottom, #145a2e, #0a2b17)" : "linear-gradient(to bottom, #16a34a, #15803d)" }}
-      />
+      />}
 
       {/* No way back. You have chosen your angle and your power; all that is
           left is where on the ball you hit it. A footballer does not get to
