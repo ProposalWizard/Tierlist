@@ -39,6 +39,7 @@ export default function MssDev() {
   const [flightShape, setFlightShape] = useState(true);
   const [keeperFx, setKeeperFx] = useState(true);
   const [pressSlow, setPressSlow] = useState(true);
+  const [yawOnly, setYawOnly] = useState(true);
   const [pool, setPool] = useState<ServedChance[]>([]);
   const [kind, setKind] = useState<string>("all");
   const [at, setAt] = useState(0);
@@ -46,7 +47,7 @@ export default function MssDev() {
   const [log, setLog] = useState<string[]>([]);
 
   // The switches are this page's only; leaving clears them.
-  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow]);
+  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly]);
   useEffect(() => () => setMssFlags(null), []);
 
   // 3D on while here, the phone's own choice back after.
@@ -81,6 +82,7 @@ export default function MssDev() {
         <Pill on={flightShape} onClick={() => setFlightShape((v) => !v)}>Ball arc and bend: {flightShape ? "On" : "Off"}</Pill>
         <Pill on={keeperFx} onClick={() => setKeeperFx((v) => !v)}>Keeper dive: {keeperFx ? "On" : "Off"}</Pill>
         <Pill on={pressSlow} onClick={() => setPressSlow((v) => !v)}>Defender closes in (slow): {pressSlow ? "On" : "Off"}</Pill>
+        <Pill on={yawOnly} onClick={() => setYawOnly((v) => !v)}>Aim camera: left and right only: {yawOnly ? "On" : "Off"}</Pill>
         <Pill on={trail} onClick={() => setTrail((v) => !v)}>Swerve trail: {trail ? "On" : "Off"}</Pill>
         <Pill on={goal} onClick={() => setGoal((v) => !v)}>Goal moment: {goal ? "On" : "Off"}</Pill>
         <Pill on={shotCam} onClick={() => setShotCam((v) => !v)}>Flight camera: {shotCam ? "On" : "Off"}</Pill>

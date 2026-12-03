@@ -25,9 +25,11 @@ export interface MssFlags {
   keeperFx: boolean;
   /** On the kick screen the man closing you down keeps coming, in slow motion. */
   pressSlow: boolean;
+  /** The aim camera turns left and right only, never up and down (as in Mini Soccer Star). */
+  yawOnly: boolean;
 }
 
-export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false };
+export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false, yawOnly: false };
 
 let flags: MssFlags = { ...MSS_OFF };
 
@@ -40,4 +42,4 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 }
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
-export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow;
+export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.yawOnly;

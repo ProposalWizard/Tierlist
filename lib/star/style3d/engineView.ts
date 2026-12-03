@@ -1547,6 +1547,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     const pivot = m2.aimBall ?? (f.ball ? { x: f.ball.x, y: f.ball.y } : null);
     const cTurned = pivot && orbit.deg ? orbitCamera(cKept, pivot, orbit.deg) : cKept;
     // turned: an automatic extra tilt down (ORBIT.autoTilt x the centring), so the near stand fills less of the screen
+    if (mssFlags().yawOnly) { orbit.tiltTarget = 0; orbit.tilt = 0; } // Mini Soccer Star: turn left and right only
     const tiltAll = orbit.tilt + ORBIT.autoTilt * orbit.centre;
     const cTilted = pivot && tiltAll ? tiltCamera(cTurned, pivot, tiltAll, W, H) : cTurned;
     // turned or tilted: framed round our player (match2dCam.ts frameTurned): the ball near the middle with its
@@ -1810,7 +1811,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       touch.pend = false; touch.dbl = false;
       if (camLock.on) handOver(e); else
       if (Math.abs(dx) > Math.abs(dy) * ORBIT.sideways) { touch.orbit = true; orbit.drag = true; orbit.d0 = orbit.target; }
-      else if (Math.abs(dy) > Math.abs(dx) * TILT.upright) { touch.tilt = true; orbit.tiltDrag = true; orbit.t0 = orbit.tiltTarget; }
+      else if (Math.abs(dy) > Math.abs(dx) * TILT.upright && !mssFlags().yawOnly) { touch.tilt = true; orbit.tiltDrag = true; orbit.t0 = orbit.tiltTarget; }
       else handOver(e);
     }
     if (touch.orbit) {
