@@ -42,7 +42,7 @@ export const WOMAN_HEIGHT: Record<WomanBody, number> = { w1: 1.670, w2: 1.641, w
 export const WOMAN_BASE_HEAD: ToonHead = "h3";
 
 /** Her own hairstyles (built by tools/women3d/build_hair_women.py on her scalp). */
-export type WomanOwnHair = "highPony" | "setCurls" | "longTied" | "locsLongW" | "bobW";
+export type WomanOwnHair = "highPony" | "setCurls" | "longTied" | "locsLongW" | "bobW" | "longLoose" | "pixie";
 /** Every hairstyle a woman can wear: hers, and the modelled toon styles that suit a woman, rebuilt on her scalp. */
 export type WomanHair = WomanOwnHair | Extract<ToonHair, "manBun" | "locsBun" | "afro" | "braids" | "twists" | "curlyTop">;
 export const WOMAN_HAIR_INFO: Record<WomanHair, { label: string; textures: readonly HairTexture[]; sheen: number; word: "short" | "long"; /** a toon style with the same light (hair.ts takes its sheen) */ like: ToonHair; old?: boolean }> = {
@@ -52,6 +52,9 @@ export const WOMAN_HAIR_INFO: Record<WomanHair, { label: string; textures: reado
   longTied: { label: "Long, tied back", textures: ["straight", "wavy"], sheen: 1, word: "long", like: "ponytail" },
   locsLongW: { label: "Shoulder locs", textures: ["coily"], sheen: 0.25, word: "long", like: "locsLong" },
   bobW: { label: "Bob with a fringe", textures: ["straight", "wavy"], sheen: 1, word: "short", like: "slickBack" },
+  // v2 (3 Dec 2026, Harry: "range of hairstyles"): built on the v2 bodies' own scalps
+  longLoose: { label: "Long, worn loose", textures: ["straight", "wavy"], sheen: 1, word: "long", like: "ponytail" },
+  pixie: { label: "Pixie cut", textures: ["straight", "wavy", "curly"], sheen: 0.9, word: "short", like: "slickBack" },
   manBun: { label: "Bun", textures: ["straight", "wavy"], sheen: 1, word: "long", like: "manBun" },
   locsBun: { label: "Locs tied up", textures: ["coily"], sheen: 0.25, word: "long", like: "locsBun" },
   afro: { label: "Afro", textures: ["coily"], sheen: 0.15, word: "short", like: "afro" },
@@ -107,15 +110,15 @@ function hairsFor(tex: HairTexture, age: number, role: WomanRole): WomanHair[] {
   const fits = (h: WomanHair) => WOMAN_HAIR_INFO[h].textures.includes(tex);
   const old = age >= 62;
   if (old) {
-    const o = (["setCurls", "bobW", "curlyTop", "afro"] as WomanHair[]).filter(fits);
+    const o = (["setCurls", "bobW", "pixie", "curlyTop", "afro"] as WomanHair[]).filter(fits);
     return o.length ? o : (["setCurls"] as WomanHair[]);
   }
   // at work, tied back: the physio and the canteen. Elsewhere mostly hair down (a woman's hair framing her face is
   // what reads at phone size); a style listed twice is picked twice as often.
   const work = role === "physio" || role === "canteen";
   const pool: WomanHair[] = work
-    ? ["longTied", "longTied", "manBun", "highPony", "locsBun", "locsLongW", "locsLongW", "afro", "curlyTop", "bobW"] // (was braids twice: tied-back braids over the close-cut scalp read as a man's cornrows, Harry on the physio, 3 Dec 2026; shoulder locs frame her face)
-    : ["bobW", "bobW", "bobW", "longTied", "longTied", "highPony", "locsLongW", "locsLongW", "braids", "braids", "afro", "twists", "locsBun", "curlyTop", "curlyTop"];
+    ? ["longTied", "longTied", "manBun", "highPony", "locsBun", "locsLongW", "locsLongW", "afro", "curlyTop", "bobW", "pixie"] // (was braids twice: tied-back braids over the close-cut scalp read as a man's cornrows, Harry on the physio, 3 Dec 2026; shoulder locs frame her face)
+    : ["bobW", "bobW", "longLoose", "longLoose", "longTied", "highPony", "pixie", "locsLongW", "locsLongW", "braids", "braids", "afro", "twists", "locsBun", "curlyTop", "curlyTop"];
   const ok = pool.filter(fits);
   return ok.length ? ok : ["longTied"];
 }

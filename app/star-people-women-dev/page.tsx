@@ -86,6 +86,7 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
   const win = window as unknown as Win;
   const pose = (w: import("@/lib/star/people/women3d").Woman3D, clip: string, t: number) => {
     P3.poseClips(w.person, [[w.person.actions[clip] ? clip : "idle", t, 1]]);
+    w.update(0); // her arms kept clear of her hips, as in the game (women3d.ts)
     w.hair?.settle?.();
   };
   const drawLabels = (labels: { x: number; y: number; text: string }[]) => {

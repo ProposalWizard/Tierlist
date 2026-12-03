@@ -4,7 +4,7 @@
  * standing stationary" and, on b5b/walk-options.mp4, "the arms are hitting
  * into the body and through the body").
  *
- *   npx tsx tools/motionref/arm_clearance.mts [--fps=15] [--clips=idle,walk] [--json=out.json] body.glb [...]
+ *   npx tsx tools/motionref/arm_clearance.mts [--fps=15] [--clips=idle,walk] [--json=out.json] [--live] body.glb [...]
  *
  * Each body is built the way people3d.makePerson3d builds a Style A person
  * (the Style A neck, head and hand scales; the clips' hips brought to the
@@ -34,7 +34,7 @@ import * as THREE from "three";
 import { writeFileSync } from "node:fs";
 import { relaxIdleArms, IDLE_POSTURE_CLIPS, levelToonLean, TOON_LEAN_MAX, uprightRunPosture, PEOPLE_POSTURE } from "../../lib/star/three3d/runPosture";
 import { levelMocapHeads, mergeClips, MOCAP_PEOPLE_OWN, MOCAP_UAL_OWN } from "../../lib/star/three3d/footballAnims";
-import { settleClip } from "../../lib/star/three3d/shoulderSet";
+import { settleClip, clearArmsLive } from "../../lib/star/three3d/shoulderSet";
 import { stripped, parse, nodeBody, shoulderBodyFor, SETTLE_REFS } from "./nodeBody.mts";
 
 const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith("--")).map((a) => { const [k, v] = a.slice(2).split("="); return [k, v ?? "1"]; }));
@@ -219,7 +219,14 @@ for (const file of files) {
     return { gap: nk.y - (aL.y + aR.y) / 2, clav: (elev(cL, aL) + elev(cR, aR)) / 2, top: top - nk.y, out };
   };
   const rows: Row[] = [];
-  const pose = (fn: () => void) => { for (const [b, [p, q]] of rest) { b.position.copy(p); b.quaternion.copy(q); } fn(); };
+  // --live: after each pose, the body's own live clearance (shoulderSet.clearArmsLive, measured on THIS body),
+  // as a woman gets it every frame (people/women3d.ts Woman3D.update) and a cut-scene person gets it
+  const liveSb = opt.live ? shoulderBodyFor(nb) : null;
+  const pose = (fn: () => void) => {
+    for (const [b, [p, q]] of rest) { b.position.copy(p); b.quaternion.copy(q); }
+    fn();
+    if (liveSb) { root.updateMatrixWorld(true); clearArmsLive(THREE, liveSb, bones as Record<string, THREE.Bone>, 1); }
+  };
   const run = (name: string, at: (t: number) => void, dur: number) => {
     const n = Math.max(1, Math.round(dur * FPS));
     const acc = { gap: 0, clav: 0, top: 0, pen: 0, penAt: 0, near: 9, hit: 0, worst: "", low: 0, lowHit: 0 };

@@ -44,6 +44,8 @@ export interface FaceIdOptions {
   noMould?: boolean;
   /** Keep the head file's own painted face under the drawn one (the old way, to compare: ?faceclean=0). */
   keepPaint?: boolean;
+  /** The drawn eye this much bigger than the head's own size says (women v2: a woman 1.18, a girl 1.35). Unset: 1. */
+  eyeScale?: number;
 }
 
 export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOptions = {}): boolean {
@@ -63,7 +65,7 @@ export function applyToonFaceId(T: Three, p: Person3D, f: FaceId, opts: FaceIdOp
 
   const cx = (lm.eyes[0][0] + lm.eyes[1][0]) / 2, eyeDX = (lm.eyes[1][0] - lm.eyes[0][0]) / 2, eyeY = (lm.eyes[0][1] + lm.eyes[1][1]) / 2;
   // the head's own eye size, part of the way (the big-eyed heads keep a bigger eye)
-  const es = 1.1 * Math.pow(Math.min(1.05, Math.max(0.85, (lm.eyes[0][2] + lm.eyes[1][2]) / 2 / 0.0185)), 0.6);
+  const es = 1.1 * Math.pow(Math.min(1.05, Math.max(0.85, (lm.eyes[0][2] + lm.eyes[1][2]) / 2 / 0.0185)), 0.6) * (opts.eyeScale ?? 1);
   const mouthW = Math.min(0.031, Math.max(0.024, lm.mouth[2])) * f.mouthW;
   const eyeUp = f.eyeUp * es;
   // the brow sits on the head's own modelled ridge
