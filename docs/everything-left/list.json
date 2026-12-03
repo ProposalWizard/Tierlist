@@ -4901,7 +4901,8 @@
      "said": "FACT-UI-022 and FACT-UI-023. Leo, 24 Nov 2026: \"the home screen, that's perfect. Across all pages we want a consistent theme\".",
      "good": "Three looks are built on a test page. The whole-site plan lists 10 faults and has pictures in patch notes 0.143.",
      "bad": "Harry has not picked a look. Five decisions in the site plan are open. The beta sign-up box needs a database change that is not run.",
-     "first": "Harry opens the test page on his phone and picks a, b or c."
+     "first": "Harry opens the test page on his phone and picks a, b or c.",
+     "image": "shots/W1.jpg"
     },
     {
      "name": "Rankings and Blind Rankings",
@@ -4913,7 +4914,8 @@
      "said": "Mikey, 17 Nov 2026: \"make the rankings mode unavailable right now ... I don't want you to delete anything.\"",
      "good": "Nothing was deleted. One switch brings it all back. Admin pages still work. A tester can still see Rankings past the pause.",
      "bad": "The pause has no end date. The site plan lists Tierlists back or removed as an open decision.",
-     "first": "Mikey and Leo say back or removed. If back, set a date."
+     "first": "Mikey and Leo say back or removed. If back, set a date.",
+     "image": "shots/W2.jpg"
     },
     {
      "name": "Vote tierlists",
@@ -4949,7 +4951,8 @@
      "said": "Leo, 27 Nov 2026: \"carry on do em all\". On Draft: \"not loads of diff things that make drafts too different so u cant rlly compare to others.\"",
      "good": "Daily Draft, spot ratings and three ranked boards are built behind the switch (FACT-UI-025, FACT-UI-026). Three wrong seasons were fixed for all.",
      "bad": "Chemistry changes results, so whether it joins the Hall of Fame or gets its own board is still Leo's call. One database change is pending.",
-     "first": "Turn the New look switch on and play one Daily Draft. Then Leo decides the chemistry board."
+     "first": "Turn the New look switch on and play one Daily Draft. Then Leo decides the chemistry board.",
+     "image": "shots/W5.jpg"
     },
     {
      "name": "Multiplayer and American draft",
@@ -4985,7 +4988,8 @@
      "said": "Leo, 27 Nov 2026: today's puzzle first, a streak and a Share button, all behind the New look switch (FACT-UI-025).",
      "good": "The daily game is live. The streak is built and counts the days whose daily grid you finished.",
      "bad": "The streak is kept on one device only, so it is lost on a new phone. It waits on Leo saying go.",
-     "first": "Turn the switch on, finish today's grid and look at the streak. Then say go or not."
+     "first": "Turn the switch on, finish today's grid and look at the streak. Then say go or not.",
+     "image": "shots/W8.jpg"
     },
     {
      "name": "Ten-A-Ball (trivia)",
@@ -5009,7 +5013,8 @@
      "said": "Harry, 5 Oct 2026 (tester access): the page is for admins and testers. It only plays the game and saves nothing anyone else sees.",
      "good": "It is built and safe: nothing it does reaches other players.",
      "bad": "Normal players cannot open it. No note says if it is meant to go public.",
-     "first": "Open it once and decide: make it public, keep it for testers, or remove it."
+     "first": "Open it once and decide: make it public, keep it for testers, or remove it.",
+     "image": "shots/W10.jpg"
     },
     {
      "name": "Manager mode",
@@ -5033,7 +5038,8 @@
      "said": "Harry, 1 Dec 2026: \"Can TikTok take a Sunday league club to the Premier League? The most-liked comment makes every decision.\"",
      "good": "The 1 Dec handoff says the page is live and its tables were run on the live database that day. Matches use the game's own sim.",
      "bad": "That disagrees with this checklist. Two Discord settings are still needed. The 3D version Harry asked for is not started.",
-     "first": "Open the Fans FC page on the live site. If it no longer says Coming soon, update this item."
+     "first": "Open the Fans FC page on the live site. If it no longer says Coming soon, update this item.",
+     "image": "shots/W12.jpg"
     },
     {
      "name": "Ballon d'Or winners mode",
@@ -5057,7 +5063,8 @@
      "said": "Nothing found in the notes.",
      "good": "Sign-in, username, profile and objectives are all built and live.",
      "bad": "Likely: nobody has walked through it as a brand-new person for a long time.",
-     "first": "Sign up with a fresh Google account on a phone and note every confusing step."
+     "first": "Sign up with a fresh Google account on a phone and note every confusing step.",
+     "image": "shots/W14.jpg"
     },
     {
      "name": "Guest accounts and ad landing pages",
@@ -5081,7 +5088,8 @@
      "said": "Harry, 28 Nov 2026, the closed beta plan. Only the career game is ever locked: \"the small games keep bringing people in\".",
      "good": "Four modes on one switch. Admins and testers always pass. If a table is missing, pages say opens soon and nothing breaks.",
      "bad": "Whether the queue and code tables are run is unknown. The invite email needs its own key. The beta sign-up box change is not run.",
-     "first": "Open Admin, Launch and read the mode. Then check the beta tables with Harry."
+     "first": "Open Admin, Launch and read the mode. Then check the beta tables with Harry.",
+     "image": "shots/W16.jpg"
     },
     {
      "name": "Tester links",
@@ -5269,7 +5277,8 @@
      "said": "Mikey asked for the cookie box on 27 Oct 2026, before the release. The casino stays on the phone and is hidden in the phone app.",
      "good": "Privacy, terms and cookies exist. The beta emails follow the UK rule on service emails against marketing emails.",
      "bad": "The legal page was searched and has no words about gambling or the casino. No note records a full read of it.",
-     "first": "Read the legal page aloud once together. Then decide what must be said about the casino."
+     "first": "Read the legal page aloud once together. Then decide what must be said about the casino.",
+     "image": "shots/W31.jpg"
     },
     {
      "name": "Credits",
@@ -5281,7 +5290,8 @@
      "said": "Harry, 21 Oct 2026: credits in \"Settings + public /credits\". Both read one list, so they can never disagree.",
      "good": "One list feeds both the Settings screen and the public page. 3D model packs have their own licence files.",
      "bad": "Nobody has checked that every free sound, model and data set is on the list. Paid voice and picture tools need a look too.",
-     "first": "Read the credits page beside the list of 3D packs and sound sources. Add what is missing."
+     "first": "Read the credits page beside the list of 3D packs and sound sources. Add what is missing.",
+     "image": "shots/W32.jpg"
     },
     {
      "name": "Sound and music",
