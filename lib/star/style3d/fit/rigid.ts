@@ -327,15 +327,30 @@ export interface CrownSpec {
   coverEars: boolean;
   /** The crown's height: the skull's top over the band × this, at most `maxH` × the band's half width. */
   hScale: number; maxH: number;
+  /** (Photo study, 3 Dec 2026) The band's front: a further this × the face's height (eye line + 10 mm to the chin)
+   *  over the brow, so it lands where real caps sit on every size of face. */
+  frontUpFH?: number;
+  /** (Photo study) The skull's top, for the crown's height: never higher than the ears' middle + this × the head's
+   *  half width (bald heads measure 1.20 to 1.25; baked hair above that is hat hair, pressed under the crown). */
+  skullK?: number;
+  /** The peak's length (of the band's half depth, unit frame) and how far it drops per unit of its length. */
+  peak?: number; pitch?: number;
 }
 
+// The cap's numbers come from the photo study (docs/plans/ACCESSORY_FIT.md "Photo study", tools/accessory-study/):
+// real caps sit with the band's front up on the forehead (the edge 0.24 face heights over the brow on men, 0.12 on
+// women; ours was 0.11 BELOW it, the peak over the eyes), the crown no wider than the skull needs (1.09 to 1.18 face
+// widths; ours 1.36), its top on the skull (baked hair is pressed), and a shorter peak.
 export const CAP: CrownSpec = {
-  id: "cap", n: 2.3, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.5)), 1 / 2.5),
-  thk: 0.03, frontUp: 0.012, backUp: 0.03, clear: 0.007, coverEars: false, hScale: 1.0, maxH: 1.3,
+  id: "cap", n: 2.6, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.5)), 1 / 2.5),
+  thk: 0.03, frontUp: 0.004, backUp: 0.005, clear: 0.004, coverEars: false, hScale: 1.0, maxH: 1.3,
+  frontUpFH: 0.2, skullK: 1.24, peak: 0.44, pitch: 0.15,
 };
 export const BEANIE: CrownSpec = {
   id: "beanie", n: 2.2, prof: (u) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), 2.2)), 1 / 2.2),
-  thk: 0.04, frontUp: 0.016, backUp: -0.004, clear: 0.005, coverEars: true, hScale: 1.06, maxH: 1.6,
+  thk: 0.04, frontUp: 0.006, backUp: -0.004, clear: 0.005, coverEars: true, hScale: 1.06, maxH: 1.6,
+  // (photo study: a beanie's edge sits 0.29 face heights over the brow on men, 0.17 on women; ours was 0.09)
+  frontUpFH: 0.12, skullK: 1.24,
 };
 
 /** Where a crown item is, and the matrix that puts its unit shape there. */
@@ -364,7 +379,16 @@ export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
   const browL = L(new T.Vector3(...mm(h.brow)));
   const earY = (eL.y + eR.y) / 2 - c.y, earZ = (L(eL).z + L(eR).z) / 2;
   // the band's front: on the brow's line, just above it; its back: the back of the skull at about ear height
-  const yF = browL.y + sp.frontUp, zF = browL.z + sp.clear;
+  const FH = (h.eye[1] + 10 - h.chin[1]) / 1000;
+  const yF = browL.y + sp.frontUp + (sp.frontUpFH ?? 0) * FH;
+  // (raised onto the forehead, the band's front follows the forehead back from the brow: the cage at that height,
+  // never in front of the brow, so a fringe does not push it out)
+  let zF = browL.z + sp.clear;
+  if (sp.frontUpFH) {
+    let z = browL.z;
+    for (let it = 0; it < 6; it++) { const d = new T.Vector3(0, yF, z).applyMatrix4(ry); const r = cageRadius(h, d.x, d.y, d.z); z = Math.sqrt(Math.max(0, r * r - yF * yF)); }
+    zF = Math.min(browL.z, z) + sp.clear;
+  }
   const yB = earY + sp.backUp;
   let el = Math.asin(Math.max(-0.9, Math.min(0.9, yB / 0.15))), rB = 0.15;
   for (let it = 0; it < 6; it++) {
@@ -378,6 +402,8 @@ export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
   const oL = new T.Vector3(0, (yF + yB) / 2, (zF + zB) / 2);
   // its width: the side of the skull all along the band (the ears left out for a cap), each place inside the oval
   let W = 0.06;
+  // (the side table reaches 3 cm over the eyes; the band's front now sits higher, where the skull is no wider, so
+  // the table's top row is a safe width there; the cage is no help: it holds the ears)
   for (let z = zB + 0.3 * D; z <= zF - 0.3 * D; z += 0.005) {
     if (!sp.coverEars && Math.abs(z - earZ) < 0.03) continue;
     const yz = oL.y + (z - oL.z) * Math.tan(a);
@@ -392,7 +418,8 @@ export function fitCrown(T: Three, h: HeadFit, sp: CrownSpec): CrownFit {
   W /= 1 - sp.thk;
   const Dw = D / (1 - sp.thk);
   // its height: the skull's top over the band (hair counted only up to maxH: what is over it is pressed)
-  const top = cageRadius(h, 0, 1, 0);
+  let top = cageRadius(h, 0, 1, 0);
+  if (sp.skullK) top = Math.min(top, earY + sp.skullK * Math.max(cageRadius(h, 1, 0, 0), cageRadius(h, -1, 0, 0)));
   const Hc = Math.min(((top - oL.y) * Math.cos(a)) * sp.hScale + sp.clear, sp.maxH * W) / (1 - sp.thk);
   const o = c.clone().add(oL.clone().applyMatrix4(ry));
   const tilt = -a;
@@ -418,6 +445,7 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
     const u = toUnit(v);
     let az = Math.atan2(u.x, u.z);
     let F = crownF2(sp, u.x, u.z);
+    let moved = false;
     // a ponytail out of the back, low on the crown: left as it hangs (it comes out of the back as through the
     // opening over the strap). A HIGH ponytail (its root on top of the head, above the cap) is moved down and a little
     // back as one piece (prepare() measured how far), so it too comes out of the back opening instead of being
@@ -425,9 +453,11 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
     if (hair && drop > 0 && isPony(u, az, F)) {
       const w = new T.Vector3(u.x, u.y - drop, u.z - 0.25 * drop);
       const Fw = crownF2(sp, w.x, w.z), clearF = sp.prof(Math.max(0, Math.min(1, w.y))) + 0.05;
-      if (w.y < 0 || Fw >= clearF) return toBind(w);
+      // (over the crown's top nothing is "clear" of it: the ponytail's root there is pressed in like any hair. The
+      // photo study's lower crown left the root standing out of the top of a high ponytail.)
+      if (w.y < 0 || (Fw >= clearF && w.y < 0.95)) return toBind(w);
       if (Fw > 0.5) return toBind(new T.Vector3(w.x * (clearF / Fw), w.y, w.z * (clearF / Fw)));
-      u.copy(w); az = Math.atan2(u.x, u.z); F = crownF2(sp, u.x, u.z);
+      u.copy(w); moved = true; az = Math.atan2(u.x, u.z); F = crownF2(sp, u.x, u.z);
     } else if (hair && Math.cos(az) < -0.55 && F > 1.12 && u.y > 0.004 / f.Hc && u.y < 0.55) return null;
     if (u.y <= 0.004 / f.Hc) {
       if (hair) {
@@ -451,7 +481,7 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
     // inside the lining exactly as it is modelled (crownAt with k = 1 − thk)
     const y = Math.min(u.y, topIn - my * 1.5);
     const rMax = Math.max(0, sp.prof(y / topIn) * k1 - mr);
-    if (F <= rMax && y === u.y) return null;
+    if (F <= rMax && y === u.y) return moved ? toBind(u) : null; // (a ponytail point brought down is inside now: it still moves)
     const k = F > rMax ? rMax / Math.max(F, 1e-6) : 1;
     return toBind(new T.Vector3(u.x * k, y, u.z * k));
   };
@@ -497,7 +527,7 @@ export function buildCrown(T: Three, h: HeadFit, sp: CrownSpec, col: CrownColour
     parts.push({ g: paint(T, btn, col.main, 0, 0.6), rigid: true });
     // the peak (the bill): off the band's front, forward and a little down, curved down at its sides (pre-curved,
     // as a cap comes), with a thickness and a rolled edge. x across (−1 … 1), t out (0 at the band, 1 the tip).
-    const A = 1.12, PEAK = 0.58, PITCH = 0.12, CURVE = 0.5, PT = 0.045;
+    const A = 1.12, PEAK = sp.peak ?? 0.58, PITCH = sp.pitch ?? 0.12, CURVE = 0.5, PT = 0.045;
     const peakAt = (x: number, t: number, under: number) => {
       const az = x * A, b = crownAt(T, sp, az, 0, 1);
       const k = Math.abs(x);

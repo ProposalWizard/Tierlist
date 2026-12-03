@@ -159,3 +159,72 @@ No outside assets: kenney.nl, poly.pizza and quaternius were blocked from the bu
 - **Testing other hair:** `--hair=w1:longLoose,w2:highPony` on the test, `BENCH_HAIR=…` on the sheet. Four hair sets on the women, 105 pairs each: 0 failed.
 
 Stills: `docs/plans/accessory-fit-v2/` cap-after, beanie-after, bench-cap-after, bench-beanie-after, cap-side, cap-women, cap-women-longhair, cap-women-ponytail-back, cap-women-longhair-back, beanie-women-longhair(-back), and helmet, glasses, watch, headphones and phone on the women (`*-women.webp`).
+
+## Photo study (3 Dec 2026)
+
+Harry: "this hat is gonna be the death of me man, there has to be a way to understand this, can u scrape and look at like 100 pictures in each accessory category 70 men 30 women".
+
+**What was done.** Real photos of people wearing each item were measured by an open-source face model, and our own 3D people were measured by the SAME code. Every number is in head units: heights in face heights (FH: between the eyes to the chin), widths in face widths (FW: the face's sides at the ears). Scripts and how to re-run: `tools/accessory-study/README.md`. The photos were only measured: they stayed in the session's scratch folder and none is in the repo.
+
+### Photos used (kept after the checks)
+
+| Item | Men | Women | Sources (downloaded) |
+|---|---|---|---|
+| Cap | 70 | 92 | Openverse 176, Apify Google Images 180 |
+| Beanie | 50 | 48 | Openverse 20, Apify 100 |
+| Glasses | 38 | 92 | Openverse 204, Apify 50 |
+| Headphones | 2 | 35 | Openverse 72, Apify 50 (too few men to compare) |
+| Kart helmet | 1 | 15 | Openverse 7, Apify 49 (too few; mostly closed visors) |
+| Watch, phone | - | - | not done (time; head items first, as asked) |
+
+Dropped automatically: no face found, face under 40 px, the item not found or not on the head. Dropped by eye on the cap contact sheet (every kept cap photo was looked at): 30 photos (bucket hats, flat caps, military caps, caps worn backwards, the mask on another person). 9 labels were corrected (the search word "woman" or "man" was wrong). Wikimedia Commons refused (rate limit), so it was not used. Apify cost about $1.25 (430 pictures).
+
+### Cap: real against ours (measured, same camera height as the photos: head pitch about 4°)
+
+| Measure | Real men, median [10th..90th] | Real women | Ours before | Ours after |
+|---|---|---|---|---|
+| Lower edge over the brow (FH) | +0.24 [+0.03..+0.41] | +0.12 [-0.02..+0.34] | +0.02 (−0.11 from the bench's high camera) | **+0.22** |
+| Forehead covered (share) | 0.00 [0..0.82] | 0.31 [0..1.00] | 0.87 | **0.00** |
+| Top over the skull's top (FH) | +0.04 [-0.11..+0.34] | +0.14 [-0.09..+0.30] | +0.19 | **+0.14** |
+| Top over the brow (FH) | 0.82 [0.66..1.10] | 0.89 [0.67..1.05] | 0.92 | 0.86 |
+| Width (FW, front views) | 1.09 [0.97..1.29] | 1.18 [1.02..1.34] | 1.33 OUT | **1.26** |
+| Edge at the face's sides: share of the ear covered | 0.08 [0..0.26] | 0.11 [0..0.24] | 0.33 OUT | **0.16** |
+| Peak length, side-on (FH) | 1.01 [0.56..1.22] (12) | 1.13 [0.66..1.48] (26) | 1.57 OUT | **1.26** |
+| Peak tilt down from the face's forward line (°) | +3.5 [-8..+17] | +4.1 [-4..+15] | +7.2 | +12.2 |
+| Peak root over the brow (FH) | +0.24 | +0.03 | +0.01 | +0.19 |
+
+OUT: our median outside the photos' 10th to 90th spread. Before: 3 measures out (width, ear cover, peak length) and the forehead fully covered. After: none out.
+
+The 3 biggest things we had wrong:
+1. **The cap sat too low at the front.** Real caps sit up on the forehead: the band's front is about a fifth of a face height over the brows, and the forehead under it is usually not covered at all. Ours put the band 12 mm over the brow, so the peak sat over the eyes.
+2. **It was too wide and too tall.** Ours was 1.33 face widths wide against 1.09 to 1.18, and on heads with hair in the body mesh (curls, quiff, bun, fringe) the crown grew to hold the hair. Real caps press the hair flat.
+3. **The peak was too long and hung over the sides of the face.**
+
+What changed (`lib/star/style3d/fit/rigid.ts`, `CAP`):
+- The band's front: 4 mm + 0.20 FH over the brow (`frontUpFH`), following the forehead back at that height (it was 12 mm at the brow's depth). The back: 5 mm over the ears' middle (was 30 mm), so the band slopes down to the back like a real cap's strap.
+- Room over the skull 4 mm (was 7); the band's shape a little squarer (n 2.6, was 2.3).
+- The crown's height comes from the skull, not the hair: never more than the ears' middle + 1.24 × the head's half width (`skullK`; bald heads measure 1.20 to 1.25). Baked hair over that is pressed under the crown.
+- The peak: 0.44 of the band's half depth (was 0.58), and it drops a little more.
+- `crownPress`: a high ponytail's root brought down to the back opening was sometimes left where it was (a point moved inside the crown counted as "already inside"). Fixed; it showed once the crown was lower (w1: 9 hair points out of the top).
+
+Beanie (`BEANIE`): its front also goes up (`frontUpFH` 0.12, 6 mm) and its height comes from the skull. Real: edge +0.29 FH (men), +0.17 (women); ours +0.09 → +0.16. Forehead covered 0.59 → 0.27 (real 0.00 to 0.03). Width 1.28 → 1.24 (real 1.08 / 1.25). All inside the spread before and after.
+
+Glasses: already right, not changed. Real lens middle at the eyes (−0.01 FH), width 1.00 FW; ours +0.03 FH and 0.97 FW. Every glasses measure is inside the real spread.
+
+Headphones: real people wear them on the head (35 of 37 kept photos; cups 0.17 to 0.59 FW out from the face's side). Ours hang round the neck, by design (the game's headphones look); not compared. Helmet: too few photos (16, mostly closed visors).
+
+Women's hair under a cap (seen on the contact sheet, about 85 women, counted roughly): most show long hair hanging out from under the band at the sides and back; about 12 show a ponytail or bun through the gap over the strap; a few have short hair; none clearly has all the hair tucked in. Our cap does the same: long hair hangs from under the edge, a high ponytail comes out of the back opening.
+
+Checks: `npx tsx tests/star/accessoryFit.mts`: 105 pairs, 0 failed (also with `--hair=w1:longLoose,w2:highPony,w3:pixie` for the cap). Shape 0.0000 on every head.
+
+Stills (our renders only, phone size): `docs/plans/accessory-study/cap-h3-front.webp`, `cap-h5-q.webp`, `cap-m1-front.webp`, `cap-w2-front.webp`, `beanie-h1-front.webp` (before and after, with the photos' spread drawn on: green the cap's edge, orange its top), `cap-after.webp`, `beanie-after.webp` (4 heads, standing and turned), `cap-after-back.webp` (from behind: the ponytail out of the back).
+
+### Photo study weak points
+
+- The face model's skull top is an estimate (between the eyes + 0.93 FH, from adult head tables). Our cartoon heads have bigger skulls for their faces, so a cap that just clears the skull still measures higher than most real ones. People sizes do not change (RUL-3D-006), so this stays.
+- The width of ours (1.26) is still above the real median (1.09 / 1.18), for the same reason: a cartoon skull is wide for its face.
+- Peak length and tilt come from three-quarter views only (38 photos) and are noisy.
+- The labels come from the search word (man / woman); only the cap photos were checked one by one by eye. Beanie and glasses were spot-checked on one page each.
+- The idle pose looks down about 11°: our renders were taken from a lower camera so the head's pitch matched the photos (about 4°).
+- A baked bun (h4) is now pressed under the cap; a real bun would sit at the back opening.
+- Headphones, helmet, watch and phone: not enough photos, or not done.
