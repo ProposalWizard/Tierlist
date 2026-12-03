@@ -57,6 +57,8 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
   // the mini-map redraws on the drive's own frames (lib/star/drive3d/scene.ts onFrame): no second loop
   const frameSubs = useRef(new Set<() => void>()).current;
   const onDriveFrame = useRef((f: () => void) => { frameSubs.add(f); return () => { frameSubs.delete(f); }; }).current;
+  // the full map's 3D model is drawn by the drive, in place of the drive's picture (one 3D context, one loop)
+  const mapOverlay = useRef((d: ((renderer: any, dt: number) => void) | null) => { ctrl.current?.overlay(d); }).current;
 
   // the phone took the 3D away: rebuilt quietly (at Low) up to autoHeal's limit, then the message (3D places audit)
   const heal = useRef(newHealState());
@@ -214,19 +216,19 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
       {state === "ready" && ui && !clean && free && ui.free && (
         <>
           {/* top right: the mini-map (tap = the full map), the camera and Skip under it */}
-          <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 7 }}>
+          <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 7, visibility: mapOpen ? "hidden" : "visible" }}>
             {mapData && <MiniMap data={mapData} pose={poseOf} onFrame={onDriveFrame} onOpen={() => { ctrl.current?.drive(0, 0); setThumb(null); setMapOpen(true); }} />}
             <button data-drive-cam onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.cam()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>🎥 {ui.free.cam === "chase" ? "Behind" : ui.free.cam === "cabin" ? "In the car" : "Wide"}</button>
             {ui.phase !== "done" && <button data-drive-skip onPointerDown={(e) => e.stopPropagation()} onClick={() => ctrl.current?.skip()} style={pill("rgba(8,10,16,.72)", "#f8fafc")}>Skip the drive ›</button>}
           </div>
           {/* top left: your speed, where you are going and how far it is by road */}
-          <div style={{ position: "absolute", top: 12, left: 12, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, pointerEvents: "none", maxWidth: "52%" }}>
+          <div style={{ position: "absolute", top: 12, left: 12, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, pointerEvents: "none", maxWidth: "52%", visibility: mapOpen ? "hidden" : "visible" }}>
             <span data-drive-mph style={pill("rgba(8,10,16,.72)", "#f8fafc")}>{ui.mph} mph</span>
             {ui.free.dest
               ? <span data-drive-dest style={pill("#fde047", "#111")}>{ui.free.noWay ? `No road to ${ui.free.destName}` : ui.free.distM ? `${ui.free.destName} · ${ui.free.distM} m` : `${ui.free.destName} · you are here`}</span>
               : <span data-drive-dest style={pill("rgba(8,10,16,.6)", "#e2e8f0")}>Tap the map to pick a place</span>}
           </div>
-          {ui.t < 7 && !ui.free.at && !call && !thumb && (
+          {ui.t < 7 && !ui.free.at && !call && !thumb && !mapOpen && (
             <div style={{ position: "absolute", left: 0, right: 0, bottom: 26, textAlign: "center", color: "rgba(255,255,255,.92)", fontSize: 12.5, fontWeight: 800, textShadow: "0 1px 6px rgba(0,0,0,.7)", pointerEvents: "none" }}>
               Hold to drive · slide to steer · pull down to brake and reverse
             </div>
@@ -241,7 +243,7 @@ export default function Drive3D({ options, clean, onDone, onMemory }: Drive3DPro
                 : <div data-drive-notbuilt style={{ fontSize: 12, fontWeight: 900, color: "#facc15", marginTop: 8, letterSpacing: 1, textTransform: "uppercase" }}>Not built yet</div>}
             </div>
           )}
-          {mapOpen && mapData && <FullMap data={mapData} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} />}
+          {mapOpen && mapData && <FullMap data={mapData} pose={poseOf} onGo={(id) => ctrl.current?.dest(id)} onClose={() => setMapOpen(false)} onFrame={onDriveFrame} overlay={mapOverlay} />}
         </>
       )}
       {state === "ready" && ui && !clean && (
