@@ -11,10 +11,10 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { adminLocksOff } from "@/lib/previewBuild";
 
 export default async function AdminOnly({ children }: { children: React.ReactNode }) {
-  if (offlineDevPlayEnabled()) return <>{children}</>;
+  if (adminLocksOff()) return <>{children}</>;
   let ok = false;
   try {
     const supabase = await createClient();

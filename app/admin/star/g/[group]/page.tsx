@@ -7,7 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { roleOf } from "@/lib/admin";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { adminLocksOff } from "@/lib/previewBuild";
 import { GROUPS, type AdminGroup } from "@/lib/adminRegistry";
 import PageGuide from "@/components/admin/PageGuide";
 import GroupPage from "./GroupPage";
@@ -19,7 +19,7 @@ export default async function AdminGroupPage({ params }: { params: Promise<{ gro
   const { group } = await params;
   if (!GROUPS.some((g) => g.key === group)) notFound();
   let role: "admin" | "tester" = "admin";
-  if (!offlineDevPlayEnabled()) {
+  if (!adminLocksOff()) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect(`/auth?next=/admin/star/g/${group}`);

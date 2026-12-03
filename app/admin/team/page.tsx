@@ -21,7 +21,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { roleOf } from "@/lib/admin";
 import { adminHomeFor } from "@/lib/adminRegistry";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { adminLocksOff } from "@/lib/previewBuild";
 import PageGuide from "@/components/admin/PageGuide";
 import TeamBoard from "./TeamBoard";
 
@@ -29,7 +29,7 @@ export const metadata: Metadata = { title: "Team board", robots: { index: false,
 export const dynamic = "force-dynamic";
 
 export default async function TeamPage({ searchParams }: { searchParams?: { tab?: string; v?: string; m?: string; ch?: string; dm?: string; t?: string; pn?: string; bot?: string; view?: string; tb?: string } }) {
-  if (!offlineDevPlayEnabled()) {
+  if (!adminLocksOff()) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect("/auth?next=/admin/team");
