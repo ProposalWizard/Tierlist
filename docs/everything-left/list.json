@@ -51,7 +51,8 @@
      "said": "Harry, 1 Oct 2026: \"keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on\". RUL-UI-003: switches stay until decided.",
      "good": "Both looks share the same save, rules, match and trial. New players get New. The old screens are frozen, so nobody restyles them by accident.",
      "bad": "Old is frozen at 1 Oct 2026, so it lacks what came after (new menu, story start). Keeping it doubles what must be checked at launch.",
-     "first": "Switch to Old in Settings and play ten minutes. Then decide: hide the switch from players at launch, or keep it as a way back."
+     "first": "Switch to Old in Settings and play ten minutes. Then decide: hide the switch from players at launch, or keep it as a way back.",
+     "image": "shots/A4.jpg"
     }
    ],
    "key": "A"

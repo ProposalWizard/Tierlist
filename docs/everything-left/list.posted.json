@@ -21,7 +21,8 @@
  },
  "item:A4": {
   "id": "1578017682438225963",
-  "content": "**A4 · Old look / New look**  🟢 in the game\nThe old career screens are kept frozen as a backup. New is the default.\n> Look at: Do we keep the old look at launch or remove it?\n🗣️ **Said:** Harry, 1 Oct 2026: \"keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on\". RUL-UI-003: switches stay until decided.\n👍 **Good:** Both looks share the same save, rules, match and trial. New players get New. The old screens are frozen, so nobody restyles them by accident.\n👎 **Bad:** Old is frozen at 1 Oct 2026, so it lacks what came after (new menu, story start). Keeping it doubles what must be checked at launch.\n➡️ **First step:** Switch to Old in Settings and play ten minutes. Then decide: hide the switch from players at launch, or keep it as a way back."
+  "content": "**A4 · Old look / New look**  🟢 in the game\nThe old career screens are kept frozen as a backup. New is the default.\n> Look at: Do we keep the old look at launch or remove it?\n🗣️ **Said:** Harry, 1 Oct 2026: \"keep the old ui exactly how it is as a backup … old ui is current and new ui is whatever we eventually land on\". RUL-UI-003: switches stay until decided.\n👍 **Good:** Both looks share the same save, rules, match and trial. New players get New. The old screens are frozen, so nobody restyles them by accident.\n👎 **Bad:** Old is frozen at 1 Oct 2026, so it lacks what came after (new menu, story start). Keeping it doubles what must be checked at launch.\n➡️ **First step:** Switch to Old in Settings and play ten minutes. Then decide: hide the switch from players at launch, or keep it as a way back.",
+  "image": "342ac470e5e9b6bb078c3c12a64f8668adf95842"
  },
  "group:B": {
   "id": "1578017683893649610",
