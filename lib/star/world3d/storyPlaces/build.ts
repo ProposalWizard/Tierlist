@@ -44,6 +44,8 @@ export interface PlaceEnv {
   time?: PlaceTime;
   /** Your town's name (the mural's line). */
   town?: string;
+  /** The house look's sky light and sun, already in the scene (lib/star/houseLook/startArea3d.ts), and its numbers. */
+  light: { hemi: any; sun: any; look: import("../../houseLook/baseline").ResolvedLook };
 }
 export interface PlaceOut {
   objects: SmartObject[];
@@ -61,20 +63,15 @@ export interface PlaceOut {
   time: PlaceTime;
 }
 
-/** The light for a time of day: sky, ground bounce, sun colour and strength, the background. */
-const LIGHT: Record<PlaceTime, { sky: string; ground: string; hemi: number; sun: string; sunI: number; bg: [string, string, string]; exp: number }> = {
-  morning: { sky: "#fff3e4", ground: "#4a3e32", hemi: 1.15, sun: "#ffe6c4", sunI: 1.3, bg: ["#8fb6de", "#cfe2f0", "#f3ead8"], exp: 1.05 },
-  day: { sky: "#f4f7ff", ground: "#4b4a3e", hemi: 1.2, sun: "#fff4e0", sunI: 1.45, bg: ["#6fa3d8", "#b9d6ee", "#e8eef2"], exp: 1.0 },
-  evening: { sky: "#ffd9b0", ground: "#3e3228", hemi: 0.95, sun: "#ffb46b", sunI: 1.25, bg: ["#2b3f6e", "#e08a5a", "#f6c78a"], exp: 1.02 },
-  night: { sky: "#8ea2d6", ground: "#1c1a22", hemi: 0.55, sun: "#cfd9ff", sunI: 0.45, bg: ["#05070f", "#0f1530", "#1d2444"], exp: 1.08 },
-};
-
 /** Build a story place into env.scene. */
 export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
   const { THREE, scene, prof, kit } = env;
   const pl = STORY_PLACES[id];
   const time: PlaceTime = env.time ?? pl.time;
-  const Lt = LIGHT[time];
+  // the light is the house look's (lib/star/houseLook): this file only places the sun for the room
+  const { hemi, sun, look } = env.light;
+  const Lt = { hemi: look.hemi.intensity, sunI: look.sun.intensity };
+  const skyC = look.sky ?? ["#3f78bf", "#9cc2e4", "#f4dcb4"];
   const { W2, D2, H } = pl;
   let meshes = 0;
   const updates: ((dt: number) => void)[] = [];
@@ -95,17 +92,10 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
   };
 
   // ── light: one sky light, one sun ──
-  scene.background = new THREE.Color(pl.indoor ? "#14120f" : Lt.bg[1]);
-  const hemi = new THREE.HemisphereLight(Lt.sky, Lt.ground, Lt.hemi);
-  scene.add(hemi);
-  const sun = new THREE.DirectionalLight(Lt.sun, Lt.sunI);
   const reach = Math.max(W2, D2);
   sun.position.set(pl.indoor ? -2.5 : -reach * 0.7, pl.indoor ? 6.5 : reach * 0.9 + (time === "evening" ? -reach * 0.35 : 0), pl.indoor ? D2 + 2.5 : reach * 0.6);
   sun.target.position.set(0.5, 0, -0.5);
-  scene.add(sun, sun.target);
-  sun.castShadow = prof.shadows;
   { const r = reach + 1; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: reach * 4 + 12 }); }
-  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
 
   const P = painter(THREE, env.mergeGeometries); // matte
   const S = painter(THREE, env.mergeGeometries); // metal
@@ -166,9 +156,10 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ── an outdoor patch: the ground, the sky, a far ring of hedge or houses ──
   const outdoor = (o: { ground: "lawn" | "tarmac" | "paving"; far?: "houses" | "hedge" | "none"; fog?: [number, number] }) => {
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas(Lt.bg[0], Lt.bg[1], Lt.bg[2])), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas(skyC[0], skyC[1], skyC[2])), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
     sky.renderOrder = -1; scene.add(sky); meshes++;
-    scene.fog = new THREE.Fog(Lt.bg[2], o.fog?.[0] ?? 40, o.fog?.[1] ?? 120);
+    // the haze is the house look's colour; a story place is bigger than the garden's lawn, so it starts further out
+    if (scene.fog) { scene.fog.near = o.fog?.[0] ?? 40; scene.fog.far = o.fog?.[1] ?? 120; }
     const big = 140;
     const gc = o.ground === "lawn" ? lawnCanvasSoft() : o.ground === "paving" ? pavingCanvas() : gravelCanvas("#5c5f63");
     const g = mesh(new THREE.PlaneGeometry(big, big), new THREE.MeshStandardMaterial({ map: tex(gc, o.ground === "lawn" ? [big / 6, big / 6] : [big / 3, big / 3]), roughness: 0.95 }));
