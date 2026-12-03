@@ -1696,7 +1696,8 @@
      "said": "Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 28 Nov: the system \"has never worked with WHEN you hit the ball\".",
      "good": "Everything is kept. Headers scored 13 / 22 / 28 in 100 at Aerial 30 / 60 / 90, which the audit calls about right.",
      "bad": "The crosser was off screen in 500 of 500. The strike screen opened before the ball arrived and covered the real cross.",
-     "first": "Play tap, hold, release on the aerials test page (88% clean hits). Pick the header control."
+     "first": "Play tap, hold, release on the aerials test page (88% clean hits). Pick the header control.",
+     "image": "shots/L25.jpg"
     },
     {
      "name": "Volleys",
@@ -1708,7 +1709,8 @@
      "said": "Mikey, 30 Nov 2026, removed them with headers. Harry, 28 Nov: \"main starter being headers and volleys\" among the big gameplay issues.",
      "good": "All code kept. The landing-ring idea shows where and when the ball drops, with 70% clean hits on the test bot.",
      "bad": "With no build-up the ball hung still in the air. Volleys scored 24 in 100 at Aerial 60, and 30 to 36 in the new ideas. Too often.",
-     "first": "Play the landing ring on the aerials test page. Pick it or another, then tune goals down on real thumbs."
+     "first": "Play the landing ring on the aerials test page. Pick it or another, then tune goals down on real thumbs.",
+     "image": "shots/L26.jpg"
     },
     {
      "name": "Five ways to hit a ball in the air",
@@ -2350,7 +2352,8 @@
      "said": "Harry, 22 Oct 2026: \"we should be building a 'card' with the players stats as we go\". A FIFA-style card was picked.",
      "good": "The card shows your overall, position, flag and badge, with your own 3D player in your club kit.",
      "bad": "On a phone that cannot draw 3D it falls back to the drawn head. Likely: the card looks different from phone to phone.",
-     "first": "Open Stats on two different phones. Check the card looks right on both."
+     "first": "Open Stats on two different phones. Check the card looks right on both.",
+     "image": "shots/N2.jpg"
     },
     {
      "name": "Records",
@@ -2387,7 +2390,8 @@
      "said": "Leo, 5 Oct 2026: \"integrate … the seasons area, the goals by season and the cabinet nicely into the all seasons page in the actual game.\" Brain FACT-UI-012 says all seasons is New.",
      "good": "The new screen is built, and it uses the same pieces as the end-of-career overview.",
      "bad": "The Brain says the new one was decided, but the list says it is only on a test page. The two do not agree.",
-     "first": "Open Stats in the game and the test page side by side. Say which one is really live, then keep one."
+     "first": "Open Stats in the game and the test page side by side. Say which one is really live, then keep one.",
+     "image": "shots/N4.jpg"
     },
     {
      "name": "Contract",
@@ -2784,7 +2788,8 @@
      "said": "Mikey, 5 Oct 2026: \"2, 4, 6 … or 5, 10, 15 … or 10, 20, 30 … or 1 to 9 — choose in the Star Pass rewards area\". Mikey, 28 Oct 2026: \"the big rewards every 10 levels are bigger\".",
      "good": "A reward can sit on any level from 1 to 100, and the team can place them without a builder.",
      "bad": "The rewards for each level are still not decided (roadmap item 5). A 28 Nov plan adds story stops but is not built.",
-     "first": "Open the rewards page and fill in levels 1 to 20 first. Check the big one at every tenth level."
+     "first": "Open the rewards page and fill in levels 1 to 20 first. Check the big one at every tenth level.",
+     "image": "shots/N24.jpg"
     },
     {
      "name": "Casino",
@@ -2938,7 +2943,8 @@
      "said": "Mikey, 19 Oct 2026, on byes: \"Your club must play in every round that you get to\". Ten rounds, each league joining at its real round. Merged with Harry's fixture pass on 21 Oct 2026.",
      "good": "It has its own test, and a second test checks no two games fall on one day or less than three days apart. Old saves keep their six-round cup.",
      "bad": "Known limit, written down: a club in Europe's knockout play-off gets two extra Tuesdays next to its Fifth Round and Quarter-Final.",
-     "first": "Start at a low club and play a full cup run from the 3rd Qualifying Round, noting each date as you go."
+     "first": "Start at a low club and play a full cup run from the 3rd Qualifying Round, noting each date as you go.",
+     "image": "shots/O2.jpg"
     },
     {
      "name": "League Cup",
@@ -2950,7 +2956,8 @@
      "said": "World season notes, 19 Oct 2026: the League Cup is now played even when you are not in it. Before, in the National League and below it had no winner at all. No direct quote found.",
      "good": "It uses real club ratings and the league's match rules, and always ends with a real winner. It shares the draw hat with the FA Cup.",
      "bad": "Very little is written about it since. Likely: nobody has checked its draws and dates on their own since the ten-round FA Cup moved the calendar.",
-     "first": "Play to the third round with a Premier League club in Europe and check the dates do not clash with other games."
+     "first": "Play to the third round with a Premier League club in Europe and check the dates do not clash with other games.",
+     "image": "shots/O3.jpg"
     },
     {
      "name": "Lower League Trophy",
@@ -2962,7 +2969,8 @@
      "said": "The code note says \"Mikey asked, Harry answered, 20 Oct 2026\". 120 clubs from five divisions, 8 byes, seven rounds, played midweek. No direct quote found.",
      "good": "A real third cup with fixed rules: straight to penalties early on, extra time from the quarter-finals. Its first round was moved a week so it clears the FA Cup.",
      "bad": "The prize is only two weeks' wage. Nothing in the notes says whether players find it worth the energy. Seven more midweek games for a low club.",
-     "first": "Play it with a League Two club and decide if the prize is enough, or if it should also give fame or a trophy moment."
+     "first": "Play it with a League Two club and decide if the prize is enough, or if it should also give fame or a trophy moment.",
+     "image": "shots/O4.jpg"
     },
     {
      "name": "Cup draw reveal",
@@ -3011,7 +3019,8 @@
      "said": "Mikey, 19 Oct 2026, fixed season 1 as Arsenal v Man City and PSG v Aston Villa. After that it is league champions v FA Cup winners, and Champions League v Europa League winners.",
      "good": "Both are played every season with real winners from the season before. Before the fix they were not played at all in season 1.",
      "bad": "Season 1 pairs are fixed by hand, so they will look dated when a new real season starts. Nothing found on how the match itself feels.",
-     "first": "Start a career at Arsenal and check the Community Shield shows up and plays before the league starts."
+     "first": "Start a career at Arsenal and check the Community Shield shows up and plays before the league starts.",
+     "image": "shots/O8.jpg"
     },
     {
      "name": "The world season",
@@ -3035,7 +3044,8 @@
      "said": "Roadmap, Mikey, 4 Oct 2026: \"A huge job: it was never properly added. Call-ups and caps exist; nothing else.\" Then built from Mikey's plans of 12 Oct 2026 (picked: play; left out: watch).",
      "good": "Much more exists now than the roadmap says: a national manager, friendlies and 211 nations' real kits. Home switches to your nation when you are away.",
      "bad": "The roadmap line is out of date and was never ticked off. Only 86 of 211 nations have a drawn flag. Nobody has written a verdict since it was built.",
-     "first": "Play two international breaks, one picked and one left out, then update the roadmap line to say what is true now."
+     "first": "Play two international breaks, one picked and one left out, then update the roadmap line to say what is true now.",
+     "image": "shots/O10.jpg"
     },
     {
      "name": "National manager's opinion bar",
@@ -3114,7 +3124,8 @@
      "said": "Nothing found in the notes.",
      "good": "'End of Season' sits first in the list of things waiting for you on Home, with a trophy icon, ahead of everything else.",
      "bad": "The help tour once blocked this button for a player; that fix is among Leo's bug fixes, which are still off for players. No one has judged if it is obvious.",
-     "first": "Finish a season with a new player watching and see if they find the button with no help."
+     "first": "Finish a season with a new player watching and see if they find the button with no help.",
+     "image": "shots/P1.jpg"
     },
     {
      "name": "'Your season' video",
@@ -4056,7 +4067,8 @@
      "said": "Nothing found in the notes.",
      "good": "Tapping a Star Pass reward spins its 3D model. Every reward has a model.",
      "bad": "Nobody has written down how it should feel. The road itself only shows stills.",
-     "first": "Tap five rewards on a phone and say if the spin feels good."
+     "first": "Tap five rewards on a phone and say if the spin feels good.",
+     "image": "shots/T20.jpg"
     },
     {
      "name": "Card headshots",
@@ -4319,7 +4331,8 @@
      "said": "Mikey, 3 Oct 2026: \"you will be the same person in the garden as you are in the store.\" The doors were built from that.",
      "good": "The 28 Nov audit read both directions as correct: you arrive at the same doors, in the same clothes and view.",
      "bad": "The audit was read from the code, with no pictures taken. The shop's own Back goes to the flat shop, not the garden.",
-     "first": "Walk garden to shop and back twice, once slowly and once tapping fast."
+     "first": "Walk garden to shop and back twice, once slowly and once tapping fast.",
+     "image": "shots/X3.jpg"
     },
     {
      "name": "Garden → casino and back",
@@ -4343,7 +4356,8 @@
      "said": "Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 20 Oct 2026: \"Keepers in the 3D minigames are overpowered\".",
      "good": "Five drills from one gate, and you come back to the gate. Keepers were rebalanced to save about 1 in 3.",
      "bad": "The 28 Nov audit: if a phone drops the 3D during a drill it freezes, with no repair. 3D drills play by their own rules (RUL-3D-001).",
-     "first": "Play all five from the gate on a phone. Note any that freezes, lags or feels unfair."
+     "first": "Play all five from the gate on a phone. Note any that freezes, lags or feels unfair.",
+     "image": "shots/X5.jpg"
     },
     {
      "name": "What a 3D drill gives you",
@@ -4487,8 +4501,7 @@
      "said": "RUL-UI-008: Home goes to Home, and putting the phone away leaves you in your 3D house. Harry, 27 Nov 2026: \"each app has to work natively inside the phone\".",
      "good": "Two clear exits. The eye-blink in and out was tuned to Harry's taste (0.9 seconds).",
      "bad": "A player who opened the phone from Home may expect Back to return there, not to the house.",
-     "first": "Open the phone from Home and press Back. Say if landing in your house felt right.",
-     "image": "shots/X17.jpg"
+     "first": "Open the phone from Home and press Back. Say if landing in your house felt right."
     },
     {
      "name": "High street: the four doors",
@@ -4608,8 +4621,7 @@
      "said": "FACT-UI-029: on slow drawing the garden shows its flat drawn version. Harry, 2 Oct 2026, on that drawn garden: \"upgrade the garden\".",
      "good": "The player still sees a garden, not an error.",
      "bad": "From the drawn garden there are no doors, so the shop, casino, street, house and drills cannot be reached that way.",
-     "first": "Open the garden with 3D forced off (the notes give a test link). Ask for the doors as plain buttons.",
-     "image": "shots/X27.jpg"
+     "first": "Open the garden with 3D forced off (the notes give a test link). Ask for the doors as plain buttons."
     },
     {
      "name": "When other places' 3D cannot run",
@@ -4700,7 +4712,8 @@
      "said": "Nothing found in the notes.",
      "good": "Six clear skills, all starting at 40. Likely: the live chances already read technique, pace, vision and power (FACT-ENG-012).",
      "bad": "No traits in the career. A traits idea exists only for the Draft game, and is not designed. No note says six skills is the final number.",
-     "first": "Play ten matches and note which skills you can feel in a match and which you cannot."
+     "first": "Play ten matches and note which skills you can feel in a match and which you cannot.",
+     "image": "shots/U3.jpg"
     },
     {
      "name": "Training is the only way to grow a skill",
@@ -4724,7 +4737,8 @@
      "said": "The notes say the overall was rebuilt to come from your skills, plus trophies, honours, records and career stats. No name or date is given.",
      "good": "One number, worked out in one place. Contracts, transfers, sponsors and the manager all read the same number.",
      "bad": "Likely: trophies and records lift it, so two players with the same skills can show different overalls. Nobody has written down whether that feels fair.",
-     "first": "Compare the overall of a season 1 player and a season 8 player with the same skills."
+     "first": "Compare the overall of a season 1 player and a season 8 player with the same skills.",
+     "image": "shots/U5.jpg"
     },
     {
      "name": "Star rating 1 to 100 and Star Points",
@@ -4760,7 +4774,8 @@
      "said": "Mikey's roadmap, item 5: \"decide what you get at each level and make the rewards.\" A 28 Nov plan adds story stops you play to win a reward. Not built.",
      "good": "A reward can sit at any level from 1 to 100, set on an admin page. The reward catalogue and 3D reward models exist.",
      "bad": "Most levels have no decided reward. The 28 Nov unlock plan wants the Star Pass to bring looks and moves, which is not agreed yet.",
-     "first": "Fill in the every-10th-level rewards first on the Star Pass admin page. Do it together with O37."
+     "first": "Fill in the every-10th-level rewards first on the Star Pass admin page. Do it together with O37.",
+     "image": "shots/U8.jpg"
     },
     {
      "name": "Star Pass special rewards",
@@ -4952,7 +4967,8 @@
      "said": "Mikey's roadmap, item 4: \"Achievements and records filled out.\" Their points are set in the XP Book. Some achievements were cut on 3 Nov 2026.",
      "good": "Each one is checked once and kept for good. Four tiers and ten groups. The list was filled out on 11 Oct 2026.",
      "bad": "The roadmap says the list should keep growing. Cut achievements still pay their old amount, which may confuse the points.",
-     "first": "Read the full list in the XP Book once. Same check as O7."
+     "first": "Read the full list in the XP Book once. Same check as O7.",
+     "image": "shots/U22.jpg"
     },
     {
      "name": "Records",
@@ -4964,7 +4980,8 @@
      "said": "The code note says the list is short and hand-picked, with more meant to be added. Nine Hall of Fame records from retired careers also exist.",
      "good": "The numbers are real Premier League records, so beating one means something. Your best season is remembered across seasons.",
      "bad": "A season below the Premier League counts for nothing. A player may spend four seasons with an empty Records page.",
-     "first": "Decide if each league gets its own records, or if lower-league players see a different page."
+     "first": "Decide if each league gets its own records, or if lower-league players see a different page.",
+     "image": "shots/U23.jpg"
     },
     {
      "name": "Club badges",

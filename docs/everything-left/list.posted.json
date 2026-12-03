@@ -583,50 +583,52 @@
  "item:M17": {
   "id": "1578018227420921980",
   "content": "**M17 · Chance: long range**  🟢 in the game\nIn the game, with no special rules on purpose.\n> Look at: Play 10.\n🗣️ **Said:** Harry, 26 Sep 2026: hand-written long-range rules made the sims \"suck\"; \"take the current base scenarios and work from those, don't add rules outside of that\".\n👍 **Good:** Test bot scores 23.5 in 100. Long shots lose 55% to a body in the way, and are meant to.\n👎 **Bad:** A long-range rules test is one of five failing tests named in the patch notes. Likely: as easy as a tight angle is too generous from distance.\n➡️ **First step:** Play 10 and count how many hit a defender. Decide if that is fun.",
-  "image": "aa5cb0141132ba0274167b8e155fad9c85f46e4c"
+  "image": "4a38b5ff775c8bd7303eaebd9136eff30134d12b"
  },
  "item:M18": {
   "id": "1578018228603588743",
   "content": "**M18 · Chance: cutback**  🟢 in the game\nIn the game.\n> Look at: Play 10.\n🗣️ **Said:** Harry, 3 Oct 2026: \"already I was getting too many cutbacks\". That is why the even mix exists.\n👍 **Good:** After the aim fix a cutback scores 37.3% end to end (was 16.7%), measured.\n👎 **Bad:** Before the fix 97.6% of finishes went within reach of the keeper. Worth checking by eye that it no longer happens.\n➡️ **First step:** Play 10. Watch where the team-mate's finish goes each time.",
-  "image": "eee0c452f52f4b24708375556fab318ed04f6234"
+  "image": "41028af297b19b62869e72bfb478e195d8fe1ac5"
  },
  "item:M19": {
   "id": "1578018234114904095",
   "content": "**M19 · Chance: byline cross**  🟢 in the game\nYou cross for a team-mate.\n> Look at: Play 10.\n🗣️ **Said:** Nothing found in the notes. Patch notes: byline crosses are filmed from the corner flag, and every byline cross has a short option.\n👍 **Good:** The whole goal is always on screen and there is room near the side line to pull back.\n👎 **Bad:** The cross scores 14.7% end to end (was 35.5%), the lowest of the kinds. With headers off, a cross has fewer good endings.\n➡️ **First step:** Play 10 and say if crossing feels worth it next to shooting.",
-  "image": "45dcbad04e8f4024950ed551e712e4c253d39923"
+  "image": "940fd2fd4fa52b6934bf63c8bb07e04cae4e1b5e"
  },
  "item:M20": {
   "id": "1578018238330314804",
   "content": "**M20 · Chance: through ball**  🟢 in the game\nIn the game.\n> Look at: Play 10.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** Scores 35.8% end to end (was 21.7%), measured. Offside is judged only on the through ball, so other passes are never flagged.\n👎 **Bad:** An early test flagged somebody offside in 400 of 400 one-on-ones before the line was fixed. Check offside calls by eye.\n➡️ **First step:** Play 10 and note every offside call. Was each one right?",
-  "image": "767f908ff0de601711fbdaee702bf3daf180d2a7"
+  "image": "97cf65352e51a49a06ef829448ac8a872555954e"
  },
  "item:M21": {
   "id": "1578018244751790162",
   "content": "**M21 · Midfield pass and build-up**  🟢 in the game\nPictures with no goal in them. A forward pass comes back to you 92% of the time, a sideways or back pass 60%.\n> Look at: Is passing fun or filler?\n🗣️ **Said:** Harry and Mikey's review of v0.24: \"the ambitious forward pass should almost always give the ball back … at least 90, 95 out of 100\" and \"a backward safe pass should be less likely\".\n👍 **Good:** Built to that: forward 92 in 100, sideways or back 60. A BACK TO YOU banner tells you. The move plays on after your pass.\n👎 **Bad:** Likely: with the real mix most chances would be these passes, so they must be fun alone. Harry, 14 Oct, disliked \"a lot of passing side to side\" on the radar.\n➡️ **First step:** Play 10 passing chances and say after each: fun or filler?",
-  "image": "466657ad4344cfd901d5d4da20ffb92805001232"
+  "image": "eacc82ac5684a01fda2bea0f00f5b32b9799a34a"
  },
  "item:M22": {
   "id": "1578018246425317417",
   "content": "**M22 · Corners**  🟢 in the game\nA team-mate takes them until your Technique and Vision both reach 70.\n> Look at: Is 70 the right bar?\n🗣️ **Said:** Mikey, 25 Oct 2026, set the bar at Technique and Vision 70. Mikey, 20 Oct: \"I am generally always the corner kick taker … but I don't have enough power to actually kick the ball far into the box.\"\n👍 **Good:** A second check uses the real ball: the corner is yours only if your best kick reaches the middle of the box in the air.\n👎 **Bad:** A patch note marks the 70 bar \"not yet seen\". Corners scored 12.2% end to end. Skills start at 40, so 70 is a long wait.\n➡️ **First step:** Check how many seasons it takes to reach 70 and 70. Decide if that is too late.",
-  "image": "ed5c63dae866bfa3fa1c60fa2fc2b4afdf861e55"
+  "image": "fd896e72ae9d97d7f778d53040e926d41ee0dd6e"
  },
  "item:M23": {
   "id": "1578018251085062216",
   "content": "**M23 · Free kicks**  🟢 in the game\nWall, keeper on his line, run-up. A ball into the very top corner beats the keeper about 4 times in 5.\n> Look at: Play 10.\n🗣️ **Said:** Leo, 1 Nov 2026: \"a full power top corner free kick should be almost unsaveable … it's currently saved every time\". FACT-ENG-013.\n👍 **Good:** Measured: a perfect top-corner kick against a 92 keeper went from 11% to 79%. Applies in every match.\n👎 **Bad:** An ordinary taker went from 10% to 16%; the note gives the real Premier League rate as 3.9%. Free kicks may now be too easy.\n➡️ **First step:** Play 10 from different spots. Count goals and say if it feels earned.",
-  "image": "03d2d41bc39b9605991ebcedc3569f113b48801b"
+  "image": "056a740710cc7a9bd62d7a88d4478581ae8c619c"
  },
  "item:M24": {
   "id": "1578018255593930863",
   "content": "**M24 · Penalties**  🟢 in the game\nFixed camera, the keeper reads your kick, a run-up nudge. A team-mate takes it live when you are not the taker.\n> Look at: Play 10.\n🗣️ **Said:** Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Harry, 27 Sep 2026: \"There should be 4, 5, 6 different penalty run-ups\".\n👍 **Good:** A team-mate's kick is the same strike as yours, against the same keeper. One fixed camera, the ball on the spot.\n👎 **Bad:** Leo, 5 Oct, found the trial keeper \"a bit too good in penalties\". Check the match keeper does not feel the same.\n➡️ **First step:** Take 10 penalties and watch 5 by a team-mate. Count the saves.",
-  "image": "f4e6c096e8f9ef8638eb7866e413a0c2c95907af"
+  "image": "568d4047d8b2cdc1b2b56b9bef9b9f85975a0c76"
  },
  "item:M25": {
   "id": "1578018260891471893",
-  "content": "**M25 · Headers**  🔴 switched off\nRemoved 30 Nov 2026 at Mikey's request; all the code is kept. A header chance is swapped for a cutback or tight angle before you see it. They did not work when removed: you never saw the crosser (500 of 500), and the strike screen opened before the ball arrived. Harry, 28 Nov: 'never worked with WHEN you hit the ball'.\n> Look at: Pick the way to hit it. Recommended: tap, hold, release. Then fix the crosser and camera, and switch back on.\n🗣️ **Said:** Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 28 Nov: the system \"has never worked with WHEN you hit the ball\".\n👍 **Good:** Everything is kept. Headers scored 13 / 22 / 28 in 100 at Aerial 30 / 60 / 90, which the audit calls about right.\n👎 **Bad:** The crosser was off screen in 500 of 500. The strike screen opened before the ball arrived and covered the real cross.\n➡️ **First step:** Play tap, hold, release on the aerials test page (88% clean hits). Pick the header control."
+  "content": "**M25 · Headers**  🔴 switched off\nRemoved 30 Nov 2026 at Mikey's request; all the code is kept. A header chance is swapped for a cutback or tight angle before you see it. They did not work when removed: you never saw the crosser (500 of 500), and the strike screen opened before the ball arrived. Harry, 28 Nov: 'never worked with WHEN you hit the ball'.\n> Look at: Pick the way to hit it. Recommended: tap, hold, release. Then fix the crosser and camera, and switch back on.\n🗣️ **Said:** Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 28 Nov: the system \"has never worked with WHEN you hit the ball\".\n👍 **Good:** Everything is kept. Headers scored 13 / 22 / 28 in 100 at Aerial 30 / 60 / 90, which the audit calls about right.\n👎 **Bad:** The crosser was off screen in 500 of 500. The strike screen opened before the ball arrived and covered the real cross.\n➡️ **First step:** Play tap, hold, release on the aerials test page (88% clean hits). Pick the header control.",
+  "image": "03cad3d5d3e50bce5d4a500846aedf232ac0ae29"
  },
  "item:M26": {
   "id": "1578018262648627261",
-  "content": "**M26 · Volleys**  🔴 switched off\nRemoved the same day. Same faults, plus the ball hangs still in the air with no build-up, and volleys scored too often (24 in 100 at Aerial 60).\n> Look at: Pick the way to hit it. Recommended: a landing ring. Then switch back on.\n🗣️ **Said:** Mikey, 30 Nov 2026, removed them with headers. Harry, 28 Nov: \"main starter being headers and volleys\" among the big gameplay issues.\n👍 **Good:** All code kept. The landing-ring idea shows where and when the ball drops, with 70% clean hits on the test bot.\n👎 **Bad:** With no build-up the ball hung still in the air. Volleys scored 24 in 100 at Aerial 60, and 30 to 36 in the new ideas. Too often.\n➡️ **First step:** Play the landing ring on the aerials test page. Pick it or another, then tune goals down on real thumbs."
+  "content": "**M26 · Volleys**  🔴 switched off\nRemoved the same day. Same faults, plus the ball hangs still in the air with no build-up, and volleys scored too often (24 in 100 at Aerial 60).\n> Look at: Pick the way to hit it. Recommended: a landing ring. Then switch back on.\n🗣️ **Said:** Mikey, 30 Nov 2026, removed them with headers. Harry, 28 Nov: \"main starter being headers and volleys\" among the big gameplay issues.\n👍 **Good:** All code kept. The landing-ring idea shows where and when the ball drops, with 70% clean hits on the test bot.\n👎 **Bad:** With no build-up the ball hung still in the air. Volleys scored 24 in 100 at Aerial 60, and 30 to 36 in the new ideas. Too often.\n➡️ **First step:** Play the landing ring on the aerials test page. Pick it or another, then tune goals down on real thumbs.",
+  "image": "aaacfea15f3484a9ca8f9dd9ea4aa7df144952e9"
  },
  "item:M27": {
   "id": "1578018267614806148",
@@ -846,7 +848,8 @@
  },
  "item:O2": {
   "id": "1578018490206527612",
-  "content": "**O2 · Player card**  🟢 in the game\nYour card at the top of Stats.\n> Look at: Look and what it shows.\n🗣️ **Said:** Harry, 22 Oct 2026: \"we should be building a 'card' with the players stats as we go\". A FIFA-style card was picked.\n👍 **Good:** The card shows your overall, position, flag and badge, with your own 3D player in your club kit.\n👎 **Bad:** On a phone that cannot draw 3D it falls back to the drawn head. Likely: the card looks different from phone to phone.\n➡️ **First step:** Open Stats on two different phones. Check the card looks right on both."
+  "content": "**O2 · Player card**  🟢 in the game\nYour card at the top of Stats.\n> Look at: Look and what it shows.\n🗣️ **Said:** Harry, 22 Oct 2026: \"we should be building a 'card' with the players stats as we go\". A FIFA-style card was picked.\n👍 **Good:** The card shows your overall, position, flag and badge, with your own 3D player in your club kit.\n👎 **Bad:** On a phone that cannot draw 3D it falls back to the drawn head. Likely: the card looks different from phone to phone.\n➡️ **First step:** Open Stats on two different phones. Check the card looks right on both.",
+  "image": "0126f45d5cbfb825f18bc2cbf0186cbb3c318556"
  },
  "item:O3": {
   "id": "1578018495353061449",
@@ -859,7 +862,8 @@
  },
  "item:O5": {
   "id": "1578018503665917974",
-  "content": "**O5 · All seasons and history**  🟡 half built\nThe seasons list and trophy cabinet live in Stats. A newer 'all seasons' screen exists but only on a test page.\n> Look at: Use the new one or delete it.\n🗣️ **Said:** Leo, 5 Oct 2026: \"integrate … the seasons area, the goals by season and the cabinet nicely into the all seasons page in the actual game.\" Brain FACT-UI-012 says all seasons is New.\n👍 **Good:** The new screen is built, and it uses the same pieces as the end-of-career overview.\n👎 **Bad:** The Brain says the new one was decided, but the list says it is only on a test page. The two do not agree.\n➡️ **First step:** Open Stats in the game and the test page side by side. Say which one is really live, then keep one."
+  "content": "**O5 · All seasons and history**  🟡 half built\nThe seasons list and trophy cabinet live in Stats. A newer 'all seasons' screen exists but only on a test page.\n> Look at: Use the new one or delete it.\n🗣️ **Said:** Leo, 5 Oct 2026: \"integrate … the seasons area, the goals by season and the cabinet nicely into the all seasons page in the actual game.\" Brain FACT-UI-012 says all seasons is New.\n👍 **Good:** The new screen is built, and it uses the same pieces as the end-of-career overview.\n👎 **Bad:** The Brain says the new one was decided, but the list says it is only on a test page. The two do not agree.\n➡️ **First step:** Open Stats in the game and the test page side by side. Say which one is really live, then keep one.",
+  "image": "ad3230ed96c432f68e507a327c8d075f2c43b842"
  },
  "item:O6": {
   "id": "1578018507487055985",
@@ -1000,7 +1004,8 @@
  },
  "item:O37": {
   "id": "1578018637678125086",
-  "content": "**O37 · Star Pass**  🟡 half built\n100 levels. The rewards are placed on an admin page, and the roadmap says they still need deciding.\n> Look at: Decide every level's reward.\n🗣️ **Said:** Mikey, 5 Oct 2026: \"2, 4, 6 … or 5, 10, 15 … or 10, 20, 30 … or 1 to 9 — choose in the Star Pass rewards area\". Mikey, 28 Oct 2026: \"the big rewards every 10 levels are bigger\".\n👍 **Good:** A reward can sit on any level from 1 to 100, and the team can place them without a builder.\n👎 **Bad:** The rewards for each level are still not decided (roadmap item 5). A 28 Nov plan adds story stops but is not built.\n➡️ **First step:** Open the rewards page and fill in levels 1 to 20 first. Check the big one at every tenth level."
+  "content": "**O37 · Star Pass**  🟡 half built\n100 levels. The rewards are placed on an admin page, and the roadmap says they still need deciding.\n> Look at: Decide every level's reward.\n🗣️ **Said:** Mikey, 5 Oct 2026: \"2, 4, 6 … or 5, 10, 15 … or 10, 20, 30 … or 1 to 9 — choose in the Star Pass rewards area\". Mikey, 28 Oct 2026: \"the big rewards every 10 levels are bigger\".\n👍 **Good:** A reward can sit on any level from 1 to 100, and the team can place them without a builder.\n👎 **Bad:** The rewards for each level are still not decided (roadmap item 5). A 28 Nov plan adds story stops but is not built.\n➡️ **First step:** Open the rewards page and fill in levels 1 to 20 first. Check the big one at every tenth level.",
+  "image": "95ec9898a0bcdfa342cb0a318ab49004086f4daf"
  },
  "item:O38": {
   "id": "1578018641603985459",
@@ -1055,15 +1060,18 @@
  },
  "item:P2": {
   "id": "1578018691285778493",
-  "content": "**P2 · FA Cup, ten rounds**  🟢 in the game\nEach league joins at its real round. Known limit: a club in Europe's play-off round gets two extra midweek games close together.\n> Look at: Play a full cup run.\n🗣️ **Said:** Mikey, 19 Oct 2026, on byes: \"Your club must play in every round that you get to\". Ten rounds, each league joining at its real round. Merged with Harry's fixture pass on 21 Oct 2026.\n👍 **Good:** It has its own test, and a second test checks no two games fall on one day or less than three days apart. Old saves keep their six-round cup.\n👎 **Bad:** Known limit, written down: a club in Europe's knockout play-off gets two extra Tuesdays next to its Fifth Round and Quarter-Final.\n➡️ **First step:** Start at a low club and play a full cup run from the 3rd Qualifying Round, noting each date as you go."
+  "content": "**P2 · FA Cup, ten rounds**  🟢 in the game\nEach league joins at its real round. Known limit: a club in Europe's play-off round gets two extra midweek games close together.\n> Look at: Play a full cup run.\n🗣️ **Said:** Mikey, 19 Oct 2026, on byes: \"Your club must play in every round that you get to\". Ten rounds, each league joining at its real round. Merged with Harry's fixture pass on 21 Oct 2026.\n👍 **Good:** It has its own test, and a second test checks no two games fall on one day or less than three days apart. Old saves keep their six-round cup.\n👎 **Bad:** Known limit, written down: a club in Europe's knockout play-off gets two extra Tuesdays next to its Fifth Round and Quarter-Final.\n➡️ **First step:** Start at a low club and play a full cup run from the 3rd Qualifying Round, noting each date as you go.",
+  "image": "03800db6788fb55cb52e885a7b0133cd22bd7c5b"
  },
  "item:P3": {
   "id": "1578018695622566061",
-  "content": "**P3 · League Cup**  🟢 in the game\nIn the game.\n> Look at: Draws and dates.\n🗣️ **Said:** World season notes, 19 Oct 2026: the League Cup is now played even when you are not in it. Before, in the National League and below it had no winner at all. No direct quote found.\n👍 **Good:** It uses real club ratings and the league's match rules, and always ends with a real winner. It shares the draw hat with the FA Cup.\n👎 **Bad:** Very little is written about it since. Likely: nobody has checked its draws and dates on their own since the ten-round FA Cup moved the calendar.\n➡️ **First step:** Play to the third round with a Premier League club in Europe and check the dates do not clash with other games."
+  "content": "**P3 · League Cup**  🟢 in the game\nIn the game.\n> Look at: Draws and dates.\n🗣️ **Said:** World season notes, 19 Oct 2026: the League Cup is now played even when you are not in it. Before, in the National League and below it had no winner at all. No direct quote found.\n👍 **Good:** It uses real club ratings and the league's match rules, and always ends with a real winner. It shares the draw hat with the FA Cup.\n👎 **Bad:** Very little is written about it since. Likely: nobody has checked its draws and dates on their own since the ten-round FA Cup moved the calendar.\n➡️ **First step:** Play to the third round with a Premier League club in Europe and check the dates do not clash with other games.",
+  "image": "f6dfcf0a8fa00ff8f242a04fd4c3dd041885d28d"
  },
  "item:P4": {
   "id": "1578018699732848711",
-  "content": "**P4 · Lower League Trophy**  🟢 in the game\nSeven rounds, with two weeks' wage as the prize.\n> Look at: Is it worth playing?\n🗣️ **Said:** The code note says \"Mikey asked, Harry answered, 20 Oct 2026\". 120 clubs from five divisions, 8 byes, seven rounds, played midweek. No direct quote found.\n👍 **Good:** A real third cup with fixed rules: straight to penalties early on, extra time from the quarter-finals. Its first round was moved a week so it clears the FA Cup.\n👎 **Bad:** The prize is only two weeks' wage. Nothing in the notes says whether players find it worth the energy. Seven more midweek games for a low club.\n➡️ **First step:** Play it with a League Two club and decide if the prize is enough, or if it should also give fame or a trophy moment."
+  "content": "**P4 · Lower League Trophy**  🟢 in the game\nSeven rounds, with two weeks' wage as the prize.\n> Look at: Is it worth playing?\n🗣️ **Said:** The code note says \"Mikey asked, Harry answered, 20 Oct 2026\". 120 clubs from five divisions, 8 byes, seven rounds, played midweek. No direct quote found.\n👍 **Good:** A real third cup with fixed rules: straight to penalties early on, extra time from the quarter-finals. Its first round was moved a week so it clears the FA Cup.\n👎 **Bad:** The prize is only two weeks' wage. Nothing in the notes says whether players find it worth the energy. Seven more midweek games for a low club.\n➡️ **First step:** Play it with a League Two club and decide if the prize is enough, or if it should also give fame or a trophy moment.",
+  "image": "45100184f3d67b955066ea904accb410cb36deb9"
  },
  "item:P5": {
   "id": "1578018704430600328",
@@ -1080,7 +1088,8 @@
  },
  "item:P8": {
   "id": "1578018715579195479",
-  "content": "**P8 · Shields and super cups**  🟢 in the game\nCommunity Shield and Super Cup. Season 1 is fixed as Arsenal v Man City and PSG v Aston Villa.\n> Look at: Fine as is?\n🗣️ **Said:** Mikey, 19 Oct 2026, fixed season 1 as Arsenal v Man City and PSG v Aston Villa. After that it is league champions v FA Cup winners, and Champions League v Europa League winners.\n👍 **Good:** Both are played every season with real winners from the season before. Before the fix they were not played at all in season 1.\n👎 **Bad:** Season 1 pairs are fixed by hand, so they will look dated when a new real season starts. Nothing found on how the match itself feels.\n➡️ **First step:** Start a career at Arsenal and check the Community Shield shows up and plays before the league starts."
+  "content": "**P8 · Shields and super cups**  🟢 in the game\nCommunity Shield and Super Cup. Season 1 is fixed as Arsenal v Man City and PSG v Aston Villa.\n> Look at: Fine as is?\n🗣️ **Said:** Mikey, 19 Oct 2026, fixed season 1 as Arsenal v Man City and PSG v Aston Villa. After that it is league champions v FA Cup winners, and Champions League v Europa League winners.\n👍 **Good:** Both are played every season with real winners from the season before. Before the fix they were not played at all in season 1.\n👎 **Bad:** Season 1 pairs are fixed by hand, so they will look dated when a new real season starts. Nothing found on how the match itself feels.\n➡️ **First step:** Start a career at Arsenal and check the Community Shield shows up and plays before the league starts.",
+  "image": "71bd306d08e804740f78886a540ee5fa53ced54c"
  },
  "item:P9": {
   "id": "1578018721350295563",
@@ -1088,7 +1097,8 @@
  },
  "item:P10": {
   "id": "1578018725259382845",
-  "content": "**P10 · International duty**  🟡 half built\nCall-up or snub at the breaks. If you are not picked you watch your nation on TV. The roadmap once called this a huge job never properly added.\n> Look at: Play two breaks and judge it.\n🗣️ **Said:** Roadmap, Mikey, 4 Oct 2026: \"A huge job: it was never properly added. Call-ups and caps exist; nothing else.\" Then built from Mikey's plans of 12 Oct 2026 (picked: play; left out: watch).\n👍 **Good:** Much more exists now than the roadmap says: a national manager, friendlies and 211 nations' real kits. Home switches to your nation when you are away.\n👎 **Bad:** The roadmap line is out of date and was never ticked off. Only 86 of 211 nations have a drawn flag. Nobody has written a verdict since it was built.\n➡️ **First step:** Play two international breaks, one picked and one left out, then update the roadmap line to say what is true now."
+  "content": "**P10 · International duty**  🟡 half built\nCall-up or snub at the breaks. If you are not picked you watch your nation on TV. The roadmap once called this a huge job never properly added.\n> Look at: Play two breaks and judge it.\n🗣️ **Said:** Roadmap, Mikey, 4 Oct 2026: \"A huge job: it was never properly added. Call-ups and caps exist; nothing else.\" Then built from Mikey's plans of 12 Oct 2026 (picked: play; left out: watch).\n👍 **Good:** Much more exists now than the roadmap says: a national manager, friendlies and 211 nations' real kits. Home switches to your nation when you are away.\n👎 **Bad:** The roadmap line is out of date and was never ticked off. Only 86 of 211 nations have a drawn flag. Nobody has written a verdict since it was built.\n➡️ **First step:** Play two international breaks, one picked and one left out, then update the roadmap line to say what is true now.",
+  "image": "48154fce2aaf0c1c3896943cae2f93ce11271a76"
  },
  "item:P11": {
   "id": "1578018729067810927",
@@ -1116,7 +1126,8 @@
  },
  "item:Q1": {
   "id": "1578018755215229200",
-  "content": "**Q1 · 'End of Season' button**  🟢 in the game\nYou end the season yourself from Home.\n> Look at: Is it obvious?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** 'End of Season' sits first in the list of things waiting for you on Home, with a trophy icon, ahead of everything else.\n👎 **Bad:** The help tour once blocked this button for a player; that fix is among Leo's bug fixes, which are still off for players. No one has judged if it is obvious.\n➡️ **First step:** Finish a season with a new player watching and see if they find the button with no help."
+  "content": "**Q1 · 'End of Season' button**  🟢 in the game\nYou end the season yourself from Home.\n> Look at: Is it obvious?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** 'End of Season' sits first in the list of things waiting for you on Home, with a trophy icon, ahead of everything else.\n👎 **Bad:** The help tour once blocked this button for a player; that fix is among Leo's bug fixes, which are still off for players. No one has judged if it is obvious.\n➡️ **First step:** Finish a season with a new player watching and see if they find the button with no help.",
+  "image": "19242855213cc9c34ec59569ae899acfe552380a"
  },
  "item:Q2": {
   "id": "1578018758822469703",
@@ -1457,7 +1468,8 @@
  },
  "item:T22": {
   "id": "1578019077274738709",
-  "content": "**T22 · Star Pass podium**  🟢 in the game\nSpin a reward.\n> Look at: Feel.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** Tapping a Star Pass reward spins its 3D model. Every reward has a model.\n👎 **Bad:** Nobody has written down how it should feel. The road itself only shows stills.\n➡️ **First step:** Tap five rewards on a phone and say if the spin feels good."
+  "content": "**T22 · Star Pass podium**  🟢 in the game\nSpin a reward.\n> Look at: Feel.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** Tapping a Star Pass reward spins its 3D model. Every reward has a model.\n👎 **Bad:** Nobody has written down how it should feel. The road itself only shows stills.\n➡️ **First step:** Tap five rewards on a phone and say if the spin feels good.",
+  "image": "19216dffad3182d7497e47cf5e2efc9c709ec26c"
  },
  "item:T23": {
   "id": "1578019081552928839",
@@ -1549,7 +1561,8 @@
  },
  "item:U3": {
   "id": "1578019169377587291",
-  "content": "**U3 · Garden → shop and back**  🟢 in the game\nWalk through the shop doors or tap the 'Shop' card. The shop's front doors bring you back out at the same doors.\n> Look at: Walk it both ways.\n🗣️ **Said:** Mikey, 3 Oct 2026: \"you will be the same person in the garden as you are in the store.\" The doors were built from that.\n👍 **Good:** The 28 Nov audit read both directions as correct: you arrive at the same doors, in the same clothes and view.\n👎 **Bad:** The audit was read from the code, with no pictures taken. The shop's own Back goes to the flat shop, not the garden.\n➡️ **First step:** Walk garden to shop and back twice, once slowly and once tapping fast."
+  "content": "**U3 · Garden → shop and back**  🟢 in the game\nWalk through the shop doors or tap the 'Shop' card. The shop's front doors bring you back out at the same doors.\n> Look at: Walk it both ways.\n🗣️ **Said:** Mikey, 3 Oct 2026: \"you will be the same person in the garden as you are in the store.\" The doors were built from that.\n👍 **Good:** The 28 Nov audit read both directions as correct: you arrive at the same doors, in the same clothes and view.\n👎 **Bad:** The audit was read from the code, with no pictures taken. The shop's own Back goes to the flat shop, not the garden.\n➡️ **First step:** Walk garden to shop and back twice, once slowly and once tapping fast.",
+  "image": "692ec56a6ba63bd9c0a8a5dfb56da615c75f00d0"
  },
  "item:U4": {
   "id": "1578019173353791633",
@@ -1557,7 +1570,8 @@
  },
  "item:U5": {
   "id": "1578019177778778150",
-  "content": "**U5 · Garden → training gate → the 3D drills**  🟢 in the game\nThe gate opens a picker: Random drill, then Crossbar Challenge, Two Touch, Free Roam, Wembley (Normal or Doubles), Pace Sprint. Headers & Volleys is hidden. Back or Continue puts you back at the gate.\n> Look at: Play all five from the gate.\n🗣️ **Said:** Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 20 Oct 2026: \"Keepers in the 3D minigames are overpowered\".\n👍 **Good:** Five drills from one gate, and you come back to the gate. Keepers were rebalanced to save about 1 in 3.\n👎 **Bad:** The 28 Nov audit: if a phone drops the 3D during a drill it freezes, with no repair. 3D drills play by their own rules (RUL-3D-001).\n➡️ **First step:** Play all five from the gate on a phone. Note any that freezes, lags or feels unfair."
+  "content": "**U5 · Garden → training gate → the 3D drills**  🟢 in the game\nThe gate opens a picker: Random drill, then Crossbar Challenge, Two Touch, Free Roam, Wembley (Normal or Doubles), Pace Sprint. Headers & Volleys is hidden. Back or Continue puts you back at the gate.\n> Look at: Play all five from the gate.\n🗣️ **Said:** Mikey, 30 Nov 2026: \"remove headers and volleys from the game ... still keep everything to do with it saved\". Harry, 20 Oct 2026: \"Keepers in the 3D minigames are overpowered\".\n👍 **Good:** Five drills from one gate, and you come back to the gate. Keepers were rebalanced to save about 1 in 3.\n👎 **Bad:** The 28 Nov audit: if a phone drops the 3D during a drill it freezes, with no repair. 3D drills play by their own rules (RUL-3D-001).\n➡️ **First step:** Play all five from the gate on a phone. Note any that freezes, lags or feels unfair.",
+  "image": "90eeaebf25d4606e2e49615d66db526f4db70f50"
  },
  "item:U6": {
   "id": "1578019181784465474",
@@ -1605,8 +1619,7 @@
  },
  "item:U17": {
   "id": "1578019227896647719",
-  "content": "**U17 · The 3D phone's buttons**  🟢 in the game\nThe phone's HOME button goes to the Home screen. Its BACK button, or 'Put the phone down', goes to your house. Each app can open its full screen.\n> Look at: Is 'Back goes to the house' what a player expects?\n🗣️ **Said:** RUL-UI-008: Home goes to Home, and putting the phone away leaves you in your 3D house. Harry, 27 Nov 2026: \"each app has to work natively inside the phone\".\n👍 **Good:** Two clear exits. The eye-blink in and out was tuned to Harry's taste (0.9 seconds).\n👎 **Bad:** A player who opened the phone from Home may expect Back to return there, not to the house.\n➡️ **First step:** Open the phone from Home and press Back. Say if landing in your house felt right.",
-  "image": "d95806a6a0898ae22b481df6888111765f314286"
+  "content": "**U17 · The 3D phone's buttons**  🟢 in the game\nThe phone's HOME button goes to the Home screen. Its BACK button, or 'Put the phone down', goes to your house. Each app can open its full screen.\n> Look at: Is 'Back goes to the house' what a player expects?\n🗣️ **Said:** RUL-UI-008: Home goes to Home, and putting the phone away leaves you in your 3D house. Harry, 27 Nov 2026: \"each app has to work natively inside the phone\".\n👍 **Good:** Two clear exits. The eye-blink in and out was tuned to Harry's taste (0.9 seconds).\n👎 **Bad:** A player who opened the phone from Home may expect Back to return there, not to the house.\n➡️ **First step:** Open the phone from Home and press Back. Say if landing in your house felt right."
  },
  "item:U18": {
   "id": "1578019232380227766",
@@ -1646,8 +1659,7 @@
  },
  "item:U27": {
   "id": "1578019271802491042",
-  "content": "**U27 · When the garden's 3D cannot run**  🟡 half built\nYou get the old drawn garden. It has only Back: no shop, casino, training, house or street doors. So everything beyond the garden is out of reach from there.\n> Look at: Add the doors to the drawn garden as buttons.\n🗣️ **Said:** FACT-UI-029: on slow drawing the garden shows its flat drawn version. Harry, 2 Oct 2026, on that drawn garden: \"upgrade the garden\".\n👍 **Good:** The player still sees a garden, not an error.\n👎 **Bad:** From the drawn garden there are no doors, so the shop, casino, street, house and drills cannot be reached that way.\n➡️ **First step:** Open the garden with 3D forced off (the notes give a test link). Ask for the doors as plain buttons.",
-  "image": "692ec56a6ba63bd9c0a8a5dfb56da615c75f00d0"
+  "content": "**U27 · When the garden's 3D cannot run**  🟡 half built\nYou get the old drawn garden. It has only Back: no shop, casino, training, house or street doors. So everything beyond the garden is out of reach from there.\n> Look at: Add the doors to the drawn garden as buttons.\n🗣️ **Said:** FACT-UI-029: on slow drawing the garden shows its flat drawn version. Harry, 2 Oct 2026, on that drawn garden: \"upgrade the garden\".\n👍 **Good:** The player still sees a garden, not an error.\n👎 **Bad:** From the drawn garden there are no doors, so the shop, casino, street, house and drills cannot be reached that way.\n➡️ **First step:** Open the garden with 3D forced off (the notes give a test link). Ask for the doors as plain buttons."
  },
  "item:U28": {
   "id": "1578019274046447689",
@@ -1679,7 +1691,8 @@
  },
  "item:V3": {
   "id": "1578019303729668157",
-  "content": "**V3 · Six skills**  🟢 in the game\nPace, power, technique, vision, free kick, aerial. Each starts at 40.\n> Look at: Enough skills? No traits exist.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** Six clear skills, all starting at 40. Likely: the live chances already read technique, pace, vision and power (FACT-ENG-012).\n👎 **Bad:** No traits in the career. A traits idea exists only for the Draft game, and is not designed. No note says six skills is the final number.\n➡️ **First step:** Play ten matches and note which skills you can feel in a match and which you cannot."
+  "content": "**V3 · Six skills**  🟢 in the game\nPace, power, technique, vision, free kick, aerial. Each starts at 40.\n> Look at: Enough skills? No traits exist.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** Six clear skills, all starting at 40. Likely: the live chances already read technique, pace, vision and power (FACT-ENG-012).\n👎 **Bad:** No traits in the career. A traits idea exists only for the Draft game, and is not designed. No note says six skills is the final number.\n➡️ **First step:** Play ten matches and note which skills you can feel in a match and which you cannot.",
+  "image": "db0bbbcc5a4400a9d93c9e6076a9165185f78a46"
  },
  "item:V4": {
   "id": "1578019307793686549",
@@ -1687,7 +1700,8 @@
  },
  "item:V5": {
   "id": "1578019312193507349",
-  "content": "**V5 · Overall rating**  🟢 in the game\nFrom skills plus trophies, honours, records and career stats.\n> Look at: Does it feel fair?\n🗣️ **Said:** The notes say the overall was rebuilt to come from your skills, plus trophies, honours, records and career stats. No name or date is given.\n👍 **Good:** One number, worked out in one place. Contracts, transfers, sponsors and the manager all read the same number.\n👎 **Bad:** Likely: trophies and records lift it, so two players with the same skills can show different overalls. Nobody has written down whether that feels fair.\n➡️ **First step:** Compare the overall of a season 1 player and a season 8 player with the same skills."
+  "content": "**V5 · Overall rating**  🟢 in the game\nFrom skills plus trophies, honours, records and career stats.\n> Look at: Does it feel fair?\n🗣️ **Said:** The notes say the overall was rebuilt to come from your skills, plus trophies, honours, records and career stats. No name or date is given.\n👍 **Good:** One number, worked out in one place. Contracts, transfers, sponsors and the manager all read the same number.\n👎 **Bad:** Likely: trophies and records lift it, so two players with the same skills can show different overalls. Nobody has written down whether that feels fair.\n➡️ **First step:** Compare the overall of a season 1 player and a season 8 player with the same skills.",
+  "image": "db0bbbcc5a4400a9d93c9e6076a9165185f78a46"
  },
  "item:V6": {
   "id": "1578019316710768671",
@@ -1699,7 +1713,8 @@
  },
  "item:V8": {
   "id": "1578019325942431786",
-  "content": "**V8 · Star Pass rewards**  🟡 half built\n100 levels, a big reward every 10th. The reward for each level is still to be decided.\n> Look at: Same as O37.\n🗣️ **Said:** Mikey's roadmap, item 5: \"decide what you get at each level and make the rewards.\" A 28 Nov plan adds story stops you play to win a reward. Not built.\n👍 **Good:** A reward can sit at any level from 1 to 100, set on an admin page. The reward catalogue and 3D reward models exist.\n👎 **Bad:** Most levels have no decided reward. The 28 Nov unlock plan wants the Star Pass to bring looks and moves, which is not agreed yet.\n➡️ **First step:** Fill in the every-10th-level rewards first on the Star Pass admin page. Do it together with O37."
+  "content": "**V8 · Star Pass rewards**  🟡 half built\n100 levels, a big reward every 10th. The reward for each level is still to be decided.\n> Look at: Same as O37.\n🗣️ **Said:** Mikey's roadmap, item 5: \"decide what you get at each level and make the rewards.\" A 28 Nov plan adds story stops you play to win a reward. Not built.\n👍 **Good:** A reward can sit at any level from 1 to 100, set on an admin page. The reward catalogue and 3D reward models exist.\n👎 **Bad:** Most levels have no decided reward. The 28 Nov unlock plan wants the Star Pass to bring looks and moves, which is not agreed yet.\n➡️ **First step:** Fill in the every-10th-level rewards first on the Star Pass admin page. Do it together with O37.",
+  "image": "19216dffad3182d7497e47cf5e2efc9c709ec26c"
  },
  "item:V9": {
   "id": "1578019329062993952",
@@ -1763,11 +1778,13 @@
  },
  "item:V24": {
   "id": "1578019392745115760",
-  "content": "**V24 · Achievements**  🟢 in the game\nChecked once each, in four tiers.\n> Look at: Same as O7.\n🗣️ **Said:** Mikey's roadmap, item 4: \"Achievements and records filled out.\" Their points are set in the XP Book. Some achievements were cut on 3 Nov 2026.\n👍 **Good:** Each one is checked once and kept for good. Four tiers and ten groups. The list was filled out on 11 Oct 2026.\n👎 **Bad:** The roadmap says the list should keep growing. Cut achievements still pay their old amount, which may confuse the points.\n➡️ **First step:** Read the full list in the XP Book once. Same check as O7."
+  "content": "**V24 · Achievements**  🟢 in the game\nChecked once each, in four tiers.\n> Look at: Same as O7.\n🗣️ **Said:** Mikey's roadmap, item 4: \"Achievements and records filled out.\" Their points are set in the XP Book. Some achievements were cut on 3 Nov 2026.\n👍 **Good:** Each one is checked once and kept for good. Four tiers and ten groups. The list was filled out on 11 Oct 2026.\n👎 **Bad:** The roadmap says the list should keep growing. Cut achievements still pay their old amount, which may confuse the points.\n➡️ **First step:** Read the full list in the XP Book once. Same check as O7.",
+  "image": "82cb1b29ce8a2262e8f22586b08fcfa831a5f57e"
  },
  "item:V25": {
   "id": "1578019397635932315",
-  "content": "**V25 · Records**  🟡 half built\nMeasured against real Premier League numbers only.\n> Look at: Records for lower leagues?\n🗣️ **Said:** The code note says the list is short and hand-picked, with more meant to be added. Nine Hall of Fame records from retired careers also exist.\n👍 **Good:** The numbers are real Premier League records, so beating one means something. Your best season is remembered across seasons.\n👎 **Bad:** A season below the Premier League counts for nothing. A player may spend four seasons with an empty Records page.\n➡️ **First step:** Decide if each league gets its own records, or if lower-league players see a different page."
+  "content": "**V25 · Records**  🟡 half built\nMeasured against real Premier League numbers only.\n> Look at: Records for lower leagues?\n🗣️ **Said:** The code note says the list is short and hand-picked, with more meant to be added. Nine Hall of Fame records from retired careers also exist.\n👍 **Good:** The numbers are real Premier League records, so beating one means something. Your best season is remembered across seasons.\n👎 **Bad:** A season below the Premier League counts for nothing. A player may spend four seasons with an empty Records page.\n➡️ **First step:** Decide if each league gets its own records, or if lower-league players see a different page.",
+  "image": "2a27e134ea03c053cd812d907b31efa9e8db90ed"
  },
  "item:V26": {
   "id": "1578019399150084300",
