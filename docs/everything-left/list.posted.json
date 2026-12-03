@@ -516,7 +516,8 @@
  },
  "item:M1": {
   "id": "1578018160559525928",
-  "content": "**M1 · Kick-off card, time of day and weather**  🟡 half built\nThe tunnel picture and kick-off time are in. Weather and pitch state are behind Leo's switch, so off.\n> Look at: Turn weather on?\n🗣️ **Said:** Leo, 22 Oct 2026: \"wind bends the ball, rain makes it skid faster\". Mikey's roadmap, 4 Oct: \"Today weather is only the look.\" Weather sits in Leo's update switch, off by default.\n👍 **Good:** The tunnel view with both crests is live. Weather is built and measured on its own test page, and switching it off leaves matches exactly as before.\n👎 **Bad:** Nobody outside admins has played with weather on. Wind and rain change every shot, so goal rates may move.\n➡️ **First step:** Turn on Leo's update on one phone, play 3 windy or wet matches, then say yes or no to weather."
+  "content": "**M1 · Kick-off card, time of day and weather**  🟡 half built\nThe tunnel picture and kick-off time are in. Weather and pitch state are behind Leo's switch, so off.\n> Look at: Turn weather on?\n🗣️ **Said:** Leo, 22 Oct 2026: \"wind bends the ball, rain makes it skid faster\". Mikey's roadmap, 4 Oct: \"Today weather is only the look.\" Weather sits in Leo's update switch, off by default.\n👍 **Good:** The tunnel view with both crests is live. Weather is built and measured on its own test page, and switching it off leaves matches exactly as before.\n👎 **Bad:** Nobody outside admins has played with weather on. Wind and rain change every shot, so goal rates may move.\n➡️ **First step:** Turn on Leo's update on one phone, play 3 windy or wet matches, then say yes or no to weather.",
+  "image": "5bcdc7859db78654fdd198dc80d7db174b3a35d5"
  },
  "item:M2": {
   "id": "1578018162161745921",
@@ -524,7 +525,8 @@
  },
  "item:M3": {
   "id": "1578018166867628059",
-  "content": "**M3 · Controls: phone and computer**  🟢 in the game\nPhone: drag back beside the ball, then tap where to hit it. Computer: W A S D or arrows, Shift to sprint. A side-by-side computer layout exists only on a test page.\n> Look at: Play both. Do we want the computer layout?\n🗣️ **Said:** Harry, 20 Oct 2026: \"WASD to move your player and Shift to sprint … a stamina bar, on PC and phone\". On the side-by-side page: \"a cool PC layout — try it for the game, as a test area first\".\n👍 **Good:** Keys only steer your run after a pass; let go and Auto run takes over after 0.6 s. The computer layout page plays the real match beside a full-pitch radar.\n👎 **Bad:** Shots and passes on a computer are still a mouse drag. The computer layout has only been a test page; nobody has ruled on it.\n➡️ **First step:** Play one match on a phone and one on a computer, then open the computer layout test page and decide."
+  "content": "**M3 · Controls: phone and computer**  🟢 in the game\nPhone: drag back beside the ball, then tap where to hit it. Computer: W A S D or arrows, Shift to sprint. A side-by-side computer layout exists only on a test page.\n> Look at: Play both. Do we want the computer layout?\n🗣️ **Said:** Harry, 20 Oct 2026: \"WASD to move your player and Shift to sprint … a stamina bar, on PC and phone\". On the side-by-side page: \"a cool PC layout — try it for the game, as a test area first\".\n👍 **Good:** Keys only steer your run after a pass; let go and Auto run takes over after 0.6 s. The computer layout page plays the real match beside a full-pitch radar.\n👎 **Bad:** Shots and passes on a computer are still a mouse drag. The computer layout has only been a test page; nobody has ruled on it.\n➡️ **First step:** Play one match on a phone and one on a computer, then open the computer layout test page and decide.",
+  "image": "77abb9b1343e2056d37ad805eb8748435362042c"
  },
  "item:M4": {
   "id": "1578018171829493845",
@@ -540,11 +542,13 @@
  },
  "item:M7": {
   "id": "1578018184676646913",
-  "content": "**M7 · Energy modes and tired kicks**  🟢 in the game\nLow, Medium, High. Energy drains and tired kicks are worse.\n> Look at: Is the choice clear to a player?\n🗣️ **Said:** Harry: \"the less energy you have, some sort of fatigue happens on your stats — less power at 19 energy compared to 80\". A full Premier League match costs 30 / 60 / 95 energy.\n👍 **Good:** High gives about 35% more chances, Low about 35% fewer (measured). Nothing is lost at 85 energy or above; the cut grows smoothly below that.\n👎 **Bad:** Likely: a new player cannot see that High costs three times Low until the bar is empty. Tired legs also raise the chance of being taken off.\n➡️ **First step:** Play one match on each mode and check the buttons tell you the cost before you press."
+  "content": "**M7 · Energy modes and tired kicks**  🟢 in the game\nLow, Medium, High. Energy drains and tired kicks are worse.\n> Look at: Is the choice clear to a player?\n🗣️ **Said:** Harry: \"the less energy you have, some sort of fatigue happens on your stats — less power at 19 energy compared to 80\". A full Premier League match costs 30 / 60 / 95 energy.\n👍 **Good:** High gives about 35% more chances, Low about 35% fewer (measured). Nothing is lost at 85 energy or above; the cut grows smoothly below that.\n👎 **Bad:** Likely: a new player cannot see that High costs three times Low until the bar is empty. Tired legs also raise the chance of being taken off.\n➡️ **First step:** Play one match on each mode and check the buttons tell you the cost before you press.",
+  "image": "fb1c9fa9d89f84d0dd52302620982002a0529867"
  },
  "item:M8": {
   "id": "1578018186861871227",
-  "content": "**M8 · Half-time**  🟢 in the game\nA pause where you can drink a can for energy.\n> Look at: Anything else to do at half-time?\n🗣️ **Said:** Mikey raised it in v0.6: there was no way to top up energy at half time. The fix: a Basic can at half time, now worth +65 energy.\n👍 **Good:** The can button sits beside the Second Half button, so the choice is in front of you.\n👎 **Bad:** Half-time is only the can. No team talk, no change of play style, no stats to read. Likely: +65 makes High mode nearly free.\n➡️ **First step:** Decide if half-time should stay a 2-second stop or become a real choice (talk, tactics, stats)."
+  "content": "**M8 · Half-time**  🟢 in the game\nA pause where you can drink a can for energy.\n> Look at: Anything else to do at half-time?\n🗣️ **Said:** Mikey raised it in v0.6: there was no way to top up energy at half time. The fix: a Basic can at half time, now worth +65 energy.\n👍 **Good:** The can button sits beside the Second Half button, so the choice is in front of you.\n👎 **Bad:** Half-time is only the can. No team talk, no change of play style, no stats to read. Likely: +65 makes High mode nearly free.\n➡️ **First step:** Decide if half-time should stay a 2-second stop or become a real choice (talk, tactics, stats).",
+  "image": "926c99c073a339fc61239f949f99cb1331c972e0"
  },
  "item:M9": {
   "id": "1578018193220440106",
@@ -564,11 +568,13 @@
  },
  "item:M13": {
   "id": "1578018208261079057",
-  "content": "**M13 · Other scores during your match**  🟢 in the game\nScores from other games pop up.\n> Look at: Same as O11.\n🗣️ **Said:** Harry: \"In a title race or relegation battle, other scores pop up mid-game, at the right minute, not after.\"\n👍 **Good:** The other games are known at kick-off, so the scores you see mid-match are exactly the ones the table records at full time.\n👎 **Bad:** The Live scores setting was moved to the bell on the League page. Likely: few players know it is there.\n➡️ **First step:** Review this with O11. In a tight title race, check a rival's goal pops up at the right minute."
+  "content": "**M13 · Other scores during your match**  🟢 in the game\nScores from other games pop up.\n> Look at: Same as O11.\n🗣️ **Said:** Harry: \"In a title race or relegation battle, other scores pop up mid-game, at the right minute, not after.\"\n👍 **Good:** The other games are known at kick-off, so the scores you see mid-match are exactly the ones the table records at full time.\n👎 **Bad:** The Live scores setting was moved to the bell on the League page. Likely: few players know it is there.\n➡️ **First step:** Review this with O11. In a tight title race, check a rival's goal pops up at the right minute.",
+  "image": "3e46910d3969a2e288c037461fe444d68c33b301"
  },
  "item:M14": {
   "id": "1578018213139185726",
-  "content": "**M14 · Running commentary screen**  🟢 in the game\nThe match as a stream of lines, cutting to the pitch when the ball reaches you.\n> Look at: Read a full match of lines for repeats.\n🗣️ **Said:** Nothing found in the notes. The patch notes record repeated commentary lines per match going from 8.3 to 0.1.\n👍 **Good:** Lines used lately are remembered across matches, so the same phrase rarely returns. Play jumps to your first chance if it is by 12'.\n👎 **Bad:** The repeat count is from a script. Nobody has signed off a full read of a match. Speed goes up to 8 times, which may hide dull stretches.\n➡️ **First step:** Read one whole match of lines at normal speed and mark every repeat or odd line."
+  "content": "**M14 · Running commentary screen**  🟢 in the game\nThe match as a stream of lines, cutting to the pitch when the ball reaches you.\n> Look at: Read a full match of lines for repeats.\n🗣️ **Said:** Nothing found in the notes. The patch notes record repeated commentary lines per match going from 8.3 to 0.1.\n👍 **Good:** Lines used lately are remembered across matches, so the same phrase rarely returns. Play jumps to your first chance if it is by 12'.\n👎 **Bad:** The repeat count is from a script. Nobody has signed off a full read of a match. Speed goes up to 8 times, which may hide dull stretches.\n➡️ **First step:** Read one whole match of lines at normal speed and mark every repeat or odd line.",
+  "image": "34509c47cb6adde29dfca30563c4538dcaf5bb69"
  },
  "item:M15": {
   "id": "1578018217463517349",
@@ -645,7 +651,8 @@
  },
  "item:M30": {
   "id": "1578018279643947019",
-  "content": "**M30 · The run after your pass**  🟢 in the game\nThe move plays on after you pass. Your team-mate shoots or gives it back. Stamina bar on your legs.\n> Look at: Play 10 and judge the camera.\n🗣️ **Said:** Harry, 14 Oct 2026: \"As soon as you pass the ball off, you should then get a joystick, and you can still continue moving in that play.\"\n👍 **Good:** Auto run takes you into space and onto a ball played back. The bar never refills past your match energy; sprinting costs 0.12 energy a second.\n👎 **Bad:** The joystick fix is marked \"Not seen live\" in the patch notes. The camera is on Harry's 28 Nov list of big issues.\n➡️ **First step:** Play 10 passes and watch the run each time. Judge the camera and if Auto run picks good space."
+  "content": "**M30 · The run after your pass**  🟢 in the game\nThe move plays on after you pass. Your team-mate shoots or gives it back. Stamina bar on your legs.\n> Look at: Play 10 and judge the camera.\n🗣️ **Said:** Harry, 14 Oct 2026: \"As soon as you pass the ball off, you should then get a joystick, and you can still continue moving in that play.\"\n👍 **Good:** Auto run takes you into space and onto a ball played back. The bar never refills past your match energy; sprinting costs 0.12 energy a second.\n👎 **Bad:** The joystick fix is marked \"Not seen live\" in the patch notes. The camera is on Harry's 28 Nov list of big issues.\n➡️ **First step:** Play 10 passes and watch the run each time. Judge the camera and if Auto run picks good space.",
+  "image": "b4c7c12ad9132f1719b2f50c73af61eb83c0324e"
  },
  "item:M31": {
   "id": "1578018285381750806",
@@ -689,11 +696,13 @@
  },
  "item:M41": {
   "id": "1578018327454949436",
-  "content": "**M41 · Aiming**  🟢 in the game\nThe drag to aim. The spread cone is drawn only in the test area.\n> Look at: Show the cone to players?\n🗣️ **Said:** Harry, 12 Oct 2026, on the shot spread cone: \"cone drawings: out of the game, kept in the test area only\". FACT-UI-010.\n👍 **Good:** The drag is the one control every chance shares. Every chance now has room to pull back.\n👎 **Bad:** Without the cone a player cannot see how much skill and tired legs widen his shot.\n➡️ **First step:** Look at the cone on a test page. Ask: would a new player aim better with it? If yes, reverse the 12 Oct call."
+  "content": "**M41 · Aiming**  🟢 in the game\nThe drag to aim. The spread cone is drawn only in the test area.\n> Look at: Show the cone to players?\n🗣️ **Said:** Harry, 12 Oct 2026, on the shot spread cone: \"cone drawings: out of the game, kept in the test area only\". FACT-UI-010.\n👍 **Good:** The drag is the one control every chance shares. Every chance now has room to pull back.\n👎 **Bad:** Without the cone a player cannot see how much skill and tired legs widen his shot.\n➡️ **First step:** Look at the cone on a test page. Ask: would a new player aim better with it? If yes, reverse the 12 Oct call.",
+  "image": "d448b4442b84d8130579f698056b9ae5c74948f8"
  },
  "item:M42": {
   "id": "1578018331594858537",
-  "content": "**M42 · Contact screen**  🟢 in the game\nWhere you hit the ball. A ball at your feet bobbles 35% of the time on close chances. A ball-in-the-air version is off.\n> Look at: Is the bobble fair?\n🗣️ **Said:** Mikey, 13 Oct 2026: \"if it does a bouncing ball, your chance should be a volley. If the ball is in the air, it should be a header\". The same note calls the bobble \"for no reason\".\n👍 **Good:** Only where you tap counts. Higher technique makes the ball move slower. Dead balls stay still.\n👎 **Bad:** The fix that removes the pointless bobble is behind a test switch, off by default. So the bobble is still live.\n➡️ **First step:** Play 10 close chances and count bobbles. Decide: keep, tie it to a bad pass, or remove."
+  "content": "**M42 · Contact screen**  🟢 in the game\nWhere you hit the ball. A ball at your feet bobbles 35% of the time on close chances. A ball-in-the-air version is off.\n> Look at: Is the bobble fair?\n🗣️ **Said:** Mikey, 13 Oct 2026: \"if it does a bouncing ball, your chance should be a volley. If the ball is in the air, it should be a header\". The same note calls the bobble \"for no reason\".\n👍 **Good:** Only where you tap counts. Higher technique makes the ball move slower. Dead balls stay still.\n👎 **Bad:** The fix that removes the pointless bobble is behind a test switch, off by default. So the bobble is still live.\n➡️ **First step:** Play 10 close chances and count bobbles. Decide: keep, tie it to a bad pass, or remove.",
+  "image": "531374b70dca2adb0a9dcb32d1ffe9aa3d6728bb"
  },
  "item:M43": {
   "id": "1578018335713534094",
@@ -725,7 +734,8 @@
  },
  "item:M50": {
   "id": "1578018370379579616",
-  "content": "**M50 · Pop-ups**  🟢 in the game\nA goal shows a scoreboard that rolls over. Everything else is a TV caption.\n> Look at: Final?\n🗣️ **Said:** Mikey, 27 Oct 2026: \"There is no toggle, there's no setting for it … that is the new base version of the pop-ups\". FACT-UI-017.\n👍 **Good:** One look, no setting. A goal shows the scorer and the assist on a scoreboard whose score rolls over.\n👎 **Bad:** No note shows Harry or Leo judging them on a phone. Likely fine.\n➡️ **First step:** Score a goal, miss one, get blocked. If each caption reads well, mark final."
+  "content": "**M50 · Pop-ups**  🟢 in the game\nA goal shows a scoreboard that rolls over. Everything else is a TV caption.\n> Look at: Final?\n🗣️ **Said:** Mikey, 27 Oct 2026: \"There is no toggle, there's no setting for it … that is the new base version of the pop-ups\". FACT-UI-017.\n👍 **Good:** One look, no setting. A goal shows the scorer and the assist on a scoreboard whose score rolls over.\n👎 **Bad:** No note shows Harry or Leo judging them on a phone. Likely fine.\n➡️ **First step:** Score a goal, miss one, get blocked. If each caption reads well, mark final.",
+  "image": "39a83b14118ddeccf77576e34971d452d1e55588"
  },
  "item:M51": {
   "id": "1578018371427901533",
@@ -741,7 +751,8 @@
  },
  "item:M54": {
   "id": "1578018381846679654",
-  "content": "**M54 · Extra time and the penalty shootout**  🟢 in the game\nPlayed live. A keeper who learns your habits is on a test page only.\n> Look at: Play a shootout.\n🗣️ **Said:** Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Leo's 22 Oct plan added a shootout keeper that reads your habits, test page only.\n👍 **Good:** A real shootout: kicks in turn, sudden death, early stop. A 99 side beats a 95 side in about two thirds of 200, never all.\n👎 **Bad:** The keeper who learns your habits is not in the game. Likely: aiming the same corner every time works.\n➡️ **First step:** Play a cup tie to penalties. Then try the habit keeper on its test page and decide."
+  "content": "**M54 · Extra time and the penalty shootout**  🟢 in the game\nPlayed live. A keeper who learns your habits is on a test page only.\n> Look at: Play a shootout.\n🗣️ **Said:** Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Leo's 22 Oct plan added a shootout keeper that reads your habits, test page only.\n👍 **Good:** A real shootout: kicks in turn, sudden death, early stop. A 99 side beats a 95 side in about two thirds of 200, never all.\n👎 **Bad:** The keeper who learns your habits is not in the game. Likely: aiming the same corner every time works.\n➡️ **First step:** Play a cup tie to penalties. Then try the habit keeper on its test page and decide.",
+  "image": "4a1e285fb17d454818af2dae74286beefce5c7ed"
  },
  "item:M55": {
   "id": "1578018385953030185",
@@ -749,7 +760,8 @@
  },
  "item:M56": {
   "id": "1578018389782306937",
-  "content": "**M56 · Match rating**  🟢 in the game\nYour mark out of 10 and man of the match.\n> Look at: Does a quiet game score fairly?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** A sub is rated on minutes played, pulled towards 6.5. The manager reads the same live rating as the scoresheet.\n👎 **Bad:** The mark starts at 6.0 and only a defeat pulls it down, by 0.3. So a quiet game can never score below 5.7.\n➡️ **First step:** Play a match and do nothing. See what mark you get, then decide if bad games should score lower."
+  "content": "**M56 · Match rating**  🟢 in the game\nYour mark out of 10 and man of the match.\n> Look at: Does a quiet game score fairly?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** A sub is rated on minutes played, pulled towards 6.5. The manager reads the same live rating as the scoresheet.\n👎 **Bad:** The mark starts at 6.0 and only a defeat pulls it down, by 0.3. So a quiet game can never score below 5.7.\n➡️ **First step:** Play a match and do nothing. See what mark you get, then decide if bad games should score lower.",
+  "image": "4e2718155a8dc41d82612fd312933af03146aeb5"
  },
  "item:M57": {
   "id": "1578018394236526725",
@@ -757,7 +769,8 @@
  },
  "item:M58": {
   "id": "1578018399299051552",
-  "content": "**M58 · Five-a-side**  🟡 half built\nTest page only. The last copy of the engine still to move over. Its test fails today (measured).\n> Look at: Port it or cut it.\n🗣️ **Said:** FACT-ENG-003: five-a-side is the last copy still to port. Harry, 20 Oct 2026: \"The five-a-side area is a cool PC layout\". The patch notes say two things in it are broken.\n👍 **Good:** It has scenarios, a full match with a live radar, and data. Harry liked how the ball moves across the pitch.\n👎 **Bad:** Its test fails today and is on the patch notes' list of known failures. It is the only screen breaking the one-engine rule.\n➡️ **First step:** Decide in one word: port or cut. If port, it becomes a job with a date."
+  "content": "**M58 · Five-a-side**  🟡 half built\nTest page only. The last copy of the engine still to move over. Its test fails today (measured).\n> Look at: Port it or cut it.\n🗣️ **Said:** FACT-ENG-003: five-a-side is the last copy still to port. Harry, 20 Oct 2026: \"The five-a-side area is a cool PC layout\". The patch notes say two things in it are broken.\n👍 **Good:** It has scenarios, a full match with a live radar, and data. Harry liked how the ball moves across the pitch.\n👎 **Bad:** Its test fails today and is on the patch notes' list of known failures. It is the only screen breaking the one-engine rule.\n➡️ **First step:** Decide in one word: port or cut. If port, it becomes a job with a date.",
+  "image": "1d269226e8a846828cb88660ee65d66b5682ccc0"
  },
  "item:M59": {
   "id": "1578018403321516083",
@@ -781,11 +794,13 @@
  },
  "item:M64": {
   "id": "1578018423944912988",
-  "content": "**M64 · Playstyle buttons in the match**  🟢 in the game\nThree buttons (Defensive, Balanced, Attacking) set how your side plays.\n> Look at: Do they change anything you can feel?\n🗣️ **Said:** Harry, 3 Oct 2026: \"make them floating icons above the energy and use higgs to make the icon.\" The three icons were made that way.\n👍 **Good:** Three clear icons: a blue shield, white arrows and a pink arrow into the goal. The shape of the other side reads your style.\n👎 **Bad:** Nobody has said they can feel the difference in a match. Likely: most players leave it on Balanced.\n➡️ **First step:** Play three matches against the same side, one on each style. Say what felt different."
+  "content": "**M64 · Playstyle buttons in the match**  🟢 in the game\nThree buttons (Defensive, Balanced, Attacking) set how your side plays.\n> Look at: Do they change anything you can feel?\n🗣️ **Said:** Harry, 3 Oct 2026: \"make them floating icons above the energy and use higgs to make the icon.\" The three icons were made that way.\n👍 **Good:** Three clear icons: a blue shield, white arrows and a pink arrow into the goal. The shape of the other side reads your style.\n👎 **Bad:** Nobody has said they can feel the difference in a match. Likely: most players leave it on Balanced.\n➡️ **First step:** Play three matches against the same side, one on each style. Say what felt different.",
+  "image": "be519403d59a79a3110eccb7570104c559391a01"
  },
  "item:M65": {
   "id": "1578018428986462291",
-  "content": "**M65 · Commentary speed and mute**  🟢 in the game\nSpeed up to 8x and a mute button, remembered between matches.\n> Look at: Is 8x too fast to follow?\n🗣️ **Said:** Harry, 5 Oct 2026: \"maybe we just make it even quicker, the top one\". A first-time playtest waited 4 to 9 seconds of ticker per chance. 8x was added that day.\n👍 **Good:** The speed and mute are remembered between matches. The patch notes record the step up to 8x.\n👎 **Bad:** Likely: at 8x the lines cannot be read, so the commentary is skipped, not followed.\n➡️ **First step:** Play one half at 4x and one at 8x. Say whether 8x should stay as the top speed."
+  "content": "**M65 · Commentary speed and mute**  🟢 in the game\nSpeed up to 8x and a mute button, remembered between matches.\n> Look at: Is 8x too fast to follow?\n🗣️ **Said:** Harry, 5 Oct 2026: \"maybe we just make it even quicker, the top one\". A first-time playtest waited 4 to 9 seconds of ticker per chance. 8x was added that day.\n👍 **Good:** The speed and mute are remembered between matches. The patch notes record the step up to 8x.\n👎 **Bad:** Likely: at 8x the lines cannot be read, so the commentary is skipped, not followed.\n➡️ **First step:** Play one half at 4x and one at 8x. Say whether 8x should stay as the top speed.",
+  "image": "188691466c855c7f033a2117a1d89f9b610d6f3b"
  },
  "item:M66": {
   "id": "1578018430915977298",
@@ -1140,7 +1155,8 @@
  },
  "item:Q4": {
   "id": "1578018776547598407",
-  "content": "**Q4 · Season awards**  🟡 half built\nGolden Boot, assists, Golden Glove, Player and Young Player of the Season, Team of the Season, and every league and cup winner. A 3D awards night exists behind Leo's switch.\n> Look at: Turn the 3D night on?\n🗣️ **Said:** Leo's plan for the 3D night: \"a smaller hall, the same system\" as the Golden Ball night. Mikey, 19 Oct 2026, added every league and cup winner to the awards page.\n👍 **Good:** The page works today with all awards and winners. The 3D night is built: a host, three nominees, the winner walks up, tap for the next award, Skip all.\n👎 **Bad:** The 3D night is off for all players behind Leo's switch. With it on, the end of season has a video, an awards night and the Golden Ball night in a row.\n➡️ **First step:** Turn the 3D night on and run a whole end of season. Judge the total length, not just this one screen."
+  "content": "**Q4 · Season awards**  🟡 half built\nGolden Boot, assists, Golden Glove, Player and Young Player of the Season, Team of the Season, and every league and cup winner. A 3D awards night exists behind Leo's switch.\n> Look at: Turn the 3D night on?\n🗣️ **Said:** Leo's plan for the 3D night: \"a smaller hall, the same system\" as the Golden Ball night. Mikey, 19 Oct 2026, added every league and cup winner to the awards page.\n👍 **Good:** The page works today with all awards and winners. The 3D night is built: a host, three nominees, the winner walks up, tap for the next award, Skip all.\n👎 **Bad:** The 3D night is off for all players behind Leo's switch. With it on, the end of season has a video, an awards night and the Golden Ball night in a row.\n➡️ **First step:** Turn the 3D night on and run a whole end of season. Judge the total length, not just this one screen.",
+  "image": "8a8d0ce0731ecb0bc62206173e960e326f696646"
  },
  "item:Q5": {
   "id": "1578018779391328257",
@@ -1148,15 +1164,18 @@
  },
  "item:Q6": {
   "id": "1578018781110865921",
-  "content": "**Q6 · Summer transfer window**  🟢 in the game\nLeague, then club, then talks. Your season gets a letter from S to D, and each club shows how keen it is. Not built on purpose: transfer requests, scouts, agents, loans, promises, moves abroad, club budgets. No January moves.\n> Look at: Which of the missing pieces do we want?\n🗣️ **Said:** 18 Oct 2026: \"the only way you should be able to transfer is from the summer window\". Mikey, 19 Oct 2026: \"it should just start with no club selected … it should say choose\".\n👍 **Good:** You pick a league and a club yourself, which the roadmap asked for. Your season letter limits how high you can jump. A club that walks away is gone until next summer.\n👎 **Bad:** England only. No club budgets, so the fee shown is for show. Transfer requests, scouts, agents, loans and promises were left out on purpose. The roadmap line is not ticked.\n➡️ **First step:** Rank the missing pieces from most to least wanted. Pick at most one to build before launch."
+  "content": "**Q6 · Summer transfer window**  🟢 in the game\nLeague, then club, then talks. Your season gets a letter from S to D, and each club shows how keen it is. Not built on purpose: transfer requests, scouts, agents, loans, promises, moves abroad, club budgets. No January moves.\n> Look at: Which of the missing pieces do we want?\n🗣️ **Said:** 18 Oct 2026: \"the only way you should be able to transfer is from the summer window\". Mikey, 19 Oct 2026: \"it should just start with no club selected … it should say choose\".\n👍 **Good:** You pick a league and a club yourself, which the roadmap asked for. Your season letter limits how high you can jump. A club that walks away is gone until next summer.\n👎 **Bad:** England only. No club budgets, so the fee shown is for show. Transfer requests, scouts, agents, loans and promises were left out on purpose. The roadmap line is not ticked.\n➡️ **First step:** Rank the missing pieces from most to least wanted. Pick at most one to build before launch.",
+  "image": "6bf84f2702b26866aa58eea5ccd7940aeeed2e34"
  },
  "item:Q7": {
   "id": "1578018782444519586",
-  "content": "**Q7 · Wage talks**  🟢 in the game\nTalks in weekly wages. A club that walks away is off the list until next summer.\n> Look at: Fair and fun?\n🗣️ **Said:** Roadmap, Mikey, 4 Oct 2026: \"the contract negotiation card game (higher or lower) can be worked on.\" Mikey's playtest on 19 Oct 2026 fixed a wrong asking figure.\n👍 **Good:** It is the same talks screen everywhere, so one fix helps wages and sponsors. An insulted club makes one last offer with no haggling (Leo, 5 Oct 2026).\n👎 **Bad:** The roadmap says it still needs work and nobody has said it is fun yet. You do not see the wage in the club list, only in the talks.\n➡️ **First step:** Do three talks in a row: ask low, ask fair, ask silly. Note if the club's answers feel fair each time."
+  "content": "**Q7 · Wage talks**  🟢 in the game\nTalks in weekly wages. A club that walks away is off the list until next summer.\n> Look at: Fair and fun?\n🗣️ **Said:** Roadmap, Mikey, 4 Oct 2026: \"the contract negotiation card game (higher or lower) can be worked on.\" Mikey's playtest on 19 Oct 2026 fixed a wrong asking figure.\n👍 **Good:** It is the same talks screen everywhere, so one fix helps wages and sponsors. An insulted club makes one last offer with no haggling (Leo, 5 Oct 2026).\n👎 **Bad:** The roadmap says it still needs work and nobody has said it is fun yet. You do not see the wage in the club list, only in the talks.\n➡️ **First step:** Do three talks in a row: ask low, ask fair, ask silly. Note if the club's answers feel fair each time.",
+  "image": "b279cd0df20572f6eea4b65a4899c4aa5e0708ef"
  },
  "item:Q8": {
   "id": "1578018783568728066",
-  "content": "**Q8 · Signing scene for a transfer**  🟢 in the game\nThe 3D signing again at your new club.\n> Look at: Different enough from the first one?\n🗣️ **Said:** The signing scene is decided as 3D with no switch (FACT-UI-011). Mikey, 19 Oct 2026, hit a crash on an older save; a drawn version now takes over if 3D fails.\n👍 **Good:** Safe: if the 3D scene breaks, the drawn one shows. It is the same scene players already know from their first signing.\n👎 **Bad:** The manager's right name at your new club is one of Leo's bug fixes, still off. Likely: it looks the same as your first signing, so it may feel repeated.\n➡️ **First step:** Sign for a new club and compare it side by side with the first signing. List two things that should differ."
+  "content": "**Q8 · Signing scene for a transfer**  🟢 in the game\nThe 3D signing again at your new club.\n> Look at: Different enough from the first one?\n🗣️ **Said:** The signing scene is decided as 3D with no switch (FACT-UI-011). Mikey, 19 Oct 2026, hit a crash on an older save; a drawn version now takes over if 3D fails.\n👍 **Good:** Safe: if the 3D scene breaks, the drawn one shows. It is the same scene players already know from their first signing.\n👎 **Bad:** The manager's right name at your new club is one of Leo's bug fixes, still off. Likely: it looks the same as your first signing, so it may feel repeated.\n➡️ **First step:** Sign for a new club and compare it side by side with the first signing. List two things that should differ.",
+  "image": "976359e8bac60935018e09ba8a41105f79b94fb0"
  },
  "item:Q9": {
   "id": "1578018788098703414",

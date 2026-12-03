@@ -1398,7 +1398,8 @@
      "said": "Leo, 22 Oct 2026: \"wind bends the ball, rain makes it skid faster\". Mikey's roadmap, 4 Oct: \"Today weather is only the look.\" Weather sits in Leo's update switch, off by default.",
      "good": "The tunnel view with both crests is live. Weather is built and measured on its own test page, and switching it off leaves matches exactly as before.",
      "bad": "Nobody outside admins has played with weather on. Wind and rain change every shot, so goal rates may move.",
-     "first": "Turn on Leo's update on one phone, play 3 windy or wet matches, then say yes or no to weather."
+     "first": "Turn on Leo's update on one phone, play 3 windy or wet matches, then say yes or no to weather.",
+     "image": "shots/L1.jpg"
     },
     {
      "name": "First-match coaching lines",
@@ -1422,7 +1423,8 @@
      "said": "Harry, 20 Oct 2026: \"WASD to move your player and Shift to sprint … a stamina bar, on PC and phone\". On the side-by-side page: \"a cool PC layout — try it for the game, as a test area first\".",
      "good": "Keys only steer your run after a pass; let go and Auto run takes over after 0.6 s. The computer layout page plays the real match beside a full-pitch radar.",
      "bad": "Shots and passes on a computer are still a mouse drag. The computer layout has only been a test page; nobody has ruled on it.",
-     "first": "Play one match on a phone and one on a computer, then open the computer layout test page and decide."
+     "first": "Play one match on a phone and one on a computer, then open the computer layout test page and decide.",
+     "image": "shots/L3.jpg"
     },
     {
      "name": "The hidden ninety minutes",
@@ -1470,7 +1472,8 @@
      "said": "Harry: \"the less energy you have, some sort of fatigue happens on your stats — less power at 19 energy compared to 80\". A full Premier League match costs 30 / 60 / 95 energy.",
      "good": "High gives about 35% more chances, Low about 35% fewer (measured). Nothing is lost at 85 energy or above; the cut grows smoothly below that.",
      "bad": "Likely: a new player cannot see that High costs three times Low until the bar is empty. Tired legs also raise the chance of being taken off.",
-     "first": "Play one match on each mode and check the buttons tell you the cost before you press."
+     "first": "Play one match on each mode and check the buttons tell you the cost before you press.",
+     "image": "shots/L7.jpg"
     },
     {
      "name": "Half-time",
@@ -1482,7 +1485,8 @@
      "said": "Mikey raised it in v0.6: there was no way to top up energy at half time. The fix: a Basic can at half time, now worth +65 energy.",
      "good": "The can button sits beside the Second Half button, so the choice is in front of you.",
      "bad": "Half-time is only the can. No team talk, no change of play style, no stats to read. Likely: +65 makes High mode nearly free.",
-     "first": "Decide if half-time should stay a 2-second stop or become a real choice (talk, tactics, stats)."
+     "first": "Decide if half-time should stay a 2-second stop or become a real choice (talk, tactics, stats).",
+     "image": "shots/L8.jpg"
     },
     {
      "name": "Substitutions",
@@ -1542,7 +1546,8 @@
      "said": "Harry: \"In a title race or relegation battle, other scores pop up mid-game, at the right minute, not after.\"",
      "good": "The other games are known at kick-off, so the scores you see mid-match are exactly the ones the table records at full time.",
      "bad": "The Live scores setting was moved to the bell on the League page. Likely: few players know it is there.",
-     "first": "Review this with O11. In a tight title race, check a rival's goal pops up at the right minute."
+     "first": "Review this with O11. In a tight title race, check a rival's goal pops up at the right minute.",
+     "image": "shots/L13.jpg"
     },
     {
      "name": "Running commentary screen",
@@ -1554,7 +1559,8 @@
      "said": "Nothing found in the notes. The patch notes record repeated commentary lines per match going from 8.3 to 0.1.",
      "good": "Lines used lately are remembered across matches, so the same phrase rarely returns. Play jumps to your first chance if it is by 12'.",
      "bad": "The repeat count is from a script. Nobody has signed off a full read of a match. Speed goes up to 8 times, which may hide dull stretches.",
-     "first": "Read one whole match of lines at normal speed and mark every repeat or odd line."
+     "first": "Read one whole match of lines at normal speed and mark every repeat or odd line.",
+     "image": "shots/L14.jpg"
     },
     {
      "name": "Chance: one-on-one",
@@ -1759,7 +1765,8 @@
      "said": "Harry, 14 Oct 2026: \"As soon as you pass the ball off, you should then get a joystick, and you can still continue moving in that play.\"",
      "good": "Auto run takes you into space and onto a ball played back. The bar never refills past your match energy; sprinting costs 0.12 energy a second.",
      "bad": "The joystick fix is marked \"Not seen live\" in the patch notes. The camera is on Harry's 28 Nov list of big issues.",
-     "first": "Play 10 passes and watch the run each time. Judge the camera and if Auto run picks good space."
+     "first": "Play 10 passes and watch the run each time. Judge the camera and if Auto run picks good space.",
+     "image": "shots/L30.jpg"
     },
     {
      "name": "Live chances",
@@ -1891,7 +1898,8 @@
      "said": "Harry, 12 Oct 2026, on the shot spread cone: \"cone drawings: out of the game, kept in the test area only\". FACT-UI-010.",
      "good": "The drag is the one control every chance shares. Every chance now has room to pull back.",
      "bad": "Without the cone a player cannot see how much skill and tired legs widen his shot.",
-     "first": "Look at the cone on a test page. Ask: would a new player aim better with it? If yes, reverse the 12 Oct call."
+     "first": "Look at the cone on a test page. Ask: would a new player aim better with it? If yes, reverse the 12 Oct call.",
+     "image": "shots/L40.jpg"
     },
     {
      "name": "Contact screen",
@@ -1903,7 +1911,8 @@
      "said": "Mikey, 13 Oct 2026: \"if it does a bouncing ball, your chance should be a volley. If the ball is in the air, it should be a header\". The same note calls the bobble \"for no reason\".",
      "good": "Only where you tap counts. Higher technique makes the ball move slower. Dead balls stay still.",
      "bad": "The fix that removes the pointless bobble is behind a test switch, off by default. So the bobble is still live.",
-     "first": "Play 10 close chances and count bobbles. Decide: keep, tie it to a bad pass, or remove."
+     "first": "Play 10 close chances and count bobbles. Decide: keep, tie it to a bad pass, or remove.",
+     "image": "shots/L41.jpg"
     },
     {
      "name": "Outcome names",
@@ -1999,7 +2008,8 @@
      "said": "Mikey, 27 Oct 2026: \"There is no toggle, there's no setting for it … that is the new base version of the pop-ups\". FACT-UI-017.",
      "good": "One look, no setting. A goal shows the scorer and the assist on a scoreboard whose score rolls over.",
      "bad": "No note shows Harry or Leo judging them on a phone. Likely fine.",
-     "first": "Score a goal, miss one, get blocked. If each caption reads well, mark final."
+     "first": "Score a goal, miss one, get blocked. If each caption reads well, mark final.",
+     "image": "shots/L49.jpg"
     },
     {
      "name": "Voice calls and big moments",
@@ -2047,7 +2057,8 @@
      "said": "Harry: \"you are to watch your team and the other team take the penalties as if it were you taking it\". Leo's 22 Oct plan added a shootout keeper that reads your habits, test page only.",
      "good": "A real shootout: kicks in turn, sudden death, early stop. A 99 side beats a 95 side in about two thirds of 200, never all.",
      "bad": "The keeper who learns your habits is not in the game. Likely: aiming the same corner every time works.",
-     "first": "Play a cup tie to penalties. Then try the habit keeper on its test page and decide."
+     "first": "Play a cup tie to penalties. Then try the habit keeper on its test page and decide.",
+     "image": "shots/L53.jpg"
     },
     {
      "name": "Two-legged ties",
@@ -2071,7 +2082,8 @@
      "said": "Nothing found in the notes.",
      "good": "A sub is rated on minutes played, pulled towards 6.5. The manager reads the same live rating as the scoresheet.",
      "bad": "The mark starts at 6.0 and only a defeat pulls it down, by 0.3. So a quiet game can never score below 5.7.",
-     "first": "Play a match and do nothing. See what mark you get, then decide if bad games should score lower."
+     "first": "Play a match and do nothing. See what mark you get, then decide if bad games should score lower.",
+     "image": "shots/L55.jpg"
     },
     {
      "name": "Goal recordings",
@@ -2095,7 +2107,8 @@
      "said": "FACT-ENG-003: five-a-side is the last copy still to port. Harry, 20 Oct 2026: \"The five-a-side area is a cool PC layout\". The patch notes say two things in it are broken.",
      "good": "It has scenarios, a full match with a live radar, and data. Harry liked how the ball moves across the pitch.",
      "bad": "Its test fails today and is on the patch notes' list of known failures. It is the only screen breaking the one-engine rule.",
-     "first": "Decide in one word: port or cut. If port, it becomes a job with a date."
+     "first": "Decide in one word: port or cut. If port, it becomes a job with a date.",
+     "image": "shots/L57.jpg"
     },
     {
      "name": "Casino Goalie Mode",
@@ -2167,7 +2180,8 @@
      "said": "Harry, 3 Oct 2026: \"make them floating icons above the energy and use higgs to make the icon.\" The three icons were made that way.",
      "good": "Three clear icons: a blue shield, white arrows and a pink arrow into the goal. The shape of the other side reads your style.",
      "bad": "Nobody has said they can feel the difference in a match. Likely: most players leave it on Balanced.",
-     "first": "Play three matches against the same side, one on each style. Say what felt different."
+     "first": "Play three matches against the same side, one on each style. Say what felt different.",
+     "image": "shots/Z3.jpg"
     },
     {
      "name": "Commentary speed and mute",
@@ -2179,7 +2193,8 @@
      "said": "Harry, 5 Oct 2026: \"maybe we just make it even quicker, the top one\". A first-time playtest waited 4 to 9 seconds of ticker per chance. 8x was added that day.",
      "good": "The speed and mute are remembered between matches. The patch notes record the step up to 8x.",
      "bad": "Likely: at 8x the lines cannot be read, so the commentary is skipped, not followed.",
-     "first": "Play one half at 4x and one at 8x. Say whether 8x should stay as the top speed."
+     "first": "Play one half at 4x and one at 8x. Say whether 8x should stay as the top speed.",
+     "image": "shots/Z4.jpg"
     },
     {
      "name": "Match feel",
@@ -3162,7 +3177,8 @@
      "said": "Leo's plan for the 3D night: \"a smaller hall, the same system\" as the Golden Ball night. Mikey, 19 Oct 2026, added every league and cup winner to the awards page.",
      "good": "The page works today with all awards and winners. The 3D night is built: a host, three nominees, the winner walks up, tap for the next award, Skip all.",
      "bad": "The 3D night is off for all players behind Leo's switch. With it on, the end of season has a video, an awards night and the Golden Ball night in a row.",
-     "first": "Turn the 3D night on and run a whole end of season. Judge the total length, not just this one screen."
+     "first": "Turn the 3D night on and run a whole end of season. Judge the total length, not just this one screen.",
+     "image": "shots/P4.jpg"
     },
     {
      "name": "Awards: the full list",
@@ -3186,7 +3202,8 @@
      "said": "18 Oct 2026: \"the only way you should be able to transfer is from the summer window\". Mikey, 19 Oct 2026: \"it should just start with no club selected … it should say choose\".",
      "good": "You pick a league and a club yourself, which the roadmap asked for. Your season letter limits how high you can jump. A club that walks away is gone until next summer.",
      "bad": "England only. No club budgets, so the fee shown is for show. Transfer requests, scouts, agents, loans and promises were left out on purpose. The roadmap line is not ticked.",
-     "first": "Rank the missing pieces from most to least wanted. Pick at most one to build before launch."
+     "first": "Rank the missing pieces from most to least wanted. Pick at most one to build before launch.",
+     "image": "shots/P5.jpg"
     },
     {
      "name": "Wage talks",
@@ -3198,7 +3215,8 @@
      "said": "Roadmap, Mikey, 4 Oct 2026: \"the contract negotiation card game (higher or lower) can be worked on.\" Mikey's playtest on 19 Oct 2026 fixed a wrong asking figure.",
      "good": "It is the same talks screen everywhere, so one fix helps wages and sponsors. An insulted club makes one last offer with no haggling (Leo, 5 Oct 2026).",
      "bad": "The roadmap says it still needs work and nobody has said it is fun yet. You do not see the wage in the club list, only in the talks.",
-     "first": "Do three talks in a row: ask low, ask fair, ask silly. Note if the club's answers feel fair each time."
+     "first": "Do three talks in a row: ask low, ask fair, ask silly. Note if the club's answers feel fair each time.",
+     "image": "shots/P6.jpg"
     },
     {
      "name": "Signing scene for a transfer",
@@ -3210,7 +3228,8 @@
      "said": "The signing scene is decided as 3D with no switch (FACT-UI-011). Mikey, 19 Oct 2026, hit a crash on an older save; a drawn version now takes over if 3D fails.",
      "good": "Safe: if the 3D scene breaks, the drawn one shows. It is the same scene players already know from their first signing.",
      "bad": "The manager's right name at your new club is one of Leo's bug fixes, still off. Likely: it looks the same as your first signing, so it may feel repeated.",
-     "first": "Sign for a new club and compare it side by side with the first signing. List two things that should differ."
+     "first": "Sign for a new club and compare it side by side with the first signing. List two things that should differ.",
+     "image": "shots/P7.jpg"
     },
     {
      "name": "Forced move after relegation",
