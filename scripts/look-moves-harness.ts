@@ -2,7 +2,7 @@
 /**
  * THE LIGHT PAGE for scripts/look-moves.mjs: one 3D area alone (no Next.js), for the before/after stills of
  * an area moving onto the house look (docs/plans/LOOK_FOUNDATION.md, "Moving the areas").
- *   ?area=crossbar | farewell | ovation | gym | compound
+ *   ?area=crossbar | farewell | ovation | gym | compound | drills (&drill=free-roam | two-touch | pace …)
  *   ?cam=x,y,z,tx,ty,tz   the camera is put there for every frame (a wide view of the same moment)
  *   ?t=<s>                the area's own moment (farewell, ovation: their debugSeek)
  *   window.__drawn        what the last frame of the real scene cost: draw calls and triangles
@@ -52,6 +52,17 @@ async function main() {
     const h = await createOvationScene(host, { you: YOU as any, ours: { shirt: "#d62828", trim: "#ffffff" }, rivals: { shirt: "#111111", trim: "#d4a017" }, plan, seed: 5 });
     h.debugSeek(t);
     step((s) => h.debugSeek(t || s));
+  } else if (area === "drills") {
+    const { drillById } = await import("@/lib/star/play3d/drills");
+    const { createPlay3DScene } = await import("@/lib/star/play3d/scene");
+    const sk = { overall: 70, pace: 70, power: 70, technique: 70 };
+    const mates = ["Jack", "Leon", "Kai", "Theo"].map((name, i) => ({ id: `m${i}`, name, skills: sk, position: ["CM", "LB", "RB", "ST"][i] }));
+    const session = drillById(q.get("drill") ?? "free-roam")!.start!({ seed: 7, you: { id: "you", name: "Sam", skills: sk }, mates, squad: mates });
+    const people: Record<string, any> = {};
+    for (const p of session.world.players) people[p.id] = { skin: "#c68642", hair: "#2b1b10", hairStyle: p.keeper ? "buzz" : "short" };
+    const c = await createPlay3DScene(host, session.world, { kit: { shirt: "#d62828", trim: "#ffffff" }, people }, { camera: session.camera, practice: session.frame });
+    let at = 0;
+    step((s) => { while (at < s) { c.step(1 / 30, false); at += 1 / 30; } c.step(0, true); });
   } else if (area === "gym" || area === "compound") {
     const { startWorld3d } = await import("@/lib/star/world3d/testScene");
     await startWorld3d(host, { onCard: () => {} }, { place: area, kit: { shirt: "#d62828", trim: "#ffffff" }, number: 9, mates: [{ id: "m1", name: "Jack", number: 4 }, { id: "m2", name: "Leon", number: 7 }, { id: "m3", name: "Kai", number: 11 }] });

@@ -251,24 +251,9 @@ export async function createTrainingScene(container: HTMLElement, data: Training
   // ── Past the pitch: the HOUSE SCENERY (the sky, the garden's trees, a clipped hedge, rolling far fields) and
   // the HOUSE GROUND (worn goalmouth and spot, a worn walk round to the ball bag, grime at the hedge's foot) ──
   {
-    const { houseScenery, rowSpots, clumpSpots } = await import("../houseLook/scenery");
-    const scn = houseScenery(THREE, scene, { area: "crossbar", tier: area.tier, look, sun, mats, shadowMap: sun.castShadow, seed: 11 });
-    scn.sky();
-    // the hedge behind the goal, where the old dark box was (14 m back), and low ones down the sides
-    { const h = scn.hedge(120, 3.2, 1.4); h.position.set(0, 1.6, -14); }
-    for (const sx of [-1, 1]) { const h = scn.hedge(44, 1.6, 1.0); h.position.set(sx * 46, 0.8, 8); h.rotation.y = Math.PI / 2; }
-    // the tree line over the hedge (where the old eighteen stood), clumps on the corners, a far line
-    scn.trees([
-      ...rowSpots(31, -56, -18, 56, -18.5, 6.5, { jitter: 1.6, kinds: ["oak", "lime", "chestnut", "lime", "poplar"] }),
-      ...clumpSpots(37, -40, -24, 4, 6, "pine"), ...clumpSpots(41, 44, -25, 4, 6, "lime"),
-      ...rowSpots(43, -60, 30, -58, -6, 8, { jitter: 1.4, kinds: ["oak", "chestnut"] }), ...rowSpots(47, 60, 30, 58, -6, 8, { jitter: 1.4, kinds: ["lime", "oak"] }),
-    ], { seed: 11 });
-    scn.trees(rowSpots(53, -90, -46, 90, -48, 9, { jitter: 3, kinds: ["oak", "lime", "poplar", "pine"] }), { far: true, seed: 13 });
-    scn.backdrop({ kind: "country", inner: 70, width: 110, centre: [0, 10] });
-    scn.tuftsAlong([[-44, -13.1], [44, -13.1]], { n: 160, spread: 0.6, side: 1, seed: 3 });
-    scn.tufts({ n: 220, box: [-44, 44, -12.6, 60], skip: (x, z) => Math.abs(x) < 46 && z > -6 && z < 42, seed: 7 });
-    const { houseGround } = await import("../houseLook/ground");
-    const gd = houseGround(THREE, scene, { area: "crossbar", tier: area.tier, mats });
+    // (the hedges, trees, sky and far fields are shared with the 3D drills: houseLook/areaGround.ts)
+    const { trainingPitchSurrounds } = await import("../houseLook/areaGround");
+    const { gd } = await trainingPitchSurrounds(THREE, scene, { area: "crossbar", tier: area.tier, look, sun, mats, side: { x: 46, z0: -14, z1: 30, h: 1.6 } });
     // the goalmouth worn to earth, the shooting spot and the penalty spot
     gd.mark("scuff", 0, 1.3, 4.2, { stretch: 0.55, opacity: 0.8 });
     gd.mark("scuff", 0, 3.4, 2.6, { stretch: 0.8, opacity: 0.45, turn: 1 });
@@ -280,8 +265,6 @@ export async function createTrainingScene(container: HTMLElement, data: Training
     // the cones' lines worn by every drill
     gd.path([[-11.6, 22], [-2.4, 22.2]], { kind: "worn", width: 0.6, opacity: 0.4 });
     gd.path([[13, 7.5], [13.1, 17.5]], { kind: "worn", width: 0.6, opacity: 0.4 });
-    // a darker band at the hedge's foot
-    gd.grime([[-60, -13.28], [60, -13.28]], { side: 1, groundOnly: true, ground: 0.6, opacity: 0.5 });
     gd.done();
   }
 

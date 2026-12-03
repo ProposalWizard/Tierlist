@@ -170,3 +170,40 @@ function finish(gd: ReturnType<typeof houseGround>, extra: any): GroundNote {
   const n = gd.stats();
   return extra ? { ...n, draws: n.draws + 1, triangles: n.triangles + 2 } : n;
 }
+
+/**
+ * A training pitch's surroundings (the crossbar challenge, the 3D drills): the house sky, a clipped hedge
+ * 14 m behind the goal line and lower ones down the sides, the garden's trees over them, rolling far fields,
+ * tufts at the hedges' foot, and a dark band of grime there. Returns the ground kit, still open, so the area
+ * adds its own wear (goalmouth, spots, walks) and calls `done()`. Pitch metres: the goal line is z = 0, x
+ * across, z out into the pitch.
+ */
+export async function trainingPitchSurrounds(T: any, scene: any, e: Omit<Env, "scn"> & {
+  area: string; look: import("./baseline").ResolvedLook; sun: any;
+  /** The side hedges: x either side, from z0 to z1, and how tall. */
+  side: { x: number; z0: number; z1: number; h: number };
+  seed?: number;
+}) {
+  const { houseScenery: scenery, rowSpots, clumpSpots } = await import("./scenery");
+  const scn = scenery(T, scene, { area: e.area, tier: e.tier, look: e.look, sun: e.sun, mats: e.mats, shadowMap: e.sun.castShadow, seed: e.seed ?? 11 });
+  scn.sky();
+  const { x: sx, z0, z1, h: sh } = e.side, back = sx + 14;
+  // the hedge behind the goal (where the old dark box was) and the side hedges
+  { const h = scn.hedge(back * 2 + 4, 3.2, 1.4); h.position.set(0, 1.6, -14); }
+  for (const s of [-1, 1]) { const h = scn.hedge(z1 - z0, sh, 1.0); h.position.set(s * sx, sh / 2, (z0 + z1) / 2); h.rotation.y = Math.PI / 2; }
+  // the tree line over the back hedge, clumps on its corners, a row down each side, a far line in the haze
+  scn.trees([
+    ...rowSpots(31, -back, -18, back, -18.5, 6.5, { jitter: 1.6, kinds: ["oak", "lime", "chestnut", "lime", "poplar"] }),
+    ...clumpSpots(37, -sx + 4, -24, 4, 6, "pine"), ...clumpSpots(41, sx - 2, -25, 4, 6, "lime"),
+    ...rowSpots(43, -sx - 14, z1 - 8, -sx - 12, -6, 8, { jitter: 1.4, kinds: ["oak", "chestnut"] }),
+    ...rowSpots(47, sx + 14, z1 - 8, sx + 12, -6, 8, { jitter: 1.4, kinds: ["lime", "oak"] }),
+  ], { seed: e.seed ?? 11 });
+  scn.trees(rowSpots(53, -back - 30, -46, back + 30, -48, 9, { jitter: 3, kinds: ["oak", "lime", "poplar", "pine"] }), { far: true, seed: (e.seed ?? 11) + 2 });
+  scn.backdrop({ kind: "country", inner: Math.max(70, z1 + 20), width: 110, centre: [0, z1 / 2] });
+  // rough grass at the hedges' foot (the pitch side), and a dark band there
+  scn.tuftsAlong([[-sx + 1, -13.1], [sx - 1, -13.1]], { n: 160, spread: 0.6, side: -1, seed: 3 });
+  for (const s of [-1, 1]) scn.tuftsAlong([[s * (sx - 0.7), z0 + 1], [s * (sx - 0.7), z1 - 1]], { n: 90, spread: 0.5, side: s > 0 ? -1 : 1, seed: 4 + s });
+  const gd = houseGround(T, scene, { area: e.area, tier: e.tier, mats: e.mats });
+  gd.grime([[-back, -13.28], [back, -13.28]], { side: -1, groundOnly: true, ground: 0.6, opacity: 0.5 });
+  return { scn, gd };
+}

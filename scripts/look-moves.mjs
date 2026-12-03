@@ -27,6 +27,9 @@ const SHOTS = [
   ["farewell-wide", "/star-life-dev?area=farewell&t=4&cam=0,2.2,9,0,3,-30", 1],
   ["ovation", "/star-life-dev?area=ovation&t=6", 1],
   ["ovation-wide", "/star-life-dev?area=ovation&t=6&cam=6,2,10,-4,4,-30", 1],
+  ["drills", "/star-life-dev?area=drills&drill=free-roam", 1],
+  ["drills-wide", "/star-life-dev?area=drills&drill=free-roam&cam=22,3,40,-6,2,-10", 1],
+  ["drills-two-touch", "/star-life-dev?area=drills&drill=two-touch", 1],
   ["gym", "/star-life-dev?area=gym", 3],
   ["compound", "/star-life-dev?area=compound", 3],
 ];
