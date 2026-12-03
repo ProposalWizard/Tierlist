@@ -31,7 +31,7 @@ export interface KartController { steer: (v: number) => void; start: () => void;
  * hips low in the seat, legs out to the pedals either side of the steering column, hands on the rim above
  * and outside the knees. Read with ?kseat=hx,hy,hz,lean,fx,fy,fz,ax,ay,az on the test page to try others.
  */
-export const KART_SEAT: KartSeat = { hips: [0, 0.3, -0.34], lean: 20, feet: [0.17, 0.27, 0.42], hands: [0.15, 0.7, 0.02] };
+export const KART_SEAT: KartSeat = { hips: [0, 0.3, -0.34], lean: 20, feet: [0.17, 0.28, 0.36], hands: [0.15, 0.7, 0.02] };
 /** The steering wheel's middle (the rim is 14 cm out from it), between the hands. */
 const WHEEL: [number, number, number] = [0, 0.69, 0.05];
 /** Karts farther than this from the camera draw the coarse body (m). */
@@ -164,7 +164,9 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
   // ── the karts: a low chassis, bumpers, the engine, four wheels, the driver in his helmet ──
   const seat = seatFromUrl();
   let crew: KartCrew | null = null;
-  try { crew = await loadKartCrew(THREE, R.karts.map((k) => k.d), { outline: prof.outlines ? 0.006 : 0 }); } catch (e) { console.warn("karting: the drivers did not load, box figures drive", e); }
+  // ?kdriver=box (test stills only): the old box figures, for a before picture
+  const boxOnly = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("kdriver") === "box";
+  if (!boxOnly) try { crew = await loadKartCrew(THREE, R.karts.map((k) => k.d), { outline: prof.outlines ? 0.006 : 0 }); } catch (e) { console.warn("karting: the drivers did not load, box figures drive", e); }
   const karts = R.karts.map((k) => {
     const g = new THREE.Group();
     const KP = painter(THREE, mergeGeometries);
@@ -182,7 +184,11 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     for (const s of [-1, 1]) KP.box(0.05, 0.16, 0.36, "#16181c", s * 0.24, 0.27, hz + 0.02);
     // the steering column from the floor up to the wheel, between his knees; the wheel faces him
     KP.cyl(0.018, 0.018, 0.66, "#3a3d44", 0, (WHEEL[1] + 0.2) / 2, (WHEEL[2] + 0.5) / 2, -Math.atan2(0.5 - WHEEL[2], WHEEL[1] - 0.2), 0, 0, 6);
-    KP.cyl(0.14, 0.14, 0.03, "#16181c", WHEEL[0], WHEEL[1], WHEEL[2], -Math.atan2(0.5 - WHEEL[2], WHEEL[1] - 0.2), 0, 0, 14);
+    // a rim, a hub and a bar across (a solid disc caught the sky at a slant and drew as a pale plate)
+    const wt = -Math.atan2(0.5 - WHEEL[2], WHEEL[1] - 0.2);
+    KP.ring(0.135, 0.016, "#16181c", WHEEL[0], WHEEL[1], WHEEL[2], wt - Math.PI / 2);
+    KP.cyl(0.035, 0.035, 0.04, "#2a2d33", WHEEL[0], WHEEL[1], WHEEL[2], wt, 0, 0, 10);
+    KP.box(0.26, 0.012, 0.03, "#16181c", WHEEL[0], WHEEL[1], WHEEL[2], wt);
     // the pedals
     for (const s of [-1, 1]) KP.box(0.08, 0.14, 0.02, "#8d949b", s * seat.feet[0], seat.feet[1] - 0.05, seat.feet[2] + 0.14, -0.5);
     if (crew) g.add(crew.seat(k.d, seat));
@@ -207,6 +213,8 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
   const sun = area.sun, sunOff = sun.position.clone(), shift = scn.shadowShift();
   Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 140 });
   scene.traverse((m: any) => { if (m.isMesh && !m.isInstancedMesh && m.material?.isMeshStandardMaterial) { m.receiveShadow = true; m.castShadow = !m.material.map; } });
+  // the drivers: no shadow of their own below High (five skinned bodies in the shadow pass are a phone's frame)
+  if (crew) for (const x of karts) x.g.traverse((m: any) => { if (m.isSkinnedMesh || m.userData?.helmet) m.castShadow = area.tier === "high"; });
   const shades = karts.map((x) => { const b = scn.blob(1.9, 2.7); scene.add(b); return { x, b }; });
 
   // far karts draw the coarse body (five full bodies are most of a phone's frame)

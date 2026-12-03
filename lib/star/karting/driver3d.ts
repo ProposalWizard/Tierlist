@@ -101,22 +101,29 @@ export function seatInKart(T: any, p: Person3D, seat: KartSeat) {
   p.root.updateMatrixWorld(true);
 }
 
-/** Where his head really is, as posed: the chin (lowest point along the skull's up), the nose (furthest forward), the middle across. */
+/**
+ * Where his head really is, as posed: the box round every point the Head joint moves at least half of (the
+ * skull, the face and the jaw down to the chin), along the skull's own up, forward and across. (The first
+ * try took only the points the Head moves fully: that misses the jaw, and the helmet sat on top of his head
+ * like a cap with his face out underneath.)
+ */
 function measureHead(T: any, p: Person3D, up: any, fwd: any) {
   const body: any = p.body, g = body.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
   const hi = body.skeleton.bones.indexOf(p.bones.Head);
   const side = new T.Vector3().crossVectors(up, fwd).normalize();
   const v = new T.Vector3();
-  let chin = Infinity, nose = -Infinity, l = Infinity, r = -Infinity, n = 0;
-  const count = Math.min(g.attributes.position.count, g.drawRange.count === Infinity ? Infinity : g.attributes.position.count);
-  for (let i = 0; i < count; i += 2) {
-    let best = 0;
-    for (let c = 1; c < 4; c++) if (sw.getComponent(i, c) > sw.getComponent(i, best)) best = c;
-    if (si.getComponent(i, best) !== hi || sw.getComponent(i, best) < 0.9) continue;
+  const lo = [Infinity, Infinity, Infinity], top = [-Infinity, -Infinity, -Infinity];
+  let n = 0;
+  for (let i = 0; i < g.attributes.position.count; i++) {
+    let w = 0;
+    for (let c = 0; c < 4; c++) if (si.getComponent(i, c) === hi) w += sw.getComponent(i, c);
+    if (w < 0.5) continue;
     body.getVertexPosition(i, v); v.applyMatrix4(body.matrixWorld);
-    chin = Math.min(chin, v.dot(up)); nose = Math.max(nose, v.dot(fwd)); l = Math.min(l, v.dot(side)); r = Math.max(r, v.dot(side)); n++;
+    const a = [v.dot(side), v.dot(up), v.dot(fwd)];
+    for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], a[k]); top[k] = Math.max(top[k], a[k]); }
+    n++;
   }
-  return n > 20 ? { chin, nose, mid: (l + r) / 2, side } : null;
+  return n > 50 ? { mid: lo.map((x, k) => (x + top[k]) / 2), half: lo.map((x, k) => (top[k] - x) / 2), side } : null;
 }
 
 /** A full-face helmet round his head (after he is posed): the shell in his colour, a dark visor, a stripe. */
@@ -134,24 +141,29 @@ export function addHelmet(T: any, p: Person3D, colour: string, mats: Map<string,
   if (fwd.z < 0.3) fwd.set(0, 0, 1).addScaledVector(up, -up.z).normalize();
   const g = new T.Group();
   const mat = (key: string, make: () => any) => { let x = mats.get(key); if (!x) { x = make(); mats.set(key, x); } return x; };
-  // a real helmet's size on a real head: 30 cm across, 33 tall, 35 front to back
-  const R = 0.15;
-  const shell = new T.Mesh(new T.SphereGeometry(R, 16, 12), mat(`shell:${colour}`, () => new T.MeshStandardMaterial({ color: colour, roughness: 0.32, metalness: 0.05 })));
-  shell.scale.set(1, 1.1, 1.17);
-  // the visor: a dark band across the front (three's sphere: +z is phi 90°), at the eyes
-  const visor = new T.Mesh(new T.SphereGeometry(R * 1.015, 18, 6, Math.PI / 2 - 1.1, 2.2, 1.02, 0.5), mat("visor", () => new T.MeshStandardMaterial({ color: "#0e1318", roughness: 0.18, metalness: 0.4 })));
+  // the shell is a unit ball stretched round his measured head, 2.5 cm clear all round (a real helmet: about
+  // 30 cm across, 30 tall, 34 front to back on a grown man; never smaller than his head, never through his face)
+  const h = measureHead(T, p, up, fwd);
+  const CLEAR = 0.025;
+  const half = h ? h.half.map((x) => x + CLEAR) : [0.15, 0.16, 0.17];
+  // a ball round a box must reach its corners: 1.25 x the half sizes keeps the cheeks and the crown inside
+  const sx = Math.max(0.14, half[0] * 1.25), sy = Math.max(0.15, half[1] * 1.18), sz = Math.max(0.16, half[2] * 1.22);
+  const shell = new T.Mesh(new T.SphereGeometry(1, 18, 14), mat(`shell:${colour}`, () => new T.MeshStandardMaterial({ color: colour, roughness: 0.32, metalness: 0.05 })));
+  shell.scale.set(sx, sy, sz);
+  // the visor: a dark band across the front (three's sphere: +z is phi 90°), at his eyes (a little above the head's middle)
+  const visor = new T.Mesh(new T.SphereGeometry(1.012, 18, 6, Math.PI / 2 - 1.05, 2.1, 1.05, 0.48), mat("visor", () => new T.MeshStandardMaterial({ color: "#0e1318", roughness: 0.18, metalness: 0.4 })));
   visor.scale.copy(shell.scale);
   // a stripe over the top, front to back
-  const stripe = new T.Mesh(new T.SphereGeometry(R * 1.01, 6, 12, Math.PI / 2 - 0.16, 0.32, 0.0, 0.98), mat("stripe", () => new T.MeshStandardMaterial({ color: "#16181c", roughness: 0.4 })));
+  const stripe = new T.Mesh(new T.SphereGeometry(1.008, 6, 12, Math.PI / 2 - 0.14, 0.28, 0.0, 1.0), mat("stripe", () => new T.MeshStandardMaterial({ color: "#16181c", roughness: 0.4 })));
   stripe.scale.copy(shell.scale);
-  const stripeB = new T.Mesh(new T.SphereGeometry(R * 1.01, 6, 12, -Math.PI / 2 - 0.16, 0.32, 0.0, 2.1), stripe.material);
+  const stripeB = new T.Mesh(new T.SphereGeometry(1.008, 6, 12, -Math.PI / 2 - 0.14, 0.28, 0.0, 2.0), stripe.material);
   stripeB.scale.copy(shell.scale);
   g.add(shell, visor, stripe, stripeB);
-  // round his real head: the shell's bottom 4 cm under the chin, its front 3 cm past the nose
-  const h = measureHead(T, p, up, fwd);
+  for (const x of [shell, visor, stripe, stripeB]) x.userData.helmet = true;
+  // centred on his head (the middle of the measured box)
   const c = new T.Vector3();
-  if (h) c.addScaledVector(up, h.chin - 0.04 + R * 1.1).addScaledVector(fwd, h.nose + 0.03 - R * 1.17).addScaledVector(h.side, h.mid);
-  else c.copy(hp).addScaledVector(up, 0.02).addScaledVector(fwd, 0.03);
+  if (h) c.addScaledVector(h.side, h.mid[0]).addScaledVector(up, h.mid[1]).addScaledVector(fwd, h.mid[2]);
+  else c.copy(hp).addScaledVector(up, 0.1).addScaledVector(fwd, 0.03);
   g.position.copy(p.root.worldToLocal(c));
   g.quaternion.copy(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3().crossVectors(up, fwd).normalize(), up, fwd)));
   p.root.add(g);
@@ -198,9 +210,10 @@ export async function loadKartCrew(T: any, drivers: Driver[], o: { outline: numb
       addHelmet(T, p, d.helmet, mats);
       p.body.frustumCulled = false;
       made.push({ d, p });
+      if (typeof window !== "undefined") (window as any).__kartMade = made; // read by scripts/people-options.mjs eval (checks)
       return p.root;
     },
     far(where, farM) { return farBodies(T, made.map(({ d, p }) => ({ root: p.root, where: () => where(d) })), { far: farM, cellOfHeight: 32 }); },
-    dispose() { for (const m of mats.values()) m.dispose?.(); for (const { p } of made) p.mixer.stopAllAction(); },
+    dispose() { mats.forEach((m) => m.dispose?.()); for (const { p } of made) p.mixer.stopAllAction(); },
   };
 }
