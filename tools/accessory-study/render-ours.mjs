@@ -7,6 +7,7 @@
  *   node tools/accessory-study/render-ours.mjs OUT_DIR <item> [tag]
  *     BENCH_HEADS=h1,h3,…  BENCH_HAIR=w1:longLoose,…  (as scripts/fit3d/bench-sheet.mjs)
  *     STUDY_VIEWS=front,q,side  (q: three-quarter, the bench's own camera)
+ *     STUDY_POSE=stand  (stand, stride, turned: the bench poses)
  *     STUDY_CAMUP=0.05  the camera's height over the head's middle (m): about eye level, as most photos are taken
  *
  * Writes OUT_DIR/<item>[-tag]/<head>-<view>.png (800 × 800).
@@ -65,7 +66,7 @@ for (const view of views) {
       await page.waitForFunction(() => window.__benchReady || window.__benchError, null, { timeout: 240000 });
       const le = await page.evaluate(() => window.__benchError);
       if (le) throw new Error(le);
-      const rows = await page.evaluate((o) => window.__bench(o), { item, heads: heads.slice(i, i + 5), poses: ["stand"], size: 800, view: view === "q" ? undefined : view, hair: process.env.BENCH_HAIR, camUp: process.env.STUDY_CAMUP ? Number(process.env.STUDY_CAMUP) : 0.05 });
+      const rows = await page.evaluate((o) => window.__bench(o), { item, heads: heads.slice(i, i + 5), poses: [process.env.STUDY_POSE ?? "stand"], size: 800, view: view === "q" ? undefined : view, hair: process.env.BENCH_HAIR, camUp: process.env.STUDY_CAMUP ? Number(process.env.STUDY_CAMUP) : 0.05 });
       for (const r of rows) {
         const f = path.join(OUT, `${r.head}-${view}.png`);
         fs.writeFileSync(f, Buffer.from(r.shots[0].split(",")[1], "base64"));

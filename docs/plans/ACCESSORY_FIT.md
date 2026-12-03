@@ -189,8 +189,8 @@ Dropped automatically: no face found, face under 40 px, the item not found or no
 | Top over the brow (FH) | 0.82 [0.66..1.10] | 0.89 [0.67..1.05] | 0.92 | 0.86 |
 | Width (FW, front views) | 1.09 [0.97..1.29] | 1.18 [1.02..1.34] | 1.33 OUT | **1.26** |
 | Edge at the face's sides: share of the ear covered | 0.08 [0..0.26] | 0.11 [0..0.24] | 0.33 OUT | **0.16** |
-| Peak length, side-on (FH) | 1.01 [0.56..1.22] (12) | 1.13 [0.66..1.48] (26) | 1.57 OUT | **1.26** |
-| Peak tilt down from the face's forward line (°) | +3.5 [-8..+17] | +4.1 [-4..+15] | +7.2 | +12.2 |
+| Peak length, side-on (FH) | 1.01 [0.56..1.22] (12) | 1.13 [0.66..1.48] (26) | 1.57 OUT | 1.26 → **1.14** (round 2) |
+| Peak tilt down from the face's forward line (°) | +3.5 [-8..+17] | +4.1 [-4..+15] | +7.2 | +12.2 → **+4.9** (round 2) |
 | Peak root over the brow (FH) | +0.24 | +0.03 | +0.01 | +0.19 |
 
 OUT: our median outside the photos' 10th to 90th spread. Before: 3 measures out (width, ear cover, peak length) and the forehead fully covered. After: none out.
@@ -218,6 +218,13 @@ Women's hair under a cap (seen on the contact sheet, about 85 women, counted rou
 Checks: `npx tsx tests/star/accessoryFit.mts`: 105 pairs, 0 failed (also with `--hair=w1:longLoose,w2:highPony,w3:pixie` for the cap). Shape 0.0000 on every head.
 
 Stills (our renders only, phone size): `docs/plans/accessory-study/cap-h3-front.webp`, `cap-h5-q.webp`, `cap-m1-front.webp`, `cap-w2-front.webp`, `beanie-h1-front.webp` (before and after, with the photos' spread drawn on: green the cap's edge, orange its top), `cap-after.webp`, `beanie-after.webp` (4 heads, standing and turned), `cap-after-back.webp` (from behind: the ponytail out of the back).
+
+### Round 2: the peak (3 Dec 2026)
+
+The first round left the peak 12° down and 1.26 FH long; the "head turned / looking down" sheet showed the cap swallowing the face on m1 and h5.
+
+- **The peak** (`CAP`: `peak` 0.38, was 0.44; `pitch` −0.05, was 0.15; `curve` 0.12, was the built-in 0.5). Measured on the three-quarter renders (14 heads, same camera as the photos): tilt down 12.2° → **4.9°** (real 3.5° men, 4.1° women), length 1.26 → **1.14 FH** (real 1.01 / 1.13). Most of the measured "down" was the sides of the peak bending down (`curve`), not its middle. `pitch` is now slightly up in the band's own frame because the band itself tips down to the back.
+- **Does the cap swing with the head wrongly? No** (measured with `tools/accessory-study/swing.mts`). The cap is carried like the skull's skin (93% Head bone, 7% neck), and it keeps the same distance from the skull skin under it in every pose (within 1.5 mm). The face's skin is carried 72% Head, 28% neck, so in the turned pose the face turns 2° to 9° less than the skull and the cap. Real skin does the same, and a cap carried like the face would push into the skull. The swallowed look came from the peak's droop and a head bowed about 25° (the idle's 11° plus the pose's 14°), seen from above. With the flatter, shorter peak the eyes show on m1, h5 and h3 (seen: `docs/plans/accessory-study/cap-turned.webp`).
 
 ### Photo study weak points
 
