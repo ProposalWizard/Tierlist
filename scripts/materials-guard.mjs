@@ -14,6 +14,10 @@
  *   left alone on purpose     frozen or a test scene (the FROZEN list)
  * It also counts the private copies of the "make a texture" helper (CanvasTexture + colour space + repeat).
  *
+ * SCENERY (3 Dec 2026): the same count for what stands behind the play area. A file is "on house scenery"
+ * when it calls houseScenery (lib/star/houseLook/scenery.ts: the sky, the trees, the far backdrop), and has
+ * "its own" when it still paints a sky or builds trees itself (named). Report only, as the rest.
+ *
  * IT NEVER FAILS THE BUILD (exit 0 always). When most areas have moved, turn the "to move" list into a
  * list that may only shrink, as look-guard does.
  *
@@ -70,6 +74,14 @@ const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^
 const HOUSE = /\bloadHouseMaterials\s*\(|\bmats\.(lawn|pitch|meadow|tarmacRoad|tarmacYard|paving|brick|plaster|boards|tile|carpet|rubber|concrete|kerb)\s*\(/;
 const HELPER = /=\s*\([^)]*\)\s*(?::\s*[\w.<>[\]| ]+)?\s*=>\s*\{\s*const\s+\w+\s*=\s*new\s+[\w.]+\.CanvasTexture\s*\(/;
 
+/** Own skies and trees: what a file calls → what it is. */
+const OWN_SCENERY = {
+  skyCanvas: "a painted sky", buildPlantZones: "its own trees (the garden's zones)", addTree: "its own low-poly trees", addCardTree: "its own leaf-card trees",
+  loadCardAtlas: "its own leaf-card trees", makeTree: "its own photo-leaf trees", housesBackCanvas: "a picture of far houses",
+};
+const SCENERY_SOURCES = ["lib/star/garden3d/lowPolyTrees.ts", "lib/star/garden3d/cardTrees.ts", "lib/star/garden3d/plantZones.ts", "lib/star/garden3d/realNature.ts"];
+const HOUSE_SCENERY = /\bhouseScenery\s*\(/;
+const scnOn = [], scnPart = [], scnTodo = [], scnFrozen = [];
 const on = [], part = [], todo = [], frozen = [], helpers = [];
 for (const f of files) {
   const rel = path.relative(ROOT, f).split(path.sep).join("/");
@@ -81,6 +93,14 @@ for (const f of files) {
   const house = HOUSE.test(src);
   if (HELPER.test(src)) helpers.push(rel);
   const ice = Object.keys(FROZEN).find((k) => rel.startsWith(k));
+  if (!SCENERY_SOURCES.includes(rel)) {
+    const own = Object.keys(OWN_SCENERY).filter((p) => new RegExp(`\\b${p}\\s*\\(`).test(calls));
+    const what = Array.from(new Set(own.map((p) => OWN_SCENERY[p]))).join("; ");
+    if (ice) { if (own.length) scnFrozen.push([rel, FROZEN[ice]]); }
+    else if (HOUSE_SCENERY.test(src) && !own.length) scnOn.push([rel, ""]);
+    else if (HOUSE_SCENERY.test(src)) scnPart.push([rel, what]);
+    else if (own.length) scnTodo.push([rel, what]);
+  }
   if (ice) { if (old.length || FLAT[rel]) frozen.push([rel, FROZEN[ice]]); continue; }
   if (house && !old.length) on.push([rel, ""]);
   else if (house) part.push([rel, old.join(", ")]);
@@ -96,4 +116,11 @@ show("Part moved (house materials, and still these old painters)", part);
 show("To move", todo);
 show("Left alone on purpose", frozen);
 if (!quiet) { console.log(`\nPrivate copies of the "make a texture" helper: ${helpers.length}`); for (const h of helpers.sort()) console.log(`  ${h}`); console.log(""); }
+if (!quiet) console.log(`SCENERY — who paints their own sky and builds their own trees (report only)`);
+show("On house scenery", scnOn);
+show("Part moved (house scenery, and still these of its own)", scnPart);
+show("Own sky or trees, to move", scnTodo);
+show("Left alone on purpose", scnFrozen);
+if (!quiet) console.log("");
+console.log(`scenery: ${scnOn.length} file(s) on house scenery, ${scnPart.length} part moved, ${scnTodo.length} with their own sky or trees, ${scnFrozen.length} left alone on purpose. Report only: never fails.`);
 console.log(`materials-guard: ${on.length} file(s) on house materials, ${part.length} part moved, ${todo.length} to move, ${frozen.length} left alone on purpose; ${helpers.length} private "make a texture" helper(s). Report only: never fails.`);

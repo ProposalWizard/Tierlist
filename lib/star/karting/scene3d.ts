@@ -15,7 +15,6 @@ import type { Quality3d } from "../three3d/quality";
 import { startArea3d } from "../houseLook/startArea3d";
 import { publishFrameStep } from "../frameStep";
 import { painter, shadeOf } from "../world3d/gymPlace";
-import { skyCanvas } from "../garden3d/textures";
 import { signCanvasOf, cv } from "../world3d/storyPlaces/canvases";
 import { buildTrack, startRace, stepRace, orderOf, resultOf, worldOf, leftOf, botSteer, TRACK_W2, GRASS, type Driver, type Race, type KartOut } from "./sim";
 
@@ -27,10 +26,10 @@ export interface KartController { steer: (v: number) => void; start: () => void;
 export async function startKartRace(container: HTMLElement, cb: KartCallbacks, opts: KartOpts): Promise<KartController> {
   const THREE: any = await import("three");
   const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
-  // the house look by day; no shadow map (a phone: blobs under the karts). The one thing of its own: the haze
-  // starts further out, the track is 200 m across
+  // the house look by day. Medium and High: the sun's shadow map (it follows your kart); Low: soft patches under
+  // the karts and the trees. The one thing of its own: the haze starts further out, the track is 200 m across
   const area = await startArea3d(THREE, container, {
-    area: "karting", lighting: "day", quality: opts.quality, shadows: false,
+    area: "karting", lighting: "day", quality: opts.quality, wide: true,
     own: { fog: { color: "#e3d3b6", near: 90, far: 260 }, reason: "karting: the track is 200 m across, so the haze starts at 90 m, not the garden's 30 m" },
   });
   const { renderer, release, isOwner, prof, scene, look } = area;
@@ -44,12 +43,13 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
 
   // ── the light and the sky ──
   // (the sky light, the sun and the haze are already in the scene: startArea3d)
-  const skyC = look.sky ?? ["#3f78bf", "#9cc2e4", "#f4dcb4"];
-  const sky = add(new THREE.SphereGeometry(300, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas(skyC[0], skyC[1], skyC[2])), side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }));
-  sky.renderOrder = -1;
   // the ground is the house materials': scanned lawn (wide faint mown stripes), dark tarmac, red and white kerbs
   const { loadHouseMaterials, groundGeometry } = await import("../houseLook/materials");
   const mats = await loadHouseMaterials(THREE, { area: "karting", tier: area.tier, anisotropy: prof.anisotropy, photos: ["lawn"] });
+  // the sky, the trees and everything past the tyres are the HOUSE SCENERY's (lib/star/houseLook/scenery.ts)
+  const { houseScenery, ringSpots, clumpSpots } = await import("../houseLook/scenery");
+  const scn = houseScenery(THREE, scene, { area: "karting", tier: area.tier, look, sun: area.sun, mats, shadowMap: area.sun.castShadow, seed: 7 });
+  scn.sky();
   const grass = add(groundGeometry(THREE, 500, 500, { tones: 0.07, cell: 10, stripe: 8, stripeK: 0.2 }), mats.lawn({ tones: true }));
   grass.rotation.x = -Math.PI / 2;
 
@@ -113,17 +113,32 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     }
     P.box(0.2, 0.5, 22.4, "#d8322c", gx + lx * 3.6, 3.9, gz + lz * 3.6, 0, yaw);
   }
-  for (let k = 0; k < 26; k++) {
-    const a = (k / 26) * Math.PI * 2, r = 70 + ((k * 37) % 20);
-    const x = Math.cos(a) * r, z = Math.sin(a) * r - 10;
-    P.cyl(0.25, 0.35, 3.6, "#5a4632", x, 1.8, z, 0, 0, 0, 8);
-    P.ball(2.4 + (k % 3) * 0.4, shadeOf("#3f6e34", 0.85 + (k % 4) * 0.05), x, 4.8, z, 9);
+  // ── past the tyres (the house scenery): a timber fence round the site, the garden's low-poly trees outside it
+  // and in the infield, grass tufts off the mown part, then rolling fields and a far tree line into the haze ──
+  {
+    const i0 = 0, [lx, lz] = leftOf(T, i0), gx = T.x[i0] - lx * (wall + 6), gz = T.z[i0] - lz * (wall + 6);
+    /** How far a spot is from the middle of the track (metres). */
+    const offTrack = (x: number, z: number) => { let d = 1e9; for (let j = 0; j < T.n; j += 2) d = Math.min(d, Math.hypot(T.x[j] - x, T.z[j] - z)); return d; };
+    const built = (x: number, z: number) => offTrack(x, z) < wall + 4.5 || Math.hypot(x - gx, z - gz) < 17;
+    const C: [number, number] = [6, -10];
+    const rail: [number, number][] = [];
+    for (let k = 0; k < 44; k++) { const a = (k / 44) * Math.PI * 2; rail.push([C[0] + Math.cos(a) * 66, C[1] + Math.sin(a) * 62]); }
+    scn.fence(rail, { closed: true });
+    scn.trees([
+      ...ringSpots(7, 34, 70, 104, { centre: C }),
+      ...clumpSpots(11, -60, 34, 5, 8, "lime"), ...clumpSpots(13, 72, -48, 6, 9, "pine"), ...clumpSpots(17, 60, 44, 4, 7, "oak"), ...clumpSpots(19, -66, -52, 5, 8, "poplar"),
+      ...[...clumpSpots(23, 6, 8, 5, 9, "oak"), ...clumpSpots(29, -6, -30, 4, 8, "chestnut"), ...clumpSpots(31, 30, 8, 3, 6, "lime")].filter((s) => !built(s.x, s.z)),
+    ], { seed: 7 });
+    const bush: [number, number, number][] = [];
+    for (let k = 0; k < 22; k++) { const a = (k / 22) * Math.PI * 2 + 0.07, x = C[0] + Math.cos(a) * 64, z = C[1] + Math.sin(a) * 60; if (k % 3 !== 1 && !built(x, z)) bush.push([x, z, 0.9 + (k % 4) * 0.2]); }
+    scn.bushes(bush);
+    scn.tufts({ n: 520, box: [-74, 86, -86, 66], skip: (x, z) => offTrack(x, z) < wall + 1.2 || Math.hypot(x - gx, z - gz) < 13, seed: 7 });
+    scn.backdrop({ kind: "country", inner: 122, width: 130, centre: C });
   }
   const pm = P.merged(); if (pm) add(pm, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
   const sm = S.merged(); if (sm) add(sm, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.7 }));
 
   // ── the karts: a low chassis, bumpers, the engine, four wheels, the driver in his helmet ──
-  const blobM = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.32, depthWrite: false });
   const karts = R.karts.map((k) => {
     const g = new THREE.Group();
     const KP = painter(THREE, mergeGeometries);
@@ -146,10 +161,15 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
       const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.18, 14), new THREE.MeshStandardMaterial({ color: "#151619", roughness: 0.9 }));
       w.rotation.z = Math.PI / 2; const h = new THREE.Group(); h.position.set(x, r, z); h.add(w); g.add(h); wheels.push(h);
     }
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.1), blobM); b.rotation.x = -Math.PI / 2; b.position.y = 0.03; g.add(b);
     scene.add(g);
     return { k, g, wheels };
   });
+  // ── shadows. Medium and High: the sun's map, kept round your kart (everything solid casts, the ground takes
+  // it). Without a map (Low, or the governor's last rung): a soft patch under each kart, a little away from the sun ──
+  const sun = area.sun, sunOff = sun.position.clone(), shift = scn.shadowShift();
+  Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 140 });
+  scene.traverse((m: any) => { if (m.isMesh && !m.isInstancedMesh && m.material?.isMeshStandardMaterial) { m.receiveShadow = true; m.castShadow = !m.material.map; } });
+  const shades = karts.map((x) => { const b = scn.blob(1.9, 2.7); scene.add(b); return { x, b }; });
 
   // ── the camera: behind your kart ──
   const me = karts.find((x) => x.k.d.you) ?? karts[0];
@@ -164,7 +184,9 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
       x.g.position.set(w.x, 0, w.z); x.g.rotation.y = w.yaw;
       for (const wh of x.wheels) wh.rotation.x += x.k.v * 0.016 * 6;
     }
+    for (const s of shades) { s.b.visible = !sun.castShadow; s.b.position.set(s.x.g.position.x + shift.x * 0.35, s.b.position.y, s.x.g.position.z + shift.z * 0.35); s.b.rotation.y = s.x.g.rotation.y; }
     const w = worldOf(T, me.k);
+    sun.target.position.set(w.x, 0, w.z); sun.position.copy(sunOff).add(sun.target.position);
     const fx = Math.sin(w.yaw), fz = Math.cos(w.yaw);
     const garage = R.phase === "count" && !Number.isFinite(R.count);
     const back = garage ? 7.5 : 4.6, up = garage ? 3.6 : 2.1;
