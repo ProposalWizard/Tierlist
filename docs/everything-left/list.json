@@ -3344,7 +3344,8 @@
      "said": "Session log, Oct 2026: a final-season notice shows after season 19's awards night and before the transfer window, and survives a refresh. No direct quote found.",
      "good": "It comes at the right moment, before you choose your last club. It can be picked up again if you close the game.",
      "bad": "Nothing found on its wording. It is the only warning, so a player who skips it meets the end with no notice.",
-     "first": "Read the notice out loud. Check it says clearly that next season is the last, and why."
+     "first": "Read the notice out loud. Check it says clearly that next season is the last, and why.",
+     "image": "shots/R5.jpg"
     },
     {
      "name": "Retirement at season 20",
@@ -3356,7 +3357,8 @@
      "said": "Leo, 5 Oct 2026: \"limit the amount of seasons you can play at 20\" and \"that figure could change in the future\". He also removed the choice to retire from 33.",
      "good": "A full farewell from Leo's plan of 6 Oct 2026: your best team-mates against your rivals, every chance yours, off at 85 minutes to an ovation. Play it or skip it.",
      "bad": "No early retirement, by Leo's choice. The roadmap still says of retirement that nobody knows how it works or looks, which is out of date.",
-     "first": "Watch the whole farewell once on a phone. Then all three agree: keep 20 seasons fixed, or allow stopping early."
+     "first": "Watch the whole farewell once on a phone. Then all three agree: keep 20 seasons fixed, or allow stopping early.",
+     "image": "shots/R6.jpg"
     },
     {
      "name": "Career overview",
@@ -3368,7 +3370,8 @@
      "said": "Leo, 5 Oct 2026: \"a very well designed and perfected career overview\". Mikey's playtest, 8 Oct 2026: \"very unclear how I was supposed to get back to that career round up\".",
      "good": "One summary feeds every page, and tabs were added after Mikey's note so each page is one tap away. Share buttons are on the first page.",
      "bad": "The site list says share pictures made per page are not built. The season years shown are corrected only by Leo's bug fixes, which are off.",
-     "first": "Finish a career, press share and send the picture to yourself. Ask: would I post this?"
+     "first": "Finish a career, press share and send the picture to yourself. Ask: would I post this?",
+     "image": "shots/R7.jpg"
     },
     {
      "name": "Share card and Compare with a friend",
@@ -3392,7 +3395,8 @@
      "said": "Leo, 5 Oct 2026: \"the Hall of Fame is a must-have. Definitely should be added in right now.\" A retired career should not be deleted when you start a new one.",
      "good": "Every retired career is kept as a small copy, one Hall per account. Starting again no longer loses anything.",
      "bad": "The best-ten-goals part is behind Leo's switch. Nothing found that gives a second career a new goal, such as beating your own records.",
-     "first": "Retire one career, start another and see if anything on screen makes you want to beat the first."
+     "first": "Retire one career, start another and see if anything on screen makes you want to beat the first.",
+     "image": "shots/R8.jpg"
     }
    ],
    "key": "R"
