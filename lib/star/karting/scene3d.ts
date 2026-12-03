@@ -5,7 +5,8 @@
  * and five karts with their drivers in helmets. The camera sits behind your kart. Code-built, painted in
  * vertex colours and joined into a few draws (the world kit's painter, world3d/gymPlace.ts). The light, the
  * tone curve, the haze and the finishing pass are the HOUSE LOOK's (lib/star/houseLook: "day", the garden's
- * own day), not this file's: one sky light, one sun (the light rule). Nothing to download.
+ * own day), not this file's: one sky light, one sun (the light rule). The grass, the tarmac and the kerbs are
+ * the HOUSE MATERIALS (lib/star/houseLook/materials.ts): the only download is the scanned grass picture.
  *
  * The drivers are simple helmeted figures for this first version (the kit's people bodies cannot sit in a
  * kart yet: a seated-in-a-kart pose is the next pass).
@@ -14,7 +15,7 @@ import type { Quality3d } from "../three3d/quality";
 import { startArea3d } from "../houseLook/startArea3d";
 import { publishFrameStep } from "../frameStep";
 import { painter, shadeOf } from "../world3d/gymPlace";
-import { lawnCanvasSoft, gravelCanvas, skyCanvas } from "../garden3d/textures";
+import { skyCanvas } from "../garden3d/textures";
 import { signCanvasOf, cv } from "../world3d/storyPlaces/canvases";
 import { buildTrack, startRace, stepRace, orderOf, resultOf, worldOf, leftOf, botSteer, TRACK_W2, GRASS, type Driver, type Race, type KartOut } from "./sim";
 
@@ -46,7 +47,10 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
   const skyC = look.sky ?? ["#3f78bf", "#9cc2e4", "#f4dcb4"];
   const sky = add(new THREE.SphereGeometry(300, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas(skyC[0], skyC[1], skyC[2])), side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }));
   sky.renderOrder = -1;
-  const grass = add(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: tex(lawnCanvasSoft(), [80, 80]), roughness: 0.95 }));
+  // the ground is the house materials': scanned lawn (wide faint mown stripes), dark tarmac, red and white kerbs
+  const { loadHouseMaterials, groundGeometry } = await import("../houseLook/materials");
+  const mats = await loadHouseMaterials(THREE, { area: "karting", tier: area.tier, anisotropy: prof.anisotropy, photos: ["lawn"] });
+  const grass = add(groundGeometry(THREE, 500, 500, { tones: 0.07, cell: 10, stripe: 8, stripeK: 0.2 }), mats.lawn({ tones: true }));
   grass.rotation.x = -Math.PI / 2;
 
   // ── the track: one ribbon (tarmac), the kerbs, the edge lines, the chequered line ──
@@ -55,18 +59,18 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     for (let i = 0; i <= T.n; i++) {
       const j = i % T.n, [lx, lz] = leftOf(T, j);
       pos.push(T.x[j] + lx * w0, y, T.z[j] + lz * w0, T.x[j] + lx * w1, y, T.z[j] + lz * w1);
-      uv.push(0, (i * T.step) / 6, 1, (i * T.step) / 6);
+      uv.push(w0, i * T.step, w1, i * T.step); // in metres (the house materials' rule)
       if (i < T.n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
-  const tarmacC = gravelCanvas("#4a4d52");
-  add(ribbon(-TRACK_W2, TRACK_W2, 0.02), new THREE.MeshStandardMaterial({ map: tex(tarmacC, [1.5, 1]), roughness: 0.9, side: THREE.DoubleSide }));
-  // the run-off (lighter grass worn) is the lawn itself; kerbs: red and white blocks where it bends
-  const [kc, kg] = cv(32, 64); kg.fillStyle = "#d8322c"; kg.fillRect(0, 0, 32, 32); kg.fillStyle = "#f4f4f0"; kg.fillRect(0, 32, 32, 32);
-  const kerbM = new THREE.MeshStandardMaterial({ map: tex(kc, [1, 3]), roughness: 0.7, side: THREE.DoubleSide });
+  add(ribbon(-TRACK_W2, TRACK_W2, 0.02), Object.assign(mats.tarmacRoad(), { side: THREE.DoubleSide }));
+  // the dark rubber the karts lay down the middle of the track (the racing line)
+  add(ribbon(-1.5, 1.5, 0.024), mats.rubberLine(3));
+  // the run-off (lighter grass worn) is the lawn itself; kerbs: red and white blocks, 1 m each
+  const kerbM = mats.kerb();
   for (const s of [-1, 1]) add(ribbon(s * TRACK_W2, s * (TRACK_W2 + 0.7), 0.03), kerbM);
   const lineM = new THREE.MeshBasicMaterial({ color: "#f2f2ee", side: THREE.DoubleSide });
   for (const s of [-1, 1]) add(ribbon(s * (TRACK_W2 - 0.25), s * (TRACK_W2 - 0.12), 0.035), lineM);

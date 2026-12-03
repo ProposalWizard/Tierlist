@@ -115,7 +115,7 @@ function chairPlateCanvas(name: string): HTMLCanvasElement {
 export interface RoomKit {
   THREE: any; env: any; time: string; W2: number; D2: number; H: number;
   P: any; S: any; L: any; Gl: any;
-  room: (o: { floor: "carpet" | "boards" | "oak" | "stone" | "marble"; floorRough?: number; paint: string; ceil?: string; lights?: [number, number][]; lightW?: number }) => void;
+  room: (o: { floor: "carpet" | "boards" | "oak" | "stone" | "marble"; floorColour?: string; floorRough?: number; paint: string; ceil?: string; lights?: [number, number][]; lightW?: number }) => void;
   pic: (c: any, w: number, h: number, x: number, y: number, z: number, ry?: number, o?: { lit?: boolean; alpha?: boolean; rough?: number }) => any;
   soft: (w: number, h: number, d: number, c: string, x: number, y: number, z: number, r?: number, rx?: number, ry?: number, rz?: number) => void;
   glow: (x: number, z: number, w: number, d: number) => void;
