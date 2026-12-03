@@ -1,0 +1,44 @@
+Blender 4.0.2
+Data are loaded, start creating Blender stuff
+glTF import finished in 0.48s
+Data are loaded, start creating Blender stuff
+glTF import finished in 0.03s
+FIT crotch mh 0.919 cand 0.919 scale 1.055 height 2.007 tris 14000
+LM mh {'top': 1.817, 'crotch': 0.919, 'neck': 1.601} cand {'top': 2.007, 'crotch': 0.919, 'neck': 1.617}
+ARMJ Left [(0.174, -0.013, 1.495), (0.26, -0.049, 1.252), (0.382, -0.071, 1.007), (0.416, -0.115, 0.811)]
+ARMJ Right [(-0.176, -0.013, 1.496), (-0.262, -0.05, 1.251), (-0.377, -0.078, 1.001), (-0.419, -0.118, 0.811)]
+WEIGHTS unweighted verts 0 of 6994
+WEIGHTS pruned verts 1006
+Info: 930 vertex weights limited
+TURN LeftArm (0.33, -0.14, -0.93) (0.32, 0.09, -0.94) 13.4
+TURN LeftForeArm (0.43, 0.15, -0.89) (0.41, -0.35, -0.84) 29.1
+TURN LeftHand (0.12, -0.46, -0.88) (0.22, -0.37, -0.9) 7.6
+TURN RightArm (-0.33, -0.14, -0.93) (-0.28, 0.08, -0.96) 13.3
+TURN RightForeArm (-0.36, 0.12, -0.92) (-0.43, -0.34, -0.83) 27.6
+TURN RightHand (-0.22, -0.43, -0.88) (-0.25, -0.36, -0.9) 4.3
+TURN LeftUpLeg (-0.15, 0.09, -0.98) (0.12, -0.09, -0.99) 19.1
+TURN LeftLeg (0.44, -0.21, -0.87) (0.08, 0.05, -1.0) 26.7
+TURN LeftFoot (0.21, -0.48, -0.85) (0.28, -0.55, -0.79) 6.8
+TURN RightUpLeg (0.18, 0.08, -0.98) (-0.12, -0.09, -0.99) 19.9
+TURN RightLeg (-0.44, -0.16, -0.89) (-0.11, 0.05, -0.99) 23.1
+TURN RightFoot (-0.26, -0.51, -0.82) (-0.26, -0.55, -0.79) 3.2
+POSE max limb turn to MakeHuman rest (deg) 29.1
+BBOX before [-0.449, 0.449, -0.167, 0.205, 0.0, 2.007] <Vector (0.0000, 0.0000, 0.0000)> <Vector (1.0000, 1.0000, 1.0000)>
+BBOX after [-0.446, 0.443, -0.217, 0.205, -0.008, 2.007]
+18:05:18 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+18:05:18 | INFO: Starting glTF 2.0 export
+18:05:18 | INFO: Extracting primitive: Mesh_0
+18:05:18 | INFO: Primitives created: 1
+18:05:18 | INFO: Finished glTF 2.0 export in 0.12432670593261719 s
+
+JOINTS {'Hips': (0.0, -0.031, 1.012), 'Spine02': (0.0, 0.041, 1.103), 'Spine01': (0.0, 0.045, 1.155), 'Spine': (0.0, 0.038, 1.213), 'neck': (0.0, 0.04, 1.573), 'Head': (0.0, 0.122, 1.732), 'head_end': (0.0, 0.01, 2.018), 'headfront': (0.0, 0.013, 1.732), 'LeftShoulder': (0.022, -0.02, 1.495), 'LeftArm': (0.174, -0.013, 1.495), 'LeftForeArm': (0.257, 0.012, 1.25), 'LeftHand': (0.37, -0.084, 1.018), 'RightShoulder': (-0.023, -0.022, 1.496), 'RightArm': (-0.176, -0.013, 1.496), 'RightForeArm': (-0.249, 0.008, 1.245), 'RightHand': (-0.369, -0.086, 1.014), 'LeftUpLeg': (0.19, -0.022, 1.006), 'LeftLeg': (0.243, -0.061, 0.589), 'LeftFoot': (0.28, -0.04, 0.137), 'LeftToeBase': (0.318, -0.117, 0.028), 'RightUpLeg': (-0.21, -0.033, 1.008), 'RightLeg': (-0.26, -0.072, 0.586), 'RightFoot': (-0.309, -0.05, 0.143), 'RightToeBase': (-0.347, -0.129, 0.031)}
+18:05:18 | ERROR: Draco mesh compression is not available because library could not be found at /usr/bin/4.0/python/lib/python3.12/site-packages/libextern_draco.so
+18:05:18 | INFO: Starting glTF 2.0 export
+18:05:18 | INFO: Extracting primitive: Mesh_0
+18:05:18 | INFO: Primitives created: 1
+18:05:18 | INFO: Finished glTF 2.0 export in 0.09308266639709473 s
+
+WROTE /tmp/claude-0/-home-user-Tierlist/81462a7b-f613-5fd6-b373-720f213a6d58/scratchpad/wv2/build/w3fit.glb tris 14000
+
+Blender quit
+Error: Not freed memory blocks: 1, total unfreed memory 0.053360 MB

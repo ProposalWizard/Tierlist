@@ -99,6 +99,8 @@ export interface MakeWomanOptions extends Omit<MakePersonOptions, "who" | "you" 
   detail?: number;
   /** The cloth's white balance (the house and garden use clothes HOME_WB). */
   whiteBalance?: number;
+  /** Her face: "drawn" (the FaceId system, her own face per id), "painted" (her body file's own painted face). */
+  face?: "drawn" | "drawn-flat" | "painted";
 }
 
 /**
@@ -119,7 +121,8 @@ export async function makeWoman3d(T: Three, SkeletonUtils: { clone(o: THREE.Obje
   dressPerson3d(T, p, look.dress as unknown as PersonLook);
   keepWholeBody(p);
   dressCloth(T, p, look.cloth, look.id, { colours: look.clothColours, whiteBalance: opts.whiteBalance });
-  applyToonFaceId(T, p, look.faceId, { detail: opts.detail ?? 1 });
+  const faceMode = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("wface")) || opts.face || "drawn";
+  if (faceMode !== "painted") applyToonFaceId(T, p, look.faceId, { detail: opts.detail ?? 1, noMould: faceMode === "drawn-flat" });
   const face = addToonFace(T, p);
   let hair: ToonHairOn | null = null;
   try {

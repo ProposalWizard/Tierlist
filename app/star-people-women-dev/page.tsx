@@ -6,6 +6,10 @@
  *   ?shot=lineup   eight women of different ages and roles at their real heights, a man (1.83 m) for scale
  *   ?shot=cards    the same eight, one card each, big enough to judge clothes and hair
  *   ?shot=faces    the eight faces close up
+ *   ?shot=heads    v2: the three bodies' heads, front and three-quarter (?hair=bob to put one style on all)
+ *   ?shot=turn     v2: one body (?body=w1|w2|w3) full length: front, three-quarter, side, back
+ *   ?shot=hair     v2: every hairstyle on one body (?body=w2, ?hairs=bob,afro to pick)
+ *   ?wface=painted her body file's own painted face instead of the drawn one (to compare)
  *   ?shot=walk     the walk: four moments, from the side and the front
  *   ?shot=sit      sitting on a bench (the world kit's sit: sit_down held at 1.55 s)
  *   ?shot=talk     two women talking, one nods
@@ -17,8 +21,8 @@ import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Pill, Note } from "@/components/admin/broadcast/BroadcastPage";
 import type { WomanRole, WomanLookResult } from "@/lib/star/people/women";
 
-type Shot = "lineup" | "cards" | "faces" | "walk" | "sit" | "talk";
-const SHOTS: [Shot, string][] = [["lineup", "Line-up"], ["cards", "Cards"], ["faces", "Faces"], ["walk", "Walk"], ["sit", "Sit"], ["talk", "Talk"]];
+type Shot = "lineup" | "cards" | "faces" | "heads" | "turn" | "hair" | "walk" | "sit" | "talk";
+const SHOTS: [Shot, string][] = [["lineup", "Line-up"], ["cards", "Cards"], ["faces", "Faces"], ["heads", "Heads"], ["turn", "Turn"], ["hair", "Hair"], ["walk", "Walk"], ["sit", "Sit"], ["talk", "Talk"]];
 
 /** The eight: a young fan, a sister, a partner, a reporter, a physio, the canteen, a mum, a nan. */
 const EIGHT: { id: string; role: WomanRole; age?: number; club?: string; name: string }[] = [
@@ -152,6 +156,65 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
     };
     frame(Number(q.get("t") ?? 0.6));
     drawLabels(EIGHT.map((e, i) => ({ x: ((i % cols) + 0.5) / cols, y: (Math.floor(i / cols) + 1) / rows - 0.012, text: `${e.name} · ${W.WOMAN_HAIR_INFO[looks[i].womanHair].label}` })));
+  } else if (shot === "heads" || shot === "turn" || shot === "hair") {
+    // v2 (3 Dec 2026) close looks: heads = the three bodies' heads, front and three-quarter; turn = one body
+    // (?body=w1) full length from the front, three-quarter, side and back; hair = every hairstyle on one body
+    const body = (q.get("body") ?? "w1") as import("@/lib/star/people/women").WomanBody;
+    const AGE = { w1: 29, w2: 54, w3: 12 } as const;
+    const base = (id: string, b: import("@/lib/star/people/women").WomanBody, hair?: string): WomanLookResult => {
+      const l = W.womanLook(id, b === "w3" ? "kidfan" : b === "w2" ? "mum" : "partner", { age: AGE[b], outfit: b === "w3" ? "fan" : "casual", club: "Arsenal" });
+      const h = (hair ?? q.get("hair")) as import("@/lib/star/people/women").WomanHair | null;
+      return { ...l, woman: b, womanHair: h && h in W.WOMAN_HAIR_INFO ? h : l.womanHair };
+    };
+    type Cell = { w: import("@/lib/star/people/women3d").Woman3D; view: "front" | "34" | "side" | "back"; close: boolean; label: string };
+    const cells: Cell[] = [];
+    if (shot === "heads") {
+      for (const b of W.WOMAN_BODIES) {
+        const w = await make(base(`heads-${b}`, b));
+        for (const view of ["front", "34"] as const) cells.push({ w, view, close: true, label: `${W.WOMAN_BODY_LABEL[b]} · ${W.WOMAN_HAIR_INFO[w.look.womanHair].label}` });
+      }
+    } else if (shot === "turn") {
+      const w = await make(base(`turn-${body}`, body));
+      for (const view of ["front", "34", "side", "back"] as const) cells.push({ w, view, close: false, label: view === "34" ? "three-quarter" : view });
+    } else {
+      const want = (q.get("hairs") ?? "").split(",").filter((h) => h in W.WOMAN_HAIR_INFO);
+      for (const h of want.length ? want : W.WOMAN_HAIRS) {
+        const w = await make(base(`hair-${body}-${h}`, body, h));
+        cells.push({ w, view: "34", close: true, label: W.WOMAN_HAIR_INFO[h as keyof typeof W.WOMAN_HAIR_INFO].label });
+      }
+    }
+    const cols = shot === "hair" ? 3 : 2, rows = Math.ceil(cells.length / cols);
+    const cw = cssW / cols, ch = shot === "hair" ? cw * 1.15 : shot === "heads" ? cw * 1.1 : cw * 1.9;
+    renderer.setSize(cssW, Math.round(ch * rows)); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "auto";
+    const H = Math.round(ch * rows);
+    renderer.setScissorTest(true);
+    for (const c of cells) c.w.person.root.visible = false;
+    const YAW = { front: 0, "34": -0.62, side: -Math.PI / 2, back: Math.PI };
+    frame = (t) => {
+      renderer.setScissor(0, 0, cssW, H); renderer.setViewport(0, 0, cssW, H); renderer.clear();
+      cells.forEach((c, i) => {
+        cells.forEach((o) => (o.w.person.root.visible = o.w === c.w));
+        pose(c.w, "idle", t);
+        c.w.person.root.rotation.y = YAW[c.view];
+        c.w.person.root.updateMatrixWorld(true);
+        const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
+        renderer.setViewport(x, y, cw, ch); renderer.setScissor(x, y, cw, ch);
+        cam.aspect = cw / ch;
+        if (c.close) {
+          const hp = new T.Vector3(); c.w.person.bones.Head.getWorldPosition(hp);
+          cam.fov = 20; cam.updateProjectionMatrix();
+          cam.position.set(hp.x, hp.y + 0.1, hp.z + 1.15); cam.lookAt(hp.x, hp.y + 0.07, hp.z);
+        } else {
+          const top = W.WOMAN_HEIGHT[c.w.look.woman];
+          cam.fov = 24; cam.updateProjectionMatrix();
+          cam.position.set(0, top * 0.55, 5.0); cam.lookAt(0, top * 0.5, 0);
+        }
+        renderer.render(scene, cam);
+      });
+      cells.forEach((o) => (o.w.person.root.visible = true));
+    };
+    frame(Number(q.get("t") ?? 0.6));
+    drawLabels(cells.map((c, i) => ({ x: ((i % cols) + 0.5) / cols, y: (Math.floor(i / cols) + 1) / rows - 0.01, text: c.label })));
   } else if (shot === "walk") {
     // four women walking: the same clip on each body (girl, woman, fuller), from the side and the front
     const picks = [looks[0], looks[2], looks[4], looks[7]];
