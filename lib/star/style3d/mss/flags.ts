@@ -43,3 +43,9 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
 export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.yawOnly;
+
+/**
+ * The kick screen's ball is a real 3D model (set by ContactBall while it hides its own picture).
+ * A shared flag, not an observer field, because only the screen knows whether its ball is the still one.
+ */
+export const mssKickBall = { ball3d: false };

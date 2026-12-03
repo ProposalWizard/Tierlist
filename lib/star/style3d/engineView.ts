@@ -25,7 +25,7 @@
 import { bootWorn } from "../wearables";
 import { humanBodyLook } from "../human3d/look";
 import { CX } from "../pitch";
-import { mssAny, mssFlags } from "./mss/flags";
+import { mssAny, mssFlags, mssKickBall } from "./mss/flags";
 import { ShotCam } from "./mss/shotCam";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
@@ -1871,7 +1871,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     pinch.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (!pinch.on) return;
     // fingers apart = in (closer), together = out; a doubling of the gap is a full step of 1
-    if (pinch.pts.size >= 2 && !camLock.on) setCamZoom(pinch.z0 - Math.log2(Math.max(1, pinchDist()) / pinch.d0)); // a locked camera: no zoom either
+    if (pinch.pts.size >= 2 && !camLock.on && !mssFlags().yawOnly) setCamZoom(pinch.z0 - Math.log2(Math.max(1, pinchDist()) / pinch.d0)); // a locked camera: no zoom either
     e.stopImmediatePropagation();
   };
   const onPinchUp = (e: PointerEvent) => {
@@ -1905,7 +1905,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const onWheel = (e: WheelEvent) => {
     if (!visible) return;
     e.preventDefault();
-    if (camLock.on) return;
+    if (camLock.on || mssFlags().yawOnly) return; // no zoom on the Mini Soccer Star aim camera
     const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY; // lines / pages → pixels
     if (!px) return;
     setCamZoom(camZoom() + Math.sign(px) * Math.min(0.25, Math.abs(px) / 400));
@@ -2088,6 +2088,25 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         lean = 0;
         mssKick = true;
       }
+      // Mini Soccer Star aim camera: fixed distance, low and behind you, a little up so the men round you show.
+      // It turns left and right round the ball (the swipe, orbit.deg) and never up, down, in or out.
+      if (mssFlags().yawOnly && f.phase === "aim" && f.ball) {
+        const ab = f.ball;
+        let gx = CX - ab.x, gz = -ab.y;
+        const gl = Math.hypot(gx, gz) || 1; gx /= gl; gz /= gl;
+        const yw = (orbit.deg * Math.PI) / 180, cy = Math.cos(yw), sy = Math.sin(yw);
+        const dx = gx * cy - gz * sy, dz = gx * sy + gz * cy; // the way he faces, turned by the swipe
+        mssCamObj.position.set(ab.x - CX - dx * 5.6, 2.5, ab.y - dz * 5.6);
+        mssCamObj.up.set(0, 1, 0);
+        mssCamObj.lookAt(ab.x - CX + dx * 9, 0.5, ab.y + dz * 9);
+        camera.position.copy(mssCamObj.position);
+        camera.quaternion.copy(mssCamObj.quaternion);
+        camera.fov = 62; camera.near = 0.1; camera.far = 700;
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        arenaClip.constant = 1e6; seatClip.constant = 1e6;
+        lean = 0;
+      }
       if (mssFlags().shotCam) {
         const b0 = f.ball;
         const p = mssShot.update({ t: f.t, dt, phase: f.phase, kind: f.kind, goalSide: f.goalSide, ball: b0 ? { x: b0.x, y: b0.y, z: b0.z, vx: b0.vx, vy: b0.vy, vz: b0.vz, live: b0.live } : null });
@@ -2222,6 +2241,18 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (mssKick) { // the kick screen draws the ball and you itself: neither stands in the lens
         ball.visible = false; ballShadow.visible = false;
         const yb0 = bodies.get("you"); if (yb0) yb0.p.root.visible = false;
+        if (mssKickBall.ball3d) {
+          // the real ball model where the screen's ball sits (bottom centre, 56% of the width), turning slowly
+          const asp = camera.aspect, th = Math.tan((camera.fov * Math.PI) / 360), dd = 1.3;
+          const rpx = 0.28 * asp; // the ball's radius as a share of the screen height
+          const cyN = 2 * (0.1 + rpx) - 1;
+          mssV.set(0, cyN * dd * th, -dd);
+          camera.localToWorld(mssV);
+          ball.position.copy(mssV);
+          ball.scale.setScalar((rpx * 2 * dd * th) / BALL_R);
+          ball.rotation.y = nowT * 0.5;
+          ball.visible = true; ballShadow.visible = false;
+        }
       }
       // Measuring (test tools set window.__ev3dDiag = {} first; nothing runs otherwise):
       // every man's drawn step this frame, every size, and your kicking foot to the ball at contact.
