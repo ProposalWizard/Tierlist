@@ -289,6 +289,9 @@ function measureRing(s: BodySource, c: V3, axis: V3, ref: V3, halfBand: number, 
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+const dot3 = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm3 = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const cross3 = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 /** The source as a thing on this bone sees it (BodySource.posFor). */
 const seenBy = (s: BodySource, bone: string): BodySource => (s.posFor?.[bone] ? { ...s, pos: s.posFor[bone] } : s);
@@ -307,19 +310,47 @@ export function measureBody(src: BodySource): BodyFit {
   const neck = measureRing(seenBy(src, "neck"), neckC, [0, 1, 0], [0, 0, 1], 0.012, 0.11, mostly(["neck", "Head", "Spine"]));
   const hips = J("Hips");
   const waist = measureRing(s, [hips[0], hips[1] + 0.06, hips[2]], [0, 1, 0], [0, 0, 1], 0.015, 0.3, (i) => !arms(i));
+  // the hand's frame: the file's own (meta.hands), checked against the mesh. On a body whose hand is round and
+  // thick (w2 since women v2, 3 Dec 2026) the file's frame came out turned ~40° (its length taken for its width), so a
+  // phone lay across her fingers and into her hip. When the file's "along" is more than 20° off the line from the
+  // wrist to the fingertips, the frame is measured from the mesh: along that line, palm the thin way, toward the body.
+  const handFrame = (S: "Left" | "Right", k: "L" | "R") => {
+    const hf = s.hands?.[k] ?? { along: [0, -1, 0] as V3, palm: [k === "L" ? -1 : 1, 0, 0] as V3, thumb: [0, 0, 1] as V3, len: 0.19 };
+    const h = J(`${S}Hand`), bi = s.bones.map((b, i) => (b.startsWith(`${S}Hand`) ? i : -1)).filter((i) => i >= 0);
+    const pts: V3[] = [];
+    for (let i = 0; i < s.pos.length / 3; i++) if (bi.reduce((t, b) => t + share(s, i, b), 0) >= 0.5) pts.push([s.pos[i * 3] - h[0], s.pos[i * 3 + 1] - h[1], s.pos[i * 3 + 2] - h[2]]);
+    if (pts.length < 30) return hf;
+    const far = Math.max(...pts.map((d) => Math.hypot(...d)));
+    const tips = pts.filter((d) => Math.hypot(...d) > far * 0.85);
+    const tip = norm3(tips.reduce((a, d) => add(a, d), [0, 0, 0] as V3));
+    if (dot3(tip, norm3(hf.along)) > Math.cos((20 * Math.PI) / 180)) return hf;
+    // the thin way across: the least spread of the points in the plane square to the hand's length
+    const ref: V3 = Math.abs(tip[0]) < 0.9 ? [1, 0, 0] : [0, 0, 1];
+    const e1 = norm3(add(ref, tip, -dot3(ref, tip))), e2 = cross3(tip, e1);
+    const c = pts.reduce((a, d) => add(a, d, 1 / pts.length), [0, 0, 0] as V3);
+    let a11 = 0, a12 = 0, a22 = 0;
+    for (const d of pts) { const q = add(d, c, -1), u = dot3(q, e1), v = dot3(q, e2); a11 += u * u; a12 += u * v; a22 += v * v; }
+    const th = 0.5 * Math.atan2(2 * a12, a11 - a22) + Math.PI / 2; // the axis of least spread
+    let palm = norm3(add(add([0, 0, 0], e1, Math.cos(th)), e2, Math.sin(th)));
+    if (palm[0] * (k === "L" ? -1 : 1) < 0) palm = [-palm[0], -palm[1], -palm[2]];
+    let thumb = cross3(tip, palm);
+    if (thumb[2] < 0) thumb = [-thumb[0], -thumb[1], -thumb[2]];
+    return { along: tip, palm, thumb, len: Math.max(...pts.map((d) => dot3(d, tip))) };
+  };
+  const frames = { L: handFrame("Left", "L"), R: handFrame("Right", "R") };
   const wrist = (S: "Left" | "Right", k: "L" | "R") => {
     const h = J(`${S}Hand`), f = J(`${S}ForeArm`);
     const a = sub(h, f); const al = Math.hypot(...a);
     const an: V3 = [a[0] / al, a[1] / al, a[2] / al];
     const c = add(h, an, -0.035);
     // the back of the hand: away from the palm (the file's own hand frame)
-    const palm = s.hands?.[k].palm ?? [k === "L" ? -1 : 1, 0, 0];
+    const palm = frames[k].palm;
     return measureRing(seenBy(src, `${S}ForeArm`), c, an, [-palm[0], -palm[1], -palm[2]], 0.02, 0.075, mostly([`${S}ForeArm`, `${S}Hand`]));
   };
   const grip = (S: "Left" | "Right", k: "L" | "R"): GripFit => {
     const s = seenBy(src, `${S}Hand`);
     const h = J(`${S}Hand`);
-    const hf = s.hands?.[k] ?? { along: [0, -1, 0] as V3, palm: [k === "L" ? -1 : 1, 0, 0] as V3, thumb: [0, 0, 1] as V3, len: 0.19 };
+    const hf = frames[k];
     // the hand's own points (its bone and its fingers'): the palm's surface along the palm direction
     const hb = s.bones.indexOf(`${S}Hand`);
     let palmOut = 0.012, n = 0;

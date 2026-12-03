@@ -24,7 +24,11 @@ type Three = typeof import("three");
 type V = THREE.Vector3;
 
 /** A bind-space point → where it goes (just inside the item), or null: not covered / already inside. `hair`: a point of a separate hair file. */
-export type Press = (v: V, hair: boolean) => V | null;
+export type Press = ((v: V, hair: boolean) => V | null) & {
+  /** Optional: shown every point of a hair file first (bind space, x y z in a row), before any is pressed: a cap
+   * finds a high ponytail there, to bring all of it down to the back opening as one piece. */
+  prepare?: (pts: Float32Array) => void;
+};
 /** What hair.ts calls on hair that loads after the item is on (returns the points moved). */
 export type HairPress = (hair: THREE.SkinnedMesh) => number;
 
@@ -74,6 +78,7 @@ export function coverHead(T: Three, p: Person3D, press: Press, opts: { hideHair?
     const f = new Float32Array(p0.count * 3);
     for (let i = 0; i < p0.count; i++) { f[i * 3] = p0.getX(i); f[i * 3 + 1] = p0.getY(i); f[i * 3 + 2] = p0.getZ(i); }
     const pos = new T.BufferAttribute(f, 3);
+    press.prepare?.(f);
     const inkF = ink ? new Float32Array(f) : null;
     const v = new T.Vector3();
     let n = 0;
@@ -82,7 +87,9 @@ export function coverHead(T: Three, p: Person3D, press: Press, opts: { hideHair?
       const to = press(v, true);
       if (!to) continue;
       pos.setXYZ(i, to.x, to.y, to.z);
-      if (inkF) { const deep = to.clone().lerp(head, 0.4 * Math.min(1, v.distanceTo(to) / 0.03)); inkF[i * 3] = deep.x; inkF[i * 3 + 1] = deep.y; inkF[i * 3 + 2] = deep.z; }
+      // (the ink goes deeper only for hair pressed IN; hair moved and kept outside, a ponytail brought down, keeps its ink with it)
+      const pressedIn = to.distanceTo(head) < v.distanceTo(head) - 0.002;
+      if (inkF) { const deep = pressedIn ? to.clone().lerp(head, 0.4 * Math.min(1, v.distanceTo(to) / 0.03)) : to; inkF[i * 3] = deep.x; inkF[i * 3 + 1] = deep.y; inkF[i * 3 + 2] = deep.z; }
       n++;
     }
     geo.setAttribute("position", pos);

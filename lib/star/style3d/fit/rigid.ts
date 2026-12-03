@@ -411,10 +411,24 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
   const mr = m / Math.min(f.W, f.D), my = m / f.Hc;
   const toUnit = (b: V) => b.clone().applyMatrix4(f.inv), toBind = (u: V) => u.clone().applyMatrix4(f.m);
   const k1 = 1 - sp.thk, topIn = 1 - sp.thk;
-  return (v, hair) => {
+  // a ponytail's points: behind, and outside the cap (beyond its back wall, or above its top)
+  const isPony = (u: V, az: number, F: number) => Math.cos(az) < -0.2 && (F > 1.12 || u.y > 1.02);
+  let drop = 0;
+  const press: Press = (v, hair) => {
     const u = toUnit(v);
-    const az = Math.atan2(u.x, u.z);
-    const F = crownF2(sp, u.x, u.z);
+    let az = Math.atan2(u.x, u.z);
+    let F = crownF2(sp, u.x, u.z);
+    // a ponytail out of the back, low on the crown: left as it hangs (it comes out of the back as through the
+    // opening over the strap). A HIGH ponytail (its root on top of the head, above the cap) is moved down and a little
+    // back as one piece (prepare() measured how far), so it too comes out of the back opening instead of being
+    // pressed into the crown with only its loose ends left outside.
+    if (hair && drop > 0 && isPony(u, az, F)) {
+      const w = new T.Vector3(u.x, u.y - drop, u.z - 0.25 * drop);
+      const Fw = crownF2(sp, w.x, w.z), clearF = sp.prof(Math.max(0, Math.min(1, w.y))) + 0.05;
+      if (w.y < 0 || Fw >= clearF) return toBind(w);
+      if (Fw > 0.5) return toBind(new T.Vector3(w.x * (clearF / Fw), w.y, w.z * (clearF / Fw)));
+      u.copy(w); az = Math.atan2(u.x, u.z); F = crownF2(sp, u.x, u.z);
+    } else if (hair && Math.cos(az) < -0.55 && F > 1.12 && u.y > 0.004 / f.Hc && u.y < 0.55) return null;
     if (u.y <= 0.004 / f.Hc) {
       if (hair) {
         const below = -u.y, low = -0.06 / f.Hc;
@@ -433,8 +447,7 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
       if (u.y < -0.014 / f.Hc || F <= 1 - mr || Math.cos(az) < 0.2) return null;
       return toBind(new T.Vector3(u.x * ((1 - mr) / F), u.y, u.z * ((1 - mr) / F)));
     }
-    // a ponytail out of the back: well clear of the back wall, in the lower half of the crown
-    if (hair && Math.cos(az) < -0.55 && F > 1.12 && u.y < 0.55) return null;
+    az = Math.atan2(u.x, u.z); F = crownF2(sp, u.x, u.z);
     // inside the lining exactly as it is modelled (crownAt with k = 1 − thk)
     const y = Math.min(u.y, topIn - my * 1.5);
     const rMax = Math.max(0, sp.prof(y / topIn) * k1 - mr);
@@ -442,6 +455,18 @@ export function crownPress(T: Three, sp: CrownSpec, f: CrownFit, m = 0.004): Pre
     const k = F > rMax ? rMax / Math.max(F, 1e-6) : 1;
     return toBind(new T.Vector3(u.x * k, y, u.z * k));
   };
+  // (the cap only: it lets a ponytail out of the opening at the back. Not yet the beanie, see ACCESSORY_FIT.md)
+  if (sp.id === "cap") press.prepare = (pts) => {
+    const u = new T.Vector3();
+    let top = -Infinity;
+    for (let i = 0; i < pts.length; i += 3) {
+      u.set(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(f.inv);
+      const az = Math.atan2(u.x, u.z), F = crownF2(sp, u.x, u.z);
+      if (Math.cos(az) < -0.2 && F > 1.12 && u.y > top) top = u.y; // (how high the hair stands out behind: not how tall it is on top)
+    }
+    drop = top > 0.75 ? top - 0.45 : 0;
+  };
+  return press;
 }
 
 export interface CrownColours { main: string; second: string; detail: string; shine: number }

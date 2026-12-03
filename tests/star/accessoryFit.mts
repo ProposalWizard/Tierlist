@@ -28,13 +28,14 @@ import * as THREE from "three";
 import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js";
 import fs from "node:fs";
 import { nodeLoader } from "../../scripts/fit3d/nodeGltf";
-import { BENCH_HEADS, BENCH_POSES, benchItems, makeBenchPerson, poseBench, type BenchItem } from "../../scripts/fit3d/benchPeople";
+import { BENCH_HEADS, BENCH_POSES, benchItems, makeBenchPerson, poseBench, setBenchHair, type BenchItem } from "../../scripts/fit3d/benchPeople";
 import { loadPeople3d, poseRest, type Person3D } from "../../lib/star/people3d";
 import { headPoints } from "../../lib/star/style3d/fit/measure";
 
 const TOL = 0.003, FAIL_AT = 3, SHAPE_TOL = 0.002;
 const json = process.argv.includes("--json");
 const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
+setBenchHair(process.argv.find((a) => a.startsWith("--hair="))?.slice(7));
 const log = (...a: unknown[]) => { if (!json) console.log(...a); };
 
 // the game's hand props (new) or the old guessed offset (before the change: the module did not exist)

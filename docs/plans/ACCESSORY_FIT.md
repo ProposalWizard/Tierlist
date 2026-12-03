@@ -141,9 +141,21 @@ Pictures (every head × 3 poses, and 4 heads standing and turned):
 
 No outside assets: kenney.nl, poly.pizza and quaternius were blocked from the build machine (403), so every item is modelled in code. Nothing to credit, no LICENSE file needed. Higgsfield: not used, 0 credits.
 
-### v2 weak points
+### v2 weak points (updated after the cap rework, 3 Dec 2026)
 
-- Long hair under a cap or beanie is pressed away almost completely (w1's ponytail, w2's afro). A game would swap in a short "hat hair" cut. Not built.
+- Fixed: long hair under a cap is kept. What hangs below the band (long loose hair, a low ponytail, locs) stays as it is; a HIGH ponytail (w1, and w2 with `highPony`) is moved down as one piece to come out of the cap's back opening. Under a beanie a high ponytail still leaves loose strands at the back (not built yet).
 - The headphone cup that clears the jaw sits out from the collar on bearded heads (m2, m3): it reads as floating. The bench's neck camera crops the far cup.
-- The cap's peak is thin and its crown stiff: closer to a baseball cap drawing than cloth.
-- The beanie reads dark and smooth; the rib shading is faint at bench distance.
+- Fixed: the cap's peak is a curved plate with a thickness, and the beanie is lighter with ribs.
+- When the head looks down hard (the turned pose), the bill moves a little against the crown (it is carried partly by the face, which the neck partly carries): a faint crease can show at the bill's root.
+
+## Cap rework (Harry, 3 Dec 2026: the cap "still struggles")
+
+- **Faces forward:** the cap's yaw is the average of the ear line and the nose line from the fit table, not the Head bone's axes. The badge and the peak are centred on the face.
+- **Seated to the skull:** the band's front sits just above the brows, its back over the tops of the ears; width, depth and height come from the skull cage at brow height (baked hair ignored). The crown is no taller than the skull. One matrix per head (2-axis band plus height): no per-point moulding, so the shape is the same on every head (shape 0.0000).
+- **The peak:** curved down at its sides (the droop grows with the peak's length, so the corners never hang as flaps), 4.5 mm thick, with a rolled edge.
+- **The look:** every modelled item (cap, beanie, helmet, glasses, watch, headphones) uses the clothes' toon material (three bands) and the same ink line. Only the helmet keeps a small shine spot.
+- **Movement:** the bill and the band's low front are carried partly by the face (the cheek and brow skin are partly the neck's on these bodies). Without it the bill dipped into the nose when he looked down.
+- **Women v2 (merged 2feb784f5):** the phone was in w2's hip. Her file's hand frame was turned about 40 degrees, because her round hand made its length look like its width. The measurer now checks the file's hand frame against the line from the wrist to the fingertips and measures it again from the mesh when they are more than 20 degrees apart (`fit/measure.ts`). The left grips of w2, mgr2 and mgr3 changed.
+- **Testing other hair:** `--hair=w1:longLoose,w2:highPony` on the test, `BENCH_HAIR=…` on the sheet. Four hair sets on the women, 105 pairs each: 0 failed.
+
+Stills: `docs/plans/accessory-fit-v2/` cap-after, beanie-after, bench-cap-after, bench-beanie-after, cap-side, cap-women, cap-women-longhair, cap-women-ponytail-back, cap-women-longhair-back, beanie-women-longhair(-back), and helmet, glasses, watch, headphones and phone on the women (`*-women.webp`).
