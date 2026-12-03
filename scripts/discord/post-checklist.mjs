@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/**
+ * scripts/discord/post-checklist.mjs — post a checklist into one Discord channel,
+ * one message per item, so each can be ticked with a ✅ reaction and talked
+ * about in its own thread. (Harry, 3 Dec 2026: "Everything Left".)
+ *
+ *   node scripts/discord/post-checklist.mjs <list.json> --channel <id>            # look only
+ *   node scripts/discord/post-checklist.mjs <list.json> --channel <id> --apply    # post / update
+ *
+ * list.json: { "intro": "text", "groups": [ { "key": "A", "title": "…", "note": "…",
+ *              "items": [ { "id": "A1", "name": "…", "what": "…", "state": "…", "where": "…" } ] } ] }
+ * Message ids are kept beside the list in <list>.posted.json, so a second run
+ * EDITS what is there and only posts what is new. Nothing is ever deleted.
+ * Token: DISCORD_BOT_TOKEN, or none in a cloud session (the proxy adds it).
+ */
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+
+const args = process.argv.slice(2);
+const file = args[0];
+const arg = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+const CHANNEL = arg("--channel");
+const APPLY = args.includes("--apply");
+if (!file || !CHANNEL) { console.error("usage: post-checklist.mjs <list.json> --channel <id> [--apply]"); process.exit(1); }
+
+const API = "https://discord.com/api/v10";
+const TOKEN = process.env.DISCORD_BOT_TOKEN || "proxy-injected";
+const list = JSON.parse(readFileSync(file, "utf8"));
+const postedFile = file.replace(/\.json$/, ".posted.json");
+const posted = existsSync(postedFile) ? JSON.parse(readFileSync(postedFile, "utf8")) : {};
+
+async function api(method, path, body) {
+  for (let tries = 0; tries < 8; tries++) {
+    const r = await fetch(API + path, {
+      method,
+      headers: { authorization: `Bot ${TOKEN}`, "content-type": "application/json", "user-agent": "KnowitballHelper (https://knowitball.co.uk, 1.0)" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); await new Promise((s) => setTimeout(s, Math.ceil((j.retry_after ?? 1) * 1000) + 150)); continue; }
+    const text = await r.text();
+    if (!r.ok) throw new Error(`${method} ${path} → ${r.status} ${text.slice(0, 300)}`);
+    return text ? JSON.parse(text) : null;
+  }
+  throw new Error(`${method} ${path}: rate limited too many times`);
+}
+
+const STATE = { in: "🟢 in the game", half: "🟡 half built", off: "🔴 switched off", plan: "⚪ not built", unknown: "❔ not checked" };
+const itemText = (it) => {
+  const lines = [`**${it.id} · ${it.name}**  ${STATE[it.state] ?? it.state ?? ""}`.trim()];
+  if (it.what) lines.push(it.what);
+  if (it.check) lines.push(`> Look at: ${it.check}`);
+  return lines.join("\n").slice(0, 1900);
+};
+const groupText = (g) => [`# ${g.key} · ${g.title}`, g.note ?? "", `${g.items.length} items`].filter(Boolean).join("\n").slice(0, 1900);
+
+const jobs = [];
+if (list.intro) jobs.push({ key: "intro", content: list.intro.slice(0, 1900), pin: true });
+for (const g of list.groups) {
+  jobs.push({ key: `group:${g.key}`, content: groupText(g) });
+  for (const it of g.items) jobs.push({ key: `item:${it.id}`, content: itemText(it) });
+}
+console.log(`${jobs.length} messages (${list.groups.length} groups, ${list.groups.reduce((n, g) => n + g.items.length, 0)} items)${APPLY ? "" : "  — LOOK ONLY, add --apply"}`);
+
+let made = 0, edited = 0, same = 0;
+for (const j of jobs) {
+  const was = posted[j.key];
+  if (was && was.content === j.content) { same++; continue; }
+  if (!APPLY) { console.log(was ? "would edit" : "would post", j.key); continue; }
+  if (was) { await api("PATCH", `/channels/${CHANNEL}/messages/${was.id}`, { content: j.content }); posted[j.key] = { id: was.id, content: j.content }; edited++; }
+  else {
+    const m = await api("POST", `/channels/${CHANNEL}/messages`, { content: j.content, flags: 4096, allowed_mentions: { parse: [] } });
+    posted[j.key] = { id: m.id, content: j.content }; made++;
+    if (j.pin) await api("PUT", `/channels/${CHANNEL}/pins/${m.id}`).catch(() => {});
+  }
+  writeFileSync(postedFile, JSON.stringify(posted, null, 1));
+}
+console.log(`posted ${made}, edited ${edited}, unchanged ${same}`);
