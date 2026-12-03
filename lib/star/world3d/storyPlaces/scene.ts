@@ -24,7 +24,8 @@ import { people3dLook } from "../../look3d";
 import { addClips, clipInfo, loadAnims3d } from "../../three3d/footballAnims";
 import { FollowBoom, FollowZoom, attachFollowZoom, boxRoom, capOnLine, riseForMin, zoomedFollowCam } from "../../three3d/followCam";
 import { OrbitCam } from "../../three3d/orbitCam";
-import { buildGrid, makeTapMarker, type WalkGrid, type XZ } from "../../tapWalk";
+import { buildGrid, makeTapMarker, reachableToward, tapFloorPoint, TAP_HOLD_MS, type WalkGrid, type XZ } from "../../tapWalk";
+import { makeStickWalk } from "../stickWalk";
 import { angDiff } from "../../three3d/animBlend";
 import { numberCanvas, blobCanvas } from "../../shop3d/textures";
 import { toonSkinFor, toonHairFor } from "../../style3d/toon/bodies";
@@ -92,6 +93,8 @@ export interface PlaceCallbacks {
 
 export interface StoryPlaceController {
   tapId: (id: string) => void;
+  /** The on-screen stick (x right, y up, -1..1): the same walk as a tap (../stickWalk.ts). The keys work too. */
+  setStick: (x: number, y: number) => void;
   act: (id: string) => void;
   /** Hold a story's talk here: you and `withId` face each other, each line on its own shot. */
   talk: (withId: string, lines: { who: "him" | "you" | "none"; text: string }[]) => void;
@@ -325,7 +328,12 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   };
   const tapFloor = (p: XZ) => {
     endTalk(); pending = null; show(null);
-    const go = () => { marker.show(p[0], p[1]); you.walkTo(world, p, { onArrive: () => marker.fade() }); };
+    // 3 Dec 2026: a tap with no way to it (a wall, past the edge) walks you as far towards it as the floor goes; it used to do nothing
+    const go = () => {
+      if (you.walkTo(world, p, { onArrive: () => marker.fade() })) { marker.show(p[0], p[1]); return; }
+      const q = reachableToward(grid, [you.x, you.z], p);
+      if (q && you.walkTo(world, q, { onArrive: () => marker.fade() })) marker.show(q[0], q[1]);
+    };
     if (you.seated) you.leave(go); else go();
   };
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -348,8 +356,17 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       if (t !== null && (!bestO || t < bestO.t)) bestO = { t, o: ob };
     }
     if (best && (!bestO || best.t <= bestO.t + 0.3)) return tapPerson(best.n);
-    if (bestO) return tapObject(bestO.o);
-    if (d.y < -1e-3) { const t = -o.y / d.y; tapFloor([o.x + d.x * t, o.z + d.z * t]); }
+    if (bestO) {
+      // 3 Dec 2026: standing AT a thing (under the pull-up bar, at a counter), its tap shape fills the picture and
+      // every tap re-opened its card: you could not walk away. So when you are already at it, a tap whose floor
+      // point lies clear of the thing is a walk; a tap on the thing itself still opens it.
+      const at = bestO.o.pick.at, pr = bestO.o.pick.r;
+      const fp = Math.hypot(you.x - at[0], you.z - at[1]) < pr + 0.9 ? tapFloorPoint(o, d, [you.x, you.z], 40, 8) : null;
+      if (fp && Math.hypot(fp[0] - at[0], fp[1] - at[1]) > pr + 0.25) return tapFloor(fp);
+      return tapObject(bestO.o);
+    }
+    const p = tapFloorPoint(o, d, [you.x, you.z], 40, 8);
+    if (p) tapFloor(p);
   };
   const act = (a: string) => {
     if (a === "close") { pending = null; show(null); return; }
@@ -374,7 +391,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     const pu = (e: PointerEvent) => {
       lastP = null;
       if (!down || container.dataset.pinching) { down = null; return; }
-      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < 600) {
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < TAP_HOLD_MS) {
         if (talk) next(); else tap(e.clientX, e.clientY);
       }
       down = null;
@@ -504,11 +521,15 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     camera.position.copy(camPos); camera.lookAt(camLook);
   };
 
+  // the stick and the keys: never during a talk or a scripted moment
+  const stickWalk = makeStickWalk({ THREE, camera, you, world, grid, can: () => !talk && !moment && !filming && you.state !== "hidden", onStart: () => { pending = null; show(null); } });
+
   // ── one frame ──
   let simT = 0, frameN = 0, shadowT = 0;
   const step = (dt: number) => {
     simT += dt;
     stepMoment(dt);
+    stickWalk.step(dt);
     you.update(dt, world, true);
     for (const n of npcs) n.update(dt, world, true);
     blobs.forEach((b, n) => { const [x, z] = n.bodyXZ(); b.visible = n.root.visible; b.position.set(x, 0.012, z); });
@@ -553,7 +574,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
 
 
   const ctrl: StoryPlaceController = {
-    tapId, act, talk: startTalk, next, endTalk, play, seek: seekTo,
+    tapId, setStick: (x, y) => stickWalk.set(x, y), act, talk: startTalk, next, endTalk, play, seek: seekTo,
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, tier, people: people.filter((p) => p.root.visible).length }),
     debug: () => ({
       place: opts.place, tier, simT: +simT.toFixed(2), card: card?.title ?? null, talk: talk ? talk.i : null, moment: moment ? +moment.t.toFixed(2) : null,
@@ -566,7 +587,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       unpublish();
       if ((window as any).__storyPlace === ctrl) delete (window as any).__storyPlace;
       if (isOwner()) renderer.setAnimationLoop(null);
-      ro.disconnect(); detachZoom(); detachPointer();
+      ro.disconnect(); detachZoom(); detachPointer(); stickWalk.dispose();
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
       envTex.dispose(); pmrem.dispose();

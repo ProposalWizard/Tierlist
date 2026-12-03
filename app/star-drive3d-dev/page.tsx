@@ -10,6 +10,7 @@
  * ?call=borrow-car|borrow-watch|agent-interest|agent-photo|mate-casino|none · ?q=low|medium|high ·
  * ?film=1 (full screen; with ?demo=1 a scripted thumb: holds, an overtake, answers the call) ·
  * ?clean=1 (no buttons) · ?nopeople=1. Nothing is saved.
+ * ?career=1: the career's own drive-to-training screen on a made-up career (CareerDrive below).
  */
 import { AREA_TYPE_IDS, type AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
 import { Suspense, useMemo, useState } from "react";
@@ -28,12 +29,47 @@ import type { DriveSceneOptions } from "@/lib/star/drive3d/scene";
 import type { SteerMode } from "@/lib/star/drive3d/car";
 import type { CallMemory } from "@/lib/star/drive3d/calls";
 import "../star-3d-area-dev/stage3d.css";
+import DriveToTraining from "@/components/star/DriveToTraining";
+import Gym3D from "@/components/star/Gym3D";
+import { makeInitialCareer } from "@/lib/star/careerFlow";
+import { generateSquad } from "@/lib/star/squadData";
+import { PREMIER_LEAGUE_CLUBS } from "@/lib/star/clubs";
+import type { CareerState, StarPlayer } from "@/lib/star/types";
 
 const STEER_KEY = "star-drive-steer";
 const readSteer = (): SteerMode => { try { const v = localStorage.getItem(STEER_KEY); return v === "stick" || v === "tilt" ? v : "lanes"; } catch { return "lanes"; } };
 
 export default function Drive3DTestPage() {
-  return <Suspense><Drive3DTest /></Suspense>;
+  return <Suspense><Pick /></Suspense>;
+}
+
+function Pick() {
+  const params = useSearchParams();
+  return params.get("career") === "1" ? <CareerDrive /> : <Drive3DTest />;
+}
+
+/**
+ * ?career=1: THE CAREER'S OWN SCREEN on a made-up career (nothing saved): components/star/DriveToTraining.tsx and the
+ * gym through the compound's door, wired exactly as app/star-dev/page.tsx wires its "drive-3d" and "gym-3d" phases
+ * (the drive in → the compound → each door and back out → the drive home). The tap-to-move check
+ * (scripts/star-sandbox/tap-to-move.mjs) walks this, because the career page itself is too big for a small machine.
+ * &start=in|compound|back.
+ */
+function CareerDrive() {
+  const params = useSearchParams();
+  const s0 = params.get("start");
+  const [start, setStart] = useState<"in" | "compound" | "back">(s0 === "compound" || s0 === "back" ? s0 : "in");
+  const [gym, setGym] = useState(false);
+  const [fork, setFork] = useState<string | null>(null);
+  const [career, setCareer] = useState<CareerState>(() => {
+    const player = { firstName: "Test", lastName: "Player", age: 24, skinTone: "medium", club: "Arsenal", clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as unknown as StarPlayer;
+    const c = makeInitialCareer(player, [...PREMIER_LEAGUE_CLUBS], "premier");
+    c.squad = generateSquad(7);
+    return c;
+  });
+  if (fork) return <div data-drive-career-fork={fork} style={{ position: "fixed", inset: 0, display: "grid", placeItems: "center", background: "#0b0d12", color: "#fff", fontWeight: 900 }}>The fork: {fork} (the career opens it)</div>;
+  if (gym) return <Gym3D career={career} backLabel="Outside" onBack={() => { setGym(false); setStart("compound"); }} onCareer={setCareer} />;
+  return <DriveToTraining key={start} career={career} start={start} onCareer={setCareer} onGym={() => setGym(true)} onFork={(f) => setFork(f)} onBack={() => setFork("training page")} />;
 }
 
 function Drive3DTest() {

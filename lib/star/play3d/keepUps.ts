@@ -148,6 +148,8 @@ export function keepUpsDrill(o: { kidName: string; target: number; onState?: (s:
       o.onState?.(state);
       return {
         world, camera: "practice", stick: "corner",
+        // the ball is at your feet: your own eyes would not see your touch
+        views: { allowed: ["shoulder", "wide"], default: "shoulder" },
         frame: () => ({ target: { x: CX, y: 4 } }),
         hint: "Tap as the ball drops to your foot. You step under it yourself.",
         hints: {

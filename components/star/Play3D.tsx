@@ -46,6 +46,8 @@ import type { Person3 } from "@/lib/star/play3d/freeRoam";
 import type { Play3DController, Play3DPerson } from "@/lib/star/play3d/scene";
 import { ResultPanel, type GameResult } from "./relgames/Shell";
 import BackPill3D from "./BackPill3D";
+import DrillViewButton, { useDrillView } from "./DrillViewButton";
+import { ALL_DRILL_VIEWS } from "@/lib/star/three3d/drillView";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import Reload3dPill from "./Reload3d";
 import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
@@ -153,6 +155,12 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
     }).filter((m) => m.off || m.aim);
   };
   const [three, setThree] = useState<"loading" | "ready" | "off">("loading");
+  // the camera: first person | over the shoulder | wide (lib/star/three3d/drillView.ts), what this drill allows, remembered per drill
+  const views = session.views ?? ALL_DRILL_VIEWS;
+  const [view, setView] = useDrillView(drill.id, views);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  useEffect(() => { ctrl.current?.setView(view); }, [view, three]);
   /** Call for it: the cooldown left, and the last answer with where you and he are on screen. */
   const [callUi, setCallUi] = useState<{ cd: number; ans?: { ok: boolean; why: string; you?: { x: number; y: number }; mate?: { x: number; y: number; off: boolean } } }>({ cd: 0 });
   const callView = () => {
@@ -243,6 +251,7 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
         hRef.current = hLook;
         const c = await createPlay3DScene(el, session.world, { kit: { shirt: kit.shirt, trim: kit.trim }, people, teamKits: session.bibs ? bibsFor(kit.shirt) : undefined }, {
           camera: session.camera,
+          view: viewRef.current,
           // after the phone took the 3D away: Low (as the garden and the house)
           ...(restarts > 0 ? { quality: "low" as const } : {}),
           isDead: () => dead,
@@ -430,6 +439,7 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
   return (
     <div className="fixed inset-0 z-[70] overflow-hidden bg-[#0b1220] text-white" data-relgame={drill.name} data-play3d-full>
       <BackPill3D onBack={onExit} />
+      {three === "ready" && !result && <DrillViewButton view={view} views={views} onChange={setView} />}
       <div ref={fullRef} className="absolute inset-0 select-none overflow-hidden" style={{ touchAction: "none" }} data-play3d={three} data-play3d-controls={scheme}>
         <div ref={holder} className="absolute inset-0" />
         <div

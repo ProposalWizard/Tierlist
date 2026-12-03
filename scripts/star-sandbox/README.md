@@ -73,3 +73,20 @@ flips 2D/3D many times (mid ball drag, mid grass press, mid pinch, after a
 diagonal drag near the ball), then checks a swipe turns the camera, a pinch
 zooms, a pull-back kicks, and the listener count did not grow. Exits 1 on a
 failure. `tests/star/switch3dInput.mts` runs it when `STAR_SWITCH3D_URL` is set.
+
+## Does a tap move you? (`tap-to-move.mjs`, 3 Dec 2026)
+
+Every walk-around 3D place at phone size (390x844, real touch): entered as a player does, then five checks: one
+floor tap, eight taps all over the picture (how many walk you), a slow press, the keys, the joystick. Prints a
+table; exit code 1 if a place fails.
+
+```bash
+npm run dev -- -p 3147 &
+node scripts/star-sandbox/tap-to-move.mjs                       # every place (about an hour on software 3D)
+node scripts/star-sandbox/tap-to-move.mjs --only compound       # names containing "compound"
+node scripts/star-sandbox/tap-to-move.mjs --exact --only house  # that one place
+node scripts/star-sandbox/tap-to-move.mjs --shots DIR --json out.json
+```
+
+One good tap is not proof: the first version stopped at the first tap that worked and missed that every later tap
+in the house hit a wall and did nothing. Always read the "taps that walked you" column.

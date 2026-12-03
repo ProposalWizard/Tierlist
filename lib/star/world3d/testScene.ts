@@ -30,7 +30,8 @@ import { addClips, clipInfo, loadAnims3d } from "../three3d/footballAnims";
 import { FOLLOW_CAM_D, FollowBoom, FollowZoom, attachFollowZoom, boxRoom, capOnLine, loadFollowZoom, riseForMin, zoomedFollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { OrbitCam } from "../three3d/orbitCam";
-import { buildGrid, makeTapMarker, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, makeTapMarker, reachableToward, tapFloorPoint, TAP_HOLD_MS, type WalkGrid, type XZ } from "../tapWalk";
+import { makeStickWalk } from "./stickWalk";
 import { angDiff } from "../three3d/animBlend";
 import { numberCanvas, blobCanvas } from "../shop3d/textures";
 import { lawnCanvasSoft, meadowCanvas, hedgeCanvas, gravelCanvas, boardsCanvas, brickCanvas, skyCanvas, slateCanvas } from "../garden3d/textures";
@@ -133,6 +134,8 @@ export interface WorldController {
   debug: () => Record<string, unknown>;
   /** First person | third person (the eye button; lib/star/three3d/viewCam.ts), remembered per device. */
   setView: (m: ViewMode) => void;
+  /** The on-screen stick (x right, y up, each -1..1): you walk that way, the camera's way being up; pushed right over you jog. WASD and the arrows do the same. */
+  setStick: (x: number, y: number) => void;
   viewMode: () => ViewMode;
   /** Tests and the measuring script: stand you here, facing `yaw`, the camera settled behind you. */
   teleport: (x: number, z: number, yaw: number) => void;
@@ -1097,9 +1100,24 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const tapFloor = (p: XZ) => {
     endTalk(); pending = null; show(null);
     if (lunchOpen) { lunchOpen = false; cb.onLunch?.(null); }
-    const go = () => { marker.show(p[0], p[1]); you.walkTo(world, p, { onArrive: () => marker.fade() }); };
+    const go = () => {
+      // 3 Dec 2026 (Harry: "you can't even click to move anymore"): a tap the path finder could not take (more than
+      // 3 m from any floor: a building, a fenced pitch, beyond the edge) used to do NOTHING. Now you walk as far
+      // towards it as you can.
+      if (you.walkTo(world, p, { onArrive: () => marker.fade() })) { marker.show(p[0], p[1]); return; }
+      const q = reachableToward(grid, [you.x, you.z], p);
+      if (q && you.walkTo(world, q, { onArrive: () => marker.fade() })) marker.show(q[0], q[1]);
+    };
     if (you.seated) you.leave(go); else go();
   };
+
+  // ── The stick and the keys (3 Dec 2026, ./stickWalk.ts): every other walk-around place has them; here a tap was the only way to move ──
+  const stickWalk = makeStickWalk({
+    THREE, camera, you, world, grid,
+    can: () => !demo && !gym?.active && (!arr || arrOut) && !goingTo && you.state !== "hidden",
+    // the first push: as a tap on the floor (the arrival shot lets go, cards shut)
+    onStart: () => { introShot = null; endTalk(); pending = null; show(null); marker.fade(); if (lunchOpen) { lunchOpen = false; cb.onLunch?.(null); } },
+  });
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const tap = (clientX: number, clientY: number) => {
@@ -1124,11 +1142,19 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       if (t !== null && (!bestO || t < bestO.t)) bestO = { t, o: ob };
     }
     if (best && (!bestO || best.t <= bestO.t + 0.3)) return tapPerson(best.n);
-    if (bestO) return tapObject(bestO.o);
-    if (d.y < -1e-3) {
-      const t = -o.y / d.y;
-      tapFloor([o.x + d.x * t, o.z + d.z * t]);
+    if (bestO) {
+      // 3 Dec 2026: standing AT a thing (under the pull-up bar, at a counter), its tap shape fills the picture and
+      // every tap re-opened its card: you could not walk away. So when you are already at it, a tap whose floor
+      // point lies clear of the thing is a walk; a tap on the thing itself still opens it.
+      const at = bestO.o.pick.at, pr = bestO.o.pick.r;
+      const fp = Math.hypot(you.x - at[0], you.z - at[1]) < pr + 0.9 ? tapFloorPoint(o, d, [you.x, you.z], 60, 12) : null;
+      if (fp && Math.hypot(fp[0] - at[0], fp[1] - at[1]) > pr + 0.25) return tapFloor(fp);
+      return tapObject(bestO.o);
     }
+    // the floor under the finger; a tap with no floor under it (the sky, the top of a building, a far wall) walks you
+    // that way instead of doing nothing (3 Dec 2026), never further than FAR_TAP_M in one tap
+    const p = tapFloorPoint(o, d, [you.x, you.z], 60, 12);
+    if (p) tapFloor(p);
   };
   const act = (a: string) => {
     if (a === "close") { endTalk(); pending = null; show(null); return; }
@@ -1235,7 +1261,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     const pu = (e: PointerEvent) => {
       lastP = null;
       if (!down || container.dataset.pinching) { down = null; return; }
-      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < 600) tap(e.clientX, e.clientY);
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < TAP_HOLD_MS) tap(e.clientX, e.clientY);
       down = null;
     };
     renderer.domElement.addEventListener("pointerdown", pd);
@@ -1410,6 +1436,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       if (b2) b2.speed += ((on ? mateBeltSpeed : 0) - b2.speed) * Math.min(1, dt * 3);
     }
     stepArrive(dt);
+    stickWalk.step(dt);
     you.update(dt, world, true);
     gym?.afterPose(dt);
     mateGym.forEach((m) => m.ex.restore());
@@ -1503,6 +1530,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     perf: () => { const o = { ...perf }; perf.frames = 0; perf.stepMs = 0; perf.renderMs = 0; return o; },
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, tier, people: people.filter((p) => p.root.visible).length, animated }),
     setView: (m) => { view.set(m); },
+    setStick: (x, y) => stickWalk.set(x, y),
     skipArrive: () => { if (arr && AR) AR.skipArrival(arr); },
     teleport: (x, z, yaw) => { if (you.seated) return; you.stop(); you.place(x, z, yaw); camYaw = yaw + Math.PI; first = true; if (compound?.follow(x, z)) renderer.shadowMap.needsUpdate = true; },
     viewMode: () => view.mode,
@@ -1558,6 +1586,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       ro.disconnect();
       detachZoom();
       onPointer();
+      stickWalk.dispose();
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
       cull?.dispose();
