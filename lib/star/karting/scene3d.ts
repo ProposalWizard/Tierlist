@@ -3,14 +3,15 @@
  * KARTING — the 3D (job N, 28 Nov 2026). Draws ./sim.ts: the track (tarmac ribbon, kerbs, the white edges,
  * the chequered line), the tyre walls, the grass, a gantry over the line, the pit garage and the café, trees,
  * and five karts with their drivers in helmets. The camera sits behind your kart. Code-built, painted in
- * vertex colours and joined into a few draws (the world kit's painter, world3d/gymPlace.ts); one sky light,
- * one sun (the light rule). Nothing to download.
+ * vertex colours and joined into a few draws (the world kit's painter, world3d/gymPlace.ts). The light, the
+ * tone curve, the haze and the finishing pass are the HOUSE LOOK's (lib/star/houseLook: "day", the garden's
+ * own day), not this file's: one sky light, one sun (the light rule). Nothing to download.
  *
  * The drivers are simple helmeted figures for this first version (the kit's people bodies cannot sit in a
  * kart yet: a seated-in-a-kart pose is the next pass).
  */
-import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
-import { acquireRenderer, rememberGpu } from "../three3d/perf";
+import type { Quality3d } from "../three3d/quality";
+import { startArea3d } from "../houseLook/startArea3d";
 import { publishFrameStep } from "../frameStep";
 import { painter, shadeOf } from "../world3d/gymPlace";
 import { lawnCanvasSoft, gravelCanvas, skyCanvas } from "../garden3d/textures";
@@ -23,18 +24,15 @@ export interface KartCallbacks { onHud: (h: KartHud) => void; onDone: (r: KartOu
 export interface KartController { steer: (v: number) => void; start: () => void; quit: () => KartOut; dispose: () => void; race: () => Race }
 
 export async function startKartRace(container: HTMLElement, cb: KartCallbacks, opts: KartOpts): Promise<KartController> {
-  const tier = opts.quality ?? quality3dTier();
-  const prof = TIER_PROFILES[tier];
   const THREE: any = await import("three");
   const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
-  rememberGpu(renderer);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prof.maxPixelRatio));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = false; // a phone: blobs under the karts, no shadow map
-  const scene = new THREE.Scene();
+  // the house look by day; no shadow map (a phone: blobs under the karts). The one thing of its own: the haze
+  // starts further out, the track is 200 m across
+  const area = await startArea3d(THREE, container, {
+    area: "karting", lighting: "day", quality: opts.quality, shadows: false,
+    own: { fog: { color: "#e3d3b6", near: 90, far: 260 }, reason: "karting: the track is 200 m across, so the haze starts at 90 m, not the garden's 30 m" },
+  });
+  const { renderer, release, isOwner, prof, scene, look } = area;
   const camera = new THREE.PerspectiveCamera(64, 1, 0.1, 400);
   const tex = (c: HTMLCanvasElement, rep?: [number, number]) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = prof.anisotropy; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } return t; };
   const add = (g: any, m: any) => { const me = new THREE.Mesh(g, m); scene.add(me); return me; };
@@ -44,11 +42,10 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
   if (opts.wait) R.count = Infinity;
 
   // ── the light and the sky ──
-  scene.add(new THREE.HemisphereLight("#f4f7ff", "#4b5a3e", 1.25));
-  const sun = new THREE.DirectionalLight("#fff4e0", 1.5); sun.position.set(-40, 60, 30); scene.add(sun);
-  const sky = add(new THREE.SphereGeometry(300, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas("#6fa3d8", "#b9d6ee", "#e8eef2")), side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }));
+  // (the sky light, the sun and the haze are already in the scene: startArea3d)
+  const skyC = look.sky ?? ["#3f78bf", "#9cc2e4", "#f4dcb4"];
+  const sky = add(new THREE.SphereGeometry(300, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas(skyC[0], skyC[1], skyC[2])), side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }));
   sky.renderOrder = -1;
-  scene.fog = new THREE.Fog("#dfe8ee", 90, 260);
   const grass = add(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: tex(lawnCanvasSoft(), [80, 80]), roughness: 0.95 }));
   grass.rotation.x = -Math.PI / 2;
 
@@ -193,14 +190,16 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     const now = performance.now();
     let dt = Math.min(0.1, (now - last) / 1000); last = now;
     while (dt > 1e-4) { const h = Math.min(1 / 60, dt); step(h); dt -= h; }
-    renderer.render(scene, camera);
+    area.frame(now);
+    area.render(scene, camera);
   };
   place();
+  await area.compile(scene, camera);
   if (isOwner()) renderer.setAnimationLoop(loop);
   let simT = 0;
   const unpublish = publishFrameStep({
     duration: 90,
-    seek: (t: number) => { if (!filming) { filming = true; renderer.setAnimationLoop(null); } while (simT + 1 / 120 < t) { step(1 / 60); simT += 1 / 60; } renderer.render(scene, camera); },
+    seek: (t: number) => { if (!filming) { filming = true; renderer.setAnimationLoop(null); } while (simT + 1 / 120 < t) { step(1 / 60); simT += 1 / 60; } area.render(scene, camera); },
   });
   const ctrl: KartController = {
     steer: (v) => { steer = Math.max(-1, Math.min(1, v)); },
@@ -211,6 +210,7 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
       disposed = true; unpublish();
       if (isOwner()) renderer.setAnimationLoop(null);
       ro.disconnect();
+      area.dispose();
       release(scene);
       if ((window as any).__kart === ctrl) delete (window as any).__kart;
     },
