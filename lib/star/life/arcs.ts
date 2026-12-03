@@ -304,7 +304,50 @@ function startRun(c: CareerState, life: LifeState, arc: LifeArc, beat: ArcBeat):
 export interface ArcPick { arc: string; beat: string }
 export interface MomentResult { career: CareerState; screens: ArcPick[]; offers: { arc: string; beat: string; person: string }[]; notices: ArcNotice[] }
 
-export interface MomentOpts { rng: () => number; facts?: FactOverride; /** Test page: start this arc even if its first beat's trigger says no. */ force?: string }
+export interface MomentOpts { rng: () => number; facts?: FactOverride; /** Test page: start this arc even if its first beat's trigger says no. */ force?: string;
+  /** The driving map is on (free driving): a beat with a place on the map (`map`) waits for you to drive there
+   *  (./mapMissions.ts arriveAt) and is not played by its ordinary moment. Off (default): exactly as before. */
+  mapOn?: boolean }
+
+/**
+ * A beat with a place on the map (BeatMap): the last life week the place is there, or null when it is not on
+ * the map now (the beat cannot play yet, has played, or its promise is not open).
+ */
+export function beatMapUntil(c: CareerState, arc: LifeArc, run: ArcRun, beat: ArcBeat): number | null {
+  const m = beat.map;
+  if (!m || (run.f[beat.id]?.length ?? 0) > 0) return null;
+  if (run.done && !(beat.id in run.s)) return null;
+  if ("promise" in m.until) {
+    const pid = m.until.promise;
+    const p = (lifeOf(c).promises ?? []).find((x) => x.arc === arc.id && x.id === pid && x.st === "open");
+    if (!p) return null;
+    return p.due >= 0 ? p.due : lifeWeek(c) + 4;
+  }
+  const from = beatFrom(arc, run, beat);
+  if (from === null || lifeWeek(c) < from) return null;
+  return from + m.until.weeks;
+}
+
+/** The driving map is on: a mission whose weeks ran out plays its `missed` ending (you never turned up). */
+function missedMissions(c0: CareerState, note: (n: ArcNotice) => void, rng: () => number): CareerState {
+  let c = c0;
+  const now = lifeWeek(c);
+  for (const [id, run] of Object.entries(arcsOf(c))) {
+    const arc = arcById(id);
+    for (const beat of arc?.beats ?? []) {
+      const m = beat.map;
+      if (!arc || !m || !("weeks" in m.until)) continue;
+      const until = beatMapUntil(c, arc, run, beat);
+      if (until === null || now <= until) continue;
+      const opened = openBeat(c, id, beat.id);
+      if (!opened) continue;
+      const r = playEnding(opened.career, opened.live, m.until.missed, { rng });
+      c = r.career;
+      note({ kind: "ignored", arc: id, title: `You never went: ${m.name ?? beat.title}`, text: r.result.text, w: now });
+    }
+  }
+  return c;
+}
 
 /**
  * A moment in the week. Ticks the stories along and says what wants a
@@ -319,6 +362,7 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
   c = expireOffers(c, (n) => notices.push(n), opts.rng, false);
   // 2. Promises: a reminder a week out, broken once the date is gone.
   c = promiseClock(c, (n) => notices.push(n), opts.rng);
+  if (opts.mapOn) c = missedMissions(c, (n) => notices.push(n), opts.rng);
   // A game screen's effect runs out (the tactics board's position, the team sheet's pick).
   if (moment === "after-match") c = tickGameScreens(c);
   let life = cloneLife(lifeOf(c));
@@ -455,6 +499,8 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
       if (!beatOpen(c, arc, run, beat, moment, opts.facts) && !(opts.force === arc.id && beat === arc.beats[0] && !run.f[beat.id])) continue;
       const entry = beat.event.entry;
       if (entry?.kind === "standing") continue;
+      // its place is on the driving map: it waits for you to drive there
+      if (opts.mapOn && beat.map && opts.force !== arc.id) continue;
       if (entry?.kind === "offer") {
         if (run.o) continue;
         const cast = castFor(c, arc, run, beat);

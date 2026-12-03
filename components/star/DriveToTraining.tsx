@@ -12,11 +12,17 @@
  * At the compound, reception's and the canteen's doors open their rooms here (28 Nov 2026, lib/star/world3d/roomsPlace.ts):
  * the fade, the room, its "‹ Compound" back out of that same door. The canteen's lunch card changes the career (onCareer).
  *
+ * PLACES A STORY ADDS (3 Dec 2026; lib/star/life/mapMissions.ts, docs/plans/FREE_DRIVE_AND_MAP.md): the map gets this
+ * town's built places (the kart track …) and its temporary ones (a story's studio, with a deadline). Getting out at
+ * one opens what it is for: the kart race, the place in 3D, or the story's scene (`storyBeat`); leaving it puts you
+ * back in your car at that same bay.
+ *
  * Dressed from the career: your best car (the shop's order; the Hatchback when you own none), your club's kit and
  * number, your team-mates' names, your wage (a speed camera's fine). Saved: only an event's small effect
  * (lib/star/drive3d/events.ts, through dilemmas.ts applyEffects). The calls change nothing yet.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import type { CareerState } from "@/lib/star/types";
 import Drive3D from "./Drive3D";
 import World3D from "./World3D";
@@ -29,6 +35,11 @@ import { carFromShop, DRIVE_CARS } from "@/lib/star/drive3d/cars";
 import { driveSeed, freeDriveOn } from "@/lib/star/drive3d/careerFlag";
 import { unlocksOf } from "@/lib/star/life/unlocks";
 import { mapPlaceForWord, type MapPlaceId } from "@/lib/star/drive3d/mapPlaces";
+import { PLACE_DEF_BY_ID, type PlaceOpens } from "@/lib/star/drive3d/placeDefs";
+import { arriveAt, mapInputs, markShown, syncMap } from "@/lib/star/life/mapMissions";
+import { kartDrivers } from "@/lib/star/karting/drivers";
+import { placeOptions } from "@/lib/star/world3d/storyPlaces/cast";
+import type { StoryPlaceId } from "@/lib/star/world3d/storyPlaces/plan";
 import { arcsOf } from "@/lib/star/life/arcs";
 import { arcById } from "@/lib/star/life/arcBook";
 import { PACKED_APP } from "@/lib/app/packed";
@@ -39,6 +50,13 @@ import type { ForkChoice } from "@/lib/star/drive3d/drive";
 import type { SteerMode } from "@/lib/star/drive3d/car";
 import type { WorldOptions } from "@/lib/star/world3d/testScene";
 import { roomInfo, roomBack, type RoomId } from "@/lib/star/world3d/roomsPlan";
+
+// the places you can get out at load only when you do
+const KartRace = dynamic(() => import("./life/KartRace"), { ssr: false });
+const StoryPlace3D = dynamic(() => import("./life/StoryPlace3D"), { ssr: false });
+
+/** A story's scene at a place on the map: what the caller draws (the story player), and how it hands back. */
+export interface StoryBeatAt { arc: string; beat: string; career: CareerState; onCareer: (c: CareerState) => void; onDone: () => void }
 
 const STEER_KEY = "star-drive-steer";
 const readSteer = (): SteerMode => { try { const v = localStorage.getItem(STEER_KEY); return v === "stick" || v === "tilt" ? v : "lanes"; } catch { return "lanes"; } };
@@ -61,6 +79,15 @@ export interface DriveToTrainingProps {
   clip?: () => void;
   /** Free driving: you got out at the high street (the 3D shopping street). Absent: the shop, as the fork's "Shop". */
   onHighStreet?: () => void;
+  /**
+   * You got out at a story's place (a temporary mission): draw its scene. Absent (stories are off in this career):
+   * an honest card instead.
+   */
+  storyBeat?: (p: StoryBeatAt) => ReactNode;
+  /** Test page: open the full map as the drive starts. */
+  openMap?: boolean;
+  /** Test page (with start "back"): your car starts at this place's bay. */
+  startAt?: MapPlaceId;
 }
 
 /**
@@ -81,24 +108,42 @@ export function storyWantsAt(career: CareerState): MapPlaceId | null {
   return null;
 }
 
-export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip, onHighStreet }: DriveToTrainingProps) {
+export default function DriveToTraining({ career, start, onCareer, onGym, onFork, onBack, clip, onHighStreet, storyBeat, openMap, startAt }: DriveToTrainingProps) {
   // free driving (you steer, the mini-map) unless this device asked for the guided drive (careerFlag.ts)
   const [free] = useState(() => freeDriveOn());
-  const freeOf = (from: "home" | "compound"): DriveSceneOptions["free"] => (free ? {
-    start: from, unlocked: Array.from(unlocksOf(career.life)), wanted: storyWantsAt(career), noCasino: PACKED_APP,
-    // the usual trip is already on the map: training from home, home from training (change it on the map)
-    dest: from === "home" ? "compound" : "home",
-  } : undefined);
+  const dirty = useRef(false);
+  const freeOf = (from: MapPlaceId): DriveSceneOptions["free"] => {
+    if (!free) return undefined;
+    // this town's places: the ones a story built for good, and the temporary ones (lib/star/life/mapMissions.ts)
+    const c = syncMap(careerRef.current);
+    if (c !== careerRef.current) { careerRef.current = c; dirty.current = true; }
+    const m = mapInputs(c);
+    const all = unlocksOf(c.life);
+    return {
+      start: from, unlocked: m.unlocked.filter((u) => all.has(u)), places: m.places, fresh: m.fresh, wanted: storyWantsAt(c), noCasino: PACKED_APP,
+      // a mission with a deadline is offered first; else the usual trip: training from home, home from anywhere else
+      dest: m.dest && m.dest !== from ? m.dest : from === "home" ? "compound" : "home",
+    };
+  };
   /** Free driving: where you got out. */
   const arrived = (at: MapPlaceId) => {
     if (at === "compound") { setArrival({ skipped: false }); setStage("compound"); return; }
     if (at === "casino") { onFork("casino"); return; }
     if (at === "highstreet") { if (onHighStreet) onHighStreet(); else onFork("shop"); return; }
+    // a place a story added: its scene, or what the place is for
+    const a = arriveAt(careerRef.current, at);
+    const opens: PlaceOpens | null = a?.kind === "opens" ? a.opens : a ? null : PLACE_DEF_BY_ID.get(at)?.opens ?? null;
+    if (a?.kind === "beat") { setPlace({ key: at, beat: { arc: a.arc, beat: a.beat } }); setStage("place"); return; }
+    if (opens && (opens.kind === "game" || opens.kind === "story-place")) { setPlace({ key: at, opens }); setStage("place"); return; }
     onFork("home");
   };
+  // the place you got out at (a story's): what is open there; leaving it puts you back in the car at its bay
+  const [place, setPlace] = useState<{ key: MapPlaceId; opens?: PlaceOpens; beat?: { arc: string; beat: string } } | null>(null);
+  const [from, setFrom] = useState<MapPlaceId | null>(startAt ?? null);
+  const backToCar = () => { if (place) setFrom(place.key); setPlace(null); setStage("back"); };
   // getting out at your bay: the clip at the arrival's door moment (only while the setting is on, never after a skip)
   const [bayClip, setBayClip] = useState<"waiting" | "playing" | "done">(() => (transitionsOn() ? "waiting" : "done"));
-  const [stage, setStage] = useState<"in" | "compound" | "back">(start);
+  const [stage, setStage] = useState<"in" | "compound" | "back" | "place">(start);
   const [arrival, setArrival] = useState<{ skipped: boolean } | null>(null);
   // the corner pills only once you are out of the car
   const [out, setOut] = useState(false);
@@ -106,7 +151,9 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   const [room, setRoom] = useState<RoomId | null>(null);
   const [outOf, setOutOf] = useState<RoomId | null>(null);
   const careerRef = useRef(career);
-  careerRef.current = career;
+  if (!dirty.current) careerRef.current = career;
+  // the map's records changed while the drive was dressed (a new place, a mission over): saved after the render
+  useEffect(() => { if (dirty.current) { dirty.current = false; onCareer(careerRef.current); } });
 
   useEffect(() => {
     document.body.classList.add("knowitball-immersive");
@@ -135,7 +182,9 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   });
   const inOpts = useMemo(() => ({ ...driveOpts("in"), free: freeOf("home") }), []); // eslint-disable-line react-hooks/exhaustive-deps
   // free driving home: the same scene (the map is laid along the drive in), your car on the compound road
-  const backOpts = useMemo(() => (free ? { ...driveOpts("in"), seed: driveSeed(career.season, career.week, dress.day, "back"), free: freeOf("compound") } : driveOpts("back")), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // (from a story's place: your car is at that place's bay)
+  const backOpts = useMemo(() => (free ? { ...driveOpts("in"), seed: driveSeed(career.season, career.week, dress.day, "back"), free: freeOf(from ?? "compound") } : driveOpts("back")), [from, stage === "back"]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = (r: { fresh: string[]; gone: string[] }) => { const c = markShown(careerRef.current, r); careerRef.current = c; onCareer(c); };
   const worldOpts = useMemo<WorldOptions>(() => ({
     place: "compound", number: career.squadNumber ?? 10, club: career.player.club, kit: dress.kit, mates: dress.mates,
     arrive: { car: dress.car, mate: dress.mate, skip: outOf ? true : arrival ? arrival.skipped : true },
@@ -159,7 +208,7 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   if (stage === "in") {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="in">
-        <Drive3D options={inOpts} onDone={(r) => { takeEffects(r.effects); if (r.arrive && !(r.skipped && r.arrive === "compound")) { arrived(r.arrive); return; } setArrival({ skipped: r.skipped }); setStage("compound"); }} />
+        <Drive3D options={inOpts} onPlacesShown={shown} openMap={openMap} onDone={(r) => { takeEffects(r.effects); if (r.arrive && !(r.skipped && r.arrive === "compound")) { arrived(r.arrive); return; } setArrival({ skipped: r.skipped }); setStage("compound"); }} />
         {clip && <TransitionClip career={career} kind="garden-car" onDone={() => clip()} />}
       </div>
     );
@@ -167,7 +216,29 @@ export default function DriveToTraining({ career, start, onCareer, onGym, onFork
   if (stage === "back") {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="back">
-        <Drive3D options={backOpts} onDone={(r) => { takeEffects(r.effects); if (r.arrive) { arrived(r.arrive); return; } onFork(r.fork ?? "home"); }} />
+        <Drive3D key={from ?? "compound"} options={backOpts} onPlacesShown={shown} openMap={openMap && from === (startAt ?? null)} onDone={(r) => { takeEffects(r.effects); if (r.arrive) { arrived(r.arrive); return; } onFork(r.fork ?? "home"); }} />
+      </div>
+    );
+  }
+  if (stage === "place" && place) {
+    const o = place.opens;
+    return (
+      <div style={{ position: "fixed", inset: 0, zIndex: 40, background: "#0b0d12" }} data-drive-career="place" data-drive-place={place.key}>
+        {place.beat
+          ? (storyBeat
+            ? storyBeat({ ...place.beat, career, onCareer: (c) => { careerRef.current = c; onCareer(c); }, onDone: backToCar })
+            : <div data-drive-nostory style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", padding: 24, textAlign: "center", color: "#f8fafc" }}>
+                <div>
+                  <div style={{ fontWeight: 900, fontSize: 18 }}>Stories are not switched on in this career yet</div>
+                  <div style={{ fontSize: 13, color: "#cbd5e1", marginTop: 6 }}>The scene here plays once they are.</div>
+                  <button onClick={backToCar} style={{ ...PILL, marginTop: 14 }}>‹ Back to the car</button>
+                </div>
+              </div>)
+          : o?.kind === "game"
+            ? <KartRace drivers={kartDrivers(career, career.squad?.[0]?.id)} title="Your track" sub="Three laps" banner={`${career.player.lastName.toUpperCase()} RACEWAY`} seed={career.season * 977 + career.week * 31} onDone={() => { /* your own track: race again as often as you like */ }} onClose={backToCar} />
+            : o?.kind === "story-place"
+              ? <StoryPlace3D opts={placeOptions(career, o.place as StoryPlaceId)} onClose={backToCar} />
+              : null}
       </div>
     );
   }

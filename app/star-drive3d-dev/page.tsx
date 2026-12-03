@@ -17,6 +17,10 @@
  * ON FOOT AND BY BIKE (3 Dec 2026, lib/star/drive3d/footScene.ts): ?foot=1 (start out of the car) · ?bike=1 (start on
  * the bike) · ?moment=photo|kickabout|sign-shirt|lost-ball|bike-race|parcel (that street moment, just ahead) ·
  * ?nofoot=1 (the drive as it was: no walking, bike or moments) · ?deadline=1 (a story with a deadline: no moments).
+ *
+ * PLACES A STORY ADDS (3 Dec 2026; with ?career=1, see ./CareerDrive.tsx): ?open=kart-track (a place opens for good and
+ * rises on the map) · ?mission=studio (the screen-test story's studio, with its deadline) or ?mission=hotel (a plain
+ * temporary place) · ?seen=1 · ?expire=1 (its time is up: it leaves the map) · ?at=<place key> (start at its bay) · ?map=1.
  */
 import { AREA_TYPE_IDS, type AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -50,7 +54,8 @@ const CareerDrive = dynamic(() => import("./CareerDrive"), { ssr: false });
 function Drive3DTest() {
   const params = useSearchParams();
   // ?career=1: the career's own drive screen with a made-up career (./CareerDrive.tsx), start to finish
-  if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : "in"} />;
+  if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : "in"}
+    flags={{ open: params.get("open"), mission: params.get("mission"), seen: params.get("seen") === "1", expire: params.get("expire") === "1", at: params.get("at"), map: params.get("map") === "1" }} />;
   return <Drive3DTestBody />;
 }
 

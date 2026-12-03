@@ -111,6 +111,8 @@ export interface StoryOpts {
   facts: FactOverride;
   /** A short message on the page ("Nothing happened"). */
   toast: (t: string) => void;
+  /** Free driving is on: a beat with a place on the driving map waits for you to drive there (arcs.ts MomentOpts.mapOn). */
+  mapOn?: boolean;
   /** Test page: offer "Roll it instead" on the drill. */
   allowDice?: boolean;
 }
@@ -124,7 +126,7 @@ function callerLines(arcId: string, a: LifeActivity): string[] | undefined {
   return undefined;
 }
 
-export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
+export function useStory({ career, setCareer, rng, facts, toast, mapOn }: StoryOpts) {
   const [view, setView] = useState<StoryView | null>(null);
   const [queue, setQueue] = useState<StoryView[]>([]);
 
@@ -163,7 +165,7 @@ export function useStory({ career, setCareer, rng, facts, toast }: StoryOpts) {
 
   /** A moment: notices first, then the beat that wants a screen, else the offer (his round menu). */
   const moment = useCallback((c0: CareerState, m: LifeMoment, f: FactOverride = facts, pre: ArcNotice[] = [], force?: string): boolean => {
-    const r = arcMoment(c0, m, { rng, facts: f, force });
+    const r = arcMoment(c0, m, { rng, facts: f, force, mapOn });
     let c = r.career;
     const list: StoryView[] = [];
     const notes = [...pre, ...r.notices];

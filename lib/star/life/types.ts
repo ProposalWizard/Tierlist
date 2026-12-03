@@ -251,6 +251,9 @@ export interface LifeState {
   objs?: ObjectiveRun[];
   /** Things a story gave you ("item:dens-ball-bag", "garden:hundred-balls-corner"). */
   got?: string[];
+  /** Places on the driving map (./mapMissions.ts): the ones a story built for good, each with its town, and the
+   *  temporary ones (missions). At most 24. */
+  mp?: MapRec[];
   /** Notices waiting to be shown once (a promise kept or broken, a reminder text). */
   notes?: ArcNotice[];
   /** Club people (people.ts, 28 Nov 2026): the club whose people have the plain ids (your first club,
@@ -508,7 +511,56 @@ export interface ArcBeat {
   n?: number;
   /** A short cut scene played as the beat opens, before its talk (an id from storySceneIds.ts). */
   cutscene?: string;
+  /** A PLACE ON THE MAP for this beat (3 Dec 2026; ./mapMissions.ts): while the beat is waiting to be played the
+   *  place stands on the driving map as a temporary mission; drive there and get out to play the beat. */
+  map?: BeatMap;
   event: ArcEvent;
+}
+
+/**
+ * A beat's place on the driving map (a temporary mission).
+ *  - `place`: a definition id from lib/star/drive3d/placeDefs.ts ("tv-studio", "hotel" …), or the story's own.
+ *  - `name`: what THIS story calls it ("Pike Lane Studios"). An invented name: no real brands.
+ *  - `until`: when it leaves the map. `promise`: while that promise of this story is open (kept by this beat):
+ *    not turning up breaks the promise, with its cost. `weeks`: that many weeks after the beat can first play;
+ *    then `missed` (one of the beat's endings) plays: what not turning up does.
+ *  - `town`: "here" (default): it is added to whichever town you live in now. "start": the town you lived in when
+ *    the story began (a story about an old town's place).
+ */
+export interface BeatMap {
+  place: string | import("../drive3d/placeDefs").InlinePlaceDef;
+  name?: string;
+  /** One plain line for the map's card. */
+  line?: string;
+  until: { promise: string } | { weeks: number; missed: string };
+  town?: "here" | "start";
+}
+
+/**
+ * A place on the map, in the save (`life.mp`; ./mapMissions.ts). Every record carries its TOWN (the club's slug
+ * it was built at), so a career with several towns keeps each town's places.
+ */
+export interface MapRec {
+  /** Its key on the map. */
+  k: string;
+  /** Its definition: an id from lib/star/drive3d/placeDefs.ts, or a story's own. */
+  p: string | import("../drive3d/placeDefs").InlinePlaceDef;
+  /** The town it stands in (a club's slug). */
+  t: string;
+  /** The life week it was put on the map. */
+  w: number;
+  /** It has been shown rising on the map. */
+  s?: 1;
+  /** A temporary place: the last life week it is there. */
+  u?: number;
+  /** Its mission is over; it is shown sinking the next time the map opens, then the record goes. */
+  x?: 1;
+  /** Its own name, its card's line, its "be there by" words. */
+  n?: string; l?: string; b?: string;
+  /** The story beat it belongs to: "<arc id>|<beat id>". */
+  a?: string;
+  /** What opens when you get out (a mission with no story). */
+  o?: import("../drive3d/placeDefs").PlaceOpens;
 }
 
 export interface ArcPromiseDef {

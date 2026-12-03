@@ -27,7 +27,8 @@ import { addCardTree, addCardBush, cardGeometry, cardMaterial, loadCardAtlas, ne
 import { at, offsetAt, buildRoute, DRIVE_IN, LANE, ROAD_HALF, type Route } from "./route";
 import { buildRoadNet, type RoadNet } from "./freeRoads";
 import { startFreeCar, stepFreeCar, followInput, type FreeCar } from "./freeCar";
-import { mapPlaces, bayAt, type MapPlace, type MapPlaceId } from "./mapPlaces";
+import { mapPlaces, bayAt, siteModels, type MapPlace, type MapPlaceId, type PlacedInput } from "./mapPlaces";
+import { MAP_PAD_M } from "./mapPaint";
 import { buildWalkGround, layoutSolids, boxSolid, type Solid } from "./walkGround";
 import { buildFoot, type Foot, type FootUi, type FootMark, type FootMode } from "./footScene";
 import { newDrive, stepDrive, stepCallOnly, answerCall, answerEvent, chooseFork, skipDrive, cycleCam, liveCam, INTRO_S, STEP, type DriveSession, type DriveScript, type ForkChoice, type DriveCam } from "./drive";
@@ -75,8 +76,13 @@ export interface DriveSceneOptions {
    * Absent: the guided drive, exactly as before.
    */
   free?: {
-    /** Where the car starts. */
-    start: "home" | "compound" | "highstreet" | "casino";
+    /** Where the car starts: a place's key on the map (your house, the compound … or any place you got out at). */
+    start: MapPlaceId;
+    /** More places for this drive's map (./mapPlaces.ts PlacedInput): a story's temporary place with its
+     *  deadline, a place that is new (it rises on the full map), one whose mission is over (it sinks). */
+    places?: PlacedInput[];
+    /** Keys of places that are new since the map was last looked at (an unlock's place rising for the first time). */
+    fresh?: string[];
     /** Unlock ids this career has (../life/unlocks.ts): the story places among them are put on the map. */
     unlocked?: string[];
     /** The place a story wants you at now. */
@@ -109,7 +115,7 @@ export interface DriveUi {
   lane: "left" | "right";
   t: number;
   /** Free driving: the bay you are stopped in, your destination and how far it is by road, the camera. */
-  free?: { at: MapPlaceId | null; atName: string; atBuilt: boolean; atLine: string; dest: MapPlaceId | null; destName: string; distM: number; cam: FreeCam; noWay: boolean; /** out of the car (./footScene.ts): walking, the bike, the street moment */ foot?: FootUi };
+  free?: { at: MapPlaceId | null; atName: string; atBuilt: boolean; atLine: string; /** the bay is a temporary place: its deadline, in words */ atBy?: string; dest: MapPlaceId | null; destName: string; /** your destination is a temporary place: how long is left */ destLeft?: string; distM: number; cam: FreeCam; noWay: boolean; /** out of the car (./footScene.ts): walking, the bike, the street moment */ foot?: FootUi };
 }
 
 export type FreeCam = "chase" | "cabin" | "wide";
@@ -269,7 +275,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const mouths = new Map<string, number[]>();
   if (FREE) {
     net = buildRoadNet(R, nbL ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : []);
-    places = mapPlaces(R, net, { shops: nbL?.map.places.filter((p) => p.id === "shop" || p.id === "barber"), unlocked: FREE.unlocked, wanted: FREE.wanted, seed: opts.mapSeed ?? 1, noCasino: FREE.noCasino });
+    places = mapPlaces(R, net, { shops: nbL?.map.places.filter((p) => p.id === "shop" || p.id === "barber"), unlocked: FREE.unlocked, wanted: FREE.wanted, extra: FREE.places, fresh: FREE.fresh, seed: opts.mapSeed ?? 1, noCasino: FREE.noCasino });
     // where a side street meets the drive's road: no hedge and no kerb across its mouth
     for (const l of net.lines) if (!l.main) for (let i = 0; i + 3 < l.pts.length; i += 2) {
       const n = Math.max(1, Math.ceil(Math.hypot(l.pts[i + 2] - l.pts[i], l.pts[i + 3] - l.pts[i + 1]) / 1.5));
@@ -579,6 +585,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     // each bay: a ring on the road in the place's colour and a marker post you can see down the street
     const markGs: any[] = [];
     for (const p of places) {
+      if (p.gone) continue;
       const ring = new THREE.RingGeometry(3.2, 3.55, 32, 1); ring.rotateX(-Math.PI / 2); ring.translate(p.x, 0.035, p.z); paint(THREE, ring, p.colour); markGs.push(stripUv(ring.toNonIndexed()));
       const post = new THREE.CylinderGeometry(0.07, 0.07, 3.6, 6); post.translate(p.x + Math.cos(p.h) * 3.4, 1.8, p.z - Math.sin(p.h) * 3.4); paint(THREE, post, "#e5e7eb"); markGs.push(stripUv(post.toNonIndexed()));
       const pin = new THREE.OctahedronGeometry(0.62); pin.translate(p.x + Math.cos(p.h) * 3.4, 4.2, p.z - Math.sin(p.h) * 3.4); paint(THREE, pin, p.colour); markGs.push(stripUv(pin.toNonIndexed()));
@@ -595,7 +602,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     // the destination's beam: a soft column of light over its bay
     beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 26, 12, 1, true), new THREE.MeshBasicMaterial({ color: "#fde047", transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     beam.visible = false; beam.name = "free-beam"; scene.add(beam);
-    if (FREE.dest) dest = places.find((p) => p.id === FREE.dest) ?? null;
+    if (FREE.dest) dest = places.find((p) => p.id === FREE.dest && !p.gone) ?? null;
   }
   // ── out of the car: walking, the bike, the street moments, the people (./footScene.ts) ──
   let foot: Foot | null = null;
@@ -793,7 +800,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
       // on foot or on the bike: at the place's bay or its door (a little wider than the car's circle)
       const bay = leaving ? null : walking ? (Math.abs(P.v) < 1.2 ? places.find((p) => Math.hypot(p.x - P.x, p.z - P.z) <= FOOT_BAY_R) ?? null : null) : leftStart ? bayAt(places, fc.x, fc.z, fc.v) : null;
       // how far is left by road: the route's length, less what you have driven since it was worked out
-      u.free = { at: bay?.id ?? null, atName: bay?.name ?? "", atBuilt: !!bay?.built, atLine: bay?.line ?? "", dest: dest?.id ?? null, destName: dest?.name ?? "", distM: dest ? (Math.hypot(dest.x - P.x, dest.z - P.z) < 6 ? 0 : Math.round(routeLen / 10) * 10) : 0, cam: freeCam, noWay, foot: foot?.ui() };
+      u.free = { at: bay?.id ?? null, atName: bay?.name ?? "", atBuilt: !!bay?.built, atLine: bay?.line ?? "", ...(bay?.temp ? { atBy: bay.temp.by } : {}), dest: dest?.id ?? null, destName: dest?.name ?? "", ...(dest?.temp ? { destLeft: dest.temp.left } : {}), distM: dest ? (Math.hypot(dest.x - P.x, dest.z - P.z) < 6 ? 0 : Math.round(routeLen / 10) * 10) : 0, cam: freeCam, noWay, foot: foot?.ui() };
     }
     const key = JSON.stringify({ ...u, t: Math.round(u.t * 4), fade: Math.round(u.fade * 10) });
     if (key !== lastUi) { lastUi = key; cb.onUi(u); }
@@ -888,6 +895,13 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     return (look = { bldg, areas, trees });
   };
 
+  /** The places with the spot each one's model stands on (the 3D map), worked out once from the map's houses. */
+  let sitedOnce = false;
+  const sited = () => {
+    if (!sitedOnce && net) { sitedOnce = true; siteModels(places, { bounds: net.bounds, lines: net.lines, bldg: mapLook().bldg, pad: MAP_PAD_M }); }
+    return places;
+  };
+
   return {
     hold: (on) => { holding = on; },
     tap: (sd) => { tapQ = sd; },
@@ -905,14 +919,14 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
     },
     cam: () => { if (fc) freeCam = freeCam === "chase" ? "cabin" : freeCam === "cabin" ? "wide" : "chase"; else cycleCam(S); },
     drive: (go, turn) => { freeGo = go; freeTurn = turn; },
-    dest: (id) => { if (!fc) return; dest = id ? places.find((p) => p.id === id) ?? null : null; reroute(); },
+    dest: (id) => { if (!fc) return; dest = id ? places.find((p) => p.id === id && !p.gone) ?? null : null; reroute(); },
     getOut: () => {
       if (!fc || leaving) return;
       const P = me(), walking = !!foot && foot.mode() !== "car";
-      const bay = walking ? places.find((p) => Math.hypot(p.x - P.x, p.z - P.z) <= FOOT_BAY_R) ?? null : bayAt(places, fc.x, fc.z, fc.v);
+      const bay = walking ? places.find((p) => !p.gone && Math.hypot(p.x - P.x, p.z - P.z) <= FOOT_BAY_R) ?? null : bayAt(places, fc.x, fc.z, fc.v);
       if (bay?.built) leaving = bay.id;
     },
-    map: () => (net ? { lines: net.lines, bounds: net.bounds, places, island: { x: R.island.x, z: R.island.z, r: R.island.r }, credit: "© OpenStreetMap contributors", ...mapLook(), tier, distTo: (id) => { const p = places.find((q) => q.id === id); return p && fc ? net!.path(fc.x, fc.z, p.x, p.z)?.length ?? null : null; } } : null),
+    map: () => (net ? { lines: net.lines, bounds: net.bounds, places: sited(), island: { x: R.island.x, z: R.island.z, r: R.island.r }, credit: "© OpenStreetMap contributors", ...mapLook(), tier, distTo: (id) => { const p = places.find((q) => q.id === id); return p && fc ? net!.path(fc.x, fc.z, p.x, p.z)?.length ?? null : null; } } : null),
     overlay: (d) => { overlay = d; overlayOpen = !!d; },
     pose: () => { if (!fc) return null; const P = me(); return { x: P.x, z: P.z, yaw: P.yaw, v: P.v, dest: dest?.id ?? null, route, routeN, mode: foot ? foot.mode() : "car", marks: foot ? foot.marks() : [] }; },
     foot,
