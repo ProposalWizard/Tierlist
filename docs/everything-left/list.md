@@ -1,5 +1,5 @@
 # ✅ Everything Left
-Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **479 items in 26 groups.** Made on 3 Dec 2026 from a full read of the game's code.
+Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **484 items in 26 groups.** Made on 3 Dec 2026 from a full read of the game's code.
 
 **How to use it**
 • One message per item. Go top to bottom.
@@ -12,7 +12,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
 
 **Groups**
-A Before anything shows (3) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (14) · H The offer and the signing (4) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (21) · L Before a match (5) · M The match (62) · N After a match (8) · O Every page, one by one (45) · P Competitions through a season (15) · Q The end of a season (11) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (39) · U Paths: how the 3D world joins up (30) · V Unlocks and progression (33) · W Things that run across every screen (28) · X Outside the career game (34) · Y Possible bugs seen while making this list (13) · Z Old leftovers and dropped ideas (24)
+A Before anything shows (3) · B The opening (6) · C Signing in (4) · D How saves work (12) · E Main menu (8) · F Making your player (7) · G The trial (14) · H The offer and the signing (4) · I First time on Home (6) · J The Home screen and the bars (6) · K Paths: how the screens join up (21) · L Before a match (5) · M The match (62) · N After a match (8) · O Every page, one by one (45) · P Competitions through a season (15) · Q The end of a season (11) · R After five seasons, and the end of a career (9) · S Cut scenes (32) · T 3D (39) · U Paths: how the 3D world joins up (30) · V Unlocks and progression (33) · W Things that run across every screen (28) · X Outside the career game (34) · Y Possible bugs seen while making this list (18) · Z Old leftovers and dropped ideas (24)
 
 ## A · Before anything shows (3)
 What decides whether a player gets in at all.
@@ -2320,7 +2320,7 @@ The rest of the site, the app, and the things players never see.
   - Bad: They are not on the checklist, so nobody is watching whether they still work.
   - First step: Nothing to do now. Add them to the list so a broken one gets noticed.
 
-## Y · Possible bugs seen while making this list (13)
+## Y · Possible bugs seen while making this list (18)
 Seen on screen while taking the pictures. None is investigated yet. Each one needs a second look before anyone calls it a bug.
 
 - [ ] ❔ **Y1 Wage numbers disagree in transfer talks.** Seen in one summer window. The header said their offer was £25 a week, the card said £18, and another run opened at £21. The current wage was £35, so every offer was a pay cut. *Look at: Open talks with two clubs and compare the header with the card.*
@@ -2349,6 +2349,16 @@ Seen on screen while taking the pictures. None is investigated yet. Each one nee
   - First step: Find where man of the match is shown now, or if it was dropped.
 - [ ] ❔ **Y13 Tenable page fails on the test server.** Seen on the test server only: Tenable showed Something went wrong, with a missing key message. The live site was not checked. *Look at: Open Tenable on the live site.*
   - First step: If the live page works, nothing to do.
+- [ ] ❔ **Y14 Shop Drip rows: the picture is too big.** Seen in Shop, Drip, the level list: the cap picture in each row is huge and squeezes the words into a thin column. Boots, Cars and Homes rows look fine. *Look at: Open Shop, Drip and scroll the levels on a phone.*
+  - First step: Give the Drip rows the same picture size as Boots.
+- [ ] ❔ **Y15 Eye button does nothing in the club gym.** Seen in the 3D gym: the eye button turned yellow but the view stayed behind the player. In the casino the same button did switch to first person. *Look at: Press the eye button in the gym and in the casino.*
+  - First step: Check the gym on a real phone before fixing.
+- [ ] ❔ **Y16 Photo face on the Star Pass track.** Seen on Star Pass: the marker for your player is a photo-style face. The decided rule is drawn faces everywhere. *Look at: Open Star Pass and look at your marker.*
+  - First step: Switch the marker to the drawn head.
+- [ ] ❔ **Y17 Share card is cut off on a phone.** Seen after retiring: the share card is wider than the phone screen, so the name and numbers are cut off on both sides. *Look at: Retire a player and open the share picture on a phone.*
+  - First step: Fit the card to the screen width.
+- [ ] ❔ **Y18 3D signing: your head covers the manager.** Seen in the 3D signing held upright: the back of your player fills the left half and hides part of the manager. *Look at: Play the signing on a phone held upright.*
+  - First step: Move the camera for upright phones.
 
 ## Z · Old leftovers and dropped ideas (24)
 Taken out of the journey on 3 Dec 2026. First 15 old leftovers a player does not normally meet: bin it or leave it. Then 9 ideas that are not in the game and not planned now.

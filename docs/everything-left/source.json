@@ -3527,6 +3527,41 @@
     "state": "unknown",
     "check": "Open Tenable on the live site.",
     "was": "Q13"
+   },
+   {
+    "name": "Shop Drip rows: the picture is too big",
+    "what": "Seen in Shop, Drip, the level list: the cap picture in each row is huge and squeezes the words into a thin column. Boots, Cars and Homes rows look fine.",
+    "state": "unknown",
+    "check": "Open Shop, Drip and scroll the levels on a phone.",
+    "was": "Q14"
+   },
+   {
+    "name": "Eye button does nothing in the club gym",
+    "what": "Seen in the 3D gym: the eye button turned yellow but the view stayed behind the player. In the casino the same button did switch to first person.",
+    "state": "unknown",
+    "check": "Press the eye button in the gym and in the casino.",
+    "was": "Q15"
+   },
+   {
+    "name": "Photo face on the Star Pass track",
+    "what": "Seen on Star Pass: the marker for your player is a photo-style face. The decided rule is drawn faces everywhere.",
+    "state": "unknown",
+    "check": "Open Star Pass and look at your marker.",
+    "was": "Q16"
+   },
+   {
+    "name": "Share card is cut off on a phone",
+    "what": "Seen after retiring: the share card is wider than the phone screen, so the name and numbers are cut off on both sides.",
+    "state": "unknown",
+    "check": "Retire a player and open the share picture on a phone.",
+    "was": "Q17"
+   },
+   {
+    "name": "3D signing: your head covers the manager",
+    "what": "Seen in the 3D signing held upright: the back of your player fills the left half and hides part of the manager.",
+    "state": "unknown",
+    "check": "Play the signing on a phone held upright.",
+    "was": "Q18"
    }
   ]
  }
