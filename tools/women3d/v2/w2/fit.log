@@ -1,0 +1,7 @@
+FIT crotch mh 0.919 cand 0.919 scale 1.108 height 2.108 tris 14000
+LM mh {'top': 1.817, 'crotch': 0.919, 'neck': 1.601} cand {'top': 2.108, 'crotch': 0.919, 'neck': 1.832}
+FIT Left hip joint from the knee 0.111 (the slice said 0.103 ) knee 0.163 MakeHuman hip 0.108 knee 0.161
+FIT Right hip joint from the knee -0.109 (the slice said -0.12 ) knee -0.16 MakeHuman hip -0.113 knee -0.163
+WEIGHTS unweighted verts 0 of 7002
+WEIGHTS pruned verts 894
+POSE max limb turn to MakeHuman rest (deg) 25.1

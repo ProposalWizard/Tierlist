@@ -7,9 +7,10 @@ reporters and the young fan could not appear in 3D. Harry, asked who builds it: 
 
 | File | What it does |
 |------|--------------|
-| `build_women.mjs` | Re-shapes the team's own Buzz & beard body (`public/star/people3d/toon-p3.glb`) into three women. Writes `public/star/women3d/toon-w1..w3.glb` and `lib/star/people/womenLandmarks.ts` |
+| `v2/build_bodies.sh` | **The bodies since v2 (3 Dec 2026).** Per body: `fit.py` (`FIT_MID=1 FIT_UPLEG_LINE=1`) puts the skeleton into `v2/wN/gen.glb` (Meshy, from `v2/wN/concept.png`) at her height, then `v2/finish.mjs` (`--skull=sphere`, `--bun-off`: takes sculpted hair off the skull, cuts arm webs, slims the shorts, keeps her height) |
+| `build_women.mjs` | C (no longer run). Re-shapes the team's own Buzz & beard body (`public/star/people3d/toon-p3.glb`) into three women. Writes `public/star/women3d/toon-w1..w3.glb` and `lib/star/people/womenLandmarks.ts` |
 | `build_hair_women.py` | Blender. Builds every woman's hairstyle on HER OWN scalp: the men's toon styles (it runs `tools/hair3d/build_hair.py` itself, unedited) plus four of hers |
-| `build.sh` | Everything: bodies, pack, dump each head, all hair, pack. `tools/women3d/build.sh <scratch> <tools dir>` |
+| `build.sh` | Everything: bodies (`v2/build_bodies.sh`; `SKIP_BODIES=1` skips them), pack, dump each head, all hair, pack. `tools/women3d/build.sh <scratch> <tools dir>` |
 | `hair-w1.json` … | Triangles and clearance of the last hair build (0 crossing = no hair inside her head) |
 | `shots.mjs` | Phone stills of `/star-people-women-dev` (390x844, x2) as WebP |
 
@@ -40,6 +41,9 @@ head with a narrower jaw and a shorter chin. `hipFlare` and `bust` exist but are
 arms into her body in the hug and handshake clips (measured below). The skull above the ears is untouched.
 
 ## The hair
+
+v2: 13 styles on each body (39 files): the two new ones are long and loose (`longLoose`) and a pixie cut
+(`pixie`). The rest below is as before.
 
 11 styles on each body (33 files). Hers: long hair tied back (`longTied`: a full top with a side part, hair
 framing the face, a low tie and a long tail), shoulder locs (`locsLongW`: a centre part, 52 locs), a bob
@@ -74,7 +78,12 @@ After the rebuild (3 Dec 2026, same tool, 10 fps), forearm or hand into the body
 With a bust (2.2 cm) the w1 hug was 9 cm in 60% of frames, so the bust is 0. A real bust needs the hug and
 handshake clips retargeted for her (arms further out), not done.
 
+After v2 (3 Dec 2026), with the game's live clearance (`arm_clearance.mts --live`: `clearArmsLive` on her
+own body after each pose, as `lib/star/people/women3d.ts` does): idle clear / 0.7 / clear cm, walk 0.8 /
+0.8 / 1.7, sit_idle 2.8 / 7.6 / 1.8, hug 6.9 / 11.5 / 4.6 (w1 / w2 / w3). Full table:
+`docs/plans/WOMEN_REBUILD.md`, "v2: made like the men".
+
 ## Credits
 
-No outside assets. The bodies are the team's own Style A body re-shaped; the hair is modelled by code
+v2 bodies: invented women drawn by Higgsfield (gpt_image_2_5) and made 3D by Meshy v7 through Higgsfield, on the team's own skeleton; MakeHuman (CC0) only for the fit's reference. C (before v2): no outside assets, the team's own Style A body re-shaped; the hair is modelled by code
 here and in `tools/hair3d`; the clothes are the clothes system's (`lib/star/style3d/toon/clothes`).
