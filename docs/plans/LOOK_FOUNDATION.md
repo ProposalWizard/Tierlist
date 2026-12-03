@@ -369,3 +369,44 @@ The leaf pictures already live in `public/star/garden3d/h/` and count in the "ga
 - Nothing was seen moving. No frame rate on a phone.
 - Medium quality was not pictured. It uses the cards and the grit bumps, like High.
 - The fallback to faceted trees when the leaf pictures fail was read from the code, not seen.
+
+## 11. Third round: six more areas moved (3 Dec 2026)
+
+The look guard went from 2 areas on the house look and 26 to move, to 7 on the house look and 22 to move.
+
+| Area | File | Lighting | Notes |
+|---|---|---|---|
+| Crossbar challenge | `lib/star/training3d/scene.ts` | day | Lawn and a striped pitch (4 m stripes), scuffs, worn paths, hedges, trees and far fields. Its own governor stays: `govern:false`, `onRung` calls `area.setPass`. |
+| Farewell | `lib/star/farewell3d.ts` | floodlit | Keeps its own renderer, passed in as `renderer`. Concrete stands and tunnel, the house sky, a worn walk out of the tunnel, grime at the boards. |
+| Ovation | `lib/star/ovation3d.ts` | floodlit | Same pattern as the farewell. |
+| 3D drills | `lib/star/play3d/scene.ts` | day | The drill's own pitch only. The bare scene (Look H callers) stays listed in TO_MOVE. Its own haze starts at 70 m (the garden's 30 m turned the hedge milky), recorded as an `own` reason. |
+| Gym | `lib/star/world3d/gymPlace.ts`, `testScene.ts` | indoorCool (home gym: indoorWarm) | The room uses the house sky light and sun, and the sun sits at the high window. |
+
+New shared pieces:
+- **`startArea3d`** has two new options:
+  - `renderer` ("bring your own surface"), for a scene that must keep its own WebGL renderer.
+  - `setPass(mode)`, for an area that keeps its own governor.
+- **`trainingPitchSurrounds`** (`houseLook/areaGround.ts`) builds everything past a training pitch: the sky, hedges, trees, far fields, tufts and grime. The crossbar and the drills share it.
+- **Floodlit sky** (`baseline.ts`): now darker and greyer. The old sky rendered royal blue, with dark cloud blobs.
+- **Stills tool:** `scripts/look-moves.mjs` with `scripts/look-moves-harness.ts`. The pictures are in `docs/plans/look-moves/` (before and after for each area, at 390x844 @2x).
+
+Frame cost (measured, draw calls / triangles, before → after):
+
+| Area | High | Low |
+|---|---|---|
+| Crossbar | 26/62k → 38/95k | 24/33k → 28/45k |
+| Farewell | 63/380k → 55/385k | 48/145k → 40/150k |
+| Ovation | 67/561k → 58/566k | 41/161k → 32/166k |
+| Drills | 34/117k → 48/161k | 30/59k → 35/75k |
+| Gym | 19/85k → 19/85k | – |
+
+Medium and High also pay for the finishing pass now.
+
+Weak points (seen):
+- On High, the red shirts read lighter and pinker under the house grade. Low keeps a deep red.
+- The farewell on Low shows a faint reddish smudge at the player's feet.
+- One faint cloud blob is left in the wide ovation shot.
+- No picture of the home gym was taken (the indoorWarm look is reasoned, not seen).
+
+Not moved, and why:
+- The shop, casino, office, signing and cut-scene sets: big files, already on Look H by hand, with light baked in. The cut scenes have their own pass, so they move last.
