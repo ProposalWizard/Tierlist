@@ -25,6 +25,7 @@ import { makeInitialCareer } from "@/lib/star/careerFlow";
 import { PREMIER_LEAGUE_CLUBS } from "@/lib/star/clubs";
 import type { CareerState, StarPlayer } from "@/lib/star/types";
 import { arcById } from "@/lib/star/life/arcBook";
+import { placeFor } from "@/lib/star/life/places";
 import { forceBeat } from "@/lib/star/life/arcs";
 import { autoBeat } from "@/lib/star/life/talk";
 import { jumpTo, storyCareer } from "@/lib/star/life/storyPlay";
@@ -84,8 +85,11 @@ function MissionScene({ arc, beat, career, onCareer, onDone }: StoryBeatAt) {
     else if (seen.current) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story.view]);
+  // the beat's place has no 3D set yet (a studio, a ward: lib/star/life/places.ts area null): the plain story card,
+  // not the 3D living room the story player falls back to (you have just driven to the studio)
+  const has3d = useMemo(() => { const w = arcById(arc)?.beats.find((b) => b.id === beat)?.event.place ?? ""; return !!placeFor(w).def.area; }, [arc, beat]);
   if (!story.view) return null;
-  return <div data-mission-scene={beat} className="star-root" style={{ position: "absolute", inset: 0, overflowY: "auto", background: "#05070d", color: "#fff" }}><StoryScreen story={story} career={c} facts={facts} setCareer={set} stages world3d /></div>;
+  return <div data-mission-scene={beat} className="star-root" style={{ position: "absolute", inset: 0, overflowY: "auto", background: "#05070d", color: "#fff" }}><StoryScreen story={story} career={c} facts={facts} setCareer={set} stages world3d={has3d} /></div>;
 }
 
 export default function CareerDrive({ start, flags = {} }: { start: "in" | "back"; flags?: CareerDriveFlags }) {

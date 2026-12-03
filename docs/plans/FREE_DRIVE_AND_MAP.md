@@ -91,7 +91,45 @@ Harry, 3 Dec: *"I don't like how flat the map is, let's give it some textures an
 | High street | yes | **yes**: the 3D shopping street (shop, showroom, boutique, barber) [seen on the career's drive screen] |
 | Casino | yes | **yes**: the casino [reasoned: same hand-over as the old "Casino" choice] |
 | Stadium | yes | **Not built yet.** The card says so. |
-| Kart track, cage pitch, the rec, your mural, your statue | yes, once a story has opened it | **Not built yet** as a place to drive into. Each has a fixed spot on the map and the card says so. |
+| Kart track | yes, once a story has opened it | **yes**: the kart race (three laps), then back in your car at the bay [seen, pictures 08 to 10] |
+| Cage pitch, the rec, your mural | yes, once a story has opened it | **yes**: their 3D story places [reasoned: same hand-over as the kart track, not filmed] |
+| Your statue | yes, once a story has opened it | **Not built yet.** |
+| A story's temporary place (a studio …) | yes, while it is on the map | **yes**: the story's scene [seen, picture 07b] |
+
+## 4a. Places a story adds (3 Dec 2026)
+
+Harry asked: how does the map change when a story sends you somewhere for a while (a TV studio to film a documentary), or when a new place opens for good (the go-kart track)?
+
+**Places are a list, not fixed code.** `lib/star/drive3d/placeDefs.ts` has one line per place: its name, its picture, the small model on the 3D map, the kind of spot it gets (end of a side street, the main road, by the roundabout, the far edge), and what opens when you get out (a screen, a 3D story place, the kart race, a story's scene, or nothing: "Not built yet"). There is a ready set for stories to point at: a studio, an office, a restaurant, a hospital, a hotel, a park. The map's seed picks the spot, so it is the same every drive, and it is never on another place or a house.
+
+**A place that opens for good** (the kart track, the cage pitch, the rec, your mural, your statue):
+1. A story builds it.
+2. The next time you drive, the full map opens by itself. The camera glides to the spot, the model rises out of the board, and a card says "New: Your kart track" (pictures 01, four frames).
+3. It stays for the rest of the career, in that town (picture 02).
+4. Drive there and get out: the kart race opens. "Leave" puts you back in your car at the same spot (pictures 08 to 10).
+
+**A place for a while (a mission):**
+1. A story beat says "be at the studio". Its file gets a small `map` part (the worked example: "The sofa", the screen test at an invented "Pike Lane Studios").
+2. The map shows it rising with a red ring, a clock and "New: Pike Lane Studios · Be there: Sunday, seven sharp" (picture 03).
+3. Its card shows the deadline and how long is left; the drive offers the route to it first; the top of the screen says where you are going and "2 weeks left" (pictures 04 to 06).
+4. Drive there, "Get out here": the story's scene plays (pictures 07, 07b).
+5. When the scene is done, or the deadline passes, it sinks into the board with "Gone from the map" and leaves (pictures 11, 12). Not turning up counts: the story's promise breaks (your agent remembers it), with the cost the story already gives a broken promise.
+6. Without a story: one plain call (`dropMission`) puts any place on the map with a deadline. Random street missions can use it later.
+
+**Towns.** Every place is saved with the town it is in (your club). Moving club gives you a new town; the old town keeps its places, and the code can list "places in town X". A story never skips because this town has no studio: it adds one here. Only a story that is about an old town's place uses that town.
+
+**Your streets belong to the club**, not the division. A promotion or relegation never changes your streets; only a move does. A separate "upkeep" number (how well kept the streets are) does go up with a promotion. Nothing draws it yet: it is the hook for "the streets look richer as the club gets richer".
+
+**Only on the test pages for now.** Stories are off in real careers, and the drive is off for real players, so nobody sees this in the game yet.
+
+**Where to look:** `/star-drive3d-dev?career=1&open=kart-track` (a place opens for good), `&mission=studio` (the screen test's studio), `&expire=1` (its time is up), `&at=<place>` (start at its spot). The story test page (`/star-stories-dev`) has an "On the map" filter and a map preview for each story with a place. Pictures: `docs/plans/map-places-shots/` (made by `scripts/drive3d/place-shots.mjs`).
+
+**Weak (seen):**
+1. In the 3D drive itself there is nothing standing at a story place: you stop in a ring on an empty field (pictures 07, 08). Only the map board has the model.
+2. The studio has no 3D set yet, so its scene is the plain story card (picture 07b), not a 3D studio. Its time chip says "Next morning" when no week has passed.
+3. The studio's choices still offer "Text the producer you're ill. Stay home." after you have driven there.
+4. The deadline line mixes a day ("Sunday, seven sharp") with weeks ("2 weeks left"), because the story clock counts weeks.
+5. Nobody has seen any of it on a phone.
 
 ## 5. What is still weak (seen in the pictures)
 

@@ -31,6 +31,9 @@ const LISTED: [readonly string[], number][] = [
   [CLUBS.STEP3_NORTH_CLUBS, 5], [CLUBS.STEP3_SOUTH_CLUBS, 5],
 ];
 
+/** The level used for a club in no English list (League One's): fixed, never the career's division. */
+const UNLISTED_LEVEL = 2;
+
 /** The division a club is listed in (its level), fixed for the club. Null: a club in no English list. */
 export function clubHomeLevel(club: string): number | null {
   for (const [list, level] of LISTED) if (list.includes(club)) return level;
@@ -51,7 +54,8 @@ export function upkeepLevel(career: CareerLike): number {
 
 export function mapForCareer(career: CareerLike): { area: AreaTypeId; seed: number; town: string; upkeep: number } {
   const club = career.player.club || "";
-  // a club in no English list (a made-up or foreign club) has no listed division: the career's own, as before
-  const level = clubHomeLevel(club) ?? DIVISION_LEVEL[divisionOf(career)] ?? 2;
+  // a club in no English list (a made-up club) has no listed division: a fixed middle level, so its streets
+  // still never change with the division the career is in
+  const level = clubHomeLevel(club) ?? UNLISTED_LEVEL;
   return { area: areaTypeFor(profileOf(club)?.clubSize, level), seed: mapSeedOf(club), town: townIdOf(club), upkeep: upkeepLevel(career) };
 }

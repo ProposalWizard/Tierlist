@@ -34,7 +34,7 @@ const webp = (png, scale) => {
 };
 try {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(() => { try { localStorage.setItem("kib-cookie-consent", "no"); localStorage.setItem("star-3d-quality", "medium"); } catch { /* fine */ } });
+  await ctx.addInitScript((QUALITY) => { try { localStorage.setItem("kib-cookie-consent", "no"); localStorage.setItem("star-3d-quality", QUALITY); } catch { /* fine */ } }, opt("quality", "medium"));
   const pg = await ctx.newPage();
   pg.on("pageerror", (e) => errors.push(`PAGEERROR ${e.message}`));
   pg.on("console", (m) => { if (m.type() === "error" && !/404|Failed to load resource/.test(m.text())) errors.push(`CONSOLE ${m.text().slice(0, 300)}`); });
@@ -55,7 +55,7 @@ try {
   /** The reveal has played (the place's record is marked as shown). */
   const played = () => pg.waitForFunction(() => !window.__map3d.hold && !document.querySelector("[data-map-moment]"), null, { timeout: 120000 }).then(() => pg.waitForTimeout(600));
   const driveThere = async () => {
-    await pg.evaluate(() => { window.__driveAuto = true; window.__driveRate = 3; });
+    await pg.evaluate(() => { window.__driveAuto = true; window.__driveRate = 2; });
     const t0 = Date.now();
     while (!(await pg.locator("[data-drive-getout]").count())) { if (Date.now() - t0 > 480000) throw new Error("did not arrive in 8 minutes"); await pg.waitForTimeout(700); }
     await pg.evaluate(() => { window.__driveAuto = false; window.__driveRate = 1; });
@@ -83,7 +83,8 @@ try {
     await pg.waitForTimeout(3500);
     await shot("10-back-in-the-car-at-the-kart-track");
   }
-  if (!only || only === "mission") {
+  if (!only || only === "mission" || only === "arrive") {
+   if (only !== "arrive") {
     await open("mission=studio");
     await pg.waitForSelector("[data-drive-fullmap]", { timeout: 30000 }); await map3d();
     await hold({ open: 1, yaw: 0.2, pitch: 0.9, zoom: 1, seq: { id: "m-po-2-studio", kind: "rise", t: 2.9 } }); await shot("03-mission-appears-name-card");
@@ -95,7 +96,10 @@ try {
     await closeMap(); await pg.waitForTimeout(1500);
     await mini("05-mini-map-mission-star-and-route");
     await shot("06-drive-with-the-destination-pill");
-    await driveThere(); await pg.waitForTimeout(1000);
+   }
+    // arriving: a fresh page (the map already seen), the route to the studio is offered; the game's own follower drives
+    await open("mission=studio&seen=1");
+    await driveThere(); await pg.waitForTimeout(1500);
     await shot("07-arrived-get-out-here-with-deadline");
     await pg.locator("[data-drive-getout]").click();
     await pg.waitForSelector("[data-mission-scene]", { timeout: 120000 }); await pg.waitForTimeout(9000);

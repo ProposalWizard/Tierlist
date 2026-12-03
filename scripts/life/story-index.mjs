@@ -70,7 +70,7 @@ export function storyIndex(newFiles = new Set(), day = "") {
       waiting: a.needsActivity ?? null,
       isNew: newFiles.has(f.replace(/\.json$/, "")),
       // places on the driving map: k "t" = for a while (a beat's `map`), "p" = for good (a build)
-      map: [...a.beats.filter((b) => b.map).map((b) => ({ p: b.map.place, n: b.map.name ?? "", k: "t" })), ...(built.get(a.id) ?? [])],
+      map: [...a.beats.filter((b) => b.map).map((b) => ({ p: b.map.place, n: b.map.name ?? "", k: "t", ...(b.map.line ? { l: b.map.line } : {}) })), ...(built.get(a.id) ?? [])],
     });
   }
   return { day, stories };

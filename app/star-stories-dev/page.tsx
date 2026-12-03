@@ -27,7 +27,7 @@ const Player = dynamic(() => import("./Player"), {
 const MapPreview = dynamic(() => import("./MapPreview"), { ssr: false });
 
 type Tier = "common" | "uncommon" | "rare" | "very-rare" | "legendary";
-interface MapSpot { p: string | { id: string; name: string; icon: string; site: string }; n: string; k: "t" | "p" }
+interface MapSpot { p: string | { id: string; name: string; icon: string; site: string }; n: string; k: "t" | "p"; l?: string }
 interface Row { map?: MapSpot[]; id: string; title: string; line: string; tier: Tier; stage: string; club: string; shape: string; game: boolean; cut: boolean; phone: boolean; talk3d: boolean; ends: number; waiting: string | null; isNew: boolean }
 
 const TIER_COLOUR: Record<Tier, string> = { common: "#94a3b8", uncommon: "#22c55e", rare: "#3b82f6", "very-rare": "#a855f7", legendary: "#f5c542" };

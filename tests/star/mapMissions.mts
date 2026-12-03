@@ -31,6 +31,7 @@ import { clubSlug, grantUnlocks } from "../../lib/star/life/unlocks";
 import { migrateLife } from "../../lib/star/life/migrate";
 import { PLACE_DEFS, PLACE_DEF_BY_ID, placeForUnlock } from "../../lib/star/drive3d/placeDefs";
 import { mulberry32 } from "../../lib/star/season";
+import { beatMapProblems, validateArcBook } from "../../lib/star/life/validateArcs";
 
 const problems: string[] = [];
 const check = (ok: boolean, what: string) => { if (!ok) problems.push(what); else console.log(`  ✓ ${what}`); };
@@ -53,6 +54,8 @@ console.log("1. THE STREETS BELONG TO THE CLUB");
   check(clubHomeLevel("Arsenal") === 0 && clubHomeLevel("No Such Club") === null, "a club's listed division is fixed; a club in no list has none");
   check(townIdOf("Brighton & Hove Albion") === clubSlug("Brighton & Hove Albion"), "the town's id is the story book's own club slug");
   check(mapForCareer({ player: { club: "Arsenal" } }).seed !== mapForCareer({ player: { club: "Everton" } }).seed, "two clubs have two layouts");
+  const made = DIVS.map((division) => mapForCareer({ player: { club: "No Such Club" }, division }));
+  check(new Set(made.map((m) => `${m.area}|${m.seed}`)).size === 1, "a made-up club (in no list) keeps one map in every division too");
 }
 
 const rng = mulberry32(7);
@@ -153,6 +156,21 @@ console.log("\n5. A STORY'S PLACE: the screen test's studio");
   // a "no" never puts it there
   const no = autoBeat(forceBeat(base(), "arc-the-pundit-offer", "po-1-offer")!.career, "arc-the-pundit-offer", "po-1-offer", { rng, pick: () => 2 });
   check(!!no && arcMissions(no.career).length === 0, "saying no never puts the studio on the map");
+}
+
+console.log("\n5b. A STORY'S PLACE IS CHECKED (validateArcs.ts beatMapProblems)");
+{
+  const studio = pundit.beats.find((b) => b.map)!;
+  check(beatMapProblems(pundit, studio).length === 0, "the screen test's studio passes the checks");
+  check(validateArcBook([pundit]).filter((p) => /map:/.test(p.problem)).length === 0, "the story book's check finds nothing wrong with it");
+  const bad = (m: unknown) => beatMapProblems(pundit, { ...studio, map: m as typeof studio.map });
+  check(bad({ ...studio.map, place: "moon-base" }).some((x) => /registry/.test(x)), "a place not in the registry is refused");
+  check(bad({ ...studio.map, until: { promise: "p-nope" } }).some((x) => /not one of this story/.test(x)), "a promise the story does not have is refused");
+  check(bad({ ...studio.map, until: { weeks: 2, missed: "no-such-end" } }).some((x) => /missed/.test(x)), "a missed ending the beat does not have is refused");
+  check(bad({ ...studio.map, name: "A name far too long for the little map card" }).some((x) => /28/.test(x)), "a name too long for the card is refused");
+  check(bad({ ...studio.map, place: { id: "boat-yard", name: "The boat yard", icon: "rocket", site: "edge" } }).some((x) => /picture/.test(x)), "a story's own place with an unknown picture is refused");
+  const first = { ...pundit.beats[0], map: studio.map };
+  check(beatMapProblems({ ...pundit, beats: [first, ...pundit.beats.slice(1)] }, first).some((x) => /first beat/.test(x)), "the story's first beat cannot be a place on the map");
 }
 
 console.log("\n6. THE SAVE");
