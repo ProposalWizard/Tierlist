@@ -135,6 +135,9 @@ export interface DriveMapData {
   tier?: Quality3d;
   /** How far a place is by road from where the car is now (m), or null: no way. */
   distTo?: (id: MapPlaceId) => number | null;
+  /** TOWNS (3 Dec 2026): what you have seen of this town (lib/star/towns/fog.ts). Absent: no fog, all of it shown.
+   *  Set by the screen (components/star/Drive3D.tsx), not by the scene. */
+  fog?: import("../towns/fog").Fog;
 }
 export interface DrivePose { x: number; z: number; yaw: number; v: number; dest: MapPlaceId | null; /** the way there: x, z pairs from the car; changes when `routeN` does */ route: number[] | null; routeN: number; /** how you are getting about, and what else the mini-map marks (your parked car, the bike, a street moment) */ mode?: FootMode; marks?: FootMark[] }
 
@@ -275,7 +278,7 @@ async function build(container: HTMLElement, cb: DriveCallbacks, opts: DriveScen
   const mouths = new Map<string, number[]>();
   if (FREE) {
     net = buildRoadNet(R, nbL ? (["home", "centre", "country"] as Zone[]).flatMap((z) => nbL!.zones[z].roads) : []);
-    places = mapPlaces(R, net, { shops: nbL?.map.places.filter((p) => p.id === "shop" || p.id === "barber"), unlocked: FREE.unlocked, wanted: FREE.wanted, extra: FREE.places, fresh: FREE.fresh, seed: opts.mapSeed ?? 1, noCasino: FREE.noCasino });
+    places = mapPlaces(R, net, { shops: nbL?.map.places.filter((p) => p.id === "shop" || p.id === "barber"), unlocked: FREE.unlocked, wanted: FREE.wanted, extra: FREE.places, fresh: FREE.fresh, seed: opts.mapSeed ?? 1, noCasino: FREE.noCasino, kit: opts.kit });
     // where a side street meets the drive's road: no hedge and no kerb across its mouth
     for (const l of net.lines) if (!l.main) for (let i = 0; i + 3 < l.pts.length; i += 2) {
       const n = Math.max(1, Math.ceil(Math.hypot(l.pts[i + 2] - l.pts[i], l.pts[i + 3] - l.pts[i + 1]) / 1.5));

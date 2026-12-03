@@ -13,7 +13,7 @@
  * TOWNS. Every record carries its town: the club's slug it was built at. A transfer makes a new town; the old
  * town's records stay (`placesInTown`). A story's place is ADDED to the town you live in now (it is never
  * skipped because this town has no such place); only a beat with `"town": "start"` targets the town the story
- * began in. Moving day itself is not built here.
+ * began in. Moving day and visiting an old town: ../towns/towns.ts (the `inTown` arguments below).
  *
  * The map shows a new place rising once (`s` on its record) and an ended mission sinking once (`x`), so both
  * are remembered between drives. Pure: no React, no three.js.
@@ -152,9 +152,9 @@ export function syncMap(c: CareerState): CareerState {
 }
 
 /** The map has shown these rising (`fresh`) and these sinking (`gone`): remember it. */
-export function markShown(c: CareerState, shown: { fresh: string[]; gone: string[] }): CareerState {
+export function markShown(c: CareerState, shown: { fresh: string[]; gone: string[] }, inTown?: string): CareerState {
   if (!c.life) return c;
-  const town = townOf(c);
+  const town = inTown ?? townOf(c);
   const mp = recsOf(c.life)
     .filter((r) => !(r.x && r.t === town && shown.gone.includes(r.k)))
     .map((r) => (r.t === town && shown.fresh.includes(r.k) && !r.s ? { ...r, s: 1 as const } : r));
@@ -183,9 +183,10 @@ export interface MapInputs {
   dest: string | null;
 }
 
-/** What the drive's map needs for the town you live in now. Call `syncMap` first. */
-export function mapInputs(c: CareerState): MapInputs {
-  const now = lifeWeek(c), town = townOf(c);
+/** What the drive's map needs for the town you live in now (or `inTown`: an old town you are visiting, with
+ *  what you built there and any story still waiting there). Call `syncMap` first. */
+export function mapInputs(c: CareerState, inTown?: string): MapInputs {
+  const now = lifeWeek(c), town = inTown ?? townOf(c);
   const here = placesInTown(c, town);
   const unlocked: string[] = [], places: PlacedInput[] = [], fresh: string[] = [];
   let dest: string | null = null, soonest = Infinity;
@@ -210,8 +211,8 @@ export function mapInputs(c: CareerState): MapInputs {
 }
 
 /** You got out at this place: the story beat that plays, or what else opens. Null: nothing of a story's. */
-export function arriveAt(c: CareerState, key: string): { kind: "beat"; arc: string; beat: string } | { kind: "opens"; opens: PlaceOpens } | null {
-  const r = placesInTown(c, townOf(c)).find((x) => x.k === key && !x.x);
+export function arriveAt(c: CareerState, key: string, inTown?: string): { kind: "beat"; arc: string; beat: string } | { kind: "opens"; opens: PlaceOpens } | null {
+  const r = placesInTown(c, inTown ?? townOf(c)).find((x) => x.k === key && !x.x);
   if (!r) return null;
   if (r.a) { const [arc, beat] = r.a.split("|"); return { kind: "beat", arc, beat }; }
   return r.o ? { kind: "opens", opens: r.o } : null;

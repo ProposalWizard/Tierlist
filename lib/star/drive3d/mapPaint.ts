@@ -13,6 +13,7 @@
 import type { DriveMapData } from "./scene";
 import type { MapPlace } from "./mapPlaces";
 import type { PlaceIconId } from "./placeDefs";
+import { cellMid, FOG_CELL, type Fog } from "../towns/fog";
 
 export const MAP_PAD_M = 28;
 
@@ -27,6 +28,66 @@ export interface PaintOpts {
   pad?: number;
   /** A pale inlaid line round the edge (the 3D board). */
   border?: boolean;
+  /** Towns (../towns/fog.ts): grey over what you have not seen. */
+  fog?: Fog;
+}
+
+// ───────────────────────── the fog (towns, 3 Dec 2026) ─────────────────────────
+
+/** Where a painted map is: what the fog needs to lie on it. */
+export interface PaintFrame { x1: number; z1: number; s: number; w: number; h: number }
+
+/**
+ * The fog over a painted map, as its own canvas (the same size): the parts of town you have not seen are a flat
+ * grey-green with their streets drawn faint grey; what you have seen is cut out of it with soft edges. The
+ * mini-map keeps this canvas and cuts more out of it as you pass (`eraseFogCell`): that is the reveal.
+ */
+export function fogLayer(data: Pick<DriveMapData, "lines" | "island">, f: PaintFrame, fog: Fog): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = f.w; cv.height = f.h;
+  const g = cv.getContext("2d")!;
+  const X = (x: number) => (f.x1 - x) * f.s, Y = (z: number) => (f.z1 - z) * f.s;
+  g.fillStyle = "#59625b"; g.fillRect(0, 0, f.w, f.h);
+  // a little grain, so it reads as paper, not a hole
+  const r = rng(4242), n = Math.min(9000, Math.round((f.w * f.h) / 90));
+  for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.07)"; g.fillRect(r() * f.w, r() * f.h, 1.4, 1.4); }
+  // the streets, faint: you can see there is a town, not what is in it
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const l of data.lines) {
+    if (l.reach === false) continue;
+    g.strokeStyle = l.main ? "rgba(196,202,198,.62)" : "rgba(176,184,180,.5)";
+    g.lineWidth = Math.max(l.main ? 2.4 : 1.6, l.w * f.s * (l.main ? 0.85 : 0.7));
+    g.beginPath(); for (let i = 0; i + 1 < l.pts.length; i += 2) { if (i) g.lineTo(X(l.pts[i]), Y(l.pts[i + 1])); else g.moveTo(X(l.pts[i]), Y(l.pts[i + 1])); } g.stroke();
+  }
+  g.strokeStyle = "rgba(196,202,198,.5)"; g.lineWidth = Math.max(1.2, 1.2 * f.s);
+  g.beginPath(); g.arc(X(data.island.x), Y(data.island.z), data.island.r * f.s, 0, 6.3); g.stroke();
+  for (const i of fog.cells()) eraseFogCell(g, f, i, 1);
+  return cv;
+}
+
+/** Cut one seen square out of the fog: a soft round hole `k` (0 to 1) of its full size. */
+export function eraseFogCell(g: CanvasRenderingContext2D, f: PaintFrame, i: number, k: number) {
+  const [mx, mz] = cellMid(i);
+  const x = (f.x1 - mx) * f.s, y = (f.z1 - mz) * f.s, R = FOG_CELL * 0.95 * f.s * Math.max(0.05, k);
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  const gr = g.createRadialGradient(x, y, R * 0.55, x, y, R);
+  gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 6.3); g.fill();
+  g.restore();
+}
+
+/** A place you have not found yet: a grey disc with a dashed rim and a "?". */
+export function drawUnknownBadge(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  g.save();
+  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(cx + r * 0.12, cy + r * 0.2, r * 1.02, 0, 6.3); g.fill();
+  const gr = g.createLinearGradient(cx, cy - r, cx, cy + r); gr.addColorStop(0, "#c9ced4"); gr.addColorStop(1, "#7d8590");
+  g.globalAlpha = 0.9; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.fill(); g.globalAlpha = 1;
+  g.lineWidth = Math.max(1.1, r * 0.15); g.strokeStyle = "rgba(8,10,16,.85)"; g.setLineDash([r * 0.5, r * 0.36]);
+  g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#1f252d"; g.font = `900 ${Math.round(r * 1.25)}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("?", cx, cy + r * 0.06);
+  g.restore();
 }
 
 const rng = (seed: number) => { let a = seed >>> 0 || 1; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; };
@@ -138,6 +199,9 @@ export function paintMap(data: DriveMapData, o: PaintOpts): PaintedMap {
     g.fillStyle = "#e8e2cf"; g.beginPath(); g.arc(ix, iy, ir + kerb * 0.6, 0, 6.3); g.fill();
     g.fillStyle = "#58a04a"; g.beginPath(); g.arc(ix, iy, ir, 0, 6.3); g.fill();
     g.fillStyle = "#2f6b37"; g.beginPath(); g.arc(ix, iy, ir * 0.45, 0, 6.3); g.fill(); }
+
+  // towns: the parts of town you have not been to, grey, their streets faint
+  if (o.fog) g.drawImage(fogLayer(data, { x1, z1, s, w: W, h: H }, o.fog), 0, 0);
 
   if (o.border) {
     const m = pad * 0.32 * s;

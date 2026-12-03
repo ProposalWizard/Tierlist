@@ -21,6 +21,10 @@
  * PLACES A STORY ADDS (3 Dec 2026; with ?career=1, see ./CareerDrive.tsx): ?open=kart-track (a place opens for good and
  * rises on the map) · ?mission=studio (the screen-test story's studio, with its deadline) or ?mission=hotel (a plain
  * temporary place) · ?seen=1 · ?expire=1 (its time is up: it leaves the map) · ?at=<place key> (start at its bay) · ?map=1.
+ *
+ * TOWNS (3 Dec 2026; with ?career=1, lib/star/towns): ?move=1 (you have just signed for Aston Villa: moving day, then a
+ * new town in fog) · ?towns=3 (a career that has lived in three towns: the map's "Towns" list, a visit to an old one
+ * and its kart track) · ?fog=0 (no fog of war).
  */
 import { AREA_TYPE_IDS, type AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -55,7 +59,8 @@ function Drive3DTest() {
   const params = useSearchParams();
   // ?career=1: the career's own drive screen with a made-up career (./CareerDrive.tsx), start to finish
   if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : "in"}
-    flags={{ open: params.get("open"), mission: params.get("mission"), seen: params.get("seen") === "1", expire: params.get("expire") === "1", at: params.get("at"), map: params.get("map") === "1" }} />;
+    flags={{ open: params.get("open"), mission: params.get("mission"), seen: params.get("seen") === "1", expire: params.get("expire") === "1", at: params.get("at"), map: params.get("map") === "1",
+      move: params.get("move") === "1", towns: Number(params.get("towns")) || undefined, fog: params.get("fog") === "0" ? false : undefined }} />;
   return <Drive3DTestBody />;
 }
 

@@ -34,11 +34,18 @@ import { lifeWeek } from "@/lib/star/life/people";
 import { grantUnlocks } from "@/lib/star/life/unlocks";
 import { dropMission, mapInputs, markShown, syncMap } from "@/lib/star/life/mapMissions";
 import { PLACE_DEF_BY_ID } from "@/lib/star/drive3d/placeDefs";
+import { drove, transferNow, withTowns } from "@/lib/star/towns/devCareer";
+import { syncTowns } from "@/lib/star/towns/towns";
 import { mulberry32 } from "@/lib/star/season";
 
 const PUNDIT = "arc-the-pundit-offer";
 
-export interface CareerDriveFlags { open?: string | null; mission?: string | null; seen?: boolean; expire?: boolean; at?: string | null; map?: boolean }
+export interface CareerDriveFlags {
+  open?: string | null; mission?: string | null; seen?: boolean; expire?: boolean; at?: string | null; map?: boolean;
+  /** TOWNS (3 Dec 2026): ?move=1 you have just signed for Aston Villa (moving day plays) · ?towns=3 a career that has
+   *  lived in three towns · ?fog=0 no fog of war. */
+  move?: boolean; towns?: number; fog?: boolean;
+}
 
 /** The made-up career for the flags above. */
 function careerFor(f: CareerDriveFlags): CareerState {
@@ -54,6 +61,9 @@ function careerFor(f: CareerDriveFlags): CareerState {
     const player = { firstName: "Test", lastName: "Driver", age: 18, skinTone: "light", club: "Arsenal", clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as StarPlayer;
     c = { ...makeInitialCareer(player, [...PREMIER_LEAGUE_CLUBS]), unlocks: undefined } as CareerState;
   }
+  // towns: a career that has lived in several, and / or one that has just signed for a new club
+  if (f.towns && f.towns > 1) c = withTowns(c, f.towns);
+  if (f.move) { c = drove(syncTowns(c), 700); c = transferNow(c, "Aston Villa"); }
   if (f.open) { const life = cloneLife(lifeOf(c)); grantUnlocks(life, f.open.split(",")); c = { ...c, life }; }
   if (f.mission && f.mission !== "studio" && PLACE_DEF_BY_ID.has(f.mission)) c = dropMission(c, { place: f.mission, weeks: 2, by: "Be there by Thursday" }) ?? c;
   c = syncMap(c);
@@ -99,7 +109,7 @@ export default function CareerDrive({ start, flags = {} }: { start: "in" | "back
   if (at === "highstreet") return <Street3D career={career} arrive="gate" onBack={() => setAt("the garden (Back from the street)")} onDoor={(id) => setAt(`the ${id} (the career opens it)`)} />;
   if (at) return <div data-career-went style={{ position: "fixed", inset: 0, display: "grid", placeItems: "center", background: "#0b0d12", color: "#fff", fontWeight: 900, fontSize: 20, textAlign: "center", padding: 24 }}>The career opens: {at}</div>;
   return (
-    <DriveToTraining career={career} start={flags.at ? "back" : start} startAt={flags.at ?? undefined} openMap={flags.map} onCareer={setCareer}
+    <DriveToTraining career={career} start={flags.at ? "back" : start} startAt={flags.at ?? undefined} openMap={flags.map} onCareer={setCareer} noFog={flags.fog === false}
       onGym={() => setAt("the gym")} onBack={() => setAt("the training page")}
       onFork={(f) => setAt(f === "home" ? "the garden" : f === "casino" ? "the casino" : "the shop")}
       onHighStreet={() => setAt("highstreet")}
