@@ -70,15 +70,23 @@ async function main() {
   } else if (area === "shop") {
     const { startShop } = await import("@/lib/star/shop3d/scene");
     const { shopDisplays } = await import("@/lib/star/shop3d/catalogue");
-    await startShop(host, { onNear() {}, onFps() {} } as any, { shirt: "#d62828", trim: "#ffffff" }, shopDisplays(), {
+    // ?sel=car,3 picks an item (the turntable swaps car); ?place=x,z,yaw stands him; ?card=1 frames the picked item
+    const c = await startShop(host, { onNear() {}, onFps() {} } as any, { shirt: "#d62828", trim: "#ffffff" }, shopDisplays({}, { h: true }), {
       fixedStep: 1 / 30, number: 9, player: { look: "new", skin: "#c68642", hair: "#2b1b10", hairStyle: "short" },
     });
+    const sel = q.get("sel")?.split(","), pl = q.get("place")?.split(",").map(Number);
+    if (sel) c.select(sel[0] as any, Number(sel[1] ?? 0));
+    if (pl) c.place(pl[0], pl[1], pl[2]);
+    if (q.get("card") === "1") c.setCardOpen(true);
+    (window as any).__shop = c;
     step(() => {});
   } else if (area === "casino") {
     const { startCasino } = await import("@/lib/star/casino3d/scene");
-    await startCasino(host, { onNear() {}, onFps() {}, onArrive() {} } as any, {
+    (window as any).__casino = await startCasino(host, { onNear() {}, onFps() {}, onArrive() {} } as any, {
       fixedStep: 1 / 30, kit: { shirt: "#d62828", trim: "#ffffff" }, number: 9, player: { look: "new", skin: "#c68642", hair: "#2b1b10", hairStyle: "short" } as any,
     } as any);
+    const pl = q.get("place")?.split(",").map(Number);
+    if (pl) (window as any).__casino.place(pl[0], pl[1], pl[2]);
     step(() => {});
   } else if (area === "office" || area === "signing") {
     const { createSigningScene } = await import("@/lib/star/signing3dScene");

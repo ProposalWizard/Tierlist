@@ -31,10 +31,13 @@ import { hTexture } from "../style3d/real/assets";
 import { brickCanvas } from "../garden3d/textures";
 import { tarmacCanvas, kerbCanvas, grassCanvas, tileCanvas, plasterCanvas, carpetCanvas, rubberCanvas, concreteCanvas, rubberLineCanvas } from "./materialCanvases";
 import { grimeCanvas, gritNormalCanvas } from "./groundCanvases";
+import { casinoCarpetCanvas, panellingCanvas, marbleCanvas, feltCanvas, damaskCanvas } from "./roomCanvases";
 
 export type SurfaceKind =
   | "lawn" | "pitch" | "meadow" | "tarmacRoad" | "tarmacYard" | "paving" | "brick"
-  | "plaster" | "boards" | "tile" | "carpet" | "rubber" | "concrete" | "kerb";
+  | "plaster" | "boards" | "tile" | "carpet" | "rubber" | "concrete" | "kerb"
+  // rich rooms (3 Dec 2026, the casino): ./roomCanvases.ts
+  | "casinoCarpet" | "panelling" | "marble" | "felt" | "damask";
 
 /**
  * The kinds whose best version is a photo file: name them in `photos` so they are fetched before the area
@@ -67,6 +70,11 @@ export const HOUSE_SURFACES: Record<SurfaceKind, SurfaceSpec> = {
   rubber: { metres: [2, 2], px: [512, 512], from: "the gym's rubber tiles (gymPlace rubberCanvas), 1 m tiles" },
   concrete: { metres: [2, 2], px: [256, 256], from: "the arena's concrete (style3d/real/arena.ts), bigger, with stains" },
   kerb: { metres: [0.7, 2], px: [64, 256], from: "painted: 1 m red, 1 m white" },
+  casinoCarpet: { metres: [2, 2], px: [1024, 1024], from: "painted: red ground, gold-and-teal medallions on a half-drop, a vine lattice, tufted pile; the casino's pile bump map; world tone patches break the repeat" },
+  panelling: { metres: [2.4, 1.2], px: [1024, 512], from: "painted: mahogany, two raised panels a copy with lit and shaded bevels and a brass bead; v from the floor (a dado)" },
+  marble: { metres: [1, 1], px: [512, 512], from: "painted in its own ground and vein colours: soft clouds, wandering forked veins" },
+  felt: { metres: [0.8, 0.8], px: [512, 512], from: "painted: near-white fibre fuzz and mottle (the colour is the material's); wear is laid per table" },
+  damask: { metres: [0.6, 0.9], px: [512, 768], from: "painted: a damask flower on a half-drop, in tone (the colour is the material's)" },
 };
 
 export interface MatOpts {
@@ -74,6 +82,8 @@ export interface MatOpts {
   colour?: string;
   /** true: the mesh carries tones from groundGeometry / wallGeometry (a `color` attribute). Never true on a plain mesh: it would draw black. */
   tones?: boolean;
+  /** Marble only: the vein colour (the colour is the ground). */
+  vein?: string;
 }
 export interface HouseMaterials {
   area: string;
@@ -101,6 +111,16 @@ export interface HouseMaterials {
   concrete(o?: MatOpts): any;
   /** Red and white kerb blocks (u across 0.7 m, v along: 2 m to a pair). */
   kerb(o?: MatOpts): any;
+  /** A patterned casino carpet (its own colours; `colour` tints it, white = as painted). World tone patches break its repeat. */
+  casinoCarpet(o?: MatOpts): any;
+  /** Wood panelling for a lower wall: u along the wall, v up from the floor, in metres; 1.2 m high to a copy. */
+  panelling(o?: MatOpts): any;
+  /** Polished marble: `colour` its ground, `vein` its veins. */
+  marble(o?: MatOpts): any;
+  /** Table felt (`colour`: green, blue, red …). */
+  felt(o?: MatOpts): any;
+  /** Damask wallpaper in `colour`. */
+  damask(o?: MatOpts): any;
   /** The dark rubber on a racing line, `width` metres wide (see-through at its edges; u in metres from the line's middle, v in metres along it). */
   rubberLine(width?: number): any;
   /** The kinds this area has asked for so far. */
@@ -122,6 +142,8 @@ export const GRIME: Partial<Record<SurfaceKind, { k: number; wet: number }>> = {
   tarmacRoad: { k: 0.7, wet: 0.6 },
   tarmacYard: { k: 0.9, wet: 0.55 },
   plaster: { k: 0.22, wet: 0 },
+  // a carpet walked on: darker worn lanes and paler patches every few metres, so its 2 m pattern never repeats exactly
+  casinoCarpet: { k: 0.4, wet: 0 },
 };
 /** One copy of the grime picture, metres (an odd number, so it never lines up with a tile). */
 export const GRIME_METRES = 31.3;
@@ -269,7 +291,7 @@ export async function loadHouseMaterials(T: any, o: { area: string; tier: Qualit
   const mats = new Map<string, any>();
   const sharp = (t: any) => { if (t && t.anisotropy !== an) { t.anisotropy = an; t.needsUpdate = true; } return t; };
   const make = (kind: SurfaceKind, op: MatOpts | undefined, build: () => Record<string, any>): any => {
-    const key = `${kind}|${op?.colour ?? ""}|${op?.tones ? 1 : 0}`;
+    const key = `${kind}|${op?.colour ?? ""}|${op?.vein ?? ""}|${op?.tones ? 1 : 0}`;
     let m = mats.get(key);
     if (!m) {
       if (!used.has(kind)) { used.add(kind); note.kinds = Array.from(used); }
@@ -319,6 +341,11 @@ export async function loadHouseMaterials(T: any, o: { area: string; tier: Qualit
     rubber: (op) => make("rubber", op, () => ({ map: painted(T, "rubber", "rubber", rubberCanvas), color: op?.colour ?? "#ffffff", roughness: 0.92 })),
     concrete: (op) => make("concrete", op, () => ({ map: painted(T, "concrete", "concrete", concreteCanvas), color: op?.colour ?? "#a9abaf", roughness: 0.9 })),
     kerb: (op) => make("kerb", op, () => ({ map: painted(T, "kerb", "kerb", kerbCanvas), color: op?.colour ?? "#ffffff", roughness: 0.7, side: T.DoubleSide })),
+    casinoCarpet: (op) => make("casinoCarpet", op, () => ({ map: painted(T, "casino-carpet", "casinoCarpet", casinoCarpetCanvas), color: op?.colour ?? "#ffffff", roughness: 0.97, ...nrm(PILE_NRM, "carpet", 0.6) })),
+    panelling: (op) => make("panelling", op, () => ({ map: painted(T, "panelling", "panelling", panellingCanvas), color: op?.colour ?? "#ffffff", roughness: 0.38, envMapIntensity: 0.9 })),
+    marble: (op) => make("marble", op, () => ({ map: painted(T, `marble|${op?.colour ?? ""}|${op?.vein ?? ""}`, "marble", () => marbleCanvas(op?.colour, op?.vein)), color: "#ffffff", roughness: 0.14, envMapIntensity: 1.0 })),
+    felt: (op) => make("felt", op, () => ({ map: painted(T, "felt", "felt", feltCanvas), color: op?.colour ?? "#1d7a46", roughness: 1 })),
+    damask: (op) => make("damask", op, () => ({ map: painted(T, "damask", "damask", damaskCanvas), color: op?.colour ?? "#7a1a2c", roughness: 0.72 })),
     rubberLine: (width = 2.6) => {
       let m = mats.get("rubber-line");
       if (!m) {

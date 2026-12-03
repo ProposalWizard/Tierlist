@@ -139,6 +139,15 @@ const CAR = { x: 2.35, z: -1.75, r: 2.85 };
 const COUNTER_Z = -6.45;
 const BOX_X = [-3.6, -1.8, 0, 1.8, 3.6];
 const BOX_Y = 1.95;
+/**
+ * Look H: the watches and jewellery at their REAL size, each in a glass case on the counter (Harry, 3 Dec 2026:
+ * "the jewellery is massive"). Five cases, 1 m apart; a case stands on the counter top, and its riser lifts the
+ * piece to about 1.3 to 1.45 m: just under a 1.8 m man's eyes (about 1.68 m), where a jeweller shows it.
+ */
+const CASE_X = [-2, -1, 0, 1, 2];
+const COUNTER_TOP = 1.045;
+/** Real sizes, metres at the largest side: a watch with its strap closed round its cushion, a necklace on its bust. */
+export const SHOWPIECE_M = { watch: 0.08, jewel: 0.3 };
 const FRIDGE = { x: 5.4, z: 4.3 };
 /** Look H: the homes' model table (an estate agent's scale models), right of the doors. */
 const HOMES = { x: 2.7, z: 6.3, w: 1.7, d: 1.1, h: 0.85 };
@@ -660,12 +669,33 @@ async function buildShop(
     const c = b3.getCenter(new THREE.Vector3());
     root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b3.min.y;
   };
+  /**
+   * THE BLOOM ON THE CARS (Harry, 3 Dec 2026: "that shop also has crazy bloom on the cars"). Measured cause: the
+   * generated cars, the bike and the jet come fully metallic (Tripo's metal map reads about 1 on the paint), so
+   * their paint is a mirror. A mirror shows the studio room the house look reflects at full brightness, and the
+   * turntable's spotlight as a pin-point: both well over the finishing pass's glow threshold, so they bloomed
+   * into white stars and a foil sheen. Not the glow threshold, not the house grade: the paint.
+   * Fix: the house's glossy car paint (home3d/roomBuild.ts CAR_PAINT, used on the drive, the street and the
+   * compound): little metal, smooth-ish, its own colour kept, a soft reflection. The metal map and rough map go
+   * (they would put the mirror back), so the wheels read as bright alloy, not chrome. Shop only.
+   */
+  const SHOWROOM_PAINT = { metalness: 0.18, roughness: 0.32, envMapIntensity: 0.75 };
+  const isVehicleH = (url: string) => /\/(car-[a-z]+|bike|jet)-hf\.(ktx2\.)?glb$/.test(url);
+  const showroomPaint = (m: any) => {
+    const maps = new Set<any>([m.metalnessMap, m.roughnessMap].filter(Boolean));
+    m.metalnessMap = null; m.roughnessMap = null;
+    maps.forEach((t) => t.dispose?.());
+    m.metalness = Math.min(m.metalness ?? 0, SHOWROOM_PAINT.metalness);
+    m.roughness = Math.max(SHOWROOM_PAINT.roughness, Math.min(m.roughness ?? 1, 0.45));
+    m.envMapIntensity = SHOWROOM_PAINT.envMapIntensity;
+  };
   const isShowpieceH = (url: string) => /\/(watch|jewel)-[a-z]+-hf\.glb$/.test(url);
-  /** A watch, or a necklace on its bust: stood on its shelf, centred, 0.8 m at its largest side (see COUNTER_H_MODELS). */
-  const fitShowpiece = (root: any) => {
+  /** A watch, or a necklace on its bust: stood on its riser, centred, at its real size (SHOWPIECE_M). */
+  const fitShowpiece = (root: any, url: string) => {
     root.updateMatrixWorld(true);
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
-    root.scale.multiplyScalar(0.8 / Math.max(size.x, size.y, size.z, 1e-3));
+    const real = /\/watch-/.test(url) ? SHOWPIECE_M.watch : SHOWPIECE_M.jewel;
+    root.scale.multiplyScalar(real / Math.max(size.x, size.y, size.z, 1e-3));
     root.updateMatrixWorld(true);
     const b3 = new THREE.Box3().setFromObject(root);
     const c = b3.getCenter(new THREE.Vector3());
@@ -734,6 +764,7 @@ async function buildShop(
           if (hEnh && !HF_MODEL.test(url)) showroomFinish(o, /\/car-/.test(url));
           else if (HF_MODEL.test(url) && m) {
             m.envMap = envTex; m.envMapIntensity = 1.0;
+            if (isVehicleH(url)) showroomPaint(m);
             // the yellow, orange and white paints sat in the spotlight above the turntable and the
             // H look's bloom blew them into a glare: a touch darker, so they read as paint (9 Oct 2026)
             const tone = HF_TONE[url.split("/").pop()!.replace(/\.glb$/, "")];
@@ -742,7 +773,7 @@ async function buildShop(
           }
         });
         if (isBootH(url)) fitBoot(g.scene);
-        else if (isShowpieceH(url)) fitShowpiece(g.scene);
+        else if (isShowpieceH(url)) fitShowpiece(g.scene, url);
         else if (isHomeH(url)) fitHome(g.scene);
         else if (HF_MODEL.test(url) && !/\/can-/.test(url)) fitCar(g.scene, CAR_H_LENGTH[url.split("/").pop()!.replace(/\.glb$/, "")]);
         return g.scene;
@@ -943,8 +974,9 @@ async function buildShop(
   box(5.4, 1.0, 0.95, mat("#e8e0d2", { roughness: 0.35 }), 0, 0.5, COUNTER_Z, true);
   box(5.5, 0.05, 1.05, mat("#1d1814", { roughness: 0.2, metalness: 0.5 }), 0, 1.02, COUNTER_Z);
   box(5.4, 0.04, 0.02, glow("#ffcf6e", 2.5), 0, 0.2, COUNTER_Z + 0.49);
-  box(0.42, 0.3, 0.32, mat("#1a1d24"), 2.1, 1.2, COUNTER_Z - 0.05, true);
-  box(0.36, 0.22, 0.02, glow("#5ce1a1", 1.4), 2.1, 1.4, COUNTER_Z + 0.12);
+  // the till, at the counter's right end (the jewellery cases stand along the rest of it)
+  box(0.36, 0.3, 0.32, mat("#1a1d24"), 2.5, 1.2, COUNTER_Z - 0.15, true);
+  box(0.3, 0.22, 0.02, glow("#5ce1a1", 1.4), 2.5, 1.4, COUNTER_Z + 0.02);
   blob(6.2, 1.6, 0, COUNTER_Z);
   neon("KNOWITBALL", "#ffd27a", 4.2, 0, 3.05, -ROOM.z + 0.12, 0);
   const texLoader = new THREE.TextureLoader();
@@ -956,10 +988,13 @@ async function buildShop(
    * every model that good … all the shop items"). Each light box becomes a lit
    * niche: a dark velvet back, a glass shelf, a warm strip light, and the piece
    * on it, turning slowly. Generated like the cars (Higgsfield picture →
-   * Tripo; public/star/shop3d/items/watch-*-hf.glb, jewel-*-hf.glb). A real
-   * watch is 4 cm, a speck from the shop floor, so every piece is shown as a
-   * showpiece 0.8 m at its largest side (a watch about 20× life size, a
-   * necklace on its bust about 1.5×): the size the old picture was.
+   * Tripo; public/star/shop3d/items/watch-*-hf.glb, jewel-*-hf.glb).
+   * 3 Dec 2026 (Harry: "the jewellery is massive"): they were 0.8 m at their
+   * largest side (a watch 10× life size). Now each is its real size
+   * (SHOWPIECE_M: a watch 8 cm, a necklace on its bust 30 cm) in its own glass
+   * case on the counter, lit from its lid, at about chest-to-eye height; the
+   * card's close-up comes in to under a metre. The wall niches keep their
+   * light and hold closed presentation boxes.
    * Old: the shop pictures in light boxes, exactly as before.
    */
   const COUNTER_H_MODELS: Record<string, string> = {
@@ -968,6 +1003,16 @@ async function buildShop(
     rolex: "/star/shop3d/items/watch-luxury-hf.glb",
   };
   const SHELF_Y = BOX_Y - 0.43;
+  /** The counter cases (look H): where they stand, their floor, the riser under each piece, their materials. */
+  const CASE_Z = COUNTER_Z + 0.12;
+  const CASE_FLOOR = COUNTER_TOP + 0.06;
+  /** Watch riser 0.2 m: the watch sits 1.31 to 1.39 m up. Bust plinth 0.05 m: the necklace's bust 1.16 to 1.46 m. */
+  const CASE_RISER = { watch: 0.2, jewel: 0.05 };
+  const caseBaseM = mat("#24160e", { roughness: 0.4 });
+  const caseGlassM = new THREE.MeshStandardMaterial({ color: "#dfeef0", transparent: true, opacity: 0.12, roughness: 0.04, metalness: 0, envMapIntensity: 1.2, depthWrite: false });
+  const velvetM = mat("#2b2233", { roughness: 1 });
+  const presM = [mat("#2b2233", { roughness: 0.85 }), mat("#5a1626", { roughness: 0.8 }), mat("#16233f", { roughness: 0.8 })];
+  const casePoolM = new THREE.MeshBasicMaterial({ map: canvasTexOf(poolCanvas(1)), color: new THREE.Color("#ffe6c2").multiplyScalar(0.22), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const counterSlots: { group: any; spin: number }[] = [];
   displays.counter.items.forEach((it, i) => {
     const x = BOX_X[i] ?? 0;
@@ -982,14 +1027,39 @@ async function buildShop(
       box(1.0, 0.025, 0.5, mat("#cfe3e6", { roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.55 }), x, SHELF_Y, zb + 0.27);
       box(1.0, 0.012, 0.02, frameM, x, SHELF_Y - 0.018, zb + 0.51);
       box(1.1, 0.014, 0.03, glow("#ffe2bd", 4.5), x, BOX_Y + 0.45, zb + 0.08);
+      // the niche's shelf now holds closed presentation boxes (a watch box, two ring boxes): the pieces themselves
+      // moved to the cases on the counter at their real size (3 Dec 2026)
+      for (const [bx, w, h, d] of [[-0.27, 0.17, 0.09, 0.12], [0.02, 0.07, 0.06, 0.07], [0.25, 0.07, 0.06, 0.07]] as [number, number, number, number][]) {
+        box(w, h, d, presM[(i + (bx > 0 ? 1 : 0)) % presM.length], x + bx, SHELF_Y + 0.0125 + h / 2, zb + 0.27);
+        box(w + 0.004, 0.006, d + 0.004, frameM, x + bx, SHELF_Y + 0.0125 + h * 0.72, zb + 0.27); // the lid's brass line
+      }
+      pickable(back, "counter", i);
+      // ── the case on the counter: a brass-capped glass box on a dark wood base, a velvet riser, a light in its lid ──
+      const cx = CASE_X[i] ?? 0, cz = CASE_Z;
+      const watch = /\/watch-/.test(hModel);
+      box(0.46, 0.06, 0.46, caseBaseM, cx, COUNTER_TOP + 0.03, cz);
+      const glass = box(0.42, 0.42, 0.42, caseGlassM, cx, CASE_FLOOR + 0.21, cz);
+      glass.renderOrder = 2;
+      box(0.46, 0.025, 0.46, frameM, cx, CASE_FLOOR + 0.4325, cz);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.012, 0.42, 0.012, frameM, cx + sx * 0.205, CASE_FLOOR + 0.21, cz + sz * 0.205);
+      box(0.34, 0.008, 0.016, glow("#fff0d6", 3.2), cx, CASE_FLOOR + 0.41, cz + 0.17); // the strip light along the lid's front
+      const riserH = watch ? CASE_RISER.watch : CASE_RISER.jewel;
+      const riser = watch
+        ? box(0.09, riserH, 0.09, velvetM, cx, CASE_FLOOR + riserH / 2, cz)
+        : box(0.16, riserH, 0.16, velvetM, cx, CASE_FLOOR + riserH / 2, cz);
+      // a soft pool of the lid's light on the riser and the case floor
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), casePoolM);
+      pool.rotation.x = -Math.PI / 2; pool.position.set(cx, CASE_FLOOR + 0.002, cz); pool.renderOrder = 1;
+      scene.add(pool);
       const group = new THREE.Group();
-      group.position.set(x, SHELF_Y + 0.013, zb + 0.27);
+      group.position.set(cx, CASE_FLOOR + riserH, cz);
       scene.add(group);
       counterSlots.push({ group, spin: i * 1.3 });
       boxM.push(null);
       boxLevel.push(0);
-      pickable(back, "counter", i);
-      pickable(makeTag("counter", i, x, BOX_Y + 0.78, zb + 0.35, 1.0).sprite, "counter", i);
+      pickable(glass, "counter", i);
+      pickable(riser, "counter", i);
+      pickable(makeTag("counter", i, cx, CASE_FLOOR + 0.66, cz + 0.05, 0.8).sprite, "counter", i);
       loadModel(hModel).then((m) => {
         if (disposed) return;
         const c = m.clone();
@@ -1309,9 +1379,11 @@ async function buildShop(
       return { cam: [cx, 2.9, cz], look: [CAR.x, 0.35, CAR.z] };
     }
     if (display === "counter") {
+      // look H: the piece is its real size in a case on the counter: the camera leans in over the counter's front,
+      // a little to his right (he stands to the case's left, standFor), under a metre from it
+      if (hEnh) { const x = CASE_X[index] ?? 0; return { cam: [x + 0.28, 1.68, COUNTER_Z + 0.82], look: [x, COUNTER_TOP + 0.28, COUNTER_Z + 0.1] }; }
       const x = BOX_X[index] ?? 0;
-      // look H: the showpiece sits on a shelf lower in its niche, so the camera looks over his head at it
-      return hEnh ? { cam: [x * 0.7, 2.2, -4.3], look: [x, BOX_Y - 0.15, -ROOM.z] } : { cam: [x * 0.7, 1.75, -4.15], look: [x, BOX_Y - 0.1, -ROOM.z] };
+      return { cam: [x * 0.7, 1.75, -4.15], look: [x, BOX_Y - 0.1, -ROOM.z] };
     }
     // from his left shoulder, so he never stands between the camera and the model
     if (display === "homes") return { cam: [HOMES.x - 1.75, 2.35, HOMES.z - 1.65], look: [HOMES.x, HOMES.h + 0.4, HOMES.z] };
@@ -1336,7 +1408,10 @@ async function buildShop(
   /** Where to stand for each display item (inside its zone, so its card opens), and what to look at. */
   const standFor = (p: Picked): { at: XZ; face: XZ } => {
     if (p.display === "boots") { const z = PLINTH_Z[p.index] ?? 0; return { at: [-3.35, z], face: [PLINTH_X, z] }; }
-    if (p.display === "counter") { const x = BOX_X[p.index] ?? 0; return { at: [Math.max(-3.2, Math.min(3.2, x)), -5.15], face: [x, -ROOM.z] }; }
+    if (p.display === "counter") {
+      if (hEnh) { const x = CASE_X[p.index] ?? 0; return { at: [x - 0.5, -5.3], face: [x, COUNTER_Z] }; }
+      const x = BOX_X[p.index] ?? 0; return { at: [Math.max(-3.2, Math.min(3.2, x)), -5.15], face: [x, -ROOM.z] };
+    }
     if (p.display === "homes") return { at: [HOMES.x, HOMES.z - 1.25], face: [HOMES.x, HOMES.z] };
     if (p.display === "cans") return { at: [FRIDGE.x - 1.35, FRIDGE.z], face: [FRIDGE.x, FRIDGE.z] };
     // the car: the nearest side of the turntable to where he is
@@ -1656,7 +1731,8 @@ async function buildShop(
       }
       if (display === "counter") {
         let best = 0, bd = Infinity;
-        BOX_X.forEach((x, i) => { const d = Math.abs(x - player.position.x); if (d < bd) { bd = d; best = i; } });
+        // look H: the case in front of him, a touch to his right (he stands to a case's left: standFor)
+        (hEnh ? CASE_X : BOX_X).forEach((x, i) => { const d = Math.abs(x - (player.position.x + (hEnh ? 0.3 : 0))); if (d < bd) { bd = d; best = i; } });
         return Math.min(best, displays.counter.items.length - 1);
       }
       if (display === "car") return Math.max(0, carIndex);

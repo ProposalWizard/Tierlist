@@ -36,6 +36,15 @@ const SHOTS = [
   ["shop-wide", "/star-life-dev?area=shop&cam=3.4,2.6,5.2,-1.5,1,-2", 2],
   ["casino", "/star-life-dev?area=casino", 2],
   ["casino-wide", "/star-life-dev?area=casino&cam=4,2.6,6,-1,1,-3", 2],
+  // the shop's cars, jewellery and the casino from three views (Harry 3 Dec 2026: bloom on the cars, jewellery massive, casino flat)
+  ...["0", "1", "2", "3", "4", "5", "6", "7"].map((i) => [`shop-car${i}`, `/star-life-dev?area=shop&sel=car,${i}&place=-3,5.5,3.14&cam=-0.9,1.6,3.0,2.35,0.8,-1.75`, 2]),
+  ["shop-jewellery", "/star-life-dev?area=shop&place=-5,5,3.14&cam=0,1.7,-3.0,0,1.6,-7.5", 2],
+  ["shop-jewellery-close", "/star-life-dev?area=shop&place=1.5,-5.2,3.14&cam=-0.6,1.7,-4.6,0.4,1.45,-7.6", 2],
+  ["shop-jewellery-card", "/star-life-dev?area=shop&sel=counter,2&place=-0.5,-5.3,3.14&card=1", 3],
+  ["shop-watch-card", "/star-life-dev?area=shop&sel=counter,4&place=1.5,-5.3,3.14&card=1", 3],
+  ["shop-boots", "/star-life-dev?area=shop&place=-2.4,0.2,-1.57&cam=-1.6,1.75,2.2,-4.6,1.0,-0.8", 2],
+  ["casino-view2", "/star-life-dev?area=casino&cam=-4.5,2.3,5.5,2,1.2,-3", 2],
+  ["casino-view3", "/star-life-dev?area=casino&cam=4.5,2.0,-2,-3,1.3,3", 2],
   ["office", "/star-life-dev?area=office&shot=talk", 1],
   ["office-reply", "/star-life-dev?area=office&shot=reply", 1],
   ["signing", "/star-life-dev?area=signing&shot=contract", 1],
@@ -82,6 +91,7 @@ async function shoot(name, url, t) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
     await page.addInitScript((q) => { try { localStorage.setItem("star-3d-quality", q); } catch {} }, process.env.LOOK_TIER ?? "high");
     page.on("pageerror", (e) => errs.push(String(e)));
+    page.on("response", (r) => { if (r.status() === 404) errs.push(`404 ${r.url().replace(/^https?:\/\/[^/]+/, "")}`); });
     page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
     await page.goto(`http://localhost:${port}${url}${extra}`, { waitUntil: "domcontentloaded", timeout: 240000 });
     await ready(page);

@@ -1,0 +1,274 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * THE CASINO, DRESSED (3 Dec 2026). Harry, after looking at it: "casino needs alot of work texturally and to
+ * look interesting". It read as flat red: flat red walls, one repeating carpet, a plain ceiling, lit the same
+ * everywhere. ./scene.ts now builds its surfaces from the house materials (houseLook/materials.ts: the
+ * patterned casinoCarpet, damask, panelling, marble, felt); this file adds the things a casino has that this
+ * one did not, and the light pools that give it contrast:
+ *
+ *   pillars       four marble columns, dark green with gold veins, brass base and capital, a mirror panel
+ *                 on each face at eye height
+ *   slot banks    three machines either side of the doors with lit screens and lit toppers (invented names),
+ *                 a coloured spill of light on the carpet in front of each bank
+ *   cashier cage  a panelled counter with a marble top and brass bars on the right wall, a warm window
+ *                 behind the bars, a lit "CASHIER" sign
+ *   ropes         brass posts and red velvet ropes: a lane in from the doors and a queue at the cage
+ *   bar front     the bar's front panelled, its top in cream marble (./scene.ts), a warm pool along it
+ *   light pools   warm pools under the chandeliers, on each table's felt, at the bar and the cage; dimmer
+ *                 carpet between them (the room's sky light and key are lower: ./scene.ts CASINO_OWN)
+ *   felt wear     a paler, flattened band round each table where arms rest and chips slide
+ *
+ * Cost: everything here is static and shares a handful of materials, so ./scene.ts's freezeStatic joins it
+ * into about a dozen draws. No new lights (the pools are painted light). Nothing is downloaded. Look New only
+ * (Settings → Casino look; Old stays exactly as it was).
+ */
+import { boxGeometryM, metresUV, type HouseMaterials } from "../houseLook/materials";
+import { poolCanvas, neonCanvas } from "../shop3d/textures";
+import { ROOM, ROUL, BJ, BAR, SCREEN } from "./plan";
+
+export type Box = [number, number, number, number];
+export type Circle = [number, number, number];
+
+export interface DressingParts {
+  tier: "low" | "medium" | "high";
+  mats: HouseMaterials;
+  goldM: any;
+  darkWoodM: any;
+  blackM: any;
+}
+export interface CasinoDressing {
+  /** Things you can't walk through, added to the room's own. */
+  boxes: Box[];
+  circles: Circle[];
+  /** Counts for the report: pieces added. */
+  pieces: number;
+}
+
+/** Where the four pillars stand (clear of every table, station and the walk in from the doors). */
+export const PILLARS: [number, number][] = [[-1.9, 2.9], [1.9, 2.9], [-3.1, -3.7], [1.2, -4.3]];
+/** The front slot banks: three machines each side of the doors, facing in. */
+export const FRONT_SLOTS_X = [3.4, 4.4, 5.4];
+export const FRONT_SLOTS_Z = ROOM.z - 0.55;
+/** The cashier cage on the right wall. */
+export const CAGE = { x0: 6.3, z0: -5.3, z1: -2.9 };
+/** Rope lines (each a run of posts). */
+export const ROPES: [number, number][][] = [
+  [[-1.55, 7.55], [-1.55, 6.75], [-1.55, 5.95]],
+  [[1.55, 7.55], [1.55, 6.75], [1.55, 5.95]],
+  [[5.55, -4.55], [5.55, -3.6], [5.55, -2.65]],
+];
+
+const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
+/** Four slot screens in one picture (one material for every front machine): reels and a pay line. */
+function screensAtlas(): HTMLCanvasElement {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 640;
+  const g = c.getContext("2d")!;
+  const rows = [["7", "7", "7"], ["★", "BAR", "★"], ["🍒", "7", "🔔"], ["BAR", "BAR", "7"]];
+  const bgs = ["#2a0b3a", "#0b2a3a", "#3a0b16", "#0b3a22"];
+  rows.forEach((syms, k) => {
+    const y0 = k * 160;
+    const bg = g.createLinearGradient(0, y0, 0, y0 + 160); bg.addColorStop(0, bgs[k]); bg.addColorStop(1, "#050307");
+    g.fillStyle = bg; g.fillRect(0, y0, 256, 160);
+    syms.forEach((s, i) => {
+      const x = 14 + i * 80;
+      const gr = g.createLinearGradient(0, y0 + 16, 0, y0 + 144);
+      gr.addColorStop(0, "#8d8d8d"); gr.addColorStop(0.5, "#ffffff"); gr.addColorStop(1, "#8d8d8d");
+      g.fillStyle = gr; g.fillRect(x, y0 + 16, 68, 128);
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = `900 ${s.length > 2 ? 24 : 46}px ${FONT}`;
+      g.fillStyle = s === "7" ? "#d1121e" : "#1b1b1b";
+      g.fillText(s, x + 34, y0 + 80);
+    });
+    g.fillStyle = "rgba(255,210,90,0.9)"; g.fillRect(6, y0 + 78, 244, 3);
+    g.strokeStyle = "#ffd27a"; g.lineWidth = 6; g.strokeRect(3, y0 + 3, 250, 154);
+  });
+  return c;
+}
+/** Four lit toppers in one picture: invented machine names on a coloured ground. */
+function toppersAtlas(): HTMLCanvasElement {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 640;
+  const g = c.getContext("2d")!;
+  const rows: [string, string, string][] = [["MEGA SPIN", "#5b0f7a", "#ffd9ff"], ["GOLDEN GOAL", "#7a5208", "#fff1b8"], ["DIAMOND 7s", "#0b4a7a", "#d6f3ff"], ["LUCKY BOOT", "#7a0b16", "#ffd6b8"]];
+  rows.forEach(([t, bg, ink], k) => {
+    const y0 = k * 160;
+    const gr = g.createLinearGradient(0, y0, 0, y0 + 160); gr.addColorStop(0, bg); gr.addColorStop(1, "#140610");
+    g.fillStyle = gr; g.fillRect(0, y0, 512, 160);
+    for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? "#ffe9a8" : "#ff9a3c"; g.beginPath(); g.arc(14 + i * 19, y0 + 10, 4, 0, Math.PI * 2); g.arc(14 + i * 19, y0 + 150, 4, 0, Math.PI * 2); g.fill(); }
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `900 64px ${FONT}`;
+    g.shadowColor = ink; g.shadowBlur = 18; g.fillStyle = ink; g.fillText(t, 256, y0 + 82);
+    g.shadowBlur = 0;
+  });
+  return c;
+}
+/** The worn band round a table's felt: paler where arms rest and chips slide, a few scuffs. Alpha = how worn. */
+function feltWearCanvas(): HTMLCanvasElement {
+  const S = 256, c = document.createElement("canvas"); c.width = c.height = S;
+  const g = c.getContext("2d")!;
+  const gr = g.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S / 2);
+  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.55, "rgba(255,255,255,0.10)"); gr.addColorStop(0.85, "rgba(255,255,255,0.32)"); gr.addColorStop(1, "rgba(255,255,255,0.12)");
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  let s = 7;
+  const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  for (let i = 0; i < 60; i++) {
+    const a = r() * Math.PI * 2, d = S * (0.32 + r() * 0.16);
+    g.fillStyle = `rgba(255,255,255,${0.05 + r() * 0.12})`;
+    g.save(); g.translate(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d); g.rotate(a + Math.PI / 2);
+    g.beginPath(); g.ellipse(0, 0, 4 + r() * 10, 1.5 + r() * 3, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  return c;
+}
+
+export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDressing {
+  const { mats, goldM, darkWoodM, tier } = p;
+  const boxes: Box[] = [], circles: Circle[] = [];
+  let pieces = 0;
+  const tex = (cv: HTMLCanvasElement) => { const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const put = (geo: any, m: any, x: number, y: number, z: number, ry = 0, rx = 0) => {
+    // turn first, then tilt about the piece's own x (a slot machine's sloped button deck)
+    const me = new T.Mesh(geo, m); me.position.set(x, y, z); me.rotation.order = "YXZ"; me.rotation.set(rx, ry, 0); scene.add(me); pieces++; return me;
+  };
+  const boxM = (w: number, h: number, d: number, m: any, x: number, y: number, z: number, ry = 0) => put(boxGeometryM(T, w, h, d), m, x, y, z, ry);
+  const brass = goldM;
+  const mirrorM = new T.MeshStandardMaterial({ color: "#d9d4cc", metalness: 1, roughness: 0.06, envMapIntensity: 1.1 });
+  const darkMarble = mats.marble({ colour: "#16241f", vein: "#c9a45a" });
+  const creamMarble = mats.marble({ colour: "#ece3d3", vein: "#9b8a74" });
+  const panelling = mats.panelling();
+
+  // ── pillars ──
+  const PH = ROOM.h;
+  for (const [x, z] of PILLARS) {
+    boxM(0.52, PH, 0.52, darkMarble, x, PH / 2, z);
+    boxM(0.7, 0.3, 0.7, darkMarble, x, 0.15, z);
+    boxM(0.64, 0.05, 0.64, brass, x, 0.325, z);
+    boxM(0.66, 0.06, 0.66, brass, x, PH - 0.52, z);
+    boxM(0.74, 0.22, 0.74, darkMarble, x, PH - 0.38, z);
+    boxM(0.78, 0.05, 0.78, brass, x, PH - 0.245, z);
+    // a mirror panel on each face at eye height, in a brass frame
+    for (let f = 0; f < 4; f++) {
+      const a = (f * Math.PI) / 2, nx = Math.sin(a), nz = Math.cos(a);
+      boxM(0.4, 1.2, 0.012, brass, x + nx * 0.262, 1.85, z + nz * 0.262, a);
+      boxM(0.36, 1.16, 0.01, mirrorM, x + nx * 0.27, 1.85, z + nz * 0.27, a);
+    }
+    circles.push([x, z, 0.42]);
+  }
+
+  // ── slot banks either side of the doors (facing in, -z) ──
+  const bodyMs = ["#5b0f2a", "#1c1440", "#3a1a08"].map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 0.45 }));
+  const screensT = tex(screensAtlas()), toppersT = tex(toppersAtlas());
+  const screenM = new T.MeshBasicMaterial({ map: screensT, color: new T.Color(1.15, 1.15, 1.15), toneMapped: false });
+  const topperM = new T.MeshBasicMaterial({ map: toppersT, color: new T.Color(1.2, 1.2, 1.2), toneMapped: false });
+  const btnM = new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffcf5a", emissiveIntensity: 1.6 });
+  /** A plane whose picture is row k (of n) of an atlas. */
+  const atlasPlane = (w: number, h: number, k: number, n: number) => {
+    const g = new T.PlaneGeometry(w, h), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (k + 1 - uv.getY(i)) / n);
+    return g;
+  };
+  let mk = 0;
+  for (const side of [-1, 1]) {
+    for (const ax of FRONT_SLOTS_X) {
+      const x = side * ax, z = FRONT_SLOTS_Z, body = bodyMs[mk % bodyMs.length];
+      // each piece goes straight into the scene (freezeStatic joins pieces that share a parent and a material):
+      // the machine faces -z, so its local (lx, ly, lz) is the world's (x - lx, ly, z - lz), turned half round
+      const add = (geo: any, m: any, lx: number, ly: number, lz: number, rx = 0) => put(geo, m, x - lx, ly, z - lz, Math.PI, rx);
+      add(new T.BoxGeometry(0.9, 1.0, 0.7), body, 0, 0.5, 0);
+      add(new T.BoxGeometry(0.9, 0.95, 0.46), body, 0, 1.475, -0.12);
+      add(new T.BoxGeometry(0.94, 0.05, 0.74), brass, 0, 1.025, 0);
+      add(atlasPlane(0.72, 0.5, mk % 4, 4), screenM, 0, 1.5, 0.112);
+      for (const y of [1.22, 1.78]) add(new T.BoxGeometry(0.8, 0.04, 0.04), brass, 0, y, 0.12);
+      const deck = add(new T.BoxGeometry(0.82, 0.05, 0.3), p.blackM, 0, 1.0, 0.27, -0.35); void deck;
+      for (const bx of [-0.22, 0, 0.22]) add(new T.CylinderGeometry(0.04, 0.04, 0.03, 10), btnM, bx, 1.04, 0.3, -0.35);
+      add(new T.BoxGeometry(0.92, 0.36, 0.42), brass, 0, 2.13, -0.12);
+      add(atlasPlane(0.86, 0.3, (mk + 1) % 4, 4), topperM, 0, 2.13, 0.095);
+      mk++;
+    }
+  }
+  // the bank's coloured spill on the carpet in front of it
+  const poolT = tex(poolCanvas(1));
+  const pool = (colour: string, k: number, w: number, d: number, x: number, y: number, z: number, ry = 0) => {
+    const m = new T.MeshBasicMaterial({ map: poolT, color: new T.Color(colour).multiplyScalar(k), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
+    const me = put(new T.PlaneGeometry(w, d), m, x, y, z, ry, -Math.PI / 2);
+    me.renderOrder = 1;
+    return me;
+  };
+  const lowK = tier === "low" ? 1.25 : 1; // Low has no finishing pass: the pools read a touch weaker, so a touch more
+  pool("#ff4fd8", 0.1 * lowK, 3.6, 1.7, -4.4, 0.014, FRONT_SLOTS_Z - 0.9);
+  pool("#4fd6ff", 0.1 * lowK, 3.6, 1.7, 4.4, 0.014, FRONT_SLOTS_Z - 0.9);
+  boxes.push([-5.9, -2.9, FRONT_SLOTS_Z - 0.45, ROOM.z], [2.9, 5.9, FRONT_SLOTS_Z - 0.45, ROOM.z]);
+  const neon = (text: string, ink: string, w: number, x: number, y: number, z: number, ry: number) => {
+    const cv = neonCanvas(text, ink);
+    return put(new T.PlaneGeometry(w, (w * cv.height) / cv.width), new T.MeshBasicMaterial({ map: tex(cv), transparent: true, depthWrite: false, toneMapped: false, fog: false }), x, y, z, ry);
+  };
+  neon("JACKPOT ALLEY", "#ff4fd8", 2.6, -4.4, 2.9, ROOM.z - 0.08, Math.PI);
+  neon("LUCKY SEVENS", "#4fd6ff", 2.6, 4.4, 2.9, ROOM.z - 0.08, Math.PI);
+
+  // ── the cashier cage on the right wall ──
+  {
+    const { x0, z0, z1 } = CAGE, len = z1 - z0, zc = (z0 + z1) / 2, d = ROOM.x - x0, xc = (x0 + ROOM.x) / 2;
+    boxM(d, 1.05, len, darkWoodM, xc, 0.525, zc);
+    put(metresUV(new T.PlaneGeometry(len, 1.05), len, 1.05), panelling, x0 - 0.002, 0.525, zc, -Math.PI / 2);
+    boxM(d + 0.12, 0.05, len + 0.1, creamMarble, xc - 0.05, 1.075, zc);
+    // brass bars to the header, two teller windows left open
+    const barG = new T.CylinderGeometry(0.009, 0.009, 1.3, 6);
+    for (let zz = z0 + 0.06; zz < z1 - 0.03; zz += 0.1) {
+      if (Math.abs(zz - (zc - 0.55)) < 0.22 || Math.abs(zz - (zc + 0.55)) < 0.22) continue;
+      put(barG, brass, x0 + 0.03, 1.75, zz);
+    }
+    for (const y of [1.12, 2.4]) boxM(0.05, 0.04, len, brass, x0 + 0.03, y, zc);
+    // the header with its sign
+    boxM(d + 0.1, 0.55, len + 0.1, darkWoodM, xc - 0.05, 2.7, zc);
+    boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.06, 2.44, zc);
+    boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.06, 2.96, zc);
+    neon("CASHIER", "#ffd27a", 1.7, x0 - 0.08, 2.7, zc, -Math.PI / 2);
+    // the warm window behind the bars, its light on the counter and the carpet
+    put(new T.PlaneGeometry(len - 0.1, 1.2), new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffcf8a", emissiveIntensity: 0.7 }), ROOM.x - 0.04, 1.75, zc, -Math.PI / 2);
+    pool("#ffc98a", 0.14 * lowK, 2.0, len + 0.6, x0 - 0.9, 0.014, zc);
+    boxes.push([x0 - 0.1, ROOM.x, z0 - 0.05, z1 + 0.05]);
+  }
+
+  // ── velvet ropes on brass posts ──
+  {
+    const postG = new T.CylinderGeometry(0.022, 0.022, 0.9, 10), baseG = new T.CylinderGeometry(0.15, 0.17, 0.03, 18), ballG = new T.SphereGeometry(0.045, 12, 8);
+    const ropeM = new T.MeshStandardMaterial({ color: "#7a0c1c", roughness: 0.55 });
+    for (const line of ROPES) {
+      for (const [x, z] of line) {
+        put(baseG, brass, x, 0.015, z); put(postG, brass, x, 0.48, z); put(ballG, brass, x, 0.95, z);
+      }
+      for (let i = 0; i < line.length - 1; i++) {
+        const [ax, az] = line[i], [bx, bz] = line[i + 1];
+        const pts: any[] = [];
+        for (let k = 0; k <= 12; k++) { const t = k / 12; pts.push(new T.Vector3(ax + (bx - ax) * t, 0.86 - 0.16 * Math.sin(Math.PI * t), az + (bz - az) * t)); }
+        put(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 16, 0.018, 6, false), ropeM, 0, 0, 0);
+      }
+      const xs = line.map((q) => q[0]), zs = line.map((q) => q[1]);
+      boxes.push([Math.min(...xs) - 0.06, Math.max(...xs) + 0.06, Math.min(...zs) - 0.06, Math.max(...zs) + 0.06]);
+    }
+  }
+
+  // ── the bar's panelled front and its pool of light ──
+  {
+    const zc = (BAR.z0 + BAR.z1) / 2, len = BAR.z1 - BAR.z0, h = BAR.top - 0.05;
+    put(metresUV(new T.PlaneGeometry(len, h), len, h), panelling, BAR.x + 0.302, h / 2, zc, Math.PI / 2);
+    pool("#ffb45a", 0.12 * lowK, 1.6, len + 0.8, BAR.x + 1.0, 0.014, zc);
+  }
+
+  // ── light pools under the chandeliers, on the felt, at the screen ──
+  pool("#ffd09a", 0.11 * lowK, 5.2, 4.4, ROUL.x, 0.013, ROUL.z);
+  pool("#ffd09a", 0.11 * lowK, 4.6, 4.6, BJ.x, 0.013, BJ.z + 0.6);
+  pool("#ffe2b8", 0.16 * lowK, ROUL.rx * 2, ROUL.rz * 2, ROUL.x, 0.893, ROUL.z);
+  pool("#ffe2b8", 0.16 * lowK, BJ.r * 2, BJ.r * 1.6, BJ.x, 0.892, BJ.z + 0.3);
+  pool("#7df5c0", 0.05 * lowK, SCREEN.w, 2.0, SCREEN.x, 0.013, -ROOM.z + 1.6);
+
+  // ── felt wear round both tables (one material, so one draw) ──
+  {
+    const wearM = new T.MeshStandardMaterial({ map: tex(feltWearCanvas()), color: "#cfe6d6", transparent: true, opacity: 0.55, roughness: 1, depthWrite: false });
+    const r = put(new T.CircleGeometry(1, 48), wearM, ROUL.x, 0.887, ROUL.z, 0, -Math.PI / 2);
+    r.scale.set(ROUL.rx - 0.14, ROUL.rz - 0.14, 1); r.renderOrder = 1;
+    const b = put(new T.CircleGeometry(BJ.r - 0.14, 48, Math.PI, Math.PI), wearM, BJ.x, 0.8775, BJ.z, 0, -Math.PI / 2);
+    b.renderOrder = 1;
+  }
+
+  return { boxes, circles, pieces };
+}
