@@ -1412,6 +1412,18 @@ Harry, 12:47: "it can't just be an open field around, use google maps/street dat
 - **Stills and film**: `node scripts/drive3d/neighbourhood-shots.mjs --out DIR [--areas …] [--q low] [--leg back] [--clip 1] [--film 15]`. Test: `tests/star/neighbourhood.mts`.
 
 
+### Free driving and the mini-map (3 Dec 2026)
+
+Harry, 3 Dec: "you're just forced to drive in a certain way … There's no map in the top right like a GTA or a Zelda." For Harry: `docs/plans/FREE_DRIVE_AND_MAP.md`.
+
+- **On when `DriveSceneOptions.free` is set** (`drive3d/scene.ts`; the scene is always the drive IN's). The career's drive (`DriveToTraining.tsx`) uses it unless `careerFlag.ts freeDriveOn()` is off (`?freedrive=0`): the guided drive is the fall-back and is unchanged (stories' `LivePlace3D`, `tests/star/drive.mts`).
+- **The street network** (`drive3d/freeRoads.ts`, pure): the drive's road, the roundabout's ring and arms, and every map street (`worldMap.ts` layout roads, footpaths left out), joined where they meet. `clamp` keeps the car inside the kerb, `path` is the shortest way by road, `lines` feed the maps.
+- **The car** (`drive3d/freeCar.ts`, pure): a bicycle model, less lock at speed, the nose and tail kept inside the kerb too. `followInput` follows a route line (the tests, `window.__driveAuto`).
+- **Places and bays** (`drive3d/mapPlaces.ts`): house, training ground, high street, casino, stadium, plus the story places the career has unlocked (`life/unlocks.ts`); `built` says whether getting out opens a real 3D place. A ring on the road and a marker post per bay (one draw), pale dashes on the road to the destination (one draw), a beam over it (one draw).
+- **The maps** (`components/star/DriveMap.tsx`): `MiniMap` (heading up, top right) and `FullMap` (north up, tap a place, "Go here"), with the OpenStreetMap credit.
+- **Controls** (`Drive3D.tsx`): one thumb (hold = drive, slide = steer, pull down = brake then reverse), W A S D / arrows, C camera (behind / in the car / wide), M map.
+- **Check it**: `tests/star/freeDrive.mts` (network, kerb, places, a car really driven to each bay); the test page `/star-drive3d-dev?free=home`; in the career end to end `node scripts/drive3d/free-career-check.mjs --out DIR --base http://localhost:PORT`.
+
 ### Story places and story-built things (job N, 28 Nov 2026)
 
 The rooms stories talk in that had no 3D, and the things a story builds, in new files (the world kit is
