@@ -105,7 +105,7 @@ I could not take the kit room pair: the test browser ran out of memory on that r
 
 Two things I saw that are not right yet:
 
-1. **Low and High disagree on painted-light things.** The painted sky and the lamp's floor glow are drawn "as is". With the pass on (High) they come out paler; on Low they stay strong. So karting's sky is deep blue on Low and pale on High. The garden's sky has the same behaviour today. One fix in the helper would cover every area.
+1. **Low and High disagree on painted-light things.** The painted sky and the lamp's floor glow are drawn "as is". With the pass on (High) they come out paler; on Low they stay strong. So karting's sky is deep blue on Low and pale on High. The garden's sky has the same behaviour today. One fix in the helper would cover every area. **The sky is fixed for every area on the house scenery (section 10).** The lamp's floor glow is not.
 2. **Evening is very orange** (see section 9, point 5).
 
 ## 7. Every area
@@ -155,4 +155,118 @@ Then switch the guard on in the build (section 5).
 2. The outline width is written in the baseline but areas still set their own.
 3. Textures (flat colour against photo detail) are not part of this. That is a separate job: the audit's point about karting's flat green stands.
 4. An own look's contrast and colour changes do not show on Low (Low has four fixed grades). Brightness and lights do.
-5. Evening is strongly orange (section 6). It is the garden's own sunset. If it is too much, it is one number in the baseline and every evening area follows.
+5. Evening is strongly orange (section 6). It is the garden's own sunset. If it is too much, it is one number in the baseline and every evening area follows. **Done in section 10.**
+
+## 10. Scenery: the sky, the trees and what is past the play area
+
+3 Dec 2026, after your note on the material stills: "need the same for background — look at those dead trees, should be the low polygon ones we have in house and garden. And off-screen grass / sky / lighting still needs some tweaking."
+
+Nobody has seen this on a phone yet. Every picture is from the build machine at phone size (390 x 844, 2x).
+
+**Key point:** the house look now has a third part. Light (section 2), surfaces (`HOUSE_MATERIALS.md`), and now scenery: one sky per lighting, one set of trees, one far backdrop. Karting and the four outdoor story places use it. Nothing new is downloaded.
+
+Code: `lib/star/houseLook/scenery.ts`. The sky's numbers: `baseline.ts` (`HOUSE_SKY`).
+
+### What an area can ask for
+
+| Piece | What it is |
+|---|---|
+| Sky | Painted in code for each lighting: day, golden hour, evening, night, floodlit. A colour fade, soft clouds lit from the sun's side, a sun disc with a glow where the sun light really is. Night has a moon and 260 stars. Floodlit has no moon and 70 stars |
+| Trees | The garden's low-poly trees (the "facet" kind picked on 28 Nov). 5 kinds: oak, lime, chestnut, poplar, pine. Real heights: 6 to 12 m against a 1.8 m man. Each tree has its own height, width, turn and tint. One draw for each kind |
+| Bushes, hedge | The garden's low-poly bush and the garden's hedge picture |
+| Far backdrop | "country": gently rolling far fields and a far tree line. "town": a low row of far rooftops with trees between. It starts under the area's own ground and rises out of it |
+| Ground detail | Grass tufts in loose drifts, and a timber post-and-rail fence |
+| Soft shadow patch | For a kart, a person or a tree where there is no shadow map. It lies a little away from the sun |
+
+**The trees are not a new model.** The garden does not draw a tree file: it builds its low-poly trees in code (`garden3d/lowPolyTrees.ts`). The scenery uses that same builder, so there is no file to fetch and no place budget changes (see "Size" below). The garden's other tree look, the scanned leaf cards, is not used here: it needs 437 KB of pictures and see-through cards, which are slow on Android.
+
+**Low quality:** about half the trees, 2 kinds (oak and pine), the plainest shape, a smaller sky picture (1024 x 256, not 2048 x 512), about a third of the tufts, no chimneys on the far roofs.
+
+### The sky is now the same strength on Low and High
+
+This was fault 1 in section 6. The cause: the sky was drawn "as is". On Low it stayed deep. On Medium and High the finishing pass put it through the tone curve once more, so it came out pale.
+
+The fix is in the scenery, so every area that uses it is covered: the sky goes through the tone curve like everything else, on every quality. Its colours were chosen for that.
+
+- `karting-after.webp` and `karting-after-low.webp`: the same blue, the same clouds.
+- `sky-day-after.webp` and `sky-day-after-low.webp`: close. High is a little lighter and more cyan. That last gap is the colour grade itself (Low uses a short formula for it).
+- Before: `karting-before.webp` (pale) against `karting-before-low.webp` (deep blue).
+
+The horizon is always the lighting's haze colour. The far ground fades into the same haze. So the ground and the sky meet with no line.
+
+### Lighting numbers changed (in `baseline.ts`, for every area on the house look)
+
+| Lighting | Number | Before | After | Why |
+|---|---|---|---|---|
+| day | Sky light | 0.55 | 0.46 | Less flat fill, so shapes have a light side and a dark side |
+| evening | Sun colour, strength | `#ffa45a`, 2.7 | `#ffc898`, 2.6 | The strong orange made the red shirt orange-red and white shorts cream |
+| evening | Sky light colour | `#ffcfa4` | `#f1dccd` | The same: the fill was orange too |
+| evening | Haze colour | `#eeb789` | `#ecc4a4` | Matches the softer sunset |
+
+Seen: `park-pitch-before.webp` against `park-pitch-after.webp`. The shirt is red again and the shorts are off-white. It is still a warm sunset.
+
+Karting also gets the sun's shadow map on Medium and High (it had none). The map follows your kart. Low keeps a soft patch under each kart, moved a little away from the sun.
+
+### What moved
+
+| Area | Before | After |
+|---|---|---|
+| Karting | 26 ball-on-stick trees, flat green to a hard horizon, an empty pale sky, no shadows | About 65 low-poly trees in clumps and a ring (and about 90 small ones in the far line), a timber fence round the site, bushes, tufts, far fields and a far tree line in the haze, clouds, real shadows |
+| Park pitch | 9 two-ball trees, an orange flat sky | 9 low-poly trees in the same spots, 15 more past the hedge, tufts by the hedge, far rooftops and trees, a sunset sky with clouds |
+| Cage pitch | Flat sky | Street trees down each side, far rooftops and trees, the sky |
+| Den's corner | 7 ball bushes, flat sky | 7 low-poly bushes, 7 neighbours' trees over the walls, tufts at the walls, far rooftops, the sky |
+| Town mural | Flat sky | Trees behind the terrace and across the road, 2 street trees, far rooftops, the sky |
+
+Not touched: the drive town, the compound, the test scene, the garden and the house (they are the source of the trees).
+
+### Pictures
+
+Folder: `docs/plans/scenery-shots/`. Each is a `-before.webp` and `-after.webp` pair, same camera, same moment. Retake: `node scripts/scenery-shots.mjs after light` (no dev server).
+
+| Picture | What I saw in the after |
+|---|---|
+| `karting` (race camera) | Pines and round trees behind a fence, a pale tree line in the haze, blue sky, clouds. The sun is behind the camera in this frame, so the karts' shadows fall away from you and are hard to see |
+| `karting-wide` | Tree shadows lie across the grass in one direction. Far hills are a pale shape in the haze |
+| `park-pitch` (evening) | Faceted trees, long shadows on the pitch, red shirt, off-white shorts |
+| `park-pitch-day` | The same park under the day sky |
+| `cage-pitch`, `den-corner`, `town-mural` | The game camera looks down, so little sky shows. The bushes and the light are the change |
+| `park-pitch-up`, `cage-pitch-up`, `den-corner-up`, `town-mural-up` | The same places with the camera lifted to look over the walls: trees, far roofs, clouds |
+| `sky-day`, `sky-goldenHour`, `sky-evening`, `sky-night`, `sky-floodlit` | Each sky on its own, over a field, with a red post 1.8 m tall (a man's height) |
+| `karting-after-low`, `park-pitch-after-low`, `sky-day-after-low`, `sky-evening-after-low` | Low quality: the same sky strength as High |
+
+### Cost of one frame (measured on the build machine)
+
+| Area, quality | Draws before | Draws after | Triangles before | Triangles after |
+|---|---|---|---|---|
+| Karting, High | 37 | 45 | 41,472 | 87,750 |
+| Karting, Low | 34 | 44 | 41,304 | 55,524 |
+| Park pitch, High | 17 | 33 | 63,324 | 78,368 |
+| Park pitch, Low | 15 | 24 | 34,660 | 37,232 |
+
+Karting High doubles its triangles. Most of that is the new shadow map: everything solid is drawn once more for it. These are small numbers for a phone, but nobody has measured the frame rate on one.
+
+### Size
+
+No file was added to `public/`. The trees, clouds, hills, roofs and tufts are built in code. So no place budget in `scripts/size-guard.mjs` changes, and karting and the story places fetch no garden file. Size guard: passes, same numbers as before.
+
+### The count
+
+`npm run materials:guard` now ends with a scenery count: 1 file on house scenery (karting), 1 part moved (the story places: they still use a picture of near houses), 8 with their own sky or trees (garden, street, drive, the 2 drive-town files, crossbar, compound, cut-scene sets), 2 left alone on purpose. Report only.
+
+### Still weak
+
+- The game camera in the story places looks down, so the new sky shows only at the top of the screen.
+- Far hills in karting are mostly lost in the haze on High. On Low they read greener. Not the same yet.
+- Clouds are a little soft: the sky picture is about 3 times less sharp than the screen.
+- The sun in the story places stands 31 degrees up in the evening. A real sunset sun is lower. The shadows match the sun disc, but the disc is high for that sky colour.
+- Shadows in karting may shimmer as the map follows the kart. Not checked in motion.
+- Trees past a place's edge have no collision. You cannot reach them, so it should not matter.
+- Tufts are small. At phone size they are hard to see past 10 m.
+- No path was added (your note said grass, sky and lighting; a path needs a place to lead to).
+
+### Reasoned, not seen
+
+- Nothing was seen moving: no shimmer check, no frame rate.
+- Medium quality was not pictured. It uses the High sky and the middle tree detail.
+- Golden hour, night and floodlit skies were seen only on the sky bench, not in an area. No area uses them yet.
+- The governor's last step turns the shadow map off. The soft patches under the karts then come back. Read from the code, not seen.
