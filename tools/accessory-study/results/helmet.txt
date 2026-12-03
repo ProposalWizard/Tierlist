@@ -1,0 +1,5 @@
+photos kept: men 1, women 15; renders: 
+measure              men med [p10..p90]           women med [p10..p90]         
+topAboveVertex       +0.17 [+0.17..+0.17] n1      +0.71 [-0.02..+0.91] n15     
+widthToFace          +1.53 [+1.53..+1.53] n1      +2.06 [+1.89..+2.17] n10     
+openingTopAboveBrow  -0.08 [-0.08..-0.08] n1      -0.07 [-0.08..-0.06] n14     

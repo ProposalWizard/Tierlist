@@ -29,7 +29,7 @@ async function main() {
   const sun = new THREE.DirectionalLight("#fff4e6", 2.2); sun.position.set(1.5, 3, 2.5); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(26, 1, 0.02, 20);
 
-  (window as any).__bench = async (o: { item: string; heads?: string[]; poses?: BenchPose[]; size?: number; cloth?: boolean; view?: string; hair?: string }) => {
+  (window as any).__bench = async (o: { item: string; heads?: string[]; poses?: BenchPose[]; size?: number; cloth?: boolean; view?: string; hair?: string; camUp?: number }) => {
     setBenchHair(o.hair);
     const size = o.size ?? 300;
     renderer.setSize(size, size, false);
@@ -57,8 +57,8 @@ async function main() {
         const at = new THREE.Vector3(), from = new THREE.Vector3();
         if (item.look === "head") {
           p.bones.Head.getWorldPosition(at); at.y += 0.03;
-          const side = o.view === "front" ? 0 : o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : 0.6;
-          from.set(at.x + Math.sin(side) * 1.35, at.y + 0.1, at.z + Math.cos(side) * 1.35);
+          const side = o.view === "front" ? 0 : o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : o.view?.startsWith("a") ? Number(o.view.slice(1)) : 0.6; // ("a1.0": any angle, radians)
+          from.set(at.x + Math.sin(side) * 1.35, at.y + (o.camUp ?? 0.1), at.z + Math.cos(side) * 1.35);
         } else if (item.look === "neck") {
           p.bones.neck.getWorldPosition(at); at.y -= 0.04;
           from.set(at.x + 0.45, at.y + 0.3, at.z + 0.75);
