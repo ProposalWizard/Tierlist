@@ -9,7 +9,7 @@
  *   node scripts/fit3d/bench-sheet.mjs pick <tag> [item,item…]       4 heads, the stand and turned poses, for each item:
  *                                                                    docs/plans/accessory-fit/<item>-<tag>.webp
  * Items: helmet cap beanie glasses watch headphones phone. BENCH_HEADS=h1,h3,… to choose the heads.
- * BENCH_OUT=docs/plans/accessory-fit-v2 to write elsewhere; BENCH_VIEW=side|back for another camera on the head.
+ * BENCH_OUT=docs/plans/accessory-fit-v2 to write elsewhere; BENCH_VIEW=front|side|back for another camera on the head.
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";

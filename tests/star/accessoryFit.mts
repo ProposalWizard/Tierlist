@@ -121,7 +121,7 @@ function itemTris(objs: THREE.Object3D[]) {
     o.updateMatrixWorld(true);
     o.traverse((m) => {
       const mesh = m as THREE.Mesh;
-      if (!mesh.isMesh || !mesh.visible) return;
+      if (!mesh.isMesh || !mesh.visible || mesh.userData?.ink) return;
       const g = mesh.geometry, n = g.getAttribute("position").count, base = P.length / 3;
       for (let i = 0; i < n; i++) {
         if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) (mesh as THREE.SkinnedMesh).getVertexPosition(i, v); else v.fromBufferAttribute(g.getAttribute("position") as THREE.BufferAttribute, i);

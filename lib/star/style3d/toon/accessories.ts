@@ -26,10 +26,9 @@ import type * as THREE from "three";
 import type { Person3D } from "../../people3d";
 import type { AccessoryLook } from "../../wearables";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { bindJoint, bodyFit, sharesToSkin } from "../fit/attach";
+import { bindJoint, blendShares, bodyFit, sharesToSkin } from "../fit/attach";
 import { coverHead, uncoverHead, type Press } from "../fit/cover";
 import { BEANIE, CAP, buildCrown, buildGlasses, crownPress, fitOval, ovalAt, paint, paramSurface, type RigidInfo } from "../fit/rigid";
-import { TOON_SOFT } from "./shader";
 
 type Three = typeof import("three");
 type V = THREE.Vector3;
@@ -77,7 +76,21 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
       if (!fit) continue;
       const sp = look.kind === "beanie" ? BEANIE : CAP;
       const b = buildCrown(T, fit.head, sp, { main: look.main, second: look.second, detail: look.detail, shine: look.shine });
-      if (b) { got = [{ g: b.geo, w: crownW, rigid: b.rigid }]; press = crownPress(T, sp, b.fit); }
+      if (b) {
+        // the crown rides the Head; the cap's bill, from its root to its tip, is carried more and more as the face
+        // is (on these bodies the face under it is partly carried by the neck: a bill on the Head alone dipped into
+        // the nose when he looked down). Its shape is still the one modelled shape (only how it moves differs).
+        const inv = b.fit.inv, uu = new T.Vector3();
+        const billW = sp.id === "cap" && fit ? (_i: number, pos: V): Skin => {
+          uu.copy(pos).applyMatrix4(inv);
+          const kb = uu.y < 0.2 ? Math.max(0, Math.min(1, (uu.z - 0.97) / 0.45)) : 0;
+          // (and the band's low front corners, over the temples and brow, a little and evenly, so the bill's root moves with the band: that skin is partly the neck's too)
+          const kt = uu.y < 0.18 && uu.z > 0.2 ? 0.4 * (1 - Math.max(0, uu.y) / 0.18) * Math.min(1, (uu.z - 0.2) / 0.3) : 0;
+          const k = Math.max(kb, kt);
+          return k > 0 ? sharesToSkin(p, blendShares(fit.head.cw, fit.head.fw, k)) : crownW;
+        } : crownW;
+        got = [{ g: b.geo, w: billW, rigid: b.rigid }]; press = crownPress(T, sp, b.fit);
+      }
     } else if (look.slot === "eyes") {
       if (!fit) continue;
       const b = buildGlasses(T, fit.head, eyeY, { frame: look.main, lens: look.second, arm: look.detail, shine: look.shine });
@@ -107,6 +120,8 @@ export function wearAccessories(T: Three, p: Person3D, looks: AccessoryLook[], o
   mesh.name = NAME; mesh.frustumCulled = false; mesh.castShadow = p.body.castShadow; mesh.userData.kinds = kinds; mesh.userData.rigid = rigid;
   parent.add(mesh);
   mesh.bind(p.body.skeleton, p.body.bindMatrix);
+  // the ink line round it, as round the clothes (a chain has none: painted with ink 0)
+  accessoryInk(T, mesh);
   // hat hair: what stands out of a cap or beanie is pressed in under it, now and when his hair arrives later
   if (press && !(globalThis as { __noSquash?: boolean }).__noSquash) coverHead(T, p, press);
   return { mesh, tris: geo.getAttribute("position").count / 3, kinds, rigid };
@@ -125,7 +140,7 @@ function skin(T: Three, g: THREE.BufferGeometry, w: Part["w"]): THREE.BufferGeom
   return g;
 }
 
-function disposeMesh(m: THREE.Mesh) { m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); }
+function disposeMesh(m: THREE.Mesh) { m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); for (const c of m.children) ((c as THREE.Mesh).material as THREE.Material | undefined)?.dispose?.(); }
 
 /** The body and every cloth piece over it (not the ink lines, hair or what he wears), in the body's bind space. */
 function cloudOf(T: Three, p: Person3D): Cloud {
@@ -168,7 +183,7 @@ function avgWeights(c: Cloud, idx: number[]): Skin {
 
 /** Colour, shine and weights on a piece (the chain's pieces: every vertex the same, or by a function of the vertex). */
 function finish(T: Three, g: THREE.BufferGeometry, hex: string, shine: number, w: Skin | ((i: number, pos: V) => Skin)): THREE.BufferGeometry {
-  return skin(T, paint(T, g, hex, shine), w);
+  return skin(T, paint(T, g, hex, shine, 0), w);
 }
 
 /** A piece placed by a basis (x, y, z axes and an origin). */
@@ -273,7 +288,7 @@ function watch(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
   faces.forEach((g) => g.dispose());
   const parts: Part[] = [];
   const frame = [sideR.x, sideR.y, sideR.z, backR.x, backR.y, backR.z, a.x, a.y, a.z];
-  parts.push({ g: paint(T, band, look.main, look.shine * (smart ? 0.3 : 1)), w, rigid: { id: "watch-strap", s: f.s, o: [o.x, o.y, o.z], tilt: 0, parts: [{ start: 0, count: 0 }], basis: frame } });
+  parts.push({ g: paint(T, band, look.main, look.shine * (smart ? 0.3 : 1), 0.3), w, rigid: { id: "watch-strap", s: f.s, o: [o.x, o.y, o.z], tilt: 0, parts: [{ start: 0, count: 0 }], basis: frame } });
   parts[0].rigid!.parts[0].count = parts[0].g.getAttribute("position").count;
   const out: THREE.BufferGeometry[] = [];
   // a metal bracelet (L3 and up, not the smartwatch): its links as bars across the band
@@ -283,7 +298,7 @@ function watch(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
       const n = p0.clone().sub(o); n.addScaledVector(a, -n.dot(a)).normalize();
       void p1;
       const lk = new T.BoxGeometry(0.0016, 0.0005, sw * 0.97);
-      out.push(paint(T, place(T, lk, p0.addScaledVector(n, 0.00025), new T.Vector3().crossVectors(n, a), n, a), look.second, look.shine));
+      out.push(paint(T, place(T, lk, p0.addScaledVector(n, 0.00025), new T.Vector3().crossVectors(n, a), n, a), look.second, look.shine, 0));
     }
   }
   // the case on the back of the wrist, turned a little towards the front so it is seen
@@ -300,49 +315,49 @@ function watch(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
   const top = base.clone().addScaledVector(faceDir, caseH);
   for (const sg of [-1, 1]) {
     const lug = new T.BoxGeometry(caseR * 0.85, caseH * 0.5, 0.0055);
-    out.push(paint(T, place(T, lug, base.clone().addScaledVector(faceDir, caseH * 0.25).addScaledVector(a, sg * caseR * 0.92), fSide, faceDir, a), look.second, look.shine));
+    out.push(paint(T, place(T, lug, base.clone().addScaledVector(faceDir, caseH * 0.25).addScaledVector(a, sg * caseR * 0.92), fSide, faceDir, a), look.second, look.shine, 0.3));
   }
   if (smart) {
     const caseG = new T.BoxGeometry(caseR * 1.75, caseH, caseR * 2.05);
-    out.push(paint(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine));
+    out.push(paint(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine, 0.35));
     const scr = new T.BoxGeometry(caseR * 1.5, 0.0008, caseR * 1.8);
-    out.push(paint(T, place(T, scr, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), "#0b0d12", 1));
+    out.push(paint(T, place(T, scr, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), "#0b0d12", 1, 0));
     const ring = new T.TorusGeometry(caseR * 0.55, 0.0011, 4, 24); ring.rotateX(Math.PI / 2);
-    out.push(paint(T, place(T, ring, top.clone().addScaledVector(faceDir, 0.0008), fSide, faceDir, a), look.detail, 1));
+    out.push(paint(T, place(T, ring, top.clone().addScaledVector(faceDir, 0.0008), fSide, faceDir, a), look.detail, 1, 0));
     for (const [x0, len] of [[-0.004, 0.006], [0.003, 0.004]] as const) {
       const bar = new T.BoxGeometry(0.0013, 0.0006, len); bar.translate(x0, 0, 0);
-      out.push(paint(T, place(T, bar, top.clone().addScaledVector(faceDir, 0.0009), fSide, faceDir, a), "#ffffff", 1));
+      out.push(paint(T, place(T, bar, top.clone().addScaledVector(faceDir, 0.0009), fSide, faceDir, a), "#ffffff", 1, 0));
     }
   } else {
     const caseG = new T.CylinderGeometry(caseR, caseR * 1.04, caseH, 32, 1);
-    out.push(paint(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine));
+    out.push(paint(T, place(T, caseG, base.clone().addScaledVector(faceDir, caseH / 2), fSide, faceDir, a), look.second, look.shine, 0.35));
     const bez = new T.TorusGeometry(caseR * 0.9, caseR * 0.1, 6, 32); bez.rotateX(Math.PI / 2);
-    out.push(paint(T, place(T, bez, top, fSide, faceDir, a), look.second, Math.min(1, look.shine + 0.2)));
+    out.push(paint(T, place(T, bez, top, fSide, faceDir, a), look.second, Math.min(1, look.shine + 0.2), 0));
     const dial = new T.CylinderGeometry(caseR * 0.8, caseR * 0.8, 0.0008, 32);
-    out.push(paint(T, place(T, dial, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), look.detail, 0.6));
+    out.push(paint(T, place(T, dial, top.clone().addScaledVector(faceDir, 0.0002), fSide, faceDir, a), look.detail, 0.6, 0));
     const mark = look.level >= 4 ? look.second : "#2a2c33";
     for (let m = 0; m < 12; m++) {
       const q = (m / 12) * Math.PI * 2, big = m % 3 === 0;
       const mk = new T.BoxGeometry(big ? 0.0014 : 0.0009, 0.0006, big ? 0.0036 : 0.0022);
       mk.translate(0, 0, caseR * 0.62); mk.rotateY(q);
-      out.push(paint(T, place(T, mk, top.clone().addScaledVector(faceDir, 0.0007), fSide, faceDir, a), mark, 0.8));
+      out.push(paint(T, place(T, mk, top.clone().addScaledVector(faceDir, 0.0007), fSide, faceDir, a), mark, 0.8, 0));
     }
     for (const [len, ang, wd] of [[0.45, 0.95, 0.0016], [0.66, -0.55, 0.0011]] as const) {
       const hh = new T.BoxGeometry(wd, 0.0006, caseR * len);
       hh.translate(0, 0, caseR * len * 0.45); hh.rotateY(ang);
-      out.push(paint(T, place(T, hh, top.clone().addScaledVector(faceDir, 0.0011), fSide, faceDir, a), "#16171c", 0.6));
+      out.push(paint(T, place(T, hh, top.clone().addScaledVector(faceDir, 0.0011), fSide, faceDir, a), "#16171c", 0.6, 0));
     }
     const pin = new T.CylinderGeometry(0.0013, 0.0013, 0.001, 8);
-    out.push(paint(T, place(T, pin, top.clone().addScaledVector(faceDir, 0.0013), fSide, faceDir, a), look.second, 1));
+    out.push(paint(T, place(T, pin, top.clone().addScaledVector(faceDir, 0.0013), fSide, faceDir, a), look.second, 1, 0));
     const crown = new T.CylinderGeometry(0.0021, 0.0021, 0.0034, 10); crown.rotateZ(Math.PI / 2);
-    out.push(paint(T, place(T, crown, base.clone().addScaledVector(faceDir, caseH * 0.5).addScaledVector(fSide, -(caseR + 0.0016)), fSide, faceDir, a), look.second, look.shine));
+    out.push(paint(T, place(T, crown, base.clone().addScaledVector(faceDir, caseH * 0.5).addScaledVector(fSide, -(caseR + 0.0016)), fSide, faceDir, a), look.second, look.shine, 0.3));
   }
   if (look.stones > 0 && !low && !smart) {
     for (let s = 0; s < look.stones; s++) {
       const q = (s / look.stones) * Math.PI * 2;
       const g = new T.OctahedronGeometry(0.0015, 0);
       const p = top.clone().addScaledVector(faceDir, 0.0012).addScaledVector(fSide, Math.cos(q) * caseR * 0.9).addScaledVector(a, Math.sin(q) * caseR * 0.9);
-      out.push(paint(T, place(T, g, p, fSide, faceDir, a), "#ffffff", 1));
+      out.push(paint(T, place(T, g, p, fSide, faceDir, a), "#ffffff", 1, 0));
     }
   }
   const g = mergeGeometries(out, false);
@@ -397,7 +412,7 @@ function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook
   const bandPts = Array.from({ length: 41 }, (_, i) => ptAt(q0 + ((q1 - q0) * i) / 40));
   // (the band's thickness goes with its size: one shape, one scale)
   const bandG = new T.TubeGeometry(new T.CatmullRomCurve3(bandPts, false, "centripetal"), 48, PHONES.tube * (f.s / PHONES.s0), 8, false);
-  const parts: Part[] = [{ g: paint(T, bandG, look.main, look.shine), w, rigid: { id: "headphones-band", s: f.s, o: [o.x, o.y, o.z], tilt: 0, parts: [{ start: 0, count: 0 }] } }];
+  const parts: Part[] = [{ g: paint(T, bandG, look.main, look.shine, 0.5), w, rigid: { id: "headphones-band", s: f.s, o: [o.x, o.y, o.z], tilt: 0, parts: [{ start: 0, count: 0 }] } }];
   parts[0].rigid!.parts[0].count = parts[0].g.getAttribute("position").count;
   // the cups at the band's ends, resting on the collarbones, facing out and forward
   const out: THREE.BufferGeometry[] = [];
@@ -438,9 +453,9 @@ function headphones(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook
       if (hit === 1) oc.addScaledVector(up, 0.0015).addScaledVector(outN, 0.0008);
       else oc.addScaledVector(outN, 0.0015);
     }
-    out.push(paint(T, place(T, cup, oc, sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.second, look.shine * 0.6));
+    out.push(paint(T, place(T, cup, oc, sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.second, look.shine * 0.6, 0.6));
     const pad = new T.CylinderGeometry(PHONES.cupR * 0.62, PHONES.cupR * 0.62, 0.002, 22);
-    out.push(paint(T, place(T, pad, oc.clone().addScaledVector(outN, PHONES.cupT / 2), sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.detail, look.shine));
+    out.push(paint(T, place(T, pad, oc.clone().addScaledVector(outN, PHONES.cupT / 2), sideV, outN, new T.Vector3().crossVectors(sideV, outN)), look.detail, look.shine, 0));
   }
   const g = mergeGeometries(out, false);
   out.forEach((x) => x.dispose());
@@ -583,31 +598,57 @@ function chain(T: Three, c: Cloud, W: (n: string) => V, look: AccessoryLook, low
   return mergeGeometries(out, false);
 }
 
-// ── the material: one for everything, shine per vertex ────────────────────
+// ── the material and its ink: drawn as the clothes are ─────────────────────
 
 /**
- * Phong with vertex colours; the highlight's strength is each vertex's own shine (metal bright, rubber dull).
- * The light is stepped like the people's (toon/shader.ts TOON_SOFT: two soft bands), so a helmet or a cap reads as
- * part of the same drawing as the head under it.
+ * As the clothes (toon/clothes clothMaterial): MeshToonMaterial on the same three-step ramp, vertex colours, and the
+ * same ink line round it (accessoryInk). Harry, 3 Dec 2026: the first modelled cap was "smooth and glossy" next to
+ * cel-shaded people. A vertex's shine (aShine) now only gives a small hard-edged glint (a toon highlight, fixed in
+ * the view): the helmet's shell, a lens, a watch's metal. A cap or a beanie has none.
  */
 export function accessoryMaterial(T: Three): THREE.Material {
-  const m = new T.MeshPhongMaterial({ color: 0xffffff, vertexColors: true, shininess: 70, specular: new T.Color(0.9, 0.88, 0.82) });
-  const v3 = (a: readonly number[]) => `vec3(${a.map((x) => x.toFixed(3)).join(", ")})`;
+  const gm = new T.DataTexture(new Uint8Array([150, 205, 255]), 3, 1, T.RedFormat);
+  gm.minFilter = gm.magFilter = T.NearestFilter; gm.needsUpdate = true;
+  const m = new T.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: gm });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float aShine; varying float vShine;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvShine = aShine;");
     sh.fragmentShader = sh.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying float vShine;\nvec3 tnWB(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), 0.6); }\nvec3 tnBand(float d) { return mix(${v3(TOON_SOFT.low)}, ${v3(TOON_SOFT.lit)}, smoothstep(${TOON_SOFT.edge[0].toFixed(3)}, ${TOON_SOFT.edge[1].toFixed(3)}, d)); }`)
-      // a camera's white balance on the lights (HOME_WB, as the cloth); the direct light in the people's two bands
-      .replace("#include <lights_phong_pars_fragment>", (T.ShaderChunk as Record<string, string>).lights_phong_pars_fragment
-        .replace("vec3 irradiance = dotNL * directLight.color;", "vec3 irradiance = tnBand(dotNL) * tnWB(directLight.color);")
-        .replace("reflectedLight.indirectDiffuse += irradiance *", "reflectedLight.indirectDiffuse += tnWB(irradiance) *"))
-      .replace("#include <specularmap_fragment>", "float specularStrength = vShine;")
-      // never darker than ~half its own colour: a place lit by its environment map, not by lights (the garden,
-      // look H) left Phong only a weak sky light, and a white cap or a silver chain read black there
-      .replace("#include <opaque_fragment>", "outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.55);\n#include <opaque_fragment>");
+      .replace("#include <common>", "#include <common>\nvarying float vShine;")
+      // never darker than ~half its own colour (a place lit by its environment map, not by lights: the garden, look H);
+      // the glint: a hard step where the surface faces a fixed light over the camera's shoulder
+      .replace("#include <opaque_fragment>", `outgoingLight = max(outgoingLight, diffuseColor.rgb * 0.55);
+float kibGlint = step(0.975, dot(normalize(normal), normalize(vec3(0.35, 0.55, 0.76)))) * clamp(vShine, 0.0, 1.0);
+outgoingLight = mix(outgoingLight, vec3(1.0, 0.98, 0.94), kibGlint * 0.7);
+#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => "kib-accessories-v4";
+  m.customProgramCacheKey = () => "kib-accessories-toon-v5";
   return m;
+}
+
+/** The ink line's material: the people's (people3d outlineMaterial), its width per vertex (aInk × `width`). */
+export function accessoryInkMaterial(T: Three, width = 0.0055 * 1.3): THREE.Material {
+  const m = new T.MeshBasicMaterial({ color: 0x15171c, side: T.BackSide });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float aInk;")
+      .replace("#include <begin_vertex>", `vec3 transformed = vec3(position) + normalize(normal) * (${width.toFixed(5)} * aInk);`)
+      .replace("#include <project_vertex>", "#include <project_vertex>\nmvPosition.z -= 0.015 * step(0.001, aInk);\ngl_Position = projectionMatrix * mvPosition;");
+  };
+  m.customProgramCacheKey = () => `kib-accessories-ink-${width.toFixed(5)}`;
+  return m;
+}
+
+/**
+ * The ink line round a worn item: a child of its mesh (removed with it), the same points and skin, drawn back side
+ * out. A part painted with ink 0 (a seam, an inside wall) gets none. `userData.ink`: not part of the item's surface.
+ */
+export function accessoryInk(T: Three, mesh: THREE.SkinnedMesh, mat?: THREE.Material): THREE.SkinnedMesh | null {
+  if (!mesh.geometry.getAttribute("aInk")) return null;
+  const ink = new T.SkinnedMesh(mesh.geometry, mat ?? accessoryInkMaterial(T));
+  ink.name = `${mesh.name}Ink`; ink.frustumCulled = false; ink.userData.ink = true; ink.castShadow = false;
+  mesh.add(ink);
+  ink.bind(mesh.skeleton, mesh.bindMatrix);
+  return ink;
 }

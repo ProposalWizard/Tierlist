@@ -56,7 +56,7 @@ async function main() {
         const at = new THREE.Vector3(), from = new THREE.Vector3();
         if (item.look === "head") {
           p.bones.Head.getWorldPosition(at); at.y += 0.03;
-          const side = o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : 0.6;
+          const side = o.view === "front" ? 0 : o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : 0.6;
           from.set(at.x + Math.sin(side) * 1.35, at.y + 0.1, at.z + Math.cos(side) * 1.35);
         } else if (item.look === "neck") {
           p.bones.neck.getWorldPosition(at); at.y -= 0.04;
