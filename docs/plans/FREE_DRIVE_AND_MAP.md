@@ -138,3 +138,57 @@ Harry, 3 Dec: *"I don't like how flat the map is, let's give it some textures an
 6. **Parking.** Real bays you must line up in, or is the ring enough?
 7. **Sat-nav voice or arrows** at junctions, or is the yellow line enough?
 8. **On for everyone?** The drive itself is still off for real players.
+
+## 10. On foot and by bike (3 Dec 2026)
+
+Harry, 3 Dec: *"why not just make this whole map walkable/bikeable — maybe a good way to have random missions pop up"*.
+
+**Key point.** Stop the car anywhere and press **Get out**. You walk the whole map, ride your bike, and small things happen in the street.
+
+Pictures (phone size): `docs/plans/walk-bike-shots/`. **Nobody has seen it on a phone yet.**
+
+1. **Get out, get in.** Stop the car and press Get out (key E). You step out by the door and the camera eases behind your shoulder. The car stays parked and shows on the mini-map. Walk back to it and press Get in. [seen]
+2. **Walking.** Hold and drag to walk; push further to jog. Or tap the ground: he walks there round things, with a marker and a dashed line. Keys: W A S D. [seen: both]
+3. **Where you can go.** Pavements, grass, roads, parks, up to front doors. Not through houses, hedges, cars, trees or lamp posts: he slides along them, he does not get stuck. [measured: 40 houses pushed at, three 5-minute random walks, never once inside a thing]
+4. **Camera button.** Over the shoulder, your own eyes, or wide.
+5. **The bike.** It starts outside your house. On foot, Bike brings it beside you; Ride gets on. It steers like the car, tops out at 6 m/s (13 mph), leans into turns, and goes on roads, pavements and grass. Step off when it is nearly stopped; it stays there and shows on the mini-map. Key B. [seen and measured]
+6. **Places.** Stop by a place's bay or door on foot or by bike and you get the same "Go in" card as in the car. [seen at your house]
+7. **The mini-map** shows a car arrow, a walker or a bike in the middle, plus your parked car, the bike and any "!" moment.
+8. **Street moments.** Someone stands on the pavement with a "!" over them. Walk up: two or three lines, two replies (the stories' compact reply style), a small bit of play, a small effect on fans, reputation or mood, then they wave and walk off. Walking away counts too (a small minus). Six of them, all in one file (`lib/star/drive3d/streetMoments.ts`): a photo for a young fan; a kickabout (five keep-ups, or one shot at coats for goalposts); a shirt to sign; a lost ball to fetch; a race against a kid on a bike; a parcel to carry two doors down.
+9. **Pacing.** The first after about half a minute, then 2½ to 4 minutes apart. Never two at once, never the same one twice running, none while a story with a deadline is waiting, never on the road itself. The same seed gives the same moments. [measured: an hour of play gives 14 moments, 5 kinds]
+10. **The football bits** are tiny 3D toys of their own (a few lines of ball flight). They never use the match engine.
+11. **Pedestrians.** 4 on Medium, 6 on High, none on Low. They walk the pavements of your street and step round you.
+
+### Speed [measured, this machine; not a phone]
+
+| | Low draws | Low triangles | Medium draws | Medium triangles |
+|---|---|---|---|---|
+| Car, before this work | 34 | 22,200 | 35 | 52,700 |
+| Car, now | 35 | 22,200 | 41 | 60,300 |
+| On foot | 24 | 28,500 | 31 | 61,600 |
+| On the bike | 29 | 28,500 | 33 | 66,700 |
+| On foot, a moment on | 29 | 28,500 | 35 | 87,600 |
+
+On Low a moment's people are the coarse far bodies. The Medium moment's 87,600 triangles is the cast at full detail close up.
+
+### Fixed after looking at the pictures
+
+1. **The talk camera lost both of you.** It stood side-on, and a phone picture is too narrow: you and the fan fell off the edges (pictures 40b, 41b, first take). Now it stands three-quarters on, 4.5 m back: both faces are in (40b, 41b, 42b). [seen]
+2. **The keeper never reached his goal.** He walked straight at the coats, met your back and stopped for good. Now he steps back and out round you first, and you can only shoot once he is in goal (42d-1). [measured: stuck at 8 m short before; in goal after]
+3. **Near a wall or hedge the camera lost you** (it came in so close you were under it). Now it swings round you a little first, and looks down at you when it must come close (47). [seen]
+4. **The signed shirt was a flat red square.** Now it is a shirt: body, sleeves, collar, a pen line.
+
+### What is still weak
+
+1. Nobody has held a phone and walked or ridden it. The thumb feel is reasoned only.
+1a. **Feet slide a little.** A planted foot moves 0.14 m/s on average walking (at 0.64 m/s, slowing down) and 0.34 m/s jogging (at 3.2 m/s); worst moments 0.7 to 0.9 m/s. [measured] In the stills the strides look right; in motion it may show as a slight skate.
+1b. **The kickabout's coats can sit half on the road edge** (42d). Nobody drives there in free driving yet, but it is not tidy.
+1c. **The signing is hidden behind the fan's back** from some angles (43d), and the cast of three stand close (their shoulders touch in 41b).
+1d. **On Low the camera can end up behind the parked car's roof** when you are next to it (62).
+2. Street moments have no lasting memory: the same fan can come back another day.
+3. Only your street has pedestrians.
+4. The "!" marker is the scene's own; when a shared "mission marker" exists on the map, `footScene.ts` hands its markers over through one function (`marks`).
+
+### Where it is
+
+`/star-drive3d-dev?free=home`. Code: `lib/star/drive3d/{footScene,onFoot,walkGround,bike3d,streetMoments,footMarks}.ts`, `components/star/DriveFootHud.tsx`. Tests: `tests/star/walkBike.mts`. Pictures: `node scripts/drive3d/walk-shots.mjs` (no dev server needed).
