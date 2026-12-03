@@ -18,9 +18,12 @@ const FALLBACK: HumanBodyLook = "before";
 let cached: HumanBodyLook | null = null;
 const listeners = new Set<() => void>();
 
+let onePage: HumanBodyLook | null = null;
 export function humanBodyLook(): HumanBodyLook {
-  return "before"; // Decided, no toggle (12 Oct 2026): the stored choice is ignored.
+  return onePage ?? "before"; // Decided, no toggle (12 Oct 2026): the stored choice is ignored (the people-options test's own page aside, below).
 }
+/** The people-options test (docs/plans/PEOPLE_OPTIONS.md): the human body on THIS page until it is closed. Never called by the game. */
+export function testHumanBodyLook(v: HumanBodyLook | null) { onePage = v; }
 /** A test page's choice for this page only: nothing is stored on the phone. */
 export function previewHumanBodyLook(v: HumanBodyLook) {
   cached = v;

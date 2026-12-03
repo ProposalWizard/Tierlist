@@ -185,7 +185,7 @@ export class Npc {
   readonly own: OwnMotion;
   private faceSeed: number;
 
-  constructor(private T: Three, readonly person: Person3D, opts: { id: string; name?: string; loco: LocoSpec[]; sit?: SitFit | null }) {
+  constructor(private T: Three, readonly person: Person3D, opts: { id: string; name?: string; loco: LocoSpec[]; sit?: SitFit | null; /** His standing clip, instead of his own by id (people/life.ts). */ idle?: string }) {
     this.id = opts.id;
     this.name = opts.name ?? opts.id;
     this.own = ownMotion(opts.id);
@@ -195,7 +195,8 @@ export class Npc {
     const acts = person.actions as Record<string, unknown>;
     const w = this.own.walk;
     const loco = w !== "walk" && acts[w] ? opts.loco.map((l) => (l.name === "walk" ? { ...l, name: w, speed: l.speed * WALK_SPEED[w] } : l)) : opts.loco;
-    this.play.setLoco(loco, acts[this.own.idle] ? this.own.idle : "idle");
+    const idle = opts.idle ?? this.own.idle;
+    this.play.setLoco(loco, acts[idle] ? idle : "idle");
     this.play.loco(0, { fade: 0 });
     this.sit = opts.sit ?? null;
     this.tmp = { v: new T.Vector3(), w: new T.Vector3(), a: new T.Vector3(), b: new T.Vector3(), c: new T.Vector3(), e: new T.Vector3(), q: new T.Quaternion(), p: new T.Quaternion(), d: new T.Quaternion() };

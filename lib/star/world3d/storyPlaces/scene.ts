@@ -36,6 +36,7 @@ import { personCard, talkSpot, type InteractCard } from "../interact";
 import { talkShot, shotForLine, type Shot, type ShotKind, type StoryMoment } from "../storyStage";
 import { STORY_PLACES, type StoryPlaceId, type PlaceTime } from "./plan";
 import type { PlaceOut } from "./build";
+import type { PeopleTest } from "./peopleTest";
 
 export interface PlacePerson {
   id: string;
@@ -79,6 +80,8 @@ export interface StoryPlaceOptions {
   /** Inside a story screen: move the picture up by this share of its height, so the people sit above the
    *  story's words (job H did the same for the house's talks). */
   lift?: number;
+  /** TEST PAGE ONLY (./peopleTest.ts, docs/plans/PEOPLE_OPTIONS.md): draw the people another way. The game never sets it. */
+  peopleTest?: PeopleTest;
 }
 
 export interface PlaceCallbacks {
@@ -109,6 +112,13 @@ export interface StoryPlaceController {
 export async function startStoryPlace(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlaceOptions): Promise<StoryPlaceController> {
   const own: { release?: (root?: any) => void; root?: any } = {};
   try {
+    // the people test (./peopleTest.ts): the place's people are these presets, exactly as written, all on the first spot
+    const tp = opts.peopleTest?.presets;
+    if (tp?.length) {
+      const PR = await import("../../people/presets");
+      const spot = opts.people[0]?.spot ?? Object.keys(STORY_PLACES[opts.place].spots)[0];
+      opts = { ...opts, people: tp.filter((id) => PR.presetById(id)).map((id): PlacePerson => ({ id: `pt-${id}`, name: id, title: "", role: PR.presetById(id)!.roles[0] === "player" ? "player" : "staff", spot, preset: id, wear: "own" })) };
+    }
     return await build(container, cb, opts, own);
   } catch (e) {
     if (own.release) { try { own.release(own.root); } catch { /* gone */ } }
@@ -177,14 +187,17 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     return pre ? PR.presetLook(pre, `story-${m.id}`, roleOfP(m), { club: opts.club, exact: true }) : l;
   });
   const heads = Array.from(new Set([...toonHeadsFor([{ you: true }]), ...looks.filter((_, i) => !opts.people[i].woman).map((l) => l.head)]));
+  const PT = opts.peopleTest;
+  const plainBody = !!PT && PT.body !== "toon";
+  if (PT) (await import("../../human3d/look")).testHumanBodyLook(PT.body === "human" ? "human" : null);
   const [charG, animG, footG] = await Promise.all([
-    loadPeople3d(loader, "player", people3dLook(), heads),
+    plainBody ? loadPeople3d(loader, "player", "new", heads, "old") : loadPeople3d(loader, "player", people3dLook(), heads),
     loadPeople3d(loader, "anims", people3dLook()),
     loadAnims3d(loader, "football"),
   ]);
   if (disposed) throw new Error("disposed");
   const walkInfo = clipInfo(footG, "walk"), jogInfo = clipInfo(footG, "jog");
-  const outline = prof.outlines ? 0.006 : 0;
+  const outline = PT?.outline !== undefined ? PT.outline : prof.outlines ? 0.006 : 0;
   const FI = await import("../../style3d/toon/faceIdApply");
   const FACE = await import("../../style3d/toon/face");
   const HAIR = await import("../../style3d/toon/hair");
@@ -217,7 +230,9 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       ...(jogInfo?.speed ? [{ name: "jog", speed: jogInfo.speed * size }] : []),
     ];
     scene.add(p.root);
-    const n = new Npc(THREE, p, { id, loco, sit: measureSit(THREE, p) });
+    // she stands in the plain standing clip: the "relaxed" one (people/life.ts, 60% of people by id) is a
+    // forward crouch on her body: hips back, head out in front, arms hung forward (Harry on the physio, 3 Dec 2026)
+    const n = new Npc(THREE, p, { id, loco, sit: measureSit(THREE, p), idle: PT?.idle ?? "idle" });
     if (w.face) { w.face.set({ face: FACE.toonFaceFor({}), blink: 0 }); faces.set(n, { rig: w.face, seed: id.split("").reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7) }); }
     hairs.push(w);
     return n;
@@ -227,11 +242,13 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     // staff: the tracksuit unless told; a team-mate or pal: the place's clothes (match kit at the club); you: your kit
     const wear = o.you ? null : o.wear ?? (o.staff ? (o.preset ? "own" : "tracksuit") : pl.wear === "kit" ? null : pl.wear);
     const suitMode = wear === "hivis" || wear === "casual";
-    const p = makePerson3d(THREE, SK, charG, animG, { outline, castShadow: true, ...(suitMode ? { suit: true } : wear === "tracksuit" ? { suit: false } : {}), ...(o.you ? { you: true } : Lk ? { who: Lk.id, toonHead: Lk.head, toonBody: Lk.build } : { who: id }) });
-    if (Lk) dressPerson3d(THREE, p, { ...Lk.dress, ...(suitMode ? { suit: STAFF_WEAR[wear as "hivis" | "casual"] } : wear === "tracksuit" ? { suit: undefined, kit: { shirt: dark(opts.kit.shirt), trim: opts.kit.shirt, shorts: "#1d2330", socks: "#1d2330" } } : o.staff ? {} : { kit: { ...(Lk.kit ?? {}), ...opts.kit } }), number: o.staff || wear ? null : tex(numberCanvas(o.number, "#ffffff")) } as any);
+    const p = plainBody ? makePerson3d(THREE, SK, charG, animG, { outline, castShadow: true }) : makePerson3d(THREE, SK, charG, animG, { outline, castShadow: true, ...(suitMode ? { suit: true } : wear === "tracksuit" ? { suit: false } : {}), ...(o.you ? { you: true } : Lk ? { who: Lk.id, toonHead: Lk.head, toonBody: Lk.build } : { who: id }) });
+    if (plainBody) dressPerson3d(THREE, p, { skin: o.you ? "#c68642" : (Lk?.dress as any)?.skin ?? toonSkinFor(id), hair: o.you ? "#2b1b12" : (Lk?.dress as any)?.hair ?? toonHairFor(id), kit: opts.kit, number: tex(numberCanvas(o.number, "#ffffff")) });
+    else if (Lk) dressPerson3d(THREE, p, { ...Lk.dress, ...(suitMode ? { suit: STAFF_WEAR[wear as "hivis" | "casual"] } : wear === "tracksuit" ? { suit: undefined, kit: { shirt: dark(opts.kit.shirt), trim: opts.kit.shirt, shorts: "#1d2330", socks: "#1d2330" } } : o.staff ? {} : { kit: { ...(Lk.kit ?? {}), ...opts.kit } }), number: o.staff || wear ? null : tex(numberCanvas(o.number, "#ffffff")) } as any);
     else dressPerson3d(THREE, p, { skin: o.you ? "#c68642" : toonSkinFor(id), hair: o.you ? "#2b1b12" : toonHairFor(id), kit: opts.kit, number: tex(numberCanvas(o.number, "#ffffff")) });
+    if (PT?.clothForm && (p.u as any).uCloth) (p.u as any).uCloth.value.w = PT.clothForm;
     let rig: any = null;
-    if (Lk) {
+    if (Lk && !plainBody) {
       FI.applyToonFaceId(THREE, p, Lk.faceId, { detail: FI.FACE_DETAIL[tier] });
       rig = FACE.addToonFace(THREE, p);
       rig?.set({ face: FACE.toonFaceFor({}), blink: 0 });
@@ -247,7 +264,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
       ...(jogInfo?.speed ? [{ name: "jog", speed: jogInfo.speed * size }] : []),
     ];
     scene.add(p.root);
-    const n = new Npc(THREE, p, { id, loco, sit: measureSit(THREE, p) });
+    const n = new Npc(THREE, p, { id, loco, sit: measureSit(THREE, p), ...(PT?.idle && !o.you ? { idle: PT.idle } : {}) });
     if (rig) faces.set(n, { rig, seed: id.split("").reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7) });
     if (!o.you && tier !== "high") p.body.castShadow = false;
     return n;
@@ -531,6 +548,25 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     const other = Object.entries(pl.spots).find(([n]) => n !== "you")?.[1].at;
     if (other) held = talkShot("ots-you", other, you.bodyXZ(), { box: built.camBox, ceil: built.ceil, youSat: you.seated, portrait: portrait() });
   }
+  if (PT && npcs[0]) {
+    // the people test's close shots of the first person: front, three-quarter, side (waist up), head (face close)
+    // (aimed from his own head joint and the way his body faces, so a shorter person is framed the same)
+    const peopleShot = (kind: string | null, i = 0) => {
+      const n = npcs[i] ?? npcs[0];
+      for (const o of people) { const on = !kind ? true : o === n; o.root.visible = on; const b = blobs.get(o); if (b) b.visible = on; }
+      n.root.updateMatrixWorld(true);
+      const hp = new THREE.Vector3(); (n.person.bones.Head ?? n.root).getWorldPosition(hp);
+      const fw = new THREE.Vector3(); n.root.getWorldDirection(fw);
+      const a = Math.atan2(fw.x, fw.z) + (kind === "three" ? 0.7 : kind === "side" ? Math.PI / 2 : 0), head = kind === "head";
+      const d = head ? 0.72 : 1.55, fx = Math.sin(a), fz = Math.cos(a), hy = hp.y + 0.07;
+      held = kind ? { cam: [hp.x + fx * d, head ? hy : hy - 0.28, hp.z + fz * d], look: [hp.x, head ? hy - 0.02 : hy - 0.36, hp.z], fov: 40 } : null;
+      heldWas = false;
+      stepCam(0); area.render(scene, camera);
+    };
+    (window as any).__peopleShot = peopleShot;
+    (window as any).__peopleTest = { npcs, THREE, darkSkin: (await import("../../style3d/toon/shader")).setToonDarkSkin, darkSkinDefault: ((D) => [D.sheen, D.edge, D.lift])((await import("../../style3d/toon/shader")).TOON_DARK_SKIN) };
+    if (PT.shot) peopleShot(PT.shot);
+  }
   let last = performance.now(), filming = false;
   const loop = () => {
     if (filming || disposed) return;
@@ -557,6 +593,9 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     debug: () => ({
       place: opts.place, tier, simT: +simT.toFixed(2), card: card?.title ?? null, talk: talk ? talk.i : null, moment: moment ? +moment.t.toFixed(2) : null,
       you: you.info(), people: npcs.map((n) => n.info()),
+      women: opts.people.map((m) => (m.woman ? { id: m.id, body: m.woman.woman, hair: m.woman.womanHair, skin: m.woman.skin, skinId: m.woman.skinId, heritage: m.woman.heritage, head: m.woman.head, age: m.woman.age, outfit: m.woman.outfitW, hairColour: m.woman.hairColour } : null)),
+      idles: npcs.map((n) => (n.play as any).locoIdle),
+      looks: looks.map((l) => ({ id: l.id, preset: l.preset, name: l.presetName, head: l.head, build: l.build, skin: l.skin, skinId: l.skinId, hair: l.hairColour, hairMesh: l.hairMesh ?? null, cut: l.cut, beard: l.beard })),
       minGap: (() => { let m = Infinity; const b = world.bodies(); for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) m = Math.min(m, Math.hypot(b[i].x - b[j].x, b[i].z - b[j].z)); return +m.toFixed(2); })(),
       meshes: built.meshes, stats: ctrl.stats(),
     }),

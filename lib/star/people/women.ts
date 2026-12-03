@@ -113,7 +113,7 @@ function hairsFor(tex: HairTexture, age: number, role: WomanRole): WomanHair[] {
   // what reads at phone size); a style listed twice is picked twice as often.
   const work = role === "physio" || role === "canteen";
   const pool: WomanHair[] = work
-    ? ["ponytail", "manBun", "highPony", "locsBun", "braids", "braids", "afro", "curlyTop", "bob"]
+    ? ["ponytail", "manBun", "highPony", "locsBun", "locsLong", "locsLong", "afro", "curlyTop", "bob"] // (was braids twice: tied-back braids over the close-cut scalp read as a man's cornrows, Harry on the physio, 3 Dec 2026; shoulder locs frame her face)
     : ["shoulder", "shoulder", "shoulder", "bob", "bob", "highPony", "ponytail", "locsLong", "locsLong", "braids", "braids", "afro", "twists", "locsBun", "curlyTop", "curlyTop"];
   const ok = pool.filter(fits);
   return ok.length ? ok : ["shoulder"];

@@ -5,10 +5,11 @@
  * and five karts with their drivers in helmets. The camera sits behind your kart. Code-built, painted in
  * vertex colours and joined into a few draws (the world kit's painter, world3d/gymPlace.ts). The light, the
  * tone curve, the haze and the finishing pass are the HOUSE LOOK's (lib/star/houseLook: "day", the garden's
- * own day), not this file's: one sky light, one sun (the light rule). Nothing to download.
+ * own day), not this file's: one sky light, one sun (the light rule).
  *
- * The drivers are simple helmeted figures for this first version (the kit's people bodies cannot sit in a
- * kart yet: a seated-in-a-kart pose is the next pass).
+ * The drivers are the game's own people, sat in the karts (./driver3d.ts, 3 Dec 2026): the only download.
+ * The kart is built round a 1.8 m man (KART_SEAT): people are never resized (RUL-3D-006). If the people
+ * files do not load, the old box figure drives (boxDriver), so a race always starts.
  */
 import type { Quality3d } from "../three3d/quality";
 import { startArea3d } from "../houseLook/startArea3d";
@@ -16,12 +17,34 @@ import { publishFrameStep } from "../frameStep";
 import { painter, shadeOf } from "../world3d/gymPlace";
 import { lawnCanvasSoft, gravelCanvas, skyCanvas } from "../garden3d/textures";
 import { signCanvasOf, cv } from "../world3d/storyPlaces/canvases";
+import { loadKartCrew, type KartSeat, type KartCrew } from "./driver3d";
+import type { FarBodies } from "../world3d/farBodies";
 import { buildTrack, startRace, stepRace, orderOf, resultOf, worldOf, leftOf, botSteer, TRACK_W2, GRASS, type Driver, type Race, type KartOut } from "./sim";
 
 export interface KartHud { phase: Race["phase"]; count: number; lap: number; laps: number; place: number; of: number; t: number; order: { name: string; you: boolean }[] }
 export interface KartOpts { drivers: Driver[]; laps?: number; seed?: number; quality?: Quality3d; /** The gantry's words (your track: your name). */ banner?: string; /** Drive yourself with the bot (stills, the test page). */ bot?: number | null; /** Hold on the grid until start() (the track's garage view). */ wait?: boolean }
 export interface KartCallbacks { onHud: (h: KartHud) => void; onDone: (r: KartOut) => void }
 export interface KartController { steer: (v: number) => void; start: () => void; quit: () => KartOut; dispose: () => void; race: () => Race }
+
+/**
+ * Where the driver sits in the kart (metres, the kart's own frame). Set by eye from stills of a 1.8 m man:
+ * hips low in the seat, legs out to the pedals either side of the steering column, hands on the rim above
+ * and outside the knees. Read with ?kseat=hx,hy,hz,lean,fx,fy,fz,ax,ay,az on the test page to try others.
+ */
+export const KART_SEAT: KartSeat = { hips: [0, 0.3, -0.34], lean: 20, feet: [0.17, 0.27, 0.42], hands: [0.15, 0.7, 0.02] };
+/** The steering wheel's middle (the rim is 14 cm out from it), between the hands. */
+const WHEEL: [number, number, number] = [0, 0.69, 0.05];
+/** Karts farther than this from the camera draw the coarse body (m). */
+const FAR_DRIVER_M = 12;
+
+function seatFromUrl(): KartSeat {
+  if (typeof window === "undefined") return KART_SEAT;
+  try {
+    const v = new URLSearchParams(window.location.search).get("kseat")?.split(",").map(Number);
+    if (v && v.length === 10 && v.every(Number.isFinite)) return { hips: [v[0], v[1], v[2]], lean: v[3], feet: [v[4], v[5], v[6]], hands: [v[7], v[8], v[9]] };
+  } catch { /* the default */ }
+  return KART_SEAT;
+}
 
 export async function startKartRace(container: HTMLElement, cb: KartCallbacks, opts: KartOpts): Promise<KartController> {
   const THREE: any = await import("three");
@@ -119,6 +142,9 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
   const sm = S.merged(); if (sm) add(sm, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.7 }));
 
   // ── the karts: a low chassis, bumpers, the engine, four wheels, the driver in his helmet ──
+  const seat = seatFromUrl();
+  let crew: KartCrew | null = null;
+  try { crew = await loadKartCrew(THREE, R.karts.map((k) => k.d), { outline: prof.outlines ? 0.006 : 0 }); } catch (e) { console.warn("karting: the drivers did not load, box figures drive", e); }
   const blobM = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.32, depthWrite: false });
   const karts = R.karts.map((k) => {
     const g = new THREE.Group();
@@ -128,14 +154,26 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     KP.box(1.15, 0.14, 0.18, col, 0, 0.2, 0.98); KP.box(0.9, 0.22, 0.5, col, 0, 0.26, 0.7, -0.2);
     KP.box(1.15, 0.12, 0.16, "#1b1c1f", 0, 0.2, -0.95);
     for (const s of [-1, 1]) KP.box(0.12, 0.16, 0.9, col, s * 0.56, 0.22, 0);
-    KP.box(0.38, 0.28, 0.32, "#8d949b", 0.28, 0.3, -0.62);
-    KP.box(0.46, 0.5, 0.12, "#16181c", 0, 0.42, -0.32, 0.25); KP.box(0.46, 0.08, 0.42, "#16181c", 0, 0.22, -0.12);
-    // the driver: race suit in his colour, arms to the wheel, the helmet and its visor
-    KP.box(0.42, 0.46, 0.26, shadeOf(col, 0.75), 0, 0.58, -0.18, -0.15);
-    for (const s of [-1, 1]) { KP.box(0.1, 0.1, 0.42, shadeOf(col, 0.75), s * 0.2, 0.6, 0.06, 0.35); KP.box(0.12, 0.12, 0.5, "#2a2d33", s * 0.16, 0.3, 0.38); }
-    KP.ball(0.17, k.d.helmet, 0, 0.98, -0.12, 14);
-    KP.box(0.24, 0.08, 0.06, "#111418", 0, 0.98, 0.04);
-    KP.cyl(0.14, 0.14, 0.03, "#16181c", 0, 0.55, 0.32, 1.1, 0, 0, 14);
+    // the engine, behind his right shoulder and clear of his back
+    KP.box(0.34, 0.26, 0.3, "#8d949b", 0.36, 0.3, -0.74);
+    // the seat: a pan under him and a back behind him (he leans on it)
+    const hz = seat.hips[2];
+    KP.box(0.46, 0.06, 0.44, "#16181c", 0, 0.2, hz + 0.08);
+    KP.box(0.46, 0.46, 0.06, "#16181c", 0, 0.42, hz - 0.2, 0.3);
+    for (const s of [-1, 1]) KP.box(0.05, 0.16, 0.36, "#16181c", s * 0.24, 0.27, hz + 0.02);
+    // the steering column from the floor up to the wheel, between his knees; the wheel faces him
+    KP.cyl(0.018, 0.018, 0.66, "#3a3d44", 0, (WHEEL[1] + 0.2) / 2, (WHEEL[2] + 0.5) / 2, -Math.atan2(0.5 - WHEEL[2], WHEEL[1] - 0.2), 0, 0, 6);
+    KP.cyl(0.14, 0.14, 0.03, "#16181c", WHEEL[0], WHEEL[1], WHEEL[2], -Math.atan2(0.5 - WHEEL[2], WHEEL[1] - 0.2), 0, 0, 14);
+    // the pedals
+    for (const s of [-1, 1]) KP.box(0.08, 0.14, 0.02, "#8d949b", s * seat.feet[0], seat.feet[1] - 0.05, seat.feet[2] + 0.14, -0.5);
+    if (crew) g.add(crew.seat(k.d, seat));
+    else {
+      // the old box figure (the people files did not load)
+      KP.box(0.42, 0.46, 0.26, shadeOf(col, 0.75), 0, 0.58, hz + 0.02, -0.15);
+      for (const s of [-1, 1]) KP.box(0.12, 0.12, 0.6, shadeOf(col, 0.75), s * 0.16, 0.34, hz + 0.45);
+      KP.ball(0.17, k.d.helmet, 0, 0.98, hz + 0.02, 14);
+      KP.box(0.24, 0.08, 0.06, "#111418", 0, 0.98, hz + 0.18);
+    }
     g.add(new THREE.Mesh(KP.merged(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })));
     const wheels: any[] = [];
     for (const [x, z, r] of [[-0.6, 0.62, 0.14], [0.6, 0.62, 0.14], [-0.62, -0.62, 0.16], [0.62, -0.62, 0.16]] as [number, number, number][]) {
@@ -147,8 +185,13 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     return { k, g, wheels };
   });
 
+  // far karts draw the coarse body (five full bodies are most of a phone's frame)
+  const far: FarBodies | null = crew ? crew.far((d) => { const x = karts.find((q) => q.k.d === d)!; return [x.g.position.x, x.g.position.z]; }, FAR_DRIVER_M) : null;
+
   // ── the camera: behind your kart ──
   const me = karts.find((x) => x.k.d.you) ?? karts[0];
+  /** Test stills only (?kcam=close|side|front|top): a camera round your own kart instead of the race camera. */
+  const kcam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("kcam") : null;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
   let first = true;
   const resize = () => { const w = container.clientWidth || 1, h = container.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 68 : 55; camera.updateProjectionMatrix(); };
@@ -168,6 +211,13 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     const look = new THREE.Vector3(w.x + fx * 6, 0.6, w.z + fz * 6);
     if (first) { camPos.copy(want); camLook.copy(look); first = false; } else { camPos.lerp(want, 0.16); camLook.lerp(look, 0.22); }
     camera.position.copy(camPos); camera.lookAt(camLook);
+    if (kcam) {
+      const rx = fz, rz = -fx; // the kart's right
+      const [b, r, u] = kcam === "side" ? [0.1, 2.3, 0.75] : kcam === "front" ? [-2.4, 0, 0.9] : kcam === "top" ? [0.2, 0.01, 2.6] : [1.7, 1.5, 1.25];
+      camera.position.set(w.x - fx * b + rx * r, u, w.z - fz * b + rz * r);
+      camera.lookAt(w.x + fx * 0.05, 0.5, w.z + fz * 0.05);
+    }
+    far?.update(camera.position);
   };
 
   let steer = 0, doneSent = false, hudT = 0, disposed = false;
@@ -210,6 +260,7 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
       disposed = true; unpublish();
       if (isOwner()) renderer.setAnimationLoop(null);
       ro.disconnect();
+      crew?.dispose();
       area.dispose();
       release(scene);
       if ((window as any).__kart === ctrl) delete (window as any).__kart;
