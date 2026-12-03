@@ -972,3 +972,19 @@ lit with an amber edge); on a phone they sit behind ☰ Menu, on a computer « f
 — remember we may be a production company that makes a lot of games". One tab per game across the
 top of every admin page (Road to the Golden Ball | Website games | Studio); inside a tab you only see
 that game's groups, pages and search. A new game = one line in GAMES (lib/adminRegistry.ts).
+
+## Every 3D area is full screen; only the camera angle changes (Harry, 3 Dec 2026)
+**The ruling:** every 3D area and every 3D drill fills the whole phone screen. The only thing that may change
+between them is the camera angle. Walking always works. Write-up: `docs/plans/MOVEMENT_AND_FULLSCREEN.md`.
+
+"even in the 3D training area, I don't want any area like this to not be full screen. You want immersion
+across everything. The only thing that can probably change is the angle of the camera. And even then, having
+some drills be fully first person, over the shoulder, wider."
+- A 3D view is never a box on a page. It fills the phone screen; the title, the words and the buttons sit over
+  it (the pattern: `components/star/life/ModeFrame.tsx`; a 3D room behind words: `OfficeMoment` in
+  `components/star/ManagerMoments.tsx`). A menu that leads into a 3D place sits over that place's picture.
+- Drills get a camera choice, one shared helper (`lib/star/three3d/drillView.ts`, the round camera button):
+  First person, Over the shoulder, Wide. A drill says which it allows. The camera is the only thing that changes.
+- "There's a lot of bugginess in the walking around ... you can't even click to move anymore." Every walk-around
+  place has a tap, the stick and the keys, and a tap anywhere on the picture walks you that way (never nothing).
+  Prove it with `node scripts/star-sandbox/tap-to-move.mjs`, and read the "taps that walked you" column.

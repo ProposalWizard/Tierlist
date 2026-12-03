@@ -62,6 +62,47 @@ export function clearLine(g: WalkGrid, a: XZ, b: XZ): boolean {
   return true;
 }
 
+/** How long a press may be held and still be a tap (ms). A slow, careful press is still a tap; only a real hold is not. */
+export const TAP_HOLD_MS = 2500;
+
+/**
+ * WHERE A TAP SENDS YOU (3 Dec 2026; Harry: "you can't even click to move anymore"). The floor under the finger.
+ * A tap with no floor under it (the sky, a wall you are looking up at) gives a point `blind` metres that way, and
+ * a tap on floor further than `far` is pulled in to `far`, so a tap always means "walk that way" and never nothing.
+ * `o`/`d` = the tap's ray (start, direction); `floorY` = the floor's height. Null only straight up or down.
+ */
+export function tapFloorPoint(o: { x: number; y: number; z: number }, d: { x: number; y: number; z: number }, from: XZ, far = 40, blind = 12, floorY = 0): XZ | null {
+  const fl = Math.hypot(d.x, d.z);
+  if (d.y < -1e-3) {
+    const t = (floorY - o.y) / d.y;
+    if (t > 0) {
+      const p: XZ = [o.x + d.x * t, o.z + d.z * t];
+      const dx = p[0] - from[0], dz = p[1] - from[1], dist = Math.hypot(dx, dz);
+      return dist > far ? [from[0] + (dx / dist) * far, from[1] + (dz / dist) * far] : p;
+    }
+  }
+  return fl < 1e-4 ? null : [from[0] + (d.x / fl) * blind, from[1] + (d.z / fl) * blind];
+}
+
+/** The nearest floor to `p` on the straight line back towards `from` (half a metre at a time); null: none before you. */
+export function reachableToward(g: WalkGrid, from: XZ, p: XZ): XZ | null {
+  const dx = from[0] - p[0], dz = from[1] - p[1], d = Math.hypot(dx, dz);
+  if (d < 0.6) return null;
+  for (let k = 0; k <= d - 0.6; k += 0.5) {
+    const q: XZ = [p[0] + (dx / d) * k, p[1] + (dz / d) * k];
+    if (freeAt(g, q[0], q[1])) return q;
+  }
+  return null;
+}
+
+/** Walk to a tap: to `p`, or, when there is no way there (past a wall, inside a building), as far towards it as you can. `grid` is read after the first try (a place may build it then). */
+export function walkToTap(grid: () => WalkGrid | null, from: XZ, p: XZ, walk: (to: XZ) => boolean): boolean {
+  if (walk(p)) return true;
+  const g = grid();
+  const q = g && reachableToward(g, from, p);
+  return !!q && walk(q);
+}
+
 /**
  * The way from `from` to `to`, round anything in between: a list of points to
  * walk through (not including `from`), or null if there is no way. `to` that

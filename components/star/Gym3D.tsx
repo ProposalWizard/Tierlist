@@ -27,6 +27,7 @@ import type { InteractCard } from "@/lib/star/world3d/interact";
 import type { WorldController, WorldOptions, WorldStatus } from "@/lib/star/world3d/testScene";
 import { GymHud, type GymHudHandle } from "./GymHud";
 import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
+import { Stick } from "./Shop3D";
 import Reload3dPill from "./Reload3d";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { kitsOf } from "@/lib/star/kits";
@@ -166,6 +167,10 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
   }, []);
 
+  // the walk stick: let go whenever it goes away (a card, a set)
+  const stickUp = state === "ready" && !card && !gymOn;
+  useEffect(() => { if (!stickUp) ctrl.current?.setStick(0, 0); }, [stickUp]);
+
   if (state === "failed") {
     return (
       <div style={{ position: "fixed", inset: 0, zIndex: 80, background: BG, color: "#f8fafc", display: "grid", placeItems: "center", fontFamily: "system-ui, sans-serif" }} data-gym3d="failed">
@@ -204,6 +209,8 @@ export default function Gym3D({ career, onBack, backLabel = "Training", onCareer
       )}
 
       {state === "ready" && !gymOn && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={GYM_EYE} />}
+      {/* the walk stick (3 Dec 2026: the gym had only a tap to move): away while a card or a set has the screen */}
+      {stickUp && <Stick onMove={(x, y) => ctrl.current?.setStick(x, y)} />}
 
       {state === "ready" && card && !gymOn && (
         <div data-world3d-card style={{ position: "absolute", left: 12, right: 12, bottom: "max(16px, env(safe-area-inset-bottom))", maxWidth: 460, margin: "0 auto", padding: "12px 14px", borderRadius: 14, background: "rgba(8,10,16,.9)", color: "#f8fafc", borderTop: "3px solid #facc15", boxShadow: "0 10px 30px rgba(0,0,0,.4)" }}>

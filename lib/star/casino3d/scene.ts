@@ -58,7 +58,7 @@ import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, 
 import { ownMotion, lifeSeed, type OwnMotion } from "../people/life";
 import { addToonFace, blinkAt, wanderGaze, type ToonFaceRig } from "../style3d/toon/face";
 import { people3dLook } from "../look3d";
-import { buildGrid, findPath, TapWalker, makeTapMarker, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, findPath, TapWalker, makeTapMarker, tapFloorPoint, walkToTap, type WalkGrid, type XZ } from "../tapWalk";
 import { makeWalkClip } from "../walkClip";
 import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, type Quality3d } from "../three3d/quality";
@@ -1086,9 +1086,10 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
         walkTo(STAND[s].at, STAND[s].face, () => cb.onArrive?.(s));
         return { station: s };
       }
-      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
-      if (!hit || Math.abs(hit.x) > ROOM.x + 1 || Math.abs(hit.z) > ROOM.z + 1) return null;
-      return walkTo([hit.x, hit.z], null) ? { station: null } : null;
+      // a tap on a wall, the sky or far away walks you that way, as far as the floor goes (it used to do nothing: lib/star/tapWalk.ts)
+      const from: XZ = [player.position.x, player.position.z];
+      const hit = tapFloorPoint(ray.ray.origin, ray.ray.direction, from);
+      return hit && walkToTap(() => grid, from, hit, (to) => walkTo(to, null)) ? { station: null } : null;
     },
     setPaused: (p) => {
       paused = p;

@@ -10,6 +10,7 @@ import type { InteractCard } from "@/lib/star/world3d/interact";
 import type { StoryPlaceController, StoryPlaceOptions } from "@/lib/star/world3d/storyPlaces/scene";
 import { STORY_PLACES } from "@/lib/star/world3d/storyPlaces/plan";
 import type { StoryMoment } from "@/lib/star/world3d/storyStage";
+import { Stick } from "../Shop3D";
 import "./decision.css";
 
 export interface StoryPlace3DProps {
@@ -80,6 +81,9 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
 
   const nextLine = () => { const c = ctrl.current; if (!c) return; if (!c.next()) endRef.current?.(); };
   const place = STORY_PLACES[opts.place];
+  // the walking stick (3 Dec 2026): whenever you are free to walk, as in the house and the garden
+  const stickUp = ready && !err && !bare && !embedded && !talk && !moment && !hold && !card && !(line && line.text);
+  useEffect(() => { if (!stickUp) ctrl.current?.setStick(0, 0); }, [stickUp]);
   return (
     <div className="dd" data-story-place={opts.place} style={{ position: embedded ? "absolute" : "fixed", inset: 0, zIndex: embedded ? undefined : 80, background: "#0b0d10", overflow: "hidden" }}>
       <div ref={host} style={{ position: "absolute", inset: 0, touchAction: "none" }} />
@@ -92,6 +96,7 @@ export default function StoryPlace3D({ opts, talk, moment, onUse, onTalkEnd, onC
           <button type="button" className="dd-ghost" data-close style={{ pointerEvents: "auto", height: 36, padding: "0 14px", borderRadius: 999, fontSize: 13 }} onClick={onClose}>✕ Leave</button>
         </div>
       )}
+      {stickUp && <Stick onMove={(x, y) => ctrl.current?.setStick(x, y)} />}
       {!ready && !err && <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "rgba(255,255,255,.7)", fontWeight: 700 }}>Loading {place.name.toLowerCase()}…</div>}
       {err && <div style={{ position: "absolute", left: 16, right: 16, top: "40%", padding: 14, borderRadius: 12, background: "rgba(127,29,29,.85)", color: "#fff", fontWeight: 700 }}>{err}</div>}
       {line && line.text && !embedded && (

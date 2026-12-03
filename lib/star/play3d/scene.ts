@@ -30,6 +30,8 @@ import { GAIT_BLEND, MAX_LOOP_RATE, gaitEdges, loopRate, pickGait, sameFootTime,
 import type { KitColours } from "../shop3d/scene";
 import { makeWorldSeek } from "../frameStep";
 import { makePracticeCam, setPeek, stepPracticeCam, type PlayState } from "../three3d/practiceCam";
+import { DRILL_VIEW_FOV, drillViewPose, type DrillView } from "../three3d/drillView";
+import { showBody } from "../three3d/viewCam";
 
 export interface Play3DPerson {
   skin: string; hair: string; hairStyle?: "short" | "long" | "buzz" | "none"; face?: FacePic | null;
@@ -69,6 +71,8 @@ export interface Play3DController {
   heading(): number;
   /** Look round (practice camera): radians, ±40° at most; 0 springs back. */
   peek(a: number): void;
+  /** First person | over the shoulder | wide (../three3d/drillView.ts): the camera only; eased over half a second. */
+  setView(v: DrillView): void;
   /** The pitch point under a screen point (px inside the picture), or null if it is above the horizon. */
   ground(x: number, y: number): { x: number; y: number } | null;
   setActive(on: boolean): void;
@@ -106,6 +110,8 @@ export async function createPlay3DScene(
     practice?: PracticeFraming;
     /** Optional (Style Testing only): a fixed camera instead of `camera`. */
     rig?: Play3DRig;
+    /** Optional: the view to open in (../three3d/drillView.ts). Default: over the shoulder, the drill's own camera. */
+    view?: DrillView;
     /** Optional: no sky, lights, grass, lines, goal or hedge — the caller builds its own world round the people and the ball. */
     bare?: boolean;
     /** Optional (look H): draw at the screen's real pixel ratio (capped per tier) and use the close behind-the-player camera. */
@@ -717,11 +723,19 @@ export async function createPlay3DScene(
     return { pos, look: look2 };
   };
 
+  // ── The view: first person | over the shoulder | wide (../three3d/drillView.ts). The camera only moves. ──
+  let dview: DrillView = opts.rig ? "shoulder" : opts.view ?? "shoulder";
+  /** Seconds left of the ease after a change of view. */
+  let viewEase = 0;
+  /** In your eyes your own body is not drawn (it would fill the picture); everyone else is. */
+  const applyView = () => { const me = world.you() ?? world.players[0]; const yb = bodies.find((b) => b.who === me); if (yb) showBody(yb.p.root, dview !== "first"); };
+  applyView();
+
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    if (!opts.rig) camera.fov = opts.camera === "practice" ? (w / h < 0.8 ? 62 : 50) : opts.sharp ? (w / h < 0.8 ? CHASE_SHARP.fovTall : CHASE_SHARP.fovWide) : w / h < 0.8 ? 58 : 48;
+    if (!opts.rig) camera.fov = (opts.camera === "practice" ? (w / h < 0.8 ? 62 : 50) : opts.sharp ? (w / h < 0.8 ? CHASE_SHARP.fovTall : CHASE_SHARP.fovWide) : w / h < 0.8 ? 58 : 48) + DRILL_VIEW_FOV[dview];
     camera.updateProjectionMatrix();
   };
   resize();
@@ -740,10 +754,18 @@ export async function createPlay3DScene(
     syncAim(dt);
     camDt = dt;
     const t = camTarget();
-    // the practice camera does its own smoothing
-    if (snap || t.own) { camPos.copy(t.pos); camLook.copy(t.look); snap = false; }
-    camPos.lerp(t.pos, Math.min(1, dt * 4));
-    camLook.lerp(t.look, Math.min(1, dt * 5));
+    if (dview !== "shoulder" && !opts.rig) {
+      // the chosen view, from the drill's own camera (first person: your eyes; wide: further back and higher)
+      const me = world.you() ?? world.players[0];
+      const v = drillViewPose(dview, { pos: [t.pos.x, t.pos.y, t.pos.z], look: [t.look.x, t.look.y, t.look.z] }, { x: me.x - CX, z: me.y }, heading);
+      t.pos.set(v.pos[0], v.pos[1], v.pos[2]); t.look.set(v.look[0], v.look[1], v.look[2]);
+      if (dview === "first") t.own = true; // your eyes move with you: no lag
+    }
+    viewEase = Math.max(0, viewEase - dt);
+    // the practice camera does its own smoothing (a change of view eases in over half a second)
+    if (snap || (t.own && viewEase <= 0)) { camPos.copy(t.pos); camLook.copy(t.look); snap = false; }
+    camPos.lerp(t.pos, Math.min(1, dt * (viewEase > 0 ? 9 : 4)));
+    camLook.lerp(t.look, Math.min(1, dt * (viewEase > 0 ? 9 : 5)));
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     if (draw) { if (opts.draw) opts.draw(renderer, scene, camera); else renderer.render(scene, camera); }
@@ -803,6 +825,7 @@ export async function createPlay3DScene(
   return {
     heading: () => heading,
     peek: (a) => setPeek(pcam, a),
+    setView(v) { if (opts.rig || v === dview) return; dview = v; viewEase = 0.5; applyView(); resize(); },
     ground(sx, sy) {
       const w = container.clientWidth || 1, h = container.clientHeight || 1;
       const nx = (sx / w) * 2 - 1, ny = 1 - (sy / h) * 2;

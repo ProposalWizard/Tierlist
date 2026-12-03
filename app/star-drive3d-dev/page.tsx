@@ -54,7 +54,7 @@ const CareerDrive = dynamic(() => import("./CareerDrive"), { ssr: false });
 function Drive3DTest() {
   const params = useSearchParams();
   // ?career=1: the career's own drive screen with a made-up career (./CareerDrive.tsx), start to finish
-  if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : "in"}
+  if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : params.get("leg") === "compound" ? "compound" : "in"}
     flags={{ open: params.get("open"), mission: params.get("mission"), seen: params.get("seen") === "1", expire: params.get("expire") === "1", at: params.get("at"), map: params.get("map") === "1" }} />;
   return <Drive3DTestBody />;
 }
