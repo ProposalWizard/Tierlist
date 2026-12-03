@@ -1,7 +1,7 @@
 {
  "intro": {
   "id": "1577998749446316185",
-  "content": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **374 items in 23 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Each item also says what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31)"
+  "content": "# ✅ Everything Left\nEvery feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **399 items in 24 groups.** Made on 3 Dec 2026 from a full read of the game's code.\n\n**How to use it**\n• One message per item. Go top to bottom.\n• React ✅ when the item is finished and we are both happy.\n• React 🛠️ when it needs work, and start a thread on the message to say what.\n• React ❌ when we decide to cut it.\n• Each item also says what we have said about it, what is good, what is bad and a first step. Some have a picture.\n\n**Colours**\n🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet\n\n**Groups**\nA Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31) · Y Paths: how the screens join up (25)"
  },
  "group:A": {
   "id": "1577998752583524476",
@@ -374,7 +374,7 @@
  },
  "item:K4": {
   "id": "1577999086223622145",
-  "content": "**K4 · Youth and loan pre-match**  🟢 in the game\nYouth and loan placements use a separate pre-match screen.\n> Look at: Still reachable in a normal career?\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** The youth team gives a player who fell short at the trial a club to belong to, in place of having no club at all.\n👎 **Bad:** Likely: few careers reach it now, so it may not have been played for months. The loan screen has no notes at all.\n➡️ **First step:** Ask a builder how a normal career reaches youth or loan today. Then play one to see it."
+  "content": "**K4 · Youth and loan pre-match**  🟢 in the game\nYouth and loan placements use a separate pre-match screen. The youth team is still reachable when your form collapses; a loan needs a top-two-division club.\n> Look at: Force a drop to the youth team in a test career.\n🗣️ **Said:** Nothing found in the notes.\n👍 **Good:** The youth team gives a player who fell short at the trial a club to belong to, in place of having no club at all.\n👎 **Bad:** Likely: few careers reach it now, so it may not have been played for months. The loan screen has no notes at all.\n➡️ **First step:** Ask a builder how a normal career reaches youth or loan today. Then play one to see it."
  },
  "item:K5": {
   "id": "1577999090590162966",
@@ -826,7 +826,7 @@
  },
  "item:O11": {
   "id": "1577999560196751371",
-  "content": "**O11 · Summer tournaments**  🟢 in the game\nSquad, group table and the knockout road.\n> Look at: Play one through.\n🗣️ **Said:** Mikey, 12 Oct 2026, on who goes through: \"use FIFA's exact table\". An Africa tournament was asked for in the winter break. Old saves keep the earlier, simpler tournament.\n👍 **Good:** Real knockout tables are used. Every international competition shows on the League page with its history, added by Mikey on 22 Oct and 2 Nov 2026.\n👎 **Bad:** Two tournament systems live side by side, old saves and new. Your club plays on without you while you are away, which may cost you league games.\n➡️ **First step:** Play one summer tournament from squad naming to the final and note anything that confuses you."
+  "content": "**O11 · Summer tournaments**  🔴 switched off\nSquad, group table and knockout road are built, but nothing starts a tournament any more: the switch is fixed to off. Only old saves see the table.\n> Look at: Bring back?\n🗣️ **Said:** Mikey, 12 Oct 2026, on who goes through: \"use FIFA's exact table\". An Africa tournament was asked for in the winter break. Old saves keep the earlier, simpler tournament.\n👍 **Good:** Real knockout tables are used. Every international competition shows on the League page with its history, added by Mikey on 22 Oct and 2 Nov 2026.\n👎 **Bad:** Two tournament systems live side by side, old saves and new. Your club plays on without you while you are away, which may cost you league games.\n➡️ **First step:** Play one summer tournament from squad naming to the final and note anything that confuses you."
  },
  "item:O12": {
   "id": "1577999576390967367",
@@ -1627,5 +1627,109 @@
  "item:X31": {
   "id": "1578014433995788301",
   "content": "**X31 · The 3D handbook is out of date in six places**  🟡 half built\nIt says: Home → Garden, the barber is shut, Headers & Volleys is playable, the compound is test-only, the 3D dribble is in the match, and it lists old house rooms. The code says otherwise on all six.\n> Look at: Have the handbook corrected."
+ },
+ "group:Y": {
+  "id": "1578014586626379917",
+  "content": "# Y · Paths: how the screens join up\nThe game has 79 screens. This group is the routes between them, read from the code: the fixed chains, where Back goes, the dead ends, and what a refresh does. Not played.\n25 items"
+ },
+ "item:Y1": {
+  "id": "1578014587633143871",
+  "content": "**Y1 · New career chain**  🟢 in the game\nMenu → Create your player → the trial → the manager's verdict → Accept and sign (the only choice) → signing → Home, then the first-hour pop-ups: boots, welcome tour, boss talk, training day, shop and cans, phone, Stats.\n> Look at: Play it start to finish and time it."
+ },
+ "item:Y2": {
+  "id": "1578014588622864386",
+  "content": "**Y2 · After-match chain**  🟢 in the game\nFull time → the feed (if fresh posts and you own a phone) → Deadline Day → knockout round-up → cup or European draw → play-off round-up → season over? → international call-up → mid-season contract offer → Home.\n> Look at: Play ten matches and note every screen in between."
+ },
+ "item:Y3": {
+  "id": "1578014590141206669",
+  "content": "**Y3 · End-of-season chain**  🟢 in the game\n'End of Season' on Home → Golden Ball night → retire, or final-season notice, or forced move, or the transfer window (Stay or talk and sign) → the new season starts → season awards → contract renewal if yours ran out → Home.\n> Look at: Play a season end on each branch."
+ },
+ "item:Y4": {
+  "id": "1578014591131193427",
+  "content": "**Y4 · Retirement chain**  🟢 in the game\nGolden Ball night → Final whistle → farewell invite (Play or Skip) → team sheets → guard of honour → farewell match → result → career overview → Hall of Fame.\n> Look at: Play it once and skip it once."
+ },
+ "item:Y5": {
+  "id": "1578014592125243626",
+  "content": "**Y5 · Home: everything it opens**  🟢 in the game\nBottom bar: League, Training, Phone, Play. Top bar: Settings, help, Star Pass. The 'Needs you' chip: End of Season, boss talk, sponsor offers, training, phone, match today. Swipe: Stats and Shop.\n> Look at: Press every one."
+ },
+ "item:Y6": {
+  "id": "1578014596323868804",
+  "content": "**Y6 · The phone: apps that stay inside and apps that leave**  🟢 in the game\nInside: Social, Kickabout, Squad, Fixtures, Messages, App Store, Scout report, Relationships. Leave the phone: Shop, Store, Casino, Sponsors, Owner, Garden, Your house, Settings. On the 3D phone those eight open on the glass with an 'Open full screen' button.\n> Look at: Open every app on the flat phone and the 3D phone."
+ },
+ "item:Y7": {
+  "id": "1578014600534954050",
+  "content": "**Y7 · Apps you must buy first**  🟢 in the game\nA new career's phone starts with few apps. The rest come from the App Store: the Garden app is 5,000 coins, the Casino app 3,500, and the Owner app must be installed.\n> Look at: Right prices? Right order?"
+ },
+ "item:Y8": {
+  "id": "1578014604695699457",
+  "content": "**Y8 · Back that always goes Home**  🟡 half built\nLeague, the pre-match screen, contract talks, Achievements, the call-up screens and the loan brief send Back to Home wherever you came from. So does Settings when opened from the shop.\n> Look at: Press Back on each. Should it go where you came from?"
+ },
+ "item:Y9": {
+  "id": "1578014609011380295",
+  "content": "**Y9 · Back that always goes to the Owner hub**  🟡 half built\nReputation, the market and the Rule Book always go Back to the Owner hub, even when you opened Reputation from Relations.\n> Look at: Fix the Relations case."
+ },
+ "item:Y10": {
+  "id": "1578014613038039121",
+  "content": "**Y10 · Screens with no way back**  🟢 in the game\nThe match, full time, the draws and round-ups, Golden Ball night, season awards, the vote, the forced move, the transfer signing, the trial, the first signing, retirement and the farewell. You can only go forward.\n> Look at: Fine for most. Should the trial have Settings and a way out?"
+ },
+ "item:Y11": {
+  "id": "1578014617551110226",
+  "content": "**Y11 · Trophies screen: nothing opens it**  🔴 switched off\nThe screen exists but no button in the game leads to it.\n> Look at: Same as N7."
+ },
+ "item:Y12": {
+  "id": "1578014621665722500",
+  "content": "**Y12 · Ten screens that nothing opens**  🔴 switched off\nPress conference, dilemma, 'divisions changed', the old January transfer list, the old one-penalty trial, three separate casino game screens, an unused 'life' screen and the summer tournament squad screen.\n> Look at: Delete or revive each."
+ },
+ "item:Y13": {
+  "id": "1578014626300297298",
+  "content": "**Y13 · Summer tournaments never start**  🔴 switched off\nThe switch that starts a summer tournament is fixed to off. The tournament table only appears for old saves.\n> Look at: Big gap for an international career. Bring back?"
+ },
+ "item:Y14": {
+  "id": "1578014629932834847",
+  "content": "**Y14 · Routes a new career can never take**  🔴 switched off\nHaggling the first wage, the list of other clubs, 'no offers', free-agent life and the youth team from the trial are hidden or off. A first loan needs a top-two-division offer, which a normal start never gets.\n> Look at: Same as H2 to H4."
+ },
+ "item:Y15": {
+  "id": "1578014634395574406",
+  "content": "**Y15 · Dropped to the youth team**  🟢 in the game\nStill reachable: a run of bad ratings plus a low standing with the manager drops you to the youth team. You play weeks there until promoted.\n> Look at: Force it in a test career and play out of it."
+ },
+ "item:Y16": {
+  "id": "1578014638715568160",
+  "content": "**Y16 · Refresh: where you come back**  🟢 in the game\nMost screens come back to Home after a refresh: the match, full time, the feed, draws, shops, every 3D place. The season-end screens are meant to come back where you were.\n> Look at: Refresh on each screen."
+ },
+ "item:Y17": {
+  "id": "1578014642578522124",
+  "content": "**Y17 · Refresh fix is behind Leo's switch**  🟡 half built\nReasoned from the code, not tested: with Leo's bug-fixes part off (the default), the saved screen is wiped before it is read. So a refresh on a season-end screen lands on Home for normal players.\n> Look at: Test it. If true, switch the fixes part on for everyone."
+ },
+ "item:Y18": {
+  "id": "1578014646999449672",
+  "content": "**Y18 · Deadline Day can hide a cup draw**  🟡 half built\nReasoned from the code: when a transfer window closes on the same match that draws a cup round, the draw reveal is skipped.\n> Look at: Test and fix."
+ },
+ "item:Y19": {
+  "id": "1578014650937774171",
+  "content": "**Y19 · Watching from the stands skips the chain**  🟡 half built\nReasoned from the code: when you watch instead of play, the draws, round-ups and contract offer are not shown at that moment.\n> Look at: Test and fix."
+ },
+ "item:Y20": {
+  "id": "1578014656230850581",
+  "content": "**Y20 · Settings during summer talks**  🟡 half built\nReasoned from the code: with Leo's fixes off, opening Settings during transfer talks and pressing Back lands you on Home with the window gone. 'End of Season' would then run the whole season end again.\n> Look at: Test it. Could be a serious bug."
+ },
+ "item:Y21": {
+  "id": "1578014660026957845",
+  "content": "**Y21 · Refresh on season awards**  🟡 half built\nReasoned from the code: with Leo's switches off the awards screen is not restored, and its Continue was the only route to a forced contract renewal.\n> Look at: Test with P10 (contract runs out)."
+ },
+ "item:Y22": {
+  "id": "1578014663629606983",
+  "content": "**Y22 · Settings buttons that forget where you were**  🟡 half built\nThe gear on the shop, the manager's verdict and the youth team does not remember its screen. Settings' Back goes Home instead.\n> Look at: Make each remember."
+ },
+ "item:Y23": {
+  "id": "1578014667530575993",
+  "content": "**Y23 · The Star Pass has its own bottom bar**  🟢 in the game\nThe Star Pass opens from the rating on the top bar. It holds the Locker and reward claims, and its own copy of the bottom bar that closes it first, then moves.\n> Look at: Feel right?"
+ },
+ "item:Y24": {
+  "id": "1578014671384875021",
+  "content": "**Y24 · Pop-up order on Home**  🟢 in the game\nOne at a time, in this order: pointer tours, breaking news, set-piece chat, unlocks, story beats, new-move guide, league shortcut question, achievements, energy back, lock note, new star rating, manager news, captain moment, Player of the Month.\n> Look at: Right order? Can a player get six in a row?"
+ },
+ "item:Y25": {
+  "id": "1578014675612995629",
+  "content": "**Y25 · The old look is not mapped**  ❔ not checked\nThe frozen Old UI is a separate page with its own routes. It was not read for this map.\n> Look at: Decide V6 first; map it only if it stays."
  }
 }

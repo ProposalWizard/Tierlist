@@ -61,9 +61,9 @@
    },
    {
     "name": "Youth and loan pre-match",
-    "what": "Youth and loan placements use a separate pre-match screen.",
+    "what": "Youth and loan placements use a separate pre-match screen. The youth team is still reachable when your form collapses; a loan needs a top-two-division club.",
     "state": "in",
-    "check": "Still reachable in a normal career?"
+    "check": "Force a drop to the youth team in a test career."
    },
    {
     "name": "Sim a match",
@@ -364,9 +364,9 @@
    },
    {
     "name": "Summer tournaments",
-    "what": "Squad, group table and the knockout road.",
-    "state": "in",
-    "check": "Play one through."
+    "what": "Squad, group table and knockout road are built, but nothing starts a tournament any more: the switch is fixed to off. Only old saves see the table.",
+    "state": "off",
+    "check": "Bring back?"
    },
    {
     "name": "Play-offs",

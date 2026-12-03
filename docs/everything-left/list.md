@@ -1,5 +1,5 @@
 # ✅ Everything Left
-Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **374 items in 23 groups.** Made on 3 Dec 2026 from a full read of the game's code.
+Every feature and moment in Road to the Golden Ball, and everything outside it, in the order a player meets it. **399 items in 24 groups.** Made on 3 Dec 2026 from a full read of the game's code.
 
 **How to use it**
 • One message per item. Go top to bottom.
@@ -12,7 +12,7 @@ Every feature and moment in Road to the Golden Ball, and everything outside it, 
 🟢 in the game · 🟡 half built · 🔴 switched off or removed · ⚪ not built · ❔ not checked yet
 
 **Groups**
-A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31)
+A Before anything shows (4) · B The opening (6) · C Signing in (4) · D How saves work (11) · E Main menu (8) · F Making your player (6) · G The trial (13) · H The offer and the signing (6) · I First time on Home (6) · J The Home screen and the bars (5) · K Before a match (5) · L The match (62) · M After a match (7) · N Every page, one by one (28) · O Competitions through a season (13) · P The end of a season (11) · R After five seasons, and the end of a career (8) · S Cut scenes (32) · T 3D (36) · U Unlocks and progression (29) · V Things that run across every screen (8) · W Outside the career game (35) · X Paths: how the 3D world joins up (31) · Y Paths: how the screens join up (25)
 
 ## A · Before anything shows (4)
 What decides whether a player gets in at all.
@@ -417,7 +417,7 @@ From pressing Play to kick-off.
   - Good: The manager gives the real reason when there is one: energy, a rival with the shirt, your form, or him.
   - Bad: Likely: watching a match you cannot play in is dull. No note says how long it runs or whether you can skip it.
   - First step: Get dropped in a test career and time the watch from the stands. Decide if it needs a skip button.
-- [ ] 🟢 **K4 Youth and loan pre-match.** Youth and loan placements use a separate pre-match screen. *Look at: Still reachable in a normal career?*
+- [ ] 🟢 **K4 Youth and loan pre-match.** Youth and loan placements use a separate pre-match screen. The youth team is still reachable when your form collapses; a loan needs a top-two-division club. *Look at: Force a drop to the youth team in a test career.*
   - Said: Nothing found in the notes.
   - Good: The youth team gives a player who fell short at the trial a club to belong to, in place of having no club at all.
   - Bad: Likely: few careers reach it now, so it may not have been played for months. The loan screen has no notes at all.
@@ -978,7 +978,7 @@ What is played, and how you see it.
   - Good: Much more exists now than the roadmap says: a national manager, friendlies and 211 nations' real kits. Home switches to your nation when you are away.
   - Bad: The roadmap line is out of date and was never ticked off. Only 86 of 211 nations have a drawn flag. Nobody has written a verdict since it was built.
   - First step: Play two international breaks, one picked and one left out, then update the roadmap line to say what is true now.
-- [ ] 🟢 **O11 Summer tournaments.** Squad, group table and the knockout road. *Look at: Play one through.*
+- [ ] 🔴 **O11 Summer tournaments.** Squad, group table and knockout road are built, but nothing starts a tournament any more: the switch is fixed to off. Only old saves see the table. *Look at: Bring back?*
   - Said: Mikey, 12 Oct 2026, on who goes through: "use FIFA's exact table". An Africa tournament was asked for in the winter break. Old saves keep the earlier, simpler tournament.
   - Good: Real knockout tables are used. Every international competition shows on the League page with its history, added by Mikey on 22 Oct and 2 Nov 2026.
   - Bad: Two tournament systems live side by side, old saves and new. Your club plays on without you while you are away, which may cost you league games.
@@ -1851,3 +1851,32 @@ Every door, gate and exit, read from the code. Walk each one and tick it. The ga
 - [ ] 🟢 **X29 Places you watch but do not walk.** Manager's office, signing room, Golden Ball night, awards night, the farewell, the Star Pass podium. No doors. Each has a drawn version if 3D fails. *Look at: Nothing to walk; watch each once.*
 - [ ] ⚪ **X30 Doors that are shut or do nothing.** The estate gym's sauna ('coming soon'), the house garage's roller door, the street's other buildings, the Teqball table, the fountain. *Look at: Open, or remove the door?*
 - [ ] 🟡 **X31 The 3D handbook is out of date in six places.** It says: Home → Garden, the barber is shut, Headers & Volleys is playable, the compound is test-only, the 3D dribble is in the match, and it lists old house rooms. The code says otherwise on all six. *Look at: Have the handbook corrected.*
+
+## Y · Paths: how the screens join up (25)
+The game has 79 screens. This group is the routes between them, read from the code: the fixed chains, where Back goes, the dead ends, and what a refresh does. Not played.
+
+- [ ] 🟢 **Y1 New career chain.** Menu → Create your player → the trial → the manager's verdict → Accept and sign (the only choice) → signing → Home, then the first-hour pop-ups: boots, welcome tour, boss talk, training day, shop and cans, phone, Stats. *Look at: Play it start to finish and time it.*
+- [ ] 🟢 **Y2 After-match chain.** Full time → the feed (if fresh posts and you own a phone) → Deadline Day → knockout round-up → cup or European draw → play-off round-up → season over? → international call-up → mid-season contract offer → Home. *Look at: Play ten matches and note every screen in between.*
+- [ ] 🟢 **Y3 End-of-season chain.** 'End of Season' on Home → Golden Ball night → retire, or final-season notice, or forced move, or the transfer window (Stay or talk and sign) → the new season starts → season awards → contract renewal if yours ran out → Home. *Look at: Play a season end on each branch.*
+- [ ] 🟢 **Y4 Retirement chain.** Golden Ball night → Final whistle → farewell invite (Play or Skip) → team sheets → guard of honour → farewell match → result → career overview → Hall of Fame. *Look at: Play it once and skip it once.*
+- [ ] 🟢 **Y5 Home: everything it opens.** Bottom bar: League, Training, Phone, Play. Top bar: Settings, help, Star Pass. The 'Needs you' chip: End of Season, boss talk, sponsor offers, training, phone, match today. Swipe: Stats and Shop. *Look at: Press every one.*
+- [ ] 🟢 **Y6 The phone: apps that stay inside and apps that leave.** Inside: Social, Kickabout, Squad, Fixtures, Messages, App Store, Scout report, Relationships. Leave the phone: Shop, Store, Casino, Sponsors, Owner, Garden, Your house, Settings. On the 3D phone those eight open on the glass with an 'Open full screen' button. *Look at: Open every app on the flat phone and the 3D phone.*
+- [ ] 🟢 **Y7 Apps you must buy first.** A new career's phone starts with few apps. The rest come from the App Store: the Garden app is 5,000 coins, the Casino app 3,500, and the Owner app must be installed. *Look at: Right prices? Right order?*
+- [ ] 🟡 **Y8 Back that always goes Home.** League, the pre-match screen, contract talks, Achievements, the call-up screens and the loan brief send Back to Home wherever you came from. So does Settings when opened from the shop. *Look at: Press Back on each. Should it go where you came from?*
+- [ ] 🟡 **Y9 Back that always goes to the Owner hub.** Reputation, the market and the Rule Book always go Back to the Owner hub, even when you opened Reputation from Relations. *Look at: Fix the Relations case.*
+- [ ] 🟢 **Y10 Screens with no way back.** The match, full time, the draws and round-ups, Golden Ball night, season awards, the vote, the forced move, the transfer signing, the trial, the first signing, retirement and the farewell. You can only go forward. *Look at: Fine for most. Should the trial have Settings and a way out?*
+- [ ] 🔴 **Y11 Trophies screen: nothing opens it.** The screen exists but no button in the game leads to it. *Look at: Same as N7.*
+- [ ] 🔴 **Y12 Ten screens that nothing opens.** Press conference, dilemma, 'divisions changed', the old January transfer list, the old one-penalty trial, three separate casino game screens, an unused 'life' screen and the summer tournament squad screen. *Look at: Delete or revive each.*
+- [ ] 🔴 **Y13 Summer tournaments never start.** The switch that starts a summer tournament is fixed to off. The tournament table only appears for old saves. *Look at: Big gap for an international career. Bring back?*
+- [ ] 🔴 **Y14 Routes a new career can never take.** Haggling the first wage, the list of other clubs, 'no offers', free-agent life and the youth team from the trial are hidden or off. A first loan needs a top-two-division offer, which a normal start never gets. *Look at: Same as H2 to H4.*
+- [ ] 🟢 **Y15 Dropped to the youth team.** Still reachable: a run of bad ratings plus a low standing with the manager drops you to the youth team. You play weeks there until promoted. *Look at: Force it in a test career and play out of it.*
+- [ ] 🟢 **Y16 Refresh: where you come back.** Most screens come back to Home after a refresh: the match, full time, the feed, draws, shops, every 3D place. The season-end screens are meant to come back where you were. *Look at: Refresh on each screen.*
+- [ ] 🟡 **Y17 Refresh fix is behind Leo's switch.** Reasoned from the code, not tested: with Leo's bug-fixes part off (the default), the saved screen is wiped before it is read. So a refresh on a season-end screen lands on Home for normal players. *Look at: Test it. If true, switch the fixes part on for everyone.*
+- [ ] 🟡 **Y18 Deadline Day can hide a cup draw.** Reasoned from the code: when a transfer window closes on the same match that draws a cup round, the draw reveal is skipped. *Look at: Test and fix.*
+- [ ] 🟡 **Y19 Watching from the stands skips the chain.** Reasoned from the code: when you watch instead of play, the draws, round-ups and contract offer are not shown at that moment. *Look at: Test and fix.*
+- [ ] 🟡 **Y20 Settings during summer talks.** Reasoned from the code: with Leo's fixes off, opening Settings during transfer talks and pressing Back lands you on Home with the window gone. 'End of Season' would then run the whole season end again. *Look at: Test it. Could be a serious bug.*
+- [ ] 🟡 **Y21 Refresh on season awards.** Reasoned from the code: with Leo's switches off the awards screen is not restored, and its Continue was the only route to a forced contract renewal. *Look at: Test with P10 (contract runs out).*
+- [ ] 🟡 **Y22 Settings buttons that forget where you were.** The gear on the shop, the manager's verdict and the youth team does not remember its screen. Settings' Back goes Home instead. *Look at: Make each remember.*
+- [ ] 🟢 **Y23 The Star Pass has its own bottom bar.** The Star Pass opens from the rating on the top bar. It holds the Locker and reward claims, and its own copy of the bottom bar that closes it first, then moves. *Look at: Feel right?*
+- [ ] 🟢 **Y24 Pop-up order on Home.** One at a time, in this order: pointer tours, breaking news, set-piece chat, unlocks, story beats, new-move guide, league shortcut question, achievements, energy back, lock note, new star rating, manager news, captain moment, Player of the Month. *Look at: Right order? Can a player get six in a row?*
+- [ ] ❔ **Y25 The old look is not mapped.** The frozen Old UI is a separate page with its own routes. It was not read for this map. *Look at: Decide V6 first; map it only if it stays.*
