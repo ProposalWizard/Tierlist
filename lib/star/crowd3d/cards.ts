@@ -175,6 +175,7 @@ const VERT = /* glsl */ `
 attribute vec4 iSpot;   // x, y, z, facing
 attribute vec4 iLook;   // first cell of the look, phase, flip (+1 / -1), shade
 attribute float iRate;
+attribute float iHide;
 uniform float uTime;
 uniform vec4 uAng;      // a0 (deg), step (deg), n, 0
 uniform vec4 uMood;     // frame A, frame B, claps a second, bob (m)
@@ -212,8 +213,8 @@ void main() {
   vShade = iLook.w;
   vec4 mvPosition = viewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  // too near the lens to be a card (a blurry giant): not drawn
-  if (length(cameraPosition - base) < uNear) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+  // too near the lens to be a card (a blurry giant), or left out of this shot: not drawn
+  if (length(cameraPosition - base) < uNear || iHide > 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   #include <logdepthbuf_vertex>
   #include <fog_vertex>
 }`;
@@ -250,6 +251,8 @@ export interface Cards {
   /** Each frame: the clock (seconds). */
   tick(t: number): void;
   setLight(k: number): void;
+  /** Leave these cards (their indices) out of the picture; the rest drawn. */
+  setHidden(which: ReadonlySet<number>): void;
   count: number;
   dispose(): void;
 }
@@ -279,6 +282,8 @@ export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[],
   g.setAttribute("iSpot", new T.InstancedBufferAttribute(spot, 4));
   g.setAttribute("iLook", new T.InstancedBufferAttribute(look, 4));
   g.setAttribute("iRate", new T.InstancedBufferAttribute(rate, 1));
+  const hideA = new T.InstancedBufferAttribute(new Float32Array(n), 1);
+  g.setAttribute("iHide", hideA);
   g.instanceCount = n;
   // a box round every spot, for the camera's culling (the cards stand up to CARD_H above their spots)
   g.boundingSphere = new T.Sphere();
@@ -310,6 +315,11 @@ export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[],
     setMood(m) { (mat.uniforms.uMood.value as THREE.Vector4).set(...MOODS[m]); },
     tick(t) { mat.uniforms.uTime.value = t; },
     setLight(k) { (mat.uniforms.uLight.value as THREE.Vector3).set(light.r * k, light.g * k, light.b * k); },
+    setHidden(which) {
+      const a = hideA.array as Float32Array;
+      for (let i = 0; i < n; i++) a[i] = which.has(i) ? 1 : 0;
+      hideA.needsUpdate = true;
+    },
     dispose() { g.dispose(); quad.dispose(); mat.dispose(); },
   };
 }

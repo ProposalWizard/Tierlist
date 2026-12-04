@@ -113,5 +113,51 @@
    },
    "bakeMs": 1239
   }
+ },
+ "awards": {
+  "calls": 29,
+  "triangles": 72686,
+  "skinnedMeshes": 8,
+  "tex": {
+   "MB": 40.9,
+   "textures": 8
+  },
+  "crowd": {
+   "spots": 42,
+   "near": 10,
+   "cards": 32,
+   "looks": 4,
+   "chairs": 42,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1308
+  }
+ },
+ "awards-late": {
+  "calls": 27,
+  "triangles": 43998,
+  "skinnedMeshes": 6,
+  "tex": {
+   "MB": 40.9,
+   "textures": 8
+  },
+  "crowd": {
+   "spots": 42,
+   "near": 10,
+   "cards": 32,
+   "looks": 4,
+   "chairs": 42,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1542
+  }
  }
 }

@@ -44,6 +44,8 @@ export interface CrowdOptions {
   mix?: CrowdMix;
   /** Where the camera mostly is: the spots nearest it are real people. */
   focus: readonly [number, number, number];
+  /** Or the spots to make real, best first (a scene that knows its shots: the guests the lens sees closest). */
+  pick?: readonly number[];
   /** Real people (default: the tier's budget). */
   near?: number;
   /** Baked looks in all (default: the tier's budget), shared out over the groups by how many spots each has. */
@@ -85,8 +87,11 @@ export interface Crowd {
   setMood(m: CrowdMood): void;
   /** Each drawn frame: dt (s), the scene's clock (s), the camera. */
   update(dt: number, t: number, camera: THREE.Camera): void;
-  /** Hide or show the real people and cards near a point (a guest between the lens and the winner). */
+  /** Hide the real people near a point (r m round x, z); the rest shown. */
   hideNear(x: number, z: number, r: number): void;
+  /** Leave these spots (indices into the spots given) out of the picture: real person, card and chair (a guest
+   *  by the lens, or between the lens and the winner); every other spot shown. */
+  hide(which: ReadonlySet<number>): void;
   /** The real people (their roots), for a scene's own checks. */
   people(): THREE.Object3D[];
   stats(): CrowdStats;
@@ -123,7 +128,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   const share = counts.map((c) => Math.max(1, Math.round((V * c) / total)));
   const poses = new Set<CrowdPose>(o.spots.map((s) => s.pose ?? "stand"));
   const members = castCrowd(o.seed, o.spots.length, { mix, dress: o.dress, variants: Math.max(...share) });
-  const nearIdx = nearSpots(o.spots, o.focus, o.near ?? B.near, o.skipNear);
+  const nearIdx = o.pick ? o.pick.filter((i) => !o.skipNear?.(o.spots[i], i)).slice(0, Math.max(0, o.near ?? B.near)) : nearSpots(o.spots, o.focus, o.near ?? B.near, o.skipNear);
   const nearSet = new Set(nearIdx);
 
   const [{ GLTFLoader }, SKm] = await Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/utils/SkeletonUtils.js") as Promise<any>]);
@@ -179,7 +184,9 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
 
   // ── Chairs under every seated spot ──
   let chairs: THREE.InstancedMesh | null = null;
-  const seatSpots = o.spots.filter((s) => (s.pose ?? "stand") === "sit");
+  let chairM: THREE.Matrix4[] = [];
+  const seatIdx = o.spots.map((_, i) => i).filter((i) => (o.spots[i].pose ?? "stand") === "sit");
+  const seatSpots = seatIdx.map((i) => o.spots[i]);
   if (o.chairs && seatSpots.length) {
     const seatY = bake?.seat?.y ?? 0.46, seatZ = bake?.seat?.z ?? -0.05;
     const parts: THREE.BufferGeometry[] = [];
@@ -197,6 +204,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
     chairs.instanceMatrix.needsUpdate = true;
     chairs.computeBoundingSphere();
     chairs.name = "CrowdChairs";
+    chairM = seatSpots.map((s) => { q.setFromAxisAngle(up, s.yaw); return new T.Matrix4().compose(new T.Vector3(s.x, s.y, s.z), q, one); });
     root.add(chairs);
   }
 
@@ -280,6 +288,23 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
     hideNear(x, z, r) {
       hidden.clear();
       for (const n of near) { const on = Math.hypot(n.spot.x - x, n.spot.z - z) > r; n.cp.p.root.visible = on; if (!on) hidden.add(n.i); }
+    },
+    hide(which) {
+      // the same set as last time: nothing to do (scenes call this every frame)
+      if (which.size === hidden.size && Array.from(which).every((i) => hidden.has(i))) return;
+      hidden.clear();
+      which.forEach((i) => hidden.add(i));
+      for (const n of near) n.cp.p.root.visible = !which.has(n.i);
+      if (cards) {
+        const far = new Set<number>();
+        farIdx.forEach((si, k) => { if (which.has(si)) far.add(k); });
+        cards.setHidden(far);
+      }
+      if (chairs) {
+        const zero = new T.Matrix4().makeScale(0, 0, 0);
+        seatIdx.forEach((si, k) => chairs!.setMatrixAt(k, which.has(si) ? zero : chairM[k]));
+        chairs.instanceMatrix.needsUpdate = true;
+      }
     },
     people: () => near.map((n) => n.cp.p.root),
     stats: () => stats,
