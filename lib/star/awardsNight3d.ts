@@ -31,6 +31,7 @@ import { cullSkinned } from "./three3d/cullPeople";
 import { makeWalkClip } from "./walkClip";
 import { SKIN_TONES, HAIR_COLOURS } from "./playerIdentity";
 import { guardRand } from "./guardOfHonour";
+import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot } from "./crowd3d";
 import { awardAt, beatAt, winnerPosAt, trophyLiftAt, ROOM, STEPS, type AwardsPlan, type AwardCall } from "./awardsNight";
 import { makeScreenTexture } from "./awardsNightScreen";
 import type { SigningYou } from "./signing3dScene";
@@ -284,24 +285,44 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
     }
   });
   const G = guests.length;
+  // THE CROWD (lib/star/crowd3d, Dec 2026): the guests are real people in evening dress on chairs at the tables,
+  // the ones nearest the lens real, the rest cards baked from the same people (built with the people below).
+  // ?crowd=0: the old shoulders-and-heads (a before still).
+  const kitCrowd = crowdKitOn();
+  const guestSpots: CrowdSpot[] = guests.map((g) => ({ x: g.x, y: 0, z: g.z, yaw: g.face, pose: "sit" }));
   const bodyGeo = new T.CapsuleGeometry(0.19, 0.3, 3, 8);
   bodyGeo.scale(1, 1, 0.7);
-  const fan = add(new T.InstancedMesh(bodyGeo, new T.MeshStandardMaterial({ roughness: 0.9 }), G));
-  const fanHead = add(new T.InstancedMesh(new T.SphereGeometry(0.11, 12, 9), new T.MeshStandardMaterial({ roughness: 0.8 }), G));
+  const fan = kitCrowd ? null : add(new T.InstancedMesh(bodyGeo, new T.MeshStandardMaterial({ roughness: 0.9 }), G));
+  const fanHead = kitCrowd ? null : add(new T.InstancedMesh(new T.SphereGeometry(0.11, 12, 9), new T.MeshStandardMaterial({ roughness: 0.8 }), G));
+  if (kitCrowd) bodyGeo.dispose();
   const col = new T.Color();
   const suitCols = ["#0b0d14", "#14161f", "#1d1a17", "#251c14", "#101820", "#2a2a2a"];
   const gownCols = ["#5a1220", "#4a3410", "#1d2a4a", "#2d1036", "#0f3326"];
   const skinCols = ["#5a3b2a", "#8a5a3c", "#b07a52", "#3a271c", "#d2a07a"];
   const hairCols = ["#0d0a08", "#1a120c", "#2b1b12", "#3a2a1e", "#6b6b6b", "#8a6a3a"];
-  for (let i = 0; i < G; i++) {
+  for (let i = 0; fan && fanHead && i < G; i++) {
     const r = (k: number) => guardRand(opts.seed, i, k);
     fan.setColorAt(i, col.set(r(310) < 0.25 ? gownCols[Math.floor(r(311) * gownCols.length)] : suitCols[Math.floor(r(311) * suitCols.length)]));
     fanHead.setColorAt(i, col.set(r(312) < 0.4 ? skinCols[Math.floor(r(313) * skinCols.length)] : hairCols[Math.floor(r(313) * hairCols.length)]));
   }
-  if (fan.instanceColor) fan.instanceColor.needsUpdate = true;
-  if (fanHead.instanceColor) fanHead.instanceColor.needsUpdate = true;
+  if (fan?.instanceColor) fan.instanceColor.needsUpdate = true;
+  if (fanHead?.instanceColor) fanHead.instanceColor.needsUpdate = true;
+  let crowd: Crowd | null = null;
+  const crowdHidden = new Set<number>();
   const m4 = new T.Matrix4(), qy = new T.Quaternion(), sc = new T.Vector3(), pos3 = new T.Vector3(), eul = new T.Euler();
   const crowdPose = (t: number, cheer: number, hide: Set<number> | null) => {
+    if (crowd) {
+      // the same two rules as the old guests: none right by the lens, none between the lens and the winner
+      crowdHidden.clear();
+      for (let i = 0; i < G; i++) {
+        const g = guests[i];
+        if (Math.hypot(g.x - camera.position.x, g.z - camera.position.z) < 2.3 || hide?.has(i)) crowdHidden.add(i);
+      }
+      crowd.hide(crowdHidden);
+      crowd.setMood(cheer ? "cheer" : "idle");
+      return;
+    }
+    if (!fan || !fanHead) return;
     for (let i = 0; i < G; i++) {
       const g = guests[i];
       // A guest right by the lens would fill the picture, and one between the
@@ -623,9 +644,44 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
     const hide = a && t >= a.walkFrom + 0.1 && t < a.end ? occluders(a) : null;
     placeCam(t);
     crowdPose(t, cheer, hide);
+    crowd?.update(dt, t, camera);
     bulbsFor(hide);
     screenAt(t);
   };
+
+  // The guests (see the tables above): real people where the lens sees them biggest. Every shot of the night is
+  // walked through once (the same camera the night plays): each guest scores by how big he is on the screen,
+  // within the picture and past the 2.3 m a guest by the lens is left out at; the best are real, the rest cards.
+  if (kitCrowd) {
+    try {
+      const w0 = container.clientWidth || 390, h0 = container.clientHeight || 844;
+      camera.aspect = w0 / h0;
+      camera.fov = w0 / h0 < 0.62 ? 56 : 46;
+      camera.updateProjectionMatrix();
+      const score = new Float32Array(G);
+      const at = new T.Vector3();
+      for (let t = 0; t <= plan.end; t += 0.25) {
+        placeCam(t);
+        camera.updateMatrixWorld();
+        for (let i = 0; i < G; i++) {
+          const g = guests[i];
+          const d = Math.hypot(g.x - camera.position.x, g.z - camera.position.z);
+          if (d < 2.3) continue;
+          at.set(g.x, 1.1, g.z).project(camera);
+          if (Math.abs(at.x) < 1.1 && Math.abs(at.y) < 1.1 && at.z < 1) score[i] += 1 / d;
+        }
+      }
+      const pick = Array.from({ length: G }, (_, i) => i).filter((i) => score[i] > 0).sort((a, b) => score[b] - score[a]);
+      crowd = await buildCrowd(T, renderer, {
+        seed: opts.seed, tier, spots: guestSpots, groups: [], dress: "smart", side: "back", newHeads: 0,
+        // the lens comes within 2.3 m of a guest: bigger cells than a stand's, four looks (one 1024 picture)
+        cell: { low: 64, medium: 80, high: 80 }[tier], variants: 4,
+        focus: [0.5, 1, 7.5], pick, near: { low: 4, medium: 7, high: 10 }[tier], nearMenOnly: true, heads,
+        chairs: { colour: "#4a3422", back: 0.5 }, light: 0.6, tint: "#ffdcb4", nearCut: 2.0, mood: "idle",
+      });
+      scene.add(crowd.root);
+    } catch (e) { console.warn("awards night: the guests did not load", e); }
+  }
 
   const governed = governScene(T, { name: "season awards night", start: tier, renderer, scene, camera, lights: [key], basePR: renderer.getPixelRatio() });
   const draw = () => renderer.render(scene, camera);
@@ -678,6 +734,7 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
       cancelAnimationFrame(raf);
       ro.disconnect();
       governed.dispose();
+      if (crowd) { scene.remove(crowd.root); crowd.dispose(); }
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if ((mesh as unknown as THREE.SkinnedMesh).isSkinnedMesh) { (mesh.material as THREE.Material).dispose(); return; }

@@ -25,7 +25,8 @@ import {
 } from "./people3d";
 import { people3dLook } from "./look3d";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "./signing3dRig";
-import { rememberGpu } from "./three3d/perf";
+import { rememberGpu, mergeStaticByMaterial } from "./three3d/perf";
+import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot } from "./crowd3d";
 import { startArea3d } from "./houseLook/startArea3d";
 import { withMeshopt } from "./three3d/meshopt";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "./three3d/quality";
@@ -142,6 +143,31 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   tiers("x", -1, 12);
   tiers("x", 1, 12);
   tiers("z", -1, 24);
+  // THE CROWD (lib/star/crowd3d, Dec 2026): fans in the stands in both clubs' colours, the nearest rows real
+  // people, the rest cards baked from the same people (built below, once the players' heads are known).
+  // ?crowd=0: the old crowd of boxes (a before still).
+  const kitCrowd = crowdKitOn();
+  /** Where the fans stand: two staggered rows on each terrace, most of them on the stand behind the tunnel. */
+  const crowdSpots: CrowdSpot[] = [];
+  if (kitCrowd) {
+    let at = 0;
+    for (let k = 0; k < 5; k++) {
+      const y = 1.1 + k * 1.1;
+      for (const [row, dz] of [[0, 0.75], [1, 1.75]] as const) {
+        // the back stand: 0.62 m a fan, rows staggered
+        for (let x = -25 + row * 0.31; x <= 25; x += 0.62) {
+          const j = guardRand(opts.seed, at++, 111);
+          if (j < 0.06) continue; // a gap now and then
+          crowdSpots.push({ x: x + (j - 0.5) * 0.12, y, z: -(24 + k * 2.4 + dz), yaw: 0, group: Math.abs(x) > 19 ? 1 : 0 });
+        }
+        // the side stands (one row a terrace: the camera hardly sees them)
+        if (row === 0) for (const sx of [-1, 1]) for (let z = -30; z <= 4; z += 0.7) {
+          crowdSpots.push({ x: sx * (12 + k * 2.4 + dz), y, z: z + (guardRand(opts.seed, crowdSpots.length, 112) - 0.5) * 0.15, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2, group: sx > 0 && z < -18 ? 1 : 0 });
+        }
+      }
+    }
+  }
+  if (!kitCrowd) {
   // One instanced crowd: a head-and-shoulders block in a shirt colour.
   const CROWD = tier === "low" ? 1100 : tier === "medium" ? 1800 : 2600;
   const fanGeo = new T.BoxGeometry(0.5, 0.62, 0.4);
@@ -166,16 +192,19 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   }
   crowd.instanceMatrix.needsUpdate = true;
   if (crowd.instanceColor) crowd.instanceColor.needsUpdate = true;
-  // Lit advertising boards round the pitch, in both sides' colours.
+  }
+  // Lit advertising boards round the pitch, in both sides' colours (merged with the floodlight towers below:
+  // 26 draws become 4, room for the crowd's real people).
+  const props = add(new T.Group());
   const boardA = new T.MeshBasicMaterial({ color: new T.Color(opts.ours.shirt), toneMapped: false });
   const boardB = new T.MeshBasicMaterial({ color: new T.Color(opts.rivals.trim), toneMapped: false });
   for (let k = 0; k < 10; k++) {
-    const b = add(new T.Mesh(new T.BoxGeometry(5.6, 0.8, 0.12), k % 2 ? boardB : boardA));
+    const b = props.add(new T.Mesh(new T.BoxGeometry(5.6, 0.8, 0.12), k % 2 ? boardB : boardA)).children.at(-1)!;
     b.position.set(-25 + k * 5.7, 0.4, -20.5);
   }
   for (const sx of [-1, 1]) {
     for (let k = 0; k < 4; k++) {
-      const b = add(new T.Mesh(new T.BoxGeometry(0.12, 0.8, 5.6), (k + (sx > 0 ? 1 : 0)) % 2 ? boardB : boardA));
+      const b = props.add(new T.Mesh(new T.BoxGeometry(0.12, 0.8, 5.6), (k + (sx > 0 ? 1 : 0)) % 2 ? boardB : boardA)).children.at(-1)!;
       b.position.set(sx * 9.5, 0.4, -18 + k * 5.7);
     }
   }
@@ -183,11 +212,15 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   const lamp = new T.MeshBasicMaterial({ color: 0xfffbea, toneMapped: false });
   const mast = std(0x2a3346, 0.6);
   for (const [x, z] of [[-17, 6], [17, 6], [-17, -34], [17, -34]] as const) {
-    const m = add(new T.Mesh(new T.BoxGeometry(0.5, 22, 0.5), mast));
+    const m = props.add(new T.Mesh(new T.BoxGeometry(0.5, 22, 0.5), mast)).children.at(-1)!;
     m.position.set(x, 11, z);
-    const p = add(new T.Mesh(new T.BoxGeometry(3.4, 1.8, 0.3), lamp));
+    const p = props.add(new T.Mesh(new T.BoxGeometry(3.4, 1.8, 0.3), lamp)).children.at(-1)!;
     p.position.set(x, 22.5, z);
     p.lookAt(0, 0, -6);
+  }
+  {
+    const { mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
+    mergeStaticByMaterial(T, mergeGeometries, props);
   }
 
   // ── The tunnel you come out of ──
@@ -282,6 +315,20 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
       if (r) b.quaternion.copy(r[1]);
     }
   };
+
+  // The crowd (see the stands above): the fans nearest the camera's view of the back stand are real people.
+  let crowd: Crowd | null = null;
+  if (kitCrowd) {
+    try {
+      crowd = await buildCrowd(T, renderer, {
+        seed: opts.seed, tier, spots: crowdSpots, groups: [opts.ours, opts.rivals], dress: "fan",
+        focus: [0, 1.6, -22], near: { low: 4, medium: 6, high: 8 }[tier], nearMenOnly: true, heads, light: 0.62, tint: "#e8ecff",
+        // the camera faces the back stand: real people only on its middle, where they are seen
+        skipNear: (s) => Math.abs(s.x) > 6 || s.z > -20, mood: "clap",
+      });
+      scene.add(crowd.root);
+    } catch (e) { console.warn("farewell: the crowd did not load", e); }
+  }
 
   // You.
   const you = makePerson3d(T, SkeletonUtils, bodyOf(youModel), anims, { outline: prof.outlines ? 0.0035 : 0, castShadow: prof.shadows, outlineNear: BODY === "new" ? 1.6 : undefined, you: true });
@@ -390,6 +437,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
     const c = camAt(time);
     camera.position.copy(c.pos);
     camera.lookAt(c.look);
+    crowd?.update(dt, time, camera);
   };
   const draw = () => area.render(scene, camera);
   const tick = (now: number) => {
@@ -430,6 +478,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
       disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      crowd?.dispose();
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
         // The bodies' geometry is shared with the page's cache: only their materials go.

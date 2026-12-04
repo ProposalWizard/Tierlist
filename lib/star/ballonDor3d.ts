@@ -32,6 +32,7 @@ import { governScene } from "./three3d/governThree";
 import { makeWalkClip } from "./walkClip";
 import { SKIN_TONES, HAIR_COLOURS } from "./playerIdentity";
 import { guardRand } from "./guardOfHonour";
+import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot, type CrowdMood } from "./crowd3d";
 import { beatAt, finalistXAt, podiumHeightAt, podiumX, PODIUM, type NightPlan, type Finalist } from "./ballonDorNight";
 import type { SigningYou } from "./signing3dScene";
 
@@ -146,12 +147,39 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
   // and a head each (two instanced meshes), dark suits and a few gowns, each
   // a little different in size and lean. They shift in their seats, turn to
   // each other, and bounce and clap at the reveal (crowdPose, below).
-  const CROWD = tier === "low" ? 160 : tier === "medium" ? 260 : 360;
+  //
+  // THE CROWD (lib/star/crowd3d, Dec 2026): real people in evening dress on raked theatre seats instead, the
+  // back rows' middle (nearest the wide camera) real, the rest cards baked from the same people, seen from
+  // behind. ?crowd=0: the old shoulders-and-heads (a before still).
+  const kitCrowd = crowdKitOn();
+  const ROWS = { low: 9, medium: 10, high: 10 }[tier];
+  const seatSpots: CrowdSpot[] = [];
+  if (kitCrowd) {
+    // 0.6 m a seat (two men in suits shoulder to shoulder, not into each other), rows 0.95 m apart, each
+    // 0.16 m above the one in front (heads stay under the wide camera's line to the stage's edge)
+    for (let row = 0; row < ROWS; row++) {
+      for (let x = -8.4 + (row % 2) * 0.3; x <= 8.4; x += 0.6) {
+        if (Math.abs(x) < 0.5 && row > 1) continue; // the aisle
+        seatSpots.push({ x, y: -1.0 + row * 0.16, z: 3.6 + row * 0.95, yaw: Math.PI, pose: "sit" });
+      }
+    }
+    // the risers under the rows: one instanced mesh
+    const riser = add(new T.InstancedMesh(new T.BoxGeometry(17.8, 1, 0.95), std(0x16121c, 0.95), ROWS - 1));
+    for (let row = 1; row < ROWS; row++) {
+      const h = row * 0.16;
+      riser.setMatrixAt(row - 1, new T.Matrix4().compose(new T.Vector3(0, -1.0 + h / 2, 3.6 + row * 0.95 - 0.1), new T.Quaternion(), new T.Vector3(1, h, 1)));
+    }
+    riser.instanceMatrix.needsUpdate = true;
+    riser.computeBoundingSphere();
+    riser.receiveShadow = prof.shadows;
+  }
+  const CROWD = kitCrowd ? seatSpots.length : tier === "low" ? 160 : tier === "medium" ? 260 : 360;
   const PER_ROW = 36;
   const bodyGeo = new T.CapsuleGeometry(0.17, 0.2, 3, 8);
   bodyGeo.scale(1, 1, 0.72);
-  const fan = add(new T.InstancedMesh(bodyGeo, new T.MeshStandardMaterial({ roughness: 0.9 }), CROWD));
-  const fanHead = add(new T.InstancedMesh(new T.SphereGeometry(0.105, 12, 9), new T.MeshStandardMaterial({ roughness: 0.8 }), CROWD));
+  const fan = kitCrowd ? null : add(new T.InstancedMesh(bodyGeo, new T.MeshStandardMaterial({ roughness: 0.9 }), CROWD));
+  const fanHead = kitCrowd ? null : add(new T.InstancedMesh(new T.SphereGeometry(0.105, 12, 9), new T.MeshStandardMaterial({ roughness: 0.8 }), CROWD));
+  if (kitCrowd) bodyGeo.dispose();
   const m4 = new T.Matrix4();
   const col = new T.Color();
   const suitCols = ["#07080c", "#0b0d14", "#10131c", "#151925", "#0e1220", "#141414", "#1a1d28"];
@@ -163,23 +191,25 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
   for (let i = 0; i < CROWD; i++) {
     const row = Math.floor(i / PER_ROW), seat = i % PER_ROW;
     const r = (k: number) => guardRand(opts.seed, i, k);
+    const sp = seatSpots[i];
     guests.push({
-      x: -8.4 + seat * 0.48 + (row % 2) * 0.24 + (r(201) - 0.5) * 0.12,
-      y: -0.62 + row * 0.22,
-      z: 3.6 + row * 0.9 + (r(203) - 0.5) * 0.1,
+      x: sp ? sp.x : -8.4 + seat * 0.48 + (row % 2) * 0.24 + (r(201) - 0.5) * 0.12,
+      y: sp ? sp.y + 0.55 : -0.62 + row * 0.22,
+      z: sp ? sp.z : 3.6 + row * 0.9 + (r(203) - 0.5) * 0.1,
       s: 0.9 + r(204) * 0.22,
       lean: (r(205) - 0.5) * 0.3,
       phase: r(206) * Math.PI * 2,
       busy: r(207),
     });
     const gown = r(202) < 0.22;
+    if (!fan || !fanHead) continue;
     fan.setColorAt(i, col.set(gown ? gownCols[Math.floor(r(208) * gownCols.length)] : suitCols[Math.floor(r(208) * suitCols.length)]));
     // We see the backs of their heads: mostly hair (a few bald or grey), in shadow.
     const h = r(209);
     fanHead.setColorAt(i, col.set(h < 0.12 ? skinCols[Math.floor(r(212) * skinCols.length)] : hairCols[Math.floor(r(212) * hairCols.length)]).multiplyScalar(0.6));
   }
-  if (fan.instanceColor) fan.instanceColor.needsUpdate = true;
-  if (fanHead.instanceColor) fanHead.instanceColor.needsUpdate = true;
+  if (fan?.instanceColor) fan.instanceColor.needsUpdate = true;
+  if (fanHead?.instanceColor) fanHead.instanceColor.needsUpdate = true;
   // Camera flashes from the floor at the reveal: small glowing dots, on for a frame or two.
   const FLASHES = tier === "low" ? 8 : 18;
   const flash = add(new T.InstancedMesh(new T.SphereGeometry(0.035, 6, 4), glow(0xffffff), FLASHES));
@@ -190,7 +220,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
   const crowdPose = (t: number) => {
     const revealed = t >= plan.revealAt;
     const cheer = revealed ? Math.max(0, 1 - Math.max(0, t - plan.revealAt - 3.5) / 2.5) : 0;
-    for (let i = 0; i < CROWD; i++) {
+    for (let i = 0; fan && fanHead && i < CROWD; i++) {
       const g = guests[i];
       // A slow shift in the seat; a quarter of them turn to a neighbour now and then.
       const sway = Math.sin(t * 0.7 + g.phase) * 0.04;
@@ -207,8 +237,10 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
       m4.compose(pos3, qy, sc);
       fanHead.setMatrixAt(i, m4);
     }
-    fan.instanceMatrix.needsUpdate = true;
-    fanHead.instanceMatrix.needsUpdate = true;
+    if (fan && fanHead) {
+      fan.instanceMatrix.needsUpdate = true;
+      fanHead.instanceMatrix.needsUpdate = true;
+    }
     for (let i = 0; i < FLASHES; i++) {
       const slot = Math.floor(t * 9 + i * 7.3);
       const on = revealed && cheer > 0.2 && guardRand(opts.seed + slot, i, 210) < 0.12;
@@ -316,6 +348,24 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
   ]));
   const bodyOf = (m: PlayerModel): GLTF => bodies[models.indexOf(m)];
   const outline = prof.outlines ? 0.0035 : 0;
+  // The audience (see the room above): the real ones in the back rows' middle, nearest the wide camera.
+  let crowd: Crowd | null = null;
+  if (kitCrowd) {
+    try {
+      crowd = await buildCrowd(T, renderer, {
+        seed: opts.seed, tier, spots: seatSpots, groups: [], dress: "smart", side: "rear", newHeads: tier === "low" ? 0 : 1,
+        // the camera comes within a few metres of the rows: bigger cells, five looks, three angles (one 1024 picture);
+        // one grey-haired head more (the players' own are young men's cuts)
+        cell: { low: 64, medium: 96, high: 96 }[tier], variants: { low: 4, medium: 5, high: 5 }[tier],
+        focus: [0, 0.5, 3.6 + ROWS * 0.95], near: { low: 3, medium: 6, high: 10 }[tier], nearMenOnly: true, heads,
+        skipNear: (sp) => Math.abs(sp.x) > 3.6, chairs: { colour: "#3a1219", back: 0.3 },
+        light: 0.55, tint: "#ffe9d2", nearCut: 1.6, mood: "idle",
+      });
+      scene.add(crowd.root);
+    } catch (e) { console.warn("ballon d'or night: the audience did not load", e); }
+  }
+  /** The audience's mood: still before the name, clapping hard in their seats at it, then a steady clap. */
+  const moodAt = (t: number): CrowdMood => (t < plan.revealAt ? "idle" : t < plan.revealAt + 6 ? "cheer" : "clap");
   const outlineNear = BODY === "new" ? 1.6 : undefined;
 
   // The host: a retired great in a suit (seeded, nobody real), at the lectern.
@@ -542,6 +592,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
     // The ring behind breathes, brighter at the reveal.
     (ring.material as THREE.MeshBasicMaterial).color.setScalar(1).multiply(col.set(0xf6c445)).multiplyScalar(revealed ? 1.25 : 0.85 + 0.1 * Math.sin(t * 1.5));
     placeCam(t);
+    if (crowd) { crowd.setMood(moodAt(t)); crowd.update(dt, t, camera); }
   };
 
   const governed = governScene(T, { name: "ballon d'or night", start: tier, renderer, scene, camera, lights: [key], basePR: renderer.getPixelRatio() });
@@ -586,6 +637,7 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
       cancelAnimationFrame(raf);
       ro.disconnect();
       governed.dispose();
+      if (crowd) { scene.remove(crowd.root); crowd.dispose(); }
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if ((mesh as unknown as THREE.SkinnedMesh).isSkinnedMesh) { (mesh.material as THREE.Material).dispose(); return; }

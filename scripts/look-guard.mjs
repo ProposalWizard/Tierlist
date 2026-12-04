@@ -60,6 +60,7 @@ const OWN_LOOK = {
   "lib/star/garden3d/sceneOld.ts": ["tone exposure lights", "frozen: the Old garden, never restyled"],
   "lib/star/casino3d/games3d.ts": ["lights", "the horse race on the casino's big screen: a small daylit track drawn into a picture (a render target), not a place you stand in; the casino room around it is on the house look"],
   "lib/star/signing3dScene.ts": ["tone exposure lights", "signing room and manager's office: face close-ups. Tried on the house look 3 Dec 2026 (docs/plans/look-moves/office-*-house-tried*): the toon faces went flat and pale on High and yellow on Low, so it keeps three's own ACES until the house grade handles faces"],
+  "lib/star/crowd3d/cards.ts": ["lights", "the crowd kit's card bake (docs/plans/CROWD.md): a few crowd people photographed once under a plain studio light into a picture (a render target), not a place you stand in; the cards then take each scene's brightness from a number"],
   "lib/star/drive3d/map3d.ts": ["lights", "the full-screen map: a table-top model under studio light (Harry, 3 Dec 2026: \"that Ocarina 3D vibe\"); drawn by the drive's own renderer, so the tone curve and brightness stay the drive's"],
 };
 /** Whole folders that are frozen (the Old UI). */

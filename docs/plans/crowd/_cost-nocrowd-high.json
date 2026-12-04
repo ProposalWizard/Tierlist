@@ -1,0 +1,12 @@
+{
+ "farewell": {
+  "calls": 54,
+  "triangles": 384937,
+  "skinnedMeshes": 24,
+  "tex": {
+   "MB": 52.2,
+   "textures": 14
+  },
+  "crowd": null
+ }
+}
