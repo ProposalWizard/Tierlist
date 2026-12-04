@@ -473,6 +473,13 @@ shared house grade did not change, so the crossbar, drills and other areas were 
 - **Measured.** Pixels at full white (>= 250) in the car crop, before → after: jet 1.55% → 0.02%, orange
   supercar 0.11% → 0.01%, blue hatch 0.15% → 0.09%, yellow 0.07% → 0.06% (no halo; the roof is still the
   brightest part), bike 0.04% → 0.03%. Seen on High, Medium and Low (car1, car4).
+- **Second pass (4 Dec 2026): gloss back, glare still gone.** The first fix read matte (a toy car, seen). Now
+  the paint is a rough base (roughness 0.5, metal 0.12 or less) under a clearcoat layer (0.8, blurred 0.16):
+  the clearcoat gives a long soft highlight along the flanks and the rear, the rough base gives no pin-points.
+  Low keeps the plain paint without the clearcoat (one less layer to light). Full-white pixels in the car crop,
+  first fix → clearcoat: hatch 0.12% → 0.20%, yellow 0.08% → 0.19%, orange 0.01% → 0.07%, jet 0.02% → 0.03%
+  (the jet was 2.18% before any fix). Seen on all 8 vehicles on High (`r5-shop-car0..7-after`), and car1/car4
+  on Medium and Low. Same cost (63 draws). The shared house grade did not change.
 
 ### The jewellery
 | Piece | Real size | Before (largest side) | Now |
@@ -493,7 +500,13 @@ undersides and warmer bays near the chandeliers, cream marble bar and cage tops,
 antique mirrors and four half-pillars in the side walls, three slot machines each side of the doors (lit
 screens and toppers, invented names), a cashier cage (bars, a lit back office, a CASHIER sign), velvet rope
 lanes, light pools under the chandeliers, on the felts, at the slots, bar and cage (all one draw), felt wear on
-both tables. New materials: `HOUSE_MATERIALS.md`, "Room materials". Credits spent on Higgsfield: 0.
+both tables. New materials: `HOUSE_MATERIALS.md`, "Room materials". Credits spent on Higgsfield: 0 (balance
+557 before and after).
+
+Second pass (4 Dec 2026): the CASHIER sign stands on its own board on top of the cage header at 3.2 m (at
+2.7 m the BLACKJACK sign over the table hid it from the middle of the room: seen in `r5-casino-cage-after`).
+The carpet is calmer: a deeper teal, the big medallions 13% smaller, the world tone patches stronger (0.55,
+was 0.4) and the floor tinted darker (`#d2c4be`), so the light pools carry the contrast.
 
 ### Cost of one frame (measured on the build machine, draw calls / triangles)
 | View | High before → after | Low before → after |
@@ -509,8 +522,10 @@ The casino costs about 17 to 20 draws more on every tier (new materials: slot bo
 marble, mirrors, ropes). The light pools were 11 draws, now 1. Medium casino: 68/66k.
 
 ### Still weak
+- The carpet's medallion grid still shows in long views; the tone patches soften it but do not hide it.
+- The pillars' antique mirror panels read as grey boards.
+- Low cars have no clearcoat: clean, but closer to matte.
 - The casino's three neon signs and three slot body colours are a draw each; an atlas would save about 4.
-- The black SUV now reads a flat dark grey rather than deep gloss.
 - The wall niches behind the counter are emptier now the pieces are real size.
 - Nobody has seen any of this on a phone.
 
