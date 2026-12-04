@@ -16,7 +16,10 @@ const [src, id] = args.filter((a) => !a.startsWith("--"));
 const req = createRequire(path.join(path.resolve(opt("tools") ?? process.env.SHRINK_TOOLS ?? ROOT), "noop.js"));
 const { NodeIO } = req("@gltf-transform/core");
 const { ALL_EXTENSIONS } = req("@gltf-transform/extensions");
-const LABEL = { w1: "Woman", w2: "Fuller, older", w3: "Girl" };
+const LABEL = { w1: "Woman", w2: "Fuller, older", w3: "Girl", k1: "Boy", k2: "Teen lad" };
+// the kids (tools/kids3d, 3 Dec 2026) are finished the same way: a `kid` extra instead of `woman` (the clothes read
+// `woman` to cut a woman's top), written to public/star/kids3d/
+const KID = /^k\d/.test(id);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const doc = await io.read(src);
 const scene = doc.getRoot().listScenes()[0];
@@ -202,7 +205,8 @@ if (moved) {
   prim.getAttribute("NORMAL").setArray(N);
 }
 console.log(`skull ellipsoid centre y ${cy.toFixed(3)} z ${cz.toFixed(3)} axes ${ax.toFixed(3)} ${ay.toFixed(3)} ${az.toFixed(3)}; bun off: ${moved} vertices, at most ${(most * 1000).toFixed(1)} mm`);
-scene.setExtras({ ...ex, model: `toon-${id}`, woman: { id, label: LABEL[id], height: Math.round(top * 1e4) / 1e4, v: 2 } });
-const out = path.join(ROOT, "public/star/women3d", `toon-${id}.glb`);
+const own = { id, label: LABEL[id], height: Math.round(top * 1e4) / 1e4, v: 2 };
+scene.setExtras({ ...ex, model: `toon-${id}`, ...(KID ? { kid: own } : { woman: own }) });
+const out = path.join(ROOT, KID ? "public/star/kids3d" : "public/star/women3d", `toon-${id}.glb`);
 await io.write(out, doc);
 console.log("wrote", out, "height", top.toFixed(4));

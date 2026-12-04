@@ -68,8 +68,9 @@ type Ring = ReturnType<typeof landmarks>["neckRing"];
 /** Long trousers: straight legs of their own (ease at thigh and hem), a waist that holds a tucked shirt. */
 /** Long trousers: legs of their own (width × the leg's own size at thigh and hem; straight = drapes over knee and calf),
  *  a seat and waist shaped from the body (a touch over a tucked shirt). */
-const trousers = (LM: LMs, k: [number, number], straight = false, seat = 1.06, cuff?: number): GarmentSpec => ({ name: "trousers", offset: 0.004, lip: 0.004,
-  fields: (pt, arm, _a, leg) => ({ neck: arm > 0.5 ? 1 : pt.y - (LM.waist + 0.01), sleeve: NONE, hem: NONE, leg: leg > 0.35 ? LM.ankle - pt.y : NONE }),
+/** `top`: where the waistband sits (default just above the waist line); lower under a top that hangs over them. */
+const trousers = (LM: LMs, k: [number, number], straight = false, seat = 1.06, cuff?: number, top = LM.waist + 0.01): GarmentSpec => ({ name: "trousers", offset: 0.004, lip: 0.004,
+  fields: (pt, arm, _a, leg) => ({ neck: arm > 0.5 ? 1 : pt.y - top, sleeve: NONE, hem: NONE, leg: leg > 0.35 ? LM.ankle - pt.y : NONE }),
   relax: [4, 10], shape: { legs: { top: k[0], hem: k[1], straight, cuff }, torso: { knots: [[0, seat, seat], [1, seat, seat]], hold: true } } });
 const shoes = (LM: LMs): GarmentSpec => ({ name: "shoes", offset: 0.005, lip: 0.003,
   fields: (pt, arm, _a, leg) => (leg > 0.5 && arm < 0.5 ? { neck: pt.y - LM.shoeTop, sleeve: NONE, hem: NONE, leg: -pt.y - 0.001 } : OFF),
@@ -90,6 +91,12 @@ const shortTop = (name: string, LM: LMs, ring: Ring, o: { off: number; hem: numb
  * trousers slimmer through the leg. The men's cut is unchanged.
  */
 const isWoman = (meta: PersonMeta) => !!(meta as PersonMeta & { woman?: unknown }).woman;
+/** A body with its own file (a woman, or a kid: lib/star/people/kids.ts) and its own shape. */
+const ownBody = (meta: PersonMeta) => isWoman(meta) || !!(meta as PersonMeta & { kid?: unknown }).kid;
+/** Jeans under a top that hangs over them, on her (or a kid's) own body: the waistband 1.5 cm under the top's
+ *  hem, not 5 cm over it (at the waist line the two shells crossed in the fold under a fuller middle and the hem
+ *  came out in teeth: w2 and the kids, 3 Dec 2026). The men's are unchanged. */
+const underTop = (meta: PersonMeta, LM: LMs) => (ownBody(meta) ? LM.waist - 0.025 : undefined);
 const womanTop = (meta: PersonMeta, off: number) => (isWoman(meta) ? Math.min(off, 0.011) : off);
 const womanLegs = (meta: PersonMeta, k: [number, number]): [number, number] => (isWoman(meta) ? [Math.min(k[0], 1.02), Math.min(k[1], 1.1)] : k);
 
@@ -301,7 +308,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const { LM, neckRing } = landmarks(meta);
       return [
         shortTop("shirt", LM, neckRing, { off: womanTop(meta, 0.018), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.03 : 0.08), collar: { kind: "crew", h: 0.016, out: 0.010 }, shape: undefined }),
-        trousers(LM, womanLegs(meta, [1.03, 1.22]), false, 1.03), shoes(LM),
+        trousers(LM, womanLegs(meta, [1.03, 1.22]), false, 1.03, undefined, underTop(meta, LM)), shoes(LM),
       ];
     },
     slots(u, _v, Color) {
@@ -320,7 +327,7 @@ export const OUTFITS: Record<ClothKind, OutfitDef> = {
       const { LM, neckRing } = landmarks(meta);
       return [
         shortTop("tee", LM, neckRing, { off: womanTop(meta, 0.016), hem: LM.waist - 0.04, sleeve: LM.sleeveShort + (isWoman(meta) ? 0.0 : 0.06), collar: { kind: "crew", h: 0.012, out: 0.008 }, shape: undefined, ...(isWoman(meta) ? { neck: [0.08, 0.068, 0.11, -0.03] as [number, number, number, number] } : {}) }),
-        trousers(LM, womanLegs(meta, [1.03, 1.22]), false, 1.03), shoes(LM),
+        trousers(LM, womanLegs(meta, [1.03, 1.22]), false, 1.03, undefined, underTop(meta, LM)), shoes(LM),
       ];
     },
     slots(_u, _v, Color) {

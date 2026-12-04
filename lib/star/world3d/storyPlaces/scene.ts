@@ -58,6 +58,9 @@ export interface PlacePerson {
   preset?: string;
   /** A woman (job U: lib/star/life/women.ts herLook): built on her own body (lib/star/people/women3d.ts). */
   woman?: import("../../people/women").WomanLookResult;
+  /** A kid (3 Dec 2026): a boy's, a teen lad's or a girl's look (lib/star/people/kids.ts kidLook), built on their
+   *  own young body the same way as a woman. */
+  kid?: import("../../people/kids").AnyKidLook;
 }
 
 export interface StoryPlaceOptions {
@@ -203,7 +206,7 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     const m = opts.people[i], pre = m.preset ? PR.presetById(m.preset) : undefined;
     return pre ? PR.presetLook(pre, `story-${m.id}`, roleOfP(m), { club: opts.club, exact: true }) : l;
   });
-  const heads = Array.from(new Set([...toonHeadsFor([{ you: true }]), ...looks.filter((_, i) => !opts.people[i].woman).map((l) => l.head)]));
+  const heads = Array.from(new Set([...toonHeadsFor([{ you: true }]), ...looks.filter((_, i) => !opts.people[i].woman && !opts.people[i].kid).map((l) => l.head)]));
   const PT = opts.peopleTest;
   const plainBody = !!PT && PT.body !== "toon";
   if (PT) (await import("../../human3d/look")).testHumanBodyLook(PT.body === "human" ? "human" : null);
@@ -249,9 +252,9 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
     return { person: p, face: null as any, update() {}, dispose() {} };
   };
   // a woman (job U): her own body, hair, face and clothes, the same clips, walk and sit as everyone here
-  const makeHer = async (id: string, look: import("../../people/women").WomanLookResult) => {
+  const makeHer = async (id: string, look: import("../../people/women3d").OwnLook) => {
     const W3 = await import("../../people/women3d");
-    const w = PT?.women === "B" ? await testHumanWoman(look) : await W3.makeWoman3d(THREE, SK, loader, animG, look, { outline, castShadow: tier === "high", detail: FI.FACE_DETAIL[tier] });
+    const w = PT?.women === "B" && "woman" in look ? await testHumanWoman(look) : await W3.makeWoman3d(THREE, SK, loader, animG, look, { outline, castShadow: tier === "high", detail: FI.FACE_DETAIL[tier] });
     const p = w.person;
     relaxHands(THREE, p);
     addClips(THREE, p, footG);
@@ -308,7 +311,8 @@ async function build(container: HTMLElement, cb: PlaceCallbacks, opts: StoryPlac
   const info = new Map<Npc, PlacePerson>();
   for (let i = 0; i < opts.people.length; i++) {
     const m = opts.people[i];
-    const n = m.woman ? await makeHer(m.id, m.woman) : await makeOne(m.id, { staff: m.role === "staff", wear: m.wear, preset: m.preset, number: m.number ?? [8, 14, 21, 4][i % 4], look: looks[i] });
+    const own = m.woman ?? m.kid;
+    const n = own ? await makeHer(m.id, own) : await makeOne(m.id, { staff: m.role === "staff", wear: m.wear, preset: m.preset, number: m.number ?? [8, 14, 21, 4][i % 4], look: looks[i] });
     n.name = m.name;
     npcs.push(n); info.set(n, m);
   }

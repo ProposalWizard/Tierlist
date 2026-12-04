@@ -29,7 +29,7 @@ async function main() {
   const sun = new THREE.DirectionalLight("#fff4e6", 2.2); sun.position.set(1.5, 3, 2.5); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(26, 1, 0.02, 20);
 
-  (window as any).__bench = async (o: { item: string; heads?: string[]; poses?: BenchPose[]; size?: number; cloth?: boolean; view?: string; hair?: string }) => {
+  (window as any).__bench = async (o: { item: string; heads?: string[]; poses?: BenchPose[]; size?: number; cloth?: boolean; view?: string; hair?: string; camUp?: number }) => {
     setBenchHair(o.hair);
     const size = o.size ?? 300;
     renderer.setSize(size, size, false);
@@ -38,7 +38,12 @@ async function main() {
     for (const h of BENCH_HEADS.filter((x) => !o.heads || o.heads.includes(x.id))) {
       // a woman as the game makes her (her face paint, her hair, her clothes); a man in the bench kit
       let p: any;
-      if (h.woman) {
+      if (h.woman === "k1" || h.woman === "k2") {
+        // a kid as the game makes him (people/kids.ts ladLook), with the bench hair
+        const { ladLook } = await import("../../lib/star/people/kids");
+        const look = ladLook(`bench-${h.id}`, h.woman === "k1" ? "boy" : "teen", { outfit: "casual" });
+        p = (await makeWoman3d(THREE, SkeletonUtils, loader, anims, { ...look, kidHair: (BENCH_HAIR[h.id] ?? look.kidHair) as any }, { outline: 0 })).person;
+      } else if (h.woman) {
         const pick = ({ w1: ["partner", 29], w2: ["nan", 72], w3: ["kidfan", 11] } as const)[h.woman];
         const look = womanLook(`bench-${h.id}`, pick[0], { age: pick[1], outfit: "casual" });
         p = (await makeWoman3d(THREE, SkeletonUtils, loader, anims, { ...look, woman: h.woman, womanHair: (BENCH_HAIR[h.id] ?? look.womanHair) as any }, { outline: 0 })).person;
@@ -57,8 +62,8 @@ async function main() {
         const at = new THREE.Vector3(), from = new THREE.Vector3();
         if (item.look === "head") {
           p.bones.Head.getWorldPosition(at); at.y += 0.03;
-          const side = o.view === "front" ? 0 : o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : 0.6;
-          from.set(at.x + Math.sin(side) * 1.35, at.y + 0.1, at.z + Math.cos(side) * 1.35);
+          const side = o.view === "front" ? 0 : o.view === "side" ? 1.4 : o.view === "back" ? 2.6 : o.view?.startsWith("a") ? Number(o.view.slice(1)) : 0.6; // ("a1.0": any angle, radians)
+          from.set(at.x + Math.sin(side) * 1.35, at.y + (o.camUp ?? 0.1), at.z + Math.cos(side) * 1.35);
         } else if (item.look === "neck") {
           p.bones.neck.getWorldPosition(at); at.y -= 0.04;
           from.set(at.x + 0.45, at.y + 0.3, at.z + 0.75);

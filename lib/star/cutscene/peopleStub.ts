@@ -88,9 +88,10 @@ export function createStubPeople(init: CutscenePeopleInit): CutscenePeople {
       const L = spec.look.people ?? null;
       // a woman (job U; casting.ts castAll gave her a women.ts look): her own body file, hair, face and clothes on
       // the same skeleton and clips as the men (lib/star/people/women3d.ts)
-      if (L && "woman" in L) {
+      // a kid (casting.ts castAll: a boy's or a teen lad's look, people/kids.ts) the same way, on his own body
+      if (L && ("woman" in L || "kid" in L)) {
         const W3 = await import("../people/women3d");
-        const w = await W3.makeWoman3d(T, init.SkeletonUtils, loader, a, L as import("../people/women").WomanLookResult, { outline: spec.outline, castShadow: spec.castShadow, outlineNear: 2.5, detail: spec.look.detail ?? 1 });
+        const w = await W3.makeOwnBody3d(T, init.SkeletonUtils, loader, a, L as import("../people/women3d").OwnLook, { outline: spec.outline, castShadow: spec.castShadow, outlineNear: 2.5, detail: spec.look.detail ?? 1 });
         if (fb) addClips(T, w.person, fb);
         if (cs) addClips(T, w.person, cs);
         for (const act of Object.values(w.person.actions)) { act.enabled = true; act.play(); act.setEffectiveWeight(0); }

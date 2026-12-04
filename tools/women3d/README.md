@@ -83,6 +83,14 @@ own body after each pose, as `lib/star/people/women3d.ts` does): idle clear / 0.
 0.8 / 1.7, sit_idle 2.8 / 7.6 / 1.8, hug 6.9 / 11.5 / 4.6 (w1 / w2 / w3). Full table:
 `docs/plans/WOMEN_REBUILD.md`, "v2: made like the men".
 
+**Arm fix (3 Dec 2026).** Each own body (w1, w2, w3, k1, k2) now has its own arm turns per clip, baked once
+at build time into `lib/star/people/armFixData.json` and laid on the clip when it loads
+(`lib/star/people/armFix.ts`; nothing pushes the arms each frame for this). Bake:
+`npx tsx tools/motionref/arm_clearance.mts <body.glb> --clips=<list> --bakefps=20 --bake=<out.json>`
+(with `--clips`, it merges into the file). Check with `--live`; `--nofix` measures the clip without it.
+`?armfix=0` on `/star-people-women-dev?shot=pose` shows the before picture. A clip whose fix measured worse
+is left out of the file. Numbers: `docs/plans/WOMEN_REBUILD.md`, "Arm fix and kids".
+
 ## Credits
 
 v2 bodies: invented women drawn by Higgsfield (gpt_image_2_5) and made 3D by Meshy v7 through Higgsfield, on the team's own skeleton; MakeHuman (CC0) only for the fit's reference. C (before v2): no outside assets, the team's own Style A body re-shaped; the hair is modelled by code

@@ -15,7 +15,8 @@ import type * as THREE from "three";
 import { loadPeople3d, makePerson3d, dressPerson3d, poseClips, turnBoneInBody, type Person3D } from "../../lib/star/people3d";
 import { TOON_ALL_HEADS, type ToonHead } from "../../lib/star/style3d/toon/bodies";
 import { loadWoman3d, womanAnims } from "../../lib/star/people/women3d";
-import type { WomanBody } from "../../lib/star/people/women";
+import type { OwnBody } from "../../lib/star/people/women3d";
+import { kidHairFile, type KidHair } from "../../lib/star/people/kids";
 import { accessoryLook } from "../../lib/star/wearables";
 import { wearAccessories } from "../../lib/star/style3d/toon/accessories";
 import { uncoverHead } from "../../lib/star/style3d/fit/cover";
@@ -26,17 +27,18 @@ import { WOMAN_HAIR_INFO, womanHairFile, type WomanHair } from "../../lib/star/p
 
 type Three = typeof THREE;
 
-export interface BenchHead { id: string; label: string; head?: ToonHead; woman?: WomanBody }
+/** `woman`: a body with its own file (the women w1-w3, the kids k1-k2: people/women3d.ts OwnBody). */
+export interface BenchHead { id: string; label: string; head?: ToonHead; woman?: OwnBody }
 export const BENCH_HEADS: BenchHead[] = [
   ...TOON_ALL_HEADS.map((h) => ({ id: h, label: `${h} ${({ h1: "Curls", h2: "Quiff", h3: "Buzz & beard", h4: "Bun", h5: "Fringe", h6: "Crop & beard", m1: "Grey & stubble", m2: "Fade & beard", h7: "Broad jaw", h8: "Long face", h9: "Round face", m3: "Older, lined" } as Record<string, string>)[h] ?? ""}`, head: h })),
-  ...(["w1", "w2", "w3"] as WomanBody[]).map((w) => ({ id: w, label: `${w} ${({ w1: "Woman", w2: "Woman, older", w3: "Girl" } as Record<string, string>)[w]}`, woman: w })),
+  ...(["w1", "w2", "w3", "k1", "k2"] as OwnBody[]).map((w) => ({ id: w, label: `${w} ${({ w1: "Woman", w2: "Woman, older", w3: "Girl", k1: "Boy", k2: "Teen lad" } as Record<string, string>)[w]}`, woman: w })),
 ];
 
 /**
  * The separate hair file each bench head wears (v2: a covering item must hide or press it): long, tall and big
  * styles on purpose. The other men's hair is part of their body mesh.
  */
-export const BENCH_HAIR: Record<string, ToonHair | WomanHair> = { h3: "manBun", h7: "afro", h8: "locsLong", h9: "highTop", m2: "mullet", m3: "slickBack", w1: "highPony", w2: "afro", w3: "longTied" };
+export const BENCH_HAIR: Record<string, ToonHair | WomanHair> = { h3: "manBun", h7: "afro", h8: "locsLong", h9: "highTop", m2: "mullet", m3: "slickBack", w1: "highPony", w2: "afro", w3: "longTied", k1: "highTop", k2: "afro" };
 /** Another hair for some heads, for one run: "w1:longLoose,w2:pixie" (BENCH_HAIR=… on the sheet, --hair=… on the test). */
 export function setBenchHair(spec?: string | null) {
   for (const kv of (spec ?? "").split(",").filter(Boolean)) { const [h, hair] = kv.split(":"); if (h && hair) BENCH_HAIR[h] = hair as ToonHair | WomanHair; }
@@ -46,6 +48,7 @@ export function setBenchHair(spec?: string | null) {
 export async function benchHair(T: Three, loader: any, p: Person3D, h: BenchHead) {
   const hair = BENCH_HAIR[h.id];
   if (!hair) return null;
+  if (h.woman === "k1" || h.woman === "k2") return addToonHair(T, p, await loader.loadAsync(kidHairFile(hair as KidHair, h.woman)), hair as ToonHair, { outline: 0 });
   if (h.woman) return addToonHair(T, p, await loader.loadAsync(womanHairFile(hair as WomanHair, h.woman)), WOMAN_HAIR_INFO[hair as WomanHair].like, { outline: 0 });
   if (!h.head || !toonHairFits(h.head)) return null;
   return addToonHair(T, p, await loader.loadAsync(toonHairFile(hair as ToonHair, h.head)), hair as ToonHair, { outline: 0 });

@@ -130,11 +130,12 @@ export interface Foot {
 const wrap = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 const yawTo = (ax: number, az: number, bx: number, bz: number) => Math.atan2(bx - ax, bz - az);
 
-/** How many people the tier may have: the moment's cast, and pedestrians. */
-export const FOOT_PEOPLE: Record<Quality3d, { cast: number; peds: number; far: number; cloth: boolean }> = {
-  low: { cast: 2, peds: 0, far: 9, cloth: false },
-  medium: { cast: 3, peds: 4, far: 11, cloth: true },
-  high: { cast: 3, peds: 6, far: 22, cloth: true },
+/** How many people the tier may have: the moment's cast (grown-ups, and kids on their own young bodies:
+ *  lib/star/people/kids.ts), and pedestrians. */
+export const FOOT_PEOPLE: Record<Quality3d, { cast: number; kids: number; peds: number; far: number; cloth: boolean }> = {
+  low: { cast: 2, kids: 2, peds: 0, far: 9, cloth: false },
+  medium: { cast: 3, kids: 3, peds: 4, far: 11, cloth: true },
+  high: { cast: 3, kids: 3, peds: 6, far: 22, cloth: true },
 };
 
 export function buildFoot(o: FootOpts): Foot {
@@ -258,7 +259,8 @@ export function buildFoot(o: FootOpts): Foot {
 
   // ── the people (loaded after the drive is up) ──
   type NpcT = import("../world3d/npc").Npc;
-  let cast: NpcT[] = [], peds: { n: NpcT; line: XZ[]; wait: number; fwd: boolean }[] = [];
+  // cast: every moment person, grown-ups then kids; kidCast: the kids among them (a moment's `kids` come first)
+  let cast: NpcT[] = [], kidCast: NpcT[] = [], kidRigs: { n: NpcT; update(dt: number): void }[] = [], peds: { n: NpcT; line: XZ[]; wait: number; fwd: boolean }[] = [];
   let npcWorld: any = null, farB: any = null;
   let kidBike: BikeRig | null = null;
   const bases = new Map<NpcT, BasePose>();
@@ -342,7 +344,29 @@ export function buildFoot(o: FootOpts): Foot {
     for (const n of all) cullSkinned(T, n.root);
     try { const { farBodies } = await import("../world3d/farBodies"); farB = farBodies(T, all.map((n) => ({ root: n.root, where: () => [n.x, n.z] as [number, number] })), { far: budget.far, cellOfHeight: o.tier === "low" ? 22 : o.tier === "medium" ? 32 : 46 }); } catch { farB = null; }
     npcWorld = { grid: buildGrid(0, 1, 0, 1, 1, () => true), book: new SlotBook(), bodies };
-    cast = all.slice(0, budget.cast);
+    // the kids: a seeded mix of a boy, a teen lad and a girl (people/kids.ts castKids), each on their own body
+    // with their own hair and drawn face (people/women3d.ts, the women's own-body path), the same clips
+    try {
+      const K = await import("../people/kids");
+      const W3 = await import("../people/women3d");
+      const FI = await import("../style3d/toon/faceIdApply");
+      const kl = K.castKids(Array.from({ length: budget.kids }, (_, i) => `street-kid-${o.seed}-${i}`), { club: o.club || "Arsenal" });
+      for (let i = 0; i < kl.length; i++) {
+        const w = await W3.makeOwnBody3d(T, SK, o.loader, animG, kl[i], { outline: 0, castShadow: false, detail: FI.FACE_DETAIL[o.tier] });
+        if (disposed) return;
+        const p = w.person;
+        P3.relaxHands(T, p);
+        FA.addClips(T, p, footG);
+        const n = new Npc(T, p, { id: `street-kid-${i}`, loco: locoFor(p) });
+        n.update(0, { grid: buildGrid(0, 1, 0, 1, 1, () => true), book: new SlotBook(), bodies: () => [] } as any);
+        bases.set(n, captureBase(T, p));
+        p.root.visible = false; n.state = "hidden" as any;
+        group.add(p.root);
+        cullSkinned(T, n.root);
+        kidCast.push(n); kidRigs.push({ n, update: (dt) => w.update(dt) });
+      }
+    } catch (e) { console.warn("drive: the street's kids could not load; grown-ups stand in", e); kidCast = []; kidRigs = []; }
+    cast = [...all.slice(0, budget.cast), ...kidCast];
     // pedestrians: up and down your street's pavements
     const lines = o.pavements.filter((l) => l.length >= 4);
     all.slice(budget.cast).forEach((n, i) => {
@@ -387,9 +411,11 @@ export function buildFoot(o: FootOpts): Foot {
   const spawn = (id: MomentId, site: MomentSite | null): boolean => {
     const def = momentById(id);
     if (!def || !site || !cast.length) return false;
-    const n = Math.min(def.cast, cast.length);
+    const grown = cast.filter((p) => !kidCast.includes(p));
+    const k = Math.min(def.kids ?? 0, kidCast.length);
+    const n = Math.min(def.cast, k + grown.length);
     const ax = Math.sin(site.rh), az = Math.cos(site.rh);
-    const people = cast.slice(0, n);
+    const people = [...kidCast.slice(0, k), ...grown.slice(0, n - k)];
     people.forEach((p, i) => {
       const off = i === 0 ? 0 : i === 1 ? 1.15 : -1.2;
       let x = site.x + ax * off, z = site.z + az * off;
@@ -397,7 +423,7 @@ export function buildFoot(o: FootOpts): Foot {
       riding.delete(p); restoreBase(p.person, bases.get(p)!);
       p.show(true); p.stop(); p.place(x, z, site.yaw + (i ? (i === 1 ? -0.5 : 0.5) : 0)); p.lookAt = null;
     });
-    for (const p of cast.slice(n)) p.show(false);
+    for (const p of cast) if (!people.includes(p)) p.show(false);
     live = { def, site, stage: "waiting", t: 0, total: 0, people, main: people[0], picked: -1, play: "none", ok: null, count: 0, countdown: -1, tap: false, flash: 0, hold: 0, d: {}, result: "", effect: {}, things: [], waved: 0 };
     hideProps();
     if (def.bike) {
@@ -745,6 +771,7 @@ export function buildFoot(o: FootOpts): Foot {
       n.update(dt, npcWorld, seen && frameN % every === 0, dt * every);
     };
     for (const n of cast) run(n);
+    for (const k of kidRigs) if (k.n.root.visible) k.update(dt);
     for (const p of peds) {
       run(p.n);
       if (p.wait > 0 && !p.n.busy) { p.wait -= dt; if (p.wait <= 0) { p.fwd = !p.fwd; p.n.walkLine(p.fwd ? p.line.slice() : p.line.slice().reverse(), () => { p.wait = 2.5 + (p.n.x * 7 % 3 + 3) % 3; }, { free: true }); } }

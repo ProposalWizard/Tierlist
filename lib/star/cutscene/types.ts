@@ -84,6 +84,11 @@ export interface ActorLook {
    * and the people layer builds her on her own body. Set by the story side (lib/star/life/women.ts herCast).
    */
   female?: boolean;
+  /**
+   * A kid (3 Dec 2026): a boy, a teen lad or a girl, a seeded mix by id (lib/star/people/kids.ts kidKindFor),
+   * each on their own young body; casting.ts castAll casts them, the people layer builds them like a woman.
+   */
+  kid?: boolean;
   /** Her role in women.ts (her clothes and age range: "mum", "physio", "canteen", "reporter" …). */
   womanRole?: string;
   /** Her age (a pool person's own); unset: from her role's range. */
