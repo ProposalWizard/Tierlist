@@ -12,6 +12,8 @@ WK = C.WORKROOT + "/cut59"; os.makedirs(WK, exist_ok=True)
 TOTAL = 59.0; POP = float(os.environ.get("POP", "2.0"))   # Harry: "hold the discord a bit longer"
 SPEED = float(os.environ.get("SPEED", "1.25"))   # quote clips sped up (pitch rises with it, meme style)
 TL = {l["id"]: l for l in json.load(open(f"{C.OUTDIR}/vo/timing.json"))}
+SH = {x["id"]: x["s"] for x in json.load(open(f"{C.WORKROOT}/main_meta.json"))["shots"]}
+def at(i): return SH.get(i, TL[i]["s"] - P)   # cut ON the shot change, never a frame of the dropped shot (Harry: Bruno cut too harsh)
 P = 0.08   # cut just before a line starts
 DROP = ["writes", "again", ("apart", "perfect")]   # "Pochettino writes something down", "Then beats him again", the cones-wider bit
 SPARE = ["react", "asked"]   # dropped in this order only if the clips push it past 59 s
@@ -21,7 +23,7 @@ def ranges():
     for d in sorted(DROP, key=lambda d: ids.index(d if isinstance(d, str) else d[0])):
         a, b = (d, d) if isinstance(d, str) else d
         nxt = ids[ids.index(b) + 1]
-        out.append((t, TL[a]["s"] - P)); t = TL[nxt]["s"] - P
+        out.append((t, at(a) - 0.01)); t = max(at(nxt) + 0.01, TL[nxt]["words"][0]["s"] - 0.04)   # also past the old caption
     out.append((t, min(TL["coventry"]["e"] + 0.25, TL["follow"]["s"] - 0.2)))   # the end card starts at follow - 0.15
     return out
 
@@ -69,6 +71,7 @@ def main(clips):
         if s[0] == "cut":
             run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{s[1]:.3f}", "-to", f"{s[2]:.3f}", "-i", SRC,
                  "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p", "-r", "30",
+                 "-af", f"afade=in:d=0.03,afade=out:st={max(0, s[2] - s[1] - 0.04):.3f}:d=0.04",
                  "-c:a", "aac", "-ar", "44100", "-ac", "2", out]); total += s[2] - s[1]
         else:
             b = holds[s[1]]; png = f"{WK}/hold{s[1]}.jpg"; meme.hold_frame(b, png)
