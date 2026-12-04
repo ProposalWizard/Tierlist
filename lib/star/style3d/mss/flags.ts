@@ -27,9 +27,13 @@ export interface MssFlags {
   pressSlow: boolean;
   /** The aim camera turns left and right only, never up and down (as in Mini Soccer Star). */
   yawOnly: boolean;
+  /** Power as a number and a dotted fan at the aim. */
+  aimHud: boolean;
+  /** Rain or snow in the 3D pitch. */
+  weather: "clear" | "rain" | "snow";
 }
 
-export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false, yawOnly: false };
+export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false, yawOnly: false, aimHud: false, weather: "clear" };
 
 let flags: MssFlags = { ...MSS_OFF };
 
@@ -42,7 +46,7 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 }
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
-export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.yawOnly;
+export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.yawOnly || flags.aimHud || flags.weather !== "clear";
 
 /**
  * The kick screen's ball is a real 3D model (set by ContactBall while it hides its own picture).

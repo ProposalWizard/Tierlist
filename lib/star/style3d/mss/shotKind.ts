@@ -7,7 +7,9 @@
  */
 export interface PathPoint { x: number; y: number; z: number; t: number }
 
-export type ShotWord = "Curve Goal!" | "Screamer!" | "Lob!" | "Tap-in!" | "GOAL!";
+export type ShotWord = "Curve Goal!" | "Screamer!" | "Lob!" | "Tap-in!" | "GOAL!" | "Header!" | "Volley!" | "Unbelievable!" | "Ruthless!" | "Clinical!" | "Perfect!";
+
+const PRAISE: ShotWord[] = ["Unbelievable!", "Ruthless!", "Clinical!", "Perfect!"];
 
 /** Biggest sideways bend (m) of the path away from the straight line start→end. */
 export function bendOf(path: PathPoint[]): number {
@@ -25,7 +27,9 @@ export function bendOf(path: PathPoint[]): number {
 }
 
 /** The word for a goal, from the ball's path in the last second or so before it. */
-export function shotWord(path: PathPoint[]): ShotWord {
+export function shotWord(path: PathPoint[], kind?: string): ShotWord {
+  if (kind === "header") return "Header!";
+  if (kind === "volley") return "Volley!";
   if (path.length < 2) return "GOAL!";
   const first = path[0], last = path[path.length - 1];
   const dist = Math.hypot(last.x - first.x, last.y - first.y);
@@ -34,5 +38,6 @@ export function shotWord(path: PathPoint[]): ShotWord {
   if (apex >= 2.6 && last.z < 2.4 && dist >= 4) return "Lob!";
   if (first.y >= 18) return "Screamer!";
   if (first.y <= 5) return "Tap-in!";
-  return "GOAL!";
+  // an ordinary goal gets a word of praise, the same one for the same shot (from where it was struck)
+  return PRAISE[Math.abs(Math.round(first.x * 7 + first.y * 13)) % PRAISE.length];
 }

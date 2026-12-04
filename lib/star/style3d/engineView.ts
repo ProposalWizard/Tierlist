@@ -29,6 +29,7 @@ import { mssAny, mssFlags, mssKickBall } from "./mss/flags";
 import { ShotCam } from "./mss/shotCam";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
+import { setMssHud } from "./mss/hud";
 import { createMssFx, type MssFx } from "./mss/fx";
 /** Your celebration on the spot turns back towards the middle of your half (y metres out from the goal line). */
 const HALF_W_CELEB = 30;
@@ -447,6 +448,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const mssFlight = new FlightShape();
   const mssHead = new THREE.Vector3();
   let mssAim: { from: { x: number; y: number }; to: { x: number; y: number } } | null = null;
+  let mssGoalPic = false;
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
@@ -1974,11 +1976,35 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
     tmpV.set(x - CX, 0, y).project(camera);
     return { X: (tmpV.x + 1) / 2 * W, Y: (1 - tmpV.y) / 2 * H };
   };
+  // Mini Soccer Star aim extras: the power as a number at the arrow's tip, and a dotted fan round the aim
+  let mssHudG: SVGGElement | null = null;
+  const mssAimHud = (f: EngineFrame, W: number, H: number) => {
+    const a = f.aim; if (!a) return;
+    if (!mssHudG) {
+      mssHudG = document.createElementNS(NS, "g") as SVGGElement;
+      mssHudG.innerHTML = '<line data-l1 stroke="#fde047" stroke-width="2.2" stroke-dasharray="3 6" stroke-linecap="round"/><line data-l2 stroke="#fde047" stroke-width="2.2" stroke-dasharray="3 6" stroke-linecap="round"/><text data-pct text-anchor="middle" font-weight="900" fill="#fef9c3" stroke="#78350f" stroke-width="3" paint-order="stroke" font-family="Impact, Arial Black, system-ui, sans-serif"></text>';
+      svg.appendChild(mssHudG);
+    }
+    mssHudG.style.display = "";
+    const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(a.to.x, a.to.y, W, H);
+    const ang = Math.atan2(p1.Y - p0.Y, p1.X - p0.X), len = Math.hypot(p1.X - p0.X, p1.Y - p0.Y) || 1;
+    const reach = len * 1.6, spread = 0.26 + 0.18 * (1 - Math.min(1, a.power));
+    const l1 = mssHudG.querySelector("[data-l1]") as SVGLineElement, l2 = mssHudG.querySelector("[data-l2]") as SVGLineElement, t = mssHudG.querySelector("[data-pct]") as SVGTextElement;
+    for (const [el, sg] of [[l1, -1], [l2, 1]] as const) {
+      el.setAttribute("x1", `${p0.X}`); el.setAttribute("y1", `${p0.Y}`);
+      el.setAttribute("x2", `${p0.X + Math.cos(ang + sg * spread) * reach}`); el.setAttribute("y2", `${p0.Y + Math.sin(ang + sg * spread) * reach}`);
+    }
+    t.setAttribute("x", `${p1.X + Math.cos(ang) * W * 0.07}`); t.setAttribute("y", `${p1.Y + Math.sin(ang) * W * 0.07}`);
+    t.setAttribute("font-size", `${Math.max(16, W * 0.058)}`);
+    t.textContent = `${Math.round(a.power * 100)}%`;
+  };
   const drawArrow = (f: EngineFrame) => {
     const a = f.aim;
     if (!a || f.phase === "contact") { svg.style.display = "none"; return; }
     svg.style.display = "";
     const { W, H } = f.cam;
+    if (mssFlags().aimHud) mssAimHud(f, W, H);
+    else if (mssHudG) mssHudG.style.display = "none";
     const p0 = toScreen(a.from.x, a.from.y, W, H), p1 = toScreen(a.to.x, a.to.y, W, H);
     const ang = Math.atan2(p1.Y - p0.Y, p1.X - p0.X);
     const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
@@ -2264,7 +2290,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if (f.ring) { ring.position.set(f.ring.x - CX, 0.02, f.ring.y); ring.scale.setScalar(figNow() * 0.8); }
       placeOrders(f);
       placeGoldTrail(f);
-      if (mssAny() && !mss) mss = createMssFx(THREE, root);
+      if (mssAny() && !mss) mss = createMssFx(THREE, root, camera);
       mss?.update(f, dt);
       cross.visible = !!f.landing;
       if (f.landing) { cross.position.set(f.landing.x - CX, 0.02, f.landing.y); cross.scale.setScalar(figNow() * 0.6); }
@@ -2296,6 +2322,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
       if ((f.phase === "contact" && !mssKick) || f.phase === "fpDribble") return; // the strike screen (or the dribble run, its own picture) covers the pitch (not the Mini Soccer Star kick screen, which is see-through)
       if (h) h.render(scene, camera, { beforeShadows: () => {}, afterShadows: leanAll });
       else { leanAll(); kit?.render(scene, camera); }
+      // Mini Soccer Star: tell the test page's overlay where we are; take a picture of the goal moment
+      if (mssAny()) {
+        setMssHud({ phase: f.phase, kind: f.kind, power: f.aim && f.phase === "aim" ? f.aim.power : 0 });
+        if (mss && mssFlags().goal && mss.goalAge() > 0.9 && !mssGoalPic) {
+          mssGoalPic = true;
+          try { setMssHud({ goalPic: canvas3d.toDataURL("image/jpeg", 0.85) }); } catch { /* a phone that will not hand the picture over */ }
+        } else if (!f.goalSide && mssGoalPic) { mssGoalPic = false; setMssHud({ goalPic: null }); }
+      }
     },
     setStyle(d) {
       const wasReal = !!def.real;
