@@ -1,0 +1,193 @@
+{
+ "garden": {
+  "draws": 103,
+  "tris": 83941,
+  "fps": 1,
+  "worstMs": 1643,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 11,
+  "px": 2
+ },
+ "garden-wide": {
+  "draws": 130,
+  "tris": 115969,
+  "fps": 1,
+  "worstMs": 1682,
+  "shadow": 0,
+  "skinned": 8,
+  "posts": 11,
+  "px": 2
+ },
+ "garden-levels": {
+  "draws": 100,
+  "tris": 54607,
+  "fps": 1,
+  "worstMs": 1670,
+  "shadow": 0,
+  "skinned": 2,
+  "posts": 11,
+  "px": 2
+ },
+ "house": {
+  "draws": 47,
+  "tris": 69200,
+  "fps": 2,
+  "worstMs": 884,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 11,
+  "px": 2
+ },
+ "house-wide": {
+  "draws": 53,
+  "tris": 69460,
+  "fps": 2,
+  "worstMs": 877,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 11,
+  "px": 2
+ },
+ "house-starter": {
+  "draws": 60,
+  "tris": 77120,
+  "fps": 2,
+  "worstMs": 698,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 11,
+  "px": 2
+ },
+ "street": {
+  "draws": 118,
+  "tris": 182097,
+  "fps": 2,
+  "worstMs": 1072,
+  "shadow": 14,
+  "skinned": 14,
+  "posts": 11,
+  "px": 1.2487179487179487
+ },
+ "street-wide": {
+  "draws": 147,
+  "tris": 221577,
+  "fps": 1,
+  "worstMs": 3291,
+  "shadow": 14,
+  "skinned": 18,
+  "posts": 11,
+  "px": 2
+ },
+ "barber": {
+  "draws": 44,
+  "tris": 123722,
+  "fps": 3,
+  "worstMs": 474,
+  "shadow": 0,
+  "skinned": 12,
+  "posts": 0,
+  "px": 2
+ },
+ "barber-room": {
+  "draws": 74,
+  "tris": 234172,
+  "fps": 4,
+  "worstMs": 300,
+  "shadow": 0,
+  "skinned": 24,
+  "posts": 0,
+  "px": 2
+ },
+ "drive": {
+  "draws": 79,
+  "tris": 169486,
+  "fps": 1,
+  "worstMs": 2723,
+  "shadow": 23,
+  "skinned": 12,
+  "posts": 0,
+  "px": 2
+ },
+ "drive-foot": {
+  "draws": 62,
+  "tris": 166832,
+  "fps": 1,
+  "worstMs": 1818,
+  "shadow": 21,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ },
+ "drive-moment": {
+  "draws": 67,
+  "tris": 139042,
+  "fps": 1,
+  "worstMs": 1536,
+  "shadow": 23,
+  "skinned": 0,
+  "posts": 0,
+  "px": 2
+ },
+ "drive-map": {
+  "draws": 41,
+  "tris": 6224,
+  "fps": 8,
+  "worstMs": 400,
+  "shadow": 0,
+  "skinned": 0,
+  "posts": 0,
+  "px": 2
+ },
+ "drive-town": {
+  "draws": 66,
+  "tris": 118550,
+  "fps": 2,
+  "worstMs": 717,
+  "shadow": 23,
+  "skinned": 0,
+  "posts": 0,
+  "px": 2
+ },
+ "compound-arrive": {
+  "draws": 55,
+  "tris": 80890,
+  "fps": 2,
+  "worstMs": 0,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 0,
+  "px": 2
+ },
+ "gym-bench": {
+  "draws": 62,
+  "tris": 171850,
+  "fps": 2,
+  "worstMs": 0,
+  "shadow": 0,
+  "skinned": 16,
+  "posts": 11,
+  "px": 2
+ },
+ "world-lounge": {
+  "draws": 42,
+  "tris": 33192,
+  "fps": 2,
+  "worstMs": 0,
+  "shadow": 0,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ },
+ "training3d": null,
+ "freeroam-bench": {
+  "draws": 71,
+  "tris": 168268,
+  "fps": 2,
+  "worstMs": 942,
+  "shadow": 12,
+  "skinned": 8,
+  "posts": 11,
+  "px": 2
+ }
+}
