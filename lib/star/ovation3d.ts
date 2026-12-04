@@ -171,6 +171,13 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
       if (w.axis === "x") b.position.set(off, h / 2, mid); else b.position.set(mid, h / 2, off);
     }
   }
+  // the upper tiers, back walls and roofs with their light strips all round (houseLook/stadiumNight.ts, 3D audit
+  // fix 6): the roof line closes the top of the picture, where a black sky was
+  {
+    const { stadiumNight } = await import("./houseLook/stadiumNight");
+    const top = 1.1 + 5 * 1.1, depth = 5 * 2.4 + 1.2;
+    await stadiumNight(T, scene, { mats, seat: opts.ours.shirt, sides: walls.map((w) => ({ axis: w.axis, at: w.at, sign: w.sign, from: w.from, to: w.to, top, depth })) });
+  }
   // Advertising boards in both sides' colours, just inside the stands.
   const boardA = new T.MeshBasicMaterial({ color: new T.Color(opts.ours.shirt), toneMapped: false });
   const boardB = new T.MeshBasicMaterial({ color: new T.Color(opts.rivals.trim), toneMapped: false });

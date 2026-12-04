@@ -449,6 +449,8 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
   frames.push({ at: plan.end - 1.4, look: [0, 2.0, 0], half: 3.4, up: 0.8 });
   frames.sort((a, b) => a.at - b.at);
   const vfov = () => camera.fov * Math.PI / 180;
+  /** Tall phones: the wide framings at this share of their width, and never under this half-width (m): ±1.6 m podiums + a shoulder. */
+  const TALL_FIT = 0.72, TALL_MIN_HALF = 2.0;
   // Hold each framing until the next one's time, easing into it over the last 1.3 s.
   const placeCam = (t: number) => {
     let i = 0;
@@ -460,7 +462,11 @@ export async function createNightScene(container: HTMLElement, opts: NightSceneO
     const lerp = (u: number, v: number) => u + (v - u) * k;
     const look = [lerp(a.look[0], b.look[0]), lerp(a.look[1], b.look[1]), lerp(a.look[2], b.look[2])];
     // A slow drift in while a framing holds.
-    const half = lerp(a.half, b.half) * (1 - 0.04 * Math.min(1, Math.max(0, t - a.at) / span));
+    let half = lerp(a.half, b.half) * (1 - 0.04 * Math.min(1, Math.max(0, t - a.at) / span));
+    // A tall phone: fitting the width alone left the three men an eighth of the screen high, the camera 12 m back
+    // behind the audience (3D audit, Dec 2026). The wide framings come in to TALL_FIT of their width, never
+    // tighter than the three podiums with a man's shoulder each side (TALL_MIN_HALF).
+    if (camera.aspect < 0.62 && half > TALL_MIN_HALF) half = Math.max(TALL_MIN_HALF, half * TALL_FIT);
     const up = lerp(a.up, b.up);
     const yaw = lerp(a.yaw ?? 0, b.yaw ?? 0);
     const hfov = 2 * Math.atan(Math.tan(vfov() / 2) * camera.aspect);
