@@ -1,4 +1,4 @@
-# The director: every shot of the troll video, as functions of time. Baked to keyframes, one per frame.
+# The director: every shot of v22 (Pochettino's cones), as functions of time. Baked to keyframes, one per frame.
 # Run: blender -b -P shots.py -- <cut> <timing.json> <out.blend>
 import bpy, math, json, sys, os
 from mathutils import Vector
@@ -65,408 +65,411 @@ def pose(kind, t, **k):
         if kk in k: P[kk] = k[kk]
     return P
 
-# ---------------------------------------------------------------- shots
-XI = ["gk", "dalot", "deligt", "maguire", "dorgu", "bruno", "casemiro", "mainoo", "amad", "mbeumo", "zirkzee"]
-FORM = {"gk": (-50, 0), "dalot": (-37, -20), "maguire": (-41, -7), "deligt": (-41, 7), "dorgu": (-37, 20),
-        "casemiro": (-28, 0), "mainoo": (-24, -10), "bruno": (-20, 9), "mbeumo": (-8, -19), "amad": (-8, 19), "zirkzee": (-6, 0)}
+def pose2(kind, t, **k):
+    """Extra poses for v22: write (clipboard), carry (one cone), hug (stack of cones), armsout (furious), hit."""
+    if kind == "write":
+        P = pose("stand", t); w = math.sin(t * 11)
+        P.update(aLx=1.05, aLy=-1.25, aRx=1.15 + 0.06 * w, aRy=0.95 + 0.08 * math.sin(t * 7), hx=0.38, hz=0.1)
+        return P
+    if kind in ("carry", "hug"):
+        P = pose("walk", t, ph=k.get("ph", 0), rate=k.get("rate", 1.0)) if k.get("walking") else pose("stand", t)
+        a = 1.0 if kind == "carry" else 0.85
+        P.update(aLx=a, aLy=-0.62, aRx=a, aRy=0.62)
+        return P
+    if kind == "armsout":
+        P = pose("stand", t); w = math.sin(t * 6 + k.get("ph", 0))
+        P.update(aLx=0.5 + 0.2 * w, aLy=1.25, aRx=0.5 + 0.2 * w, aRy=-1.25, hx=-0.1, tilt=-0.05)
+        return P
+    return pose(kind, t, **k)
 
 def face_to(a, b): return math.atan2(b[1] - a[1], b[0] - a[0])
 def head_to(pos, facing, tgt):
     d = math.atan2(tgt[1] - pos[1], tgt[0] - pos[0]) - facing
     d = (d + math.pi) % (2 * math.pi) - math.pi
     return clamp(d, -1.3, 1.3)
-
-def S_walkout(t, dur, cam_kind):
-    A = {}
-    # United line out of the home tunnel at x=-6 (players walk -y); the AWAY line beside them is empty
-    order = ["ref1", "bruno", "gk", "zirkzee", "maguire", "deligt", "casemiro", "dorgu", "mainoo", "dalot", "amad", "mbeumo"]
-    for i, pid in enumerate(order):
-        x = -6.0 if pid == "ref1" else -7.3
-        if pid == "ref1": y0 = 39.2
-        else: y0 = 39.6 + (i - 1) * 1.25
-        y = y0 - 1.15 * (t + 3.2)
-        A[pid] = dict(pos=(x, y), face=-math.pi / 2, pose=pose("walk", t, ph=i * 0.7))
-    A["ref2"] = dict(pos=(-4.7, 39.4 - 1.15 * (t + 3.2)), face=-math.pi / 2, pose=pose("walk", t, ph=2.0))
-    A["ref3"] = dict(pos=(-3.6, 40.4 - 1.15 * (t + 3.2)), face=-math.pi / 2, pose=pose("walk", t, ph=3.0))
-    ref = A["ref1"]["pos"]
-    ball = (ref[0] + 0.32, ref[1] + 0.15, 1.05)  # under the referee's arm
-    A["ref1"]["pose"]["aRx"] = 0.35; A["ref1"]["pose"]["aRy"] = -0.35
-    if cam_kind == 0:
-        cam = ((-6.6, 30.0 - 0.45 * t, 1.5), (-6.6, 37.0, 1.45), 22)
-    else:
-        cam = ((-2.0 + 0.3 * t, 31.0, 1.3), (-7.5, 35.0, 1.3), 24)
-    return A, ball, cam
-
-def S_static_cam(c0, c1, l0, l1, lens):
-    def f(t, dur):
-        u = t / max(dur, 0.01)
-        return {}, None, (V3(c0, c1, u), V3(l0, l1, u), lens)
-    return f
-
-def S_eleven(t, dur):
-    A = {}
-    order = ["bruno", "maguire", "deligt", "dalot", "dorgu", "gk", "casemiro", "mainoo", "amad", "mbeumo", "zirkzee"]
-    for i, pid in enumerate(order):
-        side = 1 if i % 2 == 0 else -1; r = i // 2
-        x = -24.5 - r * 2.3; y = side * (1.3 + r * 0.55)
-        A[pid] = dict(pos=(x, y), face=0.0, pose=pose("stand", t + i))
-    u = t / dur
-    cam = (V3((-17.5, -0.6, 2.7), (-19.0, -0.4, 2.5), u), (-33, 0, 0.4), 17)
-    return A, None, cam
-
-def S_scoreboard(after):
-    def f(t, dur):
-        u = t / dur
-        c = V3((-45.3, 10.5, 11.0), (-46.3, 11.0, 11.6), u)
-        return {}, None, (c, (-57.5, 17.0, 16.0), 19)
-    return f
-
-def S_maguire_wait(t, dur):
-    p = (-38, -6)
-    A = {"maguire": dict(pos=p, face=0.05, pose=pose("stand", t, hz=0.25 * math.sin(t * 0.8))),
-         "deligt": dict(pos=(-38, 8), face=0.0, pose=pose("stand", t + 1)),
-         "casemiro": dict(pos=(-24, 2), face=0.0, pose=pose("stand", t + 2)),
-         "mainoo": dict(pos=(-20, -9), face=0.0, pose=pose("stand", t + 3))}
-    ball = (-36.6, -5.3, 0.17)
-    cam = (V3((-41.6, -7.1, 2.0), (-41.2, -6.9, 2.0), t / dur), (-22, -4.5, 1.3), 30)
-    return A, ball, cam
-
-def S_bruno_alone(t, dur):
-    p = (-10, 4)
-    A = {"bruno": dict(pos=p, face=0.0, pose=pose("stand", t, hz=-0.35 + 0.25 * t))}
-    a = lerp(-0.35, 0.05, t / dur)
-    cam = ((p[0] - 3.4 * math.cos(a), p[1] - 3.4 * math.sin(a), 2.0), (p[0] + 30, p[1] + 2, 0.8), 30)
-    return A, None, cam
+def unit(v):
+    l = math.hypot(v[0], v[1]); return (v[0] / l, v[1] / l)
+def add(p, v, s=1.0): return (p[0] + v[0] * s, p[1] + v[1] * s)
+def body_to_world(pos, face, lx, ly):
+    return (pos[0] + lx * math.sin(face) + ly * math.cos(face), pos[1] - lx * math.cos(face) + ly * math.sin(face))
+def ST(pos, face, P): return dict(pos=pos, face=face, pose=P)
+def look(pid, pos, tgt, t, kind="stand", **k):
+    f = face_to(pos, tgt); return ST(pos, f, pose2(kind, t, **k))
 
 def roll(p0, p1, t, T, decel=True):
     u = clamp(t / T)
     u = 1 - (1 - u) ** 2 if decel else u
     return (lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u), 0.17)
 
-def S_playout(t, dur):
-    gk = (-50.3, -1.5); A = {"gk": dict(pos=gk, face=face_to(gk, (-44, -9)), pose=pose("stand", t, kick=0.9)),
-                             "maguire": dict(pos=(-43.5, -10.5), face=face_to((-43.5, -10.5), gk), pose=pose("stand", t))}
-    if t < 0.9: ball = (gk[0] + 0.45, gk[1] - 0.35, 0.17)
-    else: ball = roll((gk[0] + 0.45, gk[1] - 0.35), (-44.1, -9.9), t - 0.9, 2.0)
-    cam = (V3((-45.0, -5.2, 0.9), (-45.4, -5.0, 0.95), t / dur), V3((-50.0, -1.5, 1.0), (-47.5, -6, 0.8), ease(t / dur)), 28)
-    return A, ball, cam
+# ---------------------------------------------------------------- the set
+R_CONTACT = 0.33           # ball centre to cone axis when the ball rests against a cone
+def sg(i): return 1 if i % 2 == 0 else -1
+CN = [(20 + 2.6 * i, 2.4 * sg(i)) for i in range(10)]     # the zigzag
+CW = [(20 + 2.6 * i, 6.0 * sg(i)) for i in range(10)]     # after "further apart"
+GOAL_X = 9.5                                              # United's goal line (portable goal, net towards -x)
+KEEP = (10.3, 0.0)
+CH = (14.5, -7.5); CHF = face_to(CH, (30, 0))             # Pochettino's spot by the drill
+BIBS = [((24.5, -4.6), 0.4), ((35.0, 1.4), 1.1), ((13.0, -10.6), -0.3), ((40.6, -4.2), -0.6)]
 
-def S_cb_pass(t, dur):
-    mg = (-44, -9.5); dl = (-44.5, 8.5)
-    A = {"maguire": dict(pos=mg, face=face_to(mg, dl), pose=pose("stand", t, kick=0.5)),
-         "deligt": dict(pos=dl, face=face_to(dl, mg), pose=pose("stand", t)),
-         "gk": dict(pos=(-50.3, -0.5), face=0.0, pose=pose("gk_ready", t))}
-    if t < 0.5: ball = (mg[0] + 0.1, mg[1] + 0.45, 0.17)
-    else: ball = roll((mg[0] + 0.1, mg[1] + 0.45), (dl[0], dl[1] - 0.5), t - 0.5, 2.3)
-    cam = (V3((-46.2, -12.8, 2.0), (-45.8, -12.2, 2.0), t / dur), V3((-43.5, -4, 1.0), (-44, 4, 1.0), ease((t - 0.4) / 1.8)), 26)
-    return A, ball, cam
+# first pass (line 10): Maguire clips cone 0, ball dies 1.3 m off it
+MAG = (16.3, -0.6); B_START = (16.75, -0.25)
+_d = unit((CN[0][0] - B_START[0], CN[0][1] - B_START[1]))
+CC1 = add(CN[0], _d, -R_CONTACT)                          # where it clips the cone
+B0 = (CC1[0] + 0.2, CC1[1] - 1.25)                        # where it dies
+CC2 = add(CN[0], unit((B0[0] - CN[0][0], B0[1] - CN[0][1])), R_CONTACT)   # where it rests against the cone (line 13)
 
-def S_touch(t, dur):
-    gk = (-50.2, 0.8)
-    A = {"gk": dict(pos=gk, face=face_to(gk, (-44, 7)), pose=pose("stand", t, kick=1.15, hz=0.0))}
-    if t < 0.6: ball = roll((-46.5, 5.5), (gk[0] + 0.5, gk[1] + 0.5), t + 0.9, 1.5)
-    elif t < 1.15: ball = (gk[0] + 0.5, gk[1] + 0.5, 0.17)
-    else: ball = roll((gk[0] + 0.5, gk[1] + 0.5), (gk[0] + 0.9, gk[1] - 1.3), t - 1.15, 0.8)
-    cam = (V3((-46.0, -1.9, 1.25), (-46.4, -1.6, 1.2), t / dur), (-50.2, 0.6, 1.0), 34)
-    return A, ball, cam
+# keeper clears into cone 0 (wide), rebound rolls into United's goal
+KOUT = (12.6, -0.4); CASE = (15.6, -1.5)
+_k = unit((CW[0][0] - KOUT[0], CW[0][1] - KOUT[1]))
+RC = add(CW[0], _k, -0.28)                                # contact on the cone (ball is in the air, cone is thinner)
+B_END = (8.7, 1.25)                                       # rests in the net
 
-def S_pointing(t, dur):
-    A = {"maguire": dict(pos=(-44.2, -1.7), face=-1.75, pose=pose("point", t, arm="R", up=1.6, ph=0)),
-         "deligt": dict(pos=(-43.4, 1.8), face=1.6, pose=pose("point", t, arm="L", up=1.65, ph=1.3)),
-         "dalot": dict(pos=(-42.0, 0.1), face=2.2, pose=pose("point", t, arm="L", up=1.9, ph=2.1)),
-         "gk": dict(pos=(-49.8, 0.3), face=0.0, pose=pose("shrug", t)),
-         }
-    ball = (-49.1, 0.9, 0.17)
-    u = t / dur
-    cam = (V3((-35.2, -1.2, 1.9), (-36.6, -0.9, 1.8), u), (-43.6, 0.0, 1.25), 19)
-    return A, ball, cam
+def ball_final(T):
+    """The rebound off the cone to the line: one function of absolute time, shared by four shots."""
+    u = max(0.0, T - TR); L = math.hypot(B_END[0] - RC[0], B_END[1] - RC[1]); Tt = TT_ROLL
+    s = L * clamp(u / Tt) ** 0.8 if u < Tt else L
+    d = unit((B_END[0] - RC[0], B_END[1] - RC[1]))
+    if u < 0.12:   # coming off the cone at knee height, dropping to the grass
+        z = lerp(0.40, 0.17, u / 0.12)
+    else: z = 0.17
+    return (RC[0] + d[0] * s, RC[1] + d[1] * s, z)
 
-def S_dorgu_run(t, dur):
-    x = -32 + 7.2 * t; p = (x, 21.5)
-    A = {"dorgu": dict(pos=p, face=0.0, pose=pose("run", t))}
-    cam = ((x - 4.2, 20.6, 1.9), (x + 12, 22.5, 0.9), 30)
-    return A, None, cam
+def cones_at(T):
+    """Default cone placement by time (shots can override)."""
+    if T < SH["apart"]: return [(x, y, 0, 0, 0) for x, y in CN]
+    if T < SH["away"]: return [(x, y, 0, 0, 0) for x, y in CW]
+    return [(0, 0, -100, 0, 0)] * 10
 
-def S_dorgu_far(t, dur):
-    p = (10, 24)
-    A = {"dorgu": dict(pos=p, face=0.15, pose=pose("stand", t, hz=0.7 * math.sin(t * 2.2)))}
-    A["dorgu"]["pose"].update(dict(aLy=0.5, aRy=-0.5))
-    cam = ((3.5, 22.5, 2.4), (30, 27, 1.2), 30)
-    return A, None, cam
+# ---------------------------------------------------------------- shots (t = time in shot, d = shot length, T = absolute)
+def cam_behind(pos, face, back, side, z, ahead, lz, lens):
+    f = (math.cos(face), math.sin(face)); r = (math.sin(face), -math.cos(face))
+    c = (pos[0] - f[0] * back + r[0] * side, pos[1] - f[1] * back + r[1] * side, z)
+    return (c, (pos[0] + f[0] * ahead, pos[1] + f[1] * ahead, lz), lens)
 
-def S_zirk_back(t, dur):
-    x = -30 - 6.0 * t; p = (x, 1.5)
-    A = {"zirkzee": dict(pos=p, face=math.pi, pose=pose("jog", t))}
-    cam = (V3((-46.5, -0.5, 2.0), (-46.0, -0.3, 2.0), t / dur), (x, 1.5, 1.5), 40)
-    return A, None, cam
-
-def S_zirk_asked(t, dur):
-    z = (-49.0, 1.6); gk = (-51.0, -0.6)
-    A = {"zirkzee": dict(pos=z, face=0.3, pose=pose("stand", t)),
-         "gk": dict(pos=gk, face=face_to(gk, z), pose=pose("shrug", t) if t > 0.4 else pose("stand", t))}
-    cam = (V3((-43.6, -0.6, 1.7), (-44.0, -0.5, 1.7), t / dur), (-50.0, 0.6, 1.4), 24)
-    return A, None, cam
-
-def S_backpass(t, dur):
-    b0 = (-37.5, 2.2); gk = (-51.0, 0.0)
-    A = {"bruno": dict(pos=(-37.0, 2.6), face=math.pi + 0.1, pose=pose("stand", t, kick=0.35)),
-         "gk": dict(pos=gk, face=0.0, pose=pose("gk_ready", t)),
-         "zirkzee": dict(pos=(-48.5, 3.4), face=-0.4, pose=pose("stand", t))}
-    if t < 0.35: ball = (b0[0] - 0.3, b0[1], 0.17)
-    else: ball = roll((b0[0] - 0.3, b0[1]), (gk[0] + 0.7, gk[1] + 0.1), t - 0.35, 2.4)
-    bx = ball[0]
-    cam = ((max(bx + 2.6, -47.6), ball[1] + 0.7, 0.75), (-51.0, 0.0, 1.1), 30)
-    return A, ball, cam
-
-def S_clear(t, dur):
-    gk = (-50.6, 0.2); br = (-46.0, 0.6)
-    tk = 1.0; th = 1.22
-    A = {"gk": dict(pos=gk, face=0.05, pose=pose("stand", t, kick=tk)),
-         "bruno": dict(pos=br, face=math.pi, pose=pose("hit", t - th) if t > th else pose("stand", t)),
-         "zirkzee": dict(pos=(-48.0, 4.5), face=-1.6, pose=pose("stand", t, hz=-0.6))}
-    p0 = (gk[0] + 0.45, gk[1], 0.17)
-    if t < tk: ball = p0
-    elif t < th:
-        u = (t - tk) / (th - tk); ball = (lerp(p0[0], br[0] - 0.25, u), lerp(p0[1], br[1], u), lerp(0.17, 1.25, u) + 0.4 * math.sin(math.pi * u))
-    else:
-        u = t - th
-        x = br[0] - 0.25 - 2.2 * u; y = br[1] + 0.9 * u
-        z = 1.25 + 2.5 * u - 4.9 * u * u
-        if z < 0.17:   # bounce
-            u0 = 0.94; x = br[0] - 0.25 - 2.2 * u0 - 0.9 * (u - u0); y = br[1] + 0.9 * u0 + 0.3 * (u - u0)
-            z = 0.17 + max(0.0, 2.0 * (u - u0) - 4.9 * (u - u0) ** 2)
-        ball = (x, y, z)
-    cam = (V3((-48.0, -8.6, 1.6), (-48.3, -8.3, 1.6), t / dur), (-48.3, 0.8, 1.05), 19)
-    return A, ball, cam
-
-def bounce_ball(t, p0, v, h0=0.9):
-    # small decaying bounces
-    x = p0[0] + v[0] * (1 - math.exp(-t * 1.2)) / 1.2; y = p0[1] + v[1] * (1 - math.exp(-t * 1.2)) / 1.2
-    period = 0.55; n = int(t / period); u = (t - n * period) / period
-    amp = h0 * (0.45 ** n)
-    return (x, y, 0.17 + amp * 4 * u * (1 - u))
-
-def S_loose(t, dur):
-    gk = (-50.6, 0.2)
-    A = {"gk": dict(pos=gk, face=face_to(gk, (-49.0, 2.0)), pose=pose("stand", t, hz=0.2))}
-    ball = bounce_ball(t, (-49.6, 1.7), (0.25, 0.1), 0.6)
-    cam = (V3((-46.4, -2.0, 1.45), (-46.7, -1.8, 1.45), t / dur), (-49.9, 1.0, 1.0), 24)
-    return A, ball, cam
-
-def S_nobody_attacking(t, dur):
-    A = {"gk": dict(pos=(-50.6, 0.2), face=0.4, pose=pose("stand", t)),
-         "bruno": dict(pos=(-46.5, 1.0), face=math.pi - 0.3, pose=pose("stand", t)),
-         "zirkzee": dict(pos=(-48.2, 4.2), face=-1.9, pose=pose("stand", t)),
-         "maguire": dict(pos=(-46.8, -3.8), face=2.4, pose=pose("stand", t)),
-         "deligt": dict(pos=(-44.5, 6.0), face=-2.6, pose=pose("stand", t))}
-    ball = (-49.2, 1.9, 0.17)
-    cam = (V3((-34.0, -8.5, 2.6), (-35.2, -8.0, 2.5), t / dur), (-47.5, 1.5, 0.9), 30)
-    return A, ball, cam
-
-def S_panic(t, dur):
-    A = {"maguire": dict(pos=(-47.8 - 0.4 * t, -1.6), face=2.7, pose=pose("panic", t, ph=0)),
-         "deligt": dict(pos=(-47.2 - 0.3 * t, 4.0), face=-2.6, pose=pose("panic", t, ph=1.7)),
-         "zirkzee": dict(pos=(-46.6, 1.6), face=math.pi, pose=pose("hands_head", t)),
-         "gk": dict(pos=(-50.8, -0.6), face=0.5, pose=pose("panic", t, ph=0.8)),
-         "bruno": dict(pos=(-46.0, -0.8), face=2.9, pose=pose("panic", t, ph=2.4))}
-    ball = (-49.3, 1.4, 0.17)
-    sh = (0.04 * math.sin(t * 13), 0.03 * math.sin(t * 17 + 1), 0.03 * math.sin(t * 11))
-    c = (-42.6 + sh[0], 3.4 + sh[1], 1.8 + sh[2])
-    return A, ball, (c, (-48.6, 1.0, 1.1), 22)
-
-def S_clearance_hits(t, dur):
-    mg = (-49.3, -0.4); dl = (-47.6, 2.2); tk = 0.45; th = 0.62
-    A = {"maguire": dict(pos=mg, face=face_to(mg, dl), pose=pose("stand", t, kick=tk)),
-         "deligt": dict(pos=dl, face=face_to(dl, mg), pose=pose("hit", t - th) if t > th else pose("panic", t)),
-         "gk": dict(pos=(-51.0, -1.8), face=0.6, pose=pose("panic", t, ph=1))}
-    p0 = (mg[0] + 0.25, mg[1] + 0.4)
-    if t < tk: ball = (*p0, 0.17)
-    elif t < th:
-        u = (t - tk) / (th - tk); ball = (lerp(p0[0], dl[0] - 0.2, u), lerp(p0[1], dl[1] - 0.3, u), lerp(0.17, 0.55, u))
-    else:
-        u = t - th; ball = (dl[0] - 0.2 - 1.6 * u, dl[1] - 0.3 - 0.45 * u, max(0.17, 0.55 + 1.2 * u - 4.9 * u * u))
-    cam = (V3((-43.8, -3.6, 1.5), (-44.1, -3.3, 1.5), t / dur), (-48.4, 0.8, 0.9), 22)
-    return A, ball, cam
-
-def ball_final(t_abs, t0):
-    # the slow roll to the line: shared by the three last shots, continuous in time
-    u = t_abs - t0
-    x = -49.3 - 3.37 * (max(u, 0) / 4.9) ** 0.85
-    y = 1.2 - 0.25 * clamp(u / 5.2)
-    return (x, y, 0.17)
-
-def frozen(t, ballp):
-    out = {}
-    spots = {"gk": (-51.2, -2.6), "maguire": (-48.6, -2.6), "deligt": (-46.6, 3.6), "bruno": (-45.8, 0.2), "zirkzee": (-47.6, 4.8)}
-    for pid, p in spots.items():
-        f = face_to(p, ballp)
-        out[pid] = dict(pos=p, face=f, pose=pose("stand", t * 0.2))
-    return out
-
-def S_rolls(t, dur, t_abs, t0):
-    b = ball_final(t_abs, t0); A = frozen(t, b)
-    cam = (V3((-45.6, 1.9, 0.55), (-46.4, 1.7, 0.5), t / dur), (-52.6, 1.0, 0.75), 30)
-    return A, b, cam
-
-def S_watch(t, dur, t_abs, t0):
-    b = ball_final(t_abs, t0); A = frozen(t, b)
-    cam = (V3((-41.5, -8.5, 2.4), (-42.0, -8.2, 2.4), t / dur), (-48.6, 0.8, 0.8), 20)
-    return A, b, cam
-
-def S_getsthere(t, dur, t_abs, t0):
-    b = ball_final(t_abs, t0); A = frozen(t, b)
-    cam = ((-49.0, 1.0, 0.42), (-53.0, 0.95, 0.75), 30)
-    return A, b, cam
-
-
-def S_draw_save(t, dur, t_abs, t0):
-    b = ball_final(t_abs, t0); A = frozen(t, b)
-    th = 0.72
-    zp = (-52.45, 3.15)
-    if t < 0.45:
-        P = pose("run", t); zpos = (zp[0], zp[1] + 1.2 * (0.45 - t) / 0.45)
-    else:
-        k = clamp((t - 0.45) / (th - 0.45)); P = pose("stand", t)
-        P["tilt"] = 1.5 * k; P["lift"] = 0.22 * k; P["aLx"] = 2.8 * k; P["aRx"] = 2.8 * k; P["hx"] = -0.5 * k
-        zpos = zp
-    A["zirkzee"] = dict(pos=zpos, face=-math.pi / 2, pose=P)
-    if t > th:
-        hb = ball_final(t0 + (t_abs - t0) - (t - th), t0)
-        u = t - th; b = (hb[0] + 1.3 * (1 - math.exp(-u * 2.2)), hb[1] - 0.2 * u, 0.17 + max(0, 0.5 * u - 1.2 * u * u))
-    cam = ((-49.0, 1.2, 0.45), (-53.0, 1.6, 0.7), 26)
-    return A, b, cam
-
-def S_win_stop(t, dur, t_abs, t0):
-    b = ball_final(t_abs, t0)
-    x = max(b[0], -52.52)
-    if b[0] < -52.0: x = -52.0 - 0.52 * (1 - math.exp(-(b[0] + 52.0) / -0.4 * 1.0)) if False else max(b[0], -52.52)
-    b = (x, b[1], 0.17); A = frozen(t, b)
-    cam = ((-49.0, 1.0, 0.42), (-53.0, 0.95, 0.75), 30)
-    return A, b, cam
-
-def S_win_lump(t, dur):
-    br = (-53.1, 0.9); tk = 0.7
-    A = {"bruno": dict(pos=(lerp(-50.5, br[0], clamp(t / 0.55)), lerp(2.5, br[1], clamp(t / 0.55))), face=0.0,
-                       pose=pose("jog", t, kick=tk) if t < 0.55 else pose("stand", t, kick=tk))}
-    A.update({k: v for k, v in frozen(t, (-52.52, 0.95)).items() if k not in ("bruno", "zirkzee", "deligt")})
-    if t < tk: b = (-52.52, 0.95, 0.17)
-    else:
-        u = t - tk; b = (-52.52 + 16 * u, 0.95, 0.17 + 7 * u - 4.9 * u * u)
-    cam = (V3((-48.6, 6.8, 1.3), (-48.9, 6.6, 1.5), t / dur), V3((-52.3, 0.9, 1.1), (-48.0, 0.6, 2.6), ease((t - tk) / 0.7)), 24)
-    return A, b, cam
-
-def S_win_net(t, dur):
-    T = 2.6
-    b = roll((44.0, 1.2), (53.3, 0.6), t, T)
-    cam = (V3((47.0, -1.6, 1.3), (47.6, -1.0, 1.3), t / dur), (52.6, 0.4, 1.0), 28)
-    return {}, b, cam
-
-def S_deeper(t, dur):
+def S_q(t, d, T):
     A = {}
-    for i, pid in enumerate(["bruno", "casemiro", "mainoo", "zirkzee", "maguire", "deligt"]):
-        y = -12 + i * 4.2; x = -31 - 1.6 * t - (i % 2) * 2
-        A[pid] = dict(pos=(x, y), face=0.0, pose=pose("back", t, ph=i))
-    cam = (V3((-30.0, -20.0, 1.8), (-32.5, -20.0, 1.8), t / dur), (-36.0, -3, 1.2), 26)
-    return A, None, cam
+    squad = ["maguire", "deligt", "dalot", "dorgu", "bruno", "casemiro", "mainoo", "amad", "mbeumo", "zirkzee"]
+    for i, pid in enumerate(squad):
+        x = 26.1 + (i % 5) * 2.6 + (i // 5) * 1.1; y = -10.6 - (i // 5) * 2.0 + 2.5 * (t + 0.3) - 0.4 * (i % 3)
+        A[pid] = ST((x, y), math.pi / 2, pose("jog", t, ph=i * 0.9))
+    return dict(A=A, cam=(V3((16.0, -1.4, 0.62), (16.9, -1.15, 0.62), t / d), (40, -3.5, 0.9), 20))
 
-def S_walkoff(t, dur):
+def S_seen(t, d, T):
+    A = {"coach": ST(CH, CHF, pose("stand", t, hz=0.12 * math.sin(t * 0.7)))}
+    c, l, lens = cam_behind(CH, CHF, lerp(3.4, 2.9, ease(t / d)), 0.1, 1.95, 12, 0.5, 30)
+    return dict(A=A, cam=(c, l, lens))
+
+def S_drill(t, d, T):
+    c = CN[0]
+    return dict(A={}, cam=(V3((18.55, 1.25, 0.48), (18.85, 1.5, 0.46), t / d), (c[0], c[1], 0.36), 36))
+
+def S_ten(t, d, T):
+    return dict(A={}, cam=(V3((15.6, -6.2, 1.0), (17.4, -5.6, 1.0), ease(t / d)), (34, 0.5, 0.25), 24))
+
+def S_press(t, d, T):
+    c = CN[3]
+    return dict(A={}, cam=((c[0] - 1.65, c[1] - 1.0, 0.42), (c[0], c[1], 0.38), 40))
+
+def S_mark(t, d, T):
+    c = CN[5]
+    return dict(A={}, cam=((c[0] + 1.8, c[1] + 1.25, 0.62), (c[0], c[1], 0.36), 38))
+
+def S_run(t, d, T):
+    c = CN[6]
+    gust = math.exp(-((t - 0.55) / 0.45) ** 2) * (0.55 + 0.15 * math.sin(t * 17))
+    return dict(A={}, cam=((33.7, 0.2, 0.75), (35.1, 1.7, 0.2), 30), bibflap={1: gust})
+
+LINEUP = ["bruno", "maguire", "deligt", "dalot", "dorgu", "gk", "casemiro", "mainoo", "amad", "mbeumo", "zirkzee"]
+def S_job(t, d, T):
     A = {}
-    order = ["bruno", "zirkzee", "dorgu", "maguire", "gk", "casemiro"]
-    for i, pid in enumerate(order):
-        p0 = (-13 + (i % 3) * 2.2 - i * 0.4, 28 + (i // 3) * -3.0 - i * 0.3)
-        tgt = (-6, 41)
-        d = Vector((tgt[0] - p0[0], tgt[1] - p0[1])).normalized()
-        p = (p0[0] + d.x * 1.0 * t, p0[1] + d.y * 1.0 * t)
-        A[pid] = dict(pos=p, face=math.atan2(d.y, d.x), pose=pose("walk", t, ph=i, sad=True, rate=0.8))
-    cam = (V3((-17.5, 21.0, 2.0), (-17.0, 22.0, 2.0), t / dur), (-8.5, 32.0, 1.6), 24)
-    return A, None, cam
+    for i, pid in enumerate(LINEUP):
+        side = 1 if i % 2 == 0 else -1; r = i // 2
+        A[pid] = ST((1.8 - r * 2.3, -16.0 + side * (1.3 + r * 0.55)), 0.0, pose("stand", t + i))
+    A["coach"] = ST((5.0, -17.2), math.pi, pose("stand", t, hz=0.1))
+    cam = (V3((11.2, -16.3, 2.3), (10.2, -16.3, 2.2), t / d), (-2.0, -16.2, 0.7), 24)
+    return dict(A=A, ball=(3.4, -16.4, 0.17), cam=cam)
 
-# The cut list: (first line id, shot fn). A shot runs from its first line's start until the next shot starts.
+def S_scoreit(t, d, T):
+    return dict(A={}, cam=(V3((40.4, -1.0, 0.55), (42.2, -0.8, 0.55), ease(t / d)), (52.5, 0, 1.0), 26))
+
+def bystanders(t, which=("deligt", "bruno", "gk")):
+    spots = {"deligt": (19.2, 4.8), "bruno": (14.4, 3.6), "gk": KEEP, "casemiro": (13.6, -3.5), "dorgu": (17.0, -4.6)}
+    return {p: look(p, spots[p], CN[0], t) for p in which}
+
+def S_first(t, d, T):
+    tk = 0.45; ta = 1.05
+    A = bystanders(t)
+    A["maguire"] = ST(MAG, face_to(MAG, CN[0]), pose("stand", t, kick=tk))
+    if t < tk: b = (*B_START, 0.17)
+    elif t < ta: b = roll(B_START, CC1, t - tk, ta - tk, decel=False)
+    else: b = roll(CC1, B0, t - ta, 0.55)
+    cam = (V3((13.8, -2.7, 2.1), (14.1, -2.45, 2.05), t / d), (19.4, 1.4, 0.35), 28)
+    return dict(A=A, ball=b, cam=cam)
+
+def S_writes(t, d, T):
+    A = {"coach": ST(CH, CHF, pose2("write", t))}
+    a = CHF + 0.6; c = (CH[0] + 3.0 * math.cos(a), CH[1] + 3.0 * math.sin(a), 2.0)
+    c2 = (CH[0] + 2.6 * math.cos(a), CH[1] + 2.6 * math.sin(a), 1.95)
+    return dict(A=A, cam=(V3(c, c2, t / d), (CH[0], CH[1], 1.15), 30))
+
+D0 = (23.0, 0.2)
+def cb_pos(t):
+    """Maguire and De Ligt run at the same ball and bump."""
+    dm = unit((B0[0] - MAG[0], B0[1] - MAG[1])); dd = unit((B0[0] - D0[0], B0[1] - D0[1]))
+    em = add(B0, dm, -0.43); ed = add(B0, dd, -0.43)
+    t0, t1 = 0.15, 1.1
+    u = clamp((t - t0) / (t1 - t0))
+    pm = (lerp(MAG[0], em[0], u), lerp(MAG[1], em[1], u)); pd = (lerp(D0[0], ed[0], u), lerp(D0[1], ed[1], u))
+    if t > t1:
+        k = 0.4 * (1 - math.exp(-(t - t1) * 8)); pm = add(pm, dm, -k); pd = add(pd, dd, -k)
+    return pm, pd, dm, dd, t1
+
+def S_twocb(t, d, T):
+    pm, pd, dm, dd, t1 = cb_pos(t)
+    A = {"maguire": ST(pm, math.atan2(dm[1], dm[0]), pose("run", t) if t < t1 else pose2("hit", t - t1)),
+         "deligt": ST(pd, math.atan2(dd[1], dd[0]), pose("run", t, ph=1.3) if t < t1 else pose2("hit", t - t1)),
+         "bruno": look("bruno", (14.4, 3.6), B0, t), "gk": look("gk", KEEP, B0, t)}
+    cam = (V3((19.6, -5.4, 1.5), (19.8, -5.0, 1.5), t / d), (20.0, 1.1, 0.75), 30)
+    return dict(A=A, ball=(*B0, 0.17), cam=cam)
+
+def S_wins(t, d, T):
+    pm, pd, dm, dd, t1 = cb_pos(9.0)
+    A = {"maguire": look("maguire", pm, CC2, t), "deligt": look("deligt", pd, CC2, t + 1)}
+    b = roll(B0, CC2, t - 0.15, 0.95)
+    return dict(A=A, ball=b, cam=((21.25, 3.35, 1.25), (19.95, 1.95, 0.2), 30))
+
+DOR_C = CN[4]; DOR_R = 1.0; DOR_W = 2 * math.pi / 1.05
+def dorgu_at(T):
+    th = -math.pi / 2 + DOR_W * (T - SH["beats"])
+    p = (DOR_C[0] + DOR_R * math.cos(th), DOR_C[1] + DOR_R * math.sin(th))
+    b = (DOR_C[0] + DOR_R * math.cos(th + 0.55), DOR_C[1] + DOR_R * math.sin(th + 0.55), 0.17)
+    return p, th + math.pi / 2, b
+
+def S_beats(t, d, T):
+    p, f, b = dorgu_at(T)
+    return dict(A={"dorgu": ST(p, f, pose("run", t))}, ball=b, cam=((27.4, -1.2, 1.65), (DOR_C[0], DOR_C[1], 0.6), 28))
+
+def S_again(t, d, T):
+    p, f, b = dorgu_at(T)
+    return dict(A={"dorgu": ST(p, f, pose("run", t))}, ball=b, cam=((33.7, 0.4, 1.25), (DOR_C[0], DOR_C[1], 0.6), 30))
+
+def S_why(t, d, T):
+    p, f, b = dorgu_at(SH["why"])
+    # he pulls up: ball rolls 0.5 m on and stops, he looks around
+    fb = unit((b[0] - p[0], b[1] - p[1])); bb = roll(b, add(b, fb, 0.5), t, 0.5)
+    P = pose("stand", t, hz=0.95 * math.sin(t * 1.9)); P.update(aLy=0.45, aRy=-0.45)
+    return dict(A={"dorgu": ST(p, f, P)}, ball=bb, cam=(V3((24.6, -3.6, 1.4), (25.0, -3.4, 1.4), t / d), (31.0, 2.6, 1.0), 24))
+
+BR = (36.95, -3.15)
+def S_bruno(t, d, T):
+    f = face_to(BR, CN[7])
+    P = pose("point", t, arm="R", up=1.55, ph=0) if t < 1.25 else pose2("armsout", t)
+    c = CN[7]; u = unit((c[0] - BR[0], c[1] - BR[1]))
+    cam = (V3((c[0] + u[0] * 1.9 + 0.3, c[1] + u[1] * 1.9 - 0.2, 0.62), (c[0] + u[0] * 1.6 + 0.3, c[1] + u[1] * 1.6 - 0.2, 0.62), t / d), (BR[0], BR[1], 1.25), 28)
+    return dict(A={"bruno": ST(BR, f, P)}, cam=cam)
+
+def S_react(t, d, T):
+    f = face_to(BR, CN[7])
+    P = pose2("armsout", t + 2) if (t % 1.6) < 0.9 else pose("point", t, arm="R", up=1.5)
+    c = CN[7]
+    return dict(A={"bruno": ST(BR, f, P)}, cam=((c[0] + 1.75, c[1] + 0.85, 0.5), (c[0] - 0.3, c[1] - 0.15, 0.75), 32))
+
+Z_END = (10.95, 1.45)
+def S_zirk(t, d, T):
+    z0 = (17.6, 1.7); u = clamp(t / 1.7)
+    p = (lerp(z0[0], Z_END[0], u), lerp(z0[1], Z_END[1], u))
+    P = pose("jog", t) if u < 1 else pose("stand", t)
+    A = {"zirkzee": ST(p, math.pi if u < 1 else face_to(Z_END, (20, 1)), P), "gk": ST(KEEP, 0.0, pose("gk_ready", t))}
+    return dict(A=A, cam=((12.6, -5.6, 1.6), (p[0], p[1], 1.2), 28))
+
+def S_asked(t, d, T):
+    A = {"zirkzee": ST(Z_END, face_to(Z_END, (20, 1)), pose("stand", t)),
+         "gk": ST(KEEP, face_to(KEEP, Z_END) if t > 0.35 else 0.0, pose("shrug", t) if t > 0.45 else pose("gk_ready", t))}
+    return dict(A=A, cam=(V3((14.6, 0.35, 1.5), (14.2, 0.4, 1.5), t / d), (10.6, 0.5, 1.25), 30))
+
+def S_apart(t, d, T):
+    u = clamp(t / 2.3)
+    c3 = (CN[3][0], lerp(CN[3][1], CW[3][1], u))
+    face = -math.pi / 2; cp = (c3[0], c3[1] + 0.45)
+    cones = [(x, y, 0, 0, 0) for x, y in CW[:3]] + [(c3[0], c3[1], 0.82, 0, 0)] + [(x, y, 0, 0, 0) for x, y in CN[4:]]
+    A = {"coach": ST(cp, face, pose2("carry", t, walking=u < 1, rate=0.9)),
+         "casemiro": look("casemiro", (17.0, -3.0), cp, t), "mbeumo": look("mbeumo", (21.4, -0.2), cp, t + 1)}
+    cam = (V3((31.8, -10.6, 1.8), (31.4, -10.1, 1.75), t / d), (27.6, -3.6, 0.8), 26)
+    return dict(A=A, cam=cam, cones=cones)
+
+PASSER = (21.4, -0.2); PDIR = unit((0.64, -0.77))
+def S_perfect(t, d, T):
+    tk = 0.3
+    A = {"mbeumo": ST(PASSER, math.atan2(PDIR[1], PDIR[0]), pose("stand", t, kick=tk)), "casemiro": look("casemiro", (17.0, -3.0), (27, -6), t),
+         "coach": look("coach", (27.8, -6.6), (24, -3), t)}
+    b0 = add(PASSER, PDIR, 0.45)
+    b = (*b0, 0.17) if t < tk else roll(b0, add(b0, PDIR, 13.0), t - tk, 1.45, decel=False)
+    return dict(A=A, ball=b, cam=((20.0, 1.7, 1.8), (27.5, -6.3, 0.3), 28))
+
+def S_tonobody(t, d, T):
+    b = roll((40.3, -29.2), (43.4, -37.6), t, 1.9)
+    return dict(A={}, ball=b, cam=((49.5, -28.0, 0.9), (b[0], b[1], 0.3), 22))
+
+def S_clear_hit(t, d, T):
+    R = S_clear(T - SH["clear"], 9.0, T); c = CW[0]
+    pp = (_k[1], -_k[0])
+    R["cam"] = ((c[0] + 2.8 * pp[0] - 0.9 * _k[0], c[1] + 2.8 * pp[1] - 0.9 * _k[1], 0.5), (c[0] - 0.7 * _k[0], c[1] - 0.7 * _k[1], 0.35), 24); return R
+
+def S_clear(t, d, T):
+    tp, ta, tk, th = 0.25, 1.0, 1.05, 1.45
+    A = {"casemiro": ST(CASE, face_to(CASE, KOUT), pose("stand", t, kick=tp)),
+         "gk": ST(KOUT, face_to(KOUT, CW[0]), pose("stand", t, kick=tk)),
+         "zirkzee": look("zirkzee", (10.2, 4.4), KOUT, t)}
+    bp0 = add(CASE, unit((KOUT[0] - CASE[0], KOUT[1] - CASE[1])), 0.45)
+    bk = add(KOUT, _k, 0.42)
+    if t < tp: b = (*bp0, 0.17)
+    elif t < ta: b = roll(bp0, bk, t - tp, ta - tp)
+    elif t < tk: b = (*bk, 0.17)
+    elif t < th:
+        u = (t - tk) / (th - tk); b = (lerp(bk[0], RC[0], u), lerp(bk[1], RC[1], u), 0.17 + 0.23 * u + 0.35 * math.sin(math.pi * u))
+    else: b = ball_final(T)
+    cones = None
+    if t > th:   # the cone takes it, rocks a fraction, settles
+        w = 0.09 * math.exp(-(t - th) * 6) * math.sin((t - th) * 30)
+        cones = cones_at(T); x, y, z, _, _ = cones[0]; cones[0] = (x, y, z, -_k[1] * w, _k[0] * w)
+    return dict(A=A, ball=b, cam=(V3((16.0, -12.5, 2.2), (16.0, -12.1, 2.15), t / d), (15.6, 0.5, 0.7), 20), cones=cones)
+
+def frozen(t, bp):
+    spots = {"gk": KOUT, "zirkzee": (10.2, 4.4), "casemiro": CASE, "maguire": (18.2, -2.6), "deligt": (20.8, 1.2),
+             "bruno": (22.4, -1.8), "dorgu": (17.0, 7.6), "coach": CH, "mbeumo": (23.6, 3.0)}
+    return {p: ST(q, face_to(q, bp), pose("stand", t * 0.2)) for p, q in spots.items()}
+
+def S_rolls(t, d, T):
+    b = ball_final(T); dv = unit((B_END[0] - RC[0], B_END[1] - RC[1]))
+    c = (b[0] - dv[0] * 1.7 + 0.15, b[1] - dv[1] * 1.7 - 0.25, 0.42)
+    return dict(A=frozen(t, b), ball=b, cam=(c, (9.0, 1.2, 0.7), 28))
+
+def S_watch(t, d, T):
+    b = ball_final(T)
+    return dict(A=frozen(t, b), ball=b, cam=(V3((21.0, -9.8, 2.6), (20.6, -9.4, 2.55), t / d), (14.0, 1.6, 0.6), 22))
+
+def S_gets(t, d, T):
+    b = ball_final(T)
+    return dict(A=frozen(t, b), ball=b, cam=((12.6, 2.0, 0.4), (8.4, 1.25, 0.62), 30))
+
+CHD = face_to(CH, B_END)
+def drop_clip(t, td=0.55):
+    """The clipboard leaves his left hand at td and lands flat."""
+    a = 0.1
+    lx, ly, lz = -0.335, 0.07 * math.cos(a) + 0.6 * math.sin(a), 1.44 - 0.6 * math.cos(a) + 0.07 * math.sin(a)
+    w = body_to_world(CH, CHD, lx, ly)
+    u = clamp((t - td) / 0.42)
+    z = lerp(lz, 0.02, u * u); rx = lerp(a, math.pi / 2 - 0.04, u * u)
+    return (w[0] + 0.12 * u * math.cos(CHD), w[1] + 0.12 * u * math.sin(CHD), z, rx, 0.0, CHD - math.pi / 2)
+
+def S_score(t, d, T):
+    td = 0.55
+    P = pose("stand", t * 0.3, hz=0.0); P.update(aLx=0.1, aLy=0.12, hx=0.05)
+    A = {"coach": ST(CH, CHD, P)}
+    a = CHD - 0.32; c = (CH[0] + 3.1 * math.cos(a), CH[1] + 3.1 * math.sin(a), 1.45)
+    return dict(A=A, cam=(V3(c, (c[0] - 0.4 * math.cos(a), c[1] - 0.4 * math.sin(a), 1.42), t / d), (CH[0], CH[1], 1.05), 30),
+                clip="hand" if t < td else "hidden", clipfree=drop_clip(t, td) if t >= td else None, ball=(*B_END, 0.17))
+
+def S_away(t, d, T):
+    f = 2.62; p0 = (24.5, -2.6); p = add(p0, (math.cos(f), math.sin(f)), 1.3 * t)
+    cones = []
+    for k in range(10):
+        w = body_to_world(p, f, 0.0, 0.46); cones.append((w[0], w[1], 0.52 + 0.085 * k, 0, 0))
+    A = {"coach": ST(p, f, pose2("hug", t, walking=True, rate=0.85)),
+         "bruno": look("bruno", (27.2, 1.4), p, t), "dorgu": look("dorgu", (30.6, 3.4), p, t + 1),
+         "maguire": look("maguire", (21.0, 3.6), p, t + 2), "zirkzee": look("zirkzee", (29.0, -4.2), p, t + 3)}
+    cam = ((21.6, -8.6, 1.25), (p[0] + 0.4, p[1], 1.15), 26)
+    return dict(A=A, cam=cam, cones=cones, clip="hidden", clipfree=drop_clip(9))
+
+def S_anyway(t, d, T):
+    spot = (41.5, 0.0); br = (40.95, 0.32); tk = 0.55
+    A = {"bruno": ST(br, face_to(br, (52.5, 1.5)), pose("stand", t, kick=tk)),
+         "zirkzee": look("zirkzee", (47.6, 1.0), spot, t), "casemiro": look("casemiro", (44.2, -6.0), spot, t + 1),
+         "maguire": look("maguire", (37.6, -4.4), spot, t + 2), "dorgu": look("dorgu", (45.4, 7.2), spot, t + 3)}
+    b = (*spot, 0.17) if t < tk else roll(spot, (54.6, 5.9), t - tk, 1.75)
+    return dict(A=A, ball=b, cam=(V3((36.6, -3.4, 1.6), (37.0, -3.2, 1.6), t / d), (48.0, 2.4, 0.6), 24))
+
+# ---------------------------------------------------------------- the cut list
 def shotlist():
-    L = [
-        ("q", lambda t, d: S_walkout(t, d, 0)),
-        ("q@1.9", lambda t, d: S_walkout(t + 1.9, d, 1)),
-        ("noshow", S_static_cam((6, 30.5, 1.6), (6, 32.6, 1.6), (6, 41, 2.6), (6, 41, 2.6), 26)),
-        ("nostriker", S_static_cam((-3.0, -4.0, 1.4), (-1.5, -4.0, 1.4), (25, 2, 0.6), (25, 2, 0.6), 24)),
-        ("nomid", S_static_cam((12, -8, 1.8), (13, -9.5, 1.8), (30, 30, 3.5), (34, 29, 3.5), 24)),
-        ("nokeeper", S_static_cam((47.6, -1.2, 1.25), (47.6, 1.0, 1.25), (52.5, -1.2, 1.25), (52.5, 1.0, 1.25), 30)),
-        ("nosub", S_static_cam((12.4, 35.2, 1.05), (13.4, 35.0, 1.05), (17.0, 39.0, 0.9), (18.0, 39.0, 0.9), 28)),
-        ("eleven", S_eleven),
-        ("concede", S_scoreboard(False)),
-        ("tenmin", S_maguire_wait),
-        ("nobody", S_bruno_alone),
-        ("playout", S_playout),
-        ("cb", S_cb_pass),
-        ("touch", S_touch),
-        ("point", S_pointing),
-        ("dorgu", S_dorgu_run),
-        ("why", S_dorgu_far),
-        ("zirk", S_zirk_back),
-        ("asked", S_zirk_asked),
-        ("backpass", S_backpass),
-        ("clear", S_clear),
-        ("loose", S_loose),
-        ("still", S_nobody_attacking),
-        ("panic", S_panic),
-        ("hits", S_clearance_hits),
-        ("rolls", "ROLLS"),
-        ("watch", "WATCH"),
-    ]
-    if CUT == "loss": L += [("getsthere", "GETS"), ("score", S_scoreboard(True))]
-    elif CUT == "draw": L += [("getsthere", "DRAWSAVE"), ("score", S_scoreboard(True))]
-    else: L += [("getsthere", "WINSTOP"), ("lump", S_win_lump), ("lump@1.75", S_win_net), ("score", S_scoreboard(True))]
-    L += [("deeper", S_deeper), ("defeat", S_walkoff)]
+    L = [("q", S_q), ("seen", S_seen), ("drill", S_drill), ("ten", S_ten), ("press", S_press), ("mark", S_mark), ("run", S_run),
+         ("job", S_job), ("score_it", S_scoreit), ("first", S_first), ("writes", S_writes), ("twocb", S_twocb), ("wins", S_wins),
+         ("beats", S_beats), ("again", S_again), ("why", S_why), ("bruno", S_bruno), ("react", S_react), ("zirk", S_zirk),
+         ("asked", S_asked), ("apart", S_apart), ("perfect", S_perfect), ("perfect@To", S_tonobody), ("clear", S_clear), ("clear@1.3", S_clear_hit),
+         ("rolls", S_rolls), ("watch", S_watch), ("gets", S_gets), ("score", S_score), ("away", S_away), ("anyway", S_anyway)]
     out = []
     for lid, fn in L:
         if "@" in lid:
-            a, off = lid.split("@"); start = TL[a]["s"] + float(off)
+            a, w = lid.split("@")
+            try: start = TL[a]["s"] - 0.12 + float(w)
+            except ValueError: start = next(x["s"] for x in TL[a]["words"] if x["w"].startswith(w)) - 0.1
         else:
             start = max(0.0, TL[lid]["s"] - 0.12) if lid != "q" else 0.0
         out.append([lid, start, fn])
-    end3d = TL["defeat"]["e"] + 0.25
+    end3d = TL["coventry"]["s"] - 0.12
     for i, s in enumerate(out):
         s.append(out[i + 1][1] if i + 1 < len(out) else end3d)
     return out, end3d
 
+SH = {}; TR = 0.0; TT_ROLL = 5.4
+
 def main():
-    actors, ball, cam = scene.build_all()
+    global TR, TT_ROLL
+    actors, ball, cam, cones, bibs = scene.build_all()
+    # a loose clipboard for the drop (same build as the one in his hand)
+    cf = bpy.data.objects.new("clipfree", None); bpy.context.collection.objects.link(cf); cf.rotation_mode = 'XYZ'
+    scene.box("clipfree_b", (0, 0, 0), (0.24, 0.02, 0.32), scene.mat("clipboard", (0.45, 0.28, 0.12)), parent=cf)
+    scene.box("clipfree_p", (0, 0.012, -0.02), (0.2, 0.006, 0.25), scene.mat("paper", (0.97, 0.97, 0.95)), parent=cf)
+    scene.box("clipfree_m", (0, 0.014, 0.13), (0.09, 0.012, 0.04), scene.mat("clipmetal", (0.75, 0.75, 0.78)), parent=cf)
+    for i, (b, h) in enumerate(bibs):
+        (x, y), r = BIBS[i]; b.location = (x, y, 0); b.rotation_euler = (0, 0, r)
     sc = bpy.context.scene
     shots, end3d = shotlist()
+    for s in shots: SH.setdefault(s[0], s[1])
+    TR = SH["clear"] + 1.45
+    # the ball must cross the line during "Nobody gets there": solve the roll length so it crosses 0.45 s into the line
+    L = math.hypot(B_END[0] - RC[0], B_END[1] - RC[1]); Lx = (RC[0] - (GOAL_X - 0.17)) / (RC[0] - B_END[0]) * L
+    t_cross = TL["gets"]["s"] + 0.45 - TR
+    TT_ROLL = t_cross / (Lx / L) ** (1 / 0.8)
     nF = int(round(end3d * FPS))
     sc.frame_start = 0; sc.frame_end = nF - 1; sc.render.fps = FPS
-    roll_t0 = dict((s[0], s[1]) for s in shots)["rolls"]
-    keys = {}  # (obj, path, idx) -> list of values per frame
+    keys = {}
     def put(o, path, idx, f, v): keys.setdefault((o.name, path, idx), [None] * nF)[f] = v
-    brot = [0.0, 0.0]; prev = None
-    goal_frame = None
-    meta = {"shots": [], "nframes": nF, "end3d": end3d}
-    for s in shots: meta["shots"].append(dict(id=s[0], s=s[1], e=s[3]))
+    brot = [0.0, 0.0]; prev = None; goal_frame = None
+    meta = {"shots": [dict(id=s[0], s=s[1], e=s[3]) for s in shots], "nframes": nF, "end3d": end3d}
     for f in range(nF):
         T = f / FPS
-        sh = next(s for s in shots if s[1] <= T < s[3]) if T < shots[-1][3] else shots[-1]
-        lid, t0, fn, t1 = sh; t = T - t0; dur = t1 - t0
-        if fn == "ROLLS": A, b, c = S_rolls(t, dur, T, roll_t0)
-        elif fn == "WATCH": A, b, c = S_watch(t, dur, T, roll_t0)
-        elif fn == "GETS": A, b, c = S_getsthere(t, dur, T, roll_t0)
-        elif fn == "DRAWSAVE": A, b, c = S_draw_save(t, dur, T, roll_t0)
-        elif fn == "WINSTOP": A, b, c = S_win_stop(t, dur, T, roll_t0)
-        else: A, b, c = fn(t, dur)
+        sh = next((s for s in shots if s[1] <= T < s[3]), shots[-1])
+        lid, t0, fn, t1 = sh
+        R = fn(T - t0, t1 - t0, T)
+        A = R["A"]; b = R.get("ball"); c = R["cam"]
         for pid, a in actors.items():
-            st = A.get(pid)
-            r = a["root"]
+            st = A.get(pid); r = a["root"]
             if st is None:
                 for i in range(3): put(r, "location", i, f, (0, 0, -100)[i])
                 continue
             P = st["pose"]
-            put(r, "location", 0, f, st["pos"][0]); put(r, "location", 1, f, st["pos"][1]); put(r, "location", 2, f, P["bob"])
+            put(r, "location", 0, f, st["pos"][0]); put(r, "location", 1, f, st["pos"][1])
+            put(r, "location", 2, f, P["bob"] + P.get("lift", 0.0))
             put(r, "rotation_euler", 0, f, 0.0); put(r, "rotation_euler", 1, f, 0.0)
             put(r, "rotation_euler", 2, f, st["face"] - math.pi / 2)
             put(a["body"], "rotation_euler", 0, f, -P["tilt"])
-            put(r, "location", 2, f, P["bob"] + P.get("lift", 0.0))
             put(a["legL"], "rotation_euler", 0, f, P["lL"]); put(a["legR"], "rotation_euler", 0, f, P["lR"])
             put(a["armL"], "rotation_euler", 0, f, P["aLx"]); put(a["armL"], "rotation_euler", 1, f, P["aLy"])
             put(a["armR"], "rotation_euler", 0, f, P["aRx"]); put(a["armR"], "rotation_euler", 1, f, P["aRy"])
             put(a["head"], "rotation_euler", 2, f, P["hz"]); put(a["head"], "rotation_euler", 0, f, P["hx"])
+        clip = R.get("clip", "hand" if T < SH["score"] else "hidden")
+        put(actors["coach"]["clip"], "location", 2, f, 0.0 if clip == "hand" else -100.0)
+        cfp = R.get("clipfree")
+        if cfp is None and T >= SH["score"] + 1.0: cfp = drop_clip(9)
+        if cfp is None: cfp = (0, 0, -100, 0, 0, 0)
+        for i in range(3): put(cf, "location", i, f, cfp[i]); put(cf, "rotation_euler", i, f, cfp[3 + i])
+        cs = R.get("cones") or cones_at(T)
+        for i, o in enumerate(cones):
+            x, y, z, rx, ry = cs[i]
+            put(o, "location", 0, f, x); put(o, "location", 1, f, y); put(o, "location", 2, f, z)
+            put(o, "rotation_euler", 0, f, rx); put(o, "rotation_euler", 1, f, ry)
+        fl = R.get("bibflap", {})
+        for i, (bo, h) in enumerate(bibs): put(h, "rotation_euler", 0, f, -fl.get(i, 0.0))
         if b is None:
             bp = (0, 0, -100); prev = None
         else:
@@ -474,8 +477,7 @@ def main():
             if prev is not None and abs(bp[0] - prev[0]) + abs(bp[1] - prev[1]) < 3:
                 brot[0] -= (bp[1] - prev[1]) / 0.17; brot[1] += (bp[0] - prev[0]) / 0.17
             prev = bp
-            if goal_frame is None and CUT == "loss" and lid == "getsthere" and bp[0] < -52.5 - 0.17: goal_frame = f
-            if goal_frame is None and CUT == "win" and bp[0] > 52.5 + 0.17: goal_frame = f
+            if goal_frame is None and lid == "gets" and bp[0] < GOAL_X - 0.17: goal_frame = f
         for i in range(3): put(ball, "location", i, f, bp[i])
         put(ball, "rotation_euler", 0, f, brot[0]); put(ball, "rotation_euler", 1, f, brot[1])
         cpos, clook, lens = c
@@ -484,26 +486,15 @@ def main():
         for i in range(4): put(cam, "rotation_quaternion", i, f, q[i])
         put(cam.data, "lens", -1, f, lens)
     meta["goal_frame"] = goal_frame
-    # scoreboard rows: only MAN UTD 0 until the reveal (loss/win: the goal; draw: the score line)
-    if goal_frame is None: goal_frame = int(TL["score"]["s"] * FPS)
-    gf = goal_frame
-    after = {"loss": {"sb_away", "sb_a1", "sb_h0"}, "draw": {"sb_away", "sb_a0", "sb_h0"}, "win": {"sb_away", "sb_a0", "sb_h1"}}[CUT]
-    for nm in ("sb_away", "sb_a0", "sb_a1", "sb_h0", "sb_h1"):
-        o = bpy.data.objects[nm]
-        for f, vis in ((0, nm == "sb_h0"), (gf - 1, nm == "sb_h0"), (gf, nm in after)):
-            o.hide_render = not vis; o.keyframe_insert("hide_render", frame=max(f, 0))
-    # write keys fast
     objs = {o.name: o for o in bpy.data.objects}
     for (name, path, idx), vals in keys.items():
         ob = objs.get(name) or bpy.data.cameras.get(name)
         if ob is None: continue
         if ob.animation_data is None: ob.animation_data_create()
         if ob.animation_data.action is None: ob.animation_data.action = bpy.data.actions.new(name + "_act")
-        act = ob.animation_data.action
-        fc = act.fcurves.new(path, index=max(idx, 0))
+        fc = ob.animation_data.action.fcurves.new(path, index=max(idx, 0))
         fc.keyframe_points.add(nF)
-        co = []
-        last = 0.0
+        co = []; last = 0.0
         for f, v in enumerate(vals):
             if v is None: v = last
             last = v; co += [float(f), float(v)]
@@ -513,7 +504,7 @@ def main():
     r = sc.render
     r.resolution_x = 1080; r.resolution_y = 1920; r.resolution_percentage = 50
     r.image_settings.file_format = 'JPEG'; r.image_settings.quality = 92
-    sc.eevee.taa_render_samples = 3; sc.eevee.use_gtao = True; sc.eevee.gtao_distance = 0.6; sc.eevee.use_soft_shadows = True; r.resolution_percentage = 50
+    sc.eevee.taa_render_samples = 3; sc.eevee.use_gtao = True; sc.eevee.gtao_distance = 0.6; sc.eevee.use_soft_shadows = True
     sun = bpy.data.lights["sun"]; sun.use_contact_shadow = True; sun.contact_shadow_distance = 0.3
     r.use_persistent_data = True
     json.dump(meta, open(os.path.splitext(OUT)[0] + "_meta.json", "w"), indent=1)

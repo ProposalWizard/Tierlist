@@ -30,11 +30,12 @@ for s in (-1,1):
         if abs(xx)<=52.5-16.5+0.01 or (s>0 and xx<36) or (s<0 and xx>-36): pts.append(P(xx,yy))
     if len(pts)>1: d.line(pts,fill=c,width=lw)
 im.save(T+"/pitch.png")
-# Ad boards: one tile, red, white words
-f=ImageFont.truetype(A+"Anton.ttf",88)
-ad=Image.new("RGB",(2048,128),(200,16,32)); d=ImageDraw.Draw(ad)
-txt="KNOWITBALL  •  FOOTBALL GAMES  •  KNOWITBALL.CO.UK  •  "
-d.text((10,8),txt,font=f,fill=(255,255,255)); ad.save(T+"/ads.png")
+# (no ad boards at the training ground)
+if False:
+    f=ImageFont.truetype(A+"Anton.ttf",88)
+    ad=Image.new("RGB",(2048,128),(200,16,32)); d=ImageDraw.Draw(ad)
+    txt="KNOWITBALL  •  FOOTBALL GAMES  •  KNOWITBALL.CO.UK  •  "
+    d.text((10,8),txt,font=f,fill=(255,255,255)); ad.save(T+"/ads.png")
 # Shirt backs: name + number, transparent
 F=ImageFont.truetype(A+"Anton.ttf",300); FN=ImageFont.truetype(A+"Anton.ttf",86)
 PL=json.load(open(D+"/players.json"))
@@ -42,6 +43,10 @@ for p in PL:
     im=Image.new("RGBA",(512,600),(0,0,0,0)); d=ImageDraw.Draw(im)
     col=(255,255,255,255) if p.get("kit","home")!="gk" else (20,20,20,255)
     n=p["name"].upper()
+    if n and p.get("kit")=="coach":   # coach: name only, across the shoulders, no number
+        FC=ImageFont.truetype(A+"Anton.ttf",96); w=d.textlength(n,font=FC); d.text(((512-w)/2,40),n,font=FC,fill=col)
+        from PIL import ImageOps
+        ImageOps.mirror(im).save(T+f"/back_{p['id']}.png"); continue
     if n:
         w=d.textlength(n,font=FN); d.text(((512-w)/2,10),n,font=FN,fill=col)
     num=str(p["num"]); w=d.textlength(num,font=F); d.text(((512-w)/2,110),num,font=F,fill=col)

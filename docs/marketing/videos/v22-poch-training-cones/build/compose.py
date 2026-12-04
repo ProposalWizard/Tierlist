@@ -1,13 +1,14 @@
-# Captions, score bug, FT banner, tonight's score card and the Discord end card, over the Blender frames.
-#   python3 compose.py part1 <cut> <frames_dir>      -> WORK/<cut>/part1.mp4 (the 3D part, captions burned in)
-#   python3 compose.py final <cut> "<score>"         -> ../<cut>/knowitball-troll3d-<cut>.mp4 (+ cover, contact sheet)
-# Score is Newcastle first, e.g. "2–0".
+# v22: captions, the CONES v MAN UTD score bug, the "tomorrow" card and the Discord end card, over the Blender frames.
+#   python3 compose.py part1 main <frames_dir>   -> .recordings/v22/main_part1.mp4 (the 3D part, captions burned in)
+#   python3 compose.py final main                -> ../knowitball-v22-poch-training-cones.mp4 (+ cover.jpg, contact-sheet.jpg)
 import sys, os, json, math, subprocess, glob
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from multiprocessing import Pool
 D = os.path.dirname(os.path.abspath(__file__)); A = D + "/assets/"
-ROOT = os.path.abspath(D + "/../../../../../..")
-WORKROOT = ROOT + "/.recordings/troll3d"
+ROOT = os.path.abspath(D + "/../../../../..")
+WORKROOT = ROOT + "/.recordings/v22"
+OUTDIR = os.path.abspath(D + "/..")
+NAME = "knowitball-v22-poch-training-cones"
 W, H, FPS = 1080, 1920, 30
 YEL = (255, 226, 0); WHITE = (255, 255, 255); OUTL = (24, 18, 10)
 FCAP = ImageFont.truetype(A + "LuckiestGuy.ttf", 64)
@@ -17,7 +18,7 @@ FMID = ImageFont.truetype(A + "Anton.ttf", 64)
 FSM = ImageFont.truetype(A + "LuckiestGuy.ttf", 46)
 
 def load(cut):
-    tl = json.load(open(f"{D}/../{cut}/vo/timing.json"))
+    tl = json.load(open(f"{OUTDIR}/vo/timing.json"))
     meta = json.load(open(f"{WORKROOT}/{cut}_meta.json"))
     return tl, meta
 
@@ -68,41 +69,12 @@ def draw_bug(d, txt, clock=None):
         d.text((cx + 16, y + 9), clock, font=FBUG, fill=WHITE)
 
 def bug_state(T, tl, meta, cut):
-    S = {s["id"]: s for s in meta["shots"]}
     gf = (meta.get("goal_frame") or int(tl_by(tl, "score")["s"] * FPS)) / FPS
-    if cut == "win": score = "1 – 0" if T >= tl_by(tl, "score")["s"] + 1.5 else "0 – 0"
-    elif cut == "draw": score = "0 – 0"
-    else: score = "0 – 1" if T >= gf + 0.1 else "0 – 0"
-    txt = f"MAN UTD {score} NOBODY"
-    clock = None
-    if S["tenmin"]["s"] <= T < S["nobody"]["s"]:
-        u = (T - S["tenmin"]["s"]) / (S["nobody"]["s"] - S["tenmin"]["s"]); sec = int(12 + u * (557 - 12))
-        clock = f"{sec // 60:02d}:{sec % 60:02d}"
-    elif S["playout"]["s"] <= T < S["deeper"]["s"]:
-        u = (T - S["playout"]["s"]) / (S["deeper"]["s"] - S["playout"]["s"]); clock = f"{int(61 + u * 6)}'"
-    elif S["deeper"]["s"] <= T < S["defeat"]["s"]: clock = "68'"
-    elif T >= S["defeat"]["s"]:
-        u = min(1, (T - S["defeat"]["s"]) / 2.2); sec = int(67 * 60 + 29 + u * (90 * 60 - 67 * 60 - 29))
-        clock = "FT" if u >= 1 else f"{sec // 60:02d}:{sec % 60:02d}"
-    return txt, clock
+    score = "1 – 0" if T >= gf + 0.05 else "0 – 0"
+    sec = 600 + int(T * 7)                       # training clock, 10:00 and running
+    return f"CONES {score} MAN UTD", f"{sec // 60:02d}:{sec % 60:02d}"
 
 def tl_by(tl, i): return next(l for l in tl if l["id"] == i)
-
-def ft_banner(img, cut, k):
-    """MAN UTD 0–1 NOBODY · FT, dropped in over the walk-off."""
-    d = ImageDraw.Draw(img, "RGBA")
-    hs, as_ = {"loss": ("0", "1"), "draw": ("0", "0"), "win": ("1", "0")}[cut]
-    y0 = 600 - int((1 - k) * 40); a = int(235 * k)
-    d.rounded_rectangle([80, y0, 924, y0 + 395], radius=26, fill=(16, 16, 22, a))
-    if k < 0.5: return
-    def row(y, name, sc, col):
-        d.text((130, y), name, font=FBIG, fill=WHITE)
-        tw = d.textlength(sc, font=FBIG); d.text((870 - tw, y), sc, font=FBIG, fill=col)
-    row(y0 + 10, "MAN UTD", hs, WHITE)
-    row(y0 + 150, "NOBODY", as_, (255, 140, 20) if as_ != "0" else WHITE)
-    tag = "FULL TIME"; tw = d.textlength(tag, font=FSM)
-    d.rounded_rectangle([502 - tw / 2 - 26, y0 + 300, 502 + tw / 2 + 26, y0 + 370], radius=14, fill=(218, 20, 30, 255))
-    d.text((502 - tw / 2, y0 + 310), tag, font=FSM, fill=WHITE)
 
 CTX = {}
 def comp_frame(f):
@@ -116,12 +88,9 @@ def comp_frame(f):
     im = im.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
     d = ImageDraw.Draw(im, "RGBA")
     txt, clock = bug_state(T, tl, meta, cut); draw_bug(d, txt, clock)
-    S = {s["id"]: s for s in meta["shots"]}
-    ft0 = S["defeat"]["s"] + 0.9
-    if T >= ft0: ft_banner(im, cut, min(1, (T - ft0) / 0.25))
     for ch in caps:
         if ch["s"] <= T < ch["e"]:
-            if T < ft0: draw_caption(ImageDraw.Draw(im), ch, T)
+            draw_caption(ImageDraw.Draw(im), ch, T)
             break
     im.save(f"{odir}/c{f:05d}.jpg", quality=92)
 
@@ -137,27 +106,24 @@ def part1(cut, fdir):
     print("part1 ok", meta["nframes"], "frames")
 
 def score_card(cut, score, bg):
+    """TOMORROW · MAN UNITED v COVENTRY · SAT 3 PM"""
     im = bg.filter(ImageFilter.GaussianBlur(18)).point(lambda v: int(v * 0.35))
     d = ImageDraw.Draw(im, "RGBA")
     def ctext(y, s, f, col):
         tw = d.textlength(s, font=f); d.text((502 - tw / 2, y), s, font=f, fill=col, stroke_width=3, stroke_fill=OUTL)
-    ctext(470, "MEANWHILE, TONIGHT", FSM, YEL)
+    ctext(470, "TOMORROW", FSM, YEL)
     d.rounded_rectangle([74, 560, 930, 1090], radius=30, fill=(14, 14, 20, 240))
-    hs, as_ = [x.strip() for x in score.replace("-", "–").split("–")]
-    def row(y, name, sc, col):
-        d.text((124, y), name, font=FMID, fill=WHITE)
-        tw = d.textlength(sc, font=FBIG); d.text((880 - tw, y - 30), sc, font=FBIG, fill=col)
-    row(640, "NEWCASTLE", hs, WHITE)
-    row(860, "MAN UNITED", as_, WHITE)
-    d.line([124, 820, 880, 820], fill=(70, 70, 80), width=3)
-    tag = "FULL TIME"; tw = d.textlength(tag, font=FSM)
+    ctext(625, "MAN UNITED", FBIG, WHITE)
+    ctext(790, "v", FMID, (170, 170, 180))
+    ctext(880, "COVENTRY", FBIG, WHITE)
+    tag = "SAT 3 PM"; tw = d.textlength(tag, font=FSM)
     d.rounded_rectangle([502 - tw / 2 - 26, 1050, 502 + tw / 2 + 26, 1120], radius=14, fill=(218, 20, 30, 255))
     d.text((502 - tw / 2, 1060), tag, font=FSM, fill=WHITE)
     return im
 
-def final(cut, score):
+def final(cut, score=None):
     tl, meta = load(cut)
-    out = f"{D}/../{cut}"; os.makedirs(out, exist_ok=True)
+    out = OUTDIR
     wk = f"{WORKROOT}/{cut}_final"; os.makedirs(wk, exist_ok=True)
     for f in glob.glob(wk + "/*.jpg"): os.remove(f)
     t3 = meta["nframes"] / FPS
@@ -187,12 +153,18 @@ def final(cut, score):
                     "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p", f"{wk}/part2.mp4"], check=True)
     open(f"{wk}/list.txt", "w").write(f"file '{WORKROOT}/{cut}_part1.mp4'\nfile '{wk}/part2.mp4'\n")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{wk}/list.txt", "-c", "copy", f"{wk}/pic.mp4"], check=True)
-    mp4 = f"{out}/knowitball-troll3d-{cut}.mp4"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{wk}/pic.mp4", "-i", f"{D}/../{cut}/vo/vo.mp3",
-                    "-filter_complex", "[1:a]highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=7,apad[a]", "-map", "0:v", "-map", "[a]",
-                    "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", mp4], check=True)
+    mp4 = f"{out}/{NAME}.mp4"
+    # two-pass loudness: measure the voice, then normalise to -14 LUFS in one linear gain
+    pr = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{OUTDIR}/vo/vo.mp3", "-af", "highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+                         "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = json.loads(pr[pr.rindex("{"):pr.rindex("}") + 1])
+    # the voice peaks too high for loudnorm's linear mode, so: one gain to -14 LUFS, then a peak limiter at -1.5 dBTP
+    LN = f"highpass=f=70,volume={-14.0 - float(m['input_i']) + 2.0:.2f}dB,alimiter=limit=0.84:attack=2:release=60:level=false"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{wk}/pic.mp4", "-i", f"{OUTDIR}/vo/vo.mp3",
+                    "-filter_complex", f"[1:a]{LN},apad[a]", "-map", "0:v", "-map", "[a]",
+                    "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-maxrate", "2200k", "-bufsize", "4400k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", mp4], check=True)
     # cover + contact sheet (every 1 s)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.0", "-i", mp4, "-frames:v", "1", f"{out}/cover.jpg"], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", os.environ.get("COVER_T", "1.0"), "-i", mp4, "-frames:v", "1", f"{out}/cover.jpg"], check=True)
     sh = f"{wk}/sheet"; os.makedirs(sh, exist_ok=True)
     for f in glob.glob(sh + "/*.jpg"): os.remove(f)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", mp4, "-vf", "fps=1,scale=216:384", f"{sh}/s%03d.jpg"], check=True)
@@ -202,8 +174,8 @@ def final(cut, score):
         x, y = (i % cols) * 216, (i // cols) * 404
         cs.paste(Image.open(fp), (x, y + 20)); dd.text((x + 4, y + 2), f"{i // 60}:{i % 60:02d}", fill=(255, 220, 0))
     cs.save(f"{out}/contact-sheet.jpg", quality=85)
-    print("FINAL", mp4, "Newcastle", score, "Man United")
+    print("FINAL", mp4, round(n1 / FPS, 2), "s")
 
 if __name__ == "__main__":
     if sys.argv[1] == "part1": part1(sys.argv[2], sys.argv[3])
-    else: final(sys.argv[2], sys.argv[3])
+    else: final(sys.argv[2])

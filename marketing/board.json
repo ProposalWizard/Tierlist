@@ -555,18 +555,19 @@
   {
     "id": "v22-poch-training-cones",
     "title": "v22 · Pochettino's training session (Man United vs NOBODY, part 2)",
-    "stage": "script",
+    "stage": "check",
     "owner": "Claude",
-    "updated": "2026-12-04T12:00:00Z",
+    "updated": "2026-12-04T15:30:00Z",
     "postOn": "2026-12-04",
     "line": "Same low-poly 3D troll format as Man United vs NOBODY: Pochettino sets up one drill against traffic cones, and United lose to the cones. Ends on 'Tomorrow it's Coventry'.",
     "script": "docs/marketing/videos/v22-poch-training-cones/script.md",
-    "cover": null,
-    "video": null,
-    "seconds": null,
+    "cover": "docs/marketing/videos/v22-poch-training-cones/cover.jpg",
+    "video": "docs/marketing/videos/v22-poch-training-cones/knowitball-v22-poch-training-cones.mp4",
+    "seconds": 65.9,
     "links": [],
     "log": [
-      "2026-12-04 Idea picked by Harry (Pochettino's training session) after the Newcastle troll video 'banged, crazy viewer retention'. Script v1 started."
+      "2026-12-04 Idea picked by Harry (Pochettino's training session) after the Newcastle troll video 'banged, crazy viewer retention'. Script v1 started.",
+      "2026-12-04 Made: Blender training ground, ten cones, Pochettino in a navy tracksuit, one Adam take with short pauses added, CONES 1-0 MAN UTD bug, Coventry card + Discord end card, -14.5 LUFS. Contact sheet checked; 3 shots re-rendered."
     ]
   }
 ]
