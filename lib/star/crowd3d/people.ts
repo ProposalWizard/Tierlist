@@ -23,6 +23,7 @@ import { womanLook } from "../people/women";
 import { kidLook } from "../people/kids";
 import { guardRand } from "../guardOfHonour";
 import type { CrowdDress, CrowdGroup, CrowdKind, CrowdMood, CrowdPose } from "./cast";
+import type { ToonHead } from "../style3d/toon/bodies";
 
 type Three = typeof import("three");
 type Loader = { loadAsync(url: string): Promise<unknown>; parseAsync?(data: ArrayBuffer, path: string): Promise<unknown> };
@@ -77,7 +78,13 @@ export interface CrowdPerson {
   dispose(): void;
 }
 
-export interface CrowdLookIn { id: string; kind: CrowdKind; dress: CrowdDress; group: CrowdGroup | null }
+export interface CrowdLookIn {
+  id: string; kind: CrowdKind; dress: CrowdDress; group: CrowdGroup | null;
+  /** The men's heads this crowd may wear (the scene's own, plus a few: CROWD_BUDGET.newHeads). */
+  heads: readonly ToonHead[];
+  /** The women's and kids' bodies it may use. */
+  women: readonly ("w1" | "w2")[];
+}
 
 /** 0..1 from an id and a word (the same id, the same answer). */
 function u01(id: string, what: string): number {
@@ -88,7 +95,12 @@ function u01(id: string, what: string): number {
 
 /** How he is dressed: fans in the group's colours most of the time; smart dress dark. */
 function manLook(i: CrowdLookIn) {
-  const L: any = personLook(i.id, i.dress === "smart" ? "staff" : "fan", i.group ? { kit: { shirt: i.group.shirt, trim: i.group.trim } } : {});
+  const L: any = { ...personLook(i.id, i.dress === "smart" ? "staff" : "fan", i.group ? { kit: { shirt: i.group.shirt, trim: i.group.trim } } : {}) };
+  // a head this crowd may wear (each head file is one more picture on the chip): his own if allowed, else one by his id
+  if (i.heads.length && !i.heads.includes(L.head)) {
+    const pool = i.heads.filter((h) => h.startsWith("m") === (i.dress === "smart")).length ? i.heads.filter((h) => h.startsWith("m") === (i.dress === "smart")) : i.heads;
+    L.head = pool[Math.floor(u01(i.id, "crowd-head") * pool.length)];
+  }
   const dress = { ...L.dress };
   const r = u01(i.id, "crowd-dress");
   if (i.dress === "fan" && i.group) {
@@ -104,11 +116,13 @@ function manLook(i: CrowdLookIn) {
 
 function ownLook(i: CrowdLookIn): any {
   if (i.kind === "kid") {
-    const l: any = kidLook(i.id, undefined, { outfit: i.group ? "fan" : "casual" });
+    const l: any = kidLook(i.id, "boy", { outfit: i.group ? "fan" : "casual" });
     if (i.group) recolour(l, i.group);
     return l;
   }
-  const l: any = womanLook(i.id, i.dress === "smart" ? "broadsheet" : "fan", { outfit: i.dress === "smart" ? "smart" : (u01(i.id, "crowd-outfit") < 0.75 ? "fan" : "hoodie") });
+  // her age within the bodies this crowd may use (w1 to 43, w2 from 58)
+  const old = i.women.includes("w2") && u01(i.id, "crowd-age") < 0.3;
+  const l: any = womanLook(i.id, i.dress === "smart" ? "broadsheet" : "fan", { age: old ? 60 + Math.round(u01(i.id, "crowd-age2") * 10) : 22 + Math.round(u01(i.id, "crowd-age2") * 20), outfit: i.dress === "smart" ? "smart" : (u01(i.id, "crowd-outfit") < 0.75 ? "fan" : "hoodie") });
   if (i.group && l.cloth === "fan") recolour(l, i.group);
   return l;
 }
@@ -122,7 +136,7 @@ function recolour(l: any, g: CrowdGroup) {
 }
 
 /** The men's head files a set of crowd people needs (load them all at once). */
-export function crowdHeads(looks: readonly CrowdLookIn[]): import("../style3d/toon/bodies").ToonHead[] {
+export function crowdHeads(looks: readonly CrowdLookIn[]): ToonHead[] {
   const heads = new Set(toonHeadsFor([]));
   for (const i of looks) if (i.kind === "man") heads.add(manLook(i).L.head);
   return Array.from(heads);

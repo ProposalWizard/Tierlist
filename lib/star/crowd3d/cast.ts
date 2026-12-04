@@ -38,11 +38,18 @@ export interface CrowdBudget {
   variants: number;
   /** A card's cell in the baked picture, pixels (width; height is twice it). */
   cell: number;
+  /** Body files a crowd may add to what the scene already loads (each is one more picture on the chip:
+   *  5.3 MB plain, about 1.3 MB as a phone's packed twin): new men's heads, women's and kids' bodies. */
+  newHeads: number;
+  women: readonly ("w1" | "w2")[];
+  kids: readonly ("k1")[];
+  /** Real people further than this from the camera draw their coarse triangles (world3d/farBodies.ts). */
+  coarseM: number;
 }
 export const CROWD_BUDGET: Record<Quality3d, CrowdBudget> = {
-  low: { near: 10, variants: 4, cell: 48 },
-  medium: { near: 18, variants: 6, cell: 56 },
-  high: { near: 28, variants: 8, cell: 64 },
+  low: { near: 10, variants: 4, cell: 48, newHeads: 0, women: ["w1"], kids: [], coarseM: 3 },
+  medium: { near: 18, variants: 6, cell: 56, newHeads: 1, women: ["w1"], kids: ["k1"], coarseM: 5 },
+  high: { near: 28, variants: 8, cell: 64, newHeads: 2, women: ["w1", "w2"], kids: ["k1"], coarseM: 7 },
 };
 
 export interface CrowdMember {

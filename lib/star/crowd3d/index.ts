@@ -20,6 +20,8 @@
  */
 import type * as THREE from "three";
 import type { Quality3d } from "../three3d/quality";
+import { TOON_PLAYER_HEADS, TOON_SUIT_HEADS, type ToonHead } from "../style3d/toon/bodies";
+import { farBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { cullSkinned } from "../three3d/cullPeople";
 import { guardRand } from "../guardOfHonour";
@@ -58,10 +60,12 @@ export interface CrowdOptions {
   mood?: CrowdMood;
   /** Real people cast shadows (High only, and only when the scene has a shadow pass). */
   castShadow?: boolean;
+  /** The men's heads the scene already loads (the crowd wears these, plus CROWD_BUDGET.newHeads more). */
+  heads?: readonly ToonHead[];
 }
 
 export interface CrowdStats {
-  spots: number; near: number; cards: number; looks: number; chairs: number;
+  spots: number; near: number; cards: number; looks: number; chairs: number; heads: number;
   atlas: { w: number; h: number; MB: number } | null; bakeMs: number;
 }
 
@@ -84,7 +88,12 @@ interface Near { cp: CrowdPerson; spot: CrowdSpot; i: number; cur: THREE.Animati
 export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: CrowdOptions): Promise<Crowd> {
   const t0 = performance.now();
   const B = CROWD_BUDGET[o.tier];
-  const mix = o.mix ?? (o.dress === "fan" ? { women: 0.25, kids: 0.12 } : { women: 0.4, kids: 0 });
+  const mix0 = o.mix ?? (o.dress === "fan" ? { women: 0.25, kids: 0.12 } : { women: 0.4, kids: 0 });
+  const mix = { women: B.women.length ? mix0.women : 0, kids: B.kids.length ? mix0.kids : 0 };
+  // the men's heads: the scene's own first, then up to newHeads more (each new head file is a picture on the chip)
+  const prefer = o.dress === "smart" ? [...TOON_SUIT_HEADS, ...TOON_PLAYER_HEADS] : [...TOON_PLAYER_HEADS];
+  const own = (o.heads ?? []).filter((h) => prefer.includes(h));
+  const heads = [...own, ...prefer.filter((h) => !own.includes(h)).slice(0, B.newHeads + (own.length ? 0 : 1))];
   const groups = o.dress === "smart" || !o.groups.length ? [null] : o.groups;
   const V = Math.max(groups.length, o.variants ?? B.variants);
   // each group's share of the looks, by its spots (at least 1)
@@ -100,7 +109,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   const SK = SKm.default ?? SKm;
   const loader = await withMeshopt(new GLTFLoader());
   const groupOf = (s: CrowdSpot) => (groups.length === 1 ? 0 : Math.min(groups.length - 1, s.group ?? 0));
-  const lookIn = (id: string, kind: CrowdKind, g: number): CrowdLookIn => ({ id, kind, dress: o.dress, group: groups[g] });
+  const lookIn = (id: string, kind: CrowdKind, g: number): CrowdLookIn => ({ id, kind, dress: o.dress, group: groups[g], heads, women: B.women });
   // the looks to photograph: per group, its share of men, women and kids
   const variantIns: CrowdLookIn[][] = groups.map((_, g) => variantKinds(o.seed, g, share[g], mix, o.dress).map((k, v) => lookIn(`crowd-${o.seed}-g${g}v${v}`, k, g)));
   const nearIns = nearIdx.map((i) => lookIn(members[i].id, members[i].kind, groupOf(o.spots[i])));
@@ -194,13 +203,24 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   };
   for (const n of near) { play(n, true); n.cp.p.mixer.update(0); n.cp.after(0); }
   cullSkinned(T, root);
+  // far real people draw their coarse triangles (the world kit's farBodies); the range is put back after each
+  // draw, since the scene's own people can share a body's geometry with a crowd man
+  const fullOf = new Map<any, number>();
+  for (const n of near) n.cp.p.root.traverse((m: any) => { if (m.isMesh && m.geometry?.attributes?.position) { const g = m.geometry; fullOf.set(m, Number.isFinite(g.drawRange.count) ? g.drawRange.count : g.index ? g.index.count : g.attributes.position.count); } });
+  const coarse = farBodies(T, near.map((n) => ({ root: n.cp.p.root, where: () => [n.spot.x, n.spot.z] as [number, number] })), { far: B.coarseM, cellOfHeight: 26 });
+  fullOf.forEach((full, m) => {
+    const back = () => m.geometry.setDrawRange(0, full);
+    const pa = m.onAfterRender, ps = m.onAfterShadow;
+    m.onAfterRender = function (...a: any[]) { back(); return pa?.apply(this, a); };
+    m.onAfterShadow = function (...a: any[]) { back(); return ps?.apply(this, a); };
+  });
   cards?.setMood(mood);
 
   let frame = 0;
   const hidden = new Set<number>();
   const stats: CrowdStats = {
     spots: o.spots.length, near: near.length, cards: cards?.count ?? 0, looks: share.reduce((a, b) => a + b, 0) * (bake ? Object.values(bake.base).filter((b) => b.length).length : 0),
-    chairs: chairs?.count ?? 0, atlas: bake ? { w: bake.w, h: bake.h, MB: +(bake.bytes / 1048576).toFixed(1) } : null, bakeMs: Math.round(performance.now() - t0),
+    chairs: chairs?.count ?? 0, heads: heads.length, atlas: bake ? { w: bake.w, h: bake.h, MB: +(bake.bytes / 1048576).toFixed(1) } : null, bakeMs: Math.round(performance.now() - t0),
   };
   const crowd: Crowd = {
     root,
@@ -210,8 +230,9 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
       for (const n of near) play(n, false);
       cards?.setMood(m);
     },
-    update(dt, t) {
+    update(dt, t, camera) {
       frame++;
+      coarse.update(camera.position);
       cards?.tick(t);
       for (const n of near) {
         n.acc += dt;

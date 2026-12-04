@@ -44,6 +44,7 @@ let lastScene: any = null;
   if (!lastScene) return null;
   const seen = new Set<any>();
   let bytes = 0;
+  const list: string[] = [];
   const add = (t: any) => {
     if (!t?.isTexture) return;
     const key = t.source ?? t;
@@ -52,9 +53,13 @@ let lastScene: any = null;
     const img = t.image ?? {};
     const w = img.width ?? t.source?.data?.width ?? 0, h = img.height ?? t.source?.data?.height ?? 0;
     if (!w || !h) return;
-    if (t.isCompressedTexture) { bytes += w * h * 1 * 1.33; return; }
-    const bpp = t.type === THREE.FloatType ? 16 : t.type === THREE.HalfFloatType ? 8 : 4;
-    bytes += w * h * bpp * (t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 1.33 : 1);
+    const before = bytes;
+    if (t.isCompressedTexture) bytes += w * h * 1 * 1.33;
+    else {
+      const bpp = t.type === THREE.FloatType ? 16 : t.type === THREE.HalfFloatType ? 8 : 4;
+      bytes += w * h * bpp * (t.generateMipmaps && t.minFilter !== THREE.LinearFilter && t.minFilter !== THREE.NearestFilter ? 1.33 : 1);
+    }
+    list.push(`${t.name || (img.src ?? "").split("/").pop()?.slice(0, 24) || "?"}:${w}x${h}:${((bytes - before) / 1048576).toFixed(1)}`);
   };
   lastScene.traverse((o: any) => {
     const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
@@ -66,7 +71,7 @@ let lastScene: any = null;
     }
   });
   add(lastScene.background); add(lastScene.environment);
-  return { MB: +(bytes / 1048576).toFixed(1), textures: seen.size };
+  return { MB: +(bytes / 1048576).toFixed(1), textures: seen.size, ...(q.get("texlist") ? { list } : {}) };
 };
 
 const YOU = { skin: "#c68642", accessories: [], kit: { shirt: "#d62828", trim: "#ffffff" }, number: 9, hair: "#2b1b10", hairStyle: "short" as const };
@@ -116,6 +121,37 @@ async function main() {
     const h = await createAwardsScene(host, { plan, you: YOU as any, kits, seed: 11, clock: () => now });
     h.debugSeek(t);
     step((s) => { now = t || s; h.debugSeek(now); });
+  } else if (area === "bench") {
+    // the kit alone: rows of fans facing the camera, the nearest real, the rest cards (?near=0: cards only; ?atlas=1: the picture)
+    const { buildCrowd } = await import("@/lib/star/crowd3d");
+    const { TIER_PROFILES, quality3dTier } = await import("@/lib/star/three3d/quality");
+    const tier = quality3dTier();
+    const renderer = new THREE.WebGLRenderer({ antialias: TIER_PROFILES[tier].antialias });
+    renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    host.appendChild(renderer.domElement);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1b2230);
+    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x2a2420, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 6, 8); scene.add(key);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x3a4250 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    const sit = q.get("sit") === "1";
+    const spots: any[] = [];
+    for (let r = 0; r < 8; r++) for (let c = -6; c <= 6; c++) spots.push({ x: c * 0.75 + (r % 2) * 0.3, y: r * 0.45, z: -r * 1.0, yaw: Number(q.get("yaw") ?? 0), pose: sit ? "sit" : "stand", group: c < 0 ? 1 : 0 });
+    for (let r = 0; r < 8; r++) { const st = new THREE.Mesh(new THREE.BoxGeometry(12, r * 0.45 + 0.01, 1), new THREE.MeshStandardMaterial({ color: 0x4a5060 })); st.position.set(0, (r * 0.45) / 2, -r); scene.add(st); }
+    const crowd = await buildCrowd(THREE, renderer, { seed: 3, tier, spots, groups: [{ shirt: "#d62828", trim: "#ffffff" }, { shirt: "#1f4fb4", trim: "#ffffff" }], dress: q.get("smart") ? "smart" : "fan", focus: [0, 1.6, 6], near: q.get("near") ? Number(q.get("near")) : undefined, full: q.get("full") === "1", chairs: sit ? { colour: "#5a1620", back: 0.5 } : null, mood: (q.get("mood") as any) ?? "clap" });
+    scene.add(crowd.root);
+    const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 200); cam.position.set(0, 2.4, 7); cam.lookAt(0, 1.6, -2);
+    const bake = (crowd as any);
+    if (q.get("atlas") === "1") {
+      const tex = (scene.getObjectByName("CrowdCards") as any)?.material.uniforms.uMap.value;
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(8, 8 * tex.image.height / tex.image.width), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      plane.position.set(0, 3, 2); scene.add(plane); cam.position.set(0, 3, 12); cam.lookAt(0, 3, 2);
+    }
+    void bake;
+    let now = 0;
+    const draw = (s: number) => { const dt = Math.max(0, s - now); now = s; crowd.update(dt || 1 / 30, s, cam); renderer.render(scene, cam); };
+    draw(0.01);
+    step((s) => draw(s));
   } else if (area === "karting") {
     const player = { firstName: "Sam", lastName: "Carter", age: 22, skinTone: "light", club: NATIONAL_LEAGUE_CLUBS[2], clubBadge: null, position: "ST", nationality: "England", startYear: 2027 } as StarPlayer;
     const c = makeInitialCareer(player, [...NATIONAL_LEAGUE_CLUBS], "national_league");

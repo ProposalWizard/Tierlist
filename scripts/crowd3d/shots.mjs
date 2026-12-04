@@ -29,6 +29,10 @@ const SHOTS = [
   ["ballondor-reveal", "?area=ballondor&t=15", 1],
   ["awards", "?area=awards&t=16", 1],
   ["awards-late", "?area=awards&t=34", 1],
+  ["bench", "?area=bench", 1],
+  ["bench-cards", "?area=bench&near=0", 1],
+  ["bench-sit", "?area=bench&sit=1&smart=1&full=1", 1],
+  ["bench-atlas", "?area=bench&atlas=1", 1],
   ["karting", "?area=karting", 0, 9],
   ["karting-wide", "?area=karting&cam=-6,9,-78,10,2,0", 0, 9],
 ];
@@ -100,7 +104,7 @@ async function shoot(name, url, t, wait = 0) {
   } finally { await browser.close().catch(() => {}); }
 }
 for (const [name, url, t, wait] of SHOTS) {
-  if (only && !only.split(",").includes(name)) continue;
+  if (only ? !only.split(",").includes(name) : name.startsWith("bench")) continue;
   for (let k = 0; k < 2; k++) if (await shoot(name, url, t, wait)) break;
 }
 server.close();
