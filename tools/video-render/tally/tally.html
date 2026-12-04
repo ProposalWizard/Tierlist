@@ -29,9 +29,12 @@ function layout(im,n,cx,cy,maxW,maxH){const asp=im.height/im.width;let best=null
  items.sort((p,q)=>(p.x-q.x)||(p.y-q.y));return{items,iw,ih}}
 const EAT0=1.15,FLIGHT=.42; // when the first trophy leaves, and how long one trophy takes to be swallowed
 const eatStag=n=>Math.min(.25,.85/n);
-function row(k,y,num,pulse=0){const bw=barW(num),bx=X0;
- if(bw>0){g.fillStyle=k.color;g.fillRect(bx,y,bw,RH);t(String(num),bx+bw-52,y+RH/2+6,num>=100?150:164,"#fff",{a:"right",w:800,maxW:bw-70})}
- const cx=bx+bw;const tx=cx-(bw>0?26:0);g.save();g.translate(tx+TILEW/2,y+RH/2);g.scale(1+.13*pulse,1-.09*pulse);g.translate(-TILEW/2,-RH/2);rr(0,0,TILEW,RH,32);g.fillStyle=k.color;g.fill();g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const s=Math.min(172/im.width,190/im.height);g.drawImage(im,TILEW/2-im.width*s/2,RH/2-im.height*s/2,im.width*s,im.height*s)}if(pulse>0){g.globalAlpha=Math.min(.42,pulse*.42);g.fillStyle="#fff";rr(0,0,TILEW,RH,32);g.fill()}g.restore()}
+function row(k,y,num,pulse=0){ // the number bar and the badge tile are ONE shape: both have rounded corners, the same height, and the chomp squashes the whole row together
+ const bw=barW(num),bx=X0,tx=bx+bw-(bw>0?26:0),right=tx+TILEW,ctr=(bx+right)/2,cy=y+RH/2,flash=Math.min(.42,pulse*.42);
+ g.save();g.translate(ctr,cy);g.scale(1+.06*pulse,1-.10*pulse);g.translate(-ctr,-cy);
+ if(bw>0){rr(bx,y,tx-bx+60,RH,34);g.fillStyle=k.color;g.fill();t(String(num),bx+bw-52,cy+6,num>=100?150:164,"#fff",{a:"right",w:800,maxW:bw-70});if(flash>0){g.save();g.globalAlpha=flash;g.fillStyle="#fff";rr(bx,y,tx-bx+60,RH,34);g.fill();g.restore()}}
+ g.save();rr(tx,y,TILEW,RH,34);g.fillStyle=k.color;g.fill();g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const sc=Math.min(172/im.width,190/im.height);g.drawImage(im,tx+TILEW/2-im.width*sc/2,cy-im.height*sc/2,im.width*sc,im.height*sc)}
+ if(flash>0){g.globalAlpha=flash;g.fillStyle="#fff";rr(tx,y,TILEW,RH,34);g.fill()}g.restore();g.restore()}
 window.draw=tt=>{bg();
  t(D.title,W/2,158,66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
  const n=D.steps.length,s=tt<T0?-1:Math.min(n-1,Math.floor((tt-T0)/STEP)),u=s<0?0:tt-T0-s*STEP,fin=tt>=T0+n*STEP;
