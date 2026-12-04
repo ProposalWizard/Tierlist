@@ -42,6 +42,9 @@ export default function MssDev() {
   const [keeperFx, setKeeperFx] = useState(true);
   const [pressSlow, setPressSlow] = useState(true);
   const [aimHud, setAimHud] = useState(true);
+  const [impactFx, setImpactFx] = useState(true);
+  const [camLean, setCamLean] = useState(true);
+  const [celebFinish, setCelebFinish] = useState(true);
   const [weather, setWeather] = useState<"clear" | "rain" | "snow">("clear");
   const [hints, setHints] = useState(true);
   const [marks, setMarks] = useState<ChanceMark[]>([]);
@@ -56,7 +59,7 @@ export default function MssDev() {
   const [log, setLog] = useState<string[]>([]);
 
   // The switches are this page's only; leaving clears them.
-  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly, aimHud, weather }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly, aimHud, weather]);
+  useEffect(() => { setMssFlags({ trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly, aimHud, impactFx, camLean, celebFinish, weather }); }, [trail, goal, shotCam, celebCam, kickScreen, flightSlow, flightShape, keeperFx, pressSlow, yawOnly, aimHud, impactFx, camLean, celebFinish, weather]);
   useEffect(() => () => resetMssHud(), []);
   useEffect(() => () => setMssFlags(null), []);
 
@@ -98,6 +101,9 @@ export default function MssDev() {
         <Pill on={keeperFx} onClick={() => setKeeperFx((v) => !v)}>Keeper dive: {keeperFx ? "On" : "Off"}</Pill>
         <Pill on={pressSlow} onClick={() => setPressSlow((v) => !v)}>Defender closes in (slow): {pressSlow ? "On" : "Off"}</Pill>
         <Pill on={yawOnly} onClick={() => setYawOnly((v) => !v)}>Aim camera: left and right only: {yawOnly ? "On" : "Off"}</Pill>
+        <Pill on={impactFx} onClick={() => setImpactFx((v) => !v)}>Kick feel: {impactFx ? "On" : "Off"}</Pill>
+        <Pill on={camLean} onClick={() => setCamLean((v) => !v)}>Camera lean and breath: {camLean ? "On" : "Off"}</Pill>
+        <Pill on={celebFinish} onClick={() => setCelebFinish((v) => !v)}>Celebration finish: {celebFinish ? "On" : "Off"}</Pill>
         <Pill on={aimHud} onClick={() => setAimHud((v) => !v)}>Power % and dotted fan: {aimHud ? "On" : "Off"}</Pill>
         <Pill on={hints} onClick={() => setHints((v) => !v)}>Coach hints: {hints ? "On" : "Off"}</Pill>
         <Pill on={trail} onClick={() => setTrail((v) => !v)}>Swerve trail: {trail ? "On" : "Off"}</Pill>
@@ -135,7 +141,7 @@ export default function MssDev() {
                   setPlayed((n) => n + 1);
                 }} />
             </Match3DLayer>
-            <MssOverlay marks={marks} hints={hints && played < 3} rewindsLeft={rewindsLeft} canRewind={lastMiss && rewindsLeft > 0 && marks.length > 0} onRewind={rewind} onNewMatch={newMatch} />
+            <MssOverlay marks={marks} motm={celebFinish} hints={hints && played < 3} rewindsLeft={rewindsLeft} canRewind={lastMiss && rewindsLeft > 0 && marks.length > 0} onRewind={rewind} onNewMatch={newMatch} />
             </div>
           )}
         </div>
@@ -151,6 +157,9 @@ export default function MssDev() {
               <li><b>Kick screen:</b> the camera drops to the ball and looks down the way you aimed. You see the goal, the keeper and the stands past the ball, and the ball moves across as you choose where to hit it.</li>
               <li><b>Flight camera:</b> after the strike it stays on your side, behind and above the shot, and follows the ball forward. It does not cut round to the goal.</li>
               <li><b>Slow flight:</b> the ball travels slower, so a curl can be seen.</li>
+              <li><b>Kick feel:</b> a low thump, a very short freeze, a small camera shake and a visibly spinning ball as you strike.</li>
+              <li><b>Camera lean and breath:</b> the flight camera leans into a curl, and the aim camera breathes slowly.</li>
+              <li><b>Celebration finish:</b> a cut to the crowd as the celebration ends, and MAN OF THE MATCH when you win the three-chance match.</li>
               <li><b>Trail:</b> a white line stays in the air behind the ball.</li>
               <li><b>Goal moment:</b> glowing posts, a word above the net, confetti.</li>
               <li><b>Celebration close-up:</b> after you score, the camera comes in on you.</li>

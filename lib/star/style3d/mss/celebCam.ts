@@ -18,6 +18,10 @@ export interface CelebIn {
   cam: [number, number, number];
   /** The scorer's head (three coordinates), or null when he is not on screen. */
   head: [number, number, number] | null;
+  /** Seconds left of the celebration (the crowd cut starts near the end). */
+  left?: number;
+  /** Switch the crowd cut on. */
+  crowd?: boolean;
 }
 export interface CelebPose {
   /** 0..1: how much of this camera to show over the match's own. */
@@ -25,6 +29,8 @@ export interface CelebPose {
   pos: [number, number, number];
   look: [number, number, number];
   fov: number;
+  /** Which view this frame is: the close-up on him, or the cut to the crowd. */
+  view: "closeup" | "crowd";
 }
 
 /** How far from his head the close-up stands (m). */
@@ -32,6 +38,9 @@ export const CELEB_DISTANCE = 4.6;
 export const CELEB_IN_S = 0.5;
 export const CELEB_OUT_S = 0.5;
 export const CELEB_FOV = 38;
+/** The crowd cut: this many seconds before the celebration ends, for this long, from a camera low on the touchline. */
+export const CROWD_FROM_LEFT_S = 1.1;
+export const CROWD_FOV = 56;
 
 const ease = (u: number) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
 
@@ -61,8 +70,12 @@ export class CelebCam {
     const hl = Math.hypot(hx, hz);
     if (hl < 0.01) { hx = 0; hz = 1; } else { hx /= hl; hz /= hl; }
     const dist = CELEB_DISTANCE;
+    // the crowd cut: near the end the camera goes low beside him and looks up at the stand behind the goal
+    if (i.crowd && i.left !== undefined && i.left <= CROWD_FROM_LEFT_S && i.celebrating) {
+      return { w, view: "crowd", pos: [h[0] + hx * 2.2, 0.9, h[2] + hz * 2.2], look: [h[0] - hx * 14, 4.2, h[2] - hz * 14], fov: CROWD_FOV };
+    }
     return {
-      w,
+      w, view: "closeup",
       pos: [h[0] + hx * dist, h[1] + 0.25, h[2] + hz * dist],
       look: [h[0], h[1] - 0.45, h[2]],
       fov: CELEB_FOV,

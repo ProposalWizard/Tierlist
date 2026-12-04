@@ -30,6 +30,7 @@ import { ShotCam } from "./mss/shotCam";
 import { CelebCam } from "./mss/celebCam";
 import { FlightShape } from "./mss/flightShape";
 import { setMssHud } from "./mss/hud";
+import { kickThump, shakeAmount } from "./mss/impact";
 import { createMssFx, type MssFx } from "./mss/fx";
 /** Your celebration on the spot turns back towards the middle of your half (y metres out from the goal line). */
 const HALF_W_CELEB = 30;
@@ -449,6 +450,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
   const mssHead = new THREE.Vector3();
   let mssAim: { from: { x: number; y: number }; to: { x: number; y: number } } | null = null;
   let mssGoalPic = false;
+  let mssPrevPhase = "";
+  let mssShakeT = 9, mssShakeP = 0.6;
   let mssKick = false; // the kick screen shows the pitch from the ball this frame
   const mssCamObj = new THREE.PerspectiveCamera();
   const mssV = new THREE.Vector3();
@@ -2122,9 +2125,10 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         const gl = Math.hypot(gx, gz) || 1; gx /= gl; gz /= gl;
         const yw = (orbit.deg * Math.PI) / 180, cy = Math.cos(yw), sy = Math.sin(yw);
         const dx = gx * cy - gz * sy, dz = gx * sy + gz * cy; // the way he faces, turned by the swipe
-        mssCamObj.position.set(ab.x - CX - dx * 5.6, 2.5, ab.y - dz * 5.6);
+        const br = mssFlags().camLean ? Math.sin(nowT * 1.3) : 0, br2 = mssFlags().camLean ? Math.sin(nowT * 0.9 + 1) : 0; // a slow breath while aiming
+        mssCamObj.position.set(ab.x - CX - dx * 5.6, 2.5 + br * 0.05, ab.y - dz * 5.6);
         mssCamObj.up.set(0, 1, 0);
-        mssCamObj.lookAt(ab.x - CX + dx * 9, 0.5, ab.y + dz * 9);
+        mssCamObj.lookAt(ab.x - CX + dx * 9 - dz * br2 * 0.25, 0.5, ab.y + dz * 9 + dx * br2 * 0.25);
         camera.position.copy(mssCamObj.position);
         camera.quaternion.copy(mssCamObj.quaternion);
         camera.fov = 62; camera.near = 0.1; camera.far = 700;
@@ -2143,6 +2147,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           camera.position.lerp(mssV.set(p.pos[0], p.pos[1], p.pos[2]), p.w);
           camera.quaternion.slerp(mssCamObj.quaternion, p.w);
           camera.fov += (p.fov - camera.fov) * p.w;
+          if (mssFlags().camLean && p.roll) camera.rotateZ(p.roll * p.w); // lean into the curl
           camera.near = 0.1; camera.far = 700;
           camera.updateProjectionMatrix();
           camera.updateMatrixWorld();
@@ -2161,7 +2166,7 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           if (hb) { yb.p.root.updateMatrixWorld(true); hb.getWorldPosition(mssHead); head = [mssHead.x, mssHead.y, mssHead.z]; }
           else head = [yb.p.root.position.x, 1.7, yb.p.root.position.z];
         }
-        const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, cam: [camera.position.x, camera.position.y, camera.position.z], head });
+        const cp = mssCeleb.update({ t: f.t, celebrating: !!f.celebrating, left: f.celebLeft, crowd: mssFlags().celebFinish, cam: [camera.position.x, camera.position.y, camera.position.z], head });
         if (cp) {
           mssCamObj.position.set(cp.pos[0], cp.pos[1], cp.pos[2]);
           mssCamObj.up.set(0, 1, 0);
@@ -2187,6 +2192,14 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
         rimLight.target.position.set(tx, 1, tz);
         rimLight.intensity = def.real ? 0.9 : 0.5;
       }
+      // Mini Soccer Star impact: a thump and a short shake as the boot meets the ball (test page only)
+      if (mssFlags().impactFx) {
+        if (mssPrevPhase !== "flight" && f.phase === "flight" && f.ball) { mssShakeT = 0; mssShakeP = Math.min(1, Math.hypot(f.ball.vx, f.ball.vy, f.ball.vz) / 28); kickThump(mssShakeP); }
+        mssShakeT += dt;
+        const sh = shakeAmount(mssShakeT, mssShakeP);
+        if (sh > 0) { camera.position.x += (Math.random() - 0.5) * sh; camera.position.y += (Math.random() - 0.5) * sh; camera.position.z += (Math.random() - 0.5) * sh; camera.updateMatrixWorld(); }
+      }
+      mssPrevPhase = f.phase;
       // people
       const you = f.figures.find((g) => g.sid === "you");
       for (const g of f.figures) {
@@ -2256,6 +2269,8 @@ vSolidNy = normalize(mat3(modelMatrix) * objectNormal).y;`);
           const ax = ballAx.subVectors(v, lastBall).cross(Y).normalize().negate();
           if (ax.lengthSq() > 0) ball.rotateOnWorldAxis(ax, dd / (BALL_R * bs));
         }
+        // Mini Soccer Star: a struck ball visibly spins about its direction of travel (a curl reads from the seams)
+        if (mssFlags().impactFx && f.phase === "flight" && Math.hypot(fb0.vx, fb0.vy) > 8) ball.rotateOnAxis(Y, 16 * dt);
         lastBall.copy(v);
         ball.position.copy(v);
         ballShadow.position.set(v.x, 0.01, v.z);

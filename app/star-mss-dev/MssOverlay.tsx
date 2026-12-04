@@ -29,8 +29,8 @@ function Token({ state }: { state: "todo" | "goal" | "miss" }) {
   return <span style={{ width: 22, height: 22, borderRadius: 6, background: bg, border: "2px solid rgba(255,255,255,.85)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#fff", fontWeight: 900, fontSize: 13 }}>{state === "goal" ? "✓" : state === "miss" ? "✕" : ""}</span>;
 }
 
-export default function MssOverlay({ marks, hints, rewindsLeft, canRewind, onRewind, onNewMatch }: {
-  marks: ChanceMark[]; hints: boolean; rewindsLeft: number; canRewind: boolean; onRewind: () => void; onNewMatch: () => void;
+export default function MssOverlay({ marks, hints, motm, rewindsLeft, canRewind, onRewind, onNewMatch }: {
+  marks: ChanceMark[]; hints: boolean; motm: boolean; rewindsLeft: number; canRewind: boolean; onRewind: () => void; onNewMatch: () => void;
 }) {
   const hud = useMssHud();
   const goals = marks.filter((m) => m === "goal").length;
@@ -76,6 +76,7 @@ export default function MssOverlay({ marks, hints, rewindsLeft, canRewind, onRew
       {/* the end of the three chances */}
       {done && (
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "rgba(5,10,25,.55)", pointerEvents: "auto" }} data-mss-done>
+          {motm && verdict === "WIN" && <div style={{ padding: "5px 16px", borderRadius: 8, background: "linear-gradient(180deg,#fde047,#f59e0b)", color: "#422006", fontWeight: 900, fontSize: 15, letterSpacing: 1.5, border: "2px solid #fff7ae" }} data-mss-motm>★ MAN OF THE MATCH ★</div>}
           <div style={{ padding: "6px 22px", borderRadius: 10, background: verdict === "LOSS" ? "#b91c1c" : "#16a34a", color: "#fff", fontWeight: 900, fontSize: 26, letterSpacing: 2 }}>{verdict}</div>
           <div style={{ color: "#fff", fontWeight: 800 }}>{goals} goal{goals === 1 ? "" : "s"} from {MATCH_CHANCES} chances</div>
           <button onClick={onNewMatch} style={{ padding: "10px 20px", borderRadius: 12, background: "#facc15", color: "#422006", fontWeight: 900, border: "2px solid #fde68a" }}>NEW MATCH</button>

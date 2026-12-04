@@ -178,6 +178,8 @@ export interface EngineFrame {
   leadIn?: EngineFrameLeadIn | null;
   /** After your goal: the run to the corner and your celebration are on (lib/star/celebration.ts). The 3D camera follows you. */
   celebrating?: boolean;
+  /** Seconds left of the celebration (only while `celebrating`). */
+  celebLeft?: number;
 }
 
 export interface EngineFrameLeadIn {
@@ -228,6 +230,8 @@ export interface EngineFrameObserver {
   flightRate?: number;
   /** Your goal is followed by the run to the corner and your celebration even in a single chance (the Mini Soccer Star test page). In the game it only runs in a full match with the celebrations setting on. */
   celebrate?: boolean;
+  /** A very short freeze as the boot meets the ball (Mini Soccer Star test page). */
+  hitStop?: boolean;
   /** While you choose where to hit the ball, the man closing you down keeps coming at this share of real speed (0..1; the Mini Soccer Star test page). In the game the match holds still on that screen. */
   pressSlow?: number;
 }
