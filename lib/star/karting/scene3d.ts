@@ -12,6 +12,9 @@
  * The kart is built round a 1.8 m man (KART_SEAT): people are never resized (RUL-3D-006). If the people
  * files do not load, the old box figure drives (boxDriver), so a race always starts.
  */
+import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot } from "../crowd3d";
+import { guardRand } from "../guardOfHonour";
+import { toonHeadsFor } from "../people3d";
 import type { Quality3d } from "../three3d/quality";
 import { startArea3d } from "../houseLook/startArea3d";
 import { publishFrameStep } from "../frameStep";
@@ -161,11 +164,50 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
     const { kartGround } = await import("../houseLook/areaGround");
     kartGround(THREE, scene, { tier: area.tier, mats, scn, at: [gx, gz] });
   }
+  // ── SPECTATORS (lib/star/crowd3d, Dec 2026): people along the start straight behind the tyres, both sides, in
+  // bright tops, cheering; cards baked from the game's own people (a real one or two by the line on High).
+  // ?crowd=0: none (as before).
+  let crowd: Crowd | null = null;
+  if (crowdKitOn()) {
+    const spots: CrowdSpot[] = [];
+    const span = Math.round(34 / T.step), every = Math.max(1, Math.round(0.75 / T.step));
+    let at = 0;
+    for (let k = -span; k <= span; k += every) {
+      const i = (k + T.n) % T.n, [lx, lz] = leftOf(T, i);
+      for (const side of [-1, 1]) {
+        // the garage side (left of the line, -1) has two rows; the infield one
+        for (const row of side < 0 ? [0, 1] : [0]) {
+          const j = guardRand(opts.seed ?? 7, at++, 601);
+          if (j < 0.18) continue; // gaps: a crowd in clumps, not a wall
+          const off = wall + 1.5 + row * 0.85 + (j - 0.5) * 0.25;
+          const x = T.x[i] + lx * side * off + T.tx[i] * (row * 0.37), z = T.z[i] + lz * side * off + T.tz[i] * (row * 0.37);
+          // not where the other side of the loop is close (the infield's people would stand on the track)
+          let clash = false;
+          for (let q = 0; q < T.n; q += 3) { if (Math.abs(q - i) < 12 || Math.abs(q - i) > T.n - 12) continue; if (Math.hypot(T.x[q] - x, T.z[q] - z) < TRACK_W2 + GRASS) { clash = true; break; } }
+          if (clash) continue;
+          spots.push({ x, y: 0, z, yaw: Math.atan2(-lx * side, -lz * side) + (guardRand(opts.seed ?? 7, at, 602) - 0.5) * 0.5, group: Math.floor(guardRand(opts.seed ?? 7, at, 603) * 4) });
+        }
+      }
+    }
+    try {
+      crowd = await buildCrowd(THREE, renderer, {
+        seed: opts.seed ?? 7, tier: area.tier, spots, dress: "fan", mood: "cheer",
+        groups: [{ shirt: "#d8322c", trim: "#f4f4f0" }, { shirt: "#2f6fd6", trim: "#f4f4f0" }, { shirt: "#f2c230", trim: "#1b1c1f" }, { shirt: "#2e9e5b", trim: "#f4f4f0" }],
+        focus: [T.x[0], 1, T.z[0]], near: { low: 0, medium: 2, high: 3 }[area.tier as "low" | "medium" | "high"], nearMenOnly: true,
+        // the drivers' own heads only (each head is one more picture on the chip)
+        heads: toonHeadsFor(R.karts.map((k) => (k.d.you ? { you: true } : { who: `kart-${k.d.id}` }))), newHeads: 0,
+        light: 1.0, tint: "#fff6e8", nearCut: 2.0,
+      });
+      scene.add(crowd.root);
+    } catch (e) { console.warn("karting: the spectators did not load", e); }
+  }
+
   const pm = P.merged(); if (pm) add(pm, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
   const sm = S.merged(); if (sm) add(sm, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.7 }));
 
   // ── the karts: a low chassis, bumpers, the engine, four wheels, the driver in his helmet ──
   const seat = seatFromUrl();
+  let crowdT = 0;
   let crew: KartCrew | null = null;
   // ?kdriver=box (test stills only): the old box figures, for a before picture
   const boxOnly = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("kdriver") === "box";
@@ -255,6 +297,8 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
       camera.lookAt(w.x + fx * 0.05, 0.5, w.z + fz * 0.05);
     }
     far?.update(camera.position);
+    crowd?.update(Math.max(0, R.t - crowdT), R.t, camera);
+    crowdT = R.t;
   };
 
   let steer = 0, doneSent = false, hudT = 0, disposed = false;
@@ -298,6 +342,7 @@ export async function startKartRace(container: HTMLElement, cb: KartCallbacks, o
       if (isOwner()) renderer.setAnimationLoop(null);
       ro.disconnect();
       crew?.dispose();
+      if (crowd) { scene.remove(crowd.root); crowd.dispose(); }
       area.dispose();
       release(scene);
       if ((window as any).__kart === ctrl) delete (window as any).__kart;

@@ -1,0 +1,255 @@
+{
+ "ovation": {
+  "calls": 58,
+  "triangles": 530420,
+  "skinnedMeshes": 44,
+  "tex": {
+   "MB": 52.2,
+   "textures": 14
+  },
+  "crowd": {
+   "spots": 2557,
+   "near": 8,
+   "cards": 2549,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 4573
+  }
+ },
+ "ovation-wide": {
+  "calls": 74,
+  "triangles": 530744,
+  "skinnedMeshes": 44,
+  "tex": {
+   "MB": 52.2,
+   "textures": 14
+  },
+  "crowd": {
+   "spots": 2557,
+   "near": 8,
+   "cards": 2549,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 2602
+  }
+ },
+ "ballondor": {
+  "calls": 42,
+  "triangles": 108212,
+  "skinnedMeshes": 16,
+  "tex": {
+   "MB": 32.6,
+   "textures": 6
+  },
+  "crowd": {
+   "spots": 273,
+   "near": 10,
+   "cards": 263,
+   "looks": 5,
+   "chairs": 273,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1209
+  }
+ },
+ "ballondor-reveal": {
+  "calls": 52,
+  "triangles": 141348,
+  "skinnedMeshes": 18,
+  "tex": {
+   "MB": 32.6,
+   "textures": 6
+  },
+  "crowd": {
+   "spots": 273,
+   "near": 10,
+   "cards": 263,
+   "looks": 5,
+   "chairs": 273,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1208
+  }
+ },
+ "ballondor-wide": {
+  "calls": 55,
+  "triangles": 104129,
+  "skinnedMeshes": 12,
+  "tex": {
+   "MB": 32.6,
+   "textures": 6
+  },
+  "crowd": {
+   "spots": 273,
+   "near": 10,
+   "cards": 263,
+   "looks": 5,
+   "chairs": 273,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1239
+  }
+ },
+ "awards": {
+  "calls": 29,
+  "triangles": 72686,
+  "skinnedMeshes": 8,
+  "tex": {
+   "MB": 40.9,
+   "textures": 8
+  },
+  "crowd": {
+   "spots": 42,
+   "near": 10,
+   "cards": 32,
+   "looks": 4,
+   "chairs": 42,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1308
+  }
+ },
+ "awards-late": {
+  "calls": 27,
+  "triangles": 43998,
+  "skinnedMeshes": 6,
+  "tex": {
+   "MB": 40.9,
+   "textures": 8
+  },
+  "crowd": {
+   "spots": 42,
+   "near": 10,
+   "cards": 32,
+   "looks": 4,
+   "chairs": 42,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1542
+  }
+ },
+ "karting": {
+  "calls": 68,
+  "triangles": 372116,
+  "skinnedMeshes": 23,
+  "tex": {
+   "MB": 58.6,
+   "textures": 23
+  },
+  "crowd": {
+   "spots": 164,
+   "near": 3,
+   "cards": 161,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 3,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 2441
+  }
+ },
+ "karting-wide": {
+  "calls": 85,
+  "triangles": 379661,
+  "skinnedMeshes": 23,
+  "tex": {
+   "MB": 58.6,
+   "textures": 23
+  },
+  "crowd": {
+   "spots": 164,
+   "near": 3,
+   "cards": 161,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 3,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1524
+  }
+ },
+ "farewell": {
+  "calls": 62,
+  "triangles": 369057,
+  "skinnedMeshes": 32,
+  "tex": {
+   "MB": 57.5,
+   "textures": 15
+  },
+  "crowd": {
+   "spots": 1256,
+   "near": 8,
+   "cards": 1248,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 2780
+  }
+ },
+ "farewell-wide": {
+  "calls": 62,
+  "triangles": 369057,
+  "skinnedMeshes": 32,
+  "tex": {
+   "MB": 57.5,
+   "textures": 15
+  },
+  "crowd": {
+   "spots": 1256,
+   "near": 8,
+   "cards": 1248,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 2897
+  }
+ }
+}

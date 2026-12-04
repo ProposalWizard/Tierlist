@@ -1,0 +1,25 @@
+{
+ "farewell": {
+  "calls": 43,
+  "triangles": 145522,
+  "skinnedMeshes": 13,
+  "tex": {
+   "MB": 43.9,
+   "textures": 12
+  },
+  "crowd": {
+   "spots": 1256,
+   "near": 4,
+   "cards": 1252,
+   "looks": 4,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 512,
+    "h": 1024,
+    "MB": 2.7
+   },
+   "bakeMs": 1338
+  }
+ }
+}
