@@ -23,8 +23,11 @@
 import type * as THREE from "three";
 
 export interface ContactShadowOptions {
-  /** The floor height (metres), or a function of x, z. Default 0. */
-  groundY?: number | ((x: number, z: number) => number);
+  /**
+   * The floor height (metres), or a function of x, z. Default 0. "root": each person's own top node (the one
+   * the scene moves him by) stands on the floor, as in the street (pavement and road at two heights).
+   */
+  groundY?: number | ((x: number, z: number) => number) | "root";
   /** Patch darkness with no shadow map (Low). Default 0.62. */
   strength?: number;
   /** Patch darkness while a shadow map is live (Medium, High): only the contact. Default 0.26. */
@@ -59,7 +62,7 @@ const LIFT = 0.024;
 /** Over this height above the floor (metres, from the ankle at rest) a person's patch is gone. */
 const FADE_H = 1.1;
 
-interface Person { key: string; meshes: any[]; feet: any[]; hips: any }
+interface Person { key: string; meshes: any[]; feet: any[]; hips: any; top: any }
 interface Rigid { obj: any; w: number; l: number; opacity: number }
 
 const VERT = /* glsl */ `
@@ -95,7 +98,8 @@ function optedOut(o: any): boolean {
 export function installContactShadows(T: any, scene: THREE.Scene, o: ContactShadowOptions = {}): ContactShadows {
   const max = o.max ?? 48, rescan = o.rescan ?? 30, far = o.far ?? 60, pScale = o.personScale ?? 1;
   const strength = o.strength ?? 0.62, withShadows = o.withShadows ?? 0.26;
-  const ground = typeof o.groundY === "function" ? o.groundY : (() => (o.groundY as number | undefined) ?? 0);
+  const byRoot = o.groundY === "root";
+  const ground = typeof o.groundY === "function" ? o.groundY : (() => (typeof o.groundY === "number" ? o.groundY : 0));
 
   const geo = new T.PlaneGeometry(1, 1);
   geo.rotateX(-Math.PI / 2);
@@ -130,7 +134,9 @@ export function installContactShadows(T: any, scene: THREE.Scene, o: ContactShad
       if (!p) {
         const feet = bones.filter((b: any) => FOOT.test(b.name)).slice(0, 2);
         const hips = bones.find((b: any) => /hips$/i.test(b.name)) ?? bones[0];
-        p = { key, meshes: [], feet, hips };
+        let top = m;
+        while (top.parent && top.parent !== scene) top = top.parent;
+        p = { key, meshes: [], feet, hips, top };
         by.set(key, p);
       }
       p.meshes.push(m);
@@ -160,10 +166,10 @@ export function installContactShadows(T: any, scene: THREE.Scene, o: ContactShad
         yaw = Math.atan2(dx, dz);
       } else {
         p.hips.getWorldPosition(v);
-        x = v.x; z = v.z; footY = ground(x, z) + ANKLE_H;
+        x = v.x; z = v.z; footY = NaN; // no feet bones: flat on the floor
       }
-      const g = ground(x, z);
-      const h = Math.max(0, footY - g - ANKLE_H);
+      const g = byRoot ? (p.top.getWorldPosition(v2), v2.y) : ground(x, z);
+      const h = Number.isNaN(footY) ? 0 : Math.max(0, footY - g - ANKLE_H);
       const fade = Math.max(0, 1 - h / FADE_H);
       if (fade <= 0.01) continue;
       const d2 = (x - cx) ** 2 + (g - cy) ** 2 + (z - cz) ** 2;
