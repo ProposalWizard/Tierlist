@@ -62,7 +62,7 @@ uniform vec2 res;
 uniform float cNear, cFar, exposure, bloom, contrast, sat, vignette, grain, time, sharpen, fxaa, fxSharp, dofOnce, dof, dofNear, dofFar, useDepth, lite, bloomThresh, menClean, skinFix;
 uniform vec3 tint, lift, shadowTint, lightTint;
 uniform sampler2D tLut;
-uniform float lutAmt;
+uniform float lutAmt, lutKeep;
 varying vec2 vUv;
 // a 32-cube LUT laid out as a 1024 x 32 strip (blue picks the tile, red across it, green down it)
 vec3 lut32(vec3 c) {
@@ -164,7 +164,12 @@ void main() {
   c = mix(vec3(luma(c)), c, mix(sat, ${TOON_SKIN.sat.toFixed(2)}, skS));
   vec2 v = vUv - 0.5;
   c *= 1.0 - vignette * dot(v, v) * 1.5;
-  if (lutAmt > 0.0) c = mix(c, lut32(c), lutAmt * (1.0 - skK));
+  // lutKeep (the house look, 3 Dec 2026): strong colours (a red kit) keep more of their own colour; the cube
+  // lifts a bright red's green and blue into salmon pink. 0 = every colour takes the full cube, as before
+  if (lutAmt > 0.0) {
+    float ch = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+    c = mix(c, lut32(c), lutAmt * (1.0 - skK) * (1.0 - lutKeep * smoothstep(0.42, 0.72, ch)));
+  }
   c += (hash(gl_FragCoord.xy + fract(time) * 91.0) - 0.5) * grain;
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
@@ -174,6 +179,8 @@ export interface HGrade {
   tint: [number, number, number]; lift: [number, number, number]; vignette: number;
   /** The broadcast colour grade (lib/star/look/params.ts lookLut) and how much of it, 0..1. */
   lut?: any; lutAmt?: number;
+  /** 0..1: how much a strong colour (a kit) is spared the colour cube (the house look's HOUSE_LUT_KEEP). 0 = as before. */
+  lutKeep?: number;
   /** A multiple of the tier's own sharpening (High only; 1 = as it was). */
   sharpen?: number;
   /** Film grain (texture pack Retro 90s); as built 0.012. */
@@ -264,7 +271,7 @@ export function makeHPost(T: any, renderer: any, tier: Quality3d, o: { msaa?: nu
     dof: { value: tier === "high" ? 0.75 : 0 }, dofNear: { value: 58 }, dofFar: { value: 95 }, useDepth: { value: 1 },
     tint: { value: new T.Vector3(1, 1, 1) }, lift: { value: new T.Vector3() },
     shadowTint: { value: new T.Vector3(0.97, 1.0, 1.04) }, lightTint: { value: new T.Vector3(1.03, 1.0, 0.97) },
-    tLut: { value: null }, lutAmt: { value: 0 }, lite: { value: 0 }, bloomThresh: { value: 1 }, menClean: { value: 0 }, skinFix: { value: 0 },
+    tLut: { value: null }, lutAmt: { value: 0 }, lutKeep: { value: 0 }, lite: { value: 0 }, bloomThresh: { value: 1 }, menClean: { value: 0 }, skinFix: { value: 0 },
   };
   const finalMat = new T.ShaderMaterial({ uniforms: fu, vertexShader: VERT, fragmentShader: FINAL, depthTest: false, depthWrite: false });
   const size = new T.Vector2();
@@ -316,7 +323,7 @@ export function makeHPost(T: any, renderer: any, tier: Quality3d, o: { msaa?: nu
         fu.exposure.value = g.exposure; fu.bloom.value = g.bloom * 0.6; fu.contrast.value = g.contrast; fu.sat.value = g.sat;
         fu.vignette.value = g.vignette; fu.time.value = (performance.now() - t0) / 1000; fu.grain.value = g.grain ?? 0.012;
         fu.tint.value.set(...g.tint); fu.lift.value.set(...g.lift);
-        fu.tLut.value = g.lut ?? null; fu.lutAmt.value = g.lut ? (g.lutAmt ?? 1) : 0;
+        fu.tLut.value = g.lut ?? null; fu.lutAmt.value = g.lut ? (g.lutAmt ?? 1) : 0; fu.lutKeep.value = g.lutKeep ?? 0;
         pass(finalMat, null);
         renderer.toneMapping = tm;
         renderer.autoClear = auto;
@@ -351,7 +358,7 @@ export function makeHPost(T: any, renderer: any, tier: Quality3d, o: { msaa?: nu
       fu.vignette.value = g.vignette; fu.time.value = (performance.now() - t0) / 1000; fu.grain.value = g.grain ?? 0.012;
       fu.tint.value.set(...g.tint); fu.lift.value.set(...g.lift);
       fu.sharpen.value = (tier === "high" ? 0.22 : 0) * (g.sharpen ?? 1);
-      fu.tLut.value = g.lut ?? null; fu.lutAmt.value = g.lut ? (g.lutAmt ?? 1) : 0;
+      fu.tLut.value = g.lut ?? null; fu.lutAmt.value = g.lut ? (g.lutAmt ?? 1) : 0; fu.lutKeep.value = g.lutKeep ?? 0;
       pass(finalMat, null);
       renderer.toneMapping = tm;
       renderer.autoClear = auto;

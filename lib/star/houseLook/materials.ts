@@ -30,13 +30,21 @@ import { loadPicture3d } from "../three3d/ktx2";
 import { hTexture } from "../style3d/real/assets";
 import { brickCanvas } from "../garden3d/textures";
 import { tarmacCanvas, kerbCanvas, grassCanvas, tileCanvas, plasterCanvas, carpetCanvas, rubberCanvas, concreteCanvas, rubberLineCanvas } from "./materialCanvases";
+import { grimeCanvas, gritNormalCanvas } from "./groundCanvases";
+import { casinoCarpetCanvas, panellingCanvas, marbleCanvas, feltCanvas, damaskCanvas } from "./roomCanvases";
 
 export type SurfaceKind =
   | "lawn" | "pitch" | "meadow" | "tarmacRoad" | "tarmacYard" | "paving" | "brick"
-  | "plaster" | "boards" | "tile" | "carpet" | "rubber" | "concrete" | "kerb";
+  | "plaster" | "boards" | "tile" | "carpet" | "rubber" | "concrete" | "kerb"
+  // rich rooms (3 Dec 2026, the casino): ./roomCanvases.ts
+  | "casinoCarpet" | "panelling" | "marble" | "felt" | "damask";
 
-/** The kinds whose best version is a photo file: name them in `photos` so they are fetched before the area builds. */
-export type PhotoKind = "lawn" | "pitch" | "paving" | "boards" | "carpet";
+/**
+ * The kinds whose best version is a photo file: name them in `photos` so they are fetched before the area
+ * builds. "trees" is not a surface: it is the garden's leaf-card tree picture (garden3d/cardTrees.ts ATLAS),
+ * fetched here so the house scenery (./scenery.ts) can stand textured trees in an area. Medium and High only.
+ */
+export type PhotoKind = "lawn" | "pitch" | "paving" | "boards" | "carpet" | "trees";
 
 export interface SurfaceSpec {
   /** Metres one copy of the picture covers (across, along). */
@@ -62,6 +70,11 @@ export const HOUSE_SURFACES: Record<SurfaceKind, SurfaceSpec> = {
   rubber: { metres: [2, 2], px: [512, 512], from: "the gym's rubber tiles (gymPlace rubberCanvas), 1 m tiles" },
   concrete: { metres: [2, 2], px: [256, 256], from: "the arena's concrete (style3d/real/arena.ts), bigger, with stains" },
   kerb: { metres: [0.7, 2], px: [64, 256], from: "painted: 1 m red, 1 m white" },
+  casinoCarpet: { metres: [2, 2], px: [1024, 1024], from: "painted: red ground, gold-and-teal medallions on a half-drop, a vine lattice, tufted pile; the casino's pile bump map; world tone patches break the repeat" },
+  panelling: { metres: [2.4, 1.2], px: [1024, 512], from: "painted: mahogany, two raised panels a copy with lit and shaded bevels and a brass bead; v from the floor (a dado)" },
+  marble: { metres: [1, 1], px: [512, 512], from: "painted in its own ground and vein colours: soft clouds, wandering forked veins" },
+  felt: { metres: [0.8, 0.8], px: [512, 512], from: "painted: near-white fibre fuzz and mottle (the colour is the material's); wear is laid per table" },
+  damask: { metres: [0.6, 0.9], px: [512, 768], from: "painted: a damask flower on a half-drop, in tone (the colour is the material's)" },
 };
 
 export interface MatOpts {
@@ -69,6 +82,8 @@ export interface MatOpts {
   colour?: string;
   /** true: the mesh carries tones from groundGeometry / wallGeometry (a `color` attribute). Never true on a plain mesh: it would draw black. */
   tones?: boolean;
+  /** Marble only: the vein colour (the colour is the ground). */
+  vein?: string;
 }
 export interface HouseMaterials {
   area: string;
@@ -96,11 +111,42 @@ export interface HouseMaterials {
   concrete(o?: MatOpts): any;
   /** Red and white kerb blocks (u across 0.7 m, v along: 2 m to a pair). */
   kerb(o?: MatOpts): any;
+  /** A patterned casino carpet (its own colours; `colour` tints it, white = as painted). World tone patches break its repeat. */
+  casinoCarpet(o?: MatOpts): any;
+  /** Wood panelling for a lower wall: u along the wall, v up from the floor, in metres; 1.2 m high to a copy. */
+  panelling(o?: MatOpts): any;
+  /** Polished marble: `colour` its ground, `vein` its veins. */
+  marble(o?: MatOpts): any;
+  /** Table felt (`colour`: green, blue, red …). */
+  felt(o?: MatOpts): any;
+  /** Damask wallpaper in `colour`. */
+  damask(o?: MatOpts): any;
   /** The dark rubber on a racing line, `width` metres wide (see-through at its edges; u in metres from the line's middle, v in metres along it). */
   rubberLine(width?: number): any;
   /** The kinds this area has asked for so far. */
   used(): SurfaceKind[];
+  /** The garden's leaf-card tree picture and its bump picture, when "trees" was in `photos` and it arrived (else null: the scenery then stands the low-poly trees). */
+  leafAtlas(): { map: any; nrm: any | null } | null;
 }
+
+/**
+ * THE WORLD-SPACE GRIME (3 Dec 2026, Harry: "still flat concrete ... nuance needed"). A large soft tone-and-
+ * dirt picture (groundCanvases.ts grimeCanvas) laid over a hard surface by where it is in the WORLD, not by
+ * its own picture's tile, read twice at two sizes and two turns: so a 4 m tarmac tile no longer shows as a
+ * 4 m repeat, and two areas' pavements are never stained the same. Its green channel says "wet": there the
+ * surface is darker and, on Medium and High, smoother (a damp patch catches the light). How strong, per kind:
+ */
+export const GRIME: Partial<Record<SurfaceKind, { k: number; wet: number }>> = {
+  concrete: { k: 0.55, wet: 0.5 },
+  paving: { k: 0.45, wet: 0.45 },
+  tarmacRoad: { k: 0.7, wet: 0.6 },
+  tarmacYard: { k: 0.9, wet: 0.55 },
+  plaster: { k: 0.22, wet: 0 },
+  // a carpet walked on: darker worn lanes and paler patches every few metres, so its 2 m pattern never repeats exactly
+  casinoCarpet: { k: 0.55, wet: 0 },
+};
+/** One copy of the grime picture, metres (an odd number, so it never lines up with a tile). */
+export const GRIME_METRES = 31.3;
 
 // ── the pictures: kept for the page's life, shared by every area ──
 const TEX = new Map<string, any>();
@@ -144,6 +190,71 @@ function photo(T: any, url: string, kind: SurfaceKind, srgb: boolean): Promise<a
 }
 const got = (url: string, kind: SurfaceKind): any | null => READY.get(`${url}|${kind}`) ?? null;
 
+let GRIME_T: any = null, GRIT_T: any = null;
+function grimeTex(T: any) {
+  if (!GRIME_T) { GRIME_T = new T.CanvasTexture(grimeCanvas()); GRIME_T.colorSpace = T.NoColorSpace; GRIME_T.wrapS = GRIME_T.wrapT = T.RepeatWrapping; GRIME_T.anisotropy = 4; }
+  return GRIME_T;
+}
+/** Fine grit bumps, 1 m to a copy (concrete, tarmac): Medium and High. */
+function gritTex(T: any) {
+  if (!GRIT_T) { GRIT_T = new T.CanvasTexture(gritNormalCanvas()); GRIT_T.colorSpace = T.NoColorSpace; GRIT_T.wrapS = GRIT_T.wrapT = T.RepeatWrapping; }
+  return GRIT_T;
+}
+/**
+ * Lay the world-space grime over a material (see GRIME). On a wall (plaster) it is read on the wall's own
+ * plane, fading up from the floor. `shine`: also make wet patches smoother (Medium and High).
+ */
+export function withGrime(T: any, m: any, g: { k: number; wet: number }, shine: boolean, wall = false) {
+  m.userData.grime = { value: grimeTex(T) };
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh: any, r: any) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uGrime = m.userData.grime;
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vGrimeW;\nvarying vec3 vGrimeN;")
+      .replace("#include <project_vertex>", `#include <project_vertex>
+  {
+    vec4 gw = vec4(transformed, 1.0);
+    #ifdef USE_INSTANCING
+      gw = instanceMatrix * gw;
+    #endif
+    vGrimeW = (modelMatrix * gw).xyz;
+    vGrimeN = normalize(mat3(modelMatrix) * objectNormal);
+  }`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform sampler2D uGrime;\nvarying vec3 vGrimeW;\nvarying vec3 vGrimeN;\nfloat grimeWet = 0.0;")
+      .replace("#include <map_fragment>", `#include <map_fragment>
+  {
+    // which plane to read it on: the ground's (x, z), or a wall's (along it, up)
+    vec2 gp = ${wall ? "abs(vGrimeN.x) > abs(vGrimeN.z) ? vGrimeW.zy : vGrimeW.xy" : "vGrimeW.xz"};
+    vec2 ga2 = gp / ${GRIME_METRES.toFixed(1)};
+    vec2 gb2 = mat2(0.8, -0.6, 0.6, 0.8) * gp / ${(GRIME_METRES * 0.37).toFixed(2)} + vec2(0.37, 0.71);
+    vec4 ga = texture2D(uGrime, ga2), gb = texture2D(uGrime, gb2);
+    float gTone = (ga.r * 0.65 + gb.r * 0.35) / 0.75;
+    float gWet = clamp(max(ga.g, gb.g * 0.8) * 2.0 - 1.0, 0.0, 1.0) * ${g.wet.toFixed(2)};
+    ${wall ? "gTone = mix(gTone, 1.0, smoothstep(0.2, 1.6, vGrimeW.y));" : ""}
+    diffuseColor.rgb *= mix(1.0, gTone, ${g.k.toFixed(2)}) * (1.0 - 0.22 * gWet);
+    grimeWet = gWet;
+  }`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+  ${shine ? "roughnessFactor = mix(roughnessFactor, 0.32, grimeWet);" : ""}`);
+  };
+  const key = `house-grime-${g.k}-${g.wet}-${shine ? 1 : 0}-${wall ? 1 : 0}`;
+  const prevKey = m.customProgramCacheKey?.bind(m);
+  m.customProgramCacheKey = () => `${prevKey ? prevKey() : ""}|${key}`;
+  return m;
+}
+
+let LEAF: Promise<{ map: any; nrm: any | null } | null> | null = null;
+/** The garden's leaf-card tree picture, fetched once for the page's life (null when it cannot be fetched). */
+function leafAtlasOnce(T: any): Promise<{ map: any; nrm: any | null } | null> {
+  if (!LEAF) {
+    LEAF = import("../garden3d/cardTrees").then(({ loadCardAtlas }) => loadCardAtlas(T, null)).catch(() => null)
+      .then((l) => { if (!l) LEAF = null; return l; });
+  }
+  return LEAF;
+}
+
 const GRASS_COL = "/star/h3d/grass-col.webp", GRASS_NRM = "/star/h3d/grass-nrm.webp";
 const PAVE_COL = "/star/garden3d/h/paving.webp", PAVE_NRM = "/star/garden3d/h/paving-nrm.webp";
 const PARQ_COL = "/star/shop3d/h/parquet.webp", PARQ_NRM = "/star/shop3d/h/parquet-nrm.webp";
@@ -168,6 +279,9 @@ export async function loadHouseMaterials(T: any, o: { area: string; tier: Qualit
   if (want.has("paving")) { jobs.push(photo(T, PAVE_COL, "paving", true)); if (bump) jobs.push(photo(T, PAVE_NRM, "paving", false)); }
   if (want.has("boards")) { jobs.push(photo(T, PARQ_COL, "boards", true)); if (bump) jobs.push(photo(T, PARQ_NRM, "boards", false)); }
   if (want.has("carpet") && bump) jobs.push(photo(T, PILE_NRM, "carpet", false));
+  // the garden's leaf-card tree picture, for the scenery's trees (Medium and High; Low keeps the low-poly trees)
+  let leaf: { map: any; nrm: any | null } | null = null;
+  if (want.has("trees") && bump) jobs.push(leafAtlasOnce(T).then((l) => { leaf = l; }));
   await Promise.all(jobs);
 
   const used = new Set<SurfaceKind>();
@@ -177,14 +291,18 @@ export async function loadHouseMaterials(T: any, o: { area: string; tier: Qualit
   const mats = new Map<string, any>();
   const sharp = (t: any) => { if (t && t.anisotropy !== an) { t.anisotropy = an; t.needsUpdate = true; } return t; };
   const make = (kind: SurfaceKind, op: MatOpts | undefined, build: () => Record<string, any>): any => {
-    const key = `${kind}|${op?.colour ?? ""}|${op?.tones ? 1 : 0}`;
+    const key = `${kind}|${op?.colour ?? ""}|${op?.vein ?? ""}|${op?.tones ? 1 : 0}`;
     let m = mats.get(key);
     if (!m) {
       if (!used.has(kind)) { used.add(kind); note.kinds = Array.from(used); }
       const p = build();
       for (const k of ["map", "normalMap"]) if (p[k]) sharp(p[k]); else delete p[k];
+      // fine grit bumps on concrete and tarmac (Medium and High), the grime over every hard surface
+      if (bump && !p.normalMap && (kind === "concrete" || kind === "tarmacRoad" || kind === "tarmacYard")) { p.normalMap = sharp(gritTex(T)); p.normalScale = new T.Vector2(0.55, 0.55); }
       m = new T.MeshStandardMaterial({ metalness: 0, vertexColors: !!op?.tones, ...p });
       m.name = `house:${kind}`;
+      const gr = GRIME[kind];
+      if (gr) withGrime(T, m, gr, bump, kind === "plaster");
       mats.set(key, m);
     }
     return m;
@@ -223,6 +341,11 @@ export async function loadHouseMaterials(T: any, o: { area: string; tier: Qualit
     rubber: (op) => make("rubber", op, () => ({ map: painted(T, "rubber", "rubber", rubberCanvas), color: op?.colour ?? "#ffffff", roughness: 0.92 })),
     concrete: (op) => make("concrete", op, () => ({ map: painted(T, "concrete", "concrete", concreteCanvas), color: op?.colour ?? "#a9abaf", roughness: 0.9 })),
     kerb: (op) => make("kerb", op, () => ({ map: painted(T, "kerb", "kerb", kerbCanvas), color: op?.colour ?? "#ffffff", roughness: 0.7, side: T.DoubleSide })),
+    casinoCarpet: (op) => make("casinoCarpet", op, () => ({ map: painted(T, "casino-carpet", "casinoCarpet", casinoCarpetCanvas), color: op?.colour ?? "#ffffff", roughness: 0.97, ...nrm(PILE_NRM, "carpet", 0.6) })),
+    panelling: (op) => make("panelling", op, () => ({ map: painted(T, "panelling", "panelling", panellingCanvas), color: op?.colour ?? "#ffffff", roughness: 0.38, envMapIntensity: 0.9 })),
+    marble: (op) => make("marble", op, () => ({ map: painted(T, `marble|${op?.colour ?? ""}|${op?.vein ?? ""}`, "marble", () => marbleCanvas(op?.colour, op?.vein)), color: "#ffffff", roughness: 0.14, envMapIntensity: 1.0 })),
+    felt: (op) => make("felt", op, () => ({ map: painted(T, "felt", "felt", feltCanvas), color: op?.colour ?? "#1d7a46", roughness: 1 })),
+    damask: (op) => make("damask", op, () => ({ map: painted(T, "damask", "damask", damaskCanvas), color: op?.colour ?? "#7a1a2c", roughness: 0.72 })),
     rubberLine: (width = 2.6) => {
       let m = mats.get("rubber-line");
       if (!m) {
@@ -236,6 +359,7 @@ export async function loadHouseMaterials(T: any, o: { area: string; tier: Qualit
       return m;
     },
     used: () => Array.from(used),
+    leafAtlas: () => leaf,
   };
   return kit;
 }

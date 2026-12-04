@@ -14,6 +14,7 @@
 import type { Rng } from "./rng";
 import type { Action3, World } from "./world";
 import type { PlayState } from "../three3d/practiceCam";
+import type { DrillViews } from "../three3d/drillView";
 import { CX } from "./constants";
 import { makeFreeRoam, freeRoamReward, freeRoamScore, FREE_ROAM_TARGET, type Person3 } from "./freeRoam";
 import { makeTwoTouch, twoTouchReward, TWO_TOUCH_RALLIES, TWO_TOUCH_TARGET } from "./twoTouch";
@@ -63,6 +64,11 @@ export interface DrillSession {
    * "chase": behind you, turning with you (Wembley). "pair": side-on, you and your partner.
    */
   camera: "chase" | "pair" | "practice";
+  /**
+   * The views this drill allows and the one it opens on (../three3d/drillView.ts: first person | over the shoulder |
+   * wide; the small camera button cycles them). Unset: all three, opening over the shoulder (the camera above).
+   */
+  views?: DrillViews;
   /** The practice camera's brief: what to keep in shot with you; whether to track a cross in the air. */
   frame?: (w: World) => { target: { x: number; y: number }; trackBall?: boolean; play?: PlayState };
   /**
@@ -127,6 +133,8 @@ export const DRILLS: DrillDef[] = [
       const { world, state } = makeTwoTouch({ seed: ctx.seed, you: ctx.you, mate });
       return {
         world, camera: "practice", stick: "corner",
+        // the ball is at your feet: your own eyes would not see your touch
+        views: { allowed: ["shoulder", "wide"], default: "shoulder" },
         frame: (w) => { const m = w.get(mate.id); return { target: m ? { x: m.x, y: m.y } : GOAL_MOUTH }; },
         hint: "Tap as the ball drops to your foot to control it. Swipe at him to send it back: direction aims, length is the weight.",
         hints: {
@@ -151,6 +159,9 @@ export const DRILLS: DrillDef[] = [
       const { world, state } = makeFreeRoam({ seed: ctx.seed, you: ctx.you, mates: ctx.mates.slice(0, 2), keeperOverall: ctx.keeperOverall });
       return {
         world, camera: "practice", call: true,
+        // the ball is at your feet and to the side: from your own eyes on an upright phone you would not see it
+        // (checked on a still, 3 Dec 2026), so no first person here
+        views: { allowed: ["shoulder", "wide"], default: "shoulder" },
         // frame the play (practiceCam.ts play mode): tight on you with the ball, the ball when it's away
         frame: (w) => {
           const you = w.you();
@@ -222,6 +233,8 @@ export const DRILLS: DrillDef[] = [
       const nMen = wembleyPlayers(mode, count);
       const session: DrillSession = {
         world, camera: "chase", bibs: true,
+        // the ball at your feet, as Free Roam: no first person
+        views: { allowed: ["shoulder", "wide"], default: "shoulder" },
         hint: "Left thumb: move. Tap: tackle / pass. Drag back and let go: shoot. Score to go through.",
         get buttons() {
           if (state.over) return [];

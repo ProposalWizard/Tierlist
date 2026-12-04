@@ -95,7 +95,8 @@ export function followInput(c: FreeCar, pts: number[], cruise = 11): FreeInput &
   let da = Math.atan2(pts[ti] - c.x, pts[ti + 1] - c.z) - c.yaw;
   while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
   // facing the wrong way on a road too narrow to swing round: back up, wheel the other way
-  if (Math.abs(da) > 2.0 && left > 8) return { go: -1, turn: -Math.sign(da), left };
+  // (nearly straight behind you: always the same way round, or the wheel flips each step and you never turn)
+  if (Math.abs(da) > 2.0 && left > 8) return { go: -1, turn: Math.abs(da) > 2.8 ? -1 : -Math.sign(da), left };
   const want = Math.min(cruise, Math.sqrt(2 * 3.5 * Math.max(0, left - 1.5)), Math.abs(da) > 0.5 ? 5 : cruise);
   return { go: c.v < want - 0.3 ? 1 : c.v > want + 0.6 ? -1 : 0, turn: Math.max(-1, Math.min(1, da * 2.2)), left };
 }

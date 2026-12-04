@@ -1,0 +1,7 @@
+photos kept: men 38, women 92; renders: 30
+measure              men med [p10..p90]           women med [p10..p90]         ours0             
+widthToFace          +1.00 [+0.79..+1.10] n32     +1.01 [+0.81..+1.13] n51     +0.97             
+lensMidToEye         -0.01 [-0.06..+0.09] n38     -0.01 [-0.08..+0.07] n92     +0.03             
+bridgeToEye          +0.03 [-0.03..+0.11] n32     +0.02 [-0.08..+0.10] n81     +0.03             
+lensTopToBrow        -0.04 [-0.09..+0.10] n38     -0.03 [-0.12..+0.11] n92     -0.01             
+lensHeight           +0.33 [+0.17..+0.44] n38     +0.41 [+0.27..+0.51] n92     +0.38             

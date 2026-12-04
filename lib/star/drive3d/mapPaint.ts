@@ -11,7 +11,9 @@
  * No three.js, no React, no files. North is up; +x of the world is to the LEFT (the game's left is +x).
  */
 import type { DriveMapData } from "./scene";
-import type { MapPlace, MapPlaceId } from "./mapPlaces";
+import type { MapPlace } from "./mapPlaces";
+import type { PlaceIconId } from "./placeDefs";
+import { cellMid, FOG_CELL, type Fog } from "../towns/fog";
 
 export const MAP_PAD_M = 28;
 
@@ -26,6 +28,66 @@ export interface PaintOpts {
   pad?: number;
   /** A pale inlaid line round the edge (the 3D board). */
   border?: boolean;
+  /** Towns (../towns/fog.ts): grey over what you have not seen. */
+  fog?: Fog;
+}
+
+// ───────────────────────── the fog (towns, 3 Dec 2026) ─────────────────────────
+
+/** Where a painted map is: what the fog needs to lie on it. */
+export interface PaintFrame { x1: number; z1: number; s: number; w: number; h: number }
+
+/**
+ * The fog over a painted map, as its own canvas (the same size): the parts of town you have not seen are a flat
+ * grey-green with their streets drawn faint grey; what you have seen is cut out of it with soft edges. The
+ * mini-map keeps this canvas and cuts more out of it as you pass (`eraseFogCell`): that is the reveal.
+ */
+export function fogLayer(data: Pick<DriveMapData, "lines" | "island">, f: PaintFrame, fog: Fog): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = f.w; cv.height = f.h;
+  const g = cv.getContext("2d")!;
+  const X = (x: number) => (f.x1 - x) * f.s, Y = (z: number) => (f.z1 - z) * f.s;
+  g.fillStyle = "#59625b"; g.fillRect(0, 0, f.w, f.h);
+  // a little grain, so it reads as paper, not a hole
+  const r = rng(4242), n = Math.min(9000, Math.round((f.w * f.h) / 90));
+  for (let i = 0; i < n; i++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.07)"; g.fillRect(r() * f.w, r() * f.h, 1.4, 1.4); }
+  // the streets, faint: you can see there is a town, not what is in it
+  g.lineCap = "round"; g.lineJoin = "round";
+  for (const l of data.lines) {
+    if (l.reach === false) continue;
+    g.strokeStyle = l.main ? "rgba(196,202,198,.62)" : "rgba(176,184,180,.5)";
+    g.lineWidth = Math.max(l.main ? 2.4 : 1.6, l.w * f.s * (l.main ? 0.85 : 0.7));
+    g.beginPath(); for (let i = 0; i + 1 < l.pts.length; i += 2) { if (i) g.lineTo(X(l.pts[i]), Y(l.pts[i + 1])); else g.moveTo(X(l.pts[i]), Y(l.pts[i + 1])); } g.stroke();
+  }
+  g.strokeStyle = "rgba(196,202,198,.5)"; g.lineWidth = Math.max(1.2, 1.2 * f.s);
+  g.beginPath(); g.arc(X(data.island.x), Y(data.island.z), data.island.r * f.s, 0, 6.3); g.stroke();
+  for (const i of fog.cells()) eraseFogCell(g, f, i, 1);
+  return cv;
+}
+
+/** Cut one seen square out of the fog: a soft round hole `k` (0 to 1) of its full size. */
+export function eraseFogCell(g: CanvasRenderingContext2D, f: PaintFrame, i: number, k: number) {
+  const [mx, mz] = cellMid(i);
+  const x = (f.x1 - mx) * f.s, y = (f.z1 - mz) * f.s, R = FOG_CELL * 0.95 * f.s * Math.max(0.05, k);
+  g.save();
+  g.globalCompositeOperation = "destination-out";
+  const gr = g.createRadialGradient(x, y, R * 0.55, x, y, R);
+  gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, 6.3); g.fill();
+  g.restore();
+}
+
+/** A place you have not found yet: a grey disc with a dashed rim and a "?". */
+export function drawUnknownBadge(g: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
+  g.save();
+  g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.arc(cx + r * 0.12, cy + r * 0.2, r * 1.02, 0, 6.3); g.fill();
+  const gr = g.createLinearGradient(cx, cy - r, cx, cy + r); gr.addColorStop(0, "#c9ced4"); gr.addColorStop(1, "#7d8590");
+  g.globalAlpha = 0.9; g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.fill(); g.globalAlpha = 1;
+  g.lineWidth = Math.max(1.1, r * 0.15); g.strokeStyle = "rgba(8,10,16,.85)"; g.setLineDash([r * 0.5, r * 0.36]);
+  g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#1f252d"; g.font = `900 ${Math.round(r * 1.25)}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("?", cx, cy + r * 0.06);
+  g.restore();
 }
 
 const rng = (seed: number) => { let a = seed >>> 0 || 1; return () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; }; };
@@ -138,6 +200,9 @@ export function paintMap(data: DriveMapData, o: PaintOpts): PaintedMap {
     g.fillStyle = "#58a04a"; g.beginPath(); g.arc(ix, iy, ir, 0, 6.3); g.fill();
     g.fillStyle = "#2f6b37"; g.beginPath(); g.arc(ix, iy, ir * 0.45, 0, 6.3); g.fill(); }
 
+  // towns: the parts of town you have not been to, grey, their streets faint
+  if (o.fog) g.drawImage(fogLayer(data, { x1, z1, s, w: W, h: H }, o.fog), 0, 0);
+
   if (o.border) {
     const m = pad * 0.32 * s;
     g.strokeStyle = "rgba(246,231,166,.8)"; g.lineWidth = Math.max(2, 1.1 * s); g.strokeRect(m, m, W - m * 2, H - m * 2);
@@ -149,7 +214,7 @@ export function paintMap(data: DriveMapData, o: PaintOpts): PaintedMap {
 // ───────────────────────── the icons ─────────────────────────
 
 /** A place's picture, drawn in a box 2r across round (cx, cy), in one colour. No letters. */
-export function drawPlaceIcon(g: CanvasRenderingContext2D, id: MapPlaceId | "star" | "car", cx: number, cy: number, r: number, ink = "#0b0d12") {
+export function drawPlaceIcon(g: CanvasRenderingContext2D, id: PlaceIconId | "star" | "car" | "clock", cx: number, cy: number, r: number, ink = "#0b0d12") {
   g.save(); g.translate(cx, cy); g.scale(r, r);
   g.fillStyle = ink; g.strokeStyle = ink; g.lineJoin = "round"; g.lineCap = "round";
   const P = (...p: number[]) => { g.beginPath(); for (let i = 0; i < p.length; i += 2) { if (i) g.lineTo(p[i], p[i + 1]); else g.moveTo(p[i], p[i + 1]); } g.closePath(); };
@@ -202,6 +267,41 @@ export function drawPlaceIcon(g: CanvasRenderingContext2D, id: MapPlaceId | "sta
       g.lineWidth = 0.15; g.beginPath(); g.moveTo(0.14, -0.36); g.lineTo(0.5, -0.78); g.stroke();
       g.fillRect(-0.5, 0.3, 1, 0.5);
       break;
+    case "studio": // a clapperboard: the striped arm tipped up, the slate under it
+      g.save(); g.translate(-0.7, -0.3); g.rotate(-0.26); g.fillRect(0, -0.3, 1.5, 0.26); g.restore();
+      g.fillRect(-0.7, -0.22, 1.4, 0.2);
+      g.lineWidth = 0.16; g.strokeRect(-0.62, 0.06, 1.24, 0.66);
+      g.fillRect(-0.4, 0.28, 0.8, 0.1); g.fillRect(-0.4, 0.48, 0.5, 0.1);
+      break;
+    case "office": // a tall block with rows of windows cut out
+      g.lineWidth = 0.16; g.strokeRect(-0.5, -0.76, 1, 1.5);
+      for (let i = 0; i < 3; i++) for (const x of [-0.3, 0.08]) g.fillRect(x, -0.56 + i * 0.36, 0.22, 0.2);
+      g.fillRect(-0.12, 0.5, 0.24, 0.24);
+      break;
+    case "restaurant": // a fork and a knife
+      g.lineWidth = 0.13;
+      for (const x of [-0.56, -0.38, -0.2]) { g.beginPath(); g.moveTo(x, -0.8); g.lineTo(x, -0.3); g.stroke(); }
+      g.beginPath(); g.moveTo(-0.56, -0.3); g.quadraticCurveTo(-0.38, -0.02, -0.2, -0.3); g.stroke();
+      g.lineWidth = 0.17; g.beginPath(); g.moveTo(-0.38, -0.14); g.lineTo(-0.38, 0.8); g.stroke();
+      g.beginPath(); g.moveTo(0.4, 0.8); g.lineTo(0.4, -0.8); g.quadraticCurveTo(0.74, -0.5, 0.62, 0.06); g.lineTo(0.4, 0.06); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(0.4, 0.06); g.lineTo(0.4, 0.8); g.stroke();
+      break;
+    case "hospital": // a cross
+      g.fillRect(-0.24, -0.76, 0.48, 1.52); g.fillRect(-0.76, -0.24, 1.52, 0.48);
+      break;
+    case "hotel": // a bed: the headboard, the pillow, the cover
+      g.fillRect(-0.8, -0.5, 0.17, 1.2); g.fillRect(-0.8, 0.14, 1.6, 0.26); g.fillRect(0.63, 0.14, 0.17, 0.56);
+      g.beginPath(); g.arc(-0.36, -0.1, 0.2, 0, 6.3); g.fill();
+      P(-0.08, -0.22, 0.5, -0.22, 0.63, 0.1, -0.08, 0.1); g.fill();
+      break;
+    case "park": // two trees and a bench
+      g.beginPath(); g.arc(-0.36, -0.3, 0.44, 0, 6.3); g.fill(); g.fillRect(-0.44, 0.06, 0.16, 0.7);
+      g.beginPath(); g.arc(0.42, -0.02, 0.32, 0, 6.3); g.fill(); g.fillRect(0.36, 0.24, 0.12, 0.52);
+      break;
+    case "clock": // a clock face: the ring and two hands
+      g.lineWidth = 0.22; g.beginPath(); g.arc(0, 0, 0.8, 0, 6.3); g.stroke();
+      g.lineWidth = 0.2; g.beginPath(); g.moveTo(0, -0.5); g.lineTo(0, 0); g.lineTo(0.36, 0.2); g.stroke();
+      break;
     case "star": {
       g.beginPath();
       for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 0.42 : 1; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
@@ -218,8 +318,8 @@ export function drawPlaceIcon(g: CanvasRenderingContext2D, id: MapPlaceId | "sta
 export interface BadgeState { dest?: boolean; picked?: boolean; far?: boolean }
 
 /** A place's marker: a coloured disc with a lit top, a rim, its picture. Not built yet: grey and see-through. A
- *  story wants you there: a gold star on its shoulder. */
-export function drawBadge(g: CanvasRenderingContext2D, p: Pick<MapPlace, "id" | "colour" | "built" | "wanted">, cx: number, cy: number, r: number, st: BadgeState = {}) {
+ *  story wants you there: a gold star on its shoulder. A temporary place (a mission): a small clock on the other. */
+export function drawBadge(g: CanvasRenderingContext2D, p: Pick<MapPlace, "icon" | "colour" | "built" | "wanted" | "temp">, cx: number, cy: number, r: number, st: BadgeState = {}) {
   g.save();
   // the shadow it throws on the map
   g.fillStyle = "rgba(0,0,0,.4)"; g.beginPath(); g.arc(cx + r * 0.12, cy + r * 0.2, r * 1.02, 0, 6.3); g.fill();
@@ -233,7 +333,13 @@ export function drawBadge(g: CanvasRenderingContext2D, p: Pick<MapPlace, "id" | 
   g.strokeStyle = st.dest ? "#fde047" : st.picked ? "#ffffff" : "rgba(8,10,16,.9)";
   if (ghost && !st.dest && !st.picked) g.setLineDash([r * 0.5, r * 0.36]);
   g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.stroke(); g.setLineDash([]);
-  drawPlaceIcon(g, p.id, cx, cy + r * 0.02, r * 0.62, ghost ? "#2b323c" : "#0b0d12");
+  drawPlaceIcon(g, p.icon, cx, cy + r * 0.02, r * 0.62, ghost ? "#2b323c" : "#0b0d12");
+  if (p.temp) {
+    const sx = cx - r * 0.8, sy = cy - r * 0.76, sr = Math.max(4, r * 0.5);
+    g.fillStyle = "#0b0d12"; g.beginPath(); g.arc(sx, sy, sr + 1.4, 0, 6.3); g.fill();
+    g.fillStyle = "#fff7ed"; g.beginPath(); g.arc(sx, sy, sr, 0, 6.3); g.fill();
+    drawPlaceIcon(g, "clock", sx, sy, sr * 0.82, "#c2410c");
+  }
   if (p.wanted) {
     const sx = cx + r * 0.78, sy = cy - r * 0.78, sr = Math.max(4.2, r * 0.62);
     drawPlaceIcon(g, "star", sx, sy, sr + 1.5, "#0b0d12"); drawPlaceIcon(g, "star", sx, sy, sr, "#fde047");

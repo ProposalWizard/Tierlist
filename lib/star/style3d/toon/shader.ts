@@ -70,12 +70,13 @@ uniform vec4 uNameBox;    // the name on the back: centre x, centre y, width, he
 uniform vec4 uFrontNum;   // the small number on his right chest: x, y, size, on
 uniform vec4 uPattern;    // kind (0 plain, 1 stripes, 2 hoops, 3 halves, 4 sleeves), stripe width, -, -
 uniform vec3 uPat2;       // the pattern's second colour
-uniform vec4 uCloth;      // weave strength, seam darkness, skin shade (long sleeves over skin), -
+uniform vec4 uCloth;      // weave strength, seam darkness, skin shade (long sleeves over skin), cloth form (0 = off, as it was; the people-options test)
 uniform vec4 uHome;       // Home light (0/1), ink edge, brightest a pixel may be, - (HOME_LIGHT)
 uniform vec3 uHomeSun;    // Home's sun, in view space
 uniform vec4 uSmall;      // a small man (smallMen.ts): flat cel (0/1), skin/hair map mip bias, -, -
 float tnLitEdge = 0.0;
 float tnFace = 0.0;       // this point is face skin (set before the lights)
+uniform vec4 uDarkSkin;   // TOON_DARK_SKIN: sheen, edge light, shade lift, on (0 = as it was)
 uniform vec4 uSkinFx;     // TOON_SKIN: mark skin for the post (0/1), probe (0/1/2), white balance on skin (0..1), even paint (0/1)
 uniform vec4 uRimFx;      // TOON_RIM: colour (linear), strength
 uniform vec3 uRimDirV;    // TOON_RIM: where it comes from, in the camera's own frame
@@ -588,6 +589,30 @@ export const TOON_SKIN = {
   /** The even skin paint (TOON_SKIN_PAINT) on (?skinpaint=0: the old per-channel ratio). */
   paint: typeof window === "undefined" || new URLSearchParams(window.location.search).get("skinpaint") !== "0",
 };
+/**
+ * DARK SKIN READS AS LIT SKIN (Harry, 3 Dec 2026, on the physio room still: the darkest tones drew as one
+ * flat near-black shape, the face a silhouette from across a room). The tone itself is not made lighter.
+ * Skin this dark shows its form by what the light does ON it, so the two darkest tones (Dark, Deep; a little
+ * on Brown; nothing from Olive up) get, from the scene's own light level and in the skin's own hue:
+ *   - `sheen`: a broad soft shine where the skin faces up and towards the camera (brow, nose, cheekbone,
+ *     shoulder, forearm);
+ *   - `edge`: a warm light along the edge that faces up (the jaw, the nose and the arm stand off the wall);
+ *   - `lift`: the shade side a little less deep, so the far cheek and the neck are not a hole.
+ * One shared uniform for every Style A body: no light, no draw. `?darkskin=0` on any page shows it off.
+ */
+export const TOON_DARK_SKIN = {
+  sheen: 0.085, edge: 0.11, lift: 0.3,
+  /** The skin tone's brightness (linear) the help fades out over: full at Dark, none from Olive. */
+  from: 0.035, to: 0.16,
+  on: typeof window === "undefined" || new URLSearchParams(window.location.search).get("darkskin") !== "0",
+};
+let darkSkinUniform: { value: THREE.Vector4 } | null = null;
+function toonDarkSkinUniform(T: Three): { value: THREE.Vector4 } {
+  darkSkinUniform ??= { value: new T.Vector4(TOON_DARK_SKIN.sheen, TOON_DARK_SKIN.edge, TOON_DARK_SKIN.lift, TOON_DARK_SKIN.on ? 1 : 0) };
+  return darkSkinUniform;
+}
+/** A test page tries other numbers (sheen, edge, lift, on) without a reload. */
+export function setToonDarkSkin(sheen: number, edge: number, lift: number, on = 1): void { darkSkinUniform?.value.set(sheen, edge, lift, on); }
 let skinUniform: { value: THREE.Vector4 } | null = null;
 function toonSkinUniform(T: Three): { value: THREE.Vector4 } {
   skinUniform ??= { value: new T.Vector4(0, 0, TOON_SKIN.on ? TOON_SKIN.whiteBalance : 0, TOON_SKIN.paint ? 1 : 0) };
@@ -720,6 +745,7 @@ export function patchToonBody(T: Three, mat: THREE.MeshStandardMaterial, u: Reco
     const rt = (renderer as unknown as { getRenderTarget?: () => { isXRRenderTarget?: boolean } | null }).getRenderTarget?.() ?? null;
     if ((renderer as unknown as { toneMapping?: number }).toneMapping === T.ACESFilmicToneMapping && (!rt || rt.isXRRenderTarget)) sh.fragmentShader = "#define TN_ACES_SCREEN\n" + sh.fragmentShader;
     sh.uniforms.uSkinFx = skinU;
+    sh.uniforms.uDarkSkin = toonDarkSkinUniform(T);
     Object.assign(sh.uniforms, toonRimUniforms(T));
     sh.vertexShader = sh.vertexShader
       // TOON_AREST: a body rebuilt to other proportions (toon/proportions.ts) carries the file's own rest
@@ -748,6 +774,37 @@ ${(T.ShaderChunk as Record<string, string>).map_fragment.replace("texture2D( map
     float rK = pow(1.0 - rNdv, 2.4) * smoothstep(-0.3, 0.55, dot(normal, normalize(uRimDirV)));
     // on skin the rim takes the skin's own colour (a flat 0.3 of white drew a pale ring round a dark jaw)
     outgoingLight += uRimFx.rgb * rK * uRimFx.w * mix(0.3 + diffuseColor.rgb, 1.3 * diffuseColor.rgb, tnTone * uSkinFx.w);
+  }
+  // TOON_DARK_SKIN: the darkest skin tones shown by their shine and a warm edge, from the scene's own light
+  if (uDarkSkin.w > 0.0 && tnSkin > 0.5 && uHome.x < 0.5) {
+    const vec3 dsY = vec3(0.2126, 0.7152, 0.0722);
+    float dsK = (1.0 - smoothstep(${TOON_DARK_SKIN.from.toFixed(3)}, ${TOON_DARK_SKIN.to.toFixed(3)}, dot(uSkinTone, dsY))) * uDarkSkin.w;
+    if (dsK > 0.0) {
+      vec3 dsV = normalize(vViewPosition);
+      vec3 dsUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+      float dsNv = clamp(dot(normal, dsV), 0.0, 1.0);
+      // how much light the scene puts on him here (a night room stays a night room)
+      float dsE = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3(0.3333)) / max(dot(diffuseColor.rgb, vec3(0.3333)), 1e-3);
+      float dsEa = dot(reflectedLight.indirectDiffuse, vec3(0.3333)) / max(dot(diffuseColor.rgb, vec3(0.3333)), 1e-3);
+      float dsSheen = pow(clamp(dot(normal, normalize(dsV + dsUp * 0.85)), 0.0, 1.0), 5.0);
+      float dsEdge = pow(1.0 - dsNv, 2.5) * smoothstep(-0.3, 0.5, dot(normal, dsUp));
+      vec3 dsHue = uSkinTone / max(dot(uSkinTone, dsY), 1e-4);
+      vec3 dsWarm = mix(vec3(1.0, 0.86, 0.74), dsHue * vec3(1.0, 0.95, 0.9), 0.55);
+      // the shade side: up towards the lit side's level (never above it)
+      float dsDeep = clamp(1.0 - dsE / max(dsEa * 2.2, 1e-3), 0.0, 1.0);
+      outgoingLight *= 1.0 + uDarkSkin.z * dsK * dsDeep;
+      outgoingLight += dsK * dsE * (uDarkSkin.x * dsSheen + uDarkSkin.y * dsEdge) * dsWarm * RECIPROCAL_PI * 3.0;
+    }
+  }
+  // CLOTH FORM (uCloth.w, off by default; docs/plans/PEOPLE_OPTIONS.md option D): everything that is not
+  // skin gets a soft second tone where it turns away from the camera and where it faces the floor, so a
+  // shirt and trousers show their shape under a flat indoor light (no light, no draw)
+  if (uCloth.w > 0.0 && tnTone < 0.5) {
+    float cfN = clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
+    float cfUp = dot(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));
+    float cfK = 0.6 * pow(1.0 - cfN, 1.5) + 0.3 * smoothstep(0.15, -0.75, cfUp);
+    outgoingLight *= mix(vec3(1.0), vec3(0.50, 0.48, 0.60), clamp(cfK * uCloth.w, 0.0, 1.0));
+    outgoingLight += diffuseColor.rgb * 0.05 * uCloth.w * smoothstep(0.2, 0.9, cfUp);
   }
   if (uHome.x > 0.5) {
     // THE HOME PLAYER'S LIGHT (HOME_LIGHT): the man lit as Home lights him (ToonHomePlayer: a sky/grass
@@ -782,5 +839,5 @@ if (uSkinFx.y > 1.5) gl_FragColor = tnSkin > 0.5 ? vec4(tnRegion == 1.0 ? vec3(0
 else if (uSkinFx.y > 0.5 && tnSkin > 0.5) gl_FragColor = vec4(3.0, 0.0, 3.0, 1.0);
 else if (uSkinFx.x > 0.5 && uHome.x < 0.5 && tnTone > 0.5) gl_FragColor.a = ${TOON_SKIN_MARK.toFixed(2)};`);
   };
-  mat.customProgramCacheKey = () => "people3d-toon-v16";
+  mat.customProgramCacheKey = () => "people3d-toon-v18";
 }

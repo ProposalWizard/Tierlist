@@ -311,6 +311,36 @@ Harry: "a good feature, will love it if it can come back around." Code: `marks.t
 - Report: `npx tsx scripts/life/memory-marks-report.mts` (marks a season, share paid off, seasons later,
   share in another story). Pictures: `scripts/life/memory-marks-shots.mjs` (test page `__shot.remember`).
 
+### 4b4. A place on the driving map: `"map"` on a beat (3 Dec 2026; `mapMissions.ts`)
+
+When a story tells you to GO somewhere ("Sunday, seven, at the studio"), the beat that happens there can
+put that place on the driving map for a while. Worked example: `the-pundit-offer.json`, beat `po-2-studio`.
+
+```json
+"map": {
+  "place": "tv-studio",
+  "name": "Pike Lane Studios",
+  "line": "The Saturday night programme's studio. The screen test is here.",
+  "until": { "promise": "p-studio" }
+}
+```
+
+- `place`: an id from the place list (`lib/star/drive3d/placeDefs.ts`: `tv-studio`, `office-block`,
+  `restaurant`, `hospital`, `hotel`, `park` …), or the story's own `{ "id", "name", "icon", "site" }`.
+- `name`: what this story calls it. Invented, 28 letters or fewer. No real people or brands.
+- `until`, one of two:
+  - `{ "promise": "<id>" }`: it stays while that promise is open. The promise must be KEPT by this beat,
+    and its `broken` must cost something. Not turning up breaks it (`promiseClock`, as before).
+  - `{ "weeks": n, "missed": "<an ending of this beat>" }`: it stays n weeks after the beat can first
+    play; then `missed` plays (you never went).
+- `town`: `"here"` (default: the town you live in now; a story never skips because this town has no
+  such place, it adds one) or `"start"` (the town the story began in: a story about an old town).
+- Only while free driving is on (`MomentOpts.mapOn`). Off (every real career today): the beat plays
+  exactly where it always did. The first beat of a story can never have `map`.
+- Checked by `validateArcBook` (`beatMapProblems`). Tests: `tests/star/mapMissions.mts`.
+- Without a story: `dropMission(career, { place, weeks, name?, by?, opens? })` puts a temporary place on
+  the map (for random street missions later); `endMission` takes it off.
+
 ### 4c. A game that does not exist yet
 
 Mark the story `"needsActivity": "<mode>"` and write the talk with that mode. It is checked
@@ -535,6 +565,9 @@ so a beat that missed its window never plays a year late.
   hundred-balls corner (given by its ending, free), the cage pitch (£250,000, legends-boots), your mural
   (£40,000, the-wall's mural ending). To add one: an unlock in `unlocks.ts`, a row in `BUILDS`, and a place.
 - Test page: /star-life-dev, "Story places and builds".
+- **On the driving map** (3 Dec 2026). A built place that is a place to go (`placeDefs.ts` `unlock`: kart
+  track, cage pitch, the rec, your mural, your statue) rises on the map the first time it is seen, stays for
+  the career in the town it was built in, and getting out opens the real thing (the kart race, the 3D place).
 
 ## Key items (job S, 28 Nov 2026)
 

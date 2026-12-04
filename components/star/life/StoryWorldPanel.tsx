@@ -27,6 +27,7 @@ import type { StoryPlaceOptions } from "@/lib/star/world3d/storyPlaces/scene";
 import { placeOptions, personFor } from "@/lib/star/world3d/storyPlaces/cast";
 import { formatMoney, MONEY_SIGN } from "@/lib/star/money";
 import { kartDrivers } from "@/lib/star/karting/drivers";
+import { peopleTestFromUrl } from "@/lib/star/world3d/storyPlaces/peopleTest";
 import StoryPlace3D from "./StoryPlace3D";
 import KartRace from "./KartRace";
 
@@ -66,7 +67,7 @@ export default function StoryWorldPanel({ career, setCareer, storyView, toast }:
       const base = placeOptions(career, pl, { time: (q.get("time") as PlaceTime) || undefined, atSpot: q.get("spot") === "1" });
       const opts = m ? { ...base, people: m.cast.map((x) => base.people.find((p) => p.spot === x.spot) ?? { id: x.id, name: x.name.replace(/[{}]/g, ""), title: x.title, spot: x.spot, role: x.role, wear: x.id === "steward" ? "hivis" as const : undefined }) } : base;
       const talk = q.get("talk") === "1" && opts.people[0] ? { with: opts.people[0].id, lines: [...(opts.people[0].lines ?? []).map((t) => ({ who: "him" as "him" | "you", text: t })), { who: "you" as "him" | "you", text: "Go on then." }] } : null;
-      setOpen({ k: "place", opts: { ...opts, film: q.get("film") === "1" }, moment: m, talk, bare: q.get("bare") === "1" });
+      setOpen({ k: "place", opts: { ...opts, film: q.get("film") === "1", peopleTest: peopleTestFromUrl(q) }, moment: m, talk, bare: q.get("bare") === "1" });
     }
     const kt = q.get("kart");
     if (kt) {

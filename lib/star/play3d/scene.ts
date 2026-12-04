@@ -22,6 +22,7 @@ import { matchPlayerStyle } from "../style3d/toon/matchLook";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
 import { governScene } from "../three3d/governThree";
 import { acquireRenderer, abandonedSceneError } from "../three3d/perf";
+import { startArea3d, type Area3d } from "../houseLook/startArea3d";
 import { withMeshopt } from "../three3d/meshopt";
 import { addClips, clipInfo, ClipPlayer, loadAnims3d } from "../three3d/footballAnims";
 import { smoothYaw, type YawState } from "../three3d/animBlend";
@@ -30,6 +31,8 @@ import { GAIT_BLEND, MAX_LOOP_RATE, gaitEdges, loopRate, pickGait, sameFootTime,
 import type { KitColours } from "../shop3d/scene";
 import { makeWorldSeek } from "../frameStep";
 import { makePracticeCam, setPeek, stepPracticeCam, type PlayState } from "../three3d/practiceCam";
+import { DRILL_VIEW_FOV, drillViewPose, type DrillView } from "../three3d/drillView";
+import { showBody } from "../three3d/viewCam";
 
 export interface Play3DPerson {
   skin: string; hair: string; hairStyle?: "short" | "long" | "buzz" | "none"; face?: FacePic | null;
@@ -69,6 +72,8 @@ export interface Play3DController {
   heading(): number;
   /** Look round (practice camera): radians, ±40° at most; 0 springs back. */
   peek(a: number): void;
+  /** First person | over the shoulder | wide (../three3d/drillView.ts): the camera only; eased over half a second. */
+  setView(v: DrillView): void;
   /** The pitch point under a screen point (px inside the picture), or null if it is above the horizon. */
   ground(x: number, y: number): { x: number; y: number } | null;
   setActive(on: boolean): void;
@@ -106,6 +111,8 @@ export async function createPlay3DScene(
     practice?: PracticeFraming;
     /** Optional (Style Testing only): a fixed camera instead of `camera`. */
     rig?: Play3DRig;
+    /** Optional: the view to open in (../three3d/drillView.ts). Default: over the shoulder, the drill's own camera. */
+    view?: DrillView;
     /** Optional: no sky, lights, grass, lines, goal or hedge — the caller builds its own world round the people and the ball. */
     bare?: boolean;
     /** Optional (look H): draw at the screen's real pixel ratio (capped per tier) and use the close behind-the-player camera. */
@@ -143,51 +150,50 @@ export async function createPlay3DScene(
   // sharp (look H): the full screen's pixels, capped per tier (a 3x phone at Medium draws 2x, not 1.25x)
   // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
   if (opts.isDead?.()) throw abandonedSceneError();
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, opts.sharp ? { ...prof, maxPixelRatio: SHARP_PIXEL_RATIO[tier] } : prof);
+  // The drill's own pitch (not bare) is on the HOUSE LOOK by day (lib/star/houseLook: the garden's day sky light,
+  // sun, haze and finishing pass); its own governor stays (governScene below), so the helper's is off. A bare
+  // scene is Look H's (style3d/real/play3dH.ts): the caller brings its look, this only starts the tone curve.
+  const area: Area3d | null = opts.bare ? null : await startArea3d(THREE, container, {
+    area: "drills", lighting: "day", quality: tier, wide: true, govern: false,
+    own: { fog: { color: "#e3d3b6", near: 70, far: 220 }, reason: "3D drills: a half pitch, the goal 30 to 50 m from the camera, so the haze starts at 70 m, not the garden's 30 m (the hedge and trees went milky)" },
+  });
+  const { renderer, release, isOwner } = area ?? acquireRenderer(THREE, container, opts.sharp ? { ...prof, maxPixelRatio: SHARP_PIXEL_RATIO[tier] } : prof);
   // the phone took the 3D away (audit P2): say so, so the drill rebuilds its picture (the drill itself lives on in the World)
   let lostOnce = false;
   const onLost = (e: Event) => { e.preventDefault(); if (lostOnce) return; lostOnce = true; opts.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = prof.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  const scene = new THREE.Scene();
-  const root = new THREE.Group();
-  scene.add(root);
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 260);
-  if (!opts.bare) {
-  scene.background = new THREE.Color("#a9d4ef");
-  scene.fog = new THREE.Fog("#a9d4ef", 60, 140);
-
-  root.add(new THREE.HemisphereLight("#e8f4ff", "#3f6b2a", 1.15));
-  const sun = new THREE.DirectionalLight("#fff4df", 2.1);
-  sun.position.set(-18, 30, 30);
-  sun.target.position.set(0, 0, 20);
-  root.add(sun, sun.target);
-  if (prof.shadows) {
-    sun.castShadow = true;
-    const s = prof.shadowScale >= 1 ? 2048 : 1024;
-    sun.shadow.mapSize.set(s, s);
-    Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 120 });
-    sun.shadow.bias = -0.0006;
+  if (!area) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = prof.shadows;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   }
 
-  // ── The half pitch ──
-  const grassA = new THREE.MeshStandardMaterial({ color: "#4f8f3a", roughness: 0.95 });
-  const grassB = new THREE.MeshStandardMaterial({ color: "#5c9c43", roughness: 0.95 });
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), grassA);
+  const scene = area?.scene ?? new THREE.Scene();
+  const root = new THREE.Group();
+  scene.add(root);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
+  if (area) {
+  // the house's day sun, placed for the half pitch (from behind the camera's left, as before)
+  const sun = area.sun;
+  sun.position.set(-18, 30, 30).normalize().multiplyScalar(50).add(new THREE.Vector3(0, 0, 20));
+  sun.target.position.set(0, 0, 20);
+  Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 140 });
+
+  // ── The half pitch: the house lawn, a pitch mown in 4 m stripes across it (stripedGround runs its stripes
+  // along its second side: turned a quarter) ──
+  const { loadHouseMaterials, groundGeometry, stripedGround } = await import("../houseLook/materials");
+  const mats = await loadHouseMaterials(THREE, { area: "drills", tier: area.tier, anisotropy: prof.anisotropy, photos: ["lawn", "trees"] });
+  const base = new THREE.Mesh(groundGeometry(THREE, 400, 400, { tones: 0.07, cell: 8 }), mats.lawn({ tones: true }));
   base.rotation.x = -Math.PI / 2;
   base.receiveShadow = true;
   root.add(base);
-  for (let i = 0; i < 14; i += 2) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(68, 4), grassB);
-    s.rotation.x = -Math.PI / 2;
-    s.position.set(0, 0.002, i * 4 + 2);
-    s.receiveShadow = true;
-    root.add(s);
-  }
+  const pitchG = new THREE.Mesh(stripedGround(THREE, 66, 80, { stripe: 4, stripeK: 0.3, cell: 4 }), mats.pitch());
+  pitchG.rotation.x = -Math.PI / 2;
+  pitchG.rotation.z = Math.PI / 2;
+  pitchG.position.set(0, 0.004, 27);
+  pitchG.receiveShadow = true;
+  root.add(pitchG);
   const lineMat = new THREE.MeshBasicMaterial({ color: "#f4f6f2" });
   const LW = 0.12;
   const strip = (x1: number, z1: number, x2: number, z2: number) => {
@@ -195,7 +201,7 @@ export async function createPlay3DScene(
     const m = new THREE.Mesh(new THREE.PlaneGeometry(len + LW, LW), lineMat);
     m.rotation.x = -Math.PI / 2;
     m.rotation.z = -Math.atan2(z2 - z1, x2 - x1);
-    m.position.set((x1 + x2) / 2, 0.006, (z1 + z2) / 2);
+    m.position.set((x1 + x2) / 2, 0.012, (z1 + z2) / 2);
     root.add(m);
   };
   if (world.goal) {
@@ -205,12 +211,12 @@ export async function createPlay3DScene(
     strip(-six, 0, -six, 5.5); strip(six, 0, six, 5.5); strip(-six, 5.5, six, 5.5);
     strip(-box, 0, -box, 16.5); strip(box, 0, box, 16.5); strip(-box, 16.5, box, 16.5);
     const spot = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), lineMat);
-    spot.rotation.x = -Math.PI / 2; spot.position.set(0, 0.006, PEN_SPOT_Y); root.add(spot);
+    spot.rotation.x = -Math.PI / 2; spot.position.set(0, 0.012, PEN_SPOT_Y); root.add(spot);
     const half = Math.acos((16.5 - PEN_SPOT_Y) / 9.15);
     const arc = new THREE.Mesh(new THREE.RingGeometry(9.15 - LW / 2, 9.15 + LW / 2, 48, 1, Math.PI / 2 - half, half * 2), lineMat);
-    arc.rotation.x = -Math.PI / 2; arc.rotation.z = Math.PI; arc.position.set(0, 0.006, PEN_SPOT_Y); root.add(arc);
+    arc.rotation.x = -Math.PI / 2; arc.rotation.z = Math.PI; arc.position.set(0, 0.012, PEN_SPOT_Y); root.add(arc);
     const ring = new THREE.Mesh(new THREE.RingGeometry(9.15 - LW / 2, 9.15 + LW / 2, 64, 1, 0, Math.PI), lineMat);
-    ring.rotation.x = -Math.PI / 2; ring.rotation.z = Math.PI; ring.position.set(0, 0.006, HALF_LEN); root.add(ring);
+    ring.rotation.x = -Math.PI / 2; ring.rotation.z = Math.PI; ring.position.set(0, 0.012, HALF_LEN); root.add(ring);
 
     // the goal and net
     const frameMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.35 });
@@ -241,11 +247,21 @@ export async function createPlay3DScene(
       c.position.set(x, 0.17, z); c.castShadow = true; root.add(c);
     }
   }
-  // a hedge and trees round the back
-  const hedgeMat = new THREE.MeshStandardMaterial({ color: "#2f5a28", roughness: 1 });
-  const hedge = new THREE.Mesh(new THREE.BoxGeometry(140, 3.5, 1.5), hedgeMat);
-  hedge.position.set(0, 1.75, -14); root.add(hedge);
-  for (const sx of [-1, 1]) { const h = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3.5, 90), hedgeMat); h.position.set(sx * 44, 1.75, 30); root.add(h); }
+  // ── Past the pitch: the HOUSE SCENERY and GROUND, shared with the crossbar challenge (houseLook/areaGround.ts):
+  // the sky, the hedges where the old dark boxes were, the garden's trees, far fields, grime at the hedges' foot ──
+  const { trainingPitchSurrounds } = await import("../houseLook/areaGround");
+  const { gd } = await trainingPitchSurrounds(THREE, scene, { area: "drills", tier: area.tier, look: area.look, sun, mats, side: { x: 44, z0: -15, z1: 75, h: 3.2 }, seed: 17 });
+  if (world.goal) {
+    // the goalmouth and the penalty spot worn to earth, the edge of the box where everyone shoots from
+    gd.mark("scuff", 0, 1.3, 4.2, { stretch: 0.55, opacity: 0.8 });
+    gd.mark("scuff", 0, 3.4, 2.6, { stretch: 0.8, opacity: 0.45, turn: 1 });
+    gd.mark("scuff", 0, PEN_SPOT_Y, 1.3, { opacity: 0.5 });
+    gd.mark("scuff", 0, 17.5, 3.2, { stretch: 0.5, opacity: 0.3, turn: Math.PI / 2 });
+  } else {
+    // the training patch between the cones, worn
+    gd.mark("scuff", 0, 22, 4.5, { stretch: 0.6, opacity: 0.25, turn: Math.PI / 2 });
+  }
+  gd.done();
   }
 
   // ── The ball ──
@@ -717,11 +733,19 @@ export async function createPlay3DScene(
     return { pos, look: look2 };
   };
 
+  // ── The view: first person | over the shoulder | wide (../three3d/drillView.ts). The camera only moves. ──
+  let dview: DrillView = opts.rig ? "shoulder" : opts.view ?? "shoulder";
+  /** Seconds left of the ease after a change of view. */
+  let viewEase = 0;
+  /** In your eyes your own body is not drawn (it would fill the picture); everyone else is. */
+  const applyView = () => { const me = world.you() ?? world.players[0]; const yb = bodies.find((b) => b.who === me); if (yb) showBody(yb.p.root, dview !== "first"); };
+  applyView();
+
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    if (!opts.rig) camera.fov = opts.camera === "practice" ? (w / h < 0.8 ? 62 : 50) : opts.sharp ? (w / h < 0.8 ? CHASE_SHARP.fovTall : CHASE_SHARP.fovWide) : w / h < 0.8 ? 58 : 48;
+    if (!opts.rig) camera.fov = (opts.camera === "practice" ? (w / h < 0.8 ? 62 : 50) : opts.sharp ? (w / h < 0.8 ? CHASE_SHARP.fovTall : CHASE_SHARP.fovWide) : w / h < 0.8 ? 58 : 48) + DRILL_VIEW_FOV[dview];
     camera.updateProjectionMatrix();
   };
   resize();
@@ -740,13 +764,21 @@ export async function createPlay3DScene(
     syncAim(dt);
     camDt = dt;
     const t = camTarget();
-    // the practice camera does its own smoothing
-    if (snap || t.own) { camPos.copy(t.pos); camLook.copy(t.look); snap = false; }
-    camPos.lerp(t.pos, Math.min(1, dt * 4));
-    camLook.lerp(t.look, Math.min(1, dt * 5));
+    if (dview !== "shoulder" && !opts.rig) {
+      // the chosen view, from the drill's own camera (first person: your eyes; wide: further back and higher)
+      const me = world.you() ?? world.players[0];
+      const v = drillViewPose(dview, { pos: [t.pos.x, t.pos.y, t.pos.z], look: [t.look.x, t.look.y, t.look.z] }, { x: me.x - CX, z: me.y }, heading);
+      t.pos.set(v.pos[0], v.pos[1], v.pos[2]); t.look.set(v.look[0], v.look[1], v.look[2]);
+      if (dview === "first") t.own = true; // your eyes move with you: no lag
+    }
+    viewEase = Math.max(0, viewEase - dt);
+    // the practice camera does its own smoothing (a change of view eases in over half a second)
+    if (snap || (t.own && viewEase <= 0)) { camPos.copy(t.pos); camLook.copy(t.look); snap = false; }
+    camPos.lerp(t.pos, Math.min(1, dt * (viewEase > 0 ? 9 : 4)));
+    camLook.lerp(t.look, Math.min(1, dt * (viewEase > 0 ? 9 : 5)));
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    if (draw) { if (opts.draw) opts.draw(renderer, scene, camera); else renderer.render(scene, camera); }
+    if (draw) { if (opts.draw) opts.draw(renderer, scene, camera); else if (area) area.render(scene, camera); else renderer.render(scene, camera); }
     opts.onFrame?.(dt);
   };
   const frame = () => {
@@ -765,10 +797,11 @@ export async function createPlay3DScene(
     name: "play3d", start: tier, renderer, scene, camera, lights: castLights,
     basePR: renderer.getPixelRatio(), shadowSize: prof.shadowScale >= 1 ? 2048 : 1024,
     ownShadows: !!opts.draw, keepCasting: (m: any) => m === ball || m.parent === ball,
+    onRung: (r) => area?.setPass(r.post),
   });
   renderer.setAnimationLoop(frame);
   // dev/test hook: the World, the camera, the people, and a one-off draw (stills from a frozen frame)
-  (window as any).__play3d = { world, camera, bodies, render: () => renderer.render(scene, camera) };
+  (window as any).__play3d = { world, camera, bodies, render: () => (area ? area.render(scene, camera) : renderer.render(scene, camera)) };
   // FRAME STEPPING (dev, lib/star/frameStep.ts): a filming tool freezes the real-time loop and asks for exact times.
   // Published only if the page has not published its own stepper; the page's own can call `__play3d.step`.
   const stepperApi = {
@@ -803,6 +836,7 @@ export async function createPlay3DScene(
   return {
     heading: () => heading,
     peek: (a) => setPeek(pcam, a),
+    setView(v) { if (opts.rig || v === dview) return; dview = v; viewEase = 0.5; applyView(); resize(); },
     ground(sx, sy) {
       const w = container.clientWidth || 1, h = container.clientHeight || 1;
       const nx = (sx / w) * 2 - 1, ny = 1 - (sy / h) * 2;
@@ -854,7 +888,8 @@ export async function createPlay3DScene(
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       if (isOwner()) renderer.setAnimationLoop(null);
       governed.dispose();
-      release(root);
+      area?.dispose();
+      release(area ? scene : root);
       if ((window as any).__play3d?.world === world) delete (window as any).__play3d;
       if ((window as any).__frameStep?.byScene) delete (window as any).__frameStep;
     },

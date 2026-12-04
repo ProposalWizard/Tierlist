@@ -36,14 +36,14 @@ import { floorCanvas, numberCanvas, labelCanvas, blobCanvas, neonCanvas, poolCan
 import { formatMoney, MONEY_SIGN } from "../money";
 import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, type Person3D } from "../people3d";
 import { people3dLook } from "../look3d";
-import { buildGrid, findPath, TapWalker, makeTapMarker, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, findPath, TapWalker, makeTapMarker, tapFloorPoint, walkToTap, type WalkGrid, type XZ } from "../tapWalk";
 import { stepDwell } from "./dwell";
 import { makeWalkClip } from "../walkClip";
 import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, shadowSizeFor, type Quality3d } from "../three3d/quality";
 import { Governor, sessionStartTier } from "../three3d/governor";
 import { sceneSavings } from "../three3d/sceneSavings";
-import { DynamicResolution, rememberGpu, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
+import { DynamicResolution, compileForBake, noteSceneFiles, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
 import { ktx2LoaderForModels } from "../three3d/ktx2";
 import { withMeshopt } from "../three3d/meshopt";
 import { withMocapOwn } from "../three3d/footballAnims";
@@ -51,6 +51,7 @@ import { strideFor } from "../three3d/gaitBlend";
 import { STROLL_SPEEDS, approach, stickTarget } from "../three3d/gait";
 import { look3dStyle } from "../look3dStyle";
 import { dressShopH } from "./hRoom";
+import { CLOSE_FOV, closeShot, dressNiches, makeSparkle, type PieceFit } from "./jewelDisplay";
 import { OrbitCam, CAM_MIN_Y } from "../three3d/orbitCam";
 import { FOLLOW_CAM_D, FollowBoom, FollowCarry, FollowZoom, attachFollowZoom, boxRoom, capOnLine, loadFollowZoom, riseForMin, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
@@ -139,6 +140,15 @@ const CAR = { x: 2.35, z: -1.75, r: 2.85 };
 const COUNTER_Z = -6.45;
 const BOX_X = [-3.6, -1.8, 0, 1.8, 3.6];
 const BOX_Y = 1.95;
+/**
+ * Look H: the watches and jewellery at their REAL size, each in a glass case on the counter (Harry, 3 Dec 2026:
+ * "the jewellery is massive"). Five cases, 1 m apart; a case stands on the counter top, and its riser lifts the
+ * piece to about 1.3 to 1.45 m: just under a 1.8 m man's eyes (about 1.68 m), where a jeweller shows it.
+ */
+const CASE_X = [-2, -1, 0, 1, 2];
+const COUNTER_TOP = 1.045;
+/** Real sizes, metres at the largest side: a watch with its strap closed round its cushion, a necklace on its bust. */
+export const SHOWPIECE_M = { watch: 0.08, jewel: 0.3 };
 const FRIDGE = { x: 5.4, z: 4.3 };
 /** Look H: the homes' model table (an estate agent's scale models), right of the doors. */
 const HOMES = { x: 2.7, z: 6.3, w: 1.7, d: 1.1, h: 0.85 };
@@ -203,6 +213,16 @@ export interface ShopPlayer {
   worn?: import("../home3d/outfits").Worn;
 }
 
+/** What a half-built shop must give back if it fails part-way. */
+interface ShopOwnParts { release?: (root?: any) => void; root?: any; area?: { dispose(): void } }
+
+/*
+ * The shop on the house look (lib/star/houseLook, indoorWarm), with NO own look. Tried both on 3 Dec 2026
+ * (docs/plans/look-moves/shop-*): the shop's own numbers (exposure 1.1, sky light 0.55, a 0.45 front fill) and the
+ * house room's (0.92, 0.7, 2.1) draw nearly the same picture (the house's 6% brighter, a touch warmer); the
+ * spotlight pools still read. So the house's, and the shop's own numbers are gone.
+ */
+
 /** The doorway in the front (south) wall: x between ±DOOR_HALF. */
 const DOOR_HALF = 1.1;
 
@@ -215,7 +235,7 @@ export async function startShop(
   container: HTMLElement, cb: ShopCallbacks, kit0: KitColours,
   displays: Record<DisplayId, Display>, opts: ShopOptions = {},
 ): Promise<ShopController> {
-  const own: { release?: (root?: any) => void; root?: any } = {};
+  const own: ShopOwnParts = {};
   try {
     const t0 = performance.now();
     const c = await buildShop(container, cb, kit0, displays, opts, own);
@@ -223,6 +243,7 @@ export async function startShop(
     return c;
   } catch (e) {
     // the shared renderer stays alive (three3d/perf.ts acquireRenderer); only this half-built scene goes
+    try { own.area?.dispose(); } catch { /* already gone */ }
     if (own.release) { try { own.release(own.root); } catch { /* already gone */ } }
     throw e;
   }
@@ -230,7 +251,7 @@ export async function startShop(
 
 async function buildShop(
   container: HTMLElement, cb: ShopCallbacks, kit0: KitColours,
-  displays: Record<DisplayId, Display>, opts: ShopOptions, own: { release?: (root?: any) => void; root?: any },
+  displays: Record<DisplayId, Display>, opts: ShopOptions, own: ShopOwnParts,
 ): Promise<ShopController> {
   /** The screen closed while this was still building (3D places audit P1): stop at the next step. */
   const gone = () => !!opts.isDead?.() || abandonedContainer(container);
@@ -246,7 +267,6 @@ async function buildShop(
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
   const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
   const { DRACOLoader }: any = await import("three/examples/jsm/loaders/DRACOLoader.js");
-  const { RoomEnvironment }: any = await import("three/examples/jsm/environments/RoomEnvironment.js");
   const { mergeGeometries, toCreasedNormals }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
 
   // ── Renderer ──
@@ -255,9 +275,15 @@ async function buildShop(
   // context (and every shader built again) at each door.
   // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
   if (gone()) throw abandonedSceneError();
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // THE HOUSE LOOK (lib/star/houseLook, 3 Dec 2026): the renderer, the tone curve, the reflections, the sky light,
+  // the key light, the shop's baked shade and Look H's finishing pass all come from startArea3d. The shop keeps its
+  // own governor (below: it steps the tier down and turns the pass light through area.setPass).
+  const { startArea3d } = await import("../houseLook/startArea3d");
+  const area = await startArea3d(THREE, container, {
+    area: "shop", lighting: "indoorWarm", quality: tier, govern: false, fog: false, bake: "shop",
+  });
+  const { renderer, release, isOwner } = area;
   own.release = release;
-  rememberGpu(renderer);
   // LAG (Harry, 5 Oct 2026): the tier's still cap standing still (High 1.5x
   // a CSS pixel), its moving cap while walking (High 1x: 2.25x fewer pixels
   // while the picture moves), and dynamic resolution a little below that
@@ -269,6 +295,7 @@ async function buildShop(
   // full quality; only then, as an emergency, the tier's shadows). It replaces this scene's own "three slow seconds" check.
   const gov = new Governor({ start: tier, ceiling: ownTier, name: "shop", slowSeconds: 2, onChange: (r, _i, why) => {
     if (why === "start") return;
+    area.setPass(r.post);
     if (why === "down" && r.tier !== tier) { if (!stepDown()) capAlways = true; }
     pr = stillPR(); renderer.setPixelRatio(pr);
   } });
@@ -285,34 +312,26 @@ async function buildShop(
   const movePR = () => Math.min(dpr, gov.rung.pixelRatio, prof.movePixelRatio, dynPR);
   let pr = stillPR();
   renderer.setPixelRatio(pr);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
-  renderer.shadowMap.enabled = prof.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const onLost = (e: Event) => { e.preventDefault(); if (!disposed) cb.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-  const scene = new THREE.Scene();
+  const scene = area.scene;
   own.root = scene;
-  const BG = "#120e0b";
-  scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.Fog(BG, 22, 42);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = 0.32;
-  // Settings → Look → "3D look: H": the broadcast pass indoors (Old: exactly as before)
-  const hEnh = look3dStyle() === "h" ? (await import("../style3d/real/enhance")).enhanceH(THREE, renderer, scene, tier, "indoor", { exposure: 1.1 }) : null;
+  own.area = area;
+  /** The plain studio room the house look reflects (startArea3d made it; area.dispose frees it). */
+  const envTex = scene.environment;
+  /** Look H is decided (look3dStyle.ts: no toggle since 12 Oct 2026): the H room, models and finish always. */
+  const hEnh = { render: (sc: any, cam: any) => area.render(sc, cam), compile: (sc: any, cam: any) => area.compile(sc, cam), dispose: () => area.dispose() };
 
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 60);
   let disposed = false;
 
   // ── Light: a warm, dim room; a spotlight on everything for sale ──
-  scene.add(new THREE.HemisphereLight("#ffe8cf", "#2a1a10", 0.55));
-  const fill = new THREE.DirectionalLight("#ffe4c4", 0.45);
+  // the house look's sky light and key; the key comes from the front (the shop's old fill), and casts no shadow in here
+  const fill = area.sun;
   fill.position.set(-2, 6, 9);
-  scene.add(fill);
+  fill.target.position.set(0, 0, 0);
+  fill.castShadow = false;
   const spot = (colour: string, power: number, x: number, y: number, z: number, tx: number, ty: number, tz: number, angle: number, pen = 0.55, dist = 9) => {
     const s = new THREE.SpotLight(colour, power, dist, angle, pen, 2);
     s.position.set(x, y, z);
@@ -320,7 +339,9 @@ async function buildShop(
     scene.add(s, s.target);
     return s;
   };
-  const carSpot = spot("#fff3e4", 150, CAR.x + 0.3, ROOM.h - 0.08, CAR.z + 0.6, CAR.x, 0, CAR.z, 0.72, 0.5, 12);
+  // 150 burned the roof of every car white under bloom (Harry: "crazy bloom on
+  // the cars"); 75 (and darker yellow, orange and white paint, HF_TONE) keeps the platform lit and the paint readable
+  const carSpot = spot("#fff3e4", 75, CAR.x + 0.3, ROOM.h - 0.08, CAR.z + 0.6, CAR.x, 0, CAR.z, 0.72, 0.5, 12);
   carSpot.castShadow = prof.shadows;
   // its shadow is drawn again only while something under it moves (the
   // turntable, a few times a second; you walking near it)
@@ -586,7 +607,7 @@ async function buildShop(
     // look H also puts the motorbike and the private jet on the turntable (shopDisplays(…, { h: true }))
     bike: "/star/shop3d/items/bike-hf.glb", jet: "/star/shop3d/items/jet-hf.glb",
   };
-  const HF_TONE: Record<string, number> = { "car-hatch-hf": 0.85, "car-sports-hf": 0.55, "car-super-hf": 0.55, "jet-hf": 0.6 };
+  const HF_TONE: Record<string, number> = { "car-hatch-hf": 0.8, "car-sports-hf": 0.45, "car-super-hf": 0.45, "jet-hf": 0.5 };
   /** Each generated car at its real length (metres, nose to tail). */
   const CAR_H_LENGTH: Record<string, number> = {
     "car-family-hf": 4.3, "car-hatch-hf": 4.1, "car-suv-hf": 4.95, "car-sports-hf": 4.35, "car-classic-hf": 4.5, "car-super-hf": 4.6,
@@ -651,12 +672,48 @@ async function buildShop(
     const c = b3.getCenter(new THREE.Vector3());
     root.position.x -= c.x; root.position.z -= c.z; root.position.y -= b3.min.y;
   };
+  /**
+   * THE BLOOM ON THE CARS (Harry, 3 Dec 2026: "that shop also has crazy bloom on the cars"). Measured cause: the
+   * generated cars, the bike and the jet come fully metallic (Tripo's metal map reads about 1 on the paint), so
+   * their paint is a mirror. A mirror shows the studio room the house look reflects at full brightness, and the
+   * turntable's spotlight as a pin-point: both well over the finishing pass's glow threshold, so they bloomed
+   * into white stars and a foil sheen. Not the glow threshold, not the house grade: the paint.
+   * Fix: the house's glossy car paint (home3d/roomBuild.ts CAR_PAINT, used on the drive, the street and the
+   * compound): little metal, smooth-ish, its own colour kept, a soft reflection. The metal map and rough map go
+   * (they would put the mirror back), so the wheels read as bright alloy, not chrome. Shop only.
+   */
+  /* Round 5b (4 Dec 2026): the first fix (metal off, roughness 0.38-0.45) killed the glare but read matte, a toy.
+   * Real car paint is a soft base under a clear lacquer: the base stays rough (no pin-points), and a clearcoat
+   * layer, lightly blurred (CLEAR_ROUGH), gives the long soft highlight along the body. Low has no clearcoat
+   * (a plain standard material, one less layer to light). */
+  const SHOWROOM_PAINT = { metalness: 0.12, roughness: 0.5, envMapIntensity: 0.7, clearcoat: 0.8, clearRough: 0.16 };
+  const isVehicleH = (url: string) => /\/(car-[a-z]+|bike|jet)-hf\.(ktx2\.)?glb$/.test(url);
+  const showroomPaint = (o: any) => {
+    const m = o.material;
+    const maps = new Set<any>([m.metalnessMap, m.roughnessMap].filter(Boolean));
+    m.metalnessMap = null; m.roughnessMap = null;
+    maps.forEach((t) => t.dispose?.());
+    m.metalness = Math.min(m.metalness ?? 0, SHOWROOM_PAINT.metalness);
+    m.roughness = SHOWROOM_PAINT.roughness;
+    m.envMapIntensity = SHOWROOM_PAINT.envMapIntensity;
+    if (tier === "low" || m.isMeshPhysicalMaterial) {
+      if (m.isMeshPhysicalMaterial) { m.clearcoat = SHOWROOM_PAINT.clearcoat; m.clearcoatRoughness = SHOWROOM_PAINT.clearRough; }
+      return;
+    }
+    const p = new THREE.MeshPhysicalMaterial();
+    THREE.MeshStandardMaterial.prototype.copy.call(p, m);
+    p.clearcoat = SHOWROOM_PAINT.clearcoat;
+    p.clearcoatRoughness = SHOWROOM_PAINT.clearRough;
+    o.material = p;
+    m.dispose();
+  };
   const isShowpieceH = (url: string) => /\/(watch|jewel)-[a-z]+-hf\.glb$/.test(url);
-  /** A watch, or a necklace on its bust: stood on its shelf, centred, 0.8 m at its largest side (see COUNTER_H_MODELS). */
-  const fitShowpiece = (root: any) => {
+  /** A watch, or a necklace on its bust: stood on its riser, centred, at its real size (SHOWPIECE_M). */
+  const fitShowpiece = (root: any, url: string) => {
     root.updateMatrixWorld(true);
     const size = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
-    root.scale.multiplyScalar(0.8 / Math.max(size.x, size.y, size.z, 1e-3));
+    const real = /\/watch-/.test(url) ? SHOWPIECE_M.watch : SHOWPIECE_M.jewel;
+    root.scale.multiplyScalar(real / Math.max(size.x, size.y, size.z, 1e-3));
     root.updateMatrixWorld(true);
     const b3 = new THREE.Box3().setFromObject(root);
     const c = b3.getCenter(new THREE.Vector3());
@@ -725,15 +782,16 @@ async function buildShop(
           if (hEnh && !HF_MODEL.test(url)) showroomFinish(o, /\/car-/.test(url));
           else if (HF_MODEL.test(url) && m) {
             m.envMap = envTex; m.envMapIntensity = 1.0;
+            if (isVehicleH(url)) showroomPaint(o);
             // the yellow, orange and white paints sat in the spotlight above the turntable and the
             // H look's bloom blew them into a glare: a touch darker, so they read as paint (9 Oct 2026)
             const tone = HF_TONE[url.split("/").pop()!.replace(/\.glb$/, "")];
-            if (tone) m.color.multiplyScalar(tone);
-            m.needsUpdate = true;
+            if (tone) o.material.color.multiplyScalar(tone);
+            o.material.needsUpdate = true;
           }
         });
         if (isBootH(url)) fitBoot(g.scene);
-        else if (isShowpieceH(url)) fitShowpiece(g.scene);
+        else if (isShowpieceH(url)) fitShowpiece(g.scene, url);
         else if (isHomeH(url)) fitHome(g.scene);
         else if (HF_MODEL.test(url) && !/\/can-/.test(url)) fitCar(g.scene, CAR_H_LENGTH[url.split("/").pop()!.replace(/\.glb$/, "")]);
         return g.scene;
@@ -934,8 +992,9 @@ async function buildShop(
   box(5.4, 1.0, 0.95, mat("#e8e0d2", { roughness: 0.35 }), 0, 0.5, COUNTER_Z, true);
   box(5.5, 0.05, 1.05, mat("#1d1814", { roughness: 0.2, metalness: 0.5 }), 0, 1.02, COUNTER_Z);
   box(5.4, 0.04, 0.02, glow("#ffcf6e", 2.5), 0, 0.2, COUNTER_Z + 0.49);
-  box(0.42, 0.3, 0.32, mat("#1a1d24"), 2.1, 1.2, COUNTER_Z - 0.05, true);
-  box(0.36, 0.22, 0.02, glow("#5ce1a1", 1.4), 2.1, 1.4, COUNTER_Z + 0.12);
+  // the till, at the counter's right end (the jewellery cases stand along the rest of it)
+  box(0.36, 0.3, 0.32, mat("#1a1d24"), 2.5, 1.2, COUNTER_Z - 0.15, true);
+  box(0.3, 0.22, 0.02, glow("#5ce1a1", 1.4), 2.5, 1.4, COUNTER_Z + 0.02);
   blob(6.2, 1.6, 0, COUNTER_Z);
   neon("KNOWITBALL", "#ffd27a", 4.2, 0, 3.05, -ROOM.z + 0.12, 0);
   const texLoader = new THREE.TextureLoader();
@@ -947,10 +1006,13 @@ async function buildShop(
    * every model that good … all the shop items"). Each light box becomes a lit
    * niche: a dark velvet back, a glass shelf, a warm strip light, and the piece
    * on it, turning slowly. Generated like the cars (Higgsfield picture →
-   * Tripo; public/star/shop3d/items/watch-*-hf.glb, jewel-*-hf.glb). A real
-   * watch is 4 cm, a speck from the shop floor, so every piece is shown as a
-   * showpiece 0.8 m at its largest side (a watch about 20× life size, a
-   * necklace on its bust about 1.5×): the size the old picture was.
+   * Tripo; public/star/shop3d/items/watch-*-hf.glb, jewel-*-hf.glb).
+   * 3 Dec 2026 (Harry: "the jewellery is massive"): they were 0.8 m at their
+   * largest side (a watch 10× life size). Now each is its real size
+   * (SHOWPIECE_M: a watch 8 cm, a necklace on its bust 30 cm) in its own glass
+   * case on the counter, lit from its lid, at about chest-to-eye height; the
+   * card's close-up comes in to under a metre. The wall niches keep their
+   * light and hold closed presentation boxes.
    * Old: the shop pictures in light boxes, exactly as before.
    */
   const COUNTER_H_MODELS: Record<string, string> = {
@@ -959,7 +1021,29 @@ async function buildShop(
     rolex: "/star/shop3d/items/watch-luxury-hf.glb",
   };
   const SHELF_Y = BOX_Y - 0.43;
+  /** The counter cases (look H): where they stand, their floor, the riser under each piece, their materials. */
+  const CASE_Z = COUNTER_Z + 0.12;
+  const CASE_FLOOR = COUNTER_TOP + 0.06;
+  /**
+   * Watch riser 0.12 m: the watch sits 1.23 to 1.31 m up, in a 0.28 m case. Bust plinth 0.03 m: the necklace's bust
+   * 1.14 to 1.44 m, in a 0.4 m case. (The first cases were 0.42 m for both: the 8 cm watch was lost in its box.)
+   */
+  const CASE_RISER = { watch: 0.12, jewel: 0.03 };
+  const CASE_SIZE = { watch: { w: 0.28, h: 0.26 }, jewel: { w: 0.36, h: 0.4 } };
+  const caseBaseM = mat("#24160e", { roughness: 0.4 });
+  // faint: at 0.12 opacity and full reflections the glass laid a grey haze over the piece in the close-up
+  const caseGlassM = new THREE.MeshStandardMaterial({ color: "#dfeef0", transparent: true, opacity: 0.05, roughness: 0.04, metalness: 0, envMapIntensity: 0.5, depthWrite: false });
+  // deep navy velvet: gold and diamonds read on it (#141a30 read as black in the r5 stills: now a navy you can see)
+  const velvetM = mat("#26315c", { roughness: 0.92 });
+  /** Each counter piece's size as it stands (for the close shot), and its mesh (for the glints). */
+  const counterFit: (PieceFit | null)[] = [];
+  const counterMesh: any[] = [];
+  /** The glints on the piece you are looking at (one Points draw, only while its card is open). */
+  const pieceSparkle = makeSparkle(THREE, 9);
+  const presM = [mat("#2b2233", { roughness: 0.85 }), mat("#5a1626", { roughness: 0.8 }), mat("#16233f", { roughness: 0.8 })];
+  const casePoolM = new THREE.MeshBasicMaterial({ map: canvasTexOf(poolCanvas(1)), color: new THREE.Color("#ffe6c2").multiplyScalar(0.22), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const counterSlots: { group: any; spin: number }[] = [];
+  const nicheBackM = mat("#3e0f1d", { roughness: 0.95 });
   displays.counter.items.forEach((it, i) => {
     const x = BOX_X[i] ?? 0;
     const zb = -ROOM.z + 0.16;
@@ -967,27 +1051,55 @@ async function buildShop(
     const hModel = hEnh ? COUNTER_H_MODELS[it.id] : undefined;
     if (hModel) {
       // the niche: velvet back, a glass shelf on a brass lip, a warm strip light under the top of the frame
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.96), mat("#4a3a2f", { roughness: 0.95 }));
+      // a burgundy velvet back (round 6): the navy trays and busts stand out on it
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.96), nicheBackM);
       back.position.set(x, BOX_Y, zb + 0.035);
       scene.add(back);
       box(1.0, 0.025, 0.5, mat("#cfe3e6", { roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.55 }), x, SHELF_Y, zb + 0.27);
       box(1.0, 0.012, 0.02, frameM, x, SHELF_Y - 0.018, zb + 0.51);
       box(1.1, 0.014, 0.03, glow("#ffe2bd", 4.5), x, BOX_Y + 0.45, zb + 0.08);
+      // the shelf's dressing (a ring tray, a bust with a necklace, a watch stand) is laid for all five niches
+      // after this loop: ./jewelDisplay.ts dressNiches (round 6; round 5 had closed boxes and it read empty)
+      void presM;
+      pickable(back, "counter", i);
+      // ── the case on the counter: a brass-capped glass box on a dark wood base, a velvet riser, a light in its lid ──
+      const cx = CASE_X[i] ?? 0, cz = CASE_Z;
+      const watch = /\/watch-/.test(hModel);
+      const { w: cw, h: ch } = watch ? CASE_SIZE.watch : CASE_SIZE.jewel;
+      box(cw + 0.04, 0.06, cw + 0.04, caseBaseM, cx, COUNTER_TOP + 0.03, cz);
+      box(cw, 0.004, cw, velvetM, cx, CASE_FLOOR + 0.002, cz); // the case floor, in velvet
+      const glass = box(cw, ch, cw, caseGlassM, cx, CASE_FLOOR + ch / 2, cz);
+      glass.renderOrder = 2;
+      box(cw + 0.04, 0.025, cw + 0.04, frameM, cx, CASE_FLOOR + ch + 0.0125, cz);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.01, ch, 0.01, frameM, cx + sx * (cw / 2 - 0.005), CASE_FLOOR + ch / 2, cz + sz * (cw / 2 - 0.005));
+      box(cw - 0.08, 0.008, 0.014, glow("#fff0d6", 3.2), cx, CASE_FLOOR + ch - 0.01, cz + cw / 2 - 0.04); // the strip light along the lid's front
+      const riserH = watch ? CASE_RISER.watch : CASE_RISER.jewel;
+      const riser = watch
+        ? box(0.07, riserH, 0.07, velvetM, cx, CASE_FLOOR + riserH / 2, cz)
+        : box(0.14, riserH, 0.14, velvetM, cx, CASE_FLOOR + riserH / 2, cz);
+      // a soft pool of the lid's light on the riser and the case floor
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(cw, cw), casePoolM);
+      pool.rotation.x = -Math.PI / 2; pool.position.set(cx, CASE_FLOOR + 0.005, cz); pool.renderOrder = 1;
+      scene.add(pool);
       const group = new THREE.Group();
-      group.position.set(x, SHELF_Y + 0.013, zb + 0.27);
+      group.position.set(cx, CASE_FLOOR + riserH, cz);
       scene.add(group);
       counterSlots.push({ group, spin: i * 1.3 });
       boxM.push(null);
       boxLevel.push(0);
-      pickable(back, "counter", i);
-      pickable(makeTag("counter", i, x, BOX_Y + 0.78, zb + 0.35, 1.0).sprite, "counter", i);
+      pickable(glass, "counter", i);
+      pickable(riser, "counter", i);
+      pickable(makeTag("counter", i, cx, CASE_FLOOR + ch + 0.24, cz + 0.05, 0.8).sprite, "counter", i);
       loadModel(hModel).then((m) => {
         if (disposed) return;
         const c = m.clone();
         // lit by its niche; no shadow pass for it (the counter has no shadow light anyway)
-        c.traverse((o: any) => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
+        c.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; counterMesh[i] ??= o; } });
         group.add(c);
         pickable(c, "counter", i);
+        // its size as it stands (it turns, so its width is the wider of its two sides): the close shot fits it
+        const sz = new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3());
+        counterFit[i] = { w: Math.max(sz.x, sz.z), h: sz.y };
       }).catch((e) => console.error("counter model", e));
       return;
     }
@@ -1005,6 +1117,13 @@ async function buildShop(
     pickable(pic, "counter", i);
     pickable(makeTag("counter", i, x, BOX_Y + 0.78, zb + 0.35, 1.0).sprite, "counter", i);
   });
+  /** The niches' real-size dressing, and the glints on their stones (./jewelDisplay.ts). */
+  let nicheSparkle: ReturnType<typeof makeSparkle> | null = null;
+  if (hEnh) {
+    const dressed = dressNiches(THREE, scene, { xs: BOX_X.slice(0, displays.counter.items.length), shelfTop: SHELF_Y + 0.0125, z: -ROOM.z + 0.16 + 0.27, tier, velvetM, poolM: casePoolM });
+    nicheSparkle = makeSparkle(THREE, dressed.stones.length / 3, dressed.stones, 0.05);
+    scene.add(nicheSparkle.points);
+  }
   const showPicture = (i: number, level: number) => {
     const it = displays.counter.items[i];
     if (!it?.picture || !boxM[i] || boxLevel[i] === level) return;
@@ -1238,6 +1357,8 @@ async function buildShop(
   /** The editor's edit (none = as written), and the screen's own lens it starts from. */
   let edit: WalkSceneEdit | null = opts.edit ?? null;
   let baseFov = 54;
+  /** 0..1: how far the lens has gone to the counter's close shot. */
+  let lensK = 0;
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
@@ -1300,9 +1421,19 @@ async function buildShop(
       return { cam: [cx, 2.9, cz], look: [CAR.x, 0.35, CAR.z] };
     }
     if (display === "counter") {
+      // look H: the piece is its real size in a case on the counter: the camera leans in over the counter's front,
+      // a little to his right (he stands to the case's left, standFor), under a metre from it
+      if (hEnh) {
+        // a jeweller's counter shot (round 6): a long lens (CLOSE_FOV) from outside the case, the piece filling
+        // most of the frame's width. Real size: the lens comes in, the piece never grows (./jewelDisplay.ts)
+        const x = CASE_X[index] ?? 0, isWatch = /\/watch-/.test(COUNTER_H_MODELS[displays.counter.items[index]?.id] ?? "");
+        const fit = counterFit[index] ?? (isWatch ? { w: 0.07, h: 0.08 } : { w: 0.22, h: 0.3 });
+        const y0 = COUNTER_TOP + 0.06 + (isWatch ? 0.12 : 0.03);
+        const cs = closeShot(x, y0, COUNTER_Z + 0.12, fit, camera.aspect);
+        return { cam: cs.cam, look: cs.look };
+      }
       const x = BOX_X[index] ?? 0;
-      // look H: the showpiece sits on a shelf lower in its niche, so the camera looks over his head at it
-      return hEnh ? { cam: [x * 0.7, 2.2, -4.3], look: [x, BOX_Y - 0.15, -ROOM.z] } : { cam: [x * 0.7, 1.75, -4.15], look: [x, BOX_Y - 0.1, -ROOM.z] };
+      return { cam: [x * 0.7, 1.75, -4.15], look: [x, BOX_Y - 0.1, -ROOM.z] };
     }
     // from his left shoulder, so he never stands between the camera and the model
     if (display === "homes") return { cam: [HOMES.x - 1.75, 2.35, HOMES.z - 1.65], look: [HOMES.x, HOMES.h + 0.4, HOMES.z] };
@@ -1327,7 +1458,10 @@ async function buildShop(
   /** Where to stand for each display item (inside its zone, so its card opens), and what to look at. */
   const standFor = (p: Picked): { at: XZ; face: XZ } => {
     if (p.display === "boots") { const z = PLINTH_Z[p.index] ?? 0; return { at: [-3.35, z], face: [PLINTH_X, z] }; }
-    if (p.display === "counter") { const x = BOX_X[p.index] ?? 0; return { at: [Math.max(-3.2, Math.min(3.2, x)), -5.15], face: [x, -ROOM.z] }; }
+    if (p.display === "counter") {
+      if (hEnh) { const x = CASE_X[p.index] ?? 0; return { at: [x - 0.5, -5.3], face: [x, COUNTER_Z] }; }
+      const x = BOX_X[p.index] ?? 0; return { at: [Math.max(-3.2, Math.min(3.2, x)), -5.15], face: [x, -ROOM.z] };
+    }
     if (p.display === "homes") return { at: [HOMES.x, HOMES.z - 1.25], face: [HOMES.x, HOMES.z] };
     if (p.display === "cans") return { at: [FRIDGE.x - 1.35, FRIDGE.z], face: [FRIDGE.x, FRIDGE.z] };
     // the car: the nearest side of the turntable to where he is
@@ -1480,7 +1614,7 @@ async function buildShop(
     // camera: follows behind him; with a card open it moves in on the item
     zoom.step(dt);
     zoomedFollowCam(zoom.now, FOLLOW_CAM_D, CS);
-    if (!edit?.views && container.clientWidth / (container.clientHeight || 1) < 0.7 && Math.abs(camera.fov - CS.fov) > 1e-3) { camera.fov = baseFov = CS.fov; camera.updateProjectionMatrix(); }
+    if (!edit?.views && container.clientWidth / (container.clientHeight || 1) < 0.7 && Math.abs(baseFov - CS.fov) > 1e-3) baseFov = CS.fov;
     camYaw += orb.step(dt);
     if (orbitHold > 0) orbitHold -= dt;
     else if (speed > 0.3) {
@@ -1491,6 +1625,12 @@ async function buildShop(
       camYaw += angDiff(camYaw, yaw + Math.PI) * Math.min(1, dt * CS.yawK) * (1 - toCam);
     }
     frame += ((shot && orbitHold <= 0 ? 1 : 0) - frame) * Math.min(1, dt * 2.6);
+    // the counter's close shot has its own long lens: eased in with the shot, out again as it ends
+    lensK += ((shot && orbitHold <= 0 && sel.display === "counter" && hEnh ? 1 : 0) - lensK) * Math.min(1, dt * 2.6);
+    if (!edit?.views) {
+      const f = baseFov + (CLOSE_FOV - baseFov) * lensK;
+      if (Math.abs(camera.fov - f) > 1e-3) { camera.fov = f; camera.updateProjectionMatrix(); }
+    }
     const cf = scratchCf.set(-Math.sin(camYaw), 0, -Math.cos(camYaw));
     const cr = scratchCr.set(Math.cos(camYaw), 0, -Math.sin(camYaw));
     const [camUp, camBack] = orb.lift(CS.height, CS.back, CS.lookY); // the drag's tilt, same distance from him
@@ -1558,7 +1698,10 @@ async function buildShop(
     counterSlots.forEach((c, i) => {
       const on = sel.display === "counter" && sel.index === i;
       c.group.rotation.y = c.spin + gameT * (on ? 0.5 : 0.2);
+      if (on && lensK > 0.02 && counterMesh[i]) pieceSparkle.setOn(counterMesh[i], (counterFit[i]?.h ?? 0.08) * 0.42, 11 + i);
     });
+    pieceSparkle.step(gameT, sel.display === "counter" ? lensK : 0);
+    nicheSparkle?.step(gameT * 0.8, 1);
     // tags: full when you're near, fading out across the room
     for (const tg of tags) {
       const d = Math.hypot(tg.base[0] - player.position.x, tg.base[2] - player.position.z);
@@ -1647,7 +1790,8 @@ async function buildShop(
       }
       if (display === "counter") {
         let best = 0, bd = Infinity;
-        BOX_X.forEach((x, i) => { const d = Math.abs(x - player.position.x); if (d < bd) { bd = d; best = i; } });
+        // look H: the case in front of him, a touch to his right (he stands to a case's left: standFor)
+        (hEnh ? CASE_X : BOX_X).forEach((x, i) => { const d = Math.abs(x - (player.position.x + (hEnh ? 0.3 : 0))); if (d < bd) { bd = d; best = i; } });
         return Math.min(best, displays.counter.items.length - 1);
       }
       if (display === "car") return Math.max(0, carIndex);
@@ -1675,9 +1819,10 @@ async function buildShop(
       if (p) { const s0 = standFor(p); walkTo(s0.at, s0.face); return { item: p }; }
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((px - r.left) / r.width) * 2 - 1, -((py - r.top) / r.height) * 2 + 1), camera);
-      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
-      if (!hit || Math.abs(hit.x) > ROOM.x + 1 || Math.abs(hit.z) > ROOM.z + 1) return null;
-      return walkTo([hit.x, hit.z], null) ? { item: null } : null;
+      // a tap on a wall, the sky or far away walks you that way, as far as the floor goes (it used to do nothing: lib/star/tapWalk.ts)
+      const from: XZ = [player.position.x, player.position.z];
+      const hit = tapFloorPoint(ray.ray.origin, ray.ray.direction, from);
+      return hit && walkToTap(() => grid, from, hit, (to) => walkTo(to, null)) ? { item: null } : null;
     },
     walkToItem: (p) => { const s0 = standFor(p); const ok = walkTo(s0.at, s0.face); if (ok) itemWalk = p.display; return ok; },
     walking: () => ({ to: walker.goal ? [walker.goal[0], walker.goal[1]] : null, active: walker.active }),
@@ -1725,8 +1870,6 @@ async function buildShop(
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
       draco.dispose();
-      envTex.dispose();
-      pmrem.dispose();
       // the shared renderer stays (one context for every place); the scene's
       // geometries, materials and textures are freed a moment later, after
       // the next place has built the shaders both share (perf.ts release)

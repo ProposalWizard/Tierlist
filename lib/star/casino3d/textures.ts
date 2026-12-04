@@ -85,12 +85,15 @@ export function wheelCanvas(): HTMLCanvasElement {
 }
 
 /** Green felt with a text across it (the blackjack table's "PAYS 3 TO 2"). */
-export function feltCanvas(lines: string[], w = 512, h = 256): HTMLCanvasElement {
+export function feltCanvas(lines: string[], w = 512, h = 256, ground = true): HTMLCanvasElement {
   const [c, g] = cv(w, h);
-  const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.7);
-  gr.addColorStop(0, "#1b8a4c"); gr.addColorStop(1, "#0c5a30");
-  g.fillStyle = gr;
-  g.fillRect(0, 0, w, h);
+  // ground = false: the lines only, on a clear picture (the New casino lays them over the house felt)
+  if (ground) {
+    const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.7);
+    gr.addColorStop(0, "#1b8a4c"); gr.addColorStop(1, "#0c5a30");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, h);
+  }
   g.textAlign = "center"; g.textBaseline = "middle";
   g.fillStyle = "rgba(255,236,170,0.85)";
   lines.forEach((t, i) => {

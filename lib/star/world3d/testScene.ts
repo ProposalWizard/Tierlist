@@ -30,13 +30,15 @@ import { addClips, clipInfo, loadAnims3d } from "../three3d/footballAnims";
 import { FOLLOW_CAM_D, FollowBoom, FollowZoom, attachFollowZoom, boxRoom, capOnLine, loadFollowZoom, riseForMin, zoomedFollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { OrbitCam } from "../three3d/orbitCam";
-import { buildGrid, makeTapMarker, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, freeAt, makeTapMarker, reachableToward, tapFloorPoint, TAP_HOLD_MS, type WalkGrid, type XZ } from "../tapWalk";
+import { makeStickWalk } from "./stickWalk";
 import { angDiff } from "../three3d/animBlend";
 import { numberCanvas, blobCanvas } from "../shop3d/textures";
 import { lawnCanvasSoft, meadowCanvas, hedgeCanvas, gravelCanvas, boardsCanvas, brickCanvas, skyCanvas, slateCanvas } from "../garden3d/textures";
 import { toonSkinFor, toonHairFor } from "../style3d/toon/bodies";
 import { publishFrameStep } from "../frameStep";
 import { safeCompileAsync } from "../three3d/safeCompile";
+import { startArea3d, type Area3d } from "../houseLook/startArea3d";
 import { seatObject, tvObject, standObject, SmartSet, SlotBook, yawTo, type SmartObject } from "./smartObject";
 import { Npc, measureSit, sitRootFor, BODY_R, type Body, type NpcWorld } from "./npc";
 import { DayClock, RoutineRunner, planRoutine, GARDEN_VISITOR, BENCH_MATE, type PlannedStep } from "./routine";
@@ -133,6 +135,8 @@ export interface WorldController {
   debug: () => Record<string, unknown>;
   /** First person | third person (the eye button; lib/star/three3d/viewCam.ts), remembered per device. */
   setView: (m: ViewMode) => void;
+  /** The on-screen stick (x right, y up, each -1..1): you walk that way, the camera's way being up; pushed right over you jog. WASD and the arrows do the same. */
+  setStick: (x: number, y: number) => void;
   viewMode: () => ViewMode;
   /** Tests and the measuring script: stand you here, facing `yaw`, the camera settled behind you. */
   teleport: (x: number, z: number, yaw: number) => void;
@@ -210,15 +214,23 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const SkeletonUtils: any = await import("three/examples/jsm/utils/SkeletonUtils.js");
   const SK = SkeletonUtils.default ?? SkeletonUtils;
 
-  // ── Renderer: the one shared renderer (three3d/perf.ts) ──
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // ── Renderer: the one shared renderer (three3d/perf.ts). The gym starts on the HOUSE LOOK (lib/star/houseLook:
+  // the club gym "indoorCool", a home gym the house's "indoorWarm"): its light, finishing pass and governor ──
+  const area: Area3d | null = place === "gym"
+    ? await startArea3d(THREE, container, { area: opts.homeGym ? "home-gym" : "gym", lighting: opts.homeGym ? "indoorWarm" : "indoorCool", quality: tier })
+    : null;
+  const { renderer, release, isOwner } = area ?? acquireRenderer(THREE, container, prof);
   own.release = release;
   rememberGpu(renderer);
-  const dpr = window.devicePixelRatio || 1;
-  renderer.setPixelRatio(Math.min(dpr, prof.maxPixelRatio));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = place === "house" ? 1.05 : 1.0;
+  if (!area) {
+    const dpr = window.devicePixelRatio || 1;
+    renderer.setPixelRatio(Math.min(dpr, prof.maxPixelRatio));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = place === "house" ? 1.05 : 1.0;
+  }
+  /** One frame: through the house look's finishing pass where the place is on it. */
+  const draw = () => { if (area) area.render(scene, camera); else renderer.render(scene, camera); };
   renderer.shadowMap.enabled = prof.shadows;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -226,12 +238,14 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const onLost = (e: Event) => { e.preventDefault(); if (!disposed) cb.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-  const scene = new THREE.Scene();
+  const scene = area?.scene ?? new THREE.Scene();
   own.root = scene;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = place === "house" ? 0.4 : 0.5;
+  if (!area) {
+    scene.environment = envTex;
+    scene.environmentIntensity = place === "house" ? 0.4 : 0.5;
+  }
   const camera = new THREE.PerspectiveCamera(56, 1, 0.05, 120);
 
   const tex = (cv: HTMLCanvasElement, rep?: [number, number]) => {
@@ -353,8 +367,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   async function buildGym(): Promise<Built> {
     const { buildGymRoom } = await import("./gymPlace");
     const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
-    renderer.toneMappingExposure = 1.05;
-    scene.environmentIntensity = 0.45;
+    // (brightness, sky light and reflections: the house look's, from startArea3d above)
     const { Reflector }: any = await import("three/examples/jsm/objects/Reflector.js");
     const { MIRROR_PX } = await import("../home3d/roomBuild");
     // a home gym: the tier's plan and the house's own finish (home3d/homes.ts roomPreset)
@@ -367,7 +380,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       home = { plan, floor: plan.look?.floor ?? R.floor, wall: plan.look?.wall ?? R.wall, trim: R.trim, view: R.view, h: R.h };
       if (!demo) introShot = (await import("../gym/homeGym")).homeGymIntro(opts.homeGym, R.h);
     } else if (!demo) introShot = (await import("../gym/homeGym")).clubGymIntro(); // the club gym's too: its door is at your back
-    gymRoom = buildGymRoom({ THREE, scene, prof, kit: opts.kit, club: opts.club, mergeGeometries, Reflector, mirrorPx: MIRROR_PX[tier] * 4, mirrorScale: GYM_MIRROR_SCALE[tier], home });
+    gymRoom = buildGymRoom({ THREE, scene, prof, kit: opts.kit, club: opts.club, mergeGeometries, Reflector, mirrorPx: MIRROR_PX[tier] * 4, mirrorScale: GYM_MIRROR_SCALE[tier], home, light: { hemi: area!.hemi, sun: area!.sun } });
     sun = gymRoom.sun;
     const n = shadowSizeFor(prof, 1024) || 1024;
     sun.shadow.mapSize.set(n, n);
@@ -1097,9 +1110,24 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   const tapFloor = (p: XZ) => {
     endTalk(); pending = null; show(null);
     if (lunchOpen) { lunchOpen = false; cb.onLunch?.(null); }
-    const go = () => { marker.show(p[0], p[1]); you.walkTo(world, p, { onArrive: () => marker.fade() }); };
+    const go = () => {
+      // 3 Dec 2026 (Harry: "you can't even click to move anymore"): a tap the path finder could not take (more than
+      // 3 m from any floor: a building, a fenced pitch, beyond the edge) used to do NOTHING. Now you walk as far
+      // towards it as you can.
+      if (you.walkTo(world, p, { onArrive: () => marker.fade() })) { marker.show(p[0], p[1]); return; }
+      const q = reachableToward(grid, [you.x, you.z], p);
+      if (q && you.walkTo(world, q, { onArrive: () => marker.fade() })) marker.show(q[0], q[1]);
+    };
     if (you.seated) you.leave(go); else go();
   };
+
+  // ── The stick and the keys (3 Dec 2026, ./stickWalk.ts): every other walk-around place has them; here a tap was the only way to move ──
+  const stickWalk = makeStickWalk({
+    THREE, camera, you, world, grid,
+    can: () => !demo && !gym?.active && (!arr || arrOut) && !goingTo && you.state !== "hidden",
+    // the first push: as a tap on the floor (the arrival shot lets go, cards shut)
+    onStart: () => { introShot = null; endTalk(); pending = null; show(null); marker.fade(); if (lunchOpen) { lunchOpen = false; cb.onLunch?.(null); } },
+  });
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const tap = (clientX: number, clientY: number) => {
@@ -1124,11 +1152,23 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       if (t !== null && (!bestO || t < bestO.t)) bestO = { t, o: ob };
     }
     if (best && (!bestO || best.t <= bestO.t + 0.3)) return tapPerson(best.n);
-    if (bestO) return tapObject(bestO.o);
-    if (d.y < -1e-3) {
-      const t = -o.y / d.y;
-      tapFloor([o.x + d.x * t, o.z + d.z * t]);
+    if (bestO) {
+      // 3 Dec 2026: standing AT a thing (under the pull-up bar, at a counter), its tap shape fills the picture and
+      // every tap re-opened its card: you could not walk away. So when you are already at it, a tap whose floor
+      // point lies clear of the thing is a walk; a tap on the thing itself still opens it.
+      const at = bestO.o.pick.at, pr = bestO.o.pick.r;
+      // "at it": beside its tap shape, or on one of its own spots (just out of a door you stand on the door's spot, and
+      // the door's shape, filling the picture, took every tap: 4 of 8 taps did nothing after leaving a room)
+      const atIt = Math.hypot(you.x - at[0], you.z - at[1]) < pr + 0.9 || objects.host(bestO.o).slots.some((sl) => Math.hypot(sl.stand[0] - you.x, sl.stand[1] - you.z) < 1.2);
+      const fp = atIt ? tapFloorPoint(o, d, [you.x, you.z], 60, 12) : null;
+      // (a floor point inside a wall is a tap on the thing: a door still opens)
+      if (fp && Math.hypot(fp[0] - at[0], fp[1] - at[1]) > pr + 0.25 && freeAt(grid, fp[0], fp[1])) return tapFloor(fp);
+      return tapObject(bestO.o);
     }
+    // the floor under the finger; a tap with no floor under it (the sky, the top of a building, a far wall) walks you
+    // that way instead of doing nothing (3 Dec 2026), never further than FAR_TAP_M in one tap
+    const p = tapFloorPoint(o, d, [you.x, you.z], 60, 12);
+    if (p) tapFloor(p);
   };
   const act = (a: string) => {
     if (a === "close") { endTalk(); pending = null; show(null); return; }
@@ -1235,7 +1275,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     const pu = (e: PointerEvent) => {
       lastP = null;
       if (!down || container.dataset.pinching) { down = null; return; }
-      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < 600) tap(e.clientX, e.clientY);
+      if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && performance.now() - down.t < TAP_HOLD_MS) tap(e.clientX, e.clientY);
       down = null;
     };
     renderer.domElement.addEventListener("pointerdown", pd);
@@ -1410,6 +1450,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       if (b2) b2.speed += ((on ? mateBeltSpeed : 0) - b2.speed) * Math.min(1, dt * 3);
     }
     stepArrive(dt);
+    stickWalk.step(dt);
     you.update(dt, world, true);
     gym?.afterPose(dt);
     mateGym.forEach((m) => m.ex.restore());
@@ -1464,7 +1505,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     const c = c0;
     cull = tightCull(THREE, scene, renderer, { moving: new Set<any>([...people.map((p) => p.root), ...c.moving, camera, ...(mc ? [mc.root] : []), ...(mcFar ? [mcFar.root] : [])]), extraHide: (cam) => c.hidden(cam) });
   }
-  try { await safeCompileAsync(renderer, scene, camera); } catch { /* compiled on first use */ }
+  try { if (area) await area.compile(scene, camera); else await safeCompileAsync(renderer, scene, camera); } catch { /* compiled on first use */ }
   if (disposed) throw new Error("disposed");
 
   let last = performance.now();
@@ -1476,13 +1517,14 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     step(dt);
+    area?.frame(now);
     const mid = performance.now();
-    renderer.render(scene, camera);
+    draw();
     // the main thread's cost of a frame (the phone measurement: scripts read ctrl.perf())
     perf.frames++; perf.stepMs += mid - now; perf.renderMs += performance.now() - mid;
   };
   // a filmed demo waits for the film tool's seek (frameStep.ts): nothing moves before frame 0
-  if (demo) { stepCam(0); renderer.render(scene, camera); }
+  if (demo) { stepCam(0); draw(); }
   else if (isOwner()) renderer.setAnimationLoop(loop);
   // filming: be at exactly second t (fixed 1/30 steps, forward only)
   const FIX = 1 / 30;
@@ -1492,7 +1534,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       if (!filming) { filming = true; renderer.setAnimationLoop(null); }
       while (simT + FIX / 2 < t) step(FIX);
       if (frameN === 0) stepCam(0);
-      renderer.render(scene, camera);
+      draw();
     },
   });
 
@@ -1503,12 +1545,13 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     perf: () => { const o = { ...perf }; perf.frames = 0; perf.stepMs = 0; perf.renderMs = 0; return o; },
     stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, tier, people: people.filter((p) => p.root.visible).length, animated }),
     setView: (m) => { view.set(m); },
+    setStick: (x, y) => stickWalk.set(x, y),
     skipArrive: () => { if (arr && AR) AR.skipArrival(arr); },
     teleport: (x, z, yaw) => { if (you.seated) return; you.stop(); you.place(x, z, yaw); camYaw = yaw + Math.PI; first = true; if (compound?.follow(x, z)) renderer.shadowMap.needsUpdate = true; },
     viewMode: () => view.mode,
     debug: () => ({
       place, tier, budget, clock: clock.hhmm, simT: +simT.toFixed(2),
-      you: you.info(), people: npcs.map((n) => n.info()),
+      you: you.info(), stick: stickWalk.last(), people: npcs.map((n) => n.info()),
       routines: npcs.map((n) => { const r = runners.get(n); return r ? { id: n.id, i: r.index, step: r.current?.do.kind, at: r.current?.at.toFixed(1), until: r.current?.until.toFixed(1), next: r.routine.steps[r.index + 1]?.do.kind, nextAt: r.routine.steps[r.index + 1]?.at.toFixed(1) } : null; }), book: book.all(),
       sit: people.map((p) => ({ id: p.id, fit: p.sit })),
       // the seat check: each seated person's seat underside against the seat top (cm; + = above)
@@ -1558,6 +1601,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       ro.disconnect();
       detachZoom();
       onPointer();
+      stickWalk.dispose();
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
       cull?.dispose();
@@ -1566,6 +1610,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
       gym?.dispose();
       gymRoom?.mirror?.dispose?.();
       envTex.dispose(); pmrem.dispose();
+      area?.dispose();
       release(scene);
     },
   };

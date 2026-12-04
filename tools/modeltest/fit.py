@@ -93,6 +93,27 @@ s = ch / c0
 me.transform(Matrix.Scale(s, 4))
 vs = V()
 HT = max(v.z for v in vs)
+if os.environ.get("FIT_LEGS_IN"):
+    # FIT_LEGS_IN=<share> (women v2): a picture-to-3D body that stands with its feet apart in loose shorts has its
+    # legs further out than the skeleton's (w1: hip joints 17 cm out, the man's 5 cm), so every clip stands her
+    # with her thighs where her hands hang (6.4 cm in, measured). Each leg moves in until its knee is at the
+    # skeleton's own knee x times <share>; the move fades out over the shorts above the crotch. The arms (out in
+    # the A-pose, past 16% of the height) are not moved.
+    zc = c0 * s
+    kz = 0.28 * HT
+    knee = [v.x for v in vs if v.x > 0.01 and abs(v.z - kz) < 0.01 and v.x < 0.16 * HT]
+    mk = MH["LeftLeg"][0]
+    target = abs(mk.x) * float(os.environ["FIT_LEGS_IN"])
+    dlt = max(0.0, sum(knee) / len(knee) - target) if knee else 0.0
+    for v in me.vertices:
+        ax = abs(v.co.x)
+        if ax > 0.16 * HT or v.co.z > zc + 0.10 * HT: continue
+        w = 1.0 if v.co.z <= zc else 1 - (v.co.z - zc) / (0.10 * HT)
+        w = w * w * (3 - 2 * w)
+        nx = max(ax - dlt * w, ax * 0.35)
+        v.co.x = nx if v.co.x >= 0 else -nx
+    vs = V()
+    print("FIT legs in", round(dlt, 3), "knee was", round(sum(knee) / max(1, len(knee)), 3), "skeleton knee", round(abs(mk.x), 3))
 print("FIT crotch mh", round(ch, 3), "cand", round(c0 * s, 3), "scale", round(s, 3), "height", round(HT, 3), "tris", sum(len(p.vertices) - 2 for p in me.polygons))
 
 
@@ -142,14 +163,22 @@ J = {}
 for b in ("Hips", "Spine02", "Spine01", "Spine", "neck", "Head", "head_end", "headfront"):
     h = MH[b][0]
     zc = map_z(h.z)
-    pm = sl(mhv, h.z, 0.01, lambda v: abs(v.x) < 0.1); pc = sl(vs, zc, 0.01, lambda v: abs(v.x) < 0.1)
-    dy = h.y - cen(pm).y if pm else 0
-    J[b] = Vector((0.0, (cen(pc).y if pc else 0) + dy * (1.0 if b != "headfront" else 1.2), zc))
+    pm = sl(mhv, h.z, 0.01, lambda v: abs(v.x) < 0.1); pc = sl(vs, zc, 0.04 if os.environ.get("FIT_MID") else 0.01, lambda v: abs(v.x) < 0.1)  # a 14k-triangle mesh can leave a 1 cm slice with no back
+    # FIT_MID=1: the slice's middle (half way front to back) instead of its vertex centroid. A picture-to-3D
+    # mesh packs its triangles unevenly (a bust, a fold of shirt), so the centroid zig-zags up the spine
+    # (women v2: Spine 0.15 m in front of Spine01); the middle does not.
+    mid = (lambda q: (min(v.y for v in q) + max(v.y for v in q)) / 2) if os.environ.get("FIT_MID") else (lambda q: cen(q).y)
+    dy = h.y - mid(pm) if pm else 0
+    J[b] = Vector((0.0, (mid(pc) if pc else 0) + dy * (1.0 if b != "headfront" else 1.2), zc))
+    if os.environ.get("FIT_MID"): print("TRUNK", b, round(zc, 3), "mid", round(mid(pc), 3) if pc else None, "dy", round(dy, 3), "front", round(min(v.y for v in pc), 3) if pc else None, "back", round(max(v.y for v in pc), 3) if pc else None)
 
 for side, sg in (("Left", 1), ("Right", -1)):
     # legs: hip/knee/ankle at the MakeHuman heights (same leg length), x/y from his leg slices
-    leg = [v for v in vs if v.x * sg > 0.01 and v.z < Lc["crotch"]]
-    legm = [v for v in mhv if v.x * sg > 0.01 and v.z < Lm["crotch"]]
+    # FIT_UPLEG_LINE=1 also keeps the hands out of the leg slices (both bodies' hands hang below the crotch;
+    # with the women's hands not where MakeHuman's are, they set her hip joints, w3 29 cm out)
+    HX = 0.24 if os.environ.get("FIT_UPLEG_LINE") else 9
+    leg = [v for v in vs if v.x * sg > 0.01 and v.z < Lc["crotch"] and v.x * sg < HX]
+    legm = [v for v in mhv if v.x * sg > 0.01 and v.z < Lm["crotch"] and v.x * sg < HX]
     for b in ("UpLeg", "Leg", "Foot"):
         h = MH[side + b][0]
         zz = min(h.z, Lc["crotch"] - 0.04)
@@ -157,6 +186,18 @@ for side, sg in (("Left", 1), ("Right", -1)):
         off = h - cen(pm); off.z = 0
         if b == "UpLeg": off.x *= 0.6
         J[side + b] = cen(pc) + off
+        if b == "UpLeg" and os.environ.get("FIT_UPLEG_LINE"):
+            # FIT_UPLEG_LINE=1 (women v2): her generated thighs stand wide at the top and come in to the knee (a
+            # wide pelvis, loose shorts), where MakeHuman's go OUT from hip to knee. A hip joint in her thigh's
+            # middle (17 cm out) then had the rest pose swing her leg out to MakeHuman's line: knees 22 cm out,
+            # her hanging hands 6.4 cm into her thighs in every idle frame. So the hip joint is put where her
+            # knee says, MakeHuman's own hip-to-knee step in from it, and the leg keeps the shape it was made with.
+            mk, mu = MH[side + "Leg"][0], MH[side + "UpLeg"][0]
+            pk = sl(leg, mk.z, 0.02)
+            if pk:
+                xk = cen(pk).x
+                J[side + b].x = xk - (mk.x - mu.x)
+                print("FIT", side, "hip joint from the knee", round(J[side + b].x, 3), "(the slice said", round(cen(pc).x + off.x, 3), ") knee", round(xk, 3), "MakeHuman hip", round(mu.x, 3), "knee", round(mk.x, 3))
         J[side + b].z = h.z
     J[side + "ToeBase"] = J[side + "Foot"] + (MH[side + "ToeBase"][0] - MH[side + "Foot"][0])
     # arms: shoulder from the mapped trunk, fingertip = lowest point far out to his side

@@ -38,11 +38,30 @@ export function OfficeMoment({ career, title, text, onContinue, onFail, continue
   career: CareerState; title: string; text: string; onContinue: () => void; onFail: () => void; continueLabel?: string; plain?: boolean;
 }) {
   const boss = career.manager?.name ?? "The manager";
+  // FULL SCREEN (Harry, 3 Dec 2026: "I don't want any area like this to not be full screen"): his office fills the
+  // phone edge to edge; the title is laid over the top, his words and Continue over the bottom. It was a 46vh box.
+  if (!plain) {
+    return (
+      <div className="fixed inset-0 z-[75] overflow-hidden bg-[#1a120c] text-white" data-office-moment={title} data-office-full>
+        <Office3DCareer career={career} speaker="boss" onFail={onFail} style={{ position: "absolute", inset: 0 }} />
+        <div className="pointer-events-none absolute inset-x-0 top-0 px-3 pb-8 text-right text-[18px] font-black uppercase leading-none tracking-wide text-blue-200"
+          style={{ paddingTop: "max(14px, env(safe-area-inset-top))", background: "linear-gradient(180deg, rgba(3,7,12,.7), rgba(3,7,12,0))", textShadow: "0 2px 6px #000" }}>{title}</div>
+        <div className="absolute inset-x-0 bottom-0 px-3 pt-10" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))", background: "linear-gradient(180deg, rgba(3,7,12,0), rgba(3,7,12,.82) 38%)" }}>
+          <div className="mx-auto w-full max-w-sm">
+            <div className="px-3 py-2" style={{ borderRadius: 10, background: "rgba(30,41,59,.92)", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.14)" }}>
+              <div className="text-[11px] font-black uppercase tracking-wider text-white">{boss}</div>
+              <div className="text-[15px] font-bold text-white">{text}</div>
+            </div>
+            <PressButton variant="primary" size="none" onClick={onContinue} className="mt-3 w-full rounded py-3 text-[14px] font-black uppercase">{continueLabel}</PressButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
-    <div className={`${plain ? "flex flex-col justify-center " : ""}min-h-[100dvh] bg-[#0b1220] px-3 pb-6 pt-3 text-white`} data-office-moment={title} data-office-plain={plain ? "" : undefined}>
+    <div className="flex min-h-[100dvh] flex-col justify-center bg-[#0b1220] px-3 pb-6 pt-3 text-white" data-office-moment={title} data-office-plain="">
       <div className="mx-auto w-full max-w-sm">
         <div className="mb-2 text-right text-[18px] font-black uppercase leading-none tracking-wide text-blue-300">{title}</div>
-        {!plain && <Office3DCareer career={career} speaker="boss" onFail={onFail} className="mb-3 w-full" style={{ height: "46vh", borderRadius: 4 }} />}
         <div className="bg-slate-700 px-3 py-2" style={{ borderRadius: 4 }}>
           <div className="text-[11px] font-black uppercase tracking-wider text-white">{boss}</div>
           <div className="text-[15px] font-bold text-white">{text}</div>

@@ -119,7 +119,7 @@ export function bootLookFromWorn(w: { color: string; color2?: string; stripes?: 
 
 /** Where a thing is worn. "outfit" is a whole set of clothes (the Clothes rail), the rest sit on the body. */
 export type WearSlot = "wrist" | "neck" | "eyes" | "head" | "outfit";
-export type AccessoryKind = "smartwatch" | "watch" | "luxwatch" | "chain" | "necklace" | "headphones" | "shades" | "cap";
+export type AccessoryKind = "smartwatch" | "watch" | "luxwatch" | "chain" | "necklace" | "headphones" | "shades" | "cap" | "beanie";
 
 /**
  * Every shop item a person could wear (lib/star/shopDefaults.ts LIFESTYLE_SPECS, base ids), and where.
@@ -146,7 +146,10 @@ export const NOT_WORN = ["phone", "console", "music", "tablet", "tv", "gaming-pc
  * (`?extras=shades,cap`); the game never does until they are shop items. One line each to sell them: add the
  * item to LIFESTYLE_SPECS with this id and move it into WEARABLE_ITEMS.
  */
-export const UNSOLD_WEARABLES: Record<string, { slot: WearSlot; kind: AccessoryKind; label: string }> = {};
+export const UNSOLD_WEARABLES: Record<string, { slot: WearSlot; kind: AccessoryKind; label: string }> = {
+  // a knitted beanie (3 Dec 2026, the accessory fit's covering items: docs/plans/ACCESSORY_FIT.md "v2")
+  beanie: { slot: "head", kind: "beanie", label: "Beanie" },
+};
 
 /** One accessory's look (colours sRGB hex). The 3D side draws every kind from these numbers only. */
 export interface AccessoryLook {
@@ -193,6 +196,9 @@ export function accessoryLook(baseId: string, level: number): AccessoryLook | nu
       return { ...base, main: L(lv, ["#1b1c20", "#f1f1ee", "#c43b3b", SILV, GOLDM]), second: L(lv, ["#2a2c31", "#d8d8d4", "#1b1c20", "#2a2c31", "#16161a"]), detail: L(lv, ["#3a3d44", "#bfbfbb", "#f1f1ee", STEEL, BRIGHT]) };
     case "shades":
       return { ...base, main: L(lv, ["#16161a", "#16161a", GOLDM, SILV, BRIGHT]), second: L(lv, ["#1c2430", "#2a1f17", "#3b2a14", "#1f3a5a", "#2a2a2e"]), detail: L(lv, ["#16161a", "#16161a", GOLDM, SILV, BRIGHT]) };
+    case "beanie": // a knit, the cuff a shade darker, a pompom
+      // (lighter knits since 3 Dec 2026: a dark beanie read as a black helmet)
+      return { ...base, main: L(lv, ["#b9b3a6", "#c0392f", "#3d7cc9", "#e2a33a", "#ece7db"]), second: L(lv, ["#a49e91", "#a5302a", "#336bb0", "#cc8f2c", "#dcd6c8"]), detail: L(lv, ["#ece7db", "#f1efe9", "#f1efe9", "#f6f3ec", "#c0392f"]), shine: 0 };
     case "cap":
       return { ...base, main: L(lv, ["#6b7280", "#2e3a55", "#f1efe9", "#16161a", "#16161a"]), second: L(lv, ["#4b5160", "#2e3a55", "#16161a", "#16161a", "#16161a"]), detail: L(lv, ["#22252b", "#f1efe9", GOLDM, SILV, GOLDM]) };
   }

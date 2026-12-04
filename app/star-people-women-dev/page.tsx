@@ -6,9 +6,18 @@
  *   ?shot=lineup   eight women of different ages and roles at their real heights, a man (1.83 m) for scale
  *   ?shot=cards    the same eight, one card each, big enough to judge clothes and hair
  *   ?shot=faces    the eight faces close up
+ *   ?shot=heads    v2: the three bodies' heads, front and three-quarter (?hair=bob to put one style on all)
+ *   ?shot=turn     v2: one body (?body=w1|w2|w3) full length: front, three-quarter, side, back
+ *   ?shot=hair     v2: every hairstyle on one body (?body=w2, ?hairs=bob,afro to pick)
+ *   ?wface=painted her body file's own painted face instead of the drawn one (to compare)
  *   ?shot=walk     the walk: four moments, from the side and the front
  *   ?shot=sit      sitting on a bench (the world kit's sit: sit_down held at 1.55 s)
  *   ?shot=talk     two women talking, one nods
+ *   ?shot=pose     one clip on every body (?clip=hug|sit_idle|…, ?bodies=w1,w2,w3,k1,k2), front and three-quarter;
+ *                  ?armfix=0 shows the clip before her body's own arm fix (lib/star/people/armFix.ts)
+ *   ?shot=kids     the kids (lib/star/people/kids.ts): boys, teens and girls at their heights, a woman and a man for scale
+ *                  (?body=k1|k2 with shot=turn or hair: one kid's body; ?hairs=… as for her)
+ *   ?shot=kidfaces the kids' faces close up
  *   ?t=<s>         the clip's moment (walk, sit, talk); `window.__women.frame(t)` re-draws at t
  * Nothing here is in the game: stories stay off (lib/star/life/flag.ts).
  */
@@ -17,8 +26,8 @@ import PageGuide from "@/components/admin/PageGuide";
 import { BroadcastPage, Panel, Pill, Note } from "@/components/admin/broadcast/BroadcastPage";
 import type { WomanRole, WomanLookResult } from "@/lib/star/people/women";
 
-type Shot = "lineup" | "cards" | "faces" | "walk" | "sit" | "talk";
-const SHOTS: [Shot, string][] = [["lineup", "Line-up"], ["cards", "Cards"], ["faces", "Faces"], ["walk", "Walk"], ["sit", "Sit"], ["talk", "Talk"]];
+type Shot = "lineup" | "cards" | "faces" | "heads" | "turn" | "hair" | "walk" | "sit" | "talk" | "pose" | "kids" | "kidfaces";
+const SHOTS: [Shot, string][] = [["lineup", "Line-up"], ["cards", "Cards"], ["faces", "Faces"], ["heads", "Heads"], ["turn", "Turn"], ["hair", "Hair"], ["walk", "Walk"], ["sit", "Sit"], ["talk", "Talk"], ["pose", "Hug and sit"], ["kids", "Kids"], ["kidfaces", "Kids' faces"]];
 
 /** The eight: a young fan, a sister, a partner, a reporter, a physio, the canteen, a mum, a nan. */
 const EIGHT: { id: string; role: WomanRole; age?: number; club?: string; name: string }[] = [
@@ -70,7 +79,8 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
   const cam = new T.PerspectiveCamera(30, cssW / cssH, 0.05, 60);
 
   const made: import("@/lib/star/people/women3d").Woman3D[] = [];
-  const make = async (L: WomanLookResult) => {
+  const K = await import("@/lib/star/people/kids");
+  const make = async (L: import("@/lib/star/people/women3d").OwnLook) => {
     const w = await W3.makeWoman3d(T, SK, loader, anims, L, { outlinePx: 2.2, detail: shot === "faces" ? 1 : 0.5 });
     addClips(T, w.person, foot);
     for (const a of Object.values(w.person.actions)) { a.enabled = true; a.play(); a.setEffectiveWeight(0); }
@@ -82,6 +92,9 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
   const win = window as unknown as Win;
   const pose = (w: import("@/lib/star/people/women3d").Woman3D, clip: string, t: number) => {
     P3.poseClips(w.person, [[w.person.actions[clip] ? clip : "idle", t, 1]]);
+    // ?headturn=0.9: the head turned that far (radians) on the neck, as a person looking round does (the hair test)
+    const ht = Number(q.get("headturn") ?? 0); if (ht) { w.person.bones.Head.rotateY(ht); w.person.root.updateMatrixWorld(true); }
+    w.update(0); // her arms kept clear of her hips, as in the game (women3d.ts)
     w.hair?.settle?.();
   };
   const drawLabels = (labels: { x: number; y: number; text: string }[]) => {
@@ -118,7 +131,7 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
       renderer.render(scene, cam);
     };
     frame(Number(q.get("t") ?? 0.6));
-    stats.heights = ws.map((w) => ({ id: w.look.id, body: w.look.woman, top: +new T.Box3().setFromObject(w.person.body).max.y.toFixed(3) }));
+    stats.heights = ws.map((w) => ({ id: w.look.id, body: K.isKidLook(w.look) ? w.look.kid : w.look.woman, top: +new T.Box3().setFromObject(w.person.body).max.y.toFixed(3) }));
     const v = new T.Vector3();
     drawLabels([...ws.map((w) => w.person.root), m.root].map((r, i) => { v.set(r.position.x, -0.02, 0).project(cam); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 + 0.015, text: i < ws.length ? `${looks[i].age}` : "man" }; }));
   } else if (shot === "cards" || shot === "faces") {
@@ -152,6 +165,94 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
     };
     frame(Number(q.get("t") ?? 0.6));
     drawLabels(EIGHT.map((e, i) => ({ x: ((i % cols) + 0.5) / cols, y: (Math.floor(i / cols) + 1) / rows - 0.012, text: `${e.name} · ${W.WOMAN_HAIR_INFO[looks[i].womanHair].label}` })));
+  } else if (shot === "heads" || shot === "turn" || shot === "hair" || shot === "pose" || shot === "kids" || shot === "kidfaces") {
+    // v2 (3 Dec 2026) close looks: heads = the three bodies' heads, front and three-quarter; turn = one body
+    // (?body=w1) full length from the front, three-quarter, side and back; hair = every hairstyle on one body
+    const body = (q.get("body") ?? "w1") as import("@/lib/star/people/women3d").OwnBody;
+    const AGE = { w1: 29, w2: 54, w3: 12 } as const;
+    const kidB = body === "k1" || body === "k2";
+    const base = (id: string, b: import("@/lib/star/people/women3d").OwnBody, hair?: string): import("@/lib/star/people/women3d").OwnLook => {
+      const h0 = hair ?? q.get("hair");
+      if (b === "k1" || b === "k2") {
+        const l = K.ladLook(id, b === "k1" ? "boy" : "teen", { club: "Arsenal", outfit: "casual" });
+        return { ...l, kidHair: h0 && (K.KID_HAIRS as readonly string[]).includes(h0) ? (h0 as typeof l.kidHair) : l.kidHair };
+      }
+      const l = W.womanLook(id, b === "w3" ? "kidfan" : b === "w2" ? "mum" : "partner", { age: AGE[b], outfit: b === "w3" ? "fan" : "casual", club: "Arsenal" });
+      const h = h0 as import("@/lib/star/people/women").WomanHair | null;
+      return { ...l, woman: b, womanHair: h && h in W.WOMAN_HAIR_INFO ? h : l.womanHair };
+    };
+    const hairLabel = (l: import("@/lib/star/people/women3d").OwnLook) => (K.isKidLook(l) ? l.kidHair : W.WOMAN_HAIR_INFO[l.womanHair].label);
+    type Cell = { w: import("@/lib/star/people/women3d").Woman3D; view: "front" | "34" | "side" | "back"; close: boolean; label: string; clip?: string };
+    const cells: Cell[] = [];
+    const bodyLabel = (b: string) => (b === "k1" || b === "k2" ? K.KID_BODY_LABEL[b] : W.WOMAN_BODY_LABEL[b as keyof typeof W.WOMAN_BODY_LABEL]);
+    if (shot === "pose") {
+      // the arm fix (armFix.ts): every body in one clip at one moment, front and side. ?armfix=0 = before
+      const clip = q.get("clip") ?? "hug";
+      const bodies = (q.get("bodies") ?? "w1,w2,w3,k1,k2").split(",").filter((b) => /^(w[123]|k[12])$/.test(b)) as import("@/lib/star/people/women3d").OwnBody[];
+      for (const b of bodies) {
+        const w = await make(base(`pose-${b}`, b));
+        for (const view of ["front", "side"] as const) cells.push({ w, view, close: false, clip, label: `${bodyLabel(b)} · ${view}` });
+      }
+    } else if (shot === "kids") {
+      // the seeded mix the game casts (castKids): boy, teen lad, girl
+      for (const L of K.castKids(["kid-a", "kid-b", "kid-c", "kid-d", "kid-e", "kid-f"], { club: "Arsenal" })) {
+        const w = await make(L);
+        cells.push({ w, view: "34", close: false, label: K.isKidLook(L) ? `${K.KID_BODY_LABEL[L.kid]} · ${L.age}` : `Girl · ${L.age}` });
+      }
+    } else if (shot === "kidfaces") {
+      for (const L of K.castKids(["kf-a", "kf-b", "kf-c", "kf-d", "kf-e", "kf-f"], { club: "Arsenal" })) {
+        const w = await make(L);
+        cells.push({ w, view: "front", close: true, label: K.isKidLook(L) ? `${K.KID_BODY_LABEL[L.kid]} · ${L.kidHair}` : `Girl · ${W.WOMAN_HAIR_INFO[L.womanHair].label}` });
+      }
+    } else if (shot === "heads") {
+      for (const b of W.WOMAN_BODIES) {
+        const w = await make(base(`heads-${b}`, b));
+        for (const view of ["front", "34"] as const) cells.push({ w, view, close: true, label: `${W.WOMAN_BODY_LABEL[b]} · ${hairLabel(w.look)}` });
+      }
+    } else if (shot === "turn") {
+      const w = await make(base(`turn-${body}`, body));
+      for (const view of ["front", "34", "side", "back"] as const) cells.push({ w, view, close: false, label: view === "34" ? "three-quarter" : view });
+    } else {
+      const all: readonly string[] = kidB ? K.KID_HAIRS : W.WOMAN_HAIRS;
+      const want = (q.get("hairs") ?? "").split(",").filter((h) => all.includes(h));
+      for (const h of want.length ? want : all) {
+        const w = await make(base(`hair-${body}-${h}`, body, h));
+        cells.push({ w, view: "34", close: true, label: kidB ? h : W.WOMAN_HAIR_INFO[h as keyof typeof W.WOMAN_HAIR_INFO].label });
+      }
+    }
+    const cols = shot === "hair" || shot === "kids" || shot === "kidfaces" ? 3 : 2, rows = Math.ceil(cells.length / cols);
+    const cw = cssW / cols, ch = shot === "hair" || shot === "kidfaces" ? cw * 1.15 : shot === "heads" ? cw * 1.1 : shot === "pose" ? cw * 1.25 : cw * 1.9;
+    renderer.setSize(cssW, Math.round(ch * rows)); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "auto";
+    const H = Math.round(ch * rows);
+    renderer.setScissorTest(true);
+    for (const c of cells) c.w.person.root.visible = false;
+    const YAW = { front: 0, "34": -0.62, side: -Math.PI / 2, back: Math.PI };
+    frame = (t) => {
+      renderer.setScissor(0, 0, cssW, H); renderer.setViewport(0, 0, cssW, H); renderer.clear();
+      cells.forEach((c, i) => {
+        cells.forEach((o) => (o.w.person.root.visible = o.w === c.w));
+        pose(c.w, c.clip ?? "idle", t);
+        c.w.person.root.rotation.y = YAW[c.view];
+        c.w.person.root.updateMatrixWorld(true);
+        const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
+        renderer.setViewport(x, y, cw, ch); renderer.setScissor(x, y, cw, ch);
+        cam.aspect = cw / ch;
+        if (c.close) {
+          const hp = new T.Vector3(); c.w.person.bones.Head.getWorldPosition(hp);
+          cam.fov = 20; cam.updateProjectionMatrix();
+          cam.position.set(hp.x, hp.y + 0.1, hp.z + 1.15); cam.lookAt(hp.x, hp.y + 0.07, hp.z);
+        } else {
+          const top = K.isKidLook(c.w.look) ? K.KID_HEIGHT[c.w.look.kid] : W.WOMAN_HEIGHT[c.w.look.woman];
+          cam.fov = 24; cam.updateProjectionMatrix();
+          if (c.clip) { cam.position.set(0, top * 0.62, 3.6); cam.lookAt(0, top * 0.55, 0); }
+          else cam.position.set(0, top * 0.55, 5.0), cam.lookAt(0, top * 0.5, 0);
+        }
+        renderer.render(scene, cam);
+      });
+      cells.forEach((o) => (o.w.person.root.visible = true));
+    };
+    frame(Number(q.get("t") ?? (shot === "pose" ? 2.4 : 0.6)));
+    drawLabels(cells.map((c, i) => ({ x: ((i % cols) + 0.5) / cols, y: (Math.floor(i / cols) + 1) / rows - 0.01, text: c.label })));
   } else if (shot === "walk") {
     // four women walking: the same clip on each body (girl, woman, fuller), from the side and the front
     const picks = [looks[0], looks[2], looks[4], looks[7]];
@@ -183,7 +284,7 @@ async function run(box: HTMLDivElement, shot: Shot, q: URLSearchParams, setStatu
       const b = new T.Mesh(new T.BoxGeometry(0.62, top, 0.44), new T.MeshLambertMaterial({ color: ["#7b5a3c", "#5b6b7c", "#7c5b6b"][i] }));
       b.position.set((i - 1) * 0.85, top / 2 - 0.004, (fit?.hz ?? 0) + 0.2 - 0.22);
       scene.add(b); benches.push(b);
-      stats[`seat_${w.look.woman}`] = { top: +top.toFixed(3), under: fit?.under };
+      stats[`seat_${K.isKidLook(w.look) ? w.look.kid : w.look.woman}`] = { top: +top.toFixed(3), under: fit?.under };
     });
     frame = (t) => {
       ws.forEach((w, i) => { pose(w, "sit_down", Math.min(1.55, t)); w.person.root.position.set((i - 1) * 0.85, 0, 0); w.person.root.rotation.y = 0; });

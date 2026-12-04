@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { roleOf } from "@/lib/admin";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { adminLocksOff } from "@/lib/previewBuild";
 import PageGuide from "@/components/admin/PageGuide";
 import VideosTab from "./VideosTab";
 
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export default async function VideosPage() {
   let role: "admin" | "tester" = "admin";
-  if (!offlineDevPlayEnabled()) {
+  if (!adminLocksOff()) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect("/auth?next=/admin/videos");

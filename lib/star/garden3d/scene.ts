@@ -51,7 +51,7 @@ import { tierLookNew } from "../three3d/tierLook";
 import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, toonHeadsFor, type Person3D } from "../people3d";
 import { people3dLook } from "../look3d";
 import { dressCloth, offPitchWear, HOME_WB } from "../style3d/toon/clothes";
-import { buildGrid, findPath, TapWalker, makeTapMarker, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, findPath, TapWalker, makeTapMarker, tapFloorPoint, walkToTap, type WalkGrid, type XZ } from "../tapWalk";
 import { makeWalkClip } from "../walkClip";
 import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, shadowSizeFor, type Quality3d } from "../three3d/quality";
@@ -3037,9 +3037,10 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
       aim(px, py);
       const spot = pickSpot();
       if (spot) { const s = STAND[spot]; walkTo(s.at, s.face); return { spot }; }
-      const hit = ray.ray.intersectPlane(ground, new THREE.Vector3());
-      if (!hit || Math.hypot(hit.x - player.position.x, hit.z - player.position.z) > 40) return null;
-      return walkTo([hit.x, hit.z], null) ? { spot: null } : null;
+      // a tap on a wall, the sky or far away walks you that way, as far as the floor goes (it used to do nothing: lib/star/tapWalk.ts)
+      const from: XZ = [player.position.x, player.position.z];
+      const hit = tapFloorPoint(ray.ray.origin, ray.ray.direction, from);
+      return hit && walkToTap(() => grid, from, hit, (to) => walkTo(to, null)) ? { spot: null } : null;
     },
     debugCamera: (pos, look) => { testCam = pos ? [pos, look ?? [0, 1, 0]] : null; },
     levels: ext?.test,

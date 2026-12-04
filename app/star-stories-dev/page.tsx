@@ -23,8 +23,12 @@ const Player = dynamic(() => import("./Player"), {
   loading: () => <div style={{ position: "fixed", inset: 0, zIndex: 70, background: "#05070d", color: "rgba(255,255,255,.6)", display: "grid", placeItems: "center", fontWeight: 800 }}>Loading the story…</div>,
 });
 
+// the "on the map" preview: the drive's own map, loaded only when asked for
+const MapPreview = dynamic(() => import("./MapPreview"), { ssr: false });
+
 type Tier = "common" | "uncommon" | "rare" | "very-rare" | "legendary";
-interface Row { id: string; title: string; line: string; tier: Tier; stage: string; club: string; shape: string; game: boolean; cut: boolean; phone: boolean; talk3d: boolean; ends: number; waiting: string | null; isNew: boolean }
+interface MapSpot { p: string | { id: string; name: string; icon: string; site: string }; n: string; k: "t" | "p"; l?: string }
+interface Row { map?: MapSpot[]; id: string; title: string; line: string; tier: Tier; stage: string; club: string; shape: string; game: boolean; cut: boolean; phone: boolean; talk3d: boolean; ends: number; waiting: string | null; isNew: boolean }
 
 const TIER_COLOUR: Record<Tier, string> = { common: "#94a3b8", uncommon: "#22c55e", rare: "#3b82f6", "very-rare": "#a855f7", legendary: "#f5c542" };
 const TIER_WORD: Record<Tier, string> = { common: "Common", uncommon: "Uncommon", rare: "Rare", "very-rare": "Very rare", legendary: "Legendary" };
@@ -39,6 +43,7 @@ export default function StoriesPage() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState<string | null>(null);
+  const [onMap, setOnMap] = useState<{ title: string; spot: MapSpot } | null>(null);
   const [q, setQ] = useState("");
   const [tier, setTier] = useState("");
   const [stage, setStage] = useState("");
@@ -60,7 +65,7 @@ export default function StoriesPage() {
   const newCount = list.filter((i) => i.isNew).length;
   const text = (i: Row) => `${i.title} ${i.line} ${i.id} ${i.club}`.toLowerCase();
   const shown = list.filter((i) => (!q || text(i).includes(q.toLowerCase())) && (!tier || i.tier === tier) && (!stage || i.stage === stage) && (!club || i.club === club)
-    && (!shape || i.shape === shape) && (!flags.new || i.isNew) && (!flags.game || i.game) && (!flags.cut || i.cut) && (!flags.broken || !!broken[i.id]) && (!flags.unseen || !(seen[i.id]?.e.length)));
+    && (!shape || i.shape === shape) && (!flags.new || i.isNew) && (!flags.game || i.game) && (!flags.cut || i.cut) && (!flags.map || !!i.map?.length) && (!flags.broken || !!broken[i.id]) && (!flags.unseen || !(seen[i.id]?.e.length)));
   const endsSeen = list.reduce((a, i) => a + Math.min(i.ends, seen[i.id]?.e.length ?? 0), 0);
   const endsAll = list.reduce((a, i) => a + i.ends, 0);
 
@@ -75,7 +80,7 @@ export default function StoriesPage() {
             <select value={stage} onChange={(e) => setStage(e.target.value)} data-filter="stage"><option value="">Every stage</option>{Object.entries(STAGE_WORD).map(([k, w]) => <option key={k} value={k}>{w}</option>)}</select>
             <select value={club} onChange={(e) => setClub(e.target.value)} data-filter="club"><option value="">Every club</option>{clubs.map((c) => <option key={c} value={c}>{c}</option>)}</select>
             <select value={shape} onChange={(e) => setShape(e.target.value)} data-filter="shape"><option value="">{shapes.length ? "Every shape" : "Shapes: none yet"}</option>{shapes.map((s) => <option key={s} value={s}>{s}</option>)}</select>
-            {([["new", `New tonight (${newCount})`], ["game", "Has a game"], ["cut", "Has a cut scene"], ["unseen", "No ending seen"], ["broken", "Broke"]] as [string, string][]).map(([k, w]) => (
+            {([["new", `New tonight (${newCount})`], ["game", "Has a game"], ["cut", "Has a cut scene"], ["map", "On the map"], ["unseen", "No ending seen"], ["broken", "Broke"]] as [string, string][]).map(([k, w]) => (
               <button key={k} type="button" className="sg-pill" data-on={flags[k] ? 1 : 0} onClick={() => setFlags({ ...flags, [k]: !flags[k] })}>{w}</button>
             ))}
           </div>
@@ -95,6 +100,11 @@ export default function StoriesPage() {
                   <span className="ic">{i.game ? "⚽" : ""}{i.cut ? "🎬" : ""}{i.phone ? "📱" : ""}{i.talk3d ? "🧍" : ""}</span>
                   <span className={`e ${got === i.ends ? "all" : ""}`}>🏁 {got}/{i.ends}</span>
                 </span>
+                {i.map?.map((m, k) => (
+                  <span key={k} role="button" tabIndex={0} className="mp" data-story-map={i.id} onClick={(e) => { e.stopPropagation(); setOnMap({ title: i.title, spot: m }); }}>
+                    🗺 On the map{m.n ? `: ${m.n}` : ""} · {m.k === "t" ? "for a while" : "for good"}
+                  </span>
+                ))}
                 {br && <span className={`dot ${br.red ? "red" : "amber"}`} title={`${br.where}: ${br.why}`} />}
               </button>
             );
@@ -102,6 +112,7 @@ export default function StoriesPage() {
         </div>
       </BroadcastPage>
       {playing && <Player startId={playing} onClose={() => setPlaying(null)} />}
+      {onMap && !playing && <MapPreview title={onMap.title} spot={onMap.spot} onClose={() => setOnMap(null)} />}
       <PageGuide page="/star-stories-dev" corner={playing ? "top-right" : "bottom-right"} />
     </>
   );
@@ -126,6 +137,7 @@ const GRID_CSS = `
 .sg-card .f { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
 .sg-card .e { font-weight: 900; color: rgba(226,232,240,.7); }
 .sg-card .e.all { color: #4ade80; }
+.sg-card .mp { margin-top: 6px; align-self: flex-start; font-size: 11px; font-weight: 800; color: #fde68a; background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.4); border-radius: 999px; padding: 4px 9px; text-align: left; }
 .sg-card .dot { position: absolute; right: 8px; top: 8px; width: 10px; height: 10px; border-radius: 99px; }
 .sg-card .dot.red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 .sg-card .dot.amber { background: #f59e0b; }

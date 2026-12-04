@@ -23,13 +23,14 @@ import { people3dLook } from "../look3d";
 import { matchPlayerStyle } from "../style3d/toon/matchLook";
 import { TIER_PROFILES, quality3dTier, type Quality3d } from "../three3d/quality";
 import { governScene } from "../three3d/governThree";
-import { acquireRenderer, abandonedSceneError } from "../three3d/perf";
+import { abandonedSceneError } from "../three3d/perf";
 import { withMeshopt } from "../three3d/meshopt";
 import { addClips, clipInfo, ClipPlayer, KICK_FALLBACK, loadAnims3d } from "../three3d/footballAnims";
 import type { KitColours } from "../shop3d/scene";
 import { CROSSBAR_SPOT, MATE_AFTER_S, MATE_FLIGHT_S, mateBallAt, type MateShot } from "./crossbar";
-import * as LPT from "../garden3d/lowPolyTrees";
-import * as CT from "../garden3d/cardTrees";
+import { DRILL_VIEW_FOV, drillViewPose, type DrillView } from "../three3d/drillView";
+import { showBody } from "../three3d/viewCam";
+import { startArea3d } from "../houseLook/startArea3d";
 
 /**
  * When, in the 3D kick (the hand-made "kick_r" clip: run-up, plant, strike),
@@ -64,6 +65,8 @@ export interface TrainingController {
   play(who: Who, move: Move): void;
   /** Camera: behind the shooter, or following the ball to the goal. */
   setCamera(mode: "behind" | "goal"): void;
+  /** First person | over the shoulder | wide (../three3d/drillView.ts): how the shots are watched. The camera only. */
+  setView(v: DrillView): void;
   /**
    * Run `fn` this many seconds from now on the SCENE's clock (the one the
    * people and the shown ball move on), not the wall's: on a slow phone the
@@ -83,6 +86,8 @@ const P = (x: number, y: number, z: number): [number, number, number] => [x - CX
 
 export async function createTrainingScene(container: HTMLElement, data: TrainingData, opts: {
   quality?: Quality3d;
+  /** The view to open in (../three3d/drillView.ts). Default: over the shoulder, the camera as it was. */
+  view?: DrillView;
   /** The phone took the 3D away (a lost WebGL context): the caller rebuilds (three3d/autoHeal.ts). */
   onContextLost?: () => void;
   /** The screen was closed while this was still loading: stop before taking the one renderer. */
@@ -112,52 +117,39 @@ export async function createTrainingScene(container: HTMLElement, data: Training
 
   // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
   if (opts.isDead?.()) throw abandonedSceneError();
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // the HOUSE LOOK by day (lib/star/houseLook: the garden's day sky light, sun, haze and finishing pass).
+  // Its own governor stays (governScene below: the still things' shadows drawn once), so the helper's is off.
+  const area = await startArea3d(THREE, container, { area: "crossbar", lighting: "day", quality: tier, wide: true, govern: false });
+  const { renderer, release, isOwner, scene, look } = area;
   // the phone took the 3D away (audit P2): say so, so the screen rebuilds the picture
   let lostOnce = false;
   const onLost = (e: Event) => { e.preventDefault(); if (lostOnce) return; lostOnce = true; opts.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = prof.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const scene = new THREE.Scene();
   const root = new THREE.Group();
   scene.add(root);
-  scene.background = new THREE.Color("#a9d4ef");
-  scene.fog = new THREE.Fog("#a9d4ef", 45, 110);
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
 
-  // ── Light: a bright training-morning sun ──
-  root.add(new THREE.HemisphereLight("#e8f4ff", "#3f6b2a", 1.15));
-  const sun = new THREE.DirectionalLight("#fff4df", 2.1);
-  sun.position.set(-14, 22, 18);
+  // ── Light: the house's day sun, placed for this pitch (from the camera's left, behind it) ──
+  const sun = area.sun;
+  sun.position.set(-14, 22, 18).normalize().multiplyScalar(40).add(new THREE.Vector3(0, 0, 8));
   sun.target.position.set(0, 0, 8);
-  root.add(sun, sun.target);
-  if (prof.shadows) {
-    sun.castShadow = true;
-    const s = prof.shadowScale >= 1 ? 2048 : 1024;
-    sun.shadow.mapSize.set(s, s);
-    Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 70 });
-    sun.shadow.bias = -0.0006;
-  }
+  Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 90 });
 
-  // ── The grass: mown stripes across the pitch ──
-  const grassA = new THREE.MeshStandardMaterial({ color: "#4f8f3a", roughness: 0.95 });
-  const grassB = new THREE.MeshStandardMaterial({ color: "#5c9c43", roughness: 0.95 });
-  const base = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), grassA);
-  base.rotation.x = -Math.PI / 2;
-  base.receiveShadow = true;
-  root.add(base);
-  for (let i = 0; i < 12; i++) {
-    if (i % 2) continue;
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(90, 4), grassB);
-    s.rotation.x = -Math.PI / 2;
-    s.position.set(0, 0.002, -6 + i * 4 + 2);
-    s.receiveShadow = true;
-    root.add(s);
-  }
+  // ── The ground: the house materials (the scanned lawn, a pitch mown in stripes over it) ──
+  const { loadHouseMaterials, groundGeometry, stripedGround } = await import("../houseLook/materials");
+  const mats = await loadHouseMaterials(THREE, { area: "crossbar", tier: area.tier, anisotropy: prof.anisotropy, photos: ["lawn", "trees"] });
+  const lawn = new THREE.Mesh(groundGeometry(THREE, 400, 400, { tones: 0.07, cell: 8 }), mats.lawn({ tones: true }));
+  lawn.rotation.x = -Math.PI / 2;
+  lawn.receiveShadow = true;
+  root.add(lawn);
+  // stripes across the pitch, 4 m wide, as the old ones (stripedGround runs them along its second side: turned a quarter)
+  const pitch = new THREE.Mesh(stripedGround(THREE, 48, 90, { stripe: 4, stripeK: 0.3, cell: 4 }), mats.pitch());
+  pitch.rotation.x = -Math.PI / 2;
+  pitch.rotation.z = Math.PI / 2;
+  pitch.position.set(0, 0.004, 18);
+  pitch.receiveShadow = true;
+  root.add(pitch);
 
   // ── White lines: goal line, six-yard box, the box, the spot and the D ──
   const lineMat = new THREE.MeshBasicMaterial({ color: "#f4f6f2" });
@@ -167,7 +159,7 @@ export async function createTrainingScene(container: HTMLElement, data: Training
     const m = new THREE.Mesh(new THREE.PlaneGeometry(len + LW, LW), lineMat);
     m.rotation.x = -Math.PI / 2;
     m.rotation.z = -Math.atan2(z2 - z1, x2 - x1);
-    m.position.set((x1 + x2) / 2, 0.006, (z1 + z2) / 2);
+    m.position.set((x1 + x2) / 2, 0.012, (z1 + z2) / 2);
     root.add(m);
   };
   strip(-40, 0, 40, 0);
@@ -176,13 +168,13 @@ export async function createTrainingScene(container: HTMLElement, data: Training
   strip(-box, 0, -box, 16.5); strip(box, 0, box, 16.5); strip(-box, 16.5, box, 16.5);
   const spot = new THREE.Mesh(new THREE.CircleGeometry(0.13, 16), lineMat);
   spot.rotation.x = -Math.PI / 2;
-  spot.position.set(0, 0.006, PEN_SPOT_Y);
+  spot.position.set(0, 0.012, PEN_SPOT_Y);
   root.add(spot);
   // the D: the part of the 9.15 m circle round the spot outside the box
   const half = Math.acos((16.5 - PEN_SPOT_Y) / 9.15);
   const arc = new THREE.Mesh(new THREE.RingGeometry(9.15 - LW / 2, 9.15 + LW / 2, 48, 1, Math.PI / 2 - half, half * 2), lineMat);
   arc.rotation.x = -Math.PI / 2;
-  arc.position.set(0, 0.006, PEN_SPOT_Y);
+  arc.position.set(0, 0.012, PEN_SPOT_Y);
   // RingGeometry draws in its own XY plane: after lying flat, +Y is −Z, so
   // turn it round to open towards the halfway line
   arc.rotation.z = Math.PI;
@@ -256,37 +248,24 @@ export async function createTrainingScene(container: HTMLElement, data: Training
     m.castShadow = true;
     root.add(m);
   }
-  // a low fence and a tree line far behind the goal
-  const hedge = new THREE.Mesh(new THREE.BoxGeometry(120, 3.5, 1.5), new THREE.MeshStandardMaterial({ color: "#2f5a28", roughness: 1 }));
-  hedge.position.set(0, 1.75, -14);
-  root.add(hedge);
-  // the garden's textured trees (garden3d/cardTrees.ts: scanned leaf sprays, one atlas), the crowns
-  // where the old plain green balls were, all eighteen joined into ONE draw (they were 18 draws);
-  // if the atlas can't load, the low-poly ones (garden3d/lowPolyTrees.ts)
+  // ── Past the pitch: the HOUSE SCENERY (the sky, the garden's trees, a clipped hedge, rolling far fields) and
+  // the HOUSE GROUND (worn goalmouth and spot, a worn walk round to the ball bag, grime at the hedge's foot) ──
   {
-    const atlas = await CT.loadCardAtlas(THREE, renderer).catch(() => null);
-    if (atlas) {
-      const cb = CT.newCardBin();
-      for (let i = 0; i < 18; i++) {
-        const rad = 2.4 + (i % 3) * 0.6, cy = 3.6 + (i % 3) * 0.5;
-        const from = cb.p.length / 9;
-        CT.addCardTree(THREE, cb, { h: cy + rad * 1.05, w: 2 * rad, pine: i % 5 === 2, seed: 31 + i * 17, lod: 1 });
-        CT.placeCardsSince(cb, from, -50 + i * 6 + (i % 2) * 1.5, 0, -17 - (i % 2) * 2, 1, i * 1.7);
-      }
-      const m = CT.cardMaterial(THREE, atlas.map, atlas.nrm);
-      const trees = new THREE.Mesh(CT.cardGeometry(THREE, cb), m);
-      trees.customDepthMaterial = m.userData.depth;
-      root.add(trees);
-    } else {
-      const bin = LPT.newBin();
-      for (let i = 0; i < 18; i++) {
-        const rad = 2.4 + (i % 3) * 0.6, cy = 3.6 + (i % 3) * 0.5;
-        const from = bin.p.length / 9;
-        LPT.addTree(THREE, bin, { h: cy + rad, w: (2 * rad) / 1.2, shape: i % 5 === 2 ? "pine" : i % 3 === 1 ? "wide" : "round", seed: 31 + i * 17, style: LPT.TREE_STYLE, lod: 1 });
-        LPT.placeSince(bin, from, -50 + i * 6 + (i % 2) * 1.5, 0, -17 - (i % 2) * 2, 1, i * 1.7);
-      }
-      root.add(new THREE.Mesh(LPT.binGeometry(THREE, bin), LPT.plantMaterial(THREE)));
-    }
+    // (the hedges, trees, sky and far fields are shared with the 3D drills: houseLook/areaGround.ts)
+    const { trainingPitchSurrounds } = await import("../houseLook/areaGround");
+    const { gd } = await trainingPitchSurrounds(THREE, scene, { area: "crossbar", tier: area.tier, look, sun, mats, side: { x: 46, z0: -14, z1: 30, h: 1.6 } });
+    // the goalmouth worn to earth, the shooting spot and the penalty spot
+    gd.mark("scuff", 0, 1.3, 4.2, { stretch: 0.55, opacity: 0.8 });
+    gd.mark("scuff", 0, 3.4, 2.6, { stretch: 0.8, opacity: 0.45, turn: 1 });
+    gd.mark("scuff", 0, CROSSBAR_SPOT.y + 0.4, 2.0, { stretch: 1.4, opacity: 0.42, turn: 2 });
+    gd.mark("scuff", 0, PEN_SPOT_Y, 1.3, { opacity: 0.5 });
+    // where the balls and the bag sit, and the walk from the dummies to the spot
+    gd.mark("scuff", -3.6, 19.9, 2.0, { stretch: 0.8, opacity: 0.5 });
+    gd.path([[-14.5, 12], [-10, 16.5], [-5.5, 19.6], [-1.6, CROSSBAR_SPOT.y + 1.2]], { kind: "worn", width: 0.8, opacity: 0.6 });
+    // the cones' lines worn by every drill
+    gd.path([[-11.6, 22], [-2.4, 22.2]], { kind: "worn", width: 0.6, opacity: 0.4 });
+    gd.path([[13, 7.5], [13.1, 17.5]], { kind: "worn", width: 0.6, opacity: 0.4 });
+    gd.done();
   }
 
   // ── The ball in play, and its shadow ──
@@ -417,7 +396,25 @@ export async function createTrainingScene(container: HTMLElement, data: Training
   /** Cut (not glide) to the next camera: a new turn starts on a new shot. */
   let snap = true;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+  /** First person | over the shoulder | wide (../three3d/drillView.ts): the two shot cameras only; the close-up after a shot stays. */
+  let dview: DrillView = opts.view ?? "shoulder";
   const camTarget = () => {
+    const t = shotCam();
+    // in your eyes your own body is not drawn; it is back for the close-up
+    showBody(people.you.p.root, !(dview === "first" && camMode !== "react"));
+    if (dview === "shoulder" || camMode === "react") return t;
+    if (dview === "first") {
+      // your own eyes, wherever you stand (on the ball, or off to the side for his shot), on the ball in the air (the goal until it flies)
+      const me = people.you.p.root.position;
+      const far = Math.hypot(ball.position.x - me.x, ball.position.z - me.z) > 2.5;
+      const on = far ? ball.position : new THREE.Vector3(0, 1.5, 0);
+      const v = drillViewPose("first", { pos: [t.pos.x, t.pos.y, t.pos.z], look: [on.x, on.y, on.z] }, { x: me.x, z: me.z }, Math.atan2(on.z - me.z, on.x - me.x));
+      return { pos: new THREE.Vector3(...v.pos), look: new THREE.Vector3(...v.look) };
+    }
+    const v = drillViewPose("wide", { pos: [t.pos.x, t.pos.y, t.pos.z], look: [t.look.x, t.look.y, t.look.z] }, { x: 0, z: 0 }, 0);
+    return { pos: new THREE.Vector3(...v.pos), look: new THREE.Vector3(...v.look) };
+  };
+  const shotCam = () => {
     const sx = spotBall.x;
     if (camMode === "goal") return { pos: new THREE.Vector3(sx * 0.4 + 2.6, 2.6, 13.5), look: new THREE.Vector3(0, 1.5, 0) };
     if (camMode === "react") {
@@ -435,7 +432,7 @@ export async function createTrainingScene(container: HTMLElement, data: Training
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // keep the whole goal in frame on a tall phone: widen the lens as it narrows
-    camera.fov = w / h < 0.8 ? 52 : 42;
+    camera.fov = (w / h < 0.8 ? 52 : 42) + DRILL_VIEW_FOV[dview];
     camera.updateProjectionMatrix();
   };
   resize();
@@ -530,19 +527,21 @@ export async function createTrainingScene(container: HTMLElement, data: Training
     }
     // camera eases to where it should be, and follows the ball a little
     const t = camTarget();
-    if (camMode === "goal") t.look.lerp(ball.position, 0.25);
+    if (camMode === "goal" && dview !== "first") t.look.lerp(ball.position, 0.25);
     if (snap) { camPos.copy(t.pos); camLook.copy(t.look); snap = false; }
     camPos.lerp(t.pos, Math.min(1, dt * 2.2));
     camLook.lerp(t.look, Math.min(1, dt * 3));
     camera.position.copy(camPos);
     camera.lookAt(camLook);
-    renderer.render(scene, camera);
+    area.render(scene, camera);
   };
   // the governor (three3d/governor.ts): slow for 2.5 s → one rung down
   const governed = governScene(THREE, {
     name: "training", start: tier, renderer, scene, camera, lights: [sun], basePR: renderer.getPixelRatio(),
     shadowSize: prof.shadowScale >= 1 ? 2048 : 1024, keepCasting: (m: any) => m === ball || m.parent === ball,
+    onRung: (r) => area.setPass(r.post),
   });
+  await area.compile(scene, camera);
   renderer.setAnimationLoop(frame);
   // test pages: where everyone is (read by the playtest scripts only)
   (window as any).__training3d = {
@@ -604,6 +603,7 @@ export async function createTrainingScene(container: HTMLElement, data: Training
       applyMove(who);
     },
     setCamera(mode) { camMode = mode; },
+    setView(v) { if (v === dview) return; dview = v; resize(); },
     after(seconds, fn) { timers.push({ at: clock + seconds * 1000, fn }); },
     setActive(on) {
       if (on === active) return;
@@ -623,7 +623,8 @@ export async function createTrainingScene(container: HTMLElement, data: Training
       if (isOwner()) renderer.setAnimationLoop(null);
       governed.dispose();
       timers = [];
-      release(root);
+      area.dispose();
+      release(scene);
     },
   };
 }

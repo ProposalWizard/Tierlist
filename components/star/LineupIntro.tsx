@@ -325,18 +325,20 @@ export default function LineupIntro({ career, nextFixture, preMatchEnergy, preMa
   const tiredOut = status === "Squad" && e < MIN_ENERGY_TO_SUB && !preMatchSelection?.away
     && selectionFor({ ...career, energy: 100 }).status !== "Squad" && can.restore > 0;
   const cansNeeded = Math.max(1, Math.ceil((MIN_ENERGY_TO_SUB - e) / Math.max(1, can.restore)));
+  /** Left out of the squad, told in his office (3D on and working). */
+  const officeUp = watching && status === "Squad" && room === "3d" && !room3dFailed;
   return (
     <div className="relative min-h-[100dvh] bg-[#05080f] text-white">
       <KitStyles />
       <div aria-hidden className="pointer-events-none fixed inset-0" style={{ background: `radial-gradient(90% 45% at 50% -8%, ${glow}55 0%, transparent 70%), linear-gradient(180deg, #0a1120 0%, #05080f 60%)` }} />
-      <div className="relative mx-auto flex min-h-[70dvh] w-full max-w-md flex-col justify-center px-4">
-        <div data-prematch-prompt={watching ? "squad" : "energy"} className="bg-black/55 p-4" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
+      {/* his office, FULL SCREEN behind the prompt (Harry, 3 Dec 2026: no 3D area in a box; it was a 34vh box in the card) */}
+      {officeUp && (
+        <Office3DCareer career={career} speaker="boss" onFail={() => setRoom3dFailed(true)} style={{ position: "fixed", inset: 0 }} />
+      )}
+      <div className={`relative mx-auto flex w-full max-w-md flex-col px-4 ${officeUp ? "min-h-[100dvh] justify-end pb-4" : "min-h-[70dvh] justify-center"}`}>
+        <div data-prematch-prompt={watching ? "squad" : "energy"} data-office-full={officeUp ? "" : undefined} className={officeUp ? "bg-black/75 p-4" : "bg-black/55 p-4"} style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,.2)" }}>
           {watching ? (
             <>
-              {status === "Squad" && room === "3d" && !room3dFailed && (
-                <Office3DCareer career={career} speaker="boss" onFail={() => setRoom3dFailed(true)}
-                  className="mb-3 w-full" style={{ height: "34vh", borderRadius: 4 }} />
-              )}
               <div className="text-center text-[34px] leading-none">{status === "Injured" ? "🩹" : preMatchSelection?.away ? "✈️" : "📋"}</div>
               <div className="mt-2 text-center text-[20px] font-black uppercase tracking-wide">{status === "Injured" ? "You're injured" : preMatchSelection?.away ? "Away with your country" : "Not in the squad"}</div>
               {preMatchSelection?.away && <div className="mt-1 text-center text-[13px] font-bold text-white">{preMatchSelection.reason}</div>}

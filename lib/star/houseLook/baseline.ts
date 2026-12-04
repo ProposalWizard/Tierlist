@@ -57,7 +57,7 @@ export const HOUSE_TONE_CURVE = "ACES" as const;
 export const HOUSE_LIGHTING: Record<Lighting, HouseLighting> = {
   day: {
     outdoor: true, exposure: 1.0,
-    hemi: { sky: "#cfe0f4", ground: "#4f4428", intensity: 0.55 },
+    hemi: { sky: "#cfe0f4", ground: "#4f4428", intensity: 0.46 },
     sun: { color: "#ffd7a0", intensity: 3.1, dir: [0.55, 0.6, 0.85] },
     env: 0.32, fog: { color: "#e3d3b6", near: 30, far: 110 }, background: "#e3d3b6", sky: ["#3f78bf", "#9cc2e4", "#f4dcb4"], grade: "day",
     from: "the garden's day sky as built (lib/star/garden3d/scene.ts SKY.day)",
@@ -71,9 +71,9 @@ export const HOUSE_LIGHTING: Record<Lighting, HouseLighting> = {
   },
   evening: {
     outdoor: true, exposure: 1.02,
-    hemi: { sky: "#ffcfa4", ground: "#463624", intensity: 0.45 },
-    sun: { color: "#ffa45a", intensity: 2.7, dir: [0.75, 0.26, 0.6] },
-    env: 0.24, fog: { color: "#eeb789", near: 30, far: 110 }, background: "#eeb789", sky: ["#2b2f66", "#e2835a", "#ffcf8c"], grade: "golden",
+    hemi: { sky: "#f1dccd", ground: "#463624", intensity: 0.45 },
+    sun: { color: "#ffc898", intensity: 2.6, dir: [0.75, 0.26, 0.6] },
+    env: 0.24, fog: { color: "#ecc4a4", near: 30, far: 110 }, background: "#ecc4a4", sky: ["#2b2f66", "#e2835a", "#ffcf8c"], grade: "golden",
     from: "the garden's sunset (garden3d/scene.ts SKY.sunset)",
   },
   night: {
@@ -125,6 +125,13 @@ export const HOUSE_ENV = { kind: "RoomEnvironment", blur: 0.04, from: "the shop 
 
 /** The share of the broadcast colour cube laid on outdoors (the garden's and the street's). */
 export const HOUSE_LUT_AMT = ENHANCE_LUT_AMT;
+/**
+ * How much a strong colour is spared the colour cube (0..1), Medium and High. Seen 3 Dec 2026: under the house
+ * grade a red kit read salmon pink on High (the crossbar's #d62828 shirt measured 250,108,84; Low 238,74,60): the
+ * cube lifts a bright red's green and blue. Only colours with strong chroma (a kit, a cone) are spared; grass,
+ * sky, skin and stone take the full cube as before. The garden and the street (not on the house look) are unchanged.
+ */
+export const HOUSE_LUT_KEEP = 0.85;
 
 /** The finishing numbers for a lighting, read from Look H (never copied here). */
 export function houseGrade(l: Lighting) {
@@ -175,3 +182,41 @@ export function resolveLook(lighting: Lighting, own?: OwnLook | null): ResolvedL
     changed, reason: own?.reason ?? null,
   };
 }
+
+/**
+ * THE HOUSE SKY — one painted sky per outdoor lighting (./scenery.ts paints and hangs it). Data only.
+ *
+ * The sky is drawn through the same tone curve as everything else. It used to be drawn "as is", so it came
+ * out deep on Low and pale on Medium and High, where the finishing pass tone-mapped it once more. So these
+ * colours are light, like a wall's colour, not the colour on the screen: the tone curve brightens them a
+ * little. The HORIZON is not here on purpose: it is always the lighting's haze colour (`fog.color`), so the
+ * far ground, which fades into the haze, and the sky meet with no line.
+ */
+export interface HouseSky {
+  /** Overhead, a third of the way up, and just above the haze. */
+  top: string; mid: string; low: string;
+  /** The sun, or the moon: how wide it is drawn in degrees (0: none), its colour, how bright (over 1.5 it glows on Medium and High), and the glow painted in the sky round it (degrees). */
+  disc: { size: number; color: string; strength: number; glow: string; glowSize: number };
+  /** Painted clouds: how much of the sky (0 none, 1 crowded), their sunlit colour, their underside, how many thin high streaks. */
+  clouds: { cover: number; lit: string; shade: string; streaks: number };
+  /** How many stars. */
+  stars: number;
+}
+export const HOUSE_SKY: Record<Lighting, HouseSky | null> = {
+  day: { top: "#1c4fa8", mid: "#3f7fd4", low: "#9fc4ec", disc: { size: 2.6, color: "#fff4d6", strength: 7, glow: "#fff2cc", glowSize: 26 }, clouds: { cover: 0.42, lit: "#ffffff", shade: "#b4c2d4", streaks: 2 }, stars: 0 },
+  goldenHour: { top: "#2455a8", mid: "#5f93d6", low: "#f0d9ae", disc: { size: 3, color: "#ffe6b0", strength: 6, glow: "#ffdca0", glowSize: 34 }, clouds: { cover: 0.38, lit: "#fff1d6", shade: "#bfb2b0", streaks: 5 }, stars: 0 },
+  evening: { top: "#2c3a7c", mid: "#8d83b4", low: "#f3b78c", disc: { size: 3.4, color: "#ffd2a0", strength: 5, glow: "#ffb878", glowSize: 40 }, clouds: { cover: 0.36, lit: "#ffd0aa", shade: "#7d6c94", streaks: 7 }, stars: 0 },
+  night: { top: "#03060f", mid: "#0a1530", low: "#16223f", disc: { size: 2.6, color: "#e4ecff", strength: 1.7, glow: "#4f6aa8", glowSize: 18 }, clouds: { cover: 0.22, lit: "#2b3a5c", shade: "#0c1428", streaks: 0 }, stars: 260 },
+  // floodlit: first seen on an area 3 Dec 2026 (the farewell): the night sky came out a bright royal blue through the
+  // night grade, with dark cloud blobs. Greyer and darker, thinner cloud: a stadium sky is near black over the lamps
+  floodlit: { top: "#040509", mid: "#090d18", low: "#141a28", disc: { size: 0, color: "#e4ecff", strength: 0, glow: "#4f6aa8", glowSize: 0 }, clouds: { cover: 0.12, lit: "#1d2333", shade: "#0b0f1a", streaks: 0 }, stars: 70 },
+  indoorWarm: null,
+  indoorCool: null,
+};
+
+/**
+ * A soft dark patch on the ground under a kart, a person or a tree where there is no shadow map (Low, and
+ * any area that turns its shadow map off). It lies a little AWAY from the sun, so the light still has a
+ * direction. `opacity` is at its middle.
+ */
+export const HOUSE_BLOB_SHADOW = { opacity: 0.5, lift: 0.03, from: "the shop's and the story places' blob under a person (shop3d/textures.ts blobCanvas)" } as const;

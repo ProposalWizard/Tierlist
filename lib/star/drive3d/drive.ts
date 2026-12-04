@@ -13,7 +13,7 @@
  *
  * A call may ring on the dash 8-15 s in (./calls.ts). Skip ends it from the first frame.
  */
-import { buildRoute, at, DRIVE_IN, LANE, type Piece, type Route } from "./route";
+import { buildRoute, at, DRIVE_IN, LANE, routeForTown, type Piece, type Route } from "./route";
 import { startCar, stepCar, stepTraffic, type CarState, type SteerMode, type Traffic, type CarSpec } from "./car";
 import { callMemory, callTime, fillCall, pickCall, CALL_RING_S, type CallMemory, type DriveCall } from "./calls";
 import type { Quality3d } from "../three3d/quality";
@@ -84,6 +84,8 @@ export interface DriveOptions {
   /** The drive in hands over to the real compound (./arrival.ts, lib/star/world3d/testScene.ts opts.arrive): it fades
    *  out on the compound road, HANDOVER_AT before the barrier, instead of playing the old stand-in arrival. */
   handover?: boolean;
+  /** TOWNS v2: this town's own main road (./route.ts townPieces / routeForTown). Absent: DRIVE_IN. Free driving only. */
+  town?: number;
 }
 
 /** The drive in hands over this far before the barrier (m): on the compound road, its fence in the fog. */
@@ -147,7 +149,7 @@ export const EVENT_DECIDE_S = 7;
 export const EVENT_SHOW_S = 3.6;
 
 export function newDrive(opts: DriveOptions): DriveSession {
-  const route = buildRoute(opts.leg === "in" ? DRIVE_IN : driveBackPieces());
+  const route = opts.leg === "in" ? (opts.town != null ? routeForTown(opts.town) : buildRoute(DRIVE_IN)) : buildRoute(driveBackPieces());
   const raw = opts.call === "none" ? null : pickCall(opts.seed, opts.leg, opts.call);
   const ev0 = pickEvent(opts.seed, opts.leg, opts.event);
   const route0 = route;

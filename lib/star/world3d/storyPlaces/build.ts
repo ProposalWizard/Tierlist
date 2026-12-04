@@ -6,15 +6,18 @@
  * (gymPlace.ts painter: one matte, one metal, one lit, one glass), the pictures are canvases
  * (./canvases.ts). The floors, the walls and the ground are the HOUSE MATERIALS (lib/star/houseLook/materials.ts:
  * tile, plaster, carpet, parquet, lawn, tarmac, paving, brick), never a picture of this file's own; the only
- * downloads are their photo files (the scanned grass, the pavers, the parquet). The light is the kit's rule: one sky light, one sun (the only shadow), glow planes for
+ * downloads are their photo files (the scanned grass, the pavers, the parquet). Outdoors, the sky, the trees,
+ * the hedges and everything past the place's edge are the HOUSE SCENERY (lib/star/houseLook/scenery.ts). The light is the kit's rule: one sky light, one sun (the only shadow), glow planes for
  * lamps, never a new realtime light (handbook: the governor).
  *
  * First versions (Harry, 28 Nov: "they might not be perfect but then we can pass over and perfect them").
  */
 import { plantMesh, type PlantKind } from "../../home3d/plants";
 import { glowCanvas } from "../../home3d/textures";
-import { skyCanvas, hedgeCanvas } from "../../garden3d/textures";
 import { groundGeometry, stripedGround, wallGeometry, boxGeometryM, toneAgainst, type HouseMaterials, type PhotoKind } from "../../houseLook/materials";
+import { houseScenery, rowSpots, type HouseScenery, type TreeKind } from "../../houseLook/scenery";
+import { storyGround } from "../../houseLook/areaGround";
+import type { Quality3d } from "../../three3d/quality";
 import { painter, shadeOf } from "../gymPlace";
 import { drawCrest } from "../compoundPlace";
 import { seatObject, standObject, type SmartObject } from "../smartObject";
@@ -32,6 +35,8 @@ export interface PlaceEnv {
   THREE: any;
   scene: any;
   prof: { anisotropy: number; shadows: boolean };
+  /** The quality tier (the house scenery draws fewer trees on Low). Default: from `prof.shadows`. */
+  tier?: Quality3d;
   /** Your club's kit (the walls, the shirts on the shelves, the mural). */
   kit: { shirt: string; trim: string };
   club: string;
@@ -55,10 +60,11 @@ export interface PlaceEnv {
 /** The house materials' photo kinds a place uses (fetched before it is built: scene.ts). */
 export function storyPhotos(id: StoryPlaceId): PhotoKind[] {
   switch (id) {
-    case "park-pitch": return ["lawn", "pitch"];
-    case "cage-pitch": return ["pitch"];
-    case "den-corner": return ["lawn", "paving"];
-    case "town-mural": return ["paving"];
+    // ("trees": the garden's leaf-card tree picture for the house scenery's trees, Medium and High)
+    case "park-pitch": return ["lawn", "pitch", "trees"];
+    case "cage-pitch": return ["pitch", "trees"];
+    case "den-corner": return ["lawn", "paving", "trees"];
+    case "town-mural": return ["paving", "lawn", "trees"];
     case "cafe": case "old-club-room": return ["boards"];
     case "hotel-room": case "team-coach": case "legends-lounge": return ["carpet"];
     default: return [];
@@ -88,7 +94,6 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
   // the light is the house look's (lib/star/houseLook): this file only places the sun for the room
   const { hemi, sun, look } = env.light;
   const Lt = { hemi: look.hemi.intensity, sunI: look.sun.intensity };
-  const skyC = look.sky ?? ["#3f78bf", "#9cc2e4", "#f4dcb4"];
   const { W2, D2, H } = pl;
   let meshes = 0;
   const updates: ((dt: number) => void)[] = [];
@@ -198,10 +203,13 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     ceil?: string; lights?: XZs; lightW?: number;
   };
 
-  // ── an outdoor patch: the ground, the sky, a far ring of hedge or houses ──
-  const outdoor = (o: { ground: "lawn" | "tarmac" | "paving"; far?: "houses" | "hedge" | "none"; fog?: [number, number] }) => {
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 24, 12), new THREE.MeshBasicMaterial({ map: tex(skyCanvas(skyC[0], skyC[1], skyC[2])), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
-    sky.renderOrder = -1; scene.add(sky); meshes++;
+  // ── an outdoor patch: the ground, then the house scenery: the sky, and past the place's edge a far row of
+  // rooftops and trees (`inner`: metres from the middle where that starts) ──
+  let scn: HouseScenery | null = null;
+  const outdoor = (o: { ground: "lawn" | "tarmac" | "paving"; far?: "houses" | "hedge" | "none"; fog?: [number, number]; inner: number }): HouseScenery => {
+    scn = houseScenery(THREE, scene, { area: `story-${id}`, tier: env.tier ?? (prof.shadows ? "high" : "low"), look, sun, mats, shadowMap: prof.shadows, seed: id.length });
+    scn.sky();
+    scn.backdrop({ kind: "town", inner: o.inner, width: 70 });
     // the haze is the house look's colour; a story place is bigger than the garden's lawn, so it starts further out
     if (scene.fog) { scene.fog.near = o.fog?.[0] ?? 40; scene.fog.far = o.fog?.[1] ?? 120; }
     const big = 140;
@@ -216,6 +224,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
         (p.material as any).fog = true;
       }
     }
+    return scn;
   };
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -478,7 +487,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "park-pitch") {
-    outdoor({ ground: "lawn", far: "houses", fog: [30, 90] });
+    const scn = outdoor({ ground: "lawn", far: "houses", fog: [30, 90], inner: 46 });
     const Pk = PARK, [px, pz] = Pk.P2;
     // the pitch itself: the house pitch grass, mown in stripes about 3.3 m wide, over the park's lawn
     { const pg = mesh(stripedGround(THREE, px * 2 + 3, pz * 2 + 3, { stripe: (px * 2 + 3) / 10, stripeK: 0.3, cell: 4 }), mats.pitch()); pg.rotation.x = -Math.PI / 2; pg.position.y = 0.004; }
@@ -499,20 +508,22 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
       S.cyl(0.05, 0.05, Pk.goal2 * 2, "#f2f2ee", s * px, Pk.goalH, 0, Math.PI / 2, 0, 0, 10);
     }
     // the hedge round three sides, the path along the south, the bench and the bin, a lamp post, the trees
-    const hedge = new THREE.MeshStandardMaterial({ map: tex(hedgeCanvas(), [12, 1]), roughness: 0.95 });
-    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.5, 0], [D2 * 2, -W2 + 0.5, 0, Math.PI / 2], [D2 * 2, W2 - 0.5, 0, Math.PI / 2]] as [number, number, number, number][]) { const h = mesh(new THREE.BoxGeometry(w, 1.8, 1.0), hedge, { cast: true }); h.position.set(x, 0.9, z); h.rotation.y = ry; }
-    const path = mesh(groundGeometry(THREE, W2 * 2, 2.2), mats.concrete({ colour: "#b9ad94" }));
-    path.rotation.x = -Math.PI / 2; path.position.set(0, 0.006, 13.6);
+    // (the east and west hedges stop for a gate where the path goes through: two posts each side)
+    const gateZ = 13.6, gap = 1.4;
+    for (const [w, x, z, ry] of [[W2 * 2, 0, -D2 + 0.5, 0], ...[-1, 1].flatMap((s) => [[gateZ - gap + D2, s * (W2 - 0.5), (-D2 + gateZ - gap) / 2, Math.PI / 2], [D2 - gateZ - gap, s * (W2 - 0.5), (gateZ + gap + D2) / 2, Math.PI / 2]])] as [number, number, number, number][]) { const h = scn.hedge(w, 1.8, 1.0); h.position.set(x, 0.9, z); h.rotation.y = ry; }
+    for (const s of [-1, 1]) for (const dz of [-gap + 0.08, gap - 0.08]) S.cyl(0.05, 0.05, 1.25, "#24382c", s * (W2 - 0.5), 0.62, gateZ + dz, 0, 0, 0, 8);
+    // the path, the worn walks and the worn goalmouths: the house ground detail (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "park-pitch", { W2, D2, park: { P2: Pk.P2, goal2: Pk.goal2, bench: Pk.bench, bin: Pk.bin, pathZ: gateZ, gateZ } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
     const [bx, bz] = Pk.bench;
     P.box(1.7, 0.05, 0.42, "#7a5636", bx, 0.45, bz); P.box(1.7, 0.4, 0.05, "#7a5636", bx, 0.72, bz + 0.2); for (const dx of [-0.75, 0.75]) S.box(0.05, 0.45, 0.42, "#2a2d33", bx + dx, 0.22, bz);
     S.cyl(0.22, 0.2, 0.75, "#2f5a3a", Pk.bin[0], 0.38, Pk.bin[1], 0, 0, 0, 12);
     S.cyl(0.06, 0.08, 5.0, "#3a3d44", 9, 2.5, 13.0, 0, 0, 0, 8); L.box(0.4, 0.15, 0.25, time === "night" || time === "evening" ? "#ffd99a" : "#e9ecef", 9, 4.95, 12.8);
     if (time === "night" || time === "evening") glow(9, 12.2, 6, 6);
-    for (const [x, z] of Pk.trees) {
-      P.cyl(0.18, 0.26, 3.2, "#5a4632", x, 1.6, z, 0, 0, 0, 8);
-      const tint = 0.85 + ((x * 7 + z * 3) % 5) * 0.04;
-      P.ball(2.0, shadeOf("#3f6e34", tint), x, 4.2, z, 10); P.ball(1.5, shadeOf("#4a7d3c", tint), x + 0.9, 5.0, z - 0.4, 9);
-    }
+    // the park's trees (the garden's low-poly ones), more of them over the hedge, and rough grass at the hedge's foot
+    const kinds: TreeKind[] = ["oak", "lime", "chestnut", "oak", "poplar"];
+    scn.trees(Pk.trees.map(([x, z], i) => ({ x, z, kind: kinds[i % kinds.length], h: 6.4 + ((i * 5) % 4) * 0.7 })), { seed: 3 });
+    scn.trees([...rowSpots(5, -24, -21, 24, -21.5, 8, { jitter: 1.6 }), ...rowSpots(7, -27, -12, -27.5, 14, 9, { jitter: 1.4 }), ...rowSpots(9, 27, -13, 27.5, 13, 9, { jitter: 1.4 })], { seed: 5 });
+    scn.tufts({ n: 170, box: [-W2 + 1.2, W2 - 1.2, -D2 + 1.2, 12.2], skip: (x, z) => Math.abs(x) < px + 2.5 && Math.abs(z) < pz + 2.5, seed: 3 });
     // a pile of jumpers on the touchline (somebody's coat for a post)
     for (let k = 0; k < 3; k++) soft(0.5, 0.08, 0.35, ["#2d3a4b", "#8a2b2b", "#3f6e34"][k], -1.2 + k * 0.12, 0.04 + k * 0.07, 10.4, 0.03, 0, k * 0.7);
     for (let k = 0; k < 2; k++) P.ball(0.11, "#f2f2ee", 1.2 + k * 0.5, 0.11, 10.2 - k * 0.3, 10);
@@ -520,7 +531,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "den-corner") {
-    outdoor({ ground: "lawn", far: "none", fog: [25, 80] });
+    const scn = outdoor({ ground: "lawn", far: "none", fog: [25, 80], inner: 30 });
     const Cn = CORNER;
     // the garden's walls: brick on the north and the west, a fence on the east, the back of your house south
     const brick = mats.brick();
@@ -561,13 +572,20 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     P.box(0.42, 0.05, 1.7, "#7a5636", nx, 0.45, nz); P.box(0.05, 0.4, 1.7, "#7a5636", nx + 0.2, 0.72, nz); for (const dz of [-0.75, 0.75]) S.box(0.42, 0.45, 0.05, "#2a2d33", nx, 0.22, nz + dz);
     objects.push(seatObject({ id: "bench", label: "The bench", at: [nx, nz], facing: -Math.PI / 2, seats: 2, y: 0.47, front: 0.17, spacing: 0.7 }));
     S.cyl(0.05, 0.05, 0.28, "#2f5a3a", nx, 0.61, nz + 0.6, 0, 0, 0, 10);
-    for (let k = 0; k < 7; k++) { const x = -W2 + 0.8 + k * 1.6; P.ball(0.45 + (k % 3) * 0.12, shadeOf("#3f6e34", 0.85 + (k % 4) * 0.06), x, 0.4, -D2 + 0.6, 9); }
+    // the bushes along the north wall, the neighbours' trees over the walls, rough grass at the walls' foot
+    scn.bushes(Array.from({ length: 7 }, (_, k): [number, number, number] => [-W2 + 0.8 + k * 1.6, -D2 + 0.65, 0.5 + (k % 3) * 0.12]));
+    scn.trees([{ x: -11.5, z: -10, kind: "oak", h: 8.5 }, { x: -3, z: -12.5, kind: "lime", h: 9.5 }, { x: 5.5, z: -11.5, kind: "chestnut", h: 7.5 }, { x: 12.5, z: -7, kind: "poplar", h: 10.5 }, { x: 13, z: 2.5, kind: "oak", h: 8 }, { x: -12.5, z: 1.5, kind: "pine", h: 9 }, { x: -13, z: -4, kind: "lime", h: 7.5 }], { seed: 4 });
+    scn.tufts({ n: 60, box: [-W2 + 0.3, W2 - 0.3, -D2 + 0.3, D2 - 2.8], skip: (x, z) => Math.abs(x) < W2 - 0.9 && z > -D2 + 1.3, seed: 6 });
+    // the path to the shed, his worn line to the goal, the patio's edging, grime at the walls' foot (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "den-corner", { W2, D2, corner: { goal: Cn.goal, bag: Cn.bag, shed: Cn.shed, bench: Cn.bench, patioZ: D2 - 2.6 } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
     if (time === "evening" || time === "night") { S.cyl(0.03, 0.04, 1.0, "#2a2d33", -W2 + 0.5, 0.5, 2.5, 0, 0, 0, 8); L.ball(0.08, "#ffd99a", -W2 + 0.5, 1.05, 2.5, 8); glow(-W2 + 1.2, 2.5, 3, 3); }
   }
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "cage-pitch") {
-    outdoor({ ground: "tarmac", far: "houses", fog: [30, 100] });
+    const scn = outdoor({ ground: "tarmac", far: "houses", fog: [30, 100], inner: 42 });
+    // street trees down each side of the yard, past its edge
+    scn.trees([...rowSpots(3, -20.5, -9, -21, 12, 7, { jitter: 0.8, kinds: ["lime", "oak"] }), ...rowSpots(4, 20.5, -9, 21, 12, 7, { jitter: 0.8, kinds: ["oak", "lime"] })], { seed: 8 });
     const Cg = CAGE, [cx, cz] = Cg.C2;
     // the turf, the lines, the goals with nets
     // (an all-weather pitch: the house pitch grass, even, no mown stripes)
@@ -612,18 +630,24 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
       const b = mesh(new THREE.BoxGeometry(w, h, 6), new THREE.MeshStandardMaterial({ map: tex(terraceCanvas(Math.round(w)), [w / 8, h / 6]), roughness: 0.9 }), { cast: false }); b.position.set(x, h / 2, z);
     }
     for (let k = 0; k < 3; k++) P.ball(0.11, "#f2f2ee", -2 + k * 1.6, 0.12, -1 + k * 0.8, 10);
+    // the slabs at the gate, worn turf, grime at the boards, the tarmac's marks (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "cage-pitch", { W2, D2, cage: { C2: Cg.C2, goal2: Cg.goal2, gate2: Cg.gate2 } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
   }
 
   // ═══════════════════════════════════════════════════════════════════════
   else if (id === "town-mural") {
-    outdoor({ ground: "paving", far: "none", fog: [35, 110] });
+    const scn = outdoor({ ground: "paving", far: "none", fog: [35, 110], inner: 48 });
     const M = MURAL;
+    // trees behind the terrace (their tops over the roofs), and a row across the road
+    scn.trees([...rowSpots(3, -34, M.wallZ - 7.5, 34, M.wallZ - 8, 8.5, { jitter: 1.2, kinds: ["lime", "poplar", "oak", "lime", "pine"] })].map((t) => ({ ...t, h: 10.5 + ((Math.abs(Math.round(t.x)) * 3) % 5) * 0.4 })), { seed: 6 });
+    scn.trees([{ x: -17.5, z: -1.2, kind: "lime", h: 7.5 }, { x: 17.5, z: -1.4, kind: "lime", h: 8 }], { seed: 2 });
+    scn.trees(rowSpots(8, -36, M.road[1] + 5, 36, M.road[1] + 5.5, 12, { jitter: 1, kinds: ["oak", "chestnut"] }), { seed: 9 });
     // the road (south of the pavement), its kerb and lines
     const [r0, r1] = M.road;
     const road = mesh(groundGeometry(THREE, 140, r1 - r0), mats.tarmacRoad());
     road.rotation.x = -Math.PI / 2; road.position.set(0, 0.01, (r0 + r1) / 2);
-    P.box(140, 0.12, 0.2, "#b9b4a9", 0, 0.06, r0);
-    for (let x = -60; x < 60; x += 4) P.box(2, 0.005, 0.12, "#f2f2ee", x, 0.014, (r0 + r1) / 2);
+    // the kerbs, gutters, drains, the worn centre line, the grass verge across the road (houseLook/areaGround.ts)
+    meshes += storyGround(THREE, scene, "town-mural", { W2, D2, mural: { wallZ: M.wallZ, wallW2: M.wallW2, road: M.road } }, { tier: env.tier ?? (prof.shadows ? "high" : "low"), mats, scn }).draws;
     // the gable end and the terrace running off it (both sides), the mural on the gable
     const wall = mesh(boxGeometryM(THREE, M.wallW2 * 2, M.wallH, 3.5), mats.brick(), { cast: true });
     wall.position.set(0, M.wallH / 2, M.wallZ - 1.75);
@@ -670,6 +694,7 @@ export function buildStoryPlace(id: StoryPlaceId, env: PlaceEnv): PlaceOut {
     for (const g of glows) g.dispose();
   }
   void woodCanvas;
+  if (scn) meshes += (scn as HouseScenery).stats().draws;
   return {
     objects, solids: allSolids(pl), meshes, time,
     bounds: [-W2, W2, -D2, D2],

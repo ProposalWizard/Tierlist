@@ -14,6 +14,7 @@ import type { WorldArrival, WorldController, WorldLunch, WorldOptions, WorldStat
 import type { CareerState } from "@/lib/star/types";
 import LunchCard from "./LunchCard";
 import ViewToggle3D, { GYM_EYE } from "./ViewToggle3D";
+import { Stick } from "./Shop3D";
 import LoadingCurtain from "./loading/LoadingCurtain";
 import { afterLoss, newHealState, HEAL_DELAY_MS } from "@/lib/star/three3d/autoHeal";
 
@@ -94,8 +95,13 @@ export default function World3D({ options, clean, onGo, onBack, backLabel = "Bac
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
   }, [options.place]);
 
+  // the walk stick (3 Dec 2026: these places had no stick and no keys, only a tap): bottom left as in the garden and the
+  // house, away while a card, the lunch card, a gym set or the arrival has the screen; let go whenever it goes away
+  const stickUp = state === "ready" && !card && !lunch && !gymOn && !arriving && !options.demo;
+  useEffect(() => { if (!stickUp) ctrl.current?.setStick(0, 0); }, [stickUp]);
+
   return (
-    <div style={{ position: "absolute", inset: 0, background: "#0b0d12", overflow: "hidden", fontFamily: "system-ui, sans-serif" }} data-world3d={state}>
+    <div style={{ position: "absolute", inset: 0, background: "#0b0d12", overflow: "hidden", fontFamily: "system-ui, sans-serif", touchAction: "none", userSelect: "none" }} data-world3d={state}>
       <div ref={host} style={{ position: "absolute", inset: 0 }} />
       {/* the compound opens behind its own loading screen (keepie-uppies over a still of the compound) */}
       {(options.place === "compound" || room) && !options.demo && <LoadingCurtain section="compound" loading={state === "loading"} box />}
@@ -129,6 +135,7 @@ export default function World3D({ options, clean, onGo, onBack, backLabel = "Bac
         <GymHud ref={hud} fitness={clean ? undefined : status?.fitness} body={status?.fitness?.body ?? null} film={!!options.demo} onHold={(on) => ctrl.current?.gymHold(on)} onAct={(id) => ctrl.current?.act(id)} />
       )}
       {state === "ready" && !(options.place === "gym" && gymOn) && !arriving && !lunch && <ViewToggle3D onChange={(m) => ctrl.current?.setView(m)} style={options.place === "gym" ? GYM_EYE : undefined} />}
+      {stickUp && <Stick onMove={(x, y) => ctrl.current?.setStick(x, y)} />}
       {state === "ready" && lunch && career && onCareer && (
         <div data-world3d-lunch={lunch.at} style={{ position: "absolute", left: 10, right: 10, bottom: 12, maxWidth: 460, margin: "0 auto", maxHeight: "64%", overflowY: "auto", zIndex: 3 }}>
           <LunchCard career={career} onCareer={onCareer} focus={lunch.at === "counter" ? "plates" : "table"} mate={lunch.at === "table" ? lunch.mate : undefined} />

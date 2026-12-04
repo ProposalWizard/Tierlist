@@ -26,6 +26,8 @@ export interface RouteLike {
   pts: { s: number; x: number; z: number; h: number; kind: string }[];
   island: { x: number; z: number; r: number; ringOuter: number };
   length: number;
+  /** The roundabout's other roads, their headings out from the island (../drive3d/route.ts Route.arms). */
+  arms?: number[];
 }
 
 export interface Placement { zone: Zone; chunk: string; x: number; z: number; h: number; mirror: boolean }
@@ -156,8 +158,8 @@ export function worldMapFor(R: RouteLike, area: AreaTypeId, seed = 1, anchorLen:
   // the junction's other two roads (the drive's scene draws them 40 m long: drive3d/scene.ts)
   const rs = P.find((p) => p.kind === "roundabout");
   const arms: WorldMap["arms"] = [];
-  if (rs) for (const a of [Math.PI / 2, -Math.PI / 2]) {
-    const [dx, dz] = fwdOf(rs.h + a);
+  if (rs) for (const ha of R.arms ?? [rs.h + Math.PI / 2, rs.h - Math.PI / 2]) {
+    const [dx, dz] = fwdOf(ha);
     arms.push({ x0: I.x + dx * (I.ringOuter - 2), z0: I.z + dz * (I.ringOuter - 2), x1: I.x + dx * (I.ringOuter + 38), z1: I.z + dz * (I.ringOuter + 38) });
   }
   const places: WorldPlace[] = [];

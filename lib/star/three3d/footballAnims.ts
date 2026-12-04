@@ -302,6 +302,9 @@ export function clipInfo(g: GLTF | null | undefined, name: string): ClipInfo | n
  * hips' height brought to this body's). Adds to person.actions; returns the names.
  * A name the body already has (its own "idle", "jog", "celebrate" …) is kept as it was.
  */
+/** One-line hooks a body's own copy of each clip goes through as it is added (people/women3d.ts registers the
+ *  women's and kids' arm fix: people/armFix.ts). Empty for everyone else. */
+export const CLIP_HOOKS: ((T: Three, p: Person3D, clip: THREE.AnimationClip) => void)[] = [];
 export function addClips(T: Three, p: Person3D, g: GLTF): string[] {
   const hipsRest = p.rest.get(p.bones.Hips)?.[0].y ?? p.bones.Hips.position.y;
   const k = hipsRest / ((g.scene.userData as { hipsY?: number }).hipsY || hipsRest);
@@ -316,6 +319,7 @@ export function addClips(T: Three, p: Person3D, g: GLTF): string[] {
     for (const tr of c.tracks) {
       if (tr.name.endsWith(".position")) { const v = tr.values.slice(); for (let i = 0; i < v.length; i++) v[i] *= k; tr.values = v; }
     }
+    for (const h of CLIP_HOOKS) h(T, p, c);
     // the walks and runs fitted to this body: feet planted apart, its own ground speed (stride.ts)
     if (p.root.children[0]) fitStride(T, p.root.children[0], p.bones, c, strideKey(p.meta, p.toonHead, p.prop));
     const a = p.mixer.clipAction(c);

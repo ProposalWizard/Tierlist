@@ -58,6 +58,8 @@ const MACHINERY = {
 const OWN_LOOK = {
   "components/star/Podium3D.tsx": ["tone exposure lights", "Harry's decision: the podium keeps its own studio look (AgX curve, strong reflections)"],
   "lib/star/garden3d/sceneOld.ts": ["tone exposure lights", "frozen: the Old garden, never restyled"],
+  "lib/star/casino3d/games3d.ts": ["lights", "the horse race on the casino's big screen: a small daylit track drawn into a picture (a render target), not a place you stand in; the casino room around it is on the house look"],
+  "lib/star/signing3dScene.ts": ["tone exposure lights", "signing room and manager's office: face close-ups. Tried on the house look 3 Dec 2026 (docs/plans/look-moves/office-*-house-tried*): the toon faces went flat and pale on High and yellow on Low, so it keeps three's own ACES until the house grade handles faces"],
   "lib/star/drive3d/map3d.ts": ["lights", "the full-screen map: a table-top model under studio light (Harry, 3 Dec 2026: \"that Ocarina 3D vibe\"); drawn by the drive's own renderer, so the tone curve and brightness stay the drive's"],
 };
 /** Whole folders that are frozen (the Old UI). */
@@ -67,27 +69,19 @@ const OWN_FOLDERS = ["components/star/legacy/"];
 const TO_MOVE = {
   // walk-around places already on Look H by hand (enhanceH): the look is right, the wiring is their own
   "lib/star/garden3d/scene.ts": ["tone exposure pass lights", "garden"],
-  "lib/star/shop3d/scene.ts": ["tone exposure pass lights", "shop"],
   "lib/star/street3d/scene.ts": ["tone exposure pass lights", "street"],
   "lib/star/home3d/scene.ts": ["tone exposure pass lights", "house"],
-  "lib/star/casino3d/scene.ts": ["tone exposure pass lights", "casino"],
-  "lib/star/casino3d/hRoom.ts": ["lights", "casino (room)"],
-  "lib/star/casino3d/games3d.ts": ["lights", "casino (games)"],
   // no finishing pass at all
   "lib/star/barber3d/scene.ts": ["tone exposure lights", "barber"],
   "lib/star/drive3d/scene.ts": ["tone exposure lights", "drive"],
-  "lib/star/training3d/scene.ts": ["tone exposure lights", "crossbar challenge"],
-  "lib/star/world3d/testScene.ts": ["tone exposure lights", "compound, gym, reception, canteen, world-kit house"],
+  "lib/star/world3d/testScene.ts": ["tone exposure lights", "compound, reception, canteen, world-kit house (the gym is on the house look)"],
   "lib/star/world3d/compoundPlace.ts": ["lights", "training compound"],
-  "lib/star/world3d/gymPlace.ts": ["lights", "gym"],
   "lib/star/world3d/roomsPlace.ts": ["lights", "reception, canteen"],
   "lib/star/world3d/keyItems3d.ts": ["tone exposure lights", "key items"],
-  "lib/star/signing3dScene.ts": ["tone exposure lights", "signing, manager's office"],
   "lib/star/awardsNight3d.ts": ["tone exposure lights", "awards night"],
   "lib/star/ballonDor3d.ts": ["tone exposure lights", "Ballon d'Or night"],
-  "lib/star/farewell3d.ts": ["tone exposure lights", "farewell"],
-  "lib/star/ovation3d.ts": ["tone exposure lights", "standing ovation"],
-  "lib/star/play3d/scene.ts": ["tone exposure lights", "3D drills (bare scene)"],
+  // (the drills' own pitch is on the house look; only the bare scene, which Look H's stadium fills, still starts its own tone curve)
+  "lib/star/play3d/scene.ts": ["tone exposure", "3D drills: the bare scene only (Look H callers)"],
   "lib/star/style3d/engineView.ts": ["tone exposure pass lights", "match 3D view"],
   // cut scenes: their own pass (the style kit) and moods
   "lib/star/cutscene/director.ts": ["tone exposure pass lights", "cut-scene director"],

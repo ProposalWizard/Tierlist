@@ -28,7 +28,7 @@ uniform vec4 uFiLm3;   // mouth half width (the head's own), the head's middle z
 uniform vec4 uFiEye;   // half width, up, low, tilt
 uniform vec4 uFiEye2;  // gap, dy, iris radius, crease
 uniform vec4 uFiEye3;  // hood, socket, lash, under-eye
-uniform vec4 uFiEye4;  // how round the opening is (0 flat-topped … 1 round), the inner corner dropped (0..1), -, -
+uniform vec4 uFiEye4;  // how round the opening is (0 flat-topped … 1 round), the inner corner dropped (0..1), a woman's lash flick (0..1), -
 uniform vec4 uFiBrowA; // height, thickness, arch, tilt
 uniform vec4 uFiBrowB; // length, gap, taper, peak
 uniform vec4 uFiMouth; // half width, upper lip, lower lip, lip tone
@@ -261,11 +261,16 @@ export const FI_DRAW = /* glsl */ `
         col *= 1.0 - fiSk * rim * mix(0.14, 0.26, step(0.0, q.y));
         col = mix(col, ew, inEye);
         // the lash line on the upper lid's edge, heavier to the outer corner
-        float lt = (0.0008 + 0.0009 * uFiEye3.z) * (0.62 + 0.58 * smoothstep(-1.0, 1.0, t));
+        float lt = (0.0008 + 0.0009 * uFiEye3.z) * (0.62 + 0.58 * smoothstep(-1.0, 1.0, t)) * (1.0 + 0.55 * uFiEye4.z * smoothstep(-0.3, 0.8, t));
         float lash = (1.0 - smoothstep(lt - fiAA, lt + fiAA, abs(q.y - (top + lt * 0.6)))) * (1.0 - smoothstep(1.0, 1.1, abs(t)));
         // a sloped eye's lash line runs on past the outer corner, along the slope: up on an upturned eye, down on a downturned one
         float wing = smoothstep(0.07, 0.15, abs(uFiEye.w)) * (1.0 - smoothstep(lt * 0.9 - fiAA, lt * 0.9 + fiAA, abs(q.y - lt * 0.4) + lt * 1.2 * smoothstep(1.0, 1.32, t))) * step(0.98, t) * (1.0 - step(1.32, t));
-        col = mix(col, fiLashC, max(lash, wing) * 0.95);
+        // a woman's lashes (uFiEye4.z): the line runs on past the outer corner and sweeps up, tapering (a flick)
+        float fk = smoothstep(0.82, 1.3, t);
+        float fy = top + lt * 0.6 + uFiEye4.z * 0.0048 * fk * fk;
+        float fw = lt * (1.25 - 0.95 * fk) + fiAA;
+        float flick = uFiEye4.z * step(0.8, t) * (1.0 - smoothstep(1.26, 1.33, t)) * (1.0 - smoothstep(fw * 0.7, fw, abs(q.y - fy)));
+        col = mix(col, fiLashC, max(max(lash, wing), flick) * 0.95);
         // the lower lid: a thin soft line under the outer two thirds
         float low = (1.0 - smoothstep(0.0003, 0.0004 + fiAA * 2.0, abs(q.y - bot + 0.0004))) * inX * smoothstep(-0.7, 0.1, t) * 0.38;
         col = mix(col, uSkinTone * 0.5, low);

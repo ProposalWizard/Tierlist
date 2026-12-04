@@ -14,9 +14,20 @@
  * FREE DRIVING (3 Dec 2026): ?free=home|compound|highstreet|casino (you steer, the mini-map; "Free driving" below) ·
  * ?career=1 (the career's own drive screen with a made-up career: house, compound, "Drive home", high street) ·
  * ?unlocks=all (every story place on the map) · ?wanted=<place id> (a story is waiting there) · ?dest=<place id>.
+ * ON FOOT AND BY BIKE (3 Dec 2026, lib/star/drive3d/footScene.ts): ?foot=1 (start out of the car) · ?bike=1 (start on
+ * the bike) · ?moment=photo|kickabout|sign-shirt|lost-ball|bike-race|parcel (that street moment, just ahead) ·
+ * ?nofoot=1 (the drive as it was: no walking, bike or moments) · ?deadline=1 (a story with a deadline: no moments).
+ *
+ * PLACES A STORY ADDS (3 Dec 2026; with ?career=1, see ./CareerDrive.tsx): ?open=kart-track (a place opens for good and
+ * rises on the map) · ?mission=studio (the screen-test story's studio, with its deadline) or ?mission=hotel (a plain
+ * temporary place) · ?seen=1 · ?expire=1 (its time is up: it leaves the map) · ?at=<place key> (start at its bay) · ?map=1.
+ *
+ * TOWNS (3 Dec 2026; with ?career=1, lib/star/towns): ?move=1 (you have just signed for Aston Villa: moving day, then a
+ * new town in fog) · ?towns=3 (a career that has lived in three towns: the map's "Towns" list, a visit to an old one
+ * and its kart track) · ?fog=0 (no fog of war).
  */
 import { AREA_TYPE_IDS, type AreaTypeId } from "@/lib/star/neighbourhood/areaTypes";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import PageGuide from "@/components/admin/PageGuide";
@@ -47,7 +58,10 @@ const CareerDrive = dynamic(() => import("./CareerDrive"), { ssr: false });
 function Drive3DTest() {
   const params = useSearchParams();
   // ?career=1: the career's own drive screen with a made-up career (./CareerDrive.tsx), start to finish
-  if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : "in"} />;
+  if (params.get("career") === "1") return <CareerDrive start={params.get("leg") === "back" ? "back" : params.get("leg") === "compound" ? "compound" : "in"}
+    flags={{ open: params.get("open"), mission: params.get("mission"), seen: params.get("seen") === "1", expire: params.get("expire") === "1", at: params.get("at"), map: params.get("map") === "1",
+      move: params.get("move") === "1", towns: Number(params.get("towns")) || undefined, fog: params.get("fog") === "0" ? false : undefined, q: parseQuality3d(params.get("q")) ?? undefined,
+      upkeep: params.get("upkeep") ? Number(params.get("upkeep")) : undefined, club: params.get("club") ?? undefined }} />;
   return <Drive3DTestBody />;
 }
 
@@ -79,7 +93,7 @@ function Drive3DTestBody() {
     const kit = kitsOf("Arsenal").home;
     return {
       car, leg: free ? "in" : leg, mode, quality, call, event, seed: 7 + run, wage: 24000,
-      free: free ? { start: free, unlocked: params.get("unlocks") === "all" ? MAP_UNLOCKS : [], wanted: (params.get("wanted") as MapPlaceId | null) ?? null, dest: (params.get("dest") as MapPlaceId | null) ?? null } : undefined,
+      free: free ? { start: free, unlocked: params.get("unlocks") === "all" ? MAP_UNLOCKS : [], wanted: (params.get("wanted") as MapPlaceId | null) ?? null, dest: (params.get("dest") as MapPlaceId | null) ?? null, noFoot: params.get("nofoot") === "1", storyDeadline: params.get("deadline") === "1" } : undefined,
       names: { mate: "Kai", mate2: "Marcus", car: DRIVE_CARS[car].name.toLowerCase(), club: "Aston Villa" },
       kit: { shirt: kit.shirt, trim: kit.trim },
       noPeople: params.get("nopeople") === "1",
@@ -87,12 +101,29 @@ function Drive3DTestBody() {
       neighbourhood: params.get("nb") !== "0",
       area: (AREA_TYPE_IDS as string[]).includes(params.get("area") ?? "") ? params.get("area") as AreaTypeId : undefined,
       mapSeed: params.get("mapseed") ? Number(params.get("mapseed")) : undefined,
+      // TOWNS v2: ?upkeep=0..4 how well kept the streets are (lib/star/drive3d/upkeep.ts; 2 = as before)
+      upkeep: params.get("upkeep") ? Number(params.get("upkeep")) : undefined,
       film: params.get("film") === "1",
       // the film: hold down the street, overtake the learner, answer the call, the fork
       script: demo ? { hold: [[3, 9], [17, 24]], answer: [13.2, "yes"], fork: [2, "casino"], event: [1.6, "yes"] } : undefined,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [car, leg, mode, quality, call, event, run, demo, free]);
+  // ?foot=1 / ?bike=1 / ?moment=<id>: once the people are in, step out, get on the bike, start that moment
+  useEffect(() => {
+    const wantFoot = params.get("foot") === "1", wantBike = params.get("bike") === "1", moment = params.get("moment");
+    if (!free || (!wantFoot && !wantBike && !moment)) return;
+    const t = window.setInterval(() => {
+      const f = (window as any).__drive?.foot;
+      if (!f?.ready()) return;
+      window.clearInterval(t);
+      if (wantFoot || wantBike) f.getOut();
+      if (wantBike) { f.bike(); window.setTimeout(() => f.bike(), 400); }
+      if (moment) f.debug.spawn(moment, 10);
+    }, 300);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [free, run]);
   const bare = params.get("bare") === "1" || params.get("film") === "1";
   const kitH = kitsOf("Arsenal").home;
   const stage = atCompound

@@ -29,6 +29,7 @@ import type { Person3D } from "../../people3d";
 import { loadGltfCached } from "../../three3d/perf";
 import { TOON_SOFT, toonRimUniforms } from "./shader";
 import { TOON_HAIR_INFO, TOON_HAIR_LIFT, toonHairFile, toonHairFits, type ToonHair } from "./hairStyles";
+import { hairFitsScalp } from "../fit/hairMatch";
 
 type Three = typeof THREE;
 
@@ -39,6 +40,11 @@ type Three = typeof THREE;
  * shoulder locs), the pendulum's length and the most a tip may rise (how
  * much a tip rises as it swings out).
  */
+/** A shoulder's radius for the hair (hair.ts SWING_VERT), as a share of the span between the two shoulder joints:
+ *  the shoulder's own half-thickness with the sleeve over it. */
+export const SHOULDER_R = 0.24;
+// test pages only: ?hairshoulder=0 shows the hair without it (the before picture)
+const NO_SHOULDERS = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("hairshoulder") === "0";
 export const TOON_HAIR_SWING = { stiffness: 70, damping: 6.5, amount: 0.75, max: 0.06, length: 0.16, lift: 0.012 };
 const v3 = (a: readonly number[]) => `vec3(${a.map((x) => x.toFixed(3)).join(", ")})`;
 
@@ -57,7 +63,26 @@ export function loadToonHair(loader: { loadAsync(url: string): Promise<unknown> 
 
 /** The hair's own Style A material: the body's hair paint and light, on a plain mesh. */
 /** The vertex shader's share of the swing (both the hair and its ink line). */
-const SWING_PARS = "\nuniform vec3 uSwing;\nuniform vec3 uSwingC;\nuniform vec2 uSwingTop;\nattribute vec2 aSwing;";
+const SWING_PARS = `
+uniform vec3 uSwing;
+uniform vec3 uSwingC;
+uniform vec2 uSwingTop;
+uniform vec4 uShA[2];
+uniform vec4 uShB[2];
+attribute vec2 aSwing;
+// out of one shoulder: a tapered tube from the collarbone's start (a) to the shoulder joint (b), radius in w
+vec3 hairOffShoulder(vec3 x, vec4 a, vec4 b) {
+  if (b.w <= 0.0) return x;
+  vec3 ab = b.xyz - a.xyz;
+  float t = clamp(dot(x - a.xyz, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+  vec3 c = a.xyz + ab * t;
+  float r = mix(a.w, b.w, t);
+  vec3 d = x - c;
+  float l = length(d);
+  if (l >= r) return x;
+  // straight out from the tube; a point on its line goes up
+  return c + (l > 1e-4 ? d / l : vec3(0.0, 1.0, 0.0)) * r;
+}`;
 const SWING_VERT = `
 {
   vec3 swO = uSwing * aSwing.x;
@@ -68,8 +93,11 @@ const SWING_VERT = `
   swO.y = min(dot(swO.xz, swO.xz) / (2.0 * uSwingC.z), uSwingTop.y) * step(1e-4, aSwing.x);
   transformed += swO;
   if (aSwing.x > 0.0 && position.y < uSwingTop.x) transformed.y = min(transformed.y, uSwingTop.x);
+  // loose hair (locs, braids, a ponytail) never goes into the shoulders when the head turns or the shoulders
+  // rise: the shoulders, moved into the head's own rest pose each frame (update), push it out over the top
+  if (aSwing.x > 0.0) { transformed = hairOffShoulder(transformed, uShA[0], uShB[0]); transformed = hairOffShoulder(transformed, uShA[1], uShB[1]); }
 }`;
-export interface SwingUniforms { uSwing: { value: THREE.Vector3 }; uSwingC: { value: THREE.Vector3 }; uSwingTop: { value: THREE.Vector2 } }
+export interface SwingUniforms { uSwing: { value: THREE.Vector3 }; uSwingC: { value: THREE.Vector3 }; uSwingTop: { value: THREE.Vector2 }; uShA: { value: THREE.Vector4[] }; uShB: { value: THREE.Vector4[] } }
 
 /** The hair's ink line (people3d's own, plus the swing). */
 function hairOutline(T: Three, width: number, sw: SwingUniforms | null): THREE.MeshBasicMaterial {
@@ -148,7 +176,11 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   if (!p.toonHead || !toonHairFits(p.toonHead) || (p.prop && p.prop !== "a")) return null;
   const src = g.scene.getObjectByName("Hair") as THREE.Mesh | undefined;
   if (!src) return null;
-  const ud = g.scene.userData as { joints?: string[]; shadeMax?: number };
+  const ud = g.scene.userData as { joints?: string[]; shadeMax?: number; base?: string };
+  // the scalp it was built on against this head (style3d/fit/hairMatch.ts, measured once): hair that would float
+  // off the head, or that the head would come through, is not put on
+  const fits = hairFitsScalp(String((p.meta as { file?: string }).file ?? ""), ud.base);
+  if (!fits.ok) { console.info(`[hair] ${hair} built on scalp ${ud.base} refused on ${(p.meta as { file?: string }).file}: in ${fits.m?.inMm} mm, out ${fits.m?.outMm} mm`); return null; }
   const geo = src.geometry.clone();
   // the file's joints by name → this body's skeleton
   const bones = p.body.skeleton.bones;
@@ -165,7 +197,7 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
   const uv1 = geo.getAttribute("uv1");
   const swings = !!uv1 && !!(g.scene.userData as { swing?: boolean }).swing && !!p.bones.Head;
   const J = (p.meta.joints as Record<string, [number, number, number]>).Head ?? [0, p.meta.face.eyeY - 0.03, 0.03];
-  const sw: SwingUniforms | null = swings ? { uSwing: { value: new T.Vector3() }, uSwingC: { value: new T.Vector3(0, J[2] - 0.015, TOON_HAIR_SWING.length) }, uSwingTop: { value: new T.Vector2(p.meta.face.eyeY + 0.015 + lift, TOON_HAIR_SWING.lift) } } : null;
+  const sw: SwingUniforms | null = swings ? { uSwing: { value: new T.Vector3() }, uSwingC: { value: new T.Vector3(0, J[2] - 0.015, TOON_HAIR_SWING.length) }, uSwingTop: { value: new T.Vector2(p.meta.face.eyeY + 0.015 + lift, TOON_HAIR_SWING.lift) }, uShA: { value: [new T.Vector4(), new T.Vector4()] }, uShB: { value: [new T.Vector4(), new T.Vector4()] } } : null;
   if (swings) geo.setAttribute("aSwing", uv1);
   const mat = hairMaterial(T, (p.u as unknown as Record<string, { value: unknown }>).uHairK, info.sheen, ud.shadeMax ?? 1, sw);
   const put = (m: THREE.SkinnedMesh) => {
@@ -199,7 +231,23 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
     skinM.multiplyMatrices(head.matrixWorld, p.body.skeleton.boneInverses[hi]).multiply(p.body.bindMatrix);
     target.copy(anchor).applyMatrix4(skinM);
   };
-  const settle = () => { if (!sw) return; aim(); q.copy(target); vel.set(0, 0, 0); sw.uSwing.value.set(0, 0, 0); live = true; };
+  // the shoulders in the head's rest pose (the space the hair's vertices are in): each a tapered tube from the
+  // collarbone's start to the shoulder joint, its radius the shoulder's own (a share of the shoulder span) plus the
+  // shirt (SHOULDER_R); hair the head carries round past them is pushed out over the top (SWING_VERT)
+  const shBones = (["Left", "Right"] as const).map((s) => [p.bones[`${s}Shoulder`], p.bones[`${s}Arm`]] as const);
+  const sa = new T.Vector3(), sb = new T.Vector3(), skInv = new T.Matrix4();
+  const shoulders = () => {
+    if (!sw || shBones.some(([a, b]) => !a || !b) || NO_SHOULDERS) return;
+    skInv.copy(skinM).invert();
+    const span = shBones[0][1].getWorldPosition(sa).distanceTo(shBones[1][1].getWorldPosition(sb));
+    const scale = new T.Vector3().setFromMatrixScale(skinM).x || 1;
+    const r = (span / scale) * SHOULDER_R;
+    shBones.forEach(([a, b], k) => {
+      a.getWorldPosition(sa).applyMatrix4(skInv); b.getWorldPosition(sb).applyMatrix4(skInv);
+      sw.uShA.value[k].set(sa.x, sa.y, sa.z, r * 0.55); sw.uShB.value[k].set(sb.x, sb.y, sb.z, r);
+    });
+  };
+  const settle = () => { if (!sw) return; aim(); q.copy(target); vel.set(0, 0, 0); sw.uSwing.value.set(0, 0, 0); live = true; shoulders(); };
   const update = (dt: number) => {
     if (!sw || !(dt > 0)) return;
     if (!live) { settle(); return; }
@@ -223,6 +271,7 @@ export function addToonHair(T: Three, p: Person3D, g: GLTF, hair: ToonHair, opts
     const l = off.length();
     if (l > S.max) off.multiplyScalar(S.max / l);
     sw.uSwing.value.copy(off);
+    shoulders();
   };
   return {
     hair, mesh, outline, swings, update, settle,

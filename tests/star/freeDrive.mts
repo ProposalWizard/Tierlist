@@ -8,7 +8,11 @@
  *  4. a story's places appear only when the career has them, each on a road you can reach;
  *  5. really driving: a car that follows the route line from your house reaches the training ground's bay and
  *     stops in it, never leaving the road; and from there to the high street, the casino and home again;
- *  6. you are free: turning off into a side street works (the car ends up over 25 m from the drive's road).
+ *  6. you are free: turning off into a side street works (the car ends up over 25 m from the drive's road);
+ *  7. PLACES AS DATA (3 Dec 2026; placeDefs.ts): every definition in the registry gets a spot of the kind it asks
+ *     for, on a road you can reach, never in another place's bay; a temporary place and one that has ended are
+ *     flagged; the same map gives the same spots; and no two places' models stand on each other, nor on a house
+ *     that the 3D map does not take away.
  *
  * Run: npx tsx tests/star/freeDrive.mts
  */
@@ -16,7 +20,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { buildRoute, DRIVE_IN, at } from "../../lib/star/drive3d/route";
 import { buildRoadNet } from "../../lib/star/drive3d/freeRoads";
 import { startFreeCar, stepFreeCar, followInput } from "../../lib/star/drive3d/freeCar";
-import { mapPlaces, bayAt, mapPlaceForWord, MAP_UNLOCKS, type MapPlace } from "../../lib/star/drive3d/mapPlaces";
+import { mapPlaces, bayAt, mapPlaceForWord, siteModels, modelUnit, BAY_APART, MAP_UNLOCKS, type MapPlace, type PlacedInput } from "../../lib/star/drive3d/mapPlaces";
+import { PLACE_DEFS } from "../../lib/star/drive3d/placeDefs";
 import { AREA_TYPES, BUILT_AREA_TYPES } from "../../lib/star/neighbourhood/areaTypes";
 import { worldMapFor, layoutWorld, REACH, ZONES } from "../../lib/star/neighbourhood/worldMap";
 import type { ChunkFile } from "../../lib/star/neighbourhood/chunk";
@@ -91,6 +96,32 @@ for (const area of BUILT_AREA_TYPES) {
     const r = drive(net, { x: home.x, z: home.z, yaw: home.h }, fake, [fake]);
     check(r.there && e.far > 25, `6. turned off the drive's road and reached a dead end ${e.far.toFixed(0)} m from it (${r.t.toFixed(0)} s)`);
   } else check(false, "6. there is a dead end to drive to");
+
+  // 7. places as data
+  const extra: PlacedInput[] = PLACE_DEFS.filter((d) => !d.always && !d.unlock).map((d) => ({ def: d.id }));
+  extra.push({ def: "tv-studio", key: "m-test", name: "Pike Lane Studios", temp: { by: "Be there: Sunday", left: "1 week left" }, wanted: true, opens: { kind: "story" } });
+  extra.push({ def: "hotel", key: "m-over", gone: true });
+  extra.push({ def: { id: "own-warehouse", name: "A warehouse", icon: "studio", site: "edge" }, key: "m-own" });
+  const opts = { shops, seed: 3, unlocked: MAP_UNLOCKS, extra, fresh: ["kart-track"] };
+  const full = mapPlaces(R, net, opts);
+  const want = 5 + MAP_UNLOCKS.length + extra.length;
+  check(full.length === want, `7. every place in the registry has a spot (${full.length} of ${want})`);
+  check(full.every((p) => p.id === "home" || !!net.path(home.x, home.z, p.x, p.z)), "7. every one is on a road you can reach from your house");
+  let near = Infinity; for (const a of full) for (const b of full) if (a !== b) near = Math.min(near, Math.hypot(a.x - b.x, a.z - b.z));
+  check(near >= BAY_APART - 0.5, `7. no two bays are nearer than ${BAY_APART} m (nearest ${near.toFixed(0)} m)`);
+  const t = full.find((p) => p.id === "m-test"), g = full.find((p) => p.id === "m-over");
+  check(!!t?.temp && t.wanted === true && t.built && t.name === "Pike Lane Studios", "7. a temporary place carries its deadline and its own name, and you can get out there");
+  check(g?.gone === true && bayAt(full, g.x, g.z, 0)?.id !== "m-over", "7. a place that has ended is flagged and has no bay to stop in");
+  check(full.find((p) => p.id === "kart-track")?.fresh === true && full.filter((p) => p.fresh).length === 1, "7. only the new place is flagged new");
+  check(JSON.stringify(mapPlaces(R, net, opts)) === JSON.stringify(full), "7. the same map gives the same spots");
+  const bldg = ZONES.flatMap((z) => L.zones[z].bldg).filter((b) => b.ring.length >= 6);
+  const covered = siteModels(full, { bounds: net.bounds, lines: net.lines, bldg });
+  const U = modelUnit(net.bounds);
+  let closest = Infinity; for (const a of full) for (const b of full) if (a !== b) closest = Math.min(closest, Math.hypot(a.mx! - b.mx!, a.mz! - b.mz!));
+  check(full.every((p) => Number.isFinite(p.mx) && Number.isFinite(p.mz)), "7. every place has a spot for its model");
+  check(closest >= U * 0.8, `7. no model stands in another's (nearest two are ${(closest / U).toFixed(2)} model widths apart)`);
+  const cov = Object.values(covered).reduce((a, b) => a + b, 0);
+  console.log(`  ${cov} ordinary houses stand under the ${full.length - 5} added models (the 3D map takes them off the board)`);
 }
 console.log("\nWORDS");
 check(mapPlaceForWord("compound:canteen") === "compound" && mapPlaceForWord("home:sofa") === "home" && mapPlaceForWord("town:cage-pitch") === "cage-pitch" && mapPlaceForWord("stadium:tunnel") === "stadium" && mapPlaceForWord("driving") === null, "a story beat's place word finds its place on the map");

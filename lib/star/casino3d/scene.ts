@@ -58,18 +58,20 @@ import { loadPeople3d, makePerson3d, dressPerson3d, playerModelFor, relaxHands, 
 import { ownMotion, lifeSeed, type OwnMotion } from "../people/life";
 import { addToonFace, blinkAt, wanderGaze, type ToonFaceRig } from "../style3d/toon/face";
 import { people3dLook } from "../look3d";
-import { buildGrid, findPath, TapWalker, makeTapMarker, type WalkGrid, type XZ } from "../tapWalk";
+import { buildGrid, findPath, TapWalker, makeTapMarker, tapFloorPoint, walkToTap, type WalkGrid, type XZ } from "../tapWalk";
 import { makeWalkClip } from "../walkClip";
 import { freezeStatic } from "../freezeStatic";
 import { TIER_PROFILES, quality3dTier, stepDownTier, type Quality3d } from "../three3d/quality";
 import { Governor, sessionStartTier } from "../three3d/governor";
 import { sceneSavings } from "../three3d/sceneSavings";
-import { DynamicResolution, rememberGpu, loadGltfCached, freezeStaticShadows, compileForBake, noteSceneFiles, acquireRenderer, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
+import { DynamicResolution, loadGltfCached, freezeStaticShadows, compileForBake, noteSceneFiles, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
 import { OrbitCam } from "../three3d/orbitCam";
 import { FOLLOW_CAM_D, FollowCarry, boxRoom, FollowZoom, attachFollowZoom, loadFollowZoom, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { casinoRoomLook } from "./roomLook";
 import { dressCasinoH, type CasinoH } from "./hRoom";
+import { dressCasinoRich } from "./dressing";
+import { carpetFloorGeometry } from "./carpet";
 import { clampBoom, type V3 } from "./camera";
 import { withMeshopt } from "../three3d/meshopt";
 import { addClips, ClipPlayer, loadAnims3d, withMocapOwn } from "../three3d/footballAnims";
@@ -171,7 +173,7 @@ const JOG = 3.3;
 export const PULL_AT = 0.75;
 
 export async function startCasino(container: HTMLElement, cb: CasinoCallbacks, opts: CasinoOptions): Promise<CasinoController> {
-  const own: { release?: (root?: any) => void; root?: any } = {};
+  const own: CasinoOwnParts = {};
   try {
     const t0 = performance.now();
     const c = await buildCasino(container, cb, opts, own);
@@ -179,12 +181,36 @@ export async function startCasino(container: HTMLElement, cb: CasinoCallbacks, o
     return c;
   } catch (e) {
     // the shared renderer stays alive (three3d/perf.ts acquireRenderer); only this half-built scene goes
+    try { own.area?.dispose(); } catch { /* already gone */ }
     if (own.release) { try { own.release(own.root); } catch { /* already gone */ } }
     throw e;
   }
 }
 
-async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: CasinoOptions, own: { release?: (root?: any) => void; root?: any }): Promise<CasinoController> {
+/** What a half-built casino must give back if it fails part-way. */
+interface CasinoOwnParts { release?: (root?: any) => void; root?: any; area?: { dispose(): void } }
+
+/**
+ * The casino on the house look (lib/star/houseLook, indoorWarm) with its own look, on purpose: the numbers it was
+ * already tuned to under Look H (exposure 1.12, a weak red-brown sky light, ./hRoom.ts's strong warm key from high
+ * up, the reflections and haze). The plan said so (docs/plans/LOOK_FOUNDATION.md section 7: "darker, red, 1.12").
+ */
+const CASINO_OWN = {
+  exposure: 1.12,
+  hemi: { sky: "#ffd9b0", ground: "#3a0e18", intensity: 0.32 },
+  sun: { color: "#ffc890", intensity: 3.2 },
+  env: 0.35,
+  fog: { color: "#14070b", near: 16, far: 34 },
+  background: "#14070b",
+};
+/**
+ * Casino look New, dressed (3 Dec 2026, Harry: "casino needs alot of work ... to look interesting"): it was lit
+ * the same everywhere. A weaker sky light and key, so the painted light pools under the chandeliers, on the
+ * felt, at the bar, the cage and the slot banks (./dressing.ts) stand out against a darker carpet between them.
+ */
+const CASINO_OWN_NEW = { ...CASINO_OWN, hemi: { ...CASINO_OWN.hemi, intensity: 0.24 }, sun: { ...CASINO_OWN.sun, intensity: 2.6 } };
+
+async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: CasinoOptions, own: CasinoOwnParts): Promise<CasinoController> {
   /** The screen closed while this was still building (3D places audit P1): stop at the next step. */
   const gone = () => !!opts.isDead?.() || abandonedContainer(container);
   // the scene's own tier (Settings, else Auto); built lower if this session's
@@ -196,7 +222,6 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const THREE: any = await import("three");
   await installAssetVersions(); // every file this place asks for by its versioned address (three3d/assetUrl.ts)
   const { GLTFLoader }: any = await import("three/examples/jsm/loaders/GLTFLoader.js");
-  const { RoomEnvironment }: any = await import("three/examples/jsm/environments/RoomEnvironment.js");
   const { mergeGeometries }: any = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
 
   // Settings → Look → "Casino look": New (./hRoom.ts) or Old (exactly as before)
@@ -205,9 +230,19 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // ONE renderer for every 3D place (three3d/perf.ts): no new WebGL context, shaders kept, at each door
   // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
   if (gone()) throw abandonedSceneError();
-  const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
+  // THE HOUSE LOOK (lib/star/houseLook, 3 Dec 2026): renderer, tone curve, reflections, sky light, the key (hRoom
+  // places it), the casino's baked light and Look H's finishing pass (real 4x antialias on Medium and High) come
+  // from startArea3d. The casino keeps its own governor (below), which turns the pass light through area.setPass.
+  const { startArea3d } = await import("../houseLook/startArea3d");
+  const area = await startArea3d(THREE, container, {
+    area: "casino", lighting: "indoorWarm", quality: tier, govern: false, shadows: H, bake: "casino", msaa: tier === "low" ? 0 : 4, own: { reason: "casino: a dark red gaming room, lit low and warm: one strong key from high up with soft shadows, and the chandeliers; very little sky light (exposure 1.12); New: lower still, so the painted light pools read (dressing.ts)", ...(H ? CASINO_OWN_NEW : CASINO_OWN) },
+  });
+  // New: the house materials (lib/star/houseLook/materials.ts): the patterned carpet, damask, panelling, marble, felt
+  const mats = H ? await (await import("../houseLook/materials")).loadHouseMaterials(THREE, { area: "casino", tier, anisotropy: prof.anisotropy, photos: ["carpet"] }) : null;
+  const { metresUV, boxGeometryM } = await import("../houseLook/materials");
+  const { renderer, release, isOwner } = area;
   own.release = release;
-  rememberGpu(renderer);
+  own.area = area;
   const dpr = window.devicePixelRatio || 1;
   // New, standing still: the screen's real pixels, capped per tier (the shop's look H numbers); moving: the tier's cap
   // The governor (three3d/governor.ts): under ~45 fps for 2 s → one rung down
@@ -215,6 +250,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // full quality; only then, as an emergency, the tier's shadows). It replaces this scene's own "three slow seconds" check.
   const gov = new Governor({ start: tier, ceiling: ownTier, name: "casino", slowSeconds: 2, onChange: (r, _i, why) => {
     if (why === "start") return;
+    area.setPass(r.post);
     if (why === "down" && r.tier !== tier) { if (!stepDown()) capAlways = true; }
     pr = stillPR(); renderer.setPixelRatio(pr);
   } });
@@ -231,33 +267,19 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const movePR = () => Math.min(dpr, gov.rung.pixelRatio, prof.movePixelRatio, dynPR);
   let pr = stillPR();
   renderer.setPixelRatio(pr);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  renderer.shadowMap.enabled = H && prof.shadows;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   let disposed = false;
   const onLost = (e: Event) => { e.preventDefault(); if (!disposed) cb.onContextLost?.(); };
   renderer.domElement.addEventListener("webglcontextlost", onLost);
 
-  const scene = new THREE.Scene();
+  const scene = area.scene;
   own.root = scene;
-  const BG = "#14070b";
-  scene.background = new THREE.Color(BG);
-  scene.fog = new THREE.Fog(BG, 16, 34);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-  scene.environmentIntensity = 0.35;
-  // New: the broadcast picture indoors (bloom, grade), with real 4x antialias on Medium and High
-  const hEnh = H ? (await import("../style3d/real/enhance")).enhanceH(THREE, renderer, scene, tier, "indoor", { exposure: 1.12, bake: "casino", msaa: tier === "low" ? 0 : 4 }) : null;
+  /** The house look's finishing pass (the casino's look is decided New: roomLook.ts, no toggle since 12 Oct 2026). */
+  const hEnh = { render: (sc: any, cam: any) => area.render(sc, cam), compile: (sc: any, cam: any) => area.compile(sc, cam), dispose: () => area.dispose() };
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 50);
 
   // ── Light: warm, low, rich (New: less flat fill; ./hRoom.ts adds a key light with shadows) ──
-  scene.add(new THREE.HemisphereLight("#ffd9b0", "#3a0e18", H ? 0.32 : 0.95));
-  const fill = new THREE.DirectionalLight("#ffe2c4", H ? 0.25 : 0.55);
-  fill.position.set(1, 6, 8);
-  scene.add(fill);
+  // the sky light is the house look's (CASINO_OWN's numbers); the old weak front fill (0.25) is gone: the house
+  // look has one hard light, the key from high up (./hRoom.ts puts area.sun there)
   const chandelierAt: [number, number][] = [[ROUL.x, ROUL.z], [BJ.x, BJ.z + 0.6]];
   chandelierAt.forEach(([x, z], i) => {
     if (tier === "low" && i > 0) return;
@@ -306,13 +328,19 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const leatherM = mat("#7a1020", { roughness: 0.55 });
 
   // ── The room ──
-  const floorM = mat("#ffffff", { map: canvasTex(carpetCanvas(), [ROOM.x / 0.7, ROOM.z / 0.7]), roughness: 0.95 });
-  const floor = add(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), floorM, 0, 0, 0, scene, -Math.PI / 2);
-  void floor;
+  // New: the house's patterned casino carpet, damask paper and panelling, all in metres (./dressing.ts says why)
+  const floorM = mats ? mats.casinoCarpet({ colour: "#d2c4be" }) : mat("#ffffff", { map: canvasTex(carpetCanvas(), [ROOM.x / 0.7, ROOM.z / 0.7]), roughness: 0.95 });
+  // New: the carpet laid in pieces, each its own turn of the pattern, the seams under bands and runners (./carpet.ts)
+  const floor = mats ? add(carpetFloorGeometry(THREE), floorM, 0, 0, 0, scene) : add(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), floorM, 0, 0, 0, scene, -Math.PI / 2);
+  floor.userData.flat = true; // lies flat: takes shadows, casts none
   const panelMs: any[] = [];
-  const ceil = add(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), mat("#1d0c12", { roughness: 0.9 }), 0, ROOM.h, 0, scene, Math.PI / 2);
+  const ceilG = new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2);
+  if (mats) metresUV(ceilG, ROOM.x * 2, ROOM.z * 2);
+  const ceil = add(ceilG, mats ? mats.damask({ colour: "#3a2216" }) : mat("#1d0c12", { roughness: 0.9 }), 0, ROOM.h, 0, scene, Math.PI / 2);
   void ceil;
-  const paperM = mat("#5a1426", { roughness: 0.8 });
+  const paperM = mats ? mats.damask({ colour: "#6e1526" }) : mat("#5a1426", { roughness: 0.8 });
+  /** New: the dado's height (the panelling picture is 1.2 m: its top rail sits under the brass rail). */
+  const DADO = mats ? 1.2 : 1.1;
   const panelT = canvasTex(panelCanvas());
   const wall = (len: number, x: number, z: number, ry: number, y0 = 0, y1 = ROOM.h) => {
     const g = new THREE.Group();
@@ -320,14 +348,17 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     g.rotation.y = ry;
     scene.add(g);
     const pt = panelT.clone(); pt.wrapS = pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(len / 2.4, 1); pt.needsUpdate = true;
-    const lo = Math.min(1.1, y1);
-    if (y0 < lo) { const pm = mat("#ffffff", { map: pt, roughness: 0.55 }); panelMs.push(pm); plane(len, lo - y0, pm, 0, (y0 + lo) / 2, 0, 0, g); }
+    const lo = Math.min(DADO, y1);
+    if (y0 < lo) {
+      if (mats) { const pp = plane(len, lo - y0, mats.panelling(), 0, (y0 + lo) / 2, 0, 0, g); metresUV(pp.geometry, len, lo - y0); }
+      else { const pm = mat("#ffffff", { map: pt, roughness: 0.55 }); panelMs.push(pm); plane(len, lo - y0, pm, 0, (y0 + lo) / 2, 0, 0, g); }
+    }
     if (y1 > Math.max(lo, y0)) {
       const pp = plane(len, y1 - Math.max(lo, y0), paperM, 0, (Math.max(lo, y0) + y1) / 2, 0, 0, g);
-      // New: the damask's uv in metres (one repeat per 1.1 m) so every wall weaves at the same size
-      if (H) { const uv = pp.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * len) / 1.1, (uv.getY(i) * (y1 - Math.max(lo, y0))) / 1.1); }
+      // New: the paper's uv in metres (the house damask's own size; hRoom lays its weave at 1.1 m) so every wall matches
+      if (H) { const uv = pp.geometry.attributes.uv; const k = mats ? 1 : 1 / 1.1; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * len * k, uv.getY(i) * (y1 - Math.max(lo, y0)) * k); }
     }
-    if (y0 < 1.12 && y1 > 1.1) box(len, 0.07, 0.06, goldM, 0, 1.12, 0.03, g);
+    if (y0 < DADO + 0.02 && y1 > DADO) box(len, 0.07, 0.06, goldM, 0, DADO + 0.02, 0.03, g);
     if (y1 >= ROOM.h) box(len, 0.12, 0.1, goldM, 0, ROOM.h - 0.25, 0.05, g);
     return g;
   };
@@ -346,7 +377,9 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // New: the name a little higher, so it reads over the chandeliers from the back of the room
   neon("KNOWITBALL CASINO", "#ff3d6e", 4.4, 0, H ? 3.62 : 3.45, ROOM.z - 0.08, Math.PI);
   // tall gold pilasters round the walls
-  for (const [x, z, ry] of [[-ROOM.x + 0.08, -4, Math.PI / 2], [-ROOM.x + 0.08, 0, Math.PI / 2], [ROOM.x - 0.08, -4, -Math.PI / 2], [ROOM.x - 0.08, 0, -Math.PI / 2], [-4.8, -ROOM.z + 0.08, 0], [3.4, -ROOM.z + 0.08, 0]] as [number, number, number][]) {
+  // (New: the one on the right wall at z = -4 stands behind the cashier cage, so it goes; the two at z = 0
+  // are marble half-columns instead: ./dressing.ts WALL_PILLARS)
+  for (const [x, z, ry] of ([[-ROOM.x + 0.08, -4, Math.PI / 2], [-ROOM.x + 0.08, 0, Math.PI / 2], [ROOM.x - 0.08, -4, -Math.PI / 2], [ROOM.x - 0.08, 0, -Math.PI / 2], [-4.8, -ROOM.z + 0.08, 0], [3.4, -ROOM.z + 0.08, 0]] as [number, number, number][]).filter(([x, z]) => !(mats && ((x > 0 && z === -4) || z === 0)))) {
     box(0.36, ROOM.h, 0.12, goldM, x, ROOM.h / 2, z, scene, ry);
   }
   // plants in black pots either side of the doors
@@ -379,9 +412,12 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     rg.add(g);
     const rim = add(new THREE.CylinderGeometry(1, 1, 0.14, 40), darkWoodM, 0, 0.8, 0, g);
     rim.scale.set(ROUL.rx, 1, ROUL.rz);
-    const felt = add(new THREE.CylinderGeometry(1, 1, 0.02, 40), mat("#0f6b39", { roughness: 0.95 }), 0, 0.875, 0, g);
+    // New: the house felt (its fibre in metres: the cap's uv scaled to the table's size), and the printed layout lit like the felt
+    const feltG = new THREE.CylinderGeometry(1, 1, 0.02, 40);
+    if (mats) metresUV(feltG, 2 * (ROUL.rx - 0.12), 2 * (ROUL.rz - 0.12));
+    const felt = add(feltG, mats ? mats.felt({ colour: "#11703d" }) : mat("#0f6b39", { roughness: 0.95 }), 0, 0.875, 0, g);
     felt.scale.set(ROUL.rx - 0.12, 1, ROUL.rz - 0.12);
-    add(new THREE.PlaneGeometry(1.6, 0.8), basic(canvasTex(layoutCanvas()), { toneMapped: true }), 0.4, 0.888, 0, g, -Math.PI / 2);
+    add(new THREE.PlaneGeometry(1.6, 0.8), mats ? mat("#ffffff", { map: canvasTex(layoutCanvas()), roughness: 0.95 }) : basic(canvasTex(layoutCanvas()), { toneMapped: true }), 0.4, 0.888, 0, g, -Math.PI / 2);
     // the base and legs
     add(new THREE.CylinderGeometry(0.5, 0.65, 0.75, 20), darkWoodM, 0, 0.375, 0, g);
     // the wheel itself (numbered pockets, the ball) is games3d's
@@ -407,8 +443,14 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     bg.add(g);
     bg.userData.table = g;
     add(new THREE.CylinderGeometry(BJ.r, BJ.r, 0.14, 40, 1, false, -Math.PI / 2, Math.PI), darkWoodM, 0, 0.8, 0, g);
-    const felt = add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), basic(canvasTex(feltCanvas(["", "", "", "WINS PAY 1 TO 1", "Dealer stands on 17"])), { toneMapped: true }), 0, 0.875, 0, g, -Math.PI / 2);
-    void felt;
+    const feltLines = ["", "", "", "WINS PAY 1 TO 1", "Dealer stands on 17"];
+    if (mats) {
+      // New: the house felt, lit, with the printed lines on a clear layer over it
+      const fg = new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI);
+      metresUV(fg, 2 * (BJ.r - 0.12), 2 * (BJ.r - 0.12));
+      add(fg, mats.felt({ colour: "#11703d" }), 0, 0.875, 0, g, -Math.PI / 2);
+      add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), mat("#ffffff", { map: canvasTex(feltCanvas(feltLines, 512, 256, false)), roughness: 0.95, transparent: true, depthWrite: false }), 0, 0.879, 0, g, -Math.PI / 2);
+    } else add(new THREE.CircleGeometry(BJ.r - 0.12, 40, Math.PI, Math.PI), basic(canvasTex(feltCanvas(feltLines)), { toneMapped: true }), 0, 0.875, 0, g, -Math.PI / 2);
     box(BJ.r * 2, 0.16, 0.12, darkWoodM, 0, 0.8, -0.04, g);
     add(new THREE.CylinderGeometry(0.45, 0.6, 0.75, 20), darkWoodM, 0, 0.375, 0.5, g);
     // the dealer's chip rack and the card shoe
@@ -526,7 +568,9 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   {
     const zc = (BAR.z0 + BAR.z1) / 2, len = BAR.z1 - BAR.z0;
     box(0.6, BAR.top - 0.05, len, darkWoodM, BAR.x, (BAR.top - 0.05) / 2, zc);
-    box(0.72, 0.05, len + 0.1, mat("#efe6d4", { roughness: 0.25, metalness: 0.1 }), BAR.x + 0.03, BAR.top - 0.025, zc);
+    const barTop = box(0.72, 0.05, len + 0.1, mat("#efe6d4", { roughness: 0.25, metalness: 0.1 }), BAR.x + 0.03, BAR.top - 0.025, zc);
+    // New: a cream marble top (the house marble, its veins in metres)
+    if (mats) { barTop.geometry.dispose(); barTop.geometry = boxGeometryM(THREE, 0.72, 0.05, len + 0.1); barTop.material = mats.marble({ colour: "#ece3d3", vein: "#9b8a74" }); }
     box(0.04, 0.05, len, goldM, BAR.x + 0.32, 0.18, zc);
     box(0.04, 0.05, len, goldM, BAR.x + 0.32, 0.9, zc);
     // the back shelf on the wall: a glow, two shelves, bottles
@@ -566,6 +610,8 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   /** Sat at the slot machine, and pulling its lever (null if not loaded). */
   let sitA: any = null, pullA: any = null;
   const circles: [number, number, number][] = [...CIRCLES];
+  /** Things you cannot walk through: the room's own, and (New) the dressing's (./dressing.ts). */
+  const boxes: [number, number, number, number][] = [...BOXES];
   const numT = canvasTex(numberCanvas(opts.number ?? 10, "#ffffff"));
   if (newLook) {
     const SkeletonUtils = await import("three/examples/jsm/utils/SkeletonUtils.js");
@@ -744,7 +790,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     const inDoor = !!cb.onDoor && Math.abs(x) < DOOR_HALF - 0.15;
     z = Math.max(-ROOM.z + R, Math.min(inDoor ? ROOM.z + 0.9 : ROOM.z - 0.4, z));
     if (inDoor && z > ROOM.z + 0.25 && !leftByDoor) { leftByDoor = true; cb.onDoor?.(); }
-    for (const [x0, x1, z0, z1] of BOXES) {
+    for (const [x0, x1, z0, z1] of boxes) {
       if (x > x0 - R && x < x1 + R && z > z0 - R && z < z1 + R) {
         const push = [x - (x0 - R), x1 + R - x, z - (z0 - R), z1 + R - z];
         const m = Math.min(...push);
@@ -760,7 +806,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   const isFree = (x: number, z: number) => {
     const r = R + 0.08;
     if (Math.abs(x) > ROOM.x - r || z < -ROOM.z + r || z > ROOM.z - 0.45) return false;
-    for (const [x0, x1, z0, z1] of BOXES) if (x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) return false;
+    for (const [x0, x1, z0, z1] of boxes) if (x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r) return false;
     for (const [cx, cz, cr] of circles) if (Math.hypot(x - cx, z - cz) < cr + r) return false;
     return true;
   };
@@ -805,10 +851,18 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       ...[-0.7, 0.8].map((d) => [BAR.x + 0.75, (BAR.z0 + BAR.z1) / 2 + d] as [number, number]),
     ];
     hRoom = await dressCasinoH(THREE, scene, renderer, {
-      room: ROOM, floorM, paperM, panelMs, tier, chandeliers: chandelierAt,
+      room: ROOM, floorM, paperM, panelMs, tier, chandeliers: chandelierAt, key: area.sun,
       plants: [[-2.3, ROOM.z - 0.55, 0.645], [2.3, ROOM.z - 0.55, 0.645]], stools, blobTex: blobT,
     }).catch((e) => { console.error("casino new look failed", e); return null; });
     if (disposed || gone()) throw new Error("disposed");
+    // the pillars, slot banks, cashier cage, ropes, bar front, light pools and felt wear (./dressing.ts)
+    if (mats) {
+      try {
+        const dr = dressCasinoRich(THREE, scene, { tier, mats, goldM, darkWoodM, blackM, floorM });
+        boxes.push(...dr.boxes); circles.push(...dr.circles);
+        grid = null; // the tap-walk's grid is built from the boxes: build it again with the new ones
+      } catch (e) { console.error("casino dressing", e); }
+    }
     if (renderer.shadowMap.enabled) {
       // everything solid casts and takes the key light's shadow; flat paint, glow and lamps don't
       scene.traverse((o: any) => {
@@ -816,7 +870,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
         let lamp = false;
         for (let q = o; q && !lamp; q = q.parent) if (q.userData?.noShadow) lamp = true;
         o.receiveShadow = !lamp;
-        o.castShadow = !lamp && o.geometry?.type !== "PlaneGeometry" && o.position.y < ROOM.h - 0.3;
+        o.castShadow = !lamp && o.geometry?.type !== "PlaneGeometry" && !o.userData.flat && o.position.y < ROOM.h - 0.3;
       });
     }
   }
@@ -1086,9 +1140,10 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
         walkTo(STAND[s].at, STAND[s].face, () => cb.onArrive?.(s));
         return { station: s };
       }
-      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
-      if (!hit || Math.abs(hit.x) > ROOM.x + 1 || Math.abs(hit.z) > ROOM.z + 1) return null;
-      return walkTo([hit.x, hit.z], null) ? { station: null } : null;
+      // a tap on a wall, the sky or far away walks you that way, as far as the floor goes (it used to do nothing: lib/star/tapWalk.ts)
+      const from: XZ = [player.position.x, player.position.z];
+      const hit = tapFloorPoint(ray.ray.origin, ray.ray.direction, from);
+      return hit && walkToTap(() => grid, from, hit, (to) => walkTo(to, null)) ? { station: null } : null;
     },
     setPaused: (p) => {
       paused = p;
@@ -1164,8 +1219,6 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       window.removeEventListener("keyup", ku);
       renderer.domElement.removeEventListener("webglcontextlost", onLost);
       marker.dispose();
-      envTex.dispose();
-      pmrem.dispose();
       // the shared renderer stays (one context for every place); the scene is
       // freed after the next place built the shaders both share (perf.ts release)
       release(scene);

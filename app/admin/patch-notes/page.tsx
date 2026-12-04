@@ -15,7 +15,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/admin";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { adminLocksOff } from "@/lib/previewBuild";
 import PatchNotesArchive from "./PatchNotesArchive";
 import MediaSyncPanel from "./MediaSyncPanel";
 import PageGuide from "@/components/admin/PageGuide";
@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PatchNotesPage() {
   // A local dev build lets everyone in, like /admin/team (never the live site).
-  if (!offlineDevPlayEnabled()) {
+  if (!adminLocksOff()) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 

@@ -13,14 +13,14 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { roleOf } from "@/lib/admin";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { adminLocksOff } from "@/lib/previewBuild";
 import { ADMIN_FRONT_DOOR, adminHomeFor } from "@/lib/adminRegistry";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminFrontDoor() {
-  if (offlineDevPlayEnabled()) redirect(adminHomeFor("admin"));
+  if (adminLocksOff()) redirect(adminHomeFor("admin"));
   let userId: string | null = null;
   try {
     const supabase = await createClient();

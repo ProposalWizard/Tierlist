@@ -35,6 +35,8 @@ export interface CasinoHParts {
   /** Every stool's floor spot (world [x, z]) for its contact shadow. */
   stools: [number, number][];
   blobTex: any;
+  /** The house look's one hard light (startArea3d's `sun`): placed here as the room's key, with its soft shadows. */
+  key: any;
 }
 
 export interface CasinoH {
@@ -72,25 +74,41 @@ export async function dressCasinoH(T: any, scene: any, renderer: any, p: CasinoH
   const brass = M("#c99a48", { roughness: 0.26, metalness: 0.9 });
 
   // ── surfaces ──
-  if (pileN) { p.floorM.normalMap = pileN; p.floorM.normalScale = new T.Vector2(0.7, 0.7); p.floorM.roughness = 0.97; p.floorM.needsUpdate = true; }
-  if (wallN) { p.paperM.normalMap = wallN; p.paperM.normalScale = new T.Vector2(1.1, 1.1); p.paperM.color.set("#7a1a2c"); p.paperM.roughness = 0.72; p.paperM.needsUpdate = true; }
+  // the house materials (3 Dec 2026, ./dressing.ts) bring their own pile and are in metres: the old maps only go on the old surfaces
+  const house = (m: any) => typeof m?.name === "string" && m.name.startsWith("house:");
+  if (pileN && !house(p.floorM)) { p.floorM.normalMap = pileN; p.floorM.normalScale = new T.Vector2(0.7, 0.7); p.floorM.roughness = 0.97; p.floorM.needsUpdate = true; }
+  if (wallN) {
+    // the house damask's uv is in metres; the weave keeps its 1.1 m repeat. Its colour is the damask's own.
+    if (house(p.paperM)) wallN.repeat.set(1 / 1.1, 1 / 1.1); else p.paperM.color.set("#7a1a2c");
+    p.paperM.normalMap = wallN; p.paperM.normalScale = new T.Vector2(1.1, 1.1); p.paperM.roughness = 0.72; p.paperM.needsUpdate = true;
+  }
   if (plankN) for (const pm of p.panelMs) { pm.normalMap = plankN; pm.normalScale = new T.Vector2(0.6, 0.6); pm.roughness = 0.42; pm.needsUpdate = true; }
 
   // ── ceiling: dark coffers with a warm glow in each bay ──
+  // dressed (house damask on the ceiling): deeper beams with a brass edge, and the bays lit unevenly: bright over
+  // the two tables, dim elsewhere, so the room has pools of light instead of one even glow
+  const rich = house(p.paperM);
   const beamM = M("#2a1410", { roughness: 0.5 });
-  const nx = 5, nz = 6;
-  const beam = (w: number, d: number, x: number, z: number) => { const b = add(new T.Mesh(new T.BoxGeometry(w, 0.16, d), beamM)); b.position.set(x, room.h - 0.08, z); };
+  const nx = 5, nz = 6, bh = rich ? 0.3 : 0.16;
+  const beam = (w: number, d: number, x: number, z: number) => {
+    const b = add(new T.Mesh(new T.BoxGeometry(w, bh, d), beamM)); b.position.set(x, room.h - bh / 2, z);
+    if (rich) { const e = add(new T.Mesh(new T.BoxGeometry(w + (w > d ? 0 : 0.03), 0.025, d + (d > w ? 0 : 0.03)), brass)); e.position.set(x, room.h - bh - 0.0125, z); }
+  };
   for (let i = 1; i < nx; i++) beam(0.12, room.z * 2, -room.x + (i * room.x * 2) / nx, 0);
   for (let k = 1; k < nz; k++) beam(room.x * 2, 0.12, 0, -room.z + (k * room.z * 2) / nz);
-  const bayM = new T.MeshBasicMaterial({ color: new T.Color("#ffb878").multiplyScalar(0.13), transparent: true, blending: T.AdditiveBlending, depthWrite: false });
+  const bayM = new T.MeshBasicMaterial({ color: new T.Color("#ffb878").multiplyScalar(rich ? 0.05 : 0.13), transparent: true, blending: T.AdditiveBlending, depthWrite: false });
+  const bayHotM = new T.MeshBasicMaterial({ color: new T.Color("#ffc890").multiplyScalar(0.2), transparent: true, blending: T.AdditiveBlending, depthWrite: false });
   for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
-    const q = add(new T.Mesh(new T.PlaneGeometry((room.x * 2) / nx - 0.4, (room.z * 2) / nz - 0.4), bayM));
+    const bx = -room.x + ((i + 0.5) * room.x * 2) / nx, bz = -room.z + ((k + 0.5) * room.z * 2) / nz;
+    const hot = rich && p.chandeliers.some(([cx, cz]) => Math.abs(cx - bx) < 1.6 && Math.abs(cz - bz) < 1.5);
+    const q = add(new T.Mesh(new T.PlaneGeometry((room.x * 2) / nx - 0.4, (room.z * 2) / nz - 0.4), hot ? bayHotM : bayM));
     q.rotation.x = Math.PI / 2;
     q.position.set(-room.x + ((i + 0.5) * room.x * 2) / nx, room.h - 0.02, -room.z + ((k + 0.5) * room.z * 2) / nz);
   }
 
   // ── the key light: warm, from high up, soft shadows (drawn once) ──
-  const key = new T.DirectionalLight("#ffc890", 3.2);
+  // the house look's sun (lib/star/houseLook) when given; its colour and strength come from the casino's own look
+  const key = p.key;
   key.position.set(2.5, 11, 5);
   key.target.position.set(0, 0, -0.5);
   const shadows = p.tier !== "low" && renderer.shadowMap.enabled;
@@ -103,7 +121,7 @@ export async function dressCasinoH(T: any, scene: any, renderer: any, p: CasinoH
     key.shadow.radius = 5; key.shadow.blurSamples = 12;
     key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03;
   }
-  add(key); add(key.target);
+  if (!key.target.parent) scene.add(key.target);
 
   // ── contact shadows under every stool ──
   const contactM = new T.MeshBasicMaterial({ map: p.blobTex, transparent: true, depthWrite: false, opacity: 1, color: "#000000" });

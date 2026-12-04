@@ -8,7 +8,7 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { roleOf } from "@/lib/admin";
-import { offlineDevPlayEnabled } from "@/lib/star/devMode";
+import { adminLocksOff } from "@/lib/previewBuild";
 import { GAMES, type AdminGameKey } from "@/lib/adminRegistry";
 import PageGuide from "@/components/admin/PageGuide";
 import AdminHome from "../../AdminHome";
@@ -25,7 +25,7 @@ export default async function AdminGamePage({ params }: { params: Promise<{ game
   // A game with a home of its own (Marketing: /admin/marketing) opens there.
   if (g.home !== `/admin/star/game/${g.key}`) redirect(g.home);
   let role: "admin" | "tester" = "admin";
-  if (!offlineDevPlayEnabled()) {
+  if (!adminLocksOff()) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) redirect(`/auth?next=/admin/star/game/${game}`);

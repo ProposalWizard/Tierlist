@@ -91,7 +91,45 @@ Harry, 3 Dec: *"I don't like how flat the map is, let's give it some textures an
 | High street | yes | **yes**: the 3D shopping street (shop, showroom, boutique, barber) [seen on the career's drive screen] |
 | Casino | yes | **yes**: the casino [reasoned: same hand-over as the old "Casino" choice] |
 | Stadium | yes | **Not built yet.** The card says so. |
-| Kart track, cage pitch, the rec, your mural, your statue | yes, once a story has opened it | **Not built yet** as a place to drive into. Each has a fixed spot on the map and the card says so. |
+| Kart track | yes, once a story has opened it | **yes**: the kart race (three laps), then back in your car at the bay [seen, pictures 08 to 10] |
+| Cage pitch, the rec, your mural | yes, once a story has opened it | **yes**: their 3D story places [reasoned: same hand-over as the kart track, not filmed] |
+| Your statue | yes, once a story has opened it | **Not built yet.** |
+| A story's temporary place (a studio …) | yes, while it is on the map | **yes**: the story's scene [seen, picture 07b] |
+
+## 4a. Places a story adds (3 Dec 2026)
+
+Harry asked: how does the map change when a story sends you somewhere for a while (a TV studio to film a documentary), or when a new place opens for good (the go-kart track)?
+
+**Places are a list, not fixed code.** `lib/star/drive3d/placeDefs.ts` has one line per place: its name, its picture, the small model on the 3D map, the kind of spot it gets (end of a side street, the main road, by the roundabout, the far edge), and what opens when you get out (a screen, a 3D story place, the kart race, a story's scene, or nothing: "Not built yet"). There is a ready set for stories to point at: a studio, an office, a restaurant, a hospital, a hotel, a park. The map's seed picks the spot, so it is the same every drive, and it is never on another place or a house.
+
+**A place that opens for good** (the kart track, the cage pitch, the rec, your mural, your statue):
+1. A story builds it.
+2. The next time you drive, the full map opens by itself. The camera glides to the spot, the model rises out of the board, and a card says "New: Your kart track" (pictures 01, four frames).
+3. It stays for the rest of the career, in that town (picture 02).
+4. Drive there and get out: the kart race opens. "Leave" puts you back in your car at the same spot (pictures 08 to 10).
+
+**A place for a while (a mission):**
+1. A story beat says "be at the studio". Its file gets a small `map` part (the worked example: "The sofa", the screen test at an invented "Pike Lane Studios").
+2. The map shows it rising with a red ring, a clock and "New: Pike Lane Studios · Be there: Sunday, seven sharp" (picture 03).
+3. Its card shows the deadline and how long is left; the drive offers the route to it first; the top of the screen says where you are going and "2 weeks left" (pictures 04 to 06).
+4. Drive there, "Get out here": the story's scene plays (pictures 07, 07b).
+5. When the scene is done, or the deadline passes, it sinks into the board with "Gone from the map" and leaves (pictures 11, 12). Not turning up counts: the story's promise breaks (your agent remembers it), with the cost the story already gives a broken promise.
+6. Without a story: one plain call (`dropMission`) puts any place on the map with a deadline. Random street missions can use it later.
+
+**Towns.** Every place is saved with the town it is in (your club). Moving club gives you a new town; the old town keeps its places, and the code can list "places in town X". A story never skips because this town has no studio: it adds one here. Only a story that is about an old town's place uses that town. Built since: see section 11, "Towns".
+
+**Your streets belong to the club**, not the division. A promotion or relegation never changes your streets; only a move does. A separate "upkeep" number (how well kept the streets are) does go up with a promotion. Nothing draws it yet: it is the hook for "the streets look richer as the club gets richer".
+
+**Only on the test pages for now.** Stories are off in real careers, and the drive is off for real players, so nobody sees this in the game yet.
+
+**Where to look:** `/star-drive3d-dev?career=1&open=kart-track` (a place opens for good), `&mission=studio` (the screen test's studio), `&expire=1` (its time is up), `&at=<place>` (start at its spot). The story test page (`/star-stories-dev`) has an "On the map" filter and a map preview for each story with a place. Pictures: `docs/plans/map-places-shots/` (made by `scripts/drive3d/place-shots.mjs`).
+
+**Weak (seen):**
+1. In the 3D drive itself there is nothing standing at a story place: you stop in a ring on an empty field (pictures 07, 08). Only the map board has the model.
+2. The studio has no 3D set yet, so its scene is the plain story card (picture 07b), not a 3D studio. Its time chip says "Next morning" when no week has passed.
+3. The studio's choices still offer "Text the producer you're ill. Stay home." after you have driven there.
+4. The deadline line mixes a day ("Sunday, seven sharp") with weeks ("2 weeks left"), because the story clock counts weeks.
+5. Nobody has seen any of it on a phone.
 
 ## 5. What is still weak (seen in the pictures)
 
@@ -138,3 +176,140 @@ Harry, 3 Dec: *"I don't like how flat the map is, let's give it some textures an
 6. **Parking.** Real bays you must line up in, or is the ring enough?
 7. **Sat-nav voice or arrows** at junctions, or is the yellow line enough?
 8. **On for everyone?** The drive itself is still off for real players.
+
+## 10. On foot and by bike (3 Dec 2026)
+
+Harry, 3 Dec: *"why not just make this whole map walkable/bikeable — maybe a good way to have random missions pop up"*.
+
+**Key point.** Stop the car anywhere and press **Get out**. You walk the whole map, ride your bike, and small things happen in the street.
+
+Pictures (phone size): `docs/plans/walk-bike-shots/`. **Nobody has seen it on a phone yet.**
+
+1. **Get out, get in.** Stop the car and press Get out (key E). You step out by the door and the camera eases behind your shoulder. The car stays parked and shows on the mini-map. Walk back to it and press Get in. [seen]
+2. **Walking.** Hold and drag to walk; push further to jog. Or tap the ground: he walks there round things, with a marker and a dashed line. Keys: W A S D. [seen: both]
+3. **Where you can go.** Pavements, grass, roads, parks, up to front doors. Not through houses, hedges, cars, trees or lamp posts: he slides along them, he does not get stuck. [measured: 40 houses pushed at, three 5-minute random walks, never once inside a thing]
+4. **Camera button.** Over the shoulder, your own eyes, or wide.
+5. **The bike.** It starts outside your house. On foot, Bike brings it beside you; Ride gets on. It steers like the car, tops out at 6 m/s (13 mph), leans into turns, and goes on roads, pavements and grass. Step off when it is nearly stopped; it stays there and shows on the mini-map. Key B. [seen and measured]
+6. **Places.** Stop by a place's bay or door on foot or by bike and you get the same "Go in" card as in the car. [seen at your house]
+7. **The mini-map** shows a car arrow, a walker or a bike in the middle, plus your parked car, the bike and any "!" moment.
+8. **Street moments.** Someone stands on the pavement with a "!" over them. Walk up: two or three lines, two replies (the stories' compact reply style), a small bit of play, a small effect on fans, reputation or mood, then they wave and walk off. Walking away counts too (a small minus). Six of them, all in one file (`lib/star/drive3d/streetMoments.ts`): a photo for a young fan; a kickabout (five keep-ups, or one shot at coats for goalposts); a shirt to sign; a lost ball to fetch; a race against a kid on a bike; a parcel to carry two doors down.
+9. **Pacing.** The first after about half a minute, then 2½ to 4 minutes apart. Never two at once, never the same one twice running, none while a story with a deadline is waiting, never on the road itself. The same seed gives the same moments. [measured: an hour of play gives 14 moments, 5 kinds]
+10. **The football bits** are tiny 3D toys of their own (a few lines of ball flight). They never use the match engine.
+11. **Pedestrians.** 4 on Medium, 6 on High, none on Low. They walk the pavements of your street and step round you.
+
+### Speed [measured, this machine; not a phone]
+
+| | Low draws | Low triangles | Medium draws | Medium triangles |
+|---|---|---|---|---|
+| Car, before this work | 34 | 22,200 | 35 | 52,700 |
+| Car, now | 35 | 22,200 | 41 | 60,300 |
+| On foot | 24 | 28,500 | 31 | 61,600 |
+| On the bike | 29 | 28,500 | 33 | 66,700 |
+| On foot, a moment on | 29 | 28,500 | 35 | 87,600 |
+
+On Low a moment's people are the coarse far bodies. The Medium moment's 87,600 triangles is the cast at full detail close up.
+
+### Fixed after looking at the pictures
+
+1. **The talk camera lost both of you.** It stood side-on, and a phone picture is too narrow: you and the fan fell off the edges (pictures 40b, 41b, first take). Now it stands three-quarters on, 4.5 m back: both faces are in (40b, 41b, 42b). [seen]
+2. **The keeper never reached his goal.** He walked straight at the coats, met your back and stopped for good. Now he steps back and out round you first, and you can only shoot once he is in goal (42d-1). [measured: stuck at 8 m short before; in goal after]
+3. **Near a wall or hedge the camera lost you** (it came in so close you were under it). Now it swings round you a little first, and looks down at you when it must come close (47). [seen]
+4. **The signed shirt was a flat red square.** Now it is a shirt: body, sleeves, collar, a pen line.
+
+### What is still weak
+
+1. Nobody has held a phone and walked or ridden it. The thumb feel is reasoned only.
+1a. **Feet slide a little.** A planted foot moves 0.14 m/s on average walking (at 0.64 m/s, slowing down) and 0.34 m/s jogging (at 3.2 m/s); worst moments 0.7 to 0.9 m/s. [measured] In the stills the strides look right; in motion it may show as a slight skate.
+1b. **The kickabout's coats can sit half on the road edge** (42d). Nobody drives there in free driving yet, but it is not tidy.
+1c. **The signing is hidden behind the fan's back** from some angles (43d), and the cast of three stand close (their shoulders touch in 41b).
+1d. **On Low the camera can end up behind the parked car's roof** when you are next to it (62).
+2. Street moments have no lasting memory: the same fan can come back another day.
+3. Only your street has pedestrians.
+4. The "!" marker is the scene's own; when a shared "mission marker" exists on the map, `footScene.ts` hands its markers over through one function (`marks`).
+
+### Where it is
+
+`/star-drive3d-dev?free=home`. Code: `lib/star/drive3d/{footScene,onFoot,walkGround,bike3d,streetMoments,footMarks}.ts`, `components/star/DriveFootHud.tsx`. Tests: `tests/star/walkBike.mts`. Pictures: `node scripts/drive3d/walk-shots.mjs` (no dev server needed).
+
+## 11. Towns (3 Dec 2026)
+
+Harry, 3 Dec: a transfer is *"a real move"*: a new town, *"greyed till you drive past"*.
+
+**Key point.** Each club you play for has its own town. A new town is grey until you drive, walk or ride past it. Old towns stay, with what you built there, and you can go back.
+
+### The rules
+
+1. **The town belongs to the club**, not the division. A promotion or relegation changes only the "upkeep" number (drawn since towns v2: section 12).
+2. **A transfer is a move.** The next drive opens with moving day. The new town has its own layout (a new seed) and its own invented name.
+3. **Only your house and the training ground are known** in a new town. Every other place is a grey "?" pin. Streets you have not seen are faint grey lines.
+4. **About 60 m round you is seen** as you pass, by car, on foot or by bike. The mini-map plays a short bright ring where the grey lifts. A place you pass is "found": its "?" turns into its picture with a flash. What you have seen is saved.
+5. **Old towns stay**, with their places (your kart track) and their seen streets. Going back to an old club opens its old town again.
+6. **Stories:** a story's place is added to the town you live in now. Only a story about an old town's place puts it in that town (you must visit it).
+7. **Names** are made up, British-sounding, and checked against a list of real UK towns (Wendby, Calderley, Little Rookford). A real village not on the list could still match by chance.
+
+### What you see
+
+1. **Moving day** (pictures 04 to 07): the old town's board, as you knew it (its grey and its "?" pins); it tips away; the new town's board rises, mostly grey; a card "New town: Calderley" in the new club's colours with its crest. Skip at any time. Then you drive from your new house (08).
+2. **The fog** on the mini-map (01, 02) and on the full map (03).
+3. **The training ground** wears the new club's colours, crest and sign (09). This was already built in: the compound reads the club and the kit. The map's model of the training ground now also wears the club colours.
+4. **Map → Towns** (10): the towns you have lived in, the one you live in first, then the old ones with club, years and places you built. "Visit" plays a short trip card (11), then you drive that town (12) with its places (13: the kart track). "‹ Back to <town>" (top left) and the trip card (14) take you home (15).
+5. In an old town, the training ground opens the old compound (no team-mates); your house, the high street and the casino say "just visiting".
+
+### Where it is
+
+1. Test page: `/star-drive3d-dev?career=1&move=1` (moving day: you have just signed for Aston Villa), `&towns=3` (a career that has lived in three towns), `&fog=0` (no fog).
+2. Code: `lib/star/towns/` (`towns.ts` the record, `fog.ts`, `names.ts`, `townMap.ts`, `devCareer.ts` for the test page), `components/star/TownMove.tsx` (moving day, the trip card), the fog drawing in `lib/star/drive3d/mapPaint.ts` and `map3d.ts`, the Towns list in `components/star/DriveMap.tsx`, the visits in `components/star/DriveToTraining.tsx`. The save gets one new field, `career.towns`; an old save loads as one town with no moving day.
+3. Test: `npx tsx tests/star/towns.mts`. Pictures: `node scripts/drive3d/towns-shots.mjs` (no dev server) → `docs/plans/towns-shots/`.
+
+### Weak (seen in the pictures)
+
+1. **Every town has the same main road.** The drive's route (house, roundabout, compound) and the places along it sit in the same spots in every town. Only the side streets, the buildings and the name change (pictures 04 and 06). The street right outside your house looks the same in every town (08, 12, 15).
+2. **The full map showed the flat painted map** in these pictures, not the 3D board (03, 10, 13). The 3D board does show on moving day.
+3. **The reveal ring is small** on the mini-map, and squares are 16 m, so the grey edge steps a little.
+4. **In an old town**, your house, the high street and the casino only say "just visiting". The old compound has no team-mates.
+5. If the "transition clips" setting is on, moving day may play under the clip. [reasoned, not seen]
+6. Nobody has seen any of it on a phone.
+
+## 12. Towns v2: richer clubs, own roads (3 Dec 2026)
+
+Harry: *"maybe naturally the area starts improving if your club becomes richer (would be a nice way to show progression)"* and *"just a randomised layout and a re-skin to match the club you're at"*.
+
+**Key point.** Each town now has its own main road, and its streets show 4 steps of upkeep. The upkeep rises when your club plays above its usual level.
+
+### The upkeep steps (`lib/star/drive3d/upkeep.ts`)
+
+The career's upkeep 0..4 (`upkeepLevel`, forCareer.ts: 2 + how far the club plays above its usual division) gives 4 steps. Step 4 looks like step 3.
+
+| Step | Road | Lamps and street | House and shop fronts | Green |
+|---|---|---|---|---|
+| 0 Run down | 12 potholes, 14 patches per 100 m, cracks, no kerbs | Rusty, leaning, dark lamps; litter; a dumped mattress, sofa or fridge | Every 3rd house boarded; to-let boards; shops in plywood | Gappy hedges, muddy verges |
+| 1 Tired | Some potholes and patches | Old lamps; some litter; bins with bags | Some boards; shutters | Hedges thinner |
+| 2 Kept | As before towns v2 | Plain lamps | A rare to-let board; some awnings | As before |
+| 3 Smart | Dark fresh tarmac, clean kerbs | Black heritage lamps with flower baskets; benches, planters, street trees | Painted doors, window boxes; awnings and planters | Trimmed |
+
+Parked cars go from older to newer. Your own house has a door and a flag in the club's colours. All pieces are boxes and decals on the house look (`withGrime`, `houseGround`): no new files, no new lights.
+
+### Own roads (`lib/star/drive3d/route.ts` `routeForTown`)
+
+1. The town's seed sets the street length (70 to 98 m), the roundabout (straight over, or a right exit), the link and the lane's three bends.
+2. Each road is centred in the fog grid. 997 of 997 seeds fit with 60 m to spare; 5 fall back to the old road.
+3. The seed also sets which roundabout arm the stadium and the casino are on, and which kerb the high street is on.
+4. The brick colour of the houses changes per town. The training ground already wore the club's colours.
+5. Test: `tests/star/townRoads.mts` (3 clubs, 3 different road nets, each joined up; the car drives home → high street → casino → home → stadium). `tests/star/upkeep.mts` (each step has no more wear than the one below).
+
+### The full map showed flat (job 3): a test-page quirk, not a bug
+
+The career drive used the device's own 3D quality. On the shot machine (no graphics card) that is Low, and on Low the full map is the flat map by design. With Medium the 3D board shows. Fix: the test page now passes `?q=` through. [seen]
+
+### Pictures (`docs/plans/towns-v2/`)
+
+`upkeep-street-0123` and `upkeep-highstreet-0123` (the same place at steps 0 to 3), `upkeep-street-0`/`-3`, `layouts-fullmap-3-towns` (Arsenal, Doncaster Rovers, Crystal Palace), `layouts-minimap-3-towns`, `fullmap-3d`. Made by `node scripts/drive3d/towns-shots.mjs --only upkeep,layouts`.
+
+### Weak
+
+1. Steps 1 and 2 look close; step 0 and step 3 are clearly different. [seen]
+2. The road can only be made darker, not more faded: step 0's road colour is close to step 2's. [measured: 108 vs 113 grey]
+3. On the test page every club plays in the Premier League, so a small club (Doncaster) shows a high upkeep. [reasoned]
+4. Moving day shows the 3D board even on Low. [reasoned]
+5. The side streets and buildings still come from the area type; only the main road, the places' sides and the brick are seeded.
+6. Nobody has seen it on a phone.
