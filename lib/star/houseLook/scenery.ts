@@ -61,7 +61,7 @@ const LOW_KINDS: TreeKind[] = ["oak", "pine"];
 /**
  * THE ONE SWITCH for the scenery's trees on Medium and High. "cards": the garden's scanned leaf-card trees
  * (Harry, 3 Dec 2026: "try the other tree"). "facet": the low-poly ones (what 3 Dec's first scenery pass
- * used). Low always stands the low-poly ones.
+ * used). Low stands the same trees, fewer of them and at the lightest detail (audit fix 9, Dec 2026).
  */
 export const SCENERY_TREES: "cards" | "facet" = "cards";
 /** The leaf-card trees' leaf tints per kind (the garden's own is "#c6e09a" broadleaf, "#b4d0a4" pine). */
@@ -307,8 +307,9 @@ export function areaScenery(): SceneryNote[] { return Array.from(NOTES.values())
 export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScenery {
   const low = o.tier === "low", high = o.tier === "high";
   const shadowMap = o.shadowMap ?? !low;
-  // the leaf-card trees: Medium and High, the switch on, and their picture fetched (the area's `photos: ["trees"]`)
-  const leaf = !low && SCENERY_TREES === "cards" ? o.mats?.leafAtlas?.() ?? null : null;
+  // the leaf-card trees: every tier (Low stands fewer of the same trees, audit fix 9), the switch on, and their
+  // picture fetched (the area's `photos: ["trees"]`)
+  const leaf = SCENERY_TREES === "cards" ? o.mats?.leafAtlas?.() ?? null : null;
   const note: SceneryNote = { area: o.area, tier: o.tier, lighting: o.look.lighting, sky: false, backdrop: null, trees: 0, draws: 0, triangles: 0, treeLook: leaf ? "cards" : "facet" };
   NOTES.set(o.area, note);
   if (typeof window !== "undefined") (window as any).__houseScenery = note;
@@ -345,6 +346,7 @@ export function houseScenery(T: any, scene: any, o: SceneryOptions): HouseScener
     const by = new Map<TreeKind, { s: TreeSpot; h: number; w: number; turn: number; tint: number }[]>();
     for (const s of kept) {
       let kind = s.kind ?? TREE_KINDS[Math.floor(r() * TREE_KINDS.length) % TREE_KINDS.length];
+      // Low: two kinds (a broadleaf and a pine), so two draws, not five; the same leaf-card look as High
       if (low && !LOW_KINDS.includes(kind)) kind = HOUSE_TREES[kind].shape === "pine" ? "pine" : "oak";
       const range = HOUSE_TREES[kind].h;
       const h = (s.h ?? range[0] + (range[1] - range[0]) * r()) * (to.scale ?? 1);
