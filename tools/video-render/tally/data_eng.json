@@ -125,32 +125,18 @@
    }
   },
   {
-   "name": "FIFA CLUB\nWORLD CUP",
+   "name": "CLUB WORLD CUP /\nINTERCONTINENTAL",
    "img": "cwc",
    "counts": {
-    "MUN": 1,
+    "MUN": 2,
     "LIV": 1,
     "MCI": 1,
     "CHE": 2
-   }
-  },
-  {
-   "name": "INTERCONTINENTAL\nCUP",
-   "img": "interc",
-   "counts": {
-    "MUN": 1
-   }
-  },
-  {
-   "name": "INTER-CITIES\nFAIRS CUP",
-   "img": "fairs",
-   "counts": {
-    "ARS": 1
    }
   }
  ],
  "step": 3.4,
  "intro": 1.0,
- "outro": 3.5,
+ "outro": 6,
  "source": "Trophy counts: Wikipedia honours tables (shared Community Shields counted)."
 }
