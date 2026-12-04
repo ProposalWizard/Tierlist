@@ -9,14 +9,14 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import compose as C, meme
 SRC = f"{C.OUTDIR}/{C.NAME}.mp4"; DST = f"{C.OUTDIR}/{C.NAME}-59s.mp4"
 WK = C.WORKROOT + "/cut59"; os.makedirs(WK, exist_ok=True)
-TOTAL = 59.0; POP = float(os.environ.get("POP", "2.0"))   # Harry: "hold the discord a bit longer"
+TOTAL = 59.0; POP = float(os.environ.get("POP", "0"))   # 0 = the pop-up fills the whole ending (Harry 4 Dec: Discord + closed beta + link in bio)
 SPEED = float(os.environ.get("SPEED", "1.25"))   # quote clips sped up (pitch rises with it, meme style)
 TL = {l["id"]: l for l in json.load(open(f"{C.OUTDIR}/vo/timing.json"))}
 SH = {x["id"]: x["s"] for x in json.load(open(f"{C.WORKROOT}/main_meta.json"))["shots"]}
 def at(i): return SH.get(i, TL[i]["s"] - P)   # cut ON the shot change, never a frame of the dropped shot (Harry: Bruno cut too harsh)
 P = 0.08   # cut just before a line starts
-DROP = ["writes", "again", ("apart", "perfect")]   # "Pochettino writes something down", "Then beats him again", the cones-wider bit
-SPARE = ["react", "asked"]   # dropped in this order only if the clips push it past 59 s
+DROP = ["writes", "again", ("apart", "perfect"), "react"]   # "Pochettino writes something down", "Then beats him again", the cones-wider bit
+SPARE = ["asked"]   # dropped in this order only if the clips push it past 59 s
 
 # The voice timing file can be ~0.35 s off the real audio (at "The cone does not react" it is late), so every cut
 # is snapped to real silence in the finished cut's sound (Harry, 4 Dec: "after 'Bruno argues with a cone, the co-' it cuts off").
@@ -45,25 +45,32 @@ def ranges():
         nxt = ids[ids.index(b) + 1]
         out.append((t, snap_end(at(a) - 0.01)))
         t = snap_start(max(at(nxt) + 0.01, TL[nxt]["words"][0]["s"] - 0.04), at(nxt) + 0.01)   # past the old caption, not into the new word
-    out.append((t, min(TL["coventry"]["e"] + 0.25, TL["follow"]["s"] - 0.2)))   # the end card starts at follow - 0.15
+    # stop after "Tomorrow, it's Coventry." ("And Coventry have players" cut, Harry 4 Dec)
+    w = TL["coventry"]["words"]; k = next(i for i, x in enumerate(w) if x["w"].startswith("Coventry"))
+    out.append((t, min(snap_end(w[k + 1]["s"] - 0.03), w[k + 1]["s"] - 0.12)))   # before its caption shows "AND COVENTRY HAVE"
     return out
 
-FPOP = ImageFont.truetype(C.A + "LuckiestGuy.ttf", 92)
-FURL = ImageFont.truetype(C.A + "Anton.ttf", 56)   # invite codes are case-sensitive: LuckiestGuy is capitals only
-FTOP = ImageFont.truetype(C.A + "LuckiestGuy.ttf", 40)
+FBIG = ImageFont.truetype(C.A + "LuckiestGuy.ttf", 84)
+FMID = ImageFont.truetype(C.A + "LuckiestGuy.ttf", 50)
+FTOP = ImageFont.truetype(C.A + "LuckiestGuy.ttf", 38)
 def popup(bg, s):
-    im = bg.copy(); w0, h0 = 820, 420
+    im = bg.copy(); w0, h0 = 860, 610
     card = Image.new("RGBA", (w0, h0), (0, 0, 0, 0)); d = ImageDraw.Draw(card)
-    d.rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=48, fill=(88, 101, 242, 255), outline=(255, 255, 255, 255), width=8)
-    def ct(y, t, f, col=(255, 255, 255)):
-        tw = d.textlength(t, font=f); d.text(((w0 - tw) / 2, y), t, font=f, fill=col, stroke_width=4, stroke_fill=(30, 33, 90))
-    ct(44, "KNOWITBALL", FTOP, (255, 226, 0))
-    ct(110, "JOIN THE DISCORD", FPOP)
-    d.rounded_rectangle([90, 250, w0 - 90, 340], radius=24, fill=(255, 255, 255, 255))
-    tw = d.textlength("discord.gg/4kvXDZRBnh", font=FURL); d.text(((w0 - tw) / 2, 258), "discord.gg/4kvXDZRBnh", font=FURL, fill=(88, 101, 242))
+    d.rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=52, fill=(88, 101, 242, 255), outline=(255, 255, 255, 255), width=8)
+    def ct(y, t, f, col=(255, 255, 255), sw=4):
+        tw = d.textlength(t, font=f); d.text(((w0 - tw) / 2, y), t, font=f, fill=col, stroke_width=sw, stroke_fill=(30, 33, 90))
+    ct(52, "KNOWITBALL DISCORD", FTOP, (255, 226, 0))
+    ct(116, "DISCUSS THE GAME", FBIG); ct(210, "WITH US", FBIG)
+    t = "+ JOIN THE CLOSED BETA"; tw = d.textlength(t, font=FMID)
+    d.rounded_rectangle([(w0 - tw) / 2 - 34, 330, (w0 + tw) / 2 + 34, 410], radius=22, fill=(255, 226, 0, 255))
+    d.text(((w0 - tw) / 2, 342), t, font=FMID, fill=(30, 33, 90))
+    t = "LINK IN BIO"; tw = d.textlength(t, font=FMID); x = (w0 - tw) / 2 - 30
+    d.text((x, 470), t, font=FMID, fill=(255, 255, 255), stroke_width=4, stroke_fill=(30, 33, 90))
+    ax = x + tw + 34                                  # an arrow pointing up at the profile
+    d.polygon([(ax, 506), (ax + 22, 476), (ax + 44, 506)], fill=(255, 226, 0)); d.rectangle([ax + 15, 504, ax + 29, 526], fill=(255, 226, 0))
     if s <= 0: return im
     c = card.resize((max(1, int(w0 * s)), max(1, int(h0 * s))), Image.LANCZOS)
-    cx, cy = 502, 830
+    cx, cy = 502, 818
     im.paste(c, (int(cx - c.width / 2), int(cy - c.height / 2)), c)
     return im
 
@@ -76,7 +83,7 @@ def hold_len(i, clips):
 
 def main(clips):
     while True:
-        R = ranges(); need = sum(b - a for a, b in R) + sum(hold_len(i, clips) for i in range(len(meme.BEATS))) + POP
+        R = ranges(); need = sum(b - a for a, b in R) + sum(hold_len(i, clips) for i in range(len(meme.BEATS))) + max(POP, 2.8)
         if need <= TOTAL or not SPARE: break
         DROP.append(SPARE.pop(0)); print("too long, also dropping", DROP[-1])
     R = ranges(); holds = sorted(meme.BEATS, key=lambda b: b["at"])
@@ -108,11 +115,11 @@ def main(clips):
         files.append(out)
     # the ending: hold the Coventry card, Discord pop-up springs in for the last second
     tail = TOTAL - total
-    if tail < POP: raise SystemExit(f"too long by {POP - tail:.2f}s: drop another line")
+    if POP and tail < POP: raise SystemExit(f"too long by {POP - tail:.2f}s: drop another line")
     bgp = f"{WK}/card.jpg"
     run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{R[-1][1] - 0.05:.3f}", "-i", SRC, "-frames:v", "1", bgp])
     bg = Image.open(bgp).convert("RGB"); fd = f"{WK}/pop"; os.makedirs(fd, exist_ok=True)
-    n = int(round(tail * 30)); n_pop = int(POP * 30)
+    n = int(round(tail * 30)); n_pop = int(POP * 30) if POP > 0 else max(1, n - 24)   # the Coventry card reads for 0.8 s first
     for f in range(n):
         k = f - (n - n_pop)                       # frames into the pop-up
         if k < 0: s = 0
@@ -128,7 +135,7 @@ def main(clips):
     run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{WK}/list.txt", "-t", f"{TOTAL:.3f}",
          "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
          "-movflags", "+faststart", DST])
-    print(DST, subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", DST]).decode().strip(), "s; pop-up from", round(TOTAL - POP, 2))
+    print(DST, subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", DST]).decode().strip(), "s; pop-up from", round(TOTAL - (POP or tail), 2))
 
 if __name__ == "__main__":
     main(sys.argv[1:])

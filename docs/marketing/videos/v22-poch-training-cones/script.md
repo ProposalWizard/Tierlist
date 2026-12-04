@@ -74,6 +74,7 @@ The scene is `scene.py` (training ground, cones, bibs, players, coach), the dire
 
 ## Post copy (draft)
 - **Shorts title:** Can Man United beat TRAFFIC CONES? 😭
-- **Caption:** Pochettino set up one drill. Ten cones. No legs. United still lost. Tomorrow it's Coventry, and Coventry have players. Join the Discord: discord.gg/4kvXDZRBnh
+- **Caption:** Pochettino set up one drill. Ten cones. No legs. United still lost. Tomorrow it's Coventry. Discuss the game in our Discord and join the closed beta: link in bio.
 - **Hashtags:** #manutd #coventry #premierleague #football #footballgame
-- **Pinned comment:** Who's to blame: the keeper, Bruno or the cone? 👇 Argue it out in the Knowitball Discord: discord.gg/4kvXDZRBnh
+- **Pinned comment:** Did anyone else notice Casemiro? 👀 Argue it out in #football-talk on our Discord (link in bio).
+- **59 s cut ending (Harry, 4 Dec 2026):** "And Coventry have players" cut; after "Tomorrow, it's Coventry" the card shows 0.8 s, then a Discord pop-up to the end: DISCUSS THE GAME WITH US · + JOIN THE CLOSED BETA · LINK IN BIO.
