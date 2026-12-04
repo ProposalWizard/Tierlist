@@ -263,8 +263,12 @@ const TOON_BODY = `
     float warm = (c.r - c.b) / max(cMx, 1e-4);
     float cloth = 1.0 - smoothstep(0.16, 0.28, warm);
     float zone = step(uKit2.x - 0.03, r.y) * step(r.y, uKit2.x + 0.09) * step(abs(r.x), 0.1) * step(uNeck.z, r.z) * (1.0 - hairM);
-    tnKnot = zone * step(2.2 * c.g, c.r) * step(2.2 * c.b, c.r) * step(0.05, c.r);
-    tnCollar = zone * cloth * smoothstep(0.14, 0.24, cMx) * (1.0 - tnKnot);
+    // the knot is a tie's width (about 5 cm) and sits at the collar, not up the neck: the file's red paint
+    // round the whole neck front was all painted tie, a red band under the chin in every office shot (3D audit,
+    // Dec 2026). Red beside the knot is the shirt's collar; red well up the neck is left to the mask (skin).
+    float tnRed = zone * step(2.2 * c.g, c.r) * step(2.2 * c.b, c.r) * step(0.05, c.r) * step(r.y, uKit2.x + 0.03);
+    tnKnot = tnRed * step(abs(r.x), 0.026);
+    tnCollar = max(zone * cloth * smoothstep(0.14, 0.24, cMx), tnRed) * (1.0 - tnKnot);
     // and the coat's own collar round the back and sides of the neck (dark): coat, not skin
     float zoneW = step(uKit2.x - 0.03, r.y) * step(r.y, uKit2.x + 0.09) * step(abs(r.x), 0.2) * (1.0 - hairM);
     tnCoat = zoneW * cloth * (1.0 - smoothstep(0.14, 0.24, cMx));

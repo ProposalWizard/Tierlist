@@ -722,8 +722,10 @@ export async function createSigningScene(container: HTMLElement, opts: SigningSc
   type Shot = { pos: THREE.Vector3; look: THREE.Vector3; fov: number };
   /** The shots as written. The editor's edits (opts.edit / setEdit) replace SHOTS[k] by a copy; none = these. */
   const BASE_SHOTS: Record<SigningCamShot, Shot> = {
-    talk: { pos: v3(0.22, 1.42, 1.42), look: v3(-0.05, 1.12, -0.6), fov: 44 },
-    reply: { pos: v3(-0.22, 1.42, -1.42), look: v3(0.05, 1.12, 0.6), fov: 44 },
+    // 3D audit fix (Dec 2026): from higher up, so the near chair back stays under the frame (at 1.42 m it filled
+    // the bottom 40% as a black slab); the near head still sits in the corner, over the shoulder
+    talk: { pos: v3(0.24, 1.68, 1.42), look: v3(-0.05, 1.17, -0.6), fov: 44 },
+    reply: { pos: v3(-0.24, 1.68, -1.42), look: v3(0.05, 1.17, 0.6), fov: 44 },
     contract: { pos: v3(0.26, 1.62, 0.98), look: v3(-0.02, DESK.top, 0.12), fov: 40 },
     sign: { pos: v3(0.7, 1.55, -0.45), look: v3(-0.02, 0.95, 0.42), fov: 46 },
     // From behind the manager's side, across the desk: your face to camera,
