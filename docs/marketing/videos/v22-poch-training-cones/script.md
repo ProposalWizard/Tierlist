@@ -1,6 +1,8 @@
 # v22 · Pochettino's training session (Man United vs NOBODY, part 2)
 
 Script v1, 4 Dec 2026. Post: Friday 4 Dec evening, before United v Coventry (Sat 5 Dec, 3 pm, Old Trafford).
+
+Why this video: Harry, 4 Dec 2026, on the Newcastle v Man United troll video: "that last united vs nobody video banged lowkey, crazy viewer retention, make another type of that vid". The low-poly 3D troll format held viewers better than our other videos. No numbers given.
 Same format as the Newcastle troll video (`docs/marketing/videos/matchday-2026-12-02/troll3d/`): low-poly Blender 3D,
 flat narrator (ElevenLabs "Adam", same settings), yellow captions 2–3 words at a time with the spoken word in white,
 no music, no effects. United in red, no badges. Pochettino is a generic figure in a dark tracksuit with "POCHETTINO"
