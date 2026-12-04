@@ -57,6 +57,9 @@ const SHOTS = [
   ["office-reply", "/star-life-dev?area=office&shot=reply", 1],
   ["signing", "/star-life-dev?area=signing&shot=contract", 1],
   ["signing-talk", "/star-life-dev?area=signing&shot=talk", 1],
+  // the 3D audit (docs/plans/3D_AUDIT.md): his face, close, in the shop and the casino
+  ["shop-face", "/star-life-dev?area=shop&place=0,2,0&cam=0,1.6,3.5,0,1.45,2", 2],
+  ["casino-face", "/star-life-dev?area=casino&place=0,2,0&cam=0,1.6,3.5,0,1.45,2", 2],
 ];
 // ── the light page: esbuild bundle + a small file server (public/ for the models and pictures) ──
 let server = null;

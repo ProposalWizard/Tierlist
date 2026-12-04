@@ -1,0 +1,202 @@
+{
+ "crossbar": {
+  "high": {
+   "calls": 38,
+   "triangles": 94836
+  },
+  "low": {
+   "calls": 28,
+   "triangles": 44734
+  }
+ },
+ "crossbar-wide": {
+  "high": {
+   "calls": 37,
+   "triangles": 94060
+  },
+  "low": {
+   "calls": 27,
+   "triangles": 43958
+  }
+ },
+ "farewell": {
+  "high": {
+   "calls": 55,
+   "triangles": 384685
+  },
+  "low": {
+   "calls": 40,
+   "triangles": 149543
+  }
+ },
+ "farewell-wide": {
+  "high": {
+   "calls": 56,
+   "triangles": 384697
+  },
+  "low": {
+   "calls": 41,
+   "triangles": 149555
+  }
+ },
+ "ovation": {
+  "high": {
+   "calls": 58,
+   "triangles": 566122
+  },
+  "low": {
+   "calls": 32,
+   "triangles": 166054
+  }
+ },
+ "ovation-wide": {
+  "high": {
+   "calls": 74,
+   "triangles": 566446
+  },
+  "low": {
+   "calls": 48,
+   "triangles": 166378
+  }
+ },
+ "drills": {
+  "high": {
+   "calls": 48,
+   "triangles": 161190
+  },
+  "low": {
+   "calls": 35,
+   "triangles": 75453
+  }
+ },
+ "drills-wide": {
+  "high": {
+   "calls": 49,
+   "triangles": 160476
+  },
+  "low": {
+   "calls": 37,
+   "triangles": 74601
+  }
+ },
+ "drills-two-touch": {
+  "high": {
+   "calls": 33,
+   "triangles": 103378
+  },
+  "low": {
+   "calls": 23,
+   "triangles": 46983
+  }
+ },
+ "gym": {
+  "high": {
+   "calls": 19,
+   "triangles": 84872
+  },
+  "low": {
+   "calls": 15,
+   "triangles": 48535
+  }
+ },
+ "compound": {
+  "high": {
+   "calls": 45,
+   "triangles": 68754
+  },
+  "low": {
+   "calls": 37,
+   "triangles": 32684
+  }
+ },
+ "shop": {
+  "high": {
+   "calls": 89,
+   "triangles": 96937
+  },
+  "low": {
+   "calls": 89,
+   "triangles": 76892
+  }
+ },
+ "shop-wide": {
+  "high": {
+   "calls": 86,
+   "triangles": 133359
+  },
+  "low": {
+   "calls": 86,
+   "triangles": 113314
+  }
+ },
+ "casino": {
+  "high": {
+   "calls": 73,
+   "triangles": 124172
+  },
+  "low": {
+   "calls": 63,
+   "triangles": 51882
+  }
+ },
+ "casino-wide": {
+  "high": {
+   "calls": 84,
+   "triangles": 125358
+  },
+  "low": {
+   "calls": 72,
+   "triangles": 38588
+  }
+ },
+ "casino-long": {
+  "high": {
+   "calls": 72,
+   "triangles": 124170
+  },
+  "low": {
+   "calls": 62,
+   "triangles": 51880
+  }
+ },
+ "office": {
+  "high": {
+   "calls": 66,
+   "triangles": 58776
+  },
+  "low": {
+   "calls": 64,
+   "triangles": 29952
+  }
+ },
+ "office-reply": {
+  "high": {
+   "calls": 63,
+   "triangles": 58636
+  },
+  "low": {
+   "calls": 61,
+   "triangles": 29812
+  }
+ },
+ "signing": {
+  "high": {
+   "calls": 45,
+   "triangles": 58332
+  },
+  "low": {
+   "calls": 43,
+   "triangles": 29508
+  }
+ },
+ "signing-talk": {
+  "high": {
+   "calls": 54,
+   "triangles": 58382
+  },
+  "low": {
+   "calls": 52,
+   "triangles": 29558
+  }
+ }
+}
