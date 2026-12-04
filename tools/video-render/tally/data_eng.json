@@ -1,0 +1,156 @@
+{
+ "title": "MOST PREMIER LEAGUE CLUB TROPHIES",
+ "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c08-english-trophies-assets/trophies",
+ "clubs": [
+  {
+   "code": "MUN",
+   "name": "Manchester United",
+   "color": "#da291c",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c08-english-trophies-assets/badges/manchesterunited.png"
+  },
+  {
+   "code": "LIV",
+   "name": "Liverpool",
+   "color": "#8a1c2b",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c08-english-trophies-assets/badges/liverpool.png"
+  },
+  {
+   "code": "ARS",
+   "name": "Arsenal",
+   "color": "#ff5a3c",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c08-english-trophies-assets/badges/arsenal.png"
+  },
+  {
+   "code": "MCI",
+   "name": "Manchester City",
+   "color": "#5aa9e6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c08-english-trophies-assets/badges/manchestercity.png"
+  },
+  {
+   "code": "CHE",
+   "name": "Chelsea",
+   "color": "#1c3d9a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c08-english-trophies-assets/badges/chelsea.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "LEAGUE\nTITLES",
+   "img": "pl",
+   "counts": {
+    "MUN": 20,
+    "LIV": 20,
+    "ARS": 14,
+    "MCI": 10,
+    "CHE": 6
+   }
+  },
+  {
+   "name": "FA CUP",
+   "img": "facup",
+   "counts": {
+    "MUN": 13,
+    "LIV": 8,
+    "ARS": 14,
+    "MCI": 8,
+    "CHE": 8
+   }
+  },
+  {
+   "name": "LEAGUE CUP",
+   "img": "leaguecup",
+   "counts": {
+    "MUN": 6,
+    "LIV": 10,
+    "ARS": 2,
+    "MCI": 9,
+    "CHE": 5
+   }
+  },
+  {
+   "name": "COMMUNITY\nSHIELD",
+   "img": "shield",
+   "counts": {
+    "MUN": 21,
+    "LIV": 16,
+    "ARS": 18,
+    "MCI": 7,
+    "CHE": 4
+   }
+  },
+  {
+   "name": "CHAMPIONS\nLEAGUE",
+   "img": "cl",
+   "counts": {
+    "MUN": 3,
+    "LIV": 6,
+    "MCI": 1,
+    "CHE": 2
+   }
+  },
+  {
+   "name": "UEFA CUP /\nEUROPA LEAGUE",
+   "img": "uefa_cup",
+   "counts": {
+    "MUN": 1,
+    "LIV": 3,
+    "CHE": 2
+   }
+  },
+  {
+   "name": "CONFERENCE\nLEAGUE",
+   "img": "conf",
+   "counts": {
+    "CHE": 1
+   }
+  },
+  {
+   "name": "CUP WINNERS'\nCUP",
+   "img": "cwc2",
+   "counts": {
+    "MUN": 1,
+    "ARS": 1,
+    "MCI": 1,
+    "CHE": 2
+   }
+  },
+  {
+   "name": "UEFA\nSUPER CUP",
+   "img": "uefa_sc",
+   "counts": {
+    "MUN": 1,
+    "LIV": 4,
+    "MCI": 1,
+    "CHE": 2
+   }
+  },
+  {
+   "name": "FIFA CLUB\nWORLD CUP",
+   "img": "cwc",
+   "counts": {
+    "MUN": 1,
+    "LIV": 1,
+    "MCI": 1,
+    "CHE": 2
+   }
+  },
+  {
+   "name": "INTERCONTINENTAL\nCUP",
+   "img": "interc",
+   "counts": {
+    "MUN": 1
+   }
+  },
+  {
+   "name": "INTER-CITIES\nFAIRS CUP",
+   "img": "fairs",
+   "counts": {
+    "ARS": 1
+   }
+  }
+ ],
+ "step": 3.4,
+ "intro": 1.0,
+ "outro": 3.5,
+ "source": "Trophy counts: Wikipedia honours tables (shared Community Shields counted)."
+}
