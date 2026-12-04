@@ -9,14 +9,16 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import compose as C, meme
 SRC = f"{C.OUTDIR}/{C.NAME}.mp4"; DST = f"{C.OUTDIR}/{C.NAME}-59s.mp4"
 WK = C.WORKROOT + "/cut59"; os.makedirs(WK, exist_ok=True)
-TOTAL = 59.0; POP = 1.0
+TOTAL = 59.0; POP = float(os.environ.get("POP", "2.0"))   # Harry: "hold the discord a bit longer"
+SPEED = float(os.environ.get("SPEED", "1.25"))   # quote clips sped up (pitch rises with it, meme style)
 TL = {l["id"]: l for l in json.load(open(f"{C.OUTDIR}/vo/timing.json"))}
 P = 0.08   # cut just before a line starts
 DROP = ["writes", "again", ("apart", "perfect")]   # "Pochettino writes something down", "Then beats him again", the cones-wider bit
+SPARE = ["react", "asked"]   # dropped in this order only if the clips push it past 59 s
 
 def ranges():
     ids = [l for l in TL]; out = []; t = 0.0
-    for d in DROP:
+    for d in sorted(DROP, key=lambda d: ids.index(d if isinstance(d, str) else d[0])):
         a, b = (d, d) if isinstance(d, str) else d
         nxt = ids[ids.index(b) + 1]
         out.append((t, TL[a]["s"] - P)); t = TL[nxt]["s"] - P
@@ -44,7 +46,16 @@ def popup(bg, s):
 
 def run(cmd): subprocess.run(cmd, check=True)
 
+def hold_len(i, clips):
+    if i < len(clips) and clips[i]:
+        return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clips[i]])) / SPEED + 0.25
+    return 1.6
+
 def main(clips):
+    while True:
+        R = ranges(); need = sum(b - a for a, b in R) + sum(hold_len(i, clips) for i in range(len(meme.BEATS))) + POP
+        if need <= TOTAL or not SPARE: break
+        DROP.append(SPARE.pop(0)); print("too long, also dropping", DROP[-1])
     R = ranges(); holds = sorted(meme.BEATS, key=lambda b: b["at"])
     segs = []   # ("cut", a, b) | ("hold", i)
     for a, b in R:
@@ -63,8 +74,8 @@ def main(clips):
             b = holds[s[1]]; png = f"{WK}/hold{s[1]}.jpg"; meme.hold_frame(b, png)
             clip = clips[s[1]] if s[1] < len(clips) else None
             if clip:
-                hd = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip])) + 0.25
-                audio = ["-i", clip, "-filter_complex", f"[1:a]loudnorm=I=-15:TP=-1.5,apad,atrim=0:{hd:.3f}[a]", "-map", "0:v", "-map", "[a]"]
+                hd = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip])) / SPEED + 0.25
+                audio = ["-i", clip, "-filter_complex", f"[1:a]aresample=44100,asetrate={44100 * SPEED:.0f},aresample=44100,loudnorm=I=-15:TP=-1.5,apad,atrim=0:{hd:.3f}[a]", "-map", "0:v", "-map", "[a]"]
             else:
                 hd = 1.6; audio = ["-f", "lavfi", "-t", f"{hd}", "-i", "anullsrc=r=44100:cl=stereo", "-map", "0:v", "-map", "1:a"]
             run(["ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-t", f"{hd:.3f}", "-i", png, *audio,

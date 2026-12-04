@@ -23,7 +23,8 @@ BEATS = [
 def hold_frame(b, path):
     tl, meta = C.load("main")
     f = int(round(b["frame"] * C.FPS)); f -= f % 2
-    im = Image.open(f"{C.WORKROOT}/frames/f{f:05d}.jpg").convert("RGB").resize((C.W, C.H), Image.LANCZOS)
+    fd = f"{C.WORKROOT}/frames30" if os.path.exists(f"{C.WORKROOT}/frames30/f{f:05d}.jpg") else f"{C.WORKROOT}/frames"
+    im = Image.open(f"{fd}/f{f:05d}.jpg").convert("RGB").resize((C.W, C.H), Image.LANCZOS)
     im = im.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
     d = ImageDraw.Draw(im, "RGBA")
     txt, clock = C.bug_state(b["frame"], tl, meta, "main"); C.draw_bug(d, txt, clock)

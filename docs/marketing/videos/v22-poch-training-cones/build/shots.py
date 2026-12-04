@@ -444,6 +444,9 @@ def main():
         lid, t0, fn, t1 = sh
         R = fn(T - t0, t1 - t0, T)
         A = R["A"]; b = R.get("ball"); c = R["cam"]
+        # every shot drifts in a little (6% of the way to what it looks at): no locked-off camera reads as a freeze
+        u = ease((T - t0) / max(t1 - t0, 0.01)) * 0.06
+        c = (V3(c[0], c[1], u), c[1], c[2])
         for pid, a in actors.items():
             st = A.get(pid); r = a["root"]
             if st is None:
