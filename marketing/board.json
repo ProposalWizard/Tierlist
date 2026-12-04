@@ -551,5 +551,22 @@
     "log": [
       "2026-12-02 Made: Harry's hook, drawn empty chair + SACKED stamp, everything inside the new safe box (FACT-KIB-019), 9 real-object sound effects each on a picture event (≤25 ms, listen-checked), music 06-defeat steady and low, -14.1 LUFS; every 5th frame checked."
     ]
+  },
+  {
+    "id": "v22-poch-training-cones",
+    "title": "v22 · Pochettino's training session (Man United vs NOBODY, part 2)",
+    "stage": "script",
+    "owner": "Claude",
+    "updated": "2026-12-04T12:00:00Z",
+    "postOn": "2026-12-04",
+    "line": "Same low-poly 3D troll format as Man United vs NOBODY: Pochettino sets up one drill against traffic cones, and United lose to the cones. Ends on 'Tomorrow it's Coventry'.",
+    "script": "docs/marketing/videos/v22-poch-training-cones/script.md",
+    "cover": null,
+    "video": null,
+    "seconds": null,
+    "links": [],
+    "log": [
+      "2026-12-04 Idea picked by Harry (Pochettino's training session) after the Newcastle troll video 'banged, crazy viewer retention'. Script v1 started."
+    ]
   }
 ]
