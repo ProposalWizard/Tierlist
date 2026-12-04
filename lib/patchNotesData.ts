@@ -26,6 +26,185 @@ import type { PatchNote } from "./patchNotes";
 
 /** Newest first — the order the archive shows them in. */
 export const BUILT_IN_PATCH_NOTES: PatchNote[] = [
+  {
+    "version": "0.148",
+    "title": "Leo's patch notes: Weekly round-ups",
+    "author": "Leo",
+    "publishedAt": "2026-10-23T16:40:00Z",
+    "updatedAt": "2026-12-04T17:50:00Z",
+    "artifactUrl": null,
+    "updateNote": "Week 7 (27 Nov to 4 Dec) added.",
+    "summary": "One note for the weekly round-ups, a new round each Friday, newest first. Week 7 (27 Nov to 4 Dec): 4 PRs (#846 to #849) and 303 commits. Harry's notes 0.149 (the 60-day launch plan), 0.150 (3D that stays on, phone apps, loading screens) and 0.151 (the gym in your career, one set of saves). The closed beta is built: a launch switch, a queue, one-use codes and Discord links. The career gets the drive to training (off by default), the gym, 60 more stories and the Story Book. Fans FC v1 is in, but its migration has not been run. Mikey's Marketing Library, Post page and Results. Mini Soccer Star is on a test page only.",
+    "stats": [
+      {
+        "value": "7",
+        "label": "weeks in this one note"
+      },
+      {
+        "value": "4",
+        "label": "PRs merged this week (#846 to #849)"
+      },
+      {
+        "value": "303",
+        "label": "commits on main this week"
+      },
+      {
+        "value": "60",
+        "label": "stories added (story batch 2)"
+      }
+    ],
+    "sections": [
+      {
+        "kind": "added",
+        "title": "Check these",
+        "items": [
+          {
+            "title": "Harry's notes (v0.149, v0.150, v0.151)",
+            "detail": "The 60-day launch plan; 3D that stays on after the phone; apps inside the 3D phone; loading screens; the gym from Training; one set of saves on phone and computer."
+          },
+          {
+            "title": "The beta page",
+            "detail": "Open /beta: join the queue, join the Discord, and read how codes work."
+          },
+          {
+            "title": "Drive to training",
+            "detail": "The setting is off by default. Turn it on, then go from the garden gate to the drive, the compound and the gym. Events on the road: a fan, a speed camera, a race, a breakdown."
+          },
+          {
+            "title": "Caps and sunglasses",
+            "detail": "In the Style shop, worn on your player."
+          },
+          {
+            "title": "New app icon",
+            "detail": "The trophy, with new file names so phones can't keep the old icon."
+          }
+        ]
+      },
+      {
+        "kind": "added",
+        "title": "Launch and beta (from the commit list)",
+        "items": [
+          {
+            "title": "Closed beta, steps 1 to 5",
+            "detail": "Launch switch (live, coming soon, closed beta, open beta), a queue by account in waves, one-use invite codes, Discord /link and /code with roles, and automatic Discord posts."
+          },
+          {
+            "title": "Fans FC v1",
+            "detail": "The /fans-fc page, /admin/fans-fc, /join-squad and a home tile. Admins get a Play button while the game is closed."
+          }
+        ]
+      },
+      {
+        "kind": "added",
+        "title": "Career and 3D (Harry, from the commit list)",
+        "items": [
+          {
+            "title": "Gym",
+            "detail": "The gym room with three mini-games and a Strength/Cardio/Focus model, now in the real career from Training."
+          },
+          {
+            "title": "Stories",
+            "detail": "Story batch 2 (60 stories: kit men, academy, injuries, the armband, family, money, the press); 30 of the first 60 made deeper; story games D5 to D10 in full screen; the Story Book page with real screenshots."
+          },
+          {
+            "title": "Food hall and unlock pacing",
+            "detail": "A Lunch card on Training. Slower unlocks, facilities gates, one of each item, and training that takes years (Harry's answers)."
+          },
+          {
+            "title": "World",
+            "detail": "Real English streets from OpenStreetMap along the drive, the world map runtime, and the transition clips with the car's true paint."
+          },
+          {
+            "title": "Test career for admins",
+            "detail": "Everything unlocked, its own save slot, never online."
+          },
+          {
+            "title": "Speed and uploads",
+            "detail": "Android 3D capped on S20-class phones; a speed recorder sends samples from team phones; uploads up to 4.9 GB."
+          }
+        ]
+      },
+      {
+        "kind": "added",
+        "title": "Marketing (Mikey)",
+        "items": [
+          {
+            "title": "Marketing Library, guided Publish, Results, Post page (#848, #849)",
+            "detail": "Covers, tabs and a Results view in Admin → Marketing."
+          },
+          {
+            "title": "Videos",
+            "detail": "v17 Messi at Barça v the whole Premier League, and its v17b remake; v18 'what should we add' is in making. Every video now pushes to the Discord (RUL-KIB-009)."
+          }
+        ]
+      },
+      {
+        "kind": "changed",
+        "title": "Test pages only (not in the game)",
+        "items": [
+          {
+            "title": "Mini Soccer Star (/star-mss-dev)",
+            "detail": "13 commits on its look: shot and goal cameras, kick feel, ball arc and bend, celebrations, coach hints, rain and snow. Concept images for its menus are mock-ups, not built."
+          }
+        ]
+      },
+      {
+        "kind": "known",
+        "title": "Still open (from this week's commits, not rechecked today)",
+        "items": [
+          {
+            "title": "Fans FC migration",
+            "detail": "Marked PENDING in its commit: it must be run before Fans FC works live."
+          },
+          {
+            "title": "Drive to training",
+            "detail": "Off by default until someone switches it on for everyone."
+          },
+          {
+            "title": "From last week",
+            "detail": "The Chemistry board SQL and Mikey's yes for Rankings."
+          }
+        ]
+      }
+    ],
+    "updates": [
+      {
+        "at": "2026-10-23T16:40:00Z",
+        "where": "Week 1, 16 to 23 Oct (was 0.127, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-10-30T17:50:00Z",
+        "where": "Week 2, 23 to 30 Oct (was 0.128, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-06T17:50:00Z",
+        "where": "Week 3, 30 Oct to 6 Nov (was 0.141, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-13T17:50:00Z",
+        "where": "Week 4, 6 to 13 Nov (was 0.142, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-20T17:50:00Z",
+        "where": "Week 5, 13 to 20 Nov (was 0.143, never merged)",
+        "note": "One page for the week, for Harry"
+      },
+      {
+        "at": "2026-11-27T17:50:00Z",
+        "where": "Week 6 round + page",
+        "note": "Week 6 (20 to 27 Nov) added. One note for the weekly round-ups from now on (RUL-TEAM-034); weeks 1 to 5 folded in."
+      },
+      {
+        "at": "2026-12-04T17:50:00Z",
+        "where": "Week 7 round + page",
+        "note": "Week 7 (27 Nov to 4 Dec) added."
+      }
+    ]
+  },
     {
       "version": "0.151",
       "title": "Harry's patch notes: the gym in your career, one set of saves, a lighter walk",
