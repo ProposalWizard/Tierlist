@@ -40,7 +40,7 @@ window.draw=tt=>{bg();
  const n=D.steps.length,s=tt<T0?-1:Math.min(n-1,Math.floor((tt-T0)/STEP)),u=s<0?0:tt-T0-s*STEP,fin=tt>=T0+n*STEP;
  const prevOrd=s<0?ORD[0]:ORD[s],newOrd=fin?ORD[n]:ORD[s<0?0:s+1],mv=fin?1:eio((u-2.55)/.65);
  const posOf=code=>{const a=prevOrd.indexOf(code),b=newOrd.indexOf(code),m=fin?1:eio((u-2.55-.085*b)/.55);return a+(b-a)*m};
- const live=!fin&&s>=0,st=live?D.steps[s]:null,colX=live?(u<.9?lerp(930,690,ez(u/.9)):690):0;
+ const live=!fin&&s>=0,st=live?D.steps[s]:null,slide=live?(1-ez(u/.9))*420:0,HX=830+slide,TX=912+slide; // the title and the trophies enter from the right and stop well clear of every badge
  // for every club: when each of its trophies reaches it, so the number and the chomp follow the trophies
  const info={};D.clubs.forEach(k=>{const cnt=live?(st.counts[k.code]||0):0,stag=eatStag(Math.max(1,cnt)),arr=[];for(let j=0;j<cnt;j++)arr.push(EAT0+j*stag+FLIGHT);
   const eaten=arr.filter(a=>a<=u).length;let pulse=0;arr.forEach(a=>{if(u>=a)pulse+=Math.exp(-(u-a)*10)});info[k.code]={cnt,stag,arr,eaten,pulse:Math.min(1,pulse)}});
@@ -48,9 +48,8 @@ window.draw=tt=>{bg();
  const rowY=code=>ROW0+posOf(code)*PITCH,tileCx=code=>{const bw=barW(numOf(code));return X0+bw-(bw>0?26:0)+TILEW/2};
  // the competition's line and title, and its trophies standing to the right of the club, behind everything
  if(live){const al=ez(u/.2)*(1-cl((u-2.45)/.4));
-  g.save();g.globalAlpha=al;g.strokeStyle="#fff";g.lineWidth=7;g.beginPath();g.moveTo(colX,LINE0);g.lineTo(colX,LINE1);g.stroke();g.restore();
-  st.name.split("\n").forEach((ln,i)=>t(ln,colX,246+i*50,48,"#fff",{a:"center",w:800,al,shadow:10,maxW:420}));
-  const im=TI[st.img];if(im)D.clubs.forEach(k=>{const f=info[k.code];if(f.cnt<=0)return;const y0=rowY(k.code)+RH/2,L=layout(im,f.cnt,colX+80,y0,400,RH+34),tcx=tileCx(k.code);
+  st.name.split("\n").forEach((ln,i)=>t(ln,HX,250+i*62,60,"#fff",{a:"center",w:900,al,shadow:16,maxW:440}));
+  const im=TI[st.img];if(im)D.clubs.forEach(k=>{const f=info[k.code];if(f.cnt<=0)return;const y0=rowY(k.code)+RH/2,L=layout(im,f.cnt,TX,y0,330,RH+34),tcx=tileCx(k.code);
    for(let j=L.items.length-1;j>=0;j--){const it=L.items[j],ts=EAT0+j*f.stag,p=cl((u-ts)/FLIGHT);if(p>=1)continue;const e=Math.pow(p,1.8),x=lerp(it.x,tcx,e),y=lerp(it.y,y0,e),sc=lerp(1,.22,e),rot=e*1.1*(j%2?1:-1),a2=al*(1-Math.max(0,(e-.7)/.3)*.5);
     g.save();g.globalAlpha=a2;g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.drawImage(im,-L.iw/2,-L.ih/2,L.iw,L.ih);g.restore()}})}
  D.clubs.forEach(k=>row(k,rowY(k.code),numOf(k.code),live?info[k.code].pulse:0));
