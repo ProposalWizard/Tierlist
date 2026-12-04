@@ -25,6 +25,7 @@
 import { boxGeometryM, metresUV, type HouseMaterials } from "../houseLook/materials";
 import { poolCanvas, neonCanvas } from "../shop3d/textures";
 import { ROOM, ROUL, BJ, BAR, SCREEN } from "./plan";
+import { layCarpetTrim } from "./carpet";
 
 export type Box = [number, number, number, number];
 export type Circle = [number, number, number];
@@ -35,6 +36,8 @@ export interface DressingParts {
   goldM: any;
   darkWoodM: any;
   blackM: any;
+  /** The carpet (its pile bump map is shared by the border bands and runners). */
+  floorM?: any;
 }
 export interface CasinoDressing {
   /** Things you can't walk through, added to the room's own. */
@@ -149,6 +152,58 @@ function mirrorCanvas(): HTMLCanvasElement {
   return c;
 }
 
+/**
+ * THE ROOM THE MIRRORS SHOW (round 6, 4 Dec 2026: the antique mirrors "read as grey boards"). A real-time
+ * reflection is too dear on a phone, so the mirror glass reflects this painted casino instead: an equirect
+ * picture (512 x 256; top = up) of the room as a blur. Warm coffered ceiling with chandeliers, the red damask
+ * walls with gold pilasters, felt-green and slot-screen glows, a dark red carpet. three.js turns it into a
+ * reflection map once, at build: every tier, no cost per frame. Turning round a pillar, each face shows a
+ * different part of it, and it slides as you walk: it reads as glass, not paint.
+ */
+function reflectCanvas(): HTMLCanvasElement {
+  const W = 512, H = 256, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d")!;
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#2a1a10"); sky.addColorStop(0.3, "#4a2c18"); sky.addColorStop(0.44, "#6e2a26"); sky.addColorStop(0.56, "#5a1a20"); sky.addColorStop(0.62, "#3a0e14"); sky.addColorStop(1, "#1e070b");
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  let s = 5;
+  const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const blob = (x: number, y: number, rad: number, col: string) => {
+    for (const dx of [-W, 0, W]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, rad); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x + dx - rad, y - rad, rad * 2, rad * 2); }
+  };
+  // coffer beams: darker bands across the ceiling
+  for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(15,8,4,0.45)"; g.fillRect(0, 12 + k * 14, W, 4); }
+  // gold pilasters and the dado rail round the walls
+  for (let x = 20; x < W; x += 64) { g.fillStyle = "rgba(210,165,80,0.55)"; g.fillRect(x, 104, 5, 46); }
+  g.fillStyle = "rgba(220,175,90,0.6)"; g.fillRect(0, 140, W, 3);
+  // felt, slot screens, the racing screen: coloured glows at eye height
+  for (const [x, col, rad] of [[80, "rgba(60,190,120,0.55)", 34], [300, "rgba(60,190,120,0.5)", 30], [200, "rgba(120,240,170,0.6)", 40], [420, "rgba(255,80,210,0.5)", 22], [470, "rgba(80,210,255,0.5)", 22], [150, "rgba(255,190,90,0.5)", 26]] as [number, string, number][]) blob(x, 128 + (r() - 0.5) * 10, rad, col);
+  // chandeliers: bright warm cores in the ceiling, with a soft halo
+  for (let k = 0; k < 6; k++) { const x = 40 + k * 86 + r() * 20, y = 46 + r() * 26; blob(x, y, 38, "rgba(255,200,120,0.55)"); blob(x, y, 12, "rgba(255,246,220,1)"); }
+  // warm light pools on the carpet
+  for (let k = 0; k < 4; k++) blob(60 + k * 128, 200, 46, "rgba(150,40,30,0.5)");
+  return c;
+}
+/** Foxing on the old glass (multiplies the reflection): near white, darker spots towards the edges. */
+function foxingCanvas(): HTMLCanvasElement {
+  const c = document.createElement("canvas"); c.width = 128; c.height = 384;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 128, 384);
+  let s = 7;
+  const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  for (let i = 0; i < 70; i++) {
+    const edge = r() < 0.75;
+    const x = edge ? (r() < 0.5 ? r() * 20 : 128 - r() * 20) : r() * 128, y = r() * 384, rad = 2 + r() * 8;
+    const rg = g.createRadialGradient(x, y, 0, x, y, rad);
+    rg.addColorStop(0, `rgba(90,72,50,${0.3 + r() * 0.3})`); rg.addColorStop(1, "rgba(90,72,50,0)");
+    g.fillStyle = rg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  const vg = g.createLinearGradient(0, 0, 128, 0);
+  vg.addColorStop(0, "rgba(60,45,30,0.4)"); vg.addColorStop(0.12, "rgba(60,45,30,0)"); vg.addColorStop(0.88, "rgba(60,45,30,0)"); vg.addColorStop(1, "rgba(60,45,30,0.4)");
+  g.fillStyle = vg; g.fillRect(0, 0, 128, 384);
+  return c;
+}
+
 /** The back office seen through the cage's bars, 2.3 x 1.2 m: warm wall, wooden shelves of chip racks, cash bags, a clock. */
 function cageBackCanvas(): HTMLCanvasElement {
   const c = document.createElement("canvas"); c.width = 512; c.height = 256;
@@ -192,10 +247,13 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
   };
   const boxM = (w: number, h: number, d: number, m: any, x: number, y: number, z: number, ry = 0) => put(boxGeometryM(T, w, h, d), m, x, y, z, ry);
   const brass = goldM;
-  // antique mirror glass: a plain mirror only shows the dark room back (it read as a brown board in the first
-  // after-still), so it is silvered glass with foxing and a faint lit sheen of its own
-  const mirrorT = tex(mirrorCanvas());
-  const mirrorM = new T.MeshStandardMaterial({ map: mirrorT, color: "#e9e1d2", metalness: 0.75, roughness: 0.16, envMapIntensity: 1.3, emissive: "#ffffff", emissiveMap: mirrorT, emissiveIntensity: 0.16 });
+  // antique mirror glass. Round 5 lit a painted silver sheen (it read as grey boards: r5 stills). Now it is smoked
+  // bronze glass that REFLECTS a painted casino (reflectCanvas: a fake reflection map, no real-time reflection on
+  // any tier), with the old glass's foxing over it
+  const reflT = tex(reflectCanvas());
+  reflT.mapping = T.EquirectangularReflectionMapping;
+  const mirrorM = new T.MeshStandardMaterial({ map: tex(foxingCanvas()), color: "#c9b79a", metalness: 1, roughness: 0.05, envMap: reflT, envMapIntensity: 1.5 });
+  void mirrorCanvas;
   const darkMarble = mats.marble({ colour: "#16241f", vein: "#c9a45a" });
   const creamMarble = mats.marble({ colour: "#ece3d3", vein: "#9b8a74" });
   const panelling = mats.panelling();
@@ -233,7 +291,18 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
   }
 
   // ── slot banks either side of the doors (facing in, -z) ──
-  const bodyMs = ["#5b0f2a", "#1c1440", "#3a1a08"].map((c) => new T.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 0.45 }));
+  // the three body colours in one tiny picture (one material, one draw for every cabinet; round 6): each box's
+  // UVs sit on its swatch
+  const BODY_COLOURS = ["#5b0f2a", "#1c1440", "#3a1a08"];
+  const swatches = document.createElement("canvas"); swatches.width = BODY_COLOURS.length; swatches.height = 1;
+  { const sg = swatches.getContext("2d")!; BODY_COLOURS.forEach((c, k) => { sg.fillStyle = c; sg.fillRect(k, 0, 1, 1); }); }
+  const swatchT = tex(swatches); swatchT.magFilter = swatchT.minFilter = T.NearestFilter; swatchT.generateMipmaps = false;
+  const bodyM = new T.MeshStandardMaterial({ map: swatchT, roughness: 0.32, metalness: 0.45 });
+  const bodyBox = (w: number, h: number, d: number, k: number) => {
+    const g = new T.BoxGeometry(w, h, d), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (k + 0.5) / BODY_COLOURS.length, 0.5);
+    return g;
+  };
   const screensT = tex(screensAtlas()), toppersT = tex(toppersAtlas());
   const screenM = new T.MeshBasicMaterial({ map: screensT, color: new T.Color(1.15, 1.15, 1.15), toneMapped: false });
   const topperM = new T.MeshBasicMaterial({ map: toppersT, color: new T.Color(1.2, 1.2, 1.2), toneMapped: false });
@@ -247,12 +316,12 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
   let mk = 0;
   for (const side of [-1, 1]) {
     for (const ax of FRONT_SLOTS_X) {
-      const x = side * ax, z = FRONT_SLOTS_Z, body = bodyMs[mk % bodyMs.length];
+      const x = side * ax, z = FRONT_SLOTS_Z, bk = mk % BODY_COLOURS.length;
       // each piece goes straight into the scene (freezeStatic joins pieces that share a parent and a material):
       // the machine faces -z, so its local (lx, ly, lz) is the world's (x - lx, ly, z - lz), turned half round
       const add = (geo: any, m: any, lx: number, ly: number, lz: number, rx = 0) => put(geo, m, x - lx, ly, z - lz, Math.PI, rx);
-      add(new T.BoxGeometry(0.9, 1.0, 0.7), body, 0, 0.5, 0);
-      add(new T.BoxGeometry(0.9, 0.95, 0.46), body, 0, 1.475, -0.12);
+      add(bodyBox(0.9, 1.0, 0.7, bk), bodyM, 0, 0.5, 0);
+      add(bodyBox(0.9, 0.95, 0.46, bk), bodyM, 0, 1.475, -0.12);
       add(new T.BoxGeometry(0.94, 0.05, 0.74), brass, 0, 1.025, 0);
       add(atlasPlane(0.72, 0.5, mk % 4, 4), screenM, 0, 1.5, 0.112);
       for (const y of [1.22, 1.78]) add(new T.BoxGeometry(0.8, 0.04, 0.04), brass, 0, y, 0.12);
@@ -277,9 +346,16 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
   pool("#ff4fd8", 0.1 * lowK, 3.6, 1.7, -4.4, 0.014, FRONT_SLOTS_Z - 0.9);
   pool("#4fd6ff", 0.1 * lowK, 3.6, 1.7, 4.4, 0.014, FRONT_SLOTS_Z - 0.9);
   boxes.push([-5.9, -2.9, FRONT_SLOTS_Z - 0.45, ROOM.z], [2.9, 5.9, FRONT_SLOTS_Z - 0.45, ROOM.z]);
+  // the three neon signs share one picture (a row each) and one material: one draw (round 6; was three)
+  const NEON_ROWS = 3, neonAtlas = document.createElement("canvas");
+  neonAtlas.width = 1024; neonAtlas.height = 192 * NEON_ROWS;
+  const neonM = new T.MeshBasicMaterial({ map: tex(neonAtlas), transparent: true, depthWrite: false, toneMapped: false, fog: false });
+  let neonRow = 0;
   const neon = (text: string, ink: string, w: number, x: number, y: number, z: number, ry: number) => {
-    const cv = neonCanvas(text, ink);
-    return put(new T.PlaneGeometry(w, (w * cv.height) / cv.width), new T.MeshBasicMaterial({ map: tex(cv), transparent: true, depthWrite: false, toneMapped: false, fog: false }), x, y, z, ry);
+    const cv = neonCanvas(text, ink), k = neonRow++;
+    neonAtlas.getContext("2d")!.drawImage(cv, 0, k * 192, 1024, 192);
+    neonM.map.needsUpdate = true;
+    return put(atlasPlane(w, (w * cv.height) / cv.width, k, NEON_ROWS), neonM, x, y, z, ry);
   };
   neon("JACKPOT ALLEY", "#ff4fd8", 2.6, -4.4, 2.9, ROOM.z - 0.08, Math.PI);
   neon("LUCKY SEVENS", "#4fd6ff", 2.6, 4.4, 2.9, ROOM.z - 0.08, Math.PI);
@@ -313,6 +389,9 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
     pool("#ffc98a", 0.14 * lowK, 2.0, len + 0.6, x0 - 0.9, 0.014, zc);
     boxes.push([x0 - 0.1, ROOM.x, z0 - 0.05, z1 + 0.05]);
   }
+
+  // ── the carpet's border bands round the table rugs and the runners along the walkways (./carpet.ts) ──
+  pieces += layCarpetTrim(T, scene, p.floorM?.normalMap ?? null, tex).length;
 
   // ── velvet ropes on brass posts ──
   {

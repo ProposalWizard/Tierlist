@@ -71,6 +71,7 @@ import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode
 import { casinoRoomLook } from "./roomLook";
 import { dressCasinoH, type CasinoH } from "./hRoom";
 import { dressCasinoRich } from "./dressing";
+import { carpetFloorGeometry } from "./carpet";
 import { clampBoom, type V3 } from "./camera";
 import { withMeshopt } from "../three3d/meshopt";
 import { addClips, ClipPlayer, loadAnims3d, withMocapOwn } from "../three3d/footballAnims";
@@ -329,10 +330,9 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // ── The room ──
   // New: the house's patterned casino carpet, damask paper and panelling, all in metres (./dressing.ts says why)
   const floorM = mats ? mats.casinoCarpet({ colour: "#d2c4be" }) : mat("#ffffff", { map: canvasTex(carpetCanvas(), [ROOM.x / 0.7, ROOM.z / 0.7]), roughness: 0.95 });
-  const floorG = new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2);
-  if (mats) metresUV(floorG, ROOM.x * 2, ROOM.z * 2);
-  const floor = add(floorG, floorM, 0, 0, 0, scene, -Math.PI / 2);
-  void floor;
+  // New: the carpet laid in pieces, each its own turn of the pattern, the seams under bands and runners (./carpet.ts)
+  const floor = mats ? add(carpetFloorGeometry(THREE), floorM, 0, 0, 0, scene) : add(new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2), floorM, 0, 0, 0, scene, -Math.PI / 2);
+  floor.userData.flat = true; // lies flat: takes shadows, casts none
   const panelMs: any[] = [];
   const ceilG = new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2);
   if (mats) metresUV(ceilG, ROOM.x * 2, ROOM.z * 2);
@@ -858,7 +858,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
     // the pillars, slot banks, cashier cage, ropes, bar front, light pools and felt wear (./dressing.ts)
     if (mats) {
       try {
-        const dr = dressCasinoRich(THREE, scene, { tier, mats, goldM, darkWoodM, blackM });
+        const dr = dressCasinoRich(THREE, scene, { tier, mats, goldM, darkWoodM, blackM, floorM });
         boxes.push(...dr.boxes); circles.push(...dr.circles);
         grid = null; // the tap-walk's grid is built from the boxes: build it again with the new ones
       } catch (e) { console.error("casino dressing", e); }
@@ -870,7 +870,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
         let lamp = false;
         for (let q = o; q && !lamp; q = q.parent) if (q.userData?.noShadow) lamp = true;
         o.receiveShadow = !lamp;
-        o.castShadow = !lamp && o.geometry?.type !== "PlaneGeometry" && o.position.y < ROOM.h - 0.3;
+        o.castShadow = !lamp && o.geometry?.type !== "PlaneGeometry" && !o.userData.flat && o.position.y < ROOM.h - 0.3;
       });
     }
   }

@@ -51,6 +51,7 @@ import { strideFor } from "../three3d/gaitBlend";
 import { STROLL_SPEEDS, approach, stickTarget } from "../three3d/gait";
 import { look3dStyle } from "../look3dStyle";
 import { dressShopH } from "./hRoom";
+import { CLOSE_FOV, closeShot, dressNiches, makeSparkle, type PieceFit } from "./jewelDisplay";
 import { OrbitCam, CAM_MIN_Y } from "../three3d/orbitCam";
 import { FOLLOW_CAM_D, FollowBoom, FollowCarry, FollowZoom, attachFollowZoom, boxRoom, capOnLine, loadFollowZoom, riseForMin, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
 import { ViewCam, findHeadBone, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
@@ -1032,10 +1033,17 @@ async function buildShop(
   const caseBaseM = mat("#24160e", { roughness: 0.4 });
   // faint: at 0.12 opacity and full reflections the glass laid a grey haze over the piece in the close-up
   const caseGlassM = new THREE.MeshStandardMaterial({ color: "#dfeef0", transparent: true, opacity: 0.05, roughness: 0.04, metalness: 0, envMapIntensity: 0.5, depthWrite: false });
-  const velvetM = mat("#141a30", { roughness: 0.92 }); // deep navy velvet: gold and diamonds read on it
+  // deep navy velvet: gold and diamonds read on it (#141a30 read as black in the r5 stills: now a navy you can see)
+  const velvetM = mat("#26315c", { roughness: 0.92 });
+  /** Each counter piece's size as it stands (for the close shot), and its mesh (for the glints). */
+  const counterFit: (PieceFit | null)[] = [];
+  const counterMesh: any[] = [];
+  /** The glints on the piece you are looking at (one Points draw, only while its card is open). */
+  const pieceSparkle = makeSparkle(THREE, 9);
   const presM = [mat("#2b2233", { roughness: 0.85 }), mat("#5a1626", { roughness: 0.8 }), mat("#16233f", { roughness: 0.8 })];
   const casePoolM = new THREE.MeshBasicMaterial({ map: canvasTexOf(poolCanvas(1)), color: new THREE.Color("#ffe6c2").multiplyScalar(0.22), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const counterSlots: { group: any; spin: number }[] = [];
+  const nicheBackM = mat("#3e0f1d", { roughness: 0.95 });
   displays.counter.items.forEach((it, i) => {
     const x = BOX_X[i] ?? 0;
     const zb = -ROOM.z + 0.16;
@@ -1043,18 +1051,16 @@ async function buildShop(
     const hModel = hEnh ? COUNTER_H_MODELS[it.id] : undefined;
     if (hModel) {
       // the niche: velvet back, a glass shelf on a brass lip, a warm strip light under the top of the frame
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.96), mat("#4a3a2f", { roughness: 0.95 }));
+      // a burgundy velvet back (round 6): the navy trays and busts stand out on it
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.96), nicheBackM);
       back.position.set(x, BOX_Y, zb + 0.035);
       scene.add(back);
       box(1.0, 0.025, 0.5, mat("#cfe3e6", { roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.55 }), x, SHELF_Y, zb + 0.27);
       box(1.0, 0.012, 0.02, frameM, x, SHELF_Y - 0.018, zb + 0.51);
       box(1.1, 0.014, 0.03, glow("#ffe2bd", 4.5), x, BOX_Y + 0.45, zb + 0.08);
-      // the niche's shelf now holds closed presentation boxes (a watch box, two ring boxes): the pieces themselves
-      // moved to the cases on the counter at their real size (3 Dec 2026)
-      for (const [bx, w, h, d] of [[-0.27, 0.17, 0.09, 0.12], [0.02, 0.07, 0.06, 0.07], [0.25, 0.07, 0.06, 0.07]] as [number, number, number, number][]) {
-        box(w, h, d, presM[(i + (bx > 0 ? 1 : 0)) % presM.length], x + bx, SHELF_Y + 0.0125 + h / 2, zb + 0.27);
-        box(w + 0.004, 0.006, d + 0.004, frameM, x + bx, SHELF_Y + 0.0125 + h * 0.72, zb + 0.27); // the lid's brass line
-      }
+      // the shelf's dressing (a ring tray, a bust with a necklace, a watch stand) is laid for all five niches
+      // after this loop: ./jewelDisplay.ts dressNiches (round 6; round 5 had closed boxes and it read empty)
+      void presM;
       pickable(back, "counter", i);
       // ── the case on the counter: a brass-capped glass box on a dark wood base, a velvet riser, a light in its lid ──
       const cx = CASE_X[i] ?? 0, cz = CASE_Z;
@@ -1088,9 +1094,12 @@ async function buildShop(
         if (disposed) return;
         const c = m.clone();
         // lit by its niche; no shadow pass for it (the counter has no shadow light anyway)
-        c.traverse((o: any) => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
+        c.traverse((o: any) => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; counterMesh[i] ??= o; } });
         group.add(c);
         pickable(c, "counter", i);
+        // its size as it stands (it turns, so its width is the wider of its two sides): the close shot fits it
+        const sz = new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3());
+        counterFit[i] = { w: Math.max(sz.x, sz.z), h: sz.y };
       }).catch((e) => console.error("counter model", e));
       return;
     }
@@ -1108,6 +1117,13 @@ async function buildShop(
     pickable(pic, "counter", i);
     pickable(makeTag("counter", i, x, BOX_Y + 0.78, zb + 0.35, 1.0).sprite, "counter", i);
   });
+  /** The niches' real-size dressing, and the glints on their stones (./jewelDisplay.ts). */
+  let nicheSparkle: ReturnType<typeof makeSparkle> | null = null;
+  if (hEnh) {
+    const dressed = dressNiches(THREE, scene, { xs: BOX_X.slice(0, displays.counter.items.length), shelfTop: SHELF_Y + 0.0125, z: -ROOM.z + 0.16 + 0.27, tier, velvetM, poolM: casePoolM });
+    nicheSparkle = makeSparkle(THREE, dressed.stones.length / 3, dressed.stones, 0.012);
+    scene.add(nicheSparkle.points);
+  }
   const showPicture = (i: number, level: number) => {
     const it = displays.counter.items[i];
     if (!it?.picture || !boxM[i] || boxLevel[i] === level) return;
@@ -1341,6 +1357,8 @@ async function buildShop(
   /** The editor's edit (none = as written), and the screen's own lens it starts from. */
   let edit: WalkSceneEdit | null = opts.edit ?? null;
   let baseFov = 54;
+  /** 0..1: how far the lens has gone to the counter's close shot. */
+  let lensK = 0;
   const resize = () => {
     const w = container.clientWidth || 1, h = container.clientHeight || 1;
     renderer.setSize(w, h, false);
@@ -1406,9 +1424,13 @@ async function buildShop(
       // look H: the piece is its real size in a case on the counter: the camera leans in over the counter's front,
       // a little to his right (he stands to the case's left, standFor), under a metre from it
       if (hEnh) {
-        // close in over the case's glass: the pieces are their real size now (a watch is 8 cm)
-        const x = CASE_X[index] ?? 0, y = COUNTER_TOP + 0.06 + (/\/watch-/.test(COUNTER_H_MODELS[displays.counter.items[index]?.id] ?? "") ? 0.16 : 0.18);
-        return { cam: [x + 0.06, y + 0.12, COUNTER_Z + 0.12 + 0.32], look: [x, y, COUNTER_Z + 0.12] };
+        // a jeweller's counter shot (round 6): a long lens (CLOSE_FOV) from outside the case, the piece filling
+        // most of the frame's width. Real size: the lens comes in, the piece never grows (./jewelDisplay.ts)
+        const x = CASE_X[index] ?? 0, isWatch = /\/watch-/.test(COUNTER_H_MODELS[displays.counter.items[index]?.id] ?? "");
+        const fit = counterFit[index] ?? (isWatch ? { w: 0.07, h: 0.08 } : { w: 0.22, h: 0.3 });
+        const y0 = COUNTER_TOP + 0.06 + (isWatch ? 0.12 : 0.03);
+        const cs = closeShot(x, y0, COUNTER_Z + 0.12, fit, camera.aspect);
+        return { cam: cs.cam, look: cs.look };
       }
       const x = BOX_X[index] ?? 0;
       return { cam: [x * 0.7, 1.75, -4.15], look: [x, BOX_Y - 0.1, -ROOM.z] };
@@ -1592,7 +1614,7 @@ async function buildShop(
     // camera: follows behind him; with a card open it moves in on the item
     zoom.step(dt);
     zoomedFollowCam(zoom.now, FOLLOW_CAM_D, CS);
-    if (!edit?.views && container.clientWidth / (container.clientHeight || 1) < 0.7 && Math.abs(camera.fov - CS.fov) > 1e-3) { camera.fov = baseFov = CS.fov; camera.updateProjectionMatrix(); }
+    if (!edit?.views && container.clientWidth / (container.clientHeight || 1) < 0.7 && Math.abs(baseFov - CS.fov) > 1e-3) baseFov = CS.fov;
     camYaw += orb.step(dt);
     if (orbitHold > 0) orbitHold -= dt;
     else if (speed > 0.3) {
@@ -1603,6 +1625,12 @@ async function buildShop(
       camYaw += angDiff(camYaw, yaw + Math.PI) * Math.min(1, dt * CS.yawK) * (1 - toCam);
     }
     frame += ((shot && orbitHold <= 0 ? 1 : 0) - frame) * Math.min(1, dt * 2.6);
+    // the counter's close shot has its own long lens: eased in with the shot, out again as it ends
+    lensK += ((shot && orbitHold <= 0 && sel.display === "counter" && hEnh ? 1 : 0) - lensK) * Math.min(1, dt * 2.6);
+    if (!edit?.views) {
+      const f = baseFov + (CLOSE_FOV - baseFov) * lensK;
+      if (Math.abs(camera.fov - f) > 1e-3) { camera.fov = f; camera.updateProjectionMatrix(); }
+    }
     const cf = scratchCf.set(-Math.sin(camYaw), 0, -Math.cos(camYaw));
     const cr = scratchCr.set(Math.cos(camYaw), 0, -Math.sin(camYaw));
     const [camUp, camBack] = orb.lift(CS.height, CS.back, CS.lookY); // the drag's tilt, same distance from him
@@ -1670,7 +1698,10 @@ async function buildShop(
     counterSlots.forEach((c, i) => {
       const on = sel.display === "counter" && sel.index === i;
       c.group.rotation.y = c.spin + gameT * (on ? 0.5 : 0.2);
+      if (on && lensK > 0.02 && counterMesh[i]) pieceSparkle.setOn(counterMesh[i], (counterFit[i]?.h ?? 0.08) * 0.07, 11 + i);
     });
+    pieceSparkle.step(gameT, sel.display === "counter" ? lensK : 0);
+    nicheSparkle?.step(gameT * 0.8, 1);
     // tags: full when you're near, fading out across the room
     for (const tg of tags) {
       const d = Math.hypot(tg.base[0] - player.position.x, tg.base[2] - player.position.z);
