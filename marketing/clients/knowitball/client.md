@@ -46,6 +46,7 @@ To change a fact: write a new Brain note, set the old one to superseded, run `py
 ## Learnings
 - FACT-KIB-007
 - FACT-KIB-008
+- FACT-KIB-020
 - No view, watch-time or comment numbers recorded yet for v01.
 
 ## How to make
