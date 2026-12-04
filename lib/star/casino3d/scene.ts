@@ -377,8 +377,9 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   // New: the name a little higher, so it reads over the chandeliers from the back of the room
   neon("KNOWITBALL CASINO", "#ff3d6e", 4.4, 0, H ? 3.62 : 3.45, ROOM.z - 0.08, Math.PI);
   // tall gold pilasters round the walls
-  // (New: the one on the right wall at z = -4 stands behind the cashier cage, so it goes)
-  for (const [x, z, ry] of ([[-ROOM.x + 0.08, -4, Math.PI / 2], [-ROOM.x + 0.08, 0, Math.PI / 2], [ROOM.x - 0.08, -4, -Math.PI / 2], [ROOM.x - 0.08, 0, -Math.PI / 2], [-4.8, -ROOM.z + 0.08, 0], [3.4, -ROOM.z + 0.08, 0]] as [number, number, number][]).filter(([x, z]) => !(mats && x > 0 && z === -4))) {
+  // (New: the one on the right wall at z = -4 stands behind the cashier cage, so it goes; the two at z = 0
+  // are marble half-columns instead: ./dressing.ts WALL_PILLARS)
+  for (const [x, z, ry] of ([[-ROOM.x + 0.08, -4, Math.PI / 2], [-ROOM.x + 0.08, 0, Math.PI / 2], [ROOM.x - 0.08, -4, -Math.PI / 2], [ROOM.x - 0.08, 0, -Math.PI / 2], [-4.8, -ROOM.z + 0.08, 0], [3.4, -ROOM.z + 0.08, 0]] as [number, number, number][]).filter(([x, z]) => !(mats && ((x > 0 && z === -4) || z === 0)))) {
     box(0.36, ROOM.h, 0.12, goldM, x, ROOM.h / 2, z, scene, ry);
   }
   // plants in black pots either side of the doors

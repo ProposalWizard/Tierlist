@@ -33,7 +33,8 @@ Code: `lib/star/houseLook/materials.ts` (the table is `HOUSE_SURFACES`). Painter
 | concrete | 2 m | 256 px | 128 px per metre | Painted concrete |
 | kerb | 0.7 x 2 m | 64 x 256 px | 128 px per metre | Red and white racing kerb, 1 m of each |
 
-All 14 are above the 90 px per metre target. Extra: `rubberLine()` is the dark racing line on a track.
+All 14 are above the 90 px per metre target. Five room materials (casino carpet, panelling, marble,
+felt, damask) are listed under "Room materials" below. Extra: `rubberLine()` is the dark racing line on a track.
 
 Colour: every material takes a tint (`mats.tile({ colour: "#dfe6e6" })`). One picture, many colours.
 
@@ -64,6 +65,23 @@ Harry: "still flat concrete, pathing and nuance needed."
   section 10b.
 
 Low quality: the dirt patches stay (colour only); no grit bumps, no shine.
+
+## Room materials (third round, the casino, 3 Dec 2026)
+
+Harry: "casino needs alot of work texturally and to look interesting." Five painted materials, all in
+`materials.ts`, painters in `roomCanvases.ts`. No photo, no download, no Higgsfield (0 credits).
+
+| Name | One repeat covers | Picture size | Sharpness | What it is |
+|---|---|---|---|---|
+| casinoCarpet | 2 m | 1024 px | 512 px per metre | Red ground, gold and teal medallions on a half-drop, a vine lattice, tufted pile. The carpet pile bump. World tone patches (`GRIME.casinoCarpet`, 0.4) break the repeat |
+| panelling | 2.4 x 1.2 m | 1024 x 512 px | 427 px per metre | Mahogany, two raised panels a copy, lit and shaded bevels, a brass bead. v counts up from the floor: a dado |
+| marble | 1 m | 512 px | 512 px per metre | Clouds and forked veins, painted in the asked colours (`colour` ground, `vein` veins). One picture per colour pair |
+| felt | 0.8 m | 512 px | 640 px per metre | Near-white fibre and mottle; the material colour makes it green, blue or red. Wear is laid per table on top |
+| damask | 0.6 x 0.9 m | 512 x 768 px | 853 px per metre | A flower on a half-drop, in tone; the material colour sets it (wallpaper, ceiling) |
+
+Use: `const mats = await loadHouseMaterials(T, { area, tier, photos: ["carpet"] })`, then
+`mats.marble({ colour: "#16241f", vein: "#c9a45a" })`. UVs in metres (`metresUV`, `boxGeometryM`).
+Low: colour pictures only, no pile bump.
 
 ## How a new area uses one
 

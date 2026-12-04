@@ -454,3 +454,66 @@ The casino has one directional light fewer. Both already drew through the finish
 
 ### Reasoned, not seen
 - The shop and casino governors turning the pass light (`area.setPass`) on a slow phone.
+
+## 13. Fifth round: the shop's bloom, real-size jewellery, the casino dressed (4 Dec 2026)
+
+Harry: "casino needs alot of work texturally and to look interesting, that shop also has crazy bloom on the
+cars and the jewellery is massive". Stills: `docs/plans/look-moves/r5-*` (390x844 @2x). Shop-only fixes; the
+shared house grade did not change, so the crossbar, drills and other areas were not re-taken.
+
+### The bloom on the cars
+- **Cause (measured from the model files, seen in the stills).** The picture-made cars, bike and jet carry a
+  metal/rough map that marks the whole body as metal (metalness about 1). Metal paint is a mirror: it showed the
+  bright studio reflections and the turntable spot as foil and pin-points, and the spot (150) lit the roofs of
+  pale paints far over the glow threshold. Result: white stars on the blue hatch, a yellow halo round the sports
+  car, the white jet glowing.
+- **Fix.** `shop3d/scene.ts` `showroomPaint`: vehicles drop the metal/rough maps (metalness 0.18 or less,
+  roughness 0.38 to 0.45, reflections 0.75). The turntable spot is 75. The yellow, orange and white paints are
+  a little darker (`HF_TONE` 0.45 / 0.45 / 0.5, hatch 0.8).
+- **Measured.** Pixels at full white (>= 250) in the car crop, before → after: jet 1.55% → 0.02%, orange
+  supercar 0.11% → 0.01%, blue hatch 0.15% → 0.09%, yellow 0.07% → 0.06% (no halo; the roof is still the
+  brightest part), bike 0.04% → 0.03%. Seen on High, Medium and Low (car1, car4).
+
+### The jewellery
+| Piece | Real size | Before (largest side) | Now |
+|---|---|---|---|
+| Watches (smart, gold, luxury) | case 4 cm, standing on its bracelet about 8 cm | 0.8 m | 0.08 m |
+| Necklaces (silver, diamond) on a bust | about 0.3 m | 0.8 m | 0.3 m |
+
+Each piece stands in a lit glass case on the counter (0.28 m for a watch, 0.36 x 0.4 m for a necklace) on a
+navy velvet riser, at 1.2 to 1.45 m: eye height for a man leaning over a counter. The wall niches hold closed
+presentation boxes. The card camera comes in over the case (0.35 m away). Other display items checked: boots
+0.30 m (real 0.29-0.30), cars at real length (4.1 to 4.95 m), bike 2.05 m, homes 1.0 m table models, the jet a
+5.2 m model on the turntable: none changed.
+
+### The casino (Look New)
+Gained: a patterned carpet (medallions on a half-drop, a vine lattice, world-tone patches so the repeat does not
+show), damask walls and ceiling, mahogany panelling to 1.2 m with a brass rail, deeper coffer beams with brass
+undersides and warmer bays near the chandeliers, cream marble bar and cage tops, two marble pillars with
+antique mirrors and four half-pillars in the side walls, three slot machines each side of the doors (lit
+screens and toppers, invented names), a cashier cage (bars, a lit back office, a CASHIER sign), velvet rope
+lanes, light pools under the chandeliers, on the felts, at the slots, bar and cage (all one draw), felt wear on
+both tables. New materials: `HOUSE_MATERIALS.md`, "Room materials". Credits spent on Higgsfield: 0.
+
+### Cost of one frame (measured on the build machine, draw calls / triangles)
+| View | High before → after | Low before → after |
+|---|---|---|
+| Casino (start) | 54/118k → 72/124k | 45/45k → 62/52k |
+| Casino, view 2 | 67/96k → 87/102k | 58/38k → 77/45k |
+| Casino, view 3 | 81/128k → 97/134k | – |
+| Casino, wide | 66/119k → 83/125k | – |
+| Shop, a car | 60/66k → 63/63k | 60/51k → 63/49k |
+| Shop, wide | 73/116k → 83/117k (the counter cases) | – |
+
+The casino costs about 17 to 20 draws more on every tier (new materials: slot bodies, screens, neon signs,
+marble, mirrors, ropes). The light pools were 11 draws, now 1. Medium casino: 68/66k.
+
+### Still weak
+- The casino's three neon signs and three slot body colours are a draw each; an atlas would save about 4.
+- The black SUV now reads a flat dark grey rather than deep gloss.
+- The wall niches behind the counter are emptier now the pieces are real size.
+- Nobody has seen any of this on a phone.
+
+### Reasoned, not seen
+- Walking: the pillars and half-pillars are added to the room's walk boxes and circles; the casino tests pass,
+  but no one has walked round them.

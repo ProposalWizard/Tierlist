@@ -6,8 +6,8 @@
  * patterned casinoCarpet, damask, panelling, marble, felt); this file adds the things a casino has that this
  * one did not, and the light pools that give it contrast:
  *
- *   pillars       four marble columns, dark green with gold veins, brass base and capital, a mirror panel
- *                 on each face at eye height
+ *   pillars       two marble columns at the back, dark green with gold veins, brass base and capital, an
+ *                 antique mirror panel on each face at eye height; four half-columns set into the side walls
  *   slot banks    three machines either side of the doors with lit screens and lit toppers (invented names),
  *                 a coloured spill of light on the carpet in front of each bank
  *   cashier cage  a panelled counter with a marble top and brass bars on the right wall, a warm window
@@ -44,8 +44,14 @@ export interface CasinoDressing {
   pieces: number;
 }
 
-/** Where the four pillars stand (clear of every table, station and the walk in from the doors). */
-export const PILLARS: [number, number][] = [[-1.9, 2.9], [1.9, 2.9], [-3.1, -3.7], [1.2, -4.3]];
+/**
+ * Where the two free-standing pillars stand: the back of the room, clear of every table, station and walk.
+ * (A front pair at x ±1.9, z 2.9 filled every view across the room in the first after-stills: gone. The
+ * front half of the room has marble pillars set into the side walls instead: WALL_PILLARS.)
+ */
+export const PILLARS: [number, number][] = [[-3.1, -3.7], [1.2, -4.3]];
+/** Half-pillars set into the side walls [x of the wall face, z, facing +1 / -1 along x]: where the gold pilasters at z = 0 stood. */
+export const WALL_PILLARS: [number, number, number][] = [[-ROOM.x, 0, 1], [ROOM.x, 0, -1], [-ROOM.x, 6.4, 1], [ROOM.x, 6.4, -1]];
 /** The front slot banks: three machines each side of the doors, facing in. */
 export const FRONT_SLOTS_X = [3.4, 4.4, 5.4];
 export const FRONT_SLOTS_Z = ROOM.z - 0.55;
@@ -120,6 +126,61 @@ function feltWearCanvas(): HTMLCanvasElement {
   return c;
 }
 
+/** Old silvered glass, 0.36 x 1.16 m: a pale silver-gold sheen, a soft bright band, darker foxing round the edge. */
+function mirrorCanvas(): HTMLCanvasElement {
+  const c = document.createElement("canvas"); c.width = 128; c.height = 384;
+  const g = c.getContext("2d")!;
+  const lg = g.createLinearGradient(0, 0, 128, 384);
+  lg.addColorStop(0, "#8d8478"); lg.addColorStop(0.35, "#d8cfbf"); lg.addColorStop(0.5, "#f2ead9"); lg.addColorStop(0.65, "#c9bfae"); lg.addColorStop(1, "#7a7064");
+  g.fillStyle = lg; g.fillRect(0, 0, 128, 384);
+  let s = 7;
+  const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  for (let i = 0; i < 90; i++) {
+    // foxing: more of it near the edges
+    const edge = r() < 0.7;
+    const x = edge ? (r() < 0.5 ? r() * 22 : 128 - r() * 22) : r() * 128, y = r() * 384, rad = 2 + r() * 9;
+    const rg = g.createRadialGradient(x, y, 0, x, y, rad);
+    rg.addColorStop(0, `rgba(70,58,40,${0.25 + r() * 0.3})`); rg.addColorStop(1, "rgba(70,58,40,0)");
+    g.fillStyle = rg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  const vg = g.createLinearGradient(0, 0, 128, 0);
+  vg.addColorStop(0, "rgba(40,30,20,0.35)"); vg.addColorStop(0.15, "rgba(40,30,20,0)"); vg.addColorStop(0.85, "rgba(40,30,20,0)"); vg.addColorStop(1, "rgba(40,30,20,0.35)");
+  g.fillStyle = vg; g.fillRect(0, 0, 128, 384);
+  return c;
+}
+
+/** The back office seen through the cage's bars, 2.3 x 1.2 m: warm wall, wooden shelves of chip racks, cash bags, a clock. */
+function cageBackCanvas(): HTMLCanvasElement {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256;
+  const g = c.getContext("2d")!;
+  const wall = g.createLinearGradient(0, 0, 0, 256);
+  wall.addColorStop(0, "#5a3a22"); wall.addColorStop(0.5, "#9a7148"); wall.addColorStop(1, "#6a4428");
+  g.fillStyle = wall; g.fillRect(0, 0, 512, 256);
+  let s = 11;
+  const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const chips = ["#c8202e", "#1d4fa8", "#1d7a46", "#e8e2d4", "#141414", "#7a2a9a"];
+  // two shelf units with a clock between them
+  for (const [x0, x1] of [[20, 220], [292, 492]]) {
+    g.fillStyle = "#3a2414"; g.fillRect(x0 - 6, 40, x1 - x0 + 12, 200);
+    for (const y of [58, 118, 178]) {
+      g.fillStyle = "#2a180c"; g.fillRect(x0, y, x1 - x0, 50);
+      // chip columns, and now and then a cash bag
+      for (let x = x0 + 6; x < x1 - 14; x += 14 + r() * 6) {
+        if (r() < 0.2) { g.fillStyle = "#8a7a5a"; g.beginPath(); g.ellipse(x + 8, y + 36, 9, 13, 0, 0, Math.PI * 2); g.fill(); x += 8; continue; }
+        const h = 18 + r() * 26;
+        g.fillStyle = chips[Math.floor(r() * chips.length)]; g.fillRect(x, y + 50 - h, 10, h);
+        g.fillStyle = "rgba(255,255,255,0.25)";
+        for (let k = y + 50 - h + 3; k < y + 50; k += 5) g.fillRect(x, k, 10, 1);
+      }
+      g.fillStyle = "#c9a45a"; g.fillRect(x0, y + 50, x1 - x0, 3);
+    }
+  }
+  g.fillStyle = "#e9dcc0"; g.beginPath(); g.arc(256, 90, 22, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#c9a45a"; g.lineWidth = 4; g.stroke();
+  g.strokeStyle = "#2a1a10"; g.lineWidth = 3; g.beginPath(); g.moveTo(256, 90); g.lineTo(256, 74); g.moveTo(256, 90); g.lineTo(268, 96); g.stroke();
+  return c;
+}
+
 export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDressing {
   const { mats, goldM, darkWoodM, tier } = p;
   const boxes: Box[] = [], circles: Circle[] = [];
@@ -131,7 +192,10 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
   };
   const boxM = (w: number, h: number, d: number, m: any, x: number, y: number, z: number, ry = 0) => put(boxGeometryM(T, w, h, d), m, x, y, z, ry);
   const brass = goldM;
-  const mirrorM = new T.MeshStandardMaterial({ color: "#d9d4cc", metalness: 1, roughness: 0.06, envMapIntensity: 1.1 });
+  // antique mirror glass: a plain mirror only shows the dark room back (it read as a brown board in the first
+  // after-still), so it is silvered glass with foxing and a faint lit sheen of its own
+  const mirrorT = tex(mirrorCanvas());
+  const mirrorM = new T.MeshStandardMaterial({ map: mirrorT, color: "#e9e1d2", metalness: 0.75, roughness: 0.16, envMapIntensity: 1.3, emissive: "#ffffff", emissiveMap: mirrorT, emissiveIntensity: 0.16 });
   const darkMarble = mats.marble({ colour: "#16241f", vein: "#c9a45a" });
   const creamMarble = mats.marble({ colour: "#ece3d3", vein: "#9b8a74" });
   const panelling = mats.panelling();
@@ -152,6 +216,20 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
       boxM(0.36, 1.16, 0.01, mirrorM, x + nx * 0.27, 1.85, z + nz * 0.27, a);
     }
     circles.push([x, z, 0.42]);
+  }
+  // half-pillars in the side walls: the same column cut in half, one mirror facing the room
+  for (const [wx, z, s] of WALL_PILLARS) {
+    const x = wx + s * 0.13;
+    boxM(0.26, PH, 0.56, darkMarble, x, PH / 2, z);
+    boxM(0.36, 0.3, 0.7, darkMarble, wx + s * 0.18, 0.15, z);
+    boxM(0.33, 0.05, 0.64, brass, wx + s * 0.165, 0.325, z);
+    boxM(0.33, 0.06, 0.66, brass, wx + s * 0.165, PH - 0.52, z);
+    boxM(0.38, 0.22, 0.74, darkMarble, wx + s * 0.19, PH - 0.38, z);
+    boxM(0.4, 0.05, 0.78, brass, wx + s * 0.2, PH - 0.245, z);
+    const a = (s * Math.PI) / 2;
+    boxM(0.42, 1.2, 0.012, brass, wx + s * 0.262, 1.85, z, a);
+    boxM(0.38, 1.16, 0.01, mirrorM, wx + s * 0.27, 1.85, z, a);
+    boxes.push(s > 0 ? [wx, wx + 0.36, z - 0.35, z + 0.35] : [wx - 0.36, wx, z - 0.35, z + 0.35]);
   }
 
   // ── slot banks either side of the doors (facing in, -z) ──
@@ -187,11 +265,13 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
   }
   // the bank's coloured spill on the carpet in front of it
   const poolT = tex(poolCanvas(1));
+  // Every pool is a flat quad in ONE mesh, its colour in the vertices: one draw for all of them (a material each
+  // cost 11 draws; freezeStatic drops vertex colours, so the mesh is built here, whole). Added at the end.
+  const poolPos: number[] = [], poolUv: number[] = [], poolCol: number[] = [];
   const pool = (colour: string, k: number, w: number, d: number, x: number, y: number, z: number, ry = 0) => {
-    const m = new T.MeshBasicMaterial({ map: poolT, color: new T.Color(colour).multiplyScalar(k), transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
-    const me = put(new T.PlaneGeometry(w, d), m, x, y, z, ry, -Math.PI / 2);
-    me.renderOrder = 1;
-    return me;
+    const col = new T.Color(colour).multiplyScalar(k), c = Math.cos(ry), sn = Math.sin(ry);
+    const at = (u: number, v: number) => { const lx = (u - 0.5) * w, lz = (0.5 - v) * d; return [x + lx * c + lz * sn, y, z - lx * sn + lz * c]; };
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { poolPos.push(...at(u, v)); poolUv.push(u, v); poolCol.push(col.r, col.g, col.b); }
   };
   const lowK = tier === "low" ? 1.25 : 1; // Low has no finishing pass: the pools read a touch weaker, so a touch more
   pool("#ff4fd8", 0.1 * lowK, 3.6, 1.7, -4.4, 0.014, FRONT_SLOTS_Z - 0.9);
@@ -219,11 +299,13 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
     for (const y of [1.12, 2.4]) boxM(0.05, 0.04, len, brass, x0 + 0.03, y, zc);
     // the header with its sign
     boxM(d + 0.1, 0.55, len + 0.1, darkWoodM, xc - 0.05, 2.7, zc);
-    boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.06, 2.44, zc);
-    boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.06, 2.96, zc);
-    neon("CASHIER", "#ffd27a", 1.7, x0 - 0.08, 2.7, zc, -Math.PI / 2);
+    boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.112, 2.44, zc);
+    boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.112, 2.96, zc);
+    neon("CASHIER", "#ffd27a", 1.7, x0 - 0.135, 2.7, zc, -Math.PI / 2); // in front of the header box (its face is at x0 - 0.1)
     // the warm window behind the bars, its light on the counter and the carpet
-    put(new T.PlaneGeometry(len - 0.1, 1.2), new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffcf8a", emissiveIntensity: 0.7 }), ROOM.x - 0.04, 1.75, zc, -Math.PI / 2);
+    // (a plain glowing plane read as a blank white board in the first after-still: now the back office, lit warm)
+    const officeT = tex(cageBackCanvas());
+    put(new T.PlaneGeometry(len - 0.1, 1.2), new T.MeshStandardMaterial({ color: "#000000", emissive: "#ffffff", emissiveMap: officeT, emissiveIntensity: 0.62 }), ROOM.x - 0.04, 1.75, zc, -Math.PI / 2);
     pool("#ffc98a", 0.14 * lowK, 2.0, len + 0.6, x0 - 0.9, 0.014, zc);
     boxes.push([x0 - 0.1, ROOM.x, z0 - 0.05, z1 + 0.05]);
   }
@@ -268,6 +350,19 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
     r.scale.set(ROUL.rx - 0.14, ROUL.rz - 0.14, 1); r.renderOrder = 1;
     const b = put(new T.CircleGeometry(BJ.r - 0.14, 48, Math.PI, Math.PI), wearM, BJ.x, 0.8775, BJ.z, 0, -Math.PI / 2);
     b.renderOrder = 1;
+  }
+
+  // ── all the light pools: one mesh, one draw ──
+  {
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(poolPos, 3));
+    g.setAttribute("uv", new T.Float32BufferAttribute(poolUv, 2));
+    g.setAttribute("color", new T.Float32BufferAttribute(poolCol, 3));
+    const m = new T.MeshBasicMaterial({ map: poolT, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false });
+    m.userData.keep = true;
+    const me = new T.Mesh(g, m);
+    me.renderOrder = 1;
+    scene.add(me); pieces++;
   }
 
   return { boxes, circles, pieces };

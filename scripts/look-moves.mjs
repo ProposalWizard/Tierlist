@@ -44,7 +44,10 @@ const SHOTS = [
   ["shop-watch-card", "/star-life-dev?area=shop&sel=counter,4&place=1.5,-5.3,3.14&card=1", 3],
   ["shop-boots", "/star-life-dev?area=shop&place=-2.4,0.2,-1.57&cam=-1.6,1.75,2.2,-4.6,1.0,-0.8", 2],
   ["casino-view2", "/star-life-dev?area=casino&cam=-4.5,2.3,5.5,2,1.2,-3", 2],
-  ["casino-view3", "/star-life-dev?area=casino&cam=4.5,2.0,-2,-3,1.3,3", 2],
+  ["casino-view3", "/star-life-dev?area=casino&cam=5.4,2.3,6.2,-3.5,1.2,-4.5", 2],
+  // the dressing's new pieces (3 Dec 2026): the slot banks and rope lane at the doors, the cashier cage
+  ["casino-doors", "/star-life-dev?area=casino&place=0,-2,0&cam=-1.5,2.3,0.5,2.5,1.2,7.8", 2],
+  ["casino-cage", "/star-life-dev?area=casino&place=0,2,0&cam=0.5,2.2,1.5,6.8,1.1,-4.3", 2],
   ["office", "/star-life-dev?area=office&shot=talk", 1],
   ["office-reply", "/star-life-dev?area=office&shot=reply", 1],
   ["signing", "/star-life-dev?area=signing&shot=contract", 1],

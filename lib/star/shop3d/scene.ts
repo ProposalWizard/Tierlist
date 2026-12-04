@@ -338,7 +338,9 @@ async function buildShop(
     scene.add(s, s.target);
     return s;
   };
-  const carSpot = spot("#fff3e4", 150, CAR.x + 0.3, ROOM.h - 0.08, CAR.z + 0.6, CAR.x, 0, CAR.z, 0.72, 0.5, 12);
+  // 150 burned the roof of every car white under bloom (Harry: "crazy bloom on
+  // the cars"); 75 (and darker yellow, orange and white paint, HF_TONE) keeps the platform lit and the paint readable
+  const carSpot = spot("#fff3e4", 75, CAR.x + 0.3, ROOM.h - 0.08, CAR.z + 0.6, CAR.x, 0, CAR.z, 0.72, 0.5, 12);
   carSpot.castShadow = prof.shadows;
   // its shadow is drawn again only while something under it moves (the
   // turntable, a few times a second; you walking near it)
@@ -604,7 +606,7 @@ async function buildShop(
     // look H also puts the motorbike and the private jet on the turntable (shopDisplays(…, { h: true }))
     bike: "/star/shop3d/items/bike-hf.glb", jet: "/star/shop3d/items/jet-hf.glb",
   };
-  const HF_TONE: Record<string, number> = { "car-hatch-hf": 0.85, "car-sports-hf": 0.55, "car-super-hf": 0.55, "jet-hf": 0.6 };
+  const HF_TONE: Record<string, number> = { "car-hatch-hf": 0.8, "car-sports-hf": 0.45, "car-super-hf": 0.45, "jet-hf": 0.5 };
   /** Each generated car at its real length (metres, nose to tail). */
   const CAR_H_LENGTH: Record<string, number> = {
     "car-family-hf": 4.3, "car-hatch-hf": 4.1, "car-suv-hf": 4.95, "car-sports-hf": 4.35, "car-classic-hf": 4.5, "car-super-hf": 4.6,
@@ -679,7 +681,7 @@ async function buildShop(
    * compound): little metal, smooth-ish, its own colour kept, a soft reflection. The metal map and rough map go
    * (they would put the mirror back), so the wheels read as bright alloy, not chrome. Shop only.
    */
-  const SHOWROOM_PAINT = { metalness: 0.18, roughness: 0.32, envMapIntensity: 0.75 };
+  const SHOWROOM_PAINT = { metalness: 0.18, roughness: 0.38, envMapIntensity: 0.75 };
   const isVehicleH = (url: string) => /\/(car-[a-z]+|bike|jet)-hf\.(ktx2\.)?glb$/.test(url);
   const showroomPaint = (m: any) => {
     const maps = new Set<any>([m.metalnessMap, m.roughnessMap].filter(Boolean));
@@ -1006,11 +1008,16 @@ async function buildShop(
   /** The counter cases (look H): where they stand, their floor, the riser under each piece, their materials. */
   const CASE_Z = COUNTER_Z + 0.12;
   const CASE_FLOOR = COUNTER_TOP + 0.06;
-  /** Watch riser 0.2 m: the watch sits 1.31 to 1.39 m up. Bust plinth 0.05 m: the necklace's bust 1.16 to 1.46 m. */
-  const CASE_RISER = { watch: 0.2, jewel: 0.05 };
+  /**
+   * Watch riser 0.12 m: the watch sits 1.23 to 1.31 m up, in a 0.28 m case. Bust plinth 0.03 m: the necklace's bust
+   * 1.14 to 1.44 m, in a 0.4 m case. (The first cases were 0.42 m for both: the 8 cm watch was lost in its box.)
+   */
+  const CASE_RISER = { watch: 0.12, jewel: 0.03 };
+  const CASE_SIZE = { watch: { w: 0.28, h: 0.26 }, jewel: { w: 0.36, h: 0.4 } };
   const caseBaseM = mat("#24160e", { roughness: 0.4 });
-  const caseGlassM = new THREE.MeshStandardMaterial({ color: "#dfeef0", transparent: true, opacity: 0.12, roughness: 0.04, metalness: 0, envMapIntensity: 1.2, depthWrite: false });
-  const velvetM = mat("#2b2233", { roughness: 1 });
+  // faint: at 0.12 opacity and full reflections the glass laid a grey haze over the piece in the close-up
+  const caseGlassM = new THREE.MeshStandardMaterial({ color: "#dfeef0", transparent: true, opacity: 0.05, roughness: 0.04, metalness: 0, envMapIntensity: 0.5, depthWrite: false });
+  const velvetM = mat("#141a30", { roughness: 0.92 }); // deep navy velvet: gold and diamonds read on it
   const presM = [mat("#2b2233", { roughness: 0.85 }), mat("#5a1626", { roughness: 0.8 }), mat("#16233f", { roughness: 0.8 })];
   const casePoolM = new THREE.MeshBasicMaterial({ map: canvasTexOf(poolCanvas(1)), color: new THREE.Color("#ffe6c2").multiplyScalar(0.22), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const counterSlots: { group: any; spin: number }[] = [];
@@ -1037,19 +1044,21 @@ async function buildShop(
       // ── the case on the counter: a brass-capped glass box on a dark wood base, a velvet riser, a light in its lid ──
       const cx = CASE_X[i] ?? 0, cz = CASE_Z;
       const watch = /\/watch-/.test(hModel);
-      box(0.46, 0.06, 0.46, caseBaseM, cx, COUNTER_TOP + 0.03, cz);
-      const glass = box(0.42, 0.42, 0.42, caseGlassM, cx, CASE_FLOOR + 0.21, cz);
+      const { w: cw, h: ch } = watch ? CASE_SIZE.watch : CASE_SIZE.jewel;
+      box(cw + 0.04, 0.06, cw + 0.04, caseBaseM, cx, COUNTER_TOP + 0.03, cz);
+      box(cw, 0.004, cw, velvetM, cx, CASE_FLOOR + 0.002, cz); // the case floor, in velvet
+      const glass = box(cw, ch, cw, caseGlassM, cx, CASE_FLOOR + ch / 2, cz);
       glass.renderOrder = 2;
-      box(0.46, 0.025, 0.46, frameM, cx, CASE_FLOOR + 0.4325, cz);
-      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.012, 0.42, 0.012, frameM, cx + sx * 0.205, CASE_FLOOR + 0.21, cz + sz * 0.205);
-      box(0.34, 0.008, 0.016, glow("#fff0d6", 3.2), cx, CASE_FLOOR + 0.41, cz + 0.17); // the strip light along the lid's front
+      box(cw + 0.04, 0.025, cw + 0.04, frameM, cx, CASE_FLOOR + ch + 0.0125, cz);
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(0.01, ch, 0.01, frameM, cx + sx * (cw / 2 - 0.005), CASE_FLOOR + ch / 2, cz + sz * (cw / 2 - 0.005));
+      box(cw - 0.08, 0.008, 0.014, glow("#fff0d6", 3.2), cx, CASE_FLOOR + ch - 0.01, cz + cw / 2 - 0.04); // the strip light along the lid's front
       const riserH = watch ? CASE_RISER.watch : CASE_RISER.jewel;
       const riser = watch
-        ? box(0.09, riserH, 0.09, velvetM, cx, CASE_FLOOR + riserH / 2, cz)
-        : box(0.16, riserH, 0.16, velvetM, cx, CASE_FLOOR + riserH / 2, cz);
+        ? box(0.07, riserH, 0.07, velvetM, cx, CASE_FLOOR + riserH / 2, cz)
+        : box(0.14, riserH, 0.14, velvetM, cx, CASE_FLOOR + riserH / 2, cz);
       // a soft pool of the lid's light on the riser and the case floor
-      const pool = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), casePoolM);
-      pool.rotation.x = -Math.PI / 2; pool.position.set(cx, CASE_FLOOR + 0.002, cz); pool.renderOrder = 1;
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(cw, cw), casePoolM);
+      pool.rotation.x = -Math.PI / 2; pool.position.set(cx, CASE_FLOOR + 0.005, cz); pool.renderOrder = 1;
       scene.add(pool);
       const group = new THREE.Group();
       group.position.set(cx, CASE_FLOOR + riserH, cz);
@@ -1059,7 +1068,7 @@ async function buildShop(
       boxLevel.push(0);
       pickable(glass, "counter", i);
       pickable(riser, "counter", i);
-      pickable(makeTag("counter", i, cx, CASE_FLOOR + 0.66, cz + 0.05, 0.8).sprite, "counter", i);
+      pickable(makeTag("counter", i, cx, CASE_FLOOR + ch + 0.24, cz + 0.05, 0.8).sprite, "counter", i);
       loadModel(hModel).then((m) => {
         if (disposed) return;
         const c = m.clone();
@@ -1381,7 +1390,11 @@ async function buildShop(
     if (display === "counter") {
       // look H: the piece is its real size in a case on the counter: the camera leans in over the counter's front,
       // a little to his right (he stands to the case's left, standFor), under a metre from it
-      if (hEnh) { const x = CASE_X[index] ?? 0; return { cam: [x + 0.28, 1.68, COUNTER_Z + 0.82], look: [x, COUNTER_TOP + 0.28, COUNTER_Z + 0.1] }; }
+      if (hEnh) {
+        // close in over the case's glass: the pieces are their real size now (a watch is 8 cm)
+        const x = CASE_X[index] ?? 0, y = COUNTER_TOP + 0.06 + (/\/watch-/.test(COUNTER_H_MODELS[displays.counter.items[index]?.id] ?? "") ? 0.16 : 0.18);
+        return { cam: [x + 0.06, y + 0.12, COUNTER_Z + 0.12 + 0.32], look: [x, y, COUNTER_Z + 0.12] };
+      }
       const x = BOX_X[index] ?? 0;
       return { cam: [x * 0.7, 1.75, -4.15], look: [x, BOX_Y - 0.1, -ROOM.z] };
     }
