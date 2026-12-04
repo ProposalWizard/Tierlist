@@ -62,6 +62,9 @@ export interface CrowdOptions {
   castShadow?: boolean;
   /** The men's heads the scene already loads (the crowd wears these, plus CROWD_BUDGET.newHeads more). */
   heads?: readonly ToonHead[];
+  /** Far stands: the real people are men only, without a separate hair piece (one draw each; a woman is three:
+   *  body, clothes, hair). The cards still show women and kids. */
+  nearMenOnly?: boolean;
 }
 
 export interface CrowdStats {
@@ -80,6 +83,16 @@ export interface Crowd {
   people(): THREE.Object3D[];
   stats(): CrowdStats;
   dispose(): void;
+}
+
+/** Every picture a mesh's material holds (its own slots and its shader's uniforms). */
+function texturesOf(m: any, into: Set<any>) {
+  const ms = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+  for (const mt of ms) {
+    for (const k of Object.keys(mt)) if (mt[k]?.isTexture) into.add(mt[k]);
+    const u = mt.uniforms ?? mt.userData?.uniforms;
+    if (u) for (const v of Object.values(u) as any[]) if (v?.value?.isTexture) into.add(v.value);
+  }
 }
 
 interface Near { cp: CrowdPerson; spot: CrowdSpot; i: number; cur: THREE.AnimationAction | null; prev: THREE.AnimationAction | null; fade: number; acc: number; every: number; slot: number; pick: number; rate: number }
@@ -112,11 +125,12 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   const lookIn = (id: string, kind: CrowdKind, g: number): CrowdLookIn => ({ id, kind, dress: o.dress, group: groups[g], heads, women: B.women });
   // the looks to photograph: per group, its share of men, women and kids
   const variantIns: CrowdLookIn[][] = groups.map((_, g) => variantKinds(o.seed, g, share[g], mix, o.dress).map((k, v) => lookIn(`crowd-${o.seed}-g${g}v${v}`, k, g)));
-  const nearIns = nearIdx.map((i) => lookIn(members[i].id, members[i].kind, groupOf(o.spots[i])));
+  const nearIns = nearIdx.map((i) => ({ ...lookIn(members[i].id, o.nearMenOnly ? "man" : members[i].kind, groupOf(o.spots[i])), noHair: !!o.nearMenOnly }));
   const [anims, men] = await Promise.all([loadCrowdAnims(T, loader), loadCrowdMen(loader, [...variantIns.flat(), ...nearIns])]);
 
   const root = new T.Group();
   root.name = "Crowd";
+  const bakeOnly = new Set<any>();
 
   // ── Tier B: photograph the looks, then one card per far spot ──
   let bake: CardBake | null = null;
@@ -139,7 +153,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
       }
     }
     bake = bakeCards(T, renderer, looks, { cell: B.cell, full: !!o.full });
-    for (const list of Object.values(built)) for (const cp of list) cp.dispose();
+    for (const list of Object.values(built)) for (const cp of list) { if (cp.kind !== "man") cp.p.root.traverse((m: any) => texturesOf(m, bakeOnly)); cp.dispose(); }
     if (farIdx.length) {
       const off: number[] = []; let acc = 0; for (const s of share) { off.push(acc); acc += s; }
       const farSpots = farIdx.map((i) => o.spots[i]);
@@ -203,6 +217,13 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   };
   for (const n of near) { play(n, true); n.cp.p.mixer.update(0); n.cp.after(0); }
   cullSkinned(T, root);
+  // the women's and kids' body pictures only the bake used: off the chip (three uploads them again if a later
+  // scene draws them); the men's are the scene's own players' too and stay
+  {
+    const kept = new Set<any>();
+    for (const n of near) n.cp.p.root.traverse((m: any) => texturesOf(m, kept));
+    bakeOnly.forEach((t) => { if (!kept.has(t)) t.dispose(); });
+  }
   // far real people draw their coarse triangles (the world kit's farBodies); the range is put back after each
   // draw, since the scene's own people can share a body's geometry with a crowd man
   const fullOf = new Map<any, number>();

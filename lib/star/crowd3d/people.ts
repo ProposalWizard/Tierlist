@@ -84,6 +84,8 @@ export interface CrowdLookIn {
   heads: readonly ToonHead[];
   /** The women's and kids' bodies it may use. */
   women: readonly ("w1" | "w2")[];
+  /** No separate hair piece (one draw fewer: far stands). */
+  noHair?: boolean;
 }
 
 /** 0..1 from an id and a word (the same id, the same answer). */
@@ -105,7 +107,7 @@ function manLook(i: CrowdLookIn) {
   const r = u01(i.id, "crowd-dress");
   if (i.dress === "fan" && i.group) {
     // most fans in the shirt (the replica top over jeans), some in their own coat
-    if (r < 0.7) dress.suit = { ...(dress.suit ?? {}), coat: i.group.shirt, shirt: i.group.trim, tie: i.group.shirt, trousers: dress.suit?.trousers ?? "#22314f", shoes: dress.suit?.shoes ?? "#f2f2ef" };
+    if (r < 0.82) dress.suit = { ...(dress.suit ?? {}), coat: i.group.shirt, shirt: i.group.trim, tie: i.group.shirt, trousers: dress.suit?.trousers ?? "#22314f", shoes: dress.suit?.shoes ?? "#f2f2ef" };
   } else if (i.dress === "smart") {
     const dark = ["#16171a", "#1f2533", "#22252b", "#2e3136", "#1b1d22", "#3a2f2a"];
     const coat = dark[Math.floor(r * dark.length)];
@@ -155,7 +157,7 @@ export async function makeCrowdPerson(T: Three, SK: any, loader: Loader, men: GL
     dressPerson3d(T, p, { ...dress, number: null } as any);
     relaxHands(T, p);
     let hair: any = null;
-    if (L.hairMesh) {
+    if (L.hairMesh && !i.noHair) {
       try { const H = await import("../style3d/toon/hair"); hair = await H.wearToonHair(T, loader, p, L.hairMesh, { outline: 0 }); } catch { hair = null; }
     }
     return { p, kind: "man", after: (dt) => hair?.update?.(dt), dispose: () => hair?.dispose?.() };
