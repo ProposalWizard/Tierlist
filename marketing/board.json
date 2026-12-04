@@ -557,18 +557,19 @@
     "title": "v22 · Pochettino's training session (Man United vs NOBODY, part 2)",
     "stage": "check",
     "owner": "Claude",
-    "updated": "2026-12-04T16:00:00Z",
+    "updated": "2026-12-04T17:00:00Z",
     "postOn": "2026-12-04",
     "line": "Same low-poly 3D troll format as Man United vs NOBODY: Pochettino sets up one drill against traffic cones, and United lose to the cones. Ends on 'Tomorrow it's Coventry'.",
     "script": "docs/marketing/videos/v22-poch-training-cones/script.md",
     "cover": "docs/marketing/videos/v22-poch-training-cones/cover.jpg",
-    "video": "docs/marketing/videos/v22-poch-training-cones/knowitball-v22-poch-training-cones-memes.mp4",
-    "seconds": 69.2,
+    "video": "docs/marketing/videos/v22-poch-training-cones/knowitball-v22-poch-training-cones-59s.mp4",
+    "seconds": 59.0,
     "links": [],
     "log": [
       "2026-12-04 Idea picked by Harry (Pochettino's training session) after the Newcastle troll video 'banged, crazy viewer retention'. Script v1 started.",
       "2026-12-04 Made: Blender training ground, ten cones, Pochettino in a navy tracksuit, one Adam take with short pauses added, CONES 1-0 MAN UTD bug, Coventry card + Discord end card, -14.5 LUFS. Contact sheet checked; 3 shots re-rendered.",
-      "2026-12-04 Harry: add meme sounds 'we are animals of the grass' and 'I am not nice'. Made the -memes cut (build/meme.py): two held beats with speech bubbles (both real Pochettino quotes, tagged REAL QUOTE), 1.6 s silent until the real clips are dropped in."
+      "2026-12-04 Harry: add meme sounds 'we are animals of the grass' and 'I am not nice'. Made the -memes cut (build/meme.py): two held beats with speech bubbles (both real Pochettino quotes, tagged REAL QUOTE), 1.6 s silent until the real clips are dropped in.",
+      "2026-12-04 Harry: 59 s with a Discord pop-up in the last second. Made the -59s cut (build/cut59.py): dropped 'writes something down', 'beats him again' and the cones-wider bit, kept both quote beats, end card replaced by a Discord pop-up over the Coventry card from 58.0 s."
     ]
   }
 ]
