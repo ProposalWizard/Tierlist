@@ -34,6 +34,7 @@ import { TIER_PROFILES, quality3dTier, type Quality3d } from "./three3d/quality"
 import { makeWalkClip } from "./walkClip";
 import { SKIN_TONES, HAIR_COLOURS } from "./playerIdentity";
 import { guardRand } from "./guardOfHonour";
+import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot } from "./crowd3d";
 import type { SigningYou } from "./signing3dScene";
 import { OVATION, youAt, greetWeight, greetTurn, greetBlend, cameraAngle, type OvationPlan, type OvationStop } from "./ovation";
 
@@ -210,6 +211,36 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   }
 
   // ── The crowd: every one of them on his feet, clapping ──
+  // THE CROWD (lib/star/crowd3d, Dec 2026): fans in both clubs' colours on every terrace, the few nearest you
+  // real people, the rest cards baked from the same people (built below, once the players' heads are known).
+  // ?crowd=0: the old crowd of boxes (a before still).
+  const kitCrowd = crowdKitOn();
+  const crowdSpots: CrowdSpot[] = [];
+  if (kitCrowd) {
+    // Two staggered rows a terrace (one on Low), 0.62 m a fan; the corners left empty (the stands overlap there).
+    const rows: readonly number[] = tier === "low" ? [0.2] : [-0.55, 0.55];
+    let at = 0;
+    for (const w of walls) {
+      const along0 = w.axis === "z" ? -15.5 : ring.back + 1.5, along1 = w.axis === "z" ? 15.5 : ring.front - 1.6;
+      for (let k = 0; k < 6; k++) {
+        const y = 1.1 + k * 1.1;
+        rows.forEach((dr, r) => {
+          for (let a = along0 + r * 0.31; a <= along1; a += tier === "low" ? 0.7 : 0.62) {
+            const j = guardRand(opts.seed, at++, 206);
+            if (j < 0.05) continue; // a gap now and then
+            const off = w.at + w.sign * (k * 2.4 + dr);
+            const along = a + (j - 0.5) * 0.12;
+            // facing the pitch; the away end: the back stand's right-hand third
+            const yaw = w.axis === "z" ? (w.sign > 0 ? Math.PI : 0) : (w.sign > 0 ? -Math.PI / 2 : Math.PI / 2);
+            const group = w.axis === "z" && w.sign < 0 && along > 6 ? 1 : 0;
+            crowdSpots.push(w.axis === "x" ? { x: off, y, z: along, yaw, group } : { x: along, y, z: off, yaw, group });
+          }
+        });
+      }
+    }
+  }
+  let moveCrowd = (_time: number) => {};
+  if (!kitCrowd) {
   const CROWD = CROWD_SIZE[tier];
   const fan = new T.BoxGeometry(0.46, 0.78, 0.38);
   const fanMat = new T.MeshStandardMaterial({ roughness: 0.85, metalness: 0 });
@@ -232,7 +263,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   }
   if (crowd.instanceColor) crowd.instanceColor.needsUpdate = true;
   const m4 = new T.Matrix4();
-  const moveCrowd = (time: number) => {
+  moveCrowd = (time: number) => {
     for (let i = 0; i < CROWD; i++) {
       // A clap's bounce, and now and then arms up.
       const bounce = Math.max(0, Math.sin(time * 8.5 + phase[i])) * 0.05;
@@ -242,6 +273,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     crowd.instanceMatrix.needsUpdate = true;
   };
   moveCrowd(0);
+  }
 
   // ── People ──
   const loader = await withMeshopt(new GLTFLoader());
@@ -291,6 +323,20 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   const face = (p: Person3D, dx: number, dz: number) => { p.root.rotation.y = Math.atan2(dx, dz); };
 
   // You.
+  // The crowd (see the stands above): the fans nearest you in the stand behind the touchline are real people.
+  let crowd: Crowd | null = null;
+  if (kitCrowd) {
+    try {
+      crowd = await buildCrowd(T, renderer, {
+        seed: opts.seed, tier, spots: crowdSpots, groups: [opts.ours, opts.rivals], dress: "fan",
+        focus: [0, 2, ring.front + 1], near: { low: 4, medium: 6, high: 8 }[tier], nearMenOnly: true, heads, light: 0.62, tint: "#e8ecff",
+        // only the stand behind the touchline is close enough to tell a real person from a card
+        skipNear: (s) => s.z < ring.front - 2 || Math.abs(s.x) > 6, mood: "clap",
+      });
+      scene.add(crowd.root);
+    } catch (e) { console.warn("ovation: the crowd did not load", e); }
+  }
+
   const you = makePerson3d(T, SkeletonUtils, bodyOf(playerModelFor(opts.you.hairStyle)), anims, { outline, castShadow: prof.shadows, outlineNear, you: true });
   dressPerson3d(T, you, {
     skin: opts.you.skin, hair: opts.you.hair, kit: opts.you.kit, number: null,
@@ -587,6 +633,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     }
 
     moveCrowd(time);
+    crowd?.update(dt, time, camera);
 
     // The camera: one slow circle round you, a little higher as it ends.
     const a = cameraAngle(plan, time);
@@ -640,6 +687,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
       disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      if (crowd) { scene.remove(crowd.root); crowd.dispose(); }
       scene.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if ((mesh as unknown as THREE.SkinnedMesh).isSkinnedMesh) { (mesh.material as THREE.Material).dispose(); return; }

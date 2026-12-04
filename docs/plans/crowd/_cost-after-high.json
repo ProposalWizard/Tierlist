@@ -1,0 +1,48 @@
+{
+ "ovation": {
+  "calls": 58,
+  "triangles": 530420,
+  "skinnedMeshes": 44,
+  "tex": {
+   "MB": 52.2,
+   "textures": 14
+  },
+  "crowd": {
+   "spots": 2557,
+   "near": 8,
+   "cards": 2549,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1549
+  }
+ },
+ "ovation-wide": {
+  "calls": 74,
+  "triangles": 530744,
+  "skinnedMeshes": 44,
+  "tex": {
+   "MB": 52.2,
+   "textures": 14
+  },
+  "crowd": {
+   "spots": 2557,
+   "near": 8,
+   "cards": 2549,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1523
+  }
+ }
+}
