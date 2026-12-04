@@ -108,5 +108,36 @@
   "skinned": 12,
   "posts": 0,
   "px": 2
+ },
+ "compound-arrive": null,
+ "gym-bench": {
+  "draws": 60,
+  "tris": 171850,
+  "fps": 2,
+  "worstMs": 0,
+  "shadow": 0,
+  "skinned": 16,
+  "posts": 11,
+  "px": 2
+ },
+ "cut-goal": {
+  "draws": 109,
+  "tris": 230921,
+  "fps": 2,
+  "worstMs": 668,
+  "shadow": 17,
+  "skinned": 19,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-press": {
+  "draws": 203,
+  "tris": 466029,
+  "fps": 2,
+  "worstMs": 745,
+  "shadow": 34,
+  "skinned": 43,
+  "posts": 0,
+  "px": 2
  }
 }
