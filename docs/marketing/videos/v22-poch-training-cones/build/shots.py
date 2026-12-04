@@ -167,17 +167,19 @@ def S_ten(t, d, T):
     return dict(A={}, cam=(V3((15.6, -6.2, 1.0), (17.4, -5.6, 1.0), ease(t / d)), (34, 0.5, 0.25), 24))
 
 def S_press(t, d, T):
-    c = CN[3]
-    return dict(A={}, cam=((c[0] - 1.65, c[1] - 1.0, 0.42), (c[0], c[1], 0.38), 40))
+    # slow push in on the cone (was a locked-off shot: 1.5 s of nothing moving read as a freeze)
+    c = CN[3]; u = ease(t / d)
+    return dict(A={}, cam=(V3((c[0] - 2.6, c[1] - 1.75, 0.5), (c[0] - 1.55, c[1] - 0.9, 0.42), u), (c[0], c[1], 0.38), 40))
 
 def S_mark(t, d, T):
-    c = CN[5]
-    return dict(A={}, cam=((c[0] + 1.8, c[1] + 1.25, 0.62), (c[0], c[1], 0.36), 38))
+    # slow orbit round the cone, about 30 degrees
+    c = CN[5]; a = math.atan2(1.25, 1.8) + math.radians(-15 + 30 * ease(t / d)); r = 2.2
+    return dict(A={}, cam=((c[0] + r * math.cos(a), c[1] + r * math.sin(a), 0.62), (c[0], c[1], 0.36), 38))
 
 def S_run(t, d, T):
     c = CN[6]
     gust = math.exp(-((t - 0.55) / 0.45) ** 2) * (0.55 + 0.15 * math.sin(t * 17))
-    return dict(A={}, cam=((33.7, 0.2, 0.75), (35.1, 1.7, 0.2), 30), bibflap={1: gust})
+    return dict(A={}, cam=(V3((33.3, -0.2, 0.8), (33.9, 0.4, 0.72), ease(t / d)), (35.1, 1.7, 0.2), 30), bibflap={1: gust})
 
 LINEUP = ["bruno", "maguire", "deligt", "dalot", "dorgu", "gk", "casemiro", "mainoo", "amad", "mbeumo", "zirkzee"]
 def S_job(t, d, T):
