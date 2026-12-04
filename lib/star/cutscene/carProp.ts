@@ -163,42 +163,70 @@ async function buildParts(T: any, loader: any, id: DriveCarId, low: boolean): Pr
   const winLine = fit.height * 0.62;
   const meshes: any[] = [];
   rig.tilt.traverse((m: any) => { if (m.isMesh && m.name !== "arch-liner") meshes.push(m); });
-  const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+  // Each triangle is CLIPPED against the door's box (3D audit, Dec 2026): sorted whole by its middle, the
+  // triangles that straddled the box's edge left saw teeth round the opening and gaps in the shut door you saw
+  // him through. Now a straddling triangle is cut along the box's faces (every attribute interpolated), the
+  // inside part goes with the door, the rest stays on the body: the two fit edge to edge.
+  // the box as five half-spaces: [axis, bound, inside when below (true) or above (false)]
+  const planes: [0 | 1 | 2, number, boolean][] = [[0, inner, true], [2, D.z0, true], [2, D.z1, false], [1, D.y0, false], [1, D.y1, true]];
   for (const m of meshes) {
     const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry;
     const pos = geo.attributes.position;
     const n = pos.count / 3;
     tris += n;
-    const keep: number[] = [], cut: number[] = [];
+    const names = Object.keys(geo.attributes);
+    const sizes = names.map((k) => geo.attributes[k].itemSize);
+    // a vertex: its world position (for the tests) then every attribute's components (local, interpolated)
+    type V = { w: number[]; a: number[] };
+    const vert = (i: number): V => {
+      const a: number[] = [];
+      for (let k = 0; k < names.length; k++) { const at = geo.attributes[names[k]]; for (let q = 0; q < sizes[k]; q++) a.push(at.getComponent ? at.getComponent(i, q) : at.array[i * sizes[k] + q]); }
+      const w = new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+      return { w: [w.x, w.y, w.z], a };
+    };
+    const lerpV = (p: V, q: V, t: number): V => ({ w: p.w.map((x, i) => x + (q.w[i] - x) * t), a: p.a.map((x, i) => x + (q.a[i] - x) * t) });
+    const keep: V[] = [], cut: V[] = [];
+    const fan = (poly: V[], out: V[]) => { for (let k = 1; k + 1 < poly.length; k++) out.push(poly[0], poly[k], poly[k + 1]); };
     for (let i = 0; i < n; i++) {
-      a.fromBufferAttribute(pos, i * 3).applyMatrix4(m.matrixWorld);
-      b.fromBufferAttribute(pos, i * 3 + 1).applyMatrix4(m.matrixWorld);
-      c.fromBufferAttribute(pos, i * 3 + 2).applyMatrix4(m.matrixWorld);
-      const cx = (a.x + b.x + c.x) / 3, cy = (a.y + b.y + c.y) / 3, cz = (a.z + b.z + c.z) / 3;
-      const inDoor = cx < inner && cz <= D.z0 && cz >= D.z1 && cy >= D.y0 && cy <= D.y1;
-      (inDoor ? cut : keep).push(i);
-      if (inDoor && cy < winLine && cy > D.y0 + 0.1) skinX = Math.min(skinX, cx);
-      if (inDoor && cy > D.y1 - 0.14 && cz < D.z0 - 0.3) skinTop = Math.min(skinTop, cx); // (not the mirror)
+      let poly: V[] = [vert(i * 3), vert(i * 3 + 1), vert(i * 3 + 2)];
+      const cx = (poly[0].w[0] + poly[1].w[0] + poly[2].w[0]) / 3, cy = (poly[0].w[1] + poly[1].w[1] + poly[2].w[1]) / 3, cz = (poly[0].w[2] + poly[1].w[2] + poly[2].w[2]) / 3;
+      if (cx < inner && cz <= D.z0 && cz >= D.z1 && cy < winLine && cy > D.y0 + 0.1) skinX = Math.min(skinX, cx);
+      if (cx < inner && cz <= D.z0 && cz >= D.z1 && cy > D.y1 - 0.14 && cz < D.z0 - 0.3) skinTop = Math.min(skinTop, cx); // (not the mirror)
+      for (const [ax, bound, below] of planes) {
+        const d = (v: V) => (below ? bound - v.w[ax] : v.w[ax] - bound); // >= 0: inside this face
+        const inP: V[] = [], outP: V[] = [];
+        for (let k = 0; k < poly.length; k++) {
+          const p0 = poly[k], p1 = poly[(k + 1) % poly.length], d0 = d(p0), d1 = d(p1);
+          if (d0 >= 0) inP.push(p0); else outP.push(p0);
+          if ((d0 >= 0) !== (d1 >= 0)) { const x = lerpV(p0, p1, d0 / (d0 - d1)); inP.push(x); outP.push(x); }
+        }
+        if (outP.length >= 3) fan(outP, keep);
+        poly = inP;
+        if (poly.length < 3) break;
+      }
+      if (poly.length >= 3) fan(poly, cut);
     }
     if (!cut.length) continue;
-    doorTris += cut.length;
-    const sub = (ids: number[]) => {
+    doorTris += cut.length / 3;
+    const build = (vs: V[]) => {
       const out = new T.BufferGeometry();
-      for (const name of Object.keys(geo.attributes)) {
-        const at = geo.attributes[name], sz = at.itemSize;
-        const arr = new (at.array.constructor as any)(ids.length * 3 * sz);
-        for (let j = 0; j < ids.length; j++) for (let v = 0; v < 3; v++) for (let q = 0; q < sz; q++) arr[(j * 3 + v) * sz + q] = at.getComponent ? at.getComponent(ids[j] * 3 + v, q) : at.array[(ids[j] * 3 + v) * sz + q];
-        out.setAttribute(name, new T.BufferAttribute(arr, sz, at.normalized));
+      let off = 0;
+      for (let k = 0; k < names.length; k++) {
+        const at = geo.attributes[names[k]], sz = sizes[k];
+        const arr = new (at.array.constructor as any)(vs.length * sz);
+        vs.forEach((v, j) => { for (let q = 0; q < sz; q++) arr[j * sz + q] = v.a[off + q]; });
+        out.setAttribute(names[k], new T.BufferAttribute(arr, sz, at.normalized));
+        off += sz;
       }
       return out;
     };
-    const dm = new T.Mesh(sub(cut), m.material);
+    const dm = new T.Mesh(build(cut), m.material);
     // the door piece where it was, in the hinge's frame
     dm.matrixAutoUpdate = false;
     dm.matrix.copy(toHinge).multiply(m.matrixWorld);
     dm.castShadow = true; dm.receiveShadow = true;
     doorGroup.add(dm);
-    m.geometry = sub(keep);
+    m.geometry = build(keep);
   }
 
   // the handle: a short dark bar on the door's outside, and one inside

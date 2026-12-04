@@ -28,9 +28,11 @@ const faceOf = (g, d, up, at = 1.5) => `(() => { const c = window.${g}; const w 
   c.debugCamera([w.x + s * ${d}, ${up}, w.z + k * ${d}], [w.x, ${at}, w.z]); })()`;
 const clickCard =(label) => `(() => { for (const c of document.querySelectorAll('.rt-card')) if (c.querySelector('.rt-ct')?.textContent?.trim() === ${JSON.stringify(label)}) c.querySelector('button')?.click(); })()`;
 const clickText = (t) => `(() => { for (const b of document.querySelectorAll('button')) if (b.textContent?.includes(${JSON.stringify(t)})) { b.click(); break; } })()`;
+/** Hold a night (Ballon d'Or, awards) at one beat: its own `seek`, the plan's time as an expression of `n`. */
+const holdAt = (g, at) => `(() => { const n = window.${g}; if (n) n.seek(${at}); })()`;
 const seek = (t) => `(() => window.__frameStep?.seek?.(${t}))()`;
 
-/** [name, url, seconds to wait after load, js before the shot, seconds after the js]. */
+/** [name, url, seconds to wait after load, js before the shot, seconds after the js, a second js, seconds after it]. */
 const SHOTS = [
   ["garden", "/star-garden3d-dev?bare=1", 8],
   ["garden-wide", "/star-garden3d-dev?bare=1", 8, wideOf("__garden3d", 16, 11), 3],
@@ -59,6 +61,9 @@ const SHOTS = [
   ["ballondor", "/star-retirement-dev", 6, clickCard("You win · 3D"), 16],
   ["ballondor-late", "/star-retirement-dev", 6, clickCard("You win · 3D"), 34],
   ["awards", "/star-awards-night-dev", 5, clickText("Play the night"), 16],
+  // audit fixes (docs/plans/audit-fixes/): the same beat every time, held with the night's own seek
+  ["ballondor-pause", "/star-retirement-dev", 6, clickCard("You win · 3D"), 10, holdAt("__bdorNight", "n.plan.pauseAt + 0.8"), 4],
+  ["awards-nominees", "/star-awards-night-dev", 5, clickText("Play the night"), 10, holdAt("__awardsNight", "n.plan.awards[0].nomineesAt + 1.2"), 4],
   ["awards-late", "/star-awards-night-dev", 5, clickText("Play the night"), 34],
   ...["signing", "goal", "trophy", "walkout", "press", "mentor", "farewell"].map((f) => [`cut-${f}`, `/star-3d-bench-dev/scene?scene=director&fixture=${f}&clean=1`, 10, seek(4), 3]),
   ["cut-goal-late", "/star-3d-bench-dev/scene?scene=director&fixture=goal&clean=1", 10, seek(8), 3],
@@ -71,7 +76,7 @@ const SHOTS = [
 const cost = {};
 const costFile = path.join(OUT, `_cost-${tier}.json`);
 try { Object.assign(cost, JSON.parse(fs.readFileSync(costFile, "utf8"))); } catch {}
-async function shoot([name, url, wait, js, after]) {
+async function shoot([name, url, wait, js, after, js2, after2]) {
   const browser = await chromium.launch();
   const errs = [];
   try {
@@ -87,6 +92,8 @@ async function shoot([name, url, wait, js, after]) {
     await page.evaluate(() => { for (const b of document.querySelectorAll("button")) if (b.textContent?.trim() === "No thanks") b.click(); }).catch(() => {});
     if (js) { await page.evaluate(js).catch((e) => errs.push(`js: ${String(e).slice(0, 120)}`)); await page.waitForTimeout((after ?? 3) * 1000);
       await page.evaluate(() => { for (const b of document.querySelectorAll("button")) if (b.textContent?.trim() === "No thanks") b.click(); }).catch(() => {}); await page.waitForTimeout(500); }
+    // a second step (hold a night at one beat once it is up)
+    if (js2) { await page.evaluate(js2).catch((e) => errs.push(`js2: ${String(e).slice(0, 120)}`)); await page.waitForTimeout((after2 ?? 3) * 1000); }
     const f = await page.evaluate(() => { const x = window.__frame3d; return x ? { draws: x.draws, tris: x.tris, fps: Math.round(x.fps), worstMs: Math.round(x.worstMs), shadow: x.shadowDraws, skinned: x.skinnedDraws, posts: x.posts, px: x.pixelRatio } : null; }).catch(() => null);
     await page.evaluate(() => { document.querySelectorAll("[data-frame-meter]").forEach((e) => { e.style.display = "none"; e.remove(); }); }).catch(() => {});
     const png = await page.screenshot({ type: "png" });
