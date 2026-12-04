@@ -1,0 +1,247 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * THE CROWD KIT (Dec 2026; docs/plans/CROWD.md). Harry: "the real people in crowd would be good I just don't know
+ * how intense it would be lag wise". One kit for every crowd in the game: the farewell's guard of honour and the
+ * standing ovation (fans in the stands, in their club's colours), the Ballon d'Or night (an audience on tiered
+ * seats), the season awards night (guests sat at the round tables) and the karting (people at the fence).
+ *
+ * A scene gives the kit its spots (where people stand or sit, which way they face, their colour group) and the
+ * camera's usual place. The kit then makes:
+ *   - Tier A, the nearest spots: REAL people (lib/star/people via ./people.ts), each playing a crowd clip (clap,
+ *     cheer, wave, sit, stand) from his own moment. CROWD_BUDGET (./cast.ts) caps them per quality tier. Their
+ *     mixers run every frame near the camera and every 2nd or 3rd frame further off or on a slower tier (the
+ *     world kit's rule, lib/star/world3d/budget.ts); off-screen people are not drawn (three3d/cullPeople.ts).
+ *   - Tier B, every spot behind: cards cut from pictures of the same people, baked once at load (./cards.ts).
+ *     ONE draw for all of them, two triangles each; they clap and bob by frame swaps on the chip.
+ *   - Chairs for the seated spots (one instanced mesh, one draw), under the seated clip's own seat height.
+ * Every look is invented (a seeded id into the people presets); nobody real, no brands.
+ *
+ * Off with ?crowd=0 (./switch.ts): a scene builds its old crowd, for a before still.
+ */
+import type * as THREE from "three";
+import type { Quality3d } from "../three3d/quality";
+import { withMeshopt } from "../three3d/meshopt";
+import { cullSkinned } from "../three3d/cullPeople";
+import { guardRand } from "../guardOfHonour";
+import { CROWD_BUDGET, castCrowd, nearSpots, variantKinds, type CrowdDress, type CrowdGroup, type CrowdMix, type CrowdMood, type CrowdPose, type CrowdSpot, type CrowdKind } from "./cast";
+import { loadCrowdAnims, loadCrowdMen, makeCrowdPerson, clipFor, type CrowdLookIn, type CrowdPerson } from "./people";
+import { bakeCards, makeCards, CARD_FRAMES, type CardBake, type Cards } from "./cards";
+
+type Three = typeof import("three");
+
+export type { CrowdSpot, CrowdGroup, CrowdMood, CrowdPose, CrowdDress, CrowdMix } from "./cast";
+export { crowdKitOn } from "./switch";
+
+export interface CrowdOptions {
+  seed: number;
+  tier: Quality3d;
+  spots: readonly CrowdSpot[];
+  /** Colour groups (a spot's `group` indexes these). Fans wear the group's shirt; smart dress ignores them. */
+  groups: readonly CrowdGroup[];
+  dress: CrowdDress;
+  mix?: CrowdMix;
+  /** Where the camera mostly is: the spots nearest it are real people. */
+  focus: readonly [number, number, number];
+  /** Real people (default: the tier's budget). */
+  near?: number;
+  /** Baked looks in all (default: the tier's budget), shared out over the groups by how many spots each has. */
+  variants?: number;
+  /** Cards seen from every side (the audience seen from behind); else from the front half only. */
+  full?: boolean;
+  /** The scene's brightness on the cards (1 = the bake's studio light), and a colour over it. */
+  light?: number;
+  tint?: string;
+  /** Chairs under the seated spots (a back on each: a theatre or a dining chair). */
+  chairs?: { colour: string; back: number } | null;
+  /** A spot that must never be a real person (a card is fine there). */
+  skipNear?: (s: CrowdSpot, i: number) => boolean;
+  mood?: CrowdMood;
+  /** Real people cast shadows (High only, and only when the scene has a shadow pass). */
+  castShadow?: boolean;
+}
+
+export interface CrowdStats {
+  spots: number; near: number; cards: number; looks: number; chairs: number;
+  atlas: { w: number; h: number; MB: number } | null; bakeMs: number;
+}
+
+export interface Crowd {
+  root: THREE.Group;
+  setMood(m: CrowdMood): void;
+  /** Each drawn frame: dt (s), the scene's clock (s), the camera. */
+  update(dt: number, t: number, camera: THREE.Camera): void;
+  /** Hide or show the real people and cards near a point (a guest between the lens and the winner). */
+  hideNear(x: number, z: number, r: number): void;
+  /** The real people (their roots), for a scene's own checks. */
+  people(): THREE.Object3D[];
+  stats(): CrowdStats;
+  dispose(): void;
+}
+
+interface Near { cp: CrowdPerson; spot: CrowdSpot; i: number; cur: THREE.AnimationAction | null; prev: THREE.AnimationAction | null; fade: number; acc: number; every: number; slot: number; pick: number; rate: number }
+
+/** Build a crowd into `scene` (added under one group). Async: the people's files load once. */
+export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: CrowdOptions): Promise<Crowd> {
+  const t0 = performance.now();
+  const B = CROWD_BUDGET[o.tier];
+  const mix = o.mix ?? (o.dress === "fan" ? { women: 0.25, kids: 0.12 } : { women: 0.4, kids: 0 });
+  const groups = o.dress === "smart" || !o.groups.length ? [null] : o.groups;
+  const V = Math.max(groups.length, o.variants ?? B.variants);
+  // each group's share of the looks, by its spots (at least 1)
+  const counts = groups.map((_, g) => o.spots.filter((s) => (groups.length === 1 ? true : (s.group ?? 0) === g)).length);
+  const total = Math.max(1, counts.reduce((a, b) => a + b, 0));
+  const share = counts.map((c) => Math.max(1, Math.round((V * c) / total)));
+  const poses = new Set<CrowdPose>(o.spots.map((s) => s.pose ?? "stand"));
+  const members = castCrowd(o.seed, o.spots.length, { mix, dress: o.dress, variants: Math.max(...share) });
+  const nearIdx = nearSpots(o.spots, o.focus, o.near ?? B.near, o.skipNear);
+  const nearSet = new Set(nearIdx);
+
+  const [{ GLTFLoader }, SKm] = await Promise.all([import("three/examples/jsm/loaders/GLTFLoader.js"), import("three/examples/jsm/utils/SkeletonUtils.js") as Promise<any>]);
+  const SK = SKm.default ?? SKm;
+  const loader = await withMeshopt(new GLTFLoader());
+  const groupOf = (s: CrowdSpot) => (groups.length === 1 ? 0 : Math.min(groups.length - 1, s.group ?? 0));
+  const lookIn = (id: string, kind: CrowdKind, g: number): CrowdLookIn => ({ id, kind, dress: o.dress, group: groups[g] });
+  // the looks to photograph: per group, its share of men, women and kids
+  const variantIns: CrowdLookIn[][] = groups.map((_, g) => variantKinds(o.seed, g, share[g], mix, o.dress).map((k, v) => lookIn(`crowd-${o.seed}-g${g}v${v}`, k, g)));
+  const nearIns = nearIdx.map((i) => lookIn(members[i].id, members[i].kind, groupOf(o.spots[i])));
+  const [anims, men] = await Promise.all([loadCrowdAnims(T, loader), loadCrowdMen(loader, [...variantIns.flat(), ...nearIns])]);
+
+  const root = new T.Group();
+  root.name = "Crowd";
+
+  // ── Tier B: photograph the looks, then one card per far spot ──
+  let bake: CardBake | null = null;
+  let cards: Cards | null = null;
+  const farIdx = o.spots.map((_, i) => i).filter((i) => !nearSet.has(i));
+  const posesFar = new Set<CrowdPose>(farIdx.map((i) => o.spots[i].pose ?? "stand"));
+  const needSeat = poses.has("sit") && !!o.chairs;
+  if (farIdx.length || needSeat) {
+    const bakePoses = (farIdx.length ? Array.from(posesFar) : ["sit"]) as CrowdPose[];
+    const built: Record<string, CrowdPerson[]> = {};
+    const looks: Partial<Record<CrowdPose, { p: any }[]>> = {};
+    for (const pose of bakePoses) {
+      looks[pose] = [];
+      for (const ins of variantIns) {
+        for (const li of ins) {
+          const cp = await makeCrowdPerson(T, SK, loader, men, anims, li);
+          (built[pose] ??= []).push(cp);
+          looks[pose]!.push({ p: cp.p });
+        }
+      }
+    }
+    bake = bakeCards(T, renderer, looks, { cell: B.cell, full: !!o.full });
+    for (const list of Object.values(built)) for (const cp of list) cp.dispose();
+    if (farIdx.length) {
+      const off: number[] = []; let acc = 0; for (const s of share) { off.push(acc); acc += s; }
+      const farSpots = farIdx.map((i) => o.spots[i]);
+      const farMembers = farIdx.map((i) => members[i]);
+      cards = makeCards(T, bake, farSpots, farMembers, {
+        light: o.light, tint: o.tint,
+        cellOf: (k) => {
+          const s = farSpots[k], g = groupOf(s), list = bake!.base[s.pose ?? "stand"].length ? bake!.base[s.pose ?? "stand"] : bake!.base[s.pose === "sit" ? "stand" : "sit"];
+          return list[(off[g] + (farMembers[k].variant % share[g])) % list.length];
+        },
+      });
+      root.add(cards.mesh);
+    }
+  }
+
+  // ── Chairs under every seated spot ──
+  let chairs: THREE.InstancedMesh | null = null;
+  const seatSpots = o.spots.filter((s) => (s.pose ?? "stand") === "sit");
+  if (o.chairs && seatSpots.length) {
+    const seatY = bake?.seat?.y ?? 0.46, seatZ = bake?.seat?.z ?? -0.05;
+    const parts: THREE.BufferGeometry[] = [];
+    const box = (w: number, h: number, d: number, x: number, y: number, z: number) => { const b = new T.BoxGeometry(w, h, d); b.translate(x, y, z); parts.push(b.toNonIndexed()); };
+    box(0.48, 0.06, 0.46, 0, seatY - 0.03, seatZ);
+    if (o.chairs.back > 0) box(0.48, o.chairs.back, 0.06, 0, seatY + o.chairs.back / 2, seatZ - 0.24);
+    // the legs: two side panels (fewer triangles than four legs, the same look from the seats behind)
+    for (const sx of [-0.22, 0.22]) box(0.04, seatY - 0.06, 0.4, sx, (seatY - 0.06) / 2, seatZ);
+    const { mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
+    const geo = mergeGeometries(parts)!;
+    parts.forEach((p) => p.dispose());
+    chairs = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color: o.chairs.colour, roughness: 0.8 }), seatSpots.length);
+    const m4 = new T.Matrix4(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0), one = new T.Vector3(1, 1, 1);
+    seatSpots.forEach((s, k) => { q.setFromAxisAngle(up, s.yaw); m4.compose(new T.Vector3(s.x, s.y, s.z), q, one); chairs!.setMatrixAt(k, m4); });
+    chairs.instanceMatrix.needsUpdate = true;
+    chairs.computeBoundingSphere();
+    chairs.name = "CrowdChairs";
+    root.add(chairs);
+  }
+
+  // ── Tier A: the real people ──
+  const near: Near[] = [];
+  let mood: CrowdMood = o.mood ?? "clap";
+  for (let k = 0; k < nearIdx.length; k++) {
+    const i = nearIdx[k], s = o.spots[i], m = members[i];
+    const cp = await makeCrowdPerson(T, SK, loader, men, anims, nearIns[k]);
+    cp.p.root.position.set(s.x, s.y, s.z);
+    cp.p.root.rotation.y = s.yaw;
+    if (o.castShadow) cp.p.root.traverse((x: any) => { if (x.isSkinnedMesh) x.castShadow = true; });
+    root.add(cp.p.root);
+    for (const a of Object.values(cp.p.actions)) a.setEffectiveWeight(0);
+    // near the camera: every frame; further back, every 2nd; on Low every 2nd and 3rd (world3d/budget.ts)
+    const every = o.tier === "low" ? (k < 4 ? 2 : 3) : o.tier === "medium" ? (k < 6 ? 1 : 2) : (k < 12 ? 1 : 2);
+    near.push({ cp, spot: s, i, cur: null, prev: null, fade: 1, acc: 0, every, slot: k % 3, pick: guardRand(o.seed, i, 908), rate: m.rate });
+  }
+  const play = (n: Near, instant: boolean) => {
+    const name = clipFor(n.spot.pose ?? "stand", mood, n.pick);
+    const a = n.cp.p.actions[name] ?? n.cp.p.actions.idle ?? null;
+    if (!a || a === n.cur) return;
+    a.enabled = true; a.play();
+    if (instant || !n.cur) { a.time = members[n.i].phase * a.getClip().duration; n.prev?.setEffectiveWeight(0); n.cur?.setEffectiveWeight(0); n.cur = a; n.prev = null; n.fade = 1; a.setEffectiveWeight(1); }
+    else { n.prev?.setEffectiveWeight(0); n.prev = n.cur; n.cur = a; a.time = members[n.i].phase * a.getClip().duration; n.fade = 0; }
+  };
+  for (const n of near) { play(n, true); n.cp.p.mixer.update(0); n.cp.after(0); }
+  cullSkinned(T, root);
+  cards?.setMood(mood);
+
+  let frame = 0;
+  const hidden = new Set<number>();
+  const stats: CrowdStats = {
+    spots: o.spots.length, near: near.length, cards: cards?.count ?? 0, looks: share.reduce((a, b) => a + b, 0) * (bake ? Object.values(bake.base).filter((b) => b.length).length : 0),
+    chairs: chairs?.count ?? 0, atlas: bake ? { w: bake.w, h: bake.h, MB: +(bake.bytes / 1048576).toFixed(1) } : null, bakeMs: Math.round(performance.now() - t0),
+  };
+  const crowd: Crowd = {
+    root,
+    setMood(m) {
+      if (m === mood) return;
+      mood = m;
+      for (const n of near) play(n, false);
+      cards?.setMood(m);
+    },
+    update(dt, t) {
+      frame++;
+      cards?.tick(t);
+      for (const n of near) {
+        n.acc += dt;
+        if ((frame + n.slot) % n.every !== 0 || !n.cp.p.root.visible) continue;
+        const step = n.acc * n.rate; n.acc = 0;
+        if (n.fade < 1 && n.cur) {
+          n.fade = Math.min(1, n.fade + step / 0.45);
+          n.cur.setEffectiveWeight(n.fade);
+          n.prev?.setEffectiveWeight(1 - n.fade);
+          if (n.fade >= 1) { n.prev?.setEffectiveWeight(0); n.prev = null; }
+        }
+        n.cp.p.mixer.update(step);
+        n.cp.after(step);
+      }
+    },
+    hideNear(x, z, r) {
+      hidden.clear();
+      for (const n of near) { const on = Math.hypot(n.spot.x - x, n.spot.z - z) > r; n.cp.p.root.visible = on; if (!on) hidden.add(n.i); }
+    },
+    people: () => near.map((n) => n.cp.p.root),
+    stats: () => stats,
+    dispose() {
+      for (const n of near) { n.cp.p.mixer.stopAllAction(); n.cp.dispose(); }
+      cards?.dispose();
+      bake?.dispose();
+      if (chairs) { chairs.geometry.dispose(); (chairs.material as THREE.Material).dispose(); }
+      root.removeFromParent();
+    },
+  };
+  if (typeof window !== "undefined") (window as any).__crowd3d = crowd;
+  void CARD_FRAMES;
+  return crowd;
+}
