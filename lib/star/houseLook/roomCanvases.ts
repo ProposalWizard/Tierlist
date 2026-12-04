@@ -48,7 +48,7 @@ export function casinoCarpetCanvas(): HTMLCanvasElement {
     const col = r() > 0.5 ? `rgba(120,22,38,${a})` : `rgba(20,2,6,${a})`;
     wrapped(S, S, (dx, dy) => { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rad); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x + dx - rad, y + dy - rad, rad * 2, rad * 2); });
   }
-  const GOLD = "#c9993f", GOLD_D = "#8a6223", TEAL = "#1e5a57", NAVY = "#1b2347", CREAM = "#e8d4a6";
+  const GOLD = "#c9993f", GOLD_D = "#8a6223", TEAL = "#174440", NAVY = "#1b2347", CREAM = "#e8d4a6";
   // the vine lattice: wavy gold lines on the diagonals, under everything else
   g.lineWidth = 7; g.strokeStyle = GOLD_D; g.lineCap = "round";
   // lines x - y = c and x + y = c, c a multiple of 512, so they meet at every medallion and tile; the wave's
@@ -102,7 +102,7 @@ export function casinoCarpetCanvas(): HTMLCanvasElement {
     g.restore();
   });
   // half-drop: medallions at (256, 256) and (768, 768); stars between
-  medallion(256, 256, 150); medallion(768, 768, 150);
+  medallion(256, 256, 132); medallion(768, 768, 132);
   medallion(768, 256, 70); medallion(256, 768, 70);
   for (const [x, y] of [[0, 512], [512, 0], [512, 512], [0, 0]]) star(x, y, 46);
   // the pile: tufts of light and dark, and short rows of the weave

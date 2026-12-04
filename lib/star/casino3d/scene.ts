@@ -328,7 +328,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
 
   // ── The room ──
   // New: the house's patterned casino carpet, damask paper and panelling, all in metres (./dressing.ts says why)
-  const floorM = mats ? mats.casinoCarpet() : mat("#ffffff", { map: canvasTex(carpetCanvas(), [ROOM.x / 0.7, ROOM.z / 0.7]), roughness: 0.95 });
+  const floorM = mats ? mats.casinoCarpet({ colour: "#d2c4be" }) : mat("#ffffff", { map: canvasTex(carpetCanvas(), [ROOM.x / 0.7, ROOM.z / 0.7]), roughness: 0.95 });
   const floorG = new THREE.PlaneGeometry(ROOM.x * 2, ROOM.z * 2);
   if (mats) metresUV(floorG, ROOM.x * 2, ROOM.z * 2);
   const floor = add(floorG, floorM, 0, 0, 0, scene, -Math.PI / 2);

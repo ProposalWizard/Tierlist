@@ -301,7 +301,11 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
     boxM(d + 0.1, 0.55, len + 0.1, darkWoodM, xc - 0.05, 2.7, zc);
     boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.112, 2.44, zc);
     boxM(0.03, 0.04, len + 0.1, brass, x0 - 0.112, 2.96, zc);
-    neon("CASHIER", "#ffd27a", 1.7, x0 - 0.135, 2.7, zc, -Math.PI / 2); // in front of the header box (its face is at x0 - 0.1)
+    // the sign stands on the header, on its own dark board with brass edges, at 3.2 m: at 2.7 (on the header's
+    // face) the BLACKJACK sign over the table (2.4 m) hid it from the middle of the room (r5 cage still)
+    boxM(0.04, 0.4, 1.95, darkWoodM, x0 - 0.02, 3.17, zc);
+    for (const y of [2.98, 3.36]) boxM(0.05, 0.03, 1.99, brass, x0 - 0.025, y, zc);
+    neon("CASHIER", "#ffd27a", 1.7, x0 - 0.06, 3.17, zc, -Math.PI / 2);
     // the warm window behind the bars, its light on the counter and the carpet
     // (a plain glowing plane read as a blank white board in the first after-still: now the back office, lit warm)
     const officeT = tex(cageBackCanvas());

@@ -143,7 +143,7 @@ export const GRIME: Partial<Record<SurfaceKind, { k: number; wet: number }>> = {
   tarmacYard: { k: 0.9, wet: 0.55 },
   plaster: { k: 0.22, wet: 0 },
   // a carpet walked on: darker worn lanes and paler patches every few metres, so its 2 m pattern never repeats exactly
-  casinoCarpet: { k: 0.4, wet: 0 },
+  casinoCarpet: { k: 0.55, wet: 0 },
 };
 /** One copy of the grime picture, metres (an odd number, so it never lines up with a tile). */
 export const GRIME_METRES = 31.3;

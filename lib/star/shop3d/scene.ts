@@ -681,15 +681,30 @@ async function buildShop(
    * compound): little metal, smooth-ish, its own colour kept, a soft reflection. The metal map and rough map go
    * (they would put the mirror back), so the wheels read as bright alloy, not chrome. Shop only.
    */
-  const SHOWROOM_PAINT = { metalness: 0.18, roughness: 0.38, envMapIntensity: 0.75 };
+  /* Round 5b (4 Dec 2026): the first fix (metal off, roughness 0.38-0.45) killed the glare but read matte, a toy.
+   * Real car paint is a soft base under a clear lacquer: the base stays rough (no pin-points), and a clearcoat
+   * layer, lightly blurred (CLEAR_ROUGH), gives the long soft highlight along the body. Low has no clearcoat
+   * (a plain standard material, one less layer to light). */
+  const SHOWROOM_PAINT = { metalness: 0.12, roughness: 0.5, envMapIntensity: 0.7, clearcoat: 0.8, clearRough: 0.16 };
   const isVehicleH = (url: string) => /\/(car-[a-z]+|bike|jet)-hf\.(ktx2\.)?glb$/.test(url);
-  const showroomPaint = (m: any) => {
+  const showroomPaint = (o: any) => {
+    const m = o.material;
     const maps = new Set<any>([m.metalnessMap, m.roughnessMap].filter(Boolean));
     m.metalnessMap = null; m.roughnessMap = null;
     maps.forEach((t) => t.dispose?.());
     m.metalness = Math.min(m.metalness ?? 0, SHOWROOM_PAINT.metalness);
-    m.roughness = Math.max(SHOWROOM_PAINT.roughness, Math.min(m.roughness ?? 1, 0.45));
+    m.roughness = SHOWROOM_PAINT.roughness;
     m.envMapIntensity = SHOWROOM_PAINT.envMapIntensity;
+    if (tier === "low" || m.isMeshPhysicalMaterial) {
+      if (m.isMeshPhysicalMaterial) { m.clearcoat = SHOWROOM_PAINT.clearcoat; m.clearcoatRoughness = SHOWROOM_PAINT.clearRough; }
+      return;
+    }
+    const p = new THREE.MeshPhysicalMaterial();
+    THREE.MeshStandardMaterial.prototype.copy.call(p, m);
+    p.clearcoat = SHOWROOM_PAINT.clearcoat;
+    p.clearcoatRoughness = SHOWROOM_PAINT.clearRough;
+    o.material = p;
+    m.dispose();
   };
   const isShowpieceH = (url: string) => /\/(watch|jewel)-[a-z]+-hf\.glb$/.test(url);
   /** A watch, or a necklace on its bust: stood on its riser, centred, at its real size (SHOWPIECE_M). */
@@ -766,12 +781,12 @@ async function buildShop(
           if (hEnh && !HF_MODEL.test(url)) showroomFinish(o, /\/car-/.test(url));
           else if (HF_MODEL.test(url) && m) {
             m.envMap = envTex; m.envMapIntensity = 1.0;
-            if (isVehicleH(url)) showroomPaint(m);
+            if (isVehicleH(url)) showroomPaint(o);
             // the yellow, orange and white paints sat in the spotlight above the turntable and the
             // H look's bloom blew them into a glare: a touch darker, so they read as paint (9 Oct 2026)
             const tone = HF_TONE[url.split("/").pop()!.replace(/\.glb$/, "")];
-            if (tone) m.color.multiplyScalar(tone);
-            m.needsUpdate = true;
+            if (tone) o.material.color.multiplyScalar(tone);
+            o.material.needsUpdate = true;
           }
         });
         if (isBootH(url)) fitBoot(g.scene);
