@@ -1121,7 +1121,7 @@ async function buildShop(
   let nicheSparkle: ReturnType<typeof makeSparkle> | null = null;
   if (hEnh) {
     const dressed = dressNiches(THREE, scene, { xs: BOX_X.slice(0, displays.counter.items.length), shelfTop: SHELF_Y + 0.0125, z: -ROOM.z + 0.16 + 0.27, tier, velvetM, poolM: casePoolM });
-    nicheSparkle = makeSparkle(THREE, dressed.stones.length / 3, dressed.stones, 0.012);
+    nicheSparkle = makeSparkle(THREE, dressed.stones.length / 3, dressed.stones, 0.05);
     scene.add(nicheSparkle.points);
   }
   const showPicture = (i: number, level: number) => {
@@ -1698,7 +1698,7 @@ async function buildShop(
     counterSlots.forEach((c, i) => {
       const on = sel.display === "counter" && sel.index === i;
       c.group.rotation.y = c.spin + gameT * (on ? 0.5 : 0.2);
-      if (on && lensK > 0.02 && counterMesh[i]) pieceSparkle.setOn(counterMesh[i], (counterFit[i]?.h ?? 0.08) * 0.07, 11 + i);
+      if (on && lensK > 0.02 && counterMesh[i]) pieceSparkle.setOn(counterMesh[i], (counterFit[i]?.h ?? 0.08) * 0.42, 11 + i);
     });
     pieceSparkle.step(gameT, sel.display === "counter" ? lensK : 0);
     nicheSparkle?.step(gameT * 0.8, 1);

@@ -55,7 +55,7 @@ export function layUV(l: Lay, x: number, z: number): [number, number] {
 export function carpetFloorGeometry(T: any): any {
   const xs = new Set<number>([-ROOM.x, ROOM.x, 0]), zs = new Set<number>([-ROOM.z, ROOM.z]);
   for (const r of RUGS) { xs.add(Math.max(-ROOM.x, r.x0)); xs.add(Math.min(ROOM.x, r.x1)); zs.add(Math.max(-ROOM.z, r.z0)); zs.add(Math.min(ROOM.z, r.z1)); }
-  const X = [...xs].sort((a, b) => a - b), Z = [...zs].sort((a, b) => a - b);
+  const X = Array.from(xs).sort((a, b) => a - b), Z = Array.from(zs).sort((a, b) => a - b);
   const pos: number[] = [], nrm: number[] = [], uv: number[] = [];
   for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Z.length - 1; j++) {
     const x0 = X[i], x1 = X[i + 1], z0 = Z[j], z1 = Z[j + 1];

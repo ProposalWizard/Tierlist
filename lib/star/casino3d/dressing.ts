@@ -163,25 +163,29 @@ function mirrorCanvas(): HTMLCanvasElement {
 function reflectCanvas(): HTMLCanvasElement {
   const W = 512, H = 256, c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d")!;
+  // a lit room seen in old glass: warm and bright round the horizon (the walls and lamps at eye height), a dark
+  // ceiling above, the red carpet below
   const sky = g.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#2a1a10"); sky.addColorStop(0.3, "#4a2c18"); sky.addColorStop(0.44, "#6e2a26"); sky.addColorStop(0.56, "#5a1a20"); sky.addColorStop(0.62, "#3a0e14"); sky.addColorStop(1, "#1e070b");
+  sky.addColorStop(0, "#3a2a1c"); sky.addColorStop(0.28, "#6a4a2e"); sky.addColorStop(0.44, "#c89a66"); sky.addColorStop(0.52, "#d8b07a"); sky.addColorStop(0.6, "#8a4a32"); sky.addColorStop(0.75, "#4a1a16"); sky.addColorStop(1, "#24090b");
   g.fillStyle = sky; g.fillRect(0, 0, W, H);
   let s = 5;
   const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
   const blob = (x: number, y: number, rad: number, col: string) => {
     for (const dx of [-W, 0, W]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, rad); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x + dx - rad, y - rad, rad * 2, rad * 2); }
   };
-  // coffer beams: darker bands across the ceiling
-  for (let k = 0; k < 7; k++) { g.fillStyle = "rgba(15,8,4,0.45)"; g.fillRect(0, 12 + k * 14, W, 4); }
-  // gold pilasters and the dado rail round the walls
-  for (let x = 20; x < W; x += 64) { g.fillStyle = "rgba(210,165,80,0.55)"; g.fillRect(x, 104, 5, 46); }
-  g.fillStyle = "rgba(220,175,90,0.6)"; g.fillRect(0, 140, W, 3);
-  // felt, slot screens, the racing screen: coloured glows at eye height
-  for (const [x, col, rad] of [[80, "rgba(60,190,120,0.55)", 34], [300, "rgba(60,190,120,0.5)", 30], [200, "rgba(120,240,170,0.6)", 40], [420, "rgba(255,80,210,0.5)", 22], [470, "rgba(80,210,255,0.5)", 22], [150, "rgba(255,190,90,0.5)", 26]] as [number, string, number][]) blob(x, 128 + (r() - 0.5) * 10, rad, col);
+  // coffer beams across the ceiling
+  for (let k = 0; k < 6; k++) { g.fillStyle = "rgba(20,10,5,0.4)"; g.fillRect(0, 10 + k * 13, W, 4); }
+  // the red damask walls between gold pilasters, a dado rail
+  for (let x = 0; x < W; x += 64) { g.fillStyle = "rgba(120,30,36,0.35)"; g.fillRect(x + 8, 112, 48, 34); g.fillStyle = "rgba(240,200,120,0.6)"; g.fillRect(x, 100, 6, 50); }
+  g.fillStyle = "rgba(245,210,140,0.7)"; g.fillRect(0, 146, W, 3);
+  // wall lights and the felt's green glow, softly
+  for (let k = 0; k < 8; k++) blob(32 + k * 64, 112, 14, "rgba(255,236,200,0.9)");
+  blob(150, 140, 34, "rgba(90,190,130,0.35)"); blob(390, 140, 30, "rgba(90,190,130,0.3)");
   // chandeliers: bright warm cores in the ceiling, with a soft halo
-  for (let k = 0; k < 6; k++) { const x = 40 + k * 86 + r() * 20, y = 46 + r() * 26; blob(x, y, 38, "rgba(255,200,120,0.55)"); blob(x, y, 12, "rgba(255,246,220,1)"); }
-  // warm light pools on the carpet
-  for (let k = 0; k < 4; k++) blob(60 + k * 128, 200, 46, "rgba(150,40,30,0.5)");
+  for (let k = 0; k < 6; k++) { const x = 40 + k * 86 + r() * 20, y = 52 + r() * 22; blob(x, y, 40, "rgba(255,206,130,0.6)"); blob(x, y, 12, "rgba(255,248,228,1)"); }
+  // a long bright streak across the glass (the room's light along the mirror's plane)
+  const st = g.createLinearGradient(0, 118, 0, 134); st.addColorStop(0, "rgba(255,240,210,0)"); st.addColorStop(0.5, "rgba(255,244,220,0.55)"); st.addColorStop(1, "rgba(255,240,210,0)");
+  g.fillStyle = st; g.fillRect(0, 118, W, 16);
   return c;
 }
 /** Foxing on the old glass (multiplies the reflection): near white, darker spots towards the edges. */
@@ -252,7 +256,7 @@ export function dressCasinoRich(T: any, scene: any, p: DressingParts): CasinoDre
   // any tier), with the old glass's foxing over it
   const reflT = tex(reflectCanvas());
   reflT.mapping = T.EquirectangularReflectionMapping;
-  const mirrorM = new T.MeshStandardMaterial({ map: tex(foxingCanvas()), color: "#c9b79a", metalness: 1, roughness: 0.05, envMap: reflT, envMapIntensity: 1.5 });
+  const mirrorM = new T.MeshStandardMaterial({ map: tex(foxingCanvas()), color: "#d9ccb6", metalness: 1, roughness: 0.04, envMap: reflT, envMapIntensity: 1.25 });
   void mirrorCanvas;
   const darkMarble = mats.marble({ colour: "#16241f", vein: "#c9a45a" });
   const creamMarble = mats.marble({ colour: "#ece3d3", vein: "#9b8a74" });

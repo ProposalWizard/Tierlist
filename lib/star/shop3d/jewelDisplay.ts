@@ -20,7 +20,7 @@ export const CLOSE_FOV = 26;
 /** A piece's size as it stands (metres): its widest side across, and its height. */
 export interface PieceFit { w: number; h: number }
 /** Part of the frame's width / height the piece fills in the close shot. */
-const FILL_W = 0.7, FILL_H = 0.52;
+const FILL_W = 0.85, FILL_H = 0.6;
 
 /**
  * Where the camera stands and looks for the close shot of a piece standing at (x, y0, z) (y0: the top of its
@@ -75,7 +75,7 @@ export function makeSparkle(T: any, n: number, positions?: number[], size = 0.01
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.BufferAttribute(pos, 3));
   g.setAttribute("color", new T.BufferAttribute(col, 3));
-  const m = new T.PointsMaterial({ size, map: glintTex(T), vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false, sizeAttenuation: true });
+  const m = new T.PointsMaterial({ size, map: glintTex(T), vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false, sizeAttenuation: true, depthTest: !!positions });
   const points = new T.Points(g, m);
   points.frustumCulled = false;
   points.renderOrder = 3;
@@ -93,11 +93,34 @@ export function makeSparkle(T: any, n: number, positions?: number[], size = 0.01
       mesh.geometry.computeBoundingBox?.();
       const bb = mesh.geometry.boundingBox;
       const v = new T.Vector3(), rr = rnd(seed);
+      // only where the piece's own picture is bright (metal and stones, not the dark bust or cushion): read it
+      // small, once, when it can be drawn (a packed KTX2 picture cannot: then any point in the upper part)
+      const uv = mesh.geometry.attributes.uv;
+      let bright: ((i: number) => boolean) | null = null;
+      try {
+        const img = mesh.material?.map?.image;
+        if (uv && img && (img.width ?? 0) > 0 && !mesh.material.map.isCompressedTexture) {
+          const S = 64, cv = document.createElement("canvas"); cv.width = cv.height = S;
+          const cg = cv.getContext("2d", { willReadFrequently: true })!;
+          cg.drawImage(img, 0, 0, S, S);
+          const px = cg.getImageData(0, 0, S, S).data, flip = mesh.material.map.flipY;
+          const u2 = new T.Vector2();
+          bright = (i) => {
+            u2.fromBufferAttribute(uv, i);
+            const x = Math.min(S - 1, Math.max(0, Math.floor((u2.x - Math.floor(u2.x)) * S)));
+            const fy = u2.y - Math.floor(u2.y), y = Math.min(S - 1, Math.max(0, Math.floor((flip ? 1 - fy : fy) * S)));
+            const o = (y * S + x) * 4;
+            return 0.3 * px[o] + 0.55 * px[o + 1] + 0.15 * px[o + 2] > 150;
+          };
+        }
+      } catch { bright = null; }
       let k = 0;
-      for (let tries = 0; k < n && tries < 4000; tries++) {
-        v.fromBufferAttribute(p, Math.floor(rr() * p.count));
+      for (let tries = 0; k < n && tries < 6000; tries++) {
+        const idx = Math.floor(rr() * p.count);
+        v.fromBufferAttribute(p, idx);
         // the upper two thirds: the bezel, the crown, the pendant, the chain on the chest (not the cushion or the plinth)
         if (bb && (v.y - bb.min.y) / Math.max(1e-6, bb.max.y - bb.min.y) < 0.33) continue;
+        if (bright && tries < 5000 && !bright(idx)) continue;
         pos[k * 3] = v.x; pos[k * 3 + 1] = v.y; pos[k * 3 + 2] = v.z; k++;
       }
       g.attributes.position.needsUpdate = true;
@@ -110,7 +133,7 @@ export function makeSparkle(T: any, n: number, positions?: number[], size = 0.01
       for (let i = 0; i < n; i++) {
         const b = beat[i];
         const s = Math.max(0, Math.sin(t * b.w + b.ph));
-        const a = Math.pow(s, 10) * 0.7 * k; // a brief flash, peak 0.7: under the glow threshold
+        const a = Math.pow(s, 6) * 0.75 * k; // a brief flash, peak 0.75: under the glow threshold
         col[i * 3] = a; col[i * 3 + 1] = a * (0.94 + 0.04 * b.warm); col[i * 3 + 2] = a * (0.86 + 0.12 * (1 - b.warm));
       }
       g.attributes.color.needsUpdate = true;
@@ -153,15 +176,15 @@ export function dressNiches(T: any, scene: any, o: NicheOpts): { stones: number[
   };
   // ── shared shapes, real size ──
   const R_RING = 0.0095; // a ring: 19 mm across the inside, a 1.8 mm band
-  const ringG = new T.TorusGeometry(R_RING, 0.0018, seg(6), seg(18));
+  const ringG = new T.TorusGeometry(R_RING, 0.0018, seg(4), seg(10));
   const stoneG = new T.OctahedronGeometry(0.0035);
-  const pillowG = new T.CylinderGeometry(0.022, 0.022, 0.05, seg(14)).rotateZ(Math.PI / 2); // a wrist pillow, along x
-  const strapG = new T.TorusGeometry(0.0245, 0.0055, seg(6), seg(20)).rotateY(Math.PI / 2); // round the pillow
-  const caseG = new T.CylinderGeometry(0.019, 0.019, 0.01, seg(18)); // a 38 mm case, 10 mm thick
-  const dialG = new T.CircleGeometry(0.0155, seg(18));
+  const pillowG = new T.CylinderGeometry(0.022, 0.022, 0.05, seg(10)).rotateZ(Math.PI / 2); // a wrist pillow, along x
+  const strapG = new T.TorusGeometry(0.0245, 0.0055, seg(4), seg(14)).rotateY(Math.PI / 2); // round the pillow
+  const caseG = new T.CylinderGeometry(0.019, 0.019, 0.01, seg(12)); // a 38 mm case, 10 mm thick
+  const dialG = new T.CircleGeometry(0.0155, seg(12));
   // the bust: a neck on sloping shoulders and a chest, on a round foot; flattened front to back
   const bustPts = [[0.062, 0], [0.062, 0.012], [0.03, 0.022], [0.027, 0.09], [0.09, 0.15], [0.118, 0.19], [0.11, 0.225], [0.07, 0.243], [0.036, 0.255], [0.032, 0.31], [0, 0.312]].map(([r, y]) => new T.Vector2(r, y));
-  const bustG = new T.LatheGeometry(bustPts, seg(22)).scale(1, 1, 0.5);
+  const bustG = new T.LatheGeometry(bustPts, seg(14)).scale(1, 1, 0.5);
   /** The chain round the bust's neck, falling to a point on the chest (follows the flattened bust's surface). */
   const chainG = (() => {
     const pts: any[] = [];
@@ -171,9 +194,20 @@ export function dressNiches(T: any, scene: any, o: NicheOpts): { stones: number[
       const rx = 0.068 + 0.03 * front, rz = 0.5 * (0.074 + 0.075 * front) + 0.004;
       pts.push(new T.Vector3(Math.sin(a) * rx, y, Math.cos(a) * rz));
     }
-    return new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), seg(56), 0.0022, seg(5), true);
+    return new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), seg(40), 0.0022, seg(4), true);
   })();
   const pendantG = new T.OctahedronGeometry(0.008).scale(0.85, 1.4, 0.6);
+  /** The back board (velvet over a panel, 1.0 x 0.6 m) and a necklace hanging on it: a 45 cm chain from a hook. */
+  const boardG = new T.BoxGeometry(1.0, 0.6, 0.02);
+  const HANG_DROP = 0.17;
+  const hangG = (() => {
+    // a 45 cm chain hanging from its hook: a deep U (near enough a catenary)
+    const pts: any[] = [];
+    for (let k = 0; k <= 24; k++) { const t = (k / 24) * 2 - 1; pts.push(new T.Vector3(t * 0.055 * (1 - 0.35 * (1 - t * t)), -HANG_DROP * (1 - t * t), 0)); }
+    return new T.TubeGeometry(new T.CatmullRomCurve3(pts), seg(20), 0.0018, seg(3), false);
+  })();
+  const hookG = new T.CylinderGeometry(0.004, 0.004, 0.012, seg(8)).rotateX(Math.PI / 2);
+  const studG = new T.TorusGeometry(0.006, 0.0012, seg(4), seg(8));
 
   o.xs.forEach((X, i) => {
     const y0 = o.shelfTop, z = o.z;
@@ -212,6 +246,24 @@ export function dressNiches(T: any, scene: any, o: NicheOpts): { stones: number[
       put(caseG, m, px, py2 + dy, z + dz, th);
       put(dialG, velvet, px, py2 + Math.cos(th) * 0.0365, z + Math.sin(th) * 0.0365, th - Math.PI / 2);
       if (k !== 1) stones.push(px + 0.012, py2 + Math.cos(th) * 0.038, z + Math.sin(th) * 0.034);
+    }
+    // ── a velvet board at the back of the niche: five necklaces hanging from it (45 cm chains), earrings under them ──
+    const boardZ = z - 0.2, boardH = 0.6, boardY = y0 + boardH / 2;
+    put(boardG, velvet, X, boardY, boardZ);
+    for (let k = 0; k < 5; k++) {
+      const hx = X - 0.4 + k * 0.2, top = boardY + boardH / 2 - 0.05, m = (k + i) % 2 === 0 ? (goldNiche ? goldM : silverM) : (goldNiche ? silverM : goldM);
+      put(hookG, m, hx, top + 0.006, boardZ + 0.016);
+      put(hangG, m, hx, top, boardZ + 0.016);
+      const gy = top - HANG_DROP - 0.012;
+      put(pendantG, stoneM, hx, gy, boardZ + 0.02);
+      stones.push(hx, gy, boardZ + 0.024);
+      // a pair of drop earrings between this necklace and the next
+      if (k < 4) for (const ex of [-0.018, 0.018]) {
+        const exx = hx + 0.1 + ex, ey = top - 0.07;
+        put(studG, m, exx, ey, boardZ + 0.016);
+        put(stoneG, stoneM, exx, ey - 0.012, boardZ + 0.018);
+        if (ex < 0) stones.push(exx, ey - 0.012, boardZ + 0.022);
+      }
     }
     // the niche light's pool on the shelf, under the pieces
     if (o.poolM) put(new T.PlaneGeometry(0.98, 0.34), o.poolM, X, y0 + 0.002, z, -Math.PI / 2).renderOrder = 1;

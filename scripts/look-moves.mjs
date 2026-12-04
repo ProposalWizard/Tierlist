@@ -50,7 +50,7 @@ const SHOTS = [
   ["casino-cage", "/star-life-dev?area=casino&place=0,2,0&cam=0.5,2.2,1.5,6.8,1.1,-4.3", 2],
   // round 6 (4 Dec 2026): a necklace card, a wall niche close, the casino's long view and a pillar's mirror
   ["shop-necklace-card", "/star-life-dev?area=shop&sel=counter,3&place=0.5,-5.3,3.14&card=1", 3],
-  ["shop-niche", "/star-life-dev?area=shop&place=-1.6,-4.9,3.14&cam=-0.5,1.85,-5.3,-0.1,1.7,-7.8", 2],
+  ["shop-niche", "/star-life-dev?area=shop&place=-4,-3,0&cam=0.1,1.95,-5.7,0,1.66,-7.8", 2],
   ["casino-long", "/star-life-dev?area=casino&place=0,6,3.14&cam=0,2.3,7.6,0,0.4,-5", 2],
   ["casino-pillar", "/star-life-dev?area=casino&place=3,-1,0&cam=2.6,1.75,-1.6,1.2,1.75,-4.3", 2],
   ["office", "/star-life-dev?area=office&shot=talk", 1],
