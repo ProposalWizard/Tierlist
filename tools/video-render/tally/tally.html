@@ -30,9 +30,8 @@ function layout(im,n,cx,cy,maxW,maxH){const asp=im.height/im.width;let best=null
 const EAT0=1.15,FLIGHT=.42; // when the first trophy leaves, and how long one trophy takes to be swallowed
 const eatStag=n=>Math.min(.25,.85/n);
 function row(k,y,num,pulse=0){const bw=barW(num),bx=X0;
- if(bw>0){g.fillStyle=k.color;g.fillRect(bx,y,bw,RH);t(String(num),bx+bw-20,y+RH/2+6,num>=100?150:164,"#fff",{a:"right",w:800,maxW:bw-30})}
- const cx=bx+bw;g.fillStyle="#fff";g.fillRect(cx,y,CODEW,RH);g.save();g.translate(cx+CODEW/2,y+RH/2);g.rotate(Math.PI/2);t(k.code,0,4,66,"#0b0b0b",{a:"center",w:800,ls:2});g.restore();
- const tx=cx+CODEW+GAP;g.save();g.translate(tx+TILEW/2,y+RH/2);g.scale(1+.13*pulse,1-.09*pulse);g.translate(-TILEW/2,-RH/2);rr(0,0,TILEW,RH,32);g.fillStyle=k.color;g.fill();g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const s=Math.min(172/im.width,190/im.height);g.drawImage(im,TILEW/2-im.width*s/2,RH/2-im.height*s/2,im.width*s,im.height*s)}if(pulse>0){g.globalAlpha=Math.min(.42,pulse*.42);g.fillStyle="#fff";rr(0,0,TILEW,RH,32);g.fill()}g.restore()}
+ if(bw>0){g.fillStyle=k.color;g.fillRect(bx,y,bw,RH);t(String(num),bx+bw-52,y+RH/2+6,num>=100?150:164,"#fff",{a:"right",w:800,maxW:bw-70})}
+ const cx=bx+bw;const tx=cx-(bw>0?26:0);g.save();g.translate(tx+TILEW/2,y+RH/2);g.scale(1+.13*pulse,1-.09*pulse);g.translate(-TILEW/2,-RH/2);rr(0,0,TILEW,RH,32);g.fillStyle=k.color;g.fill();g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const s=Math.min(172/im.width,190/im.height);g.drawImage(im,TILEW/2-im.width*s/2,RH/2-im.height*s/2,im.width*s,im.height*s)}if(pulse>0){g.globalAlpha=Math.min(.42,pulse*.42);g.fillStyle="#fff";rr(0,0,TILEW,RH,32);g.fill()}g.restore()}
 window.draw=tt=>{bg();
  t(D.title,W/2,158,66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
  const n=D.steps.length,s=tt<T0?-1:Math.min(n-1,Math.floor((tt-T0)/STEP)),u=s<0?0:tt-T0-s*STEP,fin=tt>=T0+n*STEP;
@@ -43,7 +42,7 @@ window.draw=tt=>{bg();
  const info={};D.clubs.forEach(k=>{const cnt=live?(st.counts[k.code]||0):0,stag=eatStag(Math.max(1,cnt)),arr=[];for(let j=0;j<cnt;j++)arr.push(EAT0+j*stag+FLIGHT);
   const eaten=arr.filter(a=>a<=u).length;let pulse=0;arr.forEach(a=>{if(u>=a)pulse+=Math.exp(-(u-a)*10)});info[k.code]={cnt,stag,arr,eaten,pulse:Math.min(1,pulse)}});
  const numOf=code=>{if(fin)return TOT[n][code];if(s<0)return 0;return TOT[s][code]+info[code].eaten};
- const rowY=code=>ROW0+posOf(code)*PITCH,tileCx=code=>X0+barW(numOf(code))+CODEW+GAP+TILEW/2;
+ const rowY=code=>ROW0+posOf(code)*PITCH,tileCx=code=>{const bw=barW(numOf(code));return X0+bw-(bw>0?26:0)+TILEW/2};
  // the competition's line and title, and its trophies standing to the right of the club, behind everything
  if(live){const al=ez(u/.2)*(1-cl((u-2.45)/.4));
   g.save();g.globalAlpha=al;g.strokeStyle="#fff";g.lineWidth=7;g.beginPath();g.moveTo(colX,LINE0);g.lineTo(colX,LINE1);g.stroke();g.restore();
