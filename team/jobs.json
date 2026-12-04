@@ -318,5 +318,13 @@
   "added": "2026-12-03T19:54:00Z",
   "title": "Progress 3 Dec: Mini Soccer Star cameras and shot look (test page)",
   "prompt": "Daily progress update, 2 Dec 19:54 to 3 Dec 19:54 (UK).\nNothing reached main on 2 Dec.\n\nStraight to main (10 changes), all on the test page /star-mss-dev and switched off in the game:\n- Mini Soccer Star look: a swerve trail and goal moment, shot cameras (close-up, chase, goal end), a free-kick camera, a see-through kick screen from the ball, slow flight with a longer trail, a net-side goal camera with the celebration played out, a drawn ball arc and bend, a snappier keeper dive, and an aim camera that only turns left and right.\n- The asset list was refreshed (stories/index.json was missing).\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-12-04",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-04T19:54:00Z",
+  "title": "Progress 4 Dec: Mini Soccer Star kick feel and test area extras (test page)",
+  "prompt": "Daily progress update, 3 Dec 19:54 to 4 Dec 19:54 (UK).\n\nStraight to main (4 changes), all on the test page /star-mss-dev and switched off in the game:\n- Mini Soccer Star: a fixed low aim camera behind you and a real 3D ball on the kick screen; kick feel (thump, hit-stop, shake, spin), camera lean and breath, a crowd cut and Man of the Match in the celebration.\n- Test area extras: coach hints, power % with a dotted fan, a Win/Draw target bar, rewind, rain and snow, goal words by kind, and share or save a goal picture.\n- Concept images for menus and home (mock-ups only, not built).\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
  }
 ]
