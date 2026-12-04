@@ -98,5 +98,15 @@
    "textures": 17
   },
   "crowd": null
+ },
+ "ballondor-wide": {
+  "calls": 46,
+  "triangles": 89458,
+  "skinnedMeshes": 1,
+  "tex": {
+   "MB": 21.3,
+   "textures": 4
+  },
+  "crowd": null
  }
 }

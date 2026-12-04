@@ -138,7 +138,7 @@ async function main() {
     const spots: any[] = [];
     for (let r = 0; r < 8; r++) for (let c = -6; c <= 6; c++) spots.push({ x: c * 0.75 + (r % 2) * 0.3, y: r * 0.45, z: -r * 1.0, yaw: Number(q.get("yaw") ?? 0), pose: sit ? "sit" : "stand", group: c < 0 ? 1 : 0 });
     for (let r = 0; r < 8; r++) { const st = new THREE.Mesh(new THREE.BoxGeometry(12, r * 0.45 + 0.01, 1), new THREE.MeshStandardMaterial({ color: 0x4a5060 })); st.position.set(0, (r * 0.45) / 2, -r); scene.add(st); }
-    const crowd = await buildCrowd(THREE, renderer, { seed: 3, tier, spots, groups: [{ shirt: "#d62828", trim: "#ffffff" }, { shirt: "#1f4fb4", trim: "#ffffff" }], dress: q.get("smart") ? "smart" : "fan", focus: [0, 1.6, 6], near: q.get("near") ? Number(q.get("near")) : undefined, full: q.get("full") === "1", chairs: sit ? { colour: "#5a1620", back: 0.5 } : null, mood: (q.get("mood") as any) ?? "clap" });
+    const crowd = await buildCrowd(THREE, renderer, { seed: 3, tier, spots, groups: [{ shirt: "#d62828", trim: "#ffffff" }, { shirt: "#1f4fb4", trim: "#ffffff" }], dress: q.get("smart") ? "smart" : "fan", focus: [0, 1.6, 6], near: q.get("near") ? Number(q.get("near")) : undefined, side: q.get("full") === "1" ? "full" : (q.get("side") as any) ?? "front", chairs: sit ? { colour: "#5a1620", back: 0.5 } : null, mood: (q.get("mood") as any) ?? "clap" });
     scene.add(crowd.root);
     const cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 200); cam.position.set(0, 2.4, 7); cam.lookAt(0, 1.6, -2);
     const bake = (crowd as any);

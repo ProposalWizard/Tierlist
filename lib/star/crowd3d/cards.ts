@@ -14,7 +14,7 @@
  */
 import type * as THREE from "three";
 import type { Person3D } from "../people3d";
-import { atlasLayout, angleIndex, type CrowdMember, type CrowdPose, type CrowdSpot } from "./cast";
+import { atlasLayout, angleIndex, cardAngles, type CardSide, type CrowdMember, type CrowdPose, type CrowdSpot } from "./cast";
 import { poseAt, clapMoments } from "./people";
 
 type Three = typeof import("three");
@@ -44,11 +44,11 @@ export interface CardBake {
 
 /**
  * Photograph `looks` (one array per pose) into one picture. `cell`: a cell's width in pixels.
- * `full`: from every side (eight angles); else the front half only (five: side to side through the front).
+ * `side`: "full" from every side (eight angles); "front" or "back": that half only (five, side to side).
  */
-export function bakeCards(T: Three, renderer: THREE.WebGLRenderer, looks: Partial<Record<CrowdPose, CardLook[]>>, o: { cell: number; full: boolean }): CardBake {
+export function bakeCards(T: Three, renderer: THREE.WebGLRenderer, looks: Partial<Record<CrowdPose, CardLook[]>>, o: { cell: number; side: CardSide }): CardBake {
   const t0 = performance.now();
-  const angles = o.full ? { a0: -180, step: 45, n: 8 } : { a0: -90, step: 45, n: 5 };
+  const angles = cardAngles(o.side);
   const poses = (Object.keys(looks) as CrowdPose[]).filter((k) => looks[k]?.length);
   const total = poses.reduce((s, k) => s + looks[k]!.length, 0) * CARD_FRAMES * angles.n;
   const L = atlasLayout(total, o.cell);
@@ -125,16 +125,51 @@ export function bakeCards(T: Three, renderer: THREE.WebGLRenderer, looks: Partia
   }
   rt.scissorTest = false;
   rt.viewport.set(0, 0, L.w, L.h);
+  // One clean-up pass into the picture the cards use: a lone bright pixel (a seam or a sheen the bake caught in
+  // a single pixel) takes its neighbours' colour; magnified, those pixels read as white specks on a coat.
+  const out = new T.WebGLRenderTarget(L.w, L.h, { colorSpace: T.SRGBColorSpace, depthBuffer: false });
+  out.texture.generateMipmaps = true;
+  out.texture.minFilter = T.LinearMipmapLinearFilter;
+  out.texture.magFilter = T.LinearFilter;
+  const pass = new T.ShaderMaterial({
+    uniforms: { uSrc: { value: rt.texture }, uTexel: { value: new T.Vector2(1 / L.w, 1 / L.h) } },
+    vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: DESPECKLE, blending: T.NoBlending, depthTest: false, depthWrite: false,
+  });
+  const tri = new T.BufferGeometry();
+  tri.setAttribute("position", new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const quadMesh = new T.Mesh(tri, pass);
+  quadMesh.frustumCulled = false;
+  const flat = new T.Scene();
+  flat.add(quadMesh);
+  renderer.setRenderTarget(out);
+  renderer.clear(true, false, false);
+  renderer.render(flat, cam);
+  tri.dispose(); pass.dispose(); rt.dispose();
   renderer.setRenderTarget(prevTarget);
   renderer.autoClear = prevAuto;
   renderer.setClearColor(prevColor, prevAlpha);
   renderer.shadowMap.enabled = prevShadow;
   return {
-    texture: rt.texture, w: L.w, h: L.h, cols: L.cols, rows: L.rows, cw: L.cw, ch: L.ch, angles, base, seat,
+    texture: out.texture, w: L.w, h: L.h, cols: L.cols, rows: L.rows, cw: L.cw, ch: L.ch, angles, base, seat,
     bytes: Math.round(L.w * L.h * 4 * 4 / 3), ms: Math.round(performance.now() - t0),
-    dispose: () => rt.dispose(),
+    dispose: () => out.dispose(),
   };
 }
+
+const DESPECKLE = /* glsl */ `
+uniform sampler2D uSrc;
+uniform vec2 uTexel;
+void main() {
+  vec2 uv = gl_FragCoord.xy * uTexel;
+  vec4 c = texture2D(uSrc, uv);
+  vec4 s = texture2D(uSrc, uv + vec2(uTexel.x, 0.0)) + texture2D(uSrc, uv - vec2(uTexel.x, 0.0))
+         + texture2D(uSrc, uv + vec2(0.0, uTexel.y)) + texture2D(uSrc, uv - vec2(0.0, uTexel.y));
+  vec3 own = c.rgb / max(c.a, 1e-3), around = s.rgb / max(s.a, 1e-3);
+  float lo = dot(own, vec3(0.3, 0.59, 0.11)), la = dot(around, vec3(0.3, 0.59, 0.11));
+  float speck = step(0.5, c.a) * step(2.0, s.a) * step(la * 1.6 + 0.03, lo);
+  gl_FragColor = vec4(mix(c.rgb, around * c.a, speck), c.a);
+}`;
 
 const VERT = /* glsl */ `
 attribute vec4 iSpot;   // x, y, z, facing
@@ -146,6 +181,7 @@ uniform vec4 uMood;     // frame A, frame B, claps a second, bob (m)
 uniform vec4 uGrid;     // cols, atlas w, atlas h, cell w
 uniform float uCellH;
 uniform vec2 uSize;
+uniform float uNear;
 varying vec2 vUv;
 varying vec4 vBox;
 varying float vShade;
@@ -158,7 +194,9 @@ void main() {
   float deg = degrees(rel) * iLook.z;
   deg = mod(deg + 180.0, 360.0) - 180.0;
   float n = uAng.z;
-  float ai = n > 7.5 ? mod(floor((deg - uAng.x) / uAng.y + 0.5) + n, n) : clamp(floor((deg - uAng.x) / uAng.y + 0.5), 0.0, n - 1.0);
+  float mid = uAng.x + uAng.y * (n - 1.0) * 0.5;
+  float dm = mod(deg - mid + 180.0, 360.0) - 180.0;
+  float ai = n > 7.5 ? mod(floor((deg - uAng.x) / uAng.y + 0.5) + n, n) : clamp(floor((dm + mid - uAng.x) / uAng.y + 0.5), 0.0, n - 1.0);
   float k = fract(uTime * uMood.z * iRate + iLook.y);
   float frame = k < 0.5 ? uMood.x : uMood.y;
   float cell = iLook.x + frame * n + ai;
@@ -174,6 +212,8 @@ void main() {
   vShade = iLook.w;
   vec4 mvPosition = viewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mvPosition;
+  // too near the lens to be a card (a blurry giant): not drawn
+  if (length(cameraPosition - base) < uNear) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   #include <logdepthbuf_vertex>
   #include <fog_vertex>
 }`;
@@ -218,7 +258,7 @@ export interface Cards {
  * One instanced mesh of cards, one per far spot. `members[i]` is the person at `spots[i]`; `poseOf` and the
  * bake say which cells he shows. `light`: the scene's brightness on them (1 = as photographed).
  */
-export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[], members: readonly CrowdMember[], o: { light?: number; tint?: string; ink?: number; cellOf: (i: number) => number }): Cards {
+export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[], members: readonly CrowdMember[], o: { light?: number; tint?: string; ink?: number; nearCut?: number; cellOf: (i: number) => number }): Cards {
   const n = spots.length;
   const quad = new T.PlaneGeometry(1, 1);
   quad.translate(0, 0.5, 0);
@@ -229,7 +269,10 @@ export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[],
   const spot = new Float32Array(n * 4), look = new Float32Array(n * 4), rate = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const s = spots[i], m = members[i];
-    spot.set([s.x, s.y, s.z, s.yaw], i * 4);
+    // a seated card stands where his body is (his hips sit back over the chair), not at his feet: the chair's
+    // back must hide his lower back, not his head
+    const back = s.pose === "sit" && bake.seat ? bake.seat.z : 0;
+    spot.set([s.x + Math.sin(s.yaw) * back, s.y, s.z + Math.cos(s.yaw) * back, s.yaw], i * 4);
     look.set([o.cellOf(i), m.phase, m.flip ? -1 : 1, m.shade], i * 4);
     rate[i] = m.rate;
   }
@@ -254,6 +297,7 @@ export function makeCards(T: Three, bake: CardBake, spots: readonly CrowdSpot[],
       uSize: { value: new T.Vector2(CARD_W, CARD_H) },
       uTexel: { value: new T.Vector2(1 / bake.w, 1 / bake.h) },
       uInk: { value: o.ink ?? 0.8 },
+      uNear: { value: o.nearCut ?? 0 },
     }]),
     vertexShader: VERT, fragmentShader: FRAG, fog: true,
   });

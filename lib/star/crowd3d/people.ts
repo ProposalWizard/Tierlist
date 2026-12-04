@@ -86,6 +86,9 @@ export interface CrowdLookIn {
   women: readonly ("w1" | "w2")[];
   /** No separate hair piece (one draw fewer: far stands). */
   noHair?: boolean;
+  /** Photographed only from behind: the shirt the coat's colour (a white shirt's edges, at a card's few
+   *  pixels, speckle through the coat's back). */
+  rear?: boolean;
 }
 
 /** 0..1 from an id and a word (the same id, the same answer). */
@@ -111,7 +114,7 @@ function manLook(i: CrowdLookIn) {
   } else if (i.dress === "smart") {
     const dark = ["#16171a", "#1f2533", "#22252b", "#2e3136", "#1b1d22", "#3a2f2a"];
     const coat = dark[Math.floor(r * dark.length)];
-    dress.suit = { coat, trousers: coat, shirt: r < 0.8 ? "#eef0f2" : "#c9d9ec", tie: r < 0.5 ? "#16171a" : r < 0.75 ? "#7a1d2b" : "#1d2a4a", shoes: "#141416" };
+    dress.suit = { coat, trousers: coat, shirt: i.rear ? coat : r < 0.8 ? "#eef0f2" : "#c9d9ec", tie:r < 0.5 ? "#16171a" : r < 0.75 ? "#7a1d2b" : "#1d2a4a", shoes: "#141416" };
   }
   return { L, dress };
 }

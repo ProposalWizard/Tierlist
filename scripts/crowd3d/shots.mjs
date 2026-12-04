@@ -27,12 +27,14 @@ const SHOTS = [
   ["ovation-wide", "?area=ovation&t=6&cam=6,2,10,-4,4,-30", 1],
   ["ballondor", "?area=ballondor&t=8", 1],
   ["ballondor-reveal", "?area=ballondor&t=15", 1],
+  ["ballondor-wide", "?area=ballondor&t=1", 1],
   ["awards", "?area=awards&t=16", 1],
   ["awards-late", "?area=awards&t=34", 1],
   ["bench", "?area=bench", 1],
   ["bench-cards", "?area=bench&near=0", 1],
   ["bench-sit", "?area=bench&sit=1&smart=1&full=1", 1],
   ["bench-atlas", "?area=bench&atlas=1", 1],
+  ["bench-rear", "?area=bench&atlas=1&sit=1&smart=1&side=rear&near=0", 1],
   ["karting", "?area=karting", 0, 9],
   ["karting-wide", "?area=karting&cam=-6,9,-78,10,2,0", 0, 9],
 ];
@@ -89,12 +91,16 @@ async function shoot(name, url, t, wait = 0) {
     if (wait) await page.waitForTimeout(wait * 1000);
     await page.waitForTimeout(1500);
     if (t) await page.evaluate((x) => window.__frameStep.seek(x), t);
+    // CROWD_PRE=<file>: a page expression run just before the still (hide a part to see what is behind it)
+    if (process.env.CROWD_PRE) { await page.evaluate(fs.readFileSync(process.env.CROWD_PRE, "utf8")); await page.evaluate((x) => window.__frameStep.seek(x), t || 0.5); }
     await page.waitForTimeout(300);
     const png = await page.screenshot({ type: "png" });
     const file = path.join(OUT, `${name}-${tag}-${tier}.webp`);
     const tmp = file.replace(/\.webp$/, ".png"); fs.writeFileSync(tmp, png);
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", tmp, "-quality", "80", file]); fs.unlinkSync(tmp);
     const c = await page.evaluate(() => ({ ...(window.__drawn ?? {}), tex: window.__texMem?.(), crowd: window.__crowd3d?.stats?.() ?? null }));
+    // CROWD_PROBE=<file>: a page expression in a file, its answer printed (a quick look inside a scene)
+    if (process.env.CROWD_PROBE) console.log("probe:", JSON.stringify(await page.evaluate(fs.readFileSync(process.env.CROWD_PROBE, "utf8"))));
     cost[name] = c; fs.writeFileSync(costFile, JSON.stringify(cost, null, 1));
     console.log(`${name}: ${JSON.stringify(c)}${errs.length ? `  errors: ${errs.slice(0, 3).join(" | ").slice(0, 300)}` : ""}`);
     return true;

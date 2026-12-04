@@ -25,13 +25,13 @@ import { farBodies } from "../world3d/farBodies";
 import { withMeshopt } from "../three3d/meshopt";
 import { cullSkinned } from "../three3d/cullPeople";
 import { guardRand } from "../guardOfHonour";
-import { CROWD_BUDGET, castCrowd, nearSpots, variantKinds, type CrowdDress, type CrowdGroup, type CrowdMix, type CrowdMood, type CrowdPose, type CrowdSpot, type CrowdKind } from "./cast";
+import { CROWD_BUDGET, castCrowd, nearSpots, variantKinds, type CrowdDress, type CrowdGroup, type CrowdMix, type CrowdMood, type CrowdPose, type CrowdSpot, type CrowdKind, type CardSide } from "./cast";
 import { loadCrowdAnims, loadCrowdMen, makeCrowdPerson, clipFor, type CrowdLookIn, type CrowdPerson } from "./people";
 import { bakeCards, makeCards, CARD_FRAMES, type CardBake, type Cards } from "./cards";
 
 type Three = typeof import("three");
 
-export type { CrowdSpot, CrowdGroup, CrowdMood, CrowdPose, CrowdDress, CrowdMix } from "./cast";
+export type { CrowdSpot, CrowdGroup, CrowdMood, CrowdPose, CrowdDress, CrowdMix, CardSide } from "./cast";
 export { crowdKitOn } from "./switch";
 
 export interface CrowdOptions {
@@ -48,8 +48,16 @@ export interface CrowdOptions {
   near?: number;
   /** Baked looks in all (default: the tier's budget), shared out over the groups by how many spots each has. */
   variants?: number;
-  /** Cards seen from every side (the audience seen from behind); else from the front half only. */
-  full?: boolean;
+  /** Which side of the crowd the camera sees (the card angles baked): "front" (stands, the default), "back"
+   *  (an audience seen from behind) or "full". */
+  side?: CardSide;
+  /** Cards nearer the lens than this (m) are not drawn (a blurry giant); 0: always drawn. */
+  nearCut?: number;
+  /** A card cell's width in pixels (default: the tier's budget). A crowd the camera comes close to takes a
+   *  bigger cell and fewer angles or looks, so the picture stays the same size. */
+  cell?: number;
+  /** Men's heads beyond the scene's own (default: the tier's budget); each is one more picture on the chip. */
+  newHeads?: number;
   /** The scene's brightness on the cards (1 = the bake's studio light), and a colour over it. */
   light?: number;
   tint?: string;
@@ -106,7 +114,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   // the men's heads: the scene's own first, then up to newHeads more (each new head file is a picture on the chip)
   const prefer = o.dress === "smart" ? [...TOON_SUIT_HEADS, ...TOON_PLAYER_HEADS] : [...TOON_PLAYER_HEADS];
   const own = (o.heads ?? []).filter((h) => prefer.includes(h));
-  const heads = [...own, ...prefer.filter((h) => !own.includes(h)).slice(0, B.newHeads + (own.length ? 0 : 1))];
+  const heads = [...own, ...prefer.filter((h) => !own.includes(h)).slice(0, (o.newHeads ?? B.newHeads) + (own.length ? 0 : 1))];
   const groups = o.dress === "smart" || !o.groups.length ? [null] : o.groups;
   const V = Math.max(groups.length, o.variants ?? B.variants);
   // each group's share of the looks, by its spots (at least 1)
@@ -124,7 +132,7 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
   const groupOf = (s: CrowdSpot) => (groups.length === 1 ? 0 : Math.min(groups.length - 1, s.group ?? 0));
   const lookIn = (id: string, kind: CrowdKind, g: number): CrowdLookIn => ({ id, kind, dress: o.dress, group: groups[g], heads, women: B.women });
   // the looks to photograph: per group, its share of men, women and kids
-  const variantIns: CrowdLookIn[][] = groups.map((_, g) => variantKinds(o.seed, g, share[g], mix, o.dress).map((k, v) => lookIn(`crowd-${o.seed}-g${g}v${v}`, k, g)));
+  const variantIns: CrowdLookIn[][] = groups.map((_, g) => variantKinds(o.seed, g, share[g], mix, o.dress).map((k, v) => ({ ...lookIn(`crowd-${o.seed}-g${g}v${v}`, k, g), rear: o.side === "rear" })));
   const nearIns = nearIdx.map((i) => ({ ...lookIn(members[i].id, o.nearMenOnly ? "man" : members[i].kind, groupOf(o.spots[i])), noHair: !!o.nearMenOnly }));
   const [anims, men] = await Promise.all([loadCrowdAnims(T, loader), loadCrowdMen(loader, [...variantIns.flat(), ...nearIns])]);
 
@@ -152,14 +160,14 @@ export async function buildCrowd(T: Three, renderer: THREE.WebGLRenderer, o: Cro
         }
       }
     }
-    bake = bakeCards(T, renderer, looks, { cell: B.cell, full: !!o.full });
+    bake = bakeCards(T, renderer, looks, { cell: o.cell ?? B.cell, side: o.side ?? "front" });
     for (const list of Object.values(built)) for (const cp of list) { if (cp.kind !== "man") cp.p.root.traverse((m: any) => texturesOf(m, bakeOnly)); cp.dispose(); }
     if (farIdx.length) {
       const off: number[] = []; let acc = 0; for (const s of share) { off.push(acc); acc += s; }
       const farSpots = farIdx.map((i) => o.spots[i]);
       const farMembers = farIdx.map((i) => members[i]);
       cards = makeCards(T, bake, farSpots, farMembers, {
-        light: o.light, tint: o.tint,
+        light: o.light, tint: o.tint, nearCut: o.nearCut,
         cellOf: (k) => {
           const s = farSpots[k], g = groupOf(s), list = bake!.base[s.pose ?? "stand"].length ? bake!.base[s.pose ?? "stand"] : bake!.base[s.pose === "sit" ? "stand" : "sit"];
           return list[(off[g] + (farMembers[k].variant % share[g])) % list.length];

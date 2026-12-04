@@ -134,9 +134,13 @@ export function atlasLayout(cells: number, cell: number, maxW = 2048): { cols: n
 /** The baked picture's memory on the graphics chip, bytes (RGBA8 plus its mip levels). */
 export const atlasBytes = (w: number, h: number) => Math.round(w * h * 4 * 4 / 3);
 
+/** Which side of the crowd the camera sees: the front half (stands), the back half (an audience seen from
+ *  behind), "rear" (three angles round his back only: an audience the camera stays behind) or every side. */
+export type CardSide = "front" | "back" | "rear" | "full";
+
 /** Card angles: the view from straight in front (0) round to his side or back, degrees, evenly spaced. */
-export function cardAngles(full: boolean): { a0: number; step: number; n: number } {
-  return full ? { a0: -180, step: 45, n: 8 } : { a0: -90, step: 45, n: 5 };
+export function cardAngles(side: CardSide): { a0: number; step: number; n: number } {
+  return side === "full" ? { a0: -180, step: 45, n: 8 } : side === "back" ? { a0: 90, step: 45, n: 5 } : side === "rear" ? { a0: 135, step: 45, n: 3 } : { a0: -90, step: 45, n: 5 };
 }
 
 /** The angle index a card shows: his facing against the line to the camera (radians), mirrored when flipped. */
@@ -145,5 +149,8 @@ export function angleIndex(rel: number, a: { a0: number; step: number; n: number
   if (flip) deg = -deg;
   deg = ((deg + 180) % 360 + 360) % 360 - 180;
   if (a.n === 8) return ((Math.round((deg - a.a0) / a.step) % 8) + 8) % 8;
-  return Math.max(0, Math.min(a.n - 1, Math.round((deg - a.a0) / a.step)));
+  // a half set: measured from its own middle (the back half's middle is 180, across the -180/180 seam)
+  const c = a.a0 + (a.step * (a.n - 1)) / 2;
+  const d = ((deg - c + 180) % 360 + 360) % 360 - 180;
+  return Math.max(0, Math.min(a.n - 1, Math.round((d + c - a.a0) / a.step)));
 }

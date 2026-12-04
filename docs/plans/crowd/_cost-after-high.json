@@ -44,5 +44,74 @@
    },
    "bakeMs": 1523
   }
+ },
+ "ballondor": {
+  "calls": 42,
+  "triangles": 108212,
+  "skinnedMeshes": 16,
+  "tex": {
+   "MB": 32.6,
+   "textures": 6
+  },
+  "crowd": {
+   "spots": 273,
+   "near": 10,
+   "cards": 263,
+   "looks": 5,
+   "chairs": 273,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1209
+  }
+ },
+ "ballondor-reveal": {
+  "calls": 52,
+  "triangles": 141348,
+  "skinnedMeshes": 18,
+  "tex": {
+   "MB": 32.6,
+   "textures": 6
+  },
+  "crowd": {
+   "spots": 273,
+   "near": 10,
+   "cards": 263,
+   "looks": 5,
+   "chairs": 273,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1208
+  }
+ },
+ "ballondor-wide": {
+  "calls": 55,
+  "triangles": 104129,
+  "skinnedMeshes": 12,
+  "tex": {
+   "MB": 32.6,
+   "textures": 6
+  },
+  "crowd": {
+   "spots": 273,
+   "near": 10,
+   "cards": 263,
+   "looks": 5,
+   "chairs": 273,
+   "heads": 4,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1239
+  }
  }
 }
