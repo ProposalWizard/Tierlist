@@ -414,6 +414,20 @@ def shotlist():
 
 SH = {}; TR = 0.0; TT_ROLL = 5.4
 
+# Casemiro is in the background of these shots, lying down (only where he is not already in the shot)
+EGG = {"seen": (10, 2.4), "ten": (10, -1.8), "first": (9, 2.0), "twocb": (9, -1.8), "wins": (8, 1.6), "why": (10, -2.2),
+       "bruno": (9, 2.0), "zirk": (9, -2.0), "asked": (8, 1.8), "watch": (10, 2.2), "score": (9, -2.0), "away": (10, 2.2), "anyway": (9, -2.2)}
+def egg_spot(cam, lid):
+    """A spot `dist` m out along the camera's line and `lat` m to the side, kept on the pitch; he lies across the view."""
+    (px, py, _), (lx, ly, _), lens = cam
+    dist, lat = EGG[lid]; dx, dy = lx - px, ly - py; n = math.hypot(dx, dy) or 1; dx, dy = dx / n, dy / n
+    lat = lat * lens / 30.0 * 0.6
+    for k in range(20):
+        x, y = px + dx * dist - dy * lat, py + dy * dist + dx * lat
+        if abs(x) < 55 and abs(y) < 35: break
+        dist *= 0.85; lat *= 0.85
+    return (x, y, math.atan2(dx, -dy))
+
 def main():
     global TR, TT_ROLL
     actors, ball, cam, cones, bibs = scene.build_all()
@@ -447,6 +461,10 @@ def main():
         # every shot drifts in a little (6% of the way to what it looks at): no locked-off camera reads as a freeze
         u = ease((T - t0) / max(t1 - t0, 0.01)) * 0.06
         c = (V3(c[0], c[1], u), c[1], c[2])
+        lie = None
+        if "casemiro" not in A and lid in EGG:   # comment bait: Casemiro lying on the grass, hands behind his head, all session
+            A = dict(A); lie = egg_spot(c, lid)
+            A["casemiro"] = ST(lie[:2], lie[2], dict(pose("stand", 0), aLx=2.8, aLy=0.5, aRx=2.8, aRy=-0.5, lL=0.0, lR=0.12, lift=0.17))
         for pid, a in actors.items():
             st = A.get(pid); r = a["root"]
             if st is None:
@@ -455,7 +473,7 @@ def main():
             P = st["pose"]
             put(r, "location", 0, f, st["pos"][0]); put(r, "location", 1, f, st["pos"][1])
             put(r, "location", 2, f, P["bob"] + P.get("lift", 0.0))
-            put(r, "rotation_euler", 0, f, 0.0); put(r, "rotation_euler", 1, f, 0.0)
+            put(r, "rotation_euler", 0, f, 0.0); put(r, "rotation_euler", 1, f, (math.pi / 2 if (pid == "casemiro" and lie) else 0.0))
             put(r, "rotation_euler", 2, f, st["face"] - math.pi / 2)
             put(a["body"], "rotation_euler", 0, f, -P["tilt"])
             put(a["legL"], "rotation_euler", 0, f, P["lL"]); put(a["legR"], "rotation_euler", 0, f, P["lR"])
