@@ -70,12 +70,12 @@
   "px": 1.2487179487179487
  },
  "street-wide": {
-  "draws": 147,
-  "tris": 221577,
+  "draws": 122,
+  "tris": 164161,
   "fps": 1,
-  "worstMs": 3291,
+  "worstMs": 1453,
   "shadow": 14,
-  "skinned": 18,
+  "skinned": 11,
   "posts": 11,
   "px": 2
  },
@@ -187,6 +187,197 @@
   "worstMs": 942,
   "shadow": 12,
   "skinned": 8,
+  "posts": 11,
+  "px": 2
+ },
+ "ballondor": {
+  "draws": 55,
+  "tris": 289337,
+  "fps": 4,
+  "worstMs": 326,
+  "shadow": 6,
+  "skinned": 8,
+  "posts": 0,
+  "px": 2
+ },
+ "ballondor-late": {
+  "draws": 2,
+  "tris": 29208,
+  "fps": 4,
+  "worstMs": 823,
+  "shadow": 0,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ },
+ "awards": {
+  "draws": 30,
+  "tris": 65823,
+  "fps": 5,
+  "worstMs": 339,
+  "shadow": 3,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ },
+ "awards-late": {
+  "draws": 29,
+  "tris": 33727,
+  "fps": 5,
+  "worstMs": 283,
+  "shadow": 3,
+  "skinned": 0,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-signing": {
+  "draws": 185,
+  "tris": 129653,
+  "fps": 2,
+  "worstMs": 690,
+  "shadow": 5,
+  "skinned": 6,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-goal": {
+  "draws": 110,
+  "tris": 230921,
+  "fps": 2,
+  "worstMs": 926,
+  "shadow": 17,
+  "skinned": 19,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-trophy": {
+  "draws": 143,
+  "tris": 283655,
+  "fps": 1,
+  "worstMs": 1094,
+  "shadow": 21,
+  "skinned": 24,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-walkout": {
+  "draws": 101,
+  "tris": 334457,
+  "fps": 1,
+  "worstMs": 896,
+  "shadow": 26,
+  "skinned": 32,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-press": {
+  "draws": 203,
+  "tris": 466029,
+  "fps": 2,
+  "worstMs": 920,
+  "shadow": 34,
+  "skinned": 43,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-mentor": {
+  "draws": 26,
+  "tris": 91957,
+  "fps": 2,
+  "worstMs": 747,
+  "shadow": 5,
+  "skinned": 6,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-farewell": {
+  "draws": 171,
+  "tris": 552166,
+  "fps": 1,
+  "worstMs": 1090,
+  "shadow": 41,
+  "skinned": 57,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-goal-late": {
+  "draws": 110,
+  "tris": 230923,
+  "fps": 2,
+  "worstMs": 892,
+  "shadow": 17,
+  "skinned": 19,
+  "posts": 0,
+  "px": 2
+ },
+ "transition-car": {
+  "draws": 63,
+  "tris": 111648,
+  "fps": 2,
+  "worstMs": 890,
+  "shadow": 4,
+  "skinned": 6,
+  "posts": 1,
+  "px": 2
+ },
+ "transition-door": {
+  "draws": 57,
+  "tris": 87603,
+  "fps": 2,
+  "worstMs": 885,
+  "shadow": 4,
+  "skinned": 6,
+  "posts": 1,
+  "px": 2
+ },
+ "home-player": {
+  "draws": 5,
+  "tris": 30214,
+  "fps": 18,
+  "worstMs": 106,
+  "shadow": 0,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ },
+ "talk3d": null,
+ "house-face": {
+  "draws": 43,
+  "tris": 68342,
+  "fps": 2,
+  "worstMs": 867,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 11,
+  "px": 2
+ },
+ "house-room": {
+  "draws": 47,
+  "tris": 68654,
+  "fps": 2,
+  "worstMs": 849,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 11,
+  "px": 2
+ },
+ "street-face": {
+  "draws": 59,
+  "tris": 93811,
+  "fps": 1,
+  "worstMs": 964,
+  "shadow": 14,
+  "skinned": 4,
+  "posts": 11,
+  "px": 2
+ },
+ "garden-face": {
+  "draws": 29,
+  "tris": 67691,
+  "fps": 1,
+  "worstMs": 1330,
+  "shadow": 0,
+  "skinned": 4,
   "posts": 11,
   "px": 2
  }

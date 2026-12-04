@@ -23,7 +23,10 @@ fs.mkdirSync(OUT, { recursive: true });
 // a wide camera above and behind the walking player (place controllers' debugCamera)
 const wideOf = (g, back, up) => `(() => { const c = window.${g}; const w = c.where(); const s = Math.sin(w.yaw ?? 0), k = Math.cos(w.yaw ?? 0);
   c.debugCamera([w.x - s * ${back} + k * ${back * 0.5}, ${up}, w.z - k * ${back} - s * ${back * 0.5}], [w.x + s * 4, 1, w.z + k * 4]); })()`;
-const clickCard = (label) => `(() => { for (const c of document.querySelectorAll('.rt-card')) if (c.querySelector('.rt-ct')?.textContent?.trim() === ${JSON.stringify(label)}) c.querySelector('button')?.click(); })()`;
+// in front of him, looking back at his face (and the place behind him)
+const faceOf = (g, d, up, at = 1.5) => `(() => { const c = window.${g}; const w = c.where(); const s = Math.sin(w.yaw ?? 0), k = Math.cos(w.yaw ?? 0);
+  c.debugCamera([w.x + s * ${d}, ${up}, w.z + k * ${d}], [w.x, ${at}, w.z]); })()`;
+const clickCard =(label) => `(() => { for (const c of document.querySelectorAll('.rt-card')) if (c.querySelector('.rt-ct')?.textContent?.trim() === ${JSON.stringify(label)}) c.querySelector('button')?.click(); })()`;
 const clickText = (t) => `(() => { for (const b of document.querySelectorAll('button')) if (b.textContent?.includes(${JSON.stringify(t)})) { b.click(); break; } })()`;
 const seek = (t) => `(() => window.__frameStep?.seek?.(${t}))()`;
 
@@ -33,10 +36,14 @@ const SHOTS = [
   ["garden-wide", "/star-garden3d-dev?bare=1", 8, wideOf("__garden3d", 16, 11), 3],
   ["garden-levels", "/star-garden-levels-dev?level=3&bare=1", 10],
   ["house", "/star-home3d-dev?bare=1&tier=villa", 8],
-  ["house-wide", "/star-home3d-dev?bare=1&tier=villa", 8, wideOf("__home3d", 3.2, 2.7), 3],
+  
   ["house-starter", "/star-home3d-dev?bare=1&tier=starter", 8],
+  ["garden-face", "/star-garden3d-dev?bare=1", 8, faceOf("__garden3d", 1.6, 1.6), 3],
+  ["house-face", "/star-home3d-dev?bare=1&tier=villa", 8, faceOf("__home3d", 1.6, 1.6), 3],
+  ["house-room", "/star-home3d-dev?bare=1&tier=villa", 8, faceOf("__home3d", 4, 2.3, 1.1), 3],
+  ["street-face", "/star-street-dev?bare=1", 8, faceOf("__street3d", 1.6, 1.6), 3],
   ["street", "/star-street-dev?bare=1", 8],
-  ["street-wide", "/star-street-dev?bare=1", 8, wideOf("__street3d", 14, 9), 3],
+  ["street-wide", "/star-street-dev?bare=1", 8, wideOf("__street3d", 8, 16), 3],
   ["barber", "/star-street-dev?barber=1&bare=1&seated=1", 10],
   ["barber-room", "/star-street-dev?barber=1&bare=1", 10],
   ["drive", "/star-drive3d-dev?free=home&film=1", 12],
@@ -55,8 +62,8 @@ const SHOTS = [
   ["awards-late", "/star-awards-night-dev", 5, clickText("Play the night"), 34],
   ...["signing", "goal", "trophy", "walkout", "press", "mentor", "farewell"].map((f) => [`cut-${f}`, `/star-3d-bench-dev/scene?scene=director&fixture=${f}&clean=1`, 10, seek(4), 3]),
   ["cut-goal-late", "/star-3d-bench-dev/scene?scene=director&fixture=goal&clean=1", 10, seek(8), 3],
-  ["transition-car", "/star-transitions-dev?kind=garden-car&career=a&t=3", 10, seek(3), 3],
-  ["transition-door", "/star-transitions-dev?kind=front-door&career=a&t=3", 10, seek(3), 3],
+  ["transition-car", "/star-transitions-dev?kind=garden-car&career=a&play=1&t=3", 10, seek(3), 3],
+  ["transition-door", "/star-transitions-dev?kind=front-door&career=a&play=1&t=3", 10, seek(3), 3],
   ["home-player", "/star-3d-bench-dev/home", 10],
   ["talk3d", "/star-talk3d-dev", 14],
 ];
