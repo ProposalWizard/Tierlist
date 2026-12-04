@@ -1,0 +1,128 @@
+{
+ "areas": {
+  "ballondor": {"title": "Ballon d'Or night", "score": 3.7, "sub": "High close, High late, Low", "shots": [
+   ["raw/ballondor-high.webp", "High. Three tiny men on podiums; half the screen is black; the crowd is heads with no faces"],
+   ["raw/ballondor-low.webp", "Low. Same picture: nothing gained or lost"]]},
+  "map": {"title": "Drive map (table-top)", "score": 3.6, "sub": "High and Low", "shots": [
+   ["raw/drive-map-high.webp", "High. Grey boxes on a grey board: reads as a wireframe, not a town"],
+   ["raw/drive-map-low.webp", "Low. The grey buildings vanish: a green patch, a few roofs, lines"]]},
+  "awards": {"title": "Season awards night", "score": 4.0, "sub": "High early, High later, Low", "shots": [
+   ["raw/awards-high.webp", "High. The board and cards cover most of the room"],
+   ["raw/awards-late-high.webp", "High, winner walking up. Guests are grey balls with no faces"],
+   ["raw/awards-low.webp", "Low. Same as High"]]},
+  "house": {"title": "Your house", "score": 4.3, "sub": "High behind, face, room; Low", "shots": [
+   ["raw/house-high.webp", "High, villa hallway. Washed-out beige; big empty floor"],
+   ["raw/house-face-high.webp", "High, his face. Good drawn face; the hoodie is a flat grey sack"],
+   ["raw/house-room-high.webp", "High, the room behind him. Blank pale walls, one odd yellow sign"],
+   ["raw/house-starter-high.webp", "High, starter flat. Better: a bed, a cabinet, a rug"],
+   ["raw/house-low.webp", "Low. Same light; no contact shadow"],
+   ["raw/house-face-low.webp", "Low face. Skin holds its colour"]]},
+  "farewell": {"title": "Farewell: guard of honour", "score": 4.5, "sub": "High close, High wide, Low close, Low wide", "shots": [
+   ["raw/farewell-high.webp", "High. Players fine; the stand is a wall of coloured boxes; black sky"],
+   ["raw/farewell-wide-high.webp", "High wide. Tunnel is a black box; top 40% empty"],
+   ["raw/farewell-low.webp", "Low. No shadows: every man floats; crowd thins to scattered boxes"],
+   ["raw/farewell-wide-low.webp", "Low wide"]]},
+  "ovation": {"title": "Farewell: standing ovation", "score": 4.5, "sub": "High close, High wide, Low close, Low wide", "shots": [
+   ["raw/ovation-high.webp", "High. Clap pose reads; the crowd is box tiles"],
+   ["raw/ovation-wide-high.webp", "High wide. Men small and spread out; black sky"],
+   ["raw/ovation-low.webp", "Low. Men float, stand reads as a broken bar code"],
+   ["raw/ovation-wide-low.webp", "Low wide"]]},
+  "compound": {"title": "Training compound (test page only)", "score": 4.5, "sub": "High, High arrival, Low arrival", "shots": [
+   ["raw/compound-high.webp", "High. Plain tarmac, a sign, a fence: tidy but bare"],
+   ["raw/compound-arrive-high.webp", "High, arrival. Nobody else in sight"],
+   ["raw/compound-arrive-low.webp", "Low. Same"],
+   ["raw/compound-low.webp", "Low, the light page"]]},
+  "gym": {"title": "Gym (test page only)", "score": 4.7, "sub": "High, High bench, Low", "shots": [
+   ["raw/gym-high.webp", "High. A grey box room; mats float on the floor"],
+   ["raw/gym-bench-high.webp", "High. Better dressed: racks, a mate in the back"],
+   ["raw/gym-low.webp", "Low"],
+   ["raw/gym-bench-low.webp", "Low"]]},
+  "drive": {"title": "Free drive and towns", "score": 4.8, "sub": "High car, on foot, town; Low", "shots": [
+   ["raw/drive-high.webp", "High. Car good; road and houses plain; white haze horizon"],
+   ["raw/drive-foot-high.webp", "High on foot. He stands beside the car, kit on; street empty"],
+   ["raw/drive-town-high.webp", "High town. Same street look as home"],
+   ["raw/drive-low.webp", "Low. Shadows gone; the car floats on the road"],
+   ["raw/drive-foot-low.webp", "Low on foot"]]},
+  "crossbar": {"title": "Crossbar Challenge", "score": 5.0, "sub": "High close, High wide, Low close, Low wide", "shots": [
+   ["raw/crossbar-high.webp", "High. Clean pitch, good trees; you alone"],
+   ["raw/crossbar-wide-high.webp", "High wide. An empty pitch: nobody in frame"],
+   ["raw/crossbar-low.webp", "Low. Trees turn to low-poly blobs; no shadow under him"],
+   ["raw/crossbar-wide-low.webp", "Low wide"]]},
+  "karting": {"title": "Karting", "score": 5.0, "sub": "High, High wide, Low, Low wide", "shots": [
+   ["raw/karting-high.webp", "High. Drivers are helmet blobs on box karts"],
+   ["raw/karting-wide-high.webp", "High wide. Track and trees fine"],
+   ["raw/karting-low.webp", "Low. Close to High"],
+   ["raw/karting-wide-low.webp", "Low wide"]]},
+  "office-signing": {"title": "Manager's office and signing", "score": 5.3, "sub": "High office, reply, signing, talk; Low", "shots": [
+   ["raw/office-high.webp", "High. Nice window; a black desk slab fills the bottom 40%; red patch under his chin"],
+   ["raw/office-reply-high.webp", "High reply. The back of a grey head fills the left"],
+   ["raw/signing-high.webp", "High signing. Contract reads; the hand is a mitten"],
+   ["raw/signing-talk-high.webp", "High talk"],
+   ["raw/office-low.webp", "Low office"],
+   ["raw/signing-low.webp", "Low signing"]]},
+  "drills": {"title": "3D drills", "score": 5.5, "sub": "High free roam, wide, two touch, stadium; Low", "shots": [
+   ["raw/drills-high.webp", "High free roam. He is half off the left edge"],
+   ["raw/drills-two-touch-high.webp", "High two touch. Clean; one mate"],
+   ["raw/freeroam-bench-high.webp", "High, the Look H stadium. The best outdoor picture in the game"],
+   ["raw/drills-wide-high.webp", "High wide. Empty pitch"],
+   ["raw/drills-low.webp", "Low free roam"],
+   ["raw/freeroam-bench-low.webp", "Low stadium"]]},
+  "barber": {"title": "Barber's", "score": 6.0, "sub": "High chair, room; Low", "shots": [
+   ["raw/barber-high.webp", "High. Best face in the game; good fade and beard"],
+   ["raw/barber-room-high.webp", "High room. Flat light, no finishing pass; floor tiles strong"],
+   ["raw/barber-low.webp", "Low chair"]]},
+  "casino": {"title": "Casino", "score": 6.0, "sub": "High close, face, long, wide; Low", "shots": [
+   ["raw/casino-high.webp", "High. Rich carpet and gold; the race screen is a flat green box"],
+   ["raw/casino-face-high.webp", "High face. Good face; arms hang stiff"],
+   ["raw/casino-long-high.webp", "High long view"],
+   ["raw/casino-wide-high.webp", "High wide"],
+   ["raw/casino-low.webp", "Low"],
+   ["raw/casino-wide-low.webp", "Low wide"]]},
+  "shop": {"title": "Shop", "score": 6.2, "sub": "High close, face, wide; Low", "shots": [
+   ["raw/shop-high.webp", "High. Warm, well lit, reads as a shop"],
+   ["raw/shop-face-high.webp", "High face. Clean face; A-pose arms, mitten hands"],
+   ["raw/shop-wide-high.webp", "High wide. Empty floor: no staff, no shoppers"],
+   ["raw/shop-low.webp", "Low. Close to High; same 89 draw calls"],
+   ["raw/shop-wide-low.webp", "Low wide"]]},
+  "cutscenes": {"title": "Cut scenes (director)", "score": 6.2, "sub": "High: signing, goal x2, trophy, walk-out, press, Icon, farewell; Low", "shots": [
+   ["raw/cut-signing-high.webp", "Signing. Camera above his head; the hand covers the contract"],
+   ["raw/cut-goal-high.webp", "Goal. Grey tower blocks behind the stand"],
+   ["raw/cut-goal-late-high.webp", "Goal, later. Strong"],
+   ["raw/cut-trophy-high.webp", "Trophy lift. Strong"],
+   ["raw/cut-walkout-high.webp", "Walk-out. Good"],
+   ["raw/cut-press-high.webp", "Press. White shirt, plain room"],
+   ["raw/cut-mentor-high.webp", "The Icon. Face pale grey, washed"],
+   ["raw/cut-farewell-high.webp", "Farewell. Good"],
+   ["raw/cut-goal-low.webp", "Goal, Low"],
+   ["raw/cut-mentor-low.webp", "The Icon, Low: still pale"],
+   ["raw/cut-press-low.webp", "Press, Low"]]},
+  "garden": {"title": "Garden", "score": 6.3, "sub": "High behind, face, wide, levels; Low", "shots": [
+   ["raw/garden-high.webp", "High. The shop front and path read well"],
+   ["raw/garden-face-high.webp", "High face. Good; sunglasses arm sticks out past the cap"],
+   ["raw/garden-wide-high.webp", "High wide. Rich, but trees block the view"],
+   ["raw/garden-levels-high.webp", "High, garden level 3"],
+   ["raw/garden-low.webp", "Low. Close to High, no shadow under him"],
+   ["raw/garden-face-low.webp", "Low face"]]},
+  "street": {"title": "High street", "score": 6.3, "sub": "High behind, face, wide; Low", "shots": [
+   ["raw/street-high.webp", "High. Lively: walkers, bunting, cars"],
+   ["raw/street-face-high.webp", "High face. Good face"],
+   ["raw/street-wide-high.webp", "High, from above. Roofs are flat white"],
+   ["raw/street-low.webp", "Low. Pixel ratio drops to 1: soft"],
+   ["raw/street-face-low.webp", "Low face"]]},
+  "home-player": {"title": "Home screen player", "score": 6.5, "sub": "High, Low", "shots": [
+   ["raw/home-player-high.webp", "High. Painted stadium behind a clean figure"],
+   ["raw/home-player-low.webp", "Low"]]},
+  "transitions": {"title": "Transition clips (off in the career)", "score": 3.6, "sub": "High", "shots": [
+   ["raw/transition-car-high.webp", "Garden to car. He stands inside the open door"],
+   ["raw/transition-door-high.webp", "Front door. A cardboard brick wall; a white oval glare above"]]}
+ },
+ "overview": {"title": "The worst 8 shots", "sub": "From the 3D audit, Dec 2026. Each says what is wrong.", "shots": [
+  ["raw/ballondor-high.webp", "Ballon d'Or: tiny winners, black void, faceless crowd"],
+  ["raw/awards-late-high.webp", "Awards night: guests are grey balls"],
+  ["raw/drive-map-low.webp", "Map on Low: the grey buildings vanish"],
+  ["raw/farewell-low.webp", "Guard of honour on Low: men float, crowd is boxes"],
+  ["raw/house-room-high.webp", "House: bare, washed-out walls"],
+  ["raw/office-high.webp", "Office: black desk slab, red neck patch"],
+  ["raw/drills-high.webp", "Free roam: you are half off the screen"],
+  ["raw/karting-high.webp", "Karting: drivers are helmet blobs"]]}
+}

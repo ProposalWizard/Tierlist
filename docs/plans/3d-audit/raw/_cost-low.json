@@ -1,0 +1,192 @@
+{
+ "garden": {
+  "draws": 94,
+  "tris": 78117,
+  "fps": 2,
+  "worstMs": 685,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "house": {
+  "draws": 35,
+  "tris": 51883,
+  "fps": 6,
+  "worstMs": 265,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "garden-face": {
+  "draws": 20,
+  "tris": 65235,
+  "fps": 3,
+  "worstMs": 476,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "house-face": {
+  "draws": 31,
+  "tris": 51025,
+  "fps": 6,
+  "worstMs": 227,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "street-face": {
+  "draws": 33,
+  "tris": 38877,
+  "fps": 3,
+  "worstMs": 560,
+  "shadow": 0,
+  "skinned": 2,
+  "posts": 0,
+  "px": 1.123076923076923
+ },
+ "street": {
+  "draws": 80,
+  "tris": 65887,
+  "fps": 3,
+  "worstMs": 514,
+  "shadow": 0,
+  "skinned": 2,
+  "posts": 0,
+  "px": 1
+ },
+ "barber": {
+  "draws": 38,
+  "tris": 71449,
+  "fps": 6,
+  "worstMs": 209,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "drive": {
+  "draws": 40,
+  "tris": 24326,
+  "fps": 2,
+  "worstMs": 567,
+  "shadow": 0,
+  "skinned": 0,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "drive-foot": {
+  "draws": 35,
+  "tris": 33032,
+  "fps": 2,
+  "worstMs": 600,
+  "shadow": 0,
+  "skinned": 1,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "drive-map": {
+  "draws": 42,
+  "tris": 21512,
+  "fps": 9,
+  "worstMs": 208,
+  "shadow": 0,
+  "skinned": 0,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "compound-arrive": {
+  "draws": 40,
+  "tris": 26032,
+  "fps": 2,
+  "worstMs": 0,
+  "shadow": 0,
+  "skinned": 1,
+  "posts": 0,
+  "px": 1.2486033519553073
+ },
+ "gym-bench": {
+  "draws": 21,
+  "tris": 49795,
+  "fps": 2,
+  "worstMs": 0,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 0,
+  "px": 1.2486033519553073
+ },
+ "freeroam-bench": {
+  "draws": 48,
+  "tris": 136572,
+  "fps": 3,
+  "worstMs": 357,
+  "shadow": 0,
+  "skinned": 8,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "ballondor": {
+  "draws": 48,
+  "tris": 132885,
+  "fps": 12,
+  "worstMs": 106,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "awards": {
+  "draws": 26,
+  "tris": 37994,
+  "fps": 23,
+  "worstMs": 84,
+  "shadow": 0,
+  "skinned": 1,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "cut-goal": {
+  "draws": 68,
+  "tris": 139844,
+  "fps": 6,
+  "worstMs": 319,
+  "shadow": 0,
+  "skinned": 15,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "cut-press": {
+  "draws": 80,
+  "tris": 260318,
+  "fps": 4,
+  "worstMs": 327,
+  "shadow": 0,
+  "skinned": 30,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "cut-mentor": {
+  "draws": 21,
+  "tris": 48491,
+  "fps": 5,
+  "worstMs": 288,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 0,
+  "px": 1.2487179487179487
+ },
+ "home-player": {
+  "draws": 5,
+  "tris": 30214,
+  "fps": 17,
+  "worstMs": 82,
+  "shadow": 0,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ }
+}
