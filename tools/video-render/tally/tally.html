@@ -4,59 +4,46 @@
 @font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-900-normal.woff2) format("woff2");font-weight:900}
 @font-face{font-family:Mont;src:url(../../video-factory/assets/montserrat-latin-ext-900-normal.woff2) format("woff2");font-weight:900;unicode-range:U+0100-02AF,U+1E00-1EFF}
 body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
-// A cumulative trophy tally (Mikey, 4 Dec 2026): each competition's trophies slide in, are taken into each club's number, and the rows re-sort.
-// window.setup(data) then window.draw(t). data: {title, clubs:[{code,name,color,ink,badge}], steps:[{name,palette,counts:{code:n}}], step, intro, outro, source}
+// Trophy tally (Mikey, 4 Dec 2026), built to match the Facebook video "Most LaLiga club trophies": each club's number is a bar that grows with its total,
+// a competition's line and real trophy pictures slide in from the right and pass behind the club tiles, the numbers count up, the rows re-sort.
+// window.setup(data) then window.draw(t). Sizes are the original's (720 x 1280) times 1.5.
 const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d");
-const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},pop=x=>{x=cl(x);return 1+2.7*Math.pow(x-1,3)+1.7*Math.pow(x-1,2)};
-let D,IM={},ST=[],ORD=[],TOT=[],STEP=3,T0=1.2,OUT=4;
+const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
+let D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
 window.DUR=()=>T0+D.steps.length*STEP+OUT;
-const ROW0=380,PITCH=250,AX=830; // first row's top, row pitch, the vertical axis the trophies sit on
-function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.shadow){g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=14;g.shadowOffsetY=3}if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
+const ROW0=360,PITCH=280,RH=232,X0=120,CODEW=70,GAP=30,TILEW=200,LINE0=330,LINE1=1740;
+const barW=n=>n<=0?0:Math.min((110+1.45*n)*1.5,n*60);
+function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.shadow){g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=o.shadow;g.shadowOffsetY=3}if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
-window.setup=async d=>{D=d;STEP=d.step||3;T0=d.intro??1.2;OUT=d.outro??4;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
- for(const k of d.clubs)IM[k.code]=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="file://"+k.badge});
- // the order after every step (most first; ties keep the order they had), and every club's running total
- ORD=[D.clubs.map(k=>k.code)]; TOT=[Object.fromEntries(D.clubs.map(k=>[k.code,0]))];
- D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});
- return true};
-// a trophy: bowl, two handles, stem and base; the Club World Cup is drawn as a gold disc. pal = [main, light, base]
-function cup(x,y,w,h,pal,kind){g.save();g.translate(x,y);const [m,l,b]=pal;
- if(kind==="disc"){const r=w*.46;const gr=g.createRadialGradient(-r*.3,-r*.3,2,0,0,r);gr.addColorStop(0,l);gr.addColorStop(1,m);g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle=b;g.lineWidth=w*.05;g.stroke();g.beginPath();g.arc(0,0,r*.6,0,7);g.strokeStyle=l;g.stroke();g.restore();return}
- const bw=w*.62,bh=h*.46,top=-h/2;const gr=g.createLinearGradient(-bw/2,0,bw/2,0);gr.addColorStop(0,m);gr.addColorStop(.35,l);gr.addColorStop(1,m);
- g.strokeStyle=m;g.lineWidth=w*.07;g.beginPath();g.arc(-bw/2,top+bh*.38,bh*.3,Math.PI*.5,Math.PI*1.5);g.stroke();g.beginPath();g.arc(bw/2,top+bh*.38,bh*.3,-Math.PI*.5,Math.PI*.5);g.stroke();
- g.fillStyle=gr;g.beginPath();g.moveTo(-bw/2,top);g.lineTo(bw/2,top);g.quadraticCurveTo(bw/2,top+bh*.8,w*.07,top+bh);g.lineTo(-w*.07,top+bh);g.quadraticCurveTo(-bw/2,top+bh*.8,-bw/2,top);g.fill();
- g.fillStyle=m;g.fillRect(-w*.06,top+bh,w*.12,h*.2);g.fillStyle=b;g.beginPath();g.roundRect(-w*.26,top+bh+h*.2,w*.52,h*.14,2);g.fill();g.restore()}
-const PAL={gold:["#d6a93a","#fbe9a8","#2a1a05"],silver:["#b9c2d0","#f4f7fb","#14161c"],bronze:["#b9803f","#efc58a","#2b1706"],blue:["#8aa6c8","#e3eefb","#101826"],steel:["#aeb7c4","#eef2f8","#1d2230"]};
-function trophies(n,pal,kind,cx,cy,al,shiftX,maxW,maxH){ // n trophies laid out in the space around (cx,cy)
- let best=null;for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),iw=Math.min(66,maxW/cols),ih=iw*1.15,need=rows*ih*.82+ih*.18;if(need<=maxH&&(!best||iw>best.iw))best={cols,rows,iw,ih}}
- if(!best)best={cols:n,rows:1,iw:maxW/n,ih:maxW/n*1.15};const {cols,rows,iw,ih}=best;g.save();g.globalAlpha=al;
- for(let i=0;i<n;i++){const r=Math.floor(i/cols),k=i%cols,inRow=Math.min(cols,n-r*cols);const x=cx+shiftX+(k-(inRow-1)/2)*iw,y=cy+(r-(rows-1)/2)*ih*.82;cup(x,y,iw,ih,pal,kind)}g.restore()}
-function bg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#1c1260");gr.addColorStop(.55,"#3b2c92");gr.addColorStop(1,"#5a4aa8");g.fillStyle=gr;g.fillRect(0,0,W,H)}
-function row(k,y,num,show,flash){ // the club's row: number box, vertical code on white, badge
- const h=196;if(show){const bw=300;g.save();rr(30,y,bw,h,18);g.fillStyle=k.color;g.fill();if(flash>0){g.globalAlpha=flash*.5;g.fillStyle="#fff";g.fill()}g.restore();t(String(num),bw+14,y+h/2+4,num>=100?124:140,k.ink,{a:"right",w:900})}
- g.save();rr(330,y,80,h,10);g.fillStyle="#fff";g.fill();g.translate(370,y+h/2);g.rotate(Math.PI/2);t(k.code,0,3,64,"#111",{a:"center",w:900,ls:4});g.restore();
- g.save();rr(425,y,h,h,30);g.fillStyle=k.color;g.fill();g.strokeStyle="rgba(255,255,255,.85)";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const s=Math.min(150/im.width,150/im.height);g.drawImage(im,425+h/2-im.width*s/2,y+h/2-im.height*s/2,im.width*s,im.height*s)}g.restore()}
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="file://"+src});
+window.setup=async d=>{D=d;STEP=d.step||3.4;T0=d.intro??1.0;OUT=d.outro??3.5;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
+ for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const s of d.steps)TI[s.img]=await load(d.trophyDir+"/"+s.img+".png");
+ ORD=[D.clubs.map(k=>k.code)];TOT=[Object.fromEntries(D.clubs.map(k=>[k.code,0]))];
+ D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});return true};
+function bg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#251878");gr.addColorStop(1,"#5c4ba8");g.fillStyle=gr;g.fillRect(0,0,W,H)}
+// n trophy pictures packed (a little overlapping) into the space around (cx,cy)
+function trophies(im,n,cx,cy,al,maxW,maxH){if(!im||n<=0)return;const asp=im.height/im.width;let best=null;
+ for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),iw=Math.min(96,maxW/cols/0.9),ih=iw*asp,need=rows*ih*.8+ih*.2;if(need<=maxH&&(!best||iw>best.iw))best={cols,rows,iw,ih}}
+ if(!best){const iw=Math.min(maxW/n,maxH/asp);best={cols:n,rows:1,iw,ih:iw*asp}}const{cols,rows,iw,ih}=best;g.save();g.globalAlpha=al;
+ for(let r=rows-1;r>=0;r--){const inRow=Math.min(cols,n-r*cols);for(let k=0;k<inRow;k++){const x=cx+(k-(inRow-1)/2)*iw*.9,y=cy+(r-(rows-1)/2)*ih*.8;g.drawImage(im,x-iw/2,y-ih/2,iw,ih)}}g.restore()}
+function row(k,y,num){const bw=barW(num),bx=X0;
+ if(bw>0){g.fillStyle=k.color;g.fillRect(bx,y,bw,RH);t(String(num),bx+bw-20,y+RH/2+6,num>=100?150:164,"#fff",{a:"right",w:800,maxW:bw-30})}
+ const cx=bx+bw;g.fillStyle="#fff";g.fillRect(cx,y,CODEW,RH);g.save();g.translate(cx+CODEW/2,y+RH/2);g.rotate(Math.PI/2);t(k.code,0,4,66,"#0b0b0b",{a:"center",w:800,ls:2});g.restore();
+ const tx=cx+CODEW+GAP;g.save();rr(tx,y,TILEW,RH,32);g.fillStyle=k.color;g.fill();g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const s=Math.min(172/im.width,190/im.height);g.drawImage(im,tx+TILEW/2-im.width*s/2,y+RH/2-im.height*s/2,im.width*s,im.height*s)}g.restore()}
 window.draw=tt=>{bg();
- t(D.title,W/2,128,60,"#fff",{a:"center",w:900,shadow:true,maxW:1000});
+ t(D.title,W/2,158,66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
  const n=D.steps.length,s=tt<T0?-1:Math.min(n-1,Math.floor((tt-T0)/STEP)),u=s<0?0:tt-T0-s*STEP,fin=tt>=T0+n*STEP;
- // where every row sits: it moves from its old place to its new place while the rows re-sort
- const prevOrd=s<0?ORD[0]:ORD[s],newOrd=fin?ORD[n]:ORD[s<0?0:s+1];const mv=fin?1:eio((u-2.0)/0.65);
+ const prevOrd=s<0?ORD[0]:ORD[s],newOrd=fin?ORD[n]:ORD[s<0?0:s+1],mv=fin?1:eio((u-2.55)/.65);
  const posOf=code=>{const a=prevOrd.indexOf(code),b=newOrd.indexOf(code);return a+(b-a)*mv};
- // the axis the trophies stand on
- g.save();g.strokeStyle="rgba(255,255,255,.9)";g.lineWidth=5;g.beginPath();g.moveTo(AX,ROW0-30);g.lineTo(AX,ROW0+PITCH*5-40);g.stroke();g.restore();
- const showNum=s>=0&&(fin||u>1.05||s>0);
- // the competition title over the axis
- if(!fin&&s>=0){const st=D.steps[s],a=ez(u/.35)*(1-ez((u-2.0)/.4));const lines=st.name.split("\n");lines.forEach((ln,i)=>t(ln,AX,ROW0-110+i*44,40,"#fff",{a:"center",w:900,al:a,shadow:true,maxW:380}))}
- D.clubs.forEach(k=>{const idx=posOf(k.code),y=ROW0+idx*PITCH;let num=TOT[Math.min(n,s<0?0:s)][k.code];
-  if(s>=0&&!fin){const f=ez((u-1.1)/.95);num=Math.round(TOT[s][k.code]+(TOT[s+1][k.code]-TOT[s][k.code])*f)}else if(fin)num=TOT[n][k.code];
-  const gaining=s>=0&&!fin&&(D.steps[s].counts[k.code]||0)>0&&u>1.1&&u<2.3;row(k,y,num,showNum,gaining?Math.sin(cl((u-1.1)/1.2)*Math.PI):0);
-  // this competition's trophies for the club, sliding in from the right, then taken in to the number on the left
-  if(s>=0&&!fin){const cnt=D.steps[s].counts[k.code]||0;if(cnt>0){const inA=ez(u/.5),out=ez((u-1.1)/.9),x=(1-inA)*520-out*(AX-560),al=cl(u/.25)*(1-cl((u-1.55)/.4));const st=D.steps[s];trophies(cnt,PAL[st.palette]||PAL.silver,st.kind||"cup",AX,y+98,al,x,420,186)}}});
- // the leader's glow at the end, and the call to action
- if(fin){const e=ez((tt-T0-n*STEP)/.6);const k=D.clubs.find(q=>q.code===ORD[n][0]);t("MOST TROPHIES: "+k.name.toUpperCase(),W/2,1640,50,"#ffe28a",{a:"center",w:900,al:e,shadow:true,maxW:980});
-  const k2=pop((tt-T0-n*STEP-.8)*3);if(k2>0){g.save();g.translate(W/2,1745);g.scale(k2,k2);rr(-360,-48,720,96,26);const b2=g.createLinearGradient(0,-48,0,48);b2.addColorStop(0,"#fbe3a1");b2.addColorStop(1,"#e0ad4c");g.fillStyle=b2;g.fill();g.strokeStyle="#16110a";g.lineWidth=5;g.stroke();t("WHO'S YOUR CLUB?",0,3,50,"#16110a",{a:"center",w:900});g.restore()}}
+ const numOf=code=>{if(fin)return TOT[n][code];if(s<0)return 0;const f=ez((u-1.05)/1.5);return Math.round(TOT[s][code]+(TOT[s+1][code]-TOT[s][code])*f)};
+ // the competition's column (line, title, trophies) slides in from the right, behind the club tiles
+ if(!fin&&(s>=0)){const st=D.steps[s],colX=u<.9?lerp(930,690,ez(u/.9)):lerp(690,285,eio((u-.9)/1.9)),al=ez(u/.2)*(1-cl((u-STEP+.45)/.4));
+  g.save();g.globalAlpha=al;g.strokeStyle="#fff";g.lineWidth=7;g.beginPath();g.moveTo(colX,LINE0);g.lineTo(colX,LINE1);g.stroke();g.restore();
+  st.name.split("\n").forEach((ln,i)=>t(ln,colX,246+i*50,48,"#fff",{a:"center",w:800,al,shadow:10,maxW:420}));
+  D.clubs.forEach(k=>{const cnt=st.counts[k.code]||0;if(cnt>0){const y=ROW0+posOf(k.code)*PITCH+RH/2;trophies(TI[st.img],cnt,colX+80,y,al,400,RH+34)}})}
+ D.clubs.forEach(k=>row(k,ROW0+posOf(k.code)*PITCH,numOf(k.code)));
  // the footer
- g.save();g.font="900 28px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+60;g.restore();rr(W/2-w/2,1850,w,50,25);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1876,28,"#16110a",{a:"center",w:900,ls:3});
- if(D.source)t(D.source,W/2,1818,19,"rgba(255,255,255,.55)",{a:"center"})};
+ g.save();g.font="900 30px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+64;g.restore();rr(W/2-w/2,1772,w,56,28);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1800,30,"#16110a",{a:"center",w:900,ls:3});
+ if(D.source&&fin)t(D.source,W/2,1856,20,"rgba(255,255,255,.6)",{a:"center"})};
 window.ready=true;
 </script></body></html>

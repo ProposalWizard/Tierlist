@@ -4,35 +4,35 @@
   {
    "code": "ATH",
    "name": "Athletic Club",
-   "color": "#e03a2e",
+   "color": "#f03a2d",
    "ink": "#fff",
    "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/ath.png"
   },
   {
    "code": "ATM",
    "name": "Atlético Madrid",
-   "color": "#e03a2e",
+   "color": "#e31b1b",
    "ink": "#fff",
    "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/atm.png"
   },
   {
    "code": "BCN",
    "name": "FC Barcelona",
-   "color": "#0a0a0a",
+   "color": "#050806",
    "ink": "#fff",
    "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/bcn.png"
   },
   {
    "code": "RMA",
    "name": "Real Madrid",
-   "color": "#7d3a4a",
+   "color": "#8a3a4a",
    "ink": "#fff",
    "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/rma.png"
   },
   {
    "code": "VLC",
    "name": "Valencia",
-   "color": "#e3cf2a",
+   "color": "#d8c500",
    "ink": "#111",
    "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/vlc.png"
   }
@@ -48,7 +48,8 @@
     "BCN": 29,
     "RMA": 36,
     "VLC": 6
-   }
+   },
+   "img": "laliga"
   },
   {
    "name": "COPA DEL REY",
@@ -60,7 +61,8 @@
     "BCN": 32,
     "RMA": 20,
     "VLC": 8
-   }
+   },
+   "img": "copa"
   },
   {
    "name": "SUPERCOPA\nDE ESPAÑA",
@@ -72,7 +74,8 @@
     "BCN": 16,
     "RMA": 13,
     "VLC": 1
-   }
+   },
+   "img": "supercopa"
   },
   {
    "name": "CHAMPIONS\nLEAGUE",
@@ -81,7 +84,8 @@
    "counts": {
     "BCN": 5,
     "RMA": 15
-   }
+   },
+   "img": "cl"
   },
   {
    "name": "UEFA\nSUPER CUP",
@@ -92,7 +96,8 @@
     "BCN": 5,
     "RMA": 6,
     "VLC": 2
-   }
+   },
+   "img": "uefa_sc"
   },
   {
    "name": "UEFA CUP /\nEUROPA LEAGUE",
@@ -102,7 +107,8 @@
     "ATM": 3,
     "RMA": 2,
     "VLC": 1
-   }
+   },
+   "img": "uefa_cup"
   },
   {
    "name": "FIFA CLUB\nWORLD CUP",
@@ -111,7 +117,8 @@
    "counts": {
     "BCN": 3,
     "RMA": 5
-   }
+   },
+   "img": "cwc"
   },
   {
    "name": "INTERCONTINENTAL\nCUP",
@@ -120,7 +127,8 @@
    "counts": {
     "ATM": 1,
     "RMA": 4
-   }
+   },
+   "img": "interc"
   },
   {
    "name": "COPA\nEVA DUARTE",
@@ -132,7 +140,8 @@
     "BCN": 3,
     "RMA": 1,
     "VLC": 1
-   }
+   },
+   "img": "eva"
   },
   {
    "name": "INTER-CITIES\nFAIRS CUP",
@@ -141,7 +150,8 @@
    "counts": {
     "BCN": 3,
     "VLC": 2
-   }
+   },
+   "img": "fairs"
   },
   {
    "name": "CUP WINNERS'\nCUP",
@@ -151,7 +161,8 @@
     "ATM": 1,
     "BCN": 4,
     "VLC": 1
-   }
+   },
+   "img": "cwc2"
   },
   {
    "name": "LATIN\nCUP",
@@ -160,11 +171,13 @@
    "counts": {
     "BCN": 2,
     "RMA": 2
-   }
+   },
+   "img": "latin"
   }
  ],
- "step": 3.0,
- "intro": 1.2,
- "outro": 5,
- "source": "Trophy counts: Wikipedia honours tables. Regional cups not counted."
+ "step": 3.4,
+ "intro": 1.0,
+ "outro": 3.5,
+ "source": "Trophy counts: Wikipedia honours tables. Regional cups not counted.",
+ "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/trophies"
 }
