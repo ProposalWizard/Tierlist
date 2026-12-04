@@ -428,6 +428,27 @@ def egg_spot(cam, lid):
         dist *= 0.85; lat *= 0.85
     return (x, y, math.atan2(dx, -dy))
 
+EGG_AT = {}
+def egg_place(sh, c0):
+    """Pick his spot once per shot, clear of everyone in it (Harry, 4 Dec: at 25 s his head sat inside De Ligt's).
+    A spot is good when, all through the shot, he is >= 2 m from every player, the ball and the camera's line to them
+    is >= 9 degrees away from his. Tries both sides and a few distances; none good = no Casemiro in that shot."""
+    lid, t0, fn, t1 = sh
+    (px, py, _), (lx, ly, _), lens = c0
+    samples = [fn(t, t1 - t0, t0 + t) for t in [ (t1 - t0) * k / 6 for k in range(7) ]]
+    dist0, lat0 = EGG[lid]
+    for dist, lat in [(dist0, lat0), (dist0, -lat0), (dist0 + 2, lat0 * 1.4), (dist0 + 2, -lat0 * 1.4), (dist0 - 2, lat0 * 1.3), (dist0 - 2, -lat0 * 1.3)]:
+        EGG[lid] = (dist, lat); x, y, face = egg_spot(c0, lid); EGG[lid] = (dist0, lat0)
+        be = math.atan2(y - py, x - px); ok = True
+        for R in samples:
+            pts = [a["pos"] for k, a in R["A"].items() if k != "casemiro"] + ([R["ball"][:2]] if R.get("ball") else [])
+            for q in pts:
+                bq = math.atan2(q[1] - py, q[0] - px); dang = abs((bq - be + math.pi) % (2 * math.pi) - math.pi)
+                if math.hypot(q[0] - x, q[1] - y) < 2.0 or math.degrees(dang) < 9: ok = False; break
+            if not ok: break
+        if ok: print("EGG", lid, "dist", dist, "lat", lat); return (x, y, face)
+    print("EGG", lid, "no clear spot: left out"); return None
+
 def main():
     global TR, TT_ROLL
     actors, ball, cam, cones, bibs = scene.build_all()
@@ -463,7 +484,10 @@ def main():
         c = (V3(c[0], c[1], u), c[1], c[2])
         lie = None
         if "casemiro" not in A and lid in EGG:   # comment bait: Casemiro lying on the grass, hands behind his head, all session
-            A = dict(A); lie = egg_spot(c, lid)
+            if lid not in EGG_AT: EGG_AT[lid] = egg_place(sh, c)   # one spot per shot: he never slides with the camera
+            lie = EGG_AT[lid]
+        if lie:
+            A = dict(A)
             A["casemiro"] = ST(lie[:2], lie[2], dict(pose("stand", 0), aLx=2.8, aLy=0.5, aRx=2.8, aRy=-0.5, lL=0.0, lR=0.12, lift=0.17))
         for pid, a in actors.items():
             st = A.get(pid); r = a["root"]

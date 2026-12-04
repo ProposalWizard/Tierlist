@@ -18,12 +18,33 @@ P = 0.08   # cut just before a line starts
 DROP = ["writes", "again", ("apart", "perfect")]   # "Pochettino writes something down", "Then beats him again", the cones-wider bit
 SPARE = ["react", "asked"]   # dropped in this order only if the clips push it past 59 s
 
+# The voice timing file can be ~0.35 s off the real audio (at "The cone does not react" it is late), so every cut
+# is snapped to real silence in the finished cut's sound (Harry, 4 Dec: "after 'Bruno argues with a cone, the co-' it cuts off").
+def _env():
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", SRC, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, np.int16).astype(float); m = len(a) // 160
+    return 20 * np.log10(np.sqrt((a[:m * 160].reshape(m, 160) ** 2).mean(1)) / 32768 + 1e-9)
+ENV = None
+def quiet(a, b):
+    global ENV
+    if ENV is None: ENV = _env()
+    i, j = max(0, int(a * 100)), max(int(a * 100) + 1, int(b * 100))
+    return bool((ENV[i:j] < -42).all())
+def snap_end(e):          # walk back until the last 80 ms before the cut are silent
+    while e > 0.1 and not quiet(e - 0.08, e + 0.06): e -= 0.01   # +60 ms: a soft first sound ("The") reads quiet
+    return e
+def snap_start(t, floor):   # if a word is already under way at the cut, start earlier (never before the shot change)
+    while t - 0.01 > floor and not quiet(t - 0.05, t + 0.03): t -= 0.01
+    return t
+
 def ranges():
     ids = [l for l in TL]; out = []; t = 0.0
     for d in sorted(DROP, key=lambda d: ids.index(d if isinstance(d, str) else d[0])):
         a, b = (d, d) if isinstance(d, str) else d
         nxt = ids[ids.index(b) + 1]
-        out.append((t, at(a) - 0.01)); t = max(at(nxt) + 0.01, TL[nxt]["words"][0]["s"] - 0.04)   # also past the old caption
+        out.append((t, snap_end(at(a) - 0.01)))
+        t = snap_start(max(at(nxt) + 0.01, TL[nxt]["words"][0]["s"] - 0.04), at(nxt) + 0.01)   # past the old caption, not into the new word
     out.append((t, min(TL["coventry"]["e"] + 0.25, TL["follow"]["s"] - 0.2)))   # the end card starts at follow - 0.15
     return out
 
