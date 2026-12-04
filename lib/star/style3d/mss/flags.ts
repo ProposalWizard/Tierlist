@@ -27,9 +27,19 @@ export interface MssFlags {
   pressSlow: boolean;
   /** The aim camera turns left and right only, never up and down (as in Mini Soccer Star). */
   yawOnly: boolean;
+  /** Power as a number and a dotted fan at the aim. */
+  aimHud: boolean;
+  /** A boot hitting a ball: a thump, a short freeze, a shake and a visible spin. */
+  impactFx: boolean;
+  /** The camera leans into a curl, and breathes a little while you aim. */
+  camLean: boolean;
+  /** After a goal: a cut to the crowd as the celebration ends, and Man of the Match at the end. */
+  celebFinish: boolean;
+  /** Rain or snow in the 3D pitch. */
+  weather: "clear" | "rain" | "snow";
 }
 
-export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false, yawOnly: false };
+export const MSS_OFF: MssFlags = { trail: false, goal: false, shotCam: false, celebCam: false, kickScreen: false, flightSlow: false, flightShape: false, keeperFx: false, pressSlow: false, yawOnly: false, aimHud: false, impactFx: false, camLean: false, celebFinish: false, weather: "clear" };
 
 let flags: MssFlags = { ...MSS_OFF };
 
@@ -42,4 +52,10 @@ export function setMssFlags(f: Partial<MssFlags> | null): void {
 }
 
 /** Is any switch on? The 3D view builds nothing while this is false. */
-export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.yawOnly;
+export const mssAny = (): boolean => flags.trail || flags.goal || flags.shotCam || flags.celebCam || flags.kickScreen || flags.flightSlow || flags.flightShape || flags.keeperFx || flags.pressSlow || flags.yawOnly || flags.aimHud || flags.impactFx || flags.camLean || flags.celebFinish || flags.weather !== "clear";
+
+/**
+ * The kick screen's ball is a real 3D model (set by ContactBall while it hides its own picture).
+ * A shared flag, not an observer field, because only the screen knows whether its ball is the still one.
+ */
+export const mssKickBall = { ball3d: false };

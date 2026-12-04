@@ -6147,6 +6147,7 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
           ? (ringOnBall ? { x: sc.ball.x, y: sc.ball.y } : { x: tx, y: ty }) : null,
         goalSide: phaseRef.current === "result" ? goalSideRef.current : null,
         celebrating: phaseRef.current === "result" && !!celebRef.current,
+        celebLeft: phaseRef.current === "result" && celebRef.current ? Math.max(0, celebRef.current.plan.totalS - (performance.now() / 1000 - celebRef.current.t0)) : undefined,
         goalInView: goalInView(sc.kind) || goalOnCamera,
         orders: captainOrdersFrame(sc),
         runup: phaseRef.current === "runup" && runupRef.current ? { t: runupRef.current.t, runS: runupRef.current.runS } : null,
@@ -7256,6 +7257,8 @@ export default function CanvasMatch({ skills = { power: 55, technique: 55 }, can
       if (bigSlowNow()) dt *= BIG_SLOW_RATE;
       // Mini Soccer Star slow flight (test pages only: the observer carries the rate, the game never does)
       if (phaseRef.current === "flight" && frameObsRef.current?.flightRate) dt *= frameObsRef.current.flightRate;
+      // Mini Soccer Star hit-stop: the first 0.07 s of the flight nearly stands still as the boot meets the ball (test page only)
+      if (phaseRef.current === "flight" && frameObsRef.current?.hitStop && (ballRef.current?.clock ?? 1) < 0.07) dt *= 0.06;
       // Keeper catches, broadcast look: a short slow-motion as the ball reaches him (same fixed steps).
       if (keeperShowRef.current && keeperShowRef.current.sc === scenarioRef.current) dt *= keeperSlowRate(keeperShowRef.current, ballRef.current?.clock ?? 0, showClockRef.current);
 

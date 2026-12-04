@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { gradeContact } from "@/lib/star/shotModel";
 import { airContactRead, airCentreR, airLateContact, airStrikeTimerS, VOLLEY_SWEET } from "@/lib/star/airborneChance";
 import { headerJump } from "@/lib/star/aerial";
+import { mssKickBall } from "@/lib/star/style3d/mss/flags";
 import { airTapCleanR, airTapContactCx, AIR_TAP_POST_CX } from "@/lib/star/airTap";
 
 /**
@@ -107,6 +108,9 @@ export const STRIKE_ZONE_R = 1.18;
 // Phase 2 — pick where on the ball to strike.
 export default function ContactBall({ see3d = false, night = false, power, onContact, tutorial, timeLimitS, onTimeout, motion = "still", technique = 50, aerial, ballZ, hold = false, grades = false, knuckles = false, field = false, aimFromTap = false }: Props) {
   const ballRef = useRef<HTMLDivElement>(null);
+  // Mini Soccer Star: a still ball on the see-through screen is drawn as the real 3D ball model (the picture stays, invisible, as the tap zone)
+  const ball3d = see3d && motion === "still";
+  useEffect(() => { mssKickBall.ball3d = ball3d; return () => { mssKickBall.ball3d = false; }; }, [ball3d]);
   const moverRef = useRef<HTMLDivElement>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const liftRef = useRef(0);
@@ -459,13 +463,14 @@ export default function ContactBall({ see3d = false, night = false, power, onCon
               draw as a see-through box round a moving or layered picture. */}
           <div
             className="absolute inset-0 rounded-full pointer-events-none"
-            style={{ boxShadow: "0 10px 14px rgba(0,0,0,0.55)" }}
+            style={{ boxShadow: ball3d ? "none" : "0 10px 14px rgba(0,0,0,0.55)" }}
           />
           <img
             src="/star/ball.webp"
             alt=""
             draggable={false}
             className="relative w-full h-full object-cover rounded-full select-none pointer-events-none"
+            style={ball3d ? { opacity: 0 } : undefined}
           />
 
           {/* B10: a ball in the air — the middle of it, where a header or a
