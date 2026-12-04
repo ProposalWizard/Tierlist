@@ -19,7 +19,7 @@
     "h": 1024,
     "MB": 5.3
    },
-   "bakeMs": 1549
+   "bakeMs": 4573
   }
  },
  "ovation-wide": {
@@ -42,7 +42,7 @@
     "h": 1024,
     "MB": 5.3
    },
-   "bakeMs": 1523
+   "bakeMs": 2602
   }
  },
  "ballondor": {
@@ -204,6 +204,52 @@
     "MB": 5.3
    },
    "bakeMs": 1524
+  }
+ },
+ "farewell": {
+  "calls": 62,
+  "triangles": 369057,
+  "skinnedMeshes": 32,
+  "tex": {
+   "MB": 57.5,
+   "textures": 15
+  },
+  "crowd": {
+   "spots": 1256,
+   "near": 8,
+   "cards": 1248,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 2780
+  }
+ },
+ "farewell-wide": {
+  "calls": 62,
+  "triangles": 369057,
+  "skinnedMeshes": 32,
+  "tex": {
+   "MB": 57.5,
+   "textures": 15
+  },
+  "crowd": {
+   "spots": 1256,
+   "near": 8,
+   "cards": 1248,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 2897
   }
  }
 }
