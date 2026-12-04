@@ -1,0 +1,679 @@
+{
+ "id": "arc-the-aria",
+ "title": "The aria",
+ "owner": "legend",
+ "summary": "The newest signing sings in the canteen, and the club legend, an old playmaker who whistles opera in the tunnel, marks it out of ten. He gives you a four. Then he offers lessons. On your best night he hums the aria in the tunnel, and his old celebration is yours if you want it.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend",
+   "squad"
+  ],
+  "tone": [
+   "funny",
+   "warm",
+   "proud"
+  ]
+ },
+ "start": {
+  "chance": 0.2,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:tottenham-hotspur",
+   "clubApps<=12"
+  ]
+ },
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.4
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "song": "none",
+  "lessons": 0,
+  "mark": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-aria",
+   "title": "The aria",
+   "text": "You sang the old playmaker's aria in the canteen, and he gave you a ten. Nobody has had a ten since 1990."
+  },
+  {
+   "id": "out-of-ten",
+   "title": "Out of ten",
+   "text": "You sit next to the old playmaker when the new signings sing now. You both hold up the numbers."
+  },
+  {
+   "id": "never-sang",
+   "title": "Never sang",
+   "text": "You never sang for him. The old playmaker still whistles in the tunnel, and stops when you walk past."
+  }
+ ],
+ "promises": {
+  "p-choir": {
+   "id": "p-choir",
+   "to": "legend",
+   "text": "Go to his singing lesson on Tuesday night",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "ar-2-lesson",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "Tuesday, half seven, the church hall",
+   "kept": {
+    "text": "You said you'd go to his singing lesson, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "came-to-my-lesson",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd come to his lesson on Tuesday.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "skipped-my-lesson",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "ar-1-canteen",
+   "title": "The canteen song",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-ar-1-canteen",
+    "title": "The canteen song",
+    "category": "club",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Your first week. The canteen goes quiet and somebody bangs a spoon on a glass. You stand on a chair. At the end table {legend.name} has a pad of paper and a marker pen."
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "legend",
+       "say": [
+        "\"The new boy sings. I mark it. Out of ten. Nobody's had a ten since 1990.\"{if book('threw-the-flower')} \"You threw a flower to a crowd across town, I hear. Theatrical. Good.\"{/if}",
+        "He uncaps the pen."
+       ],
+       "replies": [
+        {
+         "id": "terrace",
+         "label": "Sing a terrace song.",
+         "tone": "confident",
+         "goto": "c2",
+         "var": {
+          "song": "terrace"
+         }
+        },
+        {
+         "id": "aria",
+         "label": "Have a go at the opera he whistles.",
+         "tone": "brave",
+         "goto": "c2",
+         "var": {
+          "song": "aria"
+         }
+        },
+        {
+         "id": "pop",
+         "label": "Sing the first song you ever learned.",
+         "tone": "confident",
+         "goto": "c2",
+         "var": {
+          "song": "pop"
+         }
+        },
+        {
+         "id": "no",
+         "label": "\"I'm not singing.\"",
+         "tone": "cold",
+         "end": "refused",
+         "told": "not-singing"
+        }
+       ]
+      },
+      "c2": {
+       "who": "legend",
+       "say": [
+        "{if arc.song=='aria'}You get one line in before your voice goes. He holds up a FOUR, but he's smiling.{/if}{if !arc.song=='aria'}The canteen joins in by the chorus. He holds up a FOUR.{/if}",
+        "\"Four. A four is a start. Tuesday, half seven, the church hall. I'll make you a seven.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Tuesday. I'll be there.\"",
+         "tone": "kind",
+         "end": "lesson",
+         "promise": "p-choir",
+         "var": {
+          "lessons": 1
+         },
+         "told": "be-there"
+        },
+        {
+         "id": "no",
+         "label": "\"Four will do me.\"",
+         "tone": "confident",
+         "end": "four",
+         "told": "four-will-do"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "refused": [
+       {
+        "text": "The spoon bangs on. You don't sing. {legend.short} writes a ZERO and holds it up. The lads go along with it for weeks.",
+        "effects": {
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "wouldnt-sing",
+          "strength": 2
+         }
+        ]
+       }
+      ],
+      "lesson": [
+       {
+        "text": "\"Half seven. Bring water. Not fizzy.\" He tears the FOUR off the pad and gives it to you.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "mark": 4
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "four": [
+       {
+        "text": "\"Four will do you for now.\" The lads chant FOUR at you all the way to the gym.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "mark": 4
+         }
+        },
+        "cutscene": "cs-canteen"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The new signing has to sing",
+   "cutscene": "cs-canteen"
+  },
+  {
+   "id": "ar-2-lesson",
+   "title": "The church hall",
+   "stage": "3d",
+   "after": {
+    "beat": "ar-1-canteen",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-ar-2-lesson",
+    "title": "The church hall",
+    "category": "club",
+    "place": "town:church-hall",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Tuesday. A church hall with a stacked-chair smell. A piano that's out of tune on the low notes. {legend.short} is at the piano in a cardigan."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Stand by the piano and sing.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "An hour of scales. He makes you breathe from your belly until you're dizzy. At the end you sing one line of his aria right through, and he stops playing to listen.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "lessons": 2
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Stay in. You're knackered.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He plays the piano to the empty hall for an hour anyway. The caretaker says it was lovely.",
+        "effects": {
+         "team": -1
+        },
+        "promiseBroken": [
+         "p-choir"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Tuesday, half seven, the church hall"
+  },
+  {
+   "id": "ar-3-night",
+   "title": "Your best night",
+   "stage": "3d",
+   "n": 2,
+   "after": {
+    "beat": "ar-1-canteen",
+    "weeks": [
+     2,
+     30
+    ]
+   },
+   "event": {
+    "id": "arc-ar-3-night",
+    "title": "Your best night",
+    "category": "club",
+    "place": "stadium:tunnel",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "lastGoals>=1",
+      "lastWon"
+     ]
+    },
+    "setup": [
+     "Your best night yet. You scored, you won, and on the way up the tunnel at full time you hear it before you see him: {legend.short}, humming the aria, loud enough to echo.",
+     "\"I used to conduct them,\" he says. \"After a goal. Both arms. The whole end would sing.\"",
+     "{if told(four-will-do)}\"Four will do me, you said. Listen to that end and say it again.\"{/if}",
+     "{if told(not-singing)}\"'I'm not singing,' you told me. Your first week. Hum it, then.\"{/if}",
+     "{if told(be-there)}\"You said Tuesday, you'd be there. I wrote it on my pad.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "conduct",
+      "label": "\"Show me.\" Do it next time you score.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "Next home goal you turn to the end behind the goal and conduct them. Both arms. It takes a second, then they sing. {legend.short} is crying in the stand and says it's hay fever in November.",
+        "effects": {
+         "fans": 10,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "conducted-them",
+          "strength": 3
+         }
+        ],
+        "book": {
+         "tag": "conducted-the-crowd",
+         "strength": 3
+        },
+        "unlock": "celebration-legend",
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     },
+     {
+      "id": "hum",
+      "label": "Hum it back to him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You hum it back, flat. He puts his hand on your shoulder and hums the right notes over yours until you're both laughing in the tunnel.",
+        "effects": {
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         }
+        ],
+        "arc": {
+         "set": {
+          "mark": 7
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "no",
+      "label": "\"Not my style, that.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "\"Fair.\" He stops humming. Somewhere up the tunnel he starts again, quieter.",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A big night, and he's in the tunnel"
+  },
+  {
+   "id": "ar-4-marks",
+   "title": "Out of ten",
+   "stage": "3d",
+   "n": 3,
+   "after": {
+    "beat": "ar-1-canteen",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-ar-4-marks",
+    "title": "Out of ten",
+    "category": "club",
+    "place": "compound:canteen",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. A new signing is on a chair in the canteen, terrified. {legend.short} has his pad and marker. He slides a second pad across the table to you.",
+     "{if mem(legend,'skipped-my-lesson')}\"You never came on Tuesday. Mark him anyway.\"{/if}{if mem(legend,'came-to-my-lesson')}\"Lesson's still on Tuesdays, you know.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "sing",
+      "label": "Get on the chair yourself. Sing the aria.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.lessons==2 || arc.mark==7",
+        "text": "You sing it. All of it. The canteen goes dead quiet. {legend.short} looks at his pad for a long time, then writes a TEN, the first since 1990, and walks out before anyone sees his face.",
+        "effects": {
+         "team": 6,
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sang-me-a-ten",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-aria"
+        },
+        "book": {
+         "tag": "sang-the-aria",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           3
+          ],
+          "who": "legend",
+          "line": "\"Gave the new lad a three today. You set the bar too high. {legend.signoff}\""
+         }
+        },
+        "unlock": "legends-lounge",
+        "cutscene": "cs-canteen"
+       },
+       {
+        "text": "You get a verse in and crack on the high bit. He writes a SIX. \"Up two. That's a career.\" The canteen gives you a standing ovation for the six.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sang-me-a-six",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "out-of-ten"
+        },
+        "cutscene": "cs-canteen"
+       }
+      ]
+     },
+     {
+      "id": "mark",
+      "label": "Pick up the pad and mark the new lad.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He sings a terrace song badly. You hold up a FIVE at the same time as {legend.short} holds up a FIVE. The lads lose it. You do it every new signing after that.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "marks-with-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "out-of-ten"
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave them to it.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "You take your tray out. {legend.short} marks alone. The pad you didn't take stays on the table all lunch.",
+        "effects": {
+         "team": -2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "never-sang-for-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "never-sang"
+        },
+        "cutscene": "cs-drive-past",
+        "book": {
+         "tag": "never-sang-the-aria",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"New lad got a six today. Still nobody's had a ten. The second pad's on the table if you fancy it. {legend.signoff}\""
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, a new signing has to sing"
+  }
+ ]
+}

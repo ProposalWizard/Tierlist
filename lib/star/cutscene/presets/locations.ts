@@ -7,6 +7,7 @@
  * Metres, y up, yaw in radians (0 faces +z). Each set's own origin.
  */
 import type { LocationId, MoodId, Vec3 } from "../types";
+import { CANTEEN, CHAIR_HIPS_BACK, canteenSolids } from "../../world3d/roomsPlan";
 
 export interface Mark { pos: Vec3; yaw: number }
 
@@ -47,6 +48,17 @@ export const PRESS_DESK_TOP = 0.665;
 /** How far his seat at the press desk is raised (a cushion; his feet are hidden by the desk's skirt). */
 export const PRESS_SEAT_LIFT = 0.07;
 export const SEAT_Z = 0.72;
+/** The story car (job I): the driver's x (his right, right-hand drive), the wheel, the dashboard. */
+export const CAR = { driverX: -0.36, wheelY: 0.9, wheelZ: 0.44, dashTop: 0.92, dashZ: 0.78, seatTop: 0.56 };
+/** The open-top bus (job I): length, width, the top deck's floor height. */
+export const BUS = { l: 10.4, w: 2.5, deck: 2.25 };
+/**
+ * The lounge sofa's seat top: the compound canteen's measured chair (world3d/roomsPlan.ts CANTEEN.seatY), the
+ * same people and sit clip. At the office chair's 0.56 the sitter sank 15 cm into the cushions (seen 28 Nov).
+ */
+export const SOFA_TOP = 0.46;
+/** From the sitter's mark (his hips) to the seat's front edge: the canteen's CHAIR_FRONT, the thighs clear it. */
+export const SOFA_FRONT = 0.17;
 /**
  * THE PRESS ROOM'S SEATS (20 Nov 2026: the reporters were capsules). Three rows of seven chairs facing the
  * desk, [x, z] of each seat; the seat's top PRESS_SEAT_TOP. Row 1's third chair is the one the reporter
@@ -204,6 +216,106 @@ export const LOCATIONS: Record<LocationId, LocationPreset> = {
     id: "garden", name: "The garden", mood: "golden-hour", indoor: false,
     marks: { patio: m(0, 0, 0, 180), lawn: m(0, 0, 5, 180), door: m(0, 0, -3.2, 180), bench: m(-2.5, 0, 2, 90) },
     establish: { pos: [4, 2.4, 9], look: [0, 1.0, 1], lens: 24 },
+  },
+  // ── The story sets (job I, 28 Nov 2026). Seats are built to the office chair's size (seat top 0.56 m,
+  // its centre 7 cm in front of where the sitter's feet are marked), so the same sit clip fits them all.
+  car: {
+    id: "car", name: "In the car", mood: "golden-hour", indoor: false,
+    // the car faces +z on a road along z; right-hand drive: the driver on his right (−x). The road and
+    // the verges move past (locations3d.ts), the car stays at the origin.
+    marks: {
+      "seat.driver": m(CAR.driverX, 0, 0, 0),
+      "seat.passenger": m(-CAR.driverX, 0, 0, 0),
+      wheel: m(CAR.driverX, CAR.wheelY, CAR.wheelZ, 0),
+      "phone.dash": m(0.02, CAR.dashTop + 0.06, CAR.dashZ - 0.05, 180),
+      bonnet: m(-0.2, 1.2, 2.6, 180),
+      "window.R": m(-2.4, 1.15, 0.1, 90),
+    },
+    establish: { pos: [-3.4, 1.9, 4.6], look: [-0.2, 0.95, 0.2], lens: 26 },
+    // the dashboard: nobody stands in it, the camera never sits in it
+    solids: [{ name: "dashboard", min: [-0.82, 0.3, CAR.dashZ - 0.12], max: [0.82, CAR.dashTop, CAR.dashZ + 0.25] }],
+  },
+  lounge: {
+    id: "lounge", name: "The lounge at home", mood: "interior-warm", indoor: true,
+    // the sofa against the back wall (−z) facing the telly (+z); the door front right
+    marks: {
+      "sofa.you": m(-0.42, 0, -1.45, 0),
+      "sofa.other": m(0.52, 0, -1.45, 0),
+      "stand.other": m(1.05, 0, 0.75, 215),
+      door: m(2.1, 0, 2.3, 200),
+      "enter.other": m(1.7, 0, 1.9, 220),
+      "table.top": m(0.15, 0.42, -0.42, 0),
+      tv: m(0, 1.2, 2.85, 180),
+    },
+    establish: { pos: [1.9, 1.75, 2.4], look: [-0.3, 0.85, -1.2], lens: 24 },
+    bounds: { min: [-2.75, 0.25, -2.0], max: [2.75, 2.65, 2.85] },
+    solids: [
+      { name: "coffee table", min: [-0.55, 0, -0.62], max: [0.85, 0.42, -0.22] },
+      { name: "tv unit", min: [-1.0, 0, 2.6], max: [1.0, 0.55, 2.95] },
+    ],
+  },
+  canteen: {
+    // THE COMPOUND'S OWN CANTEEN (lib/star/world3d/roomsPlan.ts CANTEEN, built by roomsPlace.ts buildRoom; the
+    // 3D world build, 28 Nov 2026): its tables, chairs, counter and chef. The two of you sit side by side at
+    // its first table on the north chairs (its MATE_SEATS: you beside a team-mate), hips where its hipsOn puts them.
+    id: "canteen", name: "The canteen", mood: "interior-warm", indoor: true,
+    marks: {
+      "chair.you": m(CANTEEN.tables[0][0] - CANTEEN.chairSide, 0, CANTEEN.tables[0][1] - CANTEEN.chairOff - CHAIR_HIPS_BACK, 0),
+      "chair.other": m(CANTEEN.tables[0][0] + CANTEEN.chairSide, 0, CANTEEN.tables[0][1] - CANTEEN.chairOff - CHAIR_HIPS_BACK, 0),
+      "table.you": m(CANTEEN.tables[0][0] - 0.35, CANTEEN.tableH + 0.005, CANTEEN.tables[0][1] - CANTEEN.tableD2 + 0.08, 0),
+      "table.other": m(CANTEEN.tables[0][0] + 0.32, CANTEEN.tableH + 0.005, CANTEEN.tables[0][1] - CANTEEN.tableD2 + 0.08, 0),
+      door: m(0, 0, CANTEEN.D2 - 0.4, 180), counter: m(CANTEEN.serve[0], 0, CANTEEN.serve[1], 180),
+    },
+    establish: { pos: [-0.4, 1.7, 2.3], look: [-2.6, 0.85, -1.0], lens: 24 },
+    bounds: { min: [-CANTEEN.W2 + 0.2, 0.25, -CANTEEN.D2 + 0.2], max: [CANTEEN.W2 - 0.2, CANTEEN.H - 0.2, CANTEEN.D2 - 0.2] },
+    solids: canteenSolids().map(([x0, x1, z0, z1], i) => ({ name: `canteen ${i < 3 ? "counter" : "table or fittings"} ${i}`, min: [x0, 0, z0] as Vec3, max: [x1, i < 3 ? CANTEEN.counter.top : CANTEEN.tableH, z1] as Vec3 })),
+  },
+  pub: {
+    id: "pub", name: "The pub corner", mood: "interior-warm", indoor: true,
+    // the corner table at the origin (the same table and chairs as the canteen), the bar along the back
+    marks: {
+      "chair.you": m(0, 0, SEAT_Z, 180), "chair.other": m(0, 0, -SEAT_Z, 0),
+      "chairpos.you": m(0, 0, SEAT_Z - 0.3, 180), "chairpos.other": m(0, 0, -(SEAT_Z - 0.3), 0),
+      "table.you": m(0.2, DESK.top + 0.005, 0.12, 0), "table.other": m(-0.2, DESK.top + 0.005, -0.12, 0),
+      door: m(2.6, 0, 2.6, 220), bar: m(-1.6, 0, -2.4, 0),
+    },
+    establish: { pos: [2.2, 1.7, 2.6], look: [-0.3, 0.9, -0.4], lens: 24 },
+    bounds: { min: [-3.2, 0.25, -2.9], max: [3.2, 2.7, 3.2] },
+    solids: [{ name: "table", min: [-DESK.w / 2, 0, -DESK.d / 2], max: [DESK.w / 2, DESK.top, DESK.d / 2] }],
+  },
+  street: {
+    id: "street", name: "The street by the ground", mood: "golden-hour", indoor: false,
+    // the road along z, the ground's front at the far end (−z). The bus parks at "bus"; its top deck is
+    // BUS.deck up (the deck marks); the statue stands on the pavement at "statue".
+    marks: {
+      bus: m(0, 0, 4, 0),
+      ...Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`deck.${i}`, m((i % 2 ? 0.55 : -0.55), BUS.deck, 4 + 2.6 - Math.floor(i / 2) * 1.5, 0)])),
+      statue: m(0, 0, -6, 0),
+      "unveil.you": m(1.75, 0, -4.1, 215), "unveil.other": m(-1.75, 0, -4.1, 145),
+      "watch.0": m(-1.0, 0, -2.2, 180), "watch.1": m(0.9, 0, -2.0, 180), "watch.2": m(2.4, 0, -2.5, 200),
+      walk: m(0, 0, 6, 180),
+    },
+    establish: { pos: [6.5, 3.4, 14], look: [0, 2.2, 0], lens: 24 },
+    solids: [
+      { name: "statue plinth", min: [-0.65, 0, -6.65], max: [0.65, 1.3, -5.35] },
+      { name: "bus", min: [-BUS.w / 2, 0, 4 - BUS.l / 2], max: [BUS.w / 2, BUS.deck - 0.05, 4 + BUS.l / 2] },
+    ],
+  },
+  // ── the transition clips (lib/star/transitions/plan.ts places everyone; the car stands at 0, facing +z) ──
+  driveway: {
+    id: "driveway", name: "Your drive", mood: "golden-hour", indoor: false,
+    marks: { centre: m(0, 0, 0, 0), car: m(0, 0, 0, 0), gate: m(-2.2, 0, -5.5, 0) },
+    establish: { pos: [-5, 2, -5], look: [0, 0.8, 0], lens: 24 },
+  },
+  "car-bay": {
+    id: "car-bay", name: "Your bay at training", mood: "golden-hour", indoor: false,
+    marks: { centre: m(0, 0, 0, 0), car: m(0, 0, 0, 0) },
+    establish: { pos: [-5, 2, -5], look: [0, 0.8, 0], lens: 24 },
+  },
+  "front-door": {
+    id: "front-door", name: "Your front door", mood: "golden-hour", indoor: false,
+    marks: { centre: m(0, 0, 0, 0), door: m(0, 0, -0.6, 0), hall: m(0, 0, 1.8, 0) },
+    establish: { pos: [2, 1.6, -4], look: [0, 1.1, 0], lens: 26 },
   },
 };
 

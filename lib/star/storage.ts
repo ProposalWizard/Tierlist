@@ -20,6 +20,8 @@ import {
   type LoadWhy, emptySyncRecord, sanitizeSyncRecord, readStamp, progressFingerprint, nextStamp,
   recordAfterSend, recordAfterConfirm, recordAfterTake, decideLoad, deviceKindFromUA, pickSpareSlot,
 } from "./saveClash";
+import { SLOT_CHECK_HEADER, type OnlineSlot } from "./onlineSlots";
+import { TEST_SLOT } from "./testCareerFlag";
 
 const KEY = "star-career-v2";
 const OLD_KEY = "star-career-v1";
@@ -258,7 +260,10 @@ export function loadStarPhase(scope: string): SavedPhase | null {
  */
 export interface SaveFailure {
   id: number;
-  reason: "quota" | "other";
+  /** "slot-taken": the server would not let this upload replace another
+   *  device's career in the slot (lib/star/onlineSlots.ts). The save on
+   *  THIS device worked; only the online copy was kept as it was. */
+  reason: "quota" | "other" | "slot-taken" | "cloud";
   signedIn: boolean;
   message: string;
 }
@@ -313,7 +318,9 @@ export function saveCareer(state: CareerState, scope: string): boolean {
     // The other clubs' squads go in thin — see lib/star/squadSaveCodec.ts.
     localStorage.setItem(scoped(KEY, scope), JSON.stringify(toSavedForm(withStars(state))));
     localStorage.setItem(scoped(SAVED_AT_KEY, scope), String(Date.now()));
-    if (saveFailure) setSaveFailure(null);
+    // A refused upload is not cured by saving on this device: it stays up
+    // until an upload of that slot is accepted (saveCareerToCloud).
+    if (saveFailure && saveFailure.reason !== "slot-taken" && saveFailure.reason !== "cloud") setSaveFailure(null);
     // A retired career goes in the Hall of Fame the first time it is saved
     // retired (hallOfFame.ts). Both UIs save through here, so both feed it,
     // and a career retired before the Hall existed goes in when next opened.
@@ -565,6 +572,10 @@ export function clearCareer(scope: string) {
  * app/star-dev/page.tsx) always reconciles against the cloud properly first,
  * the same way loading slot 1 always has. An "Empty" card here is a day-one
  * hint, never a claim that nothing exists anywhere for that slot.
+ *
+ * Since 28 Nov 2026 the Saves panel also asks the server (fetchOnlineSlots)
+ * and merges the two (lib/star/onlineSlots.ts mergeSaveCards), so a slot
+ * made on another device shows as "On another device · Open", not "Empty".
  */
 export interface SaveSlotSummary {
   slot: number;
@@ -765,7 +776,8 @@ export function loadActiveSlot(accountScope: string): number {
   try {
     const raw = localStorage.getItem(scoped(ACTIVE_SLOT_KEY, accountScope));
     const n = raw ? parseInt(raw, 10) : 1;
-    return Number.isInteger(n) && n >= 1 && n <= MAX_SAVE_SLOTS ? n : 1;
+    // TEST_SLOT: the admins' test career (testCareerFlag.ts), kept open across a reload
+    return Number.isInteger(n) && ((n >= 1 && n <= MAX_SAVE_SLOTS) || n === TEST_SLOT) ? n : 1;
   } catch {
     return 1;
   }
@@ -778,6 +790,28 @@ export function saveActiveSlot(accountScope: string, slot: number): void {
 }
 
 // ── Cloud save (Supabase) ────────────────────────────────────────────────────
+
+/** An upload the server refused never landed: drop it from "sent, not confirmed". */
+function forgetSent(rec: SyncRecord, sent: SyncedVersion | null): SyncRecord {
+  return sent ? { base: rec.base, pending: rec.pending.filter((p) => p.id !== sent.id) } : rec;
+}
+
+/**
+ * The server refused an upload because the cloud copy had moved on (HTTP 409,
+ * app/api/star/career/route.ts). Shown by components/star/StaleSaveBanner.tsx.
+ */
+export interface StaleSave { slot: number; at: number }
+let staleSave: StaleSave | null = null;
+const staleListeners = new Set<(s: StaleSave | null) => void>();
+export function getStaleSave(): StaleSave | null { return staleSave; }
+export function onStaleSaveChange(fn: (s: StaleSave | null) => void): () => void {
+  staleListeners.add(fn);
+  return () => { staleListeners.delete(fn); };
+}
+function setStaleSave(next: StaleSave | null): void {
+  staleSave = next;
+  staleListeners.forEach((fn) => { try { fn(next); } catch {} });
+}
 
 /**
  * Persist the career to Supabase so it survives a device wipe or re-login.
@@ -795,6 +829,9 @@ export function saveActiveSlot(accountScope: string, slot: number): void {
 export async function saveCareerToCloud(
   state: CareerState, slot: number = 1, opts: { leavingPage?: boolean; scope?: string } = {},
 ): Promise<void> {
+  // The admins' test career stays on this device: never uploaded (testCareerFlag.ts).
+  if (slot === TEST_SLOT) return;
+  let job: RetryJob | null = null;
   try {
     // Stamped, so the next load on any device can tell a cloud copy that is
     // simply newer from one that went its own way — see lib/star/saveClash.ts.
@@ -803,6 +840,16 @@ export async function saveCareerToCloud(
     // "Decide later" on a save clash with no free slot: this device plays
     // its own copy, but it must not overwrite the other one in the cloud.
     if (opts.scope && heldScopes.has(opts.scope)) return;
+    // Refused a moment ago (the slot holds another device's career): wait a
+    // little before sending the whole save again, so a phone does not upload
+    // it every few seconds for nothing.
+    if (opts.scope && (refusedUntil.get(opts.scope) ?? 0) > Date.now() && !wantsReplaceOnline(opts.scope)) return;
+    // The newest upload of this save wins any retry still waiting.
+    const retryKey = opts.scope ?? `slot${slot}`;
+    const gen = (uploadGen.get(retryKey) ?? 0) + 1;
+    uploadGen.set(retryKey, gen);
+    cancelRetry(retryKey);
+    job = { key: retryKey, gen, state, slot, opts };
     let sent: SyncedVersion | null = null;
     let payload: object = toSavedForm(state);
     if (opts.scope) {
@@ -822,13 +869,17 @@ export async function saveCareerToCloud(
     // leaving the page: squeezing takes a moment the page may not have, so
     // that save goes exactly as it always did. The route reads both.
     const packed = opts.leavingPage || typeof document === "undefined" ? null : await gzipText(body);
+    // Asks the server never to replace a DIFFERENT career in this slot that
+    // this device never saw (lib/star/onlineSlots.ts), unless the player
+    // chose "Replace online copy" for it.
+    const slotCheck = opts.scope && wantsReplaceOnline(opts.scope) ? "replace" : "check";
     const res = await fetch(`/api/star/career?slot=${slot}`, packed ? {
       method: "POST",
-      headers: { "Content-Type": "application/octet-stream", [SAVE_BODY_HEADER]: "gzip" },
+      headers: { "Content-Type": "application/octet-stream", [SAVE_BODY_HEADER]: "gzip", [SLOT_CHECK_HEADER]: slotCheck },
       body: packed,
     } : {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", [SLOT_CHECK_HEADER]: slotCheck },
       body,
       // Leaving the page (tab hidden, app backgrounded, tab closed): a
       // keepalive request survives the page being torn down, but browsers
@@ -838,10 +889,26 @@ export async function saveCareerToCloud(
       // phone that is merely backgrounded (the common case) still finishes.
       keepalive: !!opts.leavingPage && body.length < KEEPALIVE_BODY_LIMIT,
     });
-    if (!res.ok) return;
+    if (res.status === 409) {
+      const refused = await res.json().catch(() => null) as { error?: string; message?: string; stale?: boolean } | null;
+      // Another device's career holds this online slot (lib/star/onlineSlots.ts).
+      if (refused?.error === "slot-taken") { cloudWorked(job); noteSlotRefused(slot, opts.scope, refused.message); return; }
+      if (opts.scope) {
+        // The cloud copy moved on since this device last saw it (another device
+        // saved): the server kept it. Hold this save's uploads so nothing here
+        // can push the other copy aside, forget the refused upload, and say so
+        // (StaleSaveBanner). Reloading the game asks which progress to keep.
+        saveSyncRecord(opts.scope, forgetSent(loadSyncRecord(opts.scope), sent));
+        heldScopes.add(opts.scope);
+        setStaleSave({ slot, at: Date.now() });
+      }
+      return;
+    }
+    if (!res.ok) { cloudFailed(job); return; }
     const data = await res.json().catch(() => null) as { ok?: boolean; corrected?: unknown; career?: unknown } | null;
     // Only a real "ok" moves the base: signed out, the route answers `null`.
     if (sent && opts.scope && data?.ok === true) saveSyncRecord(opts.scope, recordAfterConfirm(loadSyncRecord(opts.scope), sent));
+    if (data?.ok === true) { noteSlotAccepted(opts.scope); cloudWorked(job); }
     // The server's save guard (lib/star/saveGuard.ts, enforce mode) put back
     // fields that no honest play could have reached. Its copy is the save
     // now: this device keeps it and the game reloads it.
@@ -855,7 +922,265 @@ export async function saveCareerToCloud(
         window.dispatchEvent(new CustomEvent(SAVE_CORRECTED_EVENT, { detail: { slot, career: fixed } }));
       }
     }
-  } catch {}
+  } catch {
+    // No signal, or the request died: say so, and try again (below).
+    cloudFailed(job);
+  }
+}
+
+// ── A failed upload says so, and tries again (Harry, 28 Nov 2026) ───────────
+//
+// Uploads used to fail silently. Now a failed one puts up "Couldn't save
+// online — will retry" (SaveFailedBanner) and is sent again after 20 s, then
+// 40 s, 80 s ... up to 5 minutes apart, until one gets through. A newer
+// upload of the same save replaces the one waiting. The save on this device
+// is never touched by any of this.
+
+interface RetryJob { key: string; gen: number; state: CareerState; slot: number; opts: { leavingPage?: boolean; scope?: string } }
+export const RETRY_FIRST_MS = 20_000;
+export const RETRY_MAX_MS = 5 * 60_000;
+const uploadGen = new Map<string, number>();
+const retryTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const retryDelay = new Map<string, number>();
+
+function cancelRetry(key: string): void {
+  const t = retryTimers.get(key);
+  if (t) { clearTimeout(t); retryTimers.delete(key); }
+}
+
+/** For tests: is an upload of this save waiting to be retried? */
+export function pendingUploadRetry(scope: string): boolean {
+  return retryTimers.has(scope);
+}
+
+function cloudFailed(job: RetryJob | null): void {
+  // Signed out (and the packed app) never saves online: nothing to say.
+  if (!job?.opts.scope || !isSignedInScope(job.opts.scope)) return;
+  // A failing save on THIS device is the bigger news: that message stays.
+  if (!saveFailure || saveFailure.reason === "slot-taken") {
+    failureCount += 1;
+    setSaveFailure({ id: failureCount, reason: "cloud", signedIn: true, message: "Couldn't save online — will retry. Your save on this device is safe." });
+  }
+  if (!job || job.opts.leavingPage) return;
+  if (uploadGen.get(job.key) !== job.gen) return; // a newer upload is in charge
+  const delay = Math.min(RETRY_MAX_MS, retryDelay.get(job.key) ?? RETRY_FIRST_MS);
+  retryDelay.set(job.key, Math.min(RETRY_MAX_MS, delay * 2));
+  cancelRetry(job.key);
+  const t = setTimeout(() => {
+    retryTimers.delete(job.key);
+    if (uploadGen.get(job.key) !== job.gen) return;
+    void saveCareerToCloud(job.state, job.slot, job.opts);
+  }, delay);
+  (t as { unref?: () => void }).unref?.();
+  retryTimers.set(job.key, t);
+}
+
+function cloudWorked(job: RetryJob | null): void {
+  if (job) retryDelay.delete(job.key);
+  if (saveFailure?.reason === "cloud") setSaveFailure(null);
+}
+
+// ── Another device's career in this slot (lib/star/onlineSlots.ts) ──────────
+
+/** How long a refused slot waits before its next upload is tried. */
+export const REFUSED_RETRY_MS = 2 * 60_000;
+const refusedUntil = new Map<string, number>();
+const REPLACE_KEY = "star-career-replace-online-v1";
+
+/** The player chose, in Saves, to replace the online copy of this slot with
+ *  the career on this device. Kept until an upload is accepted. */
+export function allowReplaceOnline(scope: string): void {
+  try { localStorage.setItem(scoped(REPLACE_KEY, scope), "1"); } catch {}
+  refusedUntil.delete(scope);
+}
+export function wantsReplaceOnline(scope: string): boolean {
+  try { return localStorage.getItem(scoped(REPLACE_KEY, scope)) === "1"; } catch { return false; }
+}
+
+function noteSlotRefused(slot: number, scope: string | undefined, message: string | undefined): void {
+  if (scope) refusedUntil.set(scope, Date.now() + REFUSED_RETRY_MS);
+  if (!saveFailure || saveFailure.reason !== "slot-taken") failureCount += 1;
+  setSaveFailure({
+    id: failureCount,
+    reason: "slot-taken",
+    signedIn: true,
+    message: message || `Not saved online: Save ${slot} holds a different career from another device. Open Settings → Saves.`,
+  });
+}
+
+function noteSlotAccepted(scope: string | undefined): void {
+  if (scope) {
+    refusedUntil.delete(scope);
+    try { localStorage.removeItem(scoped(REPLACE_KEY, scope)); } catch {}
+  }
+  if (saveFailure?.reason === "slot-taken") setSaveFailure(null);
+}
+
+/** What the server said about this account's slots online. */
+export type OnlineSlotsAnswer =
+  | { check: "ok"; slots: OnlineSlot[] }
+  | { check: "device-only" }
+  | { check: "failed" };
+
+/**
+ * Ask the server which slots hold a career online (headline only — see
+ * app/api/star/career/slots/route.ts). Never throws. A timeout, no signal or
+ * a server error is "failed": the Saves list then says "Couldn't check your
+ * other devices" instead of calling those slots empty.
+ */
+export async function fetchOnlineSlots(timeoutMs = 4000): Promise<OnlineSlotsAnswer> {
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch("/api/star/career/slots", { cache: "no-store", ...(ctl ? { signal: ctl.signal } : {}) });
+    if (!res.ok) return { check: "failed" };
+    const data = await res.json() as { mode?: string; slots?: unknown };
+    if (data?.mode === "device-only") return { check: "device-only" };
+    if (data?.mode !== "online" || !Array.isArray(data.slots)) return { check: "failed" };
+    const slots = (data.slots as OnlineSlot[]).filter((s) => s && typeof s.slot === "number" && typeof s.live === "boolean");
+    return { check: "ok", slots };
+  } catch {
+    return { check: "failed" };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+// ── Backups of a career that lost a choice (kept 30 days) ───────────────────
+//
+// When two copies of a slot are settled with no free slot, the one not kept
+// is NOT thrown away: it goes here, on this device, for at least 30 days.
+// Nothing deletes a backup younger than that.
+
+const BACKUP_KEY = "star-career-backups-v1";
+export const BACKUP_KEEP_MS = 30 * 24 * 3600_000;
+
+export interface CareerBackup {
+  /** Set on every backup since 28 Nov 2026; older ones get one when read. */
+  id: string;
+  /** Its progress fingerprint, so the same copy is never kept twice. */
+  progress?: string;
+  at: number;
+  slot: number;
+  why: string;
+  playerName: string;
+  season: number;
+  /** The thin saved form (squadSaveCodec), as saveCareer writes it. */
+  career: unknown;
+}
+
+export function listCareerBackups(accountScope: string): CareerBackup[] {
+  try {
+    const raw = localStorage.getItem(scoped(BACKUP_KEY, accountScope));
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list)
+      ? list.filter((b) => b && typeof b.at === "number")
+        .map((b) => (typeof b.id === "string" && b.id ? b : { ...b, id: `old-${b.at}-${b.slot}` }) as CareerBackup)
+      : [];
+  } catch { return []; }
+}
+
+/** One backup back as a career, or null. */
+export function careerFromBackup(b: CareerBackup): CareerState | null {
+  return loadCareerFromStoredForm(b.career);
+}
+
+/** A copy's progress, read the way the game reads it back (load, then save
+ *  form again), so a backup that was opened and kept again compares equal. */
+function backupProgress(savedForm: unknown): string | null {
+  try {
+    const c = loadCareerFromStoredForm(savedForm);
+    return c ? progressFingerprint(toSavedForm(withStars(c))) : null;
+  } catch { return null; }
+}
+
+/**
+ * Keep a copy of `career` and return the backup that holds it, or null if
+ * this device would not store it. A copy already kept for the same slot
+ * (same progress) is not stored twice: that backup is returned instead, so
+ * restoring and undoing back and forth never fills the device.
+ * Only backups older than 30 days are ever dropped, and only to make room.
+ */
+export function keepCareerBackup(accountScope: string, slot: number, career: CareerState, why: string, now = Date.now()): CareerBackup | null {
+  const form = toSavedForm(withStars(career));
+  const have = listCareerBackups(accountScope);
+  const fp = backupProgress(form);
+  const same = fp ? have.find((b) => b.slot === slot && (b.progress ?? backupProgress(b.career)) === fp) : undefined;
+  if (same) return same;
+  const entry: CareerBackup = {
+    id: `b-${now.toString(36)}-${randomId()}`,
+    ...(fp ? { progress: fp } : {}),
+    at: now, slot, why,
+    playerName: `${career.player?.firstName ?? ""} ${career.player?.lastName ?? ""}`.trim(),
+    season: career.season,
+    career: form,
+  };
+  const all = [...have, entry];
+  const young = all.filter((b) => now - b.at < BACKUP_KEEP_MS);
+  for (const list of [all, young]) {
+    try {
+      localStorage.setItem(scoped(BACKUP_KEY, accountScope), JSON.stringify(list));
+      return entry;
+    } catch { /* full: try again without the old ones */ }
+  }
+  return null;
+}
+
+/**
+ * Keep a copy of `career`. Returns false if this device would not store it.
+ * Only backups older than 30 days are ever dropped, and only to make room.
+ */
+export function backupCareer(accountScope: string, slot: number, career: CareerState, why: string, now = Date.now()): boolean {
+  return !!keepCareerBackup(accountScope, slot, career, why, now);
+}
+
+/** The `why` written on the copy kept when a backup is restored. */
+export const WHY_BEFORE_RESTORE = "before restoring a backup";
+/** The `why` written on the copy kept when a save is deleted. */
+export const WHY_DELETED = "deleted";
+
+export type RestoreResult =
+  | { ok: true; slot: number; career: CareerState; restored: CareerBackup;
+      /** The backup now holding the save that was replaced (Undo restores
+       *  it). Null when the slot was empty. */
+      kept: CareerBackup | null }
+  | { ok: false; why: string };
+
+/**
+ * SAVES → BACKUPS → "Restore this" (components/star/SaveBackupsView.tsx).
+ *   1. The save in that slot now (`current`: the career on screen, for the
+ *      slot being played; else what this device has stored) is kept as a
+ *      backup first. If it cannot be kept, nothing changes.
+ *   2. The chosen backup becomes the slot's save on this device.
+ *   3. Signed in: it is sent online as "replace", so it replaces the online
+ *      copy and every device signed in gets it. Nothing is deleted: the
+ *      chosen backup stays in the list too.
+ * Undo is the same call on `kept`.
+ */
+export function restoreCareerBackup(
+  accountScope: string, backupId: string, current?: CareerState | null, now = Date.now(),
+): RestoreResult {
+  const b = listCareerBackups(accountScope).find((x) => x.id === backupId);
+  if (!b) return { ok: false, why: "That backup is not on this device any more. Nothing was changed." };
+  const career = careerFromBackup(b);
+  if (!career) return { ok: false, why: "That backup could not be read. Nothing was changed." };
+  const scope = slotScope(accountScope, b.slot);
+  const was = current ?? loadCareerRaw(scope);
+  let kept: CareerBackup | null = null;
+  if (was) {
+    kept = keepCareerBackup(accountScope, b.slot, was, WHY_BEFORE_RESTORE, now);
+    if (!kept) return { ok: false, why: "This device is full, so your save could not be kept as a backup first. Nothing was changed." };
+  }
+  if (!saveCareer(career, scope)) return { ok: false, why: "This device would not save it. Nothing was changed." };
+  // The screen the old save was on is not this save's: it opens on Home.
+  try { localStorage.removeItem(scoped(PHASE_KEY, scope)); } catch { /* ignore */ }
+  // The player's own choice settles a clash that was put off for this slot.
+  heldScopes.delete(scope);
+  if (isSignedInScope(scope)) {
+    allowReplaceOnline(scope);
+    void saveCareerToCloud(career, b.slot, { scope });
+  }
+  return { ok: true, slot: b.slot, career, restored: b, kept };
 }
 
 /** Fired when the server corrected a save (see saveCareerToCloud). */
@@ -898,6 +1223,7 @@ export const KEEPALIVE_BODY_LIMIT = 60_000;
  * regressed players' squads.
  */
 export async function loadCareerFromCloud(slot: number = 1): Promise<{ career: CareerState; savedAt: number; stamp: SaveStamp | null } | null> {
+  if (slot === TEST_SLOT) return null; // the test career is never in the cloud
   try {
     const res = await fetch(`/api/star/career?slot=${slot}`);
     if (!res.ok) return null;
@@ -921,6 +1247,7 @@ export async function loadCareerFromCloud(slot: number = 1): Promise<{ career: C
  * starting over, so the old career does not reappear on next login.
  */
 export async function clearCareerFromCloud(slot: number = 1): Promise<void> {
+  if (slot === TEST_SLOT) return;
   try {
     await fetch(`/api/star/career?slot=${slot}`, { method: "DELETE" });
   } catch {}
@@ -1019,7 +1346,16 @@ export async function reconcileCareerLoad(accountScope: string, slot: number): P
     deviceId: getDeviceId(),
     now: Date.now(),
   });
-  setOtherDeviceWarning(decision.warn);
+  // Two DIFFERENT careers in one slot (a different player each side): never
+  // pick one by its time. That rule is for two copies of ONE career; here
+  // it would replace one career with another (Harry, 28 Nov 2026: "my saves
+  // are completely different on my phone and PC"). The player chooses.
+  if (local && cloud && differentCareers(local, cloud.career) && decision.use !== "clash") {
+    decision.use = "clash";
+    decision.why = "cloud-overwrote";
+  }
+  setOtherDeviceWarning(decision.use === "clash" ? null : decision.warn);
+  logLoadDecision(slot, decision.use, decision.why, cloud?.stamp ?? null, loadSyncRecord(scope));
 
   if (decision.use === "clash" && local && cloud) {
     saveSyncRecord(scope, decision.record);
@@ -1048,6 +1384,114 @@ export async function reconcileCareerLoad(accountScope: string, slot: number): P
   return { kind: "career", career: decision.use === "local" ? local : null, why: decision.why };
 }
 
+// ── Why each load picked the copy it did ─────────────────────────────────────
+
+const LOAD_LOG_KEY = "star-load-log-v1";
+const LOAD_LOG_KEEP = 12;
+
+/**
+ * The last few load decisions on THIS device (which copy, and why, with the
+ * cloud version and this device's base). Mikey, 27 Nov 2026: a computer
+ * quietly used an old save instead of asking, and nothing recorded why. Read
+ * it in the browser console with `__starLoadLog()` or send it with a bug report.
+ */
+export function logLoadDecision(
+  slot: number, use: string, why: string, cloud: SaveStamp | null, rec: SyncRecord,
+): void {
+  try {
+    const raw = localStorage.getItem(LOAD_LOG_KEY);
+    const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+    list.push({
+      at: new Date().toISOString(), slot, use, why,
+      cloud: cloud ? { id: cloud.id, device: cloud.device } : null,
+      base: rec.base?.id ?? null, pending: rec.pending.length,
+    });
+    localStorage.setItem(LOAD_LOG_KEY, JSON.stringify(list.slice(-LOAD_LOG_KEEP)));
+  } catch { /* the log never breaks a load */ }
+}
+
+export function readLoadLog(): unknown[] {
+  try { return JSON.parse(localStorage.getItem(LOAD_LOG_KEY) ?? "[]") as unknown[]; } catch { return []; }
+}
+if (typeof window !== "undefined") (window as unknown as { __starLoadLog?: () => unknown[] }).__starLoadLog = readLoadLog;
+
+// ── Is this device's copy of a slot behind the cloud's? ──────────────────────
+
+export interface CloudSlotLine {
+  slot: number;
+  updatedAt: string;
+  deleted: boolean;
+  stampId: string | null;
+  device: DeviceKind | null;
+}
+
+/** One small line per slot (no saves downloaded). Null when signed out or offline. */
+export async function loadCloudStamps(): Promise<CloudSlotLine[] | null> {
+  try {
+    const res = await fetch("/api/star/career?stamps=1");
+    if (!res.ok) return null;
+    const data = await res.json() as { slots?: CloudSlotLine[] } | null;
+    return Array.isArray(data?.slots) ? data!.slots! : null;
+  } catch {
+    return null;
+  }
+}
+
+/** This device already holds (or sent) exactly the cloud's version of the slot. */
+function holdsCloudVersion(scope: string, line: CloudSlotLine): boolean {
+  if (!line.stampId) return true;
+  const rec = loadSyncRecord(scope);
+  return rec.base?.id === line.stampId || rec.pending.some((p) => p.id === line.stampId);
+}
+
+/** True when the cloud has a version of `slot` this device has not seen. */
+export async function cloudIsAheadOfDevice(accountScope: string, slot: number): Promise<boolean> {
+  const lines = await loadCloudStamps();
+  const line = lines?.find((l) => l.slot === slot);
+  if (!line || line.deleted) return false;
+  return !holdsCloudVersion(slotScope(accountScope, slot), line);
+}
+
+/**
+ * The Load Game list shows what is on THIS device, so it went stale for any
+ * slot not opened lately (Mikey, 27 Nov 2026: the same Leicester career was
+ * Season 3 on the phone and Season 2 on the computer). This brings every slot
+ * but `skipSlot` up to the cloud's version when the cloud has one this device
+ * has not seen: the same decision a load makes (reconcileCareerLoad), so a
+ * slot where both copies moved on is left alone for the clash question.
+ * Returns the slots it changed or found in a clash.
+ */
+export async function syncSlotsFromCloud(
+  accountScope: string, skipSlot: number,
+): Promise<{ updated: number[]; clash: number[] }> {
+  const out = { updated: [] as number[], clash: [] as number[] };
+  if (accountScope === ANON_SCOPE || accountScope.startsWith(`${ANON_SCOPE}#`)) return out;
+  const lines = await loadCloudStamps();
+  if (!lines) return out;
+  const keep = getOtherDeviceWarning();
+  for (const line of lines) {
+    if (line.slot === skipSlot || line.deleted || line.slot < 1 || line.slot > MAX_SAVE_SLOTS) continue;
+    const scope = slotScope(accountScope, line.slot);
+    const haveLocal = !!(line.slot === 1 ? loadCareer(scope) : loadCareerRaw(scope));
+    // A cloud save from before stamps, with a local save already here: the old
+    // rule gives no sign of change, so leave it to the load.
+    if (!line.stampId && haveLocal) continue;
+    if (haveLocal && holdsCloudVersion(scope, line)) continue;
+    const outcome = await reconcileCareerLoad(accountScope, line.slot);
+    if (outcome.kind === "clash") out.clash.push(line.slot);
+    else if (outcome.why === "no-local" || outcome.why === "cloud-ahead" || outcome.why === "same-progress" || outcome.why === "legacy-cloud-newer") out.updated.push(line.slot);
+  }
+  setOtherDeviceWarning(keep); // a list refresh is not "you opened this career"
+  return out;
+}
+
+/** Not the same player: a different career, not another copy of this one. */
+export function differentCareers(a: CareerState, b: CareerState): boolean {
+  const pa = a.player ?? ({} as CareerState["player"]), pb = b.player ?? ({} as CareerState["player"]);
+  return pa.firstName !== pb.firstName || pa.lastName !== pb.lastName
+    || (pa as { startYear?: unknown }).startYear !== (pb as { startYear?: unknown }).startYear;
+}
+
 async function findSpareSlot(accountScope: string, current: number): Promise<number | null> {
   const slots: { slot: number; localEmpty: boolean; cloudEmpty: boolean }[] = [];
   for (const s of listSaveSlots(accountScope)) {
@@ -1066,20 +1510,37 @@ async function findSpareSlot(accountScope: string, current: number): Promise<num
  * when there is none, is let go: the prompt has already said so and been
  * told "Overwrite". Returns the career to open.
  */
-export function resolveSaveClash(accountScope: string, clash: SaveClash, keep: "local" | "cloud"): CareerState {
+export function resolveSaveClash(
+  accountScope: string, clash: SaveClash, keep: "local" | "cloud",
+  /** "spare" (the default, and the Old UI's only way): the other copy moves
+   *  to the free slot, or to a backup when there is none. "backup": the
+   *  player chose to keep only one; the other goes to a 30-day backup. */
+  other: "spare" | "backup" = "spare",
+): CareerState {
   const scope = slotScope(accountScope, clash.slot);
   const chosen = keep === "local" ? clash.local.career : clash.cloud.career;
-  const other = keep === "local" ? clash.cloud.career : clash.local.career;
-  if (clash.spareSlot !== null) {
+  const otherCopy = keep === "local" ? clash.cloud.career : clash.local.career;
+  if (clash.spareSlot !== null && other === "spare") {
     const spareScope = slotScope(accountScope, clash.spareSlot);
-    saveCareer(other, spareScope);
-    void saveCareerToCloud(other, clash.spareSlot, { scope: spareScope });
+    saveCareer(otherCopy, spareScope);
+    void saveCareerToCloud(otherCopy, clash.spareSlot, { scope: spareScope });
+  } else {
+    // No free slot: the other copy is kept as a backup for 30 days, on this
+    // device. If this device will not even store that, nothing is replaced:
+    // the choice is put off exactly like "Decide later".
+    const why = keep === "local" ? "kept this device's copy" : "kept the online copy";
+    if (!backupCareer(accountScope, clash.slot, otherCopy, why)) {
+      heldScopes.add(scope);
+      return clash.local.career;
+    }
   }
   // Whichever was kept, this device has now SEEN the cloud copy, so it is
   // the base: keeping this device's copy then reads as "ahead" and uploads
   // over it (the cloud copy is safe in the spare slot), and keeping the
   // cloud copy reads as "in sync".
   heldScopes.delete(scope);
+  // A choice was made: the next upload may go straight away.
+  refusedUntil.delete(scope);
   if (saveCareer(chosen, scope)) saveSyncRecord(scope, recordAfterTake(clash.cloudVersion));
   return chosen;
 }

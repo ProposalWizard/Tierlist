@@ -76,3 +76,5 @@ docs/handoffs/2026-10-20-builds/b5c-hq/hq-*.jpg
 /.next-app/
 /out-app/
 /.next-site-parked/
+# copies of the career's late data, made by scripts/late-data.mjs at every build and dev start (lib/star/lateData.ts)
+/public/star/late/

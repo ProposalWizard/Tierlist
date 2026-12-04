@@ -39,7 +39,7 @@ import type { Person3D } from "../people3d";
 import { turnTo } from "../three3d/animBlend";
 import { TIER_PROFILES, quality3dTier, stepDownTier, shadowSizeFor, type Quality3d } from "../three3d/quality";
 import { Governor, sessionStartTier } from "../three3d/governor";
-import { DynamicResolution, rememberGpu, noteSceneFiles, acquireRenderer, awaitSmoothFrame } from "../three3d/perf";
+import { DynamicResolution, rememberGpu, noteSceneFiles, acquireRenderer, awaitSmoothFrame, abandonedSceneError, abandonedContainer } from "../three3d/perf";
 import { withMeshopt } from "../three3d/meshopt";
 import { strideFor, type GaitBlend } from "../three3d/gaitBlend";
 import { STROLL_SPEEDS, approach, stickTarget } from "../three3d/gait";
@@ -57,8 +57,11 @@ import { buildRoom, disposeGroup, roomFree, MIRROR_LAYER, MIRROR_PX, type BuiltR
 import { safeCompileAsync } from "../three3d/safeCompile";
 import type { InteractCard } from "../world3d/interact";
 import type { HouseLife, LifeMate } from "../world3d/houseLife";
+import type { HouseVisit } from "../life/dayPlan";
+import { roomPeople } from "../life/houseRoutines";
 import { FURNITURE, isLiving } from "./rooms";
 import { editCamera, editFov, makeLightEditor, type WalkSceneEdit } from "../sceneEdits/walkEdit";
+import { ViewCam, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { FOLLOW_CAM_D, FollowBoom, FollowCarry, FollowZoom, FOLLOW_HEAD_Y, attachFollowZoom, boxRoom, capOnLine, followFade, loadFollowZoom, riseForMin, settledArrival, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
 
 export type { HomeSpot } from "./rooms";
@@ -226,6 +229,8 @@ export interface HomeCallbacks {
 }
 
 export interface HomeOptions {
+  /** The screen was closed while this was still building (3D places audit P1): stop at the next step, never take the canvas. */
+  isDead?: () => boolean;
   quality?: Quality3d;
   /** Look H (the broadcast pass) or the plain look. Unset: Settings → Look → "3D look". */
   lookH?: boolean;
@@ -240,9 +245,19 @@ export interface HomeOptions {
   /** The 3D phone test page only: try walking camera A, B or C (HOUSE_CAMS). Absent = D, the game's camera (with its zoom). */
   houseCam?: HouseCam;
   /** A living house (homes.ts LIVING_TIERS, the world-kit test page): things you use, team-mates round. Absent = as before. */
-  living?: { mates: LifeMate[]; club?: string; chat?: (id: string) => { line: string; change?: string } | null; onEffect?: (thing: string, e: { mood?: number; energy?: number; text?: string }) => void;
+  living?: { mates: LifeMate[]; club?: string; chat?: (id: string) => { line: string; change?: string } | null;
+    /** You used a thing: the career's answer (lib/star/life/houseActs.ts: time, energy, mood within the day's caps) for its card. */
+    onEffect?: (thing: string, e: { mood?: number; energy?: number; text?: string }) => { text: string; sub?: string } | void;
     /** "Sleep till morning" in your bed: called in the dark, once the night has passed; returns the card's words (home3d/sleep.ts). */
-    onSleep?: () => string };
+    onSleep?: () => string;
+    /** The career clock (lib/star/life/liveClock.ts): minutes since day 0 of this gap, now. Absent: the house's own clock (15:00). */
+    clock?: () => number;
+    /** Tick the career clock by the house's own frame time (s). */
+    tick?: (dt: number) => void;
+    /** "Start a workout" at the home gym's kit (gym/homeGym.ts): the page opens the gym of this house's level. */
+    onGym?: () => void;
+    /** Who is in the house on a day of the gap (lib/star/life/dayPlan.ts). Absent: the old fixed team-mates. */
+    visits?: (day: number) => HouseVisit[] };
 }
 
 export interface HomeController {
@@ -283,6 +298,9 @@ export interface HomeController {
    *  camera, between = on the straight line from one to the other (he fades in
    *  once the camera is clear of his head); null = off, as before. */
   setPov: (k: number | null) => void;
+  /** First person | third person (the eye button; ../three3d/viewCam.ts), remembered per device. */
+  setView: (m: ViewMode) => void;
+  viewMode: () => ViewMode;
   /** The 3D phone in the game (components/star/HousePhone.tsx): ease the pov to `to` over `ms` inside the
    *  house's own loop (it runs while easing, at the moving frame rate); `done` after the last frame. setPov cancels it. */
   easePov?: (to: number | null, ms: number, done?: () => void) => void;
@@ -315,11 +333,13 @@ export async function startHome(container: HTMLElement, cb: HomeCallbacks, data:
 }
 
 async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeData, opts: HomeOptions, own: { release?: (root?: any) => void; root?: any }): Promise<HomeController> {
+  /** The screen closed while this was still building (3D places audit P1): stop at the next step. */
+  const gone = () => !!opts.isDead?.() || abandonedContainer(container);
   // the scene's own tier (Settings, else Auto); built lower if this session's
   // governor already settled lower (three3d/governor.ts sessionStartTier), so a
   // door never opens a place too heavy for the phone and then steps it down
   const ownTier: Quality3d = opts.quality ?? quality3dTier();
-  let tier: Quality3d = sessionStartTier(ownTier);
+  let tier: Quality3d = sessionStartTier(ownTier, "home");
   let prof = TIER_PROFILES[tier];
   const rooms: RoomId[] = data.rooms?.length ? data.rooms : ["main"];
   const plan0 = roomPlan(data.tier, rooms[0], rooms);
@@ -336,6 +356,8 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
 
   // ── Renderer (as the shop: one tier chosen first, the governor, still/moving pixels) ──
   // ONE renderer for every 3D place (three3d/perf.ts): no new WebGL context, shaders kept, at each door
+  // closed while its files loaded (3D places audit P1, 28 Nov 2026): never take the canvas from the place on screen
+  if (gone()) throw abandonedSceneError();
   const { renderer, release, isOwner } = acquireRenderer(THREE, container, prof);
   own.release = release;
   rememberGpu(renderer);
@@ -530,7 +552,7 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
     return { person, worn, gait, idle, walk, jog };
   };
   let me = await dressUp(data.worn);
-  if (disposed) throw new Error("disposed");
+  if (disposed || gone()) throw new Error("disposed");
   // camera D opens settled: he starts far enough inside the front door for its whole boom (followCam.ts settledArrival)
   const START = (() => {
     const door = room.plan.doors[0];
@@ -546,7 +568,7 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
 
   // look H draws into its pass's picture: build the shaders for THAT (enhance.ts compile), not the screen
   try { await (hEnh ? hEnh.compile(scene, camera) : safeCompileAsync(renderer, scene, camera)); } catch { /* compiled on first use */ }
-  if (disposed) throw new Error("disposed");
+  if (disposed || gone()) throw new Error("disposed");
 
   // ── State ──
   let stick = { x: 0, y: 0 };
@@ -563,6 +585,10 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
   let lastFlat = 9;
   const zoomCam: FollowCam = { ...FOLLOW_CAM_D };
   const detachZoom = zoom ? attachFollowZoom(container, zoom) : null;
+  /** First person | third person (the eye button), eased; using something steps back out to third (../three3d/viewCam.ts). */
+  // (the 3D phone held up in first person is simply his eyes: the phone's pull-back is skipped)
+  const view = new ViewCam(opts.fixedStep ? "third" : loadViewMode());
+  const viewHead = new THREE.Vector3();
   if (zoom) CS = zoomedFollowCam(zoom.now, FOLLOW_CAM_D, zoomCam);
   let speed = 0, yaw = Math.PI, camYaw = openCamYaw(START.x, START.z, START.yaw + Math.PI, CS.back, room.w2 - ROOM_CAM.wallGap, room.d2 - ROOM_CAM.wallGap, CS.swing), orbitHold = 0;
   /** The shown facing's turn speed (three3d/animBlend.ts turnTo: turns ease in and out). */
@@ -661,6 +687,8 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
     if (!path) return false;
     faceTo = null;
     spotWalk = null;
+    // already there (the start and the goal in one cell): no walk, straight on (an empty path used to throw here)
+    if (!path.length) { faceTo = face; then?.(); return true; }
     // the last point exactly (a seat's stand point sits at the edge of the free floor)
     if (then && Math.hypot(path[path.length - 1][0] - to[0], path[path.length - 1][1] - to[1]) < 0.8) path[path.length - 1] = to;
     walker.go(path, { onArrive: () => { marker.fade(); faceTo = face; arrivedAt = spotWalk; spotWalk = null; then?.(); } });
@@ -741,6 +769,8 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       for (const m of ms) m.dispose?.();
       // cloth geometry (and the cut body under it) is shared by everyone of that head and outfit: never freed here
       if (wasCasual && o.isSkinnedMesh && o.name !== "Outline" && o.name !== "Cloth" && o.name !== "ClothInk" && !o.userData?.cloth) o.geometry?.dispose?.();
+      // his watch, chain and the rest are his own (style3d/toon/accessories.ts)
+      else if (o.name === "Accessories") o.geometry?.dispose?.();
     });
   };
   const wear = (worn: Worn): Promise<void> => {
@@ -749,7 +779,7 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       const cur = me.worn;
       // same body, new colours: a repaint (a kit for a kit)
       if (cur.kind === "kit" && worn.kind === "kit" && repaintKit(THREE, me.person, wearIn(worn))) { me.worn = worn; return; }
-      if (cur.kind === "casual" && worn.kind === "casual" && cur.set.id === worn.set.id) return;
+      if (cur.kind === "casual" && worn.kind === "casual" && cur.set.id === worn.set.id && JSON.stringify(cur.extras ?? []) === JSON.stringify(worn.extras ?? [])) return;
       changing = true;
       try {
         const next = await dressUp(worn);
@@ -802,11 +832,18 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       you: () => ({ x: me.person.root.position.x, z: me.person.root.position.z, yaw }),
       setYaw: (y) => { yaw = y; yawTurn.vel = 0; me.person.root.rotation.y = y; },
       onCard: (c) => cb.onCard?.(c),
-      chat: opts.living.chat, onEffect: opts.living.onEffect,
+      chat: opts.living.chat, onEffect: opts.living.onEffect, clockNow: opts.living.clock, tickClock: opts.living.tick,
+      // visitors on the day plan; how many your room may draw: Android (the mid phone) and Low 2, Medium 3, High 5
+      visits: opts.living.visits, roomCap: roomPeople(tier, typeof navigator !== "undefined" && /Android|Mobi/i.test(navigator.userAgent) && !/iPhone|iPad/i.test(navigator.userAgent)),
       onSleep: () => { sleepSeq = { t: 0, text: "", morning: false }; },
+      onGym: opts.living.onGym,
+      camera: () => camera,
       dip: (text, mid) => { dipSeq = { t: 0, text, mid }; },
     }).catch((e) => { console.error("home: living", e); return null; });
     life?.enterRoom(room);
+    // the career clock: walked in at night (20:00 to 06:00), the night's light
+    const m0 = opts.living.clock ? ((opts.living.clock() % 1440) + 1440) % 1440 : 15 * 60;
+    if (m0 >= 20 * 60 || m0 < 6 * 60) { lightFrom = LIGHTS.night; lightTo = LIGHTS.night; lightK = 1; applyDayLight(); }
   }
 
   // ── Sleeping (lib/star/home3d/sleep.ts): the light goes to night, the screen to black, the clock to
@@ -1048,7 +1085,7 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       // walking straight at the camera (turned round), D holds its side and backs off, so the camera
       // never swings over his head; it swings round only once a wall stops it backing off
       const toCam = camKey === "D" && !blocked ? Math.max(0, Math.min(1, (Math.cos(angDiff(yaw, camYaw)) - 0.3) / 0.5)) : 0;
-      camYaw += angDiff(camYaw, openCamYaw(P.x, P.z, yaw + Math.PI, CS.back, W2 - ROOM_CAM.wallGap, D2 - ROOM_CAM.wallGap, blocked ? 6 : CS.swing)) * Math.min(1, dt * CS.yawK * (blocked ? 1.6 : 1)) * (1 - toCam);
+      camYaw += angDiff(camYaw, view.inEyes ? yaw + Math.PI : openCamYaw(P.x, P.z, yaw + Math.PI, CS.back, W2 - ROOM_CAM.wallGap, D2 - ROOM_CAM.wallGap, blocked ? 6 : CS.swing)) * Math.min(1, dt * CS.yawK * (blocked ? 1.6 : 1)) * (1 - toCam);
     }
     const shot0 = framed ? shotOf(framed) : null;
     // the editor's card-shot edit (none = as written; the room's own shot is never changed in place)
@@ -1083,7 +1120,7 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       const fov = editFov(baseFov, edit, shot ? framed : null, frame);
       if (Math.abs(fov - camera.fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
     }
-    if (intro && (speed > 0.3 || walker.active || orbitHold > 0 || shot)) intro = null; // he moved: the follow camera takes over
+    if (intro && (speed > 0.3 || walker.active || orbitHold > 0 || shot || view.first)) intro = null; // he moved: the follow camera takes over
     if (intro) { want.set(...intro.cam); wantLook.set(...intro.look); }
     // a living house: using something frames it (houseLife.ts useShot); talking frames you both
     const useShot = life?.useShot() ?? null;
@@ -1118,8 +1155,11 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       meA = followFade(Math.hypot(flat, camPos.y - FOLLOW_HEAD_Y));
     }
     if (!(intro as { outside?: boolean } | null)?.outside) inRoom(camPos);
+    // first person: his eyes; a card, a seat, a talk or the night step back out to third person for it
+    view.step(dt, frame > 0.02 || !!useShot || !!mate || !!sleepSeq || !!dipSeq || changing);
+    let seen = true;
     if (dbgCam) { camera.position.set(...dbgCam.pos); camera.lookAt(...dbgCam.look); }
-    else { camera.position.copy(camPos); camera.lookAt(camLook); }
+    else seen = view.place(camera, camPos, camLook, headWorld(headBone, me.person.root, viewHead), -Math.sin(camYaw), -Math.cos(camYaw), H - 0.15, dt);
     if (povEase) {
       const e = povEase;
       // on the wall clock (a slow frame never makes the move longer); the film clock when filming
@@ -1128,8 +1168,11 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       pov = e.from + ((e.to ?? 0) - e.from) * q;
       if (p >= 1) { povEase = null; pov = e.to; if (e.to === null) { setMeAlpha(1); me.person.root.visible = true; } if (e.done) setTimeout(e.done, 0); }
     }
-    if (pov !== null && !dbgCam) applyPov(P);
-    else if (camKey === "D") setMeAlpha(meA);
+    if (pov !== null && !dbgCam && !view.first) applyPov(P);
+    else {
+      if (camKey === "D") setMeAlpha(meA);
+      showBody(me.person.root, seen); // in his eyes: not drawn at all (one fewer draw)
+    }
     // a card open: the picture slides up so the spot sits above the card
     const vw = container.clientWidth || 1, vh = container.clientHeight || 1;
     const offY = dbgCam ? 0 : Math.round(frame * (framed === "wardrobe" ? 0.24 : 0.17) * vh);
@@ -1150,7 +1193,7 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
     renderer.info.reset();
     if (hEnh) hEnh.render(scene, camera); else renderer.render(scene, camera);
 
-    busy = !!povEase || !!sleepSeq || !!dipSeq || !!zoom?.moving || speed > 0.05 || mag > 0.05 || walker.active || orbitHold > 0 || orb.moving || !!faceTo || changing || Math.abs(frame - (shot && orbitHold <= 0 ? 1 : 0)) > 0.01 || camPos.distanceToSquared(want) > 1e-4;
+    busy = view.moving || !!povEase || !!sleepSeq || !!dipSeq || !!zoom?.moving || speed > 0.05 || mag > 0.05 || walker.active || orbitHold > 0 || orb.moving || !!faceTo || changing || Math.abs(frame - (shot && orbitHold <= 0 ? 1 : 0)) > 0.01 || camPos.distanceToSquared(want) > 1e-4;
     if (busy) { busyT += dt; stillT = 0; } else { stillT += dt; busyT = 0; }
     if (!opts.fixedStep) {
       if (busy && !capAlways) dyn.frame(performance.now()); else dyn.pause();
@@ -1204,7 +1247,9 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
       return { people: [{ id: "you", x: p.x, z: p.z }], sunDir: [d.x, d.y, d.z], bounds: { min: [-W2, 0, -D2], max: [W2, H, D2] } };
     },
     setStick: (x, y) => { stick = { x, y }; if (Math.hypot(x, y) > 0.05) stopWalk(); },
-    orbit: (dx, dy = 0) => { orb.drag(dx, dy); orbitHold = 1.5; },
+    orbit: (dx, dy = 0) => { orb.drag(dx, view.first ? 0 : dy); view.drag(dy); orbitHold = 1.5; },
+    setView: (m) => { view.set(m); if (held && isOwner()) tick(true); },
+    viewMode: () => view.mode,
     pick: (px, py) => {
       ray.setFromCamera(ndc(px, py), camera);
       const hit = ray.intersectObjects(room.pickables, false)[0];
@@ -1298,6 +1343,6 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
   // the loading cover stays up until the real first frames are drawn and the
   // page runs at ~30 a second again (perf.ts awaitSmoothFrame): the first
   // draws' leftover building (shadow shaders, uploads) happens behind it
-  await awaitSmoothFrame(renderer, { isDead: () => disposed });
+  await awaitSmoothFrame(renderer, { isDead: () => disposed || gone(), isOwner });
   return ctrl;
 }

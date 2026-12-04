@@ -11,11 +11,12 @@
  */
 import type { Act, CastMember, EventKind, LocationId, MoodId, PropSpec, Role, StoryEvent } from "./types";
 import { BEATS, type BeatDef } from "./beats";
+import { STORY_BEATS, STORY_PLANS } from "./storyBeats";
 import { LOCATIONS } from "./presets/locations";
 import { rng } from "./math";
 
-interface ActSlot { act: Act; beats: string[]; optional?: number }
-interface Story {
+export interface ActSlot { act: Act; beats: string[]; optional?: number }
+export interface Story {
   loc: (e: StoryEvent) => LocationId;
   /** The other main person (the line of action is you ↔ them). */
   other?: { id: string; role: Role; mark?: string | [number, number, number]; face?: number | string };
@@ -116,12 +117,12 @@ export interface Plan {
 
 export function planStory(e: StoryEvent, seed: number): Plan {
   const R = rng(seed * 7919 + 13);
-  const story = STORIES[e.kind] ?? STORIES["press-conference"]!;
+  const story = STORIES[e.kind] ?? STORY_PLANS[e.kind] ?? STORIES["press-conference"]!;
   const loc = story.loc(e);
   const notes: string[] = [];
   const beats: BeatDef[] = [];
   for (const slot of story.acts) {
-    const cands = slot.beats.map((id) => BEATS.find((b) => b.id === id)!).filter((b) => b && b.at.includes(loc) && b.weight(e) > 0);
+    const cands = slot.beats.map((id) => BEATS.find((b) => b.id === id) ?? STORY_BEATS.find((b) => b.id === id)!).filter((b) => b && b.at.includes(loc) && b.weight(e) > 0);
     if (!cands.length) { notes.push(`${slot.act}: nothing suits`); continue; }
     if (slot.optional !== undefined) {
       const p = slot.optional + e.stakes * 0.6;
@@ -133,6 +134,7 @@ export function planStory(e: StoryEvent, seed: number): Plan {
   }
   const ids = { you: "you", other: story.other?.id, mates: Array.from({ length: story.mates?.(e) ?? 0 }, (_, i) => `mate${i}`) };
   const cast: CastMember[] = [{ id: "you", role: "you", mark: story.you?.mark, face: story.you?.face }];
-  if (story.other) cast.push({ id: story.other.id, role: story.other.role, mark: story.other.mark, face: story.other.face });
+  // a story scene names who the other person is (job I: the kit man, your mum, a pal …)
+  if (story.other) cast.push({ id: story.other.id, role: e.detail?.otherRole ?? story.other.role, mark: story.other.mark, face: story.other.face, ...(e.detail?.otherLook ? { look: e.detail.otherLook } : {}) });
   return { loc, mood: moodFor(e, loc), beats, cast, props: story.props ?? [], ids, notes };
 }

@@ -16,9 +16,19 @@
   ]
  },
  "start": {
-  "chance": 0.2
+  "chance": 0.0061,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "established",
+  "when": [
+   "age>=22",
+   "age<=29"
+  ]
  },
- "needsActivity": "penalties",
+ "shape": {
+  "kind": "mid-scene",
+  "from": 0.6
+ },
  "cast": [
   {
    "slot": "vet",
@@ -26,7 +36,7 @@
    "where": [
     "veteran"
    ],
-   "order": "best"
+   "order": "bond-desc"
   },
   {
    "slot": "manager",
@@ -65,6 +75,7 @@
   {
    "id": "fix-1-ask",
    "title": "In his car",
+   "stage": "3d",
    "n": 1,
    "event": {
     "id": "arc-fix-1-ask",
@@ -227,7 +238,11 @@
           "tag": "agreed-to-fix-a-penalty",
           "strength": 3
          }
-        ]
+        ],
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
+        }
        }
       ],
       "refused-quiet": [
@@ -297,15 +312,18 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
      }
     ]
    },
-   "hint": "A veteran asks you to sit in his car"
+   "hint": "A veteran asks you to sit in his car",
+   "cutscene": "cs-car-park"
   },
   {
    "id": "fix-2-penalty",
    "title": "The penalty",
+   "stage": "screen",
+   "gameScreen": "game",
    "after": {
     "beat": "fix-1-ask",
     "weeks": [
@@ -332,7 +350,8 @@
     },
     "setup": [
      "Saturday. Sixty-eighth minute, nil-nil, and the referee points at the spot.",
-     "{if arc.deal=='yes'}{vet.short} picks the ball up and hands it to you without a word.{/if}{if !arc.deal=='yes'}You put the ball on the spot. {vet.short} won't look at you.{/if}"
+     "{if arc.deal=='yes'}{vet.short} picks the ball up and hands it to you without a word.{/if}{if !arc.deal=='yes'}You put the ball on the spot. {vet.short} won't look at you.{/if}",
+     "Before the warm-up {reporter.short} from the {reporter.outlet} catches you in the tunnel. \"Big one today. You still on pens?\""
     ],
     "talk": {
      "start": "p1",
@@ -365,7 +384,8 @@
         "dials": {
          "shots": 1,
          "keeper": true,
-         "choice": "score or miss, the player's own aim"
+         "choice": "score or miss, the player's own aim",
+         "missIf": "arc.deal=='yes'"
         },
         "score": "scored (1) or not (0)",
         "canAbandon": true,
@@ -414,6 +434,15 @@
          "label": "Run back to halfway.",
          "tone": "calm",
          "end": "missed"
+        },
+        {
+         "id": "send",
+         "label": "Run back. Whatever they send you, it goes back.",
+         "tone": "calm",
+         "requires": [
+          "arc.deal=='yes'"
+         ],
+         "end": "sent-back"
         }
        ]
       },
@@ -486,6 +515,10 @@
          "set": {
           "pen": "missed"
          }
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
         }
        },
        {
@@ -524,6 +557,26 @@
          }
         }
        }
+      ],
+      "sent-back": [
+       {
+        "text": "You miss. On Monday there is an envelope behind your number plate. You give it to {vet.short} unopened and tell him to send it back.",
+        "effects": {
+         "fans": -4
+        },
+        "arc": {
+         "set": {
+          "pen": "missed"
+         }
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": -2,
+          "respect": 4
+         }
+        ]
+       }
       ]
      }
     },
@@ -536,7 +589,11 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
      }
     ]
    },
@@ -545,6 +602,7 @@
   {
    "id": "fix-3-more",
    "title": "They want more",
+   "stage": "3d",
    "after": {
     "beat": "fix-2-penalty",
     "weeks": [
@@ -571,7 +629,8 @@
      ]
     },
     "setup": [
-     "{vet.short} is in his car again, with the engine running."
+     "{vet.short} is in his car again, with the engine running.",
+     "{reporter.short} from the {reporter.outlet} left a message this morning. He's heard there was odd money on that game. You haven't rung back."
     ],
     "talk": {
      "start": "m1",
@@ -673,6 +732,10 @@
          "set": {
           "deal": "deeper"
          }
+        },
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
         }
        }
       ]
@@ -687,7 +750,11 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
+     },
+     {
+      "slot": "reporter",
+      "pick": "reporter"
      }
     ]
    },
@@ -696,6 +763,7 @@
   {
    "id": "fix-4-league",
    "title": "The league's questions",
+   "stage": "3d",
    "after": {
     "beat": "fix-1-ask",
     "seasons": [
@@ -784,7 +852,8 @@
          "set": {
           "told": 2
          }
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You tell them. A six-month ban, and a fine, and your name in every paper. {reporter.short} from the {reporter.outlet} writes the only kind piece.",
@@ -812,6 +881,11 @@
          "set": {
           "told": 3
          }
+        },
+        "cutscene": "cs-handshake",
+        "harm": {
+         "kind": "scandal",
+         "clue": "fix-1-ask"
         }
        }
       ],
@@ -840,7 +914,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        },
        {
         "text": "You scored that penalty. They look confused, then move on to the next clip.",
@@ -848,7 +923,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-drive-past"
        }
       ],
       "lawyer": [
@@ -861,7 +937,8 @@
          "set": {
           "told": 0
          }
-        }
+        },
+        "cutscene": "cs-park-walk"
        }
       ]
      }
@@ -879,7 +956,7 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
      },
      {
       "slot": "reporter",
@@ -892,6 +969,7 @@
   {
    "id": "fix-5-years",
    "title": "A letter",
+   "stage": "phone",
    "after": {
     "beat": "fix-4-league",
     "seasons": [
@@ -972,7 +1050,8 @@
         ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      },
@@ -984,15 +1063,50 @@
        {
         "if": "arc.pen=='missed' && arc.deal=='yes'",
         "text": "It's still in the drawer. So is the piece of paper with the phone number on it.",
+        "effects": {
+         "reputation": -2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 2,
+          "grudge": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "missed-a-penalty-on-purpose",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "the-fix"
         }
        },
        {
         "text": "It's still in the drawer.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "vet",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "scored-the-penalty-they-wanted-missed",
+          "strength": 3
+         }
+        ],
         "arc": {
          "end": "clean-hands"
-        }
+        },
+        "book": "clean-hands"
        }
       ]
      }
@@ -1005,7 +1119,7 @@
       "where": [
        "veteran"
       ],
-      "order": "best"
+      "order": "bond-desc"
      }
     ]
    },

@@ -1,0 +1,307 @@
+{
+ "id": "arc-the-man-from-the-number",
+ "title": "The man from the number",
+ "owner": "manager",
+ "summary": "Years on, a thin man in a borrowed coat is waiting by the training ground gate. It's the fixer who texted you. He's out, he's on a course, and he wants five minutes to say sorry.",
+ "size": "small",
+ "about": {
+  "who": [
+   "the gaffer"
+  ],
+  "tone": [
+   "serious",
+   "moving"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.22,
+  "tier": "rare",
+  "stage": "veteran",
+  "when": [
+   "ended(arc-the-hearing)",
+   "age>=26"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "manager",
+   "pick": "manager"
+  },
+  {
+   "slot": "tabloid",
+   "pick": "tabloid"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "mid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "five-minutes",
+   "title": "Five minutes",
+   "text": "The fixer who texted you came to the gate years later to say sorry. You gave him five minutes. He talks to young players about it now."
+  },
+  {
+   "id": "the-gate-shut",
+   "title": "The gate shut",
+   "text": "The fixer came to the gate to say sorry and you drove past. The security man moved him on."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "mfn-1-gate",
+   "title": "By the gate",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-mfn-1-gate",
+    "title": "By the gate",
+    "category": "life",
+    "place": "club:gate",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A thin man in a borrowed coat by the gate, holding a carrier bag. It takes you a second. It's him, the man from the number, older by more than the years."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "manager",
+       "say": [
+        "The gaffer sees him too, from his car. He winds the window down. \"Your call, son. I'll stay right here.\"",
+        "{if told(arc-the-hearing:slow-dates)}\"You took it slow in that room, every date. Take it slow now.\"{/if}",
+        "{if told(arc-the-hearing:league-asked)}\"You shouted at his lawyer, mind. Don't shout at him.\"{/if}",
+        "{if told(arc-the-hearing:rushed)}\"You rushed it in that room. No rush here.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "talk",
+         "label": "Stop and give him five minutes.",
+         "tone": "kind",
+         "end": "talk",
+         "told": "five-minutes"
+        },
+        {
+         "id": "past",
+         "label": "Drive past.",
+         "tone": "cold",
+         "silent": true,
+         "end": "past",
+         "told": "drove-past"
+        },
+        {
+         "id": "security",
+         "label": "Ask security to move him on.",
+         "tone": "cold",
+         "end": "past",
+         "told": "moved-on"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "talk": [
+       {
+        "text": "He says sorry twice and means it once, then means it the second time too. He's on a course. He talks to lads in academies about texts like his.",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "talk"
+         }
+        }
+       }
+      ],
+      "past": [
+       {
+        "text": "In the mirror he's watching your car all the way to the barrier.",
+        "arc": {
+         "set": {
+          "path": "past"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "tabloid",
+      "pick": "tabloid"
+     }
+    ]
+   },
+   "hint": "A man is waiting by the training ground gate"
+  },
+  {
+   "id": "mfn-2-talk",
+   "title": "The academy talk",
+   "stage": "3d",
+   "after": {
+    "beat": "mfn-1-gate",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-mfn-2-talk",
+    "title": "The academy talk",
+    "category": "life",
+    "place": "club:academy",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "manager",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. The academy has booked a talk for the under-eighteens about gambling and fixers. The name on the poster is his.",
+     "{if told(five-minutes)}{manager.short} sees the poster too: \"You gave him five minutes at the gate.\"{/if}",
+     "{if told(drove-past)}{manager.short} sees the poster too: \"You drove past him at the gate. Your call then, your call now.\"{/if}",
+     "{if told(moved-on)}{manager.short} sees the poster too: \"You had him moved on from the gate. He's back.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "sit",
+      "label": "Sit at the back for it.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.path=='talk'",
+        "text": "He sees you at the back and loses his place for a second. Then he tells them about the text he sent you.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "heard-the-fixers-talk",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "five-minutes"
+        },
+        "cutscene": "cs-handshake"
+       },
+       {
+        "text": "He sees you at the back and does the whole talk without looking your way.",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "shut-the-gate-on-the-fixer",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "end": "the-gate-shut"
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Go to the gym instead.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.path=='talk'",
+        "text": "The academy manager says it was the best talk they've had.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": 3
+         }
+        ],
+        "arc": {
+         "end": "five-minutes"
+        },
+        "cutscene": "cs-drive-past"
+       },
+       {
+        "text": "You hear it was good. You stay in the gym.",
+        "npc": [
+         {
+          "slot": "manager",
+          "respect": -1
+         }
+        ],
+        "remember": [
+         {
+          "slot": "you",
+          "tag": "shut-the-gate-on-the-fixer",
+          "strength": 1
+         }
+        ],
+        "arc": {
+         "end": "the-gate-shut"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "manager",
+      "pick": "manager"
+     },
+     {
+      "slot": "tabloid",
+      "pick": "tabloid"
+     }
+    ]
+   },
+   "hint": "A season on, the man from the number"
+  }
+ ]
+}

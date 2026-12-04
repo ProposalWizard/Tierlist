@@ -1,0 +1,1173 @@
+{
+ "id": "arc-the-anniversary-season",
+ "title": "The anniversary season",
+ "owner": "legend",
+ "summary": "The club's 125th season. {legend.name} is back for the opening day in the old kit. The chairman wants a speech at the anniversary dinner, the kit man has the replica shirts for the last day, and the whole town wants a present.",
+ "size": "big",
+ "about": {
+  "who": [
+   "legend",
+   "chairman",
+   "kitman"
+  ],
+  "tone": [
+   "history",
+   "pride",
+   "hope"
+  ]
+ },
+ "start": {
+  "chance": 0.3,
+  "careers": 0.03,
+  "tier": "legendary",
+  "stage": "established",
+  "when": [
+   "phase:opening-day",
+   "seasonsAtClub>=3"
+  ]
+ },
+ "shape": {
+  "kind": "big-day"
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "chairman",
+   "pick": "chairman"
+  },
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  }
+ ],
+ "vars": {
+  "said": "none",
+  "speech": "none",
+  "kit": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-125th-title",
+   "title": "The 125th",
+   "text": "A trophy in the 125th season. Your name is the last one on the anniversary board, in gold, under a hundred and twenty-four years of other names."
+  },
+  {
+   "id": "the-shirt-in-the-case",
+   "title": "The shirt in the case",
+   "text": "No trophy, but your last-day shirt from the 125th season is in the museum case, next to {legend.short}'s from the old days."
+  },
+  {
+   "id": "the-hard-birthday",
+   "title": "A hard birthday",
+   "text": "The 125th season went down. {legend.short} came to the dressing room after and said the club had been down before. It had. It came back."
+  }
+ ],
+ "promises": {
+  "p-an-speech": {
+   "id": "p-an-speech",
+   "to": "chairman",
+   "text": "Give the speech at the 125th dinner",
+   "due": {
+    "weeks": [
+     4,
+     14
+    ]
+   },
+   "keptBy": {
+    "beat": "an-3-dinner",
+    "ends": [
+     "humble",
+     "calm",
+     "confident",
+     "fiery"
+    ]
+   },
+   "dueText": "December",
+   "kept": {
+    "text": "You said you'd do the speech, and you stood up and did it.",
+    "npc": [
+     {
+      "slot": "chairman",
+      "bond": 6,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You said you'd do the speech. On the night, someone else did.",
+    "npc": [
+     {
+      "slot": "chairman",
+      "bond": -8,
+      "respect": -6,
+      "grudge": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "chairman",
+      "tag": "dodged-the-125th-speech",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "an-1-tunnel",
+   "title": "A hundred and twenty-five",
+   "stage": "3d",
+   "hint": "The legend in the tunnel",
+   "n": 1,
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-an-1-tunnel",
+    "title": "A hundred and twenty-five",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The opening day of the club's 125th season. In the tunnel, in the old heavy kit with the laces at the neck, is {legend.name}."
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "legend",
+       "say": [
+        "\"A hundred and twenty-five years. Everyone wants a trophy for its birthday. I want you to enjoy it. Can you do both?\""
+       ],
+       "replies": [
+        {
+         "id": "both",
+         "label": "\"Both.\"",
+         "tone": "confident",
+         "end": "both"
+        },
+        {
+         "id": "honour",
+         "label": "\"It's an honour to be here for it.\"",
+         "tone": "humble",
+         "end": "honour"
+        },
+        {
+         "id": "just",
+         "label": "\"It's just another season.\"",
+         "tone": "cold",
+         "end": "just"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "both": [
+       {
+        "text": "He shakes your hand, slow, the old way, looking you in the eye.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "both"
+         }
+        },
+        "cutscene": "cs-legend-handshake"
+       }
+      ],
+      "honour": [
+       {
+        "text": "\"It is,\" he says. \"Don't forget it in February.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "honour"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "just": [
+       {
+        "text": "\"It isn't,\" he says, and walks out ahead of you to the noise.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "said": "just"
+         }
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "an-2-ask",
+   "title": "The speech",
+   "stage": "3d",
+   "hint": "The chairman needs a speaker",
+   "n": 2,
+   "after": {
+    "beat": "an-1-tunnel",
+    "weeks": [
+     2,
+     6
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:autumn"
+   ],
+   "event": {
+    "id": "arc-an-2-ask",
+    "title": "The speech",
+    "category": "story",
+    "place": "club:boardroom",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "chairman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Autumn. You're {season.position}. The boardroom walls are covered in old photos for the anniversary. The chairman wants a player to speak at the dinner in December."
+    ],
+    "talk": {
+     "start": "c1",
+     "nodes": {
+      "c1": {
+       "who": "chairman",
+       "say": [
+        "\"Five minutes. Three hundred people. The legends' table at the front. Will you do it?\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"I'll do the speech.\"",
+         "tone": "brave",
+         "end": "yes",
+         "promise": "p-an-speech"
+        },
+        {
+         "id": "capt",
+         "label": "\"Ask the captain. It's his job.\"",
+         "tone": "humble",
+         "end": "capt"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "He gives you a folder of the club's history. It's very heavy.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4,
+          "respect": 4
+         },
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "yes"
+         }
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "capt": [
+       {
+        "text": "\"He said ask you,\" says the chairman, unhappily.",
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "no"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "an-3-dinner",
+   "title": "The anniversary dinner",
+   "stage": "3d",
+   "hint": "The 125th dinner",
+   "n": 3,
+   "after": {
+    "beat": "an-1-tunnel",
+    "weeks": [
+     3,
+     8
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:christmas"
+   ],
+   "event": {
+    "id": "arc-an-3-dinner",
+    "title": "The anniversary dinner",
+    "category": "story",
+    "place": "town:hotel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "dial",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "December. The hotel ballroom, three hundred people, the old players at the front table. You're {season.position}."
+    ],
+    "talk": {
+     "start": "s1",
+     "nodes": {
+      "s1": {
+       "who": "legend",
+       "screen": "dial",
+       "say": [
+        "{if arc.speech=='yes'}The chairman taps a glass and says your name. You stand up with your folder.{/if}{if !arc.speech=='yes'}The captain speaks. Then the chairman says, \"And a few words from…\" and looks at you.{/if}"
+       ],
+       "replies": [
+        {
+         "id": "humble",
+         "label": "\"We're just looking after it for the next lot.\"",
+         "tone": "humble",
+         "end": "humble"
+        },
+        {
+         "id": "calm",
+         "label": "Read three names from the first team sheet, 125 years ago.",
+         "tone": "calm",
+         "end": "calm"
+        },
+        {
+         "id": "confident",
+         "label": "\"We'll give this club a present it remembers.\"",
+         "tone": "confident",
+         "end": "confident"
+        },
+        {
+         "id": "fiery",
+         "label": "\"125 years, and we're {season.position}. Not good enough.\"",
+         "tone": "fiery",
+         "end": "fiery"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "humble": [
+       {
+        "text": "The old players at the front table bang it with their fists. {legend.short} nods once.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "looked-after-it-for-the-next-lot",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "done"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "calm": [
+       {
+        "text": "Nobody in the room knew the names. Now three hundred people do. A great-granddaughter of one of them comes to find you after.",
+        "effects": {
+         "fans": 7,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "read-the-first-names",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "done"
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "confident": [
+       {
+        "text": "The room goes up. The chairman writes 'PRESENT' on his napkin and circles it.",
+        "effects": {
+         "fans": 5,
+         "fame": 3
+        },
+        "npc": [
+         {
+          "slot": "chairman",
+          "bond": 4
+         },
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "done"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "fiery": [
+       {
+        "text": "Silence, then a slow clap from the old players' table. The lads at your table look at their plates.",
+        "effects": {
+         "fans": 3,
+         "team": -3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "speech": "done"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "an-cs-shirts",
+   "title": "The old shirts",
+   "stage": "3d",
+   "hint": "The replica shirts",
+   "after": {
+    "beat": "an-1-tunnel",
+    "weeks": [
+     5,
+     10
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:january"
+   ],
+   "cutscene": "cs-kit-room",
+   "event": {
+    "id": "arc-an-cs-shirts",
+    "title": "The old shirts",
+    "category": "story",
+    "place": "club:kit-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "January. {kitman.name} has the shirts for the last day on the kit room table: the heavy old kit, laces at the neck, numbers sewn on by hand."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He holds yours up. Your number, his stitching. \"Took me all of Christmas,\" he says.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "kit": "seen"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "an-4-runin",
+   "title": "The legend at training",
+   "stage": "3d",
+   "hint": "The legend watches training",
+   "n": 4,
+   "after": {
+    "beat": "an-1-tunnel",
+    "weeks": [
+     6,
+     12
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:run-in",
+    "!phase:last-day"
+   ],
+   "event": {
+    "id": "arc-an-4-runin",
+    "title": "The legend at training",
+    "category": "story",
+    "place": "training:pitch",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{season.gamesLeft} to go. You're {season.position}. {legend.short} is leaning on the fence at training, in his coat.",
+     "{if topOfLeague || inPromotion}\"Win it for the old lot,\" he says.{/if}{if inDropZone}\"Keep us up. That's a present too.\"{/if}{if !topOfLeague && !inPromotion && !inDropZone}\"Finish strong. They remember how a season ends.\"{/if}"
+    ],
+    "talk": {
+     "start": "l1",
+     "nodes": {
+      "l1": {
+       "who": "legend",
+       "say": [
+        "\"What do you need from me?\""
+       ],
+       "replies": [
+        {
+         "id": "talk",
+         "label": "\"Talk to the lads before Saturday.\"",
+         "tone": "humble",
+         "end": "talk"
+        },
+        {
+         "id": "watch",
+         "label": "\"Just be there.\"",
+         "tone": "kind",
+         "end": "watch"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "talk": [
+       {
+        "text": "He talks to the squad for two minutes about the year the floodlights failed. Nobody moves.",
+        "effects": {
+         "team": 6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "cutscene": "cs-dressing-room"
+       }
+      ],
+      "watch": [
+       {
+        "text": "\"I'm always there,\" he says. He is. Row A, by the halfway line.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "an-5-last",
+   "title": "The old kit",
+   "stage": "3d",
+   "hint": "The last day, in the old kit",
+   "n": 5,
+   "after": {
+    "beat": "an-1-tunnel",
+    "weeks": [
+     8,
+     14
+    ]
+   },
+   "requires": [
+    "thisSeason",
+    "phase:last-day"
+   ],
+   "cutscene": "cs-tunnel",
+   "event": {
+    "id": "arc-an-5-last",
+    "title": "The old kit",
+    "category": "story",
+    "place": "stadium:tunnel",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "The last day of the 125th season. You walk out in the heavy old kit. You're {season.position}."
+    ],
+    "choices": [
+     {
+      "id": "lace",
+      "label": "Do the laces at your neck the way he showed you.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "{legend.short} sees it from Row A and stands up.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "crowd",
+      "label": "Lift the old shirt to the crowd.",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "text": "Twenty thousand people in the old colours make a noise that's a hundred and twenty-five years deep.",
+        "effects": {
+         "fans": 5,
+         "fame": 2
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "an-6-end",
+   "title": "The present",
+   "stage": "3d",
+   "hint": "What the 125th season gave",
+   "n": 6,
+   "after": {
+    "beat": "an-1-tunnel",
+    "weeks": [
+     4,
+     6
+    ]
+   },
+   "event": {
+    "id": "arc-an-6-end",
+    "title": "The present",
+    "category": "story",
+    "place": "stadium:pitch",
+    "size": "big",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "season-end"
+     ]
+    },
+    "setup": [
+     "The 125th season is over. You finished {season.position}. {legend.short} is waiting for you by the dressing-room door."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go to him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "topOfLeague || inPromotion",
+        "text": "Top. A trophy for the birthday. He walks you out to the pitch to the anniversary board, where your name goes up last, in gold.",
+        "effects": {
+         "fans": 10,
+         "fame": 6,
+         "boss": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "won-it-in-the-125th",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-125th-title",
+         "next": "an-7-case",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "unlock": "museum-case",
+        "book": "the-125th-season",
+        "cutscene": "cs-trophy-parade"
+       },
+       {
+        "if": "inDropZone",
+        "text": "Down, in the 125th season. He puts his hand on your shoulder in the doorway. \"We've been down before. We came back.\"",
+        "effects": {
+         "fans": -4,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stood-with-me-going-down",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-hard-birthday",
+         "next": "an-7-case",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "No trophy. He asks for your shirt, the old heavy one. It goes in the museum case, next to his.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "my-shirt-next-to-his",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-shirt-in-the-case",
+         "next": "an-7-case",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "give": "item-framed-shirt",
+        "book": "shirt-in-the-125th-case",
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "crowd",
+      "label": "Go back out to the fans first.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "topOfLeague || inPromotion",
+        "text": "A trophy for the birthday. You carry it to Row A before anyone else. {legend.short} holds it like a baby.",
+        "effects": {
+         "fans": 12,
+         "fame": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 10,
+          "respect": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "won-it-in-the-125th",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-125th-title",
+         "next": "an-7-case",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "unlock": "museum-case",
+        "cutscene": "cs-trophy-parade"
+       },
+       {
+        "if": "inDropZone",
+        "text": "Down. The fans stay anyway, singing the old song. {legend.short} sings it too, every word.",
+        "effects": {
+         "fans": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-hard-birthday",
+         "next": "an-7-case",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "cutscene": "cs-quiet-moment"
+       },
+       {
+        "text": "You throw nothing. You wave the old shirt. Later {legend.short} asks for it for the case.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "end": "the-shirt-in-the-case",
+         "next": "an-7-case",
+         "afterWeeks": [
+          5,
+          8
+         ]
+        },
+        "give": "item-framed-shirt",
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  },
+  {
+   "id": "an-7-case",
+   "title": "A season on",
+   "stage": "3d",
+   "hint": "The museum case",
+   "n": 7,
+   "after": {
+    "beat": "an-6-end",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-an-7-case",
+    "title": "A season on",
+    "category": "story",
+    "place": "club:boardroom",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The 126th season. The anniversary board is in reception now. {if ended(arc-the-anniversary-season:the-125th-title)}Your name is the last one in gold.{/if}",
+     "{if ended(arc-the-anniversary-season:the-shirt-in-the-case)}Your old shirt is in the case.{/if}",
+     "{if ended(arc-the-anniversary-season:the-hard-birthday)}Someone has written UNDER CONSTRUCTION on a sticky note.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "touch",
+      "label": "Touch the glass on the way past.",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "It becomes a habit. The young lads copy you.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "walk",
+      "label": "Walk on. New season.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "{legend.short} would say the same.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "chairman",
+      "pick": "chairman"
+     },
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     }
+    ]
+   }
+  }
+ ]
+}

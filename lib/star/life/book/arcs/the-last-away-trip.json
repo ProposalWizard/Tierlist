@@ -1,0 +1,740 @@
+{
+ "id": "arc-the-last-away-trip",
+ "title": "The last away trip",
+ "owner": "fan",
+ "summary": "Your last seasons. The longest away trip of the year, six hours each way, probably your last. The youngest lad in the squad wants the seat next to you. The supporters' coach is at the same services at eleven at night. A season on, a bedsheet with your name on.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "the youngest lad",
+   "fan"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.03,
+  "tier": "common",
+  "stage": "last-seasons",
+  "when": [
+   "age>=34",
+   "age<=37"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "lad",
+   "pick": "squad",
+   "order": "youngest"
+  },
+  {
+   "slot": "fan",
+   "pick": "fan"
+  }
+ ],
+ "vars": {
+  "seat": "none",
+  "fans": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-away-end",
+   "title": "The bedsheet",
+   "text": "On your last long away trip, the away end had a bedsheet with your name on it, and you went right to the front."
+  },
+  {
+   "id": "his-turn",
+   "title": "His turn",
+   "text": "You sent the youngest lad over to the away end with your shirt."
+  },
+  {
+   "id": "halfway",
+   "title": "From halfway",
+   "text": "You clapped the away end from the halfway line and went in."
+  }
+ ],
+ "promises": {
+  "p-back": {
+   "id": "p-back",
+   "to": "lad",
+   "text": "Sit with the young lad on the coach home",
+   "due": {
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "keptBy": {
+    "beat": "at-3-way-back",
+    "ends": [
+     "sit"
+    ]
+   },
+   "dueText": "On the way home",
+   "kept": {
+    "text": "You said you'd sit with him coming back, and you moved your bag.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": 4,
+      "respect": 4
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the young lad you'd sit with him on the way home.",
+    "npc": [
+     {
+      "slot": "lad",
+      "bond": -6
+     }
+    ],
+    "remember": [
+     {
+      "slot": "lad",
+      "tag": "said-hed-sit-with-me",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "at-1-coach",
+   "title": "The long way",
+   "n": 1,
+   "event": {
+    "id": "arc-at-1-coach",
+    "title": "The long way",
+    "category": "club",
+    "place": "away:coach",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The longest away trip of the season: six hours each way, out before it's light. You've done this road a lot of times. You do the sums on the motorway and it's probably the last.",
+     "{if book('white-rose')}You've been to Madrid with this club. This feels further.{/if}",
+     "{lad.name}, the youngest in the squad, is standing in the aisle with his bag, looking at the seat next to yours."
+    ],
+    "talk": {
+     "start": "n1",
+     "nodes": {
+      "n1": {
+       "who": "lad",
+       "say": [
+        "\"Is anyone sat here? The lads said you always sit on your own. They said you'd bite.\""
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "\"Sit down. Tell me about yourself.\"",
+         "tone": "kind",
+         "end": "sit"
+        },
+        {
+         "id": "back",
+         "label": "\"I like the quiet on the way there. Sit with me coming back.\"",
+         "tone": "honest",
+         "end": "back",
+         "promise": "p-back"
+        },
+        {
+         "id": "phones",
+         "label": "Point at your headphones.",
+         "tone": "cold",
+         "end": "phones"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "sit": [
+       {
+        "text": "He talks for two hours about his mum's dog, his first car, and a girl from the bakery. Then he falls asleep on your shoulder. You let him.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "sat-with-me-on-the-coach",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "sat"
+         }
+        }
+       }
+      ],
+      "back": [
+       {
+        "text": "\"Coming back. Deal.\" He goes and sits with the physio, who does bite.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "back"
+         }
+        }
+       }
+      ],
+      "phones": [
+       {
+        "text": "He nods and goes to the back. The lads were right, he'll tell them later. You weren't even listening to anything.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "put-his-headphones-on",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "phones"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   },
+   "hint": "The longest away trip of the season"
+  },
+  {
+   "id": "at-2-services",
+   "title": "The services",
+   "after": {
+    "beat": "at-1-coach",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-at-2-services",
+    "title": "The services",
+    "category": "club",
+    "place": "away:coach",
+    "size": "medium",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "The services on the way home. The supporters' coach has pulled in two spaces down. Fifty of them in the café, in scarves, at eleven at night, after that.",
+     "{if book('tape-on-seat-fourteen')}Through the window you can see seat fourteen. Your name's still on it, on a strip of tape gone grey.{/if}",
+     "{fan.name} sees you through the glass and lifts a cup of tea like a trophy."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go over to their coach.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "text": "You climb on. They sing your name in a coach at a services and the driver joins in. Someone gives you half a pork pie and a card to sign for her nan.",
+        "effects": {
+         "fans": 6
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "got-on-our-coach",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "fans": 2
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "teas",
+      "label": "Pay for all their teas and go.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "Fifty teas and a lot of flapjacks. You leave before they notice. They notice.",
+        "effects": {
+         "fans": 4,
+         "moneyWeeks": -1
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "fans": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "stay",
+      "label": "Stay on the team coach. It's late.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You wave through two windows. {fan.short} waves back. It's not nothing, but it's not much.",
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "fans": 0
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   },
+   "hint": "The supporters' coach is at the same services"
+  },
+  {
+   "id": "at-3-way-back",
+   "title": "The way back",
+   "after": {
+    "beat": "at-2-services",
+    "weeks": [
+     0,
+     0
+    ]
+   },
+   "event": {
+    "id": "arc-at-3-way-back",
+    "title": "The way back",
+    "category": "club",
+    "place": "away:coach",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "after-match",
+      "home:evening"
+     ],
+     "requires": [
+      "arc.seat=='back'"
+     ]
+    },
+    "setup": [
+     "Back on the coach. Three hours to go. {lad.short} is standing in the aisle with a bag of sweets, not saying anything."
+    ],
+    "choices": [
+     {
+      "id": "sit",
+      "label": "Move your bag off the seat.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "He asks you everything: knees, money, agents, how you knew when. You tell him the truth about all of it except the knees.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 8,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "sat-with-me-on-the-coach",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "sat"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "sleep",
+      "label": "Pretend to be asleep at the back.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He waits a minute in the aisle and then sits with the kit man. You hear him being cheerful about it.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "pretended-to-be-asleep",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "seat": "phones"
+         }
+        },
+        "promiseBroken": [
+         "p-back"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   },
+   "hint": "You said you'd sit with the young lad on the way back"
+  },
+  {
+   "id": "at-4-away-end",
+   "title": "The away end",
+   "after": {
+    "beat": "at-2-services",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 3,
+   "event": {
+    "id": "arc-at-4-away-end",
+    "title": "The away end",
+    "category": "club",
+    "place": "stadium:pitch",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "fan",
+    "trigger": {
+     "when": [
+      "after-match"
+     ]
+    },
+    "setup": [
+     "A season on, the same long trip. Maybe the last one for real this time.",
+     "{if arc.seat=='sat'}{lad.short} sits next to you without asking now. He's got his own headphones. He doesn't use them.{/if}",
+     "At the end the away end is still there, all fifty of them and a few more, and they've got a flag. It has your name on it, painted on a bedsheet."
+    ],
+    "choices": [
+     {
+      "id": "over",
+      "label": "Walk all the way over to them.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "arc.fans>=1",
+        "text": "You go right to the front and hand your shirt over the rail. {fan.short} gets it. {fan.short} cries. So do you, a bit, which you'll deny on the coach.",
+        "effects": {
+         "fans": 8,
+         "reputation": 4
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "gave-me-his-last-away-shirt",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-away-end"
+        },
+        "book": {
+         "tag": "last-away-end",
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "fan",
+          "line": "\"The bedsheet's in my loft. We get it out every time we go back there. {fan.signoff}\""
+         }
+        },
+        "cutscene": "cs-hand-over"
+       },
+       {
+        "text": "You walk over. They clap. It's lovely and a bit polite, like the end of a wedding.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "the-away-end"
+        },
+        "book": {
+         "tag": "last-away-end",
+         "strength": 2
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "label": "Send the young lad over with your shirt.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.seat=='sat'",
+        "text": "You push {lad.short} towards the away end with your shirt. They sing his name too, out of politeness, and then properly. He'll remember that.",
+        "effects": {
+         "team": 4,
+         "fans": 3
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 10,
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "sent-me-over-with-his-shirt",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-turn"
+        },
+        "book": "last-away-end",
+        "cutscene": "cs-tunnel"
+       },
+       {
+        "text": "He doesn't know you well enough to know why you're asking. He goes anyway. They clap him like a lad running an errand.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "lad",
+          "tag": "ran-the-shirt-over",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "his-turn"
+        },
+        "cutscene": "cs-tunnel"
+       }
+      ]
+     },
+     {
+      "id": "tunnel",
+      "label": "Clap from the halfway line and go in.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You clap from the halfway line. The bedsheet stays up until you're in the tunnel. You don't look back, and then you do.",
+        "effects": {
+         "fans": -2
+        },
+        "npc": [
+         {
+          "slot": "fan",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "fan",
+          "tag": "clapped-from-halfway",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "halfway"
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     },
+     {
+      "slot": "fan",
+      "pick": "fan"
+     }
+    ]
+   },
+   "hint": "A season on, the same ground",
+   "look": {
+    "chip": "A season on"
+   }
+  },
+  {
+   "id": "the-last-away-trip-cs-seen",
+   "title": "Five in the morning",
+   "hint": "Five in the morning",
+   "after": {
+    "beat": "at-1-coach",
+    "weeks": [
+     1,
+     3
+    ]
+   },
+   "cutscene": "cs-car-park",
+   "event": {
+    "id": "arc-the-last-away-trip-cs-seen",
+    "title": "Five in the morning",
+    "category": "story",
+    "place": "compound:car-park",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "lad",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Five in the morning. The coach is already running in the car park, lights on, the driver with a flask. {lad.short} is first there, sat on his bag in the dark."
+    ],
+    "choices": [
+     {
+      "id": "on",
+      "label": "Carry on.",
+      "outcomes": [
+       {
+        "text": "He stands up when he sees your car, like you're the gaffer. You're not. Not yet.",
+        "npc": [
+         {
+          "slot": "lad",
+          "bond": 2
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "lad",
+      "pick": "squad",
+      "order": "youngest"
+     }
+    ]
+   }
+  }
+ ]
+}

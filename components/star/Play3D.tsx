@@ -44,8 +44,11 @@ import type { DrillDef, DrillSession, DrillTrain } from "@/lib/star/play3d/drill
 import { applyLevelResult, highestUnlocked, starsOf } from "@/lib/star/trainingLevels";
 import type { Person3 } from "@/lib/star/play3d/freeRoam";
 import type { Play3DController, Play3DPerson } from "@/lib/star/play3d/scene";
-import { GameShell, ResultPanel, type GameResult } from "./relgames/Shell";
+import { ResultPanel, type GameResult } from "./relgames/Shell";
 import BackPill3D from "./BackPill3D";
+import LoadingCurtain from "./loading/LoadingCurtain";
+import Reload3dPill from "./Reload3d";
+import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 
 const SKINS = ["#8d5524", "#c68642", "#e0ac69", "#5c3a1e", "#f1c27d"];
 const HAIRS = ["#1b120c", "#2b1b10", "#4a2e1c", "#0f0b08"];
@@ -111,10 +114,14 @@ function castFrom(career: CareerState, seed: number): { you: Person3; mates: Per
   return { you, mates, squad };
 }
 
-export default function Play3D({ career, drill, seed, onExit, onFinish, mode, options }: {
+export default function Play3D({ career, drill, seed, onExit, onFinish, mode, options, place }: {
   career: CareerState;
   drill: DrillDef;
   seed: number;
+  /** "training": the training ground (grass, the hedge and the trees), never the full stadium the
+   *  3D look H builds (Harry, 28 Nov 2026: keep-ups for a training-ground bet happen at the training
+   *  ground). Absent: the game's 3D look, as before. */
+  place?: "training";
   /** The picker row's mode and the pre-screen's choices (Wembley). */
   mode?: string;
   options?: Record<string, string>;
@@ -194,10 +201,25 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
   applyRef.current = applyInput;
 
   // ── the 3D picture (and the World's clock) ──
+  // The phone can take the 3D away (a lost WebGL context, 3D places audit P2, 28 Nov 2026): the
+  // picture is rebuilt silently (Low after the first), up to autoHeal.ts AUTO_REBUILDS times a
+  // minute; only then "Tap to reload 3D". The drill itself (the World) carries on untouched.
+  const heal = useRef(newHealState());
+  const [restarts, setRestarts] = useState(0);
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     let dead = false;
     const el = holder.current;
     if (!el) return;
+    /** Lost or failed: rebuild silently, or give up (the tap). */
+    const lost = () => {
+      ctrl.current?.dispose(); ctrl.current = null;
+      hRef.current?.dispose(); hRef.current = null;
+      if (afterLoss(heal.current, Date.now()) === "rebuild") {
+        setThree("loading");
+        void import("@/lib/star/three3d/perf").then((m) => { if (!dead) { m.dropSharedRenderer(); el.replaceChildren(); setRestarts((n) => n + 1); } });
+      } else setThree("off");
+    };
     (async () => {
       try {
         const people: Record<string, Play3DPerson> = {};
@@ -214,13 +236,17 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
         const kit = kitsOf(career.player.club).home;
         let acc = 0;
         // Settings → Look → "3D look": H puts the drill in a full stadium (lib/star/style3d/real); Old as before
-        const hLook = look3dStyle() === "h"
+        const hLook = look3dStyle() === "h" && place !== "training"
           ? await import("@/lib/star/style3d/real/play3dH").then((m) => m.play3dH(session.world, { colours: { home: kit.shirt, home2: kit.trim, away: "#1d4ed8" } })).catch((e) => { console.error("look H failed", e); return null; })
           : null;
         if (dead) { hLook?.dispose(); return; }
         hRef.current = hLook;
         const c = await createPlay3DScene(el, session.world, { kit: { shirt: kit.shirt, trim: kit.trim }, people, teamKits: session.bibs ? bibsFor(kit.shirt) : undefined }, {
           camera: session.camera,
+          // after the phone took the 3D away: Low (as the garden and the house)
+          ...(restarts > 0 ? { quality: "low" as const } : {}),
+          isDead: () => dead,
+          onContextLost: () => { if (dead) return; console.error("3D drill: the phone took the 3D away"); lost(); },
           practice: session.frame,
           ...(hLook ? hLook.opts : {}),
           onFrame: (dt) => {
@@ -240,15 +266,16 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
         ctrl.current = c;
         setThree("ready");
       } catch (e) {
+        if (dead) return; // closed mid-load (three3d/perf.ts isAbandonedScene): nothing to show
         console.error("3D drill failed to load", e);
-        if (!dead) setThree("off");
+        lost();
       }
     })();
     return () => { dead = true; hRef.current?.dispose(); hRef.current = null; ctrl.current?.dispose(); ctrl.current = null; };
-    // built once per visit
+    // built once per visit (again after a lost 3D, and on "Tap to reload 3D")
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => { if (result) ctrl.current?.setActive(false); }, [result]);
+  }, [restarts, retry]);
+  useEffect(() => { if (result) ctrl.current?.setActive(false); }, [result, three]);
 
   // ── thumbs and the mouse ──
   const stick = useRef<{ id: number; x0: number; y0: number; t0: number; r: number; corner?: boolean } | null>(null);
@@ -380,11 +407,20 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); window.removeEventListener("blur", blur); };
   }, [w, session.call]);
 
-  const [vw, setVw] = useState(0);
-  useEffect(() => { setVw(window.innerWidth); }, []);
   const [vh, setVh] = useState(0);
-  useEffect(() => { setVh(window.innerHeight); }, []);
-  const h = vw ? Math.max(360, Math.min(realMatchHeight(vw), 640, vh - 310)) : 560;
+  // Full screen (Harry, 28 Nov 2026: "make it FULL SCREEN, I don't know why it's been half a screen
+  // all this time"): the 3D fills the phone, the score and the hints are laid over it.
+  // `h` is the 3D box's own height (the phone frame on the life test page, the screen in the game).
+  const fullRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = fullRef.current;
+    const on = () => setVh(el?.clientHeight || window.innerHeight);
+    on();
+    const ro = typeof ResizeObserver !== "undefined" && el ? new ResizeObserver(on) : null;
+    if (ro && el) ro.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  const h = vh || 844;
   const mins = hud.timeLeft !== undefined ? `${Math.floor(hud.timeLeft / 60)}:${String(Math.floor(hud.timeLeft % 60)).padStart(2, "0")}` : null;
   const hint = session.hints ? session.hints[scheme] : scheme === "pc" && session.hintKeys ? session.hintKeys : session.hint;
   // the aim line: phone — the swipe itself; PC — from you to the pointer, with the power filling up
@@ -392,16 +428,9 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
   const pcPower = drag && scheme === "pc" ? pcPull(drag, Math.max(now, drag.t0)) / FULL_PULL : 0;
 
   return (
-    <GameShell title={drill.name} who="Team" current={team} tone="#38bdf8">
+    <div className="fixed inset-0 z-[70] overflow-hidden bg-[#0b1220] text-white" data-relgame={drill.name} data-play3d-full>
       <BackPill3D onBack={onExit} />
-      <div className="mb-2 flex items-end justify-between gap-2" data-play3d-hud={drill.id}>
-        <div>
-          <div className="text-[34px] font-black leading-none" data-play3d-score>{hud.big}</div>
-          <div className="text-[12px] font-bold uppercase tracking-wide text-sky-200">{hud.small}</div>
-        </div>
-        {mins && <div className="text-[22px] font-black tabular-nums" data-play3d-time>{mins}</div>}
-      </div>
-      <div className="relative select-none overflow-hidden" style={{ height: h, borderRadius: 4, touchAction: "none" }} data-play3d={three} data-play3d-controls={scheme}>
+      <div ref={fullRef} className="absolute inset-0 select-none overflow-hidden" style={{ touchAction: "none" }} data-play3d={three} data-play3d-controls={scheme}>
         <div ref={holder} className="absolute inset-0" />
         <div
           className="absolute inset-0 z-20"
@@ -409,6 +438,15 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
           onContextMenu={(e) => e.preventDefault()}
           data-play3d-pad
         />
+        {/* the drill's name, the score and the clock, laid over the top of the 3D (clear of Back) */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 px-3 pb-6" style={{ paddingTop: "max(10px, env(safe-area-inset-top))", paddingLeft: 96, background: "linear-gradient(180deg, rgba(3,7,12,.7), rgba(3,7,12,0))" }} data-play3d-hud={drill.id}>
+          <div className="min-w-0" style={{ textShadow: "0 2px 6px #000" }}>
+            <div className="truncate text-[12px] font-black uppercase tracking-[0.14em] text-sky-200">{drill.name}</div>
+            <div className="text-[34px] font-black leading-none" data-play3d-score>{hud.big}</div>
+            <div className="text-[12px] font-bold uppercase tracking-wide text-sky-200">{hud.small}</div>
+          </div>
+          {mins && <div className="text-[22px] font-black tabular-nums" style={{ textShadow: "0 2px 6px #000" }} data-play3d-time>{mins}</div>}
+        </div>
         {cornerStick && !knob && three === "ready" && !result && (
           // the corner nudge stick at rest: small and faint, always in the same place
           <div className="pointer-events-none absolute z-30 rounded-full ring-2 ring-white/50" data-play3d-corner-stick
@@ -455,7 +493,7 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
             {hud.banner.text}
           </div>
         )}
-        {hud.note && <div className="pointer-events-none absolute inset-x-0 top-2 z-30 px-2 text-center text-[13px] font-black uppercase text-amber-200" style={{ textShadow: "0 1px 4px #000" }} data-play3d-note>{hud.note}</div>}
+        {hud.note && <div className="pointer-events-none absolute inset-x-0 top-[96px] z-30 px-2 text-center text-[13px] font-black uppercase text-amber-200" style={{ textShadow: "0 1px 4px #000" }} data-play3d-note>{hud.note}</div>}
         {!!hud.roster?.length && (
           <div className="pointer-events-none absolute left-2 top-[60px] z-30 flex flex-col gap-0.5" data-play3d-roster>
             {hud.roster.map((r) => (
@@ -508,8 +546,16 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
             {callUi.cd > 0 && <span className="absolute inset-0 rounded-full" style={{ background: `conic-gradient(rgba(0,0,0,0.45) ${Math.round(callUi.cd / 2.5 * 360)}deg, transparent 0)` }} />}
           </button>
         )}
-        {three === "loading" &&<div className="pointer-events-none absolute inset-0 z-30 grid place-items-center text-[13px] font-bold text-white/80">Loading the training pitch…</div>}
-        {three === "off" && <div className="absolute inset-0 z-30 grid place-items-center px-6 text-center text-[14px] font-bold text-amber-200">This phone can&apos;t show the 3D pitch, and this drill is 3D only. Pick the Crossbar Challenge instead.</div>}
+        {/* the loading screen: the coach's drill board (components/star/loading) */}
+        <LoadingCurtain section="training" box loading={three === "loading"} ctx={{ drill: { name: drill.name }, shirt: kitsOf(career.player.club, career.clubKits?.[career.player.club]).home.shirt }} />
+        {three === "off" && (
+          <div className="absolute inset-0 z-30 grid place-items-center px-6 text-center text-[14px] font-bold text-amber-200" data-play3d-off>
+            <div>
+              This phone stopped the 3D pitch, and this drill is 3D only.
+              <div><Reload3dPill floating={false} onReload={() => { healReset(heal.current); setThree("loading"); setRestarts(0); setRetry((n) => n + 1); }} /></div>
+            </div>
+          </div>
+        )}
         {cornerStick && !knob && !drag && three === "ready" && !result && (
           <>
             <div className="pointer-events-none absolute left-3 z-30 rounded-full bg-black/35 px-2 py-0.5 text-[10px] font-bold uppercase text-white/70" style={{ top: h - CORNER_STICK.bottom - cornerR - 22 }} data-play3d-zone="nudge">Nudge</div>
@@ -527,14 +573,18 @@ export default function Play3D({ career, drill, seed, onExit, onFinish, mode, op
         </div>
       </div>
       {!!session.buttons?.length && !result && (
-        <div className="mt-2 flex gap-2">
+        <div className="absolute inset-x-3 z-40 flex gap-2" style={{ bottom: 44 }}>
           {session.buttons.map((b) => (
-            <button key={b.label} onClick={() => (b.onPress ? b.onPress() : b.action && w.act(b.action))} className="kib-press flex-1 rounded bg-white/10 py-3 text-[13px] font-black uppercase ring-1 ring-white/25">{b.label}</button>
+            <button key={b.label} onClick={() => (b.onPress ? b.onPress() : b.action && w.act(b.action))} className="kib-press flex-1 rounded bg-black/55 py-3 text-[13px] font-black uppercase ring-1 ring-white/25">{b.label}</button>
           ))}
         </div>
       )}
-      {result && <ResultPanel result={result} who="Team" current={team} onContinue={() => onFinish(result)} />}
-    </GameShell>
+      {result && (
+        <div className="absolute inset-0 z-50 flex flex-col justify-end bg-black/40 px-3" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+          <ResultPanel result={result} who="Team" current={team} onContinue={() => onFinish(result)} />
+        </div>
+      )}
+    </div>
   );
 }
 

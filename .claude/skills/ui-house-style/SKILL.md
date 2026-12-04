@@ -41,6 +41,77 @@ A ruling with no number is still a ruling. A ruling with a number is stronger.
 
 Newest first. Each is something that was actually said.
 
+### 1 Dec 2026 — Stats, Shop, Training, Store move to the League page's look (Mikey)
+- **"The best design for consistency is the league table area"; "stats pages ... the shop ... are very different from everything else."** Concepts were drawn first (artifact "Screen Style Concepts"), nothing built until he chose. Picked: **Stats = B** (your card stays the hero with this season and career in a glass panel beside it; the League tab bar under it; everything below is glass panels with amber headings), **Contract and Achievements = the glass-panel concepts**, **Shop = C** (levels, Buy and "you'll have £x left" on the page under the item, no pop-up sheet), **Training = A** (stadium backdrop, not the green pitch), **Store = B** (picture cards two across, League tab bar). Build kit: `ClubCard` + `SegTabs` + `CardTitle` + `youRowStyle` (the League's own parts), so it matches by construction.
+- **"Go back to the previous design for the shop ... just go back to exactly how it is right now."** Every restyle now keeps a frozen original and a one-word switch: `lib/star/screenLooks.ts` (`"new"` | `"old"` per screen), originals in `components/star/legacy-ui-2026-12/` (README). Do this for any future restyle he might want to undo. Not a Settings row (RUL-UI-001).
+- **"I believe last time it had some sort of blur ... causing a lot of lag ... same design but without that."** No live `backdrop-filter` in the glass skin (FACT-UI-030). Never add one to a career screen.
+- **"For the store, the star pass and energy do change to that. I think it's reputation and money, so that should still be the same."** The Shop and Store top bars keep the Fame + Money bars (RUL-UI-009).
+- (inferred) Shop price buttons are green like every main button (the concept's choice, he did not say otherwise). Not touched: Star Pass, Locker, the phone, Sponsors, Ownership, Settings, the seven Back buttons.
+
+### 28 Nov 2026 — the speed test: just play, never page by page (Harry)
+- **"I don't like how our speed tester works - like it forces you to play each page - I want to just play
+  the game for say 10 mins and u save all findings needed - maybe have a guided/non guided test."** A test
+  tool never walks the player screen by screen. One tap to start, then normal play; a tiny red dot with a
+  timer is the only thing on screen (it moves itself off buttons, scores and the pitch); a guided version
+  is a checklist that ticks itself, any order, every item skippable. The findings come at the end, as one
+  plain card (grade, top 5 slowest moments with the screen, slowest loads) and as text for Claude.
+  (components/star/SpeedTest.tsx; the old step-by-step Lag test is kept as "Old lag test".)
+- (measured) The dot has no CSS animation: a pulsing dot cost a software-graphics phone about 1 fps; it
+  blinks with its once-a-second timer instead.
+
+### 28 Nov 2026 — our trophies, feet on the grass, a Continue with depth (Harry, main menu feedback)
+- **"Remember to use our trophies and not real life ones."** Always use Knowitball's own trophy designs, never
+  real-life trophies (Harry, 28 Nov 2026). Our designs are the trophy cabinet's shapes made in code
+  (`lib/star/home3d/trophyGeo.ts`: cup, jug, ball, globe, boot, plaque, star; which trophy is which shape and
+  metal: `lib/star/home3d/trophies.ts` trophyShape / trophyMetal). Flat: `components/star/menu/OurTrophy.tsx`;
+  held in 3D: a cut-scene prop with `design` (props3d.ts). The photo set in `public/star/trophies/`
+  (`trophyArt`, `TrophyImage`) is real-world shapes: do not use it on anything new. (Older screens still use it:
+  they move over when next touched.)
+- **"Not all of them are feet on the grass, a few of them are good."** A figure standing in a scene stands ON the
+  ground line with a contact shadow, at a believable size next to what is beside it, never floating over the
+  stands. Read the foot line off the picture (its lowest solid pixel), never a guessed offset; place the
+  background by its own grass line so there is pitch under the feet on every tier and phone height.
+- **"I think the continue doesn't rlly fit the aesthetic of everything else, should have some depth. It's close."**
+  Buttons over a rich lit scene get depth in the title's gold-trophy style: a bevelled gold frame with a lit
+  top edge, an inner shadow, a raised gold bar on a lip, a few px of thickness and a soft shadow onto the scene,
+  a shine on press. Not gaudy, still readable. Three options were shown (A bevelled frame, B tilted plate,
+  C trophy plaque); A was built. Load / New career / Settings match it.
+
+### 28 Nov 2026 — the opening, then Tap to start, then a main menu that matches your career (Harry, 14:05)
+- **"Yes that intro is great [the app icon's motion graphic], then click to get into
+  the main menu with load/play etc. … I'd love a dynamic start screen that matches
+  where your career is. Based on club/achievements."** The icon is the opening
+  (pick.ts FIRST_LOAD_LOOK); after its last beat it holds with "Tap to start"; the
+  menu (components/star/menu/) is in the intro's look (black to golden hour, Anton,
+  gold) over a scene read from the save: five tiers (no save = the icon's cup;
+  non-league or trial = a floodlit ground at dusk; Football League = a stadium at
+  golden hour; Premier League = the packed golden stadium; a Golden Ball = the
+  stadium at night with gold light), your club's colours (light, two banners,
+  scarves) and your trophies on a lit plinth. Data-driven, never per club.
+- (inferred, from the build brief) Continue is one tap into Home; the menu never
+  adds more than the one Tap to start; Back/Escape always gets out; no save =
+  New career is the gold button. Stills: scratchpad main-menu set.
+
+### 27 Nov 2026 — loading screens match where you are going (Harry, 22:3x)
+- **"Loading screens must match the section you're going into … several options
+  per section so it doesn't get old."** One system (components/star/loading/,
+  lib/star/loading/pick.ts): a match → the matchday programme ("the match day
+  programme": three covers built from the real fixture) or the tunnel in the
+  walk-out cut scene's look ("a cut-scene vibe if you use it as loading": no
+  input); a 3D place → keepie-uppies ("keepie-uppies look good") over a real still
+  of that place, several lights (day, sunset, night, rain, lamp, neon); training →
+  the coach's drill board; the award nights → the gala; the first load → the
+  game's opening. Never the same one twice in a row.
+- **Random quiz questions: "not sure that's gonna work."** Dropped.
+- **A plain moving bar: "that's dead."** Real progress only, shown quietly (a
+  small ring by the words), never a bar.
+- Waits are often 1–2 s: a screen must look finished at once and never need a
+  tap. Keepie-uppies keep themselves up; "Tap as it lands" is offered only after
+  4 s. (inferred from "waits are often too short to do an action")
+- **"Make sure the 3D looks really good if we do anything like that."** The
+  backdrops are stills of the game's own 3D, with the stand-in people taken out
+  (a figure in someone else's kit is not you); no live 3D runs while loading.
+
 ### 20 Nov 2026 — decision screens: all three, each for its job (Harry, 15:35)
 - **"I love the sims round bar to decide what to interact on and then the telltale
   for actual conversing … random events where the other person forces the

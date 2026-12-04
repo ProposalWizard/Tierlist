@@ -1,0 +1,17 @@
+The neighbourhood chunks in this folder (*.json) are made from OpenStreetMap data.
+
+Map data © OpenStreetMap contributors, available under the Open Database Licence (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+What they are: a "derived database" in ODbL terms. Roads (with widths by type), building footprints,
+greens, fields, woods, hedges, walls, fences, trees and street lamps of a few small boxes of England,
+fetched once from the OpenStreetMap API and baked by tools/neighbourhood/bake.py (the raw downloads are
+in tools/neighbourhood/raw/, the boxes in tools/neighbourhood/areas.py). The baker adds some things by
+seeded rules (lamps along roads with none mapped, garden trees, hedges round fields); those are ours.
+
+The game draws them as low-poly houses and streets (a "produced work"); the credit is in Settings →
+More → Data credits and on /credits (lib/star/dataCredits.ts, id "openstreetmap").
+
+Under the ODbL, this derived data stays under the ODbL: anyone may take these JSON files and use them on
+the same terms, with the same credit.

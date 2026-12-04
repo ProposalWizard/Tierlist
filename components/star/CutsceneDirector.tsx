@@ -22,6 +22,8 @@ import { directorScriptId } from "@/lib/star/sceneEdits/approval";
 import type { Overlay } from "@/lib/star/cutscene/timeline";
 import { FIXTURES, FIXTURE_LIST } from "@/lib/star/cutscene/fixtures";
 import { TEST_SCENES } from "@/lib/star/cutscene/testScenes";
+import { STORY_SCENES } from "@/lib/star/cutscene/storyScenes";
+import { HANDOVER_DEMOS } from "@/lib/star/cutscene/handoverDemo";
 import { generateScript, scoreScript } from "@/lib/star/cutscene/generate";
 import { EVENT_KINDS_COVERED } from "@/lib/star/cutscene/beats";
 import { cutsceneSoundFor } from "@/lib/star/cutscene/sounds";
@@ -54,7 +56,7 @@ export default function CutsceneDirector({ style, clean }: { style: StyleId; cle
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const f = q.get("fixture"); if (f && (FIXTURES[f] || TEST_SCENES[f])) { setFixture(f); setMode("fixture"); }
+    const f = q.get("fixture"); if (f && (FIXTURES[f] || TEST_SCENES[f] || STORY_SCENES[f] || HANDOVER_DEMOS[f])) { setFixture(f); setMode("fixture"); }
     const cm = q.get("cam"); if (cm === "old" || cm === "new") setCamOverride(cm);
     const e = q.get("event") as EventKind | null;
     if (e) {
@@ -65,8 +67,13 @@ export default function CutsceneDirector({ style, clean }: { style: StyleId; cle
     setInited(true);
   }, []);
 
+  // test pages only: ?her=mum (any women.ts role) casts a story scene's other person as a woman (job U's stills)
+  const herRole = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("her") : null;
   const script: CutsceneScript = useMemo(
-    () => (mode === "fixture" ? (FIXTURES[fixture] ?? TEST_SCENES[fixture])() : generateScript(ev, seed)),
+    () => {
+      const s = mode === "fixture" ? (FIXTURES[fixture] ?? TEST_SCENES[fixture] ?? STORY_SCENES[fixture] ?? HANDOVER_DEMOS[fixture])() : generateScript(ev, seed);
+      return herRole ? { ...s, cast: s.cast.map((m) => (m.id === "other" ? { ...m, look: { ...(m.look ?? {}), female: true, womanRole: herRole, personId: `test:${herRole}` } } : m)) } : s;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mode, fixture, gen, seed],
   );

@@ -21,6 +21,7 @@
  * The 3D scene is lib/star/training3d/scene.ts (the 3D shop and garden's own
  * people, in a training kit).
  */
+import Reload3dPill from "./Reload3d";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CareerState } from "@/lib/star/types";
 import type { Scenario } from "@/lib/star/canvasEngine";
@@ -29,7 +30,7 @@ import { PITCH_W } from "@/lib/star/pitch";
 import { FRAME_TOP_FOR_GOAL } from "@/lib/star/goalFrame";
 import { fakeFaceFor } from "@/lib/star/fakeFaces";
 import { kitsOf } from "@/lib/star/kits";
-import { realMatchHeight } from "@/lib/star/engineProfile";
+import LoadingCurtain from "./loading/LoadingCurtain";
 import { skinToneHex, resolveHairStyle, hairColourHex } from "@/lib/star/playerIdentity";
 import { fitFace } from "@/lib/star/faceFit";
 import type { FacePic } from "@/lib/star/people3d";
@@ -46,6 +47,7 @@ import BackPill3D from "./BackPill3D";
 import Play3D from "./Play3D";
 import { DRILLS, drillById, pickRandomDrill, type DrillDef, type DrillId, type DrillTrain } from "@/lib/star/play3d/drills";
 import { makeRng } from "@/lib/star/play3d/rng";
+import { afterLoss, healReset, newHealState } from "@/lib/star/three3d/autoHeal";
 
 export interface Training3DResult extends GameResult {
   you: number;
@@ -155,7 +157,7 @@ function DrillPicker({ team, seed, onPick, onExit }: { team: number; seed: numbe
         <div className="text-[12px] font-bold normal-case text-sky-50">One of the ready drills below, picked for you.</div>
       </button>
       <div className="flex flex-col gap-2">
-        {DRILLS.map((d) => d.modes && d.status === "ready" ? (
+        {DRILLS.filter((d) => d.status !== "hidden").map((d) => d.modes && d.status === "ready" ? (
           // a drill with modes: the row shows them as its buttons (Wembley: Normal / Doubles)
           <div key={d.id} data-drill={d.id} className="w-full rounded bg-white/10 px-3 py-3 text-left ring-1 ring-white/25">
             <div className="text-[15px] font-black uppercase">{d.name}</div>
@@ -220,6 +222,7 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   const [flash, setFlash] = useState<{ text: string; good: boolean } | null>(null);
   const [result, setResult] = useState<Training3DResult | null>(null);
   const [three, setThree] = useState<"loading" | "ready" | "off">("loading");
+  const [retry3d, setRetry3d] = useState(0);
 
   const holder = useRef<HTMLDivElement>(null);
   const ctrl = useRef<TrainingController | null>(null);
@@ -235,15 +238,30 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   const sceneLater = (f: () => void, ms: number) => { const c = ctrl.current; if (c) c.after(ms / 1000, f); else later(f, ms); };
 
   // ── The 3D pitch ──
+  // The phone can take the 3D away (3D places audit P2, 28 Nov 2026): rebuilt silently (Low after
+  // the first), up to autoHeal.ts AUTO_REBUILDS times a minute; only then "Tap to reload 3D".
+  // What waited on the old scene's clock carries on by the wall's, so the challenge never sticks.
+  const heal = useRef(newHealState());
+  const [restarts3d, setRestarts3d] = useState(0);
   useEffect(() => {
     let dead = false;
     const el = holder.current;
     if (!el) return;
+    const lost = () => {
+      const pend = ctrl.current?.takePending() ?? [];
+      ctrl.current?.dispose(); ctrl.current = null;
+      pend.forEach((f) => later(f, 600));
+      if (afterLoss(heal.current, Date.now()) === "rebuild") {
+        setThree("loading");
+        void import("@/lib/star/three3d/perf").then((m) => { if (!dead) { m.dropSharedRenderer(); el.replaceChildren(); setRestarts3d((n) => n + 1); } });
+      } else setThree("off");
+    };
     (async () => {
       try {
         const fitted = await faceFrom(mate.face);
         if (dead) return;
         const { createTrainingScene } = await import("@/lib/star/training3d/scene");
+        if (dead) return; // left while its code downloaded: build nothing
         const kit = kitsOf(career.player.club).home;
         const c = await createTrainingScene(el, {
           // a training top: the club's colour, with the trim for the shorts
@@ -254,21 +272,33 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
             hairStyle: resolveHairStyle(career.player.hairStyle),
           },
           mate: { skin: fitted?.skin ?? mate.skin, hair: mate.hair, hairStyle: "short", face: fitted?.face ?? null },
+        }, {
+          ...(restarts3d > 0 ? { quality: "low" as const } : {}),
+          isDead: () => dead,
+          onContextLost: () => { if (dead) return; console.error("3D training pitch: the phone took the 3D away"); lost(); },
         });
         if (dead) { c.dispose(); return; }
         ctrl.current = c;
         c.setShooter("you");
-        c.setActive(stepRef.current !== "you-aim");
+        c.setActive(stepRef.current !== "you-aim" && stepRef.current !== "done");
         setThree("ready");
       } catch (e) {
+        if (dead) return; // closed mid-load (three3d/perf.ts isAbandonedScene)
         console.error("3D training pitch failed to load", e);
-        if (!dead) setThree("off");
+        lost();
       }
     })();
     return () => { dead = true; ctrl.current?.dispose(); ctrl.current = null; };
-    // built once per visit
+    // built once per visit (again after a lost 3D, and on "Tap to reload 3D")
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [retry3d, restarts3d]);
+  // still loading after 20 s (a slow phone, a stuck download): offer the reload rather than "Loading…" for ever
+  const [slow3d, setSlow3d] = useState(false);
+  useEffect(() => {
+    if (three !== "loading") { setSlow3d(false); return; }
+    const t = window.setTimeout(() => setSlow3d(true), 20000);
+    return () => clearTimeout(t);
+  }, [three, retry3d]);
 
   // While you aim, the engine's own pitch is on screen and the 3D rests.
   useEffect(() => { ctrl.current?.setActive(step !== "you-aim" && step !== "done"); }, [step]);
@@ -358,23 +388,15 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
   }, [yourScore, hisScore, round, hisTurn]);
 
   const w = useRealMatchWidth();
-  const [vw, setVw] = useState(0);
-  useEffect(() => { setVw(window.innerWidth); }, []);
   const show3d = three === "ready" && step !== "you-aim" && step !== "done";
   const engineOn = step === "you-aim" || step === "you-flight" || step === "you-after";
 
   return (
-    <GameShell title="Crossbar challenge" who="Team" current={team} tone="#38bdf8">
+    // Full screen (Harry, 28 Nov 2026: "for the 3D training areas, make it FULL SCREEN"): the 2D aim and
+    // the 3D replay fill the phone; the score strips and the round are laid over the top.
+    <div className="fixed inset-0 z-[70] overflow-hidden bg-[#0b1220] text-white" data-relgame="Crossbar challenge" data-crossbar-full>
       <BackPill3D onBack={onExit} />
-      <div className="mb-2 text-[14px] font-bold">Hit the crossbar. Five shots each. A post doesn&apos;t count.</div>
-      <div className="mb-2 grid grid-cols-2 gap-1 text-center" data-crossbar-score>
-        <Strip name="You" score={yourScore} marks={marks.you} active={engineOn && !result} />
-        <Strip name={mate.name} face={mate.face} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
-      </div>
-      <div className="mb-1 text-center text-[12px] font-black uppercase tracking-wide text-sky-200">
-        {result ? "Full time" : `Round ${Math.min(round + 1, CROSSBAR_SHOTS)} of ${CROSSBAR_SHOTS} · ${engineOn ? "your shot" : `${mate.name}'s shot`}`}
-      </div>
-      <div className="relative" data-training3d-step={step}>
+      <div className="absolute inset-0 flex flex-col items-center justify-end" data-training3d-step={step}>
         {engineOn && !result ? (
           <EngineFeature
             key={round}
@@ -387,25 +409,46 @@ export function CrossbarChallenge({ career, onExit, onFinish }: {
             scene={{ ...DRILL_SCENE.power, keeper: false, ownFrame: true }}
           />
         ) : (
-          <div style={{ width: w, maxWidth: "100%", height: vw ? realMatchHeight(vw) : 560, margin: "0 auto" }} />
+          <div style={{ width: w, maxWidth: "100%", height: "100%" }} />
         )}
         {/* The 3D pitch: over the engine's from the strike on; never takes a tap. */}
         <div
           ref={holder}
           data-training3d={three}
           className="pointer-events-none absolute inset-0 z-40 overflow-hidden transition-opacity duration-300"
-          style={{ opacity: show3d ? 1 : 0, borderRadius: 4 }}
+          style={{ opacity: show3d ? 1 : 0 }}
         />
-        {three === "loading" && step !== "you-aim" && <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center text-[13px] font-bold text-white/80">Loading the training pitch…</div>}
+        {/* the loading screen: the coach's drill board (components/star/loading); while you aim, the 2D pitch is the screen */}
+        <LoadingCurtain section="training" box loading={three === "loading" && step !== "you-aim"} ctx={{ drill: { name: "Crossbar Challenge" }, shirt: kitsOf(career.player.club, career.clubKits?.[career.player.club]).home.shirt }} />
         {flash && (
-          <div className="pointer-events-none absolute inset-x-0 top-[22%] z-50 px-2 text-center text-[24px] font-black uppercase leading-tight" style={{ color: flash.good ? "#fde047" : "#fff", textShadow: "0 2px 8px #000" }}>
+          <div className="pointer-events-none absolute inset-x-0 top-[30%] z-50 px-2 text-center text-[24px] font-black uppercase leading-tight" style={{ color: flash.good ? "#fde047" : "#fff", textShadow: "0 2px 8px #000" }}>
             {flash.text}
           </div>
         )}
       </div>
-      {three === "off" && <div className="mt-1 text-center text-[12px] font-bold text-amber-200">This phone can&apos;t show the 3D pitch — the game still plays.</div>}
-      {result && <ResultPanel result={result} who="Team" current={team} onContinue={() => onFinish(result)} />}
-    </GameShell>
+      {/* the score, laid over the top (clear of Back) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[60] px-3 pb-6" style={{ paddingTop: 56, background: "linear-gradient(180deg, rgba(3,7,12,.8), rgba(3,7,12,0))" }}>
+        <div className="mb-1 text-[13px] font-bold" style={{ textShadow: "0 1px 4px #000" }}>Hit the crossbar. Five shots each. A post doesn&apos;t count.</div>
+        <div className="mb-1 grid grid-cols-2 gap-1 text-center" data-crossbar-score>
+          <Strip name="You" score={yourScore} marks={marks.you} active={engineOn && !result} />
+          <Strip name={mate.name} face={mate.face} score={hisScore} marks={marks.him} active={(step === "mate" || step === "mate-after") && !result} />
+        </div>
+        <div className="text-center text-[12px] font-black uppercase tracking-wide text-sky-200" style={{ textShadow: "0 1px 4px #000" }}>
+          {result ? "Full time" : `Round ${Math.min(round + 1, CROSSBAR_SHOTS)} of ${CROSSBAR_SHOTS} · ${engineOn ? "your shot" : `${mate.name}'s shot`}`}
+        </div>
+      </div>
+      {(three === "off" || (three === "loading" && slow3d)) && (
+        <div className="absolute inset-x-0 bottom-3 z-[60] text-center">
+          {three === "off" && <div className="mb-1 text-[12px] font-bold text-amber-200">This phone can&apos;t show the 3D pitch — the game still plays.</div>}
+          <Reload3dPill floating={false} onReload={() => { healReset(heal.current); setThree("loading"); setSlow3d(false); setRetry3d((n) => n + 1); }} />
+        </div>
+      )}
+      {result && (
+        <div className="absolute inset-0 z-[80] flex flex-col justify-end bg-black/40 px-3" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
+          <ResultPanel result={result} who="Team" current={team} onContinue={() => onFinish(result)} />
+        </div>
+      )}
+    </div>
   );
 }
 

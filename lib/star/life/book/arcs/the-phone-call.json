@@ -1,0 +1,606 @@
+{
+ "id": "arc-the-phone-call",
+ "title": "The phone call",
+ "owner": "legend",
+ "summary": "You've played on both sides of the Wear-Tyne derby. The two old legends, the keeper with the birthday lap and the number nine with the hill, have rung each other after every derby for forty years. Loser buys the dinner they never have. This year the call is on your phone, and a season on, the call doesn't come.",
+ "size": "big",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "funny",
+   "warm",
+   "sad"
+  ]
+ },
+ "start": {
+  "chance": 0.05,
+  "careers": 0.1,
+  "tier": "very-rare",
+  "stage": "any",
+  "when": [
+   "club:sunderland",
+   "everClub:newcastle-united",
+   "ended(arc-the-lap)"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  },
+  {
+   "slot": "magpie",
+   "pick": "memory",
+   "tags": [
+    "walked-the-hill-with-me",
+    "walked-it-alone",
+    "rang-me-first",
+    "gave-me-a-new-story",
+    "made-the-miss-a-story",
+    "sat-through-1974-again"
+   ],
+   "optional": true
+  }
+ ],
+ "vars": {
+  "bet": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "the-doorstep",
+   "title": "The doorstep",
+   "text": "You drove one old legend up the road to the other's front door. Forty years of phone calls, and they finally had the dinner."
+  },
+  {
+   "id": "the-call",
+   "title": "The call",
+   "text": "Two old men ring each other after every derby. One year the call nearly didn't come, and you made sure it did."
+  },
+  {
+   "id": "no-call",
+   "title": "No call",
+   "text": "The phone call after the derby stopped. The old keeper still has his phone on the table, face up, every derby night."
+  }
+ ],
+ "promises": {
+  "p-call": {
+   "id": "p-call",
+   "to": "legend",
+   "text": "Get on the phone to the old nine after the derby",
+   "due": {
+    "weeks": [
+     0,
+     40
+    ]
+   },
+   "keptBy": {
+    "beat": "pc-2-derby",
+    "ends": [
+     "take"
+    ]
+   },
+   "dueText": "after the derby",
+   "kept": {
+    "text": "You said you'd get on the phone after the derby, and you did.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": 5
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "got-on-the-call",
+      "strength": 3
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told {legend.short} you'd be on the call after the derby.",
+    "npc": [
+     {
+      "slot": "legend",
+      "bond": -5
+     }
+    ],
+    "remember": [
+     {
+      "slot": "legend",
+      "tag": "dodged-the-call",
+      "strength": 2
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "pc-1-bet",
+   "title": "The bet",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-pc-1-bet",
+    "title": "The bet",
+    "category": "legend",
+    "place": "compound:canteen",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "Derby week. {legend.short} sits down opposite you in the canteen. \"Every derby since I stopped, me and their old nine ring each other after. Loser buys the dinner. Forty years, we've never had the dinner.\""
+    ],
+    "talk": {
+     "start": "b1",
+     "nodes": {
+      "b1": {
+       "who": "legend",
+       "say": [
+        "\"{if magpie}{magpie.short}{/if}{if !magpie}He{/if} says you'll go soft against your old lot.\"",
+        "\"I said I'd put you on the phone after and he can tell you himself.\"",
+        "{if told(arc-the-lap:race-you-round)}\"You wanted to race me round my lap once. Race him to the phone, then.\"{/if}",
+        "{if told(arc-the-lap:physio-that-day)}\"No physio on derby day. I checked.\"{/if}",
+        "{if told(arc-the-lap:walk-it-with-you) || told(arc-the-lap:the-twelfth)}\"You said you'd come to my lap. Say you'll come to the phone.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "on",
+         "label": "\"Put me on. I'll tell him myself.\"",
+         "tone": "confident",
+         "end": "on",
+         "promise": "p-call",
+         "var": {
+          "bet": "on"
+         },
+         "told": "put-me-on"
+        },
+        {
+         "id": "soft",
+         "label": "\"I won't go soft.\"",
+         "tone": "brave",
+         "end": "soft",
+         "var": {
+          "bet": "soft"
+         },
+         "told": "wont-go-soft"
+        },
+        {
+         "id": "out",
+         "label": "\"Leave me out of it.\"",
+         "tone": "cold",
+         "end": "out",
+         "var": {
+          "bet": "out"
+         },
+         "told": "leave-me-out"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "on": [
+       {
+        "text": "He grins. \"I'll ring you at five past five. He'll be in the bath.\"",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "soft": [
+       {
+        "text": "\"That's what I told him.\" He writes something on a napkin and folds it into his wallet.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3,
+          "respect": 3
+         }
+        ]
+       }
+      ],
+      "out": [
+       {
+        "text": "\"Fair enough. It's not your fight.\" It is, a bit. You've played for both.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "stayed-out-of-the-call",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "magpie",
+      "pick": "memory",
+      "tags": [
+       "walked-the-hill-with-me",
+       "walked-it-alone",
+       "rang-me-first",
+       "gave-me-a-new-story",
+       "made-the-miss-a-story",
+       "sat-through-1974-again"
+      ],
+      "optional": true
+     }
+    ]
+   },
+   "hint": "Derby week, and the old keeper wants a word"
+  },
+  {
+   "id": "pc-2-derby",
+   "title": "Five past five",
+   "stage": "phone",
+   "n": 2,
+   "after": {
+    "beat": "pc-1-bet",
+    "weeks": [
+     0,
+     40
+    ]
+   },
+   "event": {
+    "id": "arc-pc-2-derby",
+    "title": "Five past five",
+    "category": "legend",
+    "place": "stadium:dressing-room",
+    "size": "big",
+    "rarity": "common",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "after-match"
+     ],
+     "requires": [
+      "derby"
+     ]
+    },
+    "setup": [
+     "After the derby. Five past five. Your phone goes on the bench. {legend.short}, on speaker, and behind him another old voice from up the road, already talking.",
+     "{if told(put-me-on)}\"You said put you on,\" {legend.short} shouts. \"You're on.\"{/if}",
+     "{if told(wont-go-soft)}\"You said you wouldn't go soft. Tell him.\"{/if}",
+     "{if told(leave-me-out)}\"I know, leave you out of it. He wants you anyway.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "take",
+      "label": "Take the phone.",
+      "tone": "brave",
+      "outcomes": [
+       {
+        "if": "lastWon",
+        "text": "\"Soft? Soft?\" You do two minutes. The other old man laughs till he coughs and says it's the best derby call in forty years. Neither of them says who's buying.",
+        "effects": {
+         "fans": 5,
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         },
+         {
+          "slot": "magpie",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "won"
+         }
+        }
+       },
+       {
+        "if": "lastLost",
+        "text": "\"Well?\" says the voice from up the road. You take it on the chin. He's kinder than you'd expect. \"He didn't go soft,\" he starts, and {legend.short} talks over him.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         },
+         {
+          "slot": "magpie",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "lost"
+         }
+        }
+       },
+       {
+        "text": "A draw. They argue for ten minutes about who has to buy dinner after a draw. You put the phone in your bag still on and go for a shower.",
+        "effects": {
+         "fans": 2,
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         },
+         {
+          "slot": "magpie",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "bet": "draw"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Let it ring. You need a shower.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "It rings out. He tries twice more. Later he texts: \"He says you're soft.\"",
+        "effects": {
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "promiseBroken": [
+         "p-call"
+        ]
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "magpie",
+      "pick": "memory",
+      "tags": [
+       "walked-the-hill-with-me",
+       "walked-it-alone",
+       "rang-me-first",
+       "gave-me-a-new-story",
+       "made-the-miss-a-story",
+       "sat-through-1974-again"
+      ],
+      "optional": true
+     }
+    ]
+   },
+   "hint": "After the derby, your phone goes"
+  },
+  {
+   "id": "pc-3-quiet",
+   "title": "The call that didn't come",
+   "stage": "phone",
+   "n": 3,
+   "after": {
+    "beat": "pc-1-bet",
+    "seasons": [
+     1,
+     2
+    ]
+   },
+   "event": {
+    "id": "arc-pc-3-quiet",
+    "title": "The call that didn't come",
+    "category": "legend",
+    "place": "home:sofa",
+    "size": "big",
+    "rarity": "callback",
+    "template": "phone-call",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. A derby night. {legend.short} rings you at nine. \"He's not rung. Forty-one years. He's not rung and he's not picking up.\"",
+     "{if mem(legend,'got-on-the-call')}\"You've got his number. You were on the call.\"{/if}{if !mem(legend,'got-on-the-call')}\"I didn't know who else to ring.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "drive",
+      "label": "\"Get your coat. I'll drive you up.\"",
+      "tone": "brave",
+      "cost": {
+       "weekAction": 1
+      },
+      "outcomes": [
+       {
+        "text": "Forty minutes up the coast road. A terrace house, a light on. The old nine opens the door in his slippers. His phone's dead in a drawer. They stand on the step for an hour and then go for the dinner.",
+        "effects": {
+         "fans": 8,
+         "reputation": 5
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 12,
+          "respect": 6
+         },
+         {
+          "slot": "magpie",
+          "bond": 10
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "drove-me-up-the-road",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-doorstep"
+        },
+        "book": {
+         "tag": "wear-tyne-call",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           1,
+           2
+          ],
+          "who": "legend",
+          "line": "\"Dinner was terrible. He paid. Best night in forty years. {legend.signoff}\""
+         }
+        },
+        "unlock": "legends-lounge",
+        "cutscene": "cs-doorstep"
+       }
+      ]
+     },
+     {
+      "id": "ring",
+      "label": "Ring around till you find him.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "His daughter answers on the third number. He's fine: he dropped his phone in the bath. You drive round to {legend.short}'s and hand him yours, and she puts her dad on.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8
+         },
+         {
+          "slot": "magpie",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "found-him-for-me",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-call"
+        },
+        "book": "wear-tyne-call",
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "\"He'll ring tomorrow. Get some sleep.\"",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "He doesn't ring tomorrow. He rings the day after, and they argue about the delay instead. But the next derby, nobody rings anybody.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "said-leave-it",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "no-call"
+        },
+        "book": {
+         "tag": "derby-call-stopped",
+         "strength": 2,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Watched the derby. Phone's on the table, face up, same as always. No need to ring. {legend.signoff}\""
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     },
+     {
+      "slot": "magpie",
+      "pick": "memory",
+      "tags": [
+       "walked-the-hill-with-me",
+       "walked-it-alone",
+       "rang-me-first",
+       "gave-me-a-new-story",
+       "made-the-miss-a-story",
+       "sat-through-1974-again"
+      ],
+      "optional": true
+     }
+    ]
+   },
+   "hint": "A season on, a derby night goes quiet"
+  }
+ ]
+}

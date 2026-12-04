@@ -31,6 +31,7 @@ import { TONE_LOOK } from "@/lib/star/life/decision";
 import LifeFace from "./LifeFace";
 import { ChangeList } from "./EventCard";
 import { StoryBar } from "./Telltale";
+import { RememberToast } from "./DecisionParts";
 import "./life.css";
 import "./decision.css";
 
@@ -89,10 +90,16 @@ export function AfterCards({ extras }: { extras: ArcExtras }) {
           <div><div className="k" style={{ color: "#f5c542" }}><span>You got · {extras.got.what}</span></div><div className="s" style={{ color: "#fff", fontSize: 13 }}>{extras.got.text}</div></div>
         </div>
       )}
+      {extras.unlocked?.map((u) => (
+        <div key={u.name} className="dd-card2 gold" style={{ display: "flex", gap: 12, alignItems: "center" }} data-unlocked>
+          <div style={{ fontSize: 32 }}>🔓</div>
+          <div><div className="k" style={{ color: "#f5c542" }}><span>Unlocked · {u.name}</span></div><div className="s" style={{ color: "#fff", fontSize: 13 }}>{u.line}</div></div>
+        </div>
+      ))}
       {extras.ended && (
         <div className="dd-card2" data-ended><div className="k" style={{ color: "rgba(255,255,255,.7)" }}><span>The story ends</span></div><div className="h">{extras.ended.title}</div><div className="s">{extras.ended.text}</div></div>
       )}
-      {!extras.ended && (extras.got ? <div className="dd-card2" data-next><div className="k" style={{ color: "rgba(255,255,255,.7)" }}><span>Next</span></div><div className="s">{extras.next}</div></div> : <NextDots dots={extras.dots} next={extras.next} />)}
+      {!extras.ended && (extras.got || extras.unlocked?.length ? <div className="dd-card2" data-next><div className="k" style={{ color: "rgba(255,255,255,.7)" }}><span>Next</span></div><div className="s">{extras.next}</div></div> : <NextDots dots={extras.dots} next={extras.next} />)}
     </div>
   );
 }
@@ -118,9 +125,11 @@ function EmptyChairPost({ career }: { career: CareerState }) {
   );
 }
 
-export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onContinue, post }: {
+export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onContinue, post, world }: {
   career: CareerState; b: BeatLive; live: LiveEvent; picked?: { choiceId: string; result: ChoiceResult } | null; extras?: ArcExtras | null;
   onChoose: (id: string) => void; onContinue: () => void;
+  /** Job H: the 3D place you are in when this reaches you (your house, your car…), behind the card. */
+  world?: ReactNode;
   /** Den's night ended without you: the club's post with the empty chair, in place of the scene. */
   post?: "empty-chair";
 }) {
@@ -131,7 +140,8 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
   const narr0 = live.lines.filter((_, i) => !look.note || i !== look.note.line);
   const ctx = arcCtx(career, b.arc, b);
   const sign = look.note?.sign ? fillLine(look.note.sign, career, b.cast, ctx) : "";
-  const bg = b.event.place.startsWith("stadium") ? (personInfo(career, b.cast.kitman ?? "")?.pool?.stills?.stadium ?? "/star/life/kitman/bg-stadium-night.webp") : null;
+  // His own still at the stadium (a toon render of him there); no empty stand-in picture (job H: full 3D, no flat scenes).
+  const bg = b.event.place.startsWith("stadium") ? (personInfo(career, b.cast.kitman ?? "")?.pool?.stills?.stadium ?? null) : null;
   // The paper holds only what is written on it; the words around the quote stay in the scene.
   const qa = noteLine ? noteLine.indexOf('"') : -1, qb = noteLine ? noteLine.lastIndexOf('"') : -1;
   const quoted = noteLine && qa >= 0 && qb > qa ? noteLine.slice(qa + 1, qb) : noteLine ?? "";
@@ -140,8 +150,9 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
   const letter = words.length > 60;
   return (
     <div className="dd" data-story-card={b.beat} style={{ background: bg ? `linear-gradient(180deg, rgba(5,9,18,.35), rgba(5,9,18,.92) 70%), url(${bg}) center top / cover` : "linear-gradient(180deg,#101a2c,#05070d)", minHeight: "100%", position: "relative" }}>
+      {world && <div style={{ position: "absolute", inset: 0, overflow: "hidden" }} data-card-world>{world}<div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(5,9,18,0) 25%, rgba(5,9,18,.82) 62%)" }} /></div>}
       <StoryBar story={{ title: strip.title, beat: strip.beat, when: look.chip ?? b.when }} />
-      <div style={{ padding: "84px 16px 22px", display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ padding: world ? "300px 16px 22px" : "84px 16px 22px", display: "flex", flexDirection: "column", gap: 12, position: "relative" }}>
         {look.art && (
           <div style={{ textAlign: "center", position: "relative", height: look.big ? 120 : 80 }}>
             <div style={{ fontSize: look.big ? 46 : 54 }}>{look.art}</div>
@@ -157,6 +168,7 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
             {look.note?.foot && <div className="ft">{look.note.foot}</div>}
           </div>
         )}
+        {!picked && !!live.payoffs?.length && <RememberToast inline key={`pay-${live.id}`} payoffs={live.payoffs} />}
         {!picked && live.choices.map((c) => {
           const tl = TONE_LOOK[c.choice.tone ?? "calm"];
           return (
@@ -167,9 +179,7 @@ export function StoryCardScreen({ career, b, live, picked, extras, onChoose, onC
         })}
         {picked && (
           <>
-            {picked.result.remembered.length > 0 && (() => { const r = picked.result.remembered.find((x) => x.slot !== "squad" && x.slot !== "you") ?? picked.result.remembered[0]; return (
-              <div className="dd-card2" data-remember style={{ borderLeft: "4px solid #f5c542" }}><div className="h" style={{ marginTop: 0 }}>↻ <span style={{ color: "#f5c542" }}>{r.who || "People"}</span> will remember that.</div><div className="s">{r.tag.replace(/-/g, " ").replace(/^./, (m) => m.toUpperCase())}.</div></div>
-            ); })()}
+            <RememberToast inline remembered={picked.result.remembered} payoffs={picked.result.payoffs} />
             <div className="dd-glass" style={{ padding: "12px 14px", fontSize: 15, fontWeight: 700, lineHeight: 1.4 }} data-result>{picked.result.text}</div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}><ChangeList changes={picked.result.changes.filter((x) => x.kind !== "memory")} /></div>
             {extras && <AfterCards extras={extras} />}
@@ -224,6 +234,7 @@ export function InviteScreen({ career, b, onAnswer }: { career: CareerState; b: 
 
 const NOTE_LOOK: Record<ArcNotice["kind"], [string, string, string]> = {
   kept: ["🤝", "gold", "#f5c542"], broken: ["✕", "red", "#ff8a80"], remind: ["💬", "", "#9fb3c8"], ignored: ["↻", "", "#9fb3c8"], objective: ["◎", "teal", "#5eead4"],
+  echo: ["💬", "", "#9fb3c8"],
 };
 
 export function NoticeScreen({ career, notices, onContinue }: { career: CareerState; notices: ArcNotice[]; onContinue: () => void }) {
@@ -234,7 +245,7 @@ export function NoticeScreen({ career, notices, onContinue }: { career: CareerSt
         const arc = arcById(n.arc);
         return (
           <div key={i} className={`dd-card2 ${cls}`} data-notice={n.kind}>
-            <div className="k" style={{ color: col }}><span>{icon} {n.kind === "remind" ? `A text from ${n.who ?? "him"}` : n.title}</span><span style={{ color: "rgba(255,255,255,.5)" }}>{arc?.title}</span></div>
+            <div className="k" style={{ color: col }}><span>{icon} {n.kind === "remind" || n.kind === "echo" ? `A text from ${n.who ?? "him"}` : n.title}</span><span style={{ color: "rgba(255,255,255,.5)" }}>{arc?.title}</span></div>
             {n.kind === "remind" && <div className="s" style={{ marginTop: 6 }}>About: {n.title}</div>}
             <div className="h" style={{ fontWeight: 700 }}>{n.text}</div>
             {n.changes && n.changes.length > 0 && <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}><ChangeList changes={n.changes} /></div>}

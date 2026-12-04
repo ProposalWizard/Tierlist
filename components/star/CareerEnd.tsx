@@ -26,6 +26,7 @@ import ClubBadge from "./ClubBadge";
 import { ScreenShell, FlatPanel, CountUp, RiseIn, BottomBar, BarButton, clubTheme, rgba } from "./ui";
 import { Rays } from "./ui/Screen";
 import { useLeoUpdate } from "@/lib/star/leoUpdate";
+import { CareerPathButton } from "./life/CareerPathTree";
 
 const GOLD = "#fbbf24";
 const short = (club: string) => CLUB_SHORT_NAMES[club] ?? club.replace(/\s+(FC|AFC)$/i, "");
@@ -201,6 +202,8 @@ export function FinalWhistle({ career, onRetire }: { career: CareerState; onReti
             </div>
           </RiseIn>
         )}
+        {/* Job W (rule 6): your career's story path, only at the very end (stories are off in real careers for now). */}
+        <RiseIn index={6}><CareerPathButton career={career} /></RiseIn>
       </div>
     </ScreenShell>
   );

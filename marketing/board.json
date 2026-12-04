@@ -290,7 +290,7 @@
  {
   "id": "v12-replace-van-dijk-file",
   "title": "v12 · Replace Van Dijk, new look (scout's file)",
-  "stage": "final-check",
+  "stage": "check",
   "owner": "Claude",
   "updated": "2026-11-14T14:45:00Z",
   "postOn": null,
@@ -307,7 +307,7 @@
  {
   "id": "v13-replace-van-dijk-short",
   "title": "v13 · Replace Van Dijk, short cut (53 s, scout's file)",
-  "stage": "final-check",
+  "stage": "check",
   "owner": "Claude",
   "updated": "2026-11-14T15:30:00Z",
   "postOn": null,
@@ -324,7 +324,7 @@
  {
   "id": "v14-replace-alisson",
   "title": "v14 · How do Liverpool replace Alisson? (scout's file, short)",
-  "stage": "final-check",
+  "stage": "check",
   "owner": "Claude",
   "updated": "2026-11-15T21:30:00Z",
   "postOn": null,
@@ -342,7 +342,7 @@
  {
   "id": "v15-next-club-vinicius",
   "title": "v15 · Where should Vinícius go? (new series: next club)",
-  "stage": "final-check",
+  "stage": "check",
   "owner": "Claude",
   "updated": "2026-11-15T22:30:00Z",
   "postOn": null,
@@ -360,7 +360,7 @@
  {
   "id": "v16-next-club-vinicius-sim",
   "title": "v16 · Where should Vinícius go? (season sim + game highlights)",
-  "stage": "final-check",
+  "stage": "check",
   "owner": "Claude",
   "updated": "2026-11-16T21:00:00Z",
   "postOn": null,
@@ -377,7 +377,7 @@
  {
   "id": "ex15-hardest-records",
   "title": "ex15 · Four records that might never be beaten (moving pictures)",
-  "stage": "final-check",
+  "stage": "check",
   "owner": "Claude",
   "updated": "2026-11-24T06:00:00Z",
   "postOn": null,
@@ -391,6 +391,59 @@
    "2026-11-24 Built: 12 Higgsfield pictures, 7 Kling 3.0 clips, Hugo voice. Engine: picture steps can play a clip (motion) and blur. Waiting for Mikey's look.",
    "2026-11-24 v3 after Mikey's notes: real Guardiola (bald, head in hands), each goal drawn as it was scored, game-style scoreboard, no flat screens, four-quarter ending, voice no longer reads what the screen shows. 28 pictures, 18 clips in total.",
    "2026-11-24 New opening (Mikey): the blurred hook is gone; starts on the four quarters with '4 records that might never be broken' and 'Which is the hardest?' on screen."
+  ]
+ },
+ {
+  "id": "v17-messi-v-premier-league",
+  "title": "v17 · Messi at Barça v the whole Premier League",
+  "stage": "check",
+  "owner": "Claude",
+  "updated": "2026-12-01T18:10:00Z",
+  "postOn": null,
+  "line": "General football short: Messi won 6 Ballon d'Ors at Barcelona, Premier League clubs have won 3 ever; Kane had to leave to win 2026. Light Knowitball end card.",
+  "script": "docs/marketing/videos/v17-messi-v-premier-league/script.md",
+  "cover": "docs/marketing/videos/v17-messi-v-premier-league/cover.png",
+  "video": "docs/marketing/videos/v17-messi-v-premier-league/knowitball-v17-messi-v-premier-league.mp4",
+  "seconds": 33.7,
+  "links": [],
+  "log": [
+   "2026-12-01 Started (Harry: 'a general viral football vid', quick). Facts from data/ballondor (ballondor.com) + Kane 2026 sources.",
+   "2026-12-01 Made: own canvas engine (drawn, no photos/badges), voice E (Chatterbox + humanise; Hugo key not set here), 33.7 s, -15 LUFS. Comment-bait bar + Discord end card (Harry's engagement rule). Contact sheet checked.",
+   "2026-12-01 → Final check: waiting for Harry's look. Caption + pinned comment in script.md."
+  ]
+ },
+ {
+  "id": "v17b-messi-v-premier-league",
+  "title": "v17b · Messi at Barça v the whole Premier League (remake)",
+  "stage": "check",
+  "owner": "Claude",
+  "updated": "2026-12-01T18:50:00Z",
+  "postOn": null,
+  "line": "Remake of v17 after Harry's notes: satellite zoom into Camp Nou hook (\"One player at this stadium won more Ballon d'Ors than the entire Premier League\"), real photos, badges and maps in one halftone cut-out style, word-by-word captions, game music bed, quiz bait + Discord end card.",
+  "script": "docs/marketing/videos/v17b-messi-v-premier-league/script.md",
+  "cover": "docs/marketing/videos/v17b-messi-v-premier-league/cover.png",
+  "video": "docs/marketing/videos/v17b-messi-v-premier-league/knowitball-v17b-messi-v-premier-league.mp4",
+  "seconds": 26.4,
+  "links": [],
+  "log": [
+   "2026-12-01 Remade from v17 (Harry: better hook, real images in one style, captions, audio, edits). Style guide: docs/marketing/knowitball-editing-style.md. Voice E; 0 Higgsfield credits."
+  ]
+ },
+ {
+  "id": "v18-what-should-we-add",
+  "title": "v18 · What should we add next?",
+  "stage": "making",
+  "owner": "Claude",
+  "updated": "2026-12-01T17:55:00Z",
+  "postOn": null,
+  "line": "Native one-caption trailer: ~20 s of real match play (build-up, chance, goal, celebration) under 'What should we add next?', then the end card. Comment bait.",
+  "script": null,
+  "cover": null,
+  "video": null,
+  "seconds": null,
+  "links": [],
+  "log": [
+   "2026-12-01 Started (Harry: trailer, native 'what can we do for this game'). Format from the 5.0M-view 'comment your ideas' indie-dev TikTok (one caption, one take). Recording fresh gameplay."
   ]
  }
 ]

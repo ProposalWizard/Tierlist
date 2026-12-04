@@ -55,6 +55,24 @@ export interface DirectorOptions {
   def?: StyleDef;
   /** Settings → Look → "Cut-scene camera": New runs the film pass (cinema.ts) over the script; Old plays it as written. Default: the phone's setting. */
   camera?: CutsceneCameraLook;
+  /**
+   * Its own WebGL renderer, not the one every place shares (three3d/perf.ts acquireRenderer): the transition
+   * clips play OVER a place that is loading, and that place takes the shared one. Dropped on dispose.
+   */
+  ownRenderer?: boolean;
+  /**
+   * Play by the wall clock: a frame the page held up (a place building under the clip) moves the clip on by the
+   * time that passed (up to 0.25 s), so the clip keeps its length. Off: a slow frame slows the clip (≤ 0.05 s a frame).
+   */
+  wallClock?: boolean;
+  /** You, dressed by the places' own wearer (home3d/wear.ts WearInput, less outline/shadow): the transition clips. */
+  youWear?: unknown;
+  /**
+   * A CUT-OUT (the main menu's player, lib/star/menu/menuPlayerRender.ts; 28 Nov 2026): draw only these cast
+   * members and props on a clear background, on its own see-through renderer, with the low tier's direct draw
+   * (no post pass). The set, the sky and everyone else are still built (the light is theirs) but not drawn.
+   */
+  cutout?: { keep: string[] };
 }
 
 export interface Director {
@@ -106,6 +124,8 @@ interface Cast { id: string; role: string; body: string; actor: CutsceneActor; c
 
 // (sit_idle, sit_down and stand_up are the motion-capture sits the "sit" stand-ins ask for first: missing here,
 // a seated man was pulled down to put his hanging feet on the floor, into the seat, knees up: "scrunched")
+/** The small flickers of a face at rest (director step 4): mostly mild, now and then nothing at all. */
+const MICRO_FACES: (import("./types").Expression | null)[] = ["smile", "focused", null, "determined", "smirk", "smile", null, "proud", "tense"];
 /** The face a scene's feeling gives anyone with no expression of his own set. */
 const MOOD_FACE: Partial<Record<string, import("./types").Expression>> = {
   joy: "smile", pride: "proud", relief: "smile", defiance: "determined", anger: "angry", sadness: "sad", shock: "shocked",
@@ -128,6 +148,21 @@ export const GROUND = { knee: 0.055, toe: 0.018 } as const;
 export const CUT_LIGHT = { key: 0.82, fill: 1.3, rim: 0.6, flatten: 0.04, exposure: 0.93, poster: 0.75, lift: 0.025 } as const;
 const IN_PLACE = new Set(["sitdown", "sitidle", "boss-sit", "slump_walk", "jog", "sprint", "dribble_run", "celebrate_safe"]);
 
+let directorSeq = 0;
+/** A renderer of its own (DirectorOptions.ownRenderer): the same settings as the shared one, dropped with the scene. */
+function ownRenderer(T: any, container: HTMLElement, prof: { antialias: boolean; maxPixelRatio: number }, alpha = false) {
+  const r = new T.WebGLRenderer({ antialias: prof.antialias, powerPreference: alpha ? "low-power" : "high-performance", alpha });
+  r.outputColorSpace = T.SRGBColorSpace;
+  r.setPixelRatio(Math.min(prof.maxPixelRatio, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1));
+  const c = r.domElement;
+  c.style.display = "block"; c.style.width = "100%"; c.style.height = "100%"; c.style.touchAction = "none";
+  container.appendChild(c);
+  return {
+    renderer: r,
+    release: () => { r.setAnimationLoop(null); r.dispose(); r.forceContextLoss?.(); c.remove(); },
+  };
+}
+
 export async function createDirector(container: HTMLElement, written: CutsceneScript, o: DirectorOptions = {}): Promise<Director> {
   const newCam = (o.camera ?? cutsceneCameraLook()) === "new";
   const script: CutsceneScript = newCam ? filmPass(written) : written;
@@ -141,7 +176,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const C: Compiled = compileScript(script, career, script.source?.event);
   const club = career?.club ?? DEFAULT_CLUB;
 
-  const { renderer, release } = acquireRenderer(T, container, prof);
+  const { renderer, release } = o.ownRenderer || o.cutout ? ownRenderer(T, container, prof, !!o.cutout) : acquireRenderer(T, container, prof);
   const scene = new T.Scene();
   const root = new T.Group();
   scene.add(root);
@@ -174,7 +209,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   let mood = MOODS[script.set.mood];
 
   // ── the set ──
-  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night") });
+  let set: BuiltSet = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: script.set.mood.includes("night"), options: script.set.options });
   root.add(set.group);
   /**
    * THE CAMERA-CLEAR RULE'S VIEW OF THE SET (20 Nov 2026: the signing's handshake insert sat inside the
@@ -209,6 +244,8 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   const cast = new Map<string, Cast>();
   // everyone but you is cast from the people presets (casting.ts castAll): same id, same look
   const looks = castAll(C.cast, career);
+  // you as the place draws you (the transition clips): the places' own wearer, given by the screen
+  if (o.youWear && looks.has("you")) looks.get("you")!.wear = o.youWear;
   await Promise.all(C.cast.map(async (m) => {
     const look = looks.get(m.id)!;
     const actor = await people.create({ id: m.id, role: m.role, look, outline: prof.outlines ? 0.006 : 0, castShadow: prof.shadows });
@@ -255,12 +292,16 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if (!h) { h = heldPropOf(T, props.get(id)!); heldOf.set(id, h); }
     return h;
   };
+  // a prop built from a file (your car) shares its load under this scene's key (carProp.ts)
+  const propKey = `d${++directorSeq}`;
+  const propEnv = { loader, key: propKey, low: tier === "low" };
   const buildProps = () => {
     for (const p of Array.from(props.values())) { root.remove(p.group); p.dispose(); }
     props.clear(); heldOf.clear();
-    for (const s of script.props ?? []) { const p = buildProp(T, kit, s, txt, sig); props.set(s.id, p); root.add(p.group); }
+    for (const s of script.props ?? []) { const p = buildProp(T, kit, s, txt, sig, propEnv); props.set(s.id, p); root.add(p.group); }
   };
   buildProps();
+  await Promise.all([...Array.from(props.values()).map((p) => p.ready?.catch((e) => console.error("cut-scene prop failed", e))), set.ready?.catch(() => {})]);
 
   const fx = createFx(T, root, tier, script.seed ?? 1);
   const spot = new T.SpotLight("#fff1dc", 0, 18, 0.3, 0.6, 1.2); root.add(spot, spot.target);
@@ -312,6 +353,25 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   };
 
   const tracksOf = <K extends string>(id: string, type: K) => (C.byActor.get(id) ?? []).filter((x) => x.type === type) as any[];
+  /**
+   * HIS HABIT WHILE HE WALKS (Harry: "no variations… no life in their faces, everyone static"; people/life.ts
+   * Habit): on a walk of 2.5 s or more, once, at his own moment, for up to 2.2 s: a glance at the man beside him, a
+   * look up at the stands, a clap, a pull at his sleeve, a wave. Never "you", never over anything the script asks of
+   * him (a pose, a reach, a look of his own), so a story's beats are untouched. From t and his id alone.
+   */
+  const habitAt = (id: string, t: number): { habit: string; w: number; local: number } | null => {
+    if (id === script.cast.find((m) => m.role === "you")?.id || id === "you") return null;
+    const own = ownMotion(id);
+    if (own.habit === "none") return null;
+    const mv = (tracksOf(id, "move") as { at: number; dur: number; gait?: string }[]).find((m) => t >= m.at && t <= m.at + m.dur && m.dur >= 2.5 && m.gait !== "none");
+    if (!mv) return null;
+    const at = mv.at + own.habitAt * mv.dur, len = Math.min(2.2, mv.dur * 0.4);
+    const w = trackWeight({ at, dur: len, blendIn: 0.35, blendOut: 0.4 }, t);
+    if (w <= 0) return null;
+    const busy = (k: string) => (tracksOf(id, k) as { at: number; dur?: number; blendIn?: number; blendOut?: number }[]).some((x) => trackWeight(x, t, 0.3, 0.35) > 0.05);
+    if (busy("pose") || busy("reach") || busy("look")) return null;
+    return { habit: own.habit, w, local: t - at };
+  };
 
   /** Hold the tool's grip point (not the wrist) on `want` (hold.ts). */
   const toolTo = (a: CutsceneActor, hand: "L" | "R", grip: any, want: any, along: any, palm: any, pole: any, w: number) => gripTo(T, a, hand, grip, want, along, palm, pole, w);
@@ -329,7 +389,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     for (const c of Array.from(cast.values())) {
       const a = c.actor;
       a.beginFrame();
-      const cs = clipsAt(C, c.id, t, (n) => c.clipSet.has(n), (n) => a.clipDuration(n), c.role, c.body);
+      const cs = clipsAt(C, c.id, t, (n) => c.clipSet.has(n), (n) => a.clipDuration(n), c.role, c.body, (n) => a.groundSpeed?.(n));
       a.poseClips(cs.entries);
       const r = rootAt(C, c.id, t);
       a.setRoot(r.pos, r.yaw);
@@ -372,6 +432,16 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         }
       }
       liveArms(a, ctx, own.arms);
+      // his habit, the hands' part (a clap, a wave, a pull at the sleeve)
+      const hab = habitAt(c.id, t);
+      if (hab?.habit === "clap") applyPose(a, "applaud", hab.w * 0.85, { ...ctx, local: hab.local });
+      else if (hab?.habit === "wave") applyPose(a, "salute-crowd", hab.w * 0.9, { ...ctx, local: hab.local });
+      else if (hab?.habit === "sleeve") {
+        a.root.updateMatrixWorld(true);
+        const hl = a.point("hand.L"), sl = a.point("shoulder.L");
+        a.reach("R", hl.clone().add(sl.clone().sub(hl).normalize().multiplyScalar(0.07)), null, null, hab.w * 0.85);
+        a.hand("R", "pinch", hab.w);
+      }
       for (const pt of tracksOf(c.id, "pose") as PoseTrack[]) {
         const amt = pt.amount ?? 1;
         const w = trackWeight(pt, t, 0.3, 0.35) * amt;
@@ -445,6 +515,23 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
         }
       }
       if (moodFace && !(tracksOf(c.id, "face") as FaceTrack[]).some((ft) => t >= ft.at && t <= ft.at + (ft.dur ?? 999))) a.setExpression(moodFace, 0.55);
+      // his habit, the eyes' part: a look up at the stands, a glance at the nearest man
+      const hab = habitAt(c.id, t);
+      if (hab?.habit === "look-up") { const hd = a.point("head"), yw = rootAt(C, c.id, t).yaw + own.head * 3; a.lookAt(new T.Vector3(hd.x + Math.sin(yw) * 4, hd.y + 3.2, hd.z + Math.cos(yw) * 4), hab.w * 0.8); }
+      else if (hab?.habit === "glance") {
+        const me = a.point("head");
+        let best: CutsceneActor | null = null, bd = 9;
+        for (const o of Array.from(cast.values())) { if (o.id === c.id) continue; const d = o.actor.point("head").distanceTo(me); if (d < bd) { bd = d; best = o.actor; } }
+        if (best) a.lookAt(best.point("eyes"), hab.w * 0.75);
+      }
+      // SMALL CHANGES IN HIS FACE (Harry: "no life in their faces"): with no face of his own set, every few seconds
+      // (his own rhythm) a flicker of something, a third strength, then back: a half smile, a focus, a set jaw
+      if (!(tracksOf(c.id, "face") as FaceTrack[]).some((ft) => t >= ft.at && t <= ft.at + (ft.dur ?? 999))) {
+        const per = 4.2 + 2.6 * own.rate, u = t / per + own.phase * 3.1, slot = Math.floor(u), f = u - slot;
+        const pickF = MICRO_FACES[(slot * 7 + Math.floor(own.phase * 97)) % MICRO_FACES.length];
+        const bump = Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (f - 0.35) / 0.4))));
+        if (pickF && bump > 0) a.setExpression(pickF, 0.35 * bump);
+      }
       for (const lt of tracksOf(c.id, "look") as LookTrack[]) {
         const w = trackWeight(lt, t, 0.35, 0.35) * (lt.amount ?? 1);
         if (w > 0) a.lookAt(targetPoint(lt.target, t), w);
@@ -1102,7 +1189,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     kit.apply(def);
     keyBase.clear(); keyCol.clear(); baseSun = null;
     root.remove(set.group); set.dispose();
-    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night") });
+    set = buildSet(T, kit, tier, script.set.location, { shirt: club.shirt, trim: club.trim, club: club.name, lamps: mood.lamps, seed: script.seed ?? 1, night: (edit?.mood ?? script.set.mood).includes("night"), options: script.set.options });
     measureSolids();
     root.add(set.group);
     buildProps();
@@ -1135,6 +1222,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
     if (cs) { const an = anchors.get(cs.cur); if (an) { focus.x = an.a.pos[0]; focus.z = an.a.pos[2]; } }
     kit.update(1 / 30, camera, focus);
     set.update(tt, 1 / 30);
+    if (o.cutout) { drawCutout(o.cutout.keep); return; }
     kit.render(scene, camera);
     if (barTop.visible || fadeQ.visible) {
       const ac = renderer.autoClear; renderer.autoClear = false;
@@ -1142,9 +1230,25 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       renderer.autoClear = ac;
     }
   };
+  /** DirectorOptions.cutout: only the kept people and props, on a clear background (the low tier's direct draw). */
+  const drawCutout = (keep: string[]) => {
+    const kept = new Set<any>();
+    for (const id of keep) (cast.get(id)?.actor.root ?? props.get(id)?.group)?.traverse((x: any) => kept.add(x));
+    const hidden: any[] = [];
+    scene.traverse((x: any) => { if ((x.isMesh || x.isPoints || x.isLine || x.isSprite) && x.visible && !kept.has(x)) { x.visible = false; hidden.push(x); } });
+    const fog = scene.fog, bg = scene.background;
+    scene.fog = null; scene.background = null;
+    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = def.post.exposure;
+    renderer.setRenderTarget(null);
+    renderer.render(scene, camera);
+    scene.fog = fog; scene.background = bg;
+    for (const x of hidden) x.visible = true;
+  };
   const frame = () => {
     const now = performance.now();
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(o.wallClock ? 0.25 : 0.05, (now - last) / 1000);
     last = now;
     if (held === null) {
       t = Math.min(duration, t + dt);
@@ -1193,6 +1297,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
       blobGeo.dispose(); blobMat.dispose(); blobTex.dispose();
       for (const p of Array.from(props.values())) p.dispose();
       set.dispose(); kit.dispose();
+      if (propKey) void import("./carProp").then((m) => m.dropCarParts(propKey));
       release(root);
       const w = window as any;
       if (w.__frameStep?.owner === api) delete w.__frameStep;
@@ -1203,7 +1308,7 @@ export async function createDirector(container: HTMLElement, written: CutsceneSc
   (window as any).__cutscene = api;
   let dbgGrid: any = null;
   (window as any).__cutsceneDebug = {
-    camera, cast, props, rootAt: (id: string, t: number) => rootAt(C, id, t), pose: (s: number) => poseActors(clamp(s, 0, duration)),
+    camera, cast, props, T, renderer, rootAt: (id: string, t: number) => rootAt(C, id, t), pose: (s: number) => poseActors(clamp(s, 0, duration)),
     // a still from any camera at second s (the bench's close-ups: front / side / back of one actor); the script's own camera is not changed
     shoot(s: number, pos: Vec3, look: Vec3, fov = 30, hide: string[] = []) {
       renderer.setAnimationLoop(null); held = clamp(s, 0, duration);

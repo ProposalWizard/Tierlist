@@ -4,7 +4,9 @@
  *
  *  - A story lives in `career.life.arcs[id]` (ArcRun): its cast, a few values
  *    (your best, the path you took), its clocks, the weeks each beat played
- *    and the beats an ending scheduled. About 0.5 KB.
+ *    and the beats an ending scheduled. About 0.5 KB. Once it is over it is
+ *    packed into one short word in `life.fin` (arcPack.ts, ~12 bytes); read
+ *    every story, open or packed, with `arcsOf`.
  *  - `arcMoment` is called at each moment (after a match, arriving at
  *    training, season end …). It expires a "today only" offer (its
  *    ifIgnored ending plays), breaks promises past their date, sends a
@@ -16,6 +18,7 @@
  *  - `questLog` and `bubblesFor` are what the phone and the round menu show:
  *    what is open, what is promised, what comes next (the Zelda lesson).
  */
+import { gateOf, ringsFirst } from "./shapes";
 import type { CareerState } from "../types";
 import type { ArcBeat, ArcEvent, ArcNotice, ArcOutcome, ArcRun, ArcVar, LifeArc, LifeChoice, LifeEvent, LifeMoment, LifeState, ObjectiveRun, TalkReply } from "./types";
 import { PEOPLE_CAP } from "./types";
@@ -24,9 +27,19 @@ import { allHold, holds, type CondCtx, type V2Ctx } from "./cond";
 import { ctxFor, factsOf, type FactOverride } from "./facts";
 import { castEvent, cloneLife, lifeOf, type LiveEvent } from "./director";
 import { chooseOption, pickOutcome, type ChoiceResult, type LifeChange } from "./resolve";
-import { lifeWeek, personInfo, remember, roleOf, tidy } from "./people";
+import { clubOfId, lifeWeek, meet, personInfo, remember, roleOf, tidy } from "./people";
 import { fillLine } from "./text";
 import { breakPromise, keepPromise, makePromise, openPromises, promiseDef } from "./promises";
+import { allRuns, arcCode, isPacked, packDone, runIn, unpackRun } from "./arcPack";
+import { ITEM_WORDS, UNLOCK_BY_ID, grantUnlocks, unlockParts, clubSlug } from "./unlocks";
+import { stampKeys, turnKey } from "./keyItems";
+import { addEcho, bookWrite, tagOfCode } from "./scrapbook";
+import { noteMilestones } from "./milestones";
+import { withSnub } from "./snubs";
+// Job W (rules 2, 4, 7): what you told a story, the spine lane and record, anchor flavours.
+import { codeOfArc, toldWrite } from "./told";
+import { pinPeople as pinSpine, spineDue, spineStart, spineWrite } from "./spine";
+import { logMarks, memHits, toPayoffs } from "./marks";
 
 /** lifeWeek counts 50 weeks to a season. */
 export const LIFE_SEASON = 50;
@@ -34,7 +47,7 @@ export const LIFE_SEASON = 50;
 export const MAX_OPEN_ARCS = 12;
 export const MAX_OBJECTIVES = 2;
 /** Story pacing (batch 1, 60 stories): a story with a `start` chance begins at most one per moment,
- *  and never within this many weeks of the last story that began. The kit man (no `start`) is not paced. */
+ *  and never within this many weeks of the last story that began. A story with no `start` (none in the book since 28 Nov) is not paced. */
 export const START_GAP_WEEKS = 3;
 
 /** A seeded 0-1 number for a story's start roll (does not use the caller's rng, so the dice stay as they were). */
@@ -42,6 +55,38 @@ function roll01(key: string): number {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
   return (h % 10007) / 10007;
+}
+
+/** Pin the pool people a story has just cast (pool.ts): the first club's in `life.pool` (by role),
+ *  another club's in `life.cpool` (by role and club), so they are this career's for good. Mutates `life`. */
+function pinPeople(c: CareerState, life: LifeState, ids: string[], clubOnly = false): void {
+  for (const id of ids) {
+    if (!id) continue;
+    const pp = personInfo({ ...c, life }, id)?.pool;
+    if (!pp) continue;
+    const club = clubOfId(id);
+    if (club) life.cpool = { ...(life.cpool ?? {}), [`${roleOf(id)}@${club}`]: pp.id };
+    else if (!clubOnly) life.pool = { ...(life.pool ?? {}), [roleOf(id)]: pp.id };
+  }
+}
+
+/** The book in a seeded order (Fisher-Yates on a small seeded generator), for the fair draw. */
+function shuffled<T>(list: readonly T[], key: string): T[] {
+  const out = list.slice();
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+  for (let i = out.length - 1; i > 0; i--) {
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    const j = h % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/** Is this story in this career at all (start.careers, rolled once from the player's name)? The soak
+ *  uses it to find careers that hold a rare story. */
+export function inCareer(arc: LifeArc, p: { firstName: string; lastName: string; startYear: number }): boolean {
+  return arc.start?.careers === undefined || roll01(`${arc.id}|${p.firstName}|${p.lastName}|${p.startYear}`) < arc.start.careers;
 }
 
 // ── The talk on screen (talk.ts moves it; kept out of the save) ─────────────
@@ -64,7 +109,8 @@ export interface BeatLive {
   /** The beat's event with its variant applied (the old club's landline). */
   event: ArcEvent;
   cast: Record<string, string>;
-  stage: "invite" | "talk" | "card";
+  /** ring: a phone-shaped story's first call or text, before you pick up (shapes.ts, talk.ts ringAnswer). */
+  stage: "invite" | "talk" | "card" | "ring";
   node: string;
   /** The talk's running mood and the notes it keeps ("snapped"). */
   mood: number;
@@ -76,6 +122,8 @@ export interface BeatLive {
   round: number;
   /** The talk reached its game (keeps a "be there Thursday" promise). */
   played?: boolean;
+  /** Job W (rule 2): the `told` tags of the replies picked in this talk, kept when it ends (told.ts). */
+  told?: string[];
   activity?: ActivityResult;
   lastReply?: TalkReply;
   /** The line under the story strip: "You asked · he's being straight". */
@@ -87,22 +135,23 @@ export interface BeatLive {
 
 // ── Reading the story ──────────────────────────────────────────────────────
 
+/** Every story, open and finished (packed ones unpacked, read only), in the order they started. */
 export function arcsOf(c: CareerState): Record<string, ArcRun> {
-  return lifeOf(c).arcs ?? {};
+  return allRuns(lifeOf(c));
 }
 
 /** The condition context for a story: the career, the arc's values (with
  *  what this talk has set so far), the talk, the game just played. */
 export function arcCtx(c: CareerState, arcId: string, b?: BeatLive | null, facts?: FactOverride): CondCtx {
   const life = lifeOf(c);
-  const run = life.arcs?.[arcId];
+  const run = runIn(life, arcId);
   const cast = b?.cast ?? run?.cast ?? {};
-  return ctxFor(c, life, cast, factsOf(c, facts), { v2: v2Of(c, life, run, b) });
+  return ctxFor(c, life, cast, factsOf(c, facts), { v2: { ...v2Of(c, life, run, b), code: codeOfArc(arcId) } });
 }
 
 export function v2Of(c: CareerState, life: LifeState, run: ArcRun | undefined, b?: BeatLive | null): V2Ctx {
   return {
-    arc: run ? { v: { ...run.v, ...(b?.tv ?? {}) }, k: run.k, club: run.club } : undefined,
+    arc: run ? { v: { ...run.v, ...(b?.tv ?? {}) }, k: run.k, club: run.club, at: run.at } : undefined,
     talk: b ? { mood: b.mood, said: b.said } : undefined,
     activity: b?.activity,
     promise: (id) => (life.promises ?? []).some((p) => p.id === id && p.st !== "broken") || !!b?.made.includes(id),
@@ -153,7 +202,9 @@ export function beatOpen(c: CareerState, arc: LifeArc, run: ArcRun, beat: ArcBea
   const ctx = arcCtx(c, arc.id, null, facts);
   // A beat that brings in somebody new (the kid, years on) needs him to exist.
   if (!castFor(c, arc, run, beat)) return false;
-  return allHold(beat.requires, ctx) && allHold(t.requires, ctx);
+  // Story shapes (job L): an earned beat waits until the people memory says you earned it.
+  const gate = gateOf(arc, beat.id);
+  return allHold(beat.requires, ctx) && allHold(t.requires, ctx) && (!gate || allHold(gate.needs, ctx));
 }
 
 /** The beat's people: the story's own, plus anyone it brings in (bound once, then kept). */
@@ -192,7 +243,7 @@ export function openBeat(c: CareerState, arcId: string, beatId: string): { caree
   const arc = arcById(arcId);
   const beat = arc && beatOf(arc, beatId);
   const life = cloneLife(lifeOf(c));
-  const run = life.arcs?.[arcId];
+  const run = unpackRun(life, arcId);
   if (!arc || !beat || !run) return null;
   const cast = castFor(c, arc, run, beat);
   if (!cast) return null;
@@ -200,6 +251,17 @@ export function openBeat(c: CareerState, arcId: string, beatId: string): { caree
   const first = beat.id === arc.beats[0].id;
   const when = whenWords(c, run, beat, first);
   run.cast = cast;
+  // Somebody a later beat brings in at another club is pinned too (club people).
+  pinPeople(c, life, Object.values(cast), true);
+  // Job W (rule 4): a beat shared with someone counts as a meeting (`<slot>.met`); tiered book only, so an
+  // old book's replay is unchanged. A spine story's people are pinned (spine.ts), never forgotten.
+  if (ARCS.some((a) => a.start?.tier)) for (const id of Array.from(new Set(Object.values(cast)))) {
+    if (!id || id.startsWith("oneoff:")) continue;
+    meet(life, id, now);
+    const p = life.people[id];
+    if (p) p.t = Math.min(99, (p.t ?? 0) + 1);
+  }
+  if (arc.spine) pinSpine(life, Object.values(cast));
   run.f[beat.id] = [...(run.f[beat.id] ?? []), now].slice(-12);
   delete run.s[beat.id];
   run.last = beat.id;
@@ -207,7 +269,8 @@ export function openBeat(c: CareerState, arcId: string, beatId: string): { caree
   for (const cl of arc.clocks) if (cl.startsAt === beat.id && run.k[cl.id] === undefined) run.k[cl.id] = 0;
   const career: CareerState = { ...c, life };
   const event = applyVariant(career, arcId, beat.event);
-  const stage: BeatLive["stage"] = event.entry?.kind === "invite" ? "invite" : event.talk ? "talk" : "card";
+  // Story shapes (job L): a phone story's first call rings first; you pick up or let it ring.
+  const stage: BeatLive["stage"] = ringsFirst(arc, beat) ? "ring" : event.entry?.kind === "invite" ? "invite" : event.talk ? "talk" : "card";
   const live: BeatLive = { arc: arcId, beat: beatId, event, cast, stage, node: "", mood: 0, said: [], tv: {}, made: [], round: 1, when, opened: now };
   if (event.talk) live.node = startNode(career, live);
   return { career, live };
@@ -224,7 +287,16 @@ function startRun(c: CareerState, life: LifeState, arc: LifeArc, beat: ArcBeat):
   const slots = arc.cast.filter((s) => !(s as { bindAt?: string }).bindAt);
   const cast = castEvent(c, life, { ...(beat.event as unknown as LifeEvent), cast: slots }, { rng: () => 0.5 }, null, lifeWeek(c));
   if (!cast) return null;
-  return { at: lifeWeek(c), club: c.player.club, cast, v: { ...arc.vars }, k: {}, f: {}, s: {} };
+  const run: ArcRun = { at: lifeWeek(c), club: c.player.club, cast, v: { ...arc.vars }, k: {}, f: {}, s: {} };
+  // Job W (anchor flavours): values set from the facts the day it starts (your car, who is with you).
+  if (arc.flavour) {
+    const ctx = ctxFor(c, life, cast, factsOf(c), { v2: { ...v2Of(c, life, run), code: codeOfArc(arc.id) } });
+    for (const [k, rows] of Object.entries(arc.flavour)) {
+      const hit = rows.find(([cond]) => !cond || holds(cond, ctx));
+      if (hit) run.v[k] = hit[1];
+    }
+  }
+  return run;
 }
 
 // ── The moments ────────────────────────────────────────────────────────────
@@ -247,15 +319,28 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
   c = expireOffers(c, (n) => notices.push(n), opts.rng, false);
   // 2. Promises: a reminder a week out, broken once the date is gone.
   c = promiseClock(c, (n) => notices.push(n), opts.rng);
+  // A game screen's effect runs out (the tactics board's position, the team sheet's pick).
+  if (moment === "after-match") c = tickGameScreens(c);
   let life = cloneLife(lifeOf(c));
+  // Club people (people.ts): in a tiered book the club you are at the first time is the one whose
+  // people keep the plain ids. (An old book's replay never writes it.)
+  if (!life.home && ARCS.some((a) => a.start?.tier)) life.home = c.player.club;
+  // The story world (job B): what just happened (just(...)), from a tiny snapshot of the career. Only a
+  // tiered book writes it, so an old book's replay leaves the save exactly as it was.
+  if (ARCS.some((a) => a.start?.tier)) noteMilestones(c, life, now);
+  // Echoes due now: a text from someone in a story seasons ago, or dropped if he has been forgotten.
+  if (life.ech?.length) deliverEchoes(c, life, now, (n) => notices.push(n));
   // The stories meet people too: keep the remembered list inside its cap (people.ts tidy).
   if (Object.keys(life.people).length > PEOPLE_CAP) tidy(life, c, now);
+  // A story finished and shrunk at an earlier moment is packed into one short word (arcPack.ts).
+  // It reads exactly as the shrunk record did; packing it first keeps the shrink below unchanged.
+  packDone(life);
   // A finished story (with nothing still scheduled) keeps only what the quest log shows: its
   // ending, its owner, and the weeks its beats played. Sixty stories stay small in the save.
   for (const [id, run] of Object.entries(life.arcs ?? {})) {
     const arc = arcById(id);
     if (!arc?.start || !run.done || run.o || Object.keys(run.s).length || !Object.keys(run.v).length) continue;
-    run.v = {}; run.k = {};
+    run.v = {}; run.k = {}; run.club = "";
     run.cast = run.cast[arc.owner] ? { [arc.owner]: run.cast[arc.owner] } : {};
     for (const b of Object.keys(run.f)) run.f[b] = run.f[b].slice(-1);
     delete run.last;
@@ -273,6 +358,8 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
     }
     life.objs = keep;
   }
+  // 3b. Story shapes (job L): a big moment nobody earned in time closes its story the quiet way.
+  if (!opts.force) { c = { ...c, life }; c = gateDeadlines(c, (n) => notices.push(n), opts.rng); life = cloneLife(lifeOf(c)); }
   // 4. Season end: the clocks move.
   if (moment === "season-end") {
     for (const [id, run] of Object.entries(life.arcs ?? {})) {
@@ -289,28 +376,75 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
   // 5. What wants to play now.
   const screens: ArcPick[] = [];
   const offers: MomentResult["offers"] = [];
-  const lastStart = Math.max(-999, ...Object.values(lifeOf(c).arcs ?? {}).map((r) => r.at));
+  const lastStart = Math.max(-999, ...Object.values(arcsOf(c)).map((r) => r.at));
   let started = 0;
-  for (const arc of ARCS) {
+  // Story stages and tiers (28 Nov 2026). A book with tiers draws the next story fairly: the stories
+  // are tried in a seeded shuffle each moment, so one early in the file no longer starves the rest,
+  // and a big story never starts while another big one is open. A book without tiers (an old save's
+  // replay, tests/star/lifeSaveFixture.mts) plays exactly as before: first come, in file order.
+  const fair = ARCS.some((a) => a.start?.tier);
+  const me = `${c.player.firstName}|${c.player.lastName}|${c.player.startYear}`;
+  // A story with no `start` (never paced; none in the book since 28 Nov, the kit man rolls too) stays first.
+  const order0 = fair ? [...ARCS.filter((a) => !a.start), ...shuffled(ARCS.filter((a) => !!a.start), `${now}|${moment}|${me}`)] : ARCS;
+  // Job W (rule 7): the spine lane. Spine stories are tried first, so side stories never crowd them out.
+  const order = order0.some((a) => a.spine) ? [...order0.filter((a) => a.spine), ...order0.filter((a) => !a.spine)] : order0;
+  const bigOpen = fair && Object.entries(lifeOf(c).arcs ?? {}).some(([id, r]) => !r.done && arcById(id)?.size === "big");
+  for (const arc of order) {
     life = lifeOf(c);
+    // A packed story is over with nothing scheduled: no beat of it can open (beatOpen), unless the
+    // test page forces it, which needs the full record back.
+    if (isPacked(life, arc.id)) {
+      if (opts.force !== arc.id) continue;
+      const nl = cloneLife(life);
+      unpackRun(nl, arc.id);
+      c = { ...c, life: nl };
+      life = nl;
+    }
     let run = life.arcs?.[arc.id];
+    if (!run && arc.spine) {
+      // THE SPINE LANE (spine.ts): its own floor, milestone and deadline; no pacing, no open-story cap.
+      const first = arc.beats[0];
+      if (opts.force !== arc.id && !first.event.trigger.when.includes(moment)) continue;
+      const ms = (arc.spine.milestone ?? []).some((m) => holds(m, arcCtx(c, arc.id, null, opts.facts)));
+      const how = opts.force === arc.id ? "m" : spineDue(arc.spine, life, c.season, ms);
+      if (!how) continue;
+      const fresh = startRun(c, life, arc, first);
+      if (!fresh) continue;
+      fresh.v.how = how === "d" ? "deadline" : "milestone";
+      const nl = cloneLife(life);
+      nl.arcs = { ...(nl.arcs ?? {}), [arc.id]: fresh };
+      pinPeople(c, nl, Object.values(fresh.cast));
+      pinSpine(nl, Object.values(fresh.cast));
+      spineStart(nl, arc.spine.act, how, c.season);
+      const trial: CareerState = { ...c, life: nl };
+      if (opts.force !== arc.id && !beatOpen(trial, arc, fresh, first, moment, opts.facts)) continue;
+      c = trial;
+      run = fresh;
+    }
     if (!run) {
       const first = arc.beats[0];
       const open = Object.values(life.arcs ?? {}).filter((r) => !r.done).length;
       if (open >= MAX_OPEN_ARCS) continue;
       const t = first.event.trigger;
       if (opts.force !== arc.id && !t.when.includes(moment)) continue;
+      // Some stories are only in some careers (start.careers): one roll per career, from the player.
+      // Their weekly roll is the career's own too, so two careers do not meet them in the same week.
+      const who = arc.start?.careers !== undefined ? `|${c.player.firstName}|${c.player.lastName}|${c.player.startYear}` : "";
+      if (opts.force !== arc.id && who && roll01(`${arc.id}${who}`) >= arc.start!.careers!) continue;
       // Pacing: one new story a moment, a few weeks apart, and each has its own odds.
-      if (opts.force !== arc.id && arc.start && (started > 0 || now - lastStart < START_GAP_WEEKS || roll01(`${arc.id}|${now}|${moment}`) >= arc.start.chance)) continue;
+      // In a tiered book every story's weekly roll is the career's own (an old book's stories with no
+      // `careers` rolled the same weeks in every career).
+      const mine = fair && !who ? `|${me}` : who;
+      if (opts.force !== arc.id && arc.start && (started > 0 || now - lastStart < START_GAP_WEEKS || roll01(`${arc.id}|${now}|${moment}${mine}`) >= arc.start.chance)) continue;
+      // Its stage window (start.when) and, in a tiered book, one big story at a time.
+      if (opts.force !== arc.id && arc.start?.when?.length && !allHold(arc.start.when, arcCtx(c, arc.id, null, opts.facts))) continue;
+      if (opts.force !== arc.id && bigOpen && arc.size === "big") continue;
       const fresh = startRun(c, life, arc, first);
       if (!fresh) continue;
       const nl = cloneLife(life);
       nl.arcs = { ...(nl.arcs ?? {}), [arc.id]: fresh };
       // The story's pool people are this career's for good (pool.ts): pinned the day it starts.
-      for (const id of Object.values(fresh.cast)) {
-        const pp = personInfo(c, id)?.pool;
-        if (pp) nl.pool = { ...(nl.pool ?? {}), [roleOf(id)]: pp.id };
-      }
+      pinPeople(c, nl, Object.values(fresh.cast));
       const trial: CareerState = { ...c, life: nl };
       if (opts.force !== arc.id && !beatOpen(trial, arc, fresh, first, moment, opts.facts)) continue;
       c = trial;
@@ -337,6 +471,59 @@ export function arcMoment(c0: CareerState, moment: LifeMoment, opts: MomentOpts)
     }
   }
   return { career: c, screens, offers, notices };
+}
+
+/** The echoes that are due (scrapbook.ts): each one a notice from its person, or dropped if the
+ *  60-person cap has forgotten him. Mutates `life`. */
+function deliverEchoes(c: CareerState, life: LifeState, now: number, note: (n: ArcNotice) => void): void {
+  const keep: NonNullable<LifeState["ech"]> = [];
+  for (const e of life.ech ?? []) {
+    const [due, who, tagCode, code] = e;
+    const tag = tagOfCode(tagCode);
+    if (due > now) { keep.push(e); continue; }
+    if (!life.people[who] || !tag) continue;
+    const arc = ARCS.find((a) => arcCode(a) === code);
+    if (!arc) continue;
+    let found: { slot: string; line: string } | null = null;
+    for (const bt of arc.beats) for (const [, outs] of [...Object.entries(bt.event.talk?.ends ?? {}), ...bt.event.choices.map((ch) => [ch.id, ch.outcomes] as [string, ArcOutcome[]])]) for (const o of outs) {
+      const bw = typeof o.book === "object" ? o.book : null;
+      if (!found && bw?.tag === tag && bw.echo) found = { slot: bw.echo.who, line: bw.echo.line };
+    }
+    if (!found) continue;
+    const cc: CareerState = { ...c, life };
+    const cast = { [found.slot]: who };
+    const ctx = ctxFor(cc, life, cast, factsOf(cc));
+    note({ kind: "echo", arc: arc.id, title: fillLine(arc.title, cc, cast, ctx), text: fillLine(found.line, cc, cast, ctx), who: personInfo(cc, who)?.short, w: now });
+  }
+  if (keep.length) life.ech = keep;
+  else delete life.ech;
+}
+
+/** Story shapes (job L): an earned beat that has waited `waitSeasons` past its due week without the
+ *  people memory saying you earned it plays its gate's `else` and the story closes. */
+function gateDeadlines(c0: CareerState, note: (n: ArcNotice) => void, rng: () => number): CareerState {
+  let c = c0;
+  const now = lifeWeek(c);
+  for (const [id, run] of Object.entries(lifeOf(c).arcs ?? {})) {
+    const arc = arcById(id);
+    const g = arc?.shape?.kind === "earned" ? arc.shape.gate : undefined;
+    if (!arc || !g || run.f[g.beat]?.length) continue;
+    const beat = beatOf(arc, g.beat);
+    const from = beat ? beatFrom(arc, run, beat) : null;
+    if (!beat || from === null || now < from + g.waitSeasons * LIFE_SEASON) continue;
+    if (allHold(g.needs, arcCtx(c, id))) continue;
+    // A story that already has its ending keeps it: the unearned beat it scheduled is simply dropped.
+    if (run.done) {
+      if (g.beat in run.s) { const life = cloneLife(lifeOf(c)); delete life.arcs![id].s[g.beat]; c = { ...c, life }; }
+      continue;
+    }
+    const opened = openBeat(c, id, beat.id);
+    if (!opened) continue;
+    const r = playEnding(opened.career, { ...opened.live, stage: "card" }, "@unearned", { rng }, { choice: { id: "@unearned", label: "", outcomes: [g.else] }, outs: [g.else] });
+    c = r.career;
+    note({ kind: "ignored", arc: id, title: "It never got that far", text: r.result.text, w: now, who: personInfo(c, run.cast[arc.owner] ?? "")?.short });
+  }
+  return c;
 }
 
 /** The day ends: a "today only" offer goes, and its ifIgnored ending plays. */
@@ -422,6 +609,8 @@ export interface ArcExtras {
   promisesBroken: { text: string; who: string }[];
   objective?: { text: string; window: number; why: string };
   got?: { what: string; text: string };
+  /** Unlocks this ending opened (unlocks.ts): "Unlocked · <name>" and its one line. */
+  unlocked?: { name: string; line: string }[];
   /** The story's next step, as the quest log says it. */
   next: string;
   /** The story ended this way. */
@@ -432,9 +621,6 @@ export interface ArcExtras {
 
 export interface PlayOpts { rng: () => number; facts?: FactOverride }
 
-const ITEM_WORDS: Record<string, [string, string]> = {
-  "item:dens-ball-bag": ["{kitman.short}'s ball bag", "\"{kitman.short}'s hundred\" is now a drill in your own garden."],
-};
 
 /** Play an ending of a beat's talk (or a card's choice): the outcome through
  *  resolve.ts, then the story's own parts. */
@@ -442,18 +628,25 @@ export function playEnding(c0: CareerState, b: BeatLive, endId: string, opts: Pl
   const now = lifeWeek(c0);
   // The values this talk set are the arc's now.
   const life0 = cloneLife(lifeOf(c0));
-  const run0 = life0.arcs?.[b.arc];
+  const run0 = unpackRun(life0, b.arc);
   if (run0) run0.v = { ...run0.v, ...b.tv };
   let c: CareerState = { ...c0, life: life0 };
   const ctx = arcCtx(c, b.arc, { ...b, tv: {} }, opts.facts);
   const outs = choiceOuts?.outs ?? b.event.talk?.ends[endId] ?? [];
-  const outcome = (outs.length ? pickOutcome(outs, (s) => holds(s, ctx), opts.rng()) : { text: "" }) as ArcOutcome;
+  const chosen = (outs.length ? pickOutcome(outs, (s) => holds(s, ctx), opts.rng()) : { text: "" }) as ArcOutcome;
+  const outcome = withSnub(chosen, life0, b.cast);
+  // Job V: a second turn-down is the first one coming back around.
+  const snubbed = chosen.snub && outcome !== chosen && (outcome.remember ?? []).some((r) => r.tag === "turned-me-down-twice") ? [{ slot: chosen.snub, tag: "turned-me-down" }] : [];
   const choice: LifeChoice = choiceOuts?.choice ?? { id: endId, label: b.lastReply?.label ?? "", tone: b.lastReply?.tone, silent: b.lastReply?.silent, outcomes: [outcome] };
   const live: LiveEvent = {
     id: b.event.id, event: b.event as unknown as LifeEvent, moment: "followUp", cast: b.cast, lines: [], callbacks: [],
     choices: [{ id: choice.id, label: choice.label, costText: [], locked: null, choice: { ...choice, cost: undefined, outcomes: [outcome] } }], followUp: true, social: false,
   };
   const result = chooseOption(c, live, choice.id, { rng: opts.rng, facts: opts.facts, forceOutcome: 0, v2: ctx.v2 })!;
+  // Job V: the outcome was picked by a memory (its `if`), seen with the story's own context.
+  const picked = toPayoffs(c0, b.cast, [...memHits(outcome.if, ctx), ...snubbed]);
+  for (const p of picked) if (!result.payoffs.some((x) => x.pid === p.pid && x.tag === p.tag)) result.payoffs.push(p);
+  logMarks(lifeOf(c0), b.arc, now, result.remembered.filter((r) => r.marked).map((r) => ({ pid: r.pid ?? "", tag: r.tag })), result.payoffs);
   c = result.career;
   const extras: ArcExtras = { promisesKept: [], promisesBroken: [], next: "", dots: [] };
   c = applyArcOutcome(c, b, outcome, endId, now, opts, extras, result.changes);
@@ -478,7 +671,7 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
   let c = c0;
   const arc = arcById(b.arc)!;
   let life = cloneLife(lifeOf(c));
-  const run = life.arcs![b.arc];
+  const run = unpackRun(life, b.arc)!;
   const ctx = () => arcCtx({ ...c, life }, b.arc, { ...b, tv: {} }, opts.facts);
   const a = o.arc;
   if (a?.set) for (const [k, x] of Object.entries(a.set)) run.v[k] = resolveVar(x, run.v, b);
@@ -495,7 +688,33 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
     if (!nextIf || holds(nextIf, ctx())) run.s[a.next] = now + (a.afterWeeks ? pickIn(a.afterWeeks, `${b.arc}|${a.next}|${now}`) : 0);
   }
   if (o.noteSquad) life.squad = remember(life.squad, o.noteSquad, now, 3);
-  if (o.give || o.unlock) {
+  // Job W (rule 2): what you told this story, kept for good (told.ts).
+  const told = [...(b.told ?? [])];
+  const choiceTold = (arc.beats.find((x) => x.id === b.beat)?.event.choices.find((ch) => ch.id === endId) as { told?: string } | undefined)?.told;
+  if (choiceTold) told.push(choiceTold);
+  if (told.length) toldWrite(life, codeOfArc(arc.id), told);
+  // Job W (rule 7): a spine tag goes in the spine record (never trimmed).
+  if (o.spine) spineWrite(life, o.spine, c.season);
+  // The unlocks registry (job B): ids from unlocks.ts go in life.ul, never trimmed. A word in the old
+  // shape ("item:dens-ball-bag", "garden:…", "trophy:…"; any part with a colon) goes the old way into
+  // life.got, exactly as before, so an old book's replay is unchanged.
+  const parts = [...(o.give ? [o.give] : []), ...unlockParts(o.unlock)];
+  const registry = parts.length > 0 && parts.every((x) => !x.includes(":") && UNLOCK_BY_ID.has(x));
+  if (registry) {
+    const added = grantUnlocks(life, parts);
+    // KEY ITEMS (job S): a key goes in your pocket with when, where and from whom (keyItems.ts)
+    stampKeys(life, added, { week: now, club: clubSlug(c.player.club), giver: b.cast[arc.owner ?? ""] ?? Object.values(b.cast)[0] ?? "" });
+    const fw = (x: string) => fillLine(x, c, b.cast, ctx());
+    for (const u of added) {
+      if (u.id === o.give) {
+        const w = o.giveWords ?? ITEM_WORDS[u.id] ?? [u.name, u.line];
+        ex.got = { what: fw(w[0]), text: fw(w[1]) }; changes.push({ kind: "item", label: fw(w[0]) });
+      } else {
+        ex.unlocked = [...(ex.unlocked ?? []), { name: u.name, line: u.line }];
+        changes.push({ kind: "item", label: `Unlocked · ${u.name}` });
+      }
+    }
+  } else if (o.give || o.unlock) {
     life.got = Array.from(new Set([...(life.got ?? []), ...(o.give ? [o.give] : []), ...(o.unlock ?? "").split(/[+]/).filter(Boolean).map((u) => (u.includes(":") ? u : `garden:${u}`))])).slice(-20);
     const w = o.give ? ITEM_WORDS[o.give] ?? o.giveWords : undefined;
     if (w) {
@@ -503,6 +722,22 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
       ex.got = { what: fw(w[0]), text: fw(w[1]) }; changes.push({ kind: "item", label: fw(w[0]) });
     }
     else if (o.unlock) changes.push({ kind: "item", label: o.unlock.startsWith("trophy:") ? "On the kit room door" : "Unlocked" });
+  }
+  // KEY ITEMS (job S): a story uses a key from your pocket; it opens its thing for good (keyItems.ts)
+  if (o.useKey) {
+    const opened = turnKey(life, o.useKey, { now, club: clubSlug(c.player.club), force: true });
+    if (opened) { ex.unlocked = [...(ex.unlocked ?? []), { name: opened.name, line: opened.line }]; changes.push({ kind: "item", label: `Unlocked · ${opened.name}` }); }
+  }
+  // The scrapbook (job B): the world remembers it; an echo books a text from someone, seasons on.
+  const bw = typeof o.book === "string" ? { tag: o.book } : o.book;
+  if (bw && bookWrite(life, bw.tag, now, "strength" in bw && bw.strength ? bw.strength : 3)) {
+    changes.push({ kind: "memory", label: "In your scrapbook" });
+    const echo = "echo" in bw ? bw.echo : undefined;
+    const who = echo ? b.cast[echo.who] : "";
+    if (echo && who) {
+      meet(life, who, now);
+      addEcho(life, now + pickIn(echo.seasons, `${b.arc}|${bw.tag}|${now}`) * LIFE_SEASON, who, bw.tag, arcCode(arc));
+    }
   }
   if (o.objective && (life.objs ?? []).length < MAX_OBJECTIVES) {
     const t = fillLine(o.objective.text, { ...c, life }, b.cast, ctx());
@@ -515,6 +750,7 @@ function applyArcOutcome(c0: CareerState, b: BeatLive, o: ArcOutcome, endId: str
     c = { ...c, skills: sk as unknown as CareerState["skills"] };
   }
   c = { ...c, life };
+  c = applyGameScreen(c, o, changes);
 
   // Promises this ending broke (the empty chair), kept, or made.
   for (const id of o.promiseBroken ?? []) {
@@ -624,3 +860,73 @@ export function storyStrip(b: BeatLive): { title: string; beat: string } {
 }
 
 export const SEASON_LEN_WEEKS = LIFE_SEASON;
+
+// ── Game screens (job H, 28 Nov 2026): the real effects a tactics board, a team sheet or a contract
+// sheet carries. Only existing career fields change (playAs, contract); the countdowns live in the
+// life block (life.pa, life.pick), and selection.ts reads life.pick. ──
+
+const POS_WORD: Record<string, string> = { GK: "keeper", CB: "centre back", LB: "left back", RB: "right back", CDM: "holding midfield", CM: "centre midfield", CAM: "number ten", LW: "left wing", RW: "right wing", ST: "up front" };
+export const positionWord = (p: string) => POS_WORD[p] ?? p;
+
+/** An ending's game-screen effect, on the career (pure). */
+export function applyGameScreen(c: CareerState, o: ArcOutcome, changes: LifeChange[] = []): CareerState {
+  if (!o.playAs && !o.pick && !o.contract) return c;
+  const life = cloneLife(lifeOf(c));
+  let out = c;
+  if (o.playAs) {
+    // Where you were before the first move is kept, so two boards in a row still put you back.
+    const before = life.pa ? life.pa[0] : (c.playAs ?? "");
+    life.pa = [before, Math.max(1, Math.round(o.playAs.matches))];
+    out = { ...out, playAs: o.playAs.pos };
+    changes.push({ kind: "later", label: `${positionWord(o.playAs.pos)}, next ${o.playAs.matches === 1 ? "match" : `${o.playAs.matches} matches`}` });
+  }
+  if (o.pick) {
+    life.pick = [o.pick.as, Math.max(1, Math.round(o.pick.matches))];
+    changes.push({ kind: "later", label: o.pick.as === "bench" ? "On the bench next match" : "Starting next match" });
+  }
+  if (o.contract && out.contract) {
+    const k = { ...out.contract };
+    if (o.contract.years !== undefined) k.seasonsRemaining = Math.max(0, Math.round(o.contract.years));
+    if (o.contract.wagePct) {
+      const was = k.wage;
+      k.wage = Math.max(0, Math.round(was * (1 + o.contract.wagePct / 100)));
+      changes.push({ kind: "money", label: "Wage", delta: k.wage - was });
+    }
+    if (o.contract.years !== undefined) changes.push({ kind: "later", label: `Contract: ${k.seasonsRemaining} season${k.seasonsRemaining === 1 ? "" : "s"}` });
+    out = { ...out, contract: k };
+  }
+  return { ...out, life };
+}
+
+/** After a match: one match fewer on the board's position and the sheet's pick; at none, back. */
+export function tickGameScreens(c: CareerState): CareerState {
+  const l = c.life;
+  if (!l?.pa && !l?.pick) return c;
+  const life = cloneLife(l);
+  let out = c;
+  if (life.pa) {
+    const left = life.pa[1] - 1;
+    if (left <= 0) { out = { ...out, playAs: (life.pa[0] || null) as CareerState["playAs"] }; delete life.pa; }
+    else life.pa = [life.pa[0], left];
+  }
+  if (life.pick) {
+    const left = life.pick[1] - 1;
+    if (left <= 0) delete life.pick; else life.pick = [life.pick[0], left];
+  }
+  return { ...out, life };
+}
+
+/** Test pages only: open any beat of any story, starting the story first if it has not started. */
+export function forceBeat(c: CareerState, arcId: string, beatId: string): { career: CareerState; live: BeatLive } | null {
+  const arc = arcById(arcId);
+  const beat = arc && beatOf(arc, beatId);
+  if (!arc || !beat) return null;
+  const life = cloneLife(lifeOf(c));
+  if (!life.arcs) life.arcs = {};
+  if (!unpackRun(life, arcId)) {
+    const run = startRun(c, life, arc, arc.beats[0]);
+    if (!run) return null;
+    life.arcs[arcId] = run;
+  }
+  return openBeat({ ...c, life }, arcId, beatId);
+}

@@ -14,9 +14,14 @@
   ]
  },
  "start": {
-  "chance": 0.3
+  "chance": 0.0021,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "any"
  },
- "needsActivity": "two-touch",
+ "shape": {
+  "kind": "walk-up"
+ },
  "cast": [
   {
    "slot": "kidfan",
@@ -44,6 +49,8 @@
   {
    "id": "kup-1-bet",
    "title": "Open training day",
+   "stage": "screen",
+   "gameScreen": "game",
    "n": 1,
    "event": {
     "id": "arc-kup-1-bet",
@@ -80,25 +87,29 @@
          "id": "on",
          "label": "\"You're on.\"",
          "tone": "confident",
-         "goto": "play"
+         "goto": "play",
+         "told": "on"
         },
         {
          "id": "show",
          "label": "\"Show me sixty-two first.\"",
          "tone": "kind",
-         "goto": "play"
+         "goto": "play",
+         "told": "show-me"
         },
         {
          "id": "no",
          "label": "\"I'm not allowed. Insurance.\"",
          "tone": "lie",
-         "end": "ducked"
+         "end": "ducked",
+         "told": "insure"
         },
         {
          "id": "quiet",
          "label": "Say nothing.",
          "silent": true,
-         "end": "ducked"
+         "end": "ducked",
+         "told": "quiet"
         }
        ]
       },
@@ -251,7 +262,8 @@
          "set": {
           "path": "lost"
          }
-        }
+        },
+        "snub": "kidfan"
        }
       ]
      }
@@ -270,6 +282,7 @@
   {
    "id": "kup-2-back",
    "title": "She's back",
+   "stage": "3d",
    "after": {
     "beat": "kup-1-bet",
     "seasons": [
@@ -294,7 +307,8 @@
      ]
     },
     "setup": [
-     "A season on, the open day. {kidfan.short} is at the front with a ball and a sign: \"REMATCH.\""
+     "A season on, the open day. {kidfan.short} is at the front with a ball and a sign: \"REMATCH.\"",
+     "{if told(on)}\"You said you were on. Still on?\"{/if}{if told(show-me)}\"It's ninety now. Want to see?\"{/if}{if told(insure)}\"Sorted your insurance yet?\"{/if}{if told(quiet)}\"Say something this time!\"{/if}"
     ],
     "choices": [
      {
@@ -317,7 +331,8 @@
         ],
         "arc": {
          "end": "keepy-rivals"
-        }
+        },
+        "cutscene": "cs-handshake"
        },
        {
         "text": "You win again, by four. She writes your number on her hand and says \"next year\", like it's a threat.",
@@ -333,7 +348,8 @@
         ],
         "arc": {
          "end": "you-won-once"
-        }
+        },
+        "cutscene": "cs-handshake"
        }
       ]
      },
@@ -343,10 +359,43 @@
       "tone": "calm",
       "outcomes": [
        {
-        "text": "She does them on her own at the front, and the kids count her.",
+        "if": "arc.path=='won'",
+        "text": "You said next year. She holds the sign up until you're in the tunnel, then does her keep-ups on her own.",
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": -4,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kidfan",
+          "tag": "waved-off-my-rematch",
+          "strength": 2
+         }
+        ],
+        "snub": "kidfan",
         "arc": {
          "end": "keepy-rivals"
         }
+       },
+       {
+        "text": "She does them on her own at the front, and the kids count her.",
+        "effects": {
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kidfan",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "arc": {
+         "end": "keepy-rivals"
+        },
+        "cutscene": "cs-drive-past"
        }
       ]
      }

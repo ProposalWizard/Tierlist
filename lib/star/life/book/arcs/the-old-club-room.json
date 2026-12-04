@@ -1,0 +1,754 @@
+{
+ "id": "arc-the-old-club-room",
+ "code": "ocrm",
+ "title": "The old club room",
+ "owner": "legend",
+ "summary": "On his last day in the commentary box the legend tucked an old brass key into his notes for you: OLD CLUB ROOM. WHEN THEY LET YOU. A season on, still at the club, he's trying the handle of a door behind reception. The key fits. Inside is the room they locked when his lot retired.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "club legend"
+  ],
+  "tone": [
+   "warm",
+   "proud"
+  ]
+ },
+ "start": {
+  "chance": 0.3,
+  "careers": 0.9,
+  "tier": "common",
+  "stage": "any",
+  "when": [
+   "ended(arc-on-commentary:his-last-commentary|he-changed-his-tune)",
+   "keyReady(item-brass-key)"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "room": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "his-chair",
+   "title": "His chair",
+   "text": "The old club room is open again, and the legend's chair by the fire has its sheet off."
+  },
+  {
+   "id": "the-photographs",
+   "title": "The photographs",
+   "text": "The legend walked you along the old team photographs in the club room, one story each."
+  },
+  {
+   "id": "the-lads-room",
+   "title": "The lads' room",
+   "text": "The old club room is the squad's on Thursdays now. The legend tells them about 1968."
+  },
+  {
+   "id": "still-locked",
+   "title": "Still locked",
+   "text": "The brass key is still in your pocket. The chair outside the old door is empty."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "ocr-1-door",
+   "title": "The door behind reception",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-ocr-1-door",
+    "title": "The door behind reception",
+    "category": "legend",
+    "place": "club:corridor",
+    "size": "big",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "{legend.name} is in the old corridor behind reception, by a door you've walked past a hundred times. The brass plate says CLUB ROOM. He tries the handle, the way he must have tried it for years."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "\"Locked since seventy-nine. They gave the key to the senior pro.\"",
+        "He looks at you, then at your pocket. \"And the senior pro gave it to you.\"",
+        "{if told(arc-on-commentary:turn-right)}\"'Turn. Right,' you said to me, years back. And you did.\"{/if}",
+        "{if told(arc-on-commentary:think-about-it)}\"You said you'd think about it. You turned in the end.\"{/if}",
+        "{if told(arc-on-commentary:mum-wants-word)}\"Your mum still wants a word with me, I hear.\"{/if}",
+        "{if told(arc-on-commentary:radio-pitch)}\"You were on the pitch and I was on the radio, you said. Fair.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "show",
+         "label": "Show him the key.",
+         "tone": "kind",
+         "requires": [
+          "has(item-brass-key)"
+         ],
+         "end": "opened",
+         "told": "showed-key"
+        },
+        {
+         "id": "give-back",
+         "label": "\"It's your room. You open it.\"",
+         "tone": "humble",
+         "requires": [
+          "has(item-brass-key)"
+         ],
+         "end": "his-hand",
+         "told": "your-room"
+        },
+        {
+         "id": "not-now",
+         "label": "\"Not today. I'm late for the meeting.\"",
+         "tone": "cold",
+         "end": "later",
+         "told": "not-today"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "opened": [
+       {
+        "text": "The key is stiff, then it turns. The door goes in on forty years of dust and cold ash.",
+        "useKey": "item-brass-key",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "opened-the-old-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "opened"
+         },
+         "next": "ocr-2-room"
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "his-hand": [
+       {
+        "text": "You put the key in his hand. His fingers shake on it for a second, then it turns.",
+        "useKey": "item-brass-key",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-key-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "his"
+         },
+         "next": "ocr-2-room"
+        },
+        "cutscene": "cs-legend-handshake"
+       }
+      ],
+      "later": [
+       {
+        "text": "\"Tomorrow, then,\" he says, and tries the handle once more on his way past.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "not-today",
+          "strength": 2
+         }
+        ],
+        "snub": "legend",
+        "arc": {
+         "set": {
+          "path": "later"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The legend, by a locked door at the club"
+  },
+  {
+   "id": "ocr-1b-again",
+   "title": "Still locked",
+   "stage": "3d",
+   "after": {
+    "beat": "ocr-1-door",
+    "weeks": [
+     2,
+     4
+    ]
+   },
+   "event": {
+    "id": "arc-ocr-1b-again",
+    "title": "Still locked",
+    "category": "legend",
+    "place": "club:corridor",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.path=='later'"
+     ]
+    },
+    "setup": [
+     "A fortnight on. {legend.short} is on the chair outside the old door with a flask, as if he's been there since."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "\"I'm not getting any younger, son. Neither's the room.\""
+       ],
+       "replies": [
+        {
+         "id": "show",
+         "label": "Show him the key.",
+         "tone": "kind",
+         "requires": [
+          "has(item-brass-key)"
+         ],
+         "end": "opened",
+         "told": "showed-key"
+        },
+        {
+         "id": "give-back",
+         "label": "\"It's your room. You open it.\"",
+         "tone": "humble",
+         "requires": [
+          "has(item-brass-key)"
+         ],
+         "end": "his-hand",
+         "told": "your-room"
+        },
+        {
+         "id": "walk-past",
+         "label": "Walk past.",
+         "tone": "cold",
+         "end": "walked"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "opened": [
+       {
+        "text": "The key is stiff, then it turns. The door goes in on forty years of dust and cold ash.",
+        "useKey": "item-brass-key",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "opened-the-old-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "opened"
+         },
+         "next": "ocr-2-room"
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ],
+      "his-hand": [
+       {
+        "text": "You put the key in his hand. His fingers shake on it for a second, then it turns.",
+        "useKey": "item-brass-key",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "gave-me-the-key-back",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "his"
+         },
+         "next": "ocr-2-room"
+        },
+        "cutscene": "cs-legend-handshake"
+       }
+      ],
+      "walked": [
+       {
+        "text": "You walk past. Next week the chair outside the door is empty, and it stays empty.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": -8,
+          "respect": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "walked-past-the-door",
+          "strength": 3
+         }
+        ],
+        "snub": "legend",
+        "arc": {
+         "end": "still-locked"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "He's waiting by the old door again"
+  },
+  {
+   "id": "ocr-2-room",
+   "title": "The old club room",
+   "stage": "3d",
+   "n": 2,
+   "after": {
+    "beat": "ocr-1-door",
+    "weeks": [
+     0,
+     0
+    ]
+   },
+   "event": {
+    "id": "arc-ocr-2-room",
+    "title": "The old club room",
+    "category": "legend",
+    "place": "club:old-club-room",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "followUp",
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.path=='opened' || arc.path=='his'"
+     ]
+    },
+    "setup": [
+     "Inside it smells of polish and cold ash. The honours board over the fireplace, the long table, the trophy cabinet, and six old team photographs on the far wall. He's on four of them."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "legend",
+       "say": [
+        "\"That chair by the fire was mine. Under the sheet.\"",
+        "\"Last meeting in here, they voted to lock it. Said the new lot wouldn't want it.\"",
+        "{if told(your-room)}\"My room, you said. It's not felt it till now.\"{/if}",
+        "{if told(showed-key) && !told(not-today)}\"You had the key in your pocket all along.\"{/if}",
+        "{if told(not-today) && !told(your-room)}\"Late for your meeting, you were. Forty years, what's a fortnight.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "sit",
+         "label": "Take the sheet off his chair.",
+         "tone": "kind",
+         "end": "his-chair"
+        },
+        {
+         "id": "photos",
+         "label": "\"Which one's you?\"",
+         "tone": "calm",
+         "end": "photos"
+        },
+        {
+         "id": "lads",
+         "label": "\"The new lot want it. Thursdays, the whole squad.\"",
+         "tone": "confident",
+         "end": "lads"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "his-chair": [
+       {
+        "text": "He sits down with a groan and doesn't say anything for a while. Then: \"Same springs.\"",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 7,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-in-my-chair-again",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "room": "chair"
+         }
+        },
+        "cutscene": "cs-quiet-moment"
+       }
+      ],
+      "photos": [
+       {
+        "text": "He finds himself on four of them and tells you a story about each. The last one takes twenty minutes.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "asked-about-the-photos",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "room": "photos"
+         }
+        },
+        "cutscene": "cs-legend-handshake"
+       }
+      ],
+      "lads": [
+       {
+        "text": "Thursday, the squad squeezes round the long table and he tells them about 1968. Nobody looks at a phone.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5,
+          "respect": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "filled-the-old-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "room": "lads"
+         }
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "Through the door, a season late"
+  },
+  {
+   "id": "ocr-3-season-on",
+   "title": "A season on",
+   "stage": "3d",
+   "n": 3,
+   "after": {
+    "beat": "ocr-2-room",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-ocr-3-season-on",
+    "title": "A season on",
+    "category": "legend",
+    "place": "club:old-club-room",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "legend",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.room=='chair' || arc.room=='photos' || arc.room=='lads'"
+     ]
+    },
+    "setup": [
+     "A season on. Somebody has been polishing the cups in the old club room. The minute book is open on the long table, with a new page in it."
+    ],
+    "choices": [
+     {
+      "id": "read",
+      "label": "Read the new page.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "In his small capitals: \"Chair by the fire. Same springs. Thank you.\"",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-in-my-chair-again",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-chair"
+        },
+        "cutscene": "cs-quiet-moment",
+        "if": "arc.room=='chair'"
+       },
+       {
+        "text": "A list of names, one for each face in the six photographs. He's done them all from memory.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "named-the-old-teams",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-photographs"
+        },
+        "cutscene": "cs-hand-over",
+        "if": "arc.room=='photos'"
+       },
+       {
+        "text": "The squad's Thursdays, every one written up: who came, who spoke, the biscuits. He's signed each one.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 5
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "filled-the-old-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-lads-room"
+        },
+        "cutscene": "cs-dressing-room"
+       }
+      ]
+     },
+     {
+      "id": "write",
+      "label": "Write a line under his.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "You write the date and \"Same springs\". When you come back he has underlined it twice.",
+        "effects": {
+         "reputation": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 7
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "sat-in-my-chair-again",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "his-chair"
+        },
+        "cutscene": "cs-handshake",
+        "if": "arc.room=='chair'"
+       },
+       {
+        "text": "You write your own name under the last photograph. He frames the page.",
+        "effects": {
+         "team": 2
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 7
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "named-the-old-teams",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-photographs"
+        },
+        "cutscene": "cs-legend-handshake",
+        "if": "arc.room=='photos'"
+       },
+       {
+        "text": "You write \"Thursday: the whole squad\" and leave the pen in the book for him.",
+        "effects": {
+         "team": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "filled-the-old-room",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-lads-room"
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The old club room, a season on"
+  }
+ ]
+}

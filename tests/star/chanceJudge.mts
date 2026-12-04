@@ -169,7 +169,10 @@ function signature(list: Served[]): string {
  *  through now steps with hiddenMatch's stepInvolved, so it hands out the
  *  chances the real match owes you (one a half on Medium/High). Checked: with
  *  hiddenMatch.ts and matchRadar.ts as before that change, 239:34edfb6f. */
-const OLD_SIGNATURE = "239:78133b40";
+/*  Re-measured 30 Nov 2026 (was 239:78133b40): headers and volleys switched
+ *  off (lib/star/switchedOffKinds.ts, Mikey). Checked: with the list emptied,
+ *  239:78133b40 again. */
+const OLD_SIGNATURE = "239:ad59104d";
 
 const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : "  —  ");
 function stats(list: Served[]) {

@@ -24,6 +24,7 @@ const ALL_GAMES: GameLink[] = [
   { name: "Ten-A-Ball",          description: "Name all ten before your three lives run out", href: "/tenable"  },
   { name: "Football Tic Tac Toe",description: "Pick players to fill the grid",            href: "/tic-tac-toe"},
   { name: "Blind Rankings",      description: "Rank players without knowing who's next",   href: "/blind-rankings" },
+  { name: "Fans FC",             description: "The club our followers run, one vote a day", href: "/fans-fc", beta: true },
 ];
 /** Exported for the phone menu (NavMenu.tsx), which lists the games too. */
 export const GAMES = withoutPaused(ALL_GAMES);

@@ -1,0 +1,297 @@
+{
+ "id": "arc-the-last-highlighter",
+ "title": "The last highlighter",
+ "owner": "dad",
+ "summary": "Your last contract is on the kitchen table, and your dad has taken a day off to read it with a highlighter, the same as he did with your first. He's brought the first one too.",
+ "size": "small",
+ "about": {
+  "who": [
+   "your dad"
+  ],
+  "tone": [
+   "family"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "veteran",
+  "when": [
+   "ended(arc-the-highlighter:his-copy)",
+   "age>=29"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "dad",
+   "pick": "dad"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "mid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "both-copies",
+   "title": "Both copies",
+   "text": "Your dad keeps your first contract and your last one in the same folder, both highlighted, in the same yellow."
+  },
+  {
+   "id": "signed-quick",
+   "title": "Signed quick",
+   "text": "You signed your last contract before your dad could read it. He highlighted his copy anyway, after."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "lhl-1-table",
+   "title": "The kitchen table",
+   "stage": "screen",
+   "gameScreen": "contract",
+   "n": 1,
+   "event": {
+    "id": "arc-lhl-1-table",
+    "title": "The kitchen table",
+    "category": "life",
+    "place": "home",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Your last contract on the kitchen table. Your dad has a highlighter and his reading glasses, and a folder with your first contract in it, the pages gone soft. \"Same as last time. Line by line.\""
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "dad",
+       "say": [
+        "\"Clause nine. They've done it again.\"",
+        "{if told(arc-the-highlighter:page-by-page)}\"You said page by page, the first time. Same again.\"{/if}",
+        "{if told(arc-the-highlighter:page-four)}\"Page four, you said, the first time. Your face.\"{/if}",
+        "{if told(arc-the-highlighter:signed-early)}\"You signed the first one while I was still on page four.\"{/if}",
+        "{if told(arc-the-highlighter:signing-tonight)}\"You said you were signing that night, and you did. Not this time.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "read",
+         "label": "Sit down and read it with him.",
+         "tone": "kind",
+         "end": "read",
+         "told": "read-with-him"
+        },
+        {
+         "id": "sign",
+         "label": "\"Dad, it's fine. I'll just sign.\"",
+         "tone": "calm",
+         "end": "sign",
+         "told": "just-sign"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "read": [
+       {
+        "text": "Three hours. Clause nine is fine this time. He highlights it anyway.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "read"
+         }
+        }
+       }
+      ],
+      "sign": [
+       {
+        "text": "You sign it on the worktop. He puts the highlighter back in his pocket with the lid on.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "sign"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "Your dad wants to read your last contract"
+  },
+  {
+   "id": "lhl-2-later",
+   "title": "The folder",
+   "stage": "screen",
+   "gameScreen": "contract",
+   "after": {
+    "beat": "lhl-1-table",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-lhl-2-later",
+    "title": "The folder",
+    "category": "life",
+    "place": "home:dads",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "dad",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. Your dad's folder is out on the table at Christmas.",
+     "{if told(read-with-him)}\"Three hours you sat with me,\" he says. \"Clause nine and all.\"{/if}{if told(just-sign)}\"You said it was fine and just signed,\" he says. \"It was fine.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "look",
+      "label": "Look in the folder.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.path=='read'",
+        "text": "First contract, last contract, both yellow. Clause nine on both.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 8
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "read-both-my-contracts",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "both-copies"
+        },
+        "cutscene": "cs-handshake",
+        "book": "both-contracts-highlighted"
+       },
+       {
+        "text": "Your last contract, highlighted after you'd signed it. Clause nine twice.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -2,
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "signed-the-last-one-without-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "signed-quick"
+        },
+        "cutscene": "cs-handshake"
+       }
+      ]
+     },
+     {
+      "id": "leave",
+      "label": "Leave it for him.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "arc.path=='read'",
+        "text": "He shows the whole table anyway.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "read-both-my-contracts",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "both-copies"
+        },
+        "cutscene": "cs-drive-past",
+        "book": "both-contracts-highlighted"
+       },
+       {
+        "text": "He puts it away before you can see.",
+        "npc": [
+         {
+          "slot": "dad",
+          "bond": -4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "dad",
+          "tag": "signed-the-last-one-without-me",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "signed-quick"
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "dad",
+      "pick": "dad"
+     }
+    ]
+   },
+   "hint": "A season on, your dad's folder"
+  }
+ ]
+}

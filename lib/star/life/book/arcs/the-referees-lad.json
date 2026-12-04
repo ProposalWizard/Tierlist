@@ -1,0 +1,338 @@
+{
+ "id": "arc-the-referees-lad",
+ "title": "The referee's lad",
+ "owner": "referee",
+ "summary": "The referee's son, the one you signed a shirt for, is a referee himself now. Tonight he's in the middle of your game, his first in the league, and his dad is in the stand.",
+ "size": "small",
+ "about": {
+  "who": [
+   "the referee"
+  ],
+  "tone": [
+   "warm"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.45,
+  "tier": "uncommon",
+  "stage": "any",
+  "when": [
+   "ended(arc-the-referees-son:his-sons-shirt)"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "referee",
+   "pick": "referee"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "mid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "good-game",
+   "title": "A good game",
+   "text": "The referee's son refereed your game and got every big call right. His dad framed the team sheet."
+  },
+  {
+   "id": "the-big-call",
+   "title": "The big call",
+   "text": "The referee's son gave a penalty against you in his first game. It was right. You told him so."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "rld-1-tunnel",
+   "title": "The tunnel",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-rld-1-tunnel",
+    "title": "The tunnel",
+    "category": "life",
+    "place": "ground:tunnel",
+    "size": "small",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "referee",
+    "trigger": {
+     "when": [
+      "walkout"
+     ]
+    },
+    "setup": [
+     "In the tunnel the referee is twenty-three, very nervous and very tidy. You signed a shirt for him when he was a boy. He doesn't mention it, so you can tell he's thinking about it."
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "referee",
+       "say": [
+        "His dad, {referee.short}, is in the main stand in a suit, holding his programme with both hands.",
+        "{if told(arc-the-referees-son:give-his-name)}He catches your eye and mouths it: \"You asked his name.\"{/if}{if told(arc-the-referees-son:bring-it-next)}He catches your eye and mouths it: \"Thanks for the post.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "wish",
+         "label": "\"Have a good one, ref.\"",
+         "tone": "kind",
+         "end": "wish",
+         "told": "good-one-ref"
+        },
+        {
+         "id": "shirt",
+         "label": "\"Still got the shirt?\"",
+         "tone": "confident",
+         "end": "shirt",
+         "told": "still-got-shirt"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing. Let him do his job.",
+         "tone": "calm",
+         "silent": true,
+         "end": "quiet",
+         "told": "let-him-work"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "wish": [
+       {
+        "text": "He nods. In the seventy-first minute he gives a penalty against you, and it's right.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "pen"
+         }
+        }
+       }
+      ],
+      "shirt": [
+       {
+        "text": "He goes red. \"In a frame.\" Then he books you for a late one in the first half and doesn't look sorry.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "book"
+         }
+        }
+       }
+      ],
+      "quiet": [
+       {
+        "text": "He has a good game. You don't notice him once, which is the best thing you can say about a referee.",
+        "npc": [
+         {
+          "slot": "referee",
+          "respect": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "good"
+         }
+        }
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "referee",
+      "pick": "referee"
+     }
+    ]
+   },
+   "hint": "The referee's son is refereeing your game"
+  },
+  {
+   "id": "rld-2-later",
+   "title": "His letter",
+   "stage": "phone",
+   "after": {
+    "beat": "rld-1-tunnel",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-rld-2-later",
+    "title": "His letter",
+    "category": "life",
+    "place": "home",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "referee",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on. A letter from {referee.short}, the dad, on headed paper from the referees' society.",
+     "{if told(good-one-ref)}The letter starts: \"You told him to have a good one. He did.\"{/if}",
+     "{if told(still-got-shirt)}The letter starts: \"You asked if he'd still got the shirt. It's in the frame.\"{/if}",
+     "{if told(let-him-work)}The letter starts: \"You let him do his job. That's all a ref asks.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "read",
+      "label": "Read it.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.path=='pen'",
+        "text": "\"He said you shook his hand after he gave the penalty. He talks about it at every course.\"",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "effects": {
+         "reputation": 2
+        },
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "shook-my-lads-hand-after-the-penalty",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-big-call"
+        },
+        "cutscene": "cs-sofa-text"
+       },
+       {
+        "text": "\"He's on the list for the top league now. He says you were the first to wish him luck.\"",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "reputation": 1
+        },
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "wished-my-lad-luck",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "good-game"
+        },
+        "cutscene": "cs-sofa-text",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
+        }
+       }
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Keep it for later.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "if": "!arc.path=='pen'",
+        "text": "You read it a week later: his son is on the top list. The team sheet from that night is framed in their hall.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "effects": {
+         "reputation": 1
+        },
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "wished-my-lad-luck",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "good-game"
+        },
+        "cutscene": "cs-hand-over",
+        "book": {
+         "tag": "team-sheet-in-their-hall",
+         "strength": 2
+        }
+       },
+       {
+        "text": "You read it a week later. The penalty was right, and the lad still thinks about your handshake.",
+        "npc": [
+         {
+          "slot": "referee",
+          "bond": 4,
+          "respect": 4
+         }
+        ],
+        "effects": {
+         "reputation": 2
+        },
+        "remember": [
+         {
+          "slot": "referee",
+          "tag": "shook-my-lads-hand-after-the-penalty",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "the-big-call"
+        },
+        "cutscene": "cs-hand-over"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "referee",
+      "pick": "referee"
+     }
+    ]
+   },
+   "hint": "A season on, a letter from the referee"
+  }
+ ]
+}

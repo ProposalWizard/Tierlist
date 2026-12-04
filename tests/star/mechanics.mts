@@ -87,17 +87,20 @@ const career = (games: number, skills: Partial<CareerState["skills"]>, story = t
   careerStats: { appearances: games },
   skills: { pace: 40, power: 40, technique: 40, vision: 40, freeKick: 40, aerial: 40, ...skills },
 }) as unknown as CareerState;
-check(!mechanicOpen(career(3 - 1, {}), "aerial") && mechanicOpen(career(3, {}), "aerial"), "aerial opens after game 3");
-check(aerialIntroGame(career(3, {})) && !aerialIntroGame(career(4, {})), "game 4 is the header-and-volley game");
+// Headers and volleys are out for now (Mikey, 30 Nov 2026): closed for every
+// career, old saves too, no game-4 intro, no guide.
+check(!mechanicOpen(career(3, {}), "aerial") && !mechanicOpen(career(50, {}), "aerial"), "aerial: taken out, closed even after game 50");
+check(!mechanicOpen(career(0, {}, false), "aerial"), "aerial: closed on an old save too");
+check(!aerialIntroGame(career(3, {})), "game 4 brings no header or volley");
 check(!mechanicOpen(career(3, {}), "dribble") && mechanicOpen(career(4, {}), "dribble"), "moving with the ball opens after game 4 (in game 5)");
 check(!mechanicOpen(career(0, { pace: 59 }), "steer") && mechanicOpen(career(0, { pace: 60 }), "steer"), "steer your run at Pace 60");
 check(!mechanicOpen(career(0, { pace: 64 }), "sprint") && mechanicOpen(career(0, { pace: 65 }), "sprint"), "sprint at Pace 65");
 const maxed = career(50, { pace: 99, power: 99, technique: 99, vision: 99 });
 for (const id of ["powerShot", "knuckle", "skillMoves", "oneTwo"] as const) check(!mechanicOpen(maxed, id), `${id}: waiting for a future update, closed even at 99`);
 const old = career(0, {}, false);
-check(Object.values(mechanicsFor(old)).every(Boolean), "a save from before the story order keeps every move");
+check(MECHANICS.every((m) => m.paused ? !mechanicsFor(old)[m.id] : mechanicsFor(old)[m.id]), "a save from before the story order keeps every move but a paused one");
 check(MECHANICS.every((m) => m.guide.title && m.guide.line), "every move has its guide written");
-check(mechanicGuideDue(career(3, {})) === "aerial", "after game 3 the headers-and-volleys guide is due");
+check(mechanicGuideDue(career(3, {})) === null, "after game 3 no headers-and-volleys guide");
 
 if (fails) { console.log(`FAIL (${fails})`); process.exit(1); }
 console.log("PASS — new careers open their moves one at a time, each with a guide");

@@ -1,0 +1,323 @@
+{
+ "id": "arc-season-two",
+ "title": "Season two",
+ "owner": "agent",
+ "summary": "The documentary did well. Now they want a second series, and this time they want your mum as a main character. She's already bought a new cardigan.",
+ "size": "small",
+ "about": {
+  "who": [
+   "your agent",
+   "your mum"
+  ],
+  "tone": [
+   "funny",
+   "fame"
+  ]
+ },
+ "start": {
+  "chance": 0.02,
+  "careers": 0.22,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "ended(arc-the-documentary:the-good-one|the-row)"
+  ]
+ },
+ "shape": {
+  "kind": "sequel"
+ },
+ "cast": [
+  {
+   "slot": "agent",
+   "pick": "agent"
+  },
+  {
+   "slot": "mum",
+   "pick": "mum"
+  }
+ ],
+ "vars": {
+  "path": "none",
+  "mid": "none"
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "mums-series",
+   "title": "Mum's series",
+   "text": "The second series of your documentary was really about your mum. She gets stopped in the supermarket."
+  },
+  {
+   "id": "no-season-two",
+   "title": "No season two",
+   "text": "You said no to a second series. Your mum kept the cardigan."
+  }
+ ],
+ "promises": {},
+ "beats": [
+  {
+   "id": "ss2-1-ask",
+   "title": "Series two",
+   "stage": "phone",
+   "n": 1,
+   "event": {
+    "id": "arc-ss2-1-ask",
+    "title": "Series two",
+    "category": "life",
+    "place": "home",
+    "size": "small",
+    "rarity": "common",
+    "template": "phone-call",
+    "screen": "telltale",
+    "speaker": "agent",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "Your agent, very excited, on speaker in your mum's kitchen. \"Series two! They loved your mum. They want her front and centre. Bingo, the hairdresser's, all of it.\""
+    ],
+    "talk": {
+     "start": "a",
+     "nodes": {
+      "a": {
+       "who": "mum",
+       "say": [
+        "Your mum is wearing a cardigan you've never seen. The label is still on it.",
+        "{if told(arc-the-documentary:no-cameras)}\"You promised me no cameras in my kitchen once. I've done the grouting now, mind.\"{/if}",
+        "{if told(arc-the-documentary:theyll-pay-you)}\"You said they'd pay me. They did. That's where the cardigan came from.\"{/if}"
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"If Mum wants it, yes.\"",
+         "tone": "kind",
+         "end": "yes",
+         "told": "if-mum-wants"
+        },
+        {
+         "id": "rules",
+         "label": "\"Yes, but nothing at the hairdresser's.\"",
+         "tone": "confident",
+         "end": "rules",
+         "told": "not-the-hairdressers"
+        },
+        {
+         "id": "no",
+         "label": "\"No. Once was enough.\"",
+         "tone": "honest",
+         "end": "no",
+         "told": "once-was-enough"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "yes": [
+       {
+        "text": "Your mum takes the label off the cardigan.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 5
+         },
+         {
+          "slot": "agent",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        },
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "rules": [
+       {
+        "text": "The producer agrees to everything and then films the hairdresser's anyway.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "yes"
+         }
+        },
+        "cutscene": "cs-sofa-text"
+       }
+      ],
+      "no": [
+       {
+        "text": "Your agent goes very quiet. Your mum keeps the label on, just in case.",
+        "npc": [
+         {
+          "slot": "agent",
+          "grudge": 4
+         },
+         {
+          "slot": "mum",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "set": {
+          "path": "no"
+         }
+        },
+        "cutscene": "cs-drive-past"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "They want a second series of the documentary",
+   "cutscene": "cs-drive-call"
+  },
+  {
+   "id": "ss2-2-later",
+   "title": "Episode one",
+   "stage": "phone",
+   "after": {
+    "beat": "ss2-1-ask",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "n": 2,
+   "event": {
+    "id": "arc-ss2-2-later",
+    "title": "Episode one",
+    "category": "life",
+    "place": "home",
+    "size": "small",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "agent",
+    "trigger": {
+     "when": [
+      "home:evening"
+     ]
+    },
+    "setup": [
+     "A season on.",
+     "{if told(if-mum-wants)}Mum texts first: \"You said if I wanted it. I did. Come at eight.\"{/if}",
+     "{if told(not-the-hairdressers)}Mum texts first: \"No hairdresser's, you told them. So they filmed the bingo twice.\"{/if}",
+     "{if told(once-was-enough)}Mum texts first: \"Once was enough, you said. You're still coming round to watch it.\"{/if}"
+    ],
+    "choices": [
+     {
+      "id": "watch",
+      "label": "Watch episode one with Mum.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "arc.path=='yes'",
+        "text": "It's twenty minutes of your mum at bingo and four of you. It's the best thing on.",
+        "effects": {
+         "fame": 2
+        },
+        "arc": {
+         "end": "mums-series"
+        }
+       },
+       {
+        "text": "There is no episode one. You watch the old one again with her and she does the voices.",
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 4
+         },
+         {
+          "slot": "agent",
+          "grudge": 2
+         }
+        ],
+        "arc": {
+         "end": "no-season-two"
+        }
+       }
+      ]
+     },
+     {
+      "id": "skip",
+      "label": "Don't watch it.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "if": "arc.path=='yes'",
+        "text": "Your mum gets stopped in the supermarket four times on the Monday.",
+        "effects": {
+         "fame": 2
+        },
+        "npc": [
+         {
+          "slot": "mum",
+          "bond": 3
+         }
+        ],
+        "remember": [
+         {
+          "slot": "mum",
+          "tag": "made-me-famous-at-the-supermarket",
+          "strength": 2
+         }
+        ],
+        "arc": {
+         "end": "mums-series"
+        }
+       },
+       {
+        "text": "Your agent sends you a list of what you could have earned.",
+        "npc": [
+         {
+          "slot": "agent",
+          "bond": -3,
+          "grudge": 3
+         }
+        ],
+        "effects": {
+         "moneyWeeks": -1
+        },
+        "arc": {
+         "end": "no-season-two"
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "agent",
+      "pick": "agent"
+     },
+     {
+      "slot": "mum",
+      "pick": "mum"
+     }
+    ]
+   },
+   "hint": "A season on, series two"
+  }
+ ]
+}

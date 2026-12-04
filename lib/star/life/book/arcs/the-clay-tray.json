@@ -1,0 +1,725 @@
+{
+ "id": "arc-the-clay-tray",
+ "title": "The clay tray",
+ "owner": "kitman",
+ "summary": "Your first week at United. In the old boot room every new signing presses a boot into a tray of wet clay, sixty years of them on the shelves. Yours cracks across the heel. The kit man wants it done again; the club legend says leave it, it's luck. A season on, one of them goes up on the wall.",
+ "size": "medium",
+ "about": {
+  "who": [
+   "kit man",
+   "club legend"
+  ],
+  "tone": [
+   "warm",
+   "funny"
+  ]
+ },
+ "start": {
+  "chance": 0.22,
+  "careers": 0.3,
+  "tier": "rare",
+  "stage": "any",
+  "when": [
+   "club:manchester-united",
+   "clubApps<=12"
+  ]
+ },
+ "shape": {
+  "kind": "walk-up"
+ },
+ "cast": [
+  {
+   "slot": "kitman",
+   "pick": "kitman"
+  },
+  {
+   "slot": "legend",
+   "pick": "legend"
+  }
+ ],
+ "vars": {
+  "tray": "none",
+  "told": 0
+ },
+ "clocks": [],
+ "ends": [
+  {
+   "id": "cracked-on-the-wall",
+   "title": "The cracked print",
+   "text": "Your cracked boot print is on the wall of the old boot room, with sixty years of others. The legend says it's the luckiest one there."
+  },
+  {
+   "id": "a-clean-print",
+   "title": "A clean print",
+   "text": "A clean boot print, cast in plaster, on the shelf the kit man keeps for the ones he's proud of."
+  },
+  {
+   "id": "gave-the-space",
+   "title": "The space on the wall",
+   "text": "You gave your place on the boot room wall to an academy lad. His print is up there. Yours isn't, and you don't mind."
+  }
+ ],
+ "promises": {
+  "p-tray": {
+   "id": "p-tray",
+   "to": "kitman",
+   "text": "Be in at seven on Thursday to press a new tray",
+   "due": {
+    "weeks": [
+     0,
+     2
+    ]
+   },
+   "keptBy": {
+    "beat": "clay-2-thursday",
+    "ends": [
+     "go"
+    ]
+   },
+   "dueText": "Thursday, seven o'clock, the boot room",
+   "remind": "\"Thursday. Seven. I'm mixing it Wednesday night. {kitman.signoff}\"",
+   "kept": {
+    "text": "You said you'd be in at seven for the tray, and you were.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": 4,
+      "respect": 3
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "came-in-for-the-tray",
+      "strength": 2
+     }
+    ]
+   },
+   "broken": {
+    "text": "You told the kit man you'd be in at seven for the tray.",
+    "npc": [
+     {
+      "slot": "kitman",
+      "bond": -6,
+      "grudge": 4
+     }
+    ],
+    "remember": [
+     {
+      "slot": "kitman",
+      "tag": "left-me-with-the-clay",
+      "strength": 3
+     }
+    ]
+   }
+  }
+ },
+ "beats": [
+  {
+   "id": "clay-1-tray",
+   "title": "The clay tray",
+   "stage": "3d",
+   "n": 1,
+   "event": {
+    "id": "arc-clay-1-tray",
+    "title": "The clay tray",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "telltale",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "The old boot room, under the stairs. Wooden trays of dried clay on every shelf, stacked like baking trays, a boot print in each one and a date scratched in the corner. 1966. 1979. 1994. {kitman.name} has a fresh one on the bench, still wet."
+    ],
+    "talk": {
+     "start": "k1",
+     "nodes": {
+      "k1": {
+       "who": "kitman",
+       "say": [
+        "You press your right boot in. There's a crack like a pistol shot. It's gone right across the heel. {kitman.short} stares at it. \"Never had one do that. Not in all my years.\""
+       ],
+       "replies": [
+        {
+         "id": "redo",
+         "label": "\"Can we do it again?\"",
+         "tone": "humble",
+         "goto": "k2"
+        },
+        {
+         "id": "luck",
+         "label": "\"Is that bad luck?\"",
+         "tone": "humble",
+         "goto": "l1"
+        },
+        {
+         "id": "laugh",
+         "label": "\"Leave it. It's mine now.\"",
+         "tone": "confident",
+         "goto": "l1"
+        },
+        {
+         "id": "quiet",
+         "label": "Say nothing.",
+         "silent": true,
+         "goto": "l1"
+        }
+       ]
+      },
+      "k2": {
+       "who": "kitman",
+       "say": [
+        "\"I'll mix a fresh one. It wants to set overnight. Thursday, seven, before the others are in.\""
+       ],
+       "replies": [
+        {
+         "id": "yes",
+         "label": "\"Seven. I'll be here.\"",
+         "tone": "kind",
+         "end": "redo",
+         "promise": "p-tray",
+         "var": {
+          "tray": "redo"
+         }
+        },
+        {
+         "id": "l",
+         "label": "Look at the doorway. Somebody's been watching.",
+         "tone": "calm",
+         "goto": "l1"
+        }
+       ]
+      },
+      "l1": {
+       "who": "legend",
+       "say": [
+        "{legend.name} is in the doorway in a club blazer. \"Cracked? Mine cracked in my first week. Best thing that ever happened to me. Leave it, son. The lucky ones crack.\""
+       ],
+       "replies": [
+        {
+         "id": "keep",
+         "label": "\"Then it stays cracked.\"",
+         "tone": "confident",
+         "end": "keep",
+         "var": {
+          "tray": "cracked"
+         },
+         "told": "stays-cracked"
+        },
+        {
+         "id": "both",
+         "label": "\"I'll still do Thursday. For him.\"",
+         "tone": "kind",
+         "end": "both",
+         "promise": "p-tray",
+         "var": {
+          "tray": "both"
+         },
+         "told": "thursday-for-him"
+        },
+        {
+         "id": "unsure",
+         "label": "\"Was it lucky for you?\"",
+         "tone": "humble",
+         "end": "keep",
+         "var": {
+          "tray": "cracked"
+         },
+         "told": "lucky-for-you"
+        }
+       ]
+      }
+     },
+     "ends": {
+      "redo": [
+       {
+        "text": "He writes THURSDAY 7 on the back of his hand in biro and slides the cracked tray under the bench.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 4,
+          "respect": 2
+         }
+        ],
+        "cutscene": "cs-handshake"
+       }
+      ],
+      "keep": [
+       {
+        "text": "{legend.short} picks up a stick and scratches the date in the corner for you. \"There. Now it's official.\" {kitman.short} shakes his head and puts it on the shelf.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 6,
+          "respect": 3
+         },
+         {
+          "slot": "kitman",
+          "respect": -2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "kept-the-cracked-tray",
+          "strength": 2
+         }
+        ],
+        "book": {
+         "tag": "clay-tray-cracked",
+         "strength": 2
+        },
+        "unlock": "old-boot-room",
+        "cutscene": "cs-kit-room"
+       }
+      ],
+      "both": [
+       {
+        "text": "\"Two trays,\" says {kitman.short}. \"Nobody's ever had two.\" {legend.short} says that's luckier still.",
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 4
+         },
+         {
+          "slot": "kitman",
+          "bond": 4
+         }
+        ],
+        "unlock": "old-boot-room"
+       }
+      ]
+     }
+    },
+    "choices": [],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "There's a tray of wet clay in the old boot room"
+  },
+  {
+   "id": "clay-2-thursday",
+   "title": "Thursday at seven",
+   "stage": "3d",
+   "after": {
+    "beat": "clay-1-tray",
+    "weeks": [
+     0,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-clay-2-thursday",
+    "title": "Thursday at seven",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "small",
+    "rarity": "follow-up",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ],
+     "requires": [
+      "arc.tray=='redo' || arc.tray=='both'"
+     ]
+    },
+    "setup": [
+     "Thursday, ten to seven. The car park's empty. The boot room light is on, and the kettle."
+    ],
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go in and press it again.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "It takes clean, heel and all. {kitman.short} holds it up to the strip light like a newborn and doesn't say anything for a bit.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 3,
+          "respect": 2
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "came-in-for-the-tray",
+          "strength": 2
+         }
+        ],
+        "cutscene": "cs-car-park"
+       }
+      ]
+     },
+     {
+      "id": "bed",
+      "label": "Stay in bed. He'll understand.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "He waits till twenty past with the clay going hard, then scrapes it into the bin.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -3
+         }
+        ],
+        "promiseBroken": [
+         "p-tray"
+        ],
+        "cutscene": "cs-sofa-text"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "The kit man is mixing a fresh tray"
+  },
+  {
+   "id": "clay-3-tour",
+   "title": "The tour",
+   "stage": "3d",
+   "n": 2,
+   "after": {
+    "beat": "clay-1-tray",
+    "weeks": [
+     3,
+     8
+    ]
+   },
+   "event": {
+    "id": "arc-clay-3-tour",
+    "title": "The tour",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "common",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A stadium tour comes through the old boot room while you're getting strapped. Thirty people in lanyards. The guide stops at the shelves and points at your tray.",
+     "{if arc.tray=='redo'}\"And this is our newest. Lovely clean print.\"{/if}{if !arc.tray=='redo'}\"And this one cracked the day he signed. First time in sixty years.\"{/if}{if book('derby-winner')} He mentions your derby winner too. Twice.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "story",
+      "label": "Tell them the crack's for luck.",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "text": "A lad of about nine asks if he can touch it. You let him. His dad takes a photo of his finger in the crack, and it's on the club's page by teatime.",
+        "effects": {
+         "fans": 4
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 3
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": 1
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "sign",
+      "label": "Sign the lad's tour ticket and get on.",
+      "tone": "calm",
+      "outcomes": [
+       {
+        "text": "You sign it on the bench. The guide moves them on to the dressing room. The lad walks backwards the whole way.",
+        "effects": {
+         "fans": 2
+        },
+        "arc": {
+         "set": {
+          "told": 0
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "hide",
+      "label": "Keep your head down. You're not a museum piece.",
+      "tone": "cold",
+      "outcomes": [
+       {
+        "text": "The guide tells the story for you, wrong. In his version you cried.",
+        "effects": {
+         "fans": -1,
+         "team": 1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 1
+         }
+        ],
+        "arc": {
+         "set": {
+          "told": 0
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A stadium tour is coming through the boot room"
+  },
+  {
+   "id": "clay-4-wall",
+   "title": "Sixty years of trays",
+   "stage": "3d",
+   "n": 3,
+   "after": {
+    "beat": "clay-1-tray",
+    "seasons": [
+     1,
+     1
+    ]
+   },
+   "event": {
+    "id": "arc-clay-4-wall",
+    "title": "Sixty years of trays",
+    "category": "club",
+    "place": "compound:boot-room",
+    "size": "medium",
+    "rarity": "callback",
+    "template": "talk-scene",
+    "screen": "card",
+    "speaker": "kitman",
+    "trigger": {
+     "when": [
+      "arrive:training"
+     ]
+    },
+    "setup": [
+     "A season on. The club is moving the old trays out of the boot room and casting the best of them in plaster for the wall. {kitman.short} has a list on a clipboard and a pencil behind his ear.",
+     "\"One of yours goes up. Your choice.\"{if mem(kitman,'left-me-with-the-clay')} He doesn't look at you when he says it.{/if}"
+    ],
+    "choices": [
+     {
+      "id": "cracked",
+      "label": "\"The cracked one.\"",
+      "tone": "confident",
+      "outcomes": [
+       {
+        "if": "arc.tray=='cracked' || arc.tray=='both'",
+        "text": "It goes up between 1966 and 1979, crack and all. {legend.short} comes down to see it and runs his thumb along the heel.",
+        "effects": {
+         "fans": 3,
+         "reputation": 3
+        },
+        "npc": [
+         {
+          "slot": "legend",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "legend",
+          "tag": "kept-the-cracked-tray",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "cracked-on-the-wall"
+        },
+        "book": {
+         "tag": "clay-tray-cracked",
+         "strength": 3,
+         "echo": {
+          "seasons": [
+           2,
+           4
+          ],
+          "who": "legend",
+          "line": "\"Walked past your tray today. Still cracked. Still lucky. {legend.signoff}\""
+         }
+        },
+        "give": "item-clay-print"
+       },
+       {
+        "text": "\"Binned it,\" says {kitman.short}. \"You had a clean one done.\" He casts the clean one. {legend.short} says it's the wrong one, but it's a nice print.",
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 3
+         },
+         {
+          "slot": "legend",
+          "bond": -2
+         }
+        ],
+        "arc": {
+         "end": "a-clean-print"
+        },
+        "give": "item-clay-print"
+       }
+      ]
+     },
+     {
+      "id": "clean",
+      "label": "\"The clean one.\"",
+      "tone": "kind",
+      "outcomes": [
+       {
+        "if": "mem(kitman,'left-me-with-the-clay')",
+        "text": "There isn't one. You never came in on the Thursday. {kitman.short} casts the cracked one without a word and puts it on the end of the row.",
+        "effects": {
+         "team": -1
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": -2
+         },
+         {
+          "slot": "legend",
+          "bond": 4
+         }
+        ],
+        "arc": {
+         "end": "cracked-on-the-wall"
+        },
+        "book": {
+         "tag": "clay-tray-cracked",
+         "strength": 3
+        },
+        "give": "item-clay-print"
+       },
+       {
+        "text": "{kitman.short} casts it himself, sleeves rolled up, and puts it on the middle shelf, the one he keeps for the ones he's proud of.",
+        "effects": {
+         "team": 3
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 8,
+          "respect": 4
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "chose-my-tray",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "a-clean-print"
+        },
+        "give": "item-clay-print"
+       }
+      ]
+     },
+     {
+      "id": "lad",
+      "label": "\"Neither. Put up one of the academy lads.\"",
+      "tone": "humble",
+      "outcomes": [
+       {
+        "text": "{kitman.short} looks at you for a long time, then rubs your name off the clipboard and writes a sixteen-year-old's. The lad finds out at lunch and has to sit down.",
+        "effects": {
+         "team": 5,
+         "fans": 2
+        },
+        "npc": [
+         {
+          "slot": "kitman",
+          "bond": 6,
+          "respect": 8
+         },
+         {
+          "slot": "legend",
+          "respect": 6
+         }
+        ],
+        "remember": [
+         {
+          "slot": "kitman",
+          "tag": "gave-up-my-wall",
+          "strength": 3
+         }
+        ],
+        "arc": {
+         "end": "gave-the-space"
+        },
+        "noteSquad": "gave-the-lad-the-wall"
+       }
+      ]
+     }
+    ],
+    "callbacks": [],
+    "cast": [
+     {
+      "slot": "kitman",
+      "pick": "kitman"
+     },
+     {
+      "slot": "legend",
+      "pick": "legend"
+     }
+    ]
+   },
+   "hint": "A season on, the trays are going up on the wall"
+  }
+ ]
+}
