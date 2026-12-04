@@ -109,10 +109,10 @@
    ["raw/street-wide-high.webp", "High, from above. Roofs are flat white"],
    ["raw/street-low.webp", "Low. Pixel ratio drops to 1: soft"],
    ["raw/street-face-low.webp", "Low face"]]},
-  "home-player": {"title": "Home screen player", "score": 6.6, "sub": "High, Low", "shots": [
+  "home-player": {"title": "Home screen player", "score": 6.5, "sub": "High, Low", "shots": [
    ["raw/home-player-high.webp", "High. Painted stadium behind a clean figure"],
    ["raw/home-player-low.webp", "Low"]]},
-  "transitions": {"title": "Transition clips (off in the career)", "score": 3.8, "sub": "High", "shots": [
+  "transitions": {"title": "Transition clips (off in the career)", "score": 3.6, "sub": "High", "shots": [
    ["raw/transition-car-high.webp", "Garden to car. He stands inside the open door"],
    ["raw/transition-door-high.webp", "Front door. A cardboard brick wall; a white oval glare above"]]}
  },
