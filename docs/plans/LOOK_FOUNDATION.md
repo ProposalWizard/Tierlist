@@ -532,3 +532,65 @@ marble, mirrors, ropes). The light pools were 11 draws, now 1. Medium casino: 68
 ### Reasoned, not seen
 - Walking: the pillars and half-pillars are added to the room's walk boxes and circles; the casino tests pass,
   but no one has walked round them.
+
+### Round 6: jewellery that reads, the carpet laid in pieces, mirrors that reflect (4 Dec 2026)
+Asked: the jewellery "barely reads" (a grey speck in its case, the niche behind it empty), the carpet's medallion
+grid shows in long views, the pillar mirrors read as grey boards; optional, an atlas for the neon signs and slot
+colours. Stills: `docs/plans/look-moves/r6-*` (390x844 @2x; `-low` = Low). Every after-still was looked at.
+Credits spent on Higgsfield: 0.
+
+**The counter card is a jeweller's counter shot** (`shop3d/jewelDisplay.ts` `closeShot`). The lens eases to 26
+degrees as the card opens (`lensK` in `shop3d/scene.ts`) and the camera stands outside the case at the distance
+that fits the piece's measured size (watch about 0.45 m, necklace on its bust about 1.4 m). The piece stays real
+size (`SHOWPIECE_M` unchanged). Seen: the watch fills about 40% of the frame's width (was about 18%), the
+necklace and bust fill the frame (`r6-shop-watch-card-*`, `r6-shop-jewellery-card-*`, `r6-shop-necklace-card-*`).
+Soft glints (`makeSparkle`, one Points draw, only while the card is open): nine points on the piece's bright metal
+(read from its own picture), each flashing briefly, peak 0.75 in linear light (under the glow threshold). Seen on
+the gold watch and the necklace; no glare. The case's velvet is a navy you can see (`#26315c`, was near black).
+
+**The niches are dressed** (`dressNiches`): a burgundy velvet back; a navy velvet board with five 45 cm chains
+hanging from hooks, each with a stone pendant, and drop earrings between them; a ring tray with eight rings (2 cm,
+some set with a stone); a bust (31 cm) with a necklace and pendant; a watch stand with three 38 mm watches. Gold
+and silver alternate niche by niche. All real size. Four shared materials (velvet, gold, silver, stone), joined by
+freezeStatic, plus one glint draw for the stones. Seen: `r6-shop-niche-*`, `r6-shop-jewellery-*`.
+
+**The carpet is laid like a real one** (`casino3d/carpet.ts`). The floor is cut into lays of the same pattern: the
+roulette and blackjack rugs turned 45 degrees and 1.3x larger, the racing rug 1.15x, the field left and right of
+the main runner a quarter turn apart. Every seam lies under a navy-and-gold border band (0.28 m) or a runner
+(1.1 m, navy with a gold trellis, burgundy edges): one from the doors to the racing rug, two across the room
+between the tables and the slots. Still one floor draw; bands and runners two more. `tests/star/casinoCarpet.mts`
+walks the floor at 5 cm and checks that no seam is bare, the tables sit on their rugs, nothing crosses a pillar
+and no runner lies on a rug. Seen: the grid no longer runs across the room (`r6-casino-long-*`, `r6-casino-wide-*`).
+
+**The mirrors reflect a painted casino** (`dressing.ts` `reflectCanvas`): an equirect picture of the room (lit
+walls and lamps at eye height, chandeliers above, red carpet below) as the mirror's reflection map; smoked bronze
+glass (metal 1, roughness 0.04) with the old foxing over it. No real-time reflection on any tier. Each face shows a
+different part and it slides as you walk (reasoned; the stills are single frames). Seen: warm glass with a bright
+streak, not a grey board (`r6-casino-pillar-*`). The first try was magenta (the slot glow): repainted.
+
+**Atlases**: the three neon signs share one picture and material; the three slot cabinet colours are one material
+with a 3-pixel swatch picture. 4 draws fewer where they are in view (reasoned from the material count; the door
+view was not measured before).
+
+#### Cost of one frame (draw calls / triangles, build machine)
+| View | High before → after | Low before → after |
+|---|---|---|
+| Shop, watch card | 52/41k → 55/58k | 51/27k → 54/38k |
+| Shop, necklace card | 53/43k → 58/59k | – |
+| Shop, a niche | 54/42k → 52/55k | 53/27k → 51/35k |
+| Shop, wide | 84/117k → 86/133k | 84/103k → 86/113k |
+| Casino (start) | 72/124k → 73/124k | 62/52k → 63/52k |
+| Casino, long view | 71/124k → 72/124k | 61/52k → 62/52k |
+| Casino, wide | 83/125k → 84/125k | – |
+| Casino, a pillar | 46/93k → 49/94k | 38/36k → 41/36k |
+
+The shop gains 2 to 5 draws (the glint draws, the dressing's gold, silver and stone) and 12k to 17k triangles
+on High (the niche dressing; Low builds it at 60% of the segments). The casino gains 1 to 3 draws (the bands and
+runners) where the atlases are not in view.
+
+#### Still weak
+- The watch sits a little right of the frame's middle as it turns (its bracelet is off its turning axis).
+- The board in each niche is a flat navy panel; from across the shop it reads as a dark rectangle.
+- Glints flash on a beat: a still catches two or three of nine; nobody has watched them move on a phone.
+- The mirrors show a painted room, so a person walking past is not in them.
+- The pillar's bright marble hotspot on Low was there before this round.

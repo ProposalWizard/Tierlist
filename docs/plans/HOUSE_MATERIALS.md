@@ -79,6 +79,11 @@ Harry: "casino needs alot of work texturally and to look interesting." Five pain
 | felt | 0.8 m | 512 px | 640 px per metre | Near-white fibre and mottle; the material colour makes it green, blue or red. Wear is laid per table on top |
 | damask | 0.6 x 0.9 m | 512 x 768 px | 853 px per metre | A flower on a half-drop, in tone; the material colour sets it (wallpaper, ceiling) |
 
+Round 6 (4 Dec 2026), the casino only, painted in `casino3d/carpet.ts` and `casino3d/dressing.ts` (not house
+kinds): the carpet's border band (0.56 x 0.28 m a copy, 512 x 256 px), the runner (1.1 m a copy, 512 px), and
+the mirrors' painted reflection (an equirect 512 x 256 px room). The carpet itself is laid in pieces: each piece
+turns, scales and offsets the same casinoCarpet picture (`carpetFloorGeometry`).
+
 Use: `const mats = await loadHouseMaterials(T, { area, tier, photos: ["carpet"] })`, then
 `mats.marble({ colour: "#16241f", vein: "#c9a45a" })`. UVs in metres (`metresUV`, `boxGeometryM`).
 Low: colour pictures only, no pile bump.
