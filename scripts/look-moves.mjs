@@ -118,7 +118,7 @@ async function shoot(name, url, t) {
     const low = (process.env.LOOK_TIER ?? "high") !== "high" ? `-${process.env.LOOK_TIER}` : "";
     const file = path.join(OUT, `${name}-${tag}${low}.webp`);
     const tmp = file.replace(/\.webp$/, ".png"); fs.writeFileSync(tmp, png); execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", tmp, "-quality", "82", file]); fs.unlinkSync(tmp);
-    const info = await page.evaluate(() => JSON.stringify({ look: window.__look3d?.lighting ?? null, drawn: window.__drawn ?? null, scenery: window.__houseScenery ?? null }));
+    const info = await page.evaluate(() => JSON.stringify({ look: window.__look3d?.lighting ?? null, drawn: window.__drawn ?? null, scenery: window.__houseScenery ?? null, contact: window.__contactShadows ?? null }));
     console.log(`${name}: ${path.relative(process.cwd(), file)}  ${info}${errs.length ? `  errors: ${errs.slice(0, 3).join(" | ").slice(0, 300)}` : ""}`);
     return true;
   } catch (e) {

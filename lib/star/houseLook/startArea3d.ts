@@ -21,6 +21,9 @@
  *     in the tone map (style3d/real/toneGrade.ts), exactly as the garden and the shop do it
  *   - the governor (three3d/governor.ts): a phone that cannot keep up loses pixels first, then the pass
  *     goes light, then off; it climbs back when it can
+ *   - contact shadows (three3d/contactShadows.ts, audit fix 1, Dec 2026): a soft patch under every person's
+ *     feet, one instanced draw, every tier (faint while a live shadow map is on). `area.contact.add(car, …)`
+ *     for a car or a kart; `contactShadows: false` for an area that draws its own
  *
  * An area that wants a different look says so: `own: { exposure: 1.12, reason: "casino: a neon room" }`.
  * Every area's choice is kept (areaLooks(), window.__look3d) so the own looks can be listed, and
@@ -37,6 +40,7 @@ import { gradeSlot } from "../style3d/real/toneGrade";
 import { lookLut } from "../look/params";
 import type { HGrade, HPost } from "../style3d/real/post";
 import type { BakeSet, BakedLight } from "../look/bakedLight";
+import { installContactShadows, type ContactShadowOptions, type ContactShadows } from "../three3d/contactShadows";
 import { HOUSE_ENV, HOUSE_LUT_AMT, HOUSE_LUT_KEEP, HOUSE_SHADOWS, resolveLook, type Lighting, type OwnLook, type ResolvedLook } from "./baseline";
 
 export interface AreaOptions {
@@ -73,6 +77,8 @@ export interface AreaOptions {
   bake?: BakeSet | null;
   /** Real antialias samples for the finishing pass (makeHPost): the casino asks for 4 on Medium too. Default: the tier's. */
   msaa?: number;
+  /** The soft patch under every person (three3d/contactShadows.ts). false: none (the area draws its own). Default: on. */
+  contactShadows?: false | ContactShadowOptions;
 }
 
 export interface Area3d {
@@ -89,6 +95,8 @@ export interface Area3d {
   hemi: any;
   /** The one hard light. Place it for your world (`sun.position`, `sun.shadow.camera`); colour and strength are the look's. */
   sun: any;
+  /** The soft patches under people's feet (null when the area said `contactShadows: false`). */
+  contact: ContactShadows | null;
   /** Draw one frame through the house finishing pass. */
   render(scene: any, camera: any): void;
   /** The finishing pass's weight, for an area that runs its own governor (three3d/governThree.ts `onRung`). */
@@ -179,12 +187,14 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
     if (baked) { baked.setLight(sun.color, sun.intensity); baked.apply(scene); }
   }
 
+  const contact = o.contactShadows === false ? null : installContactShadows(T, scene, o.contactShadows ?? {});
+
   const note: AreaLookNote = { area: o.area, lighting: o.lighting, tier, changed: look.changed, reason: look.reason };
   NOTES.set(o.area, note);
   if (typeof window !== "undefined") (window as any).__look3d = note;
 
   return {
-    area: o.area, renderer, release, isOwner, tier, prof, scene, look, hemi, sun,
+    area: o.area, renderer, release, isOwner, tier, prof, scene, look, hemi, sun, contact,
     render(sc, camera) {
       // things built or swapped in after the start (models load in) pick up the baked light too
       if (baked && (frames++ % 60) === 0) baked.apply(sc);
@@ -206,6 +216,7 @@ export async function startArea3d(T: any, container: HTMLElement, o: AreaOptions
       dead = true;
       gov?.dispose(); gov = null;
       baked?.dispose(); baked = null;
+      contact?.dispose();
       post.dispose();
       envTex?.dispose(); envTex = null;
       if (typeof window !== "undefined" && (window as any).__look3d === note) delete (window as any).__look3d;

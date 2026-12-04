@@ -143,6 +143,17 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   tiers("x", -1, 12);
   tiers("x", 1, 12);
   tiers("z", -1, 24);
+  // the upper tiers, back walls and roofs with their light strips (houseLook/stadiumNight.ts, 3D audit fix 6):
+  // the roof line closes the top of the picture, where a black sky was
+  {
+    const { stadiumNight } = await import("./houseLook/stadiumNight");
+    const top = 1.1 + 4 * 1.1, depth = 4 * 2.4 + 1.2;
+    await stadiumNight(T, scene, { mats, seat: opts.ours.shirt, sides: [
+      { axis: "x", at: -12, sign: -1, from: -47, to: 23, top, depth },
+      { axis: "x", at: 12, sign: 1, from: -47, to: 23, top, depth },
+      { axis: "z", at: -24, sign: -1, from: -35, to: 35, top, depth },
+    ] });
+  }
   // THE CROWD (lib/star/crowd3d, Dec 2026): fans in the stands in both clubs' colours, the nearest rows real
   // people, the rest cards baked from the same people (built below, once the players' heads are known).
   // ?crowd=0: the old crowd of boxes (a before still).

@@ -23,6 +23,7 @@
  */
 import { installAssetVersions } from "../three3d/assetUrl";
 import { turnTo } from "../three3d/animBlend";
+import { installContactShadows } from "../three3d/contactShadows";
 import { blobCanvas, numberCanvas } from "../shop3d/textures";
 import { loadPeople3d, makePerson3d, dressPerson3d, relaxHands, type Person3D } from "../people3d";
 import { people3dLook } from "../look3d";
@@ -972,6 +973,10 @@ async function buildStreet(container: HTMLElement, cb: StreetCallbacks, data: St
   scene.add(player);
   const playerBlob = blob(0.9, 0.9, st0[0], st0[1], 0.85);
   playerBlob.position.y = PH + 0.012;
+  // the soft patch under every person's feet instead (three3d/contactShadows.ts, audit fix 1, Dec 2026); each
+  // stands on his own root (pavement or road), so the patch does too
+  playerBlob.material.visible = false;
+  installContactShadows(THREE, scene, { groundY: "root" });
   let gaitBlend: GaitBlend | null = null;
   strideFor(THREE, person, mixer, { idle: idleA, walk: walkA, jog: jogA }).then((g) => { if (!disposed) gaitBlend = g; }).catch((e) => console.error("street gait clips", e));
   await breathe();
@@ -1008,6 +1013,7 @@ async function buildStreet(container: HTMLElement, cb: StreetCallbacks, data: St
     npcs.push(n);
     const b = blob(0.85, 0.85, 0, 0, 0.6);
     b.position.y = PH + 0.011;
+    b.material.visible = false; // the contact patch instead (above)
     npcBlobs.push(b);
   }
   if (disposed || gone()) throw abandonedSceneError();

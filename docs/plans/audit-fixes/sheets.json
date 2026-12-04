@@ -1,0 +1,42 @@
+{
+ "areas": {
+  "contact-low": {"title": "1. Contact shadows on Low", "sub": "Before | after, Low (no shadow map): a soft patch under the feet", "shots": [
+   ["../3d-audit/raw/farewell-low.webp", "Farewell, Low, before: the walker floats"],
+   ["raw/farewell-after-low.webp", "Farewell, Low, after: a patch under each man"],
+   ["../3d-audit/raw/crossbar-low.webp", "Crossbar, Low, before"],
+   ["raw/crossbar-after-low.webp", "Crossbar, Low, after"],
+   ["../3d-audit/raw/garden-low.webp", "Garden, Low, before"],
+   ["raw/garden-low.webp", "Garden, Low, after"],
+   ["../3d-audit/raw/street-low.webp", "Street, Low, before"],
+   ["raw/street-low.webp", "Street, Low, after"]]},
+  "contact-high": {"title": "1. Contact shadows on High", "sub": "Before | after, High: faint, so it does not double the real shadow", "shots": [
+   ["../3d-audit/raw/farewell-high.webp", "Farewell, High, before"],
+   ["raw/farewell-after.webp", "Farewell, High, after"],
+   ["../3d-audit/raw/gym-high.webp", "Gym, High, before"],
+   ["raw/gym-after.webp", "Gym, High, after"]]},
+  "framing": {"title": "2. Framing", "sub": "Before | after", "shots": [
+   ["../3d-audit/raw/office-high.webp", "Office, before: a black slab fills the bottom"],
+   ["raw/office-after.webp", "Office, after: the chair back is a small corner"],
+   ["../3d-audit/raw/drills-high.webp", "Free Roam drills, before: half off the screen"],
+   ["raw/drills-after.webp", "Free Roam drills, after: inside the frame"],
+   ["../3d-audit/raw/ballondor-high.webp", "Ballon d'Or, before: tiny men"],
+   ["raw/ballondor-pause-high.webp", "Ballon d'Or, after (the pause beat): larger"],
+   ["../3d-audit/raw/awards-high.webp", "Awards, before: cards cover most of the 3D"],
+   ["raw/awards-nominees-high.webp", "Awards, after: smaller cards, the room shows"]]},
+  "night": {"title": "5. Night sky and roof line", "sub": "Before | after, High", "shots": [
+   ["../3d-audit/raw/farewell-wide-high.webp", "Farewell wide, before: a black void"],
+   ["raw/farewell-wide-after.webp", "Farewell wide, after: upper tier, roof, lights"],
+   ["../3d-audit/raw/ovation-wide-high.webp", "Ovation wide, before"],
+   ["raw/ovation-wide-after.webp", "Ovation wide, after"]]},
+  "clipping": {"title": "3. Clipping: the car door", "sub": "Before | after: the door cut is clean, no saw teeth", "shots": [
+   ["raw/car-door-2-before.webp", "Door opening, before"],
+   ["raw/car-door-2-after.webp", "Door opening, after"],
+   ["raw/car-door-3-before.webp", "Getting in, before: saw teeth round the opening"],
+   ["raw/car-door-3-after.webp", "Getting in, after: a clean edge"]]},
+  "trees-low": {"title": "4. Low keeps the High trees", "sub": "Before | after, Low", "shots": [
+   ["../3d-audit/raw/crossbar-wide-low.webp", "Crossbar wide, Low, before: plain cone trees"],
+   ["raw/crossbar-wide-after-low.webp", "Crossbar wide, Low, after: leaf-card trees, fewer"],
+   ["../3d-audit/raw/drills-wide-low.webp", "Drills wide, Low, before"],
+   ["raw/drills-wide-after-low.webp", "Drills wide, Low, after"]]}
+ }
+}

@@ -240,3 +240,17 @@ Sizes: S = under a day, M = one to three days, L = longer. All reasoned, not mea
 - **A street moment in the drive** (`?moment=kickabout`): not in view at the time of the shot.
 - **Medium**: not shot. Only High and Low.
 - No phone was used. Frame rates on a phone are not known.
+
+## Fixes done (4 Dec 2026)
+
+Stills: `docs/plans/audit-fixes/` (sheets `contact-low.webp`, `contact-high.webp`, `framing.webp`, `night.webp`, `clipping.webp`, `trees-low.webp`; raw stills in `raw/`, the befores are this audit's `3d-audit/raw/`). Remake them: `python3 scripts/audit3d/sheets.py docs/plans/audit-fixes`.
+
+| Fix (from the order above) | What changed | Seen / measured |
+|---|---|---|
+| 1. Shadow under every person and car | `lib/star/three3d/contactShadows.ts`: one instanced draw per scene, a soft patch along the feet, fades with height and distance; strong with no shadow map, faint (0.26) where there is one. In `startArea3d` (crossbar, drills, shop, casino, farewell, ovation, gym, karting, story places) and called directly in the garden, house, street, compound and casino. The old single blobs under the player are hidden so nothing doubles. | Seen on Low (farewell, crossbar); High shows no double shadow (garden, street, casino). Farewell 9 patches, ovation 10 (measured). |
+| 5. Framing | Office: the camera rises (1.42 to 1.68 m) so the chair back is a corner, not 40% of the screen. Free Roam: the play camera's side offset is capped at 9% of its distance (`practiceCam.ts` `PLAY_SIDE_K`), so he stays in frame. Ballon d'Or: on a tall phone the fitted half-width shrinks 0.72x (never under 2 m), the men are larger; the crowd is not touched. Awards: the screen is framed lower and wider, the nominee cards are smaller (110 px, faces 46). | Seen. Ballon d'Or men about 17% to 21% of the screen height (eyeballed, not measured). |
+| 6. Night sky and roof line | `lib/star/houseLook/stadiumNight.ts`: an upper tier of seats in the home colour, a back wall, a roof and a strip of lights, 3 draws, in the farewell and ovation. The floodlit sky is a touch lighter. | Seen. |
+| 7. Clipping | The manager's red neck patch: the toon shader's suit knot now only paints a thin tie strip (`toon/shader.ts`). The car door: triangles are clipped along the door's box instead of sorted whole (`cutscene/carProp.ts`), so the saw teeth round the opening are gone. The sunglasses arm: **not fixed** (its angle is in `style3d/fit/rigid.ts`, out of bounds for this round). | Seen. Body into car 0 cm before and after (measured by `scripts/transitions/stills.mjs`). |
+| 9. Low keeps the art style | Low uses the same leaf-card trees as High, two kinds (oak, pine), so fewer draws. | Seen. |
+
+Cost, light page draws (High / Low), before to after (measured): crossbar 38/28 to 39/29; farewell 55/40 to 59/44; ovation 58/32 to 62/36; ovation wide 74/48 to 78/52; drills 48/35 to 49/36; gym 19/15 to 19/15; compound 45/37 to 45/37; shop 89/89 to 89/89; casino 73/63 to 73/63; office 66/64 to 66/64. Dev pages, High: garden 103 to 103, house 47 to 47, street 118 to 116. Triangles grow by under 1% (the stadium roofs, about 250 on farewell). Frame rates on the build machine mean nothing (1 to 6 fps on a software GPU).

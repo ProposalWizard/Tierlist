@@ -61,6 +61,7 @@ import type { HouseVisit } from "../life/dayPlan";
 import { roomPeople } from "../life/houseRoutines";
 import { FURNITURE, isLiving } from "./rooms";
 import { editCamera, editFov, makeLightEditor, type WalkSceneEdit } from "../sceneEdits/walkEdit";
+import { installContactShadows } from "../three3d/contactShadows";
 import { ViewCam, headWorld, loadViewMode, showBody, type ViewMode } from "../three3d/viewCam";
 import { FOLLOW_CAM_D, FollowBoom, FollowCarry, FollowZoom, FOLLOW_HEAD_Y, attachFollowZoom, boxRoom, capOnLine, followFade, loadFollowZoom, riseForMin, settledArrival, zoomedFollowCam, type FollowCam } from "../three3d/followCam";
 
@@ -565,6 +566,9 @@ async function buildHome(container: HTMLElement, cb: HomeCallbacks, data: HomeDa
   me.person.root.rotation.y = START.yaw;
   scene.add(me.person.root);
   const meBlob = blob(0.85, 0.85, START.x, START.z, 0.75);
+  // the soft patch under every person's feet instead (three3d/contactShadows.ts, audit fix 1, Dec 2026)
+  meBlob.material.visible = false;
+  installContactShadows(THREE, scene);
 
   // look H draws into its pass's picture: build the shaders for THAT (enhance.ts compile), not the screen
   try { await (hEnh ? hEnh.compile(scene, camera) : safeCompileAsync(renderer, scene, camera)); } catch { /* compiled on first use */ }

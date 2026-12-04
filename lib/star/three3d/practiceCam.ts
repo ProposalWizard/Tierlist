@@ -71,6 +71,8 @@ export const PLAY = {
   /** Lead: it slides this many seconds of your run ahead, at most LEAD_MAX metres. */
   leadS: 0.5, leadMax: 3.2,
 } as const;
+/** Play mode: the step over the shoulder is at most this share of the distance back (0.09 = about 5 degrees). */
+export const PLAY_SIDE_K = 0.09;
 /** How fast the play framing blends (per second), and its fastest change (share per second): no snaps. */
 export const PLAY_EASE = 1.8;
 export const PLAY_RATE = 0.9;
@@ -194,7 +196,12 @@ export function stepPracticeCam(cam: PracticeCam, f: PracticeFrame, dt: number):
     back += (PLAY.tight.back - SHOULDER.back) * cam.tight + (PLAY.wide.back - SHOULDER.back) * cam.away;
     sideK *= 1 - cam.away;
   }
-  const rx = -fy, ry = fx, side = SHOULDER.side * sideK;
+  let side = SHOULDER.side * sideK;
+  // Free Roam's tight framing pulls in to 3.7 m: the drills' 0.8 m to the side then put you at the left edge of a
+  // phone's tall picture, half off it (3D audit, Dec 2026). In play the side step keeps to PLAY_SIDE_K of the
+  // distance back (about 5 degrees), so you stay in the middle 80% of the picture.
+  if (f.play) side = Math.min(side, back * PLAY_SIDE_K);
+  const rx = -fy, ry = fx;
   const lx = f.play ? cam.lead.x : 0, ly = f.play ? cam.lead.y : 0;
   const pos = { x: f.you.x + lx - fx * back + rx * side, y: f.you.y + ly - fy * back + ry * side, z: up };
   let look: XYZ = { x: f.you.x + lx * 1.4 + fx * SHOULDER.lookAhead + rx * side, y: f.you.y + ly * 1.4 + fy * SHOULDER.lookAhead + ry * side, z: SHOULDER.lookUp };

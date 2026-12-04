@@ -43,6 +43,7 @@ import { seatObject, tvObject, standObject, SmartSet, SlotBook, yawTo, type Smar
 import { Npc, measureSit, sitRootFor, BODY_R, type Body, type NpcWorld } from "./npc";
 import { DayClock, RoutineRunner, planRoutine, GARDEN_VISITOR, BENCH_MATE, type PlannedStep } from "./routine";
 import { npcBudget, planBudget, animatesOn } from "./budget";
+import { installContactShadows } from "../three3d/contactShadows";
 import { objectCard, personCard, smallTalk, talkSpot, type InteractCard } from "./interact";
 
 type CarRig = ReturnType<typeof import("../drive3d/rig").rigCar>;
@@ -732,6 +733,10 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     farB = farBodies(THREE, npcs.map((n) => ({ root: n.root, where: () => n.bodyXZ() })), { far: FAR_M[tier], cellOfHeight: tier === "low" ? 22 : tier === "medium" ? 32 : 46 });
   }
   const blobs = new Map<Npc, any>(people.map((n) => [n, blob(0.9, n === you ? 0.8 : 0.7)]));
+  // the soft patch under each person's feet (three3d/contactShadows.ts, audit fix 1): the gym has it from its area,
+  // the compound and the test house get their own. It follows the feet, so the old root blobs are switched off.
+  const contact = area?.contact ?? installContactShadows(THREE, scene, { groundY: CP ? 0.035 : 0 });
+  blobs.forEach((b) => { b.material.visible = false; });
   const holdCan = (n: Npc, on: boolean) => {
     const hand = n.person.bones.RightHand;
     if (!hand) return;
@@ -851,6 +856,8 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
   // a soft shadow under your car (Low and Medium phones have no shadow map)
   const carBlob = arr && mc ? blob(1, 0.85) : null;
   if (carBlob && mc) carBlob.scale.set(mc.width * 1.25, mc.length * 1.12, 1);
+  // the contact patch under the car instead (it turns with the car and covers the light copy too)
+  if (carBlob && mc) { carBlob.material.visible = false; for (const rig of mcFar ? [mc, mcFar] : [mc]) contact.add(rig.root, { w: mc.width, l: mc.length, opacity: 0.9 }); }
   if (arr && AR) {
     you.show(false);
     arrUnseen.forEach((n) => { n.root.visible = false; });
@@ -1593,6 +1600,7 @@ async function build(container: HTMLElement, cb: WorldCallbacks, opts: WorldOpti
     }),
     dispose: () => {
       disposed = true;
+      if (!area) contact.dispose();
       arrSnd?.dispose();
       unpublish();
       if ((window as any).__world3d === ctrl) delete (window as any).__world3d;

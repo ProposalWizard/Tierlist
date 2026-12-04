@@ -82,6 +82,7 @@ import { safeCompileAsync } from "../three3d/safeCompile";
 import type { GardenLevelsOpt, LevelZones, RideReport } from "./levelZones";
 import { clearedRects, inRect, levelTrees } from "./levelLayout";
 import { gardenLevelOf } from "../gardenLevels";
+import { installContactShadows } from "../three3d/contactShadows";
 
 export type GardenSpot = "trophies" | "horse" | "mates" | "fountain" | "cars" | "shop" | "teqball" | "casino" | "training" | "house" | "street";
 export type GardenSky = "day" | "sunset" | "night";
@@ -2108,6 +2109,10 @@ async function buildGarden(container: HTMLElement, cb: GardenCallbacks, data: Ga
   // material in the same group, so the garden draws in far fewer calls. The
   // picture is exactly the same.
   const frozen = dbg.has("nofreeze") ? { before: 0, after: 0 } : freezeStatic(THREE, mergeGeometries, scene, new Set<any>([player, playerBlob, column, bowl, bowlWater, topper, dome, sunSprite, plants.group, ...mates.map((m) => m.root), ...(ext?.movers ?? [])]));
+  // the soft patch under every person's feet (three3d/contactShadows.ts, audit fix 1, Dec 2026): you and the
+  // team-mates; it follows the feet, so your old blob under the root is off (the sun streak below stays)
+  installContactShadows(THREE, scene);
+  if (playerBlob) playerBlob.material.visible = false;
   // 3D quality look New (12 Oct 2026): where nothing casts a live shadow (Low), a long soft shadow
   // along the sun under him, so he stands on the path, never floats. One small draw.
   let sunBlob: any = null;
