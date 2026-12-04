@@ -262,5 +262,69 @@
   "added": "2026-11-28T14:30:00Z",
   "title": "Paste into the 3D world chat: what the story world needs from it (talk stage, people at spots, rooms, rain)",
   "prompt": "From the story world build (branch Harry, 28 Nov). Stories are moving to full 3D: every story scene happens in a real 3D place you build (compound, canteen, reception, house, gym, drive, street). Harry said yes to asking you for help. Please, additive only:\n1. A 'talk here' call in the world kit: stand person X at spot Y facing the player, start a two-person talk with the Office3D camera (shot on whoever talks), and hand the camera to a cut scene and back (lib/star/world3d/testScene.ts or a new export).\n2. 'Put this person at this spot': a story names a person (Den the kit man, mum, a team-mate) and a spot (pitch two, the front door, the canteen table, the van step) and they are there when you arrive.\n3. Rooms off the compound reception: the kit/boot room (with the chalk door) and the physio room (39 story scenes wait for them). The story jobs can build first versions of these and of a cafe, hotel room, team coach and park pitch in NEW files using your kit; tell us if you'd rather build them, or how you want them joined to your doors.\n4. Rain in the walk-around places (compound, street), for autumn/winter story scenes.\n5. A family-house look at a small house level (mum's and dad's).\nThe story jobs import your files and never edit them. Reply by pushing a note to docs/handoffs/world3d-for-stories.md on branch Harry."
+ },
+ {
+  "id": "progress-2026-11-26",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-11-26T19:54:00Z",
+  "title": "Progress 26 Nov: new look preview, readability check, ex16, Publish spaces",
+  "prompt": "Daily progress update, 25 Nov 19:54 to 26 Nov 19:54 (UK).\n\nLeo:\n- PR #839: the new look preview. An admin-only switch (Admin, New look, or ?look=v2) shows every public page in the cream-and-green look, or dark, on your device only; everyone else sees today's site. Fixed for everyone: double Knowitball in titles, sign-in's old name, Ten-A-Ball's lives line, the Objectives badge over Sign in.\n- PR #840: new look fixes and a readability check. Hall of Fame and the admin panel read again, home has a dark mode, Mikey's Draft art stays as drawn on dark cards. The new check measured every word on 14 pages in every look (162 of 168 passed, the rest fixed). Some faint text fixed for everyone.\n\nMikey (his branch merged into main overnight):\n- ex16: Why Vini loves Mourinho but not Alonso (48 s), ready to Send on the Brain page; every Brain page video now plays inside the page.\n- Publish spaces (football, content, kib), each with its own accounts, videos, posts and numbers; posting tool setup docs.\n- All 13,387 player faces now carry a week's browser cache; the one-off job is removed.\n- The 27 daily progress updates (22 Oct to 25 Nov) reached the Team board with this merge.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- 0.143 Leo: One Knowitball, the whole website (one note for the whole website job; it now holds what was 0.144 and 0.145). Read it in Admin, Patch notes."
+ },
+ {
+  "id": "progress-2026-11-27",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-11-27T19:54:00Z",
+  "title": "Progress 27 Nov: Daily Draft and Chemistry (New look), release prep, Ten-A-Ball daily",
+  "prompt": "Daily progress update, 26 Nov 19:54 to 27 Nov 19:54 (UK).\n\nLeo (PRs #842 to #845):\n- Behind the New look switch: Daily Draft (same spins for everyone, ranking, share, streak), Draft spot ratings with best spot and needs, Chemistry with Ranked or Custom, higher-or-lower, a Match Centre for the big games; Tic Tac Toe today-first with streak and share; Ten-A-Ball topics, bests and share; Rankings for the tester.\n- For everyone: 3 wrong Draft seasons fixed, a Ten-A-Ball duplicate removed, the Tic Tac Toe streak counts the day you play today's grid.\n- The website job's patch notes (0.143 to 0.147) merged into one note, 0.143, with a new rule: one topic, one patch note. Needs: the Chemistry SQL run, and Mikey's yes for Rankings.\n\nStraight to main:\n- Release prep: request limits, cached lists, link previews, page names, /login, lighter pages.\n- Card pictures: 61 cards shrunk from 195 MB to 7.7 MB; new uploads are shrunk in the browser.\n- Ten-A-Ball: a real daily challenge (one a day, the same for everyone, UK date).\n- One menu on phones with the games listed in it; no French club in the PL Draft reel.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- 0.143 Leo: One Knowitball, the whole website (updated each round; read it in Admin, Patch notes)."
+ },
+ {
+  "id": "progress-2026-11-28",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-11-28T19:54:00Z",
+  "title": "Progress 28 Nov: 3D stays on, gym in your career, one set of saves, Marketing Library",
+  "prompt": "Daily progress update, 27 Nov 19:54 to 28 Nov 19:54 (UK).\n\nHarry (his branch went to main through the day, about 240 changes, with PRs #846 and #847 for the patch notes):\n- Now live: your 3D no longer gets stolen or frozen and mends itself; the phone can be picked up again; Android phones draw fewer pixels; every app works inside the 3D phone; each section has its own loading screen; shop boots, caps and sunglasses show on your player.\n- Live: the 3D gym opens from the Training page in a real career (its effects are still off while it is tested); your saves are one set per account, the same on phone and computer; the 3D people walk lighter and no longer walk through each other; a new app icon.\n- Behind a setting that is off by default: the drive to training (the neighbourhood from real English streets, road events, the training compound) and a Lunch card.\n- Test career for admins: everything unlocked, its own save slot, never online.\n- On test pages only: 216 stories (26 English club stories, European nights, last seasons up to age 37), every story talk and cut scene in full 3D, story texts and calls on the 3D phone, women in 3D, the Story Book page, a new main menu.\n- Uploads: one file can be up to 4.9 GB (was 500 MB).\n\nMikey:\n- PR #848: Marketing Library, guided Publish with saved captions, and Results with What worked.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- 0.150 Harry: 3D that stays on, phone apps, loading screens, the walk: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk\n- 0.151 Harry: the gym in your career, one set of saves, a lighter walk (same page): https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-11-29",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-11-29T19:54:00Z",
+  "title": "Progress 29 Nov: closed beta switch and queue, speed test, story player",
+  "prompt": "Daily progress update, 28 Nov 19:54 to 29 Nov 19:54 (UK).\nNothing new reached main on 29 Nov; everything below landed late on 28 Nov.\n\nHarry:\n- Closed beta, steps 1 and 2: Admin, Launch has one launch switch (Live, Coming soon, Closed beta, Open beta). The site stays as it is until it is switched, and its two database tables are still to be set up (migrations pending). In Coming soon or Closed beta, /beta lets players sign in with Google to join a queue (\"You're number N\", an invite link), admins open waves, the first 100 let in are Founding Players, and only Road to the Golden Ball's page is locked.\n- Speed test: one tap, then just play (free or guided); findings on a card and in the terminal.\n- On test pages only: the story player (/star-stories-dev) plays any story start to finish on the real screens with its map; key items (a pocket that keeps what stories give you, and rooms they open); the 26 club stories meet every story rule; story spine research.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-11-30",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-11-30T19:54:00Z",
+  "title": "Progress 30 Nov: Marketing Post page, covers, Results",
+  "prompt": "Daily progress update, 29 Nov 19:54 to 30 Nov 19:54 (UK).\n\nMikey:\n- PR #849, merged 29 Nov just after 20:00: a guided Post page in Marketing (video cards, words per app with hashtag rules, where and when, send, live per account, take a post back), cover pictures (the Library uses them), Results with needs-attention, views by app and top posts. Tabs are grouped into Make and Post, and Publish is renamed Accounts.\n- Top 5 video: a plain version with the trending sound, from its first second to the end.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-12-01",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-01T19:54:00Z",
+  "title": "Progress 1 Dec: Fans FC, closed beta codes and Discord, headers out, league look",
+  "prompt": "Daily progress update, 30 Nov 19:54 to 1 Dec 19:54 (UK).\n\nHarry:\n- Fans FC v1: a /fans-fc page, /admin/fans-fc, /join-squad and a home tile with its crest (database migration still pending), plus the plan.\n- Closed beta, steps 3 to 5: invite links and one-use codes, telling people they are in, Discord /link and /code with roles, and automatic Discord posts. Home has an admin-only Play button while the game is closed, and the Road to the Golden Ball tile shows its new trophy icon.\n- Saves: the server keeps a newer cloud save, and the Load Game list refreshes from the cloud.\n- On test pages only: 12 season-long stories with every ending reachable, story games D5 to D10 on full screens, \"Den will remember that\" memories, women in the stories, and a story play report.\n- Videos: v17 Messi at Barça v the whole Premier League and its v17b remake in a halftone cut-out style; a Brain rule that every video asks for likes and comments and points to the Discord.\n\nMikey (his branch merged into main):\n- Headers and volleys are out of the game for now (everything kept), and Aerial and Acrobatics are hidden while they are out.\n- League look for Stats, Contract, Achievements, Shop, Training and Store, with the originals kept and a one-word way back.\n- 3D: the first visit picks quality from the real graphics chip, laptop chips open on Medium, and slow software drawing shows the flat garden, casino, phone and home player.\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-12-03",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-03T19:54:00Z",
+  "title": "Progress 3 Dec: Mini Soccer Star cameras and shot look (test page)",
+  "prompt": "Daily progress update, 2 Dec 19:54 to 3 Dec 19:54 (UK).\nNothing reached main on 2 Dec.\n\nStraight to main (10 changes), all on the test page /star-mss-dev and switched off in the game:\n- Mini Soccer Star look: a swerve trail and goal moment, shot cameras (close-up, chase, goal end), a free-kick camera, a see-through kick screen from the ball, slow flight with a longer trail, a net-side goal camera with the celebration played out, a drawn ball arc and bend, a snappier keeper dive, and an aim camera that only turns left and right.\n- The asset list was refreshed (stories/index.json was missing).\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
+ },
+ {
+  "id": "progress-2026-12-04",
+  "owner": "all",
+  "from": "Leo",
+  "added": "2026-12-04T19:54:00Z",
+  "title": "Progress 4 Dec: Mini Soccer Star kick feel and test area extras (test page)",
+  "prompt": "Daily progress update, 3 Dec 19:54 to 4 Dec 19:54 (UK).\n\nStraight to main (4 changes), all on the test page /star-mss-dev and switched off in the game:\n- Mini Soccer Star: a fixed low aim camera behind you and a real 3D ball on the kick screen; kick feel (thump, hit-stop, shake, spin), camera lean and breath, a crowd cut and Man of the Match in the celebration.\n- Test area extras: coach hints, power % with a dotted fan, a Win/Draw target bar, rewind, rain and snow, goal words by kind, and share or save a goal picture.\n- Concept images for menus and home (mock-ups only, not built).\n\nPatch notes (Admin, Patch notes: https://knowitball.co.uk/admin/patch-notes):\n- No new patch note. Latest are 0.150 and 0.151 Harry: https://claude.ai/artifact/RhFAsHCMQJGKo7T5xV5TSk"
  }
 ]
