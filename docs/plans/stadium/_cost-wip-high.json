@@ -1,0 +1,48 @@
+{
+ "farewell": {
+  "calls": 51,
+  "triangles": 374819,
+  "skinnedMeshes": 32,
+  "tex": {
+   "MB": 57.6,
+   "textures": 16
+  },
+  "crowd": {
+   "spots": 3136,
+   "near": 8,
+   "cards": 3128,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1239
+  }
+ },
+ "ovation-wide": {
+  "calls": 52,
+  "triangles": 543084,
+  "skinnedMeshes": 44,
+  "tex": {
+   "MB": 52.3,
+   "textures": 15
+  },
+  "crowd": {
+   "spots": 6309,
+   "near": 8,
+   "cards": 6301,
+   "looks": 8,
+   "chairs": 0,
+   "heads": 6,
+   "atlas": {
+    "w": 1024,
+    "h": 1024,
+    "MB": 5.3
+   },
+   "bakeMs": 1552
+  }
+ }
+}

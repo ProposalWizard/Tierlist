@@ -25,7 +25,7 @@ import {
 } from "./people3d";
 import { people3dLook } from "./look3d";
 import { solveArm, handWorldQuat, setBoneWorldQuat, rotateBoneWorld, type HandAxes } from "./signing3dRig";
-import { rememberGpu, mergeStaticByMaterial } from "./three3d/perf";
+import { rememberGpu } from "./three3d/perf";
 import { buildCrowd, crowdKitOn, type Crowd, type CrowdSpot } from "./crowd3d";
 import { startArea3d } from "./houseLook/startArea3d";
 import { withMeshopt } from "./three3d/meshopt";
@@ -105,7 +105,6 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   // ── The ground: the house materials (the scanned lawn, a pitch mown in stripes across the path) ──
   const { loadHouseMaterials, groundGeometry, stripedGround, boxGeometryM } = await import("./houseLook/materials");
   const mats = await loadHouseMaterials(T, { area: "farewell", tier, anisotropy: prof.anisotropy, photos: ["lawn"] });
-  const std = (color: number, rough = 0.9) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
   const owned: THREE.Object3D[] = [];
   const add = <O extends THREE.Object3D>(o: O): O => { scene.add(o); owned.push(o); return o; };
   const grass = add(new T.Mesh(groundGeometry(T, 140, 160, { tones: 0.06, cell: 6 }), mats.lawn({ tones: true })));
@@ -129,54 +128,38 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   touch.position.set(-7.5, 0.012, -20);
 
   // ── The stands and the crowd ──
-  // the terraces: the house concrete, dark (a stand at night)
-  const stand = mats.concrete({ colour: "#4a5060" });
-  const tiers = (axis: "x" | "z", sign: 1 | -1, near: number) => {
-    for (let k = 0; k < 5; k++) {
-      const w = 70, d = 2.4, h = 1.1 + k * 1.1;
-      const b = add(new T.Mesh(boxGeometryM(T, axis === "x" ? d : w, h, axis === "x" ? w : d), stand));
-      const off = near + k * d;
-      if (axis === "x") b.position.set(sign * off, h / 2, -12);
-      else b.position.set(0, h / 2, sign * off);
-    }
-  };
-  tiers("x", -1, 12);
-  tiers("x", 1, 12);
-  tiers("z", -1, 24);
-  // the upper tiers, back walls and roofs with their light strips (houseLook/stadiumNight.ts, 3D audit fix 6):
-  // the roof line closes the top of the picture, where a black sky was
+  // THE BOWL (houseLook/stadiumNight.ts, Dec 2026): one stand swept round the pitch, the back of it a half
+  // circle, so the stands turn towards the camera at both edges of the picture (Harry: "why is there no more
+  // stadium"). Lower terraces, an upper tier full of fans, a roof with its lit strip, floodlights on the roof's
+  // edge with their glow, and the boards along the same line. Seven draws for all of it.
+  const { bowlPath, bowlDims, bowlSpots } = await import("./houseLook/bowl");
+  const bowlShape = { left: -10.8, right: 10.8, back: -22.8, openTo: 23, r: 10.8 };
+  const bowl = bowlPath(bowlShape), bowlD = bowlDims({ terraces: 5 });
+  let boardLine: [number, number][] = [];
   {
     const { stadiumNight } = await import("./houseLook/stadiumNight");
-    const top = 1.1 + 4 * 1.1, depth = 4 * 2.4 + 1.2;
-    await stadiumNight(T, scene, { mats, seat: opts.ours.shirt, sides: [
-      { axis: "x", at: -12, sign: -1, from: -47, to: 23, top, depth },
-      { axis: "x", at: 12, sign: 1, from: -47, to: 23, top, depth },
-      { axis: "z", at: -24, sign: -1, from: -35, to: 35, top, depth },
-    ] });
+    const st = await stadiumNight(T, scene, {
+      mats, shape: bowlShape, terraces: 5, seat: opts.ours.shirt,
+      // the boards: 1.3 m in front of the terraces, as far as the touchline you walk over
+      boards: { inset: 1.3, colours: [opts.ours.shirt, opts.rivals.trim], keep: (_x, z) => z < 3 },
+    });
+    boardLine = st.boardLine;
+    owned.push(st.group);
   }
   // THE CROWD (lib/star/crowd3d, Dec 2026): fans in the stands in both clubs' colours, the nearest rows real
   // people, the rest cards baked from the same people (built below, once the players' heads are known).
   // ?crowd=0: the old crowd of boxes (a before still).
   const kitCrowd = crowdKitOn();
-  /** Where the fans stand: two staggered rows on each terrace, most of them on the stand behind the tunnel. */
+  /** Where the fans stand: every terrace and the upper tier, all round the bowl (none behind the camera). */
   const crowdSpots: CrowdSpot[] = [];
   if (kitCrowd) {
-    let at = 0;
-    for (let k = 0; k < 5; k++) {
-      const y = 1.1 + k * 1.1;
-      for (const [row, dz] of [[0, 0.75], [1, 1.75]] as const) {
-        // the back stand: 0.62 m a fan, rows staggered
-        for (let x = -25 + row * 0.31; x <= 25; x += 0.62) {
-          const j = guardRand(opts.seed, at++, 111);
-          if (j < 0.06) continue; // a gap now and then
-          crowdSpots.push({ x: x + (j - 0.5) * 0.12, y, z: -(24 + k * 2.4 + dz), yaw: 0, group: Math.abs(x) > 19 ? 1 : 0 });
-        }
-        // the side stands (one row a terrace: the camera hardly sees them)
-        if (row === 0) for (const sx of [-1, 1]) for (let z = -30; z <= 4; z += 0.7) {
-          crowdSpots.push({ x: sx * (12 + k * 2.4 + dz), y, z: z + (guardRand(opts.seed, crowdSpots.length, 112) - 0.5) * 0.15, yaw: sx > 0 ? -Math.PI / 2 : Math.PI / 2, group: sx > 0 && z < -18 ? 1 : 0 });
-        }
-      }
-    }
+    const spots = bowlSpots(bowl, bowlD, {
+      lowRows: tier === "low" ? [1.2] : [0.65, 1.7], spacing: tier === "low" ? 0.7 : 0.62,
+      upperRows: tier === "low" ? 5 : tier === "medium" ? 8 : 9, upperSpacing: tier === "low" ? 0.75 : 0.62,
+      keep: (_x, z) => z < 8, gap: (i) => guardRand(opts.seed, i, 111) < 0.06,
+    });
+    // the away fans: the right-hand corner of the bowl, both tiers
+    for (const s of spots) crowdSpots.push({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, group: s.x > 6.5 && s.z < -14 ? 1 : 0 });
   }
   if (!kitCrowd) {
   // One instanced crowd: a head-and-shoulders block in a shirt colour.
@@ -204,36 +187,6 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
   crowd.instanceMatrix.needsUpdate = true;
   if (crowd.instanceColor) crowd.instanceColor.needsUpdate = true;
   }
-  // Lit advertising boards round the pitch, in both sides' colours (merged with the floodlight towers below:
-  // 26 draws become 4, room for the crowd's real people).
-  const props = add(new T.Group());
-  const boardA = new T.MeshBasicMaterial({ color: new T.Color(opts.ours.shirt), toneMapped: false });
-  const boardB = new T.MeshBasicMaterial({ color: new T.Color(opts.rivals.trim), toneMapped: false });
-  for (let k = 0; k < 10; k++) {
-    const b = props.add(new T.Mesh(new T.BoxGeometry(5.6, 0.8, 0.12), k % 2 ? boardB : boardA)).children.at(-1)!;
-    b.position.set(-25 + k * 5.7, 0.4, -20.5);
-  }
-  for (const sx of [-1, 1]) {
-    for (let k = 0; k < 4; k++) {
-      const b = props.add(new T.Mesh(new T.BoxGeometry(0.12, 0.8, 5.6), (k + (sx > 0 ? 1 : 0)) % 2 ? boardB : boardA)).children.at(-1)!;
-      b.position.set(sx * 9.5, 0.4, -18 + k * 5.7);
-    }
-  }
-  // Floodlight towers: a mast and a lit panel at each corner.
-  const lamp = new T.MeshBasicMaterial({ color: 0xfffbea, toneMapped: false });
-  const mast = std(0x2a3346, 0.6);
-  for (const [x, z] of [[-17, 6], [17, 6], [-17, -34], [17, -34]] as const) {
-    const m = props.add(new T.Mesh(new T.BoxGeometry(0.5, 22, 0.5), mast)).children.at(-1)!;
-    m.position.set(x, 11, z);
-    const p = props.add(new T.Mesh(new T.BoxGeometry(3.4, 1.8, 0.3), lamp)).children.at(-1)!;
-    p.position.set(x, 22.5, z);
-    p.lookAt(0, 0, -6);
-  }
-  {
-    const { mergeGeometries } = await import("three/examples/jsm/utils/BufferGeometryUtils.js");
-    mergeStaticByMaterial(T, mergeGeometries, props);
-  }
-
   // ── The tunnel you come out of ──
   const n = lineLength(tier);
   const z0 = startZ(n);
@@ -260,8 +213,8 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
     gd.mark("scuff", 0, tunnelZ + 1.2, 2.6, { stretch: 0.7, opacity: 0.7 });
     gd.mark("scuff", -4, 2.9, 3.2, { stretch: 0.35, opacity: 0.45, turn: Math.PI / 2 });
     gd.mark("scuff", 4.5, 2.4, 2.4, { stretch: 0.35, opacity: 0.4, turn: Math.PI / 2 });
-    gd.grime([[-27.8, -20.44], [29.1, -20.44]], { side: -1, groundOnly: true, ground: 0.5, opacity: 0.5 });
-    for (const sx of [-1, 1]) gd.grime([[sx * 9.44, -20.8], [sx * 9.44, 2.8]], { side: sx > 0 ? -1 : 1, groundOnly: true, ground: 0.45, opacity: 0.45 });
+    // grime at the boards' foot, on the pitch side, all the way round the bowl
+    if (boardLine.length > 1) gd.grime(boardLine, { side: -1, groundOnly: true, ground: 0.5, opacity: 0.5 });
     gd.done();
   }
 
@@ -335,7 +288,7 @@ export async function createGuardScene(container: HTMLElement, opts: GuardSceneO
         seed: opts.seed, tier, spots: crowdSpots, groups: [opts.ours, opts.rivals], dress: "fan",
         focus: [0, 1.6, -22], near: { low: 4, medium: 6, high: 8 }[tier], nearMenOnly: true, heads, light: 0.62, tint: "#e8ecff",
         // the camera faces the back stand: real people only on its middle, where they are seen
-        skipNear: (s) => Math.abs(s.x) > 6 || s.z > -20, mood: "clap",
+        skipNear: (s) => Math.abs(s.x) > 6 || s.z > -20 || s.y > bowlD.lowTop + 0.5, mood: "clap",
       });
       scene.add(crowd.root);
     } catch (e) { console.warn("farewell: the crowd did not load", e); }
