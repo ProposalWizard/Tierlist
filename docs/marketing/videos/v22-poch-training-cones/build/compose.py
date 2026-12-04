@@ -158,8 +158,10 @@ def final(cut, score=None):
     pr = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{OUTDIR}/vo/vo.mp3", "-af", "highpass=f=70,loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
                          "-f", "null", "-"], capture_output=True, text=True).stderr
     m = json.loads(pr[pr.rindex("{"):pr.rindex("}") + 1])
-    # the voice peaks too high for loudnorm's linear mode, so: one gain to -14 LUFS, then a peak limiter at -1.5 dBTP
-    LN = f"highpass=f=70,volume={-14.0 - float(m['input_i']) + 2.0:.2f}dB,alimiter=limit=0.84:attack=2:release=60:level=false"
+    # one gain to -16 LUFS, then a peak limiter at -1.5 dBTP that only touches the odd peak.
+    # (Was +5 dB to -14 LUFS with a 60 ms limiter: it cut >1 dB on half the speech and pumped -
+    #  Harry, 4 Dec 2026: "this voice is cutting in and out". Shorts/TikTok raise quiet uploads anyway.)
+    LN = f"highpass=f=70,volume={-16.0 - float(m['input_i']):.2f}dB,alimiter=limit=0.84:attack=5:release=100:level=false"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{wk}/pic.mp4", "-i", f"{OUTDIR}/vo/vo.mp3",
                     "-filter_complex", f"[1:a]{LN},apad[a]", "-map", "0:v", "-map", "[a]",
                     "-c:v", "libx264", "-crf", "24", "-preset", "medium", "-maxrate", "2200k", "-bufsize", "4400k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", mp4], check=True)

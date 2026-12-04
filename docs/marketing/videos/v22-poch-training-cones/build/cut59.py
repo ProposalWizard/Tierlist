@@ -71,14 +71,14 @@ def main(clips):
         if s[0] == "cut":
             run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{s[1]:.3f}", "-to", f"{s[2]:.3f}", "-i", SRC,
                  "-c:v", "libx264", "-crf", "18", "-preset", "fast", "-pix_fmt", "yuv420p", "-r", "30",
-                 "-af", f"afade=in:d=0.03,afade=out:st={max(0, s[2] - s[1] - 0.04):.3f}:d=0.04",
+                 "-af", f"afade=in:d=0.03,afade=out:st={max(0, s[2] - s[1] - 0.04):.3f}:d=0.04,apad", "-shortest",   # audio exactly as long as the picture: no gap at the joins
                  "-c:a", "aac", "-ar", "44100", "-ac", "2", out]); total += s[2] - s[1]
         else:
             b = holds[s[1]]; png = f"{WK}/hold{s[1]}.jpg"; meme.hold_frame(b, png)
             clip = clips[s[1]] if s[1] < len(clips) else None
             if clip:
                 hd = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", clip])) / SPEED + 0.25
-                audio = ["-i", clip, "-filter_complex", f"[1:a]aresample=44100,asetrate={44100 * SPEED:.0f},aresample=44100,loudnorm=I=-15:TP=-1.5,apad,atrim=0:{hd:.3f}[a]", "-map", "0:v", "-map", "[a]"]
+                audio = ["-i", clip, "-filter_complex", f"[1:a]aresample=44100,asetrate={44100 * SPEED:.0f},aresample=44100,loudnorm=I=-16:TP=-1.5,apad[a]", "-map", "0:v", "-map", "[a]"]
             else:
                 hd = 1.6; audio = ["-f", "lavfi", "-t", f"{hd}", "-i", "anullsrc=r=44100:cl=stereo", "-map", "0:v", "-map", "1:a"]
             run(["ffmpeg", "-loglevel", "error", "-y", "-loop", "1", "-t", f"{hd:.3f}", "-i", png, *audio,
