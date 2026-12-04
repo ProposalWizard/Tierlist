@@ -159,5 +159,51 @@
    },
    "bakeMs": 1258
   }
+ },
+ "karting": {
+  "calls": 68,
+  "triangles": 262452,
+  "skinnedMeshes": 15,
+  "tex": {
+   "MB": 31.7,
+   "textures": 18
+  },
+  "crowd": {
+   "spots": 164,
+   "near": 0,
+   "cards": 164,
+   "looks": 4,
+   "chairs": 0,
+   "heads": 3,
+   "atlas": {
+    "w": 512,
+    "h": 1024,
+    "MB": 2.7
+   },
+   "bakeMs": 684
+  }
+ },
+ "karting-wide": {
+  "calls": 76,
+  "triangles": 221570,
+  "skinnedMeshes": 15,
+  "tex": {
+   "MB": 31.7,
+   "textures": 18
+  },
+  "crowd": {
+   "spots": 164,
+   "near": 0,
+   "cards": 164,
+   "looks": 4,
+   "chairs": 0,
+   "heads": 3,
+   "atlas": {
+    "w": 512,
+    "h": 1024,
+    "MB": 2.7
+   },
+   "bakeMs": 704
+  }
  }
 }
