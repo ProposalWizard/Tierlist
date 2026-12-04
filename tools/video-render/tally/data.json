@@ -1,0 +1,170 @@
+{
+ "title": "MOST LALIGA CLUB TROPHIES",
+ "clubs": [
+  {
+   "code": "ATH",
+   "name": "Athletic Club",
+   "color": "#e03a2e",
+   "ink": "#fff",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/ath.png"
+  },
+  {
+   "code": "ATM",
+   "name": "Atlético Madrid",
+   "color": "#e03a2e",
+   "ink": "#fff",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/atm.png"
+  },
+  {
+   "code": "BCN",
+   "name": "FC Barcelona",
+   "color": "#0a0a0a",
+   "ink": "#fff",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/bcn.png"
+  },
+  {
+   "code": "RMA",
+   "name": "Real Madrid",
+   "color": "#7d3a4a",
+   "ink": "#fff",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/rma.png"
+  },
+  {
+   "code": "VLC",
+   "name": "Valencia",
+   "color": "#e3cf2a",
+   "ink": "#111",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c02-laliga-trophies-assets/vlc.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "LALIGA\nTITLES",
+   "palette": "gold",
+   "kind": "cup",
+   "counts": {
+    "ATH": 8,
+    "ATM": 11,
+    "BCN": 29,
+    "RMA": 36,
+    "VLC": 6
+   }
+  },
+  {
+   "name": "COPA DEL REY",
+   "palette": "bronze",
+   "kind": "cup",
+   "counts": {
+    "ATH": 24,
+    "ATM": 10,
+    "BCN": 32,
+    "RMA": 20,
+    "VLC": 8
+   }
+  },
+  {
+   "name": "SUPERCOPA\nDE ESPAÑA",
+   "palette": "gold",
+   "kind": "cup",
+   "counts": {
+    "ATH": 3,
+    "ATM": 2,
+    "BCN": 16,
+    "RMA": 13,
+    "VLC": 1
+   }
+  },
+  {
+   "name": "CHAMPIONS\nLEAGUE",
+   "palette": "silver",
+   "kind": "cup",
+   "counts": {
+    "BCN": 5,
+    "RMA": 15
+   }
+  },
+  {
+   "name": "UEFA\nSUPER CUP",
+   "palette": "steel",
+   "kind": "cup",
+   "counts": {
+    "ATM": 3,
+    "BCN": 5,
+    "RMA": 6,
+    "VLC": 2
+   }
+  },
+  {
+   "name": "UEFA CUP /\nEUROPA LEAGUE",
+   "palette": "silver",
+   "kind": "cup",
+   "counts": {
+    "ATM": 3,
+    "RMA": 2,
+    "VLC": 1
+   }
+  },
+  {
+   "name": "FIFA CLUB\nWORLD CUP",
+   "palette": "gold",
+   "kind": "disc",
+   "counts": {
+    "BCN": 3,
+    "RMA": 5
+   }
+  },
+  {
+   "name": "INTERCONTINENTAL\nCUP",
+   "palette": "blue",
+   "kind": "cup",
+   "counts": {
+    "ATM": 1,
+    "RMA": 4
+   }
+  },
+  {
+   "name": "COPA\nEVA DUARTE",
+   "palette": "gold",
+   "kind": "cup",
+   "counts": {
+    "ATH": 1,
+    "ATM": 1,
+    "BCN": 3,
+    "RMA": 1,
+    "VLC": 1
+   }
+  },
+  {
+   "name": "INTER-CITIES\nFAIRS CUP",
+   "palette": "steel",
+   "kind": "cup",
+   "counts": {
+    "BCN": 3,
+    "VLC": 2
+   }
+  },
+  {
+   "name": "CUP WINNERS'\nCUP",
+   "palette": "bronze",
+   "kind": "cup",
+   "counts": {
+    "ATM": 1,
+    "BCN": 4,
+    "VLC": 1
+   }
+  },
+  {
+   "name": "LATIN\nCUP",
+   "palette": "gold",
+   "kind": "cup",
+   "counts": {
+    "BCN": 2,
+    "RMA": 2
+   }
+  }
+ ],
+ "step": 3.0,
+ "intro": 1.2,
+ "outro": 5,
+ "source": "Trophy counts: Wikipedia honours tables. Regional cups not counted."
+}
