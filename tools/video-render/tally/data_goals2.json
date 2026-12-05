@@ -1,0 +1,921 @@
+{
+ "title": "MOST CAREER GOALS",
+ "fx": true,
+ "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/trophies",
+ "step": 1.6,
+ "intro": 1.2,
+ "outro": 6,
+ "cap": 18,
+ "barMax": 1000,
+ "barW": 400,
+ "tx": 1020,
+ "source": "Club goals (all competitions) and national-team goals: Wikipedia career statistics.",
+ "logos": {
+  "acmilan": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/acmilan.png",
+  "ajax": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/ajax.png",
+  "alnassr": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/alnassr.png",
+  "atleticomadrid": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/atleticomadrid.png",
+  "borussiadortmund": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/borussiadortmund.png",
+  "chicagofire": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/chicagofire.png",
+  "clubnacionaldefootball": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/clubnacionaldefootball.png",
+  "fcbarcelona": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/fcbarcelona.png",
+  "fcbayernmunchen": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/fcbayernmunchen.png",
+  "fcgroningen": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/fcgroningen.png",
+  "gremio": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/gremio.png",
+  "intermiami": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/intermiami.png",
+  "intermilan": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/intermilan.png",
+  "juventus": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/juventus.png",
+  "lagalaxy": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/lagalaxy.png",
+  "lechpoznan": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/lechpoznan.png",
+  "legiawarszawa": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/legiawarszawa.png",
+  "liverpool": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/liverpool.png",
+  "malmoff": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/malmoff.png",
+  "manchesterunited": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/manchesterunited.png",
+  "parissaintgermain": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/parissaintgermain.png",
+  "realmadrid": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/realmadrid.png",
+  "sportingcp": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/logos/sportingcp.png"
+ },
+ "clubs": [
+  {
+   "code": "RON",
+   "name": "Ronaldo",
+   "color": "#e0302a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/players/ronaldo_face.png"
+  },
+  {
+   "code": "MES",
+   "name": "Messi",
+   "color": "#4aa3e8",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/players/messi_face.png"
+  },
+  {
+   "code": "LEW",
+   "name": "Lewandowski",
+   "color": "#2fb35a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/players/lewandowski_face.png"
+  },
+  {
+   "code": "SUA",
+   "name": "Suárez",
+   "color": "#8a56d6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/players/suarez_face.png"
+  },
+  {
+   "code": "ZLA",
+   "name": "Ibrahimović",
+   "color": "#e8b400",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c14-player-goals-v2-assets/players/zlatan_face.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "1999–00",
+   "img": "ball",
+   "counts": {
+    "ZLA": 1
+   },
+   "club": {
+    "ZLA": {
+     "logo": "malmoff",
+     "name": "Malmö FF"
+    }
+   }
+  },
+  {
+   "name": "2000–01",
+   "img": "ball",
+   "counts": {
+    "ZLA": 14
+   },
+   "club": {
+    "ZLA": {
+     "logo": "malmoff",
+     "name": "Malmö FF"
+    }
+   }
+  },
+  {
+   "name": "2001–02",
+   "img": "ball",
+   "counts": {
+    "ZLA": 12
+   },
+   "club": {
+    "ZLA": {
+     "logo": "ajax",
+     "name": "Ajax"
+    }
+   }
+  },
+  {
+   "name": "2002–03",
+   "img": "ball",
+   "counts": {
+    "RON": 5,
+    "ZLA": 21
+   },
+   "club": {
+    "RON": {
+     "logo": "sportingcp",
+     "name": "Sporting"
+    },
+    "ZLA": {
+     "logo": "ajax",
+     "name": "Ajax"
+    }
+   }
+  },
+  {
+   "name": "2003–04",
+   "img": "ball",
+   "counts": {
+    "RON": 6,
+    "MES": 5,
+    "ZLA": 15
+   },
+   "club": {
+    "RON": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "ZLA": {
+     "logo": "ajax",
+     "name": "Ajax"
+    }
+   }
+  },
+  {
+   "name": "2004–05",
+   "img": "ball",
+   "counts": {
+    "RON": 9,
+    "MES": 7,
+    "LEW": 4,
+    "ZLA": 19
+   },
+   "club": {
+    "RON": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": null,
+     "name": "Delta Warsaw"
+    },
+    "ZLA": {
+     "logo": "juventus",
+     "name": "Juventus"
+    }
+   }
+  },
+  {
+   "name": "2005–06",
+   "img": "ball",
+   "counts": {
+    "RON": 12,
+    "MES": 8,
+    "LEW": 4,
+    "SUA": 12,
+    "ZLA": 10
+   },
+   "club": {
+    "RON": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "legiawarszawa",
+     "name": "Legia"
+    },
+    "SUA": {
+     "logo": "clubnacionaldefootball",
+     "name": "Nacional"
+    },
+    "ZLA": {
+     "logo": "juventus",
+     "name": "Juventus"
+    }
+   }
+  },
+  {
+   "name": "2006–07",
+   "img": "ball",
+   "counts": {
+    "RON": 23,
+    "MES": 17,
+    "LEW": 25,
+    "SUA": 15,
+    "ZLA": 15
+   },
+   "club": {
+    "RON": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": null,
+     "name": "Znicz"
+    },
+    "SUA": {
+     "logo": "fcgroningen",
+     "name": "Groningen"
+    },
+    "ZLA": {
+     "logo": "intermilan",
+     "name": "Inter"
+    }
+   }
+  },
+  {
+   "name": "2007–08",
+   "img": "ball",
+   "counts": {
+    "RON": 42,
+    "MES": 16,
+    "LEW": 21,
+    "SUA": 22,
+    "ZLA": 22
+   },
+   "club": {
+    "RON": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": null,
+     "name": "Znicz"
+    },
+    "SUA": {
+     "logo": "ajax",
+     "name": "Ajax"
+    },
+    "ZLA": {
+     "logo": "intermilan",
+     "name": "Inter"
+    }
+   }
+  },
+  {
+   "name": "2008–09",
+   "img": "ball",
+   "counts": {
+    "RON": 26,
+    "MES": 38,
+    "LEW": 20,
+    "SUA": 28,
+    "ZLA": 29
+   },
+   "club": {
+    "RON": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "lechpoznan",
+     "name": "Lech Poznań"
+    },
+    "SUA": {
+     "logo": "ajax",
+     "name": "Ajax"
+    },
+    "ZLA": {
+     "logo": "intermilan",
+     "name": "Inter"
+    }
+   }
+  },
+  {
+   "name": "2009–10",
+   "img": "ball",
+   "counts": {
+    "RON": 33,
+    "MES": 47,
+    "LEW": 21,
+    "SUA": 49,
+    "ZLA": 21
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "lechpoznan",
+     "name": "Lech Poznań"
+    },
+    "SUA": {
+     "logo": "ajax",
+     "name": "Ajax"
+    },
+    "ZLA": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    }
+   }
+  },
+  {
+   "name": "2010–11",
+   "img": "ball",
+   "counts": {
+    "RON": 53,
+    "MES": 53,
+    "LEW": 9,
+    "SUA": 16,
+    "ZLA": 22
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "borussiadortmund",
+     "name": "Dortmund"
+    },
+    "SUA": {
+     "logo": "ajax",
+     "name": "Ajax"
+    },
+    "ZLA": {
+     "logo": "acmilan",
+     "name": "Milan"
+    }
+   }
+  },
+  {
+   "name": "2011–12",
+   "img": "ball",
+   "counts": {
+    "RON": 60,
+    "MES": 73,
+    "LEW": 30,
+    "SUA": 17,
+    "ZLA": 35
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "borussiadortmund",
+     "name": "Dortmund"
+    },
+    "SUA": {
+     "logo": "liverpool",
+     "name": "Liverpool"
+    },
+    "ZLA": {
+     "logo": "acmilan",
+     "name": "Milan"
+    }
+   }
+  },
+  {
+   "name": "2012–13",
+   "img": "ball",
+   "counts": {
+    "RON": 55,
+    "MES": 60,
+    "LEW": 36,
+    "SUA": 30,
+    "ZLA": 35
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "borussiadortmund",
+     "name": "Dortmund"
+    },
+    "SUA": {
+     "logo": "liverpool",
+     "name": "Liverpool"
+    },
+    "ZLA": {
+     "logo": "parissaintgermain",
+     "name": "PSG"
+    }
+   }
+  },
+  {
+   "name": "2013–14",
+   "img": "ball",
+   "counts": {
+    "RON": 51,
+    "MES": 41,
+    "LEW": 28,
+    "SUA": 31,
+    "ZLA": 41
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "borussiadortmund",
+     "name": "Dortmund"
+    },
+    "SUA": {
+     "logo": "liverpool",
+     "name": "Liverpool"
+    },
+    "ZLA": {
+     "logo": "parissaintgermain",
+     "name": "PSG"
+    }
+   }
+  },
+  {
+   "name": "2014–15",
+   "img": "ball",
+   "counts": {
+    "RON": 61,
+    "MES": 58,
+    "LEW": 25,
+    "SUA": 25,
+    "ZLA": 30
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "ZLA": {
+     "logo": "parissaintgermain",
+     "name": "PSG"
+    }
+   }
+  },
+  {
+   "name": "2015–16",
+   "img": "ball",
+   "counts": {
+    "RON": 51,
+    "MES": 41,
+    "LEW": 42,
+    "SUA": 59,
+    "ZLA": 50
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "ZLA": {
+     "logo": "parissaintgermain",
+     "name": "PSG"
+    }
+   }
+  },
+  {
+   "name": "2016–17",
+   "img": "ball",
+   "counts": {
+    "RON": 42,
+    "MES": 54,
+    "LEW": 43,
+    "SUA": 37,
+    "ZLA": 28
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "ZLA": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    }
+   }
+  },
+  {
+   "name": "2017–18",
+   "img": "ball",
+   "counts": {
+    "RON": 44,
+    "MES": 45,
+    "LEW": 41,
+    "SUA": 31,
+    "ZLA": 1
+   },
+   "club": {
+    "RON": {
+     "logo": "realmadrid",
+     "name": "Real Madrid"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "ZLA": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    }
+   }
+  },
+  {
+   "name": "2018–19",
+   "img": "ball",
+   "counts": {
+    "RON": 28,
+    "MES": 51,
+    "LEW": 40,
+    "SUA": 25,
+    "ZLA": 22
+   },
+   "club": {
+    "RON": {
+     "logo": "juventus",
+     "name": "Juventus"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "ZLA": {
+     "logo": "lagalaxy",
+     "name": "LA Galaxy"
+    }
+   }
+  },
+  {
+   "name": "2019–20",
+   "img": "ball",
+   "counts": {
+    "RON": 37,
+    "MES": 31,
+    "LEW": 55,
+    "SUA": 21,
+    "ZLA": 42
+   },
+   "club": {
+    "RON": {
+     "logo": "juventus",
+     "name": "Juventus"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "ZLA": {
+     "logo": "lagalaxy",
+     "name": "LA Galaxy"
+    }
+   }
+  },
+  {
+   "name": "2020–21",
+   "img": "ball",
+   "counts": {
+    "RON": 36,
+    "MES": 38,
+    "LEW": 48,
+    "SUA": 21,
+    "ZLA": 17
+   },
+   "club": {
+    "RON": {
+     "logo": "juventus",
+     "name": "Juventus"
+    },
+    "MES": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "atleticomadrid",
+     "name": "Atlético"
+    },
+    "ZLA": {
+     "logo": "acmilan",
+     "name": "Milan"
+    }
+   }
+  },
+  {
+   "name": "2021–22",
+   "img": "ball",
+   "counts": {
+    "RON": 24,
+    "MES": 11,
+    "LEW": 50,
+    "SUA": 13,
+    "ZLA": 8
+   },
+   "club": {
+    "RON": {
+     "logo": "manchesterunited",
+     "name": "Man United"
+    },
+    "MES": {
+     "logo": "parissaintgermain",
+     "name": "PSG"
+    },
+    "LEW": {
+     "logo": "fcbayernmunchen",
+     "name": "Bayern"
+    },
+    "SUA": {
+     "logo": "atleticomadrid",
+     "name": "Atlético"
+    },
+    "ZLA": {
+     "logo": "acmilan",
+     "name": "Milan"
+    }
+   }
+  },
+  {
+   "name": "2022–23",
+   "img": "ball",
+   "counts": {
+    "RON": 17,
+    "MES": 21,
+    "LEW": 33,
+    "SUA": 8,
+    "ZLA": 1
+   },
+   "club": {
+    "RON": {
+     "logo": "alnassr",
+     "name": "Al-Nassr"
+    },
+    "MES": {
+     "logo": "parissaintgermain",
+     "name": "PSG"
+    },
+    "LEW": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "SUA": {
+     "logo": "clubnacionaldefootball",
+     "name": "Nacional"
+    },
+    "ZLA": {
+     "logo": "acmilan",
+     "name": "Milan"
+    }
+   }
+  },
+  {
+   "name": "2023–24",
+   "img": "ball",
+   "counts": {
+    "RON": 50,
+    "MES": 11,
+    "LEW": 26,
+    "SUA": 29
+   },
+   "club": {
+    "RON": {
+     "logo": "alnassr",
+     "name": "Al-Nassr"
+    },
+    "MES": {
+     "logo": "intermiami",
+     "name": "Inter Miami"
+    },
+    "LEW": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "SUA": {
+     "logo": "gremio",
+     "name": "Grêmio"
+    }
+   }
+  },
+  {
+   "name": "2024–25",
+   "img": "ball",
+   "counts": {
+    "RON": 35,
+    "MES": 23,
+    "LEW": 42,
+    "SUA": 25
+   },
+   "club": {
+    "RON": {
+     "logo": "alnassr",
+     "name": "Al-Nassr"
+    },
+    "MES": {
+     "logo": "intermiami",
+     "name": "Inter Miami"
+    },
+    "LEW": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "SUA": {
+     "logo": "intermiami",
+     "name": "Inter Miami"
+    }
+   }
+  },
+  {
+   "name": "2025–26",
+   "img": "ball",
+   "counts": {
+    "RON": 30,
+    "MES": 43,
+    "LEW": 19,
+    "SUA": 17
+   },
+   "club": {
+    "RON": {
+     "logo": "alnassr",
+     "name": "Al-Nassr"
+    },
+    "MES": {
+     "logo": "intermiami",
+     "name": "Inter Miami"
+    },
+    "LEW": {
+     "logo": "fcbarcelona",
+     "name": "Barcelona"
+    },
+    "SUA": {
+     "logo": "intermiami",
+     "name": "Inter Miami"
+    }
+   }
+  },
+  {
+   "name": "2026–27",
+   "img": "ball",
+   "counts": {
+    "RON": 12,
+    "MES": 30,
+    "LEW": 11,
+    "SUA": 17
+   },
+   "club": {
+    "RON": {
+     "logo": "alnassr",
+     "name": "Al-Nassr"
+    },
+    "MES": {
+     "logo": "intermiami",
+     "name": "Inter Miami"
+    },
+    "LEW": {
+     "logo": "chicagofire",
+     "name": "Chicago Fire"
+    },
+    "SUA": {
+     "logo": "intermiami",
+     "name": "Inter Miami"
+    }
+   }
+  },
+  {
+   "name": "COUNTRY\nGOALS",
+   "img": "ball",
+   "counts": {
+    "RON": 146,
+    "MES": 126,
+    "LEW": 92,
+    "SUA": 69,
+    "ZLA": 62
+   },
+   "club": {
+    "RON": {
+     "logo": null,
+     "name": "Portugal"
+    },
+    "MES": {
+     "logo": null,
+     "name": "Argentina"
+    },
+    "LEW": {
+     "logo": null,
+     "name": "Poland"
+    },
+    "SUA": {
+     "logo": null,
+     "name": "Uruguay"
+    },
+    "ZLA": {
+     "logo": null,
+     "name": "Sweden"
+    }
+   }
+  }
+ ],
+ "tileW": 260,
+ "barMin": 170
+}
