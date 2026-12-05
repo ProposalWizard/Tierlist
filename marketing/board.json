@@ -1381,5 +1381,20 @@
     "seconds": 59.0,
     "links": [],
     "log": "2026-12-05 Harry shared 4 Knockout Archive reels to copy the styles. Built the 'every game ever' one for today's United v Coventry: data from mufcinfo.com, totals checked 43-18-23. | 2026-12-05 Harry: 'condensed too much', keep the reference's sizes, sound effects not music. v2: reference sizes (full-width boxes, 340x110 tiles, one row per game scrolling), domino clacks per tile rising in pitch, stamps on gold moments, card slap on the Discord pop-up."
+  },
+  {
+    "id": "v24-ballondor-club-race",
+    "title": "v24 · Which club has won the most Ballon d'Ors?",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-05T14:30:00Z",
+    "postOn": "2026-12-05",
+    "line": "Knockout Archive's bar-chart race format in our look: every Ballon d'Or 1956-2025 by club, ends in a 12-12 dead heat, Barcelona v Real Madrid.",
+    "script": "docs/marketing/videos/v24-ballondor-club-race/script.md",
+    "cover": "docs/marketing/videos/v24-ballondor-club-race/cover.jpg",
+    "video": "docs/marketing/videos/v24-ballondor-club-race/knowitball-v24-ballondor-club-race.mp4",
+    "seconds": 59.0,
+    "links": [],
+    "log": "2026-12-05 Harry: 'ours has been condensed too much ... addictive sound effects ... keep the sizing of key elements the same'. Built at the reference's sizes, no music, 4 ElevenLabs effects (clack per award rising in pitch, stamp on a new leader, gavel, card). Data from our ballondor.com set; 69 awards add up."
   }
 ]
