@@ -99,3 +99,7 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 - **Elimination sound:** the ElevenLabs boom is replaced by a real recorded distant cannon ("Guns, Artillery, Cannon, Fire, Distant", Epidemic Sound via Higgsfield, licensed for this video). The file stays out of the repo (`.recordings/v26/sfx/cannon_es.mp3`). The shot plus 2.6 s of echo; never two cannons within 0.45 s in the opening rush.
 - Picture unchanged (Yamal wins). Only the sound was redone (`build.py --audio-only`).
 - **Music:** add "GTA IV (Slowed)" in the TikTok / Instagram app, not baked into the file. In-app sounds are licensed there and count towards the sound's page. Set the added sound to about 20-25% volume and the original sound to 100%.
+
+## Update 5 Dec 2026, fourteenth pass (Harry: "how about current yamal?", "he has blonde hair now, maybe use a fifa card")
+- Yamal's face is now his **FC 27** card photo (curls with light tips, older look), from fut.gg's public card image. Our stored portrait was the older one (FC 25/26 look, braces). The FC 27 photo is not fully blonde; it is the newest card photo there is.
+- Kept out of the repo (`.recordings/v26/faces/277643.png`; the old one is `277643_fc26.png`). Same run, same order, same sound.
