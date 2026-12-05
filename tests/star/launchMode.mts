@@ -1,4 +1,4 @@
-import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, LAUNCH_MODES, MODE_WORDS } from "../../lib/beta/launchMode";
+import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, cleanLink, storeWords, LAUNCH_MODES, MODE_WORDS } from "../../lib/beta/launchMode";
 
 /** The launch switch (Harry, 28 Nov 2026): parsing, where the mode comes from, who may play, the home button. */
 const problems: string[] = [];
@@ -31,9 +31,16 @@ check(!canPlayGame("closed_beta", { signedIn: false, role: "player", invited: tr
 
 check(modeLocksGame("coming_soon") && modeLocksGame("closed_beta") && !modeLocksGame("live") && !modeLocksGame("open_beta"), "which modes lock");
 check(heroButton("live", "/g").href === "/g" && heroButton("live", "/g").label === "Play now", "live hero");
-check(heroButton("open_beta", "/g").label === "Play now", "open beta hero");
-check(heroButton("coming_soon", "/g").label === "Coming soon" && heroButton("coming_soon", "/g").href === "/beta", "coming soon hero");
-check(heroButton("closed_beta", "/g").label === "Get your beta code" && heroButton("closed_beta", "/g").href === "/beta", "closed beta hero");
+check(heroButton("open_beta", "/g").label === "Open beta: play now" && heroButton("open_beta", "/g").href === "/g" && heroButton("open_beta", "/g").kind === "play", "open beta hero plays");
+check(heroButton("coming_soon", "/g").label.startsWith("Coming soon") && heroButton("coming_soon", "/g").href === "/beta", "coming soon hero");
+check(heroButton("closed_beta", "/g").label.startsWith("Closed beta") && heroButton("closed_beta", "/g").href === "/beta", "closed beta hero");
+for (const m of LAUNCH_MODES) check(!!heroButton(m, "/g").tag && !!heroButton(m, "/g").line, `hero tag and line for ${m}`);
+
+// The app links (Harry, 5 Dec 2026): https only, nothing else ever reaches the home.
+check(cleanLink(" https://testflight.apple.com/join/abc ") === "https://testflight.apple.com/join/abc", "a real link, trimmed");
+check(cleanLink("http://example.com") === null && cleanLink("javascript:alert(1)") === null, "only https");
+check(cleanLink("") === null && cleanLink(null) === null && cleanLink("https://a b.com") === null && cleanLink("https://localhost") === null, "junk → null");
+check(storeWords("live", true) === "Get it here" && storeWords("open_beta", true) === "Get the beta app" && storeWords("closed_beta", false) === "Coming soon", "store words");
 for (const m of LAUNCH_MODES) check(!!MODE_WORDS[m]?.name && MODE_WORDS[m].detail.length > 0, `words for ${m}`);
 
 if (problems.length) { console.error(`launchMode: ${problems.length} problem(s)\n - ${problems.join("\n - ")}`); process.exit(1); }

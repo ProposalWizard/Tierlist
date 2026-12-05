@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PublicHome from "@/components/home/PublicHome";
 import { HOME_METADATA } from "@/components/home/meta";
-import { getLaunchMode } from "@/lib/beta/launchModeServer";
+import { getSiteSettings } from "@/lib/beta/launchModeServer";
 
 /**
  * The public home (Harry, 12 Nov 2026): look D, "Cream phone", tiles three a
@@ -15,5 +15,6 @@ export const metadata: Metadata = HOME_METADATA;
 export const revalidate = 60;
 
 export default async function HomePage() {
-  return <PublicHome look="d" v="2" mode={await getLaunchMode()} />;
+  const { mode, links } = await getSiteSettings();
+  return <PublicHome look="d" v="2" mode={mode} links={links} />;
 }

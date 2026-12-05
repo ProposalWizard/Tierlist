@@ -7,7 +7,7 @@ import LoadingIntro from "./LoadingIntro";
 import InstallButton from "./InstallButton";
 import BetaSignup from "./BetaSignup";
 import AdminPlayButton from "./AdminPlayButton";
-import { heroButton, modeLocksGame, type LaunchMode } from "@/lib/beta/launchMode";
+import { NO_APP_LINKS, heroButton, modeLocksGame, storeWords, type AppLinks, type LaunchMode } from "@/lib/beta/launchMode";
 import "./home.css";
 
 /**
@@ -23,19 +23,28 @@ import "./home.css";
  *   c  Clean arcade    light, big type, the game shown on a phone
  * Order: loading picture, the game, Get the game, Join the beta, More games,
  * contact. Nothing here is invented: no player counts, no reviews, no prices,
- * no store links until a store page exists (storeLinks.ts).
+ * no store links until a real address is set on Admin → Launch (the `links`
+ * prop; storeLinks.ts only names the two stores).
+ *
+ * This is also THE LOCK SCREEN (Harry, 5 Dec 2026: "it should basically just
+ * be the current page, but instead of play now it says coming soon, closed
+ * beta or open beta play now"): app/beta/locked renders it in the locked mode.
  *
  * To make this the real home: app/page.tsx returns <PublicHome look="…" />
  * and exports HOME_METADATA (meta.ts).
  */
-export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook; v?: "1" | "2" | "3"; mode?: LaunchMode }) {
+export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINKS }: { look: HomeLook; v?: "1" | "2" | "3"; mode?: LaunchMode; links?: AppLinks }) {
   // The launch switch (lib/beta/launchMode.ts, Harry 28 Nov 2026): in Coming
   // soon and Closed beta the big button goes to /beta, and the beta box shows
   // on phones too (home.css, .kh-beta-on). Live and Open beta: as before.
   const hero = heroButton(mode, MAIN_GAME.href);
-  const betaOn = modeLocksGame(mode);
+  const locks = modeLocksGame(mode);
+  // Open beta (Harry, 5 Dec 2026): the beta box is "very clear on the homepage
+  // straight away", on phones too. An app link shows Get the game on phones.
+  const betaOn = locks || mode === "open_beta";
+  const appsOn = !!(links.appStore || links.steam);
   return (
-    <div className={`kh kh-${look === "d" ? "c kh-d" : look}${look === "b" && v ? ` kh-bv-${v}` : ""}${look === "d" ? ` kh-dv-${v === "2" ? "2" : "1"}` : ""}${betaOn ? " kh-beta-on" : ""}`} data-home-look={look} data-launch-mode={mode}>
+    <div className={`kh kh-${look === "d" ? "c kh-d" : look}${look === "b" && v ? ` kh-bv-${v}` : ""}${look === "d" ? ` kh-dv-${v === "2" ? "2" : "1"}` : ""}${betaOn ? " kh-beta-on" : ""}${appsOn ? " kh-apps-on" : ""}`} data-home-look={look} data-launch-mode={mode}>
       <LoadingIntro />
       <ObjectivesToast />
 
@@ -46,10 +55,10 @@ export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook;
         <section className="kh-hero" aria-labelledby="kh-hero-title">
           <div className="kh-hero-in">
             <div className="kh-hero-copy">
-              <p className="kh-kicker"><span className="kh-beta-tag">Beta</span><span>{mode === "coming_soon" ? "Coming soon" : mode === "closed_beta" ? "Closed beta: players get in by wave" : "Play it now in your browser"}</span></p>
+              <p className="kh-kicker"><span className="kh-beta-tag">{hero.tag}</span><span>{hero.line}</span></p>
               <h1 id="kh-hero-title" className="kh-title">Road to the <span className="kh-gold">Golden Ball</span></h1>
               <p className="kh-line">{MAIN_GAME.line}</p>
-              <Link href={hero.href} className="kh-play" prefetch={false} data-hero={hero.kind}>
+              <Link href={hero.href} className="kh-play" prefetch={false} data-hero={hero.kind} data-long={hero.label.length > 12 ? "" : undefined}>
                 {hero.kind === "play" && <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>}
                 {hero.label}
               </Link>
@@ -65,27 +74,34 @@ export default function PublicHome({ look, v, mode = "live" }: { look: HomeLook;
             <h2 id="kh-get-title" className="kh-h2">Get the game</h2>
             <div className="kh-get-row">
               <InstallButton />
-              {STORE_LINKS.map((s) =>
-                s.href ? (
-                  <a key={s.id} href={s.href} className="kh-get-item kh-get-btn" rel="noopener">
-                    <StoreIcon id={s.id} /><span><b>{s.name}</b><small>Get it here</small></span>
+              {STORE_LINKS.map((s) => {
+                const href = links[s.id] ?? s.href;
+                return href ? (
+                  <a key={s.id} href={href} className="kh-get-item kh-get-btn" target="_blank" rel="noopener noreferrer" data-store={s.id}>
+                    <StoreIcon id={s.id} /><span><b>{s.name}</b><small>{storeWords(mode, true)}</small></span>
                   </a>
                 ) : (
-                  <div key={s.id} className="kh-get-item kh-get-soon">
-                    <StoreIcon id={s.id} /><span><b>{s.name}</b><small>Coming soon</small></span>
+                  <div key={s.id} className="kh-get-item kh-get-soon" data-store={s.id}>
+                    <StoreIcon id={s.id} /><span><b>{s.name}</b><small>{storeWords(mode, false)}</small></span>
                   </div>
-                ),
-              )}
+                );
+              })}
             </div>
           </section>
 
           {/* 3. Join the beta */}
           <section className="kh-beta" aria-labelledby="kh-beta-title">
-            <h2 id="kh-beta-title" className="kh-h2">{betaOn ? "Get your beta code" : "Join the beta"}</h2>
-            {betaOn ? (
+            <h2 id="kh-beta-title" className="kh-h2">{mode === "open_beta" ? "Join the open beta" : mode === "coming_soon" ? "Join the queue" : locks ? "Get your beta code" : "Join the beta"}</h2>
+            {mode === "open_beta" ? (
               <>
-                <p className="kh-sub">Sign in with Google to get your place in the queue. Players get in by wave.</p>
-                <p style={{ margin: "0 0 12px" }}><Link href="/beta" className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false}>Get your beta code →</Link></p>
+                <p className="kh-sub">It&apos;s open to everyone and free. Sign in with Google and you&apos;re playing.</p>
+                <p style={{ margin: "0 0 12px" }}><Link href={MAIN_GAME.href} className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false} data-open-beta>Sign in and play →</Link></p>
+                <p className="kh-sub">Or leave your email for news:</p>
+              </>
+            ) : locks ? (
+              <>
+                <p className="kh-sub">{mode === "coming_soon" ? "Sign in with Google to get your place in the queue. The first in the queue play first." : "Sign in with Google to get your place in the queue. Players get in by wave."}</p>
+                <p style={{ margin: "0 0 12px" }}><Link href="/beta" className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false}>{mode === "coming_soon" ? "Join the queue →" : "Get your beta code →"}</Link></p>
                 <p className="kh-sub">Or just leave your email:</p>
               </>
             ) : (

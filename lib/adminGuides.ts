@@ -1625,10 +1625,20 @@ export const ADMIN_GUIDES = {
 
   "/admin/launch": {
     title: "Launch",
-    what: "The one switch for the launch (Live, Coming soon, Closed beta, Open beta). Only Road to the Golden Ball is ever locked; the other games stay open. Admins and testers can always play.",
+    what: "Who is playing, the one switch for the launch (Live, Coming soon, Closed beta, Open beta), the app links, and the beta queue. Only Road to the Golden Ball is ever locked; the other games stay open. Admins and testers can always play.",
     buttons: [
+      { group: "The numbers", items: [
+        ["Playing now / Played today / Played this week", "How many cloud saves were written in the last 15 minutes, 24 hours and 7 days. The game saves as you play, so the first one is who is playing now. A player with two save slots counts twice."],
+        ["Let into the beta / In the queue / Email list", "Accounts let in by a wave or a code, accounts waiting, and people who only left an email."],
+        ["Refresh", "Reads every number again."],
+      ] },
       { group: "The switch", items: [
-        ["Live / Coming soon / Closed beta / Open beta", "Tap one to move the whole site to it. It asks first. The one with the green ring and \"On\" is the position now. Each card says what the home page and the game do in that position."],
+        ["Live / Coming soon / Closed beta / Open beta", "Tap one to move the whole site to it. It asks first. The green one marked \"On\" is the position now."],
+        ["What each position does", "Opens the full list of what the home page and the game do in each position."],
+      ] },
+      { group: "App links", items: [
+        ["iPhone app / Steam", "Paste the link (it must start with https://). In the beta that is the TestFlight link or a Steam playtest link; after launch, the store page. Empty = the home says \"Coming soon\"."],
+        ["Save app links", "Saves both boxes. The home page's Get the game follows within about a minute."],
       ] },
       { group: "The beta queue", items: [
         ["In the queue / Let in / Founding Players / Want news", "How many accounts are waiting, how many have been let in, how many are Founding Players (the first 100 let in), and how many ticked \"Also send me Knowitball news\"."],
@@ -1648,15 +1658,18 @@ export const ADMIN_GUIDES = {
       ] },
     ],
     saving: [
-      "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button.",
+      "Shared, at once: the position is kept in the Supabase table site_settings (row launch_mode). There is no Save button for the switch.",
+      "App links: shared, saved by \"Save app links\", in the same table (rows app_link_app_store and app_link_steam).",
+      "The numbers are only read, never saved. In Supabase they are in star_careers (updated_at), beta_queue and beta_signups, and in one row in the view launch_numbers once supabase/migrations/launch_numbers.sql is run.",
       "The home page and the game's lock follow within about a minute (they re-read the switch at most once a minute, so the site stays cheap to run).",
       "The queue: shared, at once, in the Supabase tables beta_queue (one row per account) and beta_waves (one row per wave). Opening a wave can't be undone from this page.",
       "Codes: shared, at once, in the Supabase table beta_codes.",
       "Letting people in (a wave or a code) also sends each of them an email (needs RESEND_API_KEY in Vercel; without it no email goes and the green line says so), a Discord DM and the Beta role if they linked Discord, and for a wave one post in #announcements.",
     ],
     inGame: [
-      "Home page: Live and Open beta say Play now. Coming soon says Coming soon; Closed beta says Get your beta code. Both of those go to /beta and show the beta sign-up on phones too.",
-      "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees a friendly lock screen with a link to /beta.",
+      "Home page's big button: Live says Play now. Coming soon says Coming soon: join the queue; Closed beta says Closed beta: get your code (both go to /beta). Open beta says Open beta: play now, and the beta box says Sign in and play. The beta box shows on phones in all three.",
+      "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
+      "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
       "/beta: signed out, \"Sign in with Google to join the queue\" (the email box is underneath as a fallback). Signed in: \"You're number N\", your invite link, \"Have a beta code?\", and once let in \"You're in! Play now\".",
       "Someone just let in sees a green \"You're in the beta!\" notice once, on any page of the site.",
       "Discord: /link connects a player's Discord to their account (a one-time link to /beta/link). /code shows their place, or \"You're in!\"; /code CODE uses a beta code. Linked players get the Beta role (and Founding Player) when they're let in.",
@@ -1666,6 +1679,7 @@ export const ADMIN_GUIDES = {
       "supabase/migrations/beta_queue.sql must be run (PENDING). Until then /beta only keeps emails, and in Closed beta only admins and testers can play.",
       "supabase/migrations/beta_codes.sql must be run after it (PENDING). Until then codes can't be made or used.",
       "Email: RESEND_API_KEY (a secret) and the knowitball.co.uk domain checked in Resend. BETA_EMAIL_FROM is optional (default Knowitball <beta@knowitball.co.uk>).",
+      "supabase/migrations/launch_numbers.sql (PENDING, optional): adds the launch_numbers view so the same numbers show in Supabase. Nothing breaks without it.",
       "Discord: supabase/migrations/discord_links.sql (PENDING), DISCORD_BOT_TOKEN and DISCORD_LINK_SECRET (both secrets) in Vercel, and the bot's Interactions Endpoint URL set to knowitball.co.uk/api/discord/interactions after the deploy. Without them /link and /code say they aren't ready, and nobody gets DMs or roles.",
     ],
     dev: "app/admin/launch/ · app/api/admin/launch/route.ts · app/api/admin/beta/route.ts · app/api/beta/* · lib/beta/server.ts · lib/beta/queue.ts (pure) · lib/beta/gate.ts · lib/beta/launchMode.ts (pure) · lib/beta/launchModeServer.ts (60 s cache, tag launch-mode) · middleware.ts (the game's lock) · components/home/PublicHome.tsx",

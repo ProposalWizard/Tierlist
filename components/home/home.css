@@ -27,7 +27,7 @@
 /* ── The game ─────────────────────────────────────────────────────────── */
 .kh-hero-in { display: flex; flex-direction: column; gap: 16px; }
 .kh-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.kh-beta-tag { padding: 3px 8px; border-radius: 6px; background: #f6c945; color: #1a1300; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.kh-beta-tag { white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: #f6c945; color: #1a1300; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
 .kh-title { margin: 0; font-size: 40px; line-height: 1; font-weight: 800; text-wrap: balance; }
 .kh-line { margin: 12px 0 18px; font-size: 16px; color: var(--muted); max-width: 40ch; }
 .kh-play {
@@ -36,6 +36,8 @@
   font-size: 20px; font-weight: 900; letter-spacing: .02em; text-decoration: none; text-transform: uppercase;
   transition: transform .08s ease, filter .12s ease, box-shadow .12s ease;
 }
+/* The longer launch words ("Closed beta: get your code") stay on one line on a phone. */
+.kh-play[data-long] { font-size: clamp(15px, 4.6vw, 20px); padding: 0 16px; text-align: center; white-space: nowrap; }
 .kh-play:hover { filter: brightness(1.07); }
 .kh-play:active { transform: translateY(2px) scale(.99); }
 .kh-hero-media { position: relative; }
@@ -354,6 +356,10 @@ body:has(.kh) [data-nav-games], body:has(.kh) [data-nav-games-menu] { display: n
   /* The launch switch (Harry, 28 Nov 2026): Coming soon / Closed beta show the beta box on phones too. */
   .kh-d.kh-beta-on .kh-band { display: grid; }
   .kh-d.kh-beta-on .kh-get { display: none; }
+  /* An app link is set (Admin → Launch, Harry 5 Dec 2026): Get the game shows on phones too. */
+  .kh-d.kh-apps-on .kh-band { display: grid; }
+  .kh-d.kh-apps-on .kh-get { display: block; }
+  .kh-d.kh-apps-on:not(.kh-beta-on) .kh-beta { display: none; }
   .kh-d .kh-more { margin-top: 20px; padding-top: 20px; }
   .kh-d .kh-h2 { font-weight: 900; letter-spacing: -.02em; font-size: 24px; }
   .kh-d .kh-tile { overflow: hidden; background: #fff; border-radius: 18px; box-shadow: 0 5px 0 rgba(18,21,26,.16), 0 12px 24px rgba(18,21,26,.08); }
@@ -373,8 +379,9 @@ body:has(.kh) [data-nav-games], body:has(.kh) [data-nav-games-menu] { display: n
   .kh-d.kh-dv-2 .kh-tile-text { padding: 7px 4px 8px; text-align: center; }
   .kh-d.kh-dv-2 .kh-tile-name { font-size: 13px; line-height: 1.15; }
   .kh-d.kh-dv-2 .kh-tile-line { display: none; }
-  .kh-d.kh-dv-2 .kh-h2 { font-size: 0; margin: 0; }
-  .kh-d.kh-dv-2 .kh-h2::after { content: "All games"; font-size: 24px; display: block; margin-bottom: 12px; }
+  /* Only the games heading: the beta box and Get the game keep their own titles (5 Dec 2026). */
+  .kh-d.kh-dv-2 .kh-more .kh-h2 { font-size: 0; margin: 0; }
+  .kh-d.kh-dv-2 .kh-more .kh-h2::after { content: "All games"; font-size: 24px; display: block; margin-bottom: 12px; }
 }
 /* D: the site's top bar and footer in the Play-now green, on this home only
    (Harry: "adjust the footer and header to fit, maybe green"). */

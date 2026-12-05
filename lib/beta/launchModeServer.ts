@@ -13,38 +13,52 @@
  * Never throws. No table, no keys, a slow database → NEXT_PUBLIC_LAUNCH_MODE,
  * then "live".
  */
-import { resolveMode, type LaunchMode } from "./launchMode";
+import { APP_LINK_KEYS, NO_APP_LINKS, cleanLink, resolveMode, type AppLinks, type LaunchMode } from "./launchMode";
 
 export const LAUNCH_MODE_TAG = "launch-mode";
 const TTL_MS = 60_000;
-let memo: { mode: LaunchMode; at: number } | null = null;
+export interface SiteSettings { mode: LaunchMode; links: AppLinks }
+let memo: { v: SiteSettings; at: number } | null = null;
 
-/** Forget the cached mode in this server copy (after an admin changes it). */
+/** Forget the cached settings in this server copy (after an admin changes them). */
 export function forgetLaunchMode(): void { memo = null; }
 
-export async function getLaunchMode(): Promise<LaunchMode> {
+/** The switch and the app links (Admin → Launch), in ONE small read, kept a minute. */
+export async function getSiteSettings(): Promise<SiteSettings> {
   const now = Date.now();
-  if (memo && now - memo.at < TTL_MS) return memo.mode;
+  if (memo && now - memo.at < TTL_MS) return memo.v;
   const env = process.env.NEXT_PUBLIC_LAUNCH_MODE;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let db: unknown = null;
+  const links: AppLinks = { ...NO_APP_LINKS };
   if (url && key) {
     try {
-      const r = await fetch(`${url}/rest/v1/site_settings?key=eq.launch_mode&select=value`, {
+      const keys = ["launch_mode", ...Object.values(APP_LINK_KEYS)].join(",");
+      const r = await fetch(`${url}/rest/v1/site_settings?key=in.(${keys})&select=key,value`, {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         signal: AbortSignal.timeout(2500),
         next: { revalidate: 60, tags: [LAUNCH_MODE_TAG] },
       } as RequestInit);
       if (r.ok) {
-        const rows = (await r.json()) as { value?: string }[];
-        db = Array.isArray(rows) && rows[0] ? rows[0].value : null;
+        const rows = (await r.json()) as { key?: string; value?: string }[];
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            if (row.key === "launch_mode") db = row.value;
+            else if (row.key === APP_LINK_KEYS.appStore) links.appStore = cleanLink(row.value);
+            else if (row.key === APP_LINK_KEYS.steam) links.steam = cleanLink(row.value);
+          }
+        }
       }
     } catch {
       // Table missing, no network, too slow: fall through to the env var.
     }
   }
-  const mode = resolveMode(db, env);
-  memo = { mode, at: now };
-  return mode;
+  const v = { mode: resolveMode(db, env), links };
+  memo = { v, at: now };
+  return v;
+}
+
+export async function getLaunchMode(): Promise<LaunchMode> {
+  return (await getSiteSettings()).mode;
 }
