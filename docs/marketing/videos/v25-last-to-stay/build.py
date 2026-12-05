@@ -258,29 +258,73 @@ def draw_ring(im, gap_ang, flash=0.0):
     d.line([pts_out[0]] + [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in np.linspace(ends[0], ends[1], 12)] + [pts_out[1]], fill=(255, 255, 255), width=7)
 
 def header(im, left, out_name, out_age):
-    d = ImageDraw.Draw(im); pop = 1 + (0.4 * max(0.0, 1 - out_age / 0.28) if GLASS else 0)
+    d = ImageDraw.Draw(im); pop = 1
     V23.paste_c(im, H1, W / 2, 150); V23.paste_c(im, H2, W / 2, 262)
     s = "COMMENT YOUR PICK BEFORE THE END"; f = ANT(34); w = d.textlength(s, font=f); d.text(((W - w) / 2, 378), s, font=f, fill=(205, 220, 205))
     num = str(left); fn = ANT(int(110 * pop)); fl = ANT(50); wn = d.textlength(num, font=fn); wl = d.textlength(f" {NOUN[0]} LEFT", font=fl)
-    x = (W - wn - wl) / 2; d.text((x, 420 - 110 * (pop - 1) * 0.55), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
+    x = (W - wn - wl) / 2
+    if GLASS and out_age < 0.45:                              # the counter rolls: old number up and out, new one up from below
+        u = expo(out_age / 0.45); top, bot = fn.getbbox("0123456789")[1] - 6, fn.getbbox("0123456789")[3] + 6; hh = bot - top
+        box = Image.new("RGBA", (int(wn) + 120, hh), (0, 0, 0, 0)); bd = ImageDraw.Draw(box)
+        bd.text((10, -top - hh * u), str(left + 1), font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
+        bd.text((10, -top + hh * (1 - u)), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
+        im.alpha_composite(box, (int(x - 10), 420 + top))
+    else: d.text((x, 420), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
     d.text((x + wn, 470), f" {NOUN[0]} LEFT" if left != 1 else f" {NOUN[1]} LEFT", font=fl, fill=CREAM, stroke_width=3, stroke_fill=DARK)
 
 OUT_SHOW = 2.0 if SET == "ballondor" else 1.6
+# ---- graphic-designer kit (Harry 5 Dec: "no obvious AI-isms ... graphic designer / cinematic vibe")
+INTER = lambda w, s: ImageFont.truetype(f"/usr/share/fonts/opentype/inter/Inter-{w}.otf", s)
+def expo(u): u = max(0.0, min(1.0, u)); return 1.0 if u >= 1 else 1 - 2 ** (-10 * u)
+def inout(u): u = max(0.0, min(1.0, u)); return 4 * u ** 3 if u < 0.5 else 1 - (-2 * u + 2) ** 3 / 2
+def tracked(text, font, fill, track):
+    """text with letter-spacing, on its own layer"""
+    tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1))); ws = [tmp.textlength(c, font=font) for c in text]
+    w = int(sum(ws) + track * (len(text) - 1)) + 4; h = int(font.size * 1.4)
+    L = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(L); x = 2
+    for c, cw in zip(text, ws): d.text((x, 0), c, font=font, fill=fill); x += cw + track
+    return L.crop(L.getbbox() or (0, 0, w, h))
+def wipe(L, u, from_left=True):
+    """mask reveal: show the first u of the layer's width"""
+    w = int(L.width * max(0.0, min(1.0, u)))
+    if w <= 0: return None
+    return L.crop((0, 0, w, L.height)) if from_left else L.crop((L.width - w, 0, L.width, L.height))
+def rise_mask(im, L, x, y, u, dist=None):
+    """text rises out from behind its own baseline (a clip at the layer's bottom edge)"""
+    dist = dist or L.height; off = int(dist * (1 - expo(u)))
+    vis = L.crop((0, 0, L.width, max(0, L.height - off)))
+    if vis.height > 0: im.alpha_composite(vis, (int(x), int(y + off)))
+_GRAIN = None
+def grade(im, T):
+    """film grain + vignette, the last pass on every frame"""
+    global _GRAIN
+    if _GRAIN is None:
+        rng = np.random.default_rng(5); _GRAIN = []
+        for _ in range(4):
+            n = rng.normal(0, 1, (H // 2, W // 2)); g = Image.fromarray(np.clip(128 + n * 40, 0, 255).astype("uint8")).resize((W, H), Image.BILINEAR)
+            lay = Image.merge("RGBA", (g, g, g, Image.new("L", (W, H), 16))); _GRAIN.append(lay)
+        yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx - W / 2) / (W * 0.62), (yy - H / 2) / (H * 0.62))
+        v = np.clip((r - 0.55) / 0.6, 0, 1) ** 1.6 * 130
+        _GRAIN.append(Image.merge("RGBA", (Image.new("L", (W, H), 0),) * 3 + (Image.fromarray(v.astype("uint8")),)))
+    im.alpha_composite(_GRAIN[4]); im.alpha_composite(_GRAIN[int(T * FPS) % 4])
+
 def out_pill(im, out_name, out_age, out_i=None):
     # its own dark pill in the clear band between the ring (net bottom 1480) and the pile, drawn over everything,
     # so the ring, the goal or a ball can never cover it (Harry, 5 Dec 2026: "the red text is a bit blocked")
     if not out_name or out_age >= OUT_SHOW: return
-    if GLASS:                                                 # Harry 5 Dec: "the name could be clearer when they drop out"
-        d = ImageDraw.Draw(im); s = "OUT: " + out_name.upper(); f = ANT(66); w = d.textlength(s, font=f)
-        u = min(1.0, out_age / 0.15); sc = 0.7 + 0.3 * u + 0.08 * math.sin(min(1.0, out_age / 0.3) * math.pi)
-        a = min(1.0, (OUT_SHOW - out_age) / 0.25); hw = 78; pw = w + hw + 70; ph = 104
-        lay = Image.new("RGBA", (int(pw) + 8, ph + 8), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-        ld.rounded_rectangle([4, 4, pw + 4, ph + 4], radius=ph / 2, fill=(206, 32, 41, 250), outline=(255, 255, 255, 255), width=5)
-        hb = head_img(real_img(out_i), 0.62); lay.alpha_composite(hb, (24, int((ph + 8 - hb.height) / 2)))
-        ld.text((30 + hw + 10, 4 + ph / 2 - f.size * 0.62), s, font=f, fill=(255, 255, 255, 255))
-        lay = lay.resize((max(1, int(lay.width * sc)), max(1, int(lay.height * sc))), Image.LANCZOS)
-        if a < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
-        im.alpha_composite(lay, (int(W / 2 - lay.width / 2), int(PILL_Y + 52 - lay.height / 2))); return
+    if GLASS:      # a broadcast lower third: wipes in from the left, holds still, wipes out (Harry: "name clearer", "no AI-isms")
+        tag = tracked("OUT", INTER("Bold", 30), (255, 255, 255, 255), 7); nm = tracked(out_name.upper(), ANT(70), CREAM + (255,), 2)
+        hb = head_img(real_img(out_i), 0.6); hb = hb.crop(hb.getbbox())
+        bh = 112; tw = tag.width + 44; pw = tw + 22 + hb.width + 20 + nm.width + 40
+        L = Image.new("RGBA", (pw, bh + 6), (0, 0, 0, 0)); ld = ImageDraw.Draw(L)
+        ld.rectangle([0, 0, pw, bh], fill=(14, 22, 18, 240)); ld.rectangle([0, 0, tw, bh], fill=(200, 30, 38, 255))
+        ld.rectangle([0, bh, pw, bh + 5], fill=(200, 30, 38, 255))
+        L.alpha_composite(tag, (22, (bh - tag.height) // 2)); L.alpha_composite(hb, (tw + 22, bh - hb.height))
+        L.alpha_composite(nm, (tw + 22 + hb.width + 20, (bh - nm.height) // 2 + 2))
+        u = expo(out_age / 0.35) if out_age < OUT_SHOW - 0.3 else 1 - inout((out_age - (OUT_SHOW - 0.3)) / 0.3)
+        V = wipe(L, u)
+        if V is not None: im.alpha_composite(V, (int(W / 2 - pw / 2), int(PILL_Y)))
+        return
     d = ImageDraw.Draw(im); s = "OUT: " + out_name.upper(); f = ANT(46); w = d.textlength(s, font=f)
     a = min(1.0, out_age / 0.12, (1.6 - out_age) / 0.2); A = int(255 * a)
     d.rounded_rectangle([(W - w) / 2 - 30, PILL_Y, (W + w) / 2 + 30, PILL_Y + 70], radius=35, fill=DARK + (int(240 * a),), outline=CREAM + (A,), width=4)
@@ -300,18 +344,13 @@ def frame(k, F, out_times, winner, t_end):
         b = BALLS[i]
         if GLASS and st[i] == 0 and k > 0 and (winner is None or T < T_WIN):
             vx = (P[i, 0] - F[min(k, len(F) - 1) - 1][1][i, 0]) * FPS
-            ang = max(-20.0, min(20.0, -vx * 0.018))
+            ang = max(-8.0, min(8.0, -vx * 0.008))
             if abs(ang) > 1: b = b.rotate(ang, resample=Image.BICUBIC, expand=True)
-        if GLASS:
-            ot = OUT_AT.get(i)
-            if ot is not None and 0 <= t - ot < 0.35:           # the head pops as it goes through
-                b = head_img(real_img(i), 1 + 0.35 * (1 - (t - ot) / 0.35))
         im.alpha_composite(b, (int(P[i, 0] - b.width / 2), int(P[i, 1] - b.height / 2)))
-    if GLASS: bursts(im, t)
     if winner is None or T < T_WIN:
         out_pill(im, CLUBS[last_out[-1][1]][0] if last_out else None, age, last_out[-1][1] if last_out else None)
     if GLASS and winner is not None and T >= T_WIN:
-        winner_show(im, T, P, winner)
+        im = winner_show(im, T, P, winner)
     elif winner is not None and T >= T_WIN:
         u = V23.ease((T - T_WIN) / 0.6); x0, y0 = P[winner]
         x = x0 + (CX - x0) * u; y = y0 + (CY - y0) * u; sc = 1 + (0.9 if SET == "ballondor" else 1.6) * u
@@ -324,14 +363,20 @@ def frame(k, F, out_times, winner, t_end):
             s = "DID YOU GUESS IT?"; f = ANT(60); w = d.textlength(s, font=f)
             d.rounded_rectangle([(W - w) / 2 - 36, 1500, (W + w) / 2 + 36, 1590], radius=44, fill=GOLD + (int(255 * v),))
             d.text(((W - w) / 2, 1508), s, font=f, fill=DARK + (int(255 * v),))
-    if GLASS: im = camera(im, T, age, winner)
-    if T >= T_POP:
+    if GLASS:
+        im = camera(im, T, age, winner)
+        if winner is not None and T >= T_WIN:                    # letterbox bars slide in
+            bh = int(250 * expo((T - T_WIN) / 0.7)); d = ImageDraw.Draw(im)
+            d.rectangle([0, 0, W, bh], fill=(5, 8, 6, 255)); d.rectangle([0, H - bh, W, H], fill=(5, 8, 6, 255))
+        grade(im, T)
+    if GLASS and T >= T_POP:                                     # the Discord card rises in, no bounce
+        u = expo((T - T_POP) / 0.5); pop = V23.discord_card().copy()
+        if u < 1: pop.putalpha(pop.getchannel("A").point(lambda q: int(q * min(1.0, u * 1.6))))
+        im.alpha_composite(pop, (int(W / 2 - pop.width / 2), int(1010 - pop.height / 2 + 70 * (1 - u))))
+    elif T >= T_POP:
         u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
         pop = V23.discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
         im.alpha_composite(pc, (int(W / 2 - pc.width / 2), int(1010 - pc.height / 2)))
-    if GLASS and age < 0.18 and (winner is None or T < T_WIN) and T < T_POP:   # a short shake on every exit
-        k2 = int(t * 1000) % 7; dx = int(9 * (1 - age / 0.18) * (1 if k2 % 2 else -1)); dy = int(6 * (1 - age / 0.18) * (1 if k2 % 3 else -1))
-        im = ImageChops.offset(im, dx, dy)
     return im.convert("RGB")
 
 OUT_AT, OUT_POS = {}, {}
@@ -340,70 +385,39 @@ START = 1.45 if SET == "ballondor" else 0.0      # Harry 5 Dec: "start quicker" 
 def camera(im, T, age, winner):
     # a slow push-in over the game, a punch on every exit, a stronger push on the winner (Harry: "have some motion")
     z = 1 + 0.04 * min(1.0, max(0.0, (T - START) / max(1.0, T_WIN - START)))
-    if winner is None or T < T_WIN: z += 0.035 * max(0.0, 1 - age / 0.25)
+    if winner is None or T < T_WIN: z += 0.012 * max(0.0, 1 - age / 0.3)
     else: z += 0.025 * V23.ease(min(1.0, (T - T_WIN) / 1.2))
     if z <= 1.001: return im
     cw, ch = W / z, H / z; cx = W / 2; cy = H / 2
     x0 = max(0, min(W - cw, cx - cw / 2)); y0 = max(0, min(H - ch, cy - ch / 2))
     return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BICUBIC)
 
-_RAYS = None
-def rays_layer():
-    global _RAYS
-    if _RAYS is None:
-        S = 1400; L = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
-        for k in range(16):
-            a = k * 360 / 16; d.pieslice([0, 0, S, S], a, a + 9, fill=GOLD + (95,))
-        m = Image.new("L", (S, S), 0); md = ImageDraw.Draw(m)
-        for r in range(S // 2, 0, -8): md.ellipse([S / 2 - r, S / 2 - r, S / 2 + r, S / 2 + r], fill=int(255 * (1 - r / (S / 2)) ** 0.7))
-        L.putalpha(Image.fromarray(np.minimum(np.array(L.getchannel("A")), np.array(m)))); _RAYS = L
-    return _RAYS
-
-CONF = [(random.Random(c).uniform(0, W), random.Random(c + 99).uniform(-900, -20), random.Random(c + 7).uniform(260, 520),
-         random.Random(c + 3).uniform(0, 6.28), random.Random(c + 5).uniform(3, 9), c % 4) for c in range(150)]
 def winner_show(im, T, P, winner):
-    a = T - T_WIN; d = ImageDraw.Draw(im)
-    dim = Image.new("RGBA", (W, H), (0, 0, 0, int(150 * min(1.0, a / 0.35)))); im.alpha_composite(dim)
-    if a > 0.15:                                                     # spinning gold rays + glow
-        v = min(1.0, (a - 0.15) / 0.4); R0 = rays_layer().rotate(a * 22, resample=Image.BICUBIC)
-        if v < 1: R0 = R0.copy(); R0.putalpha(R0.getchannel("A").point(lambda q: int(q * v)))
-        im.alpha_composite(R0, (int(CX - R0.width / 2), int(CY - R0.height / 2)))
-        g = Image.new("RGBA", (500, 500), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([90, 90, 410, 410], fill=GOLD + (int(150 * v),))
-        g = g.filter(ImageFilter.GaussianBlur(50)); im.alpha_composite(g, (int(CX - 250), int(CY - 250)))
-    u = min(1.0, a / 0.55); back = 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2      # ease-out-back: overshoots then settles
-    x0, y0 = P[winner]; x = x0 + (CX - x0) * min(1.0, u * 1.3); y = y0 + (CY - y0) * min(1.0, u * 1.3)
-    b = head_img(real_img(winner), 1 + 0.95 * back); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
-    if a >= 0.5:                                                     # the name slams in
-        w2 = min(1.0, (a - 0.5) / 0.18); sc = 2.2 - 1.2 * w2
-        name = CLUBS[winner][0].upper(); f1 = ANT(int(96 * sc))
-        tw = d.textlength(name, font=f1); d.text(((W - tw) / 2, 1250 - f1.size * 0.62), name, font=f1, fill=GOLD + (int(255 * w2),), stroke_width=6, stroke_fill=DARK)
-        if a >= 0.75:
-            v = V23.ease(min(1.0, (a - 0.75) / 0.3)); f2 = ANT(48); tw = d.textlength(WINS, font=f2)
-            d.text(((W - tw) / 2, 1318 + (1 - v) * 30), WINS, font=f2, fill=CREAM + (int(255 * v),), stroke_width=4, stroke_fill=DARK)
-        if a >= 1.1:
-            v = V23.ease(min(1.0, (a - 1.1) / 0.3)); s2 = "DID YOU GUESS IT?"; f = ANT(60); w = d.textlength(s2, font=f)
-            d.rounded_rectangle([(W - w) / 2 - 36, 1420, (W + w) / 2 + 36, 1510], radius=44, fill=GOLD + (int(255 * v),))
-            d.text(((W - w) / 2, 1428), s2, font=f, fill=DARK + (int(255 * v),))
-    if a >= 0.45:                                                    # confetti from the top
-        c = a - 0.45; cols = [GOLD, (255, 255, 255), (255, 214, 90), (232, 60, 60)]
-        for x0c, y0c, sp, ph, sz, ci in CONF:
-            yy = y0c + sp * c; xx = x0c + 30 * math.sin(ph + c * 3)
-            if -20 < yy < H + 20:
-                w3 = sz * 2 * abs(math.cos(ph + c * 6)) + 2; d.rectangle([xx - w3 / 2, yy - sz / 2, xx + w3 / 2, yy + sz / 2], fill=cols[ci] + (235,))
-def bursts(im, t):
-    d = ImageDraw.Draw(im)
-    for i, ot in OUT_AT.items():
-        a = t - ot
-        if not 0 <= a < 0.7: continue
-        x0, y0 = OUT_POS[i]; rng = random.Random(i * 31 + 7); dirx, diry = x0 - CX, y0 - CY; dn = math.hypot(dirx, diry) or 1
-        base = math.atan2(diry, dirx); u = a / 0.7
-        rr = 30 + 110 * V23.ease(min(1, a / 0.4)); al = int(220 * (1 - min(1, a / 0.4)))
-        if al > 0: d.ellipse([x0 - rr, y0 - rr, x0 + rr, y0 + rr], outline=(255, 255, 255, al), width=6)
-        for p in range(28):
-            ang = base + rng.uniform(-1.3, 1.3); sp = rng.uniform(300, 900); g = 900
-            px = x0 + math.cos(ang) * sp * a; py = y0 + math.sin(ang) * sp * a + 0.5 * g * a * a
-            sz = rng.uniform(5, 11) * (1 - u); col = GOLD if p % 3 == 0 else (255, 255, 255)
-            if sz > 0.5: d.ellipse([px - sz, py - sz, px + sz, py + sz], fill=col + (int(255 * (1 - u)),))
+    """film-title reveal: the world defocuses, a slow dolly onto the winner, type set like a title card"""
+    a = T - T_WIN; u0 = expo(a / 0.9)
+    blur = im.filter(ImageFilter.GaussianBlur(14 * u0))
+    blur = Image.blend(blur, Image.new("RGBA", (W, H), (6, 14, 9, 255)), 0.5 * u0); im = blur
+    x0, y0 = P[winner]; m = expo(a / 1.6); x = x0 + (CX - x0) * m; y = y0 + (840 - y0) * m
+    sc = 1 + 1.55 * m + 0.05 * max(0.0, a - 1.6)                 # the dolly keeps creeping in, slowly
+    b = head_img(real_img(winner), sc); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+    kick = tracked("THE LAST ONE STANDING", INTER("SemiBold", 28), CREAM + (230,), 9)
+    if a >= 0.7:
+        V = wipe(kick, expo((a - 0.7) / 0.5))
+        if V: im.alpha_composite(V, (int(W / 2 - kick.width / 2), 1068))
+    if a >= 0.9:                                                   # gold hairlines draw out from the centre
+        d = ImageDraw.Draw(im); hl = 300 * inout((a - 0.9) / 0.6)
+        d.rectangle([W / 2 - hl, 1118, W / 2 + hl, 1120], fill=GOLD + (255,))
+    name = tracked(CLUBS[winner][0].upper(), ANT(170), GOLD + (255,), 6)
+    if a >= 1.0: rise_mask(im, name, W / 2 - name.width / 2, 1140, (a - 1.0) / 0.55)
+    sub = tracked(WINS.rstrip("!"), INTER("Bold", 34), CREAM + (255,), 10)
+    if a >= 1.45:
+        V = wipe(sub, expo((a - 1.45) / 0.5))
+        if V: im.alpha_composite(V, (int(W / 2 - sub.width / 2), 1140 + name.height + 34))
+    q = tracked("DID YOU GUESS IT?", INTER("SemiBold", 30), GOLD + (255,), 8)
+    if a >= 2.2:
+        u = expo((a - 2.2) / 0.5); qq = q.copy(); qq.putalpha(qq.getchannel("A").point(lambda v: int(v * u)))
+        im.alpha_composite(qq, (int(W / 2 - q.width / 2), int(1140 + name.height + 110 + 16 * (1 - u))))
+    return im
 
 # ------------------------------------------------------------------ sound
 def load(name):
@@ -418,7 +432,7 @@ def pitch(a, f):
 
 def mix(events, total, t_whistle):
     sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
-    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("thump", "ooh", "ooh2", "crowd", "heartbeat", "roar", "cannon", "kickoff") if GLASS else ())}
+    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("thump", "ooh", "ooh2", "crowd", "heartbeat", "roar", "drum", "kickoff") if GLASS else ())}
     PITCH = [0.8 + 0.5 * ((i * 7) % 20) / 19 for i in range(len(CLUBS))]   # each club its own note
     per_frame = {}; used = []
     for t, kind, i, g in sorted(events):
@@ -449,7 +463,7 @@ def mix(events, total, t_whistle):
         if t3 is not None:
             hb = t3 + 0.3
             while hb < t_whistle - 0.3: add("heartbeat", hb, 0.75); hb += 0.72
-        add("roar", t_whistle + 0.1, 0.8); add("cannon", t_whistle + 0.45, 0.7)
+        add("roar", t_whistle + 0.1, 0.7); add("drum", t_whistle + 1.0, 0.9)
         out = out[int(START * sr):]
     out = np.tanh(out * 0.9)
     wav = WK + "/mix.f32"; out[: int((total - START) * sr)].tofile(wav)

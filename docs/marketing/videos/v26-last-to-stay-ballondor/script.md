@@ -45,3 +45,13 @@ Same four ElevenLabs effects as v25 (`../v25-last-to-stay/sfx/`): hoop 495, clac
 - **Motion:** a slow camera push-in across the game (4%), a zoom punch on every exit, the "N PLAYERS LEFT" number bounces when it drops, and heads tilt with their sideways speed (up to 20°).
 - **Sounds (ElevenLabs, real sounds only, RUL-KIB-010):** kick-off whistle; a stadium crowd bed that swells as players go; exits alternate "ooh" and a groan "aaah", each at a slightly different pitch; a heartbeat once three are left; on the win, a crowd roar and a confetti cannon. Files: sfx/{kickoff,crowd,ooh2,heartbeat,roar,cannon}.mp3.
 - **Winner:** everything else dims, gold rays spin behind him with a gold glow, his head springs to the centre (overshoots, then settles), the name slams in, then "WINS THE BALLON D'OR!", then "DID YOU GUESS IT?", with gold, white and red confetti falling. The celebration runs 3.8 s (was 3.2) before the Discord card.
+
+## Update 5 Dec 2026, fifth pass (Harry: "I don't like the obvious AI-isms, use more of a graphic designer / cinematic vibe")
+Removed: spinning gold rays, gold glow, confetti, the exit particle burst and shock ring, screen shake, head pop, bouncing counter, overshoot springs, the bouncing Discord card, the confetti cannon.
+Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for drawn lines, one move at a time, nothing bounces):
+- **Film grade on every frame:** fine film grain and a soft vignette.
+- **Counter:** the number rolls (old one up and out, new one up from below) inside its own slot, 0.45 s.
+- **OUT:** a square broadcast lower third: a red "OUT" tag (tracked Inter Bold), the head, the name in Anton; it wipes in from the left (0.35 s), holds still, wipes out (0.3 s).
+- **Exits:** only a 1.2% camera nudge and the net flash. Heads tilt only slightly with speed (8° max).
+- **Winner, like a film title card:** letterbox bars slide in, the whole scene defocuses and darkens, a slow dolly onto the winner's head (keeps creeping in), then: "THE LAST ONE STANDING" (tracked Inter) wipes on, a gold hairline draws out from the centre, "DALOT" rises out from behind the line (Anton 170), "WINS THE BALLON D'OR" wipes on, "DID YOU GUESS IT?" fades up. Sound: crowd roar, then one deep orchestral bass-drum hit as the name lands (sfx/drum.mp3).
+- **Discord card:** rises in and fades up, no bounce.
