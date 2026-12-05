@@ -1,10 +1,11 @@
 /**
  * WHERE "GET THE GAME" POINTS (the public home, Harry, 12 Nov 2026).
  *
- * There is NO store page yet, so both are `null` and the home shows them as a
- * plain "Coming soon" tag that cannot be tapped. When a real store page
- * exists, paste its address here and the tag becomes a link by itself.
- * Never put a made-up address here.
+ * The addresses are NOT kept here any more (Harry, 5 Dec 2026): they are typed
+ * on Admin → Launch and kept in the site_settings table (lib/beta/launchMode.ts,
+ * APP_LINK_KEYS), so a beta app link needs no new build. This file only names
+ * the two stores; `href` stays null. Empty on the admin page = "Coming soon".
+ * Never put a made-up address anywhere.
  */
 export interface StoreLink {
   id: "appStore" | "steam";

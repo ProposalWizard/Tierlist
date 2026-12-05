@@ -270,9 +270,10 @@ function Nominees({ award }: { award: AwardCall }) {
       </div>
       <div className="flex justify-center gap-2">
         {award.nominees.map((n, i) => (
-          <div key={personId(n)} className="kib-an-in flex w-[31%] max-w-[120px] flex-col items-center px-1 py-2"
+          <div key={personId(n)} className="kib-an-in flex w-[31%] max-w-[110px] flex-col items-center px-1 py-1.5"
             style={{ animationDelay: `${i * 0.35}s`, background: "rgba(10,6,4,.78)", borderRadius: 4, boxShadow: n.isYou ? "inset 0 0 0 1px rgba(251,191,36,.7)" : "inset 0 0 0 1px rgba(255,255,255,.15)" }}>
-            <Face w={n} size={58} ring={n.isYou ? GOLD : kitsOf(n.club).home.trim} />
+            {/* 46 px (was 58): the cards and the room's screen together kept under half the picture (3D audit, Dec 2026) */}
+            <Face w={n} size={46} ring={n.isYou ? GOLD : kitsOf(n.club).home.trim} />
             <div className="mt-1.5 w-full truncate text-[12px] font-black leading-tight" style={{ color: n.isYou ? GOLD : "#fff" }}>{n.isYou ? "You" : n.name}</div>
             <div className="flex max-w-full items-center gap-1">
               <ClubBadge club={n.club} size={12} />

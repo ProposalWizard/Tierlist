@@ -125,7 +125,6 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   key.target.position.set(0, 0, 0);
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 12, bottom: -12, near: 2, far: 50 });
 
-  const std = (color: number, rough = 0.9) => new T.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
   const add = <O extends THREE.Object3D>(o: O): O => { scene.add(o); return o; };
 
   // ── The pitch: the house lawn, mown in 5 m stripes, the touchline you walk over, halfway ──
@@ -153,9 +152,25 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   circle.position.set(0, 0.012, OVATION.lineZ - 30);
 
   // ── The stands, all the way round: the camera circles you ──
-  // the terraces: the house concrete, dark (a stand at night)
-  const standMat = mats.concrete({ colour: "#4a5060" });
+  // THE BOWL (houseLook/stadiumNight.ts, Dec 2026): one stand swept round the pitch with rounded corners, so
+  // the ground wraps round instead of four blocks with empty corners (Harry: "why is there no more stadium").
+  // Lower terraces, an upper tier full of fans, a roof with its lit strip, floodlights on the roof's edge with
+  // their glow, and the boards along the same line. Seven draws for all of it (it was 50-odd boxes).
   const ring = { left: -16, right: 16, front: OVATION.lineZ + 5, back: -30 };
+  const { bowlPath, bowlDims, bowlSpots } = await import("./houseLook/bowl");
+  // the terraces' front edges where the old blocks' were (1.2 m in from the old centre lines)
+  const bowlShape = { left: ring.left + 1.2, right: ring.right - 1.2, back: ring.back + 1.2, front: ring.front - 1.2, r: 10 };
+  const bowl = bowlPath(bowlShape), bowlD = bowlDims({ terraces: 6 });
+  let boardLine: [number, number][] = [];
+  {
+    const { stadiumNight } = await import("./houseLook/stadiumNight");
+    const st = await stadiumNight(T, scene, {
+      mats, shape: bowlShape, terraces: 6, seat: opts.ours.shirt,
+      boards: { inset: 0.2, colours: [opts.ours.shirt, opts.rivals.trim] },
+    });
+    boardLine = st.boardLine;
+  }
+  // the old blocks' lines: only the old crowd of boxes (?crowd=0, a before still) still reads them
   type Wall = { axis: "x" | "z"; at: number; sign: 1 | -1; from: number; to: number };
   const walls: Wall[] = [
     { axis: "z", at: ring.front, sign: 1, from: ring.left - 6, to: ring.right + 6 },
@@ -163,34 +178,6 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     { axis: "x", at: ring.left, sign: -1, from: ring.back, to: ring.front },
     { axis: "x", at: ring.right, sign: 1, from: ring.back, to: ring.front },
   ];
-  for (const w of walls) {
-    const len = w.to - w.from, mid = (w.to + w.from) / 2;
-    for (let k = 0; k < 6; k++) {
-      const d = 2.4, h = 1.1 + k * 1.1;
-      const off = w.at + w.sign * k * d;
-      const b = add(new T.Mesh(boxGeometryM(T, w.axis === "x" ? d : len, h, w.axis === "x" ? len : d), standMat));
-      if (w.axis === "x") b.position.set(off, h / 2, mid); else b.position.set(mid, h / 2, off);
-    }
-  }
-  // Advertising boards in both sides' colours, just inside the stands.
-  const boardA = new T.MeshBasicMaterial({ color: new T.Color(opts.ours.shirt), toneMapped: false });
-  const boardB = new T.MeshBasicMaterial({ color: new T.Color(opts.rivals.trim), toneMapped: false });
-  for (let k = 0; k < 12; k++) {
-    const b = add(new T.Mesh(new T.BoxGeometry(5.4, 0.8, 0.12), k % 2 ? boardB : boardA));
-    b.position.set(-30 + k * 5.5, 0.4, ring.front - 1.4);
-    const c = add(new T.Mesh(new T.BoxGeometry(5.4, 0.8, 0.12), k % 2 ? boardA : boardB));
-    c.position.set(-30 + k * 5.5, 0.4, ring.back + 1.4);
-  }
-  // Floodlight towers at the corners.
-  const lamp = new T.MeshBasicMaterial({ color: 0xfffbea, toneMapped: false });
-  const mast = std(0x2a3346, 0.6);
-  for (const [x, z] of [[-22, ring.front + 8], [22, ring.front + 8], [-22, ring.back - 8], [22, ring.back - 8]] as const) {
-    const m = add(new T.Mesh(new T.BoxGeometry(0.5, 24, 0.5), mast));
-    m.position.set(x, 12, z);
-    const p = add(new T.Mesh(new T.BoxGeometry(3.4, 1.8, 0.3), lamp));
-    p.position.set(x, 24.5, z);
-    p.lookAt(0, 0, -6);
-  }
 
   // ── The HOUSE SKY (the floodlit night) and the HOUSE GROUND: your walk off worn into the turf, the
   // touchline scuffed where the subs and the staff stand, grime at the boards' foot ──
@@ -204,9 +191,8 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
     gd.mark("scuff", -3.5, OVATION.lineZ + 0.9, 3.4, { stretch: 0.35, opacity: 0.5, turn: Math.PI / 2 });
     gd.mark("scuff", 3, OVATION.lineZ + 0.6, 2.6, { stretch: 0.35, opacity: 0.4, turn: Math.PI / 2 });
     gd.mark("scuff", 0, OVATION.lineZ - 30, 1.6, { opacity: 0.4 });
-    // the boards stand 1.4 m inside the front and back stands (z = ring.front - 1.4, ring.back + 1.4)
-    gd.grime([[-33, ring.front - 1.46], [36, ring.front - 1.46]], { side: 1, groundOnly: true, ground: 0.5, opacity: 0.45 });
-    gd.grime([[-33, ring.back + 1.46], [36, ring.back + 1.46]], { side: -1, groundOnly: true, ground: 0.5, opacity: 0.45 });
+    // grime at the boards' foot (they follow the bowl, 0.2 m in front of the terraces), on the pitch side
+    if (boardLine.length > 1) gd.grime(boardLine, { side: -1, groundOnly: true, ground: 0.5, opacity: 0.45 });
     gd.done();
   }
 
@@ -217,27 +203,14 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
   const kitCrowd = crowdKitOn();
   const crowdSpots: CrowdSpot[] = [];
   if (kitCrowd) {
-    // Two staggered rows a terrace (one on Low), 0.62 m a fan; the corners left empty (the stands overlap there).
-    const rows: readonly number[] = tier === "low" ? [0.2] : [-0.55, 0.55];
-    let at = 0;
-    for (const w of walls) {
-      const along0 = w.axis === "z" ? -15.5 : ring.back + 1.5, along1 = w.axis === "z" ? 15.5 : ring.front - 1.6;
-      for (let k = 0; k < 6; k++) {
-        const y = 1.1 + k * 1.1;
-        rows.forEach((dr, r) => {
-          for (let a = along0 + r * 0.31; a <= along1; a += tier === "low" ? 0.7 : 0.62) {
-            const j = guardRand(opts.seed, at++, 206);
-            if (j < 0.05) continue; // a gap now and then
-            const off = w.at + w.sign * (k * 2.4 + dr);
-            const along = a + (j - 0.5) * 0.12;
-            // facing the pitch; the away end: the back stand's right-hand third
-            const yaw = w.axis === "z" ? (w.sign > 0 ? Math.PI : 0) : (w.sign > 0 ? -Math.PI / 2 : Math.PI / 2);
-            const group = w.axis === "z" && w.sign < 0 && along > 6 ? 1 : 0;
-            crowdSpots.push(w.axis === "x" ? { x: off, y, z: along, yaw, group } : { x: along, y, z: off, yaw, group });
-          }
-        });
-      }
-    }
+    // Two staggered rows a terrace (one on Low), 0.62 m a fan, all the way round the bowl, and the upper tier.
+    const spots = bowlSpots(bowl, bowlD, {
+      lowRows: tier === "low" ? [1.2] : [0.65, 1.7], spacing: tier === "low" ? 0.7 : 0.62,
+      upperRows: tier === "low" ? 5 : tier === "medium" ? 8 : 9, upperSpacing: tier === "low" ? 0.75 : 0.62,
+      gap: (i) => guardRand(opts.seed, i, 206) < 0.05,
+    });
+    // the away end: the back stand's right-hand third and its corner, both tiers
+    for (const s of spots) crowdSpots.push({ x: s.x, y: s.y, z: s.z, yaw: s.yaw, group: s.x > 6 && s.z < -20 ? 1 : 0 });
   }
   let moveCrowd = (_time: number) => {};
   if (!kitCrowd) {
@@ -331,7 +304,7 @@ export async function createOvationScene(container: HTMLElement, opts: OvationSc
         seed: opts.seed, tier, spots: crowdSpots, groups: [opts.ours, opts.rivals], dress: "fan",
         focus: [0, 2, ring.front + 1], near: { low: 4, medium: 6, high: 8 }[tier], nearMenOnly: true, heads, light: 0.62, tint: "#e8ecff",
         // only the stand behind the touchline is close enough to tell a real person from a card
-        skipNear: (s) => s.z < ring.front - 2 || Math.abs(s.x) > 6, mood: "clap",
+        skipNear: (s) => s.z < ring.front - 2 || Math.abs(s.x) > 6 || s.y > bowlD.lowTop + 0.5, mood: "clap",
       });
       scene.add(crowd.root);
     } catch (e) { console.warn("ovation: the crowd did not load", e); }

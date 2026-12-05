@@ -279,9 +279,10 @@ export async function loadHouseMaterials(T: any, o: { area: string; tier: Qualit
   if (want.has("paving")) { jobs.push(photo(T, PAVE_COL, "paving", true)); if (bump) jobs.push(photo(T, PAVE_NRM, "paving", false)); }
   if (want.has("boards")) { jobs.push(photo(T, PARQ_COL, "boards", true)); if (bump) jobs.push(photo(T, PARQ_NRM, "boards", false)); }
   if (want.has("carpet") && bump) jobs.push(photo(T, PILE_NRM, "carpet", false));
-  // the garden's leaf-card tree picture, for the scenery's trees (Medium and High; Low keeps the low-poly trees)
+  // the garden's leaf-card tree picture, for the scenery's trees on every tier (audit fix 9, Dec 2026:
+  // Low keeps the same trees as High, just fewer; it used to swap in the low-poly ones, another art style)
   let leaf: { map: any; nrm: any | null } | null = null;
-  if (want.has("trees") && bump) jobs.push(leafAtlasOnce(T).then((l) => { leaf = l; }));
+  if (want.has("trees")) jobs.push(leafAtlasOnce(T).then((l) => { leaf = l; }));
   await Promise.all(jobs);
 
   const used = new Set<SurfaceKind>();

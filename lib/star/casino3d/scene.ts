@@ -651,7 +651,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
       d.root.rotation.y = sp.yaw;
       d.root.scale.setScalar(sp.scale);
       scene.add(d.root);
-      blob(0.8, 0.8, sp.x, sp.z, 0.7);
+      // (no root blob: the area's contact shadows put a patch under his feet, three3d/contactShadows.ts)
       dealers.push(d);
       circles.push([sp.x, sp.z, sp.role === "slots" ? 0.3 : 0.35]);
       const pl = new ClipPlayer(THREE, d.actions);
@@ -730,6 +730,7 @@ async function buildCasino(container: HTMLElement, cb: CasinoCallbacks, opts: Ca
   player.rotation.y = Math.PI;
   scene.add(player);
   const playerBlob = blob(0.9, 0.9, START.x, START.z, 0.9);
+  playerBlob.material.visible = false; // the area's contact shadow follows his feet instead (audit fix 1)
   idleA.setEffectiveWeight(1);
 
   // ── State ──

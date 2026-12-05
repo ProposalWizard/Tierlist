@@ -6,11 +6,12 @@ Reads docs/plans/3d-audit/sheets.json:
 Writes docs/plans/3d-audit/<area>.webp (one sheet per area) and docs/plans/3d-audit/_overview.webp.
 Tiles are phone stills cut to 360 px wide, four to a row, a caption under each: readable on a phone.
   python3 scripts/audit3d/sheets.py
+  python3 scripts/audit3d/sheets.py docs/plans/audit-fixes     (another folder with its own sheets.json: the fixes' before/after)
 """
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "plans", "3d-audit")
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "plans", "3d-audit")
 spec = json.load(open(os.path.join(ROOT, "sheets.json")))
 F = "/usr/share/fonts/truetype/dejavu/"
 big = ImageFont.truetype(F + "DejaVuSans-Bold.ttf", 34)
@@ -58,6 +59,6 @@ def sheet(title, shots, out, cols=COLS, sub=None):
 
 
 for name, a in spec["areas"].items():
-    sheet(f"{a['title']}  {a.get('score', '')}/10", a["shots"], os.path.join(ROOT, f"{name}.webp"), sub=a.get("sub"))
+    sheet(f"{a['title']}  {a['score']}/10" if "score" in a else a["title"], a["shots"], os.path.join(ROOT, f"{name}.webp"), sub=a.get("sub"))
 o = spec.get("overview")
 if o: sheet(o["title"], o["shots"], os.path.join(ROOT, "_overview.webp"), cols=4, sub=o.get("sub"))

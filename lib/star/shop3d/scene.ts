@@ -1287,6 +1287,7 @@ async function buildShop(
   player.rotation.y = Math.PI; // facing into the shop (-z)
   scene.add(player);
   const playerBlob = blob(0.9, 0.9, start.x, start.z, scene, 0.014, 0.9);
+  playerBlob.material.visible = false; // the area's contact shadow follows his feet instead (audit fix 1)
   for (const a of [idleA, walkA, jogA]) a.setEffectiveWeight(0);
   idleA.setEffectiveWeight(1);
   buyA.setLoop(THREE.LoopOnce, 1);

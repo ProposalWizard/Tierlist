@@ -209,7 +209,7 @@ export const HOUSE_SKY: Record<Lighting, HouseSky | null> = {
   night: { top: "#03060f", mid: "#0a1530", low: "#16223f", disc: { size: 2.6, color: "#e4ecff", strength: 1.7, glow: "#4f6aa8", glowSize: 18 }, clouds: { cover: 0.22, lit: "#2b3a5c", shade: "#0c1428", streaks: 0 }, stars: 260 },
   // floodlit: first seen on an area 3 Dec 2026 (the farewell): the night sky came out a bright royal blue through the
   // night grade, with dark cloud blobs. Greyer and darker, thinner cloud: a stadium sky is near black over the lamps
-  floodlit: { top: "#040509", mid: "#090d18", low: "#141a28", disc: { size: 0, color: "#e4ecff", strength: 0, glow: "#4f6aa8", glowSize: 0 }, clouds: { cover: 0.12, lit: "#1d2333", shade: "#0b0f1a", streaks: 0 }, stars: 70 },
+  floodlit: { top: "#040509", mid: "#0b111e", low: "#1a2335", disc: { size: 0, color: "#e4ecff", strength: 0, glow: "#4f6aa8", glowSize: 0 }, clouds: { cover: 0.12, lit: "#1d2333", shade: "#0b0f1a", streaks: 0 }, stars: 70 },
   indoorWarm: null,
   indoorCool: null,
 };

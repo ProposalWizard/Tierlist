@@ -1,0 +1,143 @@
+{
+ "ballondor": {
+  "draws": 51,
+  "tris": 288263,
+  "fps": 4,
+  "worstMs": 279,
+  "shadow": 6,
+  "skinned": 8,
+  "posts": 0,
+  "px": 2
+ },
+ "awards": {
+  "draws": 31,
+  "tris": 62711,
+  "fps": 5,
+  "worstMs": 293,
+  "shadow": 3,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ },
+ "ballondor-pause": {
+  "draws": 40,
+  "tris": 219578,
+  "fps": 5,
+  "worstMs": 260,
+  "shadow": 4,
+  "skinned": 4,
+  "posts": 0,
+  "px": 2
+ },
+ "awards-nominees": {
+  "draws": 28,
+  "tris": 61983,
+  "fps": 6,
+  "worstMs": 273,
+  "shadow": 2,
+  "skinned": 2,
+  "posts": 0,
+  "px": 2
+ },
+ "garden": {
+  "draws": 103,
+  "tris": 83947,
+  "fps": 1,
+  "worstMs": 1413,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 11,
+  "px": 2
+ },
+ "house": {
+  "draws": 47,
+  "tris": 69200,
+  "fps": 1,
+  "worstMs": 1847,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 11,
+  "px": 2
+ },
+ "garden-face": {
+  "draws": 29,
+  "tris": 67697,
+  "fps": 1,
+  "worstMs": 1355,
+  "shadow": 0,
+  "skinned": 4,
+  "posts": 11,
+  "px": 2
+ },
+ "house-face": {
+  "draws": 43,
+  "tris": 68342,
+  "fps": 2,
+  "worstMs": 708,
+  "shadow": 0,
+  "skinned": 6,
+  "posts": 11,
+  "px": 2
+ },
+ "street-face": {
+  "draws": 59,
+  "tris": 93819,
+  "fps": 1,
+  "worstMs": 926,
+  "shadow": 14,
+  "skinned": 4,
+  "posts": 11,
+  "px": 2
+ },
+ "street": {
+  "draws": 116,
+  "tris": 182101,
+  "fps": 2,
+  "worstMs": 1106,
+  "shadow": 14,
+  "skinned": 14,
+  "posts": 11,
+  "px": 1.2487179487179487
+ },
+ "drive": {
+  "draws": 79,
+  "tris": 169486,
+  "fps": 1,
+  "worstMs": 934,
+  "shadow": 23,
+  "skinned": 12,
+  "posts": 0,
+  "px": 2
+ },
+ "compound-arrive": null,
+ "gym-bench": {
+  "draws": 60,
+  "tris": 171850,
+  "fps": 2,
+  "worstMs": 0,
+  "shadow": 0,
+  "skinned": 16,
+  "posts": 11,
+  "px": 2
+ },
+ "cut-goal": {
+  "draws": 109,
+  "tris": 230921,
+  "fps": 2,
+  "worstMs": 668,
+  "shadow": 17,
+  "skinned": 19,
+  "posts": 0,
+  "px": 2
+ },
+ "cut-press": {
+  "draws": 203,
+  "tris": 466029,
+  "fps": 2,
+  "worstMs": 745,
+  "shadow": 34,
+  "skinned": 43,
+  "posts": 0,
+  "px": 2
+ }
+}

@@ -62,8 +62,8 @@ Each crowd has two tiers:
 
 | Scene | Spots | Real (L/M/H) | Bake | Notes |
 |---|---|---|---|---|
-| Farewell | Back stand (5 terraces, 2 staggered rows) and the side stands | 4/6/8 men | front, clap | Club colours. The real people are near the tunnel. |
-| Ovation | All 4 stands, 6 terraces, 0.62 m apart. Low has 1 row at 0.7 m. Corners empty. | 4/6/8 | front, clap | The away end (back stand, along > 6) is group 1 |
+| Farewell | The bowl (`houseLook/bowl.ts` `bowlSpots`): 5 terraces x 2 rows and 9 upper-tier rows (Low: 1 row a terrace at 0.7 m, 5 upper rows at 0.75 m), the back a half circle | 4/6/8 men, lower tier only | front, clap | Club colours; the away fans in the right-hand corner (x > 6.5, both tiers). The real people are near the tunnel. |
+| Ovation | The bowl, rounded corners (r 10 m): 6 terraces x 2 rows and 9 upper-tier rows, 0.62 m apart, corners full (Low as the farewell) | 4/6/8, lower tier only | front, clap | The away end (back stand and its right corner, x > 6, both tiers) is group 1 |
 | Ballon d'Or | 10 rows of red theatre seats behind the camera (9 on Low), aisle in the middle, risers as one InstancedMesh | 3/6/10 | rear, cell 64/96/96, 4-5 looks, 0-1 new head | Idle, then cheer for 6 s at the reveal, then clap |
 | Awards | One per guest at the round tables, sitting | 4/7/10, chosen by a walk through every camera shot | back, cell 64/80/80, 4 looks, 0 new heads | Guests within 2.3 m of the lens are hidden |
 | Karting | Start straight ±34 m, behind the tyres. 2 rows on the garage side, 1 on the infield, 18% gaps. | 0/2/3 | front, cheer, the drivers' heads reused | 4 bright colour groups. The drivers were already real seated people in helmets; `style3d/fit` is untouched. |
@@ -94,6 +94,11 @@ What the crowd adds:
   - +2.6 to +5.3 MB per scene: one atlas, at most 1024², with mipmaps.
   - On High, Ballon d'Or and awards also add a share of a head texture.
 - **Bake time:** 1.4–4.6 s in software GL, behind the scene's loading. A real GPU should be much faster (reasoned, not measured).
+
+## The bowl (Dec 2026)
+
+Both stadium scenes now stand in one bowl (`lib/star/houseLook/stadiumNight.ts`), with fans in the upper tier.
+Costs before and after, and the stills: `docs/plans/stadium/` (`_cost-{before,after}-{high,low}.json`).
 
 ## Weak points
 

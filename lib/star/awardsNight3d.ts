@@ -507,9 +507,11 @@ export async function createAwardsScene(container: HTMLElement, opts: AwardsScen
     frames.push(
       { at: a.from, look: [0.4, 1.9, -0.6], half: 2.7, up: 0.5, cut: true },
       { at: a.from + 1.0, look: [L.x - 0.05, H + 1.5, L.z - 0.3], half: 1.15, up: 0.15, yaw: -0.35 },
-      { at: a.nomineesAt, look: [0, SCREEN_Y - 0.15, STAGE_BACK], half: SCREEN_W / 2 + 0.25, up: 0, cut: true },
+      // the screen with the stage under it, not the screen alone: with the nominee cards over the bottom it
+      // covered about 70% of the picture (3D audit, Dec 2026); now the room shows round it
+      { at: a.nomineesAt, look: [0, SCREEN_Y - 0.55, STAGE_BACK], half: SCREEN_W / 2 + 0.95, up: 0.1, cut: true },
       { at: a.envelopeAt, look: [L.x - 0.05, H + 1.5, L.z - 0.3], half: 1.0, up: 0.1, yaw: -0.4, cut: true },
-      { at: a.revealAt, look: [0, SCREEN_Y - 0.15, STAGE_BACK], half: SCREEN_W / 2 + 0.25, up: 0, cut: true },
+      { at: a.revealAt, look: [0, SCREEN_Y - 0.55, STAGE_BACK], half: SCREEN_W / 2 + 0.95, up: 0.1, cut: true },
       { at: a.walkFrom + 0.1, look: [0, 0, 0], half: 1.75, up: 1.6, cut: true, follow: a },
       { at: a.walkTo + 0.3, look: [S.x + 0.2, H + 1.3, S.z], half: 1.25, up: 0.5 },
     );

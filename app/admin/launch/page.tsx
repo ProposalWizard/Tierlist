@@ -6,6 +6,7 @@
  * checks the role (lib/adminRegistry.ts says "admin").
  */
 import type { Metadata } from "next";
+import AdminShell from "@/components/admin/shell/AdminShell";
 import PageGuide from "@/components/admin/PageGuide";
 import LaunchAdmin from "./LaunchAdmin";
 
@@ -18,7 +19,10 @@ export const dynamic = "force-dynamic";
 export default function LaunchPage() {
   return (
     <>
-      <LaunchAdmin />
+      {/* The admin frame (game tabs, side menu, the Look), like every other admin page. */}
+      <AdminShell tab="home" role="admin" game="studio">
+        <LaunchAdmin />
+      </AdminShell>
       <PageGuide page="/admin/launch" />
     </>
   );

@@ -43,8 +43,8 @@ export default function BetaCodesPanel({ ready, loaded, codes, reload }: { ready
       )}
       {msg && <p className={`mt-3 rounded-lg px-3 py-2 text-sm font-bold ${msg.ok ? "bg-emerald-500/15 text-emerald-200" : "bg-red-500/15 text-red-200"}`}>{msg.text}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
-        <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={120} placeholder="Who it's for (e.g. creator: X)" className="min-w-0 flex-1 rounded-lg bg-black/40 px-3 py-2 text-sm text-white placeholder:text-white/50" />
-        <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="How many codes" className="w-20 rounded-lg bg-black/40 px-3 py-2 text-sm text-white" />
+        <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={120} placeholder="Who it's for (e.g. creator: X)" className="min-w-0 flex-1 rounded-lg border border-gray-400/60 bg-transparent px-3 py-2 text-sm placeholder:text-white/50" />
+        <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="How many codes" className="w-20 rounded-lg border border-gray-400/60 bg-transparent px-3 py-2 text-sm" />
         <button disabled={busy || !ready} onClick={async () => { const d = await post({ action: "make-codes", count, note }); if (d?.codes) { setFresh(d.codes); setNote(""); setMsg({ text: `${d.codes.length} code${d.codes.length === 1 ? "" : "s"} made.`, ok: true }); } }} className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-black text-black disabled:opacity-50">
           Make codes
         </button>
@@ -58,7 +58,7 @@ export default function BetaCodesPanel({ ready, loaded, codes, reload }: { ready
       {codes.length === 0 ? <p className="mt-3 text-sm">{loaded ? "No codes yet." : "Loading…"}</p> : (
         <ul className="mt-3 space-y-2">
           {codes.map((c) => (
-            <li key={c.code} className={`rounded-xl bg-black/30 p-3 ${c.active ? "" : "opacity-60"}`}>
+            <li key={c.code} className={`rounded-xl border border-gray-400/50 p-3 ${c.active ? "" : "opacity-60"}`}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-sm font-bold">{c.code}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${!c.active ? "bg-white/10" : c.uses >= c.max_uses ? "bg-sky-500/20 text-sky-200" : "bg-emerald-500/20 text-emerald-200"}`}>
