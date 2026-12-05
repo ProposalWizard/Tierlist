@@ -35,3 +35,6 @@ Mixed in numpy, -16 LUFS. Not yet listened to by a person.
 - **Pinned comment:** Who did you pick? 👇
 
 Rebuild: `python3 build.py` (Premier League) or `python3 build.py --set ballondor --seed 2` (v26). `--probe` prints length and winner; `--still T…` saves frames.
+
+## Real badges and faces (Harry, 5 Dec 2026)
+"can we use real badges and player faces please - facebook doesn't care". From this version on, v25 uses the real club badges and v26 the real player faces (see RUL-KIB-011).
