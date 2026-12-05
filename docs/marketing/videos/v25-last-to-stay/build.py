@@ -507,11 +507,16 @@ def winner_show(im, T, P, winner):
     return im
 
 # ------------------------------------------------------------------ sound
+REAL_CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"   # Harry 5 Dec: the AI boom "sounds like ai"; a recorded distant cannon (Epidemic Sound via Higgsfield, licensed, kept out of the repo)
+
 def load(name):
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{D}/sfx/{name}.mp3", "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    src = REAL_CANNON if (name == "boom" and os.path.exists(REAL_CANNON)) else f"{D}/sfx/{name}.mp3"
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", src, "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.float32).copy()
     nz = np.where(np.abs(a) > 0.02 * np.abs(a).max())[0]               # trim silence before the sound
     a = a[max(0, nz[0] - 40):] if len(nz) else a
+    if src == REAL_CANNON:                                  # keep the shot and 2.6 s of its echo, fade the rest
+        a = a[: int(2.6 * 44100)].copy(); f = int(0.9 * 44100); a[-f:] *= np.linspace(1, 0, f) ** 2
     return a / (np.abs(a).max() + 1e-9)
 
 def pitch(a, f):
@@ -521,7 +526,7 @@ def mix(events, total, t_whistle):
     sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
     S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("boom", "post", "crowd", "heartbeat", "roar", "drum", "kickoff") if GLASS else ())}
     PITCH = [0.8 + 0.5 * ((i * 7) % 20) / 19 for i in range(len(CLUBS))]   # each club its own note
-    per_frame = {}; used = []
+    per_frame = {}; used = []; last_boom = [-9.0]
     for t, kind, i, g in sorted(events):
         fr = int(t * FPS); key = (fr, kind)
         cap = {"hoop": 2, "clack": 1, "out": 9, "post": 1}[kind]
@@ -532,8 +537,8 @@ def mix(events, total, t_whistle):
         elif kind == "post": a = S["post"] * 0.55
         else: a = S["net"] * 0.9
         s = int(t * sr); out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t, 3), kind, CLUBS[i][1]))
-        if kind == "out" and GLASS:                           # a heavier thump and the crowd's "ooh" on every exit
-            a = S["boom"] * 0.95; s = int((t + 0.03) * sr); out[s:s + len(a)] += a[: len(out) - s]   # one distant cannon per elimination
+        if kind == "out" and GLASS and t - last_boom[0] >= 0.45:   # one cannon per exit; in the opening rush, never two within 0.45 s
+            last_boom[0] = t; a = S["boom"] * 0.95; s = int((t + 0.03) * sr); out[s:s + len(a)] += a[: len(out) - s]   # one distant cannon per elimination
     s = int(t_whistle * sr); a = S["whistle"] * 0.8; out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t_whistle, 3), "whistle", ""))
     if GLASS:
         outs = sorted(t for t, kd, _, _ in events if kd == "out"); n0 = len(CLUBS)
@@ -592,13 +597,16 @@ if __name__ == "__main__":
         for T in map(float, a[a.index("--still") + 1:]):
             frame(int(T * FPS), F, out_times, win, t_end).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         sys.exit()
-    shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
     K0 = int(round(START * FPS)); n = int(TOTAL * FPS) - K0
+    if "--audio-only" in a and len(os.listdir(FR)) >= n: pass   # picture unchanged: keep the frames, redo the sound
+    else:
+      shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
     from multiprocessing import Pool
     def save(k): frame(k + K0, F, out_times, win, t_end).save(f"{FR}/f{k:05d}.jpg", quality=90)
     import multiprocessing as mp
     ctx = mp.get_context("fork")
-    with ctx.Pool(6) as p: p.map(save, range(n), chunksize=20)
+    if not ("--audio-only" in a and len(os.listdir(FR)) >= n):
+      with ctx.Pool(6) as p: p.map(save, range(n), chunksize=20)
     wav, used = mix(E, TOTAL, T_WIN)
     out = OUTDIR + f"/knowitball-{VID}.mp4"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg",

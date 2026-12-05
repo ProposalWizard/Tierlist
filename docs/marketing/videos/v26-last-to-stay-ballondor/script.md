@@ -94,3 +94,8 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 - **The result is now chosen, not random.** Same run as the eleventh pass (seed 3, same pacing, same exits at the same times). Every head is the same size and weight, so only the faces were moved onto the heads that finish in those places (`build.py --cast`).
 - **Finish:** 1 Yamal, 2 Mbappé (a Yamal v Mbappé final), 3 Palmer, 4 Dalot, 5 Vinícius Jr.
 - **Caption rule:** "real physics" is still true (the balls bounce for real). Do NOT say or imply the winner is random or "the physics picked him". Suggested: "20 of the best players in the world, plus Dalot. One goal. Who's the last to stay? Comment your pick 👇 Discord + closed beta: link in bio."
+
+## Update 5 Dec 2026, thirteenth pass (Harry: the death sound "sounds like ai"; music "GTA IV (Slowed)" by mikeeysmind, Raul Apxpei)
+- **Elimination sound:** the ElevenLabs boom is replaced by a real recorded distant cannon ("Guns, Artillery, Cannon, Fire, Distant", Epidemic Sound via Higgsfield, licensed for this video). The file stays out of the repo (`.recordings/v26/sfx/cannon_es.mp3`). The shot plus 2.6 s of echo; never two cannons within 0.45 s in the opening rush.
+- Picture unchanged (Yamal wins). Only the sound was redone (`build.py --audio-only`).
+- **Music:** add "GTA IV (Slowed)" in the TikTok / Instagram app, not baked into the file. In-app sounds are licensed there and count towards the sound's page. Set the added sound to about 20-25% volume and the original sound to 100%.
