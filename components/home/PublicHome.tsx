@@ -56,6 +56,9 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
 
       {look === "d" && <HomeTabs active="home" />}
 
+      {/* Work-in-progress tape (Harry, 5 Dec 2026: "police caution wrapped over the site when it's in closed beta"). */}
+      {locks && <CautionTape words={mode === "coming_soon" ? "Coming soon" : "Closed beta"} />}
+
       <main className="kh-main">
         {/* 1. The game */}
         <section className="kh-hero" aria-labelledby="kh-hero-title">
@@ -77,7 +80,14 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
               )}
               {hero.kind !== "play" && <AdminPlayButton href={MAIN_GAME.href} />}
             </div>
-            <HeroMedia look={look === "d" ? "c" : look} />
+            {locks ? (
+              <div className="kh-media-wrap">
+                <HeroMedia look={look === "d" ? "c" : look} />
+                <CautionTape words="Work in progress" cross />
+              </div>
+            ) : (
+              <HeroMedia look={look === "d" ? "c" : look} />
+            )}
           </div>
         </section>
 
@@ -150,6 +160,15 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
           <span className="kh-foot-links"><Link href="/legal">Privacy and Terms</Link><Link href="/credits">Credits</Link></span>
         </footer>
       </main>
+    </div>
+  );
+}
+
+/** A strip of yellow and black caution tape with repeated words. `cross` = the slanted one over the phone picture. Decoration only. */
+function CautionTape({ words, cross = false }: { words: string; cross?: boolean }) {
+  return (
+    <div className={`kh-tape${cross ? " kh-tape-cross" : ""}`} aria-hidden data-tape>
+      <span>{Array.from({ length: 12 }, () => words).join("  ·  ")}</span>
     </div>
   );
 }

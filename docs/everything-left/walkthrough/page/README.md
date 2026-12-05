@@ -1,4 +1,6 @@
-# Task Walkthrough page (RUL-TEAM-036)
+# A1 walkthrough page (RUL-TEAM-036)
+
+Each task gets its own page, titled with the task code (Harry, 5 Dec 2026). This folder is A1. For a new task, copy it to `../<code>/` and publish a NEW artifact titled `<code>`.
 
 Harry goes through the Everything Left list task by task. Every task that changes a screen gets a set of tabs on ONE page:
 https://claude.ai/artifact/QQqB5fa8bakU41Bgm8w5pq (slug `bd95fbea-a580-45a0-a65c-b167fa317586`).

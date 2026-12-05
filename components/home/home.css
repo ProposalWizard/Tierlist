@@ -36,6 +36,12 @@
   font-size: 20px; font-weight: 900; letter-spacing: .02em; text-decoration: none; text-transform: uppercase;
   transition: transform .08s ease, filter .12s ease, box-shadow .12s ease;
 }
+/* Caution tape in Coming soon / Closed beta (Harry, 5 Dec 2026). */
+.kh-tape { overflow: hidden; margin: 10px -8px 0; padding: 5px 0; background: #f6c945; color: #12151a; transform: rotate(-1.2deg);
+  border-block: 5px solid transparent; border-image: repeating-linear-gradient(135deg, #12151a 0 12px, #f6c945 12px 24px) 5; box-shadow: 0 3px 8px rgba(0,0,0,.18); }
+.kh-tape span { display: block; white-space: nowrap; font-size: 13px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
+.kh-media-wrap { position: relative; min-width: 0; }
+.kh-tape-cross { position: absolute; left: -6%; right: -6%; top: 46%; margin: 0; transform: rotate(-11deg); z-index: 3; pointer-events: none; }
 /* Coming soon / Closed beta: the sign-up sits in the first screen (Harry, 5 Dec 2026). */
 .kh-hero-join { display: grid; gap: 12px; max-width: 460px; }
 .kh-places { display: grid; gap: 2px; margin: 0; padding: 10px 14px; border-radius: 12px; border: 2px solid currentColor; }

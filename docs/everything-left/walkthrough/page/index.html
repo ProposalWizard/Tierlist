@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Task Walkthrough</title>
+<title>A1</title>
 <style>
 /* Tasks across the top, then one tab per screen, then Phone | Computer. All data in TASKS below: a new task is one more entry. */
 :root{--bg:#f3f5f2;--surface:#fff;--line:#d9dfd8;--ink:#16201a;--muted:#56635a;--accent:#1c6b45;--accent-ink:#fff;--soft:#dcefe3;--warn-bg:#fff4cf;--warn-line:#e3c24f;--warn-ink:#4a3a00}
@@ -19,6 +19,7 @@ button{font:inherit;cursor:pointer;color:var(--ink)}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .task .chip{border-radius:8px}
+.task{display:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
 .card h2{font-size:1.2rem;margin:0 0 4px}
@@ -44,8 +45,8 @@ summary{cursor:pointer;font-weight:700}
 </head>
 <body>
 <div class="wrap">
-  <h1>Task walkthrough: what each change looks like</h1>
-  <p class="sub">One task at a time from the Everything Left list. Pick a screen, then Phone or Computer. Real pictures from the Harry branch build.</p>
+  <h1>A1: Beta lock page</h1>
+  <p class="sub">What the change looks like. Pick a screen, then Phone or Computer. Real pictures from the Harry branch build.</p>
   <div class="row task" id="tasks" role="group" aria-label="Task"></div>
   <div id="status"></div>
   <div class="row" id="tabs" role="group" aria-label="Screen"></div>
@@ -64,6 +65,7 @@ var TASKS=[
   ],
   points:[
    ["The lock page is the home page","Before, it was a bare card with one button."],
+   ["Caution tape in Coming soon and Closed beta","A yellow and black strip under the tabs and one across the phone picture. Decoration only."],
    ["Sign-up is in the first screen","Coming soon and Closed beta show the places in the wave and the Google button straight away. Set the number on the Launch page."],
    ["Discord button at the top","Beside Home and All games, in every position."],
    ["Live has no beta box","If the site stays on Live, the email sign-up is gone. Use Coming soon or Open beta while the beta runs."],
