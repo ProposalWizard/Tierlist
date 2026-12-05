@@ -70,3 +70,7 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 ## Update 5 Dec 2026, eighth pass (Harry: "a hunger games sound for the deaths", "some of the outs are going on top of each other")
 - **Elimination sound:** one deep, distant cannon boom with a long echo on every elimination (sfx/boom.mp3, made new with ElevenLabs, in the spirit of the Hunger Games cannon, not its audio). The crowd bed drops by up to 70% under each boom and comes back over 1.6 s. The "ooh/aah" and the net thump are gone.
 - **The pile:** knocked-out players shrink to 0.77x over 0.5 s as they leave, and the pile uses its own smaller size (radius 52, was 62) so they sit side by side. The pile is drawn top to bottom, so a lower face is never covered. The pile never touches the players still in play, so the run is the same: Dalot.
+
+## Update 5 Dec 2026, ninth pass (Harry: "we don't need the shoulder, just don't want the face cut off at the bottom near the chin")
+- Each player is now head and neck only, with the whole chin. Under the row where the shoulders start (the first row wider than 1.1x the head, searched from row 92 of 120), only a neck-wide band is kept, ending in a round, clean edge. No fade. Checked by eye on all 21 players (an earlier search from row 70 cut Lautaro, Rice and Dalot too high because of wide hair; fixed).
+- Same face size as before; the run is unchanged: Dalot.

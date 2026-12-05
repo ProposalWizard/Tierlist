@@ -63,7 +63,12 @@ FACE_ID = {"DEMBÉLÉ": 231443, "YAMAL": 277643, "VITINHA": 255253, "SALAH": 209
            "PALMER": 257534, "PEDRI": 251854, "KANE": 202126, "KVARA": 247635, "DOUÉ": 271421, "VINI JR": 238794, "BELLINGHAM": 252371,
            "HAALAND": 239085, "RICE": 234378, "OLISE": 247827, "WIRTZ": 256630, "GYÖKERES": 241651, "LAUTARO": 231478, "DALOT": 234574}
 
+_REAL = {}
 def real_img(i):
+    if i not in _REAL: _REAL[i] = _real_img(i)          # one image object per player, so _head_neck's cache is safe
+    return _REAL[i]
+
+def _real_img(i):
     code = CLUBS[i][1]
     f = IMGDIR + (f"/{FACE_ID.get(code)}.png" if SET == "ballondor" else f"/{code}.png")
     return Image.open(f).convert("RGBA") if os.path.exists(f) else None
@@ -85,12 +90,33 @@ def ball_img(i, scale=1.0):
     # player: just the head (Harry 5 Dec 2026): the portrait cut under the chin, no ring, no name, a soft shadow so it reads on the grass
     return head_img(src, scale)
 
+_HN = {}
+def _head_neck(src):
+    key = id(src)
+    if key in _HN: return _HN[key]
+    A = np.array(src.getchannel("A")); al = A > 60; Hh, Wd = al.shape
+    spans = [(r.nonzero()[0][0], r.nonzero()[0][-1]) if r.any() else None for r in al]
+    hw = np.median([q[1] - q[0] for q in spans[40:70] if q]); cx = np.median([(q[0] + q[1]) / 2 for q in spans[40:70] if q])
+    R0 = 100
+    for y in range(92, Hh):                                        # where the shoulders start (wider than the head)
+        q = spans[y]
+        if q and q[1] - q[0] > 1.10 * hw: R0 = y; break
+    nw = 0.34 * hw; bottom = min(Hh - 1, R0 + 13); big = 4
+    M = Image.new("L", (Wd * big, Hh * big), 0); d = ImageDraw.Draw(M)
+    d.rectangle([0, 0, Wd * big, R0 * big], fill=255)
+    d.rectangle([(cx - nw) * big, (R0 - 1) * big, (cx + nw) * big, max(R0, bottom - nw) * big], fill=255)
+    d.ellipse([(cx - nw) * big, (bottom - 2 * nw) * big, (cx + nw) * big, bottom * big], fill=255)
+    M = np.array(M.resize((Wd, Hh), Image.LANCZOS))
+    h = src.copy(); h.putalpha(Image.fromarray(np.minimum(A, M))); h = h.crop(h.getbbox()); _HN[key] = h; return h
+
 def head_img(src, scale=1.0):
     # the whole cut-out portrait, nothing cut or faded (Harry 5 Dec: "don't like how the faces are cut off and blurred at the bottom");
     # sized so the face stays as big as before (the head was ~85% of the photo's height)
-    h = src.crop(src.getbbox() or (0, 0, src.width, src.height))
-    tall = 2 * BR * 1.22 * scale / 0.85; k = tall / h.height
-    h = h.resize((max(1, int(h.width * k)), max(1, int(tall))), Image.LANCZOS)
+    # head and neck only, the whole chin kept (Harry 5 Dec: "we don't need the shoulder, just don't want the face cut off near the chin"):
+    # under the point where the shoulders start, keep only a neck-wide band ending in a round, clean (not faded) edge
+    h = _head_neck(src)
+    k = (2 * BR * 1.22 * scale / 0.85) / src.height               # same face size for every player
+    h = h.resize((max(1, int(h.width * k)), max(1, int(h.height * k))), Image.LANCZOS)
     pad = 10; out = Image.new("RGBA", (h.width + 2 * pad, h.height + 2 * pad), (0, 0, 0, 0))
     sh = Image.new("RGBA", h.size, (0, 0, 0, 0)); sh.putalpha(h.getchannel("A").point(lambda v: int(v * 0.55)))
     out.alpha_composite(sh, (pad + 2, pad + 5)); out = out.filter(ImageFilter.GaussianBlur(4))
