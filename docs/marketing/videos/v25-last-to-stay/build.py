@@ -50,12 +50,16 @@ hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 CX, CY, R, LINE, BR = 540, 1010, 400, 10, 50          # ring centre, radius, line width, ball radius
 GAP = math.radians(36); OMEGA = 0.85                    # gap size, spin (rad/s)
-def gap_for(left):
-    # Harry 5 Dec: "make the exit a bit smaller ... the DVD logo vibe ... the MrBeast loading bar, quick then slower":
-    # the goal starts wide (fast early exits) and narrows as players go (the last few keep nearly going in)
+def gap_for(left, wait=0.0):
+    # Harry 5 Dec: pace it like the MrBeast loading bar (quick early, slower later, never stalled) with the DVD-logo wait:
+    # the goal starts wide and narrows as players go, and it slowly WIDENS the longer nobody goes out, snapping back after each exit.
+    # A fixed rule set before the run; who wins is still the physics.
     if SET != "ballondor": return GAP
-    lo, hi = float(os.environ.get("GAP_LO", 30)), float(os.environ.get("GAP_HI", 46))
-    return math.radians(lo + (hi - lo) * (max(2, left) - 2) / (len(CLUBS) - 2))
+    lo, hi = float(os.environ.get("GAP_LO", 20)), float(os.environ.get("GAP_HI", 36))
+    grow, cap = float(os.environ.get("GAP_GROW", 3.5)), float(os.environ.get("GAP_CAP", 62))
+    base = lo + (hi - lo) * (max(2, left) - 2) / (len(CLUBS) - 2)
+    q = float(os.environ.get("GAP_Q", 1.6))                      # and faster the longer the wait, so no stretch drags
+    return math.radians(min(cap, base + grow * wait + q * wait * wait))
 CURGAP = GAP
 GRAV = 1500.0; FLOOR = 1880
 T_INTRO = 1.6
@@ -166,11 +170,13 @@ def simulate(seed, max_t=100.0):
     dt = 1.0 / SIM; t = 0.0; frames = []; events = []; out_order = []
     ang0 = rng.uniform(0, 2 * math.pi)
     rin = R - LINE / 2 - BR; rout = R + LINE / 2 + BR
+    out_t = []; gw = GAP
     step = 0; nframe_steps = SIM // FPS; started = False; t_end = None; ANG = [0.0] * n; TGT = [0.0] * n
     while t < max_t:
         gap_ang = ang0 + OMEGA * (max(0.0, (t_end or t) - T_INTRO))
         live = t >= T_INTRO
-        half_ok = gap_for(int((state == 0).sum())) / 2 - math.asin(BR / R)
+        gw = gap_for(int((state == 0).sum()), max(0.0, t - max(T_INTRO, out_t[-1] if out_t else 0.0)) if t_end is None else 0.0)
+        half_ok = gw / 2 - math.asin(BR / R)
         if live:
             if t_end is not None: V[state == 0] = 0      # the winner stays still; the pile keeps settling
             V[state == 2, 1] += GRAV * dt
@@ -184,7 +190,7 @@ def simulate(seed, max_t=100.0):
                     if dist > rin:
                         if abs(da) < half_ok:              # through the goal
                             if dist > R + BR:
-                                out_order.append(i); events.append((t, "out", i, 1.0))
+                                out_order.append(i); events.append((t, "out", i, 1.0)); out_t.append(t)
                                 # leave through the goal, then go round the OUTSIDE of the circle to its side and drop
                                 # (5 Dec: a ball that fell straight down showed inside the circle after it was out)
                                 if math.sin(a) > 0.3: state[i] = 2; V[i] = (nx * 200, ny * 200)
@@ -229,7 +235,7 @@ def simulate(seed, max_t=100.0):
                             V[i, 0] -= k * nx; V[i, 1] -= k * ny; V[j, 0] += k * nx; V[j, 1] += k * ny
                             if state[i] == 0 and -rv > 300: events.append((t, "clack", i, min(1.0, -rv / 1600)))
         if step % nframe_steps == 0:
-            frames.append((t, P.copy(), state.copy(), gap_ang))
+            frames.append((t, P.copy(), state.copy(), gap_ang, gw))
         if t_end is None and (state == 0).sum() == 1 and t > T_INTRO:
             t_end = t; max_t = t + 8.0
         t += dt; step += 1
@@ -304,13 +310,8 @@ def header(im, left, out_name, out_age):
         bd.text((10, -top + hh * (1 - u)), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
         im.alpha_composite(box, (int(x - 10), 420 + top))
     else: d.text((x, 420), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
-    if GLASS:                                  # the loading bar: one step per elimination, so it races early and crawls at the end
-        n0 = len(CLUBS); cur = (n0 - left) / (n0 - 1); prev = max(0.0, (n0 - left - 1) / (n0 - 1))
-        v = prev + (cur - prev) * expo(out_age / 0.5) if out_age < 99 else cur
-        bw2 = 440; bx = W / 2 - bw2 / 2 - 30; by = 564
-        d.rectangle([bx, by, bx + bw2, by + 8], fill=(10, 24, 16, 200)); d.rectangle([bx, by, bx + bw2 * v, by + 8], fill=GOLD + (255,))
-        pct = f"{int(round(v * 100))}%"; fp = INTER("Bold", 24); d.text((bx + bw2 + 14, by - 9), pct, font=fp, fill=CREAM + (255,))
     d.text((x + wn, 470), f" {NOUN[0]} LEFT" if left != 1 else f" {NOUN[1]} LEFT", font=fl, fill=CREAM, stroke_width=3, stroke_fill=DARK)
+
 
 OUT_SHOW = 2.0 if SET == "ballondor" else 1.6
 # ---- graphic-designer kit (Harry 5 Dec: "no obvious AI-isms ... graphic designer / cinematic vibe")
@@ -371,14 +372,15 @@ def out_pill(im, out_name, out_age, out_i=None):
     d.text(((W - w) / 2, PILL_Y + 9), s, font=f, fill=(255, 110, 100, A))
 
 def frame(k, F, out_times, winner, t_end):
-    t, P, st, gap_ang = F[min(k, len(F) - 1)] if k < len(F) else (F[-1][0] + (k - len(F) + 1) / FPS, F[-1][1], F[-1][2], F[-1][3])
+    row = F[min(k, len(F) - 1)]; t, P, st, gap_ang, gw_k = row
+    if k >= len(F): t = F[-1][0] + (k - len(F) + 1) / FPS
     T = k / FPS
     im = BG.copy().convert("RGBA")
     left = int((st == 0).sum())
     last_out = [(tt, i) for tt, i in out_times if tt <= t]
     header(im, left, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
     age = (t - last_out[-1][0]) if last_out else 99
-    global CURGAP; CURGAP = gap_for(left)
+    global CURGAP; CURGAP = gw_k
     draw_ring(im, gap_ang, flash=(max(0.0, 1 - age / 0.3) if GLASS else 0.0))
     if GLASS:                                                    # the post lights up when a head clips it
         for tp, side in POSTS:

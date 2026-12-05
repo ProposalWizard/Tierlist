@@ -82,3 +82,10 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 - **Fair seed, again (the physics changed):** goal ranges tried 30–46°, 32–48°, 29–50°; picked 30–46°. Seed 1, the first in order, ends at 43.5 s, inside the 40.7–45.6 s window that gives a 45–50 s video. **Winner: Kvaratskhelia** (no longer Dalot). Not chosen; it is what the physics gave.
 - Length: 47.9 s.
 - Long winner names shrink to fit (KVARATSKHELIA ran off the screen at full size).
+
+## Update 5 Dec 2026, eleventh pass (Harry: "I more meant use the logic of the progress bar in pacing the video to keep retention as high as possible")
+- The visible loading bar is removed. The PACING now follows the loading-bar logic: fast early progress, then gradually longer waits, never a dead stretch.
+- **The rule (fixed before the run, winner still the physics):** the goal is 36° wide with 21 left, narrowing to 20° with 2 left; while nobody goes out it widens by 3.5° a second plus 1.6°·s² (faster the longer the wait), up to 62°, and snaps back after each exit. The tenth pass (fixed narrowing only) left 10-11 s dead stretches near the end; this caps them.
+- **Seed rule:** settings tried: 24–40/4, 24–40/6, 20–36/5, 22–38/5, 22–38/4.5, 21–37/5.5, 22–38/4 + 1.2, 23–39/3.5 + 1.6, 20–36/3.5 + 1.6, 19–35/3 + 1.8. Picked 20–36, grow 3.5, + 1.6. Criteria set before picking the seed: video 45–50 s and no wait over 6 s; first seed in order to meet both: **seed 3** (seed 1: 36.2 s; seed 2: 43.0 s).
+- **Exit gaps (s):** 0.4, 1.1, 0.3, 0.5, 0.2, 1.4, 0.5, 3.1, 0.4, 1.5, 2.4, 3.1, 1.7, 4.5, 3.0, 1.7, 3.7, 3.3, 4.7, 4.0. Longest wait 4.7 s.
+- **Winner: Haaland.** Length 47.3 s.
