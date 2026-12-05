@@ -1,0 +1,284 @@
+# v25 "The last to stay wins the Premier League" (Knockout Archive format, 1.49M plays; Harry 5 Dec 2026),
+# in the Knowitball look: the ring is the centre circle on our striped pitch, the gap is a little goal,
+# clubs are balls in their kit colours with a 3-letter code (no badges). Real physics, fixed seed.
+#   python3 build.py [--seed N] [--probe]   (--probe: simulate only, print length and winner)
+#   python3 build.py --still T [T ...]      (single frames to .recordings/v25)
+import os, sys, math, random, subprocess, shutil, json
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+D = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(D + "/../../../..")
+sys.path.insert(0, D)
+import look as V23                                     # same pitch, palette, fonts, Discord card as v23
+WK = REPO + "/.recordings/" + ("v26" if "ballondor" in sys.argv else "v25"); FR = WK + "/frames"; os.makedirs(WK, exist_ok=True)
+W, H, FPS, SIM = 1080, 1920, 30, 240
+CREAM, DARK, GOLD = V23.CREAM, V23.DARK, V23.GOLD
+ANT = V23.ANT
+
+# (display name, code, main colour, second colour, pattern)  pattern: plain | stripes | sleeves
+CLUBS = [("Arsenal", "ARS", "#DB0007", "#FFFFFF", "sleeves"), ("Bournemouth", "BOU", "#D71920", "#111111", "stripes"),
+         ("Liverpool", "LIV", "#C8102E", "#C8102E", "plain"), ("Leeds", "LEE", "#FFFFFF", "#1D428A", "plain"),
+         ("Palace", "CRY", "#C4122E", "#1B458F", "stripes"), ("Brentford", "BRE", "#E30613", "#FFFFFF", "stripes"),
+         ("Hull", "HUL", "#F5A12D", "#111111", "stripes"), ("Brighton", "BHA", "#0057B8", "#FFFFFF", "stripes"),
+         ("Everton", "EVE", "#003399", "#003399", "plain"), ("Newcastle", "NEW", "#111111", "#FFFFFF", "stripes"),
+         ("Forest", "NFO", "#DD0000", "#DD0000", "plain"), ("Ipswich", "IPS", "#3A64A3", "#3A64A3", "plain"),
+         ("Man City", "MCI", "#6CABDD", "#6CABDD", "plain"), ("Spurs", "TOT", "#FFFFFF", "#132257", "plain"),
+         ("Villa", "AVL", "#670E36", "#95BFE5", "sleeves"), ("Chelsea", "CHE", "#034694", "#034694", "plain"),
+         ("Fulham", "FUL", "#FFFFFF", "#111111", "plain"), ("Sunderland", "SUN", "#EB172B", "#FFFFFF", "stripes"),
+         ("Man United", "MUN", "#DA291C", "#DA291C", "plain"), ("Coventry", "COV", "#6CADDF", "#6CADDF", "plain")]
+# second set (Harry, 5 Dec 2026): 20 players from the 2025 Ballon d'Or ranking (data/ballondor/rankings.json, 2025 rows),
+# each ball in the club kit listed there, surname on the ball. No photos or faces (RUL-KIB-003).
+KIT = {"PSG": ("#004170", "#DA291C", "centre"), "Barcelona": ("#A50044", "#004D98", "stripes"), "Real Madrid": ("#FFFFFF", "#00529F", "plain"),
+       "Liverpool": ("#C8102E", "#C8102E", "plain"), "Chelsea": ("#034694", "#034694", "plain"), "Bayern": ("#DC052D", "#DC052D", "plain"),
+       "Man City": ("#6CABDD", "#6CABDD", "plain"), "Arsenal": ("#DB0007", "#FFFFFF", "sleeves"), "Inter": ("#010E80", "#111111", "stripes")}
+PLAYERS = [("Dembélé", "DEMBÉLÉ", "PSG"), ("Yamal", "YAMAL", "Barcelona"), ("Vitinha", "VITINHA", "PSG"), ("Salah", "SALAH", "Liverpool"),
+           ("Raphinha", "RAPHINHA", "Barcelona"), ("Hakimi", "HAKIMI", "PSG"), ("Mbappé", "MBAPPÉ", "Real Madrid"), ("Palmer", "PALMER", "Chelsea"),
+           ("Pedri", "PEDRI", "Barcelona"), ("Kane", "KANE", "Bayern"), ("Kvaratskhelia", "KVARA", "PSG"), ("Doué", "DOUÉ", "PSG"),
+           ("Vinícius Jr", "VINI JR", "Real Madrid"), ("Bellingham", "BELLINGHAM", "Real Madrid"), ("Haaland", "HAALAND", "Man City"),
+           ("Rice", "RICE", "Arsenal"), ("Olise", "OLISE", "Bayern"), ("Wirtz", "WIRTZ", "Liverpool"), ("Gyökeres", "GYÖKERES", "Arsenal"),
+           ("Lautaro", "LAUTARO", "Inter")]
+SET = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "clubs"
+if SET == "ballondor":
+    CLUBS = [(n, lab, *KIT[c]) for n, lab, c in PLAYERS]
+    TITLE2, NOUN, WINS = "WINS THE BALLON D'OR", ("PLAYERS", "PLAYER"), "WINS THE BALLON D'OR!"
+    VID = "v26-last-to-stay-ballondor"
+else:
+    TITLE2, NOUN, WINS = "WINS THE PREMIER LEAGUE", ("CLUBS", "CLUB"), "WIN THE PREMIER LEAGUE!"
+    VID = "v25-last-to-stay"
+OUTDIR = REPO + "/docs/marketing/videos/" + VID; os.makedirs(OUTDIR, exist_ok=True)
+hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+CX, CY, R, LINE, BR = 540, 1010, 400, 10, 50          # ring centre, radius, line width, ball radius
+GAP = math.radians(36); OMEGA = 0.85                    # gap size, spin (rad/s)
+GRAV = 1500.0; FLOOR = 1880
+T_INTRO = 1.6
+
+def ball_img(i, scale=1.0):
+    name, code, c1, c2, pat = CLUBS[i]; c1, c2 = hexc(c1), hexc(c2); s = int(2 * BR * scale) + 8
+    big = s * 3; im = Image.new("RGBA", (big, big), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    m = Image.new("L", (big, big), 0); ImageDraw.Draw(m).ellipse([12, 12, big - 12, big - 12], fill=255)
+    fill = Image.new("RGBA", (big, big), c1 + (255,)); fd = ImageDraw.Draw(fill)
+    if pat == "stripes":
+        n = 5; w = big / n
+        for k in range(n):
+            if k % 2: fd.rectangle([k * w, 0, (k + 1) * w, big], fill=c2)
+    elif pat == "centre":
+        fd.rectangle([big * 0.36, 0, big * 0.64, big], fill=c2); fd.rectangle([big * 0.42, 0, big * 0.58, big], fill=(255, 255, 255)); fd.rectangle([big * 0.45, 0, big * 0.55, big], fill=c2)
+    elif pat == "sleeves":
+        fd.rectangle([0, 0, big * 0.2, big], fill=c2); fd.rectangle([big * 0.8, 0, big, big], fill=c2)
+    im.paste(fill, (0, 0), m)
+    d.ellipse([12, 12, big - 12, big - 12], outline=(255, 255, 255, 255), width=int(9 * scale) + 3)
+    lum = 0.3 * c1[0] + 0.59 * c1[1] + 0.11 * c1[2]
+    txt = c2 if (lum > 200 and pat == "plain") else (255, 255, 255)
+    fs = int(78 * scale * 3 / 2.2); f = ANT(fs); tw = d.textlength(code, font=f)
+    while tw > big * 0.8 and fs > 10: fs -= 2; f = ANT(fs); tw = d.textlength(code, font=f)   # long surnames shrink to fit
+    d.text(((big - tw) / 2, big / 2 - f.size * 0.62), code, font=f, fill=txt + (255,), stroke_width=int(7 * scale) + 2,
+           stroke_fill=((20, 20, 30, 255) if txt == (255, 255, 255) else (255, 255, 255, 255)))
+    return im.resize((s, s), Image.LANCZOS)
+
+# ------------------------------------------------------------------ physics
+def simulate(seed, max_t=70.0):
+    rng = random.Random(seed)
+    n = len(CLUBS); pos = [];
+    while len(pos) < n:                                 # random non-overlapping start inside the circle
+        a = rng.uniform(0, 2 * math.pi); r = math.sqrt(rng.uniform(0, 1)) * (R - BR - 30)
+        p = (CX + r * math.cos(a), CY + r * math.sin(a))
+        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 2 * BR + 6 for q in pos): pos.append(p)
+    P = np.array(pos, float); V = np.array([[rng.uniform(-500, 500), rng.uniform(-600, 200)] for _ in range(n)])
+    state = np.zeros(n, int)                             # 0 in play, 1 out (falling / piled)
+    dt = 1.0 / SIM; t = 0.0; frames = []; events = []; out_order = []
+    ang0 = rng.uniform(0, 2 * math.pi)
+    rin = R - LINE / 2 - BR; rout = R + LINE / 2 + BR
+    half_ok = GAP / 2 - math.asin(BR / R)
+    step = 0; nframe_steps = SIM // FPS; started = False; t_end = None
+    while t < max_t:
+        gap_ang = ang0 + OMEGA * (max(0.0, (t_end or t) - T_INTRO))
+        live = t >= T_INTRO
+        if live:
+            if t_end is not None: V[state == 0] = 0      # the winner stays still; the pile keeps settling
+            V[state == 1, 1] += GRAV * dt
+            if t_end is None: V[state == 0, 1] += GRAV * dt
+            P += V * dt
+            for i in range(n):
+                dx, dy = P[i, 0] - CX, P[i, 1] - CY; dist = math.hypot(dx, dy) or 1e-6; nx, ny = dx / dist, dy / dist
+                a = math.atan2(dy, dx); da = (a - gap_ang + math.pi) % (2 * math.pi) - math.pi
+                if state[i] == 0 and t_end is not None: continue
+                if state[i] == 0:
+                    if dist > rin:
+                        if abs(da) < half_ok:              # through the goal
+                            if dist > R + BR:
+                                state[i] = 1; out_order.append(i); events.append((t, "out", i, 1.0))
+                        else:
+                            vn = V[i, 0] * nx + V[i, 1] * ny
+                            if vn > 0:
+                                V[i, 0] -= 2.02 * vn * nx; V[i, 1] -= 2.02 * vn * ny   # a touch lively
+                                events.append((t, "hoop", i, min(1.0, vn / 1400)))
+                            P[i, 0] = CX + nx * rin; P[i, 1] = CY + ny * rin
+                    sp = math.hypot(V[i, 0], V[i, 1])
+                    if sp > 1700: V[i] *= 1700 / sp
+                    if sp < 450 and sp > 0: V[i] *= 450 / sp  # never dies down
+                else:
+                    if P[i, 1] < 640 + BR:                  # out balls fall behind the ring, never up into the title
+                        P[i, 1] = 640 + BR; V[i, 1] = abs(V[i, 1]) * 0.3
+                    if P[i, 1] > FLOOR - BR:
+                        P[i, 1] = FLOOR - BR
+                        if V[i, 1] > 0: V[i, 1] *= -0.25
+                        V[i, 0] *= 0.985
+                    if P[i, 0] < BR: P[i, 0] = BR; V[i, 0] = abs(V[i, 0]) * 0.4
+                    if P[i, 0] > W - BR: P[i, 0] = W - BR; V[i, 0] = -abs(V[i, 0]) * 0.4
+            for i in range(n):                              # ball on ball, only within the same group
+                for j in range(i + 1, n):
+                    if state[i] != state[j]: continue
+                    dx, dy = P[j, 0] - P[i, 0], P[j, 1] - P[i, 1]; dd = math.hypot(dx, dy)
+                    if 0 < dd < 2 * BR:
+                        nx, ny = dx / dd, dy / dd; ov = 2 * BR - dd
+                        P[i, 0] -= nx * ov / 2; P[i, 1] -= ny * ov / 2; P[j, 0] += nx * ov / 2; P[j, 1] += ny * ov / 2
+                        rv = (V[j, 0] - V[i, 0]) * nx + (V[j, 1] - V[i, 1]) * ny
+                        if rv < 0:
+                            e = 1.0 if state[i] == 0 else 0.2
+                            k = -(1 + e) * rv / 2
+                            V[i, 0] -= k * nx; V[i, 1] -= k * ny; V[j, 0] += k * nx; V[j, 1] += k * ny
+                            if state[i] == 0 and -rv > 300: events.append((t, "clack", i, min(1.0, -rv / 1600)))
+        if step % nframe_steps == 0:
+            frames.append((t, P.copy(), state.copy(), gap_ang))
+        if t_end is None and (state == 0).sum() == 1 and t > T_INTRO:
+            t_end = t; max_t = t + 8.0
+        t += dt; step += 1
+    winner = int(np.where(state == 0)[0][0]) if (state == 0).sum() == 1 else None
+    # the pile keeps settling for the end cards
+    return frames, events, out_order, winner, t_end
+
+# ------------------------------------------------------------------ drawing
+BG = V23.BG
+H1 = V23.italic("THE LAST TO STAY", ANT(96), CREAM); H2 = V23.italic(TITLE2, ANT(80), GOLD)
+BALLS = [ball_img(i) for i in range(len(CLUBS))]
+def _fade(b): b = b.copy(); b.putalpha(b.getchannel("A").point(lambda v: int(v * 0.55))); return b
+FADED = [_fade(b) for b in BALLS]
+
+def draw_ring(im, gap_ang):
+    d = ImageDraw.Draw(im)
+    a0 = math.degrees(gap_ang + GAP / 2); a1 = math.degrees(gap_ang - GAP / 2) + 360
+    d.arc([CX - R - LINE / 2, CY - R - LINE / 2, CX + R + LINE / 2, CY + R + LINE / 2], a0, a1, fill=(250, 250, 245), width=LINE)
+    d.ellipse([CX - 9, CY - 9, CX + 9, CY + 9], fill=(250, 250, 245))          # the centre spot
+    # the goal: two posts at the gap edges and a net box behind it
+    ends = [gap_ang - GAP / 2, gap_ang + GAP / 2]; depth = 70
+    pts_in = [(CX + R * math.cos(a), CY + R * math.sin(a)) for a in ends]
+    pts_out = [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in ends]
+    net = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
+    poly = [pts_in[0], pts_out[0]] + [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in np.linspace(ends[0], ends[1], 12)] + [pts_out[1], pts_in[1]]
+    nd.polygon(poly, fill=(255, 255, 255, 40))
+    for k in range(1, 8):                                                   # mesh
+        rr = R + depth * k / 8; nd.arc([CX - rr, CY - rr, CX + rr, CY + rr], math.degrees(ends[0]), math.degrees(ends[1]), fill=(255, 255, 255, 120), width=2)
+    for a in np.linspace(ends[0], ends[1], 10):
+        nd.line([(CX + R * math.cos(a), CY + R * math.sin(a)), (CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a))], fill=(255, 255, 255, 120), width=2)
+    im.alpha_composite(net) if im.mode == "RGBA" else im.paste(net, (0, 0), net)
+    for pi, po in zip(pts_in, pts_out):
+        d.line([pi, po], fill=(255, 255, 255), width=9)
+    d.line([pts_out[0]] + [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in np.linspace(ends[0], ends[1], 12)] + [pts_out[1]], fill=(255, 255, 255), width=7)
+
+def header(im, left, out_name, out_age):
+    d = ImageDraw.Draw(im)
+    V23.paste_c(im, H1, W / 2, 150); V23.paste_c(im, H2, W / 2, 262)
+    s = "COMMENT YOUR PICK BEFORE THE END"; f = ANT(34); w = d.textlength(s, font=f); d.text(((W - w) / 2, 378), s, font=f, fill=(205, 220, 205))
+    num = str(left); fn = ANT(110); fl = ANT(50); wn = d.textlength(num, font=fn); wl = d.textlength(f" {NOUN[0]} LEFT", font=fl)
+    x = (W - wn - wl) / 2; d.text((x, 420), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
+    d.text((x + wn, 470), f" {NOUN[0]} LEFT" if left != 1 else f" {NOUN[1]} LEFT", font=fl, fill=CREAM, stroke_width=3, stroke_fill=DARK)
+    if out_name and out_age < 1.6:
+        s = "OUT: " + out_name.upper(); f = ANT(38); w = d.textlength(s, font=f)
+        d.text(((W - w) / 2, 565), s, font=f, fill=(255, 120, 110), stroke_width=3, stroke_fill=DARK)
+
+def frame(k, F, out_times, winner, t_end):
+    t, P, st, gap_ang = F[min(k, len(F) - 1)] if k < len(F) else (F[-1][0] + (k - len(F) + 1) / FPS, F[-1][1], F[-1][2], F[-1][3])
+    T = k / FPS
+    im = BG.copy().convert("RGBA")
+    left = int((st == 0).sum())
+    last_out = [(tt, i) for tt, i in out_times if tt <= t]
+    header(im, left, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
+    draw_ring(im, gap_ang)
+    for i in range(len(CLUBS)):
+        if winner is not None and i == winner and T >= T_WIN: continue
+        b = BALLS[i]
+        if st[i] == 1 and P[i, 1] < 1420: b = FADED[i]
+        im.alpha_composite(b, (int(P[i, 0] - b.width / 2), int(P[i, 1] - b.height / 2)))
+    if winner is not None and T >= T_WIN:
+        u = V23.ease((T - T_WIN) / 0.6); x0, y0 = P[winner]
+        x = x0 + (CX - x0) * u; y = y0 + (CY - y0) * u; sc = 1 + 1.6 * u
+        b = ball_img(winner, sc); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+        if T >= T_WIN + 0.5:
+            v = V23.ease((T - T_WIN - 0.5) / 0.4); d = ImageDraw.Draw(im)
+            name = CLUBS[winner][0].upper(); f1 = ANT(84); f2 = ANT(44)
+            for txt, f, col, y in ((name, f1, GOLD, 1166), (WINS, f2, CREAM, 1272)):
+                w = d.textlength(txt, font=f); d.text(((W - w) / 2, y + (1 - v) * 30), txt, font=f, fill=col + (int(255 * v),), stroke_width=4, stroke_fill=DARK)
+            s = "DID YOU GUESS IT?"; f = ANT(60); w = d.textlength(s, font=f)
+            d.rounded_rectangle([(W - w) / 2 - 36, 1470, (W + w) / 2 + 36, 1560], radius=44, fill=GOLD + (int(255 * v),))
+            d.text(((W - w) / 2, 1478), s, font=f, fill=DARK + (int(255 * v),))
+    if T >= T_POP:
+        u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
+        pop = V23.discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
+        im.alpha_composite(pc, (int(W / 2 - pc.width / 2), int(1010 - pc.height / 2)))
+    return im.convert("RGB")
+
+# ------------------------------------------------------------------ sound
+def load(name):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{D}/sfx/{name}.mp3", "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, np.float32).copy()
+    nz = np.where(np.abs(a) > 0.02 * np.abs(a).max())[0]               # trim silence before the sound
+    a = a[max(0, nz[0] - 40):] if len(nz) else a
+    return a / (np.abs(a).max() + 1e-9)
+
+def pitch(a, f):
+    idx = np.arange(0, len(a) - 1, f); return np.interp(idx, np.arange(len(a)), a).astype(np.float32)
+
+def mix(events, total, t_whistle):
+    sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
+    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle")}
+    PITCH = [0.8 + 0.5 * ((i * 7) % 20) / 19 for i in range(len(CLUBS))]   # each club its own note
+    per_frame = {}; used = []
+    for t, kind, i, g in sorted(events):
+        fr = int(t * FPS); key = (fr, kind)
+        cap = {"hoop": 2, "clack": 1, "out": 9}[kind]
+        if per_frame.get(key, 0) >= cap: continue
+        per_frame[key] = per_frame.get(key, 0) + 1
+        if kind == "hoop": a = pitch(S["hoop"], PITCH[i]) * (0.25 + 0.55 * g)
+        elif kind == "clack": a = S["clack"] * (0.15 + 0.4 * g)
+        else: a = S["net"] * 0.9
+        s = int(t * sr); out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t, 3), kind, CLUBS[i][1]))
+    s = int(t_whistle * sr); a = S["whistle"] * 0.8; out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t_whistle, 3), "whistle", ""))
+    out = np.tanh(out * 0.9)
+    wav = WK + "/mix.f32"; out[: int(total * sr)].tofile(wav)
+    return wav, used
+
+# ------------------------------------------------------------------ main
+SEED = 0
+def run(seed):
+    F, E, order, win, t_end = simulate(seed)
+    return F, E, order, win, t_end
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 1
+    F, E, order, win, t_end = run(seed)
+    T_WIN = t_end + 0.4; T_POP = T_WIN + 3.2; TOTAL = round(T_POP + 3.3, 2)
+    if "--probe" in a:
+        print("seed", seed, "elimination ends", round(t_end, 1), "winner", CLUBS[win][0] if win is not None else None, "total", TOTAL); sys.exit()
+    out_times = [(t, i) for t, k, i, g in E if k == "out"]
+    if "--still" in a:
+        for T in map(float, a[a.index("--still") + 1:]):
+            frame(int(T * FPS), F, out_times, win, t_end).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
+        sys.exit()
+    shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
+    n = int(TOTAL * FPS)
+    from multiprocessing import Pool
+    def save(k): frame(k, F, out_times, win, t_end).save(f"{FR}/f{k:05d}.jpg", quality=90)
+    import multiprocessing as mp
+    ctx = mp.get_context("fork")
+    with ctx.Pool(6) as p: p.map(save, range(n), chunksize=20)
+    wav, used = mix(E, TOTAL, T_WIN)
+    out = OUTDIR + f"/knowitball-{VID}.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg",
+                    "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5",
+                    "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
+                    "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-t", str(TOTAL), "-movflags", "+faststart", out], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "6", "-i", out, "-frames:v", "1", OUTDIR + "/cover.jpg"], check=True)
+    json.dump(dict(seed=seed, winner=CLUBS[win][0], order=[CLUBS[i][0] for i in order], elimination_end=round(t_end, 2), total=TOTAL,
+                   effects={k: sum(1 for u in used if u[1] == k) for k in ("hoop", "clack", "out", "whistle")}), open(WK + "/run.json", "w"), indent=1)
+    print(out, "seed", seed, "winner", CLUBS[win][0], "total", TOTAL)

@@ -1396,5 +1396,35 @@
     "seconds": 59.0,
     "links": [],
     "log": "2026-12-05 Harry: 'ours has been condensed too much ... addictive sound effects ... keep the sizing of key elements the same'. Built at the reference's sizes, no music, 4 ElevenLabs effects (clack per award rising in pitch, stamp on a new leader, gavel, card). Data from our ballondor.com set; 69 awards add up."
+  },
+  {
+    "id": "v25-last-to-stay",
+    "title": "v25 · The last to stay wins the Premier League",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-05T14:30:00Z",
+    "postOn": "2026-12-05",
+    "line": "Knockout Archive's 1.49M-play format in our look: 20 PL clubs as kit-coloured balls in a centre circle with a spinning goal; real physics, seed 1, Man City win; sound effects only.",
+    "script": "docs/marketing/videos/v25-last-to-stay/script.md",
+    "cover": "docs/marketing/videos/v25-last-to-stay/cover.jpg",
+    "video": "docs/marketing/videos/v25-last-to-stay/knowitball-v25-last-to-stay.mp4",
+    "seconds": 44.2,
+    "links": [],
+    "log": "2026-12-05 Harry: copy Knockout Archive's 'last to stay' format in our look, with addictive sound effects and no music. Built with real physics (seed picked for length only)."
+  },
+  {
+    "id": "v26-last-to-stay-ballondor",
+    "title": "v26 · The last to stay wins the Ballon d'Or",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-05T14:30:00Z",
+    "postOn": "2026-12-05",
+    "line": "Same build with 20 players from the 2025 Ballon d'Or ranking; seed 2, Kane wins; sound effects only.",
+    "script": "docs/marketing/videos/v26-last-to-stay-ballondor/script.md",
+    "cover": "docs/marketing/videos/v26-last-to-stay-ballondor/cover.jpg",
+    "video": "docs/marketing/videos/v26-last-to-stay-ballondor/knowitball-v26-last-to-stay-ballondor.mp4",
+    "seconds": 40.75,
+    "links": [],
+    "log": "2026-12-05 Harry: copy Knockout Archive's 'last to stay' format in our look, with addictive sound effects and no music. Built with real physics (seed picked for length only)."
   }
 ]
