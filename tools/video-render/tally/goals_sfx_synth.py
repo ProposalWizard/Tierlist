@@ -1,7 +1,7 @@
 import json,sys,numpy as np
 from scipy.io import wavfile
 S="/tmp/claude-0/-home-user-Tierlist/84a0c395-3776-5543-b933-7d1eba9d58ff/scratchpad/"
-sr,bg=wavfile.read(S+"gta56.wav"); bg=bg.astype(np.float32)/32768.0
+sr,bg=wavfile.read(S+"gta70.wav"); bg=bg.astype(np.float32)/32768.0
 if bg.ndim==1: bg=np.stack([bg,bg],1)
 ev=json.load(open("/tmp/pl/events.json")); dur=ev["dur"]
 N=int(sr*(dur+1)); sfx=np.zeros(N,np.float32)
