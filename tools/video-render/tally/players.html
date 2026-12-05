@@ -12,14 +12,14 @@ const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x
 let STARTS=[],NOW=0,LG={},D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
 window.DUR=()=>STARTS[D.steps.length]+OUT;
 const ROW0=360,PITCH=280,RH=232,X0=120,CODEW=70,GAP=30,TILEW0=200,LINE0=330,LINE1=1740;
-let TILEW=TILEW0;const barW=n=>n<=0?0:(D&&D.barMax?(D.barMin||100)+n/D.barMax*(D.barW||600):Math.min((110+1.45*n)*1.5,n*60));
+let TILEW=TILEW0;const barW=n=>(D&&D.fx?n<0:n<=0)?0:(D&&D.barMax?(D.barMin||100)+n/D.barMax*(D.barW||600):Math.min((110+1.45*n)*1.5,n*60));
 function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.shadow){g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=o.shadow;g.shadowOffsetY=3}if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="file://"+src});
 window.setup=async d=>{D=d;TILEW=d.tileW||TILEW0;STEP=d.step||3.4;T0=d.intro??1.0;OUT=d.outro??3.5;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
  for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const [lk,lp] of Object.entries(d.logos||{}))LG[lk]=await load(lp);for(const s of d.steps)TI[s.img]=await load(d.trophyDir+"/"+s.img+".png");
  ORD=[D.clubs.map(k=>k.code)];TOT=[Object.fromEntries(D.clubs.map(k=>[k.code,0]))];
- D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});STARTS=[T0];D.steps.forEach((st,i)=>{const ch=ORD[i].join()!==ORD[i+1].join();STARTS.push(STARTS[i]+STEP+((ch||d.holdAll)?(d.hold??.5):0))});return true};
+ D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});const hf=Math.max(0,D.steps.findIndex(x=>(x.counts[d.holdFrom||'']||0)>0));STARTS=[T0];D.steps.forEach((st,i)=>{const ch=ORD[i].join()!==ORD[i+1].join();STARTS.push(STARTS[i]+STEP+((i>=hf&&(ch||d.holdAll))?(d.hold??.5):0))});return true};
 
 const clubAt=(code,i)=>{for(let j=Math.min(i,D.steps.length-1);j>=0;j--){const c=(D.steps[j].club||{})[code];if(c)return c}return null};
 const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
@@ -79,6 +79,7 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
   const ci=D.clubs.indexOf(k),ent=D.fx?ez((tt-.07*ci)/.6):1,cur=s<0?null:clubAt(k.code,fin?n-1:s),prv=s<=0?null:clubAt(k.code,s-1),swapE=(live&&cur&&(!prv||prv.logo!==cur.logo))?cl(u/.5):undefined;
   g.save();g.translate(-(1-ent)*(500-60*Math.sin(ent*3.14)),0);
   row(k,y,numOf(k.code),live?info[k.code].pulse:0,boost,{logo:cur&&cur.logo,club:cur&&cur.name,name:cur&&cur.name,swap:swapE});
+  if(D.fx&&(s<=0)&&!fin){const nal=s<0?ez((tt-.07*ci-.3)/.4):1-cl((u-2.3)/.6);if(nal>0)t(k.name.toUpperCase(),tileCx(k.code)+TILEW/2+30,y+RH/2,58,"#fff",{w:900,al:nal,shadow:18,ls:2,maxW:520})}
   if(D.fx&&live){const a0=prevOrd.indexOf(k.code),b0=newOrd.indexOf(k.code);if(b0!==a0){const up=b0<a0,m=cl(up?(a0-posOf(k.code))/(a0-b0):(posOf(k.code)-a0)/(b0-a0));
    if(m>.04){const left=STARTS[s+1]-tt,al2=Math.min(1,m*4)*cl(left/.18),tcx=tileCx(k.code),bob=Math.sin(tt*16)*6,ax=tcx+TILEW/2+64,ay=y+RH/2+bob,col=up?"#4dff7c":"#ff4d4d";
     g.save();const ex=extent(k);g.globalAlpha=al2*(.22+.16*Math.sin(tt*14));g.fillStyle=col;rr(ex.x0,y,ex.x1-ex.x0,RH,34);g.fill();g.restore();

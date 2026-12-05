@@ -885,5 +885,6 @@
  ],
  "tileW": 260,
  "barMin": 170,
- "holdAll": true
+ "holdAll": true,
+ "holdFrom": "RON"
 }
