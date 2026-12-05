@@ -58,6 +58,6 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 
 ## Update 5 Dec 2026, sixth pass (Harry: "the last 4 seconds is too slow, make it more of a motion graphics")
 - **Winner reveal ~40% quicker:** bars in 0.5 s, the name lands at 0.6 s (was 1.0), "DID YOU GUESS IT?" at 1.15 s (was 2.2). The drum hits with the name. The reveal holds 2.5 s (was 3.8) before the ending.
-- **The ending is now a motion-graphics build, not a card popping on (2.9 s):** a yellow edge leads a full-screen Discord-blurple panel up the frame (0.42 s); "KNOWITBALL DISCORD" (tracked Inter) wipes on; "DISCUSS / THE GAME / WITH US" (Anton 150) each rise out of their own mask, 0.09 s apart; a yellow bar draws across and "+ JOIN THE CLOSED BETA" wipes on; "LINK IN BIO ↑" fades up; then it holds still for 1.5 s. Film grain over it too.
+- **The ending is now a motion-graphics build, not a card popping on (2.9 s):** a yellow edge leads a full-screen Discord-blurple panel up the frame (0.42 s); "KNOWITBALL DISCORD" (tracked Inter) wipes on; "DISCUSS ALL / THINGS / FOOTBALL" (Anton 132) then "IF YOU KNOW BALL." in yellow (Harry 5 Dec) each rise out of their own mask, 0.09 s apart; a yellow bar draws across and "+ JOIN THE CLOSED BETA" wipes on; "LINK IN BIO ↑" fades up; then it holds still for 1.5 s. Film grain over it too.
 - Everything on the end card sits inside the Reels safe area (below the top 14%, above the bottom 35%).
 - Length: 38.8 s (was 40.5).

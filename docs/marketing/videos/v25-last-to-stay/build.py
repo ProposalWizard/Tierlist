@@ -400,12 +400,14 @@ def end_card(im, a):
     V = wipe(lab, expo((a - 0.3) / 0.3))
     if V: im.alpha_composite(V, (int(W / 2 - lab.width / 2), 390))
     y = 455   # all inside the Reels safe area (top 14%, bottom 35% clear)
-    for k2, line in enumerate(("DISCUSS", "THE GAME", "WITH US")):          # each line rises out of its own mask
-        L = tracked(line, ANT(150), (255, 255, 255, 255), 4)
-        t0 = 0.38 + 0.09 * k2
+    # Harry 5 Dec: "discuss all things football, if you know ball"
+    for k2, (line, sz, col) in enumerate((("DISCUSS ALL", 132, (255, 255, 255)), ("THINGS", 132, (255, 255, 255)),
+                                          ("FOOTBALL", 132, (255, 255, 255)), ("IF YOU KNOW BALL.", 86, YEL))):
+        L = tracked(line, ANT(sz), col + (255,), 4 if sz > 100 else 3)
+        t0 = 0.38 + 0.09 * k2 + (0.1 if k2 == 3 else 0)
         if a >= t0: rise_mask(im, L, W / 2 - L.width / 2, y, (a - t0) / 0.35)
-        y += L.height + 20
-    y += 36
+        y += L.height + (18 if k2 < 2 else 26)
+    y += 26
     btn = tracked("+ JOIN THE CLOSED BETA", INTER("ExtraBold", 46), NAVY + (255,), 5); bw, bhh = btn.width + 90, btn.height + 54
     if a >= 0.75:                                                           # the yellow bar draws across, then its words wipe on
         u = inout((a - 0.75) / 0.3); d.rectangle([W / 2 - bw / 2, y, W / 2 - bw / 2 + bw * u, y + bhh], fill=YEL + (255,))
