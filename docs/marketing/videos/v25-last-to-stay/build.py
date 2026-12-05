@@ -50,6 +50,13 @@ hexc = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 
 CX, CY, R, LINE, BR = 540, 1010, 400, 10, 50          # ring centre, radius, line width, ball radius
 GAP = math.radians(36); OMEGA = 0.85                    # gap size, spin (rad/s)
+def gap_for(left):
+    # Harry 5 Dec: "make the exit a bit smaller ... the DVD logo vibe ... the MrBeast loading bar, quick then slower":
+    # the goal starts wide (fast early exits) and narrows as players go (the last few keep nearly going in)
+    if SET != "ballondor": return GAP
+    lo, hi = float(os.environ.get("GAP_LO", 30)), float(os.environ.get("GAP_HI", 46))
+    return math.radians(lo + (hi - lo) * (max(2, left) - 2) / (len(CLUBS) - 2))
+CURGAP = GAP
 GRAV = 1500.0; FLOOR = 1880
 T_INTRO = 1.6
 if SET == "ballondor":   # Harry 5 Dec: "just their heads, no name or circle ... the faces are too small" -> bigger heads, bigger ring
@@ -147,7 +154,7 @@ def kit_ball(i, scale=1.0, plain=False):
     return im.resize((s, s), Image.LANCZOS)
 
 # ------------------------------------------------------------------ physics
-def simulate(seed, max_t=70.0):
+def simulate(seed, max_t=100.0):
     rng = random.Random(seed)
     n = len(CLUBS); pos = [];
     while len(pos) < n:                                 # random non-overlapping start inside the circle
@@ -159,11 +166,11 @@ def simulate(seed, max_t=70.0):
     dt = 1.0 / SIM; t = 0.0; frames = []; events = []; out_order = []
     ang0 = rng.uniform(0, 2 * math.pi)
     rin = R - LINE / 2 - BR; rout = R + LINE / 2 + BR
-    half_ok = GAP / 2 - math.asin(BR / R)
     step = 0; nframe_steps = SIM // FPS; started = False; t_end = None; ANG = [0.0] * n; TGT = [0.0] * n
     while t < max_t:
         gap_ang = ang0 + OMEGA * (max(0.0, (t_end or t) - T_INTRO))
         live = t >= T_INTRO
+        half_ok = gap_for(int((state == 0).sum())) / 2 - math.asin(BR / R)
         if live:
             if t_end is not None: V[state == 0] = 0      # the winner stays still; the pile keeps settling
             V[state == 2, 1] += GRAV * dt
@@ -187,6 +194,8 @@ def simulate(seed, max_t=70.0):
                             if vn > 0:
                                 V[i, 0] -= 2.02 * vn * nx; V[i, 1] -= 2.02 * vn * ny   # a touch lively
                                 events.append((t, "hoop", i, min(1.0, vn / 1400)))
+                                if SET == "ballondor" and abs(da) < half_ok + math.radians(6) and vn > 250:
+                                    events.append((t, "post", i, 1.0 if da > 0 else -1.0))   # clipped the post: so close
                             P[i, 0] = CX + nx * rin; P[i, 1] = CY + ny * rin
                     sp = math.hypot(V[i, 0], V[i, 1])
                     if sp > 1700: V[i] *= 1700 / sp
@@ -255,19 +264,19 @@ def _glass_layers():
 if GLASS: BG, GLASS_RIM = _glass_layers()
 
 def draw_glass(im, gap_ang):
-    gm = Image.new("L", (W, H), 255); g0 = math.degrees(gap_ang - GAP / 2); g1 = math.degrees(gap_ang + GAP / 2)
+    gm = Image.new("L", (W, H), 255); g0 = math.degrees(gap_ang - CURGAP / 2); g1 = math.degrees(gap_ang + CURGAP / 2)
     ImageDraw.Draw(gm).pieslice([CX - R - 60, CY - R - 60, CX + R + 60, CY + R + 60], g0, g1, fill=0)
     a = GLASS_RIM.getchannel("A"); r = GLASS_RIM.copy(); r.putalpha(Image.fromarray(np.minimum(np.array(a), np.array(gm))))
     im.alpha_composite(r)
 
 def draw_ring(im, gap_ang, flash=0.0):
     d = ImageDraw.Draw(im)
-    a0 = math.degrees(gap_ang + GAP / 2); a1 = math.degrees(gap_ang - GAP / 2) + 360
+    a0 = math.degrees(gap_ang + CURGAP / 2); a1 = math.degrees(gap_ang - CURGAP / 2) + 360
     if GLASS: draw_glass(im, gap_ang)
     else: d.arc([CX - R - LINE / 2, CY - R - LINE / 2, CX + R + LINE / 2, CY + R + LINE / 2], a0, a1, fill=(250, 250, 245), width=LINE)
     d.ellipse([CX - 9, CY - 9, CX + 9, CY + 9], fill=(250, 250, 245))          # the centre spot
     # the goal: two posts at the gap edges and a net box behind it
-    ends = [gap_ang - GAP / 2, gap_ang + GAP / 2]; depth = 56 if SET == "ballondor" else 70
+    ends = [gap_ang - CURGAP / 2, gap_ang + CURGAP / 2]; depth = 56 if SET == "ballondor" else 70
     pts_in = [(CX + R * math.cos(a), CY + R * math.sin(a)) for a in ends]
     pts_out = [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in ends]
     net = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
@@ -295,6 +304,12 @@ def header(im, left, out_name, out_age):
         bd.text((10, -top + hh * (1 - u)), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
         im.alpha_composite(box, (int(x - 10), 420 + top))
     else: d.text((x, 420), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
+    if GLASS:                                  # the loading bar: one step per elimination, so it races early and crawls at the end
+        n0 = len(CLUBS); cur = (n0 - left) / (n0 - 1); prev = max(0.0, (n0 - left - 1) / (n0 - 1))
+        v = prev + (cur - prev) * expo(out_age / 0.5) if out_age < 99 else cur
+        bw2 = 440; bx = W / 2 - bw2 / 2 - 30; by = 564
+        d.rectangle([bx, by, bx + bw2, by + 8], fill=(10, 24, 16, 200)); d.rectangle([bx, by, bx + bw2 * v, by + 8], fill=GOLD + (255,))
+        pct = f"{int(round(v * 100))}%"; fp = INTER("Bold", 24); d.text((bx + bw2 + 14, by - 9), pct, font=fp, fill=CREAM + (255,))
     d.text((x + wn, 470), f" {NOUN[0]} LEFT" if left != 1 else f" {NOUN[1]} LEFT", font=fl, fill=CREAM, stroke_width=3, stroke_fill=DARK)
 
 OUT_SHOW = 2.0 if SET == "ballondor" else 1.6
@@ -363,7 +378,14 @@ def frame(k, F, out_times, winner, t_end):
     last_out = [(tt, i) for tt, i in out_times if tt <= t]
     header(im, left, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
     age = (t - last_out[-1][0]) if last_out else 99
+    global CURGAP; CURGAP = gap_for(left)
     draw_ring(im, gap_ang, flash=(max(0.0, 1 - age / 0.3) if GLASS else 0.0))
+    if GLASS:                                                    # the post lights up when a head clips it
+        for tp, side in POSTS:
+            if 0 <= t - tp < 0.25:
+                pa = gap_ang + side * CURGAP / 2; px, py = CX + R * math.cos(pa), CY + R * math.sin(pa); v = 1 - (t - tp) / 0.25
+                gl = Image.new("RGBA", (120, 120), (0, 0, 0, 0)); ImageDraw.Draw(gl).ellipse([30, 30, 90, 90], fill=(255, 255, 255, int(200 * v)))
+                gl = gl.filter(ImageFilter.GaussianBlur(12)); im.alpha_composite(gl, (int(px - 60), int(py - 60)))
     for i in sorted(range(len(CLUBS)), key=lambda j: (st[j] == 2, P[j, 1])):   # in play first, then the pile top to bottom (lower faces on top)
         if winner is not None and i == winner and T >= T_WIN: continue
         b = BALLS[i]
@@ -405,7 +427,7 @@ def frame(k, F, out_times, winner, t_end):
         im.alpha_composite(pc, (int(W / 2 - pc.width / 2), int(1010 - pc.height / 2)))
     return im.convert("RGB")
 
-OUT_AT, OUT_POS, SMALL = {}, {}, {}
+OUT_AT, OUT_POS, SMALL, POSTS = {}, {}, {}, []
 START = 1.45 if SET == "ballondor" else 0.0      # Harry 5 Dec: "start quicker" - the still first 1.45 s is cut (physics unchanged)
 
 def camera(im, T, age, winner):
@@ -466,7 +488,11 @@ def winner_show(im, T, P, winner):
     if a >= 0.5:                                                   # gold hairlines draw out from the centre
         d = ImageDraw.Draw(im); hl = 300 * inout((a - 0.5) / 0.4)
         d.rectangle([W / 2 - hl, 1118, W / 2 + hl, 1120], fill=GOLD + (255,))
-    name = tracked(CLUBS[winner][0].upper(), ANT(170), GOLD + (255,), 6)
+    nsz = 170
+    while True:                                                    # long names shrink to fit (Kvaratskhelia)
+        name = tracked(CLUBS[winner][0].upper(), ANT(nsz), GOLD + (255,), 6)
+        if name.width <= 900 or nsz <= 80: break
+        nsz -= 6
     if a >= 0.6: rise_mask(im, name, W / 2 - name.width / 2, 1140, (a - 0.6) / 0.4)
     sub = tracked(WINS.rstrip("!"), INTER("Bold", 34), CREAM + (255,), 10)
     if a >= 0.85:
@@ -491,16 +517,17 @@ def pitch(a, f):
 
 def mix(events, total, t_whistle):
     sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
-    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("boom", "crowd", "heartbeat", "roar", "drum", "kickoff") if GLASS else ())}
+    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("boom", "post", "crowd", "heartbeat", "roar", "drum", "kickoff") if GLASS else ())}
     PITCH = [0.8 + 0.5 * ((i * 7) % 20) / 19 for i in range(len(CLUBS))]   # each club its own note
     per_frame = {}; used = []
     for t, kind, i, g in sorted(events):
         fr = int(t * FPS); key = (fr, kind)
-        cap = {"hoop": 2, "clack": 1, "out": 9}[kind]
+        cap = {"hoop": 2, "clack": 1, "out": 9, "post": 1}[kind]
         if per_frame.get(key, 0) >= cap: continue
         per_frame[key] = per_frame.get(key, 0) + 1
         if kind == "hoop": a = pitch(S["hoop"], PITCH[i]) * (0.25 + 0.55 * g)
         elif kind == "clack": a = S["clack"] * (0.15 + 0.4 * g)
+        elif kind == "post": a = S["post"] * 0.55
         else: a = S["net"] * 0.9
         s = int(t * sr); out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t, 3), kind, CLUBS[i][1]))
         if kind == "out" and GLASS:                           # a heavier thump and the crowd's "ooh" on every exit
@@ -544,6 +571,7 @@ if __name__ == "__main__":
     out_times = [(t, i) for t, k, i, g in E if k == "out"]
     for t0, i0 in out_times:
         OUT_AT[i0] = t0; OUT_POS[i0] = tuple(F[min(len(F) - 1, int(round(t0 * FPS)))][1][i0])
+    POSTS.extend((t0, g0) for t0, k0, i0, g0 in E if k0 == "post")
     if "--still" in a:
         for T in map(float, a[a.index("--still") + 1:]):
             frame(int(T * FPS), F, out_times, win, t_end).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)

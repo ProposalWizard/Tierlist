@@ -74,3 +74,11 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 ## Update 5 Dec 2026, ninth pass (Harry: "we don't need the shoulder, just don't want the face cut off at the bottom near the chin")
 - Each player is now head and neck only, with the whole chin. Under the row where the shoulders start (the first row wider than 1.1x the head, searched from row 92 of 120), only a neck-wide band is kept, ending in a round, clean edge. No fade. Checked by eye on all 21 players (an earlier search from row 70 cut Lautaro, Rice and Dalot too high because of wide hair; fixed).
 - Same face size as before; the run is unchanged: Dalot.
+
+## Update 5 Dec 2026, tenth pass (Harry: "45-50 seconds", "make the exit a bit smaller", "the DVD logo vibe", "the MrBeast protocol of a loading bar that starts quicker then loads slower")
+- **The goal narrows as players go:** 46° wide with 21 left, down to 30° with 2 left (was a fixed 36°). Early exits come fast, the last few keep nearly going in. Exits (video time): 11 in the first 4.2 s, then 8.0, 10.5, 10.6, 21.9, 24.3, 25.4, 30.2, 40.4, 42.1.
+- **Near misses (the DVD-logo wait):** a head that bounces within 6° of a post makes a metal ping (sfx/post.mp3, ElevenLabs) and the post lights up; 29 in this run.
+- **Loading bar:** a thin gold bar under the counter with a % beside it, one step per elimination, so it races early and crawls at the end (70% with 7 left, 90% with 3 left).
+- **Fair seed, again (the physics changed):** goal ranges tried 30–46°, 32–48°, 29–50°; picked 30–46°. Seed 1, the first in order, ends at 43.5 s, inside the 40.7–45.6 s window that gives a 45–50 s video. **Winner: Kvaratskhelia** (no longer Dalot). Not chosen; it is what the physics gave.
+- Length: 47.9 s.
+- Long winner names shrink to fit (KVARATSKHELIA ran off the screen at full size).
