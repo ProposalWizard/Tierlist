@@ -106,6 +106,6 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 
 ## Update 5 Dec 2026, fifteenth pass (Harry: "make the cannon sound a bit longer and make sure the music doesn't overbear"; GTA IV (Slowed) baked in, his call: "we've used it quite a few times and the videos do well")
 - **Cannon:** the shot plus 4.6 s of its rolling echo (was 2.6 s), the last 1.8 s fading out.
-- **Music:** GTA IV (Slowed) from Harry's TikTok link, starting 4.5 s in so the beat is there from the first frame. About 9.5 dB under the game sounds, dips under each cannon for 1.4 s, fades out over the last 1.2 s. Level: `MUSIC_GAIN` (0.07).
+- **Music:** GTA IV (Slowed) from Harry's TikTok link, starting 4.5 s in so the beat is there from the first frame. About 9.5 dB under the game sounds, dips under each cannon for 1.4 s, fades out over the last 1.2 s. Level: `MUSIC_GAIN` 0.19 (Harry "can't hear the music" at 0.07); now about as loud on average as the game sounds, with the cannons still on top.
 - The copy WITH music stays out of the repo: `.recordings/v26/knowitball-v26-last-to-stay-ballondor-music.mp4` (`build.py ... --music=<file>`). The repo mp4 has no music.
 - Risk noted: a track inside the file can be muted on TikTok/Instagram; the in-app sound avoids that.

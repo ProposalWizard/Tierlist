@@ -509,7 +509,7 @@ def winner_show(im, T, P, winner):
 # ------------------------------------------------------------------ sound
 MUSIC = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--music=")), "")   # third-party track, kept in .recordings
 MUSIC_IN = 4.5        # skip the near-silent first 4.5 s so the beat is there from the first frame
-MUSIC_GAIN = float(os.environ.get("MUSIC_GAIN", "0.07"))
+MUSIC_GAIN = float(os.environ.get("MUSIC_GAIN", "0.19"))
 REAL_CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"   # Harry 5 Dec: the AI boom "sounds like ai"; a recorded distant cannon (Epidemic Sound via Higgsfield, licensed, kept out of the repo)
 
 def load(name):
