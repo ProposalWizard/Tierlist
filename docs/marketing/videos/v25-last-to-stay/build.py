@@ -507,6 +507,9 @@ def winner_show(im, T, P, winner):
     return im
 
 # ------------------------------------------------------------------ sound
+MUSIC = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--music=")), "")   # third-party track, kept in .recordings
+MUSIC_IN = 4.5        # skip the near-silent first 4.5 s so the beat is there from the first frame
+MUSIC_GAIN = float(os.environ.get("MUSIC_GAIN", "0.07"))
 REAL_CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"   # Harry 5 Dec: the AI boom "sounds like ai"; a recorded distant cannon (Epidemic Sound via Higgsfield, licensed, kept out of the repo)
 
 def load(name):
@@ -516,7 +519,7 @@ def load(name):
     nz = np.where(np.abs(a) > 0.02 * np.abs(a).max())[0]               # trim silence before the sound
     a = a[max(0, nz[0] - 40):] if len(nz) else a
     if src == REAL_CANNON:                                  # keep the shot and 2.6 s of its echo, fade the rest
-        a = a[: int(2.6 * 44100)].copy(); f = int(0.9 * 44100); a[-f:] *= np.linspace(1, 0, f) ** 2
+        a = a[: int(4.6 * 44100)].copy(); f = int(1.8 * 44100); a[-f:] *= np.linspace(1, 0, f) ** 2   # Harry 5 Dec: "a bit longer", the full rolling echo
     return a / (np.abs(a).max() + 1e-9)
 
 def pitch(a, f):
@@ -558,6 +561,17 @@ def mix(events, total, t_whistle):
             while hb < t_whistle - 0.3: add("heartbeat", hb, 0.75); hb += 0.72
         add("roar", t_whistle + 0.1, 0.7); add("drum", t_whistle + 0.6, 0.9)
         out = out[int(START * sr):]
+        if MUSIC and os.path.exists(MUSIC):                    # Harry 5 Dec: GTA IV (Slowed) under everything, never on top
+            raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(MUSIC_IN), "-i", MUSIC, "-ac", "1", "-ar", "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout
+            m = np.frombuffer(raw, np.float32).copy()[: len(out)]; m = np.pad(m, (0, len(out) - len(m)))
+            m /= np.sqrt((m[m != 0] ** 2).mean()) + 1e-9           # by loudness, not by peak
+            tv = np.arange(len(out)) / sr; mg = np.full(len(out), MUSIC_GAIN, np.float32)
+            mg *= np.minimum(1, tv / 0.4)                       # quick fade in
+            for t0 in outs:                                     # the music dips under each cannon, then comes back
+                t0 -= START; w = (tv >= t0) & (tv < t0 + 1.4); mg[w] *= 1 - 0.45 * np.clip(1 - (tv[w] - t0) / 1.4, 0, 1)
+            tw = t_whistle - START; mg = np.where(tv > tw, mg * 0.8, mg)
+            end = tv > (total - START - 1.2); mg[end] *= np.clip((total - START - tv[end]) / 1.2, 0, 1)
+            out += m * mg
     out = np.tanh(out * 0.9)
     wav = WK + "/mix.f32"; out[: int((total - START) * sr)].tofile(wav)
     return wav, used
@@ -608,7 +622,7 @@ if __name__ == "__main__":
     if not ("--audio-only" in a and len(os.listdir(FR)) >= n):
       with ctx.Pool(6) as p: p.map(save, range(n), chunksize=20)
     wav, used = mix(E, TOTAL, T_WIN)
-    out = OUTDIR + f"/knowitball-{VID}.mp4"
+    out = OUTDIR + f"/knowitball-{VID}.mp4" if not MUSIC else REPO + f"/.recordings/v26/knowitball-{VID}-music.mp4"   # a copy with the track stays out of the repo
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg",
                     "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5",
                     "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",

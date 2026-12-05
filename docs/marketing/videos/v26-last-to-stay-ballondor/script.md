@@ -103,3 +103,9 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 ## Update 5 Dec 2026, fourteenth pass (Harry: "how about current yamal?", "he has blonde hair now, maybe use a fifa card")
 - Yamal's face is now his **FC 27** card photo (curls with light tips, older look), from fut.gg's public card image. Our stored portrait was the older one (FC 25/26 look, braces). The FC 27 photo is not fully blonde; it is the newest card photo there is.
 - Kept out of the repo (`.recordings/v26/faces/277643.png`; the old one is `277643_fc26.png`). Same run, same order, same sound.
+
+## Update 5 Dec 2026, fifteenth pass (Harry: "make the cannon sound a bit longer and make sure the music doesn't overbear"; GTA IV (Slowed) baked in, his call: "we've used it quite a few times and the videos do well")
+- **Cannon:** the shot plus 4.6 s of its rolling echo (was 2.6 s), the last 1.8 s fading out.
+- **Music:** GTA IV (Slowed) from Harry's TikTok link, starting 4.5 s in so the beat is there from the first frame. About 9.5 dB under the game sounds, dips under each cannon for 1.4 s, fades out over the last 1.2 s. Level: `MUSIC_GAIN` (0.07).
+- The copy WITH music stays out of the repo: `.recordings/v26/knowitball-v26-last-to-stay-ballondor-music.mp4` (`build.py ... --music=<file>`). The repo mp4 has no music.
+- Risk noted: a track inside the file can be muted on TikTok/Instagram; the in-app sound avoids that.
