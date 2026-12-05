@@ -25,10 +25,10 @@
    "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/inter.png"
   },
   {
-   "code": "LAZ",
-   "name": "Lazio",
-   "color": "#7ec8f2",
-   "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/lazio.png"
+   "code": "NAP",
+   "name": "Napoli",
+   "color": "#1b8fd0",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/napoli.png"
   },
   {
    "code": "ROM",
@@ -45,8 +45,8 @@
     "JUV": 36,
     "MIL": 19,
     "INT": 21,
-    "LAZ": 2,
-    "ROM": 3
+    "ROM": 3,
+    "NAP": 4
    }
   },
   {
@@ -56,8 +56,8 @@
     "JUV": 15,
     "MIL": 5,
     "INT": 10,
-    "LAZ": 7,
-    "ROM": 9
+    "ROM": 9,
+    "NAP": 6
    }
   },
   {
@@ -67,8 +67,8 @@
     "JUV": 9,
     "MIL": 8,
     "INT": 8,
-    "LAZ": 5,
-    "ROM": 2
+    "ROM": 2,
+    "NAP": 3
    }
   },
   {
@@ -85,7 +85,8 @@
    "img": "uefa_cup",
    "counts": {
     "JUV": 3,
-    "INT": 3
+    "INT": 3,
+    "NAP": 1
    }
   },
   {
@@ -100,8 +101,7 @@
    "img": "cwc2",
    "counts": {
     "JUV": 1,
-    "MIL": 2,
-    "LAZ": 1
+    "MIL": 2
    }
   },
   {
@@ -109,8 +109,7 @@
    "img": "uefa_sc",
    "counts": {
     "JUV": 2,
-    "MIL": 5,
-    "LAZ": 1
+    "MIL": 5
    }
   },
   {
