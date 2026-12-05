@@ -54,6 +54,7 @@ GRAV = 1500.0; FLOOR = 1880
 T_INTRO = 1.6
 if SET == "ballondor":   # Harry 5 Dec: "just their heads, no name or circle ... the faces are too small" -> bigger heads, bigger ring
     CY, R, BR = 1050, 450, 62
+BRP = 52 if SET == "ballondor" else BR      # the pile's own size: knocked-out players shrink so they sit side by side (Harry: "outs on top of each other")
 PILL_Y = 1568 if SET == "ballondor" else 1498
 
 # real badges / faces (RUL-KIB-011, Harry 5 Dec 2026): from our own Supabase storage, cached under .recordings, never in the repo
@@ -172,18 +173,19 @@ def simulate(seed, max_t=70.0):
                 else:
                     if P[i, 1] < 640 + BR:                  # out balls fall behind the ring, never up into the title
                         P[i, 1] = 640 + BR; V[i, 1] = abs(V[i, 1]) * 0.3
-                    if P[i, 1] > FLOOR - BR:
-                        P[i, 1] = FLOOR - BR
+                    if P[i, 1] > FLOOR - BRP:
+                        P[i, 1] = FLOOR - BRP
                         if V[i, 1] > 0: V[i, 1] *= -0.25
                         V[i, 0] *= 0.985
-                    if P[i, 0] < BR: P[i, 0] = BR; V[i, 0] = abs(V[i, 0]) * 0.4
-                    if P[i, 0] > W - BR: P[i, 0] = W - BR; V[i, 0] = -abs(V[i, 0]) * 0.4
+                    if P[i, 0] < BRP: P[i, 0] = BRP; V[i, 0] = abs(V[i, 0]) * 0.4
+                    if P[i, 0] > W - BRP: P[i, 0] = W - BRP; V[i, 0] = -abs(V[i, 0]) * 0.4
             for i in range(n):                              # ball on ball, only within the same group
                 for j in range(i + 1, n):
                     if state[i] != state[j] or state[i] == 1: continue
                     dx, dy = P[j, 0] - P[i, 0], P[j, 1] - P[i, 1]; dd = math.hypot(dx, dy)
-                    if 0 < dd < 2 * BR:
-                        nx, ny = dx / dd, dy / dd; ov = 2 * BR - dd
+                    rb = BRP if state[i] == 2 else BR
+                    if 0 < dd < 2 * rb:
+                        nx, ny = dx / dd, dy / dd; ov = 2 * rb - dd
                         P[i, 0] -= nx * ov / 2; P[i, 1] -= ny * ov / 2; P[j, 0] += nx * ov / 2; P[j, 1] += ny * ov / 2
                         rv = (V[j, 0] - V[i, 0]) * nx + (V[j, 1] - V[i, 1]) * ny
                         if rv < 0:
@@ -336,9 +338,13 @@ def frame(k, F, out_times, winner, t_end):
     header(im, left, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
     age = (t - last_out[-1][0]) if last_out else 99
     draw_ring(im, gap_ang, flash=(max(0.0, 1 - age / 0.3) if GLASS else 0.0))
-    for i in range(len(CLUBS)):
+    for i in sorted(range(len(CLUBS)), key=lambda j: (st[j] == 2, P[j, 1])):   # in play first, then the pile top to bottom (lower faces on top)
         if winner is not None and i == winner and T >= T_WIN: continue
         b = BALLS[i]
+        ot = OUT_AT.get(i)
+        if GLASS and ot is not None and t >= ot and BRP < BR:      # shrinks to its pile size as it leaves
+            q = round(1 - (1 - 0.88 * BRP / BR) * expo((t - ot) / 0.5), 2)
+            b = SMALL.setdefault((i, q), head_img(real_img(i), q))
         if GLASS and st[i] == 0 and k > 0 and (winner is None or T < T_WIN):
             vx = (P[i, 0] - F[min(k, len(F) - 1) - 1][1][i, 0]) * FPS
             ang = max(-8.0, min(8.0, -vx * 0.008))
@@ -373,7 +379,7 @@ def frame(k, F, out_times, winner, t_end):
         im.alpha_composite(pc, (int(W / 2 - pc.width / 2), int(1010 - pc.height / 2)))
     return im.convert("RGB")
 
-OUT_AT, OUT_POS = {}, {}
+OUT_AT, OUT_POS, SMALL = {}, {}, {}
 START = 1.45 if SET == "ballondor" else 0.0      # Harry 5 Dec: "start quicker" - the still first 1.45 s is cut (physics unchanged)
 
 def camera(im, T, age, winner):
@@ -459,7 +465,7 @@ def pitch(a, f):
 
 def mix(events, total, t_whistle):
     sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
-    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("thump", "ooh", "ooh2", "crowd", "heartbeat", "roar", "drum", "kickoff") if GLASS else ())}
+    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("boom", "crowd", "heartbeat", "roar", "drum", "kickoff") if GLASS else ())}
     PITCH = [0.8 + 0.5 * ((i * 7) % 20) / 19 for i in range(len(CLUBS))]   # each club its own note
     per_frame = {}; used = []
     for t, kind, i, g in sorted(events):
@@ -472,9 +478,7 @@ def mix(events, total, t_whistle):
         else: a = S["net"] * 0.9
         s = int(t * sr); out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t, 3), kind, CLUBS[i][1]))
         if kind == "out" and GLASS:                           # a heavier thump and the crowd's "ooh" on every exit
-            nth = sum(1 for u2 in used if u2[1] == "out")
-            for nm, g2, dl, pf in (("thump", 0.8, 0.0, 1.0), ("ooh" if nth % 2 else "ooh2", 0.42, 0.04, 0.92 + 0.16 * ((nth * 5) % 7) / 6)):
-                a = pitch(S[nm], pf) * g2; s = int((t + dl) * sr); out[s:s + len(a)] += a[: len(out) - s]
+            a = S["boom"] * 0.95; s = int((t + 0.03) * sr); out[s:s + len(a)] += a[: len(out) - s]   # one distant cannon per elimination
     s = int(t_whistle * sr); a = S["whistle"] * 0.8; out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t_whistle, 3), "whistle", ""))
     if GLASS:
         outs = sorted(t for t, kd, _, _ in events if kd == "out"); n0 = len(CLUBS)
@@ -485,6 +489,8 @@ def mix(events, total, t_whistle):
         bed = np.tile(S["crowd"], int(len(out) / len(S["crowd"])) + 2)[: len(out)]   # crowd bed, swelling as players go
         tt = np.arange(len(out)) / sr; left = n0 - np.searchsorted(np.array(outs), tt)
         gain = 0.07 + 0.16 * (1 - (left - 1) / (n0 - 1)); gain = np.where(tt > t_whistle, 0.05, gain) * np.minimum(1, tt / 0.6)
+        for t0 in outs:                                         # the crowd falls quiet under each cannon, then comes back
+            w = (tt >= t0) & (tt < t0 + 1.6); gain[w] *= 1 - 0.7 * np.clip(1 - (tt[w] - t0) / 1.6, 0, 1) ** 0.5
         out += bed * gain.astype(np.float32)
         t3 = outs[n0 - 4] if len(outs) >= n0 - 3 else None             # heartbeat once 3 are left
         if t3 is not None:

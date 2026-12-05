@@ -66,3 +66,7 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 - Each player is now the whole cut-out portrait as it comes (head, neck and the top of the shirt): no cut under the chin, no fade. Three options were compared side by side (whole cut-out, a hard neck cut, a rounded bust); the hard neck cut still chopped some chins (Yamal at the mouth), so the whole cut-out was picked.
 - The face is the same size as before (the photo is drawn 1/0.85 taller). The collision size is unchanged, so the run is the same: Dalot.
 - The winner's portrait sits a little higher so it clears "THE LAST ONE STANDING".
+
+## Update 5 Dec 2026, eighth pass (Harry: "a hunger games sound for the deaths", "some of the outs are going on top of each other")
+- **Elimination sound:** one deep, distant cannon boom with a long echo on every elimination (sfx/boom.mp3, made new with ElevenLabs, in the spirit of the Hunger Games cannon, not its audio). The crowd bed drops by up to 70% under each boom and comes back over 1.6 s. The "ooh/aah" and the net thump are gone.
+- **The pile:** knocked-out players shrink to 0.77x over 0.5 s as they leave, and the pile uses its own smaller size (radius 52, was 62) so they sit side by side. The pile is drawn top to bottom, so a lower face is never covered. The pile never touches the players still in play, so the run is the same: Dalot.
