@@ -9,8 +9,8 @@ body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" h
 // window.setup(data) then window.draw(t). Sizes are the original's (720 x 1280) times 1.5.
 const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d");
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
-let NOW=0,LG={},D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
-window.DUR=()=>T0+D.steps.length*STEP+OUT;
+let STARTS=[],NOW=0,LG={},D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
+window.DUR=()=>STARTS[D.steps.length]+OUT;
 const ROW0=360,PITCH=280,RH=232,X0=120,CODEW=70,GAP=30,TILEW0=200,LINE0=330,LINE1=1740;
 let TILEW=TILEW0;const barW=n=>n<=0?0:(D&&D.barMax?(D.barMin||100)+n/D.barMax*(D.barW||600):Math.min((110+1.45*n)*1.5,n*60));
 function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.shadow){g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=o.shadow;g.shadowOffsetY=3}if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
@@ -19,7 +19,7 @@ const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=
 window.setup=async d=>{D=d;TILEW=d.tileW||TILEW0;STEP=d.step||3.4;T0=d.intro??1.0;OUT=d.outro??3.5;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
  for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const [lk,lp] of Object.entries(d.logos||{}))LG[lk]=await load(lp);for(const s of d.steps)TI[s.img]=await load(d.trophyDir+"/"+s.img+".png");
  ORD=[D.clubs.map(k=>k.code)];TOT=[Object.fromEntries(D.clubs.map(k=>[k.code,0]))];
- D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});return true};
+ D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});STARTS=[T0];D.steps.forEach((st,i)=>{const ch=ORD[i].join()!==ORD[i+1].join();STARTS.push(STARTS[i]+STEP+(ch?(d.hold??.5):0))});return true};
 
 const clubAt=(code,i)=>{for(let j=Math.min(i,D.steps.length-1);j>=0;j--){const c=(D.steps[j].club||{})[code];if(c)return c}return null};
 const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
@@ -55,7 +55,7 @@ function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge til
  if(flash>0){g.globalAlpha=flash;g.fillStyle="#fff";rr(tx,y,TILEW,RH,34);g.fill()}g.restore();g.restore()}
 window.draw=tt=>{NOW=tt;bg();let zoomed=false;
  t(D.title,W/2,158,66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
- const n=D.steps.length,s=tt<T0?-1:Math.min(n-1,Math.floor((tt-T0)/STEP)),u=s<0?0:(tt-T0-s*STEP)*(3.4/STEP),fin=tt>=T0+n*STEP;
+ const n=D.steps.length,s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})(),u=s<0?0:(tt-STARTS[s])*(3.4/STEP),fin=tt>=STARTS[n];
  const prevOrd=s<0?ORD[0]:ORD[s],newOrd=fin?ORD[n]:ORD[s<0?0:s+1],mv=fin?1:eio((u-2.55)/.65);
  const posOf=code=>{const a=prevOrd.indexOf(code),b=newOrd.indexOf(code),m=fin?1:eio((u-2.55-.085*b)/.55);return a+(b-a)*m};
  const live=!fin&&s>=0,st=live?D.steps[s]:null;
@@ -72,14 +72,18 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
   const im=TI[st.img];if(im)D.clubs.forEach(k=>{const f=info[k.code];if(f.cnt<=0)return;const y0=rowY(k.code)+RH/2,L=layout(im,f.n,TX,y0,330,RH+34),tcx=tileCx(k.code);
    for(let j=L.items.length-1;j>=0;j--){const it=L.items[j],ts=EAT0+j*f.stag,p=cl((u-ts)/FLIGHT);if(p>=1)continue;const e=Math.pow(p,1.8),x=lerp(it.x,tcx,e),y=lerp(it.y,y0,e),sc=lerp(1,.22,e),rot=e*1.1*(j%2?1:-1),a2=al*(1-Math.max(0,(e-.7)/.3)*.5);
     g.save();g.globalAlpha=a2;g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.drawImage(im,-L.iw/2,-L.ih/2,L.iw,L.ih);g.restore()}})}
- const fe=fin?tt-(T0+n*STEP):-1,maxT=Math.max(...D.clubs.map(k=>TOT[n][k.code])),isWin=k=>TOT[n][k.code]===maxT,winners=D.clubs.filter(isWin);
+ const fe=fin?tt-STARTS[n]:-1,maxT=Math.max(...D.clubs.map(k=>TOT[n][k.code])),isWin=k=>TOT[n][k.code]===maxT,winners=D.clubs.filter(isWin);
  const extent=k=>{const bw=barW(numOf(k.code)),tx=X0+bw-(bw>0?26:0);return{x0:X0,x1:tx+TILEW}};
  D.clubs.forEach(k=>{const y=rowY(k.code),w=fe>=0&&isWin(k);let boost=1;
   if(w){const e=ez(fe/.45);boost=1+.07*Math.sin(cl(fe/.5)*Math.PI)+.022*Math.sin(tt*5)*e;const ex=extent(k),glow=e*(.78+.22*Math.sin(tt*4));g.save();g.shadowColor="rgba(255,214,90,1)";g.shadowBlur=70*glow;g.fillStyle="#ffd65a";g.globalAlpha=Math.min(1,glow);rr(ex.x0,y,ex.x1-ex.x0,RH,34);g.fill();g.restore()}
   const ci=D.clubs.indexOf(k),ent=D.fx?ez((tt-.07*ci)/.6):1,cur=s<0?null:clubAt(k.code,fin?n-1:s),prv=s<=0?null:clubAt(k.code,s-1),swapE=(live&&cur&&(!prv||prv.logo!==cur.logo))?cl(u/.5):undefined;
   g.save();g.translate(-(1-ent)*(500-60*Math.sin(ent*3.14)),0);
   row(k,y,numOf(k.code),live?info[k.code].pulse:0,boost,{logo:cur&&cur.logo,club:cur&&cur.name,name:cur&&cur.name,swap:swapE});
-  if(D.fx&&live){const a0=prevOrd.indexOf(k.code),b0=newOrd.indexOf(k.code);if(b0<a0){const m=cl((a0-posOf(k.code))/(a0-b0));if(m>.04&&m<.97){const tcx=tileCx(k.code),bob=Math.sin(tt*18)*5;g.save();g.globalAlpha=Math.sin(m*Math.PI);g.fillStyle="#7cf07c";g.shadowColor="#1b7a1b";g.shadowBlur=14;g.beginPath();g.moveTo(tcx+TILEW/2+46,y+RH/2-34+bob);g.lineTo(tcx+TILEW/2+86,y+RH/2+16+bob);g.lineTo(tcx+TILEW/2+6,y+RH/2+16+bob);g.closePath();g.fill();g.restore()}}}
+  if(D.fx&&live){const a0=prevOrd.indexOf(k.code),b0=newOrd.indexOf(k.code);if(b0!==a0){const up=b0<a0,m=cl(up?(a0-posOf(k.code))/(a0-b0):(posOf(k.code)-a0)/(b0-a0));
+   if(m>.04){const left=STARTS[s+1]-tt,al2=Math.min(1,m*4)*cl(left/.18),tcx=tileCx(k.code),bob=Math.sin(tt*16)*6,ax=tcx+TILEW/2+64,ay=y+RH/2+bob,col=up?"#4dff7c":"#ff4d4d";
+    g.save();const ex=extent(k);g.globalAlpha=al2*(.22+.16*Math.sin(tt*14));g.fillStyle=col;rr(ex.x0,y,ex.x1-ex.x0,RH,34);g.fill();g.restore();
+    g.save();g.globalAlpha=al2;g.fillStyle=col;g.shadowColor=up?"#0c6a25":"#7a1010";g.shadowBlur=18;g.strokeStyle="#fff";g.lineWidth=5;g.beginPath();
+    if(up){g.moveTo(ax,ay-50);g.lineTo(ax+46,ay+26);g.lineTo(ax-46,ay+26)}else{g.moveTo(ax,ay+50);g.lineTo(ax+46,ay-26);g.lineTo(ax-46,ay-26)}g.closePath();g.stroke();g.fill();g.restore()}}}
   g.restore();
   if(fe>=0&&!w){const ex=extent(k);g.save();g.globalAlpha=.5*ez(fe/.5);g.fillStyle="#2a1b7a";rr(ex.x0-4,y-4,ex.x1-ex.x0+8,RH+8,36);g.fill();g.restore()}});
  if(fe>=0){winners.forEach((k,i)=>{const ex=extent(k),y=rowY(k.code),cx=(ex.x1-TILEW/2),f=cl((fe-.25)/.55),drop=-130*(1-ez(f))+(f>=1?-6*Math.abs(Math.sin((fe-.8)*4))*Math.exp(-(fe-.8)*1.2):0);
@@ -93,7 +97,7 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
  if(D.source&&fin)t(D.source,W/2,1856,20,"rgba(255,255,255,.6)",{a:"center"})};
 window.EVENTS=()=>{const ev=[],K=3.4/STEP,n=D.steps.length;
  D.steps.forEach((st,si)=>{D.clubs.forEach((k,pi)=>{const cnt=st.counts[k.code]||0;if(!cnt)return;const chunk=Math.max(1,Math.ceil(cnt/(D.cap||999))),incs=[];for(let r=cnt;r>0;r-=chunk)incs.push(Math.min(chunk,r));const nI=incs.length,stag=eatStag(Math.max(1,nI));let run=TOT[si][k.code];
-   incs.forEach((inc,j)=>{run+=inc;ev.push({t:T0+si*STEP+(EAT0+j*stag+FLIGHT)/K,p:pi,j,n:nI,total:run,inc})})})});
- return{events:ev,start:T0+n*STEP,dur:T0+n*STEP+OUT,winners:D.clubs.filter(k=>TOT[n][k.code]===Math.max(...D.clubs.map(q=>TOT[n][q.code]))).map(k=>D.clubs.indexOf(k))}};
+   incs.forEach((inc,j)=>{run+=inc;ev.push({t:STARTS[si]+(EAT0+j*stag+FLIGHT)/K,p:pi,j,n:nI,total:run,inc})})})});
+ return{events:ev,start:STARTS[n],dur:STARTS[n]+OUT,winners:D.clubs.filter(k=>TOT[n][k.code]===Math.max(...D.clubs.map(q=>TOT[n][q.code]))).map(k=>D.clubs.indexOf(k))}};
 window.ready=true;
 </script></body></html>

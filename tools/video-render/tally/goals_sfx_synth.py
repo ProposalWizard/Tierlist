@@ -37,5 +37,5 @@ b,a=butter(2,[400/(sr/2),3500/(sr/2)],"band"); cr=lfilter(b,a,nz)*np.minimum(1,t
 add(t0+.3,cr,.10)
 pk=np.abs(sfx).max();print("sfx peak",pk)
 mix=bg[:N] if len(bg)>=N else np.pad(bg,((0,N-len(bg)),(0,0)))
-mix=mix[:N]*0.85+np.stack([sfx,sfx],1)*1.6
+mix=mix[:N]*0.85+np.stack([sfx,sfx],1)*2.0
 mix=np.clip(mix,-1,1);wavfile.write(S+"goals_mix.wav",sr,(mix*32767).astype(np.int16));print("ok",sr,len(mix)/sr)
