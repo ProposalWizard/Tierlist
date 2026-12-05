@@ -366,13 +366,10 @@ def frame(k, F, out_times, winner, t_end):
     if GLASS:
         im = camera(im, T, age, winner)
         if winner is not None and T >= T_WIN:                    # letterbox bars slide in
-            bh = int(250 * expo((T - T_WIN) / 0.7)); d = ImageDraw.Draw(im)
+            bh = int(250 * expo((T - T_WIN) / 0.5)); d = ImageDraw.Draw(im)
             d.rectangle([0, 0, W, bh], fill=(5, 8, 6, 255)); d.rectangle([0, H - bh, W, H], fill=(5, 8, 6, 255))
+        if T >= T_POP: end_card(im, T - T_POP)
         grade(im, T)
-    if GLASS and T >= T_POP:                                     # the Discord card rises in, no bounce
-        u = expo((T - T_POP) / 0.5); pop = V23.discord_card().copy()
-        if u < 1: pop.putalpha(pop.getchannel("A").point(lambda q: int(q * min(1.0, u * 1.6))))
-        im.alpha_composite(pop, (int(W / 2 - pop.width / 2), int(1010 - pop.height / 2 + 70 * (1 - u))))
     elif T >= T_POP:
         u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
         pop = V23.discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
@@ -392,30 +389,61 @@ def camera(im, T, age, winner):
     x0 = max(0, min(W - cw, cx - cw / 2)); y0 = max(0, min(H - ch, cy - ch / 2))
     return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BICUBIC)
 
+BLURPLE, YEL, NAVY = (88, 101, 242), (255, 226, 0), (24, 27, 74)
+def end_card(im, a):
+    """the Discord ending as a motion-graphics build (Harry 5 Dec: "the last 4 seconds is too slow ... more of a motion graphics")"""
+    d = ImageDraw.Draw(im)
+    lead = H * expo(a / 0.42); y_y = H - lead; y_b = H - H * expo((a - 0.06) / 0.42)   # a yellow edge leads the panel up
+    d.rectangle([0, y_y, W, H], fill=YEL + (255,)); d.rectangle([0, max(0, y_b), W, H], fill=BLURPLE + (255,))
+    if a < 0.3: return
+    lab = tracked("KNOWITBALL DISCORD", INTER("Bold", 32), YEL + (255,), 11)
+    V = wipe(lab, expo((a - 0.3) / 0.3))
+    if V: im.alpha_composite(V, (int(W / 2 - lab.width / 2), 390))
+    y = 455   # all inside the Reels safe area (top 14%, bottom 35% clear)
+    for k2, line in enumerate(("DISCUSS", "THE GAME", "WITH US")):          # each line rises out of its own mask
+        L = tracked(line, ANT(150), (255, 255, 255, 255), 4)
+        t0 = 0.38 + 0.09 * k2
+        if a >= t0: rise_mask(im, L, W / 2 - L.width / 2, y, (a - t0) / 0.35)
+        y += L.height + 20
+    y += 36
+    btn = tracked("+ JOIN THE CLOSED BETA", INTER("ExtraBold", 46), NAVY + (255,), 5); bw, bhh = btn.width + 90, btn.height + 54
+    if a >= 0.75:                                                           # the yellow bar draws across, then its words wipe on
+        u = inout((a - 0.75) / 0.3); d.rectangle([W / 2 - bw / 2, y, W / 2 - bw / 2 + bw * u, y + bhh], fill=YEL + (255,))
+        if a >= 0.9:
+            V = wipe(btn, expo((a - 0.9) / 0.3))
+            if V: im.alpha_composite(V, (int(W / 2 - btn.width / 2), int(y + (bhh - btn.height) / 2)))
+    y += bhh + 44
+    if a >= 1.05:
+        u = expo((a - 1.05) / 0.35); lb = tracked("LINK IN BIO", INTER("Bold", 48), (255, 255, 255, 255), 12)
+        lb2 = lb.copy(); lb2.putalpha(lb2.getchannel("A").point(lambda v: int(v * u)))
+        ax = W / 2 - (lb.width + 60) / 2; im.alpha_composite(lb2, (int(ax), int(y + 14 * (1 - u))))
+        x2 = ax + lb.width + 26; ya = y + 4 + 14 * (1 - u)
+        d.polygon([(x2, ya + 22), (x2 + 17, ya), (x2 + 34, ya + 22)], fill=YEL + (int(255 * u),)); d.rectangle([x2 + 12, ya + 20, x2 + 22, ya + 42], fill=YEL + (int(255 * u),))
+
 def winner_show(im, T, P, winner):
     """film-title reveal: the world defocuses, a slow dolly onto the winner, type set like a title card"""
-    a = T - T_WIN; u0 = expo(a / 0.9)
+    a = T - T_WIN; u0 = expo(a / 0.6)
     blur = im.filter(ImageFilter.GaussianBlur(14 * u0))
     blur = Image.blend(blur, Image.new("RGBA", (W, H), (6, 14, 9, 255)), 0.5 * u0); im = blur
-    x0, y0 = P[winner]; m = expo(a / 1.6); x = x0 + (CX - x0) * m; y = y0 + (840 - y0) * m
-    sc = 1 + 1.55 * m + 0.05 * max(0.0, a - 1.6)                 # the dolly keeps creeping in, slowly
+    x0, y0 = P[winner]; m = expo(a / 1.1); x = x0 + (CX - x0) * m; y = y0 + (840 - y0) * m
+    sc = 1 + 1.55 * m + 0.05 * max(0.0, a - 1.1)                 # the dolly keeps creeping in, slowly
     b = head_img(real_img(winner), sc); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
     kick = tracked("THE LAST ONE STANDING", INTER("SemiBold", 28), CREAM + (230,), 9)
-    if a >= 0.7:
-        V = wipe(kick, expo((a - 0.7) / 0.5))
+    if a >= 0.4:
+        V = wipe(kick, expo((a - 0.4) / 0.35))
         if V: im.alpha_composite(V, (int(W / 2 - kick.width / 2), 1068))
-    if a >= 0.9:                                                   # gold hairlines draw out from the centre
-        d = ImageDraw.Draw(im); hl = 300 * inout((a - 0.9) / 0.6)
+    if a >= 0.5:                                                   # gold hairlines draw out from the centre
+        d = ImageDraw.Draw(im); hl = 300 * inout((a - 0.5) / 0.4)
         d.rectangle([W / 2 - hl, 1118, W / 2 + hl, 1120], fill=GOLD + (255,))
     name = tracked(CLUBS[winner][0].upper(), ANT(170), GOLD + (255,), 6)
-    if a >= 1.0: rise_mask(im, name, W / 2 - name.width / 2, 1140, (a - 1.0) / 0.55)
+    if a >= 0.6: rise_mask(im, name, W / 2 - name.width / 2, 1140, (a - 0.6) / 0.4)
     sub = tracked(WINS.rstrip("!"), INTER("Bold", 34), CREAM + (255,), 10)
-    if a >= 1.45:
-        V = wipe(sub, expo((a - 1.45) / 0.5))
+    if a >= 0.85:
+        V = wipe(sub, expo((a - 0.85) / 0.35))
         if V: im.alpha_composite(V, (int(W / 2 - sub.width / 2), 1140 + name.height + 34))
     q = tracked("DID YOU GUESS IT?", INTER("SemiBold", 30), GOLD + (255,), 8)
-    if a >= 2.2:
-        u = expo((a - 2.2) / 0.5); qq = q.copy(); qq.putalpha(qq.getchannel("A").point(lambda v: int(v * u)))
+    if a >= 1.15:
+        u = expo((a - 1.15) / 0.35); qq = q.copy(); qq.putalpha(qq.getchannel("A").point(lambda v: int(v * u)))
         im.alpha_composite(qq, (int(W / 2 - q.width / 2), int(1140 + name.height + 110 + 16 * (1 - u))))
     return im
 
@@ -463,7 +491,7 @@ def mix(events, total, t_whistle):
         if t3 is not None:
             hb = t3 + 0.3
             while hb < t_whistle - 0.3: add("heartbeat", hb, 0.75); hb += 0.72
-        add("roar", t_whistle + 0.1, 0.7); add("drum", t_whistle + 1.0, 0.9)
+        add("roar", t_whistle + 0.1, 0.7); add("drum", t_whistle + 0.6, 0.9)
         out = out[int(START * sr):]
     out = np.tanh(out * 0.9)
     wav = WK + "/mix.f32"; out[: int((total - START) * sr)].tofile(wav)
@@ -479,7 +507,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 1
     F, E, order, win, t_end = run(seed)
-    T_WIN = t_end + 0.4; T_POP = T_WIN + (3.8 if SET == "ballondor" else 3.2); TOTAL = round(T_POP + 3.3, 2)
+    T_WIN = t_end + 0.4; T_POP = T_WIN + (2.5 if SET == "ballondor" else 3.2); TOTAL = round(T_POP + (2.9 if SET == "ballondor" else 3.3), 2)
     if "--probe" in a:
         print("seed", seed, "elimination ends", round(t_end, 1), "winner", CLUBS[win][0] if win is not None else None, "total", TOTAL); sys.exit()
     out_times = [(t, i) for t, k, i, g in E if k == "out"]
