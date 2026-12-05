@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task Walkthrough</title>
+<style>
+/* Tasks across the top, then one tab per screen, then Phone | Computer. All data in TASKS below: a new task is one more entry. */
+:root{--bg:#f3f5f2;--surface:#fff;--line:#d9dfd8;--ink:#16201a;--muted:#56635a;--accent:#1c6b45;--accent-ink:#fff;--soft:#dcefe3;--warn-bg:#fff4cf;--warn-line:#e3c24f;--warn-ink:#4a3a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1511;--surface:#17201a;--line:#2b372f;--ink:#e7eee9;--muted:#9bab9f;--accent:#58c28a;--accent-ink:#06130c;--soft:#1d3a2a;--warn-bg:#2b2508;--warn-line:#8c7418;--warn-ink:#f2dea0}}
+:root[data-theme="dark"]{--bg:#0f1511;--surface:#17201a;--line:#2b372f;--ink:#e7eee9;--muted:#9bab9f;--accent:#58c28a;--accent-ink:#06130c;--soft:#1d3a2a;--warn-bg:#2b2508;--warn-line:#8c7418;--warn-ink:#f2dea0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.15;margin:0 0 4px;font-weight:800;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 16px}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;min-width:0}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.task .chip{border-radius:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.card h2{font-size:1.2rem;margin:0 0 4px}
+.card p{margin:0 0 8px}
+.what{font-weight:600}
+.where{color:var(--muted);font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 12px}
+.seg button{border:0;background:var(--surface);padding:8px 18px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.shot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;min-width:0}
+.shot img{display:block;margin:0 auto;max-width:100%;height:auto;border-radius:6px;border:1px solid var(--line)}
+.shot.phone img{width:min(100%,390px)}
+.cap{font-size:13px;color:var(--muted);margin:8px 0 0}
+details{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 12px;font-weight:600}
+.list{margin:14px 0 0;padding:0;list-style:none}
+.list li{padding:8px 0;border-top:1px dashed var(--line)}
+.list b{display:block}
+.list span{color:var(--muted);font-size:14px}
+.sql{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Task walkthrough: what each change looks like</h1>
+  <p class="sub">One task at a time from the Everything Left list. Pick a screen, then Phone or Computer. Real pictures from the Harry branch build.</p>
+  <div class="row task" id="tasks" role="group" aria-label="Task"></div>
+  <div id="status"></div>
+  <div class="row" id="tabs" role="group" aria-label="Screen"></div>
+  <div class="card" id="view"></div>
+  <div class="card" style="margin-top:14px" id="extra"></div>
+</div>
+<script>
+var TASKS=[
+ {id:"a1",name:"A1 Beta lock page",date:"5 Dec 2026",state:"Built on the Harry branch. Not live yet.",
+  tabs:[
+   {id:"live",name:"Live",what:"No change. The big button says Play now.",where:"Home page, switch on Live",phone:"img/live-phone.jpg",pc:"img/live-pc.jpg"},
+   {id:"coming-soon",name:"Coming soon",what:"A locked player now sees the whole home page. The button says Coming soon: join the queue.",where:"The game's address, switch on Coming soon",phone:"img/soon-phone.jpg",pc:"img/soon-pc.jpg",before:"img/before-soon-phone.png"},
+   {id:"closed-beta",name:"Closed beta",what:"Same page. The button says Closed beta: get your code. The beta box title is fixed (it read All games on a phone).",where:"The game's address, switch on Closed beta, not let in yet",phone:"img/closed-phone.jpg",pc:"img/closed-pc.jpg",before:"img/before-closed-phone.png"},
+   {id:"open-beta",name:"Open beta",what:"The button says Open beta: play now. The beta box says Sign in and play, on phones too.",where:"Home page, switch on Open beta",phone:"img/open-phone.jpg",pc:"img/open-pc.jpg"},
+   {id:"launch-admin",name:"Launch admin",what:"Now inside the normal admin frame. Six numbers on top, the switch as four buttons, app links, then the queue.",where:"Admin, Studio, Launch",phone:"img/admin-phone.jpg",pc:"img/admin-pc.jpg",note:"The numbers, emails and the TestFlight link in this picture are samples, to show the layout. The real ones need an admin sign-in."}
+  ],
+  points:[
+   ["The lock page is the home page","Before, it was a bare card with one button."],
+   ["App links are set on the Launch page","Paste a link, the home shows Get the beta app. Empty shows Coming soon."],
+   ["Playing now = saves written in the last 15 minutes","The game saves as you play. There is no true live counter."],
+   ["Not checked yet","The numbers filling in and the links saving, with a real admin account on the live database."]
+  ],
+  waiting:["Run launch_numbers.sql in the Supabase SQL Editor (optional: shows the same numbers in Supabase).","Should the app link show to everyone in Closed beta, or only to players let in?","Say push to make it live."]}
+];
+var cur={task:TASKS[0],tab:TASKS[0].tabs[0],dev:"phone"};
+try{var d=localStorage.getItem("walk-dev");if(d==="pc"||d==="phone")cur.dev=d}catch(e){}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function chip(text,on,fn){var b=el("button","chip",text);b.type="button";b.setAttribute("aria-pressed",String(on));b.addEventListener("click",fn);return b}
+function draw(){
+  var T=document.getElementById("tasks");T.textContent="";
+  TASKS.forEach(function(t){T.appendChild(chip(t.name,t===cur.task,function(){cur.task=t;cur.tab=t.tabs[0];go()}))});
+  var S=document.getElementById("status");S.textContent="";S.appendChild(el("p","note",cur.task.date+" · "+cur.task.state));
+  var B=document.getElementById("tabs");B.textContent="";
+  cur.task.tabs.forEach(function(t){B.appendChild(chip(t.name,t===cur.tab,function(){cur.tab=t;go()}))});
+  var V=document.getElementById("view");V.textContent="";var t=cur.tab;
+  V.appendChild(el("h2",null,t.name));V.appendChild(el("p","what",t.what));V.appendChild(el("p","where","Where: "+t.where));
+  var seg=el("div","seg");
+  [["phone","Phone"],["pc","Computer"]].forEach(function(m){var b=el("button",null,m[1]);b.type="button";b.setAttribute("aria-pressed",String(cur.dev===m[0]));
+    b.addEventListener("click",function(){cur.dev=m[0];try{localStorage.setItem("walk-dev",m[0])}catch(e){}draw()});seg.appendChild(b)});
+  V.appendChild(seg);
+  if(t.note)V.appendChild(el("p","note",t.note));
+  var sh=el("div","shot "+cur.dev),im=el("img");im.src=t[cur.dev];im.alt=t.name+" on a "+(cur.dev==="pc"?"computer":"phone");im.loading="lazy";sh.appendChild(im);
+  sh.appendChild(el("p","cap",cur.dev==="pc"?"Computer, 1440 wide, whole page":"Phone, 390 wide, whole page"));V.appendChild(sh);
+  if(t.before){var dt=el("details");dt.appendChild(el("summary",null,"Before (phone)"));var bs=el("div","shot phone");var bi=el("img");bi.src=t.before;bi.alt="Before: "+t.name;bi.loading="lazy";bs.appendChild(bi);dt.appendChild(bs);V.appendChild(dt)}
+  var X=document.getElementById("extra");X.textContent="";X.appendChild(el("h2",null,"The short version"));
+  var ul=el("ul","list");cur.task.points.forEach(function(p){var li=el("li");li.appendChild(el("b",null,p[0]));li.appendChild(el("span",null,p[1]));ul.appendChild(li)});X.appendChild(ul);
+  var h=el("h2",null,"Waiting on you");h.style.marginTop="16px";X.appendChild(h);
+  var wl=el("ul","list");cur.task.waiting.forEach(function(w){var li=el("li");li.appendChild(el("span",null,w));wl.appendChild(li)});X.appendChild(wl);
+}
+function go(){var h=cur.task.id+"-"+cur.tab.id;if(location.hash.slice(1)!==h){try{location.hash=h}catch(e){}}draw()}
+function fromHash(){var h=location.hash.slice(1);TASKS.forEach(function(t){t.tabs.forEach(function(b){if(h===t.id+"-"+b.id){cur.task=t;cur.tab=b}})});draw()}
+window.addEventListener("hashchange",fromHash);fromHash();
+</script>
+</body>
+</html>

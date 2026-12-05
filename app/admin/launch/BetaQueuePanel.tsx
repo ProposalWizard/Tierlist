@@ -57,14 +57,14 @@ export default function BetaQueuePanel() {
         {msg && <p className={`mt-3 rounded-lg px-3 py-2 text-sm font-bold ${msg.ok ? "bg-emerald-500/15 text-emerald-200" : "bg-red-500/15 text-red-200"}`}>{msg.text}</p>}
         <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           {[["In the queue", s?.queued], ["Let in", s?.invited], ["Founding Players", s?.founding], ["Want news", s?.optIn]].map(([k, v]) => (
-            <div key={String(k)} className="rounded-xl bg-black/30 p-3"><dt className="text-xs font-bold">{k}</dt><dd className="text-xl font-black">{v ?? "…"}</dd></div>
+            <div key={String(k)} className="rounded-xl border border-gray-400/50 p-3"><dt className="text-xs font-bold">{k}</dt><dd className="text-xl font-black">{v ?? "…"}</dd></div>
           ))}
         </dl>
         {s?.emailList != null && <p className="mt-2 text-xs font-semibold">Email list (older sign-ups, no account yet): {s.emailList}. They keep their early place when they sign in with the same email.</p>}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <label className="text-sm font-bold" htmlFor="wave-size">Wave size</label>
-          <input id="wave-size" type="number" min={1} max={500} value={size} onChange={(e) => setSize(Number(e.target.value))} className="w-20 rounded-lg bg-black/40 px-3 py-2 text-sm text-white" />
+          <input id="wave-size" type="number" min={1} max={500} value={size} onChange={(e) => setSize(Number(e.target.value))} className="w-20 rounded-lg border border-gray-400/60 bg-transparent px-3 py-2 text-sm" />
           <button disabled={busy || !s?.ready || !s?.queued} onClick={open} className="rounded-lg bg-amber-400 px-4 py-2 text-sm font-black text-black disabled:opacity-50">
             {busy ? "Opening…" : `Open next wave (${Math.max(1, Math.floor(size) || 25)})`}
           </button>
@@ -80,7 +80,7 @@ export default function BetaQueuePanel() {
         <h3 className="mt-5 text-sm font-black">Waves opened</h3>
         {!s ? null : s.waves.length === 0 ? <p className="mt-1 text-sm">None yet.</p> : (
           <ul className="mt-1 space-y-1 text-xs font-semibold">
-            {s.waves.map((w) => <li key={w.wave} className="rounded-lg bg-black/30 px-3 py-2">Wave {w.wave} · {w.invited} of {w.size} let in · {new Date(w.opened_at).toLocaleString()}</li>)}
+            {s.waves.map((w) => <li key={w.wave} className="rounded-lg border border-gray-400/50 px-3 py-2">Wave {w.wave} · {w.invited} of {w.size} let in · {new Date(w.opened_at).toLocaleString()}</li>)}
           </ul>
         )}
       </section>
