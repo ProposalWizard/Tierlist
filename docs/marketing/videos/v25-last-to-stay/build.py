@@ -52,7 +52,51 @@ GAP = math.radians(36); OMEGA = 0.85                    # gap size, spin (rad/s)
 GRAV = 1500.0; FLOOR = 1880
 T_INTRO = 1.6
 
+# real badges / faces (RUL-KIB-011, Harry 5 Dec 2026): from our own Supabase storage, cached under .recordings, never in the repo
+IMGDIR = REPO + ("/.recordings/v26/faces" if SET == "ballondor" else "/.recordings/v25/badges")
+FACE_ID = {"DEMBÉLÉ": 231443, "YAMAL": 277643, "VITINHA": 255253, "SALAH": 209331, "RAPHINHA": 233419, "HAKIMI": 235212, "MBAPPÉ": 231747,
+           "PALMER": 257534, "PEDRI": 251854, "KANE": 202126, "KVARA": 247635, "DOUÉ": 271421, "VINI JR": 238794, "BELLINGHAM": 252371,
+           "HAALAND": 239085, "RICE": 234378, "OLISE": 247827, "WIRTZ": 256630, "GYÖKERES": 241651, "LAUTARO": 231478}
+
+def real_img(i):
+    code = CLUBS[i][1]
+    f = IMGDIR + (f"/{FACE_ID.get(code)}.png" if SET == "ballondor" else f"/{code}.png")
+    return Image.open(f).convert("RGBA") if os.path.exists(f) else None
+
 def ball_img(i, scale=1.0):
+    src = real_img(i)
+    if src is None: return kit_ball(i, scale)
+    name, code, c1, c2, pat = CLUBS[i]; c1, c2 = hexc(c1), hexc(c2)
+    D = 2 * BR * scale; k = 3; big = int(D * k)
+    if SET != "ballondor":                                   # badge on a white disc with a kit-colour rim
+        im = Image.new("RGBA", (big + 24, big + 24), (0, 0, 0, 0)); d = ImageDraw.Draw(im); o = 12
+        d.ellipse([o, o, o + big, o + big], fill=c1 + (255,))
+        rim = big * 0.09; d.ellipse([o + rim, o + rim, o + big - rim, o + big - rim], fill=(255, 255, 255, 255))
+        bb = src.getbbox() or (0, 0, src.width, src.height); src = src.crop(bb)
+        fit = big * 0.64; sc = fit / max(src.width, src.height); src = src.resize((max(1, int(src.width * sc)), max(1, int(src.height * sc))), Image.LANCZOS)
+        im.alpha_composite(src, (int(o + (big - src.width) / 2), int(o + (big - src.height) / 2)))
+        d.ellipse([o, o, o + big, o + big], outline=(255, 255, 255, 255), width=int(3 * k * scale) + 2)
+        out = im.resize((int(D) + 8, int(D) + 8), Image.LANCZOS); return out
+    # player: kit-colour ring, face cropped to a circle, surname on a band under the face
+    lab = code; f = ANT(int(24 * scale * k)); tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    tw = tmp.textlength(lab, font=f)
+    bw = max(big * 0.9, tw + 16 * k * scale); Wc = int(max(big, bw) + 24); Hc = big + 24
+    im = Image.new("RGBA", (Wc, Hc), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ox = (Wc - big) / 2; oy = 12
+    kit = kit_ball(i, scale * 3, plain=True)                 # the kit pattern as the ring
+    kit = kit.resize((big, big), Image.LANCZOS); im.alpha_composite(kit, (int(ox), oy))
+    rim = big * 0.08; fd = int(big - 2 * rim)
+    face = Image.new("RGBA", (fd, fd), (232, 236, 240, 255))
+    fs = src.resize((fd, fd), Image.LANCZOS); face.alpha_composite(fs)
+    m = Image.new("L", (fd, fd), 0); ImageDraw.Draw(m).ellipse([0, 0, fd - 1, fd - 1], fill=255)
+    im.paste(face, (int(ox + rim), int(oy + rim)), m)
+    d.ellipse([ox + rim, oy + rim, ox + rim + fd, oy + rim + fd], outline=DARK + (255,), width=int(1.5 * k * scale) + 1)
+    d.ellipse([ox, oy, ox + big, oy + big], outline=(255, 255, 255, 255), width=int(3 * k * scale) + 2)
+    bh = f.size * 1.15; by = oy + big * 0.70
+    d.rounded_rectangle([(Wc - bw) / 2, by, (Wc + bw) / 2, by + bh], radius=bh / 2, fill=DARK + (235,), outline=c1 + (255,), width=int(2 * k * scale) + 1)
+    d.text(((Wc - tw) / 2, by + bh / 2 - f.size * 0.6), lab, font=f, fill=(255, 255, 255, 255))
+    return im.resize((max(1, int(Wc / k)), max(1, int(Hc / k))), Image.LANCZOS)
+
+def kit_ball(i, scale=1.0, plain=False):
     name, code, c1, c2, pat = CLUBS[i]; c1, c2 = hexc(c1), hexc(c2); s = int(2 * BR * scale) + 8
     big = s * 3; im = Image.new("RGBA", (big, big), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     m = Image.new("L", (big, big), 0); ImageDraw.Draw(m).ellipse([12, 12, big - 12, big - 12], fill=255)
@@ -67,6 +111,7 @@ def ball_img(i, scale=1.0):
         fd.rectangle([0, 0, big * 0.2, big], fill=c2); fd.rectangle([big * 0.8, 0, big, big], fill=c2)
     im.paste(fill, (0, 0), m)
     d.ellipse([12, 12, big - 12, big - 12], outline=(255, 255, 255, 255), width=int(9 * scale) + 3)
+    if plain: return im
     lum = 0.3 * c1[0] + 0.59 * c1[1] + 0.11 * c1[2]
     txt = c2 if (lum > 200 and pat == "plain") else (255, 255, 255)
     fs = int(78 * scale * 3 / 2.2); f = ANT(fs); tw = d.textlength(code, font=f)
@@ -191,9 +236,15 @@ def header(im, left, out_name, out_age):
     num = str(left); fn = ANT(110); fl = ANT(50); wn = d.textlength(num, font=fn); wl = d.textlength(f" {NOUN[0]} LEFT", font=fl)
     x = (W - wn - wl) / 2; d.text((x, 420), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
     d.text((x + wn, 470), f" {NOUN[0]} LEFT" if left != 1 else f" {NOUN[1]} LEFT", font=fl, fill=CREAM, stroke_width=3, stroke_fill=DARK)
-    if out_name and out_age < 1.6:
-        s = "OUT: " + out_name.upper(); f = ANT(38); w = d.textlength(s, font=f)
-        d.text(((W - w) / 2, 565), s, font=f, fill=(255, 120, 110), stroke_width=3, stroke_fill=DARK)
+
+def out_pill(im, out_name, out_age):
+    # its own dark pill in the clear band between the ring (net bottom 1480) and the pile, drawn over everything,
+    # so the ring, the goal or a ball can never cover it (Harry, 5 Dec 2026: "the red text is a bit blocked")
+    if not out_name or out_age >= 1.6: return
+    d = ImageDraw.Draw(im); s = "OUT: " + out_name.upper(); f = ANT(46); w = d.textlength(s, font=f)
+    a = min(1.0, out_age / 0.12, (1.6 - out_age) / 0.2); A = int(255 * a)
+    d.rounded_rectangle([(W - w) / 2 - 30, 1498, (W + w) / 2 + 30, 1568], radius=35, fill=DARK + (int(240 * a),), outline=CREAM + (A,), width=4)
+    d.text(((W - w) / 2, 1507), s, font=f, fill=(255, 110, 100, A))
 
 def frame(k, F, out_times, winner, t_end):
     t, P, st, gap_ang = F[min(k, len(F) - 1)] if k < len(F) else (F[-1][0] + (k - len(F) + 1) / FPS, F[-1][1], F[-1][2], F[-1][3])
@@ -207,6 +258,8 @@ def frame(k, F, out_times, winner, t_end):
         if winner is not None and i == winner and T >= T_WIN: continue
         b = BALLS[i]
         im.alpha_composite(b, (int(P[i, 0] - b.width / 2), int(P[i, 1] - b.height / 2)))
+    if winner is None or T < T_WIN:
+        out_pill(im, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
     if winner is not None and T >= T_WIN:
         u = V23.ease((T - T_WIN) / 0.6); x0, y0 = P[winner]
         x = x0 + (CX - x0) * u; y = y0 + (CY - y0) * u; sc = 1 + 1.6 * u

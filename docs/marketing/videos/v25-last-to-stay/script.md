@@ -38,3 +38,9 @@ Rebuild: `python3 build.py` (Premier League) or `python3 build.py --set ballondo
 
 ## Real badges and faces (Harry, 5 Dec 2026)
 "can we use real badges and player faces please - facebook doesn't care". From this version on, v25 uses the real club badges and v26 the real player faces (see RUL-KIB-011).
+
+## Update 5 Dec 2026 (Harry: red text blocked; real badges and faces, RUL-KIB-011)
+- The "OUT: NAME" line is now its own dark pill (red text, cream outline) in the clear band under the ring, above the pile, drawn over everything. The ring, the goal and the balls can't cover it.
+- v25: each ball is the real club badge, from the club_logos table (our own Supabase storage), on a white disc with a kit-colour rim. All 20 clubs have a badge.
+- v26: each ball is the player's real face, from our self-hosted player-portraits/{sofifa_id}.png (sofifa_players, 2027 rows), in a kit-colour ring with the surname on a band. All 20 players have a face. Nothing is hot-linked from SoFIFA.
+- The images are cached in .recordings/ and kept out of the repo. Physics, seeds, sounds and sizes are unchanged, so the winners are unchanged.
