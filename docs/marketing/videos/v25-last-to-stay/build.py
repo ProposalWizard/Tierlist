@@ -5,7 +5,7 @@
 #   python3 build.py --still T [T ...]      (single frames to .recordings/v25)
 import os, sys, math, random, subprocess, shutil, json
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 D = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(D + "/../../../..")
 sys.path.insert(0, D)
 import look as V23                                     # same pitch, palette, fonts, Discord card as v23
@@ -51,6 +51,9 @@ CX, CY, R, LINE, BR = 540, 1010, 400, 10, 50          # ring centre, radius, lin
 GAP = math.radians(36); OMEGA = 0.85                    # gap size, spin (rad/s)
 GRAV = 1500.0; FLOOR = 1880
 T_INTRO = 1.6
+if SET == "ballondor":   # Harry 5 Dec: "just their heads, no name or circle ... the faces are too small" -> bigger heads, bigger ring
+    CY, R, BR = 1050, 450, 62
+PILL_Y = 1568 if SET == "ballondor" else 1498
 
 # real badges / faces (RUL-KIB-011, Harry 5 Dec 2026): from our own Supabase storage, cached under .recordings, never in the repo
 IMGDIR = REPO + ("/.recordings/v26/faces" if SET == "ballondor" else "/.recordings/v25/badges")
@@ -77,24 +80,22 @@ def ball_img(i, scale=1.0):
         im.alpha_composite(src, (int(o + (big - src.width) / 2), int(o + (big - src.height) / 2)))
         d.ellipse([o, o, o + big, o + big], outline=(255, 255, 255, 255), width=int(3 * k * scale) + 2)
         out = im.resize((int(D) + 8, int(D) + 8), Image.LANCZOS); return out
-    # player: kit-colour ring, face cropped to a circle, surname on a band under the face
-    lab = code; f = ANT(int(24 * scale * k)); tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
-    tw = tmp.textlength(lab, font=f)
-    bw = max(big * 0.9, tw + 16 * k * scale); Wc = int(max(big, bw) + 24); Hc = big + 24
-    im = Image.new("RGBA", (Wc, Hc), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ox = (Wc - big) / 2; oy = 12
-    kit = kit_ball(i, scale * 3, plain=True)                 # the kit pattern as the ring
-    kit = kit.resize((big, big), Image.LANCZOS); im.alpha_composite(kit, (int(ox), oy))
-    rim = big * 0.08; fd = int(big - 2 * rim)
-    face = Image.new("RGBA", (fd, fd), (232, 236, 240, 255))
-    fs = src.resize((fd, fd), Image.LANCZOS); face.alpha_composite(fs)
-    m = Image.new("L", (fd, fd), 0); ImageDraw.Draw(m).ellipse([0, 0, fd - 1, fd - 1], fill=255)
-    im.paste(face, (int(ox + rim), int(oy + rim)), m)
-    d.ellipse([ox + rim, oy + rim, ox + rim + fd, oy + rim + fd], outline=DARK + (255,), width=int(1.5 * k * scale) + 1)
-    d.ellipse([ox, oy, ox + big, oy + big], outline=(255, 255, 255, 255), width=int(3 * k * scale) + 2)
-    bh = f.size * 1.15; by = oy + big * 0.70
-    d.rounded_rectangle([(Wc - bw) / 2, by, (Wc + bw) / 2, by + bh], radius=bh / 2, fill=DARK + (235,), outline=c1 + (255,), width=int(2 * k * scale) + 1)
-    d.text(((Wc - tw) / 2, by + bh / 2 - f.size * 0.6), lab, font=f, fill=(255, 255, 255, 255))
-    return im.resize((max(1, int(Wc / k)), max(1, int(Hc / k))), Image.LANCZOS)
+    # player: just the head (Harry 5 Dec 2026): the portrait cut under the chin, no ring, no name, a soft shadow so it reads on the grass
+    return head_img(src, scale)
+
+def head_img(src, scale=1.0):
+    a = np.array(src.getchannel("A")) > 40
+    w = [(np.ptp(r.nonzero()[0]) if r.any() else 0) for r in a]
+    neck = 82 + int(np.argmin(w[82:112])); cut = min(src.height - 1, neck + 13)
+    m = np.array(src.getchannel("A")).astype(float)
+    for y in range(cut - 8, src.height): m[y] *= max(0, (cut - y) / 8)      # soft fade under the chin
+    h = src.copy(); h.putalpha(Image.fromarray(m.astype("uint8"))); h = h.crop(h.getbbox())
+    tall = 2 * BR * 1.22 * scale; k = tall / h.height
+    h = h.resize((max(1, int(h.width * k)), max(1, int(tall))), Image.LANCZOS)
+    pad = 10; out = Image.new("RGBA", (h.width + 2 * pad, h.height + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new("RGBA", h.size, (0, 0, 0, 0)); sh.putalpha(h.getchannel("A").point(lambda v: int(v * 0.55)))
+    out.alpha_composite(sh, (pad + 2, pad + 5)); out = out.filter(ImageFilter.GaussianBlur(4))
+    out.alpha_composite(h, (pad, pad)); return out
 
 def kit_ball(i, scale=1.0, plain=False):
     name, code, c1, c2, pat = CLUBS[i]; c1, c2 = hexc(c1), hexc(c2); s = int(2 * BR * scale) + 8
@@ -214,7 +215,7 @@ def draw_ring(im, gap_ang):
     d.arc([CX - R - LINE / 2, CY - R - LINE / 2, CX + R + LINE / 2, CY + R + LINE / 2], a0, a1, fill=(250, 250, 245), width=LINE)
     d.ellipse([CX - 9, CY - 9, CX + 9, CY + 9], fill=(250, 250, 245))          # the centre spot
     # the goal: two posts at the gap edges and a net box behind it
-    ends = [gap_ang - GAP / 2, gap_ang + GAP / 2]; depth = 70
+    ends = [gap_ang - GAP / 2, gap_ang + GAP / 2]; depth = 56 if SET == "ballondor" else 70
     pts_in = [(CX + R * math.cos(a), CY + R * math.sin(a)) for a in ends]
     pts_out = [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in ends]
     net = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
@@ -243,8 +244,8 @@ def out_pill(im, out_name, out_age):
     if not out_name or out_age >= 1.6: return
     d = ImageDraw.Draw(im); s = "OUT: " + out_name.upper(); f = ANT(46); w = d.textlength(s, font=f)
     a = min(1.0, out_age / 0.12, (1.6 - out_age) / 0.2); A = int(255 * a)
-    d.rounded_rectangle([(W - w) / 2 - 30, 1498, (W + w) / 2 + 30, 1568], radius=35, fill=DARK + (int(240 * a),), outline=CREAM + (A,), width=4)
-    d.text(((W - w) / 2, 1507), s, font=f, fill=(255, 110, 100, A))
+    d.rounded_rectangle([(W - w) / 2 - 30, PILL_Y, (W + w) / 2 + 30, PILL_Y + 70], radius=35, fill=DARK + (int(240 * a),), outline=CREAM + (A,), width=4)
+    d.text(((W - w) / 2, PILL_Y + 9), s, font=f, fill=(255, 110, 100, A))
 
 def frame(k, F, out_times, winner, t_end):
     t, P, st, gap_ang = F[min(k, len(F) - 1)] if k < len(F) else (F[-1][0] + (k - len(F) + 1) / FPS, F[-1][1], F[-1][2], F[-1][3])
@@ -262,7 +263,7 @@ def frame(k, F, out_times, winner, t_end):
         out_pill(im, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
     if winner is not None and T >= T_WIN:
         u = V23.ease((T - T_WIN) / 0.6); x0, y0 = P[winner]
-        x = x0 + (CX - x0) * u; y = y0 + (CY - y0) * u; sc = 1 + 1.6 * u
+        x = x0 + (CX - x0) * u; y = y0 + (CY - y0) * u; sc = 1 + (0.9 if SET == "ballondor" else 1.6) * u
         b = ball_img(winner, sc); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
         if T >= T_WIN + 0.5:
             v = V23.ease((T - T_WIN - 0.5) / 0.4); d = ImageDraw.Draw(im)
