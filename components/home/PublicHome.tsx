@@ -7,7 +7,9 @@ import LoadingIntro from "./LoadingIntro";
 import InstallButton from "./InstallButton";
 import BetaSignup from "./BetaSignup";
 import AdminPlayButton from "./AdminPlayButton";
-import { NO_APP_LINKS, heroButton, modeLocksGame, storeWords, type AppLinks, type LaunchMode } from "@/lib/beta/launchMode";
+import BetaQueue from "./BetaQueue";
+import { DEFAULT_NEXT_WAVE, NO_APP_LINKS, heroButton, modeLocksGame, placesLine, storeWords, type AppLinks, type LaunchMode } from "@/lib/beta/launchMode";
+import { DISCORD_INVITE } from "@/lib/discord";
 import "./home.css";
 
 /**
@@ -33,7 +35,7 @@ import "./home.css";
  * To make this the real home: app/page.tsx returns <PublicHome look="…" />
  * and exports HOME_METADATA (meta.ts).
  */
-export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINKS }: { look: HomeLook; v?: "1" | "2" | "3"; mode?: LaunchMode; links?: AppLinks }) {
+export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINKS, waveSize = DEFAULT_NEXT_WAVE }: { look: HomeLook; v?: "1" | "2" | "3"; mode?: LaunchMode; links?: AppLinks; waveSize?: number }) {
   // The launch switch (lib/beta/launchMode.ts, Harry 28 Nov 2026): in Coming
   // soon and Closed beta the big button goes to /beta, and the beta box shows
   // on phones too (home.css, .kh-beta-on). Live and Open beta: as before.
@@ -41,7 +43,11 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
   const locks = modeLocksGame(mode);
   // Open beta (Harry, 5 Dec 2026): the beta box is "very clear on the homepage
   // straight away", on phones too. An app link shows Get the game on phones.
-  const betaOn = locks || mode === "open_beta";
+  // Coming soon / Closed beta (Harry, 5 Dec 2026: "this needs to go into the
+  // first screen so they instantly can sign up, and make it clear how many
+  // spaces are in this batch"): the sign-up IS the hero, so no beta box below.
+  // Live: the beta is over, so no beta box at all.
+  const betaOn = mode === "open_beta";
   const appsOn = !!(links.appStore || links.steam);
   return (
     <div className={`kh kh-${look === "d" ? "c kh-d" : look}${look === "b" && v ? ` kh-bv-${v}` : ""}${look === "d" ? ` kh-dv-${v === "2" ? "2" : "1"}` : ""}${betaOn ? " kh-beta-on" : ""}${appsOn ? " kh-apps-on" : ""}`} data-home-look={look} data-launch-mode={mode}>
@@ -55,13 +61,20 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
         <section className="kh-hero" aria-labelledby="kh-hero-title">
           <div className="kh-hero-in">
             <div className="kh-hero-copy">
-              <p className="kh-kicker"><span className="kh-beta-tag">{hero.tag}</span><span>{hero.line}</span></p>
+              <p className="kh-kicker">{hero.tag && <span className="kh-beta-tag">{hero.tag}</span>}<span>{hero.line}</span></p>
               <h1 id="kh-hero-title" className="kh-title">Road to the <span className="kh-gold">Golden Ball</span></h1>
               <p className="kh-line">{MAIN_GAME.line}</p>
-              <Link href={hero.href} className="kh-play" prefetch={false} data-hero={hero.kind} data-long={hero.label.length > 12 ? "" : undefined}>
-                {hero.kind === "play" && <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>}
-                {hero.label}
-              </Link>
+              {locks ? (
+                <div className="kh-hero-join" data-hero="beta">
+                  <p className="kh-places" data-places={waveSize}><b>{placesLine(mode, waveSize)}</b><span>{mode === "coming_soon" ? "The first in the queue play first." : "Players get in by wave, in queue order."}</span></p>
+                  <BetaQueue source="home" gameHref={MAIN_GAME.href} />
+                </div>
+              ) : (
+                <Link href={hero.href} className="kh-play" prefetch={false} data-hero={hero.kind} data-long={hero.label.length > 12 ? "" : undefined}>
+                  {hero.kind === "play" && <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M7 4.5v15l13-7.5z" fill="currentColor" /></svg>}
+                  {hero.label}
+                </Link>
+              )}
               {hero.kind !== "play" && <AdminPlayButton href={MAIN_GAME.href} />}
             </div>
             <HeroMedia look={look === "d" ? "c" : look} />
@@ -89,26 +102,16 @@ export default function PublicHome({ look, v, mode = "live", links = NO_APP_LINK
             </div>
           </section>
 
-          {/* 3. Join the beta */}
-          <section className="kh-beta" aria-labelledby="kh-beta-title">
-            <h2 id="kh-beta-title" className="kh-h2">{mode === "open_beta" ? "Join the open beta" : mode === "coming_soon" ? "Join the queue" : locks ? "Get your beta code" : "Join the beta"}</h2>
-            {mode === "open_beta" ? (
-              <>
-                <p className="kh-sub">It&apos;s open to everyone and free. Sign in with Google and you&apos;re playing.</p>
-                <p style={{ margin: "0 0 12px" }}><Link href={MAIN_GAME.href} className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false} data-open-beta>Sign in and play →</Link></p>
-                <p className="kh-sub">Or leave your email for news:</p>
-              </>
-            ) : locks ? (
-              <>
-                <p className="kh-sub">{mode === "coming_soon" ? "Sign in with Google to get your place in the queue. The first in the queue play first." : "Sign in with Google to get your place in the queue. Players get in by wave."}</p>
-                <p style={{ margin: "0 0 12px" }}><Link href="/beta" className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false}>{mode === "coming_soon" ? "Join the queue →" : "Get your beta code →"}</Link></p>
-                <p className="kh-sub">Or just leave your email:</p>
-              </>
-            ) : (
-              <p className="kh-sub">The game is still being built. Leave your email and we&apos;ll tell you when there is news.</p>
-            )}
-            <BetaSignup />
-          </section>
+          {/* 3. Join the open beta (only in Open beta: Coming soon / Closed beta sign up in the hero; Live has no beta) */}
+          {betaOn && (
+            <section className="kh-beta" aria-labelledby="kh-beta-title">
+              <h2 id="kh-beta-title" className="kh-h2">Join the open beta</h2>
+              <p className="kh-sub">It&apos;s open to everyone and free. Sign in with Google and you&apos;re playing.</p>
+              <p style={{ margin: "0 0 12px" }}><Link href={MAIN_GAME.href} className="kh-beta-btn" style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }} prefetch={false} data-open-beta>Sign in and play →</Link></p>
+              <p className="kh-sub">Or leave your email for news:</p>
+              <BetaSignup />
+            </section>
+          )}
         </div>
 
         {/* 4. More games */}
@@ -157,6 +160,13 @@ export function HomeTabs({ active }: { active: "home" | "games" }) {
     <nav className="kh-tabs" aria-label="Home sections">
       <Link href="/" className={`kh-tab${active === "home" ? " kh-tab-on" : ""}`} aria-current={active === "home" ? "page" : undefined}>Home</Link>
       <Link href="/games" className={`kh-tab${active === "games" ? " kh-tab-on" : ""}`} aria-current={active === "games" ? "page" : undefined}>All games</Link>
+      {/* Harry, 5 Dec 2026: "the discord should be higher up, like where home / all games are: a very obvious button". */}
+      {DISCORD_INVITE && (
+        <a href={DISCORD_INVITE} className="kh-tab kh-tab-discord" target="_blank" rel="noopener noreferrer" data-home-discord>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden><path fill="currentColor" d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.3 1.3 13.2 1.6 17a17 17 0 0 0 5.2 2.6l1.100-1.800c-.6-.2-1.200-.5-1.700-.8l.4-.3a12.200 12.200 0 0 0 10.800 0l.4.3c-.5.3-1.100.6-1.700.8l1.100 1.800a17 17 0 0 0 5.200-2.600c.4-4.400-.7-8.300-3.100-11.700ZM8.700 14.600c-1 0-1.900-.9-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100Zm6.600 0c-1 0-1.900-.9-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100Z" /></svg>
+          Discord
+        </a>
+      )}
     </nav>
   );
 }

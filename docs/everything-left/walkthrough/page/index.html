@@ -56,19 +56,23 @@ summary{cursor:pointer;font-weight:700}
 var TASKS=[
  {id:"a1",name:"A1 Beta lock page",date:"5 Dec 2026",state:"Built on the Harry branch. Not live yet.",
   tabs:[
-   {id:"live",name:"Live",what:"No change. The big button says Play now.",where:"Home page, switch on Live",phone:"img/live-phone.jpg",pc:"img/live-pc.jpg"},
-   {id:"coming-soon",name:"Coming soon",what:"A locked player now sees the whole home page. The button says Coming soon: join the queue.",where:"The game's address, switch on Coming soon",phone:"img/soon-phone.jpg",pc:"img/soon-pc.jpg",before:"img/before-soon-phone.png"},
-   {id:"closed-beta",name:"Closed beta",what:"Same page. The button says Closed beta: get your code. The beta box title is fixed (it read All games on a phone).",where:"The game's address, switch on Closed beta, not let in yet",phone:"img/closed-phone.jpg",pc:"img/closed-pc.jpg",before:"img/before-closed-phone.png"},
+   {id:"live",name:"Live",what:"Live means the beta is over. The Beta chip and the Join the beta box are gone. A Discord button sits beside Home and All games.",where:"Home page, switch on Live",phone:"img/live-phone.jpg",pc:"img/live-pc.jpg"},
+   {id:"coming-soon",name:"Coming soon",what:"A locked player sees the home page. The sign-up is in the first screen, with how many places the first wave has.",where:"The game's address, switch on Coming soon",phone:"img/soon-phone.jpg",pc:"img/soon-pc.jpg",before:"img/before-soon-phone.png"},
+   {id:"closed-beta",name:"Closed beta",what:"Same page in Closed beta words: 25 places in the next wave, then Sign in with Google to join the queue.",where:"The game's address, switch on Closed beta, not let in yet",phone:"img/closed-phone.jpg",pc:"img/closed-pc.jpg",before:"img/before-closed-phone.png"},
    {id:"open-beta",name:"Open beta",what:"The button says Open beta: play now. The beta box says Sign in and play, on phones too.",where:"Home page, switch on Open beta",phone:"img/open-phone.jpg",pc:"img/open-pc.jpg"},
-   {id:"launch-admin",name:"Launch admin",what:"Now inside the normal admin frame. Six numbers on top, the switch as four buttons, app links, then the queue.",where:"Admin, Studio, Launch",phone:"img/admin-phone.jpg",pc:"img/admin-pc.jpg",note:"The numbers, emails and the TestFlight link in this picture are samples, to show the layout. The real ones need an admin sign-in."}
+   {id:"launch-admin",name:"Launch admin",what:"Inside the normal admin frame. Six numbers on top, the switch as four buttons, places in the next wave, app links, then the queue.",where:"Admin, Studio, Launch",phone:"img/admin-phone.jpg",pc:"img/admin-pc.jpg",note:"The numbers, emails and the TestFlight link in this picture are samples, to show the layout. Real numbers today (from Supabase): 2 playing now, 4 today, 10 this week, 0 in the queue, 1 on the email list."}
   ],
   points:[
    ["The lock page is the home page","Before, it was a bare card with one button."],
+   ["Sign-up is in the first screen","Coming soon and Closed beta show the places in the wave and the Google button straight away. Set the number on the Launch page."],
+   ["Discord button at the top","Beside Home and All games, in every position."],
+   ["Live has no beta box","If the site stays on Live, the email sign-up is gone. Use Coming soon or Open beta while the beta runs."],
    ["App links are set on the Launch page","Paste a link, the home shows Get the beta app. Empty shows Coming soon."],
    ["Playing now = saves written in the last 15 minutes","The game saves as you play. There is no true live counter."],
-   ["Not checked yet","The numbers filling in and the links saving, with a real admin account on the live database."]
+   ["The Supabase view is run","Table Editor, launch_numbers: one row with every number."],
+   ["Not checked yet","The Google sign-in from the home page, and the links and places saving, with real accounts on the live site."]
   ],
-  waiting:["Run launch_numbers.sql in the Supabase SQL Editor (optional: shows the same numbers in Supabase).","Should the app link show to everyone in Closed beta, or only to players let in?","Say push to make it live."]}
+  waiting:["The live site is on Live now. After a push its email box goes: which position should it be on?","Should the app link show to everyone in Closed beta, or only to players let in?","Say push to make it live."]}
 ];
 var cur={task:TASKS[0],tab:TASKS[0].tabs[0],dev:"phone"};
 try{var d=localStorage.getItem("walk-dev");if(d==="pc"||d==="phone")cur.dev=d}catch(e){}

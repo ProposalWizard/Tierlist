@@ -1635,6 +1635,7 @@ export const ADMIN_GUIDES = {
       { group: "The switch", items: [
         ["Live / Coming soon / Closed beta / Open beta", "Tap one to move the whole site to it. It asks first. The green one marked \"On\" is the position now."],
         ["What each position does", "Opens the full list of what the home page and the game do in each position."],
+        ["Places in the next wave + Save", "The number the home page shows in Coming soon and Closed beta (\"25 places in the next wave\"). It only changes the words; the wave you open still uses Wave size below."],
       ] },
       { group: "App links", items: [
         ["iPhone app / Steam", "Paste the link (it must start with https://). In the beta that is the TestFlight link or a Steam playtest link; after launch, the store page. Empty = the home says \"Coming soon\"."],
@@ -1667,7 +1668,8 @@ export const ADMIN_GUIDES = {
       "Letting people in (a wave or a code) also sends each of them an email (needs RESEND_API_KEY in Vercel; without it no email goes and the green line says so), a Discord DM and the Beta role if they linked Discord, and for a wave one post in #announcements.",
     ],
     inGame: [
-      "Home page's big button: Live says Play now. Coming soon says Coming soon: join the queue; Closed beta says Closed beta: get your code (both go to /beta). Open beta says Open beta: play now, and the beta box says Sign in and play. The beta box shows on phones in all three.",
+      "Home page's first screen: Live says Play now (no Beta chip, no beta box). Coming soon and Closed beta show the chip, how many places the wave has, and the Sign in with Google to join the queue button right there. Open beta says Open beta: play now, and a beta box says Sign in and play.",
+      "A Discord button sits beside Home and All games on the home page, in every position.",
       "Road to the Golden Ball: Coming soon locks it for everyone but admins and testers. Closed beta lets in only players let in by a wave or a code. A locked player sees the home page itself, in that position's words (Harry, 5 Dec 2026).",
       "Get the game on the home page: each store with a link is a button (Get the beta app in the three beta positions, Get it here in Live); without a link it says Coming soon.",
       "/beta: signed out, \"Sign in with Google to join the queue\" (the email box is underneath as a fallback). Signed in: \"You're number N\", your invite link, \"Have a beta code?\", and once let in \"You're in! Play now\".",

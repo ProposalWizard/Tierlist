@@ -4,6 +4,7 @@
  * GET  → { mode, dbMode, envMode, migrationMissing, links, players }
  * POST { mode }  → { ok, mode }   (live | coming_soon | closed_beta | open_beta)
  * POST { links: { appStore?, steam? } } → { ok, links }   (https only; "" clears one)
+ * POST { waveSize } → { ok, waveSize }   (places in the next wave, 1 to 500; the home shows it)
  *
  * `players` (Harry, 5 Dec 2026: "super simple to track how many people are
  * currently playing"): how many cloud saves (star_careers rows) were written
@@ -21,7 +22,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isAdmin } from "@/lib/admin";
-import { APP_LINK_KEYS, NO_APP_LINKS, cleanLink, parseMode, resolveMode, type AppLinkId, type AppLinks } from "@/lib/beta/launchMode";
+import { APP_LINK_KEYS, DEFAULT_NEXT_WAVE, NO_APP_LINKS, WAVE_SIZE_KEY, cleanLink, cleanWaveSize, parseMode, resolveMode, type AppLinkId, type AppLinks } from "@/lib/beta/launchMode";
 import { forgetLaunchMode, LAUNCH_MODE_TAG } from "@/lib/beta/launchModeServer";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +55,11 @@ async function readLinks(svc: Svc): Promise<AppLinks> {
   return links;
 }
 
+async function readWaveSize(svc: Svc): Promise<number> {
+  const { data } = await svc.from("site_settings").select("value").eq("key", WAVE_SIZE_KEY).maybeSingle();
+  return data ? cleanWaveSize((data as { value: string }).value) : DEFAULT_NEXT_WAVE;
+}
+
 export interface PlayerCounts { now: number | null; day: number | null; week: number | null; saves: number | null }
 
 /** Counts of cloud saves by when they were last written. null = couldn't count. */
@@ -74,14 +80,14 @@ async function playerCounts(svc: Svc): Promise<PlayerCounts> {
 export async function GET() {
   if (!(await adminId())) return NextResponse.json({ error: "Admins only" }, { status: 403 });
   const envMode = parseMode(process.env.NEXT_PUBLIC_LAUNCH_MODE);
-  const none = { links: NO_APP_LINKS, players: { now: null, day: null, week: null, saves: null } as PlayerCounts };
+  const none = { links: NO_APP_LINKS, waveSize: DEFAULT_NEXT_WAVE, players: { now: null, day: null, week: null, saves: null } as PlayerCounts };
   try {
     const svc = createServiceClient();
     const players = await playerCounts(svc);
     const { data, error } = await svc.from("site_settings").select("value, updated_at").eq("key", "launch_mode").maybeSingle();
     if (error) return NextResponse.json({ mode: resolveMode(null, envMode), dbMode: null, envMode, migrationMissing: isMissing(error), updatedAt: null, ...none, players });
     const dbMode = parseMode(data?.value);
-    return NextResponse.json({ mode: resolveMode(dbMode, envMode), dbMode, envMode, migrationMissing: false, updatedAt: data?.updated_at ?? null, links: await readLinks(svc), players });
+    return NextResponse.json({ mode: resolveMode(dbMode, envMode), dbMode, envMode, migrationMissing: false, updatedAt: data?.updated_at ?? null, links: await readLinks(svc), waveSize: await readWaveSize(svc), players });
   } catch {
     return NextResponse.json({ mode: resolveMode(null, envMode), dbMode: null, envMode, migrationMissing: true, updatedAt: null, ...none });
   }
@@ -90,7 +96,17 @@ export async function GET() {
 export async function POST(request: Request) {
   const uid = await adminId();
   if (!uid) return NextResponse.json({ error: "Admins only" }, { status: 403 });
-  const body = (await request.json().catch(() => ({}))) as { mode?: unknown; links?: unknown };
+  const body = (await request.json().catch(() => ({}))) as { mode?: unknown; links?: unknown; waveSize?: unknown };
+
+  if (body.waveSize !== undefined) {
+    const n = Math.floor(Number(body.waveSize));
+    if (!Number.isFinite(n) || n < 1 || n > 500) return NextResponse.json({ error: "Type a number from 1 to 500." }, { status: 400 });
+    const { error } = await createServiceClient().from("site_settings").upsert({ key: WAVE_SIZE_KEY, value: String(n), updated_at: new Date().toISOString(), updated_by: uid }, { onConflict: "key" });
+    if (error) return NextResponse.json({ error: isMissing(error) ? NOT_READY : error.message }, { status: isMissing(error) ? 503 : 500 });
+    forgetLaunchMode();
+    try { revalidateTag(LAUNCH_MODE_TAG); revalidatePath("/"); } catch { /* clears itself within a minute */ }
+    return NextResponse.json({ ok: true, waveSize: n });
+  }
 
   // The app links: each one given is saved (https only) or, when empty, cleared.
   if (body.links && typeof body.links === "object") {

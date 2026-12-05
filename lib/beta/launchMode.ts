@@ -62,7 +62,8 @@ export function heroButton(mode: LaunchMode, gameHref: string): { label: string;
   if (mode === "coming_soon") return { label: "Coming soon: join the queue", href: "/beta", kind: "beta", tag: "Coming soon", line: "Not open yet. Join the queue to be first in." };
   if (mode === "closed_beta") return { label: "Closed beta: get your code", href: "/beta", kind: "beta", tag: "Closed beta", line: "Players get in by wave, in queue order." };
   if (mode === "open_beta") return { label: "Open beta: play now", href: gameHref, kind: "play", tag: "Open beta", line: "Free to play. Sign in and you're in." };
-  return { label: "Play now", href: gameHref, kind: "play", tag: "Beta", line: "Play it now in your browser" };
+  // Live = the beta is over (Harry, 5 Dec 2026: "this should go once beta is done"): no Beta chip, no beta box.
+  return { label: "Play now", href: gameHref, kind: "play", tag: "", line: "Play it now in your browser" };
 }
 
 /**
@@ -89,6 +90,23 @@ export function cleanLink(v: unknown): string | null {
   }
 }
 
+/**
+ * HOW MANY PLACES THE NEXT WAVE HAS (Harry, 5 Dec 2026: "make it clear how many
+ * spaces are in this batch"). One more site_settings row, set on Admin → Launch;
+ * the home's first screen shows it in Coming soon and Closed beta.
+ */
+export const WAVE_SIZE_KEY = "next_wave_size";
+export const DEFAULT_NEXT_WAVE = 25;
+export function cleanWaveSize(v: unknown): number {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n >= 1 ? Math.min(500, n) : DEFAULT_NEXT_WAVE;
+}
+/** "25 places in the first wave" / "25 places in the next wave". */
+export function placesLine(mode: LaunchMode, size: number): string {
+  const n = cleanWaveSize(size);
+  return `${n} ${n === 1 ? "place" : "places"} in the ${mode === "coming_soon" ? "first" : "next"} wave`;
+}
+
 /** The words under a store's name on the home. */
 export function storeWords(mode: LaunchMode, hasLink: boolean): string {
   if (!hasLink) return "Coming soon";
@@ -100,17 +118,17 @@ export const MODE_WORDS: Record<LaunchMode, { name: string; line: string; detail
   live: {
     name: "Live",
     line: "Today's site. Everyone plays.",
-    detail: ["Home page: the big button says Play now.", "Road to the Golden Ball: open to everyone.", "Other games: open."],
+    detail: ["Home page: the big button says Play now. No Beta chip and no beta box: the beta is over.", "Road to the Golden Ball: open to everyone.", "Other games: open."],
   },
   coming_soon: {
     name: "Coming soon",
     line: "The game is locked. People join the queue.",
-    detail: ["Home page: the big button says Coming soon: join the queue and goes to /beta. The beta sign-up shows on phones too.", "Road to the Golden Ball: locked for everyone except admins and testers. A locked player sees the home page in its Coming soon words.", "Other games: open."],
+    detail: ["Home page: the first screen says Coming soon, how many places the first wave has, and has the Sign in with Google to join the queue button on it.", "Road to the Golden Ball: locked for everyone except admins and testers. A locked player sees the home page in its Coming soon words.", "Other games: open."],
   },
   closed_beta: {
     name: "Closed beta",
     line: "Only beta players can play.",
-    detail: ["Home page: the big button says Closed beta: get your code and goes to /beta. The beta sign-up shows on phones too.", "Road to the Golden Ball: only players let in by a wave or a code, plus admins and testers. Everyone else sees the home page in its Closed beta words.", "Other games: open."],
+    detail: ["Home page: the first screen says Closed beta, how many places the next wave has, and has the Sign in with Google to join the queue button on it.", "Road to the Golden Ball: only players let in by a wave or a code, plus admins and testers. Everyone else sees the home page in its Closed beta words.", "Other games: open."],
   },
   open_beta: {
     name: "Open beta",

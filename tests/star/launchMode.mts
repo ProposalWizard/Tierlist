@@ -1,4 +1,4 @@
-import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, cleanLink, storeWords, LAUNCH_MODES, MODE_WORDS } from "../../lib/beta/launchMode";
+import { parseMode, resolveMode, canPlayGame, modeLocksGame, heroButton, cleanLink, storeWords, cleanWaveSize, placesLine, LAUNCH_MODES, MODE_WORDS } from "../../lib/beta/launchMode";
 
 /** The launch switch (Harry, 28 Nov 2026): parsing, where the mode comes from, who may play, the home button. */
 const problems: string[] = [];
@@ -34,7 +34,9 @@ check(heroButton("live", "/g").href === "/g" && heroButton("live", "/g").label =
 check(heroButton("open_beta", "/g").label === "Open beta: play now" && heroButton("open_beta", "/g").href === "/g" && heroButton("open_beta", "/g").kind === "play", "open beta hero plays");
 check(heroButton("coming_soon", "/g").label.startsWith("Coming soon") && heroButton("coming_soon", "/g").href === "/beta", "coming soon hero");
 check(heroButton("closed_beta", "/g").label.startsWith("Closed beta") && heroButton("closed_beta", "/g").href === "/beta", "closed beta hero");
-for (const m of LAUNCH_MODES) check(!!heroButton(m, "/g").tag && !!heroButton(m, "/g").line, `hero tag and line for ${m}`);
+for (const m of LAUNCH_MODES) check((m === "live" ? heroButton(m, "/g").tag === "" : !!heroButton(m, "/g").tag) && !!heroButton(m, "/g").line, `hero tag and line for ${m}`);
+check(cleanWaveSize("40") === 40 && cleanWaveSize(0) === 25 && cleanWaveSize("x") === 25 && cleanWaveSize(9999) === 500, "wave size: a whole number 1 to 500, else 25");
+check(placesLine("closed_beta", 25) === "25 places in the next wave" && placesLine("coming_soon", 1) === "1 place in the first wave", "places line");
 
 // The app links (Harry, 5 Dec 2026): https only, nothing else ever reaches the home.
 check(cleanLink(" https://testflight.apple.com/join/abc ") === "https://testflight.apple.com/join/abc", "a real link, trimmed");

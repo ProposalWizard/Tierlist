@@ -1,4 +1,4 @@
--- PENDING — CHANGES THE DATABASE — run in the Supabase SQL editor
+-- RUN on 5 Dec 2026 (Harry said yes; run from the session, checked with select * from launch_numbers)
 --
 -- THE LAUNCH NUMBERS, IN SUPABASE (Harry, 5 Dec 2026: "can we access that
 -- information easily on Supabase").

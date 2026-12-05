@@ -21,6 +21,6 @@ export const metadata: Metadata = {
 
 export default async function BetaLocked({ searchParams }: { searchParams?: { mode?: string } }) {
   const asked = parseMode(searchParams?.mode);
-  const { links } = await getSiteSettings();
-  return <PublicHome look="d" v="2" mode={asked && modeLocksGame(asked) ? asked : "closed_beta"} links={links} />;
+  const { links, waveSize } = await getSiteSettings();
+  return <PublicHome look="d" v="2" mode={asked && modeLocksGame(asked) ? asked : "closed_beta"} links={links} waveSize={waveSize} />;
 }

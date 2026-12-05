@@ -36,6 +36,12 @@
   font-size: 20px; font-weight: 900; letter-spacing: .02em; text-decoration: none; text-transform: uppercase;
   transition: transform .08s ease, filter .12s ease, box-shadow .12s ease;
 }
+/* Coming soon / Closed beta: the sign-up sits in the first screen (Harry, 5 Dec 2026). */
+.kh-hero-join { display: grid; gap: 12px; max-width: 460px; }
+.kh-places { display: grid; gap: 2px; margin: 0; padding: 10px 14px; border-radius: 12px; border: 2px solid currentColor; }
+.kh-places b { font-size: 20px; font-weight: 900; letter-spacing: -.01em; }
+.kh-places span { font-size: 14px; color: var(--muted); }
+.kh-hero-join .kh-beta-btn { min-height: 58px; font-size: 18px; }
 /* The longer launch words ("Closed beta: get your code") stay on one line on a phone. */
 .kh-play[data-long] { font-size: clamp(15px, 4.6vw, 20px); padding: 0 16px; text-align: center; white-space: nowrap; }
 .kh-play:hover { filter: brightness(1.07); }
@@ -399,6 +405,8 @@ body:has(.kh-d) { background: #0a6a34; }
 
 /* D: Home | All games tabs, and the All games tab itself (the games, no words). */
 .kh-tabs { display: flex; justify-content: center; gap: 6px; padding: 10px 16px 0; }
+.kh-tab.kh-tab-discord { gap: 7px; background: #5865f2; color: #fff; }
+.kh-tab.kh-tab-discord:hover { filter: brightness(1.08); }
 .kh-tab { min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 800; text-decoration: none; color: #12151a; background: transparent; }
 .kh-tab:hover { background: rgba(18,21,26,.07); }
 .kh-tab-on, .kh-tab-on:hover { background: #12151a; color: #fff !important; }

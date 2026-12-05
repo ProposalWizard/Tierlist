@@ -15,6 +15,6 @@ export const metadata: Metadata = HOME_METADATA;
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const { mode, links } = await getSiteSettings();
-  return <PublicHome look="d" v="2" mode={mode} links={links} />;
+  const { mode, links, waveSize } = await getSiteSettings();
+  return <PublicHome look="d" v="2" mode={mode} links={links} waveSize={waveSize} />;
 }

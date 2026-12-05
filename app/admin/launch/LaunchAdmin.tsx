@@ -16,7 +16,7 @@ import { LAUNCH_MODES, MODE_WORDS, NO_APP_LINKS, type AppLinkId, type AppLinks, 
 import BetaQueuePanel from "./BetaQueuePanel";
 
 interface Players { now: number | null; day: number | null; week: number | null; saves: number | null }
-interface State { mode: LaunchMode; dbMode: LaunchMode | null; envMode: LaunchMode | null; migrationMissing: boolean; updatedAt: string | null; links?: AppLinks; players?: Players }
+interface State { mode: LaunchMode; dbMode: LaunchMode | null; envMode: LaunchMode | null; migrationMissing: boolean; updatedAt: string | null; links?: AppLinks; players?: Players; waveSize?: number }
 interface Queue { ready: boolean; queued: number; invited: number; emailList: number | null }
 
 const LINK_ROWS: { id: AppLinkId; name: string; hint: string }[] = [
@@ -32,6 +32,7 @@ export default function LaunchAdmin() {
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<Record<AppLinkId, string>>({ appStore: "", steam: "" });
+  const [wave, setWave] = useState("25");
 
   const load = useCallback(async () => {
     try {
@@ -41,6 +42,7 @@ export default function LaunchAdmin() {
       setS(d);
       const l: AppLinks = d.links ?? NO_APP_LINKS;
       setDraft({ appStore: l.appStore ?? "", steam: l.steam ?? "" });
+      setWave(String(d.waveSize ?? 25));
     } catch (e) {
       setMsg({ text: e instanceof Error ? e.message : "Couldn't load", ok: false });
     }
@@ -130,6 +132,14 @@ export default function LaunchAdmin() {
               ))}
             </div>
           </details>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-bold">
+            <label htmlFor="next-wave">Places in the next wave</label>
+            <input id="next-wave" type="number" min={1} max={500} value={wave} onChange={(e) => setWave(e.target.value)} data-next-wave
+              className="w-24 rounded-lg border border-gray-400/60 bg-transparent px-3 py-2 text-sm" />
+            <button className="bc-btn" disabled={busy || locked || wave === String(s?.waveSize ?? 25)}
+              onClick={() => post({ waveSize: Number(wave) }, `Saved. The home page now says ${wave} places, within about a minute.`)}>Save</button>
+            <span className="font-semibold opacity-80">Shown on the home page in Coming soon and Closed beta.</span>
+          </div>
           <Note>Only Road to the Golden Ball is ever locked; the other games stay open. Admins and testers can always play.</Note>
         </Panel>
 
