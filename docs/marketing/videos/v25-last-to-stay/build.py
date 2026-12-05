@@ -258,11 +258,11 @@ def draw_ring(im, gap_ang, flash=0.0):
     d.line([pts_out[0]] + [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in np.linspace(ends[0], ends[1], 12)] + [pts_out[1]], fill=(255, 255, 255), width=7)
 
 def header(im, left, out_name, out_age):
-    d = ImageDraw.Draw(im)
+    d = ImageDraw.Draw(im); pop = 1 + (0.4 * max(0.0, 1 - out_age / 0.28) if GLASS else 0)
     V23.paste_c(im, H1, W / 2, 150); V23.paste_c(im, H2, W / 2, 262)
     s = "COMMENT YOUR PICK BEFORE THE END"; f = ANT(34); w = d.textlength(s, font=f); d.text(((W - w) / 2, 378), s, font=f, fill=(205, 220, 205))
-    num = str(left); fn = ANT(110); fl = ANT(50); wn = d.textlength(num, font=fn); wl = d.textlength(f" {NOUN[0]} LEFT", font=fl)
-    x = (W - wn - wl) / 2; d.text((x, 420), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
+    num = str(left); fn = ANT(int(110 * pop)); fl = ANT(50); wn = d.textlength(num, font=fn); wl = d.textlength(f" {NOUN[0]} LEFT", font=fl)
+    x = (W - wn - wl) / 2; d.text((x, 420 - 110 * (pop - 1) * 0.55), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
     d.text((x + wn, 470), f" {NOUN[0]} LEFT" if left != 1 else f" {NOUN[1]} LEFT", font=fl, fill=CREAM, stroke_width=3, stroke_fill=DARK)
 
 OUT_SHOW = 2.0 if SET == "ballondor" else 1.6
@@ -298,6 +298,10 @@ def frame(k, F, out_times, winner, t_end):
     for i in range(len(CLUBS)):
         if winner is not None and i == winner and T >= T_WIN: continue
         b = BALLS[i]
+        if GLASS and st[i] == 0 and k > 0 and (winner is None or T < T_WIN):
+            vx = (P[i, 0] - F[min(k, len(F) - 1) - 1][1][i, 0]) * FPS
+            ang = max(-20.0, min(20.0, -vx * 0.018))
+            if abs(ang) > 1: b = b.rotate(ang, resample=Image.BICUBIC, expand=True)
         if GLASS:
             ot = OUT_AT.get(i)
             if ot is not None and 0 <= t - ot < 0.35:           # the head pops as it goes through
@@ -306,7 +310,9 @@ def frame(k, F, out_times, winner, t_end):
     if GLASS: bursts(im, t)
     if winner is None or T < T_WIN:
         out_pill(im, CLUBS[last_out[-1][1]][0] if last_out else None, age, last_out[-1][1] if last_out else None)
-    if winner is not None and T >= T_WIN:
+    if GLASS and winner is not None and T >= T_WIN:
+        winner_show(im, T, P, winner)
+    elif winner is not None and T >= T_WIN:
         u = V23.ease((T - T_WIN) / 0.6); x0, y0 = P[winner]
         x = x0 + (CX - x0) * u; y = y0 + (CY - y0) * u; sc = 1 + (0.9 if SET == "ballondor" else 1.6) * u
         b = ball_img(winner, sc); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
@@ -318,16 +324,72 @@ def frame(k, F, out_times, winner, t_end):
             s = "DID YOU GUESS IT?"; f = ANT(60); w = d.textlength(s, font=f)
             d.rounded_rectangle([(W - w) / 2 - 36, 1500, (W + w) / 2 + 36, 1590], radius=44, fill=GOLD + (int(255 * v),))
             d.text(((W - w) / 2, 1508), s, font=f, fill=DARK + (int(255 * v),))
+    if GLASS: im = camera(im, T, age, winner)
     if T >= T_POP:
         u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
         pop = V23.discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
         im.alpha_composite(pc, (int(W / 2 - pc.width / 2), int(1010 - pc.height / 2)))
-    if GLASS and age < 0.18 and (winner is None or T < T_WIN):   # a short shake on every exit
+    if GLASS and age < 0.18 and (winner is None or T < T_WIN) and T < T_POP:   # a short shake on every exit
         k2 = int(t * 1000) % 7; dx = int(9 * (1 - age / 0.18) * (1 if k2 % 2 else -1)); dy = int(6 * (1 - age / 0.18) * (1 if k2 % 3 else -1))
         im = ImageChops.offset(im, dx, dy)
     return im.convert("RGB")
 
 OUT_AT, OUT_POS = {}, {}
+START = 1.45 if SET == "ballondor" else 0.0      # Harry 5 Dec: "start quicker" - the still first 1.45 s is cut (physics unchanged)
+
+def camera(im, T, age, winner):
+    # a slow push-in over the game, a punch on every exit, a stronger push on the winner (Harry: "have some motion")
+    z = 1 + 0.04 * min(1.0, max(0.0, (T - START) / max(1.0, T_WIN - START)))
+    if winner is None or T < T_WIN: z += 0.035 * max(0.0, 1 - age / 0.25)
+    else: z += 0.025 * V23.ease(min(1.0, (T - T_WIN) / 1.2))
+    if z <= 1.001: return im
+    cw, ch = W / z, H / z; cx = W / 2; cy = H / 2
+    x0 = max(0, min(W - cw, cx - cw / 2)); y0 = max(0, min(H - ch, cy - ch / 2))
+    return im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BICUBIC)
+
+_RAYS = None
+def rays_layer():
+    global _RAYS
+    if _RAYS is None:
+        S = 1400; L = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+        for k in range(16):
+            a = k * 360 / 16; d.pieslice([0, 0, S, S], a, a + 9, fill=GOLD + (95,))
+        m = Image.new("L", (S, S), 0); md = ImageDraw.Draw(m)
+        for r in range(S // 2, 0, -8): md.ellipse([S / 2 - r, S / 2 - r, S / 2 + r, S / 2 + r], fill=int(255 * (1 - r / (S / 2)) ** 0.7))
+        L.putalpha(Image.fromarray(np.minimum(np.array(L.getchannel("A")), np.array(m)))); _RAYS = L
+    return _RAYS
+
+CONF = [(random.Random(c).uniform(0, W), random.Random(c + 99).uniform(-900, -20), random.Random(c + 7).uniform(260, 520),
+         random.Random(c + 3).uniform(0, 6.28), random.Random(c + 5).uniform(3, 9), c % 4) for c in range(150)]
+def winner_show(im, T, P, winner):
+    a = T - T_WIN; d = ImageDraw.Draw(im)
+    dim = Image.new("RGBA", (W, H), (0, 0, 0, int(150 * min(1.0, a / 0.35)))); im.alpha_composite(dim)
+    if a > 0.15:                                                     # spinning gold rays + glow
+        v = min(1.0, (a - 0.15) / 0.4); R0 = rays_layer().rotate(a * 22, resample=Image.BICUBIC)
+        if v < 1: R0 = R0.copy(); R0.putalpha(R0.getchannel("A").point(lambda q: int(q * v)))
+        im.alpha_composite(R0, (int(CX - R0.width / 2), int(CY - R0.height / 2)))
+        g = Image.new("RGBA", (500, 500), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([90, 90, 410, 410], fill=GOLD + (int(150 * v),))
+        g = g.filter(ImageFilter.GaussianBlur(50)); im.alpha_composite(g, (int(CX - 250), int(CY - 250)))
+    u = min(1.0, a / 0.55); back = 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2      # ease-out-back: overshoots then settles
+    x0, y0 = P[winner]; x = x0 + (CX - x0) * min(1.0, u * 1.3); y = y0 + (CY - y0) * min(1.0, u * 1.3)
+    b = head_img(real_img(winner), 1 + 0.95 * back); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+    if a >= 0.5:                                                     # the name slams in
+        w2 = min(1.0, (a - 0.5) / 0.18); sc = 2.2 - 1.2 * w2
+        name = CLUBS[winner][0].upper(); f1 = ANT(int(96 * sc))
+        tw = d.textlength(name, font=f1); d.text(((W - tw) / 2, 1250 - f1.size * 0.62), name, font=f1, fill=GOLD + (int(255 * w2),), stroke_width=6, stroke_fill=DARK)
+        if a >= 0.75:
+            v = V23.ease(min(1.0, (a - 0.75) / 0.3)); f2 = ANT(48); tw = d.textlength(WINS, font=f2)
+            d.text(((W - tw) / 2, 1318 + (1 - v) * 30), WINS, font=f2, fill=CREAM + (int(255 * v),), stroke_width=4, stroke_fill=DARK)
+        if a >= 1.1:
+            v = V23.ease(min(1.0, (a - 1.1) / 0.3)); s2 = "DID YOU GUESS IT?"; f = ANT(60); w = d.textlength(s2, font=f)
+            d.rounded_rectangle([(W - w) / 2 - 36, 1420, (W + w) / 2 + 36, 1510], radius=44, fill=GOLD + (int(255 * v),))
+            d.text(((W - w) / 2, 1428), s2, font=f, fill=DARK + (int(255 * v),))
+    if a >= 0.45:                                                    # confetti from the top
+        c = a - 0.45; cols = [GOLD, (255, 255, 255), (255, 214, 90), (232, 60, 60)]
+        for x0c, y0c, sp, ph, sz, ci in CONF:
+            yy = y0c + sp * c; xx = x0c + 30 * math.sin(ph + c * 3)
+            if -20 < yy < H + 20:
+                w3 = sz * 2 * abs(math.cos(ph + c * 6)) + 2; d.rectangle([xx - w3 / 2, yy - sz / 2, xx + w3 / 2, yy + sz / 2], fill=cols[ci] + (235,))
 def bursts(im, t):
     d = ImageDraw.Draw(im)
     for i, ot in OUT_AT.items():
@@ -356,7 +418,7 @@ def pitch(a, f):
 
 def mix(events, total, t_whistle):
     sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
-    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("thump", "ooh") if GLASS else ())}
+    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("thump", "ooh", "ooh2", "crowd", "heartbeat", "roar", "cannon", "kickoff") if GLASS else ())}
     PITCH = [0.8 + 0.5 * ((i * 7) % 20) / 19 for i in range(len(CLUBS))]   # each club its own note
     per_frame = {}; used = []
     for t, kind, i, g in sorted(events):
@@ -369,11 +431,28 @@ def mix(events, total, t_whistle):
         else: a = S["net"] * 0.9
         s = int(t * sr); out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t, 3), kind, CLUBS[i][1]))
         if kind == "out" and GLASS:                           # a heavier thump and the crowd's "ooh" on every exit
-            for nm, g2, dl in (("thump", 0.8, 0.0), ("ooh", 0.45, 0.04)):
-                a = S[nm] * g2; s = int((t + dl) * sr); out[s:s + len(a)] += a[: len(out) - s]
+            nth = sum(1 for u2 in used if u2[1] == "out")
+            for nm, g2, dl, pf in (("thump", 0.8, 0.0, 1.0), ("ooh" if nth % 2 else "ooh2", 0.42, 0.04, 0.92 + 0.16 * ((nth * 5) % 7) / 6)):
+                a = pitch(S[nm], pf) * g2; s = int((t + dl) * sr); out[s:s + len(a)] += a[: len(out) - s]
     s = int(t_whistle * sr); a = S["whistle"] * 0.8; out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t_whistle, 3), "whistle", ""))
+    if GLASS:
+        outs = sorted(t for t, kd, _, _ in events if kd == "out"); n0 = len(CLUBS)
+        def add(nm, t0, g2):
+            a = S[nm] * g2; s = int(t0 * sr)
+            if s < len(out): out[s:s + len(a)] += a[: len(out) - s]
+        add("kickoff", T_INTRO - 0.02, 0.7)
+        bed = np.tile(S["crowd"], int(len(out) / len(S["crowd"])) + 2)[: len(out)]   # crowd bed, swelling as players go
+        tt = np.arange(len(out)) / sr; left = n0 - np.searchsorted(np.array(outs), tt)
+        gain = 0.07 + 0.16 * (1 - (left - 1) / (n0 - 1)); gain = np.where(tt > t_whistle, 0.05, gain) * np.minimum(1, tt / 0.6)
+        out += bed * gain.astype(np.float32)
+        t3 = outs[n0 - 4] if len(outs) >= n0 - 3 else None             # heartbeat once 3 are left
+        if t3 is not None:
+            hb = t3 + 0.3
+            while hb < t_whistle - 0.3: add("heartbeat", hb, 0.75); hb += 0.72
+        add("roar", t_whistle + 0.1, 0.8); add("cannon", t_whistle + 0.45, 0.7)
+        out = out[int(START * sr):]
     out = np.tanh(out * 0.9)
-    wav = WK + "/mix.f32"; out[: int(total * sr)].tofile(wav)
+    wav = WK + "/mix.f32"; out[: int((total - START) * sr)].tofile(wav)
     return wav, used
 
 # ------------------------------------------------------------------ main
@@ -386,7 +465,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 1
     F, E, order, win, t_end = run(seed)
-    T_WIN = t_end + 0.4; T_POP = T_WIN + 3.2; TOTAL = round(T_POP + 3.3, 2)
+    T_WIN = t_end + 0.4; T_POP = T_WIN + (3.8 if SET == "ballondor" else 3.2); TOTAL = round(T_POP + 3.3, 2)
     if "--probe" in a:
         print("seed", seed, "elimination ends", round(t_end, 1), "winner", CLUBS[win][0] if win is not None else None, "total", TOTAL); sys.exit()
     out_times = [(t, i) for t, k, i, g in E if k == "out"]
@@ -397,9 +476,9 @@ if __name__ == "__main__":
             frame(int(T * FPS), F, out_times, win, t_end).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         sys.exit()
     shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
-    n = int(TOTAL * FPS)
+    K0 = int(round(START * FPS)); n = int(TOTAL * FPS) - K0
     from multiprocessing import Pool
-    def save(k): frame(k, F, out_times, win, t_end).save(f"{FR}/f{k:05d}.jpg", quality=90)
+    def save(k): frame(k + K0, F, out_times, win, t_end).save(f"{FR}/f{k:05d}.jpg", quality=90)
     import multiprocessing as mp
     ctx = mp.get_context("fork")
     with ctx.Pool(6) as p: p.map(save, range(n), chunksize=20)
@@ -408,7 +487,7 @@ if __name__ == "__main__":
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg",
                     "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5",
                     "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-t", str(TOTAL), "-movflags", "+faststart", out], check=True)
+                    "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-t", str(round(TOTAL - START, 2)), "-movflags", "+faststart", out], check=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "6", "-i", out, "-frames:v", "1", OUTDIR + "/cover.jpg"], check=True)
     json.dump(dict(seed=seed, winner=CLUBS[win][0], order=[CLUBS[i][0] for i in order], elimination_end=round(t_end, 2), total=TOTAL,
                    effects={k: sum(1 for u in used if u[1] == k) for k in ("hoop", "clack", "out", "whistle")}), open(WK + "/run.json", "w"), indent=1)

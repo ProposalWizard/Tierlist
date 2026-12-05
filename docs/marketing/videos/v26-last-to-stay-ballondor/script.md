@@ -39,3 +39,9 @@ Same four ElevenLabs effects as v25 (`../v25-last-to-stay/sfx/`): hoop 495, clac
 - **Dalot (Man United) added as player 21:** the ragebait pick, NOT in the 2025 ranking. Face from our own player-portraits/234574.png.
 - **Fair seed again (21 players changes the physics):** seed 1, the first in order, ends at 34.5 s, inside 30–45 s. **Winner: Dalot.** Not chosen; it is what the physics gave. Other seeds for the record: 2 Yamal 61.7 s, 3 Mbappé 46.5 s, 4 Gyökeres 39.8 s, 8 Bellingham 29.5 s.
 - **Post copy for this version:** Caption: "20 of the best players in the world, plus Dalot. One goal, real physics. Comment your pick BEFORE the end 👇 Discord + closed beta: link in bio."
+
+## Update 5 Dec 2026, fourth pass (Harry: "start quicker, some motion, more interesting sounds, a better winner thing")
+- **Starts quicker:** the first 1.45 s (everything still) is cut, so the heads move 0.15 s in. The physics is the same run, so the result is unchanged: seed 1, Dalot.
+- **Motion:** a slow camera push-in across the game (4%), a zoom punch on every exit, the "N PLAYERS LEFT" number bounces when it drops, and heads tilt with their sideways speed (up to 20°).
+- **Sounds (ElevenLabs, real sounds only, RUL-KIB-010):** kick-off whistle; a stadium crowd bed that swells as players go; exits alternate "ooh" and a groan "aaah", each at a slightly different pitch; a heartbeat once three are left; on the win, a crowd roar and a confetti cannon. Files: sfx/{kickoff,crowd,ooh2,heartbeat,roar,cannon}.mp3.
+- **Winner:** everything else dims, gold rays spin behind him with a gold glow, his head springs to the centre (overshoots, then settles), the name slams in, then "WINS THE BALLON D'OR!", then "DID YOU GUESS IT?", with gold, white and red confetti falling. The celebration runs 3.8 s (was 3.2) before the Discord card.
