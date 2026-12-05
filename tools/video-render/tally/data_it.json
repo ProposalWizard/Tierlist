@@ -1,0 +1,133 @@
+{
+ "title": "MOST SERIE A CLUB TROPHIES",
+ "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/trophies",
+ "step": 3.4,
+ "intro": 1.0,
+ "outro": 6,
+ "source": "Trophy counts: Wikipedia honours tables.",
+ "clubs": [
+  {
+   "code": "JUV",
+   "name": "Juventus",
+   "color": "#2b2b2b",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/juventus.png"
+  },
+  {
+   "code": "MIL",
+   "name": "AC Milan",
+   "color": "#c8102e",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/milan.png"
+  },
+  {
+   "code": "INT",
+   "name": "Inter",
+   "color": "#1b4fa8",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/inter.png"
+  },
+  {
+   "code": "LAZ",
+   "name": "Lazio",
+   "color": "#7ec8f2",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/lazio.png"
+  },
+  {
+   "code": "ROM",
+   "name": "Roma",
+   "color": "#9b1b30",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/badges/roma.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "SERIE A\nTITLES",
+   "img": "serie_a",
+   "counts": {
+    "JUV": 36,
+    "MIL": 19,
+    "INT": 21,
+    "LAZ": 2,
+    "ROM": 3
+   }
+  },
+  {
+   "name": "COPPA\nITALIA",
+   "img": "coppa",
+   "counts": {
+    "JUV": 15,
+    "MIL": 5,
+    "INT": 10,
+    "LAZ": 7,
+    "ROM": 9
+   }
+  },
+  {
+   "name": "SUPERCOPPA\nITALIANA",
+   "img": "supercoppa",
+   "counts": {
+    "JUV": 9,
+    "MIL": 8,
+    "INT": 8,
+    "LAZ": 5,
+    "ROM": 2
+   }
+  },
+  {
+   "name": "CHAMPIONS\nLEAGUE",
+   "img": "cl",
+   "counts": {
+    "JUV": 2,
+    "MIL": 7,
+    "INT": 3
+   }
+  },
+  {
+   "name": "UEFA CUP /\nEUROPA LEAGUE",
+   "img": "uefa_cup",
+   "counts": {
+    "JUV": 3,
+    "INT": 3
+   }
+  },
+  {
+   "name": "CONFERENCE\nLEAGUE",
+   "img": "conf",
+   "counts": {
+    "ROM": 1
+   }
+  },
+  {
+   "name": "CUP WINNERS'\nCUP",
+   "img": "cwc2",
+   "counts": {
+    "JUV": 1,
+    "MIL": 2,
+    "LAZ": 1
+   }
+  },
+  {
+   "name": "UEFA\nSUPER CUP",
+   "img": "uefa_sc",
+   "counts": {
+    "JUV": 2,
+    "MIL": 5,
+    "LAZ": 1
+   }
+  },
+  {
+   "name": "CLUB WORLD CUP /\nINTERCONTINENTAL",
+   "img": "cwc",
+   "counts": {
+    "JUV": 2,
+    "MIL": 4,
+    "INT": 3
+   }
+  },
+  {
+   "name": "LATIN\nCUP",
+   "img": "latin",
+   "counts": {
+    "MIL": 2
+   }
+  }
+ ]
+}
