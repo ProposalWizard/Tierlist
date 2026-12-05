@@ -1,0 +1,343 @@
+{
+ "title": "MOST CAREER GOALS",
+ "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/trophies",
+ "step": 1.5,
+ "intro": 1.0,
+ "outro": 6,
+ "cap": 18,
+ "source": "Club goals (all competitions) and national-team goals: Wikipedia career statistics.",
+ "clubs": [
+  {
+   "code": "RON",
+   "name": "Ronaldo",
+   "color": "#e0302a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/players/ronaldo.png"
+  },
+  {
+   "code": "MES",
+   "name": "Messi",
+   "color": "#4aa3e8",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/players/messi.png"
+  },
+  {
+   "code": "LEW",
+   "name": "Lewandowski",
+   "color": "#2fb35a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/players/lewandowski.png"
+  },
+  {
+   "code": "SUA",
+   "name": "Suárez",
+   "color": "#8a56d6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/players/suarez.png"
+  },
+  {
+   "code": "ZLA",
+   "name": "Ibrahimović",
+   "color": "#e8b400",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/players/zlatan.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "1999–00",
+   "img": "ball",
+   "counts": {
+    "ZLA": 1
+   }
+  },
+  {
+   "name": "2000–01",
+   "img": "ball",
+   "counts": {
+    "ZLA": 14
+   }
+  },
+  {
+   "name": "2001–02",
+   "img": "ball",
+   "counts": {
+    "ZLA": 12
+   }
+  },
+  {
+   "name": "2002–03",
+   "img": "ball",
+   "counts": {
+    "RON": 5,
+    "ZLA": 21
+   }
+  },
+  {
+   "name": "2003–04",
+   "img": "ball",
+   "counts": {
+    "RON": 6,
+    "MES": 5,
+    "ZLA": 15
+   }
+  },
+  {
+   "name": "2004–05",
+   "img": "ball",
+   "counts": {
+    "RON": 9,
+    "MES": 7,
+    "LEW": 4,
+    "ZLA": 19
+   }
+  },
+  {
+   "name": "2005–06",
+   "img": "ball",
+   "counts": {
+    "RON": 12,
+    "MES": 8,
+    "LEW": 4,
+    "SUA": 12,
+    "ZLA": 10
+   }
+  },
+  {
+   "name": "2006–07",
+   "img": "ball",
+   "counts": {
+    "RON": 23,
+    "MES": 17,
+    "LEW": 25,
+    "SUA": 15,
+    "ZLA": 15
+   }
+  },
+  {
+   "name": "2007–08",
+   "img": "ball",
+   "counts": {
+    "RON": 42,
+    "MES": 16,
+    "LEW": 21,
+    "SUA": 22,
+    "ZLA": 22
+   }
+  },
+  {
+   "name": "2008–09",
+   "img": "ball",
+   "counts": {
+    "RON": 26,
+    "MES": 38,
+    "LEW": 20,
+    "SUA": 28,
+    "ZLA": 29
+   }
+  },
+  {
+   "name": "2009–10",
+   "img": "ball",
+   "counts": {
+    "RON": 33,
+    "MES": 47,
+    "LEW": 21,
+    "SUA": 49,
+    "ZLA": 21
+   }
+  },
+  {
+   "name": "2010–11",
+   "img": "ball",
+   "counts": {
+    "RON": 53,
+    "MES": 53,
+    "LEW": 9,
+    "SUA": 16,
+    "ZLA": 22
+   }
+  },
+  {
+   "name": "2011–12",
+   "img": "ball",
+   "counts": {
+    "RON": 60,
+    "MES": 73,
+    "LEW": 30,
+    "SUA": 17,
+    "ZLA": 35
+   }
+  },
+  {
+   "name": "2012–13",
+   "img": "ball",
+   "counts": {
+    "RON": 55,
+    "MES": 60,
+    "LEW": 36,
+    "SUA": 30,
+    "ZLA": 35
+   }
+  },
+  {
+   "name": "2013–14",
+   "img": "ball",
+   "counts": {
+    "RON": 51,
+    "MES": 41,
+    "LEW": 28,
+    "SUA": 31,
+    "ZLA": 41
+   }
+  },
+  {
+   "name": "2014–15",
+   "img": "ball",
+   "counts": {
+    "RON": 61,
+    "MES": 58,
+    "LEW": 25,
+    "SUA": 25,
+    "ZLA": 30
+   }
+  },
+  {
+   "name": "2015–16",
+   "img": "ball",
+   "counts": {
+    "RON": 51,
+    "MES": 41,
+    "LEW": 42,
+    "SUA": 59,
+    "ZLA": 50
+   }
+  },
+  {
+   "name": "2016–17",
+   "img": "ball",
+   "counts": {
+    "RON": 42,
+    "MES": 54,
+    "LEW": 43,
+    "SUA": 37,
+    "ZLA": 28
+   }
+  },
+  {
+   "name": "2017–18",
+   "img": "ball",
+   "counts": {
+    "RON": 44,
+    "MES": 45,
+    "LEW": 41,
+    "SUA": 31,
+    "ZLA": 1
+   }
+  },
+  {
+   "name": "2018–19",
+   "img": "ball",
+   "counts": {
+    "RON": 28,
+    "MES": 51,
+    "LEW": 40,
+    "SUA": 25,
+    "ZLA": 22
+   }
+  },
+  {
+   "name": "2019–20",
+   "img": "ball",
+   "counts": {
+    "RON": 37,
+    "MES": 31,
+    "LEW": 55,
+    "SUA": 21,
+    "ZLA": 42
+   }
+  },
+  {
+   "name": "2020–21",
+   "img": "ball",
+   "counts": {
+    "RON": 36,
+    "MES": 38,
+    "LEW": 48,
+    "SUA": 21,
+    "ZLA": 17
+   }
+  },
+  {
+   "name": "2021–22",
+   "img": "ball",
+   "counts": {
+    "RON": 24,
+    "MES": 11,
+    "LEW": 50,
+    "SUA": 13,
+    "ZLA": 8
+   }
+  },
+  {
+   "name": "2022–23",
+   "img": "ball",
+   "counts": {
+    "RON": 17,
+    "MES": 21,
+    "LEW": 33,
+    "SUA": 8,
+    "ZLA": 1
+   }
+  },
+  {
+   "name": "2023–24",
+   "img": "ball",
+   "counts": {
+    "RON": 50,
+    "MES": 11,
+    "LEW": 26,
+    "SUA": 29
+   }
+  },
+  {
+   "name": "2024–25",
+   "img": "ball",
+   "counts": {
+    "RON": 35,
+    "MES": 23,
+    "LEW": 42,
+    "SUA": 25
+   }
+  },
+  {
+   "name": "2025–26",
+   "img": "ball",
+   "counts": {
+    "RON": 30,
+    "MES": 43,
+    "LEW": 19,
+    "SUA": 17
+   }
+  },
+  {
+   "name": "2026–27",
+   "img": "ball",
+   "counts": {
+    "RON": 12,
+    "MES": 30,
+    "LEW": 11,
+    "SUA": 17
+   }
+  },
+  {
+   "name": "COUNTRY\nGOALS",
+   "img": "ball",
+   "counts": {
+    "RON": 146,
+    "MES": 126,
+    "LEW": 92,
+    "SUA": 69,
+    "ZLA": 62
+   }
+  }
+ ],
+ "barMax": 1000,
+ "barW": 470,
+ "tx": 950
+}
