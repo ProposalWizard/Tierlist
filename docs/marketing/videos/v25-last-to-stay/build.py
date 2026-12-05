@@ -567,6 +567,20 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     seed = int(a[a.index("--seed") + 1]) if "--seed" in a else 1
     F, E, order, win, t_end = run(seed)
+    if SET == "ballondor" and "--cast" in a:
+        # Harry 5 Dec: Yamal wins, Dalot and Mbappé in the top 5. Every head is the same size and weight, so which face
+        # sits on which head does not change the physics: keep this run, put the faces on the heads that finish there.
+        CAST = {"YAMAL": 1, "MBAPPÉ": 2, "DALOT": 4}
+        ball_at = {1: win, 2: order[-1], 3: order[-2], 4: order[-3], 5: order[-4]}
+        shows = list(range(len(CLUBS)))                        # ball i shows player shows[i]
+        orig = list(CLUBS)
+        for code, place in CAST.items():
+            p_i = [k for k, c in enumerate(orig) if c[1] == code][0]; b = ball_at[place]; q = shows.index(p_i)
+            shows[b], shows[q] = shows[q], shows[b]
+        CLUBS[:] = [orig[shows[k]] for k in range(len(CLUBS))]
+        _REAL.clear(); _HN.clear(); SMALL.clear()
+        BALLS[:] = [ball_img(k) for k in range(len(CLUBS))]; FADED[:] = [_fade(b) for b in BALLS]
+        print("cast:", {c[0]: pl for pl, c in ((1, CLUBS[win]), (2, CLUBS[order[-1]]), (3, CLUBS[order[-2]]), (4, CLUBS[order[-3]]), (5, CLUBS[order[-4]]))})
     T_WIN = t_end + 0.4; T_POP = T_WIN + (2.5 if SET == "ballondor" else 3.2); TOTAL = round(T_POP + (2.9 if SET == "ballondor" else 3.3), 2)
     if "--probe" in a:
         print("seed", seed, "elimination ends", round(t_end, 1), "winner", CLUBS[win][0] if win is not None else None, "total", TOTAL); sys.exit()

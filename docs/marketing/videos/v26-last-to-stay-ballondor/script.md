@@ -89,3 +89,8 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 - **Seed rule:** settings tried: 24–40/4, 24–40/6, 20–36/5, 22–38/5, 22–38/4.5, 21–37/5.5, 22–38/4 + 1.2, 23–39/3.5 + 1.6, 20–36/3.5 + 1.6, 19–35/3 + 1.8. Picked 20–36, grow 3.5, + 1.6. Criteria set before picking the seed: video 45–50 s and no wait over 6 s; first seed in order to meet both: **seed 3** (seed 1: 36.2 s; seed 2: 43.0 s).
 - **Exit gaps (s):** 0.4, 1.1, 0.3, 0.5, 0.2, 1.4, 0.5, 3.1, 0.4, 1.5, 2.4, 3.1, 1.7, 4.5, 3.0, 1.7, 3.7, 3.3, 4.7, 4.0. Longest wait 4.7 s.
 - **Winner: Haaland.** Length 47.3 s.
+
+## Update 5 Dec 2026, twelfth pass (Harry: "Yamal should win it instead of Dalot ... keep him top 4 or 5", "mbappe should be top 5 too")
+- **The result is now chosen, not random.** Same run as the eleventh pass (seed 3, same pacing, same exits at the same times). Every head is the same size and weight, so only the faces were moved onto the heads that finish in those places (`build.py --cast`).
+- **Finish:** 1 Yamal, 2 Mbappé (a Yamal v Mbappé final), 3 Palmer, 4 Dalot, 5 Vinícius Jr.
+- **Caption rule:** "real physics" is still true (the balls bounce for real). Do NOT say or imply the winner is random or "the physics picked him". Suggested: "20 of the best players in the world, plus Dalot. One goal. Who's the last to stay? Comment your pick 👇 Discord + closed beta: link in bio."
