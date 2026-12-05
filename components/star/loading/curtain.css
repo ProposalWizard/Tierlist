@@ -426,6 +426,17 @@
 .lc-im-cam { position: absolute; inset: 0; overflow: hidden; }
 /* the picture is square: as big as the longer side, centred (a phone sees the middle, the cup) */
 .lc-im-stage { --s: max(100vw, 100vh); position: absolute; width: var(--s); height: var(--s); left: calc(50% - var(--s) / 2); top: calc(50% - var(--s) / 2); }
+/* WIDE SCREENS (Mikey, 5 Dec 2026: "a lot of the trophy is cut out on computer on the top and bottom"). Wider than
+   tall, the square picture was as big as the WIDTH, so its top and bottom (the ball, the hand) were off the screen.
+   Now it is a little taller than the screen (the cup whole, only the sleeve under the title lost), and its two
+   sides melt into a soft copy of itself (a 1 KB picture stretched: no live blur). A phone held upright is unchanged. */
+.lc-im-back { display: none; }
+@media (min-aspect-ratio: 1/1) {
+  .lc-im-stage { --s: min(100vw, 118vh); top: -4vh; }
+  .lc-im-back { display: block; position: absolute; inset: -6%; background: #1a0d04 url(/star/loading/intro-icon-soft.webp) center / cover no-repeat; }
+  .lc-im-back::after { content: ""; position: absolute; inset: 0; background: rgba(12,5,0,.22); }
+  .lc-im-l.far { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20%, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 20%, #000 80%, transparent 100%); }
+}
 /* every depth scales about the same point inside the cup, the nearer the more: the cup always covers itself */
 .lc-im-l { position: absolute; inset: 0; transform-origin: 51% 32%; will-change: transform; }
 .lc-im-l > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -484,6 +495,11 @@
     linear-gradient(180deg, #fff3bf 0%, #ffd24a 38%, #f0a91c 66%, #b8730c 100%);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 10px rgba(50,20,0,.8)); }
+/* a short, wide screen (a phone held sideways): a smaller title, clear of "Tap to start" */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .lc-im-word { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .lc-im-word h1 { margin-top: 4px; font-size: clamp(26px, 9.5vh, 46px); }
+}
 .lc-im[data-ready] .lc-im-word { opacity: 1; animation: lc-im-punch 620ms cubic-bezier(.2,.9,.25,1) .95s backwards; }
 @keyframes lc-im-punch { 0% { opacity: 0; transform: scale(1.9); } 45% { opacity: 1; } 70% { transform: scale(.97); } 100% { opacity: 1; transform: none; } }
 .lc-im[data-ready] .lc-im-word h1 span { animation: lc-im-shine 4s ease-in-out 1.45s infinite; }

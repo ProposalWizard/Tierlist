@@ -86,6 +86,8 @@ function IconMotion({ style }: { style?: CSSProperties }) {
   return (
     <div className="lc-boot-v lc-im" data-v="boot-icon-motion" data-default={IDS[0] === "boot-icon-motion" ? "" : undefined} style={style} suppressHydrationWarning>
       <div className="lc-im-cam">
+        {/* wide screens only (curtain.css): a soft copy of the picture behind it, so its two sides are never bare */}
+        <div className="lc-im-back" />
         {/* three depths, pushed in at three speeds: the crowd (far), the light (mid), the cup in its hand (near) */}
         <div className="lc-im-stage">
           <div className="lc-im-l far">

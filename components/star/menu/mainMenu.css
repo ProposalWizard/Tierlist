@@ -19,6 +19,12 @@
 
 /* first: the app icon at the intro's last pose (BootScreen .lc-im-stage), the cup nearer than the crowd */
 .mm-icon { --s: max(100vw, 100vh); position: absolute; width: var(--s); height: var(--s); left: calc(50% - var(--s) / 2); top: calc(50% - var(--s) / 2); }
+/* wide screens: the same fit as the opening (loading/curtain.css .lc-im-stage, 5 Dec 2026): the cup whole, soft sides */
+@media (min-aspect-ratio: 1/1) {
+  .mm-icon { --s: min(100vw, 118vh); top: -4vh; }
+  .mm-bg:has(.mm-icon) { background: #1a0d04 url(/star/loading/intro-icon-soft.webp) center / cover no-repeat; }
+  .mm-icon-far { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20%, #000 80%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 20%, #000 80%, transparent 100%); }
+}
 .mm-icon .mm-plate { inset: 0; width: 100%; height: 100%; transform-origin: 51% 32%; }
 .mm-icon-far { transform: scale(1.07); animation: mm-drift 18s ease-in-out infinite alternate; }
 .mm-icon-near { transform: scale(1.13); animation: mm-drift-near 18s ease-in-out infinite alternate; }
