@@ -22,7 +22,7 @@ Final top 6:
 Leaders through time (the stamp sound): Blackpool 1956, Real Madrid 1958, Bayern 1980, Juventus 1993, Barcelona 2011 (Real Madrid level at 12 from 2022).
 
 ## Look
-v23's striped pitch green, cream italic title (second line gold), gold year. No badges: a disc in kit colours with a three-letter code. Bars in kit colours. Leader: gold border + crown. Under each bar: the club's last winner.
+v23's striped pitch green, cream italic title (second line gold), gold year. Real club badges (RUL-KIB-011, Harry 5 Dec), from the club_logos table, each inside a cream circle with a kit-colour ring at the old disc's size and place. Three clubs have no logo row and keep the kit-colour disc with a three-letter code: Dukla Prague, Ferencvaros, Marseille. Badges are downloaded to .recordings/v24/badges/, never the repo. Bars in kit colours. Leader: gold border + crown. Under each bar: the club's last winner.
 
 ## Beats (59.0 s, 1080×1920, 30 fps)
 | time | picture |

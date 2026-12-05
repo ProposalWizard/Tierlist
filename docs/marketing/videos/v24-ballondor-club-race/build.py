@@ -100,10 +100,22 @@ def crown(d, cx, y, s=1.0):
     d.polygon([(cx + a * s, y + b * s) for a, b in p], fill=GOLD, outline=DARK)
 
 _DISC = {}
+BADGES = WK + "/badges/"   # real badges from the club_logos table (RUL-KIB-011), downloaded here, not kept in the repo
+def badge_file(club):
+    import re
+    f = BADGES + re.sub(r"[^a-z0-9]", "", club.lower()) + ".png"
+    return f if os.path.exists(f) else None
 def disc(club):
     if club in _DISC: return _DISC[club]
     c1, c2, tx = KIT[club]; S = 116
     lay = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    bf = badge_file(club)
+    if bf:   # the badge inside a cream circle with a kit-colour ring
+        d.ellipse([2, 2, S - 3, S - 3], fill=c1 if c1 != (246, 244, 238) else c2); d.ellipse([8, 8, S - 9, S - 9], fill=CREAM)
+        bd = Image.open(bf).convert("RGBA"); bb = bd.getbbox(); bd = bd.crop(bb) if bb else bd
+        k = 80 / max(bd.size); bd = bd.resize((max(1, int(bd.width * k)), max(1, int(bd.height * k))), Image.LANCZOS)
+        lay.paste(bd, ((S - bd.width) // 2, (S - bd.height) // 2), bd)
+        _DISC[club] = lay; return lay
     d.ellipse([2, 2, S - 3, S - 3], fill=c2); d.ellipse([10, 10, S - 11, S - 11], fill=c1)
     f = ANT(38); code = CODE[club]; w = d.textlength(code, font=f)
     d.text(((S - w) / 2, S / 2 - 30), code, font=f, fill=tx)

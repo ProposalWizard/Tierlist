@@ -1387,7 +1387,7 @@
     "title": "v24 · Which club has won the most Ballon d'Ors?",
     "stage": "check",
     "owner": "Claude",
-    "updated": "2026-12-05T14:30:00Z",
+    "updated": "2026-12-05T17:00:00Z",
     "postOn": "2026-12-05",
     "line": "Knockout Archive's bar-chart race format in our look: every Ballon d'Or 1956-2025 by club, ends in a 12-12 dead heat, Barcelona v Real Madrid.",
     "script": "docs/marketing/videos/v24-ballondor-club-race/script.md",
@@ -1395,7 +1395,7 @@
     "video": "docs/marketing/videos/v24-ballondor-club-race/knowitball-v24-ballondor-club-race.mp4",
     "seconds": 59.0,
     "links": [],
-    "log": "2026-12-05 Harry: 'ours has been condensed too much ... addictive sound effects ... keep the sizing of key elements the same'. Built at the reference's sizes, no music, 4 ElevenLabs effects (clack per award rising in pitch, stamp on a new leader, gavel, card). Data from our ballondor.com set; 69 awards add up."
+    "log": "2026-12-05 Harry: 'ours has been condensed too much ... addictive sound effects ... keep the sizing of key elements the same'. Built at the reference's sizes, no music, 4 ElevenLabs effects (clack per award rising in pitch, stamp on a new leader, gavel, card). Data from our ballondor.com set; 69 awards add up. | 2026-12-05 Harry: real badges (RUL-KIB-011). Badges from club_logos replace the discs; Dukla Prague, Ferencvaros, Marseille have no logo and keep the disc. Timing and sounds unchanged."
   },
   {
     "id": "v25-last-to-stay",
