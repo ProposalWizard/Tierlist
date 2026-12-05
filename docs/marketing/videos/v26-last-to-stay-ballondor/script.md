@@ -31,3 +31,11 @@ Same four ElevenLabs effects as v25 (`../v25-last-to-stay/sfx/`): hoop 495, clac
 - Heads are bigger: 151 px tall (was a 100 px ball with a smaller face inside). To fit them, the ring is bigger (radius 450, was 400) and sits a little lower; the goal net is shorter so it never touches "N PLAYERS LEFT".
 - Bigger balls change the physics, so the fair seed rule ran again: seed 2 now takes 53.1 s, seed 3 never finishes, **seed 4** finishes at 32.3 s. New winner: **Gyökeres**. Seed 1–3 results are not used.
 - v25 (club badges) is unchanged.
+
+## Update 5 Dec 2026, third pass (Harry: glass ring, satisfying exits, a ragebait player, clearer OUT name)
+- **Glass ring:** the pitch outside the ring is blurred and darkened; inside stays sharp and a touch brighter. The ring is a thick see-through glass rim with a white edge, a shine at the top left and a soft shadow.
+- **Exits:** each head pops as it goes through the goal, the net flashes, a white and gold burst and a shock ring go off at the goal mouth, and the screen shakes for 0.18 s. Sound: two new ElevenLabs effects, `thump` (a ball thumping into a net) and `ooh` (a stadium crowd gasp), on top of the net sound (RUL-KIB-010: real sounds only).
+- **OUT name:** a red pill with a white edge, white text at 66 pt (was 46), the player's head inside it, solid from the first frame, on screen for 2.0 s (was 1.6).
+- **Dalot (Man United) added as player 21:** the ragebait pick, NOT in the 2025 ranking. Face from our own player-portraits/234574.png.
+- **Fair seed again (21 players changes the physics):** seed 1, the first in order, ends at 34.5 s, inside 30–45 s. **Winner: Dalot.** Not chosen; it is what the physics gave. Other seeds for the record: 2 Yamal 61.7 s, 3 Mbappé 46.5 s, 4 Gyökeres 39.8 s, 8 Bellingham 29.5 s.
+- **Post copy for this version:** Caption: "20 of the best players in the world, plus Dalot. One goal, real physics. Comment your pick BEFORE the end 👇 Discord + closed beta: link in bio."

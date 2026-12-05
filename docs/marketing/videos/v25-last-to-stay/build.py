@@ -5,7 +5,7 @@
 #   python3 build.py --still T [T ...]      (single frames to .recordings/v25)
 import os, sys, math, random, subprocess, shutil, json
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 D = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(D + "/../../../..")
 sys.path.insert(0, D)
 import look as V23                                     # same pitch, palette, fonts, Discord card as v23
@@ -29,13 +29,14 @@ CLUBS = [("Arsenal", "ARS", "#DB0007", "#FFFFFF", "sleeves"), ("Bournemouth", "B
 # each ball in the club kit listed there, surname on the ball. No photos or faces (RUL-KIB-003).
 KIT = {"PSG": ("#004170", "#DA291C", "centre"), "Barcelona": ("#A50044", "#004D98", "stripes"), "Real Madrid": ("#FFFFFF", "#00529F", "plain"),
        "Liverpool": ("#C8102E", "#C8102E", "plain"), "Chelsea": ("#034694", "#034694", "plain"), "Bayern": ("#DC052D", "#DC052D", "plain"),
-       "Man City": ("#6CABDD", "#6CABDD", "plain"), "Arsenal": ("#DB0007", "#FFFFFF", "sleeves"), "Inter": ("#010E80", "#111111", "stripes")}
+       "Man City": ("#6CABDD", "#6CABDD", "plain"), "Arsenal": ("#DB0007", "#FFFFFF", "sleeves"), "Inter": ("#010E80", "#111111", "stripes"),
+       "Man United": ("#DA291C", "#DA291C", "plain")}
 PLAYERS = [("Dembélé", "DEMBÉLÉ", "PSG"), ("Yamal", "YAMAL", "Barcelona"), ("Vitinha", "VITINHA", "PSG"), ("Salah", "SALAH", "Liverpool"),
            ("Raphinha", "RAPHINHA", "Barcelona"), ("Hakimi", "HAKIMI", "PSG"), ("Mbappé", "MBAPPÉ", "Real Madrid"), ("Palmer", "PALMER", "Chelsea"),
            ("Pedri", "PEDRI", "Barcelona"), ("Kane", "KANE", "Bayern"), ("Kvaratskhelia", "KVARA", "PSG"), ("Doué", "DOUÉ", "PSG"),
            ("Vinícius Jr", "VINI JR", "Real Madrid"), ("Bellingham", "BELLINGHAM", "Real Madrid"), ("Haaland", "HAALAND", "Man City"),
            ("Rice", "RICE", "Arsenal"), ("Olise", "OLISE", "Bayern"), ("Wirtz", "WIRTZ", "Liverpool"), ("Gyökeres", "GYÖKERES", "Arsenal"),
-           ("Lautaro", "LAUTARO", "Inter")]
+           ("Lautaro", "LAUTARO", "Inter"), ("Dalot", "DALOT", "Man United")]   # Dalot: Harry 5 Dec, "a ragebait player", NOT in the ranking
 SET = sys.argv[sys.argv.index("--set") + 1] if "--set" in sys.argv else "clubs"
 if SET == "ballondor":
     CLUBS = [(n, lab, *KIT[c]) for n, lab, c in PLAYERS]
@@ -59,7 +60,7 @@ PILL_Y = 1568 if SET == "ballondor" else 1498
 IMGDIR = REPO + ("/.recordings/v26/faces" if SET == "ballondor" else "/.recordings/v25/badges")
 FACE_ID = {"DEMBÉLÉ": 231443, "YAMAL": 277643, "VITINHA": 255253, "SALAH": 209331, "RAPHINHA": 233419, "HAKIMI": 235212, "MBAPPÉ": 231747,
            "PALMER": 257534, "PEDRI": 251854, "KANE": 202126, "KVARA": 247635, "DOUÉ": 271421, "VINI JR": 238794, "BELLINGHAM": 252371,
-           "HAALAND": 239085, "RICE": 234378, "OLISE": 247827, "WIRTZ": 256630, "GYÖKERES": 241651, "LAUTARO": 231478}
+           "HAALAND": 239085, "RICE": 234378, "OLISE": 247827, "WIRTZ": 256630, "GYÖKERES": 241651, "LAUTARO": 231478, "DALOT": 234574}
 
 def real_img(i):
     code = CLUBS[i][1]
@@ -209,10 +210,36 @@ BALLS = [ball_img(i) for i in range(len(CLUBS))]
 def _fade(b): b = b.copy(); b.putalpha(b.getchannel("A").point(lambda v: int(v * 0.55))); return b
 FADED = [_fade(b) for b in BALLS]
 
-def draw_ring(im, gap_ang):
+GLASS = SET == "ballondor"     # Harry 5 Dec: "blur out the pitch around it ... more like proper glass"
+def _glass_layers():
+    base = BG.convert("RGBA")
+    out = base.filter(ImageFilter.GaussianBlur(9)); out = Image.blend(out, Image.new("RGBA", out.size, (8, 22, 12, 255)), 0.30)
+    inner = Image.blend(base, Image.new("RGBA", base.size, (235, 250, 240, 255)), 0.06)
+    m = Image.new("L", base.size, 0); ImageDraw.Draw(m).ellipse([CX - R, CY - R, CX + R, CY + R], fill=255)
+    out.paste(inner, (0, 0), m)
+    sh = Image.new("RGBA", base.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse([CX - R - 26, CY - R - 14, CX + R + 26, CY + R + 38], outline=(0, 0, 0, 120), width=30)
+    out.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    rim = Image.new("RGBA", base.size, (0, 0, 0, 0)); rd = ImageDraw.Draw(rim); RW = 24
+    rd.ellipse([CX - R - RW / 2, CY - R - RW / 2, CX + R + RW / 2, CY + R + RW / 2], outline=(220, 245, 255, 70), width=RW)
+    rd.ellipse([CX - R - RW / 2, CY - R - RW / 2, CX + R + RW / 2, CY + R + RW / 2], outline=(255, 255, 255, 235), width=4)
+    rd.ellipse([CX - R + RW / 2 - 3, CY - R + RW / 2 - 3, CX + R - RW / 2 + 3, CY + R - RW / 2 + 3], outline=(255, 255, 255, 150), width=3)
+    rr = R - 4; rd.arc([CX - rr, CY - rr, CX + rr, CY + rr], 198, 258, fill=(255, 255, 255, 200), width=9)     # the shine
+    rd.arc([CX - rr, CY - rr, CX + rr, CY + rr], 268, 280, fill=(255, 255, 255, 150), width=7)
+    rr = R - 34; rd.arc([CX - rr, CY - rr, CX + rr, CY + rr], 205, 240, fill=(255, 255, 255, 60), width=14)
+    return out.convert("RGB"), rim
+if GLASS: BG, GLASS_RIM = _glass_layers()
+
+def draw_glass(im, gap_ang):
+    gm = Image.new("L", (W, H), 255); g0 = math.degrees(gap_ang - GAP / 2); g1 = math.degrees(gap_ang + GAP / 2)
+    ImageDraw.Draw(gm).pieslice([CX - R - 60, CY - R - 60, CX + R + 60, CY + R + 60], g0, g1, fill=0)
+    a = GLASS_RIM.getchannel("A"); r = GLASS_RIM.copy(); r.putalpha(Image.fromarray(np.minimum(np.array(a), np.array(gm))))
+    im.alpha_composite(r)
+
+def draw_ring(im, gap_ang, flash=0.0):
     d = ImageDraw.Draw(im)
     a0 = math.degrees(gap_ang + GAP / 2); a1 = math.degrees(gap_ang - GAP / 2) + 360
-    d.arc([CX - R - LINE / 2, CY - R - LINE / 2, CX + R + LINE / 2, CY + R + LINE / 2], a0, a1, fill=(250, 250, 245), width=LINE)
+    if GLASS: draw_glass(im, gap_ang)
+    else: d.arc([CX - R - LINE / 2, CY - R - LINE / 2, CX + R + LINE / 2, CY + R + LINE / 2], a0, a1, fill=(250, 250, 245), width=LINE)
     d.ellipse([CX - 9, CY - 9, CX + 9, CY + 9], fill=(250, 250, 245))          # the centre spot
     # the goal: two posts at the gap edges and a net box behind it
     ends = [gap_ang - GAP / 2, gap_ang + GAP / 2]; depth = 56 if SET == "ballondor" else 70
@@ -220,7 +247,7 @@ def draw_ring(im, gap_ang):
     pts_out = [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in ends]
     net = Image.new("RGBA", (W, H), (0, 0, 0, 0)); nd = ImageDraw.Draw(net)
     poly = [pts_in[0], pts_out[0]] + [(CX + (R + depth) * math.cos(a), CY + (R + depth) * math.sin(a)) for a in np.linspace(ends[0], ends[1], 12)] + [pts_out[1], pts_in[1]]
-    nd.polygon(poly, fill=(255, 255, 255, 40))
+    nd.polygon(poly, fill=(255, 255, 255, int(40 + 150 * flash)))
     for k in range(1, 8):                                                   # mesh
         rr = R + depth * k / 8; nd.arc([CX - rr, CY - rr, CX + rr, CY + rr], math.degrees(ends[0]), math.degrees(ends[1]), fill=(255, 255, 255, 120), width=2)
     for a in np.linspace(ends[0], ends[1], 10):
@@ -238,10 +265,22 @@ def header(im, left, out_name, out_age):
     x = (W - wn - wl) / 2; d.text((x, 420), num, font=fn, fill=GOLD, stroke_width=4, stroke_fill=DARK)
     d.text((x + wn, 470), f" {NOUN[0]} LEFT" if left != 1 else f" {NOUN[1]} LEFT", font=fl, fill=CREAM, stroke_width=3, stroke_fill=DARK)
 
-def out_pill(im, out_name, out_age):
+OUT_SHOW = 2.0 if SET == "ballondor" else 1.6
+def out_pill(im, out_name, out_age, out_i=None):
     # its own dark pill in the clear band between the ring (net bottom 1480) and the pile, drawn over everything,
     # so the ring, the goal or a ball can never cover it (Harry, 5 Dec 2026: "the red text is a bit blocked")
-    if not out_name or out_age >= 1.6: return
+    if not out_name or out_age >= OUT_SHOW: return
+    if GLASS:                                                 # Harry 5 Dec: "the name could be clearer when they drop out"
+        d = ImageDraw.Draw(im); s = "OUT: " + out_name.upper(); f = ANT(66); w = d.textlength(s, font=f)
+        u = min(1.0, out_age / 0.15); sc = 0.7 + 0.3 * u + 0.08 * math.sin(min(1.0, out_age / 0.3) * math.pi)
+        a = min(1.0, (OUT_SHOW - out_age) / 0.25); hw = 78; pw = w + hw + 70; ph = 104
+        lay = Image.new("RGBA", (int(pw) + 8, ph + 8), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        ld.rounded_rectangle([4, 4, pw + 4, ph + 4], radius=ph / 2, fill=(206, 32, 41, 250), outline=(255, 255, 255, 255), width=5)
+        hb = head_img(real_img(out_i), 0.62); lay.alpha_composite(hb, (24, int((ph + 8 - hb.height) / 2)))
+        ld.text((30 + hw + 10, 4 + ph / 2 - f.size * 0.62), s, font=f, fill=(255, 255, 255, 255))
+        lay = lay.resize((max(1, int(lay.width * sc)), max(1, int(lay.height * sc))), Image.LANCZOS)
+        if a < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+        im.alpha_composite(lay, (int(W / 2 - lay.width / 2), int(PILL_Y + 52 - lay.height / 2))); return
     d = ImageDraw.Draw(im); s = "OUT: " + out_name.upper(); f = ANT(46); w = d.textlength(s, font=f)
     a = min(1.0, out_age / 0.12, (1.6 - out_age) / 0.2); A = int(255 * a)
     d.rounded_rectangle([(W - w) / 2 - 30, PILL_Y, (W + w) / 2 + 30, PILL_Y + 70], radius=35, fill=DARK + (int(240 * a),), outline=CREAM + (A,), width=4)
@@ -254,13 +293,19 @@ def frame(k, F, out_times, winner, t_end):
     left = int((st == 0).sum())
     last_out = [(tt, i) for tt, i in out_times if tt <= t]
     header(im, left, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
-    draw_ring(im, gap_ang)
+    age = (t - last_out[-1][0]) if last_out else 99
+    draw_ring(im, gap_ang, flash=(max(0.0, 1 - age / 0.3) if GLASS else 0.0))
     for i in range(len(CLUBS)):
         if winner is not None and i == winner and T >= T_WIN: continue
         b = BALLS[i]
+        if GLASS:
+            ot = OUT_AT.get(i)
+            if ot is not None and 0 <= t - ot < 0.35:           # the head pops as it goes through
+                b = head_img(real_img(i), 1 + 0.35 * (1 - (t - ot) / 0.35))
         im.alpha_composite(b, (int(P[i, 0] - b.width / 2), int(P[i, 1] - b.height / 2)))
+    if GLASS: bursts(im, t)
     if winner is None or T < T_WIN:
-        out_pill(im, CLUBS[last_out[-1][1]][0] if last_out else None, (t - last_out[-1][0]) if last_out else 99)
+        out_pill(im, CLUBS[last_out[-1][1]][0] if last_out else None, age, last_out[-1][1] if last_out else None)
     if winner is not None and T >= T_WIN:
         u = V23.ease((T - T_WIN) / 0.6); x0, y0 = P[winner]
         x = x0 + (CX - x0) * u; y = y0 + (CY - y0) * u; sc = 1 + (0.9 if SET == "ballondor" else 1.6) * u
@@ -277,7 +322,26 @@ def frame(k, F, out_times, winner, t_end):
         u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
         pop = V23.discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
         im.alpha_composite(pc, (int(W / 2 - pc.width / 2), int(1010 - pc.height / 2)))
+    if GLASS and age < 0.18 and (winner is None or T < T_WIN):   # a short shake on every exit
+        k2 = int(t * 1000) % 7; dx = int(9 * (1 - age / 0.18) * (1 if k2 % 2 else -1)); dy = int(6 * (1 - age / 0.18) * (1 if k2 % 3 else -1))
+        im = ImageChops.offset(im, dx, dy)
     return im.convert("RGB")
+
+OUT_AT, OUT_POS = {}, {}
+def bursts(im, t):
+    d = ImageDraw.Draw(im)
+    for i, ot in OUT_AT.items():
+        a = t - ot
+        if not 0 <= a < 0.7: continue
+        x0, y0 = OUT_POS[i]; rng = random.Random(i * 31 + 7); dirx, diry = x0 - CX, y0 - CY; dn = math.hypot(dirx, diry) or 1
+        base = math.atan2(diry, dirx); u = a / 0.7
+        rr = 30 + 110 * V23.ease(min(1, a / 0.4)); al = int(220 * (1 - min(1, a / 0.4)))
+        if al > 0: d.ellipse([x0 - rr, y0 - rr, x0 + rr, y0 + rr], outline=(255, 255, 255, al), width=6)
+        for p in range(28):
+            ang = base + rng.uniform(-1.3, 1.3); sp = rng.uniform(300, 900); g = 900
+            px = x0 + math.cos(ang) * sp * a; py = y0 + math.sin(ang) * sp * a + 0.5 * g * a * a
+            sz = rng.uniform(5, 11) * (1 - u); col = GOLD if p % 3 == 0 else (255, 255, 255)
+            if sz > 0.5: d.ellipse([px - sz, py - sz, px + sz, py + sz], fill=col + (int(255 * (1 - u)),))
 
 # ------------------------------------------------------------------ sound
 def load(name):
@@ -292,7 +356,7 @@ def pitch(a, f):
 
 def mix(events, total, t_whistle):
     sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
-    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle")}
+    S = {k: load(k) for k in ("hoop", "clack", "net", "whistle") + (("thump", "ooh") if GLASS else ())}
     PITCH = [0.8 + 0.5 * ((i * 7) % 20) / 19 for i in range(len(CLUBS))]   # each club its own note
     per_frame = {}; used = []
     for t, kind, i, g in sorted(events):
@@ -304,6 +368,9 @@ def mix(events, total, t_whistle):
         elif kind == "clack": a = S["clack"] * (0.15 + 0.4 * g)
         else: a = S["net"] * 0.9
         s = int(t * sr); out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t, 3), kind, CLUBS[i][1]))
+        if kind == "out" and GLASS:                           # a heavier thump and the crowd's "ooh" on every exit
+            for nm, g2, dl in (("thump", 0.8, 0.0), ("ooh", 0.45, 0.04)):
+                a = S[nm] * g2; s = int((t + dl) * sr); out[s:s + len(a)] += a[: len(out) - s]
     s = int(t_whistle * sr); a = S["whistle"] * 0.8; out[s:s + len(a)] += a[: len(out) - s]; used.append((round(t_whistle, 3), "whistle", ""))
     out = np.tanh(out * 0.9)
     wav = WK + "/mix.f32"; out[: int(total * sr)].tofile(wav)
@@ -323,6 +390,8 @@ if __name__ == "__main__":
     if "--probe" in a:
         print("seed", seed, "elimination ends", round(t_end, 1), "winner", CLUBS[win][0] if win is not None else None, "total", TOTAL); sys.exit()
     out_times = [(t, i) for t, k, i, g in E if k == "out"]
+    for t0, i0 in out_times:
+        OUT_AT[i0] = t0; OUT_POS[i0] = tuple(F[min(len(F) - 1, int(round(t0 * FPS)))][1][i0])
     if "--still" in a:
         for T in map(float, a[a.index("--still") + 1:]):
             frame(int(T * FPS), F, out_times, win, t_end).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
