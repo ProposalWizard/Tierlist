@@ -509,7 +509,7 @@ def winner_show(im, T, P, winner):
 # ------------------------------------------------------------------ sound
 MUSIC = next((x.split("=", 1)[1] for x in sys.argv if x.startswith("--music=")), "")   # third-party track, kept in .recordings
 MUSIC_IN = 4.5        # skip the near-silent first 4.5 s so the beat is there from the first frame
-MUSIC_GAIN = float(os.environ.get("MUSIC_GAIN", "0.19"))
+MUSIC_GAIN = float(os.environ.get("MUSIC_GAIN", "0.42"))
 REAL_CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"   # Harry 5 Dec: the AI boom "sounds like ai"; a recorded distant cannon (Epidemic Sound via Higgsfield, licensed, kept out of the repo)
 
 def load(name):
@@ -554,7 +554,7 @@ def mix(events, total, t_whistle):
         gain = 0.07 + 0.16 * (1 - (left - 1) / (n0 - 1)); gain = np.where(tt > t_whistle, 0.05, gain) * np.minimum(1, tt / 0.6)
         for t0 in outs:                                         # the crowd falls quiet under each cannon, then comes back
             w = (tt >= t0) & (tt < t0 + 1.6); gain[w] *= 1 - 0.7 * np.clip(1 - (tt[w] - t0) / 1.6, 0, 1) ** 0.5
-        out += bed * gain.astype(np.float32)
+        out += bed * gain.astype(np.float32) * (0.45 if MUSIC else 1.0)   # with music on, the crowd steps back so the track carries the bed
         t3 = outs[n0 - 4] if len(outs) >= n0 - 3 else None             # heartbeat once 3 are left
         if t3 is not None:
             hb = t3 + 0.3
@@ -568,7 +568,7 @@ def mix(events, total, t_whistle):
             tv = np.arange(len(out)) / sr; mg = np.full(len(out), MUSIC_GAIN, np.float32)
             mg *= np.minimum(1, tv / 0.4)                       # quick fade in
             for t0 in outs:                                     # the music dips under each cannon, then comes back
-                t0 -= START; w = (tv >= t0) & (tv < t0 + 1.4); mg[w] *= 1 - 0.45 * np.clip(1 - (tv[w] - t0) / 1.4, 0, 1)
+                t0 -= START; w = (tv >= t0) & (tv < t0 + 1.4); mg[w] *= 1 - 0.3 * np.clip(1 - (tv[w] - t0) / 1.4, 0, 1)
             tw = t_whistle - START; mg = np.where(tv > tw, mg * 0.8, mg)
             end = tv > (total - START - 1.2); mg[end] *= np.clip((total - START - tv[end]) / 1.2, 0, 1)
             out += m * mg
