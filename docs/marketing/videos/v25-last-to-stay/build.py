@@ -85,13 +85,10 @@ def ball_img(i, scale=1.0):
     return head_img(src, scale)
 
 def head_img(src, scale=1.0):
-    a = np.array(src.getchannel("A")) > 40
-    w = [(np.ptp(r.nonzero()[0]) if r.any() else 0) for r in a]
-    neck = 82 + int(np.argmin(w[82:112])); cut = min(src.height - 1, neck + 13)
-    m = np.array(src.getchannel("A")).astype(float)
-    for y in range(cut - 8, src.height): m[y] *= max(0, (cut - y) / 8)      # soft fade under the chin
-    h = src.copy(); h.putalpha(Image.fromarray(m.astype("uint8"))); h = h.crop(h.getbbox())
-    tall = 2 * BR * 1.22 * scale; k = tall / h.height
+    # the whole cut-out portrait, nothing cut or faded (Harry 5 Dec: "don't like how the faces are cut off and blurred at the bottom");
+    # sized so the face stays as big as before (the head was ~85% of the photo's height)
+    h = src.crop(src.getbbox() or (0, 0, src.width, src.height))
+    tall = 2 * BR * 1.22 * scale / 0.85; k = tall / h.height
     h = h.resize((max(1, int(h.width * k)), max(1, int(tall))), Image.LANCZOS)
     pad = 10; out = Image.new("RGBA", (h.width + 2 * pad, h.height + 2 * pad), (0, 0, 0, 0))
     sh = Image.new("RGBA", h.size, (0, 0, 0, 0)); sh.putalpha(h.getchannel("A").point(lambda v: int(v * 0.55)))
@@ -427,8 +424,8 @@ def winner_show(im, T, P, winner):
     a = T - T_WIN; u0 = expo(a / 0.6)
     blur = im.filter(ImageFilter.GaussianBlur(14 * u0))
     blur = Image.blend(blur, Image.new("RGBA", (W, H), (6, 14, 9, 255)), 0.5 * u0); im = blur
-    x0, y0 = P[winner]; m = expo(a / 1.1); x = x0 + (CX - x0) * m; y = y0 + (840 - y0) * m
-    sc = 1 + 1.55 * m + 0.05 * max(0.0, a - 1.1)                 # the dolly keeps creeping in, slowly
+    x0, y0 = P[winner]; m = expo(a / 1.1); x = x0 + (CX - x0) * m; y = y0 + (790 - y0) * m
+    sc = 1 + 1.4 * m + 0.04 * max(0.0, a - 1.1)                 # the dolly keeps creeping in, slowly
     b = head_img(real_img(winner), sc); im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
     kick = tracked("THE LAST ONE STANDING", INTER("SemiBold", 28), CREAM + (230,), 9)
     if a >= 0.4:

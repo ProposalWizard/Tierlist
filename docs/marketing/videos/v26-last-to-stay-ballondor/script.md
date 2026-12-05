@@ -61,3 +61,8 @@ Now (motion-graphics craft rules: expo-out for slides and reveals, in-out for dr
 - **The ending is now a motion-graphics build, not a card popping on (2.9 s):** a yellow edge leads a full-screen Discord-blurple panel up the frame (0.42 s); "KNOWITBALL DISCORD" (tracked Inter) wipes on; "DISCUSS ALL / THINGS / FOOTBALL" (Anton 132) then "IF YOU KNOW BALL." in yellow (Harry 5 Dec) each rise out of their own mask, 0.09 s apart; a yellow bar draws across and "+ JOIN THE CLOSED BETA" wipes on; "LINK IN BIO ↑" fades up; then it holds still for 1.5 s. Film grain over it too.
 - Everything on the end card sits inside the Reels safe area (below the top 14%, above the bottom 35%).
 - Length: 38.8 s (was 40.5).
+
+## Update 5 Dec 2026, seventh pass (Harry: "I don't like how the players faces are cut off and blurred out at the bottom")
+- Each player is now the whole cut-out portrait as it comes (head, neck and the top of the shirt): no cut under the chin, no fade. Three options were compared side by side (whole cut-out, a hard neck cut, a rounded bust); the hard neck cut still chopped some chins (Yamal at the mouth), so the whole cut-out was picked.
+- The face is the same size as before (the photo is drawn 1/0.85 taller). The collision size is unchanged, so the run is the same: Dalot.
+- The winner's portrait sits a little higher so it clears "THE LAST ONE STANDING".
