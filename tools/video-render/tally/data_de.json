@@ -1,0 +1,116 @@
+{
+ "title": "MOST BUNDESLIGA CLUB TROPHIES",
+ "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c12-german-trophies-assets/trophies",
+ "step": 3.4,
+ "intro": 1.0,
+ "outro": 6,
+ "source": "Trophy counts: Wikipedia honours tables.",
+ "clubs": [
+  {
+   "code": "BAY",
+   "name": "Bayern Munich",
+   "color": "#dc052d",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c12-german-trophies-assets/badges/bayern.png"
+  },
+  {
+   "code": "BVB",
+   "name": "Dortmund",
+   "color": "#e8b800",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c12-german-trophies-assets/badges/dortmund.png"
+  },
+  {
+   "code": "BRE",
+   "name": "Werder Bremen",
+   "color": "#1d9e5c",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c12-german-trophies-assets/badges/werder.png"
+  },
+  {
+   "code": "S04",
+   "name": "Schalke",
+   "color": "#1c4fb5",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c12-german-trophies-assets/badges/schalke.png"
+  },
+  {
+   "code": "HSV",
+   "name": "Hamburg",
+   "color": "#1a6fc4",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c12-german-trophies-assets/badges/hamburg.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "GERMAN\nCHAMPIONSHIP",
+   "img": "bundesliga",
+   "counts": {
+    "BAY": 35,
+    "BVB": 8,
+    "BRE": 4,
+    "S04": 7,
+    "HSV": 6
+   }
+  },
+  {
+   "name": "DFB-POKAL",
+   "img": "pokal",
+   "counts": {
+    "BAY": 21,
+    "BVB": 5,
+    "BRE": 6,
+    "S04": 5,
+    "HSV": 3
+   }
+  },
+  {
+   "name": "GERMAN\nSUPER CUP",
+   "img": "supercup",
+   "counts": {
+    "BAY": 12,
+    "BVB": 6,
+    "BRE": 3,
+    "S04": 1
+   }
+  },
+  {
+   "name": "CHAMPIONS\nLEAGUE",
+   "img": "cl",
+   "counts": {
+    "BAY": 6,
+    "BVB": 1,
+    "HSV": 1
+   }
+  },
+  {
+   "name": "UEFA CUP /\nEUROPA LEAGUE",
+   "img": "uefa_cup",
+   "counts": {
+    "BAY": 1,
+    "S04": 1
+   }
+  },
+  {
+   "name": "CUP WINNERS'\nCUP",
+   "img": "cwc2",
+   "counts": {
+    "BAY": 1,
+    "BVB": 1,
+    "BRE": 1,
+    "HSV": 1
+   }
+  },
+  {
+   "name": "UEFA\nSUPER CUP",
+   "img": "uefa_sc",
+   "counts": {
+    "BAY": 2
+   }
+  },
+  {
+   "name": "CLUB WORLD CUP /\nINTERCONTINENTAL",
+   "img": "cwc",
+   "counts": {
+    "BAY": 4,
+    "BVB": 1
+   }
+  }
+ ]
+}
