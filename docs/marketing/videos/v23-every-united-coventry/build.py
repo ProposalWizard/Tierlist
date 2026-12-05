@@ -61,6 +61,19 @@ BOX_Y, BOX_H = 268, 330
 LIST_TOP = BOX_Y + BOX_H + 24          # tiles fade out under the boxes
 ENTRY_Y = 1690                         # the newest tile lands here
 
+# real badges (Harry 5 Dec, RUL-KIB-011), from club_logos -> our own Supabase storage, cached outside the repo
+BADGE_FILES = {"MUN": WK + "/badges/manchesterunited.png", "COV": WK + "/badges/coventrycity.png"}
+_BADGES = {}
+def badge(im, cx, cy, r, code):
+    key = (code, r)
+    if key not in _BADGES:
+        b = Image.open(BADGE_FILES[code]).convert("RGBA"); s = int(r * 2 * 0.82)
+        k = s / max(b.size); b = b.resize((max(1, int(b.width * k)), max(1, int(b.height * k))), Image.LANCZOS)
+        lay = Image.new("RGBA", (2 * r + 2, 2 * r + 2), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
+        dd.ellipse([1, 1, 2 * r, 2 * r], fill=CREAM + (255,), outline=(RED if code == "MUN" else SKY) + (255,), width=max(3, r // 9))
+        lay.paste(b, (r + 1 - b.width // 2, r + 1 - b.height // 2), b); _BADGES[key] = lay
+    lay = _BADGES[key]; im.paste(lay, (int(cx - r - 1), int(cy - r - 1)), lay)
+
 def disc(d, cx, cy, r, col, txt):
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col, outline=CREAM, width=max(2, r // 10))
     f = ANT(int(r * 0.78)); w = d.textlength(txt, font=f)
@@ -74,7 +87,7 @@ def tile(g):
     yr = g["year"] + ("  " + g["tag"] if g["tag"] else ""); f = ANT(24 if not g["tag"] else 20); w = d.textlength(yr, font=f)
     d.text(((TW - w) / 2, 6), yr, font=f, fill=GOLD if hl else (225, 205, 140))
     hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED); hcode, acode = ("MUN", "COV") if g["uhome"] else ("COV", "MUN")
-    disc(d, 52, 70, 26, hc, hcode[0]); disc(d, TW - 52, 70, 26, ac, acode[0])
+    badge(lay, 52, 70, 30, hcode); badge(lay, TW - 52, 70, 30, acode)
     s = g["score"].replace("-", "–"); fs = ANT(64); w = d.textlength(s, font=fs)
     d.text(((TW - w) / 2, 30), s, font=fs, fill=CREAM)
     return lay
@@ -118,7 +131,7 @@ def frame(T):
         d.rounded_rectangle([x0, BOX_Y, x0 + 340, BOX_Y + BOX_H], radius=28, fill=(14, 40, 26), outline=(GOLD if lead == kk else (62, 112, 82)), width=7 if lead == kk else 3)
         if code == "=":
             for yy in (BOX_Y + 62, BOX_Y + 96): d.rounded_rectangle([cx - 46, yy, cx + 46, yy + 20], radius=6, fill=CREAM)
-        else: disc(d, cx, BOX_Y + 82, 58, col, code)
+        else: badge(im, cx, BOX_Y + 82, 60, code)
         fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 152), lab, font=fl, fill=(215, 225, 215))
         num = str(n[kk]); fn = ANT(124); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 178), num, font=fn, fill=GOLD if lead == kk else CREAM)
         if lead == kk: crown(d, cx, BOX_Y - 44)

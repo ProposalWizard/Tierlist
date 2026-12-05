@@ -9,7 +9,7 @@ The 2024 FA Cup semi-final (Wembley, 3-3) counts as a draw; United went through 
 
 ## Look (our spin), v2 (Harry, 5 Dec: "ours has been condensed too much ... keep the sizing of key elements the same")
 Sizes taken from the reference frame, doubled to 1080×1920: three boxes 340×330 across the full width (y 268), tiles 340×110, one row per game 122 px apart, the list scrolling up with the newest result landing at y 1690.
-Knowitball banner look: striped pitch green, cream + gold italic title, gold border, number and crown for the leader. No club badges: kit-colour discs (MUN red, COV sky blue), home side on the left of each tile.
+Knowitball banner look: striped pitch green, cream + gold italic title, gold border, number and crown for the leader. Real club badges (RUL-KIB-011, Harry 5 Dec "yes"), each in a cream disc with a kit-colour ring (MUN red, COV sky blue); home side on the left of each tile. Badges come from our club_logos store, cached in .recordings/v23/badges (not in the repo).
 
 ## Beats (59.0 s, 1080×1920, 30 fps)
 | time | picture |
