@@ -1372,7 +1372,7 @@
     "title": "v23 · Every Man United v Coventry game ever",
     "stage": "check",
     "owner": "Claude",
-    "updated": "2026-12-05T13:20:00Z",
+    "updated": "2026-12-05T14:05:00Z",
     "postOn": "2026-12-05",
     "line": "Knockout Archive's 'every X vs Y game ever' format in our look: 84 results since 1912 land in three columns, ends on 'Today, game 85' and the Discord pop-up.",
     "script": "docs/marketing/videos/v23-every-united-coventry/script.md",
@@ -1380,6 +1380,6 @@
     "video": "docs/marketing/videos/v23-every-united-coventry/knowitball-v23-every-united-coventry.mp4",
     "seconds": 59.0,
     "links": [],
-    "log": "2026-12-05 Harry shared 4 Knockout Archive reels to copy the styles. Built the 'every game ever' one for today's United v Coventry: data from mufcinfo.com, totals checked 43-18-23."
+    "log": "2026-12-05 Harry shared 4 Knockout Archive reels to copy the styles. Built the 'every game ever' one for today's United v Coventry: data from mufcinfo.com, totals checked 43-18-23. | 2026-12-05 Harry: 'condensed too much', keep the reference's sizes, sound effects not music. v2: reference sizes (full-width boxes, 340x110 tiles, one row per game scrolling), domino clacks per tile rising in pitch, stamps on gold moments, card slap on the Discord pop-up."
   }
 ]

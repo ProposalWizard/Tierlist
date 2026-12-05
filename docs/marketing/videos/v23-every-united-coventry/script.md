@@ -7,20 +7,25 @@ Harry, 5 Dec 2026: shared four Knockout Archive reels ("few banging styles, we n
 Checked: our count from the rows matches the page's own totals exactly: 43 United wins, 18 draws, 23 Coventry wins, goals 140-83.
 The 2024 FA Cup semi-final (Wembley, 3-3) counts as a draw; United went through on penalties (shown on the tile).
 
-## Look (our spin)
-Knowitball banner look: striped pitch green, cream italic lettering with a dark shadow, gold for the leader (border + crown) and the special tiles. No club badges: each tile has a red or sky-blue bar for the home side (left) and away side (right).
+## Look (our spin), v2 (Harry, 5 Dec: "ours has been condensed too much ... keep the sizing of key elements the same")
+Sizes taken from the reference frame, doubled to 1080×1920: three boxes 340×330 across the full width (y 268), tiles 340×110, one row per game 122 px apart, the list scrolling up with the newest result landing at y 1690.
+Knowitball banner look: striped pitch green, cream + gold italic title, gold border, number and crown for the leader. No club badges: kit-colour discs (MUN red, COV sky blue), home side on the left of each tile.
 
 ## Beats (59.0 s, 1080×1920, 30 fps)
 | time | picture |
 |---|---|
-| 0.0–2.2 | Title, three empty boxes (United wins / draws / Coventry wins) at 0 |
-| 2.2–50.0 | 84 results land in their column, newest on top, year above; first 6 slow, then faster |
-| 50.0 | Gold pill: UNITED LEAD BY 20 WINS |
-| 52.8 | Card: TODAY · 3 PM · OLD TRAFFORD · GAME 85 · WHICH COLUMN GETS IT? · COMMENT YOUR SCORE |
-| 55.6–59.0 | Discord pop-up: DISCUSS THE GAME WITH US · + JOIN THE CLOSED BETA · LINK IN BIO |
+| 0.0–1.6 | Title, three boxes at 0 |
+| 1.6–48.6 | 84 results land in their column, one row each, list scrolls up; first 5 slow, then faster |
+| 48.6 | Gold pill: MAN UTD LEAD BY 20 WINS |
+| 51.4 | Card: TODAY · 3 PM · OLD TRAFFORD · GAME 85 · WHICH COLUMN GETS IT? · COMMENT YOUR SCORE |
+| 54.2–59.0 | Discord pop-up: DISCUSS THE GAME WITH US · + JOIN THE CLOSED BETA · LINK IN BIO |
 
-## Sound (RUL-KIB-010)
-Music only: our own game tracks `04-dribble` into `09-last-attack` (public/star/music, CC0 recordings, original notes), faded out at the end, -16 LUFS. No sound effects.
+## Sound (RUL-KIB-010), v2: no music
+Made with ElevenLabs sound generation, files in `sfx/`:
+- Each result tile landing (82 of them): `tile2` "a single domino placed down hard onto a wooden table". Pitch by column (United 0.86, draws 1.0, Coventry 1.16) and rising 18% from first to last game, so it builds.
+- The two gold tiles (1992 5–0, 2024 3–3), the lead pill (48.6), the GAME 85 card (51.4): `stamp` "a heavy rubber stamp pressed hard onto paper".
+- The Discord card (54.2): `card` "a thick playing card slapped down onto a wooden table".
+Every sound starts on the frame its tile or card lands (same clock as the picture). Mix: peak -3.7 dBFS, -27 LUFS (short clicks only, so the average reads low).
 
 ## Post copy
 - **Title:** Every Man United v Coventry game ever 👀

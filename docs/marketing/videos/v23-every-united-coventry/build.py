@@ -26,9 +26,9 @@ for g in games:
 assert len(games) == 84
 
 # timing: slow start, faster middle, each game lands at t_i
-T0 = 2.2; t = T0; land = []
+T0 = 1.6; t = T0; land = []
 for i in range(len(games)):
-    land.append(t); t += 0.85 if i < 6 else (0.7 if i < 20 else 0.505)
+    land.append(t); t += 0.8 if i < 5 else (0.65 if i < 15 else 0.52)
 T_END_GAMES = t + 0.6
 T_TODAY = T_END_GAMES + 2.8; T_POP = T_TODAY + 2.8; TOTAL = 59.0
 
@@ -53,82 +53,94 @@ def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
 def paste_c(im, lay, cx, y):
     im.paste(lay, (int(cx - lay.width / 2), int(y)), lay)
 
-HEAD1 = italic("EVERY MAN UNITED v", ANT(84), CREAM); HEAD2 = italic("COVENTRY GAME EVER", ANT(84), CREAM)
-COLS = [("UNITED WINS", RED, 210), ("DRAWS", CREAM, 540), ("COVENTRY WINS", SKY, 870)]
-TW, TH = 300, 74
+HEAD1 = italic("EVERY MAN UNITED v", ANT(86), CREAM); HEAD2 = italic("COVENTRY GAME", ANT(86), GOLD)
+# sizes taken from the reference frame (540x960) doubled: boxes 340x324 at y 236, tiles 340x110, rows 122 apart
+COLS = [("MAN UTD WINS", RED, 180, "MUN"), ("DRAWS", CREAM, 540, "="), ("COVENTRY WINS", SKY, 900, "COV")]
+TW, TH, ROW = 340, 110, 122
+BOX_Y, BOX_H = 268, 330
+LIST_TOP = BOX_Y + BOX_H + 24          # tiles fade out under the boxes
+ENTRY_Y = 1690                         # the newest tile lands here
 
-def tile(g, glow=0.0):
-    lay = Image.new("RGBA", (TW + 20, TH + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    hl = g["tag"] in ("BIGGEST WIN",) or g["date"] == "2024-04-21"
+def disc(d, cx, cy, r, col, txt):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col, outline=CREAM, width=max(2, r // 10))
+    f = ANT(int(r * 0.78)); w = d.textlength(txt, font=f)
+    d.text((cx - w / 2, cy - r * 0.62), txt, font=f, fill=(255, 255, 255) if col != CREAM else DARK)
+
+def tile(g):
+    lay = Image.new("RGBA", (TW, TH), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    hl = g["tag"] == "BIGGEST WIN" or g["date"] == "2024-04-21"
     edge = GOLD if hl else {"W": RED, "D": CREAM, "L": SKY}[g["res"]]
-    d.rounded_rectangle([10, 10, 10 + TW, 10 + TH], radius=16, fill=(16, 48, 31, 235), outline=edge + (255,), width=4)
-    hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED)
-    d.rounded_rectangle([22, 26, 34, 10 + TH - 16], radius=5, fill=hc); d.rounded_rectangle([TW - 14, 26, TW - 2, 10 + TH - 16], radius=5, fill=ac)
-    f = ANT(22); d.text((46, 16), g["year"], font=f, fill=(190, 205, 190))
-    if g["tag"]:
-        tf = ANT(15) if len(g["tag"]) > 12 else ANT(17); d.text((46, 58), g["tag"], font=tf, fill=GOLD if hl else (170, 190, 175))
-    s = g["score"].replace("-", "–"); fs = ANT(44); w = d.textlength(s, font=fs)
-    d.text((10 + TW - 34 - w, 14), s, font=fs, fill=CREAM)
+    d.rounded_rectangle([0, 0, TW - 1, TH - 1], radius=20, fill=(16, 48, 31, 240), outline=edge + (255,), width=4)
+    yr = g["year"] + ("  " + g["tag"] if g["tag"] else ""); f = ANT(24 if not g["tag"] else 20); w = d.textlength(yr, font=f)
+    d.text(((TW - w) / 2, 6), yr, font=f, fill=GOLD if hl else (225, 205, 140))
+    hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED); hcode, acode = ("MUN", "COV") if g["uhome"] else ("COV", "MUN")
+    disc(d, 52, 70, 26, hc, hcode[0]); disc(d, TW - 52, 70, 26, ac, acode[0])
+    s = g["score"].replace("-", "–"); fs = ANT(64); w = d.textlength(s, font=fs)
+    d.text(((TW - w) / 2, 30), s, font=fs, fill=CREAM)
     return lay
+TILES = None
 
 def crown(d, cx, y):
-    d.polygon([(cx - 34, y + 30), (cx - 34, y), (cx - 17, y + 16), (cx, y - 6), (cx + 17, y + 16), (cx + 34, y), (cx + 34, y + 30)], fill=GOLD, outline=DARK)
+    d.polygon([(cx - 40, y + 34), (cx - 40, y), (cx - 20, y + 18), (cx, y - 8), (cx + 20, y + 18), (cx + 40, y), (cx + 40, y + 34)], fill=GOLD, outline=DARK)
 
 def ease(u): u = min(max(u, 0), 1); return 1 - (1 - u) ** 3
 
 def frame(T):
+    global TILES
+    if TILES is None: TILES = [tile(g) for g in games]
     im = BG.copy(); d = ImageDraw.Draw(im)
-    paste_c(im, HEAD1, W / 2, 262); paste_c(im, HEAD2, W / 2, 352)
-    sub = "ALL COMPETITIONS · 1912 TO TODAY"; fs = ANT(30); w = d.textlength(sub, font=fs)
-    d.text(((W - w) / 2, 470), sub, font=fs, fill=GOLD)
     done = [g for g, tl in zip(games, land) if tl <= T]
+    # the list: game i on row i, scrolled so the newest sits at ENTRY_Y
+    k = sum(1 for tl in land if tl <= T)
+    if k:
+        tl = land[k - 1]; prev = (k - 2) * ROW if k > 1 else (k - 1) * ROW
+        scroll = prev + ((k - 1) * ROW - prev) * ease((T - tl) / 0.25)
+    else: scroll = 0
+    for i, (g, tl) in enumerate(zip(games, land)):
+        if tl > T: break
+        y = ENTRY_Y + i * ROW - scroll
+        if y < LIST_TOP - TH or y > H: continue
+        u = ease((T - tl) / 0.18); sc = 0.8 + 0.2 * u
+        lay = TILES[i] if sc >= 0.999 else TILES[i].resize((int(TW * sc), int(TH * sc)), Image.LANCZOS)
+        a = u * min(1.0, max(0.0, (y - LIST_TOP + TH) / 140))
+        if a < 1: lay = lay.copy(); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+        cx = {"W": 180, "D": 540, "L": 900}[g["res"]]
+        im.paste(lay, (int(cx - lay.width / 2), int(y + (TH - lay.height) / 2)), lay)
+    # header on top of the list
+    top = BG.crop((0, 0, W, LIST_TOP - 10)); im.paste(top, (0, 0))
+    paste_c(im, HEAD1, W / 2, 10); paste_c(im, HEAD2, W / 2, 104)
     n = {"W": 0, "D": 0, "L": 0}
     for g in done: n[g["res"]] += 1
     lead = max(n, key=n.get) if done else None
     if lead and list(n.values()).count(n[lead]) > 1: lead = None
-    for (lab, col, cx), k in zip(COLS, "WDL"):
-        x0, y0 = cx - 150, 530
-        d.rounded_rectangle([x0, y0, x0 + 300, y0 + 190], radius=26, fill=(14, 40, 26), outline=(GOLD if lead == k else (60, 110, 80)), width=6 if lead == k else 3)
-        d.rounded_rectangle([x0 + 18, y0 + 18, x0 + 282, y0 + 30], radius=6, fill=col)
-        fl = ANT(28); w = d.textlength(lab, font=fl); d.text((cx - w / 2, y0 + 40), lab, font=fl, fill=(205, 215, 205))
-        num = str(n[k]); fn = ANT(96); w = d.textlength(num, font=fn); d.text((cx - w / 2, y0 + 72), num, font=fn, fill=CREAM)
-        if lead == k: crown(d, cx, y0 - 46)
-    # year marker
-    if done and T < T_END_GAMES:
-        yr = done[-1]["year"]; fy = ANT(40); w = d.textlength(yr, font=fy); d.text(((W - w) / 2, 742), yr, font=fy, fill=CREAM)
-    # columns: newest at the top, pushed down, fading out at the bottom
-    for k, (lab, col, cx) in zip("WDL", COLS):
-        col_games = [(g, tl) for g, tl in zip(games, land) if g["res"] == k and tl <= T]
-        for j, (g, tl) in enumerate(reversed(col_games)):
-            u = ease((T - tl) / 0.35)
-            y = 810 + j * (TH + 12) - (1 - u) * 60
-            if y > 1500: break
-            lay = tile(g)
-            a = u * max(0.0, min(1.0, (1460 - y) / 160))
-            if a <= 0: continue
-            if a < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
-            im.paste(lay, (int(cx - lay.width / 2), int(y)), lay)
-    if T >= T_END_GAMES:   # the final tally
-        u = ease((T - T_END_GAMES) / 0.4); txt = "UNITED LEAD BY 20 WINS"; fp = ANT(46); w = d.textlength(txt, font=fp)
-        cy = 770; s = 0.7 + 0.3 * u
-        d.rounded_rectangle([(W - w) / 2 - 30, cy - 6, (W + w) / 2 + 30, cy + 66], radius=36, fill=GOLD)
+    for (lab, col, cx, code), kk in zip(COLS, "WDL"):
+        x0 = cx - 170
+        d.rounded_rectangle([x0, BOX_Y, x0 + 340, BOX_Y + BOX_H], radius=28, fill=(14, 40, 26), outline=(GOLD if lead == kk else (62, 112, 82)), width=7 if lead == kk else 3)
+        if code == "=":
+            for yy in (BOX_Y + 62, BOX_Y + 96): d.rounded_rectangle([cx - 46, yy, cx + 46, yy + 20], radius=6, fill=CREAM)
+        else: disc(d, cx, BOX_Y + 82, 58, col, code)
+        fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 152), lab, font=fl, fill=(215, 225, 215))
+        num = str(n[kk]); fn = ANT(124); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 178), num, font=fn, fill=GOLD if lead == kk else CREAM)
+        if lead == kk: crown(d, cx, BOX_Y - 44)
+    if T >= T_END_GAMES:
+        txt = "MAN UTD LEAD BY 20 WINS"; fp = ANT(56); w = d.textlength(txt, font=fp); cy = LIST_TOP + 20
+        d.rounded_rectangle([(W - w) / 2 - 34, cy - 8, (W + w) / 2 + 34, cy + 82], radius=44, fill=GOLD, outline=DARK, width=4)
         d.text(((W - w) / 2, cy), txt, font=fp, fill=DARK)
     if T >= T_TODAY:
-        u = ease((T - T_TODAY) / 0.45)
-        card = Image.new("RGBA", (860, 470), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
-        c.rounded_rectangle([0, 0, 859, 469], radius=48, fill=(14, 40, 26, 250), outline=GOLD + (255,), width=8)
-        def ct(y, t, f, colr): tw = c.textlength(t, font=f); c.text(((860 - tw) / 2, y), t, font=f, fill=colr)
-        ct(40, "TODAY · 3 PM · OLD TRAFFORD", ANT(40), GOLD)
-        ct(110, "GAME 85", ANT(150), CREAM)
-        ct(300, "WHICH COLUMN GETS IT?", ANT(52), CREAM)
-        ct(380, "COMMENT YOUR SCORE 👇".replace(" 👇", ""), ANT(40), (190, 205, 190))
-        card = card.resize((int(860 * (0.85 + 0.15 * u)), int(470 * (0.85 + 0.15 * u))), Image.LANCZOS)
+        u = ease((T - T_TODAY) / 0.3)
+        card = Image.new("RGBA", (900, 520), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
+        c.rounded_rectangle([0, 0, 899, 519], radius=48, fill=(14, 40, 26, 250), outline=GOLD + (255,), width=8)
+        def ct(y, t, f, colr): tw = c.textlength(t, font=f); c.text(((900 - tw) / 2, y), t, font=f, fill=colr)
+        ct(40, "TODAY · 3 PM · OLD TRAFFORD", ANT(46), GOLD); ct(110, "GAME 85", ANT(170), CREAM)
+        ct(330, "WHICH COLUMN GETS IT?", ANT(60), CREAM); ct(420, "COMMENT YOUR SCORE", ANT(46), (190, 205, 190))
+        sc = 1.25 - 0.25 * u
+        card = card.resize((int(900 * sc), int(520 * sc)), Image.LANCZOS)
         if u < 1: card.putalpha(card.getchannel("A").point(lambda v: int(v * u)))
-        im.paste(card, (int(W / 2 - card.width / 2), int(1080 - card.height / 2)), card)
+        im.paste(card, (int(W / 2 - card.width / 2), int(1180 - card.height / 2)), card)
     if T >= T_POP:
         u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
         pop = discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
-        im.paste(pc, (int(W / 2 - pc.width / 2), int(1080 - pc.height / 2)), pc)
+        im.paste(pc, (int(W / 2 - pc.width / 2), int(1180 - pc.height / 2)), pc)
     return im
 
 _DC = None
@@ -157,16 +169,43 @@ def main():
         for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         return
     with Pool(6) as p: p.map(save, range(n), chunksize=30)
-    mus = REPO + "/public/star/music/"
     out = D + "/knowitball-v23-every-united-coventry.mp4"
-    # music: our own game tracks (CC0 recordings, original notes), two chained, faded out under the end card
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg",
-                    "-i", mus + "04-dribble.mp3", "-i", mus + "09-last-attack.mp3",
-                    "-filter_complex", f"[1:a][2:a]acrossfade=d=2[m];[m]atrim=0:{TOTAL},afade=t=out:st={TOTAL - 2.5}:d=2.5,loudnorm=I=-16:TP=-1.5[a]",
-                    "-map", "0:v", "-map", "[a]", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
+    wav = WK + "/sfx_mix.wav"; mix_sfx(wav)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-i", wav,
+                    "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "160k", "-t", str(TOTAL), "-movflags", "+faststart", out], check=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(T_END_GAMES + 1), "-i", out, "-frames:v", "1", D + "/cover.jpg"], check=True)
     print(out, "games end", round(T_END_GAMES, 1), "today card", round(T_TODAY, 1), "pop", round(T_POP, 1))
+
+SFX_LOG = []
+def mix_sfx(path):
+    """No music (Harry 5 Dec: "don't need background music but addictive sound effects as it's coming").
+    Every sound belongs to something landing on screen (RUL-KIB-010):
+      a result tile lands  -> a domino clacked onto a table, pitched by column (United low, draws middle,
+                              Coventry high) and rising a little through the video so it builds
+      a gold tile lands, the gold pill, the GAME 85 card -> a rubber stamp
+      the Discord card     -> a playing card slapped onto a table"""
+    import numpy as np, wave
+    def load(n, start=0.0):
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{D}/sfx/{n}.mp3", "-ss", str(start), "-ac", "1", "-ar", "44100", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+    clack, stamp, card = load("tile2", 0.025), load("stamp", 0.025), load("card", 0.17)
+    sr = 44100; out = np.zeros(int(TOTAL * sr) + sr, np.float32)
+    def put(x, t, g):
+        i = int(t * sr); out[i:i + len(x)] += x[:len(out) - i] * g
+    def pitch(x, f):
+        idx = np.arange(0, len(x) - 1, f); return np.interp(idx, np.arange(len(x)), x).astype(np.float32)
+    for i, (g, tl) in enumerate(zip(games, land)):
+        hl = g["tag"] == "BIGGEST WIN" or g["date"] == "2024-04-21"
+        if hl: put(stamp, tl, 0.9); SFX_LOG.append((tl, "stamp", g["date"] + " gold tile"))
+        else:
+            f = {"W": 0.86, "D": 1.0, "L": 1.16}[g["res"]] * (1 + 0.18 * i / len(games))
+            put(pitch(clack, f), tl, 0.55); SFX_LOG.append((tl, "clack", g["date"] + " " + g["res"]))
+    for t, x, n in ((T_END_GAMES, stamp, "lead pill"), (T_TODAY, stamp, "GAME 85 card"), (T_POP, card, "Discord card")):
+        put(x, t, 0.95); SFX_LOG.append((t, n, n))
+    out = out[:int(TOTAL * sr)]; out /= max(1e-6, np.abs(out).max()) / 0.89
+    w = wave.open(path + ".raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "volume=14dB,alimiter=limit=0.89:attack=0.5:release=40:level=false", "-ar", "44100", "-ac", "2", path], check=True)
 
 def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=90)
 
