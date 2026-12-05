@@ -89,13 +89,13 @@ def simulate(seed, max_t=70.0):
     ang0 = rng.uniform(0, 2 * math.pi)
     rin = R - LINE / 2 - BR; rout = R + LINE / 2 + BR
     half_ok = GAP / 2 - math.asin(BR / R)
-    step = 0; nframe_steps = SIM // FPS; started = False; t_end = None
+    step = 0; nframe_steps = SIM // FPS; started = False; t_end = None; ANG = [0.0] * n; TGT = [0.0] * n
     while t < max_t:
         gap_ang = ang0 + OMEGA * (max(0.0, (t_end or t) - T_INTRO))
         live = t >= T_INTRO
         if live:
             if t_end is not None: V[state == 0] = 0      # the winner stays still; the pile keeps settling
-            V[state == 1, 1] += GRAV * dt
+            V[state == 2, 1] += GRAV * dt
             if t_end is None: V[state == 0, 1] += GRAV * dt
             P += V * dt
             for i in range(n):
@@ -106,7 +106,11 @@ def simulate(seed, max_t=70.0):
                     if dist > rin:
                         if abs(da) < half_ok:              # through the goal
                             if dist > R + BR:
-                                state[i] = 1; out_order.append(i); events.append((t, "out", i, 1.0))
+                                out_order.append(i); events.append((t, "out", i, 1.0))
+                                # leave through the goal, then go round the OUTSIDE of the circle to its side and drop
+                                # (5 Dec: a ball that fell straight down showed inside the circle after it was out)
+                                if math.sin(a) > 0.3: state[i] = 2; V[i] = (nx * 200, ny * 200)
+                                else: state[i] = 1; ANG[i] = a; TGT[i] = 0.0 if math.cos(a) >= 0 else math.pi; V[i] = 0
                         else:
                             vn = V[i, 0] * nx + V[i, 1] * ny
                             if vn > 0:
@@ -116,6 +120,11 @@ def simulate(seed, max_t=70.0):
                     sp = math.hypot(V[i, 0], V[i, 1])
                     if sp > 1700: V[i] *= 1700 / sp
                     if sp < 450 and sp > 0: V[i] *= 450 / sp  # never dies down
+                elif state[i] == 1:                       # travelling round the outside, scripted
+                    rr = min(R + 75, dist + 600 * dt); da2 = (TGT[i] - ANG[i] + math.pi) % (2 * math.pi) - math.pi
+                    ANG[i] += max(-5 * dt, min(5 * dt, da2))
+                    P[i, 0] = CX + rr * math.cos(ANG[i]); P[i, 1] = CY + rr * math.sin(ANG[i])
+                    if abs(da2) < 0.01 and rr >= R + 74: state[i] = 2; V[i] = (250 * math.cos(TGT[i]), 0)
                 else:
                     if P[i, 1] < 640 + BR:                  # out balls fall behind the ring, never up into the title
                         P[i, 1] = 640 + BR; V[i, 1] = abs(V[i, 1]) * 0.3
@@ -127,7 +136,7 @@ def simulate(seed, max_t=70.0):
                     if P[i, 0] > W - BR: P[i, 0] = W - BR; V[i, 0] = -abs(V[i, 0]) * 0.4
             for i in range(n):                              # ball on ball, only within the same group
                 for j in range(i + 1, n):
-                    if state[i] != state[j]: continue
+                    if state[i] != state[j] or state[i] == 1: continue
                     dx, dy = P[j, 0] - P[i, 0], P[j, 1] - P[i, 1]; dd = math.hypot(dx, dy)
                     if 0 < dd < 2 * BR:
                         nx, ny = dx / dd, dy / dd; ov = 2 * BR - dd
@@ -197,7 +206,6 @@ def frame(k, F, out_times, winner, t_end):
     for i in range(len(CLUBS)):
         if winner is not None and i == winner and T >= T_WIN: continue
         b = BALLS[i]
-        if st[i] == 1 and P[i, 1] < 1420: b = FADED[i]
         im.alpha_composite(b, (int(P[i, 0] - b.width / 2), int(P[i, 1] - b.height / 2)))
     if winner is not None and T >= T_WIN:
         u = V23.ease((T - T_WIN) / 0.6); x0, y0 = P[winner]
@@ -209,8 +217,8 @@ def frame(k, F, out_times, winner, t_end):
             for txt, f, col, y in ((name, f1, GOLD, 1166), (WINS, f2, CREAM, 1272)):
                 w = d.textlength(txt, font=f); d.text(((W - w) / 2, y + (1 - v) * 30), txt, font=f, fill=col + (int(255 * v),), stroke_width=4, stroke_fill=DARK)
             s = "DID YOU GUESS IT?"; f = ANT(60); w = d.textlength(s, font=f)
-            d.rounded_rectangle([(W - w) / 2 - 36, 1470, (W + w) / 2 + 36, 1560], radius=44, fill=GOLD + (int(255 * v),))
-            d.text(((W - w) / 2, 1478), s, font=f, fill=DARK + (int(255 * v),))
+            d.rounded_rectangle([(W - w) / 2 - 36, 1500, (W + w) / 2 + 36, 1590], radius=44, fill=GOLD + (int(255 * v),))
+            d.text(((W - w) / 2, 1508), s, font=f, fill=DARK + (int(255 * v),))
     if T >= T_POP:
         u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
         pop = V23.discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
