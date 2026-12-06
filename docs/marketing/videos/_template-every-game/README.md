@@ -9,7 +9,7 @@ The format that did 142k in the US (v23). One builder, one `config.json` per vid
 2. **Check the totals it prints against a second source** (Wikipedia's head-to-head table). If they differ, find out why before building.
 3. Copy `v28-every-arsenal-spurs/config.json` into the new folder and change it:
    - `id` (the folder name), `data`, `games` (the checked count), `title1`, `title2`
-   - `a` / `b`: `data_name` (team A's name exactly as in the CSV), `short` (column label), `colour` (ring and tile edge), `logo` (file name in our Supabase `club-logos` store, e.g. `tottenhamhotspur`)
+   - `a` / `b`: `data_name` (team A's name exactly as in the CSV), `short` (column label), `colour` (ring and tile edge), `logo` (file name in our Supabase `club-logos` store, e.g. `tottenhamhotspur`), `espn` (optional, ESPN team id, e.g. Arsenal 359, Spurs 367: a sharp 500 px badge; the store ones are 60 px)
    - `look`: `gradient` (default), `pitch` or `stripes`
 4. Stills first: `python3 docs/marketing/videos/_template-every-game/build.py <folder>/config.json --still 5 30 50`
 5. Full video: the same command without `--still`. It writes `<folder>/knowitball-<id>.mp4` and `cover.jpg`.

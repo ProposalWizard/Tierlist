@@ -133,6 +133,9 @@ def _fetch_badges():   # from our own club-logos store (RUL-KIB-011), cached out
     os.makedirs(WK + "/badges", exist_ok=True)
     for k, t in (("A", CFG["a"]), ("B", CFG["b"])):
         if not os.path.exists(BADGE_FILES[k]):
+            # Harry 6 Dec: our store's badges are 60 px and looked soft blown up; take ESPN's 500 px badge when the
+            # config gives its team id ("espn"; same source as scripts/matchday), else fall back to our store
+            if t.get("espn") and subprocess.run(["curl", "-sf", "-o", BADGE_FILES[k], f"https://a.espncdn.com/i/teamlogos/soccer/500/{t['espn']}.png"]).returncode == 0: continue
             subprocess.run(["curl", "-sf", "-o", BADGE_FILES[k], "https://cagkgfketucousksgtbk.supabase.co/storage/v1/object/public/tierlist-images/club-logos/" + t["logo"] + ".png"], check=True)
 _fetch_badges()
 _BADGES = {}
@@ -142,7 +145,7 @@ def badge(im, cx, cy, r, code):
         b = Image.open(BADGE_FILES[code]).convert("RGBA"); s = int(r * 2 * 0.82)
         k = s / max(b.size); b = b.resize((max(1, int(b.width * k)), max(1, int(b.height * k))), Image.LANCZOS)
         lay = Image.new("RGBA", (2 * r + 2, 2 * r + 2), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
-        dd.ellipse([1, 1, 2 * r, 2 * r], fill=CREAM + (255,), outline=(RED if code == "A" else SKY) + (255,), width=max(3, r // 9))
+        dd.ellipse([1, 1, 2 * r, 2 * r], fill=(255, 255, 255, 255), outline=(RED if code == "A" else SKY) + (255,), width=max(3, r // 9))
         lay.paste(b, (r + 1 - b.width // 2, r + 1 - b.height // 2), b); _BADGES[key] = lay
     lay = _BADGES[key]; im.paste(lay, (int(cx - r - 1), int(cy - r - 1)), lay)
 
@@ -160,8 +163,8 @@ def tile(g):
     d.text(((TW - w) / 2, 6), yr, font=f, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
     hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED); hcode, acode = ("A", "B") if g["uhome"] else ("B", "A")
     badge(lay, 50, 70, 38, hcode); badge(lay, TW - 50, 70, 38, acode)
-    s = g["score"].replace("-", "–"); fs = ANT(64); w = d.textlength(s, font=fs)
-    d.text(((TW - w) / 2, 30), s, font=fs, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
+    s = g["score"].replace("-", "–"); fs = ANT(56); w = d.textlength(s, font=fs)
+    d.text(((TW - w) / 2, 34), s, font=fs, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     return lay
 TILES = None
 
@@ -210,7 +213,7 @@ def frame(T):
         fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 196), lab, font=fl, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
         last_hit = max([tl for g, tl in zip(games, land) if g["res"] == kk and tl <= T], default=-9)
         bump = 1.0 + 0.16 * max(0.0, 1 - (T - last_hit) / 0.18)          # the number kicks as a result lands
-        num = str(n[kk]); fn = ANT(int(124 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 222 - (bump - 1) * 60), num, font=fn, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
+        num = str(n[kk]); fn = ANT(int(108 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 224 - (bump - 1) * 52), num, font=fn, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
         if lead == kk: crown(d, cx, BOX_Y - 44)
     if T >= T_END_GAMES:
         _m = sum(g['res']=='W' for g in games) - sum(g['res']=='L' for g in games)

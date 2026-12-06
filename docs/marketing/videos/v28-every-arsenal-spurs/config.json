@@ -12,7 +12,8 @@
       38,
       30
     ],
-    "logo": "arsenal"
+    "logo": "arsenal",
+    "espn": 359
   },
   "b": {
     "data_name": "Tottenham",
@@ -22,7 +23,8 @@
       240,
       248
     ],
-    "logo": "tottenhamhotspur"
+    "logo": "tottenhamhotspur",
+    "espn": 367
   },
   "look": "gradient",
   "next_line": "THE NEXT ONE",
