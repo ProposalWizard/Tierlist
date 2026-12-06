@@ -105,11 +105,17 @@ def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
 def paste_c(im, lay, cx, y):
     im.paste(lay, (int(cx - lay.width / 2), int(y)), lay)
 
-HEAD1 = italic(CFG["title1"], ANT(CFG.get("title_size", 84)), CREAM); HEAD2 = italic(CFG["title2"], ANT(CFG.get("title_size", 84)), GOLD)
+# Harry 6 Dec: like the winners, ONE line of plain bold white title, smaller; badges get the room
+TITLE = CFG.get("title", (CFG["title1"] + " " + CFG["title2"]).strip())
+def _title_font():
+    s = CFG.get("title_size", 60)
+    while s > 30 and ImageDraw.Draw(Image.new("L", (1, 1))).textlength(TITLE, font=ANT(s)) > W - 90: s -= 2
+    return ANT(s)
+TITLE_F = _title_font()
 # sizes taken from the reference frame (540x960) doubled: boxes 340x324 at y 236, tiles 340x110, rows 122 apart
 COLS = [(CFG["a"]["short"] + " WINS", RED, 180, "A"), ("DRAWS", CREAM, 540, "="), (CFG["b"]["short"] + " WINS", SKY, 900, "B")]
 TW, TH, ROW = 340, 110, 122
-BOX_Y, BOX_H = 268, 330
+BOX_Y, BOX_H = 172, 372
 LIST_TOP = BOX_Y + BOX_H + 24          # the gate: tiles count and vanish here
 GATE = LIST_TOP + 6
 
@@ -145,7 +151,7 @@ def tile(g):
     yr = g["year"] + ("  " + g["tag"] if g["tag"] else ""); f = ANT(24 if not g["tag"] else 20); w = d.textlength(yr, font=f)
     d.text(((TW - w) / 2, 6), yr, font=f, fill=GOLD if hl else (225, 205, 140))
     hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED); hcode, acode = ("A", "B") if g["uhome"] else ("B", "A")
-    badge(lay, 52, 70, 30, hcode); badge(lay, TW - 52, 70, 30, acode)
+    badge(lay, 50, 70, 38, hcode); badge(lay, TW - 50, 70, 38, acode)
     s = g["score"].replace("-", "–"); fs = ANT(64); w = d.textlength(s, font=fs)
     d.text(((TW - w) / 2, 30), s, font=fs, fill=CREAM)
     return lay
@@ -174,7 +180,7 @@ def frame(T):
         im.paste(lay, (int(cx - lay.width / 2), int(y + (TH - lay.height) / 2)), lay)
     # header on top of the list
     top = BG.crop((0, 0, W, LIST_TOP - 10)); im.paste(top, (0, 0))
-    paste_c(im, HEAD1, W / 2, 10); paste_c(im, HEAD2, W / 2, 104)
+    w = d.textlength(TITLE, font=TITLE_F); d.text(((W - w) / 2, 22), TITLE, font=TITLE_F, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     n = {"W": 0, "D": 0, "L": 0}
     for g in done: n[g["res"]] += 1
     lead = max(n, key=n.get) if done else None
@@ -183,12 +189,12 @@ def frame(T):
         x0 = cx - 170
         d.rounded_rectangle([x0, BOX_Y, x0 + 340, BOX_Y + BOX_H], radius=28, fill=(14, 40, 26), outline=(GOLD if lead == kk else (62, 112, 82)), width=7 if lead == kk else 3)
         if code == "=":
-            for yy in (BOX_Y + 62, BOX_Y + 96): d.rounded_rectangle([cx - 46, yy, cx + 46, yy + 20], radius=6, fill=CREAM)
-        else: badge(im, cx, BOX_Y + 82, 60, code)
-        fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 152), lab, font=fl, fill=(215, 225, 215))
+            for yy in (BOX_Y + 80, BOX_Y + 120): d.rounded_rectangle([cx - 46, yy, cx + 46, yy + 20], radius=6, fill=CREAM)
+        else: badge(im, cx, BOX_Y + 104, 84, code)
+        fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 196), lab, font=fl, fill=(215, 225, 215))
         last_hit = max([tl for g, tl in zip(games, land) if g["res"] == kk and tl <= T], default=-9)
         bump = 1.0 + 0.16 * max(0.0, 1 - (T - last_hit) / 0.18)          # the number kicks as a result lands
-        num = str(n[kk]); fn = ANT(int(124 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 178 - (bump - 1) * 60), num, font=fn, fill=GOLD if lead == kk else CREAM)
+        num = str(n[kk]); fn = ANT(int(124 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 222 - (bump - 1) * 60), num, font=fn, fill=GOLD if lead == kk else CREAM)
         if lead == kk: crown(d, cx, BOX_Y - 44)
     if T >= T_END_GAMES:
         _m = sum(g['res']=='W' for g in games) - sum(g['res']=='L' for g in games)

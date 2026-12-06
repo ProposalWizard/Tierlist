@@ -89,14 +89,21 @@ def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
 
 def paste_c(im, lay, cx, y): im.paste(lay, (int(cx - lay.width / 2), int(y)), lay)
 
-HEAD1 = italic(CFG["title1"], ANT(CFG.get("title_size", 96)), CREAM); HEAD2 = italic(CFG["title2"], ANT(CFG.get("title_size", 96)), GOLD)
-YEAR_F = ANT(168)
+# Harry 6 Dec: like the winners, ONE line of plain bold white title, smaller; the faces/badges get the room
+TITLE = CFG.get("title", (CFG["title1"] + " " + CFG["title2"]).strip())
+def _title_font():
+    s = CFG.get("title_size", 60)
+    while s > 30 and ImageDraw.Draw(Image.new("L", (1, 1))).textlength(TITLE, font=ANT(s)) > W - 90: s -= 2
+    return ANT(s)
+TITLE_F = _title_font()
+YEAR_F = ANT(120)
 
 def crown(d, cx, y, s=1.0):
     p = [(-34, 30), (-34, 0), (-17, 16), (0, -6), (17, 16), (34, 0), (34, 30)]
     d.polygon([(cx + a * s, y + b * s) for a, b in p], fill=GOLD, outline=DARK)
 
 _DISC = {}
+DS = CFG.get("disc", 172)   # face/badge size (was 116; Harry 6 Dec: bigger and clearer)
 BADGES = WK + "/badges/"   # real badges from our club-logos store (RUL-KIB-011), downloaded here, not kept in the repo
 def badge_file(key):
     logo = ENT[key].get("logo")
@@ -111,7 +118,7 @@ FACES = REPO + "/.recordings/faces/"   # player faces (game-card photos), cached
 def face_disc(key):
     f = ENT[key].get("face"); f = FACES + f if f else None
     if not f or not os.path.exists(f): return None
-    c1, c2, tx = KIT[key]; S = 116
+    c1, c2, tx = KIT[key]; S = DS
     src = Image.open(f).convert("RGBA"); bb = src.getbbox(); src = src.crop(bb) if bb else src
     side = min(src.width, src.height); src = src.crop(((src.width - side) // 2, 0, (src.width + side) // 2, side)).resize((S - 12, S - 12), Image.LANCZOS)
     lay = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
@@ -119,25 +126,25 @@ def face_disc(key):
     m = Image.new("L", (S - 12, S - 12), 0); ImageDraw.Draw(m).ellipse([0, 0, S - 13, S - 13], fill=255)
     m = Image.composite(src.getchannel("A"), Image.new("L", m.size, 0), m) if src.mode == "RGBA" else m
     lay.paste(src, (6, 6), m)
-    fc = ANT(24); code = CODE[key]; w = d.textlength(code, font=fc)       # nation code on a little tab
-    d.rounded_rectangle([(S - w) / 2 - 8, S - 30, (S + w) / 2 + 8, S - 2], radius=8, fill=c1); d.text(((S - w) / 2, S - 31), code, font=fc, fill=tx)
+    fc = ANT(30); code = CODE[key]; w = d.textlength(code, font=fc)       # nation code on a little tab
+    d.rounded_rectangle([(S - w) / 2 - 9, S - 38, (S + w) / 2 + 9, S - 2], radius=9, fill=c1); d.text(((S - w) / 2, S - 40), code, font=fc, fill=tx)
     return lay
 def disc(club):
     if club in _DISC: return _DISC[club]
     fd = face_disc(club)
     if fd: _DISC[club] = fd; return fd
-    c1, c2, tx = KIT[club]; S = 116
+    c1, c2, tx = KIT[club]; S = DS
     lay = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     bf = badge_file(club)
     if bf:   # the badge inside a cream circle with a kit-colour ring
         d.ellipse([2, 2, S - 3, S - 3], fill=c1 if c1 != (246, 244, 238) else c2); d.ellipse([8, 8, S - 9, S - 9], fill=CREAM)
         bd = Image.open(bf).convert("RGBA"); bb = bd.getbbox(); bd = bd.crop(bb) if bb else bd
-        k = 80 / max(bd.size); bd = bd.resize((max(1, int(bd.width * k)), max(1, int(bd.height * k))), Image.LANCZOS)
+        k = S * 0.72 / max(bd.size); bd = bd.resize((max(1, int(bd.width * k)), max(1, int(bd.height * k))), Image.LANCZOS)
         lay.paste(bd, ((S - bd.width) // 2, (S - bd.height) // 2), bd)
         _DISC[club] = lay; return lay
     d.ellipse([2, 2, S - 3, S - 3], fill=c2); d.ellipse([10, 10, S - 11, S - 11], fill=c1)
-    f = ANT(38); code = CODE[club]; w = d.textlength(code, font=f)
-    d.text(((S - w) / 2, S / 2 - 30), code, font=f, fill=tx)
+    f = ANT(int(S * 0.33)); code = CODE[club]; w = d.textlength(code, font=f)
+    d.text(((S - w) / 2, S / 2 - S * 0.27), code, font=f, fill=tx)
     _DISC[club] = lay; return lay
 
 def bar(club, length, lead):
@@ -156,9 +163,7 @@ def bar(club, length, lead):
 
 def frame(T):
     im = BG.copy(); d = ImageDraw.Draw(im)
-    paste_c(im, HEAD1, W / 2, 70); paste_c(im, HEAD2, W / 2, 172)
-    sub = CFG.get("sub", ""); fs = ANT(30); w = d.textlength(sub, font=fs)
-    d.text(((W - w) / 2, 300), sub, font=fs, fill=(205, 215, 205))
+    w = d.textlength(TITLE, font=TITLE_F); d.text(((W - w) / 2, 70), TITLE, font=TITLE_F, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     k = int((T - T0) // DT); frac = (T - T0) - k * DT
     if T < T0: k, frac = -1, DT
     k = min(k, len(YEARS) - 1)
@@ -169,11 +174,11 @@ def frame(T):
     # year
     yr = str(YEARS[max(k, 0)]); w = d.textlength(yr, font=YEAR_F)
     if k >= 0:
-        d.text(((W - w) / 2, 322), yr, font=YEAR_F, fill=GOLD, stroke_width=6, stroke_fill=DARK)
+        d.text(((W - w) / 2, 150), yr, font=YEAR_F, fill=GOLD, stroke_width=6, stroke_fill=DARK)
         if YEARS[k] in GAPS:
-            t2 = GAPS[YEARS[k]]; f2 = ANT(34); w2 = d.textlength(t2, font=f2); d.text(((W - w2) / 2, 514), t2, font=f2, fill=GOLD)
+            t2 = GAPS[YEARS[k]]; f2 = ANT(34); w2 = d.textlength(t2, font=f2); d.text(((W - w2) / 2, 300), t2, font=f2, fill=GOLD)
     else:
-        t2 = f"{YEARS[0]} → {YEARS[-1]}"; w2 = d.textlength(t2, font=YEAR_F); d.text(((W - w2) / 2, 330), t2, font=YEAR_F, fill=GOLD, stroke_width=6, stroke_fill=DARK)
+        t2 = f"{YEARS[0]} → {YEARS[-1]}"; w2 = d.textlength(t2, font=YEAR_F); d.text(((W - w2) / 2, 150), t2, font=YEAR_F, fill=GOLD, stroke_width=6, stroke_fill=DARK)
     # values + ranks (tweened)
     clubs = set(s_now["order"][:TOPN + 1]) | set(s_prev["order"][:TOPN + 1])
     val = {c: s_prev["cnt"].get(c, 0) + (s_now["cnt"].get(c, 0) - s_prev["cnt"].get(c, 0)) * ua for c in clubs}
@@ -181,22 +186,22 @@ def frame(T):
     pos = {c: rank(s_prev, c) + (rank(s_now, c) - rank(s_prev, c)) * ur for c in clubs}
     vmax = max([1.0] + list(val.values()))
     leader = s_now["order"][0] if s_now["order"] else None
-    Y0, STEP = 610, CFG.get("step", 228)
+    Y0, STEP = 360, CFG.get("step", 292)
     for c in sorted(clubs, key=lambda c: -pos[c]):
         p = pos[c]
         if p >= TOPN: continue
         y = Y0 + p * STEP
         alpha = max(0.0, min(1.0, TOPN - p)) if p > TOPN - 1 else 1.0
-        L = 690 * val[c] / vmax
-        OY = 40; lay = Image.new("RGBA", (W, 190 + OY), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+        BX = 40 + DS + 22; L = (W - BX - 150) * val[c] / vmax
+        OY = 40; BY = OY + (DS - 122) // 2 - 14; lay = Image.new("RGBA", (W, DS + 60 + OY), (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
         dl = disc(c); lay.paste(dl, (40, OY), dl)
-        if c == leader and val[c] > 0: crown(ld, 98, OY - 28, 0.9)
-        b, name = bar(c, max(L, 14), c == leader and val[c] > 0); lay.paste(b, (176, OY), b)
-        num = str(int(round(val[c]))); fn = ANT(64); ld.text((176 + b.width + 14, OY + 12), num, font=fn, fill=CREAM, stroke_width=3, stroke_fill=DARK)
+        if c == leader and val[c] > 0: crown(ld, 40 + DS / 2, OY - 30, 1.0)
+        b, name = bar(c, max(L, 14), c == leader and val[c] > 0); lay.paste(b, (BX, BY), b)
+        num = str(int(round(val[c]))); fn = ANT(64); ld.text((BX + b.width + 14, BY + 12), num, font=fn, fill=CREAM, stroke_width=3, stroke_fill=DARK)
         if ld.textlength(name, font=ANT(46)) + 40 >= L:   # short bar: the name sits after the number
-            ld.text((176 + b.width + 30 + ld.textlength(num, font=fn), OY + 26), name, font=ANT(40), fill=CREAM, stroke_width=3, stroke_fill=DARK)
+            ld.text((BX + b.width + 30 + ld.textlength(num, font=fn), BY + 26), name, font=ANT(40), fill=CREAM, stroke_width=3, stroke_fill=DARK)
         lt = s_now["last"].get(c) or s_prev["last"].get(c)
-        if lt: ld.text((182, OY + 128), CFG.get("last_word", "LAST: ") + lt, font=ANT(30), fill=(200, 212, 200))
+        if lt: ld.text((BX + 6, BY + 128), CFG.get("last_word", "LAST: ") + lt, font=ANT(30), fill=(200, 212, 200))
         if alpha < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * alpha)))
         im.paste(lay, (0, int(y) - OY), lay)
     # awards so far
