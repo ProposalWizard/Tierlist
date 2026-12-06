@@ -1,0 +1,14 @@
+{
+  "template": "profile",
+  "_note": "EXAMPLE ONLY, PLACEHOLDER VALUES. Not a real player.",
+  "player": "Player Name",
+  "subtitle": "Club Name · Position",
+  "badge": "arsenal",
+  "colour": [219, 0, 7],
+  "facts": [
+    {"label": "Age", "value": "00"},
+    {"label": "Height", "value": "000 cm"},
+    {"label": "Country", "value": "Country"},
+    {"label": "Value", "value": "£00m"}
+  ]
+}

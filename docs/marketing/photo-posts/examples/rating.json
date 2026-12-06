@@ -1,0 +1,12 @@
+{
+  "template": "rating",
+  "_note": "EXAMPLE ONLY, PLACEHOLDER VALUES. Not a real player, rating or match.",
+  "player": "Player Name",
+  "badge": "arsenal",
+  "colour": [219, 0, 7],
+  "rating": 8.7,
+  "match": "Home 0-0 Away",
+  "goals": 2,
+  "assists": 1,
+  "tag": "Player of the match"
+}

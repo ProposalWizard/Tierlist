@@ -36,12 +36,15 @@ for _d in (_big("W"), _big("L")):
         if g["date"] == _d: g["tag"] = "BIGGEST WIN"
 assert len(games) == CFG["games"], (len(games), CFG["games"])   # the count checked against a second source
 
-# timing: slow start, faster middle, each game lands at t_i
-T0 = 1.0; t = T0; land = []
-for i in range(len(games)):
-    land.append(t); t += 0.6 if i < 5 else (0.4 if i < 15 else 0.245)
-T_END_GAMES = t + 0.6
-T_TODAY = T_END_GAMES + 2.4; T_POP = T_TODAY + 2.6; TOTAL = T_POP + 3.0
+# timing (Harry 6 Dec): the list scrolls UP at one steady speed the whole way; a result counts, with its drum hit,
+# the moment it passes up through the gate under the boxes. The first one is already at the gate at the start.
+sys.path.insert(0, os.path.dirname(T_DIR) + "/_shared"); import kit
+BEAT = CFG.get("beat", 0.25)                 # seconds between results = one beat (0.25 s = 120 bpm in eighths)
+T0 = 0.5                                     # the first result reaches the gate here
+land = [T0 + i * BEAT for i in range(len(games))]
+T_END_GAMES = land[-1] + 0.35
+TOTAL = T_END_GAMES + CFG.get("end_hold", 2.2)   # Harry: "the last 5 seconds again is useless"
+T_FOLLOW = kit.POP_FOLLOW; T_DISCORD = kit.pop_discord_time(TOTAL)
 
 LOOK = os.environ.get("LOOK", CFG.get("look", "gradient"))   # picked 6 Dec: the tiles stand out more than on the pitch
 def bg():
@@ -107,8 +110,8 @@ HEAD1 = italic(CFG["title1"], ANT(CFG.get("title_size", 84)), CREAM); HEAD2 = it
 COLS = [(CFG["a"]["short"] + " WINS", RED, 180, "A"), ("DRAWS", CREAM, 540, "="), (CFG["b"]["short"] + " WINS", SKY, 900, "B")]
 TW, TH, ROW = 340, 110, 122
 BOX_Y, BOX_H = 268, 330
-LIST_TOP = BOX_Y + BOX_H + 24          # tiles fade out under the boxes
-ENTRY_Y = 1690                         # the newest tile lands here
+LIST_TOP = BOX_Y + BOX_H + 24          # the gate: tiles count and vanish here
+GATE = LIST_TOP + 6
 
 # real badges (Harry 5 Dec, RUL-KIB-011), from club_logos -> our own Supabase storage, cached outside the repo
 BADGE_FILES = {"A": WK + "/badges/a.png", "B": WK + "/badges/b.png"}
@@ -158,20 +161,15 @@ def frame(T):
     if TILES is None: TILES = [tile(g) for g in games]
     im = BG.copy(); d = ImageDraw.Draw(im)
     done = [g for g, tl in zip(games, land) if tl <= T]
-    # the list: game i on row i, scrolled so the newest sits at ENTRY_Y
-    k = sum(1 for tl in land if tl <= T)
-    if k:
-        tl = land[k - 1]; prev = (k - 2) * ROW if k > 1 else (k - 1) * ROW
-        scroll = prev + ((k - 1) * ROW - prev) * ease((T - tl) / 0.25)
-    else: scroll = 0
+    # the list: game i sits on row i of a belt that moves up at ROW/BEAT px a second; it reaches the gate at land[i]
+    V = ROW / BEAT
     for i, (g, tl) in enumerate(zip(games, land)):
-        if tl > T: break
-        y = ENTRY_Y + i * ROW - scroll
-        if y < LIST_TOP - TH or y > H: continue
-        u = ease((T - tl) / 0.18); sc = 0.8 + 0.2 * u
-        lay = TILES[i] if sc >= 0.999 else TILES[i].resize((int(TW * sc), int(TH * sc)), Image.LANCZOS)
-        a = u * min(1.0, max(0.0, (y - LIST_TOP + TH) / 140))
-        if a < 1: lay = lay.copy(); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+        y = GATE + (tl - T) * V
+        if y > H or y < GATE - TH: continue
+        lay = TILES[i]
+        if y < GATE:                               # going through the gate: squeeze and fade into the box
+            a = max(0.0, (y - (GATE - TH)) / TH); sc = 0.85 + 0.15 * a
+            lay = lay.resize((int(TW * sc), int(TH * sc)), Image.LANCZOS); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
         cx = {"W": 180, "D": 540, "L": 900}[g["res"]]
         im.paste(lay, (int(cx - lay.width / 2), int(y + (TH - lay.height) / 2)), lay)
     # header on top of the list
@@ -188,30 +186,20 @@ def frame(T):
             for yy in (BOX_Y + 62, BOX_Y + 96): d.rounded_rectangle([cx - 46, yy, cx + 46, yy + 20], radius=6, fill=CREAM)
         else: badge(im, cx, BOX_Y + 82, 60, code)
         fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 152), lab, font=fl, fill=(215, 225, 215))
-        num = str(n[kk]); fn = ANT(124); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 178), num, font=fn, fill=GOLD if lead == kk else CREAM)
+        last_hit = max([tl for g, tl in zip(games, land) if g["res"] == kk and tl <= T], default=-9)
+        bump = 1.0 + 0.16 * max(0.0, 1 - (T - last_hit) / 0.18)          # the number kicks as a result lands
+        num = str(n[kk]); fn = ANT(int(124 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 178 - (bump - 1) * 60), num, font=fn, fill=GOLD if lead == kk else CREAM)
         if lead == kk: crown(d, cx, BOX_Y - 44)
     if T >= T_END_GAMES:
         _m = sum(g['res']=='W' for g in games) - sum(g['res']=='L' for g in games)
         txt = (f"{CFG['a']['short'] if _m > 0 else CFG['b']['short']} LEAD BY {abs(_m)} WIN" + ("S" if abs(_m) != 1 else "")) if _m else "DEAD LEVEL"; fp = ANT(56); w = d.textlength(txt, font=fp); cy = LIST_TOP + 20
         d.rounded_rectangle([(W - w) / 2 - 34, cy - 8, (W + w) / 2 + 34, cy + 82], radius=44, fill=GOLD, outline=DARK, width=4)
         d.text(((W - w) / 2, cy), txt, font=fp, fill=DARK)
-    if T >= T_TODAY:
-        u = ease((T - T_TODAY) / 0.3)
-        card = Image.new("RGBA", (900, 520), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
-        c.rounded_rectangle([0, 0, 899, 519], radius=48, fill=(14, 40, 26, 250), outline=GOLD + (255,), width=8)
-        def ct(y, t, f, colr): tw = c.textlength(t, font=f); c.text(((900 - tw) / 2, y), t, font=f, fill=colr)
-        ct(40, CFG.get("next_line", "THE NEXT ONE"), ANT(46), GOLD); ct(110, f"GAME {len(games) + 1}", ANT(170), CREAM)
-        ct(330, "WHICH COLUMN GETS IT?", ANT(60), CREAM); ct(420, "COMMENT YOUR SCORE", ANT(46), (190, 205, 190))
-        sc = 1.25 - 0.25 * u
-        card = card.resize((int(900 * sc), int(520 * sc)), Image.LANCZOS)
-        if u < 1: card.putalpha(card.getchannel("A").point(lambda v: int(v * u)))
-        im.paste(card, (int(W / 2 - card.width / 2), int(1180 - card.height / 2)), card)
-    if T >= T_POP:
-        u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
-        pop = discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
-        im.paste(pc, (int(W / 2 - pc.width / 2), int(1180 - pc.height / 2)), pc)
+    kit.paste_popup(im, FOLLOW, kit.popup_scale(T, T_FOLLOW, kit.POP_HOLD), 1180)
+    kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_DISCORD, kit.POP_HOLD + 0.4), 1180)
     return im
 
+FOLLOW = kit.follow_card(FA + "LuckiestGuy.ttf"); DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
 _DC = None
 def discord_card():
     global _DC
@@ -244,69 +232,33 @@ def main():
                     "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "160k", "-t", str(TOTAL), "-movflags", "+faststart", out], check=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(T_END_GAMES + 1), "-i", out, "-frames:v", "1", D + "/cover.jpg"], check=True)
-    print(out, "games end", round(T_END_GAMES, 1), "today card", round(T_TODAY, 1), "pop", round(T_POP, 1))
+    print(out, "games end", round(T_END_GAMES, 1), "follow", T_FOLLOW, "discord", round(T_DISCORD, 1), "total", round(TOTAL, 1))
 
 SFX_LOG = []
-def marimba(freq, dur=0.9, bright=1.0, sr=44100):
-    """A struck wooden bar (marimba), made in numpy: the bar's own overtones (x1, x3.93, x9.2) with their real
-    decay times, a 2 ms mallet click. A real instrument, so it keeps to RUL-KIB-010 (no whooshes or risers)."""
-    import numpy as np
-    t = np.arange(int(dur * sr)) / sr
-    x = (np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.42)
-         + 0.32 * bright * np.sin(2 * np.pi * freq * 3.93 * t) * np.exp(-t / 0.09)
-         + 0.08 * bright * np.sin(2 * np.pi * freq * 9.2 * t) * np.exp(-t / 0.03))
-    click = np.random.default_rng(int(freq)).standard_normal(int(0.002 * sr)) * 0.15 * bright
-    x[:len(click)] += click * np.linspace(1, 0, len(click))
-    x *= np.minimum(1, t / 0.0015)
-    return (x / np.abs(x).max()).astype(np.float32)
-
 SFX_LOG = []
 def mix_sfx(path):
-    """Harry 6 Dec: "the sounds aren't addictive enough, needs to be nice to listen to, each result should have a
-    slightly different tone (win, draw, loss)". Every result is a marimba note in one key (G major pentatonic), so
-    any run of results is a tune, never a clash:
-      team A win -> bright high notes that climb with each win in a row (a streak sounds like it is building)
-      draw       -> one soft middle note, the same every time (a shrug)
-      team B win -> darker low notes that step DOWN with each win in a row
-      gold tile  -> a quick three-note chord + the stamp;  lead pill -> the full chord + stamp
-      next-game card -> stamp;  Discord card -> a card slapped on a table
-    A light room echo (three short delays) glues the notes together."""
+    """Harry 6 Dec: drums that fit a beat, a slightly different hit per result. Results land exactly on the beat
+    (one every BEAT seconds), so the hits ARE the rhythm:
+      team A win -> snare      draw -> clap      team B win -> kick
+      a soft closed hi-hat on every off-beat keeps the groove going between them
+      gold tile (biggest win) -> crash + kick;  lead pill -> crash + kick + snare
+      pop-ups -> a stamp-like snare roll in (two quick snares)"""
     import numpy as np, wave
-    def load(n, start=0.0):
-        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{T_DIR}/sfx/{n}.mp3", "-ss", str(start), "-ac", "1", "-ar", "44100", "-f", "s16le", "-"], capture_output=True, check=True).stdout
-        return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
-    stamp, card = load("stamp", 0.025), load("card", 0.17)
-    sr = 44100; out = np.zeros(int(TOTAL * sr) + 2 * sr, np.float32)
+    sr = kit.SR; out = np.zeros(int(TOTAL * sr) + 2 * sr, np.float32)
     def put(x, t, g):
-        i = int(t * sr); out[i:i + len(x)] += x[:len(out) - i] * g
-    hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
-    UP = [79, 81, 83, 86, 88, 91]        # G5 A5 B5 D6 E6 G6: team A, climbing
-    DOWN = [64, 62, 59, 57, 55, 52]      # E4 D4 B3 A3 G3 E3: team B, falling
-    DRAW = 74                            # D5
-    notes = {}
-    def note(m, bright):
-        if (m, bright) not in notes: notes[(m, bright)] = marimba(hz(m), bright=bright)
-        return notes[(m, bright)]
-    streak, last = 0, None
-    for i, (g, tl) in enumerate(zip(games, land)):
-        r = g["res"]; streak = streak + 1 if r == last else 0; last = r
-        hl = g["tag"] == "BIGGEST WIN"
-        if r == "W": m, b, gain = UP[min(streak, len(UP) - 1)], 1.0, 0.55
-        elif r == "L": m, b, gain = DOWN[min(streak, len(DOWN) - 1)], 0.7, 0.62
-        else: m, b, gain = DRAW, 0.45, 0.42
-        put(note(m, b), tl, gain); SFX_LOG.append((tl, "note", g["date"] + " " + r))
-        if hl:
-            base = 79 if r == "W" else 55
-            for k, step in enumerate((0, 4, 7)): put(note(base + step, 1.0), tl + 0.06 * k, 0.4)
-            put(stamp, tl, 0.6)
-    for k, m in enumerate((67, 71, 74, 79, 83)): put(note(m, 1.0), T_END_GAMES + 0.07 * k, 0.45)
-    put(stamp, T_END_GAMES, 0.7); put(stamp, T_TODAY, 0.8); put(card, T_POP, 0.9)
-    dry = out.copy()
-    for dly, g in ((0.037, 0.22), (0.053, 0.16), (0.089, 0.12), (0.141, 0.08)):
-        k = int(dly * sr); out[k:] += dry[:-k] * g
-    out = out[:int(TOTAL * sr)]; out /= max(1e-6, np.abs(out).max()) / 0.89
+        i = int(t * sr)
+        if 0 <= i < len(out): out[i:i + len(x)] += x[:len(out) - i] * g
+    K, S, C, HT, CR = kit.kick(), kit.snare(), kit.clap(), kit.hat(), kit.crash()
+    for g, tl in zip(games, land):
+        r = g["res"]
+        put({"W": S, "D": C, "L": K}[r], tl, {"W": 0.75, "D": 0.6, "L": 0.95}[r]); SFX_LOG.append((tl, r, g["date"]))
+        put(HT, tl + BEAT / 2, 0.22)
+        if g["tag"] == "BIGGEST WIN": put(CR, tl, 0.45); put(K, tl, 0.7)
+    put(CR, T_END_GAMES, 0.6); put(K, T_END_GAMES, 0.9); put(S, T_END_GAMES, 0.6)
+    for tp in (T_FOLLOW, T_DISCORD): put(S, tp, 0.5); put(S, tp + 0.07, 0.6)
+    out = kit.room(out)[:int(TOTAL * sr)]; out /= max(1e-6, np.abs(out).max()) / 0.89
     w = wave.open(path + ".raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "loudnorm=I=-15:TP=-1.5", "-ar", "44100", "-ac", "2", path], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-ac", "2", path], check=True)
 
 def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=90)
 

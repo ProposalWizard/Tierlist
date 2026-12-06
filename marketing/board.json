@@ -1453,8 +1453,38 @@
     "script": "docs/marketing/videos/v28-every-arsenal-spurs/script.md",
     "cover": "docs/marketing/videos/v28-every-arsenal-spurs/cover.jpg",
     "video": "docs/marketing/videos/v28-every-arsenal-spurs/knowitball-v28-every-arsenal-spurs.mp4",
-    "seconds": 56.5,
+    "seconds": 47.3,
     "links": [],
-    "log": "2026-12-06 built (Harry: it's Arsenal v Spurs, not Chelsea). Totals checked vs Wikipedia 75-48-55. Gradient background picked over pitch markings. | 2026-12-06 new sound: marimba notes, one key; Arsenal wins climb, Spurs wins fall, draws a soft middle note. Now built from _template-every-game (config.json)."
+    "log": "2026-12-06 built (Harry: it's Arsenal v Spurs, not Chelsea). Totals checked vs Wikipedia 75-48-55. Gradient background picked over pitch markings. | 2026-12-06 new sound: marimba notes, one key; Arsenal wins climb, Spurs wins fall, draws a soft middle note. Now built from _template-every-game (config.json). | 2026-12-06 Harry's notes applied: results start at the top and pass a gate at one steady speed, drum hits (snare = Arsenal win, clap = draw, kick = Spurs win), gold big wins kept, follow pop-up at 15 s, Discord pop-up at 40 s, dead end cut. 47.3 s."
+  },
+  {
+    "id": "v29-ballondor-player-race",
+    "title": "Most Ballon d'Ors: the race, 1956-2025",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-06T15:30:00Z",
+    "postOn": "",
+    "line": "Race format (like v24's 142k one) by player: top 5 at every moment, player faces, Messi pulls away to 8.",
+    "script": "docs/marketing/videos/v29-ballondor-player-race/script.md",
+    "cover": "docs/marketing/videos/v29-ballondor-player-race/cover.jpg",
+    "video": "docs/marketing/videos/v29-ballondor-player-race/knowitball-v29-ballondor-player-race.mp4",
+    "seconds": 0,
+    "links": [],
+    "log": "2026-12-06 built on the race template: one steady speed, drum hits per award, follow pop-up at 15 s, Discord pop-up near the end, gradient look."
+  },
+  {
+    "id": "v30-seriea-title-race",
+    "title": "Serie A titles: the race, 1898-2026",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-06T15:30:00Z",
+    "postOn": "",
+    "line": "Race format for Serie A: every title since 1898, top 5 at every moment, Juventus pull away.",
+    "script": "docs/marketing/videos/v30-seriea-title-race/script.md",
+    "cover": "docs/marketing/videos/v30-seriea-title-race/cover.jpg",
+    "video": "docs/marketing/videos/v30-seriea-title-race/knowitball-v30-seriea-title-race.mp4",
+    "seconds": 0,
+    "links": [],
+    "log": "2026-12-06 built on the race template: one steady speed, drum hits per award, follow pop-up at 15 s, Discord pop-up near the end, gradient look."
   }
 ]

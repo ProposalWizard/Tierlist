@@ -1,0 +1,8 @@
+{
+  "template": "score",
+  "_note": "True result: Arsenal 4-1 Tottenham, Premier League, 23 Nov 2025. Scorers left out on purpose (not verified).",
+  "competition": "Premier League",
+  "date": "23 Nov 2025",
+  "home": {"name": "Arsenal", "badge": "arsenal", "colour": [219, 0, 7], "score": 4},
+  "away": {"name": "Tottenham", "badge": "tottenhamhotspur", "colour": [19, 34, 87], "score": 1}
+}

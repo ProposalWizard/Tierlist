@@ -301,7 +301,8 @@
     14,
     44,
     28
-   ]
+   ],
+   "face": "Stanley_Matthews_face.png"
   },
   "Alfredo Di Stefano": {
    "label": "DI STEFANO",
@@ -320,7 +321,8 @@
     244,
     236,
     214
-   ]
+   ],
+   "face": "Alfredo_Di_Stefano_face.png"
   },
   "Raymond Kopa": {
    "label": "KOPA",
@@ -339,7 +341,8 @@
     244,
     236,
     214
-   ]
+   ],
+   "face": "Raymond_Kopa_face.png"
   },
   "Luis Suárez": {
    "label": "SUÁREZ",
@@ -358,7 +361,8 @@
     244,
     236,
     214
-   ]
+   ],
+   "face": "Luis_Suárez_face.png"
   },
   "Omar Sivori": {
    "label": "SIVORI",
@@ -377,7 +381,8 @@
     244,
     236,
     214
-   ]
+   ],
+   "face": "Omar_Sivori_face.png"
   },
   "Josef Masopust": {
    "label": "MASOPUST",
@@ -567,7 +572,8 @@
     14,
     44,
     28
-   ]
+   ],
+   "face": "Johan_Cruyff_face.png"
   },
   "Franz Beckenbauer": {
    "label": "BECKENBAUER",
@@ -586,7 +592,8 @@
     14,
     44,
     28
-   ]
+   ],
+   "face": "Franz_Beckenbauer_face.png"
   },
   "Oleg Blokhin": {
    "label": "BLOKHIN",
@@ -643,7 +650,8 @@
     14,
     44,
     28
-   ]
+   ],
+   "face": "Kevin_Keegan_face.png"
   },
   "Karl-Heinz Rummenigge": {
    "label": "RUMMENIGGE",
@@ -662,7 +670,8 @@
     14,
     44,
     28
-   ]
+   ],
+   "face": "Karl-Heinz_Rummenigge_face.png"
   },
   "Paolo Rossi": {
    "label": "ROSSI",
@@ -700,7 +709,8 @@
     244,
     236,
     214
-   ]
+   ],
+   "face": "Michel_Platini_face.png"
   },
   "Igor Belanov": {
    "label": "BELANOV",
@@ -757,7 +767,8 @@
     14,
     44,
     28
-   ]
+   ],
+   "face": "Marco_van_Basten_face.png"
   },
   "Lothar Matthaus": {
    "label": "MATTHAUS",
@@ -1080,7 +1091,8 @@
     244,
     236,
     214
-   ]
+   ],
+   "face": "Cristiano_Ronaldo_face.png"
   },
   "Lionel Messi": {
    "label": "MESSI",
@@ -1099,7 +1111,8 @@
     14,
     44,
     28
-   ]
+   ],
+   "face": "Lionel_Messi_face.png"
   },
   "Luka Modric": {
    "label": "MODRIC",

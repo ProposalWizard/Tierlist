@@ -50,7 +50,9 @@ TOP = [(c, FINAL["cnt"][c]) for c in FINAL["order"][:TOPN]]
 # ---------------------------------------------------------------- timing (Harry 6 Dec: "sped up quite a bit")
 T0 = CFG.get("t0", 1.2); DT = CFG.get("dt", 0.42)
 T_YEARS_END = T0 + DT * len(YEARS)
-T_FINAL = T_YEARS_END + 0.5; T_POP = T_FINAL + CFG.get("final_hold", 3.2); TOTAL = T_POP + 3.0
+T_FINAL = T_YEARS_END + 0.4; TOTAL = T_FINAL + CFG.get("final_hold", 2.6)   # Harry 6 Dec: no dead last 5 seconds
+sys.path.insert(0, os.path.dirname(T_DIR) + "/_shared"); import kit
+T_FOLLOW = kit.POP_FOLLOW; T_DISCORD = kit.pop_discord_time(TOTAL)
 LEAD_CHANGES = [k for k in range(1, len(YEARS)) if STATES[k]["order"][:1] != STATES[k - 1]["order"][:1] and STATES[k - 1]["order"]]
 
 def ease(u): u = min(max(u, 0.0), 1.0); return 1 - (1 - u) ** 3
@@ -105,8 +107,25 @@ def badge_file(key):
         r = subprocess.run(["curl", "-sf", "-o", f, "https://cagkgfketucousksgtbk.supabase.co/storage/v1/object/public/tierlist-images/club-logos/" + logo + ".png"])
         if r.returncode: return None
     return f
+FACES = REPO + "/.recordings/faces/"   # player faces (game-card photos), cached outside the repo
+def face_disc(key):
+    f = ENT[key].get("face"); f = FACES + f if f else None
+    if not f or not os.path.exists(f): return None
+    c1, c2, tx = KIT[key]; S = 116
+    src = Image.open(f).convert("RGBA"); bb = src.getbbox(); src = src.crop(bb) if bb else src
+    side = min(src.width, src.height); src = src.crop(((src.width - side) // 2, 0, (src.width + side) // 2, side)).resize((S - 12, S - 12), Image.LANCZOS)
+    lay = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    d.ellipse([0, 0, S - 1, S - 1], fill=c1); d.ellipse([4, 4, S - 5, S - 5], fill=c2); d.ellipse([6, 6, S - 7, S - 7], fill=(30, 44, 40))
+    m = Image.new("L", (S - 12, S - 12), 0); ImageDraw.Draw(m).ellipse([0, 0, S - 13, S - 13], fill=255)
+    m = Image.composite(src.getchannel("A"), Image.new("L", m.size, 0), m) if src.mode == "RGBA" else m
+    lay.paste(src, (6, 6), m)
+    fc = ANT(24); code = CODE[key]; w = d.textlength(code, font=fc)       # nation code on a little tab
+    d.rounded_rectangle([(S - w) / 2 - 8, S - 30, (S + w) / 2 + 8, S - 2], radius=8, fill=c1); d.text(((S - w) / 2, S - 31), code, font=fc, fill=tx)
+    return lay
 def disc(club):
     if club in _DISC: return _DISC[club]
+    fd = face_disc(club)
+    if fd: _DISC[club] = fd; return fd
     c1, c2, tx = KIT[club]; S = 116
     lay = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     bf = badge_file(club)
@@ -185,10 +204,8 @@ def frame(T):
         n = sum(len(AWARD.get(yy, [])) for yy in YEARS[:k + 1]); t3 = CFG["counter"].format(n=n); f3 = ANT(40); w3 = d.textlength(t3, font=f3)
         d.text(((W - w3) / 2, 1790), t3, font=f3, fill=(205, 215, 205))
     if T >= T_FINAL: final_card(im, ease((T - T_FINAL) / 0.45))
-    if T >= T_POP:
-        u = min(1.0, (T - T_POP) / 0.27); s = 0.55 + 0.6 * u / 0.75 if u < 0.75 else 1.0 + 0.1 * (1 - (u - 0.75) / 0.25)
-        pop = discord_card(); pc = pop.resize((max(1, int(pop.width * s)), max(1, int(pop.height * s))), Image.LANCZOS)
-        im.paste(pc, (int(W / 2 - pc.width / 2), int(1080 - pc.height / 2)), pc)
+    kit.paste_popup(im, FOLLOW, kit.popup_scale(T, T_FOLLOW, kit.POP_HOLD), 1150)
+    if T < T_FINAL: kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_DISCORD, kit.POP_HOLD + 0.4), 1150)
     return im
 
 def final_card(im, u):
@@ -203,6 +220,7 @@ def final_card(im, u):
     if u < 1: card.putalpha(card.getchannel("A").point(lambda v: int(v * u)))
     im.paste(card, (int(W / 2 - card.width / 2), int(1060 - card.height / 2)), card)
 
+FOLLOW = kit.follow_card(FA + "LuckiestGuy.ttf"); DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
 _DC = None
 def discord_card():
     global _DC
@@ -237,32 +255,32 @@ def marimba(freq, dur=0.9, bright=1.0):
     x *= np.minimum(1, t / 0.0015); return (x / np.abs(x).max()).astype(np.float32)
 
 def sound_events():
-    """Each award is a marimba note in G major pentatonic, so the race plays a tune: the note is set by the winner's
-    rank after the award (1st = top note, falling with rank), rising one step through the scale as the years pass.
-    A new leader gets a three-note chord + the stamp; the final card a full chord; Discord a card slap."""
-    ev = []; SCALE = [55, 57, 59, 62, 64, 67, 69, 71, 74, 76, 79, 81, 83, 86]
+    """Harry 6 Dec: drums that fit a beat, not piano. One year = one beat (DT), so the hits are the rhythm:
+      award that makes or keeps a leader -> kick + snare;  rank 2-3 -> snare;  rank 4-5 -> clap;  lower -> kick
+      a soft closed hi-hat on every off-beat;  new leader -> crash;  final card -> crash + kick + snare;
+      pop-ups -> two quick snares."""
+    ev = []
     for k, y in enumerate(YEARS):
+        t = T0 + k * DT
         for who, _ in AWARD.get(y, []):
             r = STATES[k]["order"].index(who)
-            base = 4 + int(4 * k / max(1, len(YEARS) - 1)); m = SCALE[min(len(SCALE) - 1, base + max(0, 5 - r))]
-            ev.append((T0 + k * DT, ("note", m), 0.5 if r else 0.62, f"{y}: {NAME[who]} +1 (rank {r + 1})"))
-    for k in LEAD_CHANGES:
-        t = T0 + k * DT + 0.18
-        for j, m in enumerate((67, 71, 74)): ev.append((t + 0.06 * j, ("note", m), 0.4, ""))
-        ev.append((t, ("sfx", "stamp"), 0.7, f"{YEARS[k]}: new leader {NAME[STATES[k]['order'][0]]}"))
-    for j, m in enumerate((67, 71, 74, 79, 83)): ev.append((T_FINAL + 0.07 * j, ("note", m), 0.45, "final card" if not j else ""))
-    ev.append((T_POP, ("sfx", "card"), 0.8, "Discord pop-up lands"))
+            if r == 0: ev += [(t, "K", 0.8, f"{y}: {NAME[who]} leads"), (t, "S", 0.75, "")]
+            elif r <= 2: ev.append((t, "S", 0.7, f"{y}: {NAME[who]} rank {r + 1}"))
+            elif r <= 4: ev.append((t, "C", 0.6, f"{y}: {NAME[who]} rank {r + 1}"))
+            else: ev.append((t, "K", 0.7, f"{y}: {NAME[who]} rank {r + 1}"))
+        ev.append((t + DT / 2, "H", 0.22, ""))
+    for k in LEAD_CHANGES: ev.append((T0 + k * DT, "CR", 0.5, f"{YEARS[k]}: new leader {NAME[STATES[k]['order'][0]]}"))
+    ev += [(T_FINAL, "CR", 0.6, "final card"), (T_FINAL, "K", 0.9, ""), (T_FINAL, "S", 0.6, "")]
+    for tp in (T_FOLLOW, T_DISCORD): ev += [(tp, "S", 0.5, "pop-up"), (tp + 0.07, "S", 0.6, "")]
     return sorted(ev, key=lambda e: e[0])
 
 def mix(path):
-    mixb = np.zeros(int(TOTAL * SR) + 2 * SR, np.float32); cache = {}
-    for t, (kind, v), g, _ in sound_events():
-        if (kind, v) not in cache: cache[(kind, v)] = marimba(440.0 * 2 ** ((v - 69) / 12)) if kind == "note" else load(v)
-        a = cache[(kind, v)]; i = int(t * SR); mixb[i:i + len(a)] += g * a[:len(mixb) - i]
-    dry = mixb.copy()
-    for dly, g in ((0.037, 0.22), (0.053, 0.16), (0.089, 0.12), (0.141, 0.08)):
-        k = int(dly * SR); mixb[k:] += dry[:-k] * g
-    mixb = mixb[:int(TOTAL * SR)]; mixb /= max(1e-6, np.abs(mixb).max()) / 0.89
+    mixb = np.zeros(int(TOTAL * SR) + 2 * SR, np.float32)
+    HITS = {"K": kit.kick(), "S": kit.snare(), "C": kit.clap(), "H": kit.hat(), "CR": kit.crash()}
+    for t, n, g, _ in sound_events():
+        a = HITS[n]; i = int(t * SR)
+        if i < len(mixb): mixb[i:i + len(a)] += g * a[:len(mixb) - i]
+    mixb = kit.room(mixb)[:int(TOTAL * SR)]; mixb /= max(1e-6, np.abs(mixb).max()) / 0.89
     import wave
     w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mixb * 32767).astype(np.int16).tobytes()); w.close()
 
@@ -274,7 +292,8 @@ def main():
         for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         return
     if "--events" in sys.argv:
-        for e in sound_events(): print(f"{e[0]:6.2f}  {e[1]}  {e[3]}")
+        for e in sound_events():
+            if e[3]: print(f"{e[0]:6.2f}  {e[1]:2s}  {e[3]}")
         return
     from multiprocessing import Pool
     shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
@@ -287,7 +306,7 @@ def main():
                     "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-t", str(TOTAL), "-movflags", "+faststart", out], check=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(round(T_YEARS_END * 0.7, 1)), "-i", out, "-frames:v", "1", D + "/cover.jpg"], check=True)
-    print(out, "years end", round(T_YEARS_END, 1), "final", round(T_FINAL, 1), "pop", T_POP)
+    print(out, "years end", round(T_YEARS_END, 1), "final", round(T_FINAL, 1), "follow", T_FOLLOW, "discord", round(T_DISCORD, 1), "total", round(TOTAL, 1))
 
 if __name__ == "__main__":
     main()

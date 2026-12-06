@@ -1,0 +1,8 @@
+{
+  "template": "stat",
+  "_note": "True fact: Arsenal v Tottenham league head-to-head, 178 games: Arsenal 75 wins, 48 draws, Spurs 55 (checked against Wikipedia).",
+  "text": "Arsenal have won **75** of 178 league North London derbies. Spurs have won **55**. 👀",
+  "badges": ["arsenal", "tottenhamhotspur"],
+  "colours": [[219, 0, 7], [19, 34, 87]],
+  "source": "League games only. Source: Wikipedia"
+}
