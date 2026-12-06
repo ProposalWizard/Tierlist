@@ -1,0 +1,83 @@
+{
+ "atm": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/atm.png",
+ "bet": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/betis.png",
+ "goals": [
+  {
+   "min": 6,
+   "label": "6'",
+   "name": "Pubill",
+   "team": "A",
+   "cap": "ATLÉTICO FIRST BLOOD"
+  },
+  {
+   "min": 31,
+   "label": "31'",
+   "name": "Giuliano Simeone",
+   "team": "A",
+   "cap": "ATLÉTICO ARE 2–0 UP"
+  },
+  {
+   "min": 39,
+   "label": "39'",
+   "name": "Isco",
+   "team": "B",
+   "cap": "BETIS HIT BACK"
+  },
+  {
+   "min": 46,
+   "label": "46'",
+   "name": "Abde",
+   "team": "B",
+   "cap": "LEVEL AT 2–2"
+  },
+  {
+   "min": 51,
+   "label": "51'",
+   "name": "Cucho",
+   "team": "B",
+   "cap": "BETIS TURN IT AROUND"
+  },
+  {
+   "min": 55,
+   "label": "55'",
+   "name": "Deossa",
+   "team": "B",
+   "cap": "BETIS 4–2 UP"
+  },
+  {
+   "min": 64,
+   "label": "64'",
+   "name": "Baena",
+   "team": "A",
+   "cap": "ATLÉTICO FIGHT BACK"
+  },
+  {
+   "min": 67,
+   "label": "67'",
+   "name": "Jonathan David",
+   "team": "A",
+   "cap": "4–4. ALL SQUARE"
+  },
+  {
+   "min": 81,
+   "label": "81'",
+   "name": "Grimaldo (pen)",
+   "team": "A",
+   "cap": "ATLÉTICO 5–4 UP"
+  },
+  {
+   "min": 86,
+   "label": "86'",
+   "name": "Parrott",
+   "team": "B",
+   "cap": "5–5. WHAT A GAME"
+  },
+  {
+   "min": 99,
+   "label": "90+9'",
+   "name": "Abde",
+   "team": "B",
+   "cap": "BETIS WIN IT"
+  }
+ ]
+}

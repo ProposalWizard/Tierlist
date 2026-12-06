@@ -1,0 +1,74 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="c" width="1080" height="1920"></canvas><script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=1080,H=1920;
+const F="'Inter Display','Inter',Arial,sans-serif";
+let D,IA,IB,GT=[],START=2.4,SLOT=2.8,TRAVEL=1.0,OUT=5;
+const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+const COL={A:"#d6342a",B:"#0fb565"};
+window.setup=async d=>{D=d;IA=await load(d.atm);IB=await load(d.bet);
+ // goal moments: each slot starts at START+i*SLOT, goal lands TRAVEL after; last slot is long
+ GT=d.goals.map((_,i)=>START+i*SLOT+TRAVEL);const n=d.goals.length;GT[n-1]=START+(n-1)*SLOT+4.2};
+const LAST=()=>D.goals.length-1;
+window.DUR=()=>GT[LAST()]+OUT;
+window.EVENTS=()=>({goals:GT,start:START,last:LAST()});
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function t(s,x,y,sz,col,o={}){g.save();g.font=`${o.w||900} ${sz}px ${F}`;g.textAlign=o.a||"center";g.textBaseline="middle";g.fillStyle=col;g.globalAlpha=o.al??1;if(o.ls)g.letterSpacing=o.ls+"px";if(o.shadow){g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=o.shadow;g.shadowOffsetY=4}g.fillText(s,x,y,o.maxW);g.restore()}
+// clock minute at time tt
+function minuteAt(tt){const G=D.goals,n=G.length;
+ if(tt<START)return 0;
+ let i=Math.min(n-1,Math.max(0,Math.floor((tt-START)/SLOT)));
+ let s0=START+i*SLOT,prev=i?G[i-1].min:0,cur=G[i].min;
+ if(i<n-1){const k=eio((tt-s0)/TRAVEL);return prev+(cur-prev)*k}
+ // last slot: 86 -> 90 quickly, then crawl 90+1..90+9 with tension
+ const e=tt-s0;if(e<.8)return prev+(90-prev)*eio(e/.8);
+ const k=cl((e-.8)/(4.2-.8));return 90+9*Math.pow(k,1.6)}
+const clockStr=m=>m<=90?Math.floor(m)+"'":"90+"+Math.min(9,Math.floor(m-90))+"'";
+function scoreAt(tt){let a=0,b=0;D.goals.forEach((x,i)=>{if(tt>=GT[i]){x.team=="A"?a++:b++}});return[a,b]}
+window.draw=tt=>{
+ const n=D.goals.length;let gi=-1;GT.forEach((x,i)=>{if(tt>=x)gi=i});
+ const since=gi>=0?tt-GT[gi]:99,fin=tt>=GT[LAST()],fe=fin?tt-GT[LAST()]:-1;
+ // background
+ const bgc=g.createRadialGradient(W/2,500,100,W/2,700,1500);bgc.addColorStop(0,"#5b3fd0");bgc.addColorStop(.45,"#3a25a0");bgc.addColorStop(1,"#1d1250");g.fillStyle=bgc;g.fillRect(0,0,W,H);
+ g.save();g.globalAlpha=.05;g.fillStyle="#fff";for(let i=-4;i<14;i++){g.beginPath();g.moveTo(i*120,0);g.lineTo(i*120+40,0);g.lineTo(i*120-1000*0.4+40,H*.466);g.lineTo(i*120-1000*0.4,H*.466);g.fill()}g.restore();
+ // shake on goal
+ const sh=since<.5?Math.sin(since*70)*10*(1-since/.5):0;g.save();g.translate(sh,0);
+ t("KNOWITBALL",W/2,70,34,"#fff",{ls:8,al:.8});
+ t("ATLÉTICO v REAL BETIS",W/2,135,48,"#ffd65a",{ls:2});
+ const [sa,sb]=scoreAt(tt);
+ // badges
+ const bump=(team)=>gi>=0&&D.goals[gi].team==team?1+.18*Math.sin(cl(since/.6)*Math.PI):1;
+ [[150,IA,"A"],[930,IB,"B"]].forEach(([x,im,tm])=>{const b=bump(tm),glow=gi>=0&&D.goals[gi].team==tm?cl(1-since/1.2):0;g.save();g.translate(x,400);g.scale(b,b);if(glow>0){g.shadowColor=COL[tm];g.shadowBlur=70*glow}g.fillStyle="#fff";g.beginPath();g.arc(0,0,105,0,7);g.fill();g.shadowBlur=0;g.drawImage(im,-75,-75,150,150);g.restore()});
+ // score
+ const pulse=since<.5?1+.22*Math.sin(cl(since/.5)*Math.PI):1;
+ g.save();g.translate(W/2,400);g.scale(pulse,pulse);t(sa+" – "+sb,0,0,170,"#fff",{shadow:30,ls:-3});g.restore();
+ t("ATLÉTICO",150,540,34,"#fff",{ls:3,al:.9});t("BETIS",930,540,34,"#fff",{ls:3,al:.9});
+ // clock / scorer
+ const m=fin?99:minuteAt(tt),scoring=gi>=0&&since<1.5&&!(fin&&fe>1.5);
+ g.save();
+ if(fin&&fe>1.5){const k=ez((fe-1.5)/.6);t("BETIS WIN",W/2,690,100,"#5cf0c4",{al:k,shadow:24});t("6 – 5",W/2,800,120,"#ffd65a",{al:k,shadow:24})}
+ else if(scoring){const gg=D.goals[gi],k=ez(since/.25);g.translate(W/2,725);g.scale(.8+.2*k,.8+.2*k);t("GOAL!",0,-50,120,gg.team=="A"?"#ff6b5c":"#5cf0c4",{shadow:26,al:cl(k)});t(gg.name.toUpperCase()+"  "+gg.label,0,50,56,"#fff",{shadow:20,maxW:960,al:cl(k)})}
+ else{const tense=gi==n-2&&tt>GT[n-2]&&!fin&&m>=90;t(clockStr(m),W/2,730,tense?210:160,tense?"#ffd65a":"#fff",{shadow:24})}
+ g.restore();
+ // progress bar 0..99
+ const px=90,pw=900,py=870;rr(px,py-8,pw,16,8);g.fillStyle="rgba(255,255,255,.18)";g.fill();
+ const mm=Math.min(99,m);rr(px,py-8,Math.max(16,pw*mm/99),16,8);g.fillStyle="#fff";g.fill();
+ D.goals.forEach((x,i)=>{if(tt>=GT[i]){g.beginPath();g.arc(px+pw*x.min/99,py,13,0,7);g.fillStyle=COL[x.team];g.fill();g.lineWidth=4;g.strokeStyle="#fff";g.stroke()}});
+ // caption
+ if(gi>=0){const k=ez(since/.4);t(D.goals[gi].cap,W/2,930,50,"#5cf0c4",{al:k,shadow:16,maxW:980,ls:2})}
+ // goal rows
+ D.goals.forEach((x,i)=>{if(tt<GT[i]-.05)return;const e=ez((tt-GT[i])/.45),y=980+i*76,win=i==n-1,lastRow=win;
+  g.save();g.translate((1-e)*(x.team=="A"?-700:700),0);g.globalAlpha=e;
+  rr(90,y,900,66,18);g.fillStyle=win&&fin?"#ffd65a":"rgba(10,10,20,.8)";g.fill();g.lineWidth=2;g.strokeStyle=win&&fin?"#ffd65a":"#4a4f7a";g.stroke();
+  const fg=win&&fin?"#1d1250":"#fff";g.save();rr(90,y,12,66,6);g.fillStyle=COL[x.team];g.fill();g.restore();
+  t(x.label,124,y+35,34,fg,{a:"left"});t(x.name.toUpperCase(),290,y+35,36,fg,{a:"left",maxW:470});
+  let a=0,b=0;D.goals.forEach((q,j)=>{if(j<=i){q.team=="A"?a++:b++}});t(a+"–"+b,960,y+35,38,fg,{a:"right"});g.restore()});
+ g.restore();
+ // flash on goal
+ if(since<.18){g.fillStyle=`rgba(255,255,255,${.6*(1-since/.18)})`;g.fillRect(0,0,W,H)}
+ // confetti on final
+ if(fin){for(let i=0;i<140;i++){const r1=hash(i+1),r2=hash(i+300),r3=hash(i+700),st=r1*.5,k=fe-st;if(k<0)continue;const x=r2*W+Math.sin(k*3+i)*40,y=-40+k*(500+r3*500),a=cl(1-(fe-4)/1.5);if(a<=0)continue;g.save();g.translate(x,y);g.rotate(k*6+i);g.fillStyle=["#ffd65a","#5cf0c4","#fff","#0fb565","#ff6b5c"][i%5];g.globalAlpha=a;g.fillRect(-8,-4,16,8);g.restore()}}
+ // fade out
+ const dur=window.DUR();if(tt>dur-.8){g.fillStyle=`rgba(0,0,0,${cl((tt-(dur-.8))/.8)})`;g.fillRect(0,0,W,H)}
+};
+</script></body></html>
