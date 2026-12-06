@@ -105,8 +105,8 @@ def goal(im, cam, gx=0.0, net=True):
     L([gx, h, -w], [gx, h, w], pw, (250, 250, 250))
 
 KITS = {
-    "cunha": dict(shirt=(214, 32, 44), shorts=(250, 250, 250), socks=(24, 24, 28), skin=(156, 104, 74), hair=(30, 22, 18), boots=(250, 250, 250)),
-    "mbappe": dict(shirt=(246, 246, 248), shorts=(246, 246, 248), socks=(246, 246, 248), skin=(120, 80, 58), hair=(24, 18, 14), boots=(255, 120, 40)),
+    "cunha": dict(look="cunha", shirt=(214, 32, 44), shorts=(250, 250, 250), socks=(24, 24, 28), skin=(156, 104, 74), hair=(30, 22, 18), boots=(250, 250, 250)),
+    "mbappe": dict(look="mbappe", shirt=(246, 246, 248), shorts=(246, 246, 248), socks=(246, 246, 248), skin=(120, 80, 58), hair=(24, 18, 14), boots=(255, 120, 40)),
     "keeper": dict(shirt=(40, 200, 120), shorts=(30, 30, 36), socks=(40, 200, 120), skin=(222, 180, 150), hair=(90, 60, 30), boots=(30, 30, 30)),
     "def": dict(shirt=(235, 235, 240), shorts=(200, 30, 40), socks=(235, 235, 240), skin=(180, 130, 100), hair=(30, 20, 15), boots=(20, 20, 20)),
     "ghost": dict(shirt=(130, 150, 170), shorts=(110, 125, 140), socks=(130, 150, 170), skin=(150, 160, 170), hair=(110, 120, 130), boots=(110, 120, 130)),
@@ -138,14 +138,58 @@ def draw_men(im, cam, men, outline=True):
             for q in (pa, pb):
                 r = px / 2; d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=col)
         else:
-            _, _, ph, kit, J = it; r = cam.foc * 0.13 / ph[2]
+            _, _, ph, kit, J = it; r = cam.foc * (0.15 if kit.get("look") else 0.13) / ph[2]
             d.ellipse([ph[0] - r - 3, ph[1] - r - 3, ph[0] + r + 3, ph[1] + r + 3], fill=(12, 16, 20))
-            d.ellipse([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], fill=kit["skin"])
-            d.chord([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], 180, 360, fill=kit["hair"])
-            if kit.get("face") is not None:   # Harry 6 Dec: the real face on the 3D body (a big "bobblehead" photo disc)
-                fh = max(8, int(r * 3.5)); fw = max(6, int(fh * kit["face"].width / kit["face"].height))
-                fc = kit["face"].resize((fw, fh), Image.LANCZOS)   # the real head, cut out, no background (Harry, 6 Dec)
-                im.paste(fc, (int(ph[0] - fw / 2), int(ph[1] - fh * 0.56)), fc); d = ImageDraw.Draw(im)
+            if kit.get("look"): draw_head(im, cam, J, ph, r, kit); d = ImageDraw.Draw(im)
+            else:
+                d.ellipse([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], fill=kit["skin"])
+                d.chord([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], 180, 360, fill=kit["hair"])
+
+def draw_head(im, cam, J, ph, r, kit):
+    """A drawn head that turns with the body (Harry 6 Dec: photo heads looked wrong at every angle). Hair, ear, eyes,
+    brows, nose and (Cunha) a beard, placed from where the face points: s = sideways on screen, c = towards the camera."""
+    right = J["shoR"] - J["shoL"]; fw = np.cross([0, 1, 0], right); fw = fw / (np.linalg.norm(fw) + 1e-9)
+    H = J["head"]; pf = cam.p(H + fw * 0.12); s = max(-1, min(1, (pf[0] - ph[0]) / (cam.foc * 0.12 / ph[2])))
+    c = max(-1, min(1, (ph[2] - pf[2]) / 0.12)); sg = 1 if s >= 0 else -1; look = kit["look"]
+    R = int(r * 1.5) + 4; L = Image.new("RGBA", (2 * R, 2 * R), (0, 0, 0, 0)); g = ImageDraw.Draw(L); x0, y0 = R, R
+    E = lambda cx, cy, rx, ry, col: g.ellipse([x0 + cx - rx, y0 + cy - ry, x0 + cx + rx, y0 + cy + ry], fill=col)
+    skin, hair = kit["skin"], kit["hair"]; dk = tuple(int(v * 0.72) for v in skin)
+    E(0, 0, r, r, skin)
+    if abs(s) > 0.25 or c < -0.3:   # ear(s)
+        for ex in ([-s * 0.18 * r] if c > -0.3 else [-0.92 * r, 0.92 * r]): E(ex, 0.08 * r, 0.17 * r, 0.22 * r, dk)
+    back = c < -0.35
+    if look == "cunha":   # curly top with lighter tips, faded sides
+        hx = -s * 0.12 * r; top = -0.6 * r if not back else -0.25 * r
+        if abs(s) > 0.3 and not back: E(-sg * 0.5 * r, -0.25 * r, 0.5 * r, 0.45 * r, hair)   # back of the head
+        E(hx, top, 0.98 * r, (0.46 if not back else 0.9) * r, hair)
+        for i in range(9):
+            a = math.radians(190 + i * 20); cx = hx + 0.95 * r * math.cos(a); cy = top + 0.42 * r * math.sin(a)
+            E(cx, cy, 0.22 * r, 0.22 * r, hair); E(cx + 0.06 * r, cy - 0.06 * r, 0.07 * r, 0.07 * r, (110, 84, 60))
+    else:                 # short, tight
+        hx = -s * 0.1 * r
+        if abs(s) > 0.3 and not back: E(-sg * 0.5 * r, -0.3 * r, 0.5 * r, 0.42 * r, hair)
+        E(hx, -0.62 * r if not back else -0.25 * r, 0.98 * r, (0.42 if not back else 0.9) * r, hair)
+    if not back:
+        if look == "cunha":   # a short beard along the jaw and a moustache, on the face side
+            a0, a1 = (15, 165) if abs(s) < 0.4 else ((-10, 110) if s > 0 else (70, 190))
+            g.chord([x0 - r, y0 - r, x0 + r, y0 + r], a0, a1, fill=(40, 28, 22))
+            cx = s * 0.2 * r; E(cx, 0.2 * r, 0.72 * r, 0.42 * r, skin)
+            mx = s * 0.5 * r; g.line([(x0 + mx - 0.2 * r, y0 + 0.4 * r), (x0 + mx + 0.18 * r, y0 + 0.38 * r)], fill=(40, 28, 22), width=max(2, int(r * 0.1)))
+        ex = s * 0.55 * r; ey = 0.06 * r
+        eyes = [ex] if abs(s) > 0.55 else [ex - 0.3 * r * (1 - abs(s) * 0.6), ex + 0.3 * r * (1 - abs(s) * 0.6)]
+        for x in eyes:
+            E(x, ey, 0.11 * r, 0.08 * r, (250, 250, 250)); E(x + s * 0.03 * r, ey, 0.065 * r, 0.065 * r, (20, 16, 14))
+            g.line([(x0 + x - 0.15 * r, y0 + ey - 0.19 * r), (x0 + x + 0.15 * r, y0 + ey - 0.16 * r)], fill=hair, width=max(2, int(r * 0.08)))
+        if abs(s) > 0.35:   # nose pokes past the outline when side-on
+            nx = sg * 0.98 * r
+            g.polygon([(x0 + nx, y0 + 0.02 * r), (x0 + nx + sg * 0.17 * r, y0 + 0.22 * r), (x0 + nx, y0 + 0.3 * r)], fill=skin)
+        mx = s * 0.5 * r; g.line([(x0 + mx - 0.12 * r, y0 + 0.53 * r), (x0 + mx + 0.1 * r, y0 + 0.52 * r)], fill=(150, 70, 62), width=max(2, int(r * 0.07)))
+    m = Image.new("L", L.size, 0); ImageDraw.Draw(m).ellipse([x0 - r, y0 - r * (1.25 if look == "cunha" else 1.0), x0 + r * 1.2, y0 + r], fill=255)
+    if not back and abs(s) > 0.35: ImageDraw.Draw(m).polygon([(x0 + sg * 0.9 * r, y0), (x0 + sg * 1.25 * r, y0 + 0.25 * r), (x0 + sg * 0.9 * r, y0 + 0.35 * r)], fill=255)
+    if look == "cunha":
+        ImageDraw.Draw(m).ellipse([x0 - r * 1.25, y0 - r * 1.3, x0 + r * 1.25, y0 + 0.2 * r], fill=255)
+    L.putalpha(Image.fromarray(np.minimum(np.array(L.getchannel("A")), np.array(m))))
+    im.paste(L, (int(ph[0] - R), int(ph[1] - R)), L)
 
 def ball(im, cam, P, trail=None):
     d = ImageDraw.Draw(im)

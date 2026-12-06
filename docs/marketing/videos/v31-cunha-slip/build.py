@@ -554,34 +554,68 @@ def head_icon(name, h):
     return _FACES[key]
 KITS["cunha"] = dict(KITS["cunha"], face=None); KITS["mbappe"] = dict(KITS["mbappe"], face=None)
 def faces_on():
-    if KITS["cunha"]["face"] is None: KITS["cunha"]["face"] = _kit_face("cunha"); KITS["mbappe"]["face"] = _kit_face("mbappe")
+    pass   # drawn heads now (fig3d.draw_head); photo heads stay only on the progress bar and name tags
 
 SCENES = dict(l1=S_hook, l2=S_stats, l3=S_speed, l4=S_momentum, l5=S_lean, l6=S_arsenal, l7=S_mbappe, l8=S_compare, l9=S_deal, l10=S_end)
 
 def _scene(k, T):
     return SCENES[k](T, T - B0(k) if k != "l1" else T)
-TR = 0.36   # every section pushes up into the next one (Harry 6 Dec: "a really smooth transition")
+# ------------------------------------------------------------------ transitions (Harry 6 Dec: "get creative ... a character
+# moving across a screen ... clean continuous", after the TikTok "salt transition"): something from the video carries you in.
+TR = 0.56
+TRANS = {"l2": ("ball", None), "l3": ("runner", "cunha"), "l4": ("dive", (W / 2, 1150, 1)), "l5": ("ball", None),
+         "l6": ("dive", (W * 0.55, 820, 1)), "l7": ("runner", "mbappe"), "l8": ("dive", (W / 2, 600, -1)),
+         "l9": ("ball", None), "l10": ("runner", "cunha")}
+def sstep(a, b, x): x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)
+_RUN = {}
+def runner_sprite(kind, t):
+    """A big Cunha / Mbappe running in profile, transparent background, for the run-across wipe."""
+    key = (kind, round(t * 30))
+    if key not in _RUN:
+        J = striker(kind, (t * 0.65) % 0.6, 0, 0); p = J["pelvis"]
+        cam = Cam([p[0], 1.0, p[2] + 3.1], [p[0], 0.95, p[2]], fov=46, W=900, H=1500, cy=760)
+        L = Image.new("RGBA", (900, 1500), (0, 0, 0, 0)); draw_men(L, cam, [(J, KITS[kind], 1)])
+        a = np.array(L); g = (a[..., 1] > 80) & (a[..., 0] < 60) & (a[..., 2] < 70); a[g, 3] = 0   # drop the drawn shadow
+        _RUN[key] = Image.fromarray(a)
+    return _RUN[key]
+def transition(kind, arg, A, Bm, p):
+    if kind == "runner":   # he sprints across; the next scene is behind him
+        x = -380 + p * (W + 760); out = A.copy(); cut = int(min(W, max(0, x)))
+        if cut > 0: out.paste(Bm.crop((0, 0, cut, H)), (0, 0))
+        d = ImageDraw.Draw(out)
+        for i, y in enumerate((700, 860, 1020, 1180, 1340)):   # speed lines trailing him
+            ln = 260 + 90 * (i % 2); d.line([(x - 300 - ln, y), (x - 300, y)], fill=(255, 255, 255), width=10 - 2 * (i % 2))
+        d.rectangle([cut - 8, 0, cut, H], fill=WHITE)
+        S = runner_sprite(arg, p * 0.56); out.paste(S, (int(x - 450), 360), S); return out
+    if kind == "ball":     # the ball is struck at the camera; the next scene is inside it
+        q = p ** 1.8; r = 50 * math.exp(q * math.log(2600 / 50)); cx = W * (0.15 + 0.35 * sstep(0, 0.7, p)); cy = H * (1.02 - 0.52 * sstep(0, 0.7, p))
+        out = A.copy()
+        if p > 0.38:
+            m = Image.new("L", (W, H), 0); ri = r * 0.93; ImageDraw.Draw(m).ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=255); out.paste(Bm, (0, 0), m)
+        d = ImageDraw.Draw(out); w = max(6, int(r * 0.07))
+        if p <= 0.38:
+            L = ball_icon(max(8, int(r)), WHITE).rotate(-p * 900, resample=Image.BICUBIC); out.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)), L)
+        else: d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=DARK, width=w)
+        return out
+    if kind == "dive":     # dive into one spot of this scene and come out in the next (dir -1: pull back out of it)
+        fx, fy, dr = arg; q = sstep(0, 1, p)
+        if dr < 0: A, Bm, q = Bm, A, 1 - q
+        z = 1 + 4 * q * q; Az = A.resize((int(W * z), int(H * z)), Image.BILINEAR)
+        Az = Az.crop((int(fx * z - fx), int(fy * z - fy), int(fx * z - fx) + W, int(fy * z - fy) + H))
+        zb = 0.55 + 0.45 * sstep(0.3, 1, q); Bz = Bm.resize((int(W * zb), int(H * zb)), Image.BILINEAR)
+        Bf = Image.new("RGB", (W, H), DARK); Bf.paste(Bz, ((W - Bz.width) // 2, (H - Bz.height) // 2))
+        return Image.blend(Az, Bf, sstep(0.35, 0.75, q))
 def frame(T):
-    faces_on()
     k = line_at(T); i = LINES.index(k)
     nb = B0(LINES[i + 1]) if i + 1 < len(LINES) else 1e9
     if i > 0 and T < B0(k) + TR / 2: a, b, t0 = LINES[i - 1], k, B0(k)
     elif T > nb - TR / 2: a, b, t0 = k, LINES[i + 1], nb
     else: a = None
-    if a is None: im = _scene(k, T)
+    if a is None: im = _scene(k, T).convert("RGB")
     else:
-        p = min(1, max(0, (T - (t0 - TR / 2)) / TR)); q = p * p * (3 - 2 * p); q = q * q * (3 - 2 * q)
+        p = min(1, max(0, (T - (t0 - TR / 2)) / TR))
         A = _scene(a, min(T, t0 - 1e-3)).convert("RGB"); Bm = _scene(b, max(T, t0)).convert("RGB")
-        im = Image.new("RGB", (W, H)); off = int(q * H)
-        im.paste(A, (0, -off)); im.paste(Bm, (0, H - off))
-        sp = abs(math.sin(math.pi * p))   # motion blur, strongest mid-move
-        if sp > 0.15:
-            arr = np.asarray(im).astype(np.float32); n = int(2 + sp * 3); acc = arr.copy()
-            for j in range(1, n): acc[j * 5:] += arr[:-j * 5]
-            for j in range(1, n): acc[:-j * 5] += arr[j * 5:]
-            im = Image.fromarray(np.clip(acc / (2 * n - 1), 0, 255).astype(np.uint8))
-        im = im.convert("RGBA") if A.mode == "RGBA" else im
-    im = im if im.mode == "RGB" else im.convert("RGB")
+        im = transition(*TRANS[b], A, Bm, p)
     progress(im, T); (captions if VARIANT == "A" else captions_b)(im, T)
     return im
 
@@ -616,7 +650,13 @@ def audio():
     music *= 0.42 * duck * fade
     # the chapter checkpoints and every push between sections
     for c in CH_T[1:]: add(mixd, tick, c, 0.6); add(mixd, kit.kick(0.9), c, 0.35)
-    for k in LINES[1:]: add(mixd, kit.kick(0.7), B0(k), 0.25); add(mixd, kit.hat(), B0(k) - 0.06, 0.12)
+    soft = load(SFX + "kick-soft.mp3")
+    for k in LINES[1:]:
+        kind = TRANS[k][0]; t0 = B0(k) - TR / 2
+        if kind == "ball": add(mixd, kick_h, t0, 0.8)
+        elif kind == "runner":
+            for j in range(5): add(mixd, soft, t0 + 0.05 + j * 0.11, 0.45)
+        else: add(mixd, kit.kick(0.8), B0(k), 0.4); add(mixd, kit.hat(), B0(k), 0.2)
     # real photos: a camera shutter and a hit on every one
     for t0, lst in ((0.0, CUNHA_PH), (B0("l7"), MBAPPE_PH)):
         for i in range(len(lst)): add(mixd, shutter, t0 + i * PH_EACH, 0.5); add(mixd, kit.kick(0.9), t0 + i * PH_EACH, 0.45)
