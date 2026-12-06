@@ -43,7 +43,7 @@ BEAT = CFG.get("beat", 0.25)                 # seconds between results = one bea
 T0 = 0.5                                     # the first result reaches the gate here
 land = [T0 + i * BEAT for i in range(len(games))]
 T_END_GAMES = land[-1] + 0.35
-TOTAL = T_END_GAMES + CFG.get("end_hold", 2.2)   # Harry: "the last 5 seconds again is useless"
+TOTAL = T_END_GAMES + CFG.get("end_hold", 3.0)   # Harry: "the last 5 seconds again is useless"
 T_DISCORD = kit.pop_discord_time(TOTAL)
 # Harry 6 Dec (2nd note): the follow prompt is a small tile that rides the list in an EMPTY column 3 times;
 # a "+ FOLLOW" button pops as it goes through the gate, with a cowbell (not a drum) so it never reads as a result.
@@ -222,6 +222,8 @@ def frame(T):
         d.text(((W - w) / 2, cy), txt, font=fp, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
     for tl, cx in FOLLOW_SLOTS: kit.paste_at(im, FBUTTON, kit.button_scale(T, tl), cx, GATE - 20)
     kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_DISCORD, kit.POP_HOLD + 0.4), 1180)
+    if T >= T_END_GAMES + 0.3:   # Harry 6 Dec: the end had empty space under the lead pill, so the Discord card fills it and stays
+        kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_END_GAMES + 0.3, 99), 1150)
     return im
 
 FTILE = kit.follow_tile(FA + "LuckiestGuy.ttf", TW, TH); FBUTTON = kit.follow_button(FA + "LuckiestGuy.ttf"); DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
@@ -279,7 +281,7 @@ def mix_sfx(path):
         put({"W": S, "D": C, "L": K}[r], tl, {"W": 0.75, "D": 0.6, "L": 0.95}[r]); SFX_LOG.append((tl, r, g["date"]))
         put(HT, tl + BEAT / 2, 0.22)
         if g["tag"] == "BIGGEST WIN": put(CR, tl, 0.45); put(K, tl, 0.7)
-    put(CR, T_END_GAMES, 0.6); put(K, T_END_GAMES, 0.9); put(S, T_END_GAMES, 0.6)
+    put(CR, T_END_GAMES, 0.6); put(K, T_END_GAMES, 0.9); put(S, T_END_GAMES, 0.6); put(S, T_END_GAMES + 0.3, 0.5); put(S, T_END_GAMES + 0.37, 0.6)
     CB = kit.cowbell()
     for tp in T_FOLLOW: put(CB, tp, 0.55); put(CB, tp + BEAT / 2, 0.35)   # follow: cowbell, two notes
     put(S, T_DISCORD, 0.5); put(S, T_DISCORD + 0.07, 0.6)

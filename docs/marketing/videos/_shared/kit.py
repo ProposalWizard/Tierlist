@@ -70,7 +70,7 @@ def discord_card(lg_path):
     d.rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=52, fill=(88, 101, 242, 255), outline=(255, 255, 255, 255), width=8)
     def ct(y, t, s, col=(255, 255, 255), sw=4):
         f = _font(lg_path, s); tw = d.textlength(t, font=f); d.text(((w0 - tw) / 2, y), t, font=f, fill=col, stroke_width=sw, stroke_fill=(30, 33, 90))
-    ct(50, "LOOKING FOR A GROWING", 54, (255, 226, 0)); ct(118, "FOOTBALL COMMUNITY?", 54, (255, 226, 0))
+    ct(50, "LOOKING FOR A GROWING", 54); ct(118, "FOOTBALL COMMUNITY?", 54)
     ct(210, "JOIN OUR DISCORD", 84)
     f = _font(lg_path, 50); t = "LINK IN BIO"; tw = d.textlength(t, font=f)
     d.rounded_rectangle([(w0 - tw) / 2 - 40, 360, (w0 + tw) / 2 + 40, 446], radius=24, fill=(255, 226, 0, 255))
