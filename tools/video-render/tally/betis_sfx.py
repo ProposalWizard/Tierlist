@@ -1,7 +1,7 @@
 # Sound for the Atletico v Betis video: clock ticks, goal hits, crowd, final roar. python3 betis_sfx.py data_betis.json out.wav
 import numpy as np,json,sys,wave
 SR=44100;D=json.load(open(sys.argv[1]));G=D["goals"];n=len(G)
-START,SLOT,TRAVEL=2.4,2.8,1.0
+START,SLOT,TRAVEL=1.5,2.8,1.0
 GT=[START+i*SLOT+TRAVEL for i in range(n)];GT[-1]=START+(n-1)*SLOT+4.2
 DUR=GT[-1]+5;N=int(DUR*SR);y=np.zeros(N)
 rng=np.random.default_rng(1)
@@ -14,6 +14,10 @@ def tone(f,L,v=1,r=.3):
     t=np.arange(int(L*SR))/SR;return np.sin(2*np.pi*f*t)*env(L,.003,r)*v
 def noise(L,lp=.2,r=.5):
     x=rng.standard_normal(int(L*SR));k=int(1/lp);x=np.convolve(x,np.ones(k)/k,'same');return x*env(L,.02,r)
+# kick-off whistle at 0.15 s: a pea whistle, a bright 2.9 kHz tone with a fast warble and a longer blast
+tw_=np.arange(int(.7*SR))/SR;fm=2900+90*np.sin(2*np.pi*34*tw_);ph=2*np.pi*np.cumsum(fm)/SR
+wh=(np.sin(ph)+.35*np.sin(2*ph))*(.6+.4*np.sign(np.sin(2*np.pi*34*tw_)))*np.minimum(1,tw_/.02)*np.minimum(1,(.7-tw_)/.08)
+add(.15,wh,.55);add(.15,noise(.7,.02,.5),.05)
 # clock ticks locked to the on-screen minute: one tick every time the number shown on screen changes
 def ez3(x):
     x=min(1,max(0,x));return 4*x**3 if x<.5 else 1-(-2*x+2)**3/2

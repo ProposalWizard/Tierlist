@@ -1,7 +1,7 @@
 <!doctype html><html><body style="margin:0;background:#000"><canvas id="c" width="1080" height="1920"></canvas><script>
 const c=document.getElementById("c"),g=c.getContext("2d"),W=1080,H=1920;
 const F="'Inter Display','Inter',Arial,sans-serif";
-let D,IA,IB,GI=[],GT=[],START=2.4,SLOT=2.8,TRAVEL=1.0,OUT=5;
+let D,IA,IB,GI=[],GT=[],START=1.5,SLOT=2.8,TRAVEL=1.0,OUT=5;
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
@@ -42,8 +42,10 @@ window.draw=tt=>{
  g.save();
  if(fin&&fe>1.5){const k=ez((fe-1.5)/.6);t("BETIS WIN",W/2,440,130,"#5cf0c4",{al:k,shadow:28});t("6 – 5",W/2,590,150,"#ffd65a",{al:k,shadow:28})}
  else if(scoring){const gg=D.goals[gi],k=ez(since/.25);g.translate(W/2,500);g.scale(.8+.2*k,.8+.2*k);t("GOAL!",0,-90,200,gg.team=="A"?"#ff6b5c":"#5cf0c4",{shadow:30,al:cl(k)});t(gg.name.toUpperCase(),0,60,86,"#fff",{shadow:24,maxW:980,al:cl(k)});t(gg.label,0,150,64,"#ffd65a",{shadow:20,al:cl(k)})}
+ else if(tt<1.25){const k=ez((tt-.05)/.35),o=1-cl((tt-1.0)/.25);g.translate(W/2,500);g.scale(.85+.15*k,.85+.15*k);t("ATLÉTICO MADRID",0,-110,92,"#fff",{shadow:28,al:k*o,maxW:1000});t("v",0,-10,70,"#ffd65a",{shadow:20,al:k*o});t("REAL BETIS",0,95,110,"#5cf0c4",{shadow:28,al:k*o,maxW:1000})}
  else{const tense=gi==n-2&&tt>GT[n-2]&&!fin&&m>=90;t(clockStr(m),W/2,500,tense?330:270,tense?"#ffd65a":"#fff",{shadow:30})}
  g.restore();
+ if(tt>1.0&&tt<2.5){const k=ez((tt-1.0)/.3),o=1-cl((tt-2.2)/.25),b=1+.08*Math.sin(cl((tt-1.0)/.4)*Math.PI);g.save();g.translate(W/2,275);g.scale(b*(.7+.3*k),b*(.7+.3*k));g.globalAlpha=k*o;rr(-440,-62,880,124,36);g.fillStyle="#ffd65a";g.fill();t("BEST GAME OF ALL TIME?",0,-18,62,"#1d1250",{});t("(6 DECEMBER)",0,34,38,"#1d1250",{w:800});g.restore()}
  // progress bar
  const px=90,pw=900,py=730;rr(px,py-8,pw,16,8);g.fillStyle="rgba(255,255,255,.18)";g.fill();
  const mm=Math.min(99,m);rr(px,py-8,Math.max(16,pw*mm/99),16,8);g.fillStyle="#fff";g.fill();
