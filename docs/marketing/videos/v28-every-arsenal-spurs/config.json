@@ -4,9 +4,28 @@
   "games": 178,
   "title1": "EVERY ARSENAL v SPURS",
   "title2": "LEAGUE GAME EVER",
-  "a": {"data_name": "Arsenal", "short": "ARSENAL", "colour": [214, 38, 30], "logo": "arsenal"},
-  "b": {"data_name": "Tottenham", "short": "SPURS", "colour": [236, 240, 248], "logo": "tottenhamhotspur"},
+  "a": {
+    "data_name": "Arsenal",
+    "short": "ARSENAL",
+    "colour": [
+      214,
+      38,
+      30
+    ],
+    "logo": "arsenal"
+  },
+  "b": {
+    "data_name": "Tottenham",
+    "short": "SPURS",
+    "colour": [
+      236,
+      240,
+      248
+    ],
+    "logo": "tottenhamhotspur"
+  },
   "look": "gradient",
   "next_line": "THE NEXT ONE",
-  "checked": "Wikipedia North London derby table (league): 178 games, Arsenal 75, draws 48, Spurs 55"
+  "checked": "Wikipedia North London derby table (league): 178 games, Arsenal 75, draws 48, Spurs 55",
+  "beat": 0.267
 }

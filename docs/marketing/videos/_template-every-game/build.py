@@ -16,7 +16,7 @@ CFG = json.load(open(_CFG_PATH)); D = os.path.dirname(os.path.abspath(_CFG_PATH)
 REPO = os.path.abspath(T_DIR + "/../../../..")
 FA = REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
 WK = REPO + "/.recordings/" + CFG["id"]; FR = WK + "/frames"
-W, H, FPS = 1080, 1920, 30
+W, H = 1080, 1920; FPS = CFG.get("fps", 60)  # Harry 6 Dec: 30 fps + soft encode made moving results unreadable
 CREAM = (244, 236, 214); DARK = (14, 44, 28); GOLD = (236, 192, 74); RED = tuple(CFG["a"]["colour"]); SKY = tuple(CFG["b"]["colour"])   # team A colour, team B colour (names kept from v23)
 GREEN_A = (40, 88, 60); GREEN_B = (35, 79, 54)
 F = lambda n, s: ImageFont.truetype(FA + n, s)
@@ -251,7 +251,7 @@ def main():
     out = D + f"/knowitball-{CFG['id']}.mp4"
     wav = WK + "/sfx_mix.wav"; mix_sfx(wav)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-i", wav,
-                    "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
+                    "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-tune", "animation", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "160k", "-t", str(TOTAL), "-movflags", "+faststart", out], check=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(T_END_GAMES + 1), "-i", out, "-frames:v", "1", D + "/cover.jpg"], check=True)
     print(out, "games end", round(T_END_GAMES, 1), "follow", T_FOLLOW, "discord", round(T_DISCORD, 1), "total", round(TOTAL, 1))
@@ -284,7 +284,7 @@ def mix_sfx(path):
     w = wave.open(path + ".raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-ac", "2", path], check=True)
 
-def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=90)
+def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=96)
 
 if __name__ == "__main__":
     main()
