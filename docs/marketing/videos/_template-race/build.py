@@ -83,14 +83,12 @@ BG = bg()
 # Harry 6 Dec: Facebook "zoomed in" after upload. It fills a tall phone (19.5:9) by cutting ~9% off each side, and its
 # caption/buttons cover the bottom fifth and the right edge. So everything is drawn smaller inside a safe area:
 # the content is SAFE (80%) of the frame, centred left-right, sitting high; the background runs on edge to edge.
-SAFE = CFG.get("safe", 0.80); SX = int(W * (1 - SAFE) / 2); SY = CFG.get("safe_top", 70)
+SAFE = CFG.get("safe", 0.80); SX = int(W * (1 - SAFE) / 2); SY = CFG.get("safe_top", 230)   # Harry 6 Dec: "everything needs to be lower"
 FULL_BG = BG
 BG = FULL_BG.crop((SX, SY, SX + int(W * SAFE), SY + int(H * SAFE))).resize((W, H), Image.LANCZOS)
 def shot(T):
     f = frame(T).resize((int(W * SAFE), int(H * SAFE)), Image.LANCZOS)
-    out = FULL_BG.copy(); out.paste(f, (SX, SY), _FADE); return out
-# the bottom 12% of the content fades into the background, so results rise out of it instead of a hard cut
-_FADE = None   # the race has no list rising from the bottom, and its counter sits there
+    out = FULL_BG.copy(); out.paste(f, (SX, SY)); return out   # no fade at the bottom (Harry 6 Dec: "the blur at the bottom sucks")
 
 def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
     tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(text, font=font)) + 60
@@ -199,7 +197,7 @@ def frame(T):
     pos = {c: rank(s_prev, c) + (rank(s_now, c) - rank(s_prev, c)) * ur for c in clubs}
     vmax = max([1.0] + list(val.values()))
     leader = s_now["order"][0] if s_now["order"] else None
-    Y0, STEP = 360, CFG.get("step", 272)
+    Y0, STEP = 345, CFG.get("step", 245)
     for c in sorted(clubs, key=lambda c: -pos[c]):
         p = pos[c]
         if p >= TOPN: continue
@@ -219,8 +217,8 @@ def frame(T):
         im.paste(lay, (0, int(y) - OY), lay)
     # awards so far
     if k >= 0:
-        n = sum(len(AWARD.get(yy, [])) for yy in YEARS[:k + 1]); t3 = CFG["counter"].format(n=n); f3 = ANT(40); w3 = d.textlength(t3, font=f3)
-        d.text(((W - w3) / 2, 1790), t3, font=f3, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
+        n = sum(len(AWARD.get(yy, [])) for yy in YEARS[:k + 1]); t3 = CFG["counter"].format(n=n); f3 = ANT(34); w3 = d.textlength(t3, font=f3)
+        if not (k >= 0 and YEARS[k] in GAPS): d.text(((W - w3) / 2, 288), t3, font=f3, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
     if T >= T_FINAL: final_card(im, ease((T - T_FINAL) / 0.45))
     for tf in T_FOLLOW:                      # rides right to left through the empty strip above the counter
         u = T - tf
@@ -241,7 +239,7 @@ def final_card(im, u):
     if u < 1: card.putalpha(card.getchannel("A").point(lambda v: int(v * u)))
     im.paste(card, (int(W / 2 - card.width / 2), int(1060 - card.height / 2)), card)
 
-FTILE = kit.follow_tile(FA + "LuckiestGuy.ttf"); FBUTTON = kit.follow_button(FA + "LuckiestGuy.ttf"); FOLLOW_Y = 1705; DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
+FTILE = kit.follow_tile(FA + "LuckiestGuy.ttf"); FBUTTON = kit.follow_button(FA + "LuckiestGuy.ttf"); FOLLOW_Y = 1565; DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
 _DC = None
 def discord_card():
     global _DC

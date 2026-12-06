@@ -103,15 +103,12 @@ BG = bg()
 # Harry 6 Dec: Facebook "zoomed in" after upload. It fills a tall phone (19.5:9) by cutting ~9% off each side, and its
 # caption/buttons cover the bottom fifth and the right edge. So everything is drawn smaller inside a safe area:
 # the content is SAFE (80%) of the frame, centred left-right, sitting high; the background runs on edge to edge.
-SAFE = CFG.get("safe", 0.80); SX = int(W * (1 - SAFE) / 2); SY = CFG.get("safe_top", 70)
+SAFE = CFG.get("safe", 0.80); SX = int(W * (1 - SAFE) / 2); SY = CFG.get("safe_top", int(H * (1 - SAFE)))   # Harry 6 Dec: "everything needs to be lower"
 FULL_BG = BG
 BG = FULL_BG.crop((SX, SY, SX + int(W * SAFE), SY + int(H * SAFE))).resize((W, H), Image.LANCZOS)
 def shot(T):
     f = frame(T).resize((int(W * SAFE), int(H * SAFE)), Image.LANCZOS)
-    out = FULL_BG.copy(); out.paste(f, (SX, SY), _FADE); return out
-# the bottom 12% of the content fades into the background, so results rise out of it instead of a hard cut
-import numpy as np
-_FADE = Image.fromarray((255 * np.clip((1 - np.linspace(0, 1, int(H * SAFE))) / 0.12, 0, 1))[:, None].repeat(int(W * SAFE), 1).astype("uint8"), "L")
+    out = FULL_BG.copy(); out.paste(f, (SX, SY)); return out   # no fade at the bottom (Harry 6 Dec: "the blur at the bottom sucks")
 
 def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
     """Cream italic lettering with a dark offset shadow, like the Knowitball banner wordmark."""
@@ -208,9 +205,11 @@ def end_graphic(im, u, n):
     d.rounded_rectangle([(W - w) / 2 - 56, cy, (W + w) / 2 + 56, cy + 150], radius=75, fill=GOLD, outline=DARK, width=6)
     d.text(((W - w) / 2, cy + 18), txt, font=fp, fill=DARK)
     sc = 0.7 + 0.3 * e + 0.06 * max(0.0, 1 - abs(u - 0.75) / 0.25) if u < 1 else 1.0     # a small overshoot as it lands
+    sc *= 0.8   # Harry 6 Dec: everything sits lower in the frame now, so the graphic is tighter and starts just under the boxes
     lay = lay.resize((int(W * sc), int((H - LIST_TOP) * sc)), Image.LANCZOS)
     if u < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * min(1, u * 1.5))))
-    im.paste(lay, (int(W / 2 - lay.width / 2), int(LIST_TOP + (H - LIST_TOP) / 2 - lay.height / 2)), lay)
+    yc = LIST_TOP + 20 + 0.8 * (1110 - 108) / 2                # where the middle of the graphic lands
+    im.paste(lay, (int(W / 2 - lay.width / 2), int(yc - 609 * sc)), lay)
 
 def frame(T):
     global TILES
