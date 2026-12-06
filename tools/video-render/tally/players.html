@@ -11,12 +11,12 @@ const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d");
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
 let STARTS=[],NOW=0,LG={},D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
 window.DUR=()=>STARTS[D.steps.length]+OUT;
-const ROW0=360,PITCH=280,RH=232,X0=120,CODEW=70,GAP=30,TILEW0=200,LINE0=330,LINE1=1740;
+let ROW0=360,PITCH=280,RH=232;const X0=120,CODEW=70,GAP=30,TILEW0=200,LINE0=330,LINE1=1740;
 let TILEW=TILEW0;const barW=n=>(D&&D.fx?n<0:n<=0)?0:(D&&D.barMax?(D.barMin||100)+n/D.barMax*(D.barW||600):Math.min((110+1.45*n)*1.5,n*60));
 function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.shadow){g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=o.shadow;g.shadowOffsetY=3}if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="file://"+src});
-window.setup=async d=>{D=d;TILEW=d.tileW||TILEW0;STEP=d.step||3.4;T0=d.intro??1.0;OUT=d.outro??3.5;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
+window.setup=async d=>{D=d;if(d.rh){RH=d.rh;PITCH=d.pitch;ROW0=d.row0||ROW0}TILEW=d.tileW||TILEW0;STEP=d.step||3.4;T0=d.intro??1.0;OUT=d.outro??3.5;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
  for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const [lk,lp] of Object.entries(d.logos||{}))LG[lk]=await load(lp);for(const s of d.steps)TI[s.img]=await load(d.trophyDir+"/"+s.img+".png");
  ORD=[D.clubs.map(k=>k.code)];TOT=[Object.fromEntries(D.clubs.map(k=>[k.code,0]))];
  D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});const hf=Math.max(0,D.steps.findIndex(x=>(x.counts[d.holdFrom||'']||0)>0));STARTS=[T0];D.steps.forEach((st,i)=>{const ch=ORD[i].join()!==ORD[i+1].join();STARTS.push(STARTS[i]+STEP+((i>=hf&&(ch||d.holdAll))?(d.hold??.5):0))});return true};
@@ -44,7 +44,7 @@ function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge til
  const bw=barW(num),bx=X0,tx=bx+bw-(bw>0?26:0),right=tx+TILEW,ctr=(bx+right)/2,cy=y+RH/2,flash=Math.min(.42,pulse*.42);
  g.save();g.translate(ctr,y+RH);g.scale(boost*(1+.06*pulse),boost*(1-.10*pulse));g.translate(-ctr,-(y+RH));
  if(bw>0){rr(bx,y,tx-bx+60,RH,34);g.fillStyle=k.color;g.fill();
-  t(String(num),bx+bw-52,cy+6,(num>=100?150:164)*(1+.16*pulse),"#fff",{a:"right",w:800,maxW:bw-70});if(flash>0){g.save();g.globalAlpha=flash;g.fillStyle="#fff";rr(bx,y,tx-bx+60,RH,34);g.fill();g.restore()}}
+  t(String(num),bx+bw-52,cy+6,(num>=100?150:164)*(RH/232)*(1+.16*pulse),"#fff",{a:"right",w:800,maxW:bw-70});if(flash>0){g.save();g.globalAlpha=flash;g.fillStyle="#fff";rr(bx,y,tx-bx+60,RH,34);g.fill();g.restore()}}
  g.save();rr(tx,y,TILEW,RH,34);g.fillStyle=k.color;g.fill();
  if(D.fx){g.save();rr(tx,y,TILEW,RH,34);g.clip();const lg=x2.logo&&LG[x2.logo];
   if(lg){const e=x2.swap===undefined?1:x2.swap,ov=1+.35*Math.sin(cl(e)*Math.PI)*(1-e),sc=Math.min((TILEW-18)/lg.width,(RH-22)/lg.height)*(.25+.75*ez(e))*ov;g.save();g.translate(tx+TILEW/2,cy);g.rotate((1-ez(e))*1.4);g.globalAlpha=.95;g.drawImage(lg,-lg.width*sc/2,-lg.height*sc/2,lg.width*sc,lg.height*sc);g.restore()}

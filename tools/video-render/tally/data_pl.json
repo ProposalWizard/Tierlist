@@ -1,0 +1,643 @@
+{
+ "title": "MOST PREMIER LEAGUE GOALS",
+ "fx": true,
+ "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c13-player-goals-assets/trophies",
+ "step": 1.4,
+ "hold": 0.4,
+ "holdAll": true,
+ "holdFrom": "SHE",
+ "intro": 1.2,
+ "outro": 6,
+ "cap": 18,
+ "barMax": 270,
+ "barW": 330,
+ "barMin": 170,
+ "tx": 1020,
+ "tileW": 260,
+ "rh": 190,
+ "pitch": 230,
+ "row0": 350,
+ "source": "Premier League goals per season: Wikipedia career statistics.",
+ "logos": {
+  "blackburnrovers": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/blackburnrovers.png",
+  "chelsea": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/chelsea.png",
+  "everton": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/everton.png",
+  "fulham": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/fulham.png",
+  "liverpool": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/liverpool.png",
+  "manchestercity": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/manchestercity.png",
+  "manchesterunited": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/manchesterunited.png",
+  "newcastleunited": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/newcastleunited.png",
+  "norwichcity": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/norwichcity.png",
+  "portsmouth": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/portsmouth.png",
+  "sunderland": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/sunderland.png",
+  "tottenhamhotspur": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/logos/tottenhamhotspur.png"
+ },
+ "clubs": [
+  {
+   "code": "SHE",
+   "name": "Shearer",
+   "color": "#3b3f4a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/players/shearer_face.png"
+  },
+  {
+   "code": "KAN",
+   "name": "Kane",
+   "color": "#2f5fd0",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/players/kane_face.png"
+  },
+  {
+   "code": "ROO",
+   "name": "Rooney",
+   "color": "#e0302a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/players/rooney_face.png"
+  },
+  {
+   "code": "SAL",
+   "name": "Salah",
+   "color": "#8a56d6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/players/salah_face.png"
+  },
+  {
+   "code": "COL",
+   "name": "Cole",
+   "color": "#2fb35a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/players/cole_face.png"
+  },
+  {
+   "code": "AGU",
+   "name": "Agüero",
+   "color": "#ff8a1a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c19-pl-goals-assets/players/aguero_face.png"
+  }
+ ],
+ "steps": [
+  {
+   "name": "1992–93",
+   "img": "ball",
+   "counts": {
+    "SHE": 16
+   },
+   "club": {
+    "SHE": {
+     "logo": "blackburnrovers"
+    }
+   }
+  },
+  {
+   "name": "1993–94",
+   "img": "ball",
+   "counts": {
+    "SHE": 31,
+    "COL": 34
+   },
+   "club": {
+    "SHE": {
+     "logo": "blackburnrovers"
+    },
+    "COL": {
+     "logo": "newcastleunited"
+    }
+   }
+  },
+  {
+   "name": "1994–95",
+   "img": "ball",
+   "counts": {
+    "SHE": 34,
+    "COL": 21
+   },
+   "club": {
+    "SHE": {
+     "logo": "blackburnrovers"
+    },
+    "COL": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "1995–96",
+   "img": "ball",
+   "counts": {
+    "SHE": 31,
+    "COL": 11
+   },
+   "club": {
+    "SHE": {
+     "logo": "blackburnrovers"
+    },
+    "COL": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "1996–97",
+   "img": "ball",
+   "counts": {
+    "SHE": 25,
+    "COL": 6
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "COL": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "1997–98",
+   "img": "ball",
+   "counts": {
+    "SHE": 2,
+    "COL": 15
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "COL": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "1998–99",
+   "img": "ball",
+   "counts": {
+    "SHE": 14,
+    "COL": 17
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "COL": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "1999–00",
+   "img": "ball",
+   "counts": {
+    "SHE": 23,
+    "COL": 19
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "COL": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "2000–01",
+   "img": "ball",
+   "counts": {
+    "SHE": 5,
+    "COL": 9
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "COL": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "2001–02",
+   "img": "ball",
+   "counts": {
+    "SHE": 23,
+    "COL": 13
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "COL": {
+     "logo": "blackburnrovers"
+    }
+   }
+  },
+  {
+   "name": "2002–03",
+   "img": "ball",
+   "counts": {
+    "SHE": 17,
+    "ROO": 6,
+    "COL": 7
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "ROO": {
+     "logo": "everton"
+    },
+    "COL": {
+     "logo": "blackburnrovers"
+    }
+   }
+  },
+  {
+   "name": "2003–04",
+   "img": "ball",
+   "counts": {
+    "SHE": 22,
+    "ROO": 9,
+    "COL": 11
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "ROO": {
+     "logo": "everton"
+    },
+    "COL": {
+     "logo": "blackburnrovers"
+    }
+   }
+  },
+  {
+   "name": "2004–05",
+   "img": "ball",
+   "counts": {
+    "SHE": 7,
+    "ROO": 11,
+    "COL": 12
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "COL": {
+     "logo": "fulham"
+    }
+   }
+  },
+  {
+   "name": "2005–06",
+   "img": "ball",
+   "counts": {
+    "SHE": 10,
+    "ROO": 16,
+    "COL": 9
+   },
+   "club": {
+    "SHE": {
+     "logo": "newcastleunited"
+    },
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "COL": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2006–07",
+   "img": "ball",
+   "counts": {
+    "ROO": 14,
+    "COL": 3
+   },
+   "club": {
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "COL": {
+     "logo": "portsmouth"
+    }
+   }
+  },
+  {
+   "name": "2007–08",
+   "img": "ball",
+   "counts": {
+    "ROO": 12
+   },
+   "club": {
+    "ROO": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "2008–09",
+   "img": "ball",
+   "counts": {
+    "ROO": 12
+   },
+   "club": {
+    "ROO": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "2009–10",
+   "img": "ball",
+   "counts": {
+    "ROO": 26
+   },
+   "club": {
+    "ROO": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "2010–11",
+   "img": "ball",
+   "counts": {
+    "ROO": 11
+   },
+   "club": {
+    "ROO": {
+     "logo": "manchesterunited"
+    }
+   }
+  },
+  {
+   "name": "2011–12",
+   "img": "ball",
+   "counts": {
+    "ROO": 27,
+    "AGU": 23
+   },
+   "club": {
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2012–13",
+   "img": "ball",
+   "counts": {
+    "ROO": 12,
+    "AGU": 12
+   },
+   "club": {
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2013–14",
+   "img": "ball",
+   "counts": {
+    "KAN": 3,
+    "ROO": 17,
+    "SAL": 2,
+    "AGU": 17
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "SAL": {
+     "logo": "chelsea"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2014–15",
+   "img": "ball",
+   "counts": {
+    "KAN": 21,
+    "ROO": 12,
+    "AGU": 26
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2015–16",
+   "img": "ball",
+   "counts": {
+    "KAN": 25,
+    "ROO": 8,
+    "AGU": 24
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2016–17",
+   "img": "ball",
+   "counts": {
+    "KAN": 29,
+    "ROO": 5,
+    "AGU": 20
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "ROO": {
+     "logo": "manchesterunited"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2017–18",
+   "img": "ball",
+   "counts": {
+    "KAN": 30,
+    "ROO": 10,
+    "SAL": 32,
+    "AGU": 21
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "ROO": {
+     "logo": "everton"
+    },
+    "SAL": {
+     "logo": "liverpool"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2018–19",
+   "img": "ball",
+   "counts": {
+    "KAN": 17,
+    "SAL": 22,
+    "AGU": 21
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "SAL": {
+     "logo": "liverpool"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2019–20",
+   "img": "ball",
+   "counts": {
+    "KAN": 18,
+    "SAL": 19,
+    "AGU": 16
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "SAL": {
+     "logo": "liverpool"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2020–21",
+   "img": "ball",
+   "counts": {
+    "KAN": 23,
+    "SAL": 22,
+    "AGU": 4
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "SAL": {
+     "logo": "liverpool"
+    },
+    "AGU": {
+     "logo": "manchestercity"
+    }
+   }
+  },
+  {
+   "name": "2021–22",
+   "img": "ball",
+   "counts": {
+    "KAN": 17,
+    "SAL": 23
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "SAL": {
+     "logo": "liverpool"
+    }
+   }
+  },
+  {
+   "name": "2022–23",
+   "img": "ball",
+   "counts": {
+    "KAN": 30,
+    "SAL": 19
+   },
+   "club": {
+    "KAN": {
+     "logo": "tottenhamhotspur"
+    },
+    "SAL": {
+     "logo": "liverpool"
+    }
+   }
+  },
+  {
+   "name": "2023–24",
+   "img": "ball",
+   "counts": {
+    "SAL": 18
+   },
+   "club": {
+    "SAL": {
+     "logo": "liverpool"
+    }
+   }
+  },
+  {
+   "name": "2024–25",
+   "img": "ball",
+   "counts": {
+    "SAL": 29
+   },
+   "club": {
+    "SAL": {
+     "logo": "liverpool"
+    }
+   }
+  },
+  {
+   "name": "2025–26",
+   "img": "ball",
+   "counts": {
+    "SAL": 7
+   },
+   "club": {
+    "SAL": {
+     "logo": "liverpool"
+    }
+   }
+  }
+ ]
+}
