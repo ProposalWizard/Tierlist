@@ -29,7 +29,7 @@ GX = 0.0   # goal line
 LINES = [l[0] for l in json.load(open(WK + "/vo_lines.json"))]
 EST = dict(l1=3.6, l2=6.0, l3=6.2, l4=3.8, l5=8.0, l6=5.6, l7=4.2, l8=6.4, l9=3.6, l10=2.8)
 DUR = json.load(open(WK + "/vo/durs.json")) if os.path.exists(WK + "/vo/durs.json") else EST
-GAP = {"l2": 0.35, "l3": 0.5, "l5": 0.5, "l7": 0.5, "l10": 0.4}
+GAP = {"l2": 1.1, "l8": 0.4, "l3": 0.5, "l5": 0.5, "l7": 0.5, "l10": 0.4}
 START = {}; t = 0.3
 for k in LINES:
     t += GAP.get(k, 0.22); START[k] = t; t += DUR[k]
@@ -202,6 +202,41 @@ def captions(im, T):
     for (p, fo), w in zip(parts, widths):
         d.text((x, CAP_Y + (100 - fo.size) * 0.8), p, font=fo, fill=WHITE, stroke_width=8, stroke_fill=DARK); x += w + 26
 
+
+# ------------------------------------------------------------------ real photos (Harry, 6 Dec: "start with a picture of the cunha goal
+# vs coventry and some other slip goals, also the same with mbappe, use real image"). Press photos, kept in .recordings, not the repo.
+PH = REPO + "/.recordings/v31/photos/"
+CUNHA_PH = [("c12_hi.jpg", "V COVENTRY · 5 DEC 2026", 0.38), ("c16.jpg", "V BOURNEMOUTH · DEC 2025", 0.45), ("c19.jpg", "BRAZIL V HAITI · WORLD CUP", 0.7)]
+MBAPPE_PH = [("c04_hi.jpg", "FRANCE · 2022 WORLD CUP", 0.55), ("c03.jpg", "PSG · CHAMPIONS LEAGUE", 0.5)]
+_PH = {}
+def _photo(f):
+    if f not in _PH:
+        im = Image.open(PH + f).convert("RGB")
+        bg = im.copy(); s = max(W / bg.width, H / bg.height); bg = bg.resize((int(bg.width * s) + 1, int(bg.height * s) + 1), Image.LANCZOS)
+        bg = bg.crop(((bg.width - W) // 2, (bg.height - H) // 2, (bg.width - W) // 2 + W, (bg.height - H) // 2 + H)).filter(ImageFilter.GaussianBlur(28))
+        bg = Image.blend(bg, Image.new("RGB", (W, H), (6, 10, 18)), 0.45)
+        _PH[f] = (im, bg)
+    return _PH[f]
+def photo_frame(f, label, fx, v):
+    """One photo: blurred copy fills the screen, the sharp photo in a big card, slowly pushing in; label pill under it."""
+    im, bg = _photo(f); out = bg.copy()
+    cw, ch = 1000, 1000                      # a square-ish crop around the player, fills the safe area
+    ar = im.width / im.height; zoom = 1.0 + 0.06 * v
+    sh = im.height / zoom; sw = min(im.width, sh * cw / ch); sh = sw * ch / cw
+    cx = fx * im.width; x0 = min(max(0, cx - sw / 2), im.width - sw); y0 = (im.height - sh) / 2
+    card = im.crop((int(x0), int(y0), int(x0 + sw), int(y0 + sh))).resize((cw - 20, ch - 20), Image.LANCZOS)
+    fr = Image.new("RGB", (cw, ch), WHITE); fr.paste(card, (10, 10))
+    s = 0.92 + 0.08 * min(1, v * 6)
+    fr = fr.resize((int(cw * s * 0.8), int(ch * s * 0.8)), Image.LANCZOS)
+    out.paste(fr, ((W - fr.width) // 2, 885 - fr.height // 2))
+    d = ImageDraw.Draw(out); pill(d, W / 2, 885 + fr.height // 2 + 6, label, size=44, bg=DARK)
+    d.text((W - 100 - d.textlength("PHOTO", font=ANT(24)), 885 - fr.height // 2 - 34), "PHOTO", font=ANT(24), fill=(220, 226, 236), stroke_width=3, stroke_fill=DARK)
+    return out
+def photo_reel(lst, u, each):
+    i = min(len(lst) - 1, int(u / each)); f, lab, fx = lst[i]
+    return photo_frame(f, lab, fx, (u - i * each) / each)
+PH_EACH = 0.85
+
 # ------------------------------------------------------------------ scenes
 SKY = None
 def blank():
@@ -242,8 +277,12 @@ def side_cam(J, dist=6.5, h=1.3, ahead=0.6, fov=42, cy=860):
     return Cam([p[0] + ahead, h, p[2] + dist], [p[0] + ahead, 0.8, p[2]], fov=fov, cy=cy)
 
 def S_hook(T, u):
-    """l1: the slip at full speed, a freeze, WHY?"""
-    at = min(u * 1.0 + 0.2, 2.25)
+    """l1: real photos of his goals, then the slip at full speed, a freeze, WHY?"""
+    PT = PH_EACH * len(CUNHA_PH)
+    if u < PT:
+        im = photo_reel(CUNHA_PH, u, PH_EACH); name_tag(im, "cunha", "MATHEUS CUNHA", u - 0.05, 470, 440, r=70); return im
+    u = u - PT
+    at = min(u * 1.0 + 0.5, 2.25)
     c = contact_spot("cunha", C_X0, C_Z0).copy()
     c[0] += striker("cunha", min(at, TC), C_X0, C_Z0)["pelvis"][0] - striker("cunha", TC, C_X0, C_Z0)["pelvis"][0]
     cam = Cam([c[0] - 4.3, 1.9, c[2] - 4.6], [c[0] + 3.0, 0.3, c[2] + 1.2], fov=44, cy=1000)
@@ -369,8 +408,12 @@ def S_arsenal(T, u):
     illus(d); return im
 
 def S_mbappe(T, u):
-    """l7: Mbappe - he hits it so hard his standing foot leaves the ground"""
-    at = 0.75 + min(u, 3.0) * 0.26
+    """l7: Mbappe - real photos, then he hits it so hard his standing foot leaves the ground"""
+    PT = PH_EACH * len(MBAPPE_PH)
+    if u < PT:
+        im = photo_reel(MBAPPE_PH, u, PH_EACH); name_tag(im, "mbappe", "KYLIAN MBAPPÉ", u - 0.05, 470, 440, r=70); return im
+    u = u - PT
+    at = 0.85 + min(u, 3.0) * 0.36
     J0 = striker("mbappe", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=5.6, h=1.1, ahead=0.2, fov=46, cy=960)
     im, J, b = shot_frame("mbappe", at, cam, keeper=False)
     d = ImageDraw.Draw(im)
@@ -382,8 +425,8 @@ def S_mbappe(T, u):
     if at >= TC + 0.2: stamp(im, "OFF THE GROUND", 0.5, W / 2, 1150, size=50, bg=(40, 90, 200))
     illus(d); return im
 
-def split_pair(u, rate=0.32, start=0.9):
-    at = start + (u % 4.2) * rate if u < 8.4 else start + 4.2 * rate
+def split_pair(u, rate=0.29, start=0.85):
+    at = start + u * rate   # one replay, no loop: the voice talks over it once
     at = min(at, 2.4)
     im = blank(); d = ImageDraw.Draw(im)
     for kind, y0, lab, verdict in (("mbappe", 330, "MBAPPÉ", "LANDS ON HIS SHOOTING FOOT"), ("cunha", 850, "CUNHA", "STANDING FOOT SLIDES OUT")):
@@ -449,8 +492,10 @@ def audio():
         if bar in (2, 6): add(mixd, S, t, 0.28)
         add(mixd, Hh, t, 0.1); add(mixd, Hh, t + beat / 2, 0.06)
         t += beat / 2 * 2 / 2 * 1; i += 1
-    for c in CH_T[1:]: add(mixd, kit.cowbell(), c, 0.35)   # a checkpoint ticks
-    add(mixd, kit.crash(), START["l1"] + 1.95, 0.35); add(mixd, kit.kick(0.8), START["l1"] + 1.95, 0.8)
+    for c in CH_T[1:]: add(mixd, kit.cowbell(), c, 0.35)
+    for t0, lst in ((START["l1"] - 0.12, CUNHA_PH), (START["l7"] - 0.12, MBAPPE_PH)):   # a hit on every photo
+        for i in range(len(lst) + 1): add(mixd, kit.kick(0.9), max(0, t0) + i * PH_EACH, 0.7); add(mixd, kit.clap(), max(0, t0) + i * PH_EACH, 0.25)   # a checkpoint ticks
+    add(mixd, kit.crash(), PH_EACH * 3 + 1.75, 0.35); add(mixd, kit.kick(0.8), PH_EACH * 3 + 1.75, 0.8)
     add(mixd, kit.snare(), START["l4"] + 2.2, 0.5)
     add(mixd, kit.crash(), T_END_VO + 0.05, 0.5); add(mixd, kit.kick(0.8), T_END_VO + 0.05, 0.9); add(mixd, kit.clap(), T_END_VO + 0.05, 0.5)
     mixd = kit.room(mixd) if hasattr(kit, "room") else mixd
@@ -473,5 +518,5 @@ if __name__ == "__main__":
     out = HERE + "/knowitball-v31-cunha-slip.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", WK + "/frames/f%05d.png", "-i", WK + "/mix.wav",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
-    frame(START["l1"] + 2.4).convert("RGB").save(HERE + "/cover.jpg", quality=94)
+    frame(PH_EACH * 3 + 1.95).convert("RGB").save(HERE + "/cover.jpg", quality=94)
     print(out, round(TOTAL, 2))
