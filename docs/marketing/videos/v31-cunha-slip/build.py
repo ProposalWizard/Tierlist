@@ -1,0 +1,477 @@
+"""v31: why does Cunha slip? A 3D explainer (Harry, 6 Dec 2026): "you've seen cunha's slip but why does he do it?
+Explaining different goals and also comparing to mbappes technique. All before a minute and with a mr beast progress bar."
+No real clips: every football picture is our own 3D recreation (fig3d.py), marked ILLUSTRATION. Two photos (Wikimedia,
+kept in .recordings/faces, never in the repo). Voice E (offline Chatterbox), our own drums.
+
+  python3 docs/marketing/videos/v31-cunha-slip/build.py            # whole video
+  python3 docs/marketing/videos/v31-cunha-slip/build.py --still 3.2 [more times]   # stills to the scratch folder
+"""
+import json, math, os, subprocess, sys
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
+sys.path.insert(0, os.path.join(REPO, "docs/marketing/videos/_shared"))
+import kit
+from fig3d import Cam, pitch, goal, skeleton, draw_men, ball as draw_ball, KITS, mix, ease, pose, POSE_KEYS, clip_poly
+from poses import *
+
+W, H, FPS = 1080, 1920, 60
+WK = REPO + "/.recordings/v31"
+FA = REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
+ANT = lambda s: ImageFont.truetype(FA + "Anton.ttf", s)
+WHITE, DARK, GREEN, RED = (255, 255, 255), (8, 12, 18), (52, 208, 88), (232, 40, 56)
+GX = 0.0   # goal line
+
+# ------------------------------------------------------------------ timing from the voice
+LINES = [l[0] for l in json.load(open(WK + "/vo_lines.json"))]
+EST = dict(l1=3.6, l2=6.0, l3=6.2, l4=3.8, l5=8.0, l6=5.6, l7=4.2, l8=6.4, l9=3.6, l10=2.8)
+DUR = json.load(open(WK + "/vo/durs.json")) if os.path.exists(WK + "/vo/durs.json") else EST
+GAP = {"l2": 0.35, "l3": 0.5, "l5": 0.5, "l7": 0.5, "l10": 0.4}
+START = {}; t = 0.3
+for k in LINES:
+    t += GAP.get(k, 0.22); START[k] = t; t += DUR[k]
+T_END_VO = t; TOTAL = T_END_VO + 1.0
+WORDS = json.load(open(WK + "/words.json")) if os.path.exists(WK + "/words.json") else {}
+
+def line_at(T):
+    cur = LINES[0]
+    for k in LINES:
+        if T >= START[k] - 0.12: cur = k
+    return cur
+
+# chapters of the progress bar: label, first line
+CHAP = [("THE SLIP", "l1"), ("REASON 1", "l3"), ("REASON 2", "l5"), ("MBAPPÉ", "l7")]
+CH_T = [START[c[1]] - 0.12 for c in CHAP] + [T_END_VO]
+
+# ------------------------------------------------------------------ the shot, as a little simulation
+def mirror(p):
+    q = dict(p)
+    for a, b in (("Lf", "Rf"), ("Lab", "Rab"), ("Lk", "Rk"), ("aLf", "aRf"), ("aLab", "aRab"), ("aLe", "aRe")): q[a], q[b] = p[b], p[a]
+    q["roll"] = -p["roll"]; return q
+K_DIVE_R = mirror(K_DIVE_L)
+
+TC = 1.2   # the moment of contact, seconds into the move
+def run_pose(t, f=1.55):
+    return mix(RUN1, RUN2, 0.5 - 0.5 * math.cos(2 * math.pi * f * t))
+
+def striker(kind, t, x0, z0):
+    """Joints at action time t. Runs in at 7 m/s, plants, strikes at TC, then Cunha slides down / Mbappe lands and runs."""
+    def xpos(tt):   # distance run, by integrating the speed
+        if tt <= 0.9: return 7 * tt
+        if tt <= TC: return 6.3 + 5 * (tt - 0.9)
+        base = 6.3 + 5 * (TC - 0.9); u = tt - TC
+        if kind == "mbappe": return base + 4.2 * u
+        return base + 3.4 * min(u, 0.9) - 1.7 * min(u, 0.9) ** 2 + 0.2 * max(0, u - 0.9)
+    if t < 0.9: p = run_pose(t)
+    elif t < 1.02: p = mix(run_pose(0.9), C_PLANT if kind == "cunha" else M_PLANT, ease((t - 0.9) / 0.12))
+    elif t < TC:
+        a, b = (C_PLANT, C_STRIKE) if kind == "cunha" else (M_PLANT, M_STRIKE); p = mix(a, b, ease((t - 1.02) / (TC - 1.02)))
+    elif kind == "cunha":
+        if t < TC + 0.22: p = mix(C_STRIKE, C_SLIDE, ease((t - TC) / 0.22))
+        elif t < TC + 0.7: p = mix(C_SLIDE, C_DOWN, ease((t - TC - 0.22) / 0.48))
+        else: p = C_DOWN
+    else:
+        if t < TC + 0.2: p = mix(M_STRIKE, M_LAND, ease((t - TC) / 0.2))
+        elif t < TC + 0.42: p = mix(M_LAND, run_pose(TC + 0.42 - 0.32), ease((t - TC - 0.2) / 0.22))
+        else: p = run_pose(t - 0.32)
+    dz = 0.0
+    if kind == "cunha" and t > TC: dz = -0.55 * ease((t - TC) / 0.6)   # his weight falls away to his left
+    return skeleton(p, (x0 + xpos(t), z0 + dz))
+
+def contact_spot(kind, x0, z0):
+    J = striker(kind, TC, x0, z0); a = J["toeR"]; return np.array([a[0] + 0.02, 0.11, a[2]])
+
+def ball_at(kind, t, x0, z0, target, curl=0.0, fly=0.62):
+    c = contact_spot(kind, x0, z0)
+    if t <= TC:
+        return c - np.array([6.0 * (TC - t), 0, 0]) * (1 if t > 0 else 1)
+    u = min(1.0, (t - TC) / fly); tg = np.array(target, float)
+    mid = (c + tg) / 2 + np.array([0, 0.0, curl]); mid[1] = max(c[1], tg[1]) + 0.5
+    pt = (1 - u) ** 2 * c + 2 * (1 - u) * u * mid + u * u * tg
+    if u >= 1.0: pt = tg + np.array([min(0.9, (t - TC - fly) * 3), -min(tg[1] - 0.11, (t - TC - fly) * 6), 0])
+    return pt
+
+def keeper_at(t, ztarget, tdive):
+    if t < tdive: return skeleton(K_SET, (GX - 0.6, ztarget * 0.25))
+    u = ease((t - tdive) / 0.35)
+    p = mix(K_SET, K_DIVE_R if ztarget > 0 else K_DIVE_L, u)
+    return skeleton(p, (GX - 0.6, ztarget * 0.25 + (ztarget * 0.75) * u * 0.9))
+
+# ------------------------------------------------------------------ 2D bits
+def text_c(d, cx, y, t, size, fill=WHITE, sw=6, maxw=None):
+    f = ANT(size)
+    while maxw and d.textlength(t, font=f) > maxw: size -= 2; f = ANT(size)
+    w = d.textlength(t, font=f); d.text((cx - w / 2, y), t, font=f, fill=fill, stroke_width=sw, stroke_fill=DARK)
+
+def pill(d, cx, cy, t, size=40, bg=RED, fg=WHITE, pad=26):
+    f = ANT(size); w = d.textlength(t, font=f); h = size * 1.35
+    d.rounded_rectangle([cx - w / 2 - pad, cy - h / 2, cx + w / 2 + pad, cy + h / 2], radius=h / 2, fill=bg, outline=WHITE, width=5)
+    d.text((cx - w / 2, cy - size * 0.62), t, font=f, fill=fg)
+
+def pop(u):   # 0 -> 1.15 -> 1
+    if u <= 0: return 0.0
+    if u < 0.12: return 1.15 * u / 0.12
+    if u < 0.22: return 1.15 - 0.15 * (u - 0.12) / 0.1
+    return 1.0
+
+def layer_pill(t, size=40, bg=RED):
+    f = ANT(size); w = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(t, font=f)); h = int(size * 1.35)
+    L = Image.new("RGBA", (w + 70, h + 14), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.rounded_rectangle([5, 5, w + 64, h + 8], radius=h // 2, fill=bg, outline=WHITE, width=5)
+    d.text((35, 7 + h / 2 - size * 0.62), t, font=f, fill=WHITE); return L
+
+def stamp(im, t, u, cx, cy, size=40, bg=RED, rot=0):
+    s = pop(u)
+    if s <= 0.01: return
+    L = layer_pill(t, size, bg)
+    if rot: L = L.rotate(rot, expand=True, resample=Image.BICUBIC)
+    kit.paste_at(im, L, s, cx, cy)
+
+def arrow(d, a, b, col=WHITE, w=12, head=34):
+    d.line([a, b], fill=DARK, width=w + 8); d.line([a, b], fill=col, width=w)
+    ang = math.atan2(b[1] - a[1], b[0] - a[0])
+    p1 = (b[0] - head * math.cos(ang - 0.5), b[1] - head * math.sin(ang - 0.5)); p2 = (b[0] - head * math.cos(ang + 0.5), b[1] - head * math.sin(ang + 0.5))
+    d.polygon([b, p1, p2], fill=col, outline=DARK)
+
+_FACES = {}
+def face(name, r):
+    key = (name, r)
+    if key in _FACES: return _FACES[key]
+    box = {"cunha": ("Matheus_Cunha.jpg", (300, 200, 1050, 950)), "mbappe": ("Kylian_Mbappe.jpg", (720, 220, 1620, 1120))}[name]
+    im = Image.open(REPO + "/.recordings/faces/" + box[0]).convert("RGB").crop(box[1]).resize((2 * r, 2 * r), Image.LANCZOS)
+    m = Image.new("L", (2 * r, 2 * r), 0); ImageDraw.Draw(m).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=255)
+    out = Image.new("RGBA", (2 * r + 16, 2 * r + 16), (0, 0, 0, 0)); ImageDraw.Draw(out).ellipse([0, 0, 2 * r + 15, 2 * r + 15], fill=WHITE)
+    out.paste(im, (8, 8), m); _FACES[key] = out; return out
+
+def name_tag(im, who, label, u, cx, cy, r=92):
+    s = pop(u)
+    if s <= 0.01: return
+    f = face(who, r); L = Image.new("RGBA", (f.width + 420, f.height), (0, 0, 0, 0)); L.paste(f, (0, 0), f)
+    d = ImageDraw.Draw(L); fo = ANT(54)
+    d.text((f.width + 18, f.height / 2 - 40), label, font=fo, fill=WHITE, stroke_width=5, stroke_fill=DARK)
+    kit.paste_at(im, L, s, cx, cy)
+
+# ------------------------------------------------------------------ the MrBeast-style progress bar
+BX0, BX1, BY, BH = 120, 960, 236, 40
+def progress(im, T):
+    d = ImageDraw.Draw(im); n = len(CHAP); seg = (BX1 - BX0) / n
+    fill = 0.0
+    for i in range(n):
+        a, b = CH_T[i], CH_T[i + 1]
+        if T >= b: fill += 1
+        elif T > a: fill += (T - a) / (b - a)
+    d.rounded_rectangle([BX0 - 6, BY - 6, BX1 + 6, BY + BH + 6], radius=(BH + 12) / 2, fill=DARK)
+    d.rounded_rectangle([BX0, BY, BX1, BY + BH], radius=BH / 2, fill=(54, 60, 72))
+    fx = BX0 + seg * fill
+    if fx > BX0 + 8:
+        d.rounded_rectangle([BX0, BY, fx, BY + BH], radius=BH / 2, fill=GREEN)
+        d.rounded_rectangle([BX0 + 10, BY + 6, max(BX0 + 12, fx - 10), BY + 14], radius=4, fill=(150, 240, 170))
+    for i in range(1, n + 1):   # checkpoints
+        cx = BX0 + seg * i - (22 if i == n else 0); done = T >= CH_T[i]
+        u = T - CH_T[i]; s = 1 + (0.45 * math.exp(-u * 7) if 0 <= u < 1 else 0)
+        r = 26 * s
+        d.ellipse([cx - r - 5, BY + BH / 2 - r - 5, cx + r + 5, BY + BH / 2 + r + 5], fill=DARK)
+        d.ellipse([cx - r, BY + BH / 2 - r, cx + r, BY + BH / 2 + r], fill=GREEN if done else (90, 98, 112), outline=WHITE, width=4)
+        if done:
+            y0 = BY + BH / 2; d.line([(cx - r * 0.45, y0), (cx - r * 0.1, y0 + r * 0.38), (cx + r * 0.5, y0 - r * 0.4)], fill=WHITE, width=7)
+        else:
+            text_c(d, cx, BY + BH / 2 - 22, str(i), 32, sw=0)
+    cur = max(i for i in range(n) if T >= CH_T[i] or i == 0)
+    for i, (lab, _) in enumerate(CHAP):
+        cx = BX0 + seg * (i + 0.5); on = i == cur
+        text_c(d, cx, BY + BH + 16, lab, 40 if on else 30, fill=WHITE if on else (170, 178, 190), sw=5 if on else 3)
+
+# ------------------------------------------------------------------ captions: a few words at a time, the spoken word big
+CAP_Y = 1395
+def captions(im, T):
+    k = line_at(T); ws = WORDS.get(k)
+    if not ws or T < START[k] - 0.05 or T > START[k] + DUR[k] + 0.25: return
+    tt = T - START[k]; idx = 0
+    for i, w in enumerate(ws):
+        if tt >= w[1] - 0.03: idx = i
+    g0 = idx - idx % 3; grp = ws[g0:g0 + 3]
+    d = ImageDraw.Draw(im); f = ANT(86); fb = ANT(100)
+    parts = [(w[0].upper(), fb if g0 + j == idx else f) for j, w in enumerate(grp)]
+    widths = [d.textlength(p, font=fo) for p, fo in parts]; total = sum(widths) + 26 * (len(parts) - 1)
+    if total > 880:
+        sc = 880 / total; parts = [(p, ANT(int(fo.size * sc))) for p, fo in parts]; widths = [d.textlength(p, font=fo) for p, fo in parts]; total = sum(widths) + 26 * (len(parts) - 1)
+    x = W / 2 - total / 2
+    for (p, fo), w in zip(parts, widths):
+        d.text((x, CAP_Y + (100 - fo.size) * 0.8), p, font=fo, fill=WHITE, stroke_width=8, stroke_fill=DARK); x += w + 26
+
+# ------------------------------------------------------------------ scenes
+SKY = None
+def blank():
+    global SKY
+    if SKY is None:
+        y = np.linspace(0, 1, H)[:, None, None]; a, b = np.array([10, 16, 30]), np.array([30, 44, 70])
+        SKY = Image.fromarray(np.broadcast_to(a + (b - a) * y, (H, W, 3)).astype("uint8"))
+    return SKY.copy()
+
+def scene3d(cam, men, balls=(), gx=GX, keeper=None):
+    im = blank(); pitch(im, cam, gx=gx); goal(im, cam, gx=gx)
+    allmen = list(men) + ([(keeper, KITS["keeper"], 1)] if keeper else [])
+    # the ball is drawn in depth order with the men: simplest is ball first if it is further away
+    bl = [b for b in balls]
+    far = [b for b in bl if cam.p(b[0])[2] > min(cam.p(m[0]["pelvis"])[2] for m in allmen)]
+    for b in far: draw_ball(im, cam, b[0], b[1])
+    draw_men(im, cam, allmen)
+    for b in bl:
+        if b not in far: draw_ball(im, cam, b[0], b[1])
+    return im
+
+def illus(d):
+    f = ANT(26); t = "ILLUSTRATION"; w = d.textlength(t, font=f)
+    d.text((W - 120 - w, 1300), t, font=f, fill=(220, 226, 236), stroke_width=3, stroke_fill=DARK)
+
+# the hook / slip shot: Cunha from the left edge of the box, curls it to the far corner
+C_X0, C_Z0 = -22.0, -6.0
+TARGET_FAR = (GX + 0.3, 0.55, 3.1)
+def shot_frame(kind, at, cam, x0=C_X0, z0=C_Z0, target=TARGET_FAR, curl=2.2, trail=True, keeper=True, tdive=None):
+    J = striker(kind, at, x0, z0)
+    b = ball_at(kind, at, x0, z0, target, curl)
+    tr = [ball_at(kind, at - i * 0.025, x0, z0, target, curl) for i in range(10, -1, -1)] if (trail and at > TC) else None
+    K = keeper_at(at, target[2], tdive if tdive else TC + 0.18) if keeper else None
+    return scene3d(cam, [(J, KITS[kind], 1)], [(b, tr)], keeper=K), J, b
+
+def side_cam(J, dist=6.5, h=1.3, ahead=0.6, fov=42, cy=860):
+    p = J["pelvis"]
+    return Cam([p[0] + ahead, h, p[2] + dist], [p[0] + ahead, 0.8, p[2]], fov=fov, cy=cy)
+
+def S_hook(T, u):
+    """l1: the slip at full speed, a freeze, WHY?"""
+    at = min(u * 1.0 + 0.2, 2.25)
+    c = contact_spot("cunha", C_X0, C_Z0).copy()
+    c[0] += striker("cunha", min(at, TC), C_X0, C_Z0)["pelvis"][0] - striker("cunha", TC, C_X0, C_Z0)["pelvis"][0]
+    cam = Cam([c[0] - 4.3, 1.9, c[2] - 4.6], [c[0] + 3.0, 0.3, c[2] + 1.2], fov=44, cy=1000)
+    im, J, b = shot_frame("cunha", at, cam)
+    d = ImageDraw.Draw(im)
+    if at >= 2.25 - 1e-6:
+        pf = cam.p(J["ankL"]); d.ellipse([pf[0] - 120, pf[1] - 70, pf[0] + 120, pf[1] + 70], outline=RED, width=10)
+        stamp(im, "WHY?", u - 2.15, W / 2, 560, size=120, rot=4)
+    name_tag(im, "cunha", "MATHEUS CUNHA", u - 0.05, 470, 440, r=70)
+    illus(d); return im
+
+def S_stats(T, u):
+    """l2: 15 goals from 8.6 xG"""
+    im = blank(); cam = Cam([-30, 9, 0], [-8, 0, 0], fov=50); pitch(im, cam); goal(im, cam)
+    im = im.filter(ImageFilter.GaussianBlur(10)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, H], fill=None)
+    ov = Image.new("RGBA", (W, H), (6, 10, 18, 150)); im.paste(ov, (0, 0), ov); d = ImageDraw.Draw(im)
+    kit.paste_at(im, face("cunha", 150), pop(u), W / 2, 560)
+    text_c(d, W / 2, 740, "WOLVES · 2024/25 PREMIER LEAGUE", 44, maxw=860)
+    k = ease((u - 0.6) / 1.6)
+    for i, (lab, val, col, y) in enumerate((("GOALS", 15, GREEN, 860), ("EXPECTED GOALS (xG)", 8.6, (120, 140, 168), 1040))):
+        d.text((130, y), lab, font=ANT(44), fill=WHITE, stroke_width=4, stroke_fill=DARK)
+        wmax = 640; w = wmax * val / 15 * k
+        d.rounded_rectangle([130, y + 64, 130 + wmax, y + 134], radius=18, fill=(40, 46, 58))
+        if w > 20: d.rounded_rectangle([130, y + 64, 130 + w, y + 134], radius=18, fill=col)
+        v = val * k; txt = f"{v:.0f}" if isinstance(val, int) else f"{v:.1f}"
+        d.text((130 + wmax + 24, y + 52), txt, font=ANT(90), fill=WHITE, stroke_width=6, stroke_fill=DARK)
+    if u > 2.6: stamp(im, "+6.4 MORE THAN EXPECTED", u - 2.6, W / 2, 1270, size=50, bg=(30, 150, 70))
+    return im
+
+def S_speed(T, u):
+    """l3: most strikers brake to set their feet, Cunha does not"""
+    im = blank(); d = ImageDraw.Draw(im)
+    for half, kind, lab, y0 in ((0, "ghost", "MOST STRIKERS", 370), (1, "cunha", "CUNHA", 890)):
+        sub = Image.new("RGB", (W, 520))
+        at = u * 0.7
+        sp = 7 if kind == "cunha" else max(3.0, 7 - 3.2 * at)
+        tb = 4 / 3.2   # the grey striker brakes from 7 to 3 m/s, then jogs on at 3
+        x = -20 + (7 * at if kind == "cunha" else (7 * min(at, tb) - 1.6 * min(at, tb) ** 2 + 3 * max(0, at - tb)))
+        ph = at * (1.55 if kind == "cunha" else max(0.9, 1.55 - 0.5 * at))
+        p = mix(RUN1, RUN2, 0.5 - 0.5 * math.cos(2 * math.pi * ph))
+        if kind != "cunha": p = mix(p, pose(pitch=-4, Lf=10, Lk=20, Rf=-10, Rk=30, aLf=-10, aRf=10, aLe=-40, aRe=-40, aLab=12, aRab=12), min(0.6, at * 0.4))
+        J = skeleton(p, (x, 0))
+        cam = Cam([x + 0.5, 1.2, 8.5], [x + 0.5, 0.9, 0], fov=40, cy=330)
+        big = Image.new("RGB", (W, H)); big.paste(blank()); pitch(big, cam, gx=x + 30, lines=False)
+        draw_men(big, cam, [(J, KITS[kind], 1)])
+        sub = big.crop((0, 40, W, 560)); im.paste(sub, (0, y0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, y0, W, y0 + 520], outline=DARK, width=6)
+        text_c(d, W / 2, y0 + 24, lab, 58)
+        # speed bar
+        f = sp / 7; bx, by = 200, y0 + 430
+        d.rounded_rectangle([bx, by, bx + 680, by + 44], radius=22, fill=(30, 34, 44), outline=WHITE, width=4)
+        d.rounded_rectangle([bx + 6, by + 6, bx + 6 + 668 * f, by + 38], radius=16, fill=GREEN if f > 0.75 else (230, 120, 60))
+        d.text((bx - 120, by - 6), "SPEED", font=ANT(40), fill=WHITE, stroke_width=4, stroke_fill=DARK)
+    return im
+
+def S_momentum(T, u):
+    """l4: the speed has to go somewhere - slow motion side-on, arrow, SLIP"""
+    at = 0.95 + min(u, 3.4) * 0.38
+    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=5.6, h=1.1, ahead=0.2, fov=46, cy=960)
+    im, J, b = shot_frame("cunha", at, cam, keeper=False)
+    d = ImageDraw.Draw(im)
+    pc = cam.p(J["chest"]); a = (pc[0] - 260, pc[1] - 40); bb = (pc[0] + 120, pc[1] + 20)
+    if at < TC + 0.5: arrow(d, a, bb, col=WHITE, w=16, head=44); text_c(d, a[0] + 60, a[1] - 110, "ALL THAT SPEED", 52)
+    pf = cam.p(J["ankL"])
+    if at > TC + 0.05:
+        k = min(1, (at - TC) / 0.3)
+        for i in range(3): d.line([(pf[0] - 40 - 60 * i, pf[1] + 10 + 12 * i), (pf[0] - 40 - 60 * i - 90 * k, pf[1] + 10 + 12 * i)], fill=WHITE, width=6)
+    if at > TC + 0.45: stamp(im, "SLIP!", (at - TC - 0.45) / 0.38, pf[0] + 40, pf[1] - 260, size=96, rot=-5)
+    illus(d); return im
+
+def S_lean(T, u):
+    """l5: plant wide, lean away, wrap the foot, curl to the far corner - from behind, high"""
+    at = 0.7 + min(u, 6.5) * 0.24
+    J0 = striker("cunha", min(at, TC + 0.2), C_X0, C_Z0)
+    p0 = J0["pelvis"]
+    cam = Cam([p0[0] - 4.2, 2.3, p0[2] - 1.6], [p0[0] + 6, 0.2, p0[2] + 2.6], fov=48, cy=900)
+    im, J, b = shot_frame("cunha", at, cam, tdive=TC + 0.32)
+    d = ImageDraw.Draw(im)
+    if 1.0 < at < TC + 0.45:
+        a = cam.p(J["ankL"]); pb = cam.p(contact_spot("cunha", C_X0, C_Z0))
+        d.line([a[:2], (pb[0], pb[1])], fill=WHITE, width=5)
+        text_c(d, (a[0] + pb[0]) / 2, a[1] + 30, "WIDE PLANT", 46)
+    if 1.08 < at < TC + 0.45:
+        top = cam.p(J["head"]); bot = cam.p(J["pelvis"]); hgt = math.hypot(top[0] - bot[0], top[1] - bot[1])
+        d.line([bot[:2], (bot[0], bot[1] - hgt * 1.15)], fill=(220, 228, 236), width=5)
+        d.line([bot[:2], (bot[0] + (top[0] - bot[0]) * 1.15, bot[1] + (top[1] - bot[1]) * 1.15)], fill=GREEN, width=9)
+        text_c(d, bot[0] - 190, bot[1] - hgt * 1.3, "LEANS AWAY", 50)
+    if at > TC + 0.1: text_c(d, W / 2, 440, "CURLS INTO THE FAR CORNER", 58, maxw=860)
+    illus(d); return im
+
+def S_arsenal(T, u):
+    """l6: the Arsenal winner, drawn top-down: wrapped round Gabriel into the bottom corner (positions are an illustration)"""
+    im = blank(); d = ImageDraw.Draw(im)
+    PX = 20; GY = 600; CX = W / 2
+    def P(lat, dep): return (CX + lat * PX, GY + dep * PX)
+    for i in range(12):   # grass stripes
+        d.rectangle([60, GY + i * 60 - 60, W - 60, GY + i * 60], fill=(44, 132, 62) if i % 2 else (50, 144, 68))
+    L = (236, 244, 236)
+    d.line([P(-23, 0), P(23, 0)], fill=L, width=5)
+    for hw, dp in ((20.16, 16.5), (9.16, 5.5)):
+        d.line([P(-hw, 0), P(-hw, dp), P(hw, dp), P(hw, 0)], fill=L, width=5)
+    sp = P(0, 11); d.ellipse([sp[0] - 5, sp[1] - 5, sp[0] + 5, sp[1] + 5], fill=L)
+    r = 9.15 * PX; d.arc([sp[0] - r, sp[1] - r, sp[0] + r, sp[1] + r], 37, 143, fill=L, width=5)
+    g0, g1 = P(-3.66, -1.6), P(3.66, 0); d.rectangle([g0, g1], outline=WHITE, width=7)
+    for i in range(1, 9): x = g0[0] + (g1[0] - g0[0]) * i / 9; d.line([(x, g0[1]), (x, g1[1])], fill=(200, 210, 220), width=1)
+    shooter, gab, ctrl, corner = np.array(P(-6, 24)), np.array(P(-4.2, 19.5)), np.array(P(7.5, 9)), np.array(P(3.2, 0.3))
+    k = ease((u - 0.8) / 1.5); pts = []
+    for i in range(51):
+        s = i / 50 * k; pts.append(tuple((1 - s) ** 2 * shooter + 2 * (1 - s) * s * ctrl + s * s * corner))
+    if k > 0.02:
+        d.line(pts, fill=DARK, width=18); d.line(pts, fill=WHITE, width=10)
+    gk = P(-0.6, 1.2); d.ellipse([gk[0] - 26, gk[1] - 26, gk[0] + 26, gk[1] + 26], fill=(40, 200, 120), outline=DARK, width=6)
+    for (x, y), col, lab, side in ((shooter, RED, "CUNHA", 1), (gab, (240, 240, 240), "GABRIEL", -1)):
+        d.ellipse([x - 32, y - 32, x + 32, y + 32], fill=col, outline=DARK, width=6)
+        f = ANT(44); tw = d.textlength(lab, font=f); tx = x - 44 - tw if side < 0 else x - tw / 2
+        d.text((tx, y - 24 if side < 0 else y + 40), lab, font=f, fill=WHITE, stroke_width=5, stroke_fill=DARK)
+    if k > 0.02: q = pts[-1]; d.ellipse([q[0] - 15, q[1] - 15, q[0] + 15, q[1] + 15], fill=WHITE, outline=DARK, width=4)
+    text_c(d, W / 2, 352, "ARSENAL 2-3 MAN UTD", 72)
+    text_c(d, W / 2, 440, "25 JAN 2026 · CUNHA'S WINNER", 40)
+    if u > 1.6: stamp(im, "0.04 xG", u - 1.6, 790, 1180, size=64, bg=(30, 150, 70))
+    illus(d); return im
+
+def S_mbappe(T, u):
+    """l7: Mbappe - he hits it so hard his standing foot leaves the ground"""
+    at = 0.75 + min(u, 3.0) * 0.26
+    J0 = striker("mbappe", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=5.6, h=1.1, ahead=0.2, fov=46, cy=960)
+    im, J, b = shot_frame("mbappe", at, cam, keeper=False)
+    d = ImageDraw.Draw(im)
+    name_tag(im, "mbappe", "KYLIAN MBAPPÉ", u - 0.05, 440, 470, r=70)
+    if TC - 0.02 < at < TC + 0.2:
+        pf = cam.p(J["ankL"]); g = cam.p([J["ankL"][0], 0, J["ankL"][2]])
+        arrow(d, (g[0] + 160, g[1] + 40), (pf[0] + 30, pf[1] + 10), w=10, head=30)
+        text_c(d, g[0] + 230, g[1] + 50, "OFF THE GROUND", 46)
+    if at >= TC + 0.2: stamp(im, "OFF THE GROUND", 0.5, W / 2, 1150, size=50, bg=(40, 90, 200))
+    illus(d); return im
+
+def split_pair(u, rate=0.32, start=0.9):
+    at = start + (u % 4.2) * rate if u < 8.4 else start + 4.2 * rate
+    at = min(at, 2.4)
+    im = blank(); d = ImageDraw.Draw(im)
+    for kind, y0, lab, verdict in (("mbappe", 330, "MBAPPÉ", "LANDS ON HIS SHOOTING FOOT"), ("cunha", 850, "CUNHA", "STANDING FOOT SLIDES OUT")):
+        J0 = striker(kind, min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=6.0, h=1.0, ahead=0.2, fov=46, cy=330)
+        fr, J, b = shot_frame(kind, at, cam, keeper=False)
+        im.paste(fr.crop((0, 80, W, 580)), (0, y0)); d = ImageDraw.Draw(im)
+        d.rectangle([0, y0, W, y0 + 500], outline=DARK, width=8)
+        kit.paste_at(im, face(kind, 52), 1, 190, y0 + 80)
+        d.text((260, y0 + 42), lab, font=ANT(60), fill=WHITE, stroke_width=6, stroke_fill=DARK)
+        if at > TC + 0.22:
+            ok = kind == "mbappe"
+            L = layer_pill(("✓ " if False else "") + verdict, 38, bg=(30, 150, 70) if ok else RED)
+            kit.paste_at(im, L, pop((at - TC - 0.22) / rate), W / 2, y0 + 440)
+    return im
+
+def S_compare(T, u):
+    im = split_pair(u); illus(ImageDraw.Draw(im)); return im
+
+def S_deal(T, u):
+    """l9: same deal: lose balance, gain power and angle"""
+    im = split_pair(99); d = ImageDraw.Draw(im)
+    ov = Image.new("RGBA", (W, H), (6, 10, 18, 170)); im.paste(ov, (0, 0), ov); d = ImageDraw.Draw(im)
+    stamp(im, "BALANCE  ↓", u - 0.1, W / 2, 640, size=84, bg=RED)
+    stamp(im, "POWER + ANGLE  ↑", u - 0.9, W / 2, 900, size=84, bg=(30, 150, 70))
+    return im
+
+def S_end(T, u):
+    im = split_pair(99); ov = Image.new("RGBA", (W, H), (6, 10, 18, 200)); im.paste(ov, (0, 0), ov); d = ImageDraw.Draw(im)
+    text_c(d, W / 2, 560, "WOULD YOU HIT THE DECK", 96, maxw=860)
+    text_c(d, W / 2, 680, "FOR A GOAL?", 96)
+    b = kit.follow_button(FA + "Anton.ttf"); kit.paste_at(im, b, 1.6 * pop(u - 1.0), W / 2, 980)
+    return im
+
+SCENES = dict(l1=S_hook, l2=S_stats, l3=S_speed, l4=S_momentum, l5=S_lean, l6=S_arsenal, l7=S_mbappe, l8=S_compare, l9=S_deal, l10=S_end)
+
+def frame(T):
+    k = line_at(T); u = T - (START[k] - 0.12) if k != "l1" else T
+    im = SCENES[k](T, u)
+    progress(im, T); captions(im, T)
+    return im
+
+def save(i):
+    p = f"{WK}/frames/f{i:05d}.png"
+    if not os.path.exists(p): frame(i / FPS).save(p, compress_level=1)
+
+# ------------------------------------------------------------------ sound: voice, a light kit groove, hits on the beats
+def audio():
+    SR = kit.SR; n = int(TOTAL * SR) + SR; mixd = np.zeros(n, np.float32); vo = np.zeros(n, np.float32)
+    def add(buf, x, t, g=1.0):
+        i = int(t * SR); x = x[: max(0, n - i)]; buf[i:i + len(x)] += x * g
+    import soundfile as sf
+    for k in LINES:
+        x, sr = sf.read(f"{WK}/vo/{k}.wav", dtype="float32")
+        if x.ndim > 1: x = x.mean(1)
+        if sr != SR:
+            x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x).astype(np.float32)
+        add(vo, x, START[k], 1.0)
+    bpm = 96; beat = 60 / bpm; K, S, Hh = kit.kick(), kit.snare(), kit.hat()
+    t = 0.3; i = 0
+    while t < T_END_VO:
+        bar = i % 8
+        if bar in (0, 3, 5): add(mixd, K, t, 0.5)
+        if bar in (2, 6): add(mixd, S, t, 0.28)
+        add(mixd, Hh, t, 0.1); add(mixd, Hh, t + beat / 2, 0.06)
+        t += beat / 2 * 2 / 2 * 1; i += 1
+    for c in CH_T[1:]: add(mixd, kit.cowbell(), c, 0.35)   # a checkpoint ticks
+    add(mixd, kit.crash(), START["l1"] + 1.95, 0.35); add(mixd, kit.kick(0.8), START["l1"] + 1.95, 0.8)
+    add(mixd, kit.snare(), START["l4"] + 2.2, 0.5)
+    add(mixd, kit.crash(), T_END_VO + 0.05, 0.5); add(mixd, kit.kick(0.8), T_END_VO + 0.05, 0.9); add(mixd, kit.clap(), T_END_VO + 0.05, 0.5)
+    mixd = kit.room(mixd) if hasattr(kit, "room") else mixd
+    out = vo * 0.95 + mixd * 0.55; out = out[: int(TOTAL * SR)]
+    out = out / max(1.0, np.abs(out).max() / 0.95)
+    sf.write(WK + "/mix.wav", out, SR)
+
+if __name__ == "__main__":
+    if "--still" in sys.argv:
+        sd = "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/cunha"
+        ts = [float(a) for a in sys.argv[sys.argv.index("--still") + 1:]]
+        ims = [frame(t).resize((540, 960)) for t in ts]
+        sheet = Image.new("RGB", (540 * len(ims), 960))
+        for i, a in enumerate(ims): sheet.paste(a, (540 * i, 0))
+        sheet.save(sd + "/stills.jpg", quality=88); print(sd + "/stills.jpg", {k: round(v, 2) for k, v in START.items()}, round(TOTAL, 2)); sys.exit()
+    os.makedirs(WK + "/frames", exist_ok=True)
+    N = int(TOTAL * FPS)
+    with Pool(4) as p: p.map(save, range(N), chunksize=20)
+    audio()
+    out = HERE + "/knowitball-v31-cunha-slip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", WK + "/frames/f%05d.png", "-i", WK + "/mix.wav",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
+    frame(START["l1"] + 2.4).convert("RGB").save(HERE + "/cover.jpg", quality=94)
+    print(out, round(TOTAL, 2))

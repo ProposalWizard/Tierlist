@@ -1,0 +1,31 @@
+# v31: Why does Cunha slip?
+
+Harry, 6 Dec 2026: "make an explainer video about cunha's slip - can't use actual clips but can use images/3d recreations -
+the idea is you've seen cunha's slip but why does he do it? Explaining different goals and also comparing to mbappes
+technique. All before a minute and with a mr beast progress bar."
+
+Format reference: a TikTok compilation of Cunha goals captioned "The Cunha slip." (1.7M views, 60 s, no voice).
+Its top comment (21k likes): "he trade his balance for angle and power". Read with Apify (TikTok search + comments).
+
+| # | Chapter | Voice (voice E) | On screen |
+|---|---------|-----------------|-----------|
+| l1 | THE SLIP | You've seen Cunha slip every time he scores. But why does he do it? | 3D: Cunha runs in, curls it, slips. Freeze, ring on the foot, WHY? |
+| l2 | THE SLIP | In his last season at Wolves, he scored fifteen goals from just eight point six expected goals. The slip is a big part of that. | Photo + bars: 15 goals v 8.6 xG, +6.4 |
+| l3 | REASON 1 | Reason one. Most strikers slow down to set their feet. Cunha shoots at full speed, so the keeper gets no warning. | Split: grey striker slows (speed bar drops), Cunha keeps it full |
+| l4 | REASON 1 | But all that speed has to go somewhere, and his standing foot can't hold it. | Slow motion side-on, momentum arrow, SLIP! |
+| l5 | REASON 2 | Reason two. He plants his standing foot wide and leans away from the ball... curl it into the far corner. | Behind him: wide plant line, lean line, curl to far corner |
+| l6 | REASON 2 | Like his winner at Arsenal. Point zero four expected goals. Bent round Gabriel, into the bottom corner. | Top-down diagram (illustration), 0.04 xG |
+| l7 | MBAPPÉ | Mbappé does the same thing. He hits it so hard his standing foot leaves the ground. | 3D Mbappé, "off the ground" |
+| l8 | MBAPPÉ | The difference? Mbappé lands on his shooting foot and keeps running. Cunha's standing foot slides out, and he hits the deck. | Split screen, both replays in sync |
+| l9 | MBAPPÉ | Same deal for both. Lose your balance, gain power and angle. | BALANCE down / POWER + ANGLE up |
+| l10 | end | Would you hit the deck for a goal? Follow for more. | Question + FOLLOW pop, hit, end 1 s later |
+
+## Facts and where they come from
+- 15 goals from 8.6 xG (Wolves, 2024/25); Arsenal winner 0.04 xG, "wrapping the ball around Gabriel ... into the bottom corner":
+  https://theconventionalplaymaker.wordpress.com/2026/05/06/analysing-how-matheus-cunha-defies-expected-goals-and-his-role-on-uniteds-left-flank/
+- Arsenal 2-3 Man Utd, 25 Jan 2026: https://sports.yahoo.com/articles/matheus-cunha-details-moment-magic-141000017.html
+- The two reasons and the Mbappé difference are OUR reading (frames of the reference + the top comments), not a coach's quote.
+- Every football picture is our own 3D recreation, marked ILLUSTRATION. The Arsenal diagram's positions are illustrative.
+- Photos: Wikimedia Commons (Cunha, Brazil v Morocco 13 Jun 2026; Mbappé, France v Senegal 16 Jun 2026), kept in .recordings/faces.
+
+Build: `python3 pick_voice.py .recordings/v31` after voice_e.py, then `python3 build.py`.

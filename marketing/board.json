@@ -1486,5 +1486,20 @@
     "seconds": 38.8,
     "links": [],
     "log": "2026-12-06 built on the race template: one steady speed, drum hits per award, follow pop-up at 15 s, Discord pop-up near the end, gradient look. 38.8 s. | 2026-12-06 one small white title line, bigger faces and badges (Harry). | 2026-12-06 big follow card swapped for a small tile that goes by 3 times with a cowbell and a popping + FOLLOW button (Harry). | 2026-12-06 all text white with a dark outline, no yellow text, 60 fps sharper encode (Harry). | 2026-12-06 safe area: content at 80% so Facebook's fill-the-phone crop and the caption never cut anything (Harry saw v28 cropped after upload)."
+  },
+  {
+    "id": "v31-cunha-slip",
+    "title": "Why does Cunha slip?",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-06T23:00:00Z",
+    "postOn": "",
+    "line": "3D explainer: why Cunha falls over when he scores (full speed + lean away = power and angle), the Arsenal winner, and Mbappé's version. MrBeast-style progress bar.",
+    "script": "docs/marketing/videos/v31-cunha-slip/script.md",
+    "cover": "docs/marketing/videos/v31-cunha-slip/cover.jpg",
+    "video": "docs/marketing/videos/v31-cunha-slip/knowitball-v31-cunha-slip.mp4",
+    "seconds": 48.3,
+    "links": [],
+    "log": "2026-12-06 from Harry's TikTok reference (a compilation captioned 'The Cunha slip.', read with Apify incl. comments). Own 3D recreations only (marked ILLUSTRATION), 2 Wikimedia photos, voice E, drums, 4-chapter progress bar. 48.3 s, 60 fps."
   }
 ]
