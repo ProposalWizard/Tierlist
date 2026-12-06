@@ -52,7 +52,8 @@ T0 = CFG.get("t0", 1.2); DT = CFG.get("dt", 0.42)
 T_YEARS_END = T0 + DT * len(YEARS)
 T_FINAL = T_YEARS_END + 0.4; TOTAL = T_FINAL + CFG.get("final_hold", 2.6)   # Harry 6 Dec: no dead last 5 seconds
 sys.path.insert(0, os.path.dirname(T_DIR) + "/_shared"); import kit
-T_FOLLOW = kit.POP_FOLLOW; T_DISCORD = kit.pop_discord_time(TOTAL)
+T_DISCORD = kit.pop_discord_time(TOTAL)
+T_FOLLOW = kit.follow_times(TOTAL, T_DISCORD)   # Harry 6 Dec: a small follow tile goes by in the empty strip 3 times, the button pops as it passes the middle
 LEAD_CHANGES = [k for k in range(1, len(YEARS)) if STATES[k]["order"][:1] != STATES[k - 1]["order"][:1] and STATES[k - 1]["order"]]
 
 def ease(u): u = min(max(u, 0.0), 1.0); return 1 - (1 - u) ** 3
@@ -186,7 +187,7 @@ def frame(T):
     pos = {c: rank(s_prev, c) + (rank(s_now, c) - rank(s_prev, c)) * ur for c in clubs}
     vmax = max([1.0] + list(val.values()))
     leader = s_now["order"][0] if s_now["order"] else None
-    Y0, STEP = 360, CFG.get("step", 292)
+    Y0, STEP = 360, CFG.get("step", 272)
     for c in sorted(clubs, key=lambda c: -pos[c]):
         p = pos[c]
         if p >= TOPN: continue
@@ -209,7 +210,10 @@ def frame(T):
         n = sum(len(AWARD.get(yy, [])) for yy in YEARS[:k + 1]); t3 = CFG["counter"].format(n=n); f3 = ANT(40); w3 = d.textlength(t3, font=f3)
         d.text(((W - w3) / 2, 1790), t3, font=f3, fill=(205, 215, 205))
     if T >= T_FINAL: final_card(im, ease((T - T_FINAL) / 0.45))
-    kit.paste_popup(im, FOLLOW, kit.popup_scale(T, T_FOLLOW, kit.POP_HOLD), 1150)
+    for tf in T_FOLLOW:                      # rides right to left through the empty strip above the counter
+        u = T - tf
+        if -0.9 < u < 0.9: im.paste(FTILE, (int(W / 2 - FTILE.width / 2 - u * 900), FOLLOW_Y - FTILE.height // 2), FTILE)
+        kit.paste_at(im, FBUTTON, kit.button_scale(T, tf), W / 2 + 330, FOLLOW_Y)
     if T < T_FINAL: kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_DISCORD, kit.POP_HOLD + 0.4), 1150)
     return im
 
@@ -225,7 +229,7 @@ def final_card(im, u):
     if u < 1: card.putalpha(card.getchannel("A").point(lambda v: int(v * u)))
     im.paste(card, (int(W / 2 - card.width / 2), int(1060 - card.height / 2)), card)
 
-FOLLOW = kit.follow_card(FA + "LuckiestGuy.ttf"); DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
+FTILE = kit.follow_tile(FA + "LuckiestGuy.ttf"); FBUTTON = kit.follow_button(FA + "LuckiestGuy.ttf"); FOLLOW_Y = 1705; DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
 _DC = None
 def discord_card():
     global _DC
@@ -276,12 +280,13 @@ def sound_events():
         ev.append((t + DT / 2, "H", 0.22, ""))
     for k in LEAD_CHANGES: ev.append((T0 + k * DT, "CR", 0.5, f"{YEARS[k]}: new leader {NAME[STATES[k]['order'][0]]}"))
     ev += [(T_FINAL, "CR", 0.6, "final card"), (T_FINAL, "K", 0.9, ""), (T_FINAL, "S", 0.6, "")]
-    for tp in (T_FOLLOW, T_DISCORD): ev += [(tp, "S", 0.5, "pop-up"), (tp + 0.07, "S", 0.6, "")]
+    for tp in T_FOLLOW: ev += [(tp, "CB", 0.55, "follow"), (tp + DT / 2, "CB", 0.35, "")]
+    ev += [(T_DISCORD, "S", 0.5, "discord pop-up"), (T_DISCORD + 0.07, "S", 0.6, "")]
     return sorted(ev, key=lambda e: e[0])
 
 def mix(path):
     mixb = np.zeros(int(TOTAL * SR) + 2 * SR, np.float32)
-    HITS = {"K": kit.kick(), "S": kit.snare(), "C": kit.clap(), "H": kit.hat(), "CR": kit.crash()}
+    HITS = {"K": kit.kick(), "S": kit.snare(), "C": kit.clap(), "H": kit.hat(), "CR": kit.crash(), "CB": kit.cowbell()}
     for t, n, g, _ in sound_events():
         a = HITS[n]; i = int(t * SR)
         if i < len(mixb): mixb[i:i + len(a)] += g * a[:len(mixb) - i]

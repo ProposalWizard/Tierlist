@@ -92,3 +92,52 @@ def paste_popup(im, card, s, cy):
 
 POP_FOLLOW = 15.0; POP_HOLD = 2.8
 def pop_discord_time(total): return 40.0 if total >= 46 else max(POP_FOLLOW + 5, total * 0.72)
+
+# ------------------------------------------------------------------ the small follow prompt (Harry 6 Dec, 2nd note)
+# "the like our content was slightly too big and for slightly too long, maybe have it go by in a blank slot
+#  a few times with a different noise and have the follow element pop up"
+# So: no big card. A small tile rides past in an empty slot 3 times; as it passes, a "+ FOLLOW" button pops.
+def cowbell():
+    """The follow noise: a cowbell (a real instrument, RUL-KIB-010), so it never sounds like a result."""
+    t = _t(0.5)
+    x = np.sign(np.sin(2 * np.pi * 562 * t)) * 0.5 + np.sign(np.sin(2 * np.pi * 845 * t)) * 0.5
+    x = _hp(x, 1) * 0.15 + x * 0.25
+    return _norm(x * (np.exp(-t / 0.035) * 0.6 + np.exp(-t / 0.18) * 0.4))
+
+def follow_times(total, discord):
+    """Three passes, spread out, never within 3 s of the Discord pop-up."""
+    out = []
+    for f in (0.22, 0.44, 0.64):
+        t = max(6.0, total * f)
+        if abs(t - discord) < 3.0: t = discord - 3.5
+        out.append(round(t, 2))
+    return out
+
+def follow_tile(lg_path, w0=340, h0=110):
+    tile = Image.new("RGBA", (w0, h0), (0, 0, 0, 0)); d = ImageDraw.Draw(tile)
+    d.rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=20, fill=(236, 192, 74, 245), outline=(14, 44, 28, 255), width=4)
+    for y, t, s in ((14, "LIKE OUR CONTENT?", 30), (58, "FOLLOW FOR MORE :)", 30)):
+        f = _font(lg_path, s); tw = d.textlength(t, font=f); d.text(((w0 - tw) / 2, y), t, font=f, fill=(14, 44, 28))
+    return tile
+
+def follow_button(lg_path):
+    f = _font(lg_path, 40); t = "+ FOLLOW"
+    tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(t, font=f)); w0, h0 = tw + 70, 78
+    b = Image.new("RGBA", (w0, h0), (0, 0, 0, 0)); d = ImageDraw.Draw(b)
+    d.rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=39, fill=(255, 59, 92, 255), outline=(255, 255, 255, 255), width=5)
+    d.text(((w0 - tw) / 2, 16), t, font=f, fill=(255, 255, 255))
+    return b
+
+def button_scale(T, t_in, hold=0.9):
+    """The button pops (0 -> 1.2 -> 1), holds under a second, then shrinks away."""
+    u = T - t_in
+    if u < 0 or u > hold + 0.18: return 0.0
+    if u < 0.12: return 1.2 * u / 0.12
+    if u < 0.22: return 1.2 - 0.2 * (u - 0.12) / 0.1
+    if u > hold: return max(0.0, 1.0 - (u - hold) / 0.18)
+    return 1.0
+
+def paste_at(im, lay, s, cx, cy):
+    if s <= 0.01: return
+    pc = lay.resize((max(1, int(lay.width * s)), max(1, int(lay.height * s))), Image.LANCZOS)
+    im.paste(pc, (int(cx - pc.width / 2), int(cy - pc.height / 2)), pc)

@@ -44,7 +44,15 @@ T0 = 0.5                                     # the first result reaches the gate
 land = [T0 + i * BEAT for i in range(len(games))]
 T_END_GAMES = land[-1] + 0.35
 TOTAL = T_END_GAMES + CFG.get("end_hold", 2.2)   # Harry: "the last 5 seconds again is useless"
-T_FOLLOW = kit.POP_FOLLOW; T_DISCORD = kit.pop_discord_time(TOTAL)
+T_DISCORD = kit.pop_discord_time(TOTAL)
+# Harry 6 Dec (2nd note): the follow prompt is a small tile that rides the list in an EMPTY column 3 times;
+# a "+ FOLLOW" button pops as it goes through the gate, with a cowbell (not a drum) so it never reads as a result.
+FOLLOW_SLOTS = []   # (time at the gate, column x)
+for _tf in kit.follow_times(TOTAL, T_DISCORD):
+    _i = min(len(games) - 1, max(0, round((_tf - T0) / BEAT)))
+    _col = next(c for c in "DWL" if c != games[_i]["res"])
+    FOLLOW_SLOTS.append((land[_i], {"W": 180, "D": 540, "L": 900}[_col]))
+T_FOLLOW = [t for t, _ in FOLLOW_SLOTS]
 
 LOOK = os.environ.get("LOOK", CFG.get("look", "gradient"))   # picked 6 Dec: the tiles stand out more than on the pitch
 def bg():
@@ -178,6 +186,14 @@ def frame(T):
             lay = lay.resize((int(TW * sc), int(TH * sc)), Image.LANCZOS); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
         cx = {"W": 180, "D": 540, "L": 900}[g["res"]]
         im.paste(lay, (int(cx - lay.width / 2), int(y + (TH - lay.height) / 2)), lay)
+    for tl, cx in FOLLOW_SLOTS:                    # the follow tile rides the same belt, in an empty column
+        y = GATE + (tl - T) * V
+        if y > H or y < GATE - TH: continue
+        lay = FTILE
+        if y < GATE:
+            a = max(0.0, (y - (GATE - TH)) / TH); sc = 0.85 + 0.15 * a
+            lay = lay.resize((int(TW * sc), int(TH * sc)), Image.LANCZOS); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+        im.paste(lay, (int(cx - lay.width / 2), int(y + (TH - lay.height) / 2)), lay)
     # header on top of the list
     top = BG.crop((0, 0, W, LIST_TOP - 10)); im.paste(top, (0, 0))
     w = d.textlength(TITLE, font=TITLE_F); d.text(((W - w) / 2, 22), TITLE, font=TITLE_F, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
@@ -201,11 +217,11 @@ def frame(T):
         txt = (f"{CFG['a']['short'] if _m > 0 else CFG['b']['short']} LEAD BY {abs(_m)} WIN" + ("S" if abs(_m) != 1 else "")) if _m else "DEAD LEVEL"; fp = ANT(56); w = d.textlength(txt, font=fp); cy = LIST_TOP + 20
         d.rounded_rectangle([(W - w) / 2 - 34, cy - 8, (W + w) / 2 + 34, cy + 82], radius=44, fill=GOLD, outline=DARK, width=4)
         d.text(((W - w) / 2, cy), txt, font=fp, fill=DARK)
-    kit.paste_popup(im, FOLLOW, kit.popup_scale(T, T_FOLLOW, kit.POP_HOLD), 1180)
+    for tl, cx in FOLLOW_SLOTS: kit.paste_at(im, FBUTTON, kit.button_scale(T, tl), cx, GATE - 20)
     kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_DISCORD, kit.POP_HOLD + 0.4), 1180)
     return im
 
-FOLLOW = kit.follow_card(FA + "LuckiestGuy.ttf"); DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
+FTILE = kit.follow_tile(FA + "LuckiestGuy.ttf", TW, TH); FBUTTON = kit.follow_button(FA + "LuckiestGuy.ttf"); DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
 _DC = None
 def discord_card():
     global _DC
@@ -261,7 +277,9 @@ def mix_sfx(path):
         put(HT, tl + BEAT / 2, 0.22)
         if g["tag"] == "BIGGEST WIN": put(CR, tl, 0.45); put(K, tl, 0.7)
     put(CR, T_END_GAMES, 0.6); put(K, T_END_GAMES, 0.9); put(S, T_END_GAMES, 0.6)
-    for tp in (T_FOLLOW, T_DISCORD): put(S, tp, 0.5); put(S, tp + 0.07, 0.6)
+    CB = kit.cowbell()
+    for tp in T_FOLLOW: put(CB, tp, 0.55); put(CB, tp + BEAT / 2, 0.35)   # follow: cowbell, two notes
+    put(S, T_DISCORD, 0.5); put(S, T_DISCORD + 0.07, 0.6)
     out = kit.room(out)[:int(TOTAL * sr)]; out /= max(1e-6, np.abs(out).max()) / 0.89
     w = wave.open(path + ".raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-ac", "2", path], check=True)
