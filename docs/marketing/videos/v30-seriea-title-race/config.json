@@ -1,0 +1,15 @@
+{
+ "id": "v30-seriea-title-race",
+ "data": "data.json",
+ "title1": "WHO HAS WON",
+ "title2": "THE MOST SERIE A TITLES?",
+ "title_size": 92,
+ "sub": "ITALIAN CHAMPIONS · 1898 TO 2026 · TOP 5 AT EVERY MOMENT",
+ "top": 5,
+ "dt": 0.27,
+ "t0": 1.0,
+ "counter": "{n} TITLES WON",
+ "last_word": "LAST: ",
+ "final_head": "ALL TIME TOP 3",
+ "final_ask": "WHO WINS IT THIS SEASON? COMMENT"
+}

@@ -1,0 +1,1065 @@
+{
+ "first": 1898,
+ "last": 2026,
+ "count": 122,
+ "awards": {
+  "1898": [
+   {
+    "who": "Genoa",
+    "note": "1898"
+   }
+  ],
+  "1899": [
+   {
+    "who": "Genoa",
+    "note": "1899"
+   }
+  ],
+  "1900": [
+   {
+    "who": "Genoa",
+    "note": "1900"
+   }
+  ],
+  "1901": [
+   {
+    "who": "Milan",
+    "note": "1901"
+   }
+  ],
+  "1902": [
+   {
+    "who": "Genoa",
+    "note": "1902"
+   }
+  ],
+  "1903": [
+   {
+    "who": "Genoa",
+    "note": "1903"
+   }
+  ],
+  "1904": [
+   {
+    "who": "Genoa",
+    "note": "1904"
+   }
+  ],
+  "1905": [
+   {
+    "who": "Juventus",
+    "note": "1905"
+   }
+  ],
+  "1906": [
+   {
+    "who": "Milan",
+    "note": "1906"
+   }
+  ],
+  "1907": [
+   {
+    "who": "Milan",
+    "note": "1907"
+   }
+  ],
+  "1908": [
+   {
+    "who": "Pro Vercelli",
+    "note": "1908"
+   }
+  ],
+  "1909": [
+   {
+    "who": "Pro Vercelli",
+    "note": "1909"
+   }
+  ],
+  "1910": [
+   {
+    "who": "Internazionale",
+    "note": "1909–10"
+   }
+  ],
+  "1911": [
+   {
+    "who": "Pro Vercelli",
+    "note": "1910–11"
+   }
+  ],
+  "1912": [
+   {
+    "who": "Pro Vercelli",
+    "note": "1911–12"
+   }
+  ],
+  "1913": [
+   {
+    "who": "Pro Vercelli",
+    "note": "1912–13"
+   }
+  ],
+  "1914": [
+   {
+    "who": "Casale",
+    "note": "1913–14"
+   }
+  ],
+  "1915": [
+   {
+    "who": "Genoa",
+    "note": "1914–15"
+   }
+  ],
+  "1920": [
+   {
+    "who": "Internazionale",
+    "note": "1919–20"
+   }
+  ],
+  "1921": [
+   {
+    "who": "Pro Vercelli",
+    "note": "1920–21"
+   }
+  ],
+  "1922": [
+   {
+    "who": "Pro Vercelli",
+    "note": "1921–22"
+   },
+   {
+    "who": "Novese",
+    "note": "1921–22"
+   }
+  ],
+  "1923": [
+   {
+    "who": "Genoa",
+    "note": "1922–23"
+   }
+  ],
+  "1924": [
+   {
+    "who": "Genoa",
+    "note": "1923–24"
+   }
+  ],
+  "1925": [
+   {
+    "who": "Bologna",
+    "note": "1924–25"
+   }
+  ],
+  "1926": [
+   {
+    "who": "Juventus",
+    "note": "1925–26"
+   }
+  ],
+  "1928": [
+   {
+    "who": "Torino",
+    "note": "1927–28"
+   }
+  ],
+  "1929": [
+   {
+    "who": "Bologna",
+    "note": "1928–29"
+   }
+  ],
+  "1930": [
+   {
+    "who": "Internazionale",
+    "note": "1929–30"
+   }
+  ],
+  "1931": [
+   {
+    "who": "Juventus",
+    "note": "1930–31"
+   }
+  ],
+  "1932": [
+   {
+    "who": "Juventus",
+    "note": "1931–32"
+   }
+  ],
+  "1933": [
+   {
+    "who": "Juventus",
+    "note": "1932–33"
+   }
+  ],
+  "1934": [
+   {
+    "who": "Juventus",
+    "note": "1933–34"
+   }
+  ],
+  "1935": [
+   {
+    "who": "Juventus",
+    "note": "1934–35"
+   }
+  ],
+  "1936": [
+   {
+    "who": "Bologna",
+    "note": "1935–36"
+   }
+  ],
+  "1937": [
+   {
+    "who": "Bologna",
+    "note": "1936–37"
+   }
+  ],
+  "1938": [
+   {
+    "who": "Internazionale",
+    "note": "1937–38"
+   }
+  ],
+  "1939": [
+   {
+    "who": "Bologna",
+    "note": "1938–39"
+   }
+  ],
+  "1940": [
+   {
+    "who": "Internazionale",
+    "note": "1939–40"
+   }
+  ],
+  "1941": [
+   {
+    "who": "Bologna",
+    "note": "1940–41"
+   }
+  ],
+  "1942": [
+   {
+    "who": "Roma",
+    "note": "1941–42"
+   }
+  ],
+  "1943": [
+   {
+    "who": "Torino",
+    "note": "1942–43"
+   }
+  ],
+  "1946": [
+   {
+    "who": "Torino",
+    "note": "1945–46"
+   }
+  ],
+  "1947": [
+   {
+    "who": "Torino",
+    "note": "1946–47"
+   }
+  ],
+  "1948": [
+   {
+    "who": "Torino",
+    "note": "1947–48"
+   }
+  ],
+  "1949": [
+   {
+    "who": "Torino",
+    "note": "1948–49"
+   }
+  ],
+  "1950": [
+   {
+    "who": "Juventus",
+    "note": "1949–50"
+   }
+  ],
+  "1951": [
+   {
+    "who": "Milan",
+    "note": "1950–51"
+   }
+  ],
+  "1952": [
+   {
+    "who": "Juventus",
+    "note": "1951–52"
+   }
+  ],
+  "1953": [
+   {
+    "who": "Internazionale",
+    "note": "1952–53"
+   }
+  ],
+  "1954": [
+   {
+    "who": "Internazionale",
+    "note": "1953–54"
+   }
+  ],
+  "1955": [
+   {
+    "who": "Milan",
+    "note": "1954–55"
+   }
+  ],
+  "1956": [
+   {
+    "who": "Fiorentina",
+    "note": "1955–56"
+   }
+  ],
+  "1957": [
+   {
+    "who": "Milan",
+    "note": "1956–57"
+   }
+  ],
+  "1958": [
+   {
+    "who": "Juventus",
+    "note": "1957–58"
+   }
+  ],
+  "1959": [
+   {
+    "who": "Milan",
+    "note": "1958–59"
+   }
+  ],
+  "1960": [
+   {
+    "who": "Juventus",
+    "note": "1959–60"
+   }
+  ],
+  "1961": [
+   {
+    "who": "Juventus",
+    "note": "1960–61"
+   }
+  ],
+  "1962": [
+   {
+    "who": "Milan",
+    "note": "1961–62"
+   }
+  ],
+  "1963": [
+   {
+    "who": "Internazionale",
+    "note": "1962–63"
+   }
+  ],
+  "1964": [
+   {
+    "who": "Bologna",
+    "note": "1963–64"
+   }
+  ],
+  "1965": [
+   {
+    "who": "Internazionale",
+    "note": "1964–65"
+   }
+  ],
+  "1966": [
+   {
+    "who": "Internazionale",
+    "note": "1965–66"
+   }
+  ],
+  "1967": [
+   {
+    "who": "Juventus",
+    "note": "1966–67"
+   }
+  ],
+  "1968": [
+   {
+    "who": "Milan",
+    "note": "1967–68"
+   }
+  ],
+  "1969": [
+   {
+    "who": "Fiorentina",
+    "note": "1968–69"
+   }
+  ],
+  "1970": [
+   {
+    "who": "Cagliari",
+    "note": "1969–70"
+   }
+  ],
+  "1971": [
+   {
+    "who": "Internazionale",
+    "note": "1970–71"
+   }
+  ],
+  "1972": [
+   {
+    "who": "Juventus",
+    "note": "1971–72"
+   }
+  ],
+  "1973": [
+   {
+    "who": "Juventus",
+    "note": "1972–73"
+   }
+  ],
+  "1974": [
+   {
+    "who": "Lazio",
+    "note": "1973–74"
+   }
+  ],
+  "1975": [
+   {
+    "who": "Juventus",
+    "note": "1974–75"
+   }
+  ],
+  "1976": [
+   {
+    "who": "Torino",
+    "note": "1975–76"
+   }
+  ],
+  "1977": [
+   {
+    "who": "Juventus",
+    "note": "1976–77"
+   }
+  ],
+  "1978": [
+   {
+    "who": "Juventus",
+    "note": "1977–78"
+   }
+  ],
+  "1979": [
+   {
+    "who": "Milan",
+    "note": "1978–79"
+   }
+  ],
+  "1980": [
+   {
+    "who": "Internazionale",
+    "note": "1979–80"
+   }
+  ],
+  "1981": [
+   {
+    "who": "Juventus",
+    "note": "1980–81"
+   }
+  ],
+  "1982": [
+   {
+    "who": "Juventus",
+    "note": "1981–82"
+   }
+  ],
+  "1983": [
+   {
+    "who": "Roma",
+    "note": "1982–83"
+   }
+  ],
+  "1984": [
+   {
+    "who": "Juventus",
+    "note": "1983–84"
+   }
+  ],
+  "1985": [
+   {
+    "who": "Hellas Verona",
+    "note": "1984–85"
+   }
+  ],
+  "1986": [
+   {
+    "who": "Juventus",
+    "note": "1985–86"
+   }
+  ],
+  "1987": [
+   {
+    "who": "Napoli",
+    "note": "1986–87"
+   }
+  ],
+  "1988": [
+   {
+    "who": "Milan",
+    "note": "1987–88"
+   }
+  ],
+  "1989": [
+   {
+    "who": "Internazionale",
+    "note": "1988–89"
+   }
+  ],
+  "1990": [
+   {
+    "who": "Napoli",
+    "note": "1989–90"
+   }
+  ],
+  "1991": [
+   {
+    "who": "Sampdoria",
+    "note": "1990–91"
+   }
+  ],
+  "1992": [
+   {
+    "who": "Milan",
+    "note": "1991–92"
+   }
+  ],
+  "1993": [
+   {
+    "who": "Milan",
+    "note": "1992–93"
+   }
+  ],
+  "1994": [
+   {
+    "who": "Milan",
+    "note": "1993–94"
+   }
+  ],
+  "1995": [
+   {
+    "who": "Juventus",
+    "note": "1994–95"
+   }
+  ],
+  "1996": [
+   {
+    "who": "Milan",
+    "note": "1995–96"
+   }
+  ],
+  "1997": [
+   {
+    "who": "Juventus",
+    "note": "1996–97"
+   }
+  ],
+  "1998": [
+   {
+    "who": "Juventus",
+    "note": "1997–98"
+   }
+  ],
+  "1999": [
+   {
+    "who": "Milan",
+    "note": "1998–99"
+   }
+  ],
+  "2000": [
+   {
+    "who": "Lazio",
+    "note": "1999–2000"
+   }
+  ],
+  "2001": [
+   {
+    "who": "Roma",
+    "note": "2000–01"
+   }
+  ],
+  "2002": [
+   {
+    "who": "Juventus",
+    "note": "2001–02"
+   }
+  ],
+  "2003": [
+   {
+    "who": "Juventus",
+    "note": "2002–03"
+   }
+  ],
+  "2004": [
+   {
+    "who": "Milan",
+    "note": "2003–04"
+   }
+  ],
+  "2006": [
+   {
+    "who": "Internazionale",
+    "note": "2005–06"
+   }
+  ],
+  "2007": [
+   {
+    "who": "Internazionale",
+    "note": "2006–07"
+   }
+  ],
+  "2008": [
+   {
+    "who": "Internazionale",
+    "note": "2007–08"
+   }
+  ],
+  "2009": [
+   {
+    "who": "Internazionale",
+    "note": "2008–09"
+   }
+  ],
+  "2010": [
+   {
+    "who": "Internazionale",
+    "note": "2009–10"
+   }
+  ],
+  "2011": [
+   {
+    "who": "Milan",
+    "note": "2010–11"
+   }
+  ],
+  "2012": [
+   {
+    "who": "Juventus",
+    "note": "2011–12"
+   }
+  ],
+  "2013": [
+   {
+    "who": "Juventus",
+    "note": "2012–13"
+   }
+  ],
+  "2014": [
+   {
+    "who": "Juventus",
+    "note": "2013–14"
+   }
+  ],
+  "2015": [
+   {
+    "who": "Juventus",
+    "note": "2014–15"
+   }
+  ],
+  "2016": [
+   {
+    "who": "Juventus",
+    "note": "2015–16"
+   }
+  ],
+  "2017": [
+   {
+    "who": "Juventus",
+    "note": "2016–17"
+   }
+  ],
+  "2018": [
+   {
+    "who": "Juventus",
+    "note": "2017–18"
+   }
+  ],
+  "2019": [
+   {
+    "who": "Juventus",
+    "note": "2018–19"
+   }
+  ],
+  "2020": [
+   {
+    "who": "Juventus",
+    "note": "2019–20"
+   }
+  ],
+  "2021": [
+   {
+    "who": "Internazionale",
+    "note": "2020–21"
+   }
+  ],
+  "2022": [
+   {
+    "who": "Milan",
+    "note": "2021–22"
+   }
+  ],
+  "2023": [
+   {
+    "who": "Napoli",
+    "note": "2022–23"
+   }
+  ],
+  "2024": [
+   {
+    "who": "Internazionale",
+    "note": "2023–24"
+   }
+  ],
+  "2025": [
+   {
+    "who": "Napoli",
+    "note": "2024–25"
+   }
+  ],
+  "2026": [
+   {
+    "who": "Internazionale",
+    "note": "2025–26"
+   }
+  ]
+ },
+ "gaps": {
+  "1916": "NO TITLE (WAR)",
+  "1917": "NO TITLE (WAR)",
+  "1918": "NO TITLE (WAR)",
+  "1919": "NO TITLE (WAR)",
+  "1944": "NO TITLE (WAR)",
+  "1945": "NO TITLE (WAR)",
+  "1927": "TITLE REVOKED (TORINO)",
+  "2005": "TITLE REVOKED (JUVENTUS)"
+ },
+ "entities": {
+  "Juventus": {
+   "label": "JUVENTUS",
+   "code": "JUV",
+   "c1": [
+    30,
+    30,
+    30
+   ],
+   "c2": [
+    236,
+    236,
+    236
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "juventus"
+  },
+  "Internazionale": {
+   "label": "INTER",
+   "code": "INT",
+   "c1": [
+    20,
+    60,
+    160
+   ],
+   "c2": [
+    20,
+    20,
+    30
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "inter"
+  },
+  "Milan": {
+   "label": "AC MILAN",
+   "code": "MIL",
+   "c1": [
+    196,
+    24,
+    34
+   ],
+   "c2": [
+    24,
+    24,
+    24
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "acmilan"
+  },
+  "Genoa": {
+   "label": "GENOA",
+   "code": "GEN",
+   "c1": [
+    160,
+    20,
+    40
+   ],
+   "c2": [
+    20,
+    40,
+    100
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "genoa"
+  },
+  "Torino": {
+   "label": "TORINO",
+   "code": "TOR",
+   "c1": [
+    120,
+    20,
+    30
+   ],
+   "c2": [
+    160,
+    50,
+    60
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "torino"
+  },
+  "Bologna": {
+   "label": "BOLOGNA",
+   "code": "BOL",
+   "c1": [
+    160,
+    20,
+    40
+   ],
+   "c2": [
+    20,
+    40,
+    100
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "bologna"
+  },
+  "Pro Vercelli": {
+   "label": "PRO VERCELLI",
+   "code": "PVE",
+   "c1": [
+    240,
+    240,
+    240
+   ],
+   "c2": [
+    180,
+    180,
+    180
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Napoli": {
+   "label": "NAPOLI",
+   "code": "NAP",
+   "c1": [
+    18,
+    120,
+    200
+   ],
+   "c2": [
+    110,
+    190,
+    240
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "napoli"
+  },
+  "Roma": {
+   "label": "ROMA",
+   "code": "ROM",
+   "c1": [
+    140,
+    20,
+    40
+   ],
+   "c2": [
+    240,
+    170,
+    30
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "roma"
+  },
+  "Lazio": {
+   "label": "LAZIO",
+   "code": "LAZ",
+   "c1": [
+    130,
+    190,
+    235
+   ],
+   "c2": [
+    240,
+    240,
+    240
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Fiorentina": {
+   "label": "FIORENTINA",
+   "code": "FIO",
+   "c1": [
+    100,
+    40,
+    150
+   ],
+   "c2": [
+    160,
+    100,
+    200
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "fiorentina"
+  },
+  "Casale": {
+   "label": "CASALE",
+   "code": "CAS",
+   "c1": [
+    30,
+    30,
+    30
+   ],
+   "c2": [
+    240,
+    240,
+    240
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Novese": {
+   "label": "NOVESE",
+   "code": "NOV",
+   "c1": [
+    240,
+    240,
+    240
+   ],
+   "c2": [
+    30,
+    60,
+    140
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Cagliari": {
+   "label": "CAGLIARI",
+   "code": "CAG",
+   "c1": [
+    160,
+    20,
+    40
+   ],
+   "c2": [
+    20,
+    40,
+    100
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "cagliari"
+  },
+  "Hellas Verona": {
+   "label": "VERONA",
+   "code": "VER",
+   "c1": [
+    20,
+    40,
+    120
+   ],
+   "c2": [
+    250,
+    210,
+    30
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Sampdoria": {
+   "label": "SAMPDORIA",
+   "code": "SAM",
+   "c1": [
+    20,
+    60,
+    170
+   ],
+   "c2": [
+    240,
+    240,
+    240
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ],
+   "logo": "sampdoria"
+  }
+ },
+ "source": "Wikipedia, List of Italian football champions, club totals table (revoked titles 1926-27 Torino and 2004-05 Juventus left out)"
+}

@@ -1,0 +1,1182 @@
+{
+ "first": 1956,
+ "last": 2025,
+ "count": 69,
+ "awards": {
+  "1956": {
+   "who": "Stanley Matthews",
+   "note": "BLACKPOOL 1956"
+  },
+  "1957": {
+   "who": "Alfredo Di Stefano",
+   "note": "REAL MADRID 1957"
+  },
+  "1958": {
+   "who": "Raymond Kopa",
+   "note": "REAL MADRID 1958"
+  },
+  "1959": {
+   "who": "Alfredo Di Stefano",
+   "note": "REAL MADRID 1959"
+  },
+  "1960": {
+   "who": "Luis Suárez",
+   "note": "FC BARCELONA 1960"
+  },
+  "1961": {
+   "who": "Omar Sivori",
+   "note": "JUVENTUS 1961"
+  },
+  "1962": {
+   "who": "Josef Masopust",
+   "note": "DUKLA PRAGUE 1962"
+  },
+  "1963": {
+   "who": "Lev Yashin",
+   "note": "DYNAMO MOSCOW 1963"
+  },
+  "1964": {
+   "who": "Denis Law",
+   "note": "MANCHESTER UNITED 1964"
+  },
+  "1965": {
+   "who": "Eusébio",
+   "note": "BENFICA 1965"
+  },
+  "1966": {
+   "who": "Bobby Charlton",
+   "note": "MANCHESTER UNITED 1966"
+  },
+  "1967": {
+   "who": "Florian Albert",
+   "note": "FERENCVAROS 1967"
+  },
+  "1968": {
+   "who": "George Best",
+   "note": "MANCHESTER UNITED 1968"
+  },
+  "1969": {
+   "who": "Gianni Rivera",
+   "note": "AC MILAN 1969"
+  },
+  "1970": {
+   "who": "Gerd Muller",
+   "note": "BAYERN MUNICH 1970"
+  },
+  "1971": {
+   "who": "Johan Cruyff",
+   "note": "AJAX AMSTERDAM 1971"
+  },
+  "1972": {
+   "who": "Franz Beckenbauer",
+   "note": "BAYERN MUNICH 1972"
+  },
+  "1973": {
+   "who": "Johan Cruyff",
+   "note": "FC BARCELONA 1973"
+  },
+  "1974": {
+   "who": "Johan Cruyff",
+   "note": "FC BARCELONA 1974"
+  },
+  "1975": {
+   "who": "Oleg Blokhin",
+   "note": "DYNAMO KYIV 1975"
+  },
+  "1976": {
+   "who": "Franz Beckenbauer",
+   "note": "BAYERN MUNICH 1976"
+  },
+  "1977": {
+   "who": "Allan Simonsen",
+   "note": "BORUSSIA MONCHENGLADBACH 1977"
+  },
+  "1978": {
+   "who": "Kevin Keegan",
+   "note": "HAMBURG 1978"
+  },
+  "1979": {
+   "who": "Kevin Keegan",
+   "note": "HAMBURG 1979"
+  },
+  "1980": {
+   "who": "Karl-Heinz Rummenigge",
+   "note": "BAYERN MUNICH 1980"
+  },
+  "1981": {
+   "who": "Karl-Heinz Rummenigge",
+   "note": "BAYERN MUNICH 1981"
+  },
+  "1982": {
+   "who": "Paolo Rossi",
+   "note": "JUVENTUS 1982"
+  },
+  "1983": {
+   "who": "Michel Platini",
+   "note": "JUVENTUS 1983"
+  },
+  "1984": {
+   "who": "Michel Platini",
+   "note": "JUVENTUS 1984"
+  },
+  "1985": {
+   "who": "Michel Platini",
+   "note": "JUVENTUS 1985"
+  },
+  "1986": {
+   "who": "Igor Belanov",
+   "note": "DYNAMO KYIV 1986"
+  },
+  "1987": {
+   "who": "Ruud Gullit",
+   "note": "AC MILAN 1987"
+  },
+  "1988": {
+   "who": "Marco van Basten",
+   "note": "AC MILAN 1988"
+  },
+  "1989": {
+   "who": "Marco van Basten",
+   "note": "AC MILAN 1989"
+  },
+  "1990": {
+   "who": "Lothar Matthaus",
+   "note": "INTER MILAN 1990"
+  },
+  "1991": {
+   "who": "Jean-Pierre Papin",
+   "note": "MARSEILLE 1991"
+  },
+  "1992": {
+   "who": "Marco van Basten",
+   "note": "AC MILAN 1992"
+  },
+  "1993": {
+   "who": "Roberto Baggio",
+   "note": "JUVENTUS 1993"
+  },
+  "1994": {
+   "who": "Hristo Stoichkov",
+   "note": "FC BARCELONA 1994"
+  },
+  "1995": {
+   "who": "George Weah",
+   "note": "AC MILAN 1995"
+  },
+  "1996": {
+   "who": "Matthias Sammer",
+   "note": "BORUSSIA DORTMUND 1996"
+  },
+  "1997": {
+   "who": "Ronaldo",
+   "note": "INTER MILAN 1997"
+  },
+  "1998": {
+   "who": "Zinedine Zidane",
+   "note": "JUVENTUS 1998"
+  },
+  "1999": {
+   "who": "Rivaldo",
+   "note": "FC BARCELONA 1999"
+  },
+  "2000": {
+   "who": "Luis Figo",
+   "note": "REAL MADRID 2000"
+  },
+  "2001": {
+   "who": "Michael Owen",
+   "note": "LIVERPOOL 2001"
+  },
+  "2002": {
+   "who": "Ronaldo",
+   "note": "REAL MADRID 2002"
+  },
+  "2003": {
+   "who": "Pavel Nedved",
+   "note": "JUVENTUS 2003"
+  },
+  "2004": {
+   "who": "Andriy Shevchenko",
+   "note": "AC MILAN 2004"
+  },
+  "2005": {
+   "who": "Ronaldinho",
+   "note": "FC BARCELONA 2005"
+  },
+  "2006": {
+   "who": "Fabio Cannavaro",
+   "note": "REAL MADRID 2006"
+  },
+  "2007": {
+   "who": "Kaká",
+   "note": "AC MILAN 2007"
+  },
+  "2008": {
+   "who": "Cristiano Ronaldo",
+   "note": "MANCHESTER UNITED 2008"
+  },
+  "2009": {
+   "who": "Lionel Messi",
+   "note": "FC BARCELONA 2009"
+  },
+  "2010": {
+   "who": "Lionel Messi",
+   "note": "FC BARCELONA 2010"
+  },
+  "2011": {
+   "who": "Lionel Messi",
+   "note": "FC BARCELONA 2011"
+  },
+  "2012": {
+   "who": "Lionel Messi",
+   "note": "FC BARCELONA 2012"
+  },
+  "2013": {
+   "who": "Cristiano Ronaldo",
+   "note": "REAL MADRID 2013"
+  },
+  "2014": {
+   "who": "Cristiano Ronaldo",
+   "note": "REAL MADRID 2014"
+  },
+  "2015": {
+   "who": "Lionel Messi",
+   "note": "FC BARCELONA 2015"
+  },
+  "2016": {
+   "who": "Cristiano Ronaldo",
+   "note": "REAL MADRID 2016"
+  },
+  "2017": {
+   "who": "Cristiano Ronaldo",
+   "note": "REAL MADRID 2017"
+  },
+  "2018": {
+   "who": "Luka Modric",
+   "note": "REAL MADRID 2018"
+  },
+  "2019": {
+   "who": "Lionel Messi",
+   "note": "FC BARCELONA 2019"
+  },
+  "2021": {
+   "who": "Lionel Messi",
+   "note": "PARIS SAINT-GERMAIN 2021"
+  },
+  "2022": {
+   "who": "Karim Benzema",
+   "note": "REAL MADRID 2022"
+  },
+  "2023": {
+   "who": "Lionel Messi",
+   "note": "INTER MIAMI 2023"
+  },
+  "2024": {
+   "who": "Rodri",
+   "note": "MANCHESTER CITY 2024"
+  },
+  "2025": {
+   "who": "Ousmane Dembélé",
+   "note": "PARIS SAINT-GERMAIN 2025"
+  }
+ },
+ "gaps": {
+  "2020": "NO AWARD (COVID)"
+ },
+ "entities": {
+  "Stanley Matthews": {
+   "label": "MATTHEWS",
+   "code": "ENG",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    206,
+    17,
+    36
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Alfredo Di Stefano": {
+   "label": "DI STEFANO",
+   "code": "ESP",
+   "c1": [
+    198,
+    11,
+    30
+   ],
+   "c2": [
+    255,
+    196,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Raymond Kopa": {
+   "label": "KOPA",
+   "code": "FRA",
+   "c1": [
+    0,
+    45,
+    140
+   ],
+   "c2": [
+    237,
+    41,
+    57
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Luis Suárez": {
+   "label": "SUÁREZ",
+   "code": "ESP",
+   "c1": [
+    198,
+    11,
+    30
+   ],
+   "c2": [
+    255,
+    196,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Omar Sivori": {
+   "label": "SIVORI",
+   "code": "ITA",
+   "c1": [
+    0,
+    82,
+    180
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Josef Masopust": {
+   "label": "MASOPUST",
+   "code": "TCH",
+   "c1": [
+    17,
+    69,
+    126
+   ],
+   "c2": [
+    215,
+    20,
+    26
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Lev Yashin": {
+   "label": "YASHIN",
+   "code": "URS",
+   "c1": [
+    205,
+    0,
+    0
+   ],
+   "c2": [
+    255,
+    215,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Denis Law": {
+   "label": "LAW",
+   "code": "SCO",
+   "c1": [
+    0,
+    40,
+    104
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Eusébio": {
+   "label": "EUSÉBIO",
+   "code": "POR",
+   "c1": [
+    200,
+    16,
+    46
+   ],
+   "c2": [
+    0,
+    102,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Bobby Charlton": {
+   "label": "CHARLTON",
+   "code": "ENG",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    206,
+    17,
+    36
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Florian Albert": {
+   "label": "ALBERT",
+   "code": "HUN",
+   "c1": [
+    205,
+    42,
+    62
+   ],
+   "c2": [
+    67,
+    111,
+    77
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "George Best": {
+   "label": "BEST",
+   "code": "NIR",
+   "c1": [
+    0,
+    120,
+    60
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Gianni Rivera": {
+   "label": "RIVERA",
+   "code": "ITA",
+   "c1": [
+    0,
+    82,
+    180
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Gerd Muller": {
+   "label": "MULLER",
+   "code": "FRG",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    30,
+    30,
+    30
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Johan Cruyff": {
+   "label": "CRUYFF",
+   "code": "NED",
+   "c1": [
+    240,
+    110,
+    20
+   ],
+   "c2": [
+    33,
+    70,
+    139
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Franz Beckenbauer": {
+   "label": "BECKENBAUER",
+   "code": "FRG",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    30,
+    30,
+    30
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Oleg Blokhin": {
+   "label": "BLOKHIN",
+   "code": "URS",
+   "c1": [
+    205,
+    0,
+    0
+   ],
+   "c2": [
+    255,
+    215,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Allan Simonsen": {
+   "label": "SIMONSEN",
+   "code": "DEN",
+   "c1": [
+    198,
+    12,
+    48
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Kevin Keegan": {
+   "label": "KEEGAN",
+   "code": "ENG",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    206,
+    17,
+    36
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Karl-Heinz Rummenigge": {
+   "label": "RUMMENIGGE",
+   "code": "FRG",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    30,
+    30,
+    30
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Paolo Rossi": {
+   "label": "ROSSI",
+   "code": "ITA",
+   "c1": [
+    0,
+    82,
+    180
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Michel Platini": {
+   "label": "PLATINI",
+   "code": "FRA",
+   "c1": [
+    0,
+    45,
+    140
+   ],
+   "c2": [
+    237,
+    41,
+    57
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Igor Belanov": {
+   "label": "BELANOV",
+   "code": "URS",
+   "c1": [
+    205,
+    0,
+    0
+   ],
+   "c2": [
+    255,
+    215,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Ruud Gullit": {
+   "label": "GULLIT",
+   "code": "NED",
+   "c1": [
+    240,
+    110,
+    20
+   ],
+   "c2": [
+    33,
+    70,
+    139
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Marco van Basten": {
+   "label": "VAN BASTEN",
+   "code": "NED",
+   "c1": [
+    240,
+    110,
+    20
+   ],
+   "c2": [
+    33,
+    70,
+    139
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Lothar Matthaus": {
+   "label": "MATTHAUS",
+   "code": "GER",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    30,
+    30,
+    30
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Jean-Pierre Papin": {
+   "label": "PAPIN",
+   "code": "FRA",
+   "c1": [
+    0,
+    45,
+    140
+   ],
+   "c2": [
+    237,
+    41,
+    57
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Roberto Baggio": {
+   "label": "BAGGIO",
+   "code": "ITA",
+   "c1": [
+    0,
+    82,
+    180
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Hristo Stoichkov": {
+   "label": "STOICHKOV",
+   "code": "BUL",
+   "c1": [
+    0,
+    150,
+    110
+   ],
+   "c2": [
+    214,
+    38,
+    18
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "George Weah": {
+   "label": "WEAH",
+   "code": "LBR",
+   "c1": [
+    191,
+    10,
+    48
+   ],
+   "c2": [
+    0,
+    40,
+    104
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Matthias Sammer": {
+   "label": "SAMMER",
+   "code": "GER",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    30,
+    30,
+    30
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Ronaldo": {
+   "label": "RONALDO R9",
+   "code": "BRA",
+   "c1": [
+    250,
+    210,
+    30
+   ],
+   "c2": [
+    0,
+    150,
+    60
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Zinedine Zidane": {
+   "label": "ZIDANE",
+   "code": "FRA",
+   "c1": [
+    0,
+    45,
+    140
+   ],
+   "c2": [
+    237,
+    41,
+    57
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Rivaldo": {
+   "label": "RIVALDO",
+   "code": "BRA",
+   "c1": [
+    250,
+    210,
+    30
+   ],
+   "c2": [
+    0,
+    150,
+    60
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Luis Figo": {
+   "label": "FIGO",
+   "code": "POR",
+   "c1": [
+    200,
+    16,
+    46
+   ],
+   "c2": [
+    0,
+    102,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Michael Owen": {
+   "label": "OWEN",
+   "code": "ENG",
+   "c1": [
+    245,
+    245,
+    245
+   ],
+   "c2": [
+    206,
+    17,
+    36
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Pavel Nedved": {
+   "label": "NEDVED",
+   "code": "CZE",
+   "c1": [
+    17,
+    69,
+    126
+   ],
+   "c2": [
+    215,
+    20,
+    26
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Andriy Shevchenko": {
+   "label": "SHEVCHENKO",
+   "code": "UKR",
+   "c1": [
+    0,
+    87,
+    183
+   ],
+   "c2": [
+    255,
+    215,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Ronaldinho": {
+   "label": "RONALDINHO",
+   "code": "BRA",
+   "c1": [
+    250,
+    210,
+    30
+   ],
+   "c2": [
+    0,
+    150,
+    60
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Fabio Cannavaro": {
+   "label": "CANNAVARO",
+   "code": "ITA",
+   "c1": [
+    0,
+    82,
+    180
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Kaká": {
+   "label": "KAKÁ",
+   "code": "BRA",
+   "c1": [
+    250,
+    210,
+    30
+   ],
+   "c2": [
+    0,
+    150,
+    60
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Cristiano Ronaldo": {
+   "label": "C. RONALDO",
+   "code": "POR",
+   "c1": [
+    200,
+    16,
+    46
+   ],
+   "c2": [
+    0,
+    102,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Lionel Messi": {
+   "label": "MESSI",
+   "code": "ARG",
+   "c1": [
+    116,
+    172,
+    223
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    14,
+    44,
+    28
+   ]
+  },
+  "Luka Modric": {
+   "label": "MODRIC",
+   "code": "CRO",
+   "c1": [
+    214,
+    24,
+    40
+   ],
+   "c2": [
+    245,
+    245,
+    245
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Karim Benzema": {
+   "label": "BENZEMA",
+   "code": "FRA",
+   "c1": [
+    0,
+    45,
+    140
+   ],
+   "c2": [
+    237,
+    41,
+    57
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Rodri": {
+   "label": "RODRI",
+   "code": "ESP",
+   "c1": [
+    198,
+    11,
+    30
+   ],
+   "c2": [
+    255,
+    196,
+    0
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  },
+  "Ousmane Dembélé": {
+   "label": "DEMBÉLÉ",
+   "code": "FRA",
+   "c1": [
+    0,
+    45,
+    140
+   ],
+   "c2": [
+    237,
+    41,
+    57
+   ],
+   "tx": [
+    244,
+    236,
+    214
+   ]
+  }
+ },
+ "source": "data/ballondor/rankings.json (ballondor.com)"
+}
