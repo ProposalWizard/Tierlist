@@ -19,7 +19,8 @@ from fig3d import Cam, pitch, goal, skeleton, draw_men, ball as draw_ball, KITS,
 from poses import *
 
 W, H, FPS = 1080, 1920, 60
-WK = REPO + "/.recordings/v31"
+VARIANT = os.environ.get("V31", "A")   # A/B test for Facebook (Harry, 6 Dec): B has another voice and another caption style
+WK = REPO + "/.recordings/v31" + ("" if VARIANT == "A" else VARIANT)
 FA = REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
 ANT = lambda s: ImageFont.truetype(FA + "Anton.ttf", s)
 WHITE, DARK, GREEN, RED = (255, 255, 255), (8, 12, 18), (52, 208, 88), (232, 40, 56)
@@ -155,34 +156,28 @@ def name_tag(im, who, label, u, cx, cy, r=92):
     kit.paste_at(im, L, s, cx, cy)
 
 # ------------------------------------------------------------------ the MrBeast-style progress bar
-BX0, BX1, BY, BH = 120, 960, 236, 40
+BX0, BX1, BY, BH = 120, 960, 236, 34
 def progress(im, T):
-    d = ImageDraw.Draw(im); n = len(CHAP); seg = (BX1 - BX0) / n
-    fill = 0.0
-    for i in range(n):
-        a, b = CH_T[i], CH_T[i + 1]
-        if T >= b: fill += 1
-        elif T > a: fill += (T - a) / (b - a)
+    """One solid bar that fills at one steady speed for the whole video (Harry, 6 Dec). Checkpoints sit where each chapter
+    really starts; the face of whoever the chapter is about rides the front of the fill."""
+    d = ImageDraw.Draw(im); n = len(CHAP); L = BX1 - BX0
+    frac = min(1.0, max(0.0, T / T_END_VO)); fx = BX0 + L * frac
+    xs = [BX0 + L * CH_T[i] / T_END_VO for i in range(n)] + [BX1]
     d.rounded_rectangle([BX0 - 6, BY - 6, BX1 + 6, BY + BH + 6], radius=(BH + 12) / 2, fill=DARK)
     d.rounded_rectangle([BX0, BY, BX1, BY + BH], radius=BH / 2, fill=(54, 60, 72))
-    fx = BX0 + seg * fill
-    if fx > BX0 + 8:
+    if fx > BX0 + 6:
         d.rounded_rectangle([BX0, BY, fx, BY + BH], radius=BH / 2, fill=GREEN)
-        d.rounded_rectangle([BX0 + 10, BY + 6, max(BX0 + 12, fx - 10), BY + 14], radius=4, fill=(150, 240, 170))
-    for i in range(1, n + 1):   # checkpoints
-        cx = BX0 + seg * i - (22 if i == n else 0); done = T >= CH_T[i]
-        u = T - CH_T[i]; s = 1 + (0.45 * math.exp(-u * 7) if 0 <= u < 1 else 0)
-        r = 26 * s
-        d.ellipse([cx - r - 5, BY + BH / 2 - r - 5, cx + r + 5, BY + BH / 2 + r + 5], fill=DARK)
-        d.ellipse([cx - r, BY + BH / 2 - r, cx + r, BY + BH / 2 + r], fill=GREEN if done else (90, 98, 112), outline=WHITE, width=4)
-        if done:
-            y0 = BY + BH / 2; d.line([(cx - r * 0.45, y0), (cx - r * 0.1, y0 + r * 0.38), (cx + r * 0.5, y0 - r * 0.4)], fill=WHITE, width=7)
-        else:
-            text_c(d, cx, BY + BH / 2 - 22, str(i), 32, sw=0)
+        d.rounded_rectangle([BX0 + 10, BY + 5, max(BX0 + 12, fx - 12), BY + 12], radius=3, fill=(150, 240, 170))
+    for i in range(1, n):   # checkpoint ticks on the line
+        cx = xs[i]; done = T >= CH_T[i]; u = T - CH_T[i]; s = 1 + (0.5 * math.exp(-u * 7) if 0 <= u < 1 else 0); r = 15 * s
+        d.ellipse([cx - r - 4, BY + BH / 2 - r - 4, cx + r + 4, BY + BH / 2 + r + 4], fill=DARK)
+        d.ellipse([cx - r, BY + BH / 2 - r, cx + r, BY + BH / 2 + r], fill=WHITE if done else (120, 128, 142))
     cur = max(i for i in range(n) if T >= CH_T[i] or i == 0)
     for i, (lab, _) in enumerate(CHAP):
-        cx = BX0 + seg * (i + 0.5); on = i == cur
-        text_c(d, cx, BY + BH + 16, lab, 40 if on else 30, fill=WHITE if on else (170, 178, 190), sw=5 if on else 3)
+        cx = (xs[i] + xs[i + 1]) / 2; on = i == cur
+        text_c(d, cx, BY + BH + 14, lab, 38 if on else 28, fill=WHITE if on else (170, 178, 190), sw=5 if on else 3, maxw=xs[i + 1] - xs[i] - 8)
+    who = "mbappe" if cur == 3 and T < START["l8"] - 0.12 else "cunha"
+    f = face(who, 34); kit.paste_at(im, f, 1.0, min(max(fx, BX0 + 30), BX1 - 10), BY + BH / 2)
 
 # ------------------------------------------------------------------ captions: a few words at a time, the spoken word big
 CAP_Y = 1395
@@ -236,6 +231,26 @@ def photo_reel(lst, u, each):
     i = min(len(lst) - 1, int(u / each)); f, lab, fx = lst[i]
     return photo_frame(f, lab, fx, (u - i * each) / each)
 PH_EACH = 0.85
+
+LIL = lambda s: ImageFont.truetype(FA + "LilitaOne.ttf", s)
+def captions_b(im, T):
+    """Caption style B: a short phrase in normal case, the spoken word in a green box (karaoke), a soft shadow, no outline."""
+    k = line_at(T); ws = WORDS.get(k)
+    if not ws or T < START[k] - 0.05 or T > START[k] + DUR[k] + 0.25: return
+    tt = T - START[k]; idx = 0
+    for i, w in enumerate(ws):
+        if tt >= w[1] - 0.03: idx = i
+    g0 = idx - idx % 4; grp = ws[g0:g0 + 4]
+    d = ImageDraw.Draw(im); size = 78; f = LIL(size)
+    words = [w[0] for w in grp]
+    while d.textlength(" ".join(words), font=f) + 40 * len(words) > 900: size -= 4; f = LIL(size)
+    widths = [d.textlength(w, font=f) for w in words]; gap = 30; total = sum(widths) + gap * (len(words) - 1)
+    x = W / 2 - total / 2; y = CAP_Y + 6
+    for j, (w, wd) in enumerate(zip(words, widths)):
+        if g0 + j == idx:
+            d.rounded_rectangle([x - 14, y - 4, x + wd + 14, y + size * 1.12], radius=18, fill=GREEN)
+        d.text((x + 4, y + 5), w, font=f, fill=(0, 0, 0))
+        d.text((x, y), w, font=f, fill=WHITE); x += wd + gap
 
 # ------------------------------------------------------------------ scenes
 SKY = None
@@ -294,24 +309,53 @@ def S_hook(T, u):
     name_tag(im, "cunha", "MATHEUS CUNHA", u - 0.05, 470, 440, r=70)
     illus(d); return im
 
+_BALL = {}
+def ball_icon(r, col=WHITE):
+    key = (r, col)
+    if key not in _BALL:
+        L = Image.new("RGBA", (2 * r + 8, 2 * r + 8), (0, 0, 0, 0)); d = ImageDraw.Draw(L); c = r + 4
+        d.ellipse([c - r - 3, c - r - 3, c + r + 3, c + r + 3], fill=DARK); d.ellipse([c - r, c - r, c + r, c + r], fill=col)
+        pts = [(c + r * 0.42 * math.cos(math.radians(-90 + 72 * i)), c + r * 0.42 * math.sin(math.radians(-90 + 72 * i))) for i in range(5)]
+        d.polygon(pts, fill=(30, 30, 34))
+        for i in range(5):
+            a = math.radians(-90 + 72 * i); d.line([(c + r * 0.42 * math.cos(a), c + r * 0.42 * math.sin(a)), (c + r * 0.95 * math.cos(a), c + r * 0.95 * math.sin(a))], fill=(30, 30, 34), width=max(2, r // 8))
+        _BALL[key] = L
+    return _BALL[key]
+
+WOLVES_PH = ("wolves_hi.jpg", "WOLVES · 2024/25 PREMIER LEAGUE", 0.52)
 def S_stats(T, u):
-    """l2: 15 goals from 8.6 xG"""
-    im = blank(); cam = Cam([-30, 9, 0], [-8, 0, 0], fov=50); pitch(im, cam); goal(im, cam)
-    im = im.filter(ImageFilter.GaussianBlur(10)); d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, W, H], fill=None)
-    ov = Image.new("RGBA", (W, H), (6, 10, 18, 150)); im.paste(ov, (0, 0), ov); d = ImageDraw.Draw(im)
-    kit.paste_at(im, face("cunha", 150), pop(u), W / 2, 560)
-    text_c(d, W / 2, 740, "WOLVES · 2024/25 PREMIER LEAGUE", 44, maxw=860)
-    k = ease((u - 0.6) / 1.6)
-    for i, (lab, val, col, y) in enumerate((("GOALS", 15, GREEN, 860), ("EXPECTED GOALS (xG)", 8.6, (120, 140, 168), 1040))):
-        d.text((130, y), lab, font=ANT(44), fill=WHITE, stroke_width=4, stroke_fill=DARK)
-        wmax = 640; w = wmax * val / 15 * k
-        d.rounded_rectangle([130, y + 64, 130 + wmax, y + 134], radius=18, fill=(40, 46, 58))
-        if w > 20: d.rounded_rectangle([130, y + 64, 130 + w, y + 134], radius=18, fill=col)
-        v = val * k; txt = f"{v:.0f}" if isinstance(val, int) else f"{v:.1f}"
-        d.text((130 + wmax + 24, y + 52), txt, font=ANT(90), fill=WHITE, stroke_width=6, stroke_fill=DARK)
-    if u > 2.6: stamp(im, "+6.4 MORE THAN EXPECTED", u - 2.6, W / 2, 1270, size=50, bg=(30, 150, 70))
-    return im
+    """l2 (Harry 6 Dec: "the wolves section is pretty weak visually"): the real Wolves photo, then two piles of balls you can
+    count. Expected goals fill to 8.6; real goals drop in one by one to 15; the extra 6.4 glow green."""
+    f, lab, fx = WOLVES_PH; im, bg = _photo(f); out = bg.copy(); d = ImageDraw.Draw(out)
+    cw, ch = 900, 520; sh = im.height / (1.0 + 0.05 * min(1, u / 6)); sw = min(im.width, sh * cw / ch); sh = sw * ch / cw
+    x0 = min(max(0, fx * im.width - sw / 2), im.width - sw); y0 = (im.height - sh) * 0.35
+    card = im.crop((int(x0), int(y0), int(x0 + sw), int(y0 + sh))).resize((cw - 16, ch - 16), Image.LANCZOS)
+    fr = Image.new("RGB", (cw, ch), WHITE); fr.paste(card, (8, 8)); out.paste(fr, ((W - cw) // 2, 360))
+    if u <= 2.2 + 15 * 0.11 + 0.3: pill(d, W / 2, 360 + ch + 4, lab, size=40, bg=DARK)   # the +6.4 stamp takes its place
+    # two grids, 5 across
+    R = 34; step = 80
+    def grid(x0, y0, n, frac_last, col, k_on, glow_from=None):
+        for i in range(n):
+            if i >= k_on: break
+            gx, gy = x0 + (i % 5) * step, y0 + (i // 5) * step
+            c = GREEN if (glow_from is not None and i >= glow_from) else col
+            L = ball_icon(R, c)
+            if i == n - 1 and frac_last < 1:
+                m = Image.new("L", L.size, 0); ImageDraw.Draw(m).rectangle([0, 0, int(L.width * frac_last), L.height], fill=255)
+                g = Image.new("RGBA", L.size, (0, 0, 0, 0)); g.paste(L, (0, 0), m); L = g
+            out.paste(L, (int(gx - L.width / 2), int(gy - L.height / 2)), L)
+    t_xg = 1.0; t_g = 2.2
+    k1 = int(min(9, max(0, (u - t_xg) / 0.09) + 0.999)) if u > t_xg else 0
+    k2 = int(min(15, max(0, (u - t_g) / 0.11) + 0.999)) if u > t_g else 0
+    lx, rx, gy = 150, 600, 1015
+    text_c(d, lx + 2 * step, 945, "EXPECTED", 44); text_c(d, rx + 2 * step, 945, "SCORED", 44)
+    grid(lx, gy + 20, 9, 0.6, (150, 162, 180), k1)
+    grid(rx, gy + 20, 15, 1.0, WHITE, k2, glow_from=9 if u > t_g + 15 * 0.11 + 0.2 else None)
+    v1 = min(8.6, 8.6 * max(0, u - t_xg) / 0.8); v2 = min(15, k2)
+    if u > t_xg: text_c(d, lx + 2 * step, 1255, f"{v1:.1f} xG", 64)
+    if u > t_g: text_c(d, rx + 2 * step, 1255, f"{v2} GOALS", 64)
+    if u > t_g + 15 * 0.11 + 0.3: stamp(out, "+6.4 MORE THAN EXPECTED", (u - t_g - 15 * 0.11 - 0.3), W / 2, 905, size=46, bg=(30, 150, 70))
+    return out
 
 def S_speed(T, u):
     """l3: most strikers brake to set their feet, Cunha does not"""
@@ -460,12 +504,19 @@ def S_end(T, u):
     b = kit.follow_button(FA + "Anton.ttf"); kit.paste_at(im, b, 1.6 * pop(u - 1.0), W / 2, 980)
     return im
 
+def _kit_face(name):
+    f = face(name, 60).copy(); d = ImageDraw.Draw(f); d.ellipse([0, 0, f.width - 1, f.height - 1], outline=DARK, width=5); return f
+KITS["cunha"] = dict(KITS["cunha"], face=None); KITS["mbappe"] = dict(KITS["mbappe"], face=None)
+def faces_on():
+    if KITS["cunha"]["face"] is None: KITS["cunha"]["face"] = _kit_face("cunha"); KITS["mbappe"]["face"] = _kit_face("mbappe")
+
 SCENES = dict(l1=S_hook, l2=S_stats, l3=S_speed, l4=S_momentum, l5=S_lean, l6=S_arsenal, l7=S_mbappe, l8=S_compare, l9=S_deal, l10=S_end)
 
 def frame(T):
+    faces_on()
     k = line_at(T); u = T - (START[k] - 0.12) if k != "l1" else T
     im = SCENES[k](T, u)
-    progress(im, T); captions(im, T)
+    progress(im, T); (captions if VARIANT == "A" else captions_b)(im, T)
     return im
 
 def save(i):
@@ -493,6 +544,9 @@ def audio():
         add(mixd, Hh, t, 0.1); add(mixd, Hh, t + beat / 2, 0.06)
         t += beat / 2 * 2 / 2 * 1; i += 1
     for c in CH_T[1:]: add(mixd, kit.cowbell(), c, 0.35)
+    s0 = START["l2"] - 0.12   # a tick for every ball that lands in the Wolves grids
+    for i in range(9): add(mixd, Hh, s0 + 1.0 + i * 0.09, 0.25)
+    for i in range(15): add(mixd, kit.snare(1.6 if i < 9 else 2.0), s0 + 2.2 + i * 0.11, 0.18 if i < 9 else 0.3)
     for t0, lst in ((START["l1"] - 0.12, CUNHA_PH), (START["l7"] - 0.12, MBAPPE_PH)):   # a hit on every photo
         for i in range(len(lst) + 1): add(mixd, kit.kick(0.9), max(0, t0) + i * PH_EACH, 0.7); add(mixd, kit.clap(), max(0, t0) + i * PH_EACH, 0.25)   # a checkpoint ticks
     add(mixd, kit.crash(), PH_EACH * 3 + 1.75, 0.35); add(mixd, kit.kick(0.8), PH_EACH * 3 + 1.75, 0.8)
@@ -515,8 +569,8 @@ if __name__ == "__main__":
     N = int(TOTAL * FPS)
     with Pool(4) as p: p.map(save, range(N), chunksize=20)
     audio()
-    out = HERE + "/knowitball-v31-cunha-slip.mp4"
+    out = HERE + f"/knowitball-v31-cunha-slip-{VARIANT}.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", WK + "/frames/f%05d.png", "-i", WK + "/mix.wav",
                     "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
-    frame(PH_EACH * 3 + 1.95).convert("RGB").save(HERE + "/cover.jpg", quality=94)
+    frame(PH_EACH * 3 + 1.95).convert("RGB").save(HERE + "/cover.jpg", quality=94) if VARIANT == "A" else None
     print(out, round(TOTAL, 2))

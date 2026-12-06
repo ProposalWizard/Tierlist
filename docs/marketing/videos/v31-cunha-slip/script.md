@@ -35,3 +35,9 @@ Build: `python3 pick_voice.py .recordings/v31` after voice_e.py, then `python3 b
   Model files live in .recordings/kokoro (never in git).
 - Real photos: found with Apify (Google Images), press photos (Getty / Guardian / Straits Times / ESPN etc.), kept in .recordings/v31/photos, never in the repo.
   They are copyright press photos: fine for a draft, a rights risk on a public page.
+
+## v3 (6 Dec 2026): graphics pass + A/B for Facebook
+- Progress bar: one solid line, fills at one speed for the whole video; checkpoints where each chapter really starts; the face of the chapter's player rides the front.
+- Real faces (photo discs) on the 3D Cunha and Mbappé.
+- Wolves scene rebuilt: the real Wolves photo, then 9 grey balls (8.6 xG, last one part-filled) vs 15 white balls dropping in; the extra 6.4 turn green; "+6.4 MORE THAN EXPECTED".
+- A/B: `V31=A` (Kokoro bm_george, bold caps captions) and `V31=B` (Kokoro bm_fable, normal-case karaoke captions with a green box). Voice B made with `vo_kokoro.py`, work files in `.recordings/v31B`.
