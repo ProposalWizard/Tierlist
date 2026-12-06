@@ -563,9 +563,8 @@ def _scene(k, T):
 # ------------------------------------------------------------------ transitions (Harry 6 Dec: "get creative ... a character
 # moving across a screen ... clean continuous", after the TikTok "salt transition"): something from the video carries you in.
 TR = 0.56
-TRANS = {"l2": ("ball", None), "l3": ("runner", "cunha"), "l4": ("dive", (W / 2, 1150, 1)), "l5": ("ball", None),
-         "l6": ("dive", (W * 0.55, 820, 1)), "l7": ("runner", "mbappe"), "l8": ("dive", (W / 2, 600, -1)),
-         "l9": ("ball", None), "l10": ("runner", "cunha")}
+TRANS = {"l2": ("net", None), "l3": ("flip", None), "l4": ("runner", "cunha"), "l5": ("slide", None),
+         "l6": ("keeper", None), "l7": ("var", None), "l8": ("ball", None), "l9": ("card", None), "l10": ("runner", "mbappe")}
 def sstep(a, b, x): x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)
 _RUN = {}
 def runner_sprite(kind, t):
@@ -578,7 +577,92 @@ def runner_sprite(kind, t):
         a = np.array(L); g = (a[..., 1] > 80) & (a[..., 0] < 60) & (a[..., 2] < 70); a[g, 3] = 0   # drop the drawn shadow
         _RUN[key] = Image.fromarray(a)
     return _RUN[key]
+def sprite(name):
+    """Big transparent cut-outs of the 3D men for the wipes: a sliding Cunha, a diving keeper."""
+    if name not in _RUN:
+        if name == "slide":
+            J = striker("cunha", TC + 0.3, 0, 0); p = J["pelvis"]; cam = Cam([p[0] + 0.2, 0.7, p[2] + 3.0], [p[0] + 0.2, 0.45, p[2]], fov=50, W=1000, H=900, cy=470)
+            L = Image.new("RGBA", (1000, 900), (0, 0, 0, 0)); draw_men(L, cam, [(J, KITS["cunha"], 1)])
+        else:
+            J = keeper_at(TC + 0.6, 2.5, TC); p = J["pelvis"]; cam = Cam([p[0] - 3.2, p[1] + 0.2, p[2]], [p[0], p[1], p[2]], fov=55, W=1100, H=1100, cy=550)
+            L = Image.new("RGBA", (1100, 1100), (0, 0, 0, 0)); draw_men(L, cam, [(J, KITS["keeper"], 1)])
+        a = np.array(L); g = (a[..., 1] > 80) & (a[..., 0] < 60) & (a[..., 2] < 70); a[g, 3] = 0; _RUN[name] = Image.fromarray(a)
+    return _RUN[name]
+def side_mask(px, py, nx, ny):
+    """White where (x - px, y - py) . (nx, ny) < 0: the side of a line the wipe has already passed."""
+    yy, xx = np.mgrid[0:H, 0:W]; return Image.fromarray((((xx - px) * nx + (yy - py) * ny) < 0).astype(np.uint8) * 255)
 def transition(kind, arg, A, Bm, p):
+    if kind == "net":      # the ball hits the net: the net fills the screen, bulges at us, and the next scene is behind it
+        out = A.copy() if p < 0.5 else Bm.copy(); d = ImageDraw.Draw(out, "RGBA")
+        k = sstep(0, 0.5, p) if p < 0.5 else 1 - sstep(0.5, 1, p) * 0.0; z = 1 + 2.6 * sstep(0.35, 1, p); al = int(255 * (1 - sstep(0.7, 1, p)))
+        if p < 0.5: d.rectangle([0, 0, W, H], fill=(8, 12, 20, int(120 * k)))
+        step = 90 * z; cx, cy = W / 2, H / 2
+        if al > 0 and k > 0.02:
+            n = int(14 / z) + 6
+            for i in range(-n, n + 1):
+                for sgn in (1, -1):
+                    pts = []
+                    for j in range(-n, n + 1):
+                        x, y = cx + (i + j) * step * 0.5 * sgn, cy + (j - i) * step * 0.5 * 1.0
+                        r = math.hypot(x - cx, y - cy) / 900; bul = 1 + 0.35 * math.exp(-r * r * 3) * math.sin(math.pi * min(1, p * 2))
+                        pts.append((cx + (x - cx) * bul, cy + (y - cy) * bul))
+                    d.line(pts, fill=(245, 245, 245, int(al * min(1, k * 1.5))), width=max(3, int(5 * z)))
+        return out
+    if kind == "flip":     # stadium scoreboard: strips flip over, top to bottom
+        out = A.copy(); n = 12; hh = H / n
+        for i in range(n):
+            q = sstep(0, 1, (p - i * 0.035) / 0.58); y0 = int(i * hh); y1 = int((i + 1) * hh)
+            src, s = (A, 1 - q * 2) if q < 0.5 else (Bm, q * 2 - 1)
+            strip = src.crop((0, y0, W, y1)); hs = max(1, int((y1 - y0) * s)); cy = (y0 + y1) / 2
+            out.paste(Image.new("RGB", (W, y1 - y0), (6, 8, 14)), (0, y0))
+            out.paste(strip.resize((W, hs)), (0, int(cy - hs / 2)))
+            ImageDraw.Draw(out).line([(0, y1 - 2), (W, y1 - 2)], fill=(0, 0, 0), width=4)
+        return out
+    if kind == "slide":    # Cunha slides in along the bottom and kicks up a wall of turf; it falls away on the next scene
+        out = A.copy() if p < 0.55 else Bm.copy(); rng = np.random.default_rng(7)
+        top = H * (1.05 - 1.25 * sstep(0, 0.5, p)) if p < 0.55 else H * (-0.2 - 1.2 * sstep(0.55, 1, p))
+        d = ImageDraw.Draw(out)
+        if p < 0.55:
+            xs = np.linspace(-20, W + 20, 40); pts = [(x, top + 60 * math.sin(x / 70 + p * 9) + rng.uniform(-30, 30)) for x in xs]
+            d.polygon(pts + [(W + 20, H + 20), (-20, H + 20)], fill=(46, 140, 64))
+            for _ in range(160):
+                x = rng.uniform(0, W); y = top + rng.uniform(-260, 500); r = rng.uniform(6, 22)
+                d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=[(52, 150, 70), (96, 70, 44), (70, 170, 84)][int(rng.integers(0, 3))])
+            S = sprite("slide"); x = -500 + sstep(0, 0.5, p) * (W + 200); out.paste(S, (int(x), int(H - 880)), S)
+        else:
+            for _ in range(90):   # clods falling off the top
+                x = rng.uniform(0, W); y = H * (1 - 1.8 * sstep(0.55, 1, p)) + rng.uniform(-800, 0); r = rng.uniform(6, 18)
+                if y > -40: d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(96, 70, 44))
+        return out
+    if kind == "keeper":   # the keeper flies across at full stretch; the next scene is everywhere he has passed
+        q = sstep(0, 1, p); x = -500 + q * (W + 1000); y = H * 0.78 - q * H * 0.5
+        out = A.copy(); out.paste(Bm, (0, 0), side_mask(x - 120, y + 60, 0.83, -0.55))
+        S = sprite("keeper").rotate(-15 + 25 * q, resample=Image.BICUBIC); out.paste(S, (int(x - S.width / 2), int(y - S.height / 2)), S); return out
+    if kind == "var":      # the referee draws the TV screen; we go into the check
+        out = A.copy(); d = ImageDraw.Draw(out, "RGBA"); bw, bh = 620, 380; cx, cy = W / 2, H * 0.46
+        if p < 0.45:
+            d.rectangle([0, 0, W, H], fill=(6, 10, 18, int(150 * sstep(0, 0.2, p))))
+            per = 2 * (bw + bh); L = per * sstep(0.05, 0.42, p); x0, y0 = cx - bw / 2, cy - bh / 2
+            path = [(x0, y0), (x0 + bw, y0), (x0 + bw, y0 + bh), (x0, y0 + bh), (x0, y0)]; acc = 0
+            for (ax, ay), (bx, by) in zip(path, path[1:]):
+                seg = math.hypot(bx - ax, by - ay)
+                if L <= acc: break
+                t = min(1, (L - acc) / seg); d.line([(ax, ay), (ax + (bx - ax) * t, ay + (by - ay) * t)], fill=WHITE, width=14); acc += seg
+            text_c(d, cx, y0 - 110, "VAR CHECK", 64)
+        else:
+            q = sstep(0.45, 1, p); w = bw + (W + 40 - bw) * q; h = bh + (H + 40 - bh) * q; yc = cy + (H / 2 - cy) * q
+            inner = Bm.resize((int(w), int(h)), Image.BILINEAR) if q < 0.999 else Bm
+            out = A.copy(); d = ImageDraw.Draw(out, "RGBA"); d.rectangle([0, 0, W, H], fill=(6, 10, 18, 150))
+            out.paste(inner, (int(cx - w / 2), int(yc - h / 2))); d = ImageDraw.Draw(out)
+            d.rectangle([cx - w / 2, yc - h / 2, cx + w / 2, yc + h / 2], outline=WHITE, width=14)
+        return out
+    if kind == "card":     # a yellow card held up at the camera; it fills the screen, then drops away on the next scene
+        out = A.copy() if p < 0.5 else Bm.copy()
+        q = sstep(0, 0.5, p); s = 0.15 + 3.2 * q * q if p < 0.5 else 3.35; yoff = 0 if p < 0.5 else H * 1.4 * sstep(0.5, 1, p) ** 1.5
+        cw, ch = 420, 600; C = Image.new("RGBA", (cw + 30, ch + 30), (0, 0, 0, 0)); g = ImageDraw.Draw(C)
+        g.rounded_rectangle([15, 15, 15 + cw, 15 + ch], radius=34, fill=(250, 214, 30), outline=DARK, width=10)
+        C = C.rotate((-8 + 8 * q) if p < 0.5 else -4 * sstep(0.5, 1, p) * 6, resample=Image.BICUBIC, expand=True)
+        kit.paste_at(out, C, s, W / 2, H / 2 + yoff); return out
     if kind == "runner":   # he sprints across; the next scene is behind him
         x = -380 + p * (W + 760); out = A.copy(); cut = int(min(W, max(0, x)))
         if cut > 0: out.paste(Bm.crop((0, 0, cut, H)), (0, 0))
@@ -641,6 +725,7 @@ def audio():
         return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
     kick_h, net, cheer, cheer_s, groan, tick = (load(SFX + f) for f in ("kick-hard.mp3", "goal-net.mp3", "crowd-cheer-stadium.mp3",
                                                                       "crowd-cheer-small.mp3", "crowd-groan.mp3", "star-tick.mp3"))
+    soft = load(SFX + "kick-soft.mp3")
     shutter = load(SFX + "cut-camera-shutters.mp3", 0, 0.22); shutter[-400:] *= np.linspace(1, 0, 400)
     # music: our own game track (original, CC0 samples), under the voice and ducked while he talks
     mus = load(REPO + "/public/star/music/02-working-it-out.mp3")[:n]; music = np.zeros(n, np.float32); music[:len(mus)] = mus
@@ -650,13 +735,19 @@ def audio():
     music *= 0.42 * duck * fade
     # the chapter checkpoints and every push between sections
     for c in CH_T[1:]: add(mixd, tick, c, 0.6); add(mixd, kit.kick(0.9), c, 0.35)
-    soft = load(SFX + "kick-soft.mp3")
+    keeper_s, whistle, whistle_s = load(SFX + "keeper-save.mp3"), load(SFX + "whistle-full.mp3", 0, 0.9), load(SFX + "whistle-half.mp3", 0, 0.5)
     for k in LINES[1:]:
         kind = TRANS[k][0]; t0 = B0(k) - TR / 2
         if kind == "ball": add(mixd, kick_h, t0, 0.8)
         elif kind == "runner":
             for j in range(5): add(mixd, soft, t0 + 0.05 + j * 0.11, 0.45)
-        else: add(mixd, kit.kick(0.8), B0(k), 0.4); add(mixd, kit.hat(), B0(k), 0.2)
+        elif kind == "net": add(mixd, kick_h, t0 - 0.05, 0.7); add(mixd, net, t0 + 0.15, 0.8)
+        elif kind == "flip":
+            for j in range(12): add(mixd, tick, t0 + j * 0.03 + 0.12, 0.25)
+        elif kind == "slide": add(mixd, soft, t0, 0.6); add(mixd, groan, t0 + 0.1, 0.25)
+        elif kind == "keeper": add(mixd, keeper_s, t0 + 0.05, 0.7)
+        elif kind == "var": add(mixd, whistle_s, t0, 0.35)
+        elif kind == "card": add(mixd, whistle, t0, 0.4)
     # real photos: a camera shutter and a hit on every one
     for t0, lst in ((0.0, CUNHA_PH), (B0("l7"), MBAPPE_PH)):
         for i in range(len(lst)): add(mixd, shutter, t0 + i * PH_EACH, 0.5); add(mixd, kit.kick(0.9), t0 + i * PH_EACH, 0.45)

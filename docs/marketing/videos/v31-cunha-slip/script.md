@@ -52,3 +52,16 @@ Build: `python3 pick_voice.py .recordings/v31` after voice_e.py, then `python3 b
 ## v5 (6 Dec 2026): drawn heads + "salt transition" style moves
 - Photo heads looked wrong because the photo never turns with the body. The 3D men now have drawn heads that turn (`fig3d.draw_head`): Cunha's curly top with light tips and a short beard, Mbappé's short hair, eyes, brows, nose and ear placed from where the face points. Photo cut-outs stay only on the progress bar and name tags.
 - Transitions, after the TikTok "salt transition" reference (one moving thing carries you into the next scene): the ball struck at the camera with the next scene inside it (l1→l2, l4→l5, l8→l9); Cunha or Mbappé sprinting across the screen with the next scene behind him (l2→l3, l6→l7, l9→l10); a dive into one spot of the scene (l3→l4 into the Cunha half, l5→l6 into the far corner, l7→l8 pulling back out of Mbappé). Each has its sound: the strike, footsteps, a soft hit.
+
+## v6 (6 Dec 2026): every transition is a football thing (Harry: "needs to be football related", the salt video is one reference, not the only one)
+| Into | Transition | Sound |
+|---|---|---|
+| l2 Wolves goals | the ball hits the net, the net fills the screen and bulges | strike + net |
+| l3 Reason 1 | stadium scoreboard flip, strip by strip | ticks |
+| l4 all that speed | Cunha sprints across, next scene behind him | footsteps |
+| l5 Reason 2 | his slide kicks up a wall of turf, clods fall off the next scene | thud + groan |
+| l6 Arsenal winner | the keeper dives across at full stretch, next scene where he has been | keeper save |
+| l7 Mbappé | the ref draws the VAR screen, we go into the check | short whistle |
+| l8 the difference | the ball struck at the camera, next scene inside it | strike |
+| l9 same deal | a yellow card held up at the camera | whistle |
+| l10 end | Mbappé sprints across | footsteps |
