@@ -47,27 +47,19 @@ def text_c(d, y, t, f, fill=WHITE, sw=6):
     w = d.textlength(t, font=f); d.text(((W - w) / 2, y), t, font=f, fill=fill, stroke_width=sw, stroke_fill=DARK)
 
 A, B = CFG["a"], CFG["b"]
-ca = np.array(A.get("cover", A["colour"])); cb = np.array(B.get("cover", B["colour"]))
-# the diagonal split: top-left team A, bottom-right team B, each side darker towards the edges
-yy, xx = np.mgrid[0:H, 0:W]; side = (xx / W) * 0.9 + (yy / H) * 1.1 - 1.0     # < 0 = A side
-shade = 0.62 + 0.38 * np.exp(-((xx - W / 2) ** 2 + (yy - H / 2) ** 2) / (2 * 620 ** 2))
-img = np.where(side[..., None] < 0, ca, cb) * shade[..., None]
-im = Image.fromarray(img.clip(0, 255).astype("uint8")).convert("RGBA")
+# Harry 6 Dec: "simplify it a lot" - our plain gradient, the two badges, one line of text. Nothing else.
+yy = np.linspace(0, 1, H)[:, None, None]
+top, bot = np.array([12, 46, 30]), np.array([58, 18, 60])
+im = Image.fromarray(np.broadcast_to(top + (bot - top) * yy, (H, W, 3)).astype("uint8")).convert("RGBA")
 d = ImageDraw.Draw(im)
-# the white slash along the split
-p0 = (0, H * 1.0 / 1.1); p1 = (W / 0.9, 0)
-d.line([p0, p1], fill=WHITE, width=16)
-
-im.alpha_composite(disc("A", A, 230, tuple(A["colour"])), (90, 470))
-im.alpha_composite(disc("B", B, 230, tuple(int(v) for v in cb)), (W - 90 - 500, 1010))
-fv = ANT(230); w = d.textlength("VS", font=fv)
-d.text(((W - w) / 2 + 10, 790), "VS", font=fv, fill=WHITE, stroke_width=10, stroke_fill=DARK)
-
-text_c(d, 120, CFG["title1"], ANT(118))
-text_c(d, 262, CFG["title2"], ANT(96))
-text_c(d, 1560, f"{len(rows)} GAMES · {years[0]} TO {years[1]}", ANT(64), WHITE, 5)
-q = CFG.get("cover_question", "WHO HAS WON MORE?"); fq = ANT(92); w = d.textlength(q, font=fq)
-d.rounded_rectangle([(W - w) / 2 - 50, 1660, (W + w) / 2 + 50, 1810], radius=75, fill=WHITE, outline=DARK, width=6)
-d.text(((W - w) / 2, 1676), q, font=fq, fill=DARK)
-
+def plain_disc(code, t, r):
+    lay = Image.new("RGBA", (2 * r, 2 * r), (0, 0, 0, 0)); ImageDraw.Draw(lay).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=WHITE)
+    b = badge(code, t); bb = b.getbbox(); b = b.crop(bb) if bb else b
+    k = r * 1.4 / max(b.size); b = b.resize((int(b.width * k), int(b.height * k)), Image.LANCZOS)
+    lay.paste(b, (r - b.width // 2, r - b.height // 2), b); return lay
+r = 215
+im.alpha_composite(plain_disc("A", A, r), (W // 2 - 2 * r - 30, 760))
+im.alpha_composite(plain_disc("B", B, r), (W // 2 + 30, 760))
+text_c(d, 470, CFG.get("cover_title", f"{A['short']} v {B['short']}"), ANT(150))
+text_c(d, 1300, CFG.get("cover_line", "EVERY GAME EVER"), ANT(96))
 out = os.path.join(D, "cover.jpg"); im.convert("RGB").save(out, quality=94); print(out)
