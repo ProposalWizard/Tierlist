@@ -21,12 +21,28 @@ def tone(f,L,v=1,r=.3):
     t=np.arange(int(L*SR))/SR;return np.sin(2*np.pi*f*t)*env(L,.003,r)*v
 # 1) kick-off whistle (real recording)
 put(.15,clip("m614.mp3",.2)[:int(1.2*SR)],.9,.005,.25)
-# 2) crowd bed: real stadium ambience, looped with a cross-fade, louder as the match goes on
-amb=clip("m2097.mp3",.1);seg=amb[int(5*SR):]
-bed=np.concatenate([seg[:int(40*SR)]]);bed=bed[:N] if len(bed)>=N else np.pad(bed,(0,N-len(bed)))
-tt=np.arange(N)/SR
-lvl=np.interp(tt,[0,GT[0],GT[-2],GT[-1]-3.4,GT[-1],DUR],[.30,.40,.85,1.05,1.3,.8])
-y+=bed*lvl*1.0
+# 2) crowd bed: ONE steady real stadium recording at a constant level. Claps are removed (median over time per frequency),
+#    then a stable 12 s piece is looped with a cross-fade. It never changes level on its own; only goals lift it.
+def steady(x,hop=512,nfft=2048,k=41):
+    win=np.hanning(nfft);nf=1+(len(x)-nfft)//hop
+    F=np.stack([np.fft.rfft(x[i*hop:i*hop+nfft]*win) for i in range(nf)])
+    M=np.abs(F);P=np.angle(F);pad=k//2;Mp=np.pad(M,((pad,pad),(0,0)),mode='edge')
+    Md=np.stack([np.median(Mp[i:i+k],axis=0) for i in range(nf)])
+    out=np.zeros(len(x));wsum=np.zeros(len(x))
+    for i in range(nf):
+        fr=np.fft.irfft(Md[i]*np.exp(1j*P[i]),nfft)*win;out[i*hop:i*hop+nfft]+=fr;wsum[i*hop:i*hop+nfft]+=win**2
+    return out/np.maximum(wsum,1e-6)
+amb=clip("m2097.mp3",.1)[int(20*SR):int(33*SR)];amb=steady(amb);amb=amb[int(.5*SR):-int(.5*SR)];amb*=0.10/np.sqrt((amb**2).mean())
+XF=int(1.5*SR);loop=amb;bed=loop.copy()
+while len(bed)<N+XF:
+    f=np.linspace(0,1,XF);bed=np.concatenate([bed[:-XF],bed[-XF:]*(1-f)+loop[:XF]*f,loop[XF:]])
+bed=bed[:N];tt=np.arange(N)/SR
+# the bed lifts only after a goal, then settles back
+lift=np.ones(N)
+for i,t0 in enumerate(GT):
+    amt=3.2 if i==n-1 else .9+.05*i;dec=6.0 if i==n-1 else 1.3
+    m=tt>=t0;lift[m]+=amt*np.clip((tt[m]-t0)/.12,0,1)*np.exp(-(tt[m]-t0)/dec)
+y+=bed*lift*1.4
 # 3) clock ticks locked to the on-screen minute (small, dry)
 def ez3(x):
     x=min(1,max(0,x));return 4*x**3 if x<.5 else 1-(-2*x+2)**3/2
@@ -42,23 +58,22 @@ last=0;t=0.0
 while t<GT[-1]:
     sh=shown(minute_at(t));hidden=any(0<=t-g<1.5 for g in GT)
     if sh!=last and not hidden:
-        x=tone(1500 if sh<=90 else 1000+(sh-90)*90,.04,.12 if sh<=90 else .3,.012);i=int(t*SR);y[i:i+len(x)]+=x[:N-i]
+        x=tone(1500 if sh<=90 else 1000+(sh-90)*90,.04,.12 if sh<=90 else .16,.012);i=int(t*SR);y[i:i+len(x)]+=x[:N-i]
     last=sh;t+=1/600
 # 4) real crowd reactions on every goal; bigger and bigger, biggest on the winner
 cheers=["m462.mp3","m3022.mp3","m610.mp3","m363.mp3"]
 for i,t0 in enumerate(GT[:-1]):
-    c=clip(cheers[i%len(cheers)],.12);L=int((3.2+.15*i)*SR)
-    put(t0-.05,c[int(.3*SR):int(.3*SR)+L],.5+.04*i,.12,1.4)
+    c=clip(cheers[i%len(cheers)],.16);L=int((2.3+.1*i)*SR)
+    put(t0-.05,c[int(.3*SR):int(.3*SR)+L],1.2+.08*i,.1,.9)
     # low thump so the goal lands
     x=tone(70,.5,.5,.25);k=int(t0*SR);y[k:k+len(x)]+=x
 # 5) the winner: three real cheers layered, plus the crowd rising in the stoppage-time crawl
 t0=GT[-1]
-put(t0-3.4,clip("m2110.mp3",.1)[:int(3.4*SR)],.9,.8,.05)
-put(t0-.1,clip("m363.mp3",.14)[:int(6.5*SR)],2.1,.1,2.0)
-put(t0-.1,clip("m3022.mp3",.14)[:int(6*SR)],1.8,.1,1.8)
-put(t0-.05,clip("m462.mp3",.14)[:int(5*SR)],1.6,.1,1.5)
+put(t0-.1,clip("m363.mp3",.14)[:int(6.5*SR)],3.4,.1,2.0)
+put(t0-.1,clip("m3022.mp3",.14)[:int(6*SR)],2.8,.1,1.8)
+put(t0-.05,clip("m462.mp3",.14)[:int(5*SR)],2.6,.1,1.5)
 x=tone(60,.9,1.0,.5);k=int(t0*SR);y[k:k+len(x)]+=x
-y/=max(1e-6,np.abs(y).max());y*=.85
+y=np.tanh(y*2.2);y/=max(1e-6,np.abs(y).max());y*=.95
 y*=np.minimum(1,(DUR-tt)/1.0)
 st=np.stack([y,y],1);st=(st*32767).astype(np.int16)
 w=wave.open(sys.argv[2],'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes(st.tobytes());w.close();print("ok",DUR)
