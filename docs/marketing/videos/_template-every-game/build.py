@@ -43,7 +43,7 @@ BEAT = CFG.get("beat", 0.25)                 # seconds between results = one bea
 T0 = 0.5                                     # the first result reaches the gate here
 land = [T0 + i * BEAT for i in range(len(games))]
 T_END_GAMES = land[-1] + 0.35
-TOTAL = T_END_GAMES + CFG.get("end_hold", 3.0)   # Harry: "the last 5 seconds again is useless"
+TOTAL = T_END_GAMES + CFG.get("end_hold", 1.35)   # Harry 6 Dec: end graphic pops, then the video ends 1 s later
 T_DISCORD = kit.pop_discord_time(TOTAL)
 # Harry 6 Dec (2nd note): the follow prompt is a small tile that rides the list in an EMPTY column 3 times;
 # a "+ FOLLOW" button pops as it goes through the gate, with a cowbell (not a drum) so it never reads as a result.
@@ -168,10 +168,37 @@ def tile(g):
     return lay
 TILES = None
 
-def crown(d, cx, y):
-    d.polygon([(cx - 40, y + 34), (cx - 40, y), (cx - 20, y + 18), (cx, y - 8), (cx + 20, y + 18), (cx + 40, y), (cx + 40, y + 34)], fill=GOLD, outline=DARK)
+def crown(d, cx, y, k=1.0):
+    P = [(-40, 34), (-40, 0), (-20, 18), (0, -8), (20, 18), (40, 0), (40, 34)]
+    d.polygon([(cx + a * k, y + b * k) for a, b in P], fill=GOLD, outline=DARK)
 
 def ease(u): u = min(max(u, 0), 1); return 1 - (1 - u) ** 3
+
+def end_graphic(im, u, n):
+    """Harry 6 Dec (from a reference he liked): the list clears, both badges big, the two win totals huge with
+    WINS under them, draws small in the middle, a gold 'X LEAD BY N' pill. Pops in over 0.3 s, then the video ends."""
+    u = max(0.0, min(1.0, u)); e = ease(u)
+    panel = BG.crop((0, LIST_TOP, W, H)); panel.putalpha(int(255 * min(1, u * 1.6))); im.paste(panel, (0, LIST_TOP), panel)
+    if u <= 0: return
+    lay = Image.new("RGBA", (W, H - LIST_TOP), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    wl = "W" if n["W"] > n["L"] else "L" if n["L"] > n["W"] else None
+    for kk, code, cx in (("W", "A", 260), ("L", "B", 820)):
+        badge(lay, cx, 330, 150, code)
+        if wl == kk: crown(d, cx, 108, 1.7)
+        num = str(n[kk]); f = ANT(230); w = d.textlength(num, font=f)
+        d.text((cx - w / 2, 500), num, font=f, fill=GOLD if wl == kk else (255, 255, 255), stroke_width=6, stroke_fill=DARK)
+        f2 = ANT(64); w = d.textlength("WINS", font=f2); d.text((cx - w / 2, 800), "WINS", font=f2, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
+    f = ANT(130); num = str(n["D"]); w = d.textlength(num, font=f); d.text((540 - w / 2, 590), num, font=f, fill=(255, 255, 255), stroke_width=5, stroke_fill=DARK)
+    f2 = ANT(50); w = d.textlength("DRAWS", font=f2); d.text((540 - w / 2, 780), "DRAWS", font=f2, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
+    m = n["W"] - n["L"]
+    txt = f"{CFG['a']['short'] if m > 0 else CFG['b']['short']} LEAD BY {abs(m)}" if m else "DEAD LEVEL"
+    fp = ANT(92); w = d.textlength(txt, font=fp); cy = 960
+    d.rounded_rectangle([(W - w) / 2 - 56, cy, (W + w) / 2 + 56, cy + 150], radius=75, fill=GOLD, outline=DARK, width=6)
+    d.text(((W - w) / 2, cy + 18), txt, font=fp, fill=DARK)
+    sc = 0.7 + 0.3 * e + 0.06 * max(0.0, 1 - abs(u - 0.75) / 0.25) if u < 1 else 1.0     # a small overshoot as it lands
+    lay = lay.resize((int(W * sc), int((H - LIST_TOP) * sc)), Image.LANCZOS)
+    if u < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * min(1, u * 1.5))))
+    im.paste(lay, (int(W / 2 - lay.width / 2), int(LIST_TOP + (H - LIST_TOP) / 2 - lay.height / 2)), lay)
 
 def frame(T):
     global TILES
@@ -202,8 +229,8 @@ def frame(T):
     w = d.textlength(TITLE, font=TITLE_F); d.text(((W - w) / 2, 22), TITLE, font=TITLE_F, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     n = {"W": 0, "D": 0, "L": 0}
     for g in done: n[g["res"]] += 1
-    lead = max(n, key=n.get) if done else None
-    if lead and list(n.values()).count(n[lead]) > 1: lead = None
+    # Harry 6 Dec: "whoever is winning have a crown throughout" - the crown is only ever on a team (never draws), none when level
+    lead = "W" if n["W"] > n["L"] else "L" if n["L"] > n["W"] else None
     for (lab, col, cx, code), kk in zip(COLS, "WDL"):
         x0 = cx - 170
         d.rounded_rectangle([x0, BOX_Y, x0 + 340, BOX_Y + BOX_H], radius=28, fill=(14, 40, 26), outline=(GOLD if lead == kk else (62, 112, 82)), width=7 if lead == kk else 3)
@@ -215,15 +242,9 @@ def frame(T):
         bump = 1.0 + 0.16 * max(0.0, 1 - (T - last_hit) / 0.18)          # the number kicks as a result lands
         num = str(n[kk]); fn = ANT(int(108 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 224 - (bump - 1) * 52), num, font=fn, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
         if lead == kk: crown(d, cx, BOX_Y - 44)
-    if T >= T_END_GAMES:
-        _m = sum(g['res']=='W' for g in games) - sum(g['res']=='L' for g in games)
-        txt = (f"{CFG['a']['short'] if _m > 0 else CFG['b']['short']} LEAD BY {abs(_m)} WIN" + ("S" if abs(_m) != 1 else "")) if _m else "DEAD LEVEL"; fp = ANT(56); w = d.textlength(txt, font=fp); cy = LIST_TOP + 20
-        d.rounded_rectangle([(W - w) / 2 - 34, cy - 8, (W + w) / 2 + 34, cy + 82], radius=44, fill=(16, 48, 31), outline=GOLD, width=5)
-        d.text(((W - w) / 2, cy), txt, font=fp, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
+    if T >= T_END_GAMES: end_graphic(im, (T - T_END_GAMES) / 0.3, n)
     for tl, cx in FOLLOW_SLOTS: kit.paste_at(im, FBUTTON, kit.button_scale(T, tl), cx, GATE - 20)
     kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_DISCORD, kit.POP_HOLD + 0.4), 1180)
-    if T >= T_END_GAMES + 0.3:   # Harry 6 Dec: the end had empty space under the lead pill, so the Discord card fills it and stays
-        kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_END_GAMES + 0.3, 99), 1150)
     return im
 
 FTILE = kit.follow_tile(FA + "LuckiestGuy.ttf", TW, TH); FBUTTON = kit.follow_button(FA + "LuckiestGuy.ttf"); DISCORD = kit.discord_card(FA + "LuckiestGuy.ttf")
@@ -281,7 +302,9 @@ def mix_sfx(path):
         put({"W": S, "D": C, "L": K}[r], tl, {"W": 0.75, "D": 0.6, "L": 0.95}[r]); SFX_LOG.append((tl, r, g["date"]))
         put(HT, tl + BEAT / 2, 0.22)
         if g["tag"] == "BIGGEST WIN": put(CR, tl, 0.45); put(K, tl, 0.7)
-    put(CR, T_END_GAMES, 0.6); put(K, T_END_GAMES, 0.9); put(S, T_END_GAMES, 0.6); put(S, T_END_GAMES + 0.3, 0.5); put(S, T_END_GAMES + 0.37, 0.6)
+    # end graphic: a snare roll into it (the last beat), then the hit as it lands - crash, a low kick and a clap together
+    for k in range(6): put(S, T_END_GAMES - 0.3 + k * 0.05, 0.25 + k * 0.07)
+    put(CR, T_END_GAMES + 0.22, 0.85); put(kit.kick(0.8), T_END_GAMES + 0.22, 1.0); put(C, T_END_GAMES + 0.22, 0.7)
     CB = kit.cowbell()
     for tp in T_FOLLOW: put(CB, tp, 0.55); put(CB, tp + BEAT / 2, 0.35)   # follow: cowbell, two notes
     put(S, T_DISCORD, 0.5); put(S, T_DISCORD + 0.07, 0.6)
