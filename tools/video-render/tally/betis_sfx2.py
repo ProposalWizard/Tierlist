@@ -63,8 +63,8 @@ while t<GT[-1]:
 # 4) real crowd reactions on every goal; bigger and bigger, biggest on the winner
 cheers=["m462.mp3","m3022.mp3","m610.mp3","m363.mp3"]
 for i,t0 in enumerate(GT[:-1]):
-    c=clip(cheers[i%len(cheers)],.16);L=int((2.3+.1*i)*SR)
-    put(t0-.05,c[int(.3*SR):int(.3*SR)+L],1.2+.08*i,.1,.9)
+    c=clip(cheers[i%len(cheers)],.16);L=int(2.0*SR)
+    put(t0-.05,c[int(.3*SR):int(.3*SR)+L],1.2+.08*i,.1,.8)
     # low thump so the goal lands
     x=tone(70,.5,.5,.25);k=int(t0*SR);y[k:k+len(x)]+=x
 # 5) the winner: three real cheers layered, plus the crowd rising in the stoppage-time crawl
