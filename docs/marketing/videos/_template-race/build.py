@@ -80,6 +80,17 @@ def bg_stripes():
     dv.ellipse([-300, -200, W + 300, H + 200], fill=255); v = v.filter(ImageFilter.GaussianBlur(160))
     dark = Image.new("RGB", (W, H), (12, 34, 22)); return Image.composite(im, dark, v)
 BG = bg()
+# Harry 6 Dec: Facebook "zoomed in" after upload. It fills a tall phone (19.5:9) by cutting ~9% off each side, and its
+# caption/buttons cover the bottom fifth and the right edge. So everything is drawn smaller inside a safe area:
+# the content is SAFE (80%) of the frame, centred left-right, sitting high; the background runs on edge to edge.
+SAFE = CFG.get("safe", 0.80); SX = int(W * (1 - SAFE) / 2); SY = CFG.get("safe_top", 70)
+FULL_BG = BG
+BG = FULL_BG.crop((SX, SY, SX + int(W * SAFE), SY + int(H * SAFE))).resize((W, H), Image.LANCZOS)
+def shot(T):
+    f = frame(T).resize((int(W * SAFE), int(H * SAFE)), Image.LANCZOS)
+    out = FULL_BG.copy(); out.paste(f, (SX, SY), _FADE); return out
+# the bottom 12% of the content fades into the background, so results rise out of it instead of a hard cut
+_FADE = None   # the race has no list rising from the bottom, and its counter sits there
 
 def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
     tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(text, font=font)) + 60
@@ -295,12 +306,12 @@ def mix(path):
     import wave
     w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mixb * 32767).astype(np.int16).tobytes()); w.close()
 
-def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=97)
+def save(i): shot(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=97)
 
 def main():
     os.makedirs(WK, exist_ok=True)
     if "--still" in sys.argv:
-        for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
+        for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): shot(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         return
     if "--events" in sys.argv:
         for e in sound_events():

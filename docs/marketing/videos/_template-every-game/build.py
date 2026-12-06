@@ -100,6 +100,18 @@ def bg_stripes():
     dv.ellipse([-300, -200, W + 300, H + 200], fill=255); v = v.filter(ImageFilter.GaussianBlur(160))
     dark = Image.new("RGB", (W, H), (12, 34, 22)); return Image.composite(im, dark, v)
 BG = bg()
+# Harry 6 Dec: Facebook "zoomed in" after upload. It fills a tall phone (19.5:9) by cutting ~9% off each side, and its
+# caption/buttons cover the bottom fifth and the right edge. So everything is drawn smaller inside a safe area:
+# the content is SAFE (80%) of the frame, centred left-right, sitting high; the background runs on edge to edge.
+SAFE = CFG.get("safe", 0.80); SX = int(W * (1 - SAFE) / 2); SY = CFG.get("safe_top", 70)
+FULL_BG = BG
+BG = FULL_BG.crop((SX, SY, SX + int(W * SAFE), SY + int(H * SAFE))).resize((W, H), Image.LANCZOS)
+def shot(T):
+    f = frame(T).resize((int(W * SAFE), int(H * SAFE)), Image.LANCZOS)
+    out = FULL_BG.copy(); out.paste(f, (SX, SY), _FADE); return out
+# the bottom 12% of the content fades into the background, so results rise out of it instead of a hard cut
+import numpy as np
+_FADE = Image.fromarray((255 * np.clip((1 - np.linspace(0, 1, int(H * SAFE))) / 0.12, 0, 1))[:, None].repeat(int(W * SAFE), 1).astype("uint8"), "L")
 
 def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
     """Cream italic lettering with a dark offset shadow, like the Knowitball banner wordmark."""
@@ -271,7 +283,7 @@ def main():
     shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
     n = int(TOTAL * FPS)
     if "--still" in sys.argv:
-        for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
+        for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): shot(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         return
     with Pool(6) as p: p.map(save, range(n), chunksize=30)
     out = D + f"/knowitball-{CFG['id']}.mp4"
@@ -312,7 +324,7 @@ def mix_sfx(path):
     w = wave.open(path + ".raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-ac", "2", path], check=True)
 
-def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=97)
+def save(i): shot(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=97)
 
 if __name__ == "__main__":
     main()
