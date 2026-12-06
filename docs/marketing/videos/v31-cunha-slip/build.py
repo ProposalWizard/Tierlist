@@ -37,15 +37,17 @@ for k in LINES:
 T_END_VO = t; TOTAL = T_END_VO + 1.0
 WORDS = json.load(open(WK + "/words.json")) if os.path.exists(WK + "/words.json") else {}
 
+LEAD = {"l2": 0.45}   # a scene can start a little before its line (the goal collage needs the room)
+def B0(k): return START[k] - LEAD.get(k, 0.12)
 def line_at(T):
     cur = LINES[0]
     for k in LINES:
-        if T >= START[k] - 0.12: cur = k
+        if T >= B0(k): cur = k
     return cur
 
 # chapters of the progress bar: label, first line
 CHAP = [("THE SLIP", "l1"), ("REASON 1", "l3"), ("REASON 2", "l5"), ("MBAPPÉ", "l7")]
-CH_T = [START[c[1]] - 0.12 for c in CHAP] + [T_END_VO]
+CH_T = [START[c[1]] - 0.12 for c in CHAP] + [T_END_VO]   # (chapter lines all use the 0.12 lead)
 
 # ------------------------------------------------------------------ the shot, as a little simulation
 def mirror(p):
@@ -150,7 +152,7 @@ def face(name, r):
 def name_tag(im, who, label, u, cx, cy, r=92):
     s = pop(u)
     if s <= 0.01: return
-    f = face(who, r); L = Image.new("RGBA", (f.width + 420, f.height), (0, 0, 0, 0)); L.paste(f, (0, 0), f)
+    f = head_icon(who, int(r * 2.0)); L = Image.new("RGBA", (f.width + 420, f.height), (0, 0, 0, 0)); L.paste(f, (0, 0), f)
     d = ImageDraw.Draw(L); fo = ANT(54)
     d.text((f.width + 18, f.height / 2 - 40), label, font=fo, fill=WHITE, stroke_width=5, stroke_fill=DARK)
     kit.paste_at(im, L, s, cx, cy)
@@ -177,7 +179,7 @@ def progress(im, T):
         cx = (xs[i] + xs[i + 1]) / 2; on = i == cur
         text_c(d, cx, BY + BH + 14, lab, 38 if on else 28, fill=WHITE if on else (170, 178, 190), sw=5 if on else 3, maxw=xs[i + 1] - xs[i] - 8)
     who = "mbappe" if cur == 3 and T < START["l8"] - 0.12 else "cunha"
-    f = face(who, 34); kit.paste_at(im, f, 1.0, min(max(fx, BX0 + 30), BX1 - 10), BY + BH / 2)
+    f = head_icon(who, 86); kit.paste_at(im, f, 1.0, min(max(fx, BX0 + 30), BX1 - 10), BY + BH / 2 - 6)
 
 # ------------------------------------------------------------------ captions: a few words at a time, the spoken word big
 CAP_Y = 1395
@@ -323,39 +325,74 @@ def ball_icon(r, col=WHITE):
     return _BALL[key]
 
 WOLVES_PH = ("wolves_hi.jpg", "WOLVES · 2024/25 PREMIER LEAGUE", 0.52)
+GOALS = [("goals/villa.jpg", "V ASTON VILLA", 0.62, 0.35), ("goals/fulham.jpg", "V FULHAM", 0.78, 0.3),
+         ("goals/brighton.jpg", "V BRIGHTON · 93RD MINUTE", 0.5, 0.35), ("goals/bournemouth.jpg", "V BOURNEMOUTH", 0.4, 0.3),
+         ("goals/spurs.jpg", "V SPURS", 0.55, 0.4), ("goals/manutd.jpg", "V MAN UTD · STRAIGHT FROM A CORNER", 0.5, 0.45)]
+ROTS = [-5, 4, -3, 5, -4, 2]; JIT = [(-36, -20), (30, 24), (-20, 30), (38, -16), (-30, 12), (0, 0)]
+def crop_card(f, fx, fy, cw, ch, zoom=1.0, border=10):
+    im, _ = _photo(f); sh = im.height / zoom; sw = min(im.width, sh * cw / ch); sh = sw * ch / cw
+    x0 = min(max(0, fx * im.width - sw / 2), im.width - sw); y0 = min(max(0, fy * im.height - sh / 2), im.height - sh)
+    c = im.crop((int(x0), int(y0), int(x0 + sw), int(y0 + sh))).resize((cw - 2 * border, ch - 2 * border), Image.LANCZOS)
+    fr = Image.new("RGBA", (cw, ch), WHITE + (255,)); fr.paste(c, (border, border)); return fr
+_GC = {}
+def goal_card(i):
+    if i not in _GC:
+        f, lab, fx, fy = GOALS[i]; c = crop_card(f, fx, fy, 860, 620)
+        sh = Image.new("RGBA", (c.width + 60, c.height + 60), (0, 0, 0, 0)); sh.paste(Image.new("RGBA", c.size, (0, 0, 0, 150)), (34, 40))
+        sh = sh.filter(ImageFilter.GaussianBlur(14)); sh.paste(c, (30, 30), c)
+        _GC[i] = sh.rotate(ROTS[i], resample=Image.BICUBIC, expand=True)
+    return _GC[i]
+def wtime(k, word, nth=0):
+    hits = [t for w, t in WORDS.get(k, []) if w.lower().startswith(word)]
+    return hits[min(nth, len(hits) - 1)] if hits else 0.0
 def S_stats(T, u):
-    """l2 (Harry 6 Dec: "the wolves section is pretty weak visually"): the real Wolves photo, then two piles of balls you can
-    count. Expected goals fill to 8.6; real goals drop in one by one to 15; the extra 6.4 glow green."""
-    f, lab, fx = WOLVES_PH; im, bg = _photo(f); out = bg.copy(); d = ImageDraw.Draw(out)
-    cw, ch = 900, 520; sh = im.height / (1.0 + 0.05 * min(1, u / 6)); sw = min(im.width, sh * cw / ch); sh = sw * ch / cw
-    x0 = min(max(0, fx * im.width - sw / 2), im.width - sw); y0 = (im.height - sh) * 0.35
-    card = im.crop((int(x0), int(y0), int(x0 + sw), int(y0 + sh))).resize((cw - 16, ch - 16), Image.LANCZOS)
-    fr = Image.new("RGB", (cw, ch), WHITE); fr.paste(card, (8, 8)); out.paste(fr, ((W - cw) // 2, 360))
-    if u <= 2.2 + 15 * 0.11 + 0.3: pill(d, W / 2, 360 + ch + 4, lab, size=40, bg=DARK)   # the +6.4 stamp takes its place
-    # two grids, 5 across
+    """l2 (Harry 6 Dec): a fast collage of his Wolves goals (real photos, one slam per card) as the way in, then the
+    Wolves photo settles at the top and two piles of balls you can count: 15 scored, 8.6 expected."""
+    L = LEAD["l2"]; uf = wtime("l2", "fifteen") + L; ux = wtime("l2", "eight") + L
+    E = max(0.2, (uf - 0.45) / len(GOALS)); s0 = uf - 0.42   # settle starts here
+    _, bg = _photo(WOLVES_PH[0]); out = bg.copy(); d = ImageDraw.Draw(out)
+    if u < s0 + 0.36:   # the collage
+        p = ease(min(1, max(0, (u - s0) / 0.34)))
+        for i in range(len(GOALS)):
+            t0 = 0.02 + i * E
+            if u < t0: break
+            v = u - t0; s = 1.22 - 0.22 * ease(min(1, v / 0.11))
+            g = goal_card(i); jx, jy = JIT[i]
+            kit.paste_at(out, g if p <= 0 else _fade(g, 1 - p), s * (1 - 0.25 * p), W / 2 + jx, 860 + jy - 380 * p)
+        top = min(len(GOALS) - 1, int((u - 0.02) / E))
+        if p < 0.3 and u >= 0.02: pill(d, W / 2, 1230, GOALS[top][1], size=44, bg=DARK)
+    if u >= s0:   # the Wolves photo settles at the top
+        p = ease(min(1, (u - s0) / 0.34)); f, lab, fx = WOLVES_PH
+        hc = crop_card(f, fx, 0.4, 900, 520, zoom=1.0 + 0.05 * min(1, u / 6), border=8)
+        kit.paste_at(out, _fade(hc, p), 0.85 + 0.15 * p, W / 2, 620); d = ImageDraw.Draw(out)
     R = 34; step = 80
     def grid(x0, y0, n, frac_last, col, k_on, glow_from=None):
         for i in range(n):
             if i >= k_on: break
             gx, gy = x0 + (i % 5) * step, y0 + (i // 5) * step
             c = GREEN if (glow_from is not None and i >= glow_from) else col
-            L = ball_icon(R, c)
+            Lb = ball_icon(R, c)
             if i == n - 1 and frac_last < 1:
-                m = Image.new("L", L.size, 0); ImageDraw.Draw(m).rectangle([0, 0, int(L.width * frac_last), L.height], fill=255)
-                g = Image.new("RGBA", L.size, (0, 0, 0, 0)); g.paste(L, (0, 0), m); L = g
-            out.paste(L, (int(gx - L.width / 2), int(gy - L.height / 2)), L)
-    t_xg = 1.0; t_g = 2.2
-    k1 = int(min(9, max(0, (u - t_xg) / 0.09) + 0.999)) if u > t_xg else 0
-    k2 = int(min(15, max(0, (u - t_g) / 0.11) + 0.999)) if u > t_g else 0
-    lx, rx, gy = 150, 600, 1015
-    text_c(d, lx + 2 * step, 945, "EXPECTED", 44); text_c(d, rx + 2 * step, 945, "SCORED", 44)
+                m = Image.new("L", Lb.size, 0); ImageDraw.Draw(m).rectangle([0, 0, int(Lb.width * frac_last), Lb.height], fill=255)
+                g = Image.new("RGBA", Lb.size, (0, 0, 0, 0)); g.paste(Lb, (0, 0), m); Lb = g
+            out.paste(Lb, (int(gx - Lb.width / 2), int(gy - Lb.height / 2)), Lb)
+    t_g, t_xg = uf, max(ux, uf + 15 * 0.06 + 0.1)
+    k2 = int(min(15, (u - t_g) / 0.06 + 0.999)) if u > t_g else 0
+    k1 = int(min(9, (u - t_xg) / 0.08 + 0.999)) if u > t_xg else 0
+    lx, rx, gy = 150, 600, 1015; done = t_xg + 9 * 0.08 + 0.25
+    if u > t_g - 0.05:
+        text_c(d, lx + 2 * step, 945, "EXPECTED", 44); text_c(d, rx + 2 * step, 945, "SCORED", 44)
     grid(lx, gy + 20, 9, 0.6, (150, 162, 180), k1)
-    grid(rx, gy + 20, 15, 1.0, WHITE, k2, glow_from=9 if u > t_g + 15 * 0.11 + 0.2 else None)
-    v1 = min(8.6, 8.6 * max(0, u - t_xg) / 0.8); v2 = min(15, k2)
-    if u > t_xg: text_c(d, lx + 2 * step, 1255, f"{v1:.1f} xG", 64)
-    if u > t_g: text_c(d, rx + 2 * step, 1255, f"{v2} GOALS", 64)
-    if u > t_g + 15 * 0.11 + 0.3: stamp(out, "+6.4 MORE THAN EXPECTED", (u - t_g - 15 * 0.11 - 0.3), W / 2, 905, size=46, bg=(30, 150, 70))
+    grid(rx, gy + 20, 15, 1.0, WHITE, k2, glow_from=9 if u > done else None)
+    if u > t_xg: text_c(d, lx + 2 * step, 1255, f"{min(8.6, 8.6 * (u - t_xg) / 0.7):.1f} xG", 64)
+    if u > t_g: text_c(d, rx + 2 * step, 1255, f"{k2} GOALS", 64)
+    if u > done: stamp(out, "+6.4 MORE THAN EXPECTED", (u - done), W / 2, 905, size=46, bg=(30, 150, 70))
+    elif u > s0 + 0.3: pill(d, W / 2, 884, WOLVES_PH[1], size=40, bg=DARK)
     return out
+
+def _fade(L, a):
+    if a >= 0.999: return L
+    L = L.copy(); L.putalpha(L.getchannel("A").point(lambda v: int(v * max(0, a)))); return L
 
 def S_speed(T, u):
     """l3: most strikers brake to set their feet, Cunha does not"""
@@ -478,7 +515,7 @@ def split_pair(u, rate=0.29, start=0.85):
         fr, J, b = shot_frame(kind, at, cam, keeper=False)
         im.paste(fr.crop((0, 80, W, 580)), (0, y0)); d = ImageDraw.Draw(im)
         d.rectangle([0, y0, W, y0 + 500], outline=DARK, width=8)
-        kit.paste_at(im, face(kind, 52), 1, 190, y0 + 80)
+        kit.paste_at(im, head_icon(kind, 120), 1, 190, y0 + 80)
         d.text((260, y0 + 42), lab, font=ANT(60), fill=WHITE, stroke_width=6, stroke_fill=DARK)
         if at > TC + 0.22:
             ok = kind == "mbappe"
@@ -504,18 +541,47 @@ def S_end(T, u):
     b = kit.follow_button(FA + "Anton.ttf"); kit.paste_at(im, b, 1.6 * pop(u - 1.0), W / 2, 980)
     return im
 
+HEADS = {"cunha": "Matheus_Cunha_head.png", "mbappe": "Kylian_Mbappe_head.png"}   # cut out with rembg, shirt trimmed off
 def _kit_face(name):
-    f = face(name, 60).copy(); d = ImageDraw.Draw(f); d.ellipse([0, 0, f.width - 1, f.height - 1], outline=DARK, width=5); return f
+    return Image.open(REPO + "/.recordings/faces/" + HEADS[name]).convert("RGBA")
+def head_icon(name, h):
+    key = ("head", name, h)
+    if key not in _FACES:
+        f = _kit_face(name); f = f.resize((int(h * f.width / f.height), h), Image.LANCZOS)
+        sh = Image.new("RGBA", (f.width + 12, f.height + 12), (0, 0, 0, 0)); a = f.getchannel("A").point(lambda v: 255 if v > 40 else 0)
+        dark = Image.new("RGBA", f.size, DARK + (255,)); sh.paste(dark, (6, 6), a); sh = sh.filter(ImageFilter.MaxFilter(7))
+        sh.paste(f, (6, 6), f); _FACES[key] = sh
+    return _FACES[key]
 KITS["cunha"] = dict(KITS["cunha"], face=None); KITS["mbappe"] = dict(KITS["mbappe"], face=None)
 def faces_on():
     if KITS["cunha"]["face"] is None: KITS["cunha"]["face"] = _kit_face("cunha"); KITS["mbappe"]["face"] = _kit_face("mbappe")
 
 SCENES = dict(l1=S_hook, l2=S_stats, l3=S_speed, l4=S_momentum, l5=S_lean, l6=S_arsenal, l7=S_mbappe, l8=S_compare, l9=S_deal, l10=S_end)
 
+def _scene(k, T):
+    return SCENES[k](T, T - B0(k) if k != "l1" else T)
+TR = 0.36   # every section pushes up into the next one (Harry 6 Dec: "a really smooth transition")
 def frame(T):
     faces_on()
-    k = line_at(T); u = T - (START[k] - 0.12) if k != "l1" else T
-    im = SCENES[k](T, u)
+    k = line_at(T); i = LINES.index(k)
+    nb = B0(LINES[i + 1]) if i + 1 < len(LINES) else 1e9
+    if i > 0 and T < B0(k) + TR / 2: a, b, t0 = LINES[i - 1], k, B0(k)
+    elif T > nb - TR / 2: a, b, t0 = k, LINES[i + 1], nb
+    else: a = None
+    if a is None: im = _scene(k, T)
+    else:
+        p = min(1, max(0, (T - (t0 - TR / 2)) / TR)); q = p * p * (3 - 2 * p); q = q * q * (3 - 2 * q)
+        A = _scene(a, min(T, t0 - 1e-3)).convert("RGB"); Bm = _scene(b, max(T, t0)).convert("RGB")
+        im = Image.new("RGB", (W, H)); off = int(q * H)
+        im.paste(A, (0, -off)); im.paste(Bm, (0, H - off))
+        sp = abs(math.sin(math.pi * p))   # motion blur, strongest mid-move
+        if sp > 0.15:
+            arr = np.asarray(im).astype(np.float32); n = int(2 + sp * 3); acc = arr.copy()
+            for j in range(1, n): acc[j * 5:] += arr[:-j * 5]
+            for j in range(1, n): acc[:-j * 5] += arr[j * 5:]
+            im = Image.fromarray(np.clip(acc / (2 * n - 1), 0, 255).astype(np.uint8))
+        im = im.convert("RGBA") if A.mode == "RGBA" else im
+    im = im if im.mode == "RGB" else im.convert("RGB")
     progress(im, T); (captions if VARIANT == "A" else captions_b)(im, T)
     return im
 
@@ -535,25 +601,43 @@ def audio():
         if sr != SR:
             x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x).astype(np.float32)
         add(vo, x, START[k], 1.0)
-    bpm = 96; beat = 60 / bpm; K, S, Hh = kit.kick(), kit.snare(), kit.hat()
-    t = 0.3; i = 0
-    while t < T_END_VO:
-        bar = i % 8
-        if bar in (0, 3, 5): add(mixd, K, t, 0.5)
-        if bar in (2, 6): add(mixd, S, t, 0.28)
-        add(mixd, Hh, t, 0.1); add(mixd, Hh, t + beat / 2, 0.06)
-        t += beat / 2 * 2 / 2 * 1; i += 1
-    for c in CH_T[1:]: add(mixd, kit.cowbell(), c, 0.35)
-    s0 = START["l2"] - 0.12   # a tick for every ball that lands in the Wolves grids
-    for i in range(9): add(mixd, Hh, s0 + 1.0 + i * 0.09, 0.25)
-    for i in range(15): add(mixd, kit.snare(1.6 if i < 9 else 2.0), s0 + 2.2 + i * 0.11, 0.18 if i < 9 else 0.3)
-    for t0, lst in ((START["l1"] - 0.12, CUNHA_PH), (START["l7"] - 0.12, MBAPPE_PH)):   # a hit on every photo
-        for i in range(len(lst) + 1): add(mixd, kit.kick(0.9), max(0, t0) + i * PH_EACH, 0.7); add(mixd, kit.clap(), max(0, t0) + i * PH_EACH, 0.25)   # a checkpoint ticks
-    add(mixd, kit.crash(), PH_EACH * 3 + 1.75, 0.35); add(mixd, kit.kick(0.8), PH_EACH * 3 + 1.75, 0.8)
-    add(mixd, kit.snare(), START["l4"] + 2.2, 0.5)
-    add(mixd, kit.crash(), T_END_VO + 0.05, 0.5); add(mixd, kit.kick(0.8), T_END_VO + 0.05, 0.9); add(mixd, kit.clap(), T_END_VO + 0.05, 0.5)
+    SFX = REPO + "/public/sfx/"
+    def load(path, start=0.0, dur=None):
+        cmd = ["ffmpeg", "-v", "error", "-ss", str(start)] + (["-t", str(dur)] if dur else []) + ["-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]
+        return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).copy()
+    kick_h, net, cheer, cheer_s, groan, tick = (load(SFX + f) for f in ("kick-hard.mp3", "goal-net.mp3", "crowd-cheer-stadium.mp3",
+                                                                      "crowd-cheer-small.mp3", "crowd-groan.mp3", "star-tick.mp3"))
+    shutter = load(SFX + "cut-camera-shutters.mp3", 0, 0.22); shutter[-400:] *= np.linspace(1, 0, 400)
+    # music: our own game track (original, CC0 samples), under the voice and ducked while he talks
+    mus = load(REPO + "/public/star/music/02-working-it-out.mp3")[:n]; music = np.zeros(n, np.float32); music[:len(mus)] = mus
+    env = np.convolve(np.abs(vo), np.ones(SR // 10) / (SR // 10), "same"); duck = 1 - 0.55 * np.clip(env / 0.05, 0, 1)
+    duck = np.convolve(duck, np.ones(SR // 8) / (SR // 8), "same")
+    fade = np.clip((T_END_VO + 0.9 - np.arange(n) / SR) / 0.9, 0, 1)
+    music *= 0.42 * duck * fade
+    # the chapter checkpoints and every push between sections
+    for c in CH_T[1:]: add(mixd, tick, c, 0.6); add(mixd, kit.kick(0.9), c, 0.35)
+    for k in LINES[1:]: add(mixd, kit.kick(0.7), B0(k), 0.25); add(mixd, kit.hat(), B0(k) - 0.06, 0.12)
+    # real photos: a camera shutter and a hit on every one
+    for t0, lst in ((0.0, CUNHA_PH), (B0("l7"), MBAPPE_PH)):
+        for i in range(len(lst)): add(mixd, shutter, t0 + i * PH_EACH, 0.5); add(mixd, kit.kick(0.9), t0 + i * PH_EACH, 0.45)
+    L = LEAD["l2"]; uf = wtime("l2", "fifteen") + L; ux = wtime("l2", "eight") + L; E = max(0.2, (uf - 0.45) / len(GOALS)); b2 = B0("l2")
+    for i in range(len(GOALS)): add(mixd, shutter, b2 + 0.02 + i * E, 0.6); add(mixd, kit.kick(1.0), b2 + 0.02 + i * E, 0.5)
+    t_xg = max(ux, uf + 15 * 0.06 + 0.1)
+    for i in range(15): add(mixd, tick, b2 + uf + i * 0.06, 0.25 if i < 9 else 0.4)
+    for i in range(9): add(mixd, kit.hat(), b2 + t_xg + i * 0.08, 0.25)
+    add(mixd, cheer_s, b2 + t_xg + 9 * 0.08 + 0.25, 0.5)
+    # the shots: boot on ball at the moment of contact, the net, the crowd
+    PT = PH_EACH * len(CUNHA_PH)
+    add(mixd, kick_h, PT + 0.7, 0.9); add(mixd, net, PT + 0.7 + 0.62, 0.6); add(mixd, cheer, PT + 0.7 + 0.5, 0.35)
+    add(mixd, kick_h, B0("l4") + 0.66, 0.8); add(mixd, groan, B0("l4") + 1.84, 0.4)
+    add(mixd, kick_h, B0("l5") + 2.08, 0.8)
+    add(mixd, net, B0("l5") + 2.08 + 0.62 / 0.24, 0.5)
+    add(mixd, kick_h, B0("l7") + PH_EACH * len(MBAPPE_PH) + 0.97, 0.9)
+    add(mixd, kick_h, B0("l8") + 1.21, 0.8)
+    add(mixd, kit.crash(), PT + 2.15, 0.35); add(mixd, kit.kick(0.8), PT + 2.15, 0.8)   # the WHY? freeze
+    add(mixd, kit.crash(), T_END_VO + 0.05, 0.5); add(mixd, kit.kick(0.8), T_END_VO + 0.05, 0.9); add(mixd, cheer, T_END_VO + 0.05, 0.35)
     mixd = kit.room(mixd) if hasattr(kit, "room") else mixd
-    out = vo * 0.95 + mixd * 0.55; out = out[: int(TOTAL * SR)]
+    out = vo * 0.95 + mixd * 0.55 + music; out = out[: int(TOTAL * SR)]
     out = out / max(1.0, np.abs(out).max() / 0.95)
     sf.write(WK + "/mix.wav", out, SR)
 
@@ -571,6 +655,6 @@ if __name__ == "__main__":
     audio()
     out = HERE + f"/knowitball-v31-cunha-slip-{VARIANT}.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", WK + "/frames/f%05d.png", "-i", WK + "/mix.wav",
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
+                    "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-tune", "animation", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-shortest", out], check=True)
     frame(PH_EACH * 3 + 1.95).convert("RGB").save(HERE + "/cover.jpg", quality=94) if VARIANT == "A" else None
     print(out, round(TOTAL, 2))

@@ -41,3 +41,10 @@ Build: `python3 pick_voice.py .recordings/v31` after voice_e.py, then `python3 b
 - Real faces (photo discs) on the 3D Cunha and Mbappé.
 - Wolves scene rebuilt: the real Wolves photo, then 9 grey balls (8.6 xG, last one part-filled) vs 15 white balls dropping in; the extra 6.4 turn green; "+6.4 MORE THAN EXPECTED".
 - A/B: `V31=A` (Kokoro bm_george, bold caps captions) and `V31=B` (Kokoro bm_fable, normal-case karaoke captions with a green box). Voice B made with `vo_kokoro.py`, work files in `.recordings/v31B`.
+
+## v4 (6 Dec 2026): Harry's notes on v3
+- Voices now ElevenLabs library voices (no cloning): A = "Archie - Social Media Narrator" (young British), B = "Ricky" (East London). `vo_eleven.py`. The Kokoro takes are kept in `.recordings/v31/vo_george` and `.recordings/v31B/vo_fable`.
+- Faces: real heads cut out with rembg (no background, shirt trimmed), sat on the 3D men, the progress bar and the name tags. Files in `.recordings/faces/*_head.png`.
+- Wolves: a fast collage of 6 real photos of his 2024/25 Wolves goals (Villa, Fulham, Brighton 93rd min, Bournemouth, Spurs, Man Utd straight from a corner), one slam and shutter each, then the Wolves photo settles and the ball counts start on the word "fifteen". The photos are not claimed to be low-xG goals; labels name the opponent only.
+- Every section pushes up into the next (0.36 s, eased, light motion blur).
+- Sound: our own game track "Working it out" (original, CC0 samples), ducked under the voice; boot on ball at every contact, net, crowd, a groan on the slip, camera shutters on photos, ticks on the ball counts. Loudness -14 LUFS.

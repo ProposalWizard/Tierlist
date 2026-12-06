@@ -143,8 +143,9 @@ def draw_men(im, cam, men, outline=True):
             d.ellipse([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], fill=kit["skin"])
             d.chord([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], 180, 360, fill=kit["hair"])
             if kit.get("face") is not None:   # Harry 6 Dec: the real face on the 3D body (a big "bobblehead" photo disc)
-                R = int(r * 2.1); fc = kit["face"].resize((2 * R, 2 * R), Image.LANCZOS)
-                im.paste(fc, (int(ph[0] - R), int(ph[1] - R * 1.12)), fc); d = ImageDraw.Draw(im)
+                fh = max(8, int(r * 3.5)); fw = max(6, int(fh * kit["face"].width / kit["face"].height))
+                fc = kit["face"].resize((fw, fh), Image.LANCZOS)   # the real head, cut out, no background (Harry, 6 Dec)
+                im.paste(fc, (int(ph[0] - fw / 2), int(ph[1] - fh * 0.56)), fc); d = ImageDraw.Draw(im)
 
 def ball(im, cam, P, trail=None):
     d = ImageDraw.Draw(im)
