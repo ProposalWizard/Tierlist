@@ -24,3 +24,6 @@ Marimba notes in one key, G major pentatonic, so every run of results makes a tu
 - **Discord card:** a card slapped on a table.
 
 Picture, timing and end cards: see `build.py`. Third-party files (badges, faces) are cached in `.recordings/`, never in the repo.
+
+## Cover (the reel thumbnail)
+After the video, run `python3 docs/marketing/videos/_template-every-game/cover.py <folder>/config.json`. It writes `<folder>/cover.jpg`: a face-off (diagonal split in the two clubs' colours, both badges big, VS, the title, "N GAMES · YEAR TO YEAR", "WHO HAS WON MORE?"). It doesn't give the answer away. Set `a.cover` / `b.cover` ([r,g,b]) when a kit colour is too pale for a background (Spurs: navy). Upload it as the reel cover (Facebook: Edit cover → Upload image).
