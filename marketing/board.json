@@ -1453,9 +1453,9 @@
     "script": "docs/marketing/videos/v28-every-arsenal-spurs/script.md",
     "cover": "docs/marketing/videos/v28-every-arsenal-spurs/cover.jpg",
     "video": "docs/marketing/videos/v28-every-arsenal-spurs/knowitball-v28-every-arsenal-spurs.mp4",
-    "seconds": 47.3,
+    "seconds": 50.3,
     "links": [],
-    "log": "2026-12-06 built (Harry: it's Arsenal v Spurs, not Chelsea). Totals checked vs Wikipedia 75-48-55. Gradient background picked over pitch markings. | 2026-12-06 new sound: marimba notes, one key; Arsenal wins climb, Spurs wins fall, draws a soft middle note. Now built from _template-every-game (config.json). | 2026-12-06 Harry's notes applied: results start at the top and pass a gate at one steady speed, drum hits (snare = Arsenal win, clap = draw, kick = Spurs win), gold big wins kept, follow pop-up at 15 s, Discord pop-up at 40 s, dead end cut. 47.3 s. | 2026-12-06 one small white title line, bigger faces and badges (Harry). | 2026-12-06 big follow card swapped for a small tile that goes by 3 times with a cowbell and a popping + FOLLOW button (Harry)."
+    "log": "2026-12-06 built (Harry: it's Arsenal v Spurs, not Chelsea). Totals checked vs Wikipedia 75-48-55. Gradient background picked over pitch markings. | 2026-12-06 new sound: marimba notes, one key; Arsenal wins climb, Spurs wins fall, draws a soft middle note. Now built from _template-every-game (config.json). | 2026-12-06 Harry's notes applied: results start at the top and pass a gate at one steady speed, drum hits (snare = Arsenal win, clap = draw, kick = Spurs win), gold big wins kept, follow pop-up at 15 s, Discord pop-up at 40 s, dead end cut. 47.3 s. | 2026-12-06 one small white title line, bigger faces and badges (Harry). | 2026-12-06 big follow card swapped for a small tile that goes by 3 times with a cowbell and a popping + FOLLOW button (Harry). | 2026-12-06 Harry couldn't read results (blur): now 60 fps, sharper encode, 0.267 s per result. 50.3 s."
   },
   {
     "id": "v29-ballondor-player-race",
