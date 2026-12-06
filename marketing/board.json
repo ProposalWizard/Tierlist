@@ -1440,6 +1440,21 @@
     "video": "docs/marketing/videos/v27-every-arsenal-chelsea/knowitball-v27-every-arsenal-chelsea.mp4",
     "seconds": 56.8,
     "links": [],
-    "log": "2026-12-06 built from the v23 format: 179 league games 1907-2026 (engsoccerdata + football-data.co.uk), totals checked vs Wikipedia 72-53-54. Pool-ball clack tiles. 56.8 s."
+    "log": "2026-12-06 built from the v23 format: 179 league games 1907-2026 (engsoccerdata + football-data.co.uk), totals checked vs Wikipedia 72-53-54. Pool-ball clack tiles. 56.8 s. | 2026-12-06 made by mistake (Harry meant Spurs, see v28); kept in case it is useful later."
+  },
+  {
+    "id": "v28-every-arsenal-spurs",
+    "title": "Every Arsenal v Spurs league game ever",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-06T15:30:00Z",
+    "postOn": "2026-12-06",
+    "line": "The 'every X v Y game ever' format (v23 did 142k in the US): 178 North London derby league results since 1909, green-to-plum gradient, ends on 'game 179' and Discord.",
+    "script": "docs/marketing/videos/v28-every-arsenal-spurs/script.md",
+    "cover": "docs/marketing/videos/v28-every-arsenal-spurs/cover.jpg",
+    "video": "docs/marketing/videos/v28-every-arsenal-spurs/knowitball-v28-every-arsenal-spurs.mp4",
+    "seconds": 56.5,
+    "links": [],
+    "log": "2026-12-06 built (Harry: it's Arsenal v Spurs, not Chelsea). Totals checked vs Wikipedia 75-48-55. Gradient background picked over pitch markings."
   }
 ]
