@@ -1455,6 +1455,6 @@
     "video": "docs/marketing/videos/v28-every-arsenal-spurs/knowitball-v28-every-arsenal-spurs.mp4",
     "seconds": 56.5,
     "links": [],
-    "log": "2026-12-06 built (Harry: it's Arsenal v Spurs, not Chelsea). Totals checked vs Wikipedia 75-48-55. Gradient background picked over pitch markings."
+    "log": "2026-12-06 built (Harry: it's Arsenal v Spurs, not Chelsea). Totals checked vs Wikipedia 75-48-55. Gradient background picked over pitch markings. | 2026-12-06 new sound: marimba notes, one key; Arsenal wins climb, Spurs wins fall, draws a soft middle note. Now built from _template-every-game (config.json)."
   }
 ]

@@ -1,24 +1,30 @@
-# v28 "Every Arsenal v Spurs league game ever" (Harry 6 Dec: "it's Arsenal vs SPURS"; v27 was Chelsea by mistake)
-# was: v27 "Every Arsenal v Chelsea league game ever" (Harry 6 Dec 2026: the v23 format, Knowitball colours, slightly
-# different sounds). Built from v23's build.py. Data: data/h2h_league.csv, 179 league games 1907-2026 from
-# engsoccerdata (jalapic, to Mar 2025) + football-data.co.uk (2022/23 and later); totals checked against
-# Wikipedia's North London derby table (league): 178 games, Arsenal 75, draws 48, Spurs 55.
-#   python3 build.py  ->  knowitball-v28-every-arsenal-spurs.mp4
-import csv, os, math, subprocess, shutil
+# TEMPLATE: "Every <A> v <B> game ever" (Harry 6 Dec 2026: "make sure we are templating each video so we can just
+# swap out clubs"). One builder, one config per video. Started as v23 (142k in the US), then v27/v28.
+#
+# New video:
+#   1. python3 docs/marketing/videos/_template-every-game/fetch_h2h.py --a "Arsenal,Woolwich Arsenal" \
+#        --b "Tottenham Hotspur,Tottenham" --country england --out docs/marketing/videos/vNN-.../data/h2h.csv
+#   2. copy a config.json from an existing video (e.g. v28-every-arsenal-spurs/config.json) and change it
+#   3. python3 docs/marketing/videos/_template-every-game/build.py docs/marketing/videos/vNN-.../config.json
+#   Optional: --still 10 30 50 (stills only), LOOK=pitch|gradient|stripes.
+import csv, os, sys, math, subprocess, shutil, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-D = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(D + "/../../../..")
+T_DIR = os.path.dirname(os.path.abspath(__file__))
+_CFG_PATH = next((x for x in sys.argv[1:] if x.endswith(".json")), None)
+if _CFG_PATH is None: sys.exit("usage: build.py <video>/config.json [--still T ...]")
+CFG = json.load(open(_CFG_PATH)); D = os.path.dirname(os.path.abspath(_CFG_PATH))
+REPO = os.path.abspath(T_DIR + "/../../../..")
 FA = REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
-WK = REPO + "/.recordings/v28"; FR = WK + "/frames"
+WK = REPO + "/.recordings/" + CFG["id"]; FR = WK + "/frames"
 W, H, FPS = 1080, 1920, 30
-CREAM = (244, 236, 214); DARK = (14, 44, 28); GOLD = (236, 192, 74); RED = (214, 38, 30); SKY = (236, 240, 248)   # Arsenal red, Spurs white
+CREAM = (244, 236, 214); DARK = (14, 44, 28); GOLD = (236, 192, 74); RED = tuple(CFG["a"]["colour"]); SKY = tuple(CFG["b"]["colour"])   # team A colour, team B colour (names kept from v23)
 GREEN_A = (40, 88, 60); GREEN_B = (35, 79, 54)
 F = lambda n, s: ImageFont.truetype(FA + n, s)
 ANT = lambda s: F("Anton.ttf", s); LG = lambda s: F("LuckiestGuy.ttf", s)
 
-games = list(csv.DictReader(open(D + "/data/h2h_league.csv")))
+games = list(csv.DictReader(open(D + "/" + CFG["data"])))
 for g in games:
-    u = g["home"] == "Arsenal"; a, b = int(g["home_goals"]), int(g["away_goals"])
+    u = g["home"] == CFG["a"]["data_name"]; a, b = int(g["home_goals"]), int(g["away_goals"])
     g["us"], g["them"] = (a, b) if u else (b, a)
     g["res"] = "W" if g["us"] > g["them"] else ("D" if g["us"] == g["them"] else "L")
     g["score"] = f"{a}-{b}"; g["uhome"] = u; g["year"] = g["date"][:4]
@@ -28,7 +34,7 @@ def _big(res):
 for _d in (_big("W"), _big("L")):
     for g in games:
         if g["date"] == _d: g["tag"] = "BIGGEST WIN"
-assert len(games) == 178
+assert len(games) == CFG["games"], (len(games), CFG["games"])   # the count checked against a second source
 
 # timing: slow start, faster middle, each game lands at t_i
 T0 = 1.0; t = T0; land = []
@@ -37,7 +43,7 @@ for i in range(len(games)):
 T_END_GAMES = t + 0.6
 T_TODAY = T_END_GAMES + 2.4; T_POP = T_TODAY + 2.6; TOTAL = T_POP + 3.0
 
-LOOK = os.environ.get("LOOK", "gradient")   # picked 6 Dec: the tiles stand out more than on the pitch
+LOOK = os.environ.get("LOOK", CFG.get("look", "gradient"))   # picked 6 Dec: the tiles stand out more than on the pitch
 def bg():
     if LOOK == "pitch": return bg_pitch()
     if LOOK == "gradient": return bg_grad()
@@ -96,16 +102,22 @@ def italic(text, font, fill, shadow=DARK, sw=6, shear=0.18):
 def paste_c(im, lay, cx, y):
     im.paste(lay, (int(cx - lay.width / 2), int(y)), lay)
 
-HEAD1 = italic("EVERY ARSENAL v SPURS", ANT(84), CREAM); HEAD2 = italic("LEAGUE GAME EVER", ANT(84), GOLD)
+HEAD1 = italic(CFG["title1"], ANT(CFG.get("title_size", 84)), CREAM); HEAD2 = italic(CFG["title2"], ANT(CFG.get("title_size", 84)), GOLD)
 # sizes taken from the reference frame (540x960) doubled: boxes 340x324 at y 236, tiles 340x110, rows 122 apart
-COLS = [("ARSENAL WINS", RED, 180, "ARS"), ("DRAWS", CREAM, 540, "="), ("SPURS WINS", SKY, 900, "TOT")]
+COLS = [(CFG["a"]["short"] + " WINS", RED, 180, "A"), ("DRAWS", CREAM, 540, "="), (CFG["b"]["short"] + " WINS", SKY, 900, "B")]
 TW, TH, ROW = 340, 110, 122
 BOX_Y, BOX_H = 268, 330
 LIST_TOP = BOX_Y + BOX_H + 24          # tiles fade out under the boxes
 ENTRY_Y = 1690                         # the newest tile lands here
 
 # real badges (Harry 5 Dec, RUL-KIB-011), from club_logos -> our own Supabase storage, cached outside the repo
-BADGE_FILES = {"ARS": WK + "/badges/arsenal.png", "TOT": WK + "/badges/tottenham.png"}
+BADGE_FILES = {"A": WK + "/badges/a.png", "B": WK + "/badges/b.png"}
+def _fetch_badges():   # from our own club-logos store (RUL-KIB-011), cached outside the repo
+    os.makedirs(WK + "/badges", exist_ok=True)
+    for k, t in (("A", CFG["a"]), ("B", CFG["b"])):
+        if not os.path.exists(BADGE_FILES[k]):
+            subprocess.run(["curl", "-sf", "-o", BADGE_FILES[k], "https://cagkgfketucousksgtbk.supabase.co/storage/v1/object/public/tierlist-images/club-logos/" + t["logo"] + ".png"], check=True)
+_fetch_badges()
 _BADGES = {}
 def badge(im, cx, cy, r, code):
     key = (code, r)
@@ -113,7 +125,7 @@ def badge(im, cx, cy, r, code):
         b = Image.open(BADGE_FILES[code]).convert("RGBA"); s = int(r * 2 * 0.82)
         k = s / max(b.size); b = b.resize((max(1, int(b.width * k)), max(1, int(b.height * k))), Image.LANCZOS)
         lay = Image.new("RGBA", (2 * r + 2, 2 * r + 2), (0, 0, 0, 0)); dd = ImageDraw.Draw(lay)
-        dd.ellipse([1, 1, 2 * r, 2 * r], fill=CREAM + (255,), outline=(RED if code == "ARS" else SKY) + (255,), width=max(3, r // 9))
+        dd.ellipse([1, 1, 2 * r, 2 * r], fill=CREAM + (255,), outline=(RED if code == "A" else SKY) + (255,), width=max(3, r // 9))
         lay.paste(b, (r + 1 - b.width // 2, r + 1 - b.height // 2), b); _BADGES[key] = lay
     lay = _BADGES[key]; im.paste(lay, (int(cx - r - 1), int(cy - r - 1)), lay)
 
@@ -129,7 +141,7 @@ def tile(g):
     d.rounded_rectangle([0, 0, TW - 1, TH - 1], radius=20, fill=(16, 48, 31, 240), outline=edge + (255,), width=4)
     yr = g["year"] + ("  " + g["tag"] if g["tag"] else ""); f = ANT(24 if not g["tag"] else 20); w = d.textlength(yr, font=f)
     d.text(((TW - w) / 2, 6), yr, font=f, fill=GOLD if hl else (225, 205, 140))
-    hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED); hcode, acode = ("ARS", "TOT") if g["uhome"] else ("TOT", "ARS")
+    hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED); hcode, acode = ("A", "B") if g["uhome"] else ("B", "A")
     badge(lay, 52, 70, 30, hcode); badge(lay, TW - 52, 70, 30, acode)
     s = g["score"].replace("-", "–"); fs = ANT(64); w = d.textlength(s, font=fs)
     d.text(((TW - w) / 2, 30), s, font=fs, fill=CREAM)
@@ -179,7 +191,8 @@ def frame(T):
         num = str(n[kk]); fn = ANT(124); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 178), num, font=fn, fill=GOLD if lead == kk else CREAM)
         if lead == kk: crown(d, cx, BOX_Y - 44)
     if T >= T_END_GAMES:
-        txt = f"ARSENAL LEAD BY {sum(g['res']=='W' for g in games) - sum(g['res']=='L' for g in games)} WINS"; fp = ANT(56); w = d.textlength(txt, font=fp); cy = LIST_TOP + 20
+        _m = sum(g['res']=='W' for g in games) - sum(g['res']=='L' for g in games)
+        txt = (f"{CFG['a']['short'] if _m > 0 else CFG['b']['short']} LEAD BY {abs(_m)} WIN" + ("S" if abs(_m) != 1 else "")) if _m else "DEAD LEVEL"; fp = ANT(56); w = d.textlength(txt, font=fp); cy = LIST_TOP + 20
         d.rounded_rectangle([(W - w) / 2 - 34, cy - 8, (W + w) / 2 + 34, cy + 82], radius=44, fill=GOLD, outline=DARK, width=4)
         d.text(((W - w) / 2, cy), txt, font=fp, fill=DARK)
     if T >= T_TODAY:
@@ -187,7 +200,7 @@ def frame(T):
         card = Image.new("RGBA", (900, 520), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
         c.rounded_rectangle([0, 0, 899, 519], radius=48, fill=(14, 40, 26, 250), outline=GOLD + (255,), width=8)
         def ct(y, t, f, colr): tw = c.textlength(t, font=f); c.text(((900 - tw) / 2, y), t, font=f, fill=colr)
-        ct(40, "THE NEXT ONE", ANT(46), GOLD); ct(110, "GAME 179", ANT(170), CREAM)
+        ct(40, CFG.get("next_line", "THE NEXT ONE"), ANT(46), GOLD); ct(110, f"GAME {len(games) + 1}", ANT(170), CREAM)
         ct(330, "WHICH COLUMN GETS IT?", ANT(60), CREAM); ct(420, "COMMENT YOUR SCORE", ANT(46), (190, 205, 190))
         sc = 1.25 - 0.25 * u
         card = card.resize((int(900 * sc), int(520 * sc)), Image.LANCZOS)
@@ -225,7 +238,7 @@ def main():
         for T in map(float, sys.argv[sys.argv.index("--still") + 1:]): frame(T).save(f"{WK}/still_{T:05.1f}.jpg", quality=90)
         return
     with Pool(6) as p: p.map(save, range(n), chunksize=30)
-    out = D + "/knowitball-v28-every-arsenal-spurs.mp4"
+    out = D + f"/knowitball-{CFG['id']}.mp4"
     wav = WK + "/sfx_mix.wav"; mix_sfx(wav)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-i", wav,
                     "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
@@ -234,34 +247,66 @@ def main():
     print(out, "games end", round(T_END_GAMES, 1), "today card", round(T_TODAY, 1), "pop", round(T_POP, 1))
 
 SFX_LOG = []
+def marimba(freq, dur=0.9, bright=1.0, sr=44100):
+    """A struck wooden bar (marimba), made in numpy: the bar's own overtones (x1, x3.93, x9.2) with their real
+    decay times, a 2 ms mallet click. A real instrument, so it keeps to RUL-KIB-010 (no whooshes or risers)."""
+    import numpy as np
+    t = np.arange(int(dur * sr)) / sr
+    x = (np.sin(2 * np.pi * freq * t) * np.exp(-t / 0.42)
+         + 0.32 * bright * np.sin(2 * np.pi * freq * 3.93 * t) * np.exp(-t / 0.09)
+         + 0.08 * bright * np.sin(2 * np.pi * freq * 9.2 * t) * np.exp(-t / 0.03))
+    click = np.random.default_rng(int(freq)).standard_normal(int(0.002 * sr)) * 0.15 * bright
+    x[:len(click)] += click * np.linspace(1, 0, len(click))
+    x *= np.minimum(1, t / 0.0015)
+    return (x / np.abs(x).max()).astype(np.float32)
+
+SFX_LOG = []
 def mix_sfx(path):
-    """No music (Harry 5 Dec: "don't need background music but addictive sound effects as it's coming").
-    Every sound belongs to something landing on screen (RUL-KIB-010):
-      a result tile lands  -> a domino clacked onto a table, pitched by column (United low, draws middle,
-                              Coventry high) and rising a little through the video so it builds
-      a gold tile lands, the gold pill, the GAME 85 card -> a rubber stamp
-      the Discord card     -> a playing card slapped onto a table"""
+    """Harry 6 Dec: "the sounds aren't addictive enough, needs to be nice to listen to, each result should have a
+    slightly different tone (win, draw, loss)". Every result is a marimba note in one key (G major pentatonic), so
+    any run of results is a tune, never a clash:
+      team A win -> bright high notes that climb with each win in a row (a streak sounds like it is building)
+      draw       -> one soft middle note, the same every time (a shrug)
+      team B win -> darker low notes that step DOWN with each win in a row
+      gold tile  -> a quick three-note chord + the stamp;  lead pill -> the full chord + stamp
+      next-game card -> stamp;  Discord card -> a card slapped on a table
+    A light room echo (three short delays) glues the notes together."""
     import numpy as np, wave
     def load(n, start=0.0):
-        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{D}/sfx/{n}.mp3", "-ss", str(start), "-ac", "1", "-ar", "44100", "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f"{T_DIR}/sfx/{n}.mp3", "-ss", str(start), "-ac", "1", "-ar", "44100", "-f", "s16le", "-"], capture_output=True, check=True).stdout
         return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
-    clack, stamp, card = load("clack", 0.0), load("stamp", 0.025), load("card", 0.17)
-    sr = 44100; out = np.zeros(int(TOTAL * sr) + sr, np.float32)
+    stamp, card = load("stamp", 0.025), load("card", 0.17)
+    sr = 44100; out = np.zeros(int(TOTAL * sr) + 2 * sr, np.float32)
     def put(x, t, g):
         i = int(t * sr); out[i:i + len(x)] += x[:len(out) - i] * g
-    def pitch(x, f):
-        idx = np.arange(0, len(x) - 1, f); return np.interp(idx, np.arange(len(x)), x).astype(np.float32)
+    hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
+    UP = [79, 81, 83, 86, 88, 91]        # G5 A5 B5 D6 E6 G6: team A, climbing
+    DOWN = [64, 62, 59, 57, 55, 52]      # E4 D4 B3 A3 G3 E3: team B, falling
+    DRAW = 74                            # D5
+    notes = {}
+    def note(m, bright):
+        if (m, bright) not in notes: notes[(m, bright)] = marimba(hz(m), bright=bright)
+        return notes[(m, bright)]
+    streak, last = 0, None
     for i, (g, tl) in enumerate(zip(games, land)):
+        r = g["res"]; streak = streak + 1 if r == last else 0; last = r
         hl = g["tag"] == "BIGGEST WIN"
-        if hl: put(stamp, tl, 0.9); SFX_LOG.append((tl, "stamp", g["date"] + " gold tile"))
-        else:
-            f = {"W": 0.86, "D": 1.0, "L": 1.16}[g["res"]] * (1 + 0.18 * i / len(games))
-            put(pitch(clack, f), tl, 0.42); SFX_LOG.append((tl, "clack", g["date"] + " " + g["res"]))
-    for t, x, n in ((T_END_GAMES, stamp, "lead pill"), (T_TODAY, stamp, "GAME 180 card"), (T_POP, card, "Discord card")):
-        put(x, t, 0.95); SFX_LOG.append((t, n, n))
+        if r == "W": m, b, gain = UP[min(streak, len(UP) - 1)], 1.0, 0.55
+        elif r == "L": m, b, gain = DOWN[min(streak, len(DOWN) - 1)], 0.7, 0.62
+        else: m, b, gain = DRAW, 0.45, 0.42
+        put(note(m, b), tl, gain); SFX_LOG.append((tl, "note", g["date"] + " " + r))
+        if hl:
+            base = 79 if r == "W" else 55
+            for k, step in enumerate((0, 4, 7)): put(note(base + step, 1.0), tl + 0.06 * k, 0.4)
+            put(stamp, tl, 0.6)
+    for k, m in enumerate((67, 71, 74, 79, 83)): put(note(m, 1.0), T_END_GAMES + 0.07 * k, 0.45)
+    put(stamp, T_END_GAMES, 0.7); put(stamp, T_TODAY, 0.8); put(card, T_POP, 0.9)
+    dry = out.copy()
+    for dly, g in ((0.037, 0.22), (0.053, 0.16), (0.089, 0.12), (0.141, 0.08)):
+        k = int(dly * sr); out[k:] += dry[:-k] * g
     out = out[:int(TOTAL * sr)]; out /= max(1e-6, np.abs(out).max()) / 0.89
     w = wave.open(path + ".raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "volume=14dB,alimiter=limit=0.89:attack=0.5:release=40:level=false", "-ar", "44100", "-ac", "2", path], check=True)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "loudnorm=I=-15:TP=-1.5", "-ar", "44100", "-ac", "2", path], check=True)
 
 def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=90)
 
