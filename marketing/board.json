@@ -1426,5 +1426,20 @@
     "seconds": 40.75,
     "links": [],
     "log": "2026-12-05 Harry: copy Knockout Archive's 'last to stay' format in our look, with addictive sound effects and no music. Built with real physics (seed picked for length only). | 2026-12-05 Harry: just heads, no name or circle, faces too small. Heads only (cut under the chin), 151 px tall, ring radius 450. Physics changed, fair seed rule rerun: seed 4, winner Gyökeres, 39.2 s. | 2026-12-05 Third pass: glass ring (pitch blurred outside), exit burst + shake + net flash + thump/ooh sounds, bigger red OUT pill with the head, Dalot added as the ragebait 21st. Fair seed rule: seed 1, 34.5 s, winner Dalot (not chosen). 41.4 s. | 2026-12-05 Fourth pass: still start cut (moves at 0.15 s), camera push + exit punches + number bounce + tilting heads, crowd bed/whistle/ooh-aah/heartbeat/roar/cannon, new winner scene (dim, gold rays, confetti, name slam). Same run, Dalot still wins. 40.5 s. | 2026-12-05 Fifth pass (Harry: no AI-isms, graphic designer / cinematic): rays, confetti, bursts, shake and bounces removed; film grain + vignette, rolling counter, broadcast OUT lower third, film-title winner reveal (letterbox, defocus, dolly, tracked type, gold hairline, bass drum). Same run, Dalot. 40.5 s. | 2026-12-05 Sixth pass: winner reveal ~40% quicker, Discord ending rebuilt as a motion-graphics build (panel wipe, masked type, drawn bar), Reels-safe. 38.8 s. | 2026-12-05 End card words: DISCUSS ALL THINGS FOOTBALL / IF YOU KNOW BALL. (Harry). | 2026-12-05 Players are the whole cut-out portrait now (no chin cut, no fade), same face size. Same run, Dalot. | 2026-12-05 Cannon boom on each elimination (crowd dips under it), pile no longer overlaps (smaller pile size, drawn top to bottom). Same run, Dalot. | 2026-12-05 Heads + necks only, whole chin, clean round edge, no shoulders. Same run, Dalot. | 2026-12-05 47.9 s: goal narrows 46°->30° as players go, post pings + lit posts on near misses, gold loading bar with %, fair seed rerun: seed 1, winner Kvaratskhelia (no longer Dalot). | 2026-12-05 Loading-bar PACING (bar removed): goal narrows by count and widens while nobody goes out, snaps back on each exit; gaps 0.4 s rising to ~4 s, none over 4.7 s. Seed 3 (first meeting 45-50 s + max wait 6 s), winner Haaland, 47.3 s. | 2026-12-05 twelfth pass: faces recast on the same run (seed 3): Yamal wins, Mbappé 2nd, Palmer 3rd, Dalot 4th, Vinícius Jr 5th. 47.3 s. Caption must not imply a random winner. | 2026-12-05 thirteenth pass: real recorded cannon (Epidemic Sound) replaces the AI boom. Music GTA IV (Slowed) to be added in-app at ~20-25%. | 2026-12-05 fourteenth pass: Yamal's face is now his FC 27 card photo. | 2026-12-05 fifteenth pass: longer cannon echo; GTA IV (Slowed) baked into a music copy (kept out of the repo), ~9.5 dB under the sounds."
+  },
+  {
+    "id": "v27-every-arsenal-chelsea",
+    "title": "Every Arsenal v Chelsea league game ever",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-05T14:05:00Z",
+    "postOn": "2026-12-05",
+    "line": "Knockout Archive's 'every X vs Y game ever' format in our look: 84 results since 1912 land in three columns, ends on 'Today, game 85' and the Discord pop-up.",
+    "script": "docs/marketing/videos/v27-every-arsenal-chelsea/script.md",
+    "cover": "docs/marketing/videos/v27-every-arsenal-chelsea/cover.jpg",
+    "video": "docs/marketing/videos/v27-every-arsenal-chelsea/knowitball-v27-every-arsenal-chelsea.mp4",
+    "seconds": 59.0,
+    "links": [],
+    "log": "2026-12-06 built from the v23 format: 179 league games 1907-2026 (engsoccerdata + football-data.co.uk), totals checked vs Wikipedia 72-53-54. Pool-ball clack tiles. 56.8 s."
   }
 ]
