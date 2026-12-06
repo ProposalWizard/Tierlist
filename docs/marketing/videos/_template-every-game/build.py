@@ -157,11 +157,11 @@ def tile(g):
     edge = GOLD if hl else {"W": RED, "D": CREAM, "L": SKY}[g["res"]]
     d.rounded_rectangle([0, 0, TW - 1, TH - 1], radius=20, fill=(16, 48, 31, 240), outline=edge + (255,), width=4)
     yr = g["year"] + ("  " + g["tag"] if g["tag"] else ""); f = ANT(24 if not g["tag"] else 20); w = d.textlength(yr, font=f)
-    d.text(((TW - w) / 2, 6), yr, font=f, fill=GOLD if hl else (225, 205, 140))
+    d.text(((TW - w) / 2, 6), yr, font=f, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
     hc, ac = (RED, SKY) if g["uhome"] else (SKY, RED); hcode, acode = ("A", "B") if g["uhome"] else ("B", "A")
     badge(lay, 50, 70, 38, hcode); badge(lay, TW - 50, 70, 38, acode)
     s = g["score"].replace("-", "–"); fs = ANT(64); w = d.textlength(s, font=fs)
-    d.text(((TW - w) / 2, 30), s, font=fs, fill=CREAM)
+    d.text(((TW - w) / 2, 30), s, font=fs, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     return lay
 TILES = None
 
@@ -207,16 +207,16 @@ def frame(T):
         if code == "=":
             for yy in (BOX_Y + 80, BOX_Y + 120): d.rounded_rectangle([cx - 46, yy, cx + 46, yy + 20], radius=6, fill=CREAM)
         else: badge(im, cx, BOX_Y + 104, 84, code)
-        fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 196), lab, font=fl, fill=(215, 225, 215))
+        fl = ANT(30); w = d.textlength(lab, font=fl); d.text((cx - w / 2, BOX_Y + 196), lab, font=fl, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
         last_hit = max([tl for g, tl in zip(games, land) if g["res"] == kk and tl <= T], default=-9)
         bump = 1.0 + 0.16 * max(0.0, 1 - (T - last_hit) / 0.18)          # the number kicks as a result lands
-        num = str(n[kk]); fn = ANT(int(124 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 222 - (bump - 1) * 60), num, font=fn, fill=GOLD if lead == kk else CREAM)
+        num = str(n[kk]); fn = ANT(int(124 * bump)); w = d.textlength(num, font=fn); d.text((cx - w / 2, BOX_Y + 222 - (bump - 1) * 60), num, font=fn, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
         if lead == kk: crown(d, cx, BOX_Y - 44)
     if T >= T_END_GAMES:
         _m = sum(g['res']=='W' for g in games) - sum(g['res']=='L' for g in games)
         txt = (f"{CFG['a']['short'] if _m > 0 else CFG['b']['short']} LEAD BY {abs(_m)} WIN" + ("S" if abs(_m) != 1 else "")) if _m else "DEAD LEVEL"; fp = ANT(56); w = d.textlength(txt, font=fp); cy = LIST_TOP + 20
-        d.rounded_rectangle([(W - w) / 2 - 34, cy - 8, (W + w) / 2 + 34, cy + 82], radius=44, fill=GOLD, outline=DARK, width=4)
-        d.text(((W - w) / 2, cy), txt, font=fp, fill=DARK)
+        d.rounded_rectangle([(W - w) / 2 - 34, cy - 8, (W + w) / 2 + 34, cy + 82], radius=44, fill=(16, 48, 31), outline=GOLD, width=5)
+        d.text(((W - w) / 2, cy), txt, font=fp, fill=(255, 255, 255), stroke_width=4, stroke_fill=DARK)
     for tl, cx in FOLLOW_SLOTS: kit.paste_at(im, FBUTTON, kit.button_scale(T, tl), cx, GATE - 20)
     kit.paste_popup(im, DISCORD, kit.popup_scale(T, T_DISCORD, kit.POP_HOLD + 0.4), 1180)
     return im
@@ -284,7 +284,7 @@ def mix_sfx(path):
     w = wave.open(path + ".raw.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((out * 32767).astype(np.int16).tobytes()); w.close()
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path + ".raw.wav", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "44100", "-ac", "2", path], check=True)
 
-def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=96)
+def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=97)
 
 if __name__ == "__main__":
     main()

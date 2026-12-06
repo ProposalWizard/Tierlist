@@ -115,9 +115,11 @@ def follow_times(total, discord):
 
 def follow_tile(lg_path, w0=340, h0=110):
     tile = Image.new("RGBA", (w0, h0), (0, 0, 0, 0)); d = ImageDraw.Draw(tile)
-    d.rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=20, fill=(236, 192, 74, 245), outline=(14, 44, 28, 255), width=4)
-    for y, t, s in ((14, "LIKE OUR CONTENT?", 30), (58, "FOLLOW FOR MORE :)", 30)):
-        f = _font(lg_path, s); tw = d.textlength(t, font=f); d.text(((w0 - tw) / 2, y), t, font=f, fill=(14, 44, 28))
+    # Harry 6 Dec: not yellow; a dark tile like the results, bright white text with a clear outline
+    d.rounded_rectangle([0, 0, w0 - 1, h0 - 1], radius=20, fill=(16, 48, 31, 245), outline=(255, 59, 92, 255), width=4)
+    for y, t, s in ((12, "LIKE OUR CONTENT?", 32), (58, "FOLLOW FOR MORE :)", 32)):
+        f = _font(lg_path, s); tw = d.textlength(t, font=f)
+        d.text(((w0 - tw) / 2, y), t, font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=(8, 20, 14))
     return tile
 
 def follow_button(lg_path):

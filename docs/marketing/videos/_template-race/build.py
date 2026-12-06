@@ -16,8 +16,9 @@ CFG = json.load(open(_CFG_PATH)); D = os.path.dirname(os.path.abspath(_CFG_PATH)
 REPO = os.path.abspath(T_DIR + "/../../../..")
 FA = REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
 WK = REPO + "/.recordings/" + CFG["id"]; FR = WK + "/frames"
-W, H, FPS = 1080, 1920, 30
+W, H = 1080, 1920   # FPS is set from the config below (60: Harry 6 Dec, "make it crisp")
 CREAM = (244, 236, 214); DARK = (14, 44, 28); GOLD = (236, 192, 74)
+FPS = CFG.get("fps", 60)
 GREEN_A = (40, 88, 60); GREEN_B = (35, 79, 54)
 F = lambda n, s: ImageFont.truetype(FA + n, s)
 ANT = lambda s: F("Anton.ttf", s); LG = lambda s: F("LuckiestGuy.ttf", s)
@@ -128,7 +129,7 @@ def face_disc(key):
     m = Image.composite(src.getchannel("A"), Image.new("L", m.size, 0), m) if src.mode == "RGBA" else m
     lay.paste(src, (6, 6), m)
     fc = ANT(30); code = CODE[key]; w = d.textlength(code, font=fc)       # nation code on a little tab
-    d.rounded_rectangle([(S - w) / 2 - 9, S - 38, (S + w) / 2 + 9, S - 2], radius=9, fill=c1); d.text(((S - w) / 2, S - 40), code, font=fc, fill=tx)
+    d.rounded_rectangle([(S - w) / 2 - 9, S - 38, (S + w) / 2 + 9, S - 2], radius=9, fill=c1); d.text(((S - w) / 2, S - 40), code, font=fc, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
     return lay
 def disc(club):
     if club in _DISC: return _DISC[club]
@@ -145,7 +146,7 @@ def disc(club):
         _DISC[club] = lay; return lay
     d.ellipse([2, 2, S - 3, S - 3], fill=c2); d.ellipse([10, 10, S - 11, S - 11], fill=c1)
     f = ANT(int(S * 0.33)); code = CODE[club]; w = d.textlength(code, font=f)
-    d.text(((S - w) / 2, S / 2 - S * 0.27), code, font=f, fill=tx)
+    d.text(((S - w) / 2, S / 2 - S * 0.27), code, font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     _DISC[club] = lay; return lay
 
 def bar(club, length, lead):
@@ -159,7 +160,7 @@ def bar(club, length, lead):
     if lead: d.rounded_rectangle([1, 1, L + 10, BH + 10], radius=22, outline=GOLD, width=6)
     name = NAME.get(club, club.upper()); f = ANT(46)
     if d.textlength(name, font=f) + 40 < L:
-        d.text((30, 6 + BH / 2 - 34), name, font=f, fill=tx)
+        d.text((30, 6 + BH / 2 - 34), name, font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     return lay, name
 
 def frame(T):
@@ -175,11 +176,11 @@ def frame(T):
     # year
     yr = str(YEARS[max(k, 0)]); w = d.textlength(yr, font=YEAR_F)
     if k >= 0:
-        d.text(((W - w) / 2, 150), yr, font=YEAR_F, fill=GOLD, stroke_width=6, stroke_fill=DARK)
+        d.text(((W - w) / 2, 150), yr, font=YEAR_F, fill=(255, 255, 255), stroke_width=6, stroke_fill=DARK)
         if YEARS[k] in GAPS:
-            t2 = GAPS[YEARS[k]]; f2 = ANT(34); w2 = d.textlength(t2, font=f2); d.text(((W - w2) / 2, 300), t2, font=f2, fill=GOLD)
+            t2 = GAPS[YEARS[k]]; f2 = ANT(34); w2 = d.textlength(t2, font=f2); d.text(((W - w2) / 2, 300), t2, font=f2, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
     else:
-        t2 = f"{YEARS[0]} → {YEARS[-1]}"; w2 = d.textlength(t2, font=YEAR_F); d.text(((W - w2) / 2, 150), t2, font=YEAR_F, fill=GOLD, stroke_width=6, stroke_fill=DARK)
+        t2 = f"{YEARS[0]} → {YEARS[-1]}"; w2 = d.textlength(t2, font=YEAR_F); d.text(((W - w2) / 2, 150), t2, font=YEAR_F, fill=(255, 255, 255), stroke_width=6, stroke_fill=DARK)
     # values + ranks (tweened)
     clubs = set(s_now["order"][:TOPN + 1]) | set(s_prev["order"][:TOPN + 1])
     val = {c: s_prev["cnt"].get(c, 0) + (s_now["cnt"].get(c, 0) - s_prev["cnt"].get(c, 0)) * ua for c in clubs}
@@ -198,17 +199,17 @@ def frame(T):
         dl = disc(c); lay.paste(dl, (40, OY), dl)
         if c == leader and val[c] > 0: crown(ld, 40 + DS / 2, OY - 30, 1.0)
         b, name = bar(c, max(L, 14), c == leader and val[c] > 0); lay.paste(b, (BX, BY), b)
-        num = str(int(round(val[c]))); fn = ANT(64); ld.text((BX + b.width + 14, BY + 12), num, font=fn, fill=CREAM, stroke_width=3, stroke_fill=DARK)
+        num = str(int(round(val[c]))); fn = ANT(64); ld.text((BX + b.width + 14, BY + 12), num, font=fn, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
         if ld.textlength(name, font=ANT(46)) + 40 >= L:   # short bar: the name sits after the number
-            ld.text((BX + b.width + 30 + ld.textlength(num, font=fn), BY + 26), name, font=ANT(40), fill=CREAM, stroke_width=3, stroke_fill=DARK)
+            ld.text((BX + b.width + 30 + ld.textlength(num, font=fn), BY + 26), name, font=ANT(40), fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
         lt = s_now["last"].get(c) or s_prev["last"].get(c)
-        if lt: ld.text((BX + 6, BY + 128), CFG.get("last_word", "LAST: ") + lt, font=ANT(30), fill=(200, 212, 200))
+        if lt: ld.text((BX + 6, BY + 128), CFG.get("last_word", "LAST: ") + lt, font=ANT(30), fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
         if alpha < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * alpha)))
         im.paste(lay, (0, int(y) - OY), lay)
     # awards so far
     if k >= 0:
         n = sum(len(AWARD.get(yy, [])) for yy in YEARS[:k + 1]); t3 = CFG["counter"].format(n=n); f3 = ANT(40); w3 = d.textlength(t3, font=f3)
-        d.text(((W - w3) / 2, 1790), t3, font=f3, fill=(205, 215, 205))
+        d.text(((W - w3) / 2, 1790), t3, font=f3, fill=(255, 255, 255), stroke_width=2, stroke_fill=DARK)
     if T >= T_FINAL: final_card(im, ease((T - T_FINAL) / 0.45))
     for tf in T_FOLLOW:                      # rides right to left through the empty strip above the counter
         u = T - tf
@@ -220,7 +221,7 @@ def frame(T):
 def final_card(im, u):
     card = Image.new("RGBA", (900, 640), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
     c.rounded_rectangle([0, 0, 899, 639], radius=48, fill=(14, 40, 26, 250), outline=GOLD + (255,), width=8)
-    def ct(y, t, f, col): tw = c.textlength(t, font=f); c.text(((900 - tw) / 2, y), t, font=f, fill=col)
+    def ct(y, t, f, col): tw = c.textlength(t, font=f); c.text(((900 - tw) / 2, y), t, font=f, fill=(255, 255, 255), stroke_width=3, stroke_fill=DARK)
     ct(40, CFG.get("final_head", "ALL TIME TOP 3"), ANT(44), GOLD)
     for i, (who, n) in enumerate(TOP[:3]):
         ct(110 + i * 118, f"{i + 1}. {NAME[who]} {n}", ANT(92 if i == 0 else 76), CREAM if i else GOLD)
@@ -294,7 +295,7 @@ def mix(path):
     import wave
     w = wave.open(path, "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mixb * 32767).astype(np.int16).tobytes()); w.close()
 
-def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=90)
+def save(i): frame(i / FPS).save(f"{FR}/f{i:05d}.jpg", quality=97)
 
 def main():
     os.makedirs(WK, exist_ok=True)
@@ -313,7 +314,7 @@ def main():
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-i", WK + "/sfx.wav",
                     # sparse clicks: loudnorm under-shoots, so mono to both sides, a fixed gain and a peak limit (about -18 LUFS, peak -1.3 dB)
                     "-af", "pan=stereo|c0=c0|c1=c0,loudnorm=I=-15:TP=-1.5",
-                    "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
+                    "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-tune", "animation", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-t", str(TOTAL), "-movflags", "+faststart", out], check=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(round(T_YEARS_END * 0.7, 1)), "-i", out, "-frames:v", "1", D + "/cover.jpg"], check=True)
     print(out, "years end", round(T_YEARS_END, 1), "final", round(T_FINAL, 1), "follow", T_FOLLOW, "discord", round(T_DISCORD, 1), "total", round(TOTAL, 1))
