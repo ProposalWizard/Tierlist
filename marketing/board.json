@@ -1432,13 +1432,13 @@
     "title": "Every Arsenal v Chelsea league game ever",
     "stage": "check",
     "owner": "Claude",
-    "updated": "2026-12-05T14:05:00Z",
-    "postOn": "2026-12-05",
-    "line": "Knockout Archive's 'every X vs Y game ever' format in our look: 84 results since 1912 land in three columns, ends on 'Today, game 85' and the Discord pop-up.",
+    "updated": "2026-12-06T14:30:00Z",
+    "postOn": "2026-12-06",
+    "line": "The 'every X v Y game ever' format in our look: 179 Arsenal v Chelsea league results since 1907 land in three columns, ends on 'game 180' and the Discord pop-up.",
     "script": "docs/marketing/videos/v27-every-arsenal-chelsea/script.md",
     "cover": "docs/marketing/videos/v27-every-arsenal-chelsea/cover.jpg",
     "video": "docs/marketing/videos/v27-every-arsenal-chelsea/knowitball-v27-every-arsenal-chelsea.mp4",
-    "seconds": 59.0,
+    "seconds": 56.8,
     "links": [],
     "log": "2026-12-06 built from the v23 format: 179 league games 1907-2026 (engsoccerdata + football-data.co.uk), totals checked vs Wikipedia 72-53-54. Pool-ball clack tiles. 56.8 s."
   }
