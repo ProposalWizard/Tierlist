@@ -1,0 +1,94 @@
+{
+ "atm": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/atm.png",
+ "bet": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/betis.png",
+ "goals": [
+  {
+   "min": 6,
+   "label": "6'",
+   "name": "M. Pubill",
+   "team": "A",
+   "cap": "ATLÉTICO FIRST BLOOD",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal2.webp"
+  },
+  {
+   "min": 31,
+   "label": "31'",
+   "name": "G. Simeone",
+   "team": "A",
+   "cap": "ATLÉTICO ARE 2–0 UP",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal1.webp"
+  },
+  {
+   "min": 39,
+   "label": "39'",
+   "name": "Isco",
+   "team": "B",
+   "cap": "BETIS HIT BACK",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal3.png"
+  },
+  {
+   "min": 46,
+   "label": "46'",
+   "name": "A. Ezzalzouli",
+   "team": "B",
+   "cap": "LEVEL AT 2–2",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal4.webp"
+  },
+  {
+   "min": 51,
+   "label": "51'",
+   "name": "J. Hernández",
+   "team": "B",
+   "cap": "BETIS TURN IT AROUND",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal5.webp"
+  },
+  {
+   "min": 55,
+   "label": "55'",
+   "name": "N. Deossa",
+   "team": "B",
+   "cap": "BETIS 4–2 UP",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal6.webp"
+  },
+  {
+   "min": 64,
+   "label": "64'",
+   "name": "A. Baena",
+   "team": "A",
+   "cap": "ATLÉTICO FIGHT BACK",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal7.webp"
+  },
+  {
+   "min": 67,
+   "label": "67'",
+   "name": "J. David",
+   "team": "A",
+   "cap": "4–4. ALL SQUARE",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal8.webp"
+  },
+  {
+   "min": 81,
+   "label": "81'",
+   "name": "A. Grimaldo (P)",
+   "team": "A",
+   "cap": "ATLÉTICO 5–4 UP",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal9.webp"
+  },
+  {
+   "min": 86,
+   "label": "86'",
+   "name": "T. Parrott",
+   "team": "B",
+   "cap": "5–5. WHAT A GAME",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal10.webp"
+  },
+  {
+   "min": 99,
+   "label": "90+9'",
+   "name": "A. Ezzalzouli",
+   "team": "B",
+   "cap": "BETIS WIN IT",
+   "img": "/home/user/Tierlist/docs/marketing/videos/c21-betis-atletico-assets/goal11.webp"
+  }
+ ]
+}
