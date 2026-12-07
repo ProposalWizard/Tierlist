@@ -40,9 +40,9 @@ function bg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#25187
  g.rotate(-.35);for(let i=0;i<16;i++){const x=((hash(i*3.3)*2400+NOW*(260+160*hash(i)))%2800)-700,y=hash(i*7.1)*2600-700,len=300+500*hash(i*5.5);g.fillStyle="rgba(255,255,255,"+(.035+.05*hash(i*9))+")";g.fillRect(x,y,len,5+10*hash(i*2.2))}g.restore()}
 // a row (number bar + badge tile as one shape). The tile centre is put at (cx,cy) and scaled by sc.
 function tileCx(n){const bw=barW(n);return X0+bw-(bw>0?26:0)+TW/2}
-function row(code,n,txt,cx,cy,sc,o={}){const k=D.clubs[code],bw=barW(n),tx=X0+bw-(bw>0?26:0),tcx=tx+TW/2,pulse=o.pulse||0,flash=Math.min(.42,pulse*.42);
+function row(code,n,txt,cx,cy,sc,o={}){const k=D.clubs[code],bw=barW(n)*(o.bs??1),tx=X0+bw-(bw>0?26:0),tcx=tx+TW/2,pulse=o.pulse||0,flash=Math.min(.42,pulse*.42);
  g.save();g.globalAlpha=o.al??1;g.translate(cx,cy);g.scale(sc*(1+.05*pulse),sc*(1-.08*pulse));g.translate(-tcx,-RH/2);
- if(bw>0){rr(X0,0,tx-X0+60,RH,30);g.fillStyle=k.color;g.fill();t(txt,X0+bw-44,RH/2+5,118*(1+.14*pulse),"#fff",{a:"right",w:800,maxW:bw-60});if(flash>0){g.save();g.globalAlpha=flash;g.fillStyle="#fff";rr(X0,0,tx-X0+60,RH,30);g.fill();g.restore()}}
+ if(bw>1){rr(X0,0,tx-X0+60,RH,30);g.fillStyle=k.color;g.fill();if(bw>150)t(txt,X0+bw-44,RH/2+5,118*(1+.14*pulse),"#fff",{a:"right",w:800,maxW:bw-60});if(flash>0){g.save();g.globalAlpha=flash;g.fillStyle="#fff";rr(X0,0,tx-X0+60,RH,30);g.fill();g.restore()}}
  g.save();rr(tx,0,TW,RH,30);g.fillStyle=k.color;g.fill();g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[code];if(im){const s=Math.min((TW-30)/im.width,(RH-24)/im.height);g.drawImage(im,tx+TW/2-im.width*s/2,RH/2-im.height*s/2,im.width*s,im.height*s)}
  if(flash>0){g.globalAlpha=flash;g.fillStyle="#fff";rr(tx,0,TW,RH,30);g.fill()}g.restore();
  if(o.name){t(k.name,tx+TW+22,RH/2,o.nameSize||48,"#fff",{w:900,shadow:16,al:o.nameAl??1,maxW:560})}
@@ -69,8 +69,8 @@ window.draw=tt=>{NOW=tt;bg();const n=D.seasons.length,fin=tt>=STARTS[n];
  const nOf=code=>{let b=tot0[code]||0;return b+(live&&code==w?eatP:0)},tOf=code=>(tot0[code]||0)+(live&&code==w&&ate?1:0);
  // season banner
  if(live||fin){const bu=live?u:9,pop=1+.18*Math.pow(Math.max(0,1-bu/.3),2),al=live?ez(bu/.15)*(1-cl((bu-(STARTS[s+1]-STARTS[s]-.12))/.12)*0):1;
-  if(live){g.save();g.translate(300,215);g.scale(pop,pop);t(D.seasons[s].y,0,0,128,"#fff",{a:"center",w:900,shadow:28,al,ls:2});g.restore();
-   t(D.clubs[w].name,300,318,50,"#ffd65a",{a:"center",w:900,shadow:18,al:ez((bu-.12)/.2),maxW:560});
+  if(live){g.save();g.translate(340,215);g.scale(pop,pop);t(D.seasons[s].y,0,0,118,"#fff",{a:"center",w:900,shadow:28,al,ls:2});g.restore();
+   t(D.clubs[w].name,340,318,50,"#ffd65a",{a:"center",w:900,shadow:18,al:ez((bu-.12)/.2),maxW:560});
    // the trophy pops up on the right and then flies to whoever wins it
    const ps=ez((bu-.05)/.2);if(TI&&bu<.24){const asp=TI.height/TI.width,sz=190*ps;g.save();g.globalAlpha=ps;g.drawImage(TI,880-sz/2,235-sz*asp/2,sz,sz*asp);g.restore()}}}
  // target of the trophy (where the winner is, as it is at the moment it lands)
@@ -89,21 +89,21 @@ window.draw=tt=>{NOW=tt;bg();const n=D.seasons.length,fin=tt>=STARTS[n];
     const y5=slotY(5)+0,tn=tileCx(num);let cx,cy,sc=1,al=1;
     if(MODE=="guest"){const ap=ez(u/.3);const m2=eio((u-RT)/.55);cy=lerp(y5+RH/2+40*(1-ap),slotY(b)+RH/2,m2);cx=tn;al=ap;target={x:tn,y:y5+RH/2}}
     else{const p0=chipPos(newTray.length?0:0),idx=prevTray.indexOf(code),cp=chipPos(Math.max(0,idx)),m2=eio((u-RT)/.55);const s0=TR().chip/RH;sc=lerp(s0,1,m2);cx=lerp(cp.x,tn,m2);cy=lerp(cp.y,slotY(b)+RH/2,m2);al=u<RT?0:1;target={x:cp.x,y:cp.y}}
-    row(code,num,txt,cx,cy,sc,{pulse,al,arrow:u>RT+.1?1:0,arrowAl:cl((STARTS[s+1]-tt)/.15)})}}
+    row(code,num,txt,cx,cy,sc,{bs:MODE=="guest"?1:eio((u-RT-.15)/.4),pulse,al,arrow:u>RT+.1?1:0,arrowAl:cl((STARTS[s+1]-tt)/.15)})}}
   else if(a>=0&&b<0){ // pushed out of the top 5, down into the tray
    const idx=newTray.indexOf(code),cp=chipPos(Math.max(0,idx)),m2=eio((u-RT)/.55),sc=lerp(1,TR().chip/RH,m2),cx0=tileCx(num),cx=lerp(cx0,cp.x,m2),cy=lerp(slotY(a)+RH/2,cp.y,m2);
-   row(code,num,txt,cx,cy,sc,{al:1-cl((m2-.85)/.15),arrow:-1,arrowAl:cl((STARTS[s+1]-tt)/.15)*Math.min(1,m2*4)})}});
+   row(code,num,txt,cx,cy,sc,{bs:1-eio(m2/.45),al:1-cl((m2-.85)/.15),arrow:-1,arrowAl:cl((STARTS[s+1]-tt)/.15)*Math.min(1,m2*4)})}});
  // guest row (guest mode only): a winner that is not in the top 5 gets a sixth row, then goes back to the tray
  if(live&&ev.kind=="guest"&&MODE=="guest"){const ap=ez(u/.3),num=nOf(w),idx=newTray.indexOf(w),cp=chipPos(Math.max(0,idx)),RB=RT+.05,m2=eio((u-RB)/.45),sc=lerp(1,TR().chip/RH,m2),y=slotY(5)+RH/2+40*(1-ap),cx0=tileCx(num);
-  const cx=lerp(cx0,cp.x,m2),cy=lerp(y,cp.y,m2);row(w,num,String(tOf(w)),cx,cy,sc,{pulse,al:ap*(1-cl((m2-.9)/.1))});target={x:cx0,y:slotY(5)+RH/2}}
+  const cx=lerp(cx0,cp.x,m2),cy=lerp(y,cp.y,m2);row(w,num,String(tOf(w)),cx,cy,sc,{bs:1-eio(m2/.45),pulse,al:ap*(1-cl((m2-.9)/.1))});target={x:cx0,y:slotY(5)+RH/2}}
  // ---------- tray
- const T=TR();t("ALSO WON",W/2,T.lab,MODE=="guest"?26:30,"rgba(255,255,255,.75)",{a:"center",w:900,ls:6});
+ const T=TR();g.save();g.fillStyle="rgba(255,255,255,.85)";rr(34,T.y0-T.chip/2-20,W-68,5,3);g.fill();g.restore();
  const trayAll=[...new Set([...prevTray,...newTray])],mT=live?eio((u-RT)/.5):1;
  trayAll.forEach(code=>{const ia=prevTray.indexOf(code),ib=newTray.indexOf(code);let al=1,sc=1,idx,pl=0;const isW=live&&code==w;
-  if(ia>=0&&ib>=0){idx=lerp(ia,ib,mT);if(isW){if(MODE=="guest")al=u>=RT+.05+.45?1:0;else pl=pulse}}
-  else if(ib>=0){idx=ib;if(isW&&MODE=="tray"){al=ate?1:0;sc=ate?.4+.6*ez((u-EAT)/.25):.4;pl=pulse}else if(isW){al=u>=RT+.05+.45?1:0}else{al=u>=RT+.5?1:0}}
-  else{idx=ia;if(MODE=="guest"&&isW)al=0;else al=u<RT?1:0}
-  if(al<=0)return;const p=chipPos(idx);chip(code,tOf(code),p.x,p.y,sc,al,pl)});
+  if(ia>=0&&ib>=0){idx=[ia,ib];if(isW){if(MODE=="guest")al=u>=RT+.05+.45?1:0;else pl=pulse}}
+  else if(ib>=0){idx=[ib,ib];if(isW&&MODE=="tray"){al=ate?1:0;sc=ate?.4+.6*ez((u-EAT)/.25):.4;pl=pulse}else if(isW){al=u>=RT+.05+.45?1:0}else{al=u>=RT+.5?1:0}}
+  else{idx=[ia,ia];if(MODE=="guest"&&isW)al=0;else al=u<RT?1:0}
+  if(al<=0)return;const pa=chipPos(idx[0]),pb=chipPos(idx[1]),p={x:lerp(pa.x,pb.x,mT),y:lerp(pa.y,pb.y,mT)};chip(code,tOf(code),p.x,p.y,sc,al,pl)});
  // the trophy in flight
  if(live){let tg=target;if(!tg||(ev.kind=="guest"&&MODE=="tray")||(ev.kind=="enter"&&MODE=="tray")||(ev.kind=="same"&&false)){const idx=Math.max(0,(ev.kind=="enter"?prevTray:newTray).indexOf(w));const cp=chipPos(idx);tg={x:cp.x,y:cp.y}}
   if(ev.kind=="same"||ev.kind=="newrow"){const f=rowYof(w);if(f!==null)tg={x:tileCx(tot0[w]||0),y:f+RH/2};if(ev.kind=="same"){const a=prevTop.indexOf(w);tg={x:tileCx(tot0[w]||0),y:slotY(a)+RH/2}}if(ev.kind=="newrow")tg={x:tileCx(0),y:slotY(newTop.indexOf(w))+RH/2}}
