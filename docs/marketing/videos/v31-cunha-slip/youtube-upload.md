@@ -1,10 +1,13 @@
 # YouTube upload: "Why Does Cunha Fall When He Shoots? (It's On Purpose)"
 
-## Title (pick 1)
-1. Why Does Cunha Fall When He Shoots? (It's On Purpose)  ← recommended (research 7 Dec: matches what people type into Google)
-2. Cunha Falls Every Time He Shoots. It's On Purpose.
-3. Why Cunha and Mbappé Fall Over When They Shoot
-Research: `docs/marketing/research/youtube-title-thumb-2026-12.md`
+## Test & Compare: 3 title + thumbnail pairs (Harry, 7 Dec 2026: "let's do as many as it allows")
+YouTube allows up to 3 versions per long video (titles, thumbnails or pairs). It shows the one with the most watch time to everyone after up to 2 weeks. Upload all 3 as pairs: Studio → the video → Title and Thumbnail → "Test & Compare" (desktop only).
+| | Title | Thumbnail |
+|---|---|---|
+| A | Why Does Cunha Fall When He Shoots? (It's On Purpose) | `.recordings/v31long/thumb_A.jpg`: he strikes, the ball curls into the top corner, the planted foot circled, ON PURPOSE? |
+| B | Cunha Falls Every Time He Shoots. It's On Purpose. | `thumb_B.jpg`: he strikes, GOAL, then he's on the floor. SCORES. FALLS. |
+| C | Why Cunha and Mbappé Fall Over When They Shoot | `thumb_C.jpg`: Cunha and Mbappé either side of the goal. SAME LEAN |
+Title research: `docs/marketing/research/youtube-title-thumb-2026-12.md`. Thumbnails made by `_shared/yt_thumb3.py`.
 
 ## Description
 ```
@@ -38,7 +41,7 @@ Matheus Cunha, Cunha, Cunha slip, Cunha falls over, Cunha goal, Man United, Manc
 
 ## Settings
 - Category: Sports. Language: English. Made for kids: No.
-- Thumbnail: `.recordings/v31long/thumb_final.jpg` (bright pitch, red circle on the planted foot, "ON PURPOSE?", Harry's face). Test B: Cunha and Mbappé side by side, "SAME LEAN".
+- Thumbnails: the 3 Test & Compare pairs above (1280×720).
 - End screen: subscribe + the Cunha short (or the next long video) in the last 20 s; the end card leaves room for it.
 - Pinned comment: "Does he slip on purpose, or is it just bad balance? 👇"
 - Post the short linking to it: on the Short, set "Related video" to this one.
