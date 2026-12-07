@@ -463,12 +463,12 @@ def chapter_card(im, T):
 # ================================================================== v2: REAL MATCH STILLS (full screen, a few seconds each)
 # Facts on each tag are from the sources in the v2 handback (TNT Sports / NBC Sports for Coventry; Yahoo/Getty for Fulham;
 # The Athletic for Arsenal). Images stay in .recordings/v31long/stills, never in git.
-STILLS = [
-    dict(para=0, a=None, b=("hit", 0), fn="cov_getty_2308411825.jpg", focus=(0.62, 0.35),
+STILLS = [   # v3: snapshot cards over the scene, not full screen (Harry 7 Dec)
+    dict(para=0, a=("fall", 0), b=("celebration", 0), fn="cov_getty_2308411825.jpg", focus=(0.62, 0.35), pos=(1520, 420), rot=-3, pw=640,
          tag="Man United 3-1 Coventry · 5 Dec 2026 · Cunha scored twice", credit="Photo: Getty Images"),
-    dict(para=0, a=("fall", 0), dur=1.5, fn="ful_getty_s28.jpg", focus=(0.6, 0.6),
-         tag="Man United 3-2 Fulham", credit="Photo: Matt McNulty / Getty Images"),
-    dict(para=22, a=None, dur=3.2, fn="ars_athletic_s42.jpg", focus=(0.5, 0.5), tag_xy=(SAFE[2] - 700, 70),
+    dict(para=0, a=("fall", 1), dur=2.2, fn="ful_getty_s28.jpg", focus=(0.6, 0.6), pos=(1440, 600), rot=4, pw=560,
+         tag="Man United 3-2 Fulham: down again", credit="Photo: Matt McNulty / Getty Images"),
+    dict(para=22, a=None, dur=3.2, fn="ars_athletic_s42.jpg", focus=(0.5, 0.5), pos=(400, 640), rot=-2, pw=560,
          tag="Arsenal 2-3 Man United · Jan 2026", credit="Image: TV frame via The Athletic"),
 ]
 def _still_win(s_):
@@ -480,10 +480,7 @@ def _still_win(s_):
 for s_ in STILLS: s_["win"] = _still_win(s_)
 STILLS = [s_ for s_ in STILLS if s_["win"]]
 def still_at(T):
-    for s_ in STILLS:
-        a, b = s_["win"]
-        if a <= T < b: return s_, T - a, b - a
-    return None
+    return [(s_, T - s_["win"][0], s_["win"][1] - s_["win"][0]) for s_ in STILLS if s_["win"][0] <= T < s_["win"][1]]
 
 # ================================================================== TRANSITIONS between scenes (football things carry you over)
 TRANS = {   # v2 (Harry: "our transition work in the short form should carry over"): build7's wipes only, no whips.
@@ -634,15 +631,8 @@ def frame(T, check=None):
                 if q > 0.6: BOX.update(saved)
                 full = full and q > 0.5
             else: im = F
-    st = still_at(T)
-    if st:                                       # a real photo over the scene: a fast flash-in (0.12 s) and a 0.18 s fade out
-        s_, u, dur = st; P = photo(s_["fn"], u, dur, s_["tag"], s_["credit"], s_["focus"], s_.get("tag_xy"))
-        a = min(1.0, u / 0.12, (dur - u) / 0.18); saved = dict(BOX)
-        im = P if a >= 1 else Image.blend(im.convert("RGBA"), P, max(0.0, a))
-        if u < 0.16: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(160 * (1 - u / 0.16)))))
-        if a < 1: BOX.clear()
-        else: BOX.clear(); BOX.update({k: v for k, v in saved.items() if k == "label:phototag"})
-        if a > 0.5: full = "photo"               # the photo is full screen: no chapter bar over it (the Arsenal frame has its own score)
+    for s_, u, dur in still_at(T):              # v3: a snapshot card laid over the scene (not full screen)
+        im = im.convert("RGBA"); im.alpha_composite(snapshot(s_["fn"], u, dur, s_["tag"], s_["credit"], s_["focus"], s_["pos"], s_["rot"], s_.get("pw", 720)))
     top_bar(im, T, hidden=full); caption(im, T, hidden=card_at(T) is not None); chapter_card(im, T)
     if check is not None and not trans: check.append((T, i, problems(), dict(BOX)))
     return im.convert("RGB")

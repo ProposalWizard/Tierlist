@@ -278,3 +278,28 @@ def photo(fn, u, dur, tag=None, credit=None, focus=(0.5, 0.5), tag_xy=None):
         f = PX(20); tw = d.textlength(credit, font=f)
         d.text((W - 30 - tw, H - 36), credit, font=f, fill=(230, 232, 236), stroke_width=3, stroke_fill=DARK)
     return im
+
+def snapshot(fn, u, dur, tag=None, credit=None, focus=(0.5, 0.5), pos=(1430, 470), rot=-3.0, pw=720):
+    """v3 (Harry 7 Dec: "don't just stick full screen images for the sake of it"): the real photo as a printed
+    snapshot card ON TOP of the scene: white border, the match tag written on the bottom strip, a shadow, a slight tilt.
+    Pops in (0.25 s, 1.25 -> 1.0) and slides out to the right (0.25 s). Returns a full-canvas RGBA layer."""
+    B = _photo_base(fn, focus); ph = int(pw * 9 / 16); P = B.resize((pw, ph), Image.LANCZOS)
+    bd, bot = 16, 74 if tag else 16
+    C = Image.new("RGBA", (pw + 2 * bd, ph + bd + bot), (250, 250, 246, 255)); C.paste(P, (bd, bd)); d = ImageDraw.Draw(C)
+    if tag:
+        f = PX(30)
+        while d.textlength(tag, font=f) > pw - 36: f = PX(f.size - 2)
+        d.text((bd + 20, ph + bd + 18), tag, font=f, fill=(14, 16, 20))
+        d.rectangle([bd, ph + bd, bd + 8, ph + bd + bot - 12], fill=UTD if "Man United" in tag else (30, 46, 108))
+    if credit:
+        f = PX(16); tw = d.textlength(credit, font=f); d.text((pw + bd - tw, ph + bd - 26), credit, font=f, fill=WHITE, stroke_width=2, stroke_fill=DARK)
+    kin = eout(min(1.0, u / 0.25)); kout = max(0.0, (u - (dur - 0.25)) / 0.25) if dur - u < 0.25 else 0.0
+    s = 1.25 - 0.25 * kin; r = rot + 6 * (1 - kin)
+    C = C.resize((int(C.width * s), int(C.height * s)), Image.BILINEAR).rotate(r, expand=True, resample=Image.BICUBIC)
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh = Image.new("RGBA", C.size, (0, 0, 0, 0)); a = np.array(C)[..., 3]; sa = np.zeros((C.height, C.width, 4), np.uint8); sa[..., 3] = (a * 0.55).astype(np.uint8)
+    sh = Image.fromarray(sa).filter(ImageFilter.GaussianBlur(14))
+    x = pos[0] - C.width / 2 + eout(kout) * 1400; y = pos[1] - C.height / 2
+    L.alpha_composite(sh, (int(x + 14), int(y + 20))); L.alpha_composite(C, (int(x), int(y)))
+    if kin >= 1 and kout == 0: reg("label:snapshot", (int(x), int(y), int(x + C.width), int(y + C.height)))
+    return L

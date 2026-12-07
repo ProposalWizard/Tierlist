@@ -11,36 +11,26 @@ CY_FEET = 790            # where the 3D men's feet land on screen in the usual s
 
 # ================================================================== CHAPTER: THE SLIP
 def s00(u, D, w):
-    """Watch Matheus Cunha shoot. Hit it. Fall over. Hit it. Fall over. ... basically his celebration."""
-    im = pitch_real(); d = ImageDraw.Draw(im)
-    hits = [w("hit", 0), w("hit", 1)]; falls = [w("fall", 0), w("fall", 1)]; t_cel = w("celebration") - 0.1
-    h = 560; base_y = 860
-    # the hero: big, centre, until the first "Hit it"
-    if u < hits[0] - 0.05:
-        k = eout((u + 0.15) / 0.3); L = cut("cunha", h + 60); x = W / 2 - L.width / 2; y = base_y - L.height - (1 - k) * 700
-        put(im, L, x, y, "body:cunha_photo" if k > 0.99 else "fx:drop")
-        if u > 0.35: label(im, "MATHEUS CUNHA", W / 2 + 430, 300, size=46, bg=UTD, name="name")
-        return im
-    slots = [(760, hits[0], falls[0]), (1300, hits[1], falls[1])]
-    for i, (cx, th, tf) in enumerate(slots):
-        if u < th - 0.05: continue
-        L = cut("cunha", h); k = eout((u - th + 0.05) / 0.22)
-        if u < tf:     # dropped in, standing
-            y = base_y - L.height - (1 - k) * 600; put(im, L, cx - L.width / 2, y, f"body:c{i}" if k > 0.99 else "fx:drop")
-            if k > 0.99: stamp(im, "HIT IT", u - th - 0.1, cx - 120, 230, size=44, bg=GREEN, fg=INK, rot=3, name=f"hit{i}")
-        else:          # topples over its feet (pivot bottom-right), lands with a thud
-            q = min(1.0, (u - tf) / 0.32) ** 2; ang = 80 * q                 # topples to the left over his planted foot
-            R = L.rotate(ang, expand=True, resample=Image.BICUBIC)
-            px, py = L.width * 0.42, L.height - 8; dx, dy = px - L.width / 2, py - L.height / 2; a = math.radians(ang)
-            rx_ = R.width / 2 + dx * math.cos(a) + dy * math.sin(a); ry_ = R.height / 2 - dx * math.sin(a) + dy * math.cos(a)
-            bounce = -14 * math.sin(math.pi * min(1, max(0, (u - tf - 0.32) / 0.2))) if u > tf + 0.32 else 0
-            put(im, R, cx - L.width / 2 + px - rx_, base_y - 8 - ry_ + bounce, f"body:c{i}f")
-            if u > tf + 0.3: stamp(im, "FALL OVER", u - tf - 0.3, cx - 200, 330, size=44, bg=RED, rot=-4, name=f"fall{i}")
-    if u >= t_cel - 0.4:          # the real "on the floor" photo slides in on the right: his celebration
-        k = eout((u - t_cel + 0.4) / 0.35); F = cut("floor", 300); x = 1640 - F.width / 2 + (1 - k) * 700
-        put(im, F, x, base_y - F.height + 10, "body:floor")
-        if u > t_cel: stamp(im, "his celebration", u - t_cel, 1580, 470, size=40, bg=YEL, fg=INK, rot=-3, name="cel")
-    return im
+    """v3 (Harry 7 Dec: "start the cunha vid with the 3d model shooting and then a snapshot of the coventry goal").
+    Watch Matheus Cunha shoot. Hit it. Fall over. Hit it. Fall over. ... basically his celebration.
+    Our 3D Cunha strikes on "Hit it" and goes down on "Fall over", twice; the real Coventry goal is a snapshot card
+    laid over it (build_long STILLS), then he stays on the floor for "his celebration"."""
+    h0, f0, h1, f1 = w("hit", 0), w("fall", 0), w("hit", 1), w("fall", 1); t_cel = w("celebration") - 0.1
+    def at_for(h, f, uu):          # run-up into contact on h, slide down by f
+        if uu < h: return TC - 0.34 * (1 - max(0.0, uu) / h) if h > 1 else TC - min(0.55, h) + max(0.0, uu - (h - min(0.55, h)))
+        return min(TC + 0.62, TC + (uu - h) * 0.62 / max(0.3, f - h))
+    if u < h1 - 0.7:
+        at = at_for(h0, f0, u); k = 0.0
+    else:
+        at = at_for(h1, f1, u); k = 1.0
+    im, cam, J = _fall_freeze(max(TC - 0.34, at), cam_k=0.6 * sstep(0, 1, (u - f1) / 2.5) if u > f1 else 0.0)
+    if u < h0 - 0.2 and u > 0.25: label(im, "MATHEUS CUNHA", 760, 230, size=46, bg=UTD, name="name")
+    for th, tf, n in ((h0, f0, 0), (h1, f1, 1)):
+        if th - 0.05 <= u < tf: stamp(im, "HIT IT", u - th, 420, 250, size=52, bg=GREEN, fg=INK, rot=3, name=f"hit{n}")
+        if tf <= u < tf + 0.8: stamp(im, "FALL OVER", u - tf, 420, 330, size=52, bg=RED, rot=-4, name=f"fall{n}")
+    if u >= t_cel:
+        hp = cam.p(J["pelvis"]); stamp(im, "his celebration", u - t_cel, hp[0] - 160, hp[1] - 260, size=44, bg=YEL, fg=INK, rot=-3, name="cel")
+    illus(im); return im
 
 def _fall_freeze(at, cam_k=0.0):
     x0, z0 = C_X0, C_Z0; J = striker("cunha", at, x0, z0); b = ball_at("cunha", at, x0, z0, TARGET_FAR, 2.2)
