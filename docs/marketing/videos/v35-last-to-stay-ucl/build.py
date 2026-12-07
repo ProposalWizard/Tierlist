@@ -428,7 +428,7 @@ if __name__ == "__main__":
     for t0, kind, i, _ in E:
         if kind == "out":
             k = min(range(len(F)), key=lambda q: abs(F[q][0] - t0)); OUTS.append((t0, i, F[k][1][i][0], F[k][1][i][1]))
-    HEAD = header(); TOTAL = round(T_END + 5.2, 2); F = [f for f in F if f[0] <= TOTAL]
+    HEAD = header(); TOTAL = round(T_END + 2.8, 2)   # Harry 7 Dec: "the last 5 seconds is too long"; the card is complete by 1.5 s; F = [f for f in F if f[0] <= TOTAL]
     if "--still" in a:
         for s in a[a.index("--still") + 1:]:
             k = int(float(s) * FPS); frame(min(k, len(F) - 1)).save(f"{WK}/still_{float(s):05.1f}.jpg", quality=90)
