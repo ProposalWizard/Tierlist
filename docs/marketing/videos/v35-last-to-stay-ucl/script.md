@@ -39,3 +39,8 @@ Rebuild: `python3 build.py --seed 2` (38.0 s). `--scan A B` prints length and wi
 - **The top six places are now cast, not random** (`build.py --seed 2 --cast`), as v26's twelfth pass did. Same run, same exits at the same times (every badge is the same size and weight); only the badges were moved so the six big clubs finish 1-6. Their order among themselves is a seeded shuffle, not picked by hand.
 - **Finish:** 1 Liverpool, 2 Arsenal (a Liverpool v Arsenal final), 3 Barcelona, 4 Bayern, 5 Man United, 6 Real Madrid. All six bounce until 26 s or later (exits at 26.2, 26.5, 27.5, 28.0, 29.8; Liverpool alone from 32.8).
 - **Caption rule:** do not say or imply the result is random. New caption: "All 36 Champions League clubs, one ring. Who's the last to stay? Comment your pick BEFORE the end 👇"
+
+## Update 7 Dec 2026 (Harry: "something more satisfying about his video, sounds and also just how slow and big the badges are")
+- **Bigger and slower:** badges 96 px (were 76), ring radius 470 (was 404), gravity 800, top speed capped. Measured speed (optical flow, middle of the run): median **412 px/s**, against the reference's 494 and our last cut's 644.
+- **Fair:** the gap rule was set first (22-54°), range kept at 30-38 s elimination; **seed 1** was the first in range (31.4 s). Big six cast as before: 1 Liverpool, 2 Arsenal, 3 Man United, 4 Real Madrid, 5 Bayern, 6 Barcelona. 36.6 s long.
+- **Two sound mixes** (Harry's two asks clash, so both are made): **A** = v26's sound (`knowitball-v35-last-to-stay-ucl.mp4`, -13.8 LUFS). **B** = like the reference: the music leads, one soft pop per exit, a drum on the last two exits, a cheer for the winner; no cannon, pings or crowd (`MIX=ref OUTSFX=-B`, `-B.mp4`, -13.4 LUFS).

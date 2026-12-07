@@ -31,14 +31,15 @@ CLUBS = [("REAL MADRID", 86), ("PARIS SAINT-GERMAIN", 160), ("COMO", 2572), ("BA
 N = len(CLUBS)
 
 # geometry measured off the reference (540x960, doubled)
-CX, CY, R, LINE = 540, 960, 404, 12
-BR = 38            # 20 badges of ~100 px filled the reference ring a third; 36 of 76 px fill it the same
+CX, CY, R, LINE = 540, 1040, 470, 12   # Harry 7 Dec: "how slow and big the badges are" in the reference -> bigger ring for bigger badges
+BR = 48            # 96 px badges, near the reference's ~100; the bigger ring keeps them at 40% of its area
 BRP = 30           # out clubs in the pile
-FLOOR = 1904; GRAV = 1500.0; OMEGA = 0.9
+FLOOR = 1904; GRAV = float(os.environ.get("GRAV", 800)); OMEGA = 0.8
+VMIN, VMAX = float(os.environ.get("VMIN", 300)), float(os.environ.get("VMAX", 1050))   # the reference moves at ~500 px/s (measured), ours was ~640
 def gap_deg(left, wait):
     # a fixed rule set before the run: the gap starts ~26 deg (as the reference opens) and widens to ~58 as clubs go,
     # and opens a little more the longer nobody goes out, so no stretch stalls. Who wins is the physics.
-    lo, hi, gr, q = (float(os.environ.get(k, v)) for k, v in (("GAP_LO", 16), ("GAP_HI", 48), ("GAP_GROW", 2.0), ("GAP_Q", 0.8)))
+    lo, hi, gr, q = (float(os.environ.get(k, v)) for k, v in (("GAP_LO", 22), ("GAP_HI", 54), ("GAP_GROW", 2.0), ("GAP_Q", 0.8)))
     base = lo + (hi - lo) * (1 - (max(2, left) - 2) / (N - 2))
     return min(85.0, base + gr * wait + q * wait * wait)
 
@@ -48,7 +49,7 @@ def simulate(seed, max_t=120.0):
         a = rng.uniform(0, 2 * math.pi); r = math.sqrt(rng.uniform(0, 1)) * (R - BR - 24)
         p = (CX + r * math.cos(a), CY + r * math.sin(a))
         if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 2 * BR + 4 for q in pos): pos.append(p)
-    P = np.array(pos, float); V = np.array([[rng.uniform(-550, 550), rng.uniform(-650, 250)] for _ in range(N)])
+    P = np.array(pos, float); V = np.array([[rng.uniform(-380, 380), rng.uniform(-450, 180)] for _ in range(N)])
     st = np.zeros(N, int); rad = np.full(N, float(BR)); dt = 1.0 / SIM; t = 0.0
     ang0 = rng.uniform(0, 2 * math.pi); frames, events, order = [], [], []; last_out = 0.0; t_end = None; step = 0
     rin = R - LINE / 2 - BR
@@ -76,8 +77,8 @@ def simulate(seed, max_t=120.0):
                 P[i] = (CX + nx * rin, CY + ny * rin)
         if t_end is None:
             sp = np.hypot(V[:, 0], V[:, 1]) + 1e-9; m = st == 0
-            V[m & (sp > 1700)] *= (1700 / sp[m & (sp > 1700)])[:, None]
-            V[m & (sp < 450)] *= (450 / sp[m & (sp < 450)])[:, None]          # never dies down
+            V[m & (sp > VMAX)] *= (VMAX / sp[m & (sp > VMAX)])[:, None]
+            V[m & (sp < VMIN)] *= (VMIN / sp[m & (sp < VMIN)])[:, None]          # never dies down
         # out badges: the ring is solid from outside (they roll off it), then the floor and the walls
         o = np.where(st == 2)[0]
         for i in o:
@@ -190,8 +191,8 @@ def frame(k):
     # the winner card: teal glow, trophy, the badge in front
     if wt >= 0.55:
         u = ease((wt - 0.55) / 0.5)
-        g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 300, CY - 330, CX + 300, CY + 300], fill=TEAL + (int(150 * u),)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
-        th = int(600 * (0.85 + 0.15 * backout((wt - 0.55) / 0.5))); tr = TROPHY.resize((int(TROPHY.width * th / TROPHY.height), th), Image.LANCZOS)
+        g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 340, CY - 370, CX + 340, CY + 340], fill=TEAL + (int(150 * u),)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
+        th = int(680 * (0.85 + 0.15 * backout((wt - 0.55) / 0.5))); tr = TROPHY.resize((int(TROPHY.width * th / TROPHY.height), th), Image.LANCZOS)
         tr.putalpha(tr.getchannel("A").point(lambda v: int(v * u))); im.alpha_composite(tr, (CX - tr.width // 2, CY - 40 - th // 2))
     d = ImageDraw.Draw(im)
     # clubs: in play, then the out ones on top (falling over the ring, and the pile)
@@ -199,7 +200,7 @@ def frame(k):
         for i in np.where(st == grp)[0]:
             x, y = P[i]
             if grp == 0 and fin and i == WIN:                                   # the winner glides to the front of the trophy and grows
-                u = ease((wt - 0.45) / 0.55); x = x + (CX - x) * u; y = y + (CY + 150 - y) * u; b = badge(i, 2 * BR * (1 + 1.9 * u))
+                u = ease((wt - 0.45) / 0.55); x = x + (CX - x) * u; y = y + (CY + 175 - y) * u; b = badge(i, 2 * BR * (1 + 1.5 * u))
             else:
                 b = badge(i, 2 * rad[i])
             im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
@@ -222,7 +223,7 @@ def frame(k):
         ctext(None, 440 + 20 * (1 - u), CLUBS[WIN][0], fit(CLUBS[WIN][0], PX, 76, 1010), WHITE + (int(255 * u),), im=im)
         ctext(None, 522, "WIN THE CHAMPIONS LEAGUE!", PX(34), GREEN + (int(255 * u),), shadow=False, im=im)
         if wt >= 1.1:
-            v = ease((wt - 1.1) / 0.35); ctext(None, 1424 + 16 * (1 - v), "DID YOU GUESS IT?", PX(50), WHITE + (int(255 * v),), im=im)
+            v = ease((wt - 1.1) / 0.35); ctext(None, 1560 + 16 * (1 - v), "DID YOU GUESS IT?", PX(50), WHITE + (int(255 * v),), im=im)
         # confetti, seeded so every frame agrees
         rng = np.random.default_rng(35); cn = 160
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
@@ -249,6 +250,7 @@ CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"     # the recorded distant 
 MUSIC = REPO + "/.recordings/v26/music/gta4slowed.mp3"   # GTA IV (Slowed), as v26 (Harry: "we've used it quite a few times and the videos do well"), never in the repo
 MUSIC_IN, MUSIC_GAIN = 4.5, float(os.environ.get("MUSIC_GAIN", "0.42"))
 def mix(events, order_t, total):
+    if os.environ.get("MIX") == "ref": return mix_ref(order_t, total)
     """v26's final sound design (Harry 7 Dec): bounce pings per club, clacks, a real distant cannon on every exit (the crowd
     and the music dip under it), a kick-off whistle, a crowd bed that swells as clubs go, a heartbeat once 3 are left, a
     roar and one bass-drum hit for the winner, GTA IV (Slowed) leading underneath."""
@@ -291,6 +293,31 @@ def mix(events, order_t, total):
     out += m * mg; out = np.tanh(out * 0.9)
     p = WK + "/mix.f32"; out[: int(total * sr)].tofile(p); return p
 
+def mix_ref(order_t, total):
+    """Mix B (Harry 7 Dec: the reference's sound is 'more satisfying'). Like the reference: the music leads all the way,
+    no cannon, no pings, no crowd; one soft pop per exit, the music dips a touch before the last two exits, a cheer for the winner."""
+    sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
+    S = {k: load(WK + "/sfx/" + k + ".mp3") for k in ("pop", "cheer", "confetti")}
+    S["drum"] = load(V25SFX + "drum.mp3")
+    for k in S: S[k] = S[k] / (np.abs(S[k]).max() + 1e-9)
+    def add(a, t0, g):
+        s = int(t0 * sr)
+        if 0 <= s < len(out): out[s:s + len(a)] += (a * g)[: len(out) - s]
+    last = -9.0
+    for t0 in order_t:
+        if t0 - last >= 0.2: last = t0; add(S["pop"], t0, 0.35)
+    for t0 in order_t[-2:]: add(S["drum"], t0, 0.6)
+    add(S["cheer"], T_END + 0.1, 0.55); add(S["confetti"], T_END + 0.6, 0.4)
+    tv = np.arange(len(out)) / sr
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(MUSIC_IN), "-i", MUSIC, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    m = np.frombuffer(raw, np.float32).copy()[: len(out)]; m = np.pad(m, (0, len(out) - len(m))); m /= np.sqrt((m[m != 0] ** 2).mean()) + 1e-9
+    mg = np.full(len(out), 0.62, np.float32) * np.minimum(1, tv / 0.4)
+    for t0 in order_t[-2:]:
+        w = (tv >= t0 - 1.6) & (tv < t0); mg[w] *= 1 - 0.55 * ((tv[w] - (t0 - 1.6)) / 1.6)
+    e = tv > total - 1.2; mg[e] *= np.clip((total - tv[e]) / 1.2, 0, 1)
+    out += m * mg; out = np.tanh(out * 0.9)
+    p = WK + "/mix.f32"; out[: int(total * sr)].tofile(p); return p
+
 # ------------------------------------------------------------------ main
 F = None; T_END = None; WIN = None; OUTS = []
 if __name__ == "__main__":
@@ -327,7 +354,7 @@ if __name__ == "__main__":
     if not os.environ.get('SKIP_FRAMES'): shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
     if not os.environ.get('SKIP_FRAMES'):
         with Pool(4) as p: p.map(save, range(len(F)), chunksize=8)
-    wav = mix(E, tt, TOTAL); OUT = WK + "/knowitball-v35-last-to-stay-ucl.mp4"   # has GTA IV (Slowed) and the licensed cannon in it: kept out of the repo, like v26's music copy
+    wav = mix(E, tt, TOTAL); OUT = WK + "/knowitball-v35-last-to-stay-ucl" + os.environ.get("OUTSFX", "") + ".mp4"   # has GTA IV (Slowed) and the licensed cannon in it: kept out of the repo, like v26's music copy
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5", "-shortest", OUT], check=True)
     json.dump(dict(seed=seed, winner=CLUBS[WIN][0], order=[CLUBS[i][0] for i in order], elimination_end=round(T_END, 2), total=TOTAL), open(WK + "/run.json", "w"), indent=1)
