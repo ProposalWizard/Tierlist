@@ -1,0 +1,101 @@
+{
+ "template": "combined_xi",
+ "post": "Wed 9 Dec 10:00",
+ "caption": "Arsenal × Real Madrid: our Combined XI 👀🔥 Who's missing? ⚽️🤔",
+ "title": "ARSENAL × MADRID",
+ "label": "COMBINED XI",
+ "clubs": {
+  "ARS": {
+   "name": "ARSENAL",
+   "a": [
+    219,
+    0,
+    7
+   ],
+   "b": [
+    250,
+    250,
+    250
+   ],
+   "sleeves": true
+  },
+  "RMA": {
+   "name": "REAL MADRID",
+   "a": [
+    248,
+    248,
+    248
+   ],
+   "b": [
+    248,
+    248,
+    248
+   ],
+   "line": [
+    212,
+    175,
+    55
+   ]
+  }
+ },
+ "rows": [
+  [
+   [
+    "Vinícius",
+    "RMA"
+   ],
+   [
+    "Mbappé",
+    "RMA"
+   ],
+   [
+    "Madueke",
+    "ARS"
+   ]
+  ],
+  [
+   [
+    "Ødegaard",
+    "ARS"
+   ],
+   [
+    "Rice",
+    "ARS"
+   ],
+   [
+    "Bellingham",
+    "RMA"
+   ]
+  ],
+  [
+   [
+    "Cucurella",
+    "RMA"
+   ],
+   [
+    "Gabriel",
+    "ARS"
+   ],
+   [
+    "Saliba",
+    "ARS"
+   ],
+   [
+    "Timber",
+    "ARS"
+   ]
+  ],
+  [
+   [
+    "Courtois",
+    "RMA"
+   ]
+  ]
+ ],
+ "note": "Out: Saka, Zubimendi, Rodrygo · Mbappé a doubt",
+ "sources": [
+  "https://arsenalcore.com/arsenal-predicted-lineup-real-madrid/",
+  "https://www.aol.co.uk/articles/arsenal-kylian-mbappe-injury-real-112604000.html",
+  "https://wisevoter.com/world/2026/12/06/real-madrid-arsenal-champions-league-injury-news"
+ ]
+}

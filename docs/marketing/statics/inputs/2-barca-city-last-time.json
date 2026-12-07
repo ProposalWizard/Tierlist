@@ -1,0 +1,63 @@
+{
+ "template": "last_meeting",
+ "post": "Mon 7 Dec 22:00",
+ "caption": "The last time Barça played City 👀 A Messi hat-trick, then Gündoğan hit back ⚽️🔥 Who wins tomorrow? 🤔",
+ "title": "THE LAST TIME",
+ "label": "BARÇA PLAYED CITY",
+ "clubs": {
+  "BAR": {
+   "name": "BARÇA",
+   "a": [
+    165,
+    0,
+    68
+   ],
+   "b": [
+    0,
+    77,
+    152
+   ],
+   "stripes": true
+  },
+  "MCI": {
+   "name": "MAN CITY",
+   "a": [
+    108,
+    171,
+    221
+   ],
+   "b": [
+    108,
+    171,
+    221
+   ]
+  }
+ },
+ "matches": [
+  {
+   "when": "19 Oct 2016 · Camp Nou",
+   "home": "BAR",
+   "away": "MCI",
+   "score": "4-0",
+   "scorers": [
+    "*Messi hat-trick",
+    "Neymar"
+   ]
+  },
+  {
+   "when": "1 Nov 2016 · Etihad",
+   "home": "MCI",
+   "away": "BAR",
+   "score": "3-1",
+   "scorers": [
+    "*Gündoğan 2, De Bruyne",
+    "Messi"
+   ]
+  }
+ ],
+ "note": "All-time: Barça 5 wins, City 1",
+ "sources": [
+  "https://en.wikipedia.org/wiki/2016%E2%80%9317_UEFA_Champions_League_group_stage",
+  "https://www.sportsmole.co.uk/football/barcelona/champions-league/head-to-head/barcelona-vs-man-city-head-to-head-record-and-past-meetings_610633.html"
+ ]
+}

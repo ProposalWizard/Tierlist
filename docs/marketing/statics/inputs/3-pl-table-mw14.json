@@ -1,0 +1,175 @@
+{
+ "template": "table",
+ "post": "Mon 7 Dec 19:00",
+ "caption": "The Premier League table after 14 games 👀 Man United 19th, Arsenal 4 clear 🔥 Where does your club finish? 🤔⚽️",
+ "title": "PREMIER LEAGUE",
+ "label": "AFTER 14 GAMES",
+ "rows": [
+  {
+   "pos": 1,
+   "club": "Arsenal",
+   "p": 14,
+   "gd": "+10",
+   "pts": 31,
+   "hot": false
+  },
+  {
+   "pos": 2,
+   "club": "Man City",
+   "p": 14,
+   "gd": "+10",
+   "pts": 27,
+   "hot": false
+  },
+  {
+   "pos": 3,
+   "club": "Liverpool",
+   "p": 14,
+   "gd": "+6",
+   "pts": 25,
+   "hot": false
+  },
+  {
+   "pos": 4,
+   "club": "Brighton",
+   "p": 14,
+   "gd": "+16",
+   "pts": 24,
+   "hot": false
+  },
+  {
+   "pos": 5,
+   "club": "Leeds",
+   "p": 14,
+   "gd": "+7",
+   "pts": 23,
+   "hot": false
+  },
+  {
+   "pos": 6,
+   "club": "Brentford",
+   "p": 14,
+   "gd": "+13",
+   "pts": 22,
+   "hot": false
+  },
+  {
+   "pos": 7,
+   "club": "Chelsea",
+   "p": 14,
+   "gd": "+3",
+   "pts": 22,
+   "hot": false
+  },
+  {
+   "pos": 8,
+   "club": "Bournemouth",
+   "p": 14,
+   "gd": "+3",
+   "pts": 22,
+   "hot": false
+  },
+  {
+   "pos": 9,
+   "club": "Hull City",
+   "p": 14,
+   "gd": "+5",
+   "pts": 21,
+   "hot": false
+  },
+  {
+   "pos": 10,
+   "club": "Tottenham",
+   "p": 14,
+   "gd": "+3",
+   "pts": 20,
+   "hot": false
+  },
+  {
+   "pos": 11,
+   "club": "Aston Villa",
+   "p": 14,
+   "gd": "-2",
+   "pts": 19,
+   "hot": false
+  },
+  {
+   "pos": 12,
+   "club": "Newcastle",
+   "p": 14,
+   "gd": "-2",
+   "pts": 19,
+   "hot": false
+  },
+  {
+   "pos": 13,
+   "club": "Everton",
+   "p": 14,
+   "gd": "-3",
+   "pts": 18,
+   "hot": false
+  },
+  {
+   "pos": 14,
+   "club": "Coventry",
+   "p": 14,
+   "gd": "-11",
+   "pts": 15,
+   "hot": false
+  },
+  {
+   "pos": 15,
+   "club": "Nott'm Forest",
+   "p": 14,
+   "gd": "-5",
+   "pts": 14,
+   "hot": false
+  },
+  {
+   "pos": 16,
+   "club": "Fulham",
+   "p": 14,
+   "gd": "-3",
+   "pts": 13,
+   "hot": false
+  },
+  {
+   "pos": 17,
+   "club": "Ipswich",
+   "p": 14,
+   "gd": "-10",
+   "pts": 12,
+   "hot": false
+  },
+  {
+   "pos": 18,
+   "club": "Sunderland",
+   "p": 14,
+   "gd": "-11",
+   "pts": 12,
+   "hot": false
+  },
+  {
+   "pos": 19,
+   "club": "Man United",
+   "p": 14,
+   "gd": "-12",
+   "pts": 11,
+   "hot": true
+  },
+  {
+   "pos": 20,
+   "club": "Crystal Palace",
+   "p": 14,
+   "gd": "-17",
+   "pts": 8,
+   "hot": false
+  }
+ ],
+ "story": "Man United: 19th, 11 points",
+ "note": "Villa and Newcastle level on 19 pts and -2",
+ "sources": [
+  "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+  "https://www.nigfooty.com/2026/12/premier-league-matchday-14-results-and.html"
+ ]
+}

@@ -32,7 +32,7 @@ def shirt(c, s=118):
         for i in range(0, s, int(20 * k)): bd.rectangle([i + int(10 * k), 0, i + int(20 * k) - 1, s], fill=tuple(c["b"]) + (255,))
     if c.get("sleeves"):
         bd.polygon([(0, 0), (30 * k, 0), (26 * k, 44 * k), (0, 44 * k)], fill=tuple(c["b"]) + (255,)); bd.polygon([(70 * k, 0), (s, 0), (s, 44 * k), (74 * k, 44 * k)], fill=tuple(c["b"]) + (255,))
-    S.paste(body, (0, 0), m); d.polygon(poly, outline=WHITE, width=max(3, int(3 * k)))
+    S.paste(body, (0, 0), m); d.polygon(poly, outline=tuple(c.get("line", WHITE)), width=max(3, int(3 * k)))
     sh = Image.new("RGBA", (s + 20, s + 20)); sh.paste((0, 0, 0, 255), (10, 14), m.point(lambda v: v // 2))
     sh = sh.filter(ImageFilter.GaussianBlur(6)); sh.alpha_composite(S, (10, 6)); return sh
 def pill(d, xy, text, f, fg=DARK, bgc=WHITE, anchor="mt", r=10):
@@ -76,15 +76,15 @@ def last_meeting(im, D):
     footer(im, D.get("note", ""))
 
 def table(im, D):
-    d = ImageDraw.Draw(im); y = header(im, D["title"], D.get("label")) + 40
+    d = ImageDraw.Draw(im); y = header(im, D["title"], D.get("label")) + 20
     cols = [("#", 110, "mm"), ("", 170, "lm"), ("P", 760, "mm"), ("GD", 860, "mm"), ("PTS", 970, "mm")]
     for name, x, a in cols: d.text((x, y + 20), name, font=P(26, "Bold"), fill=(170, 180, 174), anchor=a)
-    y += 50; rh = min(78, (H - 170 - y) // len(D["rows"]))
+    y += 50; rh = min(78, (H - 190 - y) // len(D["rows"]))
     for i, r in enumerate(D["rows"]):
         hot = r.get("hot"); fill = YEL if hot else ((22, 52, 32) if i % 2 else (16, 40, 25))
         d.rounded_rectangle([70, y, W - 70, y + rh - 8], 12, fill=fill); c = DARK if hot else WHITE; cy = y + (rh - 8) // 2
-        f = P(min(40, rh - 30)); d.text((110, cy), str(r["pos"]), font=f, fill=c, anchor="mm"); d.text((170, cy), r["club"], font=f, fill=c, anchor="lm")
-        d.text((760, cy), str(r["p"]), font=P(min(34, rh - 34), "Bold"), fill=c, anchor="mm"); d.text((860, cy), r["gd"], font=P(min(34, rh - 34), "Bold"), fill=c, anchor="mm")
+        f = P(int(rh * 0.5)); d.text((110, cy), str(r["pos"]), font=f, fill=c, anchor="mm"); d.text((170, cy), r["club"], font=f, fill=c, anchor="lm")
+        fs = P(int(rh * 0.44), "Bold"); d.text((760, cy), str(r["p"]), font=fs, fill=c, anchor="mm"); d.text((860, cy), r["gd"], font=fs, fill=c, anchor="mm")
         d.text((970, cy), str(r["pts"]), font=f, fill=c, anchor="mm"); y += rh
     if D.get("story"): pill(d, (W // 2, y + 24), D["story"], P(34), DARK, GREEN, r=8)
     footer(im, D.get("note", ""))

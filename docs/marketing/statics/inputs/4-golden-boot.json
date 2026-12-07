@@ -1,0 +1,60 @@
+{
+ "template": "bars",
+ "post": "Mon 7 Dec 15:30",
+ "caption": "The Golden Boot race after 14 games 👀 Haaland already on 12 ⚽️🔥 Can anyone catch him? 🤔",
+ "title": "GOLDEN BOOT RACE",
+ "label": "PREMIER LEAGUE · 14 GAMES",
+ "rows": [
+  {
+   "name": "Haaland",
+   "sub": "Man City",
+   "v": 12,
+   "hot": true
+  },
+  {
+   "name": "Calvert-Lewin",
+   "sub": "Leeds",
+   "v": 8
+  },
+  {
+   "name": "Isak",
+   "sub": "Liverpool",
+   "v": 7
+  },
+  {
+   "name": "Barry",
+   "sub": "Everton",
+   "v": 7
+  },
+  {
+   "name": "Evanilson",
+   "sub": "Bournemouth",
+   "v": 6
+  },
+  {
+   "name": "McBurnie",
+   "sub": "Hull City",
+   "v": 6
+  },
+  {
+   "name": "Barnes",
+   "sub": "Newcastle",
+   "v": 6
+  },
+  {
+   "name": "Tavernier",
+   "sub": "Bournemouth",
+   "v": 6
+  },
+  {
+   "name": "N. Jackson",
+   "sub": "Aston Villa",
+   "v": 6
+  }
+ ],
+ "note": "Up to 6 Dec 2026",
+ "sources": [
+  "https://sports.yahoo.com/articles/premier-league-live-golden-boot-151746900.html",
+  "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League"
+ ]
+}
