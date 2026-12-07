@@ -769,7 +769,7 @@ def _cel():
     """Where the celebrations happen: Mbappé carries on from where the side-on shot leaves him."""
     xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
     return xs + 0.8, MZ0 + 1.2
-def _tp(): return DUR["l8"] + 0.1                          # the comedy punch-in on Mbappé's face, once the line is done
+def _tp(): return max(DUR["l8"] + 0.1, _t_cut() + 1.15)   # the comedy punch-in on Mbappé's face: after the line, once both celebrations have played wide
 def mbappe8(u):
     """After the landing: keeps running, turns to face us, slows, folds his arms, leans back (chin up)."""
     v = u - _t_cut(); xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
@@ -794,7 +794,7 @@ def _side_cam(u):
     return np.array([tx + 0.3, 1.0, MZ0 + 4.3]), np.array([tx + 0.3, 0.8, MZ0]), 46.0, 860.0
 def _front_cam():
     cx, cz = _cel(); mid = cx + 0.95
-    return np.array([mid, 1.05, cz + 4.9]), np.array([mid, 0.85, cz]), 46.0, 900.0
+    return np.array([mid, 1.05, cz + 4.4]), np.array([mid, 0.85, cz]), 46.0, 890.0
 def S_mbappe(u):
     if u < _t_cut():                          # SIDE-ON: the full strike and the landing on his shooting foot
         at = _mb_at(u); M = striker("mbappe", at, MX0, MZ0)
@@ -819,7 +819,7 @@ def S_mbappe(u):
     q = eout((u - _tp()) / 0.16) if u > _tp() else 0.0
     if q > 0:                                 # PUNCH-IN on Mbappé's deadpan face (sound cue here), then a slow creep closer
         H = M["head"]; creep = 0.25 * min(1, (u - _tp()) / 1.5)
-        e = e + (H + np.array([0.1, 0.02, 1.45 - creep]) - e) * q; l = l + (H - l) * q; fv = fv + (34 - fv) * q; cy = cy + (820 - cy) * q
+        e = e + (H + np.array([0.1, -0.05, 2.3 - creep]) - e) * q; l = l + (H - l) * q; fv = fv + (38 - fv) * q; cy = cy + (720 - cy) * q
     cam = Cam(e, l, fov=fv, cy=cy)
     im = scene3d(cam, [(C, KITS["cunha"], "cunha"), (M, KITS["mbappe"], "mbappe")], [])
     if v > 1.0 and q == 0: label(im, "Mbappé", cam.p(M["pelvis"])[0], 1185, size=40, name="mtag"); label(im, "Cunha", cam.p(C["pelvis"])[0], 1185, size=40, name="ctag")
