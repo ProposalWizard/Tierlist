@@ -57,3 +57,8 @@ Rebuild: `python3 build.py --seed 2` (38.0 s). `--scan A B` prints length and wi
 - **Contrast:** pure white ring with a dark halo and a stronger glow, on a deep green radial gradient (lit behind the ring, near-black at the edges). The pitch stripes are only a faint hint now.
 - Out badges no longer wedge between the ring and the screen edge (walls only start below the ring's widest point).
 - **Fair:** 32° gap and the 30-38 s range kept. **Seed 6** was the first in range (36.6 s). Big six cast: 1 Liverpool, 2 Man United, 3 Barcelona, 4 Arsenal, 5 Real Madrid, 6 Bayern. 41.8 s long.
+
+## Update 7 Dec 2026 (Harry: "the teams aren't actually going through the hole sometimes, sometimes phasing through, make it HARD sides")
+- **The ring is now a solid arc with round ends.** Every badge, inside or leaving, is pushed off the nearest point of the line, so the only way out is through the opening. When the ring turns into a badge it shoves it instead of sliding over it. A badge counts as out once its centre is past the line.
+- **Checked by measurement:** `python3 check_phase.py 5` looks at every badge in every frame. Result: 0 frames where a badge overlaps the line.
+- **Fair:** 32° gap and the 30-38 s range kept. **Seed 5** was the first in range (34.5 s). Big six cast: 1 Barcelona, 2 Real Madrid, 3 Arsenal, 4 Man United, 5 Liverpool, 6 Bayern. 39.7 s long.

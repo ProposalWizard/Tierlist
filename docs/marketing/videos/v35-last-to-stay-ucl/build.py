@@ -65,30 +65,32 @@ def simulate(seed, max_t=120.0):
         P += V * dt
         rad[st == 2] = np.maximum(BRP, rad[st == 2] - 60 * dt)                  # an out badge shrinks to pile size as it falls
         dx = P[:, 0] - CX; dy = P[:, 1] - CY; dist = np.hypot(dx, dy) + 1e-9
-        for i in np.where((st == 0) & (dist > rin))[0] if t_end is None else []:
-            nx, ny = dx[i] / dist[i], dy[i] / dist[i]; a = math.atan2(dy[i], dx[i])
-            da = (a - gap_ang + math.pi) % (2 * math.pi) - math.pi
-            if abs(da) < gw / 2:
-                # in the opening: no ring here, only the two round ends of the line. Harry 7 Dec: badges were "hovering over
-                # the exit" (the old rule needed the whole badge inside a narrower window, so one half over the gap bounced).
-                for sgn in (-1, 1):
-                    ca = gap_ang + sgn * gw / 2; cx, cy = CX + R * math.cos(ca), CY + R * math.sin(ca)
-                    ex, ey = P[i, 0] - cx, P[i, 1] - cy; ed = math.hypot(ex, ey) + 1e-9; lim0 = BR + LINE / 2
-                    if ed < lim0:
-                        ex, ey = ex / ed, ey / ed; P[i] = (cx + ex * lim0, cy + ey * lim0)
-                        vn = V[i, 0] * ex + V[i, 1] * ey
-                        if vn < 0: V[i, 0] -= 2.0 * vn * ex; V[i, 1] -= 2.0 * vn * ey; events.append((t, "hoop", i, min(1.0, -vn / 1400)))
-                ox, oy = (P[i, 0] - CX) / dist[i], (P[i, 1] - CY) / dist[i]
-                if V[i, 0] * ox + V[i, 1] * oy > 0:                               # in the opening and heading out: it is out, and it goes
-                    vr = V[i, 0] * ox + V[i, 1] * oy
-                    if vr < EXIT_V: V[i] += ((EXIT_V - vr) * ox, (EXIT_V - vr) * oy)
-                    st[i] = 2; order.append(i); last_out = t; events.append((t, "out", i, 1.0)); clear[i] = False
-                    if left - 1 == 1: t_end = t; max_t = t + 9.0
-            else:
-                vn = V[i, 0] * nx + V[i, 1] * ny
-                if vn > 0:
-                    V[i, 0] -= 2.0 * vn * nx; V[i, 1] -= 2.0 * vn * ny; events.append((t, "hoop", i, min(1.0, vn / 1400)))
-                P[i] = (CX + nx * rin, CY + ny * rin)
+        # Harry 7 Dec: "the teams aren't actually going through the hole sometimes, phasing through, make it HARD sides".
+        # The ring is a solid arc with round ends. Every badge, in or out, is pushed off the nearest point of it, so the
+        # only way out is through the opening, and a turning ring shoves a badge rather than sliding over it.
+        near = np.where((np.abs(dist - R) < rad + LINE / 2 + 2) & ((st == 2) | (t_end is None)))[0]
+        for i in near:
+            a = math.atan2(dy[i], dx[i]); da = (a - gap_ang + math.pi) % (2 * math.pi) - math.pi
+            if abs(da) >= gw / 2: qa = a                                          # solid part: nearest point on the line
+            else: qa = gap_ang + math.copysign(gw / 2, da)                        # in the opening: the nearer round end
+            qx, qy = CX + R * math.cos(qa), CY + R * math.sin(qa)
+            ex, ey = P[i, 0] - qx, P[i, 1] - qy; ed = math.hypot(ex, ey); lim0 = rad[i] + LINE / 2
+            if ed >= lim0: continue
+            if ed < 1e-6: sg = 1 if dist[i] > R else -1; ex, ey, ed = sg * dx[i] / dist[i], sg * dy[i] / dist[i], 1.0
+            ex, ey = ex / ed, ey / ed
+            # the ring turns: its surface moves at OMEGA*R along the tangent
+            wx, wy = -OMEGA * (qy - CY), OMEGA * (qx - CX)
+            P[i] = (qx + ex * lim0, qy + ey * lim0)
+            vn = (V[i, 0] - wx) * ex + (V[i, 1] - wy) * ey
+            if vn < 0:
+                e = 1.0 if st[i] == 0 else 0.4
+                V[i, 0] -= (1 + e) * vn * ex; V[i, 1] -= (1 + e) * vn * ey
+                if st[i] == 0: events.append((t, "hoop", i, min(1.0, -vn / 1400)))
+        dx = P[:, 0] - CX; dy = P[:, 1] - CY; dist = np.hypot(dx, dy) + 1e-9
+        for i in np.where((st == 0) & (dist > R))[0] if t_end is None else []:  # centre past the line, through the opening: out
+            st[i] = 2; order.append(i); last_out = t; events.append((t, "out", i, 1.0)); clear[i] = False
+            if left - 1 == 1: t_end = t; max_t = t + 9.0
+            left -= 1
         if t_end is None:
             sp = np.hypot(V[:, 0], V[:, 1]) + 1e-9; m = st == 0
             V[m & (sp > VMAX)] *= (VMAX / sp[m & (sp > VMAX)])[:, None]
@@ -97,16 +99,11 @@ def simulate(seed, max_t=120.0):
         o = np.where(st == 2)[0]
         for i in o:
             ro = R + LINE / 2 + rad[i]
-            if not clear[i]:                                                      # still passing through the gap: let it go
+            if not clear[i]:                                                      # finishing its exit: keep it moving outward
                 if dist[i] >= ro: clear[i] = True
                 else:
                     vr = (V[i, 0] * dx[i] + V[i, 1] * dy[i]) / dist[i]
                     if vr < EXIT_V: V[i] += (dx[i] / dist[i] * (EXIT_V - vr), dy[i] / dist[i] * (EXIT_V - vr))
-                continue
-            if dist[i] < ro:
-                nx, ny = dx[i] / dist[i], dy[i] / dist[i]; vn = V[i, 0] * nx + V[i, 1] * ny
-                if vn < 0: V[i, 0] -= 1.4 * vn * nx; V[i, 1] -= 1.4 * vn * ny
-                P[i] = (CX + nx * ro, CY + ny * ro)
             if P[i, 1] > FLOOR - rad[i]:
                 P[i, 1] = FLOOR - rad[i]
                 if V[i, 1] > 0: V[i, 1] *= -0.25
