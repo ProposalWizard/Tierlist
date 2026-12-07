@@ -84,7 +84,10 @@ def transcribe(audio, cache, model="small.en"):
     if os.path.exists(cache) and os.path.getmtime(cache) > os.path.getmtime(audio): return json.load(open(cache))
     from faster_whisper import WhisperModel
     m = WhisperModel(model, device="cpu", compute_type="int8")
-    segs, _ = m.transcribe(audio, language="en", word_timestamps=True, vad_filter=False, condition_on_previous_text=False,
+    import subprocess, soundfile as sf                   # decode ourselves (this machine's PyAV is newer than faster_whisper expects)
+    tmp = cache + ".16k.wav"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", audio, "-ac", "1", "-ar", "16000", tmp], check=True)
+    pcm, _ = sf.read(tmp, dtype="float32"); os.remove(tmp)
+    segs, _ = m.transcribe(pcm, language="en", word_timestamps=True, vad_filter=False, condition_on_previous_text=False,
                            initial_prompt="Matheus Cunha, Mbappé, Wolves, Foden, Gabriel, Raya, xG, Knowitball.")
     words = [[w.word.strip(), float(w.start), float(w.end)] for sg in segs for w in sg.words]
     json.dump(words, open(cache, "w")); return words

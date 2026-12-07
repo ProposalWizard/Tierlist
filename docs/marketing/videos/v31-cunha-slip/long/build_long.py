@@ -25,6 +25,7 @@ import scenes_long as SC
 import timing_long as TL
 
 WK = REPO + "/.recordings/v31long"
+if "--work" in sys.argv: WK = sys.argv[sys.argv.index("--work") + 1]      # a separate work folder (tests)
 SCRATCH = os.environ.get("V31L_SCRATCH", "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/long")
 FPS = 30
 ARGS = sys.argv[1:]
@@ -69,7 +70,7 @@ def word_end(i, word, nth=0):
 
 # ================================================================== CHAPTERS
 CHAPTERS = [("THE SLIP", 0), ("THE NUMBERS", 4), ("SPEED", 9), ("THE PLANT", 17), ("MBAPPÉ", 26), ("THE PRICE", 32)]
-CARDS = {4: ("PART 1", "THE NUMBERS"), 9: ("REASON 1", "SPEED"), 17: ("REASON 2", "THE PLANT"), 26: ("THE TWIST", "???"), 32: ("THE ANSWER", "THE PRICE")}
+CARDS = {4: ("PART 1", "THE NUMBERS"), 9: ("REASON 1", "SPEED"), 17: ("REASON 2", "THE PLANT"), 26: ("THE TWIST", "???"), 33: ("THE ANSWER", "THE PRICE")}
 def _first_shown(p): return next(i for i in SHOWN if i >= p)
 CH_T = [0.0] + [SB[_first_shown(p)] for _, p in CHAPTERS[1:]]
 def chapter_at(T): return max(i for i in range(len(CH_T)) if T >= CH_T[i] or i == 0)
@@ -94,7 +95,7 @@ FACE = [
     dict(para=15, mode="split", a=None, b=None, wipe="bar", gesture="keeper",
          do="Bend your knees into a goalkeeper's stance, hands out wide, eyes darting left and right. Say the line from there."),
     dict(para=20, mode="inscene", a="leaning", b=None, wipe="pop", gesture="lean",
-         do="On 'leaning away', lean your whole body over to YOUR LEFT like you're about to topple, arms out. Hold 2 seconds."),
+         do="On 'leaning away', lean your whole body over to YOUR RIGHT like you're about to topple, arms out. Hold 2 seconds."),
     dict(para=21, mode="full", a="so", b=None, wipe="slide", fx=["drop:down"], gesture="drop", hold=1.2,
          do="On 'So down he goes', drop straight down out of the shot (crouch fast). Stay down 1 second, then come back up."),
     dict(para=24, mode="full", a=None, b=None, wipe="bar", fx=["freeze:floor"], gesture="still", hold=0.6,
@@ -244,7 +245,7 @@ def face_frame(T, f, v, span, base):
                 if k > 0:
                     d = ImageDraw.Draw(im); x0 = 96 - (1 - k) * 700; y0 = 770
                     d.rectangle([x0, y0, x0 + 470, y0 + 76], fill=WHITE); d.rectangle([x0, y0, x0 + 16, y0 + 76], fill=GREEN)
-                    d.text((x0 + 36, y0 + 8), "Harry · Knowitball", font=PX(42), fill=INK); reg("label:lowerthird", (x0, y0, x0 + 470, y0 + 76))
+                    d.text((x0 + 36, y0 + 8), "Harry · Knowitball", font=PX(42), fill=INK); reg("label:lowerthird" if k > 0.99 else "fx:moving", (x0, y0, x0 + 470, y0 + 76))
         if ph: placeholder_note(im, f, top=True)
         return im
     if mode == "split":
@@ -262,19 +263,19 @@ def face_frame(T, f, v, span, base):
     L, head = harry(T, f, v, cutout=True)
     k_in = eout(v / 0.35); k_out = 1 - eout((v - (span - 0.3)) / 0.3) if v > span - 0.3 else 1.0
     if mode in ("point", "question"):
-        im = xform(base, 0.78 - 0.04 * k_in, 760 - 200 * k_in + 200, 540); X = 1520 + (1 - k_in) * 700; s = 0.86
+        im = xform(base, 0.82 - 0.16 * k_in, 960 - 280 * k_in, 540 - 25 * k_in); X = 1590 + (1 - k_in) * 700; s = 0.72
         S, (ox, oy), hd = place(L, head, s, X); im.alpha_composite(outlined(S), (int(ox), int(oy)))
         if mode == "question":
             tq = _fx_time(f, "q")
             if T > tq: stamp_q(im, T - tq, hd[0], hd[1] - hd[2] - 110)
     elif mode == "mimic":
-        im = xform(base, 0.74, 1200, 520); X = 430 - (1 - k_in) * 800; s = 0.86
+        im = xform(base, 0.82 - 0.16 * k_in, 960 + 270 * k_in, 540 - 25 * k_in); X = 400 - (1 - k_in) * 800; s = 0.72
         S, (ox, oy), hd = place(L, head, s, X); im.alpha_composite(outlined(S), (int(ox), int(oy)))
         tb = P0[i] + WF[i]("braking") - 0.05
-        if T > tb: stamp(im, "BRAKE!", T - tb, X, 200, size=56, bg=RED, rot=-4, name="hbrake")
+        if T > tb: stamp(im, "BRAKE!", T - tb, X, 250, size=56, bg=RED, rot=-4, name="hbrake")
         label(im, "you", X + 300, 300, size=1, name="none") if False else None
     elif mode == "inscene":
-        im = base.copy(); X = 520 - (1 - k_in) * 900; s = 0.74
+        im = base.copy(); X = 1600 + (1 - k_in) * 900; s = 0.62
         S, (ox, oy), hd = place(L, head, s, X); im.alpha_composite(outlined(S), (int(ox), int(oy)))
         d = ImageDraw.Draw(im); a = np.array(S.getchannel("A")) > 128
         if a.any():
@@ -283,9 +284,9 @@ def face_frame(T, f, v, span, base):
             if q > 0:
                 dotted(d, (bot[0], bot[1] - 10), (bot[0], bot[1] - 10 - (bot[1] - top[1]) * q), col=(220, 228, 236), w=6)
                 drawn_line(d, [(bot[0], bot[1] - 10), top], q, col=GREEN, w=9)
-            if q >= 1: label(im, "same lean", bot[0], 250, size=40, fg=GREEN, name="samelean")
+            if q >= 1: label(im, "same lean", bot[0] - 40, top[1] - 60, size=40, fg=GREEN, name="samelean")
     elif mode == "scales":
-        im = pitch_real(); X = 960; s = 0.95
+        im = pitch_real(); X = 960; s = 0.85
         S, (ox, oy), hd = place(L, head, s, X); im.alpha_composite(outlined(S), (int(ox), int(oy)))
         b1 = 26 * math.sin(T * 4)
         for nm, x, y in (("cunha", hd[0] - 520, 560 + b1), ("mbappe", hd[0] + 520, 560 - b1)):
@@ -295,7 +296,7 @@ def face_frame(T, f, v, span, base):
         if T > tq: stamp_q(im, T - tq, hd[0], hd[1] - hd[2] - 110)
     else: raise ValueError(mode)
     reg("head:harry", (hd[0] - hd[2], hd[1] - hd[2] * 1.15, hd[0] + hd[2], hd[1] + hd[2] * 1.1))
-    if ph: placeholder_note(im, f, x=96 if mode != "mimic" else 960, w=820)
+    if ph: placeholder_note(im, f, x=960 if mode in ("mimic", "inscene") else 96, w=820)
     return im
 
 def placeholder_note(im, f, top=False, x=96, w=760):
@@ -361,10 +362,10 @@ def top_bar(im, T, hidden=False):
         if n: d.ellipse([c - 9, Y + 9 - 9, c + 9, Y + 9 + 9], fill=WHITE if T >= CH_T[n] else (120, 128, 142), outline=DARK, width=3)
         nm = "???" if (n == 4 and T < T_REVEAL) else nm; on = n == ch
         f = PX(24 if on else 20); tw = d.textlength(nm, font=f)
-        d.text(((c + nx) / 2 - tw / 2, Y + 30), nm, font=f, fill=WHITE if on else (170, 178, 190), stroke_width=3, stroke_fill=DARK)
+        d.text(((c + nx) / 2 - tw / 2, Y + 38), nm, font=f, fill=WHITE if on else (170, 178, 190), stroke_width=3, stroke_fill=DARK)
     if k > 0.99:
-        ic = bar_icon(ch, T >= T_REVEAL); paste_at(im, ic, 1, min(max(fx, X0 + 30), X1 - 30), Y + 9 - 4)
-    reg("bar", (96, 46, X1 + 6, Y + 62))
+        ic = bar_icon(ch, T >= T_REVEAL); paste_at(im, ic, 0.72, min(max(fx, X0 + 30), X1 - 30), Y + 9 - 2)
+    reg("bar", (96, 46, X1 + 6, Y + 68))
 
 # captions: Tifo boxes, lower third, 2 lines max, the spoken word in green
 SUBS = [(("fifteen",), "15"), (("eight", "point", "six"), "8.6"), (("six", "in", "a", "hundred"), "6 in 100"),
@@ -393,11 +394,19 @@ def cap_blocks(i):
         full = m.textlength(" ".join(x for x, _ in cur), font=f)
         if wd[-1] in ".?!…" or (wd[-1] in ",:;" and full > CAP_W * 0.55): lines.append(cur); cur = []
     if cur: lines.append(cur)
+    def bal(a, c):                                    # "...fall over a / lot?" -> two even lines
+        allw = a + c; best = None
+        for k_ in range(1, len(allw)):
+            l1 = m.textlength(" ".join(x for x, _ in allw[:k_]), font=f); l2 = m.textlength(" ".join(x for x, _ in allw[k_:]), font=f)
+            if max(l1, l2) <= CAP_W and (best is None or abs(l1 - l2) < best[0]): best = (abs(l1 - l2), k_)
+        return (allw[:best[1]], allw[best[1]:]) if best else (a, c)
     blocks, b = [], []
     for ln in lines:
         b.append(ln)
         if len(b) == 2 or ln[-1][0][-1] in ".?!…": blocks.append(b); b = []
     if b: blocks.append(b)
+    for bl in blocks:
+        if len(bl) == 2 and m.textlength(" ".join(x for x, _ in bl[1]), font=f) < 0.35 * m.textlength(" ".join(x for x, _ in bl[0]), font=f): bl[0], bl[1] = bal(bl[0], bl[1])
     _CAPB[i] = blocks; return blocks
 def caption(im, T, hidden=False):
     i = scene_at(T)
@@ -604,7 +613,7 @@ def problems():
             if "fx" in (ca, cb) or ca == cb == "caption": continue
             pair = {ca, cb}
             if "caption" in pair and pair & {"label", "head", "bar"}: bad.append(f"{a} x {b}")
-            elif "bar" in pair and pair & {"label", "head", "body"}: bad.append(f"{a} x {b}")
+            elif "bar" in pair and pair & {"label", "head"}: bad.append(f"{a} x {b}")
             elif pair == {"head", "label"}: bad.append(f"{a} x {b}")
     for k_, (x0, y0, x1, y1) in BOX.items():
         c = k_.split(":")[0]

@@ -69,7 +69,9 @@ def prepare(cam_path, audio_path, work):
 
 class Cam:
     def __init__(s, cam_path, info, work, lag=0.0):
-        s.path, s.info, s.lag = cam_path, info, lag; s.dir = f"{work}/cam"; os.makedirs(s.dir, exist_ok=True)
+        s.path, s.info, s.lag = cam_path, info, lag
+        st = os.stat(cam_path); sig = f"{os.path.basename(cam_path)}_{st.st_size}_{int(st.st_mtime)}".replace(" ", "_")
+        s.dir = f"{work}/cam_{sig}"; os.makedirs(s.dir, exist_ok=True)            # one cache per camera file
         s.filt = crop_filter(info["w"], info["h"]); s._lut = None; s._seg = None
     def _idx(s, t): return max(0, min(int(round((t + s.lag) * FPS)), int(s.info["dur"] * FPS) - 1))
     def extract(s, ranges):

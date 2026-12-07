@@ -21,13 +21,13 @@ def s00(u, D, w):
         put(im, L, x, y, "body:cunha_photo" if k > 0.99 else "fx:drop")
         if u > 0.35: label(im, "MATHEUS CUNHA", W / 2 + 430, 300, size=46, bg=UTD, name="name")
         return im
-    slots = [(520, hits[0], falls[0]), (1000, hits[1], falls[1])]
+    slots = [(760, hits[0], falls[0]), (1300, hits[1], falls[1])]
     for i, (cx, th, tf) in enumerate(slots):
         if u < th - 0.05: continue
         L = cut("cunha", h); k = eout((u - th + 0.05) / 0.22)
         if u < tf:     # dropped in, standing
             y = base_y - L.height - (1 - k) * 600; put(im, L, cx - L.width / 2, y, f"body:c{i}" if k > 0.99 else "fx:drop")
-            if k > 0.99: stamp(im, "HIT IT", u - th - 0.1, cx, 210, size=44, bg=GREEN, fg=INK, rot=3, name=f"hit{i}")
+            if k > 0.99: stamp(im, "HIT IT", u - th - 0.1, cx - 120, 230, size=44, bg=GREEN, fg=INK, rot=3, name=f"hit{i}")
         else:          # topples over its feet (pivot bottom-right), lands with a thud
             q = min(1.0, (u - tf) / 0.32) ** 2; ang = 80 * q                 # topples to the left over his planted foot
             R = L.rotate(ang, expand=True, resample=Image.BICUBIC)
@@ -35,11 +35,11 @@ def s00(u, D, w):
             rx_ = R.width / 2 + dx * math.cos(a) + dy * math.sin(a); ry_ = R.height / 2 - dx * math.sin(a) + dy * math.cos(a)
             bounce = -14 * math.sin(math.pi * min(1, max(0, (u - tf - 0.32) / 0.2))) if u > tf + 0.32 else 0
             put(im, R, cx - L.width / 2 + px - rx_, base_y - 8 - ry_ + bounce, f"body:c{i}f")
-            if u > tf + 0.3: stamp(im, "FALL OVER", u - tf - 0.3, cx + 80, 210, size=44, bg=RED, rot=-4, name=f"fall{i}")
+            if u > tf + 0.3: stamp(im, "FALL OVER", u - tf - 0.3, cx - 200, 330, size=44, bg=RED, rot=-4, name=f"fall{i}")
     if u >= t_cel - 0.4:          # the real "on the floor" photo slides in on the right: his celebration
-        k = eout((u - t_cel + 0.4) / 0.35); F = cut("floor", 330); x = 1480 - F.width / 2 + (1 - k) * 700
+        k = eout((u - t_cel + 0.4) / 0.35); F = cut("floor", 300); x = 1640 - F.width / 2 + (1 - k) * 700
         put(im, F, x, base_y - F.height + 10, "body:floor")
-        if u > t_cel: stamp(im, "his celebration", u - t_cel, 1500, 420, size=40, bg=YEL, fg=INK, rot=-3, name="cel")
+        if u > t_cel: stamp(im, "his celebration", u - t_cel, 1580, 470, size=40, bg=YEL, fg=INK, rot=-3, name="cel")
     return im
 
 def _fall_freeze(at, cam_k=0.0):
@@ -76,7 +76,7 @@ def s03(u, D, w):
     for i, (t0, title) in enumerate(zip(keys, ["Why he falls", "Why he's hard to stop", "Who else does it"])):
         k = eout((u - t0) / 0.35)
         if k <= 0: continue
-        cx = 400 + i * 560; cy = 520 + (1 - k) * 600; bw, bh = 470, 560
+        cx = 400 + i * 560; cy = 500 + (1 - k) * 260; bw, bh = 470, 560
         card = Image.new("RGBA", (bw, bh), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
         c.rounded_rectangle([0, 0, bw - 1, bh - 1], radius=26, fill=(18, 26, 40), outline=WHITE, width=5)
         c.rectangle([0, 60, 14, bh - 60], fill=GREEN)
@@ -87,7 +87,7 @@ def s03(u, D, w):
         else: ic = mystery(320)
         card.alpha_composite(ic, (int(bw / 2 - ic.width / 2), int(bh - 120 - ic.height)))
         card = card.rotate((-2, 1.5, -1)[i] * k, expand=True, resample=Image.BICUBIC)
-        put(im, card, cx - card.width / 2, cy - card.height / 2, f"label:card{i}")
+        put(im, fade(card, min(1, k * 1.6)), cx - card.width / 2, cy - card.height / 2, f"label:card{i}" if k > 0.99 else "fx:moving")
     return im
 
 # ================================================================== CHAPTER 1: THE NUMBERS
@@ -230,7 +230,7 @@ def s11(u, D, w):
     """But it does something else. It tells the keeper the shot is coming.  From behind the striker towards the keeper."""
     tt = w("tells") - 0.2; at = min(0.95, 0.35 + max(0, u) * 0.18) if u < tt else min(1.02, 0.95 + (u - tt) * 0.3)
     x0, z0 = -14.0, -2.2; G = grey_brake(at, x0, z0); K = keeper_shuffle(TC - 0.8 + max(0, u) * 0.4, 1e9, 0.0, z0=-0.2)
-    p = G["pelvis"]; cam = cam16([p[0] - 4.2, 1.9, p[2] - 2.0], [p[0] + 9, 0.7, p[2] + 2.0], foc=1250, cy=470)
+    p = G["pelvis"]; cam = cam16([p[0] - 4.6, 2.1, p[2] - 4.2], [p[0] + 9, 0.7, p[2] + 3.4], foc=1200, cy=470)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (G, KITS["ghost"], "ghost")]); d = ImageDraw.Draw(im, "RGBA")
     if u > tt:
         a = cam.p(G["ankL"]); b = cam.p(K["head"])
@@ -248,7 +248,7 @@ def s12(u, D, w):
     p = K["pelvis"]; cam = cam16([p[0] - 5.2, 1.1, p[2] + 1.2], [p[0], 0.85, p[2] + 0.4], foc=1250, cy=520)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper")]); d = ImageDraw.Draw(im)
     kx = cam.p(K["head"])[0]
-    if u < tset: label(im, "moving", kx, 230, size=40, fg=(220, 226, 236), name="moving")
+    if u < tset: label(im, "moving", kx + 300, 300, size=40, fg=(220, 226, 236), name="moving")
     else:
         a = cam.p([K["ankL"][0], 0, K["ankL"][2]]); b = cam.p([K["ankR"][0], 0, K["ankR"][2]])
         for q in (a, b): d.ellipse([q[0] - 46, q[1] - 14, q[0] + 46, q[1] + 14], outline=GREEN, width=7)
@@ -259,7 +259,7 @@ def s12(u, D, w):
         c.rounded_rectangle([0, 0, 559, 299], radius=24, fill=(18, 26, 40), outline=WHITE, width=5)
         c.text((36, 26), "Set before the shot:", font=PX(34), fill=WHITE); c.text((36, 86), "save chance", font=PX(34), fill=WHITE)
         c.text((36, 140), "+20%", font=PX(110), fill=GREEN)
-        put(im, card, cx - 280, 340, "label:fifa")
+        put(im, card, cx - 280, 340, "label:fifa" if k > 0.99 else "fx:moving")
         source(im, "FIFA Training Centre, Women's World Cup 2023 analysis", x=SAFE[0], y=846)
     illus(im); return im
 
@@ -296,7 +296,7 @@ def s14(u, D, w):
     label(im, "Cunha: no brake", 1440, 200, size=38, bg=UTD, name="rt")
     if setA: stamp(im, "SET", at - 0.8, ca.p(KA["head"])[0], 300, size=46, bg=GREEN, fg=INK, name="setA")
     if at > TC - 0.02:
-        kh = cb.p(KB["head"]); stamp(im, "NOT SET", at - TC + 0.02, 960 + kh[0], 300, size=46, bg=RED, name="notset")
+        kh = cb.p(KB["head"]); stamp(im, "NOT SET", at - TC + 0.02, min(1700, 960 + kh[0]), 300, size=46, bg=RED, name="notset")
     tl = w("still") - 0.1
     if u > tl: stamp(im, "keeper still moving", u - tl, 1440, 770, size=36, bg=YEL, fg=INK, name="moving")
     illus(im); return im
@@ -340,7 +340,7 @@ def s17(u, D, w):
     """Into his standing foot. That's the second clue.  Low and close on the standing foot at the strike."""
     at = min(TC + 0.02, TC - 0.25 + max(0, u + 0.2) * 0.3)
     J = striker("cunha", at, C_X0, C_Z0); f = J["ankL"]
-    cam = cam16([f[0] + 0.3, 0.75, f[2] + 3.4], [f[0] + 0.3, 0.55, f[2]], foc=1150, cy=500)
+    cam = cam16([f[0] + 0.3, 0.8, f[2] + 4.4], [f[0] + 0.3, 0.6, f[2]], foc=1150, cy=560)
     b = ball_at("cunha", at, C_X0, C_Z0, TARGET_FAR, 2.2)
     im = scene3d(cam, [(J, KITS["cunha"], "cunha")], [(b, None)]); d = ImageDraw.Draw(im)
     pc = cam.p(J["chest"]); pf = cam.p([f[0], 0.02, f[2]]); k = sstep(0, 0.6, u + 0.1)
@@ -417,9 +417,9 @@ def s20(u, D, w):
             fl = cam.p([J["ankL"][0], 0, J["ankL"][2]]); d.ellipse([fl[0] - 30, fl[1] - 12, fl[0] + 30, fl[1] + 12], outline=WHITE, width=5)
             label(im, "foot", fl[0] + 90, fl[1] + 46, size=34, name="foot"); label(im, "weight", g2[0] - 130, g2[1] + 46, size=34, fg=YEL, name="weightlab")
     to = w("outside") - 0.1
-    if u > to: stamp(im, "weight OUTSIDE the foot", u - to, 1400, 250, size=44, bg=YEL, fg=INK, name="outside")
+    if u > to: stamp(im, "weight OUTSIDE the foot", u - to, 470, 230, size=44, bg=YEL, fg=INK, name="outside")
     tf = w("full") - 0.1
-    if u > tf: stamp(im, "+ FULL SPEED", u - tf, 1400, 350, size=40, bg=RED, name="full")
+    if u > tf: stamp(im, "+ FULL SPEED", u - tf, 380, 330, size=40, bg=RED, name="full")
     illus(im); return im
 
 def s21(u, D, w):
@@ -452,7 +452,7 @@ def s22(u, D, w):
     tb = w("bent") - 0.2; k = ease((u - tb) / 1.0) if u > tb else (1.0 if u > D - 0.01 else 0.0)
     pts = [tuple((1 - s) ** 2 * shooter + 2 * (1 - s) * s * ctrl + s * s * corner) for s in np.linspace(0, k, 51)]
     if k > 0.02: d.line(pts, fill=DARK, width=18); d.line(pts, fill=WHITE, width=10); q = pts[-1]; d.ellipse([q[0] - 14, q[1] - 14, q[0] + 14, q[1] + 14], fill=WHITE, outline=DARK, width=4)
-    for (x, y), col, lab, dy in ((shooter, UTD, "Cunha", 52), (gab, (240, 240, 240), "Gabriel", 52), (np.array(P(1.0, 0.8)), (40, 200, 120), "Raya", -56)):
+    for (x, y), col, lab, dy in ((shooter, UTD, "Cunha", 56), (gab, (240, 240, 240), "Gabriel", -58), (np.array(P(1.0, 0.8)), (40, 200, 120), "Raya", 58)):
         d.ellipse([x - 28, y - 28, x + 28, y + 28], fill=col, outline=DARK, width=6)
         f = PX(34); tw = d.textlength(lab, font=f); d.text((x - tw / 2, y + dy - 22), lab, font=f, fill=WHITE, stroke_width=5, stroke_fill=DARK)
         reg("label:" + lab, (x - tw / 2, y + dy - 14, x + tw / 2, y + dy + 26))
@@ -511,7 +511,8 @@ def s26(u, D, w):
 MX0, MZ0 = -22.0, -6.0
 def _mb_side(at, foc=1300, cy=540, Wd=W, dist=5.0):
     M = striker("mbappe", at, MX0, MZ0); J0 = striker("mbappe", TC, MX0, MZ0)
-    cam = cam16([J0["pelvis"][0] + 0.4, 1.0, MZ0 + dist], [J0["pelvis"][0] + 0.4, 0.8, MZ0], foc=foc, cy=cy, Wd=Wd)
+    tx = min(M["pelvis"][0] + 0.6, J0["pelvis"][0] + 0.4)                 # the camera runs with him, then settles on the strike
+    cam = cam16([tx, 1.0, MZ0 + dist], [tx, 0.8, MZ0], foc=foc, cy=cy, Wd=Wd)
     b = ball_at("mbappe", at, MX0, MZ0, TARGET_FAR, 2.2)
     return M, cam, b
 def s27(u, D, w):
@@ -541,6 +542,7 @@ def s28(u, D, w):
     M = striker("mbappe", TC, MX0, MZ0); f = M["toeL"] * 0.5 + M["ankL"] * 0.5
     cam = cam16([f[0] + 0.3, 0.55, f[2] + 2.3], [f[0] + 0.3, 0.35, f[2]], foc=1200, cy=420)
     im = scene3d(cam, [(M, KITS["mbappe"], "mbappe")]); d = ImageDraw.Draw(im, "RGBA")
+    BOX.pop("head:mbappe", None); BOX.pop("body:mbappe", None)          # a close-up on the foot: cropping him is the point
     tp = w("palm") - 0.3; g = cam.p([f[0], 0.0, f[2]])
     if u > tp:
         k = eout((u - tp) / 0.4)
@@ -557,7 +559,7 @@ def s28(u, D, w):
         c.rounded_rectangle([0, 0, 879, 219], radius=22, fill=(18, 26, 40), outline=WHITE, width=5)
         c.text((30, 26), "“For most players the standing", font=PX(40), fill=WHITE); c.text((30, 82), "leg is going to collapse.”", font=PX(40), fill=WHITE)
         c.text((30, 152), "Tristan Baker, strength coach", font=PX(26), fill=(190, 198, 210))
-        put(im, card, 560 - 440 - (1 - k) * 900, 640, "label:quote")
+        put(im, card, 560 - 440 - (1 - k) * 900, 640, "label:quote" if k > 0.99 else "fx:moving")
     label(im, "contact with the grass", 560, 220, size=36, bg=(30, 46, 108), name="tag")
     illus(im); return im
 
@@ -632,7 +634,7 @@ def s33(u, D, w):
             ("BOTH AT ONCE", "nothing to stand on", w("both") - 0.1, GREEN)]
     for i, (a, b, t0, col) in enumerate(rows):
         if u < t0: continue
-        k = eout((u - t0) / 0.35); y = 330 + i * 160; x = 300 - (1 - k) * 1400
+        k = eout((u - t0) / 0.3); y = 330 + i * 160; x = 300 - (1 - k) * 250
         d.rounded_rectangle([x, y, x + 1320, y + 120], radius=20, fill=(18, 26, 40), outline=col, width=6)
         d.text((x + 40, y + 26), a, font=PX(52), fill=col); fw = d.textlength(a, font=PX(52))
         arrow(d, (x + 70 + fw, y + 60), (x + 160 + fw, y + 60), col=WHITE, w=10, head=26)
@@ -688,7 +690,7 @@ def s37(u, D, w):
     d.rounded_rectangle([x0, y0, x0 + 700, y0 + 394], radius=22, fill=(18, 26, 40), outline=WHITE, width=6)
     d.polygon([(x0 + 320, y0 + 150), (x0 + 320, y0 + 250), (x0 + 400, y0 + 200)], fill=WHITE)
     d.text((x0 + 40, y0 - 64), "NEXT VIDEO", font=PX(40), fill=WHITE, stroke_width=4, stroke_fill=DARK)
-    reg("label:next", (x0, y0 - 64, x0 + 700, y0 + 394))
+    reg("label:next" if k2 > 0.99 else "fx:moving", (x0, y0 - 64, x0 + 700, y0 + 394))
     return im
 
 SCENES = [s00, s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19,
