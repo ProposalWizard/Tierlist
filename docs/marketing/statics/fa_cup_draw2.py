@@ -24,6 +24,15 @@ def draw(H):
     hero = Image.fromarray(band, "RGBA"); g = Image.new("L", (1, hb)); g.putdata([int(255 * min(1, (hb - y) / 90)) for y in range(hb)])
     hero.putalpha(Image.fromarray(np.minimum(np.array(hero.getchannel("A")), np.array(g.resize((W, hb))))))
     im.alpha_composite(hero)
+    # blurred players behind the names (Higgsfield AI, anonymous, no badges): blue on the Chelsea side, red on the United side
+    for nm, xpos, flip in (("blue", 90, False), ("red", 430, True)):
+        p = cutout(PH + f"cut_pl_{nm}.png", int(hb * 1.15))
+        if flip: p = p.transpose(Image.FLIP_LEFT_RIGHT)
+        a = p.getchannel("A"); p = ImageEnhance.Brightness(p.convert("RGB")).enhance(0.95).convert("RGBA"); p.putalpha(a.point(lambda v: int(v * 0.9)))
+        p = p.filter(ImageFilter.GaussianBlur(4))
+        lay = Image.new("RGBA", im.size); lay.alpha_composite(p, (xpos, hb - p.height + 60))
+        m = Image.new("L", (1, H)); m.putdata([255 if y < hb - 120 else max(0, int(255 * (hb - y) / 120)) for y in range(H)]); m = m.resize(im.size)
+        lay.putalpha(Image.fromarray(np.minimum(np.array(lay.getchannel("A")), np.array(m)))); im.alpha_composite(lay)
     d = ImageDraw.Draw(im); d.line([(560 + hb / 2 * 0.35 + 8, 0), (560 - hb / 2 * 0.35 + 8, hb)], fill=LIME, width=14)
     # Cunha for United, right side, breaking the band
     tr = cutout(PH + "cut_trophy.png", hb - 30 if not sq else hb - 20).rotate(-6, expand=True, resample=Image.BICUBIC)   # Higgsfield AI trophy, no real person
