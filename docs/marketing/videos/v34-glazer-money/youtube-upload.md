@@ -1,7 +1,7 @@
 # v34 Glazer money: YouTube upload sheet (7 Dec 2026)
 
 File: .recordings/glazer-long/knowitball-glazer-money.mp4 (2:59)
-Thumbnails: .recordings/glazer-long/thumb_A.png ("£1 BILLION ON DEBT"), thumb_B.png ("HOW THE GLAZERS BOUGHT UNITED WITH UNITED'S MONEY")
+Thumbnails (Cunha style, Harry 7 Dec): .recordings/glazer-long/thumb_C.png ("THE GLAZER DEBT / EXPLAINED"), thumb_D.png ("WHO PAID FOR IT? / £1BN+ OF DEBT"). Older busy ones: thumb_A, thumb_B.
 
 Title (pick one):
 1. How the Glazers Bought Man United With United's Own Money

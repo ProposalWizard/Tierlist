@@ -34,3 +34,24 @@ s = Image.new("RGB", (1280, 360 * 2 + 10), (40, 40, 40))
 s.paste(Image.open(O + "thumb_A.png").resize((640, 360)), (0, 0)); s.paste(Image.open(O + "thumb_B.png").resize((640, 360)), (640, 0))
 s.paste(Image.open(O + "thumb_A.png").resize((320, 180)), (0, 370)); s.paste(Image.open(O + "thumb_B.png").resize((320, 180)), (330, 370))
 s.save(O + "thumbs_compare.jpg")
+
+# v2, Harry 7 Dec: "more like the cunha one, simplistic, viral vibes". Flat background, one cut-out, few words, one box.
+def flat(c1, c2, stripes=False):
+    im = Image.new("RGBA", (W, H), c1 + (255,)); d = ImageDraw.Draw(im)
+    if stripes:
+        for i in range(0, W, 160): d.rectangle((i, 0, i + 79, H), fill=c2 + (255,))
+    return im
+def C():
+    im = flat((14, 16, 20), (14, 16, 20)); g = person("glazer_cut.png", 600); im.alpha_composite(g, (W - g.width - 60, H - g.height + 20))
+    d = ImageDraw.Draw(im)
+    shadow_text(d, (60, 110), "THE GLAZER", P(104), WHITE, 0); shadow_text(d, (60, 235), "DEBT", P(150), WHITE, 0)
+    tag(d, 66, 440, "EXPLAINED", P(78), (61, 220, 132), (12, 14, 16)); return im
+def D():
+    im = flat((205, 28, 40), (190, 22, 34), True); g = person("glazer_cut.png", 620); im.alpha_composite(g, (20, H - g.height + 30))
+    d = ImageDraw.Draw(im); x0, y0 = 610, 110
+    d.rectangle((x0 + 12, y0 + 12, x0 + 640, y0 + 300), fill=(0, 0, 0)); d.rectangle((x0, y0, x0 + 628, y0 + 288), fill=YEL)
+    d.text((x0 + 40, y0 + 22), "WHO PAID", font=P(98), fill=(12, 14, 16)); d.text((x0 + 40, y0 + 150), "FOR IT?", font=P(98), fill=(12, 14, 16))
+    tag(d, x0 + 30, y0 + 360, "£1BN+ OF DEBT", P(64), (12, 14, 16), WHITE); return im
+C().convert("RGB").save(O + "thumb_C.png"); D().convert("RGB").save(O + "thumb_D.png")
+s = Image.new("RGB", (1290, 360), (40, 40, 40))
+s.paste(Image.open(O + "thumb_C.png").resize((640, 360)), (0, 0)); s.paste(Image.open(O + "thumb_D.png").resize((640, 360)), (650, 0)); s.save(O + "thumbs_CD.jpg")
