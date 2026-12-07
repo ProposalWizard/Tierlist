@@ -1,12 +1,13 @@
-# YouTube upload: "Why Does Cunha Fall When He Shoots? (It's On Purpose)"
+# YouTube upload (video file: .recordings/v31long/knowitball-v31-long-v2.mp4): "Why Does Cunha Fall When He Shoots? (It's On Purpose)"
 
 ## Test & Compare: 3 title + thumbnail pairs (Harry, 7 Dec 2026: "let's do as many as it allows")
 YouTube allows up to 3 versions per long video (titles, thumbnails or pairs). It shows the one with the most watch time to everyone after up to 2 weeks. Upload all 3 as pairs: Studio → the video → Title and Thumbnail → "Test & Compare" (desktop only).
 | | Title | Thumbnail |
 |---|---|---|
 | A | Why Does Cunha Fall When He Shoots? (It's On Purpose) | `.recordings/v31long/thumb_A.jpg`: he strikes, the ball curls into the top corner, the planted foot circled, ON PURPOSE? |
-| B | Cunha Falls Every Time He Shoots. It's On Purpose. | `thumb_B.jpg`: he strikes, GOAL, then he's on the floor. SCORES. FALLS. |
-| C | Why Cunha and Mbappé Fall Over When They Shoot | `thumb_C.jpg`: Cunha and Mbappé either side of the goal. SAME LEAN |
+| B | The Cunha Slip, Explained | `thumb_C.jpg`: plain black, Cunha strikes, THE CUNHA SLIP / EXPLAINED |
+| C | Cunha Falls Every Time He Shoots. Here's Why. | `thumb_D.jpg`: WHY DOES HE FALL? |
+Spare: `thumb_B.jpg` (SCORES. FALLS.), `thumb_C_samelean.jpg` (SAME LEAN).
 Title research: `docs/marketing/research/youtube-title-thumb-2026-12.md`. Thumbnails made by `_shared/yt_thumb3.py`.
 
 ## Description
@@ -19,11 +20,11 @@ Is it on purpose? Tell us in the comments 👇
 
 Chapters
 0:00 The slip
-0:21 The numbers
-0:53 Speed
-1:40 The plant
-2:36 Mbappé
-3:17 The price
+0:19 The numbers
+0:51 Speed
+1:34 The plant
+2:26 Mbappé
+3:03 The price
 
 Sources
 • Opta Analyst (28 May 2025): Cunha's 15 goals from 8.6 xG
