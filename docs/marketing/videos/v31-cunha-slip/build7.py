@@ -41,7 +41,7 @@ CAP_MAX = 1440                # captions may reach about here (Harry allowed a b
 # "|" splits caption blocks, "/" splits the two lines of a block. Spoken words are the same text without the marks.
 TEXT = {
     "hA": "It feels like Matheus Cunha / falls over every time he shoots, | but could it actually / be on purpose…",
-    "hB": "This is the Cunha slip, | explained in 41 seconds.",
+    "hB": "This is the Cunha slip, | explained in 43 seconds.",
     "l2": "To start with, | at Wolves he scored 15 goals | from chances worth 8.6. | Six more than expected.",
     "l3": "Speed. | How: he shoots at full sprint, / with no braking step first. | Why: keepers set their feet / off that braking step, | so his shot arrives while / the keeper is still moving.",
     "l4": "All that speed / has to go somewhere. | Once the ball's gone, / so does he.",
@@ -49,7 +49,7 @@ TEXT = {
     "l6": "Like his winner / against Arsenal. | A 0.04 xG chance.",
     "l7": "And one of the best players / in the world does it too.",
     "l8": "Kylian Mbappé. | Same lean, same slip. | But he lands on / his shooting foot | and keeps running.",
-    "l9": "So yes, Cunha ACTUALLY / slips on purpose.",
+    "l9": "So what do you think? | Does he slip on purpose?",
 }
 EST = dict(hA=4.2, hB=2.4, l2=4.0, l3=6.7, l4=2.9, l5=10.2, l6=2.6, l7=2.5, l8=3.8, l9=1.8)   # ~4.5 words a second, no gaps
 LINES = ["hA" if VARIANT == "A" else "hB", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9"]
@@ -61,15 +61,17 @@ DUR = dict(EST)
 if _voice_file("durs.json"): DUR.update({k: v for k, v in json.load(open(_voice_file("durs.json"))).items() if k in DUR})
 VOICE = sum(DUR[k] for k in LINES)
 BREATH = {}
-PRE9, POST9 = 0.4, 0.4        # l9 gets room: the end layout holds before the line, and the caption sits after the last word
-TOTAL, TAIL = 41.0, 0.3       # both versions are exactly 41.0 s; the celebration hold after l8 takes up the rest
-if VARIANT == "B":            # B: a 0.15 s breath before each new chapter, and a little more room around l9
-    BREATH = {"l3": 0.15, "l5": 0.15, "l8": 0.15}; PRE9, POST9 = 0.5, 0.5
+CARDS = {"l3": ("REASON 1", "SPEED"), "l5": ("REASON 2", "THE PLANT")}   # the chapter cards (Harry, 7 Dec)
+PRE9, POST9 = 0.35, 0.4       # l9 gets room: the end layout holds before the line, and the caption sits after the last word
+TOTAL, TAIL = 43.0, 0.3       # both versions are exactly 43.0 s; the celebration hold after l8 takes up the rest
+if VARIANT == "B":            # B: a gap before each REASON card (the card lands before the voice), a breath before l8, room around l9
+    BREATH = {"l3": 0.25, "l5": 0.25, "l8": 0.15}; PRE9, POST9 = 0.4, 0.5
 HOLD = TOTAL - VOICE - sum(BREATH.values()) - PRE9 - POST9 - TAIL
 if HOLD < 0.6: print(f"!! {VARIANT} voice is {VOICE:.2f} s: only {HOLD:.2f} s left for the celebration hold", file=sys.stderr)
 START = {}; SS = {}; t = 0.0  # START = when the line's voice starts; SS = when its picture starts
 for k in LINES:
-    t += BREATH.get(k, 0.0); SS[k] = t
+    if k in CARDS: SS[k] = t; t += BREATH.get(k, 0.0)   # a card's gap belongs to the new picture: the card lands, then the voice
+    else: t += BREATH.get(k, 0.0); SS[k] = t
     if k == "l9": t += PRE9
     START[k] = t; t += DUR[k] + (HOLD if k == "l8" else 0.0)
 T_TAIL = t + POST9            # the loop tail runs from here
@@ -168,7 +170,7 @@ def skeleton7(p, root, yaw=0.0):
         n = "L" if side > 0 else "R"; J["hip" + n] = hip; J["knee" + n] = hip + th; J["ank" + n] = hip + th + sh; J["toe" + n] = hip + th + sh + ft
     legs(1, p["Lf"], p["Lab"], p["Lk"]); legs(-1, p["Rf"], p["Rab"], p["Rk"])
     up = rx(rz(np.array([0, 1, 0]), -D(p["pitch"])), D(p["roll"]))
-    J["pelvis"] = np.zeros(3); J["chest"] = up * 0.42; J["neck"] = up * 0.56; J["head"] = up * 0.7
+    J["pelvis"] = np.zeros(3); J["chest"] = up * 0.42; J["neck"] = up * 0.59; J["head"] = up * 0.75   # head a little higher than fig3d (0.56/0.70): a clear neck
     def tor(v): return ry(rx(rz(v, -D(p["pitch"])), D(p["roll"])), D(p["yawT"]))
     for side, n in ((1, "L"), (-1, "R")):
         sho = tor(np.array([0, 0.5, 0.19 * side]))
@@ -185,7 +187,7 @@ def skeleton7(p, root, yaw=0.0):
 KITS = dict(KITS)
 KITS["mbappe"] = dict(KITS["mbappe"], shirt=(30, 46, 108), shorts=(26, 38, 90), socks=(30, 46, 108), boots=(236, 186, 60))   # France navy
 SHIRT_TXT = {"cunha": ((255, 255, 255), "10"), "mbappe": ((255, 255, 255), "10"), "ghost": ((235, 240, 245), "9")}
-SEGS = [("pelvis", "chest", "shirt", 0.36), ("chest", "neck", "shirt", 0.38), ("shoL", "shoR", "shirt", 0.2),
+SEGS = [("pelvis", "chest", "shirt", 0.36), ("chest", "neck", "skin", 0.12), ("shoL", "shoR", "shirt", 0.2),
         ("hipL", "kneeL", "shorts", 0.2), ("hipR", "kneeR", "shorts", 0.2), ("kneeL", "ankL", "socks", 0.14), ("kneeR", "ankR", "socks", 0.14),
         ("ankL", "toeL", "boots", 0.11), ("ankR", "toeR", "boots", 0.11), ("shoL", "elbL", "shirt", 0.13), ("shoR", "elbR", "shirt", 0.13),
         ("elbL", "handL", "skin", 0.1), ("elbR", "handR", "skin", 0.1), ("hipL", "hipR", "shorts", 0.24)]
@@ -223,11 +225,13 @@ def draw_men7(im, cam, men, outline_=True, text=True, boxes=True):
     for J, kt, name in men:
         pc = J["pelvis"]; s0 = cam.p([pc[0], 0, pc[2]]); rx_ = cam.foc * 0.45 / s0[2]
         d.ellipse([s0[0] - rx_, s0[1] - rx_ * 0.28, s0[0] + rx_, s0[1] + rx_ * 0.28], fill=(28, 90, 40))
-        tz = 1e9
+        tz = tzt = 1e9
         for a, b, part, w in SEGS:
             pa, pb = cam.p(J[a]), cam.p(J[b]); zz = (pa[2] + pb[2]) / 2; items.append((zz, "seg", pa, pb, kt[part], w))
             if part == "shirt" and a in ("pelvis", "chest"): tz = min(tz, zz)
-        items.append((cam.p(J["head"])[2] - 0.05, "head", cam.p(J["head"]), kt, J))
+            tzt = min(tzt, zz)
+        # the head is drawn over his own body, always (Harry, 7 Dec: "Cunha's head's in his body" in the sprint: chest and a swinging arm were over it)
+        items.append((min(cam.p(J["head"])[2] - 0.05, tzt - 0.02), "head", cam.p(J["head"]), kt, J))
         if text and name in SHIRT_TXT: items.append((tz - 0.012, "txt", J, name))
         if boxes:
             pts = np.array([cam.p(v)[:2] for v in J.values()]); r = cam.foc * 0.16 / cam.p(J["head"])[2]
@@ -423,13 +427,17 @@ def bar7(im, T):
     Tb, reset = bar_state(T); named = T >= START["l8"] and not reset
     labs = ["The slip", "Reason 1", "Reason 2", "Mbappé" if named else "???"]
     ics = [ICONS["slip"], ICONS["r1"], ICONS["r2"], ICONS["mbappe"] if named else ICONS["mystery"]]
-    ct = [0.0] + [START[k] for k in CHAP_K[1:]]
+    ct = [0.0] + [SS[k] for k in CHAP_K[1:]]
     cur = max(i for i in range(4) if Tb >= ct[i] or i == 0)
     d.rounded_rectangle([X0 - 6, Y - 6, X1 + 6, Y + 40], radius=23, fill=DARK); d.rounded_rectangle([X0, Y, X1, Y + 34], radius=17, fill=(54, 60, 72))
     fx = X0 + Lw * min(1, Tb / TOTAL); d.rounded_rectangle([X0, Y, max(X0 + 34, fx), Y + 34], radius=17, fill=GREEN)
     for i, (c, lab) in enumerate(zip(ct, labs)):
         cx = X0 + Lw * c / TOTAL
-        if i: d.ellipse([cx - 13, Y + 4, cx + 13, Y + 30], fill=WHITE if Tb >= c else (120, 128, 142), outline=DARK, width=4)
+        if i:
+            cc = card_at(T); pr = 0.0
+            if cc and CHAP_K[i] == cc[0]: pr = abs(math.sin(math.pi * cc[1] / 0.45))       # the chapter node pulses while its card is up
+            if pr > 0: rr = 13 + 13 * pr; d.ellipse([cx - rr - 6, Y + 17 - rr - 6, cx + rr + 6, Y + 17 + rr + 6], fill=GREEN)
+            r0 = 13 + 5 * pr; d.ellipse([cx - r0, Y + 17 - r0, cx + r0, Y + 17 + r0], fill=WHITE if Tb >= c else (120, 128, 142), outline=DARK, width=4)
         nx = X0 + Lw * (ct[i + 1] if i + 1 < 4 else TOTAL) / TOTAL; on = i == cur
         f = PX(30 if on else 24); w = d.textlength(lab, font=f); d.text(((cx + nx) / 2 - w / 2, Y + 48), lab, font=f, fill=WHITE if on else (170, 178, 190), stroke_width=4, stroke_fill=DARK)
     ic = ics[cur]; icx = min(max(fx, X0 + 60), X1 - 40); icy = Y + 16 - ic.height * 0.42
@@ -448,6 +456,41 @@ def bar7(im, T):
         d.text((px + 62 + tw + 40, py + 6), LOGO_NAME, font=fn, fill=WHITE)
     reg("bar", (X0 - 6, min(top, Y - 6), X1 + 6, py + 64))
 
+# ---------------------------------------------------------------- chapter cards: REASON 1 / REASON 2 (Harry, 7 Dec 2026)
+CARD_Y = 1390                 # under the men's feet: no face is ever behind it; the caption is hidden while it is up
+CARD_IN, CARD_OUT = 0.14, 0.13
+def card_window(k): return SS[k] - 0.1, min(START[k] + 0.7, SS[k] + 0.9)           # lands mid-transition, leaves just before the next word
+def card_at(T):
+    for k in CARDS:
+        a, b = card_window(k)
+        if a <= T < b: return k, T - a, b - a
+    return None
+_CARDL = {}
+def card_layer(k):
+    if k not in _CARDL:
+        top, sub = CARDS[k]; f1, f2 = PX(150), PX(66); m = ImageDraw.Draw(Image.new("L", (1, 1)))
+        w1 = int(m.textlength(top, font=f1)); w2 = int(m.textlength(sub, font=f2))
+        bw = w1 + 110; bh = 200; sw = w2 + 70; sh = 96; Wd = max(bw, sw) + 40; Ht = bh + sh + 10 + 30
+        L = Image.new("RGBA", (Wd, Ht), (0, 0, 0, 0)); d = ImageDraw.Draw(L); x0 = (Wd - bw) // 2
+        d.rectangle([x0 + 12, 12, x0 + bw + 12, bh + 12], fill=(0, 0, 0, 110))                   # hard drop shadow
+        d.rectangle([x0, 0, x0 + bw, bh], fill=WHITE); d.rectangle([x0, 0, x0 + 26, bh], fill=GREEN)   # Tifo box, green edge
+        d.text((x0 + 26 + (bw - 26 - w1) / 2, bh / 2 - 98), top, font=f1, fill=INK)
+        sx = (Wd - sw) // 2; sy = bh + 10
+        d.rectangle([sx, sy, sx + sw, sy + sh], fill=GREEN); d.text((sx + 35, sy + sh / 2 - 46), sub, font=f2, fill=WHITE)
+        _CARDL[k] = L.rotate(-2.5, expand=True, resample=Image.BICUBIC)
+    return _CARDL[k]
+def chapter_card(im, T):
+    c = card_at(T)
+    if not c: return
+    k, u, span = c; L = card_layer(k)
+    if u < CARD_IN: q = u / CARD_IN; s = 1.6 - 0.68 * eout(q); al = min(1.0, q * 2.5)        # slam: big to a little under size
+    elif u < CARD_IN + 0.08: s = 0.92 + 0.08 * eout((u - CARD_IN) / 0.08); al = 1.0             # settle with a bump
+    elif u > span - CARD_OUT: q = (u - (span - CARD_OUT)) / CARD_OUT; s = 1.0 + 0.12 * q; al = 1.0 - q   # out: punch forward and fade
+    else: s = 1.0; al = 1.0
+    sh = 14 * (1 - min(1, (u - CARD_IN) / 0.1)) if u >= CARD_IN else 0.0                     # a short shake on impact
+    if al < 1.0: L = L.copy(); L.putalpha(L.getchannel("A").point(lambda v: int(v * al)))
+    kit.paste_at(im, L, s, W / 2 + sh * math.sin(u * 90), CARD_Y)
+
 # ---------------------------------------------------------------- captions: Tifo label boxes, the spoken word in green
 CAP_Y = 1250
 CAPY = {"l2": 1300}
@@ -462,6 +505,7 @@ def caption7(im, T):
     blk = next(b for b in blocks if idx in [i for ln in b for i in ln])
     if k == LINES[0] and tt < 0.22: return          # the hook: the line lands just after Cunha drops in
     if k == "l8" and tt > _tp(): return              # the punch-in plays clean
+    if card_at(T): return                             # a REASON card is up
     d = ImageDraw.Draw(im); dark = VARIANT == "B"; y0 = CAPY.get(k, CAP_Y)
     for li, ln in enumerate(blk):
         size = 62; f = PX(size); txt = " ".join(ws[i] for i in ln)
@@ -769,7 +813,8 @@ def _cel():
     """Where the celebrations happen: Mbappé carries on from where the side-on shot leaves him."""
     xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
     return xs + 0.8, MZ0 + 1.2
-def _tp(): return max(DUR["l8"] + 0.1, _t_cut() + 1.15)   # the comedy punch-in on Mbappé's face: after the line, once both celebrations have played wide
+def _tp():   # A has less spare time than B: the punch-in comes as soon as the camera has moved round, and holds to the cut
+    return max(_t_cut() + T_MOVE + 0.1, min(_t_cut() + 1.15, scene_end("l8") - START["l8"] - 0.6))   # the comedy punch-in on Mbappé's face: after the line, once both celebrations have played wide
 def mbappe8(u):
     """After the landing: keeps running, turns to face us, slows, folds his arms, leans back (chin up)."""
     v = u - _t_cut(); xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
@@ -959,7 +1004,7 @@ def frame(T, check=None):
         p = min(1, max(0, (T - (t0 - TR / 2)) / TR))
         A = scene(a, min(T, t0 - 1e-3)).convert("RGB"); Bm = scene(b, max(T, t0)).convert("RGB")
         im = transition(*TRANS[b], A, Bm, p); BOX.clear()
-    bar7(im, T); caption7(im, T)
+    bar7(im, T); caption7(im, T); chapter_card(im, T)
     if check is not None and a is None: check.append((T, k, problems(), dict(BOX)))
     return im
 
