@@ -70,5 +70,6 @@ Post timing for a match-day topic: 6-10 h before kick-off.
 - Target: 2-3 long videos a week. PROVISIONAL until the first one is out.
 
 ## 9. The cover (Harry, 7 Dec 2026: "this will probably be a template so do it well")
+**Use the PLAIN cover** (Harry picked it: "plain background, very plain"; "far right good"): `_shared/plain_cover.py <out> "The <thing>" "explained" dark <hero cut-out>`: near-black background, the title in big white Poppins ExtraBold, a green EXPLAINED box, the real hero cut-out under it (bottom faded if the photo is cut), small KNOWITBALL at the bottom. The busier pitch cover below is the old option.
 `docs/marketing/videos/_shared/explainer_cover.py`: one config per video (hero cut-out, mystery cut-out, kicker, 2-line title, stamp).
 Look: KNOWITBALL + green EXPLAINED pill, a dark kicker label, the title in two Tifo boxes (white, then yellow, slight tilt), the real hero cut-out big with a white outline, the reveal player as a black silhouette with the "?" fully inside, one yellow stamp on the key moment. Title and face stay inside y 285-1635 so a 4:5 grid crop still shows them. The cover image itself stays in `.recordings/` (press photo).
