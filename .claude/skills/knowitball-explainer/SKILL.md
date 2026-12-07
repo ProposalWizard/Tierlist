@@ -22,7 +22,7 @@ Copy it for a new explainer. Change the content, keep everything below. Changing
 | The reveal | 1-2 lines | The famous player, named, shown in 3D, then both celebrate. |
 | End | 1 line | Loops straight back into the hook. The last frame matches frame 0. |
 
-~165-175 spoken words for A. Both A and B run 41 s (Harry, 7 Dec: "Axell at 41 seconds ... use him in both"); B lands on its stated length exactly.
+~165-175 spoken words for A. Both A and B run 43 s (Harry, 7 Dec: Axell "a little bit robotic, let's extend to 43 seconds"; no speed-up at all); B lands on its stated length exactly.
 
 ## 2. Picture
 - **Hook and end use real photo cut-outs** (BiRefNet cut, clean edges checked at 2x). The player drops into the middle in 0.3 s, then slides left. The mystery silhouette slides in on the hook's second half, with the "?" fully INSIDE the body (`fit_q`).
@@ -47,9 +47,15 @@ Run the `BOX` + `overlaps()` check on every 3rd frame and report it. No overlaps
 ## 6. Voice and pace
 - AI UK library voice from ElevenLabs (cast 2-5 candidates, measure their pace, send samples). The v7 pick was **Axell** (`2mltbVQP21Fq8XgIfRQJ`). Same voice on A and B, so the A/B test only tests the hook. From the next video with a voice: Harry's own voice.
 - Make each line with `eleven_multilingual_v2` at speed 1.1-1.2 (`scratchpad` vo7.py pattern; respell names: "Kunya").
-- **Never sound robotic:** the total speed-up stays at 1.15x or less, with breaths kept: `TAIL=0.25 GAP=0.15 STOPGAP=0.35`. Squeezing every pause to 0.09 s at 1.46x was "too robotic" (Harry, 7 Dec).
+- **Never sound robotic:** no atempo speed-up (1.0); make the line at ElevenLabs speed 1.2 and keep breaths: `TAIL=0.28 GAP=0.16 STOPGAP=0.38`. The last line slower (speed ~0.95). Squeezing every pause to 0.09 s at 1.46x was "too robotic" (Harry, 7 Dec).
 - The last line gets room: ~0.4 s before it and ~0.4 s held after it ("a tiny bit rushed" otherwise).
 - Check every line with faster_whisper before the picture is timed to it.
+
+## 6b. The A/B test (Harry, 7 Dec 2026)
+*"let's stick to the same two a/b tests with this kind of video (unless it flops completely then we need to scrap and try 2 different types completely)."*
+- Every explainer posts as ONE Facebook Reel A/B test in Business Suite with 2 versions: A = curiosity-question hook, B = "explained in N seconds" clock hook. Everything after the hook is identical.
+- 2 versions, not 4: the page is small, so 4 slices are too thin to read (revisit at ~20k followers).
+- If a video flops completely, scrap both hook types and test 2 completely different ones next time.
 
 ## 7. Process
 Script in a plan artifact with comment threads → picture (builder agent, contact sheet + silent previews) → voice → sound (music bed 130-140 bpm on the beat, effects via `listen`) → Meta A/B upload.
