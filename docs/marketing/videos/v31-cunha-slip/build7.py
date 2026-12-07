@@ -212,7 +212,7 @@ def shirt_text(im, cam, J, who):
         L = _word(t, col); s = width * wfrac / L.width
         L = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.LANCZOS).rotate(-ang, expand=True, resample=Image.BICUBIC)
         c = cam.p(c3); im.paste(L, (int(c[0] - L.width / 2), int(c[1] - L.height / 2)), L)
-    if facing > 0: place("KNOWITBALL", (mid * 0.25 + hip * 0.75) if who == "mbappe" else (mid * 0.62 + hip * 0.38), 1.0)
+    if facing > 0: place("KNOWITBALL", (mid * 0.36 + hip * 0.64) if who == "mbappe" else (mid * 0.62 + hip * 0.38), 1.0)
     else:
         place("FOLLOW", mid * 0.80 + hip * 0.20, 0.74); place(num, mid * 0.45 + hip * 0.55, 0.42)
 
@@ -523,9 +523,9 @@ def cut(name):
         elif name == "mbappe": _CUT[name] = outline2(pad(sized(RMc, hh), 12))
         elif name == "sil": _CUT[name] = outline2(pad(silhouette(sized(RMc, hh)), 12))
     return _CUT[name]
-def real_pair(im, drop=1.0, slide=0.0, mb="none", fill=0.0, q=True, lift=0.0, mb_out=0.0):
+def real_pair(im, drop=1.0, slide=0.0, mb="none", fill=0.0, q=True, lift=0.0, mb_out=0.0, cslide=None):
     """The hook / tease / end layout: real Cunha, then the black Mbappé silhouette with a "?" (or the real Mbappé)."""
-    cun = cut("cunha"); cx = 540 - 250 * slide
+    cun = cut("cunha"); cx = 540 - 250 * (slide if cslide is None else cslide)
     y = -cun.height + (PL_TOP - 12 + cun.height) * drop - (PL_TOP + cun.height) * lift
     if drop < 1:
         for k in range(1, 4): im.alpha_composite(_fade(cun, 0.2 / k), (int(cx - cun.width / 2), int(y - k * 80)))
@@ -542,21 +542,22 @@ def real_pair(im, drop=1.0, slide=0.0, mb="none", fill=0.0, q=True, lift=0.0, mb
     if q:
         qx, qy, qL = fit_q(S); im.alpha_composite(qL, (int(mx + qx), int(my + qy))); reg("label:?", (mx + qx, my + qy, mx + qx + qL.width, my + qy + qL.height))
 
+DROP0 = 0.35                 # how far in Cunha is on frame 0 (the loop tail ends on exactly this)
 def S_hook(u):
     im = pitch_real(); k = LINES[0]
-    drop = eout(u / 0.3)
+    drop = DROP0 + (1 - DROP0) * eout(u / 0.25)      # frame 0: Cunha already coming in from the top
     ts = wtime(k, "but") if k == "hA" else wtime(k, "explained")
     slide = eout((u - ts + 0.05) / 0.35) if u >= ts - 0.05 else 0.0
     real_pair(im, drop, slide, mb="sil"); return im
 
 def S_tease(u):          # l7: "And one of the best players in the world does it too." The silhouette comes back and fills in
     im = pitch_real(); slide = eout((u - 0.05) / 0.35)
-    fill = 0.55 * sstep(0.9, DUR["l7"], u)
+    fill = 0.0                     # stays a clean black silhouette with the "?", as in the hook
     real_pair(im, 1.0, slide, mb="sil", fill=fill); return im
 
 def S_end(u):            # l9 + the loop tail: both real, then they leave so the last frame is the first frame
     im = pitch_real(); q = sstep(0, 1, (u - DUR["l9"]) / TAIL) if TAIL > 0 else 0.0
-    real_pair(im, 1.0, 1.0, mb="real", lift=q, mb_out=q); return im
+    real_pair(im, 1.0 - (1 - DROP0) * q, 1.0, mb="real", mb_out=q, cslide=1.0 - q); return im   # back to frame 0: centred, half in from the top
 
 # ---------------------------------------------------------------- l2: balls into two nets
 def real_ball(r):
@@ -629,7 +630,7 @@ def _r1_how(u, span):
     label(im, "HOW", 150, 600, size=54, bg=GREEN, fg=INK, name="how")
     label(im, "Full sprint. No braking step.", W / 2 + 70, 600, size=38, name="how2")
     gp2 = cam.p(G["head"])
-    if at > 0.75 and 0 < gp2[0] < W - 60: label(im, "brakes", min(W - 120, max(120, gp2[0])), gp2[1] - 70, size=34, fg=(220, 226, 236), name="brakes")
+    if at > 0.75 and 0 < gp2[0] < W - 60: label(im, "brakes", min(W - 120, max(120, gp2[0])), min(1170, gp2[1] + 45), size=34, fg=(220, 226, 236), name="brakes")
     illus(im); return im
 def _r1_why(u, span):
     """From behind the keeper: the ball leaves the boot while his feet are still off the grass. Freeze on that moment."""
@@ -641,7 +642,7 @@ def _r1_why(u, span):
     J = striker("cunha", at, x0, z0); K = keeper_shuffle(at, TC + 0.32, tgt[2])
     b = ball_at("cunha", at, x0, z0, tgt, 1.6, fly=0.7)
     tr = [ball_at("cunha", at - i * 0.025, x0, z0, tgt, 1.6, fly=0.7) for i in range(10, -1, -1)] if at > TC else None
-    cam = Cam([-12.2, 1.7, -9.2], [-3.0, 0.6, -0.6], fov=40, cy=820)
+    cam = Cam([-12.2, 1.7, -9.2], [-3.0, 0.6, -0.6], fov=40, cy=755)
     im = scene3d(cam, [(J, KITS["cunha"], "cunha"), (K, KITS["keeper"], "keeper")], [(b, tr)])
     d = ImageDraw.Draw(im)
     label(im, "WHY", 150, 600, size=54, bg=YEL, fg=INK, name="why")
@@ -661,14 +662,14 @@ def _r1_why(u, span):
 def S_momentum(u):
     tc = wtime("l4", "once") + 0.1            # the ball leaves the boot as he says "Once the ball's gone"
     at = 0.45 + (TC - 0.45) * u / tc if u < tc else TC + (u - tc) * 0.75
-    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=5.6, h=1.1, ahead=0.2, fov=46, cy=1000)
+    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=3.8, h=1.05, ahead=0.2, fov=46, cy=890)
     J = striker("cunha", at, C_X0, C_Z0); b = ball_at("cunha", at, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6)
     tr = [ball_at("cunha", at - i * 0.025, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6) for i in range(10, -1, -1)] if at > TC else None
     im = scene3d(cam, [(J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
     pc = cam.p(J["chest"])
     if at < TC + 0.25:
-        a = (pc[0] - 300, pc[1] - 30); bb = (pc[0] + 100, pc[1] + 10); arrow(d, a, bb, col=WHITE, w=16, head=44)
-        label(im, "ALL THAT SPEED", max(220, a[0] + 60), min(a[1] - 80, cam.p(J["head"])[1] - 95), size=46, name="speed")
+        pp = cam.p(J["pelvis"]); a = (pp[0] - 380, pp[1] + 10); bb = (pp[0] - 70, pp[1] + 10); arrow(d, a, bb, col=WHITE, w=16, head=44)
+        label(im, "ALL THAT SPEED", max(200, a[0] + 120), a[1] - 60, size=46, name="speed")
     pf = cam.p(J["ankL"])
     if at > TC + 0.05:
         k = min(1, (at - TC) / 0.3)
@@ -680,7 +681,7 @@ def S_momentum(u):
 def S_plant(u):
     k = "l5"; t_lean = wtime(k, "leans"); t_open = wtime(k, "that", 0); t_but = wtime(k, "but"); t_so = wtime(k, "so", 1); t_slip = wtime(k, "that's")
     x0, z0 = C_X0, C_Z0
-    if u < t_lean: at = 0.93 + (1.02 - 0.93) * eout(u / max(0.3, t_lean))           # run in to the wide plant, hold
+    if u < t_lean: at = 0.97 + (1.02 - 0.97) * eout(u / max(0.3, t_lean))           # run in to the wide plant, hold
     elif u < t_open: at = 1.02 + (1.12 - 1.02) * sstep(0, 1, (u - t_lean) / 0.5)    # the lean starts
     elif u < t_but: at = 1.12 + (TC + 0.62 - 1.12) * min(1, (u - t_open) / 1.6)    # strike, the ball wraps into the far corner
     elif u < t_so: at = TC + 0.01                                                    # back to the contact: where his weight is
@@ -689,7 +690,7 @@ def S_plant(u):
     if t_but <= u < t_so: b = ball_at("cunha", TC + 0.62, x0, z0, TARGET_FAR, 2.2)     # the ball stays in the net
     tr = [ball_at("cunha", at - i * 0.03, x0, z0, TARGET_FAR, 2.2) for i in range(12, -1, -1)] if (TC < at < TC + 0.7 and u < t_but) else None
     Jc = striker("cunha", TC, x0, z0); p0 = Jc["pelvis"]
-    cam = Cam([p0[0] - 5.0, 1.9, p0[2] + 0.15], [p0[0] + 6.0, 0.3, p0[2] + 0.9], fov=40, cy=745 + 20 * sstep(0, 1, (u - t_lean) / 0.8))
+    cam = Cam([p0[0] - 5.7, 2.0, p0[2] + 0.15], [p0[0] + 6.0, 0.3, p0[2] + 0.9], fov=40, cy=770)
     K = keeper_at(at, TARGET_FAR[2], TC + 0.32)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
     pb = cam.p(contact_spot("cunha", x0, z0)); fa = cam.p(J["ankL"]); ga = cam.p([J["ankL"][0], 0, J["ankL"][2]])
@@ -749,47 +750,57 @@ def S_arsenal(u):
 
 # ---------------------------------------------------------------- l8: Mbappé (3D): same lean, lands on his shooting foot, celebrations
 MX0, MZ0 = -22.0, -6.0
+def _t_cut(): return wtime("l8", "keeps") - 0.08          # side-on landing until here, then the front view of both celebrations
 def _mb_at(u):
-    ts = wtime("l8", "same") + 0.35
-    return 0.45 + (TC - 0.45) * u / ts if u < ts else TC + (u - ts)
+    """Strike on the second "same" (contact on "slip"), slow to the landing on his RIGHT (shooting) foot by "lands",
+    hold that landing through "lands on his shooting foot", then run on from "and"."""
+    ts = wtime("l8", "same", 1) + 0.3; tl = wtime("l8", "lands") - 0.05; ta = wtime("l8", "and")
+    if u < ts: return 0.45 + (TC - 0.45) * u / ts
+    if u < tl: return TC + 0.15 * (u - ts) / max(0.1, tl - ts)
+    if u < ta: return TC + 0.15 + 0.05 * (u - tl) / max(0.1, ta - tl)
+    return TC + 0.2 + (u - ta)
+CEL = (MX0 + 6.0, MZ0 + 2.0)                              # where the two celebrations happen (front view)
 def mbappe8(u):
-    """Strike, land on the shooting foot, run on, wheel round to face us, fold his arms."""
-    at = _mb_at(u); t_run = TC + 0.55
-    if at < t_run: return striker("mbappe", at, MX0, MZ0)
-    J0 = striker("mbappe", t_run, MX0, MZ0); x_r = J0["pelvis"][0]
-    v = at - t_run; T_w = 0.8                         # wheel: 0.8 s, curving towards the camera
-    w = min(1, v / T_w); yaw = 90 * ease(w)
-    dist = 4.2 * (v - 0.5 * v * v / T_w) if v < T_w else 4.2 * T_w * 0.5
-    x = x_r + dist * 0.6; z = MZ0 + 1.6 * ease(w)
-    if v < T_w: p = run_pose(at - 0.32)
-    else: p = mix7(run_pose(t_run + T_w - 0.32), M_FOLD, ease((v - T_w) / 0.35))
-    return skeleton7(p, (x, z), yaw=yaw)
-def cunha8(u):
-    """Down after his own slip, gets up, then the surf."""
-    t_up = wtime("l8", "but") + 0.1; base = (MX0 + 10.4, MZ0 - 1.8)
-    v = u - t_up
-    if v < 0: p, yaw = mix7(C_DOWN, C_DOWN, 0), 0
-    elif v < 0.45: p, yaw = mix7(C_DOWN, C_CROUCH, ease(v / 0.45)), 30 * ease(v / 0.45)
-    elif v < 0.95: p, yaw = mix7(C_CROUCH, C_SURF, ease((v - 0.45) / 0.5)), 30 + 50 * ease((v - 0.45) / 0.5)
+    """Front view: runs on towards us, slows, folds his arms, leans back (chin up)."""
+    v = u - _t_cut(); bx, bz = CEL[0] - 0.85, CEL[1]
+    z = bz - 1.4 + 1.4 * eout(v / 0.6)
+    if v < 0.6: p = run_pose(v)
     else:
-        s = math.sin((v - 0.95) * 4.2); p = mix7(C_SURF, C_SURF, 0); p["roll"] = 8 + 7 * s; p["pitch"] = 12 + 3 * s; yaw = 80
-    return skeleton7(p, base, yaw=yaw)
+        p = mix7(run_pose(0.6), M_FOLD, ease((v - 0.6) / 0.35)); p["pitch"] = -4 - 6 * ease((v - 0.6) / 0.5)
+    return skeleton7(p, (bx, z), yaw=90)
+def cunha8(u):
+    """Front view: already up after his own slip, drops low into the surf, arms wide, and rides it."""
+    v = u - _t_cut(); base = (CEL[0] + 0.95, CEL[1] - 0.2)
+    SURF = dict(C_SURF); SURF.update(Lk=92, Rk=92, Lf=48, Rf=48, pitch=18)    # low
+    if v < 0.4: p = mix7(C_CROUCH, SURF, ease(v / 0.4))
+    else:
+        s = math.sin((v - 0.4) * 4.2); p = mix7(SURF, SURF, 0); p["roll"] = 8 + 7 * s; p["pitch"] = 18 + 3 * s
+    return skeleton7(p, base, yaw=55)                                           # side-on-ish: the bent legs read
 def S_mbappe(u):
-    M = mbappe8(u); C = cunha8(u); at = _mb_at(u)
-    tx = min(M["pelvis"][0], MX0 + 8.6) + 0.2
-    cam = Cam([tx + 0.6, 1.25, MZ0 + 7.4], [tx + 0.6, 0.85, MZ0 - 0.4], fov=46, cy=930)
-    b = ball_at("mbappe", at, MX0, MZ0, TARGET_FAR, 2.2)
-    tr = [ball_at("mbappe", at - i * 0.025, MX0, MZ0, TARGET_FAR, 2.2) for i in range(10, -1, -1)] if TC < at < TC + 0.8 else None
-    men = [(C, KITS["cunha"], "cunha"), (M, KITS["mbappe"], "mbappe")]
-    im = scene3d(cam, men, [(b, tr)]); d = ImageDraw.Draw(im)
-    if u < wtime("l8", "same") + 0.2:          # name tag with the real Mbappé
-        s = pop(u * 1.2); ic = ICONS["mbappe"]
-        L = Image.new("RGBA", (ic.width + 470, ic.height), (0, 0, 0, 0)); L.paste(ic, (0, 0), ic); dl = ImageDraw.Draw(L)
-        dl.text((ic.width + 16, ic.height / 2 - 38), "Kylian Mbappé", font=PX(50), fill=WHITE, stroke_width=5, stroke_fill=DARK)
-        if s > 0: kit.paste_at(im, L, s, 330 + L.width / 2 - 220, 640); reg("label:name", (330 - 220, 640 - L.height / 2, 330 + L.width - 220, 640 + L.height / 2))
-    if TC + 0.05 < at < TC + 0.75:
-        pf = cam.p(M["ankR"]); label(im, "Lands on his shooting foot", W / 2, 640, size=42, name="lands")
-        d.ellipse([pf[0] - 50, pf[1] - 20, pf[0] + 50, pf[1] + 30], outline=GREEN, width=6)
+    if u < _t_cut():                          # SIDE-ON: the strike and the landing on his shooting foot
+        at = _mb_at(u); M = striker("mbappe", at, MX0, MZ0)
+        J0 = striker("mbappe", TC, MX0, MZ0); tx = min(M["pelvis"][0], J0["pelvis"][0] + 1.4)
+        cam = Cam([tx + 0.3, 1.0, MZ0 + 4.3], [tx + 0.3, 0.8, MZ0], fov=46, cy=860)
+        b = ball_at("mbappe", at, MX0, MZ0, TARGET_FAR, 2.2)
+        tr = [ball_at("mbappe", at - i * 0.025, MX0, MZ0, TARGET_FAR, 2.2) for i in range(10, -1, -1)] if TC < at < TC + 0.8 else None
+        im = scene3d(cam, [(M, KITS["mbappe"], "mbappe")], [(b, tr)]); d = ImageDraw.Draw(im)
+        if u < wtime("l8", "same", 0):            # name tag with the real Mbappé
+            s = pop(u * 1.2); ic = ICONS["mbappe"]
+            L = Image.new("RGBA", (ic.width + 470, ic.height), (0, 0, 0, 0)); L.paste(ic, (0, 0), ic); dl = ImageDraw.Draw(L)
+            dl.text((ic.width + 16, ic.height / 2 - 38), "Kylian Mbappé", font=PX(50), fill=WHITE, stroke_width=5, stroke_fill=DARK)
+            if s > 0: kit.paste_at(im, L, s, W / 2, 1150); reg("label:name", (W / 2 - L.width / 2, 1150 - L.height / 2, W / 2 + L.width / 2, 1150 + L.height / 2))
+        if u >= wtime("l8", "lands") - 0.1:
+            Jt = striker("mbappe", TC, MX0, MZ0); cs = np.array(contact_spot("mbappe", MX0, MZ0))
+            fk = min(("ankL", "ankR"), key=lambda a: np.linalg.norm(Jt[a] - cs))      # the foot that struck the ball
+            pg = cam.p([M[fk][0], 0, M[fk][2]])
+            d.ellipse([pg[0] - 70, pg[1] - 22, pg[0] + 70, pg[1] + 22], outline=GREEN, width=8)
+            stamp(im, "Lands on his shooting foot", (u - wtime("l8", "lands") + 0.1) * 1.4, W / 2, 1150, size=46, bg=GREEN, name="lands")
+        illus(im); return im
+    M = mbappe8(u); C = cunha8(u)              # FRONT: both celebrations, big
+    cam = Cam([CEL[0] + 0.05, 1.05, CEL[1] + 4.7], [CEL[0] + 0.05, 0.85, CEL[1]], fov=46, cy=900)
+    im = scene3d(cam, [(C, KITS["cunha"], "cunha"), (M, KITS["mbappe"], "mbappe")], [])
+    v = u - _t_cut()
+    if v > 1.0: label(im, "Mbappé", cam.p(M["pelvis"])[0], 1185, size=40, name="mtag"); label(im, "Cunha", cam.p(C["pelvis"])[0], 1185, size=40, name="ctag")
     illus(im); return im
 
 SCENES = {LINES[0]: S_hook, "l2": S_nets, "l3": S_reason1, "l4": S_momentum, "l5": S_plant, "l6": S_arsenal, "l7": S_tease, "l8": S_mbappe, "l9": S_end}
