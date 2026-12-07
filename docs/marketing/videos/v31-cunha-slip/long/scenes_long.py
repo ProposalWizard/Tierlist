@@ -589,12 +589,14 @@ def _half(kind):
 def s30(u, D, w):
     """The difference: Mbappé lands on his shooting foot and keeps running. Cunha's standing foot slides out. (split, in sync)"""
     t_land = w("lands") - 0.3; t_slide = w("slides") - 0.3
-    def at_for(t_mark): return TC - 0.3 + max(0, u + 0.2) * 0.25 if u < t_mark else TC + min(0.9, (u - t_mark) * 0.55)
+    def at_for(t_mark): return TC - 0.3 + 0.28 * min(1.0, max(0, u + 0.2) / max(0.5, t_mark + 0.2)) if u < t_mark else TC + min(0.9, (u - t_mark) * 0.55)
     am = at_for(t_land); ac = at_for(t_slide)
     M = striker("mbappe", am, MX0, MZ0); C = striker("cunha", ac, C_X0, C_Z0)
     def half(J, z0):
-        p = striker("mbappe" if J is M else "cunha", TC, MX0 if J is M else C_X0, z0)["pelvis"]
-        cam = cam16([p[0] + 0.9, 1.1, p[2] + 5.0], [p[0] + 0.9, 0.8, p[2]], foc=900, cy=540, Wd=960)
+        p = list(striker("mbappe" if J is M else "cunha", TC, MX0 if J is M else C_X0, z0)["pelvis"])
+        q = J["pelvis"]              # each camera follows its man (run-up and run-on), so he stays inside his half
+        p[0] = 0.5 * p[0] + 0.5 * q[0]; p[2] = 0.5 * p[2] + 0.5 * q[2]
+        cam = cam16([p[0] + 0.5, 1.1, p[2] + 5.0], [p[0] + 0.5, 0.8, p[2]], foc=900, cy=540, Wd=960)
         return cam
     cm, cc = half(M, MZ0), half(C, C_Z0)
     A = scene3d(cm, [(M, KITS["mbappe"], "mbappe")], size=(960, H)); B = scene3d(cc, [(C, KITS["cunha"], "cunha")], size=(960, H))
