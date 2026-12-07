@@ -1,5 +1,5 @@
 """v31 v7: the Cunha slip, picture only (Harry, 7 Dec 2026). Two versions: V31=A (white Tifo captions, plain hook) and
-V31=B (dark Tifo captions, "explained in 37 seconds" hook, countdown clock, exactly 37.0 s).
+V31=B (dark Tifo captions, "explained in 40 seconds" hook, countdown clock, exactly 40.0 s).
 
 The look comes from the approved mock-ups (scratchpad mocks/mock.py): real cut-out photos in the hook and the end, a timer
 bar with a figure per chapter, Tifo captions, balls into two nets, our own 3D men in between (fig3d.py), KNOWITBALL on the
@@ -41,7 +41,7 @@ CAP_MAX = 1440                # captions may reach about here (Harry allowed a b
 # "|" splits caption blocks, "/" splits the two lines of a block. Spoken words are the same text without the marks.
 TEXT = {
     "hA": "It feels like Matheus Cunha / falls over every time he shoots, | but could it actually / be on purpose…",
-    "hB": "This is the Cunha slip, | explained in 37 seconds.",
+    "hB": "This is the Cunha slip, | explained in 40 seconds.",
     "l2": "To start with, | at Wolves he scored 15 goals | from chances worth 8.6. | Six more than expected.",
     "l3": "Speed. | How: he shoots at full sprint, / with no braking step first. | Why: keepers set their feet / off that braking step, | so his shot arrives while / the keeper is still moving.",
     "l4": "All that speed / has to go somewhere. | Once the ball's gone, / so does he.",
@@ -60,15 +60,17 @@ def _voice_file(name):
 DUR = dict(EST)
 if _voice_file("durs.json"): DUR.update({k: v for k, v in json.load(open(_voice_file("durs.json"))).items() if k in DUR})
 VOICE = sum(DUR[k] for k in LINES)
-if VARIANT == "B":            # B is cut to exactly 37.0 s: only the celebration hold and the loop tail stretch or squeeze
-    TOTAL = 37.0; extra = TOTAL - VOICE          # real voice 35.32 s -> hold about 1.38 s after l8, 0.3 s loop tail
+BREATH = {}
+if VARIANT == "B":            # B is cut to exactly 40.0 s: a 0.15 s breath before each new chapter, then the celebration hold takes the rest
+    BREATH = {"l3": 0.15, "l5": 0.15, "l8": 0.15}
+    TOTAL = 40.0; extra = TOTAL - VOICE - sum(BREATH.values())   # slower voice 36.81 s -> hold about 2.29 s after l8, 0.3 s loop tail
     TAIL = min(0.3, max(0.0, extra)); HOLD = max(0.0, extra - TAIL)
-    if extra < 0: print(f"!! B voice is {VOICE:.2f} s, longer than 37.0 s: the lines must be cut", file=sys.stderr)
+    if extra < 0: print(f"!! B voice is {VOICE:.2f} s, longer than 40.0 s: the lines must be cut", file=sys.stderr)
 else:
     HOLD, TAIL = 1.5, 0.3
 START = {}; t = 0.0
 for k in LINES:
-    START[k] = t; t += DUR[k] + (HOLD if k == "l8" else 0.0)
+    t += BREATH.get(k, 0.0); START[k] = t; t += DUR[k] + (HOLD if k == "l8" else 0.0)
 T_TAIL = t                    # last frame of l9's voice; the loop tail runs from here
 if VARIANT == "A": TOTAL = T_TAIL + TAIL
 NEXT = {LINES[i]: (LINES[i + 1] if i + 1 < len(LINES) else None) for i in range(len(LINES))}
@@ -141,7 +143,7 @@ def problems():
             a, b = ks[i], ks[j]; A, B = BOX[a], BOX[b]
             if not (A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]): continue
             ca, cb = a.split(":")[0], b.split(":")[0]
-            if ca == cb == "caption": continue
+            if ca == cb == "caption" or "fx" in (ca, cb): continue
             if "caption" in (ca, cb) or "bar" in (ca, cb) or {ca, cb} == {"head", "label"}: bad.append(f"{a} x {b}")
     bar = BOX.get("bar")
     for k, (x0, y0, x1, y1) in BOX.items():
@@ -210,7 +212,7 @@ def shirt_text(im, cam, J, who):
         L = _word(t, col); s = width * wfrac / L.width
         L = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.LANCZOS).rotate(-ang, expand=True, resample=Image.BICUBIC)
         c = cam.p(c3); im.paste(L, (int(c[0] - L.width / 2), int(c[1] - L.height / 2)), L)
-    if facing > 0: place("KNOWITBALL", mid * 0.62 + hip * 0.38, 1.0)
+    if facing > 0: place("KNOWITBALL", (mid * 0.25 + hip * 0.75) if who == "mbappe" else (mid * 0.62 + hip * 0.38), 1.0)
     else:
         place("FOLLOW", mid * 0.80 + hip * 0.20, 0.74); place(num, mid * 0.45 + hip * 0.55, 0.42)
 
@@ -436,7 +438,7 @@ def bar7(im, T):
     if VARIANT == "A":            # A: the name only, no clock
         fn = PX(40); nw = d.textlength(LOGO_NAME, font=fn); pw = nw + 60; px = W / 2 - pw / 2
         d.rounded_rectangle([px, py, px + pw, py + 64], radius=32, fill=DARK); d.text((px + 30, py + 6), LOGO_NAME, font=fn, fill=WHITE)
-    else:                         # B: stopwatch + countdown from 0:37, red for the last 10 s
+    else:                         # B: stopwatch + countdown from 0:40, red for the last 10 s
         rem = max(0, math.ceil(TOTAL - Tb - 1e-6)); hot = rem <= 10 and not reset and T < T_TAIL + 1e-6 and Tb > 0.5; col = YEL if hot else WHITE
         s = f"0:{rem:02d}"; f = PX(44); fn = PX(40); tw = d.textlength("0:00", font=f); nw = d.textlength(LOGO_NAME, font=fn)
         pw = 60 + tw + 40 + nw + 30; px = W / 2 - pw / 2
@@ -660,13 +662,13 @@ def S_momentum(u):
     tc = wtime("l4", "once") + 0.1            # the ball leaves the boot as he says "Once the ball's gone"
     at = 0.45 + (TC - 0.45) * u / tc if u < tc else TC + (u - tc) * 0.75
     J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=5.6, h=1.1, ahead=0.2, fov=46, cy=1000)
-    J = striker("cunha", at, C_X0, C_Z0); b = ball_at("cunha", at, C_X0, C_Z0, TARGET_FAR, 2.2)
-    tr = [ball_at("cunha", at - i * 0.025, C_X0, C_Z0, TARGET_FAR, 2.2) for i in range(10, -1, -1)] if at > TC else None
+    J = striker("cunha", at, C_X0, C_Z0); b = ball_at("cunha", at, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6)
+    tr = [ball_at("cunha", at - i * 0.025, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6) for i in range(10, -1, -1)] if at > TC else None
     im = scene3d(cam, [(J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
     pc = cam.p(J["chest"])
     if at < TC + 0.25:
         a = (pc[0] - 300, pc[1] - 30); bb = (pc[0] + 100, pc[1] + 10); arrow(d, a, bb, col=WHITE, w=16, head=44)
-        label(im, "ALL THAT SPEED", max(200, a[0] + 80), a[1] - 80, size=46, name="speed")
+        label(im, "ALL THAT SPEED", max(220, a[0] + 60), min(a[1] - 80, cam.p(J["head"])[1] - 95), size=46, name="speed")
     pf = cam.p(J["ankL"])
     if at > TC + 0.05:
         k = min(1, (at - TC) / 0.3)
@@ -678,7 +680,7 @@ def S_momentum(u):
 def S_plant(u):
     k = "l5"; t_lean = wtime(k, "leans"); t_open = wtime(k, "that", 0); t_but = wtime(k, "but"); t_so = wtime(k, "so", 1); t_slip = wtime(k, "that's")
     x0, z0 = C_X0, C_Z0
-    if u < t_lean: at = 0.55 + (1.02 - 0.55) * eout(u / max(0.3, t_lean))           # run in to the wide plant, hold
+    if u < t_lean: at = 0.93 + (1.02 - 0.93) * eout(u / max(0.3, t_lean))           # run in to the wide plant, hold
     elif u < t_open: at = 1.02 + (1.12 - 1.02) * sstep(0, 1, (u - t_lean) / 0.5)    # the lean starts
     elif u < t_but: at = 1.12 + (TC + 0.62 - 1.12) * min(1, (u - t_open) / 1.6)    # strike, the ball wraps into the far corner
     elif u < t_so: at = TC + 0.01                                                    # back to the contact: where his weight is
@@ -687,18 +689,18 @@ def S_plant(u):
     if t_but <= u < t_so: b = ball_at("cunha", TC + 0.62, x0, z0, TARGET_FAR, 2.2)     # the ball stays in the net
     tr = [ball_at("cunha", at - i * 0.03, x0, z0, TARGET_FAR, 2.2) for i in range(12, -1, -1)] if (TC < at < TC + 0.7 and u < t_but) else None
     Jc = striker("cunha", TC, x0, z0); p0 = Jc["pelvis"]
-    cam = Cam([p0[0] - 3.3, 1.55, p0[2] + 0.15], [p0[0] + 6.0, 0.35, p0[2] + 0.9], fov=46, cy=980)
+    cam = Cam([p0[0] - 5.0, 1.9, p0[2] + 0.15], [p0[0] + 6.0, 0.3, p0[2] + 0.9], fov=40, cy=745 + 20 * sstep(0, 1, (u - t_lean) / 0.8))
     K = keeper_at(at, TARGET_FAR[2], TC + 0.32)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
     pb = cam.p(contact_spot("cunha", x0, z0)); fa = cam.p(J["ankL"]); ga = cam.p([J["ankL"][0], 0, J["ankL"][2]])
     if 0.5 < u < t_open:      # WIDE PLANT: foot to ball
         d.line([ga[:2], (pb[0], pb[1] + 20)], fill=WHITE, width=6)
-        label(im, "Wide plant", (ga[0] + pb[0]) / 2, ga[1] + 70, size=40, name="wide")
+        label(im, "Wide plant", min(W - 200, max(ga[0], pb[0]) + 190), min(1150, max(ga[1], pb[1]) - 10), size=40, name="wide")
     if t_lean <= u < t_open:  # LEANS AWAY
         top = cam.p(J["head"]); bot = cam.p(J["pelvis"])
         d.line([bot[:2], (bot[0], bot[1] - 330)], fill=(220, 228, 236), width=5)
         d.line([bot[:2], (bot[0] + (top[0] - bot[0]) * 1.25, bot[1] + (top[1] - bot[1]) * 1.25)], fill=GREEN, width=9)
-        label(im, "Leans away", bot[0] - 220, bot[1] - 320, size=40, name="lean")
+        label(im, "Leans away", bot[0] + 330, max(610, bot[1] - 300), size=40, name="lean")
     if t_open <= u < t_but and at > TC + 0.2: label(im, "Into the far corner", W / 2, 640, size=44, name="corner")
     if t_but <= u < t_so + 0.6:   # weight outside the foot: a dotted line from his centre straight down
         com = (J["pelvis"] + J["chest"]) / 2; c2 = cam.p(com); g2 = cam.p([com[0], 0, com[2]])
@@ -707,11 +709,12 @@ def S_plant(u):
         if q > 0.95:
             d.ellipse([g2[0] - 16, g2[1] - 9, g2[0] + 16, g2[1] + 9], fill=YEL, outline=DARK, width=3)
             fl = cam.p([J["ankL"][0], 0, J["ankL"][2]]); fr_ = cam.p(J["toeL"])
-            d.ellipse([fl[0] - 60, fl[1] - 22, fl[0] + 60, fl[1] + 22], outline=WHITE, width=6)
-            label(im, "foot", fl[0] + 40, fl[1] + 62, size=34, name="foot")
-            stamp(im, "Weight outside the foot", (u - t_but - 0.45) * 1.2, W / 2, 640, size=44, bg=YEL, fg=INK, name="weight")
-    if u >= t_slip: stamp(im, "THAT'S THE SLIP", (u - t_slip), W / 2, 640, size=56, bg=RED, rot=-3, name="slip")
-    illus(im); return im
+            d.ellipse([fl[0] - 26, fl[1] - 11, fl[0] + 26, fl[1] + 11], outline=WHITE, width=5)
+            label(im, "foot", fl[0] + 80, fl[1] + 40, size=34, name="foot")
+            label(im, "weight", g2[0] - 110, g2[1] + 40, size=34, fg=YEL, name="weightlab")
+            stamp(im, "Weight outside", (u - t_but - 0.45) * 1.2, 790, 880, size=48, bg=YEL, fg=INK, name="weight")
+    if u >= t_slip: stamp(im, "THAT'S THE SLIP", (u - t_slip), W / 2 - 70, 600, size=56, bg=RED, rot=-3, name="slip")
+    illus(im, y=700); return im
 
 # ---------------------------------------------------------------- l6: Arsenal, top-down (positions are an illustration)
 def S_arsenal(u):
@@ -774,7 +777,7 @@ def cunha8(u):
 def S_mbappe(u):
     M = mbappe8(u); C = cunha8(u); at = _mb_at(u)
     tx = min(M["pelvis"][0], MX0 + 8.6) + 0.2
-    cam = Cam([tx + 0.6, 1.25, MZ0 + 7.4], [tx + 0.6, 0.85, MZ0 - 0.4], fov=46, cy=990)
+    cam = Cam([tx + 0.6, 1.25, MZ0 + 7.4], [tx + 0.6, 0.85, MZ0 - 0.4], fov=46, cy=930)
     b = ball_at("mbappe", at, MX0, MZ0, TARGET_FAR, 2.2)
     tr = [ball_at("mbappe", at - i * 0.025, MX0, MZ0, TARGET_FAR, 2.2) for i in range(10, -1, -1)] if TC < at < TC + 0.8 else None
     men = [(C, KITS["cunha"], "cunha"), (M, KITS["mbappe"], "mbappe")]
@@ -947,7 +950,7 @@ def voice_track():
     out = f"{SCRATCH}/voice_{VARIANT}.wav"; sf.write(out, buf, SR); return out
 
 def timing_table():
-    rows = [f"{k:4s} start {START[k]:6.2f}  voice {DUR[k]:5.2f}" + (f"  + hold {HOLD:.2f}" if k == "l8" else "") for k in LINES]
+    rows = [(f"breath {BREATH[k]:.2f}\n" if k in BREATH else "") + f"{k:4s} start {START[k]:6.2f}  voice {DUR[k]:5.2f}" + (f"  + hold {HOLD:.2f}" if k == "l8" else "") for k in LINES]
     return "\n".join(rows + [f"tail {TAIL:.2f}  ->  TOTAL {TOTAL:.2f} s ({int(round(TOTAL * FPS))} frames at {FPS} fps), voice {VOICE:.2f} s"])
 
 if __name__ == "__main__":
