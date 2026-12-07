@@ -369,12 +369,133 @@ def heroes_ars_rma(sq):
             dict(cut="cut_bellingham.png", height=470, cx=800, top=60, fade_from=320, fade_to=420, crop=(1640, 0, 3209, 1805))]
 
 
+# ------------------------------------------------------------------ 5u Combined XI, Champions League look (Harry 7 Dec:
+# "let's make it ucl style with the graphics in the background and text")
+UCL_NAVY = (4, 10, 48); UCL_BLUE = (18, 44, 150); UCL_CYAN = (0, 210, 255)
+def M(n, w="Bold"):
+    return ImageFont.truetype(REC + f"fonts/Montserrat-{w}.ttf", n)
+
+
+def spaced(d, xy, text, font, fill, track, anchor="l"):
+    """Wide-tracked capitals, as the competition's own graphics write them."""
+    widths = [d.textlength(ch, font=font) for ch in text]; tw = sum(widths) + track * (len(text) - 1)
+    x = xy[0] - (tw / 2 if anchor == "m" else tw if anchor == "r" else 0)
+    for ch, w in zip(text, widths):
+        d.text((x, xy[1]), ch, font=font, fill=fill, anchor="lm"); x += w + track
+    return tw
+
+
+def star(d, cx, cy, r, fill, rot=-90):
+    import math
+    pts = []
+    for k in range(10):
+        a = math.radians(rot + 36 * k); rr = r if k % 2 == 0 else r * 0.42
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    d.polygon(pts, fill=fill)
+
+
+def starball():
+    """The starball alone (the logo file also carries the wordmark under it, rows 268 and down)."""
+    lg = Image.open(REC + "v35/ucl_logo.png").convert("RGBA").crop((0, 0, 500, 268)); return lg.crop(lg.getbbox())
+
+
+def ucl_backdrop(w, h):
+    import numpy as np, random
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.sqrt(((xx - w / 2) / (w * 0.75)) ** 2 + ((yy - h * 0.28) / (h * 0.7)) ** 2)
+    u = np.clip(r, 0, 1)[..., None] ** 1.1
+    col = np.array(UCL_BLUE, np.float32) * (1 - u) + np.array(UCL_NAVY, np.float32) * u
+    im = Image.fromarray(col.clip(0, 255).astype("uint8"), "RGB").convert("RGBA")
+    # the starball, huge and faint, behind the players
+    logo = starball()
+    s = int(w * 1.15); lg = logo.resize((s, int(logo.height * s / logo.width)), Image.LANCZOS)
+    a = lg.getchannel("A").point(lambda v: v * 52 // 255); lg2 = Image.new("RGBA", lg.size, (150, 190, 255, 0)); lg2.putalpha(a)
+    im.alpha_composite(lg2, (int(w / 2 - lg.width / 2), int(h * 0.30 - lg.height / 2)))
+    # light sweeps and a field of small stars
+    o = Image.new("RGBA", (w, h)); od = ImageDraw.Draw(o)
+    for k, (x0, wd, al) in enumerate(((-200, 160, 30), (260, 90, 22), (700, 200, 26))):
+        od.polygon([(x0, h), (x0 + wd, h), (x0 + wd + 520, 0), (x0 + 520, 0)], fill=(120, 170, 255, al))
+    im.alpha_composite(o.filter(ImageFilter.GaussianBlur(40)))
+    o = Image.new("RGBA", (w, h)); od = ImageDraw.Draw(o); rng = random.Random(9)
+    for _ in range(140):
+        x, y = rng.uniform(0, w), rng.uniform(0, h); rr = rng.choice((3, 4, 5, 7, 10)); al = rng.randint(40, 150) if rr < 8 else rng.randint(30, 80)
+        star(od, x, y, rr, (225, 235, 255, al), rot=rng.uniform(0, 72))
+    im.alpha_composite(o.filter(ImageFilter.GaussianBlur(0.6)))
+    return grain(vignette(im, 150), 6).convert("RGBA")
+
+
+def combined_ucl(H, name, heroes):
+    D = load(name); sq = H == W
+    im = ucl_backdrop(W, H)
+    for spec in heroes(sq): place(im, **spec)
+    t = 470 if not sq else 352; b = H - 26
+    tw, bw = (330, 520) if not sq else (300, 520)
+    shape = [(W // 2 - tw, t), (W // 2 + tw, t), (W // 2 + bw, b), (W // 2 - bw, b)]
+    glass(im, (0, 0, 0, 0), shape=shape, alpha=215, fill=(6, 14, 60))
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o); L = (120, 200, 255, 70)
+    def lerp(y): k = (y - t) / (b - t); return tw + (bw - tw) * k
+    od.line(shape + [shape[0]], fill=(0, 210, 255, 120), width=3)
+    yy = t + (b - t) * 0.5; od.line([(W // 2 - lerp(yy), yy), (W // 2 + lerp(yy), yy)], fill=L, width=2)
+    pb = b - (150 if not sq else 120); pw = lerp(pb) * 0.55
+    od.line([(W // 2 - pw, b), (W // 2 - pw * 0.92, pb), (W // 2 + pw * 0.92, pb), (W // 2 + pw, b)], fill=L, width=2)
+    od.ellipse([W // 2 - 90, yy - 36, W // 2 + 90, yy + 36], outline=L, width=2)
+    im.alpha_composite(o)
+    # a faint starball on the centre circle
+    logo = starball()
+    lg = logo.resize((150, int(logo.height * 150 / logo.width)), Image.LANCZOS); lg.putalpha(lg.getchannel("A").point(lambda v: v * 60 // 255))
+    im.alpha_composite(lg, (W // 2 - 75, int(yy - lg.height / 2)))
+    d = ImageDraw.Draw(im)
+    rows = D["rows"]; n = len(rows); hs = 118 if not sq else 92; fs = 24 if not sq else 20
+    ys = [t + (70 if not sq else 56) + i * ((b - t - (200 if not sq else 160)) / (n - 1)) for i in range(n)]; ys[-1] -= 6
+    for row, y in zip(rows, ys):
+        k = len(row); half = lerp(y + hs / 2) - (70 if k == 4 else 110)
+        xs = [W // 2] if k == 1 else [W // 2 - half + 2 * half * j / (k - 1) for j in range(k)]
+        for (nm, club), x in zip(row, xs):
+            hd = head(nm, club, D, hs); im.alpha_composite(hd, (int(x - hd.width / 2), int(y - hd.height / 2)))
+            d = ImageDraw.Draw(im); spaced(d, (x, y + hs / 2 + 20), nm.upper(), M(fs, "Bold"), WHITE, 1.5, anchor="m")
+    # title block top-left: starball + competition line + COMBINED XI + the tie
+    lx, ly = 40, 40; d = ImageDraw.Draw(im)
+    lg = logo.resize((64, int(logo.height * 64 / logo.width)), Image.LANCZOS)
+    wl = Image.new("RGBA", lg.size, WHITE + (0,)); wl.putalpha(lg.getchannel("A")); im.alpha_composite(wl, (lx, ly))
+    d = ImageDraw.Draw(im)
+    spaced(d, (lx + 80, ly + 18), "CHAMPIONS LEAGUE", M(20, "SemiBold"), (190, 215, 255), 5)
+    spaced(d, (lx + 80, ly + 50), "COMBINED XI", M(30, "ExtraBold"), WHITE, 3)
+    # the tie, bottom-left, on a navy tag with a cyan edge
+    ty = H - (104 if not sq else 92); f1 = M(22 if not sq else 20, "ExtraBold"); title = "ARSENAL × REAL MADRID"
+    tw1 = sum(d.textlength(c, font=f1) for c in title) + 1.5 * (len(title) - 1) + 40
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
+    od.rounded_rectangle([34, ty, 34 + tw1, ty + 54], 27, fill=(4, 10, 48, 235), outline=UCL_CYAN + (200,), width=3)
+    im.alpha_composite(o); d = ImageDraw.Draw(im); spaced(d, (54, ty + 28), title, f1, WHITE, 1.5)
+    note = D["note"]; fn = M(19 if not sq else 17, "SemiBold"); maxw = W - 40 - 650
+    lines = []
+    for part in note.split(" · "):                                               # break at the dots first, never mid-phrase
+        cur = ""
+        for wd in part.split(" "):
+            tt = (cur + " " + wd).strip()
+            if d.textlength(tt, font=fn) > maxw and cur: lines.append(cur); cur = wd
+            else: cur = tt
+        lines.append(cur)
+    for i, ln in enumerate(reversed(lines)):
+        d.text((W - 40, H - 46 - i * 28), ln, font=fn, fill=(190, 210, 240), anchor="rm")
+    brand(im)
+    return im
+
+
+
+def heroes_ars_rma_ucl(sq):
+    """As heroes_ars_rma, but on the square the two sit lower so the title block top-left stays clear of Odegaard."""
+    if not sq: return heroes_ars_rma(sq)
+    return [dict(cut="cut_odegaard.png", height=500, cx=270, top=110, fade_from=320, fade_to=420),
+            dict(cut="cut_bellingham.png", height=450, cx=800, top=80, fade_from=320, fade_to=420, crop=(1640, 0, 3209, 1805))]
+
+
 POSTS = {
     1: ("golden-boot", golden_boot),
     2: ("pl-table-mw14", pl_table),
     3: ("barca-city-last-time", last_time),
     4: ("barca-city-combined-xi", lambda H: combined(H, "1-barca-city-combined-xi", heroes_barca_city)),
     5: ("arsenal-madrid-combined-xi", lambda H: combined(H, "5-arsenal-madrid-combined-xi", heroes_ars_rma)),
+    55: ("arsenal-madrid-combined-xi-ucl", lambda H: combined_ucl(H, "5-arsenal-madrid-combined-xi", heroes_ars_rma_ucl)),
 }
 
 if __name__ == "__main__":
