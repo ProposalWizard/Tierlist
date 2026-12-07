@@ -1,9 +1,10 @@
-# YouTube upload: "Why Matheus Cunha Falls Over Every Time He Shoots"
+# YouTube upload: "Why Does Cunha Fall When He Shoots? (It's On Purpose)"
 
 ## Title (pick 1)
-1. Why Matheus Cunha Falls Over Every Time He Shoots  ← recommended
-2. Cunha's Slip Isn't a Mistake. It's the Price.
-3. Why Cunha Falls and Mbappé Doesn't
+1. Why Does Cunha Fall When He Shoots? (It's On Purpose)  ← recommended (research 7 Dec: matches what people type into Google)
+2. Cunha Falls Every Time He Shoots. It's On Purpose.
+3. Why Cunha and Mbappé Fall Over When They Shoot
+Research: `docs/marketing/research/youtube-title-thumb-2026-12.md`
 
 ## Description
 ```
@@ -37,7 +38,7 @@ Matheus Cunha, Cunha, Cunha slip, Cunha falls over, Cunha goal, Man United, Manc
 
 ## Settings
 - Category: Sports. Language: English. Made for kids: No.
-- Thumbnail: `.recordings/v31long/thumb_1.jpg` or `thumb_2.jpg` (1280×720).
+- Thumbnail: `.recordings/v31long/thumb_final.jpg` (bright pitch, red circle on the planted foot, "ON PURPOSE?", Harry's face). Test B: Cunha and Mbappé side by side, "SAME LEAN".
 - End screen: subscribe + the Cunha short (or the next long video) in the last 20 s; the end card leaves room for it.
 - Pinned comment: "Does he slip on purpose, or is it just bad balance? 👇"
 - Post the short linking to it: on the Short, set "Related video" to this one.
