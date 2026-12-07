@@ -1,5 +1,5 @@
 """FA Cup third round draw static, v2 (Harry 7 Dec: "another more dynamic attempt").
-A diagonal Chelsea-blue / United-red split for the headline tie with Cunha cut out, three "upset alert" cards
+A diagonal Chelsea-blue / United-red split for the headline tie with an AI trophy (Harry: no need to keep using the Cunha image), three "upset alert" cards
 (Exeter v Man City with Haaland, Bradford v Arsenal with Odegaard, Coventry v non-league Barrow), then every other tie.
 Facts: inputs/6-fa-cup-r3-draw.json. Photos: press photos, .recordings only (see kit2.py).
     python3 fa_cup_draw2.py -> .recordings/statics/v2/6b-fa-cup-r3-draw-4x5.png and -1x1.png"""
@@ -26,8 +26,11 @@ def draw(H):
     im.alpha_composite(hero)
     d = ImageDraw.Draw(im); d.line([(560 + hb / 2 * 0.35 + 8, 0), (560 - hb / 2 * 0.35 + 8, hb)], fill=LIME, width=14)
     # Cunha for United, right side, breaking the band
-    cu = outline(cutout(REC + "v31/photos/cut_cunha_strike.png", hb + 40 if not sq else hb + 30), 5)
-    im.alpha_composite(cu, (W - cu.width + 120, hb - cu.height + 30)); d = ImageDraw.Draw(im)
+    tr = cutout(PH + "cut_trophy.png", hb - 30 if not sq else hb - 20).rotate(-6, expand=True, resample=Image.BICUBIC)   # Higgsfield AI trophy, no real person
+    tx, tyy = W - tr.width - 30, (hb - tr.height) // 2 + 10
+    glow = Image.new("RGBA", im.size); ImageDraw.Draw(glow).ellipse([tx - 60, tyy, tx + tr.width + 60, tyy + tr.height], fill=(255, 255, 255, 70))
+    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(60))); im.alpha_composite(tr, (tx, tyy)); d = ImageDraw.Draw(im)
+    d.text((W - 24, hb - 18), "AI illustration", font=F(16, "SemiBold"), fill=(230, 230, 230), anchor="rd")
     brand(im, "tl")
     ty = 192 if not sq else 176; fz = 136 if not sq else 104
     shadow_text(im, (50, ty), "CHELSEA", A(fz), WHITE)
