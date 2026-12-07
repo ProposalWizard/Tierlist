@@ -564,14 +564,14 @@ def s27_3d(u, D, w):
         a = P("toeR"); label(im, "shooting leg: straight", min(SAFE[2] - 230, a[0] + 220), a[1] - 70, size=36, fg=GREEN, name="straight")
     illus(im); return im
 
-REV_HOLD, REV_TR = 1.0, 0.4             # build7: the revealed photo holds ~1 s over "Kylian Mbappé", then a ball wipe
+REV_HOLD, REV_TR = 0.8, 0.4             # build7: the revealed photo holds ~1 s over "Kylian Mbappé", then a ball wipe
 TRANSFN = None                           # set by build_long: TRANSFN(kind, A, B, p) = the short's transitions
 MB_STILL = dict(fn="mb_AOO2HQSW3BHTFN57FSE5IKRSVM.jpg", focus=(0.5, 0.55), tag="France 3-1 Senegal · World Cup · 16 Jun 2026", credit="Photo: AP")
 def kylian_at(w): return max(0.6, w("kylian") - 0.05)
 def s27(u, D, w):
     """p27: the tease layout; on "Kylian" the short's reveal; a ball wipe into the real match photo; a flip into the 3D
     run-up, which lands on the freeze."""
-    tk = kylian_at(w); a0 = tk + REV_HOLD; tf = w("freeze") - 0.1; a1 = max(a0 + REV_TR + 1.2, tf - 1.1)
+    tk = kylian_at(w); a0 = tk + REV_HOLD; tf = w("freeze") - 0.1; a1 = max(a0 + REV_TR + 1.4, tf - 0.6)
     def ph(x): return photo(MB_STILL["fn"], x - a0, a1 - a0, MB_STILL["tag"], MB_STILL["credit"], MB_STILL["focus"])
     if u < a0: return mb_pair(9.0, (u - tk) if u >= tk else None)
     if TRANSFN is None: return s27_3d(u, D, w)

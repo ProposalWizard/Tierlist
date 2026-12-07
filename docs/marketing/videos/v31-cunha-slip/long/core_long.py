@@ -268,10 +268,11 @@ def photo(fn, u, dur, tag=None, credit=None, focus=(0.5, 0.5), tag_xy=None):
     B = _photo_base(fn, focus); cw = int(B.width / (1 + 0.07 * sstep(0, max(0.5, dur), u))); ch = cw * H // W
     x0 = (B.width - cw) // 2; y0 = (B.height - ch) // 2
     im = B.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BILINEAR).convert("RGBA")
-    d = ImageDraw.Draw(im, "RGBA"); d.rectangle([0, H - 230, W, H], fill=(0, 0, 0, 70))      # a little shade for the captions
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle([0, H - 230, W, H], fill=(0, 0, 0, 70)); im.alpha_composite(sh)   # shade for the captions
+    d = ImageDraw.Draw(im)
     if tag:
         f = PX(34); tw = d.textlength(tag, font=f); x, y = tag_xy or (SAFE[0], 150)
-        d.rounded_rectangle([x, y, x + tw + 56, y + 62], radius=12, fill=(8, 12, 18, 215)); d.rectangle([x, y, x + 12, y + 62], fill=UTD if "Man United" in tag else (30, 46, 108))
+        d.rounded_rectangle([x, y, x + tw + 56, y + 62], radius=12, fill=(8, 12, 18)); d.rectangle([x, y, x + 12, y + 62], fill=UTD if "Man United" in tag else (30, 46, 108))
         d.text((x + 34, y + 10), tag, font=f, fill=WHITE); reg("label:phototag", (x, y, x + tw + 56, y + 62))
     if credit:
         f = PX(20); tw = d.textlength(credit, font=f)

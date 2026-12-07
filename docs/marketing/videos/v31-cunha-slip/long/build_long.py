@@ -92,26 +92,25 @@ TR = 0.5                                  # build7 TR (scene wipes)
 # mode: full = his camera full frame; point / question / scales = him cut out on our background, graphic beside him;
 # mimic = him cut out, the 3D man copies his move; inscene = him cut out standing in the 3D pitch; split = half him, half 3D.
 # a / b: the words the moment runs from / to (None = the paragraph's start / end). wipe: how he comes in.
-FACE = [
+FACE = [   # v2 (Harry: "clearly reading"): p10 and p15 off (eyes on the script for 2-3 s); p06 from "beat", p08 from
+           # "question", p24 from "where", p36 from "it's" (each cut drops 1-2 s of eyes-down reading; checked on a 10-frame strip)
     dict(para=2, mode="full", a=None, b=None, wipe="runner", wout="flip", fx=["lower_third"], gesture="still",
          do="Look straight into the lens. Deadpan, no smile. Hold the look 1 second after the last word."),
     dict(para=4, mode="full", a="or", b=None, wipe="keeper", wout="slide", gesture="shrug", fx=["stamp:or:OR FALLS OVER?"],   # 7 Dec: cut-out caught the pillow -> full
          do="On 'or does he just fall over a lot?' shrug, palms up, eyebrows raised. Hold the shrug to the end of the line."),
-    dict(para=6, mode="point", a="only", b=None, wipe="net", wout="flip", gesture="point",
+    dict(para=6, mode="full", a="beat", b=None, wipe="net", wout="flip", gesture="point", fx=["stamp:beat:ONLY PHIL FODEN"],   # v2: cut-out caught the pillow on 12/12 frames -> full
          do="On 'only Phil Foden', point up and out to YOUR RIGHT, high, as if at a screen beside you. Hold it to the end of the line."),
-    dict(para=8, mode="full", a=None, b=None, wipe="slide", wout="runner", fx=["punch:how", "stamp:how:HOW?"], gesture="lean_in",
+    dict(para=8, mode="full", a="question", b=None, wipe="slide", wout="runner", fx=["punch:how", "stamp:how:HOW?"], gesture="lean_in",
          do="Say it to the lens. On 'how', lean in a little towards the camera."),
-    dict(para=15, mode="split", a=None, b=None, wipe="var", wout="keeper", gesture="keeper",
-         do="Bend your knees into a goalkeeper's stance, hands out wide, eyes darting left and right. Say the line from there."),
     dict(para=20, mode="full", a="leaning", b=None, wipe="runner", wout="flip", gesture="lean", fx=["stamp:leaning:LEANING AWAY"],   # 7 Dec: lean line crossed his face -> full
          do="On 'leaning away', lean your whole body over to YOUR RIGHT like you're about to topple, arms out. Hold 2 seconds."),
     dict(para=21, mode="full", a="so", b=None, wipe="keeper", wout="net", fx=["drop:down"], gesture="drop", hold=1.2,
          do="On 'So down he goes', drop straight down out of the shot (crouch fast). Stay down 1 second, then come back up."),
-    dict(para=24, mode="full", a=None, b=None, wipe="net", wout="slide", fx=["freeze:floor"], gesture="still", hold=0.6,
+    dict(para=24, mode="full", a="where", b=None, wipe="net", wout="slide", fx=["freeze:floor"], gesture="still", hold=0.6,
          do="Small smile on 'likes most'. Then a flat, tired look on 'floor'. Hold that look for 1.5 seconds."),
-    dict(para=31, mode="scales", a=None, b=None, wipe="flip", wout="keeper", gesture="scales", fx=["q:which"],
+    dict(para=31, mode="full", a=None, b=None, wipe="flip", wout="keeper", gesture="scales", fx=["stamp:which:WHICH ONE?"],   # v2: pillow + Cunha over his hand -> full
          do="Hold both hands out, palms up, like weighing two things. Bob them up and down, look from one to the other."),
-    dict(para=36, mode="full", a=None, b=None, wipe="runner", wout="flip", fx=["punch:price", "stamp:price:THE PRICE"], gesture="still", hold=0.5,
+    dict(para=36, mode="full", a="it's", b=None, wipe="runner", wout="flip", fx=["punch:price", "stamp:price:THE PRICE"], gesture="still", hold=0.5,
          do="Pause after 'Well.' Look into the lens. A small nod on 'price'."),
 ]
 def _face_window(f):
@@ -352,6 +351,7 @@ def bar_icon(ch, revealed):
         _ICON[key] = L
     return _ICON[key]
 def top_bar(im, T, hidden=False):
+    if hidden == "photo": return                     # v2: nothing over a real photo (the Arsenal frame carries its own score)
     d = ImageDraw.Draw(im); ch = chapter_at(T)
     if hidden or T < BAR_ON - 0.05:                  # cold open / full-face: just the chapter name, small, top left
         if T >= SB.get(2, 0) - 0.05 or hidden:
@@ -468,7 +468,7 @@ STILLS = [
          tag="Man United 3-1 Coventry · 5 Dec 2026 · Cunha scored twice", credit="Photo: Getty Images"),
     dict(para=0, a=("fall", 0), dur=1.5, fn="ful_getty_s28.jpg", focus=(0.6, 0.6),
          tag="Man United 3-2 Fulham", credit="Photo: Matt McNulty / Getty Images"),
-    dict(para=22, a=None, dur=3.2, fn="ars_athletic_s42.jpg", focus=(0.5, 0.5), tag_xy=(SAFE[2] - 760, 150),
+    dict(para=22, a=None, dur=3.2, fn="ars_athletic_s42.jpg", focus=(0.5, 0.5), tag_xy=(SAFE[2] - 700, 70),
          tag="Arsenal 2-3 Man United · Jan 2026", credit="Image: TV frame via The Athletic"),
 ]
 def _still_win(s_):
@@ -642,6 +642,7 @@ def frame(T, check=None):
         if u < 0.16: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(160 * (1 - u / 0.16)))))
         if a < 1: BOX.clear()
         else: BOX.clear(); BOX.update({k: v for k, v in saved.items() if k == "label:phototag"})
+        if a > 0.5: full = "photo"               # the photo is full screen: no chapter bar over it (the Arsenal frame has its own score)
     top_bar(im, T, hidden=full); caption(im, T, hidden=card_at(T) is not None); chapter_card(im, T)
     if check is not None and not trans: check.append((T, i, problems(), dict(BOX)))
     return im.convert("RGB")
