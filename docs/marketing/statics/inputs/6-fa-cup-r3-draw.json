@@ -1,0 +1,23 @@
+{
+ "title": "FA CUP THIRD ROUND DRAW",
+ "when": "Ties on the weekend of 9 January 2027",
+ "source": "Sky Sports live blog, 7 Dec 2026 (the draw, 18:40-18:58); levels from Sky's 2026/27 league lists",
+ "ties": [
+  ["Chelsea", "Man Utd"], ["Nott'm Forest", "Liverpool"], ["Exeter", "Man City"], ["Bradford", "Arsenal"],
+  ["Mansfield", "Tottenham"], ["Sunderland", "Middlesbrough"], ["Coventry", "Barrow"], ["Leeds", "Crystal Palace"],
+  ["Wolves", "Everton"], ["Ipswich", "Bournemouth"], ["Fulham", "Brighton"], ["Blackburn", "Newcastle"],
+  ["Aston Villa", "Bristol City"], ["Brentford", "Hull"], ["Preston", "West Ham"], ["Bolton", "Burnley"],
+  ["West Brom", "Stoke"], ["Southampton", "Millwall"], ["Norwich", "Derby"], ["Sheff Utd", "Lincoln"],
+  ["Wrexham", "Watford"], ["Luton", "Portsmouth"], ["MK Dons", "Cardiff"], ["Shrewsbury", "Birmingham"],
+  ["Newport", "Swansea"], ["Blackpool", "QPR"], ["Charlton", "Rotherham"], ["Leicester", "Wigan"],
+  ["Grimsby", "Reading"], ["Leyton Orient", "Chesterfield"], ["Barnet", "York"], ["Crewe", "Guiseley/Notts Co"]
+ ],
+ "big": ["Chelsea", "Nott'm Forest", "Exeter", "Bradford", "Mansfield", "Sunderland", "Coventry"],
+ "level": {
+  "PL": ["Arsenal","Aston Villa","Bournemouth","Brentford","Brighton","Chelsea","Coventry","Crystal Palace","Everton","Fulham","Hull","Ipswich","Leeds","Liverpool","Man City","Man Utd","Newcastle","Nott'm Forest","Sunderland","Tottenham"],
+  "CH": ["Birmingham","Blackburn","Bolton","Bristol City","Burnley","Cardiff","Charlton","Derby","Lincoln","Middlesbrough","Millwall","Norwich","Portsmouth","Preston","QPR","Sheff Utd","Stoke","Southampton","Swansea","Watford","West Brom","West Ham","Wolves","Wrexham"],
+  "L1": ["Blackpool","Bradford","Leicester","Leyton Orient","Luton","Mansfield","MK Dons","Reading","Wigan"],
+  "L2": ["Barnet","Chesterfield","Crewe","Exeter","Grimsby","Newport","Rotherham","Shrewsbury","York"],
+  "NL": ["Barrow","Guiseley/Notts Co"]
+ }
+}
