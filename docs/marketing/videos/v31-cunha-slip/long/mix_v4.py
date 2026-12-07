@@ -43,8 +43,8 @@ def main():
     # ---- the duck follows his voice: 50 ms loudness, open a little before he speaks and hold through short breaths
     hop = int(0.05 * SR); fr = v[:len(v) // hop * hop].reshape(-1, hop); vdb = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
     lv = np.median(vdb[vdb > -50]) if (vdb > -50).any() else -20
-    talk = vdb > lv - 18
-    talk = maximum_filter1d(talk.astype(np.uint8), size=9, origin=-2).astype(bool)   # ~0.45 s hold, opens 0.1 s early
+    talk = vdb > lv - 12
+    talk = maximum_filter1d(talk.astype(np.uint8), size=6, origin=-1).astype(bool)   # ~0.45 s hold, opens 0.1 s early
     tk = np.repeat(talk, hop); tk = np.pad(tk, (0, max(0, N - len(tk))))[:N]; lvr = rms_db(v[tk])
     # ---- music: a gentle presence dip so his voice sits on top, then the duck
     tmp = V4 + "/music_eq.wav"
