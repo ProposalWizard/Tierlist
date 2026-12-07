@@ -61,7 +61,7 @@ Also [CONFLICT]: a Barca match on 5-6 Dec might exist (Golden Boot site says Bar
 - Not found: penalty and free-kick split for this season (one penalty on 2 Dec is confirmed). Do not claim "he scores from set pieces".
 
 ## 4. The reveal comparison
-- **Raphinha v Mbappe, now:** La Liga 19 v 14 (F1/F3); all competitions 23 v 20 (F4); Golden Boot table Raphinha first, Mbappe second (F5). Twist for the fair reader: in the Champions League Mbappe is ahead 6 v 4 (F6).
+- **Raphinha v Mbappe, now:** La Liga 21 v 14 (F1/F3); all competitions 23 v 20 (F4); Golden Boot table Raphinha first, Mbappe second (F5). Twist for the fair reader: in the Champions League Mbappe is ahead 6 v 4 (F6).
 - Second option, the "before and after": 10 goals a season (22/23, 23/24) to 34 (24/25) (F8). Used in the setup line, so the reveal uses Mbappe.
 
 ## 5. Not confirmed
@@ -88,7 +88,7 @@ Also [CONFLICT]: a Barca match on 5-6 Dec might exist (Golden Boot site says Bar
 | R2 | And he scores more than his chances say he should. That is finishing, not luck. | Drawn line: expected goals bar v goals bar (no exact gap; say "above expected") [OUR READING] |
 | example | Against Bayern, he pressed from the left. Then he scored three. Four-one. | Photo or 3D: the press, then three balls in. Stamp "3 GOALS / 4-1" |
 | turn | And one of the best players in the world is chasing him. | Black silhouette with "?" fully inside, held a beat |
-| reveal | Kylian Mbappé. In La Liga, Raphinha has nineteen goals. Mbappé has fourteen. | 3D Mbappé, name tag; two bars 19 v 14. Both celebrate |
+| reveal | Kylian Mbappé. In La Liga, Raphinha has nineteen goals. Mbappé has fourteen. | 3D Mbappé, name tag; two bars 21 v 14. Both celebrate |
 | reveal 2 | In the Champions League, Mbappé leads, six to four. | Small bar 6 v 4, caption "CL: MBAPPÉ LEADS" |
 | end | So can a ten-goal winger win the race? Follow, and tonight against City, we find out. (loops to the hook) | Last frame matches frame 0: photo of Raphinha plus "?" silhouette |
 
