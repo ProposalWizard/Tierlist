@@ -19,6 +19,9 @@ def PB(n): return ImageFont.truetype(FONT + "Poppins-Bold.ttf", n)
 sys.path.insert(0, D + "/../v25-last-to-stay"); import look as V26   # Harry 7 Dec: "the sound design and colour gradient from our previous version" (v26)
 CREAM, GOLD, DARK, RED = V26.CREAM, V26.GOLD, V26.DARK, V26.RED
 GREEN, WHITE, LAV, SALMON, TEAL = GOLD, CREAM, (200, 214, 200), (255, 120, 104), GOLD
+# Harry 7 Dec: "use the champions league colours/graphics stars" -> the competition's navy, white and silver-blue
+GREEN, WHITE, LAV, SALMON, TEAL = (150, 200, 255), (255, 255, 255), (185, 200, 235), (255, 120, 140), (70, 130, 255)
+GOLD, CREAM = (200, 215, 240), (255, 255, 255)
 
 # the 36 clubs (Wikipedia, 2026-27 league phase page, checked 7 Dec 2026), ESPN team id for the badge, name as shown
 CLUBS = [("REAL MADRID", 86), ("PARIS SAINT-GERMAIN", 160), ("COMO", 2572), ("BARCELONA", 83), ("LIVERPOOL", 364),
@@ -146,7 +149,38 @@ def _bg_grad():
     u = np.clip(r, 0, 1)[..., None] ** 1.3; col = hi * (1 - u) + lo * u
     stripe = (((xx // 180) % 2) * 0.05 - 0.025)[..., None]; col = col * (1 + stripe)
     return Image.fromarray(col.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
-BG = _bg_grad()
+def _star(d, cx, cy, r, fill, rot=-90):
+    pts = [(cx + (r if k % 2 == 0 else r * 0.5) * math.cos(math.radians(rot + 36 * k)), cy + (r if k % 2 == 0 else r * 0.5) * math.sin(math.radians(rot + 36 * k))) for k in range(10)]
+    d.polygon(pts, fill=fill)
+
+def _bg_ucl():
+    """Champions League look: royal blue lit behind the ring into navy and near-black, the starball faint and silver
+    behind the ring, big white stars round the header and below the ring, a sprinkle of small ones."""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - CX) / 820) ** 2 + ((yy - CY + 80) / 1150) ** 2); u = np.clip(r, 0, 1)[..., None] ** 1.2
+    col = np.array((24, 44, 165), np.float32) * (1 - u) + np.array((2, 4, 28), np.float32) * u
+    im = Image.fromarray(col.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    lg = Image.open(WK + "/ucl_logo.png").convert("RGBA").crop((0, 0, 500, 268)); lg = lg.crop(lg.getbbox())
+    s = 2 * R + 80; lg = lg.resize((s, int(lg.height * s / lg.width)), Image.LANCZOS)
+    sil = Image.new("RGBA", lg.size, (215, 228, 255, 0)); sil.putalpha(lg.getchannel("A").point(lambda v: v * 40 // 255))
+    im.alpha_composite(sil, (CX - lg.width // 2, CY - lg.height // 2))
+    o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)
+    for x0, wd, al in ((-300, 200, 30), (330, 100, 20), (820, 240, 26)):
+        od.polygon([(x0, H), (x0 + wd, H), (x0 + wd + 700, 0), (x0 + 700, 0)], fill=(110, 160, 255, al))
+    im.alpha_composite(o.filter(ImageFilter.GaussianBlur(50)))
+    o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)
+    for x, y, rr, rot in ((70, 90, 46, -80), (1010, 110, 54, -100), (60, 400, 30, -92), (1030, 410, 34, -85),
+                          (70, 1640, 40, -95), (1015, 1665, 48, -78)):
+        _star(od, x, y, rr, (255, 255, 255, 215), rot)
+    im.alpha_composite(o.filter(ImageFilter.GaussianBlur(10))); im.alpha_composite(o)
+    o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o); rng = random.Random(9)
+    for _ in range(170):
+        x, y = rng.uniform(0, W), rng.uniform(0, H)
+        if 150 < x < 930 and 150 < y < 545: continue                            # keep the titles clear
+        _star(od, x, y, rng.choice((3, 4, 5, 6, 8)), (235, 242, 255, rng.randint(60, 190)), rng.uniform(0, 72))
+    im.alpha_composite(o)
+    return im
+BG = _bg_ucl()
 _GRAIN = None
 def grade(im, T):
     """v26 film grade: grain + vignette, the last pass on every frame"""
@@ -256,7 +290,7 @@ def frame(k):
         # confetti, seeded so every frame agrees
         rng = np.random.default_rng(35); cn = 160
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
-        cc = [(255, 255, 255), GOLD, CREAM, RED]; s = wt - 0.55; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
+        cc = [(255, 255, 255), (200, 215, 240), (90, 150, 255), (150, 200, 255)]; s = wt - 0.55; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
         for q in range(cn):
             y = cy0[q] + vy[q] * s
             if 0 < y < H:
