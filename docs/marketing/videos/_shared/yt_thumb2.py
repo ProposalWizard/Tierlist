@@ -1,4 +1,4 @@
-"""YouTube thumbnail v2 (research 7 Dec 2026: brighter, green pitch, one red circle, a yellow arrow, 2 words, optional presenter face).
+"""YouTube thumbnail v2 (research 7 Dec 2026: brighter, green pitch, one red circle, a yellow arrow, 2 words, optional presenter face; "|" splits the words into lines).
 python3 yt_thumb2.py <out.jpg> <hero.png> "<WORDS>" [face.png] [foot_x,foot_y in hero px]"""
 import os, sys, math
 import numpy as np
@@ -19,7 +19,7 @@ def thumb(out, hero, words, face=None, foot=(476, 1290)):
     im = pitch()
     Hc = Image.open(hero).convert("RGBA"); s = 760 / Hc.height
     Hc = Hc.resize((int(Hc.width * s), int(Hc.height * s)), Image.LANCZOS); Hc = B.outline2(Hc, 10)
-    hx, hy = -10, H - Hc.height + 60
+    hx, hy = -10, H - Hc.height + 10
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.alpha_composite(Hc, (hx + 14, hy + 14))
     a = np.array(sh); a[..., :3] = 0; a[..., 3] = (a[..., 3] * 0.45).astype(np.uint8)
     im.alpha_composite(Image.fromarray(a).filter(ImageFilter.GaussianBlur(10))); im.alpha_composite(Hc, (hx, hy))
@@ -27,22 +27,27 @@ def thumb(out, hero, words, face=None, foot=(476, 1290)):
     fx, fy = hx + 10 + int(foot[0] * s), hy + 10 + int(foot[1] * s)
     fy = min(fy, H - 60)
     d.ellipse([fx - 78, fy - 52, fx + 78, fy + 52], outline=(235, 30, 40), width=12)
-    # curved yellow arrow: the lean, from the hip out past the planted foot
-    pts = [(fx + 170 + 120 * math.cos(t), fy - 260 + 200 * math.sin(t)) for t in np.linspace(-1.1, 1.3, 30)]
-    d.line(pts, fill=(0, 0, 0), width=24, joint="curve"); d.line(pts, fill=YEL, width=14, joint="curve")
-    (x1, y1), (x2, y2) = pts[-2], pts[-1]; ang = math.atan2(y2 - y1, x2 - x1)
-    tip = [(x2 + 34 * math.cos(ang), y2 + 34 * math.sin(ang)), (x2 + 28 * math.cos(ang + 2.4), y2 + 28 * math.sin(ang + 2.4)), (x2 + 28 * math.cos(ang - 2.4), y2 + 28 * math.sin(ang - 2.4))]
-    d.polygon(tip, fill=YEL, outline=(0, 0, 0))
     if face:
         F = Image.open(face).convert("RGBA"); s2 = 430 / F.height; F = F.resize((int(F.width * s2), int(F.height * s2)), Image.LANCZOS)
         F = B.outline2(F, 8); im.alpha_composite(F, (W - F.width + 20, H - F.height + 20))
-    # words, top right, black on yellow, slight tilt
-    f = B.PX(120); bb = d.textbbox((0, 0), words, font=f)
-    while bb[2] - bb[0] > 560: f = B.PX(f.size - 6); bb = d.textbbox((0, 0), words, font=f)
-    L = Image.new("RGBA", (bb[2] - bb[0] + 70, bb[3] - bb[1] + 56), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+    # words, top right, black on yellow, slight tilt; two lines when there is no face (more room, bigger)
+    lines = words.split("|"); f = B.PX(150 if not face else 120); dd = ImageDraw.Draw(Image.new("L", (1, 1)))
+    def size(f): bbs = [dd.textbbox((0, 0), ln, font=f) for ln in lines]; return bbs, max(b[2] - b[0] for b in bbs), sum(b[3] - b[1] for b in bbs) + 24 * (len(lines) - 1)
+    bbs, tw, th = size(f)
+    while tw > (600 if not face else 560): f = B.PX(f.size - 6); bbs, tw, th = size(f)
+    L = Image.new("RGBA", (tw + 70, th + 56), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
     dl.rectangle([8, 8, L.width - 1, L.height - 1], fill=(0, 0, 0, 200)); dl.rectangle([0, 0, L.width - 9, L.height - 9], fill=YEL)
-    dl.text((30 - bb[0], 22 - bb[1]), words, font=f, fill=(12, 12, 12)); L = L.rotate(3, expand=True, resample=Image.BICUBIC)
-    im.alpha_composite(L, (W - L.width - 30, 40))
+    y = 22
+    for ln, bb in zip(lines, bbs): dl.text((30 - bb[0], y - bb[1]), ln, font=f, fill=(12, 12, 12)); y += bb[3] - bb[1] + 24
+    L = L.rotate(3, expand=True, resample=Image.BICUBIC); bx, by = W - L.width - 40, 60
+    im.alpha_composite(L, (bx, by))
+    # one curved yellow arrow from the words, under the kicking boot, into the circled foot
+    d = ImageDraw.Draw(im); P0 = (bx + L.width * 0.45, by + L.height + 5); P1 = (W - 300, H + 40); P2 = (fx + 92, fy + 12)
+    pts = [((1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]) for t in np.linspace(0, 0.93, 40)]
+    d.line(pts, fill=(0, 0, 0), width=26, joint="curve"); d.line(pts, fill=YEL, width=16, joint="curve")
+    (ax, ay), (ex, ey) = pts[-3], pts[-1]; ang = math.atan2(ey - ay, ex - ax)
+    tip = [(ex + 34 * math.cos(ang), ey + 34 * math.sin(ang)), (ex + 26 * math.cos(ang + 2.0), ey + 26 * math.sin(ang + 2.0)), (ex + 26 * math.cos(ang - 2.0), ey + 26 * math.sin(ang - 2.0))]
+    d.polygon(tip, fill=YEL, outline=(0, 0, 0), width=4)
     im.convert("RGB").save(out, quality=95)
     print(out, "brightness", round(np.asarray(im.convert("L")).mean()))
 if __name__ == "__main__":
