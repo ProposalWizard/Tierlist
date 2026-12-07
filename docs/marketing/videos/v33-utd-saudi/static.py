@@ -1,7 +1,7 @@
 """v33 breaking static: Saudi group exploring a Man United bid. 4:5 (Facebook) and 1:1 (YouTube post).
 python3 static.py -> .recordings/news-utd/static_4x5.png, static_1x1.png"""
 from PIL import Image, ImageDraw, ImageFont
-R = "/home/user/Tierlist/.recordings/news-utd"; PH = "/home/user/Tierlist/.recordings/v31/photos/c16.jpg"; FT = "/home/user/Tierlist/.recordings/fonts/"
+R = "/home/user/Tierlist/.recordings/news-utd"; PH = "/home/user/Tierlist/.recordings/news-utd/hf/h0.png"; FT = "/home/user/Tierlist/.recordings/fonts/"
 GREEN, YEL, RED, WHITE, DARK, SAUDI = (61, 220, 132), (255, 214, 0), (225, 30, 45), (255, 255, 255), (12, 14, 16), (0, 108, 53)
 def P(n, w="ExtraBold"): return ImageFont.truetype(FT + f"Poppins-{w}.ttf", n)
 def make(W, H, out):
@@ -15,8 +15,8 @@ def make(W, H, out):
     box((m + 22, m + 12), "BREAKING", P(44), WHITE, RED); bb = d.textbbox((0, 0), "KNOWITBALL", font=P(40)); box((W - m - 22 - bb[2], m + 14), "KNOWITBALL", P(40), DARK, GREEN)
     # headline block from the bottom up
     y = H - m - 40
-    d.text((m, y), "Source: Mike Keegan  ·  Photo: Getty Images", font=P(24, "Bold"), fill=(200, 200, 200), anchor="ls"); y -= 62
-    facts = ["Not PIF (Newcastle's owners)", "Qatar still watching", "Glazers split: 2 stay, 4 want out", "Fans delayed kick-off 95 min"]
+    d.text((m, y), "Mike Keegan · *Kieran Maguire · BBC  ·  AI illustration", font=P(24, "Bold"), fill=(200, 200, 200), anchor="ls"); y -= 62
+    facts = ["Not PIF (Newcastle's owners)", "2005: Glazers borrowed £500m+ to buy United", "£1bn+ paid in finance costs since*", "Still owes £1bn+ (incl. transfer fees)", "Qatar still watching"]
     for t in reversed(facts):
         d.rectangle([m, y - 40, m + 14, y - 6], fill=YEL); d.text((m + 34, y), t, font=P(38, "Bold"), fill=WHITE, anchor="ls"); y -= 58
     y -= 30
@@ -25,4 +25,4 @@ def make(W, H, out):
         while b[2] - b[0] > W - 2 * m - 40: f = P(f.size - 4); b = d.textbbox((0, 0), t, font=f); h = b[3] - b[1]
         d.rectangle([m, y - h - 34, m + b[2] - b[0] + 44, y], fill=bg); d.text((m + 22 - b[0], y - h - 17 - b[1]), t, font=f, fill=fg); y -= h + 34 + 10
     im.convert("RGB").save(out, quality=95); print(out, "text top y", y)
-make(1080, 1350, R + "/static_4x5.png"); make(1080, 1080, R + "/static_1x1.png")
+make(1080, 1350, R + "/static_v2_4x5.png"); make(1080, 1080, R + "/static_v2_1x1.png")
