@@ -67,6 +67,8 @@ Post timing for a match-day topic: 6-10 h before kick-off.
 - 16:9, 3-5 min, Harry's own voice reads the whole script; his talking-head clips cut in as B-roll.
 - Same look as above (3D, real cut-outs, Tifo captions, chapter bar), stretched into more chapters and more examples.
 - Every long video has a short of its own (this 41 s format) that points to it.
+- **On YouTube, real match screenshots are allowed** (Harry, 7 Dec 2026: "on youtube we can use screenshots of the matches as well"). Use a still of the real moment (the goal, the freeze frame) next to our 3D recreation, as commentary. Stills only, a few seconds each, credited on screen; no match video clips. The screenshots stay in `.recordings/`, never in git. The Facebook/TikTok shorts stay photo cut-outs + our own 3D.
+- Filming help: `v31-cunha-slip/long/teleprompter.py <words/s> <out.mp4>` makes a scrolling teleprompter of the script with the facecam cues in yellow.
 - Target: 2-3 long videos a week. PROVISIONAL until the first one is out.
 
 ## 9. The cover (Harry, 7 Dec 2026: "this will probably be a template so do it well")
