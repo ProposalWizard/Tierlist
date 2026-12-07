@@ -31,8 +31,8 @@ CLUBS = [("REAL MADRID", 86), ("PARIS SAINT-GERMAIN", 160), ("COMO", 2572), ("BA
 N = len(CLUBS)
 
 # geometry measured off the reference (540x960, doubled)
-CX, CY, R, LINE = 540, 1040, 470, 12   # Harry 7 Dec: "how slow and big the badges are" in the reference -> bigger ring for bigger badges
-BR = 48            # 96 px badges, near the reference's ~100; the bigger ring keeps them at 40% of its area
+CX, CY, R, LINE = 540, 1060, 495, 14   # Harry 7 Dec: "how slow and big the badges are" in the reference -> bigger ring for bigger badges
+BR = 56            # 112 px badges (Harry 7 Dec: "bigger badges"); was 96, near the reference's ~100; the bigger ring keeps them at 40% of its area
 BRP = 30           # out clubs in the pile
 FLOOR = 1904; GRAV = float(os.environ.get("GRAV", 800)); OMEGA = 0.8
 VMIN, VMAX = float(os.environ.get("VMIN", 300)), float(os.environ.get("VMAX", 1050))   # the reference moves at ~500 px/s (measured), ours was ~640
@@ -43,11 +43,14 @@ def gap_deg(left, wait):
     return float(os.environ.get("GAP", 32))
 
 def simulate(seed, max_t=120.0):
-    rng = random.Random(seed); pos = []
-    while len(pos) < N:
-        a = rng.uniform(0, 2 * math.pi); r = math.sqrt(rng.uniform(0, 1)) * (R - BR - 24)
-        p = (CX + r * math.cos(a), CY + r * math.sin(a))
-        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 2 * BR + 4 for q in pos): pos.append(p)
+    rng = random.Random(seed)
+    # bigger badges no longer fit a random drop, so they start on a packed hex grid, jittered and shuffled by the seed
+    cells = []; step = 2 * BR + 6
+    for row in range(-8, 9):
+        for col in range(-8, 9):
+            x = col * step + (row % 2) * step / 2; y = row * step * 0.866
+            if math.hypot(x, y) < R - BR - 20: cells.append((CX + x, CY + y))
+    rng.shuffle(cells); pos = [(x + rng.uniform(-2, 2), y + rng.uniform(-2, 2)) for x, y in cells[:N]]
     P = np.array(pos, float); V = np.array([[rng.uniform(-380, 380), rng.uniform(-450, 180)] for _ in range(N)])
     st = np.zeros(N, int); rad = np.full(N, float(BR)); dt = 1.0 / SIM; t = 0.0
     ang0 = rng.uniform(0, 2 * math.pi); frames, events, order = [], [], []; last_out = 0.0; t_end = None; step = 0
@@ -108,8 +111,9 @@ def simulate(seed, max_t=120.0):
                 P[i, 1] = FLOOR - rad[i]
                 if V[i, 1] > 0: V[i, 1] *= -0.25
                 V[i, 0] *= 0.98
-            if P[i, 0] < rad[i]: P[i, 0] = rad[i]; V[i, 0] = abs(V[i, 0]) * 0.4
-            if P[i, 0] > W - rad[i]: P[i, 0] = W - rad[i]; V[i, 0] = -abs(V[i, 0]) * 0.4
+            if P[i, 1] > CY + 0.6 * R:                                          # walls only below the ring's widest part, so an
+                if P[i, 0] < rad[i]: P[i, 0] = rad[i]; V[i, 0] = abs(V[i, 0]) * 0.4   # out badge never wedges between ring and edge
+                if P[i, 0] > W - rad[i]: P[i, 0] = W - rad[i]; V[i, 0] = -abs(V[i, 0]) * 0.4
         # badge on badge, within the same group
         ddx = P[None, :, 0] - P[:, None, 0]; ddy = P[None, :, 1] - P[:, None, 1]; dd = np.hypot(ddx, ddy)
         lim = rad[:, None] + rad[None, :]; same = st[:, None] == st[None, :]
@@ -136,7 +140,16 @@ def _bg_purple():   # the reference's purple, kept for the record
     col = top + (glow - top) * g
     f = np.clip((yy - 1250) / 600, 0, 1)[..., None]; col = col * (1 - f) + bot * f
     return Image.fromarray(col.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
-BG = V26.BG.convert("RGBA")
+def _bg_grad():
+    # Harry 7 Dec: "more gradient than pitch lines", "more contrast between the circle and background":
+    # a deep green radial gradient, lit behind the ring, near-black at the edges; the stripes are only a hint.
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - CX) / 760) ** 2 + ((yy - CY + 120) / 1050) ** 2)
+    hi = np.array([30, 92, 52], np.float32); lo = np.array([3, 14, 9], np.float32)
+    u = np.clip(r, 0, 1)[..., None] ** 1.3; col = hi * (1 - u) + lo * u
+    stripe = (((xx // 180) % 2) * 0.05 - 0.025)[..., None]; col = col * (1 + stripe)
+    return Image.fromarray(col.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+BG = _bg_grad()
 _GRAIN = None
 def grade(im, T):
     """v26 film grade: grain + vignette, the last pass on every frame"""
@@ -189,11 +202,13 @@ def header():
 def ring(im, gap_ang, gw, glow=True):
     lay = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lay)
     a0 = math.degrees(gap_ang + gw / 2); a1 = math.degrees(gap_ang - gw / 2) + 360
-    box = [CX - R, CY - R, CX + R, CY + R]; d.arc(box, a0, a1, fill=WHITE, width=LINE)
+    box = [CX - R, CY - R, CX + R, CY + R]; d.arc(box, a0, a1, fill=(255, 255, 255), width=LINE)
     for a in (gap_ang + gw / 2, gap_ang - gw / 2):                              # round caps, as in the reference
-        x, y = CX + (R - LINE / 2) * math.cos(a), CY + (R - LINE / 2) * math.sin(a); d.ellipse([x - LINE / 2 - 1, y - LINE / 2 - 1, x + LINE / 2 + 1, y + LINE / 2 + 1], fill=WHITE)
+        x, y = CX + (R - LINE / 2) * math.cos(a), CY + (R - LINE / 2) * math.sin(a); d.ellipse([x - LINE / 2 - 1, y - LINE / 2 - 1, x + LINE / 2 + 1, y + LINE / 2 + 1], fill=(255, 255, 255))
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sh.putalpha(lay.getchannel("A").filter(ImageFilter.GaussianBlur(9)).point(lambda v: min(255, v * 2) * 150 // 255))
+    im.alpha_composite(sh)                                                       # a dark halo so the white line stands off the green
     if glow:
-        g = lay.filter(ImageFilter.GaussianBlur(10)); g.putalpha(g.getchannel("A").point(lambda v: v * 70 // 255)); im.alpha_composite(g)
+        g = lay.filter(ImageFilter.GaussianBlur(16)); g.putalpha(g.getchannel("A").point(lambda v: v * 150 // 255)); im.alpha_composite(g)
     im.alpha_composite(lay)
 
 def ease(u): u = max(0.0, min(1.0, u)); return 1 - (1 - u) ** 3
@@ -267,7 +282,9 @@ CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"     # the recorded distant 
 MUSIC = REPO + "/.recordings/v26/music/gta4slowed.mp3"   # GTA IV (Slowed), as v26 (Harry: "we've used it quite a few times and the videos do well"), never in the repo
 MUSIC_IN, MUSIC_GAIN = 4.5, float(os.environ.get("MUSIC_GAIN", "0.42"))
 def mix(events, order_t, total):
-    if os.environ.get("MIX", "ref") == "ref": return mix_ref(order_t, total)
+    m_ = os.environ.get("MIX", "sfx")
+    if m_ == "sfx": return mix_sfx(events, order_t, total)
+    if m_ == "ref": return mix_ref(order_t, total)
     """v26's final sound design (Harry 7 Dec): bounce pings per club, clacks, a real distant cannon on every exit (the crowd
     and the music dip under it), a kick-off whistle, a crowd bed that swells as clubs go, a heartbeat once 3 are left, a
     roar and one bass-drum hit for the winner, GTA IV (Slowed) leading underneath."""
@@ -334,6 +351,56 @@ def mix_ref(order_t, total):
         w = (tv >= t0 - 1.6) & (tv < t0); mg[w] *= 1 - 0.55 * ((tv[w] - (t0 - 1.6)) / 1.6)
     e = tv > total - 1.2; mg[e] *= np.clip((total - tv[e]) / 1.2, 0, 1)
     out += m * mg; out = np.tanh(out * 0.9)
+    p = WK + "/mix.f32"; out[: int(total * sr)].tofile(p); return p
+
+def mix_sfx(events, order_t, total):
+    """Harry 7 Dec: "no music needed, just very satisfying sound effects". All made here, nothing licensed:
+    each club has its own soft marimba note (pentatonic, so any mix of bounces sounds in tune), soft wood ticks when
+    badges touch, a bubble pop plus a bell on every exit whose note climbs as the field shrinks, a low thump and a
+    chord on the last two exits, a rising arpeggio and a cheer for the winner. A small room reverb glues it."""
+    sr = 44100; out = np.zeros(int(total * sr) + 2 * sr, np.float32)
+    PENT = [0, 2, 4, 7, 9]; note = lambda k: 261.63 * 2 ** ((12 * (k // 5) + PENT[k % 5]) / 12)
+    tt = lambda d: np.arange(int(d * sr)) / sr
+    def marimba(f, d=0.5):
+        x = tt(d); return (np.sin(2 * np.pi * f * x) * np.exp(-x * 9) + 0.25 * np.sin(2 * np.pi * 4 * f * x) * np.exp(-x * 30)
+                           + 0.08 * np.sin(2 * np.pi * 10 * f * x) * np.exp(-x * 60)) * np.minimum(1, x / 0.002)
+    def bell(f, d=1.4):
+        x = tt(d); return (np.sin(2 * np.pi * f * x) * np.exp(-x * 3.2) + 0.5 * np.sin(2 * np.pi * 2.76 * f * x) * np.exp(-x * 5)
+                           + 0.25 * np.sin(2 * np.pi * 5.4 * f * x) * np.exp(-x * 9)) * np.minimum(1, x / 0.003)
+    def bubble(f0=280, f1=1100, d=0.13):
+        x = tt(d); ph = 2 * np.pi * np.cumsum(f0 + (f1 - f0) * (x / d) ** 0.6) / sr; return np.sin(ph) * np.exp(-x * 26) * np.minimum(1, x / 0.001)
+    def thump(d=0.6):
+        x = tt(d); ph = 2 * np.pi * np.cumsum(48 + 90 * np.exp(-x * 30)) / sr; return np.sin(ph) * np.exp(-x * 6)
+    rng = np.random.default_rng(3)
+    def tick(d=0.04):
+        x = tt(d); n = rng.normal(0, 1, len(x)); n = np.convolve(n, np.ones(6) / 6, "same"); return (n * np.exp(-x * 140) + 0.6 * np.sin(2 * np.pi * 1900 * x) * np.exp(-x * 120))
+    def add(a, t0, g):
+        s0 = int(t0 * sr)
+        if 0 <= s0 < len(out): out[s0:s0 + len(a)] += (a * g).astype(np.float32)[: len(out) - s0]
+    notes = [marimba(note(k)) for k in range(10)]; TK = tick()
+    per = {}
+    for t0, kind, i, g in sorted(events):
+        if kind == "out" or (T_END is not None and t0 > T_END): continue
+        key = (int(t0 * 20), kind); cap = 3 if kind == "hoop" else 2              # at most 3 notes per 50 ms: busy, never mush
+        if per.get(key, 0) >= cap: continue
+        per[key] = per.get(key, 0) + 1
+        if kind == "hoop": add(notes[(i * 7) % 10], t0, 0.10 + 0.32 * g)
+        else: add(TK, t0, 0.05 + 0.12 * g)
+    n_out = len(order_t)
+    for k, t0 in enumerate(order_t):
+        add(bubble(), t0, 0.55)
+        add(bell(note(5 + int(10 * k / max(1, n_out - 1)))), t0 + 0.02, 0.22)   # the exit bell climbs two octaves over the run
+    for t0 in order_t[-2:]:
+        add(thump(), t0, 0.9); [add(bell(note(k)), t0 + 0.03, 0.18) for k in (10, 12, 14)]
+    if T_END is not None:
+        for j, k in enumerate((10, 12, 13, 15, 17, 20)): add(bell(note(k), 2.0), T_END + 0.35 + 0.09 * j, 0.24)
+        S = {k: load(WK + "/sfx/" + k + ".mp3") for k in ("cheer", "confetti")}
+        for k in S: S[k] = S[k] / (np.abs(S[k]).max() + 1e-9)
+        add(S["cheer"], T_END + 0.2, 0.45); add(S["confetti"], T_END + 0.6, 0.35)
+    ir_t = tt(0.7); ir = rng.normal(0, 1, len(ir_t)) * np.exp(-ir_t * 7); ir[0] = 0; ir /= np.abs(ir).sum() / 6
+    wet = np.convolve(out, ir.astype(np.float32))[: len(out)] * 0.18
+    out = out + wet; tv = np.arange(len(out)) / sr; e = tv > total - 0.8; out[e] *= np.clip((total - tv[e]) / 0.8, 0, 1)
+    out /= np.sqrt((out[out != 0] ** 2).mean()) * 6 + 1e-9; out = (np.tanh(out * 2.2) / math.tanh(2.2)).astype(np.float32)
     p = WK + "/mix.f32"; out[: int(total * sr)].tofile(p); return p
 
 # ------------------------------------------------------------------ main

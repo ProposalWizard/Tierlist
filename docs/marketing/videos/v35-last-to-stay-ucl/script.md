@@ -50,3 +50,10 @@ Rebuild: `python3 build.py --seed 2` (38.0 s). `--scan A B` prints length and wi
 - **Clean exits:** the old rule bounced a badge whose edge hung over the opening, so badges looked stuck in the exit. Now only the two round ends of the line block a badge. A badge in the opening that is heading out is out at once and leaves at 320 px/s or faster. Measured: no badge sits over the gap for more than 0.2 s (6 frames).
 - **Sound B is now the default.** GTA IV is gone. The music is our own ElevenLabs 94 bpm beat (`.recordings/v35/sfx/music.mp3`). -13.1 LUFS.
 - **Fair:** range kept at 30-38 s. With the 32° gap, **seed 7** was the first in range (35.4 s). Big six cast: 1 Bayern, 2 Real Madrid, 3 Man United, 4 Arsenal, 5 Barcelona, 6 Liverpool. 40.6 s long.
+
+## Update 7 Dec 2026 (Harry: "no music needed, just very satisfying sound effects, bigger badges, more contrast between the circle and background, and more gradient than pitch lines")
+- **No music.** Every sound is made in `build.py` (`mix_sfx`), nothing licensed except the winner's cheer and confetti from `.recordings/v35/sfx/`: each club its own soft marimba note on a bounce (pentatonic, so it always sounds in tune), soft wood ticks when badges touch, a bubble pop and a bell on every exit (the bell climbs two octaves as clubs go), a low thump and a chord on the last two exits, a rising run of bells for the winner. A small room echo over it all. -15.8 LUFS.
+- **Bigger badges:** 112 px (were 96). Ring radius 495, line 14 px. Badges start on a seeded hex grid (they no longer fit a random drop).
+- **Contrast:** pure white ring with a dark halo and a stronger glow, on a deep green radial gradient (lit behind the ring, near-black at the edges). The pitch stripes are only a faint hint now.
+- Out badges no longer wedge between the ring and the screen edge (walls only start below the ring's widest point).
+- **Fair:** 32° gap and the 30-38 s range kept. **Seed 6** was the first in range (36.6 s). Big six cast: 1 Liverpool, 2 Man United, 3 Barcelona, 4 Arsenal, 5 Real Madrid, 6 Bayern. 41.8 s long.
