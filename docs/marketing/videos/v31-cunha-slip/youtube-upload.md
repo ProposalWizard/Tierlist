@@ -19,7 +19,11 @@ Is it on purpose? Tell us in the comments 👇
 
 Chapters
 0:00 The slip
-[filled in after the final cut]
+0:21 The numbers
+0:53 Speed
+1:40 The plant
+2:36 Mbappé
+3:17 The price
 
 Sources
 • Opta Analyst (28 May 2025): Cunha's 15 goals from 8.6 xG
