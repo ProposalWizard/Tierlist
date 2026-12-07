@@ -67,12 +67,16 @@ def prepare(cam_path, audio_path, work):
     lag = xcorr_lag(_wav(cam_path, f"{work}/cam8k.wav", 8000), _wav(audio_path, f"{work}/ext8k.wav", 8000))
     return dict(voice=_wav(audio_path, f"{work}/_voice44k.wav", 44100), lag=lag, info=info)
 
+GRADE = ("eq=brightness=0.04:contrast=1.08:saturation=1.08:gamma=1.12,"
+         "colorbalance=rs=-0.04:bs=0.05:rm=-0.03:bm=0.03,unsharp=5:5:0.6")   # Harry's bedroom footage, 7 Dec 2026 (seen)
+
 class Cam:
-    def __init__(s, cam_path, info, work, lag=0.0):
+    def __init__(s, cam_path, info, work, lag=0.0, grade=None):
         s.path, s.info, s.lag = cam_path, info, lag
         st = os.stat(cam_path); sig = f"{os.path.basename(cam_path)}_{st.st_size}_{int(st.st_mtime)}".replace(" ", "_")
         s.dir = f"{work}/cam_{sig}"; os.makedirs(s.dir, exist_ok=True)            # one cache per camera file
-        s.filt = crop_filter(info["w"], info["h"]); s._lut = None; s._seg = None
+        s.filt = (grade + "," if grade else "") + crop_filter(info["w"], info["h"]); s._lut = None; s._seg = None
+        s.graded = bool(grade)                     # a grade replaces the auto levels
     def _idx(s, t): return max(0, min(int(round((t + s.lag) * FPS)), int(s.info["dur"] * FPS) - 1))
     def extract(s, ranges):
         """Pull every camera frame inside the given SOURCE (voice) ranges, once, as JPEGs named by frame number."""
@@ -95,6 +99,8 @@ class Cam:
     def lut(s):
         """Gentle auto levels: per channel, stretch the 0.5th..99.5th percentile 50 % of the way to 4..250, and pull
         the colour cast 30 % towards grey. Measured once over ~24 frames spread over the clip."""
+        if s._lut is None and s.graded:
+            s._lut = np.stack([np.arange(256, dtype=np.uint8)] * 3, 1)
         if s._lut is None:
             names = sorted(n for n in os.listdir(s.dir) if n.endswith(".jpg"))
             pick = [np.array(Image.open(f"{s.dir}/{n}").convert("RGB").resize((320, 180))) for n in names[:: max(1, len(names) // 24)]]

@@ -40,11 +40,21 @@ if "--final" in ARGS:
     cam_path = _arg("--cam"); aud = _arg("--audio")
     if not cam_path or not os.path.exists(cam_path): raise SystemExit("--final needs --cam <Harry's video file>")
     os.makedirs(WK, exist_ok=True); prep = facecam.prepare(cam_path, aud, WK)
-    words = TL.transcribe(prep["voice"], WK + "/transcript.json")
-    VOICE = prep["voice"]; CAM = facecam.Cam(cam_path, prep["info"], WK, lag=prep["lag"])
+    VOICE = prep["voice"]; CAM = facecam.Cam(cam_path, prep["info"], WK, lag=prep["lag"], grade=_arg("--grade", facecam.GRADE))
+    if "--takes" in ARGS:            # the lead's take list + a ready transcript (whisper medium.en, segments with "w")
+        TAKES = json.load(open(_arg("--takes")))
+        tx = json.load(open(_arg("--tx", os.path.splitext(cam_path)[0] + ".tx.json")))
+        words = [[w[0], w[1], w[2]] for sg in tx for w in sg["w"]] if tx and isinstance(tx[0], dict) else tx
+    else:
+        words = TL.transcribe(prep["voice"], WK + "/transcript.json")
 else:
     words = TL.estimate_transcript(SCRIPT)
-TLN = TL.Timeline(SCRIPT, words)
+if "--takes" in ARGS:
+    TLN = TL.TakesTimeline(SCRIPT, words, TAKES["ranges"])
+    for _i, _p in enumerate(TLN.paras):          # captions and word cues use what he SAID, not the script
+        if _p["found"]: SCRIPT.paras[_i]["words"] = _p["text"]
+else:
+    TLN = TL.Timeline(SCRIPT, words)
 PARAS = TLN.paras; NP = len(PARAS)
 TOTAL = TLN.total
 P0 = [p["start"] for p in PARAS]; P1 = [p["end"] for p in PARAS]
@@ -368,7 +378,7 @@ def top_bar(im, T, hidden=False):
     reg("bar", (96, 46, X1 + 6, Y + 68))
 
 # captions: Tifo boxes, lower third, 2 lines max, the spoken word in green
-SUBS = [(("fifteen",), "15"), (("eight", "point", "six"), "8.6"), (("six", "in", "a", "hundred"), "6 in 100"),
+SUBS = [(("fifteen",), "15"), (("eight", "point", "six"), "8.6"), (("six", "in", "a", "hundred"), "6 in 100"), (("six", "in", "100"), "6 in 100"),
         (("point", "zero", "four"), "0.04"), (("forty-four", "percent"), "44%"), (("twenty", "percent"), "20%"),
         (("thirty", "yards"), "30 yards"), (("every", "hundred"), "every 100"), (("a", "thousand"), "1,000")]
 CAP_SIZE, CAP_W, CAP_Y = 46, 1440, (896, 958)

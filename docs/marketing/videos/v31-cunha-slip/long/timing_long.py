@@ -249,3 +249,60 @@ def selftest():
 
 if __name__ == "__main__":
     selftest()
+
+# ------------------------------------------------------------------ a hand-picked take list (the lead picks the takes)
+FIX = {"kunio": "Cunha", "kuna": "Cunha", "kunio's": "Cunha's", "kuna's": "Cunha's", "mateusz": "Matheus", "mbappe": "Mbappé",
+       "breaking": "braking", "break": "brake", "xg": "xG"}
+def fix_words(ws):
+    """Whisper's spellings -> the names and words he meant (captions show what he SAID, spelled right)."""
+    out = []
+    for k, (w, s, e) in enumerate(ws):
+        core = w.strip(); m = re.match(r"^(.*?)([.,?!:;]*)$", core); body, tail = m.group(1), m.group(2)
+        low = body.lower()
+        if low in FIX: body = FIX[low]
+        if low == "and" and k + 1 < len(ws) and ws[k + 1][0].strip().lower().startswith("jan"): body = "in"
+        w = body + tail
+        if out and (w.startswith("-") or w.startswith("%") or (w.startswith(".") and len(w) > 1 and w[1].isdigit())):
+            out[-1][0] += w; out[-1][2] = e; continue
+        out.append([w, s, e])
+    return out
+
+class TakesTimeline(Timeline):
+    """Same shape as Timeline, but the EDL is the lead's take list (in play order, any source order); the paragraphs come
+    from matching the script against the kept words, and each paragraph's caption words are the words he actually said."""
+    def __init__(s, script, raw_words, ranges, tail=2.5):
+        s.script = script; edl = []
+        for a, b in ranges:
+            ws = [w for w in raw_words if w[1] >= a - 0.02 and w[2] <= b + 0.05]
+            seg = [ws[0][1] - PAD_IN, None]; prev = ws[0]
+            for w in ws[1:]:
+                if w[1] - prev[2] > MAX_PAUSE:                                   # a long silence inside a take: keep 0.6 s of it
+                    seg[1] = prev[2] + 0.3; edl.append(tuple(seg)); seg = [w[1] - 0.3, None]
+                prev = w
+            seg[1] = ws[-1][2] + PAD_OUT; edl.append(tuple(seg))
+        s.edl = edl; acc, s._map = 0.0, []
+        for a, b in edl: s._map.append((a, b, acc)); acc += b - a
+        s.voice_end = acc; s.total = acc + tail
+        kept = []                                                                # every kept word, in output seconds
+        for a, b, o in s._map:
+            kept += [[w[0], o + w[1] - a, o + w[2] - a] for w in raw_words if w[1] >= a and w[2] <= b + 0.01]
+        kept = fix_words(kept); s.words = kept
+        T, res = align(script, kept)
+        starts = []
+        for pi, p in enumerate(script.paras):
+            rs = [res[ui] for ui in p["units"] if res[ui]]
+            starts.append(min(T[r["i0"]][1] for r in rs) if rs else None)
+        s.paras = [dict(found=False, start=0, end=0, words=[], text=[]) for _ in script.paras]
+        found = [i for i, t in enumerate(starts) if t is not None]
+        for k, i in enumerate(found):                                            # a paragraph owns every word up to the next one
+            lo = starts[i] if k else -1.0; hi = starts[found[k + 1]] if k + 1 < len(found) else 1e9
+            mine = [w for w in kept if lo - 1e-3 <= w[1] < hi - 1e-3]
+            if not mine: continue
+            txt = [w[0] for w in mine]; txt[0] = txt[0][:1].upper() + txt[0][1:]
+            s.paras[i] = dict(found=True, start=mine[0][1], end=mine[-1][2], words=[w[1] for w in mine], text=txt)
+        for i, p in enumerate(s.paras):
+            if not p["found"]:
+                prev = next((q["end"] for q in reversed(s.paras[:i]) if q["found"]), 0.0)
+                p.update(start=prev, end=prev); print(f"!! paragraph {i} not in the takes: {script.paras[i]['text'][:60]}")
+    def out(s, t):
+        raise NotImplementedError("source -> output is not one-to-one with a take list")
