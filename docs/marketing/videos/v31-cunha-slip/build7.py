@@ -663,7 +663,7 @@ def _r1_why(u, span):
 def S_momentum(u):
     tc = wtime("l4", "once") + 0.1            # the ball leaves the boot as he says "Once the ball's gone"
     at = 0.45 + (TC - 0.45) * u / tc if u < tc else TC + (u - tc) * 0.75
-    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=3.4, h=1.05, ahead=0.2, fov=46, cy=905)
+    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=3.65, h=1.05, ahead=0.2, fov=46, cy=885)
     J = striker("cunha", at, C_X0, C_Z0); b = ball_at("cunha", at, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6)
     tr = [ball_at("cunha", at - i * 0.025, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6) for i in range(10, -1, -1)] if at > TC else None
     im = scene3d(cam, [(J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
@@ -703,7 +703,7 @@ def S_plant(u):
         top = cam.p(J["head"]); bot = cam.p(J["pelvis"])
         d.line([bot[:2], (bot[0], bot[1] - 330)], fill=(220, 228, 236), width=5)
         d.line([bot[:2], (bot[0] + (top[0] - bot[0]) * 1.25, bot[1] + (top[1] - bot[1]) * 1.25)], fill=GREEN, width=9)
-        label(im, "Leans away", bot[0] + 330, max(610, bot[1] - 300), size=40, name="lean")
+        label(im, "Leans away", min(W - 190, bot[0] + 340), bot[1] - 40, size=40, name="lean")
     if t_open <= u < t_but and at > TC + 0.2:      # the far corner: ringed where the ball hits the side netting
         fc = cam.p(TARGET_FAR); r = 46 + 10 * math.sin(u * 9)
         d.ellipse([fc[0] - r, fc[1] - r, fc[0] + r, fc[1] + r], outline=YEL, width=7)
