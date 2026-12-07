@@ -1,4 +1,4 @@
-# YouTube upload (video file: .recordings/v31long/knowitball-v31-long-v2.mp4): "Why Does Cunha Fall When He Shoots? (It's On Purpose)"
+# YouTube upload (video file: .recordings/v31long/knowitball-v31-long-v4.mp4): "Why Does Cunha Fall When He Shoots? (It's On Purpose)"
 
 ## Test & Compare: 3 title + thumbnail pairs (Harry, 7 Dec 2026: "let's do as many as it allows")
 YouTube allows up to 3 versions per long video (titles, thumbnails or pairs). It shows the one with the most watch time to everyone after up to 2 weeks. Upload all 3 as pairs: Studio → the video → Title and Thumbnail → "Test & Compare" (desktop only).
