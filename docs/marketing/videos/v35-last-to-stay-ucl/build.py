@@ -301,6 +301,19 @@ if __name__ == "__main__":
             _, _, order, win, te = simulate(s); print(s, None if te is None else round(te, 1), CLUBS[win][0] if win is not None else "-", flush=True)
         sys.exit()
     seed = int(a[a.index("--seed") + 1]); F, E, order, WIN, T_END = simulate(seed)
+    if "--cast" in a:
+        # Harry 7 Dec: "some of the bigger clubs in longer for retention and bouncing around for a while". Every badge is the
+        # same size and weight, so the run is the same; only the badges are moved so the big six take the last six places.
+        # Their order among themselves is a seeded shuffle (not picked by hand).
+        BIG = ["REAL MADRID", "BARCELONA", "BAYERN MUNICH", "MANCHESTER UNITED", "LIVERPOOL", "ARSENAL"]
+        big = [c for c in CLUBS if c[0] in BIG]; random.Random(seed).shuffle(big)
+        rest = [c for c in CLUBS if c[0] not in BIG]
+        finish = [WIN] + order[::-1]                       # ball indexes, 1st place first
+        new = [None] * N
+        for place, ball in enumerate(finish[:6]): new[ball] = big[place]
+        for ball in range(N):
+            if new[ball] is None: new[ball] = rest.pop(0)
+        CLUBS[:] = new
     tt = [e[0] for e in E if e[1] == "out"]
     OUTS = []
     for t0, kind, i, _ in E:
