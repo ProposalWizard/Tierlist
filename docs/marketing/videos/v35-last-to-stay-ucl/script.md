@@ -1,0 +1,31 @@
+# v35 · The last to stay wins the Champions League
+
+Harry, 7 Dec 2026: "a last to stay wins the UCL with all teams - following the link given exactly". Reference: a Facebook reel of the Premier League version (34.5 s, 540x960), kept in `.recordings/ucl-ref/` only.
+
+## What was copied from the reference (measured off its frames, doubled to 1080x1920)
+- Purple radial background, dark at the bottom. Competition icon on top (here the UCL starball, in white).
+- "THE LAST TO STAY" white, "WINS THE CHAMPIONS LEAGUE" green, "COMMENT YOUR PICK BEFORE THE END" small, then "N CLUBS LEFT" (green number) and "OUT: CLUB" in salmon.
+- A white ring (radius 404, line 12, round ends at the gap) that spins; the gap widens as clubs go.
+- Bare club badges bounce with gravity; a club through the gap drops over the ring to a pile on the floor; a thin white ring pops where it went out.
+- Names over the badges once 3 are left. The last exit flashes the screen.
+- Winner card: the name in white, "WIN THE CHAMPIONS LEAGUE!" in green, a teal glow and the trophy inside the ring, the winner's badge in front of it, "DID YOU GUESS IT?", confetti.
+- Sound: the reference is a 94 bpm beat all the way, dipping before the last exits, with big hits on the last two exits and the winner. Ours: an ElevenLabs 94 bpm hip-hop beat, a soft pop on every exit, quiet bounce pings, a big hit on the last two exits (the beat dips 1.6 s before each), a crowd cheer and a confetti pop on the winner. -14.3 LUFS.
+
+## What is different, on purpose
+- 36 clubs, not 20, so the badges are 76 px (the reference's 20 were ~100 px): the ring is filled the same share.
+- No Knowitball card at the end (the reference has none).
+
+## Clubs and assets
+- The 36 clubs of the 2026-27 league phase (Wikipedia league-phase page, read 7 Dec 2026; the ESPN Champions League team list gives the same 36).
+- Badges and the starball: ESPN's public logo images. Trophy: a Pixabay image, background removed. All in `.recordings/v35/` only.
+
+## Fair
+Real physics, seed chosen only for length. The gap rule was set first; seeds were then run in order. Range: elimination 30-38 s (the reference's own pace for a ~38 s reel). **Seed 2** was the first in range (32.8 s). Winner: **Real Betis**. Not chosen.
+Out order: Lens, Stuttgart, Shakhtar, Como, Slavia Prague, Feyenoord, Man City, Liverpool, LASK, Slovan Bratislava, PSV, AEK Athens, Galatasaray, PSG, Viking, Inter, Porto, Real Madrid, Club Brugge, Napoli, Sporting CP, RB Leipzig, Fenerbahce, Man United, Sabah, Dortmund, Bodo/Glimt, Atletico Madrid, Aston Villa, Villarreal, Bayern, Barcelona, Lille, Arsenal, Roma.
+
+## Post copy
+- **Title:** The last to stay wins the Champions League 🏆
+- **Caption:** All 36 Champions League clubs, one ring, real physics. Comment your pick BEFORE the end 👇
+- **Pinned comment:** Who did you pick? 👇
+
+Rebuild: `python3 build.py --seed 2` (38.0 s). `--scan A B` prints length and winner per seed; `--still T ...` saves frames.

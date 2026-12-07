@@ -1,0 +1,289 @@
+# v35 "The last to stay wins the Champions League" (Harry 7 Dec 2026: "a last to stay wins the UCL with all teams,
+# following the link given exactly"). A copy of the reference reel's format and look (Facebook reel, Premier League
+# version): purple screen, white spinning ring with a gap, bare club badges bouncing, out clubs drop to a pile at the
+# bottom, names show once 3 are left, then the trophy card with the winner's badge, "DID YOU GUESS IT?" and confetti.
+# All 36 clubs of the 2026-27 league phase. Real physics, fixed seed, winner not chosen.
+#   python3 build.py --scan 1 40        (try seeds in order, print elimination length and winner)
+#   python3 build.py --seed N [--still T ...]
+import os, sys, math, json, random, subprocess, shutil
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from multiprocessing import Pool
+
+D = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(D + "/../../../..")
+WK = REPO + "/.recordings/v35"; FR = WK + "/frames"; os.makedirs(FR, exist_ok=True)
+W, H, FPS, SIM = 1080, 1920, 30, 240
+FONT = REPO + "/.recordings/fonts/"
+def PX(n): return ImageFont.truetype(FONT + "Poppins-ExtraBold.ttf", n)
+def PB(n): return ImageFont.truetype(FONT + "Poppins-Bold.ttf", n)
+GREEN, WHITE, LAV, SALMON, TEAL = (62, 232, 140), (255, 255, 255), (206, 196, 236), (246, 128, 128), (52, 190, 178)
+
+# the 36 clubs (Wikipedia, 2026-27 league phase page, checked 7 Dec 2026), ESPN team id for the badge, name as shown
+CLUBS = [("REAL MADRID", 86), ("PARIS SAINT-GERMAIN", 160), ("COMO", 2572), ("BARCELONA", 83), ("LIVERPOOL", 364),
+         ("REAL BETIS", 244), ("ARSENAL", 359), ("MANCHESTER CITY", 382), ("SPORTING CP", 2250), ("BORUSSIA DORTMUND", 124),
+         ("ASTON VILLA", 362), ("INTER", 110), ("CLUB BRUGGE", 570), ("GALATASARAY", 432), ("BAYERN MUNICH", 132),
+         ("FENERBAHCE", 436), ("VFB STUTTGART", 134), ("ATLETICO MADRID", 1068), ("MANCHESTER UNITED", 360), ("BODO/GLIMT", 2980),
+         ("LASK", 4411), ("PORTO", 437), ("RB LEIPZIG", 11420), ("VILLARREAL", 102), ("ROMA", 104), ("SHAKHTAR DONETSK", 493),
+         ("VIKING", 510), ("NAPOLI", 114), ("LILLE", 166), ("PSV EINDHOVEN", 148), ("AEK ATHENS", 887), ("FEYENOORD", 142),
+         ("SABAH", 21922), ("LENS", 175), ("SLAVIA PRAGUE", 494), ("SLOVAN BRATISLAVA", 521)]
+N = len(CLUBS)
+
+# geometry measured off the reference (540x960, doubled)
+CX, CY, R, LINE = 540, 960, 404, 12
+BR = 38            # 20 badges of ~100 px filled the reference ring a third; 36 of 76 px fill it the same
+BRP = 30           # out clubs in the pile
+FLOOR = 1904; GRAV = 1500.0; OMEGA = 0.9
+def gap_deg(left, wait):
+    # a fixed rule set before the run: the gap starts ~26 deg (as the reference opens) and widens to ~58 as clubs go,
+    # and opens a little more the longer nobody goes out, so no stretch stalls. Who wins is the physics.
+    lo, hi, gr, q = (float(os.environ.get(k, v)) for k, v in (("GAP_LO", 16), ("GAP_HI", 48), ("GAP_GROW", 2.0), ("GAP_Q", 0.8)))
+    base = lo + (hi - lo) * (1 - (max(2, left) - 2) / (N - 2))
+    return min(85.0, base + gr * wait + q * wait * wait)
+
+def simulate(seed, max_t=120.0):
+    rng = random.Random(seed); pos = []
+    while len(pos) < N:
+        a = rng.uniform(0, 2 * math.pi); r = math.sqrt(rng.uniform(0, 1)) * (R - BR - 24)
+        p = (CX + r * math.cos(a), CY + r * math.sin(a))
+        if all(math.hypot(p[0] - q[0], p[1] - q[1]) > 2 * BR + 4 for q in pos): pos.append(p)
+    P = np.array(pos, float); V = np.array([[rng.uniform(-550, 550), rng.uniform(-650, 250)] for _ in range(N)])
+    st = np.zeros(N, int); rad = np.full(N, float(BR)); dt = 1.0 / SIM; t = 0.0
+    ang0 = rng.uniform(0, 2 * math.pi); frames, events, order = [], [], []; last_out = 0.0; t_end = None; step = 0
+    rin = R - LINE / 2 - BR
+    while t < max_t:
+        left = int((st == 0).sum()); gw = math.radians(gap_deg(left, t - last_out if t_end is None else 0))
+        gap_ang = ang0 + OMEGA * t
+        live = st == 0
+        if t_end is not None: V[live] = 0
+        else: V[live, 1] += GRAV * dt
+        V[st == 2, 1] += GRAV * dt
+        P += V * dt
+        rad[st == 2] = np.maximum(BRP, rad[st == 2] - 60 * dt)                  # an out badge shrinks to pile size as it falls
+        dx = P[:, 0] - CX; dy = P[:, 1] - CY; dist = np.hypot(dx, dy) + 1e-9
+        for i in np.where((st == 0) & (dist > rin))[0] if t_end is None else []:
+            nx, ny = dx[i] / dist[i], dy[i] / dist[i]; a = math.atan2(dy[i], dx[i])
+            da = (a - gap_ang + math.pi) % (2 * math.pi) - math.pi
+            if abs(da) < gw / 2 - math.asin(BR / R):
+                if dist[i] > R + BR:                                           # through the gap: out
+                    st[i] = 2; order.append(i); last_out = t; events.append((t, "out", i, 1.0))
+                    if left - 1 == 1: t_end = t; max_t = t + 9.0
+            else:
+                vn = V[i, 0] * nx + V[i, 1] * ny
+                if vn > 0:
+                    V[i, 0] -= 2.0 * vn * nx; V[i, 1] -= 2.0 * vn * ny; events.append((t, "hoop", i, min(1.0, vn / 1400)))
+                P[i] = (CX + nx * rin, CY + ny * rin)
+        if t_end is None:
+            sp = np.hypot(V[:, 0], V[:, 1]) + 1e-9; m = st == 0
+            V[m & (sp > 1700)] *= (1700 / sp[m & (sp > 1700)])[:, None]
+            V[m & (sp < 450)] *= (450 / sp[m & (sp < 450)])[:, None]          # never dies down
+        # out badges: the ring is solid from outside (they roll off it), then the floor and the walls
+        o = np.where(st == 2)[0]
+        for i in o:
+            ro = R + LINE / 2 + rad[i]
+            if dist[i] < ro:
+                nx, ny = dx[i] / dist[i], dy[i] / dist[i]; vn = V[i, 0] * nx + V[i, 1] * ny
+                if vn < 0: V[i, 0] -= 1.4 * vn * nx; V[i, 1] -= 1.4 * vn * ny
+                P[i] = (CX + nx * ro, CY + ny * ro)
+            if P[i, 1] > FLOOR - rad[i]:
+                P[i, 1] = FLOOR - rad[i]
+                if V[i, 1] > 0: V[i, 1] *= -0.25
+                V[i, 0] *= 0.98
+            if P[i, 0] < rad[i]: P[i, 0] = rad[i]; V[i, 0] = abs(V[i, 0]) * 0.4
+            if P[i, 0] > W - rad[i]: P[i, 0] = W - rad[i]; V[i, 0] = -abs(V[i, 0]) * 0.4
+        # badge on badge, within the same group
+        ddx = P[None, :, 0] - P[:, None, 0]; ddy = P[None, :, 1] - P[:, None, 1]; dd = np.hypot(ddx, ddy)
+        lim = rad[:, None] + rad[None, :]; same = st[:, None] == st[None, :]
+        ii, jj = np.nonzero(np.triu(same & (dd < lim) & (dd > 0), 1))
+        for i, j in zip(ii, jj):
+            if st[i] == 0 and t_end is not None: continue
+            nx, ny = ddx[i, j] / dd[i, j], ddy[i, j] / dd[i, j]; ov = lim[i, j] - dd[i, j]
+            P[i] -= (nx * ov / 2, ny * ov / 2); P[j] += (nx * ov / 2, ny * ov / 2)
+            rv = (V[j, 0] - V[i, 0]) * nx + (V[j, 1] - V[i, 1]) * ny
+            if rv < 0:
+                e = 1.0 if st[i] == 0 else 0.2; k = -(1 + e) * rv / 2
+                V[i] -= (k * nx, k * ny); V[j] += (k * nx, k * ny)
+                if st[i] == 0 and -rv > 300: events.append((t, "clack", i, min(1.0, -rv / 1600)))
+        if step % (SIM // FPS) == 0: frames.append((t, P.copy(), st.copy(), rad.copy(), gap_ang, gw))
+        t += dt; step += 1
+    winner = int(np.where(st == 0)[0][0]) if t_end is not None else None
+    return frames, events, order, winner, t_end
+
+# ------------------------------------------------------------------ drawing
+def _bg():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    top = np.array([67, 8, 72], np.float32); glow = np.array([104, 22, 118], np.float32); bot = np.array([12, 0, 18], np.float32)
+    g = np.exp(-(((xx - CX) / 560) ** 2 + ((yy - CY + 60) / 640) ** 2))[..., None]
+    col = top + (glow - top) * g
+    f = np.clip((yy - 1250) / 600, 0, 1)[..., None]; col = col * (1 - f) + bot * f
+    return Image.fromarray(col.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
+BG = _bg()
+
+def _badge(cid, box):
+    b = Image.open(f"{WK}/badges/{cid}.png").convert("RGBA"); b = b.crop(b.getchannel("A").getbbox())
+    sc = box / max(b.size); b = b.resize((max(1, round(b.width * sc)), max(1, round(b.height * sc))), Image.LANCZOS)
+    sh = Image.new("RGBA", (b.width + 16, b.height + 16)); a = Image.new("RGBA", b.size, (0, 0, 0, 120)); a.putalpha(b.getchannel("A").point(lambda v: v * 120 // 255))
+    sh.alpha_composite(a, (8, 11)); sh = sh.filter(ImageFilter.GaussianBlur(4)); sh.alpha_composite(b, (8, 8)); return sh
+_BC = {}
+def badge(i, box):
+    box = int(round(box / 2) * 2); k = (i, box)
+    if k not in _BC: _BC[k] = _badge(CLUBS[i][1], box)
+    return _BC[k]
+
+def _logo():
+    l = Image.open(WK + "/ucl_logo.png").convert("RGBA"); a = l.getchannel("A")
+    star = a.crop((0, 0, l.width, int(l.height * 0.47))); star = star.crop(star.getbbox())
+    w = Image.new("RGBA", star.size, WHITE + (255,)); w.putalpha(star); h = 116; return w.resize((int(w.width * h / w.height), h), Image.LANCZOS)
+LOGO = _logo()
+TROPHY = Image.open(WK + "/trophy.png").convert("RGBA")
+
+def ctext(d, y, s, f, fill, shadow=True, im=None):
+    if shadow and im is not None:
+        sh = Image.new("RGBA", im.size); ImageDraw.Draw(sh).text((W / 2, y + 4), s, font=f, fill=(0, 0, 0, 110), anchor="mm"); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
+    ImageDraw.Draw(im).text((W / 2, y), s, font=f, fill=fill, anchor="mm")
+def fit(s, mk, size, maxw):
+    d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    while size > 12 and d.textlength(s, font=mk(size)) > maxw: size -= 2
+    return mk(size)
+
+HEAD = None
+def header():
+    im = Image.new("RGBA", (W, H)); im.alpha_composite(LOGO, ((W - LOGO.width) // 2, 26))
+    ctext(None, 196, "THE LAST TO STAY", PX(80), WHITE, im=im)
+    ctext(None, 284, "WINS THE CHAMPIONS LEAGUE", fit("WINS THE CHAMPIONS LEAGUE", PX, 80, 1036), GREEN, im=im)
+    ctext(None, 358, "COMMENT YOUR PICK BEFORE THE END", PB(28), LAV, shadow=False, im=im)
+    return im
+
+def ring(im, gap_ang, gw, glow=True):
+    lay = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(lay)
+    a0 = math.degrees(gap_ang + gw / 2); a1 = math.degrees(gap_ang - gw / 2) + 360
+    box = [CX - R, CY - R, CX + R, CY + R]; d.arc(box, a0, a1, fill=WHITE, width=LINE)
+    for a in (gap_ang + gw / 2, gap_ang - gw / 2):                              # round caps, as in the reference
+        x, y = CX + (R - LINE / 2) * math.cos(a), CY + (R - LINE / 2) * math.sin(a); d.ellipse([x - LINE / 2 - 1, y - LINE / 2 - 1, x + LINE / 2 + 1, y + LINE / 2 + 1], fill=WHITE)
+    if glow:
+        g = lay.filter(ImageFilter.GaussianBlur(10)); g.putalpha(g.getchannel("A").point(lambda v: v * 70 // 255)); im.alpha_composite(g)
+    im.alpha_composite(lay)
+
+def ease(u): u = max(0.0, min(1.0, u)); return 1 - (1 - u) ** 3
+def backout(u):
+    u = max(0.0, min(1.0, u)); c = 1.6; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
+
+def frame(k):
+    t, P, st, rad, gap_ang, gw = F[k]; im = BG.copy()
+    left = int((st == 0).sum()); fin = T_END is not None and t >= T_END
+    wt = t - T_END if fin else -1
+    ring(im, gap_ang, gw)
+    # the winner card: teal glow, trophy, the badge in front
+    if wt >= 0.55:
+        u = ease((wt - 0.55) / 0.5)
+        g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 300, CY - 330, CX + 300, CY + 300], fill=TEAL + (int(150 * u),)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(90)))
+        th = int(600 * (0.85 + 0.15 * backout((wt - 0.55) / 0.5))); tr = TROPHY.resize((int(TROPHY.width * th / TROPHY.height), th), Image.LANCZOS)
+        tr.putalpha(tr.getchannel("A").point(lambda v: int(v * u))); im.alpha_composite(tr, (CX - tr.width // 2, CY - 40 - th // 2))
+    d = ImageDraw.Draw(im)
+    # clubs: in play, then the out ones on top (falling over the ring, and the pile)
+    for grp in (0, 2):
+        for i in np.where(st == grp)[0]:
+            x, y = P[i]
+            if grp == 0 and fin and i == WIN:                                   # the winner glides to the front of the trophy and grows
+                u = ease((wt - 0.45) / 0.55); x = x + (CX - x) * u; y = y + (CY + 150 - y) * u; b = badge(i, 2 * BR * (1 + 1.9 * u))
+            else:
+                b = badge(i, 2 * rad[i])
+            im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
+            if grp == 0 and left <= 3 and not (fin and wt >= 0.45):            # names show once 3 are left
+                ImageDraw.Draw(im).text((x, y - rad[i] - 16), CLUBS[i][0], font=PX(22), fill=WHITE, anchor="mm", stroke_width=2, stroke_fill=(40, 6, 46))
+    # the pop where a club went out
+    for to, i, xo, yo in OUTS:
+        a = t - to
+        if 0 <= a < 0.45:
+            rr = 34 + 70 * ease(a / 0.45); al = int(230 * (1 - a / 0.45))
+            ImageDraw.Draw(im).ellipse([xo - rr, yo - rr, xo + rr, yo + rr], outline=(255, 255, 255, al), width=3)
+    im.alpha_composite(HEAD); d = ImageDraw.Draw(im)
+    if wt < 0.55:
+        n = left; f1, f2 = PX(100), PX(46); w1 = d.textlength(str(n), font=f1); w2 = d.textlength(" CLUBS LEFT" if n != 1 else " CLUB LEFT", font=f2)
+        x0 = (W - w1 - w2) / 2; d.text((x0, 470), str(n), font=f1, fill=GREEN, anchor="ls"); d.text((x0 + w1, 470), " CLUBS LEFT" if n != 1 else " CLUB LEFT", font=f2, fill=WHITE, anchor="ls")
+        last = [o for o in OUTS if o[0] <= t]
+        if last and t - last[-1][0] < 1.6: d.text((W / 2, 522), "OUT:  " + CLUBS[last[-1][1]][0], font=PB(30), fill=SALMON, anchor="mm")
+    else:
+        u = ease((wt - 0.55) / 0.35)
+        ctext(None, 440 + 20 * (1 - u), CLUBS[WIN][0], fit(CLUBS[WIN][0], PX, 76, 1010), WHITE + (int(255 * u),), im=im)
+        ctext(None, 522, "WIN THE CHAMPIONS LEAGUE!", PX(34), GREEN + (int(255 * u),), shadow=False, im=im)
+        if wt >= 1.1:
+            v = ease((wt - 1.1) / 0.35); ctext(None, 1424 + 16 * (1 - v), "DID YOU GUESS IT?", PX(50), WHITE + (int(255 * v),), im=im)
+        # confetti, seeded so every frame agrees
+        rng = np.random.default_rng(35); cn = 160
+        cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
+        cc = [(255, 255, 255), (255, 120, 190), (90, 230, 255), GREEN]; s = wt - 0.55; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
+        for q in range(cn):
+            y = cy0[q] + vy[q] * s
+            if 0 < y < H:
+                x = cx0[q] + 26 * math.sin(sw[q] + s * 3); w_ = 10 * abs(math.cos(sw[q] + s * 5)) + 2
+                cd.rectangle([x - w_ / 2, y - 4, x + w_ / 2, y + 4], fill=cc[col[q]] + (230,))
+        im.alpha_composite(c)
+    if fin and wt < 0.5:                                                        # the flash as the last club goes
+        fl = Image.new("RGBA", (W, H), (255, 255, 255, int(90 * (1 - wt / 0.5)))); im.alpha_composite(fl)
+    return im.convert("RGB")
+
+def save(k): frame(k).save(f"{FR}/f{k:05d}.jpg", quality=92)
+
+# ------------------------------------------------------------------ sound
+def load(p, sr=44100):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", p, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, np.float32).copy(); nz = np.where(np.abs(a) > 0.02 * (np.abs(a).max() + 1e-9))[0]
+    return a[max(0, nz[0] - 40):] if len(nz) else a
+def mix(events, order_t, total):
+    sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32); V25 = REPO + "/docs/marketing/videos/v25-last-to-stay/sfx/"
+    S = {k: load(V25 + k + ".mp3") for k in ("hoop", "clack")}
+    for k in ("sting", "cheer", "pop", "confetti"): S[k] = load(WK + "/sfx/" + k + ".mp3")
+    for k in S: S[k] = S[k] / (np.abs(S[k]).max() + 1e-9)
+    def add(a, t0, g):
+        s = int(t0 * sr)
+        if 0 <= s < len(out): out[s:s + len(a)] += (a * g)[: len(out) - s]
+    pitch = lambda a, f: np.interp(np.arange(0, len(a) - 1, f), np.arange(len(a)), a).astype(np.float32)
+    per = {}
+    for t0, kind, i, g in sorted(events):
+        if kind == "out": continue
+        key = (int(t0 * FPS), kind); cap = 2 if kind == "hoop" else 1
+        if per.get(key, 0) >= cap: continue
+        per[key] = per.get(key, 0) + 1
+        if kind == "hoop": add(pitch(S["hoop"], 0.8 + 0.5 * ((i * 7) % 36) / 35), t0, 0.10 + 0.22 * g)
+        else: add(S["clack"], t0, 0.06 + 0.16 * g)
+    for n, t0 in enumerate(order_t):
+        if n >= N - 3: add(S["sting"], t0 - 0.05, 0.9)                         # the last two exits get the big hit
+        else: add(pitch(S["pop"], 0.94 + 0.12 * ((n * 5) % 7) / 6), t0, 0.5)
+    add(S["cheer"], T_END + 0.4, 0.75); add(S["confetti"], T_END + 0.55, 0.6)
+    # music bed (ElevenLabs, 94 bpm like the reference), dips just before each of the last two exits, back after
+    m = load(WK + "/sfx/music.mp3"); m = np.pad(m, (0, max(0, len(out) - len(m))))[: len(out)]; m /= np.sqrt((m ** 2).mean()) + 1e-9
+    tv = np.arange(len(out)) / sr; g = np.full(len(out), 0.13, np.float32) * np.minimum(1, tv / 0.3)
+    for t0 in order_t[N - 3:]:
+        w = (tv > t0 - 1.6) & (tv < t0); g[w] *= np.linspace(1, 0.25, w.sum())
+    g[tv > total - 1.0] *= np.clip((total - tv[tv > total - 1.0]) / 1.0, 0, 1)
+    out += m * g; out = np.tanh(out * 1.1)
+    p = WK + "/mix.f32"; out[: int(total * sr)].tofile(p); return p
+
+# ------------------------------------------------------------------ main
+F = None; T_END = None; WIN = None; OUTS = []
+if __name__ == "__main__":
+    a = sys.argv
+    if "--scan" in a:
+        s0, s1 = int(a[a.index("--scan") + 1]), int(a[a.index("--scan") + 2])
+        for s in range(s0, s1 + 1):
+            _, _, order, win, te = simulate(s); print(s, None if te is None else round(te, 1), CLUBS[win][0] if win is not None else "-", flush=True)
+        sys.exit()
+    seed = int(a[a.index("--seed") + 1]); F, E, order, WIN, T_END = simulate(seed)
+    tt = [e[0] for e in E if e[1] == "out"]
+    OUTS = []
+    for t0, kind, i, _ in E:
+        if kind == "out":
+            k = min(range(len(F)), key=lambda q: abs(F[q][0] - t0)); OUTS.append((t0, i, F[k][1][i][0], F[k][1][i][1]))
+    HEAD = header(); TOTAL = round(T_END + 5.2, 2); F = [f for f in F if f[0] <= TOTAL]
+    if "--still" in a:
+        for s in a[a.index("--still") + 1:]:
+            k = int(float(s) * FPS); frame(min(k, len(F) - 1)).save(f"{WK}/still_{float(s):05.1f}.jpg", quality=90)
+        sys.exit()
+    if not os.environ.get('SKIP_FRAMES'): shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
+    if not os.environ.get('SKIP_FRAMES'):
+        with Pool(4) as p: p.map(save, range(len(F)), chunksize=8)
+    wav = mix(E, tt, TOTAL); OUT = D + "/knowitball-v35-last-to-stay-ucl.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav,
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5", "-shortest", OUT], check=True)
+    json.dump(dict(seed=seed, winner=CLUBS[WIN][0], order=[CLUBS[i][0] for i in order], elimination_end=round(T_END, 2), total=TOTAL), open(WK + "/run.json", "w"), indent=1)
+    print(OUT, "seed", seed, "winner", CLUBS[WIN][0], "elimination", round(T_END, 1), "total", TOTAL)
