@@ -1,7 +1,7 @@
 {
  "title": "MOST SERIE A CLUB TROPHIES",
  "trophyDir": "/home/user/Tierlist/docs/marketing/videos/c11-italian-trophies-assets/trophies",
- "step": 2.6,
+ "step": 2.37,
  "intro": 1.2,
  "outro": 6,
  "source": "Trophy counts: Wikipedia honours tables.",
@@ -132,7 +132,10 @@
  "fx": true,
  "holdAll": true,
  "holdFrom": "JUV",
- "hold": 0.5,
+ "hold": 0.4,
  "titleY": 92,
- "titleSize": 56
+ "titleSize": 56,
+ "plainTile": true,
+ "uk": 1.3076923076923077,
+ "rs": 0.3
 }

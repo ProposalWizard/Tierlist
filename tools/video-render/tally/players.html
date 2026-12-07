@@ -46,7 +46,7 @@ function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge til
  if(bw>0){rr(bx,y,tx-bx+60,RH,34);g.fillStyle=k.color;g.fill();
   t(String(num),bx+bw-52,cy+6,(num>=100?150:164)*(RH/232)*(1+.16*pulse),"#fff",{a:"right",w:800,maxW:bw-70});if(flash>0){g.save();g.globalAlpha=flash;g.fillStyle="#fff";rr(bx,y,tx-bx+60,RH,34);g.fill();g.restore()}}
  g.save();rr(tx,y,TILEW,RH,34);g.fillStyle=k.color;g.fill();
- if(D.fx){g.save();rr(tx,y,TILEW,RH,34);g.clip();const lg=x2.logo&&LG[x2.logo];
+ if(D.fx&&!D.plainTile){g.save();rr(tx,y,TILEW,RH,34);g.clip();const lg=x2.logo&&LG[x2.logo];
   if(lg){const e=x2.swap===undefined?1:x2.swap,ov=1+.35*Math.sin(cl(e)*Math.PI)*(1-e),sc=Math.min((TILEW-18)/lg.width,(RH-22)/lg.height)*(.25+.75*ez(e))*ov;g.save();g.translate(tx+TILEW/2,cy);g.rotate((1-ez(e))*1.4);g.globalAlpha=.95;g.drawImage(lg,-lg.width*sc/2,-lg.height*sc/2,lg.width*sc,lg.height*sc);g.restore()}
   g.restore();
   const im=IM[k.code];if(im&&D.badge){g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(tx+TILEW/2,cy,Math.min(TILEW,RH)/2-8,0,7);g.fill();const sc=Math.min((TILEW-60)/im.width,(RH-50)/im.height);g.drawImage(im,tx+TILEW/2-im.width*sc/2,cy-im.height*sc/2,im.width*sc,im.height*sc)}else if(im){const hgt=RH*.74,sc2=Math.min(hgt/im.height,(TILEW*.6)/im.width),w3=im.width*sc2,h3=im.height*sc2;g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=18;g.shadowOffsetY=6;g.translate(tx+TILEW/2,y+RH-3);g.beginPath();g.rect(-w3,-h3-60,w3*2,h3+60+3);g.clip();g.drawImage(im,-w3/2,-h3,w3,h3);g.restore()}
@@ -55,9 +55,9 @@ function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge til
  if(flash>0){g.globalAlpha=flash;g.fillStyle="#fff";rr(tx,y,TILEW,RH,34);g.fill()}g.restore();g.restore()}
 window.draw=tt=>{NOW=tt;bg();let zoomed=false;
  t(D.title,W/2,D.titleY??158,D.titleSize??66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
- const n=D.steps.length,s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})(),u=s<0?0:(tt-STARTS[s])*(3.4/STEP),fin=tt>=STARTS[n];
+ const n=D.steps.length,s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})(),u=s<0?0:(tt-STARTS[s])*(D.uk||3.4/STEP),fin=tt>=STARTS[n];
  const prevOrd=s<0?ORD[0]:ORD[s],newOrd=fin?ORD[n]:ORD[s<0?0:s+1],mv=fin?1:eio((u-2.55)/.65);
- const posOf=code=>{const a=prevOrd.indexOf(code),b=newOrd.indexOf(code),m=fin?1:eio((u-2.55-.085*b)/.55);return a+(b-a)*m};
+ const posOf=code=>{const a=prevOrd.indexOf(code),b=newOrd.indexOf(code),m=fin?1:eio((u-2.55+(D.rs||0)-.085*b)/.55);return a+(b-a)*m};
  const live=!fin&&s>=0,st=live?D.steps[s]:null;
  if(D.fx&&live){const z=1+.012*Math.pow(Math.max(0,1-u/.4),2);g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-W/2,-H/2);zoomed=true}
  const slideEtc=0,slide=live?(1-ez(u/.9))*420:0,HX=830+slide,TX=(D.tx||912)+slide; // the title and the trophies enter from the right and stop well clear of every badge
@@ -96,7 +96,7 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
  // the footer
  g.save();g.font="900 30px Mont";g.letterSpacing="3px";const w=g.measureText("KNOWITBALL").width+64;g.restore();rr(W/2-w/2,1772,w,56,28);g.fillStyle="#fff";g.fill();t("KNOWITBALL",W/2,1800,30,"#16110a",{a:"center",w:900,ls:3});
  if(D.source&&fin)t(D.source,W/2,1856,20,"rgba(255,255,255,.6)",{a:"center"})};
-window.EVENTS=()=>{const ev=[],K=3.4/STEP,n=D.steps.length;
+window.EVENTS=()=>{const ev=[],K=D.uk||3.4/STEP,n=D.steps.length;
  D.steps.forEach((st,si)=>{D.clubs.forEach((k,pi)=>{const cnt=st.counts[k.code]||0;if(!cnt)return;const chunk=Math.max(1,Math.ceil(cnt/(D.cap||999))),incs=[];for(let r=cnt;r>0;r-=chunk)incs.push(Math.min(chunk,r));const nI=incs.length,stag=eatStag(Math.max(1,nI));let run=TOT[si][k.code];
    incs.forEach((inc,j)=>{run+=inc;ev.push({t:STARTS[si]+(EAT0+j*stag+FLIGHT)/K,p:pi,j,n:nI,total:run,inc})})})});
  return{events:ev,start:STARTS[n],dur:STARTS[n]+OUT,winners:D.clubs.filter(k=>TOT[n][k.code]===Math.max(...D.clubs.map(q=>TOT[n][q.code]))).map(k=>D.clubs.indexOf(k))}};
