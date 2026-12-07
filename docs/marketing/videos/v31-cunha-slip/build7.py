@@ -75,6 +75,13 @@ for k in LINES:
     if k == "l9": t += PRE9
     START[k] = t; t += DUR[k] + (HOLD if k == "l8" else 0.0)
 T_TAIL = t + POST9            # the loop tail runs from here
+# beat landing (sound pass): each picture cut moves by at most 0.1 s to land on a beat of the music bed (43/96 s a beat,
+# the bed rotated so its first beat is at BEAT_PHASE). Measured by scratchpad/v7/tools/beats.py; the voice does not move.
+BEAT_PHASE = {"A": 0.335, "B": 0.19}[VARIANT]
+NUDGE = {"A": {"l2": 0.1, "l3": -0.1, "l4": -0.093, "l5": -0.005, "l6": 0.006, "l7": 0.1, "l8": 0.002, "l9": -0.023, "punch": 0.081},
+         "B": {"l2": -0.1, "l3": 0.05, "l4": -0.1, "l5": -0.071, "l6": 0.1, "l7": -0.1, "l8": -0.017, "l9": -0.018, "punch": 0.1}}[VARIANT]
+if os.environ.get("V31_NONUDGE") != "1":
+    for k in LINES[1:]: SS[k] += NUDGE.get(k, 0.0)
 NEXT = {LINES[i]: (LINES[i + 1] if i + 1 < len(LINES) else None) for i in range(len(LINES))}
 def scene_end(k): return SS[NEXT[k]] if NEXT[k] else TOTAL
 
@@ -707,7 +714,7 @@ def _r1_why(u, span):
 def S_momentum(u):
     tc = wtime("l4", "once") + 0.1            # the ball leaves the boot as he says "Once the ball's gone"
     at = 0.45 + (TC - 0.45) * u / tc if u < tc else TC + (u - tc) * 0.75
-    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=3.65, h=1.05, ahead=0.2, fov=46, cy=885)
+    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=3.85, h=1.05, ahead=0.2, fov=46, cy=895)
     J = striker("cunha", at, C_X0, C_Z0); b = ball_at("cunha", at, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6)
     tr = [ball_at("cunha", at - i * 0.025, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6) for i in range(10, -1, -1)] if at > TC else None
     im = scene3d(cam, [(J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
@@ -814,7 +821,7 @@ def _cel():
     xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
     return xs + 0.8, MZ0 + 1.2
 def _tp():   # A has less spare time than B: the punch-in comes as soon as the camera has moved round, and holds to the cut
-    return max(_t_cut() + T_MOVE + 0.1, min(_t_cut() + 1.15, scene_end("l8") - START["l8"] - 0.6))   # the comedy punch-in on Mbappé's face: after the line, once both celebrations have played wide
+    return max(_t_cut() + T_MOVE + 0.1, min(_t_cut() + 1.15, scene_end("l8") - START["l8"] - 0.6)) + (NUDGE.get("punch", 0.0) if os.environ.get("V31_NONUDGE") != "1" else 0.0)   # the comedy punch-in on Mbappé's face: after the line, once both celebrations have played wide
 def mbappe8(u):
     """After the landing: keeps running, turns to face us, slows, folds his arms, leans back (chin up)."""
     v = u - _t_cut(); xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
@@ -836,7 +843,7 @@ def cunha8(u):
 def _side_cam(u):
     at = _mb_at(u); M = striker("mbappe", at, MX0, MZ0)
     J0 = striker("mbappe", TC, MX0, MZ0); tx = min(M["pelvis"][0], J0["pelvis"][0] + 1.4)
-    return np.array([tx + 0.3, 1.0, MZ0 + 4.3]), np.array([tx + 0.3, 0.8, MZ0]), 46.0, 860.0
+    return np.array([tx + 0.3, 1.0, MZ0 + 4.3]), np.array([tx + 0.3, 0.8, MZ0]), 46.0, 870.0
 def _front_cam():
     cx, cz = _cel(); mid = cx + 0.95
     return np.array([mid, 1.05, cz + 4.4]), np.array([mid, 0.85, cz]), 46.0, 890.0
