@@ -457,7 +457,7 @@ def s22(u, D, w):
         f = PX(34); tw = d.textlength(lab, font=f); d.text((x - tw / 2, y + dy - 22), lab, font=f, fill=WHITE, stroke_width=5, stroke_fill=DARK)
         reg("label:" + lab, (x - tw / 2, y + dy - 14, x + tw / 2, y + dy + 26))
     label(im, "Arsenal 2-3 Man United", 560, 260, size=50, name="title"); label(im, "25 Jan 2026 · Cunha's 87th-minute winner", 560, 320, size=30, fg=(220, 226, 236), name="sub")
-    tx = w("point") - 0.15
+    tx = w("worth") + 0.35
     if u > tx: stamp(im, "0.04 xG", u - tx, 560, 520, size=72, bg=(30, 150, 70), name="xg")
     t4 = w("four") - 0.1
     if u > t4: label(im, "4 goals in every 100 shots like it", 560, 640, size=36, bg=DARK, name="4in100")
@@ -662,7 +662,7 @@ def s34(u, D, w):
     im = scene3d(cam, [(C, KITS["cunha"], "cunha"), (M, KITS["mbappe"], "mbappe")], [(bnet, None)])
     tm = w("feet") - 0.2
     if u > tm: label(im, "stays on his feet", cam.p(M["pelvis"])[0], 230, size=38, bg=GREEN, fg=INK, name="m")
-    tbk = w("backside") - 0.2
+    tbk = w("ass") - 0.2
     if u > tbk: label(im, "on his backside", cam.p(C["pelvis"])[0], 300, size=38, bg=RED, name="c")
     tn = w("net") - 0.2
     if u > tn: stamp(im, "BUT IT'S IN", u - tn, 1550, 420, size=44, bg=YEL, fg=INK, rot=4, name="in")
@@ -684,7 +684,7 @@ def s37(u, D, w):
     im = pitch_real(); F = cut("floor", 440); put(im, F, 520 - F.width / 2, 760 - F.height, "body:floor"); d = ImageDraw.Draw(im)
     ts = w("subscribe") - 0.2; k = eout((u - ts) / 0.35) if u > ts else 0.0
     if k > 0:
-        bx = 520; by = 830 + (1 - k) * 300; t = "SUBSCRIBE"; f = PX(50); tw = d.textlength(t, font=f)
+        bx = 520 - (1 - k) * 800; by = 790; t = "SUBSCRIBE"; f = PX(50); tw = d.textlength(t, font=f)
         d.rounded_rectangle([bx - tw / 2 - 50, by - 46, bx + tw / 2 + 50, by + 46], radius=46, fill=(230, 33, 23), outline=WHITE, width=5)
         d.text((bx - tw / 2, by - 36), t, font=f, fill=WHITE); reg("label:sub", (bx - tw / 2 - 50, by - 46, bx + tw / 2 + 50, by + 46))
     k2 = eout((u - 0.2) / 0.5)

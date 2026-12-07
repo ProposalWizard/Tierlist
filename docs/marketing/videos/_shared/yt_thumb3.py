@@ -87,6 +87,34 @@ def thumb_C(out):
     shadowed(im, M, W - M.width + 10, H - M.height - 10)
     label(im, "SAME|LEAN", 650, 350, 300, size=120, anchor="tl", tilt=2); save(im, out)
 
+def thumb_D(out):
+    """The black one with more to it (Harry, 7 Dec): THE CUNHA SLIP + EXPLAINED, a spotlit goal behind him with the ball in
+    the top corner, the curl from his boot, the planted foot circled."""
+    im = Image.new("RGBA", (W, H), (12, 14, 18, 255))
+    g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([560, -120, 1380, 820], fill=120)
+    im = Image.composite(Image.new("RGBA", (W, H), (70, 84, 96, 255)), im, g.filter(ImageFilter.GaussianBlur(120)))
+    # a strip of dark grass at the bottom so he stands somewhere
+    gr = Image.new("L", (W, H), 0); ImageDraw.Draw(gr).rectangle([0, 560, W, H], fill=160)
+    im = Image.composite(Image.new("RGBA", (W, H), (28, 92, 44, 255)), im, gr.filter(ImageFilter.GaussianBlur(40)))
+    goal(im, 720, 40, 520, 240, ball_at=(1170, 98), ball_r=38)
+    C, s = cut(PH + "cut_cunha_strike.png", 690, 9); hx, hy = W - C.width - 60, H - C.height + 10; shadowed(im, C, hx, hy)
+    ring(im, hx + 10 + int(476 * s), min(hy + 10 + int(1290 * s), H - 58), 70, 48)
+    d = ImageDraw.Draw(im); y = 120
+    for ln in ("THE CUNHA", "SLIP"):
+        f = B.PX(140)
+        while d.textlength(ln, font=f) > 560: f = B.PX(f.size - 4)
+        bb = d.textbbox((0, 0), ln, font=f); d.text((60 + 7 - bb[0], y + 7 - bb[1]), ln, font=f, fill=(0, 0, 0)); d.text((60 - bb[0], y - bb[1]), ln, font=f, fill=(255, 255, 255)); y += bb[3] - bb[1] + 28
+    f2 = B.PX(72); bb = d.textbbox((0, 0), "EXPLAINED", font=f2); y += 16
+    d.rectangle([52, y, 52 + bb[2] - bb[0] + 56, y + bb[3] - bb[1] + 42], fill=B.GREEN); d.text((80 - bb[0], y + 21 - bb[1]), "EXPLAINED", font=f2, fill=(10, 12, 16))
+    save(im, out)
+
+def thumb_E(out):
+    """WHY DOES HE FALL? (Harry, 7 Dec): the ball is in the net, and he is on the floor."""
+    im = T2.pitch(); goal(im, 640, 40, 600, 270, ball_at=(1170, 104), ball_r=42)
+    F, s = cut(PH + "cut_cunha_floor.png", 470); shadowed(im, F, W - F.width - 20, H - F.height + 20)
+    label(im, "WHY DOES|HE FALL?", 40, 380, 560, size=130, anchor="tl", tilt=-2)
+    save(im, out)
+
 if __name__ == "__main__":
     o = sys.argv[1] if len(sys.argv) > 1 else "/home/user/Tierlist/.recordings/v31long"
-    thumb_A(o + "/thumb_A.jpg"); thumb_B(o + "/thumb_B.jpg"); thumb_C(o + "/thumb_C.jpg")
+    thumb_A(o + "/thumb_A.jpg"); thumb_B(o + "/thumb_B.jpg"); __import__("yt_thumb").thumb(o + "/thumb_C.jpg", "THE CUNHA|SLIP", "EXPLAINED", PH + "cut_cunha_strike.png")   # Harry: plain black, no goal; thumb_E(o + "/thumb_D.jpg")

@@ -94,17 +94,17 @@ BAR_ON = SB.get(3, 8.0)
 FACE = [
     dict(para=2, mode="full", a=None, b=None, wipe="bar", fx=["lower_third"], gesture="still",
          do="Look straight into the lens. Deadpan, no smile. Hold the look 1 second after the last word."),
-    dict(para=4, mode="question", a="or", b=None, wipe="pop", gesture="shrug", fx=["q:fall"],
+    dict(para=4, mode="full", a="or", b=None, wipe="pop", gesture="shrug", fx=["stamp:or:OR FALLS OVER?"],   # 7 Dec: cut-out caught the pillow -> full
          do="On 'or does he just fall over a lot?' shrug, palms up, eyebrows raised. Hold the shrug to the end of the line."),
     dict(para=6, mode="point", a="only", b=None, wipe="pop", gesture="point",
          do="On 'only Phil Foden', point up and out to YOUR RIGHT, high, as if at a screen beside you. Hold it to the end of the line."),
     dict(para=8, mode="full", a=None, b=None, wipe="slide", fx=["punch:how", "stamp:how:HOW?"], gesture="lean_in",
          do="Say it to the lens. On 'how', lean in a little towards the camera."),
-    dict(para=10, mode="mimic", a="most", b="shoot", wipe="pop", gesture="brake",
+    dict(para=10, mode="full", a="most", b="shoot", wipe="pop", gesture="brake", fx=["stamp:braking:BRAKE!"],   # 7 Dec: pillow in the cut-out -> full
          do="On 'one big braking step', lean back and push both palms forward, like slamming on the brakes. Hold 1 second."),
     dict(para=15, mode="split", a=None, b=None, wipe="bar", gesture="keeper",
          do="Bend your knees into a goalkeeper's stance, hands out wide, eyes darting left and right. Say the line from there."),
-    dict(para=20, mode="inscene", a="leaning", b=None, wipe="pop", gesture="lean",
+    dict(para=20, mode="full", a="leaning", b=None, wipe="pop", gesture="lean", fx=["stamp:leaning:LEANING AWAY"],   # 7 Dec: lean line crossed his face -> full
          do="On 'leaning away', lean your whole body over to YOUR RIGHT like you're about to topple, arms out. Hold 2 seconds."),
     dict(para=21, mode="full", a="so", b=None, wipe="slide", fx=["drop:down"], gesture="drop", hold=1.2,
          do="On 'So down he goes', drop straight down out of the shot (crouch fast). Stay down 1 second, then come back up."),
@@ -303,7 +303,7 @@ def face_frame(T, f, v, span, base):
             C = cut(nm, 300); k = pop(v - (0.2 if nm == "cunha" else 0.5))
             paste_at(im, C, k, x, y, "body:" + nm)
         tq = _fx_time(f, "q")
-        if T > tq: stamp_q(im, T - tq, hd[0], hd[1] - hd[2] - 110)
+        if T > tq: stamp_q(im, T - tq, hd[0] - hd[2] - 110, max(300, hd[1] - hd[2] + 40))     # beside his head, clear of the chapter bar
     else: raise ValueError(mode)
     reg("head:harry", (hd[0] - hd[2], hd[1] - hd[2] * 1.15, hd[0] + hd[2], hd[1] + hd[2] * 1.1))
     if ph: placeholder_note(im, f, x=960 if mode in ("mimic", "inscene") else 96, w=820)
