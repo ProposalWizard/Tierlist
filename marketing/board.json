@@ -1490,17 +1490,17 @@
   {
     "id": "v31-cunha-slip",
     "title": "Why does Cunha slip?",
-    "stage": "check",
+    "stage": "posted",
     "owner": "Claude",
-    "updated": "2026-12-06T23:59:00Z",
-    "postOn": "",
+    "updated": "2026-12-07T08:30:00Z",
+    "postOn": "2026-12-07",
     "line": "3D explainer: why Cunha falls over when he scores (full speed + lean away = power and angle), the Arsenal winner, and Mbapp\u00e9's version. MrBeast-style progress bar.",
     "script": "docs/marketing/videos/v31-cunha-slip/script.md",
     "cover": "docs/marketing/videos/v31-cunha-slip/cover.jpg",
     "video": "docs/marketing/videos/v31-cunha-slip/knowitball-v31-cunha-slip-A.mp4",
-    "seconds": 55.0,
+    "seconds": 43.0,
     "links": [],
-    "log": "2026-12-06 from Harry's TikTok reference (a compilation captioned 'The Cunha slip.', read with Apify incl. comments). Own 3D recreations only (marked ILLUSTRATION), 2 Wikimedia photos, voice E, drums, 4-chapter progress bar. 48.3 s, 60 fps. | 2026-12-06 v2 (Harry): British AI voice (Kokoro George), real photos first - Cunha v Coventry 5 Dec 2026 + Bournemouth + Brazil, Mbapp\u00e9 France 2022 + PSG. 55.0 s.",
+    "log": "2026-12-06 from Harry's TikTok reference (a compilation captioned 'The Cunha slip.', read with Apify incl. comments). Own 3D recreations only (marked ILLUSTRATION), 2 Wikimedia photos, voice E, drums, 4-chapter progress bar. 48.3 s, 60 fps. | 2026-12-06 v2 (Harry): British AI voice (Kokoro George), real photos first - Cunha v Coventry 5 Dec 2026 + Bournemouth + Brazil, Mbapp\u00e9 France 2022 + PSG. 55.0 s. | 2026-12-07 v7 posted on Facebook: Axell voice, 43 s, REASON 1/2 cards, Mbapp\u00e9 photo reveal, detective music + football sounds, plain dark cover. Caption test (question v bold claim); video B (clock hook) held for a video-v-video test.",
     "notes": "v3 (6 Dec): one solid progress bar with the face riding it, real faces on the 3D men, new Wolves scene (photo + balls you can count). A/B for Facebook: A = George voice + bold caps captions; B = Fable voice + green-box karaoke captions (knowitball-v31-cunha-slip-B.mp4). | v4 (6 Dec): ElevenLabs voices (A Archie, B Ricky), cut-out heads on the 3D men, Wolves goal collage (6 real photos), push transitions between every section, game music 'Working it out' + real football sounds, loudness -14."
   }
 ]
