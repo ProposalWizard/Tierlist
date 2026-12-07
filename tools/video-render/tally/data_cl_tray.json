@@ -1,0 +1,414 @@
+{
+ "title": "EVERY CHAMPIONS LEAGUE WINNER",
+ "trophy": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/trophies/cl.png",
+ "clubs": {
+  "realmadrid": {
+   "name": "REAL MADRID",
+   "color": "#6256d9",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/realmadrid.png"
+  },
+  "milan": {
+   "name": "AC MILAN",
+   "color": "#c8102e",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/milan.png"
+  },
+  "bayern": {
+   "name": "BAYERN MUNICH",
+   "color": "#1f60c4",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/bayern.png"
+  },
+  "liverpool": {
+   "name": "LIVERPOOL",
+   "color": "#17a387",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/liverpool.png"
+  },
+  "barcelona": {
+   "name": "BARCELONA",
+   "color": "#8c1c4b",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/barcelona.png"
+  },
+  "ajax": {
+   "name": "AJAX",
+   "color": "#d1202f",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/ajax.png"
+  },
+  "inter": {
+   "name": "INTER",
+   "color": "#1b4fa8",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/inter.png"
+  },
+  "manchesterunited": {
+   "name": "MAN UNITED",
+   "color": "#da291c",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/manchesterunited.png"
+  },
+  "juventus": {
+   "name": "JUVENTUS",
+   "color": "#2b2b2b",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/juventus.png"
+  },
+  "benfica": {
+   "name": "BENFICA",
+   "color": "#c4161c",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/benfica.png"
+  },
+  "chelsea": {
+   "name": "CHELSEA",
+   "color": "#1c3fae",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/chelsea.png"
+  },
+  "psg": {
+   "name": "PSG",
+   "color": "#0b2a6b",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/psg.png"
+  },
+  "forest": {
+   "name": "NOTT'M FOREST",
+   "color": "#d6252a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/forest.png"
+  },
+  "porto": {
+   "name": "PORTO",
+   "color": "#1b4a99",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/porto.png"
+  },
+  "dortmund": {
+   "name": "DORTMUND",
+   "color": "#c99700",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/dortmund.png"
+  },
+  "celtic": {
+   "name": "CELTIC",
+   "color": "#138a3d",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/celtic.png"
+  },
+  "hamburg": {
+   "name": "HAMBURG",
+   "color": "#1d5cbf",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/hamburg.png"
+  },
+  "steaua": {
+   "name": "STEAUA",
+   "color": "#b01c3a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/steaua.png"
+  },
+  "marseille": {
+   "name": "MARSEILLE",
+   "color": "#2f9ad6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/marseille.png"
+  },
+  "manchestercity": {
+   "name": "MAN CITY",
+   "color": "#5ba3d6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/manchestercity.png"
+  },
+  "feyenoord": {
+   "name": "FEYENOORD",
+   "color": "#e0302a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/feyenoord.png"
+  },
+  "villa": {
+   "name": "ASTON VILLA",
+   "color": "#7a1a3a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/villa.png"
+  },
+  "psv": {
+   "name": "PSV",
+   "color": "#d6282f",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/psv.png"
+  },
+  "redstar": {
+   "name": "RED STAR",
+   "color": "#a01028",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c22-cl-history-assets/badges/redstar.png"
+  }
+ },
+ "seasons": [
+  {
+   "y": "1955/56",
+   "w": "realmadrid"
+  },
+  {
+   "y": "1956/57",
+   "w": "realmadrid"
+  },
+  {
+   "y": "1957/58",
+   "w": "realmadrid"
+  },
+  {
+   "y": "1958/59",
+   "w": "realmadrid"
+  },
+  {
+   "y": "1959/60",
+   "w": "realmadrid"
+  },
+  {
+   "y": "1960/61",
+   "w": "benfica"
+  },
+  {
+   "y": "1961/62",
+   "w": "benfica"
+  },
+  {
+   "y": "1962/63",
+   "w": "milan"
+  },
+  {
+   "y": "1963/64",
+   "w": "inter"
+  },
+  {
+   "y": "1964/65",
+   "w": "inter"
+  },
+  {
+   "y": "1965/66",
+   "w": "realmadrid"
+  },
+  {
+   "y": "1966/67",
+   "w": "celtic"
+  },
+  {
+   "y": "1967/68",
+   "w": "manchesterunited"
+  },
+  {
+   "y": "1968/69",
+   "w": "milan"
+  },
+  {
+   "y": "1969/70",
+   "w": "feyenoord"
+  },
+  {
+   "y": "1970/71",
+   "w": "ajax"
+  },
+  {
+   "y": "1971/72",
+   "w": "ajax"
+  },
+  {
+   "y": "1972/73",
+   "w": "ajax"
+  },
+  {
+   "y": "1973/74",
+   "w": "bayern"
+  },
+  {
+   "y": "1974/75",
+   "w": "bayern"
+  },
+  {
+   "y": "1975/76",
+   "w": "bayern"
+  },
+  {
+   "y": "1976/77",
+   "w": "liverpool"
+  },
+  {
+   "y": "1977/78",
+   "w": "liverpool"
+  },
+  {
+   "y": "1978/79",
+   "w": "forest"
+  },
+  {
+   "y": "1979/80",
+   "w": "forest"
+  },
+  {
+   "y": "1980/81",
+   "w": "liverpool"
+  },
+  {
+   "y": "1981/82",
+   "w": "villa"
+  },
+  {
+   "y": "1982/83",
+   "w": "hamburg"
+  },
+  {
+   "y": "1983/84",
+   "w": "liverpool"
+  },
+  {
+   "y": "1984/85",
+   "w": "juventus"
+  },
+  {
+   "y": "1985/86",
+   "w": "steaua"
+  },
+  {
+   "y": "1986/87",
+   "w": "porto"
+  },
+  {
+   "y": "1987/88",
+   "w": "psv"
+  },
+  {
+   "y": "1988/89",
+   "w": "milan"
+  },
+  {
+   "y": "1989/90",
+   "w": "milan"
+  },
+  {
+   "y": "1990/91",
+   "w": "redstar"
+  },
+  {
+   "y": "1991/92",
+   "w": "barcelona"
+  },
+  {
+   "y": "1992/93",
+   "w": "marseille"
+  },
+  {
+   "y": "1993/94",
+   "w": "milan"
+  },
+  {
+   "y": "1994/95",
+   "w": "ajax"
+  },
+  {
+   "y": "1995/96",
+   "w": "juventus"
+  },
+  {
+   "y": "1996/97",
+   "w": "dortmund"
+  },
+  {
+   "y": "1997/98",
+   "w": "realmadrid"
+  },
+  {
+   "y": "1998/99",
+   "w": "manchesterunited"
+  },
+  {
+   "y": "1999/00",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2000/01",
+   "w": "bayern"
+  },
+  {
+   "y": "2001/02",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2002/03",
+   "w": "milan"
+  },
+  {
+   "y": "2003/04",
+   "w": "porto"
+  },
+  {
+   "y": "2004/05",
+   "w": "liverpool"
+  },
+  {
+   "y": "2005/06",
+   "w": "barcelona"
+  },
+  {
+   "y": "2006/07",
+   "w": "milan"
+  },
+  {
+   "y": "2007/08",
+   "w": "manchesterunited"
+  },
+  {
+   "y": "2008/09",
+   "w": "barcelona"
+  },
+  {
+   "y": "2009/10",
+   "w": "inter"
+  },
+  {
+   "y": "2010/11",
+   "w": "barcelona"
+  },
+  {
+   "y": "2011/12",
+   "w": "chelsea"
+  },
+  {
+   "y": "2012/13",
+   "w": "bayern"
+  },
+  {
+   "y": "2013/14",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2014/15",
+   "w": "barcelona"
+  },
+  {
+   "y": "2015/16",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2016/17",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2017/18",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2018/19",
+   "w": "liverpool"
+  },
+  {
+   "y": "2019/20",
+   "w": "bayern"
+  },
+  {
+   "y": "2020/21",
+   "w": "chelsea"
+  },
+  {
+   "y": "2021/22",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2022/23",
+   "w": "manchestercity"
+  },
+  {
+   "y": "2023/24",
+   "w": "realmadrid"
+  },
+  {
+   "y": "2024/25",
+   "w": "psg"
+  },
+  {
+   "y": "2025/26",
+   "w": "psg"
+  }
+ ],
+ "source": "European Cup / Champions League finals, 1955/56 to 2025/26: Wikipedia.",
+ "mode": "tray"
+}
