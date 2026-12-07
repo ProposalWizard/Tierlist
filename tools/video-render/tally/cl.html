@@ -8,7 +8,7 @@ body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" h
 const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d");
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
 const ROW0=380,PITCH=186,RH=158,X0=60,TW=170,BMIN=170,BW=560,BMAX=15,T0=.8,OUT=6.5;
-let D,IM={},TI=null,TOT,TOP,TRAY,EV,STARTS,NOW=0,MODE="guest",WIN=null;
+let SC=[],D,IM={},TI=null,TOT,TOP,TRAY,EV,STARTS,NOW=0,MODE="guest",WIN=null;
 const hash=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.letterSpacing=(o.ls||0)+"px";g.fillStyle=col;g.textAlign=o.a||"left";g.textBaseline="middle";g.globalAlpha=o.al??1;if(o.shadow){g.shadowColor="rgba(0,0,0,.75)";g.shadowBlur=o.shadow;g.shadowOffsetY=3}if(o.maxW){const w=g.measureText(s).width;if(w>o.maxW)g.font=`${o.w||800} ${size*o.maxW/w}px Mont`}g.fillText(s,x,y);g.restore()}
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
@@ -27,7 +27,7 @@ window.setup=async d=>{D=d;MODE=d.mode;await document.fonts.load("900 40px Mont"
   const moved=pt.join()!==nt.join()&&pt.length===nt.length&&kind=="same";
   const tray=Object.keys(tt).filter(k=>!nt.includes(k)).sort((a,b)=>(tt[b]-tt[a])||(last[b]-last[a]));
   TOT.push(tt);TOP.push(nt);TRAY.push(tray);EV.push({kind,out:kind=="enter"?drop:null,moved:moved||kind=="enter"})});
- STARTS=[T0];d.seasons.forEach((s,i)=>{const e=EV[i];let L=1.05;if(e.kind=="same"&&e.moved)L=1.45;else if(e.kind=="newrow")L=1.2;else if(e.kind=="guest")L=MODE=="guest"?1.4:1.25;else if(e.kind=="enter")L=1.85;STARTS.push(STARTS[i]+L)});return true};
+ STARTS=[T0];SC=[];d.seasons.forEach((s,i)=>{const e=EV[i];let L=1.05;if(e.kind=="same"&&e.moved)L=1.45;else if(e.kind=="newrow")L=1.2;else if(e.kind=="guest")L=MODE=="guest"?1.4:1.25;else if(e.kind=="enter")L=1.85;let r=0;for(let j=i-1;j>=0&&d.seasons[j].w===s.w;j--)r++;const sc=.9*(r?Math.max(.55,.78-.07*(r-1)):1);SC.push(sc);STARTS.push(STARTS[i]+L*sc)});return true};
 window.DUR=()=>STARTS[D.seasons.length]+OUT;
 function crown(cx,cy,w,al=1){const h=w*.72;g.save();g.globalAlpha=al;g.translate(cx,cy);g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=14;const gr=g.createLinearGradient(0,-h,0,0);gr.addColorStop(0,"#fff0a8");gr.addColorStop(.5,"#ffd23a");gr.addColorStop(1,"#c98a00");g.fillStyle=gr;
  g.beginPath();g.moveTo(-w/2,0);g.lineTo(-w/2,-h*.55);g.lineTo(-w*.25,-h*.25);g.lineTo(0,-h);g.lineTo(w*.25,-h*.25);g.lineTo(w/2,-h*.55);g.lineTo(w/2,0);g.closePath();g.fill();g.shadowBlur=0;g.strokeStyle="#8a5a00";g.lineWidth=w*.03;g.stroke();
@@ -59,7 +59,7 @@ function chip(code,n,x,y,sc,al=1,pulse=0){const T=TR(),s=T.chip*sc*(1+.18*pulse)
 function trophy(x0,y0,x1,y1,p,size=150){if(!TI||p<=0||p>=1)return;const e=Math.pow(p,1.6),s=lerp(size,size*.28,e),x=lerp(x0,x1,e),y=lerp(y0,y1,e)-Math.sin(p*Math.PI)*90,asp=TI.height/TI.width;g.save();g.translate(x,y);g.rotate(e*.9);g.globalAlpha=1-Math.max(0,(e-.8)/.2)*.5;g.drawImage(TI,-s/2,-s*asp/2,s,s*asp);g.restore()}
 window.draw=tt=>{NOW=tt;bg();const n=D.seasons.length,fin=tt>=STARTS[n];
  t(D.title,W/2,70,50,"#fff",{a:"center",w:800,shadow:22,maxW:980,ls:1});
- let s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})();const u=s<0?0:tt-STARTS[s];
+ let s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})();const u=s<0?0:(tt-STARTS[s])/SC[s];
  const si=fin?n-1:s;
  const w=si>=0?D.seasons[si].w:null,ev=si>=0?EV[si]:null;
  // the order at the start and the end of this season (after the end: stay on the final order)

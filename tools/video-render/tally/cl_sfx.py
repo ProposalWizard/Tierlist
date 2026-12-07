@@ -22,20 +22,21 @@ def ding(f,v):
     t=np.arange(int(.5*SR))/SR;return (np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*2*f*t)+.2*np.sin(2*np.pi*3.01*f*t))*np.exp(-t/.16)*np.minimum(t/.003,1)*v
 EAT=.6
 for s in E["s"]:
-    t0=s["t"];k=s["kind"];n=s["n"]
-    add(t0+.02,pop(1200,.07))                      # year pops up
-    add(t0+.2,whoosh(.4,.30))                      # trophy flies
-    if k=="newrow":add(t0,swish(.3,.22))           # new row slides in
+    t0=s["t"];k=s["kind"];n=s["n"];sc=s.get("sc",1.0)   # sc: how much faster this season plays (runs of wins play quicker)
+    q=lambda x:x*sc
+    add(t0+q(.02),pop(1200,.07*min(1,sc+.2)))
+    add(t0+q(.2),whoosh(max(.2,.4*sc),.30))
+    if k=="newrow":add(t0,swish(.3*sc,.22))
     big=1.0+min(n,15)*.04
-    add(t0+EAT,thump(.55*big));add(t0+EAT,noise(.05)*np.exp(-np.arange(int(.05*SR))/SR/.012)*.25)   # eaten
-    add(t0+EAT+.02,ding(520+n*34,.30))             # ding gets higher the more it has won
+    add(t0+q(EAT),thump(.55*big));add(t0+q(EAT),noise(.05)*np.exp(-np.arange(int(.05*SR))/SR/.012)*.25)
+    add(t0+q(EAT)+.02,ding(520+n*34,.30))
     RT=.75 if k=="same" else .85
     if s["moved"]:
-        add(t0+RT,swish(.45,.34))
-        if s["ups"] or k=="enter":add(t0+RT+.12,tone(520,.14,.22,.07,.55));add(t0+RT+.26,tone(780,.18,.22,.09))
-        if s["downs"] or s["out"]:add(t0+RT+.2,tone(520,.2,.2,.1,-.45))
-    if k in("guest",) or s["out"]:add(t0+RT+.45,pop(820,.22))   # a badge lands in the tray
-    if k=="enter":add(t0+RT+.55,pop(980,.2))
+        add(t0+q(RT),swish(max(.25,.45*sc),.34))
+        if s["ups"] or k=="enter":add(t0+q(RT+.12),tone(520,.14,.22,.07,.55));add(t0+q(RT+.26),tone(780,.18,.22,.09))
+        if s["downs"] or s["out"]:add(t0+q(RT+.2),tone(520,.2,.2,.1,-.45))
+    if k in("guest",) or s["out"]:add(t0+q(RT+.45),pop(820,.22))
+    if k=="enter":add(t0+q(RT+.55),pop(980,.2))
 # ending: whoosh up, chord, sparkle
 add(END-.25,whoosh(.5,.5))
 for f in [261.63,329.63,392.0,523.25]:add(END+.05,tone(f,3.5,.17,1.3))
