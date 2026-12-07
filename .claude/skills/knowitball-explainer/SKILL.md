@@ -1,0 +1,64 @@
+---
+name: knowitball-explainer
+description: The LOCKED Knowitball "explainer" video style (Harry, 7 Dec 2026: "this style of video, we need to lock it ... the style, the transitions, the 3D modelling, the captions, the pace, everything ... call this explainer"). A 40-41 s 9:16 short that answers one football "how/why" (the Cunha slip, how Raphinha became elite) with real photo cut-outs for the hook and ending, 3D recreations in the middle, a chapter progress bar, Tifo captions, an AI UK voice, and an A/B pair. Load WHENEVER someone asks for an "explainer", "explain how X", "explainer video", "do it like the Cunha one", or starts any new video in this format. NOT a patch-notes video (`patch-note-video`) and NOT a TikTok remake (`tiktok-remix`).
+---
+
+# Knowitball explainer: the locked style
+
+Reference build: `docs/marketing/videos/v31-cunha-slip/build7.py` (+ `poses.py`, `fig3d.py`, `_shared/kit.py`).
+Copy it for a new explainer. Change the content, keep everything below. Changing any rule here needs Harry's yes.
+
+## 1. Shape (40-41 s)
+| Part | Lines | What it does |
+|---|---|---|
+| Hook A | 1 line, ~4 s | A curiosity question ("It feels like X ... but could it actually be on purpose..."). |
+| Hook B | 1 line, ~2 s | "This is <the thing>, explained in <N> seconds." N = B's real length, exactly. |
+| The setup | "To start with, ..." + one stat | One number that proves the thing is real (balls dropping into two nets). |
+| Reason 1 | How + Why | Shown in 3D, with a HOW and a WHY label. |
+| Reason 1 payoff | 1 short line | The consequence. |
+| Reason 2 | 1-3 sentences | Shown in 3D with one drawn line that proves it. Ends on the name of the thing. |
+| Example | 1 line | One real match, with a stat stamp (e.g. "0.04 xG / 4 in 100"). |
+| The turn | "And one of the best players in the world does it too." | A black silhouette with "?" inside it. |
+| The reveal | 1-2 lines | The famous player, named, shown in 3D, then both celebrate. |
+| End | 1 line | Loops straight back into the hook. The last frame matches frame 0. |
+
+~165-175 spoken words for A. Both A and B run 41 s (Harry, 7 Dec: "Axell at 41 seconds ... use him in both"); B lands on its stated length exactly.
+
+## 2. Picture
+- **Hook and end use real photo cut-outs** (BiRefNet cut, clean edges checked at 2x). The player drops into the middle in 0.3 s, then slides left. The mystery silhouette slides in on the hook's second half, with the "?" fully INSIDE the body (`fit_q`).
+- **The middle is our own 3D** (`fig3d.py`), marked ILLUSTRATION. Shirts: KNOWITBALL on the front, FOLLOW + number on the back.
+- **Pitch:** realistic, textured (`pitch_real`), soft dim ad boards.
+- **Every key moment fully in shot:** the goal and the far corner when a curl goes in; the whole kick, run-up to follow-through; both men head to feet in celebrations. The silhouette is fully revealed and held a beat before any transition.
+- **A pause gets a joke:** any hold (e.g. a celebration) gets a slow comedic push-in and a sound cue. No dead air.
+- **Transitions:** the creative wipes from build7 (net, runner, slide, keeper).
+
+## 3. Top bar and pill (every frame)
+- Chapter bar (`timer_bar2`): The setup name / Reason 1 / Reason 2 / ???. The icon riding the bar is the real player cut-out, then the reveal player once named.
+- Under it a pill. A: KNOWITBALL only. B: stopwatch + countdown + KNOWITBALL, red for the last 10 s. No B title box.
+
+## 4. Captions
+Tifo style: Poppins ExtraBold, solid label boxes, 2 lines max, ~62 px, the spoken word highlighted in green.
+A = white label, dark text. B = dark label, white text. Under the action, never over a face.
+
+## 5. Safe zone (measured, every scene)
+Nothing important above y=268 (top 14%). Captions may go down to ~y=1440. No head under the bar or pill.
+Run the `BOX` + `overlaps()` check on every 3rd frame and report it. No overlaps anywhere.
+
+## 6. Voice and pace
+- AI UK library voice from ElevenLabs (cast 2-5 candidates, measure their pace, send samples). The v7 pick was **Axell** (`2mltbVQP21Fq8XgIfRQJ`). Same voice on A and B, so the A/B test only tests the hook. From the next video with a voice: Harry's own voice.
+- Make each line with `eleven_multilingual_v2` at speed 1.1-1.2 (`scratchpad` vo7.py pattern; respell names: "Kunya").
+- **Never sound robotic:** the total speed-up stays at 1.15x or less, with breaths kept: `TAIL=0.25 GAP=0.15 STOPGAP=0.35`. Squeezing every pause to 0.09 s at 1.46x was "too robotic" (Harry, 7 Dec).
+- The last line gets room: ~0.4 s before it and ~0.4 s held after it ("a tiny bit rushed" otherwise).
+- Check every line with faster_whisper before the picture is timed to it.
+
+## 7. Process
+Script in a plan artifact with comment threads → picture (builder agent, contact sheet + silent previews) → voice → sound (music bed 130-140 bpm on the beat, effects via `listen`) → Meta A/B upload.
+Every claim to Harry is SEEN (full-size frame), MEASURED (a script) or NOT CHECKED. Third-party photos and audio stay in `.recordings/`, never in git.
+Post timing for a match-day topic: 6-10 h before kick-off.
+
+## 8. The long version for YouTube (Harry, 7 Dec 2026, a test)
+*"Can we make this a three to five minute video for YouTube ... with my voiceover ... I can even record some clips of me talking ... in this Vox kind of interesting style with the motion graphics ... two to three of those a week on YouTube and then also have a short that could potentially go viral linking to them."*
+- 16:9, 3-5 min, Harry's own voice reads the whole script; his talking-head clips cut in as B-roll.
+- Same look as above (3D, real cut-outs, Tifo captions, chapter bar), stretched into more chapters and more examples.
+- Every long video has a short of its own (this 41 s format) that points to it.
+- Target: 2-3 long videos a week. PROVISIONAL until the first one is out.
