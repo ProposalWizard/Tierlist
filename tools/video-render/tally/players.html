@@ -54,7 +54,7 @@ function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge til
  else{g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const sc=Math.min(172/im.width,190/im.height);g.drawImage(im,tx+TILEW/2-im.width*sc/2,cy-im.height*sc/2,im.width*sc,im.height*sc)}}
  if(flash>0){g.globalAlpha=flash;g.fillStyle="#fff";rr(tx,y,TILEW,RH,34);g.fill()}g.restore();g.restore()}
 window.draw=tt=>{NOW=tt;bg();let zoomed=false;
- t(D.title,W/2,158,66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
+ t(D.title,W/2,D.titleY??158,D.titleSize??66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
  const n=D.steps.length,s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})(),u=s<0?0:(tt-STARTS[s])*(3.4/STEP),fin=tt>=STARTS[n];
  const prevOrd=s<0?ORD[0]:ORD[s],newOrd=fin?ORD[n]:ORD[s<0?0:s+1],mv=fin?1:eio((u-2.55)/.65);
  const posOf=code=>{const a=prevOrd.indexOf(code),b=newOrd.indexOf(code),m=fin?1:eio((u-2.55-.085*b)/.55);return a+(b-a)*m};
