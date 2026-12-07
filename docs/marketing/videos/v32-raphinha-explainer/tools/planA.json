@@ -1,0 +1,131 @@
+{
+ "positive_global_styles": [
+  "curious sneaky detective underscore",
+  "pizzicato strings",
+  "soft marimba",
+  "brushed drums",
+  "minor key",
+  "134 bpm",
+  "instrumental",
+  "playful but mysterious",
+  "football documentary feel"
+ ],
+ "negative_global_styles": [
+  "vocals",
+  "fade-out",
+  "silence gaps",
+  "cheesy",
+  "happy major-key"
+ ],
+ "sections": [
+  {
+   "section_name": "hook",
+   "positive_local_styles": [
+    "sparse sneaky opening: solo pizzicato strings tiptoeing the main detective motif",
+    "marimba answers",
+    "no drums yet",
+    "quiet, asking a question"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 3968,
+   "lines": []
+  },
+  {
+   "section_name": "setup",
+   "positive_local_styles": [
+    "soft brushed kick and shaker join",
+    "pizzicato motif repeats with a light marimba counter-melody",
+    "three short rising steps, like a counter going up",
+    "building interest"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 3491,
+   "lines": []
+  },
+  {
+   "section_name": "reason1",
+   "positive_local_styles": [
+    "full brushed drum groove",
+    "running pizzicato eighth notes",
+    "bass walks up",
+    "a clever, cunning feel, like a tactic falling into place",
+    "small accent at the end like a goal"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 10368,
+   "lines": []
+  },
+  {
+   "section_name": "reason2",
+   "positive_local_styles": [
+    "driving and energetic: busy hi-hats and a punchy kick",
+    "staccato strings chasing, like pressing",
+    "marimba melody climbs step by step",
+    "tension building"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 6737,
+   "lines": []
+  },
+  {
+   "section_name": "example",
+   "positive_local_styles": [
+    "the groove peaks: three bright accent hits in quick succession",
+    "confident and bold",
+    "full drums"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 3688,
+   "lines": []
+  },
+  {
+   "section_name": "turn",
+   "positive_local_styles": [
+    "strip right back to one ticking pizzicato note and a low held string",
+    "suspense, something is about to be revealed"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 3021,
+   "lines": []
+  },
+  {
+   "section_name": "reveal",
+   "positive_local_styles": [
+    "big reveal: full ensemble hit on the first downbeat",
+    "bold, triumphant detective theme",
+    "full drums, strings and marimba together",
+    "a cheeky, comic swagger in the second half"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 7334,
+   "lines": []
+  },
+  {
+   "section_name": "outro",
+   "positive_local_styles": [
+    "drop back down to the sparse sneaky opening motif",
+    "solo pizzicato and marimba",
+    "ends mid-phrase so it loops back to the start"
+   ],
+   "negative_local_styles": [
+    "vocals"
+   ],
+   "duration_ms": 4393,
+   "lines": []
+  }
+ ]
+}

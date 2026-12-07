@@ -1,0 +1,43 @@
+"""v32 Raphinha explainer: AI voice line by line with word timings (ElevenLabs, Axell, eleven_multilingual_v2). Key from env, never printed.
+python3 vo32.py <outroot> [only_key ...]  -> <outroot>/lines/<key>.mp3 + <key>.json (alignment). Existing lines are kept;
+delete <key>.json to remake one (e.g. the reveal line on posting morning).
+RESPELL=1 sends "Rafeenya" for Raphinha (use only if the voice misreads the name)."""
+import base64, json, os, sys, urllib.request
+OUT = sys.argv[1]; ONLY = sys.argv[2:]
+VOICE = "2mltbVQP21Fq8XgIfRQJ"     # Axell
+R = "Rafeenya" if os.environ.get("RESPELL") == "1" else "Raphinha"
+# key, caption text, spoken text (None = same), speed
+LINES = [
+ ("hA", "Not long ago, Raphinha scored ten goals a season. So how is he now beating Mbappé?",
+        f"Not long ago, {R} scored ten goals a season. So how is he now beating Mbappé?", 1.2),
+ ("hB", "This is how Raphinha became Europe's top scorer, explained in 43 seconds.",
+        f"This is how {R} became Europe's top scorer, explained in forty-three seconds.", 1.2),
+ ("setup", "To start with, he went from ten goals a season, to thirty-four.", None, 1.2),
+ ("r1a", "Reason one. Hansi Flick moved him inside. He starts wide, then drifts into the middle.", None, 1.2),
+ ("r1b", "Why? Now the defender has to pick: follow him, or leave Lamine Yamal free.",
+        "Why? Now the defender has to pick: follow him, or leave Lameen Yamal free.", 1.2),
+ ("r1c", "Either way, someone is open.", None, 1.2),
+ ("r2a", "Reason two. He starts the attack himself, with his press. Then he finishes it.", None, 1.2),
+ ("r2b", "And he shoots a lot. Over three shots a game.", None, 1.2),
+ ("ex", "Against Bayern, he pressed from the left, then scored three. Four, one.",
+        "Against Bayern, he pressed from the left, then scored three. Four-one.", 1.2),
+ ("turn", "And one of the best players in the world is chasing him.", None, 1.2),
+ ("reveal", "Kylian Mbappé. In La Liga, Raphinha has twenty-one goals. Mbappé has fourteen.",
+        f"Kylian Mbappé. In La Liga, {R} has twenty-one goals. Mbappé has fourteen.", 1.2),
+ ("l9", "So what do you think? Can he beat Mbappé to the Golden Boot?",
+        "So what do you think... can he beat Mbappé to the Golden Boot?", 0.95),
+]
+os.makedirs(OUT + "/lines", exist_ok=True)
+json.dump([[k, t] for k, t, _, _ in LINES], open(OUT + "/vo_lines.json", "w"), indent=0)
+for k, text, spoken, speed in LINES:
+    if ONLY and k not in ONLY: continue
+    f = f"{OUT}/lines/{k}.json"
+    if os.path.exists(f): continue
+    body = json.dumps({"text": spoken or text, "model_id": "eleven_multilingual_v2",
+        "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True, "speed": speed}}).encode()
+    rq = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/with-timestamps?output_format=mp3_44100_192", data=body,
+                                headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
+    d = json.loads(urllib.request.urlopen(rq, timeout=180).read())
+    open(f"{OUT}/lines/{k}.mp3", "wb").write(base64.b64decode(d["audio_base64"]))
+    json.dump({"spoken": spoken or text, "alignment": d.get("alignment") or d.get("normalized_alignment")}, open(f, "w"))
+    print("done", k, flush=True)
