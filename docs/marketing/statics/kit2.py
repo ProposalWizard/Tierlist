@@ -1,0 +1,386 @@
+"""Knowitball photo statics v2 (7 Dec 2026): the FotMob / Football Tracker look.
+A big real photo of the star as the hero, a dark see-through "app card" over the lower part
+(line-up, score cards, mini table, scorer list), one huge green number where there is one, a small KNOWITBALL mark.
+Same facts as v1: each post reads its JSON in inputs/ (never edit a fact here).
+
+    python3 kit2.py            all five posts, both sizes
+    python3 kit2.py 1 4        only posts 1 and 4
+
+Output: .recordings/statics/v2/<n>-<name>-4x5.png (1080x1350, Facebook) and -1x1.png (1080x1080, YouTube community).
+Photos are third-party press photos and live only in .recordings/statics/photos/ (never in git):
+  raw/hero/*.jpg  the press photos (Google Images via Apify, 7 Dec 2026)
+  cut_*.png       hero cut-outs (rembg BiRefNet-general)
+  heads/*.png     line-up headshots (rembg isnet, face found with OpenCV YuNet)
+  bg_stadium_*.png  empty-stadium backgrounds made with Higgsfield (gpt_image_2_6, no people)
+"""
+import sys, os, json
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops, ImageEnhance
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REC = "/home/user/Tierlist/.recordings/"
+PH = REC + "statics/photos/"
+OUT = REC + "statics/v2/"
+W = 1080
+LIME = (118, 240, 72)
+WHITE = (255, 255, 255)
+GREY = (160, 166, 176)
+CARD = (17, 19, 23)
+INTER = "/usr/share/fonts/opentype/inter/"
+
+
+def F(n, w="Bold"):
+    return ImageFont.truetype(INTER + f"Inter-{w}.otf", n)
+
+
+def A(n):
+    return ImageFont.truetype(REC + "fonts/Anton-Regular.ttf", n)
+
+
+def load(name):
+    return json.load(open(f"{HERE}/inputs/{name}.json"))
+
+
+# ------------------------------------------------------------------ picture helpers
+def cover(img, w, h, fx=0.5, fy=0.5):
+    img = img.convert("RGB"); k = max(w / img.width, h / img.height)
+    img = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+    x = int((img.width - w) * fx); y = int((img.height - h) * fy)
+    return img.crop((x, y, x + w, y + h))
+
+
+def grain(im, amt=10):
+    n = Image.effect_noise(im.size, 40).convert("L").point(lambda v: 128 + (v - 128) * amt // 40)
+    return Image.merge("RGB", [ImageChops.add(c, n, 1, -128) for c in im.convert("RGB").split()])
+
+
+def vignette(im, strength=200):
+    w, h = im.size; m = Image.new("L", (w, h), 0); d = ImageDraw.Draw(m)
+    d.ellipse([-w * 0.25, -h * 0.2, w * 1.25, h * 1.1], fill=255); m = m.filter(ImageFilter.GaussianBlur(w // 5))
+    dark = Image.new("RGB", (w, h), (4, 5, 8))
+    return Image.composite(im.convert("RGB"), dark, m.point(lambda v: 255 - (255 - v) * strength // 255))
+
+
+def backdrop(src, w, h, blur=14, bright=0.55, tint=None, fx=0.5, fy=0.4):
+    """A photo as the dark, soft stadium behind the hero (FotMob keeps the press photo's own background, darkened)."""
+    b = cover(src, w, h, fx, fy).filter(ImageFilter.GaussianBlur(blur))
+    b = ImageEnhance.Brightness(b).enhance(bright); b = ImageEnhance.Color(b).enhance(0.85)
+    if tint: b = Image.blend(b, Image.new("RGB", (w, h), tint), 0.22)
+    return grain(vignette(b), 7).convert("RGBA")
+
+
+def place(im, cut, height, cx, top, fade_from=None, fade_to=None, shadow=True, crop=None):
+    """Cut-out scaled so its box is `height` tall, centred on cx, top at `top`. Fades to clear between fade_from..fade_to (canvas y)."""
+    c = Image.open(PH + cut).convert("RGBA") if isinstance(cut, str) else cut
+    if crop: c = c.crop(crop)
+    c = c.crop(c.getbbox()); k = height / c.height
+    c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+    c = ImageEnhance.Contrast(c).enhance(1.06)
+    x, y = int(cx - c.width / 2), int(top)
+    if fade_from is not None:
+        g = Image.new("L", c.size, 255); gd = ImageDraw.Draw(g)
+        for yy in range(c.height):
+            Y = y + yy; v = 255 if Y < fade_from else max(0, 255 - int(255 * (Y - fade_from) / max(1, fade_to - fade_from)))
+            gd.line([(0, yy), (c.width, yy)], fill=v)
+        c.putalpha(ImageChops.multiply(c.getchannel("A"), g))
+    if shadow:
+        s = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh = Image.new("RGBA", c.size, (0, 0, 0, 255)); sh.putalpha(c.getchannel("A").point(lambda v: v * 150 // 255))
+        s.alpha_composite(sh, (x + 10, y + 16)); im.alpha_composite(s.filter(ImageFilter.GaussianBlur(22)))
+        # rim light: a thin bright edge so the player lifts off the dark stadium
+        rim = Image.new("RGBA", c.size, (210, 225, 255, 0)); a = c.getchannel("A")
+        edge = ImageChops.subtract(a, a.filter(ImageFilter.MinFilter(5))).filter(ImageFilter.GaussianBlur(2)).point(lambda v: v * 60 // 255)
+        rim.putalpha(edge)
+        im.alpha_composite(c, (x, y)); im.alpha_composite(rim, (x, y))
+    else:
+        im.alpha_composite(c, (x, y))
+    return (x, y, x + c.width, y + c.height)
+
+
+def glass(im, box, r=30, alpha=222, fill=CARD, shape=None):
+    """FotMob's dark see-through card: the picture behind is blurred and darkened, with a faint border."""
+    x0, y0, x1, y1 = [int(v) for v in box]
+    m = Image.new("L", im.size, 0); md = ImageDraw.Draw(m)
+    if shape: md.polygon(shape, fill=255)
+    else: md.rounded_rectangle([x0, y0, x1, y1], r, fill=255)
+    blur = im.filter(ImageFilter.GaussianBlur(26))
+    dark = Image.alpha_composite(blur, Image.new("RGBA", im.size, fill + (alpha,)))
+    im.paste(dark, (0, 0), m)
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
+    if shape: od.line(shape + [shape[0]], fill=(255, 255, 255, 34), width=2)
+    else: od.rounded_rectangle([x0, y0, x1, y1], r, outline=(255, 255, 255, 30), width=2)
+    im.alpha_composite(o)
+
+
+def brand(im, corner="tr"):
+    """Small KNOWITBALL mark: a green ball dot and the word, on a dark pill. Readable at phone width (about 11 px tall)."""
+    d = ImageDraw.Draw(im); f = F(32, "Black"); t = "KNOWITBALL"; tw = d.textlength(t, font=f)
+    h = 60; w = int(tw + 24 + 34 + 26); x = im.width - w - 34 if corner == "tr" else 34; y = 34
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
+    od.rounded_rectangle([x, y, x + w, y + h], h // 2, fill=(10, 11, 14, 190), outline=(255, 255, 255, 40), width=2)
+    im.alpha_composite(o); d = ImageDraw.Draw(im)
+    cx, cy = x + 13 + 17, y + h // 2; d.ellipse([cx - 15, cy - 15, cx + 15, cy + 15], fill=LIME)
+    d.text((cx, cy + 1), "K", font=F(20, "Black"), fill=(10, 12, 10), anchor="mm")
+    d.text((x + 13 + 34 + 12, cy + 1), t, font=f, fill=WHITE, anchor="lm")
+
+
+def shadow_text(im, xy, text, font, fill, anchor="la", off=(0, 6), blur=10, op=170):
+    s = Image.new("RGBA", im.size); ImageDraw.Draw(s).text((xy[0] + off[0], xy[1] + off[1]), text, font=font, fill=(0, 0, 0, op), anchor=anchor)
+    im.alpha_composite(s.filter(ImageFilter.GaussianBlur(blur))); ImageDraw.Draw(im).text(xy, text, font=font, fill=fill, anchor=anchor)
+
+
+def fit(d, text, font_fn, size, maxw):
+    f = font_fn(size)
+    while d.textlength(text, font=f) > maxw and size > 10: size -= 2; f = font_fn(size)
+    return f
+
+
+def head(name, club, D, size):
+    """A round headshot on a club-coloured disc with a club-coloured ring (FotMob's line-up faces). Initials if no photo."""
+    c = D["clubs"][club]; a = tuple(c["a"]); ring = tuple(c.get("line", c["a"]))
+    S = size * 2; disc = Image.new("RGBA", (S, S)); dd = ImageDraw.Draw(disc)
+    base = tuple(int(v * 0.45) for v in a) if sum(a) < 600 else (70, 72, 80)
+    for i in range(S):
+        t = i / S; col = tuple(int(base[j] * (1 - t) + 18 * t) for j in range(3)); dd.line([(0, i), (S, i)], fill=col + (255,))
+    p = PH + "heads/" + name + ".png"
+    if os.path.exists(p):
+        h = Image.open(p).convert("RGBA").resize((S, S), Image.LANCZOS); disc.alpha_composite(h)
+    else:
+        ini = "".join(w[0] for w in name.replace(".", " ").split()[:2]).upper()
+        dd.text((S // 2, S // 2), ini, font=F(S // 3, "Black"), fill=WHITE, anchor="mm")
+    m = Image.new("L", (S, S)); ImageDraw.Draw(m).ellipse([0, 0, S - 1, S - 1], fill=255)
+    out = Image.new("RGBA", (S + 16, S + 16)); out.paste(disc, (8, 8), m)
+    od = ImageDraw.Draw(out); od.ellipse([3, 3, S + 12, S + 12], outline=ring + (255,), width=9)
+    if c.get("stripes"): od.arc([3, 3, S + 12, S + 12], 200, 340, fill=tuple(c["b"]) + (255,), width=9)
+    return out.resize((size + 8, size + 8), Image.LANCZOS)
+
+
+# ------------------------------------------------------------------ 1 Golden Boot
+def golden_boot(H):
+    D = load("4-golden-boot")
+    im = backdrop(Image.open(PH + "bg_stadium_b.png"), W, H, blur=4, bright=0.8, tint=(40, 110, 190), fy=0.3)
+    sq = H == W; top3 = D["rows"][0]; rest = D["rows"][1:]
+    if not sq:
+        place(im, "cut_haaland_fists.png", 1180, 640, 40, fade_from=840, fade_to=960)
+    else:
+        place(im, "cut_haaland_fists.png", 900, 690, 40, fade_from=600, fade_to=720)
+    # darken the lower body so the number and words read (Football Tracker's bottom gradient)
+    g0, g1 = (520, 905) if not sq else (330, 690)
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
+    for yy in range(g0, g1 + 1): od.line([(0, yy), (W, yy)], fill=(6, 8, 12, int(225 * ((yy - g0) / (g1 - g0)) ** 1.3)))
+    im.alpha_composite(o); d = ImageDraw.Draw(im)
+    # the giant number (Football Tracker): lime, condensed, with a soft shadow
+    big = A(400 if not sq else 300); x0 = 56
+    nb = (880 if not sq else 668)
+    shadow_text(im, (x0, nb), str(top3["v"]), big, LIME, anchor="ls", off=(0, 10), blur=18, op=220)
+    nw = d.textlength(str(top3["v"]), font=big) + x0 + 26
+    shadow_text(im, (nw, nb), "GOALS", A(118 if not sq else 92), WHITE, anchor="ls", blur=10)
+    shadow_text(im, (nw + 2, nb - (122 if not sq else 96)), top3["name"].upper(), A(70 if not sq else 56), LIME, anchor="ls", blur=8)
+    # the chasers card
+    y0 = 905 if not sq else 690; y1 = H - 40
+    glass(im, (40, y0, W - 40, y1))
+    d = ImageDraw.Draw(im)
+    d.text((76, y0 + 34), D["title"], font=F(30, "Black"), fill=WHITE, anchor="lm")
+    d.text((W - 76, y0 + 34), D["label"], font=F(22, "SemiBold"), fill=GREY, anchor="rm")
+    d.line([(76, y0 + 66), (W - 76, y0 + 66)], fill=(255, 255, 255, 30), width=2)
+    rows = rest; col_w = (W - 80 - 72) // 2; rh = (y1 - y0 - 66 - 48) // 4
+    mx = top3["v"]
+    for i, r in enumerate(rows):
+        cx = 76 + (i // 4) * (col_w + 0); cy = y0 + 66 + 8 + (i % 4) * rh
+        pos = 2 + sum(1 for q in rows if q["v"] > r["v"])
+        d.text((cx, cy + rh * 0.42), str(pos), font=F(24, "Bold"), fill=GREY, anchor="lm")
+        d.text((cx + 36, cy + rh * 0.42), r["name"], font=F(30 if not sq else 27, "Bold"), fill=WHITE, anchor="lm")
+        nm_w = d.textlength(r["name"], font=F(30 if not sq else 27, "Bold"))
+        d.text((cx + 36 + nm_w + 12, cy + rh * 0.44), r["sub"], font=F(21, "Medium"), fill=GREY, anchor="lm")
+        d.text((cx + col_w - 24, cy + rh * 0.42), str(r["v"]), font=A(44 if not sq else 38), fill=WHITE, anchor="rm")
+        bw = int((col_w - 100) * r["v"] / mx)
+        d.rounded_rectangle([cx + 36, cy + rh * 0.78, cx + 36 + (col_w - 100), cy + rh * 0.78 + 7], 4, fill=(44, 47, 54))
+        d.rounded_rectangle([cx + 36, cy + rh * 0.78, cx + 36 + bw, cy + rh * 0.78 + 7], 4, fill=LIME if pos == 2 else (128, 136, 146))
+    d.text((W - 76, y1 - 24), D["note"], font=F(20, "Medium"), fill=GREY, anchor="rm")
+    brand(im)
+    return im
+
+
+# ------------------------------------------------------------------ 2 Premier League table
+def pl_table(H):
+    D = load("3-pl-table-mw14"); sq = H == W
+    plate = Image.open(PH + "bg_stadium_b.png")
+    im = backdrop(plate, W, H, blur=4, bright=0.7, tint=(150, 10, 20), fy=0.3)
+    # Cunha, Man United: shoulders up and to the waist, big
+    cut = Image.open(REC + "v31/photos/cut_cunha_strike.png").convert("RGBA")
+    if not sq:
+        place(im, cut, 1500, 600, 40, crop=(0, 0, 1131, 1354), fade_from=520, fade_to=700)
+    else:
+        place(im, cut, 1250, 640, 30, crop=(0, 0, 1131, 1354), fade_from=380, fade_to=540)
+    d = ImageDraw.Draw(im)
+    show = [r for r in D["rows"] if r["pos"] <= 3 or r["pos"] >= 17]
+    rh = 64 if not sq else 50; head_h = 56 if not sq else 46
+    y0 = H - 60 - (head_h + rh * len(show) + (30 if not sq else 22) + 20) - (70 if not sq else 60)
+    y1 = H - (130 if not sq else 104)
+    glass(im, (40, y0, W - 40, y1)); d = ImageDraw.Draw(im)
+    cols = {"#": 104, "Team": 156, "P": 770, "GD": 880, "PTS": 990}
+    fh = F(22, "SemiBold"); yy = y0 + head_h // 2 + 8
+    for k, x in cols.items(): d.text((x, yy), k, font=fh, fill=GREY, anchor="mm" if k != "Team" else "lm")
+    y = y0 + head_h + 8; fr = F(30 if not sq else 26, "SemiBold"); fb = F(30 if not sq else 26, "Black")
+    for i, r in enumerate(show):
+        if i and r["pos"] - show[i - 1]["pos"] > 1:
+            d.text((W // 2, y + (12 if not sq else 8)), "• • •", font=F(22, "Bold"), fill=(110, 115, 125), anchor="mm"); y += (30 if not sq else 22)
+        cy = y + rh // 2; hot = r.get("hot")
+        if hot:
+            o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
+            od.rounded_rectangle([60, y + 3, W - 60, y + rh - 3], rh // 2, fill=(218, 41, 28, 70), outline=LIME + (255,), width=4)
+            im.alpha_composite(o); d = ImageDraw.Draw(im)
+        bar = (61, 195, 255) if r["pos"] <= 4 else ((235, 60, 60) if r["pos"] >= 18 else None)
+        if bar: d.rounded_rectangle([62 if not hot else 70, cy - rh * 0.28, 68 if not hot else 76, cy + rh * 0.28], 3, fill=bar)
+        c = WHITE
+        d.text((cols["#"], cy), str(r["pos"]), font=fr, fill=c, anchor="mm")
+        d.text((cols["Team"], cy), r["club"], font=fb if hot else fr, fill=c, anchor="lm")
+        d.text((cols["P"], cy), str(r["p"]), font=fr, fill=(200, 205, 212), anchor="mm")
+        d.text((cols["GD"], cy), r["gd"], font=fr, fill=(200, 205, 212), anchor="mm")
+        d.text((cols["PTS"], cy), str(r["pts"]), font=fb, fill=c, anchor="mm")
+        y += rh
+    # FotMob-style caption under the card
+    cap = f"{D['title']} - {D['label']}"
+    fy = H - (66 if not sq else 54)
+    f = F(38 if not sq else 34, "Black"); tw = d.textlength(D["title"] + " - ", font=f)
+    tot = tw + d.textlength(D["label"], font=f); x = (W - tot) / 2
+    shadow_text(im, (x, fy), D["title"] + " - ", f, WHITE, anchor="lm", blur=6)
+    shadow_text(im, (x + tw, fy), D["label"], f, LIME, anchor="lm", blur=6)
+    d = ImageDraw.Draw(im)
+    brand(im)
+    return im
+
+
+# ------------------------------------------------------------------ 3 last time Barça played City
+def last_time(H):
+    D = load("2-barca-city-last-time"); sq = H == W
+    im = backdrop(Image.open(PH + "bg_stadium_a.png"), W, H, blur=3, bright=0.75, fy=0.25)
+    if not sq:
+        place(im, "cut_gundogan.png", 1060, 790, 90, fade_from=560, fade_to=700)
+        place(im, "cut_messi.png", 1180, 320, 70, fade_from=560, fade_to=720)
+    else:
+        place(im, "cut_gundogan.png", 800, 800, 60, fade_from=400, fade_to=500)
+        place(im, "cut_messi.png", 880, 300, 40, fade_from=400, fade_to=520)
+    d = ImageDraw.Draw(im)
+    ch = 262 if not sq else 220; gap = 22 if not sq else 14
+    y = 640 if not sq else 452
+    for m in D["matches"]:
+        glass(im, (40, y, W - 40, y + ch)); d = ImageDraw.Draw(im)
+        hs, as_ = m["score"].split("-")
+        d.text((W // 2, y + (30 if not sq else 24)), m["when"], font=F(23, "SemiBold"), fill=GREY, anchor="mm")
+        sc = A(118 if not sq else 96); cy = y + (112 if not sq else 92)
+        win_home = int(hs) > int(as_)
+        txt = f"{hs} - {as_}"
+        d.text((W // 2, cy), txt, font=sc, fill=WHITE, anchor="mm")
+        d.text((W // 2, cy + (70 if not sq else 58)), "Full time", font=F(20, "Medium"), fill=GREY, anchor="mm")
+        for side, x in (("home", 220), ("away", W - 220)):
+            cl = D["clubs"][m[side]]; won = (side == "home") == win_home
+            r = 30 if not sq else 26; cc = tuple(cl["a"])
+            d.ellipse([x - r, cy - r - 14, x + r, cy + r - 14], fill=cc)
+            if cl.get("stripes"):
+                d.pieslice([x - r, cy - r - 14, x + r, cy + r - 14], 90, 270, fill=tuple(cl["b"]))
+            d.text((x, cy + r + 8), cl["name"], font=F(28 if not sq else 24, "Black" if won else "Bold"), fill=WHITE if won else (205, 210, 216), anchor="mt")
+        # scorers: the starred one in green (the story), the rest grey
+        # scorers under the side that scored (FotMob): a side with 0 goals has none, so the last name is the away scorer
+        yy = y + ch - (40 if not sq else 34); sc_ = m["scorers"]
+        home_s, away_s = (sc_, []) if int(as_) == 0 else (sc_[:-1], sc_[-1:])
+        if int(hs) == 0: home_s, away_s = [], sc_
+        fsz = 27 if not sq else 23
+        for side_list, x, anc in ((home_s, 76, "lm"), (away_s, W - 76, "rm")):
+            if not side_list: continue
+            parts = [(s.lstrip("*"), s.startswith("*")) for s in side_list]
+            txt = ", ".join(p for p, _ in parts); hot = any(h for _, h in parts)
+            d.text((x, yy), txt, font=F(fsz, "Black" if hot else "SemiBold"), fill=LIME if hot else (215, 220, 226), anchor=anc)
+
+        y += ch + gap
+    fy = H - (66 if not sq else 50)
+    f = F(40 if not sq else 34, "Black")
+    t1 = D["title"] + " "; t2 = D["label"]; tw = d.textlength(t1, font=f); x = (W - tw - d.textlength(t2, font=f)) / 2
+    shadow_text(im, (x, fy - (16 if not sq else 12)), t1, f, WHITE, anchor="lm", blur=6)
+    shadow_text(im, (x + tw, fy - (16 if not sq else 12)), t2, f, LIME, anchor="lm", blur=6)
+    d = ImageDraw.Draw(im); d.text((W // 2, fy + (30 if not sq else 24)), D["note"], font=F(22, "SemiBold"), fill=GREY, anchor="mm")
+    brand(im)
+    return im
+
+
+# ------------------------------------------------------------------ 4 + 5 Combined XI
+def combined(H, name, heroes):
+    D = load(name); sq = H == W
+    im = backdrop(Image.open(PH + "bg_stadium_a.png"), W, H, blur=3, bright=0.72, fy=0.2)
+    for spec in heroes(sq): place(im, **spec)
+    # perspective pitch card (FotMob): narrower at the top
+    t = 470 if not sq else 352; b = H - 26
+    tw, bw = (330, 520) if not sq else (300, 520)
+    shape = [(W // 2 - tw, t), (W // 2 + tw, t), (W // 2 + bw, b), (W // 2 - bw, b)]
+    glass(im, (0, 0, 0, 0), shape=shape, alpha=228)
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o); L = (255, 255, 255, 26)
+    def lerp(y): k = (y - t) / (b - t); return tw + (bw - tw) * k
+    for yy in (t + (b - t) * 0.5,):
+        od.line([(W // 2 - lerp(yy), yy), (W // 2 + lerp(yy), yy)], fill=L, width=2)
+    pb = b - (150 if not sq else 120); pw = lerp(pb) * 0.55
+    od.line([(W // 2 - pw, b), (W // 2 - pw * 0.92, pb), (W // 2 + pw * 0.92, pb), (W // 2 + pw, b)], fill=L, width=2)
+    yy = t + (b - t) * 0.5; od.ellipse([W // 2 - 90, yy - 36, W // 2 + 90, yy + 36], outline=L, width=2)
+    im.alpha_composite(o); d = ImageDraw.Draw(im)
+    rows = D["rows"]; n = len(rows)
+    hs = 118 if not sq else 92; fs = 26 if not sq else 22
+    ys = [t + (70 if not sq else 56) + i * ((b - t - (200 if not sq else 160)) / (n - 1)) for i in range(n)]
+    ys[-1] -= 6
+    for row, y in zip(rows, ys):
+        k = len(row); half = lerp(y + hs / 2) - (70 if k == 4 else 110)
+        xs = [W // 2] if k == 1 else [W // 2 - half + 2 * half * j / (k - 1) for j in range(k)]
+        for (nm, club), x in zip(row, xs):
+            hd = head(nm, club, D, hs); im.alpha_composite(hd, (int(x - hd.width / 2), int(y - hd.height / 2)))
+            d = ImageDraw.Draw(im)
+            d.text((x, y + hs / 2 + 18), nm, font=F(fs, "Bold"), fill=WHITE, anchor="mm")
+    # label box bottom-left (FotMob "Combined / Lineup")
+    lx, ly = 34, H - (118 if not sq else 104)
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
+    f1 = F(30 if not sq else 26, "Black"); f2 = F(22 if not sq else 19, "SemiBold")
+    w1 = max(d.textlength(D["title"], font=f1), d.textlength(D["label"].capitalize().replace("xi", "XI"), font=f2)) + 44
+    od.rounded_rectangle([lx, ly, lx + w1, ly + (84 if not sq else 74)], 14, fill=(12, 13, 16, 235), outline=(255, 255, 255, 40), width=2)
+    im.alpha_composite(o); d = ImageDraw.Draw(im)
+    d.text((lx + 22, ly + (28 if not sq else 24)), D["title"], font=f1, fill=WHITE, anchor="lm")
+    d.text((lx + 22, ly + (62 if not sq else 54)), D["label"].capitalize().replace("xi", "XI"), font=f2, fill=LIME, anchor="lm")
+    # club key + the "Out" note, bottom right, small
+    note = D["note"]; fn = F(23 if not sq else 20, "SemiBold")
+    maxw = W - (lx + w1) - 60
+    words = note.split(" "); lines = [""]
+    for wd in words:
+        tt = (lines[-1] + " " + wd).strip()
+        if d.textlength(tt, font=fn) > maxw: lines.append(wd)
+        else: lines[-1] = tt
+    for i, ln in enumerate(reversed(lines)):
+        d.text((W - 40, H - 46 - i * 30), ln, font=fn, fill=(200, 205, 212), anchor="rm")
+    brand(im)
+    return im
+
+
+def heroes_barca_city(sq):
+    if not sq:
+        return [dict(cut="cut_haaland_scream.png", height=620, cx=800, top=130, fade_from=440, fade_to=560),
+                dict(cut="cut_raphinha.png", height=640, cx=270, top=90, fade_from=440, fade_to=560)]
+    return [dict(cut="cut_haaland_scream.png", height=520, cx=810, top=90, fade_from=320, fade_to=420),
+            dict(cut="cut_raphinha.png", height=540, cx=250, top=50, fade_from=320, fade_to=420)]
+
+
+def heroes_ars_rma(sq):
+    if not sq:
+        return [dict(cut="cut_odegaard.png", height=640, cx=250, top=110, fade_from=440, fade_to=560),
+                dict(cut="cut_bellingham.png", height=560, cx=790, top=110, fade_from=440, fade_to=560, crop=(1640, 0, 3209, 1805))]
+    return [dict(cut="cut_odegaard.png", height=540, cx=240, top=60, fade_from=320, fade_to=420),
+            dict(cut="cut_bellingham.png", height=470, cx=800, top=60, fade_from=320, fade_to=420, crop=(1640, 0, 3209, 1805))]
+
+
+POSTS = {
+    1: ("golden-boot", golden_boot),
+    2: ("pl-table-mw14", pl_table),
+    3: ("barca-city-last-time", last_time),
+    4: ("barca-city-combined-xi", lambda H: combined(H, "1-barca-city-combined-xi", heroes_barca_city)),
+    5: ("arsenal-madrid-combined-xi", lambda H: combined(H, "5-arsenal-madrid-combined-xi", heroes_ars_rma)),
+}
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    which = [int(a) for a in sys.argv[1:]] or sorted(POSTS)
+    for n in which:
+        nm, fn = POSTS[n]
+        for H, tag in ((1350, "4x5"), (1080, "1x1")):
+            p = f"{OUT}{n}-{nm}-{tag}.png"; fn(H).convert("RGB").save(p, optimize=True); print(p)
