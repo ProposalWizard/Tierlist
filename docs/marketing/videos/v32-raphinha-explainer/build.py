@@ -376,6 +376,7 @@ def arrow(d, a, b, col=WHITE, w=12, head=34):
     d.polygon([b, p1, p2], fill=col, outline=DARK)
 def dotted(d, a, b, col=YEL, w=8, dash=18, gap=12):
     L = math.hypot(b[0] - a[0], b[1] - a[1]); n = int(L / (dash + gap)) + 1
+    if L < 1: return
     for i in range(n):
         s0 = i * (dash + gap) / L; s1 = min(1, (i * (dash + gap) + dash) / L)
         if s0 >= 1: break
@@ -555,7 +556,7 @@ def caption7(im, T):
     spoken = tt <= DUR[k] + 0.05
     blk = next(b for b in blocks if idx in [i for ln in b for i in ln])
     if k == LINES[0] and tt < 0.22: return          # the hook: the line lands just after Cunha drops in
-    if k == "reveal" and tt > _tp(): return          # the punch-in plays clean
+    if k == "reveal" and tt > DUR[k] + 0.15: return   # the celebrations and the punch-in play clean
     if k == "reveal" and tt < REV + REV_TR / 2: return   # the reveal: the KYLIAN MBAPPÉ stamp is the caption (until its transition is done)
     if card_at(T): return                             # a REASON card is up
     d = ImageDraw.Draw(im); dark = VARIANT == "B"; y0 = min(CAPY.get(k, CAP_Y), CAP_MAX + 4 - 100 * len(blk))
@@ -637,7 +638,8 @@ def real_pair(im, drop=1.0, slide=0.0, mb="none", fill=0.0, q=True, lift=0.0, mb
         m = m.filter(ImageFilter.GaussianBlur(18)); Rm = R.copy(); Rm.putalpha(Image.fromarray(np.minimum(np.array(R.getchannel("A")), np.array(m))))
         im.alpha_composite(Rm, (int(mx), int(my)))
     if q:
-        qx, qy, qL = fit_q(S); im.alpha_composite(qL, (int(mx + qx), int(my + qy))); reg("label:?", (mx + qx, my + qy, mx + qx + qL.width, my + qy + qL.height))
+        qx, qy, qL = fit_q(S); im.alpha_composite(qL, (int(mx + qx), int(my + qy)))
+        reg("label:?" if slide >= 1 else "fx:q", (mx + qx, my + qy, mx + qx + qL.width, my + qy + qL.height))   # while it slides in, it moves with the body
 
 DROP0 = 0.35                 # how far in Cunha is on frame 0 (the loop tail ends on exactly this)
 def S_hook(u):
@@ -788,7 +790,7 @@ def S_r1c(u):
     cam = Cam([-23.0, 2.7, 9.0], [-8.0, 0.6, 0.6], fov=56, cy=930)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (Dd, KITS["opp"], "def"), (R, KITS["raph"], "raph"), (Yj, KITS["yamal"], "yamal")], [(b, tr)])
     if at < TC + 0.1:
-        p = cam.p(Yj["head"]); label(im, "FREE", p[0], p[1] - 90, size=46, bg=YEL, fg=INK, name="free")
+        p = cam.p([Yj["pelvis"][0], 0, Yj["pelvis"][2]]); label(im, "FREE", p[0], p[1] + 60, size=46, bg=YEL, fg=INK, name="free")
     t_in = (TC + 0.62 - 0.35)
     if u >= t_in: stamp(im, "GOAL", (u - t_in) * 1.2, W / 2 + 150, 640, size=78, bg=GREEN, rot=-4, name="goal")
     illus(im, y=740); return im
@@ -815,7 +817,7 @@ def S_r2a(u):
         b = ball_at("raph", at, P_X0, P_Z0, P_TGT, 1.4)
         tr = [ball_at("raph", at - i * 0.025, P_X0, P_Z0, P_TGT, 1.4) for i in range(10, -1, -1)] if TC < at < TC + 0.75 else None
     K = keeper_at(at, P_TGT[2], TC + 0.3)
-    cam = Cam([-24.0, 3.0, 3.6], [-9.5, 0.5, -0.3], fov=54, cy=940)
+    cam = Cam([-25.5, 3.0, 3.6], [-9.5, 0.5, -0.3], fov=54, cy=880)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (Dd, KITS["opp"], "def"), (R, KITS["raph"], "raph")], [(b, tr)]); d = ImageDraw.Draw(im)
     if 0.05 < at < WIN + 0.1:              # the press: a ring on the man with the ball, an arrow from Raphinha
         pd = cam.p([P_D[0], 0, P_D[1]]); d.ellipse([pd[0] - 90, pd[1] - 26, pd[0] + 90, pd[1] + 26], outline=YEL, width=7)
@@ -854,17 +856,17 @@ def S_r2b(u):
 def S_ex(u):
     u = max(0.0, u); t_then = wtime("ex", "then") - 0.1
     if u < t_then:
-        q = eout(u / max(0.2, t_then)); A0, B0 = (-27.0, -12.0), (-19.6, -3.6)
+        q = eout(u / max(0.2, t_then)); A0, B0 = (-25.0, -10.0), (-19.6, -3.6)
         x, z = A0[0] + (B0[0] - A0[0]) * q, A0[1] + (B0[1] - A0[1]) * q
         R = man_at(x, z, yaw_of(B0[0] - A0[0], B0[1] - A0[1]), u, 1.0 - 0.5 * sstep(0.85, 1, q))
         Db = man_at(-18.2, -2.4, 200, u, 0.15 + 0.5 * sstep(0.7, 1, q))
         Db2 = man_at(-14.5, 4.0, 190, u, 0.2)
         ball = (np.array([-18.75, 0.11, -2.55]) if q < 0.92 else np.array([x + 0.5, 0.11, z + 0.3]), None)
-        cam = Cam([-35.0, 9.0, -9.0], [-17.0, 0.0, -2.0], fov=48, cy=930)
+        cam = Cam([-34.0, 5.5, -5.5], [-18.0, 0.0, -4.5], fov=54, cy=930)
         im = scene3d(cam, [(Db2, KITS["bayern"], "def2"), (Db, KITS["bayern"], "def"), (R, KITS["raph"], "raph")], [ball]); d = ImageDraw.Draw(im)
         ground_line(d, cam, [(A0[0] + (B0[0] - A0[0]) * q * i / 10, A0[1] + (B0[1] - A0[1]) * q * i / 10) for i in range(11)])
         tag(im, cam, R, "Raphinha", name="traph")
-        if q > 0.5: label(im, "PRESS FROM THE LEFT", W / 2, 760, size=44, bg=YEL, fg=INK, name="pressleft")
+        if q > 0.5: label(im, "PRESS FROM THE LEFT", W / 2, 1150, size=44, bg=YEL, fg=INK, name="pressleft")
     else:
         v = u - t_then; cam = Cam([-13.5, 2.0, 0.0], [0.0, 1.0, 0.0], fov=44, cy=1010)
         shots = [((-11.5, -4.0), (GX + 0.3, 0.5, 2.8)), ((-10.0, 3.0), (GX + 0.3, 1.9, -2.9)), ((-12.5, 0.5), (GX + 0.3, 0.4, -2.6))]
@@ -919,11 +921,11 @@ def _rev3d(u):
     v = u - DUR["reveal"]                                                    # >0: the voice is done, the celebrations
     jr = 0.0; pr = STAND; pm = STAND
     if v > 0:
-        pr = mix7(STAND, R_UP, ease(v / 0.3)); jr = 0.28 * abs(math.sin(max(0, v - 0.2) * 5.5)) * sstep(0.2, 0.35, v)
+        pr = mix7(STAND, R_UP, ease(v / 0.3)); jr = 0.18 * abs(math.sin(max(0, v - 0.2) * 5.5)) * sstep(0.2, 0.35, v)
         pm = mix7(STAND, M_FOLD, ease(v / 0.4)); pm["pitch"] = -6 * ease(v / 0.5)
     pr = dict(pr); pr["air"] = jr
     Rj = skeleton7(pr, (RX, -RZ), yaw=180); Mj = skeleton7(pm, (RX, RZ), yaw=180 + 25 * ease(max(0, v) / 0.5))
-    e, l, fv, cy = np.array([RX - 6.2, 1.05, 0.0]), np.array([RX, 0.92, 0.0]), 46.0, 1000.0
+    e, l, fv, cy = np.array([RX - 7.0, 1.05, 0.0]), np.array([RX, 0.92, 0.0]), 46.0, 1000.0
     q = eout((u - _tp()) / 0.16) if u > _tp() else 0.0
     if q > 0:                                                                # PUNCH-IN on Mbappé's face (sound cue), then a slow creep
         Hh = Mj["head"]; creep = 0.25 * min(1, (u - _tp()) / 1.5)
