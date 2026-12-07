@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../v31-cunha-slip")); os.environ.setdefault("V31", "A")
 import build7 as B
 W, H = 1280, 720
+OUTLINE = int(os.environ.get("OUTLINE", "9"))   # white edge round the cut-out (Harry 7 Dec: 9 too thick for the Cunha slip)
 def thumb(out, big, box, hero, mystery=None, bg="dark"):
     c = (10, 12, 16) if bg == "dark" else (52, 208, 88)
     im = Image.new("RGBA", (W, H), c + (255,)); d = ImageDraw.Draw(im)
@@ -20,7 +21,7 @@ def thumb(out, big, box, hero, mystery=None, bg="dark"):
         S = B.outline2(B.silhouette(M), 6); qx, qy, q = B.fit_q(S, margin=10, top=200); S.alpha_composite(q, (int(qx), int(qy)))
         im.alpha_composite(S, (W - S.width - 10, H - S.height - 20))
     Hc = Image.open(hero).convert("RGBA"); s = (600 if mystery else 690) / Hc.height; Hc = Hc.resize((int(Hc.width * s), int(Hc.height * s)), Image.LANCZOS)
-    Hc = B.outline2(Hc, 9); a = np.array(Hc); n = 70; a[-n:, :, 3] = (a[-n:, :, 3] * np.linspace(1, 0, n)[:, None]).astype(np.uint8)
+    Hc = B.outline2(Hc, OUTLINE); a = np.array(Hc); n = 70; a[-n:, :, 3] = (a[-n:, :, 3] * np.linspace(1, 0, n)[:, None]).astype(np.uint8)
     Hc = Image.fromarray(a); im.alpha_composite(Hc, (W - Hc.width - (250 if mystery else 40), H - Hc.height + 10))
     d = ImageDraw.Draw(im)
     # big words, up to 3 lines, left half

@@ -1,0 +1,95 @@
+{
+ "template": "combined_xi",
+ "post": "Tue 8 Dec 10:00",
+ "caption": "Barça × City: our Combined XI 👀🔥 Who's missing? ⚽️🤔",
+ "title": "BARÇA × CITY",
+ "label": "COMBINED XI",
+ "clubs": {
+  "BAR": {
+   "name": "BARÇA",
+   "a": [
+    165,
+    0,
+    68
+   ],
+   "b": [
+    0,
+    77,
+    152
+   ],
+   "stripes": true
+  },
+  "MCI": {
+   "name": "MAN CITY",
+   "a": [
+    108,
+    171,
+    221
+   ],
+   "b": [
+    108,
+    171,
+    221
+   ]
+  }
+ },
+ "rows": [
+  [
+   [
+    "Raphinha",
+    "BAR"
+   ],
+   [
+    "Haaland",
+    "MCI"
+   ],
+   [
+    "Semenyo",
+    "MCI"
+   ]
+  ],
+  [
+   [
+    "Gavi",
+    "BAR"
+   ],
+   [
+    "Rodri",
+    "BAR"
+   ],
+   [
+    "E. Fernández",
+    "MCI"
+   ]
+  ],
+  [
+   [
+    "Gvardiol",
+    "MCI"
+   ],
+   [
+    "Cubarsí",
+    "BAR"
+   ],
+   [
+    "Rúben Dias",
+    "MCI"
+   ],
+   [
+    "Koundé",
+    "BAR"
+   ]
+  ],
+  [
+   [
+    "Donnarumma",
+    "MCI"
+   ]
+  ]
+ ],
+ "note": "Out for Barça: Lamine Yamal, Pedri, Frenkie de Jong",
+ "sources": [
+  "https://www.espn.co.uk/football/story/_/id/50702888/pedri-miss-barcelona-man-city-champions-league-game",
+  "https://sports.yahoo.com/soccer/articles/predicted-xi-barcelona-vs-manchester-120000549.html"
+ ]
+}
