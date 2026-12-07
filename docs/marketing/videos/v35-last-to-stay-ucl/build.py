@@ -36,12 +36,11 @@ BR = 48            # 96 px badges, near the reference's ~100; the bigger ring ke
 BRP = 30           # out clubs in the pile
 FLOOR = 1904; GRAV = float(os.environ.get("GRAV", 800)); OMEGA = 0.8
 VMIN, VMAX = float(os.environ.get("VMIN", 300)), float(os.environ.get("VMAX", 1050))   # the reference moves at ~500 px/s (measured), ours was ~640
+EXIT_V = 320.0   # a badge leaving through the gap goes at least this fast outward, so none sits in the opening
+
 def gap_deg(left, wait):
-    # a fixed rule set before the run: the gap starts ~26 deg (as the reference opens) and widens to ~58 as clubs go,
-    # and opens a little more the longer nobody goes out, so no stretch stalls. Who wins is the physics.
-    lo, hi, gr, q = (float(os.environ.get(k, v)) for k, v in (("GAP_LO", 22), ("GAP_HI", 54), ("GAP_GROW", 2.0), ("GAP_Q", 0.8)))
-    base = lo + (hi - lo) * (1 - (max(2, left) - 2) / (N - 2))
-    return min(85.0, base + gr * wait + q * wait * wait)
+    # Harry 7 Dec: "let's not do the hole getting bigger thing" -> one fixed gap, set before any run. Who wins is the physics.
+    return float(os.environ.get("GAP", 32))
 
 def simulate(seed, max_t=120.0):
     rng = random.Random(seed); pos = []
@@ -52,7 +51,7 @@ def simulate(seed, max_t=120.0):
     P = np.array(pos, float); V = np.array([[rng.uniform(-380, 380), rng.uniform(-450, 180)] for _ in range(N)])
     st = np.zeros(N, int); rad = np.full(N, float(BR)); dt = 1.0 / SIM; t = 0.0
     ang0 = rng.uniform(0, 2 * math.pi); frames, events, order = [], [], []; last_out = 0.0; t_end = None; step = 0
-    rin = R - LINE / 2 - BR
+    rin = R - LINE / 2 - BR; clear = np.ones(N, bool)
     while t < max_t:
         left = int((st == 0).sum()); gw = math.radians(gap_deg(left, t - last_out if t_end is None else 0))
         gap_ang = ang0 + OMEGA * t
@@ -66,9 +65,21 @@ def simulate(seed, max_t=120.0):
         for i in np.where((st == 0) & (dist > rin))[0] if t_end is None else []:
             nx, ny = dx[i] / dist[i], dy[i] / dist[i]; a = math.atan2(dy[i], dx[i])
             da = (a - gap_ang + math.pi) % (2 * math.pi) - math.pi
-            if abs(da) < gw / 2 - math.asin(BR / R):
-                if dist[i] > R + BR:                                           # through the gap: out
-                    st[i] = 2; order.append(i); last_out = t; events.append((t, "out", i, 1.0))
+            if abs(da) < gw / 2:
+                # in the opening: no ring here, only the two round ends of the line. Harry 7 Dec: badges were "hovering over
+                # the exit" (the old rule needed the whole badge inside a narrower window, so one half over the gap bounced).
+                for sgn in (-1, 1):
+                    ca = gap_ang + sgn * gw / 2; cx, cy = CX + R * math.cos(ca), CY + R * math.sin(ca)
+                    ex, ey = P[i, 0] - cx, P[i, 1] - cy; ed = math.hypot(ex, ey) + 1e-9; lim0 = BR + LINE / 2
+                    if ed < lim0:
+                        ex, ey = ex / ed, ey / ed; P[i] = (cx + ex * lim0, cy + ey * lim0)
+                        vn = V[i, 0] * ex + V[i, 1] * ey
+                        if vn < 0: V[i, 0] -= 2.0 * vn * ex; V[i, 1] -= 2.0 * vn * ey; events.append((t, "hoop", i, min(1.0, -vn / 1400)))
+                ox, oy = (P[i, 0] - CX) / dist[i], (P[i, 1] - CY) / dist[i]
+                if V[i, 0] * ox + V[i, 1] * oy > 0:                               # in the opening and heading out: it is out, and it goes
+                    vr = V[i, 0] * ox + V[i, 1] * oy
+                    if vr < EXIT_V: V[i] += ((EXIT_V - vr) * ox, (EXIT_V - vr) * oy)
+                    st[i] = 2; order.append(i); last_out = t; events.append((t, "out", i, 1.0)); clear[i] = False
                     if left - 1 == 1: t_end = t; max_t = t + 9.0
             else:
                 vn = V[i, 0] * nx + V[i, 1] * ny
@@ -83,6 +94,12 @@ def simulate(seed, max_t=120.0):
         o = np.where(st == 2)[0]
         for i in o:
             ro = R + LINE / 2 + rad[i]
+            if not clear[i]:                                                      # still passing through the gap: let it go
+                if dist[i] >= ro: clear[i] = True
+                else:
+                    vr = (V[i, 0] * dx[i] + V[i, 1] * dy[i]) / dist[i]
+                    if vr < EXIT_V: V[i] += (dx[i] / dist[i] * (EXIT_V - vr), dy[i] / dist[i] * (EXIT_V - vr))
+                continue
             if dist[i] < ro:
                 nx, ny = dx[i] / dist[i], dy[i] / dist[i]; vn = V[i, 0] * nx + V[i, 1] * ny
                 if vn < 0: V[i, 0] -= 1.4 * vn * nx; V[i, 1] -= 1.4 * vn * ny
@@ -250,7 +267,7 @@ CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"     # the recorded distant 
 MUSIC = REPO + "/.recordings/v26/music/gta4slowed.mp3"   # GTA IV (Slowed), as v26 (Harry: "we've used it quite a few times and the videos do well"), never in the repo
 MUSIC_IN, MUSIC_GAIN = 4.5, float(os.environ.get("MUSIC_GAIN", "0.42"))
 def mix(events, order_t, total):
-    if os.environ.get("MIX") == "ref": return mix_ref(order_t, total)
+    if os.environ.get("MIX", "ref") == "ref": return mix_ref(order_t, total)
     """v26's final sound design (Harry 7 Dec): bounce pings per club, clacks, a real distant cannon on every exit (the crowd
     and the music dip under it), a kick-off whistle, a crowd bed that swells as clubs go, a heartbeat once 3 are left, a
     roar and one bass-drum hit for the winner, GTA IV (Slowed) leading underneath."""
@@ -295,7 +312,8 @@ def mix(events, order_t, total):
 
 def mix_ref(order_t, total):
     """Mix B (Harry 7 Dec: the reference's sound is 'more satisfying'). Like the reference: the music leads all the way,
-    no cannon, no pings, no crowd; one soft pop per exit, the music dips a touch before the last two exits, a cheer for the winner."""
+    no cannon, no pings, no crowd; one soft pop per exit, the music dips a touch before the last two exits, a cheer for the winner.
+    Harry 7 Dec: "remove the gta audio" -> the music is our own ElevenLabs 94 bpm beat (.recordings/v35/sfx/music.mp3)."""
     sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
     S = {k: load(WK + "/sfx/" + k + ".mp3") for k in ("pop", "cheer", "confetti")}
     S["drum"] = load(V25SFX + "drum.mp3")
@@ -309,7 +327,7 @@ def mix_ref(order_t, total):
     for t0 in order_t[-2:]: add(S["drum"], t0, 0.6)
     add(S["cheer"], T_END + 0.1, 0.55); add(S["confetti"], T_END + 0.6, 0.4)
     tv = np.arange(len(out)) / sr
-    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(MUSIC_IN), "-i", MUSIC, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", WK + "/sfx/music.mp3", "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     m = np.frombuffer(raw, np.float32).copy()[: len(out)]; m = np.pad(m, (0, len(out) - len(m))); m /= np.sqrt((m[m != 0] ** 2).mean()) + 1e-9
     mg = np.full(len(out), 0.62, np.float32) * np.minimum(1, tv / 0.4)
     for t0 in order_t[-2:]:

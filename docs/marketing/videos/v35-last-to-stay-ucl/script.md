@@ -44,3 +44,9 @@ Rebuild: `python3 build.py --seed 2` (38.0 s). `--scan A B` prints length and wi
 - **Bigger and slower:** badges 96 px (were 76), ring radius 470 (was 404), gravity 800, top speed capped. Measured speed (optical flow, middle of the run): median **412 px/s**, against the reference's 494 and our last cut's 644.
 - **Fair:** the gap rule was set first (22-54°), range kept at 30-38 s elimination; **seed 1** was the first in range (31.4 s). Big six cast as before: 1 Liverpool, 2 Arsenal, 3 Man United, 4 Real Madrid, 5 Bayern, 6 Barcelona. 36.6 s long.
 - **Two sound mixes** (Harry's two asks clash, so both are made): **A** = v26's sound (`knowitball-v35-last-to-stay-ucl.mp4`, -13.8 LUFS). **B** = like the reference: the music leads, one soft pop per exit, a drum on the last two exits, a cheer for the winner; no cannon, pings or crowd (`MIX=ref OUTSFX=-B`, `-B.mp4`, -13.4 LUFS).
+
+## Update 7 Dec 2026 (Harry: "let's not do the hole getting bigger thing, I like sound B, remove the GTA audio, make sure badges aren't hovering over the exit")
+- **One fixed gap, 32°**, all the way. It no longer widens.
+- **Clean exits:** the old rule bounced a badge whose edge hung over the opening, so badges looked stuck in the exit. Now only the two round ends of the line block a badge. A badge in the opening that is heading out is out at once and leaves at 320 px/s or faster. Measured: no badge sits over the gap for more than 0.2 s (6 frames).
+- **Sound B is now the default.** GTA IV is gone. The music is our own ElevenLabs 94 bpm beat (`.recordings/v35/sfx/music.mp3`). -13.1 LUFS.
+- **Fair:** range kept at 30-38 s. With the 32° gap, **seed 7** was the first in range (35.4 s). Big six cast: 1 Bayern, 2 Real Madrid, 3 Man United, 4 Arsenal, 5 Barcelona, 6 Liverpool. 40.6 s long.
