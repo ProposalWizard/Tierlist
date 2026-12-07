@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../v31-cunha-slip")); os.environ.setdefault("V31", "A")
 import build7 as B
 W, H = 1280, 720
-OUTLINE = int(os.environ.get("OUTLINE", "9"))   # white edge round the cut-out (Harry 7 Dec: 9 too thick for the Cunha slip)
+OUTLINE = int(os.environ.get("OUTLINE", "3"))   # white edge round the cut-out (Harry 7 Dec: 9 too thick for the Cunha slip)
 def thumb(out, big, box, hero, mystery=None, bg="dark"):
     c = (10, 12, 16) if bg == "dark" else (52, 208, 88)
     im = Image.new("RGBA", (W, H), c + (255,)); d = ImageDraw.Draw(im)
