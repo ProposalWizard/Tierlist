@@ -427,7 +427,8 @@ def fit_q(sil, margin=14, top=300):
 def _myst():
     S = outline(pad(silhouette(sized(RMc, 96))), 5); qx, qy, g = fit_q(S, margin=3, top=70)
     S = S.copy(); S.alpha_composite(g, (int(qx), int(qy))); return S
-ICONS = {"slip": outline(pad(sized(RC_HEAD, 96)), 5), "r1": outline(pad(man_icon("raph", 0.3, 110, 0))), "r2": r2_icon(),
+_RH = outline(pad(sized(RC_HEAD, 96)), 5)              # every Raphinha chapter rides on the real Raphinha cut-out (skill section 3)
+ICONS = {"slip": _RH, "r1": _RH, "r2": _RH,
          "mystery": _myst(), "mbappe": outline(pad(sized(RMc, 96)), 5)}
 LOGO_NAME = "KNOWITBALL"
 CHAP_K = [LINES[0], "r1a", "r2a", "turn"]
@@ -694,7 +695,7 @@ def S_nets(u):
     if SMALL_BALL is None: SMALL_BALL = real_ball(20)
     B = SMALL_BALL; bw = B.width - 4
     t10 = wtime("setup", "10") - 0.1; t34 = wtime("setup", "34") - 0.15
-    nets = [("2022/23", 10, t10, 0.06), ("2023/24", 10, t10 + 0.12, 0.06), ("2024/25", 34, t34, 0.028)]
+    nets = [("2022/23", 10, t10, 0.05), ("2023/24", 10, t10 + 0.1, 0.05), ("2024/25", 34, t34 - 0.25, 0.015)]
     label(im, "Raphinha · goals per season", W / 2, 600, size=40, bg=(30, 36, 50), name="title")
     d = ImageDraw.Draw(im); NW, NH, Y0 = 290, 330, 730
     for j, (title, n, t0, step) in enumerate(nets):
@@ -731,7 +732,7 @@ def tag(im, cam, J, t, size=34, fg=WHITE, dy=40, name=None):
 def head_xy(cam, J): return cam.p(J["head"])[:2]
 
 # ---------------------------------------------------------------- Reason 1 (r1a + r1b): wide, drift inside, the defender has to pick
-R1_A, R1_B = (-23.5, -6.5), (-16.0, -0.8)          # Raphinha: wide left, then into the middle
+R1_A, R1_B = (-21.5, -5.0), (-15.5, -0.6)          # Raphinha: wide left, then into the middle
 R1_Y = (-18.5, 4.6)                                 # Yamal: wide right
 R1_D = (-12.0, -1.4)                                 # the defender
 def r1_state(v):
@@ -878,8 +879,8 @@ def S_ex(u):
             balls.append((pt, trl))
         side = 1 if scored % 2 else -1
         K = skeleton7(mix7(K_SET, K_DIVE_L if side > 0 else K_DIVE_R, sstep(0, 0.25, (v - 0.05) % 0.36)), (GX - 0.6, 0.0), yaw=180)
-        R = man_at(-3.6, -2.7, 20, v, 0.0)
-        im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (R, KITS["raph"], "raph")], balls); d = ImageDraw.Draw(im)
+        R = man_at(-3.6, -2.7, 20, v, 0.0); Db = man_at(-2.8, 2.6, 160, v, 0.0)        # a beaten Bayern defender (red, no crest)
+        im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (Db, KITS["bayern"], "def"), (R, KITS["raph"], "raph")], balls); d = ImageDraw.Draw(im)
         t_4 = wtime("ex", "four") - 0.08 - t_then
         if scored and v < t_4: label(im, f"GOAL {scored}", W / 2, 770, size=56, bg=GREEN, fg=WHITE, name="count")
         t_4 = wtime("ex", "four") - 0.08 - t_then
@@ -1172,15 +1173,5 @@ if __name__ == "__main__":
             n, nb, d_ = per.get(k, [0, 0, {}]); rep.append(f"{k}: {n} frames checked, {nb} with problems")
             for x, ts in d_.items(): rep.append(f"    {x}: {len(ts)} frames, {ts[0]}..{ts[-1]} s")
         open(f"{SCRATCH}/check_{VARIANT}.txt", "w").write("\n".join(rep)); print("\n".join(rep))
-        print(out, round(TOTAL, 2)); sys.exit()
-    print(timing_table())
-        os.makedirs(WK + "/frames", exist_ok=True)
-        for f in os.listdir(WK + "/frames"): os.remove(WK + "/frames/" + f)
-        N = int(round(TOTAL * FPS))
-        with Pool(4) as p: p.map(save, range(N), chunksize=10)
-        out = f"{SCRATCH}/preview_{VARIANT}.mp4"; wav = voice_track()
-        aud = ["-i", wav, "-c:a", "aac", "-b:a", "160k"] if wav else []
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", WK + "/frames/f%05d.png"] + aud + ["-c:v", "libx264", "-preset", "medium",
-                        "-crf", "20", "-pix_fmt", "yuv420p"] + ([] if wav else ["-an"]) + ["-t", f"{TOTAL:.3f}", out], check=True)
         print(out, round(TOTAL, 2)); sys.exit()
     print(timing_table())
