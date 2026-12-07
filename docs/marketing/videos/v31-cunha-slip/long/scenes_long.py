@@ -165,23 +165,35 @@ def s06(u, D, w):
     if u > t_years: stamp(im, "2 seasons", u - t_years, 1260, 230, size=36, bg=GREEN, fg=INK, rot=-3, name="2s")
     source(im, "Source: Opta / Premier League, 1 Jun 2025", x=SAFE[0]); return im
 
+S07_PH = {"Arsenal": ("ars_athletic_s42.jpg", (0.42, 0.5), "TV frame via The Athletic"), "Liverpool": ("liv_afp_getty.jpg", (0.42, 0.45), "AFP / Getty Images"),
+          "Brighton": ("bri_independent_s38.jpg", (0.55, 0.5), "via The Independent"), "Leeds": ("lee_pl.jpg", (0.5, 0.35), "premierleague.com")}
+_S07 = {}
+def _s07_photo(opp, w_, h_):
+    if opp not in _S07:
+        fn, fc, _ = S07_PH[opp]; P = Image.open(STILLS_DIR + fn).convert("RGB"); s_ = max(w_ / P.width, h_ / P.height)
+        P = P.resize((int(P.width * s_ + 0.5), int(P.height * s_ + 0.5)), Image.LANCZOS)
+        x0 = min(max(0, int(P.width * fc[0] - w_ / 2)), P.width - w_); y0 = min(max(0, int(P.height * fc[1] - h_ / 2)), P.height - h_)
+        _S07[opp] = P.crop((x0, y0, x0 + w_, y0 + h_)).convert("RGBA")
+    return _S07[opp]
 def s07(u, D, w):
-    """Man United: four goals from chances worth six in a hundred or less."""
+    """Man United: four goals from chances worth six in a hundred or less (v2: a real photo from each of those matches)."""
     im = dark_bg(); d = ImageDraw.Draw(im)
     label(im, "At Man United: the xG of the chance", W / 2, 200, size=44, name="title")
     games = [("Arsenal", "0.04"), ("Liverpool", "0.04"), ("Brighton", "0.05"), ("Leeds", "0.06")]
-    t0 = w("four") - 0.05
+    t0 = w("four") - 0.05; CW, CH, PH = 380, 470, 230
     for i, (opp, xg) in enumerate(games):
-        k = (u - t0 - i * 0.3) / 0.4; cx = 330 + i * 420
+        k = (u - t0 - i * 0.3) / 0.4; cx = 300 + i * 440
         if k <= 0: continue
         q = min(1, k); sx = abs(math.cos(math.pi * (1 - q) / 2)) if q < 1 else 1.0     # flips in
-        card = Image.new("RGBA", (340, 420), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
-        c.rounded_rectangle([0, 0, 339, 419], radius=24, fill=UTD, outline=WHITE, width=6)
-        f = PX(34); tw = c.textlength("v " + opp, font=f); c.text((170 - tw / 2, 40), "v " + opp, font=f, fill=WHITE)
-        f = PX(104); tw = c.textlength(xg, font=f); c.text((170 - tw / 2, 130), xg, font=f, fill=WHITE)
-        f = PX(30); tw = c.textlength("xG", font=f); c.text((170 - tw / 2, 290), "xG", font=f, fill=(255, 220, 220))
-        c.text((170 - c.textlength("GOAL", font=PX(30)) / 2, 340), "GOAL", font=PX(30), fill=YEL)
-        card = card.resize((max(2, int(340 * sx)), 420)); put(im, card, cx - card.width / 2, 300, f"label:card{i}")
+        card = Image.new("RGBA", (CW, CH), (0, 0, 0, 0)); c = ImageDraw.Draw(card)
+        c.rounded_rectangle([0, 0, CW - 1, CH - 1], radius=24, fill=UTD, outline=WHITE, width=6)
+        P = _s07_photo(opp, CW - 24, PH); card.alpha_composite(P, (12, 12)); c = ImageDraw.Draw(card)
+        c.text((20, PH - 16), "Photo: " + S07_PH[opp][2], font=PX(15), fill=WHITE, stroke_width=2, stroke_fill=DARK)
+        f = PX(34); tw = c.textlength("v " + opp, font=f); c.text((CW / 2 - tw / 2, PH + 22), "v " + opp, font=f, fill=WHITE)
+        f = PX(96); tw = c.textlength(xg, font=f); c.text((CW / 2 - tw / 2 - 30, PH + 70), xg, font=f, fill=WHITE)
+        c.text((CW / 2 + tw / 2 - 20, PH + 128), "xG", font=PX(34), fill=(255, 220, 220))
+        c.text((CW / 2 - c.textlength("GOAL", font=PX(28)) / 2, CH - 52), "GOAL", font=PX(28), fill=YEL)
+        card = card.resize((max(2, int(CW * sx)), CH)); put(im, card, cx - card.width / 2, 280, f"label:card{i}")
     ts = w("six") - 0.05
     if u > ts: stamp(im, "6 in 100 or less", u - ts, W / 2, 800, size=46, bg=YEL, fg=INK, name="six")
     source(im, "xG per chance: The Conventional Playmaker (blog), 2025/26", x=SAFE[0], y=846); return im
@@ -480,32 +492,47 @@ def s24(u, D, w):        # CAM 4 sits on top
     J, cam, b = _contact(TC + 0.9); return tint(scene3d(cam, [(J, KITS["cunha"], "cunha")], [(b, None)]), 0.5, 0.8)
 
 def s25(u, D, w):
-    """So is this just a Cunha thing?  Real Cunha, a '?' pops, and a dark shape peeks in from the right."""
+    """So is this just a Cunha thing?  Real Cunha and a '?' (v2: no early peek of the silhouette, the reveal waits for "Kylian")."""
     im = pitch_real(); L = cut("cunha", 560); put(im, L, 640 - L.width / 2, 860 - L.height, "body:cunha_photo")
     tq = w("thing") - 0.2
     if u > tq: stamp(im, "just a Cunha thing?", u - tq, 640, 230, size=48, bg=YEL, fg=INK, rot=-3, name="thing")
-    S = mystery(560); k = sstep(0.0, 0.5, u - tq - 0.2)
-    if k > 0: put(im, S, W - S.width * 0.35 * k, 860 - S.height, "body:sil")
     return im
 
-# ================================================================== CHAPTER 4: MBAPPÉ
-def reveal_at(D): return max(1.8, D - 1.3)
-def s26(u, D, w):
-    """Turns out, one of the best players in the world does it too.  Silhouette held, then it fills in: Mbappé."""
+# ================================================================== CHAPTER 4: MBAPPÉ (the short's tease -> reveal, build7 S_tease/_reveal)
+def reveal_at(D): return D            # kept for old callers: the reveal now lands in p27, on "Kylian"
+def mb_pair(u_in, ru=None):
+    """Cunha left, the black "?" silhouette right (slides in over u_in 0..0.4). ru = seconds since "Kylian" (None = not yet):
+    build7's _reveal: the "?" pops off up and fades, the silhouette fills with the real Mbappé from the feet up (0.2 s),
+    two ripple rings, a white flash, then the KYLIAN MBAPPÉ stamp."""
     im = pitch_real(); C = cut("cunha", 560); put(im, C, 560 - C.width / 2, 860 - C.height, "body:cunha_photo")
-    S = mystery(560); R = cut("mbappe", 560); k = eout((u + 0.2) / 0.4); mx = 1340 - S.width / 2 + (1 - k) * 800; my = 860 - S.height
-    tr = reveal_at(D); f = eout((u - tr) / 0.22) if u > tr else 0.0
+    S = cut("sil", 560); R = cut("mbappe", 560); k = eout((u_in + 0.2) / 0.4); mx = 1340 - S.width / 2 + (1 - k) * 800; my = 860 - S.height
+    ccx, ccy = mx + S.width / 2, my + S.height * 0.42
+    f = eout(ru / 0.2) if ru is not None and ru > 0 else 0.0
     put(im, S if f < 1 else R, mx, my, "body:mbappe")
     if 0 < f < 1:
         m = Image.new("L", R.size, 0); ImageDraw.Draw(m).rectangle([0, int(R.height * (1 - f)), R.width, R.height], fill=255)
         m = m.filter(ImageFilter.GaussianBlur(18)); Rm = R.copy(); Rm.putalpha(Image.fromarray(np.minimum(np.array(R.getchannel("A")), np.array(m)))); im.alpha_composite(Rm, (int(mx), int(my)))
-    if 0 <= u - tr < 0.22: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(235 * (1 - (u - tr) / 0.22) ** 1.5))))
-    if 0 <= u - tr < 0.45:
-        d = ImageDraw.Draw(im, "RGBA"); ccx, ccy = mx + S.width / 2, my + S.height * 0.42
+    qx, qy, qL = fit_q(S, margin=8, top=int(560 * 0.4))
+    if ru is None or ru < 0.3:                              # the "?" (pops off on the reveal: up, bigger, fading)
+        kk = max(0.0, ru or 0.0) / 0.3; a = 1 - kk if ru is not None and ru > 0 else 1.0
+        if a > 0.02:
+            L = qL.resize((int(qL.width * (1 + 0.6 * kk)), int(qL.height * (1 + 0.6 * kk))), Image.LANCZOS)
+            if a < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * a)))
+            im.alpha_composite(L, (int(mx + qx + qL.width / 2 - L.width / 2), int(my + qy + qL.height / 2 - L.height / 2 - 260 * eout(kk))))
+    if ru is not None and 0 <= ru < 0.45:                   # ripple rings out from his chest
+        d = ImageDraw.Draw(im, "RGBA")
         for j in range(2):
-            v = (u - tr - 0.08 * j) / 0.37
+            v = (ru - 0.08 * j) / 0.37
             if 0 < v < 1: r = 60 + 700 * eout(v); d.ellipse([ccx - r, ccy - r, ccx + r, ccy + r], outline=(255, 255, 255, int(230 * (1 - v))), width=int(16 * (1 - v)) + 2)
-    if u > tr + 0.1: stamp(im, "KYLIAN MBAPPÉ", u - tr - 0.1, 1340, 220, size=66, bg=GREEN, rot=-3, name="revealname")
+    if ru is not None and 0 <= ru < 0.22:                   # white flash
+        im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(235 * (1 - ru / 0.22) ** 1.5))))
+    if ru is not None and ru >= 0.1: stamp(im, "KYLIAN MBAPPÉ", ru - 0.1, 1340, 220, size=66, bg=GREEN, rot=-3, name="revealname")
+    return im
+def s26(u, D, w):
+    """Turns out, one of the best players in the world does it too.  The '?' silhouette slides in and holds (no reveal yet)."""
+    im = mb_pair(u)
+    tb = w("best") - 0.1
+    if u > tb: stamp(im, "one of the best in the world?", u - tb, 640, 230, size=44, bg=YEL, fg=INK, rot=-3, name="best")
     return im
 
 MX0, MZ0 = -22.0, -6.0
@@ -515,7 +542,7 @@ def _mb_side(at, foc=1300, cy=540, Wd=W, dist=5.0):
     cam = cam16([tx, 1.0, MZ0 + dist], [tx, 0.8, MZ0], foc=foc, cy=cy, Wd=Wd)
     b = ball_at("mbappe", at, MX0, MZ0, TARGET_FAR, 2.2)
     return M, cam, b
-def s27(u, D, w):
+def s27_3d(u, D, w):
     """World Cup, France 3-1 Senegal, ~30 yards. Freeze: standing leg bent, shooting leg fully stretched."""
     tf = w("freeze") - 0.1
     at = min(TC, 0.4 + max(0, u + 0.2) * (TC - 0.4) / max(0.5, tf + 0.2)) if u < tf else TC
@@ -536,6 +563,24 @@ def s27(u, D, w):
         drawn_line(d, [P("hipR"), P("kneeR"), P("ankR"), P("toeR")], sstep(0, 0.4, u - t2), col=GREEN, w=10)
         a = P("toeR"); label(im, "shooting leg: straight", min(SAFE[2] - 230, a[0] + 220), a[1] - 70, size=36, fg=GREEN, name="straight")
     illus(im); return im
+
+REV_HOLD, REV_TR = 1.0, 0.4             # build7: the revealed photo holds ~1 s over "Kylian Mbappé", then a ball wipe
+TRANSFN = None                           # set by build_long: TRANSFN(kind, A, B, p) = the short's transitions
+MB_STILL = dict(fn="mb_AOO2HQSW3BHTFN57FSE5IKRSVM.jpg", focus=(0.5, 0.55), tag="France 3-1 Senegal · World Cup · 16 Jun 2026", credit="Photo: AP")
+def kylian_at(w): return max(0.6, w("kylian") - 0.05)
+def s27(u, D, w):
+    """p27: the tease layout; on "Kylian" the short's reveal; a ball wipe into the real match photo; a flip into the 3D
+    run-up, which lands on the freeze."""
+    tk = kylian_at(w); a0 = tk + REV_HOLD; tf = w("freeze") - 0.1; a1 = max(a0 + REV_TR + 1.2, tf - 1.1)
+    def ph(x): return photo(MB_STILL["fn"], x - a0, a1 - a0, MB_STILL["tag"], MB_STILL["credit"], MB_STILL["focus"])
+    if u < a0: return mb_pair(9.0, (u - tk) if u >= tk else None)
+    if TRANSFN is None: return s27_3d(u, D, w)
+    if u < a0 + REV_TR:
+        A = mb_pair(9.0, a0 - tk); Bm = ph(u); BOX.clear(); return TRANSFN("ball", A, Bm, (u - a0) / REV_TR)
+    if u < a1 - 0.25: return ph(u)
+    if u < a1 + 0.25:
+        A = ph(min(u, a1 - 0.25)); Bm = s27_3d(u, D, w); BOX.clear(); return TRANSFN("flip", A, Bm, (u - a1 + 0.25) / 0.5)
+    return s27_3d(u, D, w)
 
 def s28(u, D, w):
     """The bit of his foot touching the grass: about the size of your palm. 'For most players the standing leg would collapse.'"""

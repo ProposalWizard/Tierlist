@@ -80,39 +80,38 @@ def word_end(i, word, nth=0):
 
 # ================================================================== CHAPTERS
 CHAPTERS = [("THE SLIP", 0), ("THE NUMBERS", 4), ("SPEED", 9), ("THE PLANT", 17), ("MBAPPÉ", 26), ("THE PRICE", 32)]
-CARDS = {4: ("PART 1", "THE NUMBERS"), 9: ("REASON 1", "SPEED"), 17: ("REASON 2", "THE PLANT"), 26: ("THE TWIST", "???"), 33: ("THE ANSWER", "THE PRICE")}
+CARDS = {4: ("PART 1", "THE NUMBERS"), 9: ("REASON 1", "SPEED"), 17: ("REASON 2", "THE PLANT"), 33: ("THE ANSWER", "THE PRICE")}
 def _first_shown(p): return next(i for i in SHOWN if i >= p)
 CH_T = [0.0] + [SB[_first_shown(p)] for _, p in CHAPTERS[1:]]
 def chapter_at(T): return max(i for i in range(len(CH_T)) if T >= CH_T[i] or i == 0)
-T_REVEAL = P0[26] + SC.reveal_at(SE.get(26, P1[26]) - P0[26]) if 26 in SB else P0[27]
+T_REVEAL = P0[27] + SC.kylian_at(WF[27]) if 27 in SB else P0[26]      # v2: the flash lands on "Kylian" (build7 _reveal)
 BAR_ON = SB.get(3, 8.0)
 
+TR = 0.5                                  # build7 TR (scene wipes)
 # ================================================================== THE FACECAM: 11 moments, graphics are the show
 # mode: full = his camera full frame; point / question / scales = him cut out on our background, graphic beside him;
 # mimic = him cut out, the 3D man copies his move; inscene = him cut out standing in the 3D pitch; split = half him, half 3D.
 # a / b: the words the moment runs from / to (None = the paragraph's start / end). wipe: how he comes in.
 FACE = [
-    dict(para=2, mode="full", a=None, b=None, wipe="bar", fx=["lower_third"], gesture="still",
+    dict(para=2, mode="full", a=None, b=None, wipe="runner", wout="flip", fx=["lower_third"], gesture="still",
          do="Look straight into the lens. Deadpan, no smile. Hold the look 1 second after the last word."),
-    dict(para=4, mode="full", a="or", b=None, wipe="pop", gesture="shrug", fx=["stamp:or:OR FALLS OVER?"],   # 7 Dec: cut-out caught the pillow -> full
+    dict(para=4, mode="full", a="or", b=None, wipe="keeper", wout="slide", gesture="shrug", fx=["stamp:or:OR FALLS OVER?"],   # 7 Dec: cut-out caught the pillow -> full
          do="On 'or does he just fall over a lot?' shrug, palms up, eyebrows raised. Hold the shrug to the end of the line."),
-    dict(para=6, mode="point", a="only", b=None, wipe="pop", gesture="point",
+    dict(para=6, mode="point", a="only", b=None, wipe="net", wout="flip", gesture="point",
          do="On 'only Phil Foden', point up and out to YOUR RIGHT, high, as if at a screen beside you. Hold it to the end of the line."),
-    dict(para=8, mode="full", a=None, b=None, wipe="slide", fx=["punch:how", "stamp:how:HOW?"], gesture="lean_in",
+    dict(para=8, mode="full", a=None, b=None, wipe="slide", wout="runner", fx=["punch:how", "stamp:how:HOW?"], gesture="lean_in",
          do="Say it to the lens. On 'how', lean in a little towards the camera."),
-    dict(para=10, mode="full", a="most", b="shoot", wipe="pop", gesture="brake", fx=["stamp:braking:BRAKE!"],   # 7 Dec: pillow in the cut-out -> full
-         do="On 'one big braking step', lean back and push both palms forward, like slamming on the brakes. Hold 1 second."),
-    dict(para=15, mode="split", a=None, b=None, wipe="bar", gesture="keeper",
+    dict(para=15, mode="split", a=None, b=None, wipe="var", wout="keeper", gesture="keeper",
          do="Bend your knees into a goalkeeper's stance, hands out wide, eyes darting left and right. Say the line from there."),
-    dict(para=20, mode="full", a="leaning", b=None, wipe="pop", gesture="lean", fx=["stamp:leaning:LEANING AWAY"],   # 7 Dec: lean line crossed his face -> full
+    dict(para=20, mode="full", a="leaning", b=None, wipe="runner", wout="flip", gesture="lean", fx=["stamp:leaning:LEANING AWAY"],   # 7 Dec: lean line crossed his face -> full
          do="On 'leaning away', lean your whole body over to YOUR RIGHT like you're about to topple, arms out. Hold 2 seconds."),
-    dict(para=21, mode="full", a="so", b=None, wipe="slide", fx=["drop:down"], gesture="drop", hold=1.2,
+    dict(para=21, mode="full", a="so", b=None, wipe="keeper", wout="net", fx=["drop:down"], gesture="drop", hold=1.2,
          do="On 'So down he goes', drop straight down out of the shot (crouch fast). Stay down 1 second, then come back up."),
-    dict(para=24, mode="full", a=None, b=None, wipe="bar", fx=["freeze:floor"], gesture="still", hold=0.6,
+    dict(para=24, mode="full", a=None, b=None, wipe="net", wout="slide", fx=["freeze:floor"], gesture="still", hold=0.6,
          do="Small smile on 'likes most'. Then a flat, tired look on 'floor'. Hold that look for 1.5 seconds."),
-    dict(para=31, mode="scales", a=None, b=None, wipe="pop", gesture="scales", fx=["q:which"],
+    dict(para=31, mode="scales", a=None, b=None, wipe="flip", wout="keeper", gesture="scales", fx=["q:which"],
          do="Hold both hands out, palms up, like weighing two things. Bob them up and down, look from one to the other."),
-    dict(para=36, mode="full", a=None, b=None, wipe="bar", fx=["punch:price", "stamp:price:THE PRICE"], gesture="still", hold=0.5,
+    dict(para=36, mode="full", a=None, b=None, wipe="runner", wout="flip", fx=["punch:price", "stamp:price:THE PRICE"], gesture="still", hold=0.5,
          do="Pause after 'Well.' Look into the lens. A small nod on 'price'."),
 ]
 def _face_window(f):
@@ -124,7 +123,7 @@ def _face_window(f):
 for f in FACE: f["win"] = _face_window(f)
 FACE = [f for f in FACE if f["win"]]
 FACE_T = sum(f["win"][1] - f["win"][0] for f in FACE)
-WIPE = 0.3
+WIPE = 0.45
 def face_at(T):
     for f in FACE:
         a, b = f["win"]
@@ -210,7 +209,7 @@ def place(L, head, s, X, flip=False):
     ox = X - W * s / 2; oy = H - H * s
     return S, (ox, oy), (ox + head[0] * s, oy + head[1] * s, head[2] * s)
 def outlined(S):
-    a = S.getchannel("A").point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.MaxFilter(11)).filter(ImageFilter.GaussianBlur(1.2))
+    a = S.getchannel("A").point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(1.6))   # v2: ~3 px, soft
     o = Image.new("RGBA", S.size, (0, 0, 0, 0)); o.paste(Image.new("RGBA", S.size, WHITE + (255,)), (0, 0), a); o.alpha_composite(S); return o
 
 def xform(im, s, cx, cy):
@@ -447,7 +446,7 @@ def card_layer(p):
 CARD_SPAN = 1.35
 def card_at(T):
     for p in CARDS:
-        if p in SB and SB[p] - 0.05 <= T < SB[p] + CARD_SPAN: return p, T - SB[p] + 0.05
+        if p in SB and SB[p] + TR / 2 <= T < SB[p] + TR / 2 + CARD_SPAN: return p, T - SB[p] - TR / 2   # after the wipe lands
     return None
 def chapter_card(im, T):
     c = card_at(T)
@@ -461,12 +460,38 @@ def chapter_card(im, T):
     sh = 12 * (1 - min(1, (u - 0.14) / 0.1)) if u >= 0.14 else 0.0
     paste_at(im, fade(L, al), s, W / 2 + sh * math.sin(u * 90), 500, "fx:card")
 
+# ================================================================== v2: REAL MATCH STILLS (full screen, a few seconds each)
+# Facts on each tag are from the sources in the v2 handback (TNT Sports / NBC Sports for Coventry; Yahoo/Getty for Fulham;
+# The Athletic for Arsenal). Images stay in .recordings/v31long/stills, never in git.
+STILLS = [
+    dict(para=0, a=None, b=("hit", 0), fn="cov_getty_2308411825.jpg", focus=(0.62, 0.35),
+         tag="Man United 3-1 Coventry · 5 Dec 2026 · Cunha scored twice", credit="Photo: Getty Images"),
+    dict(para=0, a=("fall", 0), dur=1.5, fn="ful_getty_s28.jpg", focus=(0.6, 0.6),
+         tag="Man United 3-2 Fulham", credit="Photo: Matt McNulty / Getty Images"),
+    dict(para=22, a=None, dur=3.2, fn="ars_athletic_s42.jpg", focus=(0.5, 0.5), tag_xy=(SAFE[2] - 760, 150),
+         tag="Arsenal 2-3 Man United · Jan 2026", credit="Image: TV frame via The Athletic"),
+]
+def _still_win(s_):
+    i = s_["para"]
+    if i not in SB: return None
+    a = (P0[i] + WF[i](*s_["a"]) - 0.1) if s_.get("a") else SB[i] + TR / 2
+    b = (P0[i] + WF[i](*s_["b"]) - 0.08) if s_.get("b") else a + s_["dur"]
+    return a, min(b, SE[i] - TR / 2)
+for s_ in STILLS: s_["win"] = _still_win(s_)
+STILLS = [s_ for s_ in STILLS if s_["win"]]
+def still_at(T):
+    for s_ in STILLS:
+        a, b = s_["win"]
+        if a <= T < b: return s_, T - a, b - a
+    return None
+
 # ================================================================== TRANSITIONS between scenes (football things carry you over)
-TR = 0.45
-TRANS = {1: "cut", 3: "whip", 4: "net", 5: "flip", 6: "whip", 7: "flip", 8: "whip", 9: "runner", 10: "whip", 11: "keeper",
-         12: "whip", 13: "flip", 14: "var", 15: "whip", 16: "whip", 17: "slide", 18: "whip", 19: "flip", 20: "whip",
-         21: "cut", 22: "keeper", 23: "flip", 24: "whip", 25: "whip", 26: "ball", 27: "ball", 28: "whip", 29: "flip",
-         30: "whip", 31: "whip", 32: "net", 33: "flip", 34: "runner", 35: "whip", 36: "whip", 37: "var", 2: "whip"}
+TRANS = {   # v2 (Harry: "our transition work in the short form should carry over"): build7's wipes only, no whips.
+    # chapter changes: 4 net, 9 runner, 17 slide, 26 keeper, 32 net; 27 is a cut (same layout, the reveal plays inside p27)
+    1: "cut", 2: "flip", 3: "runner", 4: "net", 5: "flip", 6: "slide", 7: "flip", 8: "keeper", 9: "runner", 10: "flip",
+    11: "keeper", 12: "flip", 13: "slide", 14: "var", 15: "flip", 16: "runner", 17: "slide", 18: "flip", 19: "keeper",
+    20: "flip", 21: "cut", 22: "keeper", 23: "flip", 24: "runner", 25: "flip", 26: "keeper", 27: "cut", 28: "ball",
+    29: "flip", 30: "runner", 31: "flip", 32: "net", 33: "flip", 34: "runner", 35: "slide", 36: "flip", 37: "var"}
 _SPR = {}
 def sprite(name, t=0.0):
     key = (name, round(t * 30))
@@ -516,13 +541,14 @@ def transition(kind, A, Bm, p):
                         pts.append((cx + (x - cx) * bul, cy + (y - cy) * bul))
                     d.line(pts, fill=(245, 245, 245, int(al * min(1, k * 1.5))), width=max(3, int(5 * z)))
         return out
-    if kind == "flip":                            # vertical slats flip over
-        out = A.copy(); n = 16; ww = W / n
+    if kind == "flip":                            # build7: 12 horizontal slats flip over
+        out = A.copy(); n = 12; hh = H / n
         for i in range(n):
-            q = sstep(0, 1, (p - i * 0.025) / 0.6); x0 = int(i * ww); x1 = int((i + 1) * ww)
+            q = sstep(0, 1, (p - i * 0.035) / 0.58); y0 = int(i * hh); y1 = int((i + 1) * hh)
             src, s = (A, 1 - q * 2) if q < 0.5 else (Bm, q * 2 - 1)
-            strip = src.crop((x0, 0, x1, H)); ws = max(1, int((x1 - x0) * s)); cx = (x0 + x1) / 2
-            out.paste(Image.new("RGBA", (x1 - x0, H), (6, 8, 14, 255)), (x0, 0)); out.paste(strip.resize((ws, H)), (int(cx - ws / 2), 0))
+            strip = src.crop((0, y0, W, y1)); hs = max(1, int((y1 - y0) * s)); cy = (y0 + y1) / 2
+            out.paste(Image.new("RGBA", (W, y1 - y0), (6, 8, 14, 255)), (0, y0)); out.paste(strip.resize((W, hs)), (0, int(cy - hs / 2)))
+            ImageDraw.Draw(out).line([(0, y1 - 2), (W, y1 - 2)], fill=(0, 0, 0), width=4)
         return out
     if kind == "slide":                           # a grass wave with Cunha sliding through it
         out = (A if p < 0.55 else Bm).copy(); rng = np.random.default_rng(7); d = ImageDraw.Draw(out)
@@ -582,6 +608,7 @@ def transition(kind, A, Bm, p):
     raise ValueError(kind)
 
 # ================================================================== A FRAME
+SC.TRANSFN = transition
 def scene_at(T):
     c = [i for i in SHOWN if T >= SB[i]]; return c[-1] if c else SHOWN[0]
 def scene(i, T):
@@ -601,12 +628,20 @@ def frame(T, check=None):
             f, v, span = fc; full = f["mode"] in ("full", "split")
             base = im; F = face_frame(T, f, v, span, base)
             pin = v / WIPE; pout = (span - v) / WIPE
-            if pin < 1 or pout < 1:
-                saved = dict(BOX); BOX.clear()
-                im = face_wipe(f["wipe"], base, F, min(pin, pout), cx=1520 if f["mode"] in ("point", "question") else 960)
-                if min(pin, pout) > 0.6: BOX.update(saved)
-                full = full and min(pin, pout) > 0.5
+            if pin < 1 or pout < 1:                  # v2: in and out with the short's wipes (build7 transition kinds)
+                saved = dict(BOX); BOX.clear(); q = min(pin, pout)
+                im = transition(f["wipe"], base, F, pin) if pin < pout else transition(f.get("wout", "flip"), F, base, 1 - pout)
+                if q > 0.6: BOX.update(saved)
+                full = full and q > 0.5
             else: im = F
+    st = still_at(T)
+    if st:                                       # a real photo over the scene: a fast flash-in (0.12 s) and a 0.18 s fade out
+        s_, u, dur = st; P = photo(s_["fn"], u, dur, s_["tag"], s_["credit"], s_["focus"], s_.get("tag_xy"))
+        a = min(1.0, u / 0.12, (dur - u) / 0.18); saved = dict(BOX)
+        im = P if a >= 1 else Image.blend(im.convert("RGBA"), P, max(0.0, a))
+        if u < 0.16: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(160 * (1 - u / 0.16)))))
+        if a < 1: BOX.clear()
+        else: BOX.clear(); BOX.update({k: v for k, v in saved.items() if k == "label:phototag"})
     top_bar(im, T, hidden=full); caption(im, T, hidden=card_at(T) is not None); chapter_card(im, T)
     if check is not None and not trans: check.append((T, i, problems(), dict(BOX)))
     return im.convert("RGB")

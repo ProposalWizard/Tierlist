@@ -16,6 +16,7 @@ PACE = 2.6          # words a second (Harry's own guess) for the estimate
 PARA_GAP = 0.45     # breath between paragraphs in the estimate
 MAX_PAUSE = 0.9     # any silence longer than this inside the kept audio is trimmed to this
 PAD_IN, PAD_OUT = 0.10, 0.16
+TK_GAP, TK_KEEP, TK_IN, TK_OUT = 0.32, 0.14, 0.08, 0.12   # v2 take list: pauses over 0.32 s -> 0.28 s; ~0.1 s of air at take edges
 
 # ------------------------------------------------------------------ the script
 def load_paragraphs(path=SCRIPT_MD):
@@ -274,12 +275,12 @@ class TakesTimeline(Timeline):
         s.script = script; edl = []
         for a, b in ranges:
             ws = [w for w in raw_words if w[1] >= a - 0.02 and w[2] <= b + 0.05]
-            seg = [ws[0][1] - PAD_IN, None]; prev = ws[0]
+            seg = [ws[0][1] - TK_IN, None]; prev = ws[0]
             for w in ws[1:]:
-                if w[1] - prev[2] > MAX_PAUSE:                                   # a long silence inside a take: keep 0.6 s of it
-                    seg[1] = prev[2] + 0.3; edl.append(tuple(seg)); seg = [w[1] - 0.3, None]
+                if w[1] - prev[2] > TK_GAP:                                      # a pause inside a take: keep 2 x TK_KEEP of it
+                    seg[1] = prev[2] + TK_KEEP; edl.append(tuple(seg)); seg = [w[1] - TK_KEEP, None]
                 prev = w
-            seg[1] = ws[-1][2] + PAD_OUT; edl.append(tuple(seg))
+            seg[1] = ws[-1][2] + TK_OUT; edl.append(tuple(seg))
         s.edl = edl; acc, s._map = 0.0, []
         for a, b in edl: s._map.append((a, b, acc)); acc += b - a
         s.voice_end = acc; s.total = acc + tail

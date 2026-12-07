@@ -9,7 +9,7 @@
 Frames and masks are cached in .recordings/v31long/cam (never in the repo)."""
 import json, math, os, subprocess
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 W, H, FPS = 1920, 1080, 30
 
@@ -70,6 +70,15 @@ def prepare(cam_path, audio_path, work):
 GRADE = ("eq=brightness=0.04:contrast=1.08:saturation=1.08:gamma=1.12,"
          "colorbalance=rs=-0.04:bs=0.05:rm=-0.03:bm=0.03,unsharp=5:5:0.6")   # Harry's bedroom footage, 7 Dec 2026 (seen)
 
+# The desk mic, bottom right of Harry's frame (measured off long_1134 at 338.5 s and 474 s, in 1920x1080 frame space).
+MIC_POLY = [(1330, 900), (1370, 790), (1440, 735), (1570, 750), (1720, 830), (1920, 990), (1920, 1080), (1330, 1080)]
+_MIC = {}
+def MIC_MASK(size):
+    if size not in _MIC:
+        sx, sy = size[0] / 1920, size[1] / 1080; m = Image.new("L", size, 0)
+        ImageDraw.Draw(m).polygon([(x * sx, y * sy) for x, y in MIC_POLY], fill=255); _MIC[size] = m.filter(ImageFilter.GaussianBlur(3))
+    return _MIC[size]
+
 class Cam:
     def __init__(s, cam_path, info, work, lag=0.0, grade=None):
         s.path, s.info, s.lag = cam_path, info, lag
@@ -128,12 +137,14 @@ class Cam:
         return np.array(Image.open(p)).astype(np.float32)
     def cutout(s, t):
         """RGBA 1920x1080: him, background gone. The mask is averaged with its neighbours (no flicker) and feathered."""
-        i = s._idx(t); m = s._mask(i) * 0.5 + s._mask(max(0, i - 1)) * 0.25 + s._mask(i + 1) * 0.25
-        m = Image.fromarray(np.clip((m - 60) * 1.6, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+        i = s._idx(t)                                    # v2: 5-frame average (weights 1 2 3 2 1), so the edge stops boiling
+        m = sum(wt * s._mask(max(0, i + k)) for k, wt in zip(range(-2, 3), (1, 2, 3, 2, 1))) / 9.0
+        m = Image.fromarray(np.clip((m - 60) * 1.6, 0, 255).astype(np.uint8))
+        m.paste(0, (0, 0), MIC_MASK(m.size)); m = m.filter(ImageFilter.GaussianBlur(1.2))   # the mic is never part of him
         L = s.frame(t).convert("RGBA"); L.putalpha(m); return L
     def masks_for(s, ranges, procs=4):
         """Make every mask the cut-out moments need, before rendering (rembg is the slow part)."""
-        idx = sorted({i for a, b in ranges for i in range(s._idx(a) - 1, s._idx(b) + 2)})
+        idx = sorted({i for a, b in ranges for i in range(max(0, s._idx(a) - 2), s._idx(b) + 3)})
         todo = [i for i in idx if not os.path.exists(f"{s.dir}/m{i:06d}.png")]
         print(f"   cut-outs: {len(todo)} masks to make (about 1 s each, {procs} at once)", flush=True)
         from multiprocessing import Pool

@@ -251,3 +251,29 @@ def zoom(im, s, cx=W / 2, cy=H / 2):
 def tint(im, sat=1.0, bright=1.0):
     a = np.array(im.convert("RGB")).astype(np.float32); g = a.mean(2, keepdims=True)
     a = (g + (a - g) * sat) * bright; return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+
+# ------------------------------------------------------------------ v2: real match stills (third-party photos stay in .recordings)
+STILLS_DIR = REPO + "/.recordings/v31long/stills/"
+_PH = {}
+def _photo_base(fn, focus):
+    key = (fn, focus)
+    if key not in _PH:
+        P = Image.open(STILLS_DIR + fn).convert("RGB"); Wb, Hb = int(W * 1.08), int(H * 1.08)
+        s = max(Wb / P.width, Hb / P.height); P = P.resize((int(P.width * s + 0.5), int(P.height * s + 0.5)), Image.LANCZOS)
+        x0 = min(max(0, int(P.width * focus[0] - Wb / 2)), P.width - Wb); y0 = min(max(0, int(P.height * focus[1] - Hb / 2)), P.height - Hb)
+        _PH[key] = P.crop((x0, y0, x0 + Wb, y0 + Hb))
+    return _PH[key]
+def photo(fn, u, dur, tag=None, credit=None, focus=(0.5, 0.5), tag_xy=None):
+    """A full-screen real photo: a slow push in (Ken Burns, 1.00 -> 1.07), a match tag pill and a small credit."""
+    B = _photo_base(fn, focus); cw = int(B.width / (1 + 0.07 * sstep(0, max(0.5, dur), u))); ch = cw * H // W
+    x0 = (B.width - cw) // 2; y0 = (B.height - ch) // 2
+    im = B.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.BILINEAR).convert("RGBA")
+    d = ImageDraw.Draw(im, "RGBA"); d.rectangle([0, H - 230, W, H], fill=(0, 0, 0, 70))      # a little shade for the captions
+    if tag:
+        f = PX(34); tw = d.textlength(tag, font=f); x, y = tag_xy or (SAFE[0], 150)
+        d.rounded_rectangle([x, y, x + tw + 56, y + 62], radius=12, fill=(8, 12, 18, 215)); d.rectangle([x, y, x + 12, y + 62], fill=UTD if "Man United" in tag else (30, 46, 108))
+        d.text((x + 34, y + 10), tag, font=f, fill=WHITE); reg("label:phototag", (x, y, x + tw + 56, y + 62))
+    if credit:
+        f = PX(20); tw = d.textlength(credit, font=f)
+        d.text((W - 30 - tw, H - 36), credit, font=f, fill=(230, 232, 236), stroke_width=3, stroke_fill=DARK)
+    return im
