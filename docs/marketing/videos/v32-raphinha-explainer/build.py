@@ -1,0 +1,1186 @@
+"""v32: how Raphinha became Europe's top scorer, the explainer (copied from v31 build7.py, the LOCKED style; content changed).
+Two versions: V32=A (white Tifo captions, curiosity hook) and V32=B (dark captions, "explained in 43 seconds", countdown clock).
+Both run exactly 43.0 s.
+
+  V32=A python3 build.py --still 1.0 5.2        # full-size stills to the scratch folder
+  V32=A python3 build.py --sheet               # one still per line, labelled, + the overlap check
+  V32=A python3 build.py --check               # the overlap check on every 3rd frame
+  V32=A python3 build.py --render              # frames piped straight to a silent preview mp4 (no PNGs on disk)
+
+Voice: .recordings/v32/<V>/vo/<line>.wav + durs.json + words.json (made by the scratch voice scripts vo32.py + prep32.py).
+Photos (Wikimedia Commons, CC BY-SA 4.0, Bryan Berlin / WikiPortraits; Mbappe from v31) stay in .recordings, never in the repo.
+"""
+import json, math, os, subprocess, sys
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+REPO = os.path.abspath(os.path.join(HERE, "../../../.."))
+sys.path.insert(0, os.path.join(REPO, "docs/marketing/videos/_shared"))
+import kit
+from fig3d import Cam, pitch, goal, KITS, ease, POSE_KEYS, draw_head, ball as draw_ball, rz, rx, ry, D
+from poses import *
+
+W, H = 1080, 1920
+FPS = int(os.environ.get("V32_FPS", "30"))
+VARIANT = os.environ.get("V32", "A")
+WK = REPO + "/.recordings/v32/" + VARIANT                 # vo/ (voice lines, durs.json) + words.json for this version
+SCRATCH = os.environ.get("V32_SCRATCH", "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v32")
+PF = REPO + "/.recordings/fonts/"
+PX = lambda s: ImageFont.truetype(PF + "Poppins-ExtraBold.ttf", s)
+WHITE, DARK, GREEN, RED, YEL = (255, 255, 255), (8, 12, 18), (52, 208, 88), (232, 40, 56), (255, 214, 40)
+INK = (12, 12, 14); LABEL_DARK = (10, 12, 16)
+GX = 0.0
+SAFE_T = int(H * 0.14)        # 268: app buttons above this
+CAP_MAX = 1440
+
+# ================================================================== THE SCRIPT + ONE TIMING TABLE
+# "|" splits caption blocks, "/" splits the two lines of a block. Word counts match the voice's words.json.
+TEXT = {
+    "hA": "Not long ago, Raphinha scored / 10 goals a season. | So how is he now / beating Mbappé?",
+    "hB": "This is how Raphinha became / Europe's top scorer, | explained in 43 seconds.",
+    "setup": "To start with, | he went from 10 goals a season, / to 34.",
+    "r1a": "Reason one. | Hansi Flick moved him inside. | He starts wide, / then drifts into the middle.",
+    "r1b": "Why? Now the defender / has to pick: | follow him, / or leave Lamine Yamal free.",
+    "r1c": "Either way, / someone is open.",
+    "r2a": "Reason two. | He starts the attack himself, / with his press. | Then he finishes it.",
+    "r2b": "And he shoots a lot. | Over three shots a game.",
+    "ex": "Against Bayern, he pressed / from the left, | then scored three. / Four, one.",
+    "turn": "And one of the best players / in the world is chasing him.",
+    "reveal": "Kylian Mbappé. | In La Liga, Raphinha / has 21 goals. | Mbappé has 14.",
+    "l9": "So what do you think? | Can he beat Mbappé / to the Golden Boot?",
+}
+EST = dict(hA=3.8, hB=3.9, setup=2.7, r1a=4.2, r1b=3.4, r1c=1.4, r2a=3.5, r2b=1.8, ex=3.2, turn=1.9, reveal=4.1, l9=3.2)
+LINES = ["hA" if VARIANT == "A" else "hB", "setup", "r1a", "r1b", "r1c", "r2a", "r2b", "ex", "turn", "reveal", "l9"]
+USE_EST = os.environ.get("V32_EST") == "1"
+def _voice_file(name):
+    for p in (WK + "/vo/" + name, WK + "/" + name):
+        if not USE_EST and os.path.exists(p): return p
+DUR = dict(EST)
+if _voice_file("durs.json"): DUR.update({k: v for k, v in json.load(open(_voice_file("durs.json"))).items() if k in DUR})
+VOICE = sum(DUR[k] for k in LINES)
+# BREATH = a gap before the line (a card's gap: the card lands, then the voice); AFTER = the picture plays on after the line
+BREATH = {"setup": 0.2, "r1a": 0.45, "r1b": 0.15, "r1c": 0.15, "r2a": 0.45, "r2b": 0.15, "ex": 0.25, "turn": 0.25, "reveal": 0.1}
+AFTER = {"setup": 0.75, "r1c": 0.6, "r2a": 0.15, "r2b": 0.4, "ex": 0.55, "turn": 0.7}
+CARDS = {"r1a": ("REASON 1", "MOVED INSIDE"), "r2a": ("REASON 2", "THE PRESS")}
+PRE9, POST9 = 0.4, 0.45       # l9 gets room before and after
+TOTAL, TAIL = 43.0, 0.3
+HOLD = TOTAL - VOICE - sum(BREATH.values()) - sum(AFTER.values()) - PRE9 - POST9 - TAIL   # the celebration hold after the reveal
+if HOLD < 1.5: print(f"!! {VARIANT} voice is {VOICE:.2f} s: only {HOLD:.2f} s left for the celebration hold", file=sys.stderr)
+START = {}; SS = {}; t = 0.0
+for k in LINES:
+    if k in CARDS: SS[k] = t; t += BREATH.get(k, 0.0)
+    else: t += BREATH.get(k, 0.0); SS[k] = t
+    if k == "l9": t += PRE9
+    START[k] = t; t += DUR[k] + AFTER.get(k, 0.0) + (HOLD if k == "reveal" else 0.0)
+T_TAIL = t + POST9
+BEAT_LEN = 60 / 134.0
+_BP = f"{SCRATCH}/beat_{VARIANT}.json"            # the bed's first beat, measured on the made bed (tools/beats.py)
+BEAT_PHASE = json.load(open(_BP))["phase"] if os.path.exists(_BP) else 0.0
+_NF = f"{SCRATCH}/nudge_{VARIANT}.json"
+NUDGE = json.load(open(_NF)) if os.path.exists(_NF) and os.environ.get("V32_NONUDGE") != "1" else {}
+if NUDGE:
+    for k in LINES[1:]: SS[k] += NUDGE.get(k, 0.0)
+NEXT = {LINES[i]: (LINES[i + 1] if i + 1 < len(LINES) else None) for i in range(len(LINES))}
+def scene_end(k): return SS[NEXT[k]] if NEXT[k] else TOTAL
+
+def _parse(k):
+    blocks = [[ln.split() for ln in b.split("/")] for b in TEXT[k].split("|")]
+    words = [w for b in blocks for ln in b for w in ln]; out = []; i = 0
+    for b in blocks:
+        bl = []
+        for ln in b: bl.append(list(range(i, i + len(ln)))); i += len(ln)
+        out.append(bl)
+    return words, out
+WORDS = {k: _parse(k) for k in TEXT}
+_WJ = json.load(open(_voice_file("words.json"))) if _voice_file("words.json") else {}
+def word_times(k):
+    """Start time of each word, seconds into the line: the real voice's word times if words.json has them,
+    otherwise spread evenly over the line (weighted by word length, so long words take longer)."""
+    ws = WORDS[k][0]
+    if k in _WJ and len(_WJ[k]) == len(ws): return [float(x[1]) for x in _WJ[k]]
+    wt = [len(w) + 2 for w in ws]; tot = sum(wt); acc = 0.0; out = []
+    for x in wt: out.append(DUR[k] * acc / tot); acc += x
+    return out
+WT = {k: word_times(k) for k in TEXT}
+def wtime(k, word, nth=0):
+    """Seconds into line k when the nth word starting with `word` is spoken."""
+    hits = [t for w, t in zip(WORDS[k][0], WT[k]) if w.lower().strip(".,:…").startswith(word.lower())]
+    return hits[min(nth, len(hits) - 1)] if hits else 0.0
+
+# ================================================================== shared bits
+def sstep(a, b, x): x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x)
+def eout(x): x = min(1, max(0, x)); return 1 - (1 - x) ** 3
+def _fade(L, a):
+    if a >= 0.999: return L
+    L = L.copy(); L.putalpha(L.getchannel("A").point(lambda v: int(v * max(0, a)))); return L
+def pad(L, p=12):
+    o = Image.new("RGBA", (L.width + 2 * p, L.height + 2 * p), (0, 0, 0, 0)); o.paste(L, (p, p), L); return o
+def sized(L, h): return L.resize((max(1, int(L.width * h / L.height)), h), Image.LANCZOS)
+def trim(L):
+    a = L.getchannel("A").point(lambda v: 255 if v > 60 else 0); return L.crop(a.getbbox())
+def clean(L):   # smooth the cut-out edge (no scratchy outline)
+    a = L.getchannel("A").filter(ImageFilter.GaussianBlur(2.2)).point(lambda v: 255 if v > 140 else 0)
+    a = a.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.1)); o = L.copy(); o.putalpha(a); return o
+def outline(L, w=6, col=WHITE):
+    a = L.getchannel("A").point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(w * 2 + 1))
+    o = Image.new("RGBA", L.size, (0, 0, 0, 0)); o.paste(Image.new("RGBA", L.size, col + (255,)), (0, 0), a); o.paste(L, (0, 0), L); return o
+def outline2(L, w=8):
+    a = L.getchannel("A").point(lambda v: 255 if v > 100 else 0).filter(ImageFilter.MaxFilter(w * 2 + 1)).filter(ImageFilter.GaussianBlur(1.2))
+    o = Image.new("RGBA", L.size, (0, 0, 0, 0)); o.paste(Image.new("RGBA", L.size, WHITE + (255,)), (0, 0), a); o.alpha_composite(L); return o
+def silhouette(L):
+    from scipy import ndimage as nd
+    a = np.array(L); a[..., :3] = (20, 24, 32); m = a[..., 3] > 40; f = nd.binary_fill_holes(nd.binary_closing(m, iterations=3))
+    a[..., 3] = np.where(nd.binary_erosion(f, iterations=2), 255, a[..., 3]); return Image.fromarray(a)
+
+# ---------------------------------------------------------------- the overlap check (every scene)
+BOX = {}
+def reg(name, box):
+    x0, y0, x1, y1 = box
+    if x1 > x0 and y1 > y0: BOX[name] = (float(x0), float(y0), float(x1), float(y1))
+def put(im, L, x, y, name):
+    im.alpha_composite(L, (int(x), int(y)))
+    a = np.array(L.getchannel("A")) > 100; ys, xs = np.nonzero(a)
+    if len(xs): reg(name, (x + xs.min(), y + ys.min(), x + xs.max(), y + ys.max()))
+def problems():
+    """Measured, per frame: caption or bar overlapping anything; a label over a face; a head under the bar/pill;
+    anything but the bar above the safe line; a caption below y=1440; text off the screen."""
+    bad = []; ks = list(BOX)
+    for i in range(len(ks)):
+        for j in range(i + 1, len(ks)):
+            a, b = ks[i], ks[j]; A, B = BOX[a], BOX[b]
+            if not (A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]): continue
+            ca, cb = a.split(":")[0], b.split(":")[0]
+            if ca == cb == "caption" or "fx" in (ca, cb): continue
+            if "caption" in (ca, cb) or "bar" in (ca, cb) or {ca, cb} == {"head", "label"}: bad.append(f"{a} x {b}")
+    bar = BOX.get("bar")
+    for k, (x0, y0, x1, y1) in BOX.items():
+        c = k.split(":")[0]
+        if k != "bar" and y0 < SAFE_T and c in ("head", "label", "caption"): bad.append(f"{k} above the safe line (top {y0:.0f})")
+        if c == "caption" and y1 > CAP_MAX: bad.append(f"{k} bottom {y1:.0f} > {CAP_MAX}")
+        if c in ("label", "caption") and (x0 < 0 or x1 > W): bad.append(f"{k} off screen ({x0:.0f}..{x1:.0f})")
+        if c == "head" and bar and y0 < bar[3] and x1 > bar[0] and x0 < bar[2]: pass   # counted as "bar x head" above
+    return bad
+
+# ================================================================== 3D men: skeleton with folded arms, shirts with text
+POSE7 = POSE_KEYS + ["aLy", "aRy"]
+def mix7(a, b, t): return {k: a.get(k, 0.0) + (b.get(k, 0.0) - a.get(k, 0.0)) * t for k in POSE7}
+def skeleton7(p, root, yaw=0.0):
+    """fig3d.skeleton plus aLy/aRy: turns a forearm across the body (arms folded)."""
+    J = {}
+    def legs(side, f, ab, k):
+        hip = np.array([0, 0, 0.1 * side]); hip = rx(hip, D(p["roll"]) * 0.4)
+        th = rx(rz(np.array([0, -0.46, 0]), D(f)), -side * D(ab) + D(p["roll"]) * 0.4)
+        sh = rx(rz(np.array([0, -0.46, 0]), D(f - k)), -side * D(ab) + D(p["roll"]) * 0.4)
+        ft = rx(rz(np.array([0.2, 0, 0]), D(f - k) * 0.5), -side * D(ab) * 0.5)
+        n = "L" if side > 0 else "R"; J["hip" + n] = hip; J["knee" + n] = hip + th; J["ank" + n] = hip + th + sh; J["toe" + n] = hip + th + sh + ft
+    legs(1, p["Lf"], p["Lab"], p["Lk"]); legs(-1, p["Rf"], p["Rab"], p["Rk"])
+    up = rx(rz(np.array([0, 1, 0]), -D(p["pitch"])), D(p["roll"]))
+    J["pelvis"] = np.zeros(3); J["chest"] = up * 0.42; J["neck"] = up * 0.59; J["head"] = up * 0.75   # head a little higher than fig3d (0.56/0.70): a clear neck
+    def tor(v): return ry(rx(rz(v, -D(p["pitch"])), D(p["roll"])), D(p["yawT"]))
+    for side, n in ((1, "L"), (-1, "R")):
+        sho = tor(np.array([0, 0.5, 0.19 * side]))
+        ua = tor(rx(rz(np.array([0, -0.3, 0]), D(p["a%sf" % n])), -side * D(p["a%sab" % n])))
+        fl = rx(rz(np.array([0, -0.28, 0]), D(p["a%sf" % n] + p["a%se" % n])), -side * D(p["a%sab" % n]))
+        fl = ry(fl, side * D(p.get("a%sy" % n, 0.0)))
+        J["sho" + n] = sho; J["elb" + n] = sho + ua; J["hand" + n] = sho + ua + tor(fl)
+    low = min(min(v[1] for k, v in J.items() if k != "head"), J["head"][1] - 0.11)
+    out = {}
+    for k, v in J.items():
+        w = ry(v, D(yaw)); out[k] = np.array([w[0] + root[0], v[1] - low + p["air"], root[1] - w[2]])
+    return out
+
+KITS = dict(KITS)
+# La Liga Mbappe: white (Madrid-ish colours, no crest). Our Barca-ish side: garnet shirt, blue shorts (no crest).
+KITS["mbappe"] = dict(KITS["mbappe"], shirt=(244, 244, 246), shorts=(244, 244, 246), socks=(244, 244, 246), boots=(236, 186, 60))
+KITS["raph"] = dict(look="mbappe", shirt=(160, 24, 62), shorts=(22, 48, 128), socks=(160, 24, 62), skin=(150, 102, 74), hair=(26, 20, 16), boots=(250, 220, 60))
+KITS["yamal"] = dict(KITS["raph"], skin=(132, 90, 64), boots=(240, 240, 240))
+KITS["opp"] = dict(shirt=(232, 234, 238), shorts=(34, 36, 44), socks=(232, 234, 238), skin=(214, 172, 140), hair=(80, 56, 30), boots=(20, 20, 20))
+KITS["bayern"] = dict(shirt=(208, 22, 42), shorts=(208, 22, 42), socks=(208, 22, 42), skin=(226, 186, 156), hair=(110, 80, 40), boots=(20, 20, 20))
+SHIRT_TXT = {"raph": ((255, 255, 255), "11"), "yamal": ((255, 255, 255), "19"), "mbappe": ((30, 40, 80), "9")}
+SEGS = [("pelvis", "chest", "shirt", 0.36), ("chest", "neck", "skin", 0.12), ("shoL", "shoR", "shirt", 0.2),
+        ("hipL", "kneeL", "shorts", 0.2), ("hipR", "kneeR", "shorts", 0.2), ("kneeL", "ankL", "socks", 0.14), ("kneeR", "ankR", "socks", 0.14),
+        ("ankL", "toeL", "boots", 0.11), ("ankR", "toeR", "boots", 0.11), ("shoL", "elbL", "shirt", 0.13), ("shoR", "elbR", "shirt", 0.13),
+        ("elbL", "handL", "skin", 0.1), ("elbR", "handR", "skin", 0.1), ("hipL", "hipR", "shorts", 0.24)]
+_TXT = {}
+def _word(t, col):
+    key = (t, col)
+    if key not in _TXT:
+        f = PX(120); L = Image.new("RGBA", (900, 220), (0, 0, 0, 0)); d = ImageDraw.Draw(L); d.text((10, 10), t, font=f, fill=col)
+        _TXT[key] = L.crop(L.getbbox())
+    return _TXT[key]
+def shirt_text(im, cam, J, who):
+    """KNOWITBALL across the chest when we see his front; FOLLOW over the number when we see his back."""
+    col, num = SHIRT_TXT[who]
+    right = J["shoR"] - J["shoL"]; fw = np.cross([0, 1, 0], right); fw = fw / (np.linalg.norm(fw) + 1e-9)
+    mid = (J["shoL"] + J["shoR"]) / 2; hip = (J["hipL"] + J["hipR"]) / 2
+    view = cam.e - mid; view = view / np.linalg.norm(view); facing = float(fw @ view)
+    a = np.array(cam.p(J["shoL"])[:2]); b = np.array(cam.p(J["shoR"])[:2]); sw = np.linalg.norm(a - b)
+    z = cam.p(mid)[2]; torso_px = cam.foc * 0.36 / z
+    if sw < 26 or abs(facing) < 0.35: return       # side-on: chest and back hidden
+    if a[0] > b[0]: a, b = b, a
+    ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    width = min(sw * 0.82, torso_px * 0.80)
+    def place(t, c3, wfrac):
+        L = _word(t, col); s = width * wfrac / L.width
+        L = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.LANCZOS).rotate(-ang, expand=True, resample=Image.BICUBIC)
+        c = cam.p(c3); im.paste(L, (int(c[0] - L.width / 2), int(c[1] - L.height / 2)), L)
+    if facing > 0: place("KNOWITBALL", (mid * 0.36 + hip * 0.64) if who == "mbappe" else (mid * 0.62 + hip * 0.38), 1.0)
+    else:
+        place("FOLLOW", mid * 0.80 + hip * 0.20, 0.74); place(num, mid * 0.45 + hip * 0.55, 0.42)
+
+def shade(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
+def draw_men7(im, cam, men, outline_=True, text=True, boxes=True):
+    """men = list of (joints, kit, name). Far-to-near like fig3d.draw_men, plus shirt text and the measured boxes."""
+    d = ImageDraw.Draw(im); items = []
+    for J, kt, name in men:
+        pc = J["pelvis"]; s0 = cam.p([pc[0], 0, pc[2]]); rx_ = cam.foc * 0.45 / s0[2]
+        d.ellipse([s0[0] - rx_, s0[1] - rx_ * 0.28, s0[0] + rx_, s0[1] + rx_ * 0.28], fill=(28, 90, 40))
+        tz = tzt = 1e9
+        for a, b, part, w in SEGS:
+            pa, pb = cam.p(J[a]), cam.p(J[b]); zz = (pa[2] + pb[2]) / 2; items.append((zz, "seg", pa, pb, kt[part], w))
+            if part == "shirt" and a in ("pelvis", "chest"): tz = min(tz, zz)
+            tzt = min(tzt, zz)
+        # the head is drawn over his own body, always (Harry, 7 Dec: "Cunha's head's in his body" in the sprint: chest and a swinging arm were over it)
+        items.append((min(cam.p(J["head"])[2] - 0.05, tzt - 0.02), "head", cam.p(J["head"]), kt, J))
+        if text and name in SHIRT_TXT: items.append((tz - 0.012, "txt", J, name))
+        if boxes:
+            pts = np.array([cam.p(v)[:2] for v in J.values()]); r = cam.foc * 0.16 / cam.p(J["head"])[2]
+            reg("body:" + name, (pts[:, 0].min() - r, pts[:, 1].min() - r, pts[:, 0].max() + r, pts[:, 1].max() + r))
+            h = cam.p(J["head"]); reg("head:" + name, (h[0] - r * 1.2, h[1] - r * 1.3, h[0] + r * 1.2, h[1] + r))
+    items.sort(key=lambda t: -t[0])
+    for it in items:
+        if it[1] == "seg":
+            _, _, pa, pb, col, w = it; z = (pa[2] + pb[2]) / 2; px = max(2, cam.foc * w / z)
+            if outline_: d.line([pa[:2], pb[:2]], fill=(12, 16, 20), width=int(px + 6))
+            d.line([pa[:2], pb[:2]], fill=col, width=int(px))
+            for q in (pa, pb):
+                r = px / 2; d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=col)
+        elif it[1] == "txt":
+            shirt_text(im, cam, it[2], it[3]); d = ImageDraw.Draw(im)
+        else:
+            _, _, ph, kt, J = it; r = cam.foc * (0.15 if kt.get("look") else 0.13) / ph[2]
+            d.ellipse([ph[0] - r - 3, ph[1] - r - 3, ph[0] + r + 3, ph[1] + r + 3], fill=(12, 16, 20))
+            if kt.get("look"): draw_head(im, cam, J, ph, r, kt); d = ImageDraw.Draw(im)
+            else:
+                d.ellipse([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], fill=kt["skin"])
+                d.chord([ph[0] - r, ph[1] - r, ph[0] + r, ph[1] + r], 180, 360, fill=kt["hair"])
+
+# ---------------------------------------------------------------- the shot as a little simulation (from build.py)
+TC = 1.2
+def run_pose(t, f=1.55): return mix7(RUN1, RUN2, 0.5 - 0.5 * math.cos(2 * math.pi * f * t))
+def mirror(p):
+    q = dict(p)
+    for a, b in (("Lf", "Rf"), ("Lab", "Rab"), ("Lk", "Rk"), ("aLf", "aRf"), ("aLab", "aRab"), ("aLe", "aRe")): q[a], q[b] = p[b], p[a]
+    q["roll"] = -p["roll"]; return q
+K_DIVE_R = mirror(K_DIVE_L)
+def strike_pose(kind): return C_STRIKE_W if kind == "cunha" else M_STRIKE
+def striker(kind, t, x0, z0):
+    def xpos(tt):
+        if tt <= 0.9: return 7 * tt
+        if tt <= TC: return 6.3 + 5 * (tt - 0.9)
+        base = 6.3 + 5 * (TC - 0.9); u = tt - TC
+        if kind == "mbappe": return base + 4.2 * u
+        return base + 3.4 * min(u, 0.9) - 1.7 * min(u, 0.9) ** 2 + 0.2 * max(0, u - 0.9)
+    if t < 0.9: p = run_pose(t)
+    elif t < 1.02: p = mix7(run_pose(0.9), C_PLANT if kind == "cunha" else M_PLANT, ease((t - 0.9) / 0.12))
+    elif t < TC: p = mix7(C_PLANT if kind == "cunha" else M_PLANT, strike_pose(kind), ease((t - 1.02) / (TC - 1.02)))
+    elif kind == "cunha":
+        if t < TC + 0.22: p = mix7(C_STRIKE_W, C_SLIDE, ease((t - TC) / 0.22))
+        elif t < TC + 0.7: p = mix7(C_SLIDE, C_DOWN, ease((t - TC - 0.22) / 0.48))
+        else: p = mix7(C_DOWN, C_DOWN, 0)
+    else:
+        if t < TC + 0.2: p = mix7(M_STRIKE, M_LAND, ease((t - TC) / 0.2))
+        elif t < TC + 0.42: p = mix7(M_LAND, run_pose(TC + 0.42 - 0.32), ease((t - TC - 0.2) / 0.22))
+        else: p = run_pose(t - 0.32)
+    dz = -0.55 * ease((t - TC) / 0.6) if (kind == "cunha" and t > TC) else 0.0
+    return skeleton7(p, (x0 + xpos(t), z0 + dz))
+def contact_spot(kind, x0, z0):
+    J = striker(kind, TC, x0, z0); a = J["toeR"]; return np.array([a[0] + 0.02, 0.11, a[2]])
+def ball_at(kind, t, x0, z0, target, curl=0.0, fly=0.62):
+    c = contact_spot(kind, x0, z0)
+    if t <= TC: return c - np.array([6.0 * (TC - t), 0, 0])
+    u = min(1.0, (t - TC) / fly); tg = np.array(target, float)
+    mid = (c + tg) / 2 + np.array([0, 0.0, curl]); mid[1] = max(c[1], tg[1]) + 0.5
+    pt = (1 - u) ** 2 * c + 2 * (1 - u) * u * mid + u * u * tg
+    if u >= 1.0: pt = tg + np.array([min(0.9, (t - TC - fly) * 3), -min(tg[1] - 0.11, (t - TC - fly) * 6), 0])
+    return pt
+def keeper_at(t, ztarget, tdive):
+    if t < tdive: return skeleton7(mix7(K_SET, K_SET, 0), (GX - 0.6, ztarget * 0.25), yaw=180)      # he faces the shooter
+    u = ease((t - tdive) / 0.35)
+    return skeleton7(mix7(K_SET, K_DIVE_L if ztarget > 0 else K_DIVE_R, u), (GX - 0.6, ztarget * 0.25 + (ztarget * 0.75) * u * 0.9), yaw=180)
+def keeper_shuffle(t, tdive, ztarget, z0=-0.4):
+    """Side-steps across his line; at the moment of the shot (t = TC) he is at the top of a hop, both feet off the grass."""
+    ph = 2 * math.pi * 1.7 * (t - TC)
+    if t >= tdive:
+        J0 = keeper_shuffle(tdive - 1e-3, 1e9, ztarget, z0); u = ease((t - tdive) / 0.4)
+        p = mix7(K_SHUF_A, K_DIVE_L if ztarget > 0 else K_DIVE_R, u); zc = J0["pelvis"][2] + (ztarget * 0.8 - J0["pelvis"][2]) * u
+        return skeleton7(p, (GX - 0.9, zc), yaw=180)
+    p = mix7(K_SHUF_A, K_SHUF_B, 0.5 - 0.5 * math.cos(ph)); p["air"] = 0.2 * abs(math.cos(ph / 2))
+    return skeleton7(p, (GX - 0.9, z0 + 0.35 * math.sin(ph / 2)), yaw=180)
+
+SKY = None
+def blank():
+    global SKY
+    if SKY is None:
+        y = np.linspace(0, 1, H)[:, None, None]; a, b = np.array([10, 16, 30]), np.array([30, 44, 70])
+        SKY = Image.fromarray(np.broadcast_to(a + (b - a) * y, (H, W, 3)).astype("uint8"))
+    return SKY.copy()
+def scene3d(cam, men, balls=(), gx=GX):
+    im = blank(); pitch(im, cam, gx=gx); goal(im, cam, gx=gx)
+    near = min(cam.p(m[0]["pelvis"])[2] for m in men)
+    far = [cam.p(b[0])[2] > near for b in balls]
+    for b, f in zip(balls, far):
+        if f: draw_ball(im, cam, b[0], b[1])
+    draw_men7(im, cam, men)
+    for b, f in zip(balls, far):
+        if not f: draw_ball(im, cam, b[0], b[1])
+    return im.convert("RGBA")
+def side_cam(J, dist=6.5, h=1.3, ahead=0.6, fov=42, cy=860):
+    p = J["pelvis"]; return Cam([p[0] + ahead, h, p[2] + dist], [p[0] + ahead, 0.8, p[2]], fov=fov, cy=cy)
+C_X0, C_Z0 = -22.0, -6.0
+TARGET_FAR = (GX + 0.3, 0.55, 3.1)
+
+# ---------------------------------------------------------------- labels (Poppins, Tifo look)
+def label(im, t, cx, cy, size=46, fg=WHITE, bg=None, name=None, sw=5):
+    d = ImageDraw.Draw(im); f = PX(size); w = d.textlength(t, font=f); bb = d.textbbox((0, 0), t, font=f)
+    x = cx - w / 2; y = cy - (bb[1] + bb[3]) / 2
+    if bg is not None:
+        box = (x - 22, cy - size * 0.72, x + w + 22, cy + size * 0.72); d.rounded_rectangle(box, radius=14, fill=bg)
+        d.text((x, y), t, font=f, fill=fg)
+    else:
+        box = (x - sw, y + bb[1] - sw, x + w + sw, y + bb[3] + sw); d.text((x, y), t, font=f, fill=fg, stroke_width=sw, stroke_fill=DARK)
+    reg("label:" + (name or t), box); return box
+def pop(u):
+    if u <= 0: return 0.0
+    if u < 0.12: return 1.15 * u / 0.12
+    if u < 0.22: return 1.15 - 0.15 * (u - 0.12) / 0.1
+    return 1.0
+def stamp(im, t, u, cx, cy, size=56, bg=RED, fg=WHITE, rot=0, sub=None, name=None):
+    s = pop(u)
+    if s <= 0.01: return
+    f = PX(size); w = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(t, font=f)); h = int(size * 1.45)
+    L = Image.new("RGBA", (w + 70, h + 14), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.rounded_rectangle([5, 5, w + 64, h + 8], radius=18, fill=bg, outline=WHITE, width=5)
+    d.text((35, 7 + h / 2 - size * 0.66), t, font=f, fill=fg)
+    if rot: L = L.rotate(rot, expand=True, resample=Image.BICUBIC)
+    kit.paste_at(im, L, s, cx, cy); reg("label:" + (name or t), (cx - L.width * s / 2, cy - L.height * s / 2, cx + L.width * s / 2, cy + L.height * s / 2))
+def illus(im, y=548):
+    d = ImageDraw.Draw(im); f = PX(22); t = "ILLUSTRATION"; w = d.textlength(t, font=f)
+    d.text((W - 40 - w, y), t, font=f, fill=(220, 226, 236), stroke_width=3, stroke_fill=DARK); reg("label:illustration", (W - 43 - w, y, W - 37, y + 34))
+def arrow(d, a, b, col=WHITE, w=12, head=34):
+    d.line([a, b], fill=DARK, width=w + 8); d.line([a, b], fill=col, width=w)
+    ang = math.atan2(b[1] - a[1], b[0] - a[0])
+    p1 = (b[0] - head * math.cos(ang - 0.5), b[1] - head * math.sin(ang - 0.5)); p2 = (b[0] - head * math.cos(ang + 0.5), b[1] - head * math.sin(ang + 0.5))
+    d.polygon([b, p1, p2], fill=col, outline=DARK)
+def dotted(d, a, b, col=YEL, w=8, dash=18, gap=12):
+    L = math.hypot(b[0] - a[0], b[1] - a[1]); n = int(L / (dash + gap)) + 1
+    for i in range(n):
+        s0 = i * (dash + gap) / L; s1 = min(1, (i * (dash + gap) + dash) / L)
+        if s0 >= 1: break
+        p0 = (a[0] + (b[0] - a[0]) * s0, a[1] + (b[1] - a[1]) * s0); p1 = (a[0] + (b[0] - a[0]) * s1, a[1] + (b[1] - a[1]) * s1)
+        d.line([p0, p1], fill=DARK, width=w + 6); d.line([p0, p1], fill=col, width=w)
+
+# ================================================================== real photos, icons, the bar
+PHD = REPO + "/.recordings/v32/photos/"
+def fade_bottom(L, frac=0.16):
+    """The Raphinha photo is cut at the thighs: fade its bottom out so the cut never shows as a hard edge."""
+    a = np.array(L.getchannel("A")).astype(np.float32); h = a.shape[0]; n = int(h * frac)
+    a[h - n:] *= np.linspace(1, 0, n)[:, None] ** 1.3; o = L.copy(); o.putalpha(Image.fromarray(a.astype(np.uint8))); return o
+RC = trim(Image.open(PHD + "cut_raphinha_raw.png").convert("RGBA")); RM = trim(Image.open(REPO + "/.recordings/v31/photos/cut_mbappe_strike.png").convert("RGBA"))
+RCc, RMc = clean(RC), clean(RM)
+RC_HEAD = RCc.crop((0, 0, RCc.width, int(RCc.height * 0.42)))       # head and chest, for the bar icon
+def man_icon(kind, at, h, yaw_cam=0.0, dist=3.2):
+    J = striker(kind, at, 0, 0); p = J["pelvis"]; a = math.radians(yaw_cam)
+    cam = Cam([p[0] + dist * math.sin(a), 0.9, p[2] + dist * math.cos(a)], [p[0], 0.75, p[2]], fov=46, W=600, H=600, cy=300)
+    L = Image.new("RGBA", (600, 600), (0, 0, 0, 0)); draw_men7(L, cam, [(J, KITS[kind], kind)], text=False, boxes=False)
+    a_ = np.array(L); g = (a_[..., 1] > 80) & (a_[..., 0] < 60) & (a_[..., 2] < 70); a_[g, 3] = 0; L = Image.fromarray(a_); L = L.crop(L.getbbox())
+    return L.resize((int(h * L.width / L.height), h), Image.LANCZOS)
+def r2_icon():   # the press: our man (garnet) chases the defender (white) who has the ball
+    L = Image.new("RGBA", (220, 150), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.ellipse([130, 40, 190, 100], fill=(232, 234, 238), outline=DARK, width=5); d.ellipse([182, 92, 210, 120], fill=WHITE, outline=DARK, width=4)
+    d.line([(30, 70), (112, 70)], fill=YEL, width=12); d.polygon([(124, 70), (100, 52), (100, 88)], fill=YEL)
+    d.ellipse([6, 46, 54, 94], fill=KITS["raph"]["shirt"], outline=DARK, width=5)
+    return outline(L, 4, DARK)
+def q_glyph(sz):
+    f = PX(sz); bb = ImageDraw.Draw(Image.new("L", (1, 1))).textbbox((0, 0), "?", font=f, stroke_width=max(4, sz // 28))
+    L = Image.new("RGBA", (bb[2] - bb[0] + 4, bb[3] - bb[1] + 4), (0, 0, 0, 0))
+    ImageDraw.Draw(L).text((2 - bb[0], 2 - bb[1]), "?", font=f, fill=YEL, stroke_width=max(4, sz // 28), stroke_fill=DARK); return L
+_QF = {}
+def fit_q(sil, margin=14, top=300):
+    """Biggest "?" that sits fully inside the black body (not the white outline), as central as possible."""
+    key = (sil.size, margin)
+    if key in _QF: return _QF[key]
+    from scipy.signal import fftconvolve
+    from scipy import ndimage as nd
+    body = (np.array(sil.convert("RGB")).sum(2) < 150) & (np.array(sil.getchannel("A")) > 200)
+    body = nd.binary_erosion(body, iterations=margin); dist = nd.distance_transform_edt(body)
+    for sz in range(top, 30, -6 if top < 120 else -10):
+        g = q_glyph(sz); gm = (np.array(g.getchannel("A")) > 20).astype(np.float32)
+        out = fftconvolve((~body).astype(np.float32), gm[::-1, ::-1], mode="valid"); ok = out < 0.5
+        if ok.any():
+            gh, gw = gm.shape; ys, xs = np.nonzero(ok)
+            score = [dist[y + gh // 2, x + gw // 2] for y, x in zip(ys, xs)]; i = int(np.argmax(score))
+            _QF[key] = (xs[i], ys[i], g); return _QF[key]
+    g = q_glyph(40); _QF[key] = (0, 0, g); return _QF[key]
+def _myst():
+    S = outline(pad(silhouette(sized(RMc, 96))), 5); qx, qy, g = fit_q(S, margin=3, top=70)
+    S = S.copy(); S.alpha_composite(g, (int(qx), int(qy))); return S
+ICONS = {"slip": outline(pad(sized(RC_HEAD, 96)), 5), "r1": outline(pad(man_icon("raph", 0.3, 110, 0))), "r2": r2_icon(),
+         "mystery": _myst(), "mbappe": outline(pad(sized(RMc, 96)), 5)}
+LOGO_NAME = "KNOWITBALL"
+CHAP_K = [LINES[0], "r1a", "r2a", "turn"]
+BAR_Y = SAFE_T + 96           # 364: the riding icon's top stays under the safe line
+def stopwatch(d, cx, cy, r, col):
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col, width=6); d.rectangle([cx - 6, cy - r - 12, cx + 6, cy - r - 2], fill=col)
+    d.line([(cx, cy), (cx, cy - r * 0.6)], fill=col, width=6); d.line([(cx, cy), (cx + r * 0.45, cy)], fill=col, width=6)
+def bar_state(T):
+    """The bar's own clock. In the loop tail it rewinds to 0 so the last frame matches frame 0."""
+    if T > T_TAIL and TAIL > 0:
+        q = sstep(0, 1, (T - T_TAIL) / TAIL); return TOTAL * (1 - q), q > 0.5
+    return min(T, TOTAL), False
+T_ZERO = T_TAIL - 0.2          # B: the clock hits 0:00 here (just after l9's caption has sat), the alarm goes off, then the tail
+T_CLICK = 0.16                 # B: the pill lands and the stopwatch clicks on
+def clock_rem(T):
+    """Seconds left on B's clock: 43 at the start, 0 at T_ZERO (it runs 0.6 % fast so it lands on 0:00 before the loop)."""
+    if T >= T_ZERO: return 0
+    return min(int(TOTAL), max(0, math.ceil((T_ZERO - T) * TOTAL / T_ZERO - 1e-6)))
+def clock_ticks():
+    """The times B's display changes second (each gets a tick), plus the half-seconds in the last 10."""
+    out = [T_ZERO * (1 - n / TOTAL) for n in range(1, int(TOTAL))]
+    out += [T_ZERO * (1 - (n + 0.5) / TOTAL) for n in range(int(TOTAL) - 10, int(TOTAL))]
+    return sorted(t for t in out if t > T_CLICK + 0.3)
+def pill_anim(T):
+    """B's stopwatch pill: drops in from above with a small bounce at the start, shakes while it rings, shrinks away in the tail."""
+    if T < 0.3:
+        y = -90 * (1 - eout(T / 0.16)) + (10 * math.sin(math.pi * (T - 0.16) / 0.14) if T > 0.16 else 0.0)
+        return min(1.0, eout(T / 0.16)), y, 0.0          # frame 0: not there yet (the last frame has it shrunk away)
+    if T >= T_TAIL: q = eout((T - T_TAIL) / max(0.05, TAIL - 0.06)); return 1.0 - q, -40 * q, 0.0
+    if T >= T_ZERO: return 1.06, 0.0, 7 * math.sin((T - T_ZERO) * 70)
+    return 1.0, 0.0, 0.0
+def bar7(im, T):
+    d = ImageDraw.Draw(im); X0, X1, Y = 90, 990, BAR_Y; Lw = X1 - X0
+    Tb, reset = bar_state(T); named = T >= START["reveal"] + REV0 and not reset
+    labs = ["10 → 34", "Reason 1", "Reason 2", "Mbappé" if named else "???"]
+    ics = [ICONS["slip"], ICONS["r1"], ICONS["r2"], ICONS["mbappe"] if named else ICONS["mystery"]]
+    ct = [0.0] + [SS[k] for k in CHAP_K[1:]]
+    cur = max(i for i in range(4) if Tb >= ct[i] or i == 0)
+    d.rounded_rectangle([X0 - 6, Y - 6, X1 + 6, Y + 40], radius=23, fill=DARK); d.rounded_rectangle([X0, Y, X1, Y + 34], radius=17, fill=(54, 60, 72))
+    fx = X0 + Lw * min(1, Tb / TOTAL); d.rounded_rectangle([X0, Y, max(X0 + 34, fx), Y + 34], radius=17, fill=GREEN)
+    for i, (c, lab) in enumerate(zip(ct, labs)):
+        cx = X0 + Lw * c / TOTAL
+        if i:
+            cc = card_at(T); pr = 0.0
+            if cc and CHAP_K[i] == cc[0]: pr = abs(math.sin(math.pi * cc[1] / 0.45))       # the chapter node pulses while its card is up
+            if pr > 0: rr = 13 + 13 * pr; d.ellipse([cx - rr - 6, Y + 17 - rr - 6, cx + rr + 6, Y + 17 + rr + 6], fill=GREEN)
+            r0 = 13 + 5 * pr; d.ellipse([cx - r0, Y + 17 - r0, cx + r0, Y + 17 + r0], fill=WHITE if Tb >= c else (120, 128, 142), outline=DARK, width=4)
+        nx = X0 + Lw * (ct[i + 1] if i + 1 < 4 else TOTAL) / TOTAL; on = i == cur
+        f = PX(30 if on else 24); col = WHITE if on else (170, 178, 190)
+        if "→" in lab:            # Poppins has no arrow glyph: draw it
+            a_, b_ = [x.strip() for x in lab.split("→")]; sz = 30 if on else 24; aw = sz * 1.1
+            wa, wb = d.textlength(a_, font=f), d.textlength(b_, font=f); w = wa + aw + wb + 12; x = (cx + nx) / 2 - w / 2
+            d.text((x, Y + 48), a_, font=f, fill=col, stroke_width=4, stroke_fill=DARK); ay = Y + 48 + sz * 0.72; ax = x + wa + 6
+            d.line([(ax, ay), (ax + aw - 8, ay)], fill=DARK, width=10); d.polygon([(ax + aw + 2, ay), (ax + aw - 12, ay - 10), (ax + aw - 12, ay + 10)], fill=DARK)
+            d.line([(ax, ay), (ax + aw - 8, ay)], fill=col, width=5); d.polygon([(ax + aw - 1, ay), (ax + aw - 11, ay - 7), (ax + aw - 11, ay + 7)], fill=col)
+            d.text((ax + aw + 6, Y + 48), b_, font=f, fill=col, stroke_width=4, stroke_fill=DARK)
+        else:
+            w = d.textlength(lab, font=f); d.text(((cx + nx) / 2 - w / 2, Y + 48), lab, font=f, fill=col, stroke_width=4, stroke_fill=DARK)
+    ic = ics[cur]; icx = min(max(fx, X0 + 60), X1 - 40); icy = Y + 16 - ic.height * 0.42
+    kit.paste_at(im, ic, 1, icx, icy); top = icy - ic.height / 2
+    py = Y + 100
+    if VARIANT == "A":            # A: the name only, no clock
+        fn = PX(40); nw = d.textlength(LOGO_NAME, font=fn); pw = nw + 60; px = W / 2 - pw / 2
+        d.rounded_rectangle([px, py, px + pw, py + 64], radius=32, fill=DARK); d.text((px + 30, py + 6), LOGO_NAME, font=fn, fill=WHITE)
+    else:                         # B: the stopwatch pill drops in as the hook starts, counts 0:43 to 0:00, goes off, and leaves in the tail
+        rem = clock_rem(T); hot = rem <= 10; ring = T_ZERO <= T < T_TAIL
+        col = YEL if hot else WHITE
+        if ring and int((T - T_ZERO) / 0.08) % 2: col = WHITE
+        s = f"0:{rem:02d}"; f = PX(44); fn = PX(40); tw = d.textlength("0:00", font=f); nw = d.textlength(LOGO_NAME, font=fn)
+        pw = 60 + tw + 40 + nw + 30
+        Lp = Image.new("RGBA", (int(pw) + 4, 68), (0, 0, 0, 0)); dp = ImageDraw.Draw(Lp)
+        dp.rounded_rectangle([2, 2, 2 + pw, 66], radius=32, fill=(200, 30, 40) if hot else DARK)
+        stopwatch(dp, 36, 36, 19, col); dp.text((64, 4), s, font=f, fill=col)
+        dp.line([(64 + tw + 20, 16), (64 + tw + 20, 52)], fill=(120, 128, 142), width=3); dp.text((64 + tw + 40, 8), LOGO_NAME, font=fn, fill=WHITE)
+        sc, dy, dx = pill_anim(T)
+        if sc > 0.01: kit.paste_at(im, Lp, sc, W / 2 + dx, py + 34 + dy)
+    reg("bar", (X0 - 6, min(top, Y - 6), X1 + 6, py + 64))
+
+# ---------------------------------------------------------------- chapter cards: REASON 1 / REASON 2 (Harry, 7 Dec 2026)
+CARD_Y = 1390                 # under the men's feet: no face is ever behind it; the caption is hidden while it is up
+CARD_IN, CARD_OUT = 0.14, 0.13
+def card_window(k): return SS[k] - 0.1, min(START[k] + 0.7, SS[k] + 0.9)           # lands mid-transition, leaves just before the next word
+def card_at(T):
+    for k in CARDS:
+        a, b = card_window(k)
+        if a <= T < b: return k, T - a, b - a
+    return None
+_CARDL = {}
+def card_layer(k):
+    if k not in _CARDL:
+        top, sub = CARDS[k]; f1, f2 = PX(150), PX(66); m = ImageDraw.Draw(Image.new("L", (1, 1)))
+        w1 = int(m.textlength(top, font=f1)); w2 = int(m.textlength(sub, font=f2))
+        bw = w1 + 110; bh = 200; sw = w2 + 70; sh = 96; Wd = max(bw, sw) + 40; Ht = bh + sh + 10 + 30
+        L = Image.new("RGBA", (Wd, Ht), (0, 0, 0, 0)); d = ImageDraw.Draw(L); x0 = (Wd - bw) // 2
+        d.rectangle([x0 + 12, 12, x0 + bw + 12, bh + 12], fill=(0, 0, 0, 110))                   # hard drop shadow
+        d.rectangle([x0, 0, x0 + bw, bh], fill=WHITE); d.rectangle([x0, 0, x0 + 26, bh], fill=GREEN)   # Tifo box, green edge
+        d.text((x0 + 26 + (bw - 26 - w1) / 2, bh / 2 - 98), top, font=f1, fill=INK)
+        sx = (Wd - sw) // 2; sy = bh + 10
+        d.rectangle([sx, sy, sx + sw, sy + sh], fill=GREEN); d.text((sx + 35, sy + sh / 2 - 46), sub, font=f2, fill=WHITE)
+        _CARDL[k] = L.rotate(-2.5, expand=True, resample=Image.BICUBIC)
+    return _CARDL[k]
+def chapter_card(im, T):
+    c = card_at(T)
+    if not c: return
+    k, u, span = c; L = card_layer(k)
+    if u < CARD_IN: q = u / CARD_IN; s = 1.6 - 0.68 * eout(q); al = min(1.0, q * 2.5)        # slam: big to a little under size
+    elif u < CARD_IN + 0.08: s = 0.92 + 0.08 * eout((u - CARD_IN) / 0.08); al = 1.0             # settle with a bump
+    elif u > span - CARD_OUT: q = (u - (span - CARD_OUT)) / CARD_OUT; s = 1.0 + 0.12 * q; al = 1.0 - q   # out: punch forward and fade
+    else: s = 1.0; al = 1.0
+    sh = 14 * (1 - min(1, (u - CARD_IN) / 0.1)) if u >= CARD_IN else 0.0                     # a short shake on impact
+    if al < 1.0: L = L.copy(); L.putalpha(L.getchannel("A").point(lambda v: int(v * al)))
+    kit.paste_at(im, L, s, W / 2 + sh * math.sin(u * 90), CARD_Y)
+
+# ---------------------------------------------------------------- captions: Tifo label boxes, the spoken word in green
+CAP_Y = 1250
+CAPY = {"setup": 1330, "r2b": 1330, "ex": 1330, "r1a": 1330, "r1b": 1330, "r1c": 1330, "r2a": 1330}
+def caption7(im, T):
+    k = None
+    for kk in LINES:
+        if START[kk] - 0.02 <= T < scene_end(kk): k = kk
+    if k is None or T > T_TAIL: return
+    tt = T - START[k]; ws, blocks = WORDS[k]; ts = WT[k]
+    idx = max([i for i, t0 in enumerate(ts) if tt >= t0 - 0.03] or [0])
+    spoken = tt <= DUR[k] + 0.05
+    blk = next(b for b in blocks if idx in [i for ln in b for i in ln])
+    if k == LINES[0] and tt < 0.22: return          # the hook: the line lands just after Cunha drops in
+    if k == "reveal" and tt > _tp(): return          # the punch-in plays clean
+    if k == "reveal" and tt < REV + REV_TR / 2: return   # the reveal: the KYLIAN MBAPPÉ stamp is the caption (until its transition is done)
+    if card_at(T): return                             # a REASON card is up
+    d = ImageDraw.Draw(im); dark = VARIANT == "B"; y0 = min(CAPY.get(k, CAP_Y), CAP_MAX + 4 - 100 * len(blk))
+    for li, ln in enumerate(blk):
+        size = 62; f = PX(size); txt = " ".join(ws[i] for i in ln)
+        while d.textlength(txt, font=f) > 950: size -= 2; f = PX(size)
+        w = d.textlength(txt, font=f); x = W / 2 - w / 2; y = y0 + li * 100
+        box = (x - 24, y - 10, x + w + 24, y + 86); d.rectangle(box, fill=LABEL_DARK if dark else WHITE); reg(f"caption:{li}", box)
+        for i in ln:
+            wd = ws[i]; ww = d.textlength(wd, font=f); on = (i == idx and spoken)
+            if dark:
+                if on: d.rectangle([x - 6, y + 76, x + ww + 6, y + 84], fill=GREEN)
+                d.text((x, y), wd, font=f, fill=WHITE)
+            else: d.text((x, y), wd, font=f, fill=(20, 150, 70) if on else INK)
+            x += d.textlength(wd + " ", font=f)
+
+# ================================================================== SCENES (u = seconds into the line)
+_PITCH = None
+def pitch_real(h0=740):
+    """The realistic stadium + mown grass behind the real photos (approved mock)."""
+    global _PITCH
+    if _PITCH is not None: return _PITCH.copy()
+    rng = np.random.default_rng(7); img = np.zeros((H, W, 3), np.float32)
+    y = np.linspace(0, 1, h0)[:, None]; img[:h0] = (np.array([12, 16, 28]) * (1 - y) + np.array([22, 26, 36]) * y)[:, None, :]
+    crowd = rng.random((h0 - 380, W)) * 0.5; crowd = np.array(Image.fromarray((crowd * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6))) / 255
+    cc = rng.integers(0, 4, (h0 - 380, W)); pal = np.array([[60, 40, 45], [45, 48, 70], [70, 70, 78], [40, 44, 50]], np.float32)
+    img[380:h0] = img[380:h0] * 0.5 + pal[cc] * crowd[..., None] * 1.3
+    L = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    glow = Image.new("L", (W, H), 0); g = ImageDraw.Draw(glow)
+    for x in (120, 420, 700, 980): g.ellipse([x - 90, 250, x + 90, 360], fill=150)
+    glow = glow.filter(ImageFilter.GaussianBlur(60)); L = Image.composite(Image.new("RGB", (W, H), (210, 220, 235)), L, glow)
+    img = np.array(L).astype(np.float32)
+    ys = np.arange(h0, H); dd = 6000.0 / (ys - h0 + 30)
+    stripe = np.where((np.floor(dd / 4.5) % 2) == 0, 1.0, 0.84)[:, None]
+    base = np.array([46, 128, 54], np.float32); far = np.array([70, 104, 82], np.float32)
+    t = np.clip((ys - h0) / (H - h0), 0, 1)[:, None]; t = t ** 0.6
+    col = (far * (1 - t) + base * t)[:, None, :] * stripe[..., None]
+    n = rng.normal(0, 1, ((H - h0) // 3, W)).astype(np.float32)
+    nI = Image.fromarray(np.clip(128 + n * 45, 0, 255).astype(np.uint8)).resize((W, H - h0), Image.BILINEAR)
+    blot = Image.fromarray(np.clip(128 + rng.normal(0, 1, (40, 30)) * 50, 0, 255).astype(np.uint8)).resize((W, H - h0), Image.BICUBIC)
+    n = (np.array(nI).astype(np.float32) - 128) / 128 * 0.7 + (np.array(blot).astype(np.float32) - 128) / 128 * 0.5
+    amp = (0.05 + 0.12 * t)[..., None]
+    img[h0:] = np.broadcast_to(col, (H - h0, W, 3)) * (1 + n[..., None] * amp)
+    L = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)); d2 = ImageDraw.Draw(L)
+    B = Image.new("RGB", (W, 30), (14, 17, 24)); dB = ImageDraw.Draw(B)
+    pal = [(38, 52, 88), (70, 30, 36), (26, 58, 46), (48, 48, 56), (60, 52, 30)]
+    for i in range(12): dB.rectangle([i * W // 12 + 2, 4, (i + 1) * W // 12 - 2, 26], fill=pal[(i * 3) % 5])
+    B = B.filter(ImageFilter.GaussianBlur(1.6)); L.paste(B, (0, h0 - 30))
+    d2.line([(0, h0), (W, h0)], fill=(10, 12, 16), width=3)
+    d2.line([(0, h0 + 70), (W, h0 + 40)], fill=(225, 232, 225), width=5)
+    d2.line([(-200, H), (700, h0 + 50)], fill=(225, 232, 225), width=9)
+    yy, xx = np.mgrid[0:H, 0:W]; v = 1 - 0.35 * (((xx - W / 2) / (W / 1.2)) ** 2 + ((yy - H * 0.55) / (H / 1.1)) ** 2)
+    a = np.array(L).astype(np.float32) * np.clip(v, 0.6, 1)[..., None]
+    _PITCH = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA"); return _PITCH.copy()
+
+PL_TOP = BAR_Y + 100 + 64 + 26; FEET = 1190      # players stand between the pill and the caption
+_CUT = {}
+def cut(name):
+    if name not in _CUT:
+        hh = FEET - PL_TOP - 40
+        if name == "cunha": _CUT[name] = fade_bottom(outline2(pad(sized(RCc, int(hh * 1.08)), 12)))
+        elif name == "mbappe": _CUT[name] = outline2(pad(sized(RMc, hh), 12))
+        elif name == "sil": _CUT[name] = outline2(pad(silhouette(sized(RMc, hh)), 12))
+    return _CUT[name]
+def real_pair(im, drop=1.0, slide=0.0, mb="none", fill=0.0, q=True, lift=0.0, mb_out=0.0, cslide=None):
+    """The hook / tease / end layout: real Cunha, then the black Mbappé silhouette with a "?" (or the real Mbappé)."""
+    cun = cut("cunha"); cx = 540 - 250 * (slide if cslide is None else cslide)
+    y = -cun.height + (PL_TOP - 12 + cun.height) * drop - (PL_TOP + cun.height) * lift
+    if drop < 1:
+        for k in range(1, 4): im.alpha_composite(_fade(cun, 0.2 / k), (int(cx - cun.width / 2), int(y - k * 80)))
+    if y + cun.height > 0: put(im, cun, cx - cun.width / 2, y, "body:cunha_photo" if drop >= 1 and lift <= 0 else "fx:moving")
+    if mb == "none" or slide <= 0: return
+    S = cut("sil"); R = cut("mbappe")
+    mx = W + 10 - (W + 10 - (800 - S.width / 2)) * slide + (W + 40 - (800 - S.width / 2)) * mb_out; my = FEET - S.height + 12
+    if mb == "real": put(im, R, mx, my, "body:mbappe_photo"); return
+    put(im, S, mx, my, "body:mbappe_sil")
+    if fill > 0:                 # the real Mbappé fills in from his feet up
+        m = Image.new("L", R.size, 0); ImageDraw.Draw(m).rectangle([0, int(R.height * (1 - fill)), R.width, R.height], fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(18)); Rm = R.copy(); Rm.putalpha(Image.fromarray(np.minimum(np.array(R.getchannel("A")), np.array(m))))
+        im.alpha_composite(Rm, (int(mx), int(my)))
+    if q:
+        qx, qy, qL = fit_q(S); im.alpha_composite(qL, (int(mx + qx), int(my + qy))); reg("label:?", (mx + qx, my + qy, mx + qx + qL.width, my + qy + qL.height))
+
+DROP0 = 0.35                 # how far in Cunha is on frame 0 (the loop tail ends on exactly this)
+def S_hook(u):
+    im = pitch_real(); k = LINES[0]
+    drop = DROP0 + (1 - DROP0) * eout(u / 0.25)      # frame 0: Cunha already coming in from the top
+    ts = wtime(k, "so") if k == "hA" else wtime(k, "explained")
+    slide = eout((u - ts + 0.05) / 0.35) if u >= ts - 0.05 else 0.0
+    real_pair(im, drop, slide, mb="sil"); return im
+
+def S_tease(u):          # l7: "And one of the best players in the world does it too." The silhouette comes back and fills in
+    im = pitch_real(); slide = eout(u / 0.3)          # in and settled by 0.3 s, then held to the transition
+    fill = 0.0                     # stays a clean black silhouette with the "?", as in the hook
+    real_pair(im, 1.0, slide, mb="sil", fill=fill); return im
+
+def S_end(u):            # l9 + the loop tail: both real, then they leave so the last frame is the first frame
+    im = pitch_real(); q = sstep(0, 1, (u - DUR["l9"] - POST9) / TAIL) if TAIL > 0 else 0.0
+    real_pair(im, 1.0 - (1 - DROP0) * q, 1.0, mb="real", mb_out=q, cslide=1.0 - q); return im   # back to frame 0: centred, half in from the top
+
+# ---------------------------------------------------------------- l2: balls into two nets
+def real_ball(r):
+    s = 4 * r; a = np.zeros((s, s, 4), np.uint8)
+    yy, xx = np.mgrid[0:s, 0:s]; dx = (xx - s / 2) / (s / 2); dy = (yy - s / 2) / (s / 2); rr = dx * dx + dy * dy; ins = rr <= 1
+    z = np.sqrt(np.clip(1 - rr, 0, 1)); lig = np.clip(0.25 + 0.75 * (z * 0.7 - dx * 0.35 - dy * 0.45), 0, 1)
+    for c in range(3): a[..., c] = (lig * 250).astype(np.uint8)
+    a[..., 3] = ins * 255; L = Image.fromarray(a); d = ImageDraw.Draw(L); c = s / 2
+    for ang, dist, sz in [(-20, 0.15, 0.22)] + [(-110 + 72 * i, 0.85, 0.17) for i in range(5)]:
+        px = c + dist * c * math.cos(math.radians(ang)) * 0.8; py = c + dist * c * math.sin(math.radians(ang)) * 0.8
+        d.polygon([(px + sz * c * math.cos(math.radians(ang + 90 + 72 * j)), py + sz * c * math.sin(math.radians(ang + 90 + 72 * j))) for j in range(5)], fill=(40, 42, 50))
+    m = Image.new("L", (s, s), 0); ImageDraw.Draw(m).ellipse([0, 0, s - 1, s - 1], fill=255); L.putalpha(Image.fromarray(np.minimum(np.array(m), np.array(L.getchannel("A")))))
+    sh = Image.new("RGBA", (s + 20, s + 20), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse([4, 4, s + 16, s + 16], fill=(0, 0, 0, 110)); sh = sh.filter(ImageFilter.GaussianBlur(5)); sh.paste(L, (6, 2), L)
+    return sh.resize(((s + 20) // 2, (s + 20) // 2), Image.LANCZOS)
+BALL = None
+def net_goal(im, x0, y0, w, h, balls, title, num, col):
+    """balls = list of (fraction of the ball shown, drop progress 0..1)."""
+    global BALL
+    if BALL is None: BALL = real_ball(44)
+    d = ImageDraw.Draw(im)
+    for i in range(0, w, 26): d.line([(x0 + i, y0), (x0 + i + 10, y0 + h)], fill=(200, 205, 215), width=2)
+    for j in range(0, h, 26): d.line([(x0, y0 + j), (x0 + w, y0 + j)], fill=(220, 220, 230), width=2)
+    d.rectangle([x0 - 14, y0 - 14, x0 + w + 14, y0], fill=WHITE); d.rectangle([x0 - 14, y0, x0, y0 + h], fill=WHITE); d.rectangle([x0 + w, y0, x0 + w + 14, y0 + h], fill=WHITE)
+    B = BALL; bw = B.width - 6; cols = w // bw
+    for i, (frac, pr) in enumerate(balls):
+        r_, c_ = divmod(i, cols); x = x0 + 10 + c_ * bw; y = y0 + h - B.height - r_ * (bw - 8)
+        y = y - (1 - eout(pr)) * 520
+        b = B if frac >= 1 else B.crop((0, 0, int(B.width * frac), B.height)); im.paste(b, (int(x), int(y)), b)
+    f = PX(44); tw = d.textlength(title, font=f); d.text((x0 + w / 2 - tw / 2, y0 - 90), title, font=f, fill=WHITE, stroke_width=5, stroke_fill=DARK)
+    reg("label:" + title, (x0 + w / 2 - tw / 2, y0 - 90, x0 + w / 2 + tw / 2, y0 - 30))
+    f = PX(120); tw = d.textlength(num, font=f); d.text((x0 + w / 2 - tw / 2, y0 + h + 14), num, font=f, fill=col, stroke_width=8, stroke_fill=DARK)
+    reg("label:num " + title, (x0 + w / 2 - tw / 2, y0 + h + 40, x0 + w / 2 + tw / 2, y0 + h + 150))
+# ---------------------------------------------------------------- setup: 10, 10, 34 balls into three nets
+SMALL_BALL = None
+def S_nets(u):
+    global SMALL_BALL
+    im = blank().convert("RGBA")
+    if SMALL_BALL is None: SMALL_BALL = real_ball(20)
+    B = SMALL_BALL; bw = B.width - 4
+    t10 = wtime("setup", "10") - 0.1; t34 = wtime("setup", "34") - 0.15
+    nets = [("2022/23", 10, t10, 0.06), ("2023/24", 10, t10 + 0.12, 0.06), ("2024/25", 34, t34, 0.028)]
+    label(im, "Raphinha · goals per season", W / 2, 600, size=40, bg=(30, 36, 50), name="title")
+    d = ImageDraw.Draw(im); NW, NH, Y0 = 290, 330, 730
+    for j, (title, n, t0, step) in enumerate(nets):
+        x0 = 60 + j * (NW + 40)
+        for i in range(0, NW, 24): d.line([(x0 + i, Y0), (x0 + i + 9, Y0 + NH)], fill=(200, 205, 215), width=2)
+        for i in range(0, NH, 24): d.line([(x0, Y0 + i), (x0 + NW, Y0 + i)], fill=(220, 220, 230), width=2)
+        d.rectangle([x0 - 12, Y0 - 12, x0 + NW + 12, Y0], fill=WHITE); d.rectangle([x0 - 12, Y0, x0, Y0 + NH], fill=WHITE); d.rectangle([x0 + NW, Y0, x0 + NW + 12, Y0 + NH], fill=WHITE)
+        cols = (NW - 8) // bw; shown = 0
+        for i in range(n):
+            ti = t0 + i * step
+            if u < ti: break
+            r_, c_ = divmod(i, cols); x = x0 + 6 + c_ * bw; y = Y0 + NH - B.height - r_ * (bw - 6) - (1 - eout((u - ti) / 0.2)) * 480
+            im.alpha_composite(B, (int(x), int(y))); shown += 1
+        f = PX(40); tw = d.textlength(title, font=f); d.text((x0 + NW / 2 - tw / 2, Y0 - 80), title, font=f, fill=WHITE, stroke_width=5, stroke_fill=DARK)
+        reg("label:" + title, (x0 + NW / 2 - tw / 2, Y0 - 80, x0 + NW / 2 + tw / 2, Y0 - 24))
+        num = str(shown); f = PX(110); tw = d.textlength(num, font=f)
+        d.text((x0 + NW / 2 - tw / 2, Y0 + NH + 10), num, font=f, fill=GREEN if j == 2 else (200, 206, 220), stroke_width=8, stroke_fill=DARK)
+        reg("label:num " + title, (x0 + NW / 2 - tw / 2, Y0 + NH + 34, x0 + NW / 2 + tw / 2, Y0 + NH + 134))
+    return im
+
+# ---------------------------------------------------------------- little 3D helpers for the middle
+STAND = pose(Lk=6, Rk=6, Lf=3, Rf=3, aLab=8, aRab=8, aLe=-10, aRe=-10)
+def man_at(x, z, yaw, t, speed):
+    """A man at (x, z) facing yaw (degrees: 0 = +x, 90 = +z). speed 0..1 blends standing into the run cycle."""
+    p = mix7(STAND, run_pose(t), min(1.0, max(0.0, speed))); return skeleton7(p, (x, z), yaw=yaw)
+def yaw_of(dx, dz): return math.degrees(math.atan2(dz, dx))
+def ground_line(d, cam, pts3, col=YEL, w=9, dotted_=True):
+    q = [cam.p([x, 0.02, z])[:2] for x, z in pts3]
+    for a, b in zip(q, q[1:]):
+        if dotted_: dotted(d, a, b, col=col, w=w, dash=20, gap=14)
+        else: d.line([a, b], fill=col, width=w)
+def tag(im, cam, J, t, size=34, fg=WHITE, dy=40, name=None):
+    p = cam.p([J["pelvis"][0], 0, J["pelvis"][2]]); label(im, t, p[0], p[1] + dy, size=size, fg=fg, name=name or ("tag " + t))
+def head_xy(cam, J): return cam.p(J["head"])[:2]
+
+# ---------------------------------------------------------------- Reason 1 (r1a + r1b): wide, drift inside, the defender has to pick
+R1_A, R1_B = (-23.5, -6.5), (-16.0, -0.8)          # Raphinha: wide left, then into the middle
+R1_Y = (-18.5, 4.6)                                 # Yamal: wide right
+R1_D = (-12.0, -1.4)                                 # the defender
+def r1_state(v):
+    """v = seconds since the r1a picture started. Returns (raph pos, raph yaw, speed, drift progress 0..1)."""
+    t_d = (START["r1a"] - SS["r1a"]) + wtime("r1a", "drifts") - 0.35
+    if v < t_d:                                       # jogs up the left wing
+        q = v / max(0.1, t_d); x = R1_A[0] + 1.5 * q; return (x, R1_A[1]), 0.0, 0.55, 0.0, v
+    k = eout(min(1.0, (v - t_d) / 1.5)); x0 = R1_A[0] + 1.5
+    x = x0 + (R1_B[0] - x0) * k; z = R1_A[1] + (R1_B[1] - R1_A[1]) * k
+    return (x, z), yaw_of(R1_B[0] - x0, R1_B[1] - R1_A[1]) * (1 - sstep(0.85, 1, k)), 1.0 - 0.6 * sstep(0.8, 1.0, k), k, v
+def r1_cam(): return Cam([-33.0, 5.0, -0.6], [-15.5, 0.0, -0.6], fov=56, cy=930)
+def S_r1(T):
+    v = T - SS["r1a"]; (x, z), yw, sp, k, _ = r1_state(v); cam = r1_cam()
+    R = man_at(x, z, yw, v, sp)
+    t_why = SS["r1b"] - SS["r1a"]; in_why = v >= t_why
+    wv = v - (START["r1b"] - SS["r1a"])
+    dz = R1_D[1]
+    if in_why: dz = R1_D[1] + 1.4 * math.sin(max(0.0, wv) * 4.2) * sstep(0, 0.4, wv)     # he sways: him, or Yamal?
+    Dd = man_at(R1_D[0], dz, 180, v, 0.25)
+    Y = man_at(R1_Y[0] + 0.6 * min(v, 3) / 3, R1_Y[1], 0, v, 0.3)
+    ball = (np.array([x + 0.45, 0.11, z + 0.1]), None)
+    im = scene3d(cam, [(Dd, KITS["opp"], "def"), (Y, KITS["yamal"], "yamal"), (R, KITS["raph"], "raph")], [ball]); d = ImageDraw.Draw(im)
+    if k > 0:
+        x0 = R1_A[0] + 1.5; n = 12; path = []
+        for i in range(n + 1):
+            kk = k * i / n; path.append((x0 + (R1_B[0] - x0) * kk, R1_A[1] + (R1_B[1] - R1_A[1]) * kk))
+        ground_line(d, cam, path)
+    if not in_why:
+        label(im, "HOW", 150, 610, size=54, bg=GREEN, fg=INK, name="how")
+        label(im, "Starts wide, drifts inside", W / 2 + 80, 610, size=40, name="how2")
+        tag(im, cam, R, "Raphinha", name="traph"); tag(im, cam, Y, "Yamal", name="tyamal")
+    else:
+        label(im, "WHY", 150, 610, size=54, bg=YEL, fg=INK, name="why")
+        label(im, "2 v 1", W / 2 + 40, 610, size=48, name="why2")
+        hd = head_xy(cam, Dd); hr = head_xy(cam, R); hy = head_xy(cam, Y)
+        t_f = wtime("r1b", "follow") - 0.1; t_l = wtime("r1b", "leave") - 0.1
+        if wv >= t_f: arrow(d, (hd[0] - 20, hd[1] - 40), (hr[0] + 30, hr[1] - 50), col=WHITE, w=9, head=26)
+        if wv >= t_l: arrow(d, (hd[0] + 20, hd[1] - 40), (hy[0] - 30, hy[1] - 50), col=YEL, w=9, head=26)
+        if wv >= -0.1: label(im, "?", hd[0], hd[1] - 95, size=70, fg=YEL, name="defq")
+        tag(im, cam, R, "Raphinha", name="traph"); tag(im, cam, Y, "Yamal", fg=YEL, name="tyamal")
+    illus(im, y=680); return im
+def S_r1a(u): return S_r1(START["r1a"] + u)
+def S_r1b(u): return S_r1(START["r1b"] + u)
+
+# ---------------------------------------------------------------- r1c: either way, someone is open (Yamal scores)
+def S_r1c(u):
+    at = min(TC + 0.9, 0.35 + max(0.0, u) * 1.0)
+    x0, z0 = -21.0, 4.0; tgt = (GX + 0.3, 0.6, -2.7)
+    Yj = striker("yamal", at, x0, z0); b = ball_at("yamal", at, x0, z0, tgt, -1.2)
+    tr = [ball_at("yamal", at - i * 0.025, x0, z0, tgt, -1.2) for i in range(10, -1, -1)] if TC < at < TC + 0.75 else None
+    K = keeper_at(at, tgt[2], TC + 0.3)
+    R = man_at(-14.5 + 0.8 * min(u, 1.5), -3.0, 20, u, 0.4); Dd = man_at(-12.8, -2.2 + 0.2 * min(u, 1), 200, u, 0.2)
+    cam = Cam([-23.0, 2.7, 9.0], [-8.0, 0.6, 0.6], fov=56, cy=930)
+    im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (Dd, KITS["opp"], "def"), (R, KITS["raph"], "raph"), (Yj, KITS["yamal"], "yamal")], [(b, tr)])
+    if at < TC + 0.1:
+        p = cam.p(Yj["head"]); label(im, "FREE", p[0], p[1] - 90, size=46, bg=YEL, fg=INK, name="free")
+    t_in = (TC + 0.62 - 0.35)
+    if u >= t_in: stamp(im, "GOAL", (u - t_in) * 1.2, W / 2 + 150, 640, size=78, bg=GREEN, rot=-4, name="goal")
+    illus(im, y=740); return im
+
+# ---------------------------------------------------------------- Reason 2: the press, then the finish
+P_X0, P_Z0 = -20.0, 0.0                 # Raphinha's run (contact at about x = -12.2)
+P_D = (-16.1, -0.65)                     # the defender with the ball, facing his own goal's way out
+P_TGT = (GX + 0.3, 0.7, 2.6)
+def press_at(u, k="r2a"):
+    t_p = wtime(k, "press") + 0.15; t_t = wtime(k, "then"); t_f = wtime(k, "finishes") if k == "r2a" else t_t + 0.4
+    if u < 0.4: return 0.0
+    if u < t_p: return 0.62 * (u - 0.4) / max(0.1, t_p - 0.4)
+    if u < t_t: return 0.62 + 0.2 * (u - t_p) / max(0.1, t_t - t_p)
+    if u < t_f: return 0.82 + (TC - 0.82) * (u - t_t) / max(0.1, t_f - t_t)
+    return min(TC + 0.9, TC + (u - t_f))
+def S_r2a(u):
+    u = max(0.0, u); at = press_at(u); WIN = 0.6
+    R = striker("raph", at, P_X0, P_Z0)
+    lost = sstep(WIN, WIN + 0.4, at)
+    Dp = mix7(STAND, G_BRAKE, lost); Dp["pitch"] = -8 * lost
+    Dd = skeleton7(Dp, (P_D[0] + 0.5 * lost, P_D[1] - 0.6 * lost), yaw=180 - 50 * lost)
+    if at < WIN: b = np.array([P_D[0] - 0.55, 0.11, P_D[1] + 0.05]); tr = None
+    else:
+        b = ball_at("raph", at, P_X0, P_Z0, P_TGT, 1.4)
+        tr = [ball_at("raph", at - i * 0.025, P_X0, P_Z0, P_TGT, 1.4) for i in range(10, -1, -1)] if TC < at < TC + 0.75 else None
+    K = keeper_at(at, P_TGT[2], TC + 0.3)
+    cam = Cam([-24.0, 3.0, 3.6], [-9.5, 0.5, -0.3], fov=54, cy=940)
+    im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (Dd, KITS["opp"], "def"), (R, KITS["raph"], "raph")], [(b, tr)]); d = ImageDraw.Draw(im)
+    if 0.05 < at < WIN + 0.1:              # the press: a ring on the man with the ball, an arrow from Raphinha
+        pd = cam.p([P_D[0], 0, P_D[1]]); d.ellipse([pd[0] - 90, pd[1] - 26, pd[0] + 90, pd[1] + 26], outline=YEL, width=7)
+        pr = cam.p([R["pelvis"][0], 0, R["pelvis"][2]]); arrow(d, (pr[0] + 40, pr[1] - 10), (pd[0] - 70, pd[1] - 10), col=YEL, w=10, head=30)
+        label(im, "PRESS", (pr[0] + pd[0]) / 2, min(pd[1] + 70, 1150), size=46, bg=YEL, fg=INK, name="press")
+    if at >= WIN: stamp(im, "WINS IT", (at - WIN) * 2.5, 300, 640, size=60, bg=YEL, fg=INK, rot=-4, name="wins")
+    if at >= TC + 0.62: stamp(im, "FINISHES IT", (at - TC - 0.62) * 2.0, W - 300, 760, size=56, bg=GREEN, rot=3, name="fin")
+    illus(im, y=870); return im
+
+# ---------------------------------------------------------------- r2b: he shoots a lot (a shot map, top-down)
+SHOTS = [(-7, 14), (4, 11), (-12, 18), (9, 20), (1, 8), (-3, 24), (12, 13)]
+def S_r2b(u):
+    im = blank().convert("RGBA"); d = ImageDraw.Draw(im)
+    S = 19; GY = 760; CX = W / 2
+    def P(lat, dep): return (CX + lat * S, GY + dep * S)
+    for i in range(10): d.rectangle([60, GY + i * 54 - 54, W - 60, GY + i * 54], fill=(44, 132, 62) if i % 2 else (50, 144, 68))
+    Lc = (236, 244, 236); d.line([P(-26, 0), P(26, 0)], fill=Lc, width=5)
+    for hw, dp in ((20.16, 16.5), (9.16, 5.5)): d.line([P(-hw, 0), P(-hw, dp), P(hw, dp), P(hw, 0)], fill=Lc, width=5)
+    sp = P(0, 11); d.ellipse([sp[0] - 5, sp[1] - 5, sp[0] + 5, sp[1] + 5], fill=Lc)
+    r = 9.15 * S; d.arc([sp[0] - r, sp[1] - r, sp[0] + r, sp[1] + r], 37, 143, fill=Lc, width=5)
+    g0, g1 = P(-3.66, -1.6), P(3.66, 0); d.rectangle([g0, g1], outline=WHITE, width=7)
+    t0 = wtime("r2b", "shoots") - 0.1
+    for i, (lat, dep) in enumerate(SHOTS):
+        ti = t0 + i * 0.17
+        if u < ti: break
+        k = eout((u - ti) / 0.22); a = np.array(P(lat, dep)); tg = np.array(P(((i * 37) % 7 - 3) * 0.9, 0.2)); e = a + (tg - a) * k
+        d.line([tuple(a), tuple(e)], fill=DARK, width=12); d.line([tuple(a), tuple(e)], fill=YEL, width=6)
+        d.ellipse([a[0] - 16, a[1] - 16, a[0] + 16, a[1] + 16], fill=KITS["raph"]["shirt"], outline=WHITE, width=4)
+    label(im, "Raphinha's shots", W / 2, 600, size=44, name="title")
+    label(im, "La Liga 2026/27 (illustration)", W / 2, 660, size=28, fg=(220, 226, 236), name="sub")
+    t_s = wtime("r2b", "over") - 0.05
+    if u >= t_s: stamp(im, "3+ SHOTS / GAME", u - t_s, W / 2, 1180, size=66, bg=YEL, fg=INK, rot=-3, name="shots")
+    illus(im, y=700); return im
+
+# ---------------------------------------------------------------- ex: Barcelona 4-1 Bayern: the press from the left, then three goals
+def S_ex(u):
+    u = max(0.0, u); t_then = wtime("ex", "then") - 0.1
+    if u < t_then:
+        q = eout(u / max(0.2, t_then)); A0, B0 = (-27.0, -12.0), (-19.6, -3.6)
+        x, z = A0[0] + (B0[0] - A0[0]) * q, A0[1] + (B0[1] - A0[1]) * q
+        R = man_at(x, z, yaw_of(B0[0] - A0[0], B0[1] - A0[1]), u, 1.0 - 0.5 * sstep(0.85, 1, q))
+        Db = man_at(-18.2, -2.4, 200, u, 0.15 + 0.5 * sstep(0.7, 1, q))
+        Db2 = man_at(-14.5, 4.0, 190, u, 0.2)
+        ball = (np.array([-18.75, 0.11, -2.55]) if q < 0.92 else np.array([x + 0.5, 0.11, z + 0.3]), None)
+        cam = Cam([-35.0, 9.0, -9.0], [-17.0, 0.0, -2.0], fov=48, cy=930)
+        im = scene3d(cam, [(Db2, KITS["bayern"], "def2"), (Db, KITS["bayern"], "def"), (R, KITS["raph"], "raph")], [ball]); d = ImageDraw.Draw(im)
+        ground_line(d, cam, [(A0[0] + (B0[0] - A0[0]) * q * i / 10, A0[1] + (B0[1] - A0[1]) * q * i / 10) for i in range(11)])
+        tag(im, cam, R, "Raphinha", name="traph")
+        if q > 0.5: label(im, "PRESS FROM THE LEFT", W / 2, 760, size=44, bg=YEL, fg=INK, name="pressleft")
+    else:
+        v = u - t_then; cam = Cam([-13.5, 2.0, 0.0], [0.0, 1.0, 0.0], fov=44, cy=1010)
+        shots = [((-11.5, -4.0), (GX + 0.3, 0.5, 2.8)), ((-10.0, 3.0), (GX + 0.3, 1.9, -2.9)), ((-12.5, 0.5), (GX + 0.3, 0.4, -2.6))]
+        balls = []; scored = 0
+        for i, ((sx, sz), tg) in enumerate(shots):
+            ts = 0.05 + i * 0.36; w = v - ts
+            if w < 0: continue
+            k = min(1.0, w / 0.32); a = np.array([sx, 0.11, sz]); tgv = np.array(tg); mid = (a + tgv) / 2 + np.array([0, 0.6, 0])
+            pt = (1 - k) ** 2 * a + 2 * (1 - k) * k * mid + k * k * tgv
+            if k >= 1: scored += 1; pt = tgv + np.array([0.6, -min(tgv[1] - 0.11, (w - 0.32) * 5), 0])
+            trl = [(1 - kk) ** 2 * a + 2 * (1 - kk) * kk * mid + kk * kk * tgv for kk in np.linspace(max(0, k - 0.3), k, 8)] if k < 1 else None
+            balls.append((pt, trl))
+        side = 1 if scored % 2 else -1
+        K = skeleton7(mix7(K_SET, K_DIVE_L if side > 0 else K_DIVE_R, sstep(0, 0.25, (v - 0.05) % 0.36)), (GX - 0.6, 0.0), yaw=180)
+        R = man_at(-3.6, -2.7, 20, v, 0.0)
+        im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (R, KITS["raph"], "raph")], balls); d = ImageDraw.Draw(im)
+        t_4 = wtime("ex", "four") - 0.08 - t_then
+        if scored and v < t_4: label(im, f"GOAL {scored}", W / 2, 770, size=56, bg=GREEN, fg=WHITE, name="count")
+        t_4 = wtime("ex", "four") - 0.08 - t_then
+        if v >= t_4: stamp(im, "HAT-TRICK / 4-1", v - t_4, W / 2, 770, size=70, bg=RED, rot=-3, name="hattrick")
+    label(im, "Barcelona 4-1 Bayern", W / 2, 586, size=48, name="title")
+    label(im, "Champions League · Oct 2024", W / 2, 644, size=30, fg=(220, 226, 236), name="sub")
+    illus(im, y=690); return im
+
+# ---------------------------------------------------------------- THE REVEAL: photo, then 3D with the La Liga goal bars, both celebrate
+def _rev_line(): return max(1.0, wtime("reveal", "in") - 0.12)
+def _reveal(u):
+    """On "Kylian": a white flash and a ripple, the black "?" silhouette fills with the real Mbappé (feet up, fast), the "?" pops
+    off, and a KYLIAN MBAPPÉ stamp slams in. Same layout and spot as the turn, so the cut from the turn is invisible."""
+    im = pitch_real(); fill = eout(u / 0.2) if u > 0 else 0.0
+    real_pair(im, 1.0, 1.0, mb="sil", fill=fill, q=False)
+    S = cut("sil"); mx = 800 - S.width / 2; my = FEET - S.height + 12; ccx, ccy = mx + S.width / 2, my + S.height * 0.42
+    if u < 0.3:
+        qx, qy, qL = fit_q(S); k = max(0.0, u) / 0.3; a = 1 - k if u > 0 else 1.0
+        if a > 0.02:
+            L = qL.resize((int(qL.width * (1 + 0.6 * k)), int(qL.height * (1 + 0.6 * k))), Image.LANCZOS)
+            if a < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * a)))
+            im.alpha_composite(L, (int(mx + qx + qL.width / 2 - L.width / 2), int(my + qy + qL.height / 2 - L.height / 2 - 260 * eout(k))))
+    if 0 <= u < 0.45:
+        d = ImageDraw.Draw(im, "RGBA")
+        for j in range(2):
+            v = (u - 0.08 * j) / 0.37
+            if 0 < v < 1: r = 60 + 620 * eout(v); d.ellipse([ccx - r, ccy - r, ccx + r, ccy + r], outline=(255, 255, 255, int(230 * (1 - v))), width=int(16 * (1 - v)) + 2)
+    if 0 <= u < 0.22:
+        fl = Image.new("RGBA", (W, H), (255, 255, 255, int(235 * (1 - u / 0.22) ** 1.5))); im.alpha_composite(fl)
+    if u >= 0.1: stamp(im, "KYLIAN MBAPPÉ", u - 0.1, W / 2, 1300, size=78, bg=GREEN, rot=-3, name="revealname")
+    return im
+RX, RZ = -8.0, 1.05                       # the two men stand in front of the goal, facing the camera
+R_UP = dict(pose(Lk=10, Rk=10, aLab=150, aRab=150, aLe=-10, aRe=-10), aLy=0.0, aRy=0.0)
+def _tp(): return DUR["reveal"] + 1.0 + NUDGE.get("punch", 0.0)          # the comedy push-in on Mbappé's deadpan face
+def _rev3d(u):
+    v = u - DUR["reveal"]                                                    # >0: the voice is done, the celebrations
+    jr = 0.0; pr = STAND; pm = STAND
+    if v > 0:
+        pr = mix7(STAND, R_UP, ease(v / 0.3)); jr = 0.28 * abs(math.sin(max(0, v - 0.2) * 5.5)) * sstep(0.2, 0.35, v)
+        pm = mix7(STAND, M_FOLD, ease(v / 0.4)); pm["pitch"] = -6 * ease(v / 0.5)
+    pr = dict(pr); pr["air"] = jr
+    Rj = skeleton7(pr, (RX, -RZ), yaw=180); Mj = skeleton7(pm, (RX, RZ), yaw=180 + 25 * ease(max(0, v) / 0.5))
+    e, l, fv, cy = np.array([RX - 6.2, 1.05, 0.0]), np.array([RX, 0.92, 0.0]), 46.0, 1000.0
+    q = eout((u - _tp()) / 0.16) if u > _tp() else 0.0
+    if q > 0:                                                                # PUNCH-IN on Mbappé's face (sound cue), then a slow creep
+        Hh = Mj["head"]; creep = 0.25 * min(1, (u - _tp()) / 1.5)
+        e = e + (Hh + np.array([-2.3 + creep, -0.05, -0.1]) - e) * q; l = l + (Hh - l) * q; fv = fv + (38 - fv) * q; cy = cy + (820 - cy) * q
+    cam = Cam(e, l, fov=fv, cy=cy)
+    im = scene3d(cam, [(Rj, KITS["raph"], "raph"), (Mj, KITS["mbappe"], "mbappe")], [])
+    if q == 0:                                                               # the goal bars
+        d = ImageDraw.Draw(im); X0 = 330; MAXW = 560
+        f = PX(30); d.text((W / 2 - d.textlength("La Liga goals, 2026/27", font=f) / 2, 552), "La Liga goals, 2026/27", font=f, fill=(220, 226, 236), stroke_width=4, stroke_fill=DARK)
+        reg("label:lltitle", (W / 2 - 200, 552, W / 2 + 200, 596))
+        for i, (nm, n, wd, col) in enumerate((("Raphinha", 21, "21", GREEN), ("Mbappé", 14, "14", (200, 206, 220)))):
+            y = 640 + i * 84; tw = wtime("reveal", wd) - 0.1; k = eout((u - tw) / 0.45) if u >= tw else 0.0
+            fN = PX(40); d.text((X0 - 20 - d.textlength(nm, font=fN), y - 26), nm, font=fN, fill=WHITE, stroke_width=5, stroke_fill=DARK)
+            d.rounded_rectangle([X0, y - 26, X0 + MAXW, y + 26], radius=14, fill=(40, 46, 58))
+            if k > 0.01:
+                bw = MAXW * n / 21 * k; d.rounded_rectangle([X0, y - 26, X0 + max(30, bw), y + 26], radius=14, fill=col)
+                ns = str(int(round(n * k))); d.text((X0 + max(30, bw) + 14, y - 30), ns, font=PX(46), fill=WHITE, stroke_width=5, stroke_fill=DARK)
+            reg("label:bar " + nm, (X0 - 20 - d.textlength(nm, font=fN), y - 30, X0 + MAXW + 80, y + 30))
+    illus(im, y=1440 - 34); return im
+REV_TR = 0.4; REV = _rev_line() + NUDGE.get("rev3d", 0.0)   # the photo holds over "Kylian Mbappé", then a ball transition into the 3D
+REV0 = NUDGE.get("reveal", 0.0)
+def S_reveal(u):
+    a0 = REV - REV_TR / 2
+    if u < a0: return _reveal(u - REV0)
+    if u < a0 + REV_TR:
+        A = _reveal(min(u, a0 - 1e-3) - REV0).convert("RGB"); Bm = _rev3d(u).convert("RGB"); BOX.clear()
+        return transition("ball", None, A, Bm, (u - a0) / REV_TR).convert("RGBA")
+    return _rev3d(u)
+
+SCENES = {LINES[0]: S_hook, "setup": S_nets, "r1a": S_r1a, "r1b": S_r1b, "r1c": S_r1c, "r2a": S_r2a, "r2b": S_r2b, "ex": S_ex,
+          "turn": S_tease, "reveal": S_reveal, "l9": S_end}
+def scene(k, T): return SCENES[k](T - START[k])
+
+# ================================================================== TRANSITIONS (football things carry you into the next scene)
+TR = 0.5
+TRANS = {"setup": ("runner", "raph"), "r1a": ("flip", None), "r1b": ("none", None), "r1c": ("net", None), "r2a": ("slide", None),
+         "r2b": ("keeper", None), "ex": ("var", None), "turn": ("flip", None), "reveal": ("cut", None), "l9": ("runner", "mbappe")}
+_RUN = {}
+def runner_sprite(kind, t):
+    key = (kind, round(t * 30))
+    if key not in _RUN:
+        J = striker(kind, (t * 0.65) % 0.6, 0, 0); p = J["pelvis"]
+        cam = Cam([p[0], 1.0, p[2] + 3.1], [p[0], 0.95, p[2]], fov=46, W=900, H=1500, cy=760)
+        L = Image.new("RGBA", (900, 1500), (0, 0, 0, 0)); draw_men7(L, cam, [(J, KITS[kind], kind)], boxes=False)
+        a = np.array(L); g = (a[..., 1] > 80) & (a[..., 0] < 60) & (a[..., 2] < 70); a[g, 3] = 0; _RUN[key] = Image.fromarray(a)
+    return _RUN[key]
+def sprite(name):
+    if name not in _RUN:
+        if name == "slide":
+            J = striker("cunha", TC + 0.3, 0, 0); p = J["pelvis"]; cam = Cam([p[0] + 0.2, 0.7, p[2] + 3.0], [p[0] + 0.2, 0.45, p[2]], fov=50, W=1000, H=900, cy=470)
+            L = Image.new("RGBA", (1000, 900), (0, 0, 0, 0)); draw_men7(L, cam, [(J, KITS["raph"], "raph")], boxes=False)   # a sliding press
+        else:
+            J = keeper_at(TC + 0.6, 2.5, TC); p = J["pelvis"]; cam = Cam([p[0] - 3.2, p[1] + 0.2, p[2]], [p[0], p[1], p[2]], fov=55, W=1100, H=1100, cy=550)
+            L = Image.new("RGBA", (1100, 1100), (0, 0, 0, 0)); draw_men7(L, cam, [(J, KITS["keeper"], "keeper")], boxes=False)
+        a = np.array(L); g = (a[..., 1] > 80) & (a[..., 0] < 60) & (a[..., 2] < 70); a[g, 3] = 0; _RUN[name] = Image.fromarray(a)
+    return _RUN[name]
+_BI = {}
+def ball_icon(r):
+    if r not in _BI:
+        L = Image.new("RGBA", (2 * r + 8, 2 * r + 8), (0, 0, 0, 0)); d = ImageDraw.Draw(L); c = r + 4
+        d.ellipse([c - r - 3, c - r - 3, c + r + 3, c + r + 3], fill=DARK); d.ellipse([c - r, c - r, c + r, c + r], fill=WHITE)
+        pts = [(c + r * 0.42 * math.cos(math.radians(-90 + 72 * i)), c + r * 0.42 * math.sin(math.radians(-90 + 72 * i))) for i in range(5)]
+        d.polygon(pts, fill=(30, 30, 34))
+        for i in range(5):
+            a = math.radians(-90 + 72 * i); d.line([(c + r * 0.42 * math.cos(a), c + r * 0.42 * math.sin(a)), (c + r * 0.95 * math.cos(a), c + r * 0.95 * math.sin(a))], fill=(30, 30, 34), width=max(2, r // 8))
+        _BI[r] = L
+    return _BI[r]
+def side_mask(px, py, nx, ny):
+    yy, xx = np.mgrid[0:H, 0:W]; return Image.fromarray((((xx - px) * nx + (yy - py) * ny) < 0).astype(np.uint8) * 255)
+def transition(kind, arg, A, Bm, p):
+    if kind == "cut": return A.copy() if p < 0.5 else Bm.copy()
+    if kind == "net":
+        out = A.copy() if p < 0.5 else Bm.copy(); d = ImageDraw.Draw(out, "RGBA")
+        k = sstep(0, 0.5, p) if p < 0.5 else 1.0; z = 1 + 2.6 * sstep(0.35, 1, p); al = int(255 * (1 - sstep(0.7, 1, p)))
+        if p < 0.5: d.rectangle([0, 0, W, H], fill=(8, 12, 20, int(120 * k)))
+        step = 90 * z; cx, cy = W / 2, H / 2
+        if al > 0 and k > 0.02:
+            n = int(14 / z) + 6
+            for i in range(-n, n + 1):
+                for sgn in (1, -1):
+                    pts = []
+                    for j in range(-n, n + 1):
+                        x, y = cx + (i + j) * step * 0.5 * sgn, cy + (j - i) * step * 0.5
+                        r = math.hypot(x - cx, y - cy) / 900; bul = 1 + 0.35 * math.exp(-r * r * 3) * math.sin(math.pi * min(1, p * 2))
+                        pts.append((cx + (x - cx) * bul, cy + (y - cy) * bul))
+                    d.line(pts, fill=(245, 245, 245, int(al * min(1, k * 1.5))), width=max(3, int(5 * z)))
+        return out
+    if kind == "flip":
+        out = A.copy(); n = 12; hh = H / n
+        for i in range(n):
+            q = sstep(0, 1, (p - i * 0.035) / 0.58); y0 = int(i * hh); y1 = int((i + 1) * hh)
+            src, s = (A, 1 - q * 2) if q < 0.5 else (Bm, q * 2 - 1)
+            strip = src.crop((0, y0, W, y1)); hs = max(1, int((y1 - y0) * s)); cy = (y0 + y1) / 2
+            out.paste(Image.new("RGB", (W, y1 - y0), (6, 8, 14)), (0, y0)); out.paste(strip.resize((W, hs)), (0, int(cy - hs / 2)))
+            ImageDraw.Draw(out).line([(0, y1 - 2), (W, y1 - 2)], fill=(0, 0, 0), width=4)
+        return out
+    if kind == "slide":
+        out = A.copy() if p < 0.55 else Bm.copy(); rng = np.random.default_rng(7)
+        top = H * (1.05 - 1.25 * sstep(0, 0.5, p)) if p < 0.55 else H * (-0.2 - 1.2 * sstep(0.55, 1, p))
+        d = ImageDraw.Draw(out)
+        if p < 0.55:
+            xs = np.linspace(-20, W + 20, 40); pts = [(x, top + 60 * math.sin(x / 70 + p * 9) + rng.uniform(-30, 30)) for x in xs]
+            d.polygon(pts + [(W + 20, H + 20), (-20, H + 20)], fill=(46, 140, 64))
+            for _ in range(160):
+                x = rng.uniform(0, W); y = top + rng.uniform(-260, 500); r = rng.uniform(6, 22)
+                d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=[(52, 150, 70), (96, 70, 44), (70, 170, 84)][int(rng.integers(0, 3))])
+            S = sprite("slide"); x = -500 + sstep(0, 0.5, p) * (W + 200); out.paste(S, (int(x), int(H - 880)), S)
+        else:
+            for _ in range(90):
+                x = rng.uniform(0, W); y = H * (1 - 1.8 * sstep(0.55, 1, p)) + rng.uniform(-800, 0); r = rng.uniform(6, 18)
+                if y > -40: d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(96, 70, 44))
+        return out
+    if kind == "keeper":
+        q = sstep(0, 1, p); x = -500 + q * (W + 1000); y = H * 0.78 - q * H * 0.5
+        out = A.copy(); out.paste(Bm, (0, 0), side_mask(x - 120, y + 60, 0.83, -0.55))
+        S = sprite("keeper").rotate(-15 + 25 * q, resample=Image.BICUBIC); out.paste(S, (int(x - S.width / 2), int(y - S.height / 2)), S); return out
+    if kind == "var":
+        out = A.copy(); d = ImageDraw.Draw(out, "RGBA"); bw, bh = 620, 380; cx, cy = W / 2, H * 0.46
+        if p < 0.45:
+            d.rectangle([0, 0, W, H], fill=(6, 10, 18, int(150 * sstep(0, 0.2, p))))
+            per = 2 * (bw + bh); L = per * sstep(0.05, 0.42, p); x0, y0 = cx - bw / 2, cy - bh / 2
+            path = [(x0, y0), (x0 + bw, y0), (x0 + bw, y0 + bh), (x0, y0 + bh), (x0, y0)]; acc = 0
+            for (ax, ay), (bx, by) in zip(path, path[1:]):
+                seg = math.hypot(bx - ax, by - ay)
+                if L <= acc: break
+                t = min(1, (L - acc) / seg); d.line([(ax, ay), (ax + (bx - ax) * t, ay + (by - ay) * t)], fill=WHITE, width=14); acc += seg
+            f = PX(60); w = d.textlength("VAR CHECK", font=f); d.text((cx - w / 2, y0 - 110), "VAR CHECK", font=f, fill=WHITE, stroke_width=6, stroke_fill=DARK)
+        else:
+            q = sstep(0.45, 1, p); w = bw + (W + 40 - bw) * q; h = bh + (H + 40 - bh) * q; yc = cy + (H / 2 - cy) * q
+            inner = Bm.resize((int(w), int(h)), Image.BILINEAR) if q < 0.999 else Bm
+            out = A.copy(); d = ImageDraw.Draw(out, "RGBA"); d.rectangle([0, 0, W, H], fill=(6, 10, 18, 150))
+            out.paste(inner, (int(cx - w / 2), int(yc - h / 2))); d = ImageDraw.Draw(out)
+            d.rectangle([cx - w / 2, yc - h / 2, cx + w / 2, yc + h / 2], outline=WHITE, width=14)
+        return out
+    if kind == "runner":
+        x = -380 + p * (W + 760); out = A.copy(); cut_ = int(min(W, max(0, x)))
+        if cut_ > 0: out.paste(Bm.crop((0, 0, cut_, H)), (0, 0))
+        d = ImageDraw.Draw(out)
+        for i, y in enumerate((700, 860, 1020, 1180, 1340)):
+            ln = 260 + 90 * (i % 2); d.line([(x - 300 - ln, y), (x - 300, y)], fill=WHITE, width=10 - 2 * (i % 2))
+        d.rectangle([cut_ - 8, 0, cut_, H], fill=WHITE)
+        S = runner_sprite(arg, p * 0.56); out.paste(S, (int(x - 450), 360), S); return out
+    if kind == "ball":
+        q = p ** 1.8; r = 50 * math.exp(q * math.log(2600 / 50)); cx = W * (0.15 + 0.35 * sstep(0, 0.7, p)); cy = H * (1.02 - 0.52 * sstep(0, 0.7, p))
+        out = A.copy()
+        if p > 0.38:
+            m = Image.new("L", (W, H), 0); ri = r * 0.93; ImageDraw.Draw(m).ellipse([cx - ri, cy - ri, cx + ri, cy + ri], fill=255); out.paste(Bm, (0, 0), m)
+        d = ImageDraw.Draw(out); w = max(6, int(r * 0.07))
+        if p <= 0.38:
+            L = ball_icon(max(8, int(r))).rotate(-p * 900, resample=Image.BICUBIC); out.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)), L)
+        else: d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=DARK, width=w)
+        return out
+
+# ================================================================== a frame
+def frame(T, check=None):
+    """check: a list to append (T, problems) to, on frames that are not mid-transition."""
+    BOX.clear(); i = max(j for j, k in enumerate(LINES) if T >= SS[k] or j == 0); k = LINES[i]
+    a = None
+    if i > 0 and T < SS[k] + TR / 2 and TRANS[k][0] != "none": a, b, t0 = LINES[i - 1], k, SS[k]
+    elif i + 1 < len(LINES) and T > SS[LINES[i + 1]] - TR / 2 and TRANS[LINES[i + 1]][0] != "none": a, b, t0 = k, LINES[i + 1], SS[LINES[i + 1]]
+    if a is None: im = scene(k, T).convert("RGB")
+    else:
+        p = min(1, max(0, (T - (t0 - TR / 2)) / TR))
+        A = scene(a, min(T, t0 - 1e-3)).convert("RGB"); Bm = scene(b, max(T, t0)).convert("RGB")
+        im = transition(*TRANS[b], A, Bm, p); BOX.clear()
+    bar7(im, T); caption7(im, T); chapter_card(im, T)
+    if check is not None and a is None: check.append((T, k, problems(), dict(BOX)))
+    return im
+
+def save(i):
+    p = f"{WK}/frames/f{i:05d}.png"
+    if not os.path.exists(p): frame(i / FPS).save(p, compress_level=1)
+def _render_one(i):
+    out = [] if i % 3 == 0 else None; im = frame(i / FPS, out)
+    chk = (round(i / FPS, 3), out[0][1], out[0][2]) if out else None
+    return im.convert("RGB").tobytes(), chk
+def _check(i):
+    out = []; frame(i / FPS, out); return out[0] if out else None
+
+def voice_track():
+    """Just the voice lines, back to back at their START times (no music, no effects): for judging timing only."""
+    import soundfile as sf
+    if USE_EST or not all(os.path.exists(f"{WK}/vo/{k}.wav") for k in LINES): return None
+    SR = 44100; buf = np.zeros(int((TOTAL + 1) * SR), np.float32)
+    for k in LINES:
+        x, sr = sf.read(f"{WK}/vo/{k}.wav", dtype="float32")
+        if x.ndim > 1: x = x.mean(1)
+        if sr != SR: x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x).astype(np.float32)
+        i = int(START[k] * SR); x = x[: len(buf) - i]; buf[i:i + len(x)] += x
+    buf = buf[: int(TOTAL * SR)]; buf /= max(1.0, np.abs(buf).max() / 0.95)
+    out = f"{SCRATCH}/voice_{VARIANT}.wav"; sf.write(out, buf, SR); return out
+
+def timing_table():
+    rows = [(f"breath {BREATH[k]:.2f}\n" if k in BREATH else "") + f"{k:6s} start {START[k]:6.2f}  voice {DUR[k]:5.2f}" + (f"  + after {AFTER[k]:.2f}" if k in AFTER else "") + (f"  + hold {HOLD:.2f}" if k == "reveal" else "") + (f"   (picture from {SS[k]:.2f}; caption held {POST9:.2f} after)" if k == "l9" else "") for k in LINES]
+    return "\n".join(rows + [f"tail {TAIL:.2f}  ->  TOTAL {TOTAL:.2f} s ({int(round(TOTAL * FPS))} frames at {FPS} fps), voice {VOICE:.2f} s"])
+
+if __name__ == "__main__":
+    os.makedirs(SCRATCH, exist_ok=True)
+    if "--still" in sys.argv:
+        for t in [float(a) for a in sys.argv[sys.argv.index("--still") + 1:]]:
+            out = []; im = frame(t, out); fn = f"{SCRATCH}/{VARIANT}_{t:05.2f}.png"; im.save(fn); print(fn, out[0][2] if out else "(transition)")
+        sys.exit()
+    if "--sheet" in sys.argv:          # one still per line, labelled with its time
+        print(timing_table())
+        picks = []
+        for k in LINES:
+            s, e = START[k], scene_end(k); m = {"r1a": 0.75, "r2a": 0.6, "reveal": 0.55, "ex": 0.85}.get(k, 0.7); picks.append((k, s + (e - s) * m))
+        ims = []
+        for k, t in picks:
+            out = []; im = frame(t, out); ims.append(im); print(f"{k} @ {t:.2f}s:", (out[0][2] or "no problems") if out else "(transition)")
+        w, h, g = 360, 640, 16; cols = 5; rows = (len(ims) + cols - 1) // cols
+        S = Image.new("RGB", (cols * w + (cols + 1) * g, rows * (h + 60) + g), (235, 235, 238)); d = ImageDraw.Draw(S)
+        for n, ((k, t), im) in enumerate(zip(picks, ims)):
+            x = g + (n % cols) * (w + g); y = g + (n // cols) * (h + 60); S.paste(im.resize((w, h), Image.LANCZOS), (x, y))
+            d.text((x + 6, y + h + 8), f"{VARIANT} {int(t // 60)}:{t % 60:05.2f}  {k}", font=PX(30), fill=INK)
+        S.save(f"{SCRATCH}/sheet_{VARIANT}.jpg", quality=90); print(f"{SCRATCH}/sheet_{VARIANT}.jpg"); sys.exit()
+    if "--check" in sys.argv:          # the overlap check over every 3rd frame of the whole video
+        N = int(round(TOTAL * FPS))
+        with Pool(4) as p: res = [r for r in p.map(_check, range(0, N, 3), chunksize=8) if r]
+        per = {}
+        for T, k, bad, box in res:
+            e = per.setdefault(k, [0, 0, {}]); e[0] += 1
+            if bad: e[1] += 1
+            for b in bad: e[2][b] = e[2].get(b, []) + [round(T, 2)]
+        for k in LINES:
+            n, nb, d_ = per.get(k, [0, 0, {}]); print(f"{k}: {n} frames checked, {nb} with problems")
+            for b, ts in d_.items(): print(f"    {b}: {len(ts)} frames, {ts[0]}..{ts[-1]} s")
+        sys.exit()
+    if "--render" in sys.argv:          # frames piped straight into ffmpeg (no PNGs on disk); every 3rd frame also gets the overlap check
+        print(timing_table())
+        N = int(round(TOTAL * FPS)); out = f"{SCRATCH}/preview_{VARIANT}.mp4"
+        ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-",
+                               "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-an", "-t", f"{TOTAL:.3f}", out], stdin=subprocess.PIPE)
+        res = []
+        with Pool(4) as p:
+            for raw, chk in p.imap(_render_one, range(N), chunksize=4):
+                ff.stdin.write(raw)
+                if chk: res.append(chk)
+        ff.stdin.close(); ff.wait()
+        per = {}
+        for T, k, bad in res:
+            e = per.setdefault(k, [0, 0, {}]); e[0] += 1
+            if bad: e[1] += 1
+            for x in bad: e[2][x] = e[2].get(x, []) + [round(T, 2)]
+        rep = []
+        for k in LINES:
+            n, nb, d_ = per.get(k, [0, 0, {}]); rep.append(f"{k}: {n} frames checked, {nb} with problems")
+            for x, ts in d_.items(): rep.append(f"    {x}: {len(ts)} frames, {ts[0]}..{ts[-1]} s")
+        open(f"{SCRATCH}/check_{VARIANT}.txt", "w").write("\n".join(rep)); print("\n".join(rep))
+        print(out, round(TOTAL, 2)); sys.exit()
+    print(timing_table())
+        os.makedirs(WK + "/frames", exist_ok=True)
+        for f in os.listdir(WK + "/frames"): os.remove(WK + "/frames/" + f)
+        N = int(round(TOTAL * FPS))
+        with Pool(4) as p: p.map(save, range(N), chunksize=10)
+        out = f"{SCRATCH}/preview_{VARIANT}.mp4"; wav = voice_track()
+        aud = ["-i", wav, "-c:a", "aac", "-b:a", "160k"] if wav else []
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", WK + "/frames/f%05d.png"] + aud + ["-c:v", "libx264", "-preset", "medium",
+                        "-crf", "20", "-pix_fmt", "yuv420p"] + ([] if wav else ["-an"]) + ["-t", f"{TOTAL:.3f}", out], check=True)
+        print(out, round(TOTAL, 2)); sys.exit()
+    print(timing_table())
