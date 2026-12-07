@@ -1,5 +1,5 @@
 """v31 v7: the Cunha slip, picture only (Harry, 7 Dec 2026). Two versions: V31=A (white Tifo captions, plain hook) and
-V31=B (dark Tifo captions, "explained in 40 seconds" hook, countdown clock, exactly 40.0 s).
+V31=B (dark Tifo captions, "explained in 41 seconds" hook, countdown clock, exactly 41.0 s).
 
 The look comes from the approved mock-ups (scratchpad mocks/mock.py): real cut-out photos in the hook and the end, a timer
 bar with a figure per chapter, Tifo captions, balls into two nets, our own 3D men in between (fig3d.py), KNOWITBALL on the
@@ -41,7 +41,7 @@ CAP_MAX = 1440                # captions may reach about here (Harry allowed a b
 # "|" splits caption blocks, "/" splits the two lines of a block. Spoken words are the same text without the marks.
 TEXT = {
     "hA": "It feels like Matheus Cunha / falls over every time he shoots, | but could it actually / be on purpose…",
-    "hB": "This is the Cunha slip, | explained in 40 seconds.",
+    "hB": "This is the Cunha slip, | explained in 41 seconds.",
     "l2": "To start with, | at Wolves he scored 15 goals | from chances worth 8.6. | Six more than expected.",
     "l3": "Speed. | How: he shoots at full sprint, / with no braking step first. | Why: keepers set their feet / off that braking step, | so his shot arrives while / the keeper is still moving.",
     "l4": "All that speed / has to go somewhere. | Once the ball's gone, / so does he.",
@@ -61,20 +61,20 @@ DUR = dict(EST)
 if _voice_file("durs.json"): DUR.update({k: v for k, v in json.load(open(_voice_file("durs.json"))).items() if k in DUR})
 VOICE = sum(DUR[k] for k in LINES)
 BREATH = {}
-if VARIANT == "B":            # B is cut to exactly 40.0 s: a 0.15 s breath before each new chapter, then the celebration hold takes the rest
-    BREATH = {"l3": 0.15, "l5": 0.15, "l8": 0.15}
-    TOTAL = 40.0; extra = TOTAL - VOICE - sum(BREATH.values())   # slower voice 36.81 s -> hold about 2.29 s after l8, 0.3 s loop tail
-    TAIL = min(0.3, max(0.0, extra)); HOLD = max(0.0, extra - TAIL)
-    if extra < 0: print(f"!! B voice is {VOICE:.2f} s, longer than 40.0 s: the lines must be cut", file=sys.stderr)
-else:
-    HOLD, TAIL = 1.5, 0.3
-START = {}; t = 0.0
+PRE9, POST9 = 0.4, 0.4        # l9 gets room: the end layout holds before the line, and the caption sits after the last word
+TOTAL, TAIL = 41.0, 0.3       # both versions are exactly 41.0 s; the celebration hold after l8 takes up the rest
+if VARIANT == "B":            # B: a 0.15 s breath before each new chapter, and a little more room around l9
+    BREATH = {"l3": 0.15, "l5": 0.15, "l8": 0.15}; PRE9, POST9 = 0.5, 0.5
+HOLD = TOTAL - VOICE - sum(BREATH.values()) - PRE9 - POST9 - TAIL
+if HOLD < 0.6: print(f"!! {VARIANT} voice is {VOICE:.2f} s: only {HOLD:.2f} s left for the celebration hold", file=sys.stderr)
+START = {}; SS = {}; t = 0.0  # START = when the line's voice starts; SS = when its picture starts
 for k in LINES:
-    t += BREATH.get(k, 0.0); START[k] = t; t += DUR[k] + (HOLD if k == "l8" else 0.0)
-T_TAIL = t                    # last frame of l9's voice; the loop tail runs from here
-if VARIANT == "A": TOTAL = T_TAIL + TAIL
+    t += BREATH.get(k, 0.0); SS[k] = t
+    if k == "l9": t += PRE9
+    START[k] = t; t += DUR[k] + (HOLD if k == "l8" else 0.0)
+T_TAIL = t + POST9            # the loop tail runs from here
 NEXT = {LINES[i]: (LINES[i + 1] if i + 1 < len(LINES) else None) for i in range(len(LINES))}
-def scene_end(k): return START[NEXT[k]] if NEXT[k] else TOTAL
+def scene_end(k): return SS[NEXT[k]] if NEXT[k] else TOTAL
 
 def _parse(k):
     blocks = [[ln.split() for ln in b.split("/")] for b in TEXT[k].split("|")]
@@ -438,7 +438,7 @@ def bar7(im, T):
     if VARIANT == "A":            # A: the name only, no clock
         fn = PX(40); nw = d.textlength(LOGO_NAME, font=fn); pw = nw + 60; px = W / 2 - pw / 2
         d.rounded_rectangle([px, py, px + pw, py + 64], radius=32, fill=DARK); d.text((px + 30, py + 6), LOGO_NAME, font=fn, fill=WHITE)
-    else:                         # B: stopwatch + countdown from 0:40, red for the last 10 s
+    else:                         # B: stopwatch + countdown from 0:41, red for the last 10 s
         rem = max(0, math.ceil(TOTAL - Tb - 1e-6)); hot = rem <= 10 and not reset and T < T_TAIL + 1e-6 and Tb > 0.5; col = YEL if hot else WHITE
         s = f"0:{rem:02d}"; f = PX(44); fn = PX(40); tw = d.textlength("0:00", font=f); nw = d.textlength(LOGO_NAME, font=fn)
         pw = 60 + tw + 40 + nw + 30; px = W / 2 - pw / 2
@@ -461,6 +461,7 @@ def caption7(im, T):
     spoken = tt <= DUR[k] + 0.05
     blk = next(b for b in blocks if idx in [i for ln in b for i in ln])
     if k == LINES[0] and tt < 0.22: return          # the hook: the line lands just after Cunha drops in
+    if k == "l8" and tt > _tp(): return              # the punch-in plays clean
     d = ImageDraw.Draw(im); dark = VARIANT == "B"; y0 = CAPY.get(k, CAP_Y)
     for li, ln in enumerate(blk):
         size = 62; f = PX(size); txt = " ".join(ws[i] for i in ln)
@@ -551,12 +552,12 @@ def S_hook(u):
     real_pair(im, drop, slide, mb="sil"); return im
 
 def S_tease(u):          # l7: "And one of the best players in the world does it too." The silhouette comes back and fills in
-    im = pitch_real(); slide = eout((u - 0.05) / 0.35)
+    im = pitch_real(); slide = eout(u / 0.3)          # in and settled by 0.3 s, then held to the transition
     fill = 0.0                     # stays a clean black silhouette with the "?", as in the hook
     real_pair(im, 1.0, slide, mb="sil", fill=fill); return im
 
 def S_end(u):            # l9 + the loop tail: both real, then they leave so the last frame is the first frame
-    im = pitch_real(); q = sstep(0, 1, (u - DUR["l9"]) / TAIL) if TAIL > 0 else 0.0
+    im = pitch_real(); q = sstep(0, 1, (u - DUR["l9"] - POST9) / TAIL) if TAIL > 0 else 0.0
     real_pair(im, 1.0 - (1 - DROP0) * q, 1.0, mb="real", mb_out=q, cslide=1.0 - q); return im   # back to frame 0: centred, half in from the top
 
 # ---------------------------------------------------------------- l2: balls into two nets
@@ -662,7 +663,7 @@ def _r1_why(u, span):
 def S_momentum(u):
     tc = wtime("l4", "once") + 0.1            # the ball leaves the boot as he says "Once the ball's gone"
     at = 0.45 + (TC - 0.45) * u / tc if u < tc else TC + (u - tc) * 0.75
-    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=3.8, h=1.05, ahead=0.2, fov=46, cy=890)
+    J0 = striker("cunha", min(at, TC + 0.35), C_X0, C_Z0); cam = side_cam(J0, dist=3.4, h=1.05, ahead=0.2, fov=46, cy=905)
     J = striker("cunha", at, C_X0, C_Z0); b = ball_at("cunha", at, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6)
     tr = [ball_at("cunha", at - i * 0.025, C_X0, C_Z0, (GX + 0.3, 0.55, -3.0), -0.6) for i in range(10, -1, -1)] if at > TC else None
     im = scene3d(cam, [(J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
@@ -690,7 +691,8 @@ def S_plant(u):
     if t_but <= u < t_so: b = ball_at("cunha", TC + 0.62, x0, z0, TARGET_FAR, 2.2)     # the ball stays in the net
     tr = [ball_at("cunha", at - i * 0.03, x0, z0, TARGET_FAR, 2.2) for i in range(12, -1, -1)] if (TC < at < TC + 0.7 and u < t_but) else None
     Jc = striker("cunha", TC, x0, z0); p0 = Jc["pelvis"]
-    cam = Cam([p0[0] - 5.7, 2.0, p0[2] + 0.15], [p0[0] + 6.0, 0.3, p0[2] + 0.9], fov=40, cy=770)
+    sw = sstep(t_open - 0.35, t_open + 0.35, u) * (1 - sstep(t_but - 0.1, t_but + 0.45, u))   # swing to show the whole goal and the far corner
+    cam = Cam([p0[0] - 5.7 - 0.6 * sw, 2.0 + 0.3 * sw, p0[2] + 0.15 - 0.6 * sw], [p0[0] + 6.0, 0.3 + 0.4 * sw, p0[2] + 0.9 + 3.4 * sw], fov=40 + 6 * sw, cy=770 - 20 * sw)
     K = keeper_at(at, TARGET_FAR[2], TC + 0.32)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
     pb = cam.p(contact_spot("cunha", x0, z0)); fa = cam.p(J["ankL"]); ga = cam.p([J["ankL"][0], 0, J["ankL"][2]])
@@ -750,37 +752,50 @@ def S_arsenal(u):
 
 # ---------------------------------------------------------------- l8: Mbappé (3D): same lean, lands on his shooting foot, celebrations
 MX0, MZ0 = -22.0, -6.0
-def _t_cut(): return wtime("l8", "keeps") - 0.08          # side-on landing until here, then the front view of both celebrations
+def _t_cut(): return wtime("l8", "keeps") - 0.08          # side-on until here, then the camera moves round to the front
+T_MOVE = 0.7                                               # how long that camera move takes
 def _mb_at(u):
-    """Strike on the second "same" (contact on "slip"), slow to the landing on his RIGHT (shooting) foot by "lands",
-    hold that landing through "lands on his shooting foot", then run on from "and"."""
+    """The full strike: run-up from the start, plant, strike (contact on "slip"), the follow-through and the landing on his
+    RIGHT (shooting) foot by "lands", held through "lands on his shooting foot", then he runs on from "and"."""
     ts = wtime("l8", "same", 1) + 0.3; tl = wtime("l8", "lands") - 0.05; ta = wtime("l8", "and")
-    if u < ts: return 0.45 + (TC - 0.45) * u / ts
+    if u < ts: return 0.2 + (TC - 0.2) * u / ts
     if u < tl: return TC + 0.15 * (u - ts) / max(0.1, tl - ts)
     if u < ta: return TC + 0.15 + 0.05 * (u - tl) / max(0.1, ta - tl)
     return TC + 0.2 + (u - ta)
-CEL = (MX0 + 6.0, MZ0 + 2.0)                              # where the two celebrations happen (front view)
+def _cel():
+    """Where the celebrations happen: Mbappé carries on from where the side-on shot leaves him."""
+    xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
+    return xs + 0.8, MZ0 + 1.2
+def _tp(): return DUR["l8"] + 0.1                          # the comedy punch-in on Mbappé's face, once the line is done
 def mbappe8(u):
-    """Front view: runs on towards us, slows, folds his arms, leans back (chin up)."""
-    v = u - _t_cut(); bx, bz = CEL[0] - 0.85, CEL[1]
-    z = bz - 1.4 + 1.4 * eout(v / 0.6)
-    if v < 0.6: p = run_pose(v)
+    """After the landing: keeps running, turns to face us, slows, folds his arms, leans back (chin up)."""
+    v = u - _t_cut(); xs = striker("mbappe", _mb_at(_t_cut()), MX0, MZ0)["pelvis"][0]
+    w = eout(v / 0.7); x = xs + 0.8 * w; z = MZ0 + 1.2 * w
+    if v < 0.7: p = run_pose(v + 0.3)
     else:
-        p = mix7(run_pose(0.6), M_FOLD, ease((v - 0.6) / 0.35)); p["pitch"] = -4 - 6 * ease((v - 0.6) / 0.5)
-    return skeleton7(p, (bx, z), yaw=90)
+        p = mix7(run_pose(1.0), M_FOLD, ease((v - 0.7) / 0.35)); p["pitch"] = -4 - 6 * ease((v - 0.7) / 0.5)
+    return skeleton7(p, (x, z), yaw=90 * ease(v / 0.6))
 def cunha8(u):
-    """Front view: already up after his own slip, drops low into the surf, arms wide, and rides it."""
-    v = u - _t_cut(); base = (CEL[0] + 0.95, CEL[1] - 0.2)
+    """Down after his own slip, gets up as the camera arrives, drops low into the surf, arms wide, and rides it."""
+    v = u - _t_cut(); cx, cz = _cel(); base = (cx + 1.8, cz - 0.2)
     SURF = dict(C_SURF); SURF.update(Lk=92, Rk=92, Lf=48, Rf=48, pitch=18)    # low
-    if v < 0.4: p = mix7(C_CROUCH, SURF, ease(v / 0.4))
+    if v < 0.15: p = mix7(C_DOWN, C_DOWN, 0)
+    elif v < 0.55: p = mix7(C_DOWN, C_CROUCH, ease((v - 0.15) / 0.4))
+    elif v < 0.95: p = mix7(C_CROUCH, SURF, ease((v - 0.55) / 0.4))
     else:
-        s = math.sin((v - 0.4) * 4.2); p = mix7(SURF, SURF, 0); p["roll"] = 8 + 7 * s; p["pitch"] = 18 + 3 * s
+        s = math.sin((v - 0.95) * 4.2); p = mix7(SURF, SURF, 0); p["roll"] = 8 + 7 * s; p["pitch"] = 18 + 3 * s
     return skeleton7(p, base, yaw=55)                                           # side-on-ish: the bent legs read
+def _side_cam(u):
+    at = _mb_at(u); M = striker("mbappe", at, MX0, MZ0)
+    J0 = striker("mbappe", TC, MX0, MZ0); tx = min(M["pelvis"][0], J0["pelvis"][0] + 1.4)
+    return np.array([tx + 0.3, 1.0, MZ0 + 4.3]), np.array([tx + 0.3, 0.8, MZ0]), 46.0, 860.0
+def _front_cam():
+    cx, cz = _cel(); mid = cx + 0.95
+    return np.array([mid, 1.05, cz + 4.9]), np.array([mid, 0.85, cz]), 46.0, 900.0
 def S_mbappe(u):
-    if u < _t_cut():                          # SIDE-ON: the strike and the landing on his shooting foot
+    if u < _t_cut():                          # SIDE-ON: the full strike and the landing on his shooting foot
         at = _mb_at(u); M = striker("mbappe", at, MX0, MZ0)
-        J0 = striker("mbappe", TC, MX0, MZ0); tx = min(M["pelvis"][0], J0["pelvis"][0] + 1.4)
-        cam = Cam([tx + 0.3, 1.0, MZ0 + 4.3], [tx + 0.3, 0.8, MZ0], fov=46, cy=860)
+        e, l, fv, cy = _side_cam(u); cam = Cam(e, l, fov=fv, cy=cy)
         b = ball_at("mbappe", at, MX0, MZ0, TARGET_FAR, 2.2)
         tr = [ball_at("mbappe", at - i * 0.025, MX0, MZ0, TARGET_FAR, 2.2) for i in range(10, -1, -1)] if TC < at < TC + 0.8 else None
         im = scene3d(cam, [(M, KITS["mbappe"], "mbappe")], [(b, tr)]); d = ImageDraw.Draw(im)
@@ -790,17 +805,21 @@ def S_mbappe(u):
             dl.text((ic.width + 16, ic.height / 2 - 38), "Kylian Mbappé", font=PX(50), fill=WHITE, stroke_width=5, stroke_fill=DARK)
             if s > 0: kit.paste_at(im, L, s, W / 2, 1150); reg("label:name", (W / 2 - L.width / 2, 1150 - L.height / 2, W / 2 + L.width / 2, 1150 + L.height / 2))
         if u >= wtime("l8", "lands") - 0.1:
-            Jt = striker("mbappe", TC, MX0, MZ0); cs = np.array(contact_spot("mbappe", MX0, MZ0))
-            fk = min(("ankL", "ankR"), key=lambda a: np.linalg.norm(Jt[a] - cs))      # the foot that struck the ball
-            pg = cam.p([M[fk][0], 0, M[fk][2]])
+            pg = cam.p([M["ankR"][0], 0, M["ankR"][2]])          # the right foot struck the ball (contact_spot is at toeR)
             d.ellipse([pg[0] - 70, pg[1] - 22, pg[0] + 70, pg[1] + 22], outline=GREEN, width=8)
             stamp(im, "Lands on his shooting foot", (u - wtime("l8", "lands") + 0.1) * 1.4, W / 2, 1150, size=46, bg=GREEN, name="lands")
         illus(im); return im
-    M = mbappe8(u); C = cunha8(u)              # FRONT: both celebrations, big
-    cam = Cam([CEL[0] + 0.05, 1.05, CEL[1] + 4.7], [CEL[0] + 0.05, 0.85, CEL[1]], fov=46, cy=900)
+    M = mbappe8(u); C = cunha8(u); v = u - _t_cut()
+    e0, l0, f0, c0 = _side_cam(_t_cut() - 1e-3); e1, l1, f1, c1 = _front_cam()
+    k = ease(v / T_MOVE)                      # the camera moves round to the front: no cut
+    e, l, fv, cy = e0 + (e1 - e0) * k, l0 + (l1 - l0) * k, f0 + (f1 - f0) * k, c0 + (c1 - c0) * k
+    q = eout((u - _tp()) / 0.16) if u > _tp() else 0.0
+    if q > 0:                                 # PUNCH-IN on Mbappé's deadpan face (sound cue here), then a slow creep closer
+        H = M["head"]; creep = 0.25 * min(1, (u - _tp()) / 1.5)
+        e = e + (H + np.array([0.1, 0.02, 1.45 - creep]) - e) * q; l = l + (H - l) * q; fv = fv + (34 - fv) * q; cy = cy + (820 - cy) * q
+    cam = Cam(e, l, fov=fv, cy=cy)
     im = scene3d(cam, [(C, KITS["cunha"], "cunha"), (M, KITS["mbappe"], "mbappe")], [])
-    v = u - _t_cut()
-    if v > 1.0: label(im, "Mbappé", cam.p(M["pelvis"])[0], 1185, size=40, name="mtag"); label(im, "Cunha", cam.p(C["pelvis"])[0], 1185, size=40, name="ctag")
+    if v > 1.0 and q == 0: label(im, "Mbappé", cam.p(M["pelvis"])[0], 1185, size=40, name="mtag"); label(im, "Cunha", cam.p(C["pelvis"])[0], 1185, size=40, name="ctag")
     illus(im); return im
 
 SCENES = {LINES[0]: S_hook, "l2": S_nets, "l3": S_reason1, "l4": S_momentum, "l5": S_plant, "l6": S_arsenal, "l7": S_tease, "l8": S_mbappe, "l9": S_end}
@@ -928,10 +947,10 @@ def transition(kind, arg, A, Bm, p):
 # ================================================================== a frame
 def frame(T, check=None):
     """check: a list to append (T, problems) to, on frames that are not mid-transition."""
-    BOX.clear(); i = max(j for j, k in enumerate(LINES) if T >= START[k] or j == 0); k = LINES[i]
+    BOX.clear(); i = max(j for j, k in enumerate(LINES) if T >= SS[k] or j == 0); k = LINES[i]
     a = None
-    if i > 0 and T < START[k] + TR / 2: a, b, t0 = LINES[i - 1], k, START[k]
-    elif i + 1 < len(LINES) and T > START[LINES[i + 1]] - TR / 2: a, b, t0 = k, LINES[i + 1], START[LINES[i + 1]]
+    if i > 0 and T < SS[k] + TR / 2: a, b, t0 = LINES[i - 1], k, SS[k]
+    elif i + 1 < len(LINES) and T > SS[LINES[i + 1]] - TR / 2: a, b, t0 = k, LINES[i + 1], SS[LINES[i + 1]]
     if a is None: im = scene(k, T).convert("RGB")
     else:
         p = min(1, max(0, (T - (t0 - TR / 2)) / TR))
@@ -961,7 +980,7 @@ def voice_track():
     out = f"{SCRATCH}/voice_{VARIANT}.wav"; sf.write(out, buf, SR); return out
 
 def timing_table():
-    rows = [(f"breath {BREATH[k]:.2f}\n" if k in BREATH else "") + f"{k:4s} start {START[k]:6.2f}  voice {DUR[k]:5.2f}" + (f"  + hold {HOLD:.2f}" if k == "l8" else "") for k in LINES]
+    rows = [(f"breath {BREATH[k]:.2f}\n" if k in BREATH else "") + f"{k:4s} start {START[k]:6.2f}  voice {DUR[k]:5.2f}" + (f"  + hold {HOLD:.2f}" if k == "l8" else "") + (f"   (picture from {SS[k]:.2f}; caption held {POST9:.2f} after)" if k == "l9" else "") for k in LINES]
     return "\n".join(rows + [f"tail {TAIL:.2f}  ->  TOTAL {TOTAL:.2f} s ({int(round(TOTAL * FPS))} frames at {FPS} fps), voice {VOICE:.2f} s"])
 
 if __name__ == "__main__":
