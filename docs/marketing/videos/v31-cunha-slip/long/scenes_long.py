@@ -29,11 +29,12 @@ def s00(u, D, w):
             y = base_y - L.height - (1 - k) * 600; put(im, L, cx - L.width / 2, y, f"body:c{i}" if k > 0.99 else "fx:drop")
             if k > 0.99: stamp(im, "HIT IT", u - th - 0.1, cx, 210, size=44, bg=GREEN, fg=INK, rot=3, name=f"hit{i}")
         else:          # topples over its feet (pivot bottom-right), lands with a thud
-            q = min(1.0, (u - tf) / 0.32) ** 2; ang = 78 * q
-            R = L.rotate(-ang, expand=True, resample=Image.BICUBIC, center=(L.width * 0.7, L.height))
-            ox = cx - L.width / 2 - (R.width - L.width) * 0.5 + 120 * q; oy = base_y - R.height + 30 * q
+            q = min(1.0, (u - tf) / 0.32) ** 2; ang = 80 * q                 # topples to the left over his planted foot
+            R = L.rotate(ang, expand=True, resample=Image.BICUBIC)
+            px, py = L.width * 0.42, L.height - 8; dx, dy = px - L.width / 2, py - L.height / 2; a = math.radians(ang)
+            rx_ = R.width / 2 + dx * math.cos(a) + dy * math.sin(a); ry_ = R.height / 2 - dx * math.sin(a) + dy * math.cos(a)
             bounce = -14 * math.sin(math.pi * min(1, max(0, (u - tf - 0.32) / 0.2))) if u > tf + 0.32 else 0
-            put(im, R, ox, oy + bounce, f"body:c{i}f")
+            put(im, R, cx - L.width / 2 + px - rx_, base_y - 8 - ry_ + bounce, f"body:c{i}f")
             if u > tf + 0.3: stamp(im, "FALL OVER", u - tf - 0.3, cx + 80, 210, size=44, bg=RED, rot=-4, name=f"fall{i}")
     if u >= t_cel - 0.4:          # the real "on the floor" photo slides in on the right: his celebration
         k = eout((u - t_cel + 0.4) / 0.35); F = cut("floor", 330); x = 1480 - F.width / 2 + (1 - k) * 700
