@@ -55,3 +55,40 @@ def D():
 C().convert("RGB").save(O + "thumb_C.png"); D().convert("RGB").save(O + "thumb_D.png")
 s = Image.new("RGB", (1290, 360), (40, 40, 40))
 s.paste(Image.open(O + "thumb_C.png").resize((640, 360)), (0, 0)); s.paste(Image.open(O + "thumb_D.png").resize((640, 360)), (650, 0)); s.save(O + "thumbs_CD.jpg")
+
+# v3, Harry 7 Dec: "one of the thumbnails should have the united badge in some dishevelled way - not everyone knows the glazers".
+# Badge: ESPN logo file (club trademark, editorial use). Cracked in two, dirtied, tilted.
+import numpy as np
+def cracked_badge(h, gap=44, drop=30):
+    b = Image.open(O + "mu_badge.png").convert("RGBA").resize((h, h), Image.LANCZOS)
+    a = np.array(b).astype(float); a[..., :3] *= 0.82                             # dull it
+    rng = np.random.default_rng(3); a[..., :3] += rng.normal(0, 10, a[..., :3].shape); b = Image.fromarray(a.clip(0, 255).astype("uint8"))
+    pts = [(h * 0.52, 0)]; y = 0
+    while y < h:
+        y += h * 0.07; pts.append((h * 0.5 + rng.uniform(-0.07, 0.07) * h, min(y, h)))
+    L = Image.new("L", (h, h), 0); ImageDraw.Draw(L).polygon(pts + [(0, h), (0, 0)], fill=255)
+    left = Image.new("RGBA", (h, h)); left.paste(b, (0, 0), Image.composite(b.getchannel("A"), Image.new("L", (h, h), 0), L))
+    right = Image.new("RGBA", (h, h)); right.paste(b, (0, 0), Image.composite(Image.new("L", (h, h), 0), b.getchannel("A"), L))
+    out = Image.new("RGBA", (h + gap + 40, h + drop + 40)); out.alpha_composite(left.rotate(4, resample=Image.BICUBIC), (10, 10))
+    out.alpha_composite(right.rotate(-7, resample=Image.BICUBIC), (10 + gap, 10 + drop))
+    d = ImageDraw.Draw(out)                                                     # small cracks off the main split
+    for _ in range(7):
+        x, yy = rng.uniform(0.25, 0.75) * h, rng.uniform(0.15, 0.85) * h; seg = [(x, yy)]
+        for _ in range(4): x += rng.uniform(-30, 30); yy += rng.uniform(-30, 30); seg.append((x, yy))
+        d.line(seg, fill=(20, 10, 10, 230), width=4)
+    return out
+def E():
+    im = flat((14, 16, 20), (14, 16, 20)); bd = cracked_badge(560); im.alpha_composite(bd, (W - bd.width - 20, (H - bd.height) // 2))
+    d = ImageDraw.Draw(im)
+    shadow_text(d, (60, 120), "£1BN", P(200), YEL, 0); shadow_text(d, (66, 370), "OF DEBT", P(118), WHITE, 0)
+    tag(d, 72, 560, "WHO PAID?", P(60), RED); return im
+def F():
+    im = flat((0, 92, 46), (0, 82, 40), True); bd = cracked_badge(500); im.alpha_composite(bd, (20, H - bd.height + 10))
+    from static3 import saudi; s = saudi(600); im.alpha_composite(s, (W - s.width - 40, H - s.height + 30))
+    d = ImageDraw.Draw(im); x0, y0, fnt = 40, 36, P(84); tw = d.textlength("SOLD TO SAUDI?", font=fnt)
+    d.rectangle((x0 + 12, y0 + 12, x0 + tw + 72, y0 + 156), fill=(0, 0, 0)); d.rectangle((x0, y0, x0 + tw + 60, y0 + 144), fill=YEL)
+    d.text((x0 + 30, y0 + 18), "SOLD TO SAUDI?", font=fnt, fill=(12, 14, 16)); return im
+E().convert("RGB").save(O + "thumb_E.png"); F().convert("RGB").save(O + "thumb_F.png")
+s = Image.new("RGB", (1290 + 650, 360), (40, 40, 40))
+for i, n in enumerate("DEF"): s.paste(Image.open(O + f"thumb_{n}.png").resize((640, 360)), (i * 650, 0))
+s.save(O + "thumbs_DEF.jpg")
