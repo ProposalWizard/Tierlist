@@ -77,10 +77,13 @@ for k in LINES:
 T_TAIL = t + POST9            # the loop tail runs from here
 # beat landing (sound pass): each picture cut moves by at most 0.1 s to land on a beat of the music bed (43/96 s a beat,
 # the bed rotated so its first beat is at BEAT_PHASE). Measured by scratchpad/v7/tools/beats.py; the voice does not move.
-BEAT_PHASE = {"A": 0.335, "B": 0.19}[VARIANT]
-NUDGE = {"A": {"l2": 0.1, "l3": -0.1, "l4": -0.093, "l5": -0.005, "l6": 0.006, "l7": 0.1, "l8": 0.002, "l9": -0.023, "punch": 0.081},
-         "B": {"l2": -0.1, "l3": 0.05, "l4": -0.1, "l5": -0.071, "l6": 0.1, "l7": -0.1, "l8": -0.017, "l9": -0.018, "punch": 0.1}}[VARIANT]
-if os.environ.get("V31_NONUDGE") != "1":
+# The detective beds (7 Dec) are 134 bpm with a beat on 0 s (A) / 0.439 s (B), measured by listen.py on each bed.
+# The nudges are worked out by scratchpad/v7/tools/beats.py --write against the bed and read from nudge_<V>.json.
+BEAT_LEN = 60 / 134.0
+BEAT_PHASE = {"A": 0.0, "B": 0.439}[VARIANT]
+_NF = f"{SCRATCH}/nudge_{VARIANT}.json"
+NUDGE = json.load(open(_NF)) if os.path.exists(_NF) and os.environ.get("V31_NONUDGE") != "1" else {}
+if NUDGE:
     for k in LINES[1:]: SS[k] += NUDGE.get(k, 0.0)
 NEXT = {LINES[i]: (LINES[i + 1] if i + 1 < len(LINES) else None) for i in range(len(LINES))}
 def scene_end(k): return SS[NEXT[k]] if NEXT[k] else TOTAL
@@ -429,9 +432,28 @@ def bar_state(T):
     if T > T_TAIL and TAIL > 0:
         q = sstep(0, 1, (T - T_TAIL) / TAIL); return TOTAL * (1 - q), q > 0.5
     return min(T, TOTAL), False
+T_ZERO = T_TAIL - 0.2          # B: the clock hits 0:00 here (just after l9's caption has sat), the alarm goes off, then the tail
+T_CLICK = 0.16                 # B: the pill lands and the stopwatch clicks on
+def clock_rem(T):
+    """Seconds left on B's clock: 43 at the start, 0 at T_ZERO (it runs 0.6 % fast so it lands on 0:00 before the loop)."""
+    if T >= T_ZERO: return 0
+    return min(int(TOTAL), max(0, math.ceil((T_ZERO - T) * TOTAL / T_ZERO - 1e-6)))
+def clock_ticks():
+    """The times B's display changes second (each gets a tick), plus the half-seconds in the last 10."""
+    out = [T_ZERO * (1 - n / TOTAL) for n in range(1, int(TOTAL))]
+    out += [T_ZERO * (1 - (n + 0.5) / TOTAL) for n in range(int(TOTAL) - 10, int(TOTAL))]
+    return sorted(t for t in out if t > T_CLICK + 0.3)
+def pill_anim(T):
+    """B's stopwatch pill: drops in from above with a small bounce at the start, shakes while it rings, shrinks away in the tail."""
+    if T < 0.3:
+        y = -90 * (1 - eout(T / 0.16)) + (10 * math.sin(math.pi * (T - 0.16) / 0.14) if T > 0.16 else 0.0)
+        return min(1.0, eout(T / 0.16)), y, 0.0          # frame 0: not there yet (the last frame has it shrunk away)
+    if T >= T_TAIL: q = eout((T - T_TAIL) / max(0.05, TAIL - 0.06)); return 1.0 - q, -40 * q, 0.0
+    if T >= T_ZERO: return 1.06, 0.0, 7 * math.sin((T - T_ZERO) * 70)
+    return 1.0, 0.0, 0.0
 def bar7(im, T):
     d = ImageDraw.Draw(im); X0, X1, Y = 90, 990, BAR_Y; Lw = X1 - X0
-    Tb, reset = bar_state(T); named = T >= START["l8"] and not reset
+    Tb, reset = bar_state(T); named = T >= START["l8"] + REV0 and not reset
     labs = ["The slip", "Reason 1", "Reason 2", "Mbappé" if named else "???"]
     ics = [ICONS["slip"], ICONS["r1"], ICONS["r2"], ICONS["mbappe"] if named else ICONS["mystery"]]
     ct = [0.0] + [SS[k] for k in CHAP_K[1:]]
@@ -453,14 +475,18 @@ def bar7(im, T):
     if VARIANT == "A":            # A: the name only, no clock
         fn = PX(40); nw = d.textlength(LOGO_NAME, font=fn); pw = nw + 60; px = W / 2 - pw / 2
         d.rounded_rectangle([px, py, px + pw, py + 64], radius=32, fill=DARK); d.text((px + 30, py + 6), LOGO_NAME, font=fn, fill=WHITE)
-    else:                         # B: stopwatch + countdown from 0:41, red for the last 10 s
-        rem = max(0, math.ceil(TOTAL - Tb - 1e-6)); hot = rem <= 10 and not reset and T < T_TAIL + 1e-6 and Tb > 0.5; col = YEL if hot else WHITE
+    else:                         # B: the stopwatch pill drops in as the hook starts, counts 0:43 to 0:00, goes off, and leaves in the tail
+        rem = clock_rem(T); hot = rem <= 10; ring = T_ZERO <= T < T_TAIL
+        col = YEL if hot else WHITE
+        if ring and int((T - T_ZERO) / 0.08) % 2: col = WHITE
         s = f"0:{rem:02d}"; f = PX(44); fn = PX(40); tw = d.textlength("0:00", font=f); nw = d.textlength(LOGO_NAME, font=fn)
-        pw = 60 + tw + 40 + nw + 30; px = W / 2 - pw / 2
-        d.rounded_rectangle([px, py, px + pw, py + 64], radius=32, fill=(200, 30, 40) if hot else DARK)
-        stopwatch(d, px + 34, py + 34, 19, col); d.text((px + 62, py + 2), s, font=f, fill=col)
-        d.line([(px + 62 + tw + 20, py + 14), (px + 62 + tw + 20, py + 50)], fill=(120, 128, 142), width=3)
-        d.text((px + 62 + tw + 40, py + 6), LOGO_NAME, font=fn, fill=WHITE)
+        pw = 60 + tw + 40 + nw + 30
+        Lp = Image.new("RGBA", (int(pw) + 4, 68), (0, 0, 0, 0)); dp = ImageDraw.Draw(Lp)
+        dp.rounded_rectangle([2, 2, 2 + pw, 66], radius=32, fill=(200, 30, 40) if hot else DARK)
+        stopwatch(dp, 36, 36, 19, col); dp.text((64, 4), s, font=f, fill=col)
+        dp.line([(64 + tw + 20, 16), (64 + tw + 20, 52)], fill=(120, 128, 142), width=3); dp.text((64 + tw + 40, 8), LOGO_NAME, font=fn, fill=WHITE)
+        sc, dy, dx = pill_anim(T)
+        if sc > 0.01: kit.paste_at(im, Lp, sc, W / 2 + dx, py + 34 + dy)
     reg("bar", (X0 - 6, min(top, Y - 6), X1 + 6, py + 64))
 
 # ---------------------------------------------------------------- chapter cards: REASON 1 / REASON 2 (Harry, 7 Dec 2026)
@@ -512,6 +538,7 @@ def caption7(im, T):
     blk = next(b for b in blocks if idx in [i for ln in b for i in ln])
     if k == LINES[0] and tt < 0.22: return          # the hook: the line lands just after Cunha drops in
     if k == "l8" and tt > _tp(): return              # the punch-in plays clean
+    if k == "l8" and tt < REV + REV_TR / 2: return   # the reveal: the KYLIAN MBAPPÉ stamp is the caption (until its transition is done)
     if card_at(T): return                             # a REASON card is up
     d = ImageDraw.Draw(im); dark = VARIANT == "B"; y0 = CAPY.get(k, CAP_Y)
     for li, ln in enumerate(blk):
@@ -812,7 +839,8 @@ def _mb_at(u):
     """The full strike: run-up from the start, plant, strike (contact on "slip"), the follow-through and the landing on his
     RIGHT (shooting) foot by "lands", held through "lands on his shooting foot", then he runs on from "and"."""
     ts = wtime("l8", "same", 1) + 0.3; tl = wtime("l8", "lands") - 0.05; ta = wtime("l8", "and")
-    if u < ts: return 0.2 + (TC - 0.2) * u / ts
+    u0 = REV - REV_TR / 2                                   # the 3D starts under the reveal's ball transition
+    if u < ts: return 0.2 + (TC - 0.2) * max(0.0, u - u0) / (ts - u0)
     if u < tl: return TC + 0.15 * (u - ts) / max(0.1, tl - ts)
     if u < ta: return TC + 0.15 + 0.05 * (u - tl) / max(0.1, ta - tl)
     return TC + 0.2 + (u - ta)
@@ -847,14 +875,14 @@ def _side_cam(u):
 def _front_cam():
     cx, cz = _cel(); mid = cx + 0.95
     return np.array([mid, 1.05, cz + 4.4]), np.array([mid, 0.85, cz]), 46.0, 890.0
-def S_mbappe(u):
+def _mb3d(u):
     if u < _t_cut():                          # SIDE-ON: the full strike and the landing on his shooting foot
         at = _mb_at(u); M = striker("mbappe", at, MX0, MZ0)
         e, l, fv, cy = _side_cam(u); cam = Cam(e, l, fov=fv, cy=cy)
         b = ball_at("mbappe", at, MX0, MZ0, TARGET_FAR, 2.2)
         tr = [ball_at("mbappe", at - i * 0.025, MX0, MZ0, TARGET_FAR, 2.2) for i in range(10, -1, -1)] if TC < at < TC + 0.8 else None
         im = scene3d(cam, [(M, KITS["mbappe"], "mbappe")], [(b, tr)]); d = ImageDraw.Draw(im)
-        if u < wtime("l8", "same", 0):            # name tag with the real Mbappé
+        if False:                                 # (the name tag is now the reveal's KYLIAN MBAPPÉ stamp)
             s = pop(u * 1.2); ic = ICONS["mbappe"]
             L = Image.new("RGBA", (ic.width + 470, ic.height), (0, 0, 0, 0)); L.paste(ic, (0, 0), ic); dl = ImageDraw.Draw(L)
             dl.text((ic.width + 16, ic.height / 2 - 38), "Kylian Mbappé", font=PX(50), fill=WHITE, stroke_width=5, stroke_fill=DARK)
@@ -877,13 +905,45 @@ def S_mbappe(u):
     if v > 1.0 and q == 0: label(im, "Mbappé", cam.p(M["pelvis"])[0], 1185, size=40, name="mtag"); label(im, "Cunha", cam.p(C["pelvis"])[0], 1185, size=40, name="ctag")
     illus(im); return im
 
+# ---------------------------------------------------------------- THE REVEAL (Harry, 7 Dec: "the mbappe reveal doesn't happen at all now")
+REV, REV_TR = 1.0 + NUDGE.get("rev3d", 0.0), 0.4   # the revealed photo holds to here (over "Kylian Mbappé"), then a ball transition into the 3D run-up
+REV0 = NUDGE.get("reveal", 0.0)                       # the flash lands this far after the voice says "Kylian" (beat landing)
+def _reveal(u):
+    """On "Kylian": a white flash and a ripple, the black "?" silhouette fills with the real Mbappé (feet up, fast), the "?" pops
+    off, and a KYLIAN MBAPPÉ stamp slams in. Same layout and spot as the l7 tease, so the cut from l7 is invisible."""
+    im = pitch_real(); fill = eout(u / 0.2) if u > 0 else 0.0
+    real_pair(im, 1.0, 1.0, mb="sil", fill=fill, q=False)
+    S = cut("sil"); mx = 800 - S.width / 2; my = FEET - S.height + 12; ccx, ccy = mx + S.width / 2, my + S.height * 0.42
+    if u < 0.3:                                             # the "?" pops off: up, bigger, fading
+        qx, qy, qL = fit_q(S); k = max(0.0, u) / 0.3; a = 1 - k if u > 0 else 1.0
+        if a > 0.02:
+            L = qL.resize((int(qL.width * (1 + 0.6 * k)), int(qL.height * (1 + 0.6 * k))), Image.LANCZOS)
+            if a < 1: L.putalpha(L.getchannel("A").point(lambda v: int(v * a)))
+            im.alpha_composite(L, (int(mx + qx + qL.width / 2 - L.width / 2), int(my + qy + qL.height / 2 - L.height / 2 - 260 * eout(k))))
+    if 0 <= u < 0.45:                                       # ripple rings out from his chest
+        d = ImageDraw.Draw(im, "RGBA")
+        for j in range(2):
+            v = (u - 0.08 * j) / 0.37
+            if 0 < v < 1: r = 60 + 620 * eout(v); d.ellipse([ccx - r, ccy - r, ccx + r, ccy + r], outline=(255, 255, 255, int(230 * (1 - v))), width=int(16 * (1 - v)) + 2)
+    if 0 <= u < 0.22:                                       # white flash
+        fl = Image.new("RGBA", (W, H), (255, 255, 255, int(235 * (1 - u / 0.22) ** 1.5))); im.alpha_composite(fl)
+    if u >= 0.1: stamp(im, "KYLIAN MBAPPÉ", u - 0.1, W / 2, 1300, size=78, bg=GREEN, rot=-3, name="revealname")
+    return im
+def S_mbappe(u):
+    a0 = REV - REV_TR / 2
+    if u < a0: return _reveal(u - REV0)
+    if u < a0 + REV_TR:
+        A = _reveal(min(u, a0 - 1e-3) - REV0).convert("RGB"); Bm = _mb3d(u).convert("RGB"); BOX.clear()
+        return transition("ball", None, A, Bm, (u - a0) / REV_TR).convert("RGBA")
+    return _mb3d(u)
+
 SCENES = {LINES[0]: S_hook, "l2": S_nets, "l3": S_reason1, "l4": S_momentum, "l5": S_plant, "l6": S_arsenal, "l7": S_tease, "l8": S_mbappe, "l9": S_end}
 def scene(k, T): return SCENES[k](T - START[k])
 
 # ================================================================== TRANSITIONS (football things carry you into the next scene)
 TR = 0.5
 TRANS = {"l2": ("runner", "cunha"), "l3": ("flip", None), "l4": ("net", None), "l5": ("slide", None),
-         "l6": ("keeper", None), "l7": ("var", None), "l8": ("ball", None), "l9": ("runner", "mbappe")}
+         "l6": ("keeper", None), "l7": ("var", None), "l8": ("cut", None), "l9": ("runner", "mbappe")}
 _RUN = {}
 def runner_sprite(kind, t):
     key = (kind, round(t * 30))
@@ -917,6 +977,7 @@ def ball_icon(r):
 def side_mask(px, py, nx, ny):
     yy, xx = np.mgrid[0:H, 0:W]; return Image.fromarray((((xx - px) * nx + (yy - py) * ny) < 0).astype(np.uint8) * 255)
 def transition(kind, arg, A, Bm, p):
+    if kind == "cut": return A.copy() if p < 0.5 else Bm.copy()
     if kind == "net":
         out = A.copy() if p < 0.5 else Bm.copy(); d = ImageDraw.Draw(out, "RGBA")
         k = sstep(0, 0.5, p) if p < 0.5 else 1.0; z = 1 + 2.6 * sstep(0.35, 1, p); al = int(255 * (1 - sstep(0.7, 1, p)))
