@@ -692,7 +692,7 @@ def S_plant(u):
     tr = [ball_at("cunha", at - i * 0.03, x0, z0, TARGET_FAR, 2.2) for i in range(12, -1, -1)] if (TC < at < TC + 0.7 and u < t_but) else None
     Jc = striker("cunha", TC, x0, z0); p0 = Jc["pelvis"]
     sw = sstep(t_open - 0.35, t_open + 0.35, u) * (1 - sstep(t_but - 0.1, t_but + 0.45, u))   # swing to show the whole goal and the far corner
-    cam = Cam([p0[0] - 5.7 - 0.6 * sw, 2.0 + 0.3 * sw, p0[2] + 0.15 - 0.6 * sw], [p0[0] + 6.0, 0.3 + 0.4 * sw, p0[2] + 0.9 + 3.4 * sw], fov=40 + 6 * sw, cy=770 - 20 * sw)
+    cam = Cam([p0[0] - 5.7 - 0.4 * sw, 2.0 + 0.2 * sw, p0[2] + 0.15 - 0.3 * sw], [p0[0] + 6.0, 0.3 + 0.2 * sw, p0[2] + 0.9 + 1.7 * sw], fov=40 + 7 * sw, cy=770)
     K = keeper_at(at, TARGET_FAR[2], TC + 0.32)
     im = scene3d(cam, [(K, KITS["keeper"], "keeper"), (J, KITS["cunha"], "cunha")], [(b, tr)]); d = ImageDraw.Draw(im)
     pb = cam.p(contact_spot("cunha", x0, z0)); fa = cam.p(J["ankL"]); ga = cam.p([J["ankL"][0], 0, J["ankL"][2]])
@@ -704,7 +704,10 @@ def S_plant(u):
         d.line([bot[:2], (bot[0], bot[1] - 330)], fill=(220, 228, 236), width=5)
         d.line([bot[:2], (bot[0] + (top[0] - bot[0]) * 1.25, bot[1] + (top[1] - bot[1]) * 1.25)], fill=GREEN, width=9)
         label(im, "Leans away", bot[0] + 330, max(610, bot[1] - 300), size=40, name="lean")
-    if t_open <= u < t_but and at > TC + 0.2: label(im, "Into the far corner", W / 2, 640, size=44, name="corner")
+    if t_open <= u < t_but and at > TC + 0.2:      # the far corner: ringed where the ball hits the side netting
+        fc = cam.p(TARGET_FAR); r = 46 + 10 * math.sin(u * 9)
+        d.ellipse([fc[0] - r, fc[1] - r, fc[0] + r, fc[1] + r], outline=YEL, width=7)
+        label(im, "Far corner", min(W - 150, fc[0]), fc[1] + 95, size=44, fg=YEL, name="corner")
     if t_but <= u < t_so + 0.6:   # weight outside the foot: a dotted line from his centre straight down
         com = (J["pelvis"] + J["chest"]) / 2; c2 = cam.p(com); g2 = cam.p([com[0], 0, com[2]])
         q = sstep(0, 0.45, u - t_but); end = (c2[0] + (g2[0] - c2[0]) * q, c2[1] + (g2[1] - c2[1]) * q)
