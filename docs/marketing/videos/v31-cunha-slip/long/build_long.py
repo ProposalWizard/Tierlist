@@ -40,7 +40,7 @@ if "--final" in ARGS:
     cam_path = _arg("--cam"); aud = _arg("--audio")
     if not cam_path or not os.path.exists(cam_path): raise SystemExit("--final needs --cam <Harry's video file>")
     os.makedirs(WK, exist_ok=True); prep = facecam.prepare(cam_path, aud, WK)
-    VOICE = prep["voice"]; CAM = facecam.Cam(cam_path, prep["info"], WK, lag=prep["lag"], grade=_arg("--grade", facecam.GRADE))
+    VOICE = _arg("--voice", prep["voice"]); CAM = facecam.Cam(cam_path, prep["info"], WK, lag=prep["lag"], grade=_arg("--grade", facecam.GRADE))
     if "--takes" in ARGS:            # the lead's take list + a ready transcript (whisper medium.en, segments with "w")
         TAKES = json.load(open(_arg("--takes")))
         tx = json.load(open(_arg("--tx", os.path.splitext(cam_path)[0] + ".tx.json")))

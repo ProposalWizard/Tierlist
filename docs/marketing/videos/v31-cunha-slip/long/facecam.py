@@ -135,7 +135,10 @@ class Cam:
         """Make every mask the cut-out moments need, before rendering (rembg is the slow part)."""
         idx = sorted({i for a, b in ranges for i in range(s._idx(a) - 1, s._idx(b) + 2)})
         todo = [i for i in idx if not os.path.exists(f"{s.dir}/m{i:06d}.png")]
-        print(f"   cut-outs: {len(todo)} masks to make (about 1 s each on this machine)")
-        for n, i in enumerate(todo):
-            s._mask(i)
-            if n % 100 == 99: print(f"     {n + 1}/{len(todo)}")
+        print(f"   cut-outs: {len(todo)} masks to make (about 1 s each, {procs} at once)", flush=True)
+        from multiprocessing import Pool
+        with Pool(procs) as pool:
+            for n, _ in enumerate(pool.imap_unordered(s._mask_quiet, todo, chunksize=4)):
+                if n % 100 == 99: print(f"     {n + 1}/{len(todo)}", flush=True)
+    def _mask_quiet(s, i):
+        s._mask(i); return i
