@@ -29,3 +29,8 @@ Out order: Lens, Stuttgart, Shakhtar, Como, Slavia Prague, Feyenoord, Man City, 
 - **Pinned comment:** Who did you pick? 👇
 
 Rebuild: `python3 build.py --seed 2` (38.0 s). `--scan A B` prints length and winner per seed; `--still T ...` saves frames.
+
+## Update 7 Dec 2026 (Harry: "use the sound design and colour gradient from our previous version of this")
+- **Colours = v26:** the green striped pitch with its dark vignette, film grain, cream ring and title, gold "WINS THE CHAMPIONS LEAGUE", gold counter, gold glow and gold/cream/red confetti on the winner card. Layout and physics unchanged (seed 2, Real Betis).
+- **Sound = v26's final mix:** bounce pings (each club its own note), clacks, the recorded distant cannon on every exit (never two within 0.45 s; crowd and music dip under it), kick-off whistle, a crowd bed that swells as clubs go, a heartbeat once 3 are left, a roar and one bass-drum hit for the winner, GTA IV (Slowed) leading at the same level as v26. The ElevenLabs beat, pops, stings and cheer are dropped. -13.9 LUFS.
+- The mp4 now holds the third-party track and the licensed cannon, so it lives in `.recordings/v35/` only (as v26's music copy did); it is no longer in the repo.

@@ -16,7 +16,9 @@ W, H, FPS, SIM = 1080, 1920, 30, 240
 FONT = REPO + "/.recordings/fonts/"
 def PX(n): return ImageFont.truetype(FONT + "Poppins-ExtraBold.ttf", n)
 def PB(n): return ImageFont.truetype(FONT + "Poppins-Bold.ttf", n)
-GREEN, WHITE, LAV, SALMON, TEAL = (62, 232, 140), (255, 255, 255), (206, 196, 236), (246, 128, 128), (52, 190, 178)
+sys.path.insert(0, D + "/../v25-last-to-stay"); import look as V26   # Harry 7 Dec: "the sound design and colour gradient from our previous version" (v26)
+CREAM, GOLD, DARK, RED = V26.CREAM, V26.GOLD, V26.DARK, V26.RED
+GREEN, WHITE, LAV, SALMON, TEAL = GOLD, CREAM, (200, 214, 200), (255, 120, 104), GOLD
 
 # the 36 clubs (Wikipedia, 2026-27 league phase page, checked 7 Dec 2026), ESPN team id for the badge, name as shown
 CLUBS = [("REAL MADRID", 86), ("PARIS SAINT-GERMAIN", 160), ("COMO", 2572), ("BARCELONA", 83), ("LIVERPOOL", 364),
@@ -109,14 +111,27 @@ def simulate(seed, max_t=120.0):
     return frames, events, order, winner, t_end
 
 # ------------------------------------------------------------------ drawing
-def _bg():
+def _bg_purple():   # the reference's purple, kept for the record
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     top = np.array([67, 8, 72], np.float32); glow = np.array([104, 22, 118], np.float32); bot = np.array([12, 0, 18], np.float32)
     g = np.exp(-(((xx - CX) / 560) ** 2 + ((yy - CY + 60) / 640) ** 2))[..., None]
     col = top + (glow - top) * g
     f = np.clip((yy - 1250) / 600, 0, 1)[..., None]; col = col * (1 - f) + bot * f
     return Image.fromarray(col.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
-BG = _bg()
+BG = V26.BG.convert("RGBA")
+_GRAIN = None
+def grade(im, T):
+    """v26 film grade: grain + vignette, the last pass on every frame"""
+    global _GRAIN
+    if _GRAIN is None:
+        rng = np.random.default_rng(5); _GRAIN = []
+        for _ in range(4):
+            n = rng.normal(0, 1, (H // 2, W // 2)); g = Image.fromarray(np.clip(128 + n * 40, 0, 255).astype("uint8")).resize((W, H), Image.BILINEAR)
+            _GRAIN.append(Image.merge("RGBA", (g, g, g, Image.new("L", (W, H), 16))))
+        yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx - W / 2) / (W * 0.62), (yy - H / 2) / (H * 0.62))
+        v = np.clip((r - 0.55) / 0.6, 0, 1) ** 1.6 * 130
+        _GRAIN.append(Image.merge("RGBA", (Image.new("L", (W, H), 0),) * 3 + (Image.fromarray(v.astype("uint8")),)))
+    im.alpha_composite(_GRAIN[4]); im.alpha_composite(_GRAIN[int(T * FPS) % 4])
 
 def _badge(cid, box):
     b = Image.open(f"{WK}/badges/{cid}.png").convert("RGBA"); b = b.crop(b.getchannel("A").getbbox())
@@ -138,7 +153,7 @@ TROPHY = Image.open(WK + "/trophy.png").convert("RGBA")
 
 def ctext(d, y, s, f, fill, shadow=True, im=None):
     if shadow and im is not None:
-        sh = Image.new("RGBA", im.size); ImageDraw.Draw(sh).text((W / 2, y + 4), s, font=f, fill=(0, 0, 0, 110), anchor="mm"); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
+        sh = Image.new("RGBA", im.size); ImageDraw.Draw(sh).text((W / 2, y + 4), s, font=f, fill=DARK + (170,), anchor="mm"); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)))
     ImageDraw.Draw(im).text((W / 2, y), s, font=f, fill=fill, anchor="mm")
 def fit(s, mk, size, maxw):
     d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
@@ -189,7 +204,7 @@ def frame(k):
                 b = badge(i, 2 * rad[i])
             im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
             if grp == 0 and left <= 3 and not (fin and wt >= 0.45):            # names show once 3 are left
-                ImageDraw.Draw(im).text((x, y - rad[i] - 16), CLUBS[i][0], font=PX(22), fill=WHITE, anchor="mm", stroke_width=2, stroke_fill=(40, 6, 46))
+                ImageDraw.Draw(im).text((x, y - rad[i] - 16), CLUBS[i][0], font=PX(22), fill=WHITE, anchor="mm", stroke_width=2, stroke_fill=DARK)
     # the pop where a club went out
     for to, i, xo, yo in OUTS:
         a = t - to
@@ -211,7 +226,7 @@ def frame(k):
         # confetti, seeded so every frame agrees
         rng = np.random.default_rng(35); cn = 160
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
-        cc = [(255, 255, 255), (255, 120, 190), (90, 230, 255), GREEN]; s = wt - 0.55; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
+        cc = [(255, 255, 255), GOLD, CREAM, RED]; s = wt - 0.55; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
         for q in range(cn):
             y = cy0[q] + vy[q] * s
             if 0 < y < H:
@@ -220,7 +235,7 @@ def frame(k):
         im.alpha_composite(c)
     if fin and wt < 0.5:                                                        # the flash as the last club goes
         fl = Image.new("RGBA", (W, H), (255, 255, 255, int(90 * (1 - wt / 0.5)))); im.alpha_composite(fl)
-    return im.convert("RGB")
+    grade(im, t); return im.convert("RGB")
 
 def save(k): frame(k).save(f"{FR}/f{k:05d}.jpg", quality=92)
 
@@ -229,10 +244,17 @@ def load(p, sr=44100):
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", p, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.float32).copy(); nz = np.where(np.abs(a) > 0.02 * (np.abs(a).max() + 1e-9))[0]
     return a[max(0, nz[0] - 40):] if len(nz) else a
+V25SFX = REPO + "/docs/marketing/videos/v25-last-to-stay/sfx/"
+CANNON = REPO + "/.recordings/v26/sfx/cannon_es.mp3"     # the recorded distant cannon v26 uses (Epidemic Sound via Higgsfield, licensed), never in the repo
+MUSIC = REPO + "/.recordings/v26/music/gta4slowed.mp3"   # GTA IV (Slowed), as v26 (Harry: "we've used it quite a few times and the videos do well"), never in the repo
+MUSIC_IN, MUSIC_GAIN = 4.5, float(os.environ.get("MUSIC_GAIN", "0.42"))
 def mix(events, order_t, total):
-    sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32); V25 = REPO + "/docs/marketing/videos/v25-last-to-stay/sfx/"
-    S = {k: load(V25 + k + ".mp3") for k in ("hoop", "clack")}
-    for k in ("sting", "cheer", "pop", "confetti"): S[k] = load(WK + "/sfx/" + k + ".mp3")
+    """v26's final sound design (Harry 7 Dec): bounce pings per club, clacks, a real distant cannon on every exit (the crowd
+    and the music dip under it), a kick-off whistle, a crowd bed that swells as clubs go, a heartbeat once 3 are left, a
+    roar and one bass-drum hit for the winner, GTA IV (Slowed) leading underneath."""
+    sr = 44100; out = np.zeros(int(total * sr) + sr, np.float32)
+    S = {k: load(V25SFX + k + ".mp3") for k in ("hoop", "clack", "kickoff", "crowd", "heartbeat", "roar", "drum")}
+    c = load(CANNON)[: int(4.6 * sr)].copy(); f = int(1.8 * sr); c[-f:] *= np.linspace(1, 0, f) ** 2; S["boom"] = c
     for k in S: S[k] = S[k] / (np.abs(S[k]).max() + 1e-9)
     def add(a, t0, g):
         s = int(t0 * sr)
@@ -244,19 +266,29 @@ def mix(events, order_t, total):
         key = (int(t0 * FPS), kind); cap = 2 if kind == "hoop" else 1
         if per.get(key, 0) >= cap: continue
         per[key] = per.get(key, 0) + 1
-        if kind == "hoop": add(pitch(S["hoop"], 0.8 + 0.5 * ((i * 7) % 36) / 35), t0, 0.10 + 0.22 * g)
-        else: add(S["clack"], t0, 0.06 + 0.16 * g)
-    for n, t0 in enumerate(order_t):
-        if n >= N - 3: add(S["sting"], t0 - 0.05, 0.9)                         # the last two exits get the big hit
-        else: add(pitch(S["pop"], 0.94 + 0.12 * ((n * 5) % 7) / 6), t0, 0.5)
-    add(S["cheer"], T_END + 0.4, 0.75); add(S["confetti"], T_END + 0.55, 0.6)
-    # music bed (ElevenLabs, 94 bpm like the reference), dips just before each of the last two exits, back after
-    m = load(WK + "/sfx/music.mp3"); m = np.pad(m, (0, max(0, len(out) - len(m))))[: len(out)]; m /= np.sqrt((m ** 2).mean()) + 1e-9
-    tv = np.arange(len(out)) / sr; g = np.full(len(out), 0.13, np.float32) * np.minimum(1, tv / 0.3)
-    for t0 in order_t[N - 3:]:
-        w = (tv > t0 - 1.6) & (tv < t0); g[w] *= np.linspace(1, 0.25, w.sum())
-    g[tv > total - 1.0] *= np.clip((total - tv[tv > total - 1.0]) / 1.0, 0, 1)
-    out += m * g; out = np.tanh(out * 1.1)
+        if kind == "hoop": add(pitch(S["hoop"], 0.8 + 0.5 * ((i * 7) % 36) / 35), t0, 0.25 + 0.55 * g)
+        else: add(S["clack"], t0, 0.15 + 0.4 * g)
+    last = -9.0
+    for t0 in order_t:                                                         # one cannon per exit, never two within 0.45 s
+        if t0 - last >= 0.45: last = t0; add(S["boom"], t0 + 0.03, 0.95)
+    add(S["kickoff"], 0.05, 0.7)
+    tv = np.arange(len(out)) / sr; outs = np.array(order_t)
+    left = N - np.searchsorted(outs, tv)
+    gain = (0.07 + 0.16 * (1 - (left - 1) / (N - 1))); gain = np.where(tv > T_END, 0.05, gain) * np.minimum(1, tv / 0.6)
+    for t0 in outs:
+        w = (tv >= t0) & (tv < t0 + 1.6); gain[w] *= 1 - 0.7 * np.clip(1 - (tv[w] - t0) / 1.6, 0, 1) ** 0.5
+    bed = np.tile(S["crowd"], int(len(out) / len(S["crowd"])) + 2)[: len(out)]
+    out += bed * gain.astype(np.float32) * 0.45                                # music on, so the crowd steps back
+    hb = outs[N - 4] + 0.3
+    while hb < T_END - 0.3: add(S["heartbeat"], hb, 0.75); hb += 0.72
+    add(S["roar"], T_END + 0.1, 0.7); add(S["drum"], T_END + 0.6, 0.9)
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", str(MUSIC_IN), "-i", MUSIC, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    m = np.frombuffer(raw, np.float32).copy()[: len(out)]; m = np.pad(m, (0, len(out) - len(m))); m /= np.sqrt((m[m != 0] ** 2).mean()) + 1e-9
+    mg = np.full(len(out), MUSIC_GAIN, np.float32) * np.minimum(1, tv / 0.4)
+    for t0 in outs:
+        w = (tv >= t0) & (tv < t0 + 1.4); mg[w] *= 1 - 0.3 * np.clip(1 - (tv[w] - t0) / 1.4, 0, 1)
+    mg = np.where(tv > T_END, mg * 0.8, mg); e = tv > total - 1.2; mg[e] *= np.clip((total - tv[e]) / 1.2, 0, 1)
+    out += m * mg; out = np.tanh(out * 0.9)
     p = WK + "/mix.f32"; out[: int(total * sr)].tofile(p); return p
 
 # ------------------------------------------------------------------ main
@@ -282,7 +314,7 @@ if __name__ == "__main__":
     if not os.environ.get('SKIP_FRAMES'): shutil.rmtree(FR, ignore_errors=True); os.makedirs(FR)
     if not os.environ.get('SKIP_FRAMES'):
         with Pool(4) as p: p.map(save, range(len(F)), chunksize=8)
-    wav = mix(E, tt, TOTAL); OUT = D + "/knowitball-v35-last-to-stay-ucl.mp4"
+    wav = mix(E, tt, TOTAL); OUT = WK + "/knowitball-v35-last-to-stay-ucl.mp4"   # has GTA IV (Slowed) and the licensed cannon in it: kept out of the repo, like v26's music copy
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(FPS), "-i", f"{FR}/f%05d.jpg", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav,
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-af", "loudnorm=I=-14:TP=-1.5", "-shortest", OUT], check=True)
     json.dump(dict(seed=seed, winner=CLUBS[WIN][0], order=[CLUBS[i][0] for i in order], elimination_end=round(T_END, 2), total=TOTAL), open(WK + "/run.json", "w"), indent=1)
