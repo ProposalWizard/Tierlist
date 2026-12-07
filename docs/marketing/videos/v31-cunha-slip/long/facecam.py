@@ -2,7 +2,7 @@
 
   probe()        refuses a portrait video with a plain message; notes how to crop a wider one to 16:9
   prepare()      ONE take (the camera's own sound is the voice: the default) or a separate audio file synced to the camera
-                 by cross-correlating the two sounds. Writes voice.wav (mono 44.1 kHz) and the lag.
+                 by cross-correlating the two sounds. Writes _voice44k.wav (mono 44.1 kHz) and the lag.
   Cam.frame(t)   the camera picture at SOURCE second t, 1920x1080, gentle auto levels (not a grade)
   Cam.cutout(t)  the same picture with the background removed (rembg u2net_human_seg, ~1 s a frame on this CPU; cached)
 
@@ -63,9 +63,9 @@ def prepare(cam_path, audio_path, work):
     if info["fps"] < 23: print("!! camera is under 24 fps; it will look choppy")
     if audio_path is None:
         if not info["audio"]: raise SystemExit("The camera file has no sound. Send the sound file too and add --audio <file>.")
-        return dict(voice=_wav(cam_path, f"{work}/voice.wav", 44100), lag=0.0, info=info)
+        return dict(voice=_wav(cam_path, f"{work}/_voice44k.wav", 44100), lag=0.0, info=info)
     lag = xcorr_lag(_wav(cam_path, f"{work}/cam8k.wav", 8000), _wav(audio_path, f"{work}/ext8k.wav", 8000))
-    return dict(voice=_wav(audio_path, f"{work}/voice.wav", 44100), lag=lag, info=info)
+    return dict(voice=_wav(audio_path, f"{work}/_voice44k.wav", 44100), lag=lag, info=info)
 
 class Cam:
     def __init__(s, cam_path, info, work, lag=0.0):
