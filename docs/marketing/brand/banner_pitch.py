@@ -74,3 +74,11 @@ xh.alpha_composite(sh.crop((0, 300, 2560, 1153)), (14, 22)); xh.alpha_composite(
 xh = xh.resize((1500, 500), Image.LANCZOS); put(xh, word_only(200), 930, 250, 820)
 xh.convert("RGB").save(OUT + "header-pitch-x-1500x500.jpg", quality=95)
 print("ok")
+
+# Facebook cover 1640x624 (Harry, 8 Dec 2026: "for facebook can you move it higher"). Facebook puts the profile
+# picture over the bottom-left and the page name under it, so the goal and the word sit high.
+fb = grass(2560, 974)
+fb.alpha_composite(sh.crop((0, 380, 2560, 1354)), (14, 22)); fb.alpha_composite(G.crop((0, 380, 2560, 1354)))
+fb = fb.resize((1640, 624), Image.LANCZOS); put(fb, word_only(220), 1000, 215, 900)
+fb.convert("RGB").save(OUT + "header-pitch-facebook-1640x624.jpg", quality=95)
+print("facebook ok")
