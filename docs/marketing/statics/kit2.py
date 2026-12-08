@@ -454,21 +454,33 @@ def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     f = ImageFont.truetype(REC + "fonts/Poppins-ExtraBold.ttf", size); t = "KNOWITBALL"
     d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = 90
     word = Image.new("RGBA", (tw + 20, th + 20)); wd = ImageDraw.Draw(word)
-    wd.text((14, 10 + 6), t, font=f, fill=(10, 40, 28, 255))
-    if WORD_GOLD:   # Harry 8 Dec: "our logo is too grey ... more like the golden ball colour wise" - gold like the ball's streak
+    if WORD_GOLD:   # Harry 8 Dec: "too grey ... more like the golden ball" then "still more colour": rich metallic gold
+        wd.text((14, 10 + 7), t, font=f, fill=(60, 22, 0, 255), stroke_width=max(2, size // 14), stroke_fill=(60, 22, 0, 255))
+        tm = Image.new("L", word.size); ImageDraw.Draw(tm).text((10, 10), t, font=f, fill=255, stroke_width=max(2, size // 18), stroke_fill=255)
+        rim = Image.new("RGBA", word.size, (150, 70, 0, 255)); word.paste(rim, (0, 0), tm)
         tm = Image.new("L", word.size); ImageDraw.Draw(tm).text((10, 10), t, font=f, fill=255)
-        gr = Image.new("RGBA", word.size); gd = ImageDraw.Draw(gr)
+        bb = tm.getbbox() or (0, 0, word.size[0], word.size[1]); gr = Image.new("RGBA", word.size); gd = ImageDraw.Draw(gr)
+        stops = [(0.0, (255, 246, 170)), (0.42, (255, 205, 40)), (0.58, (255, 176, 0)), (1.0, (214, 100, 0))]
         for yy in range(word.size[1]):
-            k = yy / max(1, word.size[1] - 1); gd.line([(0, yy), (word.size[0], yy)], fill=(int(255 - 10 * k), int(226 - 70 * k), int(120 - 80 * k), 255))
+            k = min(1, max(0, (yy - bb[1]) / max(1, bb[3] - bb[1])))
+            for (k0, c0), (k1, c1) in zip(stops, stops[1:]):
+                if k0 <= k <= k1:
+                    u = (k - k0) / (k1 - k0); col = tuple(int(a + (b - a) * u) for a, b in zip(c0, c1)); break
+            gd.line([(0, yy), (word.size[0], yy)], fill=col + (255,))
         word.paste(gr, (0, 0), tm)
+        hl = Image.new("L", word.size); ImageDraw.Draw(hl).rectangle([0, bb[1] + (bb[3] - bb[1]) * 0.30, word.size[0], bb[1] + (bb[3] - bb[1]) * 0.36], fill=110)
+        word.paste(Image.new("RGBA", word.size, (255, 255, 230, 255)), (0, 0), ImageChops.multiply(hl, tm))
     else:
-        wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
+        wd.text((14, 10 + 6), t, font=f, fill=(10, 40, 28, 255)); wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
     word = word.transform(word.size, Image.AFFINE, (1, 0.18, -10, 0, 1, 0), resample=Image.BICUBIC)   # italic lean, as the logo
     x0 = x1 - word.width - icon - 14 if cx is None else int(cx - (word.width + icon + 6) / 2)
     sh = Image.new("RGBA", im.size); sd = Image.new("RGBA", (icon, icon), (0, 0, 20, 200)); sd.putalpha(m.point(lambda v: v * 200 // 255))
     sh.alpha_composite(sd, (x0 + 4, y + 10)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
     im.alpha_composite(ic, (x0, y))
-    o = Image.new("RGBA", im.size); ImageDraw.Draw(o).rounded_rectangle([x0, y, x0 + icon - 1, y + icon - 1], 22, outline=(255, 255, 255, 150), width=3); im.alpha_composite(o)
+    o = Image.new("RGBA", im.size); ImageDraw.Draw(o).rounded_rectangle([x0, y, x0 + icon - 1, y + icon - 1], 22, outline=(255, 196, 40, 230) if WORD_GOLD else (255, 255, 255, 150), width=4 if WORD_GOLD else 3); im.alpha_composite(o)
+    if WORD_GOLD:   # a warm glow behind the wordmark so it lifts off dark grounds
+        gl = Image.new("RGBA", im.size); gm = word.getchannel("A").filter(ImageFilter.MaxFilter(9))
+        gl.paste(Image.new("RGBA", word.size, (255, 170, 0, 120)), (x0 + icon + 6, y + (icon - word.height) // 2 + 4), gm); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
     im.alpha_composite(word, (x0 + icon + 6, y + (icon - word.height) // 2 + 4))
 
 
