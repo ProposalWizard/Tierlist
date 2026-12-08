@@ -1,0 +1,14 @@
+---
+id: RUL-KIB-012
+type: ruling
+client: kib
+tags: [rule, client-kib]
+status: live
+date: 2026-12-08
+source: "docs/marketing/brand/socials.py:1-3"
+summary: The Knowitball logo is locked to option D (the ball-in-net icon in a rounded square + the cream KNOWITBALL wordmark) for every static, thumbnail, watermark and social profile; always draw it with kit2.brand_big, never a copy.
+---
+Harry, 8 Dec 2026, shown four colours (gold to orange, gold, champagne, cream): "I like D ... lock them for all statics/thumbnails/watermarks going forward".
+- One source: `docs/marketing/statics/kit2.py` `brand_big` with `WORD_GOLD = False`. The gold version stays in the code, off.
+- Social files (profile picture, YouTube banner, X header, logo PNGs): `docs/marketing/brand/socials.py` writes them to `.recordings/brand-kit/`.
+- Never redraw the logo by hand in a new script; import `brand_big`.

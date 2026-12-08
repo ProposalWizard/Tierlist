@@ -453,9 +453,9 @@ def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     """Harry 8 Dec: "make the knowitball logo more prominent". The real brand: the ball-in-the-net icon
     (public/brand/knowitball-icon.png) in a rounded square, and the cream italic wordmark with its dark drop."""
     ic = Image.open("/home/user/Tierlist/public/brand/knowitball-icon.png").convert("RGBA").crop((150, 60, 470, 380)).resize((icon, icon), Image.LANCZOS)
-    m = Image.new("L", (icon, icon)); ImageDraw.Draw(m).rounded_rectangle([0, 0, icon - 1, icon - 1], 22, fill=255); ic.putalpha(m)
+    m = Image.new("L", (icon, icon)); ImageDraw.Draw(m).rounded_rectangle([0, 0, icon - 1, icon - 1], max(8, icon * 22 // 104), fill=255); ic.putalpha(m)
     f = ImageFont.truetype(REC + "fonts/Poppins-ExtraBold.ttf", size); t = "KNOWITBALL"
-    d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = 90
+    d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = max(90, int(size * 1.55)); k = size / 58; r = max(8, icon * 22 // 104)
     word = Image.new("RGBA", (tw + 20, th + 20)); wd = ImageDraw.Draw(word)
     if WORD_GOLD:   # Harry 8 Dec: "too grey ... more like the golden ball" then "still more colour": rich metallic gold
         wd.text((14, 10 + 7), t, font=f, fill=GOLD["drop"] + (255,), stroke_width=max(2, size // 14), stroke_fill=GOLD["drop"] + (255,))
@@ -474,17 +474,17 @@ def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
         hl = Image.new("L", word.size); ImageDraw.Draw(hl).rectangle([0, bb[1] + (bb[3] - bb[1]) * 0.30, word.size[0], bb[1] + (bb[3] - bb[1]) * 0.36], fill=110)
         word.paste(Image.new("RGBA", word.size, (255, 255, 230, 255)), (0, 0), ImageChops.multiply(hl, tm))
     else:
-        wd.text((14, 10 + 6), t, font=f, fill=(10, 40, 28, 255)); wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
+        wd.text((10 + round(4 * k), 10 + round(6 * k)), t, font=f, fill=(10, 40, 28, 255)); wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
     word = word.transform(word.size, Image.AFFINE, (1, 0.18, -10, 0, 1, 0), resample=Image.BICUBIC)   # italic lean, as the logo
-    x0 = x1 - word.width - icon - 14 if cx is None else int(cx - (word.width + icon + 6) / 2)
+    x0 = x1 - word.width - icon - 14 if cx is None else int(cx - (word.width + icon + round(6 * k)) / 2)
     sh = Image.new("RGBA", im.size); sd = Image.new("RGBA", (icon, icon), (0, 0, 20, 200)); sd.putalpha(m.point(lambda v: v * 200 // 255))
-    sh.alpha_composite(sd, (x0 + 4, y + 10)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    sh.alpha_composite(sd, (x0 + round(4 * k), y + round(10 * k))); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10 * k)))
     im.alpha_composite(ic, (x0, y))
-    o = Image.new("RGBA", im.size); ImageDraw.Draw(o).rounded_rectangle([x0, y, x0 + icon - 1, y + icon - 1], 22, outline=GOLD["edge"] if WORD_GOLD else (255, 255, 255, 150), width=4 if WORD_GOLD else 3); im.alpha_composite(o)
+    o = Image.new("RGBA", im.size); ImageDraw.Draw(o).rounded_rectangle([x0, y, x0 + icon - 1, y + icon - 1], r, outline=GOLD["edge"] if WORD_GOLD else (255, 255, 255, 150), width=4 if WORD_GOLD else max(3, round(3 * k))); im.alpha_composite(o)
     if WORD_GOLD:   # a warm glow behind the wordmark so it lifts off dark grounds
         gl = Image.new("RGBA", im.size); gm = word.getchannel("A").filter(ImageFilter.MaxFilter(9))
-        gl.paste(Image.new("RGBA", word.size, GOLD["glow"]), (x0 + icon + 6, y + (icon - word.height) // 2 + 4), gm); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
-    im.alpha_composite(word, (x0 + icon + 6, y + (icon - word.height) // 2 + 4))
+        gl.paste(Image.new("RGBA", word.size, GOLD["glow"]), (x0 + icon + round(6 * k), y + (icon - word.height) // 2 + round(4 * k)), gm); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
+    im.alpha_composite(word, (x0 + icon + round(6 * k), y + (icon - word.height) // 2 + round(4 * k)))
 
 
 def combined_ucl(H, name, heroes):
