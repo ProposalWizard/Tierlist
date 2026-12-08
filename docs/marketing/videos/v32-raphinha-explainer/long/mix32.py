@@ -77,7 +77,10 @@ def main():
     g = np.where(tk, lvr - UNDER_TALK - lm, lvr - UNDER_GAP - lm).astype(np.float32)
     g = uniform_filter1d(g, int(0.3 * SR)); env = 10 ** (g / 20)
     fi, fo = int(0.15 * SR), int(1.4 * SR); env[:fi] *= np.linspace(0.6, 1, fi)
-    end = int((C["total"] - 0.05) * SR); env[end - fo:end] *= np.linspace(1, 0.45, fo); env[end:] *= 0.45   # the loop: music still there at the last frame, like the first
+    if "--hold" in sys.argv:                             # v2: the music resolves over the end-screen hold, down to silence at the last frame
+        fo2 = int(float(sys.argv[sys.argv.index("--hold") + 1]) * SR); end = int(C["total"] * SR); env[end - fo2:end] *= np.linspace(1, 0, fo2) ** 1.5; env[end:] = 0
+    else:
+        end = int((C["total"] - 0.05) * SR); env[end - fo:end] *= np.linspace(1, 0.45, fo); env[end:] *= 0.45   # the loop: music still there at the last frame, like the first
     mix = v + m * env
     rng = np.random.default_rng(32); placed = []
     def add(name, t, db, maxlen=None, pitch=True):

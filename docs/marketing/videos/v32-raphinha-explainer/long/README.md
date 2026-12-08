@@ -33,3 +33,8 @@ minutes on 4 cores. Output: `.recordings/v32long/knowitball-v32-long.mp4`.
 cut-out everywhere, season cards with a rolling number (no ball nets), the Flick board (left wing to striker spot) that
 dives into the 3D, real pressing and Bayern-night cut-outs, the La Liga top-scorer race (`race_laliga.json`, counted from
 ESPN's La Liga scoreboard), one accent colour per chapter, and a sting on every chapter card.
+
+End-screen hold (v2): `--hold 6.5` on build32.py adds ~8 s after the last line (no loop; the face-off slides left so
+x 1150-1820, y 300-800 stays clear for YouTube's end cards) and `--hold 6.5` on mix32.py fades the music out over it.
+v2 was made as the full picture without the hold, then frames from 6975 (232.5 s, identical in both) re-rendered with
+`--hold 6.5 --from 6975 --tag -v2tail` and joined with ffmpeg's concat filter.

@@ -932,6 +932,7 @@ def s_replay(u, c):
 def s_end(u, c):
     """The last line, then the loop: back to exactly frame 0 (the face-off before the bubble)."""
     t_end = c.le() + 0.35; q = sstep(0, 1, (u - t_end) / max(0.3, c.D - t_end - 0.15))
+    if B.HOLD > 0: return end_hold(u, c, t_end)
     if q >= 1: return s_open(-0.25 + 0 * u, c0())
     im = faceoff(-0.25 + (1 - q) * 0.0)
     if q < 1:
@@ -945,6 +946,21 @@ def s_end(u, c):
             dl.text((140, 22), "Would you have", font=PX(40), fill=INK); dl.text((140, 74), "sold him?  Comment below", font=PX(40), fill=GREEN)
             paste_at(lay, Lr, k, 720, 720, "label:comment")
         im.alpha_composite(fade(lay, a))
+    return im
+def end_hold(u, c, t_end):
+    """v2: no loop. The face-off holds ~8 s for YouTube's end cards: a slow push-in, SOLD? stays, the people slide left so
+    the right half (x 1150-1820, y 300-800) is clear for the cards."""
+    v = max(0.0, u - t_end); sl = sstep(0, 1.2, v); ue = -0.25 + v; z = 1.0 + 0.012 * ue + 0.02 * sstep(0, 8, v)   # until t_end: exactly the v1 frame
+    im = sh_bg(ue, 0.5)
+    put_cut(im, "raph", 860, 560 - 250 * sl, 170, ue, drift=(5, 0), s=z)
+    put_cut(im, "flick", 700 - 80 * sl, 1390 - 520 * sl, 330 + 60 * sl, ue, drift=(-6, 0), s=z)
+    if u > c.w("sold") - 0.15: stamp(im, "SOLD?", u - c.w("sold") + 0.15, 960 - 300 * sl, 250, size=120, bg=RED, rot=-6, name="sold2")
+    if u > c.w("tell") - 0.1:
+        k = pop(u - c.w("tell") + 0.1); Lr = Image.new("RGBA", (760, 170), (0, 0, 0, 0)); dl = ImageDraw.Draw(Lr)
+        dl.rounded_rectangle([0, 0, 760, 150], radius=30, fill=WHITE); dl.polygon([(90, 140), (150, 140), (70, 170)], fill=WHITE)
+        dl.ellipse([24, 30, 114, 120], fill=GREEN); dl.text((54, 32), "K", font=PX(60), fill=WHITE)
+        dl.text((140, 22), "Would you have", font=PX(40), fill=INK); dl.text((140, 74), "sold him?  Comment below", font=PX(40), fill=GREEN)
+        paste_at(im, Lr, k, 720 - 180 * sl, 720 + 100 * sl, "label:comment")
     return im
 _C0 = None
 def c0():

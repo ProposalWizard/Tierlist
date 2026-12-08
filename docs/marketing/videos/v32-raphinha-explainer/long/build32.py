@@ -27,7 +27,8 @@ def _arg(name, default=None): return ARGS[ARGS.index(name) + 1] if name in ARGS 
 # ================================================================== THE TIMINGS TABLE
 TM = json.load(open(REC + "/timings.json"))
 LINES = TM["lines"]; L = {r["key"]: r for r in LINES}; KEYS = [r["key"] for r in LINES]
-TOTAL = TM["total"]
+HOLD = float(_arg("--hold", "0"))                  # v2: the end-screen hold (s) after the last line, for YouTube end cards
+BAR_TOTAL = TM["total"]; TOTAL = BAR_TOTAL + HOLD
 def S(k): return L[k]["start"]
 def E(k): return L[k]["start"] + L[k]["dur"]
 def _nw(x): return "".join(c for c in x.lower() if c.isalnum())
@@ -70,6 +71,7 @@ def bar_icon(key):
 T_UNLOCK = None
 def bar_state(T):
     t_end = E(KEYS[-1]) + 0.35
+    if T > t_end and HOLD > 0: return min(T, BAR_TOTAL), 0.0          # the hold: the bar stays full
     if T > t_end: q = sstep(0, 1, (T - t_end) / (TOTAL - t_end - 0.05)); return min(T, TOTAL) * (1 - q), q
     return T, 0.0
 def top_bar(im, T, hidden=False):
@@ -78,9 +80,9 @@ def top_bar(im, T, hidden=False):
     X0, X1, Y = 330, SAFE[2], 66; Lw = X1 - X0
     fn = PX(30); d.rounded_rectangle([96, 50, 318, 96], radius=23, fill=DARK); d.text((112, 53), "KNOWITBALL", font=fn, fill=WHITE)
     d.rounded_rectangle([X0 - 5, Y - 5, X1 + 5, Y + 23], radius=14, fill=DARK); d.rounded_rectangle([X0, Y, X1, Y + 18], radius=9, fill=(54, 60, 72))
-    fx = X0 + Lw * min(1, Tb / TOTAL); d.rounded_rectangle([X0, Y, max(X0 + 18, fx), Y + 18], radius=9, fill=GREEN)
+    fx = X0 + Lw * min(1, Tb / BAR_TOTAL); d.rounded_rectangle([X0, Y, max(X0 + 18, fx), Y + 18], radius=9, fill=GREEN)
     for n, (nm, c0) in enumerate(CHAPTERS):
-        c = X0 + Lw * c0 / TOTAL; nx = X0 + Lw * (CH_T[n + 1] if n + 1 < len(CH_T) else TOTAL) / TOTAL
+        c = X0 + Lw * c0 / BAR_TOTAL; nx = X0 + Lw * (CH_T[n + 1] if n + 1 < len(CH_T) else BAR_TOTAL) / BAR_TOTAL
         if n: d.ellipse([c - 8, Y + 1, c + 8, Y + 17], fill=WHITE if Tb >= c0 else (120, 128, 142), outline=DARK, width=3)
         on = n == ch; f = PX(21 if on else 16); tw = d.textlength(nm, font=f)
         while tw > (nx - c) - 6 and f.size > 11: f = PX(f.size - 1); tw = d.textlength(nm, font=f)
@@ -249,14 +251,14 @@ def render_frame(fi):
     else: out = frame(T).tobytes()
     return out, list(SC.EVENTS)
 
-def render(out, width=W):
+def render(out, width=W, start=0):
     N = int(round(TOTAL * FPS)); hgt = width * 9 // 16
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
     if width != W: cmd += ["-vf", f"scale={width}:{hgt}"]
     cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", "17" if width == W else "24", "-pix_fmt", "yuv420p", out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE); events = []
     with Pool(int(_arg("--procs", "4"))) as pool:
-        for n, (by, ev) in enumerate(pool.imap(render_frame, range(N), chunksize=3)):
+        for n, (by, ev) in enumerate(pool.imap(render_frame, range(start, N), chunksize=3), start):
             p.stdin.write(by); events += [(round(n / FPS, 3),) + tuple(e) for e in ev]
             if n % 300 == 0: print(f"   frame {n}/{N}", flush=True)
     p.stdin.close(); p.wait(); return events
@@ -308,5 +310,5 @@ if __name__ == "__main__":
     if "--cues" in ARGS:
         c = cues(); c["events"] = []; json.dump(c, open(REC + "/events.json", "w"), indent=1); print("cues written"); sys.exit()
     if "--picture" in ARGS:
-        ev = render(REC + "/picture" + _arg("--tag", "") + ".mp4", width=int(_arg("--width", str(W))))
+        ev = render(REC + "/picture" + _arg("--tag", "") + ".mp4", width=int(_arg("--width", str(W))), start=int(_arg("--from", "0")))
         c = cues(); c["events"] = ev; json.dump(c, open(REC + "/events" + _arg("--tag", "") + ".json", "w"), indent=1); print("picture done", TOTAL); sys.exit()
