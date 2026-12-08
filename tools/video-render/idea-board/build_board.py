@@ -5,7 +5,7 @@ D=json.load(open('ideas.json'));I=D['ideas'];done=D['done'];made=D.get('made',[]
 conf=[i for i in I if i['status']=='confirmed'];idea=[i for i in I if i['status']=='idea']
 e=html.escape
 def card(i,tag):return f'<li class="card"><span class="n">{i["n"]}</span><div><b>{e(i["title"])}</b><p>{e(i["line"])}</p></div></li>'
-def tile(d):return f'''<article class="vid"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video><button class="pb" aria-label="Play video">&#9654;</button><div class="bar"><i></i></div><button class="fs" aria-label="Full screen">&#x26F6;</button></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download</button></div></article>'''
+def tile(d):return f'''<article class="vid"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video controls playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><button class="dl" data-src="{d["video"]}" data-name="{e(d["title"])}.mp4">Download video</button><button class="dl" data-src="{d["thumb"]}" data-name="{e(d["title"])} thumbnail.jpg">Download thumbnail</button></div></article>'''
 dn=''.join(tile(d) for d in done);mdn=''.join(tile(d) for d in made);udn=''.join(tile(d) for d in upl)
 dn=f'<div class="grid">{dn}</div>' if dn else '<p class="empty">Nothing ready to upload yet. Videos you have confirmed show here until they are posted.</p>'
 mdn=f'<div class="grid">{mdn}</div>' if mdn else '<p class="empty">Nothing waiting.</p>'
@@ -54,12 +54,6 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 </main><div id="lb"><img alt="Thumbnail"></div>
 <script>
 document.querySelectorAll('.tabs button').forEach(function(b){{b.onclick=function(){{document.querySelectorAll('.tabs button,.tab').forEach(function(x){{x.classList.remove('on')}});b.classList.add('on');document.getElementById('t-'+b.dataset.t).classList.add('on');document.querySelectorAll('video').forEach(function(v){{v.pause()}})}}}});
-document.querySelectorAll('.pl').forEach(function(p){{var v=p.querySelector('video'),b=p.querySelector('.pb'),f=p.querySelector('i');
-function t(){{v.paused?v.play():v.pause()}}
-b.onclick=t;v.onclick=t;v.onplay=function(){{p.classList.add('on')}};v.onpause=function(){{p.classList.remove('on')}};
-v.ontimeupdate=function(){{f.style.width=(v.currentTime/v.duration*100)+'%'}};
-p.querySelector('.fs').onclick=function(){{(v.requestFullscreen||v.webkitEnterFullscreen||function(){{}}).call(v)}};
-p.querySelector('.bar').onclick=function(e){{var r=this.getBoundingClientRect();v.currentTime=(e.clientX-r.left)/r.width*v.duration}};}});
 var lb=document.getElementById('lb');document.querySelectorAll('[data-zoom]').forEach(function(i){{i.onclick=function(){{lb.querySelector('img').src=i.src;lb.classList.add('on')}}}});
 document.querySelectorAll('.dl').forEach(function(b){{b.onclick=async function(){{try{{var d=await claude.use('downloads');if(!d){{b.textContent='Not available here';return}}var r=await fetch(b.dataset.src);var blob=await r.blob();await d.save({{filename:b.dataset.name,data:blob}});b.textContent='Saved'}}catch(x){{b.textContent='Could not save'}}}}}});
 lb.onclick=function(){{lb.classList.remove('on')}};
