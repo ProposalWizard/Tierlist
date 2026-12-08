@@ -104,8 +104,18 @@ print("facebook phone ok")
 # YouTube banner in the Facebook layout (Harry, 8 Dec 2026: "make this youtube banner size"). YouTube only shows the
 # middle 1546x423 strip (y 508-931) on phones, so the word sits at the top of that strip, not as high as on Facebook.
 yt2 = grass(2560, 1440)
-yt2.alpha_composite(sh, (14, 22)); yt2.alpha_composite(G)
-put(yt2, word_only(260), 1430, 600, 1180)
+# Harry, 8 Dec 2026: "that's missing too much of the good stuff on youtube". Phones only show the middle strip, so
+# the goal is shrunk and moved INTO the strip, its cut left and bottom edges faded into the grass, word beside it.
+gs = 0.56; gw, gh = int(2560 * gs), int(1440 * gs); ox, oy = 560, 300
+gl = G.resize((gw, gh), Image.LANCZOS); sl = sh.resize((gw, gh), Image.LANCZOS)
+fade = np.ones((gh, gw), np.float32)
+xx = np.arange(gw)[None, :]; yy = np.arange(gh)[:, None]
+fade *= np.clip(xx / 150, 0, 1)                          # the art's left edge melts into the pitch
+fade *= np.clip((gh - 40 - yy) / 230, 0, 1)              # and its bottom edge
+for lay in (gl, sl):
+    al = np.array(lay.getchannel("A"), np.float32) * fade; lay.putalpha(Image.fromarray(al.astype("uint8")))
+yt2.alpha_composite(sl, (ox + 10, oy + 14)); yt2.alpha_composite(gl, (ox, oy))
+put(yt2, word_only(260), 1540, 700, 960)
 yt2.convert("RGB").save(OUT + "header-pitch-youtube-fblayout-2560x1440.jpg", quality=95)
 c = yt2.copy(); from PIL import ImageDraw; ImageDraw.Draw(c).rectangle([507, 508, 2053, 931], outline=(255, 60, 60), width=6)
 c.convert("RGB").save(OUT + "header-pitch-youtube-fblayout-check.jpg", quality=85)
