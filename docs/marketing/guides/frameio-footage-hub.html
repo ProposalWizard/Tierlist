@@ -1,0 +1,314 @@
+<title>Frame.io Footage Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a how-to guide for two founders, read on a phone
+   IDEA a set-up guide in the Knowitball patch-notes look: numbered points, each with a drawing
+   PICTURE the folder tree from Knowitball down to one video's Renders stack
+   COLOUR dark pitch green ground, green lead, blue, violet and amber as section dots
+   TYPE system sans, heavy titles
+   LAYOUT one column, 760px max; diagrams full width; numbers and sources in closed toggles */
+:root{--bg:#0b100e;--card:#141d18;--card2:#192520;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--ink3:#6f8679;--green:#3ddc84;--amber:#f5b942;--red:#ff6b6b;--blue:#6fb8ff;--violet:#b18cff;--r:12px}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f4f7f5;--card:#fff;--card2:#eef3f0;--line:#dae4de;--ink:#0e1613;--ink2:#4a6157;--ink3:#6b8176;--green:#0f9d58;--amber:#a8730a;--red:#c62828;--blue:#1565c0;--violet:#6a3fc0}}
+:root[data-theme="dark"]{--bg:#0b100e;--card:#141d18;--card2:#192520;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--ink3:#6f8679;--green:#3ddc84;--amber:#f5b942;--red:#ff6b6b;--blue:#6fb8ff;--violet:#b18cff}
+:root[data-theme="light"]{--bg:#f4f7f5;--card:#fff;--card2:#eef3f0;--line:#dae4de;--ink:#0e1613;--ink2:#4a6157;--ink3:#6b8176;--green:#0f9d58;--amber:#a8730a;--red:#c62828;--blue:#1565c0;--violet:#6a3fc0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 70px max(16px,env(safe-area-inset-left,0px))}
+header{padding:38px 0 4px}
+.ver{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;background:var(--green);color:#06170e;padding:4px 10px;border-radius:999px}
+h1{font-size:clamp(28px,7.5vw,40px);line-height:1.05;margin:12px 0 8px;letter-spacing:-.025em}
+.sub{color:var(--ink2);font-size:15px;margin:0 0 20px}
+.ans{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:var(--r);padding:14px 15px;margin:0 0 10px}
+.ans .t{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
+.ans p{margin:0 0 6px;font-size:15px}.ans p:last-child{margin:0}
+.ans.warn{border-left-color:var(--amber)}.ans.warn .t{color:var(--amber)}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin:38px 0 10px;display:flex;align-items:center;gap:9px}
+h2 i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.g{color:var(--green)}.g i{background:var(--green)}.b{color:var(--blue)}.b i{background:var(--blue)}.v{color:var(--violet)}.v i{background:var(--violet)}.a{color:var(--amber)}.a i{background:var(--amber)}.m{color:var(--ink3)}.m i{background:var(--ink3)}
+.dt{color:var(--ink2);font-size:14.5px;margin:0 0 10px}.dt b{color:var(--ink)}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:0 0 8px}
+.fig svg{display:block;width:100%;height:auto}
+.cap{font-size:12.5px;color:var(--ink3);margin:0 0 6px}
+ol.st{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.st>li{counter-increment:s;position:relative;padding:10px 0 10px 38px;border-bottom:1px solid var(--line)}
+ol.st>li:last-child{border-bottom:0}
+ol.st>li::before{content:counter(s);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:13px;display:grid;place-items:center;color:var(--ink)}
+.hd{font-weight:700}.ln{color:var(--ink2);font-size:14px;margin-top:2px}
+ul.n{list-style:none;margin:0;padding:0}
+ul.n>li{padding:10px 0;border-bottom:1px solid var(--line)}ul.n>li:last-child{border-bottom:0}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.p-g{background:rgba(61,220,132,.15);color:var(--green)}.p-a{background:rgba(245,185,66,.15);color:var(--amber)}.p-r{background:rgba(255,107,107,.15);color:var(--red)}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 14px;margin:10px 0 0}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;list-style:none;padding:12px 0;font-size:13.5px;font-weight:700;color:var(--ink3);display:flex;gap:7px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";display:inline-block;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details p,details li{color:var(--ink2);font-size:14px}
+details ul{padding-left:18px;margin:0 0 8px}details li{margin-bottom:6px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:7px 6px;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+td:first-child{font-weight:700;color:var(--ink);white-space:nowrap}
+td{color:var(--ink2)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink);overflow-wrap:anywhere}
+.yn{list-style:none;margin:0;padding:0}
+.yn li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.yn li:last-child{border-bottom:0}
+.yn .q{flex:1}.yn .q b{display:block}.yn .q span{color:var(--ink2);font-size:13.5px}
+.yn .bx{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--ink3);border:1px solid var(--line);border-radius:6px;padding:3px 7px;white-space:nowrap;margin-top:2px}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink3);font-size:12.5px}
+svg text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+</style>
+<div class="wrap">
+<header>
+<span class="ver">GUIDE · 8 DEC 2026</span>
+<h1>Frame.io as the Knowitball footage hub</h1>
+<p class="sub">One place for every Knowitball video: script, voice, each render, thumbnails and shorts. Mikey sees it all and leaves notes at the exact second.</p>
+</header>
+
+<div class="ans">
+<div class="t">The answer</div>
+<p><b>Use your own Frame.io account, not Sean's.</b> This cloud session is already signed in to it: "Harry's Account", on the free plan, with one project in it.</p>
+<p>Make one new project called <b>Knowitball</b>. Invite Mikey as the second member. The free plan allows 2 members, so this costs nothing.</p>
+<p>The free plan holds only 2 GB. When it fills, move to Pro (about $15 a month for you). Mikey can then stay free as a reviewer through a share link.</p>
+</div>
+<div class="ans warn">
+<div class="t">Nothing has been changed</div>
+<p>This page was made by looking only. No project, folder, upload or invite exists yet. Each step below waits for your yes.</p>
+</div>
+
+<h2 class="g"><i></i>1 · Where it lives: your account, not the company's</h2>
+<p class="dt">This session can see two Frame.io accounts. <b>Zocialgen</b> (Sean's Team) is the work account. <b>Harry's Account</b> is yours. Knowitball is your business, so it goes in yours.</p>
+<div class="fig"><svg viewBox="0 0 360 250" role="img" aria-label="Two accounts side by side">
+<rect x="4" y="4" width="170" height="242" rx="12" fill="var(--card2)" stroke="var(--line)"/>
+<rect x="186" y="4" width="170" height="242" rx="12" fill="rgba(61,220,132,.08)" stroke="var(--green)" stroke-width="1.6"/>
+<text x="89" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">Zocialgen (Sean)</text>
+<text x="271" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="var(--green)">Harry's Account</text>
+<g font-size="12" fill="var(--ink2)">
+<text x="16" y="54">Sean's Team</text>
+<rect x="16" y="62" width="146" height="22" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="24" y="77">Supply Life</text>
+<rect x="16" y="88" width="146" height="22" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="24" y="103">Untamed</text>
+<rect x="16" y="114" width="146" height="22" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="24" y="129">Personal (off)</text>
+<rect x="16" y="140" width="146" height="22" rx="6" fill="none" stroke="var(--red)" stroke-dasharray="4 3"/><text x="24" y="155" fill="var(--red)">Knowitball? Sean's OK</text>
+<text x="198" y="54">Harry's Workspace</text>
+<rect x="198" y="62" width="146" height="22" rx="6" fill="var(--card)" stroke="var(--line)"/><text x="206" y="77">Harry + other clients</text>
+<rect x="198" y="88" width="146" height="22" rx="6" fill="rgba(61,220,132,.15)" stroke="var(--green)"/><text x="206" y="103" fill="var(--green)" font-weight="700">Knowitball (new)</text>
+</g>
+<g font-size="11.5" fill="var(--ink3)">
+<text x="16" y="190">6 TB space, 0.8 TB used</text><text x="16" y="208">Company seats and bill</text><text x="16" y="226">Mikey joins a work account</text>
+<text x="198" y="190">2 GB space, 0.15 GB used</text><text x="198" y="208">Free: 2 members, 2 projects</text><text x="198" y="226">Already signed in here</text>
+</g></svg></div>
+<p class="cap">Green is the pick. The red dashed box is what option (a) would add to the company account.</p>
+<details><summary>The two options, side by side</summary>
+<p><b>(a) A Knowitball project in Sean's Team.</b> Lots of space (6 TB). But it needs Sean's OK. It uses the company's seats and storage. Mikey would be invited into your employer's account and could be shown its other work if a setting slipped. If you leave Zocialgen, the footage is in their account.</p>
+<p><b>(b) Your own account, "Harry's Account".</b> Yours to keep. No one at work involved. Claude is already signed in to it from this session (no extra sign-in needed, found today). The cost: only 2 GB on free, so it fills fast. Pro gives 2 TB.</p>
+<p><b>Pick: (b).</b> Space is the only weak point, and it is a small bill to fix. Footage ownership and keeping work and Knowitball apart matter more.</p>
+</details>
+
+<h2 class="b"><i></i>2 · The folder tree</h2>
+<p class="dt">One project. Inside it: a folder per month, a folder per week, a folder per video. Every video has the same five folders, so anyone knows where to look.</p>
+<div class="fig"><svg viewBox="0 0 360 318" role="img" aria-label="Folder tree">
+<g stroke="var(--line)" stroke-width="1.6" fill="none">
+<path d="M22 36V64H38"/><path d="M48 80V108H64"/><path d="M74 124V152H90"/>
+<path d="M100 168V292M100 196H116M100 220H116M100 244H116M100 268H116M100 292H116"/>
+</g>
+<g font-size="13">
+<rect x="6" y="10" width="150" height="28" rx="7" fill="var(--card2)" stroke="var(--line)"/><text x="16" y="29" font-weight="800" fill="var(--ink)">Knowitball</text><text x="164" y="29" font-size="11.5" fill="var(--ink3)">the project</text>
+<rect x="34" y="52" width="120" height="28" rx="7" fill="var(--card2)" stroke="var(--line)"/><text x="44" y="71" font-weight="700" fill="var(--ink)">2026-12</text><text x="162" y="71" font-size="11.5" fill="var(--ink3)">month</text>
+<rect x="60" y="96" width="186" height="28" rx="7" fill="var(--card2)" stroke="var(--line)"/><text x="70" y="115" font-weight="700" fill="var(--ink)">Week 2 (8–14 Dec)</text><text x="254" y="115" font-size="11.5" fill="var(--ink3)">week</text>
+<rect x="86" y="140" width="170" height="28" rx="7" fill="rgba(111,184,255,.14)" stroke="var(--blue)"/><text x="96" y="159" font-weight="700" fill="var(--blue)">v37 Endrick</text><text x="264" y="159" font-size="11.5" fill="var(--ink3)">one video</text>
+<g fill="var(--ink2)">
+<text x="122" y="200">Script</text><text x="122" y="224">Voice</text>
+<text x="122" y="248" fill="var(--green)" font-weight="700">Renders</text><text x="190" y="248" font-size="11.5" fill="var(--ink3)">one stack: v1 v2 v3</text>
+<text x="122" y="272">Thumbnails</text><text x="122" y="296">Shorts</text></g>
+</g></svg></div>
+<p class="cap">Weeks go by date, not by Monday: Week 1 is the 1st to the 7th, Week 2 the 8th to the 14th, Week 3 the 15th to the 21st, Week 4 the 22nd to the 28th, Week 5 the rest.</p>
+
+<h2 class="v"><i></i>3 · Naming rules</h2>
+<ul class="n">
+<li><div class="hd">Month folder: year, dash, month</div><div class="ln"><code>2026-12</code>. Months sort in order this way.</div></li>
+<li><div class="hd">Week folder: week number and its dates</div><div class="ln"><code>Week 2 (8–14 Dec)</code></div></li>
+<li><div class="hd">Video folder: its number, then a short name</div><div class="ln"><code>v37 Endrick</code>. The same number as the video's folder in the repo, so Claude can match them.</div></li>
+<li><div class="hd">Files: video number, what it is, the date</div><div class="ln"><code>v37 render 2026-12-09.mp4</code>, <code>v37 voice take 2.m4a</code>. The version number comes from the stack, not the name.</div></li>
+<li><div class="hd">No "final", no "final final"</div><div class="ln">The top of the stack is always the latest. The status says if it is done.</div></li>
+</ul>
+
+<h2 class="g"><i></i>4 · Versions stack on one video</h2>
+<p class="dt">A new render does not become a new file next to the old one. It goes <b>on top</b> of it. You see one thumbnail with a "v3" badge. Tap it to flip back to v1 or v2, or play two side by side.</p>
+<div class="fig"><svg viewBox="0 0 360 190" role="img" aria-label="Version stack">
+<g><rect x="40" y="46" width="120" height="120" rx="10" fill="var(--card2)" stroke="var(--line)"/>
+<rect x="30" y="36" width="120" height="120" rx="10" fill="var(--card2)" stroke="var(--line)"/>
+<rect x="20" y="26" width="120" height="120" rx="10" fill="var(--card)" stroke="var(--green)" stroke-width="1.8"/>
+<path d="M68 70l28 16-28 16z" fill="var(--green)"/>
+<rect x="100" y="34" width="32" height="20" rx="10" fill="var(--green)"/><text x="116" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#06170e">v3</text>
+<text x="80" y="182" text-anchor="middle" font-size="12" fill="var(--ink3)">what you see: one video</text></g>
+<g font-size="12.5">
+<text x="190" y="44" fill="var(--green)" font-weight="800">v3 · today</text><text x="190" y="60" fill="var(--ink2)">new voice, tighter end</text>
+<text x="190" y="94" fill="var(--ink)" font-weight="700">v2 · yesterday</text><text x="190" y="110" fill="var(--ink2)">Mikey: 3 notes</text>
+<text x="190" y="144" fill="var(--ink)" font-weight="700">v1 · Monday</text><text x="190" y="160" fill="var(--ink2)">first cut</text></g>
+<path d="M176 40V156" stroke="var(--line)" stroke-width="2"/>
+<g fill="var(--line)"><circle cx="176" cy="48" r="5" fill="var(--green)"/><circle cx="176" cy="98" r="5"/><circle cx="176" cy="148" r="5"/></g>
+</svg></div>
+<p class="cap">Old notes stay on the version they were made on, so you can check that each one got fixed.</p>
+
+<h2 class="a"><i></i>5 · Labels: where each video is, and where it goes</h2>
+<p class="dt">Frame.io lets you tag each file with fields (labels you pick from a list). Use two. <b>Status</b> already exists in your account. <b>Platform</b> is a new one you add once.</p>
+<div class="fig"><svg viewBox="0 0 360 150" role="img" aria-label="Status and platform labels">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
+<text x="4" y="18" font-size="12" font-weight="800" fill="var(--ink3)">STATUS</text>
+<g font-size="12" font-weight="700" text-anchor="middle">
+<rect x="4" y="28" width="62" height="28" rx="14" fill="var(--card2)" stroke="var(--line)"/><text x="35" y="46" fill="var(--ink2)">Idea</text>
+<rect x="76" y="28" width="62" height="28" rx="14" fill="var(--card2)" stroke="var(--line)"/><text x="107" y="46" fill="var(--ink2)">Script</text>
+<rect x="148" y="28" width="62" height="28" rx="14" fill="rgba(245,185,66,.18)" stroke="var(--amber)"/><text x="179" y="46" fill="var(--amber)">Making</text>
+<rect x="220" y="28" width="62" height="28" rx="14" fill="rgba(111,184,255,.16)" stroke="var(--blue)"/><text x="251" y="46" fill="var(--blue)">Ready</text>
+<rect x="292" y="28" width="64" height="28" rx="14" fill="rgba(61,220,132,.16)" stroke="var(--green)"/><text x="324" y="46" fill="var(--green)">Posted</text>
+</g>
+<g stroke="var(--ink3)" stroke-width="1.4" marker-end="url(#ar)"><path d="M66 42H74"/><path d="M138 42H146"/><path d="M210 42H218"/><path d="M282 42H290"/></g>
+<text x="4" y="92" font-size="12" font-weight="800" fill="var(--ink3)">PLATFORM (pick any)</text>
+<g font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">
+<rect x="4" y="102" width="74" height="28" rx="8" fill="var(--card2)" stroke="var(--line)"/><text x="41" y="120">TikTok</text>
+<rect x="86" y="102" width="74" height="28" rx="8" fill="var(--card2)" stroke="var(--line)"/><text x="123" y="120">Reels</text>
+<rect x="168" y="102" width="74" height="28" rx="8" fill="var(--card2)" stroke="var(--line)"/><text x="205" y="120">Shorts</text>
+<rect x="250" y="102" width="106" height="28" rx="8" fill="var(--card2)" stroke="var(--line)"/><text x="303" y="120">YouTube long</text></g>
+</svg></div>
+<p class="cap">Then make a Collection (a saved view, like a smart folder) called "Ready to post": every video with Status Ready. It fills itself.</p>
+<p class="dt">These five steps match the Marketing board in the admin (Idea, Script, Making, Ready, Posted), so the two never disagree.</p>
+
+<h2 class="b"><i></i>6 · Sharing with Mikey</h2>
+<p class="dt">Two ways. Start with the first: it is free and Mikey can do everything you can.</p>
+<div class="fig"><svg viewBox="0 0 360 200" role="img" aria-label="Two ways to share">
+<rect x="4" y="4" width="170" height="192" rx="12" fill="rgba(61,220,132,.08)" stroke="var(--green)" stroke-width="1.6"/>
+<rect x="186" y="4" width="170" height="192" rx="12" fill="var(--card2)" stroke="var(--line)"/>
+<text x="89" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="var(--green)">A · Member</text>
+<text x="271" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">B · Share link</text>
+<g font-size="12" fill="var(--ink2)">
+<text x="16" y="56">Invited by email</text><text x="16" y="76">Sees the whole project</text><text x="16" y="96">Uploads, comments, labels</text><text x="16" y="116">Gets the app on his phone</text>
+<text x="198" y="56">A link you send him</text><text x="198" y="76">Sees only what you share</text><text x="198" y="96">Watches and comments</text><text x="198" y="116">Cannot upload</text></g>
+<g font-size="12" font-weight="800">
+<text x="16" y="160" fill="var(--green)">Free on the free plan</text><text x="16" y="178" fill="var(--ink3)">About $15/month on Pro</text>
+<text x="198" y="160" fill="var(--green)">Free on every plan</text><text x="198" y="178" fill="var(--ink3)">no seat used</text></g>
+</svg></div>
+<p class="cap">Prices are Frame.io's monthly list price per member, checked today. Details in the numbers toggle.</p>
+<p class="dt"><b>Way A, step by step</b> (on a laptop at next.frame.io, or in the phone app):</p>
+<ol class="st">
+<li><div class="hd">Open the Knowitball project</div><div class="ln">Left side, under Harry's Workspace.</div></li>
+<li><div class="hd">Tap "Invite" (top right)</div><div class="ln">Type Mikey's email.</div></li>
+<li><div class="hd">Pick "Edit & Share"</div><div class="ln">He can upload, comment, label and share. He cannot change billing or delete the account.</div></li>
+<li><div class="hd">Send</div><div class="ln">Mikey gets an email. He makes a free Adobe ID if he has none.</div></li>
+<li><div class="hd">He installs the Frame.io app</div><div class="ln">iPhone or Android. Notes he leaves show up for you straight away.</div></li>
+</ol>
+<p class="dt" style="margin-top:12px"><b>What Mikey sees:</b> the Knowitball project and nothing else from your account. Your "Harry + other clients" project stays hidden unless you invite him to it too. Each @mention of his name sends him an email and a phone alert.</p>
+<details><summary>Way B, step by step (the free share link)</summary>
+<ul>
+<li>Tick the video, or a whole week folder.</li>
+<li>Tap "Share". Turn comments on. Turn downloads on or off.</li>
+<li>Optional: add a passphrase and an end date.</li>
+<li>Copy the link and send it to Mikey on WhatsApp.</li>
+<li>He opens it in any browser. He types his name and email to comment. No account needed to view; Frame.io forgets his name after each visit.</li>
+</ul>
+<p>On Pro you can save "Mikey" as a Share List, so each new share reaches him in one tap.</p>
+</details>
+
+<h2 class="v"><i></i>7 · Day to day</h2>
+<p class="dt">One loop per video. You talk and watch. Claude does the uploads and the fixes.</p>
+<div class="fig"><svg viewBox="0 0 360 250" role="img" aria-label="Daily loop">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
+<g fill="var(--card2)" stroke="var(--line)" stroke-width="1.4">
+<rect x="110" y="6" width="140" height="54" rx="12"/><rect x="214" y="98" width="140" height="54" rx="12"/><rect x="110" y="190" width="140" height="54" rx="12"/><rect x="6" y="98" width="140" height="54" rx="12"/></g>
+<g text-anchor="middle"><g font-size="13" font-weight="800" fill="var(--ink)"><text x="180" y="29">1 · You record</text><text x="284" y="121">2 · Claude uploads</text><text x="180" y="213">3 · You both note</text><text x="76" y="121">4 · Claude fixes</text></g>
+<g font-size="11.5" fill="var(--ink2)"><text x="180" y="47">voice into Voice</text><text x="284" y="139">render on the stack</text><text x="180" y="231">at the exact second</text><text x="76" y="139">reads notes, re-renders</text></g></g>
+<g stroke="var(--ink3)" stroke-width="1.8" fill="none" marker-end="url(#ar2)"><path d="M250 34Q284 34 284 96"/><path d="M284 154Q284 216 252 216"/><path d="M110 216Q76 216 76 154"/><path d="M76 96Q76 34 108 34"/></g>
+</svg></div>
+<ol class="st">
+<li><div class="hd">You record your voice and drop it in Voice</div><div class="ln">Straight from the Frame.io phone app, or drag the file in on a laptop.</div></li>
+<li><div class="hd">Claude uploads each render as a new version</div><div class="ln">It lands on top of the stack in Renders and Status moves to Making.</div></li>
+<li><div class="hd">You and Mikey leave notes at the second</div><div class="ln">Pause, type, send. Drag the brackets to cover a stretch ("0:07 to 0:11 too slow"). Draw on the frame if it helps.</div></li>
+<li><div class="hd">You tell Claude "read the notes on v37"</div><div class="ln">Claude reads every note with its time, fixes the video, and puts the next version on the stack. It replies under each note with what it changed.</div></li>
+<li><div class="hd">When nobody has notes left, Status goes to Ready</div><div class="ln">It shows up in the "Ready to post" Collection. After posting, set Posted.</div></li>
+</ol>
+
+<h2 class="g"><i></i>8 · What Claude would do on its own</h2>
+<p class="dt">One small helper, not built yet. When a render finishes, it puts the file in the right place without you lifting a finger.</p>
+<div class="fig"><svg viewBox="0 0 360 236" role="img" aria-label="Render push flow">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
+<g font-size="12.5">
+<rect x="6" y="6" width="348" height="38" rx="9" fill="var(--card2)" stroke="var(--line)"/><text x="18" y="30" fill="var(--ink)" font-weight="700">A render finishes: v37, 9 Dec</text>
+<rect x="6" y="64" width="348" height="38" rx="9" fill="var(--card2)" stroke="var(--line)"/><text x="18" y="88" fill="var(--ink)" font-weight="700">Works out: 2026-12 → Week 2 → v37 Endrick</text>
+<rect x="6" y="122" width="348" height="38" rx="9" fill="var(--card2)" stroke="var(--line)"/><text x="18" y="146" fill="var(--ink)" font-weight="700">Makes any folder that is missing</text>
+<rect x="6" y="180" width="348" height="50" rx="9" fill="rgba(61,220,132,.1)" stroke="var(--green)"/><text x="18" y="201" fill="var(--green)" font-weight="800">Stacks it on Renders, sets Making</text><text x="18" y="220" fill="var(--ink2)" font-size="12">sends you the link to watch</text></g>
+<g stroke="var(--ink3)" stroke-width="1.8" marker-end="url(#ar3)"><path d="M180 44V62"/><path d="M180 102V120"/><path d="M180 160V178"/></g>
+</svg></div>
+<p class="cap">The date and the video number decide the folder. The same thing for thumbnails and shorts.</p>
+<details><summary>How it would work, for whoever builds it</summary>
+<ul>
+<li>A script in the Knowitball repo, run after each render. It takes the video's folder name (<code>v37-endrick</code>) and the date.</li>
+<li>It finds or makes the month, week and video folders, then the five inner folders.</li>
+<li>It uploads the file. If Renders already has a video, it adds the new one to that stack. It never deletes.</li>
+<li>It sets Status to Making and Platform from the video's card on the Marketing board.</li>
+<li>It writes the Frame.io link into the video's folder in the repo, so the next chat can find it.</li>
+<li>Same sign-in Claude already uses for the work account's uploads (the scripts in <code>zocial-gen-operations/scripts/frameio-tools/</code>), pointed at your account instead.</li>
+</ul>
+</details>
+
+<h2 class="a"><i></i>9 · Setting it up: about 15 minutes</h2>
+<ol class="st">
+<li><div class="hd">Say yes to the calls at the bottom</div><div class="ln">Claude does nothing in Frame.io until then.</div></li>
+<li><div class="hd">Claude makes the Knowitball project and this month's folders</div><div class="ln">In Harry's Workspace. You can also tap "New project" yourself.</div></li>
+<li><div class="hd">Add the Platform field and the Status options</div><div class="ln">Account settings → Fields. Claude tries this first; the free plan may not allow your own fields (not confirmed).</div></li>
+<li><div class="hd">Make the "Ready to post" Collection</div><div class="ln">In the project: New Collection → filter Status is Ready.</div></li>
+<li><div class="hd">Invite Mikey (section 6)</div><div class="ln">Then send him this page.</div></li>
+<li><div class="hd">Test with one video</div><div class="ln">Claude uploads v37 as v1, you leave one note, Claude reads it back.</div></li>
+</ol>
+
+<h2 class="m"><i></i>Your calls</h2>
+<ul class="yn">
+<li><div class="q"><b>Knowitball goes in your own account, not Sean's</b><span>Recommended. Keeps work and Knowitball apart.</span></div><div class="bx">YES / NO</div></li>
+<li><div class="q"><b>Claude makes the project and folders</b><span>Knowitball → 2026-12 → Week 2 → v37 Endrick.</span></div><div class="bx">YES / NO</div></li>
+<li><div class="q"><b>Mikey joins as a full member (free for now)</b><span>Or no: he gets share links only.</span></div><div class="bx">YES / NO</div></li>
+<li><div class="q"><b>Move to Pro when 2 GB fills</b><span>About $15 a month. Probably within a few weeks.</span></div><div class="bx">YES / NO</div></li>
+<li><div class="q"><b>Claude builds the render-push helper</b><span>Section 8. Then every render lands on its own.</span></div><div class="bx">YES / NO</div></li>
+<li><div class="q"><b>Only finished renders go up, not every test</b><span>Saves space. Tests stay on the computer.</span></div><div class="bx">YES / NO</div></li>
+</ul>
+
+<details><summary>The numbers, if you want them</summary>
+<div class="tw"><table>
+<tr><th>Plan</th><th>Price</th><th>Members</th><th>Space</th><th>Projects</th></tr>
+<tr><td>Free</td><td>$0</td><td>up to 2</td><td>2 GB</td><td>up to 2</td></tr>
+<tr><td>Pro</td><td>$15 / member / month</td><td>up to 5</td><td>2 TB + 2 TB per extra member</td><td>unlimited</td></tr>
+<tr><td>Team</td><td>$25 / member / month</td><td>up to 15</td><td>3 TB + 2 TB per extra member</td><td>unlimited</td></tr>
+</table></div>
+<p>Yearly billing saves 13%. Camera to Cloud (footage goes straight from a camera or phone to Frame.io as you film) is on every plan, Free included. Share links: anyone can watch and comment for free on every plan. Share Lists (saved groups of reviewers) need Pro.</p>
+<p><b>Measured today, read only:</b> Harry's Account uses 0.15 GB of 2 GB, with 1 of 2 free projects. Zocialgen uses 0.78 TB of 6 TB. Knowitball made about 4.7 GB of video files in the last month, counting test renders; finished shorts are about 20 to 90 MB each.</p>
+</details>
+
+<details><summary>Not confirmed (could not check today)</summary>
+<ul>
+<li>Whether the free plan lets you make your own fields (Platform). The Status field exists in your account; adding options to it is not confirmed.</li>
+<li>Whether Collections work on the free plan. The pricing page lists them, but the plan ticks did not come through.</li>
+<li>Whether Claude can write your own fields through Frame.io's API. One developer report (2025) says own fields did not show; the built-in ones did.</li>
+<li>The price in pounds. Frame.io lists dollars; tax is added.</li>
+<li>Whether a member with view or comment rights only on Pro still costs a full seat. Frame.io's roles page says a whole-workspace invite does.</li>
+<li>Whether a share-link reviewer ever has to make an account to comment. The help page says name and email only.</li>
+<li>Camera to Cloud from the phone app alone (no extra camera kit).</li>
+</ul>
+</details>
+
+<details><summary>Sources</summary>
+<ul>
+<li><a href="https://frame.io/pricing">Frame.io pricing</a> (plans, members, storage, Camera to Cloud)</li>
+<li><a href="https://help.frame.io/en/articles/11534393-what-to-expect-when-updating-to-v4-a-comprehensive-guide-for-updating-your-account-on-a-free-pro-or-team-plan">Updating to V4 on Free, Pro or Team</a></li>
+<li><a href="https://help.frame.io/en/articles/9875389-user-roles-and-permissions">User roles and permissions</a></li>
+<li><a href="https://help.frame.io/en/articles/9105232-shares-in-frame-io">Shares in Frame.io</a></li>
+<li><a href="https://help.frame.io/en/articles/15521671-share-lists">Share Lists</a></li>
+<li><a href="https://help.frame.io/en/articles/9101068-versioning-in-frame-io">Versioning in Frame.io</a></li>
+<li><a href="https://help.frame.io/en/articles/9101037-metadata-overview">Metadata overview</a> and <a href="https://blog.frame.io/2024/04/23/frame-io-v4-beta-metadata-collections/">Metadata and Collections</a></li>
+<li><a href="https://help.frame.io/en/articles/9105251-commenting-on-your-media">Commenting on your media</a></li>
+<li><a href="https://forum.frame.io/t/help-with-custom-metadata-field-api/3461">Developer forum: own fields through the API</a></li>
+</ul>
+</details>
+
+<footer>Made 8 Dec 2026 for Harry and Mikey. Frame.io accounts read only; nothing created. Private page: share it from the Share menu.</footer>
+</div>
