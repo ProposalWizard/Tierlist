@@ -153,7 +153,7 @@ def _star(d, cx, cy, r, fill, rot=-90):
     pts = [(cx + (r if k % 2 == 0 else r * 0.5) * math.cos(math.radians(rot + 36 * k)), cy + (r if k % 2 == 0 else r * 0.5) * math.sin(math.radians(rot + 36 * k))) for k in range(10)]
     d.polygon(pts, fill=fill)
 
-def _bg_ucl():
+def _bg_ucl(logo=True):
     """Champions League look: royal blue lit behind the ring into navy and near-black, the starball faint and silver
     behind the ring, big white stars round the header and below the ring, a sprinkle of small ones."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -179,6 +179,10 @@ def _bg_ucl():
         if 150 < x < 930 and 150 < y < 545: continue                            # keep the titles clear
         _star(od, x, y, rng.choice((3, 4, 5, 6, 8)), (235, 242, 255, rng.randint(60, 190)), rng.uniform(0, 72))
     im.alpha_composite(o)
+    # Harry 8 Dec: Knowitball logo on every UCL piece. Painted into the background, so falling badges pass in front of it.
+    if logo:
+        sys.path.insert(0, REPO + "/docs/marketing/statics"); from kit2 import brand_big
+        brand_big(im, cx=W // 2, y=1600, icon=96, size=54)
     return im
 BG = _bg_ucl()
 _GRAIN = None

@@ -14,7 +14,7 @@ def MB(n): return ImageFont.truetype(F + "Montserrat-ExtraBold.ttf", n)
 WHITE, ICE, NAVY = (255, 255, 255), (150, 200, 255), (4, 10, 48)
 ID = {n: i for n, i in B.CLUBS}
 
-im = B.BG.copy()
+im = B._bg_ucl(logo=False)
 
 def glow_text(xy, text, font, fill, glow=(90, 150, 255), r=22, op=200, anchor="mm"):
     g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).text(xy, text, font=font, fill=glow + (op,), anchor=anchor)
@@ -86,5 +86,7 @@ im.alpha_composite(o.filter(ImageFilter.GaussianBlur(14))); im.alpha_composite(o
 ImageDraw.Draw(im).text((W / 2, y + 2), t, font=f, fill=WHITE, anchor="mm")
 glow_text((W / 2, 1720), "WHO'S YOUR PICK?", PX(58), WHITE, r=16, op=150)
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../statics")); from kit2 import brand_big
+brand_big(im, cx=W // 2, y=1790, icon=96, size=54)
 B.grade(im, 0); im.convert("RGB").save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cover.jpg"), quality=93)
 print("cover.jpg")

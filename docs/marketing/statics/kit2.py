@@ -250,9 +250,10 @@ def pl_table(H):
 
 
 # ------------------------------------------------------------------ 3 last time Barça played City
-def last_time(H):
+def last_time(H, ucl=False):
     D = load("2-barca-city-last-time"); sq = H == W
-    im = backdrop(Image.open(PH + "bg_stadium_a.png"), W, H, blur=3, bright=0.75, fy=0.25)
+    LIME_ = (150, 200, 255) if ucl else LIME                                    # the UCL look swaps the green for ice blue
+    im = ucl_backdrop(W, H) if ucl else backdrop(Image.open(PH + "bg_stadium_a.png"), W, H, blur=3, bright=0.75, fy=0.25)
     if not sq:
         place(im, "cut_gundogan.png", 1060, 790, 90, fade_from=560, fade_to=700)
         place(im, "cut_messi.png", 1180, 320, 70, fade_from=560, fade_to=720)
@@ -263,7 +264,7 @@ def last_time(H):
     ch = 262 if not sq else 220; gap = 22 if not sq else 14
     y = 640 if not sq else 452
     for m in D["matches"]:
-        glass(im, (40, y, W - 40, y + ch)); d = ImageDraw.Draw(im)
+        glass(im, (40, y, W - 40, y + ch), fill=(6, 14, 60) if ucl else CARD, alpha=215 if ucl else 222); d = ImageDraw.Draw(im)
         hs, as_ = m["score"].split("-")
         d.text((W // 2, y + (30 if not sq else 24)), m["when"], font=F(23, "SemiBold"), fill=GREY, anchor="mm")
         sc = A(118 if not sq else 96); cy = y + (112 if not sq else 92)
@@ -288,16 +289,16 @@ def last_time(H):
             if not side_list: continue
             parts = [(s.lstrip("*"), s.startswith("*")) for s in side_list]
             txt = ", ".join(p for p, _ in parts); hot = any(h for _, h in parts)
-            d.text((x, yy), txt, font=F(fsz, "Black" if hot else "SemiBold"), fill=LIME if hot else (215, 220, 226), anchor=anc)
+            d.text((x, yy), txt, font=F(fsz, "Black" if hot else "SemiBold"), fill=LIME_ if hot else (215, 220, 226), anchor=anc)
 
         y += ch + gap
     fy = H - (66 if not sq else 50)
     f = F(40 if not sq else 34, "Black")
     t1 = D["title"] + " "; t2 = D["label"]; tw = d.textlength(t1, font=f); x = (W - tw - d.textlength(t2, font=f)) / 2
     shadow_text(im, (x, fy - (16 if not sq else 12)), t1, f, WHITE, anchor="lm", blur=6)
-    shadow_text(im, (x + tw, fy - (16 if not sq else 12)), t2, f, LIME, anchor="lm", blur=6)
+    shadow_text(im, (x + tw, fy - (16 if not sq else 12)), t2, f, LIME_, anchor="lm", blur=6)
     d = ImageDraw.Draw(im); d.text((W // 2, fy + (30 if not sq else 24)), D["note"], font=F(22, "SemiBold"), fill=GREY, anchor="mm")
-    brand(im)
+    (brand_big(im, icon=80, size=44, y=24) if sq else brand_big(im)) if ucl else brand(im)
     return im
 
 
@@ -442,17 +443,17 @@ def ucl_backdrop(w, h):
     return grain(vignette(im, 120), 5).convert("RGBA")
 
 
-def brand_big(im, x1=1046, y=30, icon=104):
+def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     """Harry 8 Dec: "make the knowitball logo more prominent". The real brand: the ball-in-the-net icon
     (public/brand/knowitball-icon.png) in a rounded square, and the cream italic wordmark with its dark drop."""
     ic = Image.open("/home/user/Tierlist/public/brand/knowitball-icon.png").convert("RGBA").crop((150, 60, 470, 380)).resize((icon, icon), Image.LANCZOS)
     m = Image.new("L", (icon, icon)); ImageDraw.Draw(m).rounded_rectangle([0, 0, icon - 1, icon - 1], 22, fill=255); ic.putalpha(m)
-    f = ImageFont.truetype(REC + "fonts/Poppins-ExtraBold.ttf", 58); t = "KNOWITBALL"
+    f = ImageFont.truetype(REC + "fonts/Poppins-ExtraBold.ttf", size); t = "KNOWITBALL"
     d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = 90
     word = Image.new("RGBA", (tw + 20, th + 20)); wd = ImageDraw.Draw(word)
     wd.text((14, 10 + 6), t, font=f, fill=(10, 40, 28, 255)); wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
     word = word.transform(word.size, Image.AFFINE, (1, 0.18, -10, 0, 1, 0), resample=Image.BICUBIC)   # italic lean, as the logo
-    x0 = x1 - word.width - icon - 14
+    x0 = x1 - word.width - icon - 14 if cx is None else int(cx - (word.width + icon + 6) / 2)
     sh = Image.new("RGBA", im.size); sd = Image.new("RGBA", (icon, icon), (0, 0, 20, 200)); sd.putalpha(m.point(lambda v: v * 200 // 255))
     sh.alpha_composite(sd, (x0 + 4, y + 10)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
     im.alpha_composite(ic, (x0, y))
@@ -531,6 +532,7 @@ POSTS = {
     3: ("barca-city-last-time", last_time),
     4: ("barca-city-combined-xi", lambda H: combined(H, "1-barca-city-combined-xi", heroes_barca_city)),
     5: ("arsenal-madrid-combined-xi", lambda H: combined(H, "5-arsenal-madrid-combined-xi", heroes_ars_rma)),
+    33: ("barca-city-last-time-ucl", lambda H: last_time(H, ucl=True)),
     44: ("barca-city-combined-xi-ucl", lambda H: combined_ucl(H, "1-barca-city-combined-xi", heroes_barca_city)),
     55: ("arsenal-madrid-combined-xi-ucl", lambda H: combined_ucl(H, "5-arsenal-madrid-combined-xi", heroes_ars_rma_ucl)),
 }
