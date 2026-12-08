@@ -34,15 +34,23 @@ LINES = [
         f"Kylian Mbappé. {R} has twenty-one league goals. Mbappé has fourteen.", 1.2),
  ("end2", "Barça found him the right position. Now, can Mbappé catch him?",
         "Barça found him the right position. Now... can Mbappé catch him?", 0.95),
+ # v3 (Harry: "the voice sounds weird on the Mbappé reveal"): three calmer takes of the nums line, speed 1.0+, stability 0.5-0.6
+ ("nums3a", "Kylian Mbappé. Raphinha has 21 league goals. Mbappé has 14.",
+        f"Kylian Mbappé. {R} has twenty-one league goals. Mbappé has fourteen.", 1.0, 0.5),
+ ("nums3b", "It's Kylian Mbappé. Raphinha has 21 league goals. Mbappé has 14.",
+        f"It's Kylian Mbappé. {R} has twenty-one league goals. Mbappé has fourteen.", 1.0, 0.5),
+ ("nums3c", "It's Kylian Mbappé. Raphinha has 21 league goals. Mbappé has 14.",
+        f"It's Kylian Mbappé. {R} has twenty-one league goals. Mbappé has fourteen.", 1.08, 0.6),
 ]
 os.makedirs(OUT + "/lines", exist_ok=True)
-json.dump([[k, t] for k, t, _, _ in LINES if not os.environ.get("KEYS") or k in os.environ["KEYS"].split(",")], open(OUT + "/vo_lines.json", "w"), indent=0)
-for k, text, spoken, speed in LINES:
+json.dump([[k, L[1]] for L in LINES for k in [L[0]] if not os.environ.get("KEYS") or k in os.environ["KEYS"].split(",")], open(OUT + "/vo_lines.json", "w"), indent=0)
+for k, text, spoken, speed, *rest in LINES:
+    stab = rest[0] if rest else 0.4
     if ONLY and k not in ONLY: continue
     f = f"{OUT}/lines/{k}.json"
     if os.path.exists(f): continue
     body = json.dumps({"text": spoken or text, "model_id": "eleven_multilingual_v2",
-        "voice_settings": {"stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True, "speed": speed}}).encode()
+        "voice_settings": {"stability": stab, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": True, "speed": speed}}).encode()
     rq = urllib.request.Request(f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE}/with-timestamps?output_format=mp3_44100_192", data=body,
                                 headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "Content-Type": "application/json"})
     d = json.loads(urllib.request.urlopen(rq, timeout=180).read())
