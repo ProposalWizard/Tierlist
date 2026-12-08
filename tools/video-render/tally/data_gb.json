@@ -1,0 +1,296 @@
+{
+ "title": "PREMIER LEAGUE GOLDEN BOOT WINNERS",
+ "trophy": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/trophies/boot.png",
+ "bmax": 8,
+ "endWord": "MOST GOLDEN BOOTS",
+ "mode": "tray",
+ "clubs": {
+  "liverpool": {
+   "name": "LIVERPOOL",
+   "color": "#17a387",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/liverpool.png"
+  },
+  "arsenal": {
+   "name": "ARSENAL",
+   "color": "#d1202f",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/arsenal.png"
+  },
+  "manchesterunited": {
+   "name": "MAN UNITED",
+   "color": "#8a1e2d",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/manchesterunited.png"
+  },
+  "manchestercity": {
+   "name": "MAN CITY",
+   "color": "#5ba3d6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/manchestercity.png"
+  },
+  "tottenham": {
+   "name": "TOTTENHAM",
+   "color": "#6e8fd6",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/tottenham.png"
+  },
+  "chelsea": {
+   "name": "CHELSEA",
+   "color": "#1c3fae",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/chelsea.png"
+  },
+  "blackburn": {
+   "name": "BLACKBURN",
+   "color": "#2f6fd1",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/blackburn.png"
+  },
+  "newcastle": {
+   "name": "NEWCASTLE",
+   "color": "#2b2b2b",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/newcastle.png"
+  },
+  "leeds": {
+   "name": "LEEDS",
+   "color": "#c9a200",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/leeds.png"
+  },
+  "coventry": {
+   "name": "COVENTRY",
+   "color": "#3b8fcf",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/coventry.png"
+  },
+  "sunderland": {
+   "name": "SUNDERLAND",
+   "color": "#d6252a",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/sunderland.png"
+  },
+  "leicester": {
+   "name": "LEICESTER",
+   "color": "#1b4fa8",
+   "badge": "/home/user/Tierlist/docs/marketing/videos/c23-pl-golden-boot-assets/badges/leicester.png"
+  }
+ },
+ "seasons": [
+  {
+   "y": "1992/93",
+   "w": "tottenham",
+   "p": "Teddy Sheringham"
+  },
+  {
+   "y": "1993/94",
+   "w": "newcastle",
+   "p": "Andy Cole"
+  },
+  {
+   "y": "1994/95",
+   "w": "blackburn",
+   "p": "Alan Shearer"
+  },
+  {
+   "y": "1995/96",
+   "w": "blackburn",
+   "p": "Alan Shearer"
+  },
+  {
+   "y": "1996/97",
+   "w": "newcastle",
+   "p": "Alan Shearer"
+  },
+  {
+   "y": "1997/98",
+   "w": "blackburn",
+   "p": "Chris Sutton",
+   "sh": true
+  },
+  {
+   "y": "1997/98",
+   "w": "coventry",
+   "p": "Dion Dublin",
+   "sh": true
+  },
+  {
+   "y": "1997/98",
+   "w": "liverpool",
+   "p": "Michael Owen",
+   "sh": true
+  },
+  {
+   "y": "1998/99",
+   "w": "liverpool",
+   "p": "Michael Owen",
+   "sh": true
+  },
+  {
+   "y": "1998/99",
+   "w": "manchesterunited",
+   "p": "Dwight Yorke",
+   "sh": true
+  },
+  {
+   "y": "1998/99",
+   "w": "leeds",
+   "p": "Jimmy Floyd Hasselbaink",
+   "sh": true
+  },
+  {
+   "y": "1999/00",
+   "w": "sunderland",
+   "p": "Kevin Phillips"
+  },
+  {
+   "y": "2000/01",
+   "w": "chelsea",
+   "p": "Jimmy Floyd Hasselbaink"
+  },
+  {
+   "y": "2001/02",
+   "w": "arsenal",
+   "p": "Thierry Henry"
+  },
+  {
+   "y": "2002/03",
+   "w": "manchesterunited",
+   "p": "Ruud van Nistelrooy"
+  },
+  {
+   "y": "2003/04",
+   "w": "arsenal",
+   "p": "Thierry Henry"
+  },
+  {
+   "y": "2004/05",
+   "w": "arsenal",
+   "p": "Thierry Henry"
+  },
+  {
+   "y": "2005/06",
+   "w": "arsenal",
+   "p": "Thierry Henry"
+  },
+  {
+   "y": "2006/07",
+   "w": "chelsea",
+   "p": "Didier Drogba"
+  },
+  {
+   "y": "2007/08",
+   "w": "manchesterunited",
+   "p": "Cristiano Ronaldo"
+  },
+  {
+   "y": "2008/09",
+   "w": "chelsea",
+   "p": "Nicolas Anelka"
+  },
+  {
+   "y": "2009/10",
+   "w": "chelsea",
+   "p": "Didier Drogba"
+  },
+  {
+   "y": "2010/11",
+   "w": "manchestercity",
+   "p": "Carlos Tevez",
+   "sh": true
+  },
+  {
+   "y": "2010/11",
+   "w": "manchesterunited",
+   "p": "Dimitar Berbatov",
+   "sh": true
+  },
+  {
+   "y": "2011/12",
+   "w": "arsenal",
+   "p": "Robin van Persie"
+  },
+  {
+   "y": "2012/13",
+   "w": "manchesterunited",
+   "p": "Robin van Persie"
+  },
+  {
+   "y": "2013/14",
+   "w": "liverpool",
+   "p": "Luis Suárez"
+  },
+  {
+   "y": "2014/15",
+   "w": "manchestercity",
+   "p": "Sergio Agüero"
+  },
+  {
+   "y": "2015/16",
+   "w": "tottenham",
+   "p": "Harry Kane"
+  },
+  {
+   "y": "2016/17",
+   "w": "tottenham",
+   "p": "Harry Kane"
+  },
+  {
+   "y": "2017/18",
+   "w": "liverpool",
+   "p": "Mohamed Salah"
+  },
+  {
+   "y": "2018/19",
+   "w": "arsenal",
+   "p": "Pierre-Emerick Aubameyang",
+   "sh": true
+  },
+  {
+   "y": "2018/19",
+   "w": "liverpool",
+   "p": "Sadio Mané",
+   "sh": true
+  },
+  {
+   "y": "2018/19",
+   "w": "liverpool",
+   "p": "Mohamed Salah",
+   "sh": true
+  },
+  {
+   "y": "2019/20",
+   "w": "leicester",
+   "p": "Jamie Vardy"
+  },
+  {
+   "y": "2020/21",
+   "w": "tottenham",
+   "p": "Harry Kane"
+  },
+  {
+   "y": "2021/22",
+   "w": "liverpool",
+   "p": "Mohamed Salah",
+   "sh": true
+  },
+  {
+   "y": "2021/22",
+   "w": "tottenham",
+   "p": "Son Heung-min",
+   "sh": true
+  },
+  {
+   "y": "2022/23",
+   "w": "manchestercity",
+   "p": "Erling Haaland"
+  },
+  {
+   "y": "2023/24",
+   "w": "manchestercity",
+   "p": "Erling Haaland"
+  },
+  {
+   "y": "2024/25",
+   "w": "liverpool",
+   "p": "Mohamed Salah"
+  },
+  {
+   "y": "2025/26",
+   "w": "manchestercity",
+   "p": "Erling Haaland"
+  }
+ ],
+ "source": "Premier League Golden Boot winners, 1992/93 to 2025/26. Source: Wikipedia.",
+ "tscale": 1.6
+}

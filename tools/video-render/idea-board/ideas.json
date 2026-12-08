@@ -1,30 +1,177 @@
-{"ideas":[
-{"n":1,"status":"idea","title":"Most Premier League points, season by season","line":"A running all-time points table. Each season every club adds its points and the rows overtake each other."},
-{"n":2,"status":"idea","title":"Most career trophies for players","line":"Pick the top trophy winners. Each year they eat the trophies they won and climb the rows."},
-{"n":3,"status":"idea","title":"Ballon d'Or, every year","line":"Each year's winner eats the golden ball. Rows are players, so Messi pulls away."},
-{"n":4,"status":"idea","title":"Premier League Golden Boot, every season","line":"The winner eats the boot, and it counts for the club he played for. Henry's boots go to Arsenal."},
-{"n":5,"status":"idea","title":"Premier League champions, every season","line":"Each year's champion eats the trophy. Rows are clubs, from 1992/93 on."},
-{"n":6,"status":"idea","title":"FA Cup winners, every year","line":"The oldest cup in the game. Every winner eats the cup, with the tray for everyone outside the top 5."},
-{"n":7,"status":"idea","title":"World Cup winners","line":"Every World Cup from 1930. Rows are countries, and Brazil leads for a long time."},
-{"n":8,"status":"idea","title":"Euros winners","line":"Every European Championship. Rows are countries."},
-{"n":9,"status":"idea","title":"Champions League top scorer, every season","line":"The top scorer eats the boot for the club he played for that season."},
-{"n":10,"status":"idea","title":"La Liga Pichichi winners","line":"The top scorer each season eats the award for his club."},
-{"n":11,"status":"idea","title":"Serie A top scorer, every season","line":"The Capocannoniere each year, counted for his club."},
-{"n":12,"status":"idea","title":"Most Premier League assists, every season","line":"The top assister each year eats the award. Rows are players or clubs."},
-{"n":13,"status":"idea","title":"Ballon d'Or by club","line":"Same winners as the Ballon d'Or video, but the trophy counts for the club he played for that year."},
-{"n":14,"status":"idea","title":"Club World Cup winners","line":"Every winner of the Club World Cup and the old Intercontinental Cup. Real Madrid and Barcelona run away with it."},
-{"n":15,"status":"idea","title":"Most trophies for managers","line":"Ferguson, Guardiola and the rest. Each year they eat the trophies they won."},
-{"n":16,"status":"idea","title":"Premier League Player of the Season","line":"Each year's winner eats the award, counted for his club."},
-{"n":17,"status":"idea","title":"Young Player of the Season","line":"The best young player each year. Rows are players, and you see who rose from there."},
-{"n":18,"status":"idea","title":"English league champions since 1888","line":"The whole history of English champions before and after the Premier League."},
-{"n":19,"status":"idea","title":"La Liga champions, every season","line":"Real Madrid and Barcelona, then who breaks in."},
-{"n":20,"status":"idea","title":"Serie A champions, every season","line":"Juventus's run, and every club that stopped it."},
-{"n":21,"status":"idea","title":"Bundesliga champions, every season","line":"Bayern's run, and the few clubs that broke it."},
-{"n":22,"status":"idea","title":"Europa League and UEFA Cup winners","line":"Every winner of Europe's second cup. Sevilla's run is the story."},
-{"n":23,"status":"idea","title":"Most Champions League final defeats","line":"The same engine, flipped. The loser of each final takes the heartbreak. Juventus lead."},
-{"n":24,"status":"idea","title":"Copa América winners","line":"Every winner since 1916. Rows are countries."},
-{"n":25,"status":"idea","title":"Africa Cup of Nations winners","line":"Every winner. Egypt's run and who chases them."},
-{"n":26,"status":"idea","title":"World Cup Golden Boot, every tournament","line":"The top scorer eats the boot, counted for his country."},
-{"n":27,"status":"idea","title":"Premier League Golden Glove, every season","line":"The keeper with the most clean sheets each year eats the glove, counted for his club."}
-],
-"done":[{"n":0,"title":"Every Champions League winner","sub":"Most Champions Leagues, 1955/56 to 2025/26","video":"clips/cl-history.mp4","poster":"img/cl-poster.jpg","len":"70 s","note":"Tray-only version, with sound."}]}
+{
+ "ideas": [
+  {
+   "n": 1,
+   "status": "idea",
+   "title": "Most Premier League points, season by season",
+   "line": "A running all-time points table. Each season every club adds its points and the rows overtake each other."
+  },
+  {
+   "n": 2,
+   "status": "idea",
+   "title": "Most career trophies for players",
+   "line": "Pick the top trophy winners. Each year they eat the trophies they won and climb the rows."
+  },
+  {
+   "n": 3,
+   "status": "idea",
+   "title": "Ballon d'Or, every year",
+   "line": "Each year's winner eats the golden ball. Rows are players, so Messi pulls away."
+  },
+  {
+   "n": 4,
+   "status": "confirmed",
+   "title": "Premier League Golden Boot, every season",
+   "line": "The winner eats the boot, and it counts for the club he played for. Henry's boots go to Arsenal."
+  },
+  {
+   "n": 5,
+   "status": "idea",
+   "title": "Premier League champions, every season",
+   "line": "Each year's champion eats the trophy. Rows are clubs, from 1992/93 on."
+  },
+  {
+   "n": 6,
+   "status": "idea",
+   "title": "FA Cup winners, every year",
+   "line": "The oldest cup in the game. Every winner eats the cup, with the tray for everyone outside the top 5."
+  },
+  {
+   "n": 7,
+   "status": "idea",
+   "title": "World Cup winners",
+   "line": "Every World Cup from 1930. Rows are countries, and Brazil leads for a long time."
+  },
+  {
+   "n": 8,
+   "status": "idea",
+   "title": "Euros winners",
+   "line": "Every European Championship. Rows are countries."
+  },
+  {
+   "n": 9,
+   "status": "idea",
+   "title": "Champions League top scorer, every season",
+   "line": "The top scorer eats the boot for the club he played for that season."
+  },
+  {
+   "n": 10,
+   "status": "idea",
+   "title": "La Liga Pichichi winners",
+   "line": "The top scorer each season eats the award for his club."
+  },
+  {
+   "n": 11,
+   "status": "idea",
+   "title": "Serie A top scorer, every season",
+   "line": "The Capocannoniere each year, counted for his club."
+  },
+  {
+   "n": 12,
+   "status": "idea",
+   "title": "Most Premier League assists, every season",
+   "line": "The top assister each year eats the award. Rows are players or clubs."
+  },
+  {
+   "n": 13,
+   "status": "idea",
+   "title": "Ballon d'Or by club",
+   "line": "Same winners as the Ballon d'Or video, but the trophy counts for the club he played for that year."
+  },
+  {
+   "n": 14,
+   "status": "idea",
+   "title": "Club World Cup winners",
+   "line": "Every winner of the Club World Cup and the old Intercontinental Cup. Real Madrid and Barcelona run away with it."
+  },
+  {
+   "n": 15,
+   "status": "idea",
+   "title": "Most trophies for managers",
+   "line": "Ferguson, Guardiola and the rest. Each year they eat the trophies they won."
+  },
+  {
+   "n": 16,
+   "status": "idea",
+   "title": "Premier League Player of the Season",
+   "line": "Each year's winner eats the award, counted for his club."
+  },
+  {
+   "n": 17,
+   "status": "idea",
+   "title": "Young Player of the Season",
+   "line": "The best young player each year. Rows are players, and you see who rose from there."
+  },
+  {
+   "n": 18,
+   "status": "idea",
+   "title": "English league champions since 1888",
+   "line": "The whole history of English champions before and after the Premier League."
+  },
+  {
+   "n": 19,
+   "status": "idea",
+   "title": "La Liga champions, every season",
+   "line": "Real Madrid and Barcelona, then who breaks in."
+  },
+  {
+   "n": 20,
+   "status": "idea",
+   "title": "Serie A champions, every season",
+   "line": "Juventus's run, and every club that stopped it."
+  },
+  {
+   "n": 21,
+   "status": "idea",
+   "title": "Bundesliga champions, every season",
+   "line": "Bayern's run, and the few clubs that broke it."
+  },
+  {
+   "n": 22,
+   "status": "idea",
+   "title": "Europa League and UEFA Cup winners",
+   "line": "Every winner of Europe's second cup. Sevilla's run is the story."
+  },
+  {
+   "n": 23,
+   "status": "idea",
+   "title": "Most Champions League final defeats",
+   "line": "The same engine, flipped. The loser of each final takes the heartbreak. Juventus lead."
+  },
+  {
+   "n": 24,
+   "status": "idea",
+   "title": "Copa América winners",
+   "line": "Every winner since 1916. Rows are countries."
+  },
+  {
+   "n": 25,
+   "status": "idea",
+   "title": "Africa Cup of Nations winners",
+   "line": "Every winner. Egypt's run and who chases them."
+  },
+  {
+   "n": 26,
+   "status": "idea",
+   "title": "World Cup Golden Boot, every tournament",
+   "line": "The top scorer eats the boot, counted for his country."
+  },
+  {
+   "n": 27,
+   "status": "idea",
+   "title": "Premier League Golden Glove, every season",
+   "line": "The keeper with the most clean sheets each year eats the glove, counted for his club."
+  }
+ ],
+ "done": [
+  {
+   "n": 0,
+   "title": "Every Champions League winner",
+   "sub": "Most Champions Leagues, 1955/56 to 2025/26",
+   "video": "clips/cl-history.mp4",
+   "poster": "img/cl-poster.jpg",
+   "len": "70 s",
+   "note": "Tray-only version, with sound."
+  }
+ ]
+}
