@@ -36,7 +36,11 @@ def trail(im, pts):
 def curve(P0, P1, P2, n=36, t1=1.0): return [((1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]) for t in np.linspace(0, t1, n)]
 
 def cut(path, h, outline=10):
-    C = Image.open(path).convert("RGBA"); s = h / C.height; C = C.resize((int(C.width * s), int(C.height * s)), Image.LANCZOS); return B.outline2(C, outline), s
+    C = Image.open(path).convert("RGBA"); s = h / C.height; C = C.resize((int(C.width * s), int(C.height * s)), Image.LANCZOS)
+    return B.outline2(pad(C, outline + 4), outline), s  # pad first: an outline touching the picture's edge got cut off flat (Ballon d'Or, 8 Dec)
+
+def pad(C, p):
+    P = Image.new("RGBA", (C.width + 2 * p, C.height + 2 * p), (0, 0, 0, 0)); P.paste(C, (p, p)); return P
 
 def shadowed(im, C, x, y):
     sh = Image.new("RGBA", im.size, (0, 0, 0, 0)); sh.alpha_composite(C, (x + 14, y + 14)); a = np.array(sh); a[..., :3] = 0; a[..., 3] = (a[..., 3] * 0.45).astype(np.uint8)

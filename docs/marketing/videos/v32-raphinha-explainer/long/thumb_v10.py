@@ -12,7 +12,7 @@ def mbappe(h):
     # grey FIRST, then the white outline (Harry 8 Dec: "fix the outlines on mbappe" - greying after dimmed it)
     raw = Image.open(PH + "mb_full.png")  # uncropped: whole hair (Harry 8 Dec)
     raw = raw.convert("RGBA"); s = h / raw.height
-    raw = raw.resize((int(raw.width * s), h), Image.LANCZOS); G = T.B.outline2(v9.grey(raw), OL); d = ImageDraw.Draw(G); o = OL
+    raw = raw.resize((int(raw.width * s), h), Image.LANCZOS); G = T.B.outline2(T.pad(v9.grey(raw), OL + 4), OL); d = ImageDraw.Draw(G); o = OL + 4
     r = int(38 * s)
     for ex, ey in EYES:
         x, y = int(ex * s) + o, int(ey * s) + o
@@ -29,7 +29,7 @@ def card(title, box):
         from PIL import ImageFilter
         # 8 Dec: "a bit smaller and clearer, maybe with a question mark on it"
         from PIL import ImageEnhance
-        src = Image.open(PH + "ballondor.png").convert("RGBA"); a = src.getchannel("A")
+        src = Image.open(PH + "ballondor2.png").convert("RGBA"); a = src.getchannel("A")
         rgb = ImageEnhance.Contrast(ImageEnhance.Brightness(src.convert("RGB")).enhance(1.15)).enhance(1.25).filter(ImageFilter.UnsharpMask(4, 160, 2))
         rgb.putalpha(a); rgb.save("/tmp/bdo_clear.png")
         Bt, _ = T.cut("/tmp/bdo_clear.png", 235, OL); bx, by = 140, H - Bt.height - 14
