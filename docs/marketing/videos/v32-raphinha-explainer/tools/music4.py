@@ -4,7 +4,7 @@ Key from env ELEVENLABS_API_KEY, never printed."""
 import json, os, sys, subprocess, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 OUT = "/home/user/Tierlist/.recordings/v32/v4music/"
-NEG = ["vocals", "fade-out", "silence gaps", "busy drums", "fast tempo", "EDM", "cheesy", "trap hi-hats"]
+NEG = ["vocals", "fade-out", "silence gaps", "EDM", "cheesy", "trap hi-hats", "lullaby", "hype trap beat"]
 BEDS = {
  1: (["calm football documentary underscore", "88 bpm", "soft felt piano", "warm sustained strings", "gentle steady pulse", "very light brushed percussion",
       "thoughtful, curious", "minor key", "instrumental", "explainer video feel"],
@@ -18,6 +18,29 @@ BEDS = {
       "hopeful but restrained", "instrumental", "documentary feel"],
      [("intro", 4000, ["low cello note, celesta plays a short motif"]), ("story", 23000, ["strings move in slow steady quarter notes", "soft low timpani on bar starts"]),
       ("lift", 10000, ["fuller string chord, a gentle rise", "one soft timpani swell"]), ("outro", 6000, ["thin back to cello and celesta", "ends mid-phrase so it loops"])]),
+# Harry, 8 Dec (round 2): "don't necessarily want calmer music, want curious building music". 4-6 = intrigue that builds in layers.
+ # Timeline of v3-A: the 34 lands at 6.1 s, the Mbappe reveal at 31.2 s, the final question from 38.4 s.
+ 4: (["curious building football documentary underscore", "106 bpm", "pizzicato strings and piano playing a mysterious questioning motif", "a hint of tension",
+      "builds in layers the whole way", "steady even volume, no fades, no gaps", "minor key", "instrumental", "explainer video feel"],
+     [("question", 5500, ["pizzicato strings and piano state the questioning motif", "sparse, intriguing"]),
+      ("first lift", 3500, ["a low string swell and a soft kick enter, the motif rises"]),
+      ("build", 22000, ["layers keep adding: staccato string ostinato, a steady kick pulse, piano answers the pizzicato", "energy rising bar by bar"]),
+      ("reveal", 7000, ["full strings and piano lift together, the biggest moment, driving pulse"]),
+      ("question again", 5000, ["drops back to pizzicato and piano on the questioning motif, unresolved", "no ending, keeps going"])]),
+ 5: (["curious building football documentary underscore", "108 bpm", "marimba and mallets playing a mysterious questioning motif", "a low synth bass pulse in eighth notes",
+      "a hint of tension", "builds in layers the whole way", "steady even volume, no fades, no gaps", "minor key", "instrumental", "explainer video feel"],
+     [("question", 5500, ["marimba motif over the low synth pulse", "sparse, intriguing"]),
+      ("first lift", 3500, ["a soft kick and a rising synth pad enter"]),
+      ("build", 22000, ["more mallet layers interlock, light shaker, the pulse gets stronger", "energy rising bar by bar"]),
+      ("reveal", 7000, ["full lift: bright mallets, wide pad, driving kick, the biggest moment"]),
+      ("question again", 5000, ["strip back to the marimba motif and the low pulse, unresolved", "no ending, keeps going"])]),
+ 6: (["curious building cinematic football documentary underscore", "104 bpm", "cinematic strings", "ticking clock-like percussion", "a mysterious questioning motif on low strings and celesta",
+      "a hint of tension", "builds in layers the whole way", "steady even volume, no fades, no gaps", "minor key", "instrumental", "explainer video feel"],
+     [("question", 5500, ["ticking percussion and the questioning motif on celesta over a low string drone", "sparse, intriguing"]),
+      ("first lift", 3500, ["strings swell up and a low drum hit marks the moment"]),
+      ("build", 22000, ["string ostinato, ticking percussion and toms add layer by layer", "energy rising bar by bar"]),
+      ("reveal", 7000, ["full cinematic strings and drums lift, the biggest moment"]),
+      ("question again", 5000, ["back to the tick and the questioning motif, unresolved", "no ending, keeps going"])]),
 }
 def make(n):
     g, secs = BEDS[n]

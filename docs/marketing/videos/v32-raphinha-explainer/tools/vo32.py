@@ -41,6 +41,11 @@ LINES = [
         f"It's Kylian Mbappé. {R} has twenty-one league goals. Mbappé has fourteen.", 1.0, 0.5),
  ("nums3c", "It's Kylian Mbappé. Raphinha has 21 league goals. Mbappé has 14.",
         f"It's Kylian Mbappé. {R} has twenty-one league goals. Mbappé has fourteen.", 1.08, 0.6),
+ # v4 (Harry: the hook answers "Europe's leading goalscorer", not "beating Mbappé"): two wordings, same voice and settings as hA
+ ("hA4a", "Not long ago, Raphinha scored ten goals a season. So how is he now Europe's leading goalscorer?",
+        f"Not long ago, {R} scored ten goals a season. So how is he now Europe's leading goalscorer?", 1.2),
+ ("hA4b", "Not long ago, Raphinha scored ten goals a season. So how is he now the leading goalscorer in Europe?",
+        f"Not long ago, {R} scored ten goals a season. So how is he now the leading goalscorer in Europe?", 1.2),
 ]
 os.makedirs(OUT + "/lines", exist_ok=True)
 json.dump([[k, L[1]] for L in LINES for k in [L[0]] if not os.environ.get("KEYS") or k in os.environ["KEYS"].split(",")], open(OUT + "/vo_lines.json", "w"), indent=0)
