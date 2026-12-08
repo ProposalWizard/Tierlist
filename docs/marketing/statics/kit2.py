@@ -389,7 +389,7 @@ def star(d, cx, cy, r, fill, rot=-90):
     import math
     pts = []
     for k in range(10):
-        a = math.radians(rot + 36 * k); rr = r if k % 2 == 0 else r * 0.42
+        a = math.radians(rot + 36 * k); rr = r if k % 2 == 0 else r * 0.5
         pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
     d.polygon(pts, fill=fill)
 
@@ -400,28 +400,46 @@ def starball():
 
 
 def ucl_backdrop(w, h):
+    """Harry 7 Dec: "use the champions league colours/graphics stars". The competition's navy into near-black with a
+    royal-blue glow, the starball big and crisp in silver-white (cropped off the edges, as the broadcast graphics do),
+    large white stars (some solid, some outlined) round the edges, and a sprinkle of small ones."""
     import numpy as np, random
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    r = np.sqrt(((xx - w / 2) / (w * 0.75)) ** 2 + ((yy - h * 0.28) / (h * 0.7)) ** 2)
-    u = np.clip(r, 0, 1)[..., None] ** 1.1
-    col = np.array(UCL_BLUE, np.float32) * (1 - u) + np.array(UCL_NAVY, np.float32) * u
+    r = np.sqrt(((xx - w * 0.5) / (w * 0.8)) ** 2 + ((yy - h * 0.32) / (h * 0.62)) ** 2)
+    u = np.clip(r, 0, 1)[..., None] ** 1.2
+    top = np.array((26, 46, 170), np.float32); bot = np.array((2, 4, 30), np.float32)
+    col = top * (1 - u) + bot * u
     im = Image.fromarray(col.clip(0, 255).astype("uint8"), "RGB").convert("RGBA")
-    # the starball, huge and faint, behind the players
     logo = starball()
-    s = int(w * 1.15); lg = logo.resize((s, int(logo.height * s / logo.width)), Image.LANCZOS)
-    a = lg.getchannel("A").point(lambda v: v * 52 // 255); lg2 = Image.new("RGBA", lg.size, (150, 190, 255, 0)); lg2.putalpha(a)
-    im.alpha_composite(lg2, (int(w / 2 - lg.width / 2), int(h * 0.30 - lg.height / 2)))
-    # light sweeps and a field of small stars
+    def ball(size, cx, cy, op):
+        lg = logo.resize((size, int(logo.height * size / logo.width)), Image.LANCZOS)
+        a = lg.getchannel("A").point(lambda v: v * op // 255)
+        sil = Image.new("RGBA", lg.size); sd = ImageDraw.Draw(sil)            # silver: white at the top to cool grey below
+        for y in range(lg.height):
+            k = y / lg.height; c = (int(255 - 70 * k), int(255 - 60 * k), int(255 - 35 * k)); sd.line([(0, y), (lg.width, y)], fill=c + (255,))
+        sil.putalpha(a); im.alpha_composite(sil, (int(cx - lg.width / 2), int(cy - lg.height / 2)))
+    ball(int(w * 1.05), int(w * 0.86), int(h * 0.20), 95)                      # big, top right, cropped
+    ball(int(w * 0.75), int(w * 0.02), int(h * 0.86), 70)                      # smaller, bottom left, cropped
     o = Image.new("RGBA", (w, h)); od = ImageDraw.Draw(o)
-    for k, (x0, wd, al) in enumerate(((-200, 160, 30), (260, 90, 22), (700, 200, 26))):
-        od.polygon([(x0, h), (x0 + wd, h), (x0 + wd + 520, 0), (x0 + 520, 0)], fill=(120, 170, 255, al))
+    for x0, wd, al in ((-260, 180, 34), (300, 90, 24), (760, 220, 30)):
+        od.polygon([(x0, h), (x0 + wd, h), (x0 + wd + 560, 0), (x0 + 560, 0)], fill=(110, 160, 255, al))
     im.alpha_composite(o.filter(ImageFilter.GaussianBlur(40)))
+    # big edge stars, the starball's own shape (five points, fat centre)
+    o = Image.new("RGBA", (w, h)); od = ImageDraw.Draw(o)
+    for x, y, rr, solid, rot in ((60, 410, 64, True, -80), (1030, 540, 78, True, -95), (45, 770, 40, True, -70),
+                                 (1045, 900, 50, True, -100), (995, 170, 38, True, -88), (120, 240, 28, True, -92)):
+        if y > h - 80: continue
+        if solid: star(od, x, y, rr, (255, 255, 255, 210), rot=rot)
+        else:
+            star(od, x, y, rr, (255, 255, 255, 200), rot=rot); star(od, x, y, rr - 7, (0, 0, 0, 0), rot=rot)
+    g = o.filter(ImageFilter.GaussianBlur(10)); im.alpha_composite(g); im.alpha_composite(o)
     o = Image.new("RGBA", (w, h)); od = ImageDraw.Draw(o); rng = random.Random(9)
-    for _ in range(140):
-        x, y = rng.uniform(0, w), rng.uniform(0, h); rr = rng.choice((3, 4, 5, 7, 10)); al = rng.randint(40, 150) if rr < 8 else rng.randint(30, 80)
-        star(od, x, y, rr, (225, 235, 255, al), rot=rng.uniform(0, 72))
-    im.alpha_composite(o.filter(ImageFilter.GaussianBlur(0.6)))
-    return grain(vignette(im, 150), 6).convert("RGBA")
+    for _ in range(120):
+        x, y = rng.uniform(0, w), rng.uniform(0, h); rr = rng.choice((3, 4, 5, 6, 8)); al = rng.randint(70, 200)
+        if x < 520 and y < 130: continue                                        # keep the title clear
+        star(od, x, y, rr, (235, 242, 255, al), rot=rng.uniform(0, 72))
+    im.alpha_composite(o)
+    return grain(vignette(im, 120), 5).convert("RGBA")
 
 
 def combined_ucl(H, name, heroes):
@@ -461,7 +479,7 @@ def combined_ucl(H, name, heroes):
     spaced(d, (lx + 80, ly + 18), "CHAMPIONS LEAGUE", M(20, "SemiBold"), (190, 215, 255), 5)
     spaced(d, (lx + 80, ly + 50), "COMBINED XI", M(30, "ExtraBold"), WHITE, 3)
     # the tie, bottom-left, on a navy tag with a cyan edge
-    ty = H - (104 if not sq else 92); f1 = M(22 if not sq else 20, "ExtraBold"); title = "ARSENAL × REAL MADRID"
+    ty = H - (104 if not sq else 92); f1 = M(22 if not sq else 20, "ExtraBold"); title = D["title"]
     tw1 = sum(d.textlength(c, font=f1) for c in title) + 1.5 * (len(title) - 1) + 40
     o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
     od.rounded_rectangle([34, ty, 34 + tw1, ty + 54], 27, fill=(4, 10, 48, 235), outline=UCL_CYAN + (200,), width=3)
@@ -495,6 +513,7 @@ POSTS = {
     3: ("barca-city-last-time", last_time),
     4: ("barca-city-combined-xi", lambda H: combined(H, "1-barca-city-combined-xi", heroes_barca_city)),
     5: ("arsenal-madrid-combined-xi", lambda H: combined(H, "5-arsenal-madrid-combined-xi", heroes_ars_rma)),
+    44: ("barca-city-combined-xi-ucl", lambda H: combined_ucl(H, "1-barca-city-combined-xi", heroes_barca_city)),
     55: ("arsenal-madrid-combined-xi-ucl", lambda H: combined_ucl(H, "5-arsenal-madrid-combined-xi", heroes_ars_rma_ucl)),
 }
 
