@@ -1,0 +1,23 @@
+<!doctype html><html><body style="margin:0;background:#000"><style>@font-face{font-family:PX;src:url(file:///home/user/Tierlist/.recordings/fonts/Poppins-ExtraBold.ttf)}</style><canvas id="c" width="1080" height="1920"></canvas><script>
+// Reel cover for v40. Everything that matters sits inside the middle 1080x1440 (the 3:4 crop the profile grid shows).
+const c=document.getElementById("c"),g=c.getContext("2d"),W=1080,H=1920;
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+function tbox(txt,cx,cy,sz,bg,fg,rot){g.save();g.font=`${sz}px PX`;while(g.measureText(txt).width>940){sz-=3;g.font=`${sz}px PX`}const w=g.measureText(txt).width+60,h=sz*1.2;g.translate(cx,cy);g.rotate(rot*Math.PI/180);
+ g.fillStyle="rgba(0,0,0,.6)";g.fillRect(-w/2+12,-h/2+14,w,h);g.fillStyle=bg;g.fillRect(-w/2,-h/2,w,h);g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,0,sz*.06);g.restore()}
+function t(s,x,y,sz,col,ls=0){g.save();g.font=`${sz}px PX`;g.letterSpacing=ls+"px";g.textAlign="center";g.textBaseline="middle";g.fillStyle=col;g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=30;g.shadowOffsetY=6;g.fillText(s,x,y);g.restore()}
+window.go=async()=>{await document.fonts.load("100px PX");const A=await load("/home/user/Tierlist/.recordings/v40/bayern.png"),B=await load("/home/user/Tierlist/.recordings/v40/slavia.png");
+ g.fillStyle="#0b0b12";g.fillRect(0,0,W,H);
+ const glow=(x,y,col,r)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=q;g.fillRect(0,0,W,H)};
+ glow(230,1000,"rgba(227,0,27,.55)",700);glow(850,1000,"rgba(200,210,255,.35)",700);
+ // light rays from the score
+ g.save();g.translate(W/2,1000);for(let i=0;i<24;i++){g.rotate(Math.PI/12);g.fillStyle=`rgba(255,214,90,${i%2?.05:.0})`;g.beginPath();g.moveTo(0,0);g.lineTo(1400,-120);g.lineTo(1400,120);g.fill()}g.restore();
+ t("KNOWITBALL",W/2,330,30,"#fff",10);
+ tbox("BAYERN v 35TH PLACE",W/2,450,104,"#ffffff","#0b0b12",-2);
+ tbox("WHAT HAPPENED?!",W/2+16,580,104,"#ffd65a","#0b0b12",2);
+ g.drawImage(A,40,895,210,210);g.drawImage(B,830,895,210,210);
+ t("3",W/2-140,1000,270,"#fff");t("–",W/2,985,180,"#fff");t("5",W/2+140,1000,270,"#ffd65a");
+ t("SLAVIA WON IN MUNICH",W/2,1250,66,"#fff",3);
+ t("7 SHOTS · 5 GOALS",W/2,1345,52,"#ffd65a",4);
+ g.fillStyle="#e3001b";g.fillRect(W/2-240,1430,480,10);
+ t("CHAMPIONS LEAGUE · 8 DEC",W/2,1500,34,"rgba(255,255,255,.75)",6)};
+</script></body></html>
