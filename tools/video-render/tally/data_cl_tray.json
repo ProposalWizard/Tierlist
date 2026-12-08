@@ -410,5 +410,8 @@
   }
  ],
  "source": "European Cup / Champions League finals, 1955/56 to 2025/26: Wikipedia.",
- "mode": "tray"
+ "mode": "tray",
+ "titleSize": 42,
+ "titleW": 820,
+ "bannerX": 400
 }

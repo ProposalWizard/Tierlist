@@ -58,7 +58,7 @@ function chip(code,n,x,y,sc,al=1,pulse=0){const T=TR(),s=T.chip*sc*(1+.18*pulse)
 // a trophy picture flying from (x0,y0) to (x1,y1) as p goes 0..1
 function trophy(x0,y0,x1,y1,p,size=150){if(!TI||p<=0||p>=1)return;const e=Math.pow(p,1.6),s=lerp(size,size*.28,e),x=lerp(x0,x1,e),y=lerp(y0,y1,e)-Math.sin(p*Math.PI)*90,asp=TI.height/TI.width;g.save();g.translate(x,y);g.rotate(e*.9);g.globalAlpha=1-Math.max(0,(e-.8)/.2)*.5;g.drawImage(TI,-s/2,-s*asp/2,s,s*asp);g.restore()}
 window.draw=tt=>{NOW=tt;bg();const n=D.seasons.length,fin=tt>=STARTS[n];
- t(D.title,W/2,70,50,"#fff",{a:"center",w:800,shadow:22,maxW:980,ls:1});
+ t(D.title,W/2,70,D.titleSize||50,"#fff",{a:"center",w:800,shadow:22,maxW:D.titleW||980,ls:1});
  let s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})();const u=s<0?0:(tt-STARTS[s])/SC[s];
  const si=fin?n-1:s;
  const w=si>=0?D.seasons[si].w:null,ev=si>=0?EV[si]:null;
@@ -69,8 +69,8 @@ window.draw=tt=>{NOW=tt;bg();const n=D.seasons.length,fin=tt>=STARTS[n];
  const nOf=code=>{let b=tot0[code]||0;return b+(live&&code==w?eatP:0)},tOf=code=>(tot0[code]||0)+(live&&code==w&&ate?1:0);
  // season banner
  if(live||fin){const bu=live?u:9,pop=1+.18*Math.pow(Math.max(0,1-bu/.3),2),al=live?ez(bu/.15)*(1-cl((bu-(STARTS[s+1]-STARTS[s]-.12))/.12)*0):1;
-  if(live){g.save();g.translate(340,215);g.scale(pop,pop);t(D.seasons[s].y,0,0,118,"#fff",{a:"center",w:900,shadow:28,al,ls:2});g.restore();
-   const sp=D.seasons[s].p;if(sp){t(sp.toUpperCase(),340,314,46,"#ffd65a",{a:"center",w:900,shadow:18,al:ez((bu-.12)/.2),maxW:600});t(D.clubs[w].name+(D.seasons[s].sh?"  ·  SHARED":""),340,352,27,"#fff",{a:"center",w:800,shadow:14,al:ez((bu-.2)/.2),maxW:600,ls:2})}else t(D.clubs[w].name,340,318,50,"#ffd65a",{a:"center",w:900,shadow:18,al:ez((bu-.12)/.2),maxW:560});
+  if(live){g.save();const BX=D.bannerX||340;g.translate(BX,215);g.scale(pop,pop);t(D.seasons[s].y,0,0,118,"#fff",{a:"center",w:900,shadow:28,al,ls:2});g.restore();
+   const sp=D.seasons[s].p;if(sp){t(sp.toUpperCase(),BX,314,46,"#ffd65a",{a:"center",w:900,shadow:18,al:ez((bu-.12)/.2),maxW:600});t(D.clubs[w].name+(D.seasons[s].sh?"  ·  SHARED":""),BX,352,27,"#fff",{a:"center",w:800,shadow:14,al:ez((bu-.2)/.2),maxW:600,ls:2})}else t(D.clubs[w].name,BX,318,50,"#ffd65a",{a:"center",w:900,shadow:18,al:ez((bu-.12)/.2),maxW:560});
    // the trophy pops up on the right and then flies to whoever wins it
    const ps=ez((bu-.05)/.2);if(TI&&bu<.24){const asp=TI.height/TI.width,sz=190*(D.tscale||1)*ps;g.save();g.globalAlpha=ps;g.drawImage(TI,880-sz/2,235-sz*asp/2,sz,sz*asp);g.restore()}}}
  // target of the trophy (where the winner is, as it is at the moment it lands)
