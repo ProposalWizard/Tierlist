@@ -35,12 +35,14 @@ CREDIT = {
     "brent_sky": "Photo via Sky Sports", "knee_caught": "TV frame via CaughtOffside", "knee_sportbible": "TV frame via SPORTbible",
     "bay_si": "Photo via Sports Illustrated", "bay_yahoo": "Photo via Yahoo Sports", "bay_cbs": "Photo via CBS Sports",
     "cel_101": "Photo via 101 Great Goals", "cel_excel": "Photo via Excélsior", "cel_wst": "Photos via World Soccer Talk",
-    "dep_score": "Getty Images via theScore", "dep_bd": "Photo via bdnews24", "dep_qt": "Photo via Qatar Tribune",
+    "dep_score": "Getty Images via theScore", "mb_sky": "Photo via Sky Sports", "ps_bbg2": "Getty Images via Barça Blaugranes",
+    "pr_4": "Photo via Yahoo Sports", "bz_1": "Photo via Yahoo Sports", "bz_7": "Photo via Sports Illustrated", "bz_8": "Photo: FC Barcelona", "dep_bd": "Photo via bdnews24", "dep_qt": "Photo via Qatar Tribune",
 }
 def credit(im, name, y=None, x=None):
     t = CREDIT.get(name, "Press photo")
     d = ImageDraw.Draw(im); f = PX(19); tw = d.textlength(t, font=f); x = (SAFE[2] - tw) if x is None else x; y = 1040 if y is None else y
-    d.text((x, y), t, font=f, fill=(226, 230, 236), stroke_width=3, stroke_fill=DARK); reg("fx:credit", (x, y, x + tw, y + 26))
+    n = sum(1 for k_ in BOX if k_.startswith("fx:credit")); y -= 26 * n                 # a second credit in one frame stacks above the first
+    d.text((x, y), t, font=f, fill=(226, 230, 236), stroke_width=3, stroke_fill=DARK); reg("fx:credit" + (str(n) if n else ""), (x, y, x + tw, y + 26))
 
 # ================================================================== photos: full-screen, 2.5D parallax, always moving
 _P = {}
@@ -105,8 +107,9 @@ def _load_cut_(name):
     src = {"flick": PH + "cut_flick.png", "dembele": PH + "cut_dembele_bdo.png", "raph_leeds": PH + "cut_raph_leeds.png",
            "raph_sign": PH + "cut_raph_sign.png", "bielsa": PH + "cut_bielsa.png",
            "raph": REPO + "/.recordings/statics/photos/cut_raphinha.png", "haaland": REPO + "/.recordings/statics/photos/cut_haaland_fists.png",
-           "messi": REPO + "/.recordings/statics/photos/cut_messi.png", "mbappe": REPO + "/.recordings/faces/Kylian_Mbappe_cut.png",
-           "mbappe_full": REPO + "/.recordings/v31/photos/cut_mbappe_strike.png", "raph_head": REPO + "/.recordings/statics/photos/heads/Raphinha.png"}[name]
+           "messi": REPO + "/.recordings/statics/photos/cut_messi.png", "mbappe": PH + "cut_mbappe_rm.png",
+           "mbappe_full": PH + "cut_mbappe_rm.png", "press_lead": PH + "cut_press_lead.png", "press_run": PH + "cut_press_run.png",
+           "bay_three": PH + "cut_bay_three.png", "bay_arms": PH + "cut_bay_arms.png", "bay_fcb": PH + "cut_bay_fcb.png", "raph_head": REPO + "/.recordings/statics/photos/heads/Raphinha.png"}[name]
     L = Image.open(src).convert("RGBA")
     if max(L.size) > 2200: L.thumbnail((2200, 2200), Image.LANCZOS)
     a = L.getchannel("A").point(lambda v: 255 if v > 90 else 0)

@@ -25,3 +25,11 @@ minutes on 4 cores. Output: `.recordings/v32long/knowitball-v32-long.mp4`.
 - `kit32.py`    the look: photos with parallax, cut-outs, stamps, padlock, polaroids, the transitions
 - `mix32.py`    voice + music bed ducked + sound effects from the same table; -14 LUFS
 - `core_long.py`, `men3d.py`, `fig3d_snap.py`, `poses_snap.py`  the 3D men and pitch (copied from v31, own kits added)
+
+## Version 2 (8 Dec 2026)
+
+`python3 build32.py --picture --tag -v2 && python3 mix32.py --mux --tag -v2` writes `picture-v2.mp4`, `events-v2.json`,
+`mix-v2.wav` and `knowitball-v32-long-v2.mp4`, so v1 is kept. New in v2: the real knee-walk frame, Mbappé as a Real Madrid
+cut-out everywhere, season cards with a rolling number (no ball nets), the Flick board (left wing to striker spot) that
+dives into the 3D, real pressing and Bayern-night cut-outs, the La Liga top-scorer race (`race_laliga.json`, counted from
+ESPN's La Liga scoreboard), one accent colour per chapter, and a sting on every chapter card.

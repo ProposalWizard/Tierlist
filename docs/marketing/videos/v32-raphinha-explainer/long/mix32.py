@@ -59,7 +59,8 @@ def integ(path):
     return float([l for l in L if l.strip().startswith("I:")][-1].split()[1]), float([l for l in L if l.strip().startswith("Peak:")][-1].split()[1])
 
 def main():
-    C = json.load(open(REC + "/events.json")); N = int(C["total"] * SR) + SR // 2
+    TAG = sys.argv[sys.argv.index("--tag") + 1] if "--tag" in sys.argv else ""
+    C = json.load(open(REC + "/events" + TAG + ".json")); N = int(C["total"] * SR) + SR // 2
     v = load(REC + "/voice.wav"); v = np.pad(v, (0, max(0, N - len(v))))[:N]
     hop = int(0.05 * SR); fr = v[:len(v) // hop * hop].reshape(-1, hop); vdb = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
     lv = np.median(vdb[vdb > -50]); talk = vdb > lv - 12
@@ -88,12 +89,12 @@ def main():
         if j > i: mix[i:j] += x[: j - i] * 10 ** (lvl / 20); placed.append((round(t, 2), name))
     for tr in C["transitions"]:
         for f, off, db, ml in TRANS.get(tr["kind"], TRANS["cut"]): add(f, tr["t"] + off, db, ml)
-    for cd in C["cards"]: add("riser.mp3", cd["t"] - 1.2, -20, 1.2, pitch=False); add("whoosh_hit.mp3", cd["t"] - 0.05, -10, 0.7)
+    for cd in C["cards"]: add("riser.mp3", cd["t"] - 1.2, -20, 1.2, pitch=False); add("whoosh_hit.mp3", cd["t"] - 0.05, -10, 0.7); add("boom_sting.mp3", cd["t"] + 0.02, -13, 1.5, pitch=False)   # a sting on every chapter card
     add("boom_sting.mp3", C["title"] - 0.02, -10, 1.8, pitch=False)
     for t, kind in C["hits"]:
         for f, off, db, ml in HIT.get(kind, HIT["stamp"]): add(f, t + off, db, ml)
     pre = REC + "/mix_pre.wav"; sf.write(pre, mix / max(1.0, np.abs(mix).max() / 0.98), SR, subtype="FLOAT")
-    gain = TARGET - integ(pre)[0]; out = REC + "/mix.wav"
+    gain = TARGET - integ(pre)[0]; out = REC + "/mix" + TAG + ".wav"
     for _ in range(6):
         af = f"volume={gain:.2f}dB,aresample=192000,alimiter=limit=0.84:level=false:attack=1:release=50,aresample=48000"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", pre, "-af", af, "-c:a", "pcm_s16le", out], check=True)
@@ -102,8 +103,8 @@ def main():
     os.remove(pre)
     print(f"voice {lvr:.1f} dB; talking {100 * talk.mean():.0f}% of the time; {len(placed)} sounds placed; {I:.1f} LUFS, true peak {P:.1f} dBFS")
     if "--mux" in sys.argv:
-        fin = REC + "/knowitball-v32-long.mp4"
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", REC + "/picture.mp4", "-i", out, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+        fin = REC + "/knowitball-v32-long" + ("-v2" if TAG == "-v2" else TAG) + ".mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", REC + "/picture" + TAG + ".mp4", "-i", out, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                         "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", fin], check=True)
         print("->", fin, f"{integ(fin)[0]:.1f} LUFS after AAC")
 

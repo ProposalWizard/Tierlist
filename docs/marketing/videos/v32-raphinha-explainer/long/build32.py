@@ -163,7 +163,8 @@ def card_layer(n):
         Lr = Image.new("RGBA", (Wd, Ht), (0, 0, 0, 0)); d = ImageDraw.Draw(Lr); x0 = (Wd - bw) // 2
         d.rectangle([(Wd - tw_) // 2, 0, (Wd + tw_) // 2, th], fill=GREEN); d.text(((Wd - w1) // 2, th / 2 - 37), top, font=f1, fill=WHITE)
         y0 = th + 10; d.rectangle([x0 + 12, y0 + 12, x0 + bw + 12, y0 + bh + 12], fill=(0, 0, 0, 110)); d.rectangle([x0, y0, x0 + bw, y0 + bh], fill=WHITE)
-        d.rectangle([x0, y0, x0 + 24, y0 + bh], fill=GARNET); d.text((x0 + 24 + (bw - 24 - w2) / 2, y0 + bh / 2 - 84), sub, font=f2, fill=INK)
+        acc = {"LEEDS": (250, 226, 90), "THE WINGER": (150, 156, 170), "THE HABIT": GREEN}.get(sub, GARNET)
+        d.rectangle([x0, y0, x0 + 24, y0 + bh], fill=acc); d.rectangle([(Wd - tw_) // 2, th - 8, (Wd + tw_) // 2, th], fill=acc); d.text((x0 + 24 + (bw - 24 - w2) / 2, y0 + bh / 2 - 84), sub, font=f2, fill=INK)
         _CARDL[n] = Lr.rotate(-2.0, expand=True, resample=Image.BICUBIC)
     return _CARDL[n]
 def card_at(T):
@@ -307,5 +308,5 @@ if __name__ == "__main__":
     if "--cues" in ARGS:
         c = cues(); c["events"] = []; json.dump(c, open(REC + "/events.json", "w"), indent=1); print("cues written"); sys.exit()
     if "--picture" in ARGS:
-        ev = render(REC + "/picture.mp4", width=int(_arg("--width", str(W))))
-        c = cues(); c["events"] = ev; json.dump(c, open(REC + "/events.json", "w"), indent=1); print("picture done", TOTAL); sys.exit()
+        ev = render(REC + "/picture" + _arg("--tag", "") + ".mp4", width=int(_arg("--width", str(W))))
+        c = cues(); c["events"] = ev; json.dump(c, open(REC + "/events" + _arg("--tag", "") + ".json", "w"), indent=1); print("picture done", TOTAL); sys.exit()

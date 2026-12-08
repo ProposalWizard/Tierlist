@@ -1,7 +1,7 @@
 """v32 long: every scene. A scene is fn(u, c): u = seconds since the scene started, c.w("word") = when that word is said
 (seconds since the scene started), c.D = the scene's length. Scenes start on a line or on a word in it (build_list), so a
 new voice re-times them all. Facts on screen come only from the script (youtube-long.md section 3)."""
-import math
+import math, json, os
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 import kit32 as KT
@@ -50,7 +50,7 @@ def put_cut(im, name, h, cx, top, u=0.0, drift=(0, 0), fadebot=0.18, s=1.0, alph
     if head and alpha > 0.9: head_box(name, C, x, y)
     if name in CUT_SRC and alpha > 0.5: KT.credit(im, CUT_SRC[name])
     return x, y, C
-CUT_SRC = {"flick": "flick_fe", "raph_leeds": "sign_442", "raph_sign": "sign_score", "dembele": "bdo_outlook"}   # which photo each cut-out came from
+CUT_SRC = {"mbappe": "mb_sky", "press_lead": "ps_bbg2", "press_run": "pr_4", "bay_three": "bz_1", "bay_arms": "bz_7", "bay_fcb": "bz_8", "flick": "flick_fe", "raph_leeds": "sign_442", "raph_sign": "sign_score", "dembele": "bdo_outlook"}   # which photo each cut-out came from
 def bubble(im, t, x, y, k, tail=(-60, 70), size=70, name="bubble"):
     """A speech bubble (white, black outline) popping in, the tail pointing at (x + tail)."""
     if k <= 0.01: return
@@ -122,7 +122,7 @@ def s_top(u, c):
         q = eout(min(1, (u - ts) / 0.35)); y = 300 + i * 175 + 260 * (1 - q)
         al = min(1, (u - ts) / 0.15); Lr = Image.new("RGBA", (X1 - X0, 150), (0, 0, 0, 0)); dl = ImageDraw.Draw(Lr)
         dl.rounded_rectangle([0, 0, X1 - X0, 150], radius=24, fill=(14, 20, 32, 235), outline=col, width=5)
-        H_ = cut(cn, 128, line=False) if cn != "haaland" else KT.sized(KT._load_cut("haaland").crop((0, 0, KT._load_cut("haaland").width, int(KT._load_cut("haaland").height * 0.45))), 128)
+        H_ = cut(cn, 128, line=False) if cn not in ("haaland", "mbappe") else KT.sized(KT._load_cut(cn).crop((0, 0, KT._load_cut(cn).width, int(KT._load_cut(cn).height * 0.5))), 128) if cn == "mbappe" else KT.sized(KT._load_cut("haaland").crop((0, 0, KT._load_cut("haaland").width, int(KT._load_cut("haaland").height * 0.45))), 128)
         Lr.alpha_composite(H_, (30, 150 - H_.height - 6) if H_.height <= 150 else (30, 0))
         dl.text((220, 34), nm, font=PX(66), fill=WHITE)
         tw = dl.textlength(tag_, font=PX(54)); dl.rounded_rectangle([X1 - X0 - tw - 80, 34, X1 - X0 - 30, 116], radius=16, fill=col)
@@ -130,6 +130,7 @@ def s_top(u, c):
         im.alpha_composite(fade(Lr, al), (X0, int(y)))
         reg(f"label:row{i}", (X0, y, X1, y + 150))
     if u > c.w("top"): particles(im, u, 40, GOLD, 3)
+    if u > c.w("mbapp") - 0.12: KT.credit(im, "mb_sky")
     return im
 def s_flash(u, c):
     """Three years ago: a grainy grey flashback of him in the 2022 Barca shirt; 10 GOALS, then SOLD? hovering."""
@@ -228,7 +229,7 @@ def s_leedswin(u, c):
     stamp(im, "LEEDS WIN", u + 0.05, 560, 300, size=96, bg=LEEDS_Y, fg=INK, rot=-4, name="leedswin"); stamp(im, "STAYED UP", u - 0.35, 560, 470, size=60, bg=GREEN, rot=3, name="stayed")
     return im
 def s_knee_photo(u, c):
-    im = KT.photo("knee_caught", u, c.D, focus=(0.55, 0.5), z=(1.0, 1.12), pan=(0.0, 0.0))
+    im = KT.photo("knee_sportbible", u, c.D, focus=(0.5, 0.5), z=(1.0, 1.07), pan=(0.0, 0.0))
     if u > c.w("final") - 0.1: KT.photo_tag(im, "THE FINAL WHISTLE", col=LEEDS_Y)
     return im
 def board(im, box, stripes=True, dim=1.0, lines_=True):
@@ -311,7 +312,35 @@ def nets(im, u, specs, Y0=330, NW=420, NH=380):
         num = str(shown); f = PX(100); tw = d.textlength(num, font=f)
         d.text((x0 + NW / 2 - tw / 2, Y0 + NH + 6), num, font=f, fill=numcol, stroke_width=8, stroke_fill=DARK)
         reg("label:num " + title, (x0 + NW / 2 - tw / 2, Y0 + NH + 28, x0 + NW / 2 + tw / 2, Y0 + NH + 118))
+SEASONS = [("SEASON 1", "2022/23", 10, "raph_sign"), ("SEASON 2", "2023/24", 10, "raph_sign"), ("FLICK'S FIRST", "2024/25", 34, "raph")]
+def season_card(im, u, i, t_in, t_roll, cx, cy, s=1.0, dim=False, hot=False):
+    """A season card that flips in (turns on its edge), his cut-out inside, the goal count rolling over him like a scoreboard."""
+    if u < t_in: return
+    top, yr, n, cn = SEASONS[i]; cw, chh = 440, 600
+    Lr = Image.new("RGBA", (cw, chh), (0, 0, 0, 0)); dl = ImageDraw.Draw(Lr)
+    dl.rounded_rectangle([0, 0, cw, chh], radius=26, fill=(26, 40, 30) if hot else (28, 32, 44), outline=GREEN if hot else (150, 156, 170), width=6)
+    P_ = cut(cn, 430, line=False, fadebot=0.3); P_ = P_.crop((max(0, (P_.width - cw + 20) // 2), 0, max(0, (P_.width - cw + 20) // 2) + cw - 20, min(P_.height, chh - 150)))
+    if not hot: P_ = KT.tint(P_, 0.35, 0.9)
+    Lr.alpha_composite(P_, (10, 90))
+    dl.rectangle([0, 0, cw, 84], fill=GREEN if hot else (60, 66, 80)); f = PX(40); tw = dl.textlength(top, font=f); dl.text((cw / 2 - tw / 2, 14), top, font=f, fill=WHITE)
+    k = sstep(t_roll, t_roll + (1.1 if n > 20 else 0.6), u); v = int(round(n * k)); f2 = PX(190 if n > 20 else 170)
+    dl.rectangle([0, chh - 220, cw, chh], fill=(8, 12, 18, 225)); num = str(v); tw = dl.textlength(num, font=f2)
+    roll = (k * n) % 1.0 if k < 1 else 0.0; dy = int(-40 * roll)
+    dl.text((cw / 2 - tw / 2, chh - 236 + dy), num, font=f2, fill=GREEN if hot else WHITE, stroke_width=6, stroke_fill=DARK)
+    dl.text((cw / 2 - dl.textlength("GOALS · " + yr, font=PX(26)) / 2, chh - 44), "GOALS · " + yr, font=PX(26), fill=(200, 206, 220))
+    fl = eout(min(1, (u - t_in) / 0.35)); sx = max(0.03, abs(math.cos((1 - fl) * math.pi / 2)) if fl < 1 else 1.0)
+    if dim: Lr = fade(Lr, 0.55)
+    Lr = Lr.resize((max(2, int(cw * sx * s)), int(chh * s)), Image.BILINEAR)
+    im.alpha_composite(Lr, (int(cx - Lr.width / 2), int(cy - Lr.height / 2))); reg(f"label:season{i}", (cx - cw * s / 2, cy - chh * s / 2, cx + cw * s / 2, cy + chh * s / 2))
 def s_tens(u, c):
+    im = night_bg((10, 16, 30), (20, 30, 60), 11)
+    tifo(im, "RAPHINHA · GOALS PER SEASON", W / 2, 170, size=40, name="gps")
+    t1 = c.w("ten", 0) - 0.5; t2 = c.w("ten", 1) - 0.5
+    season_card(im, u, 0, t1 - 0.3, t1, W / 2 - 300, 560); season_card(im, u, 1, t2 - 0.3, t2, W / 2 + 300, 560)
+    if u > t2 + 0.9: stamp(im, "FLAT", u - t2 - 0.9, W / 2, 560, size=80, bg=(84, 90, 100), rot=-5, name="flat")
+    KT.credit(im, "sign_score")
+    return im
+def s_tens_old(u, c):
     im = night_bg((10, 16, 30), (20, 30, 60), 11)
     tifo(im, "RAPHINHA · GOALS PER SEASON", W / 2, 170, size=40, name="gps")
     t1 = c.w("ten", 0) - 0.15; t2 = c.w("ten", 1) - 0.15
@@ -339,6 +368,16 @@ def s_manager(u, c):
     if u > 0.35: tifo(im, "HANSI FLICK", 600, 500, size=56, s=pop(u - 0.35), name="flickn")
     return im
 def s_34(u, c):
+    im = night_bg((10, 16, 30), (20, 50, 30), 11)
+    t34 = c.w("thirty") - 0.35; mv = sstep(0, 0.5, u)
+    season_card(im, u, 0, -9, -9, W / 2 - 300 - 260 * mv, 560 + 60 * mv, s=1 - 0.3 * mv, dim=True)
+    season_card(im, u, 1, -9, -9, W / 2 + 300 - 360 * mv, 560 + 60 * mv, s=1 - 0.3 * mv, dim=True)
+    if u > c.w("ten") - 0.1 and u < t34: stamp(im, "NOT 10...", u - c.w("ten") + 0.1, W / 2 + 140, 200, size=50, bg=(84, 90, 100), rot=3, name="not10")
+    season_card(im, u, 2, t34 - 0.45, t34, W / 2 + 330, 540, s=1.12, hot=True)
+    if u > t34 + 1.2: particles(im, u, 50, GREEN, 6)
+    KT.credit(im, "sign_score")
+    return im
+def s_34_old(u, c):
     im = night_bg((10, 16, 30), (20, 30, 60), 11)
     t34 = c.w("thirty") - 0.25; tdn = 0.0
     nets(im, u, [("SEASON 1", 10, -9, 0.0, (150, 156, 170)), ("SEASON 2", 10, -9, 0.0, (150, 156, 170)), ("FLICK'S FIRST", 34, t34, 0.022, GREEN)], Y0=300, NW=400, NH=360)
@@ -352,17 +391,18 @@ def shake_after(im, u, t, amp=14, d=0.35):
     return im
 
 # ================================================================== countdown cards (big, cinematic)
+CH_COL = {3: (70, 150, 255), 2: (232, 52, 60), 1: GOLD}            # one accent colour per countdown chapter (Tifo study)
 def countdown(im, u, n, sub, t_slam):
     """The big number slams in (scale 2.3 -> 1, dust burst, shake), its name under it; 3 2 1 strip at the bottom."""
     light_rays(im, u, a=60, col=(255, 230, 170)); particles(im, u, 50, GOLD, 8)
     v = u - t_slam
     if v > 0:
-        k = min(1, v / 0.18); s = 2.3 - 1.3 * eout(k); C = numcard(str(n), 520, GOLD)
+        k = min(1, v / 0.18); s = 2.3 - 1.3 * eout(k); C = numcard(str(n), 520, CH_COL.get(n, GOLD))
         if k < 1: C = fade(C, k)
         paste_at(im, C, s, W / 2, 440, "label:num")
         if 0.15 < v < 0.6:
             d = ImageDraw.Draw(im, "RGBA"); r = 200 + 900 * eout((v - 0.15) / 0.45); d.ellipse([W / 2 - r, 440 - r * 0.5, W / 2 + r, 440 + r * 0.5], outline=(255, 236, 190, int(200 * (1 - (v - 0.15) / 0.45))), width=10)
-        if v > 0.25: tifo(im, sub, W / 2, 790, size=64, bg=WHITE, edge=GARNET, s=pop(v - 0.25), name="cdsub")
+        if v > 0.25: tifo(im, sub, W / 2, 790, size=64, bg=WHITE, edge=CH_COL.get(n, GARNET), s=pop(v - 0.25), name="cdsub")
     d = ImageDraw.Draw(im)
     for j, m in enumerate((3, 2, 1)):
         x = 1700; y_ = 330 + j * 90; on = m == n and v > 0; done = m > n
@@ -423,7 +463,23 @@ def s_r1how(u, c):
     if u > c.w("touchline") - 0.2: label(im, "OFF THE TOUCHLINE", 560, 200, size=40, name="how2")
     if u > c.w("gap") - 0.15: label(im, "INTO THE GAP", 1040, 200, size=40, bg=YEL, fg=INK, name="gap")
     tag3(im, cam, R, "Raphinha", name="traph"); tag3(im, cam, Y, "Yamal", name="tyamal"); tag3(im, cam, Dd, "Full-back", name="tfb")
-    illus16(im); return im
+    illus16(im)
+    tb = min(c.w("touchline") + 0.45, c.w("starts") - 0.1) if True else 0
+    if u < tb + 0.5:                                   # the tactics board first, then it dives into the 3D scene
+        bd = night_bg((10, 14, 24), (20, 50, 30), 17); P = board(bd, (330, 250, 1590, 880))
+        k = sstep(0.15, tb - 0.1, u); a = P(72, 7); b_ = P(90, 34); p = (a[0] + (b_[0] - a[0]) * k, a[1] + (b_[1] - a[1]) * k)
+        dd = ImageDraw.Draw(bd, "RGBA"); dd.ellipse([a[0] - 70, a[1] - 46, a[0] + 70, a[1] + 46], fill=(255, 255, 255, 40))
+        if k > 0: drawn_line(ImageDraw.Draw(bd), [a, p], 1, col=YEL, w=9)
+        dot(bd, p, GARNET, 24, label_="Raphinha", name="dboard")
+        label(bd, "LEFT WING", a[0] - 200, a[1] + 8, size=28, bg=WHITE, fg=INK, name="lw")
+        if k > 0.95: label(bd, "STRIKER SPOT", b_[0] - 40, b_[1] + 64, size=28, bg=GREEN, fg=WHITE, name="ss")
+        tifo(bd, "UNDER FLICK", W / 2, 192, size=44, name="underflick")
+        q = sstep(tb, tb + 0.5, u)
+        if q > 0:
+            z = 1 + 1.4 * q; bd = bd.resize((int(W * z), int(H * z)), Image.BILINEAR); ox = int((bd.width - W) * (p[0] / W)); oy = int((bd.height - H) * (p[1] / H))
+            bd = bd.crop((ox, oy, ox + W, oy + H)); bd = fade(bd, 1 - q)
+        im.alpha_composite(bd)
+    return im
 def s_r1why(u, c):
     v0 = c.ls("L16") - c.ls("L15") if False else 0
     td = -5; v = 6.0 + u; cam = cam16([-9.0 - 0.3 * u, 8.5, 13.0], [-15.0, 0.0, 0.8], foc=1350, cy=540)
@@ -506,7 +562,12 @@ def s_press(u, c):
         label(im, "THE PRESS", (pr[0] + pd[0]) / 2, min(pd[1] + 70, 860), size=44, bg=YEL, fg=INK, name="press")
     if u > tp: stamp(im, "PANIC", u - tp, 600, 290, size=72, bg=RED, rot=-5, name="panic", out=tg - tp - 0.2)
     if u > tg: stamp(im, "HE'S GONE", u - tg, 1350, 290, size=72, bg=GREEN, rot=4, name="gone")
-    tag3(im, cam, R, "Raphinha", name="traph"); illus16(im); return im
+    tag3(im, cam, R, "Raphinha", name="traph"); illus16(im)
+    for nm, t_, cx, h_ in (("press_lead", tb - 0.05, 1640, 600), ("press_run", tg + 0.05, 260, 640)):     # the real thing, in a Barça shirt
+        if u > t_:
+            v = u - t_; sl = eout(min(1, v / 0.3)); off = (1 - sl) * (420 if cx > W / 2 else -420)
+            put_cut(im, nm, h_, cx + off, 1080 - h_ + 10, v, drift=(0, -6), fadebot=0.2, head=False)
+    return im
 def s_threegoals(u, c):
     cam = cam16([-13.5, 2.0, 0.0], [0.0, 1.0, 0.0], foc=1250, cy=640)
     times = [c.w("scores") - 0.32, c.w("then", 0) - 0.32, c.w("then", 1) - 0.32]
@@ -530,6 +591,8 @@ def s_threegoals(u, c):
     illus16(im); return im
 def s_hattrick(u, c):
     im = KT.photo("bay_yahoo", u, c.D, focus=(0.5, 0.25), z=(1.0, 1.08), pan=(0.0, -0.02))
+    if u > 0.25:
+        v = u - 0.25; sl = eout(min(1, v / 0.3)); put_cut(im, "bay_fcb", 720, 330 - (1 - sl) * 500, 360, v, drift=(4, 0), fadebot=0.15, head=False)
     stamp(im, "HAT-TRICK", u + 0.05, 1480, 300, size=90, bg=RED, rot=-5, name="ht")
     if u > c.w("four") - 0.1: stamp(im, "4-1", u - c.w("four") + 0.1, 1480, 470, size=110, bg=GARNET, rot=4, name="41")
     KT.photo_tag(im, "BARCELONA v BAYERN · OCT 2024", col=GARNET)
@@ -782,19 +845,41 @@ def s_hot(u, c):
             reg("label:xg", (X0 - 10, Yb - 480, X0 + 520, Yb + 60))
             if k > 0.9: label(im, "MORE THAN HIS CHANCES SAY", 1400, 230, size=34, bg=WHITE, fg=INK, name="xgsay")
     return im
+RACE = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "race_laliga.json")))
+_BADGE = {}
+def badge(code, h=56):
+    fn = {"BAR": "fcbarcelona.png", "RMA": "realmadrid.png"}.get(code)
+    if not fn: return None
+    if (code, h) not in _BADGE: _BADGE[(code, h)] = KT.sized(Image.open(KT.PH + fn).convert("RGBA"), h)
+    return _BADGE[(code, h)]
+def league_race(im, u, t_end):
+    """La Liga top scorers, 2026/27: rows re-order gameweek by gameweek (dates), Mbappé chasing Raphinha. Counted from ESPN."""
+    snaps = RACE["snapshots"]; ns = len(snaps); who = list(snaps[0]["goals"]); clubs = RACE["clubs"]
+    t0 = 0.15; step = max(0.25, (t_end - t0) / ns); f = min(ns - 1.0, max(0.0, (u - t0) / step)); i0 = int(f); fr = sstep(0.0, 0.6, f - i0) if i0 + 1 < ns else 0
+    def ranks(i): g = snaps[i]["goals"]; o = sorted(who, key=lambda w: (-g[w], w != "Kylian Mbappé", w != "Raphinha")); return {w: o.index(w) for w in who}, g
+    r0, g0 = ranks(i0); r1, g1 = ranks(min(ns - 1, i0 + 1))
+    X0, X1, Y0, RH = 140, 1240, 270, 118; d = ImageDraw.Draw(im)
+    tifo(im, "LA LIGA TOP SCORERS · 2026/27", (X0 + X1) / 2, 180, size=40, name="lg")
+    dt = snaps[i0 + (1 if fr > 0.5 and i0 + 1 < ns else 0)]["date"]; label(im, dt, X1 - 70, 180, size=30, bg=YEL, fg=INK, name="racedate")
+    top = max(max(g1.values()), 1)
+    for w in sorted(who, key=lambda w: -(r0[w] * (1 - fr) + r1[w] * fr)):
+        rk = r0[w] * (1 - fr) + r1[w] * fr; y = Y0 + rk * RH; gv = g0[w] + (g1[w] - g0[w]) * fr
+        me = w == "Raphinha"; mb = w == "Kylian Mbappé"; col = GARNET if me else (236, 238, 244) if mb else (60, 66, 80)
+        d.rounded_rectangle([X0, y, X1, y + RH - 14], radius=18, fill=(14, 20, 32), outline=GREEN if me else (200, 200, 210) if mb else (50, 56, 70), width=4)
+        bw = 470 * gv / top; d.rounded_rectangle([X0 + 520, y + 24, X0 + 520 + max(12, bw), y + RH - 38], radius=12, fill=col)
+        bg_ = badge(clubs[w], 64)
+        if bg_: comp(im, bg_, X0 + 18, int(y + (RH - 14 - bg_.height) / 2))
+        d = ImageDraw.Draw(im); d.text((X0 + 100, y + 22), w.split()[-1].upper() if w != "Raphinha" else "RAPHINHA", font=PX(46), fill=WHITE)
+        d.text((X0 + 520 + max(12, bw) + 18, y + 14), str(int(round(gv))), font=PX(58), fill=WHITE, stroke_width=4, stroke_fill=DARK)
+    reg("label:race", (X0, Y0, X1, Y0 + 5 * RH))
+    d.text((X0, Y0 + 5 * RH + 4), "Goals counted from ESPN match data", font=PX(20), fill=(170, 178, 190))
 def s_race(u, c):
     im = night_bg((8, 12, 22), (16, 30, 60), 52); d = ImageDraw.Draw(im)
     tm = c.w("kylian") - 0.1; tcl = c.w("champions") - 0.1
-    if u < tm:
-        S_ = KT.mystery(620); im.alpha_composite(S_, (int(1300 - S_.width / 2), 200))
+    put_cut(im, "mbappe", 640, 1580, 440 - 40 * eout(min(1, u / 0.5)), u, drift=(-4, 0), fadebot=0.25)
+    if u < tcl: league_race(im, u, tcl - 0.15)
     else:
-        put_cut(im, "mbappe", 600, 1560, 230, u - tm, drift=(-4, 0), fadebot=0.25)
-        if u - tm < 0.25: im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(220 * (1 - (u - tm) / 0.25)))))
-    put_cut(im, "raph", 560, 360, 260, u, drift=(4, 0), fadebot=0.25)
-    tifo(im, "LEAGUE", 820, 190, size=40, name="lg") if u < tcl else None
-    if u < tcl:
-        if u > tm + 0.2: stamp(im, "RAPHINHA AHEAD", u - tm - 0.2, 820, 330, size=50, bg=GREEN, rot=-3, name="ahead")
-    else:
+        put_cut(im, "raph", 560, 360, 260, u, drift=(4, 0), fadebot=0.25)
         v = u - tcl; tifo(im, "CHAMPIONS LEAGUE", 900, 215, size=44, bg=BLAUGRANA, fg=WHITE, edge=GOLD, s=pop(v), name="cl")
         panel(im, (560, 280, 1240, 600)); d = ImageDraw.Draw(im)
         for i, (nm, n, col) in enumerate((("MBAPPÉ", 6, WHITE), ("RAPHINHA", 4, GARNET))):
