@@ -1518,5 +1518,23 @@
     "links": [],
     "log": "2026-12-07 built in the explainer style: Axell voice, 43 s A and B, detective music, plain dark cover. Check on Tue morning: La Liga count (21 v 19), team news.",
     "notes": "A = question hook, B = 'explained in 43 seconds' clock hook. Finals and cover in .recordings/v32 + scratchpad (press photo, not in git)."
+  },
+  {
+    "id": "v36-last-to-stay-ucl-golden-boot",
+    "title": "v36 \u00b7 Last to stay wins the UCL Golden Boot",
+    "stage": "check",
+    "owner": "Claude",
+    "updated": "2026-12-08T16:10:00Z",
+    "postOn": null,
+    "line": "v35's spinning ring with 30 of this season's Champions League scorers' faces; the last to stay wins the Golden Boot. Big six cast to last longest.",
+    "script": "docs/marketing/videos/v36-last-to-stay-ucl-golden-boot/script.md",
+    "cover": null,
+    "video": null,
+    "seconds": 36.7,
+    "links": [],
+    "log": [
+      "2026-12-08 Started from v35 with players (Harry: 'another version of the ucl one but with players and to win the ucl golden boot')",
+      "2026-12-08 Rendered: seed 3 (first in 30-38 s), cast big six, winner Mbapp\u00e9, 36.7 s. mp4 and cover in .recordings/v36 only (portraits + licensed cheer)"
+    ]
   }
 ]
