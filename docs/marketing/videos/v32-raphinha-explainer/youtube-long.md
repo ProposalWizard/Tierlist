@@ -28,7 +28,7 @@ grey and struck through, "1st" white with a green glow. Small label above: GOALS
 
 ## 3. The script (about 640 words)
 
-Chapter bar: **THE DOUBT · THE WINGER · №3 POSITION · №2 THE PRESS · №1 THE NINE · THE HABIT**
+Chapter bar: **THE DOUBT · LEEDS · THE WINGER · №3 POSITION · №2 THE PRESS · №1 THE NINE · THE HABIT**
 
 ### Cold open · THE DOUBT (0:00-0:28)
 > In August, Hansi Flick asked Raphinha one question. Can you play as a number nine?
@@ -41,8 +41,18 @@ On screen: Flick and Raphinha cut-outs face to face, a speech card "№9?"; a pi
 to the centre; the Golden Boot table rises with his name on top; "10 GOALS" stamp in grey, then a SOLD? stamp hovering
 over his photo; a padlock "THE HABIT" card that stays locked until the end.
 
-### THE WINGER (0:28-0:58)
-> Twenty twenty-two. Barcelona sign him from Leeds for around fifty-eight million euros.
+### LEEDS (0:28-1:00)
+> But it didn't come from nothing. Go back to Leeds, under Marcelo Bielsa. If you didn't run, you didn't play. And Raphinha ran.
+> ⟳ May twenty twenty-two. Last day of the season. Leeds have to win at Brentford to stay up. Raphinha takes the penalty. Scores. Leeds win.
+> And at the final whistle, he goes the whole length of the pitch... on his knees.
+> That's the player Barcelona bought. Remember him. He matters later.
+
+On screen: real photos (YouTube only, credited): Raphinha in a Leeds shirt under Bielsa; the Brentford penalty; the
+knee-walk, drawn as a route line the whole length of a pitch with a counter of metres; a "REMEMBER THIS" pin that comes
+back in №2. [S: ITV 23 May 2022 (knee-walk), ESPN (work rate in Bielsa's press)]
+
+### THE WINGER (1:00-1:28)
+> Two months later, Barcelona sign him for around fifty-eight million euros.
 > First season: ten goals. Second season: ten again.
 > For a winger, that's fine. For that money, at Barcelona, it isn't.
 > ⟳ Then a new manager arrived. And in his first season, Raphinha didn't score ten. He scored thirty-four.
@@ -61,7 +71,7 @@ On screen: 3D, top-down then side-on: Raphinha drifts in, the full-back freezes 
 up red, ball into the net (ILLUSTRATION). [OURS: the full-back's choice]
 
 ### №2 · THE PRESS (1:40-2:32)
-> Number two. He starts the attack himself.
+> Number two. He starts the attack himself. Remember Leeds? That's where this comes from.
 > October twenty twenty-four. Bayern at home. Raphinha leads the press from the left. Bayern panic, the ball breaks, and he's gone.
 > He scores. Then again. Then again. A hat-trick against Bayern. Four-one.
 > Afterwards he said: if before I was working at a hundred percent, now it's two hundred.
@@ -114,5 +124,6 @@ matches frame 0 (Flick and Raphinha face to face).
 - Champions League: Mbappé 6, Raphinha 4 after matchday 5: soccernews.com, UEFA. [CHECK] after tonight.
 - Saudi offers and reports of a sale: Goal, Sports Mole, Yahoo (several windows; dates unclear, so the script says "reports").
 - Fee from Leeds, about €58m: [CHECK].
+- Brentford 1-2 Leeds, 22 May 2022, his penalty, the knee-walk: ITV (23 May 2022), Wikipedia. Bielsa's demands: ESPN.
 - Ballon d'Or 2025: Dembélé won, Raphinha 5th [CHECK].
 - Over three shots a game, above expected goals: FootyStats, StatsAPI (summaries only).
