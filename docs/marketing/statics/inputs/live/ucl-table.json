@@ -508,7 +508,7 @@
   }
  ],
  "source": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings",
- "fetched": "2026-12-08 21:48 UTC",
+ "fetched": "2026-12-08 21:51 UTC",
  "live": [
   {
    "home": "Viking FK",
@@ -528,49 +528,49 @@
    "home": "AEK Athens",
    "away": "Galatasaray",
    "score": "2-3",
-   "clock": "86'",
+   "clock": "89'",
    "state": "in"
   },
   {
    "home": "AS Roma",
    "away": "Sporting",
    "score": "0-0",
-   "clock": "88'",
+   "clock": "90'+1'",
    "state": "in"
   },
   {
    "home": "Aston Villa",
    "away": "PSG",
    "score": "1-1",
-   "clock": "90'+2'",
+   "clock": "90'+4'",
    "state": "in"
   },
   {
    "home": "Barcelona",
    "away": "Man City",
    "score": "2-1",
-   "clock": "90'+1'",
+   "clock": "90'+4'",
    "state": "in"
   },
   {
    "home": "Bayern",
    "away": "Slavia Praha",
    "score": "3-5",
-   "clock": "90'+1'",
+   "clock": "90'+2'",
    "state": "in"
   },
   {
    "home": "Man United",
    "away": "RB Leipzig",
    "score": "1-1",
-   "clock": "90'+1'",
+   "clock": "90'+3'",
    "state": "in"
   },
   {
    "home": "Napoli",
    "away": "Club Brugge",
    "score": "2-1",
-   "clock": "90'",
+   "clock": "90'+3'",
    "state": "in"
   }
  ]
