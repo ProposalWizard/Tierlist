@@ -5,6 +5,7 @@ import sys; sys.path.insert(0, "/home/user/Tierlist/docs/marketing/videos/v32-ra
 import importlib; v9 = importlib.import_module("thumb_v9")  # reruns v9 on import (cheap), gives ground/words/grey
 T = v9.T; W, H = v9.W, v9.H; PH, O = v9.PH, v9.O
 from PIL import Image, ImageDraw
+BDO = True
 OL = 6  # outline width (Harry 8 Dec: "make the outlines smaller"; was 10)
 EYES = ((407, 186), (497, 180))  # in mb_full.png pixels, read off a grid (scratchpad mbgrid.jpg)
 def mbappe(h):
@@ -24,7 +25,13 @@ def card(title, box):
     # Harry 8 Dec: "circle Raphinha's heart" -> red ring on the crest (left chest), the Cunha circled-foot trick
     # ring removed (Harry 8 Dec: "remove the circle")
     pass  # T.ring(im, rx + OL + int(333 * sr), ry + OL + int(400 * sr), rx=88, ry=74)
-    v9.words(im, title, box, x=50, y=110, maxw=470, size=120); return im
+    if BDO:  # Harry 8 Dec: "can we add a balon dor" - the trophy under the words, with a soft gold glow
+        from PIL import ImageFilter
+        Bt, _ = T.cut(PH + "ballondor.png", 300, OL); bx, by = 120, H - Bt.height - 10
+        g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([bx - 70, by - 50, bx + Bt.width + 70, by + Bt.height * 0.7], fill=150)
+        im.alpha_composite(Image.composite(Image.new("RGBA", (W, H), (230, 180, 60, 255)), Image.new("RGBA", (W, H), (0, 0, 0, 0)), g.filter(ImageFilter.GaussianBlur(60))))
+        T.shadowed(im, Bt, bx, by)
+    v9.words(im, title, box, x=50, y=90 if BDO else 110, maxw=470, size=120); return im
 out = []
 for n, t, b in (("H1", ["THE RAPHINHA", "HABIT"], "EXPLAINED"), ("H2", ["THE BIELSA", "HABIT"], "EXPLAINED"), ("H3", ["THE 200%", "RULE"], "EXPLAINED")):
     p = O + f"thumb_v10_{n}.jpg"; T.save(card(t, b), p); out.append(p)
