@@ -415,3 +415,155 @@ def transition(kind, A, B, p, T=0.0):
             d.polygon([p1, p2, far2, far1], fill=(14, 16, 22), outline=(60, 64, 72))
         return out
     raise ValueError(kind)
+
+# ================================================================== v3: THE TIFO PRINT LOOK (Harry's Frame.io notes, 8 Dec 2026)
+# Every background is a flat chapter colour with paper grain and an engraved stadium; every cut-out is greyscale with a
+# flat shadow; every pop-up is a chunky flat block (no rounded stickers, no tilt). Overrides the older pieces above.
+from PIL import ImageOps, ImageChops
+ANTON = REPO + "/.recordings/fonts/Anton-Regular.ttf"; _AF = {}
+def AN(s):
+    s = max(8, int(s))
+    if s not in _AF: _AF[s] = ImageFont.truetype(ANTON, s)
+    return _AF[s]
+CREAM = (250, 246, 236); NAVY = (18, 32, 74)
+NOW = [0.0]; CHAP = [lambda T: 0]
+PALC = [(150, 28, 62), (238, 228, 206), (18, 32, 74), (36, 84, 170), (214, 72, 52), (200, 146, 36), (238, 228, 206), (22, 120, 72)]
+def chap_col(T=None): return PALC[min(len(PALC) - 1, CHAP[0](NOW[0] if T is None else T))]
+def is_light(col): return sum(col) > 520
+def shade(c, k): return tuple(max(0, min(255, int(v * k))) for v in c)
+_ENG = {}
+def engraving():
+    if "e" not in _ENG:
+        p = ImageOps.fit(Image.open(PH + "web/bay_cbs.jpg").convert("L"), (W, H)); e = p.filter(ImageFilter.GaussianBlur(1.2)).filter(ImageFilter.FIND_EDGES)
+        _ENG["e"] = e.point(lambda v: 150 if v > 34 else 0).filter(ImageFilter.GaussianBlur(0.6))
+    return _ENG["e"]
+_GR = {}
+def tifo_ground(col=None, lines=True):
+    col = col or chap_col(); key = (col, lines)
+    if key not in _GR:
+        im = Image.new("RGB", (W, H), col); glow = Image.new("L", (W, H), 0); ImageDraw.Draw(glow).ellipse([W * .1, -H * .3, W * .9, H * 1.1], fill=255)
+        im = Image.composite(Image.new("RGB", (W, H), shade(col, 1.15)), im, glow.filter(ImageFilter.GaussianBlur(260)))
+        if lines: im.paste(Image.new("RGB", (W, H), shade(col, 0.86 if is_light(col) else 0.72)), (0, 0), engraving())
+        rng = np.random.default_rng(7); n = Image.fromarray(np.clip(128 + rng.normal(0, 40, (H // 2, W // 2)), 0, 255).astype(np.uint8)).resize((W, H))
+        im = ImageChops.overlay(im, Image.merge("RGB", (n, n, n)).point(lambda v: 128 + (v - 128) // 3))
+        _GR[key] = im.convert("RGBA")
+    return _GR[key].copy()
+def night_bg(hue=(9, 14, 26), glow=(40, 30, 70), seed=1): return tifo_ground()
+def paper_bg(seed=3): return tifo_ground()
+def mono_cut(L):
+    """The print treatment: greyscale, punchy, grainy (alpha kept)."""
+    g = ImageOps.autocontrast(L.convert("L"), cutoff=1); g = ImageOps.colorize(g, (16, 16, 18), (246, 242, 232), mid=(120, 118, 112))
+    n = Image.effect_noise(L.size, 28).convert("L"); g = ImageChops.overlay(g, Image.merge("RGB", (n, n, n)).point(lambda v: 128 + (v - 128) // 2))
+    return Image.merge("RGBA", (*g.split(), L.split()[3]))
+COLOUR_CUTS = set()                                   # names that stay in colour (none by default: the print look is greyscale)
+def cut(name, h, line=False, fadebot=0.0):
+    key = (name, int(h), line, fadebot, "v3")
+    if key not in _CUTS:
+        L = sized(_load_cut(name), int(h))
+        if name not in COLOUR_CUTS: L = mono_cut(L)
+        if fadebot > 0:
+            a = np.array(L.getchannel("A")).astype(np.float32); n = int(L.height * fadebot)
+            a[-n:] *= np.linspace(1, 0, n)[:, None] ** 1.4; L.putalpha(Image.fromarray(a.astype(np.uint8)))
+        _CUTS[key] = outline2(pad(L, 12)) if line else pad(L, 12)
+    return _CUTS[key]
+def flat_shadow(im, C, x, y, off=(20, 16), col=None):
+    col = col or shade(chap_col(), 0.55); S = Image.new("RGBA", C.size, col + (255,)); S.putalpha(C.getchannel("A"))
+    x, y = int(x + off[0]), int(y + off[1]); cx0, cy0 = max(0, -x), max(0, -y)
+    if cx0 < S.width and cy0 < S.height: im.alpha_composite(S.crop((cx0, cy0, S.width, S.height)), (x + cx0, y + cy0))
+def block(t, font, bg, fg, padx=28, pady=14, edge=None, shadow=True):
+    m = ImageDraw.Draw(Image.new("L", (1, 1))); bb = m.textbbox((0, 0), t, font=font); tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    ex = 22 if edge else 0; bw, bh = tw + 2 * padx + ex, th + 2 * pady; o = 12 if shadow else 0
+    L = Image.new("RGBA", (bw + o, bh + o), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    if shadow: d.rectangle([o, o, bw + o - 1, bh + o - 1], fill=(14, 17, 22, 255))
+    d.rectangle([0, 0, bw - 1, bh - 1], fill=bg)
+    if edge: d.rectangle([0, 0, ex - 1, bh - 1], fill=edge)
+    d.text((ex + padx - bb[0], pady - bb[1]), t, font=font, fill=fg); return L
+def _bg(bg): return CREAM if bg == WHITE else bg
+def stamp(im, t, u, cx, cy, size=64, bg=RED, fg=WHITE, rot=0, name=None, out=None):
+    """v3: a chunky flat block in Anton that drops into place (no tilt, no white rim)."""
+    if u <= 0: return
+    k = eout(min(1, u / 0.16)); s = 1.25 - 0.25 * k; al = min(1.0, u / 0.06)
+    if out is not None and u > out: q = min(1.0, (u - out) / 0.18); al *= 1 - q
+    if al <= 0.01: return
+    L = block(t.upper(), AN(size * 1.15), _bg(bg), fg if _bg(bg) != CREAM else INK, padx=26, pady=12)
+    paste_at(im, fade(L, al) if al < 1 else L, s, cx, cy + 14 * (1 - k), "label:" + (name or t))
+K.stamp = stamp
+def tifo(im, t, cx, cy, size=56, bg=WHITE, fg=INK, edge=GREEN, name=None, rot=0.0, s=1.0):
+    """v3: the house label block: flat colour, a chapter edge, a hard ink shadow."""
+    if s <= 0.01: return
+    b = _bg(bg); L = block(t, PX(size), b, fg if not (b == CREAM and fg == WHITE) else INK, edge=edge)
+    paste_at(im, L, min(s, 1.15), cx, cy, "label:" + (name or t))
+def big_text(im, t, cx, cy, size, fg=WHITE, sw=8, name=None, font=None, alpha=1.0):
+    """v3: big Anton words with a flat offset shadow (no outline)."""
+    f = font or AN(size * 1.2); m = ImageDraw.Draw(Image.new("L", (1, 1))); bb = m.textbbox((0, 0), t, font=f); w, h = bb[2] - bb[0], bb[3] - bb[1]
+    o = max(4, int(size / 16)); L = Image.new("RGBA", (w + o + 4, h + o + 4), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    d.text((o - bb[0], o - bb[1]), t, font=f, fill=(14, 17, 22, 255)); d.text((-bb[0], -bb[1]), t, font=f, fill=fg)
+    if alpha < 1: L = fade(L, alpha)
+    x, y = cx - w / 2, cy - h / 2; im.alpha_composite(L, (int(x), int(y))) if x >= 0 and y >= 0 else paste_at(im, L, 1.0, cx, cy)
+    reg("label:" + (name or t), (x, y, x + w, y + h)); return (x, y, x + w, y + h)
+_core_label = label
+def label(im, t, cx, cy, size=40, fg=WHITE, bg=None, name=None, sw=5, alpha=1.0):
+    if bg is None: return _core_label(im, t, cx, cy, size, fg, bg, name, sw, alpha)
+    b = _bg(bg); L = block(t, PX(size), b, fg if not (b == CREAM and fg == WHITE) else INK, padx=20, pady=10)
+    x, y = cx - L.width / 2, cy - L.height / 2; comp_ = Image.new("RGBA", im.size, (0, 0, 0, 0)); im.alpha_composite(L, (int(max(0, x)), int(max(0, y))))
+    box = (x, y, x + L.width, y + L.height); reg("label:" + (name or t), box); return box
+K.label = label
+def photo_tag(im, t, x=SAFE[0], y=136, col=GARNET):
+    L = block(t, PX(34), (14, 17, 22), WHITE, edge=col, padx=22, pady=10); im.alpha_composite(L, (int(x), int(y))); reg("label:phototag", (x, y, x + L.width, y + L.height))
+def panel(im, box, fill=(12, 18, 30, 235), r=22, outline_=None):
+    d = ImageDraw.Draw(im, "RGBA"); x0, y0, x1, y1 = box; d.rectangle([x0 + 14, y0 + 14, x1 + 14, y1 + 14], fill=YEL + (255,)); d.rectangle(box, fill=(18, 22, 32, 255), outline=(14, 17, 22, 255), width=4)
+    d.rectangle([x0, y0, x1, y0 + 12], fill=chap_col() + (255,) if not is_light(chap_col()) else GARNET + (255,))
+
+# ---------------------------------------------------------------- the lock, built and lit (not a flat icon)
+def _metal(w, h, dark, mid, light, axis=0):
+    """A cylinder-shaded metal fill w x h: dark edges, a bright band, a hot specular line."""
+    t = np.linspace(-1, 1, w if axis == 0 else h); z = np.sqrt(np.clip(1 - t * t, 0, 1))
+    lig = np.clip(0.18 + 0.82 * (z * 0.75 - t * 0.35), 0, 1); spec = np.exp(-((t + 0.35) / 0.08) ** 2) * 0.9
+    c = (np.array(dark)[None] * (1 - lig)[:, None] + np.array(light)[None] * lig[:, None]) * 0.88 + np.array(mid)[None] * 0.12
+    c = np.clip(c + spec[:, None] * 255 * 0.5, 0, 255)
+    a = np.broadcast_to(c[None, :, :], (h, w, 3)) if axis == 0 else np.broadcast_to(c[:, None, :], (h, w, 3))
+    return Image.fromarray(a.astype(np.uint8)).convert("RGBA")
+def padlock(open_=0.0, scale=1.0, label_="THE HABIT", glow=0.0):
+    """v3: a lit, metal padlock with depth: a chrome shackle tube, a brass body with bevels and a lit face, a cut keyhole,
+    a soft floor shadow. open_ 0..1 lifts and turns the shackle."""
+    key = ("lock3", round(open_, 3), round(scale, 3), label_, round(glow, 2))
+    if key in _CUTS: return _CUTS[key]
+    Wd, Hd = 560, 640; L = Image.new("RGBA", (Wd, Hd), (0, 0, 0, 0))
+    if glow > 0:
+        g = Image.new("RGBA", (Wd, Hd), (0, 0, 0, 0)); ImageDraw.Draw(g).ellipse([30, 80, Wd - 30, Hd - 60], fill=(255, 200, 90, int(140 * glow))); L.alpha_composite(g.filter(ImageFilter.GaussianBlur(50)))
+    sh = Image.new("RGBA", (Wd, Hd), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse([100, 560, 470, 610], fill=(0, 0, 0, 150)); L.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    bx0, by0, bx1, by1 = 92, 260, 468, 560; cx = (bx0 + bx1) / 2; lift = 80 * eout(open_)
+    # shackle: a tube = many concentric arcs from dark to light to dark
+    S = Image.new("RGBA", (Wd, Hd), (0, 0, 0, 0)); ds = ImageDraw.Draw(S); R0, tw = 122, 50
+    for i in range(tw):
+        t = i / (tw - 1) * 2 - 1; z = math.sqrt(max(0, 1 - t * t)); lig = 0.15 + 0.85 * max(0, z * 0.8 - t * 0.3); sp = math.exp(-((t + 0.3) / 0.1) ** 2)
+        col = tuple(int(min(255, 70 + 160 * lig + 120 * sp)) for _ in range(3)); col = (col[0], col[1], min(255, col[2] + 10)); r = R0 - tw / 2 + i
+        ds.arc([cx - r, 210 - r - lift, cx + r, 210 + r - lift], 180, 360, fill=col, width=2)
+        for sx in (-1, 1):
+            x = cx + sx * r; y1 = 300 - (lift * 0.15 if sx > 0 else lift); ds.line([(x, 210 - lift), (x, y1)], fill=col, width=2)
+    if open_ > 0: S = S.rotate(-26 * eout(open_), center=(cx - R0, 290), resample=Image.BICUBIC)
+    L.alpha_composite(S)
+    # body: brass, lit from top-left, with a bevel and a raised face
+    m = Image.new("L", (Wd, Hd), 0); ImageDraw.Draw(m).rounded_rectangle([bx0, by0, bx1, by1], radius=44, fill=255)
+    body = _metal(Wd, Hd, (92, 52, 8), (200, 150, 50), (255, 222, 120), axis=0)
+    vert = np.linspace(1.12, 0.78, Hd)[:, None, None]; b = np.asarray(body.convert("RGB"), np.float32) * vert
+    body = Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)).convert("RGBA"); L.paste(body, (0, 0), m)
+    d = ImageDraw.Draw(L, "RGBA")
+    d.rounded_rectangle([bx0, by0, bx1, by1], radius=44, outline=(60, 34, 4, 255), width=5)
+    d.rounded_rectangle([bx0 + 8, by0 + 8, bx1 - 8, by1 - 8], radius=38, outline=(255, 236, 170, 150), width=3)
+    face = [bx0 + 34, by0 + 34, bx1 - 34, by1 - 34]; d.rounded_rectangle([face[0] + 4, face[1] + 6, face[2] + 4, face[3] + 6], radius=26, fill=(70, 40, 6, 120))
+    fm = Image.new("L", (Wd, Hd), 0); ImageDraw.Draw(fm).rounded_rectangle(face, radius=26, fill=255)
+    fc = _metal(Wd, Hd, (150, 100, 24), (230, 180, 70), (255, 232, 150), axis=1); L.paste(fc, (0, 0), fm)
+    d = ImageDraw.Draw(L, "RGBA"); d.line([(face[0] + 30, face[1] + 14), (face[2] - 30, face[1] + 14)], fill=(255, 250, 220, 200), width=5)
+    # keyhole: cut in, dark with a lit lower lip
+    ky = 380; d.ellipse([cx - 30, ky - 30, cx + 30, ky + 30], fill=(20, 12, 2, 255)); d.polygon([(cx - 16, ky + 14), (cx + 16, ky + 14), (cx + 24, ky + 86), (cx - 24, ky + 86)], fill=(20, 12, 2, 255))
+    d.arc([cx - 32, ky - 32, cx + 32, ky + 32], 20, 160, fill=(255, 226, 140, 220), width=3)
+    # rivets
+    for rx_ in (bx0 + 22, bx1 - 22):
+        for ry_ in (by0 + 22, by1 - 22): d.ellipse([rx_ - 7, ry_ - 7, rx_ + 7, ry_ + 7], fill=(120, 76, 14, 255)); d.ellipse([rx_ - 4, ry_ - 5, rx_ + 1, ry_], fill=(255, 236, 170, 255))
+    # the engraved plate
+    f = PX(40); tw_ = d.textlength(label_, font=f); d.rectangle([cx - tw_ / 2 - 22, 482, cx + tw_ / 2 + 22, 536], fill=(26, 18, 6, 255))
+    d.text((cx - tw_ / 2, 484), label_, font=f, fill=(255, 214, 110))
+    out = L if scale == 1 else L.resize((int(Wd * scale), int(Hd * scale)), Image.LANCZOS)
+    if len(_CUTS) < 4000: _CUTS[key] = out
+    return out

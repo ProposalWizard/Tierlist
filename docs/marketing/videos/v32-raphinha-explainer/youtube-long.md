@@ -42,10 +42,10 @@ to the centre; the Golden Boot table rises with his name on top; "10 GOALS" stam
 over his photo; a padlock "THE HABIT" card that stays locked until the end.
 
 ### LEEDS (0:28-1:00)
-> But it didn't come from nothing. Go back to Leeds, under Marcelo Bielsa. If you didn't run, you didn't play. And Raphinha ran.
+> But it didn't come from nothing. Go back to Leeds, under Marcelo Bielsa. If you didn't run, you didn't play. And Raphinha fit right in.
 > ⟳ May twenty twenty-two. Last day of the season. Leeds have to win at Brentford to stay up. Raphinha takes the penalty. Scores. Leeds win.
 > And at the final whistle, he goes the whole length of the pitch... on his knees.
-> That's the player Barcelona bought. Remember him. He matters later.
+> That's the player Barcelona bought. Keep that run in mind. It's the answer.
 
 On screen: real photos (YouTube only, credited): Raphinha in a Leeds shirt under Bielsa; the Brentford penalty; the
 knee-walk, drawn as a route line the whole length of a pitch with a counter of metres; a "REMEMBER THIS" pin that comes
@@ -55,7 +55,7 @@ back in №2. [S: ITV 23 May 2022 (knee-walk), ESPN (work rate in Bielsa's press
 > Two months later, Barcelona sign him for around fifty-eight million euros.
 > First season: ten goals. Second season: ten again.
 > For a winger, that's fine. For that money, at Barcelona, it isn't.
-> ⟳ Then a new manager arrived. And in his first season, Raphinha didn't score ten. He scored thirty-four.
+> ⟳ Then Hansi Flick arrived. And in his first season, Raphinha didn't score ten. He scored thirty-four.
 
 On screen: Leeds to Barça transfer card (fee [CHECK]); the ball-drop nets 10, 10, then 34 pouring in; a chart line that
 goes flat, flat, then shoots off the top of the frame.

@@ -61,14 +61,14 @@ def clip_poly(cam, P, near=0.3):
             t = (near - da) / (db - da); out.append(a + (b - a) * t)
     return [cam.p(q)[:2] for q in out]
 
-def pitch(im, cam, gx=0.0, sky=((10, 16, 30), (34, 48, 74)), lines=True):
+def pitch(im, cam, gx=0.0, sky=((10, 16, 30), (34, 48, 74)), lines=True, stand=(22, 26, 36)):
     W, H = im.size; d = ImageDraw.Draw(im)
     a = np.array(sky[0]); b = np.array(sky[1])
     for y in range(H):
         t = y / H; d.line([(0, y), (W, y)], fill=tuple(int(v) for v in a + (b - a) * t))
     # the stand behind the goal: a dark block with a strip of lights
     st = clip_poly(cam, [[gx + 9, 0, -70], [gx + 9, 0, 70], [gx + 24, 14, 70], [gx + 24, 14, -70]])
-    if len(st) > 2: d.polygon(st, fill=(22, 26, 36))
+    if len(st) > 2: d.polygon(st, fill=stand)
     for i in range(-70, 74):
         x0, x1 = gx + i * 5, gx + (i + 1) * 5
         col = (44, 132, 62) if i % 2 else (50, 144, 68)

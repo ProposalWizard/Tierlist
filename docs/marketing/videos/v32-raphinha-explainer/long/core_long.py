@@ -202,12 +202,17 @@ def cam16(eye, look, foc=1350, cy=560, Wd=W, Hd=H):
     """fig3d.Cam with a focal length in pixels (a 16:9 frame wants a wider horizontal angle than the 9:16 short)."""
     fov = 2 * math.degrees(math.atan((Wd / 2) / foc)); return Cam(eye, look, fov=fov, W=Wd, H=Hd, cy=cy)
 _SKYC = {}
+SKY_FN = [None]
+SKY_COL = [None]
 def scene3d(cam, men, balls=(), gx=GX, size=None):
     Wd, Hd = size or (W, H)
     if (Wd, Hd) not in _SKYC:
         y = np.linspace(0, 1, Hd)[:, None, None]; a, b = np.array([10, 16, 30]), np.array([30, 44, 70])
         _SKYC[(Wd, Hd)] = Image.fromarray(np.broadcast_to(a + (b - a) * y, (Hd, Wd, 3)).astype("uint8"))
-    im = _SKYC[(Wd, Hd)].copy(); pitch(im, cam, gx=gx); goal(im, cam, gx=gx)
+    im = SKY_FN[0]() if SKY_FN[0] and (Wd, Hd) == (W, H) else _SKYC[(Wd, Hd)].copy()      # v3: the chapter colour behind the 3D
+    if SKY_COL[0] and (Wd, Hd) == (W, H): sk = SKY_COL[0](); pitch(im, cam, gx=gx, sky=sk[:2], stand=sk[2])
+    else: pitch(im, cam, gx=gx)
+    goal(im, cam, gx=gx)
     near = min(cam.p(m[0]["pelvis"])[2] for m in men) if men else 1e9
     far = [i for i, b in enumerate(balls) if cam.p(b[0])[2] > near]
     for i in far: draw_ball(im, cam, balls[i][0], balls[i][1])

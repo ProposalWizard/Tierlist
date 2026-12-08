@@ -48,10 +48,15 @@ CH_T = [t for _, t in CHAPTERS]
 def chapter_at(T): return max(i for i in range(len(CH_T)) if T >= CH_T[i] or i == 0)
 TITLE_AT = TM["title_at"]; TITLE_LEN = TM["title_len"]
 
+SHAKE_T = []
+KT.CHAP[0] = lambda T: chapter_at(T)
+K.SKY_FN[0] = lambda: KT.tifo_ground(lines=False).convert("RGB")
+K.SKY_COL[0] = lambda: (KT.shade(KT.chap_col(), 0.86), KT.chap_col(), KT.shade(KT.chap_col(), 0.62))
 import scenes32 as SC
 SC.bind(sys.modules[__name__])
 SCENES = SC.build_list()                            # [dict(start, fn, tr, name)], sorted
 SB = [s["start"] for s in SCENES]
+SHAKE_T.extend(CH_T[1:] + [t for t, kind in SC.HITS() if kind in ("slam", "reveal", "unlock", "pour", "lock")])
 def scene_idx(T):
     i = 0
     for n, s in enumerate(SCENES):
@@ -74,7 +79,51 @@ def bar_state(T):
     if T > t_end and HOLD > 0: return min(T, BAR_TOTAL), 0.0          # the hold: the bar stays full
     if T > t_end: q = sstep(0, 1, (T - t_end) / (TOTAL - t_end - 0.05)); return min(T, TOTAL) * (1 - q), q
     return T, 0.0
+sys.path.insert(0, "/home/user/Tierlist/docs/marketing/statics")
+from kit2 import brand_big
+_LOGO = {}
+def shake_amp(T):
+    a = 0.0
+    for t in SHAKE_T:
+        v = T - t
+        if 0 <= v < 0.45: a = max(a, math.exp(-v / 0.11))
+    return a
 def top_bar(im, T, hidden=False):
+    """v3: the gold header: the real logo (cream wordmark, whole icon), the bar fills green to gold, done chapters get
+    gold dots, the chapter you're in is a gold pill that breathes; the whole header shakes on chapter changes and reveals."""
+    if hidden: return
+    Tb, rw = bar_state(T); ch = chapter_at(Tb)
+    if "logo" not in _LOGO:
+        Lg = Image.new("RGBA", (520, 150), (0, 0, 0, 0)); brand_big(Lg, x1=470, y=24, icon=70, size=40)
+        Sh = Image.new("RGBA", Lg.size, (14, 17, 22, 0)); Sh.putalpha(Lg.getchannel("A").point(lambda a: 255 if a > 60 else 0)); B = Image.new("RGBA", Lg.size, (0, 0, 0, 0)); B.alpha_composite(Sh, (4, 4)); B.alpha_composite(Lg); _LOGO["logo"] = B
+    Lr = Image.new("RGBA", (W, 170), (0, 0, 0, 0)); Lr.alpha_composite(_LOGO["logo"], (0, 0)); d = ImageDraw.Draw(Lr)
+    x0, x1, y = 520, W - 90, 66; names = [n for n, _ in CHAPTERS]
+    d.rounded_rectangle([x0 - 4, y - 14, x1 + 4, y + 14], 14, fill=(20, 24, 34), outline=(255, 190, 30), width=2)
+    def X(t): return x0 + (x1 - x0) * min(1, max(0, t / BAR_TOTAL))
+    xc = X(Tb)
+    if xc - x0 > 4:
+        gw = int(xc - x0); grad = Image.new("RGBA", (gw, 20)); gd = ImageDraw.Draw(grad)
+        for i in range(gw):
+            k = i / max(1, gw - 1); gd.line([(i, 0), (i, 19)], fill=(int(40 + 215 * k), int(205 - 15 * k), int(90 - 60 * k), 255))
+        m = Image.new("L", grad.size); ImageDraw.Draw(m).rounded_rectangle([0, 0, gw - 1, 19], 10, fill=255); Lr.paste(grad, (x0, y - 10), m)
+    for i, (n, c0) in enumerate(CHAPTERS):
+        x = X(c0) if i else x0 + 6; nx = X(CH_T[i + 1]) if i + 1 < len(CH_T) else x1; mid = (x + nx) / 2
+        if i < ch: d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=(255, 205, 60), outline=(60, 22, 0), width=2)
+        elif i == ch: d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=(255, 255, 255), outline=(255, 190, 30), width=5)
+        else: d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=(70, 78, 96))
+        on = i == ch; f = PX(22 if on else 17); w = d.textlength(n, font=f)
+        while w > (nx - x) - 4 and f.size > 11: f = PX(f.size - 1); w = d.textlength(n, font=f)
+        if on:
+            br = 0.5 + 0.5 * math.sin(T * 3.0); col = (255, int(178 + 30 * br), int(20 + 40 * br))
+            d.rounded_rectangle([mid - w / 2 - 14, y + 20, mid + w / 2 + 14, y + 58], 10, fill=col); d.text((mid - w / 2, y + 22), n, font=f, fill=(20, 12, 0))
+        else: d.text((mid - w / 2, y + 24), n, font=f, fill=(255, 220, 140) if i < ch else (190, 196, 210), stroke_width=3, stroke_fill=(14, 17, 22))
+    lock_on = T_UNLOCK is None or Tb < T_UNLOCK
+    if lock_on: paste_at(Lr, bar_icon("lock"), 1.0, x1 - 6, y - 20)
+    ic = bar_icon("raph"); paste_at(Lr, ic, 1.0, min(max(xc, x0 + 28), x1 - 40), y - 4)
+    a = shake_amp(T); dx = int(round(9 * a * math.sin(T * 95))); dy = int(round(6 * a * math.cos(T * 71)))
+    im.alpha_composite(Lr, (dx, dy)) if dx >= 0 and dy >= 0 else paste_at(im, Lr, 1.0, W / 2 + dx, 85 + dy)
+    reg("bar", (40, 20, x1 + 6, y + 62))
+def top_bar_old(im, T, hidden=False):
     if hidden: return
     d = ImageDraw.Draw(im); Tb, rw = bar_state(T); ch = chapter_at(Tb)
     X0, X1, Y = 330, SAFE[2], 66; Lw = X1 - X0
@@ -174,6 +223,19 @@ def card_at(T):
         if a <= T < b: return n, T - a, b - a
     return None
 def chapter_card(im, T):
+    """v3: the chapter card is a full-screen chapter-colour ground that wipes across, the chapter word huge in Anton and a
+    flat label block above it (Harry: "dislike the captions style ... throughout")."""
+    c = card_at(T)
+    if not c: return
+    n, u, span = c; col = KT.PALC[min(len(KT.PALC) - 1, n)]; top, sub = CARD[n][2], CARD[n][3]
+    if u < 0.22: q = eout(u / 0.22); xo = -W * (1 - q)
+    elif u > span - 0.2: q = eout((u - (span - 0.2)) / 0.2); xo = W * q
+    else: xo = 0
+    G = KT.tifo_ground(col); light = KT.is_light(col); ink = KT.NAVY if light else KT.CREAM
+    KT.big_text(G, sub, W / 2 + 6 * (u - 0.3), 560, 230, fg=ink, name="card:" + sub)
+    L = KT.block(top, PX(46), (14, 17, 22), WHITE, edge=(255, 190, 30)); G.alpha_composite(L, (int(W / 2 - L.width / 2), 300))
+    im.alpha_composite(G.crop((max(0, -int(xo)), 0, W - max(0, int(xo)), H)), (max(0, int(xo)), 0))
+def chapter_card_old(im, T):
     c = card_at(T)
     if not c: return
     n, u, span = c; Lr = card_layer(n)
@@ -191,7 +253,7 @@ def chapter_card(im, T):
 # ================================================================== A FRAME
 EV = []                                             # sound events found while drawing (stamps etc.)
 def scene_pic(i, T):
-    s = SCENES[i]; c = SC.Ctx(s, T, scene_end(i)); return s["fn"](T - s["start"], c).convert("RGBA")
+    KT.NOW[0] = T; s = SCENES[i]; c = SC.Ctx(s, T, scene_end(i)); return s["fn"](T - s["start"], c).convert("RGBA")
 def frame(T, check=None):
     BOX.clear(); i = scene_idx(T); trans = None
     s = SCENES[i]; tl = TRLEN.get(s.get("tr", "cut"), 0.4)

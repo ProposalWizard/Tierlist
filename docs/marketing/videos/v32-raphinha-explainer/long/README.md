@@ -38,3 +38,17 @@ End-screen hold (v2): `--hold 6.5` on build32.py adds ~8 s after the last line (
 x 1150-1820, y 300-800 stays clear for YouTube's end cards) and `--hold 6.5` on mix32.py fades the music out over it.
 v2 was made as the full picture without the hold, then frames from 6975 (232.5 s, identical in both) re-rendered with
 `--hold 6.5 --from 6975 --tag -v2tail` and joined with ffmpeg's concat filter.
+
+## Version 3 (8 Dec 2026): the Tifo print look
+
+`python3 build32.py --hold 6.5 --picture --tag -v3 --procs 4` then
+`python3 mix32.py --mux --tag -v3 --hold 6.5 --music /home/user/Tierlist/.recordings/v32/v4music/bed5_loop.wav --tick`.
+Voice: take4 (only L06, L09, L13 re-voiced; same voice and settings). From Harry's 13 Frame.io notes on v2:
+- `kit32.py` v3 block: a flat colour per chapter (`PALC`) with grain and an engraving (`tifo_ground`); greyscale
+  cut-outs with flat shadows; every pop-up is a chunky block with a hard ink shadow (`block`, `stamp`, `tifo`,
+  `label`, `panel`); a built, lit metal `padlock`.
+- `build32.py`: the gold header (logo with a hard shadow) that shakes on chapter changes and reveals (`SHAKE_T`);
+  full-screen chapter cards in the chapter colour; the 3D sky and stand take the chapter colour (`SKY_FN`, `SKY_COL`).
+- `scenes32.py`: thumbnail-quality title (`title_layers.py` makes its layers), the final whistle as a 3D knee-walk
+  (`s_knee3d`), season columns, and `nobar=True` on the full-Tifo scenes.
+- `mix32.py`: `--music` picks the bed; `--tick` lays a quiet tick every second under the bar.

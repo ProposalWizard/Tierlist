@@ -66,6 +66,8 @@ def main():
     lv = np.median(vdb[vdb > -50]); talk = vdb > lv - 12
     talk = maximum_filter1d(talk.astype(np.uint8), size=6, origin=-1).astype(bool)
     tk = np.repeat(talk, hop); tk = np.pad(tk, (0, max(0, N - len(tk))))[:N]; lvr = rms_db(v[tk])
+    global MUSIC
+    if "--music" in sys.argv: MUSIC = sys.argv[sys.argv.index("--music") + 1]
     tmp = REC + "/music_eq.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MUSIC, "-af", "equalizer=f=2500:t=q:w=1.2:g=-4,equalizer=f=60:t=q:w=1:g=-2", "-ac", "1", "-ar", str(SR), tmp], check=True)
     m = load(tmp); os.remove(tmp)
@@ -94,6 +96,9 @@ def main():
         for f, off, db, ml in TRANS.get(tr["kind"], TRANS["cut"]): add(f, tr["t"] + off, db, ml)
     for cd in C["cards"]: add("riser.mp3", cd["t"] - 1.2, -20, 1.2, pitch=False); add("whoosh_hit.mp3", cd["t"] - 0.05, -10, 0.7); add("boom_sting.mp3", cd["t"] + 0.02, -13, 1.5, pitch=False)   # a sting on every chapter card
     add("boom_sting.mp3", C["title"] - 0.02, -10, 1.8, pitch=False)
+    if "--tick" in sys.argv:                             # v3: a quiet ticking timer under the progress bar, all the way to the end card
+        hold = float(sys.argv[sys.argv.index("--hold") + 1]) if "--hold" in sys.argv else 0.0; t = 1.0
+        while t < C["total"] - hold - 0.5: add("tick.mp3", t, -33 if int(t) % 2 else -36, 0.12); t += 1.0
     for t, kind in C["hits"]:
         for f, off, db, ml in HIT.get(kind, HIT["stamp"]): add(f, t + off, db, ml)
     pre = REC + "/mix_pre.wav"; sf.write(pre, mix / max(1.0, np.abs(mix).max() / 0.98), SR, subtype="FLOAT")
