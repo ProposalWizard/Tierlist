@@ -1,0 +1,241 @@
+<meta charset="utf-8">
+<title>Knowitball Content Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a shared footage and idea hub for three people
+   IDEA a club's kit room wall: every video a shirt on a peg, the stage written on its tag
+   PICTURE the pipeline strip at the top: six stages, each a block sized by how many videos sit in it
+   COLOUR pitch-dark or white ground, ink, Knowitball green as the only accent; greys for everything else
+   TYPE Barlow Condensed 800 + Inter
+   LAYOUT laptop: title and pipeline across, then a grid of cover cards; phone: pipeline, chips, two-column cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f0d);--card:light-dark(#f4f6f5,#141a17);--ink:light-dark(#0e1411,#eef3f0);--mute:light-dark(#56615b,#9aa69f);--line:light-dark(#dfe5e1,#25302a);--g:light-dark(#08944a,#2fd57a);--gw:light-dark(#e3f5ea,#123222);--ghost:light-dark(#c9d1cc,#3a463f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+h1,h2,.disp{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:-.01em}
+h1{font-weight:800;font-size:clamp(36px,5vw,52px);line-height:1.02;margin:0}
+h2{font-weight:800;font-size:30px;line-height:1.05;margin:0}
+.sub{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .band{padding-block:0;display:flex;gap:4px}
+nav.tabs a{font:700 15px Inter,sans-serif;color:var(--mute);text-decoration:none;padding:13px 12px;border-bottom:3px solid transparent}
+nav.tabs a.on{color:var(--ink);border-color:var(--g)}
+.pipe{display:flex;gap:4px;margin-top:22px}
+.pipe button{flex:var(--n) 1 96px;min-width:0;border:0;border-radius:10px;padding:10px 10px 9px;text-align:left;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.pipe button b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif}
+.pipe button span{font-size:13px;color:var(--mute);white-space:nowrap}
+.pipe button.on{background:var(--g);color:#fff}
+.pipe button.on span{color:#fff}
+.pipe button:focus-visible,.chip:focus-visible,.card:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 14px}
+.search{flex:1 1 220px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px}
+.chip{height:36px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:600 14px Inter,sans-serif;padding:0 14px;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--g);background:var(--gw)}
+.count{font-size:14px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;padding:0;color:inherit;font:inherit}
+.card:hover{border-color:var(--g)}
+.thumb{aspect-ratio:4/5;background:var(--line);position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;font:800 22px/1.02 "Barlow Condensed",sans-serif;color:var(--mute);background:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--line) 70%,transparent) 14px 15px)}
+.thumb .play{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:var(--g);display:grid;place-items:center}
+.thumb .play::after{content:"";border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.meta .t{font-weight:700;font-size:15px;line-height:1.25}
+.meta .d{font-size:13px;color:var(--mute)}
+.pill{display:inline-block;font:700 12px Inter,sans-serif;padding:2px 9px;border-radius:99px;border:1px solid var(--ghost);color:var(--mute);white-space:nowrap}
+.pill.st-Posted{background:var(--g);border-color:var(--g);color:#fff}
+.pill.st-Scheduled,.pill.st-Ready{border-color:var(--g);color:var(--g)}
+.pill.warn{border-style:dashed}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:inherit;font:inherit}
+.row img,.row .sq{width:52px;height:64px;object-fit:cover;border-radius:6px;background:var(--line);display:block}
+.row .t{font-weight:600}
+.row .d{font-size:13px;color:var(--mute)}
+.row .r{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
+.week{margin-bottom:22px}
+.week h3{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+.week h3 em{font:600 13px Inter,sans-serif;color:var(--g);font-style:normal}
+.slot{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.slot .when{font:700 15px "Barlow Condensed",sans-serif;font-size:17px;color:var(--g);white-space:nowrap}
+.slot .what{font-weight:600}
+.slot .what a{color:inherit;text-decoration-color:var(--g);text-underline-offset:3px}
+.slot .note{font-size:14px;color:var(--mute)}
+.slot .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+details.more{border-top:1px solid var(--line);padding:12px 0}
+details.more summary{cursor:pointer;font-weight:700}
+.ideas2 li{margin:6px 0}
+.ideas2 b{font-weight:700}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:20}
+.sheet{position:fixed;z-index:21;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;right:0;top:0;bottom:0;width:min(620px,100%);border-left:1px solid var(--line);padding:0 0 calc(40px + env(safe-area-inset-bottom,0px))}
+.sheet header{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(20px,env(safe-area-inset-right,0px)) 12px 20px;border-bottom:1px solid var(--line);z-index:2}
+.sheet header h2{font-size:24px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;flex:none}
+.sb{padding:16px 20px}
+.media{background:#000;border-radius:12px;overflow:hidden;display:flex;justify-content:center;max-height:62vh}
+.media video,.media img{max-width:100%;max-height:62vh;display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0}
+.fact{background:var(--card);border-radius:10px;padding:10px 12px}
+.fact span{display:block;font-size:13px;color:var(--mute)}
+.fact b{font-weight:700;overflow-wrap:anywhere}
+.sec{margin-top:20px}
+.sec h4{font:800 19px "Barlow Condensed",sans-serif;margin:0 0 8px}
+.vers{list-style:none;margin:0;padding:0;font-size:14px}
+.vers li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.vers li span:first-child{overflow-wrap:anywhere}
+.vers li span:last-child{color:var(--mute);white-space:nowrap}
+.frame{border:1px dashed var(--ghost);border-radius:10px;padding:10px 12px;color:var(--mute);font-size:14px}
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.script{font-size:15px;line-height:1.6}
+.script h2,.script h3,.script h4{font-family:"Barlow Condensed",sans-serif;font-weight:800;margin:18px 0 6px;font-size:20px}
+.script blockquote{margin:8px 0;padding:6px 12px;border-left:3px solid var(--g);background:var(--gw);border-radius:0 8px 8px 0}
+.script table{border-collapse:collapse;font-size:13px}
+.script th,.script td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.script code{font-size:13px;overflow-wrap:anywhere}
+.script a{color:var(--g);overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.titles{margin:0;padding-left:20px}
+.empty{padding:30px 0;color:var(--mute)}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pipe{flex-wrap:wrap}.pipe button{flex:1 1 30%;padding:8px}.pipe button b{font-size:24px}.slot{grid-template-columns:minmax(0,1fr);gap:2px}.meta .t{font-size:14px}.sheet{width:100%;border-left:0}}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:in .18s ease-out}@keyframes in{from{transform:translateX(30px);opacity:.4}}}
+</style>
+
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>Knowitball Content Library</h1>
+      <p class="sub">Every video idea, script and post in one place. Tap a card to see its latest version and its script.</p>
+    </div>
+    <div class="count" id="built"></div>
+  </div>
+  <div class="pipe" id="pipe" aria-label="Videos by stage"></div>
+</div>
+<nav class="tabs"><div class="band"><a href="#board" data-v="board" class="on">Board</a><a href="#scripts" data-v="scripts">Scripts</a><a href="#schedule" data-v="schedule">Schedule</a></div></nav>
+
+<main class="band">
+  <section id="v-board">
+    <div class="bar">
+      <input class="search" id="q" type="search" placeholder="Search titles, players, clubs" aria-label="Search">
+      <span class="count" id="n"></span>
+    </div>
+    <div class="grid" id="grid"></div>
+    <details class="more" id="moreIdeas"><summary></summary><div id="moreIdeasBody"></div></details>
+  </section>
+  <section id="v-scripts" hidden>
+    <h2 style="margin:18px 0 4px">Scripts</h2>
+    <p class="sub" style="margin-bottom:14px">Every video with a written script, newest first. Tap one to read it.</p>
+    <div class="list" id="slist"></div>
+  </section>
+  <section id="v-schedule" hidden>
+    <h2 style="margin:18px 0 4px">Schedule</h2>
+    <p class="sub" style="margin-bottom:16px">What posts when. Weeks run Tuesday to Monday, like the week plan. "Planned" means the week is agreed but the day is not.</p>
+    <div id="sched"></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t"></aside>
+
+<script>
+{
+const D=/*__DATA__*/null;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ALL=[...D.videos,...D.ideas];
+const byId=Object.fromEntries(ALL.map(c=>[c.id,c]));
+let stage=null,query='';
+const fmt=d=>{if(!d)return'';const [y,m,dd]=d.slice(0,10).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const pill=c=>`<span class="pill st-${c.stageLabel}">${esc(c.planned&&c.stageLabel!=='Posted'?'Planned · '+c.stageLabel:c.stageLabel)}</span>`;
+document.getElementById('built').textContent='Rebuilt '+D.built;
+
+function pipe(){
+  const counts=Object.fromEntries(D.stages.map(s=>[s,ALL.filter(c=>c.stageLabel===s).length]));
+  document.getElementById('pipe').innerHTML=D.stages.map(s=>`<button type="button" data-s="${s}" class="${stage===s?'on':''}" style="--n:${Math.max(counts[s],2)}" aria-pressed="${stage===s}"><b>${counts[s]}</b><span>${s}</span></button>`).join('');
+}
+function thumb(c){
+  return `<div class="thumb">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:`<div class="ph">${esc(c.stageLabel==='Idea'?'Idea':'No cover yet')}</div>`}${c.clip?'<span class="play" aria-hidden="true"></span>':''}</div>`;
+}
+function board(){
+  const q=query.trim().toLowerCase();
+  const list=ALL.filter(c=>(!stage||c.stageLabel===stage)&&(!q||(c.title+' '+(c.line||'')+' '+c.id).toLowerCase().includes(q)));
+  document.getElementById('n').textContent=list.length+(list.length===1?' card':' cards')+(stage?' in '+stage:'');
+  document.getElementById('grid').innerHTML=list.length?list.map(c=>`<button type="button" class="card" data-id="${esc(c.id)}">${thumb(c)}<div class="meta"><div class="t">${esc(c.title)}</div><div>${pill(c)}${c.onBoard===false&&c.stageLabel!=='Idea'?' <span class="pill warn">Not on board</span>':''}</div><div class="d">${esc(c.stageLabel==='Idea'?c.group:(c.date?fmt(c.date):''))}</div></div></button>`).join(''):'<p class="empty">Nothing here yet.</p>';
+  const mi=document.getElementById('moreIdeas');
+  mi.hidden=!(stage===null||stage==='Idea');
+}
+function moreIdeas(){
+  const g={};D.moreIdeas.forEach(i=>(g[i.format]=g[i.format]||[]).push(i));
+  document.querySelector('#moreIdeas summary').textContent=`More ideas: Mikey's format list (${D.moreIdeas.length})`;
+  document.getElementById('moreIdeasBody').innerHTML=Object.entries(g).map(([f,xs])=>`<h4 class="disp" style="font-size:19px;margin:14px 0 4px">${esc(f)}</h4><ul class="ideas2">${xs.map(i=>`<li><b>${esc(i.title)}.</b> ${esc(i.line)}</li>`).join('')}</ul>`).join('');
+}
+function scripts(){
+  const xs=D.videos.filter(c=>c.scripts.length);
+  document.getElementById('slist').innerHTML=xs.map(c=>`<button type="button" class="row" data-id="${esc(c.id)}" data-tab="script">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:'<span class="sq"></span>'}<span><span class="t">${esc(c.title)}</span><br><span class="d">${c.scripts.map(s=>esc(s.label)+' · '+s.words+' words').join('  ·  ')}</span></span><span class="r">${pill(c)}<br>${esc(fmt(c.date))}</span></button>`).join('');
+}
+function schedule(){
+  const wk=w=>`<div class="week"><h3>${esc(w.label)}${w.now?'<em>This week</em>':''}</h3>${w.rows.map(r=>{const c=r.id&&byId[r.id];
+    const tags=[r.who?`<span class="pill">${esc(r.who)}</span>`:'',`<span class="pill ${c?'st-'+c.stageLabel:''}">${esc(c?c.stageLabel:r.stage)}</span>`,r.planned?'<span class="pill">Planned</span>':'',r.fromPlan?'<span class="pill">Week plan</span>':''].join('');
+    return `<div class="slot"><div class="when">${esc(r.time)}</div><div><div class="what">${c?`<a href="#${esc(c.id)}">${esc(r.what)}</a>`:esc(r.what)}</div>${r.note?`<div class="note">${esc(r.note)}</div>`:''}<div class="tags">${tags}</div></div></div>`}).join('')}</div>`;
+  const now=D.schedule.filter(w=>!w.past),past=D.schedule.filter(w=>w.past).reverse();
+  document.getElementById('sched').innerHTML=now.map(wk).join('')+(past.length?`<details class="more"><summary>Earlier weeks (${past.length})</summary><div style="margin-top:12px">${past.map(wk).join('')}</div></details>`:'');
+}
+
+let SCR=null;
+async function loadScripts(){if(SCR)return SCR;try{const r=await fetch('scripts.json');SCR=await r.json()}catch(e){SCR={}}return SCR}
+let lastFocus=null;
+function open(id,tab){
+  const c=byId[id];if(!c)return;
+  lastFocus=document.activeElement;
+  const v=c.versions||[],latest=v[0];
+  const media=c.clip?`<div class="media"><video controls playsinline preload="none" poster="${esc(c.img||'')}" src="${esc(c.clip)}"></video></div>`
+    :c.img?`<div class="media"><img src="${esc(c.img)}" alt="Cover of ${esc(c.title)}"></div>`:'';
+  const facts=[['Stage',c.planned&&c.stageLabel!=='Posted'?'Planned · '+c.stageLabel:c.stageLabel],
+    c.postOn?['Posts on',fmt(c.postOn)]:null,
+    latest?['Latest version',latest.name]:null,latest?['Made',fmt(latest.date)+' '+latest.date.slice(11)]:null,
+    latest?['Length',latest.sec>=60?Math.floor(latest.sec/60)+' min '+Math.round(latest.sec%60)+' s':Math.round(latest.sec)+' s']:null].filter(Boolean);
+  const playNote=c.clip?`<p class="count" style="margin:8px 0 0">Playing a small copy of ${esc(c.clipOf)}.</p>`:latest?`<p class="count" style="margin:8px 0 0">Latest render: ${esc(latest.name)}. Not on this page; it is in the render folder.</p>`:'';
+  const body=`<header><h2 id="sh-t">${esc(c.title)}</h2><button class="x" type="button" id="close" aria-label="Close">✕</button></header><div class="sb">
+    ${media}${playNote}
+    ${c.line?`<p style="margin:14px 0 0">${esc(c.line)}</p>`:''}${c.notes?`<p class="count" style="margin:6px 0 0">${esc(c.notes)}</p>`:''}
+    <div class="facts">${facts.map(f=>`<div class="fact"><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join('')}</div>
+    ${c.fields?`<div class="sec"><h4>The idea</h4>${c.fields.map(f=>`<p style="margin:4px 0"><b>${esc(f[0])}:</b> ${esc(f[1])}</p>`).join('')}<p class="count">From ${esc(c.source)}</p></div>`:''}
+    ${c.stageLabel!=='Idea'?`<div class="sec"><h4>Frame.io</h4>${c.frameio?`<a href="${esc(c.frameio)}">Open in Frame.io</a>`:'<div class="frame">Not in Frame.io yet.</div>'}</div>`:''}
+    ${c.titles&&c.titles.length&&c.stageLabel!=='Idea'?`<div class="sec"><h4>Title options</h4><ol class="titles">${c.titles.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}
+    ${c.links&&c.links.length?`<div class="sec"><h4>Where it is</h4>${c.links.map(l=>`<p style="margin:4px 0"><a href="${esc(l.url)}" style="color:var(--g)">${esc(l.label||l.url)}</a></p>`).join('')}</div>`:''}
+    ${c.scripts&&c.scripts.length?`<div class="sec" id="scr"><h4>Current script</h4><div class="stabs">${c.scripts.map((s,i)=>`<button type="button" class="chip ${i===0?'on':''}" data-si="${i}">${esc(s.label)} · ${s.words} words</button>`).join('')}</div><p class="count" id="sfile"></p><div class="script" id="sbody">Loading the script…</div></div>`:(c.stageLabel!=='Idea'?'<div class="sec"><h4>Current script</h4><p class="count">No script file for this one.</p></div>':'')}
+    ${v.length>1?`<div class="sec"><details class="more"><summary>All versions (${v.length})</summary><ul class="vers">${v.map(x=>`<li><span>${esc(x.name)}${x.long?' · long':''}</span><span>${esc(fmt(x.date))} · ${x.mb} MB</span></li>`).join('')}</ul></details></div>`:''}
+    ${c.log&&c.log.length?`<div class="sec"><details class="more"><summary>History (${c.log.length})</summary><ul>${c.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></details></div>`:''}
+    ${c.onBoard===false&&c.stageLabel!=='Idea'?'<p class="count">This video has a folder but no card on the production board yet.</p>':''}
+  </div>`;
+  const sh=document.getElementById('sheet');sh.innerHTML=body;sh.hidden=false;document.getElementById('scrim').hidden=false;document.body.style.overflow='hidden';
+  sh.scrollTop=0;document.getElementById('close').focus();
+  if(c.scripts&&c.scripts.length){
+    const show=async i=>{const all=await loadScripts();const s=(all[c.id]||[])[i];
+      document.getElementById('sfile').textContent=s?'File: '+s.file:'';
+      document.getElementById('sbody').innerHTML=s?s.html:'Script not found.';
+      sh.querySelectorAll('[data-si]').forEach(b=>b.classList.toggle('on',+b.dataset.si===i))};
+    sh.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>show(+b.dataset.si));
+    show(0).then(()=>{if(tab==='script')document.getElementById('scr').scrollIntoView()});
+  }
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+}
+function close(){const sh=document.getElementById('sheet');if(sh.hidden)return;sh.querySelectorAll('video').forEach(v=>v.pause());sh.hidden=true;document.getElementById('scrim').hidden=true;document.body.style.overflow='';history.replaceState(null,'','#'+view);if(lastFocus)lastFocus.focus()}
+let view='board';
+function show(v){view=v;['board','scripts','schedule'].forEach(x=>{document.getElementById('v-'+x).hidden=x!==v;document.querySelector(`nav.tabs a[data-v=${x}]`).classList.toggle('on',x===v)})}
+function route(){const h=decodeURIComponent(location.hash.slice(1));if(['board','scripts','schedule'].includes(h)){close();show(h)}else if(byId[h])open(h);}
+
+document.getElementById('pipe').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;stage=stage===b.dataset.s?null:b.dataset.s;show('board');history.replaceState(null,'','#board');pipe();board()};
+document.getElementById('q').oninput=e=>{query=e.target.value;board()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){open(b.dataset.id,b.dataset.tab);return}
+  const a=e.target.closest('a[href^="#"]');if(a&&byId[a.getAttribute('href').slice(1)]){e.preventDefault();open(a.getAttribute('href').slice(1))}});
+document.querySelectorAll('nav.tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();close();show(a.dataset.v);history.replaceState(null,'','#'+a.dataset.v)});
+document.getElementById('scrim').onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+window.addEventListener('hashchange',route);
+pipe();board();moreIdeas();scripts();schedule();route();
+}
+</script>
