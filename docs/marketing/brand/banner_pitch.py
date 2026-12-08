@@ -95,3 +95,13 @@ d.ellipse([820 - 200, 924 - 330, 820 + 200, 924 + 70], outline=(255, 60, 60), wi
 d.rectangle([0, 150, 1639, 774], outline=(60, 160, 255), width=4)                           # what a computer shows
 chk.convert("RGB").save(OUT + "header-pitch-facebook-1640x924-check.jpg", quality=85)
 print("facebook phone ok")
+
+# YouTube banner in the Facebook layout (Harry, 8 Dec 2026: "make this youtube banner size"). YouTube only shows the
+# middle 1546x423 strip (y 508-931) on phones, so the word sits at the top of that strip, not as high as on Facebook.
+yt2 = grass(2560, 1440)
+yt2.alpha_composite(sh, (14, 22)); yt2.alpha_composite(G)
+put(yt2, word_only(260), 1430, 600, 1180)
+yt2.convert("RGB").save(OUT + "header-pitch-youtube-fblayout-2560x1440.jpg", quality=95)
+c = yt2.copy(); from PIL import ImageDraw; ImageDraw.Draw(c).rectangle([507, 508, 2053, 931], outline=(255, 60, 60), width=6)
+c.convert("RGB").save(OUT + "header-pitch-youtube-fblayout-check.jpg", quality=85)
+print("yt fb layout ok")
