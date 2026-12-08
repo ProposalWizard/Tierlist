@@ -172,6 +172,18 @@
   },
   {
    "pos": 15,
+   "id": "102",
+   "name": "Villarreal",
+   "abbr": "VIL",
+   "p": 6,
+   "w": 3,
+   "d": 0,
+   "l": 3,
+   "gd": "-3",
+   "pts": 9
+  },
+  {
+   "pos": 16,
    "id": "132",
    "name": "Bayern",
    "abbr": "MUN",
@@ -183,7 +195,7 @@
    "pts": 8
   },
   {
-   "pos": 16,
+   "pos": 17,
    "id": "436",
    "name": "Fenerbahce",
    "abbr": "FEN",
@@ -195,7 +207,7 @@
    "pts": 8
   },
   {
-   "pos": 17,
+   "pos": 18,
    "id": "134",
    "name": "Stuttgart",
    "abbr": "VFB",
@@ -207,7 +219,7 @@
    "pts": 7
   },
   {
-   "pos": 18,
+   "pos": 19,
    "id": "1068",
    "name": "Atlético",
    "abbr": "ATM",
@@ -219,7 +231,7 @@
    "pts": 7
   },
   {
-   "pos": 19,
+   "pos": 20,
    "id": "360",
    "name": "Man Utd",
    "abbr": "MAN",
@@ -231,7 +243,19 @@
    "pts": 7
   },
   {
-   "pos": 20,
+   "pos": 21,
+   "id": "510",
+   "name": "Viking FK",
+   "abbr": "VFK",
+   "p": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gd": "-2",
+   "pts": 7
+  },
+  {
+   "pos": 22,
    "id": "2980",
    "name": "Bodo/Glimt",
    "abbr": "BODO",
@@ -243,7 +267,7 @@
    "pts": 7
   },
   {
-   "pos": 21,
+   "pos": 23,
    "id": "4411",
    "name": "LASK Linz",
    "abbr": "LAS",
@@ -255,7 +279,7 @@
    "pts": 6
   },
   {
-   "pos": 22,
+   "pos": 24,
    "id": "437",
    "name": "FC Porto",
    "abbr": "FCP",
@@ -267,7 +291,7 @@
    "pts": 6
   },
   {
-   "pos": 23,
+   "pos": 25,
    "id": "11420",
    "name": "RB Leipzig",
    "abbr": "RBL",
@@ -279,19 +303,7 @@
    "pts": 6
   },
   {
-   "pos": 24,
-   "id": "102",
-   "name": "Villarreal",
-   "abbr": "VIL",
-   "p": 5,
-   "w": 2,
-   "d": 0,
-   "l": 3,
-   "gd": "-5",
-   "pts": 6
-  },
-  {
-   "pos": 25,
+   "pos": 26,
    "id": "104",
    "name": "AS Roma",
    "abbr": "ROMA",
@@ -303,7 +315,7 @@
    "pts": 5
   },
   {
-   "pos": 26,
+   "pos": 27,
    "id": "493",
    "name": "Shakhtar",
    "abbr": "SHK",
@@ -312,18 +324,6 @@
    "d": 1,
    "l": 3,
    "gd": "-1",
-   "pts": 4
-  },
-  {
-   "pos": 27,
-   "id": "510",
-   "name": "Viking FK",
-   "abbr": "VFK",
-   "p": 5,
-   "w": 1,
-   "d": 1,
-   "l": 3,
-   "gd": "-3",
    "pts": 4
   },
   {
@@ -379,11 +379,11 @@
    "id": "142",
    "name": "Feyenoord",
    "abbr": "FEY",
-   "p": 5,
+   "p": 6,
    "w": 1,
    "d": 0,
-   "l": 4,
-   "gd": "-8",
+   "l": 5,
+   "gd": "-9",
    "pts": 3
   },
   {
@@ -391,11 +391,11 @@
    "id": "21922",
    "name": "Sabah",
    "abbr": "SAB",
-   "p": 5,
+   "p": 6,
    "w": 1,
    "d": 0,
-   "l": 4,
-   "gd": "-9",
+   "l": 5,
+   "gd": "-11",
    "pts": 3
   },
   {
@@ -436,5 +436,5 @@
   }
  ],
  "source": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings",
- "fetched": "2026-12-08 05:36 UTC"
+ "fetched": "2026-12-08 21:29 UTC"
 }

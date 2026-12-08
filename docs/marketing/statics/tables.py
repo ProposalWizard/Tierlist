@@ -23,7 +23,7 @@ REC = K.REC; OUT = K.OUT; W = K.W
 LIVE = HERE + "/inputs/live/"; BAD = REC + "statics/badges-espn/"
 COMP = {"pl": "eng.1", "ucl": "uefa.champions"}
 WHITE = (255, 255, 255)
-NAMES = {"Man Utd": "Man United", "C Palace": "Crystal Palace", "Nottm Forest": "Nott'm Forest", "S Bratislava": "Slovan Bratislava",
+NAMES = {"Man Utd": "Man United", "C Palace": "Crystal Palace", "Nottm Forest": "Nott'm Forest", "S Bratislava": "Slovan", "Slavia Prague": "Slavia Praha",
          "Fenerbahce": "Fenerbahçe", "Bodo/Glimt": "Bodø/Glimt"}
 def fullname(n): return NAMES.get(n, n)
 
@@ -159,8 +159,17 @@ def legend(im, th, y):
 def render_table(comp, H):
     D = json.load(open(f"{LIVE}{comp}-table.json")); th = THEME[comp]; sq = H == W
     im = backdrop(comp, H); rows = D["rows"]; n = len(rows)
+    import glob                                                                   # Harry 8 Dec: "I want up and down arrows"
+    prev = sorted(glob.glob(f"{LIVE}{comp}-table-before-*.json"), key=os.path.getmtime)
+    was = {r["id"]: r["pos"] for r in json.load(open(prev[-1]))["rows"]} if prev else {}
+    for r in rows: r["move"] = (was[r["id"]] - r["pos"]) if r["id"] in was else None
+    global ALL_ROWS; ALL_ROWS = rows
     mp = max(r["p"] for r in rows)
-    header(im, comp, th, "TABLE", f"AFTER {mp} GAMES" if comp == "pl" else f"LEAGUE PHASE · AFTER MATCHDAY {mp}", sq)
+    part = min(r["p"] for r in rows) < mp                                         # a round still being played: say so
+    sub = (f"AFTER {mp} GAMES" if comp == "pl" else f"LEAGUE PHASE · AFTER MATCHDAY {mp}") if not part else \
+          (f"GAMEWEEK {mp} SO FAR" if comp == "pl" else f"LEAGUE PHASE · MATCHDAY {mp} SO FAR")
+    header(im, comp, th, "TABLE", sub, sq)
+    global NAME_PX; NAME_PX = None                                                # one name size for the whole table
     top = 190 if not sq else 162; bot = H - (70 if not sq else 60)
     if n <= 20:                                                                   # one column with the full record
         panel(im, (36, top, W - 36, bot), th); rh = (bot - top - 56) / n
@@ -174,11 +183,23 @@ def render_table(comp, H):
         for c in range(2):
             x0 = 36 + c * (cw + gap); x1 = x0 + cw; panel(im, (x0, top, x1, bot), th); rh = (bot - top - 50) / half
             d = ImageDraw.Draw(im); fh = M(16 if not sq else 14, "Bold")
-            d.text((x1 - 152, top + 27), "GD", font=fh, fill=th["soft"], anchor="mm"); d.text((x1 - 58, top + 27), "PTS", font=fh, fill=th["soft"], anchor="mm")
+            d.text((x1 - 142, top + 27), "GD", font=fh, fill=th["soft"], anchor="mm"); d.text((x1 - 58, top + 27), "PTS", font=fh, fill=th["soft"], anchor="mm")
             for i, r in enumerate(rows[c * half:(c + 1) * half]):
                 y = top + 50 + rh * i + rh / 2; _row(im, th, r, y, rh, sq, full=False, x0=x0, x1=x1)
     legend(im, th, H - (36 if not sq else 30))
     return im
+
+
+NAME_PX = None; ALL_ROWS = []
+UP, DOWN, SAME = (0, 230, 118), (255, 64, 88), (150, 158, 180)
+def arrow(d, x, y, mv, s):
+    """Green up triangle + places gained, red down + places lost, grey dash for no change."""
+    f = M(int(s * 0.95), "Bold")
+    if not mv:
+        d.rounded_rectangle([x + 6, y - 2, x + 6 + s, y + 3], 2, fill=SAME); return
+    c = UP if mv > 0 else DOWN; h = s * 0.8
+    tri = [(x + 2, y + h / 2), (x + 2 + s, y + h / 2), (x + 2 + s / 2, y - h / 2)] if mv > 0 else [(x + 2, y - h / 2), (x + 2 + s, y - h / 2), (x + 2 + s / 2, y + h / 2)]
+    d.polygon(tri, fill=c); d.text((x + s + 5, y + 1), str(abs(mv)), font=f, fill=c, anchor="lm")
 
 
 def _row(im, th, r, y, rh, sq, full, x0, x1, cols=None):
@@ -188,10 +209,14 @@ def _row(im, th, r, y, rh, sq, full, x0, x1, cols=None):
     z = zone_of(th, r["pos"]); ch = min(rh - 10, 38)
     if z: d.rounded_rectangle([x0 + 14, y - ch / 2, x0 + 52, y + ch / 2], 8, fill=z)
     d.text((x0 + 33, y + 1), str(r["pos"]), font=M(int(ch * 0.62)), fill=(th["ink"] if z else WHITE), anchor="mm")
-    bs = int(min(rh - 8, 46)); b = disc_badge(r["id"], bs); im.alpha_composite(b, (int(x0 + 64), int(y - b.height / 2)))
-    d = ImageDraw.Draw(im); name = fullname(r["name"]); nx = x0 + 64 + bs + 20
-    maxw = (cols[0][1] - 40 - nx) if full else (x1 - 190 - nx)
-    f = K.fit(d, name, lambda s: M(s, "Bold"), int(min(30, rh * 0.52)), maxw)
+    AW = 44 if r.get("move") is not None or "move" in r else 0; mv = r.get("move")
+    if AW: arrow(d, x0 + 60, y, mv, int(min(rh * 0.42, 20)))
+    bs = int(min(rh - 8, 46)); b = disc_badge(r["id"], bs); im.alpha_composite(b, (int(x0 + 64 + AW), int(y - b.height / 2)))
+    d = ImageDraw.Draw(im); name = fullname(r["name"]); nx = x0 + 64 + AW + bs + 20
+    maxw = (cols[0][1] - 40 - nx) if full else (x1 - 178 - nx)
+    if NAME_PX is None:
+        globals()["NAME_PX"] = min(K.fit(d, fullname(q["name"]), lambda s: M(s, "Bold"), int(min(30, rh * 0.52)), maxw).size for q in ALL_ROWS)
+    f = M(NAME_PX, "Bold")
     d.text((nx, y + 1), name, font=f, fill=WHITE, anchor="lm")
     fs = M(int(min(26, rh * 0.48)), "SemiBold")
     if full:
@@ -199,7 +224,7 @@ def _row(im, th, r, y, rh, sq, full, x0, x1, cols=None):
             d.text((x, y + 1), str(v), font=fs, fill=WHITE, anchor="mm")
         px = cols[-1][1]
     else:
-        d.text((x1 - 152, y + 1), r["gd"], font=fs, fill=WHITE, anchor="mm"); px = x1 - 58
+        d.text((x1 - 142, y + 1), r["gd"], font=fs, fill=WHITE, anchor="mm"); px = x1 - 58
     ph = min(rh - 10, 40); pf = M(int(ph * 0.66))
     d.rounded_rectangle([px - 34, y - ph / 2, px + 34, y + ph / 2], 10, fill=WHITE)
     d.text((px, y + 1), str(r["pts"]), font=pf, fill=th["ink"], anchor="mm")
