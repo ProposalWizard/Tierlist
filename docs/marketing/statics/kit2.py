@@ -442,6 +442,24 @@ def ucl_backdrop(w, h):
     return grain(vignette(im, 120), 5).convert("RGBA")
 
 
+def brand_big(im, x1=1046, y=30, icon=104):
+    """Harry 8 Dec: "make the knowitball logo more prominent". The real brand: the ball-in-the-net icon
+    (public/brand/knowitball-icon.png) in a rounded square, and the cream italic wordmark with its dark drop."""
+    ic = Image.open("/home/user/Tierlist/public/brand/knowitball-icon.png").convert("RGBA").crop((150, 60, 470, 380)).resize((icon, icon), Image.LANCZOS)
+    m = Image.new("L", (icon, icon)); ImageDraw.Draw(m).rounded_rectangle([0, 0, icon - 1, icon - 1], 22, fill=255); ic.putalpha(m)
+    f = ImageFont.truetype(REC + "fonts/Poppins-ExtraBold.ttf", 58); t = "KNOWITBALL"
+    d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = 90
+    word = Image.new("RGBA", (tw + 20, th + 20)); wd = ImageDraw.Draw(word)
+    wd.text((14, 10 + 6), t, font=f, fill=(10, 40, 28, 255)); wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
+    word = word.transform(word.size, Image.AFFINE, (1, 0.18, -10, 0, 1, 0), resample=Image.BICUBIC)   # italic lean, as the logo
+    x0 = x1 - word.width - icon - 14
+    sh = Image.new("RGBA", im.size); sd = Image.new("RGBA", (icon, icon), (0, 0, 20, 200)); sd.putalpha(m.point(lambda v: v * 200 // 255))
+    sh.alpha_composite(sd, (x0 + 4, y + 10)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    im.alpha_composite(ic, (x0, y))
+    o = Image.new("RGBA", im.size); ImageDraw.Draw(o).rounded_rectangle([x0, y, x0 + icon - 1, y + icon - 1], 22, outline=(255, 255, 255, 150), width=3); im.alpha_composite(o)
+    im.alpha_composite(word, (x0 + icon + 6, y + (icon - word.height) // 2 + 4))
+
+
 def combined_ucl(H, name, heroes):
     D = load(name); sq = H == W
     im = ucl_backdrop(W, H)
@@ -495,7 +513,7 @@ def combined_ucl(H, name, heroes):
         lines.append(cur)
     for i, ln in enumerate(reversed(lines)):
         d.text((W - 40, H - 46 - i * 28), ln, font=fn, fill=(190, 210, 240), anchor="rm")
-    brand(im)
+    brand_big(im)
     return im
 
 
