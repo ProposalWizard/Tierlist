@@ -24,7 +24,7 @@ function minuteAt(tt){const G=D.goals,n=G.length;
 const clockStr=m=>Math.floor(m)+"'";
 function scoreAt(tt){let a=0,b=0;D.goals.forEach((x,i)=>{if(tt>=GT[i]){x.team=="A"?a++:b++}});return[a,b]}
 // Tifo header (Harry 8 Dec: "TIFO vibes for the hook ... caption really big ... TikTok header vibe at the top")
-function tbox(txt,cx,cy,sz,bg,fg,rot,k){g.save();g.font=`${sz}px PX`;const w=g.measureText(txt).width+56,h=sz*1.18;g.translate(cx,cy);g.rotate(rot*Math.PI/180);g.scale(.6+.4*k,.6+.4*k);g.globalAlpha=Math.min(1,k*1.4);
+function tbox(txt,cx,cy,sz,bg,fg,rot,k){g.save();g.font=`${sz}px PX`;while(g.measureText(txt).width>960){sz-=3;g.font=`${sz}px PX`}const w=g.measureText(txt).width+56,h=sz*1.18;g.translate(cx,cy);g.rotate(rot*Math.PI/180);g.scale(.6+.4*k,.6+.4*k);g.globalAlpha=Math.min(1,k*1.4);
  g.fillStyle="rgba(0,0,0,.55)";g.fillRect(-w/2+10,-h/2+12,w,h);g.fillStyle=bg;g.fillRect(-w/2,-h/2,w,h);g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,0,sz*.06);g.restore()}
 function header(tt){const k1=tt<.02?1:ez(tt/.25),k2=tt<.02?1:ez((tt-.12)/.25);   // frame 0 is the thumbnail: fully on
  t("KNOWITBALL",W/2,52,28,"#fff",{ls:8,al:.8});
