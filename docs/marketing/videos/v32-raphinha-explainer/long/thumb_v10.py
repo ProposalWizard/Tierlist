@@ -27,7 +27,14 @@ def card(title, box):
     pass  # T.ring(im, rx + OL + int(333 * sr), ry + OL + int(400 * sr), rx=88, ry=74)
     if BDO:  # Harry 8 Dec: "can we add a balon dor" - the trophy under the words, with a soft gold glow
         from PIL import ImageFilter
-        Bt, _ = T.cut(PH + "ballondor.png", 300, OL); bx, by = 120, H - Bt.height - 10
+        # 8 Dec: "a bit smaller and clearer, maybe with a question mark on it"
+        from PIL import ImageEnhance
+        src = Image.open(PH + "ballondor.png").convert("RGBA"); a = src.getchannel("A")
+        rgb = ImageEnhance.Contrast(ImageEnhance.Brightness(src.convert("RGB")).enhance(1.15)).enhance(1.25).filter(ImageFilter.UnsharpMask(4, 160, 2))
+        rgb.putalpha(a); rgb.save("/tmp/bdo_clear.png")
+        Bt, _ = T.cut("/tmp/bdo_clear.png", 235, OL); bx, by = 140, H - Bt.height - 14
+        dq = ImageDraw.Draw(Bt); fq = T.B.PX(118); cx, cy = Bt.width // 2, int(Bt.height * 0.27)
+        dq.text((cx, cy), "?", font=fq, anchor="mm", fill=(255, 255, 255), stroke_width=9, stroke_fill=(0, 0, 0))
         g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([bx - 70, by - 50, bx + Bt.width + 70, by + Bt.height * 0.7], fill=150)
         im.alpha_composite(Image.composite(Image.new("RGBA", (W, H), (230, 180, 60, 255)), Image.new("RGBA", (W, H), (0, 0, 0, 0)), g.filter(ImageFilter.GaussianBlur(60))))
         T.shadowed(im, Bt, bx, by)
