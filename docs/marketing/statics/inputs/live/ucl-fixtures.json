@@ -1,0 +1,227 @@
+{
+ "comp": "ucl",
+ "kind": "fixtures",
+ "matches": [
+  {
+   "utc": "2026-12-08T17:45Z",
+   "home": {
+    "id": "510",
+    "name": "Viking FK"
+   },
+   "away": {
+    "id": "142",
+    "name": "Feyenoord"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T17:45Z",
+   "home": {
+    "id": "102",
+    "name": "Villarreal"
+   },
+   "away": {
+    "id": "21922",
+    "name": "Sabah"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T20:00Z",
+   "home": {
+    "id": "887",
+    "name": "AEK Athens"
+   },
+   "away": {
+    "id": "432",
+    "name": "Galatasaray"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T20:00Z",
+   "home": {
+    "id": "104",
+    "name": "AS Roma"
+   },
+   "away": {
+    "id": "2250",
+    "name": "Sporting"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T20:00Z",
+   "home": {
+    "id": "362",
+    "name": "Aston Villa"
+   },
+   "away": {
+    "id": "160",
+    "name": "PSG"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T20:00Z",
+   "home": {
+    "id": "83",
+    "name": "Barcelona"
+   },
+   "away": {
+    "id": "382",
+    "name": "Man City"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T20:00Z",
+   "home": {
+    "id": "132",
+    "name": "Bayern"
+   },
+   "away": {
+    "id": "494",
+    "name": "Slavia Prague"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T20:00Z",
+   "home": {
+    "id": "360",
+    "name": "Man Utd"
+   },
+   "away": {
+    "id": "11420",
+    "name": "RB Leipzig"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-08T20:00Z",
+   "home": {
+    "id": "114",
+    "name": "Napoli"
+   },
+   "away": {
+    "id": "570",
+    "name": "Club Brugge"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T17:45Z",
+   "home": {
+    "id": "244",
+    "name": "Betis"
+   },
+   "away": {
+    "id": "2572",
+    "name": "Como"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T17:45Z",
+   "home": {
+    "id": "521",
+    "name": "S Bratislava"
+   },
+   "away": {
+    "id": "493",
+    "name": "Shakhtar"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T20:00Z",
+   "home": {
+    "id": "359",
+    "name": "Arsenal"
+   },
+   "away": {
+    "id": "86",
+    "name": "Real Madrid"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T20:00Z",
+   "home": {
+    "id": "124",
+    "name": "Dortmund"
+   },
+   "away": {
+    "id": "110",
+    "name": "Inter Milan"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T20:00Z",
+   "home": {
+    "id": "4411",
+    "name": "LASK Linz"
+   },
+   "away": {
+    "id": "436",
+    "name": "Fenerbahce"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T20:00Z",
+   "home": {
+    "id": "175",
+    "name": "Lens"
+   },
+   "away": {
+    "id": "2980",
+    "name": "Bodo/Glimt"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T20:00Z",
+   "home": {
+    "id": "364",
+    "name": "Liverpool"
+   },
+   "away": {
+    "id": "437",
+    "name": "FC Porto"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T20:00Z",
+   "home": {
+    "id": "148",
+    "name": "PSV"
+   },
+   "away": {
+    "id": "1068",
+    "name": "Atlético"
+   },
+   "score": null
+  },
+  {
+   "utc": "2026-12-09T20:00Z",
+   "home": {
+    "id": "134",
+    "name": "Stuttgart"
+   },
+   "away": {
+    "id": "166",
+    "name": "Lille"
+   },
+   "score": null
+  }
+ ],
+ "source": [
+  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261208",
+  "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20261209"
+ ],
+ "fetched": "2026-12-08 05:36 UTC"
+}
