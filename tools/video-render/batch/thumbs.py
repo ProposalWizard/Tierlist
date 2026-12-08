@@ -1,0 +1,48 @@
+# Thumbnail per video: big title, trophy, top-5 badges blurred (numbers too), years. python3 thumbs.py id [id...]
+import json,sys,os,subprocess,textwrap
+H=os.path.dirname(os.path.abspath(__file__));V=os.path.abspath(os.path.join(H,'..','..','..','docs','marketing','videos'))
+def lines(title):
+    ws=title.replace(':','').split();out=[];cur=''
+    for w in ws:
+        if len(cur)+len(w)+1>13 and cur:out.append(cur);cur=w
+        else:cur=(cur+' '+w).strip()
+    out.append(cur);return out[:4]
+def page(tl,sub,img,badges,imgw=520):
+    n=len(tl);fs=150 if n<=2 else 128 if n==3 else 108
+    big=max(range(n),key=lambda i:len(tl[i])) if n>1 else 0
+    hl=1 if n>=2 else 0
+    T=''.join(f'<div style="color:{"#ffd65a" if i==hl else "#fff"}">{x}</div>' for i,x in enumerate(tl))
+    bd=''.join(f'<div style="position:relative;width:150px;height:150px;border-radius:34px;background:{c};box-shadow:0 12px 30px rgba(0,0,0,.45);border:4px solid #fff;filter:blur(30px);display:flex;align-items:center;justify-content:center"><img src="file://{b}" style="width:104px;height:104px;object-fit:contain"><div style="position:absolute;right:-16px;bottom:-16px;width:62px;height:62px;border-radius:50%;background:#ffd65a;color:#1d1250;font-weight:900;font-size:36px;display:flex;align-items:center;justify-content:center;border:4px solid #1d1250">{k}</div></div>' for b,c,k in badges)
+    top=110+n*fs*0.97+40
+    return f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 45%,#5b3fd0 0%,#3a25a0 45%,#1d1250 100%)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 40px,transparent 40px 120px)"></div>
+<div style="position:absolute;top:100px;width:100%;text-align:center;font-weight:900;font-size:{fs}px;line-height:{fs*0.97:.0f}px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)">{T}</div>
+<div style="position:absolute;top:{top:.0f}px;bottom:620px;left:0;right:0;display:flex;align-items:center;justify-content:center"><div style="position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,90,.45),transparent 65%)"></div><img src="file://{img}" style="position:relative;max-width:{imgw}px;height:92%;object-fit:contain;filter:drop-shadow(0 20px 30px rgba(0,0,0,.55))"></div>
+<div style="position:absolute;top:1330px;width:100%;display:flex;justify-content:center;gap:26px;padding:0 50px;box-sizing:border-box">{bd}</div>
+<div style="position:absolute;top:1590px;width:100%;text-align:center;font-weight:900;font-size:64px;line-height:70px;text-shadow:0 4px 20px rgba(0,0,0,.5)">{sub}</div>
+<div style="position:absolute;bottom:60px;width:100%;text-align:center;font-weight:900;font-style:italic;font-size:44px;letter-spacing:7px;opacity:.9">KNOWITBALL</div></div></body></html>'''
+def shoot(html,out):
+    p=f'{H}/out/_t.html';open(p,'w').write(html)
+    js=f'const {{chromium}}=require("/opt/node-tools/node_modules/playwright");(async()=>{{const b=await chromium.launch({{args:["--allow-file-access-from-files"]}});const p=await b.newPage({{viewport:{{width:1080,height:1920}}}});await p.goto("file://{p}");await p.waitForTimeout(700);await p.screenshot({{path:"{out}"}});await b.close()}})()'
+    subprocess.run(['node','-e',js],check=True)
+def winners(i):
+    D=json.load(open(f'{H}/out/{i}.json'));tot={}
+    for s in D['seasons']:tot[s['w']]=tot.get(s['w'],0)+1
+    top=sorted(tot,key=lambda k:-tot[k])[:5];b=[(D['clubs'][k]['badge'],D['clubs'][k]['color'],tot[k]) for k in top]
+    y0=D['seasons'][0]['y'];y1=D['seasons'][-1]['y']
+    a=y0.split('/')[0];z=y1.split('/')[0];z=str(int(z)+1) if '/' in y1 else z
+    word='EVERY SEASON' if '/' in y0 else 'EVERY WINNER'
+    shoot(page(lines(D['title']),f'{word}<br><span style="color:#5cf0c4">{a} – {z}</span>',D['trophy'],b),f'{V}/b-{i}-thumbnail.png')
+def players(i,title,sub,img):
+    D=json.load(open(f'{H}/out/{i}.json'));tot={c['code']:0 for c in D['clubs']}
+    for s in D['steps']:
+        for k,v in s['counts'].items():tot[k]+=v
+    b=[(c['badge'],c['color'],tot[c['code']]) for c in sorted(D['clubs'],key=lambda c:-tot[c['code']])]
+    shoot(page(title,sub,img,b),f'{V}/b-{i}-thumbnail.png')
+if __name__=='__main__':
+    for i in sys.argv[1:]:
+        if i=='five':players(i,['MOST','TROPHIES'],'5 LEGENDS<br><span style="color:#5cf0c4">SEASON BY SEASON</span>',f'{H}/trophies/cl.png')
+        elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
+        elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')
+        else:winners(i)
+        print('thumb',i)

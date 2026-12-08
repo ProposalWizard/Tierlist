@@ -9,7 +9,7 @@ body{margin:0;background:#000}</style></head><body><canvas id="c" width="1080" h
 // window.setup(data) then window.draw(t). Sizes are the original's (720 x 1280) times 1.5.
 const W=1080,H=1920,c=document.getElementById("c"),g=c.getContext("2d");
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},lerp=(a,b,u)=>a+(b-a)*u;
-let STARTS=[],NOW=0,LG={},D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
+let CUR=-1,STARTS=[],NOW=0,LG={},D,IM={},TI={},ORD=[],TOT=[],STEP=3.4,T0=1.0,OUT=3.5;
 window.DUR=()=>STARTS[D.steps.length]+OUT;
 let ROW0=360,PITCH=280,RH=232;const X0=120,CODEW=70,GAP=30,TILEW0=200,LINE0=330,LINE1=1740;
 let TILEW=TILEW0;const barW=n=>(D&&D.fx?n<0:n<=0)?0:(D&&D.barMax?(D.barMin||100)+n/D.barMax*(D.barW||600):Math.min((110+1.45*n)*1.5,n*60));
@@ -52,10 +52,14 @@ function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge til
   const im=IM[k.code];if(im&&D.badge){g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(tx+TILEW/2,cy,Math.min(TILEW,RH)/2-8,0,7);g.fill();const sc=Math.min((TILEW-60)/im.width,(RH-50)/im.height);g.drawImage(im,tx+TILEW/2-im.width*sc/2,cy-im.height*sc/2,im.width*sc,im.height*sc)}else if(im){const hgt=RH*.74,sc2=Math.min(hgt/im.height,(TILEW*.6)/im.width),w3=im.width*sc2,h3=im.height*sc2;g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=18;g.shadowOffsetY=6;g.translate(tx+TILEW/2,y+RH-3);g.beginPath();g.rect(-w3,-h3-60,w3*2,h3+60+3);g.clip();g.drawImage(im,-w3/2,-h3,w3,h3);g.restore()}
   g.strokeStyle="#fff";g.lineWidth=5;rr(tx,y,TILEW,RH,34);g.stroke()}
  else{g.strokeStyle="#fff";g.lineWidth=5;g.stroke();const im=IM[k.code];if(im){const sc=Math.min(172/im.width,190/im.height);g.drawImage(im,tx+TILEW/2-im.width*sc/2,cy-im.height*sc/2,im.width*sc,im.height*sc)}}
- if(flash>0){g.globalAlpha=flash;g.fillStyle="#fff";rr(tx,y,TILEW,RH,34);g.fill()}g.restore();g.restore()}
+ if(flash>0){g.globalAlpha=flash;g.fillStyle="#fff";rr(tx,y,TILEW,RH,34);g.fill()}g.restore();
+ const ri=D.retired&&D.retired[k.code];if(ri!=null&&(NOW>=STARTS[D.steps.length]||CUR>=ri)){const re=NOW>=STARTS[D.steps.length]?1:ez((NOW-STARTS[ri])/.5);g.save();g.globalAlpha=.6*re;g.fillStyle="#2a2440";rr(bx,y,tx-bx+TILEW,RH,34);g.fill();g.globalAlpha=re;
+  g.strokeStyle="rgba(255,90,90,.9)";g.lineWidth=12;g.lineCap="round";g.beginPath();g.moveTo(tx+40,y+40);g.lineTo(tx+TILEW-40,y+RH-40);g.moveTo(tx+TILEW-40,y+40);g.lineTo(tx+40,y+RH-40);g.stroke();
+  g.translate(tx+TILEW+30,cy);g.rotate(-.06);rr(0,-34,230,68,16);g.fillStyle="#e8392f";g.fill();g.strokeStyle="#fff";g.lineWidth=4;g.stroke();t("RETIRED",115,2,40,"#fff",{a:"center",w:900,ls:2});g.restore()}
+ g.restore()}
 window.draw=tt=>{NOW=tt;bg();let zoomed=false;
  t(D.title,W/2,D.titleY??158,D.titleSize??66,"#fff",{a:"center",w:800,shadow:22,maxW:960});
- const n=D.steps.length,s=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})(),u=s<0?0:(tt-STARTS[s])*(D.uk||3.4/STEP),fin=tt>=STARTS[n];
+ const n=D.steps.length,s=CUR=tt<T0?-1:(()=>{let i=0;while(i<n-1&&tt>=STARTS[i+1])i++;return i})(),u=s<0?0:(tt-STARTS[s])*(D.uk||3.4/STEP),fin=tt>=STARTS[n];
  const prevOrd=s<0?ORD[0]:ORD[s],newOrd=fin?ORD[n]:ORD[s<0?0:s+1],mv=fin?1:eio((u-2.55)/.65);
  const posOf=code=>{const a=prevOrd.indexOf(code),b=newOrd.indexOf(code),m=fin?1:eio((u-2.55+(D.rs||0)-.085*b)/.55);return a+(b-a)*m};
  const live=!fin&&s>=0,st=live?D.steps[s]:null;
