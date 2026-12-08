@@ -1,0 +1,440 @@
+<title>Posting Everywhere Setup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a setup guide Harry follows on his phone, step by step
+   IDEA a pre-flight checklist: each app is a row with lights, then numbered steps
+   PICTURE the status board (app x built / set up / connected) at the top, plus one diagram per section
+   COLOUR house dark green ground, green = built, amber = needs you, red = not built, blue = Claude's job
+   TYPE system sans, house style
+   LAYOUT one column, 760px max, stacked; tables and SVGs scroll inside their own box */
+:root{--bg:#0b100e;--card:#141d18;--card2:#192520;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--ink3:#6f8679;--green:#3ddc84;--amber:#f5b942;--red:#ff6b6b;--blue:#6fb8ff;--violet:#b18cff;--r:12px}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f4f7f5;--card:#fff;--card2:#eef3f0;--line:#dae4de;--ink:#0e1613;--ink2:#4a6157;--ink3:#6b8176;--green:#0f9d58;--amber:#a8730a;--red:#c62828;--blue:#1565c0;--violet:#6a3fc0}}
+:root[data-theme="dark"]{--bg:#0b100e;--card:#141d18;--card2:#192520;--line:#24332b;--ink:#f2f7f4;--ink2:#9fb6aa;--ink3:#6f8679;--green:#3ddc84;--amber:#f5b942;--red:#ff6b6b;--blue:#6fb8ff;--violet:#b18cff}
+:root[data-theme="light"]{--bg:#f4f7f5;--card:#fff;--card2:#eef3f0;--line:#dae4de;--ink:#0e1613;--ink2:#4a6157;--ink3:#6b8176;--green:#0f9d58;--amber:#a8730a;--red:#c62828;--blue:#1565c0;--violet:#6a3fc0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding-bottom:70px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{padding:38px 0 4px}
+.ver{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;background:var(--green);color:#06170e;padding:4px 10px;border-radius:999px}
+h1{font-size:clamp(28px,7.5vw,40px);line-height:1.05;margin:12px 0 8px;letter-spacing:-.025em}
+.sub{color:var(--ink2);font-size:14.5px;margin:0 0 20px}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;margin:40px 0 12px;display:flex;align-items:center;gap:9px}
+h2 i{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+h3{font-size:16px;margin:22px 0 6px}
+.g{color:var(--green)}.g i{background:var(--green)}
+.a{color:var(--amber)}.a i{background:var(--amber)}
+.b{color:var(--blue)}.b i{background:var(--blue)}
+.v{color:var(--violet)}.v i{background:var(--violet)}
+.m{color:var(--ink3)}.m i{background:var(--ink3)}
+.dt{color:var(--ink2);font-size:14.5px;margin:0 0 10px}
+.dt b{color:var(--ink)}
+ol.st{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}
+ol.st>li{counter-increment:s;position:relative;padding:11px 0 11px 38px;border-bottom:1px solid var(--line)}
+ol.st>li:last-child{border-bottom:0}
+ol.st>li::before{content:counter(s);position:absolute;left:0;top:10px;width:26px;height:26px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:13px;text-align:center;line-height:24px;color:var(--ink)}
+.hd{font-weight:700}
+.sm{color:var(--ink2);font-size:14px;margin-top:3px}
+.who{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.you{background:rgba(245,185,66,.16);color:var(--amber)}
+.cl{background:rgba(111,184,255,.16);color:var(--blue)}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.p-g{background:rgba(61,220,132,.15);color:var(--green)}
+.p-a{background:rgba(245,185,66,.15);color:var(--amber)}
+.p-r{background:rgba(255,107,107,.15);color:var(--red)}
+.p-b{background:rgba(111,184,255,.15);color:var(--blue)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.84em;background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink);overflow-wrap:anywhere}
+.alert{border:1px solid var(--line);border-left:3px solid var(--red);background:var(--card);border-radius:var(--r);padding:13px 15px;margin:12px 0}
+.alert.am{border-left-color:var(--amber)}.alert.gr{border-left-color:var(--green)}
+.alert .t{font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin-bottom:5px}
+.alert.am .t{color:var(--amber)}.alert.gr .t{color:var(--green)}
+.alert p{margin:0;font-size:14px;color:var(--ink2)}
+.alert p+p{margin-top:6px}
+.box{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:14px;overflow-x:auto}
+.cap{font-size:12.5px;color:var(--ink3);margin:7px 0 0}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:0 14px;margin:10px 0 0}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;list-style:none;padding:12px 0;font-size:13.5px;font-weight:700;color:var(--ink2);display:flex;gap:7px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";transition:transform .15s;color:var(--ink3)}
+details[open] summary::before{transform:rotate(90deg)}
+details p,details li{color:var(--ink2);font-size:14px}
+details ul{padding-left:18px;margin:0 0 8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+tr:last-child td{border-bottom:0}
+td{color:var(--ink2)}
+td:first-child{color:var(--ink);font-weight:700}
+/* status board */
+.board{border:1px solid var(--line);border-radius:var(--r);background:var(--card);overflow:hidden}
+.brow{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.brow:last-child{border-bottom:0}
+.brow.h{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);padding-block:8px}
+.app{font-weight:700;font-size:14.5px;line-height:1.25}
+.app small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+.lt{height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;text-align:center;line-height:1.1;padding:0 4px}
+.on{background:rgba(61,220,132,.18);color:var(--green)}
+.need{background:rgba(245,185,66,.18);color:var(--amber)}
+.no{background:rgba(255,107,107,.13);color:var(--red)}
+.q{background:var(--card2);color:var(--ink3);border:1px dashed var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px;color:var(--ink2);margin:9px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.calls{list-style:none;margin:0;padding:0}
+.calls li{padding:12px 0;border-bottom:1px solid var(--line)}
+.calls li:last-child{border-bottom:0}
+.calls .rec{font-size:13.5px;color:var(--ink2);margin-top:3px}
+.calls .rec b{color:var(--green)}
+footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--ink3);font-size:12.5px}
+table.keys code{overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+@media(max-width:600px){table.keys tr:first-child{display:none}table.keys tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--line)}table.keys tr:last-child{border-bottom:0}table.keys td{border:0}table.keys td:first-child{grid-column:1/-1;padding-bottom:0;white-space:normal}table.keys td:first-child code{display:inline-block;margin:0 4px 4px 0}}
+svg text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+@media(max-width:480px){.brow{grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,.9fr));padding-inline:9px;gap:4px}.lt{font-size:10px;height:30px}}
+</style>
+<div class="wrap">
+<header>
+  <span class="ver">SETUP GUIDE</span>
+  <h1>Post every video everywhere, from one button</h1>
+  <p class="sub">Our site already posts to Instagram, Facebook and YouTube. What is left is mostly clicking: one Meta business setup, one Google check, a few keys. TikTok is not built yet. Written 8 Dec 2026 from the code on branch Harry; nobody has checked the live site in this chat.</p>
+</header>
+
+<div class="board" role="table" aria-label="Where each app is today">
+  <div class="brow h" role="row"><span>App</span><span>Code</span><span>Setup</span><span>Live?</span></div>
+  <div class="brow" role="row"><span class="app">Instagram Reels<small>via the Facebook Page</small></span><span class="lt on">Built</span><span class="lt need">Needs you</span><span class="lt q">Check</span></div>
+  <div class="brow" role="row"><span class="app">Facebook Reels<small>3 to 90 s</small></span><span class="lt on">Built</span><span class="lt need">Needs you</span><span class="lt q">Check</span></div>
+  <div class="brow" role="row"><span class="app">YouTube Shorts<small>upload + views, likes</small></span><span class="lt on">Built</span><span class="lt need">Needs you</span><span class="lt q">Check</span></div>
+  <div class="brow" role="row"><span class="app">YouTube deep numbers<small>retention, impressions</small></span><span class="lt no">Not built</span><span class="lt on">Login ready</span><span class="lt q">n/a</span></div>
+  <div class="brow" role="row"><span class="app">TikTok</span><span class="lt no">Not built</span><span class="lt need">App + audit</span><span class="lt q">n/a</span></div>
+  <div class="brow" role="row"><span class="app">Threads</span><span class="lt no">Not built</span><span class="lt need">Small</span><span class="lt q">n/a</span></div>
+  <div class="brow" role="row"><span class="app">X</span><span class="lt no">Not built</span><span class="lt need">Pay per post</span><span class="lt q">n/a</span></div>
+</div>
+<div class="legend"><span><i style="background:var(--green)"></i>done</span><span><i style="background:var(--amber)"></i>needs you to click</span><span><i style="background:var(--red)"></i>Claude has to build it</span><span><i style="background:var(--card2);border:1px dashed var(--ink3)"></i>only the live site knows</span></div>
+<p class="cap">"In our code" was read from <code>lib/publish/</code>. "Connected?" cannot be seen from this chat (the database and Vercel connectors do not work here), so step 0 is you looking.</p>
+
+<div class="alert gr">
+  <div class="t">Good news since the last guide</div>
+  <p><b>YouTube no longer locks API uploads to private.</b> Google changed this on 2 Nov 2026. Our older notes (and Brain note FACT-KIB-013) say "private until the audit". That is now out of date. Check it with one test Short (YouTube, step 6).</p>
+</div>
+
+<!-- 0 -->
+<h2 class="a"><i></i>0 · Check what is connected (2 minutes)</h2>
+<p class="dt">The site has three sets of accounts, called spaces: Football and Content are Mikey's own, <b>Knowitball</b> is the team's. Everything in this guide is for the <b>Knowitball</b> space.</p>
+<div class="box">
+<svg viewBox="0 0 520 212" width="100%" style="display:block;max-width:520px" role="img" aria-label="The Accounts page, Knowitball tab">
+  <rect x="1" y="1" width="518" height="210" rx="12" fill="var(--card2)" stroke="var(--line)"/>
+  <text x="18" y="30" font-size="15" font-weight="700" fill="var(--ink)">Admin › Marketing › Accounts</text>
+  <g font-size="12" font-weight="700">
+    <rect x="18" y="44" width="78" height="26" rx="13" fill="var(--card)" stroke="var(--line)"/><text x="57" y="61" text-anchor="middle" fill="var(--ink3)">Football</text>
+    <rect x="104" y="44" width="78" height="26" rx="13" fill="var(--card)" stroke="var(--line)"/><text x="143" y="61" text-anchor="middle" fill="var(--ink3)">Content</text>
+    <rect x="190" y="44" width="96" height="26" rx="13" fill="var(--green)"/><text x="238" y="61" text-anchor="middle" fill="#06170e">Knowitball</text>
+  </g>
+  <rect x="18" y="82" width="484" height="28" rx="7" fill="rgba(245,185,66,.15)"/>
+  <text x="30" y="101" font-size="12.5" fill="var(--amber)" font-weight="700">Missing: names of any keys not set yet</text>
+  <g font-size="13">
+    <text x="18" y="138" fill="var(--ink)" font-weight="700">Instagram</text><text x="140" y="138" fill="var(--ink2)">@account name, or "not connected"</text>
+    <text x="18" y="164" fill="var(--ink)" font-weight="700">Facebook</text><text x="140" y="164" fill="var(--ink2)">Page name, or "not connected"</text>
+    <text x="18" y="190" fill="var(--ink)" font-weight="700">YouTube</text><text x="140" y="190" fill="var(--ink2)">channel name, or "not connected"</text>
+  </g>
+</svg>
+</div>
+<p class="cap">A drawing of what to look for, not a screenshot. The amber line only shows when a key is missing.</p>
+<ol class="st">
+  <li><span class="who you">You</span><span class="hd">Open the Accounts page on the Knowitball tab.</span><div class="sm"><code>https://knowitball.co.uk/admin/marketing/publish?space=kib</code>, signed in as an admin.</div></li>
+  <li><span class="who you">You</span><span class="hd">Read the amber line, if there is one.</span><div class="sm">It lists any missing key by name, for example <code>META_APP_ID + META_APP_SECRET</code>.</div></li>
+  <li><span class="who you">You</span><span class="hd">Read the three account names.</span><div class="sm">They must be the <b>Knowitball</b> accounts, not Mikey's.</div></li>
+  <li><span class="who you">You</span><span class="hd">Screenshot it and paste it in the chat.</span><div class="sm">Claude says which sections below you still need. If all three show Knowitball names and there is no amber line, skip to the test post in each section.</div></li>
+</ol>
+
+<!-- 1 -->
+<h2 class="v"><i></i>1 · The keys, once, in Vercel</h2>
+<p class="dt">A key (an environment variable: a named setting the site reads, kept secret by Vercel) goes in <b>vercel.com → Projects → tierlist → Settings → Environment Variables</b>. Tick <b>Production</b>. After any change, <b>Deployments → the Production / Current row → ⋯ → Redeploy</b>. The site only reads new keys after a redeploy.</p>
+<p class="dt">Mikey's copy already runs on most of these, so most should exist. Only names are listed here; never paste a value into a chat.</p>
+<div class="tw"><table class="keys">
+<tr><th>Key</th><th>What it is</th><th>State</th></tr>
+<tr><td><code>PUBLISH_TOKEN_KEY</code></td><td>Locks the saved logins. Never change it, or every account must reconnect.</td><td><span class="pill p-g">likely set</span></td></tr>
+<tr><td><code>PUBLISH_CRON_SECRET</code></td><td>Password for the 5-minute timer that posts.</td><td><span class="pill p-g">likely set</span></td></tr>
+<tr><td><code>PUBLISH_AGENT_TOKEN</code></td><td>"Secret B": lets a Claude chat post.</td><td><span class="pill p-g">likely set</span></td></tr>
+<tr><td><code>META_APP_ID</code>, <code>META_APP_SECRET</code></td><td>The Meta app (Facebook + Instagram).</td><td><span class="pill p-g">likely set</span></td></tr>
+<tr><td><code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code></td><td>The Google app (YouTube). Not the same as <code>NEXT_PUBLIC_GOOGLE_CLIENT_ID</code>.</td><td><span class="pill p-g">likely set</span></td></tr>
+<tr><td><code>R2_ACCOUNT_ID</code>, <code>R2_ACCESS_KEY_ID</code>, <code>R2_SECRET_ACCESS_KEY</code>, <code>R2_BUCKET</code></td><td>The team's video storage. The Knowitball space posts from here.</td><td><span class="pill p-a">check</span></td></tr>
+<tr><td><code>NEXT_PUBLIC_APP_URL</code></td><td>Must be <code>https://knowitball.co.uk</code>. The login return addresses are built from it.</td><td><span class="pill p-g">set</span></td></tr>
+<tr><td><code>META_LOGIN_CONFIG_ID</code></td><td>Optional. Only if the Meta app uses "Facebook Login for Business" configurations.</td><td><span class="pill p-b">optional</span></td></tr>
+<tr><td><code>META_GRAPH_VERSION</code></td><td>Optional. Default <code>v23.0</code>.</td><td><span class="pill p-b">optional</span></td></tr>
+<tr><td><code>DISCORD_VIDEO_WEBHOOK</code></td><td>Optional. Posts each live Knowitball Short to Discord #youtube.</td><td><span class="pill p-b">optional</span></td></tr>
+</table></div>
+<div class="alert am"><div class="t">Check the storage pair</div><p>On 23 Nov the team bucket answered "401: wrong login": <code>R2_ACCESS_KEY_ID</code> had been changed but <code>R2_SECRET_ACCESS_KEY</code> had not. If Marketing → Uploads works today, it is fixed. If not, make a new R2 token on <code>kib-marketing</code> and paste <b>both</b> halves. Without this, nothing in the Knowitball space can post.</p></div>
+<details><summary>Every key the code reads, and where</summary>
+<ul>
+<li><code>lib/publish/crypto.ts</code>: PUBLISH_TOKEN_KEY</li>
+<li><code>lib/publish/auth.ts</code>: PUBLISH_AGENT_TOKEN, PUBLISH_CRON_SECRET, CRON_SECRET (Vercel's own timer, other option), PUBLISH_OWNER_EMAIL (locks Football and Content to Mikey), NEXT_PUBLIC_APP_URL</li>
+<li><code>lib/publish/meta.ts</code>: META_APP_ID, META_APP_SECRET, META_LOGIN_CONFIG_ID, META_GRAPH_VERSION</li>
+<li><code>app/api/admin/publish/callback/[platform]/route.ts</code>: META_PAGE_ID (Football space only)</li>
+<li><code>lib/publish/youtube.ts</code>: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET</li>
+<li><code>lib/publish/storage.ts</code>: R2_* (team, Knowitball space), PUBLISH_R2_* (Mikey's own)</li>
+<li><code>lib/publish/discordVideo.ts</code>: DISCORD_VIDEO_WEBHOOK (or the Discord bot)</li>
+<li>The timer itself is a Supabase job (<code>supabase/migrations/publishing.sql</code>, "publish-tick", every 5 minutes), not a Vercel cron.</li>
+</ul></details>
+
+<!-- 2 META BUSINESS -->
+<h2 class="a"><i></i>2 · Meta business setup (the big one)</h2>
+<p class="dt">A <b>business portfolio</b> (Meta's new name for Business Manager) is one folder that owns the Knowitball Facebook Page, the Instagram account, the people allowed to run them, and the app. The site's Connect button then logs in as one of those people.</p>
+<div class="box">
+<svg viewBox="0 0 560 300" width="100%" style="display:block;min-width:330px" role="img" aria-label="What lives inside the business portfolio">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
+  <rect x="6" y="6" width="370" height="288" rx="14" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="22" y="30" font-size="13" font-weight="800" fill="var(--amber)">Knowitball business portfolio</text>
+  <g fill="var(--card2)" stroke="var(--line)" stroke-width="1.5">
+    <rect x="22" y="46" width="150" height="62" rx="10"/><rect x="210" y="46" width="150" height="62" rx="10"/>
+    <rect x="22" y="132" width="150" height="62" rx="10"/><rect x="210" y="132" width="150" height="62" rx="10"/>
+    <rect x="22" y="218" width="338" height="60" rx="10"/>
+  </g>
+  <g font-size="13.5" font-weight="700" fill="var(--ink)">
+    <text x="97" y="72" text-anchor="middle">Facebook Page</text><text x="285" y="72" text-anchor="middle">Instagram</text>
+    <text x="97" y="158" text-anchor="middle">People</text><text x="285" y="158" text-anchor="middle">Meta app</text>
+    <text x="191" y="242" text-anchor="middle">System user (optional)</text>
+  </g>
+  <g font-size="11.5" fill="var(--ink2)">
+    <text x="97" y="92" text-anchor="middle">Knowitball</text><text x="285" y="92" text-anchor="middle">professional account</text>
+    <text x="97" y="178" text-anchor="middle">Harry · Mikey · Leo</text><text x="285" y="178" text-anchor="middle">"Socials", Business type</text>
+    <text x="191" y="262" text-anchor="middle">a robot login that never leaves the team</text>
+  </g>
+  <path d="M172 77H208" stroke="var(--green)" stroke-width="3"/>
+  <text x="190" y="122" font-size="10.5" fill="var(--green)" text-anchor="middle" font-weight="700">linked</text>
+  <path d="M376 162H420" stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="424" y="124" width="130" height="76" rx="12" fill="rgba(61,220,132,.1)" stroke="var(--green)"/>
+  <text x="489" y="152" font-size="13" font-weight="700" fill="var(--green)" text-anchor="middle">knowitball.co.uk</text>
+  <text x="489" y="171" font-size="11.5" fill="var(--ink2)" text-anchor="middle">Connect button</text>
+  <text x="489" y="187" font-size="11.5" fill="var(--ink2)" text-anchor="middle">posts every 5 min</text>
+</svg>
+</div>
+<p class="cap">Look at the green line: Instagram can only be posted to through the Facebook Page it is linked to. No Page, no Instagram posting (with the way our code works).</p>
+
+<h3>A. Make the portfolio</h3>
+<ol class="st">
+  <li><span class="who you">You</span><span class="hd">Decide who owns it</span><div class="sm">The owner can remove everyone else. See "Your calls" at the end. If Knowitball already has a portfolio, skip to B.</div></li>
+  <li><span class="who you">You</span><span class="hd">Go to <code>business.facebook.com</code> → <b>Create a business portfolio</b></span><div class="sm">Name: Knowitball. Your name. Business email: <code>knowitballcontact@gmail.com</code>. Confirm the email Meta sends.</div></li>
+</ol>
+
+<h3>B. Put the Page and Instagram inside it</h3>
+<ol class="st">
+  <li><span class="who you">You</span><span class="hd">Make the Instagram account professional</span><div class="sm">Instagram app → Profile → ☰ → <b>Account type and tools → Switch to professional account</b> (Business or Creator both work).</div></li>
+  <li><span class="who you">You</span><span class="hd">Link Instagram to the Knowitball Facebook Page</span><div class="sm">The Page → <b>Settings → Linked accounts → Instagram → Connect</b> → log in as the Knowitball Instagram.</div></li>
+  <li><span class="who you">You</span><span class="hd">Add the Page to the portfolio</span><div class="sm">business.facebook.com → <b>Settings</b> (cog) → <b>Accounts → Pages → + Add → Add an existing Facebook Page</b>. If another portfolio holds it, choose <b>Request access</b> instead and ask its owner to approve.</div></li>
+  <li><span class="who you">You</span><span class="hd">Add the Instagram account</span><div class="sm"><b>Accounts → Instagram accounts → + Add</b> → log in to Instagram.</div></li>
+</ol>
+
+<h3>C. People, and the trap that breaks Instagram</h3>
+<ol class="st">
+  <li><span class="who you">You</span><span class="hd">Invite Mikey and Leo</span><div class="sm"><b>Users → People → Invite people</b>. Then <b>Assign assets</b>: Page = full control; Instagram = full control.</div></li>
+  <li><span class="who you">You</span><span class="hd">Also give the person who will press Connect direct access to the Page</span><div class="sm">The Page itself → <b>Settings → Page setup → Page access → Add new</b> → pick the person → <b>Facebook access</b> with full control. Do this as well as step 1.</div></li>
+</ol>
+<div class="alert"><div class="t">Why step 2 matters</div><p>Meta's own docs say: if a person's Page access comes <b>only through a business portfolio</b>, Instagram posting also needs two extra permissions, <code>ads_management</code> and <code>ads_read</code>. Our Connect button does not ask for those two. So Instagram can fail with a permissions error. Direct Page access avoids it. Seen in Meta's docs; not yet seen happen to us.</p><p>Other fix: Claude adds the two permissions to the code, and you add them in the app (section 3, step 3). Small change.</p></div>
+
+<h3>D. The app's people</h3>
+<ol class="st">
+  <li><span class="who you">Mikey</span><span class="hd">Add the Connect person to the Meta app</span><div class="sm">developers.facebook.com → the app (Mikey's "Socials") → <b>App roles → Roles → Add people</b> → Administrator or Developer. They accept in their Facebook notifications.</div></li>
+</ol>
+<p class="dt">Why: the app has <b>Standard Access</b> (the free level every Business app gets). Standard Access only works for people with a role on the app. That is fine for us: we only post to our own Page. No App Review needed.</p>
+
+<h3>E. Business verification: not needed now</h3>
+<p class="dt">Verification (sending Meta company documents) is only needed for <b>Advanced Access</b>, which is for apps that post to other people's accounts. We don't. Skip it unless Meta asks.</p>
+
+<h3>F. System user: an optional safety net</h3>
+<p class="dt">Today the login belongs to one person. If they leave the Page or change their Facebook password, posting can stop until someone presses Connect again (reasoned from Meta's token rules, not seen). A <b>system user</b> is a robot account inside the portfolio with a token that can be set to never expire.</p>
+<ol class="st">
+  <li><span class="who you">You</span><span class="hd">Connect the app to the portfolio</span><div class="sm"><b>Accounts → Apps → + Add → Connect an app ID</b>. The app must belong to the same portfolio as the system user.</div></li>
+  <li><span class="who you">You</span><span class="hd">Make the system user</span><div class="sm"><b>Users → System users → + Add</b> → name it "Knowitball poster" → role Admin → <b>Assign assets</b>: the Page and Instagram, full control.</div></li>
+  <li><span class="who you">You</span><span class="hd">Generate a token</span><div class="sm"><b>Generate new token</b> → pick the app → Expiry <b>Never</b> → tick the permissions in section 3. Copy it into a password manager. Never into a chat.</div></li>
+  <li><span class="who cl">Claude</span><span class="hd">Teach the site to use it</span><div class="sm">Not built: the site only takes logins through the Connect button today. Needs a small new "use the system token" path and one Vercel key.</div></li>
+</ol>
+
+<!-- 3 -->
+<h2 class="a"><i></i>3 · Facebook + Instagram: the app and the connect</h2>
+<p class="dt">One Meta app and one login connect both. Mikey's app "Socials" already does this for his space; the same app serves the Knowitball space. Steps 1 to 5 are for checking it, or for a new app.</p>
+<div class="box">
+<svg viewBox="0 0 560 120" width="100%" style="display:block;min-width:330px" role="img" aria-label="Connect flow">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
+  <g fill="var(--card2)" stroke="var(--line)" stroke-width="1.5"><rect x="4" y="22" width="120" height="70" rx="11"/><rect x="148" y="22" width="120" height="70" rx="11"/><rect x="292" y="22" width="120" height="70" rx="11"/></g>
+  <rect x="436" y="22" width="120" height="70" rx="11" fill="rgba(61,220,132,.1)" stroke="var(--green)"/>
+  <g font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="64" y="52">Press Connect</text><text x="208" y="52">Meta asks</text><text x="352" y="52">Back to site</text></g>
+  <text x="496" y="52" font-size="13" font-weight="700" fill="var(--green)" text-anchor="middle">Green line</text>
+  <g font-size="11" fill="var(--ink2)" text-anchor="middle"><text x="64" y="72">Knowitball tab</text><text x="208" y="72">tick the Page + IG</text><text x="352" y="72">.../callback/meta</text><text x="496" y="72">Page + @instagram</text></g>
+  <g stroke="var(--ink3)" stroke-width="2" marker-end="url(#ar2)"><path d="M124 57H146"/><path d="M268 57H290"/><path d="M412 57H434"/></g>
+</svg>
+</div>
+<ol class="st">
+  <li><span class="who you">You / Mikey</span><span class="hd">Open the app</span><div class="sm"><code>developers.facebook.com/apps</code> in a private window, logged in as the person with a role on it.</div></li>
+  <li><span class="who you">You</span><span class="hd">Check it is Published</span><div class="sm">Left menu → <b>Publish</b>. If it says Unpublished, fix what it lists and publish. While unpublished, Reels it posts are hidden from everyone outside the app (this happened to Mikey's first Reel).</div></li>
+  <li><span class="who you">You</span><span class="hd">Check the permissions say "Ready for testing"</span><div class="sm"><b>Use cases → Customize → Permissions</b>, then <b>+ Add</b> next to each one listed in the toggle below. Never press <b>Actions → Add to app review</b>, and never <b>Become a Tech Provider</b> (cannot be undone).</div></li>
+  <li><span class="who you">You</span><span class="hd">Check the return addresses</span><div class="sm"><b>Facebook Login for Business → Settings → Valid OAuth Redirect URIs</b> holds both:<br><code>https://knowitball.co.uk/api/admin/publish/callback/meta</code><br><code>https://www.knowitball.co.uk/api/admin/publish/callback/meta</code></div></li>
+  <li><span class="who you">You</span><span class="hd">Only for a new app: copy two values into Vercel</span><div class="sm"><b>App settings → Basic</b> → App ID → <code>META_APP_ID</code>; App secret → <code>META_APP_SECRET</code>. Redeploy. This would also change Mikey's spaces, so it is a "Your call".</div></li>
+  <li><span class="who you">You</span><span class="hd">Connect</span><div class="sm">Accounts page → <b>Knowitball</b> tab → <b>Connect Facebook + Instagram</b> → log in as the Page person → press <b>Edit settings</b> (not Continue) → <b>Opt in to current Pages only</b> → tick only the <b>Knowitball</b> Page → tick the <b>Knowitball</b> Instagram → allow all → Save.</div></li>
+  <li><span class="who you">You</span><span class="hd">Test</span><div class="sm">Marketing → Post → Knowitball → a 10-second vertical video → tick Facebook and Instagram → Post now. Within about 10 minutes each row shows an <b>open</b> link. Open both on your phone, logged out or as a friend, to see it is really public.</div></li>
+</ol>
+<details><summary>The 8 permissions our Connect button asks for</summary>
+<ul>
+<li><code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>pages_manage_posts</code>: Facebook Reels (Meta's Reels guide lists exactly these three)</li>
+<li><code>read_insights</code>: Facebook numbers</li>
+<li><code>business_management</code>: Pages held in a business portfolio</li>
+<li><code>instagram_basic</code>, <code>instagram_content_publish</code>: Instagram Reels</li>
+<li><code>instagram_manage_insights</code>: Instagram numbers</li>
+</ul>
+<p><code>publishing_video</code> from the brief is not a current Meta permission name we could find; Reels need only <code>pages_manage_posts</code>. Not asked for today: <code>ads_management</code>, <code>ads_read</code> (see the trap in 2C).</p></details>
+<details><summary>Common errors: Facebook and Instagram</summary>
+<div class="tw"><table>
+<tr><th>You see</th><th>Fix</th></tr>
+<tr><td>"Invalid Scopes"</td><td>A permission is not added in the app. Step 3, press + Add.</td></tr>
+<tr><td>"No Facebook Page came back"</td><td>Pages weren't ticked, or the person has no role on the Page. Press Edit settings and tick it; or 2C step 2.</td></tr>
+<tr><td>Green line shows Mikey's Page</td><td>You were on the wrong tab, or ticked his Page too. Knowitball tab, Reconnect, tick only Knowitball.</td></tr>
+<tr><td>"No Instagram is linked to this Page yet"</td><td>2B steps 1 and 2, then Reconnect.</td></tr>
+<tr><td>Instagram fails, Facebook works, permissions error</td><td>The business portfolio trap, 2C.</td></tr>
+<tr><td>Facebook says posted, Page shows nothing</td><td>App unpublished (step 2), or the video is outside 3 to 90 s or not 9:16.</td></tr>
+<tr><td>"Continue as" shows the wrong person</td><td>Meta reuses the browser's login. Private window.</td></tr>
+<tr><td>Instagram stuck "processing", then ERROR</td><td>The video file could not be fetched (storage keys, section 1) or the format is wrong.</td></tr>
+</table></div></details>
+
+<!-- 4 YOUTUBE -->
+<h2 class="a"><i></i>4 · YouTube: the Google side</h2>
+<p class="dt">YouTube needs a Google Cloud project (Google's place for apps that use its services) with two services switched on, a login screen, and the channel's owner pressing Connect. Mikey's project is already made and serves every space.</p>
+<div class="box">
+<svg viewBox="0 0 560 150" width="100%" style="display:block;min-width:330px" role="img" aria-label="Google pieces">
+  <rect x="4" y="6" width="552" height="138" rx="12" fill="none" stroke="var(--line)" stroke-dasharray="6 5"/>
+  <text x="18" y="28" font-size="12.5" font-weight="800" fill="var(--ink3)">Google Cloud project</text>
+  <g fill="var(--card2)" stroke="var(--line)" stroke-width="1.5"><rect x="18" y="42" width="160" height="88" rx="10"/><rect x="200" y="42" width="160" height="88" rx="10"/><rect x="382" y="42" width="160" height="88" rx="10"/></g>
+  <g font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle"><text x="98" y="68">Two services on</text><text x="280" y="68">Login screen</text><text x="462" y="68">Web client</text></g>
+  <g font-size="11.5" fill="var(--ink2)" text-anchor="middle"><text x="98" y="90">YouTube Data API v3</text><text x="98" y="108">YouTube Analytics API</text>
+  <text x="280" y="90" fill="var(--amber)" font-weight="700">must be In production</text><text x="280" y="108">Testing = logout every 7 days</text>
+  <text x="462" y="90">2 return addresses</text><text x="462" y="108">→ GOOGLE_CLIENT_ID/SECRET</text></g>
+</svg>
+</div>
+<ol class="st">
+  <li><span class="who you">Mikey</span><span class="hd">Check the two services are on</span><div class="sm"><code>console.cloud.google.com</code> → the project → <b>APIs &amp; Services → Enabled APIs</b>: YouTube Data API v3 and YouTube Analytics API.</div></li>
+  <li><span class="who you">Mikey</span><span class="hd">Check the login screen is "In production"</span><div class="sm"><b>Google Auth Platform → Audience</b>. If it says <b>Testing</b>, press <b>Publish app</b>. In Testing, Google ends the login after 7 days and posting stops. No Google review is needed for our own use; people just see a warning screen.</div></li>
+  <li><span class="who you">Mikey</span><span class="hd">Check the return addresses</span><div class="sm"><b>Clients → the Web client → Authorised redirect URIs</b>:<br><code>https://knowitball.co.uk/api/admin/publish/callback/youtube</code><br><code>https://www.knowitball.co.uk/api/admin/publish/callback/youtube</code></div></li>
+  <li><span class="who you">You</span><span class="hd">Connect the Knowitball channel</span><div class="sm">Accounts page → <b>Knowitball</b> tab → <b>Connect YouTube</b> → the Google account that owns the Knowitball channel → if the channel is a Brand Account, pick it in Google's list → if it says "Google hasn't verified this app": <b>Advanced → Go to (app name)</b> → allow all three.</div></li>
+  <li><span class="who you">You</span><span class="hd">Check the name</span><div class="sm">The green line says "YouTube: (Knowitball channel name)".</div></li>
+  <li><span class="who you">You</span><span class="hd">Test one Short</span><div class="sm">Marketing → Post → tick YouTube → title → Post now. Open the link logged out. <b>If it is public, the old private lock is gone for us too.</b> If it is private, tell Claude: the project then needs Google's audit (form: "YouTube API Services – Audit and Quota Extension").</div></li>
+</ol>
+<details><summary>Common errors: YouTube</summary>
+<div class="tw"><table>
+<tr><th>You see</th><th>Fix</th></tr>
+<tr><td><code>Error 400: redirect_uri_mismatch</code></td><td>A return address is missing (step 3). Add both; wait 5 minutes.</td></tr>
+<tr><td>"Google gave no refresh token"</td><td>Google account → Security → Third-party access → remove the app → Connect again.</td></tr>
+<tr><td>"This Google login has no YouTube channel"</td><td>You picked the person, not the Brand Account that owns the channel.</td></tr>
+<tr><td>Worked, then "needs connecting again" a week later</td><td>Login screen still in Testing (step 2).</td></tr>
+<tr><td><code>access_denied</code> / not a test user</td><td>App in Testing and this account isn't a test user. Publish the app (step 2).</td></tr>
+<tr><td><code>quotaExceeded</code></td><td>Daily allowance used. Waits until midnight Pacific time. See the numbers toggle.</td></tr>
+</table></div></details>
+
+<h3>What numbers we can and cannot read</h3>
+<div class="tw"><table>
+<tr><th>Number</th><th>From where</th><th>In our code?</th></tr>
+<tr><td>Views, likes, comments</td><td>Data API</td><td><span class="pill p-g">yes</span></td></tr>
+<tr><td>Retention curve (<code>audienceWatchRatio</code>)</td><td>Analytics API</td><td><span class="pill p-r">not yet</span></td></tr>
+<tr><td>Average view duration and %</td><td>Analytics API</td><td><span class="pill p-r">not yet</span></td></tr>
+<tr><td>Thumbnail impressions and click rate</td><td>Reporting API only (daily bulk files)</td><td><span class="pill p-r">not yet</span></td></tr>
+</table></div>
+<p class="cap">The login already asks for the analytics permission, so Claude can add the first two without anyone reconnecting. Impressions and click rate are not in the Analytics API at all; they come from the Reporting API's "reach" report. Whether Shorts get impression numbers there is unconfirmed.</p>
+
+<!-- 5 STUDIO -->
+<h2 class="a"><i></i>5 · Fixing YouTube Studio</h2>
+<p class="dt">Our best guess at what is "broken": the channel is missing the verified features. These are all clicks in <b>studio.youtube.com</b> on a computer.</p>
+<div class="box">
+<svg viewBox="0 0 560 110" width="100%" style="display:block;min-width:330px" role="img" aria-label="YouTube feature levels">
+  <g stroke="var(--line)" stroke-width="1.5"><rect x="4" y="30" width="170" height="70" rx="10" fill="var(--card2)"/><rect x="194" y="18" width="170" height="82" rx="10" fill="rgba(245,185,66,.1)"/><rect x="384" y="6" width="170" height="94" rx="10" fill="rgba(61,220,132,.1)"/></g>
+  <g font-size="13" font-weight="800" text-anchor="middle"><text x="89" y="52" fill="var(--ink)">Standard</text><text x="279" y="40" fill="var(--amber)">Intermediate</text><text x="469" y="28" fill="var(--green)">Advanced</text></g>
+  <g font-size="11" fill="var(--ink2)" text-anchor="middle"><text x="89" y="72">upload, Shorts</text><text x="89" y="88">free</text>
+  <text x="279" y="60">verify a phone</text><text x="279" y="76">custom thumbnails</text><text x="279" y="92">videos over 15 min</text>
+  <text x="469" y="48">channel history, or ID</text><text x="469" y="64">or video check</text><text x="469" y="80">clickable links, higher</text><text x="469" y="94">limits, Test &amp; Compare</text></g>
+</svg>
+</div>
+<ol class="st">
+  <li><span class="who you">You</span><span class="hd">See which level the channel is at</span><div class="sm">Studio → <b>Settings → Channel → Feature eligibility</b>.</div></li>
+  <li><span class="who you">You</span><span class="hd">Verify a phone number</span><div class="sm">Same page → <b>Intermediate features → Verify phone number</b>. Unlocks custom thumbnails and uploads over 15 minutes.</div></li>
+  <li><span class="who you">You</span><span class="hd">Unlock advanced features</span><div class="sm">Same page → <b>Advanced features → Access features</b>. Either it unlocks from channel history, or verify with ID or a short video (not offered to every channel).</div></li>
+  <li><span class="who you">You</span><span class="hd">Give Mikey and Leo their own access</span><div class="sm"><b>Settings → Permissions → Invite</b> → Editor (or Manager). No shared password.</div></li>
+  <li><span class="who you">You</span><span class="hd">Set upload defaults</span><div class="sm"><b>Settings → Upload defaults</b>: category Sports, language English (United Kingdom), a description footer, "No, it's not made for kids". The API sets Sports and not-for-kids on every upload too.</div></li>
+  <li><span class="who cl">Claude</span><span class="hd">Shorts thumbnails from the site</span><div class="sm">Since 3 Nov 2026 the API can set a custom thumbnail on a Short once it has processed. Not built; small.</div></li>
+</ol>
+<div class="alert am"><div class="t">Test &amp; Compare does not work on Shorts</div><p>Studio's A/B test (up to 3 titles or thumbnails) is for long videos only, on a computer, with advanced features. It picks the winner by watch time, not click rate, and finishes within 2 weeks. Our posts are all Shorts, so it only helps if we post long-form explainers.</p></div>
+
+<!-- 6 TIKTOK -->
+<h2 class="b"><i></i>6 · TikTok (not built)</h2>
+<p class="dt">TikTok has a posting API (the Content Posting API). Until TikTok audits our app, every post it makes is <b>private</b>, the account itself must be private while posting, and at most 5 people can use it a day. So: apply early, build meanwhile.</p>
+<ol class="st">
+  <li><span class="who you">You</span><span class="hd">Make the developer app</span><div class="sm"><code>developers.tiktok.com</code> → Manage apps → <b>Connect an app</b> → add <b>Login Kit</b> and <b>Content Posting API</b> → ask for <code>user.info.basic</code> and <code>video.publish</code> → return address <code>https://knowitball.co.uk/api/admin/publish/callback/tiktok</code> (a new address; Claude makes it).</div></li>
+  <li><span class="who cl">Claude</span><span class="hd">Build the TikTok row</span><div class="sm">Connect, upload, check status, numbers. TikTok also requires a posting screen: the account's name shown, a privacy choice with no default, comments/duet/stitch off by default, and a consent line before Post.</div></li>
+  <li><span class="who you">You</span><span class="hd">Apply for the audit</span><div class="sm">From the app page, with a screen recording of that posting screen. Time to approval: unknown.</div></li>
+  <li><span class="who you">You</span><span class="hd">Two Vercel keys</span><div class="sm"><code>TIKTOK_CLIENT_KEY</code> and <code>TIKTOK_CLIENT_SECRET</code> (names Claude will use; not in the code yet).</div></li>
+</ol>
+
+<!-- 7 -->
+<h2 class="m"><i></i>7 · Threads and X, short notes</h2>
+<ul class="calls">
+<li><span class="hd">Threads</span> <span class="pill p-a">worth it, small</span><div class="rec">Meta's Threads API posts videos up to 5 minutes, 250 posts a day. Needs a Threads use case on a Meta app and its own login (<code>threads_basic</code>, <code>threads_content_publish</code>). Without Advanced Access it only posts for the app's testers, which is fine for our own account.</div></li>
+<li><span class="hd">X</span> <span class="pill p-r">costs money</span><div class="rec">No free tier for new apps since Feb 2026. Pay per post: about $0.015 a plain post, $0.20 a post with a link (April 2026 prices, from third-party write-ups of X's pricing page). A few posts a day is pennies, but it needs a card on X's developer console.</div></li>
+<li><span class="hd">Meta Business Suite instead of our site?</span> <span class="pill p-b">backup only</span><div class="rec">Business Suite (business.facebook.com → Planner) can schedule Reels to Facebook and Instagram for free, about 29 to 30 days ahead. No YouTube, no numbers in our Results page. Keep it as the fallback if our Connect breaks.</div></li>
+</ul>
+
+<!-- CALLS -->
+<h2 class="g"><i></i>Your calls</h2>
+<ul class="calls">
+<li><span class="hd">1. Who owns the Knowitball business portfolio?</span><div class="rec">Recommend: <b>Harry owns it, Mikey and Leo as admins.</b> The owner can lock others out; pick the person least likely to leave.</div></li>
+<li><span class="hd">2. Keep Mikey's Meta app "Socials", or make a Knowitball app?</span><div class="rec">Recommend: <b>keep it.</b> The site holds one Meta app for all spaces; a new app would mean Mikey reconnecting his own accounts too. Just add roles (2D).</div></li>
+<li><span class="hd">3. The Instagram trap: direct Page access, or code change?</span><div class="rec">Recommend: <b>direct Page access</b> (2C step 2). No code. If you want both, Claude adds the two permissions.</div></li>
+<li><span class="hd">4. System user token as a safety net?</span><div class="rec">Recommend: <b>later.</b> Do it once posting has run for a week. Claude builds the "use the system token" path then.</div></li>
+<li><span class="hd">5. Business verification?</span><div class="rec">Recommend: <b>no.</b> Only needed to post for other people's accounts.</div></li>
+<li><span class="hd">6. YouTube quota or audit request?</span><div class="rec">Recommend: <b>no.</b> A few Shorts a day is far inside the free allowance, and the private lock is gone. Only apply if the test Short comes out private.</div></li>
+<li><span class="hd">7. Read YouTube retention and view duration into Results?</span><div class="rec">Recommend: <b>yes.</b> Claude, small, no reconnect.</div></li>
+<li><span class="hd">8. Build TikTok?</span><div class="rec">Recommend: <b>yes, start the developer app now</b>; the audit is the slow part. Until then, post TikTok by hand from the phone.</div></li>
+<li><span class="hd">9. Threads and X?</span><div class="rec">Recommend: <b>Threads yes after TikTok; X only if you want to pay per post.</b></div></li>
+</ul>
+
+<details><summary>The numbers, if you want them</summary>
+<div class="tw"><table>
+<tr><th>Limit</th><th>Value</th></tr>
+<tr><td>YouTube quota</td><td>10,000 units a day for most calls; uploads have their own bucket since 1 Jun 2026. The upload page says 100 uploads a day by default. An upload cost about 1,600 units before 4 Dec 2025, about 100 after.</td></tr>
+<tr><td>YouTube Testing login</td><td>Ends after 7 days</td></tr>
+<tr><td>YouTube private lock</td><td>Lifted 2 Nov 2026 (was since 28 Jul 2020)</td></tr>
+<tr><td>Facebook Reels</td><td>3 to 90 s, 9:16, 1080x1920 best (540x960 minimum), 30 API posts per Page per 24 h</td></tr>
+<tr><td>Instagram</td><td>100 API posts per 24 h (one part of Meta's page says 50); file must be on a public link while Instagram fetches it</td></tr>
+<tr><td>Meta tokens</td><td>Long-lived user login about 60 days; the Page login made from it has no end date. System user: 60 days or Never</td></tr>
+<tr><td>Meta system users</td><td>1 system user + 1 admin system user at Standard Access</td></tr>
+<tr><td>TikTok before audit</td><td>Private only, 5 users per 24 h; about 15 posts a day per account across all apps</td></tr>
+<tr><td>Threads</td><td>250 posts per 24 h, video up to 5 min</td></tr>
+<tr><td>X</td><td>$0.015 a post, $0.20 with a link (third-party, April 2026)</td></tr>
+<tr><td>Business Suite planner</td><td>About 29 to 30 days ahead, free</td></tr>
+</table></div></details>
+
+<details><summary>Not confirmed</summary>
+<ul>
+<li>Which accounts are connected live, and whether the R2 storage pair is fixed. Step 0 answers both.</li>
+<li>That the YouTube private lock is gone for <b>our</b> project. Google's revision history (2 Nov 2026) says so; one test Short proves it.</li>
+<li>The upload quota number: Google's pages give "about 100 units" (Dec 2025) and "100 uploads a day" (current upload page). Both are far above our use.</li>
+<li>That the Instagram trap (2C) hits us. It is in Meta's docs; we have not seen the error.</li>
+<li>Whether Shorts get impressions and click-rate numbers in the Reporting API.</li>
+<li>X prices come from third-party write-ups; X's own page was not read.</li>
+<li>Exact button names in Meta and Google menus move often. If a name differs, look for the nearest match.</li>
+<li>How long the TikTok audit takes.</li>
+</ul></details>
+
+<details><summary>Sources</summary>
+<ul>
+<li>Google, YouTube Data API revision history (2 Nov 2026 private lock lifted; 1 Jun 2026 quota buckets; 4 Dec 2025 upload cost): developers.google.com/youtube/v3/revision_history</li>
+<li>Google, videos resource and videos.insert: developers.google.com/youtube/v3/docs/videos, …/videos/insert</li>
+<li>Google, OAuth 2.0 (7-day Testing refresh token): developers.google.com/identity/protocols/oauth2</li>
+<li>Google, Getting started (10,000 units): developers.google.com/youtube/v3/getting-started</li>
+<li>Google, Analytics metrics: developers.google.com/youtube/analytics/metrics</li>
+<li>Google, Reporting API channel reports (channel_reach_basic_a1): developers.google.com/youtube/reporting/v1/reports/channel_reports</li>
+<li>YouTube Help: Test &amp; Compare (answer 13861714); feature eligibility (answer 9890437)</li>
+<li>Meta: Instagram content publishing; Reels publishing; access levels; system users; long-lived tokens; business verification; Threads posts (developers.facebook.com/docs/…)</li>
+<li>Meta Help: scheduling with Meta One (meta.com/help/subscriptions/1931535524918664)</li>
+<li>TikTok: content sharing guidelines; Content Posting API get started (developers.tiktok.com/doc/…)</li>
+<li>X: docs.x.com/x-api/getting-started/pricing (via third-party summaries)</li>
+<li>Our code: lib/publish/*, app/api/admin/publish/**, docs/publish/PUBLISH_SETUP_AND_TEAM_PLAN.md</li>
+</ul></details>
+
+<footer>Knowitball · posting setup · 8 Dec 2026. Private page: only you can open it until you share it from the Share menu.</footer>
+</div>
