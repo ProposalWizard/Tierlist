@@ -52,3 +52,5 @@ Voice: take4 (only L06, L09, L13 re-voiced; same voice and settings). From Harry
 - `scenes32.py`: thumbnail-quality title (`title_layers.py` makes its layers), the final whistle as a 3D knee-walk
   (`s_knee3d`), season columns, and `nobar=True` on the full-Tifo scenes.
 - `mix32.py`: `--music` picks the bed; `--tick` lays a quiet tick every second under the bar.
+v3 was rendered in full, then the question scene was made bar-free (the "A No.9?" words touched the bar), so frames from
+4470 (149.0 s) were re-rendered with `--from 4470 --tag -v3tail` and joined to the first 4470 frames with ffmpeg's concat filter.
