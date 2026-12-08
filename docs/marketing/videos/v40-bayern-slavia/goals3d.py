@@ -39,7 +39,7 @@ def frame(s, v):
     # behind the shooter's shoulder, then the camera follows the ball towards the goal (flight is v = 0.6 .. 1.0)
     k = B.sstep(0.55, 1.05, v); e0 = np.array([c[0] - 6.8, 2.2, c[2] + 0.9]); e1 = np.array([GX - 8.5, 1.5, c[2] * 0.3 + 1.2])
     l0 = np.array([GX - 2.0, 1.0, c[2] * 0.4]); l1 = np.array([GX, 1.0, tgt[2] * 0.6])
-    cam = B.Cam(list(e0 + (e1 - e0) * k), list(l0 + (l1 - l0) * k), fov=48, cy=500)
+    cam = B.Cam(list(e0 + (e1 - e0) * k), list(l0 + (l1 - l0) * k), fov=48, cy=640)
     im = B.scene3d(cam, [(K, KITS[s["gk"]], "keeper"), (R, KITS[s["who"]], "raph")], [(b, tr)]).crop((0, 0, B.W, CROP))
     return im
 if __name__ == "__main__":

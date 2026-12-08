@@ -1,12 +1,12 @@
-<!doctype html><html><body style="margin:0;background:#000"><canvas id="c" width="1080" height="1920"></canvas><script>
+<!doctype html><html><body style="margin:0;background:#000"><style>@font-face{font-family:PX;src:url(file:///home/user/Tierlist/.recordings/fonts/Poppins-ExtraBold.ttf)}</style><canvas id="c" width="1080" height="1920"></canvas><script>
 const c=document.getElementById("c"),g=c.getContext("2d"),W=1080,H=1920;
 const F="'Inter Display','Inter',Arial,sans-serif";
-let CL=[],FT,D,IA,IB,GI=[],GT=[],START=1.5,SLOT=2.8,TRAVEL=1.0,OUT=5;
+let CL=[],FT,D,IA,IB,GI=[],GT=[],START=0.8,SLOT=2.4,TRAVEL=0.9,OUT=5;
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
 const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
 const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
 let COL={};
-window.setup=async d=>{D=d;COL={A:d.colA,B:d.colB};IA=await load(d.a);IB=await load(d.b);GI=await Promise.all(d.goals.map(x=>x.img?load(x.img):null));CL=await Promise.all(d.goals.map(x=>x.clip?Promise.all([...Array(x.nf)].map((_,f)=>load(x.clip+"f"+String(f).padStart(3,"0")+".jpg"))):null));
+window.setup=async d=>{await document.fonts.load("100px PX");D=d;COL={A:d.colA,B:d.colB};IA=await load(d.a);IB=await load(d.b);GI=await Promise.all(d.goals.map(x=>x.img?load(x.img):null));CL=await Promise.all(d.goals.map(x=>x.clip?Promise.all([...Array(x.nf)].map((_,f)=>load(x.clip+"f"+String(f).padStart(3,"0")+".jpg"))):null));
  // goal moments: each slot starts at START+i*SLOT, goal lands TRAVEL after; last slot is long
  GT=d.goals.map((_,i)=>START+i*SLOT+TRAVEL);FT=GT[GT.length-1]+2.9};
 const LAST=()=>D.goals.length-1;
@@ -23,6 +23,17 @@ function minuteAt(tt){const G=D.goals,n=G.length;
  return G[n-1].min+(90-G[n-1].min)*eio((tt-GT[n-1]-1.5)/1.4)}
 const clockStr=m=>Math.floor(m)+"'";
 function scoreAt(tt){let a=0,b=0;D.goals.forEach((x,i)=>{if(tt>=GT[i]){x.team=="A"?a++:b++}});return[a,b]}
+// Tifo header (Harry 8 Dec: "TIFO vibes for the hook ... caption really big ... TikTok header vibe at the top")
+function tbox(txt,cx,cy,sz,bg,fg,rot,k){g.save();g.font=`${sz}px PX`;const w=g.measureText(txt).width+56,h=sz*1.18;g.translate(cx,cy);g.rotate(rot*Math.PI/180);g.scale(.6+.4*k,.6+.4*k);g.globalAlpha=Math.min(1,k*1.4);
+ g.fillStyle="rgba(0,0,0,.55)";g.fillRect(-w/2+10,-h/2+12,w,h);g.fillStyle=bg;g.fillRect(-w/2,-h/2,w,h);g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,0,sz*.06);g.restore()}
+function header(tt){const k1=tt<.02?1:ez(tt/.25),k2=tt<.02?1:ez((tt-.12)/.25);   // frame 0 is the thumbnail: fully on
+ t("KNOWITBALL",W/2,52,28,"#fff",{ls:8,al:.8});
+ tbox(D.hook1,W/2,128,92,"#ffffff","#0b0b12",-1.5,k1);tbox(D.hook2,W/2+18,238,92,"#ffd65a","#0b0b12",1.5,k2);
+ t(D.title,W/2,318,30,"#fff",{ls:3,al:.85})}
+// the score rolls like a counter: the old number slides up and out, the new one comes up from below
+function rollNum(v,old,x,y,sz,since){g.save();g.beginPath();g.rect(x-80,y-sz*.62,160,sz*1.24);g.clip();
+ if(old!==v&&since<.45){const k=eio(since/.45);t(String(old),x,y-k*sz*1.1,sz,"#fff",{shadow:30});t(String(v),x,y+(1-k)*sz*1.1,sz,"#ffd65a",{shadow:30})}
+ else t(String(v),x,y,sz,(since<1.2&&old!==v)?"#ffd65a":"#fff",{shadow:30});g.restore()}
 window.draw=tt=>{
  const n=D.goals.length;let gi=-1;GT.forEach((x,i)=>{if(tt>=x)gi=i});
  const since=gi>=0?tt-GT[gi]:99,fin=tt>=FT,fe=fin?tt-FT+1.5:-1;
@@ -35,18 +46,17 @@ window.draw=tt=>{
  if(ci>=0){const fr=CL[ci],f=Math.min(fr.length-1,Math.floor((tt-(GT[ci]-1.0))*30));g.drawImage(fr[f],0,0,W,950);if(tt>=GT[ci]){g.fillStyle=`rgba(8,8,16,${.45*cl((tt-GT[ci])/.25)})`;g.fillRect(0,0,W,950)}}
  const fade=g.createLinearGradient(0,600,0,1000);fade.addColorStop(0,"rgba(11,11,18,0)");fade.addColorStop(1,"#0b0b12");g.fillStyle=fade;g.fillRect(0,600,W,400);
  const sh=since<.5?Math.sin(since*70)*10*(1-since/.5):0;g.save();g.translate(sh,0);
- t("KNOWITBALL",W/2,90,36,"#fff",{ls:8,al:.85});
- t(D.title,W/2,160,46,"#ffd65a",{ls:2});
+ header(tt);
  // hero: clock or goal call
  const m=fin?90:minuteAt(tt),scoring=gi>=0&&since<1.5&&!(fin&&fe>1.5);
  g.save();
  if(fin&&fe>1.5){const k=ez((fe-1.5)/.6);t(D.endTop,W/2,400,130,D.endCol,{al:k,shadow:28});t(D.endScore,W/2,550,150,"#ffd65a",{al:k,shadow:28});const k2=ez((fe-2.3)/.5);t(D.endLine,W/2,670,58,"#fff",{al:k2,shadow:20,ls:2})}
  else if(scoring){const gg=D.goals[gi],k=ez(since/.25);g.translate(W/2,500);g.scale(.8+.2*k,.8+.2*k);t("GOAL!",0,-90,200,gg.team=="A"?D.goalA:D.goalB,{shadow:30,al:cl(k)});t(gg.name.toUpperCase(),0,60,86,"#fff",{shadow:24,maxW:980,al:cl(k)});t(gg.label,0,150,64,"#ffd65a",{shadow:20,al:cl(k)})}
- else if(tt<1.25){const k=ez((tt-.05)/.35),o=1-cl((tt-1.0)/.25);g.translate(W/2,500);g.scale(.85+.15*k,.85+.15*k);t(D.nameA,0,-110,92,D.goalA,{shadow:28,al:k*o,maxW:1000});t("v",0,-10,70,"#ffd65a",{shadow:20,al:k*o});t(D.nameB,0,95,110,"#fff",{shadow:28,al:k*o,maxW:1000})}
- else if(ci>=0){rr(40,215,250,54,14);g.fillStyle="rgba(10,10,18,.75)";g.fill();t("ILLUSTRATION",165,243,26,"#fff",{ls:3});rr(W-250,205,200,96,24);g.fillStyle="rgba(10,10,18,.75)";g.fill();t(clockStr(m),W-150,254,64,"#fff",{})}
+else if(false){const k=ez((tt-.05)/.35),o=1-cl((tt-1.0)/.25);g.translate(W/2,500);g.scale(.85+.15*k,.85+.15*k);t(D.nameA,0,-110,92,D.goalA,{shadow:28,al:k*o,maxW:1000});t("v",0,-10,70,"#ffd65a",{shadow:20,al:k*o});t(D.nameB,0,95,110,"#fff",{shadow:28,al:k*o,maxW:1000})}
+ else if(ci>=0){rr(40,352,250,54,14);g.fillStyle="rgba(10,10,18,.75)";g.fill();t("ILLUSTRATION",165,380,26,"#fff",{ls:3});rr(W-250,340,200,90,24);g.fillStyle="rgba(10,10,18,.75)";g.fill();t(clockStr(m),W-150,386,60,"#fff",{})}
  else{const ft=tt>=FT-.05;t(ft?"FULL TIME":clockStr(m),W/2,500,ft?170:270,ft?"#ffd65a":"#fff",{shadow:30})}
  g.restore();
- if(tt>1.0&&tt<2.5){const k=ez((tt-1.0)/.3),o=1-cl((tt-2.2)/.25),b=1+.08*Math.sin(cl((tt-1.0)/.4)*Math.PI);g.save();g.translate(W/2,275);g.scale(b*(.7+.3*k),b*(.7+.3*k));g.globalAlpha=k*o;rr(-440,-62,880,124,36);g.fillStyle="#ffd65a";g.fill();t(D.pop,0,-18,62,"#1d1250",{});t(D.popSub,0,34,34,"#1d1250",{w:800});g.restore()}
+ if(false){const k=ez((tt-1.0)/.3),o=1-cl((tt-2.2)/.25),b=1+.08*Math.sin(cl((tt-1.0)/.4)*Math.PI);g.save();g.translate(W/2,275);g.scale(b*(.7+.3*k),b*(.7+.3*k));g.globalAlpha=k*o;rr(-440,-62,880,124,36);g.fillStyle="#ffd65a";g.fill();t(D.pop,0,-18,62,"#1d1250",{});t(D.popSub,0,34,34,"#1d1250",{w:800});g.restore()}
  // progress bar
  const px=90,pw=900,py=730;rr(px,py-8,pw,16,8);g.fillStyle="rgba(255,255,255,.18)";g.fill();
  const mm=Math.min(90,m);rr(px,py-8,Math.max(16,pw*mm/90),16,8);g.fillStyle="#fff";g.fill();
@@ -54,9 +64,11 @@ window.draw=tt=>{
  if(gi>=0&&!(ci>=0&&tt<GT[ci])){const k=ez(since/.4);t(D.goals[gi].cap,W/2,805,52,"#ffd65a",{al:k,shadow:16,maxW:980,ls:2})}
  // scoreboard panel
  const PY=950;rr(60,PY,960,790,28);g.fillStyle="rgba(10,10,18,.7)";g.fill();g.lineWidth=2;g.strokeStyle="rgba(255,255,255,.3)";g.stroke();
- const [sa,sb]=scoreAt(tt);
+ {g.save();rr(60,PY,960,790,28);g.clip();const sx=((tt*0.35)%1.6-0.3)*W,lg=g.createLinearGradient(sx-180,PY,sx+180,PY+260);lg.addColorStop(0,"rgba(255,255,255,0)");lg.addColorStop(.5,"rgba(255,255,255,.07)");lg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=lg;g.fillRect(0,PY,W,790);g.restore();
+  if(lastTeam){const k=cl(1-since/1.6);if(k>0){g.save();rr(60,PY,960,790,28);g.lineWidth=6+10*k;g.strokeStyle=COL[lastTeam];g.globalAlpha=.85*k;g.shadowColor=COL[lastTeam];g.shadowBlur=40*k;g.stroke();g.restore()}}}
+ const [sa,sb]=scoreAt(tt),[pa,pb]=scoreAt(gi>=0?GT[gi]-.01:0);
  [[185,IA,"A"],[895,IB,"B"]].forEach(([x,im,tm])=>{const b=lastTeam==tm?1+.18*Math.sin(cl(since/.6)*Math.PI):1;g.save();g.translate(x,PY+130);g.scale(b,b);g.drawImage(im,-95,-95,190,190);g.restore()});
- const pulse=since<.5?1+.22*Math.sin(cl(since/.5)*Math.PI):1;g.save();g.translate(W/2,PY+120);g.scale(pulse,pulse);t(sa+" – "+sb,0,0,190,"#fff",{shadow:30,ls:-3});g.restore();
+ rollNum(sa,pa,W/2-120,PY+120,190,since);rollNum(sb,pb,W/2+120,PY+120,190,since);t("–",W/2,PY+112,150,"#fff",{shadow:30});
  t(D.shortA,185,PY+260,32,"#fff",{ls:3,al:.9});t(D.shortB,895,PY+260,32,"#fff",{ls:3,al:.9});
  // scorer columns
  let ca=0,cb=0;D.goals.forEach((x,i)=>{const isA=x.team=="A",row=isA?ca++:cb++;if(tt<GT[i]-.05)return;const e=ez((tt-GT[i])/.45),y=PY+330+row*76,win=i==n-1,gold=win&&fin,col=gold?"#ffd65a":"#fff";

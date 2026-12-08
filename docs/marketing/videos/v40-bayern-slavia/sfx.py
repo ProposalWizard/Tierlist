@@ -3,7 +3,7 @@
 import numpy as np,json,sys,wave,subprocess
 SR=44100;D=json.load(open(sys.argv[1]));G=D["goals"];n=len(G)
 SFX="/home/user/Tierlist/.recordings/v40/sfx/"
-START,SLOT,TRAVEL=1.5,2.8,1.0
+START,SLOT,TRAVEL=0.8,2.4,0.9
 GT=[START+i*SLOT+TRAVEL for i in range(n)];FT=GT[-1]+2.9
 DUR=FT+5.2;N=int(DUR*SR);y=np.zeros(N);rng=np.random.default_rng(1)
 def clip(name,rms=.1):
