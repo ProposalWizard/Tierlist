@@ -444,6 +444,9 @@ def ucl_backdrop(w, h):
 
 
 WORD_GOLD = True   # set False for the old cream wordmark
+# the gold wordmark's colours: top-to-bottom gradient, rim, drop, glow (logo_options.py tries others)
+GOLD = dict(stops=[(0.0, (255, 246, 170)), (0.42, (255, 205, 40)), (0.58, (255, 176, 0)), (1.0, (214, 100, 0))],
+            rim=(150, 70, 0), drop=(60, 22, 0), glow=(255, 170, 0, 120), edge=(255, 196, 40, 230))
 
 
 def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
@@ -455,12 +458,12 @@ def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = 90
     word = Image.new("RGBA", (tw + 20, th + 20)); wd = ImageDraw.Draw(word)
     if WORD_GOLD:   # Harry 8 Dec: "too grey ... more like the golden ball" then "still more colour": rich metallic gold
-        wd.text((14, 10 + 7), t, font=f, fill=(60, 22, 0, 255), stroke_width=max(2, size // 14), stroke_fill=(60, 22, 0, 255))
+        wd.text((14, 10 + 7), t, font=f, fill=GOLD["drop"] + (255,), stroke_width=max(2, size // 14), stroke_fill=GOLD["drop"] + (255,))
         tm = Image.new("L", word.size); ImageDraw.Draw(tm).text((10, 10), t, font=f, fill=255, stroke_width=max(2, size // 18), stroke_fill=255)
-        rim = Image.new("RGBA", word.size, (150, 70, 0, 255)); word.paste(rim, (0, 0), tm)
+        rim = Image.new("RGBA", word.size, GOLD["rim"] + (255,)); word.paste(rim, (0, 0), tm)
         tm = Image.new("L", word.size); ImageDraw.Draw(tm).text((10, 10), t, font=f, fill=255)
         bb = tm.getbbox() or (0, 0, word.size[0], word.size[1]); gr = Image.new("RGBA", word.size); gd = ImageDraw.Draw(gr)
-        stops = [(0.0, (255, 246, 170)), (0.42, (255, 205, 40)), (0.58, (255, 176, 0)), (1.0, (214, 100, 0))]
+        stops = GOLD["stops"]
         for yy in range(word.size[1]):
             k = min(1, max(0, (yy - bb[1]) / max(1, bb[3] - bb[1])))
             for (k0, c0), (k1, c1) in zip(stops, stops[1:]):
@@ -477,10 +480,10 @@ def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     sh = Image.new("RGBA", im.size); sd = Image.new("RGBA", (icon, icon), (0, 0, 20, 200)); sd.putalpha(m.point(lambda v: v * 200 // 255))
     sh.alpha_composite(sd, (x0 + 4, y + 10)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
     im.alpha_composite(ic, (x0, y))
-    o = Image.new("RGBA", im.size); ImageDraw.Draw(o).rounded_rectangle([x0, y, x0 + icon - 1, y + icon - 1], 22, outline=(255, 196, 40, 230) if WORD_GOLD else (255, 255, 255, 150), width=4 if WORD_GOLD else 3); im.alpha_composite(o)
+    o = Image.new("RGBA", im.size); ImageDraw.Draw(o).rounded_rectangle([x0, y, x0 + icon - 1, y + icon - 1], 22, outline=GOLD["edge"] if WORD_GOLD else (255, 255, 255, 150), width=4 if WORD_GOLD else 3); im.alpha_composite(o)
     if WORD_GOLD:   # a warm glow behind the wordmark so it lifts off dark grounds
         gl = Image.new("RGBA", im.size); gm = word.getchannel("A").filter(ImageFilter.MaxFilter(9))
-        gl.paste(Image.new("RGBA", word.size, (255, 170, 0, 120)), (x0 + icon + 6, y + (icon - word.height) // 2 + 4), gm); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
+        gl.paste(Image.new("RGBA", word.size, GOLD["glow"]), (x0 + icon + 6, y + (icon - word.height) // 2 + 4), gm); im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
     im.alpha_composite(word, (x0 + icon + 6, y + (icon - word.height) // 2 + 4))
 
 
