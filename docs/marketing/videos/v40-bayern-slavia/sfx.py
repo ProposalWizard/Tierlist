@@ -32,17 +32,20 @@ def steady(x,hop=512,nfft=2048,k=41):
     for i in range(nf):
         fr=np.fft.irfft(Md[i]*np.exp(1j*P[i]),nfft)*win;out[i*hop:i*hop+nfft]+=fr;wsum[i*hop:i*hop+nfft]+=win**2
     return out/np.maximum(wsum,1e-6)
-amb=clip("m2097.mp3",.1)[int(20*SR):int(33*SR)];amb=steady(amb);amb=amb[int(.5*SR):-int(.5*SR)];amb*=0.10/np.sqrt((amb**2).mean())
+amb=clip("m2097.mp3",.1)[int(20*SR):int(33*SR)];  # raw crowd, not smoothed (Harry 8 Dec: the smoothed bed sounded like a generator)
+amb=amb[int(.5*SR):-int(.5*SR)];amb*=0.10/np.sqrt((amb**2).mean())
 XF=int(1.5*SR);loop=amb;bed=loop.copy()
 while len(bed)<N+XF:
     f=np.linspace(0,1,XF);bed=np.concatenate([bed[:-XF],bed[-XF:]*(1-f)+loop[:XF]*f,loop[XF:]])
 bed=bed[:N];tt=np.arange(N)/SR
+# cut the low rumble (the "generator" drone): high-pass at 150 Hz in the frequency domain
+_F=np.fft.rfft(bed);_f=np.fft.rfftfreq(len(bed),1/SR);_F[_f<150]*=0;_F[(_f>=150)&(_f<250)]*=((_f[(_f>=150)&(_f<250)]-150)/100);bed=np.fft.irfft(_F,len(bed))
 # the bed lifts only after a goal, then settles back
 lift=np.ones(N)
 for i,t0 in enumerate(GT):
     amt=3.2 if i==n-1 else .9+.05*i;dec=6.0 if i==n-1 else 1.3
     m=tt>=t0;lift[m]+=amt*np.clip((tt[m]-t0)/.12,0,1)*np.exp(-(tt[m]-t0)/dec)
-y+=bed*lift*1.4
+y+=bed*lift*0.45
 # 3) clock ticks locked to the on-screen minute (small, dry)
 def ez3(x):
     x=min(1,max(0,x));return 4*x**3 if x<.5 else 1-(-2*x+2)**3/2
@@ -53,7 +56,7 @@ def minute_at(t):
     return G[-1]["min"]+(90-G[-1]["min"])*ez3((t-GT[-1]-1.5)/1.4)
 shown=lambda m:int(m) if m<=90 else 90+min(9,int(m-90))
 last=0;t=0.0
-while t<FT:
+while False:  # clock ticks removed (Harry 8 Dec: 'generator type noise')
     sh=shown(minute_at(t));hidden=any(0<=t-g<1.5 for g in GT)
     if sh!=last and not hidden:
         x=tone(1500,.04,.12,.012);i=int(t*SR);y[i:i+len(x)]+=x[:N-i]
@@ -64,15 +67,13 @@ for i,t0 in enumerate(GT[:-1]):
     c=clip(cheers[i%len(cheers)],.16);L=int(2.0*SR)
     put(t0-.05,c[int(.3*SR):int(.3*SR)+L],1.2+.08*i,.1,.8)
     # low thump so the goal lands
-    x=tone(70,.5,.5,.25);k=int(t0*SR);y[k:k+len(x)]+=x
 # 5) the winner: three real cheers layered, plus the crowd rising in the stoppage-time crawl
 t0=GT[-1]
 put(FT,clip("m614.mp3",.2)[:int(1.6*SR)],1.0,.005,.3)  # full-time whistle
 put(t0-.1,clip("m363.mp3",.14)[:int(6.5*SR)],3.4,.1,2.0)
 put(t0-.1,clip("m3022.mp3",.14)[:int(6*SR)],2.8,.1,1.8)
 put(t0-.05,clip("m462.mp3",.14)[:int(5*SR)],2.6,.1,1.5)
-x=tone(60,.9,1.0,.5);k=int(t0*SR);y[k:k+len(x)]+=x
-y=np.tanh(y*2.2);y/=max(1e-6,np.abs(y).max());y*=.95
+y=np.tanh(y*1.0);y/=max(1e-6,np.abs(y).max());y*=.95
 y*=np.minimum(1,(DUR-tt)/1.0)
 st=np.stack([y,y],1);st=(st*32767).astype(np.int16)
 w=wave.open(sys.argv[2],'wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes(st.tobytes());w.close();print("ok",DUR)
