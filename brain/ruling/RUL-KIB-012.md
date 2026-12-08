@@ -12,4 +12,5 @@ Harry, 8 Dec 2026, shown four colours (gold to orange, gold, champagne, cream): 
 - One source: `docs/marketing/statics/kit2.py` `brand_big` with `WORD_GOLD = False`. The gold version stays in the code, off.
 - The icon square shows the WHOLE icon, with the advertising boards and the grass (`ICON_CROP = (0, 0, 512, 512)`). Harry, 8 Dec 2026: "I was talking about the advertising boards in the logo".
 - Social files (profile picture, YouTube banner, X header, logo PNGs): `docs/marketing/brand/socials.py` writes them to `.recordings/brand-kit/`.
+- Social headers (YouTube 2560x1440, X 1500x500): the goal frame from the old banner on a mown pitch, wordmark only. `docs/marketing/brand/banner_pitch.py`. Harry, 8 Dec 2026: "keep the banner the pitch style with the goal, improve the texture of the pitch".
 - Never redraw the logo by hand in a new script; import `brand_big`.
