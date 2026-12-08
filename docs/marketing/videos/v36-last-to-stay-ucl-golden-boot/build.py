@@ -41,7 +41,7 @@ N = len(CLUBS)
 
 # geometry measured off the reference (540x960, doubled)
 CX, CY, R, LINE = 540, 1060, 495, 14   # Harry 7 Dec: "how slow and big the badges are" in the reference -> bigger ring for bigger badges
-BR = 60            # 112 px badges (Harry 7 Dec: "bigger badges"); was 96, near the reference's ~100; the bigger ring keeps them at 40% of its area
+BR = int(os.environ.get('BR', 68))            # 112 px badges (Harry 7 Dec: "bigger badges"); was 96, near the reference's ~100; the bigger ring keeps them at 40% of its area
 BRP = 30           # out clubs in the pile
 FLOOR = 1904; GRAV = float(os.environ.get("GRAV", 800)); OMEGA = 0.8
 VMIN, VMAX = float(os.environ.get("VMIN", 300)), float(os.environ.get("VMAX", 1050))   # the reference moves at ~500 px/s (measured), ours was ~640
@@ -205,22 +205,43 @@ def grade(im, T):
         _GRAIN.append(Image.merge("RGBA", (Image.new("L", (W, H), 0),) * 3 + (Image.fromarray(v.astype("uint8")),)))
     im.alpha_composite(_GRAIN[4]); im.alpha_composite(_GRAIN[int(T * FPS) % 4])
 
+HEADK = float(os.environ.get('HEADK', 1.3))
+def _head_neck(src):
+    """v26's cut: head and neck with the whole chin, the shoulders taken off (the portrait is already cut from its background)."""
+    A = np.array(src.getchannel("A")); al = A > 60; Hh, Wd = al.shape
+    spans = [(r.nonzero()[0][0], r.nonzero()[0][-1]) if r.any() else None for r in al]
+    hw = np.median([q[1] - q[0] for q in spans[40:70] if q]); cx = np.median([(q[0] + q[1]) / 2 for q in spans[40:70] if q])
+    R0 = 100
+    for y in range(92, Hh):                                        # where the shoulders start (wider than the head)
+        q = spans[y]
+        if q and q[1] - q[0] > 1.10 * hw: R0 = y; break
+    nw = 0.34 * hw; bottom = min(Hh - 1, R0 + 10); big = 4
+    M = Image.new("L", (Wd * big, Hh * big), 0); d = ImageDraw.Draw(M)
+    d.rectangle([0, 0, Wd * big, R0 * big], fill=255)
+    d.rectangle([(cx - nw) * big, (R0 - 1) * big, (cx + nw) * big, max(R0, bottom - nw) * big], fill=255)
+    d.ellipse([(cx - nw) * big, (bottom - 2 * nw) * big, (cx + nw) * big, bottom * big], fill=255)
+    M = np.array(M.resize((Wd, Hh), Image.LANCZOS))
+    h = src.copy(); h.putalpha(Image.fromarray(np.minimum(A, M))); return h.crop(h.getbbox())
+
 def _badge(fid, box, rim=(255, 255, 255)):
-    """The player's face in a circle: a club-colour gradient behind the portrait, a thin club-colour rim, a white hairline."""
-    S = box * 3; src = Image.open(f"{WK}/faces/{fid}.png").convert("RGBA")
-    yy, xx = np.mgrid[0:S, 0:S].astype(np.float32); r = np.hypot(xx - S / 2, yy - S * 0.42) / (S / 2)
-    c = np.array(rim, np.float32); lo = c * 0.35; hi = c * 0.55 + 255 * 0.45
-    u = np.clip(r, 0, 1)[..., None]; col = hi * (1 - u) + lo * u
-    disc = Image.fromarray(col.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
-    inner = int(S * 0.90); f = src.crop((14, 0, 106, 92)).resize((inner, inner), Image.LANCZOS)
-    disc.alpha_composite(f, ((S - inner) // 2, S - inner - int(S * 0.02)))
-    m = Image.new("L", (S, S), 0); ImageDraw.Draw(m).ellipse([0, 0, S - 1, S - 1], fill=255); disc.putalpha(m)
-    d = ImageDraw.Draw(disc); w = max(3, int(S * 0.05))
-    d.ellipse([0, 0, S - 1, S - 1], outline=rim + (255,), width=w)
-    d.ellipse([0, 0, S - 1, S - 1], outline=(255, 255, 255, 255), width=max(2, int(S * 0.014)))
-    b = disc.resize((box, box), Image.LANCZOS)
-    sh = Image.new("RGBA", (box + 16, box + 16)); a = Image.new("RGBA", (box, box), (0, 0, 0, 120)); a.putalpha(b.getchannel("A").point(lambda v: v * 120 // 255))
-    sh.alpha_composite(a, (8, 11)); sh = sh.filter(ImageFilter.GaussianBlur(4)); sh.alpha_composite(b, (8, 8)); return sh
+    """v2 (Harry 8 Dec: "bit hard to tell who's who, let's make the players faces full with an outline"): the player's whole
+    head cut-out, no circle, with a thick white sticker outline and a thin club-colour line round it. Sized so the sticker's
+    height is HEADK (1.3) x the collision circle (heads are taller than wide). The 120 px portrait is upscaled in two LANCZOS steps,
+    then lightly sharpened."""
+    h = _head_neck(Image.open(f"{WK}/faces/{fid}.png").convert("RGBA"))
+    ow = max(3, round(box * 0.075)); cw = max(2, round(box * 0.03))      # white outline, club line
+    th = box * HEADK - 2 * (ow + cw); k = th / h.height
+    mid = h.resize((h.width * 2, h.height * 2), Image.LANCZOS)
+    h = mid.resize((max(1, round(h.width * k)), max(1, round(th))), Image.LANCZOS)
+    rgb = h.convert("RGB").filter(ImageFilter.UnsharpMask(radius=1.2, percent=70 if k > 1.2 else 40, threshold=2)); h = Image.merge("RGBA", (*rgb.split(), h.getchannel("A")))
+    p = ow + cw + 4; S = (h.width + 2 * p, h.height + 2 * p)
+    A = Image.new("L", S, 0); A.paste(h.getchannel("A").point(lambda v: 255 if v > 100 else 0), (p, p))
+    def grow(m, r): return m.filter(ImageFilter.GaussianBlur(r * 0.55)).point(lambda v: 255 if v > 30 else 0).filter(ImageFilter.GaussianBlur(0.6))
+    wm = grow(A, ow); cm = grow(wm, cw)
+    out = Image.new("RGBA", S, rim + (0,)); out.putalpha(cm)
+    wl = Image.new("RGBA", S, (255, 255, 255, 0)); wl.putalpha(wm); out.alpha_composite(wl); out.alpha_composite(h, (p, p))
+    sh = Image.new("RGBA", (S[0] + 16, S[1] + 16)); a = Image.new("RGBA", S, (0, 0, 0, 0)); a.putalpha(cm.point(lambda v: v * 130 // 255))
+    sh.alpha_composite(a, (8, 12)); sh = sh.filter(ImageFilter.GaussianBlur(5)); sh.alpha_composite(out, (8, 8)); return sh
 _BC = {}
 def badge(i, box):
     box = int(round(box / 2) * 2); k = (i, box)
@@ -271,7 +292,7 @@ def frame(k):
     t, P, st, rad, gap_ang, gw = F[k]; im = BG.copy()
     left = int((st == 0).sum()); fin = T_END is not None and t >= T_END
     wt = t - T_END if fin else -1
-    ring(im, gap_ang, gw)
+    # v2: the ring is drawn over the heads in play (below), so a head pressed on the line sits behind it, never across it
     # the winner card: teal glow, trophy, the badge in front
     if wt >= 0.55:
         u = ease((wt - 0.55) / 0.5)
@@ -281,15 +302,16 @@ def frame(k):
     d = ImageDraw.Draw(im)
     # clubs: in play, then the out ones on top (falling over the ring, and the pile)
     for grp in (0, 2):
+        if grp == 2: ring(im, gap_ang, gw)
         for i in np.where(st == grp)[0]:
             x, y = P[i]
             if grp == 0 and fin and i == WIN:                                   # the winner glides to the front of the trophy and grows
-                u = ease((wt - 0.45) / 0.55); x = x + (CX - x) * u; y = y + (CY + 215 - y) * u; b = badge(i, 2 * BR * (1 + 1.3 * u))
+                u = ease((wt - 0.45) / 0.55); x = x + (CX - x) * u; y = y + (CY + 200 - y) * u; b = badge(i, 2 * BR * (1 + 0.95 * u))
             else:
                 b = badge(i, 2 * rad[i])
             im.alpha_composite(b, (int(x - b.width / 2), int(y - b.height / 2)))
             if grp == 0 and left <= 3 and not (fin and wt >= 0.45):            # names show once 3 are left
-                ImageDraw.Draw(im).text((x, y - rad[i] - 16), CLUBS[i][0], font=PX(22), fill=WHITE, anchor="mm", stroke_width=2, stroke_fill=DARK)
+                ImageDraw.Draw(im).text((x, y - b.height / 2 - 2), CLUBS[i][0], font=PX(26), fill=WHITE, anchor="mm", stroke_width=2, stroke_fill=DARK)
     # the pop where a club went out
     for to, i, xo, yo in OUTS:
         a = t - to
@@ -489,7 +511,7 @@ if __name__ == "__main__":
             k = int(float(s) * FPS); frame(min(k, len(F) - 1)).save(f"{WK}/still_{float(s):05.1f}.jpg", quality=90)
         sys.exit()
     F = [f for f in F if f[0] <= TOTAL]   # v35 left the extra frames to ffmpeg -shortest; a pipe needs them trimmed
-    wav = mix(E, tt, TOTAL); OUT = WK + "/knowitball-v36-last-to-stay-ucl-golden-boot.mp4"   # has v35's licensed cheer and the portraits: kept out of the repo
+    wav = mix(E, tt, TOTAL); OUT = WK + "/knowitball-v36-last-to-stay-ucl-golden-boot" + os.environ.get("OUTSFX", "-v2") + ".mp4"   # has v35's licensed cheer and the portraits: kept out of the repo
     # frames go straight into ffmpeg, none saved to disk (the disk is nearly full)
     ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-",
                            "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
@@ -497,5 +519,5 @@ if __name__ == "__main__":
     with Pool(4) as p:
         for buf in p.imap(raw, range(len(F)), chunksize=4): ff.stdin.write(buf)
     ff.stdin.close(); ff.wait()
-    json.dump(dict(seed=seed, winner=CLUBS[WIN][0], order=[CLUBS[i][0] for i in order], elimination_end=round(T_END, 2), total=TOTAL), open(WK + "/run.json", "w"), indent=1)
+    json.dump(dict(seed=seed, winner=CLUBS[WIN][0], order=[CLUBS[i][0] for i in order], elimination_end=round(T_END, 2), total=TOTAL), open(WK + "/run" + os.environ.get("OUTSFX", "-v2") + ".json", "w"), indent=1)
     print(OUT, "seed", seed, "winner", CLUBS[WIN][0], "elimination", round(T_END, 1), "total", TOTAL)

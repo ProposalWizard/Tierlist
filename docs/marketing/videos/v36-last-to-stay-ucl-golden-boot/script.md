@@ -80,3 +80,14 @@ python3 build.py --seed 3 --cast --still 12 34.6   # single frames
 python3 cover.py                        # .recordings/v36/cover.jpg
 ```
 Faces must be in `.recordings/v36/faces/<sofifa id>.png` first (ids are in `build.py`).
+
+## v2, 8 Dec 2026 (Harry: "bit hard to tell who's who let's make the players faces full with an outline")
+- **Full heads, no circle.** Each player is now his whole head cut-out (face, hair, chin and neck; the shoulders cut off as in v26), with a thick white sticker outline and a thin club-colour line round it. The 120 px portrait is the sharpest source we have; it is upscaled in two LANCZOS steps and lightly sharpened.
+- **Bigger:** the collision circle is now 136 px (radius 68, was 60), the most that still fits 30 on the starting grid. Each head is drawn 1.3x that tall (177 px), because heads are taller than wide.
+- **The ring is drawn over the heads in play,** so a head pressed on the line sits behind it, never across it. Heads that are out are still drawn over the ring as they fall.
+- Names over the heads once 3 are left (a little bigger, 26 px). The winner card uses the same full head (it grows to 1.95x).
+- **Fair:** the rule was kept (32° gap, 30-38 s of play) and seeds were run again in order with the bigger size: seed 1 57.3 s, seed 2 46.7 s, **seed 3 36.3 s** (first in range). Big six cast as before.
+- **Finish:** 1 Mbappé, 2 Kane, 3 Raphinha, 4 Dembélé, 5 Lamine Yamal, 6 Haaland. **39.1 s long** (36.3 s of play + the 2.8 s card). -15.8 LUFS.
+- Out order: Bruno Fernandes, Demirović, Cunha, Olise, Isak, Wirtz, Eze, Luis Suárez, Valverde, Tresoldi, Lautaro, Fabián Ruiz, Malen, Doué, Foden, Barcola, Douvikas, Gordon, Guirassy, Bellingham, Julián Álvarez, Nico Paz, Gyökeres, McTominay, Haaland, Lamine Yamal, Dembélé, Raphinha, Kane.
+- Files (not in git): `.recordings/v36/knowitball-v36-last-to-stay-ucl-golden-boot-v2.mp4`, `cover-v2.jpg`, `contact-v2.jpg`. v1 is kept (`...-golden-boot.mp4`, `cover-v1.jpg`).
+- Rebuild v2: `python3 build.py --seed 3 --cast` (writes `-v2.mp4`; `OUTSFX=` sets another suffix). v1 used the face-in-a-circle disc at radius 60; it is in git history (commit 29715c157).

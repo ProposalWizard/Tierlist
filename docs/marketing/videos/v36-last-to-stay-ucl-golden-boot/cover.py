@@ -1,7 +1,7 @@
 """v36 cover, v35's design with players: a big hook, the ring with the golden boot inside, the big six faces large,
 one player flying out of the gap.
 The key parts sit in the middle 4:5 band (y 285-1635) so the Instagram grid crop still reads.
-    python3 cover.py   ->  .recordings/v36/cover.jpg (1080x1920)"""
+    python3 cover.py   ->  .recordings/v36/cover-v2.jpg (v1 kept as cover-v1.jpg) (1080x1920)"""
 import math, os, sys
 sys.argv = [sys.argv[0]]
 import build as B
@@ -87,5 +87,5 @@ glow_text((W / 2, 1745), "WHO'S YOUR PICK?", PX(54), WHITE, r=16, op=150)
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../statics")); from kit2 import brand_big
 brand_big(im, cx=W // 2, y=1835, icon=80, size=46)
-B.grade(im, 0); im.convert("RGB").save(B.WK + "/cover.jpg", quality=93)   # has the player portraits: kept out of the repo
-print("cover.jpg")
+B.grade(im, 0); im.convert("RGB").save(B.WK + "/cover-v2.jpg", quality=93)   # has the player portraits: kept out of the repo
+print(B.WK + "/cover-v2.jpg")
