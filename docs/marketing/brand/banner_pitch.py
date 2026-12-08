@@ -86,9 +86,14 @@ print("facebook ok")
 # Facebook cover, phone-safe 1640x924 (Harry's phone preview, 8 Dec 2026: the round profile picture sits in the
 # bottom middle and covered the word). The word goes high, clear of the circle; desktop shows the middle 1640x624
 # band (y 150-774), which still holds the whole word.
-fb2 = grass(2560, 1442)
-fb2.alpha_composite(sh.crop((0, 0, 2560, 1442)), (14, 22)); fb2.alpha_composite(G.crop((0, 0, 2560, 1442)))   # the art is 1440 tall: start at 0 so the net reaches the bottom edge
-fb2 = fb2.resize((1640, 924), Image.LANCZOS); put(fb2, word_only(220), 1010, 262, 860)
+fb2 = grass(1640, 924)
+# Harry, 8 Dec 2026: "too big for facebook now, make all the bits we need to see smaller". The goal is scaled to
+# 70% and kept on the bottom-left edge (its art is a corner, so it must touch the edges); the word is smaller.
+gs = 0.70; gw, gh = int(1640 * gs), int(922 * gs)
+g_small = G.resize((1640, 922), Image.LANCZOS).resize((gw, gh), Image.LANCZOS)
+s_small = sh.resize((1640, 922), Image.LANCZOS).resize((gw, gh), Image.LANCZOS)
+fb2.alpha_composite(s_small, (8, 924 - gh + 12)); fb2.alpha_composite(g_small, (0, 924 - gh))
+put(fb2, word_only(200), 900, 330, 660)
 fb2.convert("RGB").save(OUT + "header-pitch-facebook-1640x924.jpg", quality=95)
 chk = fb2.copy(); from PIL import ImageDraw; d = ImageDraw.Draw(chk)
 d.ellipse([820 - 200, 924 - 330, 820 + 200, 924 + 70], outline=(255, 60, 60), width=5)   # roughly where the phone puts the profile picture
