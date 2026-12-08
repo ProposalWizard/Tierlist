@@ -1,0 +1,83 @@
+<title>Raphinha Teleprompter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, a studio prompter
+   IDEA a broadcast teleprompter: black glass, big white words, a reading line
+   PICTURE the script itself, scrolling, the current line lit
+   COLOUR night #07090c, ink #f4f4f2, chapter gold #f5c542, live green #3ddc84
+   TYPE Inter 800 for the script, Inter 500 for controls
+   LAYOUT script fills the screen, reading band at 38%, one control bar at the bottom */
+:root{color-scheme:dark;--bg:#07090c;--ink:#f4f4f2;--dim:#5d646e;--gold:#f5c542;--go:#3ddc84;--bar:#12161c;--edge:#262c35}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;overflow-y:scroll;scrollbar-width:none;padding-left:max(6vw,16px,env(safe-area-inset-left,0px));padding-right:max(6vw,16px,env(safe-area-inset-right,0px))}
+#stage::-webkit-scrollbar{display:none}
+#stage.mirror{transform:scaleX(-1)}
+#script{max-width:1100px;margin:0 auto;padding-top:38vh;padding-bottom:70vh}
+.ch{color:var(--gold);font-weight:800;font-size:calc(var(--fs)*.42);letter-spacing:.02em;margin:1.6em 0 .5em}
+.ln{display:flex;gap:.6em;font-weight:800;font-size:var(--fs);line-height:1.28;margin:0 0 .9em;color:var(--dim);transition:color .2s}
+.ln .n{flex:none;font-size:.32em;font-weight:700;padding-top:.9em;width:2.6em;color:var(--dim)}
+.ln.on{color:var(--ink)}
+.ln.on .n{color:var(--go)}
+#band{position:fixed;left:0;right:0;top:38vh;height:0;pointer-events:none}
+#band::before,#band::after{content:"";position:absolute;top:-6px;border:14px solid transparent}
+#band::before{left:4px;border-left-color:var(--go)}
+#band::after{right:4px;border-right-color:var(--go)}
+#help{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(6vw,16px) 10px;background:linear-gradient(var(--bg) 70%,transparent);font-size:14px;color:#aab1ba}
+#help b{color:var(--ink)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:#1d232b;border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{background:#262d37}
+button:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+button.pri{background:var(--go);color:#062b16;border-color:var(--go);min-width:96px}
+.grp{display:flex;align-items:center;gap:6px}
+.val{font:600 15px Inter;min-width:5.5em;text-align:center;color:#cfd4da;white-space:nowrap}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--go);width:0}
+@media(max-width:600px){.val{min-width:4.2em}button{padding:0 10px}#help{font-size:13px}}
+</style>
+<div id="stage"><div id="script"></div></div>
+<div id="band"></div>
+<div id="prog"></div>
+<div id="help"><b>Raphinha long · 37 lines · about 665 words.</b> Leave a 1-second pause between lines. Fluffed one? Pause and say the whole line again. Space = start/stop · ↑↓ = speed · ←→ = line back/next.</div>
+<div id="bar">
+  <button class="pri" id="play">Start</button>
+  <div class="grp"><button id="back" aria-label="Previous line">◀ Line</button><button id="next" aria-label="Next line">Line ▶</button></div>
+  <div class="grp"><button id="slow" aria-label="Slower">−</button><span class="val" id="spd"></span><button id="fast" aria-label="Faster">+</button></div>
+  <div class="grp"><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Bigger text">A+</button></div>
+  <button id="mir">Mirror</button>
+  <button id="top">Top</button>
+</div>
+<script>
+{
+const LINES=[{"k": "L01", "c": "Cold open · THE DOUBT", "t": "In August, Hansi Flick asked Raphinha one question. Can you play as a number nine?"}, {"k": "L02", "c": "Cold open · THE DOUBT", "t": "Raphinha said yes. Later he admitted he had doubts."}, {"k": "L03", "c": "Cold open · THE DOUBT", "t": "Four months on, he's the top scorer in Europe's big five leagues. Ahead of Mbappé. Ahead of Haaland."}, {"k": "L04", "c": "Cold open · THE DOUBT", "t": "And here's the strange part. Three years ago, he was scoring ten goals a season, and there were reports Barcelona would sell him."}, {"k": "L05", "c": "Cold open · THE DOUBT", "t": "So what changed? By the end of this video, you'll see the one habit behind all of it. And it isn't his shooting."}, {"k": "L06", "c": "LEEDS", "t": "But it didn't come from nothing. Go back to Leeds, under Marcelo Bielsa. If you didn't run, you didn't play. And Raphinha fit right in."}, {"k": "L07", "c": "LEEDS", "t": "May twenty twenty-two. Last day of the season. Leeds have to win at Brentford to stay up. Raphinha takes the penalty. Scores. Leeds win."}, {"k": "L08", "c": "LEEDS", "t": "And at the final whistle, he goes the whole length of the pitch... on his knees."}, {"k": "L09", "c": "LEEDS", "t": "That's the player Barcelona bought. Keep that passion in mind. It's the answer."}, {"k": "L10", "c": "THE WINGER", "t": "Two months later, Barcelona sign him for around fifty-eight million euros."}, {"k": "L11", "c": "THE WINGER", "t": "First season: ten goals. Second season: ten again."}, {"k": "L12", "c": "THE WINGER", "t": "For a winger, that's fine. For that money, at Barcelona, it isn't."}, {"k": "L13", "c": "THE WINGER", "t": "Then Hansi Flick arrived. And in his first season, Raphinha didn't score ten. He scored thirty-four."}, {"k": "L14", "c": "№3 · POSITION", "t": "So here's the countdown. Three things changed. Number three: where he stands."}, {"k": "L15", "c": "№3 · POSITION", "t": "Flick took him off the touchline. He starts wide, then drifts inside, into the gap behind the full-back."}, {"k": "L16", "c": "№3 · POSITION", "t": "Now that defender has a choice. Follow him in, and Lamine Yamal is free. Stay out, and Raphinha is free."}, {"k": "L17", "c": "№3 · POSITION", "t": "Either way, someone's open. It's a choice defenders can't win."}, {"k": "L18", "c": "№3 · POSITION", "t": "But position only gets you into the box. It doesn't explain why he started scoring everything. For that, watch what he does without the ball."}, {"k": "L19", "c": "№2 · THE PRESS", "t": "Number two. He starts the attack himself. Remember Leeds? That's where this comes from."}, {"k": "L20", "c": "№2 · THE PRESS", "t": "October twenty twenty-four. Bayern at home. Raphinha leads the press from the left. Bayern panic, the ball breaks, and he's gone."}, {"k": "L21", "c": "№2 · THE PRESS", "t": "He scores. Then again. Then again. A hat-trick against Bayern. Four-one."}, {"k": "L22", "c": "№2 · THE PRESS", "t": "Afterwards he said: if before I was working at a hundred percent, now it's two hundred."}, {"k": "L23", "c": "№2 · THE PRESS", "t": "Here's why that turns into goals. Win the ball high up, and the defence isn't set. Fewer bodies, more space, a shorter run to goal."}, {"k": "L24", "c": "№2 · THE PRESS", "t": "That season: thirty-four goals, twenty-two assists. He finished fifth in the Ballon d'Or."}, {"k": "L25", "c": "№2 · THE PRESS", "t": "Then last season, injuries. The goals dropped, and the doubts came back. Which is when Flick asked his question."}, {"k": "L26", "c": "№1 · THE NINE", "t": "Number one. This summer, Flick asked him to play through the middle. A winger his whole career, now a number nine."}, {"k": "L27", "c": "№1 · THE NINE", "t": "He said yes, but admitted it worried him. People judge you by goals, he said. At the end of the day, you're a striker."}, {"k": "L28", "c": "№1 · THE NINE", "t": "Here's what the move did. On the wing, he's one touch from the touchline. As a nine, every pass he gets is already near goal."}, {"k": "L29", "c": "№1 · THE NINE", "t": "And there's a blueprint for this. Ousmane Dembélé. A winger, moved into the middle at PSG. That season, he won the Ballon d'Or."}, {"k": "L30", "c": "№1 · THE NINE", "t": "And the habit came with him. He's still the first one to press. A striker who presses like a winger."}, {"k": "L31", "c": "№1 · THE NINE", "t": "The result: a hat-trick at Deportivo. Two off the bench against Celta. And that second one was his hundredth goal for Barcelona, in his hundred and ninety-sixth game. Messi needed a hundred and eighty-eight."}, {"k": "L32", "c": "THE TEST", "t": "But is it just a hot streak? He takes over three shots a game, and he scores more than his chances say he should."}, {"k": "L33", "c": "THE TEST", "t": "In the league race, he's ahead of Kylian Mbappé. In the Champions League, though, Mbappé still leads. Six to four."}, {"k": "L34", "c": "THE TEST", "t": "So the real test is the big nights."}, {"k": "L35", "c": "THE HABIT", "t": "So, the habit. It was never the finishing. It's that he starts the move himself, wherever he's standing."}, {"k": "L36", "c": "THE HABIT", "t": "On the wing, that made him good. As a nine, it's made him the top scorer in Europe."}, {"k": "L37", "c": "THE HABIT", "t": "Three years ago, would you have sold him? Tell me in the comments."}];
+const st=document.getElementById('stage'),sc=document.getElementById('script');
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let last='';
+sc.innerHTML=LINES.map((l,i)=>{const h=l.c!==last?`<div class="ch">${esc(l.c)}</div>`:'';last=l.c;return h+`<div class="ln" data-i="${i}"><span class="n">${l.k}</span><span>${esc(l.t)}</span></div>`}).join('');
+const lns=[...sc.querySelectorAll('.ln')];
+const words=LINES.reduce((a,l)=>a+l.t.split(/\s+/).length,0);
+let wpm=150,fs=48,playing=false,mirror=false,acc=0,lastT=0;
+try{const s=JSON.parse(localStorage.getItem('raph-prompter')||'{}');if(s.wpm)wpm=s.wpm;if(s.fs)fs=s.fs;if(s.mirror)mirror=true}catch(e){}
+const save=()=>{try{localStorage.setItem('raph-prompter',JSON.stringify({wpm,fs,mirror}))}catch(e){}};
+const bandY=()=>window.innerHeight*0.38;
+function applyFs(){const m=Math.min(fs,Math.max(26,window.innerWidth/11));document.documentElement.style.setProperty('--fs',m+'px')}
+function show(){document.getElementById('spd').textContent=wpm+' wpm';st.classList.toggle('mirror',mirror);document.getElementById('mir').textContent=mirror?'Mirror on':'Mirror';document.getElementById('play').textContent=playing?'Stop':'Start'}
+function cur(){const y=bandY();let best=0,bd=1e9;lns.forEach((el,i)=>{const r=el.getBoundingClientRect();const d=r.top<=y&&r.bottom>=y?0:Math.min(Math.abs(r.top-y),Math.abs(r.bottom-y));if(d<bd){bd=d;best=i}});return best}
+function mark(){const c=cur();lns.forEach((el,i)=>el.classList.toggle('on',i===c));const mx=st.scrollHeight-st.clientHeight;document.getElementById('prog').style.width=(mx>0?100*st.scrollTop/mx:0)+'%'}
+function go(i){i=Math.max(0,Math.min(lns.length-1,i));const el=lns[i];st.scrollTop+=el.getBoundingClientRect().top-bandY()+4}
+function tick(t){if(!playing){lastT=0;return}if(lastT){const dt=(t-lastT)/1000;const pxPerWord=(sc.scrollHeight-window.innerHeight*1.08)/words;acc+=wpm/60*pxPerWord*dt;const step=Math.floor(acc);if(step){st.scrollTop+=step;acc-=step}if(st.scrollTop>=st.scrollHeight-st.clientHeight-1){playing=false;show()}}lastT=t;requestAnimationFrame(tick)}
+function toggle(){playing=!playing;show();if(playing)requestAnimationFrame(tick)}
+const on=(id,f)=>document.getElementById(id).addEventListener('click',f);
+on('play',toggle);on('next',()=>go(cur()+1));on('back',()=>go(cur()-1));
+on('slow',()=>{wpm=Math.max(80,wpm-10);show();save()});on('fast',()=>{wpm=Math.min(260,wpm+10);show();save()});
+on('small',()=>{fs=Math.max(26,fs-4);applyFs();save()});on('big',()=>{fs=Math.min(96,fs+4);applyFs();save()});
+on('mir',()=>{mirror=!mirror;show();save()});on('top',()=>{playing=false;show();st.scrollTop=0});
+st.addEventListener('click',toggle);
+document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();toggle()}else if(e.key==='ArrowUp'){e.preventDefault();wpm=Math.min(260,wpm+10);show();save()}else if(e.key==='ArrowDown'){e.preventDefault();wpm=Math.max(80,wpm-10);show();save()}else if(e.key==='ArrowRight'){go(cur()+1)}else if(e.key==='ArrowLeft'){go(cur()-1)}});
+st.addEventListener('scroll',mark,{passive:true});
+window.addEventListener('resize',()=>{applyFs();mark()});
+applyFs();show();mark();
+}
+</script>
