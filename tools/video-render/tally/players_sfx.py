@@ -12,10 +12,26 @@ def tone(f0,f1,d,tri=.35):
     w=np.sin(ph)*(1-tri)+tri*(2/np.pi)*np.arcsin(np.sin(ph))
     env=np.minimum(1,t/.004)*np.exp(-t/(d*.35)); return (w*env).astype(np.float32)
 roots=[392.0,440.0,523.25,587.33,659.25,698.46]  # a different note for each player (G A C D E)
-for e in ev["events"]:
+from scipy.signal import butter,lfilter
+def gulp(d=.11,f0=330,f1=85):
+    # a swallowed "glomp": a low tone that drops fast, with a little wet click on the front
+    n=int(d*sr); t=np.arange(n)/sr; f=f1+(f0-f1)*np.exp(-t/(d*.28)); ph=2*np.pi*np.cumsum(f)/sr
+    env=np.minimum(1,t/.003)*np.exp(-t/(d*.4)); x=np.sin(ph)*env+.35*np.sin(2*ph)*env*env
+    return x.astype(np.float32)
+def crunch(d=.05,seed=0):
+    n=int(d*sr); t=np.arange(n)/sr; nz=np.random.RandomState(seed).randn(n).astype(np.float32)
+    b,a=butter(2,[900/(sr/2),4200/(sr/2)],"band"); y=lfilter(b,a,nz)*np.exp(-t/(d*.3))
+    return (y/max(1e-6,np.abs(y).max())).astype(np.float32)
+def smack(d=.035):
+    n=int(d*sr); t=np.arange(n)/sr; return (np.sin(2*np.pi*(1800-9000*t)*t)*np.exp(-t/(d*.35))).astype(np.float32)
+for i,e in enumerate(ev["events"]):
     r=roots[e["p"]%len(roots)]; k=e["j"]/max(1,e["n"]-1) if e["n"]>1 else .5
     f=r*2**(0.2+1.1*k)   # climbs about an octave across the burst, like a power bar filling
-    add(e["t"],tone(f,f*1.06,.07),.055+.02*min(1,e["inc"]/4))
+    rs_=np.random.RandomState(i)
+    add(e["t"]-.02,smack(),.10)                                     # lips close
+    add(e["t"],gulp(.12,300+120*k+rs_.rand()*30,80),.40)              # the gulp
+    add(e["t"]+.01,crunch(.05,i),.16)                                 # a little crunch
+    add(e["t"]+.045,tone(f,f*1.04,.06),.05+.015*min(1,e["inc"]/4))   # the rising note on top, quieter
 # winner: rising whoosh, fanfare chord, sparkles, crowd
 t0=ev["start"]
 n=int(1.0*sr); tt=np.arange(n)/sr; noise=np.random.RandomState(1).randn(n).astype(np.float32)
@@ -35,6 +51,5 @@ n=int(2.6*sr); tt=np.arange(n)/sr; nz=np.random.RandomState(3).randn(n).astype(n
 b,a=butter(2,[400/(sr/2),3500/(sr/2)],"band"); cr=lfilter(b,a,nz)*np.minimum(1,tt/.25)*np.exp(-np.maximum(0,tt-1.0)*1.6)
 add(t0+.3,cr,.10)
 pk=np.abs(sfx).max();print("sfx peak",pk)
-mix=np.stack([sfx,sfx],1)*2.0
-mix=mix/max(1e-6,np.abs(mix).max())*0.9
+mix=np.tanh(np.stack([sfx,sfx],1)*2.4)*0.9
 wavfile.write(sys.argv[2],sr,(mix*32767).astype(np.int16))

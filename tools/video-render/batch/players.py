@@ -29,11 +29,18 @@ FIVE={'MES':dict(n='MESSI',f='ar',c='#4aa3e8',t=[0,1,3,1,0,4,4,3,4,1,1,3,4,2,2,2
  'INI':dict(n='INIESTA',f='es',c='#e8a317',t=[0,1,3,1,1,3,5,3,5,1,1,3,4,2,2,0,2,0,0,0,0,0,0],ret=21)}
 IMG=['facup','laliga','cl','pl','cl','cl','worldcup','cl','euros','laliga','cl','cl','cl','cl','cl','laliga','laliga','copa','cl','worldcup','copa','ligue1','ligue1']
 def five(secs=None):
-    for k,v in FIVE.items():assert len(v['t'])==23,k
-    clubs=[dict(code=k,name=v['n'],color=v['c'],badge=tile(v['n'],v['f'],v['c'],f'{H}/flags/t_{k}.png')) for k,v in FIVE.items()]
-    steps=[dict(name=SEAS[i],img=IMG[i],counts={k:v['t'][i] for k,v in FIVE.items() if v['t'][i]}) for i in range(23)]
-    D=dict(title='MOST TROPHIES',trophyDir=f'{H}/trophies',clubs=clubs,steps=steps,step=2.5,intro=1.0,outro=6,barMax=50,barW=560,barMin=110,retired={'INI':21},hold=.4,
-      source='Senior team trophies by season, 2003/04 to 2025/26 (summer tournaments count in the season just ended). Iniesta retired in 2024.')
+    import sys;sys.path.insert(0,f'{H}/honours');import five as F
+    A=f'{V}/c24-five-assets';ren={'liga':'laliga','ucl':'cl','seriea':'serie_a'}
+    NM={'MES':('MESSI','#4aa3e8','messi'),'RON':('RONALDO','#e0302a','ronaldo'),'NEY':('NEYMAR','#2fb35a','neymar'),'BEN':('BENZEMA','#3b5bdb','benzema'),'INI':('INIESTA','#e8a317','iniesta')}
+    clubs=[dict(code=k,name=v[0],color=v[1],badge=f'{A}/players/{v[2]}.png') for k,v in NM.items()]
+    logos={f[:-4]:f'{A}/logos/{f}' for f in os.listdir(f'{A}/logos')}
+    steps=[]
+    for i in range(23):
+        im={k:[ren.get(x,x) for x in F.ALL[k][i]] for k in NM if F.ALL[k][i]}
+        cl={k:dict(logo=F.CLUBS[k][i],name='') for k in NM if F.CLUBS[k][i]}
+        steps.append(dict(name=F.SEAS[i],img=next(iter(im.values()))[0] if im else 'cl',imgs=im,counts={k:len(v) for k,v in im.items()},club=cl))
+    D=dict(title='MOST TROPHIES',fx=True,noNames=True,trophyDir=f'{A}/trophies',logos=logos,clubs=clubs,steps=steps,step=2.5,intro=.15,outro=6,barMax=46,barW=340,barMin=170,tileW=260,tx=800,tw=250,tmax=120,retired={'INI':21},hold=.4,
+      source='Senior team trophies won by season, 2003/04 to 2025/26 (Wikipedia honours lists; summer tournaments count in the season just ended). Iniesta retired in 2024.')
     run('five',D,secs)
 MI=[0,0,0,0,0,1,5,2,5,3,1,1,2,2,2,3,3,3,1,2,2,1,2]
 RI=[0,0,0,0,3,3,1,2,0,1,4,5,1,4,4,0,0,2,0,0,1,1,0]

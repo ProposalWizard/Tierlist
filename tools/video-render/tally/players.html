@@ -17,7 +17,7 @@ function t(s,x,y,size,col,o={}){g.save();g.font=`${o.w||800} ${size}px Mont`;g.l
 function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
 const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src="file://"+src});
 window.setup=async d=>{D=d;if(d.rh){RH=d.rh;PITCH=d.pitch;ROW0=d.row0||ROW0}TILEW=d.tileW||TILEW0;STEP=d.step||3.4;T0=d.intro??1.0;OUT=d.outro??3.5;await document.fonts.load("900 40px Mont");await document.fonts.load("800 40px Mont");
- for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const [lk,lp] of Object.entries(d.logos||{}))LG[lk]=await load(lp);for(const s of d.steps)TI[s.img]=await load(d.trophyDir+"/"+s.img+".png");
+ for(const k of d.clubs)IM[k.code]=await load(k.badge);for(const [lk,lp] of Object.entries(d.logos||{}))LG[lk]=await load(lp);{const keys=new Set();for(const s of d.steps){if(s.img)keys.add(s.img);for(const l of Object.values(s.imgs||{}))for(const k of l)keys.add(k)}for(const k of keys)TI[k]=await load(d.trophyDir+"/"+k+".png")}
  ORD=[D.clubs.map(k=>k.code)];TOT=[Object.fromEntries(D.clubs.map(k=>[k.code,0]))];
  D.steps.forEach((s,i)=>{const tot={...TOT[i]};for(const k of D.clubs)tot[k.code]+=s.counts[k.code]||0;TOT.push(tot);const prev=ORD[i];ORD.push([...prev].sort((a,b)=>(tot[b]-tot[a])||(prev.indexOf(a)-prev.indexOf(b))))});const hf=Math.max(0,D.steps.findIndex(x=>(x.counts[d.holdFrom||'']||0)>0));STARTS=[T0];D.steps.forEach((st,i)=>{const ch=ORD[i].join()!==ORD[i+1].join();STARTS.push(STARTS[i]+STEP+((i>=hf&&(ch||d.holdAll))?(d.hold??.5):0))});return true};
 
@@ -33,8 +33,8 @@ function bg(){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#25187
  if(D&&D.fx){g.save();const rg=g.createRadialGradient(W/2,420,50,W/2,420,900);rg.addColorStop(0,"rgba(120,100,255,"+(.30+.08*Math.sin(NOW*3))+")");rg.addColorStop(1,"rgba(120,100,255,0)");g.fillStyle=rg;g.fillRect(0,0,W,H);
   g.rotate(-.35);for(let i=0;i<16;i++){const x=((hash(i*3.3)*2400+NOW*(260+160*hash(i)))%2800)-700,y=hash(i*7.1)*2600-700,len=300+500*hash(i*5.5);g.fillStyle="rgba(255,255,255,"+(.035+.05*hash(i*9))+")";g.fillRect(x,y,len,5+10*hash(i*2.2))}g.restore()}}
 // n trophy pictures packed (a little overlapping) into the space around (cx,cy): returns where each one stands, nearest to the club first
-function layout(im,n,cx,cy,maxW,maxH){const asp=im.height/im.width;let best=null;
- for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),iw=Math.min(96,maxW/cols/0.9),ih=iw*asp,need=rows*ih*.8+ih*.2;if(need<=maxH&&(!best||iw>best.iw))best={cols,rows,iw,ih}}
+function layout(im,n,cx,cy,maxW,maxH,cap=96){const asp=im.height/im.width;let best=null;
+ for(let cols=1;cols<=n;cols++){const rows=Math.ceil(n/cols),iw=Math.min(cap,maxW/cols/0.9),ih=iw*asp,need=rows*ih*.8+ih*.2;if(need<=maxH&&(!best||iw>best.iw))best={cols,rows,iw,ih}}
  if(!best){const iw=Math.min(maxW/n,maxH/asp);best={cols:n,rows:1,iw,ih:iw*asp}}const{cols,rows,iw,ih}=best,items=[];
  for(let r=rows-1;r>=0;r--){const inRow=Math.min(cols,n-r*cols);for(let k=0;k<inRow;k++)items.push({x:cx+(k-(inRow-1)/2)*iw*.9,y:cy+(r-(rows-1)/2)*ih*.8})}
  items.sort((p,q)=>(p.x-q.x)||(p.y-q.y));return{items,iw,ih}}
@@ -73,9 +73,9 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
  // the competition's line and title, and its trophies standing to the right of the club, behind everything
  if(live){const al=ez(u/.2)*(1-cl((u-2.45)/.4));
   if(!D.fx)st.name.split("\n").forEach((ln,i)=>t(ln,HX,250+i*62,60,"#fff",{a:"center",w:900,al,shadow:16,maxW:440}));else{const bp=1+.12*Math.pow(Math.max(0,1-u/.3),2),sl=(1-ez(u/.3))*-160,lines=st.name.split("\n");g.save();g.translate(W/2+sl,262);g.scale(bp,bp);g.globalAlpha=ez(u/.12);lines.forEach((ln,i)=>t(ln,0,i*92-(lines.length-1)*46,lines.length>1?84:132,"#fff",{a:"center",w:900,shadow:26,ls:3,maxW:900}));g.restore()}
-  const im=TI[st.img];if(im)D.clubs.forEach(k=>{const f=info[k.code];if(f.cnt<=0)return;const y0=rowY(k.code)+RH/2,L=layout(im,f.n,TX,y0,330,RH+34),tcx=tileCx(k.code);
+  D.clubs.forEach(k=>{const f=info[k.code];if(f.cnt<=0)return;const lst=st.imgs&&st.imgs[k.code],im=TI[lst?lst[0]:st.img];if(!im)return;const y0=rowY(k.code)+RH/2,L=layout(im,f.n,TX,y0,D.tw||330,RH+34,D.tmax||96),tcx=tileCx(k.code);
    for(let j=L.items.length-1;j>=0;j--){const it=L.items[j],ts=EAT0+j*f.stag,p=cl((u-ts)/FLIGHT);if(p>=1)continue;const e=Math.pow(p,1.8),x=lerp(it.x,tcx,e),y=lerp(it.y,y0,e),sc=lerp(1,.22,e),rot=e*1.1*(j%2?1:-1),a2=al*(1-Math.max(0,(e-.7)/.3)*.5);
-    g.save();g.globalAlpha=a2;g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.drawImage(im,-L.iw/2,-L.ih/2,L.iw,L.ih);g.restore()}})}
+    const pj=(lst&&TI[lst[j]])||im,pa=pj.height/pj.width,pw=Math.min(L.iw,L.ih/pa),ph=pw*pa;g.save();g.globalAlpha=a2;g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.drawImage(pj,-pw/2,-ph/2,pw,ph);g.restore()}})}
  const fe=fin?tt-STARTS[n]:-1,maxT=Math.max(...D.clubs.map(k=>TOT[n][k.code])),isWin=k=>TOT[n][k.code]===maxT,winners=D.clubs.filter(isWin);
  const extent=k=>{const bw=barW(numOf(k.code)),tx=X0+bw-(bw>0?26:0);return{x0:X0,x1:tx+TILEW}};
  D.clubs.forEach(k=>{const y=rowY(k.code),w=fe>=0&&isWin(k);let boost=1;
@@ -83,7 +83,7 @@ window.draw=tt=>{NOW=tt;bg();let zoomed=false;
   const ci=D.clubs.indexOf(k),ent=D.fx?ez((tt-.07*ci)/.6):1,cur=s<0?null:clubAt(k.code,fin?n-1:s),prv=s<=0?null:clubAt(k.code,s-1),swapE=(live&&cur&&(!prv||prv.logo!==cur.logo))?cl(u/.5):undefined;
   g.save();g.translate(-(1-ent)*(500-60*Math.sin(ent*3.14)),0);
   row(k,y,numOf(k.code),live?info[k.code].pulse:0,boost,{logo:cur&&cur.logo,club:cur&&cur.name,name:cur&&cur.name,swap:swapE});
-  if(D.fx&&(s<=0)&&!fin){const nal=s<0?ez((tt-.07*ci-.3)/.4):1-cl((u-2.3)/.6);if(nal>0)t(k.name.toUpperCase(),tileCx(k.code)+TILEW/2+30,y+RH/2,58,"#fff",{w:900,al:nal,shadow:18,ls:2,maxW:520})}
+  if(D.fx&&!D.noNames&&(s<=0)&&!fin){const nal=s<0?ez((tt-.07*ci-.3)/.4):1-cl((u-2.3)/.6);if(nal>0)t(k.name.toUpperCase(),tileCx(k.code)+TILEW/2+30,y+RH/2,58,"#fff",{w:900,al:nal,shadow:18,ls:2,maxW:520})}
   if(D.fx&&live){const a0=prevOrd.indexOf(k.code),b0=newOrd.indexOf(k.code);if(b0!==a0){const up=b0<a0,m=cl(up?(a0-posOf(k.code))/(a0-b0):(posOf(k.code)-a0)/(b0-a0));
    if(m>.04){const left=STARTS[s+1]-tt,al2=Math.min(1,m*4)*cl(left/.18),tcx=tileCx(k.code),bob=Math.sin(tt*16)*6,ax=tcx+TILEW/2+64,ay=y+RH/2+bob,col=up?"#4dff7c":"#ff4d4d";
     g.save();const ex=extent(k);g.globalAlpha=al2*(.22+.16*Math.sin(tt*14));g.fillStyle=col;rr(ex.x0,y,ex.x1-ex.x0,RH,34);g.fill();g.restore();
