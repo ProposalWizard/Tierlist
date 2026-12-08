@@ -1,4 +1,4 @@
-"""v10, 8 Dec 2026 (Harry: "I like the raphina habit ... mbappe behind him with his eyes crossed out", and wants more
+"""v10, 8 Dec 2026 (Mikey 18:49: Mbappe smaller, head outline not cut off; Harry: circle his heart. Harry: "I like the raphina habit ... mbappe behind him with his eyes crossed out", and wants more
 names like "the Cunha slip"). Cunha black scheme (v9), Raphinha in colour, Mbappe grey behind with red X eyes.
 python3 thumb_v10.py -> .recordings/v32long/thumb_v10_{H1,H2,H3}.jpg + thumbs_v10.jpg"""
 import sys; sys.path.insert(0, "/home/user/Tierlist/docs/marketing/videos/v32-raphinha-explainer/long")
@@ -15,8 +15,10 @@ def mbappe(h):
             d.line([x - r, y - r, x + r, y + r], fill=c, width=w); d.line([x - r, y + r, x + r, y - r], fill=c, width=w)
     return G
 def card(title, box):
-    im = v9.ground(); M = mbappe(640); T.shadowed(im, M, W - M.width + 60, H - M.height + 60)
-    R, _ = T.cut(PH + "bay_three.png", 880); T.shadowed(im, R, W - R.width - 330, H - R.height + 170)
+    im = v9.ground(); M = mbappe(500); T.shadowed(im, M, W - M.width + 40, H - M.height + 40)
+    R, sr = T.cut(PH + "bay_three.png", 880); rx, ry = W - R.width - 330, H - R.height + 200; T.shadowed(im, R, rx, ry)
+    # Harry 8 Dec: "circle Raphinha's heart" -> red ring on the crest (left chest), the Cunha circled-foot trick
+    T.ring(im, rx + int(302 * sr), ry + int(352 * sr), rx=88, ry=74)
     v9.words(im, title, box, x=50, y=110, maxw=470, size=120); return im
 out = []
 for n, t, b in (("H1", ["THE RAPHINHA", "HABIT"], "EXPLAINED"), ("H2", ["THE BIELSA", "HABIT"], "EXPLAINED"), ("H3", ["THE 200%", "RULE"], "EXPLAINED")):
