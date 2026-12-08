@@ -1,0 +1,109 @@
+<!doctype html><html><body style="margin:0;background:#000"><style>@font-face{font-family:PX;src:url(file:///home/user/Tierlist/.recordings/fonts/Poppins-ExtraBold.ttf)}</style><canvas id="c" width="1080" height="1920"></canvas><script>
+const c=document.getElementById("c"),g=c.getContext("2d"),W=1080,H=1920;
+const F="'Inter Display','Inter',Arial,sans-serif";
+let CL=[],FT,D,IA,IB,GI=[],GT=[],START=0.8,SLOT=2.4,TRAVEL=0.9,OUT=5;
+const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const hash=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+let COL={};
+window.setup=async d=>{await document.fonts.load("100px PX");D=d;COL={A:d.colA,B:d.colB};IA=await load(d.a);IB=await load(d.b);GI=await Promise.all(d.goals.map(x=>x.img?load(x.img):null));CL=await Promise.all(d.goals.map(x=>x.clip?Promise.all([...Array(x.nf)].map((_,f)=>load(x.clip+"f"+String(f).padStart(3,"0")+".jpg"))):null));
+ // goal moments: each slot starts at START+i*SLOT, goal lands TRAVEL after; last slot is long
+ GT=d.goals.map((_,i)=>START+i*SLOT+TRAVEL);FT=GT[GT.length-1]+2.9;buildClock()};
+const LAST=()=>D.goals.length-1;
+window.DUR=()=>FT+5.2;
+window.EVENTS=()=>({goals:GT,start:START,last:LAST(),ft:FT});
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function t(s,x,y,sz,col,o={}){g.save();g.font=`${o.w||900} ${sz}px ${F}`;g.textAlign=o.a||"center";g.textBaseline="middle";g.fillStyle=col;g.globalAlpha=o.al??1;if(o.ls)g.letterSpacing=o.ls+"px";if(o.shadow){g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=o.shadow;g.shadowOffsetY=4}g.fillText(s,x,y,o.maxW);g.restore()}
+// clock minute at time tt
+let KT=[],KM=[],KD=[];
+function buildClock(){const G=D.goals;KT=[0,START];KM=[0,0];G.forEach((x,i)=>{KT.push(GT[i]);KM.push(x.min)});KT.push(FT);KM.push(94);
+ const n=KT.length,dl=[];for(let i=0;i<n-1;i++)dl.push((KM[i+1]-KM[i])/(KT[i+1]-KT[i]));
+ KD=[dl[0]];for(let i=1;i<n-1;i++)KD.push(dl[i-1]*dl[i]<=0?0:2/(1/dl[i-1]+1/dl[i]));KD.push(dl[n-2])}
+function minuteAt(tt){if(tt<=START)return 0;if(tt>=FT)return 94;let i=0;while(KT[i+1]<tt)i++;
+ const h=KT[i+1]-KT[i],u=(tt-KT[i])/h,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*KM[i]+(u3-2*u2+u)*h*KD[i]+(-2*u3+3*u2)*KM[i+1]+(u3-u2)*h*KD[i+1]}
+const clockStr=m=>m<90?Math.floor(m)+"'":"90+"+Math.min(4,Math.floor(m-90))+"'";
+const isGoal=x=>x.kind!="moment";
+function scoreAt(tt){let a=0,b=0;D.goals.forEach((x,i)=>{if(tt>=GT[i]&&isGoal(x)){x.team=="A"?a++:b++}});return[a,b]}
+// Tifo header (Harry 8 Dec: "TIFO vibes for the hook ... caption really big ... TikTok header vibe at the top")
+function tbox(txt,cx,cy,sz,bg,fg,rot,k){g.save();g.font=`${sz}px PX`;while(g.measureText(txt).width>960){sz-=3;g.font=`${sz}px PX`}const w=g.measureText(txt).width+56,h=sz*1.18;g.translate(cx,cy);g.rotate(rot*Math.PI/180);g.scale(.6+.4*k,.6+.4*k);g.globalAlpha=Math.min(1,k*1.4);
+ g.fillStyle="rgba(0,0,0,.55)";g.fillRect(-w/2+10,-h/2+12,w,h);g.fillStyle=bg;g.fillRect(-w/2,-h/2,w,h);g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";g.fillText(txt,0,sz*.06);g.restore()}
+function header(tt){const k1=tt<.02?1:ez(tt/.25),k2=tt<.02?1:ez((tt-.12)/.25);   // frame 0 is the thumbnail: fully on
+ t("KNOWITBALL",W/2,52,28,"#fff",{ls:8,al:.8});
+ tbox(D.hook1,W/2,128,92,"#ffffff","#0b0b12",-1.5,k1);tbox(D.hook2,W/2+18,238,92,"#ffd65a","#0b0b12",1.5,k2);
+ t(D.title,W/2,318,30,"#fff",{ls:3,al:.85})}
+// 90-minute bar, MrBeast style: thick, outlined, candy stripes, a spinning ball at the front, a pin for every moment
+function bar(tt,m){const px=80,pw=920,py=725,h=62,r=31,f=Math.min(90,m)/90,fw=Math.max(h,pw*f);
+ g.save();rr(px+6,py-h/2+10,pw,h,r);g.fillStyle="rgba(0,0,0,.55)";g.fill();
+ rr(px,py-h/2,pw,h,r);g.fillStyle="#1d1d2c";g.fill();
+ g.save();rr(px,py-h/2,pw,h,r);g.clip();
+ const gr=g.createLinearGradient(px,0,px+pw,0);gr.addColorStop(0,"#ffe45a");gr.addColorStop(.55,"#ffb21e");gr.addColorStop(1,"#ff6a1a");
+ rr(px,py-h/2,fw,h,r);g.fillStyle=gr;g.fill();rr(px,py-h/2,fw,h,r);g.clip();
+ g.fillStyle="rgba(255,255,255,.22)";const off=(tt*90)%60;for(let x=px-120+off;x<px+fw+60;x+=60){g.beginPath();g.moveTo(x,py+h/2);g.lineTo(x+28,py+h/2);g.lineTo(x+28+h,py-h/2);g.lineTo(x+h,py-h/2);g.fill()}
+ g.fillStyle="rgba(255,255,255,.35)";rr(px+10,py-h/2+7,fw-20,h*.28,10);g.fill();g.restore();
+ // half time line
+ const hx=px+pw/2;g.fillStyle=m>=45?"rgba(0,0,0,.45)":"rgba(255,255,255,.55)";g.fillRect(hx-3,py-h/2+6,6,h-12);
+ rr(px,py-h/2,pw,h,r);g.lineWidth=7;g.strokeStyle="#000";g.stroke();rr(px+5,py-h/2+5,pw-10,h-10,r-5);g.lineWidth=3;g.strokeStyle="rgba(255,255,255,.85)";g.stroke();
+ // pins: each moment pops onto the bar the instant it happens
+ D.goals.forEach((x,i)=>{if(tt<GT[i])return;const k=tt-GT[i],sc=k<.35?1+.9*Math.sin(cl(k/.35)*Math.PI):1,cx=px+pw*Math.min(90,x.min)/90,cy=py-h/2-30;
+  g.save();g.translate(cx,cy);g.scale(sc,sc);g.beginPath();g.moveTo(-10,16);g.lineTo(10,16);g.lineTo(0,30);g.closePath();g.fillStyle="#000";g.fill();
+  g.beginPath();g.arc(0,0,22,0,7);g.fillStyle=isGoal(x)?(x.team=="A"?D.colA:"#ffffff"):"#ffd65a";g.fill();g.lineWidth=5;g.strokeStyle="#000";g.stroke();
+  g.font=`26px PX`;g.textAlign="center";g.textBaseline="middle";g.fillStyle=isGoal(x)&&x.team=="A"?"#fff":"#0b0b12";g.fillText(isGoal(x)?"⚽":"!",0,2);g.restore()});
+ // the ball at the front of the bar, spinning
+ const bx=px+Math.max(r,fw-r)+(f>=1?0:0),by=py,br=40,sp=m*0.9;g.save();g.translate(Math.min(bx,px+pw-r),by);
+ if(m>90){const p=1+.08*Math.sin(tt*14);g.scale(p,p)}
+ g.beginPath();g.arc(0,0,br,0,7);g.fillStyle="#fff";g.fill();g.lineWidth=6;g.strokeStyle="#000";g.stroke();g.rotate(sp);
+ g.fillStyle="#111";g.beginPath();for(let j=0;j<5;j++){const a=j*Math.PI*2/5-Math.PI/2;g.lineTo(Math.cos(a)*13,Math.sin(a)*13)}g.fill();
+ for(let j=0;j<5;j++){const a=j*Math.PI*2/5+Math.PI/2;g.beginPath();g.arc(Math.cos(a)*34,Math.sin(a)*34,9,0,7);g.fill()}g.restore();
+ if(m>90){t("+"+Math.min(4,Math.floor(m-90)),px+pw-8,py-h/2-34,44,"#ffd65a",{shadow:16})}
+ g.restore()}
+// the score rolls like a counter: the old number slides up and out, the new one comes up from below
+function rollNum(v,old,x,y,sz,since){g.save();g.beginPath();g.rect(x-80,y-sz*.62,160,sz*1.24);g.clip();
+ if(old!==v&&since<.45){const k=eio(since/.45);t(String(old),x,y-k*sz*1.1,sz,"#fff",{shadow:30});t(String(v),x,y+(1-k)*sz*1.1,sz,"#ffd65a",{shadow:30})}
+ else t(String(v),x,y,sz,(since<1.2&&old!==v)?"#ffd65a":"#fff",{shadow:30});g.restore()}
+window.draw=tt=>{
+ const n=D.goals.length;let gi=-1;GT.forEach((x,i)=>{if(tt>=x)gi=i});
+ const since=gi>=0?tt-GT[gi]:99,fin=tt>=FT,fe=fin?tt-FT+1.5:-1;
+ const ev=gi>=0?D.goals[gi]:null,goalNow=ev&&isGoal(ev);let lg=-1;GT.forEach((x,i)=>{if(tt>=x&&isGoal(D.goals[i]))lg=i});const lsince=lg>=0?tt-GT[lg]:99;const lastTeam=lg>=0?D.goals[lg].team:null,pk=gi>=0?cl(1-since/1.4):0;
+ g.fillStyle="#0b0b12";g.fillRect(0,0,W,H);
+ const glow=(x,y,col,a)=>{const r=g.createRadialGradient(x,y,0,x,y,620);r.addColorStop(0,col.replace("A",a));r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.fillRect(0,0,W,1100)};
+ glow(250,480,D.glowA,.45+(lastTeam=="A"?.4*pk:0));glow(830,480,D.glowB,.28+(lastTeam=="B"?.35*pk:0));
+ if(gi>=0&&GI[gi]){const im=GI[gi],k=ez(since/.35),z=1+.07*cl(since/6),sc=Math.max(W/im.width,950/im.height)*z;g.save();g.globalAlpha=k;g.beginPath();g.rect(0,0,W,950);g.clip();const iw=im.width*sc,ih=im.height*sc;g.drawImage(im,(W-iw)/2,-(ih-950)*.1,iw,ih);g.fillStyle="rgba(8,8,16,.42)";g.fillRect(0,0,W,950);g.restore()}
+ let ci=-1;D.goals.forEach((x,i)=>{if(CL[i]&&tt>=GT[i]-1.0&&tt<GT[i]+1.5)ci=i});
+ if(ci>=0){const fr=CL[ci],f=Math.min(fr.length-1,Math.floor((tt-(GT[ci]-1.0))*30));g.drawImage(fr[f],0,0,W,950);if(tt>=GT[ci]){g.fillStyle=`rgba(8,8,16,${.45*cl((tt-GT[ci])/.25)})`;g.fillRect(0,0,W,950)}}
+ const fade=g.createLinearGradient(0,600,0,1000);fade.addColorStop(0,"rgba(11,11,18,0)");fade.addColorStop(1,"#0b0b12");g.fillStyle=fade;g.fillRect(0,600,W,400);
+ const sh=since<.5?Math.sin(since*70)*(goalNow?10:5)*(1-since/.5):0;g.save();g.translate(sh,0);
+ header(tt);
+ // hero: clock or goal call
+ const m=fin?90:minuteAt(tt),scoring=gi>=0&&since<1.5&&!(fin&&fe>1.5);
+ g.save();
+ if(fin&&fe>1.5){const k=ez((fe-1.5)/.6);t(D.endTop,W/2,410,120,D.endCol,{al:k,shadow:28,maxW:980});t(D.endScore,W/2,545,140,"#ffd65a",{al:k,shadow:28});const k2=ez((fe-2.3)/.5);t(D.endLine,W/2,835,58,"#fff",{al:k2,shadow:20,ls:2})}
+ else if(scoring){const gg=D.goals[gi],k=ez(since/.25);g.translate(W/2,500);g.scale(.8+.2*k,.8+.2*k);isGoal(gg)?t("GOAL!",0,-110,180,gg.team=="A"?D.goalA:D.goalB,{shadow:30,al:cl(k)}):t(gg.big,0,-110,140,"#ffd65a",{shadow:30,al:cl(k),maxW:1000});t(gg.name.toUpperCase(),0,30,80,"#fff",{shadow:24,maxW:980,al:cl(k)});t(gg.label,0,105,54,"#ffd65a",{shadow:20,al:cl(k)})}
+else if(false){const k=ez((tt-.05)/.35),o=1-cl((tt-1.0)/.25);g.translate(W/2,500);g.scale(.85+.15*k,.85+.15*k);t(D.nameA,0,-110,92,D.goalA,{shadow:28,al:k*o,maxW:1000});t("v",0,-10,70,"#ffd65a",{shadow:20,al:k*o});t(D.nameB,0,95,110,"#fff",{shadow:28,al:k*o,maxW:1000})}
+ else if(ci>=0){rr(40,352,250,54,14);g.fillStyle="rgba(10,10,18,.75)";g.fill();t("ILLUSTRATION",165,380,26,"#fff",{ls:3});rr(W-250,340,200,90,24);g.fillStyle="rgba(10,10,18,.75)";g.fill();t(clockStr(m),W-150,386,60,"#fff",{})}
+ else{const ft=tt>=FT-.05;t(ft?"FULL TIME":clockStr(m),W/2,500,ft?170:270,ft?"#ffd65a":"#fff",{shadow:30})}
+ g.restore();
+ if(false){const k=ez((tt-1.0)/.3),o=1-cl((tt-2.2)/.25),b=1+.08*Math.sin(cl((tt-1.0)/.4)*Math.PI);g.save();g.translate(W/2,275);g.scale(b*(.7+.3*k),b*(.7+.3*k));g.globalAlpha=k*o;rr(-440,-62,880,124,36);g.fillStyle="#ffd65a";g.fill();t(D.pop,0,-18,62,"#1d1250",{});t(D.popSub,0,34,34,"#1d1250",{w:800});g.restore()}
+ // progress bar
+ bar(tt,m);
+ if(gi>=0&&!(ci>=0&&tt<GT[ci])&&!(fin&&fe>1.5)){const k=ez(since/.4);t(D.goals[gi].cap,W/2,835,52,"#ffd65a",{al:k,shadow:16,maxW:980,ls:2})}
+ // scoreboard panel
+ const PY=950;rr(60,PY,960,790,28);g.fillStyle="rgba(10,10,18,.7)";g.fill();g.lineWidth=2;g.strokeStyle="rgba(255,255,255,.3)";g.stroke();
+ {g.save();rr(60,PY,960,790,28);g.clip();const sx=((tt*0.35)%1.6-0.3)*W,lg=g.createLinearGradient(sx-180,PY,sx+180,PY+260);lg.addColorStop(0,"rgba(255,255,255,0)");lg.addColorStop(.5,"rgba(255,255,255,.07)");lg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=lg;g.fillRect(0,PY,W,790);g.restore();
+  if(lastTeam){const k=cl(1-lsince/1.6);if(k>0){g.save();rr(60,PY,960,790,28);g.lineWidth=6+10*k;g.strokeStyle=COL[lastTeam];g.globalAlpha=.85*k;g.shadowColor=COL[lastTeam];g.shadowBlur=40*k;g.stroke();g.restore()}}}
+ const [sa,sb]=scoreAt(tt),[pa,pb]=scoreAt(lg>=0?GT[lg]-.01:0);
+ [[185,IA,"A"],[895,IB,"B"]].forEach(([x,im,tm])=>{const b=lastTeam==tm?1+.18*Math.sin(cl(lsince/.6)*Math.PI):1;g.save();g.translate(x,PY+130);g.scale(b,b);g.drawImage(im,-95,-95,190,190);g.restore()});
+ rollNum(sa,pa,W/2-120,PY+120,190,lsince);rollNum(sb,pb,W/2+120,PY+120,190,lsince);t("–",W/2,PY+112,150,"#fff",{shadow:30});
+ t(D.shortA,185,PY+260,32,"#fff",{ls:3,al:.9});t(D.shortB,895,PY+260,32,"#fff",{ls:3,al:.9});
+ // scorer columns
+ let ca=0,cb=0;D.goals.forEach((x,i)=>{if(!isGoal(x))return;const isA=x.team=="A",row=isA?ca++:cb++;if(tt<GT[i]-.05)return;const e=ez((tt-GT[i])/.45),y=PY+330+row*76,win=i==n-1,gold=win&&fin,col=gold?"#ffd65a":"#fff";
+  g.save();g.globalAlpha=e;g.translate((1-e)*(isA?-500:500),0);
+  g.lineWidth=4;g.strokeStyle="rgba(255,255,255,.8)";
+  if(isA){g.beginPath();g.arc(108,y,12,0,7);g.stroke();t(x.label,145,y,34,col,{a:"left",w:800});t(x.name.toUpperCase(),262,y,34,col,{a:"left",maxW:270})}
+  else{g.beginPath();g.arc(972,y,12,0,7);g.stroke();t(x.label,935,y,34,col,{a:"right",w:800});t(x.name.toUpperCase(),818,y,34,col,{a:"right",maxW:270})}
+  g.restore()});
+ g.restore();
+ if(since<.18){g.fillStyle=`rgba(255,255,255,${(goalNow?.6:.25)*(1-since/.18)})`;g.fillRect(0,0,W,H)}
+ if(fin){for(let i=0;i<140;i++){const r1=hash(i+1),r2=hash(i+300),r3=hash(i+700),st=r1*.5,k=fe-st;if(k<0)continue;const x=r2*W+Math.sin(k*3+i)*40,y=-40+k*(500+r3*500),a=cl(1-(fe-4)/1.5);if(a<=0)continue;g.save();g.translate(x,y);g.rotate(k*6+i);g.fillStyle=["#ffd65a","#fff","#e3001b","#fff","#c9d3ff"][i%5];g.globalAlpha=a;g.fillRect(-8,-4,16,8);g.restore()}}
+ const dur=window.DUR();if(tt>dur-.8){g.fillStyle=`rgba(0,0,0,${cl((tt-(dur-.8))/.8)})`;g.fillRect(0,0,W,H)}
+};
+</script></body></html>

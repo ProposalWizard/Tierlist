@@ -1,0 +1,21 @@
+{
+ "_source": "ESPN match data, event 401915371 (Man United 1-1 RB Leipzig, UCL league phase MD6, 8 Dec 2026), read 8 Dec UK night",
+ "a": "/home/user/Tierlist/.recordings/v41/united.png",
+ "b": "/home/user/Tierlist/.recordings/v41/leipzig.png",
+ "title": "MAN UNITED 1-1 RB LEIPZIG · UCL",
+ "nameA": "MAN UNITED", "nameB": "RB LEIPZIG", "shortA": "UNITED", "shortB": "LEIPZIG",
+ "colA": "#da020e", "colB": "#f2f2f7", "goalA": "#ff4a4a", "goalB": "#ffffff",
+ "glowA": "rgba(218,2,14,A)", "glowB": "rgba(200,210,255,A)",
+ "endTop": "UNITED HOLD ON", "endScore": "1 – 1", "endLine": "LAMMENS: 6 SAVES", "endCol": "#ffffff",
+ "hook1": "LEIPZIG HAD 28 SHOTS", "hook2": "UNITED HAD 8",
+ "goals": [
+  {"min": 27, "label": "27'", "name": "A. Nusa", "team": "B", "kind": "moment", "big": "OFF THE BAR!", "cap": "LEIPZIG HIT THE BAR"},
+  {"min": 33, "label": "33'", "name": "M. Mount", "team": "A", "cap": "MOUNT. WHAT A GAME.", "clip": "/home/user/Tierlist/.recordings/v41/g3d/1/", "nf": 75},
+  {"min": 40, "label": "40'", "name": "B. Gruda", "team": "B", "kind": "moment", "big": "BAR AGAIN?!", "cap": "THE BAR SAVES UNITED TWICE"},
+  {"min": 53, "label": "53'", "name": "P. Dorgu", "team": "A", "kind": "moment", "big": "DORGU ON", "cap": "1 FOUL. 1 OFFSIDE. 0 SHOTS."},
+  {"min": 63, "label": "63'", "name": "R. Baku", "team": "B", "cap": "FROM THAT ANGLE?!", "clip": "/home/user/Tierlist/.recordings/v41/g3d/4/", "nf": 75},
+  {"min": 67, "label": "67'", "name": "M. Cunha", "team": "A", "kind": "moment", "big": "OVER THE BAR", "cap": "NO SLIP GOAL THIS TIME", "clip": "/home/user/Tierlist/.recordings/v41/g3d/5/", "nf": 75},
+  {"min": 88, "label": "88'", "name": "H. Maguire", "team": "A", "kind": "moment", "big": "SAVED!", "cap": "MAGUIRE HEADER, TIPPED AWAY"},
+  {"min": 91, "label": "90+1'", "name": "A. Heaven", "team": "A", "kind": "moment", "big": "HOW?!", "cap": "6 YARDS OUT. WIDE.", "clip": "/home/user/Tierlist/.recordings/v41/g3d/7/", "nf": 75}
+ ]
+}
