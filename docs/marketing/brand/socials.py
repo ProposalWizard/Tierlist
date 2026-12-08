@@ -29,7 +29,7 @@ for name, bg in [("logo-on-dark.png", (10, 12, 18)), ("logo-on-green.png", GREEN
     im = Image.new("RGBA", (L.width + 160, L.height + 160), bg + (255,)); im.alpha_composite(L, (80, 80)); im.convert("RGB").save(OUT + name)
 
 # profile picture: the icon alone, square (platforms crop it to a circle, so the ball sits in the middle)
-ic = Image.open("/home/user/Tierlist/public/brand/knowitball-icon.png").convert("RGB").crop((150, 60, 470, 380)).resize((1080, 1080), Image.LANCZOS)   # same crop as the logo square, no cut-off text
+ic = Image.open("/home/user/Tierlist/public/brand/knowitball-icon.png").convert("RGB").resize((1080, 1080), Image.LANCZOS)   # the whole icon: boards and grass (Harry 8 Dec)
 ic.save(OUT + "profile-1080.png")
 
 def banner(w, h, safe_w, safe_h, fname):

@@ -443,6 +443,7 @@ def ucl_backdrop(w, h):
     return grain(vignette(im, 120), 5).convert("RGBA")
 
 
+ICON_CROP = (0, 0, 512, 512)   # Harry 8 Dec: the whole icon, with the advertising boards and grass (was (150, 60, 470, 380))
 WORD_GOLD = False  # Harry 8 Dec picked D, the cream wordmark (True = the gold one)
 # the gold wordmark's colours: top-to-bottom gradient, rim, drop, glow (logo_options.py tries others)
 GOLD = dict(stops=[(0.0, (255, 246, 170)), (0.42, (255, 205, 40)), (0.58, (255, 176, 0)), (1.0, (214, 100, 0))],
@@ -452,7 +453,7 @@ GOLD = dict(stops=[(0.0, (255, 246, 170)), (0.42, (255, 205, 40)), (0.58, (255, 
 def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     """Harry 8 Dec: "make the knowitball logo more prominent". The real brand: the ball-in-the-net icon
     (public/brand/knowitball-icon.png) in a rounded square, and the cream italic wordmark with its dark drop."""
-    ic = Image.open("/home/user/Tierlist/public/brand/knowitball-icon.png").convert("RGBA").crop((150, 60, 470, 380)).resize((icon, icon), Image.LANCZOS)
+    ic = Image.open("/home/user/Tierlist/public/brand/knowitball-icon.png").convert("RGBA").crop(ICON_CROP).resize((icon, icon), Image.LANCZOS)
     m = Image.new("L", (icon, icon)); ImageDraw.Draw(m).rounded_rectangle([0, 0, icon - 1, icon - 1], max(8, icon * 22 // 104), fill=255); ic.putalpha(m)
     f = ImageFont.truetype(REC + "fonts/Poppins-ExtraBold.ttf", size); t = "KNOWITBALL"
     d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = max(90, int(size * 1.55)); k = size / 58; r = max(8, icon * 22 // 104)

@@ -10,5 +10,6 @@ summary: The Knowitball logo is locked to option D (the ball-in-net icon in a ro
 ---
 Harry, 8 Dec 2026, shown four colours (gold to orange, gold, champagne, cream): "I like D ... lock them for all statics/thumbnails/watermarks going forward".
 - One source: `docs/marketing/statics/kit2.py` `brand_big` with `WORD_GOLD = False`. The gold version stays in the code, off.
+- The icon square shows the WHOLE icon, with the advertising boards and the grass (`ICON_CROP = (0, 0, 512, 512)`). Harry, 8 Dec 2026: "I was talking about the advertising boards in the logo".
 - Social files (profile picture, YouTube banner, X header, logo PNGs): `docs/marketing/brand/socials.py` writes them to `.recordings/brand-kit/`.
 - Never redraw the logo by hand in a new script; import `brand_big`.
