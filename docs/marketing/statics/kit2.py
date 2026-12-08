@@ -468,10 +468,10 @@ def combined_ucl(H, name, heroes):
     t = 470 if not sq else 352; b = H - 26
     tw, bw = (330, 520) if not sq else (300, 520)
     shape = [(W // 2 - tw, t), (W // 2 + tw, t), (W // 2 + bw, b), (W // 2 - bw, b)]
-    glass(im, (0, 0, 0, 0), shape=shape, alpha=215, fill=(6, 14, 60))
-    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o); L = (120, 200, 255, 70)
+    glass(im, (0, 0, 0, 0), shape=shape, alpha=242, fill=(3, 7, 34))          # Harry 8 Dec: more contrast -> a near-solid dark pitch
+    o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o); L = (120, 200, 255, 95)
     def lerp(y): k = (y - t) / (b - t); return tw + (bw - tw) * k
-    od.line(shape + [shape[0]], fill=(0, 210, 255, 120), width=3)
+    od.line(shape + [shape[0]], fill=(0, 210, 255, 200), width=4)
     yy = t + (b - t) * 0.5; od.line([(W // 2 - lerp(yy), yy), (W // 2 + lerp(yy), yy)], fill=L, width=2)
     pb = b - (150 if not sq else 120); pw = lerp(pb) * 0.55
     od.line([(W // 2 - pw, b), (W // 2 - pw * 0.92, pb), (W // 2 + pw * 0.92, pb), (W // 2 + pw, b)], fill=L, width=2)
@@ -488,8 +488,20 @@ def combined_ucl(H, name, heroes):
         k = len(row); half = lerp(y + hs / 2) - (70 if k == 4 else 110)
         xs = [W // 2] if k == 1 else [W // 2 - half + 2 * half * j / (k - 1) for j in range(k)]
         for (nm, club), x in zip(row, xs):
+            # a glow in the club's colour behind each face, so the faces lift off the pitch
+            cc = tuple(D["clubs"][club]["a"]); gl = Image.new("RGBA", im.size)
+            ImageDraw.Draw(gl).ellipse([x - hs * 0.72, y - hs * 0.72, x + hs * 0.72, y + hs * 0.72], fill=cc + (150,))
+            im.alpha_composite(gl.filter(ImageFilter.GaussianBlur(18)))
             hd = head(nm, club, D, hs); im.alpha_composite(hd, (int(x - hd.width / 2), int(y - hd.height / 2)))
-            d = ImageDraw.Draw(im); spaced(d, (x, y + hs / 2 + 20), nm.upper(), M(fs, "Bold"), WHITE, 1.5, anchor="m")
+            ow = Image.new("RGBA", im.size); r0 = hd.width / 2 + 3
+            ImageDraw.Draw(ow).ellipse([x - r0, y - r0, x + r0, y + r0], outline=(255, 255, 255, 255), width=3); im.alpha_composite(ow)
+            # the name on a solid white plate in dark navy: the strongest contrast on a dark pitch
+            f = M(fs + 2, "ExtraBold"); d = ImageDraw.Draw(im); txt = nm.upper()
+            tw_ = sum(d.textlength(ch, font=f) for ch in txt) + 1 * (len(txt) - 1); py = y + hs / 2 + 26; ph = fs + 18
+            pl = Image.new("RGBA", im.size); ImageDraw.Draw(pl).rounded_rectangle([x - tw_ / 2 - 14, py - ph / 2, x + tw_ / 2 + 14, py + ph / 2], ph // 2, fill=(255, 255, 255, 255))
+            sh = pl.copy(); sh.putalpha(pl.getchannel("A").point(lambda v: v * 120 // 255))
+            im.alpha_composite(Image.merge("RGBA", (*Image.new("RGB", im.size, (0, 0, 0)).split(), sh.getchannel("A"))).filter(ImageFilter.GaussianBlur(6)), (0, 4))
+            im.alpha_composite(pl); d = ImageDraw.Draw(im); spaced(d, (x, py + 1), txt, f, (4, 10, 48), 1, anchor="m")
     # title block top-left: starball + competition line + COMBINED XI + the tie
     lx, ly = 40, 40; d = ImageDraw.Draw(im)
     lg = logo.resize((64, int(logo.height * 64 / logo.width)), Image.LANCZOS)
@@ -503,7 +515,7 @@ def combined_ucl(H, name, heroes):
     o = Image.new("RGBA", im.size); od = ImageDraw.Draw(o)
     od.rounded_rectangle([34, ty, 34 + tw1, ty + 54], 27, fill=(4, 10, 48, 235), outline=UCL_CYAN + (200,), width=3)
     im.alpha_composite(o); d = ImageDraw.Draw(im); spaced(d, (54, ty + 28), title, f1, WHITE, 1.5)
-    note = D["note"]; fn = M(19 if not sq else 17, "SemiBold"); maxw = W - 40 - 650
+    note = D["note"]; fn = M(19 if not sq else 17, "SemiBold"); maxw = W - 40 - (650 if not sq else 700)
     lines = []
     for part in note.split(" · "):                                               # break at the dots first, never mid-phrase
         cur = ""
@@ -513,7 +525,7 @@ def combined_ucl(H, name, heroes):
             else: cur = tt
         lines.append(cur)
     for i, ln in enumerate(reversed(lines)):
-        d.text((W - 40, H - 46 - i * 28), ln, font=fn, fill=(190, 210, 240), anchor="rm")
+        d.text((W - 40, H - 46 - i * 28), ln, font=fn, fill=(255, 255, 255), anchor="rm")
     brand_big(im)
     return im
 
