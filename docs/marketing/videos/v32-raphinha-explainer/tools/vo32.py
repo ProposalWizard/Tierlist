@@ -26,9 +26,17 @@ LINES = [
         f"Kylian Mbappé. In La Liga, {R} has twenty-one goals. Mbappé has fourteen.", 1.2),
  ("l9", "So what do you think? Can he beat Mbappé to the Golden Boot?",
         "So what do you think... can he beat Mbappé to the Golden Boot?", 0.95),
+ # v2 (Harry's notes, 8 Dec 2026): the No. 9 move, the Pichichi race, the end that answers the hook
+ ("r1a2", "Reason one. Hansi Flick took him off the left wing, and made him a number nine.", None, 1.2),
+ ("race", "And he's taking La Liga by storm, with one of the best players in the world chasing him for the Pichichi.",
+        "And he's taking La Liga by storm, with one of the best players in the world chasing him for the Pichichee.", 1.2),
+ ("nums", "Kylian Mbappé. Raphinha has 21 league goals. Mbappé has 14.",
+        f"Kylian Mbappé. {R} has twenty-one league goals. Mbappé has fourteen.", 1.2),
+ ("end2", "Barça found him the right position. Now, can Mbappé catch him?",
+        "Barça found him the right position. Now... can Mbappé catch him?", 0.95),
 ]
 os.makedirs(OUT + "/lines", exist_ok=True)
-json.dump([[k, t] for k, t, _, _ in LINES], open(OUT + "/vo_lines.json", "w"), indent=0)
+json.dump([[k, t] for k, t, _, _ in LINES if not os.environ.get("KEYS") or k in os.environ["KEYS"].split(",")], open(OUT + "/vo_lines.json", "w"), indent=0)
 for k, text, spoken, speed in LINES:
     if ONLY and k not in ONLY: continue
     f = f"{OUT}/lines/{k}.json"
