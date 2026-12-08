@@ -22,7 +22,8 @@ def card(title, box):
     im = v9.ground(); M = mbappe(500); T.shadowed(im, M, W - M.width + 40, H - M.height + 40)
     R, sr = T.cut(PH + "bay_three_full.png", 860, OL); rx, ry = W - R.width - 300, -5; T.shadowed(im, R, rx, ry)  # uncropped photo: whole head
     # Harry 8 Dec: "circle Raphinha's heart" -> red ring on the crest (left chest), the Cunha circled-foot trick
-    T.ring(im, rx + OL + int(333 * sr), ry + OL + int(400 * sr), rx=88, ry=74)
+    # ring removed (Harry 8 Dec: "remove the circle")
+    pass  # T.ring(im, rx + OL + int(333 * sr), ry + OL + int(400 * sr), rx=88, ry=74)
     v9.words(im, title, box, x=50, y=110, maxw=470, size=120); return im
 out = []
 for n, t, b in (("H1", ["THE RAPHINHA", "HABIT"], "EXPLAINED"), ("H2", ["THE BIELSA", "HABIT"], "EXPLAINED"), ("H3", ["THE 200%", "RULE"], "EXPLAINED")):
