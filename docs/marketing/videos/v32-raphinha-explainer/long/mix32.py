@@ -25,13 +25,13 @@ def snd(name):
 
 # (file, offset from the event in s, level dB against the voice, max length s)
 TRANS = {
-    "cut":      [("whoosh_hit.mp3", -0.06, -15, 0.5)],
+    "cut":      [],          # v4: Harry "I HATE the sound effect at 5 seconds" (the hard whoosh on the 5.3 s cut): plain cuts are silent
     "whip":     [("whoosh_light.mp3", -0.22, -10, 0.7)],
     "glitch":   [("var_beep.mp3", -0.12, -17, 0.35), ("watch_click.mp3", -0.05, -14, 0.3)],
     "zoomblur": [("surf_whoosh.mp3", -0.3, -11, 0.9)],
     "leak":     [("whoosh_light.mp3", -0.35, -16, 0.8), ("ping.mp3", 0.0, -20, 0.8)],
     "page":     [("card_flip.mp3", -0.15, -10, 0.6)],
-    "tear":     [("card_flip.mp3", -0.1, -8, 0.5), ("whoosh_hit.mp3", -0.05, -12, 0.6)],
+    "tear":     [("card_flip.mp3", -0.1, -10, 0.5)],
     "ballcam":  [("kick.mp3", -0.25, -7, 0.5), ("whoosh_light.mp3", -0.12, -13, 0.7)],
     "tiles":    [("photo_snap.mp3", -0.1, -11, 0.5)],
     "brush":    [("surf_whoosh.mp3", -0.25, -13, 0.8)],
@@ -47,7 +47,9 @@ HIT = {
     "pin":    [("stamp_thud.mp3", 0.0, -14, 0.5)],
     "pour":   [("ball_pop.mp3", 0.0, -16, 0.6), ("crowd-cheer-small.mp3", 0.4, -17, 1.6)],
     "slam":   [("boom_sting.mp3", -0.02, -9, 1.6)],
-    "whoosh": [("whoosh_hit.mp3", -0.12, -10, 0.7)],
+    "whoosh": [("whoosh_light.mp3", -0.15, -17, 0.6)],
+    "letter": [("stamp_thud.mp3", 0.0, -19, 0.5)],             # v4 title: each HOW? letter landing, soft
+    "swish":  [("whoosh_light.mp3", -0.1, -19, 0.6)],          # v4 title: a man arriving
     "count":  [("tick.mp3", 0.0, -16, 0.5)],
     "reveal": [("reveal_hit.mp3", -0.02, -8, 1.6)],
     "goal":   [("kick.mp3", -0.05, -8, 0.5), ("goal-net.mp3", 0.25, -13, 0.9), ("crowd-cheer-small.mp3", 0.3, -15, 1.4)],
@@ -94,7 +96,7 @@ def main():
         if j > i: mix[i:j] += x[: j - i] * 10 ** (lvl / 20); placed.append((round(t, 2), name))
     for tr in C["transitions"]:
         for f, off, db, ml in TRANS.get(tr["kind"], TRANS["cut"]): add(f, tr["t"] + off, db, ml)
-    for cd in C["cards"]: add("riser.mp3", cd["t"] - 1.2, -20, 1.2, pitch=False); add("whoosh_hit.mp3", cd["t"] - 0.05, -10, 0.7); add("boom_sting.mp3", cd["t"] + 0.02, -13, 1.5, pitch=False)   # a sting on every chapter card
+    for cd in C["cards"]: add("riser.mp3", cd["t"] - 1.2, -20, 1.2, pitch=False); add("whoosh_light.mp3", cd["t"] - 0.2, -16, 0.7); add("boom_sting.mp3", cd["t"] + 0.02, -13, 1.5, pitch=False)   # a sting on every chapter card
     add("boom_sting.mp3", C["title"] - 0.02, -10, 1.8, pitch=False)
     if "--tick" in sys.argv:                             # v3: a quiet ticking timer under the progress bar, all the way to the end card
         hold = float(sys.argv[sys.argv.index("--hold") + 1]) if "--hold" in sys.argv else 0.0; t = 1.0

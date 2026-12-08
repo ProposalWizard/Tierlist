@@ -54,3 +54,14 @@ Voice: take4 (only L06, L09, L13 re-voiced; same voice and settings). From Harry
 - `mix32.py`: `--music` picks the bed; `--tick` lays a quiet tick every second under the bar.
 v3 was rendered in full, then the question scene was made bar-free (the "A No.9?" words touched the bar), so frames from
 4470 (149.0 s) were re-rendered with `--from 4470 --tag -v3tail` and joined to the first 4470 frames with ffmpeg's concat filter.
+
+## Version 4 (8 Dec 2026): Harry's notes on v3
+
+Voice: take5 (only L09 re-voiced: "Keep that passion in mind"). `python3 title_layers.py` (now also writes the split
+layers), `python3 timings.py .recordings/v32long/take5`, then the v3 render lines with `--tag -v4`.
+- Title builds instead of showing the thumbnail: 2022 slides in, 2026 rises, H-O-W-? slam in one by one, labels pop,
+  then both men float (bob, sway, breath, shadow moving against them). `TITLE_LEN` 2.6 -> 3.2 s.
+- Every `put_cut` cut-out floats a little (`floatv`, `FLOAT = True`); text never floats.
+- Sound: the hard whoosh on plain cuts is gone (Harry hated it at 5 s); tear, whoosh and chapter cards use the light one.
+- Knee-walk (`s_knee3d`): a real 105 x 68 m pitch with every marking, both goals, a far stand, a tracking camera and a
+  top-down mini pitch; he goes goal line to the other six-yard box.

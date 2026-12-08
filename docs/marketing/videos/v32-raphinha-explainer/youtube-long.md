@@ -45,7 +45,7 @@ over his photo; a padlock "THE HABIT" card that stays locked until the end.
 > But it didn't come from nothing. Go back to Leeds, under Marcelo Bielsa. If you didn't run, you didn't play. And Raphinha fit right in.
 > ⟳ May twenty twenty-two. Last day of the season. Leeds have to win at Brentford to stay up. Raphinha takes the penalty. Scores. Leeds win.
 > And at the final whistle, he goes the whole length of the pitch... on his knees.
-> That's the player Barcelona bought. Keep that run in mind. It's the answer.
+> That's the player Barcelona bought. Keep that passion in mind. It's the answer.
 
 On screen: real photos (YouTube only, credited): Raphinha in a Leeds shirt under Bielsa; the Brentford penalty; the
 knee-walk, drawn as a route line the whole length of a pitch with a counter of metres; a "REMEMBER THIS" pin that comes

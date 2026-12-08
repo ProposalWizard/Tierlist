@@ -10,7 +10,7 @@ import men3d as M
 from men3d import draw_men7, striker, ball_at, keeper_at, run_pose, mix7, skeleton7, TC, KITS
 from poses_snap import *
 from fig3d_snap import pose
-from core_long import cam16, scene3d
+from core_long import cam16, scene3d, SKY_FN, SKY_COL
 
 B = None
 def bind(b):
@@ -39,13 +39,26 @@ def sh_bg(u, dim=0.55, seed=0):
 _SOFT = {}
 def soft_bg(dim=0.5):
     return KT.tifo_ground()
+# v4 (Harry: "the characters should almost float against the background / have some movement"): every cut-out bobs,
+# sways and breathes a little, each on its own phase; text never floats.
+FLOAT = True
+def floatv(name, u, amp=1.0):
+    ph = (sum(map(ord, name)) % 97) / 97 * 6.283
+    bob = amp * 7.0 * math.sin(6.283 * u / 2.7 + ph)
+    rot = amp * 0.9 * math.sin(6.283 * u / 3.6 + ph * 1.7)
+    sc = 1.0 + amp * 0.008 * math.sin(6.283 * u / 4.1 + ph * 0.6)
+    return bob, rot, sc
 def put_cut(im, name, h, cx, top, u=0.0, drift=(0, 0), fadebot=0.18, s=1.0, alpha=1.0, head=True, flip=False):
     """Paste a real cut-out with its feet/bottom faded, at (cx, top); drift = px per second (parallax)."""
     C = cut(name, h, line=False, fadebot=fadebot)
     if flip: C = C.transpose(Image.FLIP_LEFT_RIGHT)
+    fb, fr, fs = floatv(name, u) if FLOAT else (0.0, 0.0, 1.0)
+    s = s * fs
     if s != 1.0: C = C.resize((max(1, int(C.width * s)), max(1, int(C.height * s))), Image.BILINEAR)
-    x = cx - C.width / 2 + drift[0] * u; y = top + drift[1] * u
-    if alpha > 0.5: KT.flat_shadow(im, C, x, y)                       # v3: the print look's flat shadow
+    if abs(fr) > 0.02:                                                 # v4: a tiny sway about the middle
+        w0, h0 = C.size; C = C.rotate(fr, resample=Image.BICUBIC, expand=True); top -= (C.height - h0) / 2
+    x = cx - C.width / 2 + drift[0] * u; y = top + drift[1] * u + fb
+    if alpha > 0.5: KT.flat_shadow(im, C, x, y, off=(20 - 0.6 * fb, 16 - 1.6 * fb))   # v3 flat shadow; v4: it moves against the bob, so he hovers
     comp(im, fade(C, alpha) if alpha < 1 else C, int(x), int(y))
     if head and alpha > 0.9: head_box(name, C, x, y)
     if name in CUT_SRC and alpha > 0.5: KT.credit(im, CUT_SRC[name])
@@ -171,17 +184,49 @@ _TL = {}
 def title_layer(n):
     if n not in _TL: _TL[n] = Image.open(KT.REC + f"/title/{n}.png").convert("RGBA").resize((W, H), Image.LANCZOS)
     return _TL[n]
+def _tl_box(n):
+    k = "box:" + n
+    if k not in _TL: L = title_layer(n); bb = L.getbbox(); _TL[k] = (L.crop(bb), ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2))
+    return _TL[k]
+def _tl_man(im, n, u, ph, dx, dy, amp):
+    """A title man on his own layer: arrives at (dx, dy) offset, then floats (bob, sway, breath) with a flat
+    shadow that moves the other way, so he hovers in front of the ground."""
+    L, (cx, cy) = _tl_box(n)
+    bob = amp * 9 * math.sin(6.283 * u / 2.6 + ph); rot = amp * 1.1 * math.sin(6.283 * u / 3.3 + ph * 1.9)
+    sc = 1.0 + amp * 0.012 * math.sin(6.283 * u / 3.9 + ph * 0.7)
+    P = L.resize((int(L.width * sc), int(L.height * sc)), Image.BILINEAR).rotate(rot, resample=Image.BICUBIC, expand=True)
+    x = cx + dx - P.width / 2; y = cy + dy + bob - P.height / 2
+    S = Image.new("RGBA", P.size, (24, 6, 22, 150)); S.putalpha(P.getchannel("A").point(lambda v: v * 150 // 255))
+    comp(im, S, x + 26 - 0.8 * bob, y + 22 - 2.0 * bob); comp(im, P, x, y)
 def s_title(u, c):
-    """v3 (Harry: "look at the thumbnail even"): the title card IS the thumbnail, built in layers: 2022 in black and white,
-    2026 in colour, the giant gold HOW? landing behind them, the real logo."""
-    z = 1.0 + 0.025 * u; im = zoom(title_layer("bg").copy(), 1.02 + 0.01 * u, 960, 540)
-    k = eout(min(1, max(0, u - 0.05) / 0.35)); hw = title_layer("how")
-    if k > 0: paste_at(im, fade(hw, min(1, k * 1.5)), 1.25 - 0.25 * k, W / 2, H / 2)
-    pp = title_layer("people"); paste_at(im, pp, z, W / 2 - 10 * u, H / 2 + 6)
-    if u > 0.45: lb = title_layer("labels"); paste_at(im, fade(lb, min(1, (u - 0.45) / 0.12)), z, W / 2 - 10 * u, H / 2 + 6)
+    """v4 (Harry: "the transition into the video shouldn't just be the thumbnail, that'd lazy ... the characters should
+    almost float"): the title BUILDS from the thumbnail's own layers. 2022 slides in from the left, 2026 rises from
+    the bottom right, H-O-W-? slam in one by one behind them (a small shake each), the labels pop on. Then both men
+    keep floating on their own rhythms while the ground drifts the other way. Never one still frame."""
+    im = zoom(title_layer("bg").copy(), 1.05 + 0.012 * u, 960 + 40 * u, 540 + 10 * u)
+    sx = sy = 0.0
+    for i in range(4):                                     # the letters, behind the men
+        t0 = 0.75 + 0.16 * i; v = u - t0
+        if v <= 0: continue
+        L, (cx, cy) = _tl_box(f"how{i}"); k = min(1, v / 0.16)
+        sc = 2.1 - 1.1 * eout(k) if k < 1 else 1.0 + 0.04 * math.exp(-(v - 0.16) * 14) * math.cos((v - 0.16) * 40)
+        paste_at(im, fade(L, min(1, v / 0.08)), sc * (1 + 0.004 * math.sin(u * 2.2)), cx - 14 * u, cy)
+        if 0.16 < v < 0.40: a = 9 * math.exp(-(v - 0.16) * 18); sx += a * math.sin(v * 95); sy += a * math.cos(v * 77)
+    amp = min(1.0, max(0.0, (u - 0.9) / 0.8))             # float fades up once they have landed
+    k1 = bk(min(1, max(0, u - 0.12) / 0.55)) if u > 0.12 else 0
+    if k1 > 0: _tl_man(im, "p2022", u, 0.4, -760 * (1 - k1) - 10 * u, 60 * (1 - k1), amp)
+    k2 = bk(min(1, max(0, u - 0.36) / 0.55)) if u > 0.36 else 0
+    if k2 > 0: _tl_man(im, "p2026", u, 2.3, 120 * (1 - k2) + 8 * u, 700 * (1 - k2), amp)
+    if u > 0.6:                                            # the split line draws down
+        L = title_layer("line"); g = eout(min(1, (u - 0.6) / 0.25)); Lc = L.crop((0, 0, W, max(1, int(H * g))))
+        im.alpha_composite(Lc, (0, 0))
+    for n, t0 in (("l2022", 1.45), ("l10", 1.6), ("l2026", 1.75), ("ltop", 1.9)):
+        if u > t0: L, (cx, cy) = _tl_box(n); paste_at(im, L, pop(u - t0, 0.28), cx, cy)
     if "logo" not in _TL:
         sys.path.insert(0, "/home/user/Tierlist/docs/marketing/statics"); from kit2 import brand_big
         Lg = Image.new("RGBA", (W, 200), (0, 0, 0, 0)); brand_big(Lg, x1=W - 60, y=24, icon=84, size=48); _TL["logo"] = Lg
+    if abs(sx) + abs(sy) > 0.5:
+        from PIL import ImageChops; im = ImageChops.offset(im, int(round(sx)), int(round(sy)))
     im.alpha_composite(_TL["logo"])
     return im
 def s_title_old(u, c):
@@ -272,21 +317,98 @@ def dot(im, p, col, r=22, ring=WHITE, label_=None, ly=-48, name=None, lsize=30):
     if label_: label(im, label_, p[0], p[1] + ly, size=lsize, name=name or ("dot " + label_))
 KITS["raph_bare"] = dict(KITS["raph"], shirt=(150, 102, 74), shorts=(178, 168, 226), socks=(178, 168, 226), boots=(240, 240, 240))
 KNEEL = pose(Lk=100, Rk=100, Lf=4, Rf=4, pitch=-6, aLf=165, aLab=25, aRf=165, aRab=25, aLe=-10, aRe=-10)
+KITS["brent"] = dict(KITS["opp"], shirt=(206, 32, 44), shorts=(24, 24, 30), socks=(206, 32, 44))
+PL, PW = 52.5, 34.0                                           # a real pitch: 105 x 68 m, goals at x = -52.5 and +52.5
+def _pitch_lines():
+    """Every marking of a full pitch as 3D segments (x along the pitch, z across it), cut into short pieces."""
+    segs = []
+    def ln(a, b, n=None):
+        n = n or max(1, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 2.0))
+        for i in range(n): segs.append(((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n), (a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n)))
+    def arc(cx, cz, r, a0, a1, n=40):
+        for i in range(n):
+            t0, t1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
+            segs.append(((cx + r * math.cos(t0), cz + r * math.sin(t0)), (cx + r * math.cos(t1), cz + r * math.sin(t1))))
+    ln((-PL, -PW), (PL, -PW)); ln((-PL, PW), (PL, PW)); ln((-PL, -PW), (-PL, PW)); ln((PL, -PW), (PL, PW)); ln((0, -PW), (0, PW))
+    arc(0, 0, 9.15, 0, 6.2832, 64)
+    for sg in (-1, 1):
+        gx = sg * PL
+        for dx, hz in ((16.5, 20.16), (5.5, 9.16)):
+            ln((gx, -hz), (gx - sg * dx, -hz)); ln((gx - sg * dx, -hz), (gx - sg * dx, hz)); ln((gx - sg * dx, hz), (gx, hz))
+        a = 0.9273; c0 = math.pi if sg > 0 else 0.0
+        arc(gx - sg * 11, 0, 9.15, c0 - a, c0 + a, 20)
+    return segs
+_PSEG = _pitch_lines()
+def _draw_pitch_lines(im, cam):
+    from fig3d_snap import clip_poly
+    d = ImageDraw.Draw(im)
+    for (a, b) in _PSEG:
+        q = clip_poly(cam, [[a[0], 0.01, a[1]], [b[0], 0.01, b[1]], [b[0], 0.01, b[1]]])
+        if len(q) < 2: continue
+        z = cam.p([(a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2])[2]
+        d.line(q[:2], fill=(238, 244, 236), width=max(2, min(12, int(cam.foc * 0.12 / max(z, 1)))))
+    for sx in (-PL + 11, PL - 11, 0):
+        p_ = cam.p([sx, 0, 0])
+        if p_[2] > 0.5: r_ = max(3, cam.foc * 0.2 / p_[2]); d.ellipse([p_[0] - r_, p_[1] - r_ * 0.4, p_[0] + r_, p_[1] + r_ * 0.4], fill=(238, 244, 236))
+def _goal_end(im, cam, gx, sg):
+    """Goal posts + net at x = gx, the net going away from the pitch (sg = +1 right end, -1 left end)."""
+    d = ImageDraw.Draw(im); w, h, dp = 3.66, 2.44, 1.8 * sg
+    def L(a, b, wd, col):
+        pa, pb = cam.p(a), cam.p(b)
+        if pa[2] > 0.3 and pb[2] > 0.3: d.line([pa[:2], pb[:2]], fill=col, width=max(1, int(wd)))
+    nc = (205, 214, 222)
+    for zz in np.linspace(-w, w, 15): L([gx + dp, 0, zz], [gx + dp, h * 0.8, zz], 1, nc); L([gx + dp, h * 0.8, zz], [gx, h, zz], 1, nc)
+    for yy in np.linspace(0, h * 0.8, 6): L([gx + dp, yy, -w], [gx + dp, yy, w], 1, nc)
+    zf = cam.p([gx, h, 0])[2]; pw = max(3, cam.foc * 0.12 / max(zf, 1))
+    for zz in (-w, w): L([gx, 0, zz], [gx, h, zz], pw, (250, 250, 250))
+    L([gx, h, -w], [gx, h, w], pw, (250, 250, 250))
+def _far_stand(im, cam, col):
+    """The far stand along the touchline (z < -34): a dark block with a strip of lights, so the pitch reads as a ground."""
+    from fig3d_snap import clip_poly
+    d = ImageDraw.Draw(im); q = clip_poly(cam, [[-90, 0, -40], [90, 0, -40], [90, 9, -56], [-90, 9, -56]])
+    if len(q) > 2: d.polygon(q, fill=col)
+    for i in range(-18, 18):
+        q = clip_poly(cam, [[i * 5, 7.6, -53], [i * 5 + 4, 7.6, -53], [i * 5 + 4, 8.3, -54.4], [i * 5, 8.3, -54.4]])
+        if len(q) > 2: d.polygon(q, fill=shade(col, 1.6) if 'shade' in globals() else (90, 90, 100))
+KNEE_Z = 6.0
+def _mini_pitch(im, k, box=(1536, 205, 1836, 400)):
+    """A top-down pitch in the corner: the whole 105 m, his dot and trail going end to end."""
+    x0, y0, x1, y1 = box; d = ImageDraw.Draw(im)
+    d.rectangle([x0 + 10, y0 + 10, x1 + 10, y1 + 10], fill=(14, 17, 22)); d.rectangle([x0, y0, x1, y1], fill=(46, 132, 60), outline=(14, 17, 22), width=4)
+    def P(x, z): return (x0 + 14 + (x + PL) / (2 * PL) * (x1 - x0 - 28), y0 + 12 + (z + PW) / (2 * PW) * (y1 - y0 - 24))
+    for (a, b) in _PSEG: d.line([P(*a), P(*b)], fill=(236, 244, 236), width=2)
+    xs = -PL + 2 + (2 * PL - 4) * k; pts = [P(-PL + 2 + (2 * PL - 4) * kk, KNEE_Z) for kk in np.linspace(0, k, 30)]
+    if k > 0.01:
+        for a, b in zip(pts, pts[1:]): d.line([a, b], fill=LEEDS_Y, width=5)
+    p_ = P(xs, KNEE_Z); d.ellipse([p_[0] - 9, p_[1] - 9, p_[0] + 9, p_[1] + 9], fill=LEEDS_Y, outline=(14, 17, 22), width=3)
+    reg("label:minipitch", (x0, y0, x1 + 10, y1 + 10))
 def s_knee3d(u, c):
-    """v3 (Harry: "let's do this in our 3d style"): the final whistle at Brentford as our own 3D scene. He goes the whole
-    length of the pitch on his knees, arms up, a dotted trail behind him, a metres counter (ILLUSTRATION, no TV frames)."""
-    t1 = c.w("knees") + 0.4; k = sstep(0.1, t1, u); x = -48 + 96 * k; z = 1.5 * math.sin(k * 6)
+    """v4 (Harry: "quality control that to make sure he's actually crossing a pitch"): a real 105 m pitch with every
+    marking, both goals and a far stand. He starts on one goal line and slides on his knees, arms up, past the box,
+    the centre circle and the halfway line, to the other box, with the camera tracking alongside so the markings pass.
+    A top-down pitch in the corner shows his dot going end to end. (v3 hugged him on blank grass with one goal mid-route.)"""
+    t0 = 0.15; t1 = c.w("knees") + 0.5; k = sstep(t0, t1, u)
+    x = -PL + 2 + (2 * PL - 4) * k; z = KNEE_Z + 0.8 * math.sin(k * 5)
     p = dict(KNEEL); sw = math.sin(u * 7); p["Lf"] = 4 + 10 * sw; p["Rf"] = 4 - 10 * sw; p["roll"] = 3 * sw
     R = skeleton7(p, (x, z), yaw=0)
-    cam = cam16([x - 4.2 + 1.5 * k, 1.5, 4.6 - 1.0 * k], [x + 0.8, 0.55, z], foc=1300, cy=600)
-    fans = [man_at(-46 + i * 7.5, -9.5 - (i % 2) * 0.8, 90, u + i, 0.0) for i in range(14)]
-    im = scene3d(cam, [(f_, KITS["leeds"], f"fan{i}") for i, f_ in enumerate(fans) if abs(fans[i]["pelvis"][0] - x) < 30] + [(R, KITS["raph_bare"], "raph")], [])
-    d = ImageDraw.Draw(im); ground_line(d, cam, [(-48 + 96 * k * i / 24, 1.5 * math.sin(k * i / 24 * 6)) for i in range(25)], col=LEEDS_Y, w=10)
+    lag = 3.5 * math.sin(math.pi * k)                       # the camera falls a little behind at full speed, then catches up
+    cam = cam16([x - 6 - lag, 4.4, z + 12.5], [x + 2.5 - lag * 0.5, 0.3, z - 3], foc=1150, cy=540)
+    sk = SKY_COL[0]() if SKY_COL[0] else ((10, 16, 30), (34, 48, 74), (22, 26, 36))
+    from fig3d_snap import pitch as _pitch
+    im = (SKY_FN[0]() if SKY_FN[0] else Image.new("RGB", (W, H), sk[0]))
+    _pitch(im, cam, gx=PL + 8, sky=sk[:2], stand=sk[2], lines=False)       # grass + the stand behind the far goal
+    _far_stand(im, cam, sk[2]); _draw_pitch_lines(im, cam); _goal_end(im, cam, -PL, -1); _goal_end(im, cam, PL, 1)
+    others = [(-36, -4, 30, "leeds"), (-22, -9, 200, "brent"), (-9, -2, 60, "leeds"), (5, -7, 160, "brent"), (17, -3, 20, "leeds"),
+              (31, -10, 210, "brent"), (44, -5, 120, "leeds")]
+    men = [(man_at(ox, oz, yw, u + i, 0.0), KITS[kt], f"o{i}") for i, (ox, oz, yw, kt) in enumerate(others) if abs(ox - x) < 40]
+    im = im.convert("RGBA"); draw_men7(im, cam, men + [(R, KITS["raph_bare"], "raph")])
+    d = ImageDraw.Draw(im); ground_line(d, cam, [(-PL + 2 + (x + PL - 2) * i / 30, KNEE_Z + 0.8 * math.sin(k * i / 30 * 5)) for i in range(31)], col=LEEDS_Y, w=10)
     if u > c.w("final") - 0.1: KT.photo_tag(im, "THE FINAL WHISTLE · BRENTFORD", col=LEEDS_Y)
-    m_ = int(round(103 * k))
+    m_ = int(round(105 * k))
     if k < 0.999: tifo(im, f"{m_} m", W / 2, 215, size=60, bg=WHITE, edge=LEEDS_Y, name="metres")
     else: stamp(im, "THE WHOLE PITCH", u - t1, W / 2, 215, size=60, bg=LEEDS_Y, fg=INK, name="wholepitch")
-    if u > c.w("knees") - 0.15: tifo(im, "ON HIS KNEES", 1500, 800, size=44, bg=WHITE, edge=RED, s=pop(u - c.w("knees") + 0.15), name="knees")
+    if u > c.w("knees") - 0.15: tifo(im, "ON HIS KNEES", 1686, 470, size=40, bg=WHITE, edge=RED, s=pop(u - c.w("knees") + 0.15), name="knees")
+    _mini_pitch(im, k)
     illus16(im); return im
 def s_kneeroute(u, c):
     """The knee-walk drawn as a route the whole length of a pitch, a metres counter running with him."""
@@ -309,7 +431,7 @@ def s_remember(u, c):
     put_cut(im, "raph_leeds", 820, 720, 170, u, drift=(-4, 0), s=1.0 + 0.012 * u, fadebot=0.0)
     hand(im, "the player Barcelona bought", 1350, 260, 50, rot=-3, k=(u + 0.1) / 0.8, name="bought")
     tr_ = c.w("keep") - 0.1
-    if u > tr_: stamp(im, "KEEP THAT RUN IN MIND", u - tr_, 1350, 470, size=58, bg=LEEDS_Y, fg=INK, name="keeprun")
+    if u > tr_: stamp(im, "KEEP THAT PASSION IN MIND", u - tr_, 1350, 470, size=58, bg=LEEDS_Y, fg=INK, name="keeppassion")
     if u > c.w("answer") - 0.15: tifo(im, "IT'S THE ANSWER", 1350, 640, size=52, bg=(14, 17, 22), fg=WHITE, edge=LEEDS_Y, s=pop(u - c.w("answer") + 0.15), name="answer")
     return im
 
@@ -1036,6 +1158,8 @@ def build_list():
     add("L35", s_unlock, "crest", at=E("L34") + 0.2); add("L36", s_replay, "cut"); add("L37", s_end, "shutter", pre=0.2)
     out.sort(key=lambda s: s["start"])
     B.T_UNLOCK = B.wt("L35", "starts") + 0.2
+    for i in range(4): hit(B.TITLE_AT + 0.75 + 0.16 * i, "letter")      # v4 title build
+    hit(B.TITLE_AT + 0.12, "swish"); hit(B.TITLE_AT + 0.36, "swish")
     # sound cues that are not transitions: stamps / counts / slams (times from the same words)
     for k, w, kind in (("L02", "yes", "stamp"), ("L02", "doubts", "stamp"), ("L03", "top", "rise"), ("L04", "ten", "stamp"), ("L04", "sell", "stamp"),
                        ("L05", "one", "lock"), ("L05", "isn't", "stamp"), ("L07", "scores", "stamp"), ("L08", "knees", "stamp"),
