@@ -10,6 +10,7 @@ import json, os, re, subprocess, sys, difflib
 import numpy as np
 
 REC = "/home/user/Tierlist/.recordings/v32long"
+TAGV = "" if os.environ.get("V32L", "A") == "A" else "-" + os.environ["V32L"]   # version B: timings-B.json + voice-B.wav
 SR = 48000
 LEAD = 0.25                 # silence before the first word (the first frame is already moving)
 GAP = 0.38                  # a breath between two lines
@@ -94,11 +95,11 @@ def build(folder):
     v = np.zeros(int(total * SR) + SR, np.float32)
     for t0, x in voice: i = int(t0 * SR); v[i:i + len(x)] += x
     import soundfile as sf
-    sf.write(os.path.join(REC, "voice.wav"), v, SR)
+    sf.write(os.path.join(REC, f"voice{TAGV}.wav"), v, SR)
     title = next(r for r in rows if r["key"] == TITLE_AFTER)
     out = dict(folder=os.path.abspath(folder), total=round(total, 3), title_at=round(title["start"] + title["dur"] + 0.15, 3),
                title_len=TITLE_LEN, lines=rows)
-    json.dump(out, open(os.path.join(REC, "timings.json"), "w"), indent=1)
+    json.dump(out, open(os.path.join(REC, f"timings{TAGV}.json"), "w"), indent=1)
     print(f"{len(rows)} lines, voice {sum(r['dur'] for r in rows):.1f} s, video {total:.1f} s ({int(total // 60)}:{total % 60:04.1f})")
     return out
 

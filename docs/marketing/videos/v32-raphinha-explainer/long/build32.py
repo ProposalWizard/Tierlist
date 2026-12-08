@@ -25,7 +25,8 @@ ARGS = sys.argv[1:]
 def _arg(name, default=None): return ARGS[ARGS.index(name) + 1] if name in ARGS else default
 
 # ================================================================== THE TIMINGS TABLE
-TM = json.load(open(REC + "/timings.json"))
+VARIANT = os.environ.get("V32L", "A")                # B (as on the short): the "explained in 4 minutes" hook, the countdown clock, dark captions
+TM = json.load(open(REC + "/timings" + ("" if VARIANT == "A" else "-" + VARIANT) + ".json"))
 LINES = TM["lines"]; L = {r["key"]: r for r in LINES}; KEYS = [r["key"] for r in LINES]
 HOLD = float(_arg("--hold", "0"))                  # v2: the end-screen hold (s) after the last line, for YouTube end cards
 BAR_TOTAL = TM["total"]; TOTAL = BAR_TOTAL + HOLD
@@ -192,10 +193,27 @@ def caption(im, T, hidden=False):
     ys = CAP_Y if len(blk) == 2 else CAP_Y[1:]
     for li, ln in enumerate(blk):
         txt = " ".join(x for x, _ in ln); w_ = d.textlength(txt, font=f); x = W / 2 - w_ / 2; y = ys[li]
-        box = (x - 22, y - 6, x + w_ + 22, y + 60); d.rectangle(box, fill=WHITE); reg(f"caption:{li}", box)
+        dark = VARIANT == "B"            # B: dark box, white words, a green bar under the spoken word (the short's B captions)
+        box = (x - 22, y - 6, x + w_ + 22, y + 60); d.rectangle(box, fill=(14, 17, 22) if dark else WHITE); reg(f"caption:{li}", box)
         for wi, (wd, t) in enumerate(ln):
-            on = spoken and (cur[1] == li and cur[2] == wi)
-            d.text((x, y - 2), wd, font=f, fill=(20, 150, 70) if on else INK); x += d.textlength(wd + " ", font=f)
+            on = spoken and (cur[1] == li and cur[2] == wi); ww = d.textlength(wd, font=f)
+            if dark:
+                if on: d.rectangle([x - 4, y + 50, x + ww + 4, y + 56], fill=GREEN)
+                d.text((x, y - 2), wd, font=f, fill=WHITE)
+            else: d.text((x, y - 2), wd, font=f, fill=(20, 150, 70) if on else INK)
+            x += d.textlength(wd + " ", font=f)
+
+def clock(im, T, hidden=False):
+    """B: the stopwatch pill (bottom left) counts the video down to 0:00 at the last word, red for the last 10 s."""
+    if hidden or T > BAR_TOTAL + 0.6: return
+    rem = max(0, int(math.ceil(BAR_TOTAL - 1.5 - T))); hot = rem <= 10
+    d = ImageDraw.Draw(im); f = PX(40); s_ = f"{rem // 60}:{rem % 60:02d}"; tw = d.textlength("0:00", font=f)
+    x0, y0 = 28, 994; x1 = x0 + 70 + tw + 22
+    d.rounded_rectangle([x0 + 4, y0 + 4, x1 + 4, y0 + 60], 28, fill=(0, 0, 0)); d.rounded_rectangle([x0, y0, x1, y0 + 56], 28, fill=(200, 30, 40) if hot else (14, 17, 22))
+    cx, cy, r = x0 + 34, y0 + 30, 16; col = YEL if hot else WHITE
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col, width=4); d.rectangle([cx - 4, cy - r - 8, cx + 4, cy - r - 2], fill=col)
+    a = (T % 60) / 60 * 2 * math.pi; d.line([(cx, cy), (cx + 11 * math.sin(a), cy - 11 * math.cos(a))], fill=col, width=3)
+    d.text((x0 + 62, y0 + 2), s_, font=f, fill=col); reg("label:clock", (x0, y0, x1, y0 + 56))
 
 # ================================================================== CHAPTER CARDS (over the start of a chapter's first scene)
 CARD = {}                                           # chapter index -> (t0, t1, top, sub)
@@ -271,6 +289,7 @@ def frame(T, check=None):
     top_bar(im, T, hidden=bool(SCENES[trans[0] if p < 0.5 else trans[1]].get("nobar")) if trans else bool(hide))   # v5: no one-frame bar flash between two bar-free scenes
     caption(im, T, hidden=card_at(T) is not None or SCENES[i].get("nocap", False))
     chapter_card(im, T)
+    if VARIANT == "B": clock(im, T, hidden=SCENES[i].get("nocap", False) or card_at(T) is not None)
     if check is not None and not trans: check.append((T, SCENES[i]["name"], problems(), dict(BOX)))
     return im.convert("RGB")
 

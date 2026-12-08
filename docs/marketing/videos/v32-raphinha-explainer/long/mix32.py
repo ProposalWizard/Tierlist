@@ -63,7 +63,7 @@ def integ(path):
 def main():
     TAG = sys.argv[sys.argv.index("--tag") + 1] if "--tag" in sys.argv else ""
     C = json.load(open(REC + "/events" + TAG + ".json")); N = int(C["total"] * SR) + SR // 2
-    v = load(REC + "/voice.wav"); v = np.pad(v, (0, max(0, N - len(v))))[:N]
+    v = load(REC + "/voice" + ("" if os.environ.get("V32L", "A") == "A" else "-" + os.environ["V32L"]) + ".wav"); v = np.pad(v, (0, max(0, N - len(v))))[:N]
     hop = int(0.05 * SR); fr = v[:len(v) // hop * hop].reshape(-1, hop); vdb = 20 * np.log10(np.sqrt((fr ** 2).mean(1)) + 1e-9)
     lv = np.median(vdb[vdb > -50]); talk = vdb > lv - 12
     talk = maximum_filter1d(talk.astype(np.uint8), size=6, origin=-1).astype(bool)

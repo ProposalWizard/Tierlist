@@ -96,17 +96,30 @@ def particles(im, u, n=60, col=GOLD, seed=4, rise=40):
         a = int(120 + 120 * math.sin(u * 3 + i)); d.ellipse([x - r, y - r, x + r, y + r], fill=col + (max(0, a),))
 
 # ---------------------------------------------------------------- the face-off (frame 0 and the last frame)
-def faceoff(u, bub=None, extra=None):
-    """Raphinha (left, looking right) and Flick (right, looking left) face to face over a dim stadium. Slow push + parallax."""
+def faceoff(u, bub=None, extra=None, fk=1.0):
+    """Raphinha (left, looking right) and Flick (right, looking left) face to face over a dim stadium. Slow push + parallax.
+    fk < 1 (version B's hook): Flick is still on his way in from the right."""
     im = sh_bg(u, 0.5); k = u
     vx = 1.0 + 0.012 * k
     put_cut(im, "raph", 860, 560, 170, u, drift=(5, 0), s=vx)
-    put_cut(im, "flick", 700, 1390, 330, u, drift=(-6, 0), s=vx)
+    if fk > 0: put_cut(im, "flick", 700, 1390 + 900 * (1 - fk), 330, u, drift=(-6, 0), s=vx, alpha=fk, head=fk > 0.99)
     if bub is not None and bub > 0: big_text(im, "A No.9?", 980, 200, int(150 * min(1.0, 0.7 + 0.3 * eout(min(1, bub * 3)))), fg=KT.CREAM, name="no9")
     return im
 
 # ================================================================== COLD OPEN
+VARIANT = os.environ.get("V32L", "A")
 def s_open(u, c):
+    if VARIANT == "B" and "L00" in B.L:      # B: "explained in four minutes" over Raphinha alone, then Flick walks in for L01
+        s1 = B.S("L01"); fk = sstep(s1 - 0.45, s1 + 0.15, u); out = sstep(s1 - 0.75, s1 - 0.3, u)
+        im = faceoff(u, fk=fk)
+        if out < 1:
+            for i, (w_, t_, bg_, fg_) in enumerate((("ten", "10 GOALS A SEASON", (70, 76, 88), WHITE), ("top", "EUROPE'S TOP SCORER", GREEN, INK),
+                                                   ("explained", "EXPLAINED IN 4 MINUTES", WHITE, INK))):
+                ts_ = c.w(w_, key="L00") - 0.1
+                if u > ts_: stamp(im, t_, u - ts_, 1390 + 1000 * eout(out), 360 + i * 170, size=72 if i < 2 else 62, bg=bg_, fg=fg_, rot=(-4, 3, -2)[i], name="hb" + str(i))
+        if u > c.w("can") - 0.05: big_text(im, "A No.9?", 980, 200, int(150 * min(1.0, 0.7 + 0.3 * eout(min(1, (u - c.w("can") + 0.05) / 0.32 * 3)))), fg=KT.CREAM, name="no9")
+        if u > c.w("august") - 0.1: KT.photo_tag(im, "AUGUST", x=SAFE[0], y=136)
+        return im
     im = faceoff(u, bub=(u - c.w("can") + 0.05) / 0.32 if u > c.w("can") - 0.05 else None)
     if u > c.w("august") - 0.1: KT.photo_tag(im, "AUGUST", x=SAFE[0], y=136)
     return im
@@ -1176,6 +1189,8 @@ def build_list():
                        ("L25", "injuries", "stamp"), ("L29", "won", "reveal"), ("L30", "first", "stamp"), ("L31", "hundredth", "slam"),
                        ("L33", "kylian", "reveal"), ("L34", "big", "slam"), ("L35", "starts", "unlock"), ("L37", "sold", "stamp")):
         hit(B.wt(k, w), kind)
+    if "L00" in B.L:
+        for w, kind in (("ten", "stamp"), ("top", "rise"), ("explained", "lock")): hit(B.wt("L00", w), kind)
     hit(B.S("L19") - 0.4, "slam"); hit(B.S("L26") - 0.4, "slam")
     for k, w in (("L21", "scores"), ("L21", "then"), ("L21", "then")): pass
     for n in range(3): hit(B.wt("L21", ["scores", "then", "then"][n], [0, 0, 1][n]), "goal")
