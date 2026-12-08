@@ -163,18 +163,7 @@
    "line": "The keeper with the most clean sheets each year eats the glove, counted for his club."
   }
  ],
- "done": [
-  {
-   "n": 0,
-   "title": "Every Champions League winner",
-   "sub": "Most Champions Leagues, 1955/56 to 2025/26",
-   "video": "clips/cl-history.mp4",
-   "poster": "img/cl-poster.jpg",
-   "len": "70 s",
-   "note": "Tray-only version, with sound.",
-   "thumb": "img/cl-thumb.jpg"
-  }
- ],
+ "done": [],
  "made": [
   {
    "title": "Most trophies: Messi, Ronaldo, Neymar, Benzema, Iniesta",
@@ -392,6 +381,18 @@
    "video": "clips/b-young.mp4",
    "thumb": "img/b-young.jpg",
    "poster": "img/b-young.jpg"
+  }
+ ],
+ "uploaded": [
+  {
+   "n": 0,
+   "title": "Every Champions League winner",
+   "sub": "Most Champions Leagues, 1955/56 to 2025/26",
+   "video": "clips/cl-history.mp4",
+   "poster": "img/cl-poster.jpg",
+   "len": "70 s",
+   "note": "Tray-only version, with sound.",
+   "thumb": "img/cl-thumb.jpg"
   }
  ]
 }
