@@ -88,3 +88,356 @@ S['bdoclub']=dict(title="BALLON D'OR BY CLUB",end="MOST BALLON D'ORS",trophy="ba
  src="Ballon d'Or winners 1956 to 2026 (ballondor.com; 2026 Wikipedia). No award in 2020.")
 S['bdo']=dict(title="BALLON D'OR WINNERS",end="MOST BALLON D'ORS",trophy="ballon",kind="year",bmax=8,s=_bp,players=1,
  src="Ballon d'Or winners 1956 to 2026 (ballondor.com; 2026 Wikipedia). No award in 2020.")
+# Lists from Wikipedia (8 Dec 2026, via fetch). Counted for the club the player was at that season.
+def W(txt):
+    out=[]
+    for ln in txt.strip().split('\n'):
+        y,p,c=[x.strip() for x in ln.split('|')];out.append((int(y[:4]),c+'|'+p))
+    return out
+S['clscorer']=dict(title="CHAMPIONS LEAGUE TOP SCORER",end="MOST TOP SCORERS",trophy="boot",kind="season",bmax=8,src="Champions League top scorers 1992/93 to 2025/26 by club (ties: every player counts). Wikipedia.",s=W("""
+1992|Romario|PSV
+1993|Ronald Koeman|Barcelona
+1994|George Weah|PSG
+1995|Jari Litmanen|Ajax
+1996|Milinko Pantic|Atletico Madrid
+1997|Alessandro Del Piero|Juventus
+1998|Andriy Shevchenko|Dynamo Kyiv
+1998|Dwight Yorke|Man United
+1999|Mario Jardel|Porto
+1999|Rivaldo|Barcelona
+1999|Raul|Real Madrid
+2000|Raul|Real Madrid
+2001|Ruud van Nistelrooy|Man United
+2002|Ruud van Nistelrooy|Man United
+2003|Fernando Morientes|Monaco
+2004|Ruud van Nistelrooy|Man United
+2005|Andriy Shevchenko|Milan
+2006|Kaka|Milan
+2007|Cristiano Ronaldo|Man United
+2008|Lionel Messi|Barcelona
+2009|Lionel Messi|Barcelona
+2010|Lionel Messi|Barcelona
+2011|Lionel Messi|Barcelona
+2012|Cristiano Ronaldo|Real Madrid
+2013|Cristiano Ronaldo|Real Madrid
+2014|Neymar|Barcelona
+2014|Cristiano Ronaldo|Real Madrid
+2014|Lionel Messi|Barcelona
+2015|Cristiano Ronaldo|Real Madrid
+2016|Cristiano Ronaldo|Real Madrid
+2017|Cristiano Ronaldo|Real Madrid
+2018|Lionel Messi|Barcelona
+2019|Robert Lewandowski|Bayern
+2020|Erling Haaland|Dortmund
+2021|Karim Benzema|Real Madrid
+2022|Erling Haaland|Man City
+2023|Harry Kane|Bayern
+2023|Kylian Mbappe|PSG
+2024|Serhou Guirassy|Dortmund
+2024|Raphinha|Barcelona
+2025|Kylian Mbappe|Real Madrid"""))
+S['pichichi']=dict(title="LA LIGA TOP SCORER (PICHICHI)",end="MOST PICHICHIS",trophy="boot",kind="season",bmax=30,speed=.85,src="Pichichi winners 1928/29 to 2025/26 by club (ties: every player counts). Wikipedia.",s=W("""
+1928|Paco Bienzobas|Real Sociedad
+1929|Guillermo Gorostiza|Athletic Club
+1930|Bata|Athletic Club
+1931|Guillermo Gorostiza|Athletic Club
+1932|Manuel Olivares|Real Madrid
+1933|Isidro Langara|Oviedo
+1934|Isidro Langara|Oviedo
+1935|Isidro Langara|Oviedo
+1939|Victorio Unamuno|Athletic Club
+1940|Pruden|Atletico Madrid
+1941|Mundo|Valencia
+1942|Mariano Martin|Barcelona
+1943|Mundo|Valencia
+1944|Telmo Zarra|Athletic Club
+1945|Telmo Zarra|Athletic Club
+1946|Telmo Zarra|Athletic Club
+1947|Pahino|Celta Vigo
+1948|Cesar Rodriguez|Barcelona
+1949|Telmo Zarra|Athletic Club
+1950|Telmo Zarra|Athletic Club
+1951|Pahino|Real Madrid
+1952|Telmo Zarra|Athletic Club
+1953|Alfredo Di Stefano|Real Madrid
+1954|Juan Arza|Sevilla
+1955|Alfredo Di Stefano|Real Madrid
+1956|Alfredo Di Stefano|Real Madrid
+1957|Ricardo Alos|Valencia
+1957|Manuel Badenes|Valladolid
+1957|Alfredo Di Stefano|Real Madrid
+1958|Alfredo Di Stefano|Real Madrid
+1959|Ferenc Puskas|Real Madrid
+1960|Ferenc Puskas|Real Madrid
+1961|Juan Seminario|Zaragoza
+1962|Ferenc Puskas|Real Madrid
+1963|Ferenc Puskas|Real Madrid
+1964|Cayetano Re|Barcelona
+1965|Vava|Elche
+1966|Waldo|Valencia
+1967|Fidel Uriarte|Athletic Club
+1968|Amancio|Real Madrid
+1968|Jose Eulogio Garate|Atletico Madrid
+1969|Amancio|Real Madrid
+1969|Luis Aragones|Atletico Madrid
+1969|Jose Eulogio Garate|Atletico Madrid
+1970|Jose Eulogio Garate|Atletico Madrid
+1970|Carles Rexach|Barcelona
+1971|Enrique Porta|Granada
+1972|Marianin|Oviedo
+1973|Quini|Sporting Gijon
+1974|Carlos|Athletic Club
+1975|Quini|Sporting Gijon
+1976|Mario Kempes|Valencia
+1977|Mario Kempes|Valencia
+1978|Hans Krankl|Barcelona
+1979|Quini|Sporting Gijon
+1980|Quini|Barcelona
+1981|Quini|Barcelona
+1982|Hipolito Rincon|Real Betis
+1983|Jorge da Silva|Valladolid
+1983|Juanito|Real Madrid
+1984|Hugo Sanchez|Atletico Madrid
+1985|Hugo Sanchez|Real Madrid
+1986|Hugo Sanchez|Real Madrid
+1987|Hugo Sanchez|Real Madrid
+1988|Baltasar|Atletico Madrid
+1989|Hugo Sanchez|Real Madrid
+1990|Emilio Butragueno|Real Madrid
+1991|Manolo|Atletico Madrid
+1992|Bebeto|Deportivo
+1993|Romario|Barcelona
+1994|Ivan Zamorano|Real Madrid
+1995|Juan Antonio Pizzi|Tenerife
+1996|Ronaldo|Barcelona
+1997|Christian Vieri|Atletico Madrid
+1998|Raul|Real Madrid
+1999|Salva|Racing Santander
+2000|Raul|Real Madrid
+2001|Diego Tristan|Deportivo
+2002|Roy Makaay|Deportivo
+2003|Ronaldo|Real Madrid
+2004|Diego Forlan|Villarreal
+2005|Samuel Eto'o|Barcelona
+2006|Ruud van Nistelrooy|Real Madrid
+2007|Dani Guiza|Mallorca
+2008|Diego Forlan|Atletico Madrid
+2009|Lionel Messi|Barcelona
+2010|Cristiano Ronaldo|Real Madrid
+2011|Lionel Messi|Barcelona
+2012|Lionel Messi|Barcelona
+2013|Cristiano Ronaldo|Real Madrid
+2014|Cristiano Ronaldo|Real Madrid
+2015|Luis Suarez|Barcelona
+2016|Lionel Messi|Barcelona
+2017|Lionel Messi|Barcelona
+2018|Lionel Messi|Barcelona
+2019|Lionel Messi|Barcelona
+2020|Lionel Messi|Barcelona
+2021|Karim Benzema|Real Madrid
+2022|Robert Lewandowski|Barcelona
+2023|Artem Dovbyk|Girona
+2024|Kylian Mbappe|Real Madrid
+2025|Kylian Mbappe|Real Madrid"""))
+S['capo']=dict(title="SERIE A TOP SCORER",end="MOST CAPOCANNONIERI",trophy="boot",kind="season",bmax=18,speed=.85,src="Serie A top scorers 1929/30 to 2025/26 by club (ties: every player counts; 1943-45 not played). Wikipedia.",s=W("""
+1929|Giuseppe Meazza|Inter
+1930|Rodolfo Volk|Roma
+1931|Angelo Schiavio|Bologna
+1931|Pedro Petrone|Fiorentina
+1932|Felice Borel|Juventus
+1933|Felice Borel|Juventus
+1934|Enrique Guaita|Roma
+1935|Giuseppe Meazza|Inter
+1936|Silvio Piola|Lazio
+1937|Giuseppe Meazza|Inter
+1938|Aldo Boffi|Milan
+1938|Ettore Puricelli|Bologna
+1939|Aldo Boffi|Milan
+1940|Ettore Puricelli|Bologna
+1941|Aldo Boffi|Milan
+1942|Silvio Piola|Lazio
+1945|Guglielmo Gabetto|Torino
+1946|Valentino Mazzola|Torino
+1947|Giampiero Boniperti|Juventus
+1948|Istvan Nyers|Inter
+1949|Gunnar Nordahl|Milan
+1950|Gunnar Nordahl|Milan
+1951|John Hansen|Juventus
+1952|Gunnar Nordahl|Milan
+1953|Gunnar Nordahl|Milan
+1954|Gunnar Nordahl|Milan
+1955|Gino Pivatelli|Bologna
+1956|Dino da Costa|Roma
+1957|John Charles|Juventus
+1958|Antonio Angelillo|Inter
+1959|Omar Sivori|Juventus
+1960|Sergio Brighenti|Sampdoria
+1961|Jose Altafini|Milan
+1961|Aurelio Milani|Fiorentina
+1962|Harald Nielsen|Bologna
+1962|Pedro Manfredini|Roma
+1963|Harald Nielsen|Bologna
+1964|Sandro Mazzola|Inter
+1964|Alberto Orlando|Fiorentina
+1965|Luis Vinicio|Vicenza
+1966|Gigi Riva|Cagliari
+1967|Pierino Prati|Milan
+1968|Gigi Riva|Cagliari
+1969|Gigi Riva|Cagliari
+1970|Roberto Boninsegna|Inter
+1971|Roberto Boninsegna|Inter
+1972|Giuseppe Savoldi|Bologna
+1972|Paolino Pulici|Torino
+1972|Gianni Rivera|Milan
+1973|Giorgio Chinaglia|Lazio
+1974|Paolino Pulici|Torino
+1975|Paolino Pulici|Torino
+1976|Francesco Graziani|Torino
+1977|Paolo Rossi|Vicenza
+1978|Bruno Giordano|Lazio
+1979|Roberto Bettega|Juventus
+1980|Roberto Pruzzo|Roma
+1981|Roberto Pruzzo|Roma
+1982|Michel Platini|Juventus
+1983|Michel Platini|Juventus
+1984|Michel Platini|Juventus
+1985|Roberto Pruzzo|Roma
+1986|Pietro Paolo Virdis|Milan
+1987|Diego Maradona|Napoli
+1988|Aldo Serena|Inter
+1989|Marco van Basten|Milan
+1990|Gianluca Vialli|Sampdoria
+1991|Marco van Basten|Milan
+1992|Giuseppe Signori|Lazio
+1993|Giuseppe Signori|Lazio
+1994|Gabriel Batistuta|Fiorentina
+1995|Igor Protti|Bari
+1995|Giuseppe Signori|Lazio
+1996|Filippo Inzaghi|Atalanta
+1997|Oliver Bierhoff|Udinese
+1998|Marcio Amoroso|Udinese
+1999|Andriy Shevchenko|Milan
+2000|Hernan Crespo|Lazio
+2001|David Trezeguet|Juventus
+2001|Dario Hubner|Piacenza
+2002|Christian Vieri|Inter
+2003|Andriy Shevchenko|Milan
+2004|Cristiano Lucarelli|Livorno
+2005|Luca Toni|Fiorentina
+2006|Francesco Totti|Roma
+2007|Alessandro Del Piero|Juventus
+2008|Zlatan Ibrahimovic|Inter
+2009|Antonio Di Natale|Udinese
+2010|Antonio Di Natale|Udinese
+2011|Zlatan Ibrahimovic|Milan
+2012|Edinson Cavani|Napoli
+2013|Ciro Immobile|Torino
+2014|Mauro Icardi|Inter
+2014|Luca Toni|Verona
+2015|Gonzalo Higuain|Napoli
+2016|Edin Dzeko|Roma
+2017|Mauro Icardi|Inter
+2017|Ciro Immobile|Lazio
+2018|Fabio Quagliarella|Sampdoria
+2019|Ciro Immobile|Lazio
+2020|Cristiano Ronaldo|Juventus
+2021|Ciro Immobile|Lazio
+2022|Victor Osimhen|Napoli
+2023|Lautaro Martinez|Inter
+2024|Mateo Retegui|Atalanta
+2025|Lautaro Martinez|Inter"""))
+S['assists']=dict(title="MOST PREMIER LEAGUE ASSISTS",end="MOST ASSIST TITLES",trophy="pots",kind="season",bmax=8,src="Premier League assist leader each season, 1992/93 to 2025/26, by club (ties: every player counts). Wikipedia.",s=W("""
+1992|Eric Cantona|Leeds
+1993|Andy Cole|Newcastle
+1993|Eric Cantona|Man United
+1994|Matt Le Tissier|Southampton
+1995|Steve McManaman|Liverpool
+1996|Eric Cantona|Man United
+1997|David Beckham|Man United
+1998|Dennis Bergkamp|Arsenal
+1998|Jimmy Floyd Hasselbaink|Leeds
+1999|David Beckham|Man United
+1999|Nolberto Solano|Newcastle
+2000|David Beckham|Man United
+2001|Robert Pires|Arsenal
+2002|Thierry Henry|Arsenal
+2003|Muzzy Izzet|Leicester
+2004|Frank Lampard|Chelsea
+2005|Didier Drogba|Chelsea
+2006|Cesc Fabregas|Arsenal
+2006|Wayne Rooney|Man United
+2007|Cesc Fabregas|Arsenal
+2008|Frank Lampard|Chelsea
+2008|Robin van Persie|Arsenal
+2009|Frank Lampard|Chelsea
+2010|Nani|Man United
+2011|David Silva|Man City
+2012|Juan Mata|Chelsea
+2013|Luis Suarez|Liverpool
+2013|Steven Gerrard|Liverpool
+2014|Cesc Fabregas|Chelsea
+2015|Mesut Ozil|Arsenal
+2016|Kevin De Bruyne|Man City
+2017|Kevin De Bruyne|Man City
+2018|Eden Hazard|Chelsea
+2019|Kevin De Bruyne|Man City
+2020|Harry Kane|Tottenham
+2021|Mohamed Salah|Liverpool
+2022|Kevin De Bruyne|Man City
+2023|Ollie Watkins|Aston Villa
+2024|Mohamed Salah|Liverpool
+2025|Bruno Fernandes|Man United"""))
+S['young']=dict(title="PFA YOUNG PLAYER OF THE YEAR",end="MOST YOUNG PLAYER AWARDS",trophy="pots",kind="season",bmax=9,src="PFA Young Player of the Year 1973/74 to 2025/26, by club (Parker 2003/04 counted for Chelsea). Wikipedia.",s=W("""
+1973|Kevin Beattie|Ipswich
+1974|Mervyn Day|West Ham
+1975|Peter Barnes|Man City
+1976|Andy Gray|Aston Villa
+1977|Tony Woodcock|Nottingham Forest
+1978|Cyrille Regis|West Brom
+1979|Glenn Hoddle|Tottenham
+1980|Gary Shaw|Aston Villa
+1981|Steve Moran|Southampton
+1982|Ian Rush|Liverpool
+1983|Paul Walsh|Luton
+1984|Mark Hughes|Man United
+1985|Tony Cottee|West Ham
+1986|Tony Adams|Arsenal
+1987|Paul Gascoigne|Newcastle
+1988|Paul Merson|Arsenal
+1989|Matt Le Tissier|Southampton
+1990|Lee Sharpe|Man United
+1991|Ryan Giggs|Man United
+1992|Ryan Giggs|Man United
+1993|Andy Cole|Newcastle
+1994|Robbie Fowler|Liverpool
+1995|Robbie Fowler|Liverpool
+1996|David Beckham|Man United
+1997|Michael Owen|Liverpool
+1998|Nicolas Anelka|Arsenal
+1999|Harry Kewell|Leeds
+2000|Steven Gerrard|Liverpool
+2001|Craig Bellamy|Newcastle
+2002|Jermaine Jenas|Newcastle
+2003|Scott Parker|Chelsea
+2004|Wayne Rooney|Man United
+2005|Wayne Rooney|Man United
+2006|Cristiano Ronaldo|Man United
+2007|Cesc Fabregas|Arsenal
+2008|Ashley Young|Aston Villa
+2009|James Milner|Aston Villa
+2010|Jack Wilshere|Arsenal
+2011|Kyle Walker|Tottenham
+2012|Gareth Bale|Tottenham
+2013|Eden Hazard|Chelsea
+2014|Harry Kane|Tottenham
+2015|Dele Alli|Tottenham
+2016|Dele Alli|Tottenham
+2017|Leroy Sane|Man City
+2018|Raheem Sterling|Man City
+2019|Trent Alexander-Arnold|Liverpool
+2020|Phil Foden|Man City
+2021|Phil Foden|Man City
+2022|Bukayo Saka|Arsenal
+2023|Cole Palmer|Chelsea
+2024|Morgan Rogers|Aston Villa
+2025|Nico O'Reilly|Man City"""))
