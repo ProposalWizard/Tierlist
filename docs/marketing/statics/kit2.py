@@ -443,6 +443,9 @@ def ucl_backdrop(w, h):
     return grain(vignette(im, 120), 5).convert("RGBA")
 
 
+WORD_GOLD = True   # set False for the old cream wordmark
+
+
 def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     """Harry 8 Dec: "make the knowitball logo more prominent". The real brand: the ball-in-the-net icon
     (public/brand/knowitball-icon.png) in a rounded square, and the cream italic wordmark with its dark drop."""
@@ -451,7 +454,15 @@ def brand_big(im, x1=1046, y=30, icon=104, cx=None, size=58):
     f = ImageFont.truetype(REC + "fonts/Poppins-ExtraBold.ttf", size); t = "KNOWITBALL"
     d = ImageDraw.Draw(im); tw = int(d.textlength(t, font=f)) + 30; th = 90
     word = Image.new("RGBA", (tw + 20, th + 20)); wd = ImageDraw.Draw(word)
-    wd.text((14, 10 + 6), t, font=f, fill=(10, 40, 28, 255)); wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
+    wd.text((14, 10 + 6), t, font=f, fill=(10, 40, 28, 255))
+    if WORD_GOLD:   # Harry 8 Dec: "our logo is too grey ... more like the golden ball colour wise" - gold like the ball's streak
+        tm = Image.new("L", word.size); ImageDraw.Draw(tm).text((10, 10), t, font=f, fill=255)
+        gr = Image.new("RGBA", word.size); gd = ImageDraw.Draw(gr)
+        for yy in range(word.size[1]):
+            k = yy / max(1, word.size[1] - 1); gd.line([(0, yy), (word.size[0], yy)], fill=(int(255 - 10 * k), int(226 - 70 * k), int(120 - 80 * k), 255))
+        word.paste(gr, (0, 0), tm)
+    else:
+        wd.text((10, 10), t, font=f, fill=(244, 236, 206, 255))
     word = word.transform(word.size, Image.AFFINE, (1, 0.18, -10, 0, 1, 0), resample=Image.BICUBIC)   # italic lean, as the logo
     x0 = x1 - word.width - icon - 14 if cx is None else int(cx - (word.width + icon + 6) / 2)
     sh = Image.new("RGBA", im.size); sd = Image.new("RGBA", (icon, icon), (0, 0, 20, 200)); sd.putalpha(m.point(lambda v: v * 200 // 255))

@@ -25,7 +25,7 @@ def split(variant):
     year(im, (1150, 520), "2026", T.GREEN, T.INK)
     T.label(im, (215, 640), "10 GOALS", T.P(62), (230, 232, 238), T.INK, pad=16)
     T.label(im, (1020, 640), "TOP SCORER", T.P(72), T.GREEN if variant == 1 else T.WHITE, T.INK, pad=18)
-    T.glow(im, (700, 120), "HOW?", T.P(130), T.WHITE if variant == 1 else T.GREEN, T.GREEN, r=28)
+    T.glow(im, (600, 128), "HOW?", T.P(124), T.WHITE if variant == 1 else T.GREEN, T.GREEN, r=28)
     T.logo(im)
     return im
 
