@@ -5,7 +5,7 @@ D=json.load(open('ideas.json'));I=D['ideas'];done=D['done']
 conf=[i for i in I if i['status']=='confirmed'];idea=[i for i in I if i['status']=='idea']
 e=html.escape
 def card(i,tag):return f'<li class="card"><span class="n">{i["n"]}</span><div><b>{e(i["title"])}</b><p>{e(i["line"])}</p></div></li>'
-dn=''.join(f'''<article class="vid"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><video controls playsinline preload="none" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video><a class="th" href="{d["thumb"]}" target="_blank"><img src="{d["thumb"]}" alt="Thumbnail"><span>Thumbnail</span></a></article>''' for d in done)
+dn=''.join(f'''<article class="vid"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><div class="pl"><video playsinline preload="metadata" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video><button class="pb" aria-label="Play video">&#9654;</button><div class="bar"><i></i></div><button class="fs" aria-label="Full screen">&#x26F6;</button></div><div class="th"><img src="{d["thumb"]}" alt="Thumbnail" data-zoom><span>Thumbnail<br><small>tap to zoom</small></span><a href="{d["thumb"]}" download="{e(d["title"])} thumbnail.jpg">Download</a></div></article>''' for d in done)
 dn=f'<div class="grid">{dn}</div>' if dn else '<p class="empty">Nothing finished yet.</p>'
 cf=''.join(card(i,'c') for i in conf);cf=f'<ol class="list">{cf}</ol>' if cf else '<p class="empty">No confirmed ideas yet. Tell Claude which ones to make.</p>'
 ii=f'<ol class="list">{"".join(card(i,"i") for i in idea)}</ol>' if idea else '<p class="empty">No ideas left.</p>'
@@ -24,9 +24,11 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .dot{{width:12px;height:12px;border-radius:50%;display:inline-block}}
 .strip{{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}}.strip div{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}}
 .strip b{{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}}.strip span{{font-size:11px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}}
 .vid{{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}}video{{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}}
-.th{{display:flex;align-items:center;gap:6px;padding:5px 8px;border-top:1px solid var(--line);color:var(--mut);font-size:10px;text-decoration:none}}.th img{{width:22px;height:39px;object-fit:cover;border-radius:4px}}
+.pl{{position:relative}}.pb{{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;border:0;background:rgba(29,18,80,.8);color:#fff;font-size:22px;cursor:pointer}}.pl.on .pb{{opacity:0}}.bar{{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.3)}}.bar i{{display:block;height:100%;width:0;background:#ffd65a}}.fs{{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:8px;border:0;background:rgba(29,18,80,.7);color:#fff;font-size:18px;cursor:pointer}}
+.th{{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border-top:1px solid var(--line);color:var(--mut);font-size:11px}}.th img{{width:30px;height:53px;object-fit:cover;border-radius:4px;cursor:zoom-in}}.th span{{flex:1;line-height:1.2}}.th small{{font-size:10px}}.th a{{flex:1 1 100%;text-align:center;color:var(--ink);font-weight:700;font-size:11px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-decoration:none}}
+#lb{{position:fixed;inset:0;background:rgba(10,6,30,.92);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}}#lb.on{{display:flex}}#lb img{{max-width:96vw;max-height:94vh;border-radius:10px}}
 .vt{{padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-height:46px}}.vt b{{font-size:11px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.vt span{{font-size:10px;color:var(--mut)}}
 .list{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}}
 .card{{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}}
@@ -38,5 +40,15 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 <section><h2><i class="dot" style="background:var(--ready)"></i>Ready to upload</h2>{dn}</section>
 <section><h2><i class="dot" style="background:var(--made)"></i>Confirmed, being made</h2>{cf}</section>
 <section><h2><i class="dot" style="background:var(--idea)"></i>Ideas to pick from</h2>{ii}</section>
-</main></body></html>'''
+</main><div id="lb"><img alt="Thumbnail"></div>
+<script>
+document.querySelectorAll('.pl').forEach(function(p){{var v=p.querySelector('video'),b=p.querySelector('.pb'),f=p.querySelector('i');
+function t(){{v.paused?v.play():v.pause()}}
+b.onclick=t;v.onclick=t;v.onplay=function(){{p.classList.add('on')}};v.onpause=function(){{p.classList.remove('on')}};
+v.ontimeupdate=function(){{f.style.width=(v.currentTime/v.duration*100)+'%'}};
+p.querySelector('.fs').onclick=function(){{(v.requestFullscreen||v.webkitEnterFullscreen||function(){{}}).call(v)}};
+p.querySelector('.bar').onclick=function(e){{var r=this.getBoundingClientRect();v.currentTime=(e.clientX-r.left)/r.width*v.duration}};}});
+var lb=document.getElementById('lb');document.querySelectorAll('[data-zoom]').forEach(function(i){{i.onclick=function(){{lb.querySelector('img').src=i.src;lb.classList.add('on')}}}});
+lb.onclick=function(){{lb.classList.remove('on')}};
+</script></body></html>'''
 open('index.html','w').write(page);print(len(conf),len(idea),len(done),len(page))
