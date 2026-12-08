@@ -508,7 +508,7 @@
   }
  ],
  "source": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings",
- "fetched": "2026-12-08 21:56 UTC",
+ "fetched": "2026-12-08 22:03 UTC",
  "live": [
   {
    "home": "Viking FK",
@@ -528,8 +528,8 @@
    "home": "AEK Athens",
    "away": "Galatasaray",
    "score": "3-3",
-   "clock": "90'+4'",
-   "state": "in"
+   "clock": "FT",
+   "state": "post"
   },
   {
    "home": "AS Roma",
