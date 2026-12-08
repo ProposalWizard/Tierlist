@@ -443,7 +443,7 @@ def ucl_backdrop(w, h):
     return grain(vignette(im, 120), 5).convert("RGBA")
 
 
-WORD_GOLD = True   # set False for the old cream wordmark
+WORD_GOLD = False  # Harry 8 Dec picked D, the cream wordmark (True = the gold one)
 # the gold wordmark's colours: top-to-bottom gradient, rim, drop, glow (logo_options.py tries others)
 GOLD = dict(stops=[(0.0, (255, 246, 170)), (0.42, (255, 205, 40)), (0.58, (255, 176, 0)), (1.0, (214, 100, 0))],
             rim=(150, 70, 0), drop=(60, 22, 0), glow=(255, 170, 0, 120), edge=(255, 196, 40, 230))
