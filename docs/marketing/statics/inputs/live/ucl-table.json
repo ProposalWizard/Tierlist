@@ -1,9 +1,23 @@
 {
  "comp": "ucl",
- "kind": "table",
+ "kind": "live-table",
  "rows": [
   {
    "pos": 1,
+   "id": "83",
+   "name": "Barcelona",
+   "abbr": "BAR",
+   "p": 6,
+   "w": 5,
+   "d": 0,
+   "l": 1,
+   "gd": "+12",
+   "pts": 15,
+   "gf": 20,
+   "ga": 8
+  },
+  {
+   "pos": 2,
    "id": "86",
    "name": "Real Madrid",
    "abbr": "RMA",
@@ -12,22 +26,26 @@
    "d": 0,
    "l": 0,
    "gd": "+10",
-   "pts": 15
-  },
-  {
-   "pos": 2,
-   "id": "160",
-   "name": "PSG",
-   "abbr": "PSG",
-   "p": 5,
-   "w": 4,
-   "d": 1,
-   "l": 0,
-   "gd": "+15",
-   "pts": 13
+   "pts": 15,
+   "gf": 18,
+   "ga": 8
   },
   {
    "pos": 3,
+   "id": "160",
+   "name": "PSG",
+   "abbr": "PSG",
+   "p": 6,
+   "w": 4,
+   "d": 1,
+   "l": 1,
+   "gd": "+14",
+   "pts": 13,
+   "gf": 22,
+   "ga": 8
+  },
+  {
+   "pos": 4,
    "id": "2572",
    "name": "Como",
    "abbr": "COMO",
@@ -36,19 +54,9 @@
    "d": 0,
    "l": 1,
    "gd": "+14",
-   "pts": 12
-  },
-  {
-   "pos": 4,
-   "id": "83",
-   "name": "Barcelona",
-   "abbr": "BAR",
-   "p": 5,
-   "w": 4,
-   "d": 0,
-   "l": 1,
-   "gd": "+11",
-   "pts": 12
+   "pts": 12,
+   "gf": 20,
+   "ga": 6
   },
   {
    "pos": 5,
@@ -60,10 +68,26 @@
    "d": 0,
    "l": 1,
    "gd": "+7",
-   "pts": 12
+   "pts": 12,
+   "gf": 17,
+   "ga": 10
   },
   {
    "pos": 6,
+   "id": "362",
+   "name": "Aston Villa",
+   "abbr": "AVL",
+   "p": 6,
+   "w": 4,
+   "d": 0,
+   "l": 2,
+   "gd": "+6",
+   "pts": 12,
+   "gf": 13,
+   "ga": 7
+  },
+  {
+   "pos": 7,
    "id": "244",
    "name": "Betis",
    "abbr": "BET",
@@ -72,10 +96,26 @@
    "d": 0,
    "l": 1,
    "gd": "+4",
-   "pts": 12
+   "pts": 12,
+   "gf": 10,
+   "ga": 6
   },
   {
-   "pos": 7,
+   "pos": 8,
+   "id": "432",
+   "name": "Galatasaray",
+   "abbr": "GAL",
+   "p": 6,
+   "w": 4,
+   "d": 0,
+   "l": 2,
+   "gd": "+1",
+   "pts": 12,
+   "gf": 12,
+   "ga": 11
+  },
+  {
+   "pos": 9,
    "id": "359",
    "name": "Arsenal",
    "abbr": "ARS",
@@ -84,34 +124,40 @@
    "d": 2,
    "l": 0,
    "gd": "+5",
-   "pts": 11
-  },
-  {
-   "pos": 8,
-   "id": "382",
-   "name": "Man City",
-   "abbr": "MNC",
-   "p": 5,
-   "w": 3,
-   "d": 1,
-   "l": 1,
-   "gd": "+5",
-   "pts": 10
-  },
-  {
-   "pos": 9,
-   "id": "2250",
-   "name": "Sporting",
-   "abbr": "SCP",
-   "p": 5,
-   "w": 3,
-   "d": 1,
-   "l": 1,
-   "gd": "+4",
-   "pts": 10
+   "pts": 11,
+   "gf": 9,
+   "ga": 4
   },
   {
    "pos": 10,
+   "id": "2250",
+   "name": "Sporting",
+   "abbr": "SCP",
+   "p": 6,
+   "w": 3,
+   "d": 2,
+   "l": 1,
+   "gd": "+4",
+   "pts": 11,
+   "gf": 10,
+   "ga": 6
+  },
+  {
+   "pos": 11,
+   "id": "382",
+   "name": "Man City",
+   "abbr": "MNC",
+   "p": 6,
+   "w": 3,
+   "d": 1,
+   "l": 2,
+   "gd": "+4",
+   "pts": 10,
+   "gf": 15,
+   "ga": 11
+  },
+  {
+   "pos": 12,
    "id": "124",
    "name": "Dortmund",
    "abbr": "DOR",
@@ -120,22 +166,26 @@
    "d": 1,
    "l": 1,
    "gd": "+2",
-   "pts": 10
+   "pts": 10,
+   "gf": 8,
+   "ga": 6
   },
   {
-   "pos": 11,
-   "id": "362",
-   "name": "Aston Villa",
-   "abbr": "AVL",
-   "p": 5,
+   "pos": 13,
+   "id": "570",
+   "name": "Club Brugge",
+   "abbr": "BRU",
+   "p": 6,
    "w": 3,
-   "d": 0,
+   "d": 1,
    "l": 2,
-   "gd": "+5",
-   "pts": 9
+   "gd": "+1",
+   "pts": 10,
+   "gf": 12,
+   "ga": 11
   },
   {
-   "pos": 12,
+   "pos": 14,
    "id": "110",
    "name": "Inter Milan",
    "abbr": "INT",
@@ -144,31 +194,9 @@
    "d": 0,
    "l": 2,
    "gd": "+4",
-   "pts": 9
-  },
-  {
-   "pos": 13,
-   "id": "570",
-   "name": "Club Brugge",
-   "abbr": "BRU",
-   "p": 5,
-   "w": 3,
-   "d": 0,
-   "l": 2,
-   "gd": "+1",
-   "pts": 9
-  },
-  {
-   "pos": 14,
-   "id": "432",
-   "name": "Galatasaray",
-   "abbr": "GAL",
-   "p": 5,
-   "w": 3,
-   "d": 0,
-   "l": 2,
-   "gd": "0",
-   "pts": 9
+   "pts": 9,
+   "gf": 10,
+   "ga": 6
   },
   {
    "pos": 15,
@@ -180,22 +208,40 @@
    "d": 0,
    "l": 3,
    "gd": "-3",
-   "pts": 9
+   "pts": 9,
+   "gf": 13,
+   "ga": 16
   },
   {
    "pos": 16,
    "id": "132",
    "name": "Bayern",
    "abbr": "MUN",
-   "p": 5,
+   "p": 6,
    "w": 2,
    "d": 2,
-   "l": 1,
-   "gd": "+6",
-   "pts": 8
+   "l": 2,
+   "gd": "+5",
+   "pts": 8,
+   "gf": 16,
+   "ga": 11
   },
   {
    "pos": 17,
+   "id": "360",
+   "name": "Man Utd",
+   "abbr": "MAN",
+   "p": 6,
+   "w": 2,
+   "d": 2,
+   "l": 2,
+   "gd": "0",
+   "pts": 8,
+   "gf": 11,
+   "ga": 11
+  },
+  {
+   "pos": 18,
    "id": "436",
    "name": "Fenerbahce",
    "abbr": "FEN",
@@ -204,10 +250,12 @@
    "d": 2,
    "l": 1,
    "gd": "-4",
-   "pts": 8
+   "pts": 8,
+   "gf": 7,
+   "ga": 11
   },
   {
-   "pos": 18,
+   "pos": 19,
    "id": "134",
    "name": "Stuttgart",
    "abbr": "VFB",
@@ -216,10 +264,12 @@
    "d": 1,
    "l": 2,
    "gd": "+1",
-   "pts": 7
+   "pts": 7,
+   "gf": 7,
+   "ga": 6
   },
   {
-   "pos": 19,
+   "pos": 20,
    "id": "1068",
    "name": "Atlético",
    "abbr": "ATM",
@@ -228,19 +278,9 @@
    "d": 1,
    "l": 2,
    "gd": "+1",
-   "pts": 7
-  },
-  {
-   "pos": 20,
-   "id": "360",
-   "name": "Man Utd",
-   "abbr": "MAN",
-   "p": 5,
-   "w": 2,
-   "d": 1,
-   "l": 2,
-   "gd": "0",
-   "pts": 7
+   "pts": 7,
+   "gf": 6,
+   "ga": 5
   },
   {
    "pos": 21,
@@ -252,10 +292,26 @@
    "d": 1,
    "l": 3,
    "gd": "-2",
-   "pts": 7
+   "pts": 7,
+   "gf": 12,
+   "ga": 14
   },
   {
    "pos": 22,
+   "id": "11420",
+   "name": "RB Leipzig",
+   "abbr": "RBL",
+   "p": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gd": "-4",
+   "pts": 7,
+   "gf": 9,
+   "ga": 13
+  },
+  {
+   "pos": 23,
    "id": "2980",
    "name": "Bodo/Glimt",
    "abbr": "BODO",
@@ -264,10 +320,26 @@
    "d": 1,
    "l": 2,
    "gd": "-4",
-   "pts": 7
+   "pts": 7,
+   "gf": 5,
+   "ga": 9
   },
   {
-   "pos": 23,
+   "pos": 24,
+   "id": "104",
+   "name": "AS Roma",
+   "abbr": "ROMA",
+   "p": 6,
+   "w": 1,
+   "d": 3,
+   "l": 2,
+   "gd": "+2",
+   "pts": 6,
+   "gf": 12,
+   "ga": 10
+  },
+  {
+   "pos": 25,
    "id": "4411",
    "name": "LASK Linz",
    "abbr": "LAS",
@@ -276,10 +348,12 @@
    "d": 0,
    "l": 3,
    "gd": "0",
-   "pts": 6
+   "pts": 6,
+   "gf": 10,
+   "ga": 10
   },
   {
-   "pos": 24,
+   "pos": 26,
    "id": "437",
    "name": "FC Porto",
    "abbr": "FCP",
@@ -288,34 +362,26 @@
    "d": 0,
    "l": 3,
    "gd": "0",
-   "pts": 6
-  },
-  {
-   "pos": 25,
-   "id": "11420",
-   "name": "RB Leipzig",
-   "abbr": "RBL",
-   "p": 5,
-   "w": 2,
-   "d": 0,
-   "l": 3,
-   "gd": "-4",
-   "pts": 6
-  },
-  {
-   "pos": 26,
-   "id": "104",
-   "name": "AS Roma",
-   "abbr": "ROMA",
-   "p": 5,
-   "w": 1,
-   "d": 2,
-   "l": 2,
-   "gd": "+2",
-   "pts": 5
+   "pts": 6,
+   "gf": 7,
+   "ga": 7
   },
   {
    "pos": 27,
+   "id": "114",
+   "name": "Napoli",
+   "abbr": "NAP",
+   "p": 6,
+   "w": 1,
+   "d": 2,
+   "l": 3,
+   "gd": "-5",
+   "pts": 5,
+   "gf": 9,
+   "ga": 14
+  },
+  {
+   "pos": 28,
    "id": "493",
    "name": "Shakhtar",
    "abbr": "SHK",
@@ -324,22 +390,26 @@
    "d": 1,
    "l": 3,
    "gd": "-1",
-   "pts": 4
-  },
-  {
-   "pos": 28,
-   "id": "114",
-   "name": "Napoli",
-   "abbr": "NAP",
-   "p": 5,
-   "w": 1,
-   "d": 1,
-   "l": 3,
-   "gd": "-5",
-   "pts": 4
+   "pts": 4,
+   "gf": 4,
+   "ga": 5
   },
   {
    "pos": 29,
+   "id": "494",
+   "name": "Slavia Prague",
+   "abbr": "SLP",
+   "p": 6,
+   "w": 1,
+   "d": 1,
+   "l": 4,
+   "gd": "-4",
+   "pts": 4,
+   "gf": 9,
+   "ga": 13
+  },
+  {
+   "pos": 30,
    "id": "166",
    "name": "Lille",
    "abbr": "LILL",
@@ -348,10 +418,12 @@
    "d": 1,
    "l": 3,
    "gd": "-5",
-   "pts": 4
+   "pts": 4,
+   "gf": 6,
+   "ga": 11
   },
   {
-   "pos": 30,
+   "pos": 31,
    "id": "148",
    "name": "PSV",
    "abbr": "PSV",
@@ -360,22 +432,26 @@
    "d": 1,
    "l": 3,
    "gd": "-5",
-   "pts": 4
-  },
-  {
-   "pos": 31,
-   "id": "887",
-   "name": "AEK Athens",
-   "abbr": "AEK",
-   "p": 5,
-   "w": 1,
-   "d": 0,
-   "l": 4,
-   "gd": "-7",
-   "pts": 3
+   "pts": 4,
+   "gf": 4,
+   "ga": 9
   },
   {
    "pos": 32,
+   "id": "887",
+   "name": "AEK Athens",
+   "abbr": "AEK",
+   "p": 6,
+   "w": 1,
+   "d": 0,
+   "l": 5,
+   "gd": "-8",
+   "pts": 3,
+   "gf": 7,
+   "ga": 15
+  },
+  {
+   "pos": 33,
    "id": "142",
    "name": "Feyenoord",
    "abbr": "FEY",
@@ -384,10 +460,12 @@
    "d": 0,
    "l": 5,
    "gd": "-9",
-   "pts": 3
+   "pts": 3,
+   "gf": 6,
+   "ga": 15
   },
   {
-   "pos": 33,
+   "pos": 34,
    "id": "21922",
    "name": "Sabah",
    "abbr": "SAB",
@@ -396,10 +474,12 @@
    "d": 0,
    "l": 5,
    "gd": "-11",
-   "pts": 3
+   "pts": 3,
+   "gf": 7,
+   "ga": 18
   },
   {
-   "pos": 34,
+   "pos": 35,
    "id": "175",
    "name": "Lens",
    "abbr": "RCL",
@@ -408,19 +488,9 @@
    "d": 0,
    "l": 4,
    "gd": "-14",
-   "pts": 3
-  },
-  {
-   "pos": 35,
-   "id": "494",
-   "name": "Slavia Prague",
-   "abbr": "SLP",
-   "p": 5,
-   "w": 0,
-   "d": 1,
-   "l": 4,
-   "gd": "-5",
-   "pts": 1
+   "pts": 3,
+   "gf": 5,
+   "ga": 19
   },
   {
    "pos": 36,
@@ -432,9 +502,76 @@
    "d": 0,
    "l": 5,
    "gd": "-18",
-   "pts": 0
+   "pts": 0,
+   "gf": 1,
+   "ga": 19
   }
  ],
  "source": "https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings",
- "fetched": "2026-12-08 21:29 UTC"
+ "fetched": "2026-12-08 21:37 UTC",
+ "live": [
+  {
+   "home": "Viking FK",
+   "away": "Feyenoord",
+   "score": "3-2",
+   "clock": "FT",
+   "state": "post"
+  },
+  {
+   "home": "Villarreal",
+   "away": "Sabah",
+   "score": "4-2",
+   "clock": "FT",
+   "state": "post"
+  },
+  {
+   "home": "AEK Athens",
+   "away": "Galatasaray",
+   "score": "2-3",
+   "clock": "74'",
+   "state": "in"
+  },
+  {
+   "home": "AS Roma",
+   "away": "Sporting",
+   "score": "0-0",
+   "clock": "76'",
+   "state": "in"
+  },
+  {
+   "home": "Aston Villa",
+   "away": "PSG",
+   "score": "1-0",
+   "clock": "80'",
+   "state": "in"
+  },
+  {
+   "home": "Barcelona",
+   "away": "Man City",
+   "score": "2-1",
+   "clock": "79'",
+   "state": "in"
+  },
+  {
+   "home": "Bayern",
+   "away": "Slavia Praha",
+   "score": "3-4",
+   "clock": "78'",
+   "state": "in"
+  },
+  {
+   "home": "Man United",
+   "away": "RB Leipzig",
+   "score": "1-1",
+   "clock": "79'",
+   "state": "in"
+  },
+  {
+   "home": "Napoli",
+   "away": "Club Brugge",
+   "score": "1-1",
+   "clock": "79'",
+   "state": "in"
+  }
+ ]
 }

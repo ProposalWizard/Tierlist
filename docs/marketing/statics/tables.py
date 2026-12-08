@@ -53,7 +53,8 @@ def fetch_table(comp):
     for e in d["children"][0]["standings"]["entries"]:
         st = {s["name"]: s.get("displayValue") for s in e["stats"]}; t = e["team"]
         rows.append(dict(pos=int(st["rank"]), id=t["id"], name=t.get("shortDisplayName") or t["displayName"], abbr=t.get("abbreviation", ""),
-                         p=int(st["gamesPlayed"]), w=int(st["wins"]), d=int(st["ties"]), l=int(st["losses"]), gd=st["pointDifferential"], pts=int(st["points"])))
+                         p=int(st["gamesPlayed"]), w=int(st["wins"]), d=int(st["ties"]), l=int(st["losses"]), gd=st["pointDifferential"], pts=int(st["points"]),
+                         gf=int(st.get("pointsFor") or 0), ga=int(st.get("pointsAgainst") or 0)))
         badge_file(t["id"])
     rows.sort(key=lambda r: r["pos"])
     return dict(comp=comp, kind="table", rows=rows, source=url, fetched=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"))
@@ -168,6 +169,8 @@ def render_table(comp, H):
     part = min(r["p"] for r in rows) < mp                                         # a round still being played: say so
     sub = (f"AFTER {mp} GAMES" if comp == "pl" else f"LEAGUE PHASE · AFTER MATCHDAY {mp}") if not part else \
           (f"GAMEWEEK {mp} SO FAR" if comp == "pl" else f"LEAGUE PHASE · MATCHDAY {mp} SO FAR")
+    if D.get("live") and any(m["state"] == "in" for m in D["live"]):
+        sub = f"LIVE · MATCHDAY {mp} · {D['fetched'][11:16]} UK"                   # December: UK time = UTC
     header(im, comp, th, "TABLE", sub, sq)
     global NAME_PX; NAME_PX = None                                                # one name size for the whole table
     top = 190 if not sq else 162; bot = H - (70 if not sq else 60)
@@ -228,6 +231,35 @@ def _row(im, th, r, y, rh, sq, full, x0, x1, cols=None):
     ph = min(rh - 10, 40); pf = M(int(ph * 0.66))
     d.rounded_rectangle([px - 34, y - ph / 2, px + 34, y + ph / 2], 10, fill=WHITE)
     d.text((px, y + 1), str(r["pts"]), font=pf, fill=th["ink"], anchor="mm")
+
+
+def fetch_live(comp, days):
+    """Harry 8 Dec: "use live scores of tonight's games to update this". The table as it stands this minute: the
+    official standings plus every game still being played, counted at its current score. A game is added only if
+    the standings have not counted it yet (its clubs still show the games played they had before the round)."""
+    D = fetch_table(comp); rows = {r["id"]: r for r in D["rows"]}
+    prev = sorted(__import__("glob").glob(f"{LIVE}{comp}-table-before-*.json"), key=os.path.getmtime)
+    p0 = {r["id"]: r["p"] for r in json.load(open(prev[-1]))["rows"]} if prev else {}
+    live = []
+    for day in days:
+        for e in get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{COMP[comp]}/scoreboard?dates={day}")["events"]:
+            st = e["status"]["type"]; c = e["competitions"][0]["competitors"]
+            if st["state"] == "pre": continue
+            h = next(x for x in c if x["homeAway"] == "home"); a = next(x for x in c if x["homeAway"] == "away")
+            ids = (h["team"]["id"], a["team"]["id"]); sc = (int(h["score"]), int(a["score"]))
+            live.append(dict(home=fullname(h["team"]["shortDisplayName"]), away=fullname(a["team"]["shortDisplayName"]), score=f"{sc[0]}-{sc[1]}",
+                             clock=st["shortDetail"], state=st["state"]))
+            for me, them, gf, ga in ((ids[0], ids[1], sc[0], sc[1]), (ids[1], ids[0], sc[1], sc[0])):
+                r = rows.get(me)
+                if r is None or (me in p0 and r["p"] > p0[me]): continue          # already in the official table
+                r["p"] += 1; r["gf"] += gf; r["ga"] += ga; r["gd"] = f"{r['gf'] - r['ga']:+d}".replace("+0", "0")
+                if gf > ga: r["w"] += 1; r["pts"] += 3
+                elif gf == ga: r["d"] += 1; r["pts"] += 1
+                else: r["l"] += 1
+    # UEFA order: points, goal difference, goals scored; then the official order breaks any tie that is left
+    out = sorted(rows.values(), key=lambda r: (-r["pts"], -(r["gf"] - r["ga"]), -r["gf"], r["pos"]))
+    for i, r in enumerate(out, 1): r["pos"] = i
+    D["rows"] = out; D["live"] = live; D["kind"] = "live-table"; return D
 
 
 # ------------------------------------------------------------------ fixtures
@@ -328,6 +360,10 @@ if __name__ == "__main__":
             comp, kind = nm.split("-")
             D = fetch_table(comp) if kind == "table" else fetch_fixtures(comp, days)
             json.dump(D, open(f"{LIVE}{nm}.json", "w"), indent=1, ensure_ascii=False); print("saved", nm, D["fetched"])
+    elif a and a[0] == "live":                                                    # python3 tables.py live ucl 20261208
+        D = fetch_live(a[1], a[2:]); json.dump(D, open(f"{LIVE}{a[1]}-table.json", "w"), indent=1, ensure_ascii=False)
+        for m in D["live"]: print(f"  {m['clock']:>4}  {m['home']} {m['score']} {m['away']}")
+        print("saved", a[1], "live table", D["fetched"])
     elif a and a[0] == "render":
         os.makedirs(OUT, exist_ok=True)
         for nm in a[1:] or JOBS:
