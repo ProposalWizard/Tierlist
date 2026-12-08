@@ -1,0 +1,185 @@
+<title>Knowitball Video Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plan for two people judging on a phone
+   IDEA a planning office wall: the video line drawn as one route, each station marked built / half / missing
+   PICTURE the route from idea to lesson, every station coloured by what exists today
+   COLOUR stone ground, black ink, brick for missing, green for built, amber for half
+   TYPE Schibsted Grotesk throughout
+   LAYOUT one column, numbered points, each with its drawing; calls at the end */
+:root{color-scheme:light dark;--bg:light-dark(#efece7,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#f1ede7);--dim:light-dark(#6b655d,#a39b90);--rule:light-dark(#d8d3cb,#36312c);--go:light-dark(#178a4a,#4cd389);--half:light-dark(#b97800,#f2b33d);--no:light-dark(#c8371e,#ff6a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 60px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.lead{font-size:18px;margin:0 0 22px;max-width:62ch}
+h2{font-size:24px;line-height:1.15;letter-spacing:-.01em;margin:40px 0 6px;font-weight:800}
+h2 .no{color:var(--dim);font-weight:700;margin-right:8px}
+p{margin:0 0 12px;max-width:66ch}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px;margin:14px 0}
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:10px 0;position:relative}
+.route li:not(:last-child)::after{content:"";position:absolute;left:13px;top:34px;bottom:-10px;width:2px;background:var(--rule)}
+.dot{width:28px;height:28px;border-radius:50%;border:5px solid var(--panel);box-shadow:0 0 0 2px currentColor;background:currentColor;margin-top:2px}
+.g{color:var(--go)}.h{color:var(--half)}.n{color:var(--no)}
+.route b{display:block;font-size:17px}
+.route span{color:var(--dim);font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--dim);margin-top:8px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:currentColor}
+.vid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--rule)}
+.vid:first-of-type{border-top:0}
+.vid b{font-size:16px}
+.vid .when{font-size:14px;font-weight:700;white-space:nowrap;align-self:start;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.vid span{grid-column:1/-1;color:var(--dim);font-size:15px}
+.tree{font-size:15px;line-height:1.7;border-left:2px solid var(--rule);padding-left:14px;margin:6px 0}
+.tree div{padding-left:calc(var(--d)*18px)}
+.tree .f::before{content:"▸ ";color:var(--dim)}
+.fig{position:relative;height:250px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:14px;color:var(--dim);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{font-size:14px;padding:3px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--panel)}
+.ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
+.ab div{border:1px solid var(--rule);border-radius:10px;padding:12px;background:var(--panel)}
+.ab b{display:block;margin-bottom:4px}
+.ab span{font-size:15px;color:var(--dim)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--rule)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:800;display:grid;place-items:center;font-size:15px}
+.steps span{display:block;color:var(--dim);font-size:15px}
+.call{border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin:10px 0;background:var(--panel)}
+.call b{display:block;font-size:17px;margin-bottom:4px}
+.call .rec{color:var(--go);font-weight:700}
+details{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
+summary{cursor:pointer;font-weight:700}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700}
+.note{font-size:14px;color:var(--dim)}
+</style>
+
+<div class="wrap">
+<h1>Knowitball video plan</h1>
+<p class="lead">Posting to YouTube, Instagram and Facebook is already built. What's missing is the other half: storing every video and working out <b>why</b> one did better than another.</p>
+
+<div class="panel">
+<ul class="route">
+<li><div class="dot g"></div><div><b>Ideas board</b><span>40 videos on the Production board. 6 posted, 34 at "check".</span></div></div></li>
+<li><div class="dot g"></div><div><b>Scripts</b><span>3 ready to record: Endrick, Haaland, Yamal. All three are in the teleprompter.</span></div></div></li>
+<li><div class="dot h"></div><div><b>Make</b><span>The Tifo look and the 3D builds work. Your voice goes in from your recording (RUL-KIB-013).</span></div></div></li>
+<li><div class="dot n"></div><div><b>Store</b><span>No archive yet. Files sit in the build folders. Frame.io only sees the Zocialgen account (call 1).</span></div></div></li>
+<li><div class="dot h"></div><div><b>Post everywhere</b><span>YouTube, Instagram and Facebook post on their own, checked every 5 min. TikTok isn't built.</span></div></div></li>
+<li><div class="dot n"></div><div><b>Read the numbers</b><span>The site reads views, likes and comments only. No click rate, no watch time, no retention curve.</span></div></div></li>
+<li><div class="dot n"></div><div><b>A/B test</b><span>We make A and B versions but don't test them against each other.</span></div></div></li>
+<li><div class="dot h"></div><div><b>Lessons</b><span>A "What worked" list exists, but it's filled by hand with no numbers behind it.</span></div></div></li>
+</ul>
+<div class="key"><span class="g"><i></i>built</span><span class="h"><i></i>half built</span><span class="n"><i></i>missing</span></div>
+</div>
+<p class="note">How I know: I read the code on branch Harry today. I didn't check which accounts are signed in on the site.</p>
+
+<h2><span class="no">1</span>The videos, in order</h2>
+<p>Endrick goes first because the January window makes it go stale. The other two are evergreen. Each long video also gives one short.</p>
+<div class="panel">
+<div class="vid"><b>Why Can't Endrick Get a Game at Real Madrid?</b><span class="when n">this week</span><span>Script done, 3:00. The facts go stale fast: re-check his minutes on the day.</span></div>
+<div class="vid"><b>Why Does Haaland Barely Touch the Ball?</b><span class="when h">w/c 15 Dec</span><span>Script done, 3:07. Check the league goal count on the day.</span></div>
+<div class="vid"><b>Everyone Knows What Yamal Will Do. Nobody Can Stop It.</b><span class="when h">w/c 22 Dec</span><span>Script done, 3:10. Re-count his goals after Málaga (12 Dec).</span></div>
+<div class="vid"><b>UCL Golden Boot: last to stay (short)</b><span class="when g">ready</span><span>v2 is made. Your call: keep 39 s or re-render at 35 s.</span></div>
+<div class="vid"><b>Glazers: new thumbnail and title</b><span class="when g">ready</span><span>L, M, N thumbnails and 7 titles are made. Waiting on your pick.</span></div>
+</div>
+<p>Then the evergreen backlog, two a week, in the Cunha shape:</p>
+<div class="chips"><span>Núñez's easy misses</span><span>Rodri never sprints</span><span>Salah always cuts in</span><span>Arsenal's corners</span><span>The penalty stutter</span><span>Mbappé shoots across</span><span>Kane drops deep</span><span>Low socks</span><span>Doku: dribbles, no goals</span><span>Keepers off their line</span></div>
+
+<h2><span class="no">2</span>One archive, by month, then week</h2>
+<p>Every video gets one folder holding the script, your voice take, each render, the thumbnails and the numbers after posting. One place to find anything.</p>
+<div class="panel">
+<div class="tree">
+<div style="--d:0" class="f"><b>Knowitball</b></div>
+<div style="--d:1" class="f">2026-12 December</div>
+<div style="--d:2" class="f">Week 2 · 8–14 Dec</div>
+<div style="--d:3" class="f">v37 Endrick</div>
+<div style="--d:4">script · voice take · renders A and B · thumbnails · short</div>
+<div style="--d:3" class="f">v36 UCL Golden Boot</div>
+<div style="--d:2" class="f">Week 3 · 15–21 Dec</div>
+<div style="--d:1" class="f">2026-11 November (back-filled: Cunha, Raphinha and the rest)</div>
+</div>
+</div>
+<p>Frame.io works from here, but the only account it can see is <b>Sean's Team</b>, the Zocialgen work account (Personal, Supply Life, Untamed). Putting Knowitball there mixes your own project into the company account and uses its storage. That's call 1.</p>
+
+<h2><span class="no">3</span>Post everywhere on its own</h2>
+<p>Drop a video into Marketing → Post, pick the apps and a time, and the site posts it. That part works for three apps today.</p>
+<div class="ab">
+<div><b class="g">YouTube · Instagram · Facebook</b><span>Built. Every 5 min it moves each post on one step. The YouTube link goes to Discord.</span></div>
+<div><b class="n">TikTok</b><span>To build. TikTok needs to approve the app before posts can go up public; until then they go up private (from memory, I'll check).</span></div>
+<div><b class="h">Per-app words</b><span>Each app gets its own title, caption and tags, taken from the video's script file.</span></div>
+</div>
+
+<h2><span class="no">4</span>Read why a video worked</h2>
+<p>Two parts. First, the real numbers: YouTube already gave the site permission to read them, but nothing reads them yet. Second, every video gets tagged (hook, format, look, voice, length), so we can compare like with like.</p>
+<div class="panel">
+<div class="fig" id="ret"></div>
+<p class="cap">A drawing, not real data. Each drop in the retention curve gets labelled with the script line playing at that second, so we see which line lost people. We can do this because every script is saved line by line with its timings.</p>
+</div>
+<p><b>Numbers per video</b></p>
+<div class="chips"><span>Impressions</span><span>Click rate</span><span>Average watch time</span><span>Retention curve</span><span>Where viewers came from</span><span>Subscribers gained</span><span>Shorts: watched vs swiped</span><span>Reels: plays and watch time</span></div>
+<p><b>Tags per video</b></p>
+<div class="chips"><span>Hook: question / big number / cold-open action</span><span>Format: explainer, last to stay, every X, twin</span><span>Look: Tifo, photo</span><span>Voice: you, AI</span><span>Length</span><span>Thumbnail style</span></div>
+<p>The first two points on the chart: <b>Cunha</b> (6.2% click rate, 1:29 average watch time) and <b>Raphinha</b>, whose retention you say looks better early on. I haven't measured that one yet. If Raphinha holds viewers better, the Tifo look wasn't the problem: the hook or the topic was.</p>
+
+<h2><span class="no">5</span>A/B testing</h2>
+<div class="ab">
+<div><b>Thumbnails and titles on YouTube</b><span>YouTube Studio's Test & Compare takes up to 3 thumbnails and picks the winner by watch time. We make 3 for every long video. It's done by hand in Studio, because there's no way in for the site.</span></div>
+<div><b>Our own swap</b><span>If the click rate after 48 hours is below the channel's usual, the site swaps in thumbnail B and logs it. A swap is a weaker test than Studio's, but it's automatic.</span></div>
+<div><b>Hook tests with paid ads</b><span>Before a video goes out, run each hook as a £5–10 Meta ad for a day and post the hook that holds people longest. This is the same method as your Zocialgen work.</span></div>
+<div><b>Shorts A and B</b><span>Post A and B on the same app, in the same time slot, on different days. Comparing across apps isn't fair.</span></div>
+</div>
+
+<h2><span class="no">6</span>Build order</h2>
+<ol class="steps">
+<li><b>Read the real YouTube numbers</b><span>Click rate, watch time and the retention curve on the Results page. Everything after this depends on it.</span></li>
+<li><b>The archive</b><span>Month and week folders, back-filled with every video so far.</span></li>
+<li><b>Tags and the line-by-line retention map</b><span>The "why did it work" view.</span></li>
+<li><b>A/B: thumbnail swap and hook tests</b><span>Uses the numbers from step 1.</span></li>
+<li><b>TikTok posting</b><span>Last, because TikTok's approval takes time we don't control.</span></li>
+</ol>
+<p>Videos don't wait for any of this. Record Endrick and it gets built and posted this week.</p>
+
+<h2>Your calls</h2>
+<div class="call"><b>1. Where does the archive live?</b>The Zocialgen Frame.io (needs Sean's OK), your own Frame.io account (one new sign-in for me), or Google Drive. <span class="rec">My pick: Google Drive for the archive, plus your own Frame.io if you want comments on the video timeline.</span> Drive has more free space and is already connected here.</div>
+<div class="call"><b>2. Build order: yes or no?</b>Numbers first, then the archive, tags, A/B and TikTok.</div>
+<div class="call"><b>3. Paid hook tests, £5–10 each: yes or no?</b>This one costs money, so it's your choice.</div>
+<div class="call"><b>4. Check one thing on the site</b>Marketing → Post: is the YouTube channel signed in? If it isn't, step 1 needs you to sign in once.</div>
+
+<details><summary>The numbers and where they come from</summary>
+<div class="tbl"><table>
+<tr><th>What</th><th>Source</th><th>Checked?</th></tr>
+<tr><td>3 apps post on their own, every 5 min</td><td>lib/publish/engine.ts</td><td>Read the code today</td></tr>
+<tr><td>Only views, likes and comments are read</td><td>lib/publish/youtube.ts, meta.ts</td><td>Read the code today</td></tr>
+<tr><td>YouTube analytics permission already asked for</td><td>youtube.ts sign-in scopes</td><td>Read the code today</td></tr>
+<tr><td>40 board cards: 6 posted, 34 check</td><td>marketing/board.json</td><td>Counted today</td></tr>
+<tr><td>Frame.io sees only Sean's Team</td><td>Frame.io, listed today</td><td>Seen today</td></tr>
+<tr><td>Click rate comes from YouTube's daily bulk reports, not the live API</td><td>My memory of YouTube's API</td><td>Not checked yet</td></tr>
+<tr><td>TikTok posts go up private until the app is approved</td><td>My memory of TikTok's rules</td><td>Not checked yet</td></tr>
+<tr><td>Cunha 6.2% click rate, 1:29 average watch time</td><td>You, from Studio</td><td>Your numbers</td></tr>
+</table></div>
+</details>
+</div>
+
+<script>
+{
+const box=document.getElementById('ret');
+const pts=[[0,100],[5,88],[12,80],[30,74],[40,63],[60,60],[90,57],[120,55],[128,47],[150,45],[180,43]];
+const marks=[[40,63,"0:40  a long stat line"],[128,47,"2:08  the comparison drags"]];
+const draw=()=>{const W=box.clientWidth,H=box.clientHeight,l=48,r=16,t=14,b=30;
+const x=s=>l+(W-l-r)*s/180,y=v=>t+(H-t-b)*(1-v/100);
+const d=pts.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join('');
+let g='';[0,50,100].forEach(v=>{g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l-6}" y="${y(v)+5}" text-anchor="end" font-size="13" fill="var(--dim)">${v}%</text>`});
+['0:00','1:30','3:00'].forEach((s,i)=>{g+=`<text x="${x(i*90)}" y="${H-8}" text-anchor="${i==0?'start':i==2?'end':'middle'}" font-size="13" fill="var(--dim)">${s}</text>`});
+let m='';marks.forEach(([s,v,txt])=>{const X=x(s),Y=y(v);const right=X<W*0.55;m+=`<circle cx="${X}" cy="${Y}" r="5" fill="var(--no)"/><text x="${right?X+10:X-10}" y="${Y+22}" text-anchor="${right?'start':'end'}" font-size="13" font-weight="700" fill="var(--no)" style="paint-order:stroke;stroke:var(--panel);stroke-width:4px">${txt}</text>`});
+box.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>${m}</svg>`};
+const ro=new ResizeObserver(draw);ro.observe(box);
+}
+</script>
