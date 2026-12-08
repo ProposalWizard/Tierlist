@@ -5,11 +5,13 @@ import sys; sys.path.insert(0, "/home/user/Tierlist/docs/marketing/videos/v32-ra
 import importlib; v9 = importlib.import_module("thumb_v9")  # reruns v9 on import (cheap), gives ground/words/grey
 T = v9.T; W, H = v9.W, v9.H; PH, O = v9.PH, v9.O
 from PIL import Image, ImageDraw
-EYES = ((385, 185), (480, 180))  # in mb_rm.png pixels, read off a grid (scratchpad mbgrid.jpg)
+OL = 6  # outline width (Harry 8 Dec: "make the outlines smaller"; was 10)
+EYES = ((407, 186), (497, 180))  # in mb_full.png pixels, read off a grid (scratchpad mbgrid.jpg)
 def mbappe(h):
     # grey FIRST, then the white outline (Harry 8 Dec: "fix the outlines on mbappe" - greying after dimmed it)
-    raw = Image.open(PH + "mb_rm.png").convert("RGBA"); s = h / raw.height
-    raw = raw.resize((int(raw.width * s), h), Image.LANCZOS); G = T.B.outline2(v9.grey(raw), 10); d = ImageDraw.Draw(G); o = 10
+    raw = Image.open(PH + "mb_full.png")  # uncropped: whole hair (Harry 8 Dec)
+    raw = raw.convert("RGBA"); s = h / raw.height
+    raw = raw.resize((int(raw.width * s), h), Image.LANCZOS); G = T.B.outline2(v9.grey(raw), OL); d = ImageDraw.Draw(G); o = OL
     r = int(38 * s)
     for ex, ey in EYES:
         x, y = int(ex * s) + o, int(ey * s) + o
@@ -18,9 +20,9 @@ def mbappe(h):
     return G
 def card(title, box):
     im = v9.ground(); M = mbappe(500); T.shadowed(im, M, W - M.width + 40, H - M.height + 40)
-    R, sr = T.cut(PH + "bay_three_full.png", 860); rx, ry = W - R.width - 300, -5; T.shadowed(im, R, rx, ry)  # uncropped photo: whole head
+    R, sr = T.cut(PH + "bay_three_full.png", 860, OL); rx, ry = W - R.width - 300, -5; T.shadowed(im, R, rx, ry)  # uncropped photo: whole head
     # Harry 8 Dec: "circle Raphinha's heart" -> red ring on the crest (left chest), the Cunha circled-foot trick
-    T.ring(im, rx + 10 + int(333 * sr), ry + 10 + int(400 * sr), rx=88, ry=74)
+    T.ring(im, rx + OL + int(333 * sr), ry + OL + int(400 * sr), rx=88, ry=74)
     v9.words(im, title, box, x=50, y=110, maxw=470, size=120); return im
 out = []
 for n, t, b in (("H1", ["THE RAPHINHA", "HABIT"], "EXPLAINED"), ("H2", ["THE BIELSA", "HABIT"], "EXPLAINED"), ("H3", ["THE 200%", "RULE"], "EXPLAINED")):
