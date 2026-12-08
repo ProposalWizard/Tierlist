@@ -268,7 +268,7 @@ def frame(T, check=None):
     else:
         im = scene_pic(i, T)
     hide = SCENES[i].get("nobar") and not trans
-    top_bar(im, T, hidden=SCENES[i].get("nobar", False) and (trans is None or p > 0.5) if trans else bool(hide))
+    top_bar(im, T, hidden=bool(SCENES[trans[0] if p < 0.5 else trans[1]].get("nobar")) if trans else bool(hide))   # v5: no one-frame bar flash between two bar-free scenes
     caption(im, T, hidden=card_at(T) is not None or SCENES[i].get("nocap", False))
     chapter_card(im, T)
     if check is not None and not trans: check.append((T, SCENES[i]["name"], problems(), dict(BOX)))

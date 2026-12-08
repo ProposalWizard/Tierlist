@@ -111,15 +111,22 @@ def s_open(u, c):
     if u > c.w("august") - 0.1: KT.photo_tag(im, "AUGUST", x=SAFE[0], y=136)
     return im
 def s_yes(u, c):
-    im = soft_bg(0.45); k = eout(min(1, (u + 0.1) / 0.5))
+    """v5 (Harry: "bad transition at 5 seconds"): no cut. The face-off carries on: Flick slides away right, "A No.9?"
+    lifts off the top, and Raphinha glides from his face-off spot into his own frame. Same background, same clock."""
+    T = KT.NOW[0]; im = sh_bg(T, 0.5); k = sstep(0.0, 0.6, u)
     tl = c.w("later") - 0.1
+    if k < 1:
+        put_cut(im, "flick", 700, 1390 - 6 * T + 900 * k, 330, T, s=1.0 + 0.012 * T, alpha=1 - k, head=False)
+        big_text(im, "A No.9?", 980, 200 - 340 * k, 150, fg=KT.CREAM, name="no9", alpha=1 - k)
+    cx = (560 + 5 * T) * (1 - k) + (760 + 8 * u) * k; h = 860 + 80 * k; top = 170 * (1 - k) + (150 - 4 * u) * k
+    sc = (1.0 + 0.012 * T) * (1 - k) + (1.0 + 0.02 * u) * k
     if u < tl:
-        put_cut(im, "raph", 940, 760, 175 - 25 * k, u, drift=(8, -4), s=1.0 + 0.02 * u)
+        put_cut(im, "raph", h, cx, top, T, s=sc)
         if u > c.w("yes") - 0.05: stamp(im, "YES", u - c.w("yes") + 0.05, 1380, 420, size=130, bg=GREEN, rot=-6, name="yes")
     else:
         v = u - tl; g = min(1, v / 0.35)
-        im2 = soft_bg(0.45); put_cut(im2, "raph", 940, 760, 150, u, drift=(8, -4), s=1.02 + 0.04 * v)
-        im = KT.tint(im2, 1 - 0.85 * g, 1 - 0.25 * g)
+        put_cut(im, "raph", h, cx, top, T, s=sc * (1 + 0.04 * v))
+        im = KT.tint(im, 1 - 0.85 * g, 1 - 0.25 * g)
         if u > c.w("doubts") - 0.1: stamp(im, "DOUBTS", u - c.w("doubts") + 0.1, 1390, 430, size=110, bg=(70, 76, 88), rot=5, name="doubts")
         if u > c.w("admitted") - 0.1: tifo(im, "HE ADMITTED IT LATER", 1390, 640, size=40, bg=WHITE, edge=RED, s=pop(u - c.w("admitted") + 0.1), name="admit")
     return im
@@ -1131,7 +1138,7 @@ def build_list():
         out.append(dict(start=round(max(0.0, t), 3), fn=fn, tr=tr, key=key, name=name or fn.__name__[2:] + "·" + key, **kw))
     S, E = B.S, B.E
     add("L01", s_open, at=0.0, nobar=True)
-    add("L02", s_yes, "cut", nobar=True); add("L03", s_top, "whip"); add("L04", s_flash, "glitch", nobar=True); add("L05", s_changed, "zoomblur")
+    add("L02", s_yes, None, nobar=True); add("L03", s_top, "whip"); add("L04", s_flash, "glitch", nobar=True); add("L05", s_changed, "zoomblur")
     add("L05", s_title, "leak", at=B.TITLE_AT, name="title", nobar=True, nocap=True)
     add("L06", s_leeds, "page", at=E("L05") + B.TITLE_LEN + 0.45)
     add("L07", s_brentford_date, "glitch"); add("L07", s_penalty, "cut", at="raphinha"); add("L07", s_leedswin, "cut", at="leeds", nth=1)
