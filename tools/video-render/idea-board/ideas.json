@@ -171,7 +171,8 @@
    "video": "clips/cl-history.mp4",
    "poster": "img/cl-poster.jpg",
    "len": "70 s",
-   "note": "Tray-only version, with sound."
+   "note": "Tray-only version, with sound.",
+   "thumb": "img/cl-thumb.jpg"
   }
  ]
 }

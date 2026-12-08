@@ -5,7 +5,7 @@ D=json.load(open('ideas.json'));I=D['ideas'];done=D['done']
 conf=[i for i in I if i['status']=='confirmed'];idea=[i for i in I if i['status']=='idea']
 e=html.escape
 def card(i,tag):return f'<li class="card"><span class="n">{i["n"]}</span><div><b>{e(i["title"])}</b><p>{e(i["line"])}</p></div></li>'
-dn=''.join(f'''<article class="vid"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><video controls playsinline preload="none" poster="{d["poster"]}"><source src="{d["video"]}" type="video/mp4"></video></article>''' for d in done)
+dn=''.join(f'''<article class="vid"><div class="vt"><b>{e(d["title"])}</b><span>{e(d["len"])}</span></div><video controls playsinline preload="none" poster="{d["thumb"]}"><source src="{d["video"]}" type="video/mp4"></video><a class="th" href="{d["thumb"]}" target="_blank"><img src="{d["thumb"]}" alt="Thumbnail"><span>Thumbnail</span></a></article>''' for d in done)
 dn=f'<div class="grid">{dn}</div>' if dn else '<p class="empty">Nothing finished yet.</p>'
 cf=''.join(card(i,'c') for i in conf);cf=f'<ol class="list">{cf}</ol>' if cf else '<p class="empty">No confirmed ideas yet. Tell Claude which ones to make.</p>'
 ii=f'<ol class="list">{"".join(card(i,"i") for i in idea)}</ol>' if idea else '<p class="empty">No ideas left.</p>'
@@ -26,6 +26,7 @@ h1{{font-size:28px;margin:0;letter-spacing:-.5px}}h2{{font-size:13px;letter-spac
 .strip b{{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}}.strip span{{font-size:11px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}}
 .vid{{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0;display:flex;flex-direction:column}}video{{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}}
+.th{{display:flex;align-items:center;gap:6px;padding:5px 8px;border-top:1px solid var(--line);color:var(--mut);font-size:10px;text-decoration:none}}.th img{{width:22px;height:39px;object-fit:cover;border-radius:4px}}
 .vt{{padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-height:46px}}.vt b{{font-size:11px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}.vt span{{font-size:10px;color:var(--mut)}}
 .list{{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px}}
 .card{{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}}
