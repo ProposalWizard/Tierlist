@@ -1508,7 +1508,7 @@
     "title": "How Raphinha became Europe's top scorer",
     "stage": "check",
     "owner": "Claude",
-    "updated": "2026-12-07T08:45:00Z",
+    "updated": "2026-12-08T12:00:00Z",
     "postOn": "2026-12-08",
     "line": "Explainer (locked style): 10 to 34 goals, Flick moved him inside, the press, Bayern hat-trick, Mbapp\u00e9 reveal (21 v 14). Posts before Barca v City, 20:00 UK.",
     "script": "docs/marketing/videos/v32-raphinha-explainer/research.md",
@@ -1516,7 +1516,7 @@
     "video": "",
     "seconds": 43.0,
     "links": [],
-    "log": "2026-12-07 built in the explainer style: Axell voice, 43 s A and B, detective music, plain dark cover. Check on Tue morning: La Liga count (21 v 19), team news.",
+    "log": "2026-12-08 long video: click rate 2.9%, new thumbnail LOCKED by Harry = H3 'THE 200% RULE / EXPLAINED' (Raphinha, grey Mbapp\u00e9 with crossed eyes, Ballon d'Or with ?; thumb_v10.py, .recordings/v32long/thumb_v10_H3.jpg). Title to go with it: Why Is Raphinha Suddenly So Good?. 2026-12-07 built in the explainer style: Axell voice, 43 s A and B, detective music, plain dark cover. Check on Tue morning: La Liga count (21 v 19), team news.",
     "notes": "A = question hook, B = 'explained in 43 seconds' clock hook. Finals and cover in .recordings/v32 + scratchpad (press photo, not in git)."
   },
   {
