@@ -413,12 +413,14 @@ def tifo_label(text, size, bg=WHITE, fg=DARK, rot=0.0):
     return im, bh
 
 
-def head_stack(clip, out, words, times, end=None, size=None, drop=0.32, seed=3, sink=0.12, anchor="auto"):
+def head_stack(clip, out, words, times, end=None, size=None, drop=0.32, seed=3, sink=0.12, anchor="auto", top=None):
     """Words drop one by one and pile up on his head (Tifo labels). times[i] = when word i lands.
     end = when the pile clears (falls away); None = it stays to the end of the clip.
     size = label text size in px (None = fit the words into the room above his head).
     anchor = "head", "shoulder" (the pile sits on his shoulder beside his head) or "auto"
-    (head when there is room above it, else the shoulder on the emptier side)."""
+    (head when there is room above it, else the shoulder on the emptier side).
+    top = a y (px) the falling words never cross: above it they are invisible and fade in over 40 px below it
+    (e.g. top=150 keeps them off a progress bar at the top of the frame). None = they fall in from above the frame."""
     assert len(words) == len(times)
     info = probe(clip); W, H, fps = info["w"], info["h"], info["fps"]
     track = head_track(clip)
@@ -438,7 +440,7 @@ def head_stack(clip, out, words, times, end=None, size=None, drop=0.32, seed=3, 
     if anchor == "auto":
         anchor = "head" if room >= need else "shoulder"
     if anchor == "shoulder" and size_given is None and size < 62:   # more room on the shoulder: bigger words
-        return head_stack(clip, out, words, times, end, 62, drop, seed, sink, "shoulder")
+        return head_stack(clip, out, words, times, end, 62, drop, seed, sink, "shoulder", top)
     mx = float(np.median([t[0] for t in track])); side = 1 if (W - mx) >= mx else -1
     q = 4; prof = None                                   # silhouette top, per column (quarter size)
     with Writer(out, W, H, fps, audio=clip) as wr:
@@ -481,7 +483,9 @@ def head_stack(clip, out, words, times, end=None, size=None, drop=0.32, seed=3, 
                 if clear:
                     x += (1 if j % 2 else -1) * clear * W * 0.35; y_bot += clear * clear * H * 0.9
                 y = y_bot - (L["h"] + L["bh"]) / 2       # the label image is padded around its box
-                lr, la = paste_layer(H, W, L["rgb"], L["a"] * (1 - clear), x, y)
+                fa = 1.0 if top is None else clamp01((y + (L["h"] - L["bh"]) / 2 - top) / 40.0)
+                if fa <= 0: continue
+                lr, la = paste_layer(H, W, L["rgb"], L["a"] * (1 - clear) * fa, x, y)
                 o = over(o, lr, la)
             wr.write(o)
     return out

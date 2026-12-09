@@ -1,0 +1,100 @@
+"""v4: timings3.py with tight gaps (Harry, 9 Dec: "consistently spaces between when i'm talking and i'm not sure there needs to be").
+Between lines: LINE_GAP s (+ a short HOLD on the 3 visual beats), filled with the real audio just before his next word when it
+holds no speech (his breath), else room tone. Inside a line: his own pauses, any longer than IN_CAP cut down from the middle.
+Same takes as v3 (edl_v3.json). Nothing is sped up. -> .recordings/v43/long/v4/{voice.wav, timings.json}
+
+  python3 timings4.py            # build voice.wav (cleaned) + timings.json, same shape as v2's timings.json
+Each clip edge snaps to the quietest 10 ms near it. Clips that sit next to each other in the take keep the real
+audio between them (his own pause and breath), capped at MAXGAP. Joins from different takes get a breath of JOIN s.
+Nothing is sped up. Word times: faster-whisper on the finished voice, then each line's written words are matched to it."""
+import json, os, subprocess, sys
+import numpy as np, soundfile as sf
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from timings import map_words, LEAD, LAST_POST, END_SCREEN, CHAPTER     # v2's matcher + constants (read-only)
+
+REC = "/home/user/Tierlist/.recordings/v43/long/v4"; SR = 48000
+EDL = json.load(open(os.path.join(HERE, "edl_v3.json")))
+HOLD = {"L08": 0.35, "L11": 0.45, "L19": 1.3, "L20": 0.3, "L30": 0.3}  # v2's held beats, shortened (lockbox, magnet hum, 3-2-1, stop)
+LINE_GAP, IN_CAP, JOIN_IN = 0.16, 0.45, 0.22
+MAXGAP, JOIN, SENT = 0.85, 0.42, 0.18
+CLEAN = "highpass=f=70,afftdn=nr=10:nf=-50:tn=1,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,equalizer=f=3500:t=q:w=1.5:g=1.5"
+
+def load_src():
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", EDL["source"], "-vn", "-ac", "1", "-ar", str(SR), "-af", CLEAN, "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(out, np.float32).copy()
+
+def env_db(x):
+    hop = SR // 100; n = len(x) // hop; f = x[:n * hop].reshape(n, hop); return 20 * np.log10(np.sqrt((f ** 2).mean(1)) + 1e-9)
+
+def edge(e, t, thr, side):
+    """side 'in': the last quiet run (>= 60 ms) just before t (max 0.35 s back) -> 30 ms before the speech starts.
+    side 'out': the first quiet run (>= 80 ms) after t (max 0.6 s on) -> 60 ms after the speech stops."""
+    i = int(round(t * 100)); q = e < thr
+    if side == "in":
+        for j in range(i + 5, i - 36, -1):
+            if j - 6 >= 0 and q[j - 6:j].all(): return max(0, j - 3) / 100
+        return t
+    for j in range(i - 5, i + 61):
+        if j + 8 < len(q) and q[j:j + 8].all(): return (j + 6) / 100
+    return t
+
+def main():
+    global room
+    os.makedirs(REC, exist_ok=True); x = load_src(); e = env_db(x)
+    q = np.where(e < np.percentile(e, 8) + 2)[0]                       # the quietest 10 ms frames of the take = his room
+    tone = np.concatenate([x[i * SR // 100:(i + 1) * SR // 100] for i in q[:400]])
+    def room(k): return np.resize(tone, k).astype(np.float32)
+    thr = np.percentile(e, 10) + 15
+    # 1. snap every edge, merge source-adjacent clips into spans
+    pieces = []                                       # (line index, src_in, src_out)
+    for i, r in enumerate(EDL["lines"]):
+        for c in r["clips"]:
+            a, b = c[0], c[1]; exact = len(c) > 2 and c[2] == "exact"
+            pieces.append([i, a if exact else edge(e, a, thr, "in"), edge(e, b, thr, "out")])
+    # 2. lay them out
+    out, T, rows = [], LEAD, [dict(key=r["key"], chapter=r["chapter"], cam=bool(r.get("cam")), fx=r.get("fx"), hold=HOLD.get(r["key"], 0.0),
+                                   text=r["text"], clips=[]) for r in EDL["lines"]]
+    prev = None
+    def quiet(a0, a1): return a1 > a0 and e[max(0, int(a0 * 100)):int(a1 * 100) + 1].max() < -38
+    for n, (i, a, b) in enumerate(pieces):
+        if prev is not None:
+            pi, pa, pb = prev; real = a - pb; same_src = 0 <= real <= 2.5
+            if i == pi and same_src:                                            # his own pause inside a line
+                if real <= IN_CAP: out.append(x[int(pb * SR):int(a * SR)]); gap = real
+                else:
+                    h = int(0.15 * SR); t_ = int((IN_CAP - 0.15) * SR)
+                    out.append(np.concatenate([x[int(pb * SR):int(pb * SR) + h], x[int(a * SR) - t_:int(a * SR)]])); gap = IN_CAP
+            else:
+                gap = (JOIN_IN if i == pi else LINE_GAP) + (rows[pi]["hold"] if i != pi else 0)
+                if same_src and real < gap: gap = real
+                k = int(gap * SR); pre = min(gap, 0.3)
+                fill = room(k)
+                if quiet(a - pre, a):                                           # keep his breath right before the word
+                    br = x[int(a * SR) - min(k, int(pre * SR)):int(a * SR)]; fill[len(fill) - len(br):] = br
+                out.append(fill)
+            T += gap
+        seg = x[int(a * SR):int(b * SR)].copy(); f = int(0.012 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
+        rows[i]["clips"].append(dict(src_in=round(a, 3), src_out=round(b, 3), at=round(T, 3)))
+        out.append(seg); T += b - a; prev = (i, a, b)
+    v = np.concatenate([np.zeros(int(LEAD * SR), np.float32)] + out); voice_end = len(v) / SR
+    total = voice_end + LAST_POST + END_SCREEN; v = np.pad(v, (0, int(total * SR) + SR - len(v)))
+    sf.write(REC + "/voice.wav", v, SR, subtype="PCM_16")
+    # 3. word times from the finished voice
+    from faster_whisper import WhisperModel
+    m = WhisperModel("small.en", device="cpu", compute_type="int8"); x16 = v[::3]
+    segs, _ = m.transcribe(x16, word_timestamps=True, language="en", condition_on_previous_text=False)
+    W_ = [[w.word.strip(), w.start, w.end] for s in segs for w in s.words]
+    for r in rows:
+        r["start"] = r["clips"][0]["at"]; c = r["clips"][-1]; r["end"] = round(c["at"] + c["src_out"] - c["src_in"], 3)
+        sp = [w for w in W_ if r["start"] - 0.15 <= (w[1] + w[2]) / 2 <= r["end"] + 0.1]
+        r["words"] = [[w, round(max(r["start"], a), 3), round(min(r["end"], b), 3)] for w, a, b in map_words(r["text"], sp or [["", r["start"], r["end"]]])]
+        r["heard"] = " ".join(w[0] for w in sp)
+    js = dict(folder=REC, voice_end=round(voice_end, 3), end_screen=round(voice_end + LAST_POST, 3), total=round(total, 3), lines=rows)
+    json.dump(js, open(REC + "/timings.json", "w"), indent=1)
+    nw = sum(len(r["words"]) for r in rows)
+    print(f"{len(rows)} lines, {nw} words, voice ends {voice_end:.1f} s, video {int(total // 60)}:{total % 60:04.1f}; "
+          f"cam {sum(r['end'] - r['start'] for r in rows if r['cam']):.1f} s")
+    for r in rows: print(r["key"], r["start"], r["end"], "CAM" if r["cam"] else "", "|", r["heard"])
+
+if __name__ == "__main__": main()
