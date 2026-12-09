@@ -13,6 +13,7 @@ REC = "/home/user/Tierlist/.recordings/v43/long/v4"; LIB3 = "/home/user/Tierlist
 SR = 48000; MUSIC = "/home/user/Tierlist/.recordings/v43/long/music_bed.mp3"; TARGET = -14.0
 UNDER_TALK, UNDER_GAP = 17.0, 9.5            # music sits this many dB under the voice: while talking / in the pauses
 OUT = "/home/user/Tierlist/.recordings/v43/long/001 - The Haaland Paradox - Long - v4 - 16x9.mp4"
+OUT = os.environ.get("MIX_OUT", OUT)                                       # v4.1: patch to a new file
 
 def load(path):
     out = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout

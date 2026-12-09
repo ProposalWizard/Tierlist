@@ -80,8 +80,15 @@ def s_split4(c):
         im.paste(R, (int(960 + (1 - kR) * 960), 0)); [BOX.__setitem__(k + "R", (v[0] + 960, v[1], v[2] + 960, v[3])) for k, v in br.items()]
     ImageDraw.Draw(im).rectangle([954, 0, 966, H], fill=WHITE)
     tifo(im, "Real Madrid 3-0 Man City · 11 Mar", 480, 200, size=30, bg=COLD, fg=WHITE, k=pop(c.u - 0.1), name="madtag")
-    snapshot(im, "madrid.jpg", "Haaland at the Bernabeu, 11 Mar 2026", c.u - 0.3, c.w("ten") - 0.4, tag="Real Madrid 3-0 Man City · 11 Mar 2026",
-             pos=(480, 560), rot=-3, pw=600, name="snapmad")                # the real still (credit from stills/credits.json)
+    dm = c.w("ten") - 0.1 - 0.3                                       # the card holds on the LEFT half, then fades out as the stats come in
+    if 0 < c.u - 0.3 < dm:                                             # (v4.1: it used to slide right and stay stuck at the frame edge)
+        Lc = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        snapshot(Lc, "madrid.jpg", "Haaland at the Bernabeu, 11 Mar 2026", c.u - 0.3, 1e6, tag="Real Madrid 3-0 Man City · 11 Mar 2026",
+                 pos=(470, 560), rot=-3, pw=560, name="snapmad")
+        a_ = 1 - sstep(dm - 0.3, dm, c.u - 0.3)
+        Lc = Lc.crop((0, 0, 950, H)); 
+        if a_ < 1: Lc.putalpha(Lc.getchannel("A").point(lambda v: int(v * a_)))
+        im.alpha_composite(Lc, (0, 0))
     if c.u > c.w("ten") - 0.1: counter(im, "TOUCHES", 10, 700, 420, size=120, name="t10")
     if c.u > c.w("no") - 0.1: counter(im, "SHOTS", 0, 700, 660, size=120, col=(255, 130, 130), name="s0")
     if kR >= 1:
