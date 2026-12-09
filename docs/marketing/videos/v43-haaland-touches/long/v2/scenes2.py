@@ -198,7 +198,8 @@ def s_hero(c):
     """L01: the Tifo Haaland in a warm stadium; the title words stamp in."""
     im = A.backdrop("stadium_warm"); fig(im, "haaland", "idle", c.T, 600, 1010, 100, name="haaland")
     im = zoomed(im, 1.0 + 0.05 * c.u / c.dur, 600, 600)
-    name_tag(im, "ERLING HAALAND", 900, 250, c.u - c.w("Haaland") + 0.1, size=44, bg=SKYB, name="name")
+    name_tag(im, "ERLING HAALAND", 900, 250, 1.0,  # v4.3: on from frame 0 (thumbnail frame)
+             size=44, bg=SKYB, name="name")
     for i, (t, word) in enumerate((("BARELY", "barely"), ("TOUCHES", "touches"), ("THE BALL", "ball"))):
         stamp(im, t, c.u - c.w(word) + 0.05, 1370, 410 + i * 165, size=96, bg=(WHITE, YEL, WHITE)[i], fg=INK, rot=(-4, 2, -2)[i], name="t" + str(i))
     return im
@@ -637,7 +638,8 @@ def s_catch(c):
     if warm < 0.5:
         if c.u > c.w("Madrid") - 0.1: counter(im, "TOUCHES", 10, 1400, 380, size=150, name="t10")
         if c.u > c.w("missing") - 0.1: stamp(im, "WENT MISSING", c.u - c.w("missing"), 1400, 620, size=56, bg=RED, rot=-3, name="miss")
-        if c.u < c.w("terrible") + 0.6 and c.u > c.w("terrible") - 0.15: stamp(im, "LOOKS TERRIBLE", c.u - c.w("terrible"), 1400, 300, size=52, bg=WHITE, fg=INK, name="terr")
+        if c.u < min(c.w("terrible") + 0.6, c.w("Madrid") - 0.15) and c.u > c.w("terrible") - 0.15:  # v4.3: gone before 10 lands
+            stamp(im, "LOOKS TERRIBLE", c.u - c.w("terrible"), 1400, 300, size=52, bg=WHITE, fg=INK, name="terr")
     else:
         if c.u < tr + 0.3:
             d = ImageDraw.Draw(im); tifo(im, "TOUCHES:", 1240, 380, size=56, bg=WHITE, k=1, name="tl")
