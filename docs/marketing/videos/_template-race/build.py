@@ -14,7 +14,9 @@ _CFG_PATH = next((x for x in sys.argv[1:] if x.endswith(".json")), None)
 if _CFG_PATH is None: sys.exit("usage: build.py <video>/config.json [--still T ...]")
 CFG = json.load(open(_CFG_PATH)); D = os.path.dirname(os.path.abspath(_CFG_PATH))
 REPO = os.path.abspath(T_DIR + "/../../../..")
-FA = REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
+if json.load(open(D + "/" + CFG.get("data", "data.json"))).get("mode") == "tally":   # v44: running totals (tally.py), award mode below untouched
+    import runpy; runpy.run_path(T_DIR + "/tally.py", run_name="__main__"); sys.exit()
+FA =REPO + "/docs/marketing/videos/v22-poch-training-cones/build/assets/"
 WK = REPO + "/.recordings/" + CFG["id"]; FR = WK + "/frames"
 W, H = 1080, 1920   # FPS is set from the config below (60: Harry 6 Dec, "make it crisp")
 CREAM = (244, 236, 214); DARK = (14, 44, 28); GOLD = (236, 192, 74)
