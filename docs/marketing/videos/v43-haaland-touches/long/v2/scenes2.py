@@ -17,6 +17,9 @@ import men3d
 from fig3d_snap import pitch as pitch3d, goal as goal3d
 import art as A
 def illus(im, y=150): K.illus(im, y=y)
+def snapshot(im, fn, what, u, *a, **k):
+    K.SLOTS[fn] = what
+    if u > 0: K.snapshot(im, fn, what, u, *a, **k)
 
 NAVY = (14, 20, 34); NAVY2 = (24, 32, 52)
 _C = {}
@@ -350,7 +353,7 @@ def s_magnet(c):
     illus(im); return im
 def _chance_half(c, who, X, Y, minute, t_on, fn, still_what, size=(960, H)):
     """One half of the split shot map. The shot spot is REAL (FotMob); Haaland's spot and the pass line are an illustration."""
-    td = TD(26, 54, 40, 920, 600); im = pitch2d(td, size=size); sx, sy = fm(X, Y)
+    td = TD(14, 56, 30, 930, 560); im = pitch2d(td, size=size); sx, sy = fm(X, Y)
     hz = (sx - 9.0, sy + (6.0 if who == "Doku" else -7.0))
     k = sstep(t_on, t_on + 0.6, c.u)
     for p in ((42, -6), (44, 3), (47, 8)): pdot(im, td, *p, BARCA, None, r=20, alpha=170)
@@ -358,8 +361,8 @@ def _chance_half(c, who, X, Y, minute, t_on, fn, still_what, size=(960, H)):
     if k >= 1: dashed(im, td.p(sx, sy), td.p(52.5, 0.5 if who == "Doku" else -0.8), k=sstep(t_on + 0.6, t_on + 0.9, c.u), col=WHITE, w=6, dash=30, gap=6)
     pdot(im, td, *hz, SKYB, "Haaland", r=26, name="hz" + who)
     if c.u > t_on - 0.1: pdot(im, td, sx, sy, SKYB, who, r=26, ring=1 if k >= 1 else 0, name="s" + who, lab_dy=-70)
-    stamp(im, f"{who} {minute}'", c.u - t_on - 0.1, 480, 230, size=54, bg=GREEN, fg=INK, rot=-3, name="st" + who)
-    snapshot(im, fn, still_what, c.u - t_on - 0.5, c.dur, tag=f"{minute}' · from Haaland's pass", pos=(250, 860), rot=-3, pw=330, name="snap" + who)
+    stamp(im, f"{who} {minute}'", c.u - t_on - 0.1, 330, 420 if who == "Doku" else 760, size=54, bg=GREEN, fg=INK, rot=-3, name="st" + who)
+    if c.u - t_on - 0.5 > 0: snapshot(im, fn, still_what, c.u - t_on - 0.5, c.dur, tag=f"{minute}' · from Haaland's pass", pos=(735, 330), rot=-3, pw=330, name="snap" + who)
     return im
 def s_chances(c):
     """L13: the short's split top-down. Doku 52' left, Cherki 88' right, each pass line drawn from Haaland."""

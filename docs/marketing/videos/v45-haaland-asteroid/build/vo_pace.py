@@ -2,7 +2,7 @@
 # python3 vo_pace.py <vo_dir>  : vo_take.mp3 + timing_take.json -> vo.mp3 + timing.json
 import json,sys,subprocess,wave,os
 d=sys.argv[1]
-GAPS={"place":0.4,"stand":0.35,"space":0.3,"clap":0.35,"eat":0.35,"none":0.3,"looks":0.5,"finish":0.6,"survive":0.5,"lot":0.4,"yt":0.35}
+GAPS={"place":0.3,"stand":0.25,"space":0.25,"clap":0.3,"eat":0.25,"none":0.25,"looks":0.45,"finish":0.5,"survive":0.35,"lot":0.3,"yt":0.2}
 subprocess.run(["ffmpeg","-loglevel","error","-y","-i",d+"/vo_take.mp3","-ac","1","-ar","44100",d+"/_t.wav"],check=True)
 w=wave.open(d+"/_t.wav"); sr=w.getframerate(); sw=w.getsampwidth(); pcm=w.readframes(w.getnframes()); w.close()
 tl=json.load(open(d+"/timing_take.json"))

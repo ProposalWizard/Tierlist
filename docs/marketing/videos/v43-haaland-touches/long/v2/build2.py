@@ -261,7 +261,7 @@ if __name__ == "__main__":
     if "--sheet" in ARGS:
         a_ = arg("--sheet", "6"); step = float(a_) if a_ and re.match(r"^[\d.]+$", a_) else 6.0
         ts = [float(x) for x in np.arange(0.5, TOTAL, step)]; cols = 6; tw_, th_ = 384, 216; rows = math.ceil(len(ts) / cols)
-        with Pool(4) as pool: ims = pool.map(frame, ts)
+        with Pool(int(arg("--procs", "1"))) as pool: ims = pool.map(frame, ts)
         S = Image.new("RGB", (cols * tw_, rows * (th_ + 26)), (20, 20, 24)); d = ImageDraw.Draw(S)
         for n, (t, im) in enumerate(zip(ts, ims)):
             x, y = (n % cols) * tw_, (n // cols) * (th_ + 26); S.paste(im.convert("RGB").resize((tw_, th_), Image.BILINEAR), (x, y + 26))
@@ -271,13 +271,13 @@ if __name__ == "__main__":
         a_ = arg("--check", "3"); step = int(a_) if a_ and re.match(r"^\d+$", a_) else 3; bad = {}
         def chk(n):
             frame(n / FPS); return n, K.overlaps()
-        with Pool(4) as pool:
+        with Pool(int(arg("--procs", "1"))) as pool:
             for n, o in pool.imap(chk, range(0, NF, step), chunksize=8):
                 for pr in o: bad.setdefault((SCN[scene_at(n / FPS)]["key"],) + pr, []).append(n / FPS)
         for k, v in sorted(bad.items(), key=lambda kv: kv[1][0]): print(f"{k[0]} {k[1]} x {k[2]}: {len(v)} frames, {v[0]:.1f}-{v[-1]:.1f} s")
         print(f"checked {len(range(0, NF, step))} frames; {len(bad)} problems")
     if "--picture" in ARGS:
-        events(); procs = int(arg("--procs", "4"))
+        events(); procs = int(arg("--procs", "1"))
         cuts = np.linspace(0, NF, procs * 3 + 1).astype(int)
         parts = [(int(a), int(b), f"{R2}/part{k:02d}.mp4") for k, (a, b) in enumerate(zip(cuts, cuts[1:]))]
         with Pool(procs) as pool: outs = pool.map(render_chunk, parts)
