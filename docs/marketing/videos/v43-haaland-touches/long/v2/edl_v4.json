@@ -97,19 +97,6 @@
    "cam": false
   },
   {
-   "key": "L08",
-   "chapter": "open",
-   "clips": [
-    [
-     146.12,
-     151.15
-    ]
-   ],
-   "text": "He does three things almost nobody watches, and some of the best strikers ever played the same way.",
-   "why": "same take, straight on",
-   "cam": false
-  },
-  {
    "key": "L09",
    "chapter": "open",
    "cam": false,
@@ -496,6 +483,7 @@
   "L07b": "But the question is: which one is the real Haaland? (wind-up question; had a 'But the, the' stumble)",
   "L07c": "And how does he keep up with Europe's elite goalscorers whilst barely touching the ball? (repeats L01's point; a second take of it sat at 131.8 s)",
   "L08a": "Well, it's not luck and it's not laziness. (wind-up; the two-finger gesture Harry asked to cut was in this take)",
-  "L04 tail": "...when City don't feed him, he's not involved. (restates 'he goes missing')"
+  "L04 tail": "...when City don't feed him, he's not involved. (restates 'he goes missing')",
+  "L08": "He does three things almost nobody watches, and some of the best strikers ever played the same way. (wind-up before the promise; the L09 promise picture shows the three things + the answer)"
  }
 }

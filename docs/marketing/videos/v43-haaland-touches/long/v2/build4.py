@@ -70,7 +70,7 @@ class Ctx:
 # ------------------------------------------------------------------ the progress bar (Harry: "an actual progress bar")
 CH_NAMES = ["MAGNET", "HIDE", "ONE TOUCH", "THE ANSWER"]; CH_KEYS = ["magnet", "hide", "time", "answer"]
 CH_T = [min(r["start"] for r in LINES if r["chapter"] == k) - 0.3 for k in CH_KEYS]
-BAR_IN = word_at("L08", "three") - 0.2                       # it slides in on "three things"
+BAR_IN = LBY["L09"]["start"] + 0.2                           # v4: it slides in with the promise (L08 cut)
 BAR_T0 = CH_T[0]                                             # it starts filling with part one, full at the end screen
 X0, X1, BY, BH = 350, SAFE[2], 58, 26
 def bx(T): return X0 + (X1 - X0) * min(1, max(0, (T - BAR_T0) / (ENDS - BAR_T0)))
@@ -89,6 +89,7 @@ def icon(n):
             d = ImageDraw.Draw(L); d.ellipse([30, 30, 210, 210], fill=(70, 74, 86), outline=INK, width=10); d.text((88, 34), "?", font=PX(130), fill=YEL)
         bb = L.getbbox(); L = L.crop(bb); s = 54 / max(L.width, L.height); _IC[n] = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.LANCZOS)
     return _IC[n]
+SC.ICON = icon
 def top_bar(im, T):
     if T >= ENDS: return
     d = ImageDraw.Draw(im); f0 = PX(28)
@@ -118,9 +119,9 @@ def top_bar(im, T):
     reg("bar", (X0 - 6, 32, X1, BY + BH + 50))
 
 # ------------------------------------------------------------------ the lockbox in the corner (from L08 to L30)
-LOCK_ON = LBY["L08"]["end"] + 0.1 + 0.85; LOCK_OFF = None
+LOCK_ON = next(x for x in SCN if x["key"] == "L10")["t0"] - 0.06; LOCK_OFF = None   # the promise scene flies the chest here
 def corner_lock(im, T, key):
-    if key in ("L08", "L30") or T < LOCK_ON or T >= ENDS: return
+    if key in ("L09", "L30") or T < LOCK_ON or T >= ENDS: return
     if T >= LBY["L30"]["start"] - 0.2: return
     cx, cy, s = SC.CORNER; wob = 3 * math.sin(T * 2.2)
     b = SC.lockbox(im, cx, cy + wob * 0.3, s=s, lid=0.0); reg("tile:lockbox", (b[0], b[1], b[2], b[3]))
@@ -184,7 +185,7 @@ def cam_caption(im, T, s, r):
         if T >= c_[0][1] - 0.05: ch = c_
     if ch is None: return
     wd = tw(" ".join(w for w, _, _ in ch), f); pill_line(im, ch, T, (a0 + a1 - wd) / 2, y, size=size, name="capcam")
-CAP2 = 40; CAP2_W = 980; CAP_Y = {"b": 990, "t": 136}
+CAP2 = 40; CAP2_W = 980; CAP_Y = {"b": 962, "t": 136}                    # bottom line ends above the source credits
 _C2 = {}
 CAP_WMAX = {"L05": 780, "L06": 780, "L10": 560, "L11": 560, "L12": 560}                                 # the split screen: keep a line inside one half
 def cap_chunks(key):
@@ -205,7 +206,7 @@ def cap_chunks(key):
             n += 1
         out += [p_ for p_ in parts if p_]
     _C2[key] = out; return out
-CAP_FORCE = {"L05": "bl", "L10": "bl", "L11": "bl", "L12": "bl"}      # + Harry 91.7: "into the empty space on the left"                                           # Harry 35.5: captions on the left, "where we want people to look"
+CAP_FORCE = {"L15": "bc", "L05": "bl", "L10": "bl", "L11": "bl", "L12": "bl"}      # + Harry 91.7: "into the empty space on the left"                                           # Harry 35.5: captions on the left, "where we want people to look"
 def cap_rect(key, mode, wd):
     y = CAP_Y["t" if mode == "tc" else "b"]; x = {"bc": (W - wd) / 2, "tc": (W - wd) / 2, "bl": 90, "br": W - 90 - wd}[mode]
     return (x - 16, y, x + wd + 16, y + 56)
@@ -300,8 +301,8 @@ class TrackReader:
         s.n = n; s.last = Image.frombuffer("RGB", (BD, BD), b); return s.last
 TRK = TrackReader()
 LAYOUT = json.load(open(R2 + "/layout.json")) if os.path.exists(R2 + "/layout.json") else {"bubble": {}, "cap": {}}
-NO_BUBBLE = {"L08"}                     # Harry 69.3 "cut": the two-finger gesture take; the picture plays alone here
-BUB_SPOTS = [(1735, 870), (185, 870), (1735, 335), (185, 335)]
+NO_BUBBLE = set()
+BUB_SPOTS = [(1740, 845), (185, 870), (1735, 335), (185, 335)]
 def bubble_xy(i):
     s = SCN[i]
     if s["key"] == "L34": return SC.ES_BUBBLE[:2]
@@ -317,7 +318,7 @@ def draw_bubble(im, T, i):
     s = SCN[i]; cx, cy = bubble_xy(i); d = 300 if s["key"] == "L34" else BD; u = T - s["t0"]
     if s["key"] in CAM_END: u = T - CAM_END[s["key"]]
     prev = bubble_xy(i - 1) if i > 0 else None
-    if s["key"] in CAM_END or prev is None: k = eout(min(1, max(0, u) / 0.28))            # first appearance: it pops in
+    if s["key"] in CAM_END or prev is None or prev[0] != cx: k = eout(min(1, max(0, u) / 0.28))   # first appearance / other side: it pops in (never slides across the picture)
     else:
         k = 1.0; m_ = eout(min(1, max(0, u) / 0.45)); cx, cy = prev[0] + (cx - prev[0]) * m_, prev[1] + (cy - prev[1]) * m_   # then it glides
     if k <= 0.02: return
@@ -494,8 +495,8 @@ def events():
     for k, w in (("L01", "Haaland"), ("L15", "Karim"), ("L15", "Cristiano"), ("L23", "Messi"), ("L28", "Ruud"),
                  ("L31", "Benzema"), ("L31", "Messi"), ("L31", "Van"), ("L31", "Thomas")): add(k, w, "reveal")
     H_.append([LBY["L11"]["end"] + 0.05, "hum"]); H_.append([word_at("L11", "But") , "hum"])
-    for k, w in (("L08", "three"), ): add(k, w, "ding")
-    H_.append([LBY["L08"]["end"] + 0.1, "lock"]); H_.append([LBY["L08"]["end"] + 0.4, "whoosh"])
+    for k, w in (("L09", "twenty"), ): add(k, w, "ding")
+    H_.append([LBY["L09"]["end"] + 0.1, "lock"]); H_.append([LBY["L09"]["end"] + 0.4, "whoosh"])
     for i in range(4): H_.append([CH_T[i] + 0.02, "click"])
     for k, w in (("L02", "this"), ("L05", "Bernab"), ("L13", "Doku"), ("L13", "Cherki"), ("L22", "derby"), ("L26", "goal"), ("L33", "Barcelona")): add(k, w, "camera")
     T0, T1 = word_at("L02", "every"), word_at("L02", "Twenty") + 0.2
@@ -558,7 +559,7 @@ if __name__ == "__main__":
                 rc = cap_rect(r["key"], mode, wd); tot = 0
                 for j, bs in smp:
                     bx_, by_ = bubble_xy(j); tot += sum(ov(rc, q) for q in bs) + 3 * ov(rc, (bx_ - 170, by_ - 170, bx_ + 170, by_ + 170))
-                v = tot / len(smp) + n * 400
+                v = tot / len(smp) + (0 if mode == "bc" else 600 if mode in ("bl", "br") else 6000)   # bottom by default; top only if the bottom is busy
                 if best is None or v < best[0]: best = (v, mode)
             lay["cap"][r["key"]] = best[1]
         json.dump(lay, open(R2 + "/layout.json", "w"), indent=0); print("bubble:", lay["bubble"]); print("captions:", lay["cap"])

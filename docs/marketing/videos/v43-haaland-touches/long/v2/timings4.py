@@ -14,7 +14,7 @@ from timings import map_words, LEAD, LAST_POST, END_SCREEN, CHAPTER     # v2's m
 
 REC = "/home/user/Tierlist/.recordings/v43/long/v4"; SR = 48000
 EDL = json.load(open(os.path.join(HERE, "edl_v4.json")))
-HOLD = {"L08": 0.2, "L19": 0.8, "L30": 0.2}   # v4: only the 3 visual beats (lockbox, 3-2-1, unlock); Harry: no dead gaps
+HOLD = {"L09": 0.2, "L19": 0.8, "L30": 0.2}   # v4: only the 3 visual beats (lockbox, 3-2-1, unlock); Harry: no dead gaps
 LINE_GAP, IN_CAP, JOIN_IN = 0.16, 0.30, 0.20
 MAXGAP, JOIN, SENT = 0.85, 0.42, 0.18
 CLEAN = "highpass=f=70,afftdn=nr=10:nf=-50:tn=1,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,equalizer=f=3500:t=q:w=1.5:g=1.5"

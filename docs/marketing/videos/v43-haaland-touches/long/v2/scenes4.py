@@ -36,7 +36,7 @@ def s_touchmap_back4(c):
 
 def s_per90_4(c):
     """L03 (v2's s_per90): the number counts from the first frame; no CHECK tag."""
-    c = S3._Shift(c, {"averages": 0.0, "twenty": 0.25})
+    c = S3._Shift(c, {"averages": 0.0, "twenty": 0.25, "ninety": 0.35})   # label + count from frame 1 (Harry 14.6)
     im = blank(); fig(im, "haaland", "idle", c.T, 1330, 1000, 88, name="haaland")
     k = sstep(c.w("twenty") - 0.2, c.w("ninety") + 0.2, c.u)
     f = PX(230); t = f"{24.2 * k:.1f}"; d = ImageDraw.Draw(im); d.text((560 - tw(t, f) / 2, 250), t, font=f, fill=WHITE, stroke_width=9, stroke_fill=INK)
@@ -82,27 +82,71 @@ def s_split4(c):
     if c.u > c.w("no") - 0.1: counter(im, "SHOTS", 0, 700, 660, size=120, col=(255, 130, 130), name="s0")
     if kR >= 1:
         tifo(im, "Barcelona 2-1 Man City · 8 Dec", 1440, 200, size=30, bg=WARM, fg=INK, k=1, name="bartag")
-        if c.u > c.r("L06", "barely") - 0.1: counter(im, "TOUCHES", 24, 1660, 400, size=110, name="t24")
-        if c.u > c.r("L06", "scored") - 0.1: stamp(im, "1 GOAL", c.u - c.r("L06", "scored"), 1660, 590, size=54, bg=GREEN, fg=INK, name="g1")
-        if c.u > c.r("L06", "two") - 0.1: stamp(im, "2 CHANCES MADE", c.u - c.r("L06", "two"), 1610, 700, size=40, bg=YEL, fg=INK, rot=2, name="ch2")
+        if c.u > c.r("L06", "barely") - 0.1: counter(im, "TOUCHES", 24, 1690, 350, size=100, name="t24")
+        if c.u > c.r("L06", "scored") - 0.1: stamp(im, "1 GOAL", c.u - c.r("L06", "scored"), 1690, 510, size=50, bg=GREEN, fg=INK, name="g1")
+        if c.u > c.r("L06", "two") - 0.1: stamp(im, "2 CHANCES MADE", c.u - c.r("L06", "two"), 1690, 600, size=36, bg=YEL, fg=INK, rot=2, name="ch2")
     return im
 
+ICON = None                                                      # build4 sets this to its chapter-bar icon(n)
 def s_promise(c):
-    """L09 (Harry 76.9: "make visuals for this"): three locked '?' cards (the three things), then 24 TOUCHES = ENOUGH."""
+    """L09 (Harry 76.9: "make visuals for this"): the promise. Four chapter cards light up one by one (their bar icons),
+    the big 24 counts up, IS MORE THAN ENOUGH lands, and the locked chest flies to its corner for the rest of the video."""
+    im = A.backdrop("stadium_warm"); im = Image.blend(im, Image.new("RGBA", im.size, (8, 10, 16, 255)), 0.5)
+    fig(im, "haaland", "idle", c.T, 1690, 1010, 80, name="haaland")
+    d = ImageDraw.Draw(im)
+    for i, w_ in enumerate(("end", "video", "know", "exactly")):
+        x = 760 + i * 250; y = 330; u = c.u - c.w(w_) + 0.1; lit = u > 0; k = pop(u) if lit else 1.0
+        bw, bh = 200, 170; L = Image.new("RGBA", (bw + 16, bh + 16), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+        dl.rounded_rectangle([8, 12, bw + 8, bh + 12], radius=22, fill=(0, 0, 0, 120))
+        dl.rounded_rectangle([0, 0, bw, bh], radius=22, fill=(250, 250, 246) if lit else (44, 48, 58), outline=INK, width=6)
+        if ICON:
+            ic = ICON(i).copy(); ic = ic.resize((ic.width * 2, ic.height * 2), Image.LANCZOS)
+            if not lit: a_ = ic.getchannel("A"); ic = Image.new("RGBA", ic.size, (14, 16, 22, 255)); ic.putalpha(a_)
+            L.alpha_composite(ic, (int(bw / 2 - ic.width / 2), int(bh / 2 - ic.height / 2 - 12)))
+        f = PX(30); t = ("1", "2", "3", "THE ANSWER")[i]; dl.text((bw / 2 - tw(t, f) / 2, bh - 46), t, font=f, fill=INK if lit else (120, 126, 140))
+        if k < 1: L = L.resize((max(1, int(L.width * k)), max(1, int(L.height * k))), Image.BILINEAR)
+        im.alpha_composite(L, (int(x - L.width / 2), int(y - L.height / 2))); reg(f"label:card{i}", (x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2))
+    u = c.u - c.w("twenty") + 0.15
+    n = 0 if u <= 0 else min(24, int(24 * min(1, u / 0.6)) + 1); f = PX(230); t = str(n)
+    d.text((560 - tw(t, f) / 2, 380), t, font=f, fill=YEL if n == 24 else WHITE, stroke_width=9, stroke_fill=INK); reg("label:p24", (560 - tw("24", f) / 2, 420, 560 + tw("24", f) / 2, 620))
+    tifo(im, "TOUCHES", 560, 680, size=48, bg=WHITE, k=1.0, name="ptouch")
+    if c.u > c.w("enough") - 0.1: stamp(im, "IS MORE THAN ENOUGH", c.u - c.w("enough"), 600, 790, size=48, bg=GREEN, fg=INK, rot=-2, name="enough")
+    fly = sstep(c.dur - 0.55, c.dur - 0.05, c.u); cx, cy, cs = CORNER
+    lockbox(im, lerp(1130, cx, fly), lerp(680, cy, fly), s=lerp(1.15, cs, fly), lid=0.0, shake=0.0)
+    return im
+
+GREATS4 = [("benzema", "BENZEMA", "PULLS DEFENDERS", "Benzema", 560, 330), ("messi", "MESSI", "HIDES", "Messi", 1360, 330),
+           ("ruud", "VAN NISTELROOY", "FINISHES", "Van", 500, 720), ("muller", "THOMAS MÜLLER", "READS SPACE", "Thomas", 1420, 720)]
+_PORT = {}
+def portrait(who, d=230):
+    if who not in _PORT:
+        L = Image.new("RGBA", (600, 1000), (0, 0, 0, 0)); fig(L, who, "idle", 0.0, 300, 950, 66, shadow=False)
+        _PORT[who] = L.crop((170, 395, 430, 655)).resize((d, d), Image.LANCZOS)
+    return _PORT[who]
+def s_circle(c):
+    """L31 (Harry 234.4: "that circle shot ... Haaland in the middle and greats around him"): Haaland in the middle, the
+    four greats in a ring around him as round portraits, dark until he names each one, then lit with what he shares."""
     im = A.backdrop("stadium_warm"); im = Image.blend(im, Image.new("RGBA", im.size, (8, 10, 16, 255)), 0.45)
-    fig(im, "haaland", "idle", c.T, 1500, 1010, 84, name="haaland")
-    for i, (x, w_) in enumerate(((330, "know"), (640, "exactly"), (950, "why"))):
-        u = c.u - c.w(w_) + 0.1
-        if u > 0:
-            k = pop(u); tifo(im, f"{i + 1}", x, 250, size=40, bg=INK, fg=WHITE, k=k, name=f"n{i}", shadow=False)
-            tifo(im, "?", x, 350, size=110, bg=YEL, fg=INK, k=k, rot=-3 + 3 * i, name=f"q{i}")
-    u = c.u - c.w("twenty") + 0.1
-    if u > 0:
-        n = min(24, int(24 * min(1, u / 0.6)) + 1); f = PX(220); t = str(n); d = ImageDraw.Draw(im)
-        d.text((640 - tw(t, f) / 2, 470), t, font=f, fill=YEL, stroke_width=9, stroke_fill=INK); reg("label:p24", (640 - tw("24", f) / 2, 500, 640 + tw("24", f) / 2, 700))
-        tifo(im, "TOUCHES", 640, 740, size=48, bg=WHITE, k=pop(u - 0.2), name="ptouch")
-    if c.u > c.w("enough") - 0.1: stamp(im, "IS MORE THAN ENOUGH", c.u - c.w("enough"), 640, 840, size=50, bg=GREEN, fg=INK, rot=-2, name="enough")
-    return zoomed(im, 1 + 0.03 * c.u / c.dur)
+    glow(im, 960, 560, 330, col=WHITE, a=0.25); fig(im, "haaland", "idle", c.T, 960, 1010, 80, name="haaland")
+    d = ImageDraw.Draw(im)
+    for who, nm, verb, word, x, y in GREATS4:
+        d.line([(960, 560), (x, y)], fill=(255, 255, 255, 60), width=4)
+    for who, nm, verb, word, x, y in GREATS4:
+        u = c.u - c.w(word) + 0.1; lit = u > 0; R = 125
+        P = portrait(who).copy()
+        if not lit: a_ = P.getchannel("A"); P = Image.new("RGBA", P.size, (20, 22, 30, 255)); P.putalpha(a_)
+        D = Image.new("RGBA", (2 * R + 20, 2 * R + 20), (0, 0, 0, 0)); dd = ImageDraw.Draw(D)
+        dd.ellipse([10, 16, 2 * R + 10, 2 * R + 16], fill=(0, 0, 0, 120)); dd.ellipse([0, 0, 2 * R, 2 * R], fill=(250, 214, 80) if lit else (52, 56, 68), outline=INK, width=8)
+        m = Image.new("L", (2 * R, 2 * R), 0); ImageDraw.Draw(m).ellipse([10, 10, 2 * R - 10, 2 * R - 10], fill=255)
+        PP = Image.new("RGBA", (2 * R, 2 * R), (0, 0, 0, 0)); PP.alpha_composite(P, (R - P.width // 2, 2 * R - P.height - 6)); D.paste(PP, (0, 0), Image.composite(PP, Image.new("RGBA", PP.size), m).getchannel("A"))
+        k = 1 + 0.12 * max(0, 1 - u / 0.3) if lit else 1.0
+        if k != 1: D = D.resize((int(D.width * k), int(D.height * k)), Image.BILINEAR)
+        if lit: glow(im, x, y, 190, col=YEL, a=max(0.0, 0.8 - u))
+        im.alpha_composite(D, (int(x - D.width / 2 + 5), int(y - D.height / 2 + 5))); reg("label:p" + who, (x - R, y - R, x + R, y + R))
+        if lit:
+            tifo(im, nm, x, y + R + 30, size=34, bg=WHITE, k=pop(u), name="n" + who)
+            tifo(im, verb, x, y + R + 80, size=30, bg=YEL, k=pop(u - 0.15), rot=-2, name="v" + who)
+    return im
 
 ES_SLOTS = [(120, 300, 840, 705), (1080, 300, 1800, 705)]      # two YouTube end-screen video slots (16:9, 720x405)
 ES_SUB = (500, 880, 100)                                         # the subscribe-button circle (cx, cy, r)
@@ -117,8 +161,8 @@ def s_endscreen(c):
     a = min(1, c.u / 0.4); L.putalpha(L.getchannel("A").point(lambda v: int(v * a))); im.alpha_composite(L)
     for i, b in enumerate(ES_SLOTS): reg(f"label:slot{i}", b)
     reg("label:sub", (x - r, y - r, x + r, y + r))
-    tifo(im, "Who next? Tell me in the comments", ES_BUBBLE[0], ES_BUBBLE[1] + ES_BUBBLE[2] + 46, size=26, bg=WHITE, k=pop(c.u - c.w("comments")), name="whonext")
+    tifo(im, "Who next? Tell me in the comments", 1090, ES_BUBBLE[1], size=28, bg=WHITE, k=pop(c.u - c.w("comments")), name="whonext")
     return im
 
 SCENES.update({"L01": (S2.s_hero, "cam"), "L05": (s_split4, "wipe"), "L09": (s_promise, "wipe"), "L24": (S2.s_onetouch_card, "punch"),
-               "L31": (S2.s_answer, "wipe"), "L32": (S2.s_boots, "wipe"), "L34": (s_endscreen, "wipe"), "END": "same"})
+               "L31": (s_circle, "wipe"), "L32": (S2.s_boots, "wipe"), "L34": (s_endscreen, "wipe"), "END": "same"})
