@@ -37,10 +37,10 @@ def dl(x,out):
     if u.startswith('//'): u='https:'+u
     m=re.search(r'//thumb\.wikimedia\.org/wikipedia/(\w+)/thumb/(\w/\w\w)/([^/]+)/',u)
     u='https://upload.wikimedia.org/wikipedia/%s/%s/%s'%(m.group(1),m.group(2),m.group(3)) if m else u
-    for t in range(3):
+    for t in range(4):
         r=subprocess.run(['curl','-sL','-m','60','-A',UA,u,'-o',out,'-w','%{http_code}'],capture_output=True)
         if r.stdout.decode()=='200' and open(out,'rb').read(4) in (b'\xff\xd8\xff\xe0',b'\xff\xd8\xff\xe1',b'\xff\xd8\xff\xdb',b'\x89PNG',b'RIFF',b'\xff\xd8\xff\xee'): return True
-        time.sleep(6*(t+1))
+        time.sleep(25*(t+1))
     return False
 cas=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_default.xml')
 def crop(inp,outp):
@@ -48,7 +48,7 @@ def crop(inp,outp):
     if im is None: return False
     h,w=im.shape[:2]
     g=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY)
-    fs=cas.detectMultiScale(g,1.1,5,minSize=(max(30,w//12),)*2)
+    fs=cas.detectMultiScale(g,1.08,4,minSize=(24,24))
     if len(fs):
         x,y,fw,fh=max(fs,key=lambda f:f[2]*f[3]); cx,cy=x+fw/2,y+fh/2; s=fw*2.1
     else:
@@ -65,7 +65,7 @@ for k,w in enumerate(W):
     if not x: rep.append((k,season,name,'NOIMG','')); continue
     raw=S+'raw/'+re.sub(r'\W','_',x['f'])[:60]+'.jpg'
     if not os.path.exists(raw): 
-        ok=dl(x,raw); time.sleep(2)
+        ok=dl(x,raw); time.sleep(6)
         if not ok: rep.append((k,season,name,'DLFAIL',x['f'])); continue
     face=crop(raw,'photos/%02d.jpg'%k)
     rep.append((k,season,name,kind+('' if face else '/noface'),x['f']+' | '+x['cap'][:70]))
