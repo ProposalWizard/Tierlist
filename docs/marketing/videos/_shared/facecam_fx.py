@@ -51,7 +51,8 @@ Command line (one effect per call):
     python3 facecam_fx.py demo           # rebuilds .recordings/facecam-fx/demo.mp4 from the test clip
 
 The matte: mediapipe "selfie segmenter" (Google, Apache-2.0, model auto-downloaded to
-.recordings/facecam-fx/models/), run at 640 px wide (~75 frames/s on this machine), then
+.recordings/facecam-fx/models/), run at 640 px wide (the model alone ~75 frames/s here; with the clean-up and
+file writing ~14 frames/s, so a 10-minute facecam takes ~20 minutes once), then
 cleaned: stray blobs dropped, smoothed over time where the picture is still (no flicker),
 snapped to the real edges with a guided filter at half size. Needs `pip install mediapipe`
 and the GLES library (`apt-get install libgles2`).
@@ -116,6 +117,8 @@ def frames(path, size=None, gray=False, fps=None):
             a = np.frombuffer(buf, np.uint8)
             yield a.reshape(h, w) if gray else a.reshape(h, w, 3)
     finally:
+        if p.poll() is None:          # stopped early: end ffmpeg quietly (no "broken pipe" noise)
+            p.kill()
         p.stdout.close(); p.wait()
 
 
@@ -602,12 +605,12 @@ def impact_frame(clip, out, at, word="IMPACT", n_frames=3, word_y=None):
 def _tear_path(H, W, seed, x0=0.5):
     rng = np.random.default_rng(seed); y = np.arange(H, dtype=np.float32)
     x = x0 * W + 0.04 * W * np.sin(y / H * 2.3 + rng.uniform(0, 6)) + 0.015 * W * np.sin(y / H * 9 + rng.uniform(0, 6))
-    walk = np.cumsum(rng.normal(0, 3.2, H)); walk -= np.linspace(walk[0], walk[-1], H)
-    zig = np.repeat(rng.normal(0, 5, H // 6 + 1), 6)[:H]
+    walk = np.cumsum(rng.normal(0, 1.6, H)); walk -= np.linspace(walk[0], walk[-1], H)
+    zig = cv2.GaussianBlur(rng.normal(0, 2.2, (H, 1)).astype(np.float32), (1, 0), 1.2).ravel()
     return x + walk + zig
 
 
-def _fiber(H, seed, base=7, var=9):
+def _fiber(H, seed, base=5, var=14):
     rng = np.random.default_rng(seed)
     w = base + var * np.abs(np.convolve(rng.normal(0, 1, H + 40), np.ones(14) / 14, "same")[20:20 + H]) * 3
     w += rng.uniform(0, 3, H)
@@ -633,12 +636,13 @@ def _next_frames(src, W, H, fps):
         yield cv2.warpAffine(arr, cv2.getRotationMatrix2D((W / 2, H / 2), 0, z), (W, H), borderMode=cv2.BORDER_REFLECT)
 
 
-def paper_tear(clip, out, next_shot, at, dur=0.7, tail=2.0, seed=5, paper=(246, 243, 236)):
+def paper_tear(clip, out, next_shot, at, dur=0.7, tail=2.0, seed=5, paper=(246, 243, 236), x=0.5):
     """At `at` the facecam rips top-to-bottom and the two halves fly apart onto the next shot.
-    next_shot = image or video path (or PIL image). tail = seconds of the next shot after the tear."""
+    next_shot = image or video path (or PIL image). tail = seconds of the next shot after the tear.
+    x = where the rip runs (0..1 of the width); 0.5 splits him down the middle like the reference."""
     info = probe(clip); W, H, fps = info["w"], info["h"], info["fps"]
     total = int(round((at + dur + tail) * fps)); i_at = int(round(at * fps))
-    xs = _tear_path(H, W, seed); fl, fr_ = _fiber(H, seed + 1), _fiber(H, seed + 2)
+    xs = _tear_path(H, W, seed, x); fl, fr_ = _fiber(H, seed + 1), _fiber(H, seed + 2, base=2, var=5)   # one side shows more white, like real paper
     X = np.arange(W, dtype=np.float32)[None, :]
     d = X - xs[:, None]
     left_a = np.clip(0.5 - d, 0, 1); right_a = np.clip(0.5 + d, 0, 1)
@@ -709,7 +713,7 @@ def dolly_zoom(clip, out, start, end, amount=1.3, back=0.25, blur=True):
             t = i / fps
             # remember the wall wherever it has been seen (fills behind him on a still camera)
             small = cv2.resize(f, (sw, shh), interpolation=cv2.INTER_AREA).astype(np.float32)
-            bgk = (cv2.resize(cv2.dilate(a, np.ones((31, 31), np.uint8)), (sw, shh)) < 0.05).astype(np.float32)
+            bgk = (cv2.resize(cv2.dilate(a, np.ones((61, 61), np.uint8)), (sw, shh)) < 0.05).astype(np.float32)
             if mem is None:
                 mem, seen = small.copy(), bgk.copy()
             mem = mem * (1 - bgk[..., None]) + small * bgk[..., None]; seen = np.maximum(seen, bgk)
