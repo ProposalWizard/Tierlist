@@ -39,7 +39,7 @@ def players(i,title,sub,img):
         for k,v in s['counts'].items():tot[k]+=v
     b=[(c['badge'],c['color'],tot[c['code']]) for c in sorted(D['clubs'],key=lambda c:-tot[c['code']])]
     shoot(page(title,sub,img,b),f'{V}/b-{i}-thumbnail.png')
-def five_thumb():
+def five_thumb(key='five'):
     A=V+'/c24-five-assets';P=[('ron','50% 22%','#e0302a'),('mes','50% 25%','#4aa3e8'),('ney','50% 25%','#2fb35a'),('ben','50% 22%','#3b5bdb'),('ini','50% 25%','#e8a317')]
     off=[0,70,0,70,0]
     cards=''.join(f'<div style="position:absolute;left:{28+i*204}px;top:{560+off[i]}px;width:190px;height:700px;border-radius:30px;overflow:hidden;border:5px solid #fff;box-shadow:0 14px 36px rgba(0,0,0,.5);background:{c}"><img src="file://{A}/thumb/{k}.jpg" style="width:100%;height:100%;object-fit:cover;object-position:{pos}"></div>' for i,(k,pos,c) in enumerate(P))
@@ -51,10 +51,10 @@ def five_thumb():
 <div style="position:absolute;top:1360px;width:100%;display:flex;justify-content:center;align-items:flex-end">{tr}</div>
 <div style="position:absolute;top:1660px;width:100%;text-align:center;font-weight:900;font-size:62px;line-height:68px;text-shadow:0 4px 20px rgba(0,0,0,.5)">5 LEGENDS<br><span style="color:#5cf0c4">SEASON BY SEASON</span></div>
 <div style="position:absolute;bottom:40px;width:100%;text-align:center;font-weight:900;font-style:italic;font-size:40px;letter-spacing:7px;opacity:.9">KNOWITBALL</div></div></body></html>'''
-    shoot(html,f'{V}/b-five-thumbnail.png')
+    shoot(html,f'{V}/b-{key}-thumbnail.png')
 if __name__=='__main__':
     for i in sys.argv[1:]:
-        if i=='five':five_thumb()
+        if i in('five','fiveflag'):five_thumb(i)
         elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
         elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')
         else:winners(i)

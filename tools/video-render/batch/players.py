@@ -28,7 +28,7 @@ FIVE={'MES':dict(n='MESSI',f='ar',c='#4aa3e8',t=[0,1,3,1,0,4,4,3,4,1,1,3,4,2,2,2
  'BEN':dict(n='BENZEMA',f='fr',c='#3b5bdb',t=[0,1,2,2,3,0,0,1,1,1,2,2,1,4,4,1,2,0,4,3,0,2,0]),
  'INI':dict(n='INIESTA',f='es',c='#e8a317',t=[0,1,3,1,1,3,5,3,5,1,1,3,4,2,2,0,2,0,0,0,0,0,0],ret=21)}
 IMG=['facup','laliga','cl','pl','cl','cl','worldcup','cl','euros','laliga','cl','cl','cl','cl','cl','laliga','laliga','copa','cl','worldcup','copa','ligue1','ligue1']
-def five(secs=None):
+def five(secs=None,flags=False,key='five'):
     import sys;sys.path.insert(0,f'{H}/honours');import five as F
     A=f'{V}/c24-five-assets';ren={'liga':'laliga','ucl':'cl','seriea':'serie_a'}
     NM={'MES':('MESSI','#4aa3e8','messi'),'RON':('RONALDO','#e0302a','ronaldo'),'NEY':('NEYMAR','#2fb35a','neymar'),'BEN':('BENZEMA','#3b5bdb','benzema'),'INI':('INIESTA','#e8a317','iniesta')}
@@ -41,11 +41,13 @@ def five(secs=None):
         im={k:[ren.get(x,x) for x in ALLX[k][i]] for k in NM if ALLX[k][i]}
         cl={k:dict(logo=CLX[k][i],name='') for k in NM if CLX[k][i]}
         st=dict(name=SEAS[i],img=next(iter(im.values()))[0] if im else 'cl',imgs=im,counts={k:len(v) for k,v in im.items()},club=cl)
-        if i<4:st['sp']=1.2
+        if i<4:st['sp']=1.32
         steps.append(st)
     D=dict(title='MOST TROPHIES',fx=True,noNames=True,trophyDir=f'{A}/trophies',logos=logos,clubs=clubs,steps=steps,step=2.5,intro=.15,outro=6,barMax=46,barW=230,barMin=170,tileW=260,tx=835,tw=235,tmax=115,retired={'INI':22},hold=.4,speed=1.08,
       source='Senior team trophies won by season, 2002/03 to 2025/26 (Wikipedia honours lists; summer tournaments count in the season just ended). Iniesta retired in 2024.')
-    run('five',D,secs)
+    if flags:
+        D['flags']={k:f'{H}/flags/{v}.png' for k,v in (('MES','ar'),('RON','pt'),('NEY','br'),('BEN','fr'),('INI','es'))}
+    run(key,D,secs)
 MI=[0,0,0,0,0,1,5,2,5,3,1,1,2,2,2,3,3,3,1,2,2,1,2]
 RI=[0,0,0,0,3,3,1,2,0,1,4,5,1,4,4,0,0,2,0,0,1,1,0]
 def mvr(secs=None):
@@ -62,4 +64,5 @@ def mvr(secs=None):
     run('mvr',D,secs)
 if __name__=='__main__':
     a=sys.argv[1:];secs=a[a.index('--stills')+1] if '--stills' in a else None
-    globals()[a[0]](secs)
+    if a[0]=='fiveflag':five(secs,True,'fiveflag')
+    else:globals()[a[0]](secs)
