@@ -42,34 +42,6 @@
   ]
  },
  {
-  "name": "ronaldo_utd21",
-  "key": "ronaldo",
-  "src": "v44/faces/era/raw/ronaldo_utd21.jpg",
-  "date": "2 Oct 2021",
-  "source": "Cristiano_Ronaldo_vs_Everton_2021.jpg",
-  "from": "2021-22",
-  "box": [
-   0.1,
-   0.0,
-   0.75,
-   0.4
-  ]
- },
- {
-  "name": "ronaldo_23",
-  "key": "ronaldo",
-  "src": "v44/faces/era/raw/ronaldo_23.jpg",
-  "date": "19 Sep 2023",
-  "source": "Cristiano_Ronaldo_in_Al_Nassr_in_2023.jpg",
-  "from": "2023-24",
-  "box": [
-   0.38,
-   0.1,
-   0.65,
-   0.4
-  ]
- },
- {
   "name": "ronaldo_25",
   "key": "ronaldo",
   "src": "v44/faces/era/raw/ronaldo_25.jpg",
@@ -84,50 +56,17 @@
   ]
  },
  {
-  "name": "messi_12",
-  "key": "messi",
-  "src": "v44/faces/era/raw/messi_12.jpg",
-  "date": "23 Dec 2012",
-  "source": "Lionel_Messi_close-up.jpg",
-  "from": "2011-12",
-  "box": [
-   0,
-   0,
-   1,
-   0.8
-  ],
-  "head": [
-   0.47,
-   0.1,
-   0.48
-  ]
- },
- {
   "name": "messi_16",
   "key": "messi",
   "src": "v44/faces/era/raw/messi_16b.png",
   "date": "2016",
   "source": "Leo_Messi_2016.PNG",
-  "from": "2014-15",
+  "from": "2011-12",
   "box": [
    0,
    0,
    1,
    0.6
-  ]
- },
- {
-  "name": "messi_psg",
-  "key": "messi",
-  "src": "v44/faces/era/raw/messi_psg.jpg",
-  "date": "24 Oct 2021",
-  "source": "Lionel_Messi_PSG_(cropped).jpg",
-  "from": "2020-21",
-  "box": [
-   0.2,
-   0.0,
-   0.8,
-   0.4
   ]
  },
  {
@@ -173,44 +112,12 @@
   ]
  },
  {
-  "name": "benzema_18",
-  "key": "benzema",
-  "src": "v44/faces/era/raw/benzema_18.jpg",
-  "date": "29 May 2018",
-  "source": "Karim_Benzema_in_a_Real_Madrid_commercial.jpg",
-  "from": "2016-17",
-  "box": [
-   0.2,
-   0.0,
-   0.5,
-   0.6
-  ]
- },
- {
   "name": "benzema_21",
   "key": "benzema",
   "src": "v44/faces/era/raw/benzema_21.jpg",
   "date": "1 Jun 2021",
   "source": "Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022_(cropped).jpg",
-  "from": "2019-20"
- },
- {
-  "name": "benzema_25",
-  "key": "benzema",
-  "src": "v44/faces/era/raw/benzema_25.jpg",
-  "date": "28 Aug 2025",
-  "source": "Karim_Benzema_with_Al_ittihad_in_August_2025.jpg",
-  "from": "2023-24",
-  "box": [
-   0.3,
-   0.03,
-   0.7,
-   0.3
-  ],
-  "seed": [
-   0.5,
-   0.3
-  ]
+  "from": "2016-17"
  },
  {
   "name": "mbappe_26",
@@ -285,26 +192,12 @@
   ]
  },
  {
-  "name": "henry_07",
-  "key": "henry",
-  "src": "v44/faces/era/raw/henry_07a.jpg",
-  "date": "6 May 2007",
-  "source": "Thierry_Henry_(498018484).jpg",
-  "from": "2003-04",
-  "box": [
-   0.15,
-   0.15,
-   0.7,
-   0.65
-  ]
- },
- {
   "name": "henry_12",
   "key": "henry",
   "src": "v44/faces/era/raw/henry_12c.jpg",
   "date": "9 Jan 2012",
   "source": "Thierry_Henry_applauding_2012.jpg",
-  "from": "2009-10",
+  "from": "2003-04",
   "box": [
    0.4,
    0.0,
@@ -327,30 +220,12 @@
   ]
  },
  {
-  "name": "delpiero_96",
-  "key": "delpiero",
-  "src": "v44/faces/era/raw/delpiero_96.jpg",
-  "date": "22 May 1996",
-  "source": "Juventus_FC_-_Champions_League_1995-96_-_Alessandro_Del_Piero_e_Paulo_Sousa.jpg",
-  "from": "1997-98",
-  "box": [
-   0.0,
-   0.08,
-   0.45,
-   0.5
-  ],
-  "seed": [
-   0.45,
-   0.4
-  ]
- },
- {
   "name": "delpiero_07",
   "key": "delpiero",
   "src": "v44/faces/era/raw/delpiero_07.jpg",
   "date": "7 Oct 2007",
   "source": "Alessandro_Del_Piero_Juventus.jpg",
-  "from": "2003-04",
+  "from": "1997-98",
   "box": [
    0.25,
    0.05,
@@ -441,5 +316,13 @@
   "date": "2023",
   "source": "Senadores_da_57ª_Legislatura_(52689451805)_(cropped_-_3x4).jpg",
   "from": "1998-99"
+ },
+ {
+  "name": "stoichkov_c",
+  "key": "stoichkov",
+  "from": "1993-94",
+  "src": "v44/faces/cut/stoichkov.png",
+  "date": "undated (as a coach, ~2010s)",
+  "source": "cut/stoichkov.png (v1 cut, real photo)"
  }
 ]

@@ -5,11 +5,11 @@ d=sys.argv[1]
 GAPS={"place":0.3,"stand":0.25,"space":0.25,"clap":0.3,"eat":0.25,"none":0.25,"looks":0.45,"finish":0.5,"survive":0.35,"lot":0.3,"yt":0.2}
 subprocess.run(["ffmpeg","-loglevel","error","-y","-i",d+"/vo_take.mp3","-ac","1","-ar","44100",d+"/_t.wav"],check=True)
 w=wave.open(d+"/_t.wav"); sr=w.getframerate(); sw=w.getsampwidth(); pcm=w.readframes(w.getnframes()); w.close()
-tl=json.load(open(d+"/timing_take.json"))
+tl=json.load(open(d+"/timing_take.json")); take_e=[l["e"] for l in tl]
 out=b""; last=0; shift=0.0
 for i,l in enumerate(tl):
     if l["id"] in GAPS and i>0:
-        cut=(tl[i-1]["e"]+l["s"])/2; k=int(cut*sr)*sw
+        cut=(take_e[i-1]+l["s"])/2; k=int(cut*sr)*sw   # take times (v22's version read the already-shifted end: pauses landed inside words)
         out+=pcm[last:k]+b"\x00"*(int(GAPS[l["id"]]*sr)*sw); last=k; shift+=GAPS[l["id"]]
     l["s"]+=shift; l["e"]+=shift
     for x in l["words"]: x["s"]+=shift; x["e"]+=shift

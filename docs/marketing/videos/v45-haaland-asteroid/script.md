@@ -90,9 +90,13 @@ Contacts (bug ticks): 18.71 volley, 28.16 header, 33.40 / 34.36 / 35.19 / 36.06 
 Voice only: ElevenLabs "Adam", eleven_multilingual_v2, stability 0.9, style 0, speed 1.1, one take, about -14 LUFS (v22's
 gain and limiter). Deadpan beats 0.2–0.5 s before: place, stand, space, clap, eat, none, looks, finish, survive, lot, yt (`build/vo_pace.py`).
 No music, no effects.
+Fix vs v22 (9 Dec 2026): v22's `vo_pace.py` placed each pause from an end time it had already shifted, so later pauses
+landed inside words (here it cut "survi–ve"). This copy uses the take's own times; every line now matches `timing.json`
+(checked by cross-correlating the paced voice with the take). v22's copy still has the bug.
+Measured: -16.6 LUFS integrated, -1.3 dBTP (v22's chain: one gain to -16 LUFS + limiter, not -14).
 
 ## Safe area (FACT-KIB-019, x 64–940, y 270–1420)
-Score bug x 70–~720, y 300–354. Captions y 1300–1370, centred on x 502. Card y 470–1120, its caption y 1300.
+Score bug x 70–691, y 300–354 (measured). Captions: widest is x 148–857, y 1293–1352 (measured), centred on x 502. Card y 470–1120, its caption y 1300.
 
 ## How to rebuild
 All commands from `build/`. Big working files go to `/home/user/Tierlist/.recordings/v45/`.
