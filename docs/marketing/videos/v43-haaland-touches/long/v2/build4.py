@@ -186,15 +186,26 @@ def cam_caption(im, T, s, r):
     wd = tw(" ".join(w for w, _, _ in ch), f); pill_line(im, ch, T, (a0 + a1 - wd) / 2, y, size=size, name="capcam")
 CAP2 = 40; CAP2_W = 980; CAP_Y = {"b": 990, "t": 136}
 _C2 = {}
+CAP_WMAX = {"L05": 780, "L06": 780, "L10": 560, "L11": 560, "L12": 560}                                 # the split screen: keep a line inside one half
 def cap_chunks(key):
+    """One line at a time: each sentence, split into the fewest balanced pieces that fit (never a lone last word)."""
     if key in _C2: return _C2[key]
-    f = PX(CAP2); out, cur = [], []
+    f = PX(CAP2); mx = CAP_WMAX.get(key, CAP2_W); out, sent = [], []
+    sents, cur = [], []
     for w_ in LBY[key]["words"]:
-        if cur and tw(" ".join(x[0] for x in cur + [w_]), f) > CAP2_W: out.append(cur); cur = []
         cur.append(w_)
-        if w_[0][-1] in ".?!" and len(cur) >= 3: out.append(cur); cur = []
-    if cur: out.append(cur)
+        if w_[0][-1] in ".?!": sents.append(cur); cur = []
+    if cur: sents.append(cur)
+    if len(sents) > 1 and len(sents[-1]) < 3: last = sents.pop(); sents[-1] = sents[-1] + last
+    for st in sents:
+        n = 1
+        while True:
+            sz = len(st) / n; parts = [st[round(i * sz):round((i + 1) * sz)] for i in range(n)]
+            if all(tw(" ".join(x[0] for x in p_), f) <= mx for p_ in parts) or n >= len(st): break
+            n += 1
+        out += [p_ for p_ in parts if p_]
     _C2[key] = out; return out
+CAP_FORCE = {"L05": "bl", "L10": "bl", "L11": "bl", "L12": "bl"}      # + Harry 91.7: "into the empty space on the left"                                           # Harry 35.5: captions on the left, "where we want people to look"
 def cap_rect(key, mode, wd):
     y = CAP_Y["t" if mode == "tc" else "b"]; x = {"bc": (W - wd) / 2, "tc": (W - wd) / 2, "bl": 90, "br": W - 90 - wd}[mode]
     return (x - 16, y, x + wd + 16, y + 56)
@@ -206,7 +217,7 @@ def pill_line(im, ch, T, x, y, size=CAP2, name="cap"):
         d.text((cx, y + (lh - size * 1.18) / 2), w, font=f, fill=(150, 236, 120) if t <= T < e + 0.12 else (246, 247, 250)); cx += tw(w + " ", f)
     reg(name, (x - 16, y, x + wd + 16, y + lh))
 def caption(im, T):
-    r = next((r for r in LINES if r["start"] - 0.05 <= T <= r["end"] + 0.35), None)
+    r = next((r for r in reversed(LINES) if r["start"] - 0.05 <= T <= r["end"] + 0.35), None)
     if r is None: return
     s = SCN[scene_at(T)]
     if s["flags"] == "cam" and T < CAM_END.get(s["key"], 1e9): return cam_caption(im, T, s, r)
@@ -214,7 +225,7 @@ def caption(im, T):
     for c_ in cap_chunks(r["key"]):
         if T >= c_[0][1] - 0.05: ch = c_
     if ch is None: return
-    mode = "tc" if r["key"] == "L34" else LAYOUT["cap"].get(r["key"], "bc"); f = PX(CAP2)
+    mode = "tc" if r["key"] == "L34" else CAP_FORCE.get(r["key"]) or LAYOUT["cap"].get(r["key"], "bc"); f = PX(CAP2)
     wd = tw(" ".join(w for w, _, _ in ch), f); x0, y0, _, _ = cap_rect(r["key"], mode, wd); pill_line(im, ch, T, x0 + 16, y0)
 def caption_v3(im, T):
     r = next((r for r in LINES if r["start"] - 0.05 <= T <= r["end"] + 0.35), None)
@@ -289,6 +300,7 @@ class TrackReader:
         s.n = n; s.last = Image.frombuffer("RGB", (BD, BD), b); return s.last
 TRK = TrackReader()
 LAYOUT = json.load(open(R2 + "/layout.json")) if os.path.exists(R2 + "/layout.json") else {"bubble": {}, "cap": {}}
+NO_BUBBLE = {"L08"}                     # Harry 69.3 "cut": the two-finger gesture take; the picture plays alone here
 BUB_SPOTS = [(1735, 870), (185, 870), (1735, 335), (185, 335)]
 def bubble_xy(i):
     s = SCN[i]
@@ -304,8 +316,10 @@ def bubble_mask(d):
 def draw_bubble(im, T, i):
     s = SCN[i]; cx, cy = bubble_xy(i); d = 300 if s["key"] == "L34" else BD; u = T - s["t0"]
     if s["key"] in CAM_END: u = T - CAM_END[s["key"]]
-    prev = bubble_xy(i - 1) if i > 0 and SCN[i - 1]["key"] not in CAM_END else None
-    k = 1.0 if (prev == (cx, cy) and s["key"] not in CAM_END) else eout(min(1, max(0, u) / 0.28))
+    prev = bubble_xy(i - 1) if i > 0 else None
+    if s["key"] in CAM_END or prev is None: k = eout(min(1, max(0, u) / 0.28))            # first appearance: it pops in
+    else:
+        k = 1.0; m_ = eout(min(1, max(0, u) / 0.45)); cx, cy = prev[0] + (cx - prev[0]) * m_, prev[1] + (cy - prev[1]) * m_   # then it glides
     if k <= 0.02: return
     dd = max(8, int(d * k)); F = TRK.frame(int(round(T * FPS)))
     if dd != BD: F = F.resize((dd, dd), Image.BILINEAR)
@@ -397,7 +411,7 @@ def frame(T):
     corner_lock(im, T, s["key"])
     top_bar(im, T)
     if LAYOUT_MODE: return im
-    if not (ce is not None and T < ce): draw_bubble(im, T, i)
+    if not (ce is not None and T < ce) and s["key"] not in NO_BUBBLE: draw_bubble(im, T, i)
     if T < ENDS: caption(im, T)
     return im
 

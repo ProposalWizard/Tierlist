@@ -106,7 +106,7 @@ def s_promise(c):
 
 ES_SLOTS = [(120, 300, 840, 705), (1080, 300, 1800, 705)]      # two YouTube end-screen video slots (16:9, 720x405)
 ES_SUB = (500, 880, 100)                                         # the subscribe-button circle (cx, cy, r)
-ES_BUBBLE = (1440, 880, 150)                                     # Harry's bubble on the end screen
+ES_BUBBLE = (1500, 850, 150)                                     # Harry's bubble on the end screen
 def s_endscreen(c):
     """L34 + the last 8 s (Harry 257.5: "this is end screen vibes"): a clean YouTube end screen. Two video slots and the
     subscribe circle left empty (faint guides only); Harry in a bubble; a small CTA. No captions over the slots."""
@@ -117,7 +117,7 @@ def s_endscreen(c):
     a = min(1, c.u / 0.4); L.putalpha(L.getchannel("A").point(lambda v: int(v * a))); im.alpha_composite(L)
     for i, b in enumerate(ES_SLOTS): reg(f"label:slot{i}", b)
     reg("label:sub", (x - r, y - r, x + r, y + r))
-    tifo(im, "Who next? Tell me in the comments", ES_BUBBLE[0], ES_BUBBLE[1] + ES_BUBBLE[2] + 50, size=26, bg=WHITE, k=pop(c.u - c.w("comments")), name="whonext")
+    tifo(im, "Who next? Tell me in the comments", ES_BUBBLE[0], ES_BUBBLE[1] + ES_BUBBLE[2] + 46, size=26, bg=WHITE, k=pop(c.u - c.w("comments")), name="whonext")
     return im
 
 SCENES.update({"L01": (S2.s_hero, "cam"), "L05": (s_split4, "wipe"), "L09": (s_promise, "wipe"), "L24": (S2.s_onetouch_card, "punch"),
