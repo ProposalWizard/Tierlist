@@ -110,7 +110,7 @@ KIT_OF = {"haaland": "haaland", "rvn": "rvn", "def1": "def", "def2": "def2", "de
 def men(*items): return [(J, B.KITS[KIT_OF[n]], n) for J, n in items]
 
 PH = REPO + "/.recordings/statics/photos/"; PH2 = ROOT + "/photos/"
-RH = clean(trim(Image.open(PH + "cut_haaland_fists.png").convert("RGBA")))
+RH = clean(trim(Image.open(PH2 + "cut_haaland_fullbody.png").convert("RGBA")))   # full body (v2, Harry)
 RR = clean(trim(Image.open(PH2 + "cut_rvn_birefnet-general.png").convert("RGBA")))
 HHEAD = Image.open(PH + "heads/Haaland.png").convert("RGBA")
 def _fade_bottom(L, n):
@@ -277,16 +277,16 @@ def caption(im, T):
 # ================================================================== real photos: hook, tease, reveal, end
 PL_TOP = BAR_Y + 100 + 64 + 26; FEET = 1190
 _CUT = {}
-HH, RH_H = 660, 640                   # Haaland (half body, bottom faded) and Van Nistelrooy (full body) heights
+HH, RH_H = 672, 640                   # Haaland (half body, bottom faded) and Van Nistelrooy (full body) heights
 def cut(name):
     if name not in _CUT:
-        if name == "haaland": _CUT[name] = outline2(pad(_fade_bottom(sized(RH, HH), 150), 12))
+        if name == "haaland": _CUT[name] = outline2(pad(sized(RH, HH), 12))
         elif name == "rvn": _CUT[name] = outline2(pad(sized(RR, RH_H), 12))
         elif name == "sil": _CUT[name] = outline2(pad(silhouette(sized(RR, RH_H)), 12))
     return _CUT[name]
 def real_pair(im, drop=1.0, slide=0.0, other="none", fill=0.0, q=True, lift=0.0, o_out=0.0, hslide=None, mshift=0.0):
     hc = cut("haaland"); cx = 540 - 250 * (slide if hslide is None else hslide)
-    yb = FEET + 70 - hc.height
+    yb = FEET + 40 - hc.height
     y = -hc.height + (yb + hc.height) * drop - (yb + hc.height) * lift
     if drop < 1:
         for k in range(1, 4): im.alpha_composite(_fade(hc, 0.2 / k), (int(cx - hc.width / 2), int(y - k * 80)))
