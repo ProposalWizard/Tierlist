@@ -41,8 +41,13 @@ W, H, FPS, DUR = 1080, 1920, 30, 17.0
 PAN_END = 16.1          # s, pan stops here and holds
 PAN_TRAVEL = 1.317      # frame widths
 SWAPS = [0.30, 1.10, 2.20, 2.63, 4.30, 5.75, 8.20, 10.10, 11.55, 13.20, 14.60]
-POP = [0.5, 1.0]        # badge scale on the swap frame and the next
-GREY = [0.5, 1.0]       # how grey the player is on those frames
+# v2 (frame by frame on the reference, Navas 0.27-0.33 s, Modric 14.63 s):
+# frame 1 a tiny badge (~15 %) and no grey yet, frame 2 ~55 % and the player
+# half grey, frame 3 full size and fully grey. The grey is soft and light
+# (lifted blacks), not a hard black-and-white.
+POP = [0.15, 0.55, 1.0]   # badge scale on the three frames
+GREY = [0.0, 0.45, 1.0]   # how grey the player is on those frames
+BPM, BEAT0 = 120.0, 0.20  # our music grid; every badge lands on a note of it
 
 
 # ---------------------------------------------------------------- badges
@@ -145,86 +150,79 @@ def body_mask(photo_np, box, chest=None, size=None):
 
 
 # ---------------------------------------------------------------- music
-def make_music(path, bpm=120.0, dur=DUR, sr=44100, start=0.5):
-    """Original upbeat instrumental: kick, clap, hats, bass, plucked chords
-    (B minor - G - D - A), same tempo and energy as the reference bed."""
+def make_music(path, accents=(), bpm=BPM, dur=DUR, sr=44100, start=BEAT0):
+    """Original calm melodic bed in the reference's tone: 120 BPM, no drums,
+    no bass, a soft mid-range keys melody moving in eighth notes over gentle
+    chords (E minor - C - G - D), warm (little top end), sustained notes.
+    Every time in `accents` gets a stronger, higher melody note with its
+    chord, so each badge lands on a note. Our own notes; no reference audio."""
     n = int(dur * sr)
     out = np.zeros(n, np.float32)
-    beat = 60.0 / bpm
-    rng = np.random.default_rng(7)
+    half = 60.0 / bpm
     t_all = np.arange(n) / sr
+    midi = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
     def add(sig, at):
-        i = int(at * sr)
-        if i >= n:
+        i = int(round(at * sr))
+        if i >= n or i + len(sig) <= 0:
             return
-        j = min(n, i + len(sig))
-        out[i:j] += sig[: j - i]
+        a0 = max(0, -i); i = max(0, i)
+        j = min(n, i + len(sig) - a0)
+        out[i:j] += sig[a0:a0 + j - i]
 
-    def kick():
-        t = np.arange(int(0.35 * sr)) / sr
-        f = 50 + 110 * np.exp(-t * 30)
-        return (np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-t * 9)).astype(np.float32) * 0.9
-
-    def clap():
-        t = np.arange(int(0.25 * sr)) / sr
-        nz = rng.standard_normal(len(t)).astype(np.float32)
-        env = np.exp(-t * 22) + 0.6 * np.exp(-np.maximum(t - 0.012, 0) * 30) * (t > 0.012)
-        nz = np.convolve(nz, np.ones(3) / 3, "same")
-        return nz * env * 0.35
-
-    def hat(open_=False):
-        t = np.arange(int((0.18 if open_ else 0.05) * sr)) / sr
-        nz = rng.standard_normal(len(t)).astype(np.float32)
-        nz = np.diff(np.concatenate([[0], nz]))            # bright
-        return nz * np.exp(-t * (14 if open_ else 70)) * 0.12
-
-    def tone(freq, length, kind="pluck", amp=0.2):
+    def keys(m, length, amp):
+        """Soft electric-piano: sine + quiet bell partial, gentle attack."""
+        f = midi(m)
         t = np.arange(int(length * sr)) / sr
-        if kind == "bass":
-            s = np.sign(np.sin(2 * np.pi * freq * t)) * 0.5 + np.sin(2 * np.pi * freq * t)
-            s = np.convolve(s, np.ones(24) / 24, "same")
-            env = np.minimum(1, t * 200) * np.exp(-t * 3)
-        else:
-            s = sum(np.sin(2 * np.pi * freq * k * t + k) / k ** 1.3 for k in range(1, 6))
-            env = np.minimum(1, t * 400) * np.exp(-t * 6)
+        s = (np.sin(2 * np.pi * f * t + 0.6 * np.sin(2 * np.pi * f * t) * np.exp(-t * 6))
+             + 0.18 * np.sin(2 * np.pi * 2 * f * t) * np.exp(-t * 4)
+             + 0.05 * np.sin(2 * np.pi * 3.5 * f * t) * np.exp(-t * 9))
+        env = np.minimum(1, t / 0.012) * np.exp(-t * 2.2)
         return (s * env * amp).astype(np.float32)
 
-    midi = lambda m: 440.0 * 2 ** ((m - 69) / 12)
-    prog = [(47, [59, 62, 66]), (43, [59, 62, 67]), (38, [57, 62, 66]), (45, [57, 61, 64])]
-    bar = 4 * beat
-    b = 0
-    tpos = start
-    while tpos < dur:
-        root, chord = prog[(b // 4) % 4] if False else prog[b % 4]
-        for k in range(4):                                   # 4 beats a bar
-            at = tpos + k * beat
-            add(kick(), at)
-            if k in (1, 3):
-                add(clap(), at)
-            add(hat(), at + beat / 2)
-            add(hat(), at + beat / 4 * 3) if k == 3 else None
-            add(tone(midi(root), beat * 0.45, "bass", 0.32), at)
-            add(tone(midi(root + 12), beat * 0.4, "bass", 0.18), at + beat / 2)
-        for k, at in enumerate([0, 0.75, 1.5, 2.5, 3.0]):    # pluck rhythm
-            for m in chord:
-                add(tone(midi(m + 12), beat * 0.6, "pluck", 0.07), tpos + at * beat)
-        if b % 2 == 1:                                       # little lead fill
-            for k, m in enumerate([chord[2] + 12, chord[1] + 12, chord[0] + 12, chord[1] + 12]):
-                add(tone(midi(m + 12), beat * 0.3, "pluck", 0.05), tpos + 2 * beat + k * beat / 2)
-        tpos += bar
-        b += 1
-    # soft lead-in so the first 0.5 s is not silent, fade out at the end
-    out += (np.sin(2 * np.pi * midi(59) * t_all) * 0.03 * np.clip(1 - t_all / start, 0, 1)).astype(np.float32)
-    fade = np.clip((dur - t_all) / 0.6, 0, 1)
-    out *= fade
-    out = np.tanh(out * 1.2) / np.tanh(1.2)
+    def pad(ms, length, amp):
+        t = np.arange(int(length * sr)) / sr
+        s = sum(np.sin(2 * np.pi * midi(m) * t) + 0.3 * np.sin(2 * np.pi * midi(m) * 1.003 * t)
+                for m in ms)
+        env = np.minimum(1, t / 0.25) * np.minimum(1, (length - t) / 0.3)
+        return (s * env * amp).astype(np.float32)
+
+    # E minor - C - G - D, one chord per 4 s; a melody note on every beat (0.5 s)
+    chords = [[52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57]]
+    lines = [[71, 67, 64, 67, 71, 74, 72, 71],     # over Em
+             [72, 67, 64, 67, 72, 76, 74, 72],     # over C
+             [74, 71, 67, 71, 74, 79, 78, 74],     # over G
+             [74, 69, 66, 69, 74, 78, 76, 74]]     # over D
+    accents = sorted(accents)
+    k = 0
+    while start + k * half < dur:
+        at = start + k * half
+        c = (k // 8) % 4
+        if k % 8 == 0:
+            add(pad([m + 12 for m in chords[c]], 8 * half + 0.3, 0.020), at)
+            add(keys(chords[c][0], 1.6, 0.10), at)
+        is_acc = any(abs(at - a) < 0.02 for a in accents)
+        m = lines[c][k % 8]
+        if is_acc:                                 # the badge note: up an octave step, louder, with its chord
+            add(keys(chords[c][2] + 24, 1.4, 0.24), at)
+            for cm in chords[c]:
+                add(keys(cm + 12, 1.2, 0.07), at)
+        else:
+            add(keys(m, 0.9, 0.14 if k % 2 == 0 else 0.10), at)
+        k += 1
+    out += (np.sin(2 * np.pi * midi(64) * t_all) * 0.02 * np.clip(1 - t_all / max(start, 0.05), 0, 1)).astype(np.float32)
+    # a little room: two short echoes, then soften the top end
+    for d, g in ((0.09, 0.22), (0.23, 0.12)):
+        sh = int(d * sr)
+        out[sh:] += out[:-sh] * g
+    out = np.convolve(out, np.ones(6) / 6, "same").astype(np.float32)
+    out *= np.clip((dur - t_all) / 0.6, 0, 1)
+    out = np.tanh(out * 1.1) / np.tanh(1.1)
     out /= max(1e-6, np.abs(out).max() / 0.89)
     pcm = (out * 32767).astype(np.int16)
-    st = np.stack([pcm, pcm], 1)
     with wave.open(path, "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
-        wf.writeframes(st.tobytes())
+        wf.writeframes(np.stack([pcm, pcm], 1).tobytes())
 
 
 # ---------------------------------------------------------------- render
@@ -263,7 +261,7 @@ def main():
 
     base = np.asarray(big, np.float32)
     grey = base @ np.array([0.299, 0.587, 0.114], np.float32)
-    grey = np.repeat(grey[:, :, None], 3, 2) * 0.97 + 4      # same flat grey look
+    grey = np.repeat(grey[:, :, None], 3, 2) * 0.80 + 34     # soft, light grey (as the reference)
 
     shield = retired_shield()
     if a.retired_badge:
@@ -277,26 +275,36 @@ def main():
         box = [v * k for v in p["box"]]
         cx, cy = p["chest"][0] * k, p["chest"][1] * k
         mask = body_mask(np.asarray(big), box, (cx, cy), p["size"] * k)
+        for ex in p.get("exclude", []):                   # someone else's kit / the pennant
+            x0e, y0e, x1e, y1e = [int(v * k) for v in ex]
+            mask[y0e:y1e, x0e:x1e] = 0
         src = shield if p["badge"] == "retired" else Image.open(p["badge"]).convert("RGBA")
         bw = int(p["size"] * k)
         bh = int(bw * src.height / src.width)
         b = with_shadow(src.resize((bw, bh), Image.LANCZOS))
         # swap time: the reference's, nudged so he is well on screen
-        ts = SWAPS[i]
+        half = 60.0 / BPM                                 # snap to our beat grid
+        ts = BEAT0 + round((SWAPS[i] - BEAT0) / half) * half
         for _ in range(200):
             sx = cx - pan_x(ts)
             if 0.12 * W <= sx <= 0.88 * W:
                 break
-            ts += 0.05 if sx > 0.88 * W else -0.05
+            ts += half if sx > 0.88 * W else -half
             ts = min(max(ts, 0.2), DUR - 1.0)
         if not (0.0 <= cx - pan_x(ts) <= W):
             print(f"  WARNING: {p['name']} is off screen at his swap; check chest x / crop")
+        if "beat" in p:                                   # hand-picked landing time
+            ts = float(p["beat"])
+        land = int(round(ts * FPS))                       # full-size frame = the note
         players.append(dict(name=p["name"], mask=mask, badge=b, cx=cx, cy=cy,
-                            f0=int(round(ts * FPS))))
+                            f0=land - (len(POP) - 1), land_t=land / FPS))
         print(f"  {p['name']:<12} swap {ts:5.2f}s  badge {bw}px  ({p['badge']})")
 
     wav = os.path.splitext(a.out)[0] + ".music.wav"
-    make_music(wav)
+    make_music(wav, accents=[pl["land_t"] for pl in players])
+    for pl in players:
+        print(f"  {pl['name']:<12} badge lands {pl['land_t']:.3f}s, note at "
+              f"{BEAT0 + round((pl['land_t'] - BEAT0) * BPM / 60) * 60 / BPM:.3f}s")
 
     nfr = int(DUR * FPS)
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
