@@ -28,7 +28,7 @@ FIVE={'MES':dict(n='MESSI',f='ar',c='#4aa3e8',t=[0,1,3,1,0,4,4,3,4,1,1,3,4,2,2,2
  'BEN':dict(n='BENZEMA',f='fr',c='#3b5bdb',t=[0,1,2,2,3,0,0,1,1,1,2,2,1,4,4,1,2,0,4,3,0,2,0]),
  'INI':dict(n='INIESTA',f='es',c='#e8a317',t=[0,1,3,1,1,3,5,3,5,1,1,3,4,2,2,0,2,0,0,0,0,0,0],ret=21)}
 IMG=['facup','laliga','cl','pl','cl','cl','worldcup','cl','euros','laliga','cl','cl','cl','cl','cl','laliga','laliga','copa','cl','worldcup','copa','ligue1','ligue1']
-def five(secs=None,flags=False,key='five'):
+def five(secs=None,flags=True,key='five'):
     import sys;sys.path.insert(0,f'{H}/honours');import five as F
     A=f'{V}/c24-five-assets';ren={'liga':'laliga','ucl':'cl','seriea':'serie_a'}
     NM={'MES':('MESSI','#4aa3e8','messi'),'RON':('RONALDO','#e0302a','ronaldo'),'NEY':('NEYMAR','#2fb35a','neymar'),'BEN':('BENZEMA','#3b5bdb','benzema'),'INI':('INIESTA','#e8a317','iniesta')}
@@ -64,5 +64,4 @@ def mvr(secs=None):
     run('mvr',D,secs)
 if __name__=='__main__':
     a=sys.argv[1:];secs=a[a.index('--stills')+1] if '--stills' in a else None
-    if a[0]=='fiveflag':five(secs,True,'fiveflag')
-    else:globals()[a[0]](secs)
+    globals()[a[0]](secs)

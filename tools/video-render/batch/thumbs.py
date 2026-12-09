@@ -43,18 +43,25 @@ def five_thumb(key='five'):
     A=V+'/c24-five-assets';P=[('ron','50% 22%','#e0302a'),('mes','50% 25%','#4aa3e8'),('ney','50% 25%','#2fb35a'),('ben','50% 22%','#3b5bdb'),('ini','50% 25%','#e8a317')]
     off=[0,70,0,70,0]
     cards=''.join(f'<div style="position:absolute;left:{28+i*204}px;top:{560+off[i]}px;width:190px;height:700px;border-radius:30px;overflow:hidden;border:5px solid #fff;box-shadow:0 14px 36px rgba(0,0,0,.5);background:{c}"><img src="file://{A}/thumb/{k}.jpg" style="width:100%;height:100%;object-fit:cover;object-position:{pos}"></div>' for i,(k,pos,c) in enumerate(P))
-    tr=''.join(f'<img src="file://{A}/trophies/{t}.png" style="height:{h}px;margin:0 14px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))">' for t,h in (('laliga',210),('cl',290),('worldcup',210)))
+    from PIL import Image
+    import os
+    tr=''
+    # World Cup in the exact middle, the other two equally spaced either side; each trimmed to its visible pixels
+    for t,h,cx in (('laliga',230,200),('worldcup',300,540),('cl',300,880)):
+        im=Image.open(f'{A}/trophies/{t}.png').convert('RGBA');im=im.crop(im.getchannel('A').getbbox())
+        tp=f'/tmp/thumb_{t}_trim.png';im.save(tp);w=h*im.width/im.height
+        tr+=f'<img src="file://{tp}" style="position:absolute;left:{cx-w/2:.0f}px;top:{1620-h}px;height:{h}px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))">'
     html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 45%,#5b3fd0 0%,#3a25a0 45%,#1d1250 100%)">
 <div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 40px,transparent 40px 120px)"></div>
 <div style="position:absolute;top:110px;width:100%;text-align:center;font-weight:900;font-size:150px;line-height:146px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)"><div>MOST</div><div style="color:#ffd65a">TROPHIES</div></div>
 {cards}
-<div style="position:absolute;top:1360px;width:100%;display:flex;justify-content:center;align-items:flex-end">{tr}</div>
-<div style="position:absolute;top:1660px;width:100%;text-align:center;font-weight:900;font-size:62px;line-height:68px;text-shadow:0 4px 20px rgba(0,0,0,.5)">5 LEGENDS<br><span style="color:#5cf0c4">SEASON BY SEASON</span></div>
+{tr}
+<div style="position:absolute;top:1680px;width:100%;text-align:center;font-weight:900;font-size:62px;line-height:68px;text-shadow:0 4px 20px rgba(0,0,0,.5)">5 LEGENDS<br><span style="color:#5cf0c4">SEASON BY SEASON</span></div>
 <div style="position:absolute;bottom:40px;width:100%;text-align:center;font-weight:900;font-style:italic;font-size:40px;letter-spacing:7px;opacity:.9">KNOWITBALL</div></div></body></html>'''
     shoot(html,f'{V}/b-{key}-thumbnail.png')
 if __name__=='__main__':
     for i in sys.argv[1:]:
-        if i in('five','fiveflag'):five_thumb(i)
+        if i in('five',):five_thumb(i)
         elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
         elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')
         else:winners(i)

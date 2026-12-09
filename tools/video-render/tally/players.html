@@ -45,7 +45,7 @@ const eatStag=n=>Math.min(.25,.85/n);
 function row(k,y,num,pulse=0,boost=1,x2={}){ // the number bar and the badge tile are ONE shape; in fx mode the tile holds the season's club logo and the player's cut-out stands in front of it
  const bw=barW(num),bx=X0,tx=bx+bw-(bw>0?26:0),right=tx+TILEW,ctr=(bx+right)/2,cy=y+RH/2,flash=Math.min(.42,pulse*.42);
  g.save();g.translate(ctr,y+RH);g.scale(boost*(1+.06*pulse),boost*(1-.10*pulse));g.translate(-ctr,-(y+RH));
- if(bw>0){rr(bx,y,tx-bx+60,RH,34);g.fillStyle=k.color;g.fill();if(FL[k.code]){g.save();rr(bx,y,tx-bx+60,RH,34);g.clip();flagFill(FL[k.code],bx,y,D.flagW||700,RH);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(bx,y,tx-bx+60,RH);g.restore()}
+ if(bw>0){rr(bx,y,tx-bx+60,RH,34);g.fillStyle=k.color;g.fill();
   t(String(num),bx+bw-52,cy+6,(num>=100?150:164)*(RH/232)*(1+.16*pulse),"#fff",{a:"right",w:800,maxW:bw-70});if(flash>0){g.save();g.globalAlpha=flash;g.fillStyle="#fff";rr(bx,y,tx-bx+60,RH,34);g.fill();g.restore()}}
  g.save();rr(tx,y,TILEW,RH,34);g.fillStyle=k.color;g.fill();if(FL[k.code]){g.save();rr(tx,y,TILEW,RH,34);g.clip();flagFill(FL[k.code],tx,y,TILEW,RH);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(tx,y,TILEW,RH);g.restore()}
  if(D.fx&&!D.plainTile){g.save();rr(tx,y,TILEW,RH,34);g.clip();const lg=x2.logo&&LG[x2.logo];
