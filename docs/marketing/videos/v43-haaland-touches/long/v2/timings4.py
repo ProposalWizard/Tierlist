@@ -52,7 +52,7 @@ def check_edges(e, pieces, thr):
 def main():
     global room
     os.makedirs(REC, exist_ok=True); x = load_src(); e = env_db(x)
-    q = np.where(e < np.percentile(e, 8) + 2)[0]                       # the quietest 10 ms frames of the take = his room
+    q = np.where((e > np.percentile(e, 10)) & (e < np.percentile(e, 30)))[0]   # his room: quiet frames, but never digital silence
     tone = np.concatenate([x[i * SR // 100:(i + 1) * SR // 100] for i in q[:400]])
     def room(k): return np.resize(tone, k).astype(np.float32)
     thr = -48.0                                                         # below his speech (-20..-35 dB), at breath level
@@ -66,35 +66,54 @@ def main():
         if n_[1] < p[2] + 0.02 and n_[1] > p[1]:
             lo, hi = int((min(n_[1], p[2]) - 0.1) * 100), int((max(n_[1], p[2]) + 0.1) * 100); cut = (lo + int(np.argmin(e[lo:hi]))) / 100
             p[2] = n_[1] = cut
+    # v4: no dead air inside a take either (L15 had 1.3 s of silence after "goals"): keep 0.10 s before his first sound
+    # and 0.16 s after his last (>-42 dB), cut at the quietest 10 ms there
+    for p in pieces:
+        ex = any(len(c) > 2 for c in EDL["lines"][p[0]]["clips"])
+        seg = e[int(p[1] * 100):int(p[2] * 100)]; on = np.where(seg > -42)[0]
+        if not len(on) or ex: continue
+        a0, b0 = p[1] + on[0] / 100, p[1] + (on[-1] + 1) / 100
+        if a0 - p[1] > 0.10: p[1] = round(a0 - 0.10, 2)
+        if p[2] - b0 > 0.16: p[2] = round(b0 + 0.16, 2)
     bad = check_edges(e, pieces, thr); print("cuts on loud audio:", bad or "none")
-    # 2. lay them out
-    out, T, rows = [], LEAD, [dict(key=r["key"], chapter=r["chapter"], cam=bool(r.get("cam")), fx=r.get("fx"), hold=HOLD.get(r["key"], 0.0),
-                                   text=r["text"], clips=[]) for r in EDL["lines"]]
-    prev = None
+    # 2. lay them out. Every piece is placed with a 24 ms crossfade into its neighbours (Harry: "really work on the voice cuts"),
+    #    each take is levelled toward his median speech level (max 4 dB), and a continuous room-tone bed runs under the lot.
+    rows = [dict(key=r["key"], chapter=r["chapter"], cam=bool(r.get("cam")), fx=r.get("fx"), hold=HOLD.get(r["key"], 0.0),
+                 text=r["text"], clips=[]) for r in EDL["lines"]]
+    def speech_db(a0, a1):
+        ee = e[int(a0 * 100):int(a1 * 100)]; ee = ee[ee > -40]
+        return float(np.percentile(ee, 70)) if len(ee) > 5 else None
+    lv = [speech_db(a, b) for _, a, b in pieces]; med = float(np.median([l for l in lv if l is not None]))
+    gains = [1.0 if l is None else 10 ** (float(np.clip((med - l) * 0.7, -4, 4)) / 20) for l in lv]
+    XF = 0.012; place = []                                    # (timeline start, kind, payload, gain)
+    T, prev = LEAD, None
     def quiet(a0, a1): return a1 > a0 and e[max(0, int(a0 * 100)):int(a1 * 100) + 1].max() < -38
     for n, (i, a, b) in enumerate(pieces):
         if prev is not None:
-            pi, pa, pb = prev; real = a - pb; same_src = 0 <= real <= 2.5
+            pi, pa, pb, pg = prev; real = a - pb; same_src = 0 <= real <= 2.5
             if i == pi and same_src:                                            # his own pause inside a line
-                if real <= IN_CAP: out.append(x[int(pb * SR):int(a * SR)]); gap = real
+                if real <= IN_CAP: place.append((T, "src", (pb, a), pg)); gap = real
                 else:
-                    h = int(0.15 * SR); t_ = int((IN_CAP - 0.15) * SR)
-                    out.append(np.concatenate([x[int(pb * SR):int(pb * SR) + h], x[int(a * SR) - t_:int(a * SR)]])); gap = IN_CAP
+                    place.append((T, "src", (pb, pb + 0.15), pg)); place.append((T + 0.15, "src", (a - (IN_CAP - 0.15), a), pg)); gap = IN_CAP
             else:
                 gap = (JOIN_IN if i == pi else LINE_GAP) + (rows[pi]["hold"] if i != pi else 0)
                 if same_src and real < gap: gap = real
-                k = int(gap * SR); pre = min(gap, 0.3)
-                fill = room(k)
-                if quiet(a - pre, a):                                           # keep his breath right before the word
-                    br = x[int(a * SR) - min(k, int(pre * SR)):int(a * SR)]; fill[len(fill) - len(br):] = br
-                out.append(fill)
+                pre = min(gap, 0.3); place.append((T, "room", gap, 1.0))
+                if quiet(a - pre, a): place.append((T + gap - pre, "src", (a - pre, a), gains[n]))   # keep his breath right before the word
             T += gap
-        seg = x[int(a * SR):int(b * SR)].copy(); f = int(0.012 * SR); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
         rows[i]["clips"].append(dict(src_in=round(a, 3), src_out=round(b, 3), at=round(T, 3)))
-        out.append(seg); T += b - a; prev = (i, a, b)
-    v = np.concatenate([np.zeros(int(LEAD * SR), np.float32)] + out); voice_end = len(v) / SR
-    total = voice_end + LAST_POST + 8.0;   # v4: a 14 s YouTube end screen (L34 + 8 s)
-    v = np.pad(v, (0, int(total * SR) + SR - len(v)))
+        place.append((T, "src", (a, b), gains[n])); T += b - a; prev = (i, a, b, gains[n])
+    voice_end = T
+    total = voice_end + LAST_POST + 8.0                                         # v4: a 14 s YouTube end screen (L34 + 8 s)
+    v = (room(int((total + 1) * SR)) * 0.5).astype(np.float32)                 # the room-tone bed: never dead silence
+    F = int(2 * XF * SR); up = np.linspace(0, 1, F, dtype=np.float32)
+    for t0, kind, pay, g in place:
+        if kind == "src": a, b = pay; seg = x[int((a - XF) * SR):int((b + XF) * SR)] * g
+        else: seg = room(int((pay + 2 * XF) * SR)) * 0.5                     # + the bed = his room level
+        seg = seg.astype(np.float32).copy(); seg[:F] *= up; seg[-F:] *= up[::-1]
+        s0 = int((t0 - XF) * SR); v[s0:s0 + len(seg)] += seg[:max(0, len(v) - s0)]
+    JOINS = [(round(t0, 3), kind) for t0, kind, _, _ in place]
+    json.dump(JOINS, open(REC + "/joins.json", "w"))
     sf.write(REC + "/voice.wav", v, SR, subtype="PCM_16")
     # 3. word times from the finished voice
     from faster_whisper import WhisperModel

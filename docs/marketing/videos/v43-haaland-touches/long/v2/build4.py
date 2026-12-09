@@ -302,6 +302,10 @@ class TrackReader:
 TRK = TrackReader()
 LAYOUT = json.load(open(R2 + "/layout.json")) if os.path.exists(R2 + "/layout.json") else {"bubble": {}, "cap": {}}
 NO_BUBBLE = set()
+# Harry (9 Dec): "my face doesn't need to be in the corner of all shots". Face only where he was on camera in v3, where
+# there is space, and where he looks at the lens (v4/gaze.json, mediapipe eye blendshapes: share of frames looking down).
+FACE_SCENES = {"L24": "bubble", "L31": "bubble", "L32": "card"}
+PANEL = R2 + "/panel_L05.mp4"
 BUB_SPOTS = [(1740, 845), (185, 870), (1735, 335), (185, 335)]
 def bubble_xy(i):
     s = SCN[i]
@@ -315,21 +319,50 @@ def bubble_mask(d):
         _BM[d] = (m, sh.filter(ImageFilter.GaussianBlur(14)))
     return _BM[d]
 def draw_bubble(im, T, i):
-    s = SCN[i]; cx, cy = bubble_xy(i); d = 300 if s["key"] == "L34" else BD; u = T - s["t0"]
-    if s["key"] in CAM_END: u = T - CAM_END[s["key"]]
-    prev = bubble_xy(i - 1) if i > 0 else None
-    wd_ = 0.4 if ("wipe" in s["flags"] and s["key"] not in CAM_END) else 0.0     # wait for the wipe: never pops over the old picture
-    if s["key"] in CAM_END or prev is None or prev[0] != cx: k = eout(min(1, max(0, u - wd_) / 0.28))   # first appearance / other side: it pops in (never slides across the picture)
-    else:
-        k = 1.0; m_ = eout(min(1, max(0, u) / 0.45)); cx, cy = prev[0] + (cx - prev[0]) * m_, prev[1] + (cy - prev[1]) * m_   # then it glides
+    s = SCN[i]; style = FACE_SCENES.get(s["key"])
+    if style is None: return
+    cx, cy = bubble_xy(i); d = BD if style == "bubble" else 360; u = T - s["t0"]
+    wd_ = 0.4 if "wipe" in s["flags"] else 0.0
+    k = min(eout(min(1, max(0, u - wd_) / 0.28)), eout(min(1, max(0, s["t1"] - T - 0.05) / 0.25)))
     if k <= 0.02: return
-    dd = max(8, int(d * k)); F = TRK.frame(int(round(T * FPS)))
-    if dd != BD: F = F.resize((dd, dd), Image.BILINEAR)
-    m, sh = bubble_mask(dd); 
-    if dd == d: im.alpha_composite(sh, (int(cx - d / 2 - 40), int(cy - d / 2 - 40)))
-    im.paste(F.convert("RGBA"), (int(cx - dd / 2), int(cy - dd / 2)), m)
-    ImageDraw.Draw(im).ellipse([cx - dd / 2, cy - dd / 2, cx + dd / 2, cy + dd / 2], outline=(255, 255, 255, 90), width=2)
+    dd = max(8, int(d * k)); F = TRK.frame(int(round(T * FPS))).resize((dd, dd), Image.BILINEAR)
+    if style == "bubble": m, sh = bubble_mask(dd)
+    else:
+        m = Image.new("L", (dd * 2, dd * 2), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, dd * 2 - 1, dd * 2 - 1], radius=int(dd * 0.16), fill=255); m = m.resize((dd, dd), Image.LANCZOS)
+        sh = Image.new("RGBA", (dd + 80, dd + 80), (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle([40, 46, 40 + dd, 46 + dd], radius=int(dd * 0.16), fill=(0, 0, 0, 120)); sh = sh.filter(ImageFilter.GaussianBlur(14))
+    im.alpha_composite(sh, (int(cx - dd / 2 - 40), int(cy - dd / 2 - 40))); im.paste(F.convert("RGBA"), (int(cx - dd / 2), int(cy - dd / 2)), m)
     reg("bubble", (cx - dd / 2, cy - dd / 2, cx + dd / 2, cy + dd / 2))
+class PanelReader:
+    """L05: his camera as the right half of the split (Harry: "put his facecam as the full RIGHT HALF")."""
+    def __init__(s): s.p = None; s.n = -10; s.n0 = None
+    def frame(s, T):
+        if s.n0 is None:
+            if not os.path.exists(PANEL): return None
+            s.n0 = json.load(open(PANEL + ".json"))["n0"]
+        n = int(round(T * FPS)) - s.n0
+        if n < 0: return None
+        if s.p is None or n != s.n + 1:
+            if s.p: s.p.kill()
+            s.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{n / FPS:.4f}", "-i", PANEL, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE); s.n = n - 1
+        b = s.p.stdout.read(960 * H * 3)
+        if len(b) < 960 * H * 3: s.p = None; return getattr(s, "last", None)
+        s.n = n; s.last = Image.frombuffer("RGB", (960, H), b).convert("RGBA"); return s.last
+PNL = PanelReader(); SC.PANEL = PNL.frame
+def make_panel():
+    s_ = next(x for x in SCN if x["key"] == "L05"); t0 = s_["t0"]; t1 = word_at("L06", "But") + 0.6
+    cl = sorted([c for r in LINES for c in r["clips"]], key=lambda c: c["at"]); tmp = SCR + "/pnl"; os.makedirs(tmp, exist_ok=True); parts = []
+    n0 = int(round(t0 * FPS)); done = n0
+    for j, c in enumerate(cl):
+        a_, b_ = c["at"], (cl[j + 1]["at"] if j + 1 < len(cl) else TOTAL)
+        if b_ <= t0 or a_ >= t1: continue
+        lo, hi = max(a_, t0), min(b_, t1); n = int(round(hi * FPS)) - done; done += n
+        out = f"{tmp}/{j:03d}.mp4"; parts.append(out)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{c['src_in'] + lo - a_:.3f}", "-i", SRC, "-frames:v", str(n), "-an",
+                        "-vf", f"fps={FPS},crop=640:720:325:0,scale=960:1080:flags=lanczos,eq=brightness=0.04:contrast=1.08:saturation=1.08:gamma=1.12",
+                        "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p", out], check=True)
+    open(tmp + "/list.txt", "w").write("".join(f"file '{q}'\n" for q in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", tmp + "/list.txt", "-c", "copy", PANEL], check=True)
+    json.dump(dict(n0=n0), open(PANEL + ".json", "w")); shutil.rmtree(tmp); print("->", PANEL, f"{t0:.2f}-{t1:.2f} s")
 def make_camtrack():
     """One square facecam track for the whole timeline: each take plays where its words are; between takes the
     source simply runs on (no freeze). Read by draw_bubble."""
@@ -534,7 +567,7 @@ if __name__ == "__main__":
         for k, v in sorted(bad.items(), key=lambda kv: kv[1][0]): print(f"{k[0]} {k[1]} x {k[2]}: {len(v)} frames, {v[0]:.1f}-{v[-1]:.1f} s")
         print(f"checked {len(range(0, NF, step))} frames; {len(bad)} problems")
     if "--cams" in ARGS: make_cams()
-    if "--camtrack" in ARGS: make_camtrack()
+    if "--camtrack" in ARGS: make_camtrack(); make_panel()
     if "--layout" in ARGS:
         """Where the bubble sits in each scene, and where each line's caption goes: the spot that covers the least of the
         picture (figures, labels, stats, credits), sampled every 0.25 s. -> v4/layout.json"""
@@ -545,7 +578,7 @@ if __name__ == "__main__":
         ov = lambda a, b: max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
         lay = {"bubble": {}, "cap": {}}
         for i, s_ in enumerate(SCN):
-            if s_["key"] == "L34": continue
+            if s_["key"] not in FACE_SCENES: continue
             smp = [b for T, j, b in S_ if j == i and T >= CAM_END.get(s_["key"], -1)]
             if not smp: continue
             sc = [sum(ov((x - 175, y - 175, x + 175, y + 175), r) for bs in smp for r in bs) / len(smp) + n * 900 for n, (x, y) in enumerate(BUB_SPOTS)]
@@ -559,7 +592,7 @@ if __name__ == "__main__":
             for n, mode in enumerate(("bc", "bl", "br", "tc")):
                 rc = cap_rect(r["key"], mode, wd); tot = 0
                 for j, bs in smp:
-                    bx_, by_ = bubble_xy(j); tot += sum(ov(rc, q) for q in bs) + 3 * ov(rc, (bx_ - 170, by_ - 170, bx_ + 170, by_ + 170))
+                    bx_, by_ = bubble_xy(j); tot += sum(ov(rc, q) for q in bs) + (3 * ov(rc, (bx_ - 185, by_ - 185, bx_ + 185, by_ + 185)) if SCN[j]["key"] in FACE_SCENES else 0)
                 v = tot / len(smp) + (0 if mode == "bc" else 600 if mode in ("bl", "br") else 6000)   # bottom by default; top only if the bottom is busy
                 if best is None or v < best[0]: best = (v, mode)
             lay["cap"][r["key"]] = best[1]

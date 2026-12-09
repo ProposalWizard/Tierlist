@@ -66,8 +66,10 @@ def s_split4(c):
     L = S2._half("cold", c.T, c.u, "dejected"); bl = dict(BOX); BOX.clear()
     im.paste(L, (0, 0)); [BOX.__setitem__(k + "L", v) for k, v in bl.items()]
     t6 = c.r("L06", "But"); kR = eout((c.u - t6 + 0.15) / 0.35) if c.u > t6 - 0.15 else 0.0
-    st = "/home/user/Tierlist/.recordings/v43/long/stills/madrid.jpg"
-    if kR < 1 and os.path.exists(st):
+    st = "/home/user/Tierlist/.recordings/v43/long/stills/madrid.jpg"; Pn = PANEL(c.T) if (PANEL and kR < 1) else None
+    if Pn is not None:                                            # Harry: his camera as the right half until the split arrives
+        im.paste(Pn, (960, 0)); reg("face:panel", (960, 0, W, H))
+    elif kR < 1 and os.path.exists(st):
         P = Image.open(st).convert("RGBA"); s_ = max(960 / P.width, H / P.height); P = P.resize((int(P.width * s_), int(P.height * s_)), Image.LANCZOS)
         P = P.crop(((P.width - 960) // 2, (P.height - H) // 2, (P.width - 960) // 2 + 960, (P.height - H) // 2 + H))
         P = zoomed(P, 1 + 0.05 * min(1, c.u / 8), 480, 540) if P.size == (W, H) else P
@@ -87,6 +89,7 @@ def s_split4(c):
         if c.u > c.r("L06", "two") - 0.1: stamp(im, "2 CHANCES MADE", c.u - c.r("L06", "two"), 1690, 600, size=36, bg=YEL, fg=INK, rot=2, name="ch2")
     return im
 
+PANEL = None                                                     # build4 sets this: his camera for the right half of L05
 ICON = None                                                      # build4 sets this to its chapter-bar icon(n)
 def s_promise(c):
     """L09 (Harry 76.9: "make visuals for this"): the promise. Four chapter cards light up one by one (their bar icons),
@@ -161,8 +164,31 @@ def s_endscreen(c):
     a = min(1, c.u / 0.4); L.putalpha(L.getchannel("A").point(lambda v: int(v * a))); im.alpha_composite(L)
     for i, b in enumerate(ES_SLOTS): reg(f"label:slot{i}", b)
     reg("label:sub", (x - r, y - r, x + r, y + r))
-    tifo(im, "Who next? Tell me in the comments", 1090, ES_BUBBLE[1], size=28, bg=WHITE, k=pop(c.u - c.w("comments")), name="whonext")
+    tifo(im, "Who next? Tell me in the comments", 960, 800, size=28, bg=WHITE, k=pop(c.u - c.w("comments")), name="whonext")
     return im
 
 SCENES.update({"L01": (S2.s_hero, "cam"), "L05": (s_split4, "wipe"), "L09": (s_promise, "wipe"), "L24": (S2.s_onetouch_card, "punch"),
                "L31": (s_circle, "wipe"), "L32": (S2.s_boots, "wipe"), "L34": (s_endscreen, "wipe"), "END": "same"})
+
+# ---------------------------------------------------------------- real stills (Harry sources them): v4/realstills/<slot>.jpg + credits.txt
+REAL = "/home/user/Tierlist/.recordings/v43/long/v4/realstills/"
+SLOT_OF = {"madrid.jpg": "madrid", "doku52.jpg": "doku52", "cherki88.jpg": "cherki88", "derby2022.jpg": "derby2022", "header73.jpg": "header73"}
+def _real_credit(slot):
+    try:
+        for ln in open(REAL + "credits.txt", encoding="utf-8"):
+            for sep in (":", "|", "=", "\t", " - "):
+                if sep in ln and ln.split(sep, 1)[0].strip().lower() in (slot, slot + ".jpg"): return ln.split(sep, 1)[1].strip()
+    except OSError: pass
+    return "Still: match highlights"
+_K_snap = S2.K.snapshot
+def _snap_real(im, fn, what, u, *a, **k):
+    """A real still if Harry dropped one in v4/realstills/, else the drawn version (stills/<fn>)."""
+    slot = SLOT_OF.get(fn)
+    for ext in (".jpg", ".png", ".jpeg", ".webp"):
+        if slot and os.path.exists(REAL + slot + ext):
+            old_s, old_c = S2.K.STILLS, S2.K.still_credit
+            S2.K.STILLS = REAL; S2.K.still_credit = lambda f_, s_=slot: _real_credit(s_)
+            try: return _K_snap(im, slot + ext, what, u, *a, **k)
+            finally: S2.K.STILLS, S2.K.still_credit = old_s, old_c
+    return _K_snap(im, fn, what, u, *a, **k)
+S2.K.snapshot = _snap_real
