@@ -4,7 +4,7 @@ YouTube long-form, 16:9. Voice: Harry (UK). Drawn 2D: chibi child (age 0 to 17),
 
 **Runtime: 12:22** (1912 spoken words at 160 words a minute, plus 25 s of written pauses). Mid-roll ask at **5:01 (41%)**.
 
-**Facts:** every fact comes from `research.md` in this folder. DISPUTED facts are left out. Facts the research has only from Wikipedia or memory are marked **(CHECK)**. A fact the research does not have is written **[NEED SOURCE: ...]**. Full list at the end.
+**Facts:** every fact comes from `research.md` in this folder. DISPUTED facts are left out. Facts the research has only from Wikipedia or memory are marked. A fact the research does not have is written **[NEED SOURCE: ...]**. Full list at the end.
 
 **Left out on purpose:** the hospital's name (DISPUTED), the 1971/1973 birth-year question (ages said as 'about'), why the house was knocked down (no official reason), 'black beer' (it was warm beer), '£1,500' (use the debt of about €25,000), 'government re-housing', the 2018 US civil allegation (research says leave it out), the October 2026 Jorge Jesus row (DISPUTED), the daughter's and the baby's names, the dog / ice-cream / begging stories, 'heart stopped for 78 minutes', tears v Switzerland (the tears were v Morocco).
 
@@ -22,24 +22,24 @@ Scores -3 to +3 come from the research's ▲▼ column (A4-A7). Childhood rows (
 | 12 | A debt sends you to Sporting in Lisbon — my score inside the A9 arc | +1 | `   |▲  ` | A3 #21; A9 arc 2 | II |
 | 12-14 | Homesick, mocked, sent home; the chair; expelled | -3 | `▼▼▼|   ` | A3 #23-24; A9 arc 3 | III |
 | ~15 | Racing heart; laser; back in days — my score inside the A9 arc | -2 | ` ▼▼|   ` | A3 #27; A9 arc 3 | III |
-| 17 | First-team debut v Inter — (CHECK) | +1 | `   |▲  ` | A4 #28 | III |
+| 17 | First-team debut v Inter | +1 | `   |▲  ` | A4 #28 | III |
 | 18 | Runs O'Shea ragged; Sporting 3-1 United | +2 | `   |▲▲ ` | A4 #29 | IV |
-| 18 | Signs for United; given No. 7 — (CHECK) fee | +3 | `   |▲▲▲` | A4 #30 | IV |
+| 18 | Signs for United; given No. 7 | +3 | `   |▲▲▲` | A4 #30 | IV |
 | 19 | Euro 2004 final lost at home; tears | -2 | ` ▼▼|   ` | A4 #31 | IV |
 | 20 | Dad dies in London; plays Russia next day | -3 | `▼▼▼|   ` | A4 #32 | IV |
-| 21 | The wink; winning penalty; hated in England — booing (CHECK) | +1/-2 | `+1/-2` | A4 #33 | V |
+| 21 | The wink; winning penalty; hated in England | +1/-2 | `+1/-2` | A4 #33 | V |
 | 22 | Mum's breast cancer | -2 | ` ▼▼|   ` | A4 #34 | V |
 | 23 | Moscow final: misses his penalty, United win | -2→+3 | `-2→+3` | A4 #35 | V |
-| 23 | First Ballon d'Or — (CHECK) | +3 | `   |▲▲▲` | A4 #36 | V |
+| 23 | First Ballon d'Or | +3 | `   |▲▲▲` | A4 #36 | V |
 | 24 | Real Madrid, world record, 80,000 | +3 | `   |▲▲▲` | A5 #37 | V |
 | 25 | Son born | +3 | `   |▲▲▲` | A5 #38 | VI |
 | 31 | Paris: off in tears, then Portugal win the Euro | -3→+3 | `-3→+3` | A5 #39 | VI |
-| 33 | Juventus — (CHECK) fee | +1 | `   |▲  ` | A5 #40 | VI |
+| 33 | Juventus | +1 | `   |▲  ` | A5 #40 | VI |
 | 33 | Sent off in tears, first Juve CL game | -1 | `  ▼|   ` | A5 #41 | VI |
 | 33 | Tax fraud plea | -1 | `  ▼|   ` | A5 #42 | VI |
 | 35 | Mum's stroke | -2 | ` ▼▼|   ` | A5 #43 | VI |
 | 36 | Back at Manchester United | +3 | `   |▲▲▲` | A6 #44 | VII |
-| 36 | Second debut, two goals — (CHECK) | +2 | `   |▲▲ ` | A6 #45 | VII |
+| 36 | Second debut, two goals | +2 | `   |▲▲ ` | A6 #45 | VII |
 | 37 | Baby son dies at birth; twin sister lives | -3 | `▼▼▼|   ` | A6 #47 | VII |
 | 37 | Anfield's 7th minute | +1 | `   |▲  ` | A6 #49 | VII |
 | 37 | Benched by ten Hag | -1 | `  ▼|   ` | A6 #50 | VII |
@@ -47,16 +47,16 @@ Scores -3 to +3 come from the research's ▲▼ column (A4-A7). Childhood rows (
 | 37 | Dropped for Chelsea | -2 | ` ▼▼|   ` | A6 #52 | VII |
 | 37 | Piers Morgan interview | -2 | ` ▼▼|   ` | A6 #53 | VII |
 | 37 | Contract ended | -2 | ` ▼▼|   ` | A6 #54 | VII |
-| 37 | Scores at a fifth World Cup — (CHECK) | +1 | `   |▲  ` | A6 #55 | VII |
+| 37 | Scores at a fifth World Cup | +1 | `   |▲  ` | A6 #55 | VII |
 | 37 | Benched v Switzerland; walks off alone | -2 | ` ▼▼|   ` | A6 #56 | VII |
 | 37 | Out to Morocco; tunnel tears — LOWEST | -3 | `▼▼▼|   ` | A6 #57 | VII |
 | 37 | Al Nassr | +1 | `   |▲  ` | A6 #58 | VIII |
 | 39 | 900th goal | +3 | `   |▲▲▲` | A7 #59 | VIII |
 | 40 | Nations League; new contract | +2 | `   |▲▲ ` | A7 #60 | VIII |
-| 41 | Saudi league title — (CHECK) | +2 | `   |▲▲ ` | A7 #61 | VIII |
+| 41 | Saudi league title | +2 | `   |▲▲ ` | A7 #61 | VIII |
 | 41 | Six World Cups; first knockout goal | +3 | `   |▲▲▲` | A7 #62-63 | VIII |
 | 41 | Out to Spain; last World Cup | -2 | ` ▼▼|   ` | A7 #64 | VIII |
-| 41 | Marries Georgina — (CHECK) | +2 | `   |▲▲ ` | A7 #65 | VIII |
+| 41 | Marries Georgina | +2 | `   |▲▲ ` | A7 #65 | VIII |
 | 41 | Retires from Portugal | 0 | `   |   ` | A7 #67 | VIII |
 
 **Chapter totals (add the scores, a swing like -2→+3 counts both):**
@@ -98,7 +98,7 @@ Scores -3 to +3 come from the research's ▲▼ column (A4-A7). Childhood rows (
 ### II. THE LITTLE BEE WHO CRIED — 1:44 to 2:44 (ages 6 to 12)
 
 - **Arc:** Rises (+2): football, a nickname, a bigger club. Ends on a strange high: a club takes him to pay a debt.
-- **Colour:** Black and white (Andorinha stripes, CHECK the real kit first), still on the grey island. Nacional: black and white with its own badge.
+- **Colour:** Andorinha's blue-and-black stripes (checked: Football Kit Archive), still on the grey island. Nacional: black and white with its own badge.
 - **Plants:** PLANT "Remember that hand." (1:58); PLANT "Remember those tears." (2:19)
 - **Re-hooks:** 1:44 "But you? You've found something better." · 2:27 "Two years later, a club in Lisbon pays for you. Sort of."
 
@@ -130,7 +130,7 @@ Scores -3 to +3 come from the research's ▲▼ column (A4-A7). Childhood rows (
 ### VI. THE KNEE IN PARIS — 6:38 to 7:47 (ages 25 to 35)
 
 - **Arc:** The family begins (+3). Paris: -3 then +3, the trophy Lisbon took from him. Then a slow slide: red card, a court, Mum's stroke.
-- **Colour:** Madrid white and gold, then Portugal red and green in Paris (grey when he goes off, full colour for Éder). Juventus black and white rhymes with Andorinha. Grey at the stroke.
+- **Colour:** Madrid white and gold, then Portugal red and green in Paris (grey when he goes off, full colour for Éder). Juventus stripes rhyme with Andorinha's stripes. Grey at the stroke.
 - **Payoffs:** PAYOFF of 'lisbon' at 7:19: "Twelve years after Lisbon. You finally have it."
 - **Re-hooks:** 6:46 "But there's one trophy missing. Portugal have never won a major one." · 7:04 "And that should be the end of the story. It isn't."
 
@@ -272,7 +272,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 > [ON SCREEN] Freeze on the two hands. Text: 'REMEMBER THAT HAND'.
 
 **2:00** — Age seven or eight. Andorinha. Mostly seven-a-side.
-> [ON SCREEN] Height chart ticks up, stamp: 'AGE 7'. Small dirt pitch, boys in black-and-white.
+> [ON SCREEN] Height chart ticks up, stamp: 'AGE 7'. Small dirt pitch, boys in blue-and-black stripes.
 
 **2:03** — And your dad? He's the kit man at this very club.
 > [ON SCREEN] Dad by the touchline with a kit bag, watching. Warm grey, one small smile.
@@ -369,7 +369,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **4:00** — Remember that heart.  `PLANT`
 > [ON SCREEN] Freeze on the heart line, now calm. Text: 'REMEMBER THAT HEART'.
 
-**4:02** — Age seventeen. Your first game for Sporting's first team. A Champions League qualifier. Against Inter. **(CHECK)**
+**4:02** — Age seventeen. Your first game for Sporting's first team. A Champions League qualifier. Against Inter.
 > [ON SCREEN] Stamp: 'AGE 17'. Floodlit stadium, green hoops, him running on. Pill: '14 AUG 2002'. Colour fully saturated for the first time.
 
 ### IV. THE NUMBER SEVEN — 4:07
@@ -383,7 +383,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **4:14** — You run their defender, John O'Shea, ragged. Sporting win three-one.
 > [ON SCREEN] Him skipping past a red-shirted defender again and again. Scoreboard: 'SPORTING 3-1 MAN UTD'.
 
-**4:18** — Six days later, you're a United player. Twelve million pounds. **(CHECK)**
+**4:18** — Six days later, you're a United player. Twelve million pounds.
 > [ON SCREEN] Calendar flips 6 → 12 Aug. Contract and pen. Counter: '£12M'.
 
 **4:21** — You ask for number twenty-eight.
@@ -451,7 +451,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **5:48** — Then you score the winning penalty.
 > [ON SCREEN] Ball in the net, Portugal celebrate.
 
-**5:50** — England's papers call it betrayal. English crowds boo you for a season. **(CHECK)**
+**5:50** — England's papers call it betrayal. English crowds boo you for a season.
 > [ON SCREEN] Newspaper front pages (drawn, no real mastheads) with the word 'BETRAYAL'. Crowd noise turns to boos.
 
 **5:55** — Rooney later says the wink was nothing.
@@ -478,7 +478,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **6:19** — Moscow broke your heart once. This time, it hands you the cup.
 > [ON SCREEN] Him on his knees, then lifting the trophy. Gold confetti in the rain.
 
-**6:23** — December. The Ballon d'Or. The first United player to win it since George Best. **(CHECK)**
+**6:23** — December. The Ballon d'Or. The first United player to win it since George Best.
 > [ON SCREEN] Golden ball on a plinth. Sepia ghost of Best's 7 shirt behind him. Pill: 'FIRST SINCE 1968'.
 
 **6:29** — Summer 2009. Age twenty-four. Real Madrid pay eighty million pounds. A world record.
@@ -492,8 +492,8 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **6:38** — 2010. Age twenty-five. Your son is born. You name him Cristiano.
 > [ON SCREEN] Chapter card: 'VI. THE KNEE IN PARIS'. Stamp: 'AGE 25'. A tiny baby in his arms, soft white light.
 
-**6:42** — In Madrid, you win [NEED SOURCE: Real Madrid trophies 2009-2018, e.g. Champions League and league titles, and his Ballon d'Or total].
-> [ON SCREEN] Montage of white-and-gold trophy shapes (fill once sourced). Quick, 3 seconds.
+**6:42** — In nine years at Madrid, you win four Champions Leagues. And four more Ballon d'Ors.
+> [ON SCREEN] Four silver cups in a row, then four golden balls beside them. White and gold. Quick, 3 seconds.
 
 **6:46** — But there's one trophy missing. Portugal have never won a major one.  `RE-HOOK`
 > [ON SCREEN] An empty trophy cabinet with a Portugal flag on it.
@@ -522,8 +522,8 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **7:19** — Twelve years after Lisbon. You finally have it.  `PAYOFF`
 > [ON SCREEN] Sepia split-screen: 19 in Lisbon in tears on the grass, 31 in Paris lifting the cup.
 
-**7:22** — 2018. Age thirty-three. Juventus. About a hundred million euros. **(CHECK)**
-> [ON SCREEN] Stamp: 'AGE 33'. Black-and-white stripes. Small sepia flash of Andorinha's stripes (visual rhyme).
+**7:22** — 2018. Age thirty-three. Juventus. About a hundred million euros.
+> [ON SCREEN] Stamp: 'AGE 33'. Black-and-white stripes. Small sepia flash of Andorinha's blue-and-black stripes (visual rhyme: stripes again).
 
 **7:25** — Your first Champions League game for them? Sent off. Twenty-nine minutes in. You walk off in tears.
 > [ON SCREEN] Red card, '29th MIN'. Him walking off, hand over face.
@@ -545,7 +545,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **7:53** — You say yes.
 > [ON SCREEN] Him in a red shirt again. Crowd roar.
 
-**7:54** — September. Old Trafford. Your second debut. Against Newcastle. You score twice. United win four-one. **(CHECK)**
+**7:54** — September. Old Trafford. Your second debut. Against Newcastle. You score twice. United win four-one.
 > [ON SCREEN] Two goals, two celebrations. Scoreboard: 'UTD 4-1 NEWCASTLE'.
 
 **7:59** — For a moment, it's 2008 again.
@@ -617,7 +617,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **9:38** — And you still have a World Cup to play.  `RE-HOOK`
 > [ON SCREEN] Portugal red and green, but muted.
 
-**9:42** — Two days later, you score a penalty against Ghana. The first man to score at five World Cups. **(CHECK)**
+**9:42** — Two days later, you score a penalty against Ghana. The first man to score at five World Cups.
 > [ON SCREEN] Penalty, net. Pill: '5 WORLD CUPS'. A short flicker of colour.
 
 **9:48** — Then the last sixteen. Switzerland. Your manager drops you to the bench.
@@ -655,7 +655,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **10:37** — June 2025. Portugal win the Nations League. And Al Nassr give you a new contract, to 2027.
 > [ON SCREEN] Trophy lift in red and green. Contract with a yellow pen.
 
-**10:43** — May 2026. Al Nassr win the league. You score twice. **(CHECK)**
+**10:43** — May 2026. Al Nassr win the league. You score twice.
 > [ON SCREEN] Yellow and blue celebration. Pill: 'LEAGUE CHAMPIONS'.
 
 **10:47** — June 2026. Age forty-one. A World Cup. Your sixth.  `RE-HOOK`
@@ -667,16 +667,16 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 **10:56** — Then a penalty against Croatia. Your first ever World Cup knockout goal.
 > [ON SCREEN] Penalty, net. Pill: 'FIRST KNOCKOUT GOAL'.
 
-**11:00** — But every story needs an ending. Yours comes in Texas.  `RE-HOOK`
-> [ON SCREEN] Map pin on Arlington, Texas. Text: 'ROUND OF 16'.
+**11:00** — But every story needs an ending. Yours comes in Texas. Against Spain.  `RE-HOOK`
+> [ON SCREEN] Map pin on Arlington, Texas. Text: 'ROUND OF 16 · 6 JUL 2026'.
 
-**11:04** — Then Spain. Stoppage time. Merino. One-nil.
+**11:04** — Stoppage time. Merino. One-nil.
 > [ON SCREEN] Scoreboard: 'SPAIN 1-0 PORTUGAL'. Colour drains a notch.
 
-**11:07** — Your last World Cup is over. You say you've given everything. That you leave with a clear conscience.
+**11:07** — Your last World Cup is over. You say you did your best. That you leave with a clear conscience.
 > [ON SCREEN] Him walking off slowly, applauding the fans. Pill: 'HIS WORDS, PARAPHRASED'.
 
-**11:14** — August. You marry Georgina. In Cascais. **(CHECK)**
+**11:14** — August. You marry Georgina. In Cascais.
 > [ON SCREEN] A small warm wedding picture, sea behind. Gold light.
 
 **11:16** — November 2026. You retire from Portugal. Two hundred and thirty-four games. A hundred and forty-six goals. A record.
@@ -689,7 +689,7 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 > [ON SCREEN] Sepia callback: the heart line from age 15, now slow and calm.
 
 **11:34** — You're still playing. And still short of a thousand goals.  ⏸ 0.8 s
-> [ON SCREEN] Counter stuck near 976, blinking. Tag: 'LAST COUNT SEEN: ~976 (JUL 2026)'.
+> [ON SCREEN] Counter stuck at 982, blinking. Tag: 'LAST COUNT SEEN: 982 (23 OCT 2026)'.
 
 **11:38** — So. Let's count.
 > [ON SCREEN] Black. A tally board appears.
@@ -720,7 +720,38 @@ Timestamps are when the line starts, at 160 words a minute, plus the written pau
 
 ---
 
-## 4. OPEN ITEMS
+## 4. FACT CHECK (9 Dec 2026)
+
+Every (CHECK) and [NEED SOURCE] item, plus every 2026 claim, was checked on the web before the guide voice was made.
+
+| Time | Claim | Result | Source |
+|---|---|---|---|
+| 4:02 | Sporting debut v Inter, CL qualifier, 14 Aug 2002 | Confirmed | Wikipedia, Cristiano Ronaldo (Sporting section) |
+| 4:18 | United signing 12 Aug 2003, £12m | Confirmed | Wikipedia (citing BBC) |
+| 5:50 | Booed by English crowds for a season | Confirmed: "booed throughout the 2006-07 season" | Wikipedia |
+| 6:23 | First Ballon d'Or Dec 2008, first United winner since Best (1968) | Confirmed | Wikipedia |
+| 6:42 | Madrid years | **Was [NEED SOURCE]; now written:** four Champions Leagues, four more Ballon d'Ors (5 in all, first in 2008) | Wikipedia lead: "four Champions Leagues and two La Liga titles", "five Ballons d'Or" |
+| 7:22 | Juventus about €100m | Confirmed | Wikipedia |
+| 7:25 | Sent off v Valencia, 29th minute, tears, Juve win 2-0 | Confirmed | CBS Sports, SI, ESPN reports, 19 Sep 2018 |
+| 7:34 | Jan 2019 plea, 23-month suspended sentence, €18.8m | Confirmed | SI, CNBC, Al Jazeera, 22 Jan 2019 |
+| 7:54 | Two goals, 4-1 v Newcastle, 11 Sep 2021 | Confirmed | Wikipedia |
+| 9:30 | Contract ended by mutual agreement, immediate effect | Confirmed (22 Nov 2022) | Sky Sports, NPR |
+| 9:42 | First man to score at five World Cups, v Ghana, 24 Nov 2022 | Confirmed | Wikipedia |
+| 10:21 | Al Nassr unveiling, about 25,000, 3 Jan 2023 | Confirmed | Al Jazeera, Economy Middle East |
+| 10:28 | 900th goal v Croatia, Lisbon (Estádio da Luz), 5 Sep 2024, tears | Confirmed | Soccerway, Goal, AOL ('first man to score 900') |
+| 10:37 | Nations League 2025; Al Nassr contract to 2027 (26 Jun 2025) | Confirmed | Wikipedia, Al Jazeera |
+| 10:43 | Al Nassr league title, two goals v Damac (4-1), 21 May 2026 | Confirmed | ESPN, The National |
+| 10:50 | Two goals v Uzbekistan (5-0), first to score at six World Cups, 23 Jun 2026 | Confirmed | Al Jazeera, ESPN, AP |
+| 10:56 | Penalty v Croatia, first World Cup knockout goal (Round of 32, Toronto, 2 Jul 2026) | Confirmed | Sky Sports, Al Jazeera, Fox Sports |
+| 11:00-11:04 | Spain 1-0, Merino in stoppage time, Round of 16, Arlington, Texas, 6 Jul 2026 | Confirmed. **Line order fixed:** it said "Yours comes in Texas. Then Spain." as if Texas came first. Now: "Yours comes in Texas. Against Spain." / "Stoppage time. Merino. One-nil." | AP (ABC News), Sky Sports |
+| 11:07 | His words after Spain | **Reworded:** "given everything" is not in the reports. He said "I did my best, and I'm leaving with a clear conscience." Now: "You say you did your best. That you leave with a clear conscience." | theScore, The Star (Kenya), 7 Jul 2026 |
+| 11:14 | Married Georgina, Cascais, 11 Aug 2026 | Confirmed (civil ceremony) | AP (ABC News), Sky Sports |
+| 11:16 | Retired from Portugal Nov 2026; 234 caps, 146 goals, records | Confirmed (5 Nov 2026). One outlet says 235; most say 234 | AP, beIN, theScore |
+| 11:23 | "Some decisions are not made with the mind alone. They are also made with the heart." | Confirmed (paraphrased on screen) | FourFourTwo, full statement |
+| 11:34 | Goal count | **Changed:** the tag said ~976 (Jul 2026). ESPN's tracker: goal 982 on 23 Oct 2026. Tag now '982 (23 OCT 2026)' | ESPN goal tracker |
+| II | Andorinha's kit | **Changed:** blue-and-black stripes, not black-and-white | Football Kit Archive |
+
+## 5. OPEN ITEMS (before the fact check; kept for the record)
 
 ### (CHECK) — fact is only from Wikipedia or memory in the research; confirm before recording
 

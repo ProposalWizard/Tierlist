@@ -1,0 +1,12012 @@
+{
+"lines": [
+{
+"i": 0,
+"t0": 0,
+"chap": "COLD",
+"text": "If you were born as Cristiano Ronaldo, a debt would buy you. At twelve.",
+"tags": [],
+"pause": 0.0,
+"note": "Chibi boy (12) on a plane seat, a paper IOU pinned to his jacket. Tag: 'PAID OFF: A DEBT'. Sporting green wash. Hard cut.",
+"start": 0.6,
+"end": 4.64,
+"words": [
+{
+"w": "If",
+"t0": 0.6,
+"t1": 0.751
+},
+{
+"w": "you",
+"t0": 0.797,
+"t1": 0.879
+},
+{
+"w": "were",
+"t0": 0.913,
+"t1": 1.041
+},
+{
+"w": "born",
+"t0": 1.088,
+"t1": 1.273
+},
+{
+"w": "as",
+"t0": 1.308,
+"t1": 1.378
+},
+{
+"w": "Cristiano",
+"t0": 1.424,
+"t1": 1.889
+},
+{
+"w": "Ronaldo,",
+"t0": 1.947,
+"t1": 2.527
+},
+{
+"w": "a",
+"t0": 2.562,
+"t1": 2.643
+},
+{
+"w": "debt",
+"t0": 2.759,
+"t1": 2.98
+},
+{
+"w": "would",
+"t0": 3.015,
+"t1": 3.154
+},
+{
+"w": "buy",
+"t0": 3.201,
+"t1": 3.386
+},
+{
+"w": "you.",
+"t0": 3.456,
+"t1": 3.677
+},
+{
+"w": "At",
+"t0": 3.735,
+"t1": 3.909
+},
+{
+"w": "twelve.",
+"t0": 3.944,
+"t1": 4.64
+}
+]
+},
+{
+"i": 1,
+"t0": 5,
+"chap": "COLD",
+"text": "Your dad would die the day before you play for Portugal.",
+"tags": [],
+"pause": 0.0,
+"note": "Portugal red and green kit, dressing room, a phone held out to him. Colour drains to grey mid-shot. Hard cut.",
+"start": 4.96,
+"end": 7.607,
+"words": [
+{
+"w": "Your",
+"t0": 4.96,
+"t1": 5.146
+},
+{
+"w": "dad",
+"t0": 5.192,
+"t1": 5.378
+},
+{
+"w": "would",
+"t0": 5.424,
+"t1": 5.575
+},
+{
+"w": "die",
+"t0": 5.61,
+"t1": 5.796
+},
+{
+"w": "the",
+"t0": 5.831,
+"t1": 5.9
+},
+{
+"w": "day",
+"t0": 5.958,
+"t1": 6.098
+},
+{
+"w": "before",
+"t0": 6.156,
+"t1": 6.423
+},
+{
+"w": "you",
+"t0": 6.469,
+"t1": 6.539
+},
+{
+"w": "play",
+"t0": 6.585,
+"t1": 6.736
+},
+{
+"w": "for",
+"t0": 6.783,
+"t1": 6.876
+},
+{
+"w": "Portugal.",
+"t0": 6.934,
+"t1": 7.607
+}
+]
+},
+{
+"i": 2,
+"t0": 9,
+"chap": "COLD",
+"text": "And your fiercest rivals… would sing for you?",
+"tags": [],
+"pause": 0.0,
+"note": "Anfield stands, both ends on their feet, scarves up. Pill: '7th MINUTE'. Warm light in a grey frame. Hard cut.",
+"start": 7.927,
+"end": 10.249,
+"words": [
+{
+"w": "And",
+"t0": 7.927,
+"t1": 8.066
+},
+{
+"w": "your",
+"t0": 8.113,
+"t1": 8.229
+},
+{
+"w": "fiercest",
+"t0": 8.299,
+"t1": 8.682
+},
+{
+"w": "rivals…",
+"t0": 8.74,
+"t1": 9.262
+},
+{
+"w": "would",
+"t0": 9.309,
+"t1": 9.506
+},
+{
+"w": "sing",
+"t0": 9.552,
+"t1": 9.75
+},
+{
+"w": "for",
+"t0": 9.808,
+"t1": 9.924
+},
+{
+"w": "you?",
+"t0": 10.005,
+"t1": 10.249
+}
+]
+},
+{
+"i": 3,
+"t0": 12,
+"chap": "COLD",
+"text": "But right now? You're a baby. No goals. No money. Not even boots.",
+"tags": [],
+"pause": 0.0,
+"note": "VHS rewind (tape lines, whirr) to a chibi baby in a cot, greyed 1985 palette. Stamp top-left: 'AGE 0'. Three tags pop and get a red X each: 'GOALS', 'MONEY', 'BOOTS'.",
+"start": 10.569,
+"end": 15.028,
+"words": [
+{
+"w": "But",
+"t0": 10.569,
+"t1": 10.778
+},
+{
+"w": "right",
+"t0": 10.813,
+"t1": 10.987
+},
+{
+"w": "now?",
+"t0": 11.022,
+"t1": 11.3
+},
+{
+"w": "You're",
+"t0": 11.417,
+"t1": 11.637
+},
+{
+"w": "a",
+"t0": 11.66,
+"t1": 11.684
+},
+{
+"w": "baby.",
+"t0": 11.73,
+"t1": 12.16
+},
+{
+"w": "No",
+"t0": 12.241,
+"t1": 12.403
+},
+{
+"w": "goals.",
+"t0": 12.485,
+"t1": 12.926
+},
+{
+"w": "No",
+"t0": 13.007,
+"t1": 13.146
+},
+{
+"w": "money.",
+"t0": 13.216,
+"t1": 13.553
+},
+{
+"w": "Not",
+"t0": 13.669,
+"t1": 13.843
+},
+{
+"w": "even",
+"t0": 13.889,
+"t1": 14.075
+},
+{
+"w": "boots.",
+"t0": 14.133,
+"t1": 15.027
+}
+]
+},
+{
+"i": 4,
+"t0": 18,
+"chap": "I",
+"text": "Funchal, Madeira. The fifth of February, 1985.",
+"tags": [],
+"pause": 0.0,
+"note": "Chapter card, gothic type: 'I. THE CHILD NOBODY PLANNED'. Then the hill at dawn: orange-red roofs stepping down to a grey bay, cloud on the peaks. Date stamp: '5 FEB 1985'.",
+"start": 17.248,
+"end": 21.474,
+"words": [
+{
+"w": "Funchal,",
+"t0": 17.248,
+"t1": 17.898
+},
+{
+"w": "Madeira.",
+"t0": 17.956,
+"t1": 18.618
+},
+{
+"w": "The",
+"t0": 18.792,
+"t1": 18.897
+},
+{
+"w": "fifth",
+"t0": 18.966,
+"t1": 19.198
+},
+{
+"w": "of",
+"t0": 19.233,
+"t1": 19.28
+},
+{
+"w": "February,",
+"t0": 19.326,
+"t1": 19.918
+},
+{
+"w": "1985.",
+"t0": 20.034,
+"t1": 21.474
+}
+]
+},
+{
+"i": 5,
+"t0": 20,
+"chap": "I",
+"text": "You're born in a hospital in Funchal. The youngest of four.",
+"tags": [],
+"pause": 0.0,
+"note": "Chibi baby wrapped in a blanket. Never show a hospital name or sign. Tag: 'YOUNGEST OF 4'.",
+"start": 21.794,
+"end": 25.044,
+"words": [
+{
+"w": "You're",
+"t0": 21.794,
+"t1": 22.015
+},
+{
+"w": "born",
+"t0": 22.038,
+"t1": 22.224
+},
+{
+"w": "in",
+"t0": 22.258,
+"t1": 22.305
+},
+{
+"w": "a",
+"t0": 22.351,
+"t1": 22.374
+},
+{
+"w": "hospital",
+"t0": 22.444,
+"t1": 22.839
+},
+{
+"w": "in",
+"t0": 22.897,
+"t1": 22.967
+},
+{
+"w": "Funchal.",
+"t0": 23.025,
+"t1": 23.594
+},
+{
+"w": "The",
+"t0": 23.803,
+"t1": 23.93
+},
+{
+"w": "youngest",
+"t0": 24.0,
+"t1": 24.337
+},
+{
+"w": "of",
+"t0": 24.383,
+"t1": 24.441
+},
+{
+"w": "four.",
+"t0": 24.499,
+"t1": 25.045
+}
+]
+},
+{
+"i": 6,
+"t0": 24,
+"chap": "I",
+"text": "Even your christening nearly doesn't happen. Your godfather, Fernão, says you all arrived so late the priest almost refused. Your dad had been at Andorinha.",
+"tags": [],
+"pause": 0.0,
+"note": "Small white chapel on the hill, a priest checking his watch, the family rushing up the steps. Tag: 'GODFATHER: FERNÃO'.",
+"start": 25.364,
+"end": 33.77,
+"words": [
+{
+"w": "Even",
+"t0": 25.364,
+"t1": 25.643
+},
+{
+"w": "your",
+"t0": 25.689,
+"t1": 25.817
+},
+{
+"w": "christening",
+"t0": 25.863,
+"t1": 26.351
+},
+{
+"w": "nearly",
+"t0": 26.444,
+"t1": 26.734
+},
+{
+"w": "doesn't",
+"t0": 26.78,
+"t1": 27.036
+},
+{
+"w": "happen.",
+"t0": 27.071,
+"t1": 27.558
+},
+{
+"w": "Your",
+"t0": 27.628,
+"t1": 27.79
+},
+{
+"w": "godfather,",
+"t0": 27.837,
+"t1": 28.429
+},
+{
+"w": "Fernão,",
+"t0": 28.464,
+"t1": 28.917
+},
+{
+"w": "says",
+"t0": 28.986,
+"t1": 29.184
+},
+{
+"w": "you",
+"t0": 29.23,
+"t1": 29.311
+},
+{
+"w": "all",
+"t0": 29.404,
+"t1": 29.555
+},
+{
+"w": "arrived",
+"t0": 29.602,
+"t1": 29.915
+},
+{
+"w": "so",
+"t0": 29.962,
+"t1": 30.101
+},
+{
+"w": "late",
+"t0": 30.182,
+"t1": 30.414
+},
+{
+"w": "the",
+"t0": 30.461,
+"t1": 30.554
+},
+{
+"w": "priest",
+"t0": 30.612,
+"t1": 30.902
+},
+{
+"w": "almost",
+"t0": 30.972,
+"t1": 31.297
+},
+{
+"w": "refused.",
+"t0": 31.343,
+"t1": 31.9
+},
+{
+"w": "Your",
+"t0": 32.051,
+"t1": 32.225
+},
+{
+"w": "dad",
+"t0": 32.272,
+"t1": 32.458
+},
+{
+"w": "had",
+"t0": 32.504,
+"t1": 32.597
+},
+{
+"w": "been",
+"t0": 32.643,
+"t1": 32.771
+},
+{
+"w": "at",
+"t0": 32.806,
+"t1": 32.864
+},
+{
+"w": "Andorinha.",
+"t0": 32.934,
+"t1": 33.77
+}
+]
+},
+{
+"i": 7,
+"t0": 34,
+"chap": "I",
+"text": "Your sister Elma is about twelve. Your brother Hugo, ten. Your sister Katia, eight.",
+"tags": [],
+"pause": 0.0,
+"note": "Three chibi siblings in a row, height-chart style, each with an age pill: 'ELMA ~12', 'HUGO ~10', 'KATIA ~8'.",
+"start": 34.09,
+"end": 39.291,
+"words": [
+{
+"w": "Your",
+"t0": 34.09,
+"t1": 34.299
+},
+{
+"w": "sister",
+"t0": 34.357,
+"t1": 34.612
+},
+{
+"w": "Elma",
+"t0": 34.682,
+"t1": 34.996
+},
+{
+"w": "is",
+"t0": 35.054,
+"t1": 35.135
+},
+{
+"w": "about",
+"t0": 35.181,
+"t1": 35.414
+},
+{
+"w": "twelve.",
+"t0": 35.448,
+"t1": 35.924
+},
+{
+"w": "Your",
+"t0": 36.006,
+"t1": 36.157
+},
+{
+"w": "brother",
+"t0": 36.191,
+"t1": 36.424
+},
+{
+"w": "Hugo,",
+"t0": 36.47,
+"t1": 36.969
+},
+{
+"w": "ten.",
+"t0": 37.051,
+"t1": 37.469
+},
+{
+"w": "Your",
+"t0": 37.585,
+"t1": 37.736
+},
+{
+"w": "sister",
+"t0": 37.782,
+"t1": 38.014
+},
+{
+"w": "Katia,",
+"t0": 38.072,
+"t1": 38.63
+},
+{
+"w": "eight.",
+"t0": 38.838,
+"t1": 39.291
+}
+]
+},
+{
+"i": 8,
+"t0": 39,
+"chap": "I",
+"text": "And here's the first thing you should know.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Slow push in on the baby's face.",
+"start": 39.611,
+"end": 41.376,
+"words": [
+{
+"w": "And",
+"t0": 39.611,
+"t1": 39.762
+},
+{
+"w": "here's",
+"t0": 39.82,
+"t1": 40.017
+},
+{
+"w": "the",
+"t0": 40.052,
+"t1": 40.122
+},
+{
+"w": "first",
+"t0": 40.168,
+"t1": 40.4
+},
+{
+"w": "thing",
+"t0": 40.435,
+"t1": 40.563
+},
+{
+"w": "you",
+"t0": 40.609,
+"t1": 40.679
+},
+{
+"w": "should",
+"t0": 40.726,
+"t1": 40.888
+},
+{
+"w": "know.",
+"t0": 40.923,
+"t1": 41.376
+}
+]
+},
+{
+"i": 9,
+"t0": 42,
+"chap": "I",
+"text": "You weren't planned.",
+"tags": [],
+"pause": 0.0,
+"note": "Red stamp slams on screen: 'NOT PLANNED'. Music drops to a single low note.",
+"start": 41.696,
+"end": 42.718,
+"words": [
+{
+"w": "You",
+"t0": 41.696,
+"t1": 41.835
+},
+{
+"w": "weren't",
+"t0": 41.882,
+"t1": 42.091
+},
+{
+"w": "planned.",
+"t0": 42.126,
+"t1": 42.718
+}
+]
+},
+{
+"i": 10,
+"t0": 44,
+"chap": "I",
+"text": "Money is tight. Your mum already has three kids.",
+"tags": [],
+"pause": 0.0,
+"note": "Mum (cook's apron) at an oilcloth table, a few coins. Grey palette, ink shadows.",
+"start": 43.038,
+"end": 45.824,
+"words": [
+{
+"w": "Money",
+"t0": 43.038,
+"t1": 43.328
+},
+{
+"w": "is",
+"t0": 43.386,
+"t1": 43.468
+},
+{
+"w": "tight.",
+"t0": 43.526,
+"t1": 43.932
+},
+{
+"w": "Your",
+"t0": 44.06,
+"t1": 44.222
+},
+{
+"w": "mum",
+"t0": 44.269,
+"t1": 44.431
+},
+{
+"w": "already",
+"t0": 44.489,
+"t1": 44.768
+},
+{
+"w": "has",
+"t0": 44.814,
+"t1": 44.965
+},
+{
+"w": "three",
+"t0": 45.023,
+"t1": 45.256
+},
+{
+"w": "kids.",
+"t0": 45.29,
+"t1": 45.824
+}
+]
+},
+{
+"i": 11,
+"t0": 47,
+"chap": "I",
+"text": "Years later, in her own book, she says she wanted an abortion. The doctor refused.",
+"tags": [],
+"pause": 0.0,
+"note": "A book cover drawn plain (no real cover art), tag: 'HER BOOK, 2014'. Keep it gentle: no medical images.",
+"start": 46.144,
+"end": 50.742,
+"words": [
+{
+"w": "Years",
+"t0": 46.144,
+"t1": 46.423
+},
+{
+"w": "later,",
+"t0": 46.481,
+"t1": 46.899
+},
+{
+"w": "in",
+"t0": 47.026,
+"t1": 47.154
+},
+{
+"w": "her",
+"t0": 47.224,
+"t1": 47.317
+},
+{
+"w": "own",
+"t0": 47.386,
+"t1": 47.526
+},
+{
+"w": "book,",
+"t0": 47.572,
+"t1": 47.839
+},
+{
+"w": "she",
+"t0": 47.874,
+"t1": 48.002
+},
+{
+"w": "says",
+"t0": 48.06,
+"t1": 48.245
+},
+{
+"w": "she",
+"t0": 48.28,
+"t1": 48.385
+},
+{
+"w": "wanted",
+"t0": 48.443,
+"t1": 48.733
+},
+{
+"w": "an",
+"t0": 48.768,
+"t1": 48.838
+},
+{
+"w": "abortion.",
+"t0": 48.884,
+"t1": 49.441
+},
+{
+"w": "The",
+"t0": 49.557,
+"t1": 49.685
+},
+{
+"w": "doctor",
+"t0": 49.743,
+"t1": 50.045
+},
+{
+"w": "refused.",
+"t0": 50.103,
+"t1": 50.742
+}
+]
+},
+{
+"i": 12,
+"t0": 53,
+"chap": "I",
+"text": "So she drank warm beer. And ran until she dropped.",
+"tags": [],
+"pause": 0.0,
+"note": "Silhouette of a woman running up a steep lane at dusk. No bottle close-ups. Pill: 'WARM BEER' (never 'black beer').",
+"start": 51.062,
+"end": 53.941,
+"words": [
+{
+"w": "So",
+"t0": 51.062,
+"t1": 51.248
+},
+{
+"w": "she",
+"t0": 51.317,
+"t1": 51.399
+},
+{
+"w": "drank",
+"t0": 51.457,
+"t1": 51.666
+},
+{
+"w": "warm",
+"t0": 51.724,
+"t1": 51.933
+},
+{
+"w": "beer.",
+"t0": 51.979,
+"t1": 52.351
+},
+{
+"w": "And",
+"t0": 52.467,
+"t1": 52.629
+},
+{
+"w": "ran",
+"t0": 52.711,
+"t1": 52.92
+},
+{
+"w": "until",
+"t0": 52.978,
+"t1": 53.21
+},
+{
+"w": "she",
+"t0": 53.268,
+"t1": 53.349
+},
+{
+"w": "dropped.",
+"t0": 53.396,
+"t1": 53.941
+}
+]
+},
+{
+"i": 13,
+"t0": 56,
+"chap": "I",
+"text": "You came anyway.",
+"tags": [],
+"pause": 0.8,
+"note": "Back to the baby, asleep. A beat of silence, then soft music back in.",
+"start": 54.261,
+"end": 55.376,
+"words": [
+{
+"w": "You",
+"t0": 54.261,
+"t1": 54.424
+},
+{
+"w": "came",
+"t0": 54.493,
+"t1": 54.714
+},
+{
+"w": "anyway.",
+"t0": 54.749,
+"t1": 55.376
+}
+]
+},
+{
+"i": 14,
+"t0": 58,
+"chap": "I",
+"text": "Years later, you'd joke with her about it. She didn't want you. And now you're the one paying the bills.",
+"tags": [],
+"pause": 0.0,
+"note": "Quick flash-forward: adult him and his mum laughing at a table, warm colour for one second, then back to grey. Tag: 'PARAPHRASE, HIS JOKE'.",
+"start": 56.496,
+"end": 60.954,
+"words": [
+{
+"w": "Years",
+"t0": 56.496,
+"t1": 56.751
+},
+{
+"w": "later,",
+"t0": 56.798,
+"t1": 57.065
+},
+{
+"w": "you'd",
+"t0": 57.088,
+"t1": 57.227
+},
+{
+"w": "joke",
+"t0": 57.262,
+"t1": 57.494
+},
+{
+"w": "with",
+"t0": 57.518,
+"t1": 57.622
+},
+{
+"w": "her",
+"t0": 57.669,
+"t1": 57.75
+},
+{
+"w": "about",
+"t0": 57.796,
+"t1": 58.04
+},
+{
+"w": "it.",
+"t0": 58.075,
+"t1": 58.226
+},
+{
+"w": "She",
+"t0": 58.296,
+"t1": 58.423
+},
+{
+"w": "didn't",
+"t0": 58.47,
+"t1": 58.679
+},
+{
+"w": "want",
+"t0": 58.702,
+"t1": 58.864
+},
+{
+"w": "you.",
+"t0": 58.922,
+"t1": 59.166
+},
+{
+"w": "And",
+"t0": 59.19,
+"t1": 59.34
+},
+{
+"w": "now",
+"t0": 59.398,
+"t1": 59.515
+},
+{
+"w": "you're",
+"t0": 59.573,
+"t1": 59.758
+},
+{
+"w": "the",
+"t0": 59.782,
+"t1": 59.851
+},
+{
+"w": "one",
+"t0": 59.898,
+"t1": 60.025
+},
+{
+"w": "paying",
+"t0": 60.06,
+"t1": 60.292
+},
+{
+"w": "the",
+"t0": 60.327,
+"t1": 60.397
+},
+{
+"w": "bills.",
+"t0": 60.432,
+"t1": 60.954
+}
+]
+},
+{
+"i": 15,
+"t0": 66,
+"chap": "I",
+"text": "And your name? That's even stranger.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Back to the cot. A question mark over the baby.",
+"start": 61.274,
+"end": 63.317,
+"words": [
+{
+"w": "And",
+"t0": 61.274,
+"t1": 61.483
+},
+{
+"w": "your",
+"t0": 61.529,
+"t1": 61.646
+},
+{
+"w": "name?",
+"t0": 61.692,
+"t1": 62.098
+},
+{
+"w": "That's",
+"t0": 62.214,
+"t1": 62.458
+},
+{
+"w": "even",
+"t0": 62.505,
+"t1": 62.679
+},
+{
+"w": "stranger.",
+"t0": 62.737,
+"t1": 63.317
+}
+]
+},
+{
+"i": 16,
+"t0": 68,
+"chap": "I",
+"text": "It comes from an American president. Ronald Reagan. Your dad's a fan.",
+"tags": [
+"FACECAM"
+],
+"pause": 0.0,
+"note": "A boxy CRT telly with rabbit ears, a cartoon of an American politician on it (no real likeness needed). Pill: 'RONALD → RONALDO'.",
+"start": 63.637,
+"end": 67.585,
+"words": [
+{
+"w": "It",
+"t0": 63.637,
+"t1": 63.8
+},
+{
+"w": "comes",
+"t0": 63.846,
+"t1": 64.02
+},
+{
+"w": "from",
+"t0": 64.055,
+"t1": 64.171
+},
+{
+"w": "an",
+"t0": 64.217,
+"t1": 64.264
+},
+{
+"w": "American",
+"t0": 64.31,
+"t1": 64.74
+},
+{
+"w": "president.",
+"t0": 64.798,
+"t1": 65.332
+},
+{
+"w": "Ronald",
+"t0": 65.541,
+"t1": 65.855
+},
+{
+"w": "Reagan.",
+"t0": 65.901,
+"t1": 66.331
+},
+{
+"w": "Your",
+"t0": 66.447,
+"t1": 66.609
+},
+{
+"w": "dad's",
+"t0": 66.656,
+"t1": 66.876
+},
+{
+"w": "a",
+"t0": 66.911,
+"t1": 66.934
+},
+{
+"w": "fan.",
+"t0": 66.992,
+"t1": 67.584
+}
+]
+},
+{
+"i": 17,
+"t0": 73,
+"chap": "I",
+"text": "Your dad, José, is a gardener for the parish. On the side, he's the kit man at a little club called Andorinha.",
+"tags": [],
+"pause": 0.0,
+"note": "Dad with a rake, then with a bag of kits over his shoulder. Tag: 'KIT MAN'. Small swallow badge (Andorinha means swallow).",
+"start": 70.905,
+"end": 76.802,
+"words": [
+{
+"w": "Your",
+"t0": 70.905,
+"t1": 71.079
+},
+{
+"w": "dad,",
+"t0": 71.137,
+"t1": 71.358
+},
+{
+"w": "José,",
+"t0": 71.381,
+"t1": 71.799
+},
+{
+"w": "is",
+"t0": 71.845,
+"t1": 71.973
+},
+{
+"w": "a",
+"t0": 72.02,
+"t1": 72.043
+},
+{
+"w": "gardener",
+"t0": 72.101,
+"t1": 72.438
+},
+{
+"w": "for",
+"t0": 72.472,
+"t1": 72.565
+},
+{
+"w": "the",
+"t0": 72.6,
+"t1": 72.67
+},
+{
+"w": "parish.",
+"t0": 72.716,
+"t1": 73.297
+},
+{
+"w": "On",
+"t0": 73.39,
+"t1": 73.54
+},
+{
+"w": "the",
+"t0": 73.575,
+"t1": 73.645
+},
+{
+"w": "side,",
+"t0": 73.691,
+"t1": 74.051
+},
+{
+"w": "he's",
+"t0": 74.109,
+"t1": 74.284
+},
+{
+"w": "the",
+"t0": 74.318,
+"t1": 74.388
+},
+{
+"w": "kit",
+"t0": 74.434,
+"t1": 74.609
+},
+{
+"w": "man",
+"t0": 74.667,
+"t1": 74.818
+},
+{
+"w": "at",
+"t0": 74.864,
+"t1": 74.91
+},
+{
+"w": "a",
+"t0": 74.957,
+"t1": 74.98
+},
+{
+"w": "little",
+"t0": 75.027,
+"t1": 75.224
+},
+{
+"w": "club",
+"t0": 75.259,
+"t1": 75.468
+},
+{
+"w": "called",
+"t0": 75.537,
+"t1": 75.781
+},
+{
+"w": "Andorinha.",
+"t0": 75.862,
+"t1": 76.803
+}
+]
+},
+{
+"i": 18,
+"t0": 81,
+"chap": "I",
+"text": "Your mum, Dolores, cooks and cleans.",
+"tags": [],
+"pause": 0.0,
+"note": "Mum at a gas cooker, heavy pot, picture of Our Lady on the wall.",
+"start": 77.123,
+"end": 79.352,
+"words": [
+{
+"w": "Your",
+"t0": 77.123,
+"t1": 77.332
+},
+{
+"w": "mum,",
+"t0": 77.377,
+"t1": 77.587
+},
+{
+"w": "Dolores,",
+"t0": 77.611,
+"t1": 78.168
+},
+{
+"w": "cooks",
+"t0": 78.213,
+"t1": 78.528
+},
+{
+"w": "and",
+"t0": 78.562,
+"t1": 78.689
+},
+{
+"w": "cleans.",
+"t0": 78.748,
+"t1": 79.352
+}
+]
+},
+{
+"i": 19,
+"t0": 83,
+"chap": "I",
+"text": "Home is up the hill, in Santo António. One of the poorer parts of town.",
+"tags": [],
+"pause": 0.0,
+"note": "Map-style pull out: the hill above Funchal, a pin on Quinta do Falcão. Tag: 'SANTO ANTÓNIO'.",
+"start": 79.672,
+"end": 83.619,
+"words": [
+{
+"w": "Home",
+"t0": 79.672,
+"t1": 79.939
+},
+{
+"w": "is",
+"t0": 79.974,
+"t1": 80.044
+},
+{
+"w": "up",
+"t0": 80.102,
+"t1": 80.206
+},
+{
+"w": "the",
+"t0": 80.252,
+"t1": 80.322
+},
+{
+"w": "hill,",
+"t0": 80.369,
+"t1": 80.636
+},
+{
+"w": "in",
+"t0": 80.67,
+"t1": 80.787
+},
+{
+"w": "Santo",
+"t0": 80.845,
+"t1": 81.158
+},
+{
+"w": "António.",
+"t0": 81.228,
+"t1": 81.843
+},
+{
+"w": "One",
+"t0": 81.924,
+"t1": 82.087
+},
+{
+"w": "of",
+"t0": 82.122,
+"t1": 82.18
+},
+{
+"w": "the",
+"t0": 82.226,
+"t1": 82.296
+},
+{
+"w": "poorer",
+"t0": 82.342,
+"t1": 82.656
+},
+{
+"w": "parts",
+"t0": 82.702,
+"t1": 82.958
+},
+{
+"w": "of",
+"t0": 82.992,
+"t1": 83.051
+},
+{
+"w": "town.",
+"t0": 83.109,
+"t1": 83.619
+}
+]
+},
+{
+"i": 20,
+"t0": 89,
+"chap": "I",
+"text": "A small house. White walls, gone grey. A staircase up the outside. A tin roof. Six people inside.",
+"tags": [],
+"pause": 0.0,
+"note": "The house: grey-white render, outside side staircase, a zinc roof add-on, washing line, orange gas bottle by the door. Six chibi faces at the windows.",
+"start": 83.939,
+"end": 90.905,
+"words": [
+{
+"w": "A",
+"t0": 83.939,
+"t1": 84.032
+},
+{
+"w": "small",
+"t0": 84.113,
+"t1": 84.438
+},
+{
+"w": "house.",
+"t0": 84.496,
+"t1": 84.937
+},
+{
+"w": "White",
+"t0": 85.146,
+"t1": 85.437
+},
+{
+"w": "walls,",
+"t0": 85.472,
+"t1": 85.878
+},
+{
+"w": "gone",
+"t0": 85.959,
+"t1": 86.18
+},
+{
+"w": "grey.",
+"t0": 86.215,
+"t1": 86.679
+},
+{
+"w": "A",
+"t0": 86.83,
+"t1": 86.9
+},
+{
+"w": "staircase",
+"t0": 86.992,
+"t1": 87.526
+},
+{
+"w": "up",
+"t0": 87.573,
+"t1": 87.689
+},
+{
+"w": "the",
+"t0": 87.735,
+"t1": 87.805
+},
+{
+"w": "outside.",
+"t0": 87.863,
+"t1": 88.42
+},
+{
+"w": "A",
+"t0": 88.479,
+"t1": 88.548
+},
+{
+"w": "tin",
+"t0": 88.629,
+"t1": 88.873
+},
+{
+"w": "roof.",
+"t0": 88.943,
+"t1": 89.349
+},
+{
+"w": "Six",
+"t0": 89.465,
+"t1": 89.721
+},
+{
+"w": "people",
+"t0": 89.79,
+"t1": 90.104
+},
+{
+"w": "inside.",
+"t0": 90.139,
+"t1": 90.905
+}
+]
+},
+{
+"i": 21,
+"t0": 96,
+"chap": "I",
+"text": "Remember this house.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze frame. Slight sepia ring around the house. Text: 'REMEMBER THIS HOUSE'.",
+"start": 91.225,
+"end": 92.479,
+"words": [
+{
+"w": "Remember",
+"t0": 91.225,
+"t1": 91.631
+},
+{
+"w": "this",
+"t0": 91.678,
+"t1": 91.805
+},
+{
+"w": "house.",
+"t0": 91.852,
+"t1": 92.479
+}
+]
+},
+{
+"i": 22,
+"t0": 97,
+"chap": "I",
+"text": "Before you were born, your dad fought in a war, in Angola. Some say that's tied to his drinking.",
+"tags": [],
+"pause": 0.0,
+"note": "Dad alone on the outside staircase at night, a bottle shape in silhouette only. Ink palette. Tag: 'ANGOLA'.",
+"start": 92.799,
+"end": 97.954,
+"words": [
+{
+"w": "Before",
+"t0": 92.799,
+"t1": 93.159
+},
+{
+"w": "you",
+"t0": 93.194,
+"t1": 93.263
+},
+{
+"w": "were",
+"t0": 93.31,
+"t1": 93.438
+},
+{
+"w": "born,",
+"t0": 93.472,
+"t1": 93.832
+},
+{
+"w": "your",
+"t0": 93.902,
+"t1": 94.041
+},
+{
+"w": "dad",
+"t0": 94.099,
+"t1": 94.332
+},
+{
+"w": "fought",
+"t0": 94.401,
+"t1": 94.599
+},
+{
+"w": "in",
+"t0": 94.622,
+"t1": 94.668
+},
+{
+"w": "a",
+"t0": 94.715,
+"t1": 94.738
+},
+{
+"w": "war,",
+"t0": 94.796,
+"t1": 95.109
+},
+{
+"w": "in",
+"t0": 95.179,
+"t1": 95.295
+},
+{
+"w": "Angola.",
+"t0": 95.353,
+"t1": 95.91
+},
+{
+"w": "Some",
+"t0": 96.085,
+"t1": 96.328
+},
+{
+"w": "say",
+"t0": 96.375,
+"t1": 96.549
+},
+{
+"w": "that's",
+"t0": 96.595,
+"t1": 96.781
+},
+{
+"w": "tied",
+"t0": 96.816,
+"t1": 97.025
+},
+{
+"w": "to",
+"t0": 97.048,
+"t1": 97.106
+},
+{
+"w": "his",
+"t0": 97.164,
+"t1": 97.257
+},
+{
+"w": "drinking.",
+"t0": 97.304,
+"t1": 97.954
+}
+]
+},
+{
+"i": 23,
+"t0": 104,
+"chap": "II",
+"text": "But you? You've found something better.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Chapter card: 'II. THE LITTLE BEE WHO CRIED'. A football rolls into frame: the first saturated thing in the video.",
+"start": 100.174,
+"end": 102.496,
+"words": [
+{
+"w": "But",
+"t0": 100.174,
+"t1": 100.36
+},
+{
+"w": "you?",
+"t0": 100.429,
+"t1": 100.766
+},
+{
+"w": "You've",
+"t0": 100.94,
+"t1": 101.126
+},
+{
+"w": "found",
+"t0": 101.149,
+"t1": 101.3
+},
+{
+"w": "something",
+"t0": 101.347,
+"t1": 101.602
+},
+{
+"w": "better.",
+"t0": 101.648,
+"t1": 102.496
+}
+]
+},
+{
+"i": 24,
+"t0": 106,
+"chap": "II",
+"text": "Age six. A neighbour watches you outside the house. Juggling. Alone.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 6'. Chibi boy juggling against a basalt wall, banana leaves behind. Ball stays bright white.",
+"start": 102.816,
+"end": 107.181,
+"words": [
+{
+"w": "Age",
+"t0": 102.816,
+"t1": 103.118
+},
+{
+"w": "six.",
+"t0": 103.164,
+"t1": 103.652
+},
+{
+"w": "A",
+"t0": 103.78,
+"t1": 103.861
+},
+{
+"w": "neighbour",
+"t0": 103.942,
+"t1": 104.209
+},
+{
+"w": "watches",
+"t0": 104.267,
+"t1": 104.557
+},
+{
+"w": "you",
+"t0": 104.604,
+"t1": 104.674
+},
+{
+"w": "outside",
+"t0": 104.732,
+"t1": 105.092
+},
+{
+"w": "the",
+"t0": 105.115,
+"t1": 105.184
+},
+{
+"w": "house.",
+"t0": 105.231,
+"t1": 105.591
+},
+{
+"w": "Juggling.",
+"t0": 105.765,
+"t1": 106.322
+},
+{
+"w": "Alone.",
+"t0": 106.473,
+"t1": 107.181
+}
+]
+},
+{
+"i": 25,
+"t0": 111,
+"chap": "II",
+"text": "He says the ball never touched the ground.",
+"tags": [],
+"pause": 0.0,
+"note": "Slow-motion: ball, foot, ball, knee. Pill: 'NEVER TOUCHED THE GROUND'.",
+"start": 107.501,
+"end": 109.359,
+"words": [
+{
+"w": "He",
+"t0": 107.501,
+"t1": 107.64
+},
+{
+"w": "says",
+"t0": 107.687,
+"t1": 107.873
+},
+{
+"w": "the",
+"t0": 107.919,
+"t1": 107.989
+},
+{
+"w": "ball",
+"t0": 108.035,
+"t1": 108.209
+},
+{
+"w": "never",
+"t0": 108.256,
+"t1": 108.476
+},
+{
+"w": "touched",
+"t0": 108.523,
+"t1": 108.79
+},
+{
+"w": "the",
+"t0": 108.813,
+"t1": 108.883
+},
+{
+"w": "ground.",
+"t0": 108.917,
+"t1": 109.359
+}
+]
+},
+{
+"i": 26,
+"t0": 114,
+"chap": "II",
+"text": "And when your dad goes to Andorinha, he takes you by the hand.",
+"tags": [],
+"pause": 0.0,
+"note": "Low shot: a big hand and a small hand, walking down a steep cobbled lane toward a tiny pitch.",
+"start": 109.679,
+"end": 112.93,
+"words": [
+{
+"w": "And",
+"t0": 109.679,
+"t1": 109.853
+},
+{
+"w": "when",
+"t0": 109.888,
+"t1": 110.004
+},
+{
+"w": "your",
+"t0": 110.039,
+"t1": 110.155
+},
+{
+"w": "dad",
+"t0": 110.19,
+"t1": 110.364
+},
+{
+"w": "goes",
+"t0": 110.422,
+"t1": 110.596
+},
+{
+"w": "to",
+"t0": 110.631,
+"t1": 110.677
+},
+{
+"w": "Andorinha,",
+"t0": 110.747,
+"t1": 111.42
+},
+{
+"w": "he",
+"t0": 111.467,
+"t1": 111.571
+},
+{
+"w": "takes",
+"t0": 111.629,
+"t1": 111.885
+},
+{
+"w": "you",
+"t0": 111.931,
+"t1": 112.001
+},
+{
+"w": "by",
+"t0": 112.047,
+"t1": 112.152
+},
+{
+"w": "the",
+"t0": 112.21,
+"t1": 112.28
+},
+{
+"w": "hand.",
+"t0": 112.338,
+"t1": 112.93
+}
+]
+},
+{
+"i": 27,
+"t0": 118,
+"chap": "II",
+"text": "Remember that hand.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze on the two hands. Text: 'REMEMBER THAT HAND'.",
+"start": 113.25,
+"end": 114.364,
+"words": [
+{
+"w": "Remember",
+"t0": 113.25,
+"t1": 113.656
+},
+{
+"w": "that",
+"t0": 113.703,
+"t1": 113.842
+},
+{
+"w": "hand.",
+"t0": 113.9,
+"t1": 114.365
+}
+]
+},
+{
+"i": 28,
+"t0": 120,
+"chap": "II",
+"text": "Age seven or eight. Andorinha. Mostly seven-a-side.",
+"tags": [],
+"pause": 0.0,
+"note": "Height chart ticks up, stamp: 'AGE 7'. Small dirt pitch, boys in blue-and-black stripes.",
+"start": 114.684,
+"end": 118.26,
+"words": [
+{
+"w": "Age",
+"t0": 114.684,
+"t1": 114.963
+},
+{
+"w": "seven",
+"t0": 114.986,
+"t1": 115.241
+},
+{
+"w": "or",
+"t0": 115.276,
+"t1": 115.346
+},
+{
+"w": "eight.",
+"t0": 115.392,
+"t1": 115.671
+},
+{
+"w": "Andorinha.",
+"t0": 115.915,
+"t1": 116.611
+},
+{
+"w": "Mostly",
+"t0": 116.727,
+"t1": 117.064
+},
+{
+"w": "seven-a-side.",
+"t0": 117.122,
+"t1": 118.26
+}
+]
+},
+{
+"i": 29,
+"t0": 123,
+"chap": "II",
+"text": "And your dad? He's the kit man at this very club.",
+"tags": [],
+"pause": 0.0,
+"note": "Dad by the touchline with a kit bag, watching. Warm grey, one small smile.",
+"start": 118.58,
+"end": 121.32,
+"words": [
+{
+"w": "And",
+"t0": 118.58,
+"t1": 118.777
+},
+{
+"w": "your",
+"t0": 118.835,
+"t1": 118.94
+},
+{
+"w": "dad?",
+"t0": 118.998,
+"t1": 119.323
+},
+{
+"w": "He's",
+"t0": 119.497,
+"t1": 119.695
+},
+{
+"w": "the",
+"t0": 119.729,
+"t1": 119.799
+},
+{
+"w": "kit",
+"t0": 119.845,
+"t1": 120.02
+},
+{
+"w": "man",
+"t0": 120.078,
+"t1": 120.229
+},
+{
+"w": "at",
+"t0": 120.275,
+"t1": 120.333
+},
+{
+"w": "this",
+"t0": 120.368,
+"t1": 120.484
+},
+{
+"w": "very",
+"t0": 120.53,
+"t1": 120.728
+},
+{
+"w": "club.",
+"t0": 120.786,
+"t1": 121.32
+}
+]
+},
+{
+"i": 30,
+"t0": 127,
+"chap": "II",
+"text": "You're tiny. And fast.",
+"tags": [],
+"pause": 0.0,
+"note": "Chibi him zipping past bigger boys, speed lines.",
+"start": 121.64,
+"end": 123.451,
+"words": [
+{
+"w": "You're",
+"t0": 121.64,
+"t1": 121.895
+},
+{
+"w": "tiny.",
+"t0": 121.942,
+"t1": 122.499
+},
+{
+"w": "And",
+"t0": 122.58,
+"t1": 122.72
+},
+{
+"w": "fast.",
+"t0": 122.813,
+"t1": 123.451
+}
+]
+},
+{
+"i": 31,
+"t0": 128,
+"chap": "II",
+"text": "The other boys have a name for you. Abelhinha. Little bee.",
+"tags": [],
+"pause": 0.0,
+"note": "A cartoon bee buzzes round his head. Pill: 'ABELHINHA = LITTLE BEE'.",
+"start": 123.771,
+"end": 127.022,
+"words": [
+{
+"w": "The",
+"t0": 123.771,
+"t1": 123.922
+},
+{
+"w": "other",
+"t0": 123.98,
+"t1": 124.143
+},
+{
+"w": "boys",
+"t0": 124.177,
+"t1": 124.351
+},
+{
+"w": "have",
+"t0": 124.386,
+"t1": 124.502
+},
+{
+"w": "a",
+"t0": 124.526,
+"t1": 124.549
+},
+{
+"w": "name",
+"t0": 124.595,
+"t1": 124.781
+},
+{
+"w": "for",
+"t0": 124.816,
+"t1": 124.944
+},
+{
+"w": "you.",
+"t0": 125.013,
+"t1": 125.245
+},
+{
+"w": "Abelhinha.",
+"t0": 125.362,
+"t1": 126.151
+},
+{
+"w": "Little",
+"t0": 126.302,
+"t1": 126.546
+},
+{
+"w": "bee.",
+"t0": 126.592,
+"t1": 127.022
+}
+]
+},
+{
+"i": 32,
+"t0": 132,
+"chap": "II",
+"text": "And another name. Crybaby.",
+"tags": [],
+"pause": 0.0,
+"note": "The bee pops. Red stamp: 'CRYBABY'.",
+"start": 127.342,
+"end": 129.292,
+"words": [
+{
+"w": "And",
+"t0": 127.342,
+"t1": 127.528
+},
+{
+"w": "another",
+"t0": 127.586,
+"t1": 127.864
+},
+{
+"w": "name.",
+"t0": 127.911,
+"t1": 128.271
+},
+{
+"w": "Crybaby.",
+"t0": 128.387,
+"t1": 129.292
+}
+]
+},
+{
+"i": 33,
+"t0": 134,
+"chap": "II",
+"text": "When you don't get the ball, you cry. When you lose, you cry.",
+"tags": [],
+"pause": 0.0,
+"note": "Two quick panels: arms out, no pass, tears. Scoreboard 'LOST', tears.",
+"start": 129.612,
+"end": 133.235,
+"words": [
+{
+"w": "When",
+"t0": 129.612,
+"t1": 129.833
+},
+{
+"w": "you",
+"t0": 129.867,
+"t1": 129.937
+},
+{
+"w": "don't",
+"t0": 129.984,
+"t1": 130.169
+},
+{
+"w": "get",
+"t0": 130.216,
+"t1": 130.332
+},
+{
+"w": "the",
+"t0": 130.367,
+"t1": 130.436
+},
+{
+"w": "ball,",
+"t0": 130.483,
+"t1": 130.785
+},
+{
+"w": "you",
+"t0": 130.854,
+"t1": 130.947
+},
+{
+"w": "cry.",
+"t0": 131.04,
+"t1": 131.47
+},
+{
+"w": "When",
+"t0": 131.516,
+"t1": 131.702
+},
+{
+"w": "you",
+"t0": 131.748,
+"t1": 131.83
+},
+{
+"w": "lose,",
+"t0": 131.911,
+"t1": 132.271
+},
+{
+"w": "you",
+"t0": 132.352,
+"t1": 132.456
+},
+{
+"w": "cry.",
+"t0": 132.538,
+"t1": 133.234
+}
+]
+},
+{
+"i": 34,
+"t0": 139,
+"chap": "II",
+"text": "Remember those tears.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze on one tear. Text: 'REMEMBER THOSE TEARS'.",
+"start": 133.555,
+"end": 134.855,
+"words": [
+{
+"w": "Remember",
+"t0": 133.555,
+"t1": 133.973
+},
+{
+"w": "those",
+"t0": 134.031,
+"t1": 134.24
+},
+{
+"w": "tears.",
+"t0": 134.275,
+"t1": 134.855
+}
+]
+},
+{
+"i": 35,
+"t0": 140,
+"chap": "II",
+"text": "Age ten. You move to CD Nacional. Your godfather once played there himself. He talks your mum into it.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 10'. New black-and-white kit, Nacional badge clearly different. Godfather and mum at the kitchen table.",
+"start": 135.175,
+"end": 141.212,
+"words": [
+{
+"w": "Age",
+"t0": 135.175,
+"t1": 135.488
+},
+{
+"w": "ten.",
+"t0": 135.535,
+"t1": 135.93
+},
+{
+"w": "You",
+"t0": 136.046,
+"t1": 136.162
+},
+{
+"w": "move",
+"t0": 136.232,
+"t1": 136.394
+},
+{
+"w": "to",
+"t0": 136.417,
+"t1": 136.475
+},
+{
+"w": "CD",
+"t0": 136.545,
+"t1": 136.777
+},
+{
+"w": "Nacional.",
+"t0": 136.951,
+"t1": 137.509
+},
+{
+"w": "Your",
+"t0": 137.66,
+"t1": 137.81
+},
+{
+"w": "godfather",
+"t0": 137.869,
+"t1": 138.333
+},
+{
+"w": "once",
+"t0": 138.391,
+"t1": 138.565
+},
+{
+"w": "played",
+"t0": 138.6,
+"t1": 138.832
+},
+{
+"w": "there",
+"t0": 138.855,
+"t1": 139.018
+},
+{
+"w": "himself.",
+"t0": 139.053,
+"t1": 139.61
+},
+{
+"w": "He",
+"t0": 139.726,
+"t1": 139.842
+},
+{
+"w": "talks",
+"t0": 139.9,
+"t1": 140.144
+},
+{
+"w": "your",
+"t0": 140.179,
+"t1": 140.272
+},
+{
+"w": "mum",
+"t0": 140.318,
+"t1": 140.469
+},
+{
+"w": "into",
+"t0": 140.527,
+"t1": 140.725
+},
+{
+"w": "it.",
+"t0": 140.817,
+"t1": 141.212
+}
+]
+},
+{
+"i": 36,
+"t0": 147,
+"chap": "II",
+"text": "Two years later, a club in Lisbon pays for you. Sort of.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "A ferry/plane silhouette over a grey sea. Text: 'SORT OF.'",
+"start": 141.532,
+"end": 144.83,
+"words": [
+{
+"w": "Two",
+"t0": 141.532,
+"t1": 141.729
+},
+{
+"w": "years",
+"t0": 141.787,
+"t1": 141.95
+},
+{
+"w": "later,",
+"t0": 141.996,
+"t1": 142.345
+},
+{
+"w": "a",
+"t0": 142.368,
+"t1": 142.426
+},
+{
+"w": "club",
+"t0": 142.496,
+"t1": 142.705
+},
+{
+"w": "in",
+"t0": 142.751,
+"t1": 142.797
+},
+{
+"w": "Lisbon",
+"t0": 142.856,
+"t1": 143.134
+},
+{
+"w": "pays",
+"t0": 143.192,
+"t1": 143.413
+},
+{
+"w": "for",
+"t0": 143.459,
+"t1": 143.564
+},
+{
+"w": "you.",
+"t0": 143.622,
+"t1": 143.854
+},
+{
+"w": "Sort",
+"t0": 143.924,
+"t1": 144.191
+},
+{
+"w": "of.",
+"t0": 144.237,
+"t1": 144.829
+}
+]
+},
+{
+"i": 37,
+"t0": 152,
+"chap": "II",
+"text": "Here's how. Nacional owe Sporting money. Training fees for another player.",
+"tags": [],
+"pause": 0.0,
+"note": "Two badges on a desk, a long paper bill between them. Tag: 'DEBT'.",
+"start": 145.15,
+"end": 149.329,
+"words": [
+{
+"w": "Here's",
+"t0": 145.15,
+"t1": 145.44
+},
+{
+"w": "how.",
+"t0": 145.487,
+"t1": 145.789
+},
+{
+"w": "Nacional",
+"t0": 145.998,
+"t1": 146.427
+},
+{
+"w": "owe",
+"t0": 146.497,
+"t1": 146.613
+},
+{
+"w": "Sporting",
+"t0": 146.648,
+"t1": 147.054
+},
+{
+"w": "money.",
+"t0": 147.112,
+"t1": 147.495
+},
+{
+"w": "Training",
+"t0": 147.588,
+"t1": 147.96
+},
+{
+"w": "fees",
+"t0": 148.006,
+"t1": 148.238
+},
+{
+"w": "for",
+"t0": 148.285,
+"t1": 148.389
+},
+{
+"w": "another",
+"t0": 148.447,
+"t1": 148.703
+},
+{
+"w": "player.",
+"t0": 148.737,
+"t1": 149.33
+}
+]
+},
+{
+"i": 38,
+"t0": 156,
+"chap": "II",
+"text": "About twenty-five thousand euros.",
+"tags": [],
+"pause": 0.0,
+"note": "Counter rolls to '€25,000 (5,000 contos)'. Never '£1,500'.",
+"start": 149.649,
+"end": 151.507,
+"words": [
+{
+"w": "About",
+"t0": 149.649,
+"t1": 149.939
+},
+{
+"w": "twenty-five",
+"t0": 149.974,
+"t1": 150.52
+},
+{
+"w": "thousand",
+"t0": 150.555,
+"t1": 150.856
+},
+{
+"w": "euros.",
+"t0": 150.903,
+"t1": 151.507
+}
+]
+},
+{
+"i": 39,
+"t0": 158,
+"chap": "II",
+"text": "So the debt is wiped out. And Sporting get you.",
+"tags": [],
+"pause": 0.0,
+"note": "The bill tears in half. Behind it: chibi him, small, holding a bag.",
+"start": 151.827,
+"end": 154.381,
+"words": [
+{
+"w": "So",
+"t0": 151.827,
+"t1": 151.99
+},
+{
+"w": "the",
+"t0": 152.048,
+"t1": 152.117
+},
+{
+"w": "debt",
+"t0": 152.175,
+"t1": 152.361
+},
+{
+"w": "is",
+"t0": 152.407,
+"t1": 152.489
+},
+{
+"w": "wiped",
+"t0": 152.547,
+"t1": 152.802
+},
+{
+"w": "out.",
+"t0": 152.849,
+"t1": 153.081
+},
+{
+"w": "And",
+"t0": 153.232,
+"t1": 153.383
+},
+{
+"w": "Sporting",
+"t0": 153.441,
+"t1": 153.812
+},
+{
+"w": "get",
+"t0": 153.859,
+"t1": 153.998
+},
+{
+"w": "you.",
+"t0": 154.056,
+"t1": 154.381
+}
+]
+},
+{
+"i": 40,
+"t0": 161,
+"chap": "II",
+"text": "You're twelve. And you are the payment.",
+"tags": [],
+"pause": 0.0,
+"note": "Red stamp on the bill: 'PAID IN FULL'. Music stops on 'payment'.",
+"start": 154.701,
+"end": 157.255,
+"words": [
+{
+"w": "You're",
+"t0": 154.701,
+"t1": 154.956
+},
+{
+"w": "twelve.",
+"t0": 154.98,
+"t1": 155.502
+},
+{
+"w": "And",
+"t0": 155.746,
+"t1": 155.908
+},
+{
+"w": "you",
+"t0": 155.99,
+"t1": 156.106
+},
+{
+"w": "are",
+"t0": 156.175,
+"t1": 156.28
+},
+{
+"w": "the",
+"t0": 156.315,
+"t1": 156.384
+},
+{
+"w": "payment.",
+"t0": 156.431,
+"t1": 157.255
+}
+]
+},
+{
+"i": 41,
+"t0": 164,
+"chap": "III",
+"text": "1997. Age twelve.",
+"tags": [],
+"pause": 0.0,
+"note": "Chapter card: 'III. ALONE IN LISBON'. Calendar flips to 1997. Stamp: 'AGE 12'.",
+"start": 159.475,
+"end": 161.983,
+"words": [
+{
+"w": "1997.",
+"t0": 159.475,
+"t1": 160.659
+},
+{
+"w": "Age",
+"t0": 160.903,
+"t1": 161.216
+},
+{
+"w": "twelve.",
+"t0": 161.263,
+"t1": 161.983
+}
+]
+},
+{
+"i": 42,
+"t0": 166,
+"chap": "III",
+"text": "Sporting's branch on Madeira pays for two plane tickets. Your godfather flies with you.",
+"tags": [],
+"pause": 0.0,
+"note": "Inside a plane: chibi him at the window, godfather beside him. Tag: '2 TICKETS'.",
+"start": 162.303,
+"end": 166.947,
+"words": [
+{
+"w": "Sporting's",
+"t0": 162.303,
+"t1": 162.837
+},
+{
+"w": "branch",
+"t0": 162.883,
+"t1": 163.197
+},
+{
+"w": "on",
+"t0": 163.243,
+"t1": 163.29
+},
+{
+"w": "Madeira",
+"t0": 163.336,
+"t1": 163.708
+},
+{
+"w": "pays",
+"t0": 163.777,
+"t1": 164.021
+},
+{
+"w": "for",
+"t0": 164.068,
+"t1": 164.172
+},
+{
+"w": "two",
+"t0": 164.23,
+"t1": 164.428
+},
+{
+"w": "plane",
+"t0": 164.497,
+"t1": 164.764
+},
+{
+"w": "tickets.",
+"t0": 164.788,
+"t1": 165.31
+},
+{
+"w": "Your",
+"t0": 165.368,
+"t1": 165.519
+},
+{
+"w": "godfather",
+"t0": 165.565,
+"t1": 166.041
+},
+{
+"w": "flies",
+"t0": 166.088,
+"t1": 166.343
+},
+{
+"w": "with",
+"t0": 166.366,
+"t1": 166.506
+},
+{
+"w": "you.",
+"t0": 166.564,
+"t1": 166.947
+}
+]
+},
+{
+"i": 43,
+"t0": 171,
+"chap": "III",
+"text": "Three days of trials. They keep you.",
+"tags": [],
+"pause": 0.0,
+"note": "Sporting training pitch, green hoops. Pill: '3-DAY TRIAL'. A green tick.",
+"start": 167.267,
+"end": 169.403,
+"words": [
+{
+"w": "Three",
+"t0": 167.267,
+"t1": 167.569
+},
+{
+"w": "days",
+"t0": 167.615,
+"t1": 167.801
+},
+{
+"w": "of",
+"t0": 167.847,
+"t1": 167.906
+},
+{
+"w": "trials.",
+"t0": 167.952,
+"t1": 168.428
+},
+{
+"w": "They",
+"t0": 168.498,
+"t1": 168.672
+},
+{
+"w": "keep",
+"t0": 168.741,
+"t1": 168.974
+},
+{
+"w": "you.",
+"t0": 169.043,
+"t1": 169.403
+}
+]
+},
+{
+"i": 44,
+"t0": 173,
+"chap": "III",
+"text": "Lisbon is a different world.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Wide city shot, big and grey-blue. He's very small in it.",
+"start": 169.723,
+"end": 171.209,
+"words": [
+{
+"w": "Lisbon",
+"t0": 169.723,
+"t1": 170.118
+},
+{
+"w": "is",
+"t0": 170.176,
+"t1": 170.257
+},
+{
+"w": "a",
+"t0": 170.303,
+"t1": 170.327
+},
+{
+"w": "different",
+"t0": 170.373,
+"t1": 170.687
+},
+{
+"w": "world.",
+"t0": 170.721,
+"t1": 171.209
+}
+]
+},
+{
+"i": 45,
+"t0": 175,
+"chap": "III",
+"text": "The boys laugh at how you talk. Your Madeiran accent.",
+"tags": [],
+"pause": 0.0,
+"note": "Speech bubbles of other boys, full of 'HA HA'. His own bubble is shaky.",
+"start": 171.529,
+"end": 174.455,
+"words": [
+{
+"w": "The",
+"t0": 171.529,
+"t1": 171.68
+},
+{
+"w": "boys",
+"t0": 171.738,
+"t1": 171.982
+},
+{
+"w": "laugh",
+"t0": 172.051,
+"t1": 172.272
+},
+{
+"w": "at",
+"t0": 172.318,
+"t1": 172.388
+},
+{
+"w": "how",
+"t0": 172.423,
+"t1": 172.539
+},
+{
+"w": "you",
+"t0": 172.609,
+"t1": 172.69
+},
+{
+"w": "talk.",
+"t0": 172.76,
+"t1": 173.073
+},
+{
+"w": "Your",
+"t0": 173.154,
+"t1": 173.317
+},
+{
+"w": "Madeiran",
+"t0": 173.363,
+"t1": 173.805
+},
+{
+"w": "accent.",
+"t0": 173.874,
+"t1": 174.455
+}
+]
+},
+{
+"i": 46,
+"t0": 179,
+"chap": "III",
+"text": "You share a room with another boy, José Semedo. You're late for school. A lot.",
+"tags": [],
+"pause": 0.0,
+"note": "Two beds, an alarm clock ringing, two boys sprinting out the door.",
+"start": 174.775,
+"end": 178.862,
+"words": [
+{
+"w": "You",
+"t0": 174.775,
+"t1": 174.926
+},
+{
+"w": "share",
+"t0": 174.984,
+"t1": 175.17
+},
+{
+"w": "a",
+"t0": 175.193,
+"t1": 175.216
+},
+{
+"w": "room",
+"t0": 175.274,
+"t1": 175.448
+},
+{
+"w": "with",
+"t0": 175.483,
+"t1": 175.611
+},
+{
+"w": "another",
+"t0": 175.646,
+"t1": 175.913
+},
+{
+"w": "boy,",
+"t0": 175.959,
+"t1": 176.331
+},
+{
+"w": "José",
+"t0": 176.354,
+"t1": 176.725
+},
+{
+"w": "Semedo.",
+"t0": 176.784,
+"t1": 177.376
+},
+{
+"w": "You're",
+"t0": 177.492,
+"t1": 177.677
+},
+{
+"w": "late",
+"t0": 177.701,
+"t1": 177.852
+},
+{
+"w": "for",
+"t0": 177.875,
+"t1": 177.968
+},
+{
+"w": "school.",
+"t0": 178.003,
+"t1": 178.397
+},
+{
+"w": "A",
+"t0": 178.444,
+"t1": 178.513
+},
+{
+"w": "lot.",
+"t0": 178.606,
+"t1": 178.862
+}
+]
+},
+{
+"i": 47,
+"t0": 185,
+"chap": "III",
+"text": "You cry for days. A man from Sporting says it was very hard for you to adapt.",
+"tags": [],
+"pause": 0.0,
+"note": "Bunk bed at night, him facing the wall. Tag: 'HOMESICK'.",
+"start": 179.182,
+"end": 183.315,
+"words": [
+{
+"w": "You",
+"t0": 179.182,
+"t1": 179.333
+},
+{
+"w": "cry",
+"t0": 179.403,
+"t1": 179.6
+},
+{
+"w": "for",
+"t0": 179.658,
+"t1": 179.762
+},
+{
+"w": "days.",
+"t0": 179.821,
+"t1": 180.25
+},
+{
+"w": "A",
+"t0": 180.366,
+"t1": 180.436
+},
+{
+"w": "man",
+"t0": 180.517,
+"t1": 180.656
+},
+{
+"w": "from",
+"t0": 180.703,
+"t1": 180.831
+},
+{
+"w": "Sporting",
+"t0": 180.889,
+"t1": 181.33
+},
+{
+"w": "says",
+"t0": 181.388,
+"t1": 181.55
+},
+{
+"w": "it",
+"t0": 181.597,
+"t1": 181.655
+},
+{
+"w": "was",
+"t0": 181.69,
+"t1": 181.771
+},
+{
+"w": "very",
+"t0": 181.852,
+"t1": 182.143
+},
+{
+"w": "hard",
+"t0": 182.212,
+"t1": 182.433
+},
+{
+"w": "for",
+"t0": 182.479,
+"t1": 182.549
+},
+{
+"w": "you",
+"t0": 182.595,
+"t1": 182.677
+},
+{
+"w": "to",
+"t0": 182.735,
+"t1": 182.804
+},
+{
+"w": "adapt.",
+"t0": 182.886,
+"t1": 183.315
+}
+]
+},
+{
+"i": 48,
+"t0": 191,
+"chap": "III",
+"text": "In your second year, you're so unhappy they send you home for a while. Your godfather gets you back.",
+"tags": [],
+"pause": 0.0,
+"note": "Plane icon flies to the island, then back again. Map line.",
+"start": 183.635,
+"end": 188.465,
+"words": [
+{
+"w": "In",
+"t0": 183.635,
+"t1": 183.774
+},
+{
+"w": "your",
+"t0": 183.821,
+"t1": 183.925
+},
+{
+"w": "second",
+"t0": 183.972,
+"t1": 184.25
+},
+{
+"w": "year,",
+"t0": 184.297,
+"t1": 184.471
+},
+{
+"w": "you're",
+"t0": 184.529,
+"t1": 184.715
+},
+{
+"w": "so",
+"t0": 184.75,
+"t1": 184.912
+},
+{
+"w": "unhappy",
+"t0": 184.982,
+"t1": 185.365
+},
+{
+"w": "they",
+"t0": 185.411,
+"t1": 185.527
+},
+{
+"w": "send",
+"t0": 185.585,
+"t1": 185.748
+},
+{
+"w": "you",
+"t0": 185.794,
+"t1": 185.864
+},
+{
+"w": "home",
+"t0": 185.922,
+"t1": 186.085
+},
+{
+"w": "for",
+"t0": 186.12,
+"t1": 186.224
+},
+{
+"w": "a",
+"t0": 186.27,
+"t1": 186.294
+},
+{
+"w": "while.",
+"t0": 186.329,
+"t1": 186.7
+},
+{
+"w": "Your",
+"t0": 186.944,
+"t1": 187.095
+},
+{
+"w": "godfather",
+"t0": 187.153,
+"t1": 187.594
+},
+{
+"w": "gets",
+"t0": 187.64,
+"t1": 187.791
+},
+{
+"w": "you",
+"t0": 187.826,
+"t1": 187.896
+},
+{
+"w": "back.",
+"t0": 187.954,
+"t1": 188.465
+}
+]
+},
+{
+"i": 49,
+"t0": 198,
+"chap": "III",
+"text": "At school, a teacher disrespects you. That's how you tell it. You throw a chair. You're expelled.",
+"tags": [],
+"pause": 0.0,
+"note": "Classroom. A chair mid-air, drawn simply. Red stamp: 'EXPELLED'. Keep it quick, no ages or reasons on screen (details differ between sources).",
+"start": 188.785,
+"end": 193.893,
+"words": [
+{
+"w": "At",
+"t0": 188.785,
+"t1": 188.959
+},
+{
+"w": "school,",
+"t0": 189.029,
+"t1": 189.342
+},
+{
+"w": "a",
+"t0": 189.365,
+"t1": 189.4
+},
+{
+"w": "teacher",
+"t0": 189.458,
+"t1": 189.749
+},
+{
+"w": "disrespects",
+"t0": 189.795,
+"t1": 190.376
+},
+{
+"w": "you.",
+"t0": 190.434,
+"t1": 190.677
+},
+{
+"w": "That's",
+"t0": 190.759,
+"t1": 191.014
+},
+{
+"w": "how",
+"t0": 191.049,
+"t1": 191.13
+},
+{
+"w": "you",
+"t0": 191.188,
+"t1": 191.27
+},
+{
+"w": "tell",
+"t0": 191.328,
+"t1": 191.49
+},
+{
+"w": "it.",
+"t0": 191.56,
+"t1": 191.722
+},
+{
+"w": "You",
+"t0": 191.873,
+"t1": 192.001
+},
+{
+"w": "throw",
+"t0": 192.071,
+"t1": 192.268
+},
+{
+"w": "a",
+"t0": 192.326,
+"t1": 192.349
+},
+{
+"w": "chair.",
+"t0": 192.396,
+"t1": 192.767
+},
+{
+"w": "You're",
+"t0": 192.848,
+"t1": 193.057
+},
+{
+"w": "expelled.",
+"t0": 193.092,
+"t1": 193.893
+}
+]
+},
+{
+"i": 50,
+"t0": 205,
+"chap": "III",
+"text": "And then, the back door.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Night alley, a lit fast-food back door (no real logo, a plain 'M'-free sign).",
+"start": 194.213,
+"end": 195.885,
+"words": [
+{
+"w": "And",
+"t0": 194.213,
+"t1": 194.376
+},
+{
+"w": "then,",
+"t0": 194.434,
+"t1": 194.677
+},
+{
+"w": "the",
+"t0": 194.805,
+"t1": 194.91
+},
+{
+"w": "back",
+"t0": 194.968,
+"t1": 195.165
+},
+{
+"w": "door.",
+"t0": 195.223,
+"t1": 195.885
+}
+]
+},
+{
+"i": 51,
+"t0": 206,
+"chap": "III",
+"text": "You and some other boys knock at the back of a McDonald's near the stadium. You ask for the leftover burgers.",
+"tags": [],
+"pause": 0.0,
+"note": "Three skinny boys at the door, a paper bag held out.",
+"start": 196.205,
+"end": 201.313,
+"words": [
+{
+"w": "You",
+"t0": 196.205,
+"t1": 196.391
+},
+{
+"w": "and",
+"t0": 196.437,
+"t1": 196.507
+},
+{
+"w": "some",
+"t0": 196.542,
+"t1": 196.681
+},
+{
+"w": "other",
+"t0": 196.716,
+"t1": 196.867
+},
+{
+"w": "boys",
+"t0": 196.902,
+"t1": 197.134
+},
+{
+"w": "knock",
+"t0": 197.192,
+"t1": 197.378
+},
+{
+"w": "at",
+"t0": 197.412,
+"t1": 197.459
+},
+{
+"w": "the",
+"t0": 197.494,
+"t1": 197.563
+},
+{
+"w": "back",
+"t0": 197.598,
+"t1": 197.761
+},
+{
+"w": "of",
+"t0": 197.807,
+"t1": 197.854
+},
+{
+"w": "a",
+"t0": 197.912,
+"t1": 197.935
+},
+{
+"w": "McDonald's",
+"t0": 197.981,
+"t1": 198.481
+},
+{
+"w": "near",
+"t0": 198.527,
+"t1": 198.655
+},
+{
+"w": "the",
+"t0": 198.69,
+"t1": 198.759
+},
+{
+"w": "stadium.",
+"t0": 198.794,
+"t1": 199.305
+},
+{
+"w": "You",
+"t0": 199.421,
+"t1": 199.537
+},
+{
+"w": "ask",
+"t0": 199.63,
+"t1": 199.804
+},
+{
+"w": "for",
+"t0": 199.851,
+"t1": 199.932
+},
+{
+"w": "the",
+"t0": 199.967,
+"t1": 200.036
+},
+{
+"w": "leftover",
+"t0": 200.094,
+"t1": 200.559
+},
+{
+"w": "burgers.",
+"t0": 200.617,
+"t1": 201.313
+}
+]
+},
+{
+"i": 52,
+"t0": 214,
+"chap": "III",
+"text": "A worker called Edna hands them over.",
+"tags": [],
+"pause": 0.0,
+"note": "A kind worker in uniform, face soft. Name pill: 'EDNA'.",
+"start": 201.633,
+"end": 203.723,
+"words": [
+{
+"w": "A",
+"t0": 201.633,
+"t1": 201.714
+},
+{
+"w": "worker",
+"t0": 201.784,
+"t1": 202.086
+},
+{
+"w": "called",
+"t0": 202.132,
+"t1": 202.341
+},
+{
+"w": "Edna",
+"t0": 202.422,
+"t1": 202.771
+},
+{
+"w": "hands",
+"t0": 202.829,
+"t1": 203.061
+},
+{
+"w": "them",
+"t0": 203.096,
+"t1": 203.224
+},
+{
+"w": "over.",
+"t0": 203.293,
+"t1": 203.723
+}
+]
+},
+{
+"i": 53,
+"t0": 217,
+"chap": "III",
+"text": "Remember those burgers.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze on the paper bag. Text: 'REMEMBER THOSE BURGERS'.",
+"start": 204.043,
+"end": 205.297,
+"words": [
+{
+"w": "Remember",
+"t0": 204.043,
+"t1": 204.415
+},
+{
+"w": "those",
+"t0": 204.461,
+"t1": 204.635
+},
+{
+"w": "burgers.",
+"t0": 204.682,
+"t1": 205.297
+}
+]
+},
+{
+"i": 54,
+"t0": 219,
+"chap": "III",
+"text": "But the scariest thing in Lisbon isn't hunger. It's your heart.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Heart-rate line on a black screen, beeping fast.",
+"start": 205.617,
+"end": 209.286,
+"words": [
+{
+"w": "But",
+"t0": 205.617,
+"t1": 205.791
+},
+{
+"w": "the",
+"t0": 205.814,
+"t1": 205.884
+},
+{
+"w": "scariest",
+"t0": 205.93,
+"t1": 206.406
+},
+{
+"w": "thing",
+"t0": 206.43,
+"t1": 206.581
+},
+{
+"w": "in",
+"t0": 206.627,
+"t1": 206.674
+},
+{
+"w": "Lisbon",
+"t0": 206.732,
+"t1": 207.115
+},
+{
+"w": "isn't",
+"t0": 207.231,
+"t1": 207.533
+},
+{
+"w": "hunger.",
+"t0": 207.579,
+"t1": 208.067
+},
+{
+"w": "It's",
+"t0": 208.136,
+"t1": 208.334
+},
+{
+"w": "your",
+"t0": 208.369,
+"t1": 208.496
+},
+{
+"w": "heart.",
+"t0": 208.554,
+"t1": 209.286
+}
+]
+},
+{
+"i": 55,
+"t0": 223,
+"chap": "III",
+"text": "Age fifteen. Your heart races. Even when you're sitting still.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 15'. Him on a bench, a red heart pounding through his shirt. Pill: 'TACHYCARDIA = RACING HEART'.",
+"start": 209.606,
+"end": 213.553,
+"words": [
+{
+"w": "Age",
+"t0": 209.606,
+"t1": 209.919
+},
+{
+"w": "fifteen.",
+"t0": 209.966,
+"t1": 210.546
+},
+{
+"w": "Your",
+"t0": 210.697,
+"t1": 210.906
+},
+{
+"w": "heart",
+"t0": 210.964,
+"t1": 211.162
+},
+{
+"w": "races.",
+"t0": 211.22,
+"t1": 211.824
+},
+{
+"w": "Even",
+"t0": 211.882,
+"t1": 212.125
+},
+{
+"w": "when",
+"t0": 212.16,
+"t1": 212.265
+},
+{
+"w": "you're",
+"t0": 212.288,
+"t1": 212.45
+},
+{
+"w": "sitting",
+"t0": 212.474,
+"t1": 212.741
+},
+{
+"w": "still.",
+"t0": 212.81,
+"t1": 213.553
+}
+]
+},
+{
+"i": 56,
+"t0": 226,
+"chap": "III",
+"text": "Sporting's doctors find it. It could end your career before it starts.",
+"tags": [],
+"pause": 0.0,
+"note": "Doctor's office, clipboard. Text: 'CAREER OVER?'",
+"start": 213.873,
+"end": 217.495,
+"words": [
+{
+"w": "Sporting's",
+"t0": 213.873,
+"t1": 214.372
+},
+{
+"w": "doctors",
+"t0": 214.419,
+"t1": 214.755
+},
+{
+"w": "find",
+"t0": 214.813,
+"t1": 215.08
+},
+{
+"w": "it.",
+"t0": 215.15,
+"t1": 215.336
+},
+{
+"w": "It",
+"t0": 215.429,
+"t1": 215.533
+},
+{
+"w": "could",
+"t0": 215.568,
+"t1": 215.719
+},
+{
+"w": "end",
+"t0": 215.777,
+"t1": 215.893
+},
+{
+"w": "your",
+"t0": 215.94,
+"t1": 216.056
+},
+{
+"w": "career",
+"t0": 216.091,
+"t1": 216.381
+},
+{
+"w": "before",
+"t0": 216.439,
+"t1": 216.717
+},
+{
+"w": "it",
+"t0": 216.752,
+"t1": 216.822
+},
+{
+"w": "starts.",
+"t0": 216.857,
+"t1": 217.495
+}
+]
+},
+{
+"i": 57,
+"t0": 231,
+"chap": "III",
+"text": "So they use a laser to burn away the faulty spot.",
+"tags": [],
+"pause": 0.0,
+"note": "Simple diagram of a heart, a small laser dot. Clean, not gory.",
+"start": 217.815,
+"end": 220.555,
+"words": [
+{
+"w": "So",
+"t0": 217.815,
+"t1": 218.024
+},
+{
+"w": "they",
+"t0": 218.105,
+"t1": 218.268
+},
+{
+"w": "use",
+"t0": 218.326,
+"t1": 218.488
+},
+{
+"w": "a",
+"t0": 218.523,
+"t1": 218.546
+},
+{
+"w": "laser",
+"t0": 218.616,
+"t1": 218.883
+},
+{
+"w": "to",
+"t0": 218.93,
+"t1": 218.988
+},
+{
+"w": "burn",
+"t0": 219.046,
+"t1": 219.231
+},
+{
+"w": "away",
+"t0": 219.266,
+"t1": 219.452
+},
+{
+"w": "the",
+"t0": 219.498,
+"t1": 219.568
+},
+{
+"w": "faulty",
+"t0": 219.638,
+"t1": 219.963
+},
+{
+"w": "spot.",
+"t0": 220.009,
+"t1": 220.555
+}
+]
+},
+{
+"i": 58,
+"t0": 235,
+"chap": "III",
+"text": "In surgery in the morning. Out by the late afternoon. Training again within days.",
+"tags": [],
+"pause": 0.0,
+"note": "Clock face spins: morning → afternoon. Then calendar flicks a few days. He's running.",
+"start": 220.875,
+"end": 225.473,
+"words": [
+{
+"w": "In",
+"t0": 220.875,
+"t1": 221.049
+},
+{
+"w": "surgery",
+"t0": 221.13,
+"t1": 221.502
+},
+{
+"w": "in",
+"t0": 221.537,
+"t1": 221.595
+},
+{
+"w": "the",
+"t0": 221.63,
+"t1": 221.699
+},
+{
+"w": "morning.",
+"t0": 221.734,
+"t1": 222.14
+},
+{
+"w": "Out",
+"t0": 222.257,
+"t1": 222.466
+},
+{
+"w": "by",
+"t0": 222.512,
+"t1": 222.593
+},
+{
+"w": "the",
+"t0": 222.64,
+"t1": 222.709
+},
+{
+"w": "late",
+"t0": 222.756,
+"t1": 222.965
+},
+{
+"w": "afternoon.",
+"t0": 223.0,
+"t1": 223.534
+},
+{
+"w": "Training",
+"t0": 223.708,
+"t1": 224.068
+},
+{
+"w": "again",
+"t0": 224.126,
+"t1": 224.381
+},
+{
+"w": "within",
+"t0": 224.451,
+"t1": 224.753
+},
+{
+"w": "days.",
+"t0": 224.834,
+"t1": 225.473
+}
+]
+},
+{
+"i": 59,
+"t0": 240,
+"chap": "III",
+"text": "Remember that heart.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze on the heart line, now calm. Text: 'REMEMBER THAT HEART'.",
+"start": 225.793,
+"end": 226.908,
+"words": [
+{
+"w": "Remember",
+"t0": 225.793,
+"t1": 226.141
+},
+{
+"w": "that",
+"t0": 226.176,
+"t1": 226.315
+},
+{
+"w": "heart.",
+"t0": 226.385,
+"t1": 226.908
+}
+]
+},
+{
+"i": 60,
+"t0": 242,
+"chap": "III",
+"text": "Age seventeen. Your first game for Sporting's first team. A Champions League qualifier. Against Inter.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 17'. Floodlit stadium, green hoops, him running on. Pill: '14 AUG 2002'. Colour fully saturated for the first time.",
+"start": 227.228,
+"end": 233.358,
+"words": [
+{
+"w": "Age",
+"t0": 227.228,
+"t1": 227.541
+},
+{
+"w": "seventeen.",
+"t0": 227.565,
+"t1": 228.238
+},
+{
+"w": "Your",
+"t0": 228.354,
+"t1": 228.517
+},
+{
+"w": "first",
+"t0": 228.586,
+"t1": 228.842
+},
+{
+"w": "game",
+"t0": 228.877,
+"t1": 229.062
+},
+{
+"w": "for",
+"t0": 229.086,
+"t1": 229.19
+},
+{
+"w": "Sporting's",
+"t0": 229.225,
+"t1": 229.654
+},
+{
+"w": "first",
+"t0": 229.701,
+"t1": 229.956
+},
+{
+"w": "team.",
+"t0": 229.991,
+"t1": 230.374
+},
+{
+"w": "A",
+"t0": 230.49,
+"t1": 230.56
+},
+{
+"w": "Champions",
+"t0": 230.641,
+"t1": 231.071
+},
+{
+"w": "League",
+"t0": 231.117,
+"t1": 231.315
+},
+{
+"w": "qualifier.",
+"t0": 231.373,
+"t1": 232.093
+},
+{
+"w": "Against",
+"t0": 232.185,
+"t1": 232.627
+},
+{
+"w": "Inter.",
+"t0": 232.696,
+"t1": 233.358
+}
+]
+},
+{
+"i": 61,
+"t0": 247,
+"chap": "IV",
+"text": "Years pass. And the skinny kid? Gone.",
+"tags": [],
+"pause": 0.0,
+"note": "Glass-shatter transition. The chibi boy breaks into the realistic adult him (18), same green kit. Stamp: 'AGE 18'.",
+"start": 235.578,
+"end": 238.271,
+"words": [
+{
+"w": "Years",
+"t0": 235.578,
+"t1": 235.88
+},
+{
+"w": "pass.",
+"t0": 235.938,
+"t1": 236.356
+},
+{
+"w": "And",
+"t0": 236.449,
+"t1": 236.576
+},
+{
+"w": "the",
+"t0": 236.623,
+"t1": 236.693
+},
+{
+"w": "skinny",
+"t0": 236.727,
+"t1": 236.971
+},
+{
+"w": "kid?",
+"t0": 237.018,
+"t1": 237.366
+},
+{
+"w": "Gone.",
+"t0": 237.575,
+"t1": 238.272
+}
+]
+},
+{
+"i": 62,
+"t0": 250,
+"chap": "IV",
+"text": "August 2003. Sporting open their new stadium. Against Manchester United.",
+"tags": [],
+"pause": 0.0,
+"note": "Chapter card: 'IV. THE NUMBER SEVEN'. New stadium, green vs red.",
+"start": 238.591,
+"end": 243.7,
+"words": [
+{
+"w": "August",
+"t0": 238.591,
+"t1": 238.951
+},
+{
+"w": "2003.",
+"t0": 238.997,
+"t1": 239.845
+},
+{
+"w": "Sporting",
+"t0": 239.973,
+"t1": 240.367
+},
+{
+"w": "open",
+"t0": 240.449,
+"t1": 240.727
+},
+{
+"w": "their",
+"t0": 240.762,
+"t1": 240.878
+},
+{
+"w": "new",
+"t0": 240.936,
+"t1": 241.064
+},
+{
+"w": "stadium.",
+"t0": 241.122,
+"t1": 241.679
+},
+{
+"w": "Against",
+"t0": 241.795,
+"t1": 242.202
+},
+{
+"w": "Manchester",
+"t0": 242.283,
+"t1": 242.782
+},
+{
+"w": "United.",
+"t0": 242.863,
+"t1": 243.699
+}
+]
+},
+{
+"i": 63,
+"t0": 254,
+"chap": "IV",
+"text": "You run their defender, John O'Shea, ragged. Sporting win three-one.",
+"tags": [],
+"pause": 0.0,
+"note": "Him skipping past a red-shirted defender again and again. Scoreboard: 'SPORTING 3-1 MAN UTD'.",
+"start": 244.02,
+"end": 248.153,
+"words": [
+{
+"w": "You",
+"t0": 244.02,
+"t1": 244.148
+},
+{
+"w": "run",
+"t0": 244.229,
+"t1": 244.392
+},
+{
+"w": "their",
+"t0": 244.438,
+"t1": 244.566
+},
+{
+"w": "defender,",
+"t0": 244.612,
+"t1": 245.193
+},
+{
+"w": "John",
+"t0": 245.262,
+"t1": 245.448
+},
+{
+"w": "O'Shea,",
+"t0": 245.494,
+"t1": 245.924
+},
+{
+"w": "ragged.",
+"t0": 246.04,
+"t1": 246.574
+},
+{
+"w": "Sporting",
+"t0": 246.725,
+"t1": 247.131
+},
+{
+"w": "win",
+"t0": 247.178,
+"t1": 247.352
+},
+{
+"w": "three-one.",
+"t0": 247.422,
+"t1": 248.153
+}
+]
+},
+{
+"i": 64,
+"t0": 258,
+"chap": "IV",
+"text": "Six days later, you're a United player. Twelve million pounds.",
+"tags": [],
+"pause": 0.0,
+"note": "Calendar flips 6 → 12 Aug. Contract and pen. Counter: '£12M'.",
+"start": 248.473,
+"end": 251.956,
+"words": [
+{
+"w": "Six",
+"t0": 248.473,
+"t1": 248.752
+},
+{
+"w": "days",
+"t0": 248.81,
+"t1": 249.007
+},
+{
+"w": "later,",
+"t0": 249.065,
+"t1": 249.402
+},
+{
+"w": "you're",
+"t0": 249.483,
+"t1": 249.68
+},
+{
+"w": "a",
+"t0": 249.704,
+"t1": 249.727
+},
+{
+"w": "United",
+"t0": 249.808,
+"t1": 250.18
+},
+{
+"w": "player.",
+"t0": 250.203,
+"t1": 250.586
+},
+{
+"w": "Twelve",
+"t0": 250.702,
+"t1": 251.062
+},
+{
+"w": "million",
+"t0": 251.097,
+"t1": 251.364
+},
+{
+"w": "pounds.",
+"t0": 251.422,
+"t1": 251.956
+}
+]
+},
+{
+"i": 65,
+"t0": 261,
+"chap": "IV",
+"text": "You ask for number twenty-eight.",
+"tags": [],
+"pause": 0.0,
+"note": "Kit man holds up '28'.",
+"start": 252.276,
+"end": 253.808,
+"words": [
+{
+"w": "You",
+"t0": 252.276,
+"t1": 252.45
+},
+{
+"w": "ask",
+"t0": 252.52,
+"t1": 252.671
+},
+{
+"w": "for",
+"t0": 252.706,
+"t1": 252.787
+},
+{
+"w": "number",
+"t0": 252.822,
+"t1": 253.031
+},
+{
+"w": "twenty-eight.",
+"t0": 253.077,
+"t1": 253.809
+}
+]
+},
+{
+"i": 66,
+"t0": 263,
+"chap": "IV",
+"text": "They give you number seven. The shirt of George Best. Eric Cantona. David Beckham.",
+"tags": [
+"FACECAM"
+],
+"pause": 0.0,
+"note": "The 7 shirt turns round. Three ghost silhouettes behind it with names: 'BEST · CANTONA · BECKHAM'.",
+"start": 254.128,
+"end": 259.051,
+"words": [
+{
+"w": "They",
+"t0": 254.128,
+"t1": 254.337
+},
+{
+"w": "give",
+"t0": 254.395,
+"t1": 254.523
+},
+{
+"w": "you",
+"t0": 254.558,
+"t1": 254.627
+},
+{
+"w": "number",
+"t0": 254.685,
+"t1": 254.894
+},
+{
+"w": "seven.",
+"t0": 254.952,
+"t1": 255.382
+},
+{
+"w": "The",
+"t0": 255.44,
+"t1": 255.568
+},
+{
+"w": "shirt",
+"t0": 255.626,
+"t1": 255.869
+},
+{
+"w": "of",
+"t0": 255.916,
+"t1": 255.986
+},
+{
+"w": "George",
+"t0": 256.055,
+"t1": 256.334
+},
+{
+"w": "Best.",
+"t0": 256.38,
+"t1": 256.798
+},
+{
+"w": "Eric",
+"t0": 257.007,
+"t1": 257.286
+},
+{
+"w": "Cantona.",
+"t0": 257.321,
+"t1": 257.936
+},
+{
+"w": "David",
+"t0": 258.11,
+"t1": 258.435
+},
+{
+"w": "Beckham.",
+"t0": 258.493,
+"t1": 259.051
+}
+]
+},
+{
+"i": 67,
+"t0": 268,
+"chap": "IV",
+"text": "Remember that number.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze on the 7. Text: 'REMEMBER THAT NUMBER'.",
+"start": 262.371,
+"end": 263.439,
+"words": [
+{
+"w": "Remember",
+"t0": 262.371,
+"t1": 262.719
+},
+{
+"w": "that",
+"t0": 262.766,
+"t1": 262.905
+},
+{
+"w": "number.",
+"t0": 262.951,
+"t1": 263.439
+}
+]
+},
+{
+"i": 68,
+"t0": 270,
+"chap": "IV",
+"text": "And a year later, you get a chance to win something for your country. At home.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Portugal red and green fade in. Text: 'AT HOME'.",
+"start": 263.759,
+"end": 267.939,
+"words": [
+{
+"w": "And",
+"t0": 263.759,
+"t1": 263.91
+},
+{
+"w": "a",
+"t0": 263.968,
+"t1": 264.003
+},
+{
+"w": "year",
+"t0": 264.072,
+"t1": 264.235
+},
+{
+"w": "later,",
+"t0": 264.293,
+"t1": 264.618
+},
+{
+"w": "you",
+"t0": 264.653,
+"t1": 264.723
+},
+{
+"w": "get",
+"t0": 264.792,
+"t1": 264.908
+},
+{
+"w": "a",
+"t0": 264.943,
+"t1": 264.966
+},
+{
+"w": "chance",
+"t0": 265.013,
+"t1": 265.292
+},
+{
+"w": "to",
+"t0": 265.326,
+"t1": 265.396
+},
+{
+"w": "win",
+"t0": 265.466,
+"t1": 265.628
+},
+{
+"w": "something",
+"t0": 265.686,
+"t1": 265.988
+},
+{
+"w": "for",
+"t0": 266.058,
+"t1": 266.162
+},
+{
+"w": "your",
+"t0": 266.209,
+"t1": 266.313
+},
+{
+"w": "country.",
+"t0": 266.348,
+"t1": 266.905
+},
+{
+"w": "At",
+"t0": 267.184,
+"t1": 267.346
+},
+{
+"w": "home.",
+"t0": 267.405,
+"t1": 267.939
+}
+]
+},
+{
+"i": 69,
+"t0": 276,
+"chap": "IV",
+"text": "July 2004. Age nineteen. The Euro final. In Lisbon. Portugal against Greece.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 19'. Lisbon stadium packed in red and green.",
+"start": 268.259,
+"end": 274.064,
+"words": [
+{
+"w": "July",
+"t0": 268.259,
+"t1": 268.619
+},
+{
+"w": "2004.",
+"t0": 268.7,
+"t1": 269.559
+},
+{
+"w": "Age",
+"t0": 269.629,
+"t1": 269.884
+},
+{
+"w": "nineteen.",
+"t0": 269.931,
+"t1": 270.488
+},
+{
+"w": "The",
+"t0": 270.639,
+"t1": 270.767
+},
+{
+"w": "Euro",
+"t0": 270.825,
+"t1": 271.115
+},
+{
+"w": "final.",
+"t0": 271.196,
+"t1": 271.672
+},
+{
+"w": "In",
+"t0": 271.754,
+"t1": 271.893
+},
+{
+"w": "Lisbon.",
+"t0": 271.951,
+"t1": 272.439
+},
+{
+"w": "Portugal",
+"t0": 272.555,
+"t1": 273.077
+},
+{
+"w": "against",
+"t0": 273.124,
+"t1": 273.414
+},
+{
+"w": "Greece.",
+"t0": 273.472,
+"t1": 274.064
+}
+]
+},
+{
+"i": 70,
+"t0": 280,
+"chap": "IV",
+"text": "Greece win one-nil.",
+"tags": [],
+"pause": 0.0,
+"note": "Scoreboard: 'GREECE 1-0 PORTUGAL'. Colour drops a notch.",
+"start": 274.384,
+"end": 275.777,
+"words": [
+{
+"w": "Greece",
+"t0": 274.384,
+"t1": 274.744
+},
+{
+"w": "win",
+"t0": 274.79,
+"t1": 274.964
+},
+{
+"w": "one-nil.",
+"t0": 275.046,
+"t1": 275.777
+}
+]
+},
+{
+"i": 71,
+"t0": 282,
+"chap": "IV",
+"text": "And on the pitch, in your own country, you cry.",
+"tags": [],
+"pause": 0.0,
+"note": "Him on the grass, shirt over his face.",
+"start": 276.097,
+"end": 278.93,
+"words": [
+{
+"w": "And",
+"t0": 276.097,
+"t1": 276.283
+},
+{
+"w": "on",
+"t0": 276.341,
+"t1": 276.41
+},
+{
+"w": "the",
+"t0": 276.457,
+"t1": 276.527
+},
+{
+"w": "pitch,",
+"t0": 276.573,
+"t1": 276.968
+},
+{
+"w": "in",
+"t0": 276.991,
+"t1": 277.107
+},
+{
+"w": "your",
+"t0": 277.165,
+"t1": 277.281
+},
+{
+"w": "own",
+"t0": 277.339,
+"t1": 277.49
+},
+{
+"w": "country,",
+"t0": 277.56,
+"t1": 278.059
+},
+{
+"w": "you",
+"t0": 278.14,
+"t1": 278.245
+},
+{
+"w": "cry.",
+"t0": 278.326,
+"t1": 278.93
+}
+]
+},
+{
+"i": 72,
+"t0": 285,
+"chap": "IV",
+"text": "The crybaby from Andorinha. Nineteen now. Still crying.",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Sepia split-screen: the 7-year-old crying on the dirt pitch, the 19-year-old on the grass.",
+"start": 279.25,
+"end": 283.244,
+"words": [
+{
+"w": "The",
+"t0": 279.25,
+"t1": 279.378
+},
+{
+"w": "crybaby",
+"t0": 279.436,
+"t1": 280.005
+},
+{
+"w": "from",
+"t0": 280.063,
+"t1": 280.202
+},
+{
+"w": "Andorinha.",
+"t0": 280.272,
+"t1": 281.003
+},
+{
+"w": "Nineteen",
+"t0": 281.177,
+"t1": 281.7
+},
+{
+"w": "now.",
+"t0": 281.769,
+"t1": 282.106
+},
+{
+"w": "Still",
+"t0": 282.234,
+"t1": 282.512
+},
+{
+"w": "crying.",
+"t0": 282.57,
+"t1": 283.244
+}
+]
+},
+{
+"i": 73,
+"t0": 288,
+"chap": "IV",
+"text": "Remember Lisbon.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze. Text: 'REMEMBER LISBON'.",
+"start": 283.564,
+"end": 284.91,
+"words": [
+{
+"w": "Remember",
+"t0": 283.564,
+"t1": 283.936
+},
+{
+"w": "Lisbon.",
+"t0": 283.994,
+"t1": 284.911
+}
+]
+},
+{
+"i": 74,
+"t0": 289,
+"chap": "IV",
+"text": "Meanwhile, your dad is ill. His liver is failing. You pay for his treatment in London.",
+"tags": [],
+"pause": 0.0,
+"note": "Grey creeping into the edges. A hospital window in London at night, rain.",
+"start": 285.23,
+"end": 290.199,
+"words": [
+{
+"w": "Meanwhile,",
+"t0": 285.23,
+"t1": 285.706
+},
+{
+"w": "your",
+"t0": 285.764,
+"t1": 285.915
+},
+{
+"w": "dad",
+"t0": 285.961,
+"t1": 286.17
+},
+{
+"w": "is",
+"t0": 286.217,
+"t1": 286.298
+},
+{
+"w": "ill.",
+"t0": 286.379,
+"t1": 286.704
+},
+{
+"w": "His",
+"t0": 286.879,
+"t1": 287.053
+},
+{
+"w": "liver",
+"t0": 287.134,
+"t1": 287.378
+},
+{
+"w": "is",
+"t0": 287.436,
+"t1": 287.529
+},
+{
+"w": "failing.",
+"t0": 287.587,
+"t1": 288.063
+},
+{
+"w": "You",
+"t0": 288.214,
+"t1": 288.353
+},
+{
+"w": "pay",
+"t0": 288.434,
+"t1": 288.585
+},
+{
+"w": "for",
+"t0": 288.643,
+"t1": 288.748
+},
+{
+"w": "his",
+"t0": 288.783,
+"t1": 288.887
+},
+{
+"w": "treatment",
+"t0": 288.922,
+"t1": 289.293
+},
+{
+"w": "in",
+"t0": 289.363,
+"t1": 289.444
+},
+{
+"w": "London.",
+"t0": 289.514,
+"t1": 290.199
+}
+]
+},
+{
+"i": 75,
+"t0": 295,
+"chap": "IV",
+"text": "September 2005. You're in Moscow with Portugal. And your manager, Scolari, needs to talk to you.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Hotel corridor in Moscow, a door, a coach's silhouette. Stop on the door handle. CLIFFHANGER.",
+"start": 290.519,
+"end": 296.417,
+"words": [
+{
+"w": "September",
+"t0": 290.519,
+"t1": 291.041
+},
+{
+"w": "2005.",
+"t0": 291.099,
+"t1": 292.075
+},
+{
+"w": "You're",
+"t0": 292.226,
+"t1": 292.423
+},
+{
+"w": "in",
+"t0": 292.446,
+"t1": 292.493
+},
+{
+"w": "Moscow",
+"t0": 292.551,
+"t1": 292.911
+},
+{
+"w": "with",
+"t0": 292.98,
+"t1": 293.154
+},
+{
+"w": "Portugal.",
+"t0": 293.201,
+"t1": 293.805
+},
+{
+"w": "And",
+"t0": 293.886,
+"t1": 294.025
+},
+{
+"w": "your",
+"t0": 294.072,
+"t1": 294.188
+},
+{
+"w": "manager,",
+"t0": 294.223,
+"t1": 294.582
+},
+{
+"w": "Scolari,",
+"t0": 294.606,
+"t1": 295.209
+},
+{
+"w": "needs",
+"t0": 295.267,
+"t1": 295.5
+},
+{
+"w": "to",
+"t0": 295.523,
+"t1": 295.569
+},
+{
+"w": "talk",
+"t0": 295.627,
+"t1": 295.825
+},
+{
+"w": "to",
+"t0": 295.871,
+"t1": 295.929
+},
+{
+"w": "you.",
+"t0": 295.987,
+"t1": 296.417
+}
+]
+},
+{
+"i": 76,
+"t0": 301,
+"chap": "IV",
+"text": "Quick one, before I tell you. If this story's hitting, subscribe. And tell me in the comments: if you got that news, would you play, or fly home?",
+"tags": [
+"MID-ROLL ASK"
+],
+"pause": 0.0,
+"note": "MID-ROLL ASK. Facecam allowed here (Harry, plain), or a simple card: 'PLAY or FLY HOME?' over the frozen door. Subscribe button nudge.",
+"start": 296.737,
+"end": 304.168,
+"words": [
+{
+"w": "Quick",
+"t0": 296.737,
+"t1": 297.004
+},
+{
+"w": "one,",
+"t0": 297.074,
+"t1": 297.225
+},
+{
+"w": "before",
+"t0": 297.248,
+"t1": 297.515
+},
+{
+"w": "I",
+"t0": 297.55,
+"t1": 297.585
+},
+{
+"w": "tell",
+"t0": 297.654,
+"t1": 297.828
+},
+{
+"w": "you.",
+"t0": 297.875,
+"t1": 298.072
+},
+{
+"w": "If",
+"t0": 298.2,
+"t1": 298.328
+},
+{
+"w": "this",
+"t0": 298.386,
+"t1": 298.502
+},
+{
+"w": "story's",
+"t0": 298.525,
+"t1": 298.827
+},
+{
+"w": "hitting,",
+"t0": 298.862,
+"t1": 299.256
+},
+{
+"w": "subscribe.",
+"t0": 299.303,
+"t1": 299.976
+},
+{
+"w": "And",
+"t0": 300.104,
+"t1": 300.266
+},
+{
+"w": "tell",
+"t0": 300.313,
+"t1": 300.475
+},
+{
+"w": "me",
+"t0": 300.522,
+"t1": 300.592
+},
+{
+"w": "in",
+"t0": 300.626,
+"t1": 300.673
+},
+{
+"w": "the",
+"t0": 300.708,
+"t1": 300.777
+},
+{
+"w": "comments:",
+"t0": 300.812,
+"t1": 301.3
+},
+{
+"w": "if",
+"t0": 301.358,
+"t1": 301.497
+},
+{
+"w": "you",
+"t0": 301.544,
+"t1": 301.613
+},
+{
+"w": "got",
+"t0": 301.694,
+"t1": 301.822
+},
+{
+"w": "that",
+"t0": 301.857,
+"t1": 301.985
+},
+{
+"w": "news,",
+"t0": 302.054,
+"t1": 302.368
+},
+{
+"w": "would",
+"t0": 302.449,
+"t1": 302.646
+},
+{
+"w": "you",
+"t0": 302.681,
+"t1": 302.751
+},
+{
+"w": "play,",
+"t0": 302.809,
+"t1": 303.111
+},
+{
+"w": "or",
+"t0": 303.157,
+"t1": 303.285
+},
+{
+"w": "fly",
+"t0": 303.343,
+"t1": 303.564
+},
+{
+"w": "home?",
+"t0": 303.633,
+"t1": 304.167
+}
+]
+},
+{
+"i": 77,
+"t0": 312,
+"chap": "IV",
+"text": "Your dad has died. In London. In his early fifties.",
+"tags": [
+"MUSIC CUTS"
+],
+"pause": 1.5,
+"note": "MUSIC CUTS. Black screen, then the grey door again. Text, small: 'SEPT 2005'. No facecam.",
+"start": 304.488,
+"end": 307.46,
+"words": [
+{
+"w": "Your",
+"t0": 304.488,
+"t1": 304.674
+},
+{
+"w": "dad",
+"t0": 304.709,
+"t1": 304.848
+},
+{
+"w": "has",
+"t0": 304.883,
+"t1": 304.964
+},
+{
+"w": "died.",
+"t0": 305.022,
+"t1": 305.394
+},
+{
+"w": "In",
+"t0": 305.475,
+"t1": 305.626
+},
+{
+"w": "London.",
+"t0": 305.695,
+"t1": 306.09
+},
+{
+"w": "In",
+"t0": 306.125,
+"t1": 306.253
+},
+{
+"w": "his",
+"t0": 306.311,
+"t1": 306.404
+},
+{
+"w": "early",
+"t0": 306.473,
+"t1": 306.659
+},
+{
+"w": "fifties.",
+"t0": 306.717,
+"t1": 307.46
+}
+]
+},
+{
+"i": 78,
+"t0": 318,
+"chap": "IV",
+"text": "The man who walked you to Andorinha. By the hand.",
+"tags": [
+"PAYOFF"
+],
+"pause": 1.0,
+"note": "Sepia callback: the big hand and the small hand on the lane. The big hand fades out.",
+"start": 309.28,
+"end": 312.206,
+"words": [
+{
+"w": "The",
+"t0": 309.28,
+"t1": 309.443
+},
+{
+"w": "man",
+"t0": 309.501,
+"t1": 309.64
+},
+{
+"w": "who",
+"t0": 309.675,
+"t1": 309.779
+},
+{
+"w": "walked",
+"t0": 309.837,
+"t1": 310.081
+},
+{
+"w": "you",
+"t0": 310.128,
+"t1": 310.232
+},
+{
+"w": "to",
+"t0": 310.302,
+"t1": 310.371
+},
+{
+"w": "Andorinha.",
+"t0": 310.464,
+"t1": 311.254
+},
+{
+"w": "By",
+"t0": 311.312,
+"t1": 311.474
+},
+{
+"w": "the",
+"t0": 311.532,
+"t1": 311.602
+},
+{
+"w": "hand.",
+"t0": 311.66,
+"t1": 312.206
+}
+]
+},
+{
+"i": 79,
+"t0": 322,
+"chap": "IV",
+"text": "The next day, Portugal play Russia. You could go home. You choose to play.",
+"tags": [],
+"pause": 0.0,
+"note": "Him in the tunnel, red and green kit, but drawn in grey. Stamp: 'AGE 20'.",
+"start": 313.526,
+"end": 317.752,
+"words": [
+{
+"w": "The",
+"t0": 313.526,
+"t1": 313.665
+},
+{
+"w": "next",
+"t0": 313.723,
+"t1": 313.932
+},
+{
+"w": "day,",
+"t0": 313.967,
+"t1": 314.13
+},
+{
+"w": "Portugal",
+"t0": 314.165,
+"t1": 314.583
+},
+{
+"w": "play",
+"t0": 314.606,
+"t1": 314.791
+},
+{
+"w": "Russia.",
+"t0": 314.884,
+"t1": 315.36
+},
+{
+"w": "You",
+"t0": 315.476,
+"t1": 315.581
+},
+{
+"w": "could",
+"t0": 315.627,
+"t1": 315.767
+},
+{
+"w": "go",
+"t0": 315.802,
+"t1": 315.929
+},
+{
+"w": "home.",
+"t0": 316.011,
+"t1": 316.382
+},
+{
+"w": "You",
+"t0": 316.626,
+"t1": 316.765
+},
+{
+"w": "choose",
+"t0": 316.823,
+"t1": 317.102
+},
+{
+"w": "to",
+"t0": 317.137,
+"t1": 317.183
+},
+{
+"w": "play.",
+"t0": 317.23,
+"t1": 317.752
+}
+]
+},
+{
+"i": 80,
+"t0": 328,
+"chap": "IV",
+"text": "It ends nil-nil.",
+"tags": [],
+"pause": 0.0,
+"note": "Scoreboard: 'RUSSIA 0-0 PORTUGAL'.",
+"start": 318.072,
+"end": 319.186,
+"words": [
+{
+"w": "It",
+"t0": 318.072,
+"t1": 318.235
+},
+{
+"w": "ends",
+"t0": 318.304,
+"t1": 318.513
+},
+{
+"w": "nil-nil.",
+"t0": 318.583,
+"t1": 319.187
+}
+]
+},
+{
+"i": 81,
+"t0": 329,
+"chap": "IV",
+"text": "Moscow. You'll be back there.",
+"tags": [
+"PLANT"
+],
+"pause": 0.0,
+"note": "Freeze on the Moscow skyline at night, grey. Small text: 'MOSCOW'.",
+"start": 319.506,
+"end": 321.271,
+"words": [
+{
+"w": "Moscow.",
+"t0": 319.506,
+"t1": 320.133
+},
+{
+"w": "You'll",
+"t0": 320.191,
+"t1": 320.412
+},
+{
+"w": "be",
+"t0": 320.458,
+"t1": 320.528
+},
+{
+"w": "back",
+"t0": 320.563,
+"t1": 320.713
+},
+{
+"w": "there.",
+"t0": 320.771,
+"t1": 321.271
+}
+]
+},
+{
+"i": 82,
+"t0": 331,
+"chap": "IV",
+"text": "And the little house on the hill? Knocked down. Today, it's a small car park. With a view of the bay.",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Sepia callback of the house, then it dissolves into a grey car park looking over the bay. No reason given on screen.",
+"start": 321.591,
+"end": 327.628,
+"words": [
+{
+"w": "And",
+"t0": 321.591,
+"t1": 321.788
+},
+{
+"w": "the",
+"t0": 321.835,
+"t1": 321.904
+},
+{
+"w": "little",
+"t0": 321.939,
+"t1": 322.148
+},
+{
+"w": "house",
+"t0": 322.171,
+"t1": 322.392
+},
+{
+"w": "on",
+"t0": 322.427,
+"t1": 322.497
+},
+{
+"w": "the",
+"t0": 322.531,
+"t1": 322.601
+},
+{
+"w": "hill?",
+"t0": 322.636,
+"t1": 322.973
+},
+{
+"w": "Knocked",
+"t0": 323.147,
+"t1": 323.472
+},
+{
+"w": "down.",
+"t0": 323.541,
+"t1": 323.959
+},
+{
+"w": "Today,",
+"t0": 324.134,
+"t1": 324.575
+},
+{
+"w": "it's",
+"t0": 324.621,
+"t1": 324.795
+},
+{
+"w": "a",
+"t0": 324.83,
+"t1": 324.853
+},
+{
+"w": "small",
+"t0": 324.911,
+"t1": 325.19
+},
+{
+"w": "car",
+"t0": 325.26,
+"t1": 325.446
+},
+{
+"w": "park.",
+"t0": 325.504,
+"t1": 325.933
+},
+{
+"w": "With",
+"t0": 326.084,
+"t1": 326.27
+},
+{
+"w": "a",
+"t0": 326.305,
+"t1": 326.328
+},
+{
+"w": "view",
+"t0": 326.386,
+"t1": 326.548
+},
+{
+"w": "of",
+"t0": 326.595,
+"t1": 326.653
+},
+{
+"w": "the",
+"t0": 326.699,
+"t1": 326.769
+},
+{
+"w": "bay.",
+"t0": 326.815,
+"t1": 327.628
+}
+]
+},
+{
+"i": 83,
+"t0": 340,
+"chap": "V",
+"text": "Summer 2006. Age twenty-one. The World Cup. Portugal against England.",
+"tags": [],
+"pause": 0.0,
+"note": "Chapter card: 'V. THE VILLAIN WHO WON EVERYTHING'. Stamp: 'AGE 21'.",
+"start": 329.848,
+"end": 335.374,
+"words": [
+{
+"w": "Summer",
+"t0": 329.848,
+"t1": 330.22
+},
+{
+"w": "2006.",
+"t0": 330.336,
+"t1": 331.369
+},
+{
+"w": "Age",
+"t0": 331.485,
+"t1": 331.74
+},
+{
+"w": "twenty-one.",
+"t0": 331.775,
+"t1": 332.542
+},
+{
+"w": "The",
+"t0": 332.692,
+"t1": 332.809
+},
+{
+"w": "World",
+"t0": 332.867,
+"t1": 333.087
+},
+{
+"w": "Cup.",
+"t0": 333.134,
+"t1": 333.47
+},
+{
+"w": "Portugal",
+"t0": 333.644,
+"t1": 334.144
+},
+{
+"w": "against",
+"t0": 334.202,
+"t1": 334.515
+},
+{
+"w": "England.",
+"t0": 334.596,
+"t1": 335.374
+}
+]
+},
+{
+"i": 84,
+"t0": 343,
+"chap": "V",
+"text": "Your United team-mate, Wayne Rooney, is sent off. You wink at your bench.",
+"tags": [
+"FACECAM"
+],
+"pause": 0.0,
+"note": "Red card up. Cut to him, a slow wink. Pill: 'THE WINK'.",
+"start": 335.694,
+"end": 339.503,
+"words": [
+{
+"w": "Your",
+"t0": 335.694,
+"t1": 335.857
+},
+{
+"w": "United",
+"t0": 335.926,
+"t1": 336.298
+},
+{
+"w": "team-mate,",
+"t0": 336.333,
+"t1": 336.785
+},
+{
+"w": "Wayne",
+"t0": 336.832,
+"t1": 337.064
+},
+{
+"w": "Rooney,",
+"t0": 337.099,
+"t1": 337.47
+},
+{
+"w": "is",
+"t0": 337.494,
+"t1": 337.633
+},
+{
+"w": "sent",
+"t0": 337.679,
+"t1": 337.923
+},
+{
+"w": "off.",
+"t0": 337.993,
+"t1": 338.295
+},
+{
+"w": "You",
+"t0": 338.422,
+"t1": 338.562
+},
+{
+"w": "wink",
+"t0": 338.631,
+"t1": 338.805
+},
+{
+"w": "at",
+"t0": 338.852,
+"t1": 338.898
+},
+{
+"w": "your",
+"t0": 338.933,
+"t1": 339.038
+},
+{
+"w": "bench.",
+"t0": 339.073,
+"t1": 339.502
+}
+]
+},
+{
+"i": 85,
+"t0": 348,
+"chap": "V",
+"text": "Then you score the winning penalty.",
+"tags": [],
+"pause": 0.0,
+"note": "Ball in the net, Portugal celebrate.",
+"start": 342.823,
+"end": 344.541,
+"words": [
+{
+"w": "Then",
+"t0": 342.823,
+"t1": 343.009
+},
+{
+"w": "you",
+"t0": 343.055,
+"t1": 343.125
+},
+{
+"w": "score",
+"t0": 343.183,
+"t1": 343.415
+},
+{
+"w": "the",
+"t0": 343.45,
+"t1": 343.52
+},
+{
+"w": "winning",
+"t0": 343.554,
+"t1": 343.798
+},
+{
+"w": "penalty.",
+"t0": 343.845,
+"t1": 344.541
+}
+]
+},
+{
+"i": 86,
+"t0": 350,
+"chap": "V",
+"text": "England's papers call it betrayal. English crowds boo you for a season.",
+"tags": [],
+"pause": 0.0,
+"note": "Newspaper front pages (drawn, no real mastheads) with the word 'BETRAYAL'. Crowd noise turns to boos.",
+"start": 344.861,
+"end": 349.319,
+"words": [
+{
+"w": "England's",
+"t0": 344.861,
+"t1": 345.302
+},
+{
+"w": "papers",
+"t0": 345.349,
+"t1": 345.743
+},
+{
+"w": "call",
+"t0": 345.813,
+"t1": 346.034
+},
+{
+"w": "it",
+"t0": 346.103,
+"t1": 346.185
+},
+{
+"w": "betrayal.",
+"t0": 346.277,
+"t1": 346.986
+},
+{
+"w": "English",
+"t0": 347.16,
+"t1": 347.485
+},
+{
+"w": "crowds",
+"t0": 347.531,
+"t1": 347.833
+},
+{
+"w": "boo",
+"t0": 347.891,
+"t1": 348.1
+},
+{
+"w": "you",
+"t0": 348.181,
+"t1": 348.274
+},
+{
+"w": "for",
+"t0": 348.344,
+"t1": 348.472
+},
+{
+"w": "a",
+"t0": 348.518,
+"t1": 348.541
+},
+{
+"w": "season.",
+"t0": 348.599,
+"t1": 349.319
+}
+]
+},
+{
+"i": 87,
+"t0": 355,
+"chap": "V",
+"text": "Rooney later says the wink was nothing.",
+"tags": [],
+"pause": 0.0,
+"note": "Small tag: 'ROONEY: THE WINK WAS NOTHING'.",
+"start": 349.639,
+"end": 351.775,
+"words": [
+{
+"w": "Rooney",
+"t0": 349.639,
+"t1": 349.941
+},
+{
+"w": "later",
+"t0": 349.999,
+"t1": 350.231
+},
+{
+"w": "says",
+"t0": 350.289,
+"t1": 350.51
+},
+{
+"w": "the",
+"t0": 350.568,
+"t1": 350.649
+},
+{
+"w": "wink",
+"t0": 350.696,
+"t1": 350.893
+},
+{
+"w": "was",
+"t0": 350.951,
+"t1": 351.079
+},
+{
+"w": "nothing.",
+"t0": 351.148,
+"t1": 351.775
+}
+]
+},
+{
+"i": 88,
+"t0": 358,
+"chap": "V",
+"text": "But the next blow doesn't come from a crowd.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Colour starts to drain.",
+"start": 352.095,
+"end": 354.371,
+"words": [
+{
+"w": "But",
+"t0": 352.095,
+"t1": 352.281
+},
+{
+"w": "the",
+"t0": 352.304,
+"t1": 352.374
+},
+{
+"w": "next",
+"t0": 352.432,
+"t1": 352.652
+},
+{
+"w": "blow",
+"t0": 352.687,
+"t1": 352.908
+},
+{
+"w": "doesn't",
+"t0": 352.989,
+"t1": 353.279
+},
+{
+"w": "come",
+"t0": 353.326,
+"t1": 353.488
+},
+{
+"w": "from",
+"t0": 353.523,
+"t1": 353.651
+},
+{
+"w": "a",
+"t0": 353.697,
+"t1": 353.732
+},
+{
+"w": "crowd.",
+"t0": 353.778,
+"t1": 354.371
+}
+]
+},
+{
+"i": 89,
+"t0": 361,
+"chap": "V",
+"text": "2007. Your mum has breast cancer. She beats it. For now.",
+"tags": [],
+"pause": 0.0,
+"note": "Grey palette back. Mum in a hospital chair, him holding her hand. Gentle. Text: '2007'.",
+"start": 354.691,
+"end": 359.103,
+"words": [
+{
+"w": "2007.",
+"t0": 354.691,
+"t1": 355.736
+},
+{
+"w": "Your",
+"t0": 355.806,
+"t1": 355.98
+},
+{
+"w": "mum",
+"t0": 356.038,
+"t1": 356.247
+},
+{
+"w": "has",
+"t0": 356.305,
+"t1": 356.432
+},
+{
+"w": "breast",
+"t0": 356.502,
+"t1": 356.758
+},
+{
+"w": "cancer.",
+"t0": 356.792,
+"t1": 357.245
+},
+{
+"w": "She",
+"t0": 357.292,
+"t1": 357.454
+},
+{
+"w": "beats",
+"t0": 357.512,
+"t1": 357.779
+},
+{
+"w": "it.",
+"t0": 357.837,
+"t1": 358.035
+},
+{
+"w": "For",
+"t0": 358.36,
+"t1": 358.511
+},
+{
+"w": "now.",
+"t0": 358.569,
+"t1": 359.103
+}
+]
+},
+{
+"i": 90,
+"t0": 366,
+"chap": "V",
+"text": "May 2008. Age twenty-three. The Champions League final. Against Chelsea.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 23'. Red vs blue, rain, floodlights.",
+"start": 359.423,
+"end": 364.485,
+"words": [
+{
+"w": "May",
+"t0": 359.423,
+"t1": 359.644
+},
+{
+"w": "2008.",
+"t0": 359.713,
+"t1": 360.596
+},
+{
+"w": "Age",
+"t0": 360.805,
+"t1": 361.083
+},
+{
+"w": "twenty-three.",
+"t0": 361.106,
+"t1": 361.791
+},
+{
+"w": "The",
+"t0": 362.0,
+"t1": 362.117
+},
+{
+"w": "Champions",
+"t0": 362.175,
+"t1": 362.593
+},
+{
+"w": "League",
+"t0": 362.627,
+"t1": 362.802
+},
+{
+"w": "final.",
+"t0": 362.836,
+"t1": 363.301
+},
+{
+"w": "Against",
+"t0": 363.359,
+"t1": 363.742
+},
+{
+"w": "Chelsea.",
+"t0": 363.777,
+"t1": 364.485
+}
+]
+},
+{
+"i": 91,
+"t0": 369,
+"chap": "V",
+"text": "And it's in Moscow.",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Sepia flash of the Moscow hotel door from 2005. Text: 'MOSCOW. AGAIN.'",
+"start": 364.805,
+"end": 366.059,
+"words": [
+{
+"w": "And",
+"t0": 364.805,
+"t1": 364.991
+},
+{
+"w": "it's",
+"t0": 365.037,
+"t1": 365.153
+},
+{
+"w": "in",
+"t0": 365.2,
+"t1": 365.258
+},
+{
+"w": "Moscow.",
+"t0": 365.304,
+"t1": 366.059
+}
+]
+},
+{
+"i": 92,
+"t0": 371,
+"chap": "V",
+"text": "You score. It goes to penalties. And you miss.",
+"tags": [],
+"pause": 0.8,
+"note": "Header goal, then the shoot-out: his kick saved. Music cuts on 'miss'.",
+"start": 366.379,
+"end": 369.676,
+"words": [
+{
+"w": "You",
+"t0": 366.379,
+"t1": 366.565
+},
+{
+"w": "score.",
+"t0": 366.623,
+"t1": 367.087
+},
+{
+"w": "It",
+"t0": 367.238,
+"t1": 367.366
+},
+{
+"w": "goes",
+"t0": 367.424,
+"t1": 367.598
+},
+{
+"w": "to",
+"t0": 367.633,
+"t1": 367.691
+},
+{
+"w": "penalties.",
+"t0": 367.749,
+"t1": 368.469
+},
+{
+"w": "And",
+"t0": 368.643,
+"t1": 368.817
+},
+{
+"w": "you",
+"t0": 368.875,
+"t1": 368.968
+},
+{
+"w": "miss.",
+"t0": 369.038,
+"t1": 369.676
+}
+]
+},
+{
+"i": 93,
+"t0": 375,
+"chap": "V",
+"text": "Then John Terry slips on his kick. United win, six-five.",
+"tags": [],
+"pause": 0.0,
+"note": "Terry's foot slipping in the rain. Scoreboard: 'PENS 6-5'. Red floods back.",
+"start": 370.796,
+"end": 374.65,
+"words": [
+{
+"w": "Then",
+"t0": 370.796,
+"t1": 371.005
+},
+{
+"w": "John",
+"t0": 371.075,
+"t1": 371.26
+},
+{
+"w": "Terry",
+"t0": 371.318,
+"t1": 371.597
+},
+{
+"w": "slips",
+"t0": 371.655,
+"t1": 371.934
+},
+{
+"w": "on",
+"t0": 371.969,
+"t1": 372.05
+},
+{
+"w": "his",
+"t0": 372.096,
+"t1": 372.178
+},
+{
+"w": "kick.",
+"t0": 372.247,
+"t1": 372.607
+},
+{
+"w": "United",
+"t0": 372.7,
+"t1": 373.106
+},
+{
+"w": "win,",
+"t0": 373.164,
+"t1": 373.455
+},
+{
+"w": "six-five.",
+"t0": 373.606,
+"t1": 374.651
+}
+]
+},
+{
+"i": 94,
+"t0": 379,
+"chap": "V",
+"text": "Moscow broke your heart once. This time, it hands you the cup.",
+"tags": [],
+"pause": 0.0,
+"note": "Him on his knees, then lifting the trophy. Gold confetti in the rain.",
+"start": 374.97,
+"end": 378.918,
+"words": [
+{
+"w": "Moscow",
+"t0": 374.97,
+"t1": 375.423
+},
+{
+"w": "broke",
+"t0": 375.492,
+"t1": 375.725
+},
+{
+"w": "your",
+"t0": 375.759,
+"t1": 375.876
+},
+{
+"w": "heart",
+"t0": 375.922,
+"t1": 376.119
+},
+{
+"w": "once.",
+"t0": 376.201,
+"t1": 376.595
+},
+{
+"w": "This",
+"t0": 376.804,
+"t1": 377.013
+},
+{
+"w": "time,",
+"t0": 377.083,
+"t1": 377.455
+},
+{
+"w": "it",
+"t0": 377.513,
+"t1": 377.64
+},
+{
+"w": "hands",
+"t0": 377.698,
+"t1": 377.942
+},
+{
+"w": "you",
+"t0": 377.977,
+"t1": 378.07
+},
+{
+"w": "the",
+"t0": 378.128,
+"t1": 378.198
+},
+{
+"w": "cup.",
+"t0": 378.256,
+"t1": 378.917
+}
+]
+},
+{
+"i": 95,
+"t0": 383,
+"chap": "V",
+"text": "December. The Ballon d'Or. The first United player to win it since George Best.",
+"tags": [],
+"pause": 0.0,
+"note": "Golden ball on a plinth. Sepia ghost of Best's 7 shirt behind him. Pill: 'FIRST SINCE 1968'.",
+"start": 379.238,
+"end": 383.882,
+"words": [
+{
+"w": "December.",
+"t0": 379.238,
+"t1": 379.946
+},
+{
+"w": "The",
+"t0": 380.062,
+"t1": 380.19
+},
+{
+"w": "Ballon",
+"t0": 380.248,
+"t1": 380.538
+},
+{
+"w": "d'Or.",
+"t0": 380.608,
+"t1": 381.003
+},
+{
+"w": "The",
+"t0": 381.119,
+"t1": 381.247
+},
+{
+"w": "first",
+"t0": 381.316,
+"t1": 381.56
+},
+{
+"w": "United",
+"t0": 381.618,
+"t1": 381.978
+},
+{
+"w": "player",
+"t0": 382.013,
+"t1": 382.257
+},
+{
+"w": "to",
+"t0": 382.303,
+"t1": 382.361
+},
+{
+"w": "win",
+"t0": 382.431,
+"t1": 382.57
+},
+{
+"w": "it",
+"t0": 382.617,
+"t1": 382.675
+},
+{
+"w": "since",
+"t0": 382.721,
+"t1": 382.953
+},
+{
+"w": "George",
+"t0": 382.988,
+"t1": 383.255
+},
+{
+"w": "Best.",
+"t0": 383.301,
+"t1": 383.882
+}
+]
+},
+{
+"i": 96,
+"t0": 389,
+"chap": "V",
+"text": "Summer 2009. Age twenty-four. Real Madrid pay eighty million pounds. A world record.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 24'. Counter: '£80M - WORLD RECORD'. Red washes out to white and gold.",
+"start": 384.202,
+"end": 390.146,
+"words": [
+{
+"w": "Summer",
+"t0": 384.202,
+"t1": 384.585
+},
+{
+"w": "2009.",
+"t0": 384.678,
+"t1": 385.7
+},
+{
+"w": "Age",
+"t0": 385.769,
+"t1": 386.036
+},
+{
+"w": "twenty-four.",
+"t0": 386.06,
+"t1": 386.814
+},
+{
+"w": "Real",
+"t0": 386.93,
+"t1": 387.128
+},
+{
+"w": "Madrid",
+"t0": 387.174,
+"t1": 387.488
+},
+{
+"w": "pay",
+"t0": 387.534,
+"t1": 387.731
+},
+{
+"w": "eighty",
+"t0": 387.824,
+"t1": 388.115
+},
+{
+"w": "million",
+"t0": 388.161,
+"t1": 388.44
+},
+{
+"w": "pounds.",
+"t0": 388.498,
+"t1": 388.962
+},
+{
+"w": "A",
+"t0": 388.985,
+"t1": 389.043
+},
+{
+"w": "world",
+"t0": 389.159,
+"t1": 389.45
+},
+{
+"w": "record.",
+"t0": 389.508,
+"t1": 390.146
+}
+]
+},
+{
+"i": 97,
+"t0": 393,
+"chap": "V",
+"text": "Eighty thousand people fill the Bernabéu. Just to watch you walk out.",
+"tags": [],
+"pause": 0.0,
+"note": "Huge white-and-gold stadium, a tiny stage in the middle. Crowd counter: '80,000'.",
+"start": 390.466,
+"end": 394.553,
+"words": [
+{
+"w": "Eighty",
+"t0": 390.466,
+"t1": 390.826
+},
+{
+"w": "thousand",
+"t0": 390.884,
+"t1": 391.221
+},
+{
+"w": "people",
+"t0": 391.267,
+"t1": 391.581
+},
+{
+"w": "fill",
+"t0": 391.615,
+"t1": 391.766
+},
+{
+"w": "the",
+"t0": 391.824,
+"t1": 391.894
+},
+{
+"w": "Bernabéu.",
+"t0": 391.929,
+"t1": 392.695
+},
+{
+"w": "Just",
+"t0": 392.869,
+"t1": 393.078
+},
+{
+"w": "to",
+"t0": 393.101,
+"t1": 393.16
+},
+{
+"w": "watch",
+"t0": 393.218,
+"t1": 393.392
+},
+{
+"w": "you",
+"t0": 393.438,
+"t1": 393.519
+},
+{
+"w": "walk",
+"t0": 393.577,
+"t1": 393.821
+},
+{
+"w": "out.",
+"t0": 393.903,
+"t1": 394.553
+}
+]
+},
+{
+"i": 98,
+"t0": 398,
+"chap": "VI",
+"text": "2010. Age twenty-five. Your son is born. You name him Cristiano.",
+"tags": [],
+"pause": 0.0,
+"note": "Chapter card: 'VI. THE KNEE IN PARIS'. Stamp: 'AGE 25'. A tiny baby in his arms, soft white light.",
+"start": 396.773,
+"end": 401.463,
+"words": [
+{
+"w": "2010.",
+"t0": 396.773,
+"t1": 397.562
+},
+{
+"w": "Age",
+"t0": 397.737,
+"t1": 397.98
+},
+{
+"w": "twenty-five.",
+"t0": 398.015,
+"t1": 398.77
+},
+{
+"w": "Your",
+"t0": 398.886,
+"t1": 399.06
+},
+{
+"w": "son",
+"t0": 399.107,
+"t1": 399.258
+},
+{
+"w": "is",
+"t0": 399.316,
+"t1": 399.385
+},
+{
+"w": "born.",
+"t0": 399.443,
+"t1": 399.815
+},
+{
+"w": "You",
+"t0": 399.989,
+"t1": 400.117
+},
+{
+"w": "name",
+"t0": 400.175,
+"t1": 400.349
+},
+{
+"w": "him",
+"t0": 400.384,
+"t1": 400.477
+},
+{
+"w": "Cristiano.",
+"t0": 400.546,
+"t1": 401.463
+}
+]
+},
+{
+"i": 99,
+"t0": 402,
+"chap": "VI",
+"text": "In nine years at Madrid, you win four Champions Leagues. And four more Ballon d'Ors.",
+"tags": [],
+"pause": 0.0,
+"note": "Four silver cups in a row, then four golden balls beside them. White and gold. Quick, 3 seconds.",
+"start": 401.783,
+"end": 406.195,
+"words": [
+{
+"w": "In",
+"t0": 401.783,
+"t1": 401.969
+},
+{
+"w": "nine",
+"t0": 402.038,
+"t1": 402.259
+},
+{
+"w": "years",
+"t0": 402.294,
+"t1": 402.491
+},
+{
+"w": "at",
+"t0": 402.538,
+"t1": 402.596
+},
+{
+"w": "Madrid,",
+"t0": 402.631,
+"t1": 403.025
+},
+{
+"w": "you",
+"t0": 403.083,
+"t1": 403.176
+},
+{
+"w": "win",
+"t0": 403.234,
+"t1": 403.374
+},
+{
+"w": "four",
+"t0": 403.443,
+"t1": 403.652
+},
+{
+"w": "Champions",
+"t0": 403.71,
+"t1": 404.14
+},
+{
+"w": "Leagues.",
+"t0": 404.198,
+"t1": 404.569
+},
+{
+"w": "And",
+"t0": 404.685,
+"t1": 404.825
+},
+{
+"w": "four",
+"t0": 404.906,
+"t1": 405.092
+},
+{
+"w": "more",
+"t0": 405.138,
+"t1": 405.289
+},
+{
+"w": "Ballon",
+"t0": 405.324,
+"t1": 405.591
+},
+{
+"w": "d'Ors.",
+"t0": 405.649,
+"t1": 406.195
+}
+]
+},
+{
+"i": 100,
+"t0": 406,
+"chap": "VI",
+"text": "But there's one trophy missing. Portugal have never won a major one.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "An empty trophy cabinet with a Portugal flag on it.",
+"start": 406.515,
+"end": 410.416,
+"words": [
+{
+"w": "But",
+"t0": 406.515,
+"t1": 406.701
+},
+{
+"w": "there's",
+"t0": 406.724,
+"t1": 406.921
+},
+{
+"w": "one",
+"t0": 406.979,
+"t1": 407.142
+},
+{
+"w": "trophy",
+"t0": 407.177,
+"t1": 407.502
+},
+{
+"w": "missing.",
+"t0": 407.56,
+"t1": 407.966
+},
+{
+"w": "Portugal",
+"t0": 408.175,
+"t1": 408.698
+},
+{
+"w": "have",
+"t0": 408.756,
+"t1": 408.883
+},
+{
+"w": "never",
+"t0": 408.918,
+"t1": 409.209
+},
+{
+"w": "won",
+"t0": 409.278,
+"t1": 409.441
+},
+{
+"w": "a",
+"t0": 409.51,
+"t1": 409.534
+},
+{
+"w": "major",
+"t0": 409.592,
+"t1": 409.894
+},
+{
+"w": "one.",
+"t0": 409.952,
+"t1": 410.416
+}
+]
+},
+{
+"i": 101,
+"t0": 410,
+"chap": "VI",
+"text": "July 2016. Age thirty-one. Another Euro final. France, in Paris.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 31'. Stade de France at night, red and green vs blue.",
+"start": 410.736,
+"end": 416.03,
+"words": [
+{
+"w": "July",
+"t0": 410.736,
+"t1": 411.084
+},
+{
+"w": "2016.",
+"t0": 411.166,
+"t1": 412.141
+},
+{
+"w": "Age",
+"t0": 412.315,
+"t1": 412.559
+},
+{
+"w": "thirty-one.",
+"t0": 412.605,
+"t1": 413.221
+},
+{
+"w": "Another",
+"t0": 413.395,
+"t1": 413.778
+},
+{
+"w": "Euro",
+"t0": 413.836,
+"t1": 414.08
+},
+{
+"w": "final.",
+"t0": 414.149,
+"t1": 414.637
+},
+{
+"w": "France,",
+"t0": 414.788,
+"t1": 415.171
+},
+{
+"w": "in",
+"t0": 415.194,
+"t1": 415.276
+},
+{
+"w": "Paris.",
+"t0": 415.334,
+"t1": 416.03
+}
+]
+},
+{
+"i": 102,
+"t0": 414,
+"chap": "VI",
+"text": "Eighth minute. Dimitri Payet crashes into your knee.",
+"tags": [],
+"pause": 0.0,
+"note": "Collision frame, freeze. Pill: '8th MIN'. Glass-crack overlay on the knee.",
+"start": 416.35,
+"end": 419.183,
+"words": [
+{
+"w": "Eighth",
+"t0": 416.35,
+"t1": 416.64
+},
+{
+"w": "minute.",
+"t0": 416.687,
+"t1": 417.081
+},
+{
+"w": "Dimitri",
+"t0": 417.256,
+"t1": 417.674
+},
+{
+"w": "Payet",
+"t0": 417.732,
+"t1": 418.033
+},
+{
+"w": "crashes",
+"t0": 418.08,
+"t1": 418.451
+},
+{
+"w": "into",
+"t0": 418.498,
+"t1": 418.66
+},
+{
+"w": "your",
+"t0": 418.718,
+"t1": 418.823
+},
+{
+"w": "knee.",
+"t0": 418.858,
+"t1": 419.183
+}
+]
+},
+{
+"i": 103,
+"t0": 417,
+"chap": "VI",
+"text": "You try to play on. You can't. Twenty-five minutes in, you go off. In tears.",
+"tags": [],
+"pause": 0.8,
+"note": "Grey drains in. Him leaving the pitch, captain's armband off, tears. Music drops.",
+"start": 419.503,
+"end": 424.333,
+"words": [
+{
+"w": "You",
+"t0": 419.503,
+"t1": 419.666
+},
+{
+"w": "try",
+"t0": 419.724,
+"t1": 419.886
+},
+{
+"w": "to",
+"t0": 419.944,
+"t1": 420.002
+},
+{
+"w": "play",
+"t0": 420.06,
+"t1": 420.234
+},
+{
+"w": "on.",
+"t0": 420.304,
+"t1": 420.536
+},
+{
+"w": "You",
+"t0": 420.606,
+"t1": 420.722
+},
+{
+"w": "can't.",
+"t0": 420.78,
+"t1": 421.128
+},
+{
+"w": "Twenty-five",
+"t0": 421.186,
+"t1": 421.744
+},
+{
+"w": "minutes",
+"t0": 421.779,
+"t1": 422.034
+},
+{
+"w": "in,",
+"t0": 422.08,
+"t1": 422.231
+},
+{
+"w": "you",
+"t0": 422.289,
+"t1": 422.394
+},
+{
+"w": "go",
+"t0": 422.464,
+"t1": 422.568
+},
+{
+"w": "off.",
+"t0": 422.649,
+"t1": 422.998
+},
+{
+"w": "In",
+"t0": 423.381,
+"t1": 423.532
+},
+{
+"w": "tears.",
+"t0": 423.601,
+"t1": 424.333
+}
+]
+},
+{
+"i": 104,
+"t0": 424,
+"chap": "VI",
+"text": "And that should be the end of the story. It isn't.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Black for half a beat.",
+"start": 425.453,
+"end": 428.053,
+"words": [
+{
+"w": "And",
+"t0": 425.453,
+"t1": 425.604
+},
+{
+"w": "that",
+"t0": 425.65,
+"t1": 425.778
+},
+{
+"w": "should",
+"t0": 425.813,
+"t1": 425.975
+},
+{
+"w": "be",
+"t0": 426.01,
+"t1": 426.08
+},
+{
+"w": "the",
+"t0": 426.115,
+"t1": 426.184
+},
+{
+"w": "end",
+"t0": 426.242,
+"t1": 426.359
+},
+{
+"w": "of",
+"t0": 426.405,
+"t1": 426.451
+},
+{
+"w": "the",
+"t0": 426.486,
+"t1": 426.556
+},
+{
+"w": "story.",
+"t0": 426.591,
+"t1": 427.09
+},
+{
+"w": "It",
+"t0": 427.299,
+"t1": 427.438
+},
+{
+"w": "isn't.",
+"t0": 427.496,
+"t1": 428.054
+}
+]
+},
+{
+"i": 105,
+"t0": 428,
+"chap": "VI",
+"text": "Extra time. You're on the touchline, next to your manager. Shouting. Pointing. Coaching.",
+"tags": [],
+"pause": 0.0,
+"note": "Him limping on the touchline, knee strapped, arms waving, next to Fernando Santos.",
+"start": 428.373,
+"end": 433.714,
+"words": [
+{
+"w": "Extra",
+"t0": 428.373,
+"t1": 428.768
+},
+{
+"w": "time.",
+"t0": 428.826,
+"t1": 429.232
+},
+{
+"w": "You're",
+"t0": 429.348,
+"t1": 429.546
+},
+{
+"w": "on",
+"t0": 429.569,
+"t1": 429.615
+},
+{
+"w": "the",
+"t0": 429.65,
+"t1": 429.72
+},
+{
+"w": "touchline,",
+"t0": 429.755,
+"t1": 430.335
+},
+{
+"w": "next",
+"t0": 430.382,
+"t1": 430.614
+},
+{
+"w": "to",
+"t0": 430.637,
+"t1": 430.683
+},
+{
+"w": "your",
+"t0": 430.741,
+"t1": 430.846
+},
+{
+"w": "manager.",
+"t0": 430.892,
+"t1": 431.357
+},
+{
+"w": "Shouting.",
+"t0": 431.473,
+"t1": 432.111
+},
+{
+"w": "Pointing.",
+"t0": 432.169,
+"t1": 432.831
+},
+{
+"w": "Coaching.",
+"t0": 432.901,
+"t1": 433.714
+}
+]
+},
+{
+"i": 106,
+"t0": 433,
+"chap": "VI",
+"text": "Hundred and ninth minute. Éder scores. Portugal win one-nil.",
+"tags": [],
+"pause": 0.0,
+"note": "Shot from distance, net bulges. Pill: '109th MIN'. Full red and green floods back.",
+"start": 434.034,
+"end": 438.074,
+"words": [
+{
+"w": "Hundred",
+"t0": 434.034,
+"t1": 434.406
+},
+{
+"w": "and",
+"t0": 434.44,
+"t1": 434.522
+},
+{
+"w": "ninth",
+"t0": 434.591,
+"t1": 434.858
+},
+{
+"w": "minute.",
+"t0": 434.905,
+"t1": 435.218
+},
+{
+"w": "Éder",
+"t0": 435.392,
+"t1": 435.694
+},
+{
+"w": "scores.",
+"t0": 435.729,
+"t1": 436.193
+},
+{
+"w": "Portugal",
+"t0": 436.24,
+"t1": 436.751
+},
+{
+"w": "win",
+"t0": 436.797,
+"t1": 437.006
+},
+{
+"w": "one-nil.",
+"t0": 437.122,
+"t1": 438.074
+}
+]
+},
+{
+"i": 107,
+"t0": 436,
+"chap": "VI",
+"text": "The first major trophy in your country's history.",
+"tags": [],
+"pause": 0.0,
+"note": "Him lifting the trophy, knee strapped.",
+"start": 438.394,
+"end": 440.995,
+"words": [
+{
+"w": "The",
+"t0": 438.394,
+"t1": 438.533
+},
+{
+"w": "first",
+"t0": 438.591,
+"t1": 438.824
+},
+{
+"w": "major",
+"t0": 438.882,
+"t1": 439.195
+},
+{
+"w": "trophy",
+"t0": 439.23,
+"t1": 439.578
+},
+{
+"w": "in",
+"t0": 439.636,
+"t1": 439.683
+},
+{
+"w": "your",
+"t0": 439.729,
+"t1": 439.834
+},
+{
+"w": "country's",
+"t0": 439.88,
+"t1": 440.252
+},
+{
+"w": "history.",
+"t0": 440.286,
+"t1": 440.995
+}
+]
+},
+{
+"i": 108,
+"t0": 439,
+"chap": "VI",
+"text": "Twelve years after Lisbon. You finally have it.",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Sepia split-screen: 19 in Lisbon in tears on the grass, 31 in Paris lifting the cup.",
+"start": 441.315,
+"end": 443.776,
+"words": [
+{
+"w": "Twelve",
+"t0": 441.315,
+"t1": 441.652
+},
+{
+"w": "years",
+"t0": 441.687,
+"t1": 441.872
+},
+{
+"w": "after",
+"t0": 441.919,
+"t1": 442.151
+},
+{
+"w": "Lisbon.",
+"t0": 442.209,
+"t1": 442.65
+},
+{
+"w": "You",
+"t0": 442.697,
+"t1": 442.824
+},
+{
+"w": "finally",
+"t0": 442.894,
+"t1": 443.242
+},
+{
+"w": "have",
+"t0": 443.289,
+"t1": 443.463
+},
+{
+"w": "it.",
+"t0": 443.509,
+"t1": 443.776
+}
+]
+},
+{
+"i": 109,
+"t0": 442,
+"chap": "VI",
+"text": "2018. Age thirty-three. Juventus. About a hundred million euros.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 33'. Black-and-white stripes. Small sepia flash of Andorinha's blue-and-black stripes (visual rhyme: stripes again).",
+"start": 444.096,
+"end": 448.833,
+"words": [
+{
+"w": "2018.",
+"t0": 444.096,
+"t1": 445.257
+},
+{
+"w": "Age",
+"t0": 445.431,
+"t1": 445.687
+},
+{
+"w": "thirty-three.",
+"t0": 445.721,
+"t1": 446.348
+},
+{
+"w": "Juventus.",
+"t0": 446.43,
+"t1": 447.196
+},
+{
+"w": "About",
+"t0": 447.231,
+"t1": 447.544
+},
+{
+"w": "a",
+"t0": 447.591,
+"t1": 447.614
+},
+{
+"w": "hundred",
+"t0": 447.672,
+"t1": 447.939
+},
+{
+"w": "million",
+"t0": 447.974,
+"t1": 448.229
+},
+{
+"w": "euros.",
+"t0": 448.276,
+"t1": 448.833
+}
+]
+},
+{
+"i": 110,
+"t0": 445,
+"chap": "VI",
+"text": "Your first Champions League game for them? Sent off. Twenty-nine minutes in. You walk off in tears.",
+"tags": [],
+"pause": 0.0,
+"note": "Red card, '29th MIN'. Him walking off, hand over face.",
+"start": 449.153,
+"end": 454.865,
+"words": [
+{
+"w": "Your",
+"t0": 449.153,
+"t1": 449.362
+},
+{
+"w": "first",
+"t0": 449.42,
+"t1": 449.652
+},
+{
+"w": "Champions",
+"t0": 449.687,
+"t1": 450.059
+},
+{
+"w": "League",
+"t0": 450.093,
+"t1": 450.279
+},
+{
+"w": "game",
+"t0": 450.302,
+"t1": 450.488
+},
+{
+"w": "for",
+"t0": 450.511,
+"t1": 450.593
+},
+{
+"w": "them?",
+"t0": 450.627,
+"t1": 450.964
+},
+{
+"w": "Sent",
+"t0": 451.173,
+"t1": 451.463
+},
+{
+"w": "off.",
+"t0": 451.521,
+"t1": 451.858
+},
+{
+"w": "Twenty-nine",
+"t0": 452.009,
+"t1": 452.543
+},
+{
+"w": "minutes",
+"t0": 452.566,
+"t1": 452.845
+},
+{
+"w": "in.",
+"t0": 452.891,
+"t1": 453.24
+},
+{
+"w": "You",
+"t0": 453.449,
+"t1": 453.588
+},
+{
+"w": "walk",
+"t0": 453.669,
+"t1": 453.878
+},
+{
+"w": "off",
+"t0": 453.948,
+"t1": 454.052
+},
+{
+"w": "in",
+"t0": 454.11,
+"t1": 454.18
+},
+{
+"w": "tears.",
+"t0": 454.238,
+"t1": 454.865
+}
+]
+},
+{
+"i": 111,
+"t0": 452,
+"chap": "VI",
+"text": "Your team still win, two-nil. Without you.",
+"tags": [],
+"pause": 0.0,
+"note": "Scoreboard: 'VALENCIA 0-2 JUVENTUS'. Him in the dressing room, alone on the bench.",
+"start": 455.185,
+"end": 458.39,
+"words": [
+{
+"w": "Your",
+"t0": 455.185,
+"t1": 455.382
+},
+{
+"w": "team",
+"t0": 455.429,
+"t1": 455.649
+},
+{
+"w": "still",
+"t0": 455.719,
+"t1": 455.94
+},
+{
+"w": "win,",
+"t0": 455.986,
+"t1": 456.3
+},
+{
+"w": "two-nil.",
+"t0": 456.474,
+"t1": 457.205
+},
+{
+"w": "Without",
+"t0": 457.356,
+"t1": 457.704
+},
+{
+"w": "you.",
+"t0": 457.762,
+"t1": 458.389
+}
+]
+},
+{
+"i": 112,
+"t0": 454,
+"chap": "VI",
+"text": "January 2019. A Spanish court. You plead guilty to tax fraud. A suspended sentence. Eighteen point eight million euros.",
+"tags": [],
+"pause": 0.0,
+"note": "Plain court sketch, no real faces. Tags: '23-MONTH SUSPENDED SENTENCE', '€18.8M'. Neutral grey. Keep it 5 seconds.",
+"start": 458.71,
+"end": 466.79,
+"words": [
+{
+"w": "January",
+"t0": 458.71,
+"t1": 459.232
+},
+{
+"w": "2019.",
+"t0": 459.302,
+"t1": 460.266
+},
+{
+"w": "A",
+"t0": 460.301,
+"t1": 460.37
+},
+{
+"w": "Spanish",
+"t0": 460.451,
+"t1": 460.846
+},
+{
+"w": "court.",
+"t0": 460.904,
+"t1": 461.276
+},
+{
+"w": "You",
+"t0": 461.45,
+"t1": 461.601
+},
+{
+"w": "plead",
+"t0": 461.671,
+"t1": 461.891
+},
+{
+"w": "guilty",
+"t0": 461.938,
+"t1": 462.239
+},
+{
+"w": "to",
+"t0": 462.286,
+"t1": 462.344
+},
+{
+"w": "tax",
+"t0": 462.402,
+"t1": 462.692
+},
+{
+"w": "fraud.",
+"t0": 462.762,
+"t1": 463.11
+},
+{
+"w": "A",
+"t0": 463.284,
+"t1": 463.342
+},
+{
+"w": "suspended",
+"t0": 463.424,
+"t1": 463.923
+},
+{
+"w": "sentence.",
+"t0": 463.969,
+"t1": 464.596
+},
+{
+"w": "Eighteen",
+"t0": 464.84,
+"t1": 465.2
+},
+{
+"w": "point",
+"t0": 465.258,
+"t1": 465.455
+},
+{
+"w": "eight",
+"t0": 465.513,
+"t1": 465.688
+},
+{
+"w": "million",
+"t0": 465.757,
+"t1": 466.036
+},
+{
+"w": "euros.",
+"t0": 466.094,
+"t1": 466.791
+}
+]
+},
+{
+"i": 113,
+"t0": 461,
+"chap": "VI",
+"text": "March 2020. Your mum has a stroke. You fly home to Madeira. She recovers.",
+"tags": [],
+"pause": 0.0,
+"note": "Grey 1985 palette returns: the island from a plane window, then Mum in bed, him beside her.",
+"start": 467.11,
+"end": 472.172,
+"words": [
+{
+"w": "March",
+"t0": 467.11,
+"t1": 467.435
+},
+{
+"w": "2020.",
+"t0": 467.493,
+"t1": 468.399
+},
+{
+"w": "Your",
+"t0": 468.445,
+"t1": 468.608
+},
+{
+"w": "mum",
+"t0": 468.654,
+"t1": 468.805
+},
+{
+"w": "has",
+"t0": 468.863,
+"t1": 468.979
+},
+{
+"w": "a",
+"t0": 469.026,
+"t1": 469.06
+},
+{
+"w": "stroke.",
+"t0": 469.107,
+"t1": 469.583
+},
+{
+"w": "You",
+"t0": 469.699,
+"t1": 469.827
+},
+{
+"w": "fly",
+"t0": 469.885,
+"t1": 470.082
+},
+{
+"w": "home",
+"t0": 470.152,
+"t1": 470.303
+},
+{
+"w": "to",
+"t0": 470.338,
+"t1": 470.396
+},
+{
+"w": "Madeira.",
+"t0": 470.465,
+"t1": 470.999
+},
+{
+"w": "She",
+"t0": 471.057,
+"t1": 471.197
+},
+{
+"w": "recovers.",
+"t0": 471.266,
+"t1": 472.172
+}
+]
+},
+{
+"i": 114,
+"t0": 467,
+"chap": "VII",
+"text": "August 2021. Age thirty-six. Twelve years after you left, Manchester United want you back.",
+"tags": [],
+"pause": 0.0,
+"note": "Chapter card: 'VII. THIRTY-SEVEN'. Stamp: 'AGE 36'. Red floods every corner.",
+"start": 474.392,
+"end": 480.197,
+"words": [
+{
+"w": "August",
+"t0": 474.392,
+"t1": 474.798
+},
+{
+"w": "2021.",
+"t0": 474.845,
+"t1": 475.855
+},
+{
+"w": "Age",
+"t0": 476.064,
+"t1": 476.319
+},
+{
+"w": "thirty-six.",
+"t0": 476.354,
+"t1": 477.086
+},
+{
+"w": "Twelve",
+"t0": 477.202,
+"t1": 477.503
+},
+{
+"w": "years",
+"t0": 477.538,
+"t1": 477.712
+},
+{
+"w": "after",
+"t0": 477.759,
+"t1": 477.945
+},
+{
+"w": "you",
+"t0": 477.991,
+"t1": 478.061
+},
+{
+"w": "left,",
+"t0": 478.13,
+"t1": 478.386
+},
+{
+"w": "Manchester",
+"t0": 478.432,
+"t1": 478.897
+},
+{
+"w": "United",
+"t0": 478.955,
+"t1": 479.28
+},
+{
+"w": "want",
+"t0": 479.338,
+"t1": 479.489
+},
+{
+"w": "you",
+"t0": 479.524,
+"t1": 479.593
+},
+{
+"w": "back.",
+"t0": 479.651,
+"t1": 480.197
+}
+]
+},
+{
+"i": 115,
+"t0": 473,
+"chap": "VII",
+"text": "You say yes.",
+"tags": [],
+"pause": 0.0,
+"note": "Him in a red shirt again. Crowd roar.",
+"start": 480.517,
+"end": 481.539,
+"words": [
+{
+"w": "You",
+"t0": 480.517,
+"t1": 480.68
+},
+{
+"w": "say",
+"t0": 480.738,
+"t1": 480.889
+},
+{
+"w": "yes.",
+"t0": 480.935,
+"t1": 481.539
+}
+]
+},
+{
+"i": 116,
+"t0": 474,
+"chap": "VII",
+"text": "September. Old Trafford. Your second debut. Against Newcastle. You score twice. United win four-one.",
+"tags": [],
+"pause": 0.0,
+"note": "Two goals, two celebrations. Scoreboard: 'UTD 4-1 NEWCASTLE'.",
+"start": 481.859,
+"end": 488.639,
+"words": [
+{
+"w": "September.",
+"t0": 481.859,
+"t1": 482.59
+},
+{
+"w": "Old",
+"t0": 482.707,
+"t1": 482.916
+},
+{
+"w": "Trafford.",
+"t0": 482.939,
+"t1": 483.368
+},
+{
+"w": "Your",
+"t0": 483.438,
+"t1": 483.6
+},
+{
+"w": "second",
+"t0": 483.647,
+"t1": 483.914
+},
+{
+"w": "debut.",
+"t0": 483.96,
+"t1": 484.448
+},
+{
+"w": "Against",
+"t0": 484.657,
+"t1": 485.017
+},
+{
+"w": "Newcastle.",
+"t0": 485.063,
+"t1": 485.725
+},
+{
+"w": "You",
+"t0": 485.934,
+"t1": 486.05
+},
+{
+"w": "score",
+"t0": 486.12,
+"t1": 486.375
+},
+{
+"w": "twice.",
+"t0": 486.399,
+"t1": 486.921
+},
+{
+"w": "United",
+"t0": 487.095,
+"t1": 487.478
+},
+{
+"w": "win",
+"t0": 487.525,
+"t1": 487.664
+},
+{
+"w": "four-one.",
+"t0": 487.757,
+"t1": 488.639
+}
+]
+},
+{
+"i": 117,
+"t0": 479,
+"chap": "VII",
+"text": "For a moment, it's 2008 again.",
+"tags": [],
+"pause": 0.0,
+"note": "Sepia flash: lifting the cup in Moscow.",
+"start": 488.959,
+"end": 491.327,
+"words": [
+{
+"w": "For",
+"t0": 488.959,
+"t1": 489.11
+},
+{
+"w": "a",
+"t0": 489.145,
+"t1": 489.168
+},
+{
+"w": "moment,",
+"t0": 489.238,
+"t1": 489.586
+},
+{
+"w": "it's",
+"t0": 489.621,
+"t1": 489.783
+},
+{
+"w": "2008",
+"t0": 489.841,
+"t1": 490.654
+},
+{
+"w": "again.",
+"t0": 490.712,
+"t1": 491.327
+}
+]
+},
+{
+"i": 118,
+"t0": 481,
+"chap": "VII",
+"text": "But the team around you is struggling. By November, the manager is sacked.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Dug-out, an empty manager's seat. Red dims a little.",
+"start": 491.647,
+"end": 495.595,
+"words": [
+{
+"w": "But",
+"t0": 491.647,
+"t1": 491.821
+},
+{
+"w": "the",
+"t0": 491.856,
+"t1": 491.926
+},
+{
+"w": "team",
+"t0": 491.972,
+"t1": 492.181
+},
+{
+"w": "around",
+"t0": 492.227,
+"t1": 492.471
+},
+{
+"w": "you",
+"t0": 492.518,
+"t1": 492.587
+},
+{
+"w": "is",
+"t0": 492.645,
+"t1": 492.704
+},
+{
+"w": "struggling.",
+"t0": 492.738,
+"t1": 493.319
+},
+{
+"w": "By",
+"t0": 493.4,
+"t1": 493.539
+},
+{
+"w": "November,",
+"t0": 493.609,
+"t1": 494.155
+},
+{
+"w": "the",
+"t0": 494.224,
+"t1": 494.317
+},
+{
+"w": "manager",
+"t0": 494.387,
+"t1": 494.747
+},
+{
+"w": "is",
+"t0": 494.805,
+"t1": 494.851
+},
+{
+"w": "sacked.",
+"t0": 494.898,
+"t1": 495.594
+}
+]
+},
+{
+"i": 119,
+"t0": 486,
+"chap": "VII",
+"text": "February. You turn thirty-seven. You and your partner, Georgina, are expecting twins. A boy and a girl.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 37'. Two tiny shoes, one blue, one pink, side by side.",
+"start": 495.915,
+"end": 502.184,
+"words": [
+{
+"w": "February.",
+"t0": 495.915,
+"t1": 496.646
+},
+{
+"w": "You",
+"t0": 496.763,
+"t1": 496.89
+},
+{
+"w": "turn",
+"t0": 496.948,
+"t1": 497.18
+},
+{
+"w": "thirty-seven.",
+"t0": 497.239,
+"t1": 498.028
+},
+{
+"w": "You",
+"t0": 498.179,
+"t1": 498.318
+},
+{
+"w": "and",
+"t0": 498.376,
+"t1": 498.446
+},
+{
+"w": "your",
+"t0": 498.492,
+"t1": 498.597
+},
+{
+"w": "partner,",
+"t0": 498.632,
+"t1": 498.992
+},
+{
+"w": "Georgina,",
+"t0": 499.026,
+"t1": 499.595
+},
+{
+"w": "are",
+"t0": 499.619,
+"t1": 499.804
+},
+{
+"w": "expecting",
+"t0": 499.839,
+"t1": 500.327
+},
+{
+"w": "twins.",
+"t0": 500.385,
+"t1": 500.907
+},
+{
+"w": "A",
+"t0": 500.977,
+"t1": 501.07
+},
+{
+"w": "boy",
+"t0": 501.151,
+"t1": 501.348
+},
+{
+"w": "and",
+"t0": 501.395,
+"t1": 501.499
+},
+{
+"w": "a",
+"t0": 501.557,
+"t1": 501.581
+},
+{
+"w": "girl.",
+"t0": 501.639,
+"t1": 502.184
+}
+]
+},
+{
+"i": 120,
+"t0": 492,
+"chap": "VII",
+"text": "April 2022.",
+"tags": [],
+"pause": 0.8,
+"note": "Calendar flips to APRIL. Music fades out completely.",
+"start": 502.504,
+"end": 503.99,
+"words": [
+{
+"w": "April",
+"t0": 502.504,
+"t1": 502.934
+},
+{
+"w": "2022.",
+"t0": 503.003,
+"t1": 503.99
+}
+]
+},
+{
+"i": 121,
+"t0": 494,
+"chap": "VII",
+"text": "Your son does not survive the birth. His twin sister does.",
+"tags": [
+"MUSIC CUTS"
+],
+"pause": 2.0,
+"note": "MUSIC CUT. Black. Then one of the two shoes alone. No faces. No names on screen. No facecam.",
+"start": 505.11,
+"end": 508.268,
+"words": [
+{
+"w": "Your",
+"t0": 505.11,
+"t1": 505.342
+},
+{
+"w": "son",
+"t0": 505.4,
+"t1": 505.609
+},
+{
+"w": "does",
+"t0": 505.656,
+"t1": 505.795
+},
+{
+"w": "not",
+"t0": 505.83,
+"t1": 505.981
+},
+{
+"w": "survive",
+"t0": 506.027,
+"t1": 506.445
+},
+{
+"w": "the",
+"t0": 506.48,
+"t1": 506.55
+},
+{
+"w": "birth.",
+"t0": 506.596,
+"t1": 506.944
+},
+{
+"w": "His",
+"t0": 507.014,
+"t1": 507.188
+},
+{
+"w": "twin",
+"t0": 507.235,
+"t1": 507.455
+},
+{
+"w": "sister",
+"t0": 507.536,
+"t1": 507.827
+},
+{
+"w": "does.",
+"t0": 507.885,
+"t1": 508.268
+}
+]
+},
+{
+"i": 122,
+"t0": 500,
+"chap": "VII",
+"text": "You and Georgina call it the greatest pain any parent can feel.",
+"tags": [],
+"pause": 1.5,
+"note": "Plain white text on black: 'the greatest pain any parent can feel'.",
+"start": 510.588,
+"end": 514.211,
+"words": [
+{
+"w": "You",
+"t0": 510.588,
+"t1": 510.774
+},
+{
+"w": "and",
+"t0": 510.832,
+"t1": 510.901
+},
+{
+"w": "Georgina",
+"t0": 510.936,
+"t1": 511.319
+},
+{
+"w": "call",
+"t0": 511.377,
+"t1": 511.552
+},
+{
+"w": "it",
+"t0": 511.61,
+"t1": 511.679
+},
+{
+"w": "the",
+"t0": 511.714,
+"t1": 511.807
+},
+{
+"w": "greatest",
+"t0": 511.865,
+"t1": 512.329
+},
+{
+"w": "pain",
+"t0": 512.376,
+"t1": 512.608
+},
+{
+"w": "any",
+"t0": 512.701,
+"t1": 512.91
+},
+{
+"w": "parent",
+"t0": 512.98,
+"t1": 513.316
+},
+{
+"w": "can",
+"t0": 513.363,
+"t1": 513.49
+},
+{
+"w": "feel.",
+"t0": 513.56,
+"t1": 514.21
+}
+]
+},
+{
+"i": 123,
+"t0": 506,
+"chap": "VII",
+"text": "The next night, United play Liverpool. At Anfield. Your biggest rivals.",
+"tags": [],
+"pause": 0.0,
+"note": "Grey Anfield, wet, floodlights. Text: '19 APR 2022'.",
+"start": 516.031,
+"end": 520.396,
+"words": [
+{
+"w": "The",
+"t0": 516.031,
+"t1": 516.159
+},
+{
+"w": "next",
+"t0": 516.228,
+"t1": 516.461
+},
+{
+"w": "night,",
+"t0": 516.519,
+"t1": 516.844
+},
+{
+"w": "United",
+"t0": 516.995,
+"t1": 517.401
+},
+{
+"w": "play",
+"t0": 517.424,
+"t1": 517.598
+},
+{
+"w": "Liverpool.",
+"t0": 517.656,
+"t1": 518.132
+},
+{
+"w": "At",
+"t0": 518.307,
+"t1": 518.469
+},
+{
+"w": "Anfield.",
+"t0": 518.539,
+"t1": 519.108
+},
+{
+"w": "Your",
+"t0": 519.142,
+"t1": 519.328
+},
+{
+"w": "biggest",
+"t0": 519.375,
+"t1": 519.665
+},
+{
+"w": "rivals.",
+"t0": 519.723,
+"t1": 520.396
+}
+]
+},
+{
+"i": 124,
+"t0": 510,
+"chap": "VII",
+"text": "You're on leave. You're not even there.",
+"tags": [],
+"pause": 0.0,
+"note": "His empty seat on the team coach, drawn simply.",
+"start": 520.716,
+"end": 522.899,
+"words": [
+{
+"w": "You're",
+"t0": 520.716,
+"t1": 520.96
+},
+{
+"w": "on",
+"t0": 520.995,
+"t1": 521.076
+},
+{
+"w": "leave.",
+"t0": 521.146,
+"t1": 521.517
+},
+{
+"w": "You're",
+"t0": 521.598,
+"t1": 521.807
+},
+{
+"w": "not",
+"t0": 521.842,
+"t1": 521.947
+},
+{
+"w": "even",
+"t0": 521.993,
+"t1": 522.19
+},
+{
+"w": "there.",
+"t0": 522.237,
+"t1": 522.899
+}
+]
+},
+{
+"i": 125,
+"t0": 513,
+"chap": "VII",
+"text": "In the seventh minute,",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Match clock ticks to 7:00. Sepia flash of the No. 7 shirt turning round in 2003.",
+"start": 523.219,
+"end": 524.333,
+"words": [
+{
+"w": "In",
+"t0": 523.219,
+"t1": 523.393
+},
+{
+"w": "the",
+"t0": 523.428,
+"t1": 523.498
+},
+{
+"w": "seventh",
+"t0": 523.556,
+"t1": 523.892
+},
+{
+"w": "minute,",
+"t0": 523.939,
+"t1": 524.334
+}
+]
+},
+{
+"i": 126,
+"t0": 514,
+"chap": "VII",
+"text": "both sets of fans stand up. And clap. For a whole minute.",
+"tags": [],
+"pause": 0.0,
+"note": "Red and Liverpool-red side by side, all standing, applauding. Warm light breaks into the grey.",
+"start": 524.653,
+"end": 528.415,
+"words": [
+{
+"w": "both",
+"t0": 524.653,
+"t1": 524.943
+},
+{
+"w": "sets",
+"t0": 524.99,
+"t1": 525.199
+},
+{
+"w": "of",
+"t0": 525.233,
+"t1": 525.292
+},
+{
+"w": "fans",
+"t0": 525.35,
+"t1": 525.64
+},
+{
+"w": "stand",
+"t0": 525.663,
+"t1": 526.0
+},
+{
+"w": "up.",
+"t0": 526.081,
+"t1": 526.348
+},
+{
+"w": "And",
+"t0": 526.406,
+"t1": 526.557
+},
+{
+"w": "clap.",
+"t0": 526.603,
+"t1": 527.091
+},
+{
+"w": "For",
+"t0": 527.242,
+"t1": 527.405
+},
+{
+"w": "a",
+"t0": 527.451,
+"t1": 527.486
+},
+{
+"w": "whole",
+"t0": 527.544,
+"t1": 527.799
+},
+{
+"w": "minute.",
+"t0": 527.834,
+"t1": 528.415
+}
+]
+},
+{
+"i": 127,
+"t0": 519,
+"chap": "VII",
+"text": "And the Liverpool fans sing You'll Never Walk Alone. For you.",
+"tags": [],
+"pause": 1.0,
+"note": "Scarves up. Pill: 'THE IDEA CAME FROM LIVERPOOL FANS'. Music (soft) only now returns.",
+"start": 528.735,
+"end": 532.775,
+"words": [
+{
+"w": "And",
+"t0": 528.735,
+"t1": 528.909
+},
+{
+"w": "the",
+"t0": 528.956,
+"t1": 529.025
+},
+{
+"w": "Liverpool",
+"t0": 529.083,
+"t1": 529.524
+},
+{
+"w": "fans",
+"t0": 529.583,
+"t1": 529.884
+},
+{
+"w": "sing",
+"t0": 529.931,
+"t1": 530.198
+},
+{
+"w": "You'll",
+"t0": 530.291,
+"t1": 530.523
+},
+{
+"w": "Never",
+"t0": 530.604,
+"t1": 530.86
+},
+{
+"w": "Walk",
+"t0": 530.918,
+"t1": 531.161
+},
+{
+"w": "Alone.",
+"t0": 531.243,
+"t1": 531.707
+},
+{
+"w": "For",
+"t0": 531.916,
+"t1": 532.067
+},
+{
+"w": "you.",
+"t0": 532.137,
+"t1": 532.775
+}
+]
+},
+{
+"i": 128,
+"t0": 524,
+"chap": "VII",
+"text": "If the year stopped here, it would already be the worst of your life. It doesn't stop.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Back to grey. Text: 'IT DOESN'T STOP'. Sub-card (not a new chapter): 'VII. THIRTY-SEVEN · THE TUNNEL'.",
+"start": 534.095,
+"end": 538.739,
+"words": [
+{
+"w": "If",
+"t0": 534.095,
+"t1": 534.258
+},
+{
+"w": "the",
+"t0": 534.304,
+"t1": 534.385
+},
+{
+"w": "year",
+"t0": 534.443,
+"t1": 534.629
+},
+{
+"w": "stopped",
+"t0": 534.675,
+"t1": 534.954
+},
+{
+"w": "here,",
+"t0": 535.001,
+"t1": 535.221
+},
+{
+"w": "it",
+"t0": 535.256,
+"t1": 535.337
+},
+{
+"w": "would",
+"t0": 535.36,
+"t1": 535.477
+},
+{
+"w": "already",
+"t0": 535.523,
+"t1": 535.802
+},
+{
+"w": "be",
+"t0": 535.848,
+"t1": 535.941
+},
+{
+"w": "the",
+"t0": 535.976,
+"t1": 536.045
+},
+{
+"w": "worst",
+"t0": 536.092,
+"t1": 536.405
+},
+{
+"w": "of",
+"t0": 536.463,
+"t1": 536.521
+},
+{
+"w": "your",
+"t0": 536.58,
+"t1": 536.696
+},
+{
+"w": "life.",
+"t0": 536.754,
+"t1": 537.16
+},
+{
+"w": "It",
+"t0": 537.334,
+"t1": 537.474
+},
+{
+"w": "doesn't",
+"t0": 537.52,
+"t1": 537.787
+},
+{
+"w": "stop.",
+"t0": 537.822,
+"t1": 538.739
+}
+]
+},
+{
+"i": 129,
+"t0": 530,
+"chap": "VII",
+"text": "Summer. A new manager, Erik ten Hag. You're on the bench. A lot.",
+"tags": [],
+"pause": 0.0,
+"note": "Him on the bench, coat on. Red drained a notch.",
+"start": 539.059,
+"end": 543.564,
+"words": [
+{
+"w": "Summer.",
+"t0": 539.059,
+"t1": 539.605
+},
+{
+"w": "A",
+"t0": 539.663,
+"t1": 539.744
+},
+{
+"w": "new",
+"t0": 539.86,
+"t1": 539.999
+},
+{
+"w": "manager,",
+"t0": 540.057,
+"t1": 540.638
+},
+{
+"w": "Erik",
+"t0": 540.766,
+"t1": 541.091
+},
+{
+"w": "ten",
+"t0": 541.149,
+"t1": 541.369
+},
+{
+"w": "Hag.",
+"t0": 541.439,
+"t1": 541.892
+},
+{
+"w": "You're",
+"t0": 541.938,
+"t1": 542.159
+},
+{
+"w": "on",
+"t0": 542.194,
+"t1": 542.263
+},
+{
+"w": "the",
+"t0": 542.298,
+"t1": 542.368
+},
+{
+"w": "bench.",
+"t0": 542.414,
+"t1": 542.832
+},
+{
+"w": "A",
+"t0": 542.902,
+"t1": 542.983
+},
+{
+"w": "lot.",
+"t0": 543.076,
+"t1": 543.564
+}
+]
+},
+{
+"i": 130,
+"t0": 535,
+"chap": "VII",
+"text": "In a pre-season friendly, you leave the ground at half-time.",
+"tags": [],
+"pause": 0.0,
+"note": "Him walking to a car park, stadium lights behind him.",
+"start": 543.884,
+"end": 546.995,
+"words": [
+{
+"w": "In",
+"t0": 543.884,
+"t1": 544.058
+},
+{
+"w": "a",
+"t0": 544.093,
+"t1": 544.116
+},
+{
+"w": "pre-season",
+"t0": 544.163,
+"t1": 544.662
+},
+{
+"w": "friendly,",
+"t0": 544.72,
+"t1": 545.208
+},
+{
+"w": "you",
+"t0": 545.266,
+"t1": 545.358
+},
+{
+"w": "leave",
+"t0": 545.428,
+"t1": 545.591
+},
+{
+"w": "the",
+"t0": 545.614,
+"t1": 545.684
+},
+{
+"w": "ground",
+"t0": 545.718,
+"t1": 545.939
+},
+{
+"w": "at",
+"t0": 545.985,
+"t1": 546.055
+},
+{
+"w": "half-time.",
+"t0": 546.113,
+"t1": 546.995
+}
+]
+},
+{
+"i": 131,
+"t0": 539,
+"chap": "VII",
+"text": "October. Spurs at home. Nearly ninety minutes gone. You're told to come on. You refuse.",
+"tags": [],
+"pause": 0.0,
+"note": "Fourth official's board up. Him shaking his head. Pill: '~89th MIN'.",
+"start": 547.315,
+"end": 552.656,
+"words": [
+{
+"w": "October.",
+"t0": 547.315,
+"t1": 547.988
+},
+{
+"w": "Spurs",
+"t0": 548.104,
+"t1": 548.476
+},
+{
+"w": "at",
+"t0": 548.522,
+"t1": 548.592
+},
+{
+"w": "home.",
+"t0": 548.65,
+"t1": 549.01
+},
+{
+"w": "Nearly",
+"t0": 549.161,
+"t1": 549.463
+},
+{
+"w": "ninety",
+"t0": 549.533,
+"t1": 549.834
+},
+{
+"w": "minutes",
+"t0": 549.881,
+"t1": 550.159
+},
+{
+"w": "gone.",
+"t0": 550.206,
+"t1": 550.531
+},
+{
+"w": "You're",
+"t0": 550.647,
+"t1": 550.844
+},
+{
+"w": "told",
+"t0": 550.868,
+"t1": 551.065
+},
+{
+"w": "to",
+"t0": 551.1,
+"t1": 551.158
+},
+{
+"w": "come",
+"t0": 551.216,
+"t1": 551.39
+},
+{
+"w": "on.",
+"t0": 551.437,
+"t1": 551.68
+},
+{
+"w": "You",
+"t0": 551.796,
+"t1": 551.936
+},
+{
+"w": "refuse.",
+"t0": 552.017,
+"t1": 552.656
+}
+]
+},
+{
+"i": 132,
+"t0": 545,
+"chap": "VII",
+"text": "You walk down the tunnel. Before full time.",
+"tags": [],
+"pause": 0.0,
+"note": "Him alone in the tunnel, red going grey.",
+"start": 552.976,
+"end": 555.391,
+"words": [
+{
+"w": "You",
+"t0": 552.976,
+"t1": 553.115
+},
+{
+"w": "walk",
+"t0": 553.185,
+"t1": 553.359
+},
+{
+"w": "down",
+"t0": 553.429,
+"t1": 553.568
+},
+{
+"w": "the",
+"t0": 553.603,
+"t1": 553.673
+},
+{
+"w": "tunnel.",
+"t0": 553.707,
+"t1": 554.114
+},
+{
+"w": "Before",
+"t0": 554.183,
+"t1": 554.532
+},
+{
+"w": "full",
+"t0": 554.601,
+"t1": 554.799
+},
+{
+"w": "time.",
+"t0": 554.857,
+"t1": 555.391
+}
+]
+},
+{
+"i": 133,
+"t0": 548,
+"chap": "VII",
+"text": "You're dropped for the next game, at Chelsea. You train on your own.",
+"tags": [],
+"pause": 0.0,
+"note": "Empty training pitch, one figure, one ball.",
+"start": 555.711,
+"end": 559.472,
+"words": [
+{
+"w": "You're",
+"t0": 555.711,
+"t1": 555.966
+},
+{
+"w": "dropped",
+"t0": 555.99,
+"t1": 556.268
+},
+{
+"w": "for",
+"t0": 556.303,
+"t1": 556.396
+},
+{
+"w": "the",
+"t0": 556.442,
+"t1": 556.512
+},
+{
+"w": "next",
+"t0": 556.547,
+"t1": 556.779
+},
+{
+"w": "game,",
+"t0": 556.837,
+"t1": 557.162
+},
+{
+"w": "at",
+"t0": 557.209,
+"t1": 557.36
+},
+{
+"w": "Chelsea.",
+"t0": 557.406,
+"t1": 558.01
+},
+{
+"w": "You",
+"t0": 558.161,
+"t1": 558.288
+},
+{
+"w": "train",
+"t0": 558.358,
+"t1": 558.59
+},
+{
+"w": "on",
+"t0": 558.637,
+"t1": 558.706
+},
+{
+"w": "your",
+"t0": 558.753,
+"t1": 558.869
+},
+{
+"w": "own.",
+"t0": 558.939,
+"t1": 559.473
+}
+]
+},
+{
+"i": 134,
+"t0": 552,
+"chap": "VII",
+"text": "November. You sit down with Piers Morgan.",
+"tags": [
+"FACECAM"
+],
+"pause": 0.0,
+"note": "Two chairs, studio lights. A drawn host (likeness simple).",
+"start": 559.792,
+"end": 562.022,
+"words": [
+{
+"w": "November.",
+"t0": 559.792,
+"t1": 560.442
+},
+{
+"w": "You",
+"t0": 560.558,
+"t1": 560.674
+},
+{
+"w": "sit",
+"t0": 560.744,
+"t1": 560.895
+},
+{
+"w": "down",
+"t0": 560.941,
+"t1": 561.092
+},
+{
+"w": "with",
+"t0": 561.127,
+"t1": 561.232
+},
+{
+"w": "Piers",
+"t0": 561.266,
+"t1": 561.487
+},
+{
+"w": "Morgan.",
+"t0": 561.545,
+"t1": 562.021
+}
+]
+},
+{
+"i": 135,
+"t0": 555,
+"chap": "VII",
+"text": "You've sat with him before. In 2019, you told him about the back door. The burgers. Edna.",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Sepia callback: the paper bag at the back door, Edna's hands.",
+"start": 565.342,
+"end": 571.147,
+"words": [
+{
+"w": "You've",
+"t0": 565.342,
+"t1": 565.574
+},
+{
+"w": "sat",
+"t0": 565.597,
+"t1": 565.76
+},
+{
+"w": "with",
+"t0": 565.795,
+"t1": 565.922
+},
+{
+"w": "him",
+"t0": 565.957,
+"t1": 566.05
+},
+{
+"w": "before.",
+"t0": 566.097,
+"t1": 566.619
+},
+{
+"w": "In",
+"t0": 566.77,
+"t1": 566.898
+},
+{
+"w": "2019,",
+"t0": 566.967,
+"t1": 567.861
+},
+{
+"w": "you",
+"t0": 567.943,
+"t1": 568.024
+},
+{
+"w": "told",
+"t0": 568.094,
+"t1": 568.268
+},
+{
+"w": "him",
+"t0": 568.314,
+"t1": 568.395
+},
+{
+"w": "about",
+"t0": 568.442,
+"t1": 568.651
+},
+{
+"w": "the",
+"t0": 568.686,
+"t1": 568.755
+},
+{
+"w": "back",
+"t0": 568.802,
+"t1": 568.976
+},
+{
+"w": "door.",
+"t0": 569.034,
+"t1": 569.429
+},
+{
+"w": "The",
+"t0": 569.603,
+"t1": 569.731
+},
+{
+"w": "burgers.",
+"t0": 569.8,
+"t1": 570.381
+},
+{
+"w": "Edna.",
+"t0": 570.497,
+"t1": 571.147
+}
+]
+},
+{
+"i": 136,
+"t0": 561,
+"chap": "VII",
+"text": "This time, you tell him you feel betrayed. That you don't respect your manager. That the club's made zero progress since Ferguson.",
+"tags": [],
+"pause": 0.0,
+"note": "Pills pop one by one, each marked 'HIS WORDS': 'BETRAYED', 'DON'T RESPECT', 'ZERO PROGRESS'.",
+"start": 571.467,
+"end": 578.386,
+"words": [
+{
+"w": "This",
+"t0": 571.467,
+"t1": 571.711
+},
+{
+"w": "time,",
+"t0": 571.769,
+"t1": 572.082
+},
+{
+"w": "you",
+"t0": 572.14,
+"t1": 572.256
+},
+{
+"w": "tell",
+"t0": 572.326,
+"t1": 572.512
+},
+{
+"w": "him",
+"t0": 572.57,
+"t1": 572.663
+},
+{
+"w": "you",
+"t0": 572.709,
+"t1": 572.779
+},
+{
+"w": "feel",
+"t0": 572.86,
+"t1": 573.023
+},
+{
+"w": "betrayed.",
+"t0": 573.069,
+"t1": 573.638
+},
+{
+"w": "That",
+"t0": 573.754,
+"t1": 573.928
+},
+{
+"w": "you",
+"t0": 573.963,
+"t1": 574.033
+},
+{
+"w": "don't",
+"t0": 574.091,
+"t1": 574.265
+},
+{
+"w": "respect",
+"t0": 574.3,
+"t1": 574.683
+},
+{
+"w": "your",
+"t0": 574.729,
+"t1": 574.834
+},
+{
+"w": "manager.",
+"t0": 574.88,
+"t1": 575.414
+},
+{
+"w": "That",
+"t0": 575.565,
+"t1": 575.739
+},
+{
+"w": "the",
+"t0": 575.774,
+"t1": 575.844
+},
+{
+"w": "club's",
+"t0": 575.89,
+"t1": 576.204
+},
+{
+"w": "made",
+"t0": 576.262,
+"t1": 576.448
+},
+{
+"w": "zero",
+"t0": 576.483,
+"t1": 576.796
+},
+{
+"w": "progress",
+"t0": 576.866,
+"t1": 577.318
+},
+{
+"w": "since",
+"t0": 577.353,
+"t1": 577.574
+},
+{
+"w": "Ferguson.",
+"t0": 577.609,
+"t1": 578.387
+}
+]
+},
+{
+"i": 137,
+"t0": 570,
+"chap": "VII",
+"text": "Days later, your contract is ended. By mutual consent. With immediate effect.",
+"tags": [],
+"pause": 0.0,
+"note": "A red contract tears down the middle. Red stamp: 'IMMEDIATE EFFECT'.",
+"start": 578.706,
+"end": 583.861,
+"words": [
+{
+"w": "Days",
+"t0": 578.706,
+"t1": 578.985
+},
+{
+"w": "later,",
+"t0": 579.043,
+"t1": 579.414
+},
+{
+"w": "your",
+"t0": 579.461,
+"t1": 579.612
+},
+{
+"w": "contract",
+"t0": 579.658,
+"t1": 580.146
+},
+{
+"w": "is",
+"t0": 580.204,
+"t1": 580.32
+},
+{
+"w": "ended.",
+"t0": 580.401,
+"t1": 580.912
+},
+{
+"w": "By",
+"t0": 580.993,
+"t1": 581.144
+},
+{
+"w": "mutual",
+"t0": 581.225,
+"t1": 581.608
+},
+{
+"w": "consent.",
+"t0": 581.667,
+"t1": 582.212
+},
+{
+"w": "With",
+"t0": 582.386,
+"t1": 582.584
+},
+{
+"w": "immediate",
+"t0": 582.63,
+"t1": 583.106
+},
+{
+"w": "effect.",
+"t0": 583.141,
+"t1": 583.861
+}
+]
+},
+{
+"i": 138,
+"t0": 574,
+"chap": "VII",
+"text": "The club that gave you number seven. Gone. Again.",
+"tags": [],
+"pause": 0.0,
+"note": "The 7 shirt on a hanger, slowly losing its red.",
+"start": 584.181,
+"end": 587.385,
+"words": [
+{
+"w": "The",
+"t0": 584.181,
+"t1": 584.344
+},
+{
+"w": "club",
+"t0": 584.402,
+"t1": 584.634
+},
+{
+"w": "that",
+"t0": 584.669,
+"t1": 584.773
+},
+{
+"w": "gave",
+"t0": 584.82,
+"t1": 585.017
+},
+{
+"w": "you",
+"t0": 585.052,
+"t1": 585.133
+},
+{
+"w": "number",
+"t0": 585.203,
+"t1": 585.435
+},
+{
+"w": "seven.",
+"t0": 585.493,
+"t1": 585.992
+},
+{
+"w": "Gone.",
+"t0": 586.143,
+"t1": 586.596
+},
+{
+"w": "Again.",
+"t0": 586.77,
+"t1": 587.385
+}
+]
+},
+{
+"i": 139,
+"t0": 578,
+"chap": "VII",
+"text": "And you still have a World Cup to play.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Portugal red and green, but muted.",
+"start": 587.705,
+"end": 589.516,
+"words": [
+{
+"w": "And",
+"t0": 587.705,
+"t1": 587.868
+},
+{
+"w": "you",
+"t0": 587.914,
+"t1": 587.984
+},
+{
+"w": "still",
+"t0": 588.03,
+"t1": 588.193
+},
+{
+"w": "have",
+"t0": 588.227,
+"t1": 588.355
+},
+{
+"w": "a",
+"t0": 588.378,
+"t1": 588.402
+},
+{
+"w": "World",
+"t0": 588.46,
+"t1": 588.669
+},
+{
+"w": "Cup",
+"t0": 588.703,
+"t1": 588.866
+},
+{
+"w": "to",
+"t0": 588.924,
+"t1": 588.97
+},
+{
+"w": "play.",
+"t0": 589.029,
+"t1": 589.516
+}
+]
+},
+{
+"i": 140,
+"t0": 582,
+"chap": "VII",
+"text": "Two days later, you score a penalty against Ghana. The first man to score at five World Cups.",
+"tags": [],
+"pause": 0.0,
+"note": "Penalty, net. Pill: '5 WORLD CUPS'. A short flicker of colour.",
+"start": 589.836,
+"end": 595.084,
+"words": [
+{
+"w": "Two",
+"t0": 589.836,
+"t1": 590.057
+},
+{
+"w": "days",
+"t0": 590.103,
+"t1": 590.3
+},
+{
+"w": "later,",
+"t0": 590.358,
+"t1": 590.765
+},
+{
+"w": "you",
+"t0": 590.881,
+"t1": 590.985
+},
+{
+"w": "score",
+"t0": 591.032,
+"t1": 591.264
+},
+{
+"w": "a",
+"t0": 591.299,
+"t1": 591.322
+},
+{
+"w": "penalty",
+"t0": 591.369,
+"t1": 591.74
+},
+{
+"w": "against",
+"t0": 591.798,
+"t1": 592.135
+},
+{
+"w": "Ghana.",
+"t0": 592.262,
+"t1": 592.82
+},
+{
+"w": "The",
+"t0": 592.878,
+"t1": 593.006
+},
+{
+"w": "first",
+"t0": 593.087,
+"t1": 593.354
+},
+{
+"w": "man",
+"t0": 593.4,
+"t1": 593.516
+},
+{
+"w": "to",
+"t0": 593.563,
+"t1": 593.621
+},
+{
+"w": "score",
+"t0": 593.667,
+"t1": 593.911
+},
+{
+"w": "at",
+"t0": 593.946,
+"t1": 594.004
+},
+{
+"w": "five",
+"t0": 594.062,
+"t1": 594.317
+},
+{
+"w": "World",
+"t0": 594.352,
+"t1": 594.538
+},
+{
+"w": "Cups.",
+"t0": 594.573,
+"t1": 595.084
+}
+]
+},
+{
+"i": 141,
+"t0": 588,
+"chap": "VII",
+"text": "Then the last sixteen. Switzerland. Your manager drops you to the bench.",
+"tags": [],
+"pause": 0.0,
+"note": "Team-sheet: his name not in the eleven. Text: 'BENCHED'.",
+"start": 595.404,
+"end": 599.259,
+"words": [
+{
+"w": "Then",
+"t0": 595.404,
+"t1": 595.625
+},
+{
+"w": "the",
+"t0": 595.671,
+"t1": 595.752
+},
+{
+"w": "last",
+"t0": 595.799,
+"t1": 596.031
+},
+{
+"w": "sixteen.",
+"t0": 596.077,
+"t1": 596.704
+},
+{
+"w": "Switzerland.",
+"t0": 596.82,
+"t1": 597.552
+},
+{
+"w": "Your",
+"t0": 597.633,
+"t1": 597.796
+},
+{
+"w": "manager",
+"t0": 597.842,
+"t1": 598.19
+},
+{
+"w": "drops",
+"t0": 598.237,
+"t1": 598.481
+},
+{
+"w": "you",
+"t0": 598.515,
+"t1": 598.597
+},
+{
+"w": "to",
+"t0": 598.643,
+"t1": 598.701
+},
+{
+"w": "the",
+"t0": 598.771,
+"t1": 598.841
+},
+{
+"w": "bench.",
+"t0": 598.887,
+"t1": 599.259
+}
+]
+},
+{
+"i": 142,
+"t0": 593,
+"chap": "VII",
+"text": "A twenty-one-year-old, Gonçalo Ramos, takes your place. He scores a hat-trick. Portugal win six-one.",
+"tags": [],
+"pause": 0.0,
+"note": "Young player celebrating three times. Scoreboard: 'PORTUGAL 6-1 SWITZERLAND'.",
+"start": 599.579,
+"end": 605.662,
+"words": [
+{
+"w": "A",
+"t0": 599.579,
+"t1": 599.695
+},
+{
+"w": "twenty-one-year-old,",
+"t0": 599.765,
+"t1": 600.682
+},
+{
+"w": "Gonçalo",
+"t0": 600.717,
+"t1": 601.239
+},
+{
+"w": "Ramos,",
+"t0": 601.309,
+"t1": 601.808
+},
+{
+"w": "takes",
+"t0": 601.843,
+"t1": 602.156
+},
+{
+"w": "your",
+"t0": 602.203,
+"t1": 602.331
+},
+{
+"w": "place.",
+"t0": 602.377,
+"t1": 602.841
+},
+{
+"w": "He",
+"t0": 602.923,
+"t1": 603.027
+},
+{
+"w": "scores",
+"t0": 603.074,
+"t1": 603.364
+},
+{
+"w": "a",
+"t0": 603.399,
+"t1": 603.422
+},
+{
+"w": "hat-trick.",
+"t0": 603.48,
+"t1": 604.002
+},
+{
+"w": "Portugal",
+"t0": 604.119,
+"t1": 604.618
+},
+{
+"w": "win",
+"t0": 604.664,
+"t1": 604.827
+},
+{
+"w": "six-one.",
+"t0": 604.92,
+"t1": 605.663
+}
+]
+},
+{
+"i": 143,
+"t0": 598,
+"chap": "VII",
+"text": "At the end, you walk off. Alone.",
+"tags": [],
+"pause": 0.0,
+"note": "Him walking toward the tunnel by himself, everyone else celebrating. NOT crying (that was Morocco).",
+"start": 605.982,
+"end": 608.258,
+"words": [
+{
+"w": "At",
+"t0": 605.982,
+"t1": 606.168
+},
+{
+"w": "the",
+"t0": 606.203,
+"t1": 606.284
+},
+{
+"w": "end,",
+"t0": 606.342,
+"t1": 606.528
+},
+{
+"w": "you",
+"t0": 606.609,
+"t1": 606.713
+},
+{
+"w": "walk",
+"t0": 606.795,
+"t1": 606.992
+},
+{
+"w": "off.",
+"t0": 607.085,
+"t1": 607.41
+},
+{
+"w": "Alone.",
+"t0": 607.584,
+"t1": 608.258
+}
+]
+},
+{
+"i": 144,
+"t0": 601,
+"chap": "VII",
+"text": "Four days later. The quarter-final. Morocco. You come off the bench. Morocco win one-nil.",
+"tags": [],
+"pause": 0.0,
+"note": "Scoreboard: 'MOROCCO 1-0 PORTUGAL'. Colour drains to the 1985 grey.",
+"start": 608.578,
+"end": 614.244,
+"words": [
+{
+"w": "Four",
+"t0": 608.578,
+"t1": 608.81
+},
+{
+"w": "days",
+"t0": 608.868,
+"t1": 609.054
+},
+{
+"w": "later.",
+"t0": 609.112,
+"t1": 609.553
+},
+{
+"w": "The",
+"t0": 609.611,
+"t1": 609.739
+},
+{
+"w": "quarter-final.",
+"t0": 609.797,
+"t1": 610.61
+},
+{
+"w": "Morocco.",
+"t0": 610.784,
+"t1": 611.457
+},
+{
+"w": "You",
+"t0": 611.573,
+"t1": 611.701
+},
+{
+"w": "come",
+"t0": 611.771,
+"t1": 611.933
+},
+{
+"w": "off",
+"t0": 611.957,
+"t1": 612.084
+},
+{
+"w": "the",
+"t0": 612.119,
+"t1": 612.189
+},
+{
+"w": "bench.",
+"t0": 612.235,
+"t1": 612.607
+},
+{
+"w": "Morocco",
+"t0": 612.781,
+"t1": 613.21
+},
+{
+"w": "win",
+"t0": 613.292,
+"t1": 613.466
+},
+{
+"w": "one-nil.",
+"t0": 613.559,
+"t1": 614.244
+}
+]
+},
+{
+"i": 145,
+"t0": 606,
+"chap": "VII",
+"text": "And you walk down the tunnel. In tears.",
+"tags": [
+"MUSIC CUTS"
+],
+"pause": 1.5,
+"note": "MUSIC CUTS. The tunnel, grey. Him from behind, head down. No facecam.",
+"start": 614.564,
+"end": 617.071,
+"words": [
+{
+"w": "And",
+"t0": 614.564,
+"t1": 614.738
+},
+{
+"w": "you",
+"t0": 614.796,
+"t1": 614.877
+},
+{
+"w": "walk",
+"t0": 614.936,
+"t1": 615.121
+},
+{
+"w": "down",
+"t0": 615.179,
+"t1": 615.342
+},
+{
+"w": "the",
+"t0": 615.377,
+"t1": 615.446
+},
+{
+"w": "tunnel.",
+"t0": 615.481,
+"t1": 615.888
+},
+{
+"w": "In",
+"t0": 616.004,
+"t1": 616.189
+},
+{
+"w": "tears.",
+"t0": 616.271,
+"t1": 617.072
+}
+]
+},
+{
+"i": 146,
+"t0": 610,
+"chap": "VII",
+"text": "The crybaby from Andorinha. Thirty-seven years old.",
+"tags": [
+"PAYOFF"
+],
+"pause": 1.0,
+"note": "Sepia split-screen: age 7 on the dirt pitch in tears, age 37 in the tunnel.",
+"start": 618.891,
+"end": 622.003,
+"words": [
+{
+"w": "The",
+"t0": 618.891,
+"t1": 619.042
+},
+{
+"w": "crybaby",
+"t0": 619.1,
+"t1": 619.599
+},
+{
+"w": "from",
+"t0": 619.646,
+"t1": 619.773
+},
+{
+"w": "Andorinha.",
+"t0": 619.843,
+"t1": 620.482
+},
+{
+"w": "Thirty-seven",
+"t0": 620.609,
+"t1": 621.248
+},
+{
+"w": "years",
+"t0": 621.294,
+"t1": 621.48
+},
+{
+"w": "old.",
+"t0": 621.538,
+"t1": 622.002
+}
+]
+},
+{
+"i": 147,
+"t0": 614,
+"chap": "VII",
+"text": "Your son. Your club. Your place in the team. All gone, in one year.",
+"tags": [],
+"pause": 1.5,
+"note": "Three items fade out one by one: the small shoe, the 7 shirt, the team-sheet. Black.",
+"start": 623.323,
+"end": 627.41,
+"words": [
+{
+"w": "Your",
+"t0": 623.323,
+"t1": 623.544
+},
+{
+"w": "son.",
+"t0": 623.59,
+"t1": 623.938
+},
+{
+"w": "Your",
+"t0": 624.031,
+"t1": 624.205
+},
+{
+"w": "club.",
+"t0": 624.263,
+"t1": 624.612
+},
+{
+"w": "Your",
+"t0": 624.728,
+"t1": 624.914
+},
+{
+"w": "place",
+"t0": 624.948,
+"t1": 625.192
+},
+{
+"w": "in",
+"t0": 625.227,
+"t1": 625.285
+},
+{
+"w": "the",
+"t0": 625.32,
+"t1": 625.39
+},
+{
+"w": "team.",
+"t0": 625.424,
+"t1": 625.761
+},
+{
+"w": "All",
+"t0": 625.935,
+"t1": 626.167
+},
+{
+"w": "gone,",
+"t0": 626.225,
+"t1": 626.458
+},
+{
+"w": "in",
+"t0": 626.481,
+"t1": 626.574
+},
+{
+"w": "one",
+"t0": 626.667,
+"t1": 626.841
+},
+{
+"w": "year.",
+"t0": 626.876,
+"t1": 627.41
+}
+]
+},
+{
+"i": 148,
+"t0": 621,
+"chap": "VIII",
+"text": "Weeks later, you're in Riyadh. Al Nassr. Saudi Arabia. About twenty-five thousand people come to see you unveiled.",
+"tags": [],
+"pause": 0.0,
+"note": "Chapter card: 'VIII. THE DESERT'. Glass shatter from the grey tunnel into yellow and blue. Stadium at night, crowd counter '25,000'. Date: '3 JAN 2023'.",
+"start": 631.13,
+"end": 638.421,
+"words": [
+{
+"w": "Weeks",
+"t0": 631.13,
+"t1": 631.467
+},
+{
+"w": "later,",
+"t0": 631.525,
+"t1": 631.827
+},
+{
+"w": "you're",
+"t0": 631.861,
+"t1": 632.024
+},
+{
+"w": "in",
+"t0": 632.047,
+"t1": 632.105
+},
+{
+"w": "Riyadh.",
+"t0": 632.175,
+"t1": 632.651
+},
+{
+"w": "Al",
+"t0": 632.895,
+"t1": 633.069
+},
+{
+"w": "Nassr.",
+"t0": 633.139,
+"t1": 633.615
+},
+{
+"w": "Saudi",
+"t0": 633.731,
+"t1": 634.125
+},
+{
+"w": "Arabia.",
+"t0": 634.195,
+"t1": 634.845
+},
+{
+"w": "About",
+"t0": 634.961,
+"t1": 635.275
+},
+{
+"w": "twenty-five",
+"t0": 635.31,
+"t1": 635.983
+},
+{
+"w": "thousand",
+"t0": 636.018,
+"t1": 636.378
+},
+{
+"w": "people",
+"t0": 636.424,
+"t1": 636.738
+},
+{
+"w": "come",
+"t0": 636.784,
+"t1": 636.97
+},
+{
+"w": "to",
+"t0": 637.005,
+"t1": 637.051
+},
+{
+"w": "see",
+"t0": 637.121,
+"t1": 637.307
+},
+{
+"w": "you",
+"t0": 637.353,
+"t1": 637.434
+},
+{
+"w": "unveiled.",
+"t0": 637.515,
+"t1": 638.421
+}
+]
+},
+{
+"i": 149,
+"t0": 628,
+"chap": "VIII",
+"text": "September 2024. Age thirty-nine. Lisbon again. Portugal against Croatia.",
+"tags": [],
+"pause": 0.0,
+"note": "Stamp: 'AGE 39'. Lisbon at night, red and green. Small sepia flash of Lisbon 2004.",
+"start": 638.741,
+"end": 644.035,
+"words": [
+{
+"w": "September",
+"t0": 638.741,
+"t1": 639.298
+},
+{
+"w": "2024.",
+"t0": 639.356,
+"t1": 640.308
+},
+{
+"w": "Age",
+"t0": 640.366,
+"t1": 640.622
+},
+{
+"w": "thirty-nine.",
+"t0": 640.657,
+"t1": 641.318
+},
+{
+"w": "Lisbon",
+"t0": 641.435,
+"t1": 641.794
+},
+{
+"w": "again.",
+"t0": 641.841,
+"t1": 642.259
+},
+{
+"w": "Portugal",
+"t0": 642.352,
+"t1": 642.839
+},
+{
+"w": "against",
+"t0": 642.886,
+"t1": 643.141
+},
+{
+"w": "Croatia.",
+"t0": 643.199,
+"t1": 644.035
+}
+]
+},
+{
+"i": 150,
+"t0": 631,
+"chap": "VIII",
+"text": "You score. Your nine hundredth goal. The first man ever to get there. And you cry.",
+"tags": [
+"FACECAM"
+],
+"pause": 0.0,
+"note": "Counter rolls 1 → 900. Him on his knees. Pill: 'FIRST TO 900'.",
+"start": 644.355,
+"end": 649.278,
+"words": [
+{
+"w": "You",
+"t0": 644.355,
+"t1": 644.552
+},
+{
+"w": "score.",
+"t0": 644.622,
+"t1": 645.075
+},
+{
+"w": "Your",
+"t0": 645.249,
+"t1": 645.423
+},
+{
+"w": "nine",
+"t0": 645.481,
+"t1": 645.679
+},
+{
+"w": "hundredth",
+"t0": 645.725,
+"t1": 646.05
+},
+{
+"w": "goal.",
+"t0": 646.108,
+"t1": 646.445
+},
+{
+"w": "The",
+"t0": 646.561,
+"t1": 646.677
+},
+{
+"w": "first",
+"t0": 646.735,
+"t1": 646.979
+},
+{
+"w": "man",
+"t0": 647.025,
+"t1": 647.153
+},
+{
+"w": "ever",
+"t0": 647.223,
+"t1": 647.432
+},
+{
+"w": "to",
+"t0": 647.478,
+"t1": 647.536
+},
+{
+"w": "get",
+"t0": 647.594,
+"t1": 647.757
+},
+{
+"w": "there.",
+"t0": 647.803,
+"t1": 648.105
+},
+{
+"w": "And",
+"t0": 648.256,
+"t1": 648.395
+},
+{
+"w": "you",
+"t0": 648.453,
+"t1": 648.535
+},
+{
+"w": "cry.",
+"t0": 648.627,
+"t1": 649.278
+}
+]
+},
+{
+"i": 151,
+"t0": 637,
+"chap": "VIII",
+"text": "June 2025. Portugal win the Nations League. And Al Nassr give you a new contract, to 2027.",
+"tags": [],
+"pause": 0.0,
+"note": "Trophy lift in red and green. Contract with a yellow pen.",
+"start": 652.598,
+"end": 659.285,
+"words": [
+{
+"w": "June",
+"t0": 652.598,
+"t1": 652.865
+},
+{
+"w": "2025.",
+"t0": 652.911,
+"t1": 653.84
+},
+{
+"w": "Portugal",
+"t0": 653.887,
+"t1": 654.398
+},
+{
+"w": "win",
+"t0": 654.444,
+"t1": 654.583
+},
+{
+"w": "the",
+"t0": 654.63,
+"t1": 654.699
+},
+{
+"w": "Nations",
+"t0": 654.746,
+"t1": 655.117
+},
+{
+"w": "League.",
+"t0": 655.175,
+"t1": 655.489
+},
+{
+"w": "And",
+"t0": 655.663,
+"t1": 655.814
+},
+{
+"w": "Al",
+"t0": 655.895,
+"t1": 656.058
+},
+{
+"w": "Nassr",
+"t0": 656.116,
+"t1": 656.429
+},
+{
+"w": "give",
+"t0": 656.487,
+"t1": 656.638
+},
+{
+"w": "you",
+"t0": 656.673,
+"t1": 656.754
+},
+{
+"w": "a",
+"t0": 656.812,
+"t1": 656.836
+},
+{
+"w": "new",
+"t0": 656.905,
+"t1": 657.033
+},
+{
+"w": "contract,",
+"t0": 657.091,
+"t1": 657.625
+},
+{
+"w": "to",
+"t0": 657.66,
+"t1": 657.776
+},
+{
+"w": "2027.",
+"t0": 657.857,
+"t1": 659.285
+}
+]
+},
+{
+"i": 152,
+"t0": 643,
+"chap": "VIII",
+"text": "May 2026. Al Nassr win the league. You score twice.",
+"tags": [],
+"pause": 0.0,
+"note": "Yellow and blue celebration. Pill: 'LEAGUE CHAMPIONS'.",
+"start": 659.605,
+"end": 663.645,
+"words": [
+{
+"w": "May",
+"t0": 659.605,
+"t1": 659.826
+},
+{
+"w": "2026.",
+"t0": 659.895,
+"t1": 661.021
+},
+{
+"w": "Al",
+"t0": 661.196,
+"t1": 661.37
+},
+{
+"w": "Nassr",
+"t0": 661.439,
+"t1": 661.718
+},
+{
+"w": "win",
+"t0": 661.764,
+"t1": 661.904
+},
+{
+"w": "the",
+"t0": 661.939,
+"t1": 662.008
+},
+{
+"w": "league.",
+"t0": 662.055,
+"t1": 662.415
+},
+{
+"w": "You",
+"t0": 662.496,
+"t1": 662.624
+},
+{
+"w": "score",
+"t0": 662.67,
+"t1": 662.925
+},
+{
+"w": "twice.",
+"t0": 662.96,
+"t1": 663.645
+}
+]
+},
+{
+"i": 153,
+"t0": 647,
+"chap": "VIII",
+"text": "June 2026. Age forty-one. A World Cup. Your sixth.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Stamp: 'AGE 41'. Six small World Cup badges light up in a row.",
+"start": 663.965,
+"end": 668.331,
+"words": [
+{
+"w": "June",
+"t0": 663.965,
+"t1": 664.232
+},
+{
+"w": "2026.",
+"t0": 664.267,
+"t1": 665.335
+},
+{
+"w": "Age",
+"t0": 665.405,
+"t1": 665.66
+},
+{
+"w": "forty-one.",
+"t0": 665.706,
+"t1": 666.38
+},
+{
+"w": "A",
+"t0": 666.496,
+"t1": 666.566
+},
+{
+"w": "World",
+"t0": 666.659,
+"t1": 666.891
+},
+{
+"w": "Cup.",
+"t0": 666.926,
+"t1": 667.262
+},
+{
+"w": "Your",
+"t0": 667.471,
+"t1": 667.657
+},
+{
+"w": "sixth.",
+"t0": 667.715,
+"t1": 668.33
+}
+]
+},
+{
+"i": 154,
+"t0": 650,
+"chap": "VIII",
+"text": "Two goals against Uzbekistan. The first player ever to score at six World Cups.",
+"tags": [],
+"pause": 0.0,
+"note": "Two goals. Scoreboard: 'PORTUGAL 5-0 UZBEKISTAN'. Pill: '6 WORLD CUPS'.",
+"start": 668.651,
+"end": 673.109,
+"words": [
+{
+"w": "Two",
+"t0": 668.651,
+"t1": 668.906
+},
+{
+"w": "goals",
+"t0": 668.976,
+"t1": 669.22
+},
+{
+"w": "against",
+"t0": 669.255,
+"t1": 669.522
+},
+{
+"w": "Uzbekistan.",
+"t0": 669.568,
+"t1": 670.346
+},
+{
+"w": "The",
+"t0": 670.462,
+"t1": 670.59
+},
+{
+"w": "first",
+"t0": 670.66,
+"t1": 670.915
+},
+{
+"w": "player",
+"t0": 670.961,
+"t1": 671.228
+},
+{
+"w": "ever",
+"t0": 671.286,
+"t1": 671.519
+},
+{
+"w": "to",
+"t0": 671.565,
+"t1": 671.635
+},
+{
+"w": "score",
+"t0": 671.693,
+"t1": 671.971
+},
+{
+"w": "at",
+"t0": 672.006,
+"t1": 672.076
+},
+{
+"w": "six",
+"t0": 672.134,
+"t1": 672.366
+},
+{
+"w": "World",
+"t0": 672.436,
+"t1": 672.633
+},
+{
+"w": "Cups.",
+"t0": 672.656,
+"t1": 673.109
+}
+]
+},
+{
+"i": 155,
+"t0": 656,
+"chap": "VIII",
+"text": "Then a penalty against Croatia. Your first ever World Cup knockout goal.",
+"tags": [],
+"pause": 0.0,
+"note": "Penalty, net. Pill: 'FIRST KNOCKOUT GOAL'.",
+"start": 673.429,
+"end": 677.376,
+"words": [
+{
+"w": "Then",
+"t0": 673.429,
+"t1": 673.65
+},
+{
+"w": "a",
+"t0": 673.696,
+"t1": 673.719
+},
+{
+"w": "penalty",
+"t0": 673.777,
+"t1": 674.184
+},
+{
+"w": "against",
+"t0": 674.253,
+"t1": 674.532
+},
+{
+"w": "Croatia.",
+"t0": 674.578,
+"t1": 675.252
+},
+{
+"w": "Your",
+"t0": 675.345,
+"t1": 675.496
+},
+{
+"w": "first",
+"t0": 675.554,
+"t1": 675.821
+},
+{
+"w": "ever",
+"t0": 675.879,
+"t1": 676.064
+},
+{
+"w": "World",
+"t0": 676.123,
+"t1": 676.355
+},
+{
+"w": "Cup",
+"t0": 676.39,
+"t1": 676.552
+},
+{
+"w": "knockout",
+"t0": 676.61,
+"t1": 676.947
+},
+{
+"w": "goal.",
+"t0": 676.993,
+"t1": 677.376
+}
+]
+},
+{
+"i": 156,
+"t0": 660,
+"chap": "VIII",
+"text": "But every story needs an ending. Yours comes in Texas. Against Spain.",
+"tags": [
+"RE-HOOK"
+],
+"pause": 0.0,
+"note": "Map pin on Arlington, Texas. Text: 'ROUND OF 16 · 6 JUL 2026'.",
+"start": 677.696,
+"end": 681.829,
+"words": [
+{
+"w": "But",
+"t0": 677.696,
+"t1": 677.87
+},
+{
+"w": "every",
+"t0": 677.928,
+"t1": 678.172
+},
+{
+"w": "story",
+"t0": 678.218,
+"t1": 678.532
+},
+{
+"w": "needs",
+"t0": 678.59,
+"t1": 678.799
+},
+{
+"w": "an",
+"t0": 678.834,
+"t1": 678.903
+},
+{
+"w": "ending.",
+"t0": 678.961,
+"t1": 679.368
+},
+{
+"w": "Yours",
+"t0": 679.519,
+"t1": 679.763
+},
+{
+"w": "comes",
+"t0": 679.821,
+"t1": 680.018
+},
+{
+"w": "in",
+"t0": 680.064,
+"t1": 680.122
+},
+{
+"w": "Texas.",
+"t0": 680.181,
+"t1": 680.738
+},
+{
+"w": "Against",
+"t0": 680.854,
+"t1": 681.191
+},
+{
+"w": "Spain.",
+"t0": 681.225,
+"t1": 681.829
+}
+]
+},
+{
+"i": 157,
+"t0": 664,
+"chap": "VIII",
+"text": "Stoppage time. Merino. One-nil.",
+"tags": [],
+"pause": 0.0,
+"note": "Scoreboard: 'SPAIN 1-0 PORTUGAL'. Colour drains a notch.",
+"start": 682.149,
+"end": 684.704,
+"words": [
+{
+"w": "Stoppage",
+"t0": 682.149,
+"t1": 682.648
+},
+{
+"w": "time.",
+"t0": 682.683,
+"t1": 683.02
+},
+{
+"w": "Merino.",
+"t0": 683.136,
+"t1": 683.809
+},
+{
+"w": "One-nil.",
+"t0": 683.96,
+"t1": 684.703
+}
+]
+},
+{
+"i": 158,
+"t0": 667,
+"chap": "VIII",
+"text": "Your last World Cup is over. You say you did your best. That you leave with a clear conscience.",
+"tags": [],
+"pause": 0.0,
+"note": "Him walking off slowly, applauding the fans. Pill: 'HIS WORDS, PARAPHRASED'.",
+"start": 685.024,
+"end": 689.9,
+"words": [
+{
+"w": "Your",
+"t0": 685.024,
+"t1": 685.221
+},
+{
+"w": "last",
+"t0": 685.279,
+"t1": 685.5
+},
+{
+"w": "World",
+"t0": 685.558,
+"t1": 685.732
+},
+{
+"w": "Cup",
+"t0": 685.767,
+"t1": 685.93
+},
+{
+"w": "is",
+"t0": 685.988,
+"t1": 686.069
+},
+{
+"w": "over.",
+"t0": 686.127,
+"t1": 686.545
+},
+{
+"w": "You",
+"t0": 686.719,
+"t1": 686.847
+},
+{
+"w": "say",
+"t0": 686.916,
+"t1": 687.067
+},
+{
+"w": "you",
+"t0": 687.102,
+"t1": 687.183
+},
+{
+"w": "did",
+"t0": 687.253,
+"t1": 687.381
+},
+{
+"w": "your",
+"t0": 687.416,
+"t1": 687.532
+},
+{
+"w": "best.",
+"t0": 687.578,
+"t1": 687.903
+},
+{
+"w": "That",
+"t0": 687.973,
+"t1": 688.147
+},
+{
+"w": "you",
+"t0": 688.182,
+"t1": 688.263
+},
+{
+"w": "leave",
+"t0": 688.356,
+"t1": 688.519
+},
+{
+"w": "with",
+"t0": 688.542,
+"t1": 688.658
+},
+{
+"w": "a",
+"t0": 688.693,
+"t1": 688.716
+},
+{
+"w": "clear",
+"t0": 688.762,
+"t1": 688.983
+},
+{
+"w": "conscience.",
+"t0": 689.041,
+"t1": 689.9
+}
+]
+},
+{
+"i": 159,
+"t0": 674,
+"chap": "VIII",
+"text": "August. You marry Georgina. In Cascais.",
+"tags": [],
+"pause": 0.0,
+"note": "A small warm wedding picture, sea behind. Gold light.",
+"start": 690.22,
+"end": 692.681,
+"words": [
+{
+"w": "August.",
+"t0": 690.22,
+"t1": 690.789
+},
+{
+"w": "You",
+"t0": 690.847,
+"t1": 690.975
+},
+{
+"w": "marry",
+"t0": 691.033,
+"t1": 691.253
+},
+{
+"w": "Georgina.",
+"t0": 691.3,
+"t1": 691.822
+},
+{
+"w": "In",
+"t0": 691.869,
+"t1": 691.985
+},
+{
+"w": "Cascais.",
+"t0": 692.043,
+"t1": 692.681
+}
+]
+},
+{
+"i": 160,
+"t0": 676,
+"chap": "VIII",
+"text": "November 2026. You retire from Portugal. Two hundred and thirty-four games. A hundred and forty-six goals. A record.",
+"tags": [],
+"pause": 0.0,
+"note": "Counters: '234 CAPS', '146 GOALS'. Portugal shirt folded.",
+"start": 693.001,
+"end": 701.267,
+"words": [
+{
+"w": "November",
+"t0": 693.001,
+"t1": 693.523
+},
+{
+"w": "2026.",
+"t0": 693.593,
+"t1": 694.708
+},
+{
+"w": "You",
+"t0": 694.917,
+"t1": 695.044
+},
+{
+"w": "retire",
+"t0": 695.114,
+"t1": 695.497
+},
+{
+"w": "from",
+"t0": 695.532,
+"t1": 695.671
+},
+{
+"w": "Portugal.",
+"t0": 695.729,
+"t1": 696.391
+},
+{
+"w": "Two",
+"t0": 696.507,
+"t1": 696.716
+},
+{
+"w": "hundred",
+"t0": 696.797,
+"t1": 697.076
+},
+{
+"w": "and",
+"t0": 697.099,
+"t1": 697.169
+},
+{
+"w": "thirty-four",
+"t0": 697.204,
+"t1": 697.738
+},
+{
+"w": "games.",
+"t0": 697.796,
+"t1": 698.284
+},
+{
+"w": "A",
+"t0": 698.342,
+"t1": 698.411
+},
+{
+"w": "hundred",
+"t0": 698.527,
+"t1": 698.818
+},
+{
+"w": "and",
+"t0": 698.841,
+"t1": 698.91
+},
+{
+"w": "forty-six",
+"t0": 698.969,
+"t1": 699.549
+},
+{
+"w": "goals.",
+"t0": 699.619,
+"t1": 700.153
+},
+{
+"w": "A",
+"t0": 700.362,
+"t1": 700.443
+},
+{
+"w": "record.",
+"t0": 700.559,
+"t1": 701.267
+}
+]
+},
+{
+"i": 161,
+"t0": 683,
+"chap": "VIII",
+"text": "You say some decisions aren't made only with the head. They're made with the heart too.",
+"tags": [],
+"pause": 0.0,
+"note": "Plain text on red and green: 'not only with the head... also with the heart'.",
+"start": 701.587,
+"end": 705.442,
+"words": [
+{
+"w": "You",
+"t0": 701.587,
+"t1": 701.715
+},
+{
+"w": "say",
+"t0": 701.773,
+"t1": 701.912
+},
+{
+"w": "some",
+"t0": 701.97,
+"t1": 702.133
+},
+{
+"w": "decisions",
+"t0": 702.167,
+"t1": 702.574
+},
+{
+"w": "aren't",
+"t0": 702.62,
+"t1": 702.794
+},
+{
+"w": "made",
+"t0": 702.829,
+"t1": 703.027
+},
+{
+"w": "only",
+"t0": 703.073,
+"t1": 703.294
+},
+{
+"w": "with",
+"t0": 703.328,
+"t1": 703.468
+},
+{
+"w": "the",
+"t0": 703.503,
+"t1": 703.572
+},
+{
+"w": "head.",
+"t0": 703.642,
+"t1": 703.932
+},
+{
+"w": "They're",
+"t0": 704.048,
+"t1": 704.269
+},
+{
+"w": "made",
+"t0": 704.292,
+"t1": 704.431
+},
+{
+"w": "with",
+"t0": 704.455,
+"t1": 704.559
+},
+{
+"w": "the",
+"t0": 704.594,
+"t1": 704.664
+},
+{
+"w": "heart",
+"t0": 704.71,
+"t1": 704.919
+},
+{
+"w": "too.",
+"t0": 704.966,
+"t1": 705.442
+}
+]
+},
+{
+"i": 162,
+"t0": 689,
+"chap": "VIII",
+"text": "The heart they fixed with a laser at fifteen. It's still making your decisions.",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Sepia callback: the heart line from age 15, now slow and calm.",
+"start": 705.762,
+"end": 709.663,
+"words": [
+{
+"w": "The",
+"t0": 705.762,
+"t1": 705.936
+},
+{
+"w": "heart",
+"t0": 706.006,
+"t1": 706.18
+},
+{
+"w": "they",
+"t0": 706.215,
+"t1": 706.319
+},
+{
+"w": "fixed",
+"t0": 706.401,
+"t1": 706.668
+},
+{
+"w": "with",
+"t0": 706.702,
+"t1": 706.83
+},
+{
+"w": "a",
+"t0": 706.865,
+"t1": 706.9
+},
+{
+"w": "laser",
+"t0": 706.958,
+"t1": 707.26
+},
+{
+"w": "at",
+"t0": 707.306,
+"t1": 707.376
+},
+{
+"w": "fifteen.",
+"t0": 707.434,
+"t1": 707.98
+},
+{
+"w": "It's",
+"t0": 708.014,
+"t1": 708.212
+},
+{
+"w": "still",
+"t0": 708.235,
+"t1": 708.432
+},
+{
+"w": "making",
+"t0": 708.49,
+"t1": 708.734
+},
+{
+"w": "your",
+"t0": 708.781,
+"t1": 708.897
+},
+{
+"w": "decisions.",
+"t0": 708.943,
+"t1": 709.663
+}
+]
+},
+{
+"i": 163,
+"t0": 694,
+"chap": "VIII",
+"text": "You're still playing. And still short of a thousand goals.",
+"tags": [],
+"pause": 0.8,
+"note": "Counter stuck at 982, blinking. Tag: 'LAST COUNT SEEN: 982 (23 OCT 2026)'.",
+"start": 709.983,
+"end": 712.909,
+"words": [
+{
+"w": "You're",
+"t0": 709.983,
+"t1": 710.204
+},
+{
+"w": "still",
+"t0": 710.227,
+"t1": 710.447
+},
+{
+"w": "playing.",
+"t0": 710.505,
+"t1": 710.912
+},
+{
+"w": "And",
+"t0": 711.028,
+"t1": 711.179
+},
+{
+"w": "still",
+"t0": 711.225,
+"t1": 711.423
+},
+{
+"w": "short",
+"t0": 711.469,
+"t1": 711.666
+},
+{
+"w": "of",
+"t0": 711.701,
+"t1": 711.748
+},
+{
+"w": "a",
+"t0": 711.794,
+"t1": 711.817
+},
+{
+"w": "thousand",
+"t0": 711.875,
+"t1": 712.247
+},
+{
+"w": "goals.",
+"t0": 712.305,
+"t1": 712.909
+}
+]
+},
+{
+"i": 164,
+"t0": 698,
+"chap": "VIII",
+"text": "So. Let's count.",
+"tags": [],
+"pause": 0.0,
+"note": "Black. A tally board appears.",
+"start": 714.029,
+"end": 715.7,
+"words": [
+{
+"w": "So.",
+"t0": 714.029,
+"t1": 714.47
+},
+{
+"w": "Let's",
+"t0": 714.853,
+"t1": 715.086
+},
+{
+"w": "count.",
+"t0": 715.132,
+"t1": 715.701
+}
+]
+},
+{
+"i": 165,
+"t0": 700,
+"chap": "VIII",
+"text": "One house on a hill. Now a car park.",
+"tags": [],
+"pause": 0.0,
+"note": "Sepia: the house, then the car park.",
+"start": 716.02,
+"end": 718.389,
+"words": [
+{
+"w": "One",
+"t0": 716.02,
+"t1": 716.252
+},
+{
+"w": "house",
+"t0": 716.287,
+"t1": 716.496
+},
+{
+"w": "on",
+"t0": 716.531,
+"t1": 716.6
+},
+{
+"w": "a",
+"t0": 716.647,
+"t1": 716.67
+},
+{
+"w": "hill.",
+"t0": 716.717,
+"t1": 717.042
+},
+{
+"w": "Now",
+"t0": 717.251,
+"t1": 717.425
+},
+{
+"w": "a",
+"t0": 717.483,
+"t1": 717.506
+},
+{
+"w": "car",
+"t0": 717.553,
+"t1": 717.75
+},
+{
+"w": "park.",
+"t0": 717.808,
+"t1": 718.388
+}
+]
+},
+{
+"i": 166,
+"t0": 703,
+"chap": "VIII",
+"text": "One debt. And you were the payment.",
+"tags": [],
+"pause": 0.0,
+"note": "Sepia: the torn bill.",
+"start": 718.709,
+"end": 720.799,
+"words": [
+{
+"w": "One",
+"t0": 718.709,
+"t1": 718.988
+},
+{
+"w": "debt.",
+"t0": 719.034,
+"t1": 719.324
+},
+{
+"w": "And",
+"t0": 719.498,
+"t1": 719.626
+},
+{
+"w": "you",
+"t0": 719.707,
+"t1": 719.812
+},
+{
+"w": "were",
+"t0": 719.847,
+"t1": 719.963
+},
+{
+"w": "the",
+"t0": 719.998,
+"t1": 720.067
+},
+{
+"w": "payment.",
+"t0": 720.102,
+"t1": 720.799
+}
+]
+},
+{
+"i": 167,
+"t0": 706,
+"chap": "VIII",
+"text": "Two Lisbons. One final lost. One nine hundredth goal.",
+"tags": [],
+"pause": 0.0,
+"note": "Two Lisbon frames side by side.",
+"start": 721.119,
+"end": 724.648,
+"words": [
+{
+"w": "Two",
+"t0": 721.119,
+"t1": 721.386
+},
+{
+"w": "Lisbons.",
+"t0": 721.456,
+"t1": 722.048
+},
+{
+"w": "One",
+"t0": 722.164,
+"t1": 722.396
+},
+{
+"w": "final",
+"t0": 722.443,
+"t1": 722.779
+},
+{
+"w": "lost.",
+"t0": 722.826,
+"t1": 723.186
+},
+{
+"w": "One",
+"t0": 723.255,
+"t1": 723.476
+},
+{
+"w": "nine",
+"t0": 723.522,
+"t1": 723.696
+},
+{
+"w": "hundredth",
+"t0": 723.731,
+"t1": 724.068
+},
+{
+"w": "goal.",
+"t0": 724.126,
+"t1": 724.648
+}
+]
+},
+{
+"i": 168,
+"t0": 709,
+"chap": "VIII",
+"text": "Two Moscows. One where you heard about your dad. One that gave you the cup.",
+"tags": [
+"PAYOFF"
+],
+"pause": 0.0,
+"note": "Sepia: the hotel door; the trophy in the rain.",
+"start": 724.968,
+"end": 729.008,
+"words": [
+{
+"w": "Two",
+"t0": 724.968,
+"t1": 725.212
+},
+{
+"w": "Moscows.",
+"t0": 725.281,
+"t1": 725.908
+},
+{
+"w": "One",
+"t0": 726.025,
+"t1": 726.21
+},
+{
+"w": "where",
+"t0": 726.233,
+"t1": 726.361
+},
+{
+"w": "you",
+"t0": 726.396,
+"t1": 726.466
+},
+{
+"w": "heard",
+"t0": 726.535,
+"t1": 726.709
+},
+{
+"w": "about",
+"t0": 726.756,
+"t1": 726.965
+},
+{
+"w": "your",
+"t0": 727.0,
+"t1": 727.104
+},
+{
+"w": "dad.",
+"t0": 727.151,
+"t1": 727.464
+},
+{
+"w": "One",
+"t0": 727.638,
+"t1": 727.836
+},
+{
+"w": "that",
+"t0": 727.87,
+"t1": 727.987
+},
+{
+"w": "gave",
+"t0": 728.033,
+"t1": 728.23
+},
+{
+"w": "you",
+"t0": 728.265,
+"t1": 728.335
+},
+{
+"w": "the",
+"t0": 728.37,
+"t1": 728.439
+},
+{
+"w": "cup.",
+"t0": 728.486,
+"t1": 729.008
+}
+]
+},
+{
+"i": 169,
+"t0": 715,
+"chap": "VIII",
+"text": "One father, lost at twenty. One son, lost at thirty-seven.",
+"tags": [],
+"pause": 1.0,
+"note": "The two hands, then the single small shoe. Music low.",
+"start": 729.328,
+"end": 733.74,
+"words": [
+{
+"w": "One",
+"t0": 729.328,
+"t1": 729.572
+},
+{
+"w": "father,",
+"t0": 729.63,
+"t1": 730.141
+},
+{
+"w": "lost",
+"t0": 730.222,
+"t1": 730.489
+},
+{
+"w": "at",
+"t0": 730.535,
+"t1": 730.617
+},
+{
+"w": "twenty.",
+"t0": 730.652,
+"t1": 731.186
+},
+{
+"w": "One",
+"t0": 731.429,
+"t1": 731.685
+},
+{
+"w": "son,",
+"t0": 731.743,
+"t1": 732.114
+},
+{
+"w": "lost",
+"t0": 732.289,
+"t1": 732.544
+},
+{
+"w": "at",
+"t0": 732.59,
+"t1": 732.66
+},
+{
+"w": "thirty-seven.",
+"t0": 732.718,
+"t1": 733.74
+}
+]
+},
+{
+"i": 170,
+"t0": 720,
+"chap": "VIII",
+"text": "And one number seven, that a stadium full of rivals stood up for.",
+"tags": [],
+"pause": 0.0,
+"note": "Anfield, 7th minute, warm light.",
+"start": 735.06,
+"end": 739.008,
+"words": [
+{
+"w": "And",
+"t0": 735.06,
+"t1": 735.246
+},
+{
+"w": "one",
+"t0": 735.327,
+"t1": 735.478
+},
+{
+"w": "number",
+"t0": 735.513,
+"t1": 735.71
+},
+{
+"w": "seven,",
+"t0": 735.768,
+"t1": 736.221
+},
+{
+"w": "that",
+"t0": 736.279,
+"t1": 736.442
+},
+{
+"w": "a",
+"t0": 736.476,
+"t1": 736.5
+},
+{
+"w": "stadium",
+"t0": 736.546,
+"t1": 737.01
+},
+{
+"w": "full",
+"t0": 737.057,
+"t1": 737.278
+},
+{
+"w": "of",
+"t0": 737.347,
+"t1": 737.417
+},
+{
+"w": "rivals",
+"t0": 737.533,
+"t1": 737.962
+},
+{
+"w": "stood",
+"t0": 738.009,
+"t1": 738.264
+},
+{
+"w": "up",
+"t0": 738.311,
+"t1": 738.404
+},
+{
+"w": "for.",
+"t0": 738.485,
+"t1": 739.007
+}
+]
+},
+{
+"i": 171,
+"t0": 725,
+"chap": "VIII",
+"text": "Two lives. The skinny kid on the hill, with a ball that never touched the ground. And the man the whole world knows.",
+"tags": [],
+"pause": 0.0,
+"note": "Split screen: chibi boy juggling on the grey hill / realistic him in every kit colour, one after another.",
+"start": 739.328,
+"end": 745.179,
+"words": [
+{
+"w": "Two",
+"t0": 739.328,
+"t1": 739.56
+},
+{
+"w": "lives.",
+"t0": 739.641,
+"t1": 740.106
+},
+{
+"w": "The",
+"t0": 740.164,
+"t1": 740.292
+},
+{
+"w": "skinny",
+"t0": 740.35,
+"t1": 740.628
+},
+{
+"w": "kid",
+"t0": 740.675,
+"t1": 740.849
+},
+{
+"w": "on",
+"t0": 740.895,
+"t1": 740.965
+},
+{
+"w": "the",
+"t0": 741.0,
+"t1": 741.069
+},
+{
+"w": "hill,",
+"t0": 741.116,
+"t1": 741.395
+},
+{
+"w": "with",
+"t0": 741.429,
+"t1": 741.604
+},
+{
+"w": "a",
+"t0": 741.638,
+"t1": 741.673
+},
+{
+"w": "ball",
+"t0": 741.72,
+"t1": 741.929
+},
+{
+"w": "that",
+"t0": 741.975,
+"t1": 742.08
+},
+{
+"w": "never",
+"t0": 742.126,
+"t1": 742.335
+},
+{
+"w": "touched",
+"t0": 742.393,
+"t1": 742.672
+},
+{
+"w": "the",
+"t0": 742.695,
+"t1": 742.765
+},
+{
+"w": "ground.",
+"t0": 742.811,
+"t1": 743.194
+},
+{
+"w": "And",
+"t0": 743.345,
+"t1": 743.484
+},
+{
+"w": "the",
+"t0": 743.531,
+"t1": 743.6
+},
+{
+"w": "man",
+"t0": 743.647,
+"t1": 743.868
+},
+{
+"w": "the",
+"t0": 743.926,
+"t1": 743.995
+},
+{
+"w": "whole",
+"t0": 744.053,
+"t1": 744.309
+},
+{
+"w": "world",
+"t0": 744.344,
+"t1": 744.587
+},
+{
+"w": "knows.",
+"t0": 744.645,
+"t1": 745.179
+}
+]
+},
+{
+"i": 172,
+"t0": 733,
+"chap": "VIII",
+"text": "So, would you take it? All of it. The goals, the tears, the year at thirty-seven? Or would you stay on the hill?",
+"tags": [],
+"pause": 0.0,
+"note": "Two buttons on screen: 'TAKE IT ALL' / 'STAY ON THE HILL'. Last frame: the ball, still in the air, over the grey hill.",
+"start": 745.499,
+"end": 751.768,
+"words": [
+{
+"w": "So,",
+"t0": 745.499,
+"t1": 745.882
+},
+{
+"w": "would",
+"t0": 745.905,
+"t1": 746.091
+},
+{
+"w": "you",
+"t0": 746.126,
+"t1": 746.196
+},
+{
+"w": "take",
+"t0": 746.242,
+"t1": 746.486
+},
+{
+"w": "it?",
+"t0": 746.532,
+"t1": 746.799
+},
+{
+"w": "All",
+"t0": 747.182,
+"t1": 747.415
+},
+{
+"w": "of",
+"t0": 747.473,
+"t1": 747.531
+},
+{
+"w": "it.",
+"t0": 747.589,
+"t1": 747.833
+},
+{
+"w": "The",
+"t0": 747.949,
+"t1": 748.076
+},
+{
+"w": "goals,",
+"t0": 748.146,
+"t1": 748.46
+},
+{
+"w": "the",
+"t0": 748.483,
+"t1": 748.552
+},
+{
+"w": "tears,",
+"t0": 748.61,
+"t1": 748.97
+},
+{
+"w": "the",
+"t0": 749.017,
+"t1": 749.133
+},
+{
+"w": "year",
+"t0": 749.203,
+"t1": 749.388
+},
+{
+"w": "at",
+"t0": 749.446,
+"t1": 749.516
+},
+{
+"w": "thirty-seven?",
+"t0": 749.562,
+"t1": 750.294
+},
+{
+"w": "Or",
+"t0": 750.445,
+"t1": 750.573
+},
+{
+"w": "would",
+"t0": 750.607,
+"t1": 750.735
+},
+{
+"w": "you",
+"t0": 750.77,
+"t1": 750.84
+},
+{
+"w": "stay",
+"t0": 750.874,
+"t1": 751.072
+},
+{
+"w": "on",
+"t0": 751.118,
+"t1": 751.176
+},
+{
+"w": "the",
+"t0": 751.211,
+"t1": 751.281
+},
+{
+"w": "hill?",
+"t0": 751.327,
+"t1": 751.768
+}
+]
+}
+],
+"events": [
+{
+"kind": "chapter",
+"chap": "I",
+"t0": 15.347624999999999,
+"t1": 17.247625
+},
+{
+"kind": "facecam",
+"line": 16,
+"t0": 67.904625,
+"t1": 70.904625
+},
+{
+"kind": "chapter",
+"chap": "II",
+"t0": 98.27375000000002,
+"t1": 100.17375000000003
+},
+{
+"kind": "chapter",
+"chap": "III",
+"t0": 157.57512500000007,
+"t1": 159.47512500000008
+},
+{
+"kind": "chapter",
+"chap": "IV",
+"t0": 233.67764583333337,
+"t1": 235.57764583333338
+},
+{
+"kind": "facecam",
+"line": 66,
+"t0": 259.37089583333335,
+"t1": 262.37089583333335
+},
+{
+"kind": "chapter",
+"chap": "V",
+"t0": 327.94808333333333,
+"t1": 329.8480833333333
+},
+{
+"kind": "facecam",
+"line": 84,
+"t0": 339.82252083333333,
+"t1": 342.82252083333333
+},
+{
+"kind": "chapter",
+"chap": "VI",
+"t0": 394.8727291666667,
+"t1": 396.7727291666667
+},
+{
+"kind": "chapter",
+"chap": "VII",
+"t0": 472.49210416666665,
+"t1": 474.3921041666666
+},
+{
+"kind": "facecam",
+"line": 134,
+"t0": 562.3415625,
+"t1": 565.3415625
+},
+{
+"kind": "chapter",
+"chap": "VIII",
+"t0": 629.2296041666668,
+"t1": 631.1296041666668
+},
+{
+"kind": "facecam",
+"line": 150,
+"t0": 649.5975000000001,
+"t1": 652.5975000000001
+}
+],
+"total": 754.588
+}
