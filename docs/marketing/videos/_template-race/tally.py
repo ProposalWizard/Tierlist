@@ -106,7 +106,7 @@ def _bg():
     im.alpha_composite(o.filter(ImageFilter.GaussianBlur(50)))
     o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)
     for x, y, rr, rot in ((70, 90, 46, -80), (1010, 110, 54, -100), (60, 400, 30, -92), (1030, 410, 34, -85),
-                          (70, 1660, 40, -95), (1015, 1685, 48, -78)):
+                          (60, 1640, 34, -95), (1025, 1660, 40, -78)):
         _star(od, x, y, rr, (255, 255, 255, 215), rot)
     im.alpha_composite(o.filter(ImageFilter.GaussianBlur(10))); im.alpha_composite(o)
     o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o); rng = random.Random(9)
@@ -116,7 +116,7 @@ def _bg():
         _star(od, x, y, rng.choice((3, 4, 5, 6, 8)), (235, 242, 255, rng.randint(50, 150)), rng.uniform(0, 72))
     im.alpha_composite(o)
     sys.path.insert(0, REPO + "/docs/marketing/statics"); from kit2 import brand_big
-    brand_big(im, cx=W // 2, y=1610, icon=88, size=50)
+    brand_big(im, cx=W // 2, y=1712, icon=76, size=44)
     return im
 _GRAIN = None
 def grade(im, T):
@@ -147,15 +147,17 @@ def ctext(im, y, s, f, fill, shadow=True, x=W / 2, anchor="mm"):
 
 def header():
     im = Image.new("RGBA", (W, H)); lg = _logo(); im.alpha_composite(lg, ((W - lg.width) // 2, 24))
-    ctext(im, 186, CFG["title1"], fit(CFG["title1"], PX, 80, 1030), WHITE)
-    ctext(im, 270, CFG["title2"], fit(CFG["title2"], PX, 80, 1030), BLUE)
-    ctext(im, 340, CFG["sub"], fit(CFG["sub"], PB, 28, 1000), LAV, shadow=False)
-    ctext(im, 1760, CFG["small"], fit(CFG["small"], PB, 26, 980), LAV, shadow=False)
+    # v30's layout (Harry 9 Dec: "does it look exactly like the serie a trophies one?"): a short question at the top, the big
+    # season right under it, then the rows straight away; v35's Champions League skin
+    ctext(im, 156, CFG["title1"], fit(CFG["title1"], PX, 64, 1010), WHITE)
+    ctext(im, 222, CFG["title2"], fit(CFG["title2"], PX, 64, 1010), BLUE)
+    ctext(im, 370, CFG["sub"], fit(CFG["sub"], PB, 26, 1000), LAV, shadow=False)
+    ctext(im, 1830, CFG["small"], fit(CFG["small"], PB, 24, 980), LAV, shadow=False)
     return im
 
 # ---------------------------------------------------------------- rows
-DS = CFG.get("disc", 136); ROW_Y0 = CFG.get("row_y0", 640); STEP = CFG.get("step", 182)
-BX = 210; BAR_MAX = 660; BH = 84
+DS = CFG.get("disc", 188); ROW_Y0 = CFG.get("row_y0", 452); STEP = CFG.get("step", 228)   # faces 1.4x the first cut (Harry: "players a bit bigger")
+BX = 30 + DS + 22; BH = 110; BAR_MAX = 1030 - 175 - BX   # room for "140" after the longest bar, inside x 1030
 FACES = WK + "/faces/"
 def _cols(club):
     c = CLUBS.get(club, {"c1": [60, 90, 200], "c2": [20, 30, 90]}); return tuple(c["c1"]), tuple(c["c2"])
@@ -254,7 +256,7 @@ def board(im, T):
     vmax = max(1, max(val[c] for c in on_prev) if on_prev else 1) * (1 - re) + vmax_now * re
     vmax = max(vmax, max(val[c] for c in on_now if c in on_prev) if any(c in on_prev for c in on_now) else 1)
     leader = (on_now if re >= 0.5 else on_prev)[0]
-    d = ImageDraw.Draw(im); FN = PX(56); FNAME = PX(38); FCLUB = PB(24)
+    d = ImageDraw.Draw(im); FN = PX(72); FNAME = PX(50); FCLUB = PB(30)
     for c in sorted(keys, key=lambda c: -(rank_of(prev, c) + (rank_of(now, c) - rank_of(prev, c)) * re)):
         rp, rn = rank_of(prev, c), rank_of(now, c)
         pos = rp + (rn - rp) * re; dx = 0.0; alpha = 1.0
@@ -269,12 +271,12 @@ def board(im, T):
         n = int(round(val[c])); xb = BX + max(int(L), BH); yb = oy + DS // 2 - 10
         pulse = 0.0
         if c in land and now["cnt"].get(c, 0) > prev["cnt"].get(c, 0): pulse = max(0.0, 1 - abs(u - land[c] - 0.05) / 0.18)
-        fn = PX(int(56 * (1 + 0.28 * pulse)))
+        fn = PX(int(72 * (1 + 0.25 * pulse)))
         ld.text((xb + 16, yb), str(n), font=fn, fill=WHITE if pulse < 0.3 else BLUE, anchor="lm", stroke_width=3, stroke_fill=DARK)
         name = P[c]["label"]; nw = ld.textlength(name, font=FNAME)
         if nw + 50 < max(L, BH): ld.text((BX + 28, yb), name, font=FNAME, fill=WHITE, anchor="lm", stroke_width=3, stroke_fill=DARK)
-        else: ld.text((xb + 30 + ld.textlength(str(n), font=FN), yb + 2), name, font=PX(32), fill=WHITE, anchor="lm", stroke_width=3, stroke_fill=DARK)
-        ld.text((BX + 26, yb + BH // 2 + 22), club, font=FCLUB, fill=LAV, anchor="lm")
+        else: ld.text((xb + 30 + ld.textlength(str(n), font=FN), yb + 2), name, font=PX(40), fill=WHITE, anchor="lm", stroke_width=3, stroke_fill=DARK)
+        ld.text((BX + 30, yb + BH // 2 + 26), club, font=FCLUB, fill=LAV, anchor="lm")
         # "+N this season" after the chip has landed (or with an entrant)
         g = season_goals(c, k) if sg is not None else 0
         if g and (c not in on_prev or u >= land[c]):
@@ -282,9 +284,9 @@ def board(im, T):
             if sg is not None and u > L_SEG(sg) - 0.25: fa *= max(0.0, (L_SEG(sg) - u) / 0.25)
             tx = xb + 26 + ld.textlength(str(n), font=FN)
             if nw + 50 < max(L, BH) and fa > 0.03 and T < T_SEASONS_END - 0.05:   # gone before the end board holds
-                ld.text((tx, yb - 34), f"+{g}", font=PX(30), fill=BLUE + (int(255 * fa),), anchor="lm", stroke_width=2, stroke_fill=DARK + (int(255 * fa),))
+                ld.text((tx, yb - 44), f"+{g}", font=PX(36), fill=BLUE + (int(255 * fa),), anchor="lm", stroke_width=2, stroke_fill=DARK + (int(255 * fa),))
         if c == leader:
-            _star(ld, 30 + DS - 14, oy + 14, 22, WHITE, -90)
+            _star(ld, 30 + DS - 18, oy + 16, 28, WHITE, -90)
         if alpha < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * alpha)))
         im.alpha_composite(lay, (int(dx), int(y - oy)))
         # the chip + its balls, flying in from the right edge into the number
@@ -319,31 +321,31 @@ def frame(T):
     fin = T >= T_FINAL
     # the season counter, in v35's "N CLUBS LEFT" style
     if not fin:
-        s = SEASONS[k]; f1 = PX(96); tail = " SO FAR" if s == DATA.get("so_far") else " SEASON"; f2 = PX(42)
+        s = SEASONS[k]; f1 = PX(100); tail = " SO FAR" if s == DATA.get("so_far") else " SEASON"; f2 = PX(42)
         w1 = d.textlength(label(s), font=f1); w2 = d.textlength(tail, font=f2); x0 = (W - w1 - w2) / 2
         pop = 1.0
-        d.text((x0, 470), label(s), font=f1, fill=BLUE, anchor="ls"); d.text((x0 + w1, 470), tail, font=f2, fill=WHITE, anchor="ls")
+        d.text((x0, 336), label(s), font=f1, fill=BLUE, anchor="ls"); d.text((x0 + w1, 336), tail, font=f2, fill=WHITE, anchor="ls")
     # IN / OUT, in v35's pink OUT line; the big moments get a caption under it
     sg, uu = seg_at(T)
     if sg is not None and not fin:
         ins = [c for c in on_now if c not in on_prev]; outs = [c for c in on_prev if c not in on_now]
         if ins and uu >= RE0:
             t = "IN: " + ", ".join(P[c]["label"] for c in ins) + "    OUT: " + ", ".join(P[c]["label"] for c in outs)
-            d.text((W / 2, 528), t, font=fit(t, PB, 30, 1000), fill=PINK, anchor="mm")
+            d.text((W / 2, 1600), t, font=fit(t, PB, 34, 1000), fill=PINK, anchor="mm")
         for j, (kind, c) in enumerate(mom):
             if uu < RE1 - 0.1: continue
             a = ease((uu - RE1 + 0.1) / 0.25)
             txt = f"{P[c]['label']} TAKES FIRST PLACE" if kind == "lead" else f"{P[c]['label']} ENTERS THE TOP {TOPN}"
             if kind == "lead" and any(kk == "in" for kk, _ in mom): continue
-            ctext(im, 586, txt, fit(txt, PX, 44, 1000), WHITE + (int(255 * a),))
+            ctext(im, 1652, txt, fit(txt, PX, 44, 1000), WHITE + (int(255 * a),))
             break
     if fin:
         wt = T - T_FINAL; u = ease(wt / 0.4)
-        txt = CFG["final_head"]; ctext(im, 450 - 14 * (1 - u), txt, fit(txt, PX, 56, 1000), BLUE + (int(255 * u),))
+        txt = CFG["final_head"]; ctext(im, 300 - 14 * (1 - u), txt, fit(txt, PX, 60, 1000), BLUE + (int(255 * u),))
         if wt >= 0.5:   # the question for the comments sits between the counter and the board, never over a row
             v = ease((wt - 0.5) / 0.35)
             for i, line in enumerate(CFG["final_ask"]):
-                ctext(im, 530 + i * 52 + 10 * (1 - v), line, fit(line, PX, 50 if i == 0 else 30, 1000), (WHITE if i == 0 else LAV) + (int(255 * v),))
+                ctext(im, 1608 + i * 54 + 10 * (1 - v), line, fit(line, PX, 50 if i == 0 else 32, 1000), (WHITE if i == 0 else LAV) + (int(255 * v),))
     # a flash when the leader changes
     if sg is not None and any(kk == "lead" for kk, _ in mom) and 0 <= uu - RE1 + 0.15 < 0.35:
         a = (uu - RE1 + 0.15) / 0.35; im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(70 * (1 - a)))))
