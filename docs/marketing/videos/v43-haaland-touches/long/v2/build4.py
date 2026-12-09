@@ -91,6 +91,7 @@ def icon(n):
         bb = L.getbbox(); L = L.crop(bb); s = 54 / max(L.width, L.height); _IC[n] = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.LANCZOS)
     return _IC[n]
 SC.ICON = icon
+SC.BEAT_SHIFT = TJ.get("beat_shift", 0.0)
 def answer_tease(im, cx, cy, T):
     """Harry: "the last ? throughout the video [should] be hyped up visually - multiple question marks and a star"."""
     p = 0.5 + 0.5 * math.sin(T * 2 * math.pi / 1.4); L = Image.new("RGBA", (260, 110), (0, 0, 0, 0)); g = ImageDraw.Draw(L)
@@ -549,6 +550,9 @@ def events():
         m0 = next(x for x in SCN if x["key"] == "L09")["t0"]
         for i in range(1, 25): H_.append([m0 + SC.MAP_T0 + (SC.MAP_T1 - SC.MAP_T0) * i / 24, "count"])
         H_.append([m0 + SC.MAP_T1 + 0.02, "stamp"]); add("L09", "enough", "stamp")
+        s9 = next(x for x in SCN if x["key"] == "L09"); c9 = Ctx(s9, s9["t0"]); tC, drops, shut = SC.box_plan(c9)   # v4.4b: the box shot
+        for a, l in drops: H_.append([m0 + l, "click"])
+        H_.append([m0 + shut + 0.15, "lock"]); H_.append([m0 + c9.dur - 0.5, "whoosh"])
         for w in ("ten", "scores", "nobody"): add("L29", w, "stamp")
     for i in range(4): H_.append([CH_T[i] + 0.02, "click"])
     for k, w in (("L02", "this"), ("L05", "Bernab"), ("L13", "Doku"), ("L13", "Cherki"), ("L22", "derby"), ("L26", "goal"), ("L33", "Barcelona")): add(k, w, "camera")

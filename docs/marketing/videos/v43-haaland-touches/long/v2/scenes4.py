@@ -272,3 +272,64 @@ def s_catch4(c):
     return S2.s_catch(c2)
 
 SCENES.update({"L09": (s_map09, "wipe"), "L29": (s_catch4, "wipe")})
+
+# v4.4b (Harry: "that intro is perfect but I still want the shot with the items going into the box after that"):
+# L09 = the touch map up to "...why twenty-four touches", then the box shot on "is more than enough for Erling Haaland":
+# the four chapter icons drop INTO the open chest one by one on the beat, the lid shuts on "Haaland", the chest flies to its corner.
+import json as _j2
+_BT = _j2.load(open("/home/user/Tierlist/.recordings/v43/long/beats.json")); _PER = 60 / _BT["bpm"]
+def _beat_after(t, shift):
+    ph = _BT["phase"] + shift; n = math.ceil((t - ph) / _PER - 1e-6); return ph + n * _PER
+BEAT_SHIFT = 0.0                                                 # build4 sets this from timings.json
+BOX_C = (1130, 690, 1.15)
+def box_plan(c):
+    """Scene-relative times: the cut to the box, the 4 drops (start, land), the lid shut, the fly."""
+    tC = c.w("is") - 0.15; t0 = c.s["t0"]
+    b = _beat_after(t0 + tC + 0.35, BEAT_SHIFT) - t0
+    drops = [(b + i * _PER / 2, b + i * _PER / 2 + 0.34) for i in range(4)]     # half-beat steps: all four land before the lid shuts
+    shut = c.w("Haaland") - 0.05; return tC, drops, shut
+def s_box09(c, tC, drops, shut):
+    im = A.backdrop("stadium_warm"); im = Image.blend(im, Image.new("RGBA", im.size, (8, 10, 16, 255)), 0.5)
+    fig(im, "haaland", "idle", c.T, 1690, 1010, 80, name="haaland"); d = ImageDraw.Draw(im)
+    bx_, by_, bs = BOX_C; fly = sstep(c.dur - 0.5, c.dur - 0.05, c.u); cx, cy, cs = CORNER
+    lid = 1.0 - sstep(shut, shut + 0.18, c.u)
+    for i in range(4):
+        x = 760 + i * 250; y = 330; bw, bh = 200, 170; a, l = drops[i]
+        L = Image.new("RGBA", (bw + 16, bh + 16), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+        dl.rounded_rectangle([8, 12, bw + 8, bh + 12], radius=22, fill=(0, 0, 0, 120))
+        dl.rounded_rectangle([0, 0, bw, bh], radius=22, fill=(250, 250, 246), outline=INK, width=6)
+        ic = ICON(i).copy(); ic = ic.resize((ic.width * 2, ic.height * 2), Image.LANCZOS)
+        if c.u < a: L.alpha_composite(ic, (int(bw / 2 - ic.width / 2), int(bh / 2 - ic.height / 2 - 12)))
+        f = PX(30); t = ("1", "2", "3", "THE ANSWER")[i]; dl.text((bw / 2 - tw(t, f) / 2, bh - 46), t, font=f, fill=INK)
+        kc = 1 - sstep(a + 0.05, a + 0.3, c.u)                   # the emptied card shrinks and fades away (coordinator: "looks unfinished")
+        if kc <= 0.01: continue
+        if kc < 1:
+            L = L.resize((max(1, int(L.width * (0.6 + 0.4 * kc))), max(1, int(L.height * (0.6 + 0.4 * kc)))), Image.BILINEAR)
+            L.putalpha(L.getchannel("A").point(lambda v: int(v * kc)))
+        im.alpha_composite(L, (int(x - L.width / 2), int(y - L.height / 2))); reg(f"label:card{i}", (x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2))
+    n = 24; f = PX(230); t = str(n)
+    d.text((560 - tw(t, f) / 2, 380), t, font=f, fill=YEL, stroke_width=9, stroke_fill=INK); reg("label:p24", (560 - tw("24", f) / 2, 420, 560 + tw("24", f) / 2, 620))
+    tifo(im, "TOUCHES", 560, 680, size=48, bg=WHITE, k=1.0, name="ptouch")
+    if c.u > c.w("enough") - 0.1: stamp(im, "IS MORE THAN ENOUGH", c.u - c.w("enough"), 600, 790, size=48, bg=GREEN, fg=INK, rot=-2, name="enough")
+    BX, BY_, BS = lerp(bx_, cx, fly), lerp(by_, cy, fly), lerp(bs, cs, fly)
+    lockbox(im, BX, BY_, s=BS, lid=lid, shake=0.0 if c.u < shut or c.u > shut + 0.25 else (c.u - shut))
+    if lid > 0.05:                                               # the open mouth, so the icons visibly go IN
+        w_ = 150 * BS; ImageDraw.Draw(im).rounded_rectangle([BX - w_ + 16 * BS, BY_ - 34 * BS * lid, BX + w_ - 16 * BS, BY_ + 12 * BS], radius=int(10 * BS), fill=(28, 16, 8))
+    for i in range(4):                                           # the icon in flight: card -> straight down into the chest, clipped at the rim
+        a, l = drops[i]
+        if a <= c.u < l:
+            k = (c.u - a) / (l - a); x0, y0 = 760 + i * 250, 318; x1, y1 = bx_, by_ + 30 * bs
+            px = lerp(x0, x1, eout(k)); py = lerp(y0, y1, k * k)
+            ic = ICON(i).copy(); sc = 2.0 * (1 - 0.35 * k); ic = ic.resize((max(1, int(ic.width * sc)), max(1, int(ic.height * sc))), Image.LANCZOS)
+            ox, oy = int(px - ic.width / 2), int(py - ic.height / 2); rim = int(by_ - 34 * bs * lid)
+            if oy + ic.height > rim: ic = ic.crop((0, 0, ic.width, max(0, rim - oy)))
+            if ic.height > 0: im.alpha_composite(ic, (ox, oy))
+    return im
+def s_l09b(c):
+    tC, drops, shut = box_plan(c)
+    if c.u < tC: return s_map09(c)
+    B_ = s_box09(c, tC, drops, shut)
+    if c.u < tC + 0.35:
+        keep = dict(BOX); c0 = _copy.copy(c); c0.u = tC - 0.01; A_ = s_map09(c0); BOX.clear(); BOX.update(keep); return _wipe(A_, B_, (c.u - tC) / 0.35)
+    return B_
+SCENES.update({"L09": (s_l09b, "wipe")})
