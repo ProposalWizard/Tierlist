@@ -11,9 +11,17 @@ NEW = [(0, f(t0["L10"])), (f(t0["L29"]), f(t0["L30"]))]
 def parts(a, b, k=2): s = (b - a) // k; return [(a + i * s, b if i == k - 1 else a + (i + 1) * s) for i in range(k)]
 def main():
     only_intro = "--only-intro" in sys.argv
-    jobs = [(a, b, f"{SCR}/n{a:05d}.mp4") for (A, Bb) in (NEW[:1] if only_intro else NEW) for a, b in parts(A, Bb)]
+    sel = [n for n in NEW if not [a for a in sys.argv if a.startswith("--span=")] or f"--span={n[0]}" in sys.argv]   # --span=<first frame>: re-render one span only
+    jobs = [(a, b, f"{SCR}/n{a:05d}.mp4") for (A, Bb) in (NEW[:1] if only_intro else sel) for a, b in parts(A, Bb)]
     with Pool(4) as p: p.map(B.render_chunk, jobs)
     if only_intro: return jobs
+    if len(sel) < len(NEW):                                             # lay the re-rendered span over the current picture.mp4
+        (A, Bb), = sel; seg = f"{SCR}/span.mp4"; open(SCR + "/l.txt", "w").write("".join(f"file '{j[2]}'\n" for j in jobs))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", SCR + "/l.txt", "-c", "copy", seg], check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", R2 + "/picture.mp4", "-itsoffset", f"{A / FPS:.4f}", "-i", seg, "-filter_complex",
+                        f"[0:v][1:v]overlay=eof_action=pass:enable='between(n,{A},{Bb - 1})'", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+                        "-pix_fmt", "yuv420p", R2 + "/picture_p.mp4"], check=True)
+        os.replace(R2 + "/picture_p.mp4", R2 + "/picture.mp4"); [os.remove(j[2]) for j in jobs]; os.remove(seg); print("span", A, Bb, "re-rendered"); return
     segs = []; cur = 0
     for (A, Bb) in NEW + [(NF, NF)]:
         if A > cur:                                                     # a copied span from v4.3

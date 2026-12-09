@@ -263,7 +263,8 @@ def s_catch4(c):
     tM = c.w("Madrid") - 0.15; tR = c.w("Cristiano") - 0.2
     if c.u < tM: return S2.s_catch(c)
     if c.u < tM + 0.35:
-        keep = dict(BOX); A_ = S2.s_catch(c); BOX.clear(); BOX.update(keep); return _wipe(A_, _catch_split(c), (c.u - tM) / 0.35)
+        c0 = _copy.copy(c); c0.u = min(c.u, tM - 0.01)                # outgoing frame: before v2's own "10 TOUCHES" appears
+        keep = dict(BOX); A_ = S2.s_catch(c0); BOX.clear(); BOX.update(keep); return _wipe(A_, _catch_split(c), (c.u - tM) / 0.35)
     if c.u < tR: return _catch_split(c)
     c2 = _copy.copy(c); c2.u = max(c.u, tR + 0.31); c2.T = c.T + (c2.u - c.u)          # skip v2's censor beat (the split said it)
     if c.u < tR + 0.35:
