@@ -188,11 +188,11 @@ def asteroid(name, big=False):
         d = Vector((r2.uniform(-1, 1), r2.uniform(-1, 1), r2.uniform(-1, 1))).normalized()
         c = ico(f"{name}_hot{k}", tuple(d * 0.86), 0.22, hot, parent=spin, sub=1); flat(c)
     tr = empty(name + "_trail", parent=root, mode='QUATERNION')
-    for k, (m, rad, L) in enumerate([(fireA, 1.05, 6.0), (fireB, 1.35, 10.0)]):
+    for k, (m, rad, L) in enumerate([(fireA, 1.0, 4.0), (fireB, 1.25, 6.5)]):
         bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=rad, radius2=0.04, depth=L, location=(0, 0, L / 2 - 0.3))
         c = bpy.context.object; c.name = f"{name}_fire{k}"; c.data.materials.append(m); c.parent = tr; c.visible_shadow = False
     for k in range(5):
-        c = ico(f"{name}_blob{k}", (r2.uniform(-0.5, 0.5), r2.uniform(-0.5, 0.5), 1.5 + k * 1.6), 0.6 - k * 0.08, fireA, parent=tr, sub=1)
+        c = ico(f"{name}_blob{k}", (r2.uniform(-0.5, 0.5), r2.uniform(-0.5, 0.5), 1.2 + k * 1.1), 0.55 - k * 0.08, fireA, parent=tr, sub=1)
         c.visible_shadow = False
     return dict(root=root, spin=spin, trail=tr)
 

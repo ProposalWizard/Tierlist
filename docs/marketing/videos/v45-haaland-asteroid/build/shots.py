@@ -64,7 +64,7 @@ def ast_state(k, T):
     if T < a["T"]:
         u = clamp((T - a["T0"]) / (a["T"] - a["T0"]))
         dist = a["D"] * (1 - u) ** (0.5 if k == "big" else 0.6)
-        r = r0 + dist * (0.25 if k == "big" else 0.05)
+        r = r0 + dist * (0.25 if k == "big" else 0.035)
         return (C + a["d"] * (dist + 0.0), a["d"], r, True)
     s = T - a["T"]
     if k == "big":
@@ -157,9 +157,8 @@ def S_hook(t, d, T):
 
 def S_astclose(t, d, T):
     P = Vector((150, -10, 95)) + Vector((-24, 4, -15)) * t
-    cam = P + Vector((-5, -16, -2.5)) + Vector((14, 0, 6)) * 0.0
-    return dict(cam=(at(cam), at(P + Vector((-3, 0, -1)))
-                     , 30), ast={"a0": (P, nv(0.75, -0.1, 0.62), 4.0)})
+    cam = P + Vector((-9, -30, -5))
+    return dict(cam=(at(cam), at(P + Vector((-2, 0, -1.5))), 30), ast={"a0": (P, nv(0.75, -0.1, 0.62), 4.0)})
 
 def S_wide(t, d, T):
     return dict(cam=(V3((26, -26, 8.5), (22, -28, 8.0), ease(t / d)), V3((-40, 40, 10), (-46, 34, 10), ease(t / d)), 24))
@@ -170,7 +169,7 @@ def S_graze(t, d, T):
 def S_lookup(t, d, T):
     p, _, _, _ = ast_state("a0", T)
     u = ease(t / d)
-    look = Vector(V3((14.5, 9.0, 3.6), tuple(p), u * 0.85))
+    look = Vector(V3((14.5, 9.0, 3.6), tuple(p), u * 0.55))
     return dict(cam=((9.6, 4.6, 0.45), at(look), 22), trail={"a0": nv(0.3, 0.8, 0.5)})
 
 def S_back(t, d, T):
@@ -190,8 +189,8 @@ def S_incoming(t, d, T):
 
 def S_volley(t, d, T):
     f, r = F("a0"), R("a0")
-    c = HP + r * 6.8 + f * 1.2
-    return dict(cam=(at(c, 1.5), at(HP + f * 1.6, 2.2), 24))
+    c = HP - r * 6.8 + f * 1.0
+    return dict(cam=(at(c, 1.4), at(HP + f * 1.4, 2.4), 24))
 
 def S_under(t, d, T):
     f, r = F("a0"), R("a0")
@@ -215,8 +214,8 @@ def S_trex(t, d, T):
 
 def S_clap(t, d, T):
     fw = rex_fwd(); rt = right_of(fw)
-    c = rex_pos() + fw * 3.6 + rt * 0.6
-    return dict(cam=(at(c, 2.9), at(rex_pos() + fw * 1.1, 2.75), 30))
+    c = rex_pos() + fw * 5.6 + rt * 1.8
+    return dict(cam=(at(c, 2.3), at(rex_pos() + fw * 1.1, 2.7), 32))
 
 def S_second(t, d, T):
     p, _, _, _ = ast_state("a1", T)
@@ -281,8 +280,8 @@ def S_looks(t, d, T):
 
 def S_finish(t, d, T):
     f, r = F("big"), R("big")
-    c = HP - f * 5.0 + r * 3.2
-    return dict(cam=(at(c, 1.5), at(HP + f * 5.0, 5.0), 20))
+    c = HP - f * 9.0 + r * 5.0
+    return dict(cam=(at(c, 2.0), at(HP + f * 4.0, 4.2), 22), tscale={"big": 0.3})
 
 def S_sun(t, d, T):
     sh = hz(SUN_DIR)
@@ -383,6 +382,8 @@ def main():
             for i in range(3): put(o["root"], "location", i, f, p[i]); put(o["root"], "scale", i, f, rad)
             q = Vector((0, 0, 1)).rotation_difference(Vector(tdir).normalized())
             for i in range(4): put(o["trail"], "rotation_quaternion", i, f, q[i])
+            ts = Rr.get("tscale", {}).get(k, 0.55 if k == "big" else 1.0)
+            for i in range(3): put(o["trail"], "scale", i, f, ts)
             spin[k] += 0.06
             put(o["spin"], "rotation_euler", 0, f, spin[k]); put(o["spin"], "rotation_euler", 1, f, spin[k] * 0.7)
         cpos, clook, lens = c
