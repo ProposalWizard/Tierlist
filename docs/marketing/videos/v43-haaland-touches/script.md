@@ -2,7 +2,7 @@
 
 16:9 YouTube long version (knowitball-explainer §8). Harry reads it in his own voice. Structure: `variants/F.md`, beat by beat.
 v2 = Harry's three approved changes applied, and every `[CUT IF UNVERIFIED]` line that could not be verified cut (list at the bottom).
-The guide voice (AI, Axell) runs **4:31** of voice; with the end screen the video is **4:36** (times below are from the guide voice).
+The guide voice (AI, Axell) runs **3:42** of voice; with the end screen the video is **3:47** (times below are from the guide voice). The brief aimed at about 4:30: at 586 words and 2.6 words a second this script is about 3:45. To reach 4:30, it needs about 110 more words (one more example), not a slower voice.
 
 **This file drives the build.** `long/lines.py` reads the table below: one row = one line, `Lnn` is its key, `CAM` = Harry to camera.
 Change a line here, then re-run the voice and the build (see `long/RECORDING.md`).
@@ -26,55 +26,55 @@ Chapter bar: `? · ? · ? · ANSWER`.
 |---|---|---|---|---|
 | L01 | 0:00 | open | "Ten touches. Zero shots." | Split frame from frame 1. Left, cold blue: Haaland alone, the pass never comes, counters **10** touches and **0** shots. Right, warm: a big **24**, the same as the thumbnail. |
 | L02 | 0:02 | open | "That's Erling Haaland at the Bernabéu in March. Real Madrid three, City nil." | The left half fills the screen. REAL STILL slot. Label: "Real Madrid 3-0 Man City · UCL last 16, 1st leg · 11 Mar 2026". |
-| L03 | 0:07 | open | "And this is him at the Camp Nou on Tuesday night. Twenty-four touches. All game." | Hard cut to warm. 3D: Haaland stands still and the ball goes round everyone else. His touch counter ticks slowly up to **24**. Label: "Barcelona 2-1 Man City · UCL · 8 Dec 2026". |
+| L03 | 0:08 | open | "And this is him at the Camp Nou on Tuesday night. Twenty-four touches. All game." | Hard cut to warm. 3D: Haaland stands still and the ball goes round everyone else. His touch counter ticks slowly up to **24**. Label: "Barcelona 2-1 Man City · UCL · 8 Dec 2026". |
 | L04 | 0:13 | open | "And that's not a one-off. He averages about twenty-four touches every ninety minutes. One of the lowest in the league." | **24.2** touches per 90 · "3rd-lowest in the PL" · credit "Opta · PL 2025-26, to 15 Oct 2025 · min. 300 mins". Bars: Haaland's short bar against a long average-striker bar is NOT shown (no source for the average): one number only. |
-| L05 | 0:20 | open | "Hardly anything. But this time, he scored." | Real still slot of the 73' header. Label "73'". |
-| L06 | 0:23 | open | "And two of his passes set up shots. Doku, fifty-second minute. Cherki, eighty-eighth." | Two labels pop in, one per name: "Doku 52'", "Cherki 88'". |
-| L07 | 0:29 | open | "Same striker. Two quiet nights. One was nothing. One was a goal." | Split screen again: blue "10 touches · 0 shots" left, warm "24 touches · 1 goal" right. |
-| L08 | 0:34 | open +0.4 s | "If you think he's a passenger, that first night is yours. We'll get to it." | The Madrid half shrinks to a small locked tile in the corner: "YOUR NIGHT" with a padlock. It stays until L23. |
-| L09 | 0:39 | CAM | "So why does he score from so little?" | Harry to camera. One sentence, then cut. |
-| L10 | 0:42 | magnet | "It starts before he even touches the ball." | Chapter bar slides in. First "?" flips to **THE MAGNET**. |
-| L11 | 0:45 | magnet +2.0 s | "Watch the two defenders. Not Haaland. Them." | Top-down pitch, warm. Haaland jogs across. Two defenders get white rings. Then 2 s, no voice, a magnet hum: they bend toward him like iron filings. |
-| L12 | 0:51 | magnet | "Nobody's passed to him. And two men are already out of position." | A gap opens behind them and glows. |
-| L13 | 0:55 | magnet +1.4 s | "Now guess who runs into that gap." | The gap pulses. A team-mate's marker is hidden under a "?". Hold. |
-| L14 | 0:59 | magnet | "Doku. Fifty-second minute. A shot from the middle of the box. From Haaland's pass." | The marker lights up as Doku. REAL STILL slot of the 52' chance. Labels: "52'", "Assist: Haaland". |
-| L15 | 1:05 | magnet | "And again in the eighty-eighth. Cherki this time, from outside the box." | REAL STILL slot. Labels: "88'", "Assist: Haaland". The glow sits at the edge of the box this time. |
-| L16 | 1:10 | magnet | "And yes, 'he pulls defenders' sounds like an excuse. But look where the gap opens." | Tifo caption **THE TEST**; the top-down replays and the glow lands where the two markers were. |
-| L17 | 1:16 | hide | "Being followed is one thing. Next, he disappears. On purpose." | Second "?" flips to **HIDE, THEN POUNCE**. |
-| L18 | 1:20 | hide | "Watch the defender's eyes." | The defender's eye line drawn as a yellow beam. |
-| L19 | 1:22 | hide +1.0 s | "Haaland's about to step out of that beam. Where does he turn up? Left shoulder or right? Pick one." | Haaland drifts to the edge of the beam. Two faint arrows, **L** and **R**. Freeze. |
-| L20 | 1:30 | hide +0.8 s | "Neither. He stops." | Both arrows fade out. Haaland stands still. STOP stamp. |
-| L21 | 1:32 | hide | "The defender keeps running. And the space opens right where Haaland was standing." | 3D: the defender's run carries him on; the empty grass where Haaland stands lights up. |
-| L22 | 1:37 | hide | "He did it in the Manchester derby in twenty twenty-two. Martínez backed off towards his own goal. Haaland stood still. Ten yards out, the pull-back found him." | REAL STILL slot beside a top-down of the move. Label: "Man City 6-3 Man United · 2 Oct 2022 · 65'". |
-| L23 | 1:47 | hide +0.6 s | "All of this only works if one thing happens. And on one night, it didn't." | The "YOUR NIGHT" tile shakes, then the padlock opens. |
-| L24 | 1:52 | madrid | "Here's your night. The Bernabéu. Ten touches. Zero shots." | Cold blue fills the screen. Counters: "10 touches", "0 shots". REAL STILL slot from Madrid. |
-| L25 | 1:57 | madrid | "The magnet was there. He hid. The gap opened. And the pass never came." | 3D, blue: the rings, the beam, the glowing gap, all drawn again. The ball never arrives. Haaland alone. |
-| L26 | 2:03 | CAM | "You were right. On that night, there was nothing to finish." | Harry to camera. |
-| L27 | 2:07 | time | "So what happens in the second after the ball does arrive?" | Third "?" flips to **EVERY TOUCH COSTS TIME**. Back to warm. |
-| L28 | 2:11 | time | "Every extra touch is time. Time for a defender to close." | A stopwatch appears on the pitch. |
-| L29 | 2:16 | time | "One touch, and the ball's gone before he gets there. Two touches, and he's there." | Split 3D: left, one touch, the ball in the net before the defender arrives. Right, two touches, the defender blocks on the second. Stopwatch on each side. |
-| L30 | 2:22 | time | "Tuesday's goal. Seventy-third minute. A free kick, a cross that takes a deflection, and a header from point-blank range." | The 73' goal on the stopwatch: free kick, Semenyo's cross deflects off Koundé, Haaland heads in at the far post. REAL STILL slot beside it. Label "73'". |
-| L31 | 2:30 | time +0.6 s | "The stopwatch barely starts." | The stopwatch stops at a fraction of a second. Freeze on the ball in the net. |
-| L32 | 2:32 | time | "And that's normal for him. In his first Premier League season, twenty-eight of his first thirty-three goals were one touch." | ONE number, big: **28 / 33** "one-touch goals". Credit: "Premier League 2022-23, by late April · Mail Sport". |
-| L33 | 2:40 | time +0.8 s | "So he barely touches it, and he's won three Golden Boots in four seasons. Here's why. And the last part almost nobody talks about." | Three Golden Boot icons: "2022-23 · 2023-24 · 2025-26". The last chapter box glows: **ANSWER**. |
-| L34 | 2:50 | answer | "He moves like Drogba." | THE REVEAL: four black silhouettes around Haaland, each over its moment. Drogba fills in over the magnet. |
-| L35 | 2:52 | answer | "Hides like Messi." | Messi fills in over the eye-line beam. |
-| L36 | 2:53 | answer | "Finishes like Van Nistelrooy." | Van Nistelrooy fills in over the stopwatch. |
-| L37 | 2:55 | answer +1.2 s | "Reads space like Thomas Müller." | Müller fills in over the glowing gap. |
-| L38 | 2:58 | answer | "Messi was the hider. At this summer's World Cup, FIFA's tracking had about sixty-four percent of his distance at walking pace." | Caption: "**~64%** of his distance at walking pace · FIFA tracking data, World Cup 2026". |
-| L39 | 3:05 | answer | "Van Nistelrooy scored ninety-five Premier League goals. Only one came from outside the box." | Caption: "**95** PL goals · **1** from outside the box". |
-| L40 | 3:11 | answer | "And Müller even made up a word for himself. Raumdeuter. Space interpreter." | Tifo caption: "RAUMDEUTER = space interpreter". Credit: "his own word, 2011". |
-| L41 | 3:16 | answer | "And this autumn, Oli McBurnie did a piece of it at Hull. Five goals from six shots." | REAL STILL slot (small). Caption: "**5** goals from **6** shots · since 25 Oct". The four silhouettes merge into Haaland. |
-| L42 | 3:22 | CAM | "He isn't doing one new thing. He's several greats at once." | Harry to camera. |
-| L43 | 3:26 | answer | "That's why he needs so few touches. Every one of them is already in the right place. That's how you win Golden Boots." | Answer landed. The Golden Boot icons come back once. |
-| L44 | 3:33 | proof | "Remember the twenty-four touches? Here's every one." | **THE PROOF.** 24 touch tiles drop into a row, one by one, with a tick each. (Not a map: no real touch map was found, so no dot is placed on a pitch.) |
-| L45 | 3:37 | proof | "Most of them, you'd never remember." | 21 tiles turn grey. One colour change only. |
-| L46 | 3:40 | proof +0.6 s | "Two of them set up shots. And one of them is the goal." | Two tiles go green ("Doku 52'", "Cherki 88'"); one turns gold ("73' GOAL"). |
-| L47 | 3:44 | proof | "One touch, from point-blank range. That's where all of it meets." | The gold tile flies onto a top-down pitch, to the far post of the six-yard box (where the goal was scored), and only that spot glows. |
-| L48 | 3:49 | CAM | "If you want this on another player, tell me who in the comments." | Harry to camera, with the subscribe card. |
-| L49 | 3:53 | CAM | "When Haaland disappears for seventy minutes, he isn't missing." | Harry to camera. |
-| L50 | 3:57 | end | "He's hiding." | ~0.4 s pause before, ~0.4 s hold after. Haaland alone on a dark pitch. Cut to the end screen. No recap. |
-| END | 4:00 | end | *(end screen, 4.5 s)* | End screen (title, subscribe, space for YouTube's end cards). |
+| L05 | 0:19 | open | "Hardly anything. But this time, he scored." | Real still slot of the 73' header. Label "73'". |
+| L06 | 0:22 | open | "And two of his passes set up shots. Doku, fifty-second minute. Cherki, eighty-eighth." | Two labels pop in, one per name: "Doku 52'", "Cherki 88'". |
+| L07 | 0:28 | open | "Same striker. Two quiet nights. One was nothing. One was a goal." | Split screen again: blue "10 touches · 0 shots" left, warm "24 touches · 1 goal" right. |
+| L08 | 0:33 | open +0.4 s | "If you think he's a passenger, that first night is yours. We'll get to it." | The Madrid half shrinks to a small locked tile in the corner: "YOUR NIGHT" with a padlock. It stays until L23. |
+| L09 | 0:38 | CAM | "So why does he score from so little?" | Harry to camera. One sentence, then cut. |
+| L10 | 0:40 | magnet | "It starts before he even touches the ball." | Chapter bar slides in. First "?" flips to **THE MAGNET**. |
+| L11 | 0:43 | magnet +2.0 s | "Watch the two defenders. Not Haaland. Them." | Top-down pitch, warm. Haaland jogs across. Two defenders get white rings. Then 2 s, no voice, a magnet hum: they bend toward him like iron filings. |
+| L12 | 0:48 | magnet | "Nobody's passed to him. And two men are already out of position." | A gap opens behind them and glows. |
+| L13 | 0:52 | magnet +1.4 s | "Now guess who runs into that gap." | The gap pulses. A team-mate's marker is hidden under a "?". Hold. |
+| L14 | 0:56 | magnet | "Doku. Fifty-second minute. A shot from the middle of the box. From Haaland's pass." | The marker lights up as Doku. REAL STILL slot of the 52' chance. Labels: "52'", "Assist: Haaland". |
+| L15 | 1:01 | magnet | "And again in the eighty-eighth. Cherki this time, from outside the box." | REAL STILL slot. Labels: "88'", "Assist: Haaland". The glow sits at the edge of the box this time. |
+| L16 | 1:06 | magnet | "And yes, 'he pulls defenders' sounds like an excuse. But look where the gap opens." | Tifo caption **EXCUSE?**; the top-down replays, the two markers fade to grey where they were, label **WHERE THEY STOOD**, and the glow lands in the gap. |
+| L17 | 1:11 | hide | "Being followed is one thing. Next, he disappears. On purpose." | Second "?" flips to **HIDE, THEN POUNCE**. |
+| L18 | 1:16 | hide | "Watch the defender's eyes." | The defender's eye line drawn as a yellow beam. |
+| L19 | 1:18 | hide +1.0 s | "Haaland's about to step out of that beam. Where does he turn up? Left shoulder or right? Pick one." | Haaland drifts to the edge of the beam. Two faint arrows, **L** and **R**. Freeze. |
+| L20 | 1:25 | hide +0.8 s | "Neither. He stops." | Both arrows fade out. Haaland stands still. STOP stamp. |
+| L21 | 1:28 | hide | "The defender keeps running. And the space opens right where Haaland was standing." | 3D: the defender's run carries him on; the empty grass where Haaland stands lights up. |
+| L22 | 1:32 | hide | "He did it in the Manchester derby in twenty twenty-two. Martínez backed off towards his own goal. Haaland stood still. Ten yards out, the pull-back found him." | REAL STILL slot beside a top-down of the move. Label: "Man City 6-3 Man United · 2 Oct 2022 · 65'". |
+| L23 | 1:42 | hide +0.6 s | "All of this only works if one thing happens. And on one night, it didn't." | The "YOUR NIGHT" tile shakes, then the padlock opens. |
+| L24 | 1:47 | madrid | "Here's your night. The Bernabéu. Ten touches. Zero shots." | Cold blue fills the screen. Counters: "10 touches", "0 shots". REAL STILL slot from Madrid. |
+| L25 | 1:52 | madrid | "The magnet was there. He hid. The gap opened. And the pass never came." | 3D, blue: the rings, the beam, the glowing gap, all drawn again. The ball never arrives. Haaland alone. |
+| L26 | 1:57 | CAM | "You were right. On that night, there was nothing to finish." | Harry to camera. |
+| L27 | 2:00 | time | "So what happens in the second after the ball does arrive?" | Third "?" flips to **EVERY TOUCH COSTS TIME**. Back to warm. |
+| L28 | 2:04 | time | "Every extra touch is time. Time for a defender to close." | A stopwatch appears on the pitch. |
+| L29 | 2:07 | time | "One touch, and the ball's gone before he gets there. Two touches, and he's there." | Split 3D: left, one touch, the ball in the net before the defender arrives. Right, two touches, the defender blocks on the second. Stopwatch on each side. |
+| L30 | 2:12 | time | "Tuesday's goal. Seventy-third minute. A free kick, a cross that takes a deflection, and a header from point-blank range." | The 73' goal on the stopwatch: free kick, Semenyo's cross deflects off Koundé, Haaland heads in at the far post. REAL STILL slot beside it. Label "73'". |
+| L31 | 2:19 | time +0.6 s | "The stopwatch barely starts." | The stopwatch stops at a fraction of a second. Freeze on the ball in the net. |
+| L32 | 2:22 | time | "And that's normal for him. In his first Premier League season, twenty-eight of his first thirty-three goals were one touch." | ONE number, big: **28 / 33** "one-touch goals". Credit: "Premier League 2022-23, by late April · Mail Sport". |
+| L33 | 2:28 | time +0.8 s | "So he barely touches it, and he's won three Golden Boots in four seasons. Here's why. And the last part almost nobody talks about." | Three Golden Boot icons: "2022-23 · 2023-24 · 2025-26". The last chapter box glows: **ANSWER**. |
+| L34 | 2:37 | answer | "He moves like Drogba." | THE REVEAL: four black silhouettes around Haaland, each over its moment. Drogba fills in over the magnet. |
+| L35 | 2:39 | answer | "Hides like Messi." | Messi fills in over the eye-line beam. |
+| L36 | 2:40 | answer | "Finishes like Van Nistelrooy." | Van Nistelrooy fills in over the stopwatch. |
+| L37 | 2:42 | answer +1.2 s | "Reads space like Thomas Müller." | Müller fills in over the glowing gap. |
+| L38 | 2:46 | answer | "Messi was the hider. At this summer's World Cup, FIFA's tracking had about sixty-four percent of his distance at walking pace." | Caption: "**~64%** of his distance at walking pace · FIFA tracking data, World Cup 2026". |
+| L39 | 2:53 | answer | "Van Nistelrooy scored ninety-five Premier League goals. Only one came from outside the box." | Caption: "**95** PL goals · **1** from outside the box". |
+| L40 | 2:58 | answer | "And Müller even made up a word for himself. Raumdeuter. Space interpreter." | Tifo caption: "RAUMDEUTER = space interpreter". Credit: "his own word, 2011". |
+| L41 | 3:03 | answer | "And this autumn, Oli McBurnie did a piece of it at Hull. Five goals from six shots." | REAL STILL slot (small). Caption: "**5** goals from **6** shots · since 25 Oct". The four silhouettes merge into Haaland. |
+| L42 | 3:09 | CAM | "He isn't doing one new thing. He's several greats at once." | Harry to camera. |
+| L43 | 3:12 | answer | "That's why he needs so few touches. Every one of them is already in the right place. That's how you win Golden Boots." | Answer landed. The Golden Boot icons come back once. |
+| L44 | 3:19 | proof | "Remember the twenty-four touches? Here's every one." | **THE PROOF.** 24 touch tiles drop into a row, one by one, with a tick each. (Not a map: no real touch map was found, so no dot is placed on a pitch.) |
+| L45 | 3:23 | proof | "Most of them, you'd never remember." | 21 tiles turn grey. One colour change only. |
+| L46 | 3:25 | proof +0.6 s | "Two of them set up shots. And one of them is the goal." | Two tiles go green ("Doku 52'", "Cherki 88'"); one turns gold ("73' GOAL"). |
+| L47 | 3:29 | proof | "One touch, from point-blank range. That's where all of it meets." | The gold tile flies onto a top-down pitch, to the far post of the six-yard box (where the goal was scored), and only that spot glows. |
+| L48 | 3:33 | CAM | "If you want this on another player, tell me who in the comments." | Harry to camera, with the subscribe card. |
+| L49 | 3:36 | CAM | "When Haaland disappears for seventy minutes, he isn't missing." | Harry to camera. |
+| L50 | 3:40 | end | "He's hiding." | ~0.4 s pause before, ~0.4 s hold after. Haaland alone on a dark pitch. Cut to the end screen. No recap. |
+| END | 3:42 | end | *(end screen, 4.5 s)* | End screen (title, subscribe, space for YouTube's end cards). |
 
 The times above are rewritten by `long/lines.py --times` from the guide voice; Harry's recording will move them.
 
@@ -84,7 +84,7 @@ Put each file in `.recordings/v43/long/stills/` under the name given; the build 
 | File | Line | What it should show |
 |---|---|---|
 | `madrid.jpg` | L02, L24 | Haaland at the Bernabéu, 11 Mar 2026 (alone, or frustrated) |
-| `header73.jpg` | L05, L30 | Haaland's 73' header goal at the Camp Nou, 8 Dec 2026 |
+| `header73.jpg` | L05, L31 | Haaland's 73' header goal at the Camp Nou, 8 Dec 2026 |
 | `doku52.jpg` | L14 | Doku's 52' shot from Haaland's pass |
 | `cherki88.jpg` | L15 | Cherki's 88' shot from outside the box |
 | `derby2022.jpg` | L22 | Haaland's 3rd goal v Man United, 2 Oct 2022 (the pull-back, him unmarked) |

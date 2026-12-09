@@ -235,7 +235,7 @@ if __name__ == "__main__":
             p = f"{SCR}/still_{t:06.2f}.jpg"; frame(t).convert("RGB").save(p, quality=90); print(p, SCN[scene_at(t)]["key"])
     if "--sheet" in ARGS:
         step = float(arg("--sheet", "6")) if re.match(r"^[\d.]+$", arg("--sheet", "6") or "") else 6.0
-        ts = list(np.arange(0.5, TOTAL, step)); cols = 6; tw_, th_ = 384, 216; rows = math.ceil(len(ts) / cols)
+        ts = [float(x) for x in np.arange(0.5, TOTAL, step)]; cols = 6; tw_, th_ = 384, 216; rows = math.ceil(len(ts) / cols)
         with Pool(4) as pool: ims = pool.map(frame, ts)
         S = Image.new("RGB", (cols * tw_, rows * (th_ + 26)), (20, 20, 24)); d = ImageDraw.Draw(S)
         for n, (t, im) in enumerate(zip(ts, ims)):
