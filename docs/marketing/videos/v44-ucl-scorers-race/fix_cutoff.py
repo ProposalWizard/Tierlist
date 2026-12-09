@@ -5,17 +5,26 @@ import json, os, sys, shutil, numpy as np
 from PIL import Image
 S = json.load(open(sys.argv[1])); OUT = "faces/era/out/"; BK = "faces/era/out_v2/"
 if not os.path.isdir(BK): shutil.copytree(OUT, BK)
+def _runs(pos, n, minlen):
+    """runs of (near) constant edge position: a straight cut, never a face's curve"""
+    R = []; i = 0
+    while i < len(pos):
+        if pos[i] < 0: i += 1; continue
+        j = i
+        while j + 1 < len(pos) and pos[j + 1] >= 0 and abs(pos[j + 1] - pos[i]) <= 1: j += 1
+        if j - i + 1 >= minlen: R.append((int(pos[i]), i, j))
+        i = j + 1
+    return R
 def flat_edges(A):
-    a = A > 128; z = A < 20; n = A.shape[0]; E = []
-    g = 4                                                                     # resized cut-outs: the step spans a few px
-    r = (a[:, :-g] & z[:, g:]).sum(0); l = (z[:, :-g] & a[:, g:]).sum(0); t = (z[:-g, :] & a[g:, :]).sum(1)
-    for x in np.where(r > 0.15 * n)[0]: E.append(("R", x + g))
-    for x in np.where(l > 0.15 * n)[0]: E.append(("L", x))
-    for y in np.where(t > 0.10 * n)[0]: E.append(("T", y))
-    m = 3
-    if (A[:m] > 20).any(): E.append(("T", 0))
-    if (A[:, :m] > 20).any(): E.append(("L", 0))
-    if (A[:, -m:] > 20).any(): E.append(("R", n - 1))
+    n = A.shape[0]; a = A > 100; E = []; ml = int(0.10 * n)
+    rows = np.where(a.any(1))[0]; cols = np.where(a.any(0))[0]
+    right = np.array([np.where(a[y])[0].max() if a[y].any() else -1 for y in range(n)])
+    left = np.array([np.where(a[y])[0].min() if a[y].any() else -1 for y in range(n)])
+    top = np.array([np.where(a[:, x])[0].min() if a[:, x].any() else -1 for x in range(n)])
+    # a straight cut: >= 28% of the box on one line (a face's side or crown never runs that long), or any run on the box edge
+    for side, pos in (("R", right), ("L", left), ("T", top)):
+        for v, i, j in _runs(pos, n, int(0.08 * n)):
+            if j - i + 1 >= int(0.28 * n) or v in (0, n - 1): E.append((side, v, i, j))
     return E
 def touches(A, m=2): return bool((A[:m] > 8).any() or (A[-m:] > 8).any() or (A[:, :m] > 8).any() or (A[:, -m:] > 8).any())
 fixed = []
@@ -24,16 +33,16 @@ for r in S:
     if not os.path.exists(p): continue
     im = Image.open(BK + r["name"] + ".png").convert("RGBA"); n = im.size[0]
     A = np.array(im)[..., 3].astype(float); E = flat_edges(A)
-    if not E and not touches(A): continue
-    F = 64; yy, xx = np.mgrid[0:n, 0:n]; w = np.ones((n, n))
-    for side, v in E:
-        if side == "R": w = np.minimum(w, np.clip((v - xx) / F, 0, 1))
-        if side == "L": w = np.minimum(w, np.clip((xx - v) / F, 0, 1))
-        if side == "T": w = np.minimum(w, np.clip((yy - v) / F, 0, 1))
+    F = 40; yy, xx = np.mgrid[0:n, 0:n]; w = np.ones((n, n))
+    for side, v, i, j in E:
+        if side == "R": f = np.clip((v - xx) / F, 0, 1)
+        if side == "L": f = np.clip((xx - v) / F, 0, 1)
+        if side == "T": f = np.clip((yy - v) / F, 0, 1)
+        w = np.minimum(w, f)
     w = np.minimum(w, np.clip((n * 0.98 - yy) / (n * 0.22), 0, 1))          # shoulders fade out at the bottom
     arr = np.array(im); arr[..., 3] = (A * w).astype(np.uint8); im = Image.fromarray(arr)
     k = 0.62 / 0.75; s = int(n * k); sm = im.resize((s, s), Image.LANCZOS)
     can = Image.new("RGBA", (n, n), (0, 0, 0, 0)); can.alpha_composite(sm, ((n - s) // 2, (n - s) // 2))
-    can.save(p); fixed.append((r["name"], sorted({e[0] for e in E})))
+    can.save(p); fixed.append((r["name"], [(e[0], e[1], e[3]-e[2]+1) for e in E]))
 bad = [r["name"] for r in S if os.path.exists(OUT + r["name"] + ".png") and touches(np.array(Image.open(OUT + r["name"] + ".png"))[..., 3])]
 print("fixed", len(fixed), fixed); print("still touching box edge:", bad)
