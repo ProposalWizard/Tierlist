@@ -44,3 +44,22 @@ m = B.outline2(T3.pad(m, 14), 8); T3.shadowed(im, m, W - m.width - 20, H - m.hei
 T3.label(im, "HE BARELY|TOUCHES IT", 40, 34, 560, size=120, tilt=-2)
 sub(im, "so how does he score?", 52, 360)
 T3.save(im, OUT + "yt_T3.jpg")
+
+# THE HAALAND PARADOX (Harry, 9 Dec: "let's try a Haaland paradox thumbnail"), in the Cunha "THE CUNHA SLIP / EXPLAINED" look:
+# dark spotlit background, white title top-left, green EXPLAINED box, the real cut-out right, one yellow stamp.
+def paradox(out, photo, h, dx, stamp_xy):
+    im = Image.new("RGBA", (W, H), (12, 14, 18, 255))
+    g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([560, -120, 1380, 820], fill=120)
+    im = Image.composite(Image.new("RGBA", (W, H), (70, 84, 96, 255)), im, g.filter(ImageFilter.GaussianBlur(120)))
+    C, s = T3.cut(R + photo, h, 9); T3.shadowed(im, C, W - C.width + dx, H - C.height + 20)
+    d = ImageDraw.Draw(im); y = 70
+    for ln in ("THE HAALAND", "PARADOX"):
+        f = B.PX(130)
+        while d.textlength(ln, font=f) > 600: f = B.PX(f.size - 4)
+        bb = d.textbbox((0, 0), ln, font=f); d.text((50 + 7 - bb[0], y + 7 - bb[1]), ln, font=f, fill=(0, 0, 0)); d.text((50 - bb[0], y - bb[1]), ln, font=f, fill=(255, 255, 255)); y += bb[3] - bb[1] + 26
+    f2 = B.PX(70); bb = d.textbbox((0, 0), "EXPLAINED", font=f2); y += 14
+    d.rectangle([44, y, 44 + bb[2] - bb[0] + 56, y + bb[3] - bb[1] + 42], fill=B.GREEN); d.text((72 - bb[0], y + 21 - bb[1]), "EXPLAINED", font=f2, fill=(10, 12, 16))
+    T3.label(im, "24 TOUCHES|1 GOAL", stamp_xy[0], stamp_xy[1], 330, size=64, tilt=3)
+    T3.save(im, out)
+paradox(OUT + "yt_P1_scream.jpg", "statics/photos/cut_haaland_scream.png", 700, 330, (60, 470))
+paradox(OUT + "yt_P2_fists.jpg", "statics/photos/cut_haaland_fists.png", 660, 40, (60, 470))
