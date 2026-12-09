@@ -70,9 +70,9 @@ cd = ImageFont.truetype(F + "Poppins-ExtraBold.ttf", 260)
 for i in range(int(dur * FPS)):
     tt = i / FPS; off = int(np.interp(tt, TT, YY)); off = max(0, min(off, TOT_H - H))
     fr = big[off:off + H].copy()
-    fr[:READ_Y - 60] = (fr[:READ_Y - 60] * 0.45).astype(np.uint8)
+    fr[:READ_Y - 115] = (fr[:READ_Y - 115] * 0.45).astype(np.uint8)
     fr[READ_Y + 150:] = (fr[READ_Y + 150:] * 0.6).astype(np.uint8)
-    fr[READ_Y - 62:READ_Y - 58, 60:200] = GREEN; fr[READ_Y - 62:READ_Y - 58, W - 200:W - 60] = GREEN
+    fr[READ_Y - 117:READ_Y - 113, 60:200] = GREEN; fr[READ_Y - 117:READ_Y - 113, W - 200:W - 60] = GREEN
     if tt < LEAD:
         im = Image.fromarray(fr); dd = ImageDraw.Draw(im)
         dd.text((W // 2, H // 2), str(3 - int(tt)) if tt < 3 else "GO", font=cd, fill=GREEN, anchor="mm"); fr = np.asarray(im)
