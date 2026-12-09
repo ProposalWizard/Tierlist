@@ -198,9 +198,9 @@ def s_hero(c):
     """L01: the Tifo Haaland in a warm stadium; the title words stamp in."""
     im = A.backdrop("stadium_warm"); fig(im, "haaland", "idle", c.T, 600, 1010, 100, name="haaland")
     im = zoomed(im, 1.0 + 0.05 * c.u / c.dur, 600, 600)
-    name_tag(im, "ERLING HAALAND", 1060, 330, c.u - c.w("Haaland") + 0.1, size=44, bg=SKYB, name="name")
+    name_tag(im, "ERLING HAALAND", 900, 250, c.u - c.w("Haaland") + 0.1, size=44, bg=SKYB, name="name")
     for i, (t, word) in enumerate((("BARELY", "barely"), ("TOUCHES", "touches"), ("THE BALL", "ball"))):
-        stamp(im, t, c.u - c.w(word) + 0.05, 1370, 360 + i * 150, size=96, bg=(WHITE, YEL, WHITE)[i], fg=INK, rot=(-4, 2, -2)[i], name="t" + str(i))
+        stamp(im, t, c.u - c.w(word) + 0.05, 1370, 410 + i * 165, size=96, bg=(WHITE, YEL, WHITE)[i], fg=INK, rot=(-4, 2, -2)[i], name="t" + str(i))
     return im
 REAL_TOUCHES = 24          # FotMob, Barcelona 2-1 Man City, 8 Dec 2026 (also Goal)
 def touchmap_card(im, cx, cy, pw, k=1.0, name="map"):
@@ -248,7 +248,7 @@ def s_per90(c):
     if c.u > c.w("goalkeepers") - 0.15:
         u = c.u - c.w("goalkeepers") + 0.15; fig(im, "keeper", "idle", c.T, 1700, 1000, 62 * min(1, eout(u / 0.25)) + 0.01, flip=True, name="keeper")
         stamp(im, "MORE", u - 0.3, 1700, 380, size=50, bg=GREEN, fg=INK, name="more")
-        tifo(im, "CHECK BEFORE POSTING: keeper touches unsourced", 1500, 300, size=22, bg=RED, fg=WHITE, k=pop(u - 0.4), name="chk", shadow=False)
+        tifo(im, "CHECK BEFORE POSTING: keeper touches unsourced", 1470, 300, size=22, bg=RED, fg=WHITE, k=pop(u - 0.4), name="chk", shadow=False)
     src(im, "Opta via premierleague.com, PL 2025-26 to 15 Oct, min. 300 mins")
     return im
 def s_passenger(c):
@@ -285,7 +285,7 @@ def s_split(c):
         tifo(im, "Barcelona 2-1 Man City · 8 Dec", 1440, 200, size=30, bg=WARM, fg=INK, k=1, name="bartag")
         if c.u > c.r("L06", "barely") - 0.1: counter(im, "TOUCHES", 24, 1640, 400, size=110, name="t24")
         if c.u > c.r("L06", "scored") - 0.1: stamp(im, "1 GOAL", c.u - c.r("L06", "scored"), 1640, 590, size=54, bg=GREEN, fg=INK, name="g1")
-        if c.u > c.r("L06", "two") - 0.1: stamp(im, "2 CHANCES MADE", c.u - c.r("L06", "two"), 1640, 700, size=40, bg=YEL, fg=INK, rot=2, name="ch2")
+        if c.u > c.r("L06", "two") - 0.1: stamp(im, "2 CHANCES MADE", c.u - c.r("L06", "two"), 1590, 700, size=40, bg=YEL, fg=INK, rot=2, name="ch2")
     t7 = c.r("L07", "great")
     if c.u > t7 - 0.2:
         for (t, x, bg, fg, w_) in (("BAD GAME", 480, (60, 120, 230), WHITE, "disaster"), ("GOOD GAME", 1440, RED, WHITE, "great")):
@@ -362,7 +362,7 @@ def _chance_half(c, who, X, Y, minute, t_on, fn, still_what, size=(960, H)):
     pdot(im, td, *hz, SKYB, "Haaland", r=26, name="hz" + who)
     if c.u > t_on - 0.1: pdot(im, td, sx, sy, SKYB, who, r=26, ring=1 if k >= 1 else 0, name="s" + who, lab_dy=-70)
     stamp(im, f"{who} {minute}'", c.u - t_on - 0.1, 330, 420 if who == "Doku" else 760, size=54, bg=GREEN, fg=INK, rot=-3, name="st" + who)
-    if c.u - t_on - 0.5 > 0: snapshot(im, fn, still_what, c.u - t_on - 0.5, c.dur, tag=f"{minute}' · from Haaland's pass", pos=(735, 330), rot=-3, pw=330, name="snap" + who)
+    if c.u - t_on - 0.5 > 0: snapshot(im, fn, still_what, c.u - t_on - 0.5, c.dur, tag=f"{minute}' · from Haaland's pass", pos=(735 if who == "Doku" else 690, 330), rot=-3, pw=330, name="snap" + who)
     return im
 def s_chances(c):
     """L13: the short's split top-down. Doku 52' left, Cherki 88' right, each pass line drawn from Haaland."""
@@ -372,7 +372,7 @@ def s_chances(c):
     im.paste(L, (0, 0)); im.paste(R, (960, 0)); ImageDraw.Draw(im).rectangle([954, 0, 966, H], fill=WHITE)
     for k_, v in b0.items(): BOX[k_ + "L"] = v
     for k_, v in b1.items(): BOX[k_ + "R"] = (v[0] + 960, v[1], v[2] + 960, v[3])
-    if c.u > c.w("both", 1) - 0.1: stamp(im, "BOTH FROM HIS PASSES", c.u - c.w("both", 1), 960, 360, size=50, bg=YEL, fg=INK, rot=-2, name="both")
+    if c.u > c.w("both", 1) - 0.1: stamp(im, "BOTH FROM HIS PASSES", c.u - c.w("both", 1), 960, 600, size=50, bg=YEL, fg=INK, rot=-2, name="both")
     src(im, "Shot spots: FotMob · pass lines: illustration")
     return im
 def s_where(c):
@@ -383,7 +383,7 @@ def s_where(c):
     p_ = td.p(*GAP); glow(im, p_[0], p_[1], td.r(6) * (1 + 0.06 * math.sin(c.u * 7)), col=YEL, a=0.35 + 0.65 * g)
     pdot(im, td, *d1, BARCA, None, r=26, ring=1, name="d1"); pdot(im, td, *d2, BARCA, None, r=26, ring=1, name="d2"); pdot(im, td, *H9, SKYB, "HAALAND", r=30, name="h9")
     tifo(im, "WHERE THEY STOOD", td.p(D1A[0] + 1, -4.5)[0], td.p(D1A[0] + 1, -4.5)[1], size=34, bg=(200, 200, 210), k=pop(c.u - 0.8), name="stood")
-    stamp(im, "AN EXCUSE?", c.u - c.w("excuse"), 480, 280, size=56, bg=WHITE, fg=INK, rot=-3, name="excuse")
+    stamp(im, "AN EXCUSE?", c.u - c.w("excuse"), 620, 300, size=56, bg=WHITE, fg=INK, rot=-3, name="excuse")
     if g > 0: tifo(im, "SPACE HE MADE", p_[0], p_[1] - 120, size=46, bg=YEL, k=pop(c.u - c.w("space")), rot=-2, name="made")
     illus(im); return im
 def s_decoy(c):
@@ -474,7 +474,7 @@ def s_pick(c):
             dx, dz = tgt[0] - hpos[0], tgt[1] - hpos[1]; dl = math.hypot(dx, dz)
             a = cam.p([hpos[0] + 0.9 * dx / dl, 0.05, hpos[1] + 0.9 * dz / dl])[:2]; b = cam.p([tgt[0], 0.05, tgt[1]])[:2]
             L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); arrow(L, a, b, col=YEL, w=12, head=36, dash=True, k=1); L.putalpha(L.getchannel("A").point(lambda v: int(v * kk))); im.alpha_composite(L)
-            tifo(im, lab, b[0] + (60 if lab == "FAR" else -70), b[1] - 40, size=52, bg=YEL, k=kk * pop(c.u - c.w(lab.lower())), name="arr" + lab)
+            tifo(im, lab, min(1700, b[0] + (60 if lab == "FAR" else -70)), b[1] - 40, size=52, bg=YEL, k=kk * pop(c.u - c.w(lab.lower())), name="arr" + lab)
     if c.u > c.w("Pick") - 0.1 and c.u < t20: stamp(im, "PICK ONE", c.u - c.w("Pick"), 960, 270, size=64, bg=WHITE, fg=INK, rot=-3, name="pick")
     if t19e < c.u < t20 - 0.1:                         # the 3 · 2 · 1
         n = 3 - int((c.u - t19e) / 0.62)
@@ -485,7 +485,7 @@ def s_pick(c):
         hh = cam.p([hpos[0], 2.35, hpos[1]]); tifo(im, "HAALAND 9", min(max(hh[0], 330), 1600), hh[1] - 34, size=30, bg=SKYB, fg=INK, k=1.0, name="h9")
     if c.u > t20 - 0.05: stamp(im, "NEITHER", c.u - t20, 960, 270, size=60, bg=WHITE, fg=INK, rot=-3, name="neither")
     if c.u > ts - 0.05:
-        hpp = cam.p([hpos[0], 2.6, hpos[1]]); stamp(im, "STOP", c.u - ts, hpp[0] + 300, hpp[1] + 40, size=96, bg=RED, rot=-4, name="stop")
+        hpp = cam.p([hpos[0], 2.6, hpos[1]]); stamp(im, "STOP", c.u - ts, hpp[0], hpp[1] - 90, size=96, bg=RED, rot=-4, name="stop")
     illus(im); return im
 def s_space(c):
     """L21: the defender's run carries him on toward the near post; the grass under Haaland lights up."""
@@ -594,10 +594,10 @@ def s_goal73(c):
         c_ = td.p(*kd); glow(im, c_[0], c_[1], 50, col=YEL, a=1 - sstep(0.6, 0.8, kf)); tifo(im, "DEFLECTION", c_[0], c_[1] + 70, size=30, bg=YEL, k=pop(c.u - c.w("deflection")), name="defl")
         e = polyline(im, p2, (kf - 0.55) / 0.3, col=WHITE, w=7)
     if kf > 0.85:
-        e = polyline(im, p3, (kf - 0.85) / 0.15, col=GREEN, w=9); hp = td.p(*hh); tifo(im, "HEADER", hp[0] + 40, hp[1] - 90, size=32, bg=GREEN, k=pop(c.u - c.w("header")), name="hdr")
+        e = polyline(im, p3, (kf - 0.85) / 0.15, col=GREEN, w=9); hp = td.p(*hh); tifo(im, "HEADER", hp[0] - 70, hp[1] - 90, size=32, bg=GREEN, k=pop(c.u - c.w("header")), name="hdr")
     if e: ball2d(im, e)
-    st = max(0.0, c.u - (c.w("header") + 0.2)); SC1.stopwatch(im, 1640, 620, 96, min(st, 0.06), k=pop(c.u - c.w("header")))
-    if c.u > c.w("One") - 0.1: stamp(im, "ONE TOUCH", c.u - c.w("One"), 1640, 770, size=40, bg=GREEN, fg=INK, name="onet")
+    st = max(0.0, c.u - (c.w("header") + 0.2)); SC1.stopwatch(im, 1700, 300, 96, min(st, 0.06), k=pop(c.u - c.w("header")))
+    if c.u > c.w("One") - 0.1: stamp(im, "ONE TOUCH", c.u - c.w("One"), 1680, 470, size=40, bg=GREEN, fg=INK, name="onet")
     stamp(im, "73'", c.u - 0.15, 520, 230, size=70, bg=YEL, fg=INK, name="73")
     snapshot(im, "header73.jpg", "Haaland's 73' header at the Camp Nou, 8 Dec 2026", c.u - 0.3, c.dur + 0.3, tag="73' · Barcelona 2-1 Man City", pos=(430, 600), rot=-3, pw=440, name="h73")
     src(im, "Header spot: FotMob · the build-up: illustration"); return im
@@ -679,7 +679,7 @@ def s_boots(c):
     return zoomed(im, 1 + 0.04 * c.u / c.dur)
 def s_touchmap_back(c):
     im = blank(); touchmap_card(im, 880, 515, 980, k=eout(c.u / 0.35), name="map2")
-    if c.u > c.w("Twenty") - 0.1: stamp(im, "24 TOUCHES", c.u - c.w("Twenty"), 1630, 330, size=56, bg=GREEN, fg=INK, rot=-3, name="t24")
+    if c.u > c.w("Twenty") - 0.1: stamp(im, "24 TOUCHES", c.u - c.w("Twenty"), 1590, 330, size=56, bg=GREEN, fg=INK, rot=-3, name="t24")
     return zoomed(im, 1 + 0.05 * c.u / c.dur)
 def s_end(c):
     im = blank(col=(10, 12, 18))
