@@ -423,7 +423,7 @@ function man(o){
   if(o.shirtOverFace) s+=`<path d="M${cx-u*1.3} ${cy+u*1.6} C${cx-u*1.4} ${cy-u*0.2} ${cx-u*0.9} ${cy-u*1.0} ${cx} ${cy-u*1.05} C${cx+u*0.9} ${cy-u*1.0} ${cx+u*1.4} ${cy-u*0.2} ${cx+u*1.3} ${cy+u*1.6}Z" fill="${kit.shirt}" stroke="${INK}" stroke-width="3"/>
     <path d="M${cx+u*0.4} ${cy-u*0.9} C${cx+u*1.0} ${cy-u*0.2} ${cx+u*1.1} ${cy+u*0.6} ${cx+u*1.2} ${cy+u*1.5} L${cx+u*1.3} ${cy+u*1.6} C${cx+u*1.4} ${cy-u*0.2} ${cx+u*0.9} ${cy-u*1.0} ${cx+u*0.4} ${cy-u*0.9}Z" fill="#000" opacity=".2"/>
     <path d="M${cx-u*1.0} ${cy+u*0.1} q${u*0.4} ${u*0.3} ${u*0.8} 0 M${cx+u*0.2} ${cy+u*0.5} q${u*0.4} ${u*0.3} ${u*0.7} 0" stroke="#000" stroke-width="3" opacity=".2" fill="none"/>`;
-  const shadow=o.noShadow||o.crop?'':`<ellipse cx="${cx}" cy="${hipY+u*7.2}" rx="${u*2.4}" ry="${u*0.4}" fill="#000" opacity=".25"/>`;
+  const shadow=o.noShadow||o.crop?'':`<ellipse cx="${cx}" cy="${hipY+u*({kneel:3.9,sit:4.1}[o.legs]??7.2)}" rx="${u*2.4}" ry="${u*0.4}" fill="#000" opacity=".25"/>`;
   return `<g transform="${o.flip?`translate(${2*cx} 0) scale(-1 1)`:''}">${shadow}${s}</g>`;
 }
 // Ronaldo shortcut. age 18-41: hair and jaw stay; colours and rim set per scene.

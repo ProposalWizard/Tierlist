@@ -295,24 +295,44 @@ SCENES.lane=o=>{
 };
 // close-up: the big hand and the small hand
 SCENES.hands=o=>{
-  const big=o.bigFade??1;
-  let s=`<rect width="1920" height="1080" fill="url(#hs)"/>${cobbles(760,320,'#8a857b','#6a655d')}
-   ${basaltWall(0,0,1920,520,12)}${bananaPlant(1700,560,1.4)}
-   <g opacity="${big}">
-    <path d="M760 -20 C780 150 800 280 850 380" stroke="${INK}" stroke-width="150" stroke-linecap="round" fill="none"/>
-    <path d="M760 -20 C780 150 800 280 850 380" stroke="#e6e0d0" stroke-width="142" stroke-linecap="round" fill="none"/>
-    <path d="M830 330 C820 380 830 430 860 450" stroke="${INK}" stroke-width="110" stroke-linecap="round" fill="none"/>
-    <path d="M830 330 C820 380 830 430 860 450" stroke="${SKIN.dad}" stroke-width="102" stroke-linecap="round" fill="none"/>
-    <g transform="translate(905 520) rotate(-20) scale(4.2)">
-     <path d="M-17 -6 C-19 -22 -6 -26 2 -24 C14 -24 20 -14 19 -2 C18 12 10 20 -2 20 C-14 20 -20 10 -17 -6Z" fill="${SKIN.dad}" stroke="${INK}" stroke-width="0.9"/>
-     <path d="M5 18 C12 15 17 8 18 -1" fill="none" stroke="${SKIN.dadS}" stroke-width="1.6" stroke-linecap="round"/></g>
-   </g>
-   <path d="M1220 1100 C1200 900 1150 760 1060 640" stroke="${INK}" stroke-width="96" stroke-linecap="round" fill="none"/>
-   <path d="M1220 1100 C1200 900 1150 760 1060 640" stroke="${SKIN.kid}" stroke-width="88" stroke-linecap="round" fill="none"/>
-   <path d="M1220 1100 C1205 960 1180 880 1150 820" stroke="#e9e3d6" stroke-width="120" stroke-linecap="round" fill="none" opacity="0"/>
-   <g transform="translate(1000 590) rotate(140) scale(2.8)">
-     <path d="M-17 -6 C-19 -22 -6 -26 2 -24 C14 -24 20 -14 19 -2 C18 12 10 20 -2 20 C-14 20 -20 10 -17 -6Z" fill="${SKIN.kid}" stroke="${INK}" stroke-width="1.2"/></g>
-   ${big>0.01?`<g opacity="${big}"><path d="M870 470 C930 470 980 520 990 560" stroke="${INK}" stroke-width="40" stroke-linecap="round" fill="none"/><path d="M870 470 C930 470 980 520 990 560" stroke="${SKIN.dad}" stroke-width="32" stroke-linecap="round" fill="none"/></g>`:''}`;
+  // from behind: dad and the boy walk down the lane hand in hand, toward the little pitch. bigFade fades dad out.
+  const big=o.bigFade??1, k=o.kx??1130, d=o.dx??760;
+  const dadBack=(x,y)=>`<g>
+    <path d="M${x-70} ${y-420} L${x-80} ${y-20} M${x+70} ${y-420} L${x+80} ${y-20}" stroke="${INK}" stroke-width="96" stroke-linecap="round"/>
+    <path d="M${x-70} ${y-420} L${x-80} ${y-20} M${x+70} ${y-420} L${x+80} ${y-20}" stroke="#4f4134" stroke-width="86" stroke-linecap="round"/>
+    <ellipse cx="${x-84}" cy="${y-6}" rx="56" ry="24" fill="#2a1d14" stroke="${INK}" stroke-width="5"/><ellipse cx="${x+84}" cy="${y-6}" rx="56" ry="24" fill="#2a1d14" stroke="${INK}" stroke-width="5"/>
+    <path d="M${x-150} ${y-760} C${x-170} ${y-600} ${x-160} ${y-480} ${x-140} ${y-400} H${x+140} C${x+160} ${y-480} ${x+170} ${y-600} ${x+150} ${y-760} Q${x} ${y-800} ${x-150} ${y-760}Z" fill="#e6e0d0" stroke="${INK}" stroke-width="7"/>
+    <path d="M${x-150} ${y-740} C${x-200} ${y-620} ${x-210} ${y-520} ${x-200} ${y-430}" stroke="${INK}" stroke-width="66" stroke-linecap="round" fill="none"/>
+    <path d="M${x-150} ${y-740} C${x-200} ${y-620} ${x-210} ${y-520} ${x-200} ${y-430}" stroke="#e6e0d0" stroke-width="58" stroke-linecap="round" fill="none"/>
+    <circle cx="${x-200}" cy="${y-410}" r="34" fill="${SKIN.dad}" stroke="${INK}" stroke-width="5"/>
+    <path d="M${x+150} ${y-740} C${x+210} ${y-640} ${x+260} ${y-540} ${k-x>0?k-60:x+250} ${y-420}" stroke="${INK}" stroke-width="66" stroke-linecap="round" fill="none"/>
+    <path d="M${x+150} ${y-740} C${x+210} ${y-640} ${x+260} ${y-540} ${k-x>0?k-60:x+250} ${y-420}" stroke="#e6e0d0" stroke-width="58" stroke-linecap="round" fill="none"/>
+    <rect x="${x-34}" y="${y-830}" width="68" height="70" fill="${SKIN.dadS}" stroke="${INK}" stroke-width="6"/>
+    <circle cx="${x}" cy="${y-900}" r="98" fill="#2b1c15" stroke="${INK}" stroke-width="7"/><path d="M${x-40} ${y-812} Q${x} ${y-800} ${x+40} ${y-812}" stroke="#4a3426" stroke-width="5" fill="none"/>
+    <ellipse cx="${x-98}" cy="${y-890}" rx="16" ry="26" fill="${SKIN.dad}" stroke="${INK}" stroke-width="5"/><ellipse cx="${x+98}" cy="${y-890}" rx="16" ry="26" fill="${SKIN.dad}" stroke="${INK}" stroke-width="5"/>
+  </g>`;
+  const kidBack=(x,y)=>`<g>
+    <path d="M${x-36} ${y-170} L${x-40} ${y-14} M${x+36} ${y-170} L${x+40} ${y-14}" stroke="${INK}" stroke-width="54" stroke-linecap="round"/>
+    <path d="M${x-36} ${y-170} L${x-40} ${y-14} M${x+36} ${y-170} L${x+40} ${y-14}" stroke="${SKIN.kid}" stroke-width="46" stroke-linecap="round"/>
+    <path d="M${x-72} ${y-250} L${x-76} ${y-160} H${x+76} L${x+72} ${y-250}Z" fill="#3b4a63" stroke="${INK}" stroke-width="6"/>
+    <ellipse cx="${x-44}" cy="${y-6}" rx="34" ry="16" fill="#e8e4dc" stroke="${INK}" stroke-width="5"/><ellipse cx="${x+44}" cy="${y-6}" rx="34" ry="16" fill="#e8e4dc" stroke="${INK}" stroke-width="5"/>
+    <path d="M${x-90} ${y-400} C${x-96} ${y-330} ${x-86} ${y-280} ${x-78} ${y-240} H${x+78} C${x+86} ${y-280} ${x+96} ${y-330} ${x+90} ${y-400} Q${x} ${y-426} ${x-90} ${y-400}Z" fill="#f4f1ea" stroke="${INK}" stroke-width="6"/>
+    <path d="M${x+86} ${y-390} C${x+120} ${y-330} ${x+130} ${y-290} ${x+126} ${y-250}" stroke="${INK}" stroke-width="40" stroke-linecap="round" fill="none"/><path d="M${x+86} ${y-390} C${x+120} ${y-330} ${x+130} ${y-290} ${x+126} ${y-250}" stroke="${SKIN.kid}" stroke-width="32" stroke-linecap="round" fill="none"/>
+    <path d="M${x-86} ${y-390} C${x-120} ${y-380} ${x-150} ${y-400} ${x-170} ${y-412}" stroke="${INK}" stroke-width="40" stroke-linecap="round" fill="none"/><path d="M${x-86} ${y-390} C${x-120} ${y-380} ${x-150} ${y-400} ${x-170} ${y-412}" stroke="${SKIN.kid}" stroke-width="32" stroke-linecap="round" fill="none"/>
+    ${[-70,-30,10,50].map(dx=>`<path d="M${x+dx-4} ${y-600} l18 -46 l18 44Z" fill="#2a1a12" stroke="${INK}" stroke-width="4"/>`).join('')}
+    <circle cx="${x}" cy="${y-510}" r="112" fill="#2a1a12" stroke="${INK}" stroke-width="6"/>
+    <ellipse cx="${x-112}" cy="${y-500}" rx="18" ry="28" fill="${SKIN.kid}" stroke="${INK}" stroke-width="5"/><ellipse cx="${x+112}" cy="${y-500}" rx="18" ry="28" fill="${SKIN.kid}" stroke="${INK}" stroke-width="5"/>
+  </g>`;
+  let s=`<rect width="1920" height="1080" fill="url(#hs)"/>
+   <path d="M-20 420 L300 300 L700 360 L1100 260 L1500 330 L1940 250 V620 H-20Z" fill="#6F7C78"/>${hillTown(760,41,50)}
+   ${basaltWall(0,470,1920,170,12)}${bananaPlant(160,660,1.3)}${bananaPlant(1760,660,1.5)}
+   <path d="M0 1080 L520 640 H1400 L1920 1080Z" fill="#8a857b"/>${cobbles(640,440,'#8a857b','#6a655d')}
+   <ellipse cx="${d}" cy="1050" rx="180" ry="26" fill="#000" opacity=".2"/><ellipse cx="${k}" cy="1050" rx="100" ry="18" fill="#000" opacity=".2"/>`;
+  s+=`<g opacity="${big}">${dadBack(d,1050)}</g>`;
+  s+=kidBack(k,1050);
+  // the joined hands, drawn on top
+  s+=`<g opacity="${big}"><circle cx="${k-150}" cy="${1050-418}" r="36" fill="${SKIN.dad}" stroke="${INK}" stroke-width="5"/></g>
+      <circle cx="${k-172}" cy="${1050-414}" r="22" fill="${SKIN.kid}" stroke="${INK}" stroke-width="4"/>`;
   return SVG(s,GL('hs',[['0','#bfc5c7'],['1','#d8d3c6']]));
 };
 // ---------------------------------------------------------------- the little dirt pitch (Andorinha)
@@ -403,6 +423,7 @@ SCENES.plane=o=>{
    ${[0,1].map(i=>`<g transform="translate(${470+i*480} 620)"><rect x="-190" y="-380" width="380" height="560" rx="60" fill="#3d5a7a" stroke="${INK}" stroke-width="5"/><rect x="-170" y="-360" width="340" height="120" rx="30" fill="#e8e4da" stroke="${INK}" stroke-width="3"/></g>`).join('')}`;
   s+=family('godfather',470,1100,{scale:0.9,expr:'happy'});
   s+=kid({x:950,y:1080,h:520,pose:'sit',kit:'plain',expr:o.expr||'wonder',ex:6});
+  if(o.iou) s+=`<g transform="translate(1040 830) rotate(8)"><rect x="-70" y="-46" width="140" height="92" fill="#f6f0dc" stroke="${INK}" stroke-width="4"/><circle cx="0" cy="-36" r="7" fill="#c8231e" stroke="${INK}" stroke-width="2"/><text y="18" text-anchor="middle" font-family="Zilla" font-weight="700" font-size="42" fill="#2a1c16">IOU</text></g>`;
   s+=`<rect y="880" width="1920" height="200" fill="#2f4a68" stroke="${INK}" stroke-width="5"/>`;
   return SVG(s,GL('pw',[['0','#c6d6e0'],['1','#eef2f2']]));
 };
@@ -491,7 +512,7 @@ SCENES.map=o=>{
    <rect width="1920" height="1080" fill="#9fb6c0" opacity=".55"/>`;
   if((o.kind||'pt')==='pt'){
     s+=`<path d="M1280 80 C1320 200 1300 300 1340 420 C1360 520 1300 600 1330 700 C1350 780 1380 860 1360 1000 L1920 1000 V80Z" fill="#e8dfc8" stroke="#7a6a50" stroke-width="4"/>
-      <text x="1600" y="500" font-family="Zilla" font-weight="700" font-size="60" fill="#7a6a50" letter-spacing="6">PORTUGAL</text>
+      <text x="1450" y="330" font-family="Zilla" font-weight="700" font-size="60" fill="#7a6a50" letter-spacing="6">PORTUGAL</text>
       <circle cx="1345" cy="560" r="14" fill="#c8231e" stroke="${INK}" stroke-width="3"/><text x="1380" y="575" font-family="Inter" font-weight="800" font-size="34" fill="${INK}">LISBON</text>
       <path d="M380 860 C420 840 470 835 520 850 C540 860 520 875 480 876 C430 878 390 874 380 860Z" fill="#e8dfc8" stroke="#7a6a50" stroke-width="4"/>
       <circle cx="470" cy="858" r="12" fill="#c8231e" stroke="${INK}" stroke-width="3"/><text x="380" y="930" font-family="Inter" font-weight="800" font-size="34" fill="${INK}">MADEIRA</text>
@@ -552,8 +573,8 @@ SCENES.bench15=o=>{
   let s=`<rect width="1920" height="1080" fill="#cdd6d0"/><rect y="700" width="1920" height="380" fill="#5a9654"/><rect y="600" width="1920" height="100" fill="#3f4a46"/>
    <g transform="translate(960 830)"><rect x="-500" y="-30" width="1000" height="40" fill="#8a6a4a" stroke="${INK}" stroke-width="4"/><path d="M-440 10 v120 M440 10 v120" stroke="${INK}" stroke-width="12"/></g>`;
   s+=kid({x:960,y:1000,h:560,pose:'sit',kit:'sporting',expr:'scared'});
-  s+=heartShape(925,700,1.0+beat*0.35);
-  s+=`<g opacity="${beat}">${[0,1,2].map(i=>`<path d="M${1050+i*28} ${640-i*10} q20 -20 0 -40" stroke="#d8343a" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+  s+=heartShape(1260,560,0.9+beat*0.3);
+  s+=`<g opacity="${beat}">${[0,1,2].map(i=>`<path d="M${1380+i*28} ${520-i*10} q20 -20 0 -40" stroke="#d8343a" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
   return SVG(s);
 };
 SCENES.doctor=o=>{

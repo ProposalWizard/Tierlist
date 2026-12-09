@@ -4,8 +4,10 @@
 window.UI={};
 const OV=inner=>`<svg width="1920" height="1080" viewBox="0 0 1920 1080">${inner}</svg>`;
 UI.pill=o=>OV(pill(o.text,o.x,o.y,{fs:o.fs||36,ang:o.ang??-5,tx:o.tx,ty:o.ty,bend:o.bend??20}));
-UI.stamp=o=>OV(stamp(o.text,o.x,o.y,o.ang??-8,1,o.fs||52));
-UI.tag=o=>OV(placeTag(o.text,1));
+UI.stamp=o=>OV(stamp(o.text,o.x,o.y,o.ang??-8,1,o.fs||52).replace('-2.2 1.45','-0.9 1.5').replace(/stroke-width="7"/,'stroke-width="9"'));
+UI.tag=o=>{ const fs=34, tw=o.text.length*fs*0.74+56;
+  return OV(`<g transform="translate(${1868-tw} 48)"><rect x="5" y="6" width="${tw}" height="66" rx="5" fill="#000" opacity=".3"/><rect width="${tw}" height="66" rx="5" fill="#141110"/>
+   <text x="${tw/2}" y="45" text-anchor="middle" font-family="Inter" font-weight="800" font-size="${fs}" letter-spacing="3.5" fill="#f4efe6">${o.text}</text></g>`); };
 UI.age=o=>{ const t=o.text, fs=o.fs||40, w=t.length*fs*0.72+60;
   return OV(`<g transform="translate(${o.x||60} ${o.y||56}) rotate(${o.ang??-3})"><rect x="4" y="6" width="${w}" height="${fs*1.6}" rx="8" fill="#000" opacity=".3"/>
    <rect width="${w}" height="${fs*1.6}" rx="8" fill="#141110"/><rect x="8" y="8" width="${w-16}" height="${fs*1.6-16}" rx="5" fill="none" stroke="#f4efe6" stroke-width="2" opacity=".5"/>
