@@ -28,16 +28,26 @@ def env_db(x):
     hop = SR // 100; n = len(x) // hop; f = x[:n * hop].reshape(n, hop); return 20 * np.log10(np.sqrt((f ** 2).mean(1)) + 1e-9)
 
 def edge(e, t, thr, side):
-    """side 'in': the last quiet run (>= 60 ms) just before t (max 0.35 s back) -> 30 ms before the speech starts.
-    side 'out': the first quiet run (>= 80 ms) after t (max 0.6 s on) -> 60 ms after the speech stops."""
+    """side "in": the last real pause (>= 250 ms) before t (max 0.6 s back) -> 40 ms before the speech starts.
+    side "out": the first quiet run (>= 120 ms) after t (max 1.0 s on) -> 70 ms after the speech stops.
+    v4 fix (Harry, Frame 0:32.4 "voice cut's here"): if no quiet run is found, take the quietest frame in the window, never t itself."""
     i = int(round(t * 100)); q = e < thr
     if side == "in":
-        for j in range(i + 5, i - 36, -1):
-            if j - 6 >= 0 and q[j - 6:j].all(): return max(0, j - 3) / 100
-        return t
-    for j in range(i - 5, i + 61):
-        if j + 8 < len(q) and q[j:j + 8].all(): return (j + 6) / 100
-    return t
+        for j in range(i + 5, i - 61, -1):                                # a real pause (>= 0.25 s), not the gap between two words
+            if j - 25 >= 0 and q[j - 25:j].all(): return max(0, j - 4) / 100
+        a = max(0, i - 60); return (a + int(np.argmin(e[a:i + 6]))) / 100
+    for j in range(i - 5, i + 101):
+        if j + 12 < len(q) and q[j:j + 12].all(): return (j + 7) / 100
+    return (i + int(np.argmin(e[i:i + 100]))) / 100
+
+def check_edges(e, pieces, thr):
+    """Every cut: is the audio quiet right at it? (a word cut mid-syllable shows as loud energy at the edge)"""
+    bad = []
+    for i, a, b in pieces:
+        ein = e[int(a * 100):int(a * 100) + 3].max(); eout = e[max(0, int(b * 100) - 3):int(b * 100) + 1].max()
+        if ein > thr + 3: bad.append((EDL["lines"][i]["key"], "in", a, round(float(ein), 1)))
+        if eout > thr + 3: bad.append((EDL["lines"][i]["key"], "out", b, round(float(eout), 1)))
+    return bad
 
 def main():
     global room
@@ -45,13 +55,18 @@ def main():
     q = np.where(e < np.percentile(e, 8) + 2)[0]                       # the quietest 10 ms frames of the take = his room
     tone = np.concatenate([x[i * SR // 100:(i + 1) * SR // 100] for i in q[:400]])
     def room(k): return np.resize(tone, k).astype(np.float32)
-    thr = np.percentile(e, 10) + 15
+    thr = -48.0                                                         # below his speech (-20..-35 dB), at breath level
     # 1. snap every edge, merge source-adjacent clips into spans
     pieces = []                                       # (line index, src_in, src_out)
     for i, r in enumerate(EDL["lines"]):
         for c in r["clips"]:
             a, b = c[0], c[1]; exact = len(c) > 2 and c[2] == "exact"
             pieces.append([i, a if exact else edge(e, a, thr, "in"), edge(e, b, thr, "out")])
+    for p, n_ in zip(pieces, pieces[1:]):                                # two clips that touch in the take: one clean cut between them
+        if n_[1] < p[2] + 0.02 and n_[1] > p[1]:
+            lo, hi = int((min(n_[1], p[2]) - 0.1) * 100), int((max(n_[1], p[2]) + 0.1) * 100); cut = (lo + int(np.argmin(e[lo:hi]))) / 100
+            p[2] = n_[1] = cut
+    bad = check_edges(e, pieces, thr); print("cuts on loud audio:", bad or "none")
     # 2. lay them out
     out, T, rows = [], LEAD, [dict(key=r["key"], chapter=r["chapter"], cam=bool(r.get("cam")), fx=r.get("fx"), hold=HOLD.get(r["key"], 0.0),
                                    text=r["text"], clips=[]) for r in EDL["lines"]]

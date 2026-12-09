@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.append(os.path.join(HERE, ".."))
 import kit as K
 from kit import *                                                           # noqa
-import scenes3 as SC
+import scenes4 as SC
 import scenes as SC1
 import lines as LN
 
@@ -461,4 +461,4 @@ if __name__ == "__main__":
                         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", tmp], check=True)
         os.replace(tmp, R2 + "/picture.mp4")
         for n in range(len(keys)): os.remove(f"{R2}/patch{n:02d}.mp4")
-        if os.path.exists(R2 + "/mix.wav"): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mix3.py"), "--mux-only"], check=True)
+        if os.path.exists(R2 + "/mix.wav"): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mix4.py"), "--mux-only"], check=True)
