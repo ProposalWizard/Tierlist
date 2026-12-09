@@ -63,3 +63,22 @@ def paradox(out, photo, h, dx, stamp_xy):
     T3.save(im, out)
 paradox(OUT + "yt_P1_scream.jpg", "statics/photos/cut_haaland_scream.png", 700, 330, (60, 470))
 paradox(OUT + "yt_P2_fists.jpg", "statics/photos/cut_haaland_fists.png", 660, 40, (60, 470))
+
+# The Cunha look exactly (Harry, 9 Dec: "let's also try one in the cunha style"): green striped pitch, the real cut-out
+# big on the left, black-on-yellow words top-right, one curved yellow arrow into one red circle (the ball at his feet).
+import math
+def cunha_style(out, words):
+    im = T2.pitch(); C, s = T3.cut(R + "statics/photos/cut_haaland_fists.png", 720, 9)
+    hx, hy = -30, H - C.height + 40; T3.shadowed(im, C, hx, hy)
+    bx_, by_ = 830, H - 90                        # the ball, just in front of his boot
+    ball = Image.open("/home/user/Tierlist/public/star/ball.png").convert("RGBA").resize((64, 64), Image.LANCZOS)
+    im.alpha_composite(ball, (bx_ - 32, by_ - 32)); T3.ring(im, bx_, by_, 70, 56)
+    x, y, lw, lh = T3.label(im, words, W - 40, 50, 560, size=140, anchor="tr", tilt=3)
+    d = ImageDraw.Draw(im); P0 = (x + lw * 0.5, y + lh + 5); P1 = (W - 180, H - 40); P2 = (bx_ + 86, by_ - 4)
+    pts = [((1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]) for t in np.linspace(0, 0.93, 40)]
+    d.line(pts, fill=(0, 0, 0), width=26, joint="curve"); d.line(pts, fill=YEL, width=16, joint="curve")
+    (ax, ay), (ex, ey) = pts[-3], pts[-1]; ang = math.atan2(ey - ay, ex - ax)
+    tip = [(ex + 34 * math.cos(ang), ey + 34 * math.sin(ang)), (ex + 26 * math.cos(ang + 2.0), ey + 26 * math.sin(ang + 2.0)), (ex + 26 * math.cos(ang - 2.0), ey + 26 * math.sin(ang - 2.0))]
+    d.polygon(tip, fill=YEL, outline=(0, 0, 0), width=4)
+    T3.save(im, out)
+cunha_style(OUT + "yt_C1_cunha.jpg", "ONLY 24|TOUCHES?")
