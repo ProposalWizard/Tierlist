@@ -35,10 +35,11 @@ def best(n,start):
 def dl(x,out):
     u=x['src']
     if u.startswith('//'): u='https:'+u
-    u=re.sub(r'/(\d+)px-','/800px-',u)
+    m=re.search(r'//thumb\.wikimedia\.org/wikipedia/(\w+)/thumb/(\w/\w\w)/([^/]+)/',u)
+    u='https://upload.wikimedia.org/wikipedia/%s/%s/%s'%(m.group(1),m.group(2),m.group(3)) if m else u
     for t in range(3):
         r=subprocess.run(['curl','-sL','-m','60','-A',UA,u,'-o',out,'-w','%{http_code}'],capture_output=True)
-        if r.stdout.decode()=='200' and os.path.getsize(out)>3000: return True
+        if r.stdout.decode()=='200' and open(out,'rb').read(4) in (b'\xff\xd8\xff\xe0',b'\xff\xd8\xff\xe1',b'\xff\xd8\xff\xdb',b'\x89PNG',b'RIFF',b'\xff\xd8\xff\xee'): return True
         time.sleep(6*(t+1))
     return False
 cas=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_default.xml')
