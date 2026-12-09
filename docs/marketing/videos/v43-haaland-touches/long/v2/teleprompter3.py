@@ -24,6 +24,27 @@ BG, DIM, WHITE, LIT, YEL, GREEN, GREY = (8, 8, 10), (120, 120, 128), (250, 250, 
 CHAP = {"open": "THE OPEN", "magnet": "PART 1 · THE MAGNET", "hide": "PART 2 · HIDE", "time": "PART 3 · ONE TOUCH",
         "answer": "PART 4 · THE ANSWER", "outro": "THE OUTRO"}
 CAMCUE = {"L09": "TO CAMERA · a real question, eyebrows up", "L34": "TO CAMERA · point down to the comments"}
+# Harry, 9 Dec: "is there any shots where I need to pause and do some sort of action / really get it right - add that to the teleprompter"
+DIRECT = {
+ "L05": "Flat and a bit deflated: this is the 'bad night'",
+ "L07": "Slow down. Ask 'which one is the real Haaland?' like you want the answer",
+ "L08": "Lift: you're setting up the mystery. Small beat after 'same way' (the lockbox shuts)",
+ "L11": "Slow. After 'already moved', STOP for 1.5 s while the defenders bend",
+ "L12": "Lean in: 'look at the gap'",
+ "L13": "Say Cherki 'SHER-kee'",
+ "L16": "Energy up: land 'he disappears'",
+ "L17": "Quieter, lean in: 'Watch his eyes'",
+ "L19": "Ask the viewer. After 'Pick one', STOP for 2 s and let the 3-2-1 run. Don't fill it",
+ "L20": "Short and punchy: 'Neither.' beat 'He stops.'",
+ "L25": "Crisp and quick: 'So he hits it first time'",
+ "L26": "Small beat, then land 'One touch.'",
+ "L29": "A bit fed up on 'everyone says he went missing'",
+ "L30": "Slow and quiet: 'So here's what's in the box.' Then a short beat (the key opens)",
+ "L31": "Build the list, each name a step up. Raumdeuter = 'ROWM-doy-ter'",
+ "L33": "Warm callback. Land 'what every one of them was for'",
+}
+HOLD = {"L08": 0.7, "L11": 1.5, "L19": 2.1, "L20": 0.8, "L30": 0.6}
+BLUE = (90, 170, 255)
 TEXTW = 1640
 _m = ImageDraw.Draw(Image.new("L", (1, 1)))
 
@@ -44,13 +65,17 @@ for ln in T["lines"]:
         cur.append((wd, s + LEAD, e + LEAD))
         if re.search(r"[.?!]['\"]?$", wd): pages.append(dict(words=cur, cam=ln["cam"], key=ln["key"], chap=ln["chapter"])); cur = []
     if cur: pages.append(dict(words=cur, cam=ln["cam"], key=ln["key"], chap=ln["chapter"]))
+seen = set()
+for i, p in enumerate(pages):
+    p["first"] = p["key"] not in seen; seen.add(p["key"])
+    p["last"] = i + 1 == len(pages) or pages[i + 1]["key"] != p["key"]
 for i, p in enumerate(pages):
     p["start"] = p["words"][0][1] - 0.35
     p["end"] = pages[i + 1]["words"][0][1] - 0.35 if i + 1 < len(pages) else p["words"][-1][2] + 2.0
 TOTAL = pages[-1]["end"] + 1.0
 NF = int(TOTAL * FPS)
 
-def draw_page(i, lit):
+def draw_page(i, lit, pause=None):
     p = pages[i]; im = Image.new("RGB", (W, H), BG); d = ImageDraw.Draw(im)
     # top: chapter + progress bar
     d.text((140, 60), CHAP.get(p["chap"], p["chap"].upper()), font=SMALL, fill=GREEN)
@@ -62,8 +87,17 @@ def draw_page(i, lit):
     if p["cam"]:
         d.rounded_rectangle((140, 190, 140 + _m.textlength(CAMCUE.get(p["key"], "TO CAMERA"), font=SMALL) + 40, 250), 12, fill=YEL)
         d.text((160, 196), CAMCUE.get(p["key"], "TO CAMERA"), font=SMALL, fill=BG)
+    dtxt = DIRECT.get(p["key"]) if p["first"] or (p["last"] and p["key"] in HOLD) else None
+    if dtxt:
+        yy = 268 if p["cam"] else 190
+        for k, dl in enumerate(wrap(("DO THIS: " + dtxt).split(), SMALL, TEXTW - 60)):
+            t = " ".join(w for _, w in dl); x1 = 140 + _m.textlength(t, font=SMALL) + 40
+            d.rounded_rectangle((140, yy + k * 58, x1, yy + k * 58 + 52), 12, fill=BLUE); d.text((160, yy + 5 + k * 58), t, font=SMALL, fill=BG)
+    if pause is not None:
+        d.rounded_rectangle((W // 2 - 330, 760, W // 2 + 330, 860), 24, fill=(200, 40, 40))
+        d.text((W // 2, 810), f"PAUSE  {pause:.1f}s", font=ImageFont.truetype(F + "Poppins-ExtraBold.ttf", 64), fill=WHITE, anchor="mm")
     rows = wrap([w for w, _, _ in p["words"]], BIG, TEXTW)
-    lh = 124; y = max(y0, 560 - len(rows) * lh // 2 - 60)
+    lh = 124; y = max(y0 + (60 if dtxt else 0), 520 - len(rows) * lh // 2 - 60)
     for row in rows:
         x = (W - _m.textlength(" ".join(w for _, w in row), font=BIG)) / 2
         for j, wd in row:
@@ -110,10 +144,13 @@ for f in range(NF):
         for j, (_, s, e) in enumerate(p["words"]):
             if t >= s: lit = j
         if t > p["words"][-1][2] + 0.25: lit = len(p["words"])     # sentence done: all white
-        key = (pi, lit)
+        pz = None
+        if p["last"] and p["key"] in HOLD and t > p["words"][-1][2] + 0.1:
+            pz = round(max(0.0, p["end"] - t) * 10) / 10
+        key = (pi, lit, pz)
         if key not in cache:
             if len(cache) > 8: cache.clear()
-            img = draw_page(pi, lit)
+            img = draw_page(pi, lit, pz)
             cache[key] = (img.transpose(Image.FLIP_LEFT_RIGHT) if MIRROR else img).tobytes()
         pr.stdin.write(cache[key]); continue
     pr.stdin.write((im.transpose(Image.FLIP_LEFT_RIGHT) if MIRROR else im).tobytes())

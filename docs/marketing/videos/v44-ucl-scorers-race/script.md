@@ -39,11 +39,43 @@ Kane (58) and Haaland (63) never get into the top 5. Haaland is 7th and Kane 8th
 ## Look and sound
 - v35's Champions League look, reused in the template's new tally mode (`_template-race/tally.py`): royal blue into navy, the faint starball, white stars, Poppins ExtraBold, pale-blue accents, the pink OUT line, film grain, and the Knowitball logo.
 - Bar colours and the club name under the bar: the club he has scored the most Champions League goals for, up to that season. So the end board reads Ronaldo REAL MADRID (105), Messi BARCELONA, Lewandowski BAYERN, Mbappé PSG.
-- Faces: clean circles, no outline, the head on a soft club-colour gradient. Every player who is ever on screen has a real face:
-  - Our self-hosted SoFIFA portraits: Ronaldo, Benzema, Lewandowski, Mbappé, Henry (FIFA 08) and Shevchenko (FIFA 08).
-  - Messi: the Barcelona cut-out photo v32 and v43 already use (`.recordings/statics/photos/cut_messi.png`), cropped to the head (main 9 Dec: the Commons thumb didn't read as Messi; there is no SoFIFA portrait of him in our store, as id 158023 has none). It is a press-style photo, not free-licensed, so it stays in `.recordings`.
-  - Wikimedia Commons photos with the head cut out by rembg (`cut_faces.py`, nudges in `.recordings/v44/faces/cut_adjust.json`): Raúl, Del Piero, van Nistelrooy, Inzaghi, Kluivert, Litmanen, Simone (his only free photo has sunglasses), Romário, Stoichkov, Rebrov and Jardel. Each thumb is the Wikipedia page image at 330 px; the page links are in `.recordings/v44/faces/wiki/urls.json`. These are CC/free-licensed photos and need credit if asked.
-- Sound: v35's own sounds made in numpy. A marimba note when each token lands (higher for higher ranks). A bubble pop and a climbing bell when someone enters. A real cinematic impact, a thump and a bell chord when the leader changes. A ding and a thump when Ronaldo, Messi or Mbappé enter. A quiet mouse click on each new season. A bell run and v35's licensed cheer on the final board. -14 LUFS.
+- Faces (v2, Harry 9 Dec): REAL PHOTOS ONLY. No SoFIFA or FIFA game renders anywhere. Wikimedia Commons photos, cut with rembg (`era_faces.py`, spec `era_spec.json`), raw files in `.recordings/v44/faces/era/raw/`, cut faces in `faces/era/out/`. They stay in `.recordings`, never in git.
+- One crop rule for every face: find the head from the cut-out's width profile (crown, widest row, then the neck), head height = 1.2 to 1.5 x head width, square side = head height / 0.75, head centred. The whole head sits inside the circle at about 75% of its height.
+- Era photos: a player's photo changes at the start of the season of its spell, with a 0.3 s cross-fade and a small pop.
+- Photo dates more than about 2 years from the season shown (no nearer real photo found in time): Romário 1998-99 (photo 2023), Litmanen and Rebrov (2009), Simone (2010, sunglasses), Jardel (undated), Kluivert (2006), Inzaghi 2002-03 (2011), Shevchenko 1998-99 (2007), Henry 2003-07 (2012), Raúl 1999-00 (2007), Del Piero 1998-2003 (2007), Stoichkov 1998-99 (undated, as a coach), Messi 2011-14 (2016 photo). No Ronaldo United or Messi PSG photo (dropped for bad crops).
+
+Era photo table (from `era_spec.json`):
+
+| Player | Shown from (until next photo) | Photo date | Source file |
+|---|---|---|---|
+| benzema | 2016-17 (next: end) | 1 Jun 2021 | Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022_(cropped).jpg |
+| delpiero | 1997-98 (next: end) | 7 Oct 2007 | Alessandro_Del_Piero_Juventus.jpg |
+| henry | 2003-04 (next: end) | 9 Jan 2012 | Thierry_Henry_applauding_2012.jpg |
+| inzaghi | 2002-03 (next: end) | 2011 | Filippo_Inzaghi_2011.jpg |
+| jardel | 1998-99 (next: end) | undated | MarioJardel.jpg |
+| kluivert | 1998-99 (next: end) | 2006 | Kluivert7Sep2006_(cropped).jpg |
+| lewandowski | 2019-20 (next: 2022-23) | 27 May 2019 | Robert_Lewandowski,_FC_Bayern_München_(by_Sven_Mandel,_2019-05-27)_01.jpg |
+| lewandowski | 2022-23 (next: end) | 5 Aug 2024 | Robert_Lewandoski,_jugador_del_FCBarcelona..._(05-08-2024)_(cropped).jpg |
+| litmanen | 1998-99 (next: end) | 6 Jun 2009 | Litmanen_jari.jpg |
+| mbappe | 2026-27 (next: end) | 30 Aug 2026 | Kylian_Mbappé_against_Málaga..._August_30,_2026.png |
+| messi | 2011-12 (next: 2023-24) | 2016 | Leo_Messi_2016.PNG |
+| messi | 2023-24 (next: end) | 9 Jul 2025 | Lionel_Messi_NE_Revolution_Inter_Miami_7.9.25-178_(cropped_2).jpg |
+| raul | 1999-00 (next: 2008-09) | 12 Jan 2007 | Raúl_González_footballer.jpg |
+| raul | 2008-09 (next: 2010-11) | 20 Sep 2009 | Raúl_González_in_Real_Madrid_2009.jpg |
+| raul | 2010-11 (next: end) | undated (Schalke, 2010-12) | Raul_Gonzalez_Blanco_Schalke.jpg |
+| rebrov | 1998-99 (next: end) | 2 May 2009 | Serhiy_Rebrov.jpg |
+| romario | 1998-99 (next: end) | 2023 | Senadores_da_57ª_Legislatura_(52689451805)_(cropped_-_3x4).jpg |
+| ronaldo | 2012-13 (next: 2015-16) | 23 Apr 2013 | Cristiano_Ronaldo,_2012.JPG |
+| ronaldo | 2015-16 (next: 2018-19) | 21 Jun 2017 | Cristiano_Ronaldo_2017.jpg |
+| ronaldo | 2018-19 (next: 2025-26) | 22 Oct 2019 | Cristiano-ronaldo-juventus-2019_(cropped).jpg |
+| ronaldo | 2025-26 (next: end) | 6 Sep 2025 | Cristiano_Ronaldo_2275_(cropped).jpg |
+| shevchenko | 1998-99 (next: end) | 19 Feb 2007 | Andriy_Shevchenko,_2007-1.jpg |
+| simone | 1998-99 (next: end) | 30 Sep 2010 | Marco_Simone_(5038454279)_(cropped).jpg |
+| stoichkov | 1993-94 (next: end) | undated (as a coach, ~2010s) | cut/stoichkov.png (v1 cut, real photo) |
+| vannistelrooy | 2002-03 (next: 2006-07) | 30 Apr 2006 | RVN_chelsea.jpg |
+| vannistelrooy | 2006-07 (next: end) | 2007 | Ruud_van_Nistelrooy_(2007).JPG |
+
+- Sound (v2): uniform tokens (same path, speed, size, landing pop); each landing is a deep hit (a 150 to 46 Hz kick plus the start of cinematic_impact pitched down), no clipping. Season switch: the old season shrinks, fades and slides up, the new one punches in with an overshoot (about 0.3 s), with a swept-noise whoosh and a soft low thump. A bubble pop and a climbing bell when someone enters; the impact, thump and bell chord when the leader changes; a bell run and v35's licensed cheer on the final board. Measured -14.2 LUFS, true peak -1.5 dBTP.
 
 ## Files
 - `config.json`, `data.json`, `build_data.py`, `fetch_season_lists.py`, `fetch_game_logs.py`, `cut_faces.py` (here). The template's tally mode is `_template-race/tally.py`; `build.py` hands over to it when data.json says `"mode": "tally"`, so award mode (v29, v30) is unchanged.
