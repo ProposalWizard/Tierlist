@@ -16,6 +16,9 @@ for k in ORDER:
         subprocess.run(['ffmpeg','-v','error','-y','-i',f,'-vf','scale=540:960','-c:v','libx264','-crf','30','-preset','fast','-c:a','aac','-b:a','96k','-movflags','+faststart',c],check=True)
         subprocess.run(['ffmpeg','-v','error','-y','-i',th,'-vf','scale=720:1280','-q:v','4',t],check=True)
     d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f],capture_output=True,text=True).stdout)
-    made.append(dict(title=NAMES.get(k,k),len=f'{d:.0f} s',video=f'clips/b-{k}.mp4',thumb=f'img/b-{k}.jpg',poster=f'img/b-{k}.jpg'))
+    entry=dict(title=NAMES.get(k,k),len=f'{d:.0f} s',video=f'clips/b-{k}.mp4',thumb=f'img/b-{k}.jpg',poster=f'img/b-{k}.jpg')
+    keep=[x for x in D.get('done',[])+D.get('uploaded',[]) if x['video']==entry['video']]
+    if keep:keep[0].update(entry)
+    else:made.append(entry)
 D['made']=made;json.dump(D,open(f'{B}/ideas.json','w'),indent=1,ensure_ascii=False)
 subprocess.run(['python3','build_board.py'],cwd=B,check=True);print(len(made),'made')

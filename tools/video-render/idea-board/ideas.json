@@ -163,15 +163,16 @@
    "line": "The keeper with the most clean sheets each year eats the glove, counted for his club."
   }
  ],
- "done": [],
- "made": [
+ "done": [
   {
    "title": "Most trophies: Messi, Ronaldo, Neymar, Benzema, Iniesta",
    "len": "63 s",
    "video": "clips/b-five.mp4",
    "thumb": "img/b-five.jpg",
    "poster": "img/b-five.jpg"
-  },
+  }
+ ],
+ "made": [
   {
    "title": "Messi v Ronaldo: trophies + awards",
    "len": "88 s",
