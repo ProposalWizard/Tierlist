@@ -5,6 +5,7 @@ Every time comes from .recordings/v43/long/v2/timings.json (timings.py), so a ne
   python3 build2.py --sheet [6]              # contact sheet, a frame every 6 s -> .recordings/v43/long/<name> - contact.jpg
   python3 build2.py --check [3]              # safe-zone + overlap check on every 3rd frame
   python3 build2.py --picture [--procs 4]    # the silent picture -> .recordings/v43/long/v2/picture.mp4 (+ events.json for mix2.py)
+  python3 build2.py --patch L02 L33          # re-make ONLY those scenes inside picture.mp4 (e.g. after stills/heatmap.jpg lands), then re-mux the mp4
   python3 build2.py --picture --cam harry.mp4    # Harry's facecam in the CAM lines (split_take.py's lines_src.json)
 Frames never touch the disk: each worker pipes its frames straight into ffmpeg."""
 import json, math, os, re, subprocess, sys
@@ -104,7 +105,7 @@ def top_bar(im, T):
         d.text((tx, BY + BH + 10), lab, font=f, fill=col, stroke_width=4, stroke_fill=INK)
     ic = icon(cur if cur >= 0 else 4); icx = min(max(fx, X0 + 30), X1 - 30)
     if k >= 1: im.alpha_composite(ic, (int(icx - ic.width / 2), int(BY + BH / 2 - ic.height + 8)))
-    reg("bar", (X0 - 6, BY - 40, X1 + 6, BY + BH + 50))
+    reg("bar", (X0 - 6, 32, X1, BY + BH + 50))
 
 # ------------------------------------------------------------------ the lockbox in the corner (from L08 to L30)
 LOCK_ON = LBY["L08"]["end"] + 0.1 + 0.85; LOCK_OFF = None
@@ -142,9 +143,22 @@ def caption(im, T):
     for b in blocks:
         if T >= b[0][0][1] - 0.05: bl = b
     if bl is None: return
-    f = PX(CAP_SIZE); d = ImageDraw.Draw(im); lh = int(CAP_SIZE * 1.42); y = CAP_BOTTOM - len(bl) * lh
-    for ln in bl:
-        txt = " ".join(w for w, _, _ in ln); wd = tw(txt, f); x = (W - wd) / 2; pad = 18
+    # Harry/main: the caption must not sit over a Tifo figure. If the centred block would cover a figure, it moves to the emptier side.
+    bodies = [v for k_, v in BOX.items() if k_.startswith("body:")]
+    size, x0c, x1c = CAP_SIZE, (W - CAP_W) / 2, (W + CAP_W) / 2
+    def hits(a0, a1, top): return sum(max(0, min(a1, b[2]) - max(a0, b[0])) * max(0, min(CAP_BOTTOM, b[3]) - max(top, b[1])) for b in bodies)
+    rows = bl
+    if bodies and hits(x0c, x1c, CAP_BOTTOM - len(bl) * int(CAP_SIZE * 1.42)) > 0:
+        size = 42; fz = PX(size); words = [x for ln in bl for x in ln]; rows, cur = [], []
+        for w_ in words:
+            if cur and tw(" ".join(x[0] for x in cur + [w_]), fz) > 800: rows.append(cur); cur = []
+            cur.append(w_)
+        if cur: rows.append(cur)
+        top = CAP_BOTTOM - len(rows) * int(size * 1.42)
+        x0c, x1c = min(((96, 940), (980, 1824)), key=lambda ab: hits(ab[0], ab[1], top))
+    f = PX(size); d = ImageDraw.Draw(im); lh = int(size * 1.42); y = CAP_BOTTOM - len(rows) * lh
+    for ln in rows:
+        txt = " ".join(w for w, _, _ in ln); wd = tw(txt, f); x = (x0c + x1c - wd) / 2; pad = 18
         d.rectangle([x - pad + 8, y + 8, x + wd + pad + 8, y + lh - 2], fill=(0, 0, 0, 255)); d.rectangle([x - pad, y, x + wd + pad, y + lh - 10], fill=WHITE)
         cx = x
         for w, t, e in ln:
@@ -285,3 +299,20 @@ if __name__ == "__main__":
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", R2 + "/picture.mp4"], check=True)
         for o in outs: os.remove(o)
         os.remove(lst); print(R2 + "/picture.mp4", f"{NF} frames, {TOTAL:.1f} s")
+    if "--patch" in ARGS:
+        """Drop a real still in (stills/heatmap.jpg is used by L02 and L33), then re-draw only those scenes over the finished picture.
+        Each scene is rendered alone (plus the next scene's 0.4 s wipe, which shows it) and laid over picture.mp4 at its own time."""
+        keys = [x for x in ARGS[ARGS.index("--patch") + 1:] if re.match(r"^L\d\d$|^END$", x)]; ins, flt, last = [], [], "[0:v]"
+        for n, key in enumerate(keys):
+            i = next(j for j, s_ in enumerate(SCN) if s_["key"] == key); a = SCN[i]["t0"]; b = SCN[i]["t1"]
+            if i + 1 < len(SCN) and "wipe" in SCN[i + 1]["flags"]: b = min(TOTAL, b + 0.4)
+            n0, n1 = int(round(a * FPS)), int(round(b * FPS)); out = f"{R2}/patch{n:02d}.mp4"; render_chunk((n0, n1, out))
+            ins += ["-itsoffset", f"{n0 / FPS:.4f}", "-i", out]
+            flt.append(f"{last}[{n + 1}:v]overlay=eof_action=pass:enable='between(t,{n0 / FPS - 0.001:.4f},{n1 / FPS - 0.001:.4f})'[v{n}]"); last = f"[v{n}]"
+            print("patched", key, f"{a:.2f}-{b:.2f} s")
+        tmp = R2 + "/picture_patched.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", R2 + "/picture.mp4"] + ins + ["-filter_complex", ";".join(flt), "-map", last,
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", tmp], check=True)
+        os.replace(tmp, R2 + "/picture.mp4")
+        for n in range(len(keys)): os.remove(f"{R2}/patch{n:02d}.mp4")
+        if os.path.exists(R2 + "/mix.wav"): subprocess.run([sys.executable, os.path.join(HERE, "mix2.py"), "--mux-only"], check=True)

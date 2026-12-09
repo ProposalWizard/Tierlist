@@ -227,6 +227,7 @@ KIT = {
     "home": dict(shirt=(0.80, 0.03, 0.06), shorts=(0.96, 0.96, 0.96), socks=(0.05, 0.05, 0.05), sleeve=(0.80, 0.03, 0.06)),
     "gk": dict(shirt=(0.12, 0.75, 0.28), shorts=(0.05, 0.35, 0.12), socks=(0.12, 0.75, 0.28), sleeve=(0.12, 0.75, 0.28)),
     "coach": dict(shirt=(0.05, 0.07, 0.16), shorts=(0.05, 0.07, 0.16), socks=(0.05, 0.07, 0.16), sleeve=(0.05, 0.07, 0.16)),
+    "city": dict(shirt=(0.20, 0.50, 0.85), shorts=(0.95, 0.95, 0.95), socks=(0.20, 0.50, 0.85), sleeve=(0.20, 0.50, 0.85)),
     "ref": dict(shirt=(0.06, 0.06, 0.07), shorts=(0.06, 0.06, 0.07), socks=(0.06, 0.06, 0.07), sleeve=(0.06, 0.06, 0.07)),
 }
 
@@ -294,6 +295,11 @@ def player(p):
     elif hs == "swept":   # Bruno: fuller swept-back hair, a bit of volume on top
         sph(pid + "_hair", (0, -0.035, 0.39), 0.236, hairm, parent=hp, scale=(1.0, 1.02, 0.86))
         sph(pid + "_quiff", (0, 0.04, 0.53), 0.16, hairm, parent=hp, scale=(1.05, 1.15, 0.55))
+    elif hs == "bun":     # long blond hair pulled back, tied in a bun at the back of the head
+        sph(pid + "_hair", (0, -0.03, 0.37), 0.236, hairm, parent=hp, scale=(1.0, 1.02, 0.88))
+        sph(pid + "_hairback", (0, -0.09, 0.27), 0.2, hairm, parent=hp, scale=(1.0, 0.9, 1.0))
+        sph(pid + "_bun", (0, -0.22, 0.48), 0.1, hairm, parent=hp, scale=(1.0, 0.95, 1.0))
+        cyl(pid + "_tie", (0, -0.17, 0.45), 0.06, 0.04, mat("hairtie", (0.05, 0.05, 0.06)), parent=hp, verts=10, rot=(1.1, 0, 0))
     elif hs == "buzz":
         sph(pid + "_hair", (0, -0.01, 0.34), 0.226, hairm, parent=hp, scale=(1, 0.97, 0.95))
     elif hs == "curly":   # Zirkzee: tight dark curls on top
