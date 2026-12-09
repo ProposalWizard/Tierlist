@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c width=1080 height=1920></canvas><script>
+// Finishing-position-by-year bar video (one club, one league). Format copied from a Barcelona La Liga reel; our own drawing + sound.
+// D: {club,league,from,to,maxPos,rows:[{y,p}],crest,crestBig,leagueLogo,brand,t0,per,grow}
+const cv=document.getElementById('c'),g=cv.getContext('2d');let D,IM={};
+const X0=250,X1=1000,RY=250,RH=57.5;
+const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+window.setup=async d=>{D=d;for(const k of['crest','crestBig','leagueLogo','brand'])IM[k]=await ld(d[k]);await document.fonts.load('900 40px Montserrat').catch(()=>{});};
+window.DUR=()=>D.t0+D.rows.length*D.per+D.endHold;
+const X=p=>X0+(D.maxPos-p)/(D.maxPos-1)*(X1-X0);
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+const F=(s,w=900)=>`italic ${w} ${s}px Montserrat,Arial Black,sans-serif`;
+function ord(p){return p==1?'WINNER':p+(p%10==1&&p!=11?'ST':p%10==2&&p!=12?'ND':p%10==3&&p!=13?'RD':'TH')}
+function trophy(cx,cy,s,a=1){g.save();g.globalAlpha=a;g.translate(cx,cy);g.scale(s,s);g.fillStyle='#ffd23a';g.strokeStyle='#8a6500';g.lineWidth=2;
+ g.beginPath();g.moveTo(-14,-18);g.lineTo(14,-18);g.quadraticCurveTo(14,4,0,8);g.quadraticCurveTo(-14,4,-14,-18);g.fill();g.stroke();
+ g.beginPath();g.arc(-14,-10,6,Math.PI/2,Math.PI*1.5);g.stroke();g.beginPath();g.arc(14,-10,6,-Math.PI/2,Math.PI/2);g.stroke();
+ g.fillRect(-2,8,4,8);g.fillRect(-9,16,18,5);g.strokeRect(-9,16,18,5);g.restore()}
+window.draw=t=>{
+ // background
+ let gr=g.createRadialGradient(540,900,100,540,900,1300);gr.addColorStop(0,'#2a2200');gr.addColorStop(.6,'#0d0b00');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
+ if(IM.crestBig){g.save();g.globalAlpha=.20+.02*Math.sin(t*1.3);const s=1500;g.drawImage(IM.crestBig,540-s/2,980-s/2,s,s);g.restore()}
+ // vertical lines
+ const nR=D.rows.length;
+ for(let p=D.maxPos;p>=1;p--){const x=X(p);g.strokeStyle=p>=D.maxPos-2?'#ff2a2a':p==D.maxPos-3?'#ff7a7a':p==1?'#ffd23a':p<=D.euro?'#46d246':'rgba(255,255,255,.85)';g.lineWidth=p==1?4:2.5;g.beginPath();g.moveTo(x,RY-6);g.lineTo(x,RY+nR*RH+4);g.stroke()}
+ // header
+ if(IM.leagueLogo){g.drawImage(IM.leagueLogo,58,128,110,110)}
+ g.textBaseline='middle';
+ for(let p=D.maxPos;p>=2;p--){const x=X(p),red=p>=D.maxPos-2;g.fillStyle=red?'#ff3030':'#fff';g.font=F(p%2?34:38,900);g.textAlign='center';g.fillText(p,x,(p%2?190:168));}
+ trophy(X(1)+2,185,1.5);
+ // rows
+ for(let i=0;i<nR;i++){const r=D.rows[i],y=RY+i*RH,ts=D.t0+i*D.per,k=ease((t-ts)/D.grow);
+  const xe=X0-5+(X(r.p)-(X0-5))*k;
+  if(k>0){g.save();g.globalAlpha=.94;const bg=g.createLinearGradient(0,y,0,y+RH-4);bg.addColorStop(0,'#ffe83a');bg.addColorStop(1,'#f2c800');g.fillStyle=bg;g.fillRect(X0-8,y+1,xe-X0+8,RH-5);g.restore();
+   if(t>ts+D.grow*.55){const a=ease((t-ts-D.grow*.55)/.25);g.save();g.globalAlpha=a;g.fillStyle='#111';g.textAlign='center';const w=ord(r.p);
+    const mid=(X0+X(r.p))/2;g.font=F(r.p==1?46:46,900);
+    if(r.p==1){g.fillText(w,mid,y+RH/2-1)}else{const n=String(r.p),sf=w.slice(n.length);g.font=F(46,900);const wn=g.measureText(n).width;g.font=F(30,900);const ws=g.measureText(sf).width;g.textAlign='left';g.font=F(46,900);g.fillText(n,mid-(wn+ws)/2,y+RH/2-1);g.font=F(30,900);g.fillText(sf,mid-(wn+ws)/2+wn+2,y+RH/2+3)}g.restore()}
+   if(IM.crest){const s=44,pop=1+.35*Math.max(0,1-(t-ts-D.grow)/.3)*(t>ts+D.grow?1:0);g.save();g.translate(xe-2,y+RH/2-2);g.scale(pop,pop);g.drawImage(IM.crest,-s/2,-s/2,s,s);g.restore()}
+   // winner flash
+   if(r.p==1&&t>ts+D.grow&&t<ts+D.grow+.7){const f=1-(t-ts-D.grow)/.7;g.save();g.globalAlpha=f*.6;g.fillStyle='#fff';g.fillRect(X0-8,y+1,X1-X0+30,RH-5);g.restore()}
+  }
+  // year tile (always visible)
+  g.fillStyle='#161200';g.fillRect(62,y+1,176,RH-5);g.strokeStyle='#ffe000';g.lineWidth=2;g.strokeRect(62,y+1,176,RH-5);
+  g.fillStyle='#ffe83a';g.font=F(44,900);g.textAlign='left';g.fillText(r.y,72,y+RH/2-1);if(IM.crest)g.drawImage(IM.crest,192,y+7,40,40);
+ }
+ // bottom text
+ g.save();g.textAlign='center';g.font=F(52,900);g.shadowColor='#ffe000';g.shadowBlur=26+8*Math.sin(t*3);g.fillStyle='#ffe83a';g.fillText(`${D.from} - ${D.club} - ${D.to}`,540,RY+nR*RH+46);g.restore();
+ if(IM.brand){const h=96,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,540-w/2,1800,w,h)}
+};
+</script>
