@@ -1,4 +1,4 @@
-# Haaland: "Why Does Haaland Barely Touch the Ball?": structure draft 4 (9 Dec 2026)
+# Haaland: "Why Does Haaland Barely Touch the Ball?": structure draft 5 (9 Dec 2026)
 
 Draft 3 (Harry, 9 Dec): the promise ends on the Golden Boot line; each reason mixes a great with a present-day player, often as an off-hand nod ("X does this well at Y, we saw it against Z").
 
@@ -23,8 +23,8 @@ CHECK = not verified yet. Nothing marked CHECK goes in the final script until it
 |---|---|---|
 | 0:00 | "Last night at the Camp Nou, Erling Haaland touched the ball 24 times. (CHECK)" | 3D: Haaland standing still; the ball goes round everyone else. A touch counter in the corner ticks slowly. |
 | 0:05 | "Barcelona's goalkeeper touched it more. (CHECK) And Haaland still scored." | The keeper's counter overtakes his. Cut: the 73' header, real still. |
-| 0:10 | "And this is a pattern we see a lot with Erling Haaland." | Three of his touch counters from other games flash past, all low (CHECK which games). |
-| 0:14 | "By the end of this video, you'll see the one thing that explains how he's always top of the Golden Boot charts, while touching the ball less than anyone." | One tile covered by a "?" (the Golden Boot trophy outline behind it). One breath. |
+| 0:10 | "And this is a pattern we see a lot with Erling Haaland." Said OVER the visual, not a pause before it. | Three of his low touch counters from other games flash past on the line itself, one per beat (CHECK which games). |
+| 0:14 | "By the end of this video, you'll see the one thing that explains how he's always top of the Golden Boot charts, while touching the ball far less than other strikers." | One tile covered by a "?" (the Golden Boot trophy outline behind it). One breath. |
 | 0:27 | "So let's start with those 24 touches." | The top-down pitch slides in. |
 | 0:30 | "Here's every single one." | 24 dots drop onto the pitch, one by one, with a tick sound. Most land far from goal. |
 | 0:31 | "Most of them are nowhere near goal. Lay-offs, flick-ons, one-twos." | The dots far from goal grey out. |
@@ -32,11 +32,11 @@ CHECK = not verified yet. Nothing marked CHECK goes in the final script until it
 | 0:39 | "Five touches inside the box. (CHECK) And one of them was the goal." | One dot turns gold, in the six-yard box. |
 | 0:44 | "Now turn those touches into a heat map." | The dots melt into a heat map. |
 | 0:47 | "Remember that red square. It'll come back." | Only the six-yard box glows red. Plant. |
-| 0:51 | Face, 2 s: "Two yards. Remember that too." (half a line, not a silent nod) | Harry, wider shot, mic out of shot. |
+| 0:51 | (cut: the "Two yards. Remember that too." plant. One plant only: the red square.) | |
 | 0:53 | "The goal itself? Seventy-third minute. A set piece, a cross, and a header from about two yards." | The goal rebuilt in 3D, next to the real still (YouTube only). |
-| 1:02 | "His only real chance. His only goal." | Freeze on the ball in the net. |
-| 1:05 | "So let's get into the four reasons Haaland can score as much as anyone in Europe, while touching the ball less than a lot of goalkeepers." (CHECK: keeper touch averages) | The four "?" on the bar pulse. |
-| 1:14 | "And the last one is the one almost nobody talks about." | The last "?" glows. |
+| 1:02 | (cut: "His only real chance. His only goal.") | Freeze on the ball in the net, 1 s, a hit sound. The picture says it. |
+| 1:03 | FACECAM, straight to camera: "So let's get into why." | Harry on camera, the first face moment, with energy. The four "?" on the bar pulse behind the cut back. |
+| 1:06 | "And the last reason is the one almost nobody talks about." | The last "?" glows. |
 
 ## 1:20 onward: the four reasons, each with a comparison
 | ~Time | Chapter | The idea | Compared with | On screen | Device |
@@ -51,8 +51,16 @@ CHECK = not verified yet. Nothing marked CHECK goes in the final script until it
 | 5:40 | Callback | "Remember that red square? That's where all four meet." | The heat map from 0:47 returns | Pays off the plant |
 | 5:55 | End line | "When Haaland disappears for 70 minutes, he isn't missing. He's hiding." | Cut to the end screen | Loops back to the opening. No recap. |
 
+## Draft 5 changes (Harry said yes, 9 Dec, after re-test 1)
+- "Four reasons" line cut; facecam "So let's get into why." at 1:03, then "the last reason is the one almost nobody talks about".
+- Bridge line said over the three flashing counters, no pause.
+- One plant only (the red square): "Two yards. Remember that too." and "His only real chance. His only goal." cut.
+- Promise: "far less than other strikers" (no clash with the keeper line).
+- 3:50 tease made vaguer: "a night that doesn't go to plan".
+- Lines after 1:06 run about 10 s earlier than written.
+
 ## Draft 4 changes (Harry said yes to all, 9 Dec, after the retention test)
-- Promise shortened to one clause (~6 s); "one of his worst nights" moves to the 3:50 reset as its own tease ("And then there's the night it all went wrong...", said at the end of reason 3).
+- Promise shortened to one clause (~6 s); "one of his worst nights" moves to the 3:50 reset as its own tease ("And then there's a night that doesn't go to plan...", said at the end of reason 3).
 - The Magnet opens on 10 s of the magnet picture, NO numbers; the two shots it set up (52' Doku, 88' Cherki) come after, as the payoff. The present-day player leads; the great comes second.
 - One touch: one real one-touch goal next to one two-touch miss in 3D, ONE number only.
 - Ending: say "He isn't missing. He's hiding." first, then the red square glows (callback), then a 3-5 s end screen (Harry: "3-5 seconds of end screen, it's good for the channel"). No recap.
