@@ -275,9 +275,21 @@ def main():
         box = [v * k for v in p["box"]]
         cx, cy = p["chest"][0] * k, p["chest"][1] * k
         mask = body_mask(np.asarray(big), box, (cx, cy), p["size"] * k)
-        for ex in p.get("exclude", []):                   # someone else's kit / the pennant
-            x0e, y0e, x1e, y1e = [int(v * k) for v in ex]
-            mask[y0e:y1e, x0e:x1e] = 0
+        if p.get("exclude") or p.get("not_hue"):
+            import cv2
+            keep = np.ones_like(mask)
+            for ex in p.get("exclude", []):               # e.g. the pennant
+                x0e, y0e, x1e, y1e = [int(v * k) for v in ex]
+                keep[y0e:y1e, x0e:x1e] = 0
+            if p.get("not_hue"):                          # e.g. the keeper's light-blue kit
+                lo, hi, smin, vmin = p["not_hue"]           # hue range, and (sat >= smin or val >= vmin)
+                hsv = cv2.cvtColor(np.asarray(big)[:, :, ::-1].copy(), cv2.COLOR_BGR2HSV)
+                hit = (hsv[:, :, 0] >= lo) & (hsv[:, :, 0] <= hi)
+                hit = (hit & ((hsv[:, :, 1] >= smin) | (hsv[:, :, 2] >= vmin))).astype(np.uint8)
+                hit = cv2.morphologyEx(hit, cv2.MORPH_OPEN, np.ones((11, 11), np.uint8))  # drop specks
+                keep[hit > 0] = 0
+            keep = cv2.GaussianBlur(keep, (0, 0), 6)      # no hard edges
+            mask = mask * keep
         src = shield if p["badge"] == "retired" else Image.open(p["badge"]).convert("RGBA")
         bw = int(p["size"] * k)
         bh = int(bw * src.height / src.width)
