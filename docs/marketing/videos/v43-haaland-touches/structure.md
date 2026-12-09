@@ -1,4 +1,7 @@
-# Haaland: "Why Does Haaland Barely Touch the Ball?": structure draft 2 (9 Dec 2026)
+# Haaland: "Why Does Haaland Barely Touch the Ball?": structure draft 3 (9 Dec 2026)
+
+Draft 3 (Harry, 9 Dec): the promise ends on the Golden Boot line; each reason mixes a great with a present-day player, often as an off-hand nod ("X does this well at Y, we saw it against Z").
+
 
 Changes from draft 1 (Harry's notes, 9 Dec):
 - Cold open gets a bridge: "And this is a pattern we see a lot with Erling Haaland."
@@ -21,9 +24,9 @@ CHECK = not verified yet. Nothing marked CHECK goes in the final script until it
 | 0:00 | "Last night at the Camp Nou, Erling Haaland touched the ball 24 times. (CHECK)" | 3D: Haaland standing still; the ball goes round everyone else. A touch counter in the corner ticks slowly. |
 | 0:05 | "Barcelona's goalkeeper touched it more. (CHECK) And Haaland still scored." | The keeper's counter overtakes his. Cut: the 73' header, real still. |
 | 0:10 | "And this is a pattern we see a lot with Erling Haaland." | Three of his touch counters from other games flash past, all low (CHECK which games). |
-| 0:14 | "By the end of this video, you'll see the movement most people never notice, one of his worst nights in a City shirt, and the one thing that sums up his whole game." | Three tiles, each covered by a "?". Short, one breath. |
-| 0:24 | "So let's start with those 24 touches." | The top-down pitch slides in. |
-| 0:27 | "Here's every single one." | 24 dots drop onto the pitch, one by one, with a tick sound. Most land far from goal. |
+| 0:14 | "By the end of this video, you'll see the movement most people never notice, one of his worst nights in a City shirt, and the one thing that sums up how he can always be at the top of the Golden Boot charts, while touching the ball far less than everyone else." | Three tiles, each covered by a "?". Short, one breath. |
+| 0:27 | "So let's start with those 24 touches." | The top-down pitch slides in. |
+| 0:30 | "Here's every single one." | 24 dots drop onto the pitch, one by one, with a tick sound. Most land far from goal. |
 | 0:31 | "Most of them are nowhere near goal. Lay-offs, flick-ons, one-twos." | The dots far from goal grey out. |
 | 0:37 | "But look at this." | Five dots stay lit, all in the box. |
 | 0:39 | "Five touches inside the box. (CHECK) And one of them was the goal." | One dot turns gold, in the six-yard box. |
@@ -47,6 +50,15 @@ CHECK = not verified yet. Nothing marked CHECK goes in the final script until it
 | 4:50 | ? 4 → THE BIG REVEAL | He isn't doing one new thing. He moves like the magnet strikers, hides like Messi, finishes like Inzaghi, and reads space like Thomas Müller (CHECK: Müller's "Raumdeuter", the space interpreter). All at once, in one body. | The greats, side by side | The four comparison players appear as silhouettes, then fill in, one per reason; Haaland in the middle | Biggest reveal last. Pays off "the one thing that sums up his whole game" |
 | 5:40 | Callback | "Remember that red square? That's where all four meet." | The heat map from 0:47 returns | Pays off the plant |
 | 5:55 | End line | "When Haaland disappears for 70 minutes, he isn't missing. He's hiding." | Cut to the end screen | Loops back to the opening. No recap. |
+
+## Present-day nods (Harry, 9 Dec): a mix, not only greats
+Each reason gets one great AND one current player, said as an aside: "Gyökeres does this well at Arsenal, as we saw against <team>". Every candidate below is CHECK: pick from games in the last 2-3 weeks, with the match named on screen as a still.
+| Reason | Great | Present-day candidates (CHECK recent form) |
+|---|---|---|
+| The magnet | Drogba / Lewandowski | Gyökeres (Arsenal), Isak (Liverpool) |
+| Hide, then pounce | Messi | Lautaro Martínez (Inter), Ekitike (Liverpool) |
+| Every touch costs time | Inzaghi / Van Nistelrooy | a striker with mostly one-touch goals this season (find from data) |
+| Contrast, used once | | Harry Kane (Bayern): scores as much, but touches it far MORE (drops deep). Shows two roads to the same Golden Boot |
 
 ## Open questions
 1. The comparison players: Drogba or Lewandowski for the magnet? Messi for hiding is the strongest. Inzaghi or Van Nistelrooy for finishing?
