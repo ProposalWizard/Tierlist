@@ -322,6 +322,7 @@ def draw_bubble(im, T, i):
     s = SCN[i]; style = FACE_SCENES.get(s["key"])
     if style is None: return
     cx, cy = bubble_xy(i); d = BD if style == "bubble" else 360; u = T - s["t0"]
+    cx = min(cx, W - 60 - d / 2); cy = min(cy, H - 50 - d / 2)          # keep the whole face inside the frame
     wd_ = 0.4 if "wipe" in s["flags"] else 0.0
     k = min(eout(min(1, max(0, u - wd_) / 0.28)), eout(min(1, max(0, s["t1"] - T - 0.05) / 0.25)))
     if k <= 0.02: return
