@@ -13,9 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from timings import map_words, LEAD, LAST_POST, END_SCREEN, CHAPTER     # v2's matcher + constants (read-only)
 
 REC = "/home/user/Tierlist/.recordings/v43/long/v4"; SR = 48000
-EDL = json.load(open(os.path.join(HERE, "edl_v3.json")))
-HOLD = {"L08": 0.35, "L11": 0.45, "L19": 1.3, "L20": 0.3, "L30": 0.3}  # v2's held beats, shortened (lockbox, magnet hum, 3-2-1, stop)
-LINE_GAP, IN_CAP, JOIN_IN = 0.16, 0.45, 0.22
+EDL = json.load(open(os.path.join(HERE, "edl_v4.json")))
+HOLD = {"L08": 0.2, "L19": 0.8, "L30": 0.2}   # v4: only the 3 visual beats (lockbox, 3-2-1, unlock); Harry: no dead gaps
+LINE_GAP, IN_CAP, JOIN_IN = 0.16, 0.30, 0.20
 MAXGAP, JOIN, SENT = 0.85, 0.42, 0.18
 CLEAN = "highpass=f=70,afftdn=nr=10:nf=-50:tn=1,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,equalizer=f=3500:t=q:w=1.5:g=1.5"
 
@@ -93,7 +93,8 @@ def main():
         rows[i]["clips"].append(dict(src_in=round(a, 3), src_out=round(b, 3), at=round(T, 3)))
         out.append(seg); T += b - a; prev = (i, a, b)
     v = np.concatenate([np.zeros(int(LEAD * SR), np.float32)] + out); voice_end = len(v) / SR
-    total = voice_end + LAST_POST + END_SCREEN; v = np.pad(v, (0, int(total * SR) + SR - len(v)))
+    total = voice_end + LAST_POST + 8.0;   # v4: a 14 s YouTube end screen (L34 + 8 s)
+    v = np.pad(v, (0, int(total * SR) + SR - len(v)))
     sf.write(REC + "/voice.wav", v, SR, subtype="PCM_16")
     # 3. word times from the finished voice
     from faster_whisper import WhisperModel

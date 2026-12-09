@@ -1,0 +1,501 @@
+{
+ "source": "/home/user/Tierlist/.recordings/v43/long/harry/rec.mp4",
+ "note": "v3 edit decision list. One row per spoken line, in order. clips = [source in, source out] in seconds of rec.mp4 (timings3.py snaps each edge to the nearest quiet point). text = what Harry actually said, names spelled right. cam = his facecam is the picture for this line; fx = the facecam_fx effect on it. why = why this take. | v4: lines cut and takes changed per Harry's Frame.io notes, see cut_v4",
+ "lines": [
+  {
+   "key": "L01",
+   "chapter": "open",
+   "clips": [
+    [
+     12.25,
+     16.15
+    ],
+    [
+     23.1,
+     25.3
+    ]
+   ],
+   "text": "Erling Haaland is one of the best goalscorers we've seen in modern football. But he barely touches the ball.",
+   "why": "only full read of the first half; his retake of 'But he barely touches the ball' (23 s) has the pause before 'he' and runs straight into L02",
+   "cam": true
+  },
+  {
+   "key": "L02",
+   "chapter": "open",
+   "clips": [
+    [
+     25.3,
+     31.0
+    ]
+   ],
+   "text": "On Tuesday at the Camp Nou, this was every single touch he had. Twenty-four in total.",
+   "why": "one take, clean",
+   "cam": false
+  },
+  {
+   "key": "L03",
+   "chapter": "open",
+   "clips": [
+    [
+     31.25,
+     37.35
+    ],
+    [
+     38.8,
+     41.15
+    ]
+   ],
+   "text": "And that's normal for him. He averages about twenty-four touches every ninety minutes, one of the lowest in the Premier League. Some teams' goalkeepers get more.",
+   "why": "one take; 'Some teams' goalkeepers get more' is his added beat after a breath",
+   "cam": false
+  },
+  {
+   "key": "L04",
+   "chapter": "open",
+   "clips": [
+    [
+     43.2,
+     47.7
+    ]
+   ],
+   "text": "So the easy take is that he's a passenger in games, he goes missing.",
+   "why": "v4: tail 'when City don't feed him, he's not involved' cut (restates 'goes missing'; gets the Magnet in sooner)",
+   "cam": false
+  },
+  {
+   "key": "L05",
+   "chapter": "open",
+   "clips": [
+    [
+     56.7,
+     59.4
+    ],
+    [
+     62.2,
+     70.2
+    ]
+   ],
+   "text": "And there's examples of this. Like in March at the Bernabéu, he had ten touches and no shots, and that's exactly what people said.",
+   "why": "v4: Harry's bridge 'And there is examples of this' (56.8 s) put back before 'Like in March' (Frame.io 34.8)",
+   "cam": false
+  },
+  {
+   "key": "L06",
+   "chapter": "open",
+   "clips": [
+    [
+     77.75,
+     81.4
+    ],
+    [
+     89.45,
+     91.75
+    ]
+   ],
+   "text": "But against Barcelona, with barely more of the ball, he scored. And two of his passes set up City's best chances.",
+   "why": "first half of take 1 (clean) + the clean second half from take 3; take 2 stumbled ('passes, but')",
+   "cam": false
+  },
+  {
+   "key": "L08",
+   "chapter": "open",
+   "clips": [
+    [
+     146.12,
+     151.15
+    ]
+   ],
+   "text": "He does three things almost nobody watches, and some of the best strikers ever played the same way.",
+   "why": "same take, straight on",
+   "cam": false
+  },
+  {
+   "key": "L09",
+   "chapter": "open",
+   "cam": false,
+   "clips": [
+    [
+     157.2,
+     162.7
+    ]
+   ],
+   "text": "By the end of this video, you'll know exactly why twenty-four touches is more than enough for Erling Haaland.",
+   "why": "only take; was a HARRY ON CAMERA slot"
+  },
+  {
+   "key": "L10",
+   "chapter": "magnet",
+   "clips": [
+    [
+     170.1,
+     175.55
+    ]
+   ],
+   "text": "Number one starts before he even gets on the ball. Watch the two defenders, not just Haaland.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L11",
+   "chapter": "magnet",
+   "clips": [
+    [
+     176.35,
+     181.95
+    ]
+   ],
+   "text": "Nobody's passed to him, and he knows he might not get the ball. But the two men marking him have already started to move.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L12",
+   "chapter": "magnet",
+   "clips": [
+    [
+     186.7,
+     189.1
+    ]
+   ],
+   "text": "And now look at the gap behind them.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L13",
+   "chapter": "magnet",
+   "clips": [
+    [
+     189.8,
+     197.75
+    ]
+   ],
+   "text": "Against Barcelona, both of City's best chances came from that. Doku in the fifty-second minute, and Cherki in the eighty-eighth, both from his passes.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L14",
+   "chapter": "magnet",
+   "clips": [
+    [
+     198.7,
+     204.0
+    ]
+   ],
+   "text": "It sounds like an excuse for a quiet night, but look how much space he makes just by standing there.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L15",
+   "chapter": "magnet",
+   "clips": [
+    [
+     222.3,
+     228.7
+    ]
+   ],
+   "text": "Karim Benzema spent years doing this at Madrid, and Ronaldo ended up scoring a lot of the goals.",
+   "why": "v4: the LAST complete take (222.4 s), per Harry 'there was a better take'. Others: 204.5 (broke off), 207.7 (v3's), 214.6 (complete, 'ended up scoring'), 220.2 (broke off)",
+   "cam": false
+  },
+  {
+   "key": "L16",
+   "chapter": "hide",
+   "clips": [
+    [
+     232.65,
+     236.75
+    ],
+    [
+     247.4,
+     248.15
+    ]
+   ],
+   "text": "Being followed is one thing, but the next part is the one that wins him Golden Boots. He disappears.",
+   "why": "take 1 up to 'Golden Boots' + the short 'He disappears.' from take 2 ('out of defender's sights' dropped, as in the script)",
+   "cam": false
+  },
+  {
+   "key": "L17",
+   "chapter": "hide",
+   "clips": [
+    [
+     250.55,
+     254.75
+    ]
+   ],
+   "text": "A defender can only watch the ball or the man. Never both. Watch his eyes.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L18",
+   "chapter": "hide",
+   "clips": [
+    [
+     255.45,
+     259.15
+    ]
+   ],
+   "text": "Haaland waits for the second he looks at the ball, and steps out of the beam.",
+   "why": "take 1 of 6: matches the script and flows from L17; later takes have a long stall on 'the... exact second' or an interruption",
+   "cam": false
+  },
+  {
+   "key": "L19",
+   "chapter": "hide",
+   "clips": [
+    [
+     303.9,
+     308.0
+    ]
+   ],
+   "text": "So the cross is coming. Does he go near post or far post? Pick one.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L20",
+   "chapter": "hide",
+   "clips": [
+    [
+     310.55,
+     312.3
+    ]
+   ],
+   "text": "Neither. He stops.",
+   "why": "only take, his own pause kept",
+   "cam": false
+  },
+  {
+   "key": "L21",
+   "chapter": "hide",
+   "clips": [
+    [
+     313.5,
+     317.45
+    ]
+   ],
+   "text": "The defender keeps running, and the space opens up right where Haaland is standing.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L22",
+   "chapter": "hide",
+   "clips": [
+    [
+     339.55,
+     347.2
+    ]
+   ],
+   "text": "He did it in the Manchester derby in twenty twenty-two. Martínez backed off toward his own goal, Haaland stood still, and the pull-back found him ten yards out.",
+   "why": "take 3 (his 'Again'): take 1 said 'minute 22', take 2 had a restart",
+   "cam": false
+  },
+  {
+   "key": "L23",
+   "chapter": "hide",
+   "clips": [
+    [
+     363.35,
+     374.35
+    ]
+   ],
+   "text": "Messi is quite renowned for doing a version of this. Like at the World Cup, FIFA's tracking had him walking for about sixty-four percent of the distance he covered. For the rest, he's standing, and he's gone.",
+   "why": "take 2: his rewritten Messi line (take 1 was the old script); the later 'for the rest, people can't really track him' tries are cut",
+   "cam": false
+  },
+  {
+   "key": "L24",
+   "chapter": "time",
+   "clips": [
+    [
+     385.7,
+     390.95
+    ]
+   ],
+   "text": "But hiding only works if he can finish before anyone catches up, which is the third thing he does well.",
+   "why": "only take; on camera: it opens part three",
+   "cam": false
+  },
+  {
+   "key": "L25",
+   "chapter": "time",
+   "clips": [
+    [
+     392.3,
+     395.45
+    ]
+   ],
+   "text": "Every extra touch gives a defender time to close him down.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L25b",
+   "chapter": "time",
+   "clips": [
+    [
+     399.3,
+     405.3
+    ]
+   ],
+   "text": "We see many attackers in the Premier League take too many touches, and the intensity is just too high to score goals.",
+   "why": "NEW line; take 2 (take 1 broke off at 'take touch')",
+   "cam": false
+  },
+  {
+   "key": "L25c",
+   "chapter": "time",
+   "clips": [
+    [
+     408.0,
+     410.15
+    ]
+   ],
+   "text": "So he hits it first time.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L26",
+   "chapter": "time",
+   "clips": [
+    [
+     421.4,
+     428.85
+    ]
+   ],
+   "text": "His goal at the Camp Nou was a free kick, a cross that took a deflection, and a header from point-blank range. One single touch.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L27",
+   "chapter": "time",
+   "clips": [
+    [
+     438.8,
+     443.3
+    ]
+   ],
+   "text": "In his first Premier League season, twenty-eight of his first thirty-three goals were one touch.",
+   "why": "take 2; take 1 said 'were his first touch'",
+   "cam": false
+  },
+  {
+   "key": "L28",
+   "chapter": "time",
+   "clips": [
+    [
+     444.1,
+     449.65
+    ]
+   ],
+   "text": "Ruud van Nistelrooy was the same. Ninety-five Premier League goals, and only one was from outside the box.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L29",
+   "chapter": "time",
+   "clips": [
+    [
+     450.5,
+     453.45
+    ],
+    [
+     467.7,
+     476.85
+    ]
+   ],
+   "text": "The catch is that when the ball doesn't come, it does look terrible. Madrid in March, ten touches, and everyone says that he went missing. But when he scores, nobody counts the touches. Ronaldo got the same treatment for years.",
+   "why": "take 1 for the first sentence (clean) + take 2 for the rest: take 1 trailed off at 'nobody counts'",
+   "cam": false
+  },
+  {
+   "key": "L30",
+   "chapter": "answer",
+   "clips": [
+    [
+     478.4,
+     480.15
+    ]
+   ],
+   "text": "So, here's what's in the box.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L31",
+   "chapter": "answer",
+   "cam": false,
+   "clips": [
+    [
+     481.4,
+     490.25
+    ]
+   ],
+   "text": "He pulls defenders like Benzema, he hides like Messi, he finishes like van Nistelrooy, and he reads space like Thomas Müller, who made up a word for it: Raumdeuter.",
+   "why": "only take; ends on 'Raumdeuter' because 'the space...' trails off unfinished"
+  },
+  {
+   "key": "L32",
+   "chapter": "answer",
+   "clips": [
+    [
+     491.65,
+     496.15
+    ]
+   ],
+   "text": "That's how he's won three Golden Boots in four seasons on fewer touches than anyone else.",
+   "why": "only take; on camera with the Golden Boots card behind him",
+   "cam": false
+  },
+  {
+   "key": "L33",
+   "chapter": "answer",
+   "clips": [
+    [
+     497.1,
+     502.85
+    ]
+   ],
+   "text": "Here's that Barcelona game again. Twenty-four touches, and now you know what every one of them was for.",
+   "why": "only take",
+   "cam": false
+  },
+  {
+   "key": "L34",
+   "chapter": "outro",
+   "cam": false,
+   "clips": [
+    [
+     503.55,
+     509.5
+    ]
+   ],
+   "text": "If you want this kind of analysis on another player, tell me who in the comments, and make sure to subscribe. It really helps us out.",
+   "why": "his own CTA; was a HARRY ON CAMERA slot"
+  }
+ ],
+ "cut": [
+  "0-12 s slate ('this is Erling Haaland long form')",
+  "56.8-62.9 'And there is examples of this. Like'",
+  "every retake not listed above",
+  "260-267 'And that's what Haaland does best. He watches the defender's eyes' (4 s stall mid-line)",
+  "288 'Yeah, I'm doing something' (chatter)",
+  "376-381 'For the rest, people can't really track him' tries",
+  "510-525 his note about the script ('a line at the start about the box') - a note to us, not content"
+ ],
+ "cut_v4": {
+  "L07": "So it's the same player, a similar amount of touches, and you'd call one night great and the other a disaster. (wind-up: repeats L05/L06)",
+  "L07b": "But the question is: which one is the real Haaland? (wind-up question; had a 'But the, the' stumble)",
+  "L07c": "And how does he keep up with Europe's elite goalscorers whilst barely touching the ball? (repeats L01's point; a second take of it sat at 131.8 s)",
+  "L08a": "Well, it's not luck and it's not laziness. (wind-up; the two-finger gesture Harry asked to cut was in this take)",
+  "L04 tail": "...when City don't feed him, he's not involved. (restates 'he goes missing')"
+ }
+}
