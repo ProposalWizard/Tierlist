@@ -1,0 +1,30 @@
+1 1992–93|Marco van Basten OK
+libpng warning: iCCP: known incorrect sRGB profile
+7 1993–94|Luc Nilis OK
+13 1994–95|Marco Simone OK
+19 1995–96|Patrick Kluivert OK
+25 1997–98|Alessandro Del Piero OK
+31 1998–99|Dwight Yorke OK
+37 1999–00|Raúl OK
+43 2000–01|Giovane Élber OK
+49 2001–02|Giovane Élber OK
+55 2003–04|Fernando Morientes OK
+61 2004–05|Adriano OK
+67 2005–06|David Trezeguet NONE
+73 2006–07|Fernando Morientes NONE
+79 2007–08|Steven Gerrard OK
+85 2009–10|Lionel Messi OK
+91 2010–11|Mario Gómez OK
+97 2011–12|Cristiano Ronaldo OK
+103 2012–13|Lionel Messi OK
+109 2013–14|Sergio Agüero OK
+115 2015–16|Cristiano Ronaldo OK
+121 2016–17|Lionel Messi OK
+127 2017–18|Sadio Mané OK
+133 2018–19|Cristiano Ronaldo OK
+139 2019–20|Dries Mertens NONE
+145 2021–22|Karim Benzema OK
+151 2022–23|Mohamed Salah NONE
+157 2023–24|Erling Haaland OK
+163 2024–25|Harry Kane OK
+169 2025–26|Julián Alvarez OK

@@ -32,10 +32,13 @@ repf=H+f'/report_{PART}.json';rep=json.load(open(repf)) if os.path.exists(repf) 
 for k,(season,p) in enumerate(items):
     if k%NP!=PART: continue
     key=season+'|'+p['name']
+    if os.environ.get('ONLY') and key not in json.load(open(os.environ['ONLY'])): continue
     out=f"{H}/photos/{season}_{slug(p['name'])}.jpg"
     if os.path.exists(out) or key in rep: continue
     y=int(season[:4]);sn=norm(p['name'].split()[-1]);club=p['club'].split(' / ')[-1]
     qs=[f"{p['name']} {club} {y}",f"{p['name']} {club} {y+1} Champions League",f"{p['name']} {y} headshot portrait",f"{p['name']} {club} {y} close up face"]
+    if os.environ.get('RETRY'): qs=[f"{p['name']} {club} getty images",f"{p['name']} {club} {y+1}",f"{p['name']} {club} portrait",f"{p['name']} {club} {y} goal celebration",f"{p['name']} footballer {y}"]
+    if os.environ.get('QS'): qs=json.load(open(os.environ['QS']))[key]
     best=None
     for q in qs:
         res=[]
@@ -43,14 +46,14 @@ for k,(season,p) in enumerate(items):
             try: res=DDGS().images(q,max_results=25);break
             except Exception: time.sleep(8*(tries+1))
         sc=[r for r in res if sn in norm(r['title']+' '+r['image']+' '+r.get('url','')) and not BAD.search(r['title']+r['image']) and 'wikimedia' not in r['image'] and int(r.get('width') or 0)>=300 and int(r.get('height') or 0)>=300]
-        for r in sc[:10]:
+        for r in sc[:14]:
             pth=S+'c/'+hashlib.md5(r['image'].encode()).hexdigest()+'.img'
             im=dl(r['image'],pth)
             if im is None or min(im.shape[:2])<250: continue
             f=face(im)
             if f is None: continue
             h,w=im.shape[:2]
-            if f[2]/min(w,h)<0.17: continue
+            if f[2]/min(w,h)<float(os.environ.get('FACE','0.17')): continue
             tx=r['title']+r['image']
             score=(f[2]/min(w,h))*10+(6 if str(y) in tx else 0)+(4 if str(y+1) in tx else 0)+(3 if norm(club.split()[0]) in norm(tx) else 0)
             if best is None or score>best[0]: best=(score,im,f,r)

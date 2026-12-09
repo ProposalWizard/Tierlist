@@ -1,0 +1,28 @@
+3 1992–93|Alen Bokšić OK
+9 1993–94|Bernd Hobsch OK
+15 1995–96|Jari Litmanen OK
+21 1996–97|Nicola Amoruso OK
+27 1997–98|Filippo Inzaghi OK
+33 1998–99|Filippo Inzaghi OK
+39 1999–00|Serhiy Rebrov OK
+45 2001–02|Ruud van Nistelrooy OK
+51 2002–03|Filippo Inzaghi NONE
+57 2003–04|Roy Makaay OK
+63 2004–05|Sylvain Wiltord OK
+69 2005–06|Adriano OK
+75 2007–08|Cristiano Ronaldo OK
+81 2008–09|Steven Gerrard OK
+87 2009–10|Ivica Olić OK
+93 2010–11|Nicolas Anelka OK
+99 2011–12|Didier Drogba OK
+105 2013–14|Cristiano Ronaldo OK
+111 2014–15|Cristiano Ronaldo OK
+117 2015–16|Luis Suárez OK
+123 2016–17|Robert Lewandowski OK
+129 2017–18|Wissam Ben Yedder OK
+135 2019–20|Robert Lewandowski NONE
+141 2020–21|Kylian Mbappé OK
+147 2021–22|Sébastien Haller OK
+153 2022–23|Vinícius Júnior OK
+159 2023–24|Vinícius Júnior OK
+165 2025–26|Kylian Mbappé OK

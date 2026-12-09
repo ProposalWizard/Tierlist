@@ -24,11 +24,11 @@ window.draw=t=>{
  const RY=370,RH=232,RG=12;
  s.rows.forEach((r,i)=>{const order=4-i,ts=order*D.stag,k=back((lt-ts)/.38),a=ease((lt-ts)/.2);if(a<=0)return;
   const x=40,y=RY+i*(RH+RG),w=1000;g.save();g.globalAlpha=a;g.translate(0,(1-ease((lt-ts)/.38))*60);
-  const col=RC[Math.min(i,4)];
+  const rk=+r.rank,col=rk==1?RC[0]:rk==2?RC[1]:rk==3?RC[2]:RC[3];
   // panel
   g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=18;g.fillStyle=i==0?'#143ab8':'#0f2a8f';rr(x,y,w,RH,36);g.fill();g.shadowBlur=0;g.strokeStyle=i==0?'#ffd65a':'rgba(255,255,255,.55)';g.lineWidth=i==0?6:3;g.stroke();
   // rank tile
-  g.fillStyle=col;rr(x+14,y+14,96,RH-28,26);g.fill();g.fillStyle=i<3?'#1a1a1a':'#fff';g.font=F(84);g.textAlign='center';g.textBaseline='middle';g.fillText(r.rank,x+62,y+RH/2+3);
+  g.fillStyle=col;rr(x+14,y+14,96,RH-28,26);g.fill();g.fillStyle=rk<=3?'#1a1a1a':'#fff';g.font=F(84);g.textAlign='center';g.textBaseline='middle';g.fillText(r.rank,x+62,y+RH/2+3);
   // photo
   const px=x+128,py=y+16,ps=RH-32;g.save();rr(px,py,ps,ps,28);g.clip();g.fillStyle='#1b2f86';g.fillRect(px,py,ps,ps);const ph=IM[r.photo];if(ph)g.drawImage(ph,px,py,ps,ps);else{g.fillStyle='#fff';g.font=F(80);g.fillText(r.name.split(' ').map(w=>w[0]).slice(0,2).join(''),px+ps/2,py+ps/2)}g.restore();g.strokeStyle='#fff';g.lineWidth=4;rr(px,py,ps,ps,28);g.stroke();
   // name + club

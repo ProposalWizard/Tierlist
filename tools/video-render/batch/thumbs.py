@@ -88,11 +88,22 @@ def eriksen_thumb():
 <div style="position:absolute;top:1400px;width:100%;text-align:center;font-weight:900;font-size:66px;line-height:74px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#ffd65a">2009 – 2026</span></div>
 <img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
     shoot(html,f'{V}/b-eriksen-thumbnail.png')
+def top5_thumb():
+    P=os.path.join(H,'top5','photos');O=os.path.join(H,'top5','override')
+    L=[('2010–11_lionel-messi','MESSI'),('2013–14_cristiano-ronaldo','RONALDO'),('2020–21_erling-haaland','HAALAND'),('2021–22_karim-benzema','BENZEMA'),('2019–20_robert-lewandowski','LEWANDOWSKI'),('2025–26_kylian-mbappe','MBAPPÉ')]
+    cards=''.join(f'<div style="position:absolute;left:{40+(i%3)*340}px;top:{560+(i//3)*370}px;width:320px;height:320px;border-radius:34px;overflow:hidden;border:6px solid #fff;box-shadow:0 14px 36px rgba(0,0,0,.5)"><img src="file://{P}/{f}.jpg" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;bottom:0;left:0;right:0;background:rgba(10,26,110,.85);text-align:center;font-weight:900;font-size:40px;padding:8px 0">{n}</div></div>' for i,(f,n) in enumerate(L))
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:url(file://{H}/ucl/bg.png) center/cover">
+<div style="position:absolute;top:90px;width:100%;text-align:center;font-weight:900;font-size:112px;line-height:112px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)"><div>CHAMPIONS</div><div>LEAGUE</div><div style="color:#ffd65a;font-size:150px;line-height:150px">TOP 5</div><div style="color:#ffd65a;font-size:80px;line-height:90px">SCORERS</div></div>
+{cards}
+<div style="position:absolute;top:1330px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1992 – 2026</span></div>
+<img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
+    shoot(html,f'{V}/b-cltop5-thumbnail.png')
 if __name__=='__main__':
     for i in sys.argv[1:]:
         if i in('five',):five_thumb(i)
         elif i=='clscorer':clscorer_thumb()
         elif i=='dortmund':dortmund_thumb()
+        elif i=='cltop5':top5_thumb()
         elif i=='eriksen':eriksen_thumb()
         elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
         elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')

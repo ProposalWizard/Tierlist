@@ -1,0 +1,29 @@
+0 1992–93|Romário OK
+6 1993–94|Wynton Rufer OK
+12 1994–95|Magnus Erlingmark OK
+18 1995–96|Krzysztof Warzycha OK
+24 1996–97|Alessandro Del Piero OK
+30 1998–99|Andriy Shevchenko OK
+36 1999–00|Rivaldo NONE
+42 2000–01|Rivaldo OK
+48 2001–02|Thierry Henry OK
+54 2002–03|Raúl OK
+60 2004–05|Ruud van Nistelrooy OK
+66 2005–06|Ronaldinho OK
+72 2006–07|Ruud van Nistelrooy OK
+78 2007–08|Didier Drogba OK
+84 2008–09|Emmanuel Adebayor NONE
+90 2010–11|Lionel Messi OK
+96 2011–12|Mario Gómez OK
+102 2012–13|Burak Yılmaz NONE
+108 2013–14|Lionel Messi OK
+114 2014–15|Jackson Martínez OK
+120 2016–17|Cristiano Ronaldo OK
+126 2017–18|Mohamed Salah OK
+132 2018–19|Sergio Agüero OK
+138 2019–20|Harry Kane NONE
+144 2020–21|Marcus Rashford OK
+150 2022–23|Erling Haaland NONE
+156 2023–24|Kylian Mbappé OK
+162 2024–25|Robert Lewandowski OK
+168 2025–26|Khvicha Kvaratskhelia OK
