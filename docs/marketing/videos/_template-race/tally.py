@@ -32,11 +32,15 @@ BLUE, WHITE, LAV, PINK, GLOW, DARK = (150, 200, 255), (255, 255, 255), (185, 200
 SEASONS = DATA["seasons"]; P = DATA["players"]; CLUBS = DATA["clubs"]; TOPN = CFG.get("top", 5)
 S0 = SEASONS.index(DATA["start"])
 def club_of(key, k):
-    """the club he scored for in season k, or his last one before it"""
-    cl = P[key].get("clubs", {})
-    for j in range(k, -1, -1):
-        if SEASONS[j] in cl: return cl[SEASONS[j]]
-    return next(iter(cl.values()), "")
+    """the club he has scored the most Champions League goals for, up to season k (main, 9 Dec: Ronaldo reads REAL MADRID
+    and Messi BARCELONA on the end board, not their last clubs). Level: the more recent club."""
+    cl = P[key].get("clubs", {}); tot = {}
+    for j in range(0, k + 1):
+        s = SEASONS[j]
+        if s in cl and P[key]["goals"].get(s): tot[cl[s]] = tot.get(cl[s], 0) + P[key]["goals"][s]; last = (cl[s], j)
+    if not tot: return next(iter(cl.values()), "")
+    recent = {c: max(j for j in range(k + 1) if cl.get(SEASONS[j]) == c) for c in tot}
+    return max(tot, key=lambda c: (tot[c], recent[c]))
 STATES = []; cum = {}; reached = {}
 for k, s in enumerate(SEASONS):
     for key, p in P.items():
@@ -76,6 +80,7 @@ def backout(u):
 # phases inside one season beat (seconds from its start)
 FLY0, FLY = 0.04, 0.48          # chips leave the right edge, staggered by row
 ROW_LAG = 0.035
+XR = 1030                       # nothing flies past this x (phones crop the right edge)
 TICK = 0.16                     # the number counts up once the chip lands
 RE0, RE1 = 0.67, 1.03           # re-sort, entrants slide in from the right, the dropped slide out left
 
@@ -253,8 +258,8 @@ def board(im, T):
     for c in sorted(keys, key=lambda c: -(rank_of(prev, c) + (rank_of(now, c) - rank_of(prev, c)) * re)):
         rp, rn = rank_of(prev, c), rank_of(now, c)
         pos = rp + (rn - rp) * re; dx = 0.0; alpha = 1.0
-        if c not in on_prev: pos = rn; dx = (1 - ease((u - RE0) / (RE1 - RE0))) * (W + 60)       # an entrant slides in from the right
-        if c not in on_now: pos = rp; dx = -ease_io((u - RE0) / (RE1 - RE0)) * (W + 60); alpha = 1 - 0.6 * re   # the dropped one slides out left
+        if c not in on_prev: pos = rn; dx = (1 - ease((u - RE0 - 0.12) / (RE1 - RE0 - 0.12))) * (W + 60)       # an entrant slides in from the right once the old row has moved off
+        if c not in on_now: pos = rp; dx = -ease_io((u - RE0) / 0.22) * (W + 60); alpha = 1 - 0.6 * ease_io((u - RE0) / 0.22)   # the dropped one slides out left, first
         if sg is None and c not in on_prev: continue
         y = ROW_Y0 + pos * STEP; club = club_of(c, k if c in on_now and sg is not None and (u >= land.get(c, 0) or c not in on_prev) else k - 1)
         lay = Image.new("RGBA", (W + 200, DS + 60)); ld = ImageDraw.Draw(lay); oy = 20
@@ -276,7 +281,8 @@ def board(im, T):
             a0 = land.get(c, RE0); fa = min(1.0, (u - a0) / 0.12) if c in on_prev else 1.0
             if sg is not None and u > L_SEG(sg) - 0.25: fa *= max(0.0, (L_SEG(sg) - u) / 0.25)
             tx = xb + 26 + ld.textlength(str(n), font=FN)
-            if nw + 50 < max(L, BH): ld.text((tx, yb - 34), f"+{g}", font=PX(30), fill=BLUE + (int(255 * fa),), anchor="lm", stroke_width=2, stroke_fill=DARK)
+            if nw + 50 < max(L, BH) and fa > 0.03 and T < T_SEASONS_END - 0.05:   # gone before the end board holds
+                ld.text((tx, yb - 34), f"+{g}", font=PX(30), fill=BLUE + (int(255 * fa),), anchor="lm", stroke_width=2, stroke_fill=DARK + (int(255 * fa),))
         if c == leader:
             _star(ld, 30 + DS - 14, oy + 14, 22, WHITE, -90)
         if alpha < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * alpha)))
@@ -288,16 +294,17 @@ def board(im, T):
             for q in range(nb):                                       # the small balls trail the chip and land just after it
                 tq = ts + 0.3 * FLY + q * 0.03; vq = (u - tq) / (0.7 * FLY)
                 if 0 <= vq < 1:
-                    e = ease_io(vq); x = W - 95 + (xe - W + 95) * e; yq = ye - 70 * math.sin(math.pi * e) * (1 if q % 2 else 0.6)
+                    e = ease_io(vq); x = XR - 100 + (xe - XR + 100) * e; yq = ye - 70 * math.sin(math.pi * e) * (1 if q % 2 else 0.6)
                     im.alpha_composite(BALL_S, (int(x - 15), int(yq - 15)))
             vq = (u - ts) / FLY
             if 0 <= vq < 1.0:   # it pops up at the right edge (first 30%), then pushes into his number
-                POP = 0.3; xs = W - 95
+                POP = 0.3; xs = XR - 100
                 if vq < POP: x = xs; s = backout(vq / POP)
                 else: e = ease_io((vq - POP) / (1 - POP)); x = xs + (xe + 30 - xs) * e; s = 1.0 - 0.35 * max(0, (vq - 0.85) / 0.15)
                 cp = chip(g)
                 if s != 1.0: cp = cp.resize((max(1, int(cp.width * s)), max(1, int(cp.height * s))), Image.LANCZOS)
-                im.alpha_composite(cp, (int(min(x, W - 10 - cp.width / 2) - cp.width / 2), int(ye - cp.height / 2)))
+                x = min(x, XR - cp.width / 2 + 15)   # the pill (15 px of glow each side) never passes x 1030
+                im.alpha_composite(cp, (int(x - cp.width / 2), int(ye - cp.height / 2)))
             if 0 <= u - tl < 0.3:                                      # a white ring pops where it lands
                 a = (u - tl) / 0.3; rr = 30 + 60 * ease(a)
                 ImageDraw.Draw(im).ellipse([xe + 20 - rr, ye - rr, xe + 20 + rr, ye + rr], outline=(255, 255, 255, int(220 * (1 - a))), width=4)
@@ -337,15 +344,6 @@ def frame(T):
             v = ease((wt - 0.5) / 0.35)
             for i, line in enumerate(CFG["final_ask"]):
                 ctext(im, 530 + i * 52 + 10 * (1 - v), line, fit(line, PX, 50 if i == 0 else 30, 1000), (WHITE if i == 0 else LAV) + (int(255 * v),))
-        rng = np.random.default_rng(35); cn = 90
-        cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
-        cc = [(255, 255, 255), (200, 215, 240), (90, 150, 255), (150, 200, 255)]; s = wt; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
-        for q in range(cn):
-            y = cy0[q] + vy[q] * s
-            if 0 < y < H:
-                x = cx0[q] + 26 * math.sin(sw[q] + s * 3); w_ = 10 * abs(math.cos(sw[q] + s * 5)) + 2
-                cd.rectangle([x - w_ / 2, y - 4, x + w_ / 2, y + 4], fill=cc[col[q]] + (220,))
-        im.alpha_composite(c)
     # a flash when the leader changes
     if sg is not None and any(kk == "lead" for kk, _ in mom) and 0 <= uu - RE1 + 0.15 < 0.35:
         a = (uu - RE1 + 0.15) / 0.35; im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(70 * (1 - a)))))
@@ -390,7 +388,7 @@ def mix(path):
         s0 = int(t0 * SR)
         if 0 <= s0 < len(out): out[s0:s0 + len(a)] += (a * g).astype(np.float32)[: len(out) - s0]
     X = {k: load(POOL + k + ".wav") for k in ("mouse_click", "ding", "cinematic_impact")}
-    X.update({k: load(V35 + "/sfx/" + k + ".mp3") for k in ("cheer", "confetti")})
+    X.update({k: load(V35 + "/sfx/" + k + ".mp3") for k in ("cheer",)})
     for t0, kind, v, _ in sound_events():
         if kind == "click": add(X["mouse_click"], t0, 0.10)
         elif kind == "note": q = int(round(v * 2)) + 3; add(marimba(note(q)), t0, 0.32)
@@ -401,7 +399,7 @@ def mix(path):
         elif kind == "final":
             add(thump(), t0, 0.8)
             for j, q in enumerate((10, 12, 13, 15, 17, 20)): add(bell(note(q), 2.0), t0 + 0.2 + 0.09 * j, 0.22)
-            add(X["cheer"], t0 + 0.1, 0.4); add(X["confetti"], t0 + 0.45, 0.3)
+            add(X["cheer"], t0 + 0.1, 0.4)
     rng = np.random.default_rng(3); ir_t = tt(0.7); ir = rng.normal(0, 1, len(ir_t)) * np.exp(-ir_t * 7); ir[0] = 0; ir /= np.abs(ir).sum() / 6
     out = out + np.convolve(out, ir.astype(np.float32))[: len(out)] * 0.18
     tv = np.arange(len(out)) / SR; e = tv > TOTAL - 0.8; out[e] *= np.clip((TOTAL - tv[e]) / 0.8, 0, 1)

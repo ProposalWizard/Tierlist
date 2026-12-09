@@ -406,7 +406,7 @@ def main():
         for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
         fc.update()
     # light: normal -> red under the big one -> flash as it hits the sun -> golden evening
-    sund = sun.data; bgn = sc.world.node_tree.nodes["Background"].inputs["Strength"]
+    sund = sun; bgn = sc.world.node_tree.nodes["Background"].inputs["Strength"]
     disc = objs["sundisc"]
     def key(T, col, en, bg, ds):
         fr = int(round(T * FPS))

@@ -362,7 +362,7 @@ def _chance_half(c, who, X, Y, minute, t_on, fn, still_what, size=(960, H)):
     pdot(im, td, *hz, SKYB, "Haaland", r=26, name="hz" + who)
     if c.u > t_on - 0.1: pdot(im, td, sx, sy, SKYB, who, r=26, ring=1 if k >= 1 else 0, name="s" + who, lab_dy=-70)
     stamp(im, f"{who} {minute}'", c.u - t_on - 0.1, 330, 420 if who == "Doku" else 760, size=54, bg=GREEN, fg=INK, rot=-3, name="st" + who)
-    if c.u - t_on - 0.5 > 0: snapshot(im, fn, still_what, c.u - t_on - 0.5, c.dur, tag=f"{minute}' · from Haaland's pass", pos=(735 if who == "Doku" else 690, 330), rot=-3, pw=330, name="snap" + who)
+    if c.u - t_on - 0.5 > 0: snapshot(im, fn, still_what, c.u - t_on - 0.5, c.dur, tag=f"{minute}' · from Haaland's pass", pos=(735 if who == "Doku" else 640, 330), rot=-3, pw=330, name="snap" + who)
     return im
 def s_chances(c):
     """L13: the short's split top-down. Doku 52' left, Cherki 88' right, each pass line drawn from Haaland."""
@@ -485,7 +485,7 @@ def s_pick(c):
         hh = cam.p([hpos[0], 2.35, hpos[1]]); tifo(im, "HAALAND 9", min(max(hh[0], 330), 1600), hh[1] - 34, size=30, bg=SKYB, fg=INK, k=1.0, name="h9")
     if c.u > t20 - 0.05: stamp(im, "NEITHER", c.u - t20, 960, 270, size=60, bg=WHITE, fg=INK, rot=-3, name="neither")
     if c.u > ts - 0.05:
-        hpp = cam.p([hpos[0], 2.6, hpos[1]]); stamp(im, "STOP", c.u - ts, hpp[0], hpp[1] - 90, size=96, bg=RED, rot=-4, name="stop")
+        hpp = cam.p([hpos[0], 2.6, hpos[1]]); stamp(im, "STOP", c.u - ts, hpp[0] + 120, hpp[1] - 40, size=96, bg=RED, rot=-4, name="stop")
     illus(im); return im
 def s_space(c):
     """L21: the defender's run carries him on toward the near post; the grass under Haaland lights up."""
@@ -594,10 +594,10 @@ def s_goal73(c):
         c_ = td.p(*kd); glow(im, c_[0], c_[1], 50, col=YEL, a=1 - sstep(0.6, 0.8, kf)); tifo(im, "DEFLECTION", c_[0], c_[1] + 70, size=30, bg=YEL, k=pop(c.u - c.w("deflection")), name="defl")
         e = polyline(im, p2, (kf - 0.55) / 0.3, col=WHITE, w=7)
     if kf > 0.85:
-        e = polyline(im, p3, (kf - 0.85) / 0.15, col=GREEN, w=9); hp = td.p(*hh); tifo(im, "HEADER", hp[0] - 70, hp[1] - 90, size=32, bg=GREEN, k=pop(c.u - c.w("header")), name="hdr")
+        e = polyline(im, p3, (kf - 0.85) / 0.15, col=GREEN, w=9); hp = td.p(*hh); tifo(im, "HEADER", hp[0] + 40, hp[1] - 90, size=32, bg=GREEN, k=pop(c.u - c.w("header")), name="hdr")
     if e: ball2d(im, e)
-    st = max(0.0, c.u - (c.w("header") + 0.2)); SC1.stopwatch(im, 1700, 300, 96, min(st, 0.06), k=pop(c.u - c.w("header")))
-    if c.u > c.w("One") - 0.1: stamp(im, "ONE TOUCH", c.u - c.w("One"), 1680, 470, size=40, bg=GREEN, fg=INK, name="onet")
+    st = max(0.0, c.u - (c.w("header") + 0.2)); SC1.stopwatch(im, 1150, 640, 96, min(st, 0.06), k=pop(c.u - c.w("header")))
+    if c.u > c.w("One") - 0.1: stamp(im, "ONE TOUCH", c.u - c.w("One"), 1150, 790, size=40, bg=GREEN, fg=INK, name="onet")
     stamp(im, "73'", c.u - 0.15, 520, 230, size=70, bg=YEL, fg=INK, name="73")
     snapshot(im, "header73.jpg", "Haaland's 73' header at the Camp Nou, 8 Dec 2026", c.u - 0.3, c.dur + 0.3, tag="73' · Barcelona 2-1 Man City", pos=(430, 600), rot=-3, pw=440, name="h73")
     src(im, "Header spot: FotMob · the build-up: illustration"); return im

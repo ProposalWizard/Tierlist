@@ -108,7 +108,7 @@
    }
   },
   "messi": {
-   "face": "messi_wiki.png",
+   "face": "cut/messi.png",
    "name": "Lionel Messi",
    "label": "MESSI",
    "code": "LM",
@@ -346,7 +346,7 @@
    }
   },
   "raul": {
-   "face": null,
+   "face": "cut/raul.png",
    "name": "Raúl",
    "label": "RAÚL",
    "code": "RA",
@@ -542,7 +542,7 @@
    }
   },
   "vannistelrooy": {
-   "face": null,
+   "face": "cut/vannistelrooy.png",
    "name": "Ruud van Nistelrooy",
    "label": "VAN NISTELROOY",
    "code": "RN",
@@ -630,55 +630,6 @@
     "2008-09": "2009-04-08"
    }
   },
-  "shevchenko": {
-   "face": "shevchenko.png",
-   "name": "Andriy Shevchenko",
-   "label": "SHEVCHENKO",
-   "code": "AS",
-   "tm": "3522",
-   "goals": {
-    "1994-95": 1,
-    "1997-98": 5,
-    "1998-99": 8,
-    "1999-00": 1,
-    "2000-01": 5,
-    "2002-03": 4,
-    "2003-04": 4,
-    "2004-05": 6,
-    "2005-06": 9,
-    "2006-07": 3,
-    "2007-08": 1,
-    "2009-10": 1
-   },
-   "clubs": {
-    "1994-95": "DYNAMO KYIV",
-    "1997-98": "DYNAMO KYIV",
-    "1998-99": "DYNAMO KYIV",
-    "1999-00": "AC MILAN",
-    "2000-01": "AC MILAN",
-    "2002-03": "AC MILAN",
-    "2003-04": "AC MILAN",
-    "2004-05": "AC MILAN",
-    "2005-06": "AC MILAN",
-    "2006-07": "CHELSEA",
-    "2007-08": "CHELSEA",
-    "2009-10": "DYNAMO KYIV"
-   },
-   "last_goal": {
-    "1994-95": "1994-12-06",
-    "1997-98": "1997-11-04",
-    "1998-99": "1999-04-07",
-    "1999-00": "1999-09-21",
-    "2000-01": "2001-03-13",
-    "2002-03": "2003-05-13",
-    "2003-04": "2004-03-23",
-    "2004-05": "2005-04-26",
-    "2005-06": "2006-04-04",
-    "2006-07": "2007-04-10",
-    "2007-08": "2007-09-18",
-    "2009-10": "2009-11-04"
-   }
-  },
   "ibrahimovic": {
    "face": null,
    "name": "Zlatan Ibrahimović",
@@ -728,8 +679,57 @@
     "2015-16": "2016-04-06"
    }
   },
+  "shevchenko": {
+   "face": "shevchenko.png",
+   "name": "Andriy Shevchenko",
+   "label": "SHEVCHENKO",
+   "code": "AS",
+   "tm": "3522",
+   "goals": {
+    "1994-95": 1,
+    "1997-98": 5,
+    "1998-99": 8,
+    "1999-00": 1,
+    "2000-01": 5,
+    "2002-03": 4,
+    "2003-04": 4,
+    "2004-05": 6,
+    "2005-06": 9,
+    "2006-07": 3,
+    "2007-08": 1,
+    "2009-10": 1
+   },
+   "clubs": {
+    "1994-95": "DYNAMO KYIV",
+    "1997-98": "DYNAMO KYIV",
+    "1998-99": "DYNAMO KYIV",
+    "1999-00": "AC MILAN",
+    "2000-01": "AC MILAN",
+    "2002-03": "AC MILAN",
+    "2003-04": "AC MILAN",
+    "2004-05": "AC MILAN",
+    "2005-06": "AC MILAN",
+    "2006-07": "CHELSEA",
+    "2007-08": "CHELSEA",
+    "2009-10": "DYNAMO KYIV"
+   },
+   "last_goal": {
+    "1994-95": "1994-12-06",
+    "1997-98": "1997-11-04",
+    "1998-99": "1999-04-07",
+    "1999-00": "1999-09-21",
+    "2000-01": "2001-03-13",
+    "2002-03": "2003-05-13",
+    "2003-04": "2004-03-23",
+    "2004-05": "2005-04-26",
+    "2005-06": "2006-04-04",
+    "2006-07": "2007-04-10",
+    "2007-08": "2007-09-18",
+    "2009-10": "2009-11-04"
+   }
+  },
   "inzaghi": {
-   "face": null,
+   "face": "cut/inzaghi.png",
    "name": "Filippo Inzaghi",
    "label": "INZAGHI",
    "code": "FI",
@@ -824,7 +824,7 @@
    }
   },
   "delpiero": {
-   "face": null,
+   "face": "cut/delpiero.png",
    "name": "Alessandro Del Piero",
    "label": "DEL PIERO",
    "code": "AP",
@@ -969,7 +969,7 @@
    }
   },
   "kluivert": {
-   "face": null,
+   "face": "cut/kluivert.png",
    "name": "Patrick Kluivert",
    "label": "KLUIVERT",
    "code": "PK",
@@ -1037,7 +1037,7 @@
    }
   },
   "jardel": {
-   "face": null,
+   "face": "cut/jardel.png",
    "name": "Jardel",
    "label": "JARDEL",
    "code": "JA",
@@ -1099,7 +1099,7 @@
    }
   },
   "litmanen": {
-   "face": null,
+   "face": "cut/litmanen.png",
    "name": "Jari Litmanen",
    "label": "LITMANEN",
    "code": "JL",
@@ -1130,7 +1130,7 @@
    }
   },
   "simone": {
-   "face": null,
+   "face": "cut/simone.png",
    "name": "Marco Simone",
    "label": "SIMONE",
    "code": "MS",
@@ -1161,7 +1161,7 @@
    }
   },
   "rebrov": {
-   "face": null,
+   "face": "cut/rebrov.png",
    "name": "Sergiy Rebrov",
    "label": "REBROV",
    "code": "SR",
@@ -1192,7 +1192,7 @@
    }
   },
   "romario": {
-   "face": null,
+   "face": "cut/romario.png",
    "name": "Romário",
    "label": "ROMÁRIO",
    "code": "RO",
@@ -1258,7 +1258,7 @@
    }
   },
   "stoichkov": {
-   "face": null,
+   "face": "cut/stoichkov.png",
    "name": "Hristo Stoichkov",
    "label": "STOICHKOV",
    "code": "HS",
@@ -1276,26 +1276,23 @@
     "1994-95": "1994-11-02"
    }
   },
-  "papin": {
+  "koeman": {
    "face": null,
-   "name": "Jean-Pierre Papin",
-   "label": "PAPIN",
-   "code": "JP",
-   "tm": "17168",
+   "name": "Ronald Koeman",
+   "label": "KOEMAN",
+   "code": "RK",
+   "tm": "7940",
    "goals": {
-    "1992-93": 3,
-    "1993-94": 4,
-    "1994-95": 2
+    "1993-94": 8,
+    "1994-95": 1
    },
    "clubs": {
-    "1992-93": "AC MILAN",
-    "1993-94": "AC MILAN",
-    "1994-95": "BAYERN MUNICH"
+    "1993-94": "BARCELONA",
+    "1994-95": "BARCELONA"
    },
    "last_goal": {
-    "1992-93": "1993-03-03",
-    "1993-94": "1993-11-02",
-    "1994-95": "1994-12-06"
+    "1993-94": "1994-04-26",
+    "1994-95": "1994-09-14"
    }
   },
   "nilis": {
@@ -1320,23 +1317,26 @@
     "1999-00": "1999-10-26"
    }
   },
-  "koeman": {
+  "papin": {
    "face": null,
-   "name": "Ronald Koeman",
-   "label": "KOEMAN",
-   "code": "RK",
-   "tm": "7940",
+   "name": "Jean-Pierre Papin",
+   "label": "PAPIN",
+   "code": "JP",
+   "tm": "17168",
    "goals": {
-    "1993-94": 8,
-    "1994-95": 1
+    "1992-93": 3,
+    "1993-94": 4,
+    "1994-95": 2
    },
    "clubs": {
-    "1993-94": "BARCELONA",
-    "1994-95": "BARCELONA"
+    "1992-93": "AC MILAN",
+    "1993-94": "AC MILAN",
+    "1994-95": "BAYERN MUNICH"
    },
    "last_goal": {
-    "1993-94": "1994-04-26",
-    "1994-95": "1994-09-14"
+    "1992-93": "1993-03-03",
+    "1993-94": "1993-11-02",
+    "1994-95": "1994-12-06"
    }
   },
   "rufer": {
@@ -1415,22 +1415,6 @@
     "1992-93": "1992-11-25"
    }
   },
-  "sauzee": {
-   "face": null,
-   "name": "Franck Sauzée",
-   "label": "SAUZÉE",
-   "code": "FS",
-   "tm": "101119",
-   "goals": {
-    "1992-93": 6
-   },
-   "clubs": {
-    "1992-93": "MARSEILLE"
-   },
-   "last_goal": {
-    "1992-93": "1993-04-07"
-   }
-  },
   "verheyen": {
    "face": null,
    "name": "Gert Verheyen",
@@ -1451,6 +1435,22 @@
     "1992-93": "1993-04-07",
     "2002-03": "2002-10-23",
     "2005-06": "2005-11-02"
+   }
+  },
+  "sauzee": {
+   "face": null,
+   "name": "Franck Sauzée",
+   "label": "SAUZÉE",
+   "code": "FS",
+   "tm": "101119",
+   "goals": {
+    "1992-93": 6
+   },
+   "clubs": {
+    "1992-93": "MARSEILLE"
+   },
+   "last_goal": {
+    "1992-93": "1993-04-07"
    }
   },
   "ekstrm": {
