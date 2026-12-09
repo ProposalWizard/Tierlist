@@ -8,7 +8,7 @@ from scipy.signal import fftconvolve
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build as b
 from build import START, TOTAL, VARIANT as V
-SR = 48000; N = int(round(TOTAL * SR)); FX = "/home/user/Tierlist/.recordings/v31v7sfx/"
+SR = 48000; N = int(round(TOTAL * SR)); FX = "/home/user/Tierlist/.recordings/v31v7sfx/"; POOL = "/home/user/Tierlist/.recordings/sfx-pool/tiktok/"
 BED = sys.argv[1] if len(sys.argv) > 1 else "/home/user/Tierlist/.recordings/v32/v4music/bed5_loop.wav"
 def load(path, af=None):
     cmd = ["ffmpeg", "-v", "error", "-i", path] + (["-af", af] if af else []) + ["-ac", "1", "-ar", str(SR), "-f", "f32le", "-"]
@@ -35,7 +35,12 @@ music = bed * (v_act * db(-2.0) / m_rms) * duck
 cues = b.sound_cues(); SFX = {}
 def sample(name):
     if name not in SFX:
-        x = load(FX + name + ".mp3")
+        if name == "#clocktick":     # a clean wooden clock tick (synthesized): a 6 ms click into two damped resonances
+            n = int(0.09 * SR); tt = np.arange(n) / SR; rng0 = np.random.default_rng(7)
+            x = (rng0.standard_normal(n) * np.exp(-tt / 0.0015) * 0.6 + np.sin(2 * np.pi * 2350 * tt) * np.exp(-tt / 0.012)
+                 + 0.6 * np.sin(2 * np.pi * 1180 * tt) * np.exp(-tt / 0.02)).astype(np.float32)
+            SFX[name] = x / np.abs(x).max(); return SFX[name]
+        x = load(POOL + name[1:] + ".wav") if name.startswith("@") else load(FX + name + ".mp3")
         if name == "tick": x = x[int(0.09 * SR): int(0.19 * SR)]
         if name == "whistle-start": x = x[: int(0.46 * SR)]
         a = np.nonzero(np.abs(x) > np.abs(x).max() * 0.02)[0]; x = x[max(0, a[0] - int(0.003 * SR)):]
@@ -44,7 +49,9 @@ def sample(name):
     return SFX[name]
 fx = np.zeros(N, np.float32)
 for t, name, gdb, what in cues:
-    x = sample(name) * db(gdb); i = int(round(t * SR)); n = min(len(x), N - i - int(0.02 * SR))
+    i = int(round(t * SR)); gd = gdb
+    if name == "#clocktick" and voice[i:i + int(0.1 * SR)].std() > 0.01: gd -= 4      # ducked a little under speech, not out
+    x = sample(name) * db(gd); n = min(len(x), N - i - int(0.02 * SR))
     if n <= 0: continue
     x = x[:n].copy(); f = min(n, int(0.03 * SR)); x[-f:] *= np.linspace(1, 0, f); fx[i:i + n] += x
 amb = load(FX + "crowd_amb.mp3")[int(3.0 * SR): int(11.5 * SR)]; L = len(amb); xf = int(1.0 * SR)
@@ -68,7 +75,7 @@ flt = (f"loudnorm=I=-14:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m[
        f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
 wav = f"{OUT}/mix.wav"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", pre, "-af", flt, "-ar", str(SR), "-c:a", "pcm_f32le", wav], check=True)
 y, _ = sf.read(wav, dtype="float32"); y = y[:N] if len(y) >= N else np.pad(y, ((0, N - len(y)), (0, 0))); sf.write(wav, y, SR, subtype="FLOAT")
-fin = f"{b.ROOT}/haaland-short-{V}.mp4"
+fin = os.environ.get("V43_OUT", f"{b.ROOT}/haaland-short-{V}.mp4")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}/picture.mp4", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", f"{TOTAL:.3f}", "-movflags", "+faststart", fin], check=True)
 os.remove(pre)

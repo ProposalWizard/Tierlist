@@ -39,15 +39,15 @@ SCRATCH = os.environ.get("V43_SCRATCH", "/tmp/claude-0/-home-user/85a6ee5b-2dbc-
 # ================================================================== THE SCRIPT (caption text; "|" = caption blocks, "/" = 2 lines)
 TEXT = {
     "hA": "Haaland touched the ball / 24 times at the Camp Nou… | so how does he keep / winning Golden Boots?",
-    "hB": "This is why Haaland / barely touches the ball, | explained in 43 seconds.",
-    "l2": "To start with, / that was the whole game. | 24 touches. | And one of them / was the goal.",
-    "l3": "The magnet. | How: before he even touches it, | two defenders / bend toward him. | Why: that leaves a gap / behind them.",
-    "l4": "Doku ran into it / in the 52nd minute. | Cherki in the 88th. | Both shots came / from his passes.",
-    "l5": "One touch. | Every extra touch gives / a defender time to close. | So he hits it first time. | In his first / Premier League season, | 28 of his first 33 goals / were one touch. | That's the one-touch rule.",
+    "hB": "This is why Haaland / barely touches the ball, | explained in 46 seconds.",
+    "l2": "Against Barcelona, / Haaland only had 24 touches. | And one of them / was the goal. | And it's something we see / from him again and again.",
+    "l3": "The magnet. | Before he even touches it, | two defenders / bend toward him. | That leaves a gap / behind them.",
+    "l4": "Doku's chance / in the 52nd minute. | Cherki's in the 88th. | Both came / from his passes.",
+    "l5": "One touch. | Every extra touch gives / a defender time to close. | So he hits it first time. | In his first / Premier League season, | 28 of his first 33 goals / were one touch.",
     "l6": "But it only works / if the ball comes. | In Madrid in March, / it never did. | 10 touches. 0 shots.",
     "l7": "And one of the best strikers / ever did it too.",
     "l8": "Ruud van Nistelrooy. | 95 Premier League goals. | Only one from / outside the box.",
-    "l9": "He doesn't need the ball. | He needs the box. | Full breakdown on YouTube.",
+    "l9": "So that's how Haaland / keeps up with Europe's elite… | on about as many touches / as a goalkeeper. | Full breakdown on YouTube.",
 }
 EST = dict(hA=4.45, hB=3.39, l2=4.09, l3=5.27, l4=4.83, l5=9.14, l6=4.49, l7=1.64, l8=3.62, l9=3.52)
 LINES = ["hA" if VARIANT == "A" else "hB", "l2", "l3", "l4", "l5", "l6", "l7", "l8", "l9"]
@@ -58,13 +58,13 @@ def _voice_file(name):
 DUR = dict(EST)
 if _voice_file("durs.json"): DUR.update({k: v for k, v in json.load(open(_voice_file("durs.json"))).items() if k in DUR})
 VOICE = sum(DUR[k] for k in LINES)
-CARDS = {"l3": ("REASON 1", "THE MAGNET"), "l5": ("REASON 2", "ONE TOUCH")}
+CARDS = {}
 PRE9, POST9 = 0.4, 0.4            # the last line gets room (skill section 6)
-TOTAL, TAIL = 43.0, 0.3
-BREATH = {} if VARIANT == "A" else {"l3": 0.25, "l5": 0.25, "l8": 0.15}
+TOTAL, TAIL = float(os.environ.get("V43_TOTAL", "46.0")), 0.3
+BREATH = {} if VARIANT == "A" else {"l7": 0.3, "l8": 0.3}
 if VARIANT == "B": PRE9, POST9 = 0.4, 0.5
 HOLD = TOTAL - VOICE - sum(BREATH.values()) - PRE9 - POST9 - TAIL
-if HOLD < 0.6: print(f"!! {VARIANT} voice is {VOICE:.2f} s: only {HOLD:.2f} s left for the celebration hold", file=sys.stderr)
+if HOLD < 0.3: print(f"!! {VARIANT} voice is {VOICE:.2f} s: only {HOLD:.2f} s left for the celebration hold", file=sys.stderr)
 START = {}; SS = {}; t = 0.0
 for k in LINES:
     if k in CARDS: SS[k] = t; t += BREATH.get(k, 0.0)
@@ -119,14 +119,23 @@ def head_icon():
     L = HHEAD.resize((104, 104), Image.LANCZOS); m = Image.new("L", L.size, 0); ImageDraw.Draw(m).ellipse([2, 2, 101, 101], fill=255)
     L.putalpha(Image.fromarray(np.minimum(np.array(L.getchannel("A")), np.array(m)))); return outline(pad(L, 6), 4)
 def magnet_icon():
+    return _magnet_big().resize((86, 86), Image.LANCZOS)
+def _magnet_big():
     L = Image.new("RGBA", (130, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
     d.arc([18, 8, 112, 102], 180, 360, fill=RED, width=28); d.rectangle([18, 54, 46, 96], fill=RED); d.rectangle([84, 54, 112, 96], fill=RED)
     d.rectangle([18, 82, 46, 108], fill=(235, 235, 240)); d.rectangle([84, 82, 112, 108], fill=(235, 235, 240))
     return outline(L.crop(L.getbbox()), 4, DARK)
 def one_icon():
-    L = Image.new("RGBA", (130, 110), (0, 0, 0, 0)); b = ball_icon(40); L.paste(b, (0, 18), b); d = ImageDraw.Draw(L)
-    d.rounded_rectangle([70, 6, 126, 74], radius=14, fill=GREEN, outline=DARK, width=4); d.text((84, 2), "1", font=PX(58), fill=WHITE)
-    return L.crop(L.getbbox())
+    L = Image.new("RGBA", (190, 120), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    # a boot (side on, toe to the right) with the ball at its toe, and the little green "1" on the ball
+    boot = [(8, 40), (40, 40), (48, 58), (92, 66), (112, 76), (114, 92), (8, 92)]
+    d.polygon(boot, fill=(250, 214, 60), outline=DARK, width=5); d.rectangle([8, 22, 40, 44], fill=(250, 214, 60), outline=DARK, width=5)
+    d.rectangle([8, 90, 116, 100], fill=WHITE, outline=DARK, width=4)
+    for sx in (20, 46, 70, 96): d.rectangle([sx, 100, sx + 10, 110], fill=DARK)
+    for lx in (56, 68, 80): d.line([(lx, 60), (lx + 6, 52)], fill=WHITE, width=4)
+    b = ball_icon(56); L.paste(b, (116, 48), b)
+    d.rounded_rectangle([140, 2, 186, 58], radius=12, fill=GREEN, outline=DARK, width=4); d.text((151, -2), "1", font=PX(50), fill=WHITE)
+    L = L.crop(L.getbbox()); return L.resize((int(L.width * 0.72), int(L.height * 0.72)), Image.LANCZOS)
 def _myst():
     S = outline(pad(silhouette(sized(RR, 100))), 5); qx, qy, g = fit_q(S, margin=2, top=60)
     S = S.copy(); S.alpha_composite(g, (int(qx), int(qy))); return S
@@ -146,9 +155,9 @@ def clock_rem(T):
     if T >= T_ZERO: return 0
     return min(int(TOTAL), max(0, math.ceil((T_ZERO - T) * TOTAL / T_ZERO - 1e-6)))
 def clock_ticks():
+    t_end = START[LINES[0]] + DUR[LINES[0]]
     out = [T_ZERO * (1 - n / TOTAL) for n in range(1, int(TOTAL))]
-    out += [T_ZERO * (1 - (n + 0.5) / TOTAL) for n in range(int(TOTAL) - 10, int(TOTAL))]
-    return sorted(t for t in out if t > T_CLICK + 0.3)
+    return sorted(t for t in out if t >= t_end - 0.05)
 def pill_anim(T):
     if T < 0.3:
         y = -90 * (1 - eout(T / 0.16)) + (10 * math.sin(math.pi * (T - 0.16) / 0.14) if T > 0.16 else 0.0)
@@ -159,24 +168,27 @@ def pill_anim(T):
 def bar(im, T):
     d = ImageDraw.Draw(im); X0, X1, Y = 90, 990, BAR_Y; Lw = X1 - X0
     Tb, reset = bar_state(T); named = T >= START["l8"] and not reset
-    labs = ["24 touches", "Reason 1", "Reason 2", "Van Nistelrooy" if named else "???"]
+    labs = ["24 touches", "Magnet", "One touch", "Van Nistelrooy" if named else "?"]
     ics = [ICONS["h"], ICONS["r1"], ICONS["r2"], ICONS["rvn"] if named else ICONS["mystery"]]
     ct = [0.0] + [SS[k] for k in CHAP_K[1:]]
     cur = max(i for i in range(4) if Tb >= ct[i] or i == 0)
+    labs = [lab if (Tb >= ct[i] or i == 0) else "?" for i, lab in enumerate(labs)]
     d.rounded_rectangle([X0 - 6, Y - 6, X1 + 6, Y + 40], radius=23, fill=DARK); d.rounded_rectangle([X0, Y, X1, Y + 34], radius=17, fill=(54, 60, 72))
     fx = X0 + Lw * min(1, Tb / TOTAL); d.rounded_rectangle([X0, Y, max(X0 + 34, fx), Y + 34], radius=17, fill=GREEN)
     for i, (c, lab) in enumerate(zip(ct, labs)):
         cx = X0 + Lw * c / TOTAL
         if i:
-            cc = card_at(T); pr = 0.0
-            if cc and CHAP_K[i] == cc[0]: pr = abs(math.sin(math.pi * cc[1] / 0.45))
+            pr = 0.0
+            if not reset and 0 <= Tb - c < 0.45: pr = abs(math.sin(math.pi * (Tb - c) / 0.45))
             if pr > 0: rr = 13 + 13 * pr; d.ellipse([cx - rr - 6, Y + 17 - rr - 6, cx + rr + 6, Y + 17 + rr + 6], fill=GREEN)
             r0 = 13 + 5 * pr; d.ellipse([cx - r0, Y + 17 - r0, cx + r0, Y + 17 + r0], fill=WHITE if Tb >= c else (120, 128, 142), outline=DARK, width=4)
         nx = X0 + Lw * (ct[i + 1] if i + 1 < 4 else TOTAL) / TOTAL; on = i == cur
-        sz = 30 if on else 24; f = PX(sz)
+        sz = (30 if on else 24) if lab != "?" else 38; f = PX(sz)
         while d.textlength(lab, font=f) > (nx - cx) + 30 and sz > 18: sz -= 1; f = PX(sz)
         w = d.textlength(lab, font=f); tx = min(W - 12 - w, (cx + nx) / 2 - w / 2)
-        d.text((tx, Y + 48), lab, font=f, fill=WHITE if on else (170, 178, 190), stroke_width=4, stroke_fill=DARK)
+        sl = 0.0
+        if i and not reset and 0 <= Tb - c < 0.3: sl = 1 - eout((Tb - c) / 0.3)      # the name slides in under the bar
+        d.text((tx + 40 * sl, Y + 48), lab, font=f, fill=GREEN if (on and sl > 0) else (WHITE if on else (170, 178, 190)), stroke_width=4, stroke_fill=DARK)
     ic = ics[cur]; icx = min(max(fx, X0 + 60), X1 - 40); icy = Y + 16 - ic.height * 0.42
     kit.paste_at(im, ic, 1, icx, icy); top = icy - ic.height / 2
     py = Y + 100
@@ -233,7 +245,7 @@ def chapter_card(im, T):
     kit.paste_at(im, L, s, W / 2 + sh * math.sin(u * 90), CARD_Y)
 
 # ---------------------------------------------------------------- captions (Tifo boxes, spoken word green)
-CAP_Y = 1250
+CAP_Y = 1290   # 40 px lower than v1; a two-line block rises so its bottom stays at 1440
 CAPY = {}
 def caption(im, T):
     k = None
@@ -252,7 +264,7 @@ def caption(im, T):
     for li, ln in enumerate(blk):
         size = 62; f = PX(size); txt = " ".join(ws[i] for i in ln)
         while d.textlength(txt, font=f) > 950: size -= 2; f = PX(size)
-        w = d.textlength(txt, font=f); x = W / 2 - w / 2; y = y0 + li * 100
+        w = d.textlength(txt, font=f); x = W / 2 - w / 2; y = min(y0, CAP_MAX - 86 - 92 * (len(blk) - 1)) + li * 92
         box = (x - 24, y - 10, x + w + 24, y + 86); d.rectangle(box, fill=LABEL_DARK if dark else WHITE); reg(f"caption:{li}", box)
         for i in ln:
             wd = ws[i]; ww = d.textlength(wd, font=f); on = (i == idx and spoken)
@@ -272,16 +284,16 @@ def cut(name):
         elif name == "rvn": _CUT[name] = outline2(pad(sized(RR, RH_H), 12))
         elif name == "sil": _CUT[name] = outline2(pad(silhouette(sized(RR, RH_H)), 12))
     return _CUT[name]
-def real_pair(im, drop=1.0, slide=0.0, other="none", fill=0.0, q=True, lift=0.0, o_out=0.0, hslide=None):
+def real_pair(im, drop=1.0, slide=0.0, other="none", fill=0.0, q=True, lift=0.0, o_out=0.0, hslide=None, mshift=0.0):
     hc = cut("haaland"); cx = 540 - 250 * (slide if hslide is None else hslide)
     yb = FEET + 70 - hc.height
     y = -hc.height + (yb + hc.height) * drop - (yb + hc.height) * lift
     if drop < 1:
         for k in range(1, 4): im.alpha_composite(_fade(hc, 0.2 / k), (int(cx - hc.width / 2), int(y - k * 80)))
-    if y + hc.height > 0: put(im, hc, cx - hc.width / 2, y, "body:haaland_photo" if drop >= 1 and lift <= 0 else "fx:moving")
+    if y + hc.height > 0 and cx + hc.width / 2 > 0: put(im, hc, cx - hc.width / 2, y, "body:haaland_photo" if drop >= 1 and lift <= 0 else "fx:moving")
     if other == "none" or slide <= 0: return
     S = cut("sil"); R = cut("rvn")
-    mx = W + 10 - (W + 10 - (800 - S.width / 2)) * slide + (W + 40 - (800 - S.width / 2)) * o_out; my = FEET - S.height + 12
+    mx = W + 10 - (W + 10 - (800 - S.width / 2)) * slide + (W + 40 - (800 - S.width / 2)) * o_out + mshift; my = FEET - S.height + 12
     if other == "real": put(im, R, mx, my, "body:rvn_photo"); return
     put(im, S, mx, my, "body:rvn_sil")
     if fill > 0:
@@ -310,12 +322,12 @@ def yt_tag(im, a=1.0):
     d.rounded_rectangle([0, 0, L.width - 1, 69], radius=18, fill=(220, 24, 30), outline=WHITE, width=4)
     d.rounded_rectangle([20, 17, 70, 53], radius=10, fill=WHITE); d.polygon([(38, 25), (38, 45), (56, 35)], fill=(220, 24, 30))
     d.text((88, 12), t, font=f, fill=WHITE)
-    L = _fade(L, a); x = W / 2 - L.width / 2; y = 1395
+    L = _fade(L, a); x = W / 2 - L.width / 2; y = 1400
     im.alpha_composite(L, (int(x), int(y))); reg("label:yt", (x, y, x + L.width, y + 70))
 def S_end(u):
     im = pitch_real(); q = sstep(0, 1, (u - DUR["l9"] - POST9) / TAIL) if TAIL > 0 else 0.0
     real_pair(im, 1.0 - (1 - DROP0) * q, 1.0, other="real", o_out=q, hslide=1.0 - q)
-    yt_tag(im, min(1, (u - wtime("l9", "full") + 0.1) / 0.15) * (1 - q) if u > wtime("l9", "full") - 0.1 else 0.0)
+    yt_tag(im, min(1, (u - wtime("l9", "full") - 0.03) / 0.15) * (1 - q) if u > wtime("l9", "full") + 0.03 else 0.0)
     return im
 
 # ================================================================== l2: the setup, two nets (24 touches / 1 goal)
@@ -336,19 +348,25 @@ def net(im, x0, y0, w, h, balls, title, num, col, r):
     reg("label:" + title, (x0 + w / 2 - tw / 2, y0 - 90, x0 + w / 2 + tw / 2, y0 - 30))
     f = PX(120); tw = d.textlength(num, font=f); d.text((x0 + w / 2 - tw / 2, y0 + h + 6), num, font=f, fill=col, stroke_width=8, stroke_fill=DARK)
     reg("label:num " + title, (x0 + w / 2 - tw / 2, y0 + h + 32, x0 + w / 2 + tw / 2, y0 + h + 142))
+# 24 illustrative touch spots (lateral m, depth m from the goal line): most in and around the box, a few dropping deep.
+# NOT his real touch positions (we do not have them): the shot carries the ILLUSTRATION tag.
+TOUCHES = [(-3, 12), (6, 9), (-8, 15), (2, 6), (10, 17), (-1, 20), (-12, 11), (4, 14), (-5, 7), (14, 24), (0, 27), (-9, 24),
+           (7, 19), (-4, 16), (11, 8), (-15, 19), (3, 23), (-2, 10), (8, 26), (-7, 21), (5, 4.5), (-11, 25), (12, 13), (1, 8.5)]
+GOAL_I = 23
 def S_setup(u):
-    im = blank().convert("RGBA"); k = "l2"
-    t0 = wtime(k, "that") - 0.1; t1 = wtime(k, "24") + 0.25; tg = wtime(k, "goal") - 0.1
-    step = (t1 - t0) / 24
-    tb = [(u - (t0 + i * step)) / 0.2 for i in range(24) if u >= t0 + i * step]
-    gb = [(u - tg) / 0.25] if u >= tg else []
-    Y0 = 800
-    net(im, 90, Y0, 450, 240, tb, "Touches", str(len(tb)), WHITE, 22)
-    net(im, 620, Y0, 370, 240, gb, "Goals", str(len(gb)), GREEN, 40)
-    label(im, "Barcelona 2-1 Man City", W / 2, 590, size=50, name="title")
-    label(im, "8 Dec 2026 · Champions League", W / 2, 645, size=32, fg=(220, 226, 236), name="sub")
-    if u >= tg + 0.25: stamp(im, "73' header", u - tg - 0.25, 880, 1135, size=44, bg=YEL, fg=INK, rot=4, name="73")
-    return im
+    im = blank().convert("RGBA"); k = "l2"; P = topdown(im, S=17, GY=780); d = ImageDraw.Draw(im)
+    t0 = 0.15; t1 = wtime(k, "touches") + 0.35; tg = wtime(k, "goal") - 0.1
+    step = (t1 - t0) / 24; n = sum(1 for i in range(24) if u >= t0 + i * step)
+    for i in range(n):
+        pr = eout(min(1, (u - t0 - i * step) / 0.15)); x, y = P(*TOUCHES[i]); r = 17 * (0.4 + 0.6 * pr)
+        goal = i == GOAL_I and u >= tg
+        if goal: rr = 30 + 6 * math.sin((u - tg) * 9); d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=YEL, width=7)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=YEL if goal else SKY_BLUE, outline=DARK, width=5)
+    reg("fx:dots", (P(-16, 4)[0], P(0, 4)[1], P(16, 34)[0], P(0, 34)[1]))
+    if u >= tg: gx, gy = P(*TOUCHES[GOAL_I]); stamp(im, "GOAL", (u - tg) * 1.3, gx + 140, gy - 10, size=46, bg=YEL, fg=INK, rot=-4, name="goal")
+    label(im, "Barcelona 2-1 Man City", W / 2, 590, size=46, name="title")
+    label(im, f"Haaland's touches: {n}", W / 2, 660, size=44, bg=DARK if n < 24 else GREEN, name="count")
+    illus(im, y=1170); return im
 
 # ================================================================== l3: Reason 1, THE MAGNET (3D)
 STAND = pose(pitch=3, Lf=4, Lk=8, Rf=-2, Rk=6, Lab=6, Rab=6, aLf=6, aLab=12, aLe=-18, aRf=6, aRab=12, aRe=-18)
@@ -372,7 +390,7 @@ def magnet_state(m, u):
     return Hj, D1, D2
 MAG_CAM = Cam([-32.0, 14.0, 1.0], [-14.5, 0.0, 1.0], fov=31, cy=890)
 def S_magnet(u):
-    k = "l3"; t_how = wtime(k, "how"); t_why = wtime(k, "why")
+    k = "l3"; t_how = wtime(k, "before"); t_why = wtime(k, "that")
     m = sstep(t_how - 0.1, t_why - 0.1, u)
     Hj, D1, D2 = magnet_state(m, u); cam = MAG_CAM
     im = scene3d(cam, men((D1, "def1"), (D2, "def2"), (Hj, "haaland"))); d = ImageDraw.Draw(im)
@@ -388,11 +406,9 @@ def S_magnet(u):
         im.alpha_composite(lay); d = ImageDraw.Draw(im)
         gp = cam.p([GAP[0], 0, GAP[1]]); stamp(im, "THE GAP", (u - t_why - 0.2) * 1.3, min(W - 170, gp[0] + 150), gp[1] + 95, size=52, bg=YEL, fg=INK, rot=-3, name="gap")
     if u < t_why - 0.05:
-        label(im, "HOW", 140, 588, size=54, bg=GREEN, fg=INK, name="how")
-        if u >= t_how: label(im, "2 defenders bend toward him", W / 2 + 80, 588, size=36, name="how2")
+        if u >= t_how: label(im, "2 defenders bend toward him", W / 2, 588, size=40, name="how2")
     else:
-        label(im, "WHY", 140, 588, size=54, bg=YEL, fg=INK, name="why")
-        label(im, "A gap opens behind them", W / 2 + 80, 588, size=36, name="why2")
+        label(im, "A gap opens behind them", W / 2, 588, size=40, name="why2")
     hh = cam.p(Hj["head"]); label(im, "Haaland", hh[0], hh[1] - 70, size=34, name="hname")
     illus(im, y=636); return im
 
@@ -464,7 +480,7 @@ def def5(at):
 CAM5 = Cam([-5.0, 3.0, 12.5], [-3.6, 0.6, -0.5], fov=54, cy=900)
 def S_onetouch(u):
     k = "l5"; t_every = wtime(k, "every"); t_so = wtime(k, "so"); t_in = wtime(k, "in", 0); t_that = wtime(k, "that's")
-    if u >= t_in - 0.12: return _stat_page(u - t_in, u >= t_that - 0.05, u - t_that)
+    if u >= t_in - 0.12: return _stat_page(u - t_in, False, 0.0)
     if u < t_so: at = TC - 0.8 + 0.3 * sstep(0, 1, u / max(0.5, t_so))
     else: at = TC - 0.5 + (u - t_so) * 1.0
     J = striker("haaland", at, X5, Z5); b = cross_ball(at); D5, dp, dt = def5(at); K = keeper_at(at, FAR5[2], TC + 0.12)
@@ -596,8 +612,9 @@ def _rv3d(u):
     illus(im); return im
 def _reveal(u):
     im = pitch_real(); fill = eout(u / 0.2) if u > 0 else 0.0
-    real_pair(im, 1.0, 1.0, other="sil", fill=fill, q=False)
-    S = cut("sil"); mx = 800 - S.width / 2; my = FEET - S.height + 12; ccx, ccy = mx + S.width / 2, my + S.height * 0.42
+    ex = eout(min(1, max(0, u) / 0.45))          # Haaland slides out of frame, Van Nistelrooy takes the centre
+    real_pair(im, 1.0, 1.0, other="sil", fill=fill, q=False, hslide=1.0 + 3.2 * ex, mshift=-260 * ex)
+    S = cut("sil"); mx = 800 - 260 * ex - S.width / 2; my = FEET - S.height + 12; ccx, ccy = mx + S.width / 2, my + S.height * 0.42
     if u < 0.3:
         qx, qy, qL = fit_q(S); k = max(0.0, u) / 0.3; a = 1 - k if u > 0 else 1.0
         if a > 0.02:
@@ -660,7 +677,7 @@ def frame(T, check=None):
         p = min(1, max(0, (T - (t0 - TR / 2)) / TR))
         A = scene(a, min(T, t0 - 1e-3)).convert("RGB"); Bm = scene(b, max(T, t0)).convert("RGB")
         im = B.transition(*TRANS[b], A, Bm, p); BOX.clear()
-    bar(im, T); caption(im, T); chapter_card(im, T)
+    bar(im, T); caption(im, T)
     if check is not None and a is None: check.append((T, k, problems(), dict(BOX)))
     return im
 
@@ -675,21 +692,25 @@ def sound_cues():
     cue(w(h, "so" if h == "hA" else "explained") - 0.05, "whoosh_light", -23, "hook: the mystery silhouette slides in")
     if h == "hA": cue(w(h, "24") - 0.05, "stamp_thud", -18, "hook: 24 TOUCHES stamp")
     for k, (top, sub) in CARDS.items(): cue(card_window(k)[0] + CARD_IN - 0.16, "whoosh_hit", -17, f"{top} / {sub} card slams in")
-    t0 = START["l2"] + wtime("l2", "that") - 0.1; t1 = START["l2"] + wtime("l2", "24") + 0.25
-    for i in range(0, 24, 3): cue(t0 + i * (t1 - t0) / 24 + 0.15, "kick-soft", -29, f"setup: touch ball {i + 1} drops")
-    cue(w("l2", "goal") + 0.1, "goal-net", -20, "setup: the one goal drops in"); cue(w("l2", "goal") + 0.15, "stamp_thud", -20, "setup: 73' header stamp")
-    cue(w("l3", "why") + 0.05, "ping", -21, "magnet: the gap glows"); cue(w("l3", "why") + 0.2, "stamp_thud", -19, "magnet: THE GAP stamp")
-    cue(w("l4", "52nd"), "kick", -17, "Doku shoots"); cue(w("l4", "52nd") + 0.2, "stamp_thud", -19, "Doku 52' stamp")
-    cue(w("l4", "cherki") + 0.15, "kick", -17, "Cherki shoots"); cue(w("l4", "cherki") + 0.35, "stamp_thud", -19, "Cherki 88' stamp")
-    cue(w("l4", "both") - 0.05, "ping", -21, "'Both from his passes'")
+    t0 = START["l2"] + 0.15; t1 = START["l2"] + wtime("l2", "touches") + 0.35
+    for i in range(0, 24, 2): cue(t0 + i * (t1 - t0) / 24, "@mouse_click", -30, f"touch map: dot {i + 1}")
+    cue(t1, "@ding", -22, "touch map: the count lands on 24")
+    cue(w("l2", "goal") - 0.1, "@ding", -20, "touch map: the GOAL dot")
+    cue(w("l3", "that") + 0.05, "ping", -21, "magnet: the gap glows"); cue(w("l3", "that") + 0.2, "stamp_thud", -19, "magnet: THE GAP stamp")
+    cue(w("l4", "52nd"), "kick", -17, "Doku shoots"); cue(w("l4", "52nd") + 0.2, "@ding", -22, "Doku 52' stamp")
+    cue(w("l4", "cherki") + 0.15, "kick", -17, "Cherki shoots"); cue(w("l4", "cherki") + 0.35, "@ding", -22, "Cherki 88' stamp")
+    cue(w("l4", "both") - 0.05, "@ding", -21, "'Both from his passes'")
     t_so = w("l5", "so"); cue(t_so + 0.6, "kick", -15, "one touch: the volley"); cue(t_so + 0.9, "goal-net", -19, "one touch: in")
     cue(t_so + 0.95, "crowd-cheer-small", -24, "one touch: small roar"); cue(t_so + 0.9, "stamp_thud", -19, "TOO LATE stamp")
     t28 = w("l5", "28") - 0.1
     for i in range(8): cue(t28 + i * 0.11, "tick", -27, f"28/33: balls light up ({i + 1})")
-    cue(w("l5", "that's") - 0.05, "stamp_thud", -16, "THE ONE-TOUCH RULE stamp")
     cue(SS["l6"] + 0.05, "whistle-start", -27, "cut to Madrid: short whistle")
     cue(w("l6", "never") + 0.05, "crowd-groan", -22, "the ball never came"); cue(w("l6", "never") + 0.05, "stamp_thud", -18, "NEVER CAME stamp")
-    cue(START["l8"] - 0.02, "reveal_hit", -15, "reveal: the silhouette fills with Van Nistelrooy")
+    cue(START["l8"] - 0.02, "@cinematic_impact", -14, "reveal: the silhouette fills with Van Nistelrooy")
+    cue(START["l8"] - 2.0, "@metallic_riser", -24, "riser into the reveal")
+    cue(SS["l7"] - 0.25, "@punch_stop_riser", -20, "the turn: 'And one of the best strikers ever'")
+    cue(SS["l3"] + 0.05, "@mouse_click", -22, "chapter bar: Magnet"); cue(SS["l5"] + 0.05, "@mouse_click", -22, "chapter bar: One touch")
+    cue(0.05, "@camera_shutter", -22, "hook: the photo cut-out drops in")
     cue(START["l8"] + 0.1, "stamp_thud", -17, "RUUD VAN NISTELROOY stamp")
     cue(START["l8"] + REV - REV_TR / 2, "whoosh_light", -22, "reveal: ball wipe into 3D")
     cue(START["l8"] + _rv_at_inv(TC), "kick", -15, "Van Nistelrooy's finish"); cue(START["l8"] + _rv_at_inv(TC + 0.45), "goal-net", -19, "in")
@@ -698,8 +719,8 @@ def sound_cues():
     cue(START["l9"] + wtime("l9", "full") - 0.1, "ping", -22, "FULL VIDEO ON YOUTUBE tag")
     cue(T_TAIL - 0.05, "whoosh_light", -24, "loop back to frame 0")
     if VARIANT == "B":
-        cue(T_CLICK - 0.01, "watch_click", -16, "stopwatch pill lands")
-        for t in clock_ticks(): cue(t, "tick", -27 if t < T_ZERO * (1 - 33 / TOTAL) else -25, "stopwatch tick")
+        cue(T_CLICK - 0.01, "@ding", -20, "stopwatch pill lands")
+        for t in clock_ticks(): cue(t, "#clocktick", -24, "clock tick (one a second)")
         cue(T_ZERO, "alarm", -19, "clock hits 0:00")
     return sorted(out)
 def _rv_at_inv(at):

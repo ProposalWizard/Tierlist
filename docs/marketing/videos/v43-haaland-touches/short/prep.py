@@ -29,14 +29,14 @@ for k, text in LINES:
             r = np.linspace(0, 1, xf); out[-xf:] = out[-xf:] * (1 - r) + seg[:xf] * r; seg = seg[xf:]
         out = np.concatenate([out, seg])
     sf.write(raw, out, sr)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={TEMPO}", "-ar", "44100", "-ac", "1", wav], check=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={1.0 if k in os.environ.get('NOTEMPO','').split(',') else TEMPO}", "-ar", "44100", "-ac", "1", wav], check=True)
     x, sr = sf.read(wav); dur = len(x) / sr
-    sw = [t / TEMPO for t in new_ws]
+    sw = [t / (1.0 if k in os.environ.get('NOTEMPO','').split(',') else TEMPO) for t in new_ws]
     disp = text.split()
     times = sw if len(sw) == len(disp) else [sw[min(len(sw) - 1, int(i * len(sw) / len(disp)))] for i in range(len(disp))]
     info[k] = (dur, [[w.strip(",.?!…"), round(t, 3)] for w, t in zip(disp, times)])
     print(f"{k}: {dur:5.2f} s  {len(disp)/dur:4.2f} words/s")
-for V, hook in (("A", "hA"), ("B", "hB")):
+for V, hook in [x for x in (("A", "hA"), ("B", "hB")) if x[0] in os.environ.get("ONLYV", "AB")]:
     keys = [hook] + [k for k, _ in LINES if not k.startswith("h")]
     out = os.path.join(os.path.dirname(R), V)
     os.makedirs(out + "/vo", exist_ok=True)
