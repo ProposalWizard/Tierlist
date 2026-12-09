@@ -1,13 +1,14 @@
 # v44 · 003 Champions League all-time top scorers, the race
 
 Harry, 9 Dec 2026 (voice note): "the top five Champions League goalscorers ... already on the screen with their names. Then the goals from that season that have been scored by the top five pop up on the right, push into them and their number goes up ... If a new player arrived into the top five ... that person just drops out of the screen and Adriano comes onto the screen ... start it around 98, 99 ... you'll see Ronaldo pop up. You'll see Messi pop up."
-Harry, 9 Dec (via main): the data rule as briefed; the LOOK is v35 "last to stay wins the UCL" (500k views), not the plain race look.
+Harry, 9 Dec (via main): the data rule as briefed; the SKIN is v35 "last to stay wins the UCL" (500k views). Then, on the stills: "does it look exactly like the serie a trophies one? I liked the players being a bit bigger and then the goals coming in from the side" -> v30's layout and motion (question on top, big season, rows straight under; rows glide past each other; newcomer rises from below and fades in), bigger faces (188 px), v35's Champions League skin kept.
 
 ## What it is
 - A running total of Champions League goals, the top 5 after every season. The race starts in 1998-99; every goal from 1992-93 to 1997-98 is already counted in, so the opening board is the true all-time top 5 at that point.
-- Each season: a white "+N" token with a ball pops up at the right edge of the screen for every top-5 player who scored that season. It pushes into his number, and the number ticks up. Then the rows re-sort. A new man slides in from the right, and the man he passes slides out to the left (pink "IN: ... OUT: ..." line, v35's OUT style).
+- Title: "WHO HAS SCORED THE MOST / CHAMPIONS LEAGUE GOALS?", then the season ("1998-99 SEASON").
+- Each season: for every top-5 player who scored that season, a white "+N" token with a ball pops up at the right edge (never past x 1030). It flies in from the side into the end of his bar, a ring pops, the bar grows and the number ticks up. Then the rows re-sort the v30 way. A newcomer rises from below 5th and fades in. The man he passes sinks and fades out. A pink "IN: ... OUT: ..." line (v35's OUT style) sits under the board.
 - Holds of 1.2 s on the big moments: Raúl takes first (1999-00), Messi enters the top 5 (2011-12), Ronaldo enters (2012-13), Messi takes first (2014-15), Ronaldo takes first (2015-16), Mbappé enters (2026-27 so far). A leader change gets a white flash.
-- End: "ALL-TIME TOP 5 · 2026-27 SO FAR", then "WILL ANYONE EVER CATCH RONALDO?" / "COMMENT BELOW", with v35's confetti.
+- End: "ALL-TIME TOP 5 · 2026-27 SO FAR", then "WILL ANYONE EVER CATCH RONALDO?" / "COMMENT BELOW". No confetti (main: it read as glitch pixels). Every "+N" is gone before the end board holds.
 - On screen, small: "GOALS SINCE 1992-93" and "Champions League era, from 1992-93. Qualifying not counted."
 
 ## The story the data tells (top 5 after each season)
@@ -37,12 +38,14 @@ Kane (58) and Haaland (63) never get into the top 5. Haaland is 7th and Kane 8th
 
 ## Look and sound
 - v35's Champions League look, reused in the template's new tally mode (`_template-race/tally.py`): royal blue into navy, the faint starball, white stars, Poppins ExtraBold, pale-blue accents, the pink OUT line, film grain, and the Knowitball logo.
-- Bars are in the colours of the club he last scored for. The club name sits under the bar (e.g. Ronaldo's ends on MAN UNITED, his last Champions League goals).
-- Faces: clean circles, no outline. Our self-hosted SoFIFA portraits for Ronaldo, Benzema, Lewandowski, Mbappé, Henry (FIFA 08 photo) and Shevchenko (FIFA 08). Messi: the Wikimedia Commons face v29 used (`.recordings/faces/Lionel_Messi_face.png`). Everyone else (the 90s players and Raúl, Del Piero, van Nistelrooy, Inzaghi): initials on their club's colours. All face files are in `.recordings/v44/faces/`.
-- Sound: v35's own sounds made in numpy. A marimba note when each token lands (higher for higher ranks). A bubble pop and a climbing bell when someone enters. A real cinematic impact, a thump and a bell chord when the leader changes. A ding and a thump when Ronaldo, Messi or Mbappé enter. A quiet mouse click on each new season. A bell run, v35's licensed cheer and confetti on the final board. -14 LUFS.
+- Bar colours and the club name under the bar: the club he has scored the most Champions League goals for, up to that season. So the end board reads Ronaldo REAL MADRID (105), Messi BARCELONA, Lewandowski BAYERN, Mbappé PSG.
+- Faces: clean circles, no outline, the head on a soft club-colour gradient. Every player who is ever on screen has a real face:
+  - Our self-hosted SoFIFA portraits: Ronaldo, Benzema, Lewandowski, Mbappé, Henry (FIFA 08) and Shevchenko (FIFA 08).
+  - Wikimedia Commons photos with the head cut out by rembg (`cut_faces.py`, nudges in `.recordings/v44/faces/cut_adjust.json`): Messi, Raúl, Del Piero, van Nistelrooy, Inzaghi, Kluivert, Litmanen, Simone (his only free photo has sunglasses), Romário, Stoichkov, Rebrov and Jardel. Each thumb is the Wikipedia page image at 330 px; the page links are in `.recordings/v44/faces/wiki/urls.json`. These are CC/free-licensed photos and need credit if asked.
+- Sound: v35's own sounds made in numpy. A marimba note when each token lands (higher for higher ranks). A bubble pop and a climbing bell when someone enters. A real cinematic impact, a thump and a bell chord when the leader changes. A ding and a thump when Ronaldo, Messi or Mbappé enter. A quiet mouse click on each new season. A bell run and v35's licensed cheer on the final board. -14 LUFS.
 
 ## Files
-- `config.json`, `data.json`, `build_data.py`, `fetch_season_lists.py`, `fetch_game_logs.py` (here).
+- `config.json`, `data.json`, `build_data.py`, `fetch_season_lists.py`, `fetch_game_logs.py`, `cut_faces.py` (here). The template's tally mode is `_template-race/tally.py`; `build.py` hands over to it when data.json says `"mode": "tally"`, so award mode (v29, v30) is unchanged.
 - Video, contact sheet, cover and stills: `.recordings/v44/` (the video holds the portraits and the licensed cheer, so it stays out of git).
 - Render: `python3 docs/marketing/videos/_template-race/build.py docs/marketing/videos/v44-ucl-scorers-race/config.json` (`--still T ...`, `--events`). Frames are streamed into ffmpeg, so none are kept on disk.
 

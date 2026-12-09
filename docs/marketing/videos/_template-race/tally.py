@@ -135,7 +135,7 @@ def grade(im, T):
 def _logo():
     l = Image.open(V35 + "/ucl_logo.png").convert("RGBA"); a = l.getchannel("A")
     star = a.crop((0, 0, l.width, int(l.height * 0.47))); star = star.crop(star.getbbox())
-    w = Image.new("RGBA", star.size, WHITE + (255,)); w.putalpha(star); h = 104; return w.resize((int(w.width * h / w.height), h), Image.LANCZOS)
+    w = Image.new("RGBA", star.size, WHITE + (255,)); w.putalpha(star); h = 84; return w.resize((int(w.width * h / w.height), h), Image.LANCZOS)
 def fit(s, mk, size, maxw):
     d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     while size > 12 and d.textlength(s, font=mk(size)) > maxw: size -= 2
@@ -146,17 +146,17 @@ def ctext(im, y, s, f, fill, shadow=True, x=W / 2, anchor="mm"):
     ImageDraw.Draw(im).text((x, y), s, font=f, fill=fill, anchor=anchor)
 
 def header():
-    im = Image.new("RGBA", (W, H)); lg = _logo(); im.alpha_composite(lg, ((W - lg.width) // 2, 24))
+    im = Image.new("RGBA", (W, H)); lg = _logo(); im.alpha_composite(lg, ((W - lg.width) // 2, 16))
     # v30's layout (Harry 9 Dec: "does it look exactly like the serie a trophies one?"): a short question at the top, the big
     # season right under it, then the rows straight away; v35's Champions League skin
-    ctext(im, 156, CFG["title1"], fit(CFG["title1"], PX, 64, 1010), WHITE)
-    ctext(im, 222, CFG["title2"], fit(CFG["title2"], PX, 64, 1010), BLUE)
-    ctext(im, 370, CFG["sub"], fit(CFG["sub"], PB, 26, 1000), LAV, shadow=False)
+    ctext(im, 148, CFG["title1"], fit(CFG["title1"], PX, 58, 960), WHITE)
+    ctext(im, 210, CFG["title2"], fit(CFG["title2"], PX, 58, 960), BLUE)
+    ctext(im, 388, CFG["sub"], fit(CFG["sub"], PB, 26, 1000), LAV, shadow=False)
     ctext(im, 1830, CFG["small"], fit(CFG["small"], PB, 24, 980), LAV, shadow=False)
     return im
 
 # ---------------------------------------------------------------- rows
-DS = CFG.get("disc", 188); ROW_Y0 = CFG.get("row_y0", 452); STEP = CFG.get("step", 228)   # faces 1.4x the first cut (Harry: "players a bit bigger")
+DS = CFG.get("disc", 188); ROW_Y0 = CFG.get("row_y0", 470); STEP = CFG.get("step", 228)   # faces 1.4x the first cut (Harry: "players a bit bigger")
 BX = 30 + DS + 22; BH = 110; BAR_MAX = 1030 - 175 - BX   # room for "140" after the longest bar, inside x 1030
 FACES = WK + "/faces/"
 def _cols(club):
@@ -260,8 +260,10 @@ def board(im, T):
     for c in sorted(keys, key=lambda c: -(rank_of(prev, c) + (rank_of(now, c) - rank_of(prev, c)) * re)):
         rp, rn = rank_of(prev, c), rank_of(now, c)
         pos = rp + (rn - rp) * re; dx = 0.0; alpha = 1.0
-        if c not in on_prev: pos = rn; dx = (1 - ease((u - RE0 - 0.12) / (RE1 - RE0 - 0.12))) * (W + 60)       # an entrant slides in from the right once the old row has moved off
-        if c not in on_now: pos = rp; dx = -ease_io((u - RE0) / 0.22) * (W + 60); alpha = 1 - 0.6 * ease_io((u - RE0) / 0.22)   # the dropped one slides out left, first
+        # v30's motion: every row glides to its new place; a newcomer rises from below and fades in, the one he
+        # passes sinks below 5th and fades out (the rows cross each other smoothly)
+        if c not in on_prev: alpha = ease(re)
+        if c not in on_now: alpha = 1 - ease(re)
         if sg is None and c not in on_prev: continue
         y = ROW_Y0 + pos * STEP; club = club_of(c, k if c in on_now and sg is not None and (u >= land.get(c, 0) or c not in on_prev) else k - 1)
         lay = Image.new("RGBA", (W + 200, DS + 60)); ld = ImageDraw.Draw(lay); oy = 20
@@ -273,9 +275,9 @@ def board(im, T):
         if c in land and now["cnt"].get(c, 0) > prev["cnt"].get(c, 0): pulse = max(0.0, 1 - abs(u - land[c] - 0.05) / 0.18)
         fn = PX(int(72 * (1 + 0.25 * pulse)))
         ld.text((xb + 16, yb), str(n), font=fn, fill=WHITE if pulse < 0.3 else BLUE, anchor="lm", stroke_width=3, stroke_fill=DARK)
-        name = P[c]["label"]; nw = ld.textlength(name, font=FNAME)
-        if nw + 50 < max(L, BH): ld.text((BX + 28, yb), name, font=FNAME, fill=WHITE, anchor="lm", stroke_width=3, stroke_fill=DARK)
-        else: ld.text((xb + 30 + ld.textlength(str(n), font=FN), yb + 2), name, font=PX(40), fill=WHITE, anchor="lm", stroke_width=3, stroke_fill=DARK)
+        name = P[c]["label"]; fnm = fit(name, PX, 50, max(L, BH) - 56); nw = 0   # the name always sits in his bar, smaller on a short bar
+        if fnm.size < 28: fnm = PX(28)
+        ld.text((BX + 28, yb), name, font=fnm, fill=WHITE, anchor="lm", stroke_width=3, stroke_fill=DARK)
         ld.text((BX + 30, yb + BH // 2 + 26), club, font=FCLUB, fill=LAV, anchor="lm")
         # "+N this season" after the chip has landed (or with an entrant)
         g = season_goals(c, k) if sg is not None else 0
@@ -289,9 +291,9 @@ def board(im, T):
             _star(ld, 30 + DS - 18, oy + 16, 28, WHITE, -90)
         if alpha < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * alpha)))
         im.alpha_composite(lay, (int(dx), int(y - oy)))
-        # the chip + its balls, flying in from the right edge into the number
+        # the chip + its balls: up at the right edge, then in from the side into the end of his bar
         if c in land and g:
-            tl = land[c]; ts = tl - FLY; xe = xb + 40 + dx; ye = y - oy + yb
+            tl = land[c]; ts = tl - FLY; xe = xb - 12 + dx; ye = y - oy + yb   # into the end of his bar
             nb = min(g, 6)
             for q in range(nb):                                       # the small balls trail the chip and land just after it
                 tq = ts + 0.3 * FLY + q * 0.03; vq = (u - tq) / (0.7 * FLY)
@@ -299,17 +301,17 @@ def board(im, T):
                     e = ease_io(vq); x = XR - 100 + (xe - XR + 100) * e; yq = ye - 70 * math.sin(math.pi * e) * (1 if q % 2 else 0.6)
                     im.alpha_composite(BALL_S, (int(x - 15), int(yq - 15)))
             vq = (u - ts) / FLY
-            if 0 <= vq < 1.0:   # it pops up at the right edge (first 30%), then pushes into his number
+            if 0 <= vq < 1.0:   # it pops up at the right edge (first 30%), then flies left into his bar
                 POP = 0.3; xs = XR - 100
                 if vq < POP: x = xs; s = backout(vq / POP)
-                else: e = ease_io((vq - POP) / (1 - POP)); x = xs + (xe + 30 - xs) * e; s = 1.0 - 0.35 * max(0, (vq - 0.85) / 0.15)
+                else: e = ease_io((vq - POP) / (1 - POP)); x = xs + (xe - xs) * e; s = 1.0 - 0.6 * max(0, (vq - 0.8) / 0.2)
                 cp = chip(g)
                 if s != 1.0: cp = cp.resize((max(1, int(cp.width * s)), max(1, int(cp.height * s))), Image.LANCZOS)
                 x = min(x, XR - cp.width / 2 + 15)   # the pill (15 px of glow each side) never passes x 1030
                 im.alpha_composite(cp, (int(x - cp.width / 2), int(ye - cp.height / 2)))
             if 0 <= u - tl < 0.3:                                      # a white ring pops where it lands
-                a = (u - tl) / 0.3; rr = 30 + 60 * ease(a)
-                ImageDraw.Draw(im).ellipse([xe + 20 - rr, ye - rr, xe + 20 + rr, ye + rr], outline=(255, 255, 255, int(220 * (1 - a))), width=4)
+                a = (u - tl) / 0.3; rr = 40 + 70 * ease(a)
+                ImageDraw.Draw(im).ellipse([xe - rr, ye - rr, xe + rr, ye + rr], outline=(255, 255, 255, int(220 * (1 - a))), width=4)
     return k, u, mom, on_prev, on_now
 def L_SEG(sg): return sg[2]
 
@@ -324,7 +326,7 @@ def frame(T):
         s = SEASONS[k]; f1 = PX(100); tail = " SO FAR" if s == DATA.get("so_far") else " SEASON"; f2 = PX(42)
         w1 = d.textlength(label(s), font=f1); w2 = d.textlength(tail, font=f2); x0 = (W - w1 - w2) / 2
         pop = 1.0
-        d.text((x0, 336), label(s), font=f1, fill=BLUE, anchor="ls"); d.text((x0 + w1, 336), tail, font=f2, fill=WHITE, anchor="ls")
+        d.text((x0, 352), label(s), font=f1, fill=BLUE, anchor="ls"); d.text((x0 + w1, 352), tail, font=f2, fill=WHITE, anchor="ls")
     # IN / OUT, in v35's pink OUT line; the big moments get a caption under it
     sg, uu = seg_at(T)
     if sg is not None and not fin:
@@ -341,7 +343,7 @@ def frame(T):
             break
     if fin:
         wt = T - T_FINAL; u = ease(wt / 0.4)
-        txt = CFG["final_head"]; ctext(im, 300 - 14 * (1 - u), txt, fit(txt, PX, 60, 1000), BLUE + (int(255 * u),))
+        txt = CFG["final_head"]; ctext(im, 318 - 14 * (1 - u), txt, fit(txt, PX, 60, 1000), BLUE + (int(255 * u),))
         if wt >= 0.5:   # the question for the comments sits between the counter and the board, never over a row
             v = ease((wt - 0.5) / 0.35)
             for i, line in enumerate(CFG["final_ask"]):
