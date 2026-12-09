@@ -153,6 +153,7 @@ SIDE = {"a0": nv(-0.4, -1, 0.45)}
 
 def S_hook(t, d, T):
     return dict(cam=(V3((-4.6, 0.9, 1.25), (-3.7, 0.75, 1.3), ease(t / d)), (20, -3.5, 8.6), 22),
+                lnpos={"ln5": ((17.5, -6.0), math.radians(120))},     # a long-neck grazing in the hook frame
                 trail={"a0": nv(0.1, 0.85, 0.55)})
 
 def S_astclose(t, d, T):
@@ -164,7 +165,7 @@ def S_wide(t, d, T):
     return dict(cam=(V3((26, -26, 8.5), (22, -28, 8.0), ease(t / d)), V3((-40, 40, 10), (-46, 34, 10), ease(t / d)), 24))
 
 def S_graze(t, d, T):
-    return dict(cam=(V3((-4.0, 0.0, 2.8), (-4.4, 0.6, 2.8), ease(t / d)), (-11.0, 12.0, 2.0), 32))
+    return dict(cam=(V3((-2.0, -4.0, 3.4), (-2.4, -3.4, 3.4), ease(t / d)), (-11.0, 12.0, 2.0), 28))
 
 def S_lookup(t, d, T):
     p, _, _, _ = ast_state("a0", T)
@@ -328,10 +329,12 @@ def shotlist():
     return out, end3d
 
 prehist_dinos = {}
+LN_HOME = {}
 
 def main():
     actors, dinos, asts, cam, sun = prehist.build_all()
     prehist_dinos.update(dinos)
+    for k, o in dinos.items(): LN_HOME[k] = (o["root"].location.x, o["root"].location.y, o["root"].rotation_euler[2])
     sc = bpy.context.scene
     shots, end3d = shotlist()
     nF = int(round(end3d * FPS))
@@ -361,6 +364,8 @@ def main():
         for k, o in dinos.items():
             if k == "rex": continue
             th, al, chew = longneck_state(k, T)
+            (lx, ly), lf = Rr.get("lnpos", {}).get(k, (LN_HOME[k][:2], LN_HOME[k][2]))
+            put(o["root"], "location", 0, f, lx); put(o["root"], "location", 1, f, ly); put(o["root"], "rotation_euler", 2, f, lf)
             put(o["neck"], "rotation_euler", 1, f, th); put(o["head"], "rotation_euler", 1, f, al - th)
             put(o["jaw"], "rotation_euler", 1, f, chew)
         rx = dinos["rex"]; yaw, pitch, flap, jaw = trex_state(T)

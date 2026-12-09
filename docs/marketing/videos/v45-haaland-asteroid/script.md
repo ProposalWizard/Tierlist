@@ -24,7 +24,8 @@ Top left from the start: **HAALAND 0 – 0 ASTEROIDS**, with a second cell **TOU
 (volley 1, header 2, shower 3–6, the big one 7). Ends **HAALAND 7 – 0 ASTEROIDS · TOUCHES 7**, which sets up the touches line.
 
 ## Beat sheet (picture, voice, captions)
-Times are filled in after the voice is made (target 55–62 s). Captions are the voice, 2–3 words at a time.
+Captions are the voice, 2–3 words at a time. Measured times (voice, after the deadpan beats) are in the table under it.
+File: 1080×1920, 30 fps (3D at 540×960, 15 fps, each frame held twice), about 62.3 s. 33 shots (`build/shots.py` `shotlist()`).
 
 | # | shot | voice |
 |---|---|---|
@@ -54,9 +55,40 @@ Times are filled in after the voice is made (target 55–62 s). Captions are the
 | 24 | Card over the blurred last frame: THE HAALAND PARADOX · FULL STORY ON OUR YOUTUBE | Full story on how he does it, on our YouTube. |
 | 25 | Discord end card (same as v22) | Follow for more. |
 
+## Measured line times (s)
+| line | time | voice |
+|---|---|---|
+| q | 0.00 – 3.80 | Could prime Erling Haaland stop the asteroid that killed the dinosaurs? |
+| place | 4.44 – 7.16 | Earth. Sixty-six million years ago. |
+| dinos | 7.51 – 9.60 | The dinosaurs are having a normal day. |
+| rock | 9.89 – 12.32 | Above them, a rock the size of a city. |
+| stand | 12.86 – 16.15 | But standing on a rock nearby is prime Erling Haaland. |
+| r1 | 16.44 – 17.91 | The asteroid comes in. |
+| volley | 18.16 – 20.36 | Haaland volleys it. First time. |
+| space | 20.79 – 21.77 | Back into space. |
+| trex | 22.06 – 23.28 | A T-rex watches. |
+| clap | 23.74 – 25.98 | He would clap. His arms are too short. |
+| second | 26.17 – 27.34 | A second asteroid. |
+| header | 27.63 – 29.25 | Haaland heads it out of the sky. |
+| eat | 29.76 – 31.18 | The dinosaurs keep eating. |
+| shower | 31.43 – 33.07 | Then, a meteor shower. |
+| combo | 33.25 – 36.52 | Left foot. Right foot. Header. Scissor kick. |
+| none | 36.93 – 38.33 | Not one touches the ground. |
+| big | 38.50 – 40.97 | Then the big one. It is bigger than the moon. |
+| looks | 41.82 – 42.88 | Haaland looks at it. |
+| finish | 43.67 – 45.66 | One touch. Into the sun. |
+| survive | 46.30 – 47.76 | The dinosaurs survive. |
+| humans | 48.05 – 51.24 | Humans never happen. Football is never invented. |
+| touches | 51.53 – 54.24 | Haaland had seven touches. Seven finishes. |
+| lot | 54.70 – 56.70 | For him, that is a lot of touches. |
+| yt | 57.19 – 59.88 | Full story on how he does it, on our YouTube. |
+| follow | 60.17 – 61.22 | Follow for more. |
+
+Contacts (bug ticks): 18.71 volley, 28.16 header, 33.40 / 34.36 / 35.19 / 36.06 shower, 43.79 the big one.
+
 ## Sound (RUL-KIB-010)
 Voice only: ElevenLabs "Adam", eleven_multilingual_v2, stability 0.9, style 0, speed 1.1, one take, about -14 LUFS (v22's
-gain and limiter). Deadpan beats 0.3–0.6 s before: place, stand, space, clap, eat, none, looks, finish, survive, lot, yt.
+gain and limiter). Deadpan beats 0.2–0.5 s before: place, stand, space, clap, eat, none, looks, finish, survive, lot, yt (`build/vo_pace.py`).
 No music, no effects.
 
 ## Safe area (FACT-KIB-019, x 64–940, y 270–1420)
@@ -67,9 +99,12 @@ All commands from `build/`. Big working files go to `/home/user/Tierlist/.record
 1. Voice: `python3 vo.py main ../vo`, rename to `vo_take.mp3` / `timing_take.json`, then `python3 vo_pace.py ../vo`.
 2. Textures: `python3 textures.py` (HAALAND 9 back).
 3. Bake: `blender -b -P shots.py -- main ../vo/timing.json /home/user/Tierlist/.recordings/v45/main.blend`.
-4. Render: `PASSES="0" ./render_range.sh <blend> /home/user/Tierlist/.recordings/v45/frames 0 <nframes> 4`.
+4. Render: `PASSES="0" ./render_range.sh <blend> /home/user/Tierlist/.recordings/v45/frames 0 1712 2` (v1 used 2 workers).
+   v1 note: the hook's long-neck (ln5 moved into frame, `lnpos` in `S_hook`) was added after the render started, so frames 0–51
+   were re-rendered from a second bake of the same code (`main2.blend`). A fresh bake has it everywhere.
 5. Compose: `python3 compose.py main /home/user/Tierlist/.recordings/v45/frames` (streams frames into ffmpeg, no composed
-   frames on disk).
+   frames on disk; writes the mp4 and contact sheet to `.recordings/v45/`). Cover: `python3 compose.py cover main <frames>`
+   (default: the volley contact frame + the title). Delete the frames once the mp4 exists.
 
 ## Post copy (draft)
 - **Shorts title:** Could PRIME Haaland stop the asteroid? ☄️
