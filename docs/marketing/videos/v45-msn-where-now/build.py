@@ -228,8 +228,9 @@ def main():
     k = H / photo.height                                  # photo px -> output px
     big = photo.resize((round(photo.width * k), H), Image.LANCZOS)
     BW = big.width
-    travel = min(PAN_TRAVEL * W, BW - W)
-    x_start = max(0.0, (BW - W - travel) / 2) if BW - W > travel else 0.0
+    # start with the first player about a fifth of the way in, as the reference
+    x_start = min(max(0.0, spec[0]["chest"][0] * k - 0.22 * W), max(0.0, BW - W))
+    travel = min(PAN_TRAVEL * W, BW - W - x_start)
     print(f"photo {photo.size} -> {BW}x{H}, pan {travel:.0f}px")
 
     base = np.asarray(big, np.float32)
@@ -259,6 +260,9 @@ def main():
             if 0.12 * W <= sx <= 0.88 * W:
                 break
             ts += 0.05 if sx > 0.88 * W else -0.05
+            ts = min(max(ts, 0.2), DUR - 1.0)
+        if not (0.0 <= cx - pan_x(ts) <= W):
+            print(f"  WARNING: {p['name']} is off screen at his swap; check chest x / crop")
         players.append(dict(name=p["name"], mask=mask, badge=b, cx=cx, cy=cy,
                             f0=int(round(ts * FPS))))
         print(f"  {p['name']:<12} swap {ts:5.2f}s  badge {bw}px  ({p['badge']})")
