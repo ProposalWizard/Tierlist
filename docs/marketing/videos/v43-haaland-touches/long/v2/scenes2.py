@@ -9,7 +9,7 @@ Doku 52' and Cherki 88' shot spots. Pass lines and player positions around them 
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, ".."))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.append(os.path.join(HERE, ".."))
 from kit import *                                                         # noqa: F401,F403  (v1 kit, read-only)
 import kit as K
 import scenes as SC1                                                      # v1 icons (padlock, stopwatch, boot), read-only

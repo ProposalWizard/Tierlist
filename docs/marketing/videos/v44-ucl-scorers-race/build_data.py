@@ -68,7 +68,10 @@ for pid in sorted(cand, key=lambda i: -cum[i]):
     for s in goals:   # a season list with no club (2 rows): the club he played for that season, from his other entries
         if s not in clubs: clubs[s] = clubs.get(min(clubs, key=lambda q: abs(int(q[:4]) - int(s[:4]))), "")
     key = re.sub(r"[^a-z]", "", label(name[pid]).lower().replace("ú", "u").replace("é", "e").replace("ü", "u").replace("á", "a").replace("ć", "c").replace("š", "s").replace("ó", "o"))
-    players[key] = dict(name=" ".join(name[pid].split()), label=label(name[pid]), code=initials(name[pid]), tm=pid, goals=goals, clubs=clubs, last_goal=lastg)
+    if os.path.exists(f"faces/{key}.png"): face = f"{key}.png"           # our self-hosted SoFIFA portraits (see script.md)
+    elif os.path.exists(f"faces/{key}_wiki.png"): face = f"{key}_wiki.png"   # a Wikimedia Commons photo, cropped to the face
+    else: face = None                                                     # none: his initials on his club's colours
+    players[key] = dict(face=face, name=" ".join(name[pid].split()), label=label(name[pid]), code=initials(name[pid]), tm=pid, goals=goals, clubs=clubs, last_goal=lastg)
 
 # ---- the true top 5 after every season, with the date tie-break
 SEASONS = [SN(y) for y in YEARS]

@@ -1,0 +1,19 @@
+{
+ "id": "v44-ucl-scorers-race",
+ "work": "v44",
+ "data": "data.json",
+ "out": "/home/user/Tierlist/.recordings/v44/003 - UCL All-Time Top Scorers Race - Short - v1 - 9x16.mp4",
+ "title1": "CHAMPIONS LEAGUE",
+ "title2": "ALL-TIME TOP SCORERS",
+ "sub": "GOALS SINCE 1992-93 · TOP 5 AFTER EVERY SEASON",
+ "small": "Champions League era, from 1992-93. Qualifying not counted.",
+ "top": 5,
+ "fps": 30,
+ "dt": 1.1,
+ "t0": 1.3,
+ "hold": 1.2,
+ "spotlight": ["ronaldo", "messi", "mbappe"],
+ "final_hold": 3.4,
+ "final_head": "ALL-TIME TOP 5 · 2026-27 SO FAR",
+ "final_ask": ["WILL ANYONE EVER CATCH RONALDO?", "COMMENT BELOW"]
+}

@@ -11,7 +11,7 @@ import json, math, os, re, subprocess, sys
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, ".."))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.append(os.path.join(HERE, ".."))
 import kit as K
 from kit import *                                                           # noqa
 import scenes2 as SC

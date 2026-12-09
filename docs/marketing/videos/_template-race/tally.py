@@ -41,7 +41,7 @@ STATES = []; cum = {}; reached = {}
 for k, s in enumerate(SEASONS):
     for key, p in P.items():
         g = p["goals"].get(s, 0)
-        if g: cum[key] = cum.get(key, 0) + g; reached[key] = (k, -g)
+        if g: cum[key] = cum.get(key, 0) + g; reached[key] = p.get("last_goal", {}).get(s) or f"{k:04d}"   # date of his last goal that season
     order = sorted(cum, key=lambda c: (-cum[c], reached[c]))   # a tie: whoever got to that total first stays above
     STATES.append(dict(cnt=dict(cum), order=order))
     if "top5" in DATA and s in DATA["top5"]: assert order[:TOPN] == DATA["top5"][s], (s, order[:TOPN], DATA["top5"][s])
@@ -166,9 +166,14 @@ def disc(key, club):
     base = Image.fromarray(np.broadcast_to(g, (big, big, 3)).astype(np.uint8)).convert("RGBA")
     f = P[key].get("face"); f = FACES + f if f else None
     if f and os.path.exists(f):
-        src = Image.open(f).convert("RGBA"); bb = src.getchannel("A").getbbox(); src = src.crop(bb) if bb else src
-        sc = big * 0.98 / src.width; src = src.resize((int(src.width * sc), int(src.height * sc)), Image.LANCZOS)
-        base.alpha_composite(src, ((big - src.width) // 2, int(big * 0.10)))
+        src = Image.open(f)
+        if src.mode == "RGBA" and src.getchannel("A").getextrema()[0] < 200:   # a cut-out portrait: on the club gradient
+            bb = src.getchannel("A").getbbox(); src = src.crop(bb) if bb else src
+            sc = big * 0.98 / src.width; src = src.resize((int(src.width * sc), int(src.height * sc)), Image.LANCZOS)
+            base.alpha_composite(src, ((big - src.width) // 2, int(big * 0.10)))
+        else:                                                                   # a photo: fill the circle with it
+            src = src.convert("RGBA"); side = min(src.size); src = src.crop(((src.width - side) // 2, 0, (src.width + side) // 2, side)).resize((big, big), Image.LANCZOS)
+            base.alpha_composite(src)
     else:
         d = ImageDraw.Draw(base); fc = PX(int(big * 0.34)); code = P[key]["code"]
         d.text((big / 2, big / 2 + big * 0.02), code, font=fc, fill=WHITE, anchor="mm", stroke_width=6, stroke_fill=DARK)
@@ -275,9 +280,7 @@ def board(im, T):
         if c == leader:
             _star(ld, 30 + DS - 14, oy + 14, 22, WHITE, -90)
         if alpha < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * alpha)))
-        rk = Image.new("RGBA", (60, 80)); ImageDraw.Draw(rk).text((30, 40), str(int(round(pos)) + 1), font=PX(34), fill=LAV, anchor="mm")
         im.alpha_composite(lay, (int(dx), int(y - oy)))
-        if dx == 0 and c in on_now: im.alpha_composite(rk, (0, int(y + DS / 2 - 40))) if False else None
         # the chip + its balls, flying in from the right edge into the number
         if c in land and g:
             tl = land[c]; ts = tl - FLY; xe = xb + 40 + dx; ye = y - oy + yb
