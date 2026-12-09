@@ -1,6 +1,7 @@
 # Pick the best photo per winner-season from arts.json, download, face-crop -> photos/<idx>.jpg, report exact/fallback
 import re,json,subprocess,os,sys,time,urllib.parse
 import cv2
+cv2.setNumThreads(0)
 from winners import W
 S='/tmp/claude-0/s/538042242448/scratchpad/cl/'
 UA="ResearchBot/1.0 (https://example.org; research@example.org) python-requests/2.31"
