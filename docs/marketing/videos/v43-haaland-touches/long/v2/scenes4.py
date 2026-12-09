@@ -190,8 +190,14 @@ def _real_credit(slot):
     except OSError: pass
     return "Still: match highlights"
 _K_snap = S2.K.snapshot
+import json as _json
+def _credit_now(fn):
+    try: return _json.load(open("/home/user/Tierlist/.recordings/v43/long/stills/credits.json")).get(fn, "")
+    except (OSError, ValueError): return ""
 def _snap_real(im, fn, what, u, *a, **k):
-    """A real still if Harry dropped one in v4/realstills/, else the drawn version (stills/<fn>)."""
+    """Harry (v4.2): "either find the image or don't have anything". No photo card at all when the still is missing or its
+    credit is "Illustration" / "NONE"; else the real still with its credit."""
+    if fn != "heatmap.jpg" and (_credit_now(fn).strip().lower() in ("", "illustration", "none") or not os.path.exists(S2.K.STILLS + fn)): return
     slot = SLOT_OF.get(fn)
     for ext in (".jpg", ".png", ".jpeg", ".webp"):
         if slot and os.path.exists(REAL + slot + ext):

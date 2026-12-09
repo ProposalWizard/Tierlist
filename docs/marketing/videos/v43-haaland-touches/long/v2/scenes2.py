@@ -477,9 +477,10 @@ def s_pick(c):
             tifo(im, lab, min(1700, b[0] + (60 if lab == "FAR" else -70)), b[1] - 40, size=52, bg=YEL, k=kk * pop(c.u - c.w(lab.lower())), name="arr" + lab)
     if c.u > c.w("Pick") - 0.1 and c.u < t20: stamp(im, "PICK ONE", c.u - c.w("Pick"), 960, 270, size=64, bg=WHITE, fg=INK, rot=-3, name="pick")
     if t19e < c.u < t20 - 0.1:                         # the 3 · 2 · 1
-        n = 3 - int((c.u - t19e) / 0.62)
+        stp = min(0.62, (t20 - 0.1 - t19e) / 3)           # v4.2: 3 · 2 · 1 always runs to the end before "Neither" (Harry 1:39.9)
+        n = 3 - int((c.u - t19e) / stp)
         if n >= 1:
-            uu = (c.u - t19e) % 0.62; s_ = 1.4 - 0.4 * eout(uu / 0.2); f = PX(int(230 * s_)); t = str(n); d = ImageDraw.Draw(im)
+            uu = (c.u - t19e) % stp; s_ = 1.4 - 0.4 * eout(uu / min(0.2, stp * 0.6)); f = PX(int(230 * s_)); t = str(n); d = ImageDraw.Draw(im)
             d.text((1000 - tw(t, f) / 2, 480 - 230 * s_ * 0.7), t, font=f, fill=WHITE, stroke_width=12, stroke_fill=INK); reg("label:count", (1000 - 90, 350, 1000 + 90, 620))
     if c.u < ts - 0.05:
         hh = cam.p([hpos[0], 2.35, hpos[1]]); tifo(im, "HAALAND 9", min(max(hh[0], 330), 1600), hh[1] - 34, size=30, bg=SKYB, fg=INK, k=1.0, name="h9")

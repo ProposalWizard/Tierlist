@@ -90,6 +90,17 @@ def icon(n):
         bb = L.getbbox(); L = L.crop(bb); s = 54 / max(L.width, L.height); _IC[n] = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.LANCZOS)
     return _IC[n]
 SC.ICON = icon
+def answer_tease(im, cx, cy, T):
+    """Harry: "the last ? throughout the video [should] be hyped up visually - multiple question marks and a star"."""
+    p = 0.5 + 0.5 * math.sin(T * 2 * math.pi / 1.4); L = Image.new("RGBA", (260, 110), (0, 0, 0, 0)); g = ImageDraw.Draw(L)
+    g.ellipse([30, 15, 230, 95], fill=(255, 205, 60, int(70 + 70 * p))); L = L.filter(ImageFilter.GaussianBlur(14)); g = ImageDraw.Draw(L)
+    for dx, sz, rot in ((-46, 26, -12), (0, 36, 0), (46, 26, 12)):
+        f = PX(int(sz * (1 + 0.06 * p))); w_ = tw("?", f); g.text((130 + dx - w_ / 2, 55 - sz * 0.75), "?", font=f, fill=YEL, stroke_width=4, stroke_fill=INK)
+    sx, sy, R = 130 + 78, 30, 15 * (1 + 0.15 * p); pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5; r = R if k % 2 == 0 else R * 0.45; pts.append((sx + r * math.cos(a), sy + r * math.sin(a)))
+    g.polygon(pts, fill=(255, 196, 30), outline=INK, width=3)
+    im.alpha_composite(L, (int(cx - 130), int(cy - 55)))
 def top_bar(im, T):
     if T >= ENDS: return
     d = ImageDraw.Draw(im); f0 = PX(28)
@@ -113,6 +124,7 @@ def top_bar(im, T):
         sl = 1 - eout((T - CH_T[i]) / 0.3) if named and T - CH_T[i] < 0.3 else 0.0
         w_ = tw(lab, f); tx = (cx + nx) / 2 - w_ / 2 + 40 * sl
         col = YEL if not named else (GREEN if (on and sl > 0) else (WHITE if on else (170, 178, 190)))
+        if i == 3 and not named: answer_tease(im, (cx + nx) / 2, BY + BH + 32, T); continue
         d.text((tx, BY + BH + 10), lab, font=f, fill=col, stroke_width=4, stroke_fill=INK)
     ic = icon(cur if cur >= 0 else 4); icx = min(max(fx, X0 + 30), X1 - 30)
     if k >= 1: im.alpha_composite(ic, (int(icx - ic.width / 2), int(BY + BH / 2 - ic.height + 8)))
@@ -289,7 +301,7 @@ FACES = json.load(open(CAMDIR + "/faces.json")) if os.path.exists(CAMDIR + "/fac
 # (Harry: "feel free to splitscreen/ or hover me in a circle - I don't always have to be full screen")
 LAYOUT_MODE = "--layout" in ARGS
 TRACK = R2 + "/camtrack.mp4"; BD = 330; TRACK_CROP = (365, 160, 560)      # x, y, side of the square in rec.mp4 (his head + shoulders)
-CAM_END = {"L01": LBY["L01"]["clips"][1]["at"] - 0.06} if len(LBY["L01"]["clips"]) > 1 else {}   # full screen only up to the take join
+CAM_END = {"L01": 2.9}                         # v4.2, Harry 0:04.6 "not face": his face only for the first 2.9 s, then the picture   # full screen only up to the take join
 class TrackReader:
     def __init__(s): s.p = None; s.n = -10
     def frame(s, n):
@@ -537,7 +549,8 @@ def events():
     T0, T1 = word_at("L02", "every"), word_at("L02", "Twenty") + 0.2
     for i in range(1, 25): H_.append([T0 + (T1 - T0) * i / 24, "count"])
     t19 = word_at("L19", "one", 0) + 0.35
-    for i in range(3): H_.append([t19 + i * 0.62, "countdown"])
+    stp = min(0.62, (word_at("L20", "Neither") - 0.1 - t19) / 3)
+    for i in range(3): H_.append([t19 + i * stp, "countdown"])
     add("L20", "stops", "slam"); H_.append([IMPACT_T - 0.06, "slam"]); add("L26", "header", "goal", 0.1); add("L23", "gone", "whoosh")
     H_.append([word_at("L30", "box") - 1.4, "riser"]); H_.append([word_at("L30", "box") - 0.05, "unlock"]); add("L30", "box", "reveal", 0.45)
     ev["hits"] = [h for h in ev["hits"] if 0 <= h[0] < TOTAL]          # v4: lines that were cut leave no stray sounds
