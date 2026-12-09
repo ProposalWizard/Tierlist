@@ -72,7 +72,7 @@ def clscorer_thumb():
     shoot(html,f'{V}/b-clscorer-thumbnail.png')
 def dortmund_thumb():
     D=os.path.join(H,'dortmund')
-    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:radial-gradient(circle at 50% 50%,#3a2e00,#000 75%)">
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:url(file://{H}/ucl/bg.png) center/cover">
 <div style="position:absolute;top:110px;width:100%;text-align:center;font-weight:900;font-size:150px;line-height:150px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.6)"><div>DORTMUND</div><div style="color:#ffe83a">EVERY</div><div style="color:#ffe83a">FINISH</div></div>
 <img src="file://{D}/crest.png" style="position:absolute;left:190px;top:690px;width:700px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))">
 <div style="position:absolute;top:1500px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">BUNDESLIGA<br><span style="color:#ffe83a">2001 – 2026</span></div>
