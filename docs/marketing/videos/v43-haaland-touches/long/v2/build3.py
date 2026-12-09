@@ -216,6 +216,7 @@ def facecam(T, s, first):
         for n, ln in enumerate(lines_): d.text((390, 144 + n * 40), ln, font=f2, fill=YEL if n == 0 else WHITE)
         reg("label:camnote", (360, 130, 1620, 130 + hgt))
     im = SC1.zoomed(im, 1.0 + 0.04 * sstep(0, s["t1"] - s["t0"], u), 960, 400)
+    if LBY[s["key"]].get("fx") == "head_stack": reg("body:stack", (0, 380, 940, 1080))     # the name pile is on the left: captions go right
     if first:
         k = eout((u - 0.3) / 0.35) if u > 0.3 else 0
         if k > 0:
@@ -252,7 +253,7 @@ def frame(T):
     return im
 
 # ------------------------------------------------------------------ the facecam sections (cut first, then the effect)
-GRADE = ("crop=1152:648:64:14,scale=1920:1080:flags=lanczos,setsar=1,"
+GRADE = ("crop=1152:648:112:14,scale=1920:1080:flags=lanczos,setsar=1,"
          "eq=brightness=0.04:contrast=1.08:saturation=1.08:gamma=1.12,colorbalance=rs=-0.04:bs=0.05:rm=-0.03:bm=0.03,unsharp=5:5:0.7")
 def make_cams():
     sys.path.insert(0, "/home/user/Tierlist/docs/marketing/videos/_shared"); import facecam_fx as fx
@@ -268,9 +269,9 @@ def make_cams():
         if fxn == "clone_row": fx.clone_row(base, out, start=lt("which") - 0.15, end=dur - 0.6, n=4)
         elif fxn == "impact_frame": fx.impact_frame(base, out, at=lt("laziness") + 0.15, word="NOT LAZY")
         elif fxn == "graphic_behind" and s["key"] == "L09":
-            fx.graphic_behind(base, out, fx.stat_card("24", "TOUCHES", "IS MORE THAN ENOUGH"), start=lt("twenty") - 0.2, end=dur - 0.7)
+            fx.graphic_behind(base, out, fx.stat_card("24", "TOUCHES", "IS MORE THAN ENOUGH"), cx=0.25, start=lt("twenty") - 0.2, end=dur - 0.7)
         elif fxn == "graphic_behind":
-            fx.graphic_behind(base, out, fx.stat_card("3", "GOLDEN BOOTS", "IN 4 SEASONS"), start=lt("three") - 0.2, end=dur - 0.7)
+            fx.graphic_behind(base, out, fx.stat_card("3", "GOLDEN BOOTS", "IN 4 SEASONS"), cx=0.25, start=lt("three") - 0.2, end=dur - 0.7)
         elif fxn == "head_stack":
             fx.head_stack(base, out, ["BENZEMA", "MESSI", "VAN NISTELROOY", "MÜLLER"],
                           times=[lt("Benzema"), lt("Messi"), lt("van"), lt("Müller")], end=dur)
