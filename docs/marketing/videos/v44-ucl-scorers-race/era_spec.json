@@ -1,0 +1,445 @@
+[
+ {
+  "name": "ronaldo_mad13",
+  "key": "ronaldo",
+  "src": "v44/faces/era/raw/ronaldo_mad13.jpg",
+  "date": "23 Apr 2013",
+  "source": "Cristiano_Ronaldo,_2012.JPG",
+  "from": "2012-13",
+  "box": [
+   0.2,
+   0.0,
+   0.75,
+   0.35
+  ]
+ },
+ {
+  "name": "ronaldo_mad17",
+  "key": "ronaldo",
+  "src": "v44/faces/era/raw/ronaldo_mad17.jpg",
+  "date": "21 Jun 2017",
+  "source": "Cristiano_Ronaldo_2017.jpg",
+  "from": "2015-16",
+  "box": [
+   0.5,
+   0.0,
+   0.75,
+   0.22
+  ]
+ },
+ {
+  "name": "ronaldo_juv",
+  "key": "ronaldo",
+  "src": "v44/faces/era/raw/ronaldo_juv.jpg",
+  "date": "22 Oct 2019",
+  "source": "Cristiano-ronaldo-juventus-2019_(cropped).jpg",
+  "from": "2018-19",
+  "box": [
+   0.2,
+   0.0,
+   0.8,
+   0.35
+  ]
+ },
+ {
+  "name": "ronaldo_utd21",
+  "key": "ronaldo",
+  "src": "v44/faces/era/raw/ronaldo_utd21.jpg",
+  "date": "2 Oct 2021",
+  "source": "Cristiano_Ronaldo_vs_Everton_2021.jpg",
+  "from": "2021-22",
+  "box": [
+   0.1,
+   0.0,
+   0.75,
+   0.4
+  ]
+ },
+ {
+  "name": "ronaldo_23",
+  "key": "ronaldo",
+  "src": "v44/faces/era/raw/ronaldo_23.jpg",
+  "date": "19 Sep 2023",
+  "source": "Cristiano_Ronaldo_in_Al_Nassr_in_2023.jpg",
+  "from": "2023-24",
+  "box": [
+   0.38,
+   0.1,
+   0.65,
+   0.4
+  ]
+ },
+ {
+  "name": "ronaldo_25",
+  "key": "ronaldo",
+  "src": "v44/faces/era/raw/ronaldo_25.jpg",
+  "date": "6 Sep 2025",
+  "source": "Cristiano_Ronaldo_2275_(cropped).jpg",
+  "from": "2025-26",
+  "box": [
+   0.15,
+   0.0,
+   0.85,
+   0.5
+  ]
+ },
+ {
+  "name": "messi_12",
+  "key": "messi",
+  "src": "v44/faces/era/raw/messi_12.jpg",
+  "date": "23 Dec 2012",
+  "source": "Lionel_Messi_close-up.jpg",
+  "from": "2011-12",
+  "box": [
+   0,
+   0,
+   1,
+   0.8
+  ],
+  "head": [
+   0.47,
+   0.1,
+   0.48
+  ]
+ },
+ {
+  "name": "messi_16",
+  "key": "messi",
+  "src": "v44/faces/era/raw/messi_16b.png",
+  "date": "2016",
+  "source": "Leo_Messi_2016.PNG",
+  "from": "2014-15",
+  "box": [
+   0,
+   0,
+   1,
+   0.6
+  ]
+ },
+ {
+  "name": "messi_psg",
+  "key": "messi",
+  "src": "v44/faces/era/raw/messi_psg.jpg",
+  "date": "24 Oct 2021",
+  "source": "Lionel_Messi_PSG_(cropped).jpg",
+  "from": "2020-21",
+  "box": [
+   0.2,
+   0.0,
+   0.8,
+   0.4
+  ]
+ },
+ {
+  "name": "messi_mia",
+  "key": "messi",
+  "src": "v44/faces/era/raw/messi_mia.jpg",
+  "date": "9 Jul 2025",
+  "source": "Lionel_Messi_NE_Revolution_Inter_Miami_7.9.25-178_(cropped_2).jpg",
+  "from": "2023-24",
+  "box": [
+   0,
+   0,
+   1,
+   0.7
+  ]
+ },
+ {
+  "name": "lewa_19",
+  "key": "lewandowski",
+  "src": "v44/faces/era/raw/lewa_19.jpg",
+  "date": "27 May 2019",
+  "source": "Robert_Lewandowski,_FC_Bayern_München_(by_Sven_Mandel,_2019-05-27)_01.jpg",
+  "from": "2019-20",
+  "box": [
+   0.15,
+   0.0,
+   0.75,
+   0.75
+  ]
+ },
+ {
+  "name": "lewa_24",
+  "key": "lewandowski",
+  "src": "v44/faces/era/raw/lewa_24.jpg",
+  "date": "5 Aug 2024",
+  "source": "Robert_Lewandoski,_jugador_del_FCBarcelona..._(05-08-2024)_(cropped).jpg",
+  "from": "2022-23",
+  "box": [
+   0.25,
+   0.0,
+   0.75,
+   0.3
+  ]
+ },
+ {
+  "name": "benzema_18",
+  "key": "benzema",
+  "src": "v44/faces/era/raw/benzema_18.jpg",
+  "date": "29 May 2018",
+  "source": "Karim_Benzema_in_a_Real_Madrid_commercial.jpg",
+  "from": "2016-17",
+  "box": [
+   0.2,
+   0.0,
+   0.5,
+   0.6
+  ]
+ },
+ {
+  "name": "benzema_21",
+  "key": "benzema",
+  "src": "v44/faces/era/raw/benzema_21.jpg",
+  "date": "1 Jun 2021",
+  "source": "Karim_Benzema_wearing_Real_Madrid_home_kit_2021-2022_(cropped).jpg",
+  "from": "2019-20"
+ },
+ {
+  "name": "benzema_25",
+  "key": "benzema",
+  "src": "v44/faces/era/raw/benzema_25.jpg",
+  "date": "28 Aug 2025",
+  "source": "Karim_Benzema_with_Al_ittihad_in_August_2025.jpg",
+  "from": "2023-24",
+  "box": [
+   0.3,
+   0.03,
+   0.7,
+   0.3
+  ],
+  "seed": [
+   0.5,
+   0.3
+  ]
+ },
+ {
+  "name": "mbappe_26",
+  "key": "mbappe",
+  "src": "v44/faces/era/raw/mbappe_26.png",
+  "date": "30 Aug 2026",
+  "source": "Kylian_Mbappé_against_Málaga..._August_30,_2026.png",
+  "from": "2026-27",
+  "box": [
+   0.3,
+   0.15,
+   0.6,
+   0.45
+  ]
+ },
+ {
+  "name": "raul_07",
+  "key": "raul",
+  "src": "v44/faces/era/raw/raul_07.jpg",
+  "date": "12 Jan 2007",
+  "source": "Raúl_González_footballer.jpg",
+  "from": "1999-00"
+ },
+ {
+  "name": "raul_09",
+  "key": "raul",
+  "src": "v44/faces/era/raw/raul_09.jpg",
+  "date": "20 Sep 2009",
+  "source": "Raúl_González_in_Real_Madrid_2009.jpg",
+  "from": "2008-09",
+  "box": [
+   0.25,
+   0.0,
+   0.75,
+   0.4
+  ]
+ },
+ {
+  "name": "raul_s04",
+  "key": "raul",
+  "src": "v44/faces/era/raw/raul_s04.jpg",
+  "date": "undated (Schalke, 2010-12)",
+  "source": "Raul_Gonzalez_Blanco_Schalke.jpg",
+  "from": "2010-11",
+  "box": [
+   0.25,
+   0.0,
+   0.85,
+   0.25
+  ]
+ },
+ {
+  "name": "rvn_06",
+  "key": "vannistelrooy",
+  "src": "v43/short/photos/src/RVN_chelsea.jpg",
+  "date": "30 Apr 2006",
+  "source": "RVN_chelsea.jpg",
+  "from": "2002-03"
+ },
+ {
+  "name": "rvn_07",
+  "key": "vannistelrooy",
+  "src": "v44/faces/era/raw/rvn_07.jpg",
+  "date": "2007",
+  "source": "Ruud_van_Nistelrooy_(2007).JPG",
+  "from": "2006-07",
+  "box": [
+   0.4,
+   0.05,
+   0.75,
+   0.5
+  ]
+ },
+ {
+  "name": "henry_07",
+  "key": "henry",
+  "src": "v44/faces/era/raw/henry_07a.jpg",
+  "date": "6 May 2007",
+  "source": "Thierry_Henry_(498018484).jpg",
+  "from": "2003-04",
+  "box": [
+   0.15,
+   0.15,
+   0.7,
+   0.65
+  ]
+ },
+ {
+  "name": "henry_12",
+  "key": "henry",
+  "src": "v44/faces/era/raw/henry_12c.jpg",
+  "date": "9 Jan 2012",
+  "source": "Thierry_Henry_applauding_2012.jpg",
+  "from": "2009-10",
+  "box": [
+   0.4,
+   0.0,
+   0.8,
+   0.18
+  ]
+ },
+ {
+  "name": "shev_07",
+  "key": "shevchenko",
+  "src": "v44/faces/era/raw/shev_07a.jpg",
+  "date": "19 Feb 2007",
+  "source": "Andriy_Shevchenko,_2007-1.jpg",
+  "from": "1998-99",
+  "box": [
+   0,
+   0,
+   1,
+   0.7
+  ]
+ },
+ {
+  "name": "delpiero_96",
+  "key": "delpiero",
+  "src": "v44/faces/era/raw/delpiero_96.jpg",
+  "date": "22 May 1996",
+  "source": "Juventus_FC_-_Champions_League_1995-96_-_Alessandro_Del_Piero_e_Paulo_Sousa.jpg",
+  "from": "1997-98",
+  "box": [
+   0.0,
+   0.08,
+   0.45,
+   0.5
+  ],
+  "seed": [
+   0.45,
+   0.4
+  ]
+ },
+ {
+  "name": "delpiero_07",
+  "key": "delpiero",
+  "src": "v44/faces/era/raw/delpiero_07.jpg",
+  "date": "7 Oct 2007",
+  "source": "Alessandro_Del_Piero_Juventus.jpg",
+  "from": "2003-04",
+  "box": [
+   0.25,
+   0.05,
+   0.75,
+   0.55
+  ]
+ },
+ {
+  "name": "inzaghi",
+  "key": "inzaghi",
+  "src": "v44/faces/wiki/inzaghi.jpg",
+  "date": "2011",
+  "source": "Filippo_Inzaghi_2011.jpg",
+  "from": "2002-03"
+ },
+ {
+  "name": "kluivert_06",
+  "key": "kluivert",
+  "src": "v44/faces/era/raw/kluivert_06.jpg",
+  "date": "2006",
+  "source": "Kluivert7Sep2006_(cropped).jpg",
+  "from": "1998-99",
+  "box": [
+   0.1,
+   0.05,
+   0.9,
+   0.75
+  ]
+ },
+ {
+  "name": "jardel",
+  "key": "jardel",
+  "src": "v44/faces/era/raw/jardel.jpg",
+  "date": "undated",
+  "source": "MarioJardel.jpg",
+  "from": "1998-99",
+  "box": [
+   0.1,
+   0.0,
+   0.65,
+   0.4
+  ]
+ },
+ {
+  "name": "rebrov_09",
+  "key": "rebrov",
+  "src": "v44/faces/era/raw/rebrov_09.jpg",
+  "date": "2 May 2009",
+  "source": "Serhiy_Rebrov.jpg",
+  "from": "1998-99",
+  "box": [
+   0.35,
+   0.0,
+   0.85,
+   0.45
+  ],
+  "seed": [
+   0.5,
+   0.4
+  ]
+ },
+ {
+  "name": "litmanen_09",
+  "key": "litmanen",
+  "src": "v44/faces/era/raw/litmanen_09.jpg",
+  "date": "6 Jun 2009",
+  "source": "Litmanen_jari.jpg",
+  "from": "1998-99",
+  "box": [
+   0.35,
+   0.1,
+   0.7,
+   0.4
+  ]
+ },
+ {
+  "name": "simone",
+  "key": "simone",
+  "src": "v44/faces/wiki/simone.jpg",
+  "date": "30 Sep 2010",
+  "source": "Marco_Simone_(5038454279)_(cropped).jpg",
+  "from": "1998-99"
+ },
+ {
+  "name": "romario",
+  "key": "romario",
+  "src": "v44/faces/wiki/romario.jpg",
+  "date": "2023",
+  "source": "Senadores_da_57ª_Legislatura_(52689451805)_(cropped_-_3x4).jpg",
+  "from": "1998-99"
+ }
+]

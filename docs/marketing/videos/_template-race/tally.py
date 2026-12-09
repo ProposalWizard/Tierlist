@@ -159,20 +159,37 @@ def header():
 DS = CFG.get("disc", 188); ROW_Y0 = CFG.get("row_y0", 470); STEP = CFG.get("step", 228)   # faces 1.4x the first cut (Harry: "players a bit bigger")
 BX = 30 + DS + 22; BH = 110; BAR_MAX = 1030 - 175 - BX   # room for "140" after the longest bar, inside x 1030
 FACES = WK + "/faces/"
+# one real photo per spell (Harry, 9 Dec: "can we use an image of the player from that season?"; real photos only, no game
+# renders): each spec row is a 360 px square already framed by one rule (era_faces.py); it changes with a cross-fade at
+# the start of the season it belongs to
+FACE_LIST = {}
+for _r in (json.load(open(D + "/" + CFG["faces"])) if CFG.get("faces") else []):
+    FACE_LIST.setdefault(_r["key"], []).append((SEASONS.index(_r["from"]), FACES + "era/out/" + _r["name"] + ".png"))
+for _v in FACE_LIST.values(): _v.sort()
+def face_at(key, k):
+    L = FACE_LIST.get(key)
+    if not L: return None
+    f = L[0][1]
+    for kk, pth in L:
+        if k >= kk: f = pth
+    return f
+FADE = 0.3                      # the photo cross-fade at the start of a season
 def _cols(club):
     c = CLUBS.get(club, {"c1": [60, 90, 200], "c2": [20, 30, 90]}); return tuple(c["c1"]), tuple(c["c2"])
 _DISC = {}
-def disc(key, club):
+def disc(key, club, face=None):
     """Clean circular portrait, no outline (Harry: no white cut-out outlines): the portrait on a soft club-colour gradient.
     No portrait (90s players): his initials on the club's two colours."""
-    k = (key, club)
+    k = (key, club, face)
     if k in _DISC: return _DISC[k]
     c1, c2 = _cols(club); S = DS; big = S * 3
     yy = np.linspace(0, 1, big)[:, None, None]
     g = (np.array(c1) * (1 - yy) * 0.9 + np.array(c2) * yy * 0.9 + 12).clip(0, 255)
     base = Image.fromarray(np.broadcast_to(g, (big, big, 3)).astype(np.uint8)).convert("RGBA")
     f = P[key].get("face"); f = FACES + f if f else None
-    if f and os.path.exists(f):
+    if face and os.path.exists(face):                                          # a spell photo, framed already: fill the circle
+        base.alpha_composite(Image.open(face).convert("RGBA").resize((big, big), Image.LANCZOS))
+    elif f and os.path.exists(f) and key not in FACE_LIST:                      # (old single portraits; never when spell photos exist)
         src = Image.open(f)
         if src.mode == "RGBA" and src.getchannel("A").getextrema()[0] < 200:   # a cut-out portrait: on the club gradient
             bb = src.getchannel("A").getbbox(); src = src.crop(bb) if bb else src
@@ -226,12 +243,12 @@ _CHIP = {}
 def chip(g):
     """the '+N' token: a white pill with a ball and the number in navy"""
     if g in _CHIP: return _CHIP[g]
-    t = f"+{g}"; f = PX(50); tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(t, font=f))
+    t = f"+{g}"; f = PX(50); tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength("+00", font=f))   # one size for every token
     w0, h0 = tw + 44 + 56, 76; lay = Image.new("RGBA", (w0 + 30, h0 + 30)); d = ImageDraw.Draw(lay)
     gl = Image.new("RGBA", lay.size); ImageDraw.Draw(gl).rounded_rectangle([15, 15, 15 + w0, 15 + h0], radius=35, fill=GLOW + (220,))
     lay.alpha_composite(gl.filter(ImageFilter.GaussianBlur(9)))
     d.rounded_rectangle([15, 15, 15 + w0, 15 + h0], radius=35, fill=(255, 255, 255, 255))
-    lay.alpha_composite(BALL, (15 + 13, 15 + 13)); d.text((15 + 13 + 44 + 8, 15 + h0 / 2 + 2), t, font=f, fill=(12, 24, 90), anchor="lm")
+    lay.alpha_composite(BALL, (15 + 13, 15 + 13)); d.text((15 + 13 + 44 + 8 + tw / 2, 15 + h0 / 2 + 2), t, font=f, fill=(12, 24, 90), anchor="mm")
     _CHIP[g] = lay; return lay
 
 def rank_of(st, c): return st["order"].index(c) if c in st["order"][:TOPN] else TOPN
@@ -269,7 +286,13 @@ def board(im, T):
         lay = Image.new("RGBA", (W + 200, DS + 60)); ld = ImageDraw.Draw(lay); oy = 20
         L = BAR_MAX * val[c] / vmax
         b = bar(club, L, c == leader); lay.alpha_composite(b, (BX - 22, oy + (DS - BH) // 2 - 22 - 10))
-        dsc = disc(c, club); lay.alpha_composite(dsc, (30 - 12, oy - 12))
+        kf = k if sg is not None else k - 1; f_now = face_at(c, kf); f_old = face_at(c, kf - 1) if sg is not None else f_now
+        dsc = disc(c, club, f_now)
+        if f_old != f_now and u < FADE:                                       # a new photo for the new spell: cross-fade + a small pop
+            a = ease_io(u / FADE); dsc = Image.blend(disc(c, club, f_old), dsc, a)
+            sc = 1 + 0.08 * math.sin(math.pi * a); w2 = int(dsc.width * sc)
+            dsc = dsc.resize((w2, w2), Image.LANCZOS); lay.alpha_composite(dsc, (30 - 12 - (w2 - DS - 24) // 2, max(0, oy - 12 - (w2 - DS - 24) // 2)))
+        else: lay.alpha_composite(dsc, (30 - 12, oy - 12))
         n = int(round(val[c])); xb = BX + max(int(L), BH); yb = oy + DS // 2 - 10
         pulse = 0.0
         if c in land and now["cnt"].get(c, 0) > prev["cnt"].get(c, 0): pulse = max(0.0, 1 - abs(u - land[c] - 0.05) / 0.18)
@@ -294,7 +317,7 @@ def board(im, T):
         # the chip + its balls: up at the right edge, then in from the side into the end of his bar
         if c in land and g:
             tl = land[c]; ts = tl - FLY; xe = xb - 12 + dx; ye = y - oy + yb   # into the end of his bar
-            nb = min(g, 6)
+            nb = 0                                                   # uniform tokens (Harry): no trailing balls
             for q in range(nb):                                       # the small balls trail the chip and land just after it
                 tq = ts + 0.3 * FLY + q * 0.03; vq = (u - tq) / (0.7 * FLY)
                 if 0 <= vq < 1:
@@ -309,14 +332,29 @@ def board(im, T):
                 if s != 1.0: cp = cp.resize((max(1, int(cp.width * s)), max(1, int(cp.height * s))), Image.LANCZOS)
                 x = min(x, XR - cp.width / 2 + 15)   # the pill (15 px of glow each side) never passes x 1030
                 im.alpha_composite(cp, (int(x - cp.width / 2), int(ye - cp.height / 2)))
-            if 0 <= u - tl < 0.3:                                      # a white ring pops where it lands
-                a = (u - tl) / 0.3; rr = 40 + 70 * ease(a)
+            if 0 <= u - tl < 0.25:                                     # the same small pop where every token lands
+                a = (u - tl) / 0.25; rr = 30 + 40 * ease(a)
                 ImageDraw.Draw(im).ellipse([xe - rr, ye - rr, xe + rr, ye + rr], outline=(255, 255, 255, int(220 * (1 - a))), width=4)
     return k, u, mom, on_prev, on_now
 def L_SEG(sg): return sg[2]
 
 def label(s): return s.replace("-", "–")
 HEAD = None; BG = None
+SW0, SW1 = 0.14, 0.34           # the season change: the old one goes in 0.14 s, the new one lands by 0.34 s
+_CNT = {}
+def counter(im, s, dy=0.0, sc=1.0, alpha=1.0):
+    """the season counter as one layer (v35's "N CLUBS LEFT" style), so it can slide, scale and fade"""
+    if s not in _CNT:
+        f1 = PX(100); tail = " SO FAR" if s == DATA.get("so_far") else " SEASON"; f2 = PX(42)
+        dd = ImageDraw.Draw(Image.new("L", (1, 1))); w1 = dd.textlength(label(s), font=f1); w2 = dd.textlength(tail, font=f2)
+        lay = Image.new("RGBA", (W, 170)); d = ImageDraw.Draw(lay); x0 = (W - w1 - w2) / 2
+        d.text((x0, 130), label(s), font=f1, fill=BLUE, anchor="ls"); d.text((x0 + w1, 130), tail, font=f2, fill=WHITE, anchor="ls")
+        _CNT[s] = lay
+    lay = _CNT[s]
+    if sc != 1.0:
+        w2, h2 = max(1, int(W * sc)), max(1, int(170 * sc)); lay = lay.resize((w2, h2), Image.LANCZOS)
+    if alpha < 1: lay = lay.copy(); lay.putalpha(lay.getchannel("A").point(lambda v: int(v * max(0.0, alpha))))
+    im.alpha_composite(lay, (int((W - lay.width) / 2), int(307 - lay.height / 2 + dy)))
 def frame(T):
     im = BG.copy(); k, u, mom, on_prev, on_now = board(im, T)
     im.alpha_composite(HEAD); d = ImageDraw.Draw(im)
@@ -325,8 +363,13 @@ def frame(T):
     if not fin:
         s = SEASONS[k]; f1 = PX(100); tail = " SO FAR" if s == DATA.get("so_far") else " SEASON"; f2 = PX(42)
         w1 = d.textlength(label(s), font=f1); w2 = d.textlength(tail, font=f2); x0 = (W - w1 - w2) / 2
-        pop = 1.0
-        d.text((x0, 352), label(s), font=f1, fill=BLUE, anchor="ls"); d.text((x0 + w1, 352), tail, font=f2, fill=WHITE, anchor="ls")
+        sg0, uu0 = seg_at(T)
+        if sg0 is not None and k > S0 and uu0 < SW1:
+            ou = uu0 / SW0
+            if ou < 1: counter(im, SEASONS[k - 1], dy=-26 * ease(ou), sc=1 - 0.3 * ease(ou), alpha=(1 - ou) ** 2)
+            v = (uu0 - SW0 * 0.6) / (SW1 - SW0 * 0.6)
+            if v > 0: counter(im, s, dy=30 * (1 - ease(v)), sc=0.55 + 0.45 * backout(v), alpha=min(1.0, v * 2.5))
+        else: counter(im, s)
     # IN / OUT, in v35's pink OUT line; the big moments get a caption under it
     sg, uu = seg_at(T)
     if sg is not None and not fin:
@@ -363,10 +406,10 @@ def sound_events():
     ev = []
     for k, t0, L, mom in SEG:
         prev, now = STATES[k - 1], STATES[k]; on_prev, on_now = prev["order"][:TOPN], now["order"][:TOPN]
-        ev.append((t0, "click", 0.0, f"{SEASONS[k]}"))
+        if k > S0: ev.append((t0, "whoosh", 0.0, f"{SEASONS[k]}")); ev.append((t0 + SW0 * 0.6 + 0.09, "land", 0.0, ""))
         for r, c in enumerate(on_prev):
             g = season_goals(c, k)
-            if g: ev.append((t0 + FLY0 + r * ROW_LAG + FLY, "note", (TOPN - 1 - rank_of(now, c)) + min(g, 12) / 12, f"  +{g} {P[c]['label']}"))
+            if g: ev.append((t0 + FLY0 + r * ROW_LAG + FLY, "hit", 0, f"  +{g} {P[c]['label']}"))
         for c in on_now:
             if c not in on_prev: ev.append((t0 + RE0 + 0.2, "in", k / len(SEASONS), f"  IN {P[c]['label']}"))
         for kind, c in mom:
@@ -388,14 +431,27 @@ def mix(path):
         x = tt(d); ph = 2 * np.pi * np.cumsum(f0 + (f1 - f0) * (x / d) ** 0.6) / SR; return np.sin(ph) * np.exp(-x * 26) * np.minimum(1, x / 0.001)
     def thump(d=0.6):
         x = tt(d); ph = 2 * np.pi * np.cumsum(48 + 90 * np.exp(-x * 30)) / SR; return np.sin(ph) * np.exp(-x * 6)
+    def whoosh(d=0.24):
+        x = tt(d); n = np.random.default_rng(7).normal(0, 1, len(x)); fc = 400 + 2600 * (x / d) ** 1.5
+        y = np.zeros_like(n); a1 = 0.0; a2 = 0.0
+        for i in range(len(n)):                                   # a swept two-pole low-pass on noise
+            c = 2 * math.pi * fc[i] / SR; a1 += c * (n[i] - a1); a2 += c * (a1 - a2); y[i] = a2
+        return y / (np.abs(y).max() + 1e-9) * np.sin(np.pi * x / d) ** 1.5
+    def kick(d=0.28, f0=150, f1=46):
+        x = tt(d); ph = 2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-x * 38)) / SR
+        return (np.sin(ph) * np.exp(-x * 13) + 0.15 * np.sin(2 * ph) * np.exp(-x * 25)) * np.minimum(1, x / 0.0015)
     def add(a, t0, g):
         s0 = int(t0 * SR)
         if 0 <= s0 < len(out): out[s0:s0 + len(a)] += (a * g).astype(np.float32)[: len(out) - s0]
     X = {k: load(POOL + k + ".wav") for k in ("mouse_click", "ding", "cinematic_impact")}
+    ci = X["cinematic_impact"][: int(0.22 * SR)]; ci = np.interp(np.arange(0, len(ci), 0.72), np.arange(len(ci)), ci)   # trimmed, pitched down
+    ci *= np.linspace(1, 0, len(ci)) ** 1.5; HIT = kick() * 0.85; HIT[: len(ci)] += ci[: len(HIT)] * 0.45
+    WH = whoosh(); SOFT = kick(0.22, 120, 60) * 0.5
     X.update({k: load(V35 + "/sfx/" + k + ".mp3") for k in ("cheer",)})
     for t0, kind, v, _ in sound_events():
-        if kind == "click": add(X["mouse_click"], t0, 0.10)
-        elif kind == "note": q = int(round(v * 2)) + 3; add(marimba(note(q)), t0, 0.32)
+        if kind == "whoosh": add(WH, t0, 0.16)
+        elif kind == "land": add(SOFT, t0, 0.35); add(X["mouse_click"], t0, 0.06)
+        elif kind == "hit": add(HIT, t0, 0.30)
         elif kind == "in": add(bubble(), t0, 0.5); add(bell(note(5 + int(10 * v))), t0 + 0.02, 0.22)
         elif kind == "spot": add(X["ding"], t0, 0.35); add(thump(), t0, 0.6)
         elif kind == "lead":
