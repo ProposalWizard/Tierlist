@@ -62,6 +62,7 @@ CARDS = {}
 PRE9, POST9 = 0.4, 0.4            # the last line gets room (skill section 6)
 TOTAL, TAIL = float(os.environ.get("V43_TOTAL", "46.0")), 0.3
 BREATH = {} if VARIANT == "A" else {"l7": 0.3, "l8": 0.3}
+if VARIANT == "B": BREATH["l2"] = max(0.0, round(3.386 - DUR["hB"], 3))   # v3: the shorter "Haaland paradox" hook keeps every later time as v2 (the gap sits after hB)
 if VARIANT == "B": PRE9, POST9 = 0.4, 0.5
 HOLD = TOTAL - VOICE - sum(BREATH.values()) - PRE9 - POST9 - TAIL
 if HOLD < 0.3: print(f"!! {VARIANT} voice is {VOICE:.2f} s: only {HOLD:.2f} s left for the celebration hold", file=sys.stderr)
