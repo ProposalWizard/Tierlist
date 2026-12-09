@@ -778,3 +778,21 @@ Every (CHECK) and [NEED SOURCE] item, plus every 2026 claim, was checked on the 
 - **Tax case** (7:34) is optional per the research (SOLID, but SENSITIVE and legal); cut it and the runtime drops ~7 s.
 
 **Runtime: 12:22** · 1912 words · 8 chapters + cold open · mid-roll 5:01 (41%).
+
+---
+
+## 6. HOW THE VIDEO IS BUILT (v1, 9 Dec 2026)
+
+Everything is drawn in code. No AI pictures, no photos, no crests or logos. Files are in this folder; outputs go to `.recordings/v42/` (never in git).
+
+| Step | Command | What it makes |
+|---|---|---|
+| Guide voice | `python3 voice.py` then `python3 check_voice.py` | one mp3 per line (ElevenLabs, voice Axell), checked by Whisper |
+| Timing | `python3 timing.py` | `timeline.json` (every word's time) and `voice.wav` |
+| Harry's voice | `python3 timing.py --harry his.wav` | the same, from Harry's recording. Then re-run the three rows below |
+| Shots | `python3 compile_shots.py` | `shots.json` (each cut lands on a word; shot list is `shots.py`) |
+| Pictures | `python3 build.py render` then `python3 build.py seg A B out.mp4` | the stills, then the moving picture, no frame files kept |
+| Sound | `python3 music.py music` / `sfx`, then `python3 mix.py` | 9 chapter music tracks, effects, `mix.wav` at -14 LUFS |
+| Teleprompter | `python3 teleprompter.py out.mp4 [speed] [mirror]` | scrolls at the guide voice's pace, with pauses and camera cues |
+
+Harry's on-camera spots are yellow cards that say "HARRY ON CAMERA" with the line before them. Swap in his clips in the edit.
