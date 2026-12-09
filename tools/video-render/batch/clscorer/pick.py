@@ -6,7 +6,7 @@ S='/tmp/claude-0/s/538042242448/scratchpad/cl/'
 UA="ResearchBot/1.0 (https://example.org; research@example.org) python-requests/2.31"
 A=json.load(open(S+'arts.json'))
 os.makedirs('photos',exist_ok=True); os.makedirs(S+'raw',exist_ok=True)
-BAD=re.compile(r'(logo|badge|crest|signature|autograph|flag|map|stadium|statue|trophy|award|medal|stamp|coat|sticker|ballon|golden|boot|kit_|shirt|jersey|commons-logo|Symbol|icon|svg$|\.png$.*(?i)cup)',re.I)
+BAD=re.compile(r'(logo|badge|crest|signature|autograph|flag|map|stadium|statue|trophy|award|medal|stamp|coat|sticker|ballon|golden|boot|kit_|shirt|jersey|commons-logo|Symbol|icon|svg$)',re.I)
 def fname(src):
     p=urllib.parse.unquote(src.split('?')[0])
     m=re.search(r'/thumb/./../([^/]+)/',p)
