@@ -21,14 +21,15 @@ for s in D0:
         ph=f"{H}/photos/{s['season']}_{slug(p['name'])}.jpg"
         fin=f"{R}/batch/clscorer/final/{k:02d}.jpg"
         if p['rank']=='1' and os.path.exists(fin) and norm(p['name'].split()[-1]) in norm(W[k][1]):ph=fin
-        if os.path.exists(H+'/override/'+os.path.basename(ph)):ph=H+'/override/'+os.path.basename(ph)
+        ov=H+'/override/'+f"{s['season']}_{slug(p['name'])}.jpg"
+        if os.path.exists(ov):ph=ov
         rows.append(dict(rank=p['rank'],name=p['name'],disp=disp(p['name']),club=SHORT.get(p['club'],p['club']),crest=crest(p['club']),photo=ph if os.path.exists(ph) else None,goals=p['goals']))
     seasons.append(dict(y=s['season'].replace('–','/'),rows=rows))
-D=dict(title='CHAMPIONS LEAGUE',title2='TOP 5 SCORERS EVERY SEASON',seasons=seasons,intro=1.4,per=2.7,stag=.3,outro=3.5,bgImg=R+'/batch/ucl/bg.png',brand=R+'/batch/ucl/brand.png')
+D=dict(title='CHAMPIONS LEAGUE',title2='TOP 5 SCORERS EVERY SEASON',seasons=seasons,intro=.1,per=2.7,pers=[2.7/1.05 if i<8 else 2.7 for i in range(len(seasons))],stag=.3,outro=3.1,bgImg=R+'/batch/ucl/bg.png',brand=R+'/batch/ucl/brand.png')
 json.dump(D,open(T+'/data_top5.json','w'),ensure_ascii=False)
 if len(sys.argv)>1:
     subprocess.run(f'cd {T} && HTML=top5.html STILLS={sys.argv[1]} node render2.mjs data_top5.json /tmp/x.mp4',shell=True);sys.exit()
-SR=44100;dur=D['intro']+len(seasons)*D['per']+D['outro'];N=int(dur*SR);y=np.zeros(N);rng=np.random.default_rng(11)
+SR=44100;dur=D['intro']+sum(D['pers'])+D['outro'];N=int(dur*SR);y=np.zeros(N);rng=np.random.default_rng(11)
 def add(t0,x,v=1.):
     i=int(t0*SR);j=min(N,i+len(x))
     if 0<=i<N:y[i:j]+=v*x[:j-i]
@@ -41,7 +42,7 @@ t=np.arange(N)/SR
 for f,v in((98,.05),(147,.035),(196,.03)):y+=v*np.sin(2*np.pi*f*t)*(0.7+0.3*np.sin(2*np.pi*t/2.7))
 for k in range(int(dur/.45)):add(k*.45,tone(49,.22,.09,.1))
 for i in range(len(seasons)):
-    t0=D['intro']+i*D['per'];add(t0,swish(.35,.3))
+    t0=D['intro']+sum(D['pers'][:i]);add(t0,swish(.35,.3))
     for j,f in enumerate((330,370,415,494,622)):
         add(t0+j*D['stag']+.12,tone(f,.22,.22,.12))
     for f in(523,659,784):add(t0+4*D['stag']+.14,tone(f,.5,.12,.25))
