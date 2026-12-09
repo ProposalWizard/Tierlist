@@ -95,7 +95,7 @@ def top5_thumb():
     html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:url(file://{H}/ucl/bg.png) center/cover">
 <div style="position:absolute;top:90px;width:100%;text-align:center;font-weight:900;font-size:112px;line-height:112px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)"><div>CHAMPIONS</div><div>LEAGUE</div><div style="color:#ffd65a;font-size:150px;line-height:150px">TOP 5</div><div style="color:#ffd65a;font-size:80px;line-height:90px">SCORERS</div></div>
 {cards}
-<div style="position:absolute;top:1330px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1992 – 2026</span></div>
+<div style="position:absolute;top:1330px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1997 – NOW</span></div>
 <img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
     shoot(html,f'{V}/b-cltop5-thumbnail.png')
 if __name__=='__main__':

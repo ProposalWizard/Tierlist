@@ -38,7 +38,7 @@ window.draw=t=>{
   g.restore()});
  // timeline dots
  const dx=900/(n-1);for(let i=0;i<n;i++){g.fillStyle=i<=si?'#ffd65a':'rgba(255,255,255,.35)';g.beginPath();g.arc(90+i*dx,1685,i==si?10:5,0,7);g.fill()}
- g.font=F(30);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='left';g.fillText(D.seasons[0].y,70,1722);g.textAlign='right';g.fillText(D.seasons[n-1].y,1010,1722);
+ g.font=F(30);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='left';g.fillText(D.seasons[0].y,70,1722);g.textAlign='right';g.fillText(D.endLabel||D.seasons[n-1].y,1010,1722);
  if(IM.brand){const h=96,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,540-w/2,1790,w,h)}
 };
 </script>

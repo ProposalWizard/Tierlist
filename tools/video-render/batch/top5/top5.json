@@ -1664,5 +1664,41 @@
     "goals": 8
    }
   ]
+ },
+ {
+  "season": "2026–27",
+  "top": [
+   {
+    "rank": "1",
+    "name": "Anastasios Douvikas",
+    "club": "Como",
+    "goals": 6
+   },
+   {
+    "rank": "1",
+    "name": "Kylian Mbappé",
+    "club": "Real Madrid",
+    "goals": 6
+   },
+   {
+    "rank": "1",
+    "name": "Erling Haaland",
+    "club": "Manchester City",
+    "goals": 6
+   },
+   {
+    "rank": "1",
+    "name": "Luis Suárez",
+    "club": "Sporting CP",
+    "goals": 6
+   },
+   {
+    "rank": "1",
+    "name": "Nicolò Tresoldi",
+    "club": "Club Brugge",
+    "goals": 6
+   }
+  ],
+  "cut": []
  }
 ]

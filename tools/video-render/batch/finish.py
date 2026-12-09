@@ -3,7 +3,7 @@ import json,os,subprocess,sys
 H=os.path.dirname(os.path.abspath(__file__));V=os.path.abspath(os.path.join(H,'..','..','..','docs','marketing','videos'));B=os.path.join(H,'..','idea-board')
 import specs
 NAMES={k:v['title'].title().replace("D'Or","d'Or").replace('Vs','v') for k,v in specs.S.items()}
-NAMES.update(five='Most trophies: Messi, Ronaldo, Neymar, Benzema, Iniesta',clscorer='Champions League top scorer: every season 1955/56 to 2025/26',cltop5='Champions League: top 5 scorers every season 1992/93 to 2025/26',eriksen='Christian Eriksen: goals + assists every season, with the map of his career',dortmund='Borussia Dortmund: Bundesliga finish every year 2001 to 2026',mvr='Messi v Ronaldo: trophies + awards',am='Arsenal v Real Madrid: every trophy',bdo="Ballon d'Or winners (players)",bdoclub="Ballon d'Or by club")
+NAMES.update(five='Most trophies: Messi, Ronaldo, Neymar, Benzema, Iniesta',clscorer='Champions League top scorer: every season 1955/56 to 2025/26',cltop5='Champions League: top 5 scorers every season 1997/98 to 2025/26, plus current',eriksen='Christian Eriksen: goals + assists every season, with the map of his career',dortmund='Borussia Dortmund: Bundesliga finish every year 2001 to 2026',mvr='Messi v Ronaldo: trophies + awards',am='Arsenal v Real Madrid: every trophy',bdo="Ballon d'Or winners (players)",bdoclub="Ballon d'Or by club")
 ORDER=['five','mvr','am','pl','facup','wc','euro','bdo','bdoclub','gboot','wcboot','clloss','uefa','cwc','eng','liga','seriea','bund','copa','afcon','gglove','pots','lcup','libert','ered','ligue1','spl','clscorer','pichichi','capo','assists','young','dortmund','eriksen','cltop5']
 D=json.load(open(f'{B}/ideas.json'));made=[]
 for k in ORDER:
