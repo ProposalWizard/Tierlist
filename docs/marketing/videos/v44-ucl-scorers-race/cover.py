@@ -37,15 +37,25 @@ glow_text((W / 2, 360), "WHO HAS SCORED", PX(104), WHITE)
 glow_text((W / 2, 480), "THE MOST", PX(104), WHITE)
 glow_text((W / 2, 615), "UCL GOALS?", PX(140), GOLD, glow=(255, 170, 40))
 
-CX, CY = 540, 1130   # the big "?" in a glow, era leaders round it
-g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([CX - 300, CY - 300, CX + 300, CY + 300], fill=(255, 185, 60, 120))
-im.alpha_composite(g.filter(ImageFilter.GaussianBlur(100)))
-glow_text((CX, CY + 10), "?", PX(520), GOLD, glow=(255, 170, 40), r=30, op=230)
-row = [("delpiero_97", 230, 790, 200, (40, 40, 40), -6), ("raul_07", 820, 800, 200, (230, 200, 120), 6),
-       ("ronaldo_mad13", 190, 1160, 230, (230, 200, 120), -4), ("messi_16", 880, 1150, 230, (165, 0, 68), 5),
-       ("lewa_19", 300, 1470, 210, (220, 20, 50), -5), ("mbappe_26", 780, 1470, 210, (230, 200, 120), 4)]
-for n, x, y, s_, rim, rt in row: put(sticker(n, s_, rim, rt), x, y)
-
+# Messi and Ronaldo as the centre piece (Harry: "make messi and ronny for center piece"; no thick white outlines)
+CUTS = {"messi": REPO + "/.recordings/statics/photos/cut_messi.png", "ronaldo": REPO + "/.recordings/v44/faces/cut_ronaldo_25.png"}
+def person(key, h):
+    p = Image.open(CUTS[key]).convert("RGBA"); p = p.crop(p.getbbox()); s = h / p.height
+    return p.resize((int(p.width * s), h), Image.LANCZOS)
+def place(p, x, y, glow):
+    g = Image.new("RGBA", (W, H)); gl = Image.new("RGBA", p.size, glow + (255,)); gl.putalpha(p.getchannel("A"))
+    g.alpha_composite(gl, (x, y)); im.alpha_composite(g.filter(ImageFilter.GaussianBlur(26)))   # soft rim light, not an outline
+    sh = Image.new("RGBA", (W, H)); s2 = Image.new("RGBA", p.size, (0, 0, 20, 255)); s2.putalpha(p.getchannel("A").point(lambda v: v * 170 // 255))
+    sh.alpha_composite(s2, (x + 14, y + 18)); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
+    im.alpha_composite(p, (x, y))
+g = Image.new("RGBA", (W, H)); ImageDraw.Draw(g).ellipse([140, 760, 940, 1560], fill=(255, 185, 60, 90))
+im.alpha_composite(g.filter(ImageFilter.GaussianBlur(120)))
+glow_text((540, 900), "?", PX(330), GOLD, glow=(255, 170, 40), r=30, op=230)
+m = person("messi", 900); place(m, -60, 700, (120, 170, 255))
+r = person("ronaldo", 960); place(r, W - r.width + 70, 690, (255, 210, 120))
+fade = Image.new("L", (W, H), 0); fd = ImageDraw.Draw(fade)
+for yy in range(1450, H): fd.line([(0, yy), (W, yy)], fill=min(255, int((yy - 1450) * 1.6)))
+base = B._bg_ucl(logo=False); base.putalpha(fade); im.alpha_composite(base)   # bodies fade into the night at the bottom
 d = ImageDraw.Draw(im); f = MB(46); t = "1999 TO TODAY  ·  TOP 5 RACE"; tw = d.textlength(t, font=f); y = 1660
 o = Image.new("RGBA", (W, H)); od = ImageDraw.Draw(o)
 od.rounded_rectangle([W / 2 - tw / 2 - 46, y - 50, W / 2 + tw / 2 + 46, y + 50], 50, fill=NAVY + (240,), outline=ICE + (255,), width=5)
