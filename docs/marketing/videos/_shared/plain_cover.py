@@ -15,16 +15,21 @@ def cover(out, l1, l2, bg="dark", hero=None):
     c = BGS[bg]; ink = (10, 12, 16) if bg != "dark" else (255, 255, 255)
     im = Image.new("RGBA", (W, H), c + (255,)); d = ImageDraw.Draw(im)
     y_mid = 960 if not hero else 640
-    f1 = fit(d, l1, 170, W - 140); bb1 = d.textbbox((0, 0), l1, font=f1)
+    f1 = fit(d, l1, 170, W - 140)
+    if f1.size < 120 and " " in l1:   # too long for one line: split into two balanced lines
+        w = l1.split(); k = min(range(1, len(w)), key=lambda i: abs(len(" ".join(w[:i])) - len(" ".join(w[i:]))))
+        l1 = " ".join(w[:k]) + "\n" + " ".join(w[k:]); f1 = B.PX(150)
+        while max(d.textlength(x, font=f1) for x in l1.split("\n")) > W - 140: f1 = B.PX(f1.size - 4)
+    bb1 = d.multiline_textbbox((0, 0), l1, font=f1, align="center", spacing=14)
     tag = l2.upper(); f2 = B.PX(84); bb2 = d.textbbox((0, 0), tag, font=f2)
     h1 = bb1[3] - bb1[1]; h2 = bb2[3] - bb2[1] + 40; gap = 46; top = y_mid - (h1 + gap + h2) // 2
-    d.text(((W - (bb1[2] - bb1[0])) // 2 - bb1[0], top - bb1[1]), l1, font=f1, fill=ink)
+    d.multiline_text(((W - (bb1[2] - bb1[0])) // 2 - bb1[0], top - bb1[1]), l1, font=f1, fill=ink, align="center", spacing=14)
     tw = bb2[2] - bb2[0]; x = (W - tw) // 2; y = top + h1 + gap
     pill = B.GREEN if bg != "green" else (10, 12, 16); tc = (10, 12, 16) if bg != "green" else (255, 255, 255)
     d.rectangle([x - 34, y, x + tw + 34, y + h2], fill=pill); d.text((x - bb2[0], y + 20 - bb2[1]), tag, font=f2, fill=tc)
     if hero:
         Hc = Image.open(hero).convert("RGBA"); s = 820 / Hc.height; Hc = Hc.resize((int(Hc.width * s), int(Hc.height * s)), Image.LANCZOS)
-        Hc = B.outline2(Hc, 8)
+        if os.environ.get("COVER_OUTLINE", "0") == "1": Hc = B.outline2(Hc, 8)   # Harry, 9 Dec: no white outline on players
         import numpy as np; a = np.array(Hc); n = 90; a[-n:, :, 3] = (a[-n:, :, 3] * np.linspace(1, 0, n)[:, None]).astype(np.uint8); Hc = Image.fromarray(a)   # the photo is cut at the boot: fade it, no hard edge
         im.alpha_composite(Hc, ((W - Hc.width) // 2, 880))
     f3 = B.PX(34); s3 = "KNOWITBALL"; d.text(((W - d.textlength(s3, font=f3)) // 2, 1560 if not hero else 1740), s3, font=f3, fill=ink if bg != "dark" else (150, 156, 166))
