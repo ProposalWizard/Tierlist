@@ -1,43 +1,54 @@
-# Haaland: "Why Does Haaland Barely Touch the Ball?": structure draft 1 (9 Dec 2026)
+# Haaland: "Why Does Haaland Barely Touch the Ball?": structure draft 2 (9 Dec 2026)
 
-Script first, visuals second (Harry, 9 Dec). Base: the Cunha long video (18.5k views). Added: the Born in Lore devices
-(cold-open promise list, "remember this" plants, a re-hook every 30-40 s, a hard reset at ~55-60%, call to action in the
-middle, no recap) and Harry's idea: every reason is a hidden "?" on the chapter bar, opened one at a time, biggest last.
+Changes from draft 1 (Harry's notes, 9 Dec):
+- Cold open gets a bridge: "And this is a pattern we see a lot with Erling Haaland."
+- The promise list is vaguer and shorter, and says what "the end" is: the end of this video.
+- "Hear me out" is cut. The first face moment comes later, as a reaction.
+- 0:18 to 0:50 is now written beat by beat (draft 1 left a 30 s hole behind one line).
+- The re-hook uses Harry's line.
+- Every reason is compared to another player, past or present (it worked with Mbappé in the Cunha video).
+- The big reveal: he isn't doing one new thing; he scores like several of the greats at once.
 
-Target ~6-7 min. Facts marked CHECK are not verified yet.
+Pace: ~2.6 words a second (Born in Lore and Cunha both sit at 2.5-2.7). Times below are from that.
+CHECK = not verified yet. Nothing marked CHECK goes in the final script until it has a source.
 
-## Rules this draft follows (from the Cunha retention graph, 9 Dec)
-1. No empty screen, ever. Every line plays over moving football (3D, heat map, real still).
-2. No "today we'll look at..." list over a blank screen (Cunha lost 16 points at 0:11-0:16 doing that).
-3. One study number per chapter, shown on a pitch, never a slide.
-4. Face = reactions (1-3 s), never information. Max one face moment per chapter.
-5. Open question 1 at 0:15, paid at ~75%. Open question 2 in the middle.
-6. Call to action at ~40%, on a cliffhanger. The last 30 s is the payoff line, then the end screen. No recap.
+## Chapter bar
+`24 TOUCHES · ? · ? · ? · ?`. Each "?" flips to its name only when that reason starts. The last one is the big reveal.
 
-## The chapter bar
-`24 TOUCHES · ? · ? · ? · ?`. Each "?" flips to its name only when that reason starts (a card-flip, a sound).
-The last "?" is the big reveal.
+## 0:00-1:30, written out
+| Time | Line | On screen |
+|---|---|---|
+| 0:00 | "Last night at the Camp Nou, Erling Haaland touched the ball 24 times. (CHECK)" | 3D: Haaland standing still; the ball goes round everyone else. A touch counter in the corner ticks slowly. |
+| 0:05 | "Barcelona's goalkeeper touched it more. (CHECK) And Haaland still scored." | The keeper's counter overtakes his. Cut: the 73' header, real still. |
+| 0:10 | "And this is a pattern we see a lot with Erling Haaland." | Three of his touch counters from other games flash past, all low (CHECK which games). |
+| 0:14 | "By the end of this video, you'll see the movement most people never notice, one of his worst nights in a City shirt, and the one thing that sums up his whole game." | Three tiles, each covered by a "?". Short, one breath. |
+| 0:24 | "So let's start with those 24 touches." | The top-down pitch slides in. |
+| 0:27 | "Here's every single one." | 24 dots drop onto the pitch, one by one, with a tick sound. Most land far from goal. |
+| 0:31 | "Most of them are nowhere near goal. Lay-offs, flick-ons, one-twos." | The dots far from goal grey out. |
+| 0:37 | "But look at this." | Five dots stay lit, all in the box. |
+| 0:39 | "Five touches inside the box. (CHECK) And one of them was the goal." | One dot turns gold, in the six-yard box. |
+| 0:44 | "Now turn those touches into a heat map." | The dots melt into a heat map. |
+| 0:47 | "Remember that red square. It'll come back." | Only the six-yard box glows red. Plant. |
+| 0:51 | Face, 2 s: a small, knowing nod. No words. | Harry, wider shot, mic out of shot. |
+| 0:53 | "The goal itself? Seventy-third minute. A set piece, a cross, and a header from about two yards." | The goal rebuilt in 3D, next to the real still (YouTube only). |
+| 1:02 | "His only real chance. His only goal." | Freeze on the ball in the net. |
+| 1:05 | "So let's get into the four reasons Haaland can score as much as anyone in Europe, while touching the ball less than a lot of goalkeepers." (CHECK: keeper touch averages) | The four "?" on the bar pulse. |
+| 1:14 | "And the last one is the one almost nobody talks about." | The last "?" glows. |
 
-## Beats
-| ~Time | Beat | Line (shape, not final) | On screen | Device |
-|---|---|---|---|---|
-| 0:00 | Cold open | "Erling Haaland touched the ball 24 times at the Camp Nou (CHECK). Their keeper touched it more (CHECK). And he still scored." | 3D: Haaland standing still while the ball goes round everyone else; a touch counter ticking slowly, 1... 2... | The stat as a mystery |
-| 0:10 | Promise list | "By the end you'll see the run defenders can't see, the night this completely failed, and the one number that explains all of it." | Three quick flashes, each covered by a "?" | Payoff schedule (Born in Lore) |
-| 0:16 | Face, 2 s | "Hear me out." | Harry, wider shot, mic out of shot | Reaction only |
-| 0:18 | Chapter 1: 24 TOUCHES | "Here's every touch he had." | Touch map: 24 dots drop onto a top-down pitch, most far from goal; then the heat map glows only in the six-yard box | Plant: "Remember that red square." |
-| 0:50 | The goal | 73', header from very close range after a set piece (ESPN). | 3D rebuild of the goal + the real still (YouTube only) | Moment |
-| 1:15 | Re-hook | "So how do you score with almost no ball? There are four reasons. The last one is the one nobody talks about." | Bar: four "?" pulse | Open question 2 |
-| 1:25 | ? 1 → THE MAGNET | Without the ball he still drags defenders; his passes set up 2 shots v Barca (52' Doku, 88' Cherki, ESPN). | 3D from above: two defenders pulled toward him, space opens for a team-mate | Analogy: a magnet / a lighthouse |
-| 2:10 | ? 2 → THE BLIND SIDE | The defender can't watch the ball and the man at once; he steps behind the shoulder. | 3D: the defender's eye-line drawn as a beam; Haaland leaves it | Analogy: a magician's misdirection. Face: a quick "look left, look right" |
-| 2:40 | Call to action (~40%) | "Quick pause: if you want the next one on <player>, comment. Now, the third reason is where it gets weird." | Small card, 4 s | Cliffhanger CTA |
-| 2:50 | ? 3 → EVERY TOUCH COSTS TIME | Each extra touch gives a defender time to close. Most of his goals are one touch (CHECK %). | Split 3D: one-touch finish vs two touches, the defender arriving on the second | Stopwatch graphic on the pitch |
-| 3:40 | Reset (~55-60%) | "But here's the problem. On one night, he touched it 10 times. And didn't score at all." (ESPN: 10 touches, 0 shots v Real Madrid) | The touch counter stops at 10; the screen goes cold blue | Hard reset: new place, new stakes |
-| 4:10 | Why it failed | The plan needs the ball to arrive; with no service, there's nothing to do. | Same 3D scene, the pass never comes; Haaland alone | Moment of doubt |
-| 4:40 | ? 4: THE BIG REVEAL | The number that explains it: e.g. his goals per game when he touches it least vs most (CHECK; compute from match logs). If the data doesn't support it, the fallback reveal is the legend who did it first (silhouette, Inzaghi, CHECK). | Two bars rising; the "?" flips last | Biggest reveal last |
-| 5:30 | Pay off open question 1 | "So the run defenders can't see? You've seen it four times in this video." | Quick flashback cuts to the plants | Callbacks |
-| 5:50 | End line | "When Haaland disappears for 70 minutes, he isn't missing. He's hiding." | The red square from the heat map, then the end screen | Loop to the opening; no recap |
+## 1:20 onward: the four reasons, each with a comparison
+| ~Time | Chapter | The idea | Compared with | On screen | Device |
+|---|---|---|---|---|---|
+| 1:20 | ? 1 → THE MAGNET | Without the ball he still pulls two defenders to him. His passes set up 2 shots v Barca (52' Doku, 88' Cherki, ESPN). | A classic centre-forward known for dragging defenders (e.g. Drogba or Lewandowski, CHECK) | From above: defenders pulled to him like iron filings; space opens for a team-mate | Analogy: a magnet |
+| 2:10 | ? 2 → HIDE, THEN POUNCE | He drifts out of the game, then reappears behind the defender's shoulder at the last second | Messi: famous for walking most of a match, then striking (CHECK the walking numbers) | The defender's eye-line drawn as a beam; Haaland steps out of it. Split: Messi walking, the same idea | Face: a quick "look left, look right". Re-hook at the end: "But hiding only works if you're quick when you come back..." |
+| 2:50 | Subscribe ask (~40%) | "Quick pause. If you want one of these on another player, tell me who in the comments. Because the next reason is where it gets weird." | | A small card, 4 s | On a cliffhanger, not at the end |
+| 3:00 | ? 3 → EVERY TOUCH COSTS TIME | Each extra touch gives a defender time to close. Most of his goals are one touch (CHECK %). | Van Nistelrooy / Inzaghi: almost every goal one touch, inside the box (CHECK) | Split 3D: a one-touch finish next to a two-touch one; the defender arrives on the second | A stopwatch on the pitch |
+| 3:50 | Reset (~55-60%) | "But on one night, he touched it 10 times. And didn't score at all." (ESPN: 10 touches, 0 shots v Real Madrid) | | The counter stops at 10; the screen turns cold blue | Hard reset: new place, new stakes |
+| 4:20 | Why it failed | The plan needs the ball to arrive. With no service there's nothing to do. Pays off "one of his worst nights". | | Same scene; the pass never comes; Haaland alone | A moment of doubt |
+| 4:50 | ? 4 → THE BIG REVEAL | He isn't doing one new thing. He moves like the magnet strikers, hides like Messi, finishes like Inzaghi, and reads space like Thomas Müller (CHECK: Müller's "Raumdeuter", the space interpreter). All at once, in one body. | The greats, side by side | The four comparison players appear as silhouettes, then fill in, one per reason; Haaland in the middle | Biggest reveal last. Pays off "the one thing that sums up his whole game" |
+| 5:40 | Callback | "Remember that red square? That's where all four meet." | The heat map from 0:47 returns | Pays off the plant |
+| 5:55 | End line | "When Haaland disappears for 70 minutes, he isn't missing. He's hiding." | Cut to the end screen | Loops back to the opening. No recap. |
 
-## Still to do before the visuals
-- CHECK the 24 touches, the keeper's touches and one-touch % (FotMob / Opta / FBref match logs).
-- Compute the "big reveal" number from his match logs, or choose the fallback.
-- Run this structure through the simulated audience (the blind Cunha test missed by 5.4 points on average).
+## Open questions
+1. The comparison players: Drogba or Lewandowski for the magnet? Messi for hiding is the strongest. Inzaghi or Van Nistelrooy for finishing?
+2. Is ~6 min right, or should each comparison get its own real example (this would make it ~8-9 min)?
+3. CHECK list before scripting: the 24 touches, the keeper's touches, touches in the box, one-touch goal %, Messi's walking numbers, the "fewer touches than goalkeepers" average.
