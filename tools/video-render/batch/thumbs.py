@@ -59,9 +59,22 @@ def five_thumb(key='five'):
 <div style="position:absolute;top:1680px;width:100%;text-align:center;font-weight:900;font-size:62px;line-height:68px;text-shadow:0 4px 20px rgba(0,0,0,.5)">5 LEGENDS<br><span style="color:#5cf0c4">SEASON BY SEASON</span></div>
 <div style="position:absolute;bottom:40px;width:100%;text-align:center;font-weight:900;font-style:italic;font-size:40px;letter-spacing:7px;opacity:.9">KNOWITBALL</div></div></body></html>'''
     shoot(html,f'{V}/b-{key}-thumbnail.png')
+def clscorer_thumb():
+    F=os.path.join(H,'clscorer','final');ks=[17,54,57,65,64,68]
+    cards=''.join(f'<div style="position:absolute;left:{40+(i%3)*340}px;top:{520+(i//3)*350}px;width:320px;height:320px;border-radius:34px;overflow:hidden;border:6px solid #fff;box-shadow:0 14px 36px rgba(0,0,0,.5)"><img src="file://{F}/{k:02d}.jpg" style="width:100%;height:100%;object-fit:cover"></div>' for i,k in enumerate(ks))
+    boot=V+'/c23-pl-golden-boot-assets/trophies/boot.png'
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 45%,#5b3fd0 0%,#3a25a0 45%,#1d1250 100%)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 40px,transparent 40px 120px)"></div>
+<div style="position:absolute;top:90px;width:100%;text-align:center;font-weight:900;font-size:112px;line-height:112px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.45)"><div>CHAMPIONS</div><div>LEAGUE</div><div style="color:#ffd65a;font-size:150px;line-height:150px">TOP SCORER</div></div>
+{cards}
+<img src="file://{boot}" style="position:absolute;left:390px;top:1250px;height:360px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))">
+<div style="position:absolute;top:1650px;width:100%;text-align:center;font-weight:900;font-size:62px;line-height:68px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#5cf0c4">1955 – 2026</span></div>
+<div style="position:absolute;bottom:40px;width:100%;text-align:center;font-weight:900;font-style:italic;font-size:40px;letter-spacing:7px;opacity:.9">KNOWITBALL</div></div></body></html>'''
+    shoot(html,f'{V}/b-clscorer-thumbnail.png')
 if __name__=='__main__':
     for i in sys.argv[1:]:
         if i in('five',):five_thumb(i)
+        elif i=='clscorer':clscorer_thumb()
         elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
         elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')
         else:winners(i)
