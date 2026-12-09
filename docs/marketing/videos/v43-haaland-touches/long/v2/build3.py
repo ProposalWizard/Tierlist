@@ -31,7 +31,7 @@ TOTAL = TJ["total"]; NF = int(round(TOTAL * FPS)); ENDS = TJ["end_screen"]
 BEAT = json.load(open(OUTDIR + "/beats.json")) if os.path.exists(OUTDIR + "/beats.json") else None
 
 def nw(x): return re.sub(r"[^a-z0-9]", "", x.lower())
-ALIAS = {"cristiano": "ronaldo"}                 # Harry says "Ronaldo" where the old script said "Cristiano"
+ALIAS = {"cristiano": "ronaldo", "moved": "move"}                 # Harry says "Ronaldo" where the old script said "Cristiano"
 MISSING = set()
 def word_at(key, word, nth=0):
     """A word Harry did not say -> far in the future, so that label simply never shows (never early)."""
@@ -156,6 +156,14 @@ def caption(im, T):
     size, x0c, x1c = CAP_SIZE, (W - CAP_W) / 2, (W + CAP_W) / 2
     def hits(a0, a1, top): return sum(max(0, min(a1, b[2]) - max(a0, b[0])) * max(0, min(CAP_BOTTOM, b[3]) - max(top, b[1])) for b in bodies)
     rows = bl
+    if LBY[r["key"]].get("fx") == "head_stack":                   # v3: a narrow block in the free corner, clear of his face and the name pile
+        size = 40; fz = PX(size); words = [x for ln in bl for x in ln]; rows, cur = [], []
+        for w_ in words:
+            if cur and tw(" ".join(x[0] for x in cur + [w_]), fz) > 430: rows.append(cur); cur = []
+            cur.append(w_)
+        if cur: rows.append(cur)
+        x0c, x1c = (1400, 1860) if HEADS.get(r["key"], 0.5) > 0.5 else (60, 520)
+        bodies = []
     if bodies and hits(x0c, x1c, CAP_BOTTOM - len(bl) * int(CAP_SIZE * 1.42)) > 0:
         size = 42; fz = PX(size); words = [x for ln in bl for x in ln]; rows, cur = [], []
         for w_ in words:
@@ -230,6 +238,7 @@ def facecam(T, s, first):
         tifo(im, "SUBSCRIBE", 1560, 560, size=46, bg=RED, fg=WHITE, k=pop(u - 0.4), name="subcard")
         tifo(im, "Who next? Comments", 1560, 660, size=34, bg=WHITE, k=pop(u - 0.7), name="whonext")
     return im
+IMPACT_T = word_at("L08a", "laziness") + 0.15 + 0.06          # the 3 ink frames (make_cams: at=laziness+0.15); no caption over them
 FIRST_CAM = next(s["key"] for s in SCN if s["flags"] == "cam")
 
 # ------------------------------------------------------------------ one frame
@@ -251,7 +260,7 @@ def frame(T):
         if u < 0.1: im = Image.blend(im, Image.new("RGBA", (W, H), (255, 255, 255, 255)), 0.45 * (1 - u / 0.1))
     corner_lock(im, T, s["key"])
     top_bar(im, T)
-    if T < ENDS: caption(im, T)
+    if T < ENDS and not (LBY.get(s["key"], {}).get("fx") == "impact_frame" and abs(T - IMPACT_T) < 0.2): caption(im, T)
     return im
 
 # ------------------------------------------------------------------ the facecam sections (cut first, then the effect)
@@ -318,7 +327,7 @@ def events():
     for i in range(1, 25): H_.append([T0 + (T1 - T0) * i / 24, "count"])
     t19 = word_at("L19", "one", 0) + 0.35
     for i in range(3): H_.append([t19 + i * 0.62, "countdown"])
-    add("L20", "stops", "slam"); add("L26", "header", "goal", 0.1); add("L23", "gone", "whoosh")
+    add("L20", "stops", "slam"); H_.append([IMPACT_T - 0.06, "slam"]); add("L26", "header", "goal", 0.1); add("L23", "gone", "whoosh")
     H_.append([word_at("L30", "box") - 1.4, "riser"]); H_.append([word_at("L30", "box") - 0.05, "unlock"]); add("L30", "box", "reveal", 0.45)
     json.dump(ev, open(R2 + "/events.json", "w"), indent=0); return ev
 
@@ -372,4 +381,4 @@ if __name__ == "__main__":
                         "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", tmp], check=True)
         os.replace(tmp, R2 + "/picture.mp4")
         for n in range(len(keys)): os.remove(f"{R2}/patch{n:02d}.mp4")
-        if os.path.exists(R2 + "/mix.wav"): subprocess.run([sys.executable, os.path.join(HERE, "mix2.py"), "--mux-only"], check=True)
+        if os.path.exists(R2 + "/mix.wav"): subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mix3.py"), "--mux-only"], check=True)

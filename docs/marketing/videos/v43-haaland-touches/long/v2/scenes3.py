@@ -15,7 +15,7 @@ class _Shift:
 def s_too_many(c):
     """L25b (new): a generic attacker takes touch after touch, the counter climbs, three defenders close him down."""
     td = TD(14, 56, 60, 1860, 560); im = pitch2d(td)
-    t0, t1 = c.w("many") - 0.3, c.w("intensity"); n_t = 5
+    t0, t1 = c.w("many", 1) - 0.3, c.w("intensity"); n_t = 5
     k = sstep(t0, t1, c.u); touches = min(n_t, int(k * n_t + (1 if c.u > t0 else 0)))
     ax = lerp(30.0, 39.0, k); ay = lerp(-2.0, 1.0, k) + 0.6 * math.sin(c.u * 7)
     close = sstep(t0 + 0.4, t1 + 0.3, c.u)
@@ -28,9 +28,9 @@ def s_too_many(c):
         rr = 120 - 40 * eout((c.u - c.w("intensity")) / 0.5); d = ImageDraw.Draw(im)
         d.ellipse([a[0] - rr, a[1] - rr, a[0] + rr, a[1] + rr], outline=(214, 50, 50), width=10)
     if c.u > t0 - 0.1: counter(im, "TOUCHES", touches, 1500, 330, size=170, col=(255, 130, 130) if touches >= 3 else WHITE, name="tc")
-    tifo(im, "TOO MANY TOUCHES", 560, 250, size=56, bg=WHITE, k=pop(c.u - c.w("touches")), rot=-2, name="tmt")
+    tifo(im, "TOO MANY TOUCHES", 760, 330, size=56, bg=WHITE, k=pop(c.u - c.w("touches")), rot=-2, name="tmt")
     if c.u > c.w("high") - 0.1: stamp(im, "CLOSED DOWN", c.u - c.w("high"), 1500, 610, size=56, bg=RED, rot=3, name="cd")
-    if c.u > c.w("goals") - 0.1: stamp(im, "NO GOAL", c.u - c.w("goals"), 560, 370, size=48, bg=YEL, fg=INK, rot=2, name="ng")
+    if c.u > c.w("goals") - 0.1: stamp(im, "NO GOAL", c.u - c.w("goals"), 760, 450, size=48, bg=YEL, fg=INK, rot=2, name="ng")
     illus(im); return im
 
 def s_first(c):
