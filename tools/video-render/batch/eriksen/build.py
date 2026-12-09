@@ -2,7 +2,11 @@
 import json,os,subprocess,sys,numpy as np,wave
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));H=os.path.join(R,'batch','eriksen');T=os.path.join(R,'tally')
 # Goals: en.wikipedia Christian Eriksen career statistics (all competitions, club). Assists: VAVEL career table (all competitions, club). 121 goals / 157 assists.
-S=lambda y,g,a:dict(y=y,g=g,a=a)
+AGE={'2009/10':17,'2010/11':18,'2011/12':19,'2012/13':20,'2013/14':21,'2014/15':22,'2015/16':23,'2016/17':24,'2017/18':25,'2018/19':26,'2019/20':27,'2020/21':28,'2021/22':29,'2022/23':30,'2023/24':31,'2024/25':32,'2025/26':33}
+# Trophies: FotMob/Wikipedia honours. Cruyff Shield Aug 2013 = Ajax 2013/14 row. EFL Cup 22/23 (injured for the final, still in the honours list).
+TR={('ajax','2009/10'):['KNVB CUP'],('ajax','2010/11'):['EREDIVISIE'],('ajax','2011/12'):['EREDIVISIE'],('ajax','2012/13'):['EREDIVISIE'],('ajax','2013/14'):['CRUYFF SHIELD'],('inter','2020/21'):['SERIE A'],('manutd','2022/23'):['EFL CUP'],('manutd','2023/24'):['FA CUP']}
+class S(dict):pass
+def S(y,g,a,club=None):return dict(y=y,g=g,a=a,age=AGE[y])
 stops=[
  dict(name='AJAX',club='ajax',crest=H+'/ajax.png',city=[4.90,52.37],seasons=[S('2009/10',1,0),S('2010/11',8,9),S('2011/12',8,19),S('2012/13',13,8),S('2013/14',2,3)]),
  dict(name='TOTTENHAM',club='spurs',crest=H+'/tottenham.png',city=[-0.12,51.5],seasons=[S('2013/14',10,10),S('2014/15',12,5),S('2015/16',8,14),S('2016/17',12,23),S('2017/18',14,12),S('2018/19',10,17),S('2019/20',3,3)]),
@@ -15,7 +19,7 @@ D=dict(title='CHRISTIAN ERIKSEN',title2='GOALS + ASSISTS EVERY SEASON',geo=json.
  intro=2.2,travel=2.2,per=1.55,outro=5.0,zoomIn=48,bgImg=R+'/batch/ucl/bg.png',brand=R+'/batch/ucl/brand.png')
 json.dump(D,open(T+'/data_eriksen.json','w'))
 if len(sys.argv)>1:
-    subprocess.run(f'cd {T} && HTML=career.html STILLS={sys.argv[1]} node render2.mjs data_eriksen.json /tmp/x.mp4',shell=True);sys.exit()
+    subprocess.run(f'cd {T} && HTML=career2.html STILLS={sys.argv[1]} node render2.mjs data_eriksen.json /tmp/x.mp4',shell=True);sys.exit()
 # ---- sound
 SR=44100;dur=D['intro']+len(stops)*D['travel']+sum(len(s['seasons']) for s in stops)*D['per']+D['outro'];N=int(dur*SR);y=np.zeros(N);rng=np.random.default_rng(7)
 def add(t0,x,v=1.):
@@ -39,4 +43,4 @@ for st in stops:
 for f in(392,494,587,784):add(tt+.1,tone(f,3.5,.14,1.4))
 y=y/np.max(np.abs(y))*.8;w=wave.open('/tmp/er.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes());w.close()
 out=R+'/../../docs/marketing/videos/b-eriksen.mp4'
-subprocess.run(f'cd {T} && HTML=career.html node render2.mjs data_eriksen.json /tmp/er_v.mp4 && ffmpeg -v error -y -i /tmp/er_v.mp4 -i /tmp/er.wav -c:v copy -c:a aac -b:a 160k -shortest {out}',shell=True,check=True);print(out)
+subprocess.run(f'cd {T} && HTML=career2.html node render2.mjs data_eriksen.json /tmp/er_v.mp4 && ffmpeg -v error -y -i /tmp/er_v.mp4 -i /tmp/er.wav -c:v copy -c:a aac -b:a 160k -shortest {out}',shell=True,check=True);print(out)
