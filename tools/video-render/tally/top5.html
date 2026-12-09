@@ -1,0 +1,45 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#000"><canvas id=c width=1080 height=1920></canvas><script>
+// Top 5 scorers per season, UCL look. D:{title,title2,bgImg,brand,seasons:[{y,rows:[{rank,name,sub,club,crest,photo,goals}]}],per,intro,outro,stag}
+const cv=document.getElementById('c'),g=cv.getContext('2d');let D,IM={};
+const ld=s=>new Promise(r=>{if(!s)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+window.setup=async d=>{D=d;IM.bg=await ld(d.bgImg);IM.brand=await ld(d.brand);
+ for(const s of d.seasons)for(const r of s.rows){if(r.crest&&!(r.crest in IM))IM[r.crest]=await ld(r.crest);if(r.photo&&!(r.photo in IM))IM[r.photo]=await ld(r.photo)}
+ await document.fonts.load('900 40px Montserrat').catch(()=>{})};
+window.DUR=()=>D.intro+D.seasons.length*D.per+D.outro;
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),back=x=>{x=Math.min(1,Math.max(0,x));const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const F=(s,w=900)=>`${w} ${s}px Montserrat,Arial Black,sans-serif`;
+const RC=['#f2b705','#c9d2e6','#cd7f32','#3b6fe8','#3b6fe8'];
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function fit(txt,font,maxw,start){let s=start;g.font=font(s);while(g.measureText(txt).width>maxw&&s>20){s-=2;g.font=font(s)}return s}
+window.draw=t=>{
+ g.drawImage(IM.bg,0,0,1080,1920);
+ g.save();g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=14;g.font=F(70);g.fillStyle='#fff';g.fillText(D.title,540,62);g.font=F(54);g.fillStyle='#ffd65a';g.fillText(D.title2,540,128);g.restore();
+ const n=D.seasons.length;let si=Math.floor((t-D.intro)/D.per);const done=t>=D.intro+n*D.per;
+ if(t<D.intro)si=0;if(done)si=n-1;si=Math.max(0,Math.min(n-1,si));
+ const s=D.seasons[si],lt=t<D.intro?0:(done?D.per:t-D.intro-si*D.per);
+ // season label
+ g.save();g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=16;g.fillStyle='#fff';g.font=F(150);
+ const pop=1+.06*Math.max(0,1-lt/.4);g.translate(540,270);g.scale(pop,pop);g.fillText(s.y,0,0);g.restore();
+ // rows: counted down 5 -> 1
+ const RY=370,RH=232,RG=12;
+ s.rows.forEach((r,i)=>{const order=4-i,ts=order*D.stag,k=back((lt-ts)/.38),a=ease((lt-ts)/.2);if(a<=0)return;
+  const x=40,y=RY+i*(RH+RG),w=1000;g.save();g.globalAlpha=a;g.translate(0,(1-ease((lt-ts)/.38))*60);
+  const col=RC[Math.min(i,4)];
+  // panel
+  g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=18;g.fillStyle=i==0?'#143ab8':'#0f2a8f';rr(x,y,w,RH,36);g.fill();g.shadowBlur=0;g.strokeStyle=i==0?'#ffd65a':'rgba(255,255,255,.55)';g.lineWidth=i==0?6:3;g.stroke();
+  // rank tile
+  g.fillStyle=col;rr(x+14,y+14,96,RH-28,26);g.fill();g.fillStyle=i<3?'#1a1a1a':'#fff';g.font=F(84);g.textAlign='center';g.textBaseline='middle';g.fillText(r.rank,x+62,y+RH/2+3);
+  // photo
+  const px=x+128,py=y+16,ps=RH-32;g.save();rr(px,py,ps,ps,28);g.clip();g.fillStyle='#1b2f86';g.fillRect(px,py,ps,ps);const ph=IM[r.photo];if(ph)g.drawImage(ph,px,py,ps,ps);else{g.fillStyle='#fff';g.font=F(80);g.fillText(r.name.split(' ').map(w=>w[0]).slice(0,2).join(''),px+ps/2,py+ps/2)}g.restore();g.strokeStyle='#fff';g.lineWidth=4;rr(px,py,ps,ps,28);g.stroke();
+  // name + club
+  const tx=px+ps+24,tw=w-(tx-x)-210;g.textAlign='left';g.fillStyle='#fff';const fs=fit(r.disp,z=>F(z),tw,68);g.fillText(r.disp,tx,y+84);
+  const cr=IM[r.crest];if(cr){g.drawImage(cr,tx,y+RH-100,62,62)}g.font=F(36);g.fillStyle='#ffd65a';let cl=r.club.toUpperCase();fit(cl,z=>F(z),tw-80,36);g.fillText(cl,tx+(cr?76:0),y+RH-68);
+  // goals
+  g.textAlign='center';g.fillStyle='#fff';g.font=F(110);g.fillText(r.goals,x+w-100,y+RH/2-14);g.font=F(34);g.fillStyle='#ffd65a';g.fillText(r.goals==1?'GOAL':'GOALS',x+w-100,y+RH/2+60);
+  g.restore()});
+ // timeline dots
+ const dx=900/(n-1);for(let i=0;i<n;i++){g.fillStyle=i<=si?'#ffd65a':'rgba(255,255,255,.35)';g.beginPath();g.arc(90+i*dx,1685,i==si?10:5,0,7);g.fill()}
+ g.font=F(30);g.fillStyle='rgba(255,255,255,.85)';g.textAlign='left';g.fillText(D.seasons[0].y,70,1722);g.textAlign='right';g.fillText(D.seasons[n-1].y,1010,1722);
+ if(IM.brand){const h=96,w=IM.brand.width/IM.brand.height*h;g.drawImage(IM.brand,540-w/2,1790,w,h)}
+};
+</script>
