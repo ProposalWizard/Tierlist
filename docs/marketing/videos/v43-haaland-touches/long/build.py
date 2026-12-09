@@ -65,6 +65,7 @@ _ICON = None
 def top_bar(im, T):
     global _ICON
     d = ImageDraw.Draw(im); f0 = PX(28)
+    if T >= TJ["end_screen"]: return
     d.rounded_rectangle([96, 50, 300, 100], radius=25, fill=INK); d.text((116, 56), "KNOWITBALL", font=f0, fill=WHITE); reg("bar:logo", (96, 50, 300, 100))
     if T < BAR_ON or T >= TJ["end_screen"]: return
     k = eout((T - BAR_ON) / 0.6); X0, X1, Y0, Y1 = 330, SAFE[2], 52, 98; n = 4; gw = (X1 - X0 - 3 * 10) / n
@@ -159,9 +160,9 @@ def facecam(T, s, first):
             if tw((cur + " " + wd).strip(), f2) > 1300: lines_.append(cur); cur = wd
             else: cur = (cur + " " + wd).strip()
         lines_.append(cur); hgt = 30 + len(lines_) * 40
-        d.rounded_rectangle([300, 150, 1620, 150 + hgt], radius=14, fill=(0, 0, 0, 170))
-        for n, ln in enumerate(lines_): d.text((330, 164 + n * 40), ln, font=f2, fill=YEL if n == 0 else WHITE)
-        reg("label:camnote", (300, 150, 1620, 150 + hgt))
+        d.rounded_rectangle([300, 114, 1620, 114 + hgt], radius=14, fill=(0, 0, 0, 170))
+        for n, ln in enumerate(lines_): d.text((330, 128 + n * 40), ln, font=f2, fill=YEL if n == 0 else WHITE)
+        reg("label:camnote", (300, 114, 1620, 114 + hgt))
     im = SC.zoomed(im, 1.0 + 0.06 * sstep(0, s["t1"] - s["t0"], u), 960, 400)
     reg("head:harry", (848, 231, 1072, 483)) if CAM is None else None
     if first:

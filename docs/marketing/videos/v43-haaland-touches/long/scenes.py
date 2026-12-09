@@ -39,7 +39,7 @@ def sprite(kit_, pose_=None, h=520):
 def chapter_card(c, part, name, icon, kind="warm"):
     im = world(kind); k = c.u
     s = 1.0 + 0.03 * c.u / max(1, c.dur)
-    tifo(im, part, 960, 380, size=44, bg=YEL, fg=INK, k=pop(k - 0.05), name="part")
+    tifo(im, part, 960, 356, size=44, bg=YEL, fg=INK, k=pop(k - 0.05), name="part")
     tifo(im, name, 960, 500, size=110, bg=WHITE, fg=INK, k=pop(k - 0.18), rot=-1.5, name="chap")
     icon(im, 960, 700, min(1, max(0, (k - 0.35) / 0.4)), c.u)
     return zoomed(im, s)
@@ -106,8 +106,8 @@ def s_open_split(c):
     """L01: blue Madrid night left (10 touches, 0 shots), warm Camp Nou right (a big 24)."""
     im = Image.new("RGBA", (W, H)); L = zoomed(alone("cold", (960, H)), 1.0 + 0.05 * c.u / c.dur, 480, 520); im.paste(L, (0, 0))
     R = world("warm").crop((480, 0, 1440, H)); im.paste(R, (960, 0)); d = ImageDraw.Draw(im); d.rectangle([954, 0, 966, H], fill=WHITE)
-    counter(im, "TOUCHES", min(10, int(10 * sstep(0, 0.6, c.u)) if c.u < 0.6 else 10), 300, 300, size=110, name="t10")
-    counter(im, "SHOTS", 0, 660, 300, size=110, col=(255, 120, 120), name="s0")
+    counter(im, "TOUCHES", min(10, int(10 * sstep(0, 0.6, c.u)) if c.u < 0.6 else 10), 300, 250, size=110, name="t10")
+    counter(im, "SHOTS", 0, 660, 250, size=110, col=(255, 120, 120), name="s0")
     k = pop(c.u - 0.15);
     if k > 0:
         f = PX(int(380 * k)); t = "24"; w_ = tw(t, f)
@@ -143,7 +143,7 @@ def s_average(c):
     d.text((660 - tw(t, f) / 2, 250), t, font=f, fill=WHITE, stroke_width=10, stroke_fill=INK); reg("label:242", (660 - tw("24.2", f) / 2, 290, 660 + tw("24.2", f) / 2, 500))
     tifo(im, "TOUCHES PER 90 MINUTES", 660, 580, size=40, k=pop(c.u - 0.3), name="per90")
     stamp(im, "3RD-LOWEST IN THE PL", c.u - c.w("lowest"), 660, 700, size=44, bg=YEL, fg=INK, name="lowest")
-    credit(im, "Opta · Premier League 2025-26, to 15 Oct 2025 · min. 300 mins", y=880)
+    credit(im, "Opta · Premier League 2025-26, to 15 Oct 2025 · min. 300 mins")
     return zoomed(im, 1 + 0.03 * c.u / c.dur)
 def s_scored(c):
     im = world("warm"); put(im, cut("scream", 620), 470, 880, name="body:scream", k=pop(c.u))
@@ -237,7 +237,7 @@ def s_cherki(c):
     dot(im, td, *Hh, SKYB, "9", r_m=1.15); arrow(im, td.p(*Hh), td.p(*ck), col=YEL, dash=True, k=sstep(0.8, 1.2, c.u))
     dot(im, td, *ck, SKYB, "C", r_m=1.15); tag_dot(im, td, *ck, "CHERKI", dy=2.9, size=32, k=pop(c.u - c.w("Cherki")), name="cherki")
     arrow(im, td.p(*ck), td.p(52.4, 1.0), col=WHITE, k=sstep(1.3, 1.7, c.u))
-    tag_dot(im, td, 36.2, -3.6, "EDGE OF THE BOX", dy=0, size=28, bg=YEL, k=pop(c.u - c.w("outside")), name="edge")
+    tag_dot(im, td, 37.8, -3.6, "EDGE OF THE BOX", dy=0, size=28, bg=YEL, k=pop(c.u - c.w("outside")), name="edge")
     snapshot(im, "cherki88.jpg", "Cherki's 88' shot from outside the box, 8 Dec 2026", c.u - 1.2, c.dur - 1.2, tag="88' · Assist: Haaland", pos=(560, 560), rot=3, pw=600)
     stamp(im, "88'", c.u - c.w("eighty"), 1260, 780, size=64, bg=YEL, fg=INK, name="88")
     tifo(im, "Assist: Haaland", 1580, 780, size=36, k=pop(c.u - c.w("eighty") - 0.3), name="ast")
@@ -249,7 +249,7 @@ def s_where(c):
     _gap(im, td, (46.2, -0.1), sstep(c.w("gap") - 0.2, c.w("gap") + 0.5, c.u), pulse=c.u)
     for i, dd in enumerate((d1, d2)): dot(im, td, *dd, BARCA, None, ring=1, name="d%d" % i)
     dot(im, td, *Hh, SKYB, "9", r_m=1.15)
-    tifo(im, "EXCUSE?", 420, 300, size=58, bg=WHITE, rot=-3, k=pop(c.u - c.w("excuse")), name="excuse")
+    tifo(im, "EXCUSE?", 470, 336, size=58, bg=WHITE, rot=-3, k=pop(c.u - c.w("excuse")), name="excuse")
     tag_dot(im, td, 46.2, -0.1, "WHERE THEY STOOD", dy=6.0, size=32, bg=YEL, k=pop(c.u - c.w("gap")), name="stood")
     illus(im); return im
 
@@ -313,7 +313,7 @@ def s_derby(c):
         a, b = td.p(*Hh), td.p(52.5, Hh[1]); d = ImageDraw.Draw(im); d.line([(a[0], a[1] - 60), (b[0], a[1] - 60)], fill=YEL, width=5)
         tifo(im, "10 YARDS", (a[0] + b[0]) / 2, a[1] - 100, size=30, bg=YEL, k=pop(c.u - c.w("Ten")), name="10y")
     snapshot(im, "derby2022.jpg", "Haaland's 3rd goal v Man United, 2 Oct 2022: the pull-back, him unmarked", c.u - 0.2, c.dur - 0.2,
-             tag="Man City 6-3 Man United · 2 Oct 2022 · 65'", pos=(560, 470), rot=-3, pw=700)
+             tag="Man City 6-3 Man United · 2 Oct 2022 · 65'", pos=(620, 560), rot=-3, pw=660)
     illus(im); return im
 def s_unlock(c):
     """L23: the tile comes forward, shakes, and the padlock opens on 'didn't'."""
@@ -364,8 +364,8 @@ def _one_two(c, side, t0):
     men = [man("haaland", READY if t < arrive else run_pose(0.2), sx, 0, yaw=0), runner("barca", t, dx, -dz, yaw=-30)]
     im = scene3d(cam, men, balls=[b], kind="warm", size=(Wd, H))
     shown = max(0, min(t - arrive, 0.02 if side == 0 else 0.4)) if t > arrive else 0
-    stopwatch(im, 480, 250, 70, shown * 4, k=1)
-    tifo(im, "1 TOUCH" if side == 0 else "2 TOUCHES", 480, 380, size=44, bg=GREEN if side == 0 else RED, fg=INK if side == 0 else WHITE, name="ot%d" % side)
+    stopwatch(im, 480, 222, 66, shown * 4, k=1)
+    tifo(im, "1 TOUCH" if side == 0 else "2 TOUCHES", 480, 340, size=40, bg=GREEN if side == 0 else RED, fg=INK if side == 0 else WHITE, name="ot%d" % side)
     if side == 1 and t > 0.9: stamp(im, "BLOCKED", t - 0.9, 480, 800, size=48, bg=RED, name="blk")
     if side == 0 and t > arrive + 0.35: stamp(im, "GONE", t - arrive - 0.35, 480, 800, size=48, bg=GREEN, fg=INK, name="gone")
     return im
@@ -393,14 +393,14 @@ def _goal73(c, kf):
     return td, im
 def s_goal73(c):
     kf = sstep(c.w("free") - 0.2, c.w("header") + 0.4, c.u); td, im = _goal73(c, kf)
-    st = max(0.0, c.u - (c.w("header") + 0.2)); stopwatch(im, 1640, 680, 110, min(st, 0.06), k=pop(c.u - c.w("header")))
+    st = max(0.0, c.u - (c.w("header") + 0.2)); stopwatch(im, 1700, 730, 104, min(st, 0.06), k=pop(c.u - c.w("header")))
     stamp(im, "73'", c.u - 0.15, 260, 330, size=70, bg=YEL, fg=INK, name="73")
     illus(im); return im
 def s_barely(c):
     td, im = _goal73(c, 1.0); im = grade(im, "warm", 0.2)
-    stopwatch(im, 1640, 680, 110, 0.06, k=1); stamp(im, "ONE TOUCH", c.u - c.w("barely"), 1640, 880 - 60, size=40, bg=GREEN, fg=INK, name="onet")
+    stopwatch(im, 1700, 730, 104, 0.06, k=1); stamp(im, "ONE TOUCH", c.u - c.w("barely"), 1650, 884, size=40, bg=GREEN, fg=INK, name="onet")
     snapshot(im, "header73.jpg", "Haaland's 73' header at the Camp Nou, 8 Dec 2026", c.u - 0.1, c.dur + 0.3, tag="73' · Barcelona 2-1 Man City", pos=(620, 470), rot=-3, pw=640)
-    return zoomed(im, 1.02 + 0.06 * sstep(0, c.dur, c.u), 1640, 680)
+    return zoomed(im, 1.02 + 0.04 * sstep(0, c.dur, c.u), 1700, 730)
 def s_2833(c):
     im = world("warm"); k = sstep(c.w("twenty") - 0.2, c.w("thirty") + 0.3, c.u)
     d = ImageDraw.Draw(im)
@@ -411,7 +411,7 @@ def s_2833(c):
     n = int(28 * k); f = PX(180); t = f"{n} / 33"; d.text((640 - tw(t, f) / 2, 300), t, font=f, fill=WHITE, stroke_width=8, stroke_fill=INK)
     reg("label:2833", (640 - tw("28 / 33", f) / 2, 340, 640 + tw("28 / 33", f) / 2, 520))
     tifo(im, "ONE-TOUCH GOALS", 640, 610, size=48, bg=GREEN, fg=INK, k=pop(c.u - c.w("one", 1)), name="otg")
-    credit(im, "Premier League 2022-23, by late April · Mail Sport", y=880)
+    credit(im, "Premier League 2022-23, by late April · Mail Sport")
     return zoomed(im, 1 + 0.03 * c.u / c.dur)
 def s_boots(c):
     im = world("warm")
@@ -421,64 +421,65 @@ def s_boots(c):
     stamp(im, "HERE'S WHY", c.u - c.w("why"), 960, 250, size=52, bg=YEL, fg=INK, name="why")
     return zoomed(im, 1 + 0.04 * c.u / c.dur)
 
-GREATS = [("drogba", "DROGBA", "He", (330, 520), icon_magnet), ("messi", "MESSI", "Hides", (640, 860), icon_eye),
-          ("ruud", "VAN NISTELROOY", "Finishes", (1280, 860), icon_watch), ("muller", "MÜLLER", "Reads", (1590, 520), None)]
-def _great_sprite(key, lit, h=330):
-    if key == "messi": return cut("messi", h * 1.3) if lit else cut("messi", h * 1.3, sil=True)
+GREATS = [("drogba", "DROGBA", "He", (250, 640), "THE MAGNET"), ("messi", "MESSI", "Hides", (560, 930), "THE HIDE"),
+          ("ruud", "VAN NISTELROOY", "Finishes", (1360, 930), "THE FINISH"), ("muller", "MÜLLER", "Reads", (1670, 640), "THE SPACE")]
+def _great_sprite(key, lit, h=360):
+    if key == "messi": return cut("messi", h * 1.15) if lit else cut("messi", h * 1.15, sil=True)
     return sprite(key if lit else "sil", None, h)
 def s_reveal(c, focus=None, merge=0.0, boots_=0.0):
-    """L34-L43: Haaland in the middle, the four greats round him, each filling in on its line; focus = the one lit up."""
-    im = world("dark"); keys = ["L34", "L35", "L36", "L37"]
-    hx = 960; put(im, cut("fists", 620), hx, 860, name="body:fists")
-    for (key, name, word, (x, by), icon), lk in zip(GREATS, keys):
-        t_on = c.at(lk, word)
-        lit = c.T >= t_on - 0.05; mx = lerp(x, hx, merge); mb = lerp(by, 800, merge)
-        S = _great_sprite(key, lit); a = 1 - merge * 0.9
-        if focus and focus != key and lit: a *= 0.35
-        if lit and c.T - t_on < 0.25: glow(im, mx, mb - S.height / 2, 200, col=WHITE, a=1 - (c.T - t_on) / 0.25)
+    """L34-L43: Haaland in the middle, the four greats round him, each filling in on its line; focus = the one lit up.
+    The band y 150-330 stays free for the facts (focus scenes)."""
+    im = world("dark"); keys = ["L34", "L35", "L36", "L37"]; hx = 960
+    put(im, fade(cut("fists", 560), 1.0 if not focus else 0.45), hx, 900, name="body:fists")
+    for (key, name, word, (x, by), moment), lk in zip(GREATS, keys):
+        t_on = c.at(lk, word); lit = c.T >= t_on - 0.05; mx = lerp(x, hx, merge); mb = lerp(by, 880, merge)
+        S = _great_sprite(key, lit, 330 if by > 800 else 360); a = 1 - merge * 0.9
+        if focus and focus != key and lit: a *= 0.3
+        if lit and c.T - t_on < 0.25: glow(im, mx, mb - S.height / 2, 220, col=WHITE, a=1 - (c.T - t_on) / 0.25)
         put(im, fade(S, a), mx, mb, name="body:" + key)
-        if lit and merge < 0.5: tifo(im, name, mx, mb - S.height - 40 if by > 700 else mb + 36, size=34, bg=YEL if focus == key else WHITE, k=pop(c.T - t_on) * (1 - merge * 2), name=key)
-        ic = {"drogba": icon_magnet, "messi": icon_eye, "ruud": icon_watch}.get(key)
-        if lit and merge < 0.3 and by < 700:
-            if ic: ic(im, mx, mb - S.height - 120, 0.6, c.T)
-            else: glow(im, mx, mb - S.height - 120, 70, col=YEL, a=0.8)
-    if boots_ > 0:
-        for i in range(3): boot(im, 600 + i * 360, 300, s=1.0, k=pop(boots_ - 0.1 * i))
+        if lit and merge < 0.5 and (not focus or focus == key):
+            ly = mb + 34 if by < 800 else mb - S.height - 34
+            kk = pop(c.T - t_on) * (1 - merge * 2)
+            tifo(im, name, mx, ly, size=34, bg=YEL if focus == key else WHITE, fg=INK, k=kk, name=key)
+            tifo(im, moment, mx, ly + (52 if by < 800 else -52), size=24, bg=INK, fg=WHITE, k=kk, name=key + "m", shadow=False)
     return im
 def s_reveal4(c): return s_reveal(c)
 def s_messi(c):
     im = s_reveal(c, focus="messi"); k = sstep(c.w("sixty") - 0.2, c.w("sixty") + 0.6, c.u)
-    tifo(im, f"~{int(64 * k)}% OF HIS DISTANCE AT WALKING PACE", 960, 260, size=44, bg=WHITE, k=pop(c.u - c.w("FIFA") + 0.3), name="m64")
+    tifo(im, f"~{int(64 * k)}% OF HIS DISTANCE AT WALKING PACE", 960, 200, size=44, bg=WHITE, k=pop(c.u - c.w("FIFA") + 0.3), name="m64")
     if c.u > c.w("FIFA") - 0.3:
-        d = ImageDraw.Draw(im); d.rectangle([560, 330, 1360, 360], fill=INK); d.rectangle([564, 334, 564 + 792 * 0.64 * k, 356], fill=GREEN)
-    credit(im, "FIFA tracking data, World Cup 2026 (via NBC)", y=880); return im
+        d = ImageDraw.Draw(im); d.rectangle([560, 272, 1360, 304], fill=INK); d.rectangle([564, 276, 564 + 792 * 0.64 * k, 300], fill=GREEN)
+        reg("label:m64bar", (560, 272, 1360, 304))
+    credit(im, "FIFA tracking data, World Cup 2026 (via NBC)"); return im
 def s_ruud(c):
-    im = s_reveal(c, focus="ruud"); td = TopDown(34, 56, cy=300, kind="warm", box=(560, 180, 1360, 420))
+    im = s_reveal(c, focus="ruud"); td = TopDown(34, 56, cy=300, kind="warm", box=(700, 150, 1220, 330))
     k = sstep(c.w("ninety") - 0.2, c.w("ninety") + 0.8, c.u); rng = np.random.default_rng(95); d = ImageDraw.Draw(im)
-    d.rectangle([560, 150, 1360, 440], fill=(16, 40, 26), outline=WHITE, width=3); x0, x1 = 560 + (36 - 34) * td.sc, 560 + (52.5 - 34) * td.sc
-    d.rectangle([x0, 175, x1, 415], outline=WHITE, width=3)
+    d.rectangle([700, 140, 1220, 330], fill=(16, 40, 26), outline=WHITE, width=3); x0, x1 = 700 + (36 - 34) * td.sc, 700 + (52.5 - 34) * td.sc
+    d.rectangle([x0, 160, x1, 310], outline=WHITE, width=3)
     for i in range(int(95 * k)):
-        if i == 94: px, py = 560 + (31.5 - 34) * td.sc + 60, 300
-        else: px, py = rng.uniform(x0 + 14, x1 - 10), rng.uniform(185, 405)
+        if i == 94: px, py = 700 + 22, 235
+        else: px, py = rng.uniform(x0 + 12, x1 - 8), rng.uniform(170, 300)
         if i == 94 and c.u < c.w("outside") - 0.1: continue
         col = RED if i == 94 else GREEN; d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=col)
-    reg("label:ruudbox", (560, 150, 1360, 440))
-    tifo(im, "95 PL GOALS · 1 FROM OUTSIDE THE BOX", 960, 490, size=34, bg=WHITE, k=pop(c.u - c.w("outside")), name="r95")
+    reg("label:ruudbox", (700, 140, 1220, 330))
+    tifo(im, "95 PL GOALS · 1 FROM OUTSIDE THE BOX", 960, 380, size=34, bg=WHITE, k=pop(c.u - c.w("outside")), name="r95")
     return im
 def s_muller(c):
     im = s_reveal(c, focus="muller")
-    tifo(im, "RAUMDEUTER", 960, 260, size=80, bg=YEL, fg=INK, rot=-2, k=pop(c.u - c.w("Raumdeuter")), name="raum")
-    tifo(im, "= space interpreter", 960, 380, size=44, bg=WHITE, k=pop(c.u - c.w("Space")), name="interp")
-    credit(im, "His own word, 2011 · bundesliga.com", y=880); return im
+    tifo(im, "RAUMDEUTER", 960, 200, size=72, bg=YEL, fg=INK, rot=-2, k=pop(c.u - c.w("Raumdeuter")), name="raum")
+    tifo(im, "= space interpreter", 960, 300, size=40, bg=WHITE, k=pop(c.u - c.w("Space")), name="interp")
+    credit(im, "His own word, 2011 · bundesliga.com"); return im
 def s_mcburnie(c):
     m = sstep(c.dur - 1.6, c.dur - 0.2, c.u); im = s_reveal(c, merge=m)
-    snapshot(im, "mcburnie.jpg", "Oli McBurnie at Hull, autumn 2026", c.u - 0.1, c.dur - 1.4, tag="Oli McBurnie · Hull", pos=(960, 330), rot=-2, pw=440, name="mcb")
+    im = Image.blend(im, Image.new("RGBA", (W, H), (6, 8, 14, 255)), 0.55 * (1 - m))
+    snapshot(im, "mcburnie.jpg", "Oli McBurnie at Hull, autumn 2026", c.u - 0.1, c.dur - 1.4, tag="Oli McBurnie · Hull", pos=(700, 470), rot=-2, pw=600, name="mcb")
     if m < 0.3:
         d = ImageDraw.Draw(im); k = sstep(c.w("Five") - 0.2, c.w("six") + 0.3, c.u)
         for i in range(6):
-            if i / 6 < k: ball2d(im, (760 + i * 80, 600), r=22); d.ellipse([760 + i * 80 - 26, 574, 760 + i * 80 + 26, 626], outline=GREEN if i < 5 else RED, width=6)
-        tifo(im, "5 GOALS FROM 6 SHOTS · SINCE 25 OCT", 960, 700, size=34, bg=WHITE, k=pop(c.u - c.w("Five")), name="mc56")
-        credit(im, "Premier League · The Analyst, 1 Dec 2026", y=880)
+            if i / 6 < k: ball2d(im, (1160 + i * 90, 430), r=26); d.ellipse([1160 + i * 90 - 32, 398, 1160 + i * 90 + 32, 462], outline=GREEN if i < 5 else RED, width=7)
+        tifo(im, "5 GOALS FROM 6 SHOTS", 1385, 560, size=40, bg=WHITE, k=pop(c.u - c.w("Five")), name="mc56")
+        tifo(im, "PREMIER LEAGUE · SINCE 25 OCT", 1385, 640, size=26, bg=INK, fg=WHITE, k=pop(c.u - c.w("Five") - 0.2), name="mcsince", shadow=False)
+        credit(im, "The Analyst, 1 Dec 2026")
     return im
 def s_answer(c):
     im = world("dark")
@@ -533,17 +534,16 @@ def s_proof(c):
     illus(im); return im
 def s_hiding(c):
     im = zoomed(alone("dark"), 1.0 + 0.10 * sstep(0, c.dur, c.u), 960, 520)
-    stamp(im, "HE'S HIDING.", c.u - c.w("hiding"), 960, 250, size=70, bg=WHITE, rot=-2, name="hiding")
+    stamp(im, "HE'S HIDING.", c.u - c.w("hiding"), 960, 250, size=70, bg=WHITE, fg=INK, rot=-2, name="hiding")
     return im
 def s_end(c):
     im = world("end"); d = ImageDraw.Draw(im)
     tifo(im, "WHY DOES HAALAND", 520, 330, size=54, bg=WHITE, k=pop(c.u - 0.1), name="e1")
     tifo(im, "BARELY TOUCH THE BALL?", 520, 430, size=54, bg=YEL, k=pop(c.u - 0.2), name="e2")
-    put(im, cut("head", 480), 520, 960, name="body:endhead", k=pop(c.u - 0.3))
+    put(im, cut("head", 380), 520, 1010, name="body:endhead", k=pop(c.u - 0.3))
     k = pop(c.u - 0.5)
     if k > 0:
-        tifo(im, "SUBSCRIBE", 520, 590, size=46, bg=RED, fg=WHITE, k=k, name="sub")
-    f = PX(30); t = "KNOWITBALL"; d.text((520 - tw(t, f) / 2, 140), t, font=f, fill=WHITE)
+        tifo(im, "SUBSCRIBE", 520, 550, size=46, bg=RED, fg=WHITE, k=k, name="sub")
     f = PB(28); t = "Watch next"; d.text((1340, 260), t, font=f, fill=(200, 204, 214))      # x 1150-1820, y 300-800 stays clear for YouTube's end cards
     return im
 

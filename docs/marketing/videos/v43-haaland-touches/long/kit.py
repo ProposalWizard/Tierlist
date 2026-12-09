@@ -83,18 +83,19 @@ def tifo(im, t, cx, cy, size=56, fg=INK, bg=WHITE, name=None, rot=0.0, k=1.0, sh
     if k >= 0.99: reg("label:" + (name or t), (x, y, x + L.width, y + L.height))
     return (x, y, x + L.width, y + L.height)
 def stamp(im, t, u, cx, cy, size=64, bg=RED, fg=WHITE, rot=-4, name=None):
+    if bg == WHITE and fg == WHITE: fg = INK
     return tifo(im, t, cx, cy, size=size, fg=fg, bg=bg, name=name, rot=rot, k=pop(u))
 def text(im, t, x, y, size=40, fill=WHITE, anchor="la", name=None, font=None, stroke=0):
     d = ImageDraw.Draw(im); f = font or PX(size); d.text((x, y), t, font=f, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=INK)
     bb = d.textbbox((x, y), t, font=f, anchor=anchor, stroke_width=stroke)
     if name: reg("label:" + name, bb)
     return bb
-def credit(im, t, x=None, y=1040):
-    f = PB(20); w = tw(t, f); x = (SAFE[2] - w) if x is None else x
+def credit(im, t, x=None, y=158):
+    f = PB(20); w = tw(t, f); x = (SAFE[2] - w - 4) if x is None else x
     ImageDraw.Draw(im).text((x, y - 26), t, font=f, fill=(214, 218, 226), stroke_width=3, stroke_fill=INK)
     reg("label:credit", (x - 3, y - 26, x + w + 3, y + 2))
 def illus(im, y=126):
-    f = PB(20); t = "ILLUSTRATION"; w = tw(t, f); x = SAFE[2] - w
+    f = PB(20); t = "ILLUSTRATION"; w = tw(t, f); x = SAFE[2] - w - 4
     ImageDraw.Draw(im).text((x, y), t, font=f, fill=(226, 230, 238), stroke_width=3, stroke_fill=INK); reg("label:illustration", (x - 3, y, x + w + 3, y + 30))
 def counter(im, label, val, cx, cy, size=120, col=WHITE, sub=None, name=None):
     """A big number with a small word under it."""
