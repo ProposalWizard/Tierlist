@@ -35,8 +35,8 @@ def best(n,start):
 def dl(x,out):
     u=x['src']
     if u.startswith('//'): u='https:'+u
-    m=re.search(r'//thumb\.wikimedia\.org/wikipedia/(\w+)/thumb/(\w/\w\w)/([^/]+)/',u)
-    u='https://upload.wikimedia.org/wikipedia/%s/%s/%s'%(m.group(1),m.group(2),m.group(3)) if m else u
+    u=re.sub(r'//thumb\.wikimedia\.org','https://upload.wikimedia.org',u).split('?')[0]
+    u=re.sub(r'/(\d+)px-','/500px-',u)
     for t in range(4):
         r=subprocess.run(['curl','-sL','-m','60','-A',UA,u,'-o',out,'-w','%{http_code}'],capture_output=True)
         if r.stdout.decode()=='200' and open(out,'rb').read(4) in (b'\xff\xd8\xff\xe0',b'\xff\xd8\xff\xe1',b'\xff\xd8\xff\xdb',b'\x89PNG',b'RIFF',b'\xff\xd8\xff\xee'): return True
