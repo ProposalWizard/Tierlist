@@ -19,3 +19,4 @@ e.g. `001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4`
 |---|---|---|---|---|
 | 001 | The Haaland Paradox (was "Why Haaland Barely Touches the Ball", renamed by Harry 9 Dec) | v43-haaland-touches | yes | yes |
 | 002 | What If You Were Born as Cristiano Ronaldo | v42-born-ronaldo | not yet | yes |
+| 003 | Champions League All-Time Top Scorers Race | v44-ucl-scorers-race | yes | no |
