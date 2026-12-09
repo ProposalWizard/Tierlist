@@ -58,7 +58,7 @@ function panel(x,y,w,h,r=28,a=.9){g.save();g.shadowColor='rgba(0,0,0,.45)';g.sha
 function row(i,st,se,al,u,isNew,cu,t){const y=764+i*90,ox=(1-ease(u))*70;g.save();g.globalAlpha=al*cl(u*2);g.translate(ox,0);
  g.fillStyle=isNew?'rgba(243,215,122,.13)':'rgba(255,255,255,.045)';rr(PX+22,y,PW-44,82,10);g.fill();g.fillStyle=isNew?GOLD:'#5d6b63';g.fillRect(PX+22,y,7,82);
  g.textBaseline='middle';g.textAlign='left';g.fillStyle='#fff';g.font=F(40);g.fillText(se.y.slice(2),PX+52,y+28);g.fillStyle='#8a9890';g.font=F(24,800);g.fillText('age '+se.age,PX+52,y+62);
- const cr=IM[st.club];if(cr)g.drawImage(cr,PX+222,y+8,52,52);g.fillStyle='#fff';g.font=F(35);g.fillText(st.name[0]+st.name.slice(1).toLowerCase(),PX+290,y+30);
+ const cr=IM[st.club];if(cr)g.drawImage(cr,PX+222,y+8,52,52);g.fillStyle='#fff';g.font=F(35);g.fillText(st.name.split(' ').map(w=>w[0]+w.slice(1).toLowerCase()).join(' '),PX+290,y+30);
  if(se.tr){let x=PX+224;se.tr.forEach(n=>{g.font=F(21);const w=g.measureText(n).width+52,pop=1+.12*Math.max(0,1-(t-(window._tn||0))*3);g.fillStyle=GOLD;rr(x,y+54,w,24,12);g.fill();cup(x+16,y+66,.62,'#3a2a00');g.fillStyle='#2a1d00';g.fillText(n,x+32,y+67);x+=w+8})}
  g.textAlign='center';g.fillStyle='#fff';g.font=F(52);g.fillText(Math.round(se.g*cu),PX+740,y+41);g.fillText(Math.round(se.a*cu),PX+860,y+41);g.restore()}
 window.draw=t=>{
@@ -71,7 +71,7 @@ window.draw=t=>{
  for(const e of TL){if(e.type=='season'&&t>=e.t0){const u=ease((t-e.t0)/.7);G=e.g0+(e.g1-e.g0)*u;A=e.a0+(e.a1-e.a0)*u;T=e.t0c+(e.t1c-e.t0c)*ease((t-e.t0-.35)/.25);if(e.t1c>e.t0c)window._tn=e.t0+.35;cur=e}else if(e.type=='end'&&t>=e.t0){G=e.G;A=e.A;T=e.T}}
  const E=TL[TL.length-1],end=t>=E.t0,isTravel=c.e.type=='travel';
  // season panel
- panel(PX,PY,PW,PH);g.textBaseline='middle';g.fillStyle='#7f8c85';g.font=F(27,800);g.textAlign='left';g.fillText('SEASON',PX+52,PY+34);g.fillText('CLUB',PX+222,PY+34);g.textAlign='center';g.fillText('G',PX+740,PY+34);g.fillText('A',PX+860,PY+34);
+ panel(PX,PY,PW,PH);g.textBaseline='middle';if(t<TL[TL.length-1].t0){g.fillStyle='#7f8c85';g.font=F(27,800);g.textAlign='left';g.fillText('SEASON',PX+52,PY+34);g.fillText('CLUB',PX+222,PY+34);g.textAlign='center';g.fillText('G',PX+740,PY+34);g.fillText('A',PX+860,PY+34)}
  if(!end){
   let si=-1,al=1,n=0;
   if(c.e.type=='season'){si=c.e.si}else if(isTravel&&c.e.si>0){si=c.e.si-1;al=1-cl((t-c.e.t0)/.45)}
@@ -80,7 +80,7 @@ window.draw=t=>{
  }else{
   const u=ease((t-E.t0)/.9);g.save();g.globalAlpha=u;
   g.save();g.beginPath();g.arc(250,PY+200,142,0,7);g.clip();if(IM.face)g.drawImage(IM.face,108,PY+58,284,284);g.restore();g.strokeStyle=GOLD;g.lineWidth=8;g.beginPath();g.arc(250,PY+200,146,0,7);g.stroke();
-  g.textAlign='left';g.fillStyle='#fff';g.font=F(118);g.fillText('RETIRED',430,PY+150);g.fillStyle=GOLD;g.font=F(54);g.fillText(D.years,432,PY+245);g.fillStyle='#9aa8a0';g.font=F(30,800);g.fillText(D.stops.reduce((n,s)=>n+s.seasons.length,0)+' SEASONS  ·  '+D.stops.length+' CLUBS',432,PY+300);
+  g.textAlign='left';g.fillStyle='#fff';g.font=F(118);g.fillText('RETIRED',430,PY+150);g.fillStyle=GOLD;g.font=F(54);g.fillText(D.years,432,PY+245);g.fillStyle='#9aa8a0';g.font=F(30,800);g.fillText(new Set(D.stops.flatMap(s=>s.seasons.map(x=>x.y))).size+' SEASONS  ·  '+D.stops.length+' CLUBS',432,PY+300);
   const n=D.stops.length;D.stops.forEach((s,i)=>{const x=PX+PW/(n)*(i+.5);if(IM[s.club])g.drawImage(IM[s.club],x-46,PY+385,92,92)});
   g.fillStyle='#7f8c85';g.font=F(26,800);g.textAlign='left';g.fillText('TROPHIES',PX+52,PY+528);
   let x=PX+52,y=PY+572;D.trophyList.forEach(n=>{g.font=F(27);const w=g.measureText(n).width+58;if(x+w>PX+PW-40){x=PX+52;y+=56}g.fillStyle=GOLD;rr(x,y-22,w,44,22);g.fill();cup(x+26,y,.95,'#3a2a00');g.fillStyle='#2a1d00';g.textAlign='left';g.fillText(n,x+46,y+1);x+=w+12});

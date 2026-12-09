@@ -5,7 +5,6 @@ R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));H=os.path.j
 AGE={'2009/10':17,'2010/11':18,'2011/12':19,'2012/13':20,'2013/14':21,'2014/15':22,'2015/16':23,'2016/17':24,'2017/18':25,'2018/19':26,'2019/20':27,'2020/21':28,'2021/22':29,'2022/23':30,'2023/24':31,'2024/25':32,'2025/26':33}
 # Trophies: FotMob/Wikipedia honours. Cruyff Shield Aug 2013 = Ajax 2013/14 row. EFL Cup 22/23 (injured for the final, still in the honours list).
 TR={('ajax','2009/10'):['KNVB CUP'],('ajax','2010/11'):['EREDIVISIE'],('ajax','2011/12'):['EREDIVISIE'],('ajax','2012/13'):['EREDIVISIE'],('ajax','2013/14'):['CRUYFF SHIELD'],('inter','2020/21'):['SERIE A'],('manutd','2022/23'):['EFL CUP'],('manutd','2023/24'):['FA CUP']}
-class S(dict):pass
 def S(y,g,a,club=None):return dict(y=y,g=g,a=a,age=AGE[y])
 stops=[
  dict(name='AJAX',club='ajax',crest=H+'/ajax.png',city=[4.90,52.37],seasons=[S('2009/10',1,0),S('2010/11',8,9),S('2011/12',8,19),S('2012/13',13,8),S('2013/14',2,3)]),
@@ -14,9 +13,16 @@ stops=[
  dict(name='BRENTFORD',club='brentford',crest=H+'/brentford.png',city=[-0.30,51.49],seasons=[S('2021/22',1,4)]),
  dict(name='MAN UNITED',club='manutd',crest=H+'/manunited.png',city=[-2.24,53.48],seasons=[S('2022/23',2,10),S('2023/24',1,3),S('2024/25',5,5)]),
  dict(name='WOLFSBURG',club='wolfsburg',crest=H+'/wolfsburg.png',city=[10.79,52.42],seasons=[S('2025/26',3,9)])]
+for st in stops:
+    for se in st['seasons']:
+        t=TR.get((st['club'],se['y']))
+        if t:se['tr']=t
 assert sum(s['g'] for st in stops for s in st['seasons'])==121 and sum(s['a'] for st in stops for s in st['seasons'])==157
-D=dict(title='CHRISTIAN ERIKSEN',title2='GOALS + ASSISTS EVERY SEASON',geo=json.load(open(H+'/europe.json')),stops=stops,start=dict(city=[9.73,55.50],name='MIDDELFART'),
- intro=2.2,travel=2.2,per=1.55,outro=5.0,zoomIn=48,bgImg=R+'/batch/ucl/bg.png',brand=R+'/batch/ucl/brand.png')
+TL=[t for st in stops for se in st['seasons'] for t in se.get('tr',[])]
+TLIST=[('3× EREDIVISIE' if t=='EREDIVISIE' else t) for t in dict.fromkeys(TL)]
+D=dict(title='CHRISTIAN ERIKSEN',title2='GOALS · ASSISTS · TROPHIES',world=json.load(open(H+'/world.json')),stops=stops,start=dict(city=[9.73,55.50],name='MIDDELFART'),
+ face=H+'/face.jpg',brand=R+'/batch/ucl/brand.png',trophyList=TLIST,years='2009 – 2026',endView=[6,51],
+ intro=2.2,travel=2.4,per=1.6,outro=6.0,zoomIn=430,zoomOut=250,zoomEnd=300)
 json.dump(D,open(T+'/data_eriksen.json','w'))
 if len(sys.argv)>1:
     subprocess.run(f'cd {T} && HTML=career2.html STILLS={sys.argv[1]} node render2.mjs data_eriksen.json /tmp/x.mp4',shell=True);sys.exit()
@@ -38,6 +44,7 @@ for st in stops:
     add(tt,whoosh(D['travel'],.45));add(tt+D['travel']-.2,tone(660,.4,.2,.2));tt+=D['travel']
     for se in st['seasons']:
         add(tt,tone(330,.2,.2));n=se['g']+se['a']
+        if se.get('tr'):[add(tt+.35+i*.12,tone(f,1.2,.16,.5)) for i,f in enumerate((784,988,1175))]
         for k in range(min(n,14)):add(tt+.08+k*(D['per']*.55/max(n,1)),tone(500+k*35,.07,.12,.03))
         tt+=D['per']
 for f in(392,494,587,784):add(tt+.1,tone(f,3.5,.14,1.4))
