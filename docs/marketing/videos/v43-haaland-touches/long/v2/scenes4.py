@@ -207,3 +207,67 @@ def _snap_real(im, fn, what, u, *a, **k):
             finally: S2.K.STILLS, S2.K.still_credit = old_s, old_c
     return _K_snap(im, fn, what, u, *a, **k)
 S2.K.snapshot = _snap_real
+
+# ---------------------------------------------------------------- v4.4 (Harry: "cut out everything from 7 seconds to 43 seconds")
+# L02-L06 are cut. L01 goes straight into L09, and L09 plays over the touch map (his pick, option A). The Madrid v Barcelona
+# side by side moves to L29 ("Madrid in March, ten touches"). The touch map is not brought back anywhere else.
+import copy as _copy
+MAP_T0, MAP_T1 = 0.45, 1.95                                      # the 24 dots pop in over 1.5 s (build4 puts a soft tick on each)
+def s_map09(c):
+    """L09 over the touch map: the match tag, the estimated heat map (its ESTIMATE label), 24 dots with a 1 -> 24 counter."""
+    im = blank()
+    tifo(im, "Barcelona 2-1 Man City  ·  UCL  ·  Tue 8 Dec", 960, 190, size=42, bg=WHITE, k=pop(c.u - 0.05), name="match")
+    touchmap_card(im, 700, 590, 1000, k=eout((c.u - 0.1) / 0.4), name="map")
+    if c.u > MAP_T0:
+        k = min(1.0, (c.u - MAP_T0) / (MAP_T1 - MAP_T0)); n = max(1, int(round(REAL_TOUCHES * k)))
+        touch_dots(im, 700, 590, 1000, n, last_u=c.u - (MAP_T0 + (MAP_T1 - MAP_T0) * n / REAL_TOUCHES))
+        counter(im, "TOUCHES", n, 1550, 470, size=190, col=GREEN if n == 24 else WHITE, name="c24")
+        if n == 24: stamp(im, "v BARCELONA · CAMP NOU", c.u - MAP_T1, 1550, 700, size=38, bg=YEL, fg=INK, rot=-2, name="vbar")
+    if c.u > c.w("enough") - 0.1: stamp(im, "IS MORE THAN ENOUGH", c.u - c.w("enough"), 1550, 815, size=40, bg=GREEN, fg=INK, rot=2, name="enough")
+    src(im, "Touches: FotMob (Goal also has 24)")
+    return im
+
+def _wipe(A_, B_, p):
+    if p >= 1: return B_
+    x = -300 + (W + 600) * eout(p); out = A_.copy(); m = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(m).polygon([(-400, 0), (x, 0), (x - 260, H), (-400, H)], fill=255); out.paste(B_, (0, 0), m)
+    ImageDraw.Draw(out).polygon([(x, 0), (x + 60, 0), (x - 200, H), (x - 260, H)], fill=WHITE); return out
+def _catch_split(c):
+    """Madrid left (10 touches, 0 shots, went missing) with the real Bernabeu photo filling the right half, until "But":
+    then Camp Nou slides over the right half (24 touches, 1 goal, nobody counts)."""
+    im = Image.new("RGBA", (W, H), NAVY + (255,)); BOX.clear()
+    L = S2._half("cold", c.T, c.u, "dejected"); bl = dict(BOX); BOX.clear(); im.paste(L, (0, 0)); [BOX.__setitem__(k + "L", v) for k, v in bl.items()]
+    tB = c.w("But") - 0.15; kR = eout((c.u - tB) / 0.35) if c.u > tB else 0.0
+    st = S2.K.STILLS + "madrid.jpg"; cr = _credit_now("madrid.jpg")
+    if kR < 1 and os.path.exists(st) and cr.strip().lower() not in ("", "illustration", "none"):
+        P = Image.open(st).convert("RGBA"); s_ = max(960 / P.width, H / P.height); P = P.resize((int(P.width * s_), int(P.height * s_)), Image.LANCZOS)
+        P = P.crop(((P.width - 960) // 2, (P.height - H) // 2, (P.width - 960) // 2 + 960, (P.height - H) // 2 + H))
+        im.paste(P, (960, 0)); d = ImageDraw.Draw(im); f = PX(24); d.text((1890 - tw(cr, f), 1036), cr, font=f, fill=WHITE, stroke_width=4, stroke_fill=INK)
+        tifo(im, "Bernabéu · 11 Mar 2026", 1440, 200, size=30, bg=COLD, fg=WHITE, k=1, name="madr")
+    if kR > 0:
+        R = S2._half("warm", c.T, c.u - tB, "celebrate" if c.u > c.w("scores") - 0.1 else "idle"); br = dict(BOX); BOX.clear()
+        im.paste(R, (int(960 + (1 - kR) * 960), 0)); [BOX.__setitem__(k + "R", (v[0] + 960, v[1], v[2] + 960, v[3])) for k, v in br.items()]
+    ImageDraw.Draw(im).rectangle([954, 0, 966, H], fill=WHITE)
+    tifo(im, "Real Madrid 3-0 Man City · 11 Mar", 480, 200, size=30, bg=COLD, fg=WHITE, k=1, name="madtag")
+    if c.u > c.w("ten") - 0.1: counter(im, "TOUCHES", 10, 700, 420, size=120, name="t10")
+    if c.u > c.w("ten") + 0.3: counter(im, "SHOTS", 0, 700, 660, size=120, col=(255, 130, 130), name="s0")
+    if c.u > c.w("missing") - 0.1: stamp(im, "WENT MISSING", c.u - c.w("missing"), 640, 860, size=40, bg=RED, rot=-3, name="miss")
+    if kR >= 1:
+        tifo(im, "Barcelona 2-1 Man City · 8 Dec", 1440, 200, size=30, bg=WARM, fg=INK, k=1, name="bartag")
+        counter(im, "TOUCHES", 24, 1690, 350, size=100, name="t24")
+        if c.u > c.w("scores") - 0.1: stamp(im, "1 GOAL", c.u - c.w("scores"), 1690, 510, size=50, bg=GREEN, fg=INK, name="g1")
+        if c.u > c.w("nobody") - 0.1: stamp(im, "NOBODY COUNTS", c.u - c.w("nobody"), 1690, 610, size=36, bg=YEL, fg=INK, rot=2, name="nobody")
+    return im
+def s_catch4(c):
+    """L29: "it does look terrible" (v2's cold scene) -> the Madrid v Barcelona side by side from "Madrid" -> Ronaldo, same treatment."""
+    tM = c.w("Madrid") - 0.15; tR = c.w("Cristiano") - 0.2
+    if c.u < tM: return S2.s_catch(c)
+    if c.u < tM + 0.35:
+        keep = dict(BOX); A_ = S2.s_catch(c); BOX.clear(); BOX.update(keep); return _wipe(A_, _catch_split(c), (c.u - tM) / 0.35)
+    if c.u < tR: return _catch_split(c)
+    c2 = _copy.copy(c); c2.u = max(c.u, tR + 0.31); c2.T = c.T + (c2.u - c.u)          # skip v2's censor beat (the split said it)
+    if c.u < tR + 0.35:
+        keep = dict(BOX); A_ = _catch_split(c); BOX.clear(); BOX.update(keep); return _wipe(A_, S2.s_catch(c2), (c.u - tR) / 0.35)
+    return S2.s_catch(c2)
+
+SCENES.update({"L09": (s_map09, "wipe"), "L29": (s_catch4, "wipe")})

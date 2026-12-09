@@ -79,6 +79,8 @@ def main():
     tmp = REC + "/music_eq.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MUSIC, "-af", "equalizer=f=2500:t=q:w=1.2:g=-4,equalizer=f=60:t=q:w=1:g=-2", "-ac", "1", "-ar", str(SR), tmp], check=True)
     m = load(tmp); os.remove(tmp)
+    if "beat_shift" in T:                                      # v4.4: start the music so its beats sit on the shifted cut grid
+        per = 60 / json.load(open(os.path.dirname(REC) + "/beats.json"))["bpm"]; d = T["beat_shift"] % per; m = m[int(((per - d) % per) * SR):]
     if len(m) < N:
         xf = int(2 * SR); out_ = m.copy()
         while len(out_) < N: out_ = np.concatenate([out_[:-xf], out_[-xf:] * np.linspace(1, 0, xf) + m[:xf] * np.linspace(0, 1, xf), m[xf:]])

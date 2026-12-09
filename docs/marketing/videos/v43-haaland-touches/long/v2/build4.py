@@ -28,7 +28,7 @@ ARGS = sys.argv[1:]
 def arg(n, d=None): return ARGS[ARGS.index(n) + 1] if n in ARGS and ARGS.index(n) + 1 < len(ARGS) else d
 R2 = "/home/user/Tierlist/.recordings/v43/long/v4"; OUTDIR = "/home/user/Tierlist/.recordings/v43/long"; NAME = "001 - The Haaland Paradox - Long - v4 - 16x9"
 SCR = "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v43L4"
-TJ = json.load(open(R2 + "/timings.json")); LINES = TJ["lines"]; LBY = {r["key"]: r for r in LINES}
+TJ = json.load(open(os.environ.get("TJ_PATH", R2 + "/timings.json"))); LINES = TJ["lines"]; LBY = {r["key"]: r for r in LINES}
 TOTAL = TJ["total"]; NF = int(round(TOTAL * FPS)); ENDS = TJ["end_screen"]
 BEAT = json.load(open(OUTDIR + "/beats.json")) if os.path.exists(OUTDIR + "/beats.json") else None
 
@@ -46,7 +46,8 @@ def word_at(key, word, nth=0):
 # ------------------------------------------------------------------ the scene list
 def snap(t, lo, hi):
     if not BEAT: return t
-    per = 60 / BEAT["bpm"]; n = round((t - BEAT["phase"]) / per); b = BEAT["phase"] + n * per
+    per = 60 / BEAT["bpm"]; ph = BEAT["phase"] + TJ.get("beat_shift", 0.0)   # v4.4: the grid moves with the cut, so cuts land as in v4.3
+    n = round((t - ph) / per); b = ph + n * per
     return b if lo <= b <= hi else t
 SCN = []
 for r in LINES + [dict(key="END", start=ENDS, end=TOTAL, words=[])]:
@@ -543,7 +544,12 @@ def events():
                  ("L31", "Benzema"), ("L31", "Messi"), ("L31", "Van"), ("L31", "Thomas")): add(k, w, "reveal")
     H_.append([LBY["L11"]["end"] + 0.05, "hum"]); H_.append([word_at("L11", "But") , "hum"])
     for k, w in (("L09", "twenty"), ): add(k, w, "ding")
-    H_.append([LBY["L09"]["end"] + 0.1, "lock"]); H_.append([LBY["L09"]["end"] + 0.4, "whoosh"])
+    if "beat_shift" not in TJ: H_.append([LBY["L09"]["end"] + 0.1, "lock"]); H_.append([LBY["L09"]["end"] + 0.4, "whoosh"])
+    else:                                                                  # v4.4: L09 over the touch map, a soft tick per dot
+        m0 = next(x for x in SCN if x["key"] == "L09")["t0"]
+        for i in range(1, 25): H_.append([m0 + SC.MAP_T0 + (SC.MAP_T1 - SC.MAP_T0) * i / 24, "count"])
+        H_.append([m0 + SC.MAP_T1 + 0.02, "stamp"]); add("L09", "enough", "stamp")
+        for w in ("ten", "scores", "nobody"): add("L29", w, "stamp")
     for i in range(4): H_.append([CH_T[i] + 0.02, "click"])
     for k, w in (("L02", "this"), ("L05", "Bernab"), ("L13", "Doku"), ("L13", "Cherki"), ("L22", "derby"), ("L26", "goal"), ("L33", "Barcelona")): add(k, w, "camera")
     T0, T1 = word_at("L02", "every"), word_at("L02", "Twenty") + 0.2
