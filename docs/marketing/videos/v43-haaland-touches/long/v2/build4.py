@@ -318,7 +318,8 @@ def draw_bubble(im, T, i):
     s = SCN[i]; cx, cy = bubble_xy(i); d = 300 if s["key"] == "L34" else BD; u = T - s["t0"]
     if s["key"] in CAM_END: u = T - CAM_END[s["key"]]
     prev = bubble_xy(i - 1) if i > 0 else None
-    if s["key"] in CAM_END or prev is None or prev[0] != cx: k = eout(min(1, max(0, u) / 0.28))   # first appearance / other side: it pops in (never slides across the picture)
+    wd_ = 0.4 if ("wipe" in s["flags"] and s["key"] not in CAM_END) else 0.0     # wait for the wipe: never pops over the old picture
+    if s["key"] in CAM_END or prev is None or prev[0] != cx: k = eout(min(1, max(0, u - wd_) / 0.28))   # first appearance / other side: it pops in (never slides across the picture)
     else:
         k = 1.0; m_ = eout(min(1, max(0, u) / 0.45)); cx, cy = prev[0] + (cx - prev[0]) * m_, prev[1] + (cy - prev[1]) * m_   # then it glides
     if k <= 0.02: return
