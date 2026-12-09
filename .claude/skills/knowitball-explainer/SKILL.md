@@ -77,7 +77,7 @@ Post timing for a match-day topic: 6-10 h before kick-off.
 Look: KNOWITBALL + green EXPLAINED pill, a dark kicker label, the title in two Tifo boxes (white, then yellow, slight tilt), the real hero cut-out big with a white outline, the reveal player as a black silhouette with the "?" fully inside, one yellow stamp on the key moment. Title and face stay inside y 285-1635 so a 4:5 grid crop still shows them. The cover image itself stays in `.recordings/` (press photo).
 
 ## 10. The sound effect pool (Harry, 9 Dec 2026: "Great sound effect pool")
-Taken from a creator's "steal my favorite SFX" TikTok (vm.tiktok.com/ZN8Ceyap1). We copy the LIST, not their audio: our own versions are made with ElevenLabs sound generation (`.recordings/sfx-pool/ours/`, never in git; rebuild with the prompts in `docs/marketing/videos/_shared/sfx_pool.md`).
+Taken from a creator's "steal my favorite SFX" TikTok (vm.tiktok.com/ZN8Ceyap1). **Use their real sounds** (Harry, 9 Dec: "just use the sounds. We don't always have to make our own version of everything."). Cut files: `.recordings/sfx-pool/tiktok/*.wav` (third-party audio, never in git; cut points in `docs/marketing/videos/_shared/sfx_pool.md`).
 | Sound | Use it on |
 |---|---|
 | Metallic riser | the 1-3 s before a reveal (the "?" silhouette, a big stat) |
@@ -90,4 +90,4 @@ Taken from a creator's "steal my favorite SFX" TikTok (vm.tiktok.com/ZN8Ceyap1).
 | Camera shutter | a photo cut-out dropping in |
 | Punch stop riser | the turn ("And one of the best players in the world...") |
 | Cinematic impact | the reveal and the chapter cards |
-PROVISIONAL until Harry has heard our versions.
+PROVISIONAL until Harry has heard them in a video.
