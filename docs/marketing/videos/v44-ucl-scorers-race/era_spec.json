@@ -192,18 +192,12 @@
   ]
  },
  {
-  "name": "henry_12",
+  "name": "henry_02",
   "key": "henry",
-  "src": "v44/faces/era/raw/henry_12c.jpg",
-  "date": "9 Jan 2012",
-  "source": "Thierry_Henry_applauding_2012.jpg",
-  "from": "2003-04",
-  "box": [
-   0.4,
-   0.0,
-   0.8,
-   0.18
-  ]
+  "src": "v44/mikey/tools/video-render/batch/top5/photos/2001–02_thierry-henry.jpg",
+  "date": "2001-02 season (Mikey's set)",
+  "source": "Mikey top5/photos/2001–02_thierry-henry.jpg (stock photo, Alamy)",
+  "from": "2003-04"
  },
  {
   "name": "shev_07",
@@ -220,18 +214,12 @@
   ]
  },
  {
-  "name": "delpiero_07",
+  "name": "delpiero_97",
   "key": "delpiero",
-  "src": "v44/faces/era/raw/delpiero_07.jpg",
-  "date": "7 Oct 2007",
-  "source": "Alessandro_Del_Piero_Juventus.jpg",
-  "from": "1997-98",
-  "box": [
-   0.25,
-   0.05,
-   0.75,
-   0.55
-  ]
+  "src": "v44/mikey/tools/video-render/batch/top5/photos/1996–97_alessandro-del-piero.jpg",
+  "date": "1996-97 season (Mikey's set)",
+  "source": "Mikey top5/photos/1996–97_alessandro-del-piero.jpg (stock photo)",
+  "from": "1997-98"
  },
  {
   "name": "inzaghi",
@@ -239,7 +227,8 @@
   "src": "v44/faces/wiki/inzaghi.jpg",
   "date": "2011",
   "source": "Filippo_Inzaghi_2011.jpg",
-  "from": "2002-03"
+  "from": "2002-03",
+  "zoom": 1.4
  },
  {
   "name": "kluivert_06",
@@ -285,21 +274,16 @@
   "seed": [
    0.5,
    0.4
-  ]
+  ],
+  "zoom": 1.3
  },
  {
-  "name": "litmanen_09",
+  "name": "litmanen_96",
   "key": "litmanen",
-  "src": "v44/faces/era/raw/litmanen_09.jpg",
-  "date": "6 Jun 2009",
-  "source": "Litmanen_jari.jpg",
-  "from": "1998-99",
-  "box": [
-   0.35,
-   0.1,
-   0.7,
-   0.4
-  ]
+  "src": "v44/mikey/tools/video-render/batch/top5/photos/1995–96_jari-litmanen.jpg",
+  "date": "1995-96 season (Mikey's set)",
+  "source": "Mikey top5/photos/1995–96_jari-litmanen.jpg (stock photo, Alamy)",
+  "from": "1998-99"
  },
  {
   "name": "simone",

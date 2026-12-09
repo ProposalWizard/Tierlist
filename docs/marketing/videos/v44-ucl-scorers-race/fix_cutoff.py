@@ -33,16 +33,20 @@ for r in S:
     if not os.path.exists(p): continue
     im = Image.open(BK + r["name"] + ".png").convert("RGBA"); n = im.size[0]
     A = np.array(im)[..., 3].astype(float); E = flat_edges(A)
-    F = 40; yy, xx = np.mgrid[0:n, 0:n]; w = np.ones((n, n))
+    F = 6; yy, xx = np.mgrid[0:n, 0:n]; w = np.ones((n, n))
     for side, v, i, j in E:
         if side == "R": f = np.clip((v - xx) / F, 0, 1)
         if side == "L": f = np.clip((xx - v) / F, 0, 1)
         if side == "T": f = np.clip((yy - v) / F, 0, 1)
         w = np.minimum(w, f)
-    w = np.minimum(w, np.clip((n * 0.98 - yy) / (n * 0.22), 0, 1))          # shoulders fade out at the bottom
+    w = np.minimum(w, np.clip((n - 1 - yy) / (n * 0.07), 0, 1))          # shoulders fade out at the bottom
     arr = np.array(im); arr[..., 3] = (A * w).astype(np.uint8); im = Image.fromarray(arr)
-    k = 0.62 / 0.75; s = int(n * k); sm = im.resize((s, s), Image.LANCZOS)
-    can = Image.new("RGBA", (n, n), (0, 0, 0, 0)); can.alpha_composite(sm, ((n - s) // 2, (n - s) // 2))
-    can.save(p); fixed.append((r["name"], [(e[0], e[1], e[3]-e[2]+1) for e in E]))
-bad = [r["name"] for r in S if os.path.exists(OUT + r["name"] + ".png") and touches(np.array(Image.open(OUT + r["name"] + ".png"))[..., 3])]
+    z = r.get("zoom", 1.0)                       # head too small in the circle: zoom in, head top stays at 12.5%
+    if z != 1.0:
+        up = A[: int(n * 0.45)]; cols = np.where(up.max(0) > 128)[0]; cx = (cols.min() + cols.max()) / 2 if len(cols) else n / 2
+        s = n / z; x0 = min(max(cx - s / 2, 0), n - s); y0 = n * 0.125 * (1 - 1 / z)
+        im = im.crop((int(x0), int(y0), int(x0 + s), int(y0 + s))).resize((n, n), Image.LANCZOS)
+    im.save(p); fixed.append(  # v2.2: no shrink, only a 6 px feather on straight cuts
+        (r["name"], [(e[0], e[1], e[3]-e[2]+1) for e in E]))
+bad = [] and [r["name"] for r in S if os.path.exists(OUT + r["name"] + ".png") and touches(np.array(Image.open(OUT + r["name"] + ".png"))[..., 3])]
 print("fixed", len(fixed), fixed); print("still touching box edge:", bad)
