@@ -74,10 +74,10 @@ def backout(u):
     u = max(0.0, min(1.0, u)); c = 1.6; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
 
 # phases inside one season beat (seconds from its start)
-FLY0, FLY = 0.05, 0.42          # chips leave the right edge, staggered by row
-ROW_LAG = 0.06
+FLY0, FLY = 0.04, 0.48          # chips leave the right edge, staggered by row
+ROW_LAG = 0.035
 TICK = 0.16                     # the number counts up once the chip lands
-RE0, RE1 = 0.58, 0.98           # re-sort, entrants slide in from the right, the dropped slide out left
+RE0, RE1 = 0.67, 1.03           # re-sort, entrants slide in from the right, the dropped slide out left
 
 # ---------------------------------------------------------------- the v35 look
 def _star(d, cx, cy, r, fill, rot=-90):
@@ -219,8 +219,8 @@ _CHIP = {}
 def chip(g):
     """the '+N' token: a white pill with a ball and the number in navy"""
     if g in _CHIP: return _CHIP[g]
-    t = f"+{g}"; f = PX(44); tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(t, font=f))
-    w0, h0 = tw + 44 + 52, 70; lay = Image.new("RGBA", (w0 + 30, h0 + 30)); d = ImageDraw.Draw(lay)
+    t = f"+{g}"; f = PX(50); tw = int(ImageDraw.Draw(Image.new("L", (1, 1))).textlength(t, font=f))
+    w0, h0 = tw + 44 + 56, 76; lay = Image.new("RGBA", (w0 + 30, h0 + 30)); d = ImageDraw.Draw(lay)
     gl = Image.new("RGBA", lay.size); ImageDraw.Draw(gl).rounded_rectangle([15, 15, 15 + w0, 15 + h0], radius=35, fill=GLOW + (220,))
     lay.alpha_composite(gl.filter(ImageFilter.GaussianBlur(9)))
     d.rounded_rectangle([15, 15, 15 + w0, 15 + h0], radius=35, fill=(255, 255, 255, 255))
@@ -286,16 +286,18 @@ def board(im, T):
             tl = land[c]; ts = tl - FLY; xe = xb + 40 + dx; ye = y - oy + yb
             nb = min(g, 6)
             for q in range(nb):                                       # the small balls trail the chip and land just after it
-                tq = ts + 0.05 + q * 0.035; vq = (u - tq) / FLY
+                tq = ts + 0.3 * FLY + q * 0.03; vq = (u - tq) / (0.7 * FLY)
                 if 0 <= vq < 1:
-                    e = ease_io(vq); x = W + 40 + (xe - W - 40) * e; yq = ye - 70 * math.sin(math.pi * e) * (1 if q % 2 else 0.6)
+                    e = ease_io(vq); x = W - 95 + (xe - W + 95) * e; yq = ye - 70 * math.sin(math.pi * e) * (1 if q % 2 else 0.6)
                     im.alpha_composite(BALL_S, (int(x - 15), int(yq - 15)))
             vq = (u - ts) / FLY
-            if 0 <= vq < 1.0:
-                e = ease_io(vq); x = W + 120 + (xe + 40 - W - 120) * e
-                cp = chip(g); s = 1.0 - 0.35 * max(0, (vq - 0.8) / 0.2)
-                if s != 1.0: cp = cp.resize((int(cp.width * s), int(cp.height * s)), Image.LANCZOS)
-                im.alpha_composite(cp, (int(x - cp.width / 2 + 40), int(ye - cp.height / 2)))
+            if 0 <= vq < 1.0:   # it pops up at the right edge (first 30%), then pushes into his number
+                POP = 0.3; xs = W - 95
+                if vq < POP: x = xs; s = backout(vq / POP)
+                else: e = ease_io((vq - POP) / (1 - POP)); x = xs + (xe + 30 - xs) * e; s = 1.0 - 0.35 * max(0, (vq - 0.85) / 0.15)
+                cp = chip(g)
+                if s != 1.0: cp = cp.resize((max(1, int(cp.width * s)), max(1, int(cp.height * s))), Image.LANCZOS)
+                im.alpha_composite(cp, (int(min(x, W - 10 - cp.width / 2) - cp.width / 2), int(ye - cp.height / 2)))
             if 0 <= u - tl < 0.3:                                      # a white ring pops where it lands
                 a = (u - tl) / 0.3; rr = 30 + 60 * ease(a)
                 ImageDraw.Draw(im).ellipse([xe + 20 - rr, ye - rr, xe + 20 + rr, ye + rr], outline=(255, 255, 255, int(220 * (1 - a))), width=4)
@@ -330,12 +332,12 @@ def frame(T):
             break
     if fin:
         wt = T - T_FINAL; u = ease(wt / 0.4)
-        txt = CFG["final_head"]; ctext(im, 470 - 14 * (1 - u), txt, fit(txt, PX, 60, 1000), BLUE + (int(255 * u),))
-        if wt >= 0.5:
+        txt = CFG["final_head"]; ctext(im, 450 - 14 * (1 - u), txt, fit(txt, PX, 56, 1000), BLUE + (int(255 * u),))
+        if wt >= 0.5:   # the question for the comments sits between the counter and the board, never over a row
             v = ease((wt - 0.5) / 0.35)
             for i, line in enumerate(CFG["final_ask"]):
-                ctext(im, 1530 + i * 62 + 14 * (1 - v), line, fit(line, PX, 50 if i == 0 else 34, 1000), (WHITE if i == 0 else LAV) + (int(255 * v),))
-        rng = np.random.default_rng(35); cn = 140
+                ctext(im, 530 + i * 52 + 10 * (1 - v), line, fit(line, PX, 50 if i == 0 else 30, 1000), (WHITE if i == 0 else LAV) + (int(255 * v),))
+        rng = np.random.default_rng(35); cn = 90
         cx0 = rng.uniform(0, W, cn); cy0 = rng.uniform(-H, 0, cn); vy = rng.uniform(260, 520, cn); sw = rng.uniform(0, 6.28, cn); col = rng.integers(0, 4, cn)
         cc = [(255, 255, 255), (200, 215, 240), (90, 150, 255), (150, 200, 255)]; s = wt; c = Image.new("RGBA", (W, H)); cd = ImageDraw.Draw(c)
         for q in range(cn):

@@ -61,7 +61,7 @@ CH_NAMES = ["MAGNET", "HIDE", "ONE TOUCH", "THE ANSWER"]; CH_KEYS = ["magnet", "
 CH_T = [min(r["start"] for r in LINES if r["chapter"] == k) - 0.3 for k in CH_KEYS]
 BAR_IN = word_at("L08", "three") - 0.2                       # it slides in on "three things"
 BAR_T0 = CH_T[0]                                             # it starts filling with part one, full at the end screen
-X0, X1, BY, BH = 340, SAFE[2], 58, 26
+X0, X1, BY, BH = 350, SAFE[2], 58, 26
 def bx(T): return X0 + (X1 - X0) * min(1, max(0, (T - BAR_T0) / (ENDS - BAR_T0)))
 _IC = {}
 def icon(n):
@@ -81,7 +81,7 @@ def icon(n):
 def top_bar(im, T):
     if T >= ENDS: return
     d = ImageDraw.Draw(im); f0 = PX(28)
-    d.rounded_rectangle([96, 46, 300, 96], radius=25, fill=INK); d.text((116, 52), "KNOWITBALL", font=f0, fill=WHITE); reg("bar:logo", (96, 46, 300, 96))
+    lw_ = tw("KNOWITBALL", f0) + 44; d.rounded_rectangle([96, 46, 96 + lw_, 96], radius=25, fill=INK); d.text((118, 52), "KNOWITBALL", font=f0, fill=WHITE); reg("bar:logo", (96, 46, 96 + lw_, 96))
     if T < BAR_IN: return
     k = eout((T - BAR_IN) / 0.5); xe = X0 + (X1 - X0) * k
     d.rounded_rectangle([X0 - 6, BY - 6, xe + 6, BY + BH + 6], radius=19, fill=INK); d.rounded_rectangle([X0, BY, xe, BY + BH], radius=13, fill=(54, 60, 72))
@@ -175,12 +175,12 @@ def facecam(T, s, first):
     r = LBY[s["key"]]; u = T - s["t0"]
     if CAM is not None: im = CAM.frame(r["key"], T - r["start"])
     else:
-        im = wall(); d = ImageDraw.Draw(im, "RGBA"); f2 = PB(30); lines_, cur = [], ""
+        im = wall(); f2 = PB(30); lines_, cur = [], ""
         for wd in ("HARRY ON CAMERA: \"" + r["text"] + "\"").split():
             if tw((cur + " " + wd).strip(), f2) > 1200: lines_.append(cur); cur = wd
             else: cur = (cur + " " + wd).strip()
         lines_.append(cur); hgt = 30 + len(lines_) * 40
-        d.rounded_rectangle([360, 130, 1620, 130 + hgt], radius=14, fill=(0, 0, 0, 170))
+        LP = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(LP).rounded_rectangle([360, 130, 1620, 130 + hgt], radius=14, fill=(0, 0, 0, 170)); im.alpha_composite(LP); d = ImageDraw.Draw(im)
         for n, ln in enumerate(lines_): d.text((390, 144 + n * 40), ln, font=f2, fill=YEL if n == 0 else WHITE)
         reg("label:camnote", (360, 130, 1620, 130 + hgt))
     im = SC1.zoomed(im, 1.0 + 0.06 * sstep(0, s["t1"] - s["t0"], u), 960, 400)

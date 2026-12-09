@@ -16,6 +16,7 @@ import scenes as SC1                                                      # v1 i
 import men3d
 from fig3d_snap import pitch as pitch3d, goal as goal3d
 import art as A
+def illus(im, y=150): K.illus(im, y=y)
 
 NAVY = (14, 20, 34); NAVY2 = (24, 32, 52)
 _C = {}
@@ -57,7 +58,7 @@ def pitch2d(td, size=(W, H), cold=False):
         X0, Y0 = td.p(-52.5, -34); X1, Y1 = td.p(52.5, 34)
         for i in range(-12, 12):
             a, b = td.p(i * 5.25, 0)[0], td.p(i * 5.25 + 5.25, 0)[0]
-            d.rectangle([max(X0, a), Y0, min(X1, b), Y1], fill=c2 if i % 2 else c1)
+            if min(X1, b) > max(X0, a): d.rectangle([max(X0, a), Y0, min(X1, b), Y1], fill=c2 if i % 2 else c1)
         lc = (236, 244, 236) if not cold else (200, 220, 240); lw = max(3, int(td.r(0.2)))
         def L(pts): d.line([td.p(*q) for q in pts], fill=lc, width=lw, joint="curve")
         L([(-52.5, -34), (52.5, -34), (52.5, 34), (-52.5, 34), (-52.5, -34)]); L([(0, -34), (0, 34)])
@@ -76,14 +77,14 @@ def fm(X, Y):
     """FotMob shot-map coordinates (105 x 68, attacking to x = 105) -> our metres (x: 52.5 = goal line)."""
     return (X - 52.5, Y - 34.0)
 def pdot(im, td, x, y, col, lab=None, r=24, ring=0.0, alpha=255, name=None, lab_dy=None):
-    d = ImageDraw.Draw(im, "RGBA"); c = td.p(x, y)
+    im0 = im; im = Image.new("RGBA", im0.size, (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = td.p(x, y)
     d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=tuple(col) + (alpha,), outline=(14, 18, 26, alpha), width=5)
     if ring > 0:
         rr = r + 12 + 5 * math.sin(ring * 6); d.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], outline=(255, 214, 40, int(255 * min(1, ring))), width=6)
     if lab:
         f = PX(30); w_ = tw(lab, f); ty = c[1] + r + 4 if lab_dy is None else c[1] + lab_dy
         d.text((c[0] - w_ / 2, ty), lab, font=f, fill=WHITE, stroke_width=5, stroke_fill=(14, 18, 26)); reg("label:" + (name or lab), (c[0] - w_ / 2, ty + 6, c[0] + w_ / 2, ty + 42))
-    return c
+    im0.alpha_composite(im); return c
 def dashed(im, a, b, k=1.0, col=WHITE, w=8, dash=22, gap=14):
     if k <= 0.01: return
     d = ImageDraw.Draw(im); b = lerp2(a, b, min(1, k)); L = math.hypot(b[0] - a[0], b[1] - a[1]); s = 0.0
@@ -194,7 +195,7 @@ def s_hero(c):
     """L01: the Tifo Haaland in a warm stadium; the title words stamp in."""
     im = A.backdrop("stadium_warm"); fig(im, "haaland", "idle", c.T, 600, 1010, 100, name="haaland")
     im = zoomed(im, 1.0 + 0.05 * c.u / c.dur, 600, 600)
-    name_tag(im, "ERLING HAALAND", 600, 210, c.u - c.w("Haaland") + 0.1, size=44, bg=SKYB, name="name")
+    name_tag(im, "ERLING HAALAND", 1060, 330, c.u - c.w("Haaland") + 0.1, size=44, bg=SKYB, name="name")
     for i, (t, word) in enumerate((("BARELY", "barely"), ("TOUCHES", "touches"), ("THE BALL", "ball"))):
         stamp(im, t, c.u - c.w(word) + 0.05, 1370, 360 + i * 150, size=96, bg=(WHITE, YEL, WHITE)[i], fg=INK, rot=(-4, 2, -2)[i], name="t" + str(i))
     return im
@@ -207,13 +208,12 @@ def touchmap_card(im, cx, cy, pw, k=1.0, name="map"):
         P = Image.open(path).convert("RGB"); s = min(pw / P.width, ph / P.height); P = P.resize((int(P.width * s), int(P.height * s)), Image.LANCZOS).convert("RGBA")
         cred = K.still_credit("heatmap.jpg") if K.still_credit("heatmap.jpg") != "Photo: credit" else "Source: Sofascore"
     else:
-        td = TD(-52.5, 52.5, 0, pw, ph / 2); P = pitch2d(td, size=(pw, ph)).convert("RGBA"); d = ImageDraw.Draw(P, "RGBA")
-        d.rectangle([0, 0, pw, ph], fill=(10, 14, 22, 120))
+        td = TD(-52.5, 52.5, 0, pw, ph / 2); P = pitch2d(td, size=(pw, ph)).convert("RGBA"); P.alpha_composite(Image.new("RGBA", P.size, (10, 14, 22, 110))); d = ImageDraw.Draw(P)
         for (X, Y, lab, col) in ((97.57, 35.75, "22'", WHITE), (102.16, 30.29, "73' GOAL", YEL)):
             c_ = td.p(*fm(X, Y)); d.ellipse([c_[0] - 16, c_[1] - 16, c_[0] + 16, c_[1] + 16], fill=col, outline=INK, width=5)
             f = PX(26); d.text((c_[0] - tw(lab, f) - 26, c_[1] - 16), lab, font=f, fill=col, stroke_width=4, stroke_fill=INK)
         f1, f2 = PX(40), PB(26); t1 = "REAL STILL: HEAT MAP GOES HERE"; t2 = "Sofascore / FotMob screenshot of Haaland, Barcelona 2-1 Man City"; t3 = "file: stills/heatmap.jpg  ·  dots = his 2 real shots (FotMob)"
-        d.rectangle([0, ph * 0.12, pw, ph * 0.12 + 150], fill=(0, 0, 0, 170))
+        P.alpha_composite(Image.new("RGBA", (pw, 150), (0, 0, 0, 170)), (0, int(ph * 0.12)))
         d.text(((pw - tw(t1, f1)) / 2, ph * 0.12 + 14), t1, font=f1, fill=YEL); d.text(((pw - tw(t2, f2)) / 2, ph * 0.12 + 72), t2, font=f2, fill=WHITE)
         d.text(((pw - tw(t3, f2)) / 2, ph * 0.12 + 108), t3, font=f2, fill=(200, 206, 216))
         cred = "Shots: FotMob"
@@ -312,11 +312,11 @@ def s_lockbox_in(c):
         tifo(im, "THINGS ALMOST NOBODY WATCHES", 960, 470, size=44, bg=WHITE, k=pop(c.u - c.w("nobody")), name="nobody")
     tq = c.w("best") - 0.1; drop = sstep(tq + 0.9, tq + 1.6, c.u); shut = c.line_end + 0.1; slide = sstep(shut + 0.25, shut + 0.85, c.u)
     if c.u > tq:
-        bx, by, bs = lerp(960, CORNER[0], slide), lerp(800, CORNER[1], slide), lerp(1.5, CORNER[2], slide)
+        bx, by, bs = lerp(960, CORNER[0], slide), lerp(680, CORNER[1], slide), lerp(1.5, CORNER[2], slide)
         lid = 1.0 - sstep(shut - 0.25, shut, c.u)
-        if drop < 1: question_card(im, 960, lerp(330, 760, drop ** 2), s=lerp(1.0, 0.45, drop), alpha=1 - 0.6 * sstep(0.7, 1, drop), name="qin")
+        if drop < 1: question_card(im, 960, lerp(330, 640, drop ** 2), s=lerp(1.0, 0.45, drop), alpha=1 - 0.6 * sstep(0.7, 1, drop), name="qin")
         lockbox(im, bx, by, s=bs * eout(min(1, (c.u - tq) / 0.3)), lid=lid, shake=(c.u if shut <= c.u < shut + 0.2 else 0))
-        if c.u > shut: tifo(im, "LOCKED", bx, by + 210 * bs, size=int(40 * bs / 1.5 * 1.5), bg=RED, fg=WHITE, k=pop(c.u - shut) * (1 - slide), name="locked")
+        if c.u > shut and slide < 0.25: tifo(im, "LOCKED", bx + 330, by - 40, size=56, bg=RED, fg=WHITE, k=pop(c.u - shut) * (1 - slide), name="locked")
     return im
 # ================================================================== PART 1: THE MAGNET
 H9 = (35.5, 4.5)                                       # illustration of Tuesday's shape (attacking right)
@@ -409,11 +409,11 @@ def s_disappear(c):
     x = lerp(500, 1000, sstep(0, td_, c.u))
     if a > 0.02: fig(im, "haaland", "walk" if c.u < td_ else "idle", c.T, x, 1010, 92, alpha=a, name="haaland" if a > 0.9 else None)
     if c.u > td_:
-        rng = np.random.default_rng(16); d = ImageDraw.Draw(im, "RGBA"); k = sstep(td_, td_ + 0.8, c.u)
+        rng = np.random.default_rng(16); LP = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(LP); k = sstep(td_, td_ + 0.8, c.u)
         for i in range(40):
             ang = rng.uniform(0, 2 * math.pi); r = 60 + 260 * k * rng.uniform(0.4, 1); px, py = x + r * math.cos(ang), 620 + r * math.sin(ang) * 0.9
             s_ = 18 * (1 - k) + 4; d.rectangle([px - s_, py - s_ * 0.6, px + s_, py + s_ * 0.6], fill=(140, 198, 236, int(220 * (1 - k))))
-        stamp(im, "GONE", c.u - td_ - 0.2, x, 520, size=90, bg=WHITE, fg=INK, rot=-4, name="gone")
+        im.alpha_composite(LP); stamp(im, "GONE", c.u - td_ - 0.2, x, 520, size=90, bg=WHITE, fg=INK, rot=-4, name="gone")
     if c.u > c.w("Golden") - 0.1 and c.u < td_: tifo(im, "WINS GOLDEN BOOTS", 1400, 300, size=44, bg=YEL, k=pop(c.u - c.w("Golden")), name="gb")
     return im
 # the 3D hide shots: cross from the right wing (z < 0), defender between ball and goal, Haaland on his blind side
@@ -475,7 +475,9 @@ def s_pick(c):
         n = 3 - int((c.u - t19e) / 0.62)
         if n >= 1:
             uu = (c.u - t19e) % 0.62; s_ = 1.4 - 0.4 * eout(uu / 0.2); f = PX(int(230 * s_)); t = str(n); d = ImageDraw.Draw(im)
-            d.text((960 - tw(t, f) / 2, 560 - 230 * s_ * 0.7), t, font=f, fill=WHITE, stroke_width=12, stroke_fill=INK); reg("label:count", (960 - 90, 430, 960 + 90, 700))
+            d.text((560 - tw(t, f) / 2, 640 - 230 * s_ * 0.7), t, font=f, fill=WHITE, stroke_width=12, stroke_fill=INK); reg("label:count", (560 - 90, 510, 560 + 90, 780))
+    if c.u < ts - 0.05:
+        hh = cam.p([hpos[0], 2.35, hpos[1]]); tifo(im, "HAALAND 9", hh[0], hh[1] - 34, size=30, bg=SKYB, fg=INK, k=1.0, name="h9")
     if c.u > t20 - 0.05: stamp(im, "NEITHER", c.u - t20, 600, 280, size=60, bg=WHITE, fg=INK, rot=-3, name="neither")
     if c.u > ts - 0.05:
         hpp = cam.p([hpos[0], 2.6, hpos[1]]); stamp(im, "STOP", c.u - ts, hpp[0], hpp[1] - 70, size=96, bg=RED, rot=-4, name="stop")

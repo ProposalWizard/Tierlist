@@ -1,0 +1,30 @@
+# One VO take, one cut ("main"). Each line = (id, spoken text), exactly as script.md.
+MAIN=[
+("q","Could prime Erling Haaland stop the asteroid that killed the dinosaurs?"),
+("place","Earth. Sixty-six million years ago."),
+("dinos","The dinosaurs are having a normal day."),
+("rock","Above them, a rock the size of a city."),
+("stand","But standing on a rock nearby is prime Erling Haaland."),
+("r1","The asteroid comes in."),
+("volley","Haaland volleys it. First time."),
+("space","Back into space."),
+("trex","A T-rex watches."),
+("clap","He would clap. His arms are too short."),
+("second","A second asteroid."),
+("header","Haaland heads it out of the sky."),
+("eat","The dinosaurs keep eating."),
+("shower","Then, a meteor shower."),
+("combo","Left foot. Right foot. Header. Scissor kick."),
+("none","Not one touches the ground."),
+("big","Then the big one. It is bigger than the moon."),
+("looks","Haaland looks at it."),
+("finish","One touch. Into the sun."),
+("survive","The dinosaurs survive."),
+("humans","Humans never happen. Football is never invented."),
+("touches","Haaland had seven touches. Seven finishes."),
+("lot","For him, that is a lot of touches."),
+("yt","Full story on how he does it, on our YouTube."),
+("follow","Follow for more."),
+]
+def lines(cut="main"):
+    return MAIN
