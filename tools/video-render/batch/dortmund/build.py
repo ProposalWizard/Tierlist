@@ -5,7 +5,7 @@ R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));HERE=os.pat
 POS={2001:3,2002:1,2003:3,2004:6,2005:7,2006:7,2007:9,2008:13,2009:6,2010:5,2011:1,2012:1,2013:2,2014:2,2015:7,2016:2,2017:3,2018:4,2019:2,2020:2,2021:3,2022:2,2023:2,2024:5,2025:4,2026:2}
 rows=[dict(y=y,p=p) for y,p in POS.items()]
 D=dict(club='BORUSSIA DORTMUND',league='Bundesliga',**{'from':2001,'to':2026},maxPos=18,euro=6,rows=rows,t0=1.6,per=2.3,grow=.95,endHold=3.0,
- crest=HERE+'/crest.png',crestBig=HERE+'/crest.png',leagueLogo=HERE+'/bundesliga.png',brand=R+'/batch/ucl/brand.png',bgImg=R+'/batch/ucl/bg.png',title='BORUSSIA DORTMUND',title2='BUNDESLIGA FINISH EVERY YEAR')
+ crest=HERE+'/crest.png',crestBig=HERE+'/crest.png',leagueLogo=HERE+'/bundesliga.png',own=True,title='BORUSSIA DORTMUND',title2='BUNDESLIGA FINISH EVERY YEAR')
 json.dump(D,open(T+'/data_dortmund.json','w'))
 if len(sys.argv)>1:
     subprocess.run(f'cd {T} && HTML=rows.html STILLS=3,12,25,45,62 node render2.mjs data_dortmund.json /tmp/x.mp4',shell=True);sys.exit()

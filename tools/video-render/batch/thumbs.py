@@ -72,11 +72,12 @@ def clscorer_thumb():
     shoot(html,f'{V}/b-clscorer-thumbnail.png')
 def dortmund_thumb():
     D=os.path.join(H,'dortmund')
-    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:url(file://{H}/ucl/bg.png) center/cover">
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:linear-gradient(#2a2200,#0e0c00 55%,#000)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,224,0,.05) 0 40px,transparent 40px 120px)"></div>
 <div style="position:absolute;top:110px;width:100%;text-align:center;font-weight:900;font-size:150px;line-height:150px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.6)"><div>DORTMUND</div><div style="color:#ffe83a">EVERY</div><div style="color:#ffe83a">FINISH</div></div>
 <img src="file://{D}/crest.png" style="position:absolute;left:190px;top:690px;width:700px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))">
 <div style="position:absolute;top:1500px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">BUNDESLIGA<br><span style="color:#ffe83a">2001 – 2026</span></div>
-<img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
+<div style="position:absolute;bottom:60px;left:50%;transform:translateX(-50%);background:#fff;color:#161200;font-weight:900;font-size:44px;letter-spacing:6px;padding:16px 50px;border-radius:50px">KNOWITBALL</div></div></body></html>'''
     shoot(html,f'{V}/b-dortmund-thumbnail.png')
 def eriksen_thumb():
     D=os.path.join(H,'eriksen');cr=''.join(f'<img src="file://{D}/{n}.png" style="height:130px;width:130px;object-fit:contain;background:#fff;border-radius:30px;padding:12px;margin:0 8px">' for n in ('ajax','tottenham','inter','brentford','manunited','wolfsburg'))
