@@ -207,6 +207,8 @@ const POSES = {
     shN: 8 + 150 * e + 6 * S(w) * e, elN: 20 - 30 * e, shF: -8 - 150 * e - 6 * S(w) * e, elF: 20 - 30 * e, headA: 10 * e, bob: 0.02 * S(2 * w), mood: e > 0.5 ? 'shout' : '', armsFront: false }; },
   point: t => { const k = Math.min(1, t / 0.4), e = 1 - Math.pow(1 - k, 3), w = TAU * t / 3; return { lean: 2, hipN: 6, hipF: -6, kneeN: 6, kneeF: 4, footN: 4, footF: -6,
     shN: 8 + 92 * e, elN: 10 - 6 * e, shF: -6 - 3 * S(w), elF: 12, headA: 4 * e, bob: 0.02 * S(2 * w), mood: 'smile' }; },
+  swing: t => ({ lean: -8, hipN: 58, hipF: -14, kneeN: 12, kneeF: 22, footN: 20, footF: -8, shN: 55, elN: 30, shF: -65, elF: 25, headA: -10, bob: 0.02, mood: 'shout' }),
+  windup: t => ({ lean: 8, hipN: -48, hipF: 8, kneeN: 95, kneeF: 18, footN: -10, footF: -4, shN: 60, elN: 30, shF: -70, elF: 30, headA: -12, bob: 0, mood: 'shout' }),
   stand: t => POSES.idle(0),
 };
 if (typeof module !== 'undefined') module.exports = { fig, POSES, PLAYERS };
