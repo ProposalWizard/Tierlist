@@ -20,7 +20,7 @@ for sl,c in clubs.items():
     q=f'{H}/out/b2/{sl}.png';im.save(q);c['badge']=q
 tr=os.path.join(V,B.TROPH['boot'])
 speed=float(os.environ.get('SPEED','1'))
-D=dict(title="CHAMPIONS LEAGUE TOP SCORER",trophy=tr,bmax=max(cnt.values()),endWord="MOST TOP SCORERS",mode='tray',clubs=clubs,seasons=seas,source="Champions League/European Cup top scorer each season 1955/56 to 2025/26, one per season (ties: fewest club matches, then fewest penalties). RSSSF, Wikipedia.",tscale=1.25,speed=speed,photoX=850,photoY=240)
+D=dict(title="CHAMPIONS LEAGUE",trophy=tr,bmax=max(cnt.values()),endWord="MOST TOP SCORERS",mode='tray',clubs=clubs,seasons=seas,source="Champions League/European Cup top scorer each season 1955/56 to 2025/26, one per season (ties: fewest club matches, then fewest penalties). RSSSF, Wikipedia.",tscale=.78,speed=speed,photoX=745,photoY=258,trophyX=972,trophyY=250,bgImg=f'{H}/ucl/bg.png',brandImg=f'{H}/ucl/brand.png',title2='TOP SCORER EVERY SEASON',titleSize=58,bannerX=345,fastN=50,fastK=1.07)
 os.makedirs(f'{H}/out',exist_ok=True);dp=f'{H}/out/clscorer2.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='cl.html');i='clscorer2'
 a=sys.argv[1:]
