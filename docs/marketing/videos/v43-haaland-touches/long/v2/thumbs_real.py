@@ -82,3 +82,19 @@ def cunha_style(out, words):
     d.polygon(tip, fill=YEL, outline=(0, 0, 0), width=4)
     T3.save(im, out)
 cunha_style(OUT + "yt_C1_cunha.jpg", "ONLY 24|TOUCHES?")
+
+# The stadium look without the paradox title (Harry, 9 Dec: "let's do a non haaland paradox - i liked the one in the stadium").
+# T3's stadium and words; A = real photo, B = the drawn swing. No white outline on players.
+def stadium(out, hero, hh, dx, ball=None):
+    bg = Image.open(OUT + "bg_stadium_warm.png").convert("RGBA").resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(3))
+    im = Image.alpha_composite(bg, Image.new("RGBA", (W, H), (0, 0, 0, 120)))
+    m = Image.open(hero).convert("RGBA"); m = m.crop(m.getbbox()); sc = hh / m.height; m = m.resize((int(m.width * sc), hh), Image.LANCZOS)
+    T3.shadowed(im, m, W - m.width + dx, H - m.height + 20)
+    if ball:
+        b = Image.open("/home/user/Tierlist/public/star/ball.png").convert("RGBA").resize((76, 76), Image.LANCZOS)
+        im.alpha_composite(b, (W - m.width + dx + int(ball[0] * m.width) - 38, H - m.height + 20 + int(ball[1] * hh) - 38))
+    T3.label(im, "HE BARELY|TOUCHES IT", 40, 34, 560, size=120, tilt=-2)
+    sub(im, "so how does he score?", 52, 360)
+    T3.save(im, out)
+stadium(OUT + "yt_S_real.jpg", R + "statics/photos/cut_haaland_scream.png", 700, 330)
+stadium(OUT + "yt_S_drawn.jpg", OUT + "h_swing.png", 620, -110, ball=(1.04, 0.80))
