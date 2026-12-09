@@ -24,7 +24,7 @@ CHECK = not verified yet. Nothing marked CHECK goes in the final script until it
 | 0:00 | "Last night at the Camp Nou, Erling Haaland touched the ball 24 times. (CHECK)" | 3D: Haaland standing still; the ball goes round everyone else. A touch counter in the corner ticks slowly. |
 | 0:05 | "Barcelona's goalkeeper touched it more. (CHECK) And Haaland still scored." | The keeper's counter overtakes his. Cut: the 73' header, real still. |
 | 0:10 | "And this is a pattern we see a lot with Erling Haaland." | Three of his touch counters from other games flash past, all low (CHECK which games). |
-| 0:14 | "By the end of this video, you'll see the one thing that explains how he's always top of the Golden Boot charts, while touching the ball less than anyone." | Three tiles, each covered by a "?". Short, one breath. |
+| 0:14 | "By the end of this video, you'll see the one thing that explains how he's always top of the Golden Boot charts, while touching the ball less than anyone." | One tile covered by a "?" (the Golden Boot trophy outline behind it). One breath. |
 | 0:27 | "So let's start with those 24 touches." | The top-down pitch slides in. |
 | 0:30 | "Here's every single one." | 24 dots drop onto the pitch, one by one, with a tick sound. Most land far from goal. |
 | 0:31 | "Most of them are nowhere near goal. Lay-offs, flick-ons, one-twos." | The dots far from goal grey out. |
