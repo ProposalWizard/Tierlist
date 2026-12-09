@@ -47,6 +47,15 @@ SWAPS = [0.30, 1.10, 2.20, 2.63, 4.30, 5.75, 8.20, 10.10, 11.55, 13.20, 14.60]
 # (lifted blacks), not a hard black-and-white.
 POP = [0.15, 0.55, 1.0]   # badge scale on the three frames
 GREY = [0.0, 0.45, 1.0]   # how grey the player is on those frames
+# v3: measured on the whole reference, the grey is a FLASH, not a state.
+# Every player (retired or not) goes grey on his swap, holds ~0.7 s, then
+# fades back to full colour over ~0.6 s (Vazquez: grey 1.07-1.77 s, colour
+# again by 2.4 s; Navas, Kovacic, Kroos, Marcelo the same). So only one or
+# two players are ever grey at once and the photo ends in full colour.
+WIPE_F = 10      # frames: soft left-to-right grey wipe across the player, eased, ends on the note
+HOLD_F = 20      # frames fully grey after the note
+BACK_F = 18      # frames to fade back to colour
+BADGE_F = 9      # frames: badge eases in (scale 0.6 -> 1.06 -> 1, fade in), ends on the note
 BPM, BEAT0 = 120.0, 0.20  # our music grid; every badge lands on a note of it
 
 
@@ -111,7 +120,7 @@ def with_shadow(badge):
 
 
 # ---------------------------------------------------------------- masks
-def body_mask(photo_np, box, chest=None, size=None):
+def body_mask(photo_np, box, chest=None, size=None, legs=True):
     """Soft person mask inside box, by GrabCut (no download needed).
     A strip down the middle of the player (head to thighs) is marked as
     sure-player so GrabCut never drops the face or shirt; grass is never
@@ -128,7 +137,8 @@ def body_mask(photo_np, box, chest=None, size=None):
                     0, 0, 360, cv2.GC_PR_FGD, -1)
         m[:y0, :] = cv2.GC_BGD; m[y1:, :] = cv2.GC_BGD
         m[:, :x0] = cv2.GC_BGD; m[:, x1:] = cv2.GC_BGD
-        m[y0 + int(0.04 * (y1 - y0)):min(y1, cy + int(0.9 * s)),
+        top = y0 + int(0.04 * (y1 - y0)) if legs else max(y0, cy - int(0.4 * s))
+        m[top:min(y1, cy + int(0.9 * s)),
           max(x0, cx - int(0.28 * s)):min(x1, cx + int(0.28 * s))] = cv2.GC_FGD
         mode = cv2.GC_INIT_WITH_MASK
     else:
@@ -137,7 +147,7 @@ def body_mask(photo_np, box, chest=None, size=None):
     bgr = photo_np[:, :, ::-1].copy()
     cv2.grabCut(bgr, m, (x0, y0, x1 - x0, y1 - y0), bgd, fgd, 4, mode)
     fg = np.where((m == cv2.GC_FGD) | (m == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
-    if chest is not None and size and y1 > cy + 1.6 * s:   # legs: whole box minus grass
+    if False:  # v3: no box fill for legs (it left straight edges); GrabCut outline only   # legs: whole box minus grass
         pad = int((x1 - x0) * 0.08)
         fg[cy + int(1.3 * s):y1, x0 + pad:x1 - pad] = 255
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
@@ -233,6 +243,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--sheet", default=None, help="contact sheet path (frames every 1 s)")
     ap.add_argument("--retired-badge", default=None, help="save the drawn retired shield here")
+    ap.add_argument("--sheet-fps", type=float, default=1.0)
+    ap.add_argument("--sheet-end", type=float, default=None, help="only this many seconds in the sheet")
     a = ap.parse_args()
 
     spec = json.load(open(a.players))
@@ -274,7 +286,8 @@ def main():
     for i, p in enumerate(spec):
         box = [v * k for v in p["box"]]
         cx, cy = p["chest"][0] * k, p["chest"][1] * k
-        mask = body_mask(np.asarray(big), box, (cx, cy), p["size"] * k)
+        mask = body_mask(np.asarray(big), box, (cx, cy), p["size"] * k,
+                         legs=p.get("row", "front") == "front")
         if p.get("exclude") or p.get("not_hue"):
             import cv2
             keep = np.ones_like(mask)
@@ -309,8 +322,46 @@ def main():
             ts = float(p["beat"])
         land = int(round(ts * FPS))                       # full-size frame = the note
         players.append(dict(name=p["name"], mask=mask, badge=b, cx=cx, cy=cy,
-                            f0=land - (len(POP) - 1), land_t=land / FPS))
+                            row=p.get("row", "front"), bx0=box[0], bx1=box[2],
+                            land=land, f0=land - BADGE_F, land_t=land / FPS))
         print(f"  {p['name']:<12} swap {ts:5.2f}s  badge {bw}px  ({p['badge']})")
+
+    # depth: the front row stands in front of the back row
+    front = np.zeros_like(players[0]["mask"])
+    for pl in players:
+        if pl["row"] == "front":
+            front = np.maximum(front, pl["mask"])
+    for pl in players:
+        if pl["row"] == "back":
+            pl["mask"] = pl["mask"] * (1 - front)
+
+    def ease(u):
+        u = min(max(u, 0.0), 1.0)
+        return u * u * (3 - 2 * u)
+
+    def grey_amount(pl, f):
+        """(wipe progress 0..1 or None when done, overall amount 0..1)"""
+        L = pl["land"]
+        if f < L - WIPE_F or f > L + HOLD_F + BACK_F:
+            return None, 0.0
+        if f <= L:
+            return ease((f - (L - WIPE_F)) / WIPE_F), 1.0
+        if f <= L + HOLD_F:
+            return None, 1.0
+        return None, 1.0 - ease((f - L - HOLD_F) / BACK_F)
+
+    def badge_state(pl, f):
+        """(scale, opacity) or None before it starts"""
+        d = f - pl["f0"]
+        if d < 0:
+            return None
+        u = min(1.0, d / BADGE_F)
+        if u >= 1.0:
+            return 1.0, 1.0
+        # ease-out-back: 0.6 -> about 1.06 -> 1
+        c = 1.7
+        e = 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2
+        return 0.6 + 0.4 * e, min(1.0, u / 0.6)
 
     wav = os.path.splitext(a.out)[0] + ".music.wav"
     make_music(wav, accents=[pl["land_t"] for pl in players])
@@ -330,25 +381,32 @@ def main():
         xi = int(math.floor(x)); fr = x - xi
         x1 = min(xi + W + 1, BW)
         img = base[:, xi:x1].copy()
-        for p in players:                                  # grey players
-            d = f - p["f0"]
-            if d < 0:
+        for p in players:                                  # grey flash
+            prog, amt = grey_amount(p, f)
+            if amt <= 0:
                 continue
-            g = GREY[min(d, len(GREY) - 1)]
-            m = p["mask"][:, xi:x1, None] * g
+            m = p["mask"][:, xi:x1] * amt
+            if prog is not None:                           # soft wipe, left to right
+                feather = 0.35 * (p["bx1"] - p["bx0"])
+                front_x = p["bx0"] - feather + prog * (p["bx1"] - p["bx0"] + 2 * feather)
+                cols = np.arange(xi, x1, dtype=np.float32)
+                m = m * np.clip((front_x - cols) / feather, 0, 1)[None, :]
             if m.max() > 0:
+                m = m[:, :, None]
                 img = img * (1 - m) + grey[:, xi:x1] * m
         if fr > 1e-3 and img.shape[1] > W:                # sub-pixel pan
             img = img[:, :W] * (1 - fr) + img[:, 1:W + 1] * fr
         frame = Image.fromarray(np.clip(img[:, :W], 0, 255).astype(np.uint8))
         for p in players:                                  # badges on top
-            d = f - p["f0"]
-            if d < 0:
+            st = badge_state(p, f)
+            if st is None:
                 continue
-            s = POP[min(d, len(POP) - 1)]
+            s, op = st
             bb = p["badge"]
             if s != 1.0:
                 bb = bb.resize((max(1, int(bb.width * s)), max(1, int(bb.height * s))), Image.LANCZOS)
+            if op < 1.0:
+                bb = bb.copy(); bb.putalpha(bb.split()[3].point(lambda v: int(v * op)))
             px, py = int(p["cx"] - x - bb.width / 2), int(p["cy"] - bb.height / 2)
             if px > W or px + bb.width < 0:
                 continue
@@ -359,7 +417,9 @@ def main():
     os.remove(wav)
     if a.sheet:
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.out, "-vf",
-                        "fps=1,scale=270:480,drawtext=text='%{pts\\:hms}':fontcolor=yellow:fontsize=18:x=6:y=6:box=1:boxcolor=black@0.6,tile=9x2",
+                        (f"trim=end={a.sheet_end}," if a.sheet_end else "") +
+                        f"fps={a.sheet_fps},scale=270:480,drawtext=text='%{{pts\\:hms}}':fontcolor=yellow:fontsize=18:x=6:y=6:box=1:boxcolor=black@0.6,"
+                        + ("tile=6x3" if a.sheet_end else "tile=9x2"),
                         "-frames:v", "1", a.sheet], check=True)
     print("wrote", a.out)
 
