@@ -50,6 +50,8 @@ HIT = {
     "lock":   [("watch_click.mp3", 0.0, -8, 0.4), ("stamp_thud.mp3", 0.02, -12, 0.6)],
     "whoosh": [("whoosh_light.mp3", -0.1, -14, 0.7)],
     "click":  [("mouse_click.wav", 0.0, -14, 0.3)],
+    "roar":   [("crowd-cheer-small.mp3", -0.05, -12, 1.6)],                       # v4.4c: the celebrate flash
+    "roll":   [("whoosh_light.mp3", 0.2, -22, 0.9)],
     "camera": [("camera_click.wav", -0.05, -13, 0.5)],
     "ding":   [("ding.wav", 0.0, -15, 0.8)],
     "countdown": [("tick.mp3", 0.0, -9, 0.5)],

@@ -553,6 +553,8 @@ def events():
         s9 = next(x for x in SCN if x["key"] == "L09"); c9 = Ctx(s9, s9["t0"]); tC, drops, shut = SC.box_plan(c9)   # v4.4b: the box shot
         for a, l in drops: H_.append([m0 + l, "click"])
         H_.append([m0 + shut + 0.15, "lock"]); H_.append([m0 + c9.dur - 0.5, "whoosh"])
+        c1 = Ctx(SCN[0], 0.0); stop, cel, hips, b0, b1 = SC.hero_plan(c1)          # v4.4c: the walk-in hero
+        H_.append([cel, "roar"]); H_.append([cel, "stamp"]); H_.append([b0, "roll"])
         for w in ("ten", "scores", "nobody"): add("L29", w, "stamp")
     for i in range(4): H_.append([CH_T[i] + 0.02, "click"])
     for k, w in (("L02", "this"), ("L05", "Bernab"), ("L13", "Doku"), ("L13", "Cherki"), ("L22", "derby"), ("L26", "goal"), ("L33", "Barcelona")): add(k, w, "camera")

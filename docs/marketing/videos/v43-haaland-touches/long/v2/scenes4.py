@@ -333,3 +333,35 @@ def s_l09b(c):
         keep = dict(BOX); c0 = _copy.copy(c); c0.u = tC - 0.01; A_ = s_map09(c0); BOX.clear(); BOX.update(keep); return _wipe(A_, B_, (c.u - tC) / 0.35)
     return B_
 SCENES.update({"L09": (s_l09b, "wipe")})
+
+# v4.4c (Harry: "Haaland is a bit stagnant... get some motion going, him walking in, doing something"). L01 only, voice unchanged.
+# Frame 0 (the thumbnail) already shows him mid-stride with ERLING HAALAND. He walks in on "Erling Haaland is one of", celebrates
+# (stadium flash on the beat) on "the best goalscorers", then hands on hips while a ball rolls past his feet on "But he barely touches the ball".
+HX0, HX1 = 330, 600
+def hero_plan(c):
+    t0 = c.s["t0"]; stop = c.w("one")
+    cel = _beat_after(t0 + c.w("best") - 0.12, BEAT_SHIFT) - t0               # the flash lands on a beat at "best"
+    hips = c.w("But") - 0.1; b0, b1 = c.w("But") + 0.05, c.w("ball") + 0.35       # the ball: in from the left, past his feet, off right
+    return stop, cel, hips, b0, b1
+def s_hero4(c):
+    stop, cel, hips, b0, b1 = hero_plan(c)
+    im = A.backdrop("stadium_warm")
+    if cel <= c.u < cel + 0.5: glow(im, 960, 260, 900, col=WHITE, a=0.35 * (1 - (c.u - cel) / 0.5))   # the floodlit roar
+    k = eout(min(1.0, c.u / stop)); hx = lerp(HX0, HX1, k)
+    if c.u < stop: anim, ta = "walk", c.T
+    elif c.u < cel: anim, ta = "idle", c.T
+    elif c.u < hips: anim, ta = "celebrate", c.u - cel
+    else: anim, ta = "hips", c.u - hips
+    fig(im, "haaland", anim, ta, hx, 1010, 100, name="haaland")
+    if b0 < c.u < b1:                                            # the ball rolls past him; he doesn't move to it
+        p = (c.u - b0) / (b1 - b0); bxp = lerp(-60, 1990, p); r = 22
+        ball2d(im, (bxp, 1040), r=r)
+        dd = ImageDraw.Draw(im); a_ = (c.u - b0) * 14.0
+        dd.line([(bxp - r * 0.7 * math.cos(a_), 1040 - r * 0.7 * math.sin(a_)), (bxp + r * 0.7 * math.cos(a_), 1040 + r * 0.7 * math.sin(a_))], fill=INK, width=3)
+    im = zoomed(im, 1.0 + 0.06 * c.u / c.dur, 600, 600)
+    name_tag(im, "ERLING HAALAND", hx + 300, 250, 1.0, size=44, bg=SKYB, name="name")    # slides with him, settles when he stops
+    if c.u > cel - 0.05: stamp(im, "ELITE GOALSCORER", c.u - cel, 1370, 300, size=56, bg=YEL, fg=INK, rot=3, name="elite") if c.u < hips else None
+    for i, (t, word) in enumerate((("BARELY", "barely"), ("TOUCHES", "touches"), ("THE BALL", "ball"))):
+        stamp(im, t, c.u - c.w(word) + 0.05, 1370, 410 + i * 165, size=96, bg=(WHITE, YEL, WHITE)[i], fg=INK, rot=(-4, 2, -2)[i], name="t" + str(i))
+    return im
+SCENES.update({"L01": (s_hero4, "cam")})
