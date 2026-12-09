@@ -39,7 +39,7 @@ SCRATCH = os.environ.get("V43_SCRATCH", "/tmp/claude-0/-home-user/85a6ee5b-2dbc-
 # ================================================================== THE SCRIPT (caption text; "|" = caption blocks, "/" = 2 lines)
 TEXT = {
     "hA": "Haaland touched the ball / 24 times at the Camp Nou… | so how does he keep / winning Golden Boots?",
-    "hB": "This is why Haaland / barely touches the ball, | explained in 46 seconds.",
+    "hB": "This is the Haaland paradox, | explained in 46 seconds.",
     "l2": "Against Barcelona, / Haaland only had 24 touches. | And one of them / was the goal. | And it's something we see / from him again and again.",
     "l3": "The magnet. | Before he even touches it, | two defenders / bend toward him. | That leaves a gap / behind them.",
     "l4": "Doku's chance / in the 52nd minute. | Cherki's in the 88th. | Both came / from his passes.",

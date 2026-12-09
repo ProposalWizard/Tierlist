@@ -10,8 +10,8 @@ VOICE = "2mltbVQP21Fq8XgIfRQJ"     # Axell (knowitball-explainer section 6)
 LINES = [
  ("hA", "Haaland touched the ball 24 times at the Camp Nou… so how does he keep winning Golden Boots?",
         "Haaland touched the ball twenty-four times at the Camp Noo... so how does he keep winning Golden Boots?", 1.2),
- ("hB", "This is why Haaland barely touches the ball, explained in 46 seconds.",
-        "This is why Haaland barely touches the ball, explained in forty-six seconds.", 1.2),
+ ("hB", "This is the Haaland paradox, explained in 46 seconds.",
+        "This is the Haaland paradox, explained in forty-six seconds.", 1.2),
  ("l2", "Against Barcelona, Haaland only had 24 touches. And one of them was the goal. And it's something we see from him again and again.",
         "Against Barcelona, Haaland only had twenty-four touches. And one of them was the goal. And it's something we see from him again and again.", 1.2),
  ("l3", "The magnet. Before he even touches it, two defenders bend toward him. That leaves a gap behind them.", None, 1.2),
