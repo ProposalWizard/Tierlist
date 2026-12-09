@@ -9,7 +9,7 @@ Harry: "instead of calling it Haaland Short B, just call it what the video is na
 
 ## The file name (Frame.io, uploads, every render)
 `<code> - <video title> - <Short|Long> - <hook type> - v<n> - <ratio>`
-e.g. `001 - Why Haaland Barely Touches the Ball - Short - Clock hook - v2 - 9x16.mp4`
+e.g. `001 - The Haaland Paradox - Short - Clock hook - v3 - 9x16.mp4`
 - Hook types: **Clock hook** ("... explained in N seconds" with a countdown), **Question hook** (a curiosity question). New hook types get a name here first.
 - A long video with no hook test leaves the hook part out: `002 - What If You Were Born as Cristiano Ronaldo - Long - v1 - 16x9.mp4`.
 - Frame.io folders: `<week folder>/<code> <short title>/Short|Long`.
@@ -17,5 +17,5 @@ e.g. `001 - Why Haaland Barely Touches the Ball - Short - Clock hook - v2 - 9x16
 ## Register
 | Code | Video title | Build folder | Short | Long |
 |---|---|---|---|---|
-| 001 | Why Haaland Barely Touches the Ball | v43-haaland-touches | yes | yes |
+| 001 | The Haaland Paradox (was "Why Haaland Barely Touches the Ball", renamed by Harry 9 Dec) | v43-haaland-touches | yes | yes |
 | 002 | What If You Were Born as Cristiano Ronaldo | v42-born-ronaldo | not yet | yes |

@@ -1,4 +1,4 @@
-# 001 · Why Haaland Barely Touches the Ball · Long · script v3 (9 Dec 2026)
+# 001 · The Haaland Paradox · Long · script v3 (9 Dec 2026)
 
 Rewrite from Harry's script notes and his 4 Frame.io comments on v1 (9 Dec). Built on Kallaway's script method (youtube.com/watch?v=7I50PECz7SU), which Harry pointed to:
 - **Intro:** confirm the click (the title is "Why Haaland Barely Touches the Ball", so line 1 shows it, from Tuesday) → the common belief ("he's a passenger") → the contrarian take → the plan.
