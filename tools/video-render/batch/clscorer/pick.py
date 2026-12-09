@@ -41,7 +41,7 @@ def dl(x,out):
     for t in range(4):
         r=subprocess.run(['curl','-sL','-m','60','-A',UA,u,'-o',out,'-w','%{http_code}'],capture_output=True)
         if r.stdout.decode()=='200' and open(out,'rb').read(4) in (b'\xff\xd8\xff\xe0',b'\xff\xd8\xff\xe1',b'\xff\xd8\xff\xdb',b'\x89PNG',b'RIFF',b'\xff\xd8\xff\xee'): return True
-        time.sleep(25*(t+1))
+        time.sleep(90*(t+1))
     return False
 cas=cv2.CascadeClassifier(cv2.data.haarcascades+'haarcascade_frontalface_default.xml')
 def crop(inp,outp):
@@ -66,7 +66,7 @@ for k,w in enumerate(W):
     if not x: rep.append((k,season,name,'NOIMG','')); continue
     raw=S+'raw/'+re.sub(r'\W','_',x['f'])[:60]+'.jpg'
     if not os.path.exists(raw): 
-        ok=dl(x,raw); time.sleep(6)
+        ok=dl(x,raw); time.sleep(20)
         if not ok: rep.append((k,season,name,'DLFAIL',x['f'])); continue
     face=crop(raw,'photos/%02d.jpg'%k)
     rep.append((k,season,name,kind+('' if face else '/noface'),x['f']+' | '+x['cap'][:70]))
