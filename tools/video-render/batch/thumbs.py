@@ -78,11 +78,21 @@ def dortmund_thumb():
 <div style="position:absolute;top:1500px;width:100%;text-align:center;font-weight:900;font-size:70px;line-height:78px;text-shadow:0 4px 20px rgba(0,0,0,.5)">BUNDESLIGA<br><span style="color:#ffe83a">2001 – 2026</span></div>
 <img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
     shoot(html,f'{V}/b-dortmund-thumbnail.png')
+def eriksen_thumb():
+    D=os.path.join(H,'eriksen');cr=''.join(f'<img src="file://{D}/{n}.png" style="height:130px;width:130px;object-fit:contain;background:#fff;border-radius:30px;padding:12px;margin:0 8px">' for n in ('ajax','tottenham','inter','brentford','manunited','wolfsburg'))
+    html=f'''<html><head><meta charset="utf-8"></head><body style="margin:0"><div style="position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Montserrat','Inter',Arial,sans-serif;color:#fff;background:url(file://{H}/ucl/bg.png) center/cover">
+<div style="position:absolute;top:110px;width:100%;text-align:center;font-weight:900;font-size:170px;line-height:165px;letter-spacing:-2px;text-shadow:0 8px 30px rgba(0,0,0,.6)"><div>ERIKSEN</div><div style="color:#ffd65a;font-size:120px;line-height:130px">RETIRES</div></div>
+<div style="position:absolute;top:620px;width:100%;display:flex;justify-content:center;gap:30px"><div style="width:440px;height:440px;border-radius:50px;background:#ffd23a;color:#1a1400;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.5)"><div style="font-size:60px;margin-top:40px">GOALS</div><div style="font-size:250px;line-height:260px">121</div></div><div style="width:440px;height:440px;border-radius:50px;background:#fff;color:#0b1a6b;text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.5)"><div style="font-size:60px;margin-top:40px">ASSISTS</div><div style="font-size:250px;line-height:260px">157</div></div></div>
+<div style="position:absolute;top:1160px;width:100%;display:flex;justify-content:center">{cr}</div>
+<div style="position:absolute;top:1400px;width:100%;text-align:center;font-weight:900;font-size:66px;line-height:74px;text-shadow:0 4px 20px rgba(0,0,0,.5)">EVERY SEASON<br><span style="color:#ffd65a">2009 – 2026</span></div>
+<img src="file://{H}/ucl/brand.png" style="position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:104px"></div></body></html>'''
+    shoot(html,f'{V}/b-eriksen-thumbnail.png')
 if __name__=='__main__':
     for i in sys.argv[1:]:
         if i in('five',):five_thumb(i)
         elif i=='clscorer':clscorer_thumb()
         elif i=='dortmund':dortmund_thumb()
+        elif i=='eriksen':eriksen_thumb()
         elif i=='mvr':players(i,['MESSI','vs','RONALDO'],'TROPHIES + AWARDS<br><span style="color:#5cf0c4">2003 – 2026</span>',f'{H}/trophies/ballon.png')
         elif i=='am':players(i,['ARSENAL','vs REAL','MADRID'],'EVERY TROPHY<br><span style="color:#5cf0c4">ALL TIME</span>',f'{H}/am/cl.png')
         else:winners(i)

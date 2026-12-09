@@ -1,0 +1,42 @@
+# Christian Eriksen: goals + assists every season, with a map of where he played. python3 batch/eriksen/build.py [stills]
+import json,os,subprocess,sys,numpy as np,wave
+R=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'));H=os.path.join(R,'batch','eriksen');T=os.path.join(R,'tally')
+# Goals: en.wikipedia Christian Eriksen career statistics (all competitions, club). Assists: VAVEL career table (all competitions, club). 121 goals / 157 assists.
+S=lambda y,g,a:dict(y=y,g=g,a=a)
+stops=[
+ dict(name='AJAX',club='ajax',crest=H+'/ajax.png',city=[4.90,52.37],seasons=[S('2009/10',1,0),S('2010/11',8,9),S('2011/12',8,19),S('2012/13',13,8),S('2013/14',2,3)]),
+ dict(name='TOTTENHAM',club='spurs',crest=H+'/tottenham.png',city=[-0.12,51.5],seasons=[S('2013/14',10,10),S('2014/15',12,5),S('2015/16',8,14),S('2016/17',12,23),S('2017/18',14,12),S('2018/19',10,17),S('2019/20',3,3)]),
+ dict(name='INTER',club='inter',crest=H+'/inter.png',city=[9.19,45.46],seasons=[S('2019/20',4,3),S('2020/21',4,0)]),
+ dict(name='BRENTFORD',club='brentford',crest=H+'/brentford.png',city=[-0.30,51.49],seasons=[S('2021/22',1,4)]),
+ dict(name='MAN UNITED',club='manutd',crest=H+'/manunited.png',city=[-2.24,53.48],seasons=[S('2022/23',2,10),S('2023/24',1,3),S('2024/25',5,5)]),
+ dict(name='WOLFSBURG',club='wolfsburg',crest=H+'/wolfsburg.png',city=[10.79,52.42],seasons=[S('2025/26',3,9)])]
+assert sum(s['g'] for st in stops for s in st['seasons'])==121 and sum(s['a'] for st in stops for s in st['seasons'])==157
+D=dict(title='CHRISTIAN ERIKSEN',title2='GOALS + ASSISTS EVERY SEASON',geo=json.load(open(H+'/europe.json')),stops=stops,start=dict(city=[9.73,55.50],name='MIDDELFART'),
+ intro=2.2,travel=2.2,per=1.55,outro=5.0,zoomIn=48,bgImg=R+'/batch/ucl/bg.png',brand=R+'/batch/ucl/brand.png')
+json.dump(D,open(T+'/data_eriksen.json','w'))
+if len(sys.argv)>1:
+    subprocess.run(f'cd {T} && HTML=career.html STILLS={sys.argv[1]} node render2.mjs data_eriksen.json /tmp/x.mp4',shell=True);sys.exit()
+# ---- sound
+SR=44100;dur=D['intro']+len(stops)*D['travel']+sum(len(s['seasons']) for s in stops)*D['per']+D['outro'];N=int(dur*SR);y=np.zeros(N);rng=np.random.default_rng(7)
+def add(t0,x,v=1.):
+    i=int(t0*SR);j=min(N,i+len(x))
+    if 0<=i<N:y[i:j]+=v*x[:j-i]
+def tone(f,L,v=1,r=.15):
+    t=np.arange(int(L*SR))/SR;return (np.sin(2*np.pi*f*t)+.3*np.sin(4*np.pi*f*t))*np.minimum(t/.003,1)*np.exp(-t/r)*v
+def lp(x,k):return np.convolve(x,np.ones(k)/k,'same')
+def whoosh(L,v):
+    x=lp(rng.standard_normal(int(L*SR)),20)-lp(rng.standard_normal(int(L*SR)),4);t=np.linspace(0,1,len(x));return x*np.sin(np.pi*t)**1.5*v
+t=np.arange(N)/SR
+for f,v in((98,.05),(147,.035),(196,.03)):y+=v*np.sin(2*np.pi*f*t)*(0.7+0.3*np.sin(2*np.pi*t/3))
+for k in range(int(dur/.5)):add(k*.5,tone(49,.25,.09,.1))
+tt=D['intro']
+for st in stops:
+    add(tt,whoosh(D['travel'],.45));add(tt+D['travel']-.2,tone(660,.4,.2,.2));tt+=D['travel']
+    for se in st['seasons']:
+        add(tt,tone(330,.2,.2));n=se['g']+se['a']
+        for k in range(min(n,14)):add(tt+.08+k*(D['per']*.55/max(n,1)),tone(500+k*35,.07,.12,.03))
+        tt+=D['per']
+for f in(392,494,587,784):add(tt+.1,tone(f,3.5,.14,1.4))
+y=y/np.max(np.abs(y))*.8;w=wave.open('/tmp/er.wav','wb');w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((y*32767).astype('<i2').tobytes());w.close()
+out=R+'/../../docs/marketing/videos/b-eriksen.mp4'
+subprocess.run(f'cd {T} && HTML=career.html node render2.mjs data_eriksen.json /tmp/er_v.mp4 && ffmpeg -v error -y -i /tmp/er_v.mp4 -i /tmp/er.wav -c:v copy -c:a aac -b:a 160k -shortest {out}',shell=True,check=True);print(out)
