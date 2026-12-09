@@ -39,7 +39,7 @@ def five(secs=None):
         im={k:[ren.get(x,x) for x in F.ALL[k][i]] for k in NM if F.ALL[k][i]}
         cl={k:dict(logo=F.CLUBS[k][i],name='') for k in NM if F.CLUBS[k][i]}
         steps.append(dict(name=F.SEAS[i],img=next(iter(im.values()))[0] if im else 'cl',imgs=im,counts={k:len(v) for k,v in im.items()},club=cl))
-    D=dict(title='MOST TROPHIES',fx=True,noNames=True,trophyDir=f'{A}/trophies',logos=logos,clubs=clubs,steps=steps,step=2.5,intro=.15,outro=6,barMax=46,barW=340,barMin=170,tileW=260,tx=800,tw=250,tmax=120,retired={'INI':21},hold=.4,
+    D=dict(title='MOST TROPHIES',fx=True,noNames=True,trophyDir=f'{A}/trophies',logos=logos,clubs=clubs,steps=steps,step=2.5,intro=.15,outro=6,barMax=46,barW=230,barMin=170,tileW=260,tx=835,tw=235,tmax=115,retired={'INI':21},hold=.4,
       source='Senior team trophies won by season, 2003/04 to 2025/26 (Wikipedia honours lists; summer tournaments count in the season just ended). Iniesta retired in 2024.')
     run('five',D,secs)
 MI=[0,0,0,0,0,1,5,2,5,3,1,1,2,2,2,3,3,3,1,2,2,1,2]
