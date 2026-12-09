@@ -165,9 +165,9 @@ def trex(name, pos, face, S=1.0):
         box(f"{name}_brow{sy}", (0.95, sy, 0.52), (0.32, 0.12, 0.1), skin, parent=head)
     arms = {}
     for side, sy in (("L", 0.5), ("R", -0.5)):
-        a = empty(f"{name}_arm{side}", parent=body, loc=(1.05, sy, 2.75))
-        o = cyl(f"{name}_armm{side}", (0, 0, -0.2), 0.09, 0.4, skin, parent=a, verts=6); flat(o)
-        lowsph(f"{name}_hand{side}", (0, 0, -0.42), 0.1, skin, parent=a, seg=6, ring=5)
+        a = empty(f"{name}_arm{side}", parent=body, loc=(1.72, sy * 0.8, 2.95))
+        o = cyl(f"{name}_armm{side}", (0, 0, -0.25), 0.1, 0.5, skin, parent=a, verts=6); flat(o)
+        lowsph(f"{name}_hand{side}", (0, 0, -0.52), 0.12, belly, parent=a, seg=6, ring=5)
         arms[side] = a
     return dict(root=root, head=head, jaw=jaw, armL=arms["L"], armR=arms["R"], body=body, S=S)
 

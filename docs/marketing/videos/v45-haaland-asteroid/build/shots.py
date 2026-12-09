@@ -63,7 +63,7 @@ def ast_state(k, T):
     if T < a["T0"]: return None
     if T < a["T"]:
         u = clamp((T - a["T0"]) / (a["T"] - a["T0"]))
-        dist = a["D"] * (1 - u) ** (0.5 if k == "big" else 0.6)
+        dist = a["D"] * (1 - u) ** (0.5 if k == "big" else 1.0)
         r = r0 + dist * (0.25 if k == "big" else 0.035)
         return (C + a["d"] * (dist + 0.0), a["d"], r, True)
     s = T - a["T"]
@@ -72,7 +72,7 @@ def ast_state(k, T):
         if s > 2.4: return None
         return (C + a["out"] * L, -a["out"], r0 + L * 0.03, True)
     if s > 6.0: return None
-    L = 18 * s + 22 * s * s
+    L = 15 * s + 6 * s * s
     return (C + a["out"] * L, -a["out"], r0 + L * 0.04, True)
 
 def decor_state(k, T):
@@ -158,19 +158,19 @@ def S_hook(t, d, T):
 def S_astclose(t, d, T):
     P = Vector((150, -10, 95)) + Vector((-24, 4, -15)) * t
     cam = P + Vector((-9, -30, -5))
-    return dict(cam=(at(cam), at(P + Vector((-2, 0, -1.5))), 30), ast={"a0": (P, nv(0.75, -0.1, 0.62), 4.0)})
+    return dict(cam=(at(cam), at(P), 26), ast={"a0": (P, nv(0.75, -0.1, 0.62), 4.0)})
 
 def S_wide(t, d, T):
     return dict(cam=(V3((26, -26, 8.5), (22, -28, 8.0), ease(t / d)), V3((-40, 40, 10), (-46, 34, 10), ease(t / d)), 24))
 
 def S_graze(t, d, T):
-    return dict(cam=(V3((-4.6, 8.2, 2.1), (-4.9, 8.9, 2.0), ease(t / d)), (-10.5, 13.6, 1.6), 30))
+    return dict(cam=(V3((-4.0, 0.0, 2.8), (-4.4, 0.6, 2.8), ease(t / d)), (-11.0, 12.0, 2.0), 32))
 
 def S_lookup(t, d, T):
     p, _, _, _ = ast_state("a0", T)
     u = ease(t / d)
-    look = Vector(V3((14.5, 9.0, 3.6), tuple(p), u * 0.55))
-    return dict(cam=((9.6, 4.6, 0.45), at(look), 22), trail={"a0": nv(0.3, 0.8, 0.5)})
+    hd = Vector((8.6, 7.9, 7.5)); look = hd + (Vector(p) - hd).normalized() * lerp(6, 14, u)
+    return dict(cam=((-7.0, 14.0, 1.0), at(look), 22), trail={"a0": nv(0.3, 0.8, 0.5)})
 
 def S_back(t, d, T):
     f, r = F("a0"), R("a0")
@@ -184,20 +184,20 @@ def S_hero(t, d, T):
 
 def S_incoming(t, d, T):
     p, _, _, _ = ast_state("a0", T); f = AST["a0"]["d"]; side = right_of(hz(f))
-    cam = p - side * 22 + f * 10 + Vector((0, 0, -5))
-    return dict(cam=(at(cam), at(p - f * 12), 24))
+    cam = p - side * 20 - f * 3 + Vector((0, 0, -3))
+    return dict(cam=(at(cam), at(p - f * 5), 24))
 
 def S_volley(t, d, T):
     f, r = F("a0"), R("a0")
-    c = HP - r * 6.8 + f * 1.0
-    return dict(cam=(at(c, 1.4), at(HP + f * 1.4, 2.4), 24))
+    c = HP - r * 7.6 + f * 0.2
+    return dict(cam=(at(c, 1.4), at(HP + f * 1.0, 2.6), 20))
 
 def S_under(t, d, T):
     f, r = F("a0"), R("a0")
     p, _, _, _ = ast_state("a0", T)
-    c = HP + f * 1.7 + r * 1.3
-    lk = Vector(V3(tuple(HP + Vector((0, 0, 2.2))), tuple(p), 0.55))
-    return dict(cam=(at(c, 0.35), at(lk), 20))
+    c = HP - f * 2.4 + r * 1.4
+    lk = Vector(V3(tuple(HP + Vector((0, 0, 2.0))), tuple(p), 0.3 if (p - HP).length < 60 else 60 / (p - HP).length * 0.3))
+    return dict(cam=(at(c, 0.3), at(lk), 20))
 
 def S_space(t, d, T):
     f = F("a0"); p, _, _, _ = ast_state("a0", T)
@@ -214,8 +214,8 @@ def S_trex(t, d, T):
 
 def S_clap(t, d, T):
     fw = rex_fwd(); rt = right_of(fw)
-    c = rex_pos() + fw * 5.6 + rt * 1.8
-    return dict(cam=(at(c, 2.3), at(rex_pos() + fw * 1.1, 2.7), 32))
+    c = rex_pos() + fw * 6.2 + rt * 3.4
+    return dict(cam=(at(c, 3.0), at(rex_pos() + fw * 1.5, 3.0), 30))
 
 def S_second(t, d, T):
     p, _, _, _ = ast_state("a1", T)
@@ -240,8 +240,8 @@ def ln_head_world(k, T):
 def S_eat(t, d, T):
     h, fa = ln_head_world("ln4", T)
     fw = Vector((math.cos(fa), math.sin(fa), 0)); rt = right_of(fw)
-    c = h + rt * 3.0 + fw * 1.6
-    return dict(cam=(at(c, 1.6), at(h, 1.0), 34))
+    c = h - rt * 5.0 + fw * 3.0
+    return dict(cam=(at(c, 1.8), at(h, 1.2), 30))
 
 def S_shower(t, d, T):
     tr = {k: nv(0.15 + 0.1 * i, 0.85 - 0.25 * i, 0.55) for i, k in enumerate(["s0", "s1", "s2", "s3"])}
@@ -249,11 +249,11 @@ def S_shower(t, d, T):
 
 def S_left(t, d, T):
     f, r = F("s0"), R("s0")
-    return dict(cam=(at(HP + r * 4.8 + f * 2.3, 1.0), at(HP + f * 1.5, 2.0), 24))
+    return dict(cam=(at(HP + r * 5.6 + f * 2.3, 1.0), at(HP + f * 0.6, 1.9), 24))
 
 def S_right(t, d, T):
     f, r = F("s1"), R("s1")
-    return dict(cam=(at(HP - r * 4.4 - f * 2.4, 1.7), at(HP + f * 2.0, 2.2), 24))
+    return dict(cam=(at(HP - r * 5.0 - f * 2.8, 1.7), at(HP + f * 0.8, 2.1), 24))
 
 def S_head2(t, d, T):
     f, r = F("s2"), R("s2")
@@ -264,7 +264,7 @@ def S_sciss(t, d, T):
     return dict(cam=(at(HP - r * 7.0 + f * 0.8, 0.7), at(HP + f * 0.4, 2.0), 22))
 
 def S_none(t, d, T):
-    return dict(cam=(V3((19.0, -8.6, 0.35), (19.4, -8.9, 0.35), ease(t / d)), (34, -16, 9.5), 20))
+    return dict(cam=(V3((-6.0, -6.0, 0.5), (-5.6, -6.2, 0.5), ease(t / d)), (10, 8, 14), 20))
 
 def S_big(t, d, T):
     p, _, r, _ = ast_state("big", T)
@@ -292,7 +292,7 @@ def S_survive(t, d, T):
     return dict(cam=(V3((22, -24, 6.5), (18, -27, 6.5), ease(t / d)), V3((-14, 12, 3), (-18, 10, 3), ease(t / d)), 24))
 
 def S_empty(t, d, T):
-    return dict(cam=(V3((-34, -22, 1.4), (-33, -24, 1.4), ease(t / d)), (-70, 25, 6), 24))
+    return dict(cam=(V3((5, -20, 0.6), (4, -21, 0.6), ease(t / d)), (-20, -60, 4), 24))
 
 def S_sit(t, d, T):
     return dict(cam=(V3((-6.2, -7.4, 1.9), (-5.7, -6.9, 1.9), ease(t / d)), (4.0, 3.2, 3.0), 26))
