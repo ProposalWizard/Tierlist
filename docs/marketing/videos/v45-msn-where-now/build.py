@@ -26,8 +26,10 @@ players.json: a list in pan order (left to right), each
   {"name": "Messi", "badge": "badges/intermiami.png" or "retired",
    "chest": [x, y], "size": badge_width_px,
    "box": [x0, y0, x1, y1]}      # all in PHOTO pixels; box = whole body
-Optional top-level crop: write the file as {"crop": [y0, y1], "players": [...]}
-to choose which rows of the photo fill the 1920 px height.
+Optional top level: {"crop": [y0, y1], "travel_px": N, "sharpen": pct, "players": [...]}
+crop = which rows of the photo fill the 1920 px height; travel_px = pan length in
+output px when the team is wider than the reference's 1.32 screens; sharpen =
+unsharp-mask strength for small photos.
 Frames are streamed into ffmpeg (no frame dumps on disk).
 """
 import argparse, json, math, os, subprocess, sys, wave
@@ -214,9 +216,11 @@ def main():
     a = ap.parse_args()
 
     spec = json.load(open(a.players))
-    crop = None
+    crop, travel_px, sharpen = None, None, 0
     if isinstance(spec, dict):
-        crop, spec = spec.get("crop"), spec["players"]
+        crop, travel_px = spec.get("crop"), spec.get("travel_px")
+        sharpen = spec.get("sharpen", 0)
+        spec = spec["players"]
     assert len(spec) == len(SWAPS), f"need {len(SWAPS)} players, got {len(spec)}"
 
     photo = Image.open(a.photo).convert("RGB")
@@ -227,10 +231,12 @@ def main():
             p["box"] = [p["box"][0], p["box"][1] - crop[0], p["box"][2], p["box"][3] - crop[0]]
     k = H / photo.height                                  # photo px -> output px
     big = photo.resize((round(photo.width * k), H), Image.LANCZOS)
+    if sharpen:                       # a small photo blown up to 1920 tall goes soft
+        big = big.filter(ImageFilter.UnsharpMask(radius=2.5, percent=int(sharpen), threshold=2))
     BW = big.width
     # start with the first player about a fifth of the way in, as the reference
     x_start = min(max(0.0, spec[0]["chest"][0] * k - 0.22 * W), max(0.0, BW - W))
-    travel = min(PAN_TRAVEL * W, BW - W - x_start)
+    travel = min(travel_px or PAN_TRAVEL * W, BW - W - x_start)
     print(f"photo {photo.size} -> {BW}x{H}, pan {travel:.0f}px")
 
     base = np.asarray(big, np.float32)
