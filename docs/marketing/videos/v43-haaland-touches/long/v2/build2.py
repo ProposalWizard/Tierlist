@@ -1,0 +1,287 @@
+"""v43 LONG v2: "001 · The Haaland Paradox" from script v3 (YouTube, 16:9, 1920x1080, 30 fps). The picture.
+
+Every time comes from .recordings/v43/long/v2/timings.json (timings.py), so a new voice (Harry's take) re-times everything.
+  python3 build2.py --still 12.5 40          # full-size stills -> scratchpad/v43L2/still_*.jpg
+  python3 build2.py --sheet [6]              # contact sheet, a frame every 6 s -> .recordings/v43/long/<name> - contact.jpg
+  python3 build2.py --check [3]              # safe-zone + overlap check on every 3rd frame
+  python3 build2.py --picture [--procs 4]    # the silent picture -> .recordings/v43/long/v2/picture.mp4 (+ events.json for mix2.py)
+  python3 build2.py --picture --cam harry.mp4    # Harry's facecam in the CAM lines (split_take.py's lines_src.json)
+Frames never touch the disk: each worker pipes its frames straight into ffmpeg."""
+import json, math, os, re, subprocess, sys
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image, ImageDraw
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, ".."))
+import kit as K
+from kit import *                                                           # noqa
+import scenes2 as SC
+import scenes as SC1
+import lines as LN
+
+ARGS = sys.argv[1:]
+def arg(n, d=None): return ARGS[ARGS.index(n) + 1] if n in ARGS and ARGS.index(n) + 1 < len(ARGS) else d
+R2 = LN.REC; OUTDIR = "/home/user/Tierlist/.recordings/v43/long"; NAME = "001 - The Haaland Paradox - Long - v2 - 16x9"
+SCR = "/tmp/claude-0/-home-user/85a6ee5b-2dbc-5959-9ee1-2336d970dacf/scratchpad/v43L2"
+TJ = json.load(open(R2 + "/timings.json")); LINES = TJ["lines"]; LBY = {r["key"]: r for r in LINES}
+TOTAL = TJ["total"]; NF = int(round(TOTAL * FPS)); ENDS = TJ["end_screen"]
+BEAT = json.load(open(OUTDIR + "/beats.json")) if os.path.exists(OUTDIR + "/beats.json") else None
+
+def nw(x): return re.sub(r"[^a-z0-9]", "", x.lower())
+def word_at(key, word, nth=0):
+    ws = LBY[key]["words"]; k = nw(word); hits = [t for w, t, _ in ws if nw(w).startswith(k)]
+    if not hits: print(f"!! {key}: no word '{word}'", file=sys.stderr); return LBY[key]["start"] + 0.3
+    return hits[min(nth, len(hits) - 1)]
+
+# ------------------------------------------------------------------ the scene list
+def snap(t, lo, hi):
+    if not BEAT: return t
+    per = 60 / BEAT["bpm"]; n = round((t - BEAT["phase"]) / per); b = BEAT["phase"] + n * per
+    return b if lo <= b <= hi else t
+SCN = []
+for r in LINES + [dict(key="END", start=ENDS, end=TOTAL, words=[])]:
+    s = SC.SCENES[r["key"]]
+    if s == "same": continue
+    fn, flags = s; t0 = 0.0 if not SCN else snap(r["start"] - 0.12, r["start"] - 0.30, r["start"] + 0.02)
+    if r["key"] == "END": t0 = ENDS
+    SCN.append(dict(key=r["key"], fn=fn, flags=flags, t0=t0))
+for i, s in enumerate(SCN): s["t1"] = SCN[i + 1]["t0"] if i + 1 < len(SCN) else TOTAL
+def scene_at(T):
+    for i, s in enumerate(SCN):
+        if s["t0"] <= T < s["t1"]: return i
+    return len(SCN) - 1
+class Ctx:
+    def __init__(c, s, T):
+        c.s = s; c.key = s["key"]; c.T = T; c.u = T - s["t0"]; c.dur = s["t1"] - s["t0"]
+        r = LBY.get(c.key); c.line_end = (r["end"] - s["t0"]) if r else c.dur
+    def w(c, word, nth=0): return word_at(c.key, word, nth) - c.s["t0"]
+    def r(c, key, word, nth=0): return word_at(key, word, nth) - c.s["t0"]
+
+# ------------------------------------------------------------------ the progress bar (Harry: "an actual progress bar")
+CH_NAMES = ["MAGNET", "HIDE", "ONE TOUCH", "THE ANSWER"]; CH_KEYS = ["magnet", "hide", "time", "answer"]
+CH_T = [min(r["start"] for r in LINES if r["chapter"] == k) - 0.3 for k in CH_KEYS]
+BAR_IN = word_at("L08", "three") - 0.2                       # it slides in on "three things"
+BAR_T0 = CH_T[0]                                             # it starts filling with part one, full at the end screen
+X0, X1, BY, BH = 340, SAFE[2], 58, 26
+def bx(T): return X0 + (X1 - X0) * min(1, max(0, (T - BAR_T0) / (ENDS - BAR_T0)))
+_IC = {}
+def icon(n):
+    if n not in _IC:
+        L = Image.new("RGBA", (240, 240), (0, 0, 0, 0))
+        if n == 0:
+            d = ImageDraw.Draw(L); d.arc([40, 30, 200, 190], 180, 360, fill=RED, width=46); d.rectangle([40, 110, 86, 170], fill=RED); d.rectangle([154, 110, 200, 170], fill=RED)
+            d.rectangle([40, 150, 86, 196], fill=(235, 235, 240)); d.rectangle([154, 150, 200, 196], fill=(235, 235, 240))
+        elif n == 1:
+            d = ImageDraw.Draw(L); d.chord([10, 60, 230, 180], 0, 360, fill=WHITE, outline=INK, width=10); d.ellipse([84, 84, 156, 156], fill=INK); d.ellipse([100, 92, 120, 112], fill=WHITE)
+        elif n == 2: SC._boot_ball(L, 120, 120, 1.25)
+        elif n == 3: SC.key_icon(L, 120, 120, s=0.85, rot=30)
+        else:
+            d = ImageDraw.Draw(L); d.ellipse([30, 30, 210, 210], fill=(70, 74, 86), outline=INK, width=10); d.text((88, 34), "?", font=PX(130), fill=YEL)
+        bb = L.getbbox(); L = L.crop(bb); s = 54 / max(L.width, L.height); _IC[n] = L.resize((max(1, int(L.width * s)), max(1, int(L.height * s))), Image.LANCZOS)
+    return _IC[n]
+def top_bar(im, T):
+    if T >= ENDS: return
+    d = ImageDraw.Draw(im); f0 = PX(28)
+    d.rounded_rectangle([96, 46, 300, 96], radius=25, fill=INK); d.text((116, 52), "KNOWITBALL", font=f0, fill=WHITE); reg("bar:logo", (96, 46, 300, 96))
+    if T < BAR_IN: return
+    k = eout((T - BAR_IN) / 0.5); xe = X0 + (X1 - X0) * k
+    d.rounded_rectangle([X0 - 6, BY - 6, xe + 6, BY + BH + 6], radius=19, fill=INK); d.rounded_rectangle([X0, BY, xe, BY + BH], radius=13, fill=(54, 60, 72))
+    fx = bx(T)
+    if fx > X0 + 2 and k >= 1: d.rounded_rectangle([X0, BY, max(X0 + BH, fx), BY + BH], radius=13, fill=GREEN)
+    cur = max([i for i in range(4) if T >= CH_T[i]], default=-1)
+    for i in range(4):
+        cx = bx(CH_T[i]); nx = bx(CH_T[i + 1]) if i < 3 else X1
+        if cx > xe: break
+        if i:
+            pr = abs(math.sin(math.pi * (T - CH_T[i]) / 0.45)) if 0 <= T - CH_T[i] < 0.45 else 0.0
+            if pr > 0: rr = 12 + 12 * pr; d.ellipse([cx - rr - 5, BY + BH / 2 - rr - 5, cx + rr + 5, BY + BH / 2 + rr + 5], fill=GREEN)
+            r0 = 11 + 4 * pr; d.ellipse([cx - r0, BY + BH / 2 - r0, cx + r0, BY + BH / 2 + r0], fill=WHITE if T >= CH_T[i] else (120, 128, 142), outline=INK, width=4)
+        named = T >= CH_T[i]; lab = CH_NAMES[i] if named else "?"; on = i == cur
+        sz = (30 if on else 24) if named else 34; f = PX(sz)
+        while tw(lab, f) > (nx - cx) - 10 and sz > 16: sz -= 1; f = PX(sz)
+        sl = 1 - eout((T - CH_T[i]) / 0.3) if named and T - CH_T[i] < 0.3 else 0.0
+        w_ = tw(lab, f); tx = (cx + nx) / 2 - w_ / 2 + 40 * sl
+        col = YEL if not named else (GREEN if (on and sl > 0) else (WHITE if on else (170, 178, 190)))
+        d.text((tx, BY + BH + 10), lab, font=f, fill=col, stroke_width=4, stroke_fill=INK)
+    ic = icon(cur if cur >= 0 else 4); icx = min(max(fx, X0 + 30), X1 - 30)
+    if k >= 1: im.alpha_composite(ic, (int(icx - ic.width / 2), int(BY + BH / 2 - ic.height + 8)))
+    reg("bar", (X0 - 6, BY - 40, X1 + 6, BY + BH + 50))
+
+# ------------------------------------------------------------------ the lockbox in the corner (from L08 to L30)
+LOCK_ON = LBY["L08"]["end"] + 0.1 + 0.85; LOCK_OFF = None
+def corner_lock(im, T, key):
+    if key in ("L08", "L30") or T < LOCK_ON or T >= ENDS: return
+    if T >= LBY["L30"]["start"] - 0.2: return
+    cx, cy, s = SC.CORNER; wob = 3 * math.sin(T * 2.2)
+    b = SC.lockbox(im, cx, cy + wob * 0.3, s=s, lid=0.0); reg("tile:lockbox", (b[0], b[1], b[2], b[3]))
+
+# ------------------------------------------------------------------ captions (Tifo: white label boxes, the spoken word in green)
+CAP_SIZE, CAP_W, CAP_BOTTOM = 46, 1460, 1000
+_CB = {}
+def cap_blocks(key):
+    if key in _CB: return _CB[key]
+    f = PX(CAP_SIZE); ws = LBY[key]["words"]; lines, cur = [], []
+    for w, t, e in ws:
+        if cur and tw(" ".join(x[0] for x in cur + [(w, t, e)]), f) > CAP_W: lines.append(cur); cur = []
+        cur.append((w, t, e))
+        if w[-1] in ".?!" and len(cur) > 0: lines.append(cur); cur = []
+    if cur: lines.append(cur)
+    blocks, b = [], []
+    for ln in lines:
+        b.append(ln)
+        if len(b) == 2 or ln[-1][0][-1] in ".?!": blocks.append(b); b = []
+    if b: blocks.append(b)
+    merged = []
+    for bl in blocks:
+        if merged and len(merged[-1]) == 1 and len(bl) == 1 and tw(" ".join(x[0] for x in merged[-1][0] + bl[0]), f) <= CAP_W: merged[-1] = [merged[-1][0] + bl[0]]
+        else: merged.append(bl)
+    _CB[key] = merged; return merged
+def caption(im, T):
+    r = next((r for r in LINES if r["start"] - 0.05 <= T <= r["end"] + 0.35), None)
+    if r is None: return
+    blocks = cap_blocks(r["key"]); bl = None
+    for b in blocks:
+        if T >= b[0][0][1] - 0.05: bl = b
+    if bl is None: return
+    f = PX(CAP_SIZE); d = ImageDraw.Draw(im); lh = int(CAP_SIZE * 1.42); y = CAP_BOTTOM - len(bl) * lh
+    for ln in bl:
+        txt = " ".join(w for w, _, _ in ln); wd = tw(txt, f); x = (W - wd) / 2; pad = 18
+        d.rectangle([x - pad + 8, y + 8, x + wd + pad + 8, y + lh - 2], fill=(0, 0, 0, 255)); d.rectangle([x - pad, y, x + wd + pad, y + lh - 10], fill=WHITE)
+        cx = x
+        for w, t, e in ln:
+            col = (18, 150, 64) if t <= T < e + 0.12 else INK
+            d.text((cx, y + 2), w, font=f, fill=col); cx += tw(w + " ", f)
+        reg("cap%d" % y, (x - pad, y, x + wd + pad, y + lh - 10)); y += lh
+
+# ------------------------------------------------------------------ the facecam (a labelled placeholder until Harry's take exists)
+CAM = None
+if arg("--cam"):
+    import facecam_v43 as FC                                     # noqa (v1 module, read-only)
+    CAM = FC.Cam(arg("--cam"), R2 + "/take/lines_src.json")
+_WALL = None
+def wall():
+    global _WALL
+    if _WALL is None:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); v = 1 - 0.25 * (((xx - 960) / 1300) ** 2 + ((yy - 420) / 900) ** 2)
+        a = np.stack([np.full((H, W), c, np.float32) for c in (84, 88, 96)], 2) * v[..., None]
+        L = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA"); d = ImageDraw.Draw(L)
+        body, edge = (150, 156, 168), (70, 74, 84)
+        d.polygon([(690, 520), (1230, 520), (1300, 1090), (620, 1090)], fill=body, outline=edge)
+        d.rounded_rectangle([905, 440, 1015, 540], radius=30, fill=body)
+        for a_, e_, h_ in (((700, 560), (640, 800), (650, 1000)), ((1220, 560), (1280, 800), (1270, 1000))):
+            d.line([a_, e_, h_], fill=edge, width=96, joint="curve"); d.line([a_, e_, h_], fill=body, width=84, joint="curve")
+        d.ellipse([848, 231, 1072, 483], fill=body, outline=edge, width=6); _WALL = L
+    return _WALL.copy()
+def facecam(T, s, first):
+    r = LBY[s["key"]]; u = T - s["t0"]
+    if CAM is not None: im = CAM.frame(r["key"], T - r["start"])
+    else:
+        im = wall(); d = ImageDraw.Draw(im, "RGBA"); f2 = PB(30); lines_, cur = [], ""
+        for wd in ("HARRY ON CAMERA: \"" + r["text"] + "\"").split():
+            if tw((cur + " " + wd).strip(), f2) > 1200: lines_.append(cur); cur = wd
+            else: cur = (cur + " " + wd).strip()
+        lines_.append(cur); hgt = 30 + len(lines_) * 40
+        d.rounded_rectangle([360, 130, 1620, 130 + hgt], radius=14, fill=(0, 0, 0, 170))
+        for n, ln in enumerate(lines_): d.text((390, 144 + n * 40), ln, font=f2, fill=YEL if n == 0 else WHITE)
+        reg("label:camnote", (360, 130, 1620, 130 + hgt))
+    im = SC1.zoomed(im, 1.0 + 0.06 * sstep(0, s["t1"] - s["t0"], u), 960, 400)
+    if first:
+        k = eout((u - 0.3) / 0.35) if u > 0.3 else 0
+        if k > 0:
+            d = ImageDraw.Draw(im); x0 = 96 - (1 - k) * 700; y0 = 770
+            d.rectangle([x0, y0, x0 + 470, y0 + 76], fill=WHITE); d.rectangle([x0, y0, x0 + 16, y0 + 76], fill=GREEN)
+            d.text((x0 + 36, y0 + 8), "Harry · Knowitball", font=PX(42), fill=INK)
+            if k > 0.99: reg("label:lowerthird", (x0, y0, x0 + 470, y0 + 76))
+    if s["key"] == "L34":
+        tifo(im, "SUBSCRIBE", 1560, 560, size=46, bg=RED, fg=WHITE, k=pop(u - 0.4), name="subcard")
+        tifo(im, "Who next? Comments", 1560, 660, size=34, bg=WHITE, k=pop(u - 0.7), name="whonext")
+    return im
+FIRST_CAM = next(s["key"] for s in SCN if s["flags"] == "cam")
+
+# ------------------------------------------------------------------ one frame
+def base_frame(i, T):
+    s = SCN[i]
+    if s["flags"] == "cam": return facecam(T, s, s["key"] == FIRST_CAM)
+    return s["fn"](Ctx(s, T))
+def wipe(A_, B_, p):
+    if p >= 1: return B_
+    x = -300 + (W + 600) * eout(p); out = A_.copy(); m = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(m).polygon([(-400, 0), (x, 0), (x - 260, H), (-400, H)], fill=255); out.paste(B_, (0, 0), m)
+    ImageDraw.Draw(out).polygon([(x, 0), (x + 60, 0), (x - 200, H), (x - 260, H)], fill=WHITE); return out
+def frame(T):
+    BOX.clear(); i = scene_at(T); s = SCN[i]; im = base_frame(i, T); u = T - s["t0"]
+    if "wipe" in s["flags"] and u < 0.4 and i > 0:
+        keep = dict(BOX); A_ = base_frame(i - 1, T); BOX.clear(); BOX.update(keep); im = wipe(A_, im, u / 0.4)
+    if "punch" in s["flags"] and u < 0.3:
+        im = SC1.zoomed(im, 1.0 + 0.07 * (1 - eout(u / 0.3)))
+        if u < 0.1: im = Image.blend(im, Image.new("RGBA", (W, H), (255, 255, 255, 255)), 0.45 * (1 - u / 0.1))
+    corner_lock(im, T, s["key"])
+    top_bar(im, T)
+    if T < ENDS: caption(im, T)
+    return im
+
+# ------------------------------------------------------------------ outputs
+def render_chunk(a):
+    n0, n1, out = a
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", out], stdin=subprocess.PIPE)
+    for n in range(n0, n1): p.stdin.write(frame(n / FPS).convert("RGB").tobytes())
+    p.stdin.close(); p.wait(); return out
+def events():
+    """Every sound cue, from the same word times as the picture (mix2.py reads this)."""
+    ev = dict(total=TOTAL, transitions=[], hits=[])
+    for s in SCN[1:]:
+        kind = "wipe" if "wipe" in s["flags"] else "punch" if "punch" in s["flags"] else "cam" if s["flags"] == "cam" else "cut"
+        ev["transitions"].append(dict(t=round(s["t0"], 3), kind=kind, key=s["key"]))
+    H_ = ev["hits"]; add = lambda k, w, kind, off=0.0, nth=0: H_.append([word_at(k, w, nth) + off, kind])
+    for k, w in (("L01", "barely"), ("L01", "touches"), ("L01", "ball"), ("L04", "passenger"), ("L04", "missing"), ("L06", "scored"), ("L06", "two"),
+                 ("L08", "luck"), ("L08", "laziness"), ("L10", "Watch"), ("L13", "both"), ("L14", "excuse"), ("L15", "goals"), ("L16", "disappears"),
+                 ("L17", "eyes"), ("L19", "Pick"), ("L20", "Neither"), ("L21", "space"), ("L22", "stood"), ("L23", "gone"), ("L24", "third"),
+                 ("L25", "first"), ("L28", "outside"), ("L29", "missing"), ("L29", "treatment"), ("L31", "Raumdeuter"), ("L32", "fewer"), ("L33", "Twenty")):
+        add(k, w, "stamp")
+    for k, w in (("L01", "Haaland"), ("L15", "Karim"), ("L15", "Cristiano"), ("L23", "Messi"), ("L28", "Ruud"),
+                 ("L31", "Benzema"), ("L31", "Messi"), ("L31", "Van"), ("L31", "Thomas")): add(k, w, "reveal")
+    H_.append([LBY["L11"]["end"] + 0.05, "hum"]); H_.append([word_at("L11", "But") , "hum"])
+    for k, w in (("L08", "three"), ): add(k, w, "ding")
+    H_.append([LBY["L08"]["end"] + 0.1, "lock"]); H_.append([LBY["L08"]["end"] + 0.4, "whoosh"])
+    for i in range(4): H_.append([CH_T[i] + 0.02, "click"])
+    for k, w in (("L02", "this"), ("L05", "Bernab"), ("L13", "Doku"), ("L13", "Cherki"), ("L22", "derby"), ("L26", "goal"), ("L33", "Barcelona")): add(k, w, "camera")
+    T0, T1 = word_at("L02", "every"), word_at("L02", "Twenty") + 0.2
+    for i in range(1, 25): H_.append([T0 + (T1 - T0) * i / 24, "count"])
+    t19 = word_at("L19", "one", 0) + 0.35
+    for i in range(3): H_.append([t19 + i * 0.62, "countdown"])
+    add("L20", "stops", "slam"); add("L26", "header", "goal", 0.1); add("L23", "gone", "whoosh")
+    H_.append([word_at("L30", "box") - 1.4, "riser"]); H_.append([word_at("L30", "box") - 0.05, "unlock"]); add("L30", "box", "reveal", 0.45)
+    json.dump(ev, open(R2 + "/events.json", "w"), indent=0); return ev
+
+if __name__ == "__main__":
+    os.makedirs(SCR, exist_ok=True)
+    if "--still" in ARGS:
+        for t in [float(x) for x in ARGS[ARGS.index("--still") + 1:] if re.match(r"^[\d.]+$", x)]:
+            p = f"{SCR}/still_{t:06.2f}.jpg"; frame(t).convert("RGB").save(p, quality=90); print(p, SCN[scene_at(t)]["key"])
+    if "--sheet" in ARGS:
+        a_ = arg("--sheet", "6"); step = float(a_) if a_ and re.match(r"^[\d.]+$", a_) else 6.0
+        ts = [float(x) for x in np.arange(0.5, TOTAL, step)]; cols = 6; tw_, th_ = 384, 216; rows = math.ceil(len(ts) / cols)
+        with Pool(4) as pool: ims = pool.map(frame, ts)
+        S = Image.new("RGB", (cols * tw_, rows * (th_ + 26)), (20, 20, 24)); d = ImageDraw.Draw(S)
+        for n, (t, im) in enumerate(zip(ts, ims)):
+            x, y = (n % cols) * tw_, (n // cols) * (th_ + 26); S.paste(im.convert("RGB").resize((tw_, th_), Image.BILINEAR), (x, y + 26))
+            d.text((x + 6, y + 2), f"{int(t // 60)}:{t % 60:04.1f}  {SCN[scene_at(t)]['key']}", font=PB(18), fill=WHITE)
+        out = f"{OUTDIR}/{NAME} - contact.jpg"; S.save(out, quality=85); print(out, len(ts), "frames")
+    if "--check" in ARGS:
+        a_ = arg("--check", "3"); step = int(a_) if a_ and re.match(r"^\d+$", a_) else 3; bad = {}
+        def chk(n):
+            frame(n / FPS); return n, K.overlaps()
+        with Pool(4) as pool:
+            for n, o in pool.imap(chk, range(0, NF, step), chunksize=8):
+                for pr in o: bad.setdefault((SCN[scene_at(n / FPS)]["key"],) + pr, []).append(n / FPS)
+        for k, v in sorted(bad.items(), key=lambda kv: kv[1][0]): print(f"{k[0]} {k[1]} x {k[2]}: {len(v)} frames, {v[0]:.1f}-{v[-1]:.1f} s")
+        print(f"checked {len(range(0, NF, step))} frames; {len(bad)} problems")
+    if "--picture" in ARGS:
+        events(); procs = int(arg("--procs", "4"))
+        cuts = np.linspace(0, NF, procs * 3 + 1).astype(int)
+        parts = [(int(a), int(b), f"{R2}/part{k:02d}.mp4") for k, (a, b) in enumerate(zip(cuts, cuts[1:]))]
+        with Pool(procs) as pool: outs = pool.map(render_chunk, parts)
+        lst = R2 + "/parts.txt"; open(lst, "w").write("".join(f"file '{o}'\n" for o in outs))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", R2 + "/picture.mp4"], check=True)
+        for o in outs: os.remove(o)
+        os.remove(lst); print(R2 + "/picture.mp4", f"{NF} frames, {TOTAL:.1f} s")
