@@ -106,18 +106,40 @@ def with_shadow(badge):
 
 
 # ---------------------------------------------------------------- masks
-def body_mask(photo_np, box):
-    """Soft person mask inside box, by GrabCut (no download needed)."""
+def body_mask(photo_np, box, chest=None, size=None):
+    """Soft person mask inside box, by GrabCut (no download needed).
+    A strip down the middle of the player (head to thighs) is marked as
+    sure-player so GrabCut never drops the face or shirt; grass is never
+    greyed (the pitch stays green, as in the reference)."""
     import cv2
     x0, y0, x1, y1 = [int(v) for v in box]
     h, w = photo_np.shape[:2]
     x0, y0, x1, y1 = max(0, x0), max(0, y0), min(w, x1), min(h, y1)
-    m = np.zeros((h, w), np.uint8)
+    m = np.full((h, w), cv2.GC_BGD, np.uint8)
+    m[y0:y1, x0:x1] = cv2.GC_PR_BGD
+    if chest is not None and size:
+        cx, cy, s = int(chest[0]), int(chest[1]), int(size)
+        cv2.ellipse(m, (cx, (y0 + y1) // 2), (int((x1 - x0) * 0.42), int((y1 - y0) * 0.5)),
+                    0, 0, 360, cv2.GC_PR_FGD, -1)
+        m[:y0, :] = cv2.GC_BGD; m[y1:, :] = cv2.GC_BGD
+        m[:, :x0] = cv2.GC_BGD; m[:, x1:] = cv2.GC_BGD
+        m[y0 + int(0.04 * (y1 - y0)):min(y1, cy + int(0.9 * s)),
+          max(x0, cx - int(0.28 * s)):min(x1, cx + int(0.28 * s))] = cv2.GC_FGD
+        mode = cv2.GC_INIT_WITH_MASK
+    else:
+        mode = cv2.GC_INIT_WITH_RECT
     bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
     bgr = photo_np[:, :, ::-1].copy()
-    cv2.grabCut(bgr, m, (x0, y0, x1 - x0, y1 - y0), bgd, fgd, 4, cv2.GC_INIT_WITH_RECT)
+    cv2.grabCut(bgr, m, (x0, y0, x1 - x0, y1 - y0), bgd, fgd, 4, mode)
     fg = np.where((m == cv2.GC_FGD) | (m == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
-    fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    if chest is not None and size and y1 > cy + 1.6 * s:   # legs: whole box minus grass
+        pad = int((x1 - x0) * 0.08)
+        fg[cy + int(1.3 * s):y1, x0 + pad:x1 - pad] = 255
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    grass = (hsv[:, :, 0] > 30) & (hsv[:, :, 0] < 85) & (hsv[:, :, 1] > 60)
+    grass[: int(h * 0.55)] = False
+    fg[grass] = 0
+    fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     fg = cv2.GaussianBlur(fg, (0, 0), 2.0)
     return fg.astype(np.float32) / 255.0
 
@@ -254,7 +276,7 @@ def main():
     for i, p in enumerate(spec):
         box = [v * k for v in p["box"]]
         cx, cy = p["chest"][0] * k, p["chest"][1] * k
-        mask = body_mask(np.asarray(big), box)
+        mask = body_mask(np.asarray(big), box, (cx, cy), p["size"] * k)
         src = shield if p["badge"] == "retired" else Image.open(p["badge"]).convert("RGBA")
         bw = int(p["size"] * k)
         bh = int(bw * src.height / src.width)
