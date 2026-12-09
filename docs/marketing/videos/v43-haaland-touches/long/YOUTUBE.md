@@ -12,10 +12,10 @@ He isn't the first striker to play like this. Karim Benzema, Lionel Messi, Ruud 
 
 Chapters
 0:00 The Haaland paradox: 24 touches, 1 goal
-0:47 1. The Magnet: pulling defenders away
-1:20 2. Hide: going missing on purpose
-2:05 3. One touch: why he needs so few
-2:54 The answer: why it doesn't matter
+0:12 1. The Magnet: pulling defenders away
+0:44 2. Hide: going missing on purpose
+1:29 3. One touch: why he needs so few
+2:18 The answer: why it doesn't matter
 
 Who should we break down next? Tell us in the comments, and subscribe for more football explained.
 
