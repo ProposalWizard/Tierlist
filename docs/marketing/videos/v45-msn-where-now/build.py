@@ -160,6 +160,63 @@ def body_mask(photo_np, box, chest=None, size=None, legs=True):
 
 
 # ---------------------------------------------------------------- music
+def poly_masks(spec, size, k, front_order, cache_dir=None, check_path=None, photo=None):
+    """v4: one hand-drawn polygon per player (photo px). Overlaps go to the
+    front row (later in front_order wins among the front row), then every mask
+    is shrunk 2 photo px and feathered (~5 photo px), so grey never crosses
+    onto a neighbour. Returns {name: float mask at output size}."""
+    import cv2
+    w, h = size                                           # output (big) size
+    hard = {}
+    for p in spec:
+        m = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(m, [np.round(np.array(p["poly"], np.float32) * k).astype(np.int32)], 1, cv2.LINE_AA)
+        for c in p.get("cut", []):                        # e.g. the pennant
+            cv2.fillPoly(m, [np.round(np.array(c, np.float32) * k).astype(np.int32)], 0)
+        hard[p["name"]] = m
+    names = [p["name"] for p in spec]
+    front = [n for n in front_order if n in hard]
+    back = [n for n in names if n not in front]
+    taken = np.zeros((h, w), np.uint8)
+    for i, n in enumerate(front):                         # later in the list stands in front
+        for later in front[i + 1:]:
+            hard[n] = hard[n] & (1 - hard[later])
+    for n in front:
+        taken |= hard[n]
+    for n in back:
+        hard[n] = hard[n] & (1 - taken)
+    if photo is not None:                                 # the polygons are hand-drawn: trim the
+        hsv = cv2.cvtColor(np.asarray(photo.resize((w, h), Image.BILINEAR))[:, :, ::-1].copy(),
+                           cv2.COLOR_BGR2HSV)             # grass that shows between legs
+        grass = ((hsv[:, :, 0] >= 33) & (hsv[:, :, 0] <= 85) & (hsv[:, :, 1] >= 60) & (hsv[:, :, 2] >= 70)).astype(np.uint8)
+        grass[: int(0.6 * h)] = 0                         # pitch only (below the advertising boards)
+        grass = cv2.morphologyEx(grass, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        for n in names:
+            hard[n] = hard[n] & (1 - grass)
+    er = max(1, int(round(2 * k)))
+    kern = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * er + 1, 2 * er + 1))
+    out = {}
+    for n in names:
+        m = cv2.erode(hard[n], kern).astype(np.float32)
+        out[n] = cv2.GaussianBlur(m, (0, 0), 2.0 * k)    # soft edge, about 5 photo px wide
+        if cache_dir:
+            os.makedirs(cache_dir, exist_ok=True)
+            Image.fromarray((out[n] * 255).astype(np.uint8)).resize(
+                (int(round(w / k)), int(round(h / k))), Image.LANCZOS).save(
+                os.path.join(cache_dir, n.replace(" ", "_") + ".png"))
+    if check_path is not None and photo is not None:  # each mask tinted a different colour
+        cols = [(255, 60, 60), (60, 255, 60), (60, 120, 255), (255, 255, 60), (255, 60, 255), (60, 255, 255),
+                (255, 150, 40), (150, 80, 255), (40, 255, 150), (255, 255, 255), (255, 120, 180)]
+        o = np.asarray(photo, np.float32).copy()
+        small = (photo.width, photo.height)
+        for i, n in enumerate(names):
+            m = np.asarray(Image.fromarray((out[n] * 255).astype(np.uint8)).resize(small, Image.LANCZOS),
+                           np.float32)[..., None] / 255 * 0.55
+            o = o * (1 - m) + np.array(cols[i % len(cols)], np.float32) * m
+        Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(check_path, quality=95)
+    return out
+
+
 def make_music(path, accents=(), bpm=BPM, dur=DUR, sr=44100, start=BEAT0):
     """Original calm melodic bed in the reference's tone: 120 BPM, no drums,
     no bass, a soft mid-range keys melody moving in eighth notes over gentle
@@ -244,14 +301,18 @@ def main():
     ap.add_argument("--sheet", default=None, help="contact sheet path (frames every 1 s)")
     ap.add_argument("--retired-badge", default=None, help="save the drawn retired shield here")
     ap.add_argument("--sheet-fps", type=float, default=1.0)
+    ap.add_argument("--mask-check", default=None, help="save the tinted mask check image here")
+    ap.add_argument("--mask-only", action="store_true", help="stop after the masks")
     ap.add_argument("--sheet-end", type=float, default=None, help="only this many seconds in the sheet")
     a = ap.parse_args()
 
     spec = json.load(open(a.players))
     crop, travel_px, sharpen = None, None, 0
+    spec_front = []
     if isinstance(spec, dict):
         crop, travel_px = spec.get("crop"), spec.get("travel_px")
         sharpen = spec.get("sharpen", 0)
+        spec_front = spec.get("front_order", [])
         spec = spec["players"]
     assert len(spec) == len(SWAPS), f"need {len(SWAPS)} players, got {len(spec)}"
 
@@ -261,6 +322,10 @@ def main():
         for p in spec:
             p["chest"] = [p["chest"][0], p["chest"][1] - crop[0]]
             p["box"] = [p["box"][0], p["box"][1] - crop[0], p["box"][2], p["box"][3] - crop[0]]
+            for key in ("poly",):
+                if key in p:
+                    p[key] = [[x, y - crop[0]] for x, y in p[key]]
+            p["cut"] = [[[x, y - crop[0]] for x, y in c] for c in p.get("cut", [])]
     k = H / photo.height                                  # photo px -> output px
     big = photo.resize((round(photo.width * k), H), Image.LANCZOS)
     if sharpen:                       # a small photo blown up to 1920 tall goes soft
@@ -282,13 +347,23 @@ def main():
     def pan_x(t):
         return x_start + travel * min(t, PAN_END) / PAN_END
 
+    pm = None
+    if all("poly" in p for p in spec):
+        pm = poly_masks(spec, (BW, H), k, spec_front,
+                        cache_dir=os.path.join(os.path.dirname(os.path.abspath(a.players)), "masks"),
+                        check_path=a.mask_check, photo=photo)
+        if a.mask_only:
+            return
     players = []
     for i, p in enumerate(spec):
         box = [v * k for v in p["box"]]
         cx, cy = p["chest"][0] * k, p["chest"][1] * k
-        mask = body_mask(np.asarray(big), box, (cx, cy), p["size"] * k,
-                         legs=p.get("row", "front") == "front")
-        if p.get("exclude") or p.get("not_hue"):
+        if pm is not None:
+            mask = pm[p["name"]]
+        else:
+            mask = body_mask(np.asarray(big), box, (cx, cy), p["size"] * k,
+                             legs=p.get("row", "front") == "front")
+        if pm is None and p.get("exclude") or p.get("not_hue"):
             import cv2
             keep = np.ones_like(mask)
             for ex in p.get("exclude", []):               # e.g. the pennant
@@ -332,7 +407,7 @@ def main():
         if pl["row"] == "front":
             front = np.maximum(front, pl["mask"])
     for pl in players:
-        if pl["row"] == "back":
+        if pl["row"] == "back" and pm is None:          # polygon masks are already resolved
             pl["mask"] = pl["mask"] * (1 - front)
 
     def ease(u):
@@ -419,7 +494,7 @@ def main():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.out, "-vf",
                         (f"trim=end={a.sheet_end}," if a.sheet_end else "") +
                         f"fps={a.sheet_fps},scale=270:480,drawtext=text='%{{pts\\:hms}}':fontcolor=yellow:fontsize=18:x=6:y=6:box=1:boxcolor=black@0.6,"
-                        + ("tile=6x3" if a.sheet_end else "tile=9x2"),
+                        + (f"tile=6x{math.ceil(a.sheet_end * a.sheet_fps / 6)}" if a.sheet_end else "tile=9x2"),
                         "-frames:v", "1", a.sheet], check=True)
     print("wrote", a.out)
 
