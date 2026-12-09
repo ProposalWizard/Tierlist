@@ -4,6 +4,7 @@ import math
 from PIL import ImageDraw
 from scenes2 import *                                                    # noqa: F401,F403
 import scenes2 as S2
+globals().update({k: v for k, v in vars(S2).items() if k.startswith('_') and not k.startswith('__')})   # its helpers too
 
 class _Shift:
     """Replays a v2 scene on a new line: the listed words get fixed scene times, every other word reads the real one."""

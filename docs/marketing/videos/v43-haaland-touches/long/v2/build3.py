@@ -189,6 +189,7 @@ class CamReader:
             s.p = None; return s.last if hasattr(s, "last") else Image.new("RGBA", (W, H), (30, 32, 38, 255))
         s.n = n; s.last = Image.frombuffer("RGB", (W, H), b).convert("RGBA"); return s.last.copy()
 CAM = CamReader() if os.path.isdir(CAMDIR) else None
+HEADS = json.load(open(CAMDIR + "/heads.json")) if os.path.exists(CAMDIR + "/heads.json") else {}
 _WALL = None
 def wall():
     global _WALL
@@ -216,7 +217,8 @@ def facecam(T, s, first):
         for n, ln in enumerate(lines_): d.text((390, 144 + n * 40), ln, font=f2, fill=YEL if n == 0 else WHITE)
         reg("label:camnote", (360, 130, 1620, 130 + hgt))
     im = SC1.zoomed(im, 1.0 + 0.04 * sstep(0, s["t1"] - s["t0"], u), 960, 400)
-    if LBY[s["key"]].get("fx") == "head_stack": reg("body:stack", (0, 380, 940, 1080))     # the name pile is on the left: captions go right
+    if LBY[s["key"]].get("fx") == "head_stack":                   # the name pile sits on the emptier side of his head: captions go the other way
+        hx = HEADS.get(s["key"], 0.5); reg("body:stack", (980, 380, 1920, 1080) if hx < 0.5 else (0, 380, 940, 1080))
     if first:
         k = eout((u - 0.3) / 0.35) if u > 0.3 else 0
         if k > 0:
@@ -260,18 +262,24 @@ def make_cams():
     os.makedirs(CAMDIR, exist_ok=True)
     for i, s in enumerate(SCN):
         if s["flags"] != "cam": continue
+        only = [x for x in ARGS[ARGS.index("--cams") + 1:] if x.startswith("L")]
+        if only and s["key"] not in only: continue
         r = LBY[s["key"]]; c0 = r["clips"][0]; a = c0["src_in"] + (s["t0"] - c0["at"]); dur = s["t1"] - s["t0"] + 0.5
         base = f"{CAMDIR}/{s['key']}_base.mp4"; out = f"{CAMDIR}/{s['key']}.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-t", f"{dur:.3f}", "-i", SRC, "-vf", GRADE, "-r", str(FPS),
                         "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p", "-c:a", "aac", base], check=True)
+        hx = float(np.median([t[0] for t in fx.head_track(base)])) / W           # where his head sits (0..1)
+        side = json.load(open(CAMDIR + "/heads.json")) if os.path.exists(CAMDIR + "/heads.json") else {}
+        side[s["key"]] = round(hx, 3); json.dump(side, open(CAMDIR + "/heads.json", "w"))
+        gcx = 0.25 if hx > 0.5 else 0.75                                             # the card goes on the empty side
         lt = lambda w, nth=0: max(0.05, word_at(s["key"], w, nth) - s["t0"])
         fxn = r.get("fx")
         if fxn == "clone_row": fx.clone_row(base, out, start=lt("which") - 0.15, end=dur - 0.6, n=4)
         elif fxn == "impact_frame": fx.impact_frame(base, out, at=lt("laziness") + 0.15, word="NOT LAZY")
         elif fxn == "graphic_behind" and s["key"] == "L09":
-            fx.graphic_behind(base, out, fx.stat_card("24", "TOUCHES", "IS MORE THAN ENOUGH"), cx=0.25, start=lt("twenty") - 0.2, end=dur - 0.7)
+            fx.graphic_behind(base, out, fx.stat_card("24", "TOUCHES", "IS MORE THAN ENOUGH"), cx=gcx, start=lt("twenty") - 0.2, end=dur - 0.7)
         elif fxn == "graphic_behind":
-            fx.graphic_behind(base, out, fx.stat_card("3", "GOLDEN BOOTS", "IN 4 SEASONS"), cx=0.25, start=lt("three") - 0.2, end=dur - 0.7)
+            fx.graphic_behind(base, out, fx.stat_card("3", "GOLDEN BOOTS", "IN 4 SEASONS"), cx=gcx, start=lt("three") - 0.2, end=dur - 0.7)
         elif fxn == "head_stack":
             fx.head_stack(base, out, ["BENZEMA", "MESSI", "VAN NISTELROOY", "MÜLLER"],
                           times=[lt("Benzema"), lt("Messi"), lt("van"), lt("Müller")], end=dur)
