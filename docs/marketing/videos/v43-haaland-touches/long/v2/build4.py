@@ -13,10 +13,10 @@ edl_v3.json = his best takes). Facecam lines play his real camera, cut to the se
   python3 build2.py --patch L02 L33          # re-make ONLY those scenes inside picture.mp4 (e.g. after stills/heatmap.jpg lands), then re-mux the mp4
   python3 build2.py --picture --cam harry.mp4    # Harry's facecam in the CAM lines (split_take.py's lines_src.json)
 Frames never touch the disk: each worker pipes its frames straight into ffmpeg."""
-import json, math, os, re, subprocess, sys
+import json, math, os, re, shutil, subprocess, sys
 from multiprocessing import Pool
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.append(os.path.join(HERE, ".."))
 import kit as K
 from kit import *                                                           # noqa
@@ -183,13 +183,40 @@ def cam_caption(im, T, s, r):
     for c_ in chunks:
         if T >= c_[0][1] - 0.05: ch = c_
     if ch is None: return
-    d = ImageDraw.Draw(im); lh = int(size * 1.42); txt = " ".join(w for w, _, _ in ch); wd = tw(txt, f); x = (a0 + a1 - wd) / 2; pad = 16
-    d.rectangle([x - pad + 7, y + 7, x + wd + pad + 7, y + lh - 3], fill=(0, 0, 0, 255)); d.rectangle([x - pad, y, x + wd + pad, y + lh - 10], fill=WHITE)
-    cx = x
+    wd = tw(" ".join(w for w, _, _ in ch), f); pill_line(im, ch, T, (a0 + a1 - wd) / 2, y, size=size, name="capcam")
+CAP2 = 40; CAP2_W = 980; CAP_Y = {"b": 990, "t": 136}
+_C2 = {}
+def cap_chunks(key):
+    if key in _C2: return _C2[key]
+    f = PX(CAP2); out, cur = [], []
+    for w_ in LBY[key]["words"]:
+        if cur and tw(" ".join(x[0] for x in cur + [w_]), f) > CAP2_W: out.append(cur); cur = []
+        cur.append(w_)
+        if w_[0][-1] in ".?!" and len(cur) >= 3: out.append(cur); cur = []
+    if cur: out.append(cur)
+    _C2[key] = out; return out
+def cap_rect(key, mode, wd):
+    y = CAP_Y["t" if mode == "tc" else "b"]; x = {"bc": (W - wd) / 2, "tc": (W - wd) / 2, "bl": 90, "br": W - 90 - wd}[mode]
+    return (x - 16, y, x + wd + 16, y + 56)
+def pill_line(im, ch, T, x, y, size=CAP2, name="cap"):
+    f = PX(size); txt = " ".join(w for w, _, _ in ch); wd = tw(txt, f); lh = int(size * 1.4)
+    L = Image.new("RGBA", (int(wd) + 40, lh + 4), (0, 0, 0, 0)); ImageDraw.Draw(L).rounded_rectangle([0, 0, wd + 32, lh], radius=14, fill=(10, 12, 18, 178))
+    im.alpha_composite(L, (int(x - 16), int(y))); d = ImageDraw.Draw(im); cx = x
     for w, t, e in ch:
-        d.text((cx, y + 2), w, font=f, fill=(18, 150, 64) if t <= T < e + 0.12 else INK); cx += tw(w + " ", f)
-    reg("capcam", (x - pad, y, x + wd + pad, y + lh - 10))
+        d.text((cx, y + (lh - size * 1.18) / 2), w, font=f, fill=(150, 236, 120) if t <= T < e + 0.12 else (246, 247, 250)); cx += tw(w + " ", f)
+    reg(name, (x - 16, y, x + wd + 16, y + lh))
 def caption(im, T):
+    r = next((r for r in LINES if r["start"] - 0.05 <= T <= r["end"] + 0.35), None)
+    if r is None: return
+    s = SCN[scene_at(T)]
+    if s["flags"] == "cam" and T < CAM_END.get(s["key"], 1e9): return cam_caption(im, T, s, r)
+    ch = None
+    for c_ in cap_chunks(r["key"]):
+        if T >= c_[0][1] - 0.05: ch = c_
+    if ch is None: return
+    mode = "tc" if r["key"] == "L34" else LAYOUT["cap"].get(r["key"], "bc"); f = PX(CAP2)
+    wd = tw(" ".join(w for w, _, _ in ch), f); x0, y0, _, _ = cap_rect(r["key"], mode, wd); pill_line(im, ch, T, x0 + 16, y0)
+def caption_v3(im, T):
     r = next((r for r in LINES if r["start"] - 0.05 <= T <= r["end"] + 0.35), None)
     if r is None: return
     s = SCN[scene_at(T)]
@@ -246,6 +273,62 @@ class CamReader:
 CAM = CamReader() if os.path.isdir(CAMDIR) else None
 HEADS = json.load(open(CAMDIR + "/heads.json")) if os.path.exists(CAMDIR + "/heads.json") else {}
 FACES = json.load(open(CAMDIR + "/faces.json")) if os.path.exists(CAMDIR + "/faces.json") else {}
+# ------------------------------------------------------------------ v4: Harry as a circle bubble over full-screen visuals
+# (Harry: "feel free to splitscreen/ or hover me in a circle - I don't always have to be full screen")
+LAYOUT_MODE = "--layout" in ARGS
+TRACK = R2 + "/camtrack.mp4"; BD = 330; TRACK_CROP = (365, 160, 560)      # x, y, side of the square in rec.mp4 (his head + shoulders)
+CAM_END = {"L01": LBY["L01"]["clips"][1]["at"] - 0.06} if len(LBY["L01"]["clips"]) > 1 else {}   # full screen only up to the take join
+class TrackReader:
+    def __init__(s): s.p = None; s.n = -10
+    def frame(s, n):
+        if s.p is None or n != s.n + 1:
+            if s.p: s.p.kill()
+            s.p = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{n / FPS:.4f}", "-i", TRACK, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE); s.n = n - 1
+        b = s.p.stdout.read(BD * BD * 3)
+        if len(b) < BD * BD * 3: s.p = None; return getattr(s, "last", Image.new("RGB", (BD, BD), (40, 44, 52)))
+        s.n = n; s.last = Image.frombuffer("RGB", (BD, BD), b); return s.last
+TRK = TrackReader()
+LAYOUT = json.load(open(R2 + "/layout.json")) if os.path.exists(R2 + "/layout.json") else {"bubble": {}, "cap": {}}
+BUB_SPOTS = [(1735, 870), (185, 870), (1735, 335), (185, 335)]
+def bubble_xy(i):
+    s = SCN[i]
+    if s["key"] == "L34": return SC.ES_BUBBLE[:2]
+    return tuple(LAYOUT["bubble"].get(str(i), BUB_SPOTS[0]))
+_BM = {}
+def bubble_mask(d):
+    if d not in _BM:
+        m = Image.new("L", (d * 4, d * 4), 0); ImageDraw.Draw(m).ellipse([0, 0, d * 4 - 1, d * 4 - 1], fill=255); m = m.resize((d, d), Image.LANCZOS)
+        sh = Image.new("RGBA", (d + 80, d + 80), (0, 0, 0, 0)); ImageDraw.Draw(sh).ellipse([40, 46, 40 + d, 46 + d], fill=(0, 0, 0, 120))
+        _BM[d] = (m, sh.filter(ImageFilter.GaussianBlur(14)))
+    return _BM[d]
+def draw_bubble(im, T, i):
+    s = SCN[i]; cx, cy = bubble_xy(i); d = 300 if s["key"] == "L34" else BD; u = T - s["t0"]
+    if s["key"] in CAM_END: u = T - CAM_END[s["key"]]
+    prev = bubble_xy(i - 1) if i > 0 and SCN[i - 1]["key"] not in CAM_END else None
+    k = 1.0 if (prev == (cx, cy) and s["key"] not in CAM_END) else eout(min(1, max(0, u) / 0.28))
+    if k <= 0.02: return
+    dd = max(8, int(d * k)); F = TRK.frame(int(round(T * FPS)))
+    if dd != BD: F = F.resize((dd, dd), Image.BILINEAR)
+    m, sh = bubble_mask(dd); 
+    if dd == d: im.alpha_composite(sh, (int(cx - d / 2 - 40), int(cy - d / 2 - 40)))
+    im.paste(F.convert("RGBA"), (int(cx - dd / 2), int(cy - dd / 2)), m)
+    ImageDraw.Draw(im).ellipse([cx - dd / 2, cy - dd / 2, cx + dd / 2, cy + dd / 2], outline=(255, 255, 255, 90), width=2)
+    reg("bubble", (cx - dd / 2, cy - dd / 2, cx + dd / 2, cy + dd / 2))
+def make_camtrack():
+    """One square facecam track for the whole timeline: each take plays where its words are; between takes the
+    source simply runs on (no freeze). Read by draw_bubble."""
+    cl = sorted([c for r in LINES for c in r["clips"]], key=lambda c: c["at"]); x, y, sd = TRACK_CROP
+    tmp = SCR + "/trk"; os.makedirs(tmp, exist_ok=True); parts = []; done = 0
+    for j, c in enumerate(cl):
+        t0 = 0.0 if j == 0 else c["at"]; t1 = cl[j + 1]["at"] if j + 1 < len(cl) else TOTAL + 0.2
+        n = int(round(t1 * FPS)) - done; done += n; a = c["src_in"] - (c["at"] - t0)
+        out = f"{tmp}/{j:03d}.mp4"; parts.append(out)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", SRC, "-frames:v", str(n), "-an",
+                        "-vf", f"fps={FPS},crop={sd}:{sd}:{x}:{y},scale={BD}:{BD}:flags=lanczos,eq=brightness=0.04:contrast=1.08:saturation=1.08:gamma=1.12",
+                        "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p", out], check=True)
+    open(tmp + "/list.txt", "w").write("".join(f"file '{q}'\n" for q in parts))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", tmp + "/list.txt", "-c", "copy", TRACK], check=True)
+    shutil.rmtree(tmp); print("->", TRACK, len(parts), "takes")
 _WALL = None
 def wall():
     global _WALL
@@ -278,10 +361,12 @@ def facecam(T, s, first):
     if first:
         k = eout((u - 0.3) / 0.35) if u > 0.3 else 0
         if k > 0:
-            d = ImageDraw.Draw(im); x0 = 96 - (1 - k) * 700; y0 = 770
-            d.rectangle([x0, y0, x0 + 470, y0 + 76], fill=WHITE); d.rectangle([x0, y0, x0 + 16, y0 + 76], fill=GREEN)
-            d.text((x0 + 36, y0 + 8), "Harry · Knowitball", font=PX(42), fill=INK)
-            if k > 0.99: reg("label:lowerthird", (x0, y0, x0 + 470, y0 + 76))
+            fb = face_at(s["key"], u) or (700, 200, 1220, 900); f_ = PX(34); t_ = "Harry · Knowitball"; wd = tw(t_, f_) + 40
+            x0 = (fb[0] + fb[2]) / 2 - wd / 2; y0 = max(118, fb[1] - 66) - (1 - k) * 30
+            L_ = Image.new("RGBA", (int(wd) + 4, 56), (0, 0, 0, 0)); ImageDraw.Draw(L_).rounded_rectangle([0, 0, wd, 52], radius=26, fill=(250, 250, 246, int(235 * k)))
+            ImageDraw.Draw(L_).ellipse([16, 20, 28, 32], fill=GREEN + (int(255 * k),)); ImageDraw.Draw(L_).text((36, 8), t_, font=f_, fill=INK + (int(255 * k),))
+            im.alpha_composite(L_, (int(x0), int(y0)))
+            if k > 0.99: reg("label:nametag", (x0, y0, x0 + wd, y0 + 52))
     if s["key"] == "L34":
         tifo(im, "SUBSCRIBE", 1560, 560, size=46, bg=RED, fg=WHITE, k=pop(u - 0.4), name="subcard")
         tifo(im, "Who next? Comments", 1560, 660, size=34, bg=WHITE, k=pop(u - 0.7), name="whonext")
@@ -292,7 +377,7 @@ FIRST_CAM = next(s["key"] for s in SCN if s["flags"] == "cam")
 # ------------------------------------------------------------------ one frame
 def base_frame(i, T):
     s = SCN[i]
-    if s["flags"] == "cam": return facecam(T, s, s["key"] == FIRST_CAM)
+    if s["flags"] == "cam" and T < CAM_END.get(s["key"], 1e9): return facecam(T, s, s["key"] == FIRST_CAM)
     return s["fn"](Ctx(s, T))
 def wipe(A_, B_, p):
     if p >= 1: return B_
@@ -306,9 +391,14 @@ def frame(T):
     if "punch" in s["flags"] and u < 0.3:
         im = SC1.zoomed(im, 1.0 + 0.07 * (1 - eout(u / 0.3)))
         if u < 0.1: im = Image.blend(im, Image.new("RGBA", (W, H), (255, 255, 255, 255)), 0.45 * (1 - u / 0.1))
+    ce = CAM_END.get(s["key"])
+    if ce is not None and 0 <= T - ce < 0.35:                      # the take join: wipe off his face to the picture, never a jump cut
+        keep = dict(BOX); A_ = facecam(ce - 0.01, s, False); BOX.clear(); BOX.update(keep); im = wipe(A_, im, (T - ce) / 0.35)
     corner_lock(im, T, s["key"])
     top_bar(im, T)
-    if T < ENDS and not (LBY.get(s["key"], {}).get("fx") == "impact_frame" and abs(T - IMPACT_T) < 0.2): caption(im, T)
+    if LAYOUT_MODE: return im
+    if not (ce is not None and T < ce): draw_bubble(im, T, i)
+    if T < ENDS: caption(im, T)
     return im
 
 # ------------------------------------------------------------------ the facecam sections (cut first, then the effect)
@@ -400,6 +490,8 @@ def events():
     for i in range(3): H_.append([t19 + i * 0.62, "countdown"])
     add("L20", "stops", "slam"); H_.append([IMPACT_T - 0.06, "slam"]); add("L26", "header", "goal", 0.1); add("L23", "gone", "whoosh")
     H_.append([word_at("L30", "box") - 1.4, "riser"]); H_.append([word_at("L30", "box") - 0.05, "unlock"]); add("L30", "box", "reveal", 0.45)
+    ev["hits"] = [h for h in ev["hits"] if 0 <= h[0] < TOTAL]          # v4: lines that were cut leave no stray sounds
+    for k_, ce in CAM_END.items(): ev["transitions"].append(dict(t=round(ce, 3), kind="wipe", key=k_ + "-join"))
     json.dump(ev, open(R2 + "/events.json", "w"), indent=0); return ev
 
 if __name__ == "__main__":
@@ -426,6 +518,58 @@ if __name__ == "__main__":
         for k, v in sorted(bad.items(), key=lambda kv: kv[1][0]): print(f"{k[0]} {k[1]} x {k[2]}: {len(v)} frames, {v[0]:.1f}-{v[-1]:.1f} s")
         print(f"checked {len(range(0, NF, step))} frames; {len(bad)} problems")
     if "--cams" in ARGS: make_cams()
+    if "--camtrack" in ARGS: make_camtrack()
+    if "--layout" in ARGS:
+        """Where the bubble sits in each scene, and where each line's caption goes: the spot that covers the least of the
+        picture (figures, labels, stats, credits), sampled every 0.25 s. -> v4/layout.json"""
+        ts = [float(t) for t in np.arange(0.05, ENDS, 0.25)]
+        def samp(T):
+            frame(T); return T, scene_at(T), [v for k_, v in BOX.items() if not k_.startswith(("cap", "bubble", "bar:"))]
+        with Pool(int(arg("--procs", "1"))) as pool: S_ = pool.map(samp, ts, chunksize=8)
+        ov = lambda a, b: max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        lay = {"bubble": {}, "cap": {}}
+        for i, s_ in enumerate(SCN):
+            if s_["key"] == "L34": continue
+            smp = [b for T, j, b in S_ if j == i and T >= CAM_END.get(s_["key"], -1)]
+            if not smp: continue
+            sc = [sum(ov((x - 175, y - 175, x + 175, y + 175), r) for bs in smp for r in bs) / len(smp) + n * 900 for n, (x, y) in enumerate(BUB_SPOTS)]
+            lay["bubble"][str(i)] = BUB_SPOTS[int(np.argmin(sc))]
+        LAYOUT.update(lay)
+        for r in LINES:
+            if r["key"] == "L34": continue
+            smp = [(j, b) for T, j, b in S_ if r["start"] <= T <= r["end"] and not (SCN[j]["flags"] == "cam" and T < CAM_END.get(SCN[j]["key"], 1e9))]
+            if not smp: continue
+            wd = max(tw(" ".join(w for w, _, _ in ch), PX(CAP2)) for ch in cap_chunks(r["key"])); best = None
+            for n, mode in enumerate(("bc", "bl", "br", "tc")):
+                rc = cap_rect(r["key"], mode, wd); tot = 0
+                for j, bs in smp:
+                    bx_, by_ = bubble_xy(j); tot += sum(ov(rc, q) for q in bs) + 3 * ov(rc, (bx_ - 170, by_ - 170, bx_ + 170, by_ + 170))
+                v = tot / len(smp) + n * 400
+                if best is None or v < best[0]: best = (v, mode)
+            lay["cap"][r["key"]] = best[1]
+        json.dump(lay, open(R2 + "/layout.json", "w"), indent=0); print("bubble:", lay["bubble"]); print("captions:", lay["cap"])
+    if "--sweep" in ARGS:
+        """QC at 1 fps: caption over a face / a stat / a figure / the bubble, an empty (flat) half, REAL STILL placeholders."""
+        ov = lambda a, b: max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+        def chk(T):
+            im = frame(T); bad = []; a = np.asarray(im.convert("L"), np.float32)
+            caps = [v for k_, v in BOX.items() if k_.startswith("cap")]; others = {k_: v for k_, v in BOX.items() if not k_.startswith(("cap", "bar:"))}
+            for c_ in caps:
+                for k_, v in others.items():
+                    if ov(c_, v) > 400: bad.append("caption over " + k_)
+                sc_ = SCN[scene_at(T)]
+                if sc_["flags"] == "cam" and T < CAM_END.get(sc_["key"], 1e9):
+                    fb = face_at(sc_["key"], T - sc_["t0"])
+                    if fb and ov(c_, fb) > 0: bad.append("caption over face")
+            for nm, half in (("left", a[120:1000, :960]), ("right", a[120:1000, 960:])):
+                if half.std() < 7: bad.append(f"flat {nm} half")
+            if any(SC.K.SLOTS.get(k_) for k_ in ()) : pass
+            return round(T, 2), SCN[scene_at(T)]["key"], bad
+        with Pool(int(arg("--procs", "1"))) as pool: R_ = pool.map(chk, [float(t) for t in np.arange(0.5, TOTAL, 1.0)], chunksize=4)
+        n_bad = [x for x in R_ if x[2]]
+        for x in n_bad: print(x)
+        stl = "/home/user/Tierlist/.recordings/v43/long/stills/"; slots = sorted(K.SLOTS) if hasattr(K, "SLOTS") else []
+        print(f"sweep: {len(R_)} frames at 1 fps, {len(n_bad)} with a problem; REAL STILL slots without a file:", [f for f in slots if not os.path.exists(stl + f)])
     if "--facecheck" in ARGS:
         n_ = bad_ = 0; worst = []
         for s_ in SCN:
