@@ -2,7 +2,7 @@
 
 Format: comedy conspiracy, police interview room (detective + suspect), cuts to the pitch.
 Reference: `.recordings/ref-t2/` (format only; our own words, characters and player).
-Length: VO 55 s + 3 s end hold. 147 words, 17 beats. Voice: ElevenLabs "Archer - Conversational"
+Length: about 60 s (VO + end hold). About 144 words, 17 beats. v2: b1 re-voiced alone (same voice and settings); all other takes kept from v1. Voice: ElevenLabs "Archer - Conversational"
 (Fahco4VZzobUeiPqni1S), eleven_multilingual_v2. TTS spells the name "Yokeresh"; captions say GYÖKERES.
 
 Why him: a £60m-ish striker with zero Premier League goals by December, benched behind Havertz.
@@ -19,7 +19,7 @@ A form joke only. No injury, nothing personal.
 | s4 | Still too many. People were getting suspicious. | Room two-shot | nervous glance |
 | z1 | So this season? Zero Premier League goals. Zero. | Pitch, ball over the bar | shocked/innocent |
 | z2 | That's not a drought. That's a man hiding his power. | Suspect close | glowing eyes, smirk |
-| b1 | Nine league games, eight of them off the bench. | Bench at pitch side | bored |
+| b1 | Most weeks, he starts on the bench. *(v2; v1 said "Nine league games, eight of them off the bench.")* | Bench at pitch side, card EVIDENCE #4: BENCHED | bored |
 | b2 | He's not losing his place. He's lying low. | Bench close | sunglasses cool |
 | h1 | And Arteta keeps picking Havertz. Coincidence? | Detective close | suspicious |
 | c1 | Three goals all season, and not one in the league. | Evidence board | — |
@@ -42,10 +42,11 @@ A form joke only. No injury, nothing personal.
 3. **Zero Premier League goals in 2026-27.**
    - Football365, 7 Dec 2026 ("He is yet to score in the Premier League this season")
    - Arsenal Core, 2 Dec 2026 (0 PL goals); FotMob player page, read 10 Dec 2026: https://www.fotmob.com/en-GB/players/664500/viktor-gyokeres
-4. **Nine league games, eight off the bench (to 1-2 Dec 2026).**
-   - Sports Mole, 1 Dec 2026 (9 apps, 1 start, 214 min)
-   - Arsenal Core, 2 Dec 2026 (9 apps, 8 as sub, 1 start, 213 min)
-   - CAUTION: FotMob (10 Dec) shows 11 matches / 2 starts, so this is a "by 2 December" number.
+4. **"Most weeks, he starts on the bench" (v2: no number on screen or in the voice).**
+   - Sports Mole, 1 Dec 2026 (9 league apps, 1 start)
+   - Arsenal Core, 2 Dec 2026 (9 apps, 8 as sub; Havertz 11 starts)
+   - FotMob, read 10 Dec 2026 (11 matches, 2 starts) agrees he mostly starts on the bench.
+   - v1 used "Nine league games, eight off the bench", which was out of date by 10 Dec. Removed in v2.
 5. **Arteta keeps picking Havertz** (Havertz 11 PL starts; "Havertz remains ahead").
    - Arsenal Core, 2 Dec 2026; Sports Mole, 1 Dec 2026.
 6. **Three goals all season, none in the league.**

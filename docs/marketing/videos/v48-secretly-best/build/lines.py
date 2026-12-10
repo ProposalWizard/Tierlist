@@ -7,7 +7,7 @@ L=[
 ("s4","Still too many. People were getting suspicious."),
 ("z1","So this season? Zero Premier League goals. Zero."),
 ("z2","That's not a drought. That's a man hiding his power."),
-("b1","Nine league games, eight of them off the bench."),
+("b1","Most weeks, he starts on the bench."),  # v2 re-voice (v1 said: Nine league games, eight of them off the bench.)
 ("b2","He's not losing his place. He's lying low."),
 ("h1","And Arteta keeps picking Havertz. Coincidence?"),
 ("c1","Three goals all season, and not one in the league."),

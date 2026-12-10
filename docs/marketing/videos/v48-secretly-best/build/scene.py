@@ -102,9 +102,13 @@ def person(n, loc, yaw_deg, shirt, skin, hair, seated=False, cap=False, coat=Fal
     sh = hip + 0.44
     for s in (-1, 1):
         x = 0.25 * s
-        sph(n + f"_sleeve{s}", (x, 0, sh - 0.03), 0.09, ms, (1, 1, 1.1), root)
+        sph(n + f"_sleeve{s}", (x, 0, sh - 0.03 + (0.045 if arms == "shrug" else 0)), 0.09, ms, (1, 1, 1.1), root)
         if arms == "table":
             e = (x * 1.15, -0.22, sh - 0.25); h = (x * 0.55, -0.55, sh - 0.2)
+        elif arms == "shrug":
+            e = (x * 1.75, -0.06, sh - 0.14); h = (x * 2.05, -0.2, sh + 0.06)
+        elif arms == "armup" and s == -1:
+            e = (x * 1.25, -0.03, sh + 0.24); h = (x * 1.3, -0.06, sh + 0.52)
         else:
             e = (x * 1.25, 0.02, sh - 0.28); h = (x * 1.3, 0.0, sh - 0.55)
         limb(n + f"_upper{s}", (x, 0, sh - 0.05), e, 0.04, mk if not coat else ms, root)
@@ -299,6 +303,17 @@ bn = person("bn", (0, BY, 0), 0, RED, SKIN, HAIR, seated=True)               # o
 mate1 = person("mate1", (-1.1, BY, 0), 0, RED, (0.3, 0.16, 0.08), (0.05, 0.04, 0.03), seated=True, bib=(1.0, 0.45, 0.05))
 mate2 = person("mate2", (1.15, BY, 0), 0, RED, (0.8, 0.52, 0.36), (0.35, 0.2, 0.06), seated=True, bib=(1.0, 0.45, 0.05))
 PEOPLE = {"sus": sus, "det": det, "pl": pl, "plb": plb, "bn": bn, "mate1": mate1, "mate2": mate2}
+VAR = {}
+for nm, args, kw in [("sus_shrug", ((0, 0.05, 0), 0, RED, SKIN, HAIR), dict(seated=True, arms="shrug")),
+                     ("pl_armup", ((0, P + 3.5, 0), 0, RED, SKIN, HAIR), dict(arms="armup")),
+                     ("pl_shrug", ((0, P + 3.5, 0), 0, RED, SKIN, HAIR), dict(arms="shrug")),
+                     ("bn_shrug", ((0, BY, 0), 0, RED, SKIN, HAIR), dict(seated=True, arms="shrug"))]:
+    VAR[nm] = person(nm, *args, **kw)
+    if nm.startswith("sus"): ROOM.extend(all_children(VAR[nm]))
+    else: PITCH.extend(all_children(VAR[nm]))
+    show(VAR[nm], False)
+LAYER_MODE = "--layers" in ONLY
+if LAYER_MODE: ONLY = [o for o in ONLY if o != "--layers"]
 
 # ---------------------------------------------------------------- cameras + shots
 cam_d = bpy.data.cameras.new("cam"); cam = bpy.data.objects.new("cam", cam_d); col.objects.link(cam); sc.camera = cam
@@ -327,6 +342,7 @@ SHOTS = {
 }
 info = {}
 for name, (st, loc, tgt, lens, foc, fs, vis, faces) in SHOTS.items():
+    if LAYER_MODE: break
     if ONLY and name not in ONLY and not any(o.startswith(name) for o in ONLY): continue
     for o in ROOM: o.hide_render = st != "room"
     for o in PITCH: o.hide_render = st != "pitch"
@@ -363,3 +379,50 @@ prev = {}
 jp = f"{OUT}/faces.json"
 if os.path.exists(jp): prev = json.load(open(jp))
 prev.update(info); json.dump(prev, open(jp, "w"), indent=1)
+
+# ================================================================ layers: clean plate + main-person RGBA layers per pose
+LAY = {"room_wide": ("sus", ["base", "shrug"]), "room_close": ("sus", ["base", "shrug"]), "room_det": ("det", ["base"]),
+       "room_two": ("sus", ["base", "shrug"]), "room_file": ("sus", ["base", "shrug"]), "pitch_front": ("pl", ["base"]),
+       "pitch_close": ("pl", ["base", "armup", "shrug"]), "pitch_miss": ("plb", ["base"]), "bench": ("bn", ["base"]),
+       "bench_close": ("bn", ["base", "shrug"])}
+if LAYER_MODE:
+    linfo = {}
+    for name, (main, poses) in LAY.items():
+        if ONLY and name not in ONLY: continue
+        st, loc, tgt, lens, foc, fs, vis, faces = SHOTS[name]
+        for o in ROOM: o.hide_render = st != "room"
+        for o in PITCH: o.hide_render = st != "pitch"
+        for k, r in PEOPLE.items(): show(r, k in vis and k != main)
+        for r in VAR.values(): show(r, False)
+        bpy.context.view_layer.update()
+        aim(loc, tgt, lens, head_c(foc), fs)
+        if name == "pitch_front": ball.location = (2.0, GL + 1.3, 0.35)
+        if name == "pitch_miss": ball.hide_render = True
+        else: ball.hide_render = st != "pitch"
+        sc.render.film_transparent = False
+        sc.render.image_settings.file_format = 'JPEG'
+        sc.render.filepath = f"{OUT}/{name}_clean.jpg"; bpy.ops.render.render(write_still=True)
+        root = PEOPLE[main]; hip = 0.52 if main in ("sus", "bn") else 0.78
+        pv = world_to_camera_view(sc, cam, root.matrix_world.translation + Vector((0, 0, hip)))
+        fv = world_to_camera_view(sc, cam, root.matrix_world.translation)
+        linfo[name] = {"main": main, "poses": poses, "pivot": [pv.x * 1080, (1 - pv.y) * 1920], "feet": [fv.x * 1080, (1 - fv.y) * 1920]}
+        others = [o for o in bpy.data.objects if o.type in ("MESH", "FONT") and not o.hide_render]
+        for o in others: o.is_holdout = True
+        sc.render.film_transparent = True
+        sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+        for pose in poses:
+            r = PEOPLE[main] if pose == "base" else VAR[f"{main}_{pose}"]
+            show(r, True)
+            for o in all_children(r): o.is_holdout = False
+            cols = [("", RED)] + ([("_green", KIT_GREEN)] if name == "pitch_front" else [])
+            for suf, colr in cols:
+                for mn, m in MATS.items():
+                    if mn.startswith("pl") and mn.endswith("_shirt"):
+                        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*colr, 1)
+                sc.render.filepath = f"{OUT}/{name}_L_{pose}{suf}.png"; bpy.ops.render.render(write_still=True)
+            show(r, False)
+        for o in bpy.data.objects:
+            if o.type in ("MESH", "FONT"): o.is_holdout = False
+        print("LAYER", name, linfo[name], flush=True)
+    jp = f"{OUT}/layers.json"; prev = json.load(open(jp)) if os.path.exists(jp) else {}
+    prev.update(linfo); json.dump(prev, open(jp, "w"), indent=1)

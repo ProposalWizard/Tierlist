@@ -18,13 +18,22 @@ def load_vo():
     w = wave.open(raw); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     T = json.load(open(M + "/vo/timing.json"))
     sr = 44100; out = []; t = 0.3; segs = []
+    nb = M + "/vo/b1_v2.wav"
+    if not os.path.exists(nb):
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", M + "/vo/b1_v2.mp3", "-ac", "1", "-ar", "44100", nb], check=True)
+    wb = wave.open(nb); ab = np.frombuffer(wb.readframes(wb.getnframes()), np.int16).astype(np.float32) / 32768
+    B1 = json.load(open(M + "/vo/b1_v2.json"))
     for i, L in enumerate(T):
         s0 = L["s"] - 0.04 if i == 0 else (T[i - 1]["e"] + L["s"]) / 2
         s0 = max(0, min(s0, L["s"] - 0.02))
         e0 = (L["e"] + T[i + 1]["s"]) / 2 if i + 1 < len(T) else L["e"] + 0.3
         e0 = max(e0, L["e"] + 0.02)
         gap_orig = (T[i + 1]["s"] - L["e"]) if i + 1 < len(T) else 0
-        seg = a[int(s0 * sr):int(e0 * sr)].copy()
+        if L["id"] == "b1":   # v2: re-voiced line, same voice + settings
+            L = B1; s0 = 0.0; e0 = min(len(ab) / sr, B1["e"] + 0.15)
+            seg = ab[int(s0 * sr):int(e0 * sr)].copy()
+        else:
+            seg = a[int(s0 * sr):int(e0 * sr)].copy()
         n = len(seg); f = int(0.006 * sr); seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
         shift = t - s0
         L2 = dict(L); L2["s"] += shift; L2["e"] += shift
@@ -62,11 +71,11 @@ TL = [
  ("z2", 0, "room_close", {"sus": "blank"}, {}),
  ("z2", 6, "room_close", {"sus": "power"}, {"punch": 1}),
  ("b1", 0, "bench", {"bn": "bored", "mate1": "neutral", "mate2": "neutral"}, {"flash": 1}),
- ("b1", 3, "bench", {"bn": "bored", "mate1": "side", "mate2": "side"}, {"stamp": ("EVIDENCE #4", "8 OF 9 GAMES OFF THE BENCH")}),
+ ("b1", 3, "bench", {"bn": "bored", "mate1": "side", "mate2": "side"}, {"stamp": ("EVIDENCE #4", "BENCHED")}),
  ("b2", 0, "bench_close", {"bn": "bored"}, {}),
  ("b2", 5, "bench_close", {"bn": "cool"}, {"punch": 1}),
  ("h1", 0, "room_det", {"det": "squint"}, {}),
- ("h1", 5, "room_det", {"det": "suspicious"}, {"punch": 1}),
+ ("h1", 5, "room_det", {"det": "suspicious"}, {"punch": 1, "turn": 1}),
  ("c1", 0, "board", {}, {"stamp": ("EVIDENCE #5", "3 GOALS. 0 IN THE LEAGUE")}),
  ("c2", 0, "pitch_close", {"pl": "shifty"}, {"flash": 1}),
  ("m1", 0, "pitch_close", {"pl": "neutral"}, {}),
@@ -242,13 +251,16 @@ def face_patch(expr, R, t, person, skin, s=2):
             a = k * math.pi / 2 + 0.4; x0, y0 = 0.62, -0.42
             d.line([P(x0, y0), P(x0 + 0.1 * math.cos(a), y0 + 0.1 * math.sin(a))], fill=(255, 245, 200, 255), width=lw)
     if expr == "mask":
-        hs = tuple(int(v * 0.95) for v in skin)
-        for sx in (-1, 1):
-            d.rounded_rectangle((c + (0.02 * sx if sx > 0 else -0.5) * u, c + 0.12 * u, c + (0.5 if sx > 0 else -0.02) * u, c + 0.62 * u),
-                                radius=0.16 * u, fill=hs + (255,), outline=INK, width=lw)
-        for k in range(4):
-            y = 0.2 + k * 0.1
-            d.line([P(-0.4, y), P(0.4, y + 0.02)], fill=INK, width=max(1, lw // 2 + 1))
+        hs = tuple(min(255, int(v * 1.18 + 12)) for v in skin)
+        hd = tuple(int(v * 0.8) for v in hs)
+        ol = (90, 55, 40, 255)
+        for sx in (-1, 1):   # two rounded mitts meeting over the mouth
+            ell(0.2 * sx, 0.4, 0.27, 0.25, fill=hs + (255,), outline=ol, width=lw)
+            ell(0.42 * sx, 0.3, 0.09, 0.12, fill=hs + (255,), outline=ol, width=max(1, lw - 1))   # thumbs
+        ell(0, 0.4, 0.07, 0.2, fill=hs + (255,))
+        for k in range(3):   # soft knuckle lines
+            y = 0.3 + k * 0.08
+            d.arc((c - 0.12 * u, c + (y - 0.04) * u, c + 0.12 * u, c + (y + 0.04) * u), 200, 340, fill=hd + (255,), width=max(1, lw // 2 + 1))
     out = im.resize((S // s, S // s), Image.LANCZOS)
     return out
 
@@ -287,6 +299,50 @@ def ease(x): x = max(0, min(1, x)); return 1 - (1 - x) ** 3
 rng = np.random.default_rng(7)
 DUST = rng.uniform(0, 1, (45, 4))
 
+LAYERS = json.load(open(ST + "/layers.json"))
+def _bright(im):
+    a_ = np.asarray(im).astype(np.float32) / 255
+    if a_.shape[2] == 4:
+        a_[..., :3] = np.clip(a_[..., :3] ** 0.85 * 1.06, 0, 1)
+    else:
+        a_ = np.clip(a_ ** 0.85 * 1.06, 0, 1)
+    return Image.fromarray((a_ * 255).astype(np.uint8))
+_lc = {}
+def limg(path, mode):
+    if path not in _lc: _lc[path] = _bright(Image.open(path).convert(mode))
+    return _lc[path]
+POSEV = [("q1", 11, "shrug", 1.0), ("s4", 0, "shrug", 1.1), ("z1", 7, "armup", 1.6), ("z2", 0, "shrug", 1.0),
+         ("b2", 0, "shrug", 1.2), ("f1", 5, "shrug", 1.2), ("f2", 0, "shrug", 1.0)]
+POSEV = [(wt(l, w) - 0.05, p, d) for l, w, p, d in POSEV]
+def pose_at(t, poses):
+    for t0, p, d in POSEV:
+        if p in poses and t0 <= t < t0 + d:
+            x = t - t0; bump = math.sin(min(1, x / 0.18) * math.pi / 2) if x < d - 0.15 else max(0, (t0 + d - t) / 0.15)
+            return (p if (x < d - 0.08) else "base"), bump
+    return "base", 0.0
+def rot_pt(x, y, cx, cy, ang, dy):
+    th = math.radians(ang); c, s_ = math.cos(th), math.sin(th)
+    return cx + (x - cx) * c + (y - cy) * s_, cy - (x - cx) * s_ + (y - cy) * c + dy
+def composite(shot, t):
+    """Clean plate + the main person's pose layer, leaned/shrugged. Returns (image, main, transform)."""
+    key = shot.replace("_green", ""); suf = "_green" if shot.endswith("_green") else ""
+    if key not in LAYERS: return still(shot), None, None
+    L = LAYERS[key]; base = limg(f"{ST}/{key}_clean.jpg", "RGB").convert("RGBA")
+    pose, bump = pose_at(t, L["poses"])
+    ph = (hash(key) % 100) / 16.0
+    ang = 1.5 * math.sin(2 * math.pi * t / 3.4 + ph) + 2.2 * bump * math.sin(t * 9)
+    dy = -14 * bump + 3 * math.sin(2 * math.pi * t / 1.7 + ph)
+    pv = L["pivot"]
+    if L["feet"][1] < H and key.startswith("pitch"):
+        fx0, fy0 = L["feet"]; sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); sd = ImageDraw.Draw(sh)
+        rr = 70 if key != "pitch_miss" else 55
+        sd.ellipse((fx0 - rr * 1.6, fy0 - rr * 0.35, fx0 + rr * 1.6, fy0 + rr * 0.35), fill=(0, 20, 0, 110))
+        base.alpha_composite(sh.filter(ImageFilter.GaussianBlur(14)))
+    lay = limg(f"{ST}/{key}_L_{pose}{suf}.png", "RGBA")
+    lay = lay.rotate(ang, resample=Image.BICUBIC, center=(pv[0], pv[1]), translate=(0, dy))
+    base.alpha_composite(lay)
+    return base.convert("RGB"), L["main"], (pv[0], pv[1], ang, dy)
+
 def frame(fi):
     t = fi / FPS
     si = max(i for i, s in enumerate(SEG) if s[0] <= t + 1e-6)
@@ -298,7 +354,7 @@ def frame(fi):
     j = si
     while j + 1 < len(SEG) and SEG[j + 1][2] == shot: j += 1
     te = SEG[j][1]
-    src = still(shot)
+    src, mainp, tf = composite(shot, t)
     fdat = FACES.get(shot, {})
     # push-in centred on main face
     if fdat:
@@ -323,7 +379,12 @@ def frame(fi):
     # faces
     for person, expr in faces.items():
         if person not in fdat: continue
-        f = fdat[person]
+        f = dict(fdat[person])
+        if person == mainp and tf:
+            f["cx"], f["cy"] = rot_pt(f["cx"], f["cy"], tf[0], tf[1], tf[2], tf[3])
+        if ex.get("turn") and person == "det":
+            u = ease(pt / 0.5) * (1 - ease((pt - (t1 - t0) + 0.35) / 0.35))
+            f["fx"] = f["fx"] + 0.75 * u
         cx = (f["cx"] - ax) * z + ax; cy = (f["cy"] - ay) * z + ay; R = f["r"] * z
         bob = math.sin(t * 2.2 + hash(person) % 7) * R * 0.012
         fx_, fy_ = f["fx"], f["fy"]
@@ -388,16 +449,22 @@ def frame_with_ball(fi):
     if SEG[si][4].get("ball"):
         k = si
         while k > 0 and SEG[k - 1][4].get("ball"): k -= 1
-        p = min(1, (t - SEG[k][0]) / 1.1)
-        d = ImageDraw.Draw(img)
-        x0, y0 = 560, 1330; x1, y1 = 400, 600
-        bx = x0 + (x1 - x0) * p; by = y0 + (y1 - y0) * p - math.sin(p * math.pi) * 60
-        r = 30 - 14 * p
-        for k2 in range(1, 6):
-            q = max(0, p - k2 * 0.035)
-            tx = x0 + (x1 - x0) * q; ty = y0 + (y1 - y0) * q - math.sin(q * math.pi) * 60
-            d.ellipse((tx - r * 0.7, ty - r * 0.7, tx + r * 0.7, ty + r * 0.7), fill=(255, 255, 255))
-        d.ellipse((bx - r, by - r, bx + r, by + r), fill=(250, 250, 250), outline=(30, 30, 30), width=3)
+        tt = t - SEG[k][0]; p = min(1, tt / 1.25)
+        P0, C, P2 = (600, 1420), (520, 120), (420, 560)
+        def bz(q): return ((1 - q) ** 2 * P0[0] + 2 * (1 - q) * q * C[0] + q * q * P2[0], (1 - q) ** 2 * P0[1] + 2 * (1 - q) * q * C[1] + q * q * P2[1])
+        rad = lambda q: 60 - 24 * q
+        ov = Image.new("RGBA", img.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+        pts = [bz(p * i / 40) for i in range(41)]
+        for i in range(1, 41):
+            a_ = int(200 * (i / 40) ** 1.5)
+            d.line([pts[i - 1], pts[i]], fill=(255, 255, 255, a_), width=max(3, int(rad(p * i / 40) * 0.9)))
+        bx, by = bz(p); r = rad(p)
+        d.ellipse((bx - r, by - r, bx + r, by + r), fill=(250, 250, 250, 255), outline=(25, 25, 25, 255), width=4)
+        for k3 in range(5):
+            a3 = k3 * 2 * math.pi / 5 + tt * 9
+            px_, py_ = bx + r * 0.5 * math.cos(a3), by + r * 0.5 * math.sin(a3)
+            d.regular_polygon((px_, py_, r * 0.2), 5, fill=(30, 30, 30, 255))
+        img = Image.alpha_composite(img.convert("RGBA"), ov).convert("RGB")
     return img
 
 if __name__ == "__main__":
@@ -425,7 +492,7 @@ if __name__ == "__main__":
             if i % 150 == 0: print("frame", f0 + i, "/", f1, flush=True)
     ff.stdin.close(); ff.wait()
     # music: loop bed, sidechain duck under VO, then loudness
-    music = M + "/music/bed.mp3"; final = M + "/v48 - Secretly the best - v1 - 9x16.mp4"
+    music = M + "/music/bed.mp3"; final = M + "/v48 - Secretly the best - v2 - 9x16.mp4"
     fc = ("[1:a]aresample=44100,pan=stereo|c0=c0|c1=c0,asplit=2[vo][sc];"
           "[2:a]aloop=loop=-1:size=2e9,atrim=0:%.3f,volume=0.32,afade=t=in:d=0.4,afade=t=out:st=%.3f:d=1.6[m];"
           "[m][sc]sidechaincompress=threshold=0.03:ratio=5:attack=20:release=350[md];"
