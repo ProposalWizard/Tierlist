@@ -216,6 +216,8 @@ def person_geo(get, look):
         if look.get('watch') and p == 'armL':
             mb.box((0.22, 0.24, 0.08), (0, 0, -0.44), mat('watch', (0.1, 0.1, 0.12)), Mx)
             mb.box((0.02, 0.12, 0.1), (-0.115, 0, -0.44), mat('watchface', (0.9, 0.95, 1.0), emit=0.6), Mx)
+            mb.box((0.17, 0.02, 0.15), (0, -0.13, -0.44), mat('watchface', (0.9, 0.95, 1.0), emit=0.6), Mx)    # big dial on the front of the wrist
+            mb.box((0.012, 0.01, 0.06), (0, -0.142, -0.43), mat('eye', (0.03, 0.03, 0.04)), Mx); mb.box((0.05, 0.01, 0.012), (0.02, -0.142, -0.44), mat('eye', (0.03, 0.03, 0.04)), Mx)
     # head
     mb, Mx = get('head')
     LP = look.get('low')

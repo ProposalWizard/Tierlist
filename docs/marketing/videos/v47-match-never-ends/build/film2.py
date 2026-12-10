@@ -160,6 +160,20 @@ for j, (x, k, kind, li) in enumerate(SL):
         pz = dict(SLUMP); pz['head'] = (0.35, tilt, 0); pz['torso'] = (0.1, tilt * 0.25, 0)
         B = Matrix.Translation(base + Vector((0, 0, -0.52)))
         sleeper('sleeper%d' % j, lk, pz, B, BLK[(j + 2) % 6])
+# the old man in his seat (s09): asleep, cap, cane, tartan blanket, neighbours sitting round him
+W['oldpos'] = op = NP(12, 3, dy=0.1)
+OLD = {'legL': (-1.57, 0, 0.1), 'legR': (-1.57, 0, -0.1), 'armL': (-0.75, 0, 0.6), 'armR': (-0.75, 0, -0.6), 'head': (0.45, 0.2, 0), 'torso': (0.08, 0.05, 0)}
+oldlook = dict(shirt_n='tweed', shirt=(0.55, 0.45, 0.35), pants_n='char', pants=(0.3, 0.3, 0.34), hair_n='oldcap', hair=(0.38, 0.33, 0.28),
+               hairstyle='cap', eyes='closed', mouth='open', glasses=True, skin_n='old', skin=(0.92, 0.76, 0.64), scarf=(0.75, 0.25, 0.28))
+om = sleeper('oldman', oldlook, OLD, Matrix.Translation(op + Vector((0, 0, -0.52))), (0.62, 0.22, 0.25)); W['sleepers'].remove(om)
+mb = MB(); mb.box((0.05, 0.05, 1.0), (0, 0, 0.5), mat('cane', (0.4, 0.28, 0.2)), rot=Matrix.Rotation(0.25, 3, 'Y'))
+mb.box((0.22, 0.05, 0.05), (0.18, 0, 0.98), mat('cane', (0.4, 0.28, 0.2)))
+cane = mb.obj('cane'); cane.location = op + Vector((0.5, -0.55, 0))
+W['oldscene'] = [om, cane]
+for j, (dx, k) in enumerate([(-1.15, 3), (1.15, 3), (-0.6, 4), (0.6, 4), (1.7, 4), (2.4, 3), (-1.7, 4), (-2.3, 3)]):
+    o = bpy.data.objects.new('oldnb%d' % j, W['crowd_open'][[2, 10, 18, 6, 14, 22, 2, 10][j]]); coll.objects.link(o)
+    o.location = NP(12 + dx, k, dy=0.1) + Vector((0, 0, 0)); W['oldscene'].append(o)
+for o in W['oldscene']: o.hide_render = True
 # lanterns by the sleepers (warm light at night)
 W['lanterns'] = []
 for j, (x, k) in enumerate([(-10.2, 2), (-8.85, 3), (-4.6, 2)]):
@@ -189,10 +203,27 @@ if arg('--soft', '1') == '0': ee.use_soft_shadows = False
 PRESETS = {   # warm low sun (long shadows), rich sky; night = deep blue with warm windows and lanterns
     'day':   dict(sun=(1.0, 0.88, 0.72), sunE=4.2, rot=(62, -45), haze=(0.86, 0.88, 0.95), win=0.0, cloud=0.25, moon=False, lamp=0.5, lant=0.0),
     'gold':  dict(sun=(1.0, 0.76, 0.52), sunE=4.5, rot=(66, -45), haze=(0.98, 0.84, 0.72), win=1.2, cloud=0.2, moon=False, lamp=1.5, lant=6.0),
+    'match': dict(sun=(0.80, 0.86, 1.0), sunE=1.6, rot=(25, 160), haze=(0.16, 0.22, 0.45), win=9.0, cloud=0.08, moon=True, lamp=18.0, lant=25.0),
     'night': dict(sun=(0.62, 0.72, 1.0), sunE=0.9, rot=(55, 160), haze=(0.12, 0.14, 0.32), win=9.0, cloud=0.02, moon=True, lamp=14.0, lant=25.0),
 }
+FLOODS = []
+for (tx, ty) in [(cx * 84, cy * 66) for cx in (1, -1) for cy in (1, -1)]:
+    ld = bpy.data.lights.new('flood', 'SPOT'); ld.energy = 0.0; ld.spot_size = math.radians(75); ld.spot_blend = 0.6
+    ld.color = (0.95, 0.97, 1.0); ld.shadow_soft_size = 3.0; ld.use_contact_shadow = True
+    lo = bpy.data.objects.new('flood', ld); coll.objects.link(lo); lo.location = (tx * 0.92, ty * 0.92, 80)
+    d = Vector((0, 0, 0)) - Vector(lo.location); lo.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    FLOODS.append(ld)
+fill_d = bpy.data.lights.new('Fill', 'AREA'); fill_d.shape = 'DISK'; fill_d.size = 1.5; fill_d.color = (1.0, 0.82, 0.62); fill_d.energy = 0.0
+fill = bpy.data.objects.new('Fill', fill_d); coll.objects.link(fill)
+fc_ = fill.constraints.new('TRACK_TO'); fc_.target = tgt; fc_.track_axis = 'TRACK_NEGATIVE_Z'; fc_.up_axis = 'UP_Y'
+fill.parent = cam; fill.location = (0.9, 0.6, 0.0)   # just right of and above the lens
+SKY_MATCH = ('#2C4AA0', '#1B3380', '#08143F', 1.6)
+LK.SKY['match'] = SKY_MATCH
 def light(p, haze_dist=1600.0, shadow_dist=80.0, haze_max=0.4):
     P = PRESETS[p]
+    for ld in FLOODS: ld.energy = 1.0e5 if p == 'match' else 0.0
+    fill_d.energy = 0.0
+    W['fillon'] = (p == 'match')
     LK.set_sky(SKYRAMP, p)
     sun_d.color = P['sun']; sun_d.energy = P['sunE']
     sun.rotation_euler = (math.radians(P['rot'][0]), 0, math.radians(P['rot'][1]))
@@ -234,6 +265,7 @@ def keyi(o, path, idx, f, val, interp='BEZIER'):
 def camera(f0, f1, p0, p1, t0, t1, lens=35, fstop=None):
     cam_d.lens = lens
     dist = (Vector(p0) - Vector(t0)).length
+    if W.get('fillon'): fill_d.energy = min(2500.0, 22.0 * dist * dist + 15.0)   # warm key on the hero, scaled to distance
     cam_d.dof.aperture_fstop = fstop or (2.2 if dist < 4 else 4.0 if dist < 15 else 11.0 if dist < 80 else 32.0)
     key(cam, 'location', f0, list(p0), 'LINEAR'); key(cam, 'location', f1, list(p1), 'LINEAR')
     key(tgt, 'location', f0, list(t0), 'LINEAR'); key(tgt, 'location', f1, list(t1), 'LINEAR')
@@ -323,8 +355,10 @@ def s08_clock90(f0, f1):
 @shot(13.55)
 def s09_seat(f0, f1):
     light('gold', shadow_dist=30)
-    c = W['cap'].location
-    camera(f0, f1, (c.x - 1.1, c.y - 1.5, c.z + 0.8), (c.x - 0.9, c.y - 1.3, c.z + 0.75), (c.x, c.y, c.z + 0.15), (c.x, c.y, c.z + 0.15), 32)
+    W['cap'].location = PARK
+    for o in W['oldscene']: o.hide_render = False
+    c = W['oldpos']
+    camera(f0, f1, (c.x - 1.7, c.y - 2.7, c.z + 1.45), (c.x - 1.4, c.y - 2.45, c.z + 1.4), (c.x - 0.1, c.y, c.z + 0.95), (c.x - 0.1, c.y, c.z + 0.95), 32)
 @shot(14.65)
 def s10_clock9000(f0, f1):
     light('gold', haze_dist=3000, shadow_dist=100); clock('9000:00')
@@ -373,32 +407,32 @@ def s18_whodecides(f0, f1):
     camera(f0, f1, (k.x - 0.9, k.y + 1.4, k.z + 1.7), (k.x - 0.7, k.y + 0.9, k.z + 1.6), (0, -39, 18), (0, -39, 20), 26)
 @shot(32.45)
 def s19_climb(f0, f1):
-    light('night', shadow_dist=30)
+    light('match', shadow_dist=30)
     r = R('kid'); k = KID
     key(r, 'location', F(32.6), list(k)); key(r, 'location', F(33.3), [k.x, k.y - 0.9, k.z + 1.25]); key(r, 'location', F(34.0), [k.x, k.y - 1.6, 0.0])
     arm('kid', 'armL', F(32.6), -2.6, dur=6); arm('kid', 'armR', F(32.6), -2.6, dur=6); arm('kid', 'armL', F(33.6), 0.0); arm('kid', 'armR', F(33.6), 0.0)
     camera(f0, f1, (k.x + 3.4, k.y - 5.2, 1.5), (k.x + 3.1, k.y - 5.0, 1.45), (k.x, k.y - 0.6, 1.5), (k.x, k.y - 0.8, 1.3), 28)
 @shot(34.45)
 def s20_stands(f0, f1):
-    light('night', shadow_dist=60)
+    light('match', shadow_dist=60)
     R('kid').rotation_euler.z = math.pi / 2
     walk('kid', f0, f1, (-30, 42.6, 0), (-27.8, 42.6, 0), cycle=12)
     camera(f0, f1, (-29.5, 36, 1.4), (-27.0, 36, 1.4), (-28.5, 44, 3.5), (-26.0, 44, 3.5), 26)
 @shot(35.5)
 def s21_dugouts(f0, f1):
-    light('night', shadow_dist=40)
+    light('match', shadow_dist=40)
     R('kid').rotation_euler.z = math.pi / 2
     walk('kid', f0, f1, (-16.5, 37.2, 0), (-14.8, 37.2, 0), cycle=12, amp=0.35)
     camera(f0, f1, (-19.0, 33.0, 1.3), (-17.3, 33.0, 1.3), (-15.5, 38.5, 1.1), (-13.8, 38.5, 1.1), 28)
 @shot(36.75)
 def s22_toboard(f0, f1):
-    light('night', shadow_dist=40)
+    light('match', shadow_dist=40)
     R('kid').rotation_euler.z = math.pi / 2
     walk('kid', f0, f1, (-4.2, 37.4, 0), (-1.8, 37.4, 0), cycle=12)
     camera(f0, f1, (-7.0, 38.8, 1.4), (-5.2, 38.6, 1.4), (1, 37.4, 1.3), (1, 37.4, 1.3), 30)
 @shot(39.2)
 def s23_fourth(f0, f1):
-    light('night', shadow_dist=30)
+    light('match', shadow_dist=30)
     f = R('fourth').location
     hb = W['handboard']; hb.location = (f.x, f.y + 0.5, 1.35); hb.rotation_euler = (0, 0, math.pi)
     arm('fourth', 'armL', F(39.2), -1.3, dur=1); arm('fourth', 'armR', F(39.2), -1.3, dur=1)
@@ -407,7 +441,7 @@ def s23_fourth(f0, f1):
     camera(f0, f1, (f.x + 0.6, f.y + 3.2, 1.75), (f.x + 0.5, f.y + 2.7, 1.72), (f.x, f.y, 1.5), (f.x, f.y, 1.52), 35)
 @shot(40.55)
 def s24_wrote(f0, f1):
-    light('night', shadow_dist=60)
+    light('match', shadow_dist=60)
     f = R('fourth').location
     W['pad'].location = (f.x, f.y + 0.48, 1.2); W['pad'].rotation_euler = (-0.6, 0, 0)
     arm('fourth', 'armL', F(40.55), -1.0, dur=1); arm('fourth', 'armR', F(40.55), -1.1, dur=1)
@@ -417,18 +451,20 @@ def s24_wrote(f0, f1):
     camera(f0, f1, (f.x + 0.7, f.y + 2.4, 1.8), (f.x + 0.6, f.y + 2.0, 1.78), (f.x, f.y, 1.4), (f.x, f.y, 1.4), 35)
 @shot(43.25)
 def s25_referee(f0, f1):
-    light('night', shadow_dist=60)
+    light('match', shadow_dist=60)
     r = R('ref').location
     camera(f0, f1, (r.x + 3.5, r.y - 5.5, 1.5), (r.x + 3.0, r.y - 4.8, 1.55), (r.x, r.y, 1.2), (r.x, r.y, 1.2), 30)
 @shot(44.35)
 def s26_counting(f0, f1):
-    light('night', shadow_dist=20)
-    arm('ref', 'armL', F(44.35), -1.55, y=-0.5, dur=1); head('ref', F(44.35), z=0.25, x=0.5, dur=1)
+    light('match', shadow_dist=20)
+    arm('ref', 'armL', F(44.35), -1.3, y=0.0, dur=1); keyi(P('ref')['armL'], 'rotation_euler', 2, F(44.35), 0.0); keyi(P('ref')['armL'], 'rotation_euler', 2, F(44.35) + 1, 0.8)
+    head('ref', F(44.35), z=0.0, x=0.6, dur=1)
     r = R('ref').location
-    camera(f0, f1, (r.x + 1.0, r.y - 2.1, 1.95), (r.x + 0.9, r.y - 1.8, 1.92), (r.x, r.y - 0.3, 1.5), (r.x, r.y - 0.3, 1.5), 35)
+    K.MATS['watchface'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 4.0
+    camera(f0, f1, (r.x + 0.25, r.y - 2.2, 1.95), (r.x + 0.2, r.y - 1.95, 1.92), (r.x - 0.05, r.y - 0.3, 1.5), (r.x - 0.05, r.y - 0.3, 1.5), 35)
 @shot(46.05)
 def s27_fake(f0, f1):
-    light('night', shadow_dist=30)
+    light('match', shadow_dist=30)
     r = R('roller'); r.rotation_mode = 'ZYX'; r.location = (-6, 12, 0.32)
     keyi(r, 'rotation_euler', 1, f0, math.pi / 2)
     for i, f in enumerate(range(f0, f1 + 1, 6)):
@@ -436,7 +472,7 @@ def s27_fake(f0, f1):
     camera(f0, f1, (-3.2, 13.6, 1.1), (-3.5, 13.4, 1.0), (-5.6, 12, 0.35), (-5.6, 12, 0.35), 30)
 @shot(47.5)
 def s28_throwin(f0, f1):
-    light('night', shadow_dist=30)
+    light('match', shadow_dist=30)
     put('drier', Vector((10, 34.6, 0)), math.pi)
     b = W['ball']; b.location = (10, 34.15, 1.25)
     arm('drier', 'armL', f0, -0.9, dur=1); arm('drier', 'armR', f0, -0.9, dur=1)
@@ -446,7 +482,7 @@ def s28_throwin(f0, f1):
     camera(f0, f1, (11.6, 31.6, 1.5), (11.3, 32.0, 1.5), (10, 34.5, 1.3), (10, 34.5, 1.3), 32)
 @shot(49.05)
 def s29_hide(f0, f1):
-    light('night', shadow_dist=30)
+    light('match', shadow_dist=30)
     p = NP(6, 2); put('fan', p)
     b = W['ball']
     key(b, 'location', F(49.3), [p.x + 0.0, p.y - 0.5, p.z + 1.1]); key(b, 'location', F(49.9), [p.x + 0.45, p.y - 0.25, p.z + 0.16])
@@ -456,7 +492,7 @@ def s29_hide(f0, f1):
     camera(f0, f1, (p.x + 1.8, p.y - 2.8, p.z + 0.9), (p.x + 1.6, p.y - 2.5, p.z + 0.85), (p.x + 0.2, p.y, p.z + 0.8), (p.x + 0.2, p.y, p.z + 0.7), 30)
 @shot(50.95)
 def s30_adds(f0, f1):
-    light('night', shadow_dist=120)
+    light('match', shadow_dist=120)
     board_switch('+7', '+8', F(51.9))
     camera(f0, f1, (-4, -8, 27), (-4, -10, 28), (0, -39, 30), (0, -39, 30), 32)
 @shot(53.35)
