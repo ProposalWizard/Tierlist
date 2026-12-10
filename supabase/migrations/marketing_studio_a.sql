@@ -1,3 +1,4 @@
+-- RUN 10 Dec 2026 on the live database (Tierlist Football, cagkgfketucousksgtbk) by a Claude chat for Harry; checked: 4 new columns, draft status allowed, the 5 existing posts unchanged.
 -- CHANGES THE DATABASE. What: Marketing Studio phase A (Harry, 10 Dec 2026; the "Marketing Studio plan" page, v4).
 --   publish_keys            chat keys made on Marketing → Accounts. Only a scrambled copy (SHA-256) of each key is
 --                           kept, with the last 4 characters to tell keys apart, the spaces it may open, and when it
