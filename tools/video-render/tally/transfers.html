@@ -93,6 +93,46 @@ function seg2(p,lt,tx){
   g.fillStyle='#e8ecf4';rr(500,1470,420,60,30);g.fill();g.fillStyle=p.bg;rr(500,1470,Math.max(40,420*v/100),60,30);g.fill();
   g.fillStyle='#fff';g.fillRect(0,0,0,0);g.fillStyle=p.bg2;g.font=F(64);g.textAlign='right';g.fillText(v+'%',940,1500);
   g.fillStyle='#fff';g.font=F(34,900);g.textAlign='center';g.fillText((p.first+' '+p.last).toUpperCase(),540,1660);g.font=F(24,700);g.globalAlpha=.8;g.fillText('TRANSFER PROBABILITY',540,1706);g.globalAlpha=1;
+ }else if(st==5){ // SPOTLIGHT: black stage, club-colour light cone, huge % under the player
+  g.fillStyle='#07080d';g.fillRect(0,0,1080,1920);
+  g.save();g.globalAlpha=.55;const lg=g.createLinearGradient(0,0,0,1500);lg.addColorStop(0,p.bg);lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.beginPath();g.moveTo(420,0);g.lineTo(660,0);g.lineTo(1080,1500);g.lineTo(0,1500);g.fill();g.restore();
+  const eg=g.createRadialGradient(540,1250,10,540,1250,520);eg.addColorStop(0,p.bg);eg.addColorStop(1,'rgba(0,0,0,0)');g.save();g.globalAlpha=.6;g.fillStyle=eg;g.fillRect(0,900,1080,700);g.restore();
+  portrait(p,lt,{fh:235,fy:340,fade:230});
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=F(190);g.fillText(v+'%',540,1330);
+  g.fillStyle='rgba(255,255,255,.25)';g.fillRect(340,1440,400,3);
+  g.font=F(40,500);g.fillStyle='rgba(255,255,255,.8)';g.fillText(p.first.toUpperCase(),540,1500);g.font=F(78);g.fillStyle='#fff';g.fillText((p.last||p.first).toUpperCase(),540,1572);
+  g.globalAlpha=done?.45:1;crestImg(fcr,330,1710,100);g.globalAlpha=1;g.font=F(54,900);g.fillText('›',540,1706);crestImg(tc,750,1710,done?120:100);
+ }else if(st==6){ // TRADING CARD: a card with club-colour frame, player inside, % badge
+  g.fillStyle='#10131f';g.fillRect(0,0,1080,1920);g.save();g.globalAlpha=.10;crestImg(tc,540,960,1500);g.restore();
+  g.save();g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=50;g.shadowOffsetY=20;const cg=g.createLinearGradient(0,300,0,1560);cg.addColorStop(0,p.bg);cg.addColorStop(1,p.bg2);g.fillStyle=cg;rr(110,300,860,1260,60);g.fill();g.restore();
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=8;rr(110,300,860,1260,60);g.stroke();
+  g.save();rr(110,300,860,1260,60);g.clip();g.globalAlpha=.18;crestImg(tc,540,760,900);g.restore();
+  g.save();rr(110,300,860,1260,60);g.clip();portrait(p,lt,{fh:215,fy:430,fade:150});g.restore();
+  g.fillStyle='rgba(255,255,255,.95)';rr(110,1280,860,280,0);g.save();rr(110,1280,860,280,60);g.clip();g.fillStyle='rgba(255,255,255,.96)';g.fillRect(110,1280,860,280);g.restore();
+  g.fillStyle='#10131f';g.textAlign='left';g.textBaseline='middle';g.font=F(36,500);g.fillText(p.first.toUpperCase(),160,1345);g.font=F(70);g.fillText((p.last||p.first).toUpperCase(),160,1415);
+  g.globalAlpha=done?.4:1;crestImg(fcr,200,1500,70);g.globalAlpha=1;g.font=F(40,900);g.fillText('›',270,1498);crestImg(tc,340,1500,80);
+  g.fillStyle=p.bg;g.font=F(120);g.textAlign='right';g.fillText(v+'%',925,1420);g.font=F(24,800);g.fillStyle='#4b5160';g.fillText('TRANSFER PROBABILITY',925,1500);
+  g.fillStyle='#fff';g.beginPath();g.arc(190,380,0,0,7);g.fill();
+ }else if(st==7){ // TUNNEL: two-club split, player on the seam, big route under
+  g.fillStyle=p.bg2;g.fillRect(0,0,1080,1920);g.fillStyle=p.bg;g.fillRect(0,0,1080,960);
+  g.save();g.globalAlpha=.16;crestImg(fcr,300,640,640);crestImg(tc,800,1280,640);g.restore();
+  g.save();g.globalAlpha=.12;g.strokeStyle='#fff';g.lineWidth=2;for(let x=-1000;x<1080;x+=90){g.beginPath();g.moveTo(x,1920);g.lineTo(x+1200,0);g.stroke()}g.restore();
+  portrait(p,lt,{fh:225,fy:350,fade:190});
+  g.fillStyle='#fff';g.fillRect(0,1290,1080,10);
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=F(44,500);g.fillText(p.first.toUpperCase(),540,1370);g.font=F(92);g.fillText((p.last||p.first).toUpperCase(),540,1450);
+  g.globalAlpha=done?.5:1;crestImg(fcr,170,1650,150);g.globalAlpha=1;crestImg(tc,910,1650,done?175:150);
+  ringAt(540,1650,115,v,'#fff');chev(285,1620,90,60,.0);
+ }else if(st==8){ // NEON BOARD: navy grid, glowing club-colour edge, scoreboard strip
+  g.fillStyle='#050816';g.fillRect(0,0,1080,1920);g.save();g.globalAlpha=.07;g.strokeStyle='#fff';g.lineWidth=2;for(let x=0;x<=1080;x+=90){g.beginPath();g.moveTo(x,0);g.lineTo(x,1920);g.stroke()}for(let y=0;y<=1920;y+=90){g.beginPath();g.moveTo(0,y);g.lineTo(1080,y);g.stroke()}g.restore();
+  const eg=g.createRadialGradient(540,800,40,540,800,700);eg.addColorStop(0,p.bg);eg.addColorStop(1,'rgba(5,8,22,0)');g.save();g.globalAlpha=.75;g.fillStyle=eg;g.fillRect(0,0,1080,1700);g.restore();
+  g.save();g.shadowColor=p.bg;g.shadowBlur=60;portrait(p,lt,{fh:235,fy:340,fade:210});g.restore();
+  g.save();g.shadowColor=p.bg;g.shadowBlur=40;g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=4;rr(70,1290,940,470,40);g.stroke();g.restore();
+  g.fillStyle='rgba(5,8,22,.78)';rr(70,1290,940,470,40);g.fill();
+  g.textAlign='left';g.textBaseline='middle';g.fillStyle='#fff';g.font=F(34,500);g.fillText(p.first.toUpperCase(),120,1350);g.font=F(66);g.fillText((p.last||p.first).toUpperCase(),120,1412);
+  g.save();g.shadowColor=p.bg;g.shadowBlur=36;g.fillStyle='#fff';g.textAlign='right';g.font=F(200);g.fillText(v+'%',960,1470);g.restore();
+  g.fillStyle='rgba(255,255,255,.18)';g.fillRect(120,1560,840,3);
+  g.globalAlpha=done?.45:1;crestImg(fcr,185,1665,100);g.globalAlpha=1;chev(250,1635,120,60,.7);crestImg(tc,440,1665,110);
+  g.fillStyle='rgba(255,255,255,.7)';g.font=F(26,700);g.textAlign='right';g.fillText('TRANSFER PROBABILITY',960,1665);
  }else{ // STAT CARD: dark premium, player large, glass card with big number and mini route
   g.fillStyle='#0b0f1f';g.fillRect(0,0,1080,1920);const gr=g.createRadialGradient(540,700,50,540,700,900);gr.addColorStop(0,p.bg);gr.addColorStop(1,'rgba(11,15,31,0)');g.fillStyle=gr;g.fillRect(0,0,1080,1920);
   portrait(p,lt,{fh:250,fy:300,fade:220});
