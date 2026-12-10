@@ -13,10 +13,10 @@ for name,wall,trim in [("fac_cream","#F3E3C3","#FFFFFF"),("fac_blue","#9CC7E8","
     d.rectangle([70,196,186,206],fill=trim)
     im.save(f"{T}/{name}.png")
 # paving tiles: 1 tile = 2 m
-im=Image.new("RGB",(256,256),"#E8DCC4"); d=ImageDraw.Draw(im)
+im=Image.new("RGB",(256,256),"#B8A88C"); d=ImageDraw.Draw(im)
 for i in range(4):
     for j in range(4):
-        c=R.choice(["#E8DCC4","#E2D4BA","#EDE3CE","#DDCFB4"]); d.rectangle([i*64+2,j*64+2,i*64+62,j*64+62],fill=c)
+        c=R.choice(["#CDBB9B","#C4B190","#D4C3A4","#BFAA88"]); d.rectangle([i*64+2,j*64+2,i*64+62,j*64+62],fill=c)
 im.save(f"{T}/paving.png")
 # clock face: noon
 im=Image.new("RGB",(512,512),"#F8F1DC"); d=ImageDraw.Draw(im)

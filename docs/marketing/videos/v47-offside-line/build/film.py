@@ -41,6 +41,7 @@ _pl('narr', HOME); _pl('stepper', HOME + 0.75); _pl('baker', BAKER_X); _pl('doct
 _pl('bride', WED_X); _pl('groom', WED_X + 0.8); _pl('def', 0.3, 0.0, math.pi); _pl('keeper', 0.0, -41.0, math.pi)
 W['poof'].scale = (0, 0, 0); W['poof'].location = (0, 0, -50)
 W['ring'].location = (0, 0, -50)
+W['flag'].location = (-90, -95, 0); W['flag'].rotation_euler = (1.25, 0, 0)
 
 # ---------------------------------------------------------------- render setup
 sc.render.engine = 'BLENDER_EEVEE'
@@ -52,7 +53,7 @@ ee.shadow_cascade_size = '2048'
 ee.use_bloom = True; ee.bloom_intensity = 0.03; ee.bloom_threshold = 1.2
 sc.render.resolution_x = RES; sc.render.resolution_y = RES * 16 // 9
 sc.render.fps = FPS
-sc.view_settings.view_transform = 'AgX'
+sc.view_settings.view_transform = 'Standard'
 sc.view_settings.look = 'AgX - Punchy' if 'AgX - Punchy' in [l.identifier for l in bpy.types.ColorManagedViewSettings.bl_rna.properties['look'].enum_items] else 'None'
 sc.render.image_settings.file_format = 'PNG'
 
@@ -81,8 +82,9 @@ PRESETS = {
     'night': dict(hor=(0.20, 0.24, 0.45), zen=(0.05, 0.07, 0.18), sky=1.0, sun=(0.62, 0.72, 1.0), sunE=1.5, rot=(48, 18),
                   haze=(0.14, 0.17, 0.33), win=7.0, cloud=0.04, moon=True),
 }
-def light(p, haze_dist=900.0, shadow_dist=80.0, haze_max=0.85):
+def light(p, haze_dist=1400.0, shadow_dist=80.0, haze_max=0.55, wide=False):
     P = PRESETS[p]
+    W['line_far'].hide_render = not wide; W['line'].hide_render = wide
     mx.inputs[6].default_value = (*P['hor'], 1); mx.inputs[7].default_value = (*P['zen'], 1)
     bg.inputs['Strength'].default_value = P['sky']
     sun_d.color = P['sun']; sun_d.energy = P['sunE']
@@ -167,10 +169,10 @@ def head_turn(name, f, z, dur=8, x=0.0):
     keyi(h, 'rotation_euler', 2, f, h.rotation_euler.z); keyi(h, 'rotation_euler', 2, f + dur, z)
     if x: keyi(h, 'rotation_euler', 0, f, h.rotation_euler.x); keyi(h, 'rotation_euler', 0, f + dur, x)
 
-def flag(x, y, f_up0=None, f_up1=None, down=1.40):
-    p = W['flag']; p.location = (x, y, 0); p.rotation_euler = (0, down, 0)
+def flag(x, y, f_up0=None, f_up1=None, down=1.25):
+    p = W['flag']; p.location = (x, y, 0); p.rotation_euler = (down, 0, 0)
     if f_up0 is not None:
-        keyi(p, 'rotation_euler', 1, f_up0, down); keyi(p, 'rotation_euler', 1, f_up1, -0.05)
+        keyi(p, 'rotation_euler', 0, f_up0, down); keyi(p, 'rotation_euler', 0, f_up1, -0.04)
 
 def hold_crowd(dy_list):
     for f, y in dy_list: keyi(coff, 'location', 1, f, y)
@@ -192,31 +194,31 @@ def s01_feet(f0, f1):
 
 @shot(1.93)
 def s02_world(f0, f1):
-    light('day', haze_dist=2600, shadow_dist=1200, haze_max=0.7)
+    light('day', haze_dist=5000, shadow_dist=1200, haze_max=0.5, wide=True)
     camera(f0, f1, (H + 260, -620, 330), (H + 180, -560, 300), (H - 260, 160, 0), (H - 260, 160, 0), 22)
 
 @shot(3.05)
 def s03_stripe(f0, f1):
-    light('day', haze_dist=2600, shadow_dist=1200, haze_max=0.6)
-    camera(f0, f1, (H - 140, -170, 420), (H + 20, -170, 410), (H - 140, 30, 0), (H + 20, 30, 0), 24)
+    light('day', haze_dist=5000, shadow_dist=1200, haze_max=0.45, wide=True)
+    camera(f0, f1, (H - 120, -110, 230), (H + 10, -110, 225), (H - 120, 20, 0), (H + 10, 20, 0), 24)
 
 @shot(4.1)
 def s04_grass(f0, f1):
-    light('day', haze_dist=700, shadow_dist=120)
-    camera(f0, f1, (H + 16, -7, 2.0), (H + 12, -6.5, 2.0), (H - 300, 1, 1.0), (H - 300, 1, 1.0), 30)
+    light('day', haze_dist=1500, shadow_dist=120)
+    camera(f0, f1, (H + 14, -3.2, 1.5), (H + 11, -3.0, 1.5), (H - 300, 0.5, 1.6), (H - 300, 0.5, 1.6), 30)
 
 @shot(5.86)
 def s05_step(f0, f1):
     light('day', shadow_dist=30)
     step('stepper', F(5.98), -0.95, dur=12)
-    camera(f0, f1, (H + 3.6, -2.2, 0.55), (H + 3.3, -2.0, 0.55), (H + 0.7, -0.35, 0.45), (H + 0.7, -0.45, 0.45), 32)
+    camera(f0, f1, (H + 3.4, -2.6, 0.7), (H + 3.1, -2.4, 0.7), (H + 0.6, -0.4, 0.75), (H + 0.6, -0.5, 0.75), 28)
 
 @shot(6.7)
 def s06_flag(f0, f1):
     light('day', haze_dist=1500, shadow_dist=200)
     W['stepper'][0].location.y = -0.95
     flag(H + 30, -75, F(6.85), F(7.55))
-    camera(f0, f1, (H - 7, -6, 1.3), (H - 7, -6.4, 1.2), (H + 18, -60, 55), (H + 18, -60, 62), 18)
+    camera(f0, f1, (H - 6, -5, 1.4), (H - 6, -5.3, 1.3), (H + 40, -75, 60), (H + 40, -75, 66), 18)
 
 @shot(7.9)
 def s07_gone(f0, f1):
@@ -226,7 +228,7 @@ def s07_gone(f0, f1):
     key(st, 'scale', fg, [1, 1, 1]); key(st, 'scale', fg + 4, [0.01, 0.01, 0.01])
     pf = W['poof']; pf.location = (H + 0.75, -0.95 + 0, 0)
     key(pf, 'scale', fg - 1, [0, 0, 0]); key(pf, 'scale', fg + 3, [1.4, 1.4, 1.4]); key(pf, 'scale', fg + 14, [0, 0, 0])
-    flag(H + 30, -75); W['flag'].rotation_euler.y = -0.05
+    flag(H + 30, -75); W['flag'].rotation_euler.x = -0.04
     camera(f0, f1, (H + 0.2, -5.4, 1.75), (H + 0.3, -5.0, 1.72), (H + 0.6, -0.4, 1.25), (H + 0.6, -0.4, 1.25), 32)
 
 @shot(9.0)
@@ -271,7 +273,7 @@ def s13_shoulder(f0, f1):
 
 @shot(16.9)
 def s14_up(f0, f1):
-    light('day', haze_dist=1200, shadow_dist=300)
+    light('day', haze_dist=3000, shadow_dist=300, haze_max=0.45)
     hold_rig([(F(17.55), 0.0), (F(18.4), -7.0)])
     camera(f0, f1, (H + 30, -70, 50), (H + 24, -66, 48), (H - 40, 4, 0), (H - 40, 4, 0), 26)
 
@@ -283,7 +285,7 @@ def s15_back(f0, f1):
 
 @shot(20.0)
 def s16_dropback(f0, f1):
-    light('day', haze_dist=1200, shadow_dist=300)
+    light('day', haze_dist=3000, shadow_dist=300, haze_max=0.45)
     hold_rig([(F(19.35), -7.0), (F(20.6), 0.0)])
     camera(f0, f1, (H - 70, -55, 38), (H - 64, -52, 36), (H, 4, 0), (H, 4, 0), 26)
 
@@ -297,12 +299,12 @@ def s17_wedding(f0, f1):
 def s18_vows(f0, f1):
     light('day', shadow_dist=30)
     W['bride'][0].location.y = -0.9; W['groom'][0].location.y = -0.9
-    W['bride'][0].rotation_euler.z = -1.35; W['groom'][0].rotation_euler.z = 1.35
-    g = W['groom'][1]; g['armR'].rotation_euler.x = 1.2
-    b = W['bride'][1]; b['armL'].rotation_euler.x = 1.0
-    r = W['ring']; r.location = (WED_X + 0.4, -1.1, 1.32)
+    W['bride'][0].rotation_euler.z = 1.35; W['groom'][0].rotation_euler.z = -1.35
+    g = W['groom'][1]; g['armR'].rotation_euler.x = -1.2
+    b = W['bride'][1]; b['armL'].rotation_euler.x = -1.0
+    r = W['ring']; r.location = (WED_X + 0.4, -1.35, 1.3)
     key(r, 'rotation_euler', F(23.65), [1.57, 0, 0], 'LINEAR'); key(r, 'rotation_euler', F(24.85), [1.57, 0, 3.0], 'LINEAR')
-    camera(f0, f1, (WED_X + 0.4, -3.2, 1.62), (WED_X + 0.4, -2.8, 1.6), (WED_X + 0.4, -0.9, 1.5), (WED_X + 0.4, -0.9, 1.5), 40)
+    camera(f0, f1, (WED_X + 0.4, -4.2, 1.7), (WED_X + 0.4, -3.7, 1.68), (WED_X + 0.4, -0.9, 1.45), (WED_X + 0.4, -0.9, 1.45), 32)
 
 @shot(24.85)
 def s19_backinline(f0, f1):
@@ -316,14 +318,14 @@ def s20_question(f0, f1):
     light('day', shadow_dist=30)
     W['stepper'][0].scale = (0.01, 0.01, 0.01)
     head_turn('narr', F(26.9), 0.95, dur=14)
-    camera(f0, f1, (H - 1.5, -2.7, 1.72), (H - 1.1, -2.1, 1.74), (H - 0.1, 0, 1.62), (H - 0.1, 0, 1.64), 35)
+    camera(f0, f1, (H + 1.7, -2.7, 1.72), (H + 1.3, -2.1, 1.74), (H + 0.1, 0, 1.6), (H + 0.1, 0, 1.62), 35)
 
 @shot(29.0)
 def s21_moves(f0, f1):
-    light('day', haze_dist=500, shadow_dist=80)
+    light('day', haze_dist=1500, shadow_dist=80)
     W['stepper'][0].scale = (0.01, 0.01, 0.01)
     W['narr'][1]['head'].rotation_euler.z = 0.95
-    camera(f0, f1, (H - 1.3, 1.5, 1.95), (H - 0.6, 1.4, 1.95), (H + 200, -3, 0.8), (H + 200, -3, 0.8), 32)
+    camera(f0, f1, (H - 1.3, 0.9, 1.95), (H - 0.7, 0.85, 1.95), (H + 200, -2, 0.9), (H + 200, -2, 0.9), 32)
 
 NX0 = H + 3
 @shot(31.4)
@@ -348,11 +350,11 @@ def s24_farms(f0, f1):
     x0 = -452
     W['narr'][0].rotation_euler.z = math.pi / 2
     walk('narr', f0, f1, (x0, 1.7, 0), (x0 + 1.6, 1.7, 0))
-    camera(f0, f1, (x0 - 5.0, 12.0, 1.5), (x0 - 3.6, 12.0, 1.5), (x0 + 1, 1.6, 1.3), (x0 + 2.4, 1.6, 1.3), 26)
+    camera(f0, f1, (x0 - 5.0, 14.0, 2.3), (x0 - 3.6, 14.0, 2.3), (x0 + 1, 1.6, 1.0), (x0 + 2.4, 1.6, 1.0), 26)
 
 @shot(35.6)
 def s25_end(f0, f1):
-    light('night', haze_dist=500, shadow_dist=200)
+    light('night', haze_dist=1500, shadow_dist=200)
     W['narr'][0].rotation_euler.z = math.pi / 2
     walk('narr', f0, f1, (-44, 1.7, 0), (-41.6, 1.7, 0))
     camera(f0, f1, (-110, 70, 52), (-100, 66, 48), (-10, -6, 0), (-10, -6, 0), 26)
@@ -371,7 +373,7 @@ def s27_oneman(f0, f1):
 
 @shot(40.7)
 def s28_stepsup(f0, f1):
-    light('dawn', haze_dist=600, shadow_dist=150)
+    light('dawn', haze_dist=2500, shadow_dist=150, haze_max=0.45)
     hold_rig([(F(41.15), 0.0), (F(41.75), -4.0)])
     d = W['def'][1]
     for p, a in (('legR', 0.5), ('legL', -0.3)):
@@ -380,13 +382,13 @@ def s28_stepsup(f0, f1):
 
 @shot(42.95)
 def s29_drops(f0, f1):
-    light('dawn', haze_dist=800, shadow_dist=250)
+    light('dawn', haze_dist=2500, shadow_dist=250, haze_max=0.45)
     hold_rig([(F(42.95), -4.0), (F(43.45), -4.0), (F(44.2), 0.0)])
     camera(f0, f1, (28, -48, 26), (26, -46, 25), (-110, 2, 0), (-110, 2, 0), 28)
 
 @shot(45.25)
 def s30_never_rule(f0, f1):
-    light('dawn', haze_dist=500, shadow_dist=120)
+    light('dawn', haze_dist=1800, shadow_dist=120)
     camera(f0, f1, (2.4, -1.5, 0.35), (1.8, -1.3, 0.38), (-80, 0.4, 0.6), (-80, 0.4, 0.6), 24)
 
 @shot(47.0)
@@ -396,7 +398,7 @@ def s31_him(f0, f1):
 
 @shot(48.33)
 def s32_keeper(f0, f1):
-    light('dawn', haze_dist=700, shadow_dist=200)
+    light('dawn', haze_dist=2500, shadow_dist=200, haze_max=0.45)
     camera(f0, f1, (5, -62, 17), (4, -58, 15.5), (-14, 4, 0), (-14, 4, 0), 26)
 
 @shot(50.9)
@@ -428,7 +430,7 @@ def s36_onside(f0, f1):
 
 @shot(59.4)
 def s37_through(f0, f1):
-    light('dawn', haze_dist=900, shadow_dist=400)
+    light('dawn', haze_dist=3000, shadow_dist=400, haze_max=0.45)
     place('narr', -0.95, 0.0, 0.0)
     camera(f0, f1, (2, -78, 22), (3, -96, 32), (-40, 10, 0), (-40, 10, 0), 22)
 
@@ -462,16 +464,16 @@ def s41_didntmove(f0, f1):
 def s42_noflag(f0, f1):
     light('night', haze_dist=1500, shadow_dist=200)
     place('narr', -0.95, -0.9, 0.0)
-    p = W['flag']; p.location = (-40, -80, 0)
-    for f, v in ((F(68.4), 1.40), (F(68.8), 1.33), (F(69.2), 1.40), (F(69.9), 1.40)):
-        keyi(p, 'rotation_euler', 1, f, v)
-    camera(f0, f1, (-1.2, -2.0, 0.5), (-1.2, -2.2, 0.55), (-32, -70, 14), (-32, -70, 16), 22)
+    p = W['flag']; p.location = (-60, -60, 0); p.rotation_euler = (1.25, 0, 0)
+    for f, v in ((F(68.45), 1.25), (F(68.85), 1.17), (F(69.25), 1.25), (F(69.9), 1.25)):
+        keyi(p, 'rotation_euler', 0, f, v)
+    camera(f0, f1, (-1.0, -1.6, 0.55), (-1.0, -1.9, 0.6), (-25, -100, 14), (-25, -100, 15), 20)
 
 @shot(69.9)
 def s43_smile(f0, f1):
     light('night', shadow_dist=20)
     place('narr', -0.95, -0.9, 0.0)
-    W['flag'].location = (-40, -80, 0); W['flag'].rotation_euler.y = 1.40
+    W['flag'].location = (-60, -60, 0); W['flag'].rotation_euler = (1.25, 0, 0)
     W['narr'][1]['head'].rotation_euler.z = 0.0
     # he looks back over his shoulder towards the defender, then smiles
     head_turn('narr', F(70.15), 1.1, dur=12)

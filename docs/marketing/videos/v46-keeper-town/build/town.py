@@ -163,19 +163,19 @@ class Person:
         s.head = reg(box((0.5, 0.46, 0.46), (0, 0, hz), mk, "bottom", s.root, bevel=0.11, name=name + "_head"))
         s.top = hz + 0.46
         # face
-        s.eyes = []
+        s.eye_l = []
         if S: eyem = mat("#2E2C29", 0.9)
         else: eyem = BLACK
         for side in (-1, 1):
             e = sph((0.085, 0.04, 0.12), (side * 0.105, -0.225, 0.25), eyem, s.head, name=name + "_eye")
             if not simple and not S:
                 sph((0.03, 0.02, 0.03), (side * 0.105 + 0.018, -0.245, 0.275), mat("#FFFFFF", 0.2, 0.3), s.head, name=name + "_hl")
-            s.eyes.append(reg(e))
-        s.brows = []
+            s.eye_l.append(reg(e))
+        s.brw = []
         if not simple:
             for side in (-1, 1):
                 b = box((0.13, 0.03, 0.03), (side * 0.105, -0.232, 0.36), mh if not S else mat("#5E5A53", 0.9), "center", s.head, name=name + "_brow")
-                s.brows.append(reg(b))
+                s.brw.append(reg(b))
             s.mouth = reg(box((0.12, 0.02, 0.025), (0, -0.232, 0.12), mat("#7A2E2E", 0.6) if not S else mat("#4A4740", 0.9), "center", s.head, name=name + "_mouth"))
         # hair
         if style == "short":
@@ -191,7 +191,6 @@ class Person:
             box((0.5, 0.08, 0.16), (0, 0.235, 0.22), mh, "bottom", s.head, bevel=0.03)
             box((0.22, 0.03, 0.05), (0, -0.235, 0.06), mh, "center", s.head, bevel=0.015)  # moustache
             # glasses
-            for side in (-1, 1): box((0.16, 0.02, 0.13), (side * 0.105, -0.245, 0.25), mat("#3A3A3A", 0.4), "center", s.head, name=name + "_gl")
         elif style == "long":
             box((0.56, 0.52, 0.13), (0, 0.0, 0.41), mh, "bottom", s.head, bevel=0.05)
             box((0.58, 0.2, 0.6), (0, 0.2, -0.12), mh, "bottom", s.head, bevel=0.05)
@@ -206,7 +205,7 @@ class Person:
 
     # ---- poses (angles in radians); f = frame
     def rest(s, f):
-        for o in [s.root] + s.legs + s.arms + [s.torso, s.head] + s.eyes + s.brows + ([s.mouth] if hasattr(s, "mouth") else []):
+        for o in [s.root] + s.legs + s.arms + [s.torso, s.head] + s.eye_l + s.brw + ([s.mouth] if hasattr(s, "mouth") else []):
             for (oo, l, r, sc) in ACTORS:
                 if oo is o: K(o, f, l, r, sc)
 
@@ -227,12 +226,12 @@ class Person:
 
     def brows(s, f, mood="flat"):
         a = {"flat": 0.0, "worried": 0.35, "angry": -0.35, "sly": -0.2}[mood]
-        for i, b in enumerate(s.brows):
+        for i, b in enumerate(s.brw):
             side = (-1, 1)[i]; zz = 0.36 + (0.02 if mood == "worried" else 0)
             K(b, f, loc=(side * 0.105, -0.232, zz), rot=(0, side * a, 0))
 
     def eyes(s, f, h=1.0, dx=0.0):
-        for i, e in enumerate(s.eyes):
+        for i, e in enumerate(s.eye_l):
             side = (-1, 1)[i]
             K(e, f, loc=(side * 0.105 + dx, -0.225, 0.25), sc=(0.085, 0.04, 0.12 * h))
 
@@ -339,7 +338,7 @@ def build():
     clk = plane(4.6, 4.6, (-18.5, 25.97, 21.0), uvmat("clock", "clock.png", rough=0.4), rot=(math.pi / 2, 0, 0))
     W["clock"] = Vector((-18.5, 25.9, 21.0))
     # town hall on the right (front faces -X at x=20)
-    th = box((10, 26, 13), (25, 10, 0), mat("#EFE6D2", 0.7), "bottom")
+    th = box((10, 26, 13), (25, 10, 0), mat("#B9573F", 0.75), "bottom")
     box((10.8, 27, 0.8), (25, 10, 13), mat("#D8CDB5"), "bottom")
     for k in range(6): cyl(0.45, 11.5, (19.6, -1.5 + k * 4.6, 0), mat("#FFFFFF", 0.5))
     box((1.2, 27, 1.0), (19.6, 10, 11.5), mat("#D8CDB5"), "bottom")
@@ -486,7 +485,8 @@ def build():
     box((0.6, 0.6, 0.5), (-80, -80.4, 0), mat("#8B5A2B"), "bottom")
     cyl(0.04, 0.5, (-78.9, -78.6, 0.95), mat("#2E3440")); sph((0.3, 0.3, 0.2), (-78.9, -78.6, 1.5), mat("#F4D35E", 0.4, 1.5))
     # ---------- LENSES studio (x=-80, y=90)
-    box((30, 30, 0.05), (-80, 90, 0), mat("#20232A", 0.7), "bottom"); box((30, 0.5, 14), (-80, 97, 0), mat("#252A33", 0.8), "bottom")
+    W["studio"] = [reg(box((30, 30, 0.05), (-80, 90, 0), mat("#20232A", 0.7), "bottom")), reg(box((30, 0.5, 14), (-80, 97, 0), mat("#252A33", 0.8), "bottom"))]
+    for o in W["studio"]: o.scale = (0.001, 0.001, 0.001); reg_fix(o)
     rig = box((3.4, 1.2, 1.6), (-80, 92, 2.2), mat("#B8BEC6", 0.35), "bottom", bevel=0.12)
     W["lenses"] = []
     for dx in (-0.8, 0.8):

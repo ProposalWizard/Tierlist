@@ -326,6 +326,8 @@ def build():
     mb = MB(); chalk = mat('chalk', (1, 1, 1), emit=0.25, rough=0.9)
     mb.box((X_END - X_START, 1.0, 0.04), ((X_START + X_END) / 2, 0, 0.02), chalk)
     W['line'] = mb.obj('chalkline'); W['line'].parent = rig
+    mb = MB(); mb.box((X_END - X_START + 4000, 9.0, 0.03), ((X_START + X_END) / 2 - 2000, -3.0, 0.015), chalk)
+    W['line_far'] = mb.obj('chalkline_far'); W['line_far'].parent = rig; W['line_far'].hide_render = True
     # crowd on the line
     heroes = [HOME, HOME + 0.75, BAKER_X, DOCTOR_X, WED_X, WED_X + 0.8, -1.3]
     xs = []; x = X_START + 1
@@ -380,14 +382,14 @@ def build():
     W['market'] = mb.obj('market')
     # farms: crop rows + barns + hay
     mb = MB()
-    crops = [mat('cropA', (0.86, 0.78, 0.42)), mat('cropB', (0.55, 0.78, 0.35)), mat('soil', (0.6, 0.45, 0.32))]
+    crops = [mat('cropA', (0.98, 0.85, 0.40)), mat('cropB', (0.70, 0.90, 0.40)), mat('soil', (0.6, 0.45, 0.32))]
     for fx in range(int(FARMS[0]) + 10, int(FARMS[1]) - 10, 60):
         for r in range(14):
-            mb.box((50, 1.6, 0.6), (fx + 25, 8 + r * 3.2, 0.3), crops[(fx // 60 + r // 7) % 2])
+            mb.box((50, 1.4, 1.1), (fx + 25, 8 + r * 3.2, 0.55), crops[(fx // 60 + r // 7) % 2])
         mb.box((50, 44, 0.05), (fx + 25, 30, 0.02), crops[2])
     for bx in range(int(FARMS[0]) + 40, int(FARMS[1]), 120):
         red = mat('barn', (0.85, 0.35, 0.32))
-        mb.box((14, 10, 7), (bx, 60, 3.5), red); mb.prism(15, 11, 4, (bx, 60, 7), mat('roof1', (0.45, 0.55, 0.78)))
+        mb.box((14, 10, 7), (bx, 62, 3.5), red); mb.prism(15, 11, 4, (bx, 62, 7), mat('roof1', (0.45, 0.55, 0.78)))
         for h in range(4): mb.cone(1.3, 1.3, 1.6, (bx + 12 + h * 3, 52, 0.8), mat('hay', (0.95, 0.82, 0.45)), seg=10, smooth=True)
     W['farms'] = mb.obj('farms')
     # clouds and mountains
@@ -423,7 +425,7 @@ def build():
     L = 130.0
     mb.cone(1.6, 1.4, L, (0, 0, L / 2), pole, seg=10, smooth=True)
     yel = mat('flagyellow', (1.0, 0.84, 0.05), emit=0.15)
-    mb.box((1.2, 56, 40), (0, 28, L - 22), yel)
+    mb.box((56, 1.2, 40), (28, 0, L - 22), yel)
     mb.sphere(3.0, (0, 0, L + 1), pole, seg=10)
     fo = mb.obj('giantflag'); fo.parent = piv
     W['flagobj'] = fo
