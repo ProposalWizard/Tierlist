@@ -80,7 +80,7 @@ def build():
         for k in range(1, ROWS - 10):
             x = -length / 2 + 2 + R.uniform(0, 1)
             while x < length / 2 - 2:
-                if R.random() < 0.42 and not (sname == 'N' and -24 < x < 24 and k < 9) and not (sname == 'Wst' and -14 < x < 14 and k < 7):
+                if R.random() < 0.3 and not (sname == 'N' and -24 < x < 24 and k < 9) and not (sname == 'Wst' and -14 < x < 14 and k < 7):
                     pts[R.randrange(10)].append((x, tier_y(k) + 0.25, tier_top(k)))
                 x += R.uniform(0.8, 1.6)
         for i in range(10):
@@ -200,3 +200,47 @@ def build():
     mb = MB(); mb.sphere(50, (0, 0, 0), mat('moon', (1, 0.97, 0.88), emit=4.0, haze=False), seg=16)
     W['moon'] = mb.obj('moon', loc=(-1400, -2600, 800))
     return W
+
+
+def realize_all():
+    """Turn every vertex-instanced crowd/house/tree host into one plain mesh per source mesh (far fewer draw calls)."""
+    import numpy as np
+    bpy.context.view_layer.update()
+    groups = {}
+    for host in [o for o in bpy.data.objects if o.instance_type == 'VERTS']:
+        ch = [c for c in host.children]
+        if not ch: continue
+        me = ch[0].data
+        mw = np.array(host.matrix_world)
+        pts = np.array([v.co[:] for v in host.data.vertices])
+        if len(pts):
+            P = np.c_[pts, np.ones(len(pts))] @ mw.T  # instance origins
+            lin = mw[:3, :3]
+            groups.setdefault(me.name, []).append((P[:, :3], lin))
+        for c in ch: bpy.data.objects.remove(c)
+        bpy.data.objects.remove(host)
+    out = []
+    for name, lst in groups.items():
+        src = bpy.data.meshes[name]
+        nv = len(src.vertices); co = np.zeros(nv * 3); src.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        nl = len(src.loops); vi = np.zeros(nl, int); src.loops.foreach_get('vertex_index', vi)
+        npoly = len(src.polygons)
+        ls = np.zeros(npoly, int); lt = np.zeros(npoly, int); mi = np.zeros(npoly, int); sm = np.zeros(npoly, bool)
+        src.polygons.foreach_get('loop_start', ls); src.polygons.foreach_get('loop_total', lt)
+        src.polygons.foreach_get('material_index', mi); src.polygons.foreach_get('use_smooth', sm)
+        V = []; n = 0
+        for P, lin in lst:
+            loc = co @ lin.T
+            V.append((loc[None, :, :] + P[:, None, :]).reshape(-1, 3)); n += len(P)
+        V = np.concatenate(V)
+        me = bpy.data.meshes.new(name + '_real')
+        me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel())
+        me.loops.add(nl * n); me.loops.foreach_set('vertex_index', (vi[None, :] + (np.arange(n) * nv)[:, None]).ravel())
+        me.polygons.add(npoly * n)
+        me.polygons.foreach_set('loop_start', (ls[None, :] + (np.arange(n) * nl)[:, None]).ravel())
+        me.polygons.foreach_set('loop_total', np.tile(lt, n)); me.polygons.foreach_set('material_index', np.tile(mi, n))
+        me.polygons.foreach_set('use_smooth', np.tile(sm, n))
+        me.update(calc_edges=True)
+        for m in src.materials: me.materials.append(m)
+        ob = bpy.data.objects.new(name + '_real', me); bpy.context.scene.collection.objects.link(ob); out.append(ob)
+    return out

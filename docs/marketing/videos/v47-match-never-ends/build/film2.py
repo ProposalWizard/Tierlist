@@ -17,6 +17,8 @@ END = json.load(open(WORK + 'timed.json'))['dur']
 
 sc = bpy.context.scene
 W = S.build()
+S.realize_all()
+W['crowd'] = []
 coll = sc.collection
 def NP(x, k, dy=0.25):  # a spot on tier k of the main (N) stand
     return Vector((x, 44 + S.tier_y(k) + dy, S.tier_top(k)))
@@ -127,8 +129,8 @@ for i in range(5):
 # ---------------------------------------------------------------- render setup
 sc.render.engine = 'BLENDER_EEVEE'
 ee = sc.eevee
-ee.taa_render_samples = SAMPLES; ee.use_gtao = True; ee.gtao_distance = 1.2; ee.use_soft_shadows = True
-ee.shadow_cascade_size = '2048'; ee.use_bloom = True; ee.bloom_intensity = 0.03; ee.bloom_threshold = 1.2
+ee.taa_render_samples = SAMPLES; ee.use_gtao = (arg('--ao', '1') == '1'); ee.gtao_distance = 1.2; ee.use_soft_shadows = (arg('--soft', '0') == '1')
+ee.shadow_cascade_size = '1024'; ee.use_bloom = True; ee.bloom_intensity = 0.03; ee.bloom_threshold = 1.2
 sc.render.resolution_x = RES; sc.render.resolution_y = RES * 16 // 9; sc.render.fps = FPS
 sc.view_settings.view_transform = 'Standard'
 sc.render.image_settings.file_format = 'PNG'
@@ -137,7 +139,7 @@ cam = bpy.data.objects.new('Cam', cam_d); coll.objects.link(cam); sc.camera = ca
 tgt = bpy.data.objects.new('Tgt', None); coll.objects.link(tgt)
 c = cam.constraints.new('TRACK_TO'); c.target = tgt; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
 sun_d = bpy.data.lights.new('Sun', 'SUN'); sun = bpy.data.objects.new('Sun', sun_d); coll.objects.link(sun)
-sun_d.angle = math.radians(3); sun_d.shadow_cascade_count = 4
+sun_d.angle = math.radians(3); sun_d.shadow_cascade_count = 2
 wo = bpy.data.worlds.new('W'); sc.world = wo; wo.use_nodes = True
 nt = wo.node_tree; bg = nt.nodes['Background']
 tc = nt.nodes.new('ShaderNodeTexCoord'); sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Generated'], sp.inputs[0])
@@ -287,7 +289,6 @@ def s10_clock9000(f0, f1):
 @shot(16.2)
 def s11_sleep(f0, f1):
     light('night', shadow_dist=30)
-    for i, ch in enumerate(W['crowd']): ch.data = W['crowd_closed'][i % 10]
     p = NP(-8, 2)
     camera(f0, f1, (p.x - 2.4, p.y - 2.6, p.z + 1.4), (p.x - 1.2, p.y - 2.6, p.z + 1.4), (p.x + 0.5, p.y, p.z + 0.5), (p.x + 1.7, p.y, p.z + 0.5), 30)
 @shot(18.05)
@@ -517,9 +518,10 @@ for i in sel(SHOTS, len(L)):
             sc.frame_set(f0); sc.render.filepath = WORK + 'photo_src.png'; bpy.ops.render.render(write_still=True)
             continue
         d = WORK + 'frames/%02d/' % i; os.makedirs(d, exist_ok=True)
-        sc.frame_start = f0; sc.frame_end = f1; sc.render.filepath = d + 'f_'
+        sc.frame_start = f0; sc.frame_end = f1; sc.frame_step = 2; sc.render.filepath = d + 'f_'
         bpy.ops.render.render(animation=True)
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', '30', '-start_number', str(f0), '-i', d + 'f_%04d.png',
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', '15', '-pattern_type', 'glob', '-i', d + 'f_*.png',
+                        '-vf', 'minterpolate=fps=30:mi_mode=blend',
                         '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', WORK + 'shots/%02d.mp4' % i], check=True)
         for x in os.listdir(d): os.remove(d + x)
         os.rmdir(d)

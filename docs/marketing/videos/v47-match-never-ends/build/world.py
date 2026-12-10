@@ -199,7 +199,7 @@ def person_geo(get, look):
     # head
     mb, Mx = get('head')
     LP = look.get('low')
-    mb.box((0.5, 0.46, 0.46), (0, 0, 0.25), skin, Mx, bevel=0.1, smooth=True, seg=1 if LP else 3)
+    mb.box((0.5, 0.46, 0.46), (0, 0, 0.25), skin, Mx, bevel=0 if LP else 0.1, smooth=not LP)
     e = look.get('eyes', 'open')
     for sx in (-0.105, 0.105):
         if e == 'open' and LP:
