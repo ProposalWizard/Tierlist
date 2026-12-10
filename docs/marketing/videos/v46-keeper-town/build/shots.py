@@ -46,7 +46,29 @@ def bigarm(f0, e, target, frm=None, gap=0.9, travel=4.0, arrive=0.6):
     K(BIGARM, e, tuple(tip - d * 0.15), tuple(rot), 1.0)
 
 # ------------------------------------------------------------------ helpers
+CAMLOG = []
+def KM(p):
+    """a point near the keeper, carried along when the keeper grows: the framing of a keeper close-up stays the same"""
+    return (p[0] * KF, 29.2 + (p[1] - 29.2) * KF, KZ + p[2] * KF)
+def KH(p):
+    """a look-at point on the keeper's body: same spot, raised to the bigger keeper's height"""
+    return (p[0], p[1], KZ + p[2] * KF)
+
+def clear_sightlines():
+    """sink any look-pass extra that stands on or near a camera's line of sight (first 12 m of every shot)"""
+    if not LOOK: return 0
+    n = 0
+    for pr in W.get("extras", []):
+        q = Vector((pr.root.location.x, pr.root.location.y, 1.0))
+        for (p, t) in CAMLOG:
+            a = Vector(p); d = Vector(t) - a; L_ = min(d.length, 12.0); d.normalize()
+            u = max(0.0, min(L_, (q - a).dot(d))); dist = ((a + d * u) - q); dist.z *= 0.5
+            if dist.length < 1.4 or (Vector((p[0], p[1])) - q.xy).length < 2.2:
+                pr.root.location.z = -60; n += 1; break
+    return n
+
 def cam(f0, e, p0, t0, p1=None, t1=None, lens0=30, lens1=None):
+    CAMLOG.append((p0, t0)); CAMLOG.append((p1 or p0, t1 or t0))
     prev = None
     for f, p, t, l in ((f0, p0, t0, lens0), (e, p1 or p0, t1 or t0, lens1 or lens0)):
         d = Vector(t) - Vector(p); r = d.to_track_quat("-Z", "Y").to_euler()
@@ -84,7 +106,7 @@ def kp_ready(f):
     KP.arm(f, 0, -0.45, 0.75); KP.arm(f, 1, -0.45, -0.75); KP.look(f, 0, 0)
     KP.brows(f, "angry")
 
-DIVE = dict(tilt=0.85, x=0.7, z=1.0) if not LOOK else dict(tilt=1.15, x=1.2, z=0.6)
+DIVE = dict(tilt=0.85, x=0.7, z=1.0) if not LOOK else dict(tilt=1.0, x=1.5, z=0.6)
 def kp_dive(f, side=1, h=4.6):
     """side=+1: dives to +X (the kicker's right); the lead glove reaches for (side*7, h)"""
     KP.at(f, (side * DIVE["x"], 29.0, KZ + DIVE["z"]), 0.0)
@@ -135,7 +157,7 @@ def s1b(f0, e):
 def s2(f0, e):
     kp_ready(f0); kp_ready(e)
     MAN.at(f0, (-0.5, 14.6, 0), math.pi); MAN.at(e, (-0.5, 14.6, 0), math.pi)
-    cam(f0, e, (1.3, 10.2, 1.5), (0, 26, 4.5), (1.0, 11.6, 1.5), (0, 26, 4.8), 26, 27)
+    cam(f0, e, (1.3, 10.2, 1.5), KH((0, 26, 4.5)), (1.0, 11.6, 1.5), KH((0, 26, 4.8)), 26, 27)
 
 def s3a(f0, e):
     kp_ready(f0); kp_ready(e)
@@ -385,11 +407,11 @@ ROOF = (-11.0, 30.35, 15.95)
 def s20a(f0, e):
     kp_ready(f0); kp_ready(e)
     THEO.at(f0, ROOF, 0.15); THEO.at(e, ROOF, 0.15); THEO.sit(f0); THEO.sit(e); THEO.look(f0, -0.3, 0.2); THEO.look(e, -0.45, 0.25)
-    cam(f0, e, (-13.6, 31.6, 18.6), (-1.0, 22.0, 6.0), (-13.4, 31.2, 18.4), (-1.0, 22.0, 5.6), 26, 27)
+    cam(f0, e, (-13.6, 31.6, 18.6), KH((-1.0, 22.0, 6.0)), (-13.4, 31.2, 18.4), KH((-1.0, 22.0, 5.6)), 26, 27)
 
 def s20b(f0, e):
     kp_ready(f0); kp_ready(e)
-    cam(f0, e, (1.1, 21.0, 6.3), (0, 28.6, 7.15), (0.8, 22.6, 6.6), (0, 28.6, 7.15), 34, 36)
+    cam(f0, e, KM((1.1, 21.0, 6.3)), KM((0, 28.6, 7.15)), KM((0.8, 22.6, 6.6)), KM((0, 28.6, 7.15)), 34, 36)
 
 def s21a(f0, e):
     kp_ready(f0); kp_ready(e)
@@ -405,7 +427,7 @@ def s21b(f0, e):
     THEO.leg(f0, 1, -0.2); THEO.leg(e, 1, -0.9)
     g = kp_glove(fk + 11, side); K(BALL, f0, tuple(SPOT)); arc(BALL, fk, fk + 11, SPOT, g, 0.8, hold_to=e)
     EV.append(("kick", fk / FPS)); EV.append(("thud", (fk + 11) / FPS))
-    cam(f0, e, (-2.2, 9.6, 2.6), (2.0, 26, 4.2), (-2.0, 10.4, 2.6), (2.2, 26, 4.4), 24, 25)
+    cam(f0, e, (-2.2, 9.6, 2.6), KH((2.0, 26, 4.2)), (-2.0, 10.4, 2.6), KH((2.2, 26, 4.4)), 24, 25)
 
 def s21c(f0, e):
     side = -1; fk = f0 + 3; K_ = W["kid_a"]
@@ -440,7 +462,7 @@ def s23c(f0, e):
     kp_ready(f0); kp_ready(e)
     for k in range(0, e - f0 + 1, 10):
         KP.eyes(f0 + k, 1.0, 0.03 * (1 if (k // 10) % 2 else -1))
-    cam(f0, e, (0.35, 25.2, 7.2), (0, 28.4, 7.15), (0.3, 25.9, 7.2), (0, 28.4, 7.15), 32, 34)
+    cam(f0, e, KM((0.35, 25.2, 7.2)), KM((0, 28.4, 7.15)), KM((0.3, 25.9, 7.2)), KM((0, 28.4, 7.15)), 32, 34)
 
 def s24(f0, e):
     fw = int(round((wt(24, 3) - 0.0) * FPS))
@@ -501,7 +523,7 @@ def s28(f0, e):
     THEO.leg(f0, 1, 0.6); THEO.leg(e, 1, 1.0); THEO.leg(e, 0, -0.2); THEO.arm(e, 0, 0, 0.7); THEO.arm(e, 1, 0, -0.7)
     K(BALL, f0, tuple(SPOT)); K(BALL, e, tuple(SPOT))
     EV.append(("whoosh", (f0 + 1) / FPS))
-    cam(f0, e, (-1.3, 6.6, 3.0), (1.8, 26, 4.2), (-1.2, 7.3, 3.0), (1.8, 26, 4.2), 23, 23)
+    cam(f0, e, (-1.3, 6.6, 3.0), KH((4.5 if LOOK else 1.8, 26, 4.2)), (-1.2, 7.3, 3.0), KH((4.5 if LOOK else 1.8, 26, 4.2)), 21 if LOOK else 23, 21 if LOOK else 23)
 
 def s29a(f0, e):
     kp_dive(f0, 1); kp_dive(e, 1); fk = f0 + 12
@@ -519,7 +541,8 @@ def s29b(f0, e):
     KP.eyes(f0, 1.15, -0.035); KP.eyes(e, 1.35, -0.045); KP.brows(f0, "worried"); KP.brows(e, "worried")
     THEO.at(f0, (-0.3, 15.0, 0), math.pi); THEO.at(e, (-0.3, 15.0, 0), math.pi); THEO.leg(f0, 1, -0.3); THEO.leg(e, 1, -0.3)
     K(BALL, f0, (0.0, 17.2, 1.15), (0, 0, 0)); K(BALL, e, (0.0, 19.2, 2.25), (1.2, 0.4, 0))
-    cam(f0, e, (0.45, 15.9, 0.45), (0.4, 24.0, 3.0), (0.42, 16.2, 0.5), (0.4, 24.0, 3.1), 22, 23)
+    if LOOK: cam(f0, e, (0.35, 15.95, 0.5), (3.6, 24.0, 4.6), (0.33, 16.2, 0.55), (3.6, 24.0, 4.7), 17, 18)
+    else: cam(f0, e, (0.45, 15.9, 0.45), (0.4, 24.0, 3.0), (0.42, 16.2, 0.5), (0.4, 24.0, 3.1), 22, 23)
 
 def s17c(f0, e):
     s17a(f0, e)
@@ -532,7 +555,7 @@ def s22c(f0, e):
 def s24b(f0, e):
     kp_ready(f0); kp_ready(e)
     KP.eyes(f0, 1.0, 0.0); KP.eyes(f0 + 6, 1.0, -0.035); KP.eyes(f0 + 14, 1.0, 0.035); KP.eyes(e, 1.0, 0.035)
-    cam(f0, e, (-0.6, 25.6, 7.0), (0, 28.4, 7.15), (-0.45, 26.2, 7.05), (0, 28.4, 7.15), 30, 33)
+    cam(f0, e, KM((-0.6, 25.6, 7.0)), KM((0, 28.4, 7.15)), KM((-0.45, 26.2, 7.05)), KM((0, 28.4, 7.15)), 30, 33)
 
 SHOTS = [
     (0.0, s1a), (S(1, 7), s1b), (S(2), s2), (S(3), s3a), (S(3, 3), s3b), (S(4), s4), (S(5), s5a), (S(5, 4), s5b), (S(6), s6),
@@ -587,6 +610,7 @@ def setup_render(scale=1.0, samples=5):
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
     rng = build_anim()
+    print("CLEARED", clear_sightlines())
     json.dump({"shots": [(f0, f1, fn.__name__) for f0, f1, fn in rng], "events": EV, "nframes": NFRAMES, "end_t": END_T},
               open(os.environ.get("V46_SHOTS", WORK + "/shots.json"), "w"), indent=0)
     if a[0] == "list":
