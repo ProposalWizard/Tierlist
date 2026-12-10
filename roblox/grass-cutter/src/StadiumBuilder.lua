@@ -58,7 +58,12 @@ local function label(p, text, color, face, font)
 	g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	local w, h = p.Size.X, p.Size.Y
 	if g.Face == Enum.NormalId.Top or g.Face == Enum.NormalId.Bottom then h = p.Size.Z end
-	g.CanvasSize = Vector2.new(1000, math.max(40, math.floor(1000 * h / math.max(w, 0.01))))
+	local ratio = w / math.max(h, 0.01)
+	if ratio >= 10 then
+		g.CanvasSize = Vector2.new(math.min(4000, math.floor(80 * ratio)), 80) -- long LED strips keep their letters in shape
+	else
+		g.CanvasSize = Vector2.new(1000, math.max(40, math.floor(1000 / ratio)))
+	end
 	g.LightInfluence = 0.3
 	local t = Instance.new("TextLabel")
 	t.Size = UDim2.fromScale(1, 1)
@@ -98,13 +103,23 @@ function B.grid(club)
 	local W = club.pitch[2] * S
 	local gx = L / 2 + Config.END_MARGIN_METRES * S
 	local gz = W / 2 + Config.SIDE_MARGIN_METRES * S
-	local cs = Config.CELL_METRES * S
-	local nx = math.max(1, math.floor(2 * gx / cs + 0.5))
-	local nz = math.max(1, math.floor(2 * gz / cs + 0.5))
+	local nx, nz, csx, csz
+	if Config.GRASS_STYLE == "terrain" then
+		-- squares sit exactly on Roblox's 4-stud terrain grid (an even count keeps the edges on it)
+		nx = 2 * math.ceil(gx / 4)
+		nz = 2 * math.ceil(gz / 4)
+		csx, csz = 4, 4
+		gx, gz = nx * 2, nz * 2
+	else
+		local cs = Config.CELL_METRES * S
+		nx = math.max(1, math.floor(2 * gx / cs + 0.5))
+		nz = math.max(1, math.floor(2 * gz / cs + 0.5))
+		csx, csz = 2 * gx / nx, 2 * gz / nz
+	end
 	local areaM2 = (2 * gx / S) * (2 * gz / S)
 	return {
 		L = L, W = W, gx = gx, gz = gz, nx = nx, nz = nz,
-		csx = 2 * gx / nx, csz = 2 * gz / nz, total = nx * nz,
+		csx = csx, csz = csz, total = nx * nz,
 		bladesPerCell = math.floor(areaM2 * Config.BLADES_PER_SQ_METRE / (nx * nz)),
 	}
 end
@@ -137,6 +152,7 @@ local SIDE_INDEX = { W = 1, E = 2, N = 3, S = 4 }
 
 ---------------------------------------------------------------- one stand
 local ROW_DEPTH = 0.8 * S
+local RAIL = Color3.fromRGB(200, 204, 210)
 local function seatColourFor(club)
 	if club.seat then return hex(club.seat) end
 	local c = hex(club.primary)
@@ -144,7 +160,29 @@ local function seatColourFor(club)
 	return c
 end
 
--- Returns depth (studs behind the front) and height of the stand.
+-- A glowing LED strip with words on it, facing the pitch.
+local function ledRibbon(model, cf, len, h, club, words)
+	local p = part(model, Vector3.new(len, h, 0.3), cf, BLACK, M.SmoothPlastic, { name = "LED", collide = false })
+	local t = label(p, words, hex(club.primary):Lerp(WHITE, brightness(hex(club.primary)) < 0.2 and 0.6 or 0.1))
+	t.Parent.LightInfluence = 0
+	t.Parent.Brightness = 1.6
+	t.Font = Enum.Font.GothamBlack
+	return p
+end
+
+local function ribbonWords(club, len)
+	local unit = "  " .. string.upper(club.short) .. "  •  " .. string.upper(club.nickname or club.name)
+	local n = math.max(1, math.floor(len / (60 * S)))
+	return string.rep(unit, n)
+end
+
+-- One seat block: the pan you sit on and the back behind it.
+local function seatRow(model, cf, x, w, yTop, zc, col)
+	part(model, Vector3.new(w, 0.12 * S, 0.42 * S), cf * CFrame.new(x, yTop + 0.42 * S, zc - 0.06 * S), col, M.SmoothPlastic, { shadow = false })
+	part(model, Vector3.new(w, 0.5 * S, 0.1 * S), cf * CFrame.new(x, yTop + 0.68 * S, zc + 0.2 * S), col:Lerp(BLACK, 0.15), M.SmoothPlastic)
+end
+
+-- Returns depth (studs behind the front) and roof height of the stand.
 local function buildStand(model, club, side, fr, seats)
 	local cf, len = fr.cf, fr.length
 	local name = club.stands[SIDE_INDEX[side]] or "Stand"
@@ -169,21 +207,24 @@ local function buildStand(model, club, side, fr, seats)
 		tiers = { a, b2, rows - a - b2 }
 	end
 
-	local aisles = math.max(2, math.floor(lenM / 22))
+	local aisles = math.max(2, math.floor(lenM / 18))
 	local segLen = len / aisles
-	local aisleGap = 1.2 * S
+	local aisleGap = 1.3 * S
 
 	local z = 0
-	local yBase = 1.0 * S
+	local yBase = 1.1 * S
 	local top = yBase
 	for t, n in ipairs(tiers) do
 		local rise = (kop and 0.46 or (t == 1 and 0.36 or 0.5)) * S
 		if terrace then rise = 0.3 * S end
+		local tierZ, tierY = z, yBase
+		-- tunnels up into the seats (vomitories) on the lower tier
+		local vomRow = (t == 1 and n >= 14) and math.floor(n * 0.4) or -100
 		for r = 0, n - 1 do
 			local yTop = yBase + (r + 1) * rise
 			local zc = z + r * ROW_DEPTH + ROW_DEPTH / 2
 			if t == 1 then
-				part(model, Vector3.new(len, yTop, ROW_DEPTH), cf * CFrame.new(0, yTop / 2, zc), terrace and DARK_CONCRETE or CONCRETE, M.Concrete)
+				part(model, Vector3.new(len, yTop, ROW_DEPTH), cf * CFrame.new(0, yTop / 2, zc), r == 0 and DARK_CONCRETE or CONCRETE, M.Concrete)
 			else
 				part(model, Vector3.new(len, rise * 2, ROW_DEPTH), cf * CFrame.new(0, yTop - rise, zc), CONCRETE, M.Concrete)
 			end
@@ -192,6 +233,8 @@ local function buildStand(model, club, side, fr, seats)
 					for a = 0, aisles - 1 do
 						local x = -len / 2 + (a + 0.5) * segLen
 						part(model, Vector3.new(segLen * 0.6, 0.25, 0.25), cf * CFrame.new(x, yTop + 3, zc), DARK_STEEL, M.Metal, { collide = false })
+						part(model, Vector3.new(0.25, 3, 0.25), cf * CFrame.new(x - segLen * 0.28, yTop + 1.5, zc), DARK_STEEL, M.Metal, { collide = false })
+						part(model, Vector3.new(0.25, 3, 0.25), cf * CFrame.new(x + segLen * 0.28, yTop + 1.5, zc), DARK_STEEL, M.Metal, { collide = false })
 					end
 				end
 			else
@@ -199,35 +242,85 @@ local function buildStand(model, club, side, fr, seats)
 				if r % 9 == 8 then col = altCol end
 				for a = 0, aisles - 1 do
 					local x = -len / 2 + (a + 0.5) * segLen
-					part(model, Vector3.new(segLen - aisleGap, 0.42 * S, 0.4 * S), cf * CFrame.new(x, yTop + 0.21 * S, zc + ROW_DEPTH * 0.18), col, M.SmoothPlastic)
+					local inVom = (a % 2 == 1) and r >= vomRow and r < vomRow + 4
+					if inVom then
+						local w = (segLen - aisleGap) / 2 - 1.6 * S
+						if w > 1 then
+							seatRow(model, cf, x - (segLen - aisleGap) / 4 - 0.8 * S, w, yTop, zc, col)
+							seatRow(model, cf, x + (segLen - aisleGap) / 4 + 0.8 * S, w, yTop, zc, col)
+						end
+					else
+						seatRow(model, cf, x, segLen - aisleGap, yTop, zc, col)
+					end
 				end
 			end
 			top = yTop
 		end
+		-- vomitory mouths: a dark opening with white rails each side
+		if vomRow > 0 then
+			for a = 1, aisles - 1, 2 do
+				local x = -len / 2 + (a + 0.5) * segLen
+				local zc = z + (vomRow + 2) * ROW_DEPTH
+				local y = yBase + (vomRow + 2.5) * rise + 0.3
+				local tilt = CFrame.Angles(-math.atan(rise / ROW_DEPTH), 0, 0)
+				part(model, Vector3.new(3.2 * S, 0.3, 4.3 * ROW_DEPTH), cf * CFrame.new(x, y, zc) * tilt, BLACK, M.SmoothPlastic, { collide = false })
+				for _, s in ipairs({ -1, 1 }) do
+					part(model, Vector3.new(0.15 * S, 1 * S, 4.3 * ROW_DEPTH), cf * CFrame.new(x + s * 1.65 * S, y + 0.5 * S, zc) * tilt, WHITE, M.Metal, { collide = false })
+				end
+			end
+		end
+		-- handrails up every aisle
+		for a = 1, aisles - 1 do
+			local x = -len / 2 + a * segLen
+			beam(model, cf * Vector3.new(x, tierY + rise + 1 * S, tierZ + ROW_DEPTH * 0.5), cf * Vector3.new(x, top + 1 * S, z + (n - 0.5) * ROW_DEPTH), 0.12 * S, RAIL)
+		end
 		z = z + n * ROW_DEPTH
 		if t < #tiers then
-			-- concourse and executive boxes between tiers
+			-- concourse, an LED ribbon on its front, glass-fronted boxes above
 			local boxH = 3.2 * S
 			part(model, Vector3.new(len, boxH, 2.5 * S), cf * CFrame.new(0, top + boxH / 2, z + 1.25 * S), DARK_STEEL, M.Metal)
-			part(model, Vector3.new(len - 2, boxH * 0.5, 0.3), cf * CFrame.new(0, top + boxH * 0.55, z - 0.05), GLASS, M.Glass, { transparency = 0.3, reflect = 0.2 })
+			ledRibbon(model, cf * CFrame.new(0, top + 0.6 * S, z - 0.2), len, 1.1 * S, club, ribbonWords(club, len))
+			part(model, Vector3.new(len - 2, boxH * 0.45, 0.3), cf * CFrame.new(0, top + boxH * 0.62, z - 0.05), GLASS, M.Glass, { transparency = 0.25, reflect = 0.3 })
 			yBase = top + boxH
 			z = z + 2.5 * S - 3 * S -- the next tier hangs over the one below
 		end
 	end
 	local depth = math.max(z, ROW_DEPTH * 4)
 
-	-- back wall
+	-- the LED strip along the very front of the stand
+	if not terrace then
+		ledRibbon(model, cf * CFrame.new(0, 0.55 * S, -0.2), len, 0.8 * S, club, ribbonWords(club, len))
+	end
+
+	-- the outside: wall, cladding fins, a glass band, stair towers
 	local wallH = top + 3 * S
 	local backCol = primary
 	local backMat = M.Metal
-	if oldRoof or has(club, "gable", side) then backCol = BRICK; backMat = M.Brick end
+	local brick = oldRoof or has(club, "gable", side)
+	if brick then backCol = BRICK; backMat = M.Brick end
 	if brightness(backCol) > 0.8 then backCol = DARK_STEEL end
 	local back = part(model, Vector3.new(len, wallH, 1 * S), cf * CFrame.new(0, wallH / 2, depth + 0.5 * S), backCol, backMat)
 	label(back, string.upper(name), contrast(backCol), Enum.NormalId.Back)
+	if not brick then
+		local fins = math.max(4, math.floor(lenM / 7))
+		local finCol = hex(club.secondary)
+		if brightness(finCol) > 0.85 then finCol = STEEL end
+		for i = 0, fins do
+			part(model, Vector3.new(0.5 * S, wallH, 1 * S), cf * CFrame.new(-len / 2 + i * len / fins, wallH / 2, depth + 1.3 * S), finCol, M.Metal)
+		end
+		part(model, Vector3.new(len, 2.4 * S, 0.3), cf * CFrame.new(0, wallH - 2 * S, depth + 1.1 * S), GLASS, M.Glass, { reflect = 0.35 })
+	end
+	if lenM > 50 then
+		for _, s in ipairs({ -1, 1 }) do
+			local tx = s * (len / 2 - 3 * S)
+			part(model, Vector3.new(5 * S, wallH + 1 * S, 5 * S), cf * CFrame.new(tx, (wallH + 1 * S) / 2, depth + 3.5 * S), brick and BRICK or GLASS, brick and M.Brick or M.Glass, { reflect = 0.2 })
+		end
+	end
 
 	-- tunnel on the main stand
 	if side == "N" then
-		part(model, Vector3.new(4 * S, 2.6 * S, 0.6), cf * CFrame.new(0, 1.3 * S, -0.2), BLACK, M.SmoothPlastic, { name = "Tunnel" })
+		part(model, Vector3.new(4 * S, 2.6 * S, 1.5 * S), cf * CFrame.new(0, 1.3 * S, 0.3 * S), BLACK, M.SmoothPlastic, { name = "Tunnel" })
+		part(model, Vector3.new(5 * S, 0.4 * S, 2 * S), cf * CFrame.new(0, 2.8 * S, -0.3 * S), primary, M.SmoothPlastic)
 	end
 
 	-- roof
@@ -236,20 +329,36 @@ local function buildStand(model, club, side, fr, seats)
 	local roofY = wallH + 2 * S
 	if roofType ~= "none" then
 		local front = -1.5 * S
-		local d = depth + 1 * S - front
+		local clear = 4 * S -- clear panels along the front edge, like most modern roofs
+		local d = depth + 1 * S - front - clear
 		local roofCol = STEEL
 		local roofMat = M.Metal
 		local tr = 0
 		if roofType == "glass" then roofMat = M.Glass; tr = 0.45; roofCol = Color3.fromRGB(200, 215, 225) end
 		if roofType == "old" then roofCol = Color3.fromRGB(120, 125, 130); roofMat = M.CorrodedMetal end
-		part(model, Vector3.new(len, 0.6 * S, d), cf * CFrame.new(0, roofY, front + d / 2) * CFrame.Angles(math.rad(-3), 0, 0), roofCol, roofMat, { transparency = tr })
+		part(model, Vector3.new(len, 0.6 * S, d), cf * CFrame.new(0, roofY, front + clear + d / 2), roofCol, roofMat, { transparency = tr })
+		if roofType ~= "old" then
+			part(model, Vector3.new(len, 0.2 * S, clear), cf * CFrame.new(0, roofY - 0.1 * S, front + clear / 2), Color3.fromRGB(220, 235, 245), M.Glass, { transparency = 0.6, collide = false })
+		end
+		-- trusses under the roof
+		local nT = math.max(3, math.floor(lenM / 12))
+		for i = 0, nT do
+			local x = -len / 2 + i * len / nT
+			beam(model, cf * Vector3.new(x, wallH, depth), cf * Vector3.new(x, roofY - 0.4 * S, front + 1 * S), 0.35 * S, roofType == "old" and DARK_STEEL or WHITE)
+		end
 		local fascia = part(model, Vector3.new(len, 2 * S, 0.5 * S), cf * CFrame.new(0, roofY - 0.4 * S, front), primary, M.SmoothPlastic, { name = "Fascia" })
 		label(fascia, string.upper(name), contrast(primary))
-		-- floodlight strip under the roof edge
-		local strip = part(model, Vector3.new(len * 0.9, 0.4 * S, 0.4 * S), cf * CFrame.new(0, roofY - 1.7 * S, front + 0.3 * S), Color3.fromRGB(255, 250, 230), M.Neon, { collide = false, name = "Floodlight" })
-		local light = Instance.new("SurfaceLight")
-		light.Face = Enum.NormalId.Bottom; light.Range = 60; light.Angle = 80; light.Brightness = 2; light.Enabled = false
-		light.Name = "NightLight"; light.Parent = strip
+		-- floodlights along the roof edge: a glowing strip and real lights for night games
+		part(model, Vector3.new(len * 0.9, 0.4 * S, 0.4 * S), cf * CFrame.new(0, roofY - 1.7 * S, front + 0.3 * S), Color3.fromRGB(255, 250, 230), M.Neon, { collide = false, name = "Floodlight" })
+		local nL = math.max(2, math.floor(lenM / 22))
+		for i = 1, nL do
+			local x = -len / 2 + (i - 0.5) * len / nL
+			local lamp = part(model, Vector3.new(1.5 * S, 0.6 * S, 0.6 * S), cf * CFrame.new(x, roofY - 2.2 * S, front + 0.3 * S) * CFrame.Angles(math.rad(-50), 0, 0), Color3.fromRGB(255, 252, 240), M.Neon, { collide = false })
+			local sl = Instance.new("SpotLight")
+			sl.Face = Enum.NormalId.Front; sl.Angle = 75; sl.Range = 60; sl.Brightness = 4
+			sl.Color = Color3.fromRGB(255, 250, 235); sl.Shadows = false; sl.Enabled = false
+			sl.Name = "NightLight"; sl.Parent = lamp
+		end
 		if oldRoof then
 			local n = math.max(2, math.floor(lenM / 14))
 			for i = 0, n do
@@ -329,7 +438,7 @@ local function buildCorner(model, club, cx, cz, rows)
 		local yTop = yBase + (r + 1) * rise
 		part(model, Vector3.new(l, yTop, ROW_DEPTH), cf * CFrame.new(0, yTop / 2, zc), CONCRETE, M.Concrete)
 		if club.shape == "bowl" or r % 2 == 0 then
-			part(model, Vector3.new(l * 0.8, 0.42 * S, 0.4 * S), cf * CFrame.new(0, yTop + 0.21 * S, zc + ROW_DEPTH * 0.18), seatCol, M.SmoothPlastic)
+			seatRow(model, cf, 0, l * 0.8, yTop, zc, seatCol)
 		end
 		top = yTop
 	end
@@ -343,12 +452,20 @@ end
 
 ---------------------------------------------------------------- pitch, lines, goals
 local function buildPitch(model, club, g)
-	-- soil under the grass, and the ground the stadium stands on
-	part(model, Vector3.new(2 * g.gx, 2, 2 * g.gz), CFrame.new(0, -1, 0), Color3.fromRGB(70, 92, 40), M.Grass, { name = "PitchBase" })
-	part(model, Vector3.new(2 * (g.gx + APRON) + 2, 1, 2 * (g.gz + APRON) + 2), CFrame.new(0, -0.48, 0), Color3.fromRGB(46, 82, 52), M.Fabric, { name = "Apron" })
+	-- the ground the stadium stands on, and the surround between grass and stands.
+	-- The long grass itself is drawn by each player's own client (GrassClient).
+	if Config.GRASS_STYLE ~= "terrain" then
+		part(model, Vector3.new(2 * g.gx, 2, 2 * g.gz), CFrame.new(0, -1, 0), Color3.fromRGB(70, 92, 40), M.Grass, { name = "PitchBase" })
+	end
+	local ax, az = g.gx + APRON + 1, g.gz + APRON + 1
+	local apron = Color3.fromRGB(44, 86, 50)
+	part(model, Vector3.new(2 * ax, 1, az - g.gz), CFrame.new(0, -0.48, (g.gz + az) / 2), apron, M.Fabric, { name = "Apron" })
+	part(model, Vector3.new(2 * ax, 1, az - g.gz), CFrame.new(0, -0.48, -(g.gz + az) / 2), apron, M.Fabric, { name = "Apron" })
+	part(model, Vector3.new(ax - g.gx, 1, 2 * g.gz), CFrame.new((g.gx + ax) / 2, -0.48, 0), apron, M.Fabric, { name = "Apron" })
+	part(model, Vector3.new(ax - g.gx, 1, 2 * g.gz), CFrame.new(-(g.gx + ax) / 2, -0.48, 0), apron, M.Fabric, { name = "Apron" })
 	part(model, Vector3.new(4000, 2, 4000), CFrame.new(0, -1.06, 0), Color3.fromRGB(88, 120, 62), M.Grass, { name = "Ground" })
 
-	local y = 0.27
+	local y = 0.26
 	local lw = 0.12 * S
 	local L, W = g.L, g.W
 	local function line(x1, z1, x2, z2)
@@ -392,6 +509,8 @@ local function buildPitch(model, club, g)
 		part(model, Vector3.new(depth, 0.1, gwid), CFrame.new(gl + s * depth / 2, gh + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
 		for _, pz in ipairs({ -gwid / 2, gwid / 2 }) do
 			part(model, Vector3.new(depth, gh, 0.1), CFrame.new(gl + s * depth / 2, gh / 2 + 0.25, pz), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
+			beam(model, Vector3.new(gl, gh + 0.25, pz), Vector3.new(gl + s * depth, 0.25, pz), 0.08 * S, WHITE, M.SmoothPlastic)
+			part(model, Vector3.new(depth, 0.06 * S, 0.06 * S), CFrame.new(gl + s * depth / 2, 0.3, pz), WHITE, M.SmoothPlastic, { collide = false })
 		end
 		-- corner flags and arcs
 		for _, sz in ipairs({ -1, 1 }) do
@@ -420,7 +539,11 @@ local function buildTouchline(model, club, g)
 			k = k + 1
 			local col = (k % 2 == 0) and primary or secondary
 			local bd = part(model, Vector3.new(total / n - 0.5, h, 0.3), CFrame.lookAt(p, p + facing), col, M.SmoothPlastic, { name = "Board" })
-			label(bd, texts[(k % #texts) + 1], contrast(col))
+			local t = label(bd, texts[(k % #texts) + 1], contrast(col))
+			t.Parent.LightInfluence = 0
+			t.Parent.Brightness = 1.4
+			-- the board's frame and stand
+			part(model, Vector3.new(total / n - 0.5, 0.2, 0.6), CFrame.lookAt(p, p + facing) * CFrame.new(0, -h / 2 + 0.1, 0.3), DARK_STEEL, M.Metal)
 		end
 	end
 	local bx, bz = g.gx + 1 * S, g.gz + 1 * S
@@ -436,7 +559,10 @@ local function buildTouchline(model, club, g)
 		local cf = CFrame.lookAt(c, c + Vector3.new(0, 0, -1))
 		part(model, Vector3.new(7 * S, 0.2 * S, 1.6 * S), cf * CFrame.new(0, 2.2 * S, 0.2 * S), GLASS, M.Glass, { transparency = 0.4 })
 		part(model, Vector3.new(7 * S, 2.2 * S, 0.2 * S), cf * CFrame.new(0, 1.1 * S, 1 * S), GLASS, M.Glass, { transparency = 0.4 })
-		part(model, Vector3.new(6.6 * S, 0.5 * S, 0.6 * S), cf * CFrame.new(0, 0.5 * S, 0.6 * S), hex(club.primary), M.SmoothPlastic)
+		seatRow(model, cf, 0, 6.6 * S, 0, 0.55 * S, hex(club.primary))
+		seatRow(model, cf, 0, 6.6 * S, 0.4 * S, 0.9 * S, hex(club.primary))
+		part(model, Vector3.new(7.2 * S, 2.4 * S, 0.15 * S), cf * CFrame.new(-3.6 * S, 1.2 * S, 0.3 * S) * CFrame.Angles(0, math.rad(90), 0), GLASS, M.Glass, { transparency = 0.4 })
+		part(model, Vector3.new(7.2 * S, 2.4 * S, 0.15 * S), cf * CFrame.new(3.6 * S, 1.2 * S, 0.3 * S) * CFrame.Angles(0, math.rad(90), 0), GLASS, M.Glass, { transparency = 0.4 })
 	end
 end
 
@@ -916,6 +1042,25 @@ function B.build(club, parent)
 					local rows = math.min(firstRows[endSide], firstRows[sideSide], 30)
 					buildCorner(model, club, sx * (g.gx + APRON), sz * (g.gz + APRON), rows)
 				end
+			end
+		end
+	end
+
+	-- a concourse of paving all round the outside, then the car parks
+	do
+		local inX, inZ = g.gx + APRON + 1, g.gz + APRON + 1
+		local outX, outZ = inX + maxDepth + 30 * S, inZ + maxDepth + 30 * S
+		local pave = Color3.fromRGB(176, 172, 164)
+		part(model, Vector3.new(2 * outX, 0.2, outZ - inZ), CFrame.new(0, -0.02, (inZ + outZ) / 2), pave, M.Pavement, { name = "Concourse" })
+		part(model, Vector3.new(2 * outX, 0.2, outZ - inZ), CFrame.new(0, -0.02, -(inZ + outZ) / 2), pave, M.Pavement, { name = "Concourse" })
+		part(model, Vector3.new(outX - inX, 0.2, 2 * inZ), CFrame.new((inX + outX) / 2, -0.02, 0), pave, M.Pavement, { name = "Concourse" })
+		part(model, Vector3.new(outX - inX, 0.2, 2 * inZ), CFrame.new(-(inX + outX) / 2, -0.02, 0), pave, M.Pavement, { name = "Concourse" })
+		local park = Color3.fromRGB(62, 64, 68)
+		for _, sx in ipairs({ -1, 1 }) do
+			local c = Vector3.new(sx * (outX + 45 * S), -0.03, 0)
+			part(model, Vector3.new(80 * S, 0.2, 2 * outZ), CFrame.new(c), park, M.Asphalt, { name = "CarPark" })
+			for i = -8, 8 do
+				part(model, Vector3.new(80 * S * 0.8, 0.05, 0.3), CFrame.new(c + Vector3.new(0, 0.1, i * 2.6 * S * 2)), WHITE, M.SmoothPlastic, { collide = false, shadow = false })
 			end
 		end
 	end

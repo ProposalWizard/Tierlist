@@ -38,29 +38,79 @@ local function short(n)
 end
 
 ---------------------------------------------------------------- grass
+-- "terrain" style: the long grass is Roblox terrain grass, whose swaying 3D
+-- blades are the closest thing to real grass Roblox draws. A cut square turns
+-- into a short striped tile and its terrain stops growing blades.
+local terrain = workspace:FindFirstChildOfClass("Terrain")
+local useTerrain = Config.GRASS_STYLE == "terrain" and terrain ~= nil
 local grassFolder = nil
-local cells = {}
+local cells = {}    -- blocks style: every square's part. terrain style: cut tiles.
 local cutLocal = {}
+local markers = {}
 local grid, club = nil, nil
 local buildVersion = 0
 local highlighted = false
 
-local STRIPE_LIGHT = Color3.fromRGB(98, 178, 62)
-local STRIPE_DARK = Color3.fromRGB(70, 148, 44)
+local UNCUT = Color3.fromRGB(74, 132, 44)
+local STRIPE_LIGHT = Color3.fromRGB(116, 190, 72)
+local STRIPE_DARK = Color3.fromRGB(78, 152, 50)
 
-local function cutLook(p, x)
-	local band = math.floor((x + grid.gx) / (5.5 * S)) % 2
-	p.Size = Vector3.new(p.Size.X, 0.25, p.Size.Z)
-	p.Position = Vector3.new(p.Position.X, 0.125, p.Position.Z)
-	p.Color = band == 0 and STRIPE_LIGHT or STRIPE_DARK
+if useTerrain then
+	pcall(function() terrain.Decoration = true end)
+	pcall(function() terrain.GrassLength = Config.GRASS_LENGTH end)
+	pcall(function()
+		terrain:SetMaterialColor(Enum.Material.Grass, UNCUT)
+		terrain:SetMaterialColor(Enum.Material.Ground, Color3.fromRGB(66, 112, 42))
+	end)
+end
+
+-- Mowing stripes run across the pitch, about 5.5 m wide, counted from the goal line.
+local function stripeColour(x, idx)
+	local band = math.floor((x + grid.L / 2) / (5.5 * S)) % 2
+	local c = band == 0 and STRIPE_LIGHT or STRIPE_DARK
+	return c:Lerp(Color3.fromRGB(150, 200, 90), ((idx * 7919) % 97) / 97 * 0.06)
+end
+
+local function newPart(size, pos, color)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
 	p.Material = Enum.Material.Grass
+	p.Size = size
+	p.Position = pos
+	p.Color = color
+	p.Parent = grassFolder
+	return p
+end
+
+local function cutSquare(idx)
+	local x, z = Builder.cellCenter(grid, idx)
+	if useTerrain then
+		if cells[idx] then return end
+		terrain:FillBlock(CFrame.new(x, -2, z), Vector3.new(4, 4, 4), Enum.Material.Ground)
+		cells[idx] = newPart(Vector3.new(grid.csx + 0.02, 0.2, grid.csz + 0.02), Vector3.new(x, 0.1, z), stripeColour(x, idx))
+	else
+		local p = cells[idx]
+		if p then
+			p.Size = Vector3.new(p.Size.X, 0.2, p.Size.Z)
+			p.Position = Vector3.new(x, 0.1, z)
+			p.Color = stripeColour(x, idx)
+		end
+	end
+	local m = markers[idx]
+	if m then m:Destroy(); markers[idx] = nil end
 end
 
 local function buildGrass(clubId, cutStr)
 	buildVersion = buildVersion + 1
 	local myVersion = buildVersion
 	if grassFolder then grassFolder:Destroy() end
-	cells, cutLocal, highlighted = {}, {}, false
+	cells, cutLocal, markers, highlighted = {}, {}, {}, false
 	club = Clubs.get(clubId)
 	grid = Builder.grid(club)
 	grassFolder = Instance.new("Folder")
@@ -71,27 +121,27 @@ local function buildGrass(clubId, cutStr)
 			if string.byte(cutStr, i) == 49 then cutLocal[i] = true end
 		end
 	end
-	local rng = Random.new(#clubId * 7919)
-	for idx = 1, grid.total do
-		if myVersion ~= buildVersion then return end
-		local x, z = Builder.cellCenter(grid, idx)
-		local h = rng:NextNumber(1.1, 2.4)
-		local p = Instance.new("Part")
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CanTouch = false
-		p.CastShadow = false
-		p.TopSurface = Enum.SurfaceType.Smooth
-		p.BottomSurface = Enum.SurfaceType.Smooth
-		p.Material = Enum.Material.Grass
-		p.Size = Vector3.new(grid.csx * 1.02, h, grid.csz * 1.02)
-		p.Position = Vector3.new(x, h / 2, z)
-		p.Color = Color3.fromHSV(rng:NextNumber(0.22, 0.29), rng:NextNumber(0.55, 0.75), rng:NextNumber(0.42, 0.62))
-		if cutLocal[idx] then cutLook(p, x) end
-		p.Parent = grassFolder
-		cells[idx] = p
-		if idx % 700 == 0 then task.wait() end
+	if useTerrain then
+		terrain:Clear()
+		terrain:FillBlock(CFrame.new(0, -2, 0), Vector3.new(2 * grid.gx, 4, 2 * grid.gz), Enum.Material.Grass)
+		local n = 0
+		for idx in pairs(cutLocal) do
+			if myVersion ~= buildVersion then return end
+			cutSquare(idx)
+			n = n + 1
+			if n % 400 == 0 then task.wait() end
+		end
+	else
+		local rng = Random.new(#clubId * 7919)
+		for idx = 1, grid.total do
+			if myVersion ~= buildVersion then return end
+			local x, z = Builder.cellCenter(grid, idx)
+			local h = rng:NextNumber(0.85, 1.0)
+			cells[idx] = newPart(Vector3.new(grid.csx * 1.02, h, grid.csz * 1.02), Vector3.new(x, h / 2, z),
+				UNCUT:Lerp(Color3.fromRGB(110, 150, 60), rng:NextNumber() * 0.25))
+			if cutLocal[idx] then cutSquare(idx) end
+			if idx % 700 == 0 then task.wait() end
+		end
 	end
 end
 
@@ -100,25 +150,21 @@ local function applyCut(list)
 	for _, idx in ipairs(list) do
 		if not cutLocal[idx] then
 			cutLocal[idx] = true
-			local p = cells[idx]
-			if p then
-				local x = Builder.cellCenter(grid, idx)
-				cutLook(p, x)
-			end
+			cutSquare(idx)
 		end
 	end
 end
 
--- Find-the-last-blades mode: the last few cells glow and stand tall.
+-- Find-the-last-blades mode: a glowing pink pole stands on every square left.
 local function highlightLeft()
 	if highlighted or not grid then return end
 	highlighted = true
-	for idx, p in pairs(cells) do
+	for idx = 1, grid.total do
 		if not cutLocal[idx] then
+			local x, z = Builder.cellCenter(grid, idx)
+			local p = newPart(Vector3.new(0.6, 14, 0.6), Vector3.new(x, 7, z), Color3.fromRGB(255, 60, 200))
 			p.Material = Enum.Material.Neon
-			p.Color = Color3.fromRGB(255, 60, 200)
-			p.Size = Vector3.new(p.Size.X, 8, p.Size.Z)
-			p.Position = Vector3.new(p.Position.X, 4, p.Position.Z)
+			markers[idx] = p
 		end
 	end
 end
@@ -261,7 +307,7 @@ end
 refreshShop()
 
 -- big centre messages
-local banner = text(gui, { Size = UDim2.new(0.7, 0, 0, 110), Position = UDim2.new(0.15, 0, 0.3, 0), Font = Enum.Font.GothamBlack, Text = "", TextTransparency = 1, TextColor3 = Color3.fromRGB(255, 240, 120) })
+local banner = text(gui, { Size = UDim2.new(0.5, 0, 0, 70), Position = UDim2.new(0.25, 0, 0.16, 0), Font = Enum.Font.GothamBlack, Text = "", TextTransparency = 1, TextColor3 = Color3.fromRGB(255, 240, 120) })
 local bannerStroke = Instance.new("UIStroke"); bannerStroke.Thickness = 3; bannerStroke.Transparency = 1; bannerStroke.Parent = banner
 local bannerToken = 0
 local function announce(msg, seconds)
@@ -270,8 +316,8 @@ local function announce(msg, seconds)
 	banner.Text = msg
 	banner.TextTransparency = 0
 	bannerStroke.Transparency = 0
-	banner.Size = UDim2.new(0.5, 0, 0, 80)
-	TweenService:Create(banner, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = UDim2.new(0.7, 0, 0, 110) }):Play()
+	banner.Size = UDim2.new(0.4, 0, 0, 56)
+	TweenService:Create(banner, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = UDim2.new(0.5, 0, 0, 70) }):Play()
 	task.delay(seconds or 4, function()
 		if my ~= bannerToken then return end
 		TweenService:Create(banner, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()

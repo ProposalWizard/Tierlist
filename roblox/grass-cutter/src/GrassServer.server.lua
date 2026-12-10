@@ -74,15 +74,26 @@ local WEATHER = {
 	Storm  = { clock = 17,   cover = 1,    density = 0.45, haze = 3, bright = 0.8, mult = 2 },
 	Fog    = { clock = 10,   cover = 0.6,  density = 0.62, haze = 6, bright = 1.4, mult = 1.25 },
 	Snow   = { clock = 12,   cover = 0.9,  density = 0.45, haze = 2, bright = 1.6, mult = 2 },
-	Night  = { clock = 20.8, cover = 0.3,  density = 0.3,  haze = 0, bright = 1,   mult = 1.5, lights = true },
-	Sunset = { clock = 17.9, cover = 0.4,  density = 0.3,  haze = 1, bright = 2,   mult = 1.2 },
+	Night  = { clock = 19.4, cover = 0.3,  density = 0.28, haze = 0, bright = 2.4, mult = 1.5, lights = true },
+	Sunset = { clock = 17.9, cover = 0.4,  density = 0.3,  haze = 1, bright = 2,   mult = 1.2, lights = true },
 }
 
 local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
 atmosphere.Parent = Lighting
 local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
-bloom.Intensity = 0.6; bloom.Size = 30; bloom.Threshold = 1.6
+bloom.Intensity = 0.45; bloom.Size = 28; bloom.Threshold = 1.8
 bloom.Parent = Lighting
+local grade = Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
+grade.Saturation = 0.12; grade.Contrast = 0.08; grade.Brightness = 0.02
+grade.Parent = Lighting
+local rays = Lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect")
+rays.Intensity = 0.05; rays.Spread = 0.6
+rays.Parent = Lighting
+pcall(function()
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 1
+	Lighting.ShadowSoftness = 0.25
+end)
 local terrain = workspace:FindFirstChildOfClass("Terrain")
 local clouds = (terrain and terrain:FindFirstChildOfClass("Clouds")) or Instance.new("Clouds")
 if terrain then clouds.Parent = terrain end
@@ -93,13 +104,17 @@ local function setWeather(name)
 	Lighting.ClockTime = w.clock
 	Lighting.Brightness = w.bright
 	Lighting.GlobalShadows = true
-	if w.lights then
-		Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 140)
-		Lighting.Ambient = Color3.fromRGB(70, 70, 80)
+	if name == "Night" then
+		-- a floodlit evening: the sky still holds a little blue and the pitch stays bright
+		Lighting.OutdoorAmbient = Color3.fromRGB(150, 155, 175)
+		Lighting.Ambient = Color3.fromRGB(95, 100, 115)
+		Lighting.ExposureCompensation = 0.4
 	else
+		Lighting.ExposureCompensation = 0
 		Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
-		Lighting.Ambient = Color3.fromRGB(40, 40, 40)
+		Lighting.Ambient = Color3.fromRGB(45, 45, 50)
 	end
+	rays.Intensity = (name == "Sunny" or name == "Sunset") and 0.06 or 0
 	atmosphere.Density = w.density
 	atmosphere.Haze = w.haze
 	atmosphere.Color = (name == "Fog" or name == "Rain" or name == "Storm") and Color3.fromRGB(190, 195, 200) or Color3.fromRGB(199, 220, 235)
@@ -107,7 +122,7 @@ local function setWeather(name)
 	clouds.Density = 0.7
 	if state.model then
 		for _, d in ipairs(state.model:GetDescendants()) do
-			if d.Name == "NightLight" then d.Enabled = w.lights == true end
+			if d.Name == "NightLight" then d.Enabled = w.lights == true or name == "Storm" or name == "Fog" end
 		end
 	end
 	workspace:SetAttribute("Weather", name)
@@ -192,20 +207,27 @@ local function giveMower(player)
 		w.Part0 = hrp; w.Part1 = q; w.Parent = q
 		return q
 	end
-	local deck = p(Vector3.new(width, 0.8, depth), deckCF, body, Enum.Material.SmoothPlastic)
+	-- cutting deck, engine, fuel cap, grass bag, wheels, handle
+	local deck = p(Vector3.new(width, 0.7, depth), deckCF, body, Enum.Material.SmoothPlastic)
 	deck.Name = "Deck"
-	p(Vector3.new(width * 0.6, 0.9, depth * 0.5), deckCF * CFrame.new(0, 0.8, 0.2), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
+	p(Vector3.new(width + 0.1, 0.2, depth + 0.1), deckCF * CFrame.new(0, -0.3, 0), Color3.fromRGB(30, 30, 32), Enum.Material.Metal)
+	p(Vector3.new(1.3, 1.5, 1.5), deckCF * CFrame.new(0, 0.95, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(45, 45, 50), Enum.Material.Metal, Enum.PartType.Cylinder)
+	p(Vector3.new(0.3, 0.5, 0.5), deckCF * CFrame.new(0, 1.75, -0.1) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(230, 40, 40), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	p(Vector3.new(math.min(width * 0.7, 2.6), 1.3, 1.4), deckCF * CFrame.new(0, 0.7, depth / 2 + 0.6), Color3.fromRGB(40, 70, 40), Enum.Material.Fabric)
 	for _, sx in ipairs({ -1, 1 }) do
 		for _, sz in ipairs({ -1, 1 }) do
-			p(Vector3.new(0.5, 1, 1), deckCF * CFrame.new(sx * (width / 2 - 0.2), -0.2, sz * (depth / 2 - 0.4)), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, Enum.PartType.Cylinder)
+			local wheel = p(Vector3.new(0.4, 1.1, 1.1), deckCF * CFrame.new(sx * (width / 2 + 0.15), -0.1, sz * (depth / 2 - 0.4)), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, Enum.PartType.Cylinder)
+			p(Vector3.new(0.42, 0.5, 0.5), wheel.CFrame, Color3.fromRGB(200, 200, 200), Enum.Material.Metal, Enum.PartType.Cylinder)
 		end
 	end
-	for _, sx in ipairs({ -0.8, 0.8 }) do
-		local a = (deckCF * CFrame.new(sx, 0.3, depth / 2)).Position
+	local barY = (hrp.CFrame * CFrame.new(0, -0.2, -0.9)).Position
+	for _, sx in ipairs({ -0.9, 0.9 }) do
+		local a = (deckCF * CFrame.new(sx, 0.3, depth / 2 - 0.2)).Position
 		local b = (hrp.CFrame * CFrame.new(sx, -0.2, -0.9)).Position
 		local len = (b - a).Magnitude
-		p(Vector3.new(0.2, 0.2, len), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
+		p(Vector3.new(0.18, 0.18, len), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
 	end
+	p(Vector3.new(2.1, 0.22, 0.22), CFrame.new(barY) * (hrp.CFrame - hrp.CFrame.Position), Color3.fromRGB(20, 20, 20), Enum.Material.Rubber)
 	if Config.SOUNDS.mower ~= "" then
 		local s = Instance.new("Sound")
 		s.SoundId = Config.SOUNDS.mower; s.Looped = true; s.Volume = 0.25; s.RollOffMaxDistance = 80

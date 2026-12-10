@@ -23,7 +23,7 @@ place = (
     'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
     'xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">'
     + item("Workspace", "Workspace", props='<bool name="StreamingEnabled">false</bool>')
-    + item("Lighting", "Lighting", props='<token name="Technology">3</token>')
+    + item("Lighting", "Lighting", props='<token name="Technology">4</token>')
     + item("ReplicatedStorage", "ReplicatedStorage",
            item("Folder", "GrassCutter",
                 script("ModuleScript", "Config", "Config.lua")

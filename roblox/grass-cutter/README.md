@@ -13,10 +13,17 @@ Old Trafford.
   Craven Cottage, Blackpool Tower, the crooked spire at Chesterfield, trains
   at Brentford, the M6 at Walsall, Brisbane Road's corner flats, Spurs' golden
   cockerel, and the working Clock End clock. Club data: `src/Clubs.lua`.
-- **The grass.** About 15,000 blocks of grass on a Premier League pitch.
-  Cut grass drops into light and dark mowing stripes. The pitch lines show up
-  as you mow. When 60 or fewer blocks are left, they glow pink so you can
-  find them.
+- **The grass.** The long grass is drawn with Roblox's own swaying 3D grass
+  blades. Each cut square (about 1.3 m) becomes short grass in light and dark
+  mowing stripes, about 5.5 m wide, counted from the goal line. The pitch
+  lines show up as you mow. When 60 or fewer squares are left, a glowing pink
+  pole stands on each one so you can find them. If you want smaller squares
+  instead of real blades, set `GRASS_STYLE = "blocks"`.
+- **The stands.** Seats have backs. Each stand has aisles with handrails,
+  tunnels up into the seats, LED ribbons on every tier and along the front,
+  glass boxes, roof trusses, clear roof edges, and floodlights that come on
+  for night games, sunsets, storms and fog. The outside has cladding, glass
+  and stair towers, with paving and car parks around the ground.
 - **Money and upgrades.** You earn cash for every block you cut. Spend it on
   mower size, speed and cash per cut. A higher league pays more, and bad
   weather pays extra (rain ×1.5, snow ×2).
@@ -53,16 +60,38 @@ Build the game by hand in Studio:
    `GrassClient`. Paste `src/GrassClient.client.lua` into it.
 6. Press Play.
 
+## Make it live so Harry can play it (about 15 minutes)
+
+1. In Studio: **File → Publish to Roblox**. Choose "Create new experience",
+   name it, and press Create.
+2. Go to **create.roblox.com → Creations**, open the game, and fill in the
+   **Maturity & Compliance questionnaire**. Roblox won't let you make a game
+   public until it's done.
+3. Back in Studio: **Game Settings → Permissions → Playability: Public**,
+   then Save.
+4. On create.roblox.com, open the game's **⋯ menu → Copy URL** and send the
+   link to Harry. He needs a Roblox account; then he presses Play.
+5. Every time you change something: **File → Publish to Roblox** again
+   (Alt+P). Players get the new version when they rejoin.
+6. If Harry should edit with you, not just play: **Home → Collaborate
+   (Team Create)**, then Game Settings → Permissions → add his username.
+
 ## Settings to change (`src/Config.lua`)
 
-- `CELL_METRES`: the size of each grass block. Smaller blocks are more
-  satisfying but slower on phones. At 0.6 a pitch has about 26,000 blocks.
+- `GRASS_STYLE`: `"terrain"` (real swaying blades, about 1.3 m squares) or
+  `"blocks"` (flat squares; set their size with `CELL_METRES`).
+- `GRASS_LENGTH`: how long the uncut blades are, from 0.1 to 1.
 - `START_CLUB`: the first ground the server loads, for example `"arsenal"`.
 - `ANYONE_CAN_PICK = true`: lets every player change the ground.
 - Upgrade prices, cash per block, and the bonus for finishing a ground.
 
 After you change anything in `src/`, run `python3 build_place.py` to rebuild
 the place file.
+
+## If the long grass shows no blades
+
+Select **Workspace → Terrain** and tick **Decoration** in Properties. Also
+check that your graphics quality is not on the lowest setting.
 
 ## Honest limits
 

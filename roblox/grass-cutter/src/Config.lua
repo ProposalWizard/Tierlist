@@ -7,9 +7,15 @@ local Config = {}
 -- 105 m pitch at 315 studs: big enough to feel like a real ground.
 Config.STUDS_PER_METRE = 3
 
--- Size of one grass "cell" in metres. Every cell is one block of grass
--- that gets cut. 0.75 m gives about 17,000 cells on a Premier League pitch.
--- Smaller = more satisfying but heavier on phones. 0.6 = about 26,000.
+-- How the long grass is drawn.
+--   "terrain": Roblox's own swaying 3D grass blades (the real-grass look).
+--               Each cut square is 4 studs (about 1.3 m), the terrain grid size.
+--   "blocks":  short flat blocks, smaller squares; use if terrain grass is
+--               off on a device or you want finer cutting.
+Config.GRASS_STYLE = "terrain"
+-- Blade length of the terrain grass, 0.1 to 1 (1 = longest, most "uncut").
+Config.GRASS_LENGTH = 1
+-- Square size in metres for "blocks" style (0.75 = about 17,000 squares).
 Config.CELL_METRES = 0.75
 
 -- Grass outside the white lines (metres) that also has to be cut.
@@ -43,7 +49,7 @@ Config.UPGRADES = {
 	Speed = { name = "Speed",       base = 30,  growth = 1.50, max = 20 },
 	Cash  = { name = "Cash per cut",base = 60,  growth = 1.60, max = 30 },
 }
-function Config.cutRadiusMetres(level) return 0.6 + 0.25 * (level - 1) end
+function Config.cutRadiusMetres(level) return 0.8 + 0.25 * (level - 1) end
 function Config.walkSpeed(level) return 16 + 1.5 * (level - 1) end
 function Config.cashMultiplier(level) return 1 + 0.3 * (level - 1) end
 function Config.upgradeCost(key, level)
