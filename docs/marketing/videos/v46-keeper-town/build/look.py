@@ -287,10 +287,10 @@ def extras(W, n=540, seed=5):
         a = rnd.uniform(-1.45, 1.45); r = rnd.uniform(10.5, 21.5)            # an arc wrapped round the keeper
         x = math.sin(a) * r; y = 29.2 - math.cos(a) * r
         if abs(x) < 3.0 and y < 26: continue                  # the run-up lane, spot to keeper
-        if abs(x) < 9.5 and y > 17.5: continue                # the box in front of the goal stays clear
+        if abs(x) < 7.0 and y > 19.0: continue                # the box in front of the goal stays clear
         if y > 26.5: continue
         if (x - PICK[0]) ** 2 + (y - PICK[1]) ** 2 < 2.6 ** 2: continue
-        if x < -14.5 and -14 < y < 9: continue                  # the market
+        if x < -16.5 and 5 < y < 28: continue                   # the market
         if x > 17.5: continue                                   # town hall steps
         if PICK[0] - 2.4 < x < PICK[0] + 2.0 and PICK[1] + 0.7 < y < PICK[1] + 5.5: continue   # sight line onto the picked family
         if any((Vector((x, y)) - p).length < 0.85 for p in out): continue
@@ -330,11 +330,13 @@ def sculpt_keeper(K_):
     st = bpy.data.materials["stone"]; stg = bpy.data.materials.get("stoneg") or st
     # carved features first (they get the same rounding)
     for b in K_.brw: b.scale = (0.001, 0.001, 0.001); town.reg_fix(b)
+    for c in list(K_.head.children):          # no hair: a smooth carved skull
+        if c.name == "keeper_hair" or c.name.startswith("b"): c.hide_render = True; c.hide_viewport = True
     for side in (-1, 1):   # a frowning brow ridge: two slabs angled down towards the nose
         box((0.27, 0.12, 0.09), (side * 0.12, -0.215, 0.355), st, "center", K_.head, rot=(0, side * 0.32, 0), name="keeper_brow")
     box((0.46, 0.16, 0.16), (0, -0.19, 0.03), st, "center", K_.head, name="keeper_jaw")         # chunky jaw
     box((0.12, 0.1, 0.13), (0, -0.25, 0.19), st, "center", K_.head, name="keeper_nose")
-    for e in K_.eye_l: e.location.y = -0.205; e.scale = (0.075, 0.05, 0.065); town.reg_fix(e)   # deep-set, narrowed eyes
+    for e in K_.eye_l: e.location.y = -0.21; e.scale = (0.095, 0.05, 0.085); town.reg_fix(e)   # deep-set, narrowed eyes
     for h in K_.hands:
         for i in range(4):   # knuckles across the front of each fist
             sph((0.1, 0.1, 0.1), (-0.15 + i * 0.1, -0.2, -0.26), stg, h, name="keeper_knuckle")
@@ -343,12 +345,12 @@ def sculpt_keeper(K_):
     for o in [K_.root] + list(_desc(K_.root)):
         if o.type != "MESH" or not o.data.polygons: continue
         if o.material_slots and o.material_slots[0].material and o.material_slots[0].material.name not in ("stone", "stoneg") and not o.name.startswith("keeper_eye"):
-            if not o.name.startswith(("keeper_mouth", "kp_num")): continue
+            if not o.name.startswith("keeper_mouth"): continue
         o.data = o.data.copy()
         for p in o.data.polygons: p.use_smooth = True
         for md in list(o.modifiers): o.modifiers.remove(md)
         dims = [max(v.co[i] for v in o.data.vertices) - min(v.co[i] for v in o.data.vertices) for i in range(3)]
-        bw = max(0.01, min(dims) * 0.3)
+        bw = max(0.01, min(dims) * (0.14 if (o.parent is K_.head or o is K_.head) else 0.3))
         md = o.modifiers.new("bv", "BEVEL"); md.width = bw; md.segments = 2; md.limit_method = "NONE"
         ss = o.modifiers.new("ss", "SUBSURF"); ss.levels = 2; ss.render_levels = 2
     # a menacing lean
@@ -362,19 +364,21 @@ def statue(W):
     K_ = W["keeper"]
     # sink it: it rises out of the ground
     K_.root.location.z = -1.1; town.reg_fix(K_.root)
+    for o in bpy.data.objects:
+        if o.name.startswith("kp_num"): o.hide_render = True
     sculpt_keeper(K_)
     cx, cy = 0.0, 29.2
     hole = mat("#1C1814", 0.95)
     cyl(3.4, 0.02, (cx, cy, 0.03), hole, seg=40)
     # broken slabs tipped up around the rim
-    pv = bpy.data.materials.get("paving")
+    SLAB = mat("#A8A196", 0.88); noise_bump(SLAB, 18, 0.4, 0.05)
     rr = random.Random(4)
     for k in range(26):
         a = k / 26 * 2 * math.pi + rr.uniform(-0.06, 0.06); r = rr.uniform(3.3, 3.9)
         x, y = cx + math.cos(a) * r, cy + math.sin(a) * r * 0.85
         if y > 31.8: continue                               # behind the goal line: the net is there
         tilt = rr.uniform(0.35, 0.95)
-        o = box((rr.uniform(1.0, 1.6), rr.uniform(0.8, 1.2), 0.28), (x, y, rr.uniform(0.0, 0.25)), pv, "center", bevel=0.03)
+        o = box((rr.uniform(1.0, 1.6), rr.uniform(0.8, 1.2), 0.28), (x, y, rr.uniform(0.0, 0.25)), SLAB, "center", bevel=0.03)
         o.rotation_euler = (0, -tilt, a + rr.uniform(-0.25, 0.25))
     # rubble
     rk = mat("#8E8A82", 0.9); rk2 = mat("#B4AC9C", 0.85)
@@ -459,7 +463,7 @@ def enhance(W):
     k = 0
     for row in range(2):
         for i in range(4):
-            stall(-22.0 + row * 4.6, -11 + i * 5.6, math.pi / 2 if row == 0 else -math.pi / 2, k); k += 1
+            stall(-22.8 + row * 4.4, 8.5 + i * 5.4, math.pi / 2 if row == 0 else -math.pi / 2, k); k += 1
     statue(W)
     W["ring"].material_slots[0].material = mat("#D9CCB2", 0.8)      # the plaza ring: a paler stone, not a white disc
     W["extras"] = extras(W)

@@ -3,6 +3,7 @@
 import bpy, math, random
 from mathutils import Matrix, Vector
 import world as K
+import look2 as LK
 from world import MB, mat, RX90
 
 R = random.Random(7)
@@ -32,8 +33,8 @@ def build():
     mat('window', (1.0, 0.86, 0.55), emit=0.0)
     W = {}; coll = sc.collection
     # ground + pitch
-    mb = MB(); mb.box((9000, 9000, 1), (0, 0, -0.5), mat('grass_out', (0.50, 0.72, 0.42))); W['ground'] = mb.obj('ground')
-    mb = MB(); g1 = mat('pitchA', (0.40, 0.68, 0.34)); g2 = mat('pitchB', (0.47, 0.75, 0.39))
+    mb = MB(); mb.box((9000, 9000, 1), (0, 0, -0.5), LK.grass_mat()); W['ground'] = mb.obj('ground')
+    mb = MB(); g1 = LK.grass_mat('pitchA', '#3F8F2E', '#4E9E36', 0.5); g2 = LK.grass_mat('pitchB', '#58AA3C', '#66B845', 0.5)
     for k in range(12):
         mb.box((10.0, 76, 0.02), (-55 + 10 * k + 5, 0, 0.01), g1 if k % 2 else g2)
     chalk = mat('chalk', (1, 1, 1), emit=0.2)
@@ -57,12 +58,13 @@ def build():
             mb.box((0.06, 0.06, 1.5), (cx, cy, 0.75), post); mb.box((0.02, 0.4, 0.3), (cx, cy + 0.2 * (1 if cy < 0 else -1), 1.35), mat('cflag', (1.0, 0.85, 0.1), emit=0.2))
     W['pitch'] = mb.obj('pitch')
     # stands per side
-    looks = K.crowd_looks(10)
-    W['crowd_open'] = [K.make_joined('cA%d' % i, dict(lk, eyes='open', low=True)) for i, lk in enumerate(looks)]
-    W['crowd_closed'] = [K.make_joined('cC%d' % i, dict(lk, eyes='closed', low=True)) for i, lk in enumerate(looks)]
+    looks = K.crowd_looks(12); NC = 24
+    PZ = ['stand', 'cheer', 'sit', 'hips', 'wave', 'chat', 'sitcheer', 'lookup']
+    W['crowd_open'] = [K.make_joined('cA%d' % i, dict(looks[i % 12], eyes='open', low=True), PZ[(i * 5) % len(PZ)]) for i in range(NC)]
+    W['crowd_closed'] = [K.make_joined('cC%d' % i, dict(lk, eyes='closed', low=True)) for i, lk in enumerate(looks[:10])]
     W['crowd'] = []
-    hmeshes = [K.house_mesh(i) for i in range(8)]
-    concrete = mat('concrete', (0.84, 0.82, 0.80)); rail = mat('rail', (0.85, 0.87, 0.92))
+    hmeshes = [K.house_mesh(i) for i in range(9)]
+    concrete = mat('concrete', (0.86, 0.83, 0.78)); LK.noise_bump(concrete, 8.0, 0.15); rail = mat('rail', (0.85, 0.87, 0.92))
     W['side'] = {}
     for sname, (loc, rz, length) in SIDES.items():
         se = bpy.data.objects.new('side_' + sname, None); coll.objects.link(se)
@@ -76,24 +78,57 @@ def build():
         mb.box((length, 2, 4), (0, ROWS * DEP + 1, tier_top(ROWS) + 2), concrete)
         so = mb.obj('stand_' + sname); so.parent = se
         # crowd standing on the tiers
-        pts = [[] for _ in range(10)]
-        for k in range(1, ROWS - 10):
+        pts = [[] for _ in range(NC)]
+        HROWS = set(range(8, ROWS - 3, 6))
+        for k in range(1, ROWS - 2):
+            if k in HROWS or k - 1 in HROWS or k + 1 in HROWS: continue
             x = -length / 2 + 2 + R.uniform(0, 1)
             while x < length / 2 - 2:
-                if R.random() < 0.3 and not (sname == 'N' and -24 < x < 24 and k < 9) and not (sname == 'Wst' and -14 < x < 14 and k < 7):
-                    pts[R.randrange(10)].append((x, tier_y(k) + 0.25, tier_top(k)))
-                x += R.uniform(0.8, 1.6)
-        for i in range(10):
+                if R.random() < 0.55 and not (sname == 'N' and -24 < x < 24 and k < 9) and not (sname == 'Wst' and -14 < x < 14 and k < 7):
+                    pts[R.randrange(NC)].append((x + R.uniform(-0.15, 0.15), tier_y(k) + 0.25, tier_top(k)))
+                x += R.uniform(0.75, 1.3)
+        for i in range(NC):
             host, ch = K.dupli('cr_%s%d' % (sname, i), W['crowd_open'][i], pts[i], coll, parent=se)
             W['crowd'].append(ch)
         # houses built into the stands (every 7th tier, plus the rim)
-        hp = [[] for _ in range(8)]
-        for k in list(range(10, ROWS, 7)) + [ROWS]:
-            x = -length / 2 + R.uniform(2, 6)
+        hp = [[] for _ in range(9)]
+        dm = MB()
+        cl = [mat('clA', (0.98, 0.45, 0.5)), mat('clB', (0.35, 0.65, 0.98)), mat('clC', (0.99, 0.9, 0.5)), mat('clD', (0.45, 0.85, 0.6)), mat('clE', (1, 1, 1)), mat('clF', (0.7, 0.45, 0.9))]
+        rope = mat('rope', (0.55, 0.5, 0.48)); leaf = mat('leafB', (0.30, 0.62, 0.28)); pot = mat('pot', (0.78, 0.45, 0.3))
+        for k in sorted(HROWS) + [ROWS]:
+            x = -length / 2 + R.uniform(2, 5); xs = []
             while x < length / 2 - 4:
-                if R.random() < 0.75: hp[R.randrange(8)].append((x / 0.5, (tier_y(k) + 0.3) / 0.5, tier_top(k) / 0.5))
-                x += R.uniform(6, 10)
-        for i in range(8):
+                if R.random() < 0.85:
+                    hp[R.randrange(9)].append((x / 0.5, (tier_y(k) + 0.3) / 0.5, tier_top(k) / 0.5)); xs.append(x)
+                x += R.uniform(5.2, 7.5)
+            z0 = tier_top(k); yf = tier_y(k) - 1.6
+            for a, b in zip(xs, xs[1:]):   # washing line between neighbours
+                if b - a > 9 or R.random() < 0.25: continue
+                x0, x1 = a + 2.4, b - 2.4; hz = z0 + 2.6; n = 8
+                for j in range(n):
+                    t0, t1 = j / n, (j + 1) / n
+                    p0 = Vector((x0 + (x1 - x0) * t0, yf, hz - 0.5 * 4 * t0 * (1 - t0)))
+                    p1 = Vector((x0 + (x1 - x0) * t1, yf, hz - 0.5 * 4 * t1 * (1 - t1)))
+                    d = p1 - p0; c = (p0 + p1) / 2
+                    dm.box((d.length, 0.04, 0.04), c, rope, rot=d.to_track_quat('X', 'Z').to_matrix())
+                    if R.random() < 0.8:
+                        w = R.uniform(0.35, 0.7); h = R.uniform(0.4, 0.8)
+                        dm.box((w, 0.03, h), (c.x, c.y, c.z - h / 2 - 0.03), cl[R.randrange(6)])
+            for x in range(int(-length / 2) + 2, int(length / 2) - 2, 3):   # bunting under each house row
+                c = cl[(x // 3 + k) % 6]
+                dm.cone(0.28, 0.0, 0.45, (x + 0.5, tier_y(k - 2) - 0.6, tier_top(k - 2) + 1.55), c, seg=3, rot=Matrix.Rotation(math.pi, 3, 'X'))
+            dm.box((length - 4, 0.03, 0.03), (0, tier_y(k - 2) - 0.6, tier_top(k - 2) + 1.8), rope)
+            for x in xs:   # plants by the doors
+                for sx in (-2.0, 2.0):
+                    if R.random() < 0.6:
+                        dm.box((0.45, 0.45, 0.4), (x + sx, tier_y(k) - 1.7 + 0.3, z0 + 0.2), pot)
+                        dm.ico(0.35, (x + sx, tier_y(k) - 1.7 + 0.3, z0 + 0.65), leaf, sub=1)
+        for k in range(2, ROWS, 6):    # flags on poles at the stand front of some rows
+            for x in range(int(-length / 2) + 9, int(length / 2) - 4, 23):
+                dm.box((0.06, 0.06, 3.0), (x, tier_y(k) - 0.6, tier_top(k) + 1.5), rail)
+                dm.box((1.3, 0.04, 0.8), (x + 0.65, tier_y(k) - 0.6, tier_top(k) + 2.6), cl[(x + k) % 6])
+        do = dm.obj('dress_' + sname); do.parent = se
+        for i in range(9):
             host, ch = K.dupli('h_%s%d' % (sname, i), hmeshes[i], hp[i], coll, parent=se)
             host.scale = (0.5, 0.5, 0.5)
     # corner towns: houses stacked on stepped blocks
@@ -104,14 +139,14 @@ def build():
                 s = 28 - 3 * k
                 mb.box((s, s, 6), (cx * (70 + 6), cy * (52 + 6), 3 + 6 * k), cm)
     W['corners'] = mb.obj('corners')
-    hp = [[] for _ in range(8)]
+    hp = [[] for _ in range(9)]
     for cx in (1, -1):
         for cy in (1, -1):
             for k in range(6):
                 s = 28 - 3 * k
                 for j in range(3):
-                    hp[R.randrange(8)].append(((cx * (70 + 6) + (j - 1) * s / 3.2) / 0.5, (cy * (52 + 6) - cy * s / 2.6) / 0.5, (6 * (k + 1)) / 0.5))
-    for i in range(8):
+                    hp[R.randrange(9)].append(((cx * (70 + 6) + (j - 1) * s / 3.2) / 0.5, (cy * (52 + 6) - cy * s / 2.6) / 0.5, (6 * (k + 1)) / 0.5))
+    for i in range(9):
         host, ch = K.dupli('hc%d' % i, hmeshes[i], hp[i], coll); host.scale = (0.5, 0.5, 0.5)
     # floodlights + washing lines
     mb = MB(); steel = mat('steel', (0.75, 0.78, 0.84)); lamp = mat('lamp', (1, 1, 0.95), emit=0.5)
@@ -149,15 +184,16 @@ def build():
         a = R.uniform(0, 2 * math.pi); r = R.uniform(150, 900)
         tp[k % 2].append((r * math.cos(a), r * math.sin(a) * 0.9, 0))
     for i in range(2): K.dupli('tree%d' % i, tm[i], tp[i], coll)
-    hp = [[] for _ in range(8)]
-    for k in range(500):
-        a = R.uniform(0, 2 * math.pi); r = R.uniform(160, 700)
-        hp[k % 8].append((r * math.cos(a), r * math.sin(a) * 0.9, 0))
-    for i in range(8): K.dupli('town%d' % i, hmeshes[i], hp[i], coll)
+    hp = [[] for _ in range(9)]
+    for k in range(700):
+        a = R.uniform(0, 2 * math.pi); r = R.uniform(150, 700)
+        hp[k % 9].append((r * math.cos(a) / 0.6, r * math.sin(a) * 0.9 / 0.6, 0))
+    for i in range(9):
+        host, ch = K.dupli('town%d' % i, hmeshes[i], hp[i], coll); host.scale = (0.6, 0.6, 0.6)
     cm_ = [K.cloud_mesh(i) for i in range(4)]; cp = [[] for _ in range(4)]
     for k in range(60): cp[k % 4].append((R.uniform(-2500, 2500), R.uniform(-2500, 2500), R.uniform(160, 380)))
     for i in range(4): K.dupli('cloud%d' % i, cm_[i], cp[i], coll)
-    mb = MB(); mt = mat('mountain', (0.84, 0.88, 0.96)); snow = mat('snow', (1, 1, 1))
+    mb = MB(); mt = mat('mountain', (0.62, 0.72, 0.88)); snow = mat('snow', (1, 1, 1))
     for k in range(36):
         a = R.uniform(0, 2 * math.pi); r = R.uniform(3000, 3800); h = R.uniform(400, 1000)
         cx, cy = r * math.cos(a), r * math.sin(a)
