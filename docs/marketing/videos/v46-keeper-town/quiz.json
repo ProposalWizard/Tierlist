@@ -1,0 +1,3 @@
+{"question": "How many pictures a second did the real robot keeper take?",
+ "options": ["10", "24", "90", "1,000"], "answer": 2,
+ "show": {"line": 22, "word": "At"}, "hide": {"line": 23, "word": "Ninety"}}
