@@ -14,8 +14,9 @@ def arg(k, d): return ARGS[ARGS.index(k) + 1] if k in ARGS else d
 MODE = arg('--mode', 'stills'); RES = int(arg('--res', '720')); SHOTS = arg('--shots', 'all'); SAMPLES = int(arg('--samples', '12'))
 WORK = '/home/user/Tierlist/.recordings/v47-match-never-ends/'
 FPS = 30
-F = lambda t: int(round(t * FPS))
-END = json.load(open(WORK + 'timed.json'))['dur']
+import timing as TM   # shot times are v1 seconds; TM.warp maps them onto the vo2 voice
+F = lambda t: int(round(TM.warp(t) * FPS))
+END = TM.DUR
 
 sc = bpy.context.scene
 W = S.build()
@@ -37,7 +38,7 @@ WHITE = dict(shirt_n='wkit', shirt=(0.97, 0.97, 0.96), pants_n='navy', pants=(0.
 rig('kid', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16), hairstyle='curly')
 rig('kid_shout', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16), mouth='open', hairstyle='curly')
 rig('mum', 1.0, shirt_n='lilac', shirt=(0.78, 0.66, 0.95), hairstyle='bun', hair_n='ginger', hair=(0.8, 0.42, 0.2), scarf=(0.55, 0.72, 0.98))
-rig('ref', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), socks=(0.13, 0.13, 0.16), whistle=True, watch=True, hair_n='black', hair=(0.12, 0.1, 0.1), skin_n='b', skin=(0.82, 0.62, 0.45), hairstyle='spiky', trim=(0.95, 0.82, 0.2))
+rig('ref', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), socks=(0.13, 0.13, 0.16), whistle=True, watch=True, hair_n='black', hair=(0.12, 0.1, 0.1), skin_n='b', skin=(0.82, 0.62, 0.45), hairstyle='flat', trim=(0.95, 0.82, 0.2))
 rig('fourth', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), eyes='tired', mouth='flat', hair_n='greyh', hair=(0.75, 0.75, 0.75), glasses=True, trim=(0.95, 0.82, 0.2))
 rig('roller', 1.0, **BLUE, hair_n='blond', hair=(0.9, 0.76, 0.42), eyes='closed', mouth='open')
 rig('drier', 1.0, **WHITE, hair_n='black', hair=(0.12, 0.1, 0.1), skin_n='c', skin=(0.55, 0.38, 0.26))
@@ -132,9 +133,11 @@ from mathutils import Euler
 def sleeper(name, look, pose, body, blanket, pillow=None):
     mb = MB(); P_ = dict(pose); B = body
     K.person_geo(lambda p: (mb, B @ Matrix.Translation(K.PIV[p]) @ Euler(P_.get(p, (0, 0, 0)), 'XYZ').to_matrix().to_4x4()), look)
-    bl = mat('blanket_' + name, blanket); bl2 = mat('blanketS_' + name, tuple(min(1, x * 1.25 + 0.15) for x in blanket))
+    bl = LK.checker_mat('blanket_' + name, blanket, (0.97, 0.95, 0.9), 12.0); bl2 = mat('blanketS_' + name, tuple(min(1, x * 1.25 + 0.15) for x in blanket))
     for (sz, c) in blanket_boxes(pose):
         mb.box(sz, c, bl, B, bevel=0.14, smooth=True, seg=4)
+        for f in (-0.3, 0.05, 0.35):   # soft folds across the blanket
+            mb.box((sz[0] * 0.55, 0.16, 0.12) if pose is LIE else (sz[0] * 1.02, 0.16, 0.12), (c[0], c[1] + f * sz[1], c[2] + (0 if pose is LIE else sz[2] / 2)), bl, B, bevel=0.06, smooth=True, seg=3)
     if pillow: mb.box((0.22, 0.5, 0.62), pillow, mat('pillow', (0.97, 0.96, 0.93)), B, bevel=0.08, smooth=True)
     o = mb.obj(name); W['sleepers'].append(o); return o
 LIE = {'legL': (-1.3, 0, 0), 'legR': (-1.1, 0, 0), 'armL': (-0.9, 0.3, 0), 'armR': (-1.6, 0, 0.2), 'head': (0, 0.25, 0)}
@@ -330,7 +333,7 @@ def s10_clock9000(f0, f1):
 def s11_sleep(f0, f1):
     light('gold', shadow_dist=30)
     p = NP(-8, 2)
-    camera(f0, f1, (p.x - 2.0, p.y - 2.3, p.z + 1.05), (p.x - 1.2, p.y - 2.3, p.z + 1.05), (p.x - 0.9, p.y + 0.9, p.z + 0.55), (p.x - 0.1, p.y + 0.9, p.z + 0.55), 30)
+    camera(f0, f1, (p.x - 2.0, p.y - 4.1, p.z + 0.75), (p.x - 1.0, p.y - 4.1, p.z + 0.75), (p.x - 1.4, p.y + 0.9, p.z + 0.95), (p.x - 0.4, p.y + 0.9, p.z + 0.95), 30)
 @shot(18.05)
 def s12_cook(f0, f1):
     light('day', shadow_dist=60)

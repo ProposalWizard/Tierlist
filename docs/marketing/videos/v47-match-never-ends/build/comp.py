@@ -4,7 +4,7 @@ import json, subprocess, sys, os, re, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageFilter
 
 WORK = '/home/user/Tierlist/.recordings/v47-match-never-ends/'
-OUT = WORK + 'v47 - The match never ends - v1 - 9x16.mp4'
+OUT = WORK + 'v47 - The match never ends - v2 - 9x16.mp4'
 FPS, W, H = 30, 1080, 1920
 T = json.load(open(WORK + 'timed.json')); DUR = T['dur']; NF = int(round(DUR * FPS))
 SHOTS = json.load(open(WORK + 'shots.json'))
@@ -19,7 +19,8 @@ def load(p, sr=48000):
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '2', '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
 SR = 48000
-vo = load(WORK + 'vo_timed.wav'); mu = load(WORK + 'music.mp3')
+AU = json.load(open(WORK + 'audio.json')) if os.path.exists(WORK + 'audio.json') else {}
+vo = load(AU.get('vo') or WORK + 'vo_timed.wav'); mu = load(AU.get('music') or WORK + 'music.mp3')
 n = int(DUR * SR); vo = vo[:n] if len(vo) >= n else np.pad(vo, ((0, n - len(vo)), (0, 0)))
 mu = mu[:n] if len(mu) >= n else np.pad(mu, ((0, n - len(mu)), (0, 0)))
 # voice activity from word times (more reliable than level), with soft edges

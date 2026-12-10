@@ -78,12 +78,19 @@ def build():
         mb.box((length, 2, 4), (0, ROWS * DEP + 1, tier_top(ROWS) + 2), concrete)
         so = mb.obj('stand_' + sname); so.parent = se
         bw = MB(); hb = tier_top(ROWS) + 4   # the back of the stand is a tall block of flats
-        bw.box((length + 0.4, 0.4, hb), (0, ROWS * DEP + 2.2, hb / 2), LK.fac('wall', {'N': 2, 'S': 5, 'E': 1, 'Wst': 3}[sname]))
-        for z in range(6, int(hb), 6): bw.box((length + 0.8, 0.8, 0.3), (0, ROWS * DEP + 2.5, z), mat('htrim', (0.97, 0.96, 0.93)))
+        x = -length / 2; j = 0; base = {'N': 2, 'S': 5, 'E': 1, 'Wst': 3}[sname]
+        while x < length / 2 - 0.1:   # the back is a row of separate blocks of flats: own colour, depth and height
+            seg = min(R.uniform(14, 24), length / 2 - x); cx = x + seg / 2; dy = R.uniform(0, 2.2); hh = hb + R.uniform(-3, 7)
+            yb = ROWS * DEP + 2.2 + dy
+            bw.box((seg, 0.4 + 2 * dy, hh), (cx, ROWS * DEP + 2.2 + dy / 2, hh / 2), LK.flats(base + j))
+            bw.box((seg + 0.6, 1.0 + 2 * dy, 0.6), (cx, ROWS * DEP + 2.2 + dy / 2, hh + 0.3), mat('htrim', (0.97, 0.96, 0.93)))
+            for z in range(10, int(hh) - 2, 10): bw.box((seg + 0.2, 0.5, 0.25), (cx, yb + dy + 0.2, z), mat('htrim', (0.97, 0.96, 0.93)))
+            if R.random() < 0.6: bw.box((2.5, 2.5, 2.5), (cx + R.uniform(-seg / 3, seg / 3), ROWS * DEP + 2.2 + dy / 2, hh + 1.5), mat('chimney', (0.72, 0.42, 0.34)))
+            x += seg; j += 1
         for sx in (-1, 1):   # stepped ends faced with flats too
             for k0 in range(0, ROWS, 6):
                 k1 = min(ROWS, k0 + 6); hz = tier_top(k1 - 1)
-                bw.box((0.4, (k1 - k0) * DEP, hz), (sx * (length / 2 + 0.2), (k0 + k1) / 2 * DEP, hz / 2), LK.fac('wall', {'N': 4, 'S': 0, 'E': 7, 'Wst': 6}[sname] + (sx > 0)))
+                bw.box((0.4, (k1 - k0) * DEP, hz), (sx * (length / 2 + 0.2), (k0 + k1) / 2 * DEP, hz / 2), LK.flats({'N': 4, 'S': 0, 'E': 7, 'Wst': 6}[sname] + (sx > 0)))
         bwo = bw.obj('back_' + sname); bwo.parent = se
         # crowd standing on the tiers
         pts = [[] for _ in range(NC)]
@@ -140,7 +147,7 @@ def build():
             host, ch = K.dupli('h_%s%d' % (sname, i), hmeshes[i], hp[i], coll, parent=se)
             host.scale = (0.5, 0.5, 0.5)
     # corner towns: houses stacked on stepped blocks
-    mb = MB(); cm = LK.fac('wall', 6)
+    mb = MB(); cm = LK.flats(6)
     for cx in (1, -1):
         for cy in (1, -1):
             for k in range(6):
@@ -158,12 +165,20 @@ def build():
         host, ch = K.dupli('hc%d' % i, hmeshes[i], hp[i], coll); host.scale = (0.5, 0.5, 0.5)
     # floodlights + washing lines
     mb = MB(); steel = mat('steel', (0.75, 0.78, 0.84)); lamp = mat('lamp', (1, 1, 0.95), emit=0.5)
+    tst = mat('towersteel', (0.32, 0.35, 0.42), rough=0.5); trd = mat('towerred', (0.85, 0.25, 0.25))
     towers = [(cx * 84, cy * 66) for cx in (1, -1) for cy in (1, -1)]
     TH = 82.0
     for (tx, ty) in towers:
-        mb.cone(1.6, 1.0, TH, (tx, ty, TH / 2), steel, seg=8)
-        mb.box((14, 3, 8), (tx, ty, TH + 3), steel)
-        mb.box((13, 0.4, 7), (tx - math.copysign(0, tx), ty - math.copysign(1.6, ty), TH + 3), lamp)
+        mb.cone(1.6, 0.9, TH, (tx, ty, TH / 2), tst, seg=8)
+        for z in range(8, int(TH) - 4, 8): mb.cone(1.9, 1.9, 0.5, (tx, ty, z), trd if (z // 8) % 2 else tst, seg=8)
+        face = math.atan2(-ty, -tx)                          # the lamp head looks at the pitch centre
+        Rz = Matrix.Rotation(face - math.pi / 2, 3, 'Z'); Tl = Matrix.Translation((tx, ty, TH + 6)) @ Rz.to_4x4() @ Matrix.Rotation(-0.35, 4, 'X')
+        mb.box((16, 1.2, 10), (0, 0.6, 0), tst, Tl)            # frame
+        for r in range(4):
+            mb.box((16, 0.3, 0.3), (0, -0.1, -5 + 2.5 * r + 1.25), tst, Tl)
+            for c in range(6):
+                mb.cone(0.95, 0.95, 0.5, (-6.7 + 2.68 * c, -0.25, -3.75 + 2.5 * r), lamp, Tl, seg=10, rot=Matrix.Rotation(math.pi / 2, 3, 'X'))
+        mb.box((1.2, 1.2, 6), (tx, ty, TH + 2), tst)
     W['towers'] = mb.obj('towers')
     W['lampmat'] = lamp
     mb = MB(); rope = mat('rope', (0.55, 0.5, 0.48))
@@ -201,7 +216,7 @@ def build():
     cm_ = [K.cloud_mesh(i) for i in range(4)]; cp = [[] for _ in range(4)]
     for k in range(60): cp[k % 4].append((R.uniform(-2500, 2500), R.uniform(-2500, 2500), R.uniform(160, 380)))
     for i in range(4): K.dupli('cloud%d' % i, cm_[i], cp[i], coll)
-    mb = MB(); mt = mat('mountain', (0.62, 0.72, 0.88)); snow = mat('snow', (1, 1, 1))
+    mb = MB(); mt = mat('mountain', (0.46, 0.58, 0.80)); snow = mat('snow', (1, 1, 1))
     for k in range(36):
         a = R.uniform(0, 2 * math.pi); r = R.uniform(3000, 3800); h = R.uniform(400, 1000)
         cx, cy = r * math.cos(a), r * math.sin(a)

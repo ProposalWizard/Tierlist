@@ -50,6 +50,18 @@ def fac(kind, i, col=None):
         return tex_mat('facade%d' % i, FACADES[i % len(FACADES)], 3.0, glow=True)   # stand houses are built at 2x, scaled 0.5 -> 6 m tile in world
     return tex_mat('shingle%d' % i, 'shingle', 2.0, tint=K.rich(col), rough=0.7)
 
+def flats(i):   # big calm blocks of flats: larger windows (one 2x2 tile = 10 m)
+    return tex_mat('flats%d' % i, FACADES[i % len(FACADES)], 10.0, glow=True)
+
+def checker_mat(name, col, col2, scale=6.0):   # blanket with a check pattern
+    if name in K.MATS: return K.MATS[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
+    tc = N.new('ShaderNodeTexCoord'); ck = N.new('ShaderNodeTexChecker'); ck.inputs['Scale'].default_value = scale
+    ck.inputs['Color1'].default_value = (*K.rich(col), 1); ck.inputs['Color2'].default_value = (*col2, 1)
+    L.new(tc.outputs['Object'], ck.inputs['Vector']); _haze(nt, ck.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = 0.95; noise_bump(m, 90, 0.2)
+    K.MATS[name] = m; return m
+
 def set_glow(v):
     for m in GLOW: m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = v
 
