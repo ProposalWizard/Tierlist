@@ -61,6 +61,10 @@ git push origin HEAD
 
 If you are working in a worktree or were told not to push, commit and SAY that the card will show only after the branch is pushed. In the reply, always give the card's id, its new stage, and the branch it was pushed to.
 
+## Always send the video in the chat (Mikey, 10 Dec 2026)
+
+When Mikey asks to make or edit a video, tagging the board is not enough: also send the newest version (new, or the original if nothing changed) in the chat with SendUserFile, right after the board update. Do this every time, without being asked.
+
 ## Never
 
 - Never put another business's names, clients, scripts or footage in this repo. The repo is PUBLIC. Before pushing, run `node scripts/marketing/private-names-guard.mjs` with your list (`KIB_PRIVATE_NAMES_FILE` pointing OUTSIDE the repo); it must say 0 hits.
