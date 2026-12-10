@@ -59,14 +59,18 @@ def stone_statue_nodes(m, scale=1.0):
     r1 = N.new("ShaderNodeValToRGB"); r1.color_ramp.elements[0].position = 0.3; r1.color_ramp.elements[0].color = lin("#5E5B56")
     r1.color_ramp.elements[1].position = 0.75; r1.color_ramp.elements[1].color = lin("#9A968E")
     L.new(n1.outputs["Fac"], r1.inputs["Fac"])
-    # cracks: voronoi distance to edge, thin dark lines
-    v = N.new("ShaderNodeTexVoronoi"); v.feature = "DISTANCE_TO_EDGE"; v.inputs["Scale"].default_value = 3.2
-    wn = N.new("ShaderNodeTexNoise"); wn.inputs["Scale"].default_value = 4.0
-    wm = N.new("ShaderNodeMixRGB"); wm.blend_type = "LINEAR_LIGHT"; wm.inputs["Fac"].default_value = 0.12
-    L.new(mp.outputs[0], wm.inputs[1]); L.new(wn.outputs["Color"], wm.inputs[2]); L.new(mp.outputs[0], wn.inputs["Vector"])
-    L.new(wm.outputs[0], v.inputs["Vector"])
-    cr = N.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.0; cr.inputs["From Max"].default_value = 0.035
-    L.new(v.outputs["Distance"], cr.inputs["Value"])           # 0 on the crack, 1 away from it
+    # cracks: where a wandering noise field crosses 0.5 -> thin, irregular, branching lines (never a tiled cell pattern)
+    lines = []
+    for sc_, det, dist, off in [(1.3, 3.0, 0.9, 0.0), (3.1, 4.0, 1.4, 7.3)]:
+        nn = N.new("ShaderNodeTexNoise"); nn.inputs["Scale"].default_value = sc_; nn.inputs["Detail"].default_value = det
+        nn.noise_dimensions = "4D"; nn.inputs["Distortion"].default_value = dist; nn.inputs[1].default_value = off
+        L.new(mp.outputs[0], nn.inputs["Vector"])
+        sb = N.new("ShaderNodeMath"); sb.operation = "SUBTRACT"; sb.inputs[1].default_value = 0.5; L.new(nn.outputs["Fac"], sb.inputs[0])
+        ab = N.new("ShaderNodeMath"); ab.operation = "ABSOLUTE"; L.new(sb.outputs[0], ab.inputs[0]); lines.append(ab)
+    w2 = N.new("ShaderNodeMath"); w2.operation = "MULTIPLY"; w2.inputs[1].default_value = 1.8; L.new(lines[1].outputs[0], w2.inputs[0])
+    mn = N.new("ShaderNodeMath"); mn.operation = "MINIMUM"; L.new(lines[0].outputs[0], mn.inputs[0]); L.new(w2.outputs[0], mn.inputs[1])
+    cr = N.new("ShaderNodeMapRange"); cr.inputs["From Min"].default_value = 0.0; cr.inputs["From Max"].default_value = 0.018
+    L.new(mn.outputs[0], cr.inputs["Value"])           # 0 on the crack, 1 away from it
     dark = N.new("ShaderNodeMixRGB"); dark.blend_type = "MULTIPLY"
     L.new(cr.outputs[0], dark.inputs["Fac"]); dark.inputs[1].default_value = lin("#2A2724")
     # (Fac 1 = colour 2 = stone, Fac 0 = colour 1 = crack)
@@ -229,6 +233,50 @@ def house(x, y, rot, tex, roof):
 ROOF = {}
 
 # ------------------------------------------------------------------ the crowd
+_CLOTH = {}
+def cloth(col):
+    """soft clothing: darker towards the hem, stretched-noise folds as a gentle bump"""
+    if col in _CLOTH: return _CLOTH[col]
+    m = bpy.data.materials.new("cloth_" + col); m.use_nodes = True; nt, N, L = _nt(m); b = N["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.85
+    try: b.inputs["Sheen Weight"].default_value = 0.4
+    except KeyError: pass
+    tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sep.inputs[0])
+    rp = N.new("ShaderNodeValToRGB"); c0 = lin(col); rp.color_ramp.elements[0].color = tuple(v * 0.62 for v in c0[:3]) + (1,)
+    rp.color_ramp.elements[1].position = 0.7; rp.color_ramp.elements[1].color = c0
+    L.new(sep.outputs["Z"], rp.inputs["Fac"]); L.new(rp.outputs["Color"], b.inputs["Base Color"])
+    nz = N.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 6.0; nz.inputs["Detail"].default_value = 3
+    mp = N.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.0, 1.0, 0.25); L.new(tc.outputs["Object"], mp.inputs["Vector"]); L.new(mp.outputs[0], nz.inputs["Vector"])
+    bp = N.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.35; bp.inputs["Distance"].default_value = 0.03
+    L.new(nz.outputs["Fac"], bp.inputs["Height"]); L.new(bp.outputs["Normal"], b.inputs["Normal"])
+    _CLOTH[col] = m; return m
+
+def dress(pr, style, hair, shirt, pants, old=False, rnd=R, far=False):
+    mh = mat(hair, 0.75)
+    H = pr.head
+    if style == "curly":
+        box((0.54, 0.5, 0.1), (0, 0.01, 0.4), mh, "bottom", H, bevel=0.04)
+        for i in range(12 if not far else 6):
+            sph((0.17, 0.17, 0.15), (rnd.uniform(-0.22, 0.22), rnd.uniform(-0.16, 0.2), rnd.uniform(0.44, 0.54)), mh, H)
+        for side in (-1, 1): sph((0.14, 0.2, 0.22), (side * 0.27, 0.08, 0.3), mh, H)
+    elif style == "bun":
+        box((0.54, 0.5, 0.12), (0, 0.01, 0.41), mh, "bottom", H, bevel=0.05)
+        box((0.56, 0.18, 0.34), (0, 0.17, 0.12), mh, "bottom", H, bevel=0.05)
+        sph((0.26, 0.24, 0.24), (0, 0.16, 0.6), mh, H)
+    if far: return
+    for part in pr.arms + [pr.torso]: part.material_slots[0].material = cloth(shirt)
+    for part in pr.legs: part.material_slots[0].material = cloth(pants)
+    if old or rnd.random() < 0.12:     # glasses: two frames and a bridge
+        fm = mat("#2B2B2B", 0.3)
+        for side in (-1, 1): box((0.15, 0.02, 0.12), (side * 0.105, -0.245, 0.25), fm, "center", H, bevel=0.015)
+        for side in (-1, 1): box((0.11, 0.025, 0.08), (side * 0.105, -0.25, 0.25), mat("#DDEEFF", 0.05), "center", H)
+        box((0.06, 0.02, 0.02), (0, -0.245, 0.27), fm, "center", H)
+    if old and style in ("bun", "curly", "long"):   # a pearl necklace for the older women
+        pm = mat("#F4EFE6", 0.2)
+        for i in range(9):
+            t = (i - 4) / 4.0
+            sph((0.045, 0.045, 0.045), (t * 0.2, -0.19, 0.58 - 0.07 * (1 - t * t)), pm, pr.torso)
+
 EXTRA_SHIRTS = CLOTH + ["#FFFFFF", "#F1FAEE", "#264653", "#E76F51", "#B5179E", "#4CC9F0", "#80B918", "#FFD166"]
 def extras(W, n=540, seed=5):
     rnd = random.Random(seed); out = []
@@ -236,11 +284,13 @@ def extras(W, n=540, seed=5):
     tries = 0
     while len(out) < n and tries < 6000:
         tries += 1
-        a = rnd.uniform(-1.3, 1.15); r = rnd.uniform(12.0, 25.0)
-        x = math.sin(a) * r; y = 18 - math.cos(a) * r * 0.75
-        if abs(x) < 2.8 and -6 < y < 12: continue              # the lane behind the spot
+        a = rnd.uniform(-1.45, 1.45); r = rnd.uniform(10.5, 21.5)            # an arc wrapped round the keeper
+        x = math.sin(a) * r; y = 29.2 - math.cos(a) * r
+        if abs(x) < 3.0 and y < 26: continue                  # the run-up lane, spot to keeper
+        if abs(x) < 9.5 and y > 17.5: continue                # the box in front of the goal stays clear
+        if y > 26.5: continue
         if (x - PICK[0]) ** 2 + (y - PICK[1]) ** 2 < 2.6 ** 2: continue
-        if x < -14 and -12 < y < 18: continue                   # the market
+        if x < -14.5 and -14 < y < 9: continue                  # the market
         if x > 17.5: continue                                   # town hall steps
         if PICK[0] - 2.4 < x < PICK[0] + 2.0 and PICK[1] + 0.7 < y < PICK[1] + 5.5: continue   # sight line onto the picked family
         if any((Vector((x, y)) - p).length < 0.85 for p in out): continue
@@ -251,10 +301,13 @@ def extras(W, n=540, seed=5):
         face = math.atan2(0 - p.x, -(29 - p.y)) + rnd.uniform(-0.25, 0.25)
         n0 = len(town.ACTORS)
         far = (p - Vector((0, 10))).length > 16
-        pr = Person("ex", (p.x, p.y, 0), face, shirt=rnd.choice(EXTRA_SHIRTS), pants=rnd.choice(["#1D3557", "#3A3A3A", "#5C4033", "#2F4858", "#6C757D", "#A68A64", "#264653"]),
-                    skin=rnd.choice(SKINS), hair=rnd.choice(HAIRS + ["#9E9E9E", "#E0E0E0"]), style=rnd.choice(["short", "short", "long", "cap", "messy", "pigtails", "bald"]),
+        hair = rnd.choice(HAIRS + ["#9E9E9E", "#E0E0E0", "#9E9E9E"]); style = rnd.choice(["short", "long", "cap", "messy", "pigtails", "curly", "curly", "bun", "bun", "cap"])
+        shirt = rnd.choice(EXTRA_SHIRTS); pants = rnd.choice(["#1D3557", "#3A3A3A", "#5C4033", "#2F4858", "#6C757D", "#A68A64", "#264653"])
+        pr = Person("ex", (p.x, p.y, 0), face, shirt=shirt, pants=pants, skin=rnd.choice(SKINS), hair=hair,
+                    style=style if style in ("short", "long", "cap", "messy", "pigtails") else "none",
                     simple=far, scale=(0.74 if rnd.random() < 0.15 else rnd.uniform(0.94, 1.07)), kid=False)
         del town.ACTORS[n0:]
+        dress(pr, style, hair, shirt, pants, old=hair in ("#9E9E9E", "#E0E0E0"), rnd=rnd, far=far)
         # a few poses: hands up, hand on head, arms crossed, looking at a neighbour
         q = rnd.random()
         if q < 0.12:
@@ -268,6 +321,40 @@ def extras(W, n=540, seed=5):
     return people
 
 # ------------------------------------------------------------------ the statue + crater
+def _desc(o):
+    for c in o.children:
+        yield c; yield from _desc(c)
+
+def sculpt_keeper(K_):
+    """soft, carved forms: own mesh copies, big bevel + subdivision, smooth shading; heavy brow, chunky jaw, knuckled fists"""
+    st = bpy.data.materials["stone"]; stg = bpy.data.materials.get("stoneg") or st
+    # carved features first (they get the same rounding)
+    for b in K_.brw: b.scale = (0.001, 0.001, 0.001); town.reg_fix(b)
+    for side in (-1, 1):   # a frowning brow ridge: two slabs angled down towards the nose
+        box((0.27, 0.12, 0.09), (side * 0.12, -0.215, 0.355), st, "center", K_.head, rot=(0, side * 0.32, 0), name="keeper_brow")
+    box((0.46, 0.16, 0.16), (0, -0.19, 0.03), st, "center", K_.head, name="keeper_jaw")         # chunky jaw
+    box((0.12, 0.1, 0.13), (0, -0.25, 0.19), st, "center", K_.head, name="keeper_nose")
+    for e in K_.eye_l: e.location.y = -0.205; e.scale = (0.075, 0.05, 0.065); town.reg_fix(e)   # deep-set, narrowed eyes
+    for h in K_.hands:
+        for i in range(4):   # knuckles across the front of each fist
+            sph((0.1, 0.1, 0.1), (-0.15 + i * 0.1, -0.2, -0.26), stg, h, name="keeper_knuckle")
+        sph((0.13, 0.12, 0.12), (0.0, -0.13, -0.08), stg, h, name="keeper_thumb")
+    box((0.82, 0.46, 0.3), (0, 0, 0.6), st, "center", K_.torso, name="keeper_chest")            # broad shoulders/chest slab
+    for o in [K_.root] + list(_desc(K_.root)):
+        if o.type != "MESH" or not o.data.polygons: continue
+        if o.material_slots and o.material_slots[0].material and o.material_slots[0].material.name not in ("stone", "stoneg") and not o.name.startswith("keeper_eye"):
+            if not o.name.startswith(("keeper_mouth", "kp_num")): continue
+        o.data = o.data.copy()
+        for p in o.data.polygons: p.use_smooth = True
+        for md in list(o.modifiers): o.modifiers.remove(md)
+        dims = [max(v.co[i] for v in o.data.vertices) - min(v.co[i] for v in o.data.vertices) for i in range(3)]
+        bw = max(0.01, min(dims) * 0.3)
+        md = o.modifiers.new("bv", "BEVEL"); md.width = bw; md.segments = 2; md.limit_method = "NONE"
+        ss = o.modifiers.new("ss", "SUBSURF"); ss.levels = 2; ss.render_levels = 2
+    # a menacing lean
+    K_.torso.rotation_euler = (0.12, 0, 0); town.reg_fix(K_.torso)
+    K_.head.rotation_euler = (0.1, 0, 0); town.reg_fix(K_.head)
+
 def statue(W):
     for n in ("stone", "stoneg"):
         m = bpy.data.materials.get(n)
@@ -275,12 +362,7 @@ def statue(W):
     K_ = W["keeper"]
     # sink it: it rises out of the ground
     K_.root.location.z = -1.1; town.reg_fix(K_.root)
-    # chips: notches knocked out of the torso and head edges (dark recessed boxes) + a cracked chest
-    st = bpy.data.materials["stone"]
-    for (px, pz, sx) in [(0.3, 0.55, 0.12), (-0.31, 0.2, 0.1), (0.2, 0.05, 0.09)]:
-        box((sx, 0.4, sx * 0.8), (px, 0, pz), mat("#4A4743", 0.95), "center", K_.torso, rot=(0, 0.6, 0))
-    for (px, pz) in [(0.24, 0.42), (-0.22, 0.05)]:
-        box((0.07, 0.48, 0.06), (px, 0, pz), mat("#4A4743", 0.95), "center", K_.head, rot=(0, 0.7, 0))
+    sculpt_keeper(K_)
     cx, cy = 0.0, 29.2
     hole = mat("#1C1814", 0.95)
     cyl(3.4, 0.02, (cx, cy, 0.03), hole, seg=40)
