@@ -539,7 +539,7 @@ def s41_zero(f0, f1):
 
 SH.sort(key=lambda s: s[0])
 def shot_list():
-    return [(i, n, fn, F(t0), (F(SH[i + 1][0]) if i + 1 < len(SH) else F(END)) - 1) for i, (t0, n, fn) in enumerate(SH)]
+    return [(i, n, fn, F(t0), (F(SH[i + 1][0]) if i + 1 < len(SH) else int(round(END * FPS))) - 1) for i, (t0, n, fn) in enumerate(SH)]
 def sel(spec, n):
     if spec == 'all': return list(range(n))
     out = []

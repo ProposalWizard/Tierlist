@@ -24,16 +24,37 @@ vo = load(AU.get('vo') or WORK + 'vo_timed.wav'); mu = load(AU.get('music') or W
 n = int(DUR * SR); vo = vo[:n] if len(vo) >= n else np.pad(vo, ((0, n - len(vo)), (0, 0)))
 mu = mu[:n] if len(mu) >= n else np.pad(mu, ((0, n - len(mu)), (0, 0)))
 # voice activity from word times (more reliable than level), with soft edges
-act = np.zeros(n)
-for w in T['words']:
-    a = int(max(0, w['s'] - 0.08) * SR); b = int(min(DUR, w['e'] + 0.25) * SR); act[a:b] = 1
+# voice activity from the voice's own level (vo2 word ends run on through the pauses):
+# speech = louder than -35 dBFS; pauses shorter than 0.3 s count as speech, so the music only rises between phrases
+hop = SR // 100; mono = vo.mean(1)
+env = np.sqrt(np.convolve(mono ** 2, np.ones(hop) / hop, 'same')[::hop]); db = 20 * np.log10(env + 1e-9)
+sp = db > -35.0; i = 0
+while i < len(sp):
+    if not sp[i]:
+        j = i
+        while j < len(sp) and not sp[j]: j += 1
+        if j - i < 30 and i > 0 and j < len(sp): sp[i:j] = True
+        i = j
+    else: i += 1
+sp_r = np.convolve(sp.astype(float), np.ones(12), 'full')[:len(sp)] > 0   # 0.12 s hold after speech
+act = np.repeat(sp_r.astype(float), hop)[:n]; act = np.pad(act, (0, n - len(act)))
+GAPS = [(round(a / 100, 2), round((b - a) / 100, 2)) for a, b in zip(*[np.flatnonzero(np.diff(np.r_[0, (~sp_r).astype(int), 0]) == v) for v in (1, -1)])]
+print('music rises in', len(GAPS), 'pauses:', GAPS)
 k = int(0.25 * SR); ker = np.hanning(k); ker /= ker.sum()
 act = np.convolve(act, ker, mode='same')
-gain_db = -17.0 * act + -7.0 * (1 - act)          # ducked under voice, up in the gaps
+def lufs(x):   # integrated loudness via ffmpeg ebur128
+    r = subprocess.run(['ffmpeg', '-v', 'info', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'ebur128', '-f', 'null', '-'],
+                       input=x.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
+LV, LM = lufs(vo), lufs(mu[:int(min(len(mu), (DUR - 3) * SR))])
+UNDER, GAP = 23.5, 8.0                               # music sits 23.5 dB under the voice, +8 dB in the gaps
+base = LV - UNDER - LM
+print('voice %.1f LUFS, music %.1f LUFS -> music gain %.1f dB under voice, %.1f dB in gaps' % (LV, LM, base, base + GAP))
+gain_db = base * act + (base + GAP) * (1 - act)      # ducked under voice, up in the gaps
 t = np.arange(n) / SR
 sw0 = T['lines'][-2]['s'] - 0.6                     # swell across the last two lines
 sw = np.clip((t - sw0) / 2.5, 0, 1)
-gain_db += sw * 6.5 - sw * act * 0.0
+gain_db += sw * 4.0                                 # gentle lift across the last two lines
 gain_db += -4.0 * np.clip(t / 1.2, 0, 1) * 0 - 30 * np.clip(1 - t / 0.6, 0, 1)  # soft fade-in
 fade = np.clip((DUR - t) / 1.15, 0, 1); gain_db += 20 * np.log10(np.maximum(fade, 1e-3))
 mus = mu * (10 ** (gain_db / 20))[:, None]
@@ -46,6 +67,7 @@ subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', tmp, '-af',
                 'loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true,aresample=48000' %
                 (m['input_i'], m['input_tp'], m['input_lra'], m['input_thresh'], m['target_offset']), '-c:a', 'pcm_s16le', WORK + 'mix.wav'], check=True)
 
+if '--audio-only' in args: print('mix.wav written'); sys.exit(0)
 # ---------------------------------------------------------------- captions
 def clean(w):
     w = w.strip('.,?!"“”').lower()

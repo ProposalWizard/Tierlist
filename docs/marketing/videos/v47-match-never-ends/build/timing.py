@@ -33,6 +33,7 @@ def load_v2():
         dur = d.get('dur') if isinstance(d, dict) else None
         aud = [a for a in glob.glob(VO2 + '*') if a.lower().endswith(('.wav', '.mp3', '.m4a', '.flac'))]
         vo = [a for a in aud if 'music' not in os.path.basename(a).lower()]
+        vo.sort(key=lambda a: 0 if os.path.basename(a) == 'vo_timed.wav' else 1)
         mu = [a for a in aud if 'music' in os.path.basename(a).lower()]
         return dict(src=p, words=ws, dur=dur, lines=d.get('lines') if isinstance(d, dict) else None, vo=vo, music=mu)
     return None
