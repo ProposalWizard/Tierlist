@@ -18,6 +18,7 @@ Evidence: `docs/marketing/research/evergreen-formats-2026-12-10.md` (views, link
 | B. The Football Iceberg | One story per video, linked to a website iceberg | 15 | 15 | gap: every big iceberg is dark/creepy (top 670K) |
 | C. Great teams and coaches | System explained in 3D | 10 | 10 | Zidane's Madrid 3.3M, tactics history 1.68M, Pep 1.28M |
 | D. Player paradox | Haaland-paradox style, only for players whose story will hold a year | 8 | 10 | our own Haaland/Raphinha |
+| E. Niche deep dives | Manual research, one big idea per video. First series: "If you were born as X" (the Ronaldo video) | 4 | 6 | not measured yet |
 
 ## Strand A — first 12 (S = Short, L = long)
 1. Why the ball is hexagons and pentagons (S+L)
@@ -43,6 +44,15 @@ Ronaldo and the 1998 final (careful wording: facts only, no claims about living 
 Tactics history in 5 minutes · the tactic that died overnight · Pep's three eras · La Pausa ·
 Total Football (Ajax 71) · the Invincibles · Sacchi's Milan · Zidane's Madrid ·
 positional play's 5 lanes · every formation explained
+
+## Strand E — niche (Harry, 10 Dec 2026: "niche content (i.e the Ronaldo vid) - this one needs more manual research")
+- "If you were born as X" series: Ronaldo first (v42, in progress), then others chosen with Harry.
+
+## Shorts to try (Harry, 10 Dec 2026)
+- **Referee POV**: "how hard is it to be a referee", first person, the ref's view. Two cuts:
+  1. POV: you're the referee for 90 minutes (distance run, decisions, abuse; every number checked before scripting).
+  2. POV: you just showed one player three yellow cards at a World Cup (Graham Poll, Croatia v Australia, 2006 World Cup; Josip Šimunić). A historic viral decision, so it stays evergreen.
+- **Quizzes on every upload**: YouTube's quiz option when uploading. Each upload pack gets one custom question about the video.
 
 ## Build order, week 1
 Day 1-2: Strand A 1, 2, 7 (Shorts first, long after) + Iceberg 1 (Barbados).
