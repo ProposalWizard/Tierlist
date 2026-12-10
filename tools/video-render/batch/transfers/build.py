@@ -2,17 +2,19 @@
 import json,os,sys,subprocess,numpy as np,wave
 H=os.path.dirname(os.path.abspath(__file__));R=os.path.abspath(H+'/../..');T=R+'/tally';V=os.path.abspath(R+'/../../docs/marketing/videos')
 from players import PL
-BG={'chelsea':'#1946a8','arsenal':'#d1202f','realmadrid':'#2b2f77','psv':'#e0212b','barcelona':'#1a3a8f','manunited':'#da291c','fenerbahce':'#14215a','atleticomadrid':'#c8102e','psg':'#12275c','milan':'#c8102e'}
+BGOLD={'chelsea':'#1946a8','arsenal':'#d1202f','realmadrid':'#2b2f77','psv':'#e0212b','barcelona':'#1a3a8f','manunited':'#da291c','fenerbahce':'#14215a','atleticomadrid':'#c8102e','psg':'#12275c','milan':'#c8102e'}
 # ILLUSTRATIVE odds (not real transfer news), made up for this video
 ODDS={'kounde':[3,9,17,24],'vinicius':[2,5,11,15],'olise':[4,8,14,21],'kdb':[5,12,31,38],'haaland':[3,9,13,19],'aitnouri':[2,7,12,26],'richarlison':[4,9,15],'rfernandez':[3,6,10,16],'mazraoui':[5,11,22,33],'lisandro':[2,6,9,13],'nusa':[4,10,28],'abde':[3,5,8],'nico':[2,6,12],'raum':[3,9,18],'endrick':[2,7,12,25]}
 ORDER=['kounde','vinicius','olise','kdb','haaland','aitnouri','richarlison','rfernandez','mazraoui','lisandro','nusa','abde','nico','raum','endrick']
 FL=['#ffe14d','#4ade80','#ff9f1c','#ff4fa3','#ff3b30']
+BG={'chelsea':('#2e66dc','#1a3f9a'),'arsenal':('#e5393f','#a8202a'),'realmadrid':('#2ba6c9','#14708c'),'psv':('#e5434b','#a82229'),'barcelona':('#c93d7e','#8c2159'),'manunited':('#e2393a','#a5201f'),'fenerbahce':('#2c4aa8','#18286b'),'atleticomadrid':('#dc443b','#a3231f'),'psg':('#2f5ab8','#17306e'),'milan':('#d8363c','#9c1d23')}
+META=json.load(open(H+'/out/meta.json'))
 ps=[]
 for k in ORDER:
     raw,fn,ln,fc,tc,ha,hb,mode,bc=PL[k]
-    ps.append(dict(first=fn,last=ln or '',from_=fc,to=tc,fromCrest=f'{H}/crests/{fc}.png',toCrest=f'{H}/crests/{tc}.png',bg=BG[tc],photoA=f'{H}/out/{k}_A.png',photoB=f'{H}/out/{k}_B.png',steps=ODDS[k],flash=FL))
+    ps.append(dict(first=fn,last=ln or '',from_=fc,to=tc,fromCrest=f'{H}/crests/{fc}.png',toCrest=f'{H}/crests/{tc}.png',bg=BG[tc][0],bg2=BG[tc][1],photoA=f'{H}/out/{k}_A.png',photoB=f'{H}/out/{k}_B.png',fa=META[k+'_A'],fb=META[k+'_B'],steps=ODDS[k],flash=FL))
 for p in ps:p['from']=p.pop('from_')
-D=dict(players=ps,per=2.5,intro=.2,outro=1.0,flashAt=1.25,flashLen=.5,ringAt=0,label='TRANSFER PROBABILITY',disclaimer='ILLUSTRATIVE ODDS · NOT REAL TRANSFER NEWS',brand=R+'/batch/ucl/brand.png',brandH=96)
+D=dict(players=ps,per=2.5,intro=.2,outro=1.0,flashAt=1.25,flashLen=.5,ringAt=0,label='TRANSFER PROBABILITY',disclaimer='ILLUSTRATIVE ODDS · NOT REAL TRANSFER NEWS',brand=R+'/batch/ucl/brand.png',brandH=70)
 dp=H+'/out/transfers.json';json.dump(D,open(dp,'w'))
 env=dict(os.environ,HTML='transfers.html')
 if len(sys.argv)>2:
