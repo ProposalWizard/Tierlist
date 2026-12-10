@@ -37,7 +37,7 @@ BLUE = dict(shirt_n='blue', shirt=(0.50, 0.72, 0.98), pants_n='white', pants=(0.
 WHITE = dict(shirt_n='wkit', shirt=(0.97, 0.97, 0.96), pants_n='navy', pants=(0.24, 0.3, 0.52), socks=(0.97, 0.97, 0.96))
 rig('kid', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16), hairstyle='curly')
 rig('kid_shout', 0.72, shirt_n='coral', shirt=(0.95, 0.45, 0.38), hair_n='brown', hair=(0.42, 0.27, 0.16), mouth='open', hairstyle='curly')
-rig('mum', 1.0, shirt_n='lilac', shirt=(0.78, 0.66, 0.95), hairstyle='bun', hair_n='ginger', hair=(0.8, 0.42, 0.2), scarf=(0.55, 0.72, 0.98))
+rig('mum', 1.0, shirt_n='lilac', shirt=(0.78, 0.66, 0.95), hairstyle='bun', mouth='smile', hair_n='ginger', hair=(0.8, 0.42, 0.2), scarf=(0.55, 0.72, 0.98))
 rig('ref', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), socks=(0.13, 0.13, 0.16), whistle=True, watch=True, hair_n='black', hair=(0.12, 0.1, 0.1), skin_n='b', skin=(0.82, 0.62, 0.45), hairstyle='flat', trim=(0.95, 0.82, 0.2))
 rig('fourth', 1.0, shirt_n='refblack', shirt=(0.13, 0.13, 0.16), pants_n='refblack', pants=(0.13, 0.13, 0.16), eyes='tired', mouth='flat', hair_n='greyh', hair=(0.75, 0.75, 0.75), glasses=True, trim=(0.95, 0.82, 0.2))
 rig('roller', 1.0, **BLUE, hair_n='blond', hair=(0.9, 0.76, 0.42), eyes='closed', mouth='open')
