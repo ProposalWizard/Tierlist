@@ -1,0 +1,2270 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4"><Item class="Workspace" referent="RBX1"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">false</bool></Properties></Item><Item class="Lighting" referent="RBX2"><Properties><string name="Name">Lighting</string><token name="Technology">3</token></Properties></Item><Item class="ReplicatedStorage" referent="RBX7"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX6"><Properties><string name="Name">GrassCutter</string></Properties><Item class="ModuleScript" referent="RBX3"><Properties><string name="Name">Config</string><ProtectedString name="Source"><![CDATA[-- Config (ModuleScript in ReplicatedStorage.GrassCutter)
+-- Every number you might want to tweak lives here.
+local Config = {}
+
+-- World scale: how many Roblox studs make one real metre.
+-- A Roblox character is about 5 studs tall, so 3 studs a metre keeps a
+-- 105 m pitch at 315 studs: big enough to feel like a real ground.
+Config.STUDS_PER_METRE = 3
+
+-- Size of one grass "cell" in metres. Every cell is one block of grass
+-- that gets cut. 0.75 m gives about 17,000 cells on a Premier League pitch.
+-- Smaller = more satisfying but heavier on phones. 0.6 = about 26,000.
+Config.CELL_METRES = 0.75
+
+-- Grass outside the white lines (metres) that also has to be cut.
+Config.END_MARGIN_METRES = 4
+Config.SIDE_MARGIN_METRES = 3
+
+-- Estimated real blades of grass per square metre, only for the big
+-- "blades cut" counter (a real pitch has tens of thousands per square metre).
+Config.BLADES_PER_SQ_METRE = 20000
+
+-- First stadium the server loads (club id from Clubs.lua).
+-- nil = start at the bottom of League Two and climb the pyramid.
+Config.START_CLUB = nil
+
+-- Seconds of celebration before the next stadium loads.
+Config.NEXT_STADIUM_DELAY = 12
+
+-- Who may pick the stadium from the Stadiums menu.
+-- The game's owner and anyone testing in Studio always can.
+-- Put extra Roblox user ids here, e.g. {12345678}.
+Config.ADMINS = {}
+-- true = every player can pick (good for a private server with friends).
+Config.ANYONE_CAN_PICK = false
+
+-- Weather changes this often (seconds).
+Config.WEATHER_EVERY = 180
+
+-- Upgrades: level 1 is free. cost = base * growth^(level-1)
+Config.UPGRADES = {
+	Size  = { name = "Mower size",  base = 40,  growth = 1.55, max = 25 },
+	Speed = { name = "Speed",       base = 30,  growth = 1.50, max = 20 },
+	Cash  = { name = "Cash per cut",base = 60,  growth = 1.60, max = 30 },
+}
+function Config.cutRadiusMetres(level) return 0.6 + 0.25 * (level - 1) end
+function Config.walkSpeed(level) return 16 + 1.5 * (level - 1) end
+function Config.cashMultiplier(level) return 1 + 0.3 * (level - 1) end
+function Config.upgradeCost(key, level)
+	local u = Config.UPGRADES[key]
+	return math.floor(u.base * (u.growth ^ (level - 1)) + 0.5)
+end
+
+-- Cash per cell, by division (bigger grounds pay more).
+Config.DIVISION_PAY = {
+	["League Two"] = 1, ["League One"] = 1.5, ["Championship"] = 2, ["Premier League"] = 3,
+}
+
+-- Finishing a stadium pays everyone in the server this many cells' worth.
+Config.COMPLETE_BONUS_CELLS = 1500
+
+-- Optional sounds. Find one in Studio's Toolbox (Audio tab, e.g. search
+-- "lawn mower"), right-click it, Copy Asset ID, paste it as "rbxassetid://123".
+Config.SOUNDS = {
+	mower = "",      -- loops while you mow
+	complete = "",   -- stadium finished
+	cut = "",        -- tiny snip, played now and then
+}
+
+return Config
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">Clubs</string><ProtectedString name="Source"><![CDATA[-- Clubs (ModuleScript in ReplicatedStorage.GrassCutter)
+-- Every club from League Two to the Premier League, 2026/27 ladder as used in
+-- Knowitball's own game data (lib/star/clubs.ts), grounds and capacities from
+-- the club sheet (lib/star/data/clubProfileData.ts). Ground layouts, stand
+-- names and landmarks are written from general knowledge: close, not survey-exact.
+--
+-- How a ground is described (all optional except the first line):
+--   stands  = { West end, East end, North side (main), South side }
+--   shape   = "bowl" (all corners filled) | "box" (corners filled, separate stands)
+--             | "open" (open corners)
+--   roof    = "steel" | "glass" | "old" (posts holding it up) | "arch" | "none"
+--   pitch   = { length, width } in metres (default 105 x 68)
+--   seat    = seat colour (default: the club colour)
+--   climate = picks the weather: london, south, southwest, coast, east,
+--             midlands, northwest, northeast, yorkshire, wales, highmoor
+--   banners = words on the advertising boards and roof fronts
+--   features (side letters W E N S say which stand):
+--     kop:X      one huge steep single tier          terrace:X  standing terrace
+--     open:X     no stand on that side                small:X / big:X  stand size
+--     oldroof:X  old roof on posts                    gable:X    brick front with a gable
+--     clock:X    clock on that stand's roof           unfinished:X  half-built stand
+--     river:X dock:X sea:X lake:X   water behind that side
+--     railway:X  train line with trains               motorway:X  road with traffic
+--     hills trees skyline pylons screens cottage cannon flats houses orbit
+--     cricket:X brewery cows planes neighbour:X hotel cockerel cablemasts lamp
+--     tower cathedral crookedspire lighthouse suspensionbridge transporterbridge
+--     tynebridge spinnaker docktower crane
+
+local Clubs = {}
+local list = {}
+
+local function C(id, name, short, div, stadium, capacity, nickname, c1, c2, o)
+	o = o or {}
+	local club = {
+		id = id, name = name, short = short, division = div, stadium = stadium,
+		capacity = capacity, nickname = nickname,
+		primary = c1, secondary = c2, seat = o.seat,
+		stands = o.stands or { "West Stand", "East Stand", "Main Stand", "South Stand" },
+		shape = o.shape or "box", roof = o.roof or "steel",
+		pitch = o.pitch or { 105, 68 }, climate = o.climate or "midlands",
+		banners = o.banners or {}, features = {},
+	}
+	for _, f in ipairs(o.f or {}) do
+		local k, side = string.match(f, "^(%w+):(%a)$")
+		if k then
+			club.features[k] = club.features[k] or {}
+			club.features[k][side] = true
+		else
+			club.features[f] = true
+		end
+	end
+	table.insert(list, club)
+	Clubs[id] = club
+end
+
+---------------------------------------------------------------- LEAGUE TWO
+local L2 = "League Two"
+C("accrington","Accrington Stanley","Accrington",L2,"Crown Ground",5450,"The Reds","#D71920","#FFFFFF",
+ {shape="open",roof="old",climate="highmoor",stands={"Coppice Terrace","Clayton End","Main Stand","Whinney Hill Stand"},
+  f={"terrace:W","terrace:E","small:S","hills","trees","pylons"},banners={"ACCRINGTON STANLEY. WHO ARE THEY? EXACTLY."}})
+C("barnet","Barnet","Barnet",L2,"The Hive Stadium",6500,"The Bees","#F78F1E","#17181A",
+ {shape="open",climate="london",stands={"North Terrace","South Stand","West Stand","East Stand"},f={"terrace:W","small:E","trees","skyline"},banners={"THE BEES","THE HIVE"}})
+C("bristolrovers","Bristol Rovers","Bristol Rovers",L2,"Memorial Stadium",12534,"The Gas","#0057B8","#FFFFFF",
+ {shape="open",roof="old",climate="southwest",stands={"Blackthorn End","Thatchers End","DAS Stand","South Stand"},
+  f={"terrace:W","oldroof:S","small:E","trees"},banners={"GOODNIGHT IRENE","UP THE GAS"}})
+C("cheltenham","Cheltenham Town","Cheltenham",L2,"Whaddon Road",7066,"The Robins","#D71920","#FFFFFF",
+ {shape="open",roof="old",climate="southwest",stands={"Prestbury Road End","Hazlewoods Stand","Main Stand","Speedy Stand"},f={"terrace:E","hills","trees"},banners={"THE ROBINS"}})
+C("chesterfield","Chesterfield","Chesterfield",L2,"SMH Group Stadium",10600,"Spireites","#0057B8","#FFFFFF",
+ {shape="box",climate="midlands",stands={"Kop","Cross Street End","Main Stand","East Stand"},f={"crookedspire","trees"},banners={"SPIREITES","THE CROOKED SPIRE"}})
+C("colchester","Colchester United","Colchester",L2,"Colchester Community Stadium",10105,"The U's","#0057B8","#FFFFFF",
+ {shape="open",climate="east",stands={"North Stand","South Stand","West Stand","East Stand"},f={"trees","small:W","small:E"},banners={"COME ON YOU U'S"}})
+C("crawley","Crawley Town","Crawley",L2,"Broadfield Stadium",6134,"The Red Devils","#D71920","#FFFFFF",
+ {shape="open",climate="south",stands={"North Terrace","South Stand","West Stand","East Stand"},f={"terrace:W","small:S","planes","trees"},banners={"CRAWLEY TOWN"}})
+C("crewe","Crewe Alexandra","Crewe",L2,"Gresty Road",10153,"The Railwaymen","#D71920","#FFFFFF",
+ {shape="open",climate="northwest",stands={"Gresty Road End","Whitby Morrison End","Main Stand","Railway Stand"},f={"railway:S","big:N","small:S"},banners={"THE RAILWAYMEN","THE ALEX"}})
+C("exeter","Exeter City","Exeter",L2,"St James Park",8720,"The Grecians","#D71920","#FFFFFF",
+ {shape="open",climate="southwest",stands={"Big Bank","St James Road End","IP Office Stand","Stagecoach Stand"},f={"terrace:W","railway:E","trees","hills"},banners={"THE GRECIANS","ADAM STANSFIELD STAND"}})
+C("fleetwood","Fleetwood Town","Fleetwood",L2,"Highbury Stadium",5327,"The Cod Army","#D71920","#FFFFFF",
+ {shape="open",climate="coast",stands={"North Stand","Memorial Stand","Parkside Stand","Highbury Stand"},f={"sea:S","lighthouse","small:W","small:E"},banners={"COD ARMY","THE FISHERMEN"}})
+C("gillingham","Gillingham","Gillingham",L2,"Priestfield Stadium",11582,"The Gills","#0057B8","#FFFFFF",
+ {shape="open",climate="south",stands={"Rainham End","Town End","Medway Stand","Gordon Road Stand"},f={"terrace:W","small:W","houses:E"},banners={"THE GILLS"}})
+C("grimsby","Grimsby Town","Grimsby",L2,"Blundell Park",9546,"The Mariners","#17181A","#FFFFFF",
+ {seat="#17181A",shape="open",roof="old",climate="coast",stands={"Pontoon Stand","Osmond Stand","Findus Stand","Main Stand"},
+  f={"oldroof:S","big:N","sea:E","docktower","houses:W"},banners={"THE MARINERS","CLEETHORPES"}})
+C("newport","Newport County","Newport",L2,"Rodney Parade",7850,"The Exiles","#F2A900","#17181A",
+ {shape="open",roof="old",climate="wales",stands={"Hazell Street End","Bisley End","Grandstand","Hazell Street Stand"},f={"river:S","transporterbridge","oldroof:N","small:E"},banners={"THE EXILES","AMBER ARMY"}})
+C("northampton","Northampton Town","Northampton",L2,"Sixfields Stadium",8203,"The Cobblers","#6C1D45","#FFFFFF",
+ {shape="open",climate="midlands",stands={"Paul Corry Stand","Dave Bowen Stand","West Stand","East Stand"},f={"unfinished:S","crane","trees"},banners={"THE COBBLERS"}})
+C("oldham","Oldham Athletic","Oldham",L2,"Boundary Park",13560,"Latics","#0057B8","#FFFFFF",
+ {shape="open",climate="highmoor",stands={"Chadderton Road End","Rochdale Road End","Joe Royle Stand","North Stand"},f={"hills","big:N","small:S"},banners={"LATICS","BOUNDARY PARK"}})
+C("portvale","Port Vale","Port Vale",L2,"Vale Park",16800,"The Valiants","#FFFFFF","#17181A",
+ {seat="#17181A",shape="open",climate="midlands",stands={"Hamil Road End","Bycars End","Lorne Street Stand","Railway Stand"},f={"big:N","pylons","trees"},banners={"THE VALIANTS","PORT VALE"}})
+C("rochdale","Rochdale","Rochdale",L2,"Spotland Stadium",10249,"The Dale","#0057B8","#17181A",
+ {shape="box",climate="highmoor",stands={"Sandy Lane End","Pearl Street Stand","Main Stand","Willbutts Lane Stand"},f={"hills","terrace:W"},banners={"THE DALE"}})
+C("rotherham","Rotherham United","Rotherham",L2,"New York Stadium",12021,"The Millers","#D71920","#FFFFFF",
+ {shape="box",climate="yorkshire",stands={"Mears Stand","KCM Recycling Stand","Main Stand","Eric Twigg Stand"},f={"river:S","skyline"},banners={"THE MILLERS","NEW YORK STADIUM"}})
+C("salford","Salford City","Salford",L2,"Moor Lane",5108,"The Ammies","#D71920","#FFFFFF",
+ {shape="open",climate="northwest",stands={"Peninsula Stand","Moor Lane End","Main Stand","East Stand"},f={"small:W","small:E","trees"},banners={"THE AMMIES"}})
+C("shrewsbury","Shrewsbury Town","Shrewsbury",L2,"New Meadow",9875,"The Shrews","#001F5B","#F2A900",
+ {shape="box",climate="midlands",stands={"North Stand","South Stand","West Stand","East Stand"},f={"river:E","trees","hills"},banners={"SALOP","THE SHREWS"}})
+C("swindon","Swindon Town","Swindon",L2,"The County Ground",15728,"The Robins","#D71920","#FFFFFF",
+ {shape="open",roof="old",climate="south",stands={"Stratton Bank","Town End","Arkell's Stand","Don Rogers Stand"},f={"open:W","oldroof:N","trees"},banners={"THE ROBINS","MAGIC ROUNDABOUT ROUND THE CORNER"}})
+C("tranmere","Tranmere Rovers","Tranmere",L2,"Prenton Park",16567,"Rovers","#FFFFFF","#0057B8",
+ {shape="box",climate="northwest",stands={"Kop","Cowshed","Main Stand","Johnny King Stand"},f={"kop:W","skyline"},banners={"SUPER WHITE ARMY"}})
+C("walsall","Walsall","Walsall",L2,"Bescot Stadium",11300,"The Saddlers","#D71920","#FFFFFF",
+ {shape="box",climate="midlands",stands={"Homeserve Stand","Gilbert Alsop Stand","Main Stand","Floors 2 Go Stand"},f={"motorway:S"},banners={"THE SADDLERS","M6 ->"}})
+C("york","York City","York",L2,"York Community Stadium",8500,"The Minstermen","#D71920","#001F5B",
+ {shape="box",climate="yorkshire",stands={"North Stand","South Stand","West Stand","East Stand"},f={"cathedral","trees"},banners={"THE MINSTERMEN"}})
+
+---------------------------------------------------------------- LEAGUE ONE
+local L1 = "League One"
+C("wimbledon","AFC Wimbledon","Wimbledon",L1,"Plough Lane",9215,"The Dons","#0057B8","#F2A900",
+ {shape="open",climate="london",stands={"North Stand","Chemfix South Stand","Main Stand","East Stand"},f={"terrace:S","terrace:W","skyline"},banners={"THE DONS","CRAZY GANG"}})
+C("barnsley","Barnsley","Barnsley",L1,"Oakwell",23287,"The Tykes","#D71920","#FFFFFF",
+ {shape="open",climate="yorkshire",stands={"North Stand","Ponty End","East Stand","West Stand"},f={"oldroof:S","hills","big:N"},banners={"THE TYKES"}})
+C("blackpool","Blackpool","Blackpool",L1,"Bloomfield Road",16616,"The Seasiders","#F78F1E","#FFFFFF",
+ {shape="box",climate="coast",stands={"Stan Mortensen Stand","Bloomfield Road End","Stanley Matthews Stand","Jimmy Armfield Stand"},f={"tower","sea:W"},banners={"THE SEASIDERS","TANGERINE ARMY"}})
+C("bradford","Bradford City","Bradford",L1,"Valley Parade",24840,"The Bantams","#6C1D45","#F2A900",
+ {shape="box",climate="yorkshire",stands={"Kop","Bradford End","Main Stand","Midland Road Stand"},f={"kop:W","big:N","small:S","hills"},banners={"THE BANTAMS","CLARET AND AMBER"}})
+C("bromley","Bromley","Bromley",L1,"Hayes Lane",5000,"The Ravens","#FFFFFF","#17181A",
+ {seat="#17181A",shape="open",roof="old",climate="london",stands={"Norman Park End","Hayes Lane End","Main Stand","Cherry Lane Stand"},f={"terrace:W","terrace:E","trees"},banners={"THE RAVENS"}})
+C("burton","Burton Albion","Burton",L1,"Pirelli Stadium",6912,"The Brewers","#FBE300","#17181A",
+ {seat="#17181A",shape="box",climate="midlands",stands={"North Terrace","South Stand","Main Stand","East Terrace"},f={"terrace:W","terrace:S","brewery"},banners={"THE BREWERS"}})
+C("cambridge","Cambridge United","Cambridge",L1,"Cledara Abbey Stadium",7937,"The U's","#F2A900","#17181A",
+ {seat="#17181A",shape="open",roof="old",climate="east",stands={"Newmarket Road End","South Stand","Main Stand","Habbin Terrace"},f={"terrace:W","terrace:S","trees"},banners={"THE U'S","AMBER AND BLACK"}})
+C("doncaster","Doncaster Rovers","Doncaster",L1,"Eco-Power Stadium",15231,"Donny","#D71920","#FFFFFF",
+ {shape="bowl",climate="yorkshire",stands={"North Stand","South Stand","West Stand","East Stand"},f={"lake:S"},banners={"DONNY","LAKESIDE"}})
+C("huddersfield","Huddersfield Town","Huddersfield",L1,"John Smith's Stadium",24121,"The Terriers","#0044A3","#FFFFFF",
+ {shape="box",roof="arch",climate="yorkshire",stands={"North Stand","South Stand","Kilner Bank Stand","Main Stand"},f={"hills","big:W"},banners={"THE TERRIERS","SMITH'S"}})
+C("leicester","Leicester City","Leicester",L1,"King Power Stadium",32261,"The Foxes","#003090","#FDBE11",
+ {shape="bowl",climate="midlands",stands={"North Stand","South Stand","West Stand","East Stand"},f={"screens","skyline"},banners={"FEARLESS","5000-1 CHAMPIONS 2016"}})
+C("orient","Leyton Orient","Orient",L1,"Brisbane Road",9271,"The O's","#D71920","#FFFFFF",
+ {shape="box",climate="london",stands={"Tommy Johnston Stand","Justin Edinburgh Stand","West Stand","East Stand"},f={"flats","skyline"},banners={"THE O'S","UP THE O'S"}})
+C("luton","Luton Town","Luton",L1,"Kenilworth Road",12056,"The Hatters","#F78F1E","#002D62",
+ {pitch={100,66},shape="box",roof="old",climate="south",stands={"Oak Road End","Kenilworth Road End","Main Stand","Bobbers Stand"},f={"houses:W","oldroof:N","pylons"},banners={"THE HATTERS","OAK ROAD"}})
+C("mansfield","Mansfield Town","Mansfield",L1,"One Call Stadium",10022,"The Stags","#F2A900","#0057B8",
+ {shape="open",climate="midlands",stands={"Quarry Lane End","North Stand","Ian Greaves Stand","Bishop Street Stand"},f={"small:S","trees"},banners={"THE STAGS"}})
+C("mkdons","Milton Keynes Dons","MK Dons",L1,"Stadium MK",30500,"The Dons","#FFFFFF","#D71920",
+ {seat="#17181A",shape="bowl",climate="south",stands={"North Stand","South Stand","West Stand","East Stand"},f={"cows","hotel","screens"},banners={"MK DONS","CONCRETE COWS"}})
+C("nottscounty","Notts County","Notts County",L1,"Meadow Lane",19841,"The Magpies","#17181A","#FFFFFF",
+ {seat="#17181A",shape="box",climate="midlands",stands={"Kop","Jimmy Sirrel Stand","Derek Pavis Stand","Haydn Green Stand"},f={"river:S","neighbour:S"},banners={"OLDEST PROFESSIONAL FOOTBALL LEAGUE CLUB IN THE WORLD","THE MAGPIES"}})
+C("oxford","Oxford United","Oxford",L1,"Kassam Stadium",12573,"The U's","#FBE300","#0057B8",
+ {seat="#0057B8",shape="open",climate="south",stands={"North Stand","Open End","Oxford Mail Stand","East Stand"},f={"open:E","trees"},banners={"YELLOWS","THREE-SIDED KASSAM"}})
+C("peterborough","Peterborough United","Peterborough",L1,"London Road",13512,"The Posh","#0057B8","#FFFFFF",
+ {shape="box",climate="east",stands={"Moys End","London Road End","Main Stand","Motorpoint Stand"},f={"terrace:W","cathedral"},banners={"THE POSH","UP THE POSH"}})
+C("plymouth","Plymouth Argyle","Plymouth",L1,"Home Park",17900,"The Pilgrims","#159C56","#17181A",
+ {seat="#159C56",shape="box",climate="southwest",stands={"Devonport End","Barn Park End","Mayflower Grandstand","Lyndhurst Stand"},f={"sea:W","lighthouse","trees"},banners={"GREEN ARMY","THE PILGRIMS"}})
+C("reading","Reading FC","Reading",L1,"Select Car Leasing Stadium",24161,"The Royals","#004494","#FFFFFF",
+ {shape="bowl",climate="south",stands={"North Stand","South Stand","West Stand","East Stand"},f={"screens","motorway:N"},banners={"THE ROYALS"}})
+C("sheffwed","Sheffield Wednesday","Sheff Wed",L1,"Hillsborough Stadium",39732,"The Owls","#0057B8","#FFFFFF",
+ {shape="open",climate="yorkshire",stands={"Kop","Leppings Lane","North Stand","South Stand"},f={"kop:W","clock:S","gable:S","big:S","hills"},banners={"THE OWLS","WEDNESDAY"}})
+C("stevenage","Stevenage","Stevenage",L1,"Lamex Stadium",7318,"The Boro","#D71920","#FFFFFF",
+ {shape="open",climate="south",stands={"North Terrace","South Stand","Main Stand","East Terrace"},f={"terrace:W","terrace:S","trees"},banners={"THE BORO"}})
+C("stockport","Stockport County","Stockport",L1,"Edgeley Park",10852,"The Hatters","#0057B8","#FFFFFF",
+ {shape="open",climate="northwest",stands={"Cheadle End","Railway End","Main Stand","Danny Bergara Stand"},f={"railway:E","kop:W","oldroof:N"},banners={"THE HATTERS","COUNTY"}})
+C("wigan","Wigan Athletic","Wigan",L1,"Brick Community Stadium",25138,"The Latics","#1B458F","#FFFFFF",
+ {shape="open",climate="northwest",stands={"North Stand","South Stand","West Stand","East Stand"},f={"pylons","river:S"},banners={"THE LATICS"}})
+C("wycombe","Wycombe Wanderers","Wycombe",L1,"Adams Park",9558,"The Chairboys","#0A2240","#87CEEB",
+ {seat="#0A2240",shape="open",climate="south",stands={"Valley Terrace","Hillbottom Road End","Frank Adams Stand","Woodlands Stand"},f={"terrace:W","hills","trees"},banners={"THE CHAIRBOYS"}})
+
+---------------------------------------------------------------- CHAMPIONSHIP
+local CH = "Championship"
+C("qpr","Queens Park Rangers","QPR",CH,"Loftus Road",18439,"The Hoops","#0057B8","#FFFFFF",
+ {pitch={100,66},shape="box",climate="london",stands={"The Loft","School End","South Africa Road Stand","Ellerslie Road Stand"},f={"skyline","small:S"},banners={"THE HOOPS","SUPER HOOPS"}})
+C("millwall","Millwall FC","Millwall",CH,"The Den",20146,"The Lions","#001F5B","#FFFFFF",
+ {pitch={100,68},shape="open",climate="london",stands={"Cold Blow Lane","North Stand","Barry Kitchener Stand","Dockers Stand"},f={"skyline","railway:S"},banners={"NO ONE LIKES US, WE DON'T CARE","THE LIONS"}})
+C("bolton","Bolton Wanderers","Bolton",CH,"Toughsheet Community Stadium",28723,"The Trotters","#FFFFFF","#001F3F",
+ {seat="#001F3F",shape="bowl",roof="arch",climate="northwest",stands={"North Stand","South Stand","West Stand","Nat Lofthouse Stand"},f={"cablemasts","hills"},banners={"THE TROTTERS","WANDERERS"}})
+C("watford","Watford","Watford",CH,"Vicarage Road",22200,"The Hornets","#FBF000","#17181A",
+ {seat="#FBF000",shape="box",climate="south",stands={"Rookery Stand","Vicarage Road Stand","Sir Elton John Stand","Graham Taylor Stand"},f={"trees"},banners={"THE HORNETS","YOUR SONG"}})
+C("boro","Middlesbrough","Boro",CH,"Riverside Stadium",34642,"Boro","#E31B23","#FFFFFF",
+ {shape="bowl",climate="northeast",stands={"North Stand","South Stand","West Stand","East Stand"},f={"river:N","transporterbridge","crane"},banners={"BORO","PAPA'S GOT A BRAND NEW PIGBAG"}})
+C("charlton","Charlton Athletic","Charlton",CH,"The Valley",27111,"The Addicks","#D71920","#FFFFFF",
+ {shape="box",climate="london",stands={"Covered End","Jimmy Seed Stand","West Stand","East Stand"},f={"skyline","small:E"},banners={"THE ADDICKS","VALLEY FLOYD ROAD"}})
+C("swansea","Swansea City","Swansea",CH,"Swansea.com Stadium",21088,"The Swans","#FFFFFF","#17181A",
+ {seat="#17181A",shape="bowl",climate="wales",stands={"North Stand","South Stand","West Stand","East Stand"},f={"hills","sea:S"},banners={"THE SWANS","JACK ARMY"}})
+C("westbrom","West Bromwich Albion","West Brom",CH,"The Hawthorns",26688,"The Baggies","#122F67","#FFFFFF",
+ {shape="box",climate="midlands",stands={"Birmingham Road End","Smethwick End","Halfords Lane Stand","East Stand"},f={"skyline"},banners={"THE BAGGIES","BOING BOING"}})
+C("blackburn","Blackburn Rovers","Blackburn",CH,"Ewood Park",31154,"Rovers","#009FE3","#FFFFFF",
+ {shape="box",climate="northwest",stands={"Blackburn End","Darwen End","Jack Walker Stand","Ronnie Clayton Stand"},f={"river:S","hills"},banners={"ROVERS","ARTE ET LABORE"}})
+C("burnley","Burnley","Burnley",CH,"Turf Moor",22546,"The Clarets","#6C1D45","#99D6EA",
+ {shape="box",climate="highmoor",stands={"Jimmy McIlroy Stand","Cricket Field Stand","James Hargreaves Stand","Bob Lord Stand"},f={"oldroof:S","cricket:E","hills"},banners={"UP THE CLARETS"}})
+C("westham","West Ham United","West Ham",CH,"London Stadium",62500,"The Hammers","#7A263A","#1BB1E7",
+ {shape="bowl",climate="london",stands={"Bobby Moore Stand","Sir Trevor Brooking Stand","Billy Bonds Stand","East Stand"},f={"orbit","skyline","river:E","screens"},banners={"I'M FOREVER BLOWING BUBBLES","COME ON YOU IRONS"}})
+C("wolves","Wolverhampton Wanderers","Wolves",CH,"Molineux",31750,"Wolves","#FDB913","#231F20",
+ {seat="#FDB913",shape="open",climate="midlands",stands={"Stan Cullis Stand","South Bank","Steve Bull Stand","Sir Jack Hayward Stand"},f={"kop:E","skyline"},banners={"OUT OF DARKNESS COMETH LIGHT","WOLVES AY WE"}})
+C("cardiff","Cardiff City","Cardiff",CH,"Cardiff City Stadium",33280,"The Bluebirds","#0070B8","#FFFFFF",
+ {shape="bowl",climate="wales",stands={"Grange End","Canton Stand","Grandstand","Ninian Stand"},f={"big:S"},banners={"THE BLUEBIRDS","BLUEBIRDS FLY"}})
+C("wrexham","Wrexham","Wrexham",CH,"STōK Cae Ras",12565,"The Red Dragons","#E31B23","#FFFFFF",
+ {shape="open",roof="old",climate="wales",stands={"The Kop","Mold Road End","Mold Road Stand","Turf Stand"},f={"unfinished:W","crane","oldroof:S","hills"},banners={"WELCOME TO WREXHAM","OLDEST INTERNATIONAL GROUND IN THE WORLD"}})
+C("birmingham","Birmingham City","Birmingham",CH,"St Andrew's @ Knighthead Park",29309,"Blues","#0057B8","#FFFFFF",
+ {shape="box",climate="midlands",stands={"Tilton Road End","Kop Stand","Gil Merrick Stand","Garry Pendrey Stand"},f={"skyline","crane"},banners={"KEEP RIGHT ON","BLUES"}})
+C("sheffutd","Sheffield United","Sheffield Utd",CH,"Bramall Lane",32050,"The Blades","#EE2737","#17181A",
+ {shape="box",climate="yorkshire",stands={"Kop","Bramall Lane Stand","South Stand","Tony Currie Stand"},f={"kop:W","hills","skyline"},banners={"THE BLADES","OLDEST PROFESSIONAL GROUND IN THE WORLD, 1855"}})
+C("lincoln","Lincoln City","Lincoln",CH,"LNER Stadium",10120,"The Imps","#E30613","#FFFFFF",
+ {shape="open",climate="east",stands={"Stacey West Stand","Bridge McFarland Stand","Selenity Stand","Co-op Stand"},f={"cathedral","small:W"},banners={"THE IMPS","IMP-OSSIBLE"}})
+C("preston","Preston North End","PNE",CH,"Deepdale",23408,"The Lilywhites","#FFFFFF","#001F5B",
+ {seat="#001F5B",shape="open",climate="northwest",stands={"Bill Shankly Kop","Alan Kelly Town End","Sir Tom Finney Stand","Invincibles Pavilion"},f={"kop:W","pylons"},banners={"PROUD PRESTON","THE INVINCIBLES"}})
+C("norwich","Norwich City","Norwich",CH,"Carrow Road",27244,"The Canaries","#FFF200","#00A650",
+ {seat="#00A650",pitch={104,68},shape="box",climate="east",stands={"Barclay End","River End","City Stand","Jarrold Stand"},f={"river:E","hotel"},banners={"ON THE BALL, CITY","THE CANARIES"}})
+C("stoke","Stoke City","Stoke",CH,"bet365 Stadium",30089,"The Potters","#E03A3E","#FFFFFF",
+ {shape="bowl",climate="highmoor",stands={"Boothen End","South Stand","West Stand","East Stand"},f={"hills"},banners={"DELILAH","COLD WET TUESDAY NIGHT IN STOKE"}})
+C("derby","Derby County","Derby",CH,"Pride Park Stadium",33597,"The Rams","#FFFFFF","#17181A",
+ {seat="#17181A",shape="bowl",climate="midlands",stands={"North Stand","South Stand","West Stand","East Stand"},f={"screens","river:S"},banners={"THE RAMS","STEVE BLOOMER'S WATCHIN'"}})
+C("portsmouth","Portsmouth","Portsmouth",CH,"Fratton Park",20899,"Pompey","#001F5B","#FFFFFF",
+ {shape="open",roof="old",climate="coast",stands={"Fratton End","Milton End","North Stand","South Stand"},f={"oldroof:N","oldroof:S","gable:S","spinnaker","sea:E"},banners={"PLAY UP POMPEY","PLAY UP POMPEY, POMPEY PLAY UP"}})
+C("bristolcity","Bristol City","Bristol City",CH,"Ashton Gate",27699,"The Robins","#E30613","#FFFFFF",
+ {shape="box",climate="southwest",stands={"Atyeo Stand","South Stand","Lansdown Stand","Dolman Stand"},f={"suspensionbridge","hills"},banners={"THE ROBINS","ASHTON GATE"}})
+C("southampton","Southampton","Southampton",CH,"St Mary's Stadium",32384,"The Saints","#D71920","#FFFFFF",
+ {shape="bowl",climate="coast",stands={"Northam Stand","Chapel Stand","Itchen Stand","Kingsland Stand"},f={"dock:E","crane"},banners={"OH WHEN THE SAINTS","THE SAINTS"}})
+
+---------------------------------------------------------------- PREMIER LEAGUE
+local PL = "Premier League"
+C("coventry","Coventry City","Coventry",PL,"Coventry Building Society Arena",32609,"The Sky Blues","#6CACE4","#041E42",
+ {shape="bowl",climate="midlands",stands={"North Stand","South Stand","West Stand","East Stand"},f={"screens"},banners={"PLAY UP SKY BLUES","SKY BLUE SONG"}})
+C("ipswich","Ipswich Town","Ipswich",PL,"Portman Road",30311,"The Tractor Boys","#0044A9","#FFFFFF",
+ {shape="box",climate="east",stands={"Sir Bobby Robson Stand","Sir Alf Ramsey Stand","Cobbold Stand","Magnus Volk Stand"},f={"big:N","pylons"},banners={"TRACTOR BOYS","PORTMAN ROAD"}})
+C("hull","Hull City","Hull",PL,"MKM Stadium",25586,"The Tigers","#F2A900","#17181A",
+ {seat="#F2A900",shape="bowl",roof="arch",climate="northeast",stands={"North Stand","South Stand","West Stand","East Stand"},f={"big:N","river:S"},banners={"THE TIGERS","CITY TILL I DIE"}})
+C("bournemouth","AFC Bournemouth","Bournemouth",PL,"Vitality Stadium",11307,"The Cherries","#DA291C","#17181A",
+ {shape="open",climate="coast",stands={"Steve Fletcher Stand","South Stand","Main Stand","East Stand"},f={"trees","sea:S"},banners={"THE CHERRIES","UP THE CHERRIES"}})
+C("brentford","Brentford","Brentford",PL,"Gtech Community Stadium",17250,"The Bees","#E30613","#FFFFFF",
+ {shape="bowl",climate="london",stands={"Bees End","North Stand","West Stand","East Stand"},f={"railway:N","railway:S","railway:E","skyline"},banners={"THE BEES","HEY JUDE"}})
+C("palace","Crystal Palace","Palace",PL,"Selhurst Park",26309,"The Eagles","#1B458F","#C4122E",
+ {pitch={101,68},shape="open",roof="old",climate="london",stands={"Holmesdale Road Stand","Whitehorse Lane Stand","Main Stand","Arthur Wait Stand"},f={"oldroof:N","oldroof:S","small:E","houses:E","skyline"},banners={"SOUTH LONDON AND PROUD","GLAD ALL OVER"}})
+C("fulham","Fulham FC","Fulham",PL,"Craven Cottage",29589,"The Cottagers","#FFFFFF","#17181A",
+ {seat="#17181A",pitch={100,65},shape="open",climate="london",stands={"Hammersmith End","Putney End","Johnny Haynes Stand","Riverside Stand"},
+  f={"cottage","gable:N","oldroof:N","river:S","trees"},banners={"COME ON FULHAM","BY THE THAMES SINCE 1896"}})
+C("forest","Nottingham Forest","Forest",PL,"The City Ground",30576,"The Tricky Trees","#DD0000","#FFFFFF",
+ {pitch={105,71},shape="open",climate="midlands",stands={"Trent End","Bridgford Stand","Peter Taylor Stand","Brian Clough Stand"},f={"river:W","neighbour:W","trees"},banners={"MULL OF KINTYRE","TWO TIMES EUROPEAN CHAMPIONS"}})
+C("brighton","Brighton & Hove Albion","Brighton",PL,"Amex Stadium",31872,"The Seagulls","#0057B8","#FFFFFF",
+ {shape="bowl",roof="arch",climate="coast",stands={"North Stand","South Stand","West Stand","East Stand"},f={"hills","big:N"},banners={"SUSSEX BY THE SEA","THE SEAGULLS"}})
+C("sunderland","Sunderland","Sunderland",PL,"Stadium of Light",49000,"The Black Cats","#EB172B","#FFFFFF",
+ {shape="bowl",climate="northeast",stands={"North Stand","South Stand","West Stand","East Stand"},f={"lamp","river:N","big:W"},banners={"HA'WAY THE LADS","CAN'T HELP FALLING IN LOVE"}})
+C("villa","Aston Villa","Villa",PL,"Villa Park",42657,"The Villans","#670E36","#95BFE5",
+ {seat="#670E36",shape="box",climate="midlands",stands={"Holte End","Doug Ellis Stand","Trinity Road Stand","North Stand"},f={"kop:W","gable:W","big:N"},banners={"PREPARED","UP THE VILLA"}})
+C("leeds","Leeds United","Leeds",PL,"Elland Road",37792,"The Whites","#FFFFFF","#1D428A",
+ {seat="#1D428A",shape="box",climate="yorkshire",stands={"Don Revie Stand","South Stand","John Charles Stand","Jack Charlton East Stand"},f={"big:S","pylons","hills"},banners={"MARCHING ON TOGETHER","LEEDS LEEDS LEEDS"}})
+C("everton","Everton","Everton",PL,"Hill Dickinson Stadium",52888,"The Toffees","#003399","#FFFFFF",
+ {shape="bowl",climate="northwest",stands={"South Stand","North Stand","West Stand","East Stand"},f={"kop:W","gable:N","dock:N","dock:S","skyline","crane"},banners={"NIL SATIS NISI OPTIMUM","BRAMLEY-MOORE DOCK"}})
+C("newcastle","Newcastle United","Newcastle",PL,"St James' Park",52305,"The Magpies","#241F20","#FFFFFF",
+ {seat="#241F20",shape="open",climate="northeast",stands={"Gallowgate End","Sir John Hall Stand","Milburn Stand","East Stand"},f={"big:N","big:E","small:S","tynebridge","skyline"},banners={"HOWAY THE LADS","BLAYDON RACES"}})
+C("chelsea","Chelsea","Chelsea",PL,"Stamford Bridge",40341,"The Blues","#034694","#FFFFFF",
+ {pitch={103,67},shape="box",climate="london",stands={"Shed End","Matthew Harding Stand","West Stand","East Stand"},f={"hotel","big:N","railway:N","skyline"},banners={"KEEP THE BLUE FLAG FLYING HIGH","CAREFREE"}})
+C("liverpool","Liverpool","Liverpool",PL,"Anfield",61276,"The Reds","#C8102E","#FFFFFF",
+ {pitch={101,68},shape="box",climate="northwest",stands={"The Kop","Anfield Road End","Main Stand","Sir Kenny Dalglish Stand"},f={"kop:W","big:N","houses:S","trees"},banners={"YOU'LL NEVER WALK ALONE","THIS IS ANFIELD"}})
+C("spurs","Tottenham Hotspur","Spurs",PL,"Tottenham Hotspur Stadium",62850,"Spurs","#FFFFFF","#132257",
+ {seat="#132257",shape="bowl",roof="glass",climate="london",stands={"North Stand","South Stand","West Stand","East Stand"},f={"kop:E","cockerel","screens","skyline"},banners={"TO DARE IS TO DO","COME ON YOU SPURS"}})
+C("arsenal","Arsenal","Arsenal",PL,"Emirates Stadium",60704,"The Gunners","#EF0107","#FFFFFF",
+ {shape="bowl",roof="glass",climate="london",stands={"North Bank","Clock End","West Stand","East Stand"},f={"clock:E","cannon","screens","skyline"},banners={"VICTORIA CONCORDIA CRESCIT","NORTH LONDON IS RED"}})
+C("mancity","Manchester City","Man City",PL,"Etihad Stadium",61470,"The Citizens","#6CABDD","#1C2C5B",
+ {shape="bowl",climate="northwest",stands={"North Stand","South Stand","Colin Bell Stand","East Stand"},f={"cablemasts","big:W","skyline","screens"},banners={"BLUE MOON","SUPERBIA IN PROELIO"}})
+C("manutd","Manchester United","Man United",PL,"Old Trafford",74197,"The Red Devils","#DA291C","#FFFFFF",
+ {shape="bowl",climate="northwest",stands={"Stretford End","East Stand","Sir Alex Ferguson Stand","Sir Bobby Charlton Stand"},f={"big:N","clock:S","railway:S","skyline"},banners={"THEATRE OF DREAMS","GLORY GLORY MAN UNITED"}})
+
+Clubs.list = list -- order = the climb: League Two first, Premier League last
+Clubs.count = #list
+function Clubs.get(id) return Clubs[id] end
+function Clubs.indexOf(id)
+	for i, c in ipairs(list) do if c.id == id then return i end end
+	return nil
+end
+
+return Clubs
+]]></ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX5"><Properties><string name="Name">StadiumBuilder</string><ProtectedString name="Source"><![CDATA[-- StadiumBuilder (ModuleScript in ReplicatedStorage.GrassCutter)
+-- ONE stadium model, reshaped for every club: pitch size, stands, tiers,
+-- seat count, colours, roof, corners, names, banners and landmarks.
+-- Builds on the server; moving things (trains, clocks, cranes, planes) carry
+-- an "Anim" attribute and are animated smoothly by the client script.
+
+local Config = require(script.Parent.Config)
+local S = Config.STUDS_PER_METRE
+local M = Enum.Material
+
+local B = {}
+
+---------------------------------------------------------------- helpers
+local function hex(h) return Color3.fromHex(h) end
+local CONCRETE = Color3.fromRGB(150, 150, 146)
+local DARK_CONCRETE = Color3.fromRGB(105, 106, 104)
+local BRICK = Color3.fromRGB(142, 74, 56)
+local STEEL = Color3.fromRGB(214, 218, 224)
+local DARK_STEEL = Color3.fromRGB(58, 63, 71)
+local WHITE = Color3.fromRGB(245, 245, 245)
+local BLACK = Color3.fromRGB(20, 20, 22)
+local WATER = Color3.fromRGB(34, 78, 104)
+local TREE = Color3.fromRGB(52, 110, 48)
+local GLASS = Color3.fromRGB(120, 170, 200)
+
+local function part(parent, size, cf, color, mat, o)
+	o = o or {}
+	local p
+	if o.wedge then p = Instance.new("WedgePart") else p = Instance.new("Part") end
+	if o.shape then p.Shape = o.shape end
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color or CONCRETE
+	p.Material = mat or M.SmoothPlastic
+	if o.transparency then p.Transparency = o.transparency end
+	if o.reflect then p.Reflectance = o.reflect end
+	if o.collide == false then p.CanCollide = false end
+	p.CastShadow = o.shadow ~= false
+	p.Name = o.name or "Part"
+	p.Parent = parent
+	return p
+end
+
+-- A thin part from point a to point b (cables, trusses, legs).
+local function beam(parent, a, b, thick, color, mat)
+	local len = (b - a).Magnitude
+	local up = Vector3.new(0, 1, 0)
+	if len > 0 and math.abs((b - a).Unit.Y) > 0.98 then up = Vector3.new(1, 0, 0) end
+	return part(parent, Vector3.new(thick, thick, len), CFrame.lookAt((a + b) / 2, b, up), color, mat or M.Metal, { collide = false })
+end
+
+local function label(p, text, color, face, font)
+	local g = Instance.new("SurfaceGui")
+	g.Face = face or Enum.NormalId.Front
+	g.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	local w, h = p.Size.X, p.Size.Y
+	if g.Face == Enum.NormalId.Top or g.Face == Enum.NormalId.Bottom then h = p.Size.Z end
+	g.CanvasSize = Vector2.new(1000, math.max(40, math.floor(1000 * h / math.max(w, 0.01))))
+	g.LightInfluence = 0.3
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 1)
+	t.BackgroundTransparency = 1
+	t.Text = text
+	t.TextScaled = true
+	t.Font = font or Enum.Font.GothamBlack
+	t.TextColor3 = color or WHITE
+	t.Parent = g
+	g.Parent = p
+	return t
+end
+
+local function anim(p, kind, attrs)
+	p:SetAttribute("Anim", kind)
+	for k, v in pairs(attrs or {}) do p:SetAttribute(k, v) end
+end
+
+local function brightness(c) return 0.299 * c.R + 0.587 * c.G + 0.114 * c.B end
+local function contrast(c) if brightness(c) > 0.55 then return BLACK else return WHITE end end
+local function has(club, key, side)
+	local f = club.features[key]
+	if f == nil then return false end
+	if side == nil then return true end
+	return type(f) == "table" and f[side] == true
+end
+local function anySide(club, key)
+	local f = club.features[key]
+	if type(f) ~= "table" then return nil end
+	for _, s in ipairs({ "N", "S", "E", "W" }) do if f[s] then return s end end
+	return nil
+end
+
+---------------------------------------------------------------- grid (shared with server + client)
+function B.grid(club)
+	local L = club.pitch[1] * S
+	local W = club.pitch[2] * S
+	local gx = L / 2 + Config.END_MARGIN_METRES * S
+	local gz = W / 2 + Config.SIDE_MARGIN_METRES * S
+	local cs = Config.CELL_METRES * S
+	local nx = math.max(1, math.floor(2 * gx / cs + 0.5))
+	local nz = math.max(1, math.floor(2 * gz / cs + 0.5))
+	local areaM2 = (2 * gx / S) * (2 * gz / S)
+	return {
+		L = L, W = W, gx = gx, gz = gz, nx = nx, nz = nz,
+		csx = 2 * gx / nx, csz = 2 * gz / nz, total = nx * nz,
+		bladesPerCell = math.floor(areaM2 * Config.BLADES_PER_SQ_METRE / (nx * nz)),
+	}
+end
+
+function B.cellCenter(g, index)
+	local i = index - 1
+	local ix = i % g.nx
+	local iz = math.floor(i / g.nx)
+	return -g.gx + (ix + 0.5) * g.csx, -g.gz + (iz + 0.5) * g.csz, ix, iz
+end
+
+---------------------------------------------------------------- the sides
+-- Every stand is built in its own frame: local -Z faces the pitch, +Z is
+-- the back, X runs along the stand.
+local APRON = 3 * S
+local function sideFrames(g)
+	local fx, fz = g.gx + APRON, g.gz + APRON
+	local function f(cx, cz, dx, dz, len)
+		local c = Vector3.new(cx, 0, cz)
+		return { cf = CFrame.lookAt(c, c + Vector3.new(dx, 0, dz)), length = len, center = c, out = Vector3.new(-dx, 0, -dz) }
+	end
+	return {
+		W = f(-fx, 0, 1, 0, 2 * g.gz),
+		E = f(fx, 0, -1, 0, 2 * g.gz),
+		N = f(0, fz, 0, -1, 2 * g.gx),
+		S = f(0, -fz, 0, 1, 2 * g.gx),
+	}
+end
+local SIDE_INDEX = { W = 1, E = 2, N = 3, S = 4 }
+
+---------------------------------------------------------------- one stand
+local ROW_DEPTH = 0.8 * S
+local function seatColourFor(club)
+	if club.seat then return hex(club.seat) end
+	local c = hex(club.primary)
+	if brightness(c) > 0.8 then return hex(club.secondary) end
+	return c
+end
+
+-- Returns depth (studs behind the front) and height of the stand.
+local function buildStand(model, club, side, fr, seats)
+	local cf, len = fr.cf, fr.length
+	local name = club.stands[SIDE_INDEX[side]] or "Stand"
+	local terrace = has(club, "terrace", side)
+	local kop = has(club, "kop", side)
+	local oldRoof = has(club, "oldroof", side) or club.roof == "old"
+	local seatCol = seatColourFor(club)
+	local altCol = hex(club.secondary)
+	if brightness(altCol) > 0.85 and brightness(seatCol) > 0.85 then altCol = hex(club.primary) end
+	local primary = hex(club.primary)
+
+	local lenM = len / S
+	local perRow = math.max(10, math.floor(lenM / 0.5 * 0.88))
+	local rows = math.floor(seats / perRow + 0.5)
+	rows = math.max(4, math.min(kop and 80 or 72, rows))
+
+	local tiers
+	if kop or rows <= 30 then tiers = { rows }
+	elseif rows <= 58 then tiers = { math.ceil(rows * 0.55), rows - math.ceil(rows * 0.55) }
+	else
+		local a = math.ceil(rows * 0.4); local b2 = math.ceil(rows * 0.35)
+		tiers = { a, b2, rows - a - b2 }
+	end
+
+	local aisles = math.max(2, math.floor(lenM / 22))
+	local segLen = len / aisles
+	local aisleGap = 1.2 * S
+
+	local z = 0
+	local yBase = 1.0 * S
+	local top = yBase
+	for t, n in ipairs(tiers) do
+		local rise = (kop and 0.46 or (t == 1 and 0.36 or 0.5)) * S
+		if terrace then rise = 0.3 * S end
+		for r = 0, n - 1 do
+			local yTop = yBase + (r + 1) * rise
+			local zc = z + r * ROW_DEPTH + ROW_DEPTH / 2
+			if t == 1 then
+				part(model, Vector3.new(len, yTop, ROW_DEPTH), cf * CFrame.new(0, yTop / 2, zc), terrace and DARK_CONCRETE or CONCRETE, M.Concrete)
+			else
+				part(model, Vector3.new(len, rise * 2, ROW_DEPTH), cf * CFrame.new(0, yTop - rise, zc), CONCRETE, M.Concrete)
+			end
+			if terrace then
+				if r % 5 == 2 then
+					for a = 0, aisles - 1 do
+						local x = -len / 2 + (a + 0.5) * segLen
+						part(model, Vector3.new(segLen * 0.6, 0.25, 0.25), cf * CFrame.new(x, yTop + 3, zc), DARK_STEEL, M.Metal, { collide = false })
+					end
+				end
+			else
+				local col = seatCol
+				if r % 9 == 8 then col = altCol end
+				for a = 0, aisles - 1 do
+					local x = -len / 2 + (a + 0.5) * segLen
+					part(model, Vector3.new(segLen - aisleGap, 0.42 * S, 0.4 * S), cf * CFrame.new(x, yTop + 0.21 * S, zc + ROW_DEPTH * 0.18), col, M.SmoothPlastic)
+				end
+			end
+			top = yTop
+		end
+		z = z + n * ROW_DEPTH
+		if t < #tiers then
+			-- concourse and executive boxes between tiers
+			local boxH = 3.2 * S
+			part(model, Vector3.new(len, boxH, 2.5 * S), cf * CFrame.new(0, top + boxH / 2, z + 1.25 * S), DARK_STEEL, M.Metal)
+			part(model, Vector3.new(len - 2, boxH * 0.5, 0.3), cf * CFrame.new(0, top + boxH * 0.55, z - 0.05), GLASS, M.Glass, { transparency = 0.3, reflect = 0.2 })
+			yBase = top + boxH
+			z = z + 2.5 * S - 3 * S -- the next tier hangs over the one below
+		end
+	end
+	local depth = math.max(z, ROW_DEPTH * 4)
+
+	-- back wall
+	local wallH = top + 3 * S
+	local backCol = primary
+	local backMat = M.Metal
+	if oldRoof or has(club, "gable", side) then backCol = BRICK; backMat = M.Brick end
+	if brightness(backCol) > 0.8 then backCol = DARK_STEEL end
+	local back = part(model, Vector3.new(len, wallH, 1 * S), cf * CFrame.new(0, wallH / 2, depth + 0.5 * S), backCol, backMat)
+	label(back, string.upper(name), contrast(backCol), Enum.NormalId.Back)
+
+	-- tunnel on the main stand
+	if side == "N" then
+		part(model, Vector3.new(4 * S, 2.6 * S, 0.6), cf * CFrame.new(0, 1.3 * S, -0.2), BLACK, M.SmoothPlastic, { name = "Tunnel" })
+	end
+
+	-- roof
+	local roofType = club.roof
+	if terrace and roofType ~= "none" then roofType = "old" end
+	local roofY = wallH + 2 * S
+	if roofType ~= "none" then
+		local front = -1.5 * S
+		local d = depth + 1 * S - front
+		local roofCol = STEEL
+		local roofMat = M.Metal
+		local tr = 0
+		if roofType == "glass" then roofMat = M.Glass; tr = 0.45; roofCol = Color3.fromRGB(200, 215, 225) end
+		if roofType == "old" then roofCol = Color3.fromRGB(120, 125, 130); roofMat = M.CorrodedMetal end
+		part(model, Vector3.new(len, 0.6 * S, d), cf * CFrame.new(0, roofY, front + d / 2) * CFrame.Angles(math.rad(-3), 0, 0), roofCol, roofMat, { transparency = tr })
+		local fascia = part(model, Vector3.new(len, 2 * S, 0.5 * S), cf * CFrame.new(0, roofY - 0.4 * S, front), primary, M.SmoothPlastic, { name = "Fascia" })
+		label(fascia, string.upper(name), contrast(primary))
+		-- floodlight strip under the roof edge
+		local strip = part(model, Vector3.new(len * 0.9, 0.4 * S, 0.4 * S), cf * CFrame.new(0, roofY - 1.7 * S, front + 0.3 * S), Color3.fromRGB(255, 250, 230), M.Neon, { collide = false, name = "Floodlight" })
+		local light = Instance.new("SurfaceLight")
+		light.Face = Enum.NormalId.Bottom; light.Range = 60; light.Angle = 80; light.Brightness = 2; light.Enabled = false
+		light.Name = "NightLight"; light.Parent = strip
+		if oldRoof then
+			local n = math.max(2, math.floor(lenM / 14))
+			for i = 0, n do
+				local x = -len / 2 + i * len / n
+				part(model, Vector3.new(0.5 * S, roofY, 0.5 * S), cf * CFrame.new(x, roofY / 2, ROW_DEPTH * 3), STEEL, M.Metal)
+			end
+		end
+		if roofType == "arch" then
+			local n = 14
+			local h = 9 * S
+			local prev
+			for i = 0, n do
+				local u = i / n
+				local x = -len / 2 + u * len
+				local y = roofY + 1 * S + math.sin(u * math.pi) * h
+				local p = cf * Vector3.new(x, y, front + d * 0.35)
+				if prev then beam(model, prev, p, 1.2 * S, WHITE, M.Metal) end
+				prev = p
+			end
+			beam(model, cf * Vector3.new(-len / 2, 0, front + d * 0.35), cf * Vector3.new(-len / 2, roofY + 1 * S, front + d * 0.35), 1.2 * S, WHITE)
+			beam(model, cf * Vector3.new(len / 2, 0, front + d * 0.35), cf * Vector3.new(len / 2, roofY + 1 * S, front + d * 0.35), 1.2 * S, WHITE)
+		end
+	end
+
+	-- brick gable (Holte End, Hillsborough, Johnny Haynes Stand...)
+	if has(club, "gable", side) then
+		local gw = math.min(len * 0.35, 40 * S)
+		local gh = 7 * S
+		local gcf = cf * CFrame.new(0, wallH + gh / 2, depth + 1.05 * S)
+		part(model, Vector3.new(1 * S, gh, gw / 2), gcf * CFrame.new(-gw / 4, 0, 0) * CFrame.Angles(0, math.rad(90), 0), BRICK, M.Brick, { wedge = true })
+		part(model, Vector3.new(1 * S, gh, gw / 2), gcf * CFrame.new(gw / 4, 0, 0) * CFrame.Angles(0, math.rad(-90), 0), BRICK, M.Brick, { wedge = true })
+		local plaque = part(model, Vector3.new(gw * 0.5, 2.2 * S, 0.3 * S), cf * CFrame.new(0, wallH - 1.5 * S, depth + 1.1 * S), hex(club.primary), M.SmoothPlastic)
+		label(plaque, string.upper(club.name), contrast(hex(club.primary)), Enum.NormalId.Back)
+	end
+
+	-- working clock (Clock End, Hillsborough, the Munich clock...)
+	if has(club, "clock", side) then
+		local r = 2.2 * S
+		local c = cf * Vector3.new(len * 0.3, roofY + r + 0.6 * S, -1.5 * S)
+		local facing = (cf.LookVector)
+		local face = part(model, Vector3.new(0.4 * S, r * 2, r * 2), CFrame.lookAt(c, c + facing) * CFrame.Angles(0, math.rad(90), 0), WHITE, M.SmoothPlastic, { shape = Enum.PartType.Cylinder, name = "ClockFace" })
+		part(model, Vector3.new(0.3 * S, r * 2.25, r * 2.25), face.CFrame * CFrame.new(-0.2 * S, 0, 0), primary, M.Metal, { shape = Enum.PartType.Cylinder })
+		local hands = { { "hour", r * 0.55, 0.35 * S }, { "minute", r * 0.85, 0.22 * S } }
+		for _, hd in ipairs(hands) do
+			local hc = c + facing * (0.3 * S) + Vector3.new(0, hd[2] / 2, 0)
+			local hp = part(model, Vector3.new(hd[3], hd[2], 0.1 * S), CFrame.lookAt(hc, hc + facing), BLACK, M.SmoothPlastic, { collide = false, name = "ClockHand" })
+			anim(hp, "clock", { Hand = hd[1], Pivot = c + facing * (0.3 * S), Axis = facing })
+		end
+	end
+
+	-- half-built stand (Sixfields, the new Kop at Wrexham)
+	if has(club, "unfinished", side) then
+		for i = 0, 6 do
+			local x = -len / 2 + i * len / 6
+			part(model, Vector3.new(1 * S, 18 * S, 1 * S), cf * CFrame.new(x, 9 * S, depth + 6 * S), DARK_CONCRETE, M.Concrete)
+		end
+		part(model, Vector3.new(len, 1 * S, 1 * S), cf * CFrame.new(0, 18 * S, depth + 6 * S), DARK_CONCRETE, M.Concrete)
+	end
+
+	return depth, roofY
+end
+
+---------------------------------------------------------------- corners (bowl / box)
+local function buildCorner(model, club, cx, cz, rows)
+	local sx = cx > 0 and 1 or -1
+	local sz = cz > 0 and 1 or -1
+	local c = Vector3.new(cx - sx * APRON * 0.5, 0, cz - sz * APRON * 0.5)
+	local cf = CFrame.lookAt(c, c + Vector3.new(-sx, 0, -sz))
+	local frontLen = APRON * 1.6
+	local seatCol = seatColourFor(club)
+	local rise = 0.36 * S
+	local yBase = 1.0 * S
+	local top = yBase
+	for r = 0, rows - 1 do
+		local zc = r * ROW_DEPTH + ROW_DEPTH / 2
+		local l = frontLen + 2 * zc
+		local yTop = yBase + (r + 1) * rise
+		part(model, Vector3.new(l, yTop, ROW_DEPTH), cf * CFrame.new(0, yTop / 2, zc), CONCRETE, M.Concrete)
+		if club.shape == "bowl" or r % 2 == 0 then
+			part(model, Vector3.new(l * 0.8, 0.42 * S, 0.4 * S), cf * CFrame.new(0, yTop + 0.21 * S, zc + ROW_DEPTH * 0.18), seatCol, M.SmoothPlastic)
+		end
+		top = yTop
+	end
+	if club.roof ~= "none" then
+		local d = rows * ROW_DEPTH + 1.5 * S
+		local l = frontLen + 2 * d
+		part(model, Vector3.new(l, 0.6 * S, d), cf * CFrame.new(0, top + 5 * S, d / 2 - 1.5 * S), STEEL, club.roof == "glass" and M.Glass or M.Metal, { transparency = club.roof == "glass" and 0.45 or 0 })
+	end
+	return c, cf
+end
+
+---------------------------------------------------------------- pitch, lines, goals
+local function buildPitch(model, club, g)
+	-- soil under the grass, and the ground the stadium stands on
+	part(model, Vector3.new(2 * g.gx, 2, 2 * g.gz), CFrame.new(0, -1, 0), Color3.fromRGB(70, 92, 40), M.Grass, { name = "PitchBase" })
+	part(model, Vector3.new(2 * (g.gx + APRON) + 2, 1, 2 * (g.gz + APRON) + 2), CFrame.new(0, -0.48, 0), Color3.fromRGB(46, 82, 52), M.Fabric, { name = "Apron" })
+	part(model, Vector3.new(4000, 2, 4000), CFrame.new(0, -1.06, 0), Color3.fromRGB(88, 120, 62), M.Grass, { name = "Ground" })
+
+	local y = 0.27
+	local lw = 0.12 * S
+	local L, W = g.L, g.W
+	local function line(x1, z1, x2, z2)
+		local a, b = Vector3.new(x1, y, z1), Vector3.new(x2, y, z2)
+		local len = (b - a).Magnitude
+		part(model, Vector3.new(lw, 0.06, len + lw), CFrame.lookAt((a + b) / 2, b), WHITE, M.SmoothPlastic, { collide = false, shadow = false, name = "Line" })
+	end
+	local function arc(cx, cz, r, a0, a1, n)
+		local prevx, prevz
+		for i = 0, n do
+			local a = a0 + (a1 - a0) * i / n
+			local x, z = cx + math.cos(a) * r, cz + math.sin(a) * r
+			if prevx then line(prevx, prevz, x, z) end
+			prevx, prevz = x, z
+		end
+	end
+	local hl, hw = L / 2, W / 2
+	line(-hl, -hw, hl, -hw); line(-hl, hw, hl, hw)
+	line(-hl, -hw, -hl, hw); line(hl, -hw, hl, hw)
+	line(0, -hw, 0, hw)
+	arc(0, 0, 9.15 * S, 0, math.pi * 2, 36)
+	part(model, Vector3.new(0.4 * S, 0.06, 0.4 * S), CFrame.new(0, y, 0), WHITE, M.SmoothPlastic, { collide = false, name = "Spot" })
+	for _, s in ipairs({ -1, 1 }) do
+		local gl = s * hl
+		local pa, ga = 16.5 * S, 5.5 * S
+		local pw, gw = 20.16 * S, 9.16 * S
+		line(gl, -pw, gl - s * pa, -pw); line(gl, pw, gl - s * pa, pw); line(gl - s * pa, -pw, gl - s * pa, pw)
+		line(gl, -gw, gl - s * ga, -gw); line(gl, gw, gl - s * ga, gw); line(gl - s * ga, -gw, gl - s * ga, gw)
+		local spot = gl - s * 11 * S
+		part(model, Vector3.new(0.3 * S, 0.06, 0.3 * S), CFrame.new(spot, y, 0), WHITE, M.SmoothPlastic, { collide = false, name = "Spot" })
+		local da = math.acos((pa - 11 * S) / (9.15 * S))
+		if s == 1 then arc(spot, 0, 9.15 * S, math.pi - da, math.pi + da, 10) else arc(spot, 0, 9.15 * S, -da, da, 10) end
+		-- goal
+		local gwid, gh, post = 7.32 * S, 2.44 * S, 0.12 * S
+		for _, pz in ipairs({ -gwid / 2, gwid / 2 }) do
+			part(model, Vector3.new(post, gh, post), CFrame.new(gl, gh / 2 + 0.25, pz), WHITE, M.SmoothPlastic, { name = "Post" })
+		end
+		part(model, Vector3.new(post, post, gwid + post), CFrame.new(gl, gh + 0.25, 0), WHITE, M.SmoothPlastic, { name = "Bar" })
+		local depth = 2 * S
+		part(model, Vector3.new(0.1, gh, gwid), CFrame.new(gl + s * depth, gh / 2 + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
+		part(model, Vector3.new(depth, 0.1, gwid), CFrame.new(gl + s * depth / 2, gh + 0.25, 0), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
+		for _, pz in ipairs({ -gwid / 2, gwid / 2 }) do
+			part(model, Vector3.new(depth, gh, 0.1), CFrame.new(gl + s * depth / 2, gh / 2 + 0.25, pz), WHITE, M.Fabric, { transparency = 0.6, collide = false, name = "Net" })
+		end
+		-- corner flags and arcs
+		for _, sz in ipairs({ -1, 1 }) do
+			local fx, fz = gl, sz * hw
+			part(model, Vector3.new(0.15, 1.5 * S, 0.15), CFrame.new(fx, 0.75 * S + 0.25, fz), WHITE, M.SmoothPlastic, { collide = false, name = "FlagPole" })
+			part(model, Vector3.new(0.05, 0.35 * S, 0.45 * S), CFrame.new(fx, 1.35 * S + 0.25, fz + 0.25 * S * -sz), hex(club.primary), M.Fabric, { collide = false, name = "Flag" })
+			local a0 = math.atan2(-sz, -s)
+			arc(fx, fz, 1 * S, a0 - math.pi / 4, a0 + math.pi / 4, 4)
+		end
+	end
+end
+
+---------------------------------------------------------------- boards, dugouts, spawn
+local function buildTouchline(model, club, g)
+	local texts = { string.upper(club.short), club.nickname and string.upper(club.nickname) or "", "CUT EVERY BLADE" }
+	for _, b in ipairs(club.banners) do table.insert(texts, b) end
+	local primary, secondary = hex(club.primary), hex(club.secondary)
+	local h = 0.9 * S
+	local k = 0
+	local function boards(x1, z1, x2, z2, facing)
+		local a, b = Vector3.new(x1, h / 2, z1), Vector3.new(x2, h / 2, z2)
+		local total = (b - a).Magnitude
+		local n = math.max(1, math.floor(total / (22 * S)))
+		for i = 0, n - 1 do
+			local p = a:Lerp(b, (i + 0.5) / n)
+			k = k + 1
+			local col = (k % 2 == 0) and primary or secondary
+			local bd = part(model, Vector3.new(total / n - 0.5, h, 0.3), CFrame.lookAt(p, p + facing), col, M.SmoothPlastic, { name = "Board" })
+			label(bd, texts[(k % #texts) + 1], contrast(col))
+		end
+	end
+	local bx, bz = g.gx + 1 * S, g.gz + 1 * S
+	boards(-g.gx + 2 * S, bz, -5 * S, bz, Vector3.new(0, 0, -1)) -- gap for the tunnel
+	boards(5 * S, bz, g.gx - 2 * S, bz, Vector3.new(0, 0, -1))
+	boards(-g.gx + 2 * S, -bz, g.gx - 2 * S, -bz, Vector3.new(0, 0, 1))
+	boards(bx, -g.gz + 2 * S, bx, g.gz - 2 * S, Vector3.new(-1, 0, 0))
+	boards(-bx, -g.gz + 2 * S, -bx, g.gz - 2 * S, Vector3.new(1, 0, 0))
+
+	-- dugouts on the main (north) side
+	for _, s in ipairs({ -1, 1 }) do
+		local c = Vector3.new(s * 12 * S, 0, g.gz + 2 * S)
+		local cf = CFrame.lookAt(c, c + Vector3.new(0, 0, -1))
+		part(model, Vector3.new(7 * S, 0.2 * S, 1.6 * S), cf * CFrame.new(0, 2.2 * S, 0.2 * S), GLASS, M.Glass, { transparency = 0.4 })
+		part(model, Vector3.new(7 * S, 2.2 * S, 0.2 * S), cf * CFrame.new(0, 1.1 * S, 1 * S), GLASS, M.Glass, { transparency = 0.4 })
+		part(model, Vector3.new(6.6 * S, 0.5 * S, 0.6 * S), cf * CFrame.new(0, 0.5 * S, 0.6 * S), hex(club.primary), M.SmoothPlastic)
+	end
+end
+
+---------------------------------------------------------------- landmarks
+local L = {}
+
+local function tree(model, pos, s)
+	s = s or 1
+	part(model, Vector3.new(1.2 * S * s, 5 * S * s, 1.2 * S * s), CFrame.new(pos + Vector3.new(0, 2.5 * S * s, 0)), Color3.fromRGB(92, 64, 40), M.Wood)
+	part(model, Vector3.new(7 * S * s, 7 * S * s, 7 * S * s), CFrame.new(pos + Vector3.new(0, 7 * S * s, 0)), TREE, M.Grass, { shape = Enum.PartType.Ball, collide = false })
+	part(model, Vector3.new(5 * S * s, 5 * S * s, 5 * S * s), CFrame.new(pos + Vector3.new(1.5 * S * s, 9.5 * S * s, 0.5 * S * s)), TREE:Lerp(Color3.new(0.2, 0.5, 0.2), 0.3), M.Grass, { shape = Enum.PartType.Ball, collide = false })
+end
+
+function L.trees(m, ctx)
+	local rng = Random.new(ctx.seed + 7)
+	for i = 1, 34 do
+		local a = (i / 34) * math.pi * 2 + rng:NextNumber(-0.05, 0.05)
+		local r = ctx.radius + rng:NextNumber(25, 90)
+		tree(m, Vector3.new(math.cos(a) * r * 1.15, 0, math.sin(a) * r * 0.9), rng:NextNumber(0.8, 1.4))
+	end
+end
+
+function L.hills(m, ctx)
+	local rng = Random.new(ctx.seed + 11)
+	for i = 1, 9 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = ctx.radius + rng:NextNumber(500, 900)
+		local size = rng:NextNumber(500, 950)
+		part(m, Vector3.new(size * 1.6, size, size * 1.6), CFrame.new(math.cos(a) * r, -size * 0.28, math.sin(a) * r),
+			Color3.fromRGB(78, 118, 58):Lerp(Color3.fromRGB(120, 130, 80), rng:NextNumber()), M.Grass, { shape = Enum.PartType.Ball, collide = false, shadow = false })
+	end
+end
+
+function L.skyline(m, ctx)
+	local rng = Random.new(ctx.seed + 13)
+	local dir = ctx.away("N")
+	for i = 1, 22 do
+		local along = rng:NextNumber(-600, 600)
+		local dist = ctx.radius + rng:NextNumber(380, 700)
+		local h = rng:NextNumber(60, 330)
+		local w = rng:NextNumber(30, 70)
+		local side = Vector3.new(-dir.Z, 0, dir.X)
+		local p = dir * dist + side * along
+		local col = Color3.fromRGB(110, 125, 140):Lerp(Color3.fromRGB(200, 205, 210), rng:NextNumber())
+		part(m, Vector3.new(w, h, w), CFrame.new(p + Vector3.new(0, h / 2, 0)), col, rng:NextNumber() > 0.5 and M.Glass or M.Concrete, { collide = false, shadow = false, reflect = 0.1 })
+	end
+end
+
+function L.pylons(m, ctx)
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			local base = Vector3.new(sx * (ctx.g.gx + ctx.depth + 8 * S), 0, sz * (ctx.g.gz + ctx.depth + 8 * S))
+			local h = 42 * S
+			part(m, Vector3.new(2 * S, h, 2 * S), CFrame.new(base + Vector3.new(0, h / 2, 0)), DARK_STEEL, M.DiamondPlate)
+			local head = base + Vector3.new(0, h + 3 * S, 0)
+			local hp = part(m, Vector3.new(10 * S, 7 * S, 1 * S), CFrame.lookAt(head, Vector3.new(0, 0, 0)), DARK_STEEL, M.Metal)
+			part(m, Vector3.new(9 * S, 6 * S, 0.3 * S), hp.CFrame * CFrame.new(0, 0, -0.6 * S), Color3.fromRGB(255, 250, 225), M.Neon, { collide = false, name = "Floodlight" })
+		end
+	end
+end
+
+function L.screens(m, ctx)
+	for _, c in ipairs({ { 1, 1 }, { -1, -1 } }) do
+		local p = Vector3.new(c[1] * (ctx.g.gx + APRON + 4 * S), 0, c[2] * (ctx.g.gz + APRON + 4 * S))
+		local h = math.max(ctx.roofY, 20 * S) * 0.7
+		part(m, Vector3.new(1 * S, h, 1 * S), CFrame.new(p + Vector3.new(0, h / 2, 0)), DARK_STEEL, M.Metal)
+		local sc = part(m, Vector3.new(16 * S, 7 * S, 0.6 * S), CFrame.lookAt(p + Vector3.new(0, h + 3.5 * S, 0), Vector3.new(0, h, 0)), BLACK, M.SmoothPlastic, { name = "Screen" })
+		local t = label(sc, string.upper(ctx.club.short), Color3.fromRGB(255, 230, 120), Enum.NormalId.Front, Enum.Font.Arcade)
+		t.Name = "ScreenText"
+		sc:SetAttribute("Screen", true)
+	end
+end
+
+local function water(m, ctx, side, kind)
+	local dir = ctx.away(side)
+	local alongLen = (side == "N" or side == "S") and 2 * ctx.g.gx or 2 * ctx.g.gz
+	local width, gap, len = 70 * S, 25 * S, alongLen + 600
+	if kind == "sea" then width, gap, len = 2400, 40 * S, 4000 end
+	if kind == "dock" then width, gap, len = 55 * S, 12 * S, alongLen + 200 end
+	if kind == "lake" then width, gap, len = 120 * S, 30 * S, 120 * S end
+	local dist = ctx.edge(side) + ctx.depth + gap + width / 2
+	local c = dir * dist + Vector3.new(0, 0.1, 0)
+	local cf = CFrame.lookAt(c, c + dir)
+	local w = part(m, Vector3.new(len, 0.4, width), cf, WATER, M.Glass, { transparency = 0.1, reflect = 0.25, name = "Water", collide = false })
+	if kind == "lake" then
+		w.Shape = Enum.PartType.Cylinder
+		w.Size = Vector3.new(0.4, width, width)
+		w.CFrame = CFrame.new(c) * CFrame.Angles(0, 0, math.rad(90))
+	end
+	if kind == "sea" then
+		part(m, Vector3.new(len, 2, 30 * S), cf * CFrame.new(0, -0.5, width / 2 - 15 * S), Color3.fromRGB(222, 200, 150), M.Sand, { collide = false })
+	end
+	if kind == "dock" then
+		part(m, Vector3.new(len, 3 * S, 3 * S), cf * CFrame.new(0, 1.5 * S, width / 2), DARK_CONCRETE, M.Cobblestone)
+	end
+	return c, dir
+end
+L.river = function(m, ctx, side) water(m, ctx, side, "river") end
+L.sea = function(m, ctx, side) water(m, ctx, side, "sea") end
+L.dock = function(m, ctx, side) water(m, ctx, side, "dock") end
+L.lake = function(m, ctx, side) water(m, ctx, side, "lake") end
+
+local function movingLine(m, ctx, side, kind)
+	local dir = ctx.away(side)
+	local along = Vector3.new(-dir.Z, 0, dir.X)
+	local dist = ctx.edge(side) + ctx.depth + 14 * S
+	local c = dir * dist
+	local length = 1400
+	local cf = CFrame.lookAt(c, c + along)
+	if kind == "railway" then
+		part(m, Vector3.new(6 * S, 0.6, length), cf * CFrame.new(0, 0.1, 0), Color3.fromRGB(120, 105, 90), M.Pebble, { collide = false })
+		for _, o in ipairs({ -0.75, 0.75 }) do
+			part(m, Vector3.new(0.15 * S, 0.3, length), cf * CFrame.new(o * S, 0.5, 0), DARK_STEEL, M.Metal, { collide = false })
+		end
+		local cars = 5
+		for i = 0, cars - 1 do
+			local p = part(m, Vector3.new(3 * S, 4 * S, 20 * S), cf * CFrame.new(0, 2.6 * S, length / 2 + i * 21 * S), i == 0 and Color3.fromRGB(240, 200, 40) or Color3.fromRGB(70, 90, 160), M.SmoothPlastic, { collide = false, name = "Train" })
+			part(m, Vector3.new(3.05 * S, 1.2 * S, 19 * S), p.CFrame * CFrame.new(0, 0.6 * S, 0), Color3.fromRGB(30, 40, 60), M.Glass, { collide = false, name = "Train" })
+		end
+		for _, p in ipairs(m:GetChildren()) do
+			if p.Name == "Train" and p:GetAttribute("Anim") == nil then anim(p, "slide", { Offset = along * (length + cars * 21 * S), Period = 26, Loop = true }) end
+		end
+	else -- motorway
+		part(m, Vector3.new(18 * S, 0.5, length), cf * CFrame.new(0, 0.1, 0), Color3.fromRGB(60, 60, 64), M.Asphalt, { collide = false })
+		local rng = Random.new(ctx.seed)
+		for i = 1, 10 do
+			local lane = (i % 4) - 1.5
+			local dirSign = lane > 0 and 1 or -1
+			local col = Color3.fromHSV(rng:NextNumber(), 0.6, 0.9)
+			local car = part(m, Vector3.new(2 * S, 1.6 * S, 4.5 * S), cf * CFrame.new(lane * 4 * S, 1, dirSign * (length / 2 - rng:NextNumber(0, 200))), col, M.SmoothPlastic, { collide = false, name = "Car" })
+			anim(car, "slide", { Offset = along * (dirSign * length), Period = rng:NextNumber(9, 16), Loop = true })
+		end
+	end
+end
+L.railway = function(m, ctx, side) movingLine(m, ctx, side, "railway") end
+L.motorway = function(m, ctx, side) movingLine(m, ctx, side, "motorway") end
+
+local function farPoint(ctx, side, extra)
+	return ctx.away(side) * (ctx.edge(side) + ctx.depth + extra)
+end
+
+function L.tower(m, ctx) -- Blackpool Tower
+	local p = farPoint(ctx, "E", 420)
+	local col = Color3.fromRGB(140, 60, 40)
+	local h, w = 0, 60
+	for i = 1, 8 do
+		local seg = 40
+		part(m, Vector3.new(w, seg, w), CFrame.new(p + Vector3.new(0, h + seg / 2, 0)), col, M.DiamondPlate, { collide = false, transparency = 0.15 })
+		h = h + seg; w = w * 0.78
+	end
+	part(m, Vector3.new(14, 20, 14), CFrame.new(p + Vector3.new(0, h + 10, 0)), WHITE, M.SmoothPlastic, { collide = false })
+	part(m, Vector3.new(2, 40, 2), CFrame.new(p + Vector3.new(0, h + 40, 0)), Color3.fromRGB(230, 190, 60), M.Metal, { collide = false })
+	part(m, Vector3.new(120, 30, 90), CFrame.new(p + Vector3.new(0, 15, 0)), Color3.fromRGB(175, 95, 70), M.Brick, { collide = false })
+end
+
+function L.cathedral(m, ctx) -- Lincoln, York Minster, Peterborough
+	local p = farPoint(ctx, "N", 480) + Vector3.new(0, 60, 0)
+	local stone = Color3.fromRGB(200, 186, 156)
+	part(m, Vector3.new(220, 70, 60), CFrame.new(p + Vector3.new(0, 35, 0)), stone, M.Limestone, { collide = false })
+	part(m, Vector3.new(200, 26, 62), CFrame.new(p + Vector3.new(0, 80, 0)) * CFrame.Angles(0, 0, 0), stone:Lerp(Color3.new(0.3, 0.3, 0.3), 0.3), M.Slate, { collide = false })
+	for _, x in ipairs({ -90, -60 }) do
+		part(m, Vector3.new(26, 150, 26), CFrame.new(p + Vector3.new(x, 75, 0)), stone, M.Limestone, { collide = false })
+	end
+	part(m, Vector3.new(36, 180, 36), CFrame.new(p + Vector3.new(30, 90, 0)), stone, M.Limestone, { collide = false })
+	part(m, Vector3.new(400, 80, 400), CFrame.new(p + Vector3.new(0, -100, 0)), Color3.fromRGB(80, 115, 60), M.Grass, { shape = Enum.PartType.Ball, collide = false })
+end
+
+function L.crookedspire(m, ctx) -- Chesterfield
+	local p = farPoint(ctx, "N", 300)
+	local stone = Color3.fromRGB(190, 175, 150)
+	part(m, Vector3.new(40, 80, 40), CFrame.new(p + Vector3.new(0, 40, 0)), stone, M.Limestone, { collide = false })
+	local h, w, lean, twist = 80, 34, 0, 0
+	for i = 1, 9 do
+		local seg = 16
+		lean = lean + 1.6; twist = twist + 9
+		part(m, Vector3.new(w, seg, w), CFrame.new(p + Vector3.new(lean, h + seg / 2, 0)) * CFrame.Angles(0, math.rad(twist), math.rad(-i * 0.8)), Color3.fromRGB(70, 75, 85), M.Slate, { collide = false })
+		h = h + seg; w = w * 0.78
+	end
+	part(m, Vector3.new(120, 30, 50), CFrame.new(p + Vector3.new(-70, 15, 0)), stone, M.Limestone, { collide = false })
+end
+
+function L.lighthouse(m, ctx) -- Fleetwood, Plymouth (Smeaton's Tower)
+	local side = anySide(ctx.club, "sea") or "S"
+	local p = farPoint(ctx, side, 60)
+	local h = 0
+	for i = 1, 6 do
+		local seg = 14
+		local col = (i % 2 == 0) and Color3.fromRGB(200, 40, 40) or WHITE
+		part(m, Vector3.new(seg, 16 - i, 16 - i), CFrame.new(p + Vector3.new(0, h + seg / 2, 0)) * CFrame.Angles(0, 0, math.rad(90)), col, M.SmoothPlastic, { shape = Enum.PartType.Cylinder })
+		h = h + seg
+	end
+	part(m, Vector3.new(8, 10, 10), CFrame.new(p + Vector3.new(0, h + 4, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 240, 180), M.Neon, { shape = Enum.PartType.Cylinder, collide = false })
+	local beamPart = part(m, Vector3.new(3, 3, 120), CFrame.new(p + Vector3.new(0, h + 4, 60)), Color3.fromRGB(255, 245, 200), M.Neon, { transparency = 0.6, collide = false, shadow = false })
+	anim(beamPart, "spin", { Pivot = p + Vector3.new(0, h + 4, 0), Speed = 0.8 })
+end
+
+function L.suspensionbridge(m, ctx) -- Clifton, Bristol
+	local p = farPoint(ctx, "W", 380)
+	local span = 360
+	local stone = Color3.fromRGB(170, 150, 120)
+	part(m, Vector3.new(500, 120, 260), CFrame.new(p + Vector3.new(0, -20, -span / 2 - 120)), Color3.fromRGB(110, 100, 80), M.Rock, { collide = false })
+	part(m, Vector3.new(500, 120, 260), CFrame.new(p + Vector3.new(0, -20, span / 2 + 120)), Color3.fromRGB(110, 100, 80), M.Rock, { collide = false })
+	for _, s in ipairs({ -1, 1 }) do
+		part(m, Vector3.new(20, 70, 26), CFrame.new(p + Vector3.new(0, 75, s * span / 2)), stone, M.Sandstone, { collide = false })
+	end
+	part(m, Vector3.new(14, 3, span), CFrame.new(p + Vector3.new(0, 52, 0)), DARK_STEEL, M.Metal, { collide = false })
+	local prev
+	for i = 0, 12 do
+		local u = i / 12
+		local z = -span / 2 + u * span
+		local y = 108 - math.sin(u * math.pi) * 50
+		local q = p + Vector3.new(0, y, z)
+		if prev then beam(m, prev, q, 1.5, DARK_STEEL) end
+		prev = q
+	end
+end
+
+function L.transporterbridge(m, ctx) -- Middlesbrough, Newport
+	local side = anySide(ctx.club, "river") or "N"
+	local p = farPoint(ctx, side, 260)
+	local dir = ctx.away(side)
+	local along = Vector3.new(-dir.Z, 0, dir.X)
+	local span, h = 380, 160
+	local blue = Color3.fromRGB(45, 90, 150)
+	for _, s in ipairs({ -1, 1 }) do
+		part(m, Vector3.new(14, h, 14), CFrame.new(p + along * (s * span / 2) + Vector3.new(0, h / 2, 0)), blue, M.DiamondPlate, { collide = false, transparency = 0.1 })
+	end
+	part(m, Vector3.new(span + 40, 12, 14), CFrame.lookAt(p + Vector3.new(0, h, 0), p + Vector3.new(0, h, 0) + along) * CFrame.Angles(0, math.rad(90), 0), blue, M.DiamondPlate, { collide = false })
+	local gon = part(m, Vector3.new(30, 6, 18), CFrame.lookAt(p + Vector3.new(0, 8, 0) - along * (span * 0.4), p + Vector3.new(0, 8, 0)), blue, M.Metal, { collide = false })
+	anim(gon, "slide", { Offset = along * (span * 0.8), Period = 30, Loop = false })
+	local cable = part(m, Vector3.new(1, h - 10, 1), CFrame.new(gon.Position + Vector3.new(0, (h - 10) / 2, 0)), DARK_STEEL, M.Metal, { collide = false })
+	anim(cable, "slide", { Offset = along * (span * 0.8), Period = 30, Loop = false })
+end
+
+function L.tynebridge(m, ctx) -- Newcastle
+	local p = farPoint(ctx, "S", 420)
+	local green = Color3.fromRGB(70, 110, 80)
+	local span = 320
+	local prev
+	for i = 0, 16 do
+		local u = i / 16
+		local x = -span / 2 + u * span
+		local q = p + Vector3.new(x, 20 + math.sin(u * math.pi) * 110, 0)
+		if prev then beam(m, prev, q, 6, green) end
+		prev = q
+	end
+	part(m, Vector3.new(span + 120, 5, 26), CFrame.new(p + Vector3.new(0, 55, 0)), green, M.Metal, { collide = false })
+	for _, s in ipairs({ -1, 1 }) do
+		part(m, Vector3.new(30, 80, 30), CFrame.new(p + Vector3.new(s * (span / 2 + 40), 40, 0)), Color3.fromRGB(180, 170, 150), M.Granite, { collide = false })
+	end
+end
+
+function L.spinnaker(m, ctx) -- Portsmouth
+	local p = farPoint(ctx, "E", 520)
+	local prev1, prev2
+	for i = 0, 10 do
+		local u = i / 10
+		local y = u * 330
+		local bulge = math.sin(u * math.pi) * 55
+		local a = p + Vector3.new(-20 + bulge * 0.3, y, 0)
+		local b = p + Vector3.new(30 + bulge, y * 0.92, 0)
+		if prev1 then beam(m, prev1, a, 6, WHITE, M.SmoothPlastic); beam(m, prev2, b, 4, WHITE, M.SmoothPlastic) end
+		prev1, prev2 = a, b
+	end
+	part(m, Vector3.new(40, 6, 40), CFrame.new(p + Vector3.new(5, 170, 0)), WHITE, M.SmoothPlastic, { collide = false })
+end
+
+function L.docktower(m, ctx) -- Grimsby
+	local p = farPoint(ctx, "E", 360)
+	part(m, Vector3.new(26, 230, 26), CFrame.new(p + Vector3.new(0, 115, 0)), BRICK, M.Brick, { collide = false })
+	part(m, Vector3.new(30, 26, 30), CFrame.new(p + Vector3.new(0, 243, 0)), BRICK:Lerp(WHITE, 0.2), M.Brick, { collide = false })
+	part(m, Vector3.new(14, 40, 14), CFrame.new(p + Vector3.new(0, 276, 0)), Color3.fromRGB(80, 90, 80), M.Slate, { collide = false })
+end
+
+function L.lamp(m, ctx) -- Sunderland's Davy lamp
+	local p = farPoint(ctx, "N", 30)
+	part(m, Vector3.new(8 * S, 2 * S, 8 * S), CFrame.new(p + Vector3.new(0, 1 * S, 0)), DARK_CONCRETE, M.Granite)
+	part(m, Vector3.new(4 * S, 7 * S, 4 * S), CFrame.new(p + Vector3.new(0, 5.5 * S, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 220, 140), M.Neon, { shape = Enum.PartType.Cylinder })
+	part(m, Vector3.new(2 * S, 6 * S, 6 * S), CFrame.new(p + Vector3.new(0, 10 * S, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(190, 160, 90), M.Metal, { shape = Enum.PartType.Cylinder })
+	part(m, Vector3.new(1 * S, 3 * S, 1 * S), CFrame.new(p + Vector3.new(0, 12.5 * S, 0)), Color3.fromRGB(190, 160, 90), M.Metal)
+end
+
+function L.cockerel(m, ctx) -- Spurs, on the roof
+	local p = Vector3.new(0, ctx.roofY + 4 * S, ctx.g.gz + APRON + ctx.depth * 0.4)
+	local gold = Color3.fromRGB(212, 175, 55)
+	part(m, Vector3.new(5 * S, 5 * S, 5 * S), CFrame.new(p), gold, M.Foil, { shape = Enum.PartType.Ball })
+	part(m, Vector3.new(2.4 * S, 3 * S, 4 * S), CFrame.new(p + Vector3.new(0, 4 * S, 0)), gold, M.Foil)
+	part(m, Vector3.new(1.4 * S, 2 * S, 1.6 * S), CFrame.new(p + Vector3.new(0, 6.2 * S, -1.8 * S)), gold, M.Foil)
+	part(m, Vector3.new(1.4 * S, 4 * S, 3 * S), CFrame.new(p + Vector3.new(0, 6 * S, 2.6 * S)) * CFrame.Angles(math.rad(-30), 0, 0), gold, M.Foil, { wedge = true })
+	part(m, Vector3.new(0.4 * S, 2.5 * S, 0.4 * S), CFrame.new(p + Vector3.new(0, 2.5 * S, -0.4 * S)), gold, M.Foil)
+end
+
+function L.cablemasts(m, ctx) -- Etihad, Bolton
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 0, 1 }) do
+			local px = sx * (ctx.g.gx + APRON + ctx.depth + 6 * S) * (sz == 0 and 1 or 0.75)
+			local pz = sz * (ctx.g.gz + APRON + ctx.depth + 6 * S)
+			local base = Vector3.new(px, 0, pz)
+			local top = base + Vector3.new(sx * 8 * S, ctx.roofY + 22 * S, sz * 4 * S)
+			beam(m, base, top, 1.6 * S, WHITE, M.Metal)
+			beam(m, top, Vector3.new(px * 0.82, ctx.roofY, pz * 0.82), 0.3 * S, DARK_STEEL)
+		end
+	end
+end
+
+function L.orbit(m, ctx) -- ArcelorMittal Orbit next to the London Stadium
+	local p = farPoint(ctx, "E", 260)
+	local red = Color3.fromRGB(190, 30, 40)
+	local prev
+	for i = 0, 60 do
+		local u = i / 60
+		local a = u * math.pi * 7
+		local r = 30 - u * 18
+		local q = p + Vector3.new(math.cos(a) * r, u * 340, math.sin(a) * r)
+		if prev then beam(m, prev, q, 5, red, M.Metal) end
+		prev = q
+	end
+	part(m, Vector3.new(50, 14, 50), CFrame.new(p + Vector3.new(0, 280, 0)) * CFrame.Angles(0, 0, math.rad(90)), red, M.Metal, { shape = Enum.PartType.Cylinder, collide = false })
+end
+
+function L.cricket(m, ctx, side) -- Burnley's cricket club behind the Cricket Field Stand
+	local p = farPoint(ctx, side, 110 * S / 3)
+	part(m, Vector3.new(0.4, 260, 260), CFrame.new(p + Vector3.new(0, 0.15, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(100, 160, 70), M.Grass, { shape = Enum.PartType.Cylinder, collide = false })
+	part(m, Vector3.new(9, 0.4, 60), CFrame.new(p + Vector3.new(0, 0.25, 0)), Color3.fromRGB(200, 185, 130), M.Sand, { collide = false })
+	part(m, Vector3.new(50, 24, 24), CFrame.new(p + Vector3.new(0, 12, 145)), WHITE, M.WoodPlanks)
+end
+
+function L.brewery(m, ctx) -- Burton upon Trent
+	local p = farPoint(ctx, "N", 150)
+	part(m, Vector3.new(160, 50, 80), CFrame.new(p + Vector3.new(0, 25, 0)), BRICK, M.Brick, { collide = false })
+	for _, x in ipairs({ -50, 0, 50 }) do
+		part(m, Vector3.new(160, 14, 14), CFrame.new(p + Vector3.new(x, 80 + 50, 0)) * CFrame.Angles(0, 0, math.rad(90)), BRICK:Lerp(BLACK, 0.2), M.Brick, { shape = Enum.PartType.Cylinder, collide = false })
+	end
+end
+
+function L.cows(m, ctx) -- Milton Keynes' concrete cows
+	local p = farPoint(ctx, "S", 40)
+	for i = 0, 3 do
+		local c = p + Vector3.new(i * 8 * S - 12 * S, 0, (i % 2) * 4 * S)
+		part(m, Vector3.new(2 * S, 1.6 * S, 3.4 * S), CFrame.new(c + Vector3.new(0, 1.8 * S, 0)), CONCRETE, M.Concrete)
+		part(m, Vector3.new(1 * S, 1 * S, 1.2 * S), CFrame.new(c + Vector3.new(0, 2.4 * S, -2.1 * S)), CONCRETE, M.Concrete)
+		for _, l in ipairs({ { -0.7, -1.2 }, { 0.7, -1.2 }, { -0.7, 1.2 }, { 0.7, 1.2 } }) do
+			part(m, Vector3.new(0.4 * S, 1 * S, 0.4 * S), CFrame.new(c + Vector3.new(l[1] * S, 0.5 * S, l[2] * S)), CONCRETE, M.Concrete)
+		end
+	end
+end
+
+function L.planes(m, ctx) -- Gatwick's flight path over Crawley
+	local p = Vector3.new(-1200, 260, ctx.g.gz * 0.5)
+	local white = WHITE
+	local body = part(m, Vector3.new(40, 6, 6), CFrame.new(p) * CFrame.Angles(0, 0, 0), white, M.SmoothPlastic, { collide = false, name = "Plane" })
+	local wing = part(m, Vector3.new(8, 1, 46), CFrame.new(p + Vector3.new(2, -1, 0)), white, M.SmoothPlastic, { collide = false, name = "Plane" })
+	local tail = part(m, Vector3.new(6, 9, 1), CFrame.new(p + Vector3.new(-18, 5, 0)), Color3.fromRGB(40, 60, 140), M.SmoothPlastic, { collide = false, name = "Plane" })
+	for _, x in ipairs({ body, wing, tail }) do anim(x, "slide", { Offset = Vector3.new(2400, 60, 0), Period = 45, Loop = true }) end
+end
+
+function L.neighbour(m, ctx, side) -- City Ground and Meadow Lane look at each other across the Trent
+	local p = farPoint(ctx, side, 95 * S)
+	local red = ctx.club.id == "forest" and Color3.fromRGB(30, 30, 30) or Color3.fromRGB(200, 20, 20)
+	part(m, Vector3.new(110 * S, 0.5, 70 * S), CFrame.new(p + Vector3.new(0, 0.2, 0)), Color3.fromRGB(90, 150, 70), M.Grass, { collide = false })
+	for _, o in ipairs({ { 0, 42 * S, 110 * S, 8 * S }, { 0, -42 * S, 110 * S, 8 * S }, { 62 * S, 0, 8 * S, 76 * S }, { -62 * S, 0, 8 * S, 76 * S } }) do
+		part(m, Vector3.new(o[3], 14 * S, o[4]), CFrame.new(p + Vector3.new(o[1], 7 * S, o[2])), red, M.SmoothPlastic, { collide = false })
+	end
+end
+
+function L.hotel(m, ctx) -- a hotel in the corner (Stamford Bridge, Carrow Road, Stadium MK)
+	local p = Vector3.new(ctx.g.gx + APRON + ctx.depth * 0.6, 0, -(ctx.g.gz + APRON + ctx.depth * 0.6))
+	local h = ctx.roofY + 10 * S
+	local blk = part(m, Vector3.new(24 * S, h, 24 * S), CFrame.lookAt(p + Vector3.new(0, h / 2, 0), Vector3.new(0, h / 2, 0)), Color3.fromRGB(200, 190, 175), M.Concrete)
+	for f = 1, math.floor(h / (3.5 * S)) - 1 do
+		part(m, Vector3.new(22 * S, 1.2 * S, 0.3), blk.CFrame * CFrame.new(0, -h / 2 + f * 3.5 * S, -12 * S - 0.1), GLASS, M.Glass, { reflect = 0.3, collide = false })
+	end
+end
+
+function L.flats(m, ctx) -- Brisbane Road's flats in all four corners
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			local p = Vector3.new(sx * (ctx.g.gx + APRON + 6 * S), 0, sz * (ctx.g.gz + APRON + 6 * S))
+			local h = 26 * S
+			local blk = part(m, Vector3.new(14 * S, h, 14 * S), CFrame.lookAt(p + Vector3.new(0, h / 2, 0), Vector3.new(0, h / 2, 0)), Color3.fromRGB(190, 120, 90), M.Brick)
+			for f = 1, 7 do
+				part(m, Vector3.new(12 * S, 1.6 * S, 1.2 * S), blk.CFrame * CFrame.new(0, -h / 2 + f * 3.3 * S, -7.3 * S), GLASS, M.Glass, { reflect = 0.3, collide = false })
+			end
+		end
+	end
+end
+
+function L.houses(m, ctx, side) -- terraced houses right behind the stand
+	local dir = ctx.away(side)
+	local along = Vector3.new(-dir.Z, 0, dir.X)
+	local dist = ctx.edge(side) + ctx.depth + 8 * S
+	local alongLen = (side == "N" or side == "S") and 2 * ctx.g.gx or 2 * ctx.g.gz
+	local n = math.floor(alongLen / (6 * S))
+	local rng = Random.new(ctx.seed + 3)
+	for i = 0, n - 1 do
+		local c = dir * dist + along * (-alongLen / 2 + (i + 0.5) * alongLen / n)
+		local cf = CFrame.lookAt(c, c - dir)
+		local brick = BRICK:Lerp(Color3.fromRGB(180, 120, 90), rng:NextNumber())
+		part(m, Vector3.new(alongLen / n - 0.3, 7 * S, 9 * S), cf * CFrame.new(0, 3.5 * S, 0), brick, M.Brick)
+		part(m, Vector3.new(alongLen / n - 0.3, 3 * S, 4.5 * S), cf * CFrame.new(0, 8.5 * S, -2.25 * S), Color3.fromRGB(70, 70, 80), M.Slate, { wedge = true })
+		part(m, Vector3.new(alongLen / n - 0.3, 3 * S, 4.5 * S), cf * CFrame.new(0, 8.5 * S, 2.25 * S) * CFrame.Angles(0, math.rad(180), 0), Color3.fromRGB(70, 70, 80), M.Slate, { wedge = true })
+		part(m, Vector3.new(1 * S, 2 * S, 1 * S), cf * CFrame.new(alongLen / n * 0.3, 10.5 * S, 0), brick, M.Brick)
+	end
+end
+
+function L.crane(m, ctx) -- a tower crane, slowly turning
+	local p = farPoint(ctx, "S", 70)
+	local yellow = Color3.fromRGB(240, 190, 30)
+	local h = ctx.roofY + 30 * S
+	part(m, Vector3.new(2.5 * S, h, 2.5 * S), CFrame.new(p + Vector3.new(0, h / 2, 0)), yellow, M.DiamondPlate, { transparency = 0.1 })
+	local jib = part(m, Vector3.new(2 * S, 2 * S, 60 * S), CFrame.new(p + Vector3.new(0, h, 20 * S)), yellow, M.DiamondPlate, { collide = false })
+	anim(jib, "spin", { Pivot = p + Vector3.new(0, h, 0), Speed = 0.06 })
+	local cw = part(m, Vector3.new(4 * S, 3 * S, 4 * S), CFrame.new(p + Vector3.new(0, h - 1 * S, -12 * S)), CONCRETE, M.Concrete, { collide = false })
+	anim(cw, "spin", { Pivot = p + Vector3.new(0, h, 0), Speed = 0.06 })
+end
+
+function L.cannon(m, ctx) -- Arsenal's cannon outside the ground
+	local p = farPoint(ctx, "E", 18 * S)
+	local cf = CFrame.lookAt(p, Vector3.new(0, 0, 0))
+	part(m, Vector3.new(8 * S, 2 * S, 5 * S), cf * CFrame.new(0, 1 * S, 0), hex(ctx.club.primary), M.SmoothPlastic)
+	part(m, Vector3.new(9 * S, 2.2 * S, 2.2 * S), cf * CFrame.new(0, 4 * S, -1 * S) * CFrame.Angles(0, math.rad(90), math.rad(12)), Color3.fromRGB(200, 170, 60), M.Foil, { shape = Enum.PartType.Cylinder })
+	for _, s in ipairs({ -1, 1 }) do
+		part(m, Vector3.new(0.6 * S, 3.4 * S, 3.4 * S), cf * CFrame.new(s * 1.6 * S, 3.2 * S, 1 * S), Color3.fromRGB(200, 170, 60), M.Foil, { shape = Enum.PartType.Cylinder })
+	end
+end
+
+---------------------------------------------------------------- build everything
+function B.build(club, parent)
+	local g = B.grid(club)
+	local model = Instance.new("Model")
+	model.Name = "Stadium"
+	local seed = 0
+	for i = 1, #club.id do seed = seed + string.byte(club.id, i) * i end
+
+	buildPitch(model, club, g)
+	buildTouchline(model, club, g)
+
+	-- share the capacity out between the four sides
+	local frames = sideFrames(g)
+	local weights, total = {}, 0
+	for side, fr in pairs(frames) do
+		local w = fr.length * ((side == "W" or side == "E") and 0.9 or 1)
+		if has(club, "kop", side) then w = w * 1.7 end
+		if has(club, "big", side) then w = w * 1.5 end
+		if has(club, "small", side) then w = w * 0.5 end
+		if has(club, "unfinished", side) then w = w * 0.15 end
+		if has(club, "open", side) then w = 0 end
+		weights[side] = w
+		total = total + w
+	end
+	local depths, maxDepth, roofY = {}, 0, 0
+	local firstRows = {}
+	for side, fr in pairs(frames) do
+		if has(club, "open", side) then
+			-- an open end: a grass bank, a fence and a few trees
+			part(model, Vector3.new(fr.length, 4 * S, 12 * S), fr.cf * CFrame.new(0, 2 * S, 6 * S), Color3.fromRGB(90, 130, 60), M.Grass, { wedge = true })
+			part(model, Vector3.new(fr.length, 2.2 * S, 0.2), fr.cf * CFrame.new(0, 1.1 * S, 0), DARK_STEEL, M.DiamondPlate, { transparency = 0.5 })
+			depths[side] = 12 * S
+		else
+			local seats = club.capacity * weights[side] / math.max(total, 1)
+			local d, ry = buildStand(model, club, side, fr, seats)
+			depths[side] = d
+			roofY = math.max(roofY, ry)
+			local lenM = fr.length / S
+			firstRows[side] = math.max(4, math.min(30, math.floor(seats / math.max(10, math.floor(lenM / 0.5 * 0.88)) + 0.5)))
+		end
+		maxDepth = math.max(maxDepth, depths[side])
+	end
+
+	-- corners
+	if club.shape == "bowl" or club.shape == "box" then
+		for _, sx in ipairs({ -1, 1 }) do
+			for _, sz in ipairs({ -1, 1 }) do
+				local endSide = sx < 0 and "W" or "E"
+				local sideSide = sz > 0 and "N" or "S"
+				if firstRows[endSide] and firstRows[sideSide] then
+					local rows = math.min(firstRows[endSide], firstRows[sideSide], 30)
+					buildCorner(model, club, sx * (g.gx + APRON), sz * (g.gz + APRON), rows)
+				end
+			end
+		end
+	end
+
+	-- spawn: out of the tunnel on the main side
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Anchored = true
+	spawn.Size = Vector3.new(8 * S, 0.2, 2 * S)
+	spawn.CFrame = CFrame.new(0, 0, g.gz + 2 * S)
+	spawn.Color = hex(club.primary)
+	spawn.Material = M.SmoothPlastic
+	spawn.Neutral = true
+	spawn.Duration = 0
+	spawn.Transparency = 1
+	spawn.Name = "TunnelSpawn"
+	spawn.Parent = model
+
+	-- landmarks and features
+	local ctx = {
+		club = club, g = g, seed = seed, depth = maxDepth, roofY = roofY,
+		radius = math.max(g.gx, g.gz) + APRON + maxDepth,
+		away = function(side) return -frames[side].cf.LookVector end,
+		edge = function(side) return (side == "W" or side == "E") and (g.gx + APRON) or (g.gz + APRON) end,
+	}
+	local extras = Instance.new("Model")
+	extras.Name = "Surroundings"
+	extras.Parent = model
+	for key, val in pairs(club.features) do
+		local fn = L[key]
+		if fn and key ~= "cottage" then
+			if type(val) == "table" then
+				for side, on in pairs(val) do if on then fn(extras, ctx, side) end end
+			else
+				fn(extras, ctx)
+			end
+		end
+	end
+	if club.features.cottage then
+		-- the cottage sits in the corner between the main stand and the Putney End
+		local p = Vector3.new(g.gx + APRON + 4 * S, 0, g.gz + APRON + 4 * S)
+		local cf = CFrame.lookAt(p, Vector3.new(0, 0, 0))
+		part(extras, Vector3.new(12 * S, 8 * S, 9 * S), cf * CFrame.new(0, 4 * S, 0), WHITE, M.Plaster)
+		part(extras, Vector3.new(12 * S, 3 * S, 4.5 * S), cf * CFrame.new(0, 9.5 * S, -2.25 * S), BRICK, M.Slate, { wedge = true })
+		part(extras, Vector3.new(12 * S, 3 * S, 4.5 * S), cf * CFrame.new(0, 9.5 * S, 2.25 * S) * CFrame.Angles(0, math.rad(180), 0), BRICK, M.Slate, { wedge = true })
+		part(extras, Vector3.new(11 * S, 0.3 * S, 2 * S), cf * CFrame.new(0, 4.2 * S, -5.4 * S), BLACK, M.Metal)
+		local sign = part(extras, Vector3.new(8 * S, 1.2 * S, 0.2), cf * CFrame.new(0, 6 * S, -4.6 * S), BLACK, M.SmoothPlastic)
+		label(sign, "THE COTTAGE", WHITE)
+	end
+	if not club.features.trees and not club.features.skyline and not club.features.hills then L.trees(extras, ctx) end
+
+	-- a big name over the main stand
+	local nameBoard = part(model, Vector3.new(math.min(2 * g.gx * 0.6, 70 * S), 4 * S, 0.5 * S),
+		frames.N.cf * CFrame.new(0, roofY + 4.5 * S, -1.6 * S), hex(club.primary), M.SmoothPlastic, { name = "NameBoard" })
+	label(nameBoard, string.upper(club.stadium), contrast(hex(club.primary)))
+
+	model.Parent = parent
+	return model, g, ctx
+end
+
+return B
+]]></ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX9"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Script" referent="RBX8"><Properties><string name="Name">GrassServer</string><ProtectedString name="Source"><![CDATA[-- GrassServer (Script in ServerScriptService)
+-- Owns the one true grass state. Reads every player's mower position ten
+-- times a second, cuts the cells under it, pays cash, saves progress, runs
+-- the weather and moves the server up the pyramid when a ground is done.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local DataStoreService = game:GetService("DataStoreService")
+
+local folder = ReplicatedStorage:WaitForChild("GrassCutter")
+local Config = require(folder:WaitForChild("Config"))
+local Clubs = require(folder:WaitForChild("Clubs"))
+local Builder = require(folder:WaitForChild("StadiumBuilder"))
+local S = Config.STUDS_PER_METRE
+
+---------------------------------------------------------------- remotes
+local remotes = Instance.new("Folder")
+remotes.Name = "Remotes"
+local function remote(class, name)
+	local r = Instance.new(class)
+	r.Name = name
+	r.Parent = remotes
+	return r
+end
+local CutEvent = remote("RemoteEvent", "Cut")            -- server -> all: { cell indices }
+local StadiumEvent = remote("RemoteEvent", "Stadium")    -- server -> all: clubId
+local AnnounceEvent = remote("RemoteEvent", "Announce")  -- server -> all/one: kind, a, b
+local PickEvent = remote("RemoteEvent", "Pick")          -- client -> server: clubId
+local GetState = remote("RemoteFunction", "GetState")    -- client -> server
+local BuyUpgrade = remote("RemoteFunction", "Buy")       -- client -> server: "Size" | "Speed" | "Cash"
+remotes.Parent = folder
+
+---------------------------------------------------------------- the current ground
+local state = {
+	club = nil, grid = nil, model = nil,
+	cut = {}, cutCount = 0, version = 0,
+	loading = true, completing = false,
+	weather = "Sunny",
+}
+
+local function cutString()
+	local t = table.create and table.create(state.grid.total) or {}
+	for i = 1, state.grid.total do
+		t[i] = state.cut[i] and "1" or "0"
+	end
+	return table.concat(t)
+end
+
+GetState.OnServerInvoke = function()
+	while state.loading do task.wait(0.2) end
+	return state.club.id, cutString(), state.version
+end
+
+---------------------------------------------------------------- weather
+local CLIMATES = {
+	london    = { Sunny = 4, Cloudy = 4, Rain = 3, Fog = 1, Night = 3, Sunset = 2 },
+	south     = { Sunny = 5, Cloudy = 3, Rain = 2, Fog = 1, Night = 3, Sunset = 2 },
+	southwest = { Sunny = 3, Cloudy = 3, Rain = 4, Storm = 1, Fog = 2, Night = 2, Sunset = 2 },
+	coast     = { Sunny = 3, Cloudy = 3, Rain = 3, Storm = 2, Fog = 2, Night = 2, Sunset = 3 },
+	east      = { Sunny = 4, Cloudy = 4, Rain = 2, Fog = 2, Night = 3, Sunset = 2, Snow = 1 },
+	midlands  = { Sunny = 3, Cloudy = 4, Rain = 3, Fog = 1, Night = 3, Sunset = 2, Snow = 1 },
+	northwest = { Sunny = 1, Cloudy = 3, Rain = 6, Storm = 2, Fog = 1, Night = 3, Sunset = 1, Snow = 1 },
+	northeast = { Sunny = 2, Cloudy = 4, Rain = 3, Storm = 1, Fog = 2, Night = 3, Snow = 2 },
+	yorkshire = { Sunny = 2, Cloudy = 4, Rain = 4, Fog = 2, Night = 3, Snow = 2, Sunset = 1 },
+	wales     = { Sunny = 1, Cloudy = 3, Rain = 6, Storm = 2, Fog = 2, Night = 2 },
+	highmoor  = { Sunny = 1, Cloudy = 3, Rain = 4, Storm = 2, Fog = 3, Night = 2, Snow = 3 },
+}
+local WEATHER = {
+	Sunny  = { clock = 14,   cover = 0.3,  density = 0.25, haze = 0, bright = 3,   mult = 1 },
+	Cloudy = { clock = 13,   cover = 0.8,  density = 0.35, haze = 1, bright = 1.8, mult = 1.1 },
+	Rain   = { clock = 13.5, cover = 0.95, density = 0.4,  haze = 2, bright = 1.2, mult = 1.5 },
+	Storm  = { clock = 17,   cover = 1,    density = 0.45, haze = 3, bright = 0.8, mult = 2 },
+	Fog    = { clock = 10,   cover = 0.6,  density = 0.62, haze = 6, bright = 1.4, mult = 1.25 },
+	Snow   = { clock = 12,   cover = 0.9,  density = 0.45, haze = 2, bright = 1.6, mult = 2 },
+	Night  = { clock = 20.8, cover = 0.3,  density = 0.3,  haze = 0, bright = 1,   mult = 1.5, lights = true },
+	Sunset = { clock = 17.9, cover = 0.4,  density = 0.3,  haze = 1, bright = 2,   mult = 1.2 },
+}
+
+local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+atmosphere.Parent = Lighting
+local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
+bloom.Intensity = 0.6; bloom.Size = 30; bloom.Threshold = 1.6
+bloom.Parent = Lighting
+local terrain = workspace:FindFirstChildOfClass("Terrain")
+local clouds = (terrain and terrain:FindFirstChildOfClass("Clouds")) or Instance.new("Clouds")
+if terrain then clouds.Parent = terrain end
+
+local function setWeather(name)
+	local w = WEATHER[name]
+	state.weather = name
+	Lighting.ClockTime = w.clock
+	Lighting.Brightness = w.bright
+	Lighting.GlobalShadows = true
+	if w.lights then
+		Lighting.OutdoorAmbient = Color3.fromRGB(120, 120, 140)
+		Lighting.Ambient = Color3.fromRGB(70, 70, 80)
+	else
+		Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
+		Lighting.Ambient = Color3.fromRGB(40, 40, 40)
+	end
+	atmosphere.Density = w.density
+	atmosphere.Haze = w.haze
+	atmosphere.Color = (name == "Fog" or name == "Rain" or name == "Storm") and Color3.fromRGB(190, 195, 200) or Color3.fromRGB(199, 220, 235)
+	clouds.Cover = w.cover
+	clouds.Density = 0.7
+	if state.model then
+		for _, d in ipairs(state.model:GetDescendants()) do
+			if d.Name == "NightLight" then d.Enabled = w.lights == true end
+		end
+	end
+	workspace:SetAttribute("Weather", name)
+	workspace:SetAttribute("WeatherMult", w.mult)
+end
+
+local function rollWeather(club)
+	local weights = CLIMATES[club.climate] or CLIMATES.midlands
+	local total = 0
+	for _, v in pairs(weights) do total = total + v end
+	local r = math.random() * total
+	for name, v in pairs(weights) do
+		r = r - v
+		if r <= 0 then return name end
+	end
+	return "Sunny"
+end
+
+---------------------------------------------------------------- player data
+local store = nil
+pcall(function() store = DataStoreService:GetDataStore("GrassCutter_v1") end)
+local data = {} -- [player] = { Cash, Size, Speed, CashLv, Cells, Grounds }
+
+local function defaults()
+	return { Cash = 0, Size = 1, Speed = 1, CashLv = 1, Cells = 0, Grounds = 0 }
+end
+
+local function pushStats(player)
+	local d = data[player]
+	if not d then return end
+	player:SetAttribute("Cash", d.Cash)
+	player:SetAttribute("SizeLv", d.Size)
+	player:SetAttribute("SpeedLv", d.Speed)
+	player:SetAttribute("CashLv", d.CashLv)
+	local ls = player:FindFirstChild("leaderstats")
+	if ls then
+		ls.Cash.Value = math.floor(d.Cash)
+		ls.Grounds.Value = d.Grounds
+		ls.Cut.Value = d.Cells
+	end
+end
+
+local function save(player)
+	local d = data[player]
+	if not (store and d) then return end
+	pcall(function() store:SetAsync("p_" .. player.UserId, d) end)
+end
+
+---------------------------------------------------------------- the mower
+local function mowerRadius(player)
+	local d = data[player]
+	return Config.cutRadiusMetres(d and d.Size or 1) * S
+end
+
+local function giveMower(player)
+	local char = player.Character
+	if not char then return end
+	local hrp = char:FindFirstChild("HumanoidRootPart")
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	if not (hrp and hum) then return end
+	local old = char:FindFirstChild("Mower")
+	if old then old:Destroy() end
+	hum.WalkSpeed = Config.walkSpeed(data[player] and data[player].Speed or 1)
+
+	local r = mowerRadius(player)
+	local width = math.max(3, r * 2)
+	local depth = math.max(2.5, math.min(r, 8))
+	local mower = Instance.new("Model")
+	mower.Name = "Mower"
+	local hue = (player.UserId % 360) / 360
+	local body = Color3.fromHSV(hue, 0.75, 0.95)
+	local floorY = -(hum.HipHeight + hrp.Size.Y / 2)
+	local deckCF = hrp.CFrame * CFrame.new(0, floorY + 0.7, -(2 + depth / 2))
+	local function p(size, cf, color, mat, shape)
+		local q = Instance.new("Part")
+		q.Size = size; q.CFrame = cf; q.Color = color; q.Material = mat or Enum.Material.SmoothPlastic
+		if shape then q.Shape = shape end
+		q.CanCollide = false; q.CanQuery = false; q.CanTouch = false; q.Massless = true; q.Anchored = false
+		q.TopSurface = Enum.SurfaceType.Smooth; q.BottomSurface = Enum.SurfaceType.Smooth
+		q.Parent = mower
+		local w = Instance.new("WeldConstraint")
+		w.Part0 = hrp; w.Part1 = q; w.Parent = q
+		return q
+	end
+	local deck = p(Vector3.new(width, 0.8, depth), deckCF, body, Enum.Material.SmoothPlastic)
+	deck.Name = "Deck"
+	p(Vector3.new(width * 0.6, 0.9, depth * 0.5), deckCF * CFrame.new(0, 0.8, 0.2), Color3.fromRGB(40, 40, 45), Enum.Material.Metal)
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			p(Vector3.new(0.5, 1, 1), deckCF * CFrame.new(sx * (width / 2 - 0.2), -0.2, sz * (depth / 2 - 0.4)), Color3.fromRGB(25, 25, 25), Enum.Material.Rubber, Enum.PartType.Cylinder)
+		end
+	end
+	for _, sx in ipairs({ -0.8, 0.8 }) do
+		local a = (deckCF * CFrame.new(sx, 0.3, depth / 2)).Position
+		local b = (hrp.CFrame * CFrame.new(sx, -0.2, -0.9)).Position
+		local len = (b - a).Magnitude
+		p(Vector3.new(0.2, 0.2, len), CFrame.lookAt((a + b) / 2, b), Color3.fromRGB(60, 60, 60), Enum.Material.Metal)
+	end
+	if Config.SOUNDS.mower ~= "" then
+		local s = Instance.new("Sound")
+		s.SoundId = Config.SOUNDS.mower; s.Looped = true; s.Volume = 0.25; s.RollOffMaxDistance = 80
+		s.Parent = deck
+		s:Play()
+	end
+	mower.Parent = char
+end
+
+---------------------------------------------------------------- cutting
+local lastPos = {}
+local pendingCut = {}
+
+local function payPerCell(player)
+	local d = data[player]
+	local div = Config.DIVISION_PAY[state.club.division] or 1
+	return div * Config.cashMultiplier(d.CashLv) * (workspace:GetAttribute("WeatherMult") or 1)
+end
+
+local function cutAt(player, x, z, r)
+	local g = state.grid
+	local reach = r + math.max(g.csx, g.csz) * 0.35
+	local ix0 = math.max(0, math.floor((x - reach + g.gx) / g.csx))
+	local ix1 = math.min(g.nx - 1, math.floor((x + reach + g.gx) / g.csx))
+	local iz0 = math.max(0, math.floor((z - reach + g.gz) / g.csz))
+	local iz1 = math.min(g.nz - 1, math.floor((z + reach + g.gz) / g.csz))
+	local count = 0
+	local r2 = reach * reach
+	for iz = iz0, iz1 do
+		local cz = -g.gz + (iz + 0.5) * g.csz
+		for ix = ix0, ix1 do
+			local cx = -g.gx + (ix + 0.5) * g.csx
+			local dx, dz = cx - x, cz - z
+			if dx * dx + dz * dz <= r2 then
+				local idx = iz * g.nx + ix + 1
+				if not state.cut[idx] then
+					state.cut[idx] = true
+					state.cutCount = state.cutCount + 1
+					pendingCut[#pendingCut + 1] = idx
+					count = count + 1
+				end
+			end
+		end
+	end
+	return count
+end
+
+local completeStadium -- defined below
+
+local function mowTick()
+	if state.loading or state.completing then return end
+	local g = state.grid
+	for _, player in ipairs(Players:GetPlayers()) do
+		local d = data[player]
+		local char = player.Character
+		local deck = char and char:FindFirstChild("Mower") and char.Mower:FindFirstChild("Deck")
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		if d and deck and hum and hum.Health > 0 then
+			local pos = deck.Position
+			local r = mowerRadius(player)
+			local onPitch = pos.Y < 8 and math.abs(pos.X) < g.gx + r and math.abs(pos.Z) < g.gz + r
+			if onPitch then
+				local cells = 0
+				local from = lastPos[player]
+				if from and (from - pos).Magnitude < 60 then
+					local dist = (Vector3.new(pos.X, 0, pos.Z) - Vector3.new(from.X, 0, from.Z)).Magnitude
+					local steps = math.max(1, math.ceil(dist / math.max(1, r * 0.8)))
+					for i = 1, steps do
+						local p = from:Lerp(pos, i / steps)
+						cells = cells + cutAt(player, p.X, p.Z, r)
+					end
+				else
+					cells = cutAt(player, pos.X, pos.Z, r)
+				end
+				if cells > 0 then
+					d.Cash = d.Cash + cells * payPerCell(player)
+					d.Cells = d.Cells + cells
+					pushStats(player)
+				end
+			end
+			lastPos[player] = pos
+		end
+	end
+	if #pendingCut > 0 then
+		CutEvent:FireAllClients(pendingCut)
+		pendingCut = {}
+		workspace:SetAttribute("Progress", state.cutCount)
+		if state.cutCount >= g.total then completeStadium() end
+	end
+end
+
+---------------------------------------------------------------- loading a ground
+local function respawnAll()
+	for _, player in ipairs(Players:GetPlayers()) do
+		task.spawn(function() player:LoadCharacter() end)
+	end
+end
+
+local function loadStadium(club)
+	state.loading = true
+	state.version = state.version + 1
+	if state.model then state.model:Destroy() end
+	local model, grid = Builder.build(club, workspace)
+	state.model, state.grid, state.club = model, grid, club
+	state.cut, state.cutCount = {}, 0
+	pendingCut = {}
+	lastPos = {}
+	workspace:SetAttribute("ClubId", club.id)
+	workspace:SetAttribute("Total", grid.total)
+	workspace:SetAttribute("Progress", 0)
+	workspace:SetAttribute("BladesPerCell", grid.bladesPerCell)
+	setWeather(rollWeather(club))
+	state.loading = false
+	state.completing = false
+	StadiumEvent:FireAllClients(club.id, state.version)
+	respawnAll()
+	print(("[GrassCutter] Loaded %s (%s): %d grass cells, weather %s"):format(club.stadium, club.name, grid.total, state.weather))
+end
+
+completeStadium = function()
+	if state.completing then return end
+	state.completing = true
+	local club = state.club
+	local i = Clubs.indexOf(club.id) or 0
+	local nextClub = Clubs.list[(i % Clubs.count) + 1]
+	local bonusPerCell = Config.DIVISION_PAY[club.division] or 1
+	for _, player in ipairs(Players:GetPlayers()) do
+		local d = data[player]
+		if d then
+			d.Cash = d.Cash + Config.COMPLETE_BONUS_CELLS * bonusPerCell * Config.cashMultiplier(d.CashLv)
+			d.Grounds = d.Grounds + 1
+			pushStats(player)
+			save(player)
+		end
+	end
+	local promoted = nextClub.division ~= club.division
+	AnnounceEvent:FireAllClients("complete", club.stadium, nextClub.stadium, promoted and nextClub.division or nil)
+	task.delay(Config.NEXT_STADIUM_DELAY, function()
+		if state.club == club then loadStadium(nextClub) end
+	end)
+end
+
+---------------------------------------------------------------- players
+local function canPick(player)
+	if Config.ANYONE_CAN_PICK or RunService:IsStudio() then return true end
+	if game.CreatorType == Enum.CreatorType.User and player.UserId == game.CreatorId then return true end
+	return table.find(Config.ADMINS, player.UserId) ~= nil
+end
+
+local function findClub(text)
+	text = string.lower(text)
+	if Clubs.get(text) then return Clubs.get(text) end
+	for _, c in ipairs(Clubs.list) do
+		if string.find(string.lower(c.name), text, 1, true) or string.find(string.lower(c.stadium), text, 1, true) then return c end
+	end
+	return nil
+end
+
+local function pick(player, clubId)
+	if typeof(clubId) ~= "string" then return end
+	if not canPick(player) then
+		AnnounceEvent:FireClient(player, "info", "Only the host can change the stadium")
+		return
+	end
+	local club = findClub(clubId)
+	if club then
+		AnnounceEvent:FireAllClients("info", player.DisplayName .. " picked " .. club.stadium)
+		loadStadium(club)
+	end
+end
+PickEvent.OnServerEvent:Connect(pick)
+
+BuyUpgrade.OnServerInvoke = function(player, key)
+	local d = data[player]
+	local field = ({ Size = "Size", Speed = "Speed", Cash = "CashLv" })[key]
+	if not (d and field) then return false end
+	local level = d[field]
+	if level >= Config.UPGRADES[key].max then return false, "max" end
+	local cost = Config.upgradeCost(key, level + 1)
+	if d.Cash < cost then return false, "cash" end
+	d.Cash = d.Cash - cost
+	d[field] = level + 1
+	pushStats(player)
+	if key ~= "Cash" then giveMower(player) end
+	return true
+end
+
+local function onPlayerAdded(player)
+	local d = defaults()
+	if store then
+		local ok, saved = pcall(function() return store:GetAsync("p_" .. player.UserId) end)
+		if ok and type(saved) == "table" then
+			for k, v in pairs(saved) do d[k] = v end
+		end
+	end
+	data[player] = d
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	for _, n in ipairs({ "Cash", "Grounds", "Cut" }) do
+		local v = Instance.new("NumberValue")
+		v.Name = n
+		v.Parent = ls
+	end
+	ls.Parent = player
+	pushStats(player)
+	player.CharacterAdded:Connect(function(char)
+		char:WaitForChild("HumanoidRootPart")
+		char:WaitForChild("Humanoid")
+		task.wait(0.2)
+		lastPos[player] = nil
+		giveMower(player)
+	end)
+	player.Chatted:Connect(function(msg)
+		local arg = string.match(msg, "^[/!]stadium%s+(.+)$")
+		if arg then pick(player, arg) end
+	end)
+	if player.Character then giveMower(player) end
+end
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, p in ipairs(Players:GetPlayers()) do task.spawn(onPlayerAdded, p) end
+
+Players.PlayerRemoving:Connect(function(player)
+	save(player)
+	data[player] = nil
+	lastPos[player] = nil
+end)
+
+game:BindToClose(function()
+	for _, player in ipairs(Players:GetPlayers()) do save(player) end
+end)
+
+---------------------------------------------------------------- loops
+local startClub = (Config.START_CLUB and Clubs.get(Config.START_CLUB)) or Clubs.list[1]
+loadStadium(startClub)
+
+task.spawn(function()
+	while true do
+		task.wait(0.1)
+		local ok, err = pcall(mowTick)
+		if not ok then warn("[GrassCutter] mow tick: " .. tostring(err)) end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(Config.WEATHER_EVERY)
+		if not state.loading and state.club then
+			setWeather(rollWeather(state.club))
+			AnnounceEvent:FireAllClients("weather", state.weather)
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(120)
+		for _, player in ipairs(Players:GetPlayers()) do save(player) end
+	end
+end)
+]]></ProtectedString></Properties></Item></Item><Item class="StarterPlayer" referent="RBX12"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX11"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX10"><Properties><string name="Name">GrassClient</string><ProtectedString name="Source"><![CDATA[-- GrassClient (LocalScript in StarterPlayer.StarterPlayerScripts)
+-- Draws every grass cell on this device (so the server never has to send
+-- 17,000 parts), applies cuts as they come in, runs the HUD, the shop,
+-- the stadium list, rain/snow, and the moving bits of each ground.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+
+local player = Players.LocalPlayer
+local folder = ReplicatedStorage:WaitForChild("GrassCutter")
+local Config = require(folder:WaitForChild("Config"))
+local Clubs = require(folder:WaitForChild("Clubs"))
+local Builder = require(folder:WaitForChild("StadiumBuilder"))
+local remotes = folder:WaitForChild("Remotes")
+local CutEvent = remotes:WaitForChild("Cut")
+local StadiumEvent = remotes:WaitForChild("Stadium")
+local AnnounceEvent = remotes:WaitForChild("Announce")
+local PickEvent = remotes:WaitForChild("Pick")
+local GetState = remotes:WaitForChild("GetState")
+local BuyUpgrade = remotes:WaitForChild("Buy")
+local S = Config.STUDS_PER_METRE
+
+local function comma(n)
+	local s = tostring(math.floor(n))
+	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	if out:sub(1, 1) == "," then out = out:sub(2) end
+	return out
+end
+local function short(n)
+	if n >= 1e12 then return string.format("%.2fT", n / 1e12) end
+	if n >= 1e9 then return string.format("%.2fB", n / 1e9) end
+	if n >= 1e6 then return string.format("%.2fM", n / 1e6) end
+	if n >= 1e4 then return string.format("%.1fK", n / 1e3) end
+	return comma(n)
+end
+
+---------------------------------------------------------------- grass
+local grassFolder = nil
+local cells = {}
+local cutLocal = {}
+local grid, club = nil, nil
+local buildVersion = 0
+local highlighted = false
+
+local STRIPE_LIGHT = Color3.fromRGB(98, 178, 62)
+local STRIPE_DARK = Color3.fromRGB(70, 148, 44)
+
+local function cutLook(p, x)
+	local band = math.floor((x + grid.gx) / (5.5 * S)) % 2
+	p.Size = Vector3.new(p.Size.X, 0.25, p.Size.Z)
+	p.Position = Vector3.new(p.Position.X, 0.125, p.Position.Z)
+	p.Color = band == 0 and STRIPE_LIGHT or STRIPE_DARK
+	p.Material = Enum.Material.Grass
+end
+
+local function buildGrass(clubId, cutStr)
+	buildVersion = buildVersion + 1
+	local myVersion = buildVersion
+	if grassFolder then grassFolder:Destroy() end
+	cells, cutLocal, highlighted = {}, {}, false
+	club = Clubs.get(clubId)
+	grid = Builder.grid(club)
+	grassFolder = Instance.new("Folder")
+	grassFolder.Name = "LocalGrass"
+	grassFolder.Parent = workspace
+	if cutStr then
+		for i = 1, #cutStr do
+			if string.byte(cutStr, i) == 49 then cutLocal[i] = true end
+		end
+	end
+	local rng = Random.new(#clubId * 7919)
+	for idx = 1, grid.total do
+		if myVersion ~= buildVersion then return end
+		local x, z = Builder.cellCenter(grid, idx)
+		local h = rng:NextNumber(1.1, 2.4)
+		local p = Instance.new("Part")
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Material = Enum.Material.Grass
+		p.Size = Vector3.new(grid.csx * 1.02, h, grid.csz * 1.02)
+		p.Position = Vector3.new(x, h / 2, z)
+		p.Color = Color3.fromHSV(rng:NextNumber(0.22, 0.29), rng:NextNumber(0.55, 0.75), rng:NextNumber(0.42, 0.62))
+		if cutLocal[idx] then cutLook(p, x) end
+		p.Parent = grassFolder
+		cells[idx] = p
+		if idx % 700 == 0 then task.wait() end
+	end
+end
+
+local function applyCut(list)
+	if not grid then return end
+	for _, idx in ipairs(list) do
+		if not cutLocal[idx] then
+			cutLocal[idx] = true
+			local p = cells[idx]
+			if p then
+				local x = Builder.cellCenter(grid, idx)
+				cutLook(p, x)
+			end
+		end
+	end
+end
+
+-- Find-the-last-blades mode: the last few cells glow and stand tall.
+local function highlightLeft()
+	if highlighted or not grid then return end
+	highlighted = true
+	for idx, p in pairs(cells) do
+		if not cutLocal[idx] then
+			p.Material = Enum.Material.Neon
+			p.Color = Color3.fromRGB(255, 60, 200)
+			p.Size = Vector3.new(p.Size.X, 8, p.Size.Z)
+			p.Position = Vector3.new(p.Position.X, 4, p.Position.Z)
+		end
+	end
+end
+
+---------------------------------------------------------------- clippings
+local clipPart = Instance.new("Part")
+clipPart.Anchored = true; clipPart.CanCollide = false; clipPart.CanQuery = false; clipPart.CanTouch = false
+clipPart.Transparency = 1; clipPart.Size = Vector3.new(1, 1, 1); clipPart.Name = "Clippings"
+clipPart.Parent = workspace
+local clip = Instance.new("ParticleEmitter")
+clip.Color = ColorSequence.new(Color3.fromRGB(110, 190, 60), Color3.fromRGB(60, 140, 40))
+clip.Size = NumberSequence.new(0.25, 0.1)
+clip.Lifetime = NumberRange.new(0.5, 1.1)
+clip.Speed = NumberRange.new(8, 16)
+clip.SpreadAngle = Vector2.new(60, 60)
+clip.Acceleration = Vector3.new(0, -40, 0)
+clip.EmissionDirection = Enum.NormalId.Top
+clip.Rate = 0
+clip.LightEmission = 0
+clip.Parent = clipPart
+
+local lastSnip = 0
+CutEvent.OnClientEvent:Connect(function(list)
+	applyCut(list)
+	local char = player.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if hrp and grid then
+		local sx, sz, n = 0, 0, 0
+		for i = 1, #list, 3 do
+			local x, z = Builder.cellCenter(grid, list[i])
+			if (Vector3.new(x, hrp.Position.Y, z) - hrp.Position).Magnitude < 40 then
+				sx, sz, n = sx + x, sz + z, n + 1
+			end
+		end
+		if n > 0 then
+			clipPart.Position = Vector3.new(sx / n, 0.6, sz / n)
+			clip:Emit(math.min(40, n * 4))
+			if Config.SOUNDS.cut ~= "" and os.clock() - lastSnip > 0.25 then
+				lastSnip = os.clock()
+				local s = Instance.new("Sound")
+				s.SoundId = Config.SOUNDS.cut; s.Volume = 0.15; s.PlayOnRemove = false
+				s.Parent = clipPart; s:Play()
+				game:GetService("Debris"):AddItem(s, 2)
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------- HUD
+local gui = Instance.new("ScreenGui")
+gui.Name = "GrassHUD"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local function corner(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r or 10); c.Parent = o end
+local function stroke(o) local s = Instance.new("UIStroke"); s.Thickness = 2; s.Color = Color3.new(0, 0, 0); s.Transparency = 0.3; s.Parent = o end
+local function text(parent, props)
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.Font = Enum.Font.GothamBold
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.TextScaled = true
+	for k, v in pairs(props) do t[k] = v end
+	t.Parent = parent
+	return t
+end
+
+-- top bar
+local top = Instance.new("Frame")
+top.Size = UDim2.new(0.5, 0, 0, 86); top.Position = UDim2.new(0.25, 0, 0, 6)
+top.BackgroundColor3 = Color3.fromRGB(15, 20, 30); top.BackgroundTransparency = 0.2
+top.Parent = gui
+corner(top, 14)
+local sizeC = Instance.new("UISizeConstraint"); sizeC.MinSize = Vector2.new(320, 86); sizeC.Parent = top
+local title = text(top, { Size = UDim2.new(1, -20, 0, 26), Position = UDim2.new(0, 10, 0, 6), Font = Enum.Font.GothamBlack, Text = "Loading the ground..." })
+local sub = text(top, { Size = UDim2.new(1, -20, 0, 16), Position = UDim2.new(0, 10, 0, 32), TextColor3 = Color3.fromRGB(190, 200, 215), Text = "" })
+local barBack = Instance.new("Frame")
+barBack.Size = UDim2.new(1, -20, 0, 24); barBack.Position = UDim2.new(0, 10, 0, 54)
+barBack.BackgroundColor3 = Color3.fromRGB(40, 45, 55); barBack.Parent = top
+corner(barBack, 8)
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0); barFill.BackgroundColor3 = Color3.fromRGB(90, 200, 70); barFill.Parent = barBack
+corner(barFill, 8)
+local barText = text(barBack, { Size = UDim2.new(1, -10, 1, -4), Position = UDim2.new(0, 5, 0, 2), ZIndex = 3, Text = "0%" })
+stroke(barText)
+
+-- weather chip
+local weatherChip = text(gui, { Size = UDim2.new(0, 210, 0, 30), Position = UDim2.new(0.75, 10, 0, 10), BackgroundTransparency = 0.25, BackgroundColor3 = Color3.fromRGB(15, 20, 30), Text = "" })
+corner(weatherChip, 10)
+
+-- cash + shop (left)
+local shop = Instance.new("Frame")
+shop.Size = UDim2.new(0, 230, 0, 250); shop.Position = UDim2.new(0, 10, 0.5, -125)
+shop.BackgroundColor3 = Color3.fromRGB(15, 20, 30); shop.BackgroundTransparency = 0.2; shop.Parent = gui
+corner(shop, 14)
+local cashLabel = text(shop, { Size = UDim2.new(1, -20, 0, 40), Position = UDim2.new(0, 10, 0, 8), Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(120, 255, 120), Text = "£0" })
+local buttons = {}
+local order = { "Size", "Speed", "Cash" }
+local levelAttr = { Size = "SizeLv", Speed = "SpeedLv", Cash = "CashLv" }
+for i, key in ipairs(order) do
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, -20, 0, 56); b.Position = UDim2.new(0, 10, 0, 54 + (i - 1) * 64)
+	b.BackgroundColor3 = Color3.fromRGB(45, 120, 60); b.TextColor3 = Color3.new(1, 1, 1)
+	b.Font = Enum.Font.GothamBold; b.TextScaled = true; b.Text = key
+	b.Parent = shop
+	corner(b, 10)
+	local pad = Instance.new("UIPadding"); pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8); pad.PaddingTop = UDim.new(0, 4); pad.PaddingBottom = UDim.new(0, 4); pad.Parent = b
+	b.MouseButton1Click:Connect(function()
+		local ok, why = BuyUpgrade:InvokeServer(key)
+		if not ok then
+			local old = b.BackgroundColor3
+			b.BackgroundColor3 = Color3.fromRGB(170, 50, 50)
+			task.delay(0.25, function() b.BackgroundColor3 = old end)
+		end
+	end)
+	buttons[key] = b
+end
+
+local function refreshShop()
+	local cash = player:GetAttribute("Cash") or 0
+	cashLabel.Text = "£" .. short(cash)
+	for _, key in ipairs(order) do
+		local lv = player:GetAttribute(levelAttr[key]) or 1
+		local u = Config.UPGRADES[key]
+		local b = buttons[key]
+		if lv >= u.max then
+			b.Text = u.name .. "  Lv " .. lv .. "  MAX"
+			b.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+		else
+			local cost = Config.upgradeCost(key, lv + 1)
+			b.Text = u.name .. "  Lv " .. lv .. "\nUpgrade £" .. short(cost)
+			b.BackgroundColor3 = cash >= cost and Color3.fromRGB(45, 140, 60) or Color3.fromRGB(60, 70, 80)
+		end
+	end
+end
+for _, a in ipairs({ "Cash", "SizeLv", "SpeedLv", "CashLv" }) do
+	player:GetAttributeChangedSignal(a):Connect(refreshShop)
+end
+refreshShop()
+
+-- big centre messages
+local banner = text(gui, { Size = UDim2.new(0.7, 0, 0, 110), Position = UDim2.new(0.15, 0, 0.3, 0), Font = Enum.Font.GothamBlack, Text = "", TextTransparency = 1, TextColor3 = Color3.fromRGB(255, 240, 120) })
+local bannerStroke = Instance.new("UIStroke"); bannerStroke.Thickness = 3; bannerStroke.Transparency = 1; bannerStroke.Parent = banner
+local bannerToken = 0
+local function announce(msg, seconds)
+	bannerToken = bannerToken + 1
+	local my = bannerToken
+	banner.Text = msg
+	banner.TextTransparency = 0
+	bannerStroke.Transparency = 0
+	banner.Size = UDim2.new(0.5, 0, 0, 80)
+	TweenService:Create(banner, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Size = UDim2.new(0.7, 0, 0, 110) }):Play()
+	task.delay(seconds or 4, function()
+		if my ~= bannerToken then return end
+		TweenService:Create(banner, TweenInfo.new(0.6), { TextTransparency = 1 }):Play()
+		TweenService:Create(bannerStroke, TweenInfo.new(0.6), { Transparency = 1 }):Play()
+	end)
+end
+
+-- stadium list (bottom right)
+local listButton = Instance.new("TextButton")
+listButton.Size = UDim2.new(0, 160, 0, 46); listButton.Position = UDim2.new(1, -170, 1, -56)
+listButton.BackgroundColor3 = Color3.fromRGB(30, 60, 140); listButton.TextColor3 = Color3.new(1, 1, 1)
+listButton.Font = Enum.Font.GothamBlack; listButton.TextScaled = true; listButton.Text = "🏟 Stadiums"
+listButton.Parent = gui
+corner(listButton, 12)
+
+local panel = Instance.new("ScrollingFrame")
+panel.Size = UDim2.new(0, 380, 0.7, 0); panel.Position = UDim2.new(1, -390, 0.15, 0)
+panel.BackgroundColor3 = Color3.fromRGB(15, 20, 30); panel.BackgroundTransparency = 0.1
+panel.Visible = false; panel.ScrollBarThickness = 8
+panel.AutomaticCanvasSize = Enum.AutomaticSize.Y; panel.CanvasSize = UDim2.new(0, 0, 0, 0)
+panel.Parent = gui
+corner(panel, 12)
+local layout = Instance.new("UIListLayout"); layout.Padding = UDim.new(0, 4); layout.SortOrder = Enum.SortOrder.LayoutOrder; layout.Parent = panel
+local pp = Instance.new("UIPadding"); pp.PaddingLeft = UDim.new(0, 8); pp.PaddingRight = UDim.new(0, 14); pp.PaddingTop = UDim.new(0, 8); pp.Parent = panel
+local lastDiv = nil
+local orderN = 0
+for i = #Clubs.list, 1, -1 do
+	local c = Clubs.list[i]
+	orderN = orderN + 1
+	if c.division ~= lastDiv then
+		lastDiv = c.division
+		text(panel, { Size = UDim2.new(1, 0, 0, 28), Text = string.upper(c.division), Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(255, 220, 90), LayoutOrder = orderN })
+		orderN = orderN + 1
+	end
+	local b = Instance.new("TextButton")
+	b.Size = UDim2.new(1, 0, 0, 40); b.LayoutOrder = orderN
+	b.BackgroundColor3 = Color3.fromHex(c.primary)
+	local bright = 0.299 * b.BackgroundColor3.R + 0.587 * b.BackgroundColor3.G + 0.114 * b.BackgroundColor3.B
+	b.TextColor3 = bright > 0.55 and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
+	b.Font = Enum.Font.GothamBold; b.TextScaled = true; b.TextXAlignment = Enum.TextXAlignment.Left
+	b.Text = "  " .. c.name .. "  ·  " .. c.stadium .. "  ·  " .. comma(c.capacity)
+	b.Parent = panel
+	corner(b, 8)
+	b.MouseButton1Click:Connect(function()
+		PickEvent:FireServer(c.id)
+		panel.Visible = false
+	end)
+end
+listButton.MouseButton1Click:Connect(function() panel.Visible = not panel.Visible end)
+
+local WEATHER_ICON = { Sunny = "☀️ Sunny", Cloudy = "☁️ Cloudy", Rain = "🌧️ Rain", Storm = "⛈️ Storm", Fog = "🌫️ Fog", Snow = "❄️ Snow", Night = "🌙 Night match", Sunset = "🌇 Sunset" }
+
+local function refreshTop()
+	if not club then return end
+	local total = workspace:GetAttribute("Total") or 1
+	local done = workspace:GetAttribute("Progress") or 0
+	local frac = math.clamp(done / math.max(total, 1), 0, 1)
+	title.Text = string.upper(club.stadium) .. "  ·  " .. club.name
+	sub.Text = club.division .. "  ·  " .. comma(club.capacity) .. " seats  ·  pitch " .. club.pitch[1] .. " x " .. club.pitch[2] .. " m"
+	barFill.Size = UDim2.new(frac, 0, 1, 0)
+	barFill.BackgroundColor3 = Color3.fromHex(club.primary):Lerp(Color3.fromRGB(90, 200, 70), 0.35)
+	local bpc = workspace:GetAttribute("BladesPerCell") or 1
+	barText.Text = string.format("%.1f%%", frac * 100) .. "  ·  " .. short(done * bpc) .. " / " .. short(total * bpc) .. " blades (est.)"
+	if total - done <= 60 and total - done > 0 then highlightLeft() end
+	local w = workspace:GetAttribute("Weather") or "Sunny"
+	weatherChip.Text = (WEATHER_ICON[w] or w) .. "  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " cash"
+	-- the big screens in the corners
+	local stadium = workspace:FindFirstChild("Stadium")
+	if stadium then
+		for _, d in ipairs(stadium:GetDescendants()) do
+			if d.Name == "ScreenText" and d:IsA("TextLabel") then
+				d.Text = string.upper(club.short) .. "\n" .. string.format("%.1f%%", frac * 100) .. " CUT"
+			end
+		end
+	end
+end
+workspace:GetAttributeChangedSignal("Progress"):Connect(refreshTop)
+workspace:GetAttributeChangedSignal("Weather"):Connect(refreshTop)
+
+---------------------------------------------------------------- rain / snow / lightning
+local skyPart = Instance.new("Part")
+skyPart.Anchored = true; skyPart.CanCollide = false; skyPart.CanQuery = false; skyPart.CanTouch = false
+skyPart.Transparency = 1; skyPart.Size = Vector3.new(140, 1, 140); skyPart.Name = "WeatherSky"
+skyPart.Parent = workspace
+local fall = Instance.new("ParticleEmitter")
+fall.EmissionDirection = Enum.NormalId.Bottom
+fall.Rate = 0
+fall.Parent = skyPart
+
+local function applyWeather()
+	local w = workspace:GetAttribute("Weather") or "Sunny"
+	if w == "Rain" or w == "Storm" then
+		fall.Rate = w == "Storm" and 900 or 500
+		fall.Speed = NumberRange.new(90, 110)
+		fall.Lifetime = NumberRange.new(0.6, 0.8)
+		fall.Size = NumberSequence.new(0.12)
+		fall.Squash = NumberSequence.new(2.5)
+		fall.Orientation = Enum.ParticleOrientation.VelocityParallel
+		fall.Color = ColorSequence.new(Color3.fromRGB(190, 210, 235))
+		fall.Transparency = NumberSequence.new(0.35)
+		fall.SpreadAngle = Vector2.new(4, 4)
+		fall.Acceleration = Vector3.new(w == "Storm" and 25 or 5, 0, 0)
+	elseif w == "Snow" then
+		fall.Rate = 350
+		fall.Speed = NumberRange.new(8, 14)
+		fall.Lifetime = NumberRange.new(4, 6)
+		fall.Size = NumberSequence.new(0.35)
+		fall.Squash = NumberSequence.new(0)
+		fall.Orientation = Enum.ParticleOrientation.FacingCamera
+		fall.Color = ColorSequence.new(Color3.new(1, 1, 1))
+		fall.Transparency = NumberSequence.new(0.1)
+		fall.SpreadAngle = Vector2.new(25, 25)
+		fall.Acceleration = Vector3.new(2, 0, 1)
+	else
+		fall.Rate = 0
+	end
+end
+workspace:GetAttributeChangedSignal("Weather"):Connect(applyWeather)
+applyWeather()
+
+task.spawn(function()
+	while true do
+		task.wait(math.random(6, 14))
+		if workspace:GetAttribute("Weather") == "Storm" then
+			local b = Lighting.Brightness
+			Lighting.Brightness = b + 6
+			task.wait(0.08)
+			Lighting.Brightness = b
+			task.wait(0.12)
+			Lighting.Brightness = b + 3
+			task.wait(0.06)
+			Lighting.Brightness = b
+		end
+	end
+end)
+
+---------------------------------------------------------------- moving things (trains, clocks, cranes...)
+local animated = {}
+local function register(d)
+	if d:IsA("BasePart") and d:GetAttribute("Anim") then
+		animated[d] = d.CFrame
+	end
+end
+workspace.DescendantAdded:Connect(register)
+for _, d in ipairs(workspace:GetDescendants()) do register(d) end
+
+RunService.RenderStepped:Connect(function()
+	local cam = workspace.CurrentCamera
+	if cam then skyPart.CFrame = CFrame.new(cam.CFrame.Position + Vector3.new(0, 35, 0)) end
+	local t = os.clock()
+	for p, base in pairs(animated) do
+		if p.Parent == nil then
+			animated[p] = nil
+		else
+			local kind = p:GetAttribute("Anim")
+			if kind == "slide" then
+				local period = p:GetAttribute("Period") or 20
+				local u
+				if p:GetAttribute("Loop") then u = (t % period) / period else u = 0.5 - 0.5 * math.cos(2 * math.pi * t / period) end
+				p.CFrame = base + (p:GetAttribute("Offset") or Vector3.zero) * u
+			elseif kind == "spin" then
+				local pivot = p:GetAttribute("Pivot") or base.Position
+				local a = t * (p:GetAttribute("Speed") or 0.5)
+				p.CFrame = CFrame.new(pivot) * CFrame.Angles(0, a, 0) * CFrame.new(-pivot) * base
+			elseif kind == "clock" then
+				local now = os.date("*t")
+				local frac
+				if p:GetAttribute("Hand") == "hour" then frac = ((now.hour % 12) + now.min / 60) / 12 else frac = (now.min + now.sec / 60) / 60 end
+				local pivot = p:GetAttribute("Pivot")
+				local axis = p:GetAttribute("Axis")
+				if pivot and axis then
+					p.CFrame = CFrame.new(pivot) * CFrame.fromAxisAngle(axis, -2 * math.pi * frac) * CFrame.new(-pivot) * base
+				end
+			end
+		end
+	end
+end)
+
+---------------------------------------------------------------- stadium changes and messages
+local function intro()
+	if not club then return end
+	announce("WELCOME TO " .. string.upper(club.stadium) .. "\n" .. club.name .. "  ·  cut every blade!", 5)
+end
+
+local function loadFromServer()
+	local id, cutStr = GetState:InvokeServer()
+	buildGrass(id, cutStr)
+	refreshTop()
+end
+
+StadiumEvent.OnClientEvent:Connect(function(id)
+	task.spawn(function()
+		buildGrass(id, nil)
+		refreshTop()
+		intro()
+	end)
+end)
+
+AnnounceEvent.OnClientEvent:Connect(function(kind, a, b, c)
+	if kind == "complete" then
+		local msg = "🏆 " .. string.upper(a) .. " DONE!\nEvery blade cut."
+		if c then msg = msg .. "\nPROMOTED to the " .. c .. "!" end
+		msg = msg .. "\nNext: " .. b
+		announce(msg, Config.NEXT_STADIUM_DELAY)
+		if Config.SOUNDS.complete ~= "" then
+			local s = Instance.new("Sound"); s.SoundId = Config.SOUNDS.complete; s.Parent = gui; s:Play()
+		end
+	elseif kind == "weather" then
+		announce("Weather: " .. (WEATHER_ICON[a] or a) .. "  ·  ×" .. tostring(workspace:GetAttribute("WeatherMult") or 1) .. " cash", 3)
+	elseif kind == "info" then
+		announce(a, 3)
+	end
+end)
+
+loadFromServer()
+intro()
+]]></ProtectedString></Properties></Item></Item></Item></roblox>

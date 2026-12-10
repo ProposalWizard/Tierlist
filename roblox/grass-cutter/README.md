@@ -1,0 +1,77 @@
+# Cut Every Blade: a Roblox grass-cutting game
+
+You walk out of the tunnel with a lawnmower and cut every blade of grass at a
+real English football ground. When the last blade goes, the server moves up a
+ground. It starts at the bottom of League Two and climbs all 92 grounds to
+Old Trafford.
+
+## What is in it
+
+- **92 grounds from one stadium model.** Each ground uses its club's real
+  pitch size, capacity, colours, stand names, roof style, corners, terraces
+  and kops, plus landmarks. Some examples: the Thames and the Cottage at
+  Craven Cottage, Blackpool Tower, the crooked spire at Chesterfield, trains
+  at Brentford, the M6 at Walsall, Brisbane Road's corner flats, Spurs' golden
+  cockerel, and the working Clock End clock. Club data: `src/Clubs.lua`.
+- **The grass.** About 15,000 blocks of grass on a Premier League pitch.
+  Cut grass drops into light and dark mowing stripes. The pitch lines show up
+  as you mow. When 60 or fewer blocks are left, they glow pink so you can
+  find them.
+- **Money and upgrades.** You earn cash for every block you cut. Spend it on
+  mower size, speed and cash per cut. A higher league pays more, and bad
+  weather pays extra (rain ×1.5, snow ×2).
+- **Weather.** The weather depends on where the ground is: sun, cloud, rain,
+  storm with lightning, fog, snow, sunset or a night match with floodlights.
+- **The Stadiums menu.** The host can jump to any ground from the menu or by
+  typing `/stadium anfield` in chat. This is useful for TikTok Lives.
+- **Saves.** Cash and levels save once the game is published.
+
+## Set it up (about 40 minutes)
+
+| Step | What to do | Time |
+|---|---|---|
+| 1 | Make a free account at roblox.com, then download **Roblox Studio** from create.roblox.com and sign in. | 10–15 min |
+| 2 | Download `GrassCutter.rbxlx` (in this folder). Double-click it, or in Studio use File → Open from File. | 2 min |
+| 3 | Press **Play** (F5). The ground builds in a few seconds. Walk with W A S D. Your mower cuts what it touches. | 5 min |
+| 4 | Change the ground: Stadiums button (bottom right), or type `/stadium arsenal` in chat. | 2 min |
+| 5 | Publish: File → **Publish to Roblox**, give it a name, then Game Settings → Permissions → **Public**. | 10 min |
+| 6 | Turn on saves: Game Settings → Security → **Enable Studio Access to API Services** → Save. | 1 min |
+| 7 | (Optional) Add sounds. In the Toolbox, open the Audio tab and search "lawn mower". Right-click a sound, choose Copy Asset ID, and paste it into `Config.SOUNDS` as `"rbxassetid://12345"`. | 10 min |
+| 8 | (Optional) Add an icon and thumbnails in Game Settings → Basic Info. | 15 min |
+
+### If double-clicking the file does not work
+
+Build the game by hand in Studio:
+1. Create a new **Baseplate** place. Delete the Baseplate part.
+2. Select Workspace and untick **StreamingEnabled** in Properties.
+3. In ReplicatedStorage, add a **Folder** named `GrassCutter`. Inside it, add
+   three **ModuleScripts** named `Config`, `Clubs` and `StadiumBuilder`.
+   Paste the matching file from `src/` into each.
+4. In ServerScriptService, add a **Script** named `GrassServer`. Paste
+   `src/GrassServer.server.lua` into it.
+5. In StarterPlayer → StarterPlayerScripts, add a **LocalScript** named
+   `GrassClient`. Paste `src/GrassClient.client.lua` into it.
+6. Press Play.
+
+## Settings to change (`src/Config.lua`)
+
+- `CELL_METRES`: the size of each grass block. Smaller blocks are more
+  satisfying but slower on phones. At 0.6 a pitch has about 26,000 blocks.
+- `START_CLUB`: the first ground the server loads, for example `"arsenal"`.
+- `ANYONE_CAN_PICK = true`: lets every player change the ground.
+- Upgrade prices, cash per block, and the bonus for finishing a ground.
+
+After you change anything in `src/`, run `python3 build_place.py` to rebuild
+the place file.
+
+## Honest limits
+
+- The scripts were written and checked here for structure (every block and
+  bracket closes, the place file is valid XML, part counts are fine). They
+  have **not yet been run inside Roblox**. Expect one or two small fixes on
+  the first Play. Studio's Output window (View → Output) shows any error
+  with its line number.
+- Grounds are close to the real thing, not survey-exact. Pitch sizes are
+  real where known, otherwise 105 × 68 m. Stand names and features come from
+  general knowledge.
+- The 2026/27 divisions follow Knowitball's own ladder (`lib/star/clubs.ts`).
